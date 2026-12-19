@@ -11,7 +11,8 @@ export async function renderTerrainPreview(
     scene: TerrainScene,
     masks: MaskSet,
     fallback: (s: TerrainScene, m: MaskSet) => ImageData,
-    cancelled: () => boolean = () => false
+    cancelled: () => boolean = () => false,
+    labels?: { north: string }
 ): Promise<ImageData> {
     const canvas = document.createElement('canvas');
 
@@ -23,6 +24,8 @@ export async function renderTerrainPreview(
     if (!renderer) return fallback(scene, masks);
 
     try {
+        if (labels) renderer.setSettlementLabels(labels);
+
         // texture uploads belong to one GL context, so only the image caches are shared
         const ok = await loadTerrainAssets(renderer, scene, { ...shared, textures: new Set() }, cancelled);
 

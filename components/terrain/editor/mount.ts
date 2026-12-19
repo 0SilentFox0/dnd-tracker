@@ -22,7 +22,8 @@ export type WithEditorApi = ReactNode | ((api: TerrainEditorApi) => ReactNode);
  * - `battleSave` runs at save time with the current scene, masks and coverage; it must build its
  *   input from a fresh map version (the bake bumps `mapVersion`; query refetch is automatic).
  * - `overlay(api, view)` draws over the canvas (absolutely positioned, same box, `pointer-events: none`,
- *   re-rendered with the editor); `view.size` is the scene size, so an `<svg viewBox>` in scene units lines up.
+ *   re-rendered with the editor); `view.size` is the scene size, so an `<svg viewBox>` in scene units lines up;
+ *   `view.scale` is CSS px per scene unit.
  * - `coreTools` limits the built-in tools (default all three); `initialTool` picks the first active tool;
  *   `stampTypes` limits the stamp tool to those catalog types.
  * - `startDirty` enables Save before any edit (a generated scene that was never saved).
@@ -32,7 +33,11 @@ export type WithEditorApi = ReactNode | ((api: TerrainEditorApi) => ReactNode);
 export interface TerrainEditorMount {
     toolbarExtras?: WithEditorApi;
     panels?: WithEditorApi;
-    overlay?: (api: TerrainEditorApi, view: { size: { w: number; h: number } }) => ReactNode;
+    overlay?: (api: TerrainEditorApi, view: { size: { w: number; h: number }; scale: number }) => ReactNode;
+    /** Runs before the core keys; returning true swallows the key. */
+    onKey?: (e: KeyboardEvent, api: TerrainEditorApi) => boolean;
+    /** Overrides the default hotkeys of the core tools. */
+    coreHotkeys?: Partial<Record<CoreTerrainTool, string>>;
     extraTools?: TerrainToolDef[];
     coreTools?: CoreTerrainTool[];
     initialTool?: string;

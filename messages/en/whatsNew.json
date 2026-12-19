@@ -5,7 +5,7 @@
   },
   "2026-12-17-terrain-location": {
     "title": "Settlement maps",
-    "body": "A map nested in a marker can now be drawn or generated as a village, town or capital: roads, plots, roofs, docks and walls, with a building tool for hand edits."
+    "body": "A map nested in a marker can now be drawn or generated as a village, town or capital in two looks, schematic or painted: building palette, walls, bridges and docks."
   },
   "2026-12-18-terrain-world": {
     "title": "Paint or generate a world map",

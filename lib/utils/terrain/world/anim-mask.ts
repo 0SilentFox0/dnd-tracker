@@ -1,5 +1,6 @@
 import { gaussBlur, landSigma, readChannel } from './blur';
 
+import { SETTLEMENT_ANIM_FORMAT, SETTLEMENT_ANIM_LONG } from '@/lib/constants/terrain/settlement';
 import { ANIM_MASK_MAX_PX, WORLD_BLUR, type WorldScale } from '@/lib/constants/terrain/world-channels';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type { AtlasTone, TerrainStyle } from '@/types/terrain';
@@ -18,7 +19,8 @@ const FORMAT_BASE_V1 = { color: 200, ink: 100 } as const;
 export const WORLD_ANIM_FORMAT = { ...FORMAT_BASE, legacy: 255 } as const;
 
 export interface AnimFormat {
-    kind: 'world' | 'legacy';
+    kind: 'world' | 'settlement' | 'legacy';
+    settlementLong?: number;
     style: TerrainStyle;
     worldScale: WorldScale;
     fx2: boolean;
@@ -115,6 +117,14 @@ export function worldAnimMaskPixels(
 
 export function animFormatOf(rgba: Uint8ClampedArray): AnimFormat {
     const a = rgba[3];
+
+    for (const style of ['color', 'ink'] as const) {
+        const code = a - SETTLEMENT_ANIM_FORMAT[style];
+
+        if (code >= 0 && code < SETTLEMENT_ANIM_LONG.length) {
+            return { kind: 'settlement', style, worldScale: 1, fx2: false, calm: false, painted: false, settlementLong: SETTLEMENT_ANIM_LONG[code] };
+        }
+    }
 
     for (const [bases, fx2, calm] of [
         [FORMAT_BASE, true, true],

@@ -9,10 +9,10 @@ import { emptyWorldScene } from '@/lib/utils/terrain/world/scene';
 
 const stub = vi.hoisted(() => ({
     setScene: vi.fn(),
+    setSettlementLabels: vi.fn(),
     uploadMasks: vi.fn(),
     hasMasks: vi.fn(() => false),
     setStamps: vi.fn(),
-    setBuildings: vi.fn(),
     draw: vi.fn(),
     settle: vi.fn(),
     animated: false,

@@ -37,14 +37,9 @@ export function mergeMaterialSets(
 export const TERRAIN_MATERIALS: Readonly<Record<MaterialId, TerrainMaterial>> =
     mergeMaterialSets(CORE_MATERIALS, WORLD_MATERIALS, BATTLE_MATERIALS, LOCATION_MATERIALS);
 
-/** Paintable materials of a mode; roof-only materials are excluded unless `includeRoofs`. */
-export function materialsFor(
-    mode: TerrainMode,
-    { includeRoofs = false }: { includeRoofs?: boolean } = {}
-): TerrainMaterial[] {
-    return Object.values(TERRAIN_MATERIALS).filter(
-        (m) => m.modes.includes(mode) && (includeRoofs || !m.roofOnly)
-    );
+/** Paintable materials of a mode. */
+export function materialsFor(mode: TerrainMode): TerrainMaterial[] {
+    return Object.values(TERRAIN_MATERIALS).filter((m) => m.modes.includes(mode));
 }
 
 export function getMaterial(id: MaterialId): TerrainMaterial {

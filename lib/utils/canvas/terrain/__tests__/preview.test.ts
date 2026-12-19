@@ -18,8 +18,8 @@ const masks = {} as MaskSet;
 function fakeRenderer(image = { width: 64, height: 48 } as ImageData) {
     return {
         setScene: vi.fn(),
+        setSettlementLabels: vi.fn(),
         setStamps: vi.fn(),
-        setBuildings: vi.fn(),
         uploadMasks: vi.fn(),
         settle: vi.fn(),
         readPixels: vi.fn(() => image),
@@ -55,6 +55,17 @@ describe('renderTerrainPreview', () => {
         );
         expect(renderer.dispose).toHaveBeenCalled();
         expect(fallback).not.toHaveBeenCalled();
+    });
+
+    it('hands the translated labels to the renderer before the scene', async () => {
+        const renderer = fakeRenderer();
+
+        create.mockReturnValue(renderer);
+
+        await renderTerrainPreview(scene, masks, vi.fn(), () => false, { north: 'Пн' });
+
+        expect(renderer.setSettlementLabels).toHaveBeenCalledWith({ north: 'Пн' });
+        expect(renderer.setSettlementLabels.mock.invocationCallOrder[0]).toBeLessThan(renderer.setScene.mock.invocationCallOrder[0]);
     });
 
     it('uploads textures again for every new renderer', async () => {

@@ -8,13 +8,14 @@ import { terrainKeys } from './keys';
 
 import { fetchMaskBlob, getTerrainScene } from '@/lib/api/terrain';
 import { createWorldMap, discardWorldMapUpload, uploadWorldMapImage } from '@/lib/api/world';
+import { DEFAULT_NEW_LOCATION_ASPECT } from '@/lib/constants/terrain/settlement';
 import { DEFAULT_NEW_WORLD_SCALE } from '@/lib/constants/terrain/world-channels';
 import { useConfirm } from '@/lib/hooks/common';
 import { worldKeys } from '@/lib/hooks/world';
 import { loadMaskSet } from '@/lib/utils/canvas/terrain/load-masks';
 import { placeholderMapBlob } from '@/lib/utils/canvas/terrain/placeholder';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
-import { emptyScene } from '@/lib/utils/terrain/scene';
+import { emptyLocationScene, normalizeLocationScene } from '@/lib/utils/terrain/settlement/scene';
 import {
     emptyWorldScene,
     keepsWorldMasks,
@@ -87,9 +88,11 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
 
     const mapId = args.mapId ?? createdId.current ?? undefined;
 
+    const defaultAspect = mode === 'location' ? DEFAULT_NEW_LOCATION_ASPECT : DEFAULT_NEW_WORLD_ASPECT;
+
     const size = args.mapSize
         ? worldSceneSize(args.mapSize.width, args.mapSize.height)
-        : worldSceneSize(DEFAULT_NEW_WORLD_ASPECT.w, DEFAULT_NEW_WORLD_ASPECT.h);
+        : worldSceneSize(defaultAspect.w, defaultAspect.h);
 
     sessionSize.current = session ? session.scene.size : size;
 
@@ -101,7 +104,7 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
     const blank = (): Session['scene'] =>
         mode === 'world'
             ? { ...emptyWorldScene(size, 'color', randomSeed()), worldScale: DEFAULT_NEW_WORLD_SCALE }
-            : emptyScene(mode, size, 'color', randomSeed(), 'grass');
+            : emptyLocationScene(size, randomSeed());
 
     const confirmReplace = (description: string) =>
         confirm({
@@ -191,15 +194,14 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
                         // a nested map may hold a saved world scene; the saved mode wins over the entry default
                         const loaded = record.scene.mode === 'world' ? 'world' : mode;
 
-                        const scene = loaded === 'world' ? normalizeWorldScene(record.scene) : record.scene;
+                        const scene = loaded === 'world' ? normalizeWorldScene(record.scene) : normalizeLocationScene(record.scene);
 
-                        // a normalized (old-format) scene must not inherit masks of the old channel layout
-                        begin(
-                            scene,
-                            loaded !== 'world' ? masks : keepsWorldMasks(record.scene) ? padWorldMasks(masks) : worldMaskSet(scene.size),
-                            false,
-                            loaded,
-                        );
+                        // a normalized (old-format) scene must not inherit masks of the old layout
+                        const keep = loaded === 'world' ? keepsWorldMasks(record.scene) : !!record.scene.settlement;
+
+                        const fresh = () => (loaded === 'world' ? worldMaskSet(scene.size) : createMaskSet(...maskDims(scene), 1));
+
+                        begin(scene, keep ? (loaded === 'world' ? padWorldMasks(masks) : masks) : fresh(), false, loaded);
 
                         return;
                     }

@@ -4,10 +4,7 @@ import dynamic from 'next/dynamic';
 
 import type { useTerrainEntryFlow } from '@/lib/hooks/terrain-location';
 
-const LocationTerrainEditor = dynamic(
-    () => import('./LocationTerrainEditor').then((m) => m.LocationTerrainEditor),
-    { ssr: false }
-);
+const SettlementEditor = dynamic(() => import('./SettlementEditor').then((m) => m.SettlementEditor), { ssr: false });
 
 const WorldTerrainEditor = dynamic(
     () => import('@/components/terrain/world/WorldTerrainEditor').then((m) => m.WorldTerrainEditor),
@@ -22,5 +19,5 @@ export function TerrainEntryEditor({ entry }: { entry: ReturnType<typeof useTerr
 
     const world = flow.editorProps ? flow.editorProps.mode === 'world' : !entry.nested;
 
-    return !world ? <LocationTerrainEditor flow={flow} /> : <WorldTerrainEditor flow={flow} />;
+    return !world ? <SettlementEditor flow={flow} /> : <WorldTerrainEditor flow={flow} />;
 }

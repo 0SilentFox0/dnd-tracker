@@ -1,5 +1,4 @@
 import { atlasToneOf, BAKE_TIME, stampLookOf, WORLD_REF_EDGE, WORLD_TEXTURES, worldScaleOf } from '@/lib/constants/terrain/world-channels';
-import { createBuildingsPass } from '@/lib/utils/canvas/terrain/buildings-pass';
 import {
     bindUnit,
     createProgram,
@@ -14,6 +13,7 @@ import {
     PATH_FS,
     PATH_VS,
 } from '@/lib/utils/canvas/terrain/path-strokes';
+import { createLocationSync } from '@/lib/utils/canvas/terrain/settlement/location-sync';
 import { FULLSCREEN_VS, LAYER_FS } from '@/lib/utils/canvas/terrain/shaders';
 import {
     type AutoStampEntry,
@@ -46,6 +46,7 @@ export interface TerrainView {
 
 export interface TerrainRenderer {
     setScene(scene: TerrainScene, textures: Map<string, TexImageSource>): void;
+    setSettlementLabels(labels: { north: string }): void;
     uploadMasks(set: MaskSet, dirty?: DirtyRect | null): void;
     hasMasks(set: MaskSet): boolean;
     setStamps(
@@ -56,8 +57,8 @@ export interface TerrainRenderer {
     draw(view: TerrainView, time?: number): void;
     settle(): void;
     readonly animated: boolean;
-    setBuildings(instances: Float32Array, roofs: Map<MaterialId, TexImageSource>): void;
     readPixels(w: number, h: number, opts?: { anim?: boolean; time?: number }): ImageData;
+    settlementTopAlpha(): { w: number; h: number; data: Uint8Array } | null;
     groundPoint(p: { x: number; y: number }): { x: number; y: number };
     dispose(): void;
 }
@@ -93,8 +94,6 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         return null;
     }
 
-    const buildingsPass = createBuildingsPass(gl);
-
     const triVao = gl.createVertexArray();
 
     gl.bindVertexArray(triVao);
@@ -114,6 +113,8 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
     let scene: TerrainScene | null = null;
 
     let worldPass: WorldPass | null = null;
+
+    const locationSync = createLocationSync(gl, triVao);
 
     let roadLayer: RoadLayer | null = null;
 
@@ -194,6 +195,12 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
             stampProgram.setTone(tone);
         }
 
+        if (next.mode === 'location') {
+            locationSync.setScene(next, textures);
+
+            return;
+        }
+
         const unit = (Math.max(next.size.w, next.size.h) / WORLD_REF_EDGE) / worldScaleOf(next);
 
         const seaRivers = next.mode === 'world' && next.style === 'color' && stampLookOf(next) === 'painted';
@@ -248,6 +255,8 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
     }
 
     function uploadMasks(set: MaskSet, dirty?: DirtyRect | null): void {
+        if (scene?.mode === 'location') return locationSync.uploadMasks(set);
+
         worldPass?.markMasksDirty();
         lastMasks = set;
         masksChanged = true;
@@ -320,7 +329,9 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         bindUnit(gl, TEX_UNIT, surfaceTextures.get(key) ?? blank);
     }
 
-    function render(w: number, h: number, view: TerrainView, time: number, anim: boolean): void {
+    function render(w: number, h: number, view: TerrainView, time: number, anim: boolean, bake = false): void {
+        if (scene?.mode === 'location') return void (bake ? locationSync.bake(w, h, time) : locationSync.draw(w, h, view, time));
+
         flushStamps();
 
         const world = scene?.mode === 'world' ? worldPass : null;
@@ -374,8 +385,6 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
         if (world) roadLayer?.draw({ view, w, h, texture: world.texture(WORLD_TEXTURES.road), seed: scene.seed % 97, bindLift });
 
-        if (!world) buildingsPass?.draw(view, w, h, scene.style);
-
         if (stampCount > 0 && atlasTex) {
             gl.bindVertexArray(stampProgram.vao);
             bindUnit(gl, ATLAS_UNIT, atlasTex);
@@ -394,6 +403,8 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
     }
 
     function settle(): void {
+        if (scene?.mode === 'location') return locationSync.settle();
+
         if (!scene || scene.mode !== 'world' || !lastMasks || !masksChanged) return;
 
         masksChanged = false;
@@ -426,7 +437,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
         gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
 
-        render(w, h, { x: 0, y: 0, zoom: w / scene.size.w }, opts.time ?? BAKE_TIME, opts.anim ?? false);
+        render(w, h, { x: 0, y: 0, zoom: w / scene.size.w }, opts.time ?? BAKE_TIME, opts.anim ?? false, true);
 
         const raw = new Uint8ClampedArray(w * h * 4);
 
@@ -455,7 +466,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         if (atlasTex) gl.deleteTexture(atlasTex);
 
         worldPass?.dispose();
-        buildingsPass?.dispose();
+        locationSync.dispose();
         gl.deleteTexture(blank);
         gl.deleteBuffer(triBuf);
         gl.deleteVertexArray(triVao);
@@ -468,16 +479,17 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
     return {
         setScene,
+        setSettlementLabels: locationSync.setLabels,
         uploadMasks,
-        hasMasks: (set) => lastMasks === set && maskTextures.length > 0,
+        hasMasks: (set) => (scene?.mode === 'location' ? locationSync.hasMasks(set) : lastMasks === set && maskTextures.length > 0),
         setStamps,
         draw,
         settle,
         get animated() {
-            return scene?.mode === 'world';
+            return scene?.mode === 'world' || locationSync.animated;
         },
-        setBuildings: (instances, roofs) => buildingsPass?.set(instances, roofs),
         readPixels,
+        settlementTopAlpha: () => locationSync.topAlpha(),
         groundPoint: (p) => worldPass?.groundAt(p) ?? p,
         dispose,
     };

@@ -3,6 +3,7 @@
 import { AnimatedWaterLayer } from './AnimatedWaterLayer';
 import { WorldAnimLayer } from './WorldAnimLayer';
 
+import { SettlementAnimLayer } from '@/components/terrain/location/SettlementAnimLayer';
 import { useWorldAnimMask } from '@/lib/hooks/terrain';
 
 interface Props {
@@ -17,6 +18,8 @@ export function TerrainMapAnimLayer({ animUrl, width, height }: Props) {
     if (!animUrl || !mask) return null;
 
     if (mask.format.kind === 'legacy') return <AnimatedWaterLayer animUrl={animUrl} width={width} height={height} />;
+
+    if (mask.format.kind === 'settlement') return <SettlementAnimLayer mask={mask} width={width} height={height} />;
 
     return (
         <WorldAnimLayer

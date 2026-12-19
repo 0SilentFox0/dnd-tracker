@@ -5,8 +5,6 @@ import type {
 
 const LOC = ['location'] as const;
 
-const PARCHMENT: [string, string, string] = ['#e6dcc2', '#d3c7a6', '#7d7157'];
-
 function ground(
     id: string,
     texture: string,
@@ -24,42 +22,6 @@ function ground(
         ...extra,
     };
 }
-
-export const ROOF_IDS = [
-    'roof-thatch',
-    'roof-shingle',
-    'roof-slate',
-    'roof-terracotta',
-    'roof-lead',
-    'roof-moss',
-    'roof-stone',
-] as const;
-
-const ROOF_COLORS: Record<(typeof ROOF_IDS)[number], [string, string, string]> =
-    {
-        'roof-thatch': ['#a58a4f', '#bfa466', '#6e5a30'],
-        'roof-shingle': ['#7a5a3d', '#94714d', '#4b3523'],
-        'roof-slate': ['#5d646b', '#78808a', '#3a4046'],
-        'roof-terracotta': ['#b4573a', '#cf7050', '#7d3724'],
-        'roof-lead': ['#7a8f8a', '#96aba5', '#4d5e5a'],
-        'roof-moss': ['#6b7d45', '#869a5a', '#434f2a'],
-        'roof-stone': ['#8d8a82', '#a8a59c', '#5c5a54'],
-    };
-
-const ROOFS: TerrainMaterial[] = ROOF_IDS.map((id) => {
-    const texture = `/assets/terrain/textures/${id}.webp`;
-
-    return {
-        id,
-        modes: [...LOC],
-        roofOnly: true,
-        look: {
-            color: { texture, palette: ROOF_COLORS[id], edge: 'none', shadow: 0.35 },
-            ink: { texture, palette: PARCHMENT, edge: 'none', shadow: 0.2 },
-        },
-        battle: { blocks: true, blocksSight: true },
-    };
-});
 
 export const LOCATION_MATERIALS: readonly TerrainMaterial[] = [
     ground(
@@ -106,5 +68,4 @@ export const LOCATION_MATERIALS: readonly TerrainMaterial[] = [
         { palette: ['#a6bdc0', '#8ba6aa', '#51696e'], edge: 'coast', shadow: 0.3 },
         { anim: { speed: 0.015, pulse: 0 }, battle: { blocks: true } }
     ),
-    ...ROOFS,
 ];

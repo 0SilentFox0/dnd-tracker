@@ -1,6 +1,7 @@
 'use client';
 
 import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 import { useReducedMotion } from '@/lib/hooks/common';
 import { createTerrainAssetCache, loadTerrainAssets } from '@/lib/utils/canvas/terrain/assets';
@@ -30,6 +31,8 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
     const animating = useRef(false);
 
     const reducedMotion = useReducedMotion();
+
+    const north = useTranslations('terrain.location')('compassNorth');
 
     const [animated, setAnimated] = useState(false);
 
@@ -87,8 +90,13 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
     );
 
     const settle = useCallback(() => {
-        rendererRef.current?.settle();
+        const current = rendererRef.current;
+
+        current?.settle();
         scheduleDraw();
+
+        // a first painted water stroke starts the animation loop
+        if (current) setAnimated(current.animated);
     }, [scheduleDraw]);
 
     // Created in an effect so StrictMode's mount/unmount/mount re-creates it on the same canvas.
@@ -133,6 +141,13 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
             animating.current = false;
         };
     }, [animated, reducedMotion, renderer]);
+
+    useEffect(() => {
+        if (!renderer) return;
+
+        renderer.setSettlementLabels({ north });
+        scheduleDraw();
+    }, [renderer, north, scheduleDraw]);
 
     const syncScene = useCallback(
         (scene: TerrainScene) => {

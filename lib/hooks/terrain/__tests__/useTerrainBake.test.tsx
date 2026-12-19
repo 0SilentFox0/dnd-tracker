@@ -30,7 +30,7 @@ const record = {
     sceneVersion: 3,
 } as unknown as TerrainArtRecord;
 
-const renderer = {} as TerrainRenderer;
+const renderer = { settlementTopAlpha: () => null } as unknown as TerrainRenderer;
 
 const masks = createMaskSet(2, 2, 1);
 

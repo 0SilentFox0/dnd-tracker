@@ -365,31 +365,14 @@
   },
   "location": {
     "tools": {
-      "buildings": "Buildings"
+      "idle": "View",
+      "place": "Build",
+      "erase": "Demolish"
     },
-    "building": {
-      "blocked": "Cannot place here: the spot overlaps a building, road or water",
-      "title": "Building",
-      "kind": "Type",
-      "shape": "Shape",
-      "roof": "Roof",
-      "floors": "Floors",
-      "snap": "Snap to grid and angle",
-      "hint": "Click to place, drag to size. Q/W or the wheel rotates, hold Alt to place freely. Click a building to select it, drag to move.",
-      "selected": "Building selected: drag to move, Delete removes it",
-      "kinds": {
-        "house": "House",
-        "hall": "Hall",
-        "tower": "Tower",
-        "temple": "Temple",
-        "dock": "Dock",
-        "wall-tower": "Wall tower"
-      },
-      "shapes": {
-        "rect": "Rectangle",
-        "L": "L-shape",
-        "round": "Round"
-      }
+    "look": {
+      "label": "Look",
+      "painted": "Painted",
+      "schematic": "Schematic"
     },
     "generate": {
       "title": "Generate a settlement",
@@ -411,11 +394,159 @@
         "ink": "Ink"
       },
       "another": "Another variant",
-      "open": "Open in editor"
+      "open": "Open in editor",
+      "wall": "Wall",
+      "river": "River",
+      "coast": "Coast",
+      "terrainOnly": "Terrain only",
+      "size": "Size",
+      "sizes": {
+        "small": "Small",
+        "medium": "Medium",
+        "large": "Large"
+      }
     },
     "entry": {
       "paint": "Draw",
       "generate": "Generate settlement"
+    },
+    "names": {
+      "prefix": {
+        "0": "Willow",
+        "1": "Oak",
+        "2": "Stone",
+        "3": "Silver",
+        "4": "Wolf",
+        "5": "Wood",
+        "6": "Gold",
+        "7": "Honey",
+        "8": "Black",
+        "9": "White",
+        "10": "Green",
+        "11": "Thunder",
+        "12": "Ash",
+        "13": "Linden"
+      },
+      "suffix": {
+        "village": {
+          "0": "by",
+          "1": "field",
+          "2": "ley",
+          "3": "dale",
+          "4": "ford"
+        },
+        "town": {
+          "0": "wick",
+          "1": "burgh",
+          "2": "garden",
+          "3": "hill",
+          "4": "vale"
+        },
+        "city": {
+          "0": "gard",
+          "1": "burg",
+          "2": "polis",
+          "3": "mont",
+          "4": "bridge"
+        }
+      }
+    },
+    "subtitle": {
+      "hamlet": "Hamlet",
+      "village": "Village",
+      "town": "Town",
+      "city": "City",
+      "capital": "Capital"
+    },
+    "compassNorth": "N",
+    "reason": {
+      "edge": "Too close to the edge",
+      "occupied": "Spot is taken",
+      "water": "Water here",
+      "road": "Road here",
+      "field": "Field here",
+      "wall": "Too close to the wall",
+      "tree": "A tree is here",
+      "needWater": "Needs water nearby"
+    },
+    "hint": {
+      "groupOnlyHouses": "The stroke works for houses, farms and trees only"
+    },
+    "palette": {
+      "groups": {
+        "housing": "Housing",
+        "community": "Community",
+        "fortif": "Fortifications",
+        "water": "Water and mills",
+        "other": "Other"
+      },
+      "items": {
+        "mix": "Houses (mix)",
+        "hs": "Small house",
+        "hl": "Large house",
+        "hL": "L-shaped",
+        "farm": "Farmstead",
+        "tavern": "Tavern",
+        "smith": "Smithy",
+        "shops": "Shops",
+        "well": "Well",
+        "church": "Church",
+        "cathedral": "Cathedral",
+        "temple": "Temple",
+        "hall": "Market hall",
+        "tower": "Tower",
+        "wall": "Wall",
+        "castle": "Castle",
+        "windmill": "Windmill",
+        "watermill": "Watermill",
+        "dock": "Dock",
+        "road": "Road",
+        "tree": "Trees"
+      }
+    },
+    "params": {
+      "mode": "Mode",
+      "modes": {
+        "click": "Click",
+        "group": "Group (G)"
+      },
+      "density": "Density",
+      "radius": "Radius",
+      "size": "Size",
+      "yards": "Yards",
+      "roof": "Roof",
+      "shape": "Shape",
+      "road": "Road",
+      "rotation": "Rotation (R): {angle}°",
+      "variant": "Variant (V): {n}",
+      "erase": "Eraser removes",
+      "eraseTrees": "Trees",
+      "eraseRoads": "Roads",
+      "eraseFields": "Fields"
+    },
+    "roofs": {
+      "auto": "Auto",
+      "thatch": "Thatch",
+      "shingle": "Shingle",
+      "terracotta": "Terracotta",
+      "slate": "Slate",
+      "moss": "Moss",
+      "lead": "Copper",
+      "stone": "Stone"
+    },
+    "shapes": {
+      "auto": "Auto",
+      "gable": "Gable",
+      "hip": "Hip",
+      "pyramid": "Pyramid"
+    },
+    "roads": {
+      "path": "Path",
+      "dirt": "Dirt",
+      "street": "Street"
+    },
+    "clear": {
+      "label": "Clear buildings"
     }
   }
 }

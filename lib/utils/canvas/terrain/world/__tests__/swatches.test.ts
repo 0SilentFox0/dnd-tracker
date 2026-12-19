@@ -8,7 +8,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('../../renderer', () => ({ createTerrainRenderer: mocks.create }));
 vi.mock('../../assets', () => ({
-    createTerrainAssetCache: () => ({ textures: new Set(), stamps: new Map(), roofs: new Map(), loader: {} }),
+    createTerrainAssetCache: () => ({ textures: new Set(), stamps: new Map(), loader: {} }),
     loadTerrainAssets: mocks.load,
 }));
 
