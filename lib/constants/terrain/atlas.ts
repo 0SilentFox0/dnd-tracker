@@ -28,7 +28,7 @@ export const STAMP_SEAT = { ao: 0.45, cast: 0.5, castX: 0.6, castY: 0.2, edgeDar
 
 export const ATLAS_FX = { landBoost: 0.2 } as const;
 
-export const SNOW_LINE = { height: 0.72, snowShift: 0.2 } as const;
+export const SNOW_LINE = { height: 0.6, snowShift: 0.2 } as const;
 
 export const ATLAS_BIOME_MIX = { snow: 0.95, forestFloor: 0.6, desert: 0.94 } as const;
 

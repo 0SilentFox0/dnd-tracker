@@ -74,7 +74,7 @@ vec3 atlasLand(vec2 px,float ht,float dpx,vec4 sd,float f,float n,float snw,floa
  gr=mix(gr,mix(PAL_ROCK,PAL_SNOW,.4),crs*.9);
  gr=mix(gr,PAL_SNOW,snw*BIOME_MIX_SNOW);
  gr=mix(gr,PAL_FOREST_FLOOR,fo*BIOME_MIX_FOREST_FLOOR);
- gr*=(tl-.35)*1.9+.78;
+ gr*=(tl-.35)*1.9+.9;
  float slope=sd.a;
  float rk=max(smoothstep(.35,.6,slope),smoothstep(.25,.35,ht)*(1.-smoothstep(.5,.58,f)));
  float rl=lum(tex2a(17.,px,200.));
