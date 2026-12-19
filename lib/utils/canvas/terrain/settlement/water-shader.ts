@@ -8,12 +8,10 @@ export const SETTLEMENT_WATER_VS = `#version 300 es
 layout(location=0) in vec2 p;
 void main(){gl_Position=vec4(p,0.,1.);}`;
 
-export const SETTLEMENT_WATER_FS = `#version 300 es
-precision highp float;out vec4 o;uniform sampler2D uM,uF,uT;uniform float uTime,uStyle;uniform vec2 uRes,uOut;uniform float uK;uniform vec3 uView;
-` + GLSL_WATER_NOISE + `void main(){
- vec2 sp=uView.xy+vec2(gl_FragCoord.x,uOut.y-gl_FragCoord.y)/uView.z;vec2 px=sp/uK;vec2 uv=px/uRes;if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.){o=vec4(0.);return;}float t=uTime;
+// The whole water look as a function of scene px, shared by the editor pass and the player layer.
+export const GLSL_WATER_COLOR = `vec4 waterColor(vec2 px,vec2 uv,float t){
  vec3 m=texture(uM,uv).rgb;
- if(m.b<.004){o=vec4(0.);return;}
+ if(m.b<.004){return vec4(0.);}
  float sdA=clamp((m.g-.5)*2.,0.,1.),sdB=clamp((m.b-.5)*2.,0.,1.);
  float dd=max(sdA*.9,sdB);
  vec2 f=(texture(uF,uv).rg-.5)*2.;float fl=length(f);vec2 fd=fl>.02?f/fl:vec2(1.,0.);vec2 fp=vec2(-fd.y,fd.x);
@@ -50,7 +48,24 @@ precision highp float;out vec4 o;uniform sampler2D uM,uF,uT;uniform float uTime,
   float rpl=smoothstep(.62,.75,rip)*(1.-riv)*.5;
   col=mix(col,ink,clamp(cl*.38+rl*.55+rg*.6+rpl*.4,0.,.75));
  }
- o=vec4(col,1.);}`;
+ return vec4(col,1.);}`;
+
+
+
+export const SETTLEMENT_WATER_FS = `#version 300 es
+precision highp float;out vec4 o;uniform sampler2D uM,uF,uT;uniform float uTime,uStyle;uniform vec2 uRes,uOut;uniform float uK;uniform vec3 uView;
+` + GLSL_WATER_NOISE + GLSL_WATER_COLOR + `void main(){
+ vec2 sp=uView.xy+vec2(gl_FragCoord.x,uOut.y-gl_FragCoord.y)/uView.z;vec2 px=sp/uK;vec2 uv=px/uRes;if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.){o=vec4(0.);return;}
+ o=waterColor(px,uv,uTime);}`;
+
+// Player layer: same water over the baked picture, alpha from the calm-water mask (R) so the shore matches the bake.
+export const SETTLEMENT_ANIM_FS = `#version 300 es
+precision highp float;out vec4 o;uniform sampler2D uM,uF,uT;uniform float uTime,uStyle;uniform vec2 uRes,uOut;
+` + GLSL_WATER_NOISE + GLSL_WATER_COLOR + `void main(){
+ vec2 uv=vec2(gl_FragCoord.x,uOut.y-gl_FragCoord.y)/uOut;
+ vec4 w=waterColor(uv*uRes,uv,uTime);
+ float a=smoothstep(.45,.55,texture(uM,uv).r)*w.a;
+ o=vec4(w.rgb*a,a);}`;
 
 const SCENE_PX = `vec2 sp=uView.xy+vec2(gl_FragCoord.x,uOut.y-gl_FragCoord.y)/uView.z;vec2 px=sp/uK;vec2 uv=px/uRes;`;
 

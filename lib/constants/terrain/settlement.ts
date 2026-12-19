@@ -48,3 +48,18 @@ export const SETTLEMENT_TEXTURE_FILES: Readonly<Record<string, string>> = {
     [SETTLEMENT_TEXTURES.sea]: `/assets/textures/${SETTLEMENT_TEXTURES.sea}.webp`,
     ...Object.fromEntries(ROOFS.map((k) => [`roof-${k}`, `/assets/terrain/textures/roof-${k}.webp`])),
 };
+
+export const SETTLEMENT_ANIM_FORMAT = { color: 150, ink: 50 } as const;
+
+// Anim-mask alpha = format + index of the settlement's long edge in su, so the player layer knows the scale of the water noise.
+export const SETTLEMENT_ANIM_LONG = [1400, 1000, 2000] as const;
+
+export function settlementLongCode(long: number): number {
+    let best = 0;
+
+    SETTLEMENT_ANIM_LONG.forEach((v, i) => {
+        if (Math.abs(v - long) < Math.abs(SETTLEMENT_ANIM_LONG[best] - long)) best = i;
+    });
+
+    return best;
+}

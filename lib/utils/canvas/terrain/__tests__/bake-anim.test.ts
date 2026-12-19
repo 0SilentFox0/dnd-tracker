@@ -3,8 +3,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { bakeAnimMask } from '../bake';
 
 import { worldSlot } from '@/lib/constants/terrain/world-channels';
+import { generateSettlement } from '@/lib/utils/terrain/generate/settlement';
 import { createMaskSet } from '@/lib/utils/terrain/mask/layers';
 import { emptyScene } from '@/lib/utils/terrain/scene';
+import { emptyLocationScene } from '@/lib/utils/terrain/settlement/scene';
 import { emptyWorldScene } from '@/lib/utils/terrain/world/scene';
 
 const encoded = vi.hoisted(() => ({ pixels: null as Uint8ClampedArray | null }));
@@ -69,5 +71,15 @@ describe('bakeAnimMask', () => {
         expect(px[3]).toBe(marker);
         expect(px[(4 * 8 + 4) * 4]).toBeGreaterThan(0);
         expect(px[(4 * 8 + 4) * 4 + 1]).toBe(0);
+    });
+
+    it('bakes the settlement water mask and skips scenes without water', async () => {
+        const base = emptyLocationScene({ w: 1400, h: 1000 }, 1);
+
+        const withRiver = { ...base, settlement: generateSettlement({ seedKey: 'alpha', kind: 'village', w: 1400, h: 1000, wall: false, river: true, coast: false }).settlement };
+
+        expect(await bakeAnimMask(withRiver, createMaskSet(4, 1, 1))).not.toBeNull();
+        expect((encoded.pixels as Uint8ClampedArray)[3]).toBe(150);
+        expect(await bakeAnimMask(base, createMaskSet(4, 1, 1))).toBeNull();
     });
 });
