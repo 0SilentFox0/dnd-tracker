@@ -73,6 +73,25 @@ export const ATLAS_CARPET = {
     clusterCells: 3,
     maxStamps: 30000,
     scale: 0.65,
+    // Weights per layer; a biome whose weights sum below 1 thins out (the remainder draws nothing).
+    sets: {
+        forest: {
+            density: 1,
+            grass: { tree: 0.65, pine: 0.35 },
+            steppe: { pine: 1 },
+            snow: { 'pine-snow': 1 },
+            jungle: { 'jungle-tree': 0.6, palm: 0.4 },
+            swamp: { 'swamp-tree': 0.5, bush: 0.35 },
+            dead: { 'tree-dead': 0.7 },
+        },
+        mount: { density: 1 },
+        hills: { density: 0.5 },
+        snow: { density: 0.3 },
+        desert: { density: 0.12, weights: { dune: 0.7, rock: 0.15, cactus: 0.15 } },
+        badlands: { density: 0.1, weights: { boulder: 0.5, rock: 0.5 } },
+        grass: { density: 0.03 },
+        crystal: { density: 0.15 },
+    },
 } as const;
 
 export const ATLAS_LIGHT = [-0.55, -0.83, 0.9] as const;

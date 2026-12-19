@@ -13,16 +13,12 @@ export type PaintedCategory =
 
 export interface PaintedPick {
     snow: number;
-    /** Max of the ash and badlands coverage. */
     dead: number;
     mount: number;
-    /** The 2-cell neighbourhood is mountain too. */
     rangeOk: boolean;
-    /** Uniform draw in [0, 1) already used for the schematic pine split. */
     roll: number;
     jungle?: number;
     steppe?: number;
-    /** Relief height at the peak (atlas look); when set it decides the snow cap instead of the snow mask. */
     height?: number;
 }
 
@@ -67,7 +63,7 @@ export const WM_CATEGORY: Readonly<Record<PaintedCategory, string>> = {
 
 export const WM_EXTRA_CATEGORIES = ['wm-forest-clump', 'wm-forest-clump-conifer', 'wm-mountain-desert'] as const;
 
-export const WM_CATEGORIES: readonly string[] = [...Object.values(WM_CATEGORY), ...WM_EXTRA_CATEGORIES];
+export const WM_NATURE_CATEGORIES: readonly string[] = [...Object.values(WM_CATEGORY), ...WM_EXTRA_CATEGORIES];
 
 export const isWmCategory = (cat: string) => cat.startsWith('wm-');
 

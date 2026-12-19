@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { type PickCtx, pickPaintedCategory, WM_CATEGORIES } from '../painted-pick';
+import { type PickCtx, pickPaintedCategory, WM_NATURE_CATEGORIES } from '../painted-pick';
 
 import { SNOW_LINE } from '@/lib/constants/terrain/atlas';
 
@@ -20,7 +20,7 @@ const legacy = Object.fromEntries(
     ['tree', 'pine', 'pine-snow', 'palm', 'tree-dead', 'mountain', 'mountain-snow', 'mountain-range', 'hill'].map((c) => [c, { variants: ['a'] }]),
 );
 
-const withWm = { ...legacy, ...Object.fromEntries(WM_CATEGORIES.map((c) => [c, { variants: ['w'] }])) };
+const withWm = { ...legacy, ...Object.fromEntries(WM_NATURE_CATEGORIES.map((c) => [c, { variants: ['w'] }])) };
 
 describe('pickPaintedCategory without wm-*', () => {
     it('keeps the legacy categories', () => {
