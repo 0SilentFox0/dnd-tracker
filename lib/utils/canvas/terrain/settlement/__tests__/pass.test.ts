@@ -50,7 +50,7 @@ const view = { x: 0, y: 0, zoom: 0.3 };
 const frame = { w: 800, h: 570, view, time: 0 };
 
 const sceneOf = (patch: Partial<TerrainScene['settlement'] & object> = {}, style: TerrainScene['style'] = 'color'): TerrainScene => {
-    const base = emptyLocationScene({ w: 4096, h: 2926 }, 7);
+    const base = { ...emptyLocationScene({ w: 4096, h: 2926 }, 7), stampLook: 'schematic' as const };
 
     return { ...base, style, settlement: { ...base.settlement!, ...patch } };
 };

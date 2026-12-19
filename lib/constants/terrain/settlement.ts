@@ -70,7 +70,7 @@ export const HT_SU = 14;
 
 export const WALL_SEGMENT_SU = 40;
 
-/** Schematic until the painted look passes its browser check (owner question 7). */
-export const DEFAULT_SETTLEMENT_LOOK: StampLook = 'schematic';
+/** Look of new settlements; scenes saved without `stampLook` stay schematic (owner question 7). */
+export const DEFAULT_SETTLEMENT_LOOK: StampLook = 'painted';
 
 export const settlementLookOf = (scene: Pick<TerrainScene, 'stampLook'>): StampLook => scene.stampLook ?? 'schematic';

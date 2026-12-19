@@ -26,7 +26,7 @@ beforeEach(() => {
 });
 
 describe('createLocationSync', () => {
-    const scene = emptyLocationScene({ w: 1400, h: 1000 }, 1);
+    const scene = { ...emptyLocationScene({ w: 1400, h: 1000 }, 1), stampLook: 'schematic' as const };
 
     it('knows its masks only after an upload and applies ground on every settle', () => {
         const sync = make();
