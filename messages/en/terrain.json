@@ -457,6 +457,82 @@
     },
     "hint": {
       "groupOnlyHouses": "The stroke works for houses, farms and trees only"
+    },
+    "palette": {
+      "groups": {
+        "housing": "Housing",
+        "community": "Community",
+        "fortif": "Fortifications",
+        "water": "Water and mills",
+        "other": "Other"
+      },
+      "items": {
+        "mix": "Houses (mix)",
+        "hs": "Small house",
+        "hl": "Large house",
+        "hL": "L-shaped",
+        "farm": "Farmstead",
+        "tavern": "Tavern",
+        "smith": "Smithy",
+        "shops": "Shops",
+        "well": "Well",
+        "church": "Church",
+        "cathedral": "Cathedral",
+        "temple": "Temple",
+        "hall": "Market hall",
+        "tower": "Tower",
+        "wall": "Wall",
+        "castle": "Castle",
+        "windmill": "Windmill",
+        "watermill": "Watermill",
+        "dock": "Dock",
+        "road": "Road",
+        "tree": "Trees"
+      }
+    },
+    "params": {
+      "mode": "Mode",
+      "modes": {
+        "click": "Click",
+        "group": "Group (G)"
+      },
+      "density": "Density",
+      "radius": "Radius",
+      "size": "Size",
+      "yards": "Yards",
+      "roof": "Roof",
+      "shape": "Shape",
+      "road": "Road",
+      "rotation": "Rotation (R): {angle}°",
+      "variant": "Variant (V): {n}",
+      "erase": "Eraser removes",
+      "eraseTrees": "Trees",
+      "eraseRoads": "Roads",
+      "eraseFields": "Fields"
+    },
+    "roofs": {
+      "auto": "Auto",
+      "thatch": "Thatch",
+      "shingle": "Shingle",
+      "terracotta": "Terracotta",
+      "slate": "Slate",
+      "moss": "Moss",
+      "lead": "Copper",
+      "stone": "Stone"
+    },
+    "shapes": {
+      "auto": "Auto",
+      "gable": "Gable",
+      "hip": "Hip",
+      "pyramid": "Pyramid"
+    },
+    "roads": {
+      "path": "Path",
+      "dirt": "Dirt",
+      "street": "Street"
+    },
+    "clear": {
+      "label": "Clear buildings"
     }
   }
 }

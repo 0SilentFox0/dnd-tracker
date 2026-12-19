@@ -63,6 +63,8 @@ export interface TerrainEditorApi {
     readonly scene: TerrainScene;
     readonly maskSet: MaskSet;
     readonly tool: string;
+    /** Activates another tool, e.g. a palette pick switching to the placing tool. */
+    setTool: (id: string) => void;
     /** Maps a screen-space cursor point to the ground under it (oblique relief); identity otherwise. */
     ground?: (p: TerrainPoint) => TerrainPoint;
     /**
@@ -362,6 +364,7 @@ export function useTerrainEditor({
         },
         maskSet,
         tool,
+        setTool,
         ground: groundOf,
         updateScene,
         ensureMaterial: materialIndex,

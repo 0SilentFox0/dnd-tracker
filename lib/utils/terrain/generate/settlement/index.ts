@@ -40,7 +40,7 @@ export function generateSettlementRaw(o: GenOpts): RawSettlement {
     return Object.assign(M, { nameParts: { prefix, suffix } });
 }
 
-const CLEARED = [
+export const CLEARED = [
     'roads',
     'paths',
     'houses',

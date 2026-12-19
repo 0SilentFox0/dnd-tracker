@@ -1,15 +1,20 @@
 'use client';
 
 import { useMemo } from 'react';
+import { useTranslations } from 'next-intl';
 
 import { GenerateLocationDialog } from './GenerateLocationDialog';
 import { SettlementGhostOverlay } from './SettlementGhostOverlay';
+import { SettlementPalettePanel } from './SettlementPalettePanel';
+import { SettlementParamsPanel } from './SettlementParamsPanel';
 import { createSettlementTools, PLACE_TOOL_ID } from './settlementTools';
 
 import { TerrainEditor } from '@/components/terrain/editor/TerrainEditor';
+import { Button } from '@/components/ui/button';
 import type { useWorldTerrainFlow } from '@/lib/hooks/terrain';
 import { useSettlementTextures, useSettlementTools } from '@/lib/hooks/terrain-location';
 import { useTranslator } from '@/lib/i18n/use-translator';
+import { stripSettlement } from '@/lib/utils/terrain/settlement/edit/strip';
 import { settlementScale } from '@/lib/utils/terrain/settlement/scene';
 
 type Flow = ReturnType<typeof useWorldTerrainFlow>;
@@ -19,6 +24,8 @@ export function SettlementEditor({ flow }: { flow: Flow }) {
     const { editorProps } = flow;
 
     const t = useTranslator('terrain');
+
+    const tClear = useTranslations('terrain.location.clear');
 
     const tools = useSettlementTools();
 
@@ -46,6 +53,23 @@ export function SettlementEditor({ flow }: { flow: Flow }) {
                         extraTools,
                         initialTool: PLACE_TOOL_ID,
                         onKey: toolset.onKey,
+                        panels: (api) => (
+                            <div className="flex flex-col gap-4">
+                                <SettlementPalettePanel api={api} tools={tools} />
+                                <SettlementParamsPanel api={api} tools={tools} />
+                            </div>
+                        ),
+                        toolbarExtras: (api) => {
+                            const settlement = api.scene.settlement;
+
+                            return (
+                                settlement && (
+                                    <Button variant="outline" size="sm" className="ml-2" onClick={() => api.updateScene({ settlement: stripSettlement(settlement) })}>
+                                        {tClear('label')}
+                                    </Button>
+                                )
+                            );
+                        },
                         overlay: (api, view) =>
                             api.scene.settlement && (
                                 <SettlementGhostOverlay
