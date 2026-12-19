@@ -19,8 +19,11 @@ vec3 atlasWater(vec2 px,float w,float wm,float dpx,float land,float shadow,float
  float shallow=pow(smoothstep(.0,.7,w),1.4);
  vec3 water=mix(PAL_SEA_DEEP,PAL_SEA_SHALLOW,shallow);
  water*=mix(1.,.6+.8*sl,GLOW_SEA_TEX);
- float waves=waves4(wm);
- water=mix(water,WAVE_COLOR,waves*.5*uAnim*calm);
+ float wvA=waves4(wm)*.5*uAnim*calm;
+#if SEA_DRIFT_ON
+ water+=vec3(clamp((fbm(px/120.+vec2(uTime*.02,uTime*.013))-.5)*4.,-1.,1.)*SEA_DRIFT_K*uAnim*calm*(1.-land));
+#endif
+ water=mix(water,WAVE_COLOR,wvA);
  water=mix(water,mix(PAL_SNOW,PAL_SEA_SHALLOW,.4),icF*.9);
  water=mix(water,PAL_FOREST_DARK,cuF*.6);
  water=mix(water,PAL_SEA_SHALLOW*1.25,lgF*.7);
@@ -33,7 +36,10 @@ vec3 atlasWater(vec2 px,float w,float wm,float dpx,float land,float shadow,float
  // dpx saturates a few px off the coast, so the reach is read off the wide blur wm (a Gaussian edge, inverted with a logistic fit).
  float wc=clamp(wm,1e-3,1.-1e-3);
  float dg=max(0.,log((1.-wc)/wc)/GLOW_LOGIT_K)*GLOW_SIGMA;
- water=mix(water,PAL_GLOW,pow(1.-smoothstep(0.,GLOW_PX,dg),GLOW_GAMMA)*GLOW_K*(1.-land));
+ float gw=pow(1.-smoothstep(0.,GLOW_PX,dg),GLOW_GAMMA)*GLOW_K*(1.-land);
+ water=mix(water,PAL_GLOW,gw);
+ // the glow covers the rings drawn above, so they are drawn again over it in a darker colour
+ water=mix(water,WAVE_COLOR_BRIGHT,clamp(max(wvA*1.6,rp*(1.-land)),0.,1.)*gw);
 #endif
  return water*(1.-shadow*.3);
 }`;
@@ -79,9 +85,16 @@ vec3 atlasLand(vec2 px,float ht,float dpx,vec4 sd,float f,float n,float snw,floa
  gr=mix(gr,mix(PAL_DRY,PAL_ROCK,.5),bad*.9);
  gr=mix(gr,PAL_ROCK*.9,ash*.9);
  gr=mix(gr,PAL_ROCK*.85,vol*.9);
+#if ENCHANT_ON
+ gr=mix(gr,mix(PAL_ENCHANT,PAL_ENCHANT*1.1+.03,smoothstep(.55,1.,gmo)),gmo*.9);
+#else
  gr=mix(gr,mix(PAL_FOREST_DARK,PAL_SEA_SHALLOW,.4),gmo*.9);
+#endif
  gr=mix(gr,mix(PAL_ROCK,PAL_SNOW,.4),crs*.9);
  gr=mix(gr,PAL_NECRO,nec*.88);
+#if NECRO_GLOW_ON
+ gr=mix(gr,PAL_NECRO_GLOW,(1.-smoothstep(0.,.045,abs(fbm(px/24.)-.5)))*nec*.5);
+#endif
  gr=mix(gr,PAL_CAVE,cav*.9);
  gr=mix(gr,PAL_SNOW,snw*BIOME_MIX_SNOW);
  gr=mix(gr,PAL_FOREST_FLOOR,fo*BIOME_MIX_FOREST_FLOOR);

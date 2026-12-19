@@ -247,7 +247,7 @@ export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexA
         if (!refresh(a) || !targets) return;
 
         common(fxProg, a);
-        bindFields(fxProg, targets, ['uFx', 'uFx2', 'uFields']);
+        bindFields(fxProg, targets, ['uFx', 'uFx2', 'uFields', 'uBiomeC', 'uBiomeD']);
         gl.uniform1f(fxProg.uniform('uLook'), stampLookOf(a.scene) === 'painted' ? 1 : 0);
         gl.uniform1f(fxProg.uniform('uFxPx'), fxPxScale(a.view, a.scene));
         gl.drawArrays(gl.TRIANGLES, 0, 3);

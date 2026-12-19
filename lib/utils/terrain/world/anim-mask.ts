@@ -5,7 +5,7 @@ import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type { AtlasTone, TerrainStyle } from '@/types/terrain';
 
 // 200/100 = land, blizzard, hell; 220/120 = the same plus a second section with fog, storm, sandstorm, arcane;
-// 240/140 = both plus a third section whose R is the calm-water mask (deep or ice) and +4 on A marks the painted look; its G = 255 marks the bright atlas tone.
+// 240/140 = both plus a third section whose R is the calm-water mask (deep or ice) and +4 on A marks the painted look; its G = 255 marks the bright atlas tone, B = necrotic, A = 255 - glowmoss (old masks: 0 and 255).
 const FORMAT_BASE = { color: 240, ink: 140 } as const;
 
 const FORMAT_BASE_V2 = { color: 220, ink: 120 } as const;
@@ -65,6 +65,10 @@ export function worldAnimMaskPixels(
 
     const ice = readChannel(set, 'ice');
 
+    const necrotic = readChannel(set, 'necrotic');
+
+    const glowmoss = readChannel(set, 'glowmoss');
+
     const half = w * h * 4;
 
     const rgba = new Uint8ClampedArray(half * 3);
@@ -87,7 +91,8 @@ export function worldAnimMaskPixels(
             rgba[half + o + 3] = Math.round(arcane[si] * 255);
             rgba[half * 2 + o] = Math.round(Math.max(deep[si], ice[si]) * 255);
             rgba[half * 2 + o + 1] = tone === 'bright' ? 255 : 0;
-            rgba[half * 2 + o + 3] = 255;
+            rgba[half * 2 + o + 2] = Math.round(necrotic[si] * 255);
+            rgba[half * 2 + o + 3] = 255 - Math.round(glowmoss[si] * 255);
         }
     }
 

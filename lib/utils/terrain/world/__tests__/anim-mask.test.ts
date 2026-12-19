@@ -30,6 +30,29 @@ describe('worldAnimMaskPixels', () => {
         expect(worldAnimMaskPixels(set, 'ink').rgba[3]).toBe(140);
     });
 
+    it('packs necrotic into B and 255 - glowmoss into A of the third section; old masks read as zero', () => {
+        const one = createMaskSet(16, 16, 7);
+
+        const necro = worldSlot('necrotic');
+
+        const moss = worldSlot('glowmoss');
+
+        for (let i = 0; i < 256; i++) {
+            one.data[necro.mask][i * 4 + necro.channel] = 255;
+            one.data[moss.mask][i * 4 + moss.channel] = 255;
+        }
+
+        const { w, h, rgba } = worldAnimMaskPixels(one, 'color', 1, undefined, true, 'bright');
+
+        const o = w * (h / 3) * 8;
+
+        expect([rgba[o + 2], rgba[o + 3]]).toEqual([255, 0]);
+
+        const plain = worldAnimMaskPixels(createMaskSet(16, 16, 7), 'color', 1, undefined, true, 'bright');
+
+        expect([plain.rgba[o + 2], plain.rgba[o + 3]]).toEqual([0, 255]);
+    });
+
     it('recognises the format marker', () => {
         const of = (a: number) => animFormatOf(Uint8ClampedArray.from([0, 0, 0, a]));
 

@@ -128,6 +128,7 @@ def build(ref, zones_path, out):
     ch_ref['desert'] = np.clip(zr['mages'] + near_ochre * (1 - zr['heresh']), 0, 1) * L
     ch_ref['steppe'] = zr['ranaar'] * L
     ch_ref['necrotic'] = zr['heresh'] * L
+    ch_ref['glowmoss'] = box(zr['irollan'] * ch_ref['forest'] * L, 3)
     ig = blur(raster(zone_polygon(zones_path, 'igshaal'), W, H, 0.6), 0.01 * W)
     ch_ref['cave'] = ig * L
     hill = np.clip((box(tex, 5) - 0.02) * 12, 0, 1)

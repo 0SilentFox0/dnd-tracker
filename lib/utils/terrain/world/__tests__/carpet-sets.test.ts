@@ -9,7 +9,7 @@ const ctx = (kind: CarpetKind, over: Partial<CarpetCtx> = {}, weights: Partial<C
     roll: 0.1,
     snow: 0,
     desert: 0,
-    weights: { desert: 0, snow: 0, jungle: 0, swamp: 0, steppe: 0, badlands: 0, ash: 0, volcanic: 0, savanna: 0, necrotic: 0, cave: 0, ...weights },
+    weights: { desert: 0, snow: 0, jungle: 0, swamp: 0, steppe: 0, badlands: 0, ash: 0, volcanic: 0, savanna: 0, necrotic: 0, cave: 0, glowmoss: 0, ...weights },
     ...over,
 });
 
@@ -52,6 +52,18 @@ describe('pickCarpetCategory', () => {
         expect(pickCarpetCategory(ctx('desert', { roll: 0.95 }), cat('rock'))).toBeNull();
         expect(pickCarpetCategory(ctx('desert'), {})).toBeNull();
         expect(pickCarpetCategory(ctx('forest'), {})).toBeNull();
+    });
+
+    it('enchanted forest takes only broadleaf trees and clumps, falling back to tree', () => {
+        const moss = { glowmoss: 0.8 };
+
+        const all = cat('tree', 'pine', 'wm-tree-broadleaf', 'wm-forest-clump');
+
+        expect(pickCarpetCategory(ctx('forest', { roll: 0.3 }, moss), all)).toBe('wm-tree-broadleaf');
+        expect(pickCarpetCategory(ctx('forest', { roll: 0.8 }, moss), all)).toBe('wm-forest-clump');
+        expect(pickCarpetCategory(ctx('forest', { roll: 0.8 }, moss), cat('tree', 'pine'))).toBe('tree');
+        expect(pickCarpetCategory(ctx('forest', { roll: 0.3 }, { glowmoss: 0 }), cat('tree', 'pine'))).toBe('tree');
+        expect(pickCarpetCategory(ctx('forest', { roll: 0.8 }, { glowmoss: 0 }), cat('tree', 'pine'))).toBe('pine');
     });
 
     it('prefers the wm-* twin when the catalog has it', () => {

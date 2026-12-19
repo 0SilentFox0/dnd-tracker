@@ -34,6 +34,8 @@ const FALLBACK: Readonly<Record<string, readonly string[]>> = {
     'mountain-range': ['mountain'],
     'wm-mountain-desert': ['mountain'],
     dune: ['rock'],
+    'wm-tree-broadleaf': ['tree'],
+    'wm-forest-clump': ['wm-tree-broadleaf', 'tree'],
 };
 
 const entries = (w: Record<string, number>): Entries => Object.entries(w);
@@ -42,6 +44,8 @@ function forestEntries(c: CarpetCtx): Entries {
     const dead = Math.max(c.weights.ash, c.weights.badlands);
 
     if (c.snow > SNOW_LEVEL) return entries(SETS.forest.snow);
+
+    if (c.weights.glowmoss > 0.5) return entries(SETS.forest.enchanted);
 
     if (dead > 0.5) return entries(SETS.forest.dead);
 
@@ -107,7 +111,7 @@ function allCategories(): string[] {
         roll: 0,
         snow: 0,
         desert: 0,
-        weights: { desert: 0, snow: 0, jungle: 0, swamp: 0, steppe: 0, badlands: 0, ash: 0, volcanic: 0, savanna: 0, necrotic: 0, cave: 0, ...weights },
+        weights: { desert: 0, snow: 0, jungle: 0, swamp: 0, steppe: 0, badlands: 0, ash: 0, volcanic: 0, savanna: 0, necrotic: 0, cave: 0, glowmoss: 0, ...weights },
         ...over,
     });
 
@@ -122,6 +126,7 @@ function allCategories(): string[] {
             ctx(kind, {}, { jungle: 1 }),
             ctx(kind, {}, { swamp: 1 }),
             ctx(kind, {}, { steppe: 1 }),
+            ctx(kind, {}, { glowmoss: 1 }),
         ];
 
         for (const v of variants) base.push(...CARPET_SETS[kind].pick(v).map(([c]) => c));

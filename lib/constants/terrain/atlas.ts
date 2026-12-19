@@ -65,6 +65,7 @@ export const ATLAS_CARPET = {
             jungle: { 'jungle-tree': 0.6, palm: 0.4 },
             swamp: { 'swamp-tree': 0.5, bush: 0.35 },
             dead: { 'tree-dead': 0.7 },
+            enchanted: { 'wm-tree-broadleaf': 0.6, 'wm-forest-clump': 0.4 },
         },
         mount: { density: 1, rangeWeight: 0 },
         hills: { density: 0.3 },
@@ -76,6 +77,25 @@ export const ATLAS_CARPET = {
         necrotic: { density: 0.25, weights: { 'tree-dead': 0.7 } },
         cave: { density: 0.08, weights: { rock: 0.6, boulder: 0.4 } },
     },
+} as const;
+
+// Animated sea and magic-ground look: `waveSpeed` scales ring phases; `waveBright` darkens the wave colour drawn over the coast glow; `driftK` is the open-sea drift amplitude (V); the 0/1 switches gate `motes` (fireflies and spores), `necroGlow` (cracks) and `enchant` (light forest floor).
+export const ATLAS_LOOK = {
+    waveSpeed: 2.5,
+    waveBright: 0.82,
+    driftK: 0.04,
+    motes: 0,
+    moteCell: 30,
+    moteProb: 0.55,
+    moteR: 3.2,
+    moteInk: 0.45,
+    necroGlow: 0,
+    enchant: 0,
+    moteNecro: [0.55, 1, 0.45],
+    moteElf: [1, 0.92, 0.6],
+    moteInkColor: [0.27, 0.2, 0.1],
+    necroGlowColor: [0.35, 0.7, 0.3],
+    enchantColor: [0.78, 0.86, 0.5],
 } as const;
 
 export const ATLAS_LIGHT = [-0.55, -0.83, 0.9] as const;
@@ -160,6 +180,7 @@ const ATLAS_BASE = {
     carpet: ATLAS_CARPET,
     glow: ATLAS_GLOW,
     stampTints: STAMP_TINTS,
+    look: ATLAS_LOOK,
 } as const;
 
 type Loose<T> = {
@@ -184,7 +205,7 @@ export const ATLAS_TONES: Record<AtlasTone, AtlasToneOverrides> = {
             dry: [0.56, 0.4, 0.16],
             beach: [0.62, 0.5, 0.28],
             rock: [0.52, 0.45, 0.38],
-            necro: [0.55, 0.3, 0.18],
+            necro: [0.36, 0.32, 0.27],
             cave: [0.4, 0.38, 0.42],
             forestLight: [0.55, 0.69, 0.47],
             forestDark: [0.44, 0.58, 0.38],
@@ -198,6 +219,7 @@ export const ATLAS_TONES: Record<AtlasTone, AtlasToneOverrides> = {
         stampTints: { base: [0.45, 0.5, 0.4], mount: [0.68, 0.42, 0.4] },
         // rippleW stays above 0: smoothstep(0, 0, x) is undefined in GLSL and painted the whole sea pale on some drivers.
         coast: { beachPx: 3, beachSoft: 1.5, ink: 0.25, rippleW: 0.001 },
+        look: { motes: 1, necroGlow: 1, enchant: 1 },
         glow: { k: 1, px: 36, gamma: 1.4, coastRock: 0, seaTex: 0.15, hueMix: 0.8, hueChroma: 0.72, seaNoise: 0 },
         carpet: {
             mountSize: { core: 1.6, edge: 1.1 },
@@ -290,6 +312,40 @@ export function atlasDefines(tone: AtlasTone = 'inkarnate'): string {
     lines.push(`#define STAMP_HUE_SAT_LO ${f(STAMP_HUE.satLo)}`);
 
     lines.push(`#define STAMP_HUE_SAT_HI ${f(STAMP_HUE.satHi)}`);
+
+    const look = atlasTable(tone, 'look');
+
+    lines.push(`#define WAVE_SPEED ${f(look.waveSpeed)}`);
+
+    lines.push(`#define WAVE_COLOR_BRIGHT (PAL_SEA_SHALLOW*${f(look.waveBright)})`);
+
+    lines.push(`#define SEA_DRIFT_ON ${look.driftK > 0 ? 1 : 0}`);
+
+    lines.push(`#define SEA_DRIFT_K ${f(look.driftK)}`);
+
+    lines.push(`#define MOTES_ON ${look.motes > 0 ? 1 : 0}`);
+
+    lines.push(`#define MOTE_CELL ${f(look.moteCell)}`);
+
+    lines.push(`#define MOTE_PROB ${f(look.moteProb)}`);
+
+    lines.push(`#define MOTE_R ${f(look.moteR)}`);
+
+    lines.push(`#define MOTE_INK_ALPHA ${f(look.moteInk)}`);
+
+    lines.push(`#define MOTE_NECRO ${vec(look.moteNecro)}`);
+
+    lines.push(`#define MOTE_ELF ${vec(look.moteElf)}`);
+
+    lines.push(`#define MOTE_INK ${vec(look.moteInkColor)}`);
+
+    lines.push(`#define NECRO_GLOW_ON ${look.necroGlow > 0 ? 1 : 0}`);
+
+    lines.push(`#define PAL_NECRO_GLOW ${vec(look.necroGlowColor)}`);
+
+    lines.push(`#define ENCHANT_ON ${look.enchant > 0 ? 1 : 0}`);
+
+    lines.push(`#define PAL_ENCHANT ${vec(look.enchantColor)}`);
 
     return lines.join('\n');
 }

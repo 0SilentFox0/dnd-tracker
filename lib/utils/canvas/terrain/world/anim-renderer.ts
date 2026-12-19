@@ -2,11 +2,12 @@ import { atlasDefines, type AtlasTone, toneShader } from '@/lib/constants/terrai
 import { refScale } from '@/lib/constants/terrain/world-channels';
 import { createProgram, createTexture, getGl2 } from '@/lib/utils/canvas/terrain/gl';
 import { GLSL_FX2 } from '@/lib/utils/canvas/terrain/world/fx2-glsl';
+import { GLSL_MOTES } from '@/lib/utils/canvas/terrain/world/motes-glsl';
 import { GLSL_FLAKES, GLSL_FX, GLSL_NOISE, GLSL_RING, GLSL_WAVES, WORLD_VS } from '@/lib/utils/canvas/terrain/world/shaders';
 import type { TerrainStyle } from '@/types/terrain';
 
 // Mask: R = land blur, G = blizzard, B = hell. fxSample remaps it to the FX pass layout (r = blizzard, g = hell).
-// uMask2 (R = fog, G = storm, B = sandstorm, A = arcane) and uMask3 (R = deep or ice water) are further sections of a taller mask; black for older masks.
+// uMask2 (R = fog, G = storm, B = sandstorm, A = arcane) and uMask3 (R = deep or ice water, B = necrotic, A = 255 - glowmoss) are further sections of a taller mask; black (A = 255 for uMask3) for older masks.
 export const WORLD_ANIM_FS = `#version 300 es
 precision highp float;
 ${atlasDefines()}
@@ -23,7 +24,7 @@ uniform float uSeed;
 uniform float uPxScale;
 uniform float uFxPx;
 uniform float uLook;${GLSL_NOISE}${GLSL_RING}${GLSL_WAVES}
-${GLSL_FLAKES}
+${GLSL_FLAKES}${GLSL_MOTES}
 vec4 fxSample(vec2 uv){return texture(uMask,uv).gbaa;}
 vec4 fx2Sample(vec2 uv){return texture(uMask2,uv);}
 float fx2Land(vec2 uv){return uLook*smoothstep(.45,.55,texture(uMask,uv).r);}
@@ -37,18 +38,31 @@ void main(){
  vec4 acc;
  float calm=1.-smoothstep(.42,.58,texture(uMask3,vUv).r+(fbm(px/40.)-.5)*.35);
  if(uStyle<.5){
-  float wa=waves4(wm)*mix(.6,.5,uLook)*(1.-land)*calm;
+  float wa=waves4s(wm,mix(1.,WAVE_SPEED,uLook))*mix(.6,.5,uLook)*(1.-land)*calm;
+  vec3 wc=mix(vec3(.8,.92,.92),WAVE_COLOR,uLook);
+#if GLOW_ON
+  wc=WAVE_COLOR_BRIGHT;wa=min(wa*1.6,1.);
+#endif
   float gl=smoothstep(.84,.9,fbm(px/7.+vec2(t*.4,t*.25))*fbm(px/40.-t*.05)*1.9);
   float add=gl*.18*(1.-land)*smoothstep(0.,.25,R)*(1.-uLook);
-  acc=vec4(mix(vec3(.8,.92,.92),WAVE_COLOR,uLook)*wa+vec3(add),wa);
+  acc=vec4(wc*wa+vec3(add),wa);
+#if SEA_DRIFT_ON
+  float dr=clamp((fbm(px/120.+vec2(t*.02,t*.013))-.5)*4.,-1.,1.)*SEA_DRIFT_K*uLook*(1.-land)*calm;
+  float da=abs(dr);
+  acc+=vec4((dr>0.?vec3(1.):vec3(.15,.3,.5))*da,da)*(1.-acc.a);
+#endif
  }else{
-  float ph=fract(t*.07),waves=0.;
+  float ph=fract(t*.07*mix(1.,WAVE_SPEED,uLook)),waves=0.;
   for(int i=0;i<6;i++){float k=float(i)+ph;float tt=.5-k*.058;waves+=ring(wm,tt,.9)*(1.-k/6.)*smoothstep(0.,.35,k);}
   float wa=waves*.55*(1.-land);
   acc=vec4(vec3(.27,.18,.1)*wa,wa);
  }
  vec4 fx=fxAll(px,vUv,t);
  o=fx+acc*(1.-fx.a);
+#if MOTES_ON
+ vec4 m3=texture(uMask3,vUv);
+ o+=motes(px,t,smoothstep(.15,.65,m3.b),smoothstep(.15,.65,1.-m3.a))*fx2Land(vUv)*(1.-o.a);
+#endif
 }`;
 
 export interface WorldAnimRenderer {
@@ -111,7 +125,7 @@ export function createWorldAnimRenderer(
     else upload(tex2, 1, 1, new Uint8Array(4));
 
     if (mask.calm) upload(tex3, mask.w, mask.h, part(2));
-    else upload(tex3, 1, 1, new Uint8Array(4));
+    else upload(tex3, 1, 1, new Uint8Array([0, 0, 0, 255]));
 
     let size = { w: Math.max(1, canvas.width), h: Math.max(1, canvas.height) };
 

@@ -18,11 +18,24 @@ describe('WORLD_ANIM_FS', () => {
     });
 
     it('draws the atlas wave colour without glints in the painted look and fades rings over calm water', () => {
-        expect(WORLD_ANIM_FS).toContain('waves4(wm)');
+        expect(WORLD_ANIM_FS).toContain('waves4s(wm,mix(1.,WAVE_SPEED,uLook))');
         expect(WORLD_ANIM_FS).toContain('WAVE_COLOR');
         expect(WORLD_ANIM_FS).toContain('*(1.-uLook)');
         expect(WORLD_ANIM_FS).toContain('uMask3');
         expect(WORLD_FS).toContain('float waves4(');
+    });
+
+    it('draws bright-tone rings darker than the glow, drifts the open sea and adds motes from the third section', () => {
+        expect(WORLD_ANIM_FS).toContain('WAVE_COLOR_BRIGHT');
+        expect(WORLD_ANIM_FS).toContain('SEA_DRIFT_K');
+        expect(WORLD_ANIM_FS).toContain('WAVE_SPEED');
+        expect(WORLD_ANIM_FS).toContain('motes(px,t,smoothstep(.15,.65,m3.b)');
+        expect(WORLD_FS).toContain('WAVE_COLOR_BRIGHT');
+        expect(WORLD_FS).toContain('SEA_DRIFT_K');
+        expect(WORLD_FS).toContain('uTime*.12*speed');
+        expect(WORLD_FS).toContain('fract(uTime*.07*mix(1.,WAVE_SPEED,uLook))');
+        expect(WORLD_FX_FS).toContain('vec4 motes(');
+        expect(WORLD_FX_FS).toContain('texture(uBiomeD,vUv).r');
     });
 
     it('shares its GLSL helpers with the editor shaders', () => {
