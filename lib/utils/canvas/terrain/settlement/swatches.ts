@@ -11,13 +11,13 @@ import type { Pt, Settlement, TerrainStyle } from '@/types/terrain';
 
 export const SWATCH_PX = 96;
 
-const SU = 140;
+const SU = 100;
 
 const WATER = { c: '#6fa3b4', p: '#c9d6c6' } as const;
 
 const DEFAULT_OPTIONS: PlaceOptions = { rot: 0, size: 1, yards: true, roof: 'auto', shape: 'auto', road: 'dirt', dens: 0.55, rad: 70 };
 
-const TREE_SPOTS: Pt[] = [[34, 58], [62, 92], [92, 48], [112, 90], [72, 68]];
+const TREE_SPOTS: Pt[] = [[24, 40], [44, 68], [66, 34], [80, 66], [52, 46]];
 
 const WATER_ITEMS: readonly PaletteId[] = ['dock', 'watermill'];
 
@@ -37,17 +37,17 @@ const defaultCanvas: MakeCanvas = (w, h) => {
 function sceneFor(id: PaletteId): Settlement {
     const base = emptySettlement({ w: SU, h: SU }, `swatch-${id}`);
 
-    return WATER_ITEMS.includes(id) ? { ...base, river: { pts: [[-10, 128], [SU + 10, 128]], w: 34 } } : base;
+    return WATER_ITEMS.includes(id) ? { ...base, river: { pts: [[-10, 92], [SU + 10, 92]], w: 26 } } : base;
 }
 
 function bundleFor(s: Settlement, id: PaletteId) {
-    if (id === 'wall') return wallBundle(s, [16, 70], [124, 70]);
+    if (id === 'wall') return wallBundle(s, [10, 50], [90, 50]);
 
-    if (id === 'road') return roadBundle(s, [[8, 96], [48, 60], [92, 90], [132, 54]], 'street');
+    if (id === 'road') return roadBundle(s, [[6, 70], [34, 44], [66, 66], [94, 38]], 'street');
 
-    if (id === 'dock') return makeBundle(s, id, 70, 100, DEFAULT_OPTIONS, { seed: 1 }) ?? dockFree(s, [70, 96], [70, 128], mulberry32(1));
+    if (id === 'dock') return makeBundle(s, id, 50, 70, DEFAULT_OPTIONS, { seed: 1 }) ?? dockFree(s, [50, 66], [50, 92], mulberry32(1));
 
-    const spot = WATER_ITEMS.includes(id) ? [70, 96] : [70, 70];
+    const spot = WATER_ITEMS.includes(id) ? [50, 68] : [50, 50];
 
     return makeBundle(s, id, spot[0], spot[1], DEFAULT_OPTIONS, { seed: 1 });
 }
@@ -78,7 +78,7 @@ export function renderSettlementSwatch(id: PaletteId, style: TerrainStyle, tex: 
 
     const out = createCanvas(SWATCH_PX, SWATCH_PX);
 
-    const ctx = (c: CanvasRenderingContext2D): PaintCtx => ({ c, st, S: STY[st], tex, createCanvas });
+    const ctx = (c: CanvasRenderingContext2D): PaintCtx => ({ c, st, S: STY[st], tex, createCanvas, bare: true });
 
     const bc = base.getContext('2d')!;
 

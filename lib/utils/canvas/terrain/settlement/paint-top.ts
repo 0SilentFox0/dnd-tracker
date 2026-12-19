@@ -223,6 +223,8 @@ export function paintTop(p: PaintCtx, s: Settlement, base: CanvasImageSource, sc
 
     for (const t of s.trees.slice().sort((a, d) => a.y - d.y)) drawTree(p, t);
 
+    if (p.bare) return;
+
     drawTitle(p, s.name, s.subtitle, s.w);
     drawCompass(p, s.w - 84, s.h - 84);
 }
