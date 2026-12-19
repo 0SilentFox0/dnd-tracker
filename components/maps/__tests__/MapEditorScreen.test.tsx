@@ -79,11 +79,6 @@ vi.mock('@/lib/hooks/battle-maps/useBattleMaps', async (orig) => ({
         update: { mutate: vi.fn(), isPending: false },
     }),
 }));
-vi.mock('@/lib/hooks/terrain', () => ({ useBattleTerrainOwned: () => false }));
-vi.mock('@/lib/hooks/battle-maps/useRefreshBattleMap', () => ({
-    useRefreshBattleMap: () => vi.fn(async () => undefined),
-}));
-
 vi.mock('@/lib/hooks/battle-maps/useMapArt', () => ({
     useMapArt: () => ({
         isPending: false,
@@ -129,7 +124,6 @@ vi.mock('next/link', () => ({
 }));
 
 afterEach(() => {
-    artRecord.value = { ...artRecord.value, scene: null, sceneVersion: 0 };
     cleanup();
     tileSaveMutation.mockReset();
     artSave.mockReset();
@@ -165,17 +159,6 @@ function renderTileEditor() {
         screen.getByRole('tab', { name: 'maps.editor.panels.objects' })
     );
 }
-
-const legacyScene = () => ({
-    v: 1,
-    floors: {},
-    walls: {},
-    openings: {},
-    blocked: {},
-    lights: [],
-    ambient: { tint: '#000000', darkness: 0 },
-    stamps: [],
-});
 
 function renderArtEditor(map: Record<string, unknown> = {}) {
     touch.value = false;
@@ -467,7 +450,7 @@ describe('MapEditorScreen', () => {
         ).toBeTruthy();
     });
 
-    it('offers only the terrain launcher on a map without art', () => {
+    it('offers starting art on a map without a background and swaps the tabs once started', () => {
         renderArtEditor();
 
         expect(
@@ -475,13 +458,10 @@ describe('MapEditorScreen', () => {
                 .getByRole('tab', { name: 'maps.editor.panels.art' })
                 .getAttribute('data-state')
         ).toBe('active');
-        expect(screen.getByRole('button', { name: 'terrain.battle.open' })).toBeTruthy();
-        expect(screen.queryByRole('button', { name: 'maps.editor.art.start' })).toBeNull();
-    });
 
-    it('swaps the tabs for a map that already has a legacy art scene', () => {
-        artRecord.value = { ...artRecord.value, scene: legacyScene(), sceneVersion: 1 };
-        renderArtEditor();
+        fireEvent.click(
+            screen.getByRole('button', { name: 'maps.editor.art.start' })
+        );
 
         expect(
             screen.queryByRole('tab', { name: 'maps.editor.panels.background' })
@@ -512,8 +492,11 @@ describe('MapEditorScreen', () => {
     });
 
     it('enables edge editing for the wall art tool and saves through the art hook', () => {
-        artRecord.value = { ...artRecord.value, scene: legacyScene(), sceneVersion: 1 };
         renderArtEditor();
+
+        fireEvent.click(
+            screen.getByRole('button', { name: 'maps.editor.art.start' })
+        );
         fireEvent.click(
             screen.getByRole('button', { name: 'maps.editor.art.tool.wall' })
         );

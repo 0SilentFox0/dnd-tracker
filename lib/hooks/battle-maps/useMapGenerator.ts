@@ -1,12 +1,13 @@
 'use client';
 
-import { useDeferredValue, useMemo, useReducer } from 'react';
+import { useMemo, useReducer } from 'react';
 
 import {
     GEN_DEFAULT_DIMS,
     GEN_DEFAULTS,
     GEN_SIDE,
     type GenAdjustment,
+    generateOpenMap,
     type GenIssue,
     type GenParams,
     resolveGenPatch,
@@ -15,11 +16,10 @@ import {
 import type { MapDims } from '@/lib/utils/battle/map-art/scene';
 import { clamp } from '@/lib/utils/common/clamp';
 import { seedFrom } from '@/lib/utils/common/rng';
-import { generateBattleTerrain,type GeneratedBattle } from '@/lib/utils/terrain/generate/battle';
+import type { MapArtScene } from '@/types/battle-map';
 
 interface GeneratorDraft {
-    /** The exact scene and masks that Accept will save (the playable attempt). */
-    generated: GeneratedBattle | null;
+    scene: MapArtScene | null;
     revision: number;
     issues: GenIssue[];
 }
@@ -105,32 +105,17 @@ export function useMapGenerator({
         [cols, rows, gridType]
     );
 
-    const issues = useMemo(() => validateGenParams(params, dims), [params, dims]);
+    const result = useMemo(() => {
+        const issues = validateGenParams(params, dims);
 
-    const settled = useDeferredValue(params);
-
-    const generated = useMemo(
-        () =>
-            enabled && !validateGenParams(settled, dims).length
-                ? generateBattleTerrain({
-                      seed: settled.seed,
-                      cols: dims.cols,
-                      rows: dims.rows,
-                      biome: settled.biome,
-                      grid: dims.gridType ?? 'square',
-                      params: {
-                          site: settled.site,
-                          water: settled.water,
-                          road: settled.road,
-                          density: settled.density,
-                          timeOfDay: settled.timeOfDay,
-                      },
-                  })
-                : null,
-        [settled, dims, enabled]
-    );
-
-    const result = useMemo(() => ({ issues, generated: issues.length ? null : generated }), [issues, generated]);
+        return {
+            issues,
+            scene:
+                enabled && !issues.length
+                    ? generateOpenMap(params, dims)
+                    : null,
+        };
+    }, [params, dims, enabled]);
 
     const actions = useMemo(
         () => ({
