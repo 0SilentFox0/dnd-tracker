@@ -17,7 +17,7 @@ export const GATE_HT = 2;
 export const TOWER_HT = 2.2;
 
 /** Screen rise of a roof ridge above the eaves of one part. */
-export const roofRiseSu = (part: Pick<SPart, 'w' | 'h' | 'pyr'>): number => (Math.min(part.w, part.h) / 2) * (part.pyr ? 0.95 : 0.62);
+export const roofRiseSu = (part: Pick<SPart, 'w' | 'h' | 'pyr'>): number => (Math.min(part.w, part.h) / 2) * (part.pyr ? 1.05 : 0.85);
 
 export function visibleWalls(corners: Pt[]): [Pt, Pt][] {
     const sign = area(corners) >= 0 ? 1 : -1;

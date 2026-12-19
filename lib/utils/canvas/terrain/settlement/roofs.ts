@@ -3,9 +3,15 @@ import { bbox, rectCorners } from '@/lib/utils/terrain/settlement/geometry';
 import { type Plane, planesOf } from '@/lib/utils/terrain/settlement/parts';
 import type { Pt, RoofKind, SBuilding, SPart } from '@/types/terrain';
 
-type Roofed = Pick<SBuilding, 'rk' | 'ox' | 'oy' | 'ps' | 'tint' | 'wear'>;
+type Roofed = Pick<SBuilding, 'rk' | 'ox' | 'oy' | 'ps' | 'tint' | 'wear'> & { tintA?: number };
 
-export function fillPlane(p: PaintCtx, part: SPart, pl: Plane, b: Roofed, rk: RoofKind): void {
+/** Oblique raise in su: eaves rise by `eave`, ridge vertices (local y = 0) by `eave + ridge`. */
+export interface RoofLift {
+    eave: number;
+    ridge: number;
+}
+
+export function fillPlane(p: PaintCtx, part: SPart, pl: Plane, b: Roofed, rk: RoofKind, lift?: RoofLift): void {
     const { c, st, S } = p;
 
     const ca = Math.cos(part.a);
@@ -14,7 +20,11 @@ export function fillPlane(p: PaintCtx, part: SPart, pl: Plane, b: Roofed, rk: Ro
 
     const T = ([x, y]: Pt): Pt => [part.x + x * ca - y * sa, part.y + x * sa + y * ca];
 
-    const pw = pl.p.map(T);
+    const pw = pl.p.map((q): Pt => {
+        const w = T(q);
+
+        return lift ? [w[0], w[1] - lift.eave - (q[1] === 0 ? lift.ridge : 0)] : w;
+    });
 
     const nx = pl.n[0] * ca - pl.n[1] * sa;
 
@@ -32,7 +42,7 @@ export function fillPlane(p: PaintCtx, part: SPart, pl: Plane, b: Roofed, rk: Ro
         if (pat) {
             const sc = b.ps * (rk === 'thatch' ? 1.15 : rk === 'stone' ? 1.5 : 1);
 
-            pat.setTransform(patMatrix(part.x + b.ox, part.y + b.oy, ((part.a + pl.rot) * 180) / Math.PI, sc));
+            pat.setTransform(patMatrix(part.x + b.ox, part.y + b.oy - (lift?.eave ?? 0), ((part.a + pl.rot) * 180) / Math.PI, sc));
             c.fillStyle = pat;
         } else {
             c.fillStyle = rgb(p.tex.avg[rk], 0.9 + (k > 0 ? 0.12 : -0.1));
@@ -48,7 +58,7 @@ export function fillPlane(p: PaintCtx, part: SPart, pl: Plane, b: Roofed, rk: Ro
         const rh = y1 - y0 + 2;
 
         c.globalCompositeOperation = 'multiply';
-        c.globalAlpha = 0.3;
+        c.globalAlpha = b.tintA ?? 0.3;
         c.fillStyle = b.tint;
         c.fillRect(x0 - 1, y0 - 1, rw, rh);
         c.globalAlpha = 1;
@@ -170,20 +180,23 @@ export function fillPlane(p: PaintCtx, part: SPart, pl: Plane, b: Roofed, rk: Ro
 
 type PartLike = Pick<SPart, 'x' | 'y' | 'w' | 'h' | 'a' | 'hip' | 'pyr' | 'cut' | 'rk'>;
 
-export function drawRoofPart(p: PaintCtx, part: PartLike, b: Roofed): void {
+export function drawRoofPart(p: PaintCtx, part: PartLike, b: Roofed, lift?: RoofLift): void {
     const { c, st, S } = p;
 
     const { planes, ridge } = planesOf(part as SPart);
 
     const rk = part.rk || b.rk;
 
-    for (const pl of planes) fillPlane(p, part as SPart, pl, b, rk);
-
     const ca = Math.cos(part.a);
 
     const sa = Math.sin(part.a);
 
-    const T = ([x, y]: Pt): Pt => [part.x + x * ca - y * sa, part.y + x * sa + y * ca];
+    // Back planes first so the front ones cover them.
+    const ordered = lift ? planes.slice().sort((u, v) => u.n[0] * sa + u.n[1] * ca - (v.n[0] * sa + v.n[1] * ca)) : planes;
+
+    for (const pl of ordered) fillPlane(p, part as SPart, pl, b, rk, lift);
+
+    const T = ([x, y]: Pt): Pt => [part.x + x * ca - y * sa, part.y + x * sa + y * ca - (lift ? lift.eave + lift.ridge : 0)];
 
     const a = T(ridge[0]);
 
