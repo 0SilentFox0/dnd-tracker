@@ -9,7 +9,7 @@ const ctx = (kind: CarpetKind, over: Partial<CarpetCtx> = {}, weights: Partial<C
     roll: 0.1,
     snow: 0,
     desert: 0,
-    weights: { desert: 0, snow: 0, jungle: 0, swamp: 0, steppe: 0, badlands: 0, ash: 0, volcanic: 0, savanna: 0, ...weights },
+    weights: { desert: 0, snow: 0, jungle: 0, swamp: 0, steppe: 0, badlands: 0, ash: 0, volcanic: 0, savanna: 0, necrotic: 0, cave: 0, ...weights },
     ...over,
 });
 

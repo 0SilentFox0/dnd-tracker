@@ -6,7 +6,7 @@ import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 
 export type Rgb = [number, number, number];
 
-export type BiomeKey = 'desert' | 'snow' | 'jungle' | 'swamp' | 'steppe' | 'badlands' | 'ash' | 'volcanic' | 'savanna';
+export type BiomeKey = 'desert' | 'snow' | 'jungle' | 'swamp' | 'steppe' | 'badlands' | 'ash' | 'volcanic' | 'savanna' | 'necrotic' | 'cave';
 
 export const GRASS_TINT: Rgb = [0.42, 0.52, 0.28];
 
@@ -21,6 +21,8 @@ export const BIOME_TINT: Record<BiomeKey, Rgb> = {
     ash: [0.45, 0.43, 0.42],
     volcanic: [0.35, 0.3, 0.29],
     savanna: [0.62, 0.55, 0.3],
+    necrotic: [0.38, 0.4, 0.32],
+    cave: [0.32, 0.34, 0.38],
 };
 
 const BIOMES = Object.keys(BIOME_TINT) as BiomeKey[];
