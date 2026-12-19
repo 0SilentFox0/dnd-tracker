@@ -11,6 +11,7 @@ export interface CarpetCtx {
     snow: number;
     desert: number;
     weights: BiomeSample['weights'];
+    rangeWeight?: number;
 }
 
 type Catalog = Readonly<Record<string, { variants: readonly string[] } | undefined>>;
@@ -30,6 +31,7 @@ const FALLBACK: Readonly<Record<string, readonly string[]>> = {
     'swamp-tree': ['tree-dead', 'tree'],
     'tree-dead': ['tree'],
     'mountain-snow': ['mountain'],
+    'mountain-range': ['mountain'],
     'wm-mountain-desert': ['mountain'],
     dune: ['rock'],
 };
@@ -55,7 +57,11 @@ function forestEntries(c: CarpetCtx): Entries {
 const mountEntries = (c: CarpetCtx): Entries => {
     if (c.snow > SNOW_LEVEL) return [['mountain-snow', 1]];
 
-    return c.desert > 0.5 ? [['wm-mountain-desert', 1]] : [['mountain', 1]];
+    if (c.desert > 0.5) return [['wm-mountain-desert', 1]];
+
+    const range = c.rangeWeight ?? 0;
+
+    return range > 0 ? [['mountain-range', range], ['mountain', 1 - range]] : [['mountain', 1]];
 };
 
 export const CARPET_SETS: Record<CarpetKind, { density: number; pick: (c: CarpetCtx) => Array<[string, number]> }> = {

@@ -14,15 +14,37 @@ describe('atlas tone', () => {
         ATLAS_TONES.bright = saved;
     });
 
-    it('keeps the inkarnate defines byte-identical to the pre-tone output', () => {
-        expect(atlasDefines('inkarnate')).toBe(PIN);
-        expect(atlasDefines()).toBe(PIN);
+    it('keeps the pre-tone inkarnate defines unchanged and only appends the glow defines (switched off)', () => {
+        const now = atlasDefines('inkarnate').split('\n');
+
+        expect(atlasDefines()).toBe(atlasDefines('inkarnate'));
+        expect(now).toEqual(PIN.split('\n'));
+
+        const glow = now.filter((l) => /^#define (GLOW_|PAL_GLOW)/.test(l));
+
+        expect(glow.length).toBeGreaterThan(0);
+        expect(now.slice(-glow.length)).toEqual(glow);
+        expect(now).toContain('#define GLOW_K 0.0');
+        expect(now).toContain('#define GLOW_ON 0');
     });
 
-    it('returns the base tables for inkarnate and for an empty bright', () => {
+    it('returns the base tables for inkarnate and the merged ones for bright', () => {
         expect(atlasTable('inkarnate', 'carpet')).toBe(ATLAS_CARPET);
-        expect(atlasTable('bright', 'carpet')).toBe(ATLAS_CARPET);
-        expect(atlasDefines('bright')).toBe(PIN);
+        expect(atlasTable('bright', 'carpet').mountSize.core).toBe(1.6);
+        expect(atlasTable('bright', 'carpet').sets.mount.rangeWeight).toBe(0.4);
+        expect(atlasTable('bright', 'carpet').sets.hills.density).toBe(0);
+        expect(atlasTable('bright', 'carpet').sets.forest.density).toBe(ATLAS_CARPET.sets.forest.density);
+        expect(atlasTable('inkarnate', 'carpet').sets.mount.rangeWeight).toBe(0);
+    });
+
+    it('bright switches the glow on, removes ripples and keeps the sea light', () => {
+        const d = atlasDefines('bright');
+
+        expect(d).toContain('#define GLOW_ON 1');
+        expect(d).toContain('#define GLOW_K 0.85');
+        expect(d).toContain('#define COAST_RIPPLE_W 0.0');
+        expect(d).toContain('#define PAL_SEA_DEEP vec3(0.44,0.64,0.84)');
+        expect(d).toContain('#define SHADE_VIGNETTE 0.0');
     });
 
     it('merges overrides deeply and changes only the overridden define lines', () => {

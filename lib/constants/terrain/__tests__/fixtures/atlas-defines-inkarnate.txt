@@ -82,3 +82,9 @@
 #define GRADE_WARM 0.09
 #define GRADE_LIFT 0.02
 #define GRADE_HAZE 0.06
+#define GLOW_K 0.0
+#define GLOW_PX 23.0
+#define GLOW_GAMMA 1.6
+#define GLOW_SIGMA 18.0
+#define GLOW_ON 0
+#define PAL_GLOW vec3(0.92,0.96,0.97)

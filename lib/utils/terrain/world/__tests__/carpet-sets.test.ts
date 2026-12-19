@@ -85,6 +85,17 @@ describe('pickCarpetCategory', () => {
     });
 });
 
+describe('mount range weight', () => {
+    const all = cat('mountain', 'mountain-range');
+
+    it('is plain mountains by default and splits with mountain-range when weighted', () => {
+        expect(pickCarpetCategory(ctx('mount', { roll: 0.9 }), all)).toBe('mountain');
+        expect(pickCarpetCategory(ctx('mount', { roll: 0.2, rangeWeight: 0.4 }), all)).toBe('mountain-range');
+        expect(pickCarpetCategory(ctx('mount', { roll: 0.7, rangeWeight: 0.4 }), all)).toBe('mountain');
+        expect(pickCarpetCategory(ctx('mount', { roll: 0.2, rangeWeight: 0.4 }), cat('mountain'))).toBe('mountain');
+    });
+});
+
 describe('CARPET_CATEGORIES', () => {
     it('covers the table without the excluded categories', () => {
         expect(CARPET_CATEGORIES).toEqual(expect.arrayContaining(['tree', 'pine', 'pine-snow', 'dune', 'cactus', 'mountain', 'hill', 'crystal', 'wm-tree-broadleaf']));

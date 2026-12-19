@@ -63,7 +63,7 @@ export const ATLAS_CARPET = {
             swamp: { 'swamp-tree': 0.5, bush: 0.35 },
             dead: { 'tree-dead': 0.7 },
         },
-        mount: { density: 1 },
+        mount: { density: 1, rangeWeight: 0 },
         hills: { density: 0.3 },
         snow: { density: 0.3 },
         desert: { density: 0.12, weights: { dune: 0.7, rock: 0.15, cactus: 0.15 } },
@@ -116,6 +116,9 @@ export const ATLAS_COAST = {
     rippleFade: 0.55,
 } as const;
 
+// Coast glow over the sea: `px` is the reach in ref px, measured on the wide land blur (`sigma` ref px); `k` 0 keeps the branch out of the shader.
+export const ATLAS_GLOW = { k: 0, px: 23, gamma: 1.6, sigma: 18, color: [0.92, 0.96, 0.97] } as const;
+
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
 
 const upper = (s: string): string => s.replace(/([A-Z])/g, '_$1').toUpperCase();
@@ -137,6 +140,7 @@ const ATLAS_BASE = {
     coast: ATLAS_COAST,
     grade: ATLAS_GRADE,
     carpet: ATLAS_CARPET,
+    glow: ATLAS_GLOW,
 } as const;
 
 type Loose<T> = {
@@ -152,7 +156,32 @@ export type AtlasToneOverrides = { [K in keyof AtlasTables]?: DeepPartial<AtlasT
 // Numbers per tone, layered over the base tables; `inkarnate` is the base itself.
 export const ATLAS_TONES: Record<AtlasTone, AtlasToneOverrides> = {
     inkarnate: {},
-    bright: {},
+    bright: {
+        palette: {
+            seaDeep: [0.44, 0.64, 0.84],
+            seaShallow: [0.56, 0.73, 0.89],
+            grass: [0.6, 0.62, 0.3],
+            steppe: [0.66, 0.68, 0.32],
+            dry: [0.82, 0.64, 0.32],
+            beach: [0.86, 0.84, 0.6],
+            rock: [0.52, 0.45, 0.38],
+            necro: [0.48, 0.4, 0.3],
+            cave: [0.4, 0.38, 0.42],
+            forestLight: [0.34, 0.56, 0.2],
+            forestDark: [0.2, 0.42, 0.14],
+            forestFloor: [0.3, 0.38, 0.16],
+        },
+        seaGrade: { desat: 0, warm: 0, lift: 0 },
+        shade: { lo: 0.74, hi: 1.22, cast: 0.12, vignette: 0 },
+        grade: { desat: 0, warm: 0.04, haze: 0 },
+        stampGrade: { desat: 0.05, tintMix: 0.15 },
+        coast: { beachPx: 5, beachSoft: 1.5, ink: 0.25, rippleW: 0 },
+        glow: { k: 0.85 },
+        carpet: {
+            mountSize: { core: 1.6, edge: 1.1 },
+            sets: { mount: { rangeWeight: 0.4 }, hills: { density: 0 }, grass: { density: 0 } },
+        },
+    },
 };
 
 const isPlain = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -169,19 +198,17 @@ function merge(base: Record<string, unknown>, over: Record<string, unknown>): Re
     return out;
 }
 
-const tableCache = new Map<string, unknown>();
+const tableCache = new WeakMap<object, unknown>();
 
-// CPU-side table of a tone (carpet, stamp grade): base merged with the tone's overrides, memoised.
+// CPU-side table of a tone (carpet, stamp grade): base merged with the tone's overrides, memoised per override object.
 export function atlasTable<K extends keyof AtlasTables>(tone: AtlasTone, key: K): AtlasTables[K] {
     const over = ATLAS_TONES[tone][key];
 
     if (!over) return ATLAS_BASE[key] as unknown as AtlasTables[K];
 
-    const id = `${tone}:${key}`;
+    if (!tableCache.has(over)) tableCache.set(over, merge(ATLAS_BASE[key] as Record<string, unknown>, over as Record<string, unknown>));
 
-    if (!tableCache.has(id)) tableCache.set(id, merge(ATLAS_BASE[key] as Record<string, unknown>, over as Record<string, unknown>));
-
-    return tableCache.get(id) as AtlasTables[K];
+    return tableCache.get(over) as AtlasTables[K];
 }
 
 export function atlasDefines(tone: AtlasTone = 'inkarnate'): string {
@@ -223,6 +250,15 @@ export function atlasDefines(tone: AtlasTone = 'inkarnate'): string {
     lines.push('#define WAVE_COLOR mix(PAL_SEA_SHALLOW,PAL_SNOW,.5)');
 
     for (const [k, v] of t('grade')) lines.push(`#define GRADE_${upper(k)} ${f(v)}`);
+
+    const { color, ...glow } = atlasTable(tone, 'glow');
+
+    for (const [k, v] of Object.entries(glow)) lines.push(`#define GLOW_${upper(k)} ${f(v)}`);
+
+    // GLSL preprocessors take integers only, so the float K gets an integer switch.
+    lines.push(`#define GLOW_ON ${glow.k > 0 ? 1 : 0}`);
+
+    lines.push(`#define PAL_GLOW ${vec(color)}`);
 
     return lines.join('\n');
 }

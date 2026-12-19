@@ -6,7 +6,7 @@ import { GLSL_ATLAS } from '../atlas-glsl';
 import { GLSL_FX2 } from '../fx2-glsl';
 import { BLUR_FS, WORLD_FS, WORLD_FX_FS } from '../shaders';
 
-import { ATLAS_PALETTE, ATLAS_SEA_GRADE } from '@/lib/constants/terrain/atlas';
+import { ATLAS_PALETTE, ATLAS_SEA_GRADE, atlasDefines, toneShader } from '@/lib/constants/terrain/atlas';
 import { STAMP_FS, STAMP_VS } from '@/lib/utils/canvas/terrain/shaders';
 import { ROAD_VS } from '@/lib/utils/canvas/terrain/world/roads';
 
@@ -188,5 +188,16 @@ describe('oblique relief lift', () => {
         expect(WORLD_FS).toContain('texture(uShade,vUv).a');
         expect(WORLD_FS).toContain('float dash=step(.5,fract((px.x+px.y)/7.))*smoothstep(.1,.35,cd)');
         expect(samplers(WORLD_FS)).toBe(10);
+    });
+});
+
+describe('coast glow per tone', () => {
+    it.each(['inkarnate', 'bright'] as const)('%s world shader carries the glow branch behind an integer switch', (tone) => {
+        const fs = toneShader(WORLD_FS, tone);
+
+        expect(fs).toContain('#if GLOW_ON');
+        expect(fs).toContain(atlasDefines(tone));
+        expect(fs).toContain(`#define GLOW_ON ${tone === 'bright' ? 1 : 0}`);
+        expect(fs).not.toMatch(/#if GLOW_K/);
     });
 });

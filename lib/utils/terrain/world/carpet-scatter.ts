@@ -155,7 +155,7 @@ export function scatterCarpets(
             const biome = sample((p.x / size.w) * w, (p.y / size.h) * h);
 
             const cat = pickCarpetCategory(
-                { kind: spec.kind, roll: p.roll, snow: at(snow, p.x, p.y), desert: at(desert, p.x, p.y), weights: biome.weights },
+                { kind: spec.kind, roll: p.roll, snow: at(snow, p.x, p.y), desert: at(desert, p.x, p.y), weights: biome.weights, rangeWeight: carpet.sets.mount.rangeWeight },
                 catalog,
             );
 
