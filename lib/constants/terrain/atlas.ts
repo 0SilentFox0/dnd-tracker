@@ -76,8 +76,8 @@ export const ATLAS_SEA_INKARNATE = { seaDeep: [0.24, 0.32, 0.34], seaShallow: [0
 
 export const ATLAS_PALETTE = {
     ...ATLAS_SEA_INKARNATE,
-    grass: [0.45, 0.44, 0.27],
-    dry: [0.74, 0.6, 0.28],
+    grass: [0.62, 0.57, 0.36],
+    dry: [0.8, 0.65, 0.32],
     rock: [0.56, 0.5, 0.4],
     snow: [0.92, 0.91, 0.86],
     beach: [0.8, 0.68, 0.42],
@@ -95,8 +95,8 @@ export const ATLAS_GRADE = { desat: 0, warm: 0.09, lift: 0.02, haze: 0.06 } as c
 export const ATLAS_SEA_GRADE = { desat: 0.12, warm: 0.04, lift: 0.03 } as const;
 
 export const ATLAS_COAST = {
-    beachPx: 3,
-    beachSoft: 1,
+    beachPx: 1.6,
+    beachSoft: 0.8,
     inkPx: 0.8,
     ink: 0.5,
     foamPx: 2,
