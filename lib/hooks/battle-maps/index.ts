@@ -10,8 +10,8 @@ export {
     usePatchBattleMapTiles,
 } from './useBattleMaps';
 export { type EditorGenerator, useEditorGenerator } from './useEditorGenerator';
-export { useGeneratorSetup } from './useGeneratorSetup';
 export { useFreshMapSaveBase } from './useFreshMapSaveBase';
+export { useGeneratorSetup } from './useGeneratorSetup';
 export { useImportCatalogMap } from './useImportCatalogMap';
 export { useDeleteMapArt, useMapArt } from './useMapArt';
 export {
