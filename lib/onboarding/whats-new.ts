@@ -5,6 +5,7 @@ import { SYSTEM_META, type SystemMeta } from '@/lib/utils/rules/systems/meta';
 export const WHATS_NEW_BUNDLED = 15;
 
 const CORE_WHATS_NEW: WhatsNewEntry[] = [
+    { id: '2026-12-19-battle-terrain-stamps', date: '2026-12-19', audience: 'dm' },
     { id: '2026-12-19-map-editor-ux', date: '2026-12-19', audience: 'dm', href: '/help/dm-world-terrain' },
     {
         id: '2026-12-19-atlas-bright-tone',

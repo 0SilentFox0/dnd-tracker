@@ -30,12 +30,21 @@ const FLOORS = FLOOR_MATERIALS.flatMap((material) => {
         : [];
 });
 
+const isWaterFloor = (floor: { group: string | null }): boolean => floor.group === 'water';
+
+const WATER_FLOORS = FLOORS.filter(isWaterFloor);
+
+const LAND_FLOORS = FLOORS.filter((floor) => !isWaterFloor(floor));
+
+/** `water` lists only the water textures (the Water tab); the generic picker leaves them out. */
 export function FloorMaterialPicker({
     selected,
     onSelect,
+    water = false,
 }: {
     selected: number;
     onSelect: (code: number) => void;
+    water?: boolean;
 }) {
     const t = useTranslations('maps.editor.tiles');
 
@@ -48,7 +57,7 @@ export function FloorMaterialPicker({
     );
 
     const search = useSearch(
-        FLOORS,
+        water ? WATER_FLOORS : LAND_FLOORS,
         useCallback((floor) => [label(floor.tile.key)], [label]),
         0
     );

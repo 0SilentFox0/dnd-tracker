@@ -52,6 +52,8 @@ const BIOME_TITLE: Record<StampBiome, string> = {
     building: 'Будівля',
     nature: 'Природа',
     settlement: 'Поселення',
+    terrain: 'Місцевість',
+    decor: 'Декорації',
 };
 
 const isLegacy = (r: StampRow) => /^tiles_.+\.png$/.test(r.file);

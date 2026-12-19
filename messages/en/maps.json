@@ -256,6 +256,15 @@
         "duplicateStamp": "Duplicate stamp id.",
         "tooManyBlocked": "Too many blocked cells on the map.",
         "badFloor": "Invalid floor data."
+      },
+      "tabs": {
+        "label": "Panel section",
+        "tools": "Tools",
+        "water": "Water"
+      },
+      "water": {
+        "floors": "Water textures",
+        "stamps": "Water stamps"
       }
     },
     "stamps": {
@@ -265,7 +274,9 @@
         "dungeon": "Dungeon",
         "building": "Building",
         "nature": "Nature",
-        "settlement": "Settlement"
+        "settlement": "Settlement",
+        "terrain": "Terrain",
+        "decor": "Big decor"
       },
       "categoryLabel": "Category",
       "search": "Search stamps",

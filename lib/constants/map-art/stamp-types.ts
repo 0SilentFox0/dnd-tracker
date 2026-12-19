@@ -1,4 +1,4 @@
-export type StampBiome = 'dungeon' | 'building' | 'nature' | 'settlement';
+export type StampBiome = 'dungeon' | 'building' | 'nature' | 'settlement' | 'terrain' | 'decor';
 
 export type StampLayer = 'decal' | 'object' | 'canopy';
 
@@ -21,4 +21,9 @@ export interface StampDef {
     blocks?: StampBlocks;
     sight?: true;
     priority: 1 | 2;
+    /** Draw the image fitted into the cols x rows box instead of stretching it (terrain sprites vary in aspect). */
+    contain?: true;
+    water?: true;
+    /** Zero-based variant within a terrain category; shown next to the name. */
+    variant?: number;
 }

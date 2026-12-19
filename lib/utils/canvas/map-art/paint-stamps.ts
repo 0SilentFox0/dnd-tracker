@@ -16,6 +16,24 @@ const SHADOWS: Record<'soft' | 'hard', ShadowParams> = {
     hard: { blur: 0.08, dx: 0.08, dy: 0.12, alpha: 0.55 },
 };
 
+/** Fits a sprite of the given aspect into the stamp box without stretching. */
+export function containSize(
+    box: { w: number; h: number },
+    image: { width: number; height: number }
+): { w: number; h: number } {
+    if (!image.width || !image.height) return box;
+
+    const k = Math.min(box.w / image.width, box.h / image.height);
+
+    return { w: image.width * k, h: image.height * k };
+}
+
+const naturalSize = (img: CanvasImageSource): { width: number; height: number } => {
+    const el = img as { naturalWidth?: number; naturalHeight?: number; width: number; height: number };
+
+    return { width: el.naturalWidth || el.width, height: el.naturalHeight || el.height };
+};
+
 export function orderedStamps(
     stamps: readonly MapArtStamp[],
     layer: StampLayer,
@@ -56,9 +74,9 @@ export function paintStamps(env: PaintEnv, layer: StampLayer): void {
             height: (aabb.y1 - aabb.y0) * k,
         }, pad)) continue;
 
-        const w = box.w * k;
-
-        const h = box.h * k;
+        const { w, h } = def.contain
+            ? containSize({ w: box.w * k, h: box.h * k }, naturalSize(img))
+            : { w: box.w * k, h: box.h * k };
 
         ctx.save();
         ctx.translate(box.cx * k, box.cy * k);

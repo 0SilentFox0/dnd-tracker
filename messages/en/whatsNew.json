@@ -1,4 +1,8 @@
 {
+  "2026-12-19-battle-terrain-stamps": {
+    "title": "Terrain stamps and water in the battle editor",
+    "body": "The art stamp palette now has the colour terrain stamps: boulders, logs, camps, settlement props and, under Big decor, castles, towers, mountains and ruins scaled several cells wide. A new Water tab collects water textures and water stamps (reefs, ships, reeds)."
+  },
   "2026-12-19-map-editor-ux": {
     "title": "Easier map editors",
     "body": "Map editors have a new layout: tools grouped in a ribbon, a Map style panel (key Y) with visual previews, picture tiles for grounds, shapes and roads, and a paint/erase switch (Alt erases while painting). On narrow screens the panels become sheets."

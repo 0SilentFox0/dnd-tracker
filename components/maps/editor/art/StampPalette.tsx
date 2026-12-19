@@ -16,15 +16,17 @@ const THUMB_PX = 64;
 export function StampPalette({
     selected,
     onSelect,
+    water = false,
 }: {
     selected: string | null;
     onSelect: (id: string) => void;
+    water?: boolean;
 }) {
     const t = useTranslations('maps.editor.stamps');
 
     const names = useTranslator();
 
-    const palette = useStampPalette((key) => names(key));
+    const palette = useStampPalette((key) => names(key), water);
 
     const categories = [
         { value: ALL_CATEGORIES, label: t('categoryAll') },
@@ -36,17 +38,19 @@ export function StampPalette({
 
     return (
         <div className="space-y-2">
-            <div className="flex flex-wrap gap-1.5" role="group">
-                {STAMP_BIOMES.map((b) => (
-                    <HudToggleChip
-                        key={b}
-                        active={palette.biome === b}
-                        onClick={() => palette.setBiome(b)}
-                    >
-                        {t(`biome.${b}`)}
-                    </HudToggleChip>
-                ))}
-            </div>
+            {!water && (
+                <div className="flex flex-wrap gap-1.5" role="group">
+                    {STAMP_BIOMES.map((b) => (
+                        <HudToggleChip
+                            key={b}
+                            active={palette.biome === b}
+                            onClick={() => palette.setBiome(b)}
+                        >
+                            {t(`biome.${b}`)}
+                        </HudToggleChip>
+                    ))}
+                </div>
+            )}
             <SelectField
                 aria-label={t('categoryLabel')}
                 value={palette.category}
@@ -62,7 +66,10 @@ export function StampPalette({
             />
             <div className="grid grid-cols-3 gap-1">
                 {palette.items.map((def) => {
-                    const name = names(def.nameKey);
+                    const name =
+                        def.variant === undefined || palette.category === ALL_CATEGORIES
+                            ? names(def.nameKey)
+                            : `${names(def.nameKey)} ${def.variant + 1}`;
 
                     return (
                         <Button

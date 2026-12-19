@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ArtAssets, ArtCtx } from '../assets';
 import { artTextureUrls } from '../assets';
 import { paintScene } from '../paint-scene';
-import { orderedStamps } from '../paint-stamps';
+import { containSize, orderedStamps } from '../paint-stamps';
 
 import { UNIT } from '@/lib/utils/battle/grid/layout';
 import { emptyScene } from '@/lib/utils/battle/map-art/scene';
@@ -204,5 +204,16 @@ describe('artTextureUrls', () => {
         expect(urls).not.toContain(
             '/assets/battle-tiles/objects/tiles_bed.png'
         );
+    });
+});
+
+describe('containSize', () => {
+    it('fits a wide and a tall sprite into the box keeping aspect', () => {
+        expect(containSize({ w: 100, h: 100 }, { width: 200, height: 100 })).toEqual({ w: 100, h: 50 });
+        expect(containSize({ w: 100, h: 100 }, { width: 50, height: 100 })).toEqual({ w: 50, h: 100 });
+    });
+
+    it('keeps the box when the sprite size is unknown', () => {
+        expect(containSize({ w: 100, h: 80 }, { width: 0, height: 0 })).toEqual({ w: 100, h: 80 });
     });
 });

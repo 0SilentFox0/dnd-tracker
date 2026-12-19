@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { AmbientControls } from './AmbientControls';
@@ -10,6 +11,7 @@ import { OpeningOptions } from './OpeningOptions';
 import { StampControls } from './StampControls';
 import { StampPalette } from './StampPalette';
 import { WallMaterialPicker } from './WallMaterialPicker';
+import { WaterPanel } from './WaterPanel';
 
 import { GeneratorPanel } from '@/components/battle/map/panels/generator/GeneratorPanel';
 import { HudSegmented, HudToggleChip } from '@/components/hud';
@@ -129,6 +131,8 @@ export function ArtPanel({
 
     const settingsRef = useScrollIntoViewOnChange(tool);
 
+    const [tab, setTab] = useState<'tools' | 'water'>('tools');
+
     if (generator.open)
         return (
             <GeneratorPanel
@@ -187,11 +191,24 @@ export function ArtPanel({
                     <AmbientControls art={art} />
                 </Disclosure>
             </section>
+            <HudSegmented
+                id="art-panel-tab"
+                label={t('tabs.label')}
+                value={tab}
+                options={[
+                    { value: 'tools', label: t('tabs.tools') },
+                    { value: 'water', label: t('tabs.water') },
+                ]}
+                onValueChange={setTab}
+            />
+            {tab === 'water' && <WaterPanel art={art} />}
+            {tab === 'tools' && (
             <section className={SECTION}>
                 <h3 className={HEADING}>{t('tools')}</h3>
                 <ArtToolBar art={art} />
             </section>
-            <div
+            )}
+            {tab === 'tools' && <div
                 ref={settingsRef}
                 className="scroll-mt-14 scroll-mb-24 space-y-4 empty:hidden"
             >
@@ -264,7 +281,7 @@ export function ArtPanel({
                         />
                     </section>
                 )}
-            </div>
+            </div>}
             <div
                 className="sticky bottom-0 z-10 bg-hud-panel pt-1"
                 data-testid="art-actions"
