@@ -84,7 +84,7 @@ vec3 atlasLand(vec2 px,float ht,float dpx,vec4 sd,float f,float n,float snw,floa
  gr=mix(gr,PAL_ROCK*(.75+.6*rl),rk);
  float snow=aboveLine*(1.-smoothstep(.55,.9,slope))*.85;
  gr=mix(gr,PAL_SNOW,snow);
- gr=mix(gr,PAL_SNOW*1.04,snw*.5);
+ gr=mix(gr,PAL_SNOW*1.06,snw*.8);
  gr=mix(gr,PAL_BEACH,(1.-smoothstep(COAST_BEACH_PX-COAST_BEACH_SOFT,COAST_BEACH_PX+COAST_BEACH_SOFT,dpx))*(1.-rk)*(1.-snw));
  float occ=clamp(.5-sd.b,0.,.5)*2.;
  gr*=mix(SHADE_LO,SHADE_HI,sd.r)*(1.-SHADE_CAST*(1.-sd.g))*(1.-SHADE_CAVITY*occ);

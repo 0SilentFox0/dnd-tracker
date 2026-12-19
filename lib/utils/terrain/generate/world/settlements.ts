@@ -1,4 +1,4 @@
-import { stampVariants } from '@/lib/constants/terrain/stamps';
+import { STAMP_CATALOG, stampVariants } from '@/lib/constants/terrain/stamps';
 import { WORLD_REF_EDGE, worldSlot } from '@/lib/constants/terrain/world-channels';
 import { clamp } from '@/lib/utils/common/clamp';
 import { mulberry32 } from '@/lib/utils/common/rng';
@@ -98,8 +98,8 @@ export function placeSettlements(input: Input): TerrainStamp[] {
 
     const minDist = SETTLEMENTS.minDistRef / refK;
 
-    // the catalog scale is defined at x1; explicit stamps do not shrink with worldScale by themselves
-    const unit = 1 / input.worldScale;
+    // explicit stamps take the catalog scale (defined at x1) and do not shrink with worldScale by themselves
+    const sizeOf = (type: string): number => (STAMP_CATALOG[style][type]?.baseScale ?? 1) / input.worldScale;
 
     const cell = minDist;
 
@@ -160,7 +160,7 @@ export function placeSettlements(input: Input): TerrainStamp[] {
 
         mains++;
 
-        out.push({ t: type, v: variantOf(type), x, y, s: unit, r: 0 });
+        out.push({ t: type, v: variantOf(type), x, y, s: sizeOf(type), r: 0 });
 
         const [lo, hi] = SETTLEMENTS.satellites;
 
@@ -179,7 +179,7 @@ export function placeSettlements(input: Input): TerrainStamp[] {
 
             const sy = y + Math.sin(angle) * dist;
 
-            if (usable(sx, sy)) out.push({ t: satType, v: variantOf(satType), x: sx, y: sy, s: SETTLEMENTS.satelliteScale * unit, r: 0 });
+            if (usable(sx, sy)) out.push({ t: satType, v: variantOf(satType), x: sx, y: sy, s: SETTLEMENTS.satelliteScale * sizeOf(satType), r: 0 });
         }
     }
 

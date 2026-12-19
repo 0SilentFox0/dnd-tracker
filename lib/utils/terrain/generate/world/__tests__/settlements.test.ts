@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { STAMP_CATALOG } from '@/lib/constants/terrain/stamps';
 import { WORLD_REF_EDGE, worldSlot } from '@/lib/constants/terrain/world-channels';
 import { generateWorld } from '@/lib/utils/terrain/generate/world';
 import { placeSettlements,SETTLEMENTS } from '@/lib/utils/terrain/generate/world/settlements';
@@ -40,15 +41,19 @@ const base = (landShare: number, mountainous = false) => {
     };
 };
 
-const mainsOf = (input: ReturnType<typeof base>) => placeSettlements(input).filter((s) => s.s === 1);
+const mainsOf = (input: ReturnType<typeof base>) => placeSettlements(input).filter((s) => s.s === STAMP_CATALOG.color[s.t]?.baseScale);
 
 describe('placeSettlements', () => {
-    it('shrinks symbols by worldScale like auto sprites', () => {
+    it('sizes symbols by catalog baseScale shrunk by worldScale', () => {
         const stamps = placeSettlements({ ...base(0.6), worldScale: 3 });
 
         expect(stamps.length).toBeGreaterThan(0);
 
-        for (const s of stamps) expect([1 / 3, SETTLEMENTS.satelliteScale / 3]).toContain(s.s);
+        for (const s of stamps) {
+            const full = (STAMP_CATALOG.color[s.t]?.baseScale ?? 1) / 3;
+
+            expect([full, SETTLEMENTS.satelliteScale * full]).toContain(s.s);
+        }
     });
 
     it('is deterministic', () => {
