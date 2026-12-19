@@ -101,6 +101,20 @@ describe('world path mesh', () => {
         expect(ink.count).toBeGreaterThanOrEqual(7 * 6);
         expect(color.count).toBe(ink.count * 2);
     });
+
+    it('terminates on a trail whose dash boundary falls on a float rounding edge', () => {
+        const swatch: TerrainPath = {
+            kind: 'road',
+            pts: [[38.4, 192], [115.2, 238.08], [192, 192], [268.8, 145.92], [345.6, 192]],
+            w: 13.440000000000001,
+            style: 'trail',
+        };
+
+        const mesh = buildPathMesh([swatch], 'color', { world: true, unit: 1 });
+
+        expect(mesh.count).toBeGreaterThan(0);
+        expect(mesh.count).toBeLessThan(10_000);
+    });
 });
 
 describe('road mesh', () => {

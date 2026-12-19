@@ -134,7 +134,10 @@ function pushDashed(out: number[], line: readonly [number, number][], half: numb
 
             const inDash = phase < dash;
 
-            const step = Math.min(len - s, inDash ? dash - phase : period - phase);
+            // a boundary hit with float residue would give a step too small to move `at`, and the loop never ends
+            const left = inDash ? dash - phase : period - phase;
+
+            const step = Math.min(len - s, left > period * 1e-6 ? left : period * 1e-6);
 
             if (inDash) {
                 const t0 = s / len;
