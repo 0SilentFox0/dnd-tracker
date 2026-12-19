@@ -10,6 +10,7 @@ import { useTranslations } from 'next-intl';
 import { Palette, Save } from 'lucide-react';
 
 import { BrushOptions } from './BrushOptions';
+import { EditorAlert } from './EditorAlert';
 import { HotkeyPopover } from './HotkeyPopover';
 import { MapEditorShell } from './MapEditorShell';
 import { MaterialPalette } from './MaterialPalette';
@@ -405,31 +406,17 @@ export function TerrainEditor({
                 }}
                 alert={
                     (conflict || saveError || phase === 'error') && (
-                        <div role="alert" className="flex items-center gap-3 bg-hud-panel px-3 py-2 text-sm text-hud-crimson-fg">
-                            <span>
-                                {conflict
-                                    ? t('errors.conflict')
-                                    : phase === 'error'
-                                      ? t('errors.bakeFailed')
-                                      : t('errors.saveFailed')}
-                            </span>
-                            {conflict && (
-                                <Button size="sm" variant="outline" onClick={() => window.location.reload()}>
-                                    {t('editor.reload')}
-                                </Button>
-                            )}
-                            {phase === 'error' && !conflict && (
-                                <Button size="sm" variant="outline" onClick={() =>
-                                        void retry().then((ok) => {
-                                            viewport.refresh();
+                        <EditorAlert
+                            conflict={conflict}
+                            bakeFailed={phase === 'error'}
+                            onRetryBake={() =>
+                                void retry().then((ok) => {
+                                    viewport.refresh();
 
-                                            if (ok) onClose();
-                                        })
-                                    }>
-                                    {t('editor.retryBake')}
-                                </Button>
-                            )}
-                        </div>
+                                    if (ok) onClose();
+                                })
+                            }
+                        />
                     )
                 }
                 toolPanel={{

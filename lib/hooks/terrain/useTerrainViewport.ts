@@ -9,7 +9,7 @@ import {
     useState,
 } from 'react';
 
-import type { TerrainPoint } from './useTerrainEditor';
+import type { TerrainPoint } from './editor-types';
 
 import {
     clampViewport,

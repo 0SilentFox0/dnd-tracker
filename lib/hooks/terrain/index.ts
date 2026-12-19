@@ -1,14 +1,3 @@
-export { terrainKeys } from './keys';
-export { type AnimMaskImages, maskToAlpha, useAnimMask } from './useAnimMask';
-export { type BattleTerrainInitial, useBattleTerrainInitial } from './useBattleTerrainInitial';
-export { useBattleTerrainOwned } from './useBattleTerrainOwned';
-export { useEditorKeys } from './useEditorKeys';
-export { type EditorLayout, useMapEditorUi } from './useMapEditorUi';
-export { useMaterialSwatches } from './useMaterialSwatches';
-export { usePaletteGroups } from './usePaletteGroups';
-export { useStylePreviews } from './useStylePreviews';
-export { useTerrainAnim } from './useTerrainAnim';
-export { useTerrainBake } from './useTerrainBake';
 export {
     type CoreTerrainTool,
     type MaskEdit,
@@ -20,8 +9,19 @@ export {
     type TerrainToolDef,
     TOOL_GROUPS,
     type ToolGroup,
-    useTerrainEditor,
-} from './useTerrainEditor';
+} from './editor-types';
+export { terrainKeys } from './keys';
+export { type AnimMaskImages, maskToAlpha, useAnimMask } from './useAnimMask';
+export { type BattleTerrainInitial, useBattleTerrainInitial } from './useBattleTerrainInitial';
+export { useBattleTerrainOwned } from './useBattleTerrainOwned';
+export { useEditorKeys } from './useEditorKeys';
+export { type EditorLayout, useMapEditorUi } from './useMapEditorUi';
+export { useMaterialSwatches } from './useMaterialSwatches';
+export { usePaletteGroups } from './usePaletteGroups';
+export { useStylePreviews } from './useStylePreviews';
+export { useTerrainAnim } from './useTerrainAnim';
+export { useTerrainBake } from './useTerrainBake';
+export { useTerrainEditor } from './useTerrainEditor';
 export { useTerrainMasks } from './useTerrainMasks';
 export { useTerrainRender } from './useTerrainRender';
 export { useTerrainSave } from './useTerrainSave';
