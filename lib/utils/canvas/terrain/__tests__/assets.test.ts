@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/utils/common/image-decode', () => ({ loadImage: vi.fn(async (name: string) => ({ name })) }));
 
-import { createTerrainAssetCache, loadTerrainAssets } from '../assets';
+import { createTerrainAssetCache, loadTerrainAssets, settlementSpriteFiles } from '../assets';
 import type { TerrainRenderer } from '../renderer';
 
 import { SETTLEMENT_TEXTURE_FILES } from '@/lib/constants/terrain/settlement';
@@ -111,5 +111,15 @@ describe('loadTerrainAssets', () => {
         await loadTerrainAssets(schematic.renderer, { ...world, stampLook: 'schematic' }, schematic.cache, () => false);
 
         expect(schematic.cache.stamps.size).toBe(0);
+    });
+});
+
+describe('settlementSpriteFiles', () => {
+    it('asks for st-* sprites only in the painted colour look of a location', () => {
+        const painted = { ...scene, stampLook: 'painted' as const };
+
+        expect(settlementSpriteFiles({ ...scene, stampLook: 'schematic' })).toEqual([]);
+        expect(settlementSpriteFiles({ ...painted, style: 'ink' })).toEqual([]);
+        expect(settlementSpriteFiles(painted).every((f) => f.length > 0)).toBe(true);
     });
 });

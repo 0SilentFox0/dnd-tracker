@@ -4,7 +4,7 @@ import { area, oct, pip, rectCorners } from '@/lib/utils/terrain/settlement/geom
 import { partsOf } from '@/lib/utils/terrain/settlement/parts';
 import type { Pt, SBuilding, SDecor, Settlement, SGate, SPart, SStall, STower, STree } from '@/types/terrain';
 
-export { DEFAULT_SETTLEMENT_LOOK, settlementLookOf } from '@/lib/constants/terrain/settlement';
+export { DEFAULT_SETTLEMENT_LOOK, renderLookOf, settlementLookOf } from '@/lib/constants/terrain/settlement';
 
 export const liftSu = (ht: number): number => ht * HT_SU * OBLIQUE_LIFT;
 
@@ -103,7 +103,7 @@ function footOf(it: Standing): Foot {
         case 'tree':
             return { foot: oct(it.o.x, it.o.y, it.o.r * 0.5), lift: it.o.r * 1.1 };
         case 'decor':
-            return { foot: oct(it.o.x, it.o.y, 6 * (it.o.s || 1)), lift: it.o.t === 'windmill' ? 24 : 5 };
+            return { foot: oct(it.o.x, it.o.y, 6 * (it.o.s || 1)), lift: it.o.t === 'windmill' ? 40 : 5 };
         case 'stall':
             return { foot: rectCorners(it.o), lift: 5 };
     }

@@ -74,3 +74,6 @@ export const WALL_SEGMENT_SU = 40;
 export const DEFAULT_SETTLEMENT_LOOK: StampLook = 'painted';
 
 export const settlementLookOf = (scene: Pick<TerrainScene, 'stampLook'>): StampLook => scene.stampLook ?? 'schematic';
+
+/** The painted look applies to the colour style only; ink always draws the schematic. */
+export const renderLookOf = (scene: Pick<TerrainScene, 'stampLook' | 'style'>): StampLook => (scene.style === 'ink' ? 'schematic' : settlementLookOf(scene));

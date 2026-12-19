@@ -8,7 +8,12 @@ vi.mock('@/lib/utils/canvas/terrain/settlement/painted/fortif', () => ({
     drawGateOblique: () => order.push('gate'),
     drawWallSegmentOblique: () => order.push('wall'),
 }));
-vi.mock('@/lib/utils/canvas/terrain/settlement/trees', () => ({ drawTree: () => order.push('tree') }));
+vi.mock('@/lib/utils/canvas/terrain/settlement/painted/props', () => ({
+    drawTreeStanding: () => order.push('tree'),
+    drawDecorStanding: () => order.push('decor'),
+    drawBoatStanding: () => order.push('boat'),
+    drawDockStanding: () => order.push('dock'),
+}));
 vi.mock('@/lib/utils/canvas/terrain/settlement/ground-items', () => ({ drawGroundFlat: () => order.push('ground') }));
 vi.mock('@/lib/utils/canvas/terrain/settlement/paint-top', () => ({
     drawGateRoads: () => order.push('gate-roads'),

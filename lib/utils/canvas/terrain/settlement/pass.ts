@@ -1,8 +1,10 @@
 import { SETTLEMENT_TEXTURES, settlementLookOf } from '@/lib/constants/terrain/settlement';
+import { STAMP_CATALOG } from '@/lib/constants/terrain/stamps';
 import { bindUnit, createProgram, createTexture, type Program, uploadImage } from '@/lib/utils/canvas/terrain/gl';
 import { paintBase } from '@/lib/utils/canvas/terrain/settlement/paint-base';
 import { paintTop } from '@/lib/utils/canvas/terrain/settlement/paint-top';
 import { paintTopPainted } from '@/lib/utils/canvas/terrain/settlement/painted/paint-top';
+import { createSettlementSprites } from '@/lib/utils/canvas/terrain/settlement/painted/sprites';
 import { needsSharp, SHARP_DELAY_MS, visibleRectSu } from '@/lib/utils/canvas/terrain/settlement/sharp';
 import { type PaintCtx, STY, styleKey } from '@/lib/utils/canvas/terrain/settlement/style';
 import { buildSettlementTextures, type SettlementTextures } from '@/lib/utils/canvas/terrain/settlement/textures';
@@ -179,7 +181,10 @@ export function createSettlementPass(gl: WebGL2RenderingContext, triVao: WebGLVe
             paintBase(ctxFor(c), s, { ground: ground ?? undefined, cut: groundCut ?? undefined, look });
         }
 
-        if (doTop) (look === 'painted' ? paintTopPainted : paintTop)(ctxFor(top.getContext('2d')!), s, base, scale, origin);
+        if (!doTop) return;
+
+        if (look === 'painted') paintTopPainted(ctxFor(top.getContext('2d')!), s, base, scale, origin, createSettlementSprites(images, STAMP_CATALOG[st === 'c' ? 'color' : 'ink']));
+        else paintTop(ctxFor(top.getContext('2d')!), s, base, scale, origin);
     }
 
     function ensureContent(): void {

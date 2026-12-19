@@ -1,5 +1,5 @@
 import { drawCompass, drawTitle } from '@/lib/utils/canvas/terrain/settlement/cartouche';
-import { drawDecorItem,drawStall } from '@/lib/utils/canvas/terrain/settlement/decor';
+import { drawStall } from '@/lib/utils/canvas/terrain/settlement/decor';
 import { blurInto } from '@/lib/utils/canvas/terrain/settlement/filter';
 import { riverCrossings, wallRuns } from '@/lib/utils/canvas/terrain/settlement/fortif';
 import { drawGroundFlat } from '@/lib/utils/canvas/terrain/settlement/ground-items';
@@ -7,45 +7,16 @@ import { clearRiverCrossings, drawGateRoads, shadowLayers } from '@/lib/utils/ca
 import { drawBuildingOblique } from '@/lib/utils/canvas/terrain/settlement/painted/building';
 import { buildFacades, facadePatterns } from '@/lib/utils/canvas/terrain/settlement/painted/facade';
 import { drawGateOblique, drawTowerOblique, drawWallSegmentOblique } from '@/lib/utils/canvas/terrain/settlement/painted/fortif';
+import { drawBoatStanding, drawDecorStanding, drawDockStanding, drawTreeStanding } from '@/lib/utils/canvas/terrain/settlement/painted/props';
+import { type SettlementSprites, SPRITE_FOR } from '@/lib/utils/canvas/terrain/settlement/painted/sprites';
 import { type PaintCtx } from '@/lib/utils/canvas/terrain/settlement/style';
-import { drawTree } from '@/lib/utils/canvas/terrain/settlement/trees';
 import { liftSu, standingList, WALL_HT } from '@/lib/utils/terrain/settlement/oblique';
-import type { Pt, SDecor, Settlement, STree } from '@/types/terrain';
+import type { Pt, SBoat, Settlement } from '@/types/terrain';
 
 /** Cast shadows are stretched to match the raised walls. */
 const SHADOW_MUL = 1.25;
 
-function drawTreeOblique(p: PaintCtx, t: STree): void {
-    const { c } = p;
-
-    const lift = t.r * 0.8;
-
-    c.save();
-    c.fillStyle = '#5a3a1e';
-    c.strokeStyle = 'rgba(20,10,4,.7)';
-    c.lineWidth = 0.7;
-    c.fillRect(t.x - 1.3, t.y - lift, 2.6, lift + 0.6);
-    c.strokeRect(t.x - 1.3, t.y - lift, 2.6, lift + 0.6);
-    c.translate(0, -lift);
-    drawTree(p, t);
-    c.restore();
-}
-
-function drawDecorOblique(p: PaintCtx, d: SDecor): void {
-    if (d.t !== 'windmill') return drawDecorItem(p, d);
-
-    const { c } = p;
-
-    const k = d.s || 1;
-
-    drawTowerOblique(p, { id: d.id, x: d.x, y: d.y, r: 7 * k });
-    c.save();
-    c.translate(0, -liftSu(2.2));
-    drawDecorItem(p, d);
-    c.restore();
-}
-
-export function paintTopPainted(p: PaintCtx, s: Settlement, base: CanvasImageSource, scale: number, origin: Pt = [0, 0]): void {
+export function paintTopPainted(p: PaintCtx, s: Settlement, base: CanvasImageSource, scale: number, origin: Pt = [0, 0], sprites: SettlementSprites | null = null): void {
     const { c } = p;
 
     const pw = c.canvas.width;
@@ -59,7 +30,9 @@ export function paintTopPainted(p: PaintCtx, s: Settlement, base: CanvasImageSou
     c.lineCap = 'round';
     c.lineJoin = 'round';
 
-    drawGroundFlat(p, s);
+    drawGroundFlat(p, s, true);
+
+    for (const d of s.docks) drawDockStanding(p, d);
 
     const walled = !!(s.wallPoly && s.opts.wall);
 
@@ -92,8 +65,24 @@ export function paintTopPainted(p: PaintCtx, s: Settlement, base: CanvasImageSou
 
     const wallH = liftSu(WALL_HT);
 
-    for (const it of standingList(s)) {
+    const boats = s.boats.map((o) => ({ t: 'boat' as const, o, baseY: o.y + o.len * 0.15 }));
+
+    const items = [...standingList(s), ...boats].sort((a, b) => a.baseY - b.baseY);
+
+    const sprite = (cat: string | undefined, o: { id: number; x: number; y: number }, sizeSu: number, a?: number): boolean => {
+        if (!cat || !sprites?.has(cat)) return false;
+
+        sprites.draw(c, cat, { x: o.x, y: o.y, sizeSu, a, id: o.id, tint: [255, 255, 255] });
+
+        return true;
+    };
+
+    for (const it of items) {
         switch (it.t) {
+            case 'boat':
+                if (!sprite(SPRITE_FOR.boat(it.o as SBoat), it.o, it.o.len, it.o.a)) drawBoatStanding(p, it.o);
+
+                break;
             case 'house':
                 drawBuildingOblique(p, it.o, fac);
                 break;
@@ -114,13 +103,16 @@ export function paintTopPainted(p: PaintCtx, s: Settlement, base: CanvasImageSou
                 drawGateOblique(p, it.o, fac.stone);
                 break;
             case 'tree':
-                drawTreeOblique(p, it.o);
+                if (!sprite(SPRITE_FOR.tree[it.o.sp], it.o, it.o.r * 2.4)) drawTreeStanding(p, it.o);
+
                 break;
             case 'decor':
-                drawDecorOblique(p, it.o);
+                if (!sprite(SPRITE_FOR.decor[it.o.t], it.o, 14 * (it.o.s || 1))) drawDecorStanding(p, it.o);
+
                 break;
             case 'stall':
-                drawStall(p, it.o);
+                if (!sprite(SPRITE_FOR.stall, it.o, 16)) drawStall(p, it.o);
+
                 break;
         }
     }

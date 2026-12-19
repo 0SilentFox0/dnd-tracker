@@ -3,10 +3,12 @@ import type { TerrainRenderer } from './renderer';
 
 import { getMaterial } from '@/lib/constants/terrain';
 import { SETTLEMENT_TEXTURE_FILES } from '@/lib/constants/terrain/settlement';
-import { stampImage, stampVariants } from '@/lib/constants/terrain/stamps';
+import { STAMP_CATALOG, stampImage, stampVariants } from '@/lib/constants/terrain/stamps';
 import { stampLookOf, WORLD_TEXTURE_FILES } from '@/lib/constants/terrain/world-channels';
+import { SPRITE_CATEGORY_PREFIX } from '@/lib/utils/canvas/terrain/settlement/painted/sprites';
 import { loadImage } from '@/lib/utils/common/image-decode';
 import { createRetryingLoader, type RetryingLoader } from '@/lib/utils/common/retrying-loader';
+import { renderLookOf } from '@/lib/utils/terrain/settlement/oblique';
 import { PAINTED_CATEGORIES } from '@/lib/utils/terrain/world/auto-stamps';
 import { CARPET_CATEGORIES } from '@/lib/utils/terrain/world/carpet-sets';
 import { WM_NATURE_CATEGORIES } from '@/lib/utils/terrain/world/painted-pick';
@@ -26,6 +28,15 @@ export function createTerrainAssetCache(): TerrainAssetCache {
     };
 }
 
+/** Files of the `st-*` settlement sprites; only a painted colour location uses them. */
+export function settlementSpriteFiles(scene: TerrainScene): string[] {
+    if (scene.mode !== 'location' || renderLookOf(scene) !== 'painted') return [];
+
+    return Object.entries(STAMP_CATALOG[scene.style])
+        .filter(([cat]) => cat.startsWith(SPRITE_CATEGORY_PREFIX))
+        .flatMap(([, def]) => def.variants);
+}
+
 /** Uploads missing textures and stamps for `scene` into `renderer`; returns false when cancelled midway. */
 export async function loadTerrainAssets(
     renderer: TerrainRenderer,
@@ -38,7 +49,11 @@ export async function loadTerrainAssets(
         scene.mode === 'world'
             ? WORLD_TEXTURE_FILES.map((name) => [name, `/assets/textures/${name}.webp`])
             : scene.mode === 'location'
-              ? [...Object.entries(SETTLEMENT_TEXTURE_FILES), ...scene.materials.map((id): [string, string] => [getMaterial(id).look[scene.style].texture, getMaterial(id).look[scene.style].texture])]
+              ? [
+                    ...Object.entries(SETTLEMENT_TEXTURE_FILES),
+                    ...scene.materials.map((id): [string, string] => [getMaterial(id).look[scene.style].texture, getMaterial(id).look[scene.style].texture]),
+                    ...settlementSpriteFiles(scene).map((file): [string, string] => [file, file]),
+                ]
               : [scene.base, ...scene.materials].map((id) => {
                     const key = getMaterial(id).look[scene.style].texture;
 

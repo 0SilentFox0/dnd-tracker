@@ -6,7 +6,7 @@ import { drawBoat, drawBridge, drawDock } from '@/lib/utils/canvas/terrain/settl
 import type { Settlement } from '@/types/terrain';
 
 /** Everything that lies flat on the ground; props are drawn separately (painted look stands them up). */
-export function drawGroundFlat(p: PaintCtx, s: Settlement): void {
+export function drawGroundFlat(p: PaintCtx, s: Settlement, standing = false): void {
     const { c, S } = p;
 
     for (const pl of s.uplazas) drawUPlaza(p, pl);
@@ -20,6 +20,8 @@ export function drawGroundFlat(p: PaintCtx, s: Settlement): void {
     for (const y of s.uyards) drawYard(p, y);
 
     for (const b of s.bridges) drawBridge(p, b);
+
+    if (standing) return;
 
     for (const d of s.docks) drawDock(p, d);
 
