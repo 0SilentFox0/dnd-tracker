@@ -35,6 +35,12 @@ describe('atlas light palette', () => {
         expect(STAMP_GRADE.mul).toBeGreaterThanOrEqual(1);
     });
 
+    it('steppe tint sits between grass and dry', () => {
+        expect(atlasDefines()).toContain('#define PAL_STEPPE vec3(');
+        expect(ATLAS_PALETTE.steppe[0]).toBeGreaterThan(ATLAS_PALETTE.grass[0]);
+        expect(ATLAS_PALETTE.steppe[0]).toBeLessThan(ATLAS_PALETTE.dry[0]);
+    });
+
     it('emits shade defines', () => {
         expect(atlasDefines()).toContain('#define SHADE_VIGNETTE 0.12');
     });

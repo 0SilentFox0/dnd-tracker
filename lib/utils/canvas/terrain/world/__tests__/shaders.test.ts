@@ -32,6 +32,11 @@ describe('world shaders', () => {
         expect([...at].sort((a, b) => a - b)).toEqual(at);
     });
 
+    it('atlas land tints steppe with PAL_STEPPE, not the dry palette', () => {
+        expect(GLSL_ATLAS).toContain('PAL_STEPPE');
+        expect(GLSL_ATLAS).not.toMatch(/PAL_DRY,stp/);
+    });
+
     it('keeps volcanic ground at least 0.55 of the grass luminance', () => {
         expect(WORLD_FS).toContain('vc*=clamp(lum(g)*.55/max(lum(vc),.01),1.,4.)');
     });

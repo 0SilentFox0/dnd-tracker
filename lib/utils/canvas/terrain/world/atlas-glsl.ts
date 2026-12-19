@@ -63,7 +63,7 @@ vec3 atlasLand(vec2 px,float ht,float dpx,vec4 sd,float f,float n,float snw,floa
  float tl=mix(mix(lg,lw,wetM),ld,dryM);
  vec3 gr=mix(PAL_GRASS,PAL_FOREST_LIGHT,smoothstep(.4,.7,n)*.25);
  gr=mix(gr,mix(PAL_DRY,PAL_GRASS,.3),sav*.88);
- gr=mix(gr,PAL_DRY,stp*.85);
+ gr=mix(gr,PAL_STEPPE,stp*.85);
  gr=mix(gr,PAL_FOREST_LIGHT,jun*.9);
  gr=mix(gr,mix(PAL_FOREST_DARK,PAL_GRASS,.5),swp*.9);
  gr=mix(gr,mix(PAL_DRY,PAL_BEACH,.5),des*BIOME_MIX_DESERT);

@@ -85,6 +85,7 @@ export const ATLAS_PALETTE = {
     forestDark: [0.13, 0.3, 0.1],
     forestLight: [0.29, 0.46, 0.14],
     forestFloor: [0.27, 0.28, 0.15],
+    steppe: [0.66, 0.6, 0.34],
 } as const;
 
 export const ATLAS_CLOUDS = { lo: 0.2, hi: 0.5, noise: 0.45, scale: 44, alpha: 0.94, shadow: 0.22, shadowDx: 7, shadowDy: 9, rim: 3, rimPx: 3, under: 0.84 } as const;
