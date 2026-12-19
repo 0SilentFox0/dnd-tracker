@@ -29,6 +29,11 @@
       "location": "Settlement",
       "battle": "Battle map"
     },
+    "toolsPanel": {
+      "open": "Tools",
+      "expand": "Show all options",
+      "collapse": "Show fewer options"
+    },
     "style": {
       "button": "Map style",
       "subtitle": "Applies to the whole map"
@@ -422,12 +427,6 @@
       "weather": "Add fog, clouds, storms and blizzards.",
       "label": "Click the map to place a label.",
       "erase": "Erase symbols, forests and mountains."
-    },
-    "brush": {
-      "action": "Action",
-      "paint": "Paint",
-      "erase": "Erase",
-      "alt": "Hold Alt to erase"
     }
   },
   "location": {
