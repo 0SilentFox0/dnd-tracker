@@ -89,7 +89,7 @@ export function scatterCarpets(
     const specs: Spec[] = [
         { kind: 'forest', field: forest, ref: 'tree', ...fr, size: ATLAS_CARPET.treeSize, cluster: ATLAS_CARPET.clusterK },
         { kind: 'mount', field: mount, ref: 'mountain', ...mt, size: ATLAS_CARPET.mountSize, cluster: ATLAS_CARPET.clusterK },
-        { kind: 'hills', field: hillFringe, ref: 'hill', ...mt, size: ATLAS_CARPET.mountSize, cluster: 0 },
+        { kind: 'hills', field: hillFringe, ref: 'hill', ...mt, size: ATLAS_CARPET.hillSize, cluster: 0 },
         { kind: 'snow', field: bg('snow', WORLD_BLUR.snow), ref: 'pine', ...fr, size: ATLAS_CARPET.treeSize, cluster: 0 },
         { kind: 'desert', field: bg('desert', WORLD_BLUR.desert), ref: 'tree', ...fr, size: ATLAS_CARPET.treeSize, cluster: 0 },
         { kind: 'badlands', field: bg('badlands', WORLD_BLUR.badlands), ref: 'tree', ...fr, size: ATLAS_CARPET.treeSize, cluster: 0 },

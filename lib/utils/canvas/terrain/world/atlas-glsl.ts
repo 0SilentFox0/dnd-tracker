@@ -59,10 +59,11 @@ ${GLSL_ATLAS_WATER}
 ${GLSL_ATLAS_CLOUDS}
 vec3 atlasLand(vec2 px,float ht,float dpx,vec4 sd,float f,float n,float snw,float des,float swp,float jun,float sav,float vol,float bad,float ash,float stp,float gmo,float crs,float nec,float cav,float fo,float mo,float inner){
  float lg=lum(tex2a(0.,px,210.)),ld=lum(tex2a(2.,px,240.)),lw=lum(tex2a(5.,px,200.));
- float dryM=max(max(des,sav),max(stp,bad)),wetM=max(jun,swp);
+ float dryM=max(max(des,sav),bad),wetM=max(jun,swp);
  float tl=mix(mix(lg,lw,wetM),ld,dryM);
+ tl=mix(tl,mix(lg,ld,.3),stp);
  tl=mix(tl,lum(tex2a(10.,px,230.)),nec);
- tl=mix(tl,lum(tex2a(18.,px,200.)),cav);
+ tl=mix(tl,mix(lum(tex2a(18.,px,200.)),.38,.6),cav);
  vec3 gr=mix(PAL_GRASS,PAL_FOREST_LIGHT,smoothstep(.4,.7,n)*.25);
  gr=mix(gr,mix(PAL_DRY,PAL_GRASS,.3),sav*.88);
  gr=mix(gr,PAL_STEPPE,stp*.85);
@@ -75,7 +76,7 @@ vec3 atlasLand(vec2 px,float ht,float dpx,vec4 sd,float f,float n,float snw,floa
  gr=mix(gr,mix(PAL_FOREST_DARK,PAL_SEA_SHALLOW,.4),gmo*.9);
  gr=mix(gr,mix(PAL_ROCK,PAL_SNOW,.4),crs*.9);
  gr=mix(gr,PAL_NECRO,nec*.88);
- gr=mix(gr,PAL_CAVE*.8,cav*.9);
+ gr=mix(gr,PAL_CAVE,cav*.9);
  gr=mix(gr,PAL_SNOW,snw*BIOME_MIX_SNOW);
  gr=mix(gr,PAL_FOREST_FLOOR,fo*BIOME_MIX_FOREST_FLOOR);
  gr*=(tl-.35)*2.2+.97;
