@@ -29,3 +29,5 @@ export const WM_EXTRA_CATEGORIES = ['wm-forest-clump', 'wm-forest-clump-conifer'
 export const WM_NATURE_CATEGORIES: readonly string[] = [...Object.values(WM_CATEGORY), ...WM_EXTRA_CATEGORIES];
 
 export const isWmCategory = (cat: string) => cat.startsWith('wm-');
+
+export const isMountSymbol = (t: string) => /^(wm-)?mountain/.test(t);

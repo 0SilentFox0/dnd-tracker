@@ -39,6 +39,18 @@ describe('drawStampPass', () => {
         expect(uniforms.uShadowOff[0]).toBeCloseTo(4);
     });
 
+    it('sets uInk for the ink style only', () => {
+        const a = fakeGl();
+
+        drawStampPass(a.gl, a.prog, pass(emptyScene('world', size, 'ink', 1, 'ocean')));
+
+        const b = fakeGl();
+
+        drawStampPass(b.gl, b.prog, pass(emptyScene('world', size, 'color', 1, 'ocean')));
+
+        expect([a.uniforms.uInk, b.uniforms.uInk]).toEqual([[1], [0]]);
+    });
+
     it('does neither for the schematic look', () => {
         const { gl, prog, uniforms, draws } = fakeGl();
 

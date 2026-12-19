@@ -30,6 +30,7 @@ export function drawStampPass(gl: WebGL2RenderingContext, prog: Program, { scene
     gl.uniform3f(prog.uniform('uView'), view.x, view.y, view.zoom);
     gl.uniform2f(prog.uniform('uOut'), w, h);
     gl.uniform1f(prog.uniform('uGrade'), grade ? 1 : 0);
+    gl.uniform1f(prog.uniform('uInk'), scene.style === 'ink' ? 1 : 0);
     gl.uniform2f(prog.uniform('uShadowOff'), SHADOW_OFFSET_REF[0] / rs, SHADOW_OFFSET_REF[1] / rs);
 
     if (bindLift) bindLift(prog);

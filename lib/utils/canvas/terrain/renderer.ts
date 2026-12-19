@@ -35,6 +35,7 @@ import { makeWorldSprites } from '@/lib/utils/canvas/terrain/world/sprites';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { scatterAutoStamps } from '@/lib/utils/terrain/world/auto-stamps';
+import { createBiomeSampler } from '@/lib/utils/terrain/world/stamp-grade';
 import type { AtlasTone, MaterialId, TerrainScene, TerrainStamp } from '@/types/terrain';
 
 export interface TerrainView {
@@ -165,6 +166,16 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
     let lastAuto: AutoStampEntry[] = [];
 
+    let groundSample: ReturnType<typeof createBiomeSampler> | null = null;
+
+    const groundTint = (x: number, y: number): [number, number, number] | undefined => {
+        if (!scene || !lastMasks) return undefined;
+
+        groundSample ??= createBiomeSampler(lastMasks);
+
+        return [...groundSample((x / scene.size.w) * lastMasks.w, (y / scene.size.h) * lastMasks.h).tint] as [number, number, number];
+    };
+
     function setScene(next: TerrainScene, textures: Map<string, TexImageSource>): void {
         scene = next;
 
@@ -262,7 +273,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
         const images = lastImages;
 
-        const batch = buildStampBatch(scene, stamps, world ? new Map([...images, ...sprites]) : images, world ? auto : []);
+        const batch = buildStampBatch(scene, stamps, world ? new Map([...images, ...sprites]) : images, world ? auto : [], world ? groundTint : undefined);
 
         stampData = batch.data;
         stampCount = batch.count;
@@ -378,6 +389,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         if (!scene || scene.mode !== 'world' || !lastMasks || !masksChanged) return;
 
         masksChanged = false;
+        groundSample = null;
         worldPass?.settleRelief();
         performance.clearMarks('terrain:scatter-start');
         performance.clearMeasures('terrain:scatter');

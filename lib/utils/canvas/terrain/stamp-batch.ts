@@ -4,6 +4,7 @@ import { atlasToneOf, SEA_STAMP_CATEGORIES } from '@/lib/constants/terrain/world
 import { clearAroundSymbols } from '@/lib/utils/canvas/terrain/stamp-clear';
 import { stampGradeOn } from '@/lib/utils/canvas/terrain/stamp-draw';
 import { stampDrawSize } from '@/lib/utils/terrain/stamps';
+import { isMountSymbol } from '@/lib/utils/terrain/world/painted-pick';
 import type { TerrainScene, TerrainStamp } from '@/types/terrain';
 
 export const STAMP_STRIDE = 16;
@@ -57,6 +58,7 @@ export function buildStampBatch(
     stamps: TerrainStamp[],
     images: Map<string, TexImageSource>,
     auto: AutoStampEntry[] = [],
+    groundTint?: (x: number, y: number) => [number, number, number],
 ): StampBatch {
     const style = scene.style;
 
@@ -168,9 +170,9 @@ export function buildStampBatch(
             h: cells ? cells.rows * cellPx * s.s : draw.h,
             r: s.r,
             f: s.f ? 1 : 0,
-            tint: graded ? ([...(s.t.startsWith('mount') ? tints.mount : tints.base)] as [number, number, number]) : [0, 0, 0],
+            tint: graded ? (groundTint?.(s.x, s.y) ?? ([...(isMountSymbol(s.t) ? tints.mount : tints.base)] as [number, number, number])) : [0, 0, 0],
             grade: graded ? 1 : 0,
-            hue: graded && Math.abs(s.hue ?? 0) > STAMP_HUE.min ? (s.hue as number) : 0,
+            hue: graded && style === 'color' && Math.abs(s.hue ?? 0) > STAMP_HUE.min ? (s.hue as number) : 0,
         });
     });
 

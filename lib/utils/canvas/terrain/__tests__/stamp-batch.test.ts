@@ -3,10 +3,11 @@ import { describe, expect, it } from 'vitest';
 
 import { buildStampBatch, isSeaStamp, shadowInstanceCount, STAMP_STRIDE } from '../stamp-batch';
 
-import { ATLAS_CARPET, STAMP_LAND_TINT } from '@/lib/constants/terrain/atlas';
+import { ATLAS_CARPET, atlasTable, STAMP_LAND_TINT } from '@/lib/constants/terrain/atlas';
 import { STAMP_CATALOG, stampVariants } from '@/lib/constants/terrain/stamps';
 import { autoStampEntries } from '@/lib/utils/canvas/terrain/world/auto-entries';
 import { emptyScene } from '@/lib/utils/terrain/scene';
+import { isMountSymbol } from '@/lib/utils/terrain/world/painted-pick';
 
 const scene = emptyScene('world', { w: 1536, h: 1536 }, 'color', 1, 'ocean');
 
@@ -145,5 +146,43 @@ describe('manual symbol hue', () => {
         const flat = { ...scene, stampLook: 'schematic' as const };
 
         expect(buildStampBatch(flat, [castle(100, 40)], new Map([[file, big]])).data[6]).toBe(0);
+    });
+});
+
+describe('manual symbol ink, ground tint and mount detection', () => {
+    const big = { width: 256, height: 256 } as unknown as TexImageSource;
+
+    const colorFile = stampVariants('color', 'castle')[0];
+
+    const inkFile = stampVariants('ink', 'castle')[0];
+
+    const hand = (t: string, x = 100) => ({ t, v: 0, x, y: 700, s: 1, r: 0, hue: 105 });
+
+    it('drops the manual hue in ink and keeps it in color', () => {
+        const ink = emptyScene('world', { w: 1536, h: 1536 }, 'ink', 1, 'ocean');
+
+        expect(buildStampBatch(ink, [hand('castle')], new Map([[inkFile, big]])).data[6]).toBe(0);
+        expect(buildStampBatch(scene, [hand('castle')], new Map([[colorFile, big]])).data[6]).toBe(105);
+    });
+
+    it('falls back to the mount tint for wm-mountain* and the base tint otherwise', () => {
+        const tints = atlasTable('inkarnate', 'stampTints');
+
+        const wm = stampVariants('color', 'wm-mountain-range');
+
+        const mountain = buildStampBatch(scene, [hand('wm-mountain-range')], new Map(wm.map((f) => [f, big])));
+
+        const castle = buildStampBatch(scene, [hand('castle')], new Map([[colorFile, big]]));
+
+        if (wm.length > 0) expect([...mountain.data.slice(12, 15)].map((n) => +n.toFixed(3))).toEqual([...tints.mount].map((n) => +n.toFixed(3)));
+
+        expect([...castle.data.slice(12, 15)].map((n) => +n.toFixed(3))).toEqual([...tints.base].map((n) => +n.toFixed(3)));
+        expect(isMountSymbol('wm-mountain-snow') && isMountSymbol('mountain') && !isMountSymbol('wm-castle')).toBe(true);
+    });
+
+    it('takes the tint of a manual symbol from the ground sampler', () => {
+        const batch = buildStampBatch(scene, [hand('castle', 321)], new Map([[colorFile, big]]), [], (x, y) => [x / 1000, y / 1000, 0.5]);
+
+        expect([...batch.data.slice(12, 15)].map((n) => +n.toFixed(3))).toEqual([0.321, 0.7, 0.5]);
     });
 });

@@ -149,6 +149,7 @@ out vec4 o;
 uniform sampler2D uAtlas;
 uniform float uShadow;
 uniform float uGrade;
+uniform float uInk;
 vec3 hueRot(vec3 c,float deg){
   float a=radians(deg),cs=cos(a),sn=sin(a);
   float y=dot(c,vec3(.299,.587,.114)),i=dot(c,vec3(.596,-.274,-.322)),q=dot(c,vec3(.211,-.523,.312));
@@ -171,7 +172,8 @@ void main(){
   if(g>0.&&c.a>0.){
     vec3 lw=vec3(.299,.587,.114);
     vec3 rgb=c.rgb/c.a;
-    if(abs(vHue)>.5){
+    bool ink=uInk>.5;
+    if(!ink&&abs(vHue)>.5){
       float mx=max(max(rgb.r,rgb.g),rgb.b);
       float sat=(mx-min(min(rgb.r,rgb.g),rgb.b))/max(mx,.01);
       vec3 hc=clamp(abs(mod(mod(vHue,360.)/60.+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.);
@@ -179,19 +181,21 @@ void main(){
       vec3 hf=hc*(dot(rgb,lw)/max(dot(hc,lw),.1));
       rgb=clamp(mix(rot,mix(vec3(dot(rgb,lw)),hf,GLOW_HUE_CHROMA),GLOW_HUE_MIX*(1.-smoothstep(STAMP_HUE_SAT_LO,STAMP_HUE_SAT_HI,sat))),0.,1.);
     }
-    float lum=dot(rgb,lw);
-    rgb=mix(rgb,vec3(lum),STAMP_DESAT);
-    rgb=mix(rgb,vTint.rgb*(lum/max(dot(vTint.rgb,lw),.05)),STAMP_TINT_MIX);
-    rgb*=STAMP_MUL;
-    float l2=dot(rgb,lw);
-    rgb+=(mix(l2,.5,.2)-l2)*g;
-    rgb+=.05*g*(1.-smoothstep(0.,.4,l2));
+    if(!ink){
+      float lum=dot(rgb,lw);
+      rgb=mix(rgb,vec3(lum),STAMP_DESAT);
+      rgb=mix(rgb,vTint.rgb*(lum/max(dot(vTint.rgb,lw),.05)),STAMP_TINT_MIX);
+      rgb*=STAMP_MUL;
+      float l2=dot(rgb,lw);
+      rgb+=(mix(l2,.5,.2)-l2)*g;
+      rgb+=.05*g*(1.-smoothstep(0.,.4,l2));
+    }
     vec2 ts=SEAT_EDGE_PX/vec2(textureSize(uAtlas,0));
     float na=min(min(texture(uAtlas,vUv+vec2(ts.x,0.)).a,texture(uAtlas,vUv-vec2(ts.x,0.)).a),min(texture(uAtlas,vUv+vec2(0.,ts.y)).a,texture(uAtlas,vUv-vec2(0.,ts.y)).a));
     float rim=(1.-na)*g;
     rgb=mix(rgb,rgb*vec3(.55,.5,.42),rim*SEAT_EDGE_DARK);
     float seat=smoothstep(SEAT_FADE_LO,SEAT_FADE_HI,vY)*g;
-    rgb=mix(rgb,vTint.rgb*SEAT_GROUND_DARK,seat*SEAT_GROUND_MIX);
+    if(!ink)rgb=mix(rgb,vTint.rgb*SEAT_GROUND_DARK,seat*SEAT_GROUND_MIX);
     float al=c.a*(1.-seat*SEAT_FADE_A);
     c=vec4(clamp(rgb,0.,1.)*al,al);
   }
