@@ -99,3 +99,7 @@ export function drawCompass(p: PaintCtx, x: number, y: number): void {
     c.fillText(p.labels?.north ?? 'N', 0, -42);
     c.restore();
 }
+
+export function compassCenter(h: number): [number, number] {
+    return [84, h - 84];
+}

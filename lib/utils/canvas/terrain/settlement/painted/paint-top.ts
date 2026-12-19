@@ -1,4 +1,4 @@
-import { drawCompass, drawTitle } from '@/lib/utils/canvas/terrain/settlement/cartouche';
+import { compassCenter, drawCompass, drawTitle } from '@/lib/utils/canvas/terrain/settlement/cartouche';
 import { drawStall } from '@/lib/utils/canvas/terrain/settlement/decor';
 import { blurInto, shadowCanvases } from '@/lib/utils/canvas/terrain/settlement/filter';
 import { riverCrossings, wallRuns } from '@/lib/utils/canvas/terrain/settlement/fortif';
@@ -119,5 +119,5 @@ export function paintTopPainted(p: PaintCtx, s: Settlement, base: CanvasImageSou
     if (p.bare) return;
 
     drawTitle(p, s.name, s.subtitle, s.w);
-    drawCompass(p, s.w - 84, s.h - 84);
+    drawCompass(p, ...compassCenter(s.h));
 }
