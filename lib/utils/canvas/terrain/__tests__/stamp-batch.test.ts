@@ -7,7 +7,7 @@ import { ATLAS_CARPET, atlasTable, STAMP_LAND_TINT } from '@/lib/constants/terra
 import { STAMP_CATALOG, stampVariants } from '@/lib/constants/terrain/stamps';
 import { autoStampEntries } from '@/lib/utils/canvas/terrain/world/auto-entries';
 import { emptyScene } from '@/lib/utils/terrain/scene';
-import { isMountSymbol } from '@/lib/utils/terrain/world/painted-pick';
+import { isMountSymbol, SETTLEMENT_GRADE } from '@/lib/utils/terrain/world/painted-pick';
 
 const scene = emptyScene('world', { w: 1536, h: 1536 }, 'color', 1, 'ocean');
 
@@ -99,7 +99,7 @@ describe('carpet clearance, atlas packing and sea symbols', () => {
     it('paints land symbols with the land tint and leaves sea symbols ungraded', () => {
         const batch = buildStampBatch(scene, [castle], new Map([[castleFile, big]]));
 
-        expect([...batch.data.slice(12, 16)].map((n) => +n.toFixed(2))).toEqual([...STAMP_LAND_TINT, 1].map((n) => +n.toFixed(2)));
+        expect([...batch.data.slice(12, 16)].map((n) => +n.toFixed(2))).toEqual([...STAMP_LAND_TINT, SETTLEMENT_GRADE].map((n) => +n.toFixed(2)));
         expect(['ship', 'sea-rocks', 'lighthouse', 'sea-monster'].every(isSeaStamp)).toBe(true);
         expect(isSeaStamp('castle')).toBe(false);
     });

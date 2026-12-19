@@ -122,7 +122,7 @@ describe('world shaders atlas look', () => {
         expect(STAMP_FS).toContain('#define STAMP_DESAT 0.2');
         expect(STAMP_FS).toContain('#define STAMP_MUL 1.06');
         expect(STAMP_FS).toContain('#define STAMP_TINT_MIX 0.3');
-        expect(STAMP_FS).toContain('rgb*=STAMP_MUL');
+        expect(STAMP_FS).toContain('rgb*=mix(1.,STAMP_MUL,vTint.w)');
     });
 
     it('has no massif region and no dead atlas parameters', () => {

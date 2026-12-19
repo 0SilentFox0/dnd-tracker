@@ -30,4 +30,8 @@ export const WM_NATURE_CATEGORIES: readonly string[] = [...Object.values(WM_CATE
 
 export const isWmCategory = (cat: string) => cat.startsWith('wm-');
 
+export const isSettlementSymbol = (t: string) => /^(wm-)?(castle|city|town|village|tower|ruins)/.test(t);
+
+export const SETTLEMENT_GRADE = 0.4;
+
 export const isMountSymbol = (t: string) => /^(wm-)?mountain/.test(t);

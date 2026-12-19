@@ -183,9 +183,9 @@ void main(){
     }
     if(!ink){
       float lum=dot(rgb,lw);
-      rgb=mix(rgb,vec3(lum),STAMP_DESAT);
-      rgb=mix(rgb,vTint.rgb*(lum/max(dot(vTint.rgb,lw),.05)),STAMP_TINT_MIX);
-      rgb*=STAMP_MUL;
+      rgb=mix(rgb,vec3(lum),STAMP_DESAT*vTint.w);
+      rgb=mix(rgb,vTint.rgb*(lum/max(dot(vTint.rgb,lw),.05)),STAMP_TINT_MIX*vTint.w);
+      rgb*=mix(1.,STAMP_MUL,vTint.w);
       float l2=dot(rgb,lw);
       rgb+=(mix(l2,.5,.2)-l2)*g;
       rgb+=.05*g*(1.-smoothstep(0.,.4,l2));
