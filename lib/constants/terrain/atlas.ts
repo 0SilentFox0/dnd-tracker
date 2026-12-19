@@ -220,13 +220,16 @@ function merge(base: Record<string, unknown>, over: Record<string, unknown>): Re
     return out;
 }
 
+// The tables are authored `as const` and read through their widened Loose shape.
+const loose = <T>(v: unknown): T => v as T;
+
 const tableCache = new WeakMap<object, unknown>();
 
 // CPU-side table of a tone (carpet, stamp grade): base merged with the tone's overrides, memoised per override object.
 export function atlasTable<K extends keyof AtlasTables>(tone: AtlasTone, key: K): AtlasTables[K] {
     const over = ATLAS_TONES[tone][key];
 
-    if (!over) return ATLAS_BASE[key] as unknown as AtlasTables[K];
+    if (!over) return loose<AtlasTables[K]>(ATLAS_BASE[key]);
 
     if (!tableCache.has(over)) tableCache.set(over, merge(ATLAS_BASE[key] as Record<string, unknown>, over as Record<string, unknown>));
 
@@ -258,11 +261,11 @@ export function atlasDefines(tone: AtlasTone = 'inkarnate'): string {
 
     lines.push(`#define ATLAS_LIGHT ${vec(ATLAS_LIGHT)}`);
 
-    for (const [k, v] of Object.entries(atlasTable(tone, 'palette') as unknown as Record<string, readonly number[]>)) lines.push(`#define PAL_${upper(k)} ${vec(v)}`);
+    for (const [k, v] of Object.entries(loose<Record<string, readonly number[]>>(atlasTable(tone, 'palette')))) lines.push(`#define PAL_${upper(k)} ${vec(v)}`);
 
     for (const [k, v] of t('seaGrade')) lines.push(`#define SEA_GRADE_${upper(k)} ${f(v)}`);
 
-    for (const [k, v] of Object.entries(atlasTable(tone, 'coast') as unknown as Record<string, number | readonly number[]>)) {
+    for (const [k, v] of Object.entries(loose<Record<string, number | readonly number[]>>(atlasTable(tone, 'coast')))) {
         const name = `COAST_${upper(k)}`;
 
         if (typeof v === 'number') lines.push(`#define ${name} ${f(v)}`);
