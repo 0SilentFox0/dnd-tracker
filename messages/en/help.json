@@ -646,7 +646,8 @@
       "s2": {
         "heading": "Generator",
         "b0": "A seed gives the same world every time; the dice button rolls another one and \"Another variant\" shows the next. Continents, relief, climate and the number of rivers are random for each seed. Pick the colour or ink style before opening the result.",
-        "b1": "The generated draft opens in the editor, so you can fix anything before saving."
+        "b1": "The generated draft opens in the editor, so you can fix anything before saving.",
+        "b2": "Tone: on a coloured map with painted symbols you can switch between Muted and Bright in the editor panel. Bright gives lighter land, a clear blue sea with a soft glow along the coast, bigger mountains and no hill or grass symbols. The switch is not available for the ink style."
       },
       "s3": {
         "heading": "Saving",

@@ -93,3 +93,6 @@
 #define GLOW_SEA_NOISE 1.0
 #define GLOW_ON 0
 #define PAL_GLOW vec3(0.92,0.96,0.97)
+#define GLOW_LOGIT_K 1.702
+#define STAMP_HUE_SAT_LO 0.25
+#define STAMP_HUE_SAT_HI 0.85

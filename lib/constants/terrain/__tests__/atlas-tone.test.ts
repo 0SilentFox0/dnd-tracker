@@ -77,11 +77,12 @@ describe('atlas tone', () => {
 
 describe('atlasToneOf', () => {
     it('is the scene tone only for a painted world and inkarnate otherwise', () => {
-        expect(atlasToneOf({ mode: 'world', atlasTone: 'bright' })).toBe('bright');
-        expect(atlasToneOf({ mode: 'world', stampLook: 'painted', atlasTone: 'bright' })).toBe('bright');
-        expect(atlasToneOf({ mode: 'world' })).toBe('inkarnate');
-        expect(atlasToneOf({ mode: 'world', stampLook: 'schematic', atlasTone: 'bright' })).toBe('inkarnate');
-        expect(atlasToneOf({ mode: 'battle', atlasTone: 'bright' })).toBe('inkarnate');
-        expect(atlasToneOf({ mode: 'location', atlasTone: 'bright' })).toBe('inkarnate');
+        expect(atlasToneOf({ mode: 'world', style: 'color', atlasTone: 'bright' })).toBe('bright');
+        expect(atlasToneOf({ mode: 'world', style: 'color', stampLook: 'painted', atlasTone: 'bright' })).toBe('bright');
+        expect(atlasToneOf({ mode: 'world', style: 'color' })).toBe('inkarnate');
+        expect(atlasToneOf({ mode: 'world', style: 'color', stampLook: 'schematic', atlasTone: 'bright' })).toBe('inkarnate');
+        expect(atlasToneOf({ mode: 'battle', style: 'color', atlasTone: 'bright' })).toBe('inkarnate');
+        expect(atlasToneOf({ mode: 'location', style: 'color', atlasTone: 'bright' })).toBe('inkarnate');
+        expect(atlasToneOf({ mode: 'world', style: 'ink', atlasTone: 'bright' })).toBe('inkarnate');
     });
 });

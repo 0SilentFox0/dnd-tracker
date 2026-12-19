@@ -51,8 +51,8 @@ export const PROTO_MASK_EDGE = 768;
 
 export const stampLookOf = (scene: { stampLook?: StampLook }): StampLook => scene.stampLook ?? 'painted';
 
-export const atlasToneOf = (scene: Pick<TerrainScene, 'mode' | 'stampLook' | 'atlasTone'>): AtlasTone =>
-    scene.mode === 'world' && stampLookOf(scene) === 'painted' ? (scene.atlasTone ?? 'inkarnate') : 'inkarnate';
+export const atlasToneOf = (scene: Pick<TerrainScene, 'mode' | 'style' | 'stampLook' | 'atlasTone'>): AtlasTone =>
+    scene.mode === 'world' && scene.style === 'color' && stampLookOf(scene) === 'painted' ? (scene.atlasTone ?? 'inkarnate') : 'inkarnate';
 
 export const WORLD_SCALES = [1, 2, 3, 4] as const;
 

@@ -117,10 +117,13 @@ export function scatterCarpets(
 
     const dims = (ref: string) => paintedRefSize(style, ref) ?? paintedRefSize(style, 'tree') ?? { w: 28, h: 31 };
 
-    const layers: CarpetLayer[] = specs.map((s, i) => {
+    // Salt stays the spec index, so zero-density layers dropping out does not reshuffle the others.
+    const active = specs.flatMap((s, i) => (carpet.sets[s.kind].density > 0 ? [{ s, i }] : []));
+
+    const layers: CarpetLayer[] = active.map(({ s, i }) => {
         const d = dims(s.ref);
 
-        const dens = Math.max(0.001, carpet.sets[s.kind].density);
+        const dens = carpet.sets[s.kind].density;
 
         const k = (carpet.scale / rs1 / shrink) / Math.sqrt(dens);
 
@@ -145,7 +148,7 @@ export function scatterCarpets(
     const out: AutoStamp[] = [];
 
     layers.forEach((layer, li) => {
-        const spec = specs[li];
+        const spec = active[li].s;
 
         const scaled = { ...layer, cell: { x: layer.cell.x * mult, y: layer.cell.y * mult } };
 

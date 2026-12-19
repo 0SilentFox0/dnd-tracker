@@ -172,8 +172,17 @@ export function createReliefPass(gl: WebGL2RenderingContext, triVao: WebGLVertex
     function setTone(next: AtlasTone): void {
         if (next === tone) return;
 
-        heightProg = heightTones.get(next);
-        shadeProg = shadeTones.get(next);
+        try {
+            const h = heightTones.get(next);
+
+            shadeProg = shadeTones.get(next);
+            heightProg = h;
+        } catch (e) {
+            console.error('terrain: relief tone program failed, keeping the previous one', e);
+
+            return;
+        }
+
         tone = next;
         cached = null;
     }

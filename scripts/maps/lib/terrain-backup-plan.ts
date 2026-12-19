@@ -83,28 +83,40 @@ export interface RestoreState {
 export interface RestoreActions {
     deleteTerrainArt: boolean;
     setWorldMap: BackupManifest['worldMap'] | null;
+    copy: { copyFrom: string; copyTo: string } | null;
     reupload: string[];
 }
 
+// The local row must never point at the original: prod references it and a local bake would delete it.
 export function restorePlan(
-    manifest: Pick<BackupManifest, 'worldMap'>,
-    current: RestoreState
+    manifest: Pick<BackupManifest, 'worldMap' | 'campaignId'>,
+    current: RestoreState,
+    newKey: string
 ): RestoreActions {
     const want = manifest.worldMap;
 
     const have = current.worldMap;
 
-    const same =
-        have.imageUrl === want.imageUrl &&
+    const reupload = current.missingUrls.includes(want.imageUrl) ? [want.imageUrl] : [];
+
+    const settled =
+        have.imageUrl !== want.imageUrl &&
         have.width === want.width &&
-        have.height === want.height;
+        have.height === want.height &&
+        !current.hasTerrainArt;
+
+    if (settled) return { deleteTerrainArt: false, setWorldMap: null, copy: null, reupload };
+
+    const { copyFrom, copyTo, setImageUrl } = protectPlan(
+        { campaignId: manifest.campaignId, imageUrl: want.imageUrl },
+        newKey
+    );
 
     return {
         deleteTerrainArt: current.hasTerrainArt,
-        setWorldMap: same ? null : want,
-        reupload: current.missingUrls.includes(want.imageUrl)
-            ? [want.imageUrl]
-            : [],
+        setWorldMap: { imageUrl: setImageUrl, width: want.width, height: want.height },
+        copy: { copyFrom, copyTo },
+        reupload,
     };
 }
 

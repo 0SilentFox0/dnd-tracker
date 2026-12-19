@@ -3,6 +3,8 @@
  * Backup / protect / restore of a world map before terrain art is injected. The local DB is a prod copy
  * but Storage is shared with prod: the first bake deletes the released imageUrl object, so `protect`
  * points the LOCAL row at a copy and leaves the original (still referenced by prod) alone.
+ * `restore` re-protects the same way: the local row ends up on a fresh copy of the original, never on the prod object.
+ * Files of a removed terrain_art stay in the shared Storage as orphans; NEVER run the terrain file sweep locally.
  * Dry run by default; --apply executes. Storage writes (protect/restore) also need --allow-remote.
  *
  *   pnpm exec tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/maps/terrain-backup.ts backup --map <id> [--out <dir>] [--apply]
@@ -208,23 +210,27 @@ async function restore(argv: string[], apply: boolean) {
 
     const original = manifest.worldMap.imageUrl;
 
-    const plan = restorePlan(manifest, {
-        worldMap: {
-            imageUrl: map.imageUrl,
-            width: map.width,
-            height: map.height,
+    const plan = restorePlan(
+        manifest,
+        {
+            worldMap: {
+                imageUrl: map.imageUrl,
+                width: map.width,
+                height: map.height,
+            },
+            hasTerrainArt: !!map.terrain,
+            missingUrls: (await exists(original)) ? [] : [original],
         },
-        hasTerrainArt: !!map.terrain,
-        missingUrls: (await exists(original)) ? [] : [original],
-    });
+        crypto.randomUUID().replaceAll('-', '')
+    );
 
     console.log(JSON.stringify(plan, null, 2));
 
-    if (!apply) return console.log('dry run — pass --apply (--allow-remote if reupload is needed)');
+    if (!apply) return console.log('dry run — pass --apply --allow-remote');
+
+    if (plan.reupload.length || plan.copy) requireRemote(argv);
 
     if (plan.reupload.length) {
-        requireRemote(argv);
-
         const file = manifest.files.find((f) => f.url === original);
 
         const objectPath = bucketObjectPath(original, WORLD_MAPS_BUCKET);
@@ -240,6 +246,16 @@ async function restore(argv: string[], apply: boolean) {
             .upload(objectPath, body, { upsert: false });
 
         if (error) throw new Error(`reupload failed: ${error.message}`);
+    }
+
+    if (plan.copy) {
+        const copied = await copyStorageObject(
+            WORLD_MAPS_BUCKET,
+            plan.copy.copyFrom,
+            plan.copy.copyTo
+        );
+
+        if (!copied.ok) throw new Error(`copy failed: ${copied.message}`);
     }
 
     await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
@@ -266,7 +282,15 @@ async function main() {
 
     const apply = argv.includes('--apply');
 
-    const host = assertSeedTarget(process.env.DATABASE_URL, argv.includes('--allow-remote-db'));
+    const remoteDb = argv.includes('--allow-remote-db');
+
+    const host = (() => {
+        try {
+            return assertSeedTarget(process.env.DATABASE_URL, remoteDb);
+        } catch {
+            throw new Error('DATABASE_URL is not local: add --allow-remote-db if this is intended (--allow-remote is for Storage)');
+        }
+    })();
 
     console.log(`DB: ${host} · ${cmd} · ${apply ? 'APPLY' : 'dry run'}`);
 

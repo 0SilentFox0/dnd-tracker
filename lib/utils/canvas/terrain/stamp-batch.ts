@@ -1,5 +1,5 @@
 import { stampImage } from '@/lib/constants/terrain';
-import { ATLAS_CARPET, atlasTable } from '@/lib/constants/terrain/atlas';
+import { ATLAS_CARPET, atlasTable, STAMP_HUE } from '@/lib/constants/terrain/atlas';
 import { atlasToneOf, SEA_STAMP_CATEGORIES } from '@/lib/constants/terrain/world-channels';
 import { clearAroundSymbols } from '@/lib/utils/canvas/terrain/stamp-clear';
 import { stampGradeOn } from '@/lib/utils/canvas/terrain/stamp-draw';
@@ -7,9 +7,6 @@ import { stampDrawSize } from '@/lib/utils/terrain/stamps';
 import type { TerrainScene, TerrainStamp } from '@/types/terrain';
 
 export const STAMP_STRIDE = 16;
-
-// Placement jitter stays within ±8 degrees; only a deliberate hue shift beyond it recolours a symbol.
-const MANUAL_HUE_MIN = 8;
 
 export const isSeaStamp = (t: string) => (SEA_STAMP_CATEGORIES as readonly string[]).includes(t);
 
@@ -173,7 +170,7 @@ export function buildStampBatch(
             f: s.f ? 1 : 0,
             tint: graded ? ([...(s.t.startsWith('mount') ? tints.mount : tints.base)] as [number, number, number]) : [0, 0, 0],
             grade: graded ? 1 : 0,
-            hue: graded && Math.abs(s.hue ?? 0) > MANUAL_HUE_MIN ? (s.hue as number) : 0,
+            hue: graded && Math.abs(s.hue ?? 0) > STAMP_HUE.min ? (s.hue as number) : 0,
         });
     });
 

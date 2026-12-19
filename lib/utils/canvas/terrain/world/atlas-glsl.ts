@@ -31,7 +31,8 @@ vec3 atlasWater(vec2 px,float w,float wm,float dpx,float land,float shadow,float
  water=mix(water,PAL_SNOW,(1.-smoothstep(0.,COAST_FOAM_PX,dpx))*COAST_FOAM);
 #if GLOW_ON
  // dpx saturates a few px off the coast, so the reach is read off the wide blur wm (a Gaussian edge, inverted with a logistic fit).
- float dg=max(0.,log((1.-wm)/max(wm,1e-3))/1.702)*GLOW_SIGMA;
+ float wc=clamp(wm,1e-3,1.-1e-3);
+ float dg=max(0.,log((1.-wc)/wc)/GLOW_LOGIT_K)*GLOW_SIGMA;
  water=mix(water,PAL_GLOW,pow(1.-smoothstep(0.,GLOW_PX,dg),GLOW_GAMMA)*GLOW_K*(1.-land));
 #endif
  return water*(1.-shadow*.3);

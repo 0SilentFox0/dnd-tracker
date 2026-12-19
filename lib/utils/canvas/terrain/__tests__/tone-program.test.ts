@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ATLAS_TONES, atlasDefines } from '@/lib/constants/terrain/atlas';
 
@@ -15,6 +15,12 @@ vi.mock('@/lib/utils/canvas/terrain/gl', () => ({
 const { createToneProgram } = await import('@/lib/utils/canvas/terrain/tone-program');
 
 describe('createToneProgram', () => {
+    const saved = ATLAS_TONES.bright;
+
+    afterEach(() => {
+        ATLAS_TONES.bright = saved;
+    });
+
     it('compiles once per tone and reuses it', () => {
         ATLAS_TONES.bright = { shade: { vignette: 0.3 } };
 
@@ -37,7 +43,5 @@ describe('createToneProgram', () => {
         tp.dispose();
 
         expect(deleted).toHaveLength(2);
-
-        ATLAS_TONES.bright = {};
     });
 });

@@ -14,19 +14,13 @@ import {
     PATH_FS,
     PATH_VS,
 } from '@/lib/utils/canvas/terrain/path-strokes';
-import {
-    FULLSCREEN_VS,
-    LAYER_FS,
-    STAMP_FS,
-    STAMP_VS,
-} from '@/lib/utils/canvas/terrain/shaders';
+import { FULLSCREEN_VS, LAYER_FS } from '@/lib/utils/canvas/terrain/shaders';
 import {
     type AutoStampEntry,
     buildStampBatch,
-    STAMP_STRIDE,
 } from '@/lib/utils/canvas/terrain/stamp-batch';
 import { drawStampPass } from '@/lib/utils/canvas/terrain/stamp-draw';
-import { createToneProgram } from '@/lib/utils/canvas/terrain/tone-program';
+import { createStampProgram, type StampProgram } from '@/lib/utils/canvas/terrain/stamp-program';
 import {
     buildLayerUniforms,
     type LayerUniform,
@@ -82,19 +76,17 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
     const gl: WebGL2RenderingContext = ctx0;
 
-    const stampTones = createToneProgram(gl, STAMP_VS, STAMP_FS);
-
     let tone: AtlasTone = 'inkarnate';
 
     let layerProg: Program;
 
-    let stampProg: Program;
+    let stampProgram: StampProgram;
 
     let pathProg: Program;
 
     try {
         layerProg = createProgram(gl, FULLSCREEN_VS, LAYER_FS);
-        stampProg = stampTones.get('inkarnate');
+        stampProgram = createStampProgram(gl);
         pathProg = createProgram(gl, PATH_VS, PATH_FS);
     } catch {
         return null;
@@ -115,40 +107,6 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
     gl.enableVertexAttribArray(pLoc);
     gl.vertexAttribPointer(pLoc, 2, gl.FLOAT, false, 0, 0);
-
-    const stampVao = gl.createVertexArray();
-
-    gl.bindVertexArray(stampVao);
-
-    const cornerBuf = gl.createBuffer();
-
-    gl.bindBuffer(gl.ARRAY_BUFFER, cornerBuf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
-
-    const instBuf = gl.createBuffer();
-
-    const bindStampAttribs = () => {
-        gl.bindVertexArray(stampVao);
-        gl.bindBuffer(gl.ARRAY_BUFFER, cornerBuf);
-
-        const cornerLoc = gl.getAttribLocation(stampProg.program, 'corner');
-
-        gl.enableVertexAttribArray(cornerLoc);
-        gl.vertexAttribPointer(cornerLoc, 2, gl.FLOAT, false, 0, 0);
-        gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
-
-        (['iA', 'iB', 'iUv', 'iC'] as const).forEach((name, i) => {
-            const loc = gl.getAttribLocation(stampProg.program, name);
-
-            gl.enableVertexAttribArray(loc);
-            gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, STAMP_STRIDE * 4, i * 16);
-            gl.vertexAttribDivisor(loc, 1);
-        });
-
-        gl.bindVertexArray(null);
-    };
-
-    bindStampAttribs();
 
     const pathLayer = createPathLayer(gl, pathProg);
 
@@ -214,8 +172,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
         if (nextTone !== tone) {
             tone = nextTone;
-            stampProg = stampTones.get(tone);
-            bindStampAttribs();
+            stampProgram.setTone(tone);
         }
 
         const unit = (Math.max(next.size.w, next.size.h) / WORLD_REF_EDGE) / worldScaleOf(next);
@@ -317,8 +274,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
         if (stampCount > 0) uploadImage(gl, atlasTex, batch.atlas, { premultiply: true, mipmap: true });
 
-        gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
-        gl.bufferData(gl.ARRAY_BUFFER, stampData, gl.DYNAMIC_DRAW);
+        stampProgram.upload(stampData);
     }
 
     function setLayerUniforms(
@@ -402,9 +358,9 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         if (!world) buildingsPass?.draw(view, w, h, scene.style);
 
         if (stampCount > 0 && atlasTex) {
-            gl.bindVertexArray(stampVao);
+            gl.bindVertexArray(stampProgram.vao);
             bindUnit(gl, ATLAS_UNIT, atlasTex);
-            drawStampPass(gl, stampProg, { scene, view, w, h, count: stampCount, bindLift });
+            drawStampPass(gl, stampProgram.prog(), { scene, view, w, h, count: stampCount, bindLift });
         }
 
         world?.drawFx({ w, h, view, scene, maskTex: maskTextures, maskSize, time, anim });
@@ -482,12 +438,9 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         buildingsPass?.dispose();
         gl.deleteTexture(blank);
         gl.deleteBuffer(triBuf);
-        gl.deleteBuffer(cornerBuf);
-        gl.deleteBuffer(instBuf);
         gl.deleteVertexArray(triVao);
-        gl.deleteVertexArray(stampVao);
         gl.deleteProgram(layerProg.program);
-        stampTones.dispose();
+        stampProgram.dispose();
         pathLayer.dispose();
         roadLayer?.dispose();
         riverLayer?.dispose();

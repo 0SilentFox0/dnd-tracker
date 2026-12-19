@@ -281,8 +281,17 @@ export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexA
     function setTone(next: AtlasTone): void {
         if (next === tone) return;
 
-        baseProg = baseTones.get(next);
-        fxProg = fxTones.get(next);
+        try {
+            const base = baseTones.get(next);
+
+            fxProg = fxTones.get(next);
+            baseProg = base;
+        } catch (e) {
+            console.error('terrain: world tone program failed, keeping the previous one', e);
+
+            return;
+        }
+
         relief?.setTone(next);
         tone = next;
         markMasksDirty();

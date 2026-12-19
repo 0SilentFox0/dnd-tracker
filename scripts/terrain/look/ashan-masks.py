@@ -8,6 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CHANNELS_TS = os.path.join(HERE, '../../../lib/constants/terrain/world-channels.ts')
 MW, MH = 1024, 768
 BLANK = [(105, 213, 175, 248), (143, 172, 182, 205), (432, 376, 474, 408)]  # label and ship furniture, not land
+# Keys match the marker names stored in the DB, hence Cyrillic.
 ZONE_KEYS = {'Імперія': 'empire', 'Ранаар': 'ranaar', 'Хереш': 'heresh', 'Грімхельм': 'grim', 'Срібні': 'mages',
              'Іг Шаал': 'igshaal', 'Іролан': 'irollan'}
 

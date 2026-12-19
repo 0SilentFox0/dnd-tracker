@@ -66,38 +66,59 @@ describe('protectPlan', () => {
 });
 
 describe('restorePlan', () => {
-    const manifest = { worldMap: { imageUrl: map.imageUrl, width: 800, height: 600 } };
+    const manifest = {
+        campaignId: 'camp',
+        worldMap: { imageUrl: map.imageUrl, width: 800, height: 600 },
+    };
 
-    it('restores row and deletes terrain art', () => {
-        const r = restorePlan(manifest, {
-            worldMap: { imageUrl: `${BASE}/camp/baked.webp`, width: 4096, height: 3072 },
-            hasTerrainArt: true,
-            missingUrls: [],
-        });
+    const copied = { imageUrl: `${BASE}/camp/k1.webp`, width: 800, height: 600 };
+
+    it('restores onto a copy of the original and deletes terrain art', () => {
+        const r = restorePlan(
+            manifest,
+            {
+                worldMap: { imageUrl: `${BASE}/camp/baked.webp`, width: 4096, height: 3072 },
+                hasTerrainArt: true,
+                missingUrls: [],
+            },
+            'k1'
+        );
 
         expect(r).toEqual({
             deleteTerrainArt: true,
-            setWorldMap: manifest.worldMap,
+            setWorldMap: copied,
+            copy: { copyFrom: 'camp/orig.webp', copyTo: 'camp/k1.webp' },
             reupload: [],
         });
     });
 
+    it('re-protects a row that still points at the prod original', () => {
+        const r = restorePlan(
+            manifest,
+            { worldMap: manifest.worldMap, hasTerrainArt: false, missingUrls: [] },
+            'k1'
+        );
+
+        expect(r.setWorldMap).toEqual(copied);
+        expect(r.copy).toEqual({ copyFrom: 'camp/orig.webp', copyTo: 'camp/k1.webp' });
+    });
+
     it('is a no-op on an already restored map', () => {
         expect(
-            restorePlan(manifest, {
-                worldMap: manifest.worldMap,
-                hasTerrainArt: false,
-                missingUrls: [],
-            })
-        ).toEqual({ deleteTerrainArt: false, setWorldMap: null, reupload: [] });
+            restorePlan(
+                manifest,
+                { worldMap: copied, hasTerrainArt: false, missingUrls: [] },
+                'k2'
+            )
+        ).toEqual({ deleteTerrainArt: false, setWorldMap: null, copy: null, reupload: [] });
     });
 
     it('reuploads a vanished original', () => {
-        const r = restorePlan(manifest, {
-            worldMap: manifest.worldMap,
-            hasTerrainArt: false,
-            missingUrls: [map.imageUrl],
-        });
+        const r = restorePlan(
+            manifest,
+            { worldMap: manifest.worldMap, hasTerrainArt: false, missingUrls: [map.imageUrl] },
+            'k1'
+        );
 
         expect(r.reupload).toEqual([map.imageUrl]);
     });

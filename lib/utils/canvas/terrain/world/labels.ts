@@ -1,3 +1,4 @@
+import { ATLAS_LABELS } from '@/lib/constants/terrain/atlas';
 import { atlasToneOf } from '@/lib/constants/terrain/world-channels';
 import { createProgram, createTexture, type Program, uploadImage } from '@/lib/utils/canvas/terrain/gl';
 import { layoutLabels } from '@/lib/utils/canvas/terrain/world/label-layout';
@@ -20,8 +21,6 @@ interface LabelStyle {
     bold?: number;
 }
 
-const BRIGHT_HALO = 'rgba(250,240,214,0.85)';
-
 // Inkarnate takes fill and halo from the map style palette; bright carries its own ink colours.
 export const LABEL_STYLE: Record<AtlasTone, Record<LabelFontKind, LabelStyle>> = {
     inkarnate: {
@@ -31,10 +30,10 @@ export const LABEL_STYLE: Record<AtlasTone, Record<LabelFontKind, LabelStyle>> =
         sea: { font: LABEL_FONTS.sea },
     },
     bright: {
-        region: { font: '700 {px}px "Cormorant SC"', fill: 'rgb(52,34,18)', halo: BRIGHT_HALO, bold: 0.045 },
-        sea: { font: '700 {px}px "Cormorant SC"', fill: 'rgb(28,52,100)', halo: BRIGHT_HALO, bold: 0.045 },
-        city: { font: 'italic 600 {px}px "Alegreya"', fill: 'rgb(176,28,22)', halo: BRIGHT_HALO, bold: 0.02 },
-        area: { font: 'italic 600 {px}px "Alegreya"', fill: 'rgb(34,104,52)', halo: BRIGHT_HALO, bold: 0.02 },
+        region: { font: '700 {px}px "Cormorant SC"', halo: ATLAS_LABELS.halo, ...ATLAS_LABELS.region },
+        sea: { font: '700 {px}px "Cormorant SC"', halo: ATLAS_LABELS.halo, ...ATLAS_LABELS.sea },
+        city: { font: 'italic 600 {px}px "Alegreya"', halo: ATLAS_LABELS.halo, ...ATLAS_LABELS.city },
+        area: { font: 'italic 600 {px}px "Alegreya"', halo: ATLAS_LABELS.halo, ...ATLAS_LABELS.area },
     },
 };
 

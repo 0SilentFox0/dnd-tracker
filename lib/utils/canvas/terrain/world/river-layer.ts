@@ -124,7 +124,14 @@ export function createRiverLayer(gl: WebGL2RenderingContext): RiverLayer | null 
         setTone(next) {
             if (next === tone) return;
 
-            program = tones.get(next);
+            try {
+                program = tones.get(next);
+            } catch (e) {
+                console.error('terrain: river tone program failed, keeping the previous one', e);
+
+                return;
+            }
+
             tone = next;
             bindAttribs();
         },

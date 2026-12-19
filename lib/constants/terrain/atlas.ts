@@ -122,6 +122,21 @@ export const ATLAS_COAST = {
 // Coast glow over the sea (`coastRock` scales the cliff band along coasts, `seaTex` the sea texture's weight, `hueMix`/`hueChroma` the strength and chroma cap of a symbol's manual hue, `seaNoise` the dither on the shallow-water field): `px` is the reach in ref px, measured on the wide land blur (`sigma` ref px); `k` 0 keeps the branch out of the shader.
 export const ATLAS_GLOW = { k: 0, px: 23, gamma: 1.6, sigma: 18, coastRock: 1, seaTex: 0.6, hueMix: 0.8, hueChroma: 1, seaNoise: 1, color: [0.92, 0.96, 0.97] } as const;
 
+// Slope of the logistic fit to a Gaussian edge, used to invert the wide land blur into a distance.
+export const GLOW_LOGIT_K = 1.702;
+
+// Manual symbol hue: placement jitter stays within ±8 degrees, so `min` is the smallest |hue| (deg) that tints a stamp; the shader fades the shift out between `satLo` and `satHi` of a pixel's saturation.
+export const STAMP_HUE = { min: 8, satLo: 0.25, satHi: 0.85 } as const;
+
+// Map label colours of a tone that brings its own ink (inkarnate takes them from the style palette).
+export const ATLAS_LABELS = {
+    halo: 'rgba(250,240,214,0.85)',
+    region: { fill: 'rgb(52,34,18)', bold: 0.045 },
+    sea: { fill: 'rgb(28,52,100)', bold: 0.045 },
+    city: { fill: 'rgb(176,28,22)', bold: 0.02 },
+    area: { fill: 'rgb(34,104,52)', bold: 0.02 },
+} as const;
+
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
 
 const upper = (s: string): string => s.replace(/([A-Z])/g, '_$1').toUpperCase();
@@ -267,9 +282,22 @@ export function atlasDefines(tone: AtlasTone = 'inkarnate'): string {
 
     lines.push(`#define PAL_GLOW ${vec(color)}`);
 
+    lines.push(`#define GLOW_LOGIT_K ${f(GLOW_LOGIT_K)}`);
+
+    lines.push(`#define STAMP_HUE_SAT_LO ${f(STAMP_HUE.satLo)}`);
+
+    lines.push(`#define STAMP_HUE_SAT_HI ${f(STAMP_HUE.satHi)}`);
+
     return lines.join('\n');
 }
 
-// Swaps the inkarnate defines of a shader built at import time for another tone's.
-export const toneShader = (src: string, tone: AtlasTone): string =>
-    tone === 'inkarnate' ? src : src.split(atlasDefines('inkarnate')).join(atlasDefines(tone));
+// Swaps the inkarnate defines of a shader built at import time for another tone's; a shader without them would silently ignore the tone.
+export function toneShader(src: string, tone: AtlasTone): string {
+    if (tone === 'inkarnate') return src;
+
+    const base = atlasDefines('inkarnate');
+
+    if (!src.includes(base)) throw new Error('terrain: shader does not embed atlasDefines()');
+
+    return src.split(base).join(atlasDefines(tone));
+}
