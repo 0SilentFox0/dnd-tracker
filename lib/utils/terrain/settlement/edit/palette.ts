@@ -21,6 +21,12 @@ export type PaletteId =
     | 'road'
     | 'tree';
 
+export const ROOF_IDS = ['auto', 'thatch', 'shingle', 'terracotta', 'slate', 'moss', 'lead'] as const;
+
+export const SHAPE_IDS = ['auto', 'gable', 'hip', 'pyramid'] as const;
+
+export const ROAD_IDS = ['path', 'dirt', 'street'] as const;
+
 export type PaletteGroup = 'housing' | 'community' | 'fortif' | 'water' | 'other';
 
 export const PALETTE: readonly { group: PaletteGroup; items: readonly PaletteId[] }[] = [

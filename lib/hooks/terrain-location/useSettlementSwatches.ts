@@ -2,14 +2,13 @@
 
 import { useEffect, useState } from 'react';
 
-import { cachedSettlementSwatches, renderSettlementSwatches } from '@/lib/utils/canvas/terrain/settlement/swatches';
+import { cachedSettlementSwatches, renderSettlementSwatches, type SettlementSwatchId } from '@/lib/utils/canvas/terrain/settlement/swatches';
 import { loadSettlementTextures } from '@/lib/utils/canvas/terrain/settlement/texture-load';
-import type { PaletteId } from '@/lib/utils/terrain/settlement/edit/palette';
 import type { StampLook, TerrainStyle } from '@/types/terrain';
 
-/** Palette thumbnails rendered by the map painter in idle time; empty until ready. */
-export function useSettlementSwatches(style: TerrainStyle, look: StampLook = 'schematic'): Map<PaletteId, string> {
-    const [rendered, setRendered] = useState<{ style: TerrainStyle; look: StampLook; map: Map<PaletteId, string> }>(() => ({
+/** Palette and parameter (`roof:`, `shape:`, `road:`) thumbnails rendered by the map painter in idle time; empty until ready. */
+export function useSettlementSwatches(style: TerrainStyle, look: StampLook = 'schematic'): Map<SettlementSwatchId, string> {
+    const [rendered, setRendered] = useState<{ style: TerrainStyle; look: StampLook; map: Map<SettlementSwatchId, string> }>(() => ({
         style,
         look,
         map: cachedSettlementSwatches(style, look),

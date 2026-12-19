@@ -108,6 +108,8 @@ export function createSettlementTools(t: Toolkit, schedule: Scheduler = frameSch
 
         const at = toSu(api.scene, p);
 
+        if (at.x < 0 || at.y < 0 || at.x > s.w || at.y > s.h) return t.setGhost(null);
+
         const bundle = makeBundle(s, st.brush, at.x, at.y, st, { seed: st.vseed });
 
         const reason: PlaceReason | null = !bundle ? 'needWater' : st.brush === 'dock' ? null : validate(s, bundle);
@@ -394,7 +396,7 @@ export function createSettlementTools(t: Toolkit, schedule: Scheduler = frameSch
 
             if (key === 'r') t.set({ rot: st.rot + (e.shiftKey ? Math.PI / 12 : Math.PI / 2) });
             else if (key === 'v') t.set({ vseed: st.vseed + 1 });
-            else if (key === 'g') t.set({ mode: st.mode === 'click' ? 'group' : 'click' });
+            else if (key === 'q') t.set({ mode: st.mode === 'click' ? 'group' : 'click' });
             else return false;
 
             rebuildGhost();

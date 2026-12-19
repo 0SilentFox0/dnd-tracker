@@ -89,6 +89,22 @@ describe('useTerrainEditor', () => {
         expect(hook.result.current.canUndo).toBe(true);
     });
 
+    it('erases with the material tool under Alt or the paint-erase switch', () => {
+        const { hook, masks } = setup();
+
+        stroke(hook, 20, 60);
+        act(() => hook.result.current.pointer.down({ x: 40, y: 50, alt: true }));
+        act(() => hook.result.current.pointer.up({ x: 40, y: 50, alt: true }));
+
+        expect(at(masks, 40, 50)).toBe(0);
+
+        stroke(hook, 20, 60);
+        act(() => hook.result.current.setMaterialErase(true));
+        stroke(hook, 40, 40);
+
+        expect(at(masks, 40, 50)).toBe(0);
+    });
+
     it('routes pointer events to an extra tool', () => {
         const onPointer = vi.fn();
 

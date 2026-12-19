@@ -30,13 +30,16 @@ describe('SettlementEditor', () => {
         },
     };
 
-    it('mounts the shared editor in location mode with the ground brush and eraser but no stamps', () => {
+    it('mounts the shared editor in location mode with the ground brush (G), Build and Demolish but no core eraser or stamps', () => {
         render(<SettlementEditor flow={flow as never} />);
 
-        const props = editor.mock.calls[0][0] as { mode: string; mount: { coreTools: string[]; extraTools: { id: string }[]; initialTool: string; startDirty: boolean; onKey: unknown } };
+        const props = editor.mock.calls[0][0] as { mode: string; mount: { coreTools: string[]; coreHotkeys: { material: string }; stylePanel: unknown; toolbarExtras?: unknown; extraTools: { id: string }[]; initialTool: string; startDirty: boolean; onKey: unknown } };
 
         expect(props.mode).toBe('location');
-        expect(props.mount.coreTools).toEqual(['material', 'eraser']);
+        expect(props.mount.coreTools).toEqual(['material']);
+        expect(props.mount.coreHotkeys.material).toBe('G');
+        expect(props.mount.stylePanel).toBeTypeOf('function');
+        expect(props.mount.toolbarExtras).toBeUndefined();
         expect(props.mount.extraTools.map((t) => t.id)).toEqual(['settlement-place', 'settlement-erase']);
         expect(props.mount.initialTool).toBe('settlement-place');
         expect(props.mount.onKey).toBeTypeOf('function');

@@ -15,6 +15,7 @@ import { MapEditorShell } from './MapEditorShell';
 import { MaterialPalette } from './MaterialPalette';
 import type { TerrainEditorMount, WithEditorApi } from './mount';
 import { NoWebgl } from './NoWebgl';
+import { PaintEraseSwitch } from './PaintEraseSwitch';
 import { TerrainCanvas } from './TerrainCanvas';
 import { CORE_TOOL_GROUPS, CORE_TOOL_ICONS, TerrainToolbar, type ToolbarTool } from './TerrainToolbar';
 
@@ -427,6 +428,9 @@ export function TerrainEditor({
                     body: (
                         <>
                             {tool === 'material' && coreTools.includes('material') && (
+                                <PaintEraseSwitch erasing={editor.materialErase} onChange={editor.setMaterialErase} />
+                            )}
+                            {tool === 'material' && coreTools.includes('material') && (
                                 <MaterialPalette
                                     mode={mode}
                                     style={sceneDraft.style}
@@ -478,7 +482,7 @@ export function TerrainEditor({
                     viewport={viewport}
                     cursor={
                         coreActive
-                            ? { size: brush.size, dashed: tool === 'eraser' }
+                            ? { size: brush.size, dashed: tool === 'eraser' || (tool === 'material' && editor.materialErase) }
                             : (mount?.extraTools?.find((def) => def.id === tool)?.cursor?.(editor.api) ?? null)
                     }
                     overlay={mount?.overlay?.(editor.api, { size, scale: viewport.cssScale })}

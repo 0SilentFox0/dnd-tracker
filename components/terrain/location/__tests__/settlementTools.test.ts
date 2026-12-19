@@ -146,7 +146,9 @@ describe('settlement place tool', () => {
 
         expect(t.ref.current.vseed).toBe(2);
 
-        t.tools.onKey(key('g'), t.api);
+        expect(t.tools.onKey(key('g'), t.api)).toBe(false);
+
+        t.tools.onKey(key('q'), t.api);
 
         expect(t.ref.current.mode).toBe('group');
         expect(t.tools.onKey(key('z', { metaKey: true }), t.api)).toBe(false);
@@ -191,6 +193,15 @@ describe('settlement place tool', () => {
         t.tools.place.onHover!(null, t.api);
 
         expect(t.setGhost).toHaveBeenLastCalledWith(null);
+    });
+
+    it('shows no ghost, and so no refusal, while the cursor is off the settlement', () => {
+        const t = setup(base);
+
+        t.tools.place.onHover!({ x: -40, y: -40 }, t.api);
+
+        expect(t.setGhost).toHaveBeenLastCalledWith(null);
+        expect(t.setGhost).not.toHaveBeenCalledWith(expect.objectContaining({ reason: expect.anything() }));
     });
 
     it('does nothing without a settlement', () => {

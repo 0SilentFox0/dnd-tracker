@@ -1,21 +1,18 @@
 'use client';
 
 import { useMemo } from 'react';
-import { useTranslations } from 'next-intl';
 
 import { GenerateLocationDialog } from './GenerateLocationDialog';
 import { SettlementGhostOverlay } from './SettlementGhostOverlay';
-import { SettlementLookSwitch } from './SettlementLookSwitch';
 import { SettlementPalettePanel } from './SettlementPalettePanel';
 import { SettlementParamsPanel } from './SettlementParamsPanel';
-import { createSettlementTools, PLACE_TOOL_ID } from './settlementTools';
+import { SettlementStylePanel } from './SettlementStylePanel';
+import { createSettlementTools, ERASE_TOOL_ID, PLACE_TOOL_ID } from './settlementTools';
 
 import { TerrainEditor } from '@/components/terrain/editor/TerrainEditor';
-import { Button } from '@/components/ui/button';
 import type { useWorldTerrainFlow } from '@/lib/hooks/terrain';
 import { useSettlementTextures, useSettlementTools } from '@/lib/hooks/terrain-location';
 import { useTranslator } from '@/lib/i18n/use-translator';
-import { stripSettlement } from '@/lib/utils/terrain/settlement/edit/strip';
 import { renderLookOf } from '@/lib/utils/terrain/settlement/oblique';
 import { settlementScale } from '@/lib/utils/terrain/settlement/scene';
 
@@ -26,8 +23,6 @@ export function SettlementEditor({ flow }: { flow: Flow }) {
     const { editorProps } = flow;
 
     const t = useTranslator('terrain');
-
-    const tClear = useTranslations('terrain.location.clear');
 
     const tools = useSettlementTools();
 
@@ -51,29 +46,22 @@ export function SettlementEditor({ flow }: { flow: Flow }) {
                     initialMasks={editorProps.initialMasks}
                     mount={{
                         ...editorProps.mount,
-                        coreTools: ['material', 'eraser'],
-                        coreHotkeys: { material: 'T', eraser: 'X' },
+                        mapName: editorProps.initialScene.settlement?.name || undefined,
+                        coreTools: ['material'],
+                        coreHotkeys: { material: 'G' },
                         extraTools,
                         initialTool: PLACE_TOOL_ID,
                         onKey: toolset.onKey,
-                        toolPanel: (api) => (
-                            <div className="flex flex-col gap-4">
-                                <SettlementLookSwitch api={api} />
-                                <SettlementPalettePanel api={api} tools={tools} />
+                        toolPanel: (api) =>
+                            api.tool === PLACE_TOOL_ID ? (
+                                <div className="flex flex-col gap-4">
+                                    <SettlementPalettePanel api={api} tools={tools} />
+                                    <SettlementParamsPanel api={api} tools={tools} />
+                                </div>
+                            ) : api.tool === ERASE_TOOL_ID ? (
                                 <SettlementParamsPanel api={api} tools={tools} />
-                            </div>
-                        ),
-                        toolbarExtras: (api) => {
-                            const settlement = api.scene.settlement;
-
-                            return (
-                                settlement && (
-                                    <Button variant="outline" size="sm" className="ml-2" onClick={() => api.updateScene({ settlement: stripSettlement(settlement) })}>
-                                        {tClear('label')}
-                                    </Button>
-                                )
-                            );
-                        },
+                            ) : null,
+                        stylePanel: (api) => <SettlementStylePanel api={api} />,
                         overlay: (api, view) =>
                             api.scene.settlement && (
                                 <SettlementGhostOverlay

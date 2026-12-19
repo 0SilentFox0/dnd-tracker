@@ -5,7 +5,7 @@ import { type PaintCtx, STY, styleKey } from '@/lib/utils/canvas/terrain/settlem
 import type { SettlementTextures } from '@/lib/utils/canvas/terrain/settlement/textures';
 import { dockFree, makeBundle, type PlaceOptions, roadBundle, wallBundle } from '@/lib/utils/terrain/settlement/edit/bundle';
 import { commitBundle } from '@/lib/utils/terrain/settlement/edit/commit';
-import { PALETTE, type PaletteId } from '@/lib/utils/terrain/settlement/edit/palette';
+import { PALETTE, type PaletteId, ROAD_IDS, ROOF_IDS, SHAPE_IDS } from '@/lib/utils/terrain/settlement/edit/palette';
 import { mulberry32 } from '@/lib/utils/terrain/settlement/rng';
 import { emptySettlement } from '@/lib/utils/terrain/settlement/scene';
 import type { Pt, Settlement, StampLook, TerrainStyle } from '@/types/terrain';
@@ -22,9 +22,7 @@ const TREE_SPOTS: Pt[] = [[24, 40], [44, 68], [66, 34], [80, 66], [52, 46]];
 
 const WATER_ITEMS: readonly PaletteId[] = ['dock', 'watermill'];
 
-export const SETTLEMENT_SWATCH_IDS: readonly PaletteId[] = PALETTE.flatMap((g) => g.items);
-
-type MakeCanvas = (w: number, h: number) => HTMLCanvasElement;
+export type MakeCanvas = (w: number, h: number) => HTMLCanvasElement;
 
 const defaultCanvas: MakeCanvas = (w, h) => {
     const c = document.createElement('canvas');
@@ -41,43 +39,49 @@ function sceneFor(id: PaletteId): Settlement {
     return WATER_ITEMS.includes(id) ? { ...base, river: { pts: [[-10, 92], [SU + 10, 92]], w: 26 } } : base;
 }
 
-function bundleFor(s: Settlement, id: PaletteId) {
+function bundleFor(s: Settlement, id: PaletteId, opt: PlaceOptions, road: PlaceOptions['road']) {
     if (id === 'wall') return wallBundle(s, [10, 50], [90, 50]);
 
-    if (id === 'road') return roadBundle(s, [[6, 70], [34, 44], [66, 66], [94, 38]], 'street');
+    if (id === 'road') return roadBundle(s, [[6, 70], [34, 44], [66, 66], [94, 38]], road);
 
-    if (id === 'dock') return makeBundle(s, id, 50, 70, DEFAULT_OPTIONS, { seed: 1 }) ?? dockFree(s, [50, 66], [50, 92], mulberry32(1));
+    if (id === 'dock') return makeBundle(s, id, 50, 70, opt, { seed: 1 }) ?? dockFree(s, [50, 66], [50, 92], mulberry32(1));
 
     const spot = WATER_ITEMS.includes(id) ? [50, 68] : [50, 50];
 
-    return makeBundle(s, id, spot[0], spot[1], DEFAULT_OPTIONS, { seed: 1 });
+    return makeBundle(s, id, spot[0], spot[1], opt, { seed: 1 });
 }
 
-/** 96 px preview of one palette item drawn by the same painter as the map; a data URL. */
-export function renderSettlementSwatch(id: PaletteId, style: TerrainStyle, tex: SettlementTextures, createCanvas: MakeCanvas = defaultCanvas, look: StampLook = 'schematic'): string {
-    let s = sceneFor(id);
+export type SettlementSwatchId = PaletteId | `roof:${string}` | `shape:${string}` | `road:${string}`;
 
-    if (id === 'tree') {
-        for (const [x, y] of TREE_SPOTS) {
-            const b = makeBundle(s, id, x, y, DEFAULT_OPTIONS, { seed: Math.round(x * y) });
+export const SETTLEMENT_SWATCH_IDS: readonly SettlementSwatchId[] = [
+    ...PALETTE.flatMap((g) => g.items),
+    ...ROOF_IDS.map((r): SettlementSwatchId => `roof:${r}`),
+    ...SHAPE_IDS.map((r): SettlementSwatchId => `shape:${r}`),
+    ...ROAD_IDS.map((r): SettlementSwatchId => `road:${r}`),
+];
 
-            if (b) s = commitBundle(s, b);
-        }
-    } else {
-        const b = bundleFor(s, id);
+export interface PaintTarget {
+    style: TerrainStyle;
+    tex: SettlementTextures;
+    look: StampLook;
+    createCanvas: MakeCanvas;
+    /** Output size in px; the settlement is scaled to fit its width. */
+    px: { w: number; h: number };
+    /** Background behind the painted top layer. */
+    sea?: string;
+}
 
-        if (b) s = commitBundle(s, b);
-    }
-
+/** Paints `s` with the map painter (base + top) onto a fresh canvas and returns a data URL. */
+export function paintSettlementUrl(s: Settlement, { style, tex, look, createCanvas, px, sea }: PaintTarget, type = 'image/png'): string {
     const st = styleKey(style);
 
-    const scale = SWATCH_PX / SU;
+    const scale = px.w / s.w;
 
-    const base = createCanvas(SWATCH_PX, SWATCH_PX);
+    const base = createCanvas(px.w, px.h);
 
-    const top = createCanvas(SWATCH_PX, SWATCH_PX);
+    const top = createCanvas(px.w, px.h);
 
-    const out = createCanvas(SWATCH_PX, SWATCH_PX);
+    const out = createCanvas(px.w, px.h);
 
     const ctx = (c: CanvasRenderingContext2D): PaintCtx => ({ c, st, S: STY[st], tex, createCanvas, bare: true });
 
@@ -92,28 +96,61 @@ export function renderSettlementSwatch(id: PaletteId, style: TerrainStyle, tex: 
 
     const oc = out.getContext('2d')!;
 
-    oc.fillStyle = WATER[st];
-    oc.fillRect(0, 0, SWATCH_PX, SWATCH_PX);
+    oc.fillStyle = sea ?? WATER[st];
+    oc.fillRect(0, 0, px.w, px.h);
     oc.drawImage(top, 0, 0);
 
-    return out.toDataURL('image/png');
+    return out.toDataURL(type);
 }
 
-const cache = new Map<string, Map<PaletteId, string>>();
+function optionsFor(id: SettlementSwatchId): { brush: PaletteId; opt: PlaceOptions; road: PlaceOptions['road'] } {
+    const [kind, value] = id.split(':');
+
+    if (kind === 'roof') return { brush: 'hs', opt: { ...DEFAULT_OPTIONS, roof: value as PlaceOptions['roof'] }, road: 'street' };
+
+    if (kind === 'shape') return { brush: 'hs', opt: { ...DEFAULT_OPTIONS, shape: value as PlaceOptions['shape'] }, road: 'street' };
+
+    if (kind === 'road') return { brush: 'road', opt: DEFAULT_OPTIONS, road: value as PlaceOptions['road'] };
+
+    return { brush: id as PaletteId, opt: DEFAULT_OPTIONS, road: 'street' };
+}
+
+/** 96 px preview of one palette item or parameter value drawn by the same painter as the map; a data URL. */
+export function renderSettlementSwatch(id: SettlementSwatchId, style: TerrainStyle, tex: SettlementTextures, createCanvas: MakeCanvas = defaultCanvas, look: StampLook = 'schematic'): string {
+    const { brush, opt, road } = optionsFor(id);
+
+    let s = sceneFor(brush);
+
+    if (brush === 'tree') {
+        for (const [x, y] of TREE_SPOTS) {
+            const b = makeBundle(s, brush, x, y, opt, { seed: Math.round(x * y) });
+
+            if (b) s = commitBundle(s, b);
+        }
+    } else {
+        const b = bundleFor(s, brush, opt, road);
+
+        if (b) s = commitBundle(s, b);
+    }
+
+    return paintSettlementUrl(s, { style, tex, look, createCanvas, px: { w: SWATCH_PX, h: SWATCH_PX } });
+}
+
+const cache = new Map<string, Map<SettlementSwatchId, string>>();
 
 const cacheKey = (style: TerrainStyle, look: StampLook) => `${style}:${look}`;
 
-export function cachedSettlementSwatches(style: TerrainStyle, look: StampLook = 'schematic'): Map<PaletteId, string> {
+export function cachedSettlementSwatches(style: TerrainStyle, look: StampLook = 'schematic'): Map<SettlementSwatchId, string> {
     return cache.get(cacheKey(style, look)) ?? new Map();
 }
 
 /** Renders every item once per style and look; later calls reuse the cache. */
-export function renderSettlementSwatches(style: TerrainStyle, tex: SettlementTextures, createCanvas?: MakeCanvas, look: StampLook = 'schematic'): Map<PaletteId, string> {
+export function renderSettlementSwatches(style: TerrainStyle, tex: SettlementTextures, createCanvas?: MakeCanvas, look: StampLook = 'schematic'): Map<SettlementSwatchId, string> {
     const hit = cache.get(cacheKey(style, look));
 
     if (hit) return hit;
 
-    const map = new Map<PaletteId, string>();
+    const map = new Map<SettlementSwatchId, string>();
 
     for (const id of SETTLEMENT_SWATCH_IDS) {
         try {

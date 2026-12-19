@@ -163,6 +163,8 @@ export function useTerrainEditor({
             materialsFor(mode).find((m) => m.id !== scene.base)?.id ?? scene.base
     );
 
+    const [materialErase, setMaterialErase] = useState(false);
+
     const [stampType, setStampType] = useState<StampType>(
         () =>
             Object.keys(STAMP_CATALOG[scene.style]).find((type) => !stampTypes || stampTypes.includes(type)) ?? ''
@@ -300,7 +302,9 @@ export function useTerrainEditor({
     };
 
     const applyMaskTool = (from: TerrainPoint, to: TerrainPoint, first: boolean) => {
-        const target = tool === 'eraser' ? 'all' : materialIndex(material);
+        const erasing = tool === 'eraser' || (tool === 'material' && (materialErase || !!to.alt));
+
+        const target = erasing ? 'all' : materialIndex(material);
 
         if (target === -1) return;
 
@@ -480,6 +484,8 @@ export function useTerrainEditor({
             })),
         material,
         setMaterial,
+        materialErase,
+        setMaterialErase,
         stampType,
         setStampType,
         pointer: { down, move, up, hover },
