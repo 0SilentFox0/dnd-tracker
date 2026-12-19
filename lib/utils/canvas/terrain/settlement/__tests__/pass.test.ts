@@ -192,4 +192,29 @@ describe('SettlementPass', () => {
         expect(paintTopPainted).toHaveBeenCalledTimes(1);
         expect(paintTop).toHaveBeenCalledTimes(1);
     });
+
+    it('reuses the sharp window canvases and its base while only the top layer changes', () => {
+        vi.useFakeTimers();
+
+        const { pass, made } = setup();
+
+        const zoomed = { w: 800, h: 570, view: { x: 0, y: 0, zoom: 1 }, time: 0 };
+
+        const a = sceneOf();
+
+        pass.setScene(a, new Map());
+        pass.draw(zoomed);
+        vi.advanceTimersByTime(300);
+        expect(paintBase).toHaveBeenCalledTimes(2);
+
+        const canvases = made.length;
+
+        pass.setScene({ ...a, settlement: { ...a.settlement!, houses: [] } }, new Map());
+        pass.draw(zoomed);
+        vi.advanceTimersByTime(300);
+        expect(paintBase).toHaveBeenCalledTimes(2);
+        expect(paintTop).toHaveBeenCalledTimes(4);
+        expect(made.length).toBe(canvases);
+        vi.useRealTimers();
+    });
 });

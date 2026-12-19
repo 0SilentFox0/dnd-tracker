@@ -146,6 +146,17 @@ export function createSettlementPass(gl: WebGL2RenderingContext, triVao: WebGLVe
 
     const shadowCache = createShadowCache(createCanvas);
 
+    const winShadowCache = createShadowCache(createCanvas);
+
+    // window layers persist across sharp renders: fresh full-size canvases cost ~0.4 s of GPU allocation each time
+    let winBase: HTMLCanvasElement | null = null;
+
+    let winTop: HTMLCanvasElement | null = null;
+
+    let baseVersion = 0;
+
+    let winBaseKey = '';
+
     let spritesCache: { st: 'c' | 'p'; value: SettlementSprites } | null = null;
 
     const spritesFor = () => {
@@ -191,6 +202,8 @@ export function createSettlementPass(gl: WebGL2RenderingContext, triVao: WebGLVe
         if (!s) return;
 
         if (doBase) {
+            if (base === baseCv) baseVersion++;
+
             const c = base.getContext('2d')!;
 
             c.setTransform(1, 0, 0, 1, 0, 0);
@@ -201,7 +214,7 @@ export function createSettlementPass(gl: WebGL2RenderingContext, triVao: WebGLVe
 
         if (!doTop) return;
 
-        const shadows = top === topCv ? shadowCache.get : undefined;
+        const shadows = top === topCv ? shadowCache.get : top === winTop ? winShadowCache.get : undefined;
 
         if (look === 'painted') paintTopPainted(ctxFor(top.getContext('2d')!, shadows), s, base, scale, origin, spritesFor());
         else paintTop(ctxFor(top.getContext('2d')!, shadows), s, base, scale, origin);
@@ -300,14 +313,23 @@ export function createSettlementPass(gl: WebGL2RenderingContext, triVao: WebGLVe
 
         const scale = Math.min(view.zoom * k(), MAX_EDGE / Math.max(rect.w, rect.h));
 
-        const base = createCanvas(Math.max(1, Math.ceil(rect.w * scale)), Math.max(1, Math.ceil(rect.h * scale)));
+        const cw = Math.max(1, Math.ceil(rect.w * scale));
 
-        const top = createCanvas(base.width, base.height);
+        const ch = Math.max(1, Math.ceil(rect.h * scale));
 
-        layers(base, top, scale, [rect.x, rect.y], true, true);
-        uploadImage(gl, windowTex, top, { premultiply: true });
-        base.width = 0;
-        top.width = 0;
+        if (!winBase || !winTop || winBase.width !== cw || winBase.height !== ch) {
+            for (const cv of [winBase, winTop]) if (cv) cv.width = 0;
+
+            winBase = createCanvas(cw, ch);
+            winTop = createCanvas(cw, ch);
+            winBaseKey = '';
+        }
+
+        const baseKey = `${viewKey(view)}|${baseVersion}|${scale}`;
+
+        layers(winBase, winTop, scale, [rect.x, rect.y], baseKey !== winBaseKey, true);
+        winBaseKey = baseKey;
+        uploadImage(gl, windowTex, winTop, { premultiply: true });
         win = { key: viewKey(view), rect };
     }
 
@@ -454,6 +476,10 @@ export function createSettlementPass(gl: WebGL2RenderingContext, triVao: WebGLVe
         for (const t of [mTex, fTex, seaTex, contentTex, windowTex]) gl.deleteTexture(t);
 
         shadowCache.dispose();
+        winShadowCache.dispose();
+
+        for (const cv of [winBase, winTop]) if (cv) cv.width = 0;
+
         gl.deleteProgram(waterProg.program);
         gl.deleteProgram(compProg.program);
     }
