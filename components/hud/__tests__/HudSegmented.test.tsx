@@ -79,4 +79,24 @@ describe('HudSegmented', () => {
             'true'
         );
     });
+
+    it('icon option takes its accessible name from the label', () => {
+        render(
+            <HudSegmented
+                id="ic"
+                label="Action"
+                value="a"
+                options={[
+                    { value: 'a', label: 'Draw', icon: <svg data-testid="i" /> },
+                    { value: 'b', label: 'Erase', icon: <svg /> },
+                ]}
+                onValueChange={vi.fn()}
+            />
+        );
+
+        const radio = screen.getByRole('radio', { name: 'Draw' });
+
+        expect(radio).toHaveAttribute('title', 'Draw');
+        expect(radio.querySelector('[data-testid="i"]')).toBeTruthy();
+    });
 });

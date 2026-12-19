@@ -16,9 +16,27 @@ export interface SwatchTileProps {
     unoptimized?: boolean;
     color?: string;
     disabled?: boolean;
+    variant?: 'tile' | 'card';
+    /** One line under the title; card variant only. */
+    description?: string;
+    /** On/off switch: greyed when off. */
+    toggle?: boolean;
 }
 
-export function SwatchTile({ label, active, onSelect, src, unoptimized, color, disabled }: SwatchTileProps) {
+export function SwatchTile({
+    label,
+    active,
+    onSelect,
+    src,
+    unoptimized,
+    color,
+    disabled,
+    variant = 'tile',
+    description,
+    toggle,
+}: SwatchTileProps) {
+    const card = variant === 'card';
+
     return (
         <HudButton
             aria-label={label}
@@ -29,11 +47,16 @@ export function SwatchTile({ label, active, onSelect, src, unoptimized, color, d
             className={cn(
                 'ds-interactive flex min-w-0 flex-col gap-1 rounded-lg border p-1 text-xs',
                 active ? 'hud-frame-lit border-hud-accent text-hud-accent-fg ring-1 ring-hud-accent' : 'border-hud-line text-hud-ink',
+                toggle && !active && 'opacity-50 grayscale',
                 disabled && DISABLED_CLASS
             )}
         >
             <span
-                className={cn('relative block aspect-square w-full overflow-hidden rounded-lg', !color && 'bg-hud-field')}
+                className={cn(
+                    'relative block w-full overflow-hidden rounded-lg',
+                    card ? 'aspect-[16/10]' : 'aspect-square',
+                    !color && 'bg-hud-field'
+                )}
                 style={color ? { backgroundColor: color } : undefined}
             >
                 {src && (
@@ -41,20 +64,33 @@ export function SwatchTile({ label, active, onSelect, src, unoptimized, color, d
                         src={src}
                         alt={label}
                         fill
-                        sizes="80px"
+                        sizes={card ? '160px' : '80px'}
                         unoptimized={unoptimized}
                         className="object-cover"
                     />
                 )}
             </span>
-            <span className="w-full truncate text-center">{label}</span>
+            <span className={cn('w-full truncate', card ? 'text-left font-medium' : 'text-center')}>{label}</span>
+            {card && description && (
+                <span className="w-full truncate text-left text-[11px] text-hud-muted">{description}</span>
+            )}
         </HudButton>
     );
 }
 
-export function SwatchGrid({ label, children }: { label: string; children: React.ReactNode }) {
+const COLS = { 1: 'grid-cols-1', 2: 'grid-cols-2', 3: 'grid-cols-3', 4: 'grid-cols-4' } as const;
+
+export function SwatchGrid({
+    label,
+    children,
+    cols = 3,
+}: {
+    label: string;
+    children: React.ReactNode;
+    cols?: keyof typeof COLS;
+}) {
     return (
-        <div role="group" aria-label={label} className="grid grid-cols-3 gap-1.5">
+        <div role="group" aria-label={label} className={cn('grid gap-1.5', COLS[cols])}>
             {children}
         </div>
     );
