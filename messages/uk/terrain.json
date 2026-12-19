@@ -21,7 +21,30 @@
       "fit": "Вписати",
       "actual": "Масштаб 100 %"
     },
-    "panels": "Параметри"
+    "close": "Закрити",
+    "toolbar": "Інструменти",
+    "history": "Історія",
+    "modes": {
+      "world": "Карта світу",
+      "location": "Поселення",
+      "battle": "Бойова карта"
+    },
+    "style": {
+      "button": "Стиль карти",
+      "subtitle": "Діє на всю карту"
+    },
+    "toolGroups": {
+      "terrain": "Місцевість",
+      "objects": "Об'єкти",
+      "lines": "Лінії",
+      "atmosphere": "Атмосфера",
+      "text": "Текст",
+      "erase": "Гумка"
+    },
+    "hotkeys": {
+      "title": "Гарячі клавіші",
+      "size": "Розмір пензля"
+    }
   },
   "tools": {
     "material": {

@@ -21,7 +21,30 @@
       "fit": "Fit",
       "actual": "Actual size (100%)"
     },
-    "panels": "Details"
+    "close": "Close",
+    "toolbar": "Tools",
+    "history": "History",
+    "modes": {
+      "world": "World map",
+      "location": "Settlement",
+      "battle": "Battle map"
+    },
+    "style": {
+      "button": "Map style",
+      "subtitle": "Applies to the whole map"
+    },
+    "toolGroups": {
+      "terrain": "Terrain",
+      "objects": "Objects",
+      "lines": "Lines",
+      "atmosphere": "Atmosphere",
+      "text": "Text",
+      "erase": "Erase"
+    },
+    "hotkeys": {
+      "title": "Keyboard shortcuts",
+      "size": "Brush size"
+    }
   },
   "tools": {
     "material": {

@@ -9,6 +9,8 @@ export interface WorldToolBase {
     icon: Icon;
     hotkey: string;
     labelKey: string;
+    group: TerrainToolDef['group'];
+    hintKey?: string;
     state: { readonly current: WorldToolsState };
 }
 
@@ -89,6 +91,8 @@ export function createWorldPaintTool(def: WorldPaintToolDef): TerrainToolDef {
         icon: def.icon,
         hotkey: def.hotkey,
         labelKey: def.labelKey,
+        group: def.group,
+        hintKey: def.hintKey,
         cursor: () => ({ size: def.state.current.size, dashed: def.erasing?.(def.state.current) ?? false }),
         onPointer(phase, point, api) {
             if (phase === 'down') writer.down(api, point, def.targets(def.state.current));
