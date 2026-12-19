@@ -3,6 +3,7 @@ import { paintTop } from '@/lib/utils/canvas/terrain/settlement/paint-top';
 import { paintTopPainted } from '@/lib/utils/canvas/terrain/settlement/painted/paint-top';
 import { type PaintCtx, STY, styleKey } from '@/lib/utils/canvas/terrain/settlement/style';
 import type { SettlementTextures } from '@/lib/utils/canvas/terrain/settlement/textures';
+import { whenIdle } from '@/lib/utils/common/idle';
 import { dockFree, makeBundle, type PlaceOptions, roadBundle, wallBundle } from '@/lib/utils/terrain/settlement/edit/bundle';
 import { commitBundle } from '@/lib/utils/terrain/settlement/edit/commit';
 import { PALETTE, type PaletteId, ROAD_IDS, ROOF_IDS, SHAPE_IDS } from '@/lib/utils/terrain/settlement/edit/palette';
@@ -163,6 +164,53 @@ export function renderSettlementSwatches(style: TerrainStyle, tex: SettlementTex
     cache.set(cacheKey(style, look), map);
 
     return map;
+}
+
+const CHUNK = 4;
+
+/** Like `renderSettlementSwatches`, but yields to the browser between chunks of items; returns a canceller. */
+export function renderSettlementSwatchesChunked(
+    style: TerrainStyle,
+    tex: SettlementTextures,
+    look: StampLook,
+    onDone: (map: Map<SettlementSwatchId, string>) => void,
+    schedule: (run: () => void) => () => void = whenIdle,
+    createCanvas?: MakeCanvas
+): () => void {
+    const hit = cache.get(cacheKey(style, look));
+
+    if (hit) {
+        onDone(hit);
+
+        return () => {};
+    }
+
+    const map = new Map<SettlementSwatchId, string>();
+
+    let cancel = () => {};
+
+    const step = (from: number) => {
+        for (const id of SETTLEMENT_SWATCH_IDS.slice(from, from + CHUNK)) {
+            try {
+                map.set(id, renderSettlementSwatch(id, style, tex, createCanvas, look));
+            } catch {
+                // a failed tile keeps the flat colour
+            }
+        }
+
+        if (from + CHUNK < SETTLEMENT_SWATCH_IDS.length) {
+            cancel = schedule(() => step(from + CHUNK));
+
+            return;
+        }
+
+        cache.set(cacheKey(style, look), map);
+        onDone(map);
+    };
+
+    cancel = schedule(() => step(0));
+
+    return () => cancel();
 }
 
 export function resetSettlementSwatchCache(): void {

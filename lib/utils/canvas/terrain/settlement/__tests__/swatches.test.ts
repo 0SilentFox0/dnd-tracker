@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { mockCtx, type Rec } from '@/lib/utils/canvas/terrain/settlement/__tests__/mock-ctx';
-import { renderSettlementSwatch, renderSettlementSwatches, resetSettlementSwatchCache, SETTLEMENT_SWATCH_IDS } from '@/lib/utils/canvas/terrain/settlement/swatches';
+import { renderSettlementSwatch, renderSettlementSwatches, renderSettlementSwatchesChunked, resetSettlementSwatchCache, SETTLEMENT_SWATCH_IDS } from '@/lib/utils/canvas/terrain/settlement/swatches';
 import type { SettlementTextures } from '@/lib/utils/canvas/terrain/settlement/textures';
 
 const tex: SettlementTextures = {
@@ -38,6 +38,38 @@ describe('settlement swatches', () => {
         expect(map.size).toBe(35);
 
         for (const url of map.values()) expect(url).toMatch(/^data:image\/png/);
+    });
+
+    it('renders in chunks, one scheduled step each, and caches the result', () => {
+        resetSettlementSwatchCache();
+
+        const queue: (() => void)[] = [];
+
+        const schedule = (run: () => void) => {
+            queue.push(run);
+
+            return () => {};
+        };
+
+        const done = vi.fn();
+
+        renderSettlementSwatchesChunked('color', tex, 'schematic', done, schedule, factory().make);
+
+        let steps = 0;
+
+        for (let next = queue.shift(); next; next = queue.shift()) {
+            next();
+            steps++;
+        }
+
+        expect(steps).toBe(Math.ceil(35 / 4));
+        expect(done).toHaveBeenCalledOnce();
+        expect(done.mock.calls[0][0].size).toBe(35);
+
+        renderSettlementSwatchesChunked('color', tex, 'schematic', done, schedule);
+
+        expect(queue).toHaveLength(0);
+        expect(done).toHaveBeenCalledTimes(2);
     });
 
     it('renders a style once and serves the cache afterwards', () => {

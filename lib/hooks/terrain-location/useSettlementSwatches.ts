@@ -2,9 +2,8 @@
 
 import { useEffect, useState } from 'react';
 
-import { cachedSettlementSwatches, renderSettlementSwatches, type SettlementSwatchId } from '@/lib/utils/canvas/terrain/settlement/swatches';
+import { cachedSettlementSwatches, renderSettlementSwatchesChunked, type SettlementSwatchId } from '@/lib/utils/canvas/terrain/settlement/swatches';
 import { loadSettlementTextures } from '@/lib/utils/canvas/terrain/settlement/texture-load';
-import { whenIdle } from '@/lib/utils/common/idle';
 import type { StampLook, TerrainStyle } from '@/types/terrain';
 
 /** Palette and parameter (`roof:`, `shape:`, `road:`) thumbnails rendered by the map painter in idle time; empty until ready. */
@@ -18,19 +17,21 @@ export function useSettlementSwatches(style: TerrainStyle, look: StampLook = 'sc
     useEffect(() => {
         let cancelled = false;
 
-        const run = () => {
-            loadSettlementTextures()
-                .then((tex) => {
-                    if (!cancelled) setRendered({ style, look, map: renderSettlementSwatches(style, tex, undefined, look) });
-                })
-                .catch(() => {});
-        };
+        let cancelRender = () => {};
 
-        const cancelIdle = whenIdle(run);
+        loadSettlementTextures()
+            .then((tex) => {
+                if (cancelled) return;
+
+                cancelRender = renderSettlementSwatchesChunked(style, tex, look, (map) => {
+                    if (!cancelled) setRendered({ style, look, map });
+                });
+            })
+            .catch(() => {});
 
         return () => {
             cancelled = true;
-            cancelIdle();
+            cancelRender();
         };
     }, [style, look]);
 
