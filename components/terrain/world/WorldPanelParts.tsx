@@ -2,9 +2,8 @@
 
 import { type ReactNode, useId } from 'react';
 import { useTranslations } from 'next-intl';
-import { Eraser, Paintbrush } from 'lucide-react';
 
-import { HudSegmented } from '@/components/hud';
+import { PaintEraseSwitch } from '@/components/terrain/editor/PaintEraseSwitch';
 import { SwatchGrid, SwatchTile } from '@/components/terrain/editor/SwatchTile';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
@@ -72,28 +71,9 @@ export function BrushBlock({
     erase?: { value: boolean; onChange(value: boolean): void };
     density?: boolean;
 }) {
-    const t = useTranslations('terrain.world.brush');
-
-    const id = useId();
-
     return (
         <div className="flex flex-col gap-3">
-            {erase && (
-                <div className="flex flex-col gap-1">
-                    <span className="hud-label">{t('action')}</span>
-                    <HudSegmented
-                        id={id}
-                        label={t('action')}
-                        value={erase.value ? 'erase' : 'paint'}
-                        onValueChange={(v) => erase.onChange(v === 'erase')}
-                        options={[
-                            { value: 'paint', label: t('paint'), icon: <Paintbrush className="size-4" aria-hidden /> },
-                            { value: 'erase', label: t('erase'), icon: <Eraser className="size-4" aria-hidden /> },
-                        ]}
-                    />
-                    <p className="text-xs text-hud-muted">{t('alt')}</p>
-                </div>
-            )}
+            {erase && <PaintEraseSwitch erasing={erase.value} onChange={erase.onChange} />}
             <SizeSlider {...panel} />
             {density && <DensitySlider {...panel} />}
         </div>
