@@ -50,6 +50,7 @@ export interface TerrainView {
 
 export interface TerrainRenderer {
     setScene(scene: TerrainScene, textures: Map<string, TexImageSource>): void;
+    setSettlementLabels(labels: { north: string }): void;
     uploadMasks(set: MaskSet, dirty?: DirtyRect | null): void;
     hasMasks(set: MaskSet): boolean;
     setStamps(
@@ -144,6 +145,8 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
     let settlementPass: SettlementPass | null = null;
 
+    let settlementLabels: { north: string } | undefined;
+
     let roadLayer: RoadLayer | null = null;
 
     let riverLayer: RiverLayer | null = null;
@@ -202,6 +205,8 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
             settlementPass ??= createSettlementPass(gl, triVao);
 
             if (!settlementPass) throw new Error('terrain: settlement pass unavailable');
+
+            if (settlementLabels) settlementPass.setLabels(settlementLabels);
 
             settlementPass.setScene(next, textures);
 
@@ -406,6 +411,11 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         render(canvas.width, canvas.height, view, time, true);
     }
 
+    function setSettlementLabels(labels: { north: string }): void {
+        settlementLabels = labels;
+        settlementPass?.setLabels(labels);
+    }
+
     function settle(): void {
         if (!scene || scene.mode !== 'world' || !lastMasks || !masksChanged) return;
 
@@ -481,6 +491,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
     return {
         setScene,
+        setSettlementLabels,
         uploadMasks,
         hasMasks: (set) => lastMasks === set && maskTextures.length > 0,
         setStamps,

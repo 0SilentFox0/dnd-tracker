@@ -38,6 +38,14 @@ export function mockCtx(w = 100, h = 100, withFilter = true): Rec {
                 };
             }
 
+            if (prop === 'measureText') {
+                return (text: string) => {
+                    calls.push({ name: prop, args: [text] });
+
+                    return { width: text.length * 10 };
+                };
+            }
+
             if (prop === 'createPattern') {
                 return (...args: unknown[]) => {
                     calls.push({ name: prop, args });

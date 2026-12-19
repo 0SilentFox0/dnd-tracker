@@ -52,6 +52,7 @@ export interface PaintCtx {
     S: StyleDef;
     tex: SettlementTextures;
     createCanvas(w: number, h: number): HTMLCanvasElement;
+    labels?: { north: string };
 }
 
 export const hsl = (h: number, s: number, l: number) => `hsl(${h},${s}%,${clamp(l, 4, 96)}%)`;

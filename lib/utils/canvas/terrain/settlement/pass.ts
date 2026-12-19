@@ -18,6 +18,7 @@ export interface SettlementView {
 
 export interface SettlementPass {
     setScene(scene: TerrainScene, images: Map<string, TexImageSource>): void;
+    setLabels(labels: { north: string }): void;
     setGround(paint: ((c: CanvasRenderingContext2D) => void) | null, waterExtra?: { mask: Uint8Array; w: number; h: number }): void;
     draw(args: { w: number; h: number; view: SettlementView; time: number }): void;
     renderFull(w: number, h: number, time: number): void;
@@ -103,6 +104,8 @@ export function createSettlementPass(gl: WebGL2RenderingContext, triVao: WebGLVe
 
     let uploaded = false;
 
+    let labels: { north: string } | undefined;
+
     let ground: ((c: CanvasRenderingContext2D) => void) | null = null;
 
     let waterExtra: { mask: Uint8Array; w: number; h: number } | undefined;
@@ -128,7 +131,7 @@ export function createSettlementPass(gl: WebGL2RenderingContext, triVao: WebGLVe
     const k = () => (scene && s ? scene.size.w / s.w : 1);
 
     function ctxFor(c: CanvasRenderingContext2D): PaintCtx {
-        return { c, st, S: STY[st], tex: tex!, createCanvas };
+        return { c, st, S: STY[st], tex: tex!, createCanvas, labels };
     }
 
     function ensureCanvases(): void {
@@ -386,6 +389,14 @@ export function createSettlementPass(gl: WebGL2RenderingContext, triVao: WebGLVe
         scene = next;
     }
 
+    function setLabels(next: { north: string }): void {
+        if (labels?.north === next.north) return;
+
+        labels = next;
+        topDirty = true;
+        win = null;
+    }
+
     function setGround(paint: ((c: CanvasRenderingContext2D) => void) | null, extra?: { mask: Uint8Array; w: number; h: number }): void {
         ground = paint;
         waterExtra = extra;
@@ -408,6 +419,7 @@ export function createSettlementPass(gl: WebGL2RenderingContext, triVao: WebGLVe
 
     return {
         setScene,
+        setLabels,
         setGround,
         draw,
         renderFull,

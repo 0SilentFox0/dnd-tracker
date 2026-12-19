@@ -1,53 +1,59 @@
 import { drawBuilding } from '@/lib/utils/canvas/terrain/settlement/buildings';
+import { drawCompass, drawTitle } from '@/lib/utils/canvas/terrain/settlement/cartouche';
+import { drawDecorItem, drawStall } from '@/lib/utils/canvas/terrain/settlement/decor';
 import { blurInto } from '@/lib/utils/canvas/terrain/settlement/filter';
+import { drawBaileyWall, drawGatehouse, drawWallRun, drawWallTower, riverCrossings, wallRuns, wallTowers } from '@/lib/utils/canvas/terrain/settlement/fortif';
+import { drawGroundItems, drawUserFortif } from '@/lib/utils/canvas/terrain/settlement/ground-items';
+import { drawRoad } from '@/lib/utils/canvas/terrain/settlement/roads';
 import { type PaintCtx, polyPath, TAU } from '@/lib/utils/canvas/terrain/settlement/style';
 import { drawTree } from '@/lib/utils/canvas/terrain/settlement/trees';
 import { rectCorners } from '@/lib/utils/terrain/settlement/geometry';
 import { partsOf } from '@/lib/utils/terrain/settlement/parts';
-import { coastFns } from '@/lib/utils/terrain/settlement/scene';
+import { hashSeed, mulberry32 } from '@/lib/utils/terrain/settlement/rng';
 import type { Pt, Settlement } from '@/types/terrain';
 
-// wall polygon cut into runs wherever it dips into the sea
-export function wallRunsOf(s: Settlement): Pt[][] {
-    const wp = s.wallPoly;
+function drawWallSystem(p: PaintCtx, s: Settlement, runs: Pt[][]): void {
+    const { c, st, S } = p;
 
-    if (!wp || !s.opts.wall) return [];
+    const rnd = mulberry32(hashSeed(`t${s.seedKey}`));
 
-    const cf = coastFns(s);
+    for (const r of runs) drawWallRun(p, r);
 
-    const coastW = (x: number, y: number) => {
-        if (!cf) return false;
+    for (const g of s.gates) {
+        c.save();
+        c.beginPath();
+        c.arc(g.x, g.y, 14, 0, TAU);
+        c.clip();
+        c.fillStyle = S.street[1];
+        c.fillRect(g.x - 20, g.y - 20, 40, 40);
 
-        const [u, v] = cf.toLocal(x, y);
+        for (const r of s.roads) drawRoad(p, r, rnd);
 
-        return v < cf.coastV(u) + 4;
-    };
+        c.restore();
+    }
 
-    const runs: Pt[][] = [];
-
-    let run: Pt[] = [];
-
-    for (let i = 0; i <= wp.length; i++) {
-        const q = wp[i % wp.length];
-
-        if (coastW(q[0], q[1])) {
-            if (run.length > 1) runs.push(run);
-
-            run = [];
-        } else {
-            run.push(q);
+    if (s.river) {
+        for (const h of riverCrossings(s)) {
+            c.save();
+            c.beginPath();
+            c.arc(h.x, h.y, s.river.w / 2 + 3, 0, TAU);
+            c.clip();
+            c.clearRect(h.x - 60, h.y - 60, 120, 120);
+            c.restore();
         }
     }
 
-    if (run.length > 1) runs.push(run);
+    for (const g of s.gates) drawGatehouse(p, g);
 
-    if (runs.length > 1 && !coastW(wp[0][0], wp[0][1])) {
-        const l = runs.pop()!;
-
-        runs[0] = l.concat(runs[0].slice(1));
+    for (const t of wallTowers(s)) {
+        c.save();
+        c.fillStyle = st === 'c' ? 'rgba(22,14,6,.38)' : 'rgba(69,48,26,.2)';
+        c.beginPath();
+        c.arc(t.x + 4, t.y + 5.5, t.r + 1, 0, TAU);
+        c.fill();
+        c.restore();
+        drawWallTower(p, t);
     }
-
-    return runs;
 }
 
 function shadowLayers(p: PaintCtx, s: Settlement, sc: CanvasRenderingContext2D, ac: CanvasRenderingContext2D, runs: Pt[][]): void {
@@ -182,6 +188,10 @@ export function paintTop(p: PaintCtx, s: Settlement, base: CanvasImageSource, sc
     c.lineCap = 'round';
     c.lineJoin = 'round';
 
+    drawGroundItems(p, s);
+
+    const runs = wallRuns(s);
+
     const shA = p.createCanvas(pw, ph);
 
     const shB = p.createCanvas(pw, ph);
@@ -192,12 +202,27 @@ export function paintTop(p: PaintCtx, s: Settlement, base: CanvasImageSource, sc
 
     for (const k of [sc, ac]) k.setTransform(scale, 0, 0, scale, -origin[0] * scale, -origin[1] * scale);
 
-    shadowLayers(p, s, sc, ac, wallRunsOf(s));
+    shadowLayers(p, s, sc, ac, runs);
 
     blurInto(c, shB, 2.6 * scale, 0.38);
     blurInto(c, shA, 1.8 * scale, 1);
 
+    if (s.castle) drawBaileyWall(p, s.castle.poly);
+
     for (const b of s.houses.slice().sort((a, d) => a.y - d.y)) drawBuilding(p, b);
 
+    for (const d of s.decor) if (d.t === 'windmill') drawDecorItem(p, d);
+
+    for (const t of s.stalls) drawStall(p, t);
+
+    for (const t of s.towers) if (t.castle) drawWallTower(p, t);
+
+    if (s.wallPoly && s.opts.wall) drawWallSystem(p, s, runs);
+
+    drawUserFortif(p, s);
+
     for (const t of s.trees.slice().sort((a, d) => a.y - d.y)) drawTree(p, t);
+
+    drawTitle(p, s.name, s.subtitle, s.w);
+    drawCompass(p, s.w - 84, s.h - 84);
 }

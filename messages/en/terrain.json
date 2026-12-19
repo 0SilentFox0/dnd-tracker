@@ -441,6 +441,7 @@
       "town": "Town",
       "city": "City",
       "capital": "Capital"
-    }
+    },
+    "compassNorth": "N"
   }
 }
