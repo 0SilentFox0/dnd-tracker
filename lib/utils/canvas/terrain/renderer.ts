@@ -13,6 +13,7 @@ import {
     PATH_FS,
     PATH_VS,
 } from '@/lib/utils/canvas/terrain/path-strokes';
+import type { TerrainRenderer, TerrainView } from '@/lib/utils/canvas/terrain/renderer-types';
 import { createLocationSync } from '@/lib/utils/canvas/terrain/settlement/location-sync';
 import { FULLSCREEN_VS, LAYER_FS } from '@/lib/utils/canvas/terrain/shaders';
 import {
@@ -36,32 +37,9 @@ import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { scatterAutoStamps } from '@/lib/utils/terrain/world/auto-stamps';
 import { createBiomeSampler } from '@/lib/utils/terrain/world/stamp-grade';
-import type { AtlasTone, MaterialId, TerrainScene, TerrainStamp } from '@/types/terrain';
+import type { AtlasTone, TerrainScene, TerrainStamp } from '@/types/terrain';
 
-export interface TerrainView {
-    x: number;
-    y: number;
-    zoom: number;
-}
-
-export interface TerrainRenderer {
-    setScene(scene: TerrainScene, textures: Map<string, TexImageSource>): void;
-    setSettlementLabels(labels: { north: string }): void;
-    uploadMasks(set: MaskSet, dirty?: DirtyRect | null): void;
-    hasMasks(set: MaskSet): boolean;
-    setStamps(
-        stamps: TerrainStamp[],
-        images: Map<string, TexImageSource>,
-        auto?: AutoStampEntry[],
-    ): void;
-    draw(view: TerrainView, time?: number): void;
-    settle(): void;
-    readonly animated: boolean;
-    readPixels(w: number, h: number, opts?: { anim?: boolean; time?: number }): ImageData;
-    settlementTopAlpha(): { w: number; h: number; data: Uint8Array } | null;
-    groundPoint(p: { x: number; y: number }): { x: number; y: number };
-    dispose(): void;
-}
+export type { TerrainRenderer, TerrainView };
 
 const LIFT_UNIT = 5;
 

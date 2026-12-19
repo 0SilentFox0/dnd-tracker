@@ -1,0 +1,29 @@
+import type { AutoStampEntry } from '@/lib/utils/canvas/terrain/stamp-batch';
+import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
+import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
+import type { TerrainScene, TerrainStamp } from '@/types/terrain';
+
+export interface TerrainView {
+    x: number;
+    y: number;
+    zoom: number;
+}
+
+export interface TerrainRenderer {
+    setScene(scene: TerrainScene, textures: Map<string, TexImageSource>): void;
+    setSettlementLabels(labels: { north: string }): void;
+    uploadMasks(set: MaskSet, dirty?: DirtyRect | null): void;
+    hasMasks(set: MaskSet): boolean;
+    setStamps(
+        stamps: TerrainStamp[],
+        images: Map<string, TexImageSource>,
+        auto?: AutoStampEntry[],
+    ): void;
+    draw(view: TerrainView, time?: number): void;
+    settle(): void;
+    readonly animated: boolean;
+    readPixels(w: number, h: number, opts?: { anim?: boolean; time?: number }): ImageData;
+    settlementTopAlpha(): { w: number; h: number; data: Uint8Array } | null;
+    groundPoint(p: { x: number; y: number }): { x: number; y: number };
+    dispose(): void;
+}
