@@ -2,7 +2,7 @@
   "_doc": "Ref pixels (800x600). Stamps: x,y = centre, s = drawn width in ref px, hue in degrees (optional). Rivers: pts in ref px, w0/w1 = width in ref px at source/mouth. Labels: size = fraction of the long edge.",
   "cities": [
     {"name": "Syris Thalia", "t": "town", "v": 0, "x": 272, "y": 160, "s": 36, "hue": 40},
-    {"name": "Syris Thalia tree", "t": "tree", "v": 0, "x": 272, "y": 144, "s": 62},
+    {"name": "Syris Thalia tree", "t": "tree", "v": 0, "x": 272, "y": 166, "s": 52},
     {"name": "Tor Murghal", "t": "castle", "v": 0, "x": 415, "y": 126, "s": 64, "hue": 350},
     {"name": "Ygg Chall", "t": "tower", "v": 0, "x": 356, "y": 205, "s": 30, "hue": 270},
     {"name": "Talonguard", "t": "city", "v": 0, "x": 407, "y": 210, "s": 44, "hue": 25},
@@ -16,9 +16,9 @@
     {"name": "Silver camp", "t": "ruins", "v": 0, "x": 225, "y": 418, "s": 32, "hue": 350}
   ],
   "mountains": [
-    {"t": "mountain-snow", "v": 0, "x": 352, "y": 108, "s": 44},
-    {"t": "mountain-snow", "v": 1, "x": 380, "y": 88, "s": 48},
-    {"t": "mountain", "v": 2, "x": 408, "y": 98, "s": 42},
+    {"t": "mountain-snow", "v": 0, "x": 352, "y": 120, "s": 44},
+    {"t": "mountain-snow", "v": 1, "x": 380, "y": 102, "s": 48},
+    {"t": "mountain", "v": 2, "x": 408, "y": 110, "s": 42},
     {"t": "mountain", "v": 3, "x": 366, "y": 136, "s": 44},
     {"t": "mountain-range", "v": 0, "x": 392, "y": 156, "s": 64},
     {"t": "mountain", "v": 4, "x": 348, "y": 158, "s": 40},
@@ -28,7 +28,6 @@
     {"t": "mountain-range", "v": 3, "x": 582, "y": 198, "s": 62},
     {"t": "mountain", "v": 6, "x": 522, "y": 248, "s": 46},
     {"t": "mountain", "v": 7, "x": 556, "y": 242, "s": 44},
-    {"t": "mountain", "v": 8, "x": 612, "y": 298, "s": 42},
     {"t": "mountain", "v": 0, "x": 310, "y": 286, "s": 42},
     {"t": "mountain", "v": 1, "x": 290, "y": 250, "s": 36},
     {"t": "mountain", "v": 2, "x": 245, "y": 165, "s": 34},
