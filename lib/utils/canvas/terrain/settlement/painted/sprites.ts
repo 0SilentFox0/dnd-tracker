@@ -21,7 +21,6 @@ export interface SpriteAt {
     sizeSu: number;
     a?: number;
     id: number;
-    tint: [number, number, number];
 }
 
 export interface SettlementSprites {
@@ -35,7 +34,18 @@ const TAU = Math.PI * 2;
 
 /** Sprites exist per catalog category; a category with no loaded image reports `has` false so the caller keeps the procedural painter. */
 export function createSettlementSprites(images: Map<string, CanvasImageSource>, catalog: Catalog): SettlementSprites {
-    const files = (cat: string) => (catalog[cat]?.variants ?? []).filter((f) => images.has(f));
+    const cache = new Map<string, string[]>();
+
+    const files = (cat: string) => {
+        let list = cache.get(cat);
+
+        if (!list) {
+            list = (catalog[cat]?.variants ?? []).filter((f) => images.has(f));
+            cache.set(cat, list);
+        }
+
+        return list;
+    };
 
     return {
         has: (cat) => files(cat).length > 0,

@@ -355,6 +355,8 @@ export const dock: Factory = (c, x, y, _a, s) => {
 
     if (tOut) len = Math.min(len, clamp(tOut * 0.7, 14, Infinity));
 
+    if (!tOut) while (len < 90 && waterD(c.s, sh.x - sh.gx * len, sh.y - sh.gy * len) > -4) len += 4;
+
     const w = ur(c, 6, 8) * Math.min(1.2, s);
 
     const st: [number, number] = [sh.x + sh.gx * 5, sh.y + sh.gy * 5];

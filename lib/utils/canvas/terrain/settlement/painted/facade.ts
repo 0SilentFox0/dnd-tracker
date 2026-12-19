@@ -118,6 +118,20 @@ export function buildFacades(createCanvas: (w: number, h: number) => HTMLCanvasE
     return out;
 }
 
+const facadeCache = new WeakMap<object, Record<FacadeKind, HTMLCanvasElement>>();
+
+/** Tiles are small and identical for every paint, so they are built once per canvas factory. */
+export function cachedFacades(createCanvas: (w: number, h: number) => HTMLCanvasElement): Record<FacadeKind, HTMLCanvasElement> {
+    let tiles = facadeCache.get(createCanvas);
+
+    if (!tiles) {
+        tiles = buildFacades(createCanvas);
+        facadeCache.set(createCanvas, tiles);
+    }
+
+    return tiles;
+}
+
 export function facadePatterns(c: CanvasRenderingContext2D, tiles: Record<FacadeKind, HTMLCanvasElement>): Record<FacadeKind, CanvasPattern> {
     const out = {} as Record<FacadeKind, CanvasPattern>;
 

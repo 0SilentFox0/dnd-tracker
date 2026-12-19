@@ -52,6 +52,8 @@ export interface PaintCtx {
     S: StyleDef;
     tex: SettlementTextures;
     createCanvas(w: number, h: number): HTMLCanvasElement;
+    /** Reused shadow scratch canvases (cleared on every call); absent = fresh canvases per paint. */
+    shadows?: (w: number, h: number) => [HTMLCanvasElement, HTMLCanvasElement];
     labels?: { north: string };
     /** Thumbnails: no cartouche or compass. */
     bare?: true;

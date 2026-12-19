@@ -1,12 +1,12 @@
 import { drawCompass, drawTitle } from '@/lib/utils/canvas/terrain/settlement/cartouche';
 import { drawStall } from '@/lib/utils/canvas/terrain/settlement/decor';
-import { blurInto } from '@/lib/utils/canvas/terrain/settlement/filter';
+import { blurInto, shadowCanvases } from '@/lib/utils/canvas/terrain/settlement/filter';
 import { riverCrossings, wallRuns } from '@/lib/utils/canvas/terrain/settlement/fortif';
 import { drawGroundFlat } from '@/lib/utils/canvas/terrain/settlement/ground-items';
 import { clearRiverCrossings, drawGateRoads, shadowLayers } from '@/lib/utils/canvas/terrain/settlement/paint-top';
 import { drawBoatStanding, drawDockStanding } from '@/lib/utils/canvas/terrain/settlement/painted/boats';
 import { drawBuildingOblique } from '@/lib/utils/canvas/terrain/settlement/painted/building';
-import { buildFacades, facadePatterns } from '@/lib/utils/canvas/terrain/settlement/painted/facade';
+import { cachedFacades, facadePatterns } from '@/lib/utils/canvas/terrain/settlement/painted/facade';
 import { drawGateOblique, drawTowerOblique, drawWallSegmentOblique } from '@/lib/utils/canvas/terrain/settlement/painted/fortif';
 import { drawDecorStanding, drawTreeStanding } from '@/lib/utils/canvas/terrain/settlement/painted/props';
 import { type SettlementSprites, SPRITE_FOR } from '@/lib/utils/canvas/terrain/settlement/painted/sprites';
@@ -39,9 +39,7 @@ export function paintTopPainted(p: PaintCtx, s: Settlement, base: CanvasImageSou
 
     const runs = wallRuns(s);
 
-    const shA = p.createCanvas(pw, ph);
-
-    const shB = p.createCanvas(pw, ph);
+    const [shA, shB] = shadowCanvases(p, pw, ph);
 
     const sc = shA.getContext('2d') as CanvasRenderingContext2D;
 
@@ -58,7 +56,7 @@ export function paintTopPainted(p: PaintCtx, s: Settlement, base: CanvasImageSou
         clearRiverCrossings(p, s);
     }
 
-    const fac = facadePatterns(c, buildFacades(p.createCanvas));
+    const fac = facadePatterns(c, cachedFacades(p.createCanvas));
 
     const crossings = walled && s.river ? riverCrossings(s) : [];
 
@@ -73,7 +71,7 @@ export function paintTopPainted(p: PaintCtx, s: Settlement, base: CanvasImageSou
     const sprite = (cat: string | undefined, o: { id: number; x: number; y: number }, sizeSu: number, a?: number): boolean => {
         if (!cat || !sprites?.has(cat)) return false;
 
-        sprites.draw(c, cat, { x: o.x, y: o.y, sizeSu, a, id: o.id, tint: [255, 255, 255] });
+        sprites.draw(c, cat, { x: o.x, y: o.y, sizeSu, a, id: o.id });
 
         return true;
     };

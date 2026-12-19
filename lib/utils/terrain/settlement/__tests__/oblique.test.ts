@@ -72,7 +72,7 @@ describe('oblique geometry', () => {
         // Point above the front house's footprint, inside its lifted silhouette and inside the rear house footprint.
         const p: [number, number] = [100, 96];
 
-        expect(silhouette(s, standingList(s).find((i) => i.id === 2)!).length).toBeGreaterThan(3);
+        expect(silhouette(standingList(s).find((i) => i.id === 2)!).length).toBeGreaterThan(3);
         expect(pickStanding(s, p)?.id).toBe(2);
     });
 

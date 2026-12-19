@@ -1,5 +1,45 @@
 import { gaussBlur } from '@/lib/utils/terrain/world/blur';
 
+export interface ShadowCache {
+    get(w: number, h: number): [HTMLCanvasElement, HTMLCanvasElement];
+    dispose(): void;
+}
+
+export function createShadowCache(createCanvas: (w: number, h: number) => HTMLCanvasElement): ShadowCache {
+    let pair: [HTMLCanvasElement, HTMLCanvasElement] | null = null;
+
+    const dispose = () => {
+        if (pair) for (const cv of pair) cv.width = 0;
+
+        pair = null;
+    };
+
+    return {
+        get(w, h) {
+            if (pair && pair[0].width === w && pair[0].height === h) {
+                for (const cv of pair) {
+                    const c = cv.getContext('2d')!;
+
+                    c.setTransform(1, 0, 0, 1, 0, 0);
+                    c.clearRect(0, 0, w, h);
+                }
+
+                return pair;
+            }
+
+            dispose();
+            pair = [createCanvas(w, h), createCanvas(w, h)];
+
+            return pair;
+        },
+        dispose,
+    };
+}
+
+export function shadowCanvases(p: { createCanvas(w: number, h: number): HTMLCanvasElement; shadows?: (w: number, h: number) => [HTMLCanvasElement, HTMLCanvasElement] }, w: number, h: number): [HTMLCanvasElement, HTMLCanvasElement] {
+    return p.shadows ? p.shadows(w, h) : [p.createCanvas(w, h), p.createCanvas(w, h)];
+}
+
 export function canvasFilterSupported(ctx: CanvasRenderingContext2D): boolean {
     return typeof (ctx as { filter?: unknown }).filter === 'string';
 }

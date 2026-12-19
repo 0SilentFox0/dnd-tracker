@@ -54,7 +54,21 @@ export type Standing =
 
 type Distribute<T> = T extends unknown ? Omit<T, 'baseY'> : never;
 
-type Foot = { foot: Pt[]; lift: number };
+/** `pick` (optional) replaces `foot` for the click silhouette only; `foot` keeps the painter order. */
+type Foot = { foot: Pt[]; lift: number; pick?: Pt[] };
+
+/** Painted tree reach above the trunk foot and half-width, in units of r (painted/props.ts). */
+export const TREE_REACH: Record<STree['sp'], { up: number; half: number }> = {
+    pine: { up: 2.25, half: 1.05 },
+    poplar: { up: 3.3, half: 1.05 },
+    willow: { up: 2.6, half: 1.3 },
+    bush: { up: 1.8, half: 1.4 },
+    birch: { up: 2.7, half: 1.25 },
+    oak: { up: 2.85, half: 1.4 },
+    fruit: { up: 2.85, half: 1.4 },
+};
+
+export const TOWER_CONE_RISE = 2.1;
 
 const maxY = (p: Pt[]) => p.reduce((m, q) => Math.max(m, q[1]), -Infinity);
 
@@ -83,7 +97,7 @@ function footOf(it: Standing): Foot {
         case 'house':
             return houseFoot(it.o);
         case 'tower':
-            return { foot: oct(it.o.x, it.o.y, it.o.r), lift: liftSu(TOWER_HT) + (it.o.cone || it.o.roof ? it.o.r * 1.5 : 0) };
+            return { foot: oct(it.o.x, it.o.y, it.o.r), lift: liftSu(TOWER_HT) + (it.o.cone || it.o.roof ? it.o.r * TOWER_CONE_RISE : 0), pick: oct(it.o.x, it.o.y, it.o.r * (it.o.cone || it.o.roof ? 1.15 : 1)) };
         case 'wall': {
             const nx = it.b[1] - it.a[1];
 
@@ -100,8 +114,14 @@ function footOf(it: Standing): Foot {
 
         case 'gate':
             return { foot: rectCorners({ x: it.o.x, y: it.o.y, ...GATE_SIZE, a: it.o.a }), lift: liftSu(GATE_HT) };
-        case 'tree':
-            return { foot: oct(it.o.x, it.o.y, it.o.r * 0.5), lift: it.o.r * 1.1 };
+        case 'tree': {
+            const { up, half } = TREE_REACH[it.o.sp] ?? TREE_REACH.oak;
+
+            const r = it.o.r;
+
+            return { foot: oct(it.o.x, it.o.y, r * 0.5), lift: up * r, pick: [[it.o.x - half * r, it.o.y + 0.1 * r], [it.o.x + half * r, it.o.y + 0.1 * r]] };
+        }
+
         case 'decor':
             return { foot: oct(it.o.x, it.o.y, 6 * (it.o.s || 1)), lift: it.o.t === 'windmill' ? 40 : 5 };
         case 'stall':
@@ -201,17 +221,19 @@ function hull(points: Pt[]): Pt[] {
     return half(pts).concat(half(pts.slice().reverse()));
 }
 
-export function silhouette(_s: Settlement, it: Standing): Pt[] {
-    const { foot, lift } = footOf(it);
+export function silhouette(it: Standing): Pt[] {
+    const { foot, lift, pick } = footOf(it);
 
-    return hull(foot.concat(foot.map((q): Pt => [q[0], q[1] - lift])));
+    const base = pick ?? foot;
+
+    return hull(base.concat(base.map((q): Pt => [q[0], q[1] - lift])));
 }
 
 export function pickStanding(s: Settlement, p: Pt): Standing | null {
     const list = standingList(s);
 
     for (let i = list.length - 1; i >= 0; i--) {
-        const poly = silhouette(s, list[i]);
+        const poly = silhouette(list[i]);
 
         if (poly.length >= 3 && pip(poly, p[0], p[1])) return list[i];
     }

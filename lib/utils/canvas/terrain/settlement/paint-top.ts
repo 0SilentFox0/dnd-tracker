@@ -1,7 +1,7 @@
 import { drawBuilding } from '@/lib/utils/canvas/terrain/settlement/buildings';
 import { drawCompass, drawTitle } from '@/lib/utils/canvas/terrain/settlement/cartouche';
 import { drawDecorItem, drawStall } from '@/lib/utils/canvas/terrain/settlement/decor';
-import { blurInto } from '@/lib/utils/canvas/terrain/settlement/filter';
+import { blurInto, shadowCanvases } from '@/lib/utils/canvas/terrain/settlement/filter';
 import { drawBaileyWall, drawGatehouse, drawWallRun, drawWallTower, riverCrossings, wallRuns, wallTowers } from '@/lib/utils/canvas/terrain/settlement/fortif';
 import { drawGroundItems, drawUserFortif } from '@/lib/utils/canvas/terrain/settlement/ground-items';
 import { drawRoad } from '@/lib/utils/canvas/terrain/settlement/roads';
@@ -204,9 +204,7 @@ export function paintTop(p: PaintCtx, s: Settlement, base: CanvasImageSource, sc
 
     const runs = wallRuns(s);
 
-    const shA = p.createCanvas(pw, ph);
-
-    const shB = p.createCanvas(pw, ph);
+    const [shA, shB] = shadowCanvases(p, pw, ph);
 
     const sc = shA.getContext('2d')!;
 

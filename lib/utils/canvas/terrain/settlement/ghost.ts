@@ -4,7 +4,7 @@ import { drawWallRun, drawWallTower } from '@/lib/utils/canvas/terrain/settlemen
 import { drawGroundFlat, drawGroundItems, drawUserFortif } from '@/lib/utils/canvas/terrain/settlement/ground-items';
 import { drawBoatStanding, drawDockStanding } from '@/lib/utils/canvas/terrain/settlement/painted/boats';
 import { drawBuildingOblique } from '@/lib/utils/canvas/terrain/settlement/painted/building';
-import { buildFacades, facadePatterns } from '@/lib/utils/canvas/terrain/settlement/painted/facade';
+import { cachedFacades, facadePatterns } from '@/lib/utils/canvas/terrain/settlement/painted/facade';
 import { drawGateOblique, drawTowerOblique, drawWallSegmentOblique } from '@/lib/utils/canvas/terrain/settlement/painted/fortif';
 import { drawDecorStanding, drawTreeStanding } from '@/lib/utils/canvas/terrain/settlement/painted/props';
 import { type PaintCtx, polyPath, strokeLine, TAU } from '@/lib/utils/canvas/terrain/settlement/style';
@@ -102,7 +102,7 @@ function drawBundlePainted(c: CanvasRenderingContext2D, p: PaintCtx, add: Bundle
 
     for (const d of add.docks) drawDockStanding(p, d);
 
-    const fac = facadePatterns(c, buildFacades(p.createCanvas));
+    const fac = facadePatterns(c, cachedFacades(p.createCanvas));
 
     const items: { y: number; draw: () => void }[] = [];
 

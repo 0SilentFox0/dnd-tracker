@@ -10,7 +10,7 @@ const catalog = { 'st-tree-pine': { variants: ['a.webp', 'b.webp'] }, 'st-tree-b
 
 const images = new Map<string, CanvasImageSource>([['a.webp', img('a')], ['b.webp', img('b')]]);
 
-const at = { x: 10, y: 20, sizeSu: 20, id: 4, tint: [255, 255, 255] as [number, number, number] };
+const at = { x: 10, y: 20, sizeSu: 20, id: 4 };
 
 describe('settlement sprites', () => {
     it('maps species and boats to st-* categories', () => {
