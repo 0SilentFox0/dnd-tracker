@@ -251,7 +251,7 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
               mode: session.mode,
               initialScene: session.scene,
               initialMasks: session.masks,
-              mount: { ensureOwner, onSaved, startDirty: session.unsaved },
+              mount: { ensureOwner, onSaved, startDirty: session.unsaved, mapName: args.name?.trim() || undefined },
               onClose: close,
           }
         : null;

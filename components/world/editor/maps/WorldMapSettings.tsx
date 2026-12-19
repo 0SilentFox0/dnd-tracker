@@ -52,6 +52,7 @@ function MapForm({ detail }: { detail: WorldMapDetail }) {
                 nested,
                 campaignId,
                 mapId: detail.map.id,
+                name: detail.map.name,
                 mapSize: { width: detail.map.width, height: detail.map.height },
                 defaultName: t('newMap.title'),
             },

@@ -100,7 +100,7 @@ function WorldEditorBody({ editorProps, world, paths, mountExtras, mapName }: Bo
             mode={editorProps.mode}
             initialScene={editorProps.initialScene}
             initialMasks={editorProps.initialMasks}
-            mount={{ ...editorProps.mount, mapName, extraTools: tools, overlay, ...worldMount }}
+            mount={{ ...editorProps.mount, mapName: mapName ?? editorProps.mount.mapName, extraTools: tools, overlay, ...worldMount }}
             onClose={editorProps.onClose}
         />
     );
