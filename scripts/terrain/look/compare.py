@@ -65,6 +65,116 @@ def measure(im):
     return dict(land=stats(im), regions=region_stats(im), beach=beach_width(im))
 
 
+ASHAN_REGIONS = {'hge': (380, 250, 440, 290), 'ranaar': (560, 250, 640, 300), 'silver': (220, 410, 300, 470),
+                 'irollan': (230, 110, 300, 160), 'grimheim': (340, 100, 400, 160), 'heresh': (490, 380, 540, 440),
+                 'sea_w': (20, 330, 90, 420), 'sea_n': (640, 10, 780, 60)}
+ASHAN_CROPS = ('hge', 'ranaar', 'silver', 'irollan', 'grimheim', 'heresh')
+ASHAN_SEAS = ('sea_w', 'sea_n')
+ISLAND_MIN_PX = 20
+GLOW_BAND_PX = 6
+GLOW_GROW_PX = 12
+
+
+def ashan_sea_mask(im):
+    _, h, s, v = hsv(im)
+    sea = (h >= 185) & (h <= 230) & (s > 0.12)
+    # white coastal glow has no hue: grow the sea core through pale bright pixels
+    pale = (s < 0.2) & (v > 0.85)
+    for _ in range(GLOW_GROW_PX):
+        sea = sea | (pale & dilate(sea, 1))
+    return sea
+
+
+def components(mask, min_px):
+    hh, ww = mask.shape
+    seen = np.zeros_like(mask, dtype=bool)
+    sizes = []
+    for y0, x0 in zip(*np.nonzero(mask)):
+        if seen[y0, x0]:
+            continue
+        seen[y0, x0] = True
+        stack, n = [(y0, x0)], 0
+        while stack:
+            y, x = stack.pop()
+            n += 1
+            for ny, nx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+                if 0 <= ny < hh and 0 <= nx < ww and mask[ny, nx] and not seen[ny, nx]:
+                    seen[ny, nx] = True
+                    stack.append((ny, nx))
+        if n >= min_px:
+            sizes.append(n)
+    return len(sizes)
+
+
+def coast_band(sea, width):
+    return sea & dilate(~sea, width)
+
+
+def ashan_measure(im, ref_land=None):
+    a, h, s, v = hsv(im)
+    sea = ashan_sea_mask(im)
+    land = ~sea
+    r = lambda x, n=3: round(float(x), n)
+    band = coast_band(sea, GLOW_BAND_PX)
+    out = dict(
+        land=dict(frac=r(land.mean()), V=r(v[land].mean()), S=r(s[land].mean()), RB=r((a[..., 0] - a[..., 2])[land].mean())),
+        islands=components(land, ISLAND_MIN_PX),
+        glow_v=r(v[band].mean()) if band.any() else 0.0,
+        land_iou=1.0 if ref_land is None else r((land & ref_land).sum() / max(1, (land | ref_land).sum()), 4),
+        regions={})
+    for name, (x0, y0, x1, y1) in ASHAN_REGIONS.items():
+        sl = (slice(y0, y1), slice(x0, x1))
+        if name in ASHAN_SEAS:
+            out['regions'][name] = dict(sea_rgb=[r(a[sl][..., c].mean()) for c in range(3)])
+        else:
+            out['regions'][name] = dict(V=r(v[sl].mean()), S=r(s[sl].mean()), RB=r((a[sl][..., 0] - a[sl][..., 2]).mean()))
+    return out, land
+
+
+def ashan_images(ref, ours, ref_land, our_land, out, tag):
+    os.makedirs(out, exist_ok=True)
+    W, H = ref.size
+    c = Image.new('RGB', (W * 2 + 12, H), (10, 10, 10))
+    c.paste(ref, (0, 0)); c.paste(ours, (W + 12, 0))
+    c.save(os.path.join(out, f'{tag}-compare.jpg'), quality=90)
+    edge = ref_land & dilate(~ref_land, 1)
+    o = np.asarray(ours).copy()
+    o[edge] = (255, 0, 255)
+    Image.fromarray(o).save(os.path.join(out, f'{tag}-outline.jpg'), quality=90)
+    k = 3
+    cells = [(n, ASHAN_REGIONS[n]) for n in ASHAN_CROPS]
+    sizes = [((b[2] - b[0]) * k, (b[3] - b[1]) * k) for _, b in cells]
+    rowh = max(h for _, h in sizes)
+    sheet = Image.new('RGB', (sum(w for w, _ in sizes) + 6 * (len(cells) - 1), rowh * 2 + 6), (10, 10, 10))
+    x = 0
+    for (n, b), (w, h) in zip(cells, sizes):
+        sheet.paste(ref.crop(b).resize((w, h), Image.LANCZOS), (x, 0))
+        sheet.paste(ours.crop(b).resize((w, h), Image.LANCZOS), (x, rowh + 6))
+        x += w + 6
+    sheet.save(os.path.join(out, f'{tag}-crops.jpg'), quality=90)
+
+
+def ashan_self_test(ref_path):
+    ref = Image.open(ref_path).convert('RGB')
+    m, land = ashan_measure(ref)
+    same, _ = ashan_measure(ref, land)
+    shifted = Image.fromarray(np.roll(np.asarray(ref), 4, axis=1))
+    sh, _ = ashan_measure(shifted, land)
+    ok = same['land_iou'] == 1.0 and same == dict(m, land_iou=1.0) and sh['land_iou'] < 1.0
+    print(json.dumps({'ref': m, 'shift4_land_iou': sh['land_iou'], 'ok': bool(ok)}))
+    return 0 if ok else 1
+
+
+def ashan_main(a):
+    ref = Image.open(a.ref).convert('RGB')
+    _, ref_land = ashan_measure(ref)
+    ours = ref if a.ours == a.ref else Image.open(a.ours).convert('RGB').resize(ref.size, Image.LANCZOS)
+    m, our_land = ashan_measure(ours, ref_land)
+    ashan_images(ref, ours, ref_land, our_land, a.out, a.tag)
+    print(json.dumps(m))
+    return 0
+
+
 def load_ours(path, ref_size, crop):
     im = Image.open(path).convert('RGB')
     if crop is None:
@@ -109,7 +219,10 @@ def main():
     p.add_argument('--crop', help='ox,cw in scene units (x4 in the baked image); omit to resize the whole image')
     p.add_argument('--out', default='.'); p.add_argument('--tag', default='cmp')
     p.add_argument('--self-test', action='store_true')
+    p.add_argument('--profile', choices=('arturia', 'ashan'), default='arturia')
     a = p.parse_args()
+    if a.profile == 'ashan':
+        return ashan_self_test(a.ref) if a.self_test else ashan_main(a)
     if a.self_test:
         return self_test(a.ref)
     ref = Image.open(a.ref).convert('RGB')
