@@ -81,10 +81,16 @@ export function createStrokeWriter(state: { readonly current: WorldToolsState })
 export interface WorldPaintToolDef extends WorldToolBase {
     targets(s: WorldToolsState): WorldPaintTarget[];
     erasing?(s: WorldToolsState): boolean;
+    /** State patch applied for a stroke started with Alt held (flips paint/erase). */
+    altState?(s: WorldToolsState): WorldToolsState;
 }
 
 export function createWorldPaintTool(def: WorldPaintToolDef): TerrainToolDef {
     const writer = createStrokeWriter(def.state);
+
+    let stroke: WorldToolsState | null = null;
+
+    const current = () => stroke ?? def.state.current;
 
     return {
         id: def.id,
@@ -95,9 +101,14 @@ export function createWorldPaintTool(def: WorldPaintToolDef): TerrainToolDef {
         hintKey: def.hintKey,
         cursor: () => ({ size: def.state.current.size, dashed: def.erasing?.(def.state.current) ?? false }),
         onPointer(phase, point, api) {
-            if (phase === 'down') writer.down(api, point, def.targets(def.state.current));
-            else if (phase === 'move') writer.move(api, point, def.targets(def.state.current));
-            else writer.up();
+            if (phase === 'down') {
+                stroke = point.alt && def.altState ? def.altState(def.state.current) : null;
+                writer.down(api, point, def.targets(current()));
+            } else if (phase === 'move') writer.move(api, point, def.targets(current()));
+            else {
+                writer.up();
+                stroke = null;
+            }
         },
     };
 }

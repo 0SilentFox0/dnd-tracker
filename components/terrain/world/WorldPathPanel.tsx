@@ -3,13 +3,17 @@
 import { useId } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { HudChipTabs } from '@/components/hud/page';
+import { SwatchGrid, SwatchTile } from '@/components/terrain/editor/SwatchTile';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
-import type { PathKind, RoadStyle, TerrainEditorApi } from '@/lib/hooks/terrain';
+import { stampLookOf, worldScaleOf } from '@/lib/constants/terrain/world-channels';
+import { type PathKind, type RoadStyle, type TerrainEditorApi, useWorldSwatches } from '@/lib/hooks/terrain';
+import type { WorldSwatchId } from '@/lib/utils/canvas/terrain/world/swatches';
 import { pathWidthRange } from '@/lib/utils/terrain/paths/smooth';
 
 const ROAD_STYLES: RoadStyle[] = ['tract', 'trail'];
+
+const PATH_IDS: readonly WorldSwatchId[] = ['road-tract', 'road-trail', 'river'];
 
 interface WorldPathPanelProps {
     api: TerrainEditorApi;
@@ -24,6 +28,8 @@ export function WorldPathPanel({ api, widthOf, onChange, roadStyle, onRoadStyle 
 
     const id = useId();
 
+    const swatches = useWorldSwatches(PATH_IDS, api.scene.style, worldScaleOf(api.scene), stampLookOf(api.scene));
+
     if (api.tool !== 'river' && api.tool !== 'road') return null;
 
     const kind: PathKind = api.tool;
@@ -31,29 +37,36 @@ export function WorldPathPanel({ api, widthOf, onChange, roadStyle, onRoadStyle 
     const range = pathWidthRange(kind, api.scene.size);
 
     return (
-        <div className="flex flex-col gap-2">
-            {kind === 'road' && (
-                <HudChipTabs
-                    ariaLabel={t('kind.label')}
-                    items={ROAD_STYLES.map((key) => ({
-                        key,
-                        label: t(`kind.${key}`),
-                        active: roadStyle === key,
-                        onSelect: () => onRoadStyle(key),
-                    }))}
+        <div className="flex flex-col gap-3">
+            <SwatchGrid label={t('types.label')} cols={3}>
+                {kind === 'road' ? (
+                    ROAD_STYLES.map((key) => (
+                        <SwatchTile
+                            key={key}
+                            label={t(`kind.${key}`)}
+                            active={roadStyle === key}
+                            src={swatches.get(`road-${key}`)}
+                            unoptimized
+                            onSelect={() => onRoadStyle(key)}
+                        />
+                    ))
+                ) : (
+                    <SwatchTile label={t('types.river')} active src={swatches.get('river')} unoptimized onSelect={() => {}} />
+                )}
+            </SwatchGrid>
+            <div className="flex flex-col gap-1">
+                <Label htmlFor={`${id}-width`} className="hud-label">
+                    {t('width')}
+                </Label>
+                <Slider
+                    id={`${id}-width`}
+                    min={range.min}
+                    max={range.max}
+                    step={(range.max - range.min) / 100}
+                    value={widthOf(kind, api.scene.size)}
+                    onValueChange={(value) => onChange(kind, value)}
                 />
-            )}
-            <Label htmlFor={`${id}-width`} className="hud-label">
-                {t('width')}
-            </Label>
-            <Slider
-                id={`${id}-width`}
-                min={range.min}
-                max={range.max}
-                step={(range.max - range.min) / 100}
-                value={widthOf(kind, api.scene.size)}
-                onValueChange={(value) => onChange(kind, value)}
-            />
+            </div>
             <p className="text-xs text-hud-muted">{t('deleteHint')}</p>
         </div>
     );

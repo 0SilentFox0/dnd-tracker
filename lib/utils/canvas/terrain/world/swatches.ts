@@ -27,7 +27,10 @@ export type WorldSwatchId =
     | 'grass'
     | 'sea'
     | 'shape-land'
-    | 'shape-sea';
+    | 'shape-sea'
+    | 'road-tract'
+    | 'road-trail'
+    | 'river';
 
 const MASK_EDGE = 256;
 
@@ -42,6 +45,10 @@ const FX_BASE: Record<WorldFxChannel, WorldChannel> = {
 };
 
 const isFx = (id: string): id is WorldFxChannel => (WORLD_FX_CHANNELS as readonly string[]).includes(id);
+
+const PATH_SWATCHES = ['road-tract', 'road-trail', 'river'] as const;
+
+const isPathSwatch = (id: string): id is (typeof PATH_SWATCHES)[number] => (PATH_SWATCHES as readonly string[]).includes(id);
 
 const FX_TIME = 3;
 
@@ -66,6 +73,26 @@ export function worldSwatchScene(id: WorldSwatchId, style: TerrainStyle, worldSc
     if (scale > 1) scene.worldScale = scale;
 
     scene.stampLook = look;
+
+    if (isPathSwatch(id)) {
+        const river = id === 'river';
+
+        const w = edge * (river ? 0.05 : 0.035);
+
+        const pts: [number, number][] = [0, 0.25, 0.5, 0.75, 1].map((t) => [
+            edge * (0.1 + 0.8 * t),
+            edge * (0.5 + 0.12 * Math.sin(t * Math.PI * 2)),
+        ]);
+
+        scene.paths = [
+            {
+                kind: river ? 'river' : 'road',
+                pts,
+                w,
+                ...(river ? { ws: pts.map((_, i) => w * (1 + i / (pts.length - 1))) } : { style: id === 'road-trail' ? 'trail' : 'tract' }),
+            },
+        ];
+    }
 
     return scene;
 }
@@ -124,7 +151,7 @@ export function worldSwatchMasks(id: WorldSwatchId): MaskSet {
         if (isFx(id)) {
             fill(set, FX_BASE[id], FULL);
             fill(set, id, FULL);
-        } else if (id !== 'grass') {
+        } else if (id !== 'grass' && !isPathSwatch(id)) {
             fill(set, id, FULL);
         }
     }

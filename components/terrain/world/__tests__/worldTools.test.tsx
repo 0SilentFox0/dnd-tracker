@@ -238,3 +238,20 @@ describe('world erase tool', () => {
         expect(off.at('forest', 700, 700)).toBe(255);
     });
 });
+
+describe('Alt erases in brush tools', () => {
+    it('Alt stroke on water erases instead of painting, and a plain stroke paints', () => {
+        const t = setup(createWorldWaterTool);
+
+        const stroke = (alt: boolean) => {
+            act(() => t.hook.result.current.pointer.down({ x: 700, y: 700, alt }));
+            act(() => t.hook.result.current.pointer.up({ x: 700, y: 700, alt }));
+        };
+
+        stroke(false);
+        expect(t.at('shallow', 700, 700)).toBeGreaterThan(100);
+
+        for (let i = 0; i < 6; i++) stroke(true);
+        expect(t.at('shallow', 700, 700)).toBeLessThan(10);
+    });
+});

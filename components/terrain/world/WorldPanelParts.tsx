@@ -2,11 +2,12 @@
 
 import { type ReactNode, useId } from 'react';
 import { useTranslations } from 'next-intl';
+import { Eraser, Paintbrush } from 'lucide-react';
 
+import { HudSegmented } from '@/components/hud';
 import { SwatchGrid, SwatchTile } from '@/components/terrain/editor/SwatchTile';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
-import { SwitchField } from '@/components/ui/switch-field';
 import { worldBrushRange, type WorldToolsState } from '@/lib/hooks/terrain';
 import type { WorldSwatchId } from '@/lib/utils/canvas/terrain/world/swatches';
 
@@ -62,20 +63,41 @@ export function DensitySlider({ state, onChange }: PanelProps) {
     );
 }
 
-export function EraseSwitch({
-    checked,
-    onChange,
-    label,
+export function BrushBlock({
+    panel,
+    erase,
+    density = true,
 }: {
-    checked: boolean;
-    onChange(value: boolean): void;
-    label?: string;
+    panel: PanelProps;
+    erase?: { value: boolean; onChange(value: boolean): void };
+    density?: boolean;
 }) {
-    const t = useTranslations('terrain.world.panel');
+    const t = useTranslations('terrain.world.brush');
 
     const id = useId();
 
-    return <SwitchField id={id} label={label ?? t('erase')} checked={checked} onCheckedChange={onChange} />;
+    return (
+        <div className="flex flex-col gap-3">
+            {erase && (
+                <div className="flex flex-col gap-1">
+                    <span className="hud-label">{t('action')}</span>
+                    <HudSegmented
+                        id={id}
+                        label={t('action')}
+                        value={erase.value ? 'erase' : 'paint'}
+                        onValueChange={(v) => erase.onChange(v === 'erase')}
+                        options={[
+                            { value: 'paint', label: t('paint'), icon: <Paintbrush className="size-4" aria-hidden /> },
+                            { value: 'erase', label: t('erase'), icon: <Eraser className="size-4" aria-hidden /> },
+                        ]}
+                    />
+                    <p className="text-xs text-hud-muted">{t('alt')}</p>
+                </div>
+            )}
+            <SizeSlider {...panel} />
+            {density && <DensitySlider {...panel} />}
+        </div>
+    );
 }
 
 export interface SwatchOption<T extends string> {
