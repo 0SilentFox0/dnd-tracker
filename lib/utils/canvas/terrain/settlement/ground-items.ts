@@ -5,7 +5,8 @@ import { type PaintCtx, polyPath } from '@/lib/utils/canvas/terrain/settlement/s
 import { drawBoat, drawBridge, drawDock } from '@/lib/utils/canvas/terrain/settlement/water-objects';
 import type { Settlement } from '@/types/terrain';
 
-export function drawGroundItems(p: PaintCtx, s: Settlement): void {
+/** Everything that lies flat on the ground; props are drawn separately (painted look stands them up). */
+export function drawGroundFlat(p: PaintCtx, s: Settlement): void {
     const { c, S } = p;
 
     for (const pl of s.uplazas) drawUPlaza(p, pl);
@@ -23,6 +24,10 @@ export function drawGroundItems(p: PaintCtx, s: Settlement): void {
     for (const d of s.docks) drawDock(p, d);
 
     for (const b of s.boats) drawBoat(p, b);
+}
+
+export function drawGroundItems(p: PaintCtx, s: Settlement): void {
+    drawGroundFlat(p, s);
 
     for (const d of s.decor) if (d.t !== 'windmill') drawDecorItem(p, d);
 }

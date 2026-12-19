@@ -1,15 +1,18 @@
 import { drawFields, drawFountain, drawYard, groundLayer } from '@/lib/utils/canvas/terrain/settlement/ground';
+import { paintedCobble, paintedFields, paintedGround, paintedRuts } from '@/lib/utils/canvas/terrain/settlement/painted/ground-style';
 import { bankPass, cutWater, drawPaths, drawRoad } from '@/lib/utils/canvas/terrain/settlement/roads';
 import { hash2, hsl, type PaintCtx, polyPath, TAU } from '@/lib/utils/canvas/terrain/settlement/style';
 import { bbox, centroid } from '@/lib/utils/terrain/settlement/geometry';
 import { hashSeed, makeNoise, mulberry32 } from '@/lib/utils/terrain/settlement/rng';
 import { coastFns } from '@/lib/utils/terrain/settlement/scene';
-import type { Settlement } from '@/types/terrain';
+import type { Settlement, StampLook } from '@/types/terrain';
 
 export interface PaintBaseOpts {
     ground?: (c: CanvasRenderingContext2D) => void;
     /** Runs after the model water is cut, to clear painted water too. */
     cut?: (c: CanvasRenderingContext2D) => void;
+    /** Painted look: richer grass, ruts, cobbles and stronger field rows (colour style only). */
+    look?: StampLook;
 }
 
 const hasWater = (s: Settlement) => !!(s.river || s.coast || s.ponds.length);
@@ -117,9 +120,16 @@ export function paintBase(p: PaintCtx, s: Settlement, opts: PaintBaseOpts = {}):
     c.lineCap = 'round';
     c.lineJoin = 'round';
 
+    const painted = opts.look === 'painted';
+
     groundLayer(p, s, rnd, Nz);
+
+    if (painted) paintedGround(p, s);
+
     opts.ground?.(c);
     drawFields(p, s, rnd);
+
+    if (painted) paintedFields(p, s);
 
     if (s.cityPoly) {
         c.save();
@@ -140,6 +150,8 @@ export function paintBase(p: PaintCtx, s: Settlement, opts: PaintBaseOpts = {}):
                 c.fillStyle = rnd() < 0.5 ? 'rgba(60,48,30,.16)' : 'rgba(240,230,200,.2)';
                 c.fillRect(x, y, 2 + rnd() * 1.5, 1.4 + rnd());
             }
+
+            if (painted) paintedCobble(p, s);
         }
 
         c.restore();
@@ -165,6 +177,8 @@ export function paintBase(p: PaintCtx, s: Settlement, opts: PaintBaseOpts = {}):
     drawPaths(p, s, rnd);
 
     for (const r of s.roads) drawRoad(p, r, rnd);
+
+    if (painted) paintedRuts(p, s);
 
     if (hasWater(s)) {
         bankPass(p, s);

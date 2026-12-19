@@ -4,8 +4,11 @@ const paintBase = vi.fn();
 
 const paintTop = vi.fn();
 
+const paintTopPainted = vi.fn();
+
 vi.mock('@/lib/utils/canvas/terrain/settlement/paint-base', () => ({ paintBase: (...a: unknown[]) => paintBase(...a) }));
 vi.mock('@/lib/utils/canvas/terrain/settlement/paint-top', () => ({ paintTop: (...a: unknown[]) => paintTop(...a) }));
+vi.mock('@/lib/utils/canvas/terrain/settlement/painted/paint-top', () => ({ paintTopPainted: (...a: unknown[]) => paintTopPainted(...a) }));
 
 import { mockFactory } from '@/lib/utils/canvas/terrain/settlement/__tests__/mock-ctx';
 import { createSettlementPass } from '@/lib/utils/canvas/terrain/settlement/pass';
@@ -55,6 +58,7 @@ const sceneOf = (patch: Partial<TerrainScene['settlement'] & object> = {}, style
 beforeEach(() => {
     paintBase.mockClear();
     paintTop.mockClear();
+    paintTopPainted.mockClear();
 });
 
 describe('SettlementPass', () => {
@@ -154,5 +158,38 @@ describe('SettlementPass', () => {
 
         pass.setScene(bare, new Map());
         expect(() => pass.draw(frame)).not.toThrow();
+    });
+
+    it('switches the top painter with the look and repaints both layers', () => {
+        const { pass } = setup();
+
+        const a = sceneOf();
+
+        pass.setScene(a, new Map());
+        pass.draw(frame);
+        expect(paintTop).toHaveBeenCalledTimes(1);
+        expect(paintTopPainted).not.toHaveBeenCalled();
+
+        pass.setScene({ ...a, stampLook: 'painted' }, new Map());
+        pass.draw(frame);
+        expect(paintTopPainted).toHaveBeenCalledTimes(1);
+        expect(paintTop).toHaveBeenCalledTimes(1);
+        expect(paintBase).toHaveBeenCalledTimes(2);
+        expect(paintBase.mock.calls[1][2]).toMatchObject({ look: 'painted' });
+    });
+
+    it('renders the chosen look in renderFull and keeps the parchment style schematic', () => {
+        const { pass } = setup();
+
+        const a = { ...sceneOf(), stampLook: 'painted' as const };
+
+        pass.setScene(a, new Map());
+        pass.renderFull(400, 285, 0);
+        expect(paintTopPainted).toHaveBeenCalledTimes(1);
+
+        pass.setScene({ ...a, style: 'ink' }, new Map());
+        pass.renderFull(400, 285, 0);
+        expect(paintTopPainted).toHaveBeenCalledTimes(1);
+        expect(paintTop).toHaveBeenCalledTimes(1);
     });
 });

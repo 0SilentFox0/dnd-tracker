@@ -12,12 +12,10 @@ import { partsOf } from '@/lib/utils/terrain/settlement/parts';
 import { hashSeed, mulberry32 } from '@/lib/utils/terrain/settlement/rng';
 import type { Pt, Settlement } from '@/types/terrain';
 
-function drawWallSystem(p: PaintCtx, s: Settlement, runs: Pt[][]): void {
-    const { c, st, S } = p;
+export function drawGateRoads(p: PaintCtx, s: Settlement): void {
+    const { c, S } = p;
 
     const rnd = mulberry32(hashSeed(`t${s.seedKey}`));
-
-    for (const r of runs) drawWallRun(p, r);
 
     for (const g of s.gates) {
         c.save();
@@ -31,17 +29,30 @@ function drawWallSystem(p: PaintCtx, s: Settlement, runs: Pt[][]): void {
 
         c.restore();
     }
+}
 
-    if (s.river) {
-        for (const h of riverCrossings(s)) {
-            c.save();
-            c.beginPath();
-            c.arc(h.x, h.y, s.river.w / 2 + 3, 0, TAU);
-            c.clip();
-            c.clearRect(h.x - 60, h.y - 60, 120, 120);
-            c.restore();
-        }
+export function clearRiverCrossings(p: PaintCtx, s: Settlement): void {
+    const { c } = p;
+
+    if (!s.river) return;
+
+    for (const h of riverCrossings(s)) {
+        c.save();
+        c.beginPath();
+        c.arc(h.x, h.y, s.river.w / 2 + 3, 0, TAU);
+        c.clip();
+        c.clearRect(h.x - 60, h.y - 60, 120, 120);
+        c.restore();
     }
+}
+
+function drawWallSystem(p: PaintCtx, s: Settlement, runs: Pt[][]): void {
+    const { c, st } = p;
+
+    for (const r of runs) drawWallRun(p, r);
+
+    drawGateRoads(p, s);
+    clearRiverCrossings(p, s);
 
     for (const g of s.gates) drawGatehouse(p, g);
 
@@ -56,7 +67,8 @@ function drawWallSystem(p: PaintCtx, s: Settlement, runs: Pt[][]): void {
     }
 }
 
-function shadowLayers(p: PaintCtx, s: Settlement, sc: CanvasRenderingContext2D, ac: CanvasRenderingContext2D, runs: Pt[][]): void {
+/** `mul` stretches cast shadows (the painted look has taller walls). */
+export function shadowLayers(p: PaintCtx, s: Settlement, sc: CanvasRenderingContext2D, ac: CanvasRenderingContext2D, runs: Pt[][], mul = 1): void {
     const { st } = p;
 
     sc.fillStyle = st === 'c' ? 'rgba(22,14,6,.36)' : 'rgba(69,48,26,.2)';
@@ -79,9 +91,9 @@ function shadowLayers(p: PaintCtx, s: Settlement, sc: CanvasRenderingContext2D, 
         for (const part of partsOf(b)) {
             const ht = part.ht || b.ht || 1;
 
-            const ox = 5.5 * ht;
+            const ox = 5.5 * ht * mul;
 
-            const oy = 7 * ht;
+            const oy = 7 * ht * mul;
 
             const pp = rectCorners(part, 1.2);
 

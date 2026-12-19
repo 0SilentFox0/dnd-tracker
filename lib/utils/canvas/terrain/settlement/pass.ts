@@ -1,14 +1,15 @@
-import { SETTLEMENT_TEXTURES } from '@/lib/constants/terrain/settlement';
+import { SETTLEMENT_TEXTURES, settlementLookOf } from '@/lib/constants/terrain/settlement';
 import { bindUnit, createProgram, createTexture, type Program, uploadImage } from '@/lib/utils/canvas/terrain/gl';
 import { paintBase } from '@/lib/utils/canvas/terrain/settlement/paint-base';
 import { paintTop } from '@/lib/utils/canvas/terrain/settlement/paint-top';
+import { paintTopPainted } from '@/lib/utils/canvas/terrain/settlement/painted/paint-top';
 import { needsSharp, SHARP_DELAY_MS, visibleRectSu } from '@/lib/utils/canvas/terrain/settlement/sharp';
 import { type PaintCtx, STY, styleKey } from '@/lib/utils/canvas/terrain/settlement/style';
 import { buildSettlementTextures, type SettlementTextures } from '@/lib/utils/canvas/terrain/settlement/textures';
 import { SETTLEMENT_COMPOSITE_FS, SETTLEMENT_WATER_FS, SETTLEMENT_WATER_VS } from '@/lib/utils/canvas/terrain/settlement/water-shader';
 import { hasWater, waterField } from '@/lib/utils/canvas/terrain/settlement/water-tex';
 import { emptySettlement, settlementSize } from '@/lib/utils/terrain/settlement/scene';
-import type { Settlement, TerrainScene } from '@/types/terrain';
+import type { Settlement, StampLook, TerrainScene } from '@/types/terrain';
 
 export interface SettlementView {
     x: number;
@@ -90,6 +91,8 @@ export function createSettlementPass(gl: WebGL2RenderingContext, triVao: WebGLVe
     let fallback: { key: string; value: Settlement } | null = null;
 
     let st: 'c' | 'p' = 'c';
+
+    let look: StampLook = 'schematic';
 
     let tex: SettlementTextures | null = null;
 
@@ -173,10 +176,10 @@ export function createSettlementPass(gl: WebGL2RenderingContext, triVao: WebGLVe
             c.setTransform(1, 0, 0, 1, 0, 0);
             c.clearRect(0, 0, base.width, base.height);
             c.setTransform(scale, 0, 0, scale, -origin[0] * scale, -origin[1] * scale);
-            paintBase(ctxFor(c), s, { ground: ground ?? undefined, cut: groundCut ?? undefined });
+            paintBase(ctxFor(c), s, { ground: ground ?? undefined, cut: groundCut ?? undefined, look });
         }
 
-        if (doTop) paintTop(ctxFor(top.getContext('2d')!), s, base, scale, origin);
+        if (doTop) (look === 'painted' ? paintTopPainted : paintTop)(ctxFor(top.getContext('2d')!), s, base, scale, origin);
     }
 
     function ensureContent(): void {
@@ -367,7 +370,9 @@ export function createSettlementPass(gl: WebGL2RenderingContext, triVao: WebGLVe
 
         const nextSt = styleKey(next.style);
 
-        if (!s || nextSt !== st || nextS.biome !== s.biome) {
+        const nextLook = nextSt === 'c' ? settlementLookOf(next) : 'schematic';
+
+        if (!s || nextSt !== st || nextS.biome !== s.biome || nextLook !== look) {
             baseDirty = true;
             topDirty = true;
             texDirty = true;
@@ -388,6 +393,7 @@ export function createSettlementPass(gl: WebGL2RenderingContext, triVao: WebGLVe
         if (baseDirty || topDirty) win = null;
 
         st = nextSt;
+        look = nextLook;
         s = nextS;
         scene = next;
     }
