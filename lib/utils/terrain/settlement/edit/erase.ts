@@ -1,4 +1,5 @@
 import { distPoly, pip, polyD, rectCorners } from '@/lib/utils/terrain/settlement/geometry';
+import type { Standing } from '@/lib/utils/terrain/settlement/oblique';
 import { partsOf } from '@/lib/utils/terrain/settlement/parts';
 import type { Settlement } from '@/types/terrain';
 
@@ -134,4 +135,14 @@ export function eraseAt(
     }
 
     return { next, hits: hit.size + treeHit.size };
+}
+
+/** Point inside a picked object that `eraseAt` resolves to that object (generated walls and towers are not erasable). */
+export function standingAnchor(it: Standing): { x: number; y: number } | null {
+    switch (it.t) {
+        case 'wall':
+            return it.id === 0 ? null : { x: (it.a[0] + it.b[0]) / 2, y: (it.a[1] + it.b[1]) / 2 };
+        default:
+            return { x: it.o.x, y: it.o.y };
+    }
 }

@@ -16,6 +16,7 @@ import type { useWorldTerrainFlow } from '@/lib/hooks/terrain';
 import { useSettlementTextures, useSettlementTools } from '@/lib/hooks/terrain-location';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { stripSettlement } from '@/lib/utils/terrain/settlement/edit/strip';
+import { renderLookOf } from '@/lib/utils/terrain/settlement/oblique';
 import { settlementScale } from '@/lib/utils/terrain/settlement/scene';
 
 type Flow = ReturnType<typeof useWorldTerrainFlow>;
@@ -79,6 +80,7 @@ export function SettlementEditor({ flow }: { flow: Flow }) {
                                     ghost={api.tool === PLACE_TOOL_ID ? tools.ghost : null}
                                     tex={tex}
                                     style={api.scene.style}
+                                    look={renderLookOf(api.scene)}
                                     k={settlementScale(api.scene)}
                                     scale={view.scale}
                                     reasonLabel={tools.ghost?.reason ? t(`location.reason.${tools.ghost.reason}`) : null}

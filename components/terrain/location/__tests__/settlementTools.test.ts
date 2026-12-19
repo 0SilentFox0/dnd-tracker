@@ -237,3 +237,43 @@ describe('settlement erase tool', () => {
         expect(t.tools.erase.cursor!(t.api)).toEqual({ size: 40, dashed: true });
     });
 });
+
+describe('settlement erase tool in the painted look', () => {
+    const house = (id: number, x: number, y: number) => ({ ...alpha().houses[0], id, x, y, u: undefined, g: undefined, parts: undefined, wings: [], post: undefined, a: 0 });
+
+    const scene = () => {
+        const base = bare(alpha());
+
+        return { ...base, trees: [], decor: [], houses: [house(901, 400, 300), house(902, 400, 340)] } as Settlement;
+    };
+
+    const run = (look: 'painted' | 'schematic', point: { x: number; y: number }) => {
+        const t = setup(scene(), { rad: 4 }, ERASE_TOOL_ID);
+
+        const api = Object.assign(Object.create(Object.getPrototypeOf(t.api)), t.api, {}) as TerrainEditorApi;
+
+        Object.defineProperty(api, 'scene', { get: () => ({ ...t.scene(), stampLook: look }) });
+        t.tools.erase.onPointer('down', point, api);
+
+        return t.scene().settlement!.houses.map((h) => h.id);
+    };
+
+    it('a click on the roof of the front house erases it, not the one behind', () => {
+        const k = 1400 / scene().w;
+
+        const front = scene().houses[1];
+
+        const ids = run('painted', { x: front.x * k, y: (front.y - 22) * k });
+
+        expect(ids).toContain(901);
+        expect(ids).not.toContain(902);
+    });
+
+    it('the same click above the footprint does nothing in the schematic look', () => {
+        const k = 1400 / scene().w;
+
+        const front = scene().houses[1];
+
+        expect(run('schematic', { x: front.x * k, y: (front.y - 22) * k })).toEqual([901, 902]);
+    });
+});

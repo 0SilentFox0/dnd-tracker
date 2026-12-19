@@ -1,5 +1,6 @@
 import { paintBase } from '@/lib/utils/canvas/terrain/settlement/paint-base';
 import { paintTop } from '@/lib/utils/canvas/terrain/settlement/paint-top';
+import { paintTopPainted } from '@/lib/utils/canvas/terrain/settlement/painted/paint-top';
 import { type PaintCtx, STY, styleKey } from '@/lib/utils/canvas/terrain/settlement/style';
 import type { SettlementTextures } from '@/lib/utils/canvas/terrain/settlement/textures';
 import { dockFree, makeBundle, type PlaceOptions, roadBundle, wallBundle } from '@/lib/utils/terrain/settlement/edit/bundle';
@@ -7,7 +8,7 @@ import { commitBundle } from '@/lib/utils/terrain/settlement/edit/commit';
 import { PALETTE, type PaletteId } from '@/lib/utils/terrain/settlement/edit/palette';
 import { mulberry32 } from '@/lib/utils/terrain/settlement/rng';
 import { emptySettlement } from '@/lib/utils/terrain/settlement/scene';
-import type { Pt, Settlement, TerrainStyle } from '@/types/terrain';
+import type { Pt, Settlement, StampLook, TerrainStyle } from '@/types/terrain';
 
 export const SWATCH_PX = 96;
 
@@ -53,7 +54,7 @@ function bundleFor(s: Settlement, id: PaletteId) {
 }
 
 /** 96 px preview of one palette item drawn by the same painter as the map; a data URL. */
-export function renderSettlementSwatch(id: PaletteId, style: TerrainStyle, tex: SettlementTextures, createCanvas: MakeCanvas = defaultCanvas): string {
+export function renderSettlementSwatch(id: PaletteId, style: TerrainStyle, tex: SettlementTextures, createCanvas: MakeCanvas = defaultCanvas, look: StampLook = 'schematic'): string {
     let s = sceneFor(id);
 
     if (id === 'tree') {
@@ -83,8 +84,11 @@ export function renderSettlementSwatch(id: PaletteId, style: TerrainStyle, tex: 
     const bc = base.getContext('2d')!;
 
     bc.setTransform(scale, 0, 0, scale, 0, 0);
-    paintBase(ctx(bc), s);
-    paintTop(ctx(top.getContext('2d')!), s, base, scale);
+
+    const painted = look === 'painted' && st === 'c';
+
+    paintBase(ctx(bc), s, { look: painted ? 'painted' : 'schematic' });
+    (painted ? paintTopPainted : paintTop)(ctx(top.getContext('2d')!), s, base, scale);
 
     const oc = out.getContext('2d')!;
 
@@ -95,15 +99,17 @@ export function renderSettlementSwatch(id: PaletteId, style: TerrainStyle, tex: 
     return out.toDataURL('image/png');
 }
 
-const cache = new Map<TerrainStyle, Map<PaletteId, string>>();
+const cache = new Map<string, Map<PaletteId, string>>();
 
-export function cachedSettlementSwatches(style: TerrainStyle): Map<PaletteId, string> {
-    return cache.get(style) ?? new Map();
+const cacheKey = (style: TerrainStyle, look: StampLook) => `${style}:${look}`;
+
+export function cachedSettlementSwatches(style: TerrainStyle, look: StampLook = 'schematic'): Map<PaletteId, string> {
+    return cache.get(cacheKey(style, look)) ?? new Map();
 }
 
-/** Renders every item once per style; later calls reuse the cache. */
-export function renderSettlementSwatches(style: TerrainStyle, tex: SettlementTextures, createCanvas?: MakeCanvas): Map<PaletteId, string> {
-    const hit = cache.get(style);
+/** Renders every item once per style and look; later calls reuse the cache. */
+export function renderSettlementSwatches(style: TerrainStyle, tex: SettlementTextures, createCanvas?: MakeCanvas, look: StampLook = 'schematic'): Map<PaletteId, string> {
+    const hit = cache.get(cacheKey(style, look));
 
     if (hit) return hit;
 
@@ -111,13 +117,13 @@ export function renderSettlementSwatches(style: TerrainStyle, tex: SettlementTex
 
     for (const id of SETTLEMENT_SWATCH_IDS) {
         try {
-            map.set(id, renderSettlementSwatch(id, style, tex, createCanvas));
+            map.set(id, renderSettlementSwatch(id, style, tex, createCanvas, look));
         } catch {
             // a failed tile keeps the flat colour
         }
     }
 
-    cache.set(style, map);
+    cache.set(cacheKey(style, look), map);
 
     return map;
 }

@@ -9,6 +9,7 @@ import type { TerrainEditorApi } from '@/lib/hooks/terrain';
 import { type SettlementTools, useSettlementSwatches } from '@/lib/hooks/terrain-location';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { PALETTE } from '@/lib/utils/terrain/settlement/edit/palette';
+import { renderLookOf } from '@/lib/utils/terrain/settlement/oblique';
 
 interface Props {
     api: TerrainEditorApi;
@@ -20,7 +21,7 @@ export function SettlementPalettePanel({ api, tools }: Props) {
 
     const tDynamic = useTranslator('terrain');
 
-    const swatches = useSettlementSwatches(api.scene.style);
+    const swatches = useSettlementSwatches(api.scene.style, renderLookOf(api.scene));
 
     const placing = api.tool === PLACE_TOOL_ID;
 

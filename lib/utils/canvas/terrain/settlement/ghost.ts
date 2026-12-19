@@ -1,7 +1,11 @@
 import { drawBuilding } from '@/lib/utils/canvas/terrain/settlement/buildings';
 import { drawDecorItem, drawStall } from '@/lib/utils/canvas/terrain/settlement/decor';
 import { drawWallRun, drawWallTower } from '@/lib/utils/canvas/terrain/settlement/fortif';
-import { drawGroundItems, drawUserFortif } from '@/lib/utils/canvas/terrain/settlement/ground-items';
+import { drawGroundFlat, drawGroundItems, drawUserFortif } from '@/lib/utils/canvas/terrain/settlement/ground-items';
+import { drawBuildingOblique } from '@/lib/utils/canvas/terrain/settlement/painted/building';
+import { buildFacades, facadePatterns } from '@/lib/utils/canvas/terrain/settlement/painted/facade';
+import { drawGateOblique, drawTowerOblique, drawWallSegmentOblique } from '@/lib/utils/canvas/terrain/settlement/painted/fortif';
+import { drawBoatStanding, drawDecorStanding, drawDockStanding, drawTreeStanding } from '@/lib/utils/canvas/terrain/settlement/painted/props';
 import { type PaintCtx, polyPath, strokeLine, TAU } from '@/lib/utils/canvas/terrain/settlement/style';
 import { drawTree } from '@/lib/utils/canvas/terrain/settlement/trees';
 import { drawDock } from '@/lib/utils/canvas/terrain/settlement/water-objects';
@@ -9,8 +13,9 @@ import type { Bundle } from '@/lib/utils/terrain/settlement/edit/bundle';
 import { fpOfItems } from '@/lib/utils/terrain/settlement/edit/footprints';
 import type { PlaceReason } from '@/lib/utils/terrain/settlement/edit/validate';
 import { catmull, rectCorners } from '@/lib/utils/terrain/settlement/geometry';
+import { liftSu, WALL_HT } from '@/lib/utils/terrain/settlement/oblique';
 import { partsOf } from '@/lib/utils/terrain/settlement/parts';
-import type { Pt, Settlement } from '@/types/terrain';
+import type { Pt, Settlement, StampLook } from '@/types/terrain';
 
 export interface SettlementGhost {
     bundle: Bundle | null;
@@ -20,6 +25,9 @@ export interface SettlementGhost {
 }
 
 const OK = { fill: 'rgba(80,230,120,.10)', stroke: 'rgba(80,230,120,.85)' };
+
+/** Standing objects reach above their footprint in the painted look. */
+const TALL = 36;
 
 const BAD = { fill: 'rgba(255,60,50,.22)', stroke: 'rgba(255,70,60,.95)' };
 
@@ -42,7 +50,7 @@ export function ghostBounds(g: SettlementGhost): [number, number, number, number
 
     return [
         Math.min(...pts.map((p) => p[0])) - pad,
-        Math.min(...pts.map((p) => p[1])) - pad,
+        Math.min(...pts.map((p) => p[1])) - pad - TALL,
         Math.max(...pts.map((p) => p[0])) + pad,
         Math.max(...pts.map((p) => p[1])) + pad,
     ];
@@ -88,13 +96,58 @@ function drawBundle(c: CanvasRenderingContext2D, p: PaintCtx, add: Bundle): void
     c.restore();
 }
 
-function drawLine(c: CanvasRenderingContext2D, p: PaintCtx, line: NonNullable<SettlementGhost['line']>): void {
+function drawBundlePainted(c: CanvasRenderingContext2D, p: PaintCtx, add: Bundle): void {
+    const like = add as unknown as Settlement;
+
+    c.save();
+    c.globalAlpha = 0.65;
+    drawGroundFlat(p, like, true);
+
+    for (const d of add.docks) drawDockStanding(p, d);
+
+    const fac = facadePatterns(c, buildFacades(p.createCanvas));
+
+    const items: { y: number; draw: () => void }[] = [];
+
+    for (const b of add.houses) items.push({ y: b.y, draw: () => drawBuildingOblique(p, b, fac) });
+
+    for (const t of add.trees) items.push({ y: t.y, draw: () => drawTreeStanding(p, t) });
+
+    for (const d of add.decor) items.push({ y: d.y, draw: () => drawDecorStanding(p, d) });
+
+    for (const b of add.boats) items.push({ y: b.y, draw: () => drawBoatStanding(p, b) });
+
+    for (const s of add.stalls) items.push({ y: s.y, draw: () => drawStall(p, s) });
+
+    for (const t of add.utowers) items.push({ y: t.y, draw: () => drawTowerOblique(p, t) });
+
+    for (const g of add.ugates) items.push({ y: g.y, draw: () => drawGateOblique(p, g, fac.stone) });
+
+    for (const w of add.uwalls) {
+        for (let i = 1; i < w.run.length; i++) items.push({ y: Math.max(w.run[i - 1][1], w.run[i][1]), draw: () => drawWallSegmentOblique(p, w.run[i - 1], w.run[i], liftSu(WALL_HT), true) });
+    }
+
+    for (const it of items.sort((a, z) => a.y - z.y)) it.draw();
+
+    c.restore();
+}
+
+function drawLine(c: CanvasRenderingContext2D, p: PaintCtx, line: NonNullable<SettlementGhost['line']>, look: StampLook): void {
     const { a, b } = line;
 
     c.save();
     c.globalAlpha = 0.8;
 
-    if (line.kind === 'wall') {
+    if (line.kind === 'wall' && look === 'painted') {
+        const n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 70));
+
+        const pt = (i: number): Pt => [a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n];
+
+        for (let i = 0; i < n; i++) drawWallSegmentOblique(p, pt(i), pt(i + 1), liftSu(WALL_HT), true);
+
+        for (let i = 0; i <= n; i++) drawTowerOblique(p, { id: 0, x: pt(i)[0], y: pt(i)[1], r: 9.5, cone: i % 2 === 0, roof: 'slate' });
+    } else if (line.kind === 'dock' && look === 'painted') drawDockStanding(p, { id: 0, a, b, w: 6.5 });
+    else if (line.kind === 'wall') {
         drawWallRun(p, [a, b]);
 
         const n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 70));
@@ -113,14 +166,15 @@ function drawLine(c: CanvasRenderingContext2D, p: PaintCtx, line: NonNullable<Se
 }
 
 /** Ghost of the pending placement into `c` (already in su space) with the green/red footprint outline. */
-export function drawSettlementGhost(p: PaintCtx, g: SettlementGhost): void {
+export function drawSettlementGhost(p: PaintCtx, g: SettlementGhost, look: StampLook = 'schematic'): void {
     const { c } = p;
 
-    if (g.line) return drawLine(c, p, g.line);
+    if (g.line) return drawLine(c, p, g.line, look);
 
     if (!g.bundle) return;
 
-    drawBundle(c, p, g.bundle);
+    if (look === 'painted') drawBundlePainted(c, p, g.bundle);
+    else drawBundle(c, p, g.bundle);
 
     const col = g.reason ? BAD : OK;
 

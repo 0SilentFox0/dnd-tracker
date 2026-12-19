@@ -5,13 +5,14 @@ import { useEffect, useState } from 'react';
 import { cachedSettlementSwatches, renderSettlementSwatches } from '@/lib/utils/canvas/terrain/settlement/swatches';
 import { loadSettlementTextures } from '@/lib/utils/canvas/terrain/settlement/texture-load';
 import type { PaletteId } from '@/lib/utils/terrain/settlement/edit/palette';
-import type { TerrainStyle } from '@/types/terrain';
+import type { StampLook, TerrainStyle } from '@/types/terrain';
 
 /** Palette thumbnails rendered by the map painter in idle time; empty until ready. */
-export function useSettlementSwatches(style: TerrainStyle): Map<PaletteId, string> {
-    const [rendered, setRendered] = useState<{ style: TerrainStyle; map: Map<PaletteId, string> }>(() => ({
+export function useSettlementSwatches(style: TerrainStyle, look: StampLook = 'schematic'): Map<PaletteId, string> {
+    const [rendered, setRendered] = useState<{ style: TerrainStyle; look: StampLook; map: Map<PaletteId, string> }>(() => ({
         style,
-        map: cachedSettlementSwatches(style),
+        look,
+        map: cachedSettlementSwatches(style, look),
     }));
 
     useEffect(() => {
@@ -20,7 +21,7 @@ export function useSettlementSwatches(style: TerrainStyle): Map<PaletteId, strin
         const run = () => {
             loadSettlementTextures()
                 .then((tex) => {
-                    if (!cancelled) setRendered({ style, map: renderSettlementSwatches(style, tex) });
+                    if (!cancelled) setRendered({ style, look, map: renderSettlementSwatches(style, tex, undefined, look) });
                 })
                 .catch(() => {});
         };
@@ -35,7 +36,7 @@ export function useSettlementSwatches(style: TerrainStyle): Map<PaletteId, strin
             if (idle) window.cancelIdleCallback(handle);
             else window.clearTimeout(handle);
         };
-    }, [style]);
+    }, [style, look]);
 
-    return rendered.style === style ? rendered.map : new Map();
+    return rendered.style === style && rendered.look === look ? rendered.map : new Map();
 }

@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react';
 import { drawSettlementGhost, ghostBounds, type SettlementGhost } from '@/lib/utils/canvas/terrain/settlement/ghost';
 import { STY, styleKey } from '@/lib/utils/canvas/terrain/settlement/style';
 import type { SettlementTextures } from '@/lib/utils/canvas/terrain/settlement/textures';
-import type { TerrainStyle } from '@/types/terrain';
+import type { StampLook, TerrainStyle } from '@/types/terrain';
 
 const MAX_PX_PER_SU = 3;
 
@@ -13,6 +13,7 @@ interface Props {
     ghost: SettlementGhost | null;
     tex: SettlementTextures | null;
     style: TerrainStyle;
+    look: StampLook;
     /** Scene units per settlement unit. */
     k: number;
     /** CSS px per scene unit. */
@@ -21,7 +22,7 @@ interface Props {
     reasonLabel: string | null;
 }
 
-export function SettlementGhostOverlay({ ghost, tex, style, k, scale, reasonLabel }: Props) {
+export function SettlementGhostOverlay({ ghost, tex, style, look, k, scale, reasonLabel }: Props) {
     const ref = useRef<HTMLCanvasElement>(null);
 
     const bounds = ghost ? ghostBounds(ghost) : null;
@@ -62,10 +63,11 @@ export function SettlementGhostOverlay({ ghost, tex, style, k, scale, reasonLabe
                     return o;
                 },
             },
-            ghost
+            ghost,
+            look
         );
         // eslint-disable-next-line react-hooks/exhaustive-deps -- bounds derive from ghost
-    }, [ghost, tex, style, k, scale]);
+    }, [ghost, tex, style, look, k, scale]);
 
     if (!ghost) return null;
 

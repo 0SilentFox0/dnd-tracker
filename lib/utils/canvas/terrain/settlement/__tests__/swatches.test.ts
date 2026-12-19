@@ -64,4 +64,31 @@ describe('settlement swatches', () => {
         expect(out.sets.find((s) => s.prop === 'fillStyle')?.value).toBe('#6fa3b4');
         expect(out.calls.some((c) => c.name === 'drawImage')).toBe(true);
     });
+
+    it('caches the painted and schematic looks separately', () => {
+        resetSettlementSwatchCache();
+
+        const f = factory();
+
+        renderSettlementSwatches('color', tex, f.make, 'schematic');
+
+        const after = f.make.mock.calls.length;
+
+        renderSettlementSwatches('color', tex, f.make, 'painted');
+        expect(f.make.mock.calls.length).toBeGreaterThan(after);
+
+        const again = f.make.mock.calls.length;
+
+        renderSettlementSwatches('color', tex, f.make, 'painted');
+        renderSettlementSwatches('color', tex, f.make, 'schematic');
+        expect(f.make.mock.calls.length).toBe(again);
+    });
+
+    it('draws the painted tile with the raised dock painter', () => {
+        const f = factory();
+
+        renderSettlementSwatch('dock', 'color', tex, f.make, 'painted');
+
+        expect(f.made[1].calls.some((c) => c.name === 'translate' && (c.args[1] as number) < 0)).toBe(true);
+    });
 });

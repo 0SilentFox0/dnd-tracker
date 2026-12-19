@@ -5,9 +5,10 @@ import type { SettlementTools } from '@/lib/hooks/terrain-location';
 import type { SettlementGhost } from '@/lib/utils/canvas/terrain/settlement/ghost';
 import { type Bundle, clusterTick, dockFree, makeBundle, roadBundle, wallBundle } from '@/lib/utils/terrain/settlement/edit/bundle';
 import { commitBundle } from '@/lib/utils/terrain/settlement/edit/commit';
-import { eraseAt } from '@/lib/utils/terrain/settlement/edit/erase';
+import { eraseAt, standingAnchor } from '@/lib/utils/terrain/settlement/edit/erase';
 import { PALETTE_FLAGS } from '@/lib/utils/terrain/settlement/edit/palette';
 import { type PlaceReason, validate } from '@/lib/utils/terrain/settlement/edit/validate';
+import { pickStanding, renderLookOf } from '@/lib/utils/terrain/settlement/oblique';
 import { mulberry32 } from '@/lib/utils/terrain/settlement/rng';
 import { settlementScale } from '@/lib/utils/terrain/settlement/scene';
 import type { Pt, Settlement, TerrainScene } from '@/types/terrain';
@@ -302,6 +303,24 @@ export function createSettlementTools(t: Toolkit, schedule: Scheduler = frameSch
         if (phase === 'down') {
             eraseStart = s;
             eraseHits = 0;
+
+            if (renderLookOf(api.scene) === 'painted') {
+                const picked = pickStanding(s, [at.x, at.y]);
+
+                if (picked) {
+                    const anchor = standingAnchor(picked);
+
+                    const { next, hits } = anchor ? eraseAt(s, anchor, 0.5, { trees: true, roads: false, fields: false }) : { next: s, hits: 0 };
+
+                    if (hits) {
+                        eraseHits += hits;
+                        api.updateScene({ settlement: next }, { undoable: false });
+                    }
+
+                    return;
+                }
+            }
+
             apply();
         } else if (phase === 'move') {
             if (eraseStart) apply();
