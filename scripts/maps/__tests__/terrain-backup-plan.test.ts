@@ -137,6 +137,7 @@ describe('isFreshManifest', () => {
     });
 });
 
-it('names the backup folder by map and date', () => {
-    expect(backupDirName('m1', new Date('2026-12-19T12:00:00Z'))).toBe('m1-2026-12-19');
+it('names the backup folder by map, date and time', () => {
+    expect(backupDirName('m1', new Date('2026-12-19T12:03:09Z'))).toBe('m1-2026-12-19-120309');
+    expect(backupDirName('m1', new Date('2026-12-19T12:03:10Z'))).not.toBe(backupDirName('m1', new Date('2026-12-19T12:03:09Z')));
 });

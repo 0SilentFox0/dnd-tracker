@@ -15,7 +15,7 @@ import type { Prisma } from '@prisma/client';
 import { createHash } from 'node:crypto';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 import { WORLD_MAPS_BUCKET } from '@/lib/constants/world';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -94,7 +94,13 @@ async function backup(argv: string[], apply: boolean) {
 
     if (!apply) return console.log('dry run — pass --apply to download and write the manifest');
 
-    await mkdir(join(dir, 'files'), { recursive: true });
+    await mkdir(dirname(dir), { recursive: true });
+
+    await mkdir(dir).catch((e: NodeJS.ErrnoException) => {
+        throw e.code === 'EEXIST' ? new Error(`backup dir already exists, refusing to overwrite: ${dir}`) : e;
+    });
+
+    await mkdir(join(dir, 'files'));
 
     const files: BackupManifest['files'] = [];
 

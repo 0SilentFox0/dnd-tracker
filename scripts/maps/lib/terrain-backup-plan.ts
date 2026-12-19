@@ -132,4 +132,4 @@ export function isFreshManifest(
 }
 
 export const backupDirName = (mapId: string, now: Date) =>
-    `${mapId}-${now.toISOString().slice(0, 10)}`;
+    `${mapId}-${now.toISOString().slice(0, 19).replace(/:/g, '').replace('T', '-')}`;
