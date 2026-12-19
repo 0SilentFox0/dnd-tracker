@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { drawBoatStanding, drawDecorStanding, drawDockStanding, drawTreeStanding } from '../props';
+import { drawBoatStanding, drawDockStanding } from '../boats';
+import { drawDecorStanding, drawTreeStanding } from '../props';
 import { paintCtx } from './support';
 
 import type { SDecor, STree } from '@/types/terrain';

@@ -11,6 +11,8 @@ vi.mock('@/lib/utils/canvas/terrain/settlement/painted/fortif', () => ({
 vi.mock('@/lib/utils/canvas/terrain/settlement/painted/props', () => ({
     drawTreeStanding: () => order.push('tree'),
     drawDecorStanding: () => order.push('decor'),
+}));
+vi.mock('@/lib/utils/canvas/terrain/settlement/painted/boats', () => ({
     drawBoatStanding: () => order.push('boat'),
     drawDockStanding: () => order.push('dock'),
 }));

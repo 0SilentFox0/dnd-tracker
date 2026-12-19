@@ -20,7 +20,7 @@ export function commitBundle(s: Settlement, add: Bundle): Settlement {
         tagged[k] = add[k].map((it) => ({ ...(roundValue(it, '') as typeof it), id: id++, g, u: 1 as const }));
     }
 
-    const t = tagged as unknown as Bundle;
+    const t = tagged as Bundle;
 
     const fps = fpOfItems(t).filter((f) => f.k !== 'k');
 
@@ -52,13 +52,7 @@ export function commitBundle(s: Settlement, add: Bundle): Settlement {
         trees = trees.filter((tr) => distPoly(w.run, tr.x, tr.y) > 8 + tr.r * 0.5);
     }
 
-    const next: Settlement = { ...s, trees, nextId: base + count };
+    const added = Object.fromEntries(BUNDLE_KEYS.filter((k) => tagged[k].length).map((k) => [k, [...s[k], ...tagged[k]]])) as Partial<Settlement>;
 
-    const out = next as unknown as Record<string, unknown[]>;
-
-    for (const k of BUNDLE_KEYS) {
-        if (tagged[k].length) out[k] = [...out[k], ...tagged[k]];
-    }
-
-    return next;
+    return { ...s, trees, nextId: base + count, ...added };
 }

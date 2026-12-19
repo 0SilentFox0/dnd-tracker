@@ -2,10 +2,11 @@ import { drawBuilding } from '@/lib/utils/canvas/terrain/settlement/buildings';
 import { drawDecorItem, drawStall } from '@/lib/utils/canvas/terrain/settlement/decor';
 import { drawWallRun, drawWallTower } from '@/lib/utils/canvas/terrain/settlement/fortif';
 import { drawGroundFlat, drawGroundItems, drawUserFortif } from '@/lib/utils/canvas/terrain/settlement/ground-items';
+import { drawBoatStanding, drawDockStanding } from '@/lib/utils/canvas/terrain/settlement/painted/boats';
 import { drawBuildingOblique } from '@/lib/utils/canvas/terrain/settlement/painted/building';
 import { buildFacades, facadePatterns } from '@/lib/utils/canvas/terrain/settlement/painted/facade';
 import { drawGateOblique, drawTowerOblique, drawWallSegmentOblique } from '@/lib/utils/canvas/terrain/settlement/painted/fortif';
-import { drawBoatStanding, drawDecorStanding, drawDockStanding, drawTreeStanding } from '@/lib/utils/canvas/terrain/settlement/painted/props';
+import { drawDecorStanding, drawTreeStanding } from '@/lib/utils/canvas/terrain/settlement/painted/props';
 import { type PaintCtx, polyPath, strokeLine, TAU } from '@/lib/utils/canvas/terrain/settlement/style';
 import { drawTree } from '@/lib/utils/canvas/terrain/settlement/trees';
 import { drawDock } from '@/lib/utils/canvas/terrain/settlement/water-objects';
@@ -57,11 +58,9 @@ export function ghostBounds(g: SettlementGhost): [number, number, number, number
 }
 
 function drawBundle(c: CanvasRenderingContext2D, p: PaintCtx, add: Bundle): void {
-    const like = add as unknown as Settlement;
-
     c.save();
     c.globalAlpha = 0.78;
-    drawGroundItems(p, like);
+    drawGroundItems(p, add);
     c.save();
     c.globalAlpha = 0.25;
     c.fillStyle = '#000';
@@ -89,7 +88,7 @@ function drawBundle(c: CanvasRenderingContext2D, p: PaintCtx, add: Bundle): void
 
     for (const s of add.stalls) drawStall(p, s);
 
-    drawUserFortif(p, like);
+    drawUserFortif(p, add);
 
     for (const t of add.trees) drawTree(p, t);
 
@@ -97,11 +96,9 @@ function drawBundle(c: CanvasRenderingContext2D, p: PaintCtx, add: Bundle): void
 }
 
 function drawBundlePainted(c: CanvasRenderingContext2D, p: PaintCtx, add: Bundle): void {
-    const like = add as unknown as Settlement;
-
     c.save();
     c.globalAlpha = 0.65;
-    drawGroundFlat(p, like, true);
+    drawGroundFlat(p, add, true);
 
     for (const d of add.docks) drawDockStanding(p, d);
 

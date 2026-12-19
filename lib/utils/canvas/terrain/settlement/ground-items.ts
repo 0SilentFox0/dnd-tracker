@@ -6,7 +6,9 @@ import { drawBoat, drawBridge, drawDock } from '@/lib/utils/canvas/terrain/settl
 import type { Settlement } from '@/types/terrain';
 
 /** Everything that lies flat on the ground; props are drawn separately (painted look stands them up). */
-export function drawGroundFlat(p: PaintCtx, s: Settlement, standing = false): void {
+type FlatSource = Pick<Settlement, 'uplazas' | 'ubaileys' | 'uyards' | 'bridges' | 'docks' | 'boats'>;
+
+export function drawGroundFlat(p: PaintCtx, s: FlatSource, standing = false): void {
     const { c, S } = p;
 
     for (const pl of s.uplazas) drawUPlaza(p, pl);
@@ -28,13 +30,13 @@ export function drawGroundFlat(p: PaintCtx, s: Settlement, standing = false): vo
     for (const b of s.boats) drawBoat(p, b);
 }
 
-export function drawGroundItems(p: PaintCtx, s: Settlement): void {
+export function drawGroundItems(p: PaintCtx, s: FlatSource & Pick<Settlement, 'decor'>): void {
     drawGroundFlat(p, s);
 
     for (const d of s.decor) if (d.t !== 'windmill') drawDecorItem(p, d);
 }
 
-export function drawUserFortif(p: PaintCtx, s: Settlement): void {
+export function drawUserFortif(p: PaintCtx, s: Pick<Settlement, 'uwalls' | 'ugates' | 'utowers'>): void {
     for (const w of s.uwalls) drawWallRun(p, w.run);
 
     for (const g of s.ugates) drawGatehouse(p, g);

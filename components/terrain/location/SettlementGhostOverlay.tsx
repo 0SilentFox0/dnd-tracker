@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 
 import { drawSettlementGhost, ghostBounds, type SettlementGhost } from '@/lib/utils/canvas/terrain/settlement/ghost';
 import { STY, styleKey } from '@/lib/utils/canvas/terrain/settlement/style';
@@ -25,7 +25,7 @@ interface Props {
 export function SettlementGhostOverlay({ ghost, tex, style, look, k, scale, reasonLabel }: Props) {
     const ref = useRef<HTMLCanvasElement>(null);
 
-    const bounds = ghost ? ghostBounds(ghost) : null;
+    const bounds = useMemo(() => (ghost ? ghostBounds(ghost) : null), [ghost]);
 
     useEffect(() => {
         const cv = ref.current;
@@ -66,8 +66,7 @@ export function SettlementGhostOverlay({ ghost, tex, style, look, k, scale, reas
             ghost,
             look
         );
-        // eslint-disable-next-line react-hooks/exhaustive-deps -- bounds derive from ghost
-    }, [ghost, tex, style, look, k, scale]);
+    }, [ghost, bounds, tex, style, look, k, scale]);
 
     if (!ghost) return null;
 
@@ -89,7 +88,7 @@ export function SettlementGhostOverlay({ ghost, tex, style, look, k, scale, reas
             {reasonLabel && (
                 <span
                     role="status"
-                    className="absolute origin-top-left whitespace-nowrap rounded-md bg-hud-crimson px-2 py-0.5 text-xs text-hud-crimson-ink"
+                    className="absolute origin-top-left whitespace-nowrap rounded-lg bg-hud-crimson px-2 py-0.5 text-xs text-hud-crimson-ink"
                     style={{
                         left: ghost.at.x * k + 16 / scale,
                         top: ghost.at.y * k + 16 / scale,

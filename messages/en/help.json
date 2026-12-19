@@ -259,7 +259,7 @@
       },
       "s8": {
         "heading": "Settlement maps",
-        "b0": "A map nested in a marker opens in the settlement editor. “Generate settlement” builds roads, plots, roofs, docks and walls for a hamlet up to a capital (pick the type and style, “Another variant” rolls a new seed). Hand edits: the Buildings tool (H) places and drags buildings, Q/W or the wheel rotates, Alt places freely; roads and labels work as on the world map."
+        "b0": "A map nested in a marker opens in the settlement editor. “Generate settlement” builds roads, plots, fields, a river, docks and a wall with towers for a hamlet up to a capital (pick the type, style, size and seed; “Another variant” rolls a new seed). The Look switch toggles the top-down schematic and the painted view without moving anything. Hand edits: pick a building, a group of houses, a wall, a road or a dock in the palette; the ghost shows whether it can be placed (red with a reason), Alt places despite a refusal; the eraser removes by click or radius, and the ground brush paints land and water."
       }
     }
   },

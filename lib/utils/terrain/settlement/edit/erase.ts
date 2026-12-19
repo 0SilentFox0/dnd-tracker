@@ -114,15 +114,13 @@ export function eraseAt(
 
     const gone = (it: Tagged & object) => hit.has(it) || Boolean(it.g && it.u && gs.has(it.g));
 
-    const next: Settlement = { ...s, yards, paths };
+    const pre: Settlement = { ...s, yards, paths };
 
-    const out = next as unknown as Record<string, (Tagged & object)[]>;
+    const listOf = (k: (typeof GROUP_KEYS)[number]) => pre[k] as (Tagged & object)[];
 
-    for (const k of GROUP_KEYS) {
-        const src = out[k];
+    const kept = Object.fromEntries(GROUP_KEYS.filter((k) => listOf(k).some(gone)).map((k) => [k, listOf(k).filter((it) => !gone(it))])) as Partial<Settlement>;
 
-        if (src.some(gone)) out[k] = src.filter((it) => !gone(it));
-    }
+    const next: Settlement = { ...pre, ...kept };
 
     if (treeHit.size || gs.size) {
         const kept = s.trees.filter((t) => !treeHit.has(t) && !(t.g && t.u && gs.has(t.g)));
