@@ -5,8 +5,8 @@ import { STAMP_CATALOG, stampVariants } from '@/lib/constants/terrain/stamps';
 import { refScale } from '@/lib/constants/terrain/world-channels';
 import type { AutoStampEntry } from '@/lib/utils/canvas/terrain/stamp-batch';
 import type { AutoStamp } from '@/lib/utils/terrain/world/auto-stamps';
-import { isMountSymbol, isWmCategory } from '@/lib/utils/terrain/world/painted-pick';
-import type { TerrainStyle } from '@/types/terrain';
+import { DESERT_MOUNT, isMountSymbol, isWmCategory } from '@/lib/utils/terrain/world/painted-pick';
+import type { AtlasTone, TerrainStyle } from '@/types/terrain';
 
 const MOUNT_ANCHOR = 0.9;
 
@@ -18,6 +18,7 @@ export function autoStampEntries(
     size: { w: number; h: number },
     style: TerrainStyle,
     worldScale = 1,
+    tone: AtlasTone = 'inkarnate',
 ): AutoStampEntry[] {
     const rs = refScale(size, worldScale);
 
@@ -30,6 +31,8 @@ export function autoStampEntries(
             if (variants.length === 0 || base === undefined) return [];
 
             // the catalog scale is defined at ×1; sprites shrink by worldScale, carpet stamps by its root (the carpet cell does too)
+            const brown = tone === 'bright' && a.cat === 'wm-mountain-desert';
+
             const shrink = a.f === undefined ? worldScale : Math.sqrt(worldScale);
 
             return [
@@ -41,8 +44,8 @@ export function autoStampEntries(
                     h: 0,
                     k: (base * a.s) / shrink,
                     f: a.f,
-                    tint: a.tint,
-                    grade: a.tint ? (isWmCategory(a.cat) ? WM_GRADE : 1) : undefined,
+                    tint: brown ? [...DESERT_MOUNT.tint] : a.tint,
+                    grade: a.tint ? (brown ? DESERT_MOUNT.grade : isWmCategory(a.cat) ? WM_GRADE : 1) : undefined,
                 },
             ];
         }

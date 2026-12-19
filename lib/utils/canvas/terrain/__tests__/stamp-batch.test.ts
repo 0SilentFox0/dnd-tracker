@@ -216,3 +216,17 @@ describe('hand-placed trees on snow', () => {
         expect(buildStampBatch(scene, [mount], new Map(stampVariants('color', 'pine-snow').map((f) => [f, img] as const)), [], undefined, () => 1).count).toBe(0);
     });
 });
+
+describe('hand-placed mountains on sand', () => {
+    const mount = { id: 'm', t: 'mountain', v: 0, x: 100, y: 100, s: 1, r: 0, f: false } as unknown as import('@/types/terrain').TerrainStamp;
+
+    const bright = { ...scene, mode: 'world', atlasTone: 'bright' } as typeof scene;
+
+    const desertOnly = new Map(stampVariants('color', 'wm-mountain-desert').map((f) => [f, img] as const));
+
+    it('swaps to the brown desert mountain only in the bright tone on sand', () => {
+        expect(buildStampBatch(bright, [mount], desertOnly, [], undefined, undefined, () => 0.9).count).toBe(1);
+        expect(buildStampBatch(bright, [mount], desertOnly, [], undefined, undefined, () => 0.1).count).toBe(0);
+        expect(buildStampBatch({ ...bright, atlasTone: undefined } as typeof scene, [mount], desertOnly, [], undefined, undefined, () => 0.9).count).toBe(0);
+    });
+});

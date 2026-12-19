@@ -5,7 +5,7 @@ import { atlasToneOf, SEA_STAMP_CATEGORIES } from '@/lib/constants/terrain/world
 import { clearAroundSymbols } from '@/lib/utils/canvas/terrain/stamp-clear';
 import { stampGradeOn } from '@/lib/utils/canvas/terrain/stamp-draw';
 import { stampDrawSize } from '@/lib/utils/terrain/stamps';
-import { isMountSymbol, isSettlementSymbol, isTreeSymbol, SETTLEMENT_GRADE, SNOW_LEVEL, snowTreeOf } from '@/lib/utils/terrain/world/painted-pick';
+import { DESERT_LEVEL, DESERT_MOUNT, desertMountOf, isMountSymbol, isSettlementSymbol, isTreeSymbol, SETTLEMENT_GRADE, SNOW_LEVEL, snowTreeOf } from '@/lib/utils/terrain/world/painted-pick';
 import type { TerrainScene, TerrainStamp } from '@/types/terrain';
 
 export const STAMP_STRIDE = 16;
@@ -61,11 +61,26 @@ export function buildStampBatch(
     auto: AutoStampEntry[] = [],
     groundTint?: (x: number, y: number) => [number, number, number] | undefined,
     snowAt?: (x: number, y: number) => number,
+    desertAt?: (x: number, y: number) => number,
 ): StampBatch {
     const style = scene.style;
 
-    const resolved = stamps.map((s) =>
-        stampImage(style, snowAt && isTreeSymbol(s.t) && snowAt(s.x, s.y) > SNOW_LEVEL ? snowTreeOf(s, (c) => stampVariants(style, c)) : s),
+    const tone = atlasToneOf(scene);
+
+    const desertMount = (s: TerrainStamp) =>
+        tone === 'bright' && desertAt && isMountSymbol(s.t) && desertAt(s.x, s.y) > DESERT_LEVEL && !(snowAt && snowAt(s.x, s.y) > SNOW_LEVEL);
+
+    const onSand = stamps.map(desertMount);
+
+    const resolved = stamps.map((s, i) =>
+        stampImage(
+            style,
+            snowAt && isTreeSymbol(s.t) && snowAt(s.x, s.y) > SNOW_LEVEL
+                ? snowTreeOf(s, (c) => stampVariants(style, c))
+                : onSand[i]
+                  ? desertMountOf(s, (c) => stampVariants(style, c))
+                  : s,
+        ),
     );
 
     const names = resolved.map((r) => r?.file ?? null);
@@ -151,7 +166,7 @@ export function buildStampBatch(
 
     const seat = stampGradeOn(scene);
 
-    const tints = atlasTable(atlasToneOf(scene), 'stampTints');
+    const tints = atlasTable(tone, 'stampTints');
 
     stamps.forEach((s, i) => {
         const name = names[i];
@@ -164,6 +179,8 @@ export function buildStampBatch(
 
         const graded = seat && !isSeaStamp(s.t);
 
+        const dm = graded && onSand[i];
+
         const draw = stampDrawSize({ w: e.nw, h: e.nh }, s.s, sceneSize);
 
         items.push({
@@ -174,8 +191,12 @@ export function buildStampBatch(
             h: cells ? cells.rows * cellPx * s.s : draw.h,
             r: s.r,
             f: s.f ? 1 : 0,
-            tint: graded ? (groundTint?.(s.x, s.y) ?? ([...(isMountSymbol(s.t) ? tints.mount : tints.base)] as [number, number, number])) : [0, 0, 0],
-            grade: graded ? (isSettlementSymbol(s.t) ? SETTLEMENT_GRADE : 1) : 0,
+            tint: graded
+                ? dm
+                    ? ([...DESERT_MOUNT.tint] as [number, number, number])
+                    : (groundTint?.(s.x, s.y) ?? ([...(isMountSymbol(s.t) ? tints.mount : tints.base)] as [number, number, number]))
+                : [0, 0, 0],
+            grade: graded ? (isSettlementSymbol(s.t) ? SETTLEMENT_GRADE : dm ? DESERT_MOUNT.grade : 1) : 0,
             hue: graded && style === 'color' && Math.abs(s.hue ?? 0) > STAMP_HUE.min ? (s.hue as number) : 0,
         });
     });
