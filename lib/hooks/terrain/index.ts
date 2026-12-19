@@ -4,6 +4,7 @@ export { type BattleTerrainInitial, useBattleTerrainInitial } from './useBattleT
 export { useBattleTerrainOwned } from './useBattleTerrainOwned';
 export { useEditorKeys } from './useEditorKeys';
 export { useMaterialSwatches } from './useMaterialSwatches';
+export { useStylePreviews } from './useStylePreviews';
 export { useTerrainAnim } from './useTerrainAnim';
 export { useTerrainBake } from './useTerrainBake';
 export {
@@ -15,6 +16,8 @@ export {
     type TerrainPoint,
     type TerrainPointerPhase,
     type TerrainToolDef,
+    TOOL_GROUPS,
+    type ToolGroup,
     useTerrainEditor,
 } from './useTerrainEditor';
 export { useTerrainMasks } from './useTerrainMasks';
