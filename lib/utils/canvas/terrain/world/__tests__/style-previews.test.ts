@@ -53,9 +53,18 @@ describe('stylePreviewScene', () => {
         expect(a.size).toEqual({ w: STYLE_PREVIEW_PX.w * 4, h: STYLE_PREVIEW_PX.h * 4 });
         expect(a.worldScale).toBe(2);
         expect(a.stampLook).toBe('painted');
-        expect(a.stamps).toHaveLength(8);
+        expect(a.stamps).toHaveLength(14);
         expect(a.paths).toHaveLength(1);
         expect(a.labels).toHaveLength(1);
+    });
+
+    it('draws more and smaller symbols as the world scale grows', () => {
+        const small = stylePreviewScene({ ...spec, scale: 1 });
+
+        const large = stylePreviewScene({ ...spec, scale: 4 });
+
+        expect(large.stamps.length).toBeGreaterThan(small.stamps.length);
+        expect(large.stamps[0].s).toBeLessThan(small.stamps[0].s);
     });
 
     it('uses schematic stamps for the schematic look', () => {

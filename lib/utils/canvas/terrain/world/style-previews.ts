@@ -47,13 +47,19 @@ export function stylePreviewScene({ style, look, tone, scale }: StylePreviewSpec
 
     const unit = SCENE_EDGE.w / 12;
 
+    const shrink = Math.sqrt(scale);
+
+    const trees = Array.from({ length: scale }, (_, k) =>
+        TREES.map(([x, y], i): [number, number, number] => [x + 0.07 * k * (i % 2 ? 1 : -1), y + 0.05 * k * (i % 3 ? -1 : 1), i + k * TREES.length])
+    ).flat();
+
     scene.stamps = [
-        ...TREES.map(([x, y], i) => ({
+        ...trees.map(([x, y, v]) => ({
             t: painted ? 'wm-tree-broadleaf' : 'tree',
-            v: i,
+            v,
             x: x * SCENE_EDGE.w,
             y: y * SCENE_EDGE.h,
-            s: unit * 0.5,
+            s: (unit * 0.5) / shrink,
             r: 0,
         })),
         ...MOUNTAINS.map(([x, y], i) => ({
@@ -61,7 +67,7 @@ export function stylePreviewScene({ style, look, tone, scale }: StylePreviewSpec
             v: i,
             x: x * SCENE_EDGE.w,
             y: y * SCENE_EDGE.h,
-            s: unit,
+            s: unit / shrink,
             r: 0,
         })),
     ];

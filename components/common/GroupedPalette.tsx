@@ -9,12 +9,15 @@ interface GroupedPaletteProps<T, G extends string> {
     sections: ItemSection<T, G>[];
     labelOf: (id: G) => string;
     renderItems: (items: T[]) => ReactNode;
+    /** Shown in the header of a collapsed group (e.g. a few mini previews). */
+    renderPreview?: (items: T[]) => ReactNode;
 }
 
 export function GroupedPalette<T, G extends string>({
     sections,
     labelOf,
     renderItems,
+    renderPreview,
 }: GroupedPaletteProps<T, G>) {
     return (
         <div className="space-y-1">
@@ -28,6 +31,7 @@ export function GroupedPalette<T, G extends string>({
                     summary={
                         <>
                             <span>{labelOf(id)}</span>
+                            {!open && renderPreview?.(items)}
                             <span className="text-hud-faint">{items.length}</span>
                         </>
                     }

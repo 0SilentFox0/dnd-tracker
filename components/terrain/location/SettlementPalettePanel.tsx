@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 
 import { PLACE_TOOL_ID } from './settlementTools';
@@ -40,6 +41,17 @@ export function SettlementPalettePanel({ api, tools }: Props) {
         <GroupedPalette
             sections={sections}
             labelOf={(group) => t(`groups.${group}`)}
+            renderPreview={(items) => (
+                <span className="ml-auto flex gap-0.5" aria-hidden>
+                    {items.slice(0, 4).map((id) => {
+                        const src = swatches.get(id);
+
+                        return src ? (
+                            <Image key={id} src={src} alt="" width={20} height={20} unoptimized className="size-5 rounded-sm border border-hud-line object-cover" />
+                        ) : null;
+                    })}
+                </span>
+            )}
             renderItems={(items) => (
                 <SwatchGrid label={t('label')}>
                     {items.map((id) => (

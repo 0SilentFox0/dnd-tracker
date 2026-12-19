@@ -31,6 +31,52 @@ export function cachedSwatches(ids: readonly MaterialId[], style: TerrainStyle, 
     return out;
 }
 
+/** Same texture as the ground it resembles, so linear materials show as a diagonal band over the surroundings. */
+function drawBand(ctx: CanvasRenderingContext2D, source: CanvasImageSource | null, palette: readonly string[], px: number, bank: string): void {
+    ctx.fillStyle = bank;
+    ctx.fillRect(0, 0, px, px);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(px * 0.3, 0);
+    ctx.lineTo(px * 0.75, 0);
+    ctx.lineTo(px * 0.7, px);
+    ctx.lineTo(px * 0.25, px);
+    ctx.closePath();
+    ctx.clip();
+    ctx.fillStyle = palette[0];
+    ctx.fillRect(0, 0, px, px);
+
+    if (source) ctx.drawImage(source, 0, 0, px, px);
+
+    ctx.restore();
+
+    ctx.strokeStyle = palette[2] ?? palette[0];
+    ctx.lineWidth = Math.max(1, px / 48);
+    ctx.beginPath();
+    ctx.moveTo(px * 0.3, 0);
+    ctx.lineTo(px * 0.25, px);
+    ctx.moveTo(px * 0.75, 0);
+    ctx.lineTo(px * 0.7, px);
+    ctx.stroke();
+}
+
+function drawPier(ctx: CanvasRenderingContext2D, px: number): void {
+    const plank = Math.max(2, Math.round(px / 12));
+
+    ctx.fillStyle = '#7a5a36';
+    ctx.fillRect(0, 0, px * 0.28, px);
+    ctx.strokeStyle = '#4a361f';
+    ctx.lineWidth = Math.max(1, px / 64);
+
+    for (let y = 0; y < px; y += plank) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(px * 0.28, y);
+        ctx.stroke();
+    }
+}
+
 // The location renderer paints materials only through masks over a settlement, so its tiles draw the layer texture directly.
 async function renderLocationSwatches(ids: readonly MaterialId[], style: TerrainStyle, px: number): Promise<void> {
     for (const id of ids) {
@@ -51,7 +97,14 @@ async function renderLocationSwatches(ids: readonly MaterialId[], style: Terrain
             ctx.fillStyle = look.palette[0];
             ctx.fillRect(0, 0, px, px);
 
-            if (image) ctx.drawImage(image as CanvasImageSource, 0, 0, px, px);
+            const source = image as CanvasImageSource | null;
+
+            if (id === 'river' || id === 'road-dirt') drawBand(ctx, source, look.palette, px, getMaterial('grass').look[style].palette[0]);
+            else {
+                if (source) ctx.drawImage(source, 0, 0, px, px);
+
+                if (id === 'harbor-water') drawPier(ctx, px);
+            }
 
             cache.set(keyOf(style, id, 'location'), out.toDataURL('image/webp'));
         } catch {
