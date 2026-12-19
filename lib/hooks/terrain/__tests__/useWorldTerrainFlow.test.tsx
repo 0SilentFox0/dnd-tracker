@@ -335,7 +335,7 @@ describe('useWorldTerrainFlow', () => {
             const props = result.current.editorProps;
 
             expect(props?.initialScene.materials).toEqual([...WORLD_CHANNELS]);
-            expect(props?.initialMasks.data).toHaveLength(7);
+            expect(props?.initialMasks.data).toHaveLength(8);
         });
 
         it('opens an old-format stored scene normalized with fresh world masks', async () => {
@@ -361,7 +361,7 @@ describe('useWorldTerrainFlow', () => {
             expect(props?.initialScene.materials).toEqual([...WORLD_CHANNELS]);
             expect(props?.initialScene.style).toBe('ink');
             expect(props?.initialScene.seed).toBe(7);
-            expect(props?.initialMasks.data).toHaveLength(7);
+            expect(props?.initialMasks.data).toHaveLength(8);
         });
 
         it('upgrades an 11-channel scene in place and keeps its masks, padded to seven', async () => {
@@ -388,7 +388,7 @@ describe('useWorldTerrainFlow', () => {
             const props = result.current.editorProps;
 
             expect(props?.initialScene.materials).toEqual([...WORLD_CHANNELS]);
-            expect(props?.initialMasks.data).toHaveLength(7);
+            expect(props?.initialMasks.data).toHaveLength(8);
             expect(props?.initialMasks.data[0][0]).toBe(99);
         });
 

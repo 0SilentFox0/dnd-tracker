@@ -65,6 +65,8 @@ export const ATLAS_CARPET = {
         badlands: { density: 0.1, weights: { boulder: 0.5, rock: 0.5 } },
         grass: { density: 0.03 },
         crystal: { density: 0.15 },
+        necrotic: { density: 0.12, weights: { 'tree-dead': 0.7 } },
+        cave: { density: 0.08, weights: { rock: 0.6, boulder: 0.4 } },
     },
 } as const;
 
@@ -86,6 +88,8 @@ export const ATLAS_PALETTE = {
     forestLight: [0.29, 0.46, 0.14],
     forestFloor: [0.27, 0.28, 0.15],
     steppe: [0.66, 0.6, 0.34],
+    necro: [0.34, 0.36, 0.3],
+    cave: [0.3, 0.3, 0.33],
 } as const;
 
 export const ATLAS_CLOUDS = { lo: 0.2, hi: 0.5, noise: 0.45, scale: 44, alpha: 0.94, shadow: 0.22, shadowDx: 7, shadowDy: 9, rim: 3, rimPx: 3, under: 0.84 } as const;

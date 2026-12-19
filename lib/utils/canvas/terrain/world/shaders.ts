@@ -70,6 +70,7 @@ uniform sampler2D uBiomeB;
 uniform sampler2D uFx;
 uniform sampler2D uWater;
 uniform sampler2D uBiomeC;
+uniform sampler2D uBiomeD;
 uniform sampler2D uRelief0;
 uniform sampler2D tSea;
 uniform highp sampler2DArray uGround;
@@ -106,6 +107,8 @@ void main(){
  float swp=bio(bB.r,px,38.,4.),jun=bio(bB.g,px,44.,6.),sav=bio(bB.b,px,52.,8.),vol=bio(bB.a,px,36.,2.);
  vec4 bC=texture(uBiomeC,vUv);float cry=texture(uFx,vUv).a;
  float bad=bio(bC.r,px,41.,21.),ash=bio(bC.g,px,39.,23.),stp=bio(bC.b,px,47.,25.),gmo=bio(bC.a,px,43.,27.),crs=bio(cry,px,37.,29.);
+ vec4 bD=texture(uBiomeD,vUv);
+ float nec=bio(bD.r,px,45.,31.),cav=bio(bD.g,px,41.,33.);
  float inner=1.-smoothstep(.5,.75,fl4.g+(n-.5)*.3);
  vec4 wt=texture(uWater,vUv);float lgn=texture(uFx,vUv).b;
  float shF=smoothstep(.42,.58,wt.r+(fbm(px/42.+11.)-.5)*.35),dpF=smoothstep(.42,.58,wt.g+(fbm(px/46.+13.)-.5)*.35),icF=smoothstep(.42,.58,wt.b+(fbm(px/40.+15.)-.5)*.35),cuF=smoothstep(.42,.58,wt.a+(fbm(px/44.+17.)-.5)*.35),lgF=smoothstep(.42,.58,lgn+(fbm(px/38.+19.)-.5)*.35);
@@ -113,7 +116,7 @@ void main(){
  float calm=1.-max(dpF,icF);
  vec3 col;
  if(uStyle<.5){
-  if(uLook>.5){col=atlasColor(px,vUv,land,w,wm,dpx,f,shadow,calm,n,snw,des,swp,jun,sav,vol,bad,ash,stp,gmo,crs,fo,mo,inner,icF,cuF,lgF);}else{
+  if(uLook>.5){col=atlasColor(px,vUv,land,w,wm,dpx,f,shadow,calm,n,snw,des,swp,jun,sav,vol,bad,ash,stp,gmo,crs,nec,cav,fo,mo,inner,icF,cuF,lgF);}else{
   vec3 sea=tex2(tSea,px,300.);float sl=lum(sea);
   vec3 deep=vec3(.13,.29,.42),shal=vec3(.33,.58,.64);
   float ft=uTime*(1.-.6*cuF),fz=1.+.5*cuF;float flow=fbm(px/(150.*fz)+vec2(ft*.035,ft*.02))+fbm(px/(70.*fz)-vec2(ft*.05,-ft*.03))*.5;

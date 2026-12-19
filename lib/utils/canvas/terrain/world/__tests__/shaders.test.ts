@@ -19,7 +19,7 @@ describe('world shaders', () => {
         expect(WORLD_FS).toContain('uniform highp sampler2DArray uGround');
         expect(WORLD_FS).not.toContain('tBog');
         expect(WORLD_FS).not.toContain('uniform sampler2D l0');
-        expect(samplers(WORLD_FS)).toBe(9);
+        expect(samplers(WORLD_FS)).toBe(10);
         expect(samplers(WORLD_FS)).toBeLessThanOrEqual(16);
     });
 
@@ -32,9 +32,14 @@ describe('world shaders', () => {
         expect([...at].sort((a, b) => a - b)).toEqual(at);
     });
 
-    it('atlas land tints steppe with PAL_STEPPE, not the dry palette', () => {
+    it('atlas land uses the race tints: steppe, necrotic and cave', () => {
         expect(GLSL_ATLAS).toContain('PAL_STEPPE');
         expect(GLSL_ATLAS).not.toMatch(/PAL_DRY,stp/);
+        expect(GLSL_ATLAS).toContain('PAL_NECRO');
+        expect(GLSL_ATLAS).toContain('PAL_CAVE');
+        expect(GLSL_ATLAS).toContain('nec*.88');
+        expect(GLSL_ATLAS).toContain('cav*.9');
+        expect(WORLD_FS).toContain('uniform sampler2D uBiomeD');
     });
 
     it('keeps volcanic ground at least 0.55 of the grass luminance', () => {
@@ -122,7 +127,7 @@ describe('world shaders atlas look', () => {
 
     it('has no massif region and keeps the mountain mask parameter', () => {
         expect(WORLD_FS).not.toContain('MASSIF_');
-        expect(WORLD_FS).toContain('crs,fo,mo,inner');
+        expect(WORLD_FS).toContain('crs,nec,cav,fo,mo,inner');
     });
 
     it('fx boosts storm and sandstorm over land only in the atlas look', () => {
@@ -181,6 +186,6 @@ describe('oblique relief lift', () => {
         expect(WORLD_FS.slice(at - 120, at)).toContain('if(uLook>.5)');
         expect(WORLD_FS).toContain('texture(uShade,vUv).a');
         expect(WORLD_FS).toContain('float dash=step(.5,fract((px.x+px.y)/7.))*smoothstep(.1,.35,cd)');
-        expect(samplers(WORLD_FS)).toBe(9);
+        expect(samplers(WORLD_FS)).toBe(10);
     });
 });

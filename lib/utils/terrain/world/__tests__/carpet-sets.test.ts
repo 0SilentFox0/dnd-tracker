@@ -14,6 +14,16 @@ const ctx = (kind: CarpetKind, over: Partial<CarpetCtx> = {}, weights: Partial<C
 });
 
 describe('pickCarpetCategory', () => {
+    it('necrotic ground scatters dead trees, caves scatter rocks and boulders', () => {
+        const all = cat('tree', 'tree-dead', 'rock', 'boulder');
+
+        expect(pickCarpetCategory(ctx('necrotic', { roll: 0.1 }), all)).toBe('tree-dead');
+        expect(pickCarpetCategory(ctx('necrotic', { roll: 0.9 }), all)).toBeNull();
+        expect(pickCarpetCategory(ctx('cave', { roll: 0.1 }), all)).toBe('rock');
+        expect(pickCarpetCategory(ctx('cave', { roll: 0.8 }), all)).toBe('boulder');
+        expect(CARPET_CATEGORIES).toEqual(expect.arrayContaining(['tree-dead', 'rock', 'boulder']));
+    });
+
     it('swamp and dead ground do not lose their trees when their own categories are missing', () => {
         expect(pickCarpetCategory(ctx('forest', { roll: 0.1 }, { swamp: 0.9 }), cat('tree'))).toBe('tree');
         expect(pickCarpetCategory(ctx('forest', { roll: 0.8 }, { swamp: 0.9 }), cat('tree'))).toBe('tree');

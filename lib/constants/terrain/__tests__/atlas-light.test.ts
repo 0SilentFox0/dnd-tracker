@@ -35,10 +35,16 @@ describe('atlas light palette', () => {
         expect(STAMP_GRADE.mul).toBeGreaterThanOrEqual(1);
     });
 
-    it('steppe tint sits between grass and dry', () => {
-        expect(atlasDefines()).toContain('#define PAL_STEPPE vec3(');
+    it('race grounds: steppe sits between grass and dry, necrotic and cave are muted and dark', () => {
+        const d = atlasDefines();
+
+        expect(d).toContain('#define PAL_STEPPE vec3(');
+        expect(d).toContain('#define PAL_NECRO vec3(');
+        expect(d).toContain('#define PAL_CAVE vec3(');
         expect(ATLAS_PALETTE.steppe[0]).toBeGreaterThan(ATLAS_PALETTE.grass[0]);
         expect(ATLAS_PALETTE.steppe[0]).toBeLessThan(ATLAS_PALETTE.dry[0]);
+        expect(lum(ATLAS_PALETTE.cave)).toBeLessThan(lum(ATLAS_PALETTE.necro));
+        expect(lum(ATLAS_PALETTE.necro)).toBeLessThan(lum(ATLAS_PALETTE.grass));
     });
 
     it('emits shade defines', () => {

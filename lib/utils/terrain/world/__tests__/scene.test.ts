@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { WORLD_CHANNELS, worldSlot } from '@/lib/constants/terrain/world-channels';
+import { WORLD_CHANNELS, WORLD_MASK_COUNT, worldSlot } from '@/lib/constants/terrain/world-channels';
 import { createMaskSet } from '@/lib/utils/terrain/mask/layers';
 import { emptyScene } from '@/lib/utils/terrain/scene';
 import {
@@ -17,7 +17,7 @@ describe('world scene', () => {
         const s = emptyWorldScene({ w: 4096, h: 2731 }, 'color', 7);
 
         expect(s.materials).toEqual([...WORLD_CHANNELS]);
-        expect(s.materials).toHaveLength(27);
+        expect(s.materials).toHaveLength(29);
         expect(s.mode).toBe('world');
         expect(s.fx).toEqual([]);
         expect(isWorldChannelScene(s)).toBe(true);
@@ -93,12 +93,12 @@ describe('world scene', () => {
 
         const padded = padWorldMasks(set);
 
-        expect(padded.data).toHaveLength(7);
+        expect(padded.data).toHaveLength(8);
         expect(padded.data[0][0]).toBe(7);
         expect(padded.data[5]).toHaveLength(8 * 8 * 4);
     });
 
-    it('upgrades the 16-channel layout in place and pads to 7 masks', () => {
+    it('upgrades the 16-channel layout in place and pads to 8 masks', () => {
         const old = emptyWorldScene({ w: 300, h: 200 }, 'color', 5);
 
         old.materials = old.materials.slice(0, 16);
@@ -107,7 +107,7 @@ describe('world scene', () => {
 
         expect(n.materials).toEqual([...WORLD_CHANNELS]);
         expect(keepsWorldMasks(old)).toBe(true);
-        expect(padWorldMasks(createMaskSet(8, 8, 4)).data).toHaveLength(7);
+        expect(padWorldMasks(createMaskSet(8, 8, 4)).data).toHaveLength(8);
     });
 
     it('returns a channel scene by reference', () => {
@@ -119,12 +119,12 @@ describe('world scene', () => {
     it('sizes the mask set', () => {
         const set = worldMaskSet({ w: 4096, h: 2731 });
 
-        expect(set.data).toHaveLength(7);
+        expect(set.data).toHaveLength(8);
         expect(set.w).toBe(1024);
     });
 
     it('appends hills and cloud to mask 6 and upgrades 21- and 25-channel layouts', () => {
-        expect(WORLD_CHANNELS).toHaveLength(27);
+        expect(WORLD_CHANNELS).toHaveLength(29);
         expect(worldSlot('hills')).toEqual({ mask: 6, channel: 1 });
         expect(worldSlot('cloud')).toEqual({ mask: 6, channel: 2 });
 
@@ -138,8 +138,32 @@ describe('world scene', () => {
 
             const padded = padWorldMasks(createMaskSet(8, 8, n === 25 ? 7 : 6));
 
-            expect(padded.data).toHaveLength(7);
+            expect(padded.data).toHaveLength(8);
             expect(padded.data[6].every((v) => v === 0)).toBe(true);
         }
+    });
+
+    it('appends necrotic and cave after cloud and upgrades the 27-channel layout', () => {
+        expect(WORLD_CHANNELS.slice(25)).toEqual(['hills', 'cloud', 'necrotic', 'cave']);
+        expect(WORLD_MASK_COUNT).toBe(8);
+        expect(worldSlot('necrotic')).toEqual({ mask: 6, channel: 3 });
+        expect(worldSlot('cave')).toEqual({ mask: 7, channel: 0 });
+
+        const old = emptyWorldScene({ w: 300, h: 200 }, 'color', 5);
+
+        old.materials = WORLD_CHANNELS.slice(0, 27) as never;
+        expect(keepsWorldMasks(old)).toBe(true);
+        expect(normalizeWorldScene(old).materials).toEqual([...WORLD_CHANNELS]);
+
+        const legacy = createMaskSet(8, 8, 7);
+
+        legacy.data[6][3] = 99;
+
+        const padded = padWorldMasks(legacy);
+
+        expect(padded.data).toHaveLength(8);
+        expect(padded.data[6][3]).toBe(99);
+        expect(padded.data[7].every((v) => v === 0)).toBe(true);
+        expect(padWorldMasks(padded).data).toHaveLength(8);
     });
 });

@@ -53,7 +53,7 @@ export interface WorldPass {
 export const fxPxScale = (view: { zoom: number }, scene: TerrainScene): number =>
     Math.max(1, 1 / (1.5 * (view.zoom / refScaleOf(scene))));
 
-const BLUR_TARGET_COUNT = 8;
+const BLUR_TARGET_COUNT = 9;
 
 /** Estimated GPU bytes of one world pass for a scene size (RGBA8 everywhere, mips = 4/3); the budget is 160 MB. */
 export function worldPassBytes(size: { w: number; h: number }): number {
@@ -70,7 +70,7 @@ export function worldPassBytes(size: { w: number; h: number }): number {
     return Math.round(ground + mask * (WORLD_MASK_COUNT + BLUR_TARGET_COUNT) + relief.w * relief.h * 4 * 2);
 }
 
-const SAMPLERS = ['uFields', 'uBiomeA', 'uBiomeB', 'uFx', 'uWater', 'uBiomeC', 'uRelief0'] as const;
+const SAMPLERS = ['uFields', 'uBiomeA', 'uBiomeB', 'uFx', 'uWater', 'uBiomeC', 'uBiomeD', 'uRelief0'] as const;
 
 export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexArrayObject): WorldPass | null {
     let baseProg: Program;
@@ -190,6 +190,7 @@ export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexA
             uFx: t.fx,
             uWater: t.water,
             uBiomeC: t.biomeC,
+            uBiomeD: t.biomeD,
             uFx2: t.fx2,
             uRelief0: t.relief0,
         };

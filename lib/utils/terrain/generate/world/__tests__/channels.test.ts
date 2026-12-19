@@ -15,7 +15,7 @@ const forest = readChannel(masks, 'forest');
 describe('world generator channels', () => {
     it('is a channel scene with a plausible land share', () => {
         expect(isWorldChannelScene(scene)).toBe(true);
-        expect(masks.data).toHaveLength(7);
+        expect(masks.data).toHaveLength(8);
 
         const share = land.reduce((s, v) => s + (v > 0.5 ? 1 : 0), 0) / land.length;
 

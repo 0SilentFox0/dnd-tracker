@@ -62,6 +62,10 @@ export function scatterCarpets(
 
     const mount = blur('mount', maskSigma(WORLD_BLUR.mount, set));
 
+    const necrotic = blur('necrotic', maskSigma(WORLD_BLUR.necrotic, set));
+
+    const cave = blur('cave', maskSigma(WORLD_BLUR.cave, set));
+
     const hills = blur('hills', maskSigma(6, set));
 
     const open = (i: number) => Math.max(forest[i], mount[i]);
@@ -90,9 +94,11 @@ export function scatterCarpets(
         { kind: 'desert', field: bg('desert', WORLD_BLUR.desert), ref: 'tree', ...fr, size: ATLAS_CARPET.treeSize, cluster: 0 },
         { kind: 'badlands', field: bg('badlands', WORLD_BLUR.badlands), ref: 'tree', ...fr, size: ATLAS_CARPET.treeSize, cluster: 0 },
         { kind: 'crystal', field: bg('crystal', WORLD_BLUR.crystal), ref: 'tree', ...fr, size: ATLAS_CARPET.treeSize, cluster: 0 },
+        { kind: 'necrotic', field: bg('necrotic', WORLD_BLUR.necrotic), ref: 'tree', ...fr, size: ATLAS_CARPET.treeSize, cluster: 0 },
+        { kind: 'cave', field: bg('cave', WORLD_BLUR.cave), ref: 'tree', ...fr, size: ATLAS_CARPET.treeSize, cluster: 0 },
         {
             kind: 'grass',
-            field: combine(n, (i) => Math.max(0, 1 - Math.max(open(i), snow[i], desert[i]))),
+            field: combine(n, (i) => Math.max(0, 1 - Math.max(open(i), snow[i], desert[i], necrotic[i], cave[i]))),
             ref: 'tree',
             ...fr,
             size: ATLAS_CARPET.treeSize,

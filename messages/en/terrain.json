@@ -303,7 +303,9 @@
         "ash": "Ash",
         "steppe": "Steppe",
         "glowmoss": "Glowmoss",
-        "crystal": "Crystals"
+        "crystal": "Crystals",
+        "necrotic": "Necrotic ground",
+        "cave": "Caves"
       }
     },
     "water": {

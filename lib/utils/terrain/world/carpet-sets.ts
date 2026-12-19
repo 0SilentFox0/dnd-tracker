@@ -3,7 +3,7 @@ import { type BiomeSample } from './stamp-grade';
 
 import { ATLAS_CARPET } from '@/lib/constants/terrain/atlas';
 
-export type CarpetKind = 'forest' | 'mount' | 'hills' | 'snow' | 'desert' | 'badlands' | 'grass' | 'crystal';
+export type CarpetKind = 'forest' | 'mount' | 'hills' | 'snow' | 'desert' | 'badlands' | 'grass' | 'crystal' | 'necrotic' | 'cave';
 
 export interface CarpetCtx {
     kind: CarpetKind;
@@ -67,6 +67,8 @@ export const CARPET_SETS: Record<CarpetKind, { density: number; pick: (c: Carpet
     badlands: { density: SETS.badlands.density, pick: () => entries(SETS.badlands.weights) },
     grass: { density: SETS.grass.density, pick: () => [['bush', 1]] },
     crystal: { density: SETS.crystal.density, pick: () => [['crystal', 1]] },
+    necrotic: { density: SETS.necrotic.density, pick: () => entries(SETS.necrotic.weights) },
+    cave: { density: SETS.cave.density, pick: () => entries(SETS.cave.weights) },
 };
 
 function resolve(catalog: Catalog, cat: string): string | null {

@@ -3,8 +3,8 @@ import { z } from 'zod';
 import { WORLD_MAP_MAX_EDGE_PX } from '@/lib/constants/world';
 
 export const TERRAIN_LIMITS = {
-    materials: 28,
-    masks: 7,
+    materials: 32,
+    masks: 8,
     nonWorldMaterials: 16,
     nonWorldMasks: 4,
     stamps: 20000,

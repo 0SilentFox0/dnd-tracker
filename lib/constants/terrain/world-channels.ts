@@ -28,14 +28,16 @@ export const WORLD_CHANNELS = [
     'arcane',
     'hills',
     'cloud',
+    'necrotic',
+    'cave',
 ] as const;
 
 /** Channel counts of layouts saved before channels were appended (prefixes of WORLD_CHANNELS). */
-export const LEGACY_WORLD_CHANNEL_COUNTS = [11, 16, 21, 25] as const;
+export const LEGACY_WORLD_CHANNEL_COUNTS = [11, 16, 21, 25, 27] as const;
 
 export type WorldChannel = (typeof WORLD_CHANNELS)[number];
 
-export const WORLD_MASK_COUNT = 7;
+export const WORLD_MASK_COUNT = 8;
 
 export const worldSlot = (c: WorldChannel) => {
     const i = WORLD_CHANNELS.indexOf(c);
@@ -80,6 +82,8 @@ export const GROUND_CHANNELS = [
     'steppe',
     'glowmoss',
     'crystal',
+    'necrotic',
+    'cave',
 ] as const;
 
 export const WATER_CHANNELS = ['shallow', 'deep', 'ice', 'cursed', 'lagoon'] as const;
@@ -125,6 +129,8 @@ export const WORLD_BLUR = {
     arcane: 8,
     hills: 6,
     cloud: 12,
+    necrotic: 5,
+    cave: 5,
 } as const;
 
 /** Texture files by role; every ground texture is also a layer of the `uGround` array (see WORLD_GROUND_LAYERS). */
@@ -152,6 +158,7 @@ export const WORLD_GROUND_LAYERS = [
     'crystal-floor-2',
     'crystal-floor-3',
     'volcanic-rock-1',
+    'dungeon-dark-stone-1',
 ] as const;
 
 export const GROUND_LAYER_EDGE = 512;

@@ -57,10 +57,12 @@ export const GLSL_ATLAS = `
 ${GLSL_ATLAS_GRADE}
 ${GLSL_ATLAS_WATER}
 ${GLSL_ATLAS_CLOUDS}
-vec3 atlasLand(vec2 px,float ht,float dpx,vec4 sd,float f,float n,float snw,float des,float swp,float jun,float sav,float vol,float bad,float ash,float stp,float gmo,float crs,float fo,float mo,float inner){
+vec3 atlasLand(vec2 px,float ht,float dpx,vec4 sd,float f,float n,float snw,float des,float swp,float jun,float sav,float vol,float bad,float ash,float stp,float gmo,float crs,float nec,float cav,float fo,float mo,float inner){
  float lg=lum(tex2a(0.,px,210.)),ld=lum(tex2a(2.,px,240.)),lw=lum(tex2a(5.,px,200.));
  float dryM=max(max(des,sav),max(stp,bad)),wetM=max(jun,swp);
  float tl=mix(mix(lg,lw,wetM),ld,dryM);
+ tl=mix(tl,lum(tex2a(10.,px,230.)),nec);
+ tl=mix(tl,lum(tex2a(18.,px,200.)),cav);
  vec3 gr=mix(PAL_GRASS,PAL_FOREST_LIGHT,smoothstep(.4,.7,n)*.25);
  gr=mix(gr,mix(PAL_DRY,PAL_GRASS,.3),sav*.88);
  gr=mix(gr,PAL_STEPPE,stp*.85);
@@ -72,6 +74,8 @@ vec3 atlasLand(vec2 px,float ht,float dpx,vec4 sd,float f,float n,float snw,floa
  gr=mix(gr,PAL_ROCK*.85,vol*.9);
  gr=mix(gr,mix(PAL_FOREST_DARK,PAL_SEA_SHALLOW,.4),gmo*.9);
  gr=mix(gr,mix(PAL_ROCK,PAL_SNOW,.4),crs*.9);
+ gr=mix(gr,PAL_NECRO,nec*.88);
+ gr=mix(gr,PAL_CAVE*.8,cav*.9);
  gr=mix(gr,PAL_SNOW,snw*BIOME_MIX_SNOW);
  gr=mix(gr,PAL_FOREST_FLOOR,fo*BIOME_MIX_FOREST_FLOOR);
  gr*=(tl-.35)*2.2+.97;
@@ -90,7 +94,7 @@ vec3 atlasLand(vec2 px,float ht,float dpx,vec4 sd,float f,float n,float snw,floa
  gr*=mix(SHADE_LO,SHADE_HI,sd.r)*(1.-SHADE_CAST*(1.-sd.g))*(1.-SHADE_CAVITY*occ);
  return gr;
 }
-vec3 atlasColor(vec2 px,vec2 vUv,float land,float w,float wm,float dpx,float f,float shadow,float calm,float n,float snw,float des,float swp,float jun,float sav,float vol,float bad,float ash,float stp,float gmo,float crs,float fo,float mo,float inner,float icF,float cuF,float lgF){
+vec3 atlasColor(vec2 px,vec2 vUv,float land,float w,float wm,float dpx,float f,float shadow,float calm,float n,float snw,float des,float swp,float jun,float sav,float vol,float bad,float ash,float stp,float gmo,float crs,float nec,float cav,float fo,float mo,float inner,float icF,float cuF,float lgF){
  vec4 sd=vec4(.67,1.,.5,0.);
  float ht=.12;
  if(uRelief>.5){
@@ -100,7 +104,7 @@ vec3 atlasColor(vec2 px,vec2 vUv,float land,float w,float wm,float dpx,float f,f
   vec4 t=floor(texture(uHeight,vUv)*255.+.5);
   ht=(t.r*256.+t.g)/65535.*2.;
  }
- vec3 col=mix(atlasWater(px,w,wm,dpx,land,shadow,calm,icF,cuF,lgF),atlasLand(px,ht,dpx,sd,f,n,snw,des,swp,jun,sav,vol,bad,ash,stp,gmo,crs,fo,mo,inner),land);
+ vec3 col=mix(atlasWater(px,w,wm,dpx,land,shadow,calm,icF,cuF,lgF),atlasLand(px,ht,dpx,sd,f,n,snw,des,swp,jun,sav,vol,bad,ash,stp,gmo,crs,nec,cav,fo,mo,inner),land);
  col=mix(col,PAL_COAST_INK,COAST_INK*(1.-smoothstep(0.,COAST_INK_PX,dpx)));
  col*=1.-SHADE_EDGE*land*(1.-smoothstep(.5,3.,dpx));
  col*=1.-mix(.15,SHADE_VIGNETTE,land)*smoothstep(.3,.8,length(vUv-.5));

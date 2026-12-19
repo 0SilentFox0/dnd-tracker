@@ -19,7 +19,7 @@ describe('world generator determinism', () => {
         const { scene, masks } = generateWorld({ seed: 3, size, style: 'ink' });
 
         expect(isWorldChannelScene(scene)).toBe(true);
-        expect(masks.data).toHaveLength(7);
+        expect(masks.data).toHaveLength(8);
         expect(Math.abs(masks.w / masks.h - size.w / size.h)).toBeLessThan(0.01);
     });
 

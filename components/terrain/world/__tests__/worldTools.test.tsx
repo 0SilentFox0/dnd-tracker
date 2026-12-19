@@ -104,7 +104,7 @@ describe('world ground tool', () => {
 });
 
 describe('world ground tool: new grounds', () => {
-    it.each(['badlands', 'ash', 'steppe', 'glowmoss', 'crystal'] as const)('%s paints over land only and grass erases it', (ground) => {
+    it.each(['badlands', 'ash', 'steppe', 'glowmoss', 'crystal', 'necrotic', 'cave'] as const)('%s paints over land only and grass erases it', (ground) => {
         const sea = setup(createWorldGroundTool, { ground });
 
         sea.click(700, 700);

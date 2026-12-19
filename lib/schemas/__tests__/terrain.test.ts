@@ -12,11 +12,11 @@ describe('terrainSceneSchema', () => {
         expect(ok(world())).toBe(true);
     });
 
-    it('rejects 29 materials and accepts 28 in a world scene', () => {
+    it('rejects 33 materials and accepts 32 in a world scene', () => {
         const mk = (n: number) => Array.from({ length: n }, (_, i) => `m${i}`);
 
-        expect(ok({ ...world(), materials: mk(29) })).toBe(false);
-        expect(ok({ ...world(), materials: mk(28) })).toBe(true);
+        expect(ok({ ...world(), materials: mk(33) })).toBe(false);
+        expect(ok({ ...world(), materials: mk(32) })).toBe(true);
     });
 
     it('keeps the 16 material / 4 mask limits for location and battle scenes', () => {
@@ -29,11 +29,11 @@ describe('terrainSceneSchema', () => {
         expect(ok({ ...loc, masks: ['a', 'b', 'c', 'd', 'e'] })).toBe(false);
     });
 
-    it('accepts 7 masks and rejects 8 in a world scene', () => {
+    it('accepts 8 masks and rejects 9 in a world scene', () => {
         const mk = (n: number) => Array.from({ length: n }, () => 'a');
 
-        expect(ok({ ...world(), masks: mk(7) })).toBe(true);
-        expect(ok({ ...world(), masks: mk(8) })).toBe(false);
+        expect(ok({ ...world(), masks: mk(8) })).toBe(true);
+        expect(ok({ ...world(), masks: mk(9) })).toBe(false);
     });
 
     it('rejects duplicate materials', () => {

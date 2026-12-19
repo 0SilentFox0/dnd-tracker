@@ -26,7 +26,8 @@ describe('ground array', () => {
 
         expect(GROUND_LAYER_EDGE).toBe(512);
         expect(texStorage3D).toHaveBeenCalledWith(1, 10, 6, 512, 512, WORLD_GROUND_LAYERS.length);
-        expect(WORLD_GROUND_LAYERS.length).toBe(18);
+        expect(WORLD_GROUND_LAYERS.length).toBe(19);
+        expect(WORLD_GROUND_LAYERS.indexOf('dungeon-dark-stone-1')).toBe(18);
     });
 
     it('keeps the world pass within the GPU budget at 4096x2731', () => {
