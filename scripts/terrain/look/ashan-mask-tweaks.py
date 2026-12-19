@@ -116,7 +116,12 @@ plain = np.array(Image.fromarray((plain * 255).astype(np.uint8)).filter(ImageFil
 m6[..., 1] = np.maximum(m6[..., 1], (np.clip((blob - 0.3) * 2.2, 0, 0.75) * plain * 255 * grown).astype(np.uint8))
 Image.fromarray(m6).save(f'{dst}/m6.png')
 yy = np.arange(h)[:, None] / h
-band = np.interp(yy, [0, 0.1, 0.2, 0.36], [0.85, 0.8, 0.45, 0]) * np.ones((1, w))  # smooth ramp: bright sets the field's dither to 0
+s_t = 1 - np.clip((yy - 0.08) / 0.34, 0, 1)  # target shallow share, smootherstep from the north to y=.42
+s_t = s_t ** 3 * (s_t * (s_t * 6 - 15) + 10)
+sm = lambda x: x * x * (3 - 2 * x)
+wg = np.linspace(0, 0.7, 2001)
+sg = sm(wg / 0.7) ** 1.4  # the shader's shallow = pow(smoothstep(0, .7, w), 1.4); invert it
+band = np.interp(s_t.ravel(), sg, wg).reshape(s_t.shape) * np.ones((1, w))  # smooth ramp: bright sets the field's dither to 0
 m2[..., 3] = np.maximum(m2[..., 3], (band * 255 * (~grown)).astype(np.uint8))
 Image.fromarray(m0).save(f'{dst}/m0.png')
 Image.fromarray(m2).save(f'{dst}/m2.png')
