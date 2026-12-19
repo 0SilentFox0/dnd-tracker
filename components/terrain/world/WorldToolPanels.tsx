@@ -23,6 +23,8 @@ import type { StampLook, TerrainStyle } from '@/types/terrain';
 
 const GROUND_IDS = ['grass', ...GROUND_CHANNELS] as const;
 
+const PAINTED_ONLY_GROUNDS: readonly string[] = ['necrotic', 'cave'];
+
 const STYLES: TerrainStyle[] = ['color', 'ink'];
 
 const LOOKS: StampLook[] = ['painted', 'schematic'];
@@ -52,6 +54,8 @@ export function WorldToolPanels({ api, ...base }: Omit<PanelProps, 'sceneSize'> 
 
     const look = stampLookOf(api.scene);
 
+    const paintedLook = style === 'color' && look === 'painted';
+
     const swatches = useWorldSwatches(TOOL_SWATCHES[api.tool] ?? [], style, scale, look);
 
     const tool = (() => {
@@ -74,7 +78,7 @@ export function WorldToolPanels({ api, ...base }: Omit<PanelProps, 'sceneSize'> 
                     <>
                         <SwatchPicker
                             label={t('ground.label')}
-                            options={GROUND_IDS.map((id) => ({ id, name: t(`ground.names.${id}`) }))}
+                            options={GROUND_IDS.filter((id) => paintedLook || !PAINTED_ONLY_GROUNDS.includes(id)).map((id) => ({ id, name: t(`ground.names.${id}`) }))}
                             value={state.ground}
                             onSelect={(ground) => onChange({ ground })}
                             swatches={swatches}

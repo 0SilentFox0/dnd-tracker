@@ -30,8 +30,6 @@ const base = (landShare: number, mountainous = false) => {
 
     return {
         grid,
-        heights: new Float32Array(grid.w * grid.h),
-        moisture: new Float32Array(grid.w * grid.h),
         rivers: new Uint8Array(grid.w * grid.h),
         size,
         style: 'color' as const,
@@ -88,6 +86,22 @@ describe('placeSettlements', () => {
         for (let i = 0; i < mains.length; i++) {
             for (let j = i + 1; j < mains.length; j++) {
                 expect(Math.hypot(mains[i].x - mains[j].x, mains[i].y - mains[j].y)).toBeGreaterThanOrEqual(min);
+            }
+        }
+    });
+
+    it('keeps satellites and existing stamps apart too', () => {
+        const volcano = { x: size.w / 4, y: size.h / 2 };
+
+        const stamps = placeSettlements({ ...base(1), existing: [volcano] });
+
+        const min = ((SETTLEMENTS.minDistRef * size.w) / WORLD_REF_EDGE) * SETTLEMENTS.satelliteScale * 0.999;
+
+        for (const s of stamps) expect(Math.hypot(s.x - volcano.x, s.y - volcano.y)).toBeGreaterThanOrEqual(min);
+
+        for (let i = 0; i < stamps.length; i++) {
+            for (let j = i + 1; j < stamps.length; j++) {
+                expect(Math.hypot(stamps[i].x - stamps[j].x, stamps[i].y - stamps[j].y)).toBeGreaterThanOrEqual(min);
             }
         }
     });

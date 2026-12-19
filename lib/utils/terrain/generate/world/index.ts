@@ -279,7 +279,7 @@ export function generateWorldDetail({ seed, size, style, params, extra }: Args):
         for (const river of rivers) for (const c of river.cells) riverCells[c] = 1;
 
         scene.stamps.push(
-            ...placeSettlements({ grid, heights, moisture, rivers: riverCells, size, style, seed, worldScale, masks }),
+            ...placeSettlements({ grid, rivers: riverCells, size, style, seed, worldScale, masks, existing: scene.stamps }),
         );
     }
 

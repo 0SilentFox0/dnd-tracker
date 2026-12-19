@@ -29,4 +29,18 @@ describe('world generator stamps from the real catalog', () => {
             }
         }
     });
+
+    it('keeps the footprint gap between all stamps with settlements on', () => {
+        const { stamps } = generateWorld({ seed: 11, size, style: 'color' }).scene;
+
+        const gap = 0.6 * Math.min(...Object.values(STAMP_CATALOG.color).map((c) => c.footprint)) * size.w * 0.99;
+
+        for (let i = 0; i < stamps.length; i++) {
+            for (let j = i + 1; j < stamps.length; j++) {
+                const d = Math.hypot(stamps[i].x - stamps[j].x, stamps[i].y - stamps[j].y);
+
+                if (d < gap) throw new Error(`stamps ${i}/${j} closer than ${gap}`);
+            }
+        }
+    });
 });

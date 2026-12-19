@@ -37,6 +37,8 @@ const setup = (tool: string, onChange = vi.fn(), patch: Record<string, unknown> 
 };
 
 describe('WorldToolPanels swatches', () => {
+    afterEach(cleanup);
+
     it('ground tiles show an image and a label each, selection reports the id', () => {
         const onChange = setup('world-ground');
 
@@ -52,6 +54,17 @@ describe('WorldToolPanels swatches', () => {
         fireEvent.click(screen.getByRole('button', { name: 'terrain.world.ground.names.snow' }));
 
         expect(onChange).toHaveBeenCalledWith({ ground: 'snow' });
+    });
+
+    it.each([
+        ['schematic look', { stampLook: 'schematic' }],
+        ['ink style', { style: 'ink' }],
+    ])('hides the painted-only grounds on %s', (_n, patch) => {
+        setup('world-ground', vi.fn(), patch);
+
+        expect(screen.queryByAltText('terrain.world.ground.names.necrotic')).toBeNull();
+        expect(screen.queryByAltText('terrain.world.ground.names.cave')).toBeNull();
+        expect(screen.getByAltText('terrain.world.ground.names.crystal')).toBeTruthy();
     });
 
     it('water tiles render with labels', () => {

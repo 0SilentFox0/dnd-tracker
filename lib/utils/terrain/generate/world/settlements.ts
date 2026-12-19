@@ -28,14 +28,13 @@ const SATELLITE_KIND = 'village';
 
 interface Input {
     grid: Grid;
-    heights: Float32Array;
-    moisture: Float32Array;
     rivers: Uint8Array | Float32Array;
     size: { w: number; h: number };
     style: TerrainStyle;
     seed: number;
     worldScale: number;
     masks: MaskSet;
+    existing?: ReadonlyArray<{ x: number; y: number }>;
 }
 
 const channelAt = (masks: MaskSet, size: Input['size'], channel: 'mount' | 'snow', x: number, y: number): number => {
@@ -107,19 +106,31 @@ export function placeSettlements(input: Input): TerrainStamp[] {
 
     const buckets = new Map<number, Array<{ x: number; y: number }>>();
 
-    const crowded = (x: number, y: number): boolean => {
+    const crowded = (x: number, y: number, radius: number): boolean => {
         const cx = Math.floor(x / cell);
 
         const cy = Math.floor(y / cell);
 
         for (let gy = cy - 1; gy <= cy + 1; gy++) {
             for (let gx = cx - 1; gx <= cx + 1; gx++) {
-                for (const p of buckets.get(gy * cols + gx) ?? []) if (Math.hypot(p.x - x, p.y - y) < minDist) return true;
+                for (const p of buckets.get(gy * cols + gx) ?? []) if (Math.hypot(p.x - x, p.y - y) < radius) return true;
             }
         }
 
         return false;
     };
+
+    const occupy = (x: number, y: number) => {
+        const key = Math.floor(y / cell) * cols + Math.floor(x / cell);
+
+        const bucket = buckets.get(key) ?? [];
+
+        bucket.push({ x, y });
+
+        buckets.set(key, bucket);
+    };
+
+    for (const e of input.existing ?? []) occupy(e.x, e.y);
 
     const riverAt = (x: number, y: number): boolean => {
         const gx = clamp(Math.floor((x / size.w) * input.grid.w), 0, input.grid.w - 1);
@@ -148,15 +159,9 @@ export function placeSettlements(input: Input): TerrainStamp[] {
 
         const type = pickKind();
 
-        if (!usable(x, y) || crowded(x, y)) continue;
+        if (!usable(x, y) || crowded(x, y, minDist)) continue;
 
-        const key = Math.floor(y / cell) * cols + Math.floor(x / cell);
-
-        const bucket = buckets.get(key) ?? [];
-
-        bucket.push({ x, y });
-
-        buckets.set(key, bucket);
+        occupy(x, y);
 
         mains++;
 
@@ -179,7 +184,11 @@ export function placeSettlements(input: Input): TerrainStamp[] {
 
             const sy = y + Math.sin(angle) * dist;
 
-            if (usable(sx, sy)) out.push({ t: satType, v: variantOf(satType), x: sx, y: sy, s: SETTLEMENTS.satelliteScale * sizeOf(satType), r: 0 });
+            if (!usable(sx, sy) || crowded(sx, sy, minDist * SETTLEMENTS.satelliteScale)) continue;
+
+            occupy(sx, sy);
+
+            out.push({ t: satType, v: variantOf(satType), x: sx, y: sy, s: SETTLEMENTS.satelliteScale * sizeOf(satType), r: 0 });
         }
     }
 
