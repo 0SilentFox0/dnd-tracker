@@ -13,9 +13,30 @@ STAMP_REF = 2048  # drawn width = image width * s * long edge / STAMP_REF
 LABEL_SPACING = {'region': 0.06, 'area': 0.04, 'sea': 0.06, 'city': 0.02}
 
 
-def stamp(cat, e, widths, sizes, cats):
-    n = len(cats[cat]['variants'])
-    v = e.get('v', 0) % n
+PAPER_OPAQUE = 0.75
+
+
+def opaque_share(path):
+    a = Image.open(path).convert('RGBA').getchannel('A')
+    h = a.histogram()
+    return sum(h[201:]) / sum(h)
+
+
+def check_variant(cat, v, styles, public=PUBLIC):
+    for style, cats in styles.items():
+        if cat not in cats:
+            raise ValueError(f'{cat}: missing in {style} manifest')
+        n = len(cats[cat]['variants'])
+        if v >= n:
+            raise ValueError(f'{cat}: variant {v} out of range ({style} has {n})')
+        if style == 'ink':
+            share = opaque_share(os.path.join(public, cats[cat]['variants'][v].lstrip('/')))
+            if share > PAPER_OPAQUE:
+                raise ValueError(f'{cat}[{v}]: ink variant is a paper rectangle ({share:.0%} opaque)')
+
+
+def stamp(cat, e, widths, sizes):
+    v = e.get('v', 0)
     iw = widths[(cat, v)]
     s = e['s'] * K / (iw * SCENE_W / STAMP_REF)
     ih = sizes[(cat, v)] / iw
@@ -33,13 +54,16 @@ def river(r):
 
 
 def build(layout, out, ref, overlay):
-    cats = json.load(open(MANIFEST))['styles']['color']
+    styles = json.load(open(MANIFEST))['styles']
+    cats = styles['color']
+    for e in layout['cities'] + layout['mountains']:
+        check_variant(e['t'], e.get('v', 0), styles)
     widths, sizes = {}, {}
     for c in {e['t'] for e in layout['cities'] + layout['mountains']}:
         for v in range(len(cats[c]['variants'])):
             im = Image.open(os.path.join(PUBLIC, cats[c]['variants'][v].lstrip('/')))
             widths[(c, v)], sizes[(c, v)] = im.size
-    stamps = [stamp(e['t'], e, widths, sizes, cats) for e in layout['cities'] + layout['mountains']]
+    stamps = [stamp(e['t'], e, widths, sizes) for e in layout['cities'] + layout['mountains']]
     labels = []
     for l in layout['labels']:
         size = round(l['size'] * SCENE_W)
