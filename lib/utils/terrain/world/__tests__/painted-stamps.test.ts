@@ -39,14 +39,14 @@ describe('scatterAutoStamps painted', () => {
         expect(scatterAutoStamps(land(['forest']), size, 3, 'color').every((s) => s.cat === undefined)).toBe(true);
     });
 
-    it('snow turns forests into pine-snow and mountains into mountain-snow', () => {
-        expect(cats(land(['forest'], ['snow']))).toEqual(new Set(['pine-snow']));
-        expect(cats(land(['mount', 230], ['snow']))).toEqual(new Set(['mountain-snow']));
+    it('snow turns forests into wm-tree-conifer-snow and mountains into wm-mountain-snow', () => {
+        expect(cats(land(['forest'], ['snow']))).toEqual(new Set(['wm-tree-conifer-snow']));
+        expect(cats(land(['mount', 230], ['snow']))).toEqual(new Set(['wm-mountain-snow']));
     });
 
     it('ash and badlands give dead trees', () => {
-        expect(cats(land(['forest'], ['ash']))).toEqual(new Set(['tree-dead']));
-        expect(cats(land(['forest'], ['badlands']))).toEqual(new Set(['tree-dead']));
+        expect(cats(land(['forest'], ['ash']))).toEqual(new Set(['wm-tree-dead']));
+        expect(cats(land(['forest'], ['badlands']))).toEqual(new Set(['wm-tree-dead']));
     });
 
     it('solid mountains give no ranges; hills come from the hills mask', () => {
@@ -54,7 +54,7 @@ describe('scatterAutoStamps painted', () => {
 
         expect(solid.length).toBeGreaterThan(0);
         expect(solid.some((s) => s.cat === 'mountain-range')).toBe(false);
-        expect(cats(land(['hills'])).has('hill')).toBe(true);
+        expect(cats(land(['hills'])).has('wm-hill')).toBe(true);
         expect(cats(land(['hills'])).has('mountain')).toBe(false);
     });
 

@@ -122,6 +122,7 @@ import type { StampCatalogData } from '@/lib/constants/terrain/types';
 
 const v = (dir: string, names: string): string[] => names.split(' ').map((n) => \`\${dir}/\${n}.webp\`);
 
+// prettier-ignore
 export const STAMP_DATA: StampCatalogData = {
 ${styles}
 };

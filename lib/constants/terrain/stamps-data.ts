@@ -4,1164 +4,169 @@ import type { StampCatalogData } from '@/lib/constants/terrain/types';
 const v = (dir: string, names: string): string[] =>
     names.split(' ').map((n) => `${dir}/${n}.webp`);
 
+// prettier-ignore
 export const STAMP_DATA: StampCatalogData = {
-    color: {
-        barrel: {
-            variants: v(
-                '/assets/terrain/stamps/color/barrel',
-                '00 01 02 03 04 05 06 07 08 09'
-            ),
-            baseScale: 0.387,
-            footprint: 0.0367,
-        },
-        boulder: {
-            variants: v(
-                '/assets/terrain/stamps/color/boulder',
-                '00 01 02 03 04 05'
-            ),
-            baseScale: 0.399,
-            footprint: 0.0409,
-        },
-        bridge: {
-            variants: v('/assets/terrain/stamps/color/bridge', '00 01 02 03'),
-            baseScale: 0.163,
-            footprint: 0.0182,
-        },
-        bush: {
-            variants: v(
-                '/assets/terrain/stamps/color/bush',
-                '00 01 02 03 04 05'
-            ),
-            baseScale: 0.079,
-            footprint: 0.0082,
-        },
-        'bush-top': {
-            variants: v(
-                '/assets/terrain/stamps/color/bush-top',
-                '00 01 02 03 04'
-            ),
-            baseScale: 0.457,
-            footprint: 0.0409,
-        },
-        cactus: {
-            variants: v(
-                '/assets/terrain/stamps/color/cactus',
-                '00 01 02 03 04 05'
-            ),
-            baseScale: 0.166,
-            footprint: 0.01,
-        },
-        camp: {
-            variants: v(
-                '/assets/terrain/stamps/color/camp',
-                '00 01 02 03 04 05'
-            ),
-            baseScale: 0.194,
-            footprint: 0.0221,
-        },
-        castle: {
-            variants: v(
-                '/assets/terrain/stamps/color/castle',
-                '00 01 04 05 06 07 08'
-            ),
-            baseScale: 0.294,
-            footprint: 0.0281,
-        },
-        city: {
-            variants: v(
-                '/assets/terrain/stamps/color/city',
-                '00 01 02 03 04 05 06 07 08 09 10 11 12'
-            ),
-            baseScale: 0.336,
-            footprint: 0.0369,
-        },
-        cliff: {
-            variants: v('/assets/terrain/stamps/color/cliff', '00 01 02 03'),
-            baseScale: 0.292,
-            footprint: 0.0318,
-        },
-        crate: {
-            variants: v('/assets/terrain/stamps/color/crate', '00 01 02 03 04'),
-            baseScale: 0.426,
-            footprint: 0.0363,
-        },
-        crater: {
-            variants: v(
-                '/assets/terrain/stamps/color/crater',
-                '00 01 02 03 04 05 06'
-            ),
-            baseScale: 0.307,
-            footprint: 0.0349,
-        },
-        crystal: {
-            variants: v('/assets/terrain/stamps/color/crystal', '00 01 02 03'),
-            baseScale: 0.132,
-            footprint: 0.01,
-        },
-        dock: {
-            variants: v('/assets/terrain/stamps/color/dock', '00 01 02 03'),
-            baseScale: 0.165,
-            footprint: 0.0182,
-        },
-        dune: {
-            variants: v(
-                '/assets/terrain/stamps/color/dune',
-                '00 01 02 03 04 05'
-            ),
-            baseScale: 0.241,
-            footprint: 0.0272,
-        },
-        'farm-field': {
-            variants: v(
-                '/assets/terrain/stamps/color/farm-field',
-                '00 01 02 03 04 05 06 07'
-            ),
-            baseScale: 0.227,
-            footprint: 0.0246,
-        },
-        hill: {
-            variants: v(
-                '/assets/terrain/stamps/color/hill',
-                '00 01 02 03 04 05 06 07 08 09 10 11 12'
-            ),
-            baseScale: 0.312,
-            footprint: 0.0352,
-        },
-        ice: {
-            variants: v('/assets/terrain/stamps/color/ice', '00 01 02 03'),
-            baseScale: 0.245,
-            footprint: 0.0204,
-        },
-        'jungle-tree': {
-            variants: v(
-                '/assets/terrain/stamps/color/jungle-tree',
-                '00 01 02 03 04 05'
-            ),
-            baseScale: 0.194,
-            footprint: 0.015,
-        },
-        lighthouse: {
-            variants: v(
-                '/assets/terrain/stamps/color/lighthouse',
-                '00 01 02 03'
-            ),
-            baseScale: 0.199,
-            footprint: 0.0153,
-        },
-        log: {
-            variants: v('/assets/terrain/stamps/color/log', '00 01 02 03 04'),
-            baseScale: 0.396,
-            footprint: 0.0409,
-        },
-        mountain: {
-            variants: v(
-                '/assets/terrain/stamps/color/mountain',
-                '00 01 02 03 04 05 06 07 08'
-            ),
-            baseScale: 0.44,
-            footprint: 0.0483,
-        },
-        'mountain-range': {
-            variants: v(
-                '/assets/terrain/stamps/color/mountain-range',
-                '00 01 02 03 04 05 06 07'
-            ),
-            baseScale: 0.664,
-            footprint: 0.0747,
-        },
-        'mountain-snow': {
-            variants: v(
-                '/assets/terrain/stamps/color/mountain-snow',
-                '00 01 02 03 04 05 06 07 08'
-            ),
-            baseScale: 0.43,
-            footprint: 0.0483,
-        },
-        palm: {
-            variants: v(
-                '/assets/terrain/stamps/color/palm',
-                '00 01 02 03 04 05 06 07'
-            ),
-            baseScale: 0.405,
-            footprint: 0.0149,
-        },
-        pine: {
-            variants: v(
-                '/assets/terrain/stamps/color/pine',
-                '00 01 02 03 04 05 06 07'
-            ),
-            baseScale: 0.375,
-            footprint: 0.0132,
-        },
-        'pine-snow': {
-            variants: v(
-                '/assets/terrain/stamps/color/pine-snow',
-                '00 01 02 03 04 05 06 07 08'
-            ),
-            baseScale: 0.366,
-            footprint: 0.0132,
-        },
-        reef: {
-            variants: v('/assets/terrain/stamps/color/reef', '00 01 02 03 04'),
-            baseScale: 0.13,
-            footprint: 0.0146,
-        },
-        rock: {
-            variants: v('/assets/terrain/stamps/color/rock', '00 01 02 03 04'),
-            baseScale: 0.089,
-            footprint: 0.0091,
-        },
-        ruins: {
-            variants: v(
-                '/assets/terrain/stamps/color/ruins',
-                '00 01 02 03 04 05 06 07 08 09 10'
-            ),
-            baseScale: 0.217,
-            footprint: 0.022,
-        },
-        'sea-monster': {
-            variants: v(
-                '/assets/terrain/stamps/color/sea-monster',
-                '00 01 02 03'
-            ),
-            baseScale: 0.167,
-            footprint: 0.0183,
-        },
-        'sea-rocks': {
-            variants: v(
-                '/assets/terrain/stamps/color/sea-rocks',
-                '00 01 02 03'
-            ),
-            baseScale: 0.099,
-            footprint: 0.0091,
-        },
-        ship: {
-            variants: v(
-                '/assets/terrain/stamps/color/ship',
-                '00 01 02 03 04 05'
-            ),
-            baseScale: 0.162,
-            footprint: 0.0183,
-        },
-        'ship-wreck': {
-            variants: v(
-                '/assets/terrain/stamps/color/ship-wreck',
-                '00 01 02 03'
-            ),
-            baseScale: 0.161,
-            footprint: 0.0182,
-        },
-        'st-barrel': {
-            variants: v('/assets/terrain/stamps/color/st-barrel', '00 01 02'),
-            baseScale: 0.094,
-            footprint: 0.0077,
-        },
-        'st-boat': {
-            variants: v(
-                '/assets/terrain/stamps/color/st-boat',
-                '00 01 02 03 04 05'
-            ),
-            baseScale: 0.16,
-            footprint: 0.0183,
-        },
-        'st-bush': {
-            variants: v('/assets/terrain/stamps/color/st-bush', '00 01 02 03'),
-            baseScale: 0.089,
-            footprint: 0.0084,
-        },
-        'st-cart': {
-            variants: v('/assets/terrain/stamps/color/st-cart', '00 01 02'),
-            baseScale: 0.072,
-            footprint: 0.0077,
-        },
-        'st-forge': {
-            variants: v('/assets/terrain/stamps/color/st-forge', '00 01 02'),
-            baseScale: 0.169,
-            footprint: 0.0153,
-        },
-        'st-grave': {
-            variants: v('/assets/terrain/stamps/color/st-grave', '00 01 02 03'),
-            baseScale: 0.139,
-            footprint: 0.0076,
-        },
-        'st-hay': {
-            variants: v('/assets/terrain/stamps/color/st-hay', '00 01 02'),
-            baseScale: 0.089,
-            footprint: 0.0076,
-        },
-        'st-sailboat': {
-            variants: v(
-                '/assets/terrain/stamps/color/st-sailboat',
-                '00 01 02 03 04 05'
-            ),
-            baseScale: 0.165,
-            footprint: 0.0182,
-        },
-        'st-ship': {
-            variants: v(
-                '/assets/terrain/stamps/color/st-ship',
-                '00 01 02 03 04 05'
-            ),
-            baseScale: 0.16,
-            footprint: 0.0182,
-        },
-        'st-sign': {
-            variants: v('/assets/terrain/stamps/color/st-sign', '00 01 02'),
-            baseScale: 0.162,
-            footprint: 0.0076,
-        },
-        'st-stall': {
-            variants: v(
-                '/assets/terrain/stamps/color/st-stall',
-                '00 01 02 03 04 05'
-            ),
-            baseScale: 0.177,
-            footprint: 0.0153,
-        },
-        'st-tree-fruit': {
-            variants: v(
-                '/assets/terrain/stamps/color/st-tree-fruit',
-                '00 01 02 03 04'
-            ),
-            baseScale: 0.185,
-            footprint: 0.0152,
-        },
-        'st-tree-oak': {
-            variants: v('/assets/terrain/stamps/color/st-tree-oak', '00 01 02'),
-            baseScale: 0.141,
-            footprint: 0.0152,
-        },
-        'st-tree-pine': {
-            variants: v(
-                '/assets/terrain/stamps/color/st-tree-pine',
-                '00 01 02 03 04 05 06'
-            ),
-            baseScale: 0.186,
-            footprint: 0.0122,
-        },
-        'st-tree-poplar': {
-            variants: v(
-                '/assets/terrain/stamps/color/st-tree-poplar',
-                '00 01 02 03'
-            ),
-            baseScale: 0.416,
-            footprint: 0.0152,
-        },
-        'st-tree-willow': {
-            variants: v(
-                '/assets/terrain/stamps/color/st-tree-willow',
-                '00 01 02 03 04 05'
-            ),
-            baseScale: 0.157,
-            footprint: 0.0151,
-        },
-        'st-watermill': {
-            variants: v(
-                '/assets/terrain/stamps/color/st-watermill',
-                '00 01 02 03'
-            ),
-            baseScale: 0.139,
-            footprint: 0.0153,
-        },
-        'st-well': {
-            variants: v('/assets/terrain/stamps/color/st-well', '00 01 02'),
-            baseScale: 0.096,
-            footprint: 0.0076,
-        },
-        'st-windmill': {
-            variants: v('/assets/terrain/stamps/color/st-windmill', '00 01 02'),
-            baseScale: 0.196,
-            footprint: 0.0152,
-        },
-        'standing-stone': {
-            variants: v(
-                '/assets/terrain/stamps/color/standing-stone',
-                '00 01 02 03'
-            ),
-            baseScale: 0.113,
-            footprint: 0.0073,
-        },
-        'swamp-tree': {
-            variants: v(
-                '/assets/terrain/stamps/color/swamp-tree',
-                '00 01 02 03 04 05'
-            ),
-            baseScale: 0.157,
-            footprint: 0.015,
-        },
-        tower: {
-            variants: v(
-                '/assets/terrain/stamps/color/tower',
-                '00 01 02 03 04 05 06 07 08 09'
-            ),
-            baseScale: 0.305,
-            footprint: 0.0158,
-        },
-        town: {
-            variants: v(
-                '/assets/terrain/stamps/color/town',
-                '00 01 02 03 04 05 06 07 08 09 10 11 12 13'
-            ),
-            baseScale: 0.282,
-            footprint: 0.0308,
-        },
-        tree: {
-            variants: v(
-                '/assets/terrain/stamps/color/tree',
-                '00 01 02 03 04 05 06 07'
-            ),
-            baseScale: 0.308,
-            footprint: 0.0158,
-        },
-        'tree-dead': {
-            variants: v(
-                '/assets/terrain/stamps/color/tree-dead',
-                '00 01 02 03 04 05 06 07 08 09'
-            ),
-            baseScale: 0.406,
-            footprint: 0.0123,
-        },
-        'tree-top': {
-            variants: v(
-                '/assets/terrain/stamps/color/tree-top',
-                '00 01 02 03 04 05'
-            ),
-            baseScale: 0.813,
-            footprint: 0.0863,
-        },
-        village: {
-            variants: v(
-                '/assets/terrain/stamps/color/village',
-                '00 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15'
-            ),
-            baseScale: 0.255,
-            footprint: 0.0246,
-        },
-        volcano: {
-            variants: v(
-                '/assets/terrain/stamps/color/volcano',
-                '00 01 02 03 04 05 06 07 08'
-            ),
-            baseScale: 0.44,
-            footprint: 0.0483,
-        },
-        'wm-castle': {
-            variants: v(
-                '/assets/terrain/stamps/color/wm-castle',
-                '00 01 02 03'
-            ),
-            baseScale: 0.251,
-            footprint: 0.028,
-        },
-        'wm-castle-dwarf': {
-            variants: v(
-                '/assets/terrain/stamps/color/wm-castle-dwarf',
-                '00 01 02'
-            ),
-            baseScale: 0.298,
-            footprint: 0.0279,
-        },
-        'wm-castle-elf': {
-            variants: v(
-                '/assets/terrain/stamps/color/wm-castle-elf',
-                '00 01 02'
-            ),
-            baseScale: 0.346,
-            footprint: 0.0279,
-        },
-        'wm-castle-necro': {
-            variants: v(
-                '/assets/terrain/stamps/color/wm-castle-necro',
-                '00 01 02'
-            ),
-            baseScale: 0.429,
-            footprint: 0.028,
-        },
-        'wm-city': {
-            variants: v(
-                '/assets/terrain/stamps/color/wm-city',
-                '00 01 02 03 04'
-            ),
-            baseScale: 0.341,
-            footprint: 0.0371,
-        },
-        'wm-compass': {
-            variants: v(
-                '/assets/terrain/stamps/color/wm-compass',
-                '00 01 02 03'
-            ),
-            baseScale: 0.438,
-            footprint: 0.0493,
-        },
-        'wm-forest-clump': {
-            variants: v(
-                '/assets/terrain/stamps/color/wm-forest-clump',
-                '00 01 02 03 04 05 06 07'
-            ),
-            baseScale: 0.253,
-            footprint: 0.0273,
-        },
-        'wm-forest-clump-conifer': {
-            variants: v(
-                '/assets/terrain/stamps/color/wm-forest-clump-conifer',
-                '00 01 02 03 04'
-            ),
-            baseScale: 0.222,
-            footprint: 0.0218,
-        },
-        'wm-hill': {
-            variants: v('/assets/terrain/stamps/color/wm-hill', '00 01 02'),
-            baseScale: 0.31,
-            footprint: 0.0349,
-        },
-        'wm-mountain': {
-            variants: v(
-                '/assets/terrain/stamps/color/wm-mountain',
-                '00 01 02 03 04 05'
-            ),
-            baseScale: 0.439,
-            footprint: 0.0493,
-        },
-        'wm-mountain-desert': {
-            variants: v(
-                '/assets/terrain/stamps/color/wm-mountain-desert',
-                '00 01 02 03'
-            ),
-            baseScale: 0.455,
-            footprint: 0.0493,
-        },
-        'wm-mountain-range': {
-            variants: v(
-                '/assets/terrain/stamps/color/wm-mountain-range',
-                '00 01 02 03 04'
-            ),
-            baseScale: 0.664,
-            footprint: 0.0756,
-        },
-        'wm-mountain-snow': {
-            variants: v(
-                '/assets/terrain/stamps/color/wm-mountain-snow',
-                '00 01 02 03'
-            ),
-            baseScale: 0.451,
-            footprint: 0.0486,
-        },
-        'wm-palace-east': {
-            variants: v(
-                '/assets/terrain/stamps/color/wm-palace-east',
-                '00 01 02'
-            ),
-            baseScale: 0.263,
-            footprint: 0.0279,
-        },
-        'wm-port': {
-            variants: v('/assets/terrain/stamps/color/wm-port', '00 01 02'),
-            baseScale: 0.28,
-            footprint: 0.0307,
-        },
-        'wm-ruins': {
-            variants: v('/assets/terrain/stamps/color/wm-ruins', '00 01 02 03'),
-            baseScale: 0.2,
-            footprint: 0.0219,
-        },
-        'wm-swamp-reeds': {
-            variants: v(
-                '/assets/terrain/stamps/color/wm-swamp-reeds',
-                '00 01 02 03'
-            ),
-            baseScale: 0.095,
-            footprint: 0.0083,
-        },
-        'wm-temple': {
-            variants: v('/assets/terrain/stamps/color/wm-temple', '00 01 02'),
-            baseScale: 0.165,
-            footprint: 0.0153,
-        },
-        'wm-tower': {
-            variants: v('/assets/terrain/stamps/color/wm-tower', '00 01 02 03'),
-            baseScale: 0.206,
-            footprint: 0.0152,
-        },
-        'wm-town': {
-            variants: v(
-                '/assets/terrain/stamps/color/wm-town',
-                '00 01 02 03 04'
-            ),
-            baseScale: 0.335,
-            footprint: 0.0307,
-        },
-        'wm-tree-broadleaf': {
-            variants: v(
-                '/assets/terrain/stamps/color/wm-tree-broadleaf',
-                '00 01 02 03 04 05 06'
-            ),
-            baseScale: 0.174,
-            footprint: 0.0152,
-        },
-        'wm-tree-conifer': {
-            variants: v(
-                '/assets/terrain/stamps/color/wm-tree-conifer',
-                '00 01 02 03 04 05'
-            ),
-            baseScale: 0.202,
-            footprint: 0.0122,
-        },
-        'wm-tree-conifer-snow': {
-            variants: v(
-                '/assets/terrain/stamps/color/wm-tree-conifer-snow',
-                '00 01 02'
-            ),
-            baseScale: 0.191,
-            footprint: 0.0122,
-        },
-        'wm-tree-dead': {
-            variants: v(
-                '/assets/terrain/stamps/color/wm-tree-dead',
-                '00 01 02'
-            ),
-            baseScale: 0.172,
-            footprint: 0.0113,
-        },
-        'wm-tree-tropical': {
-            variants: v(
-                '/assets/terrain/stamps/color/wm-tree-tropical',
-                '00 01 02 03 04 05 06 07'
-            ),
-            baseScale: 0.16,
-            footprint: 0.014,
-        },
-        'wm-village': {
-            variants: v(
-                '/assets/terrain/stamps/color/wm-village',
-                '00 01 02 03 04'
-            ),
-            baseScale: 0.267,
-            footprint: 0.0246,
-        },
-        'wm-volcano': {
-            variants: v(
-                '/assets/terrain/stamps/color/wm-volcano',
-                '00 01 02 03 04 05 06'
-            ),
-            baseScale: 0.425,
-            footprint: 0.048,
-        },
-    },
-    ink: {
-        barrel: {
-            variants: v(
-                '/assets/terrain/stamps/ink/barrel',
-                '00 01 02 03 04 05 06 07 08 09 10 11'
-            ),
-            baseScale: 0.387,
-            footprint: 0.0367,
-        },
-        boulder: {
-            variants: v(
-                '/assets/terrain/stamps/ink/boulder',
-                '00 01 02 03 04 05'
-            ),
-            baseScale: 0.399,
-            footprint: 0.0409,
-        },
-        bridge: {
-            variants: v('/assets/terrain/stamps/ink/bridge', '00 01 02 03'),
-            baseScale: 0.163,
-            footprint: 0.0182,
-        },
-        bush: {
-            variants: v('/assets/terrain/stamps/ink/bush', '00 01 02 03 04'),
-            baseScale: 0.079,
-            footprint: 0.0082,
-        },
-        'bush-top': {
-            variants: v(
-                '/assets/terrain/stamps/ink/bush-top',
-                '00 01 02 03 04 05'
-            ),
-            baseScale: 0.457,
-            footprint: 0.0409,
-        },
-        cactus: {
-            variants: v(
-                '/assets/terrain/stamps/ink/cactus',
-                '00 01 02 03 04 05'
-            ),
-            baseScale: 0.166,
-            footprint: 0.01,
-        },
-        camp: {
-            variants: v(
-                '/assets/terrain/stamps/ink/camp',
-                '00 01 02 03 04 05 06 07 08 09 10'
-            ),
-            baseScale: 0.194,
-            footprint: 0.0221,
-        },
-        castle: {
-            variants: v(
-                '/assets/terrain/stamps/ink/castle',
-                '00 01 02 03 04 05 06 07 08 09 10 11'
-            ),
-            baseScale: 0.294,
-            footprint: 0.0281,
-        },
-        city: {
-            variants: v(
-                '/assets/terrain/stamps/ink/city',
-                '00 01 02 03 04 05 06 07 08 09 10 11'
-            ),
-            baseScale: 0.336,
-            footprint: 0.0369,
-        },
-        cliff: {
-            variants: v('/assets/terrain/stamps/ink/cliff', '00 01 02 03'),
-            baseScale: 0.292,
-            footprint: 0.0318,
-        },
-        crate: {
-            variants: v('/assets/terrain/stamps/ink/crate', '00 01 02 03 04'),
-            baseScale: 0.426,
-            footprint: 0.0363,
-        },
-        crater: {
-            variants: v(
-                '/assets/terrain/stamps/ink/crater',
-                '00 01 02 03 04 05 06'
-            ),
-            baseScale: 0.307,
-            footprint: 0.0349,
-        },
-        crystal: {
-            variants: v('/assets/terrain/stamps/ink/crystal', '00 01 02 03'),
-            baseScale: 0.132,
-            footprint: 0.01,
-        },
-        dock: {
-            variants: v('/assets/terrain/stamps/ink/dock', '00 01 02 03'),
-            baseScale: 0.165,
-            footprint: 0.0182,
-        },
-        dune: {
-            variants: v('/assets/terrain/stamps/ink/dune', '00 01 02 03 04 05'),
-            baseScale: 0.241,
-            footprint: 0.0272,
-        },
-        'farm-field': {
-            variants: v(
-                '/assets/terrain/stamps/ink/farm-field',
-                '00 01 02 03 04 05 06 07'
-            ),
-            baseScale: 0.227,
-            footprint: 0.0246,
-        },
-        hill: {
-            variants: v(
-                '/assets/terrain/stamps/ink/hill',
-                '00 01 02 03 04 05 06 07 08 09 10 11 12 13'
-            ),
-            baseScale: 0.312,
-            footprint: 0.0352,
-        },
-        ice: {
-            variants: v('/assets/terrain/stamps/ink/ice', '00 01 02 03'),
-            baseScale: 0.245,
-            footprint: 0.0204,
-        },
-        'jungle-tree': {
-            variants: v(
-                '/assets/terrain/stamps/ink/jungle-tree',
-                '00 01 02 03 04 05'
-            ),
-            baseScale: 0.194,
-            footprint: 0.015,
-        },
-        lighthouse: {
-            variants: v(
-                '/assets/terrain/stamps/ink/lighthouse',
-                '00 01 02 03 04'
-            ),
-            baseScale: 0.199,
-            footprint: 0.0153,
-        },
-        log: {
-            variants: v('/assets/terrain/stamps/ink/log', '00 01 02 03 04'),
-            baseScale: 0.396,
-            footprint: 0.0409,
-        },
-        mountain: {
-            variants: v(
-                '/assets/terrain/stamps/ink/mountain',
-                '00 01 02 03 04 05 06 07 08 09'
-            ),
-            baseScale: 0.44,
-            footprint: 0.0483,
-        },
-        'mountain-range': {
-            variants: v(
-                '/assets/terrain/stamps/ink/mountain-range',
-                '00 01 02 03 04 05 06 07 08 09'
-            ),
-            baseScale: 0.664,
-            footprint: 0.0747,
-        },
-        'mountain-snow': {
-            variants: v(
-                '/assets/terrain/stamps/ink/mountain-snow',
-                '00 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15'
-            ),
-            baseScale: 0.43,
-            footprint: 0.0483,
-        },
-        palm: {
-            variants: v(
-                '/assets/terrain/stamps/ink/palm',
-                '00 01 02 03 04 05 06 07 08 09 10 11 12'
-            ),
-            baseScale: 0.405,
-            footprint: 0.0149,
-        },
-        pine: {
-            variants: v(
-                '/assets/terrain/stamps/ink/pine',
-                '00 01 02 03 04 05 10 11 12 13 14 15 16 17'
-            ),
-            baseScale: 0.375,
-            footprint: 0.0132,
-        },
-        'pine-snow': {
-            variants: v(
-                '/assets/terrain/stamps/ink/pine-snow',
-                '00 01 02 03 04 05 06 07 08 09 10 11 12'
-            ),
-            baseScale: 0.366,
-            footprint: 0.0132,
-        },
-        reef: {
-            variants: v(
-                '/assets/terrain/stamps/ink/reef',
-                '00 01 02 03 04 05 06'
-            ),
-            baseScale: 0.13,
-            footprint: 0.0146,
-        },
-        rock: {
-            variants: v('/assets/terrain/stamps/ink/rock', '00 01 02 03 04 05'),
-            baseScale: 0.089,
-            footprint: 0.0091,
-        },
-        ruins: {
-            variants: v(
-                '/assets/terrain/stamps/ink/ruins',
-                '00 01 02 03 04 05 06 07 08 09 10 11 12'
-            ),
-            baseScale: 0.217,
-            footprint: 0.022,
-        },
-        'sea-monster': {
-            variants: v(
-                '/assets/terrain/stamps/ink/sea-monster',
-                '00 01 02 03 04'
-            ),
-            baseScale: 0.167,
-            footprint: 0.0183,
-        },
-        'sea-rocks': {
-            variants: v(
-                '/assets/terrain/stamps/ink/sea-rocks',
-                '00 01 02 03 04 05'
-            ),
-            baseScale: 0.099,
-            footprint: 0.0091,
-        },
-        ship: {
-            variants: v('/assets/terrain/stamps/ink/ship', '00 01 02 03 04'),
-            baseScale: 0.162,
-            footprint: 0.0183,
-        },
-        'ship-wreck': {
-            variants: v('/assets/terrain/stamps/ink/ship-wreck', '00 01 02 03'),
-            baseScale: 0.161,
-            footprint: 0.0182,
-        },
-        'standing-stone': {
-            variants: v(
-                '/assets/terrain/stamps/ink/standing-stone',
-                '00 01 02 03'
-            ),
-            baseScale: 0.113,
-            footprint: 0.0073,
-        },
-        'swamp-tree': {
-            variants: v(
-                '/assets/terrain/stamps/ink/swamp-tree',
-                '00 01 02 03 04'
-            ),
-            baseScale: 0.157,
-            footprint: 0.015,
-        },
-        tower: {
-            variants: v(
-                '/assets/terrain/stamps/ink/tower',
-                '00 01 02 03 04 05 06 07 08 09 10'
-            ),
-            baseScale: 0.305,
-            footprint: 0.0158,
-        },
-        town: {
-            variants: v(
-                '/assets/terrain/stamps/ink/town',
-                '00 01 02 03 04 05 06 07 08 09 10 11'
-            ),
-            baseScale: 0.282,
-            footprint: 0.0308,
-        },
-        tree: {
-            variants: v(
-                '/assets/terrain/stamps/ink/tree',
-                '00 01 02 03 04 05 06 07'
-            ),
-            baseScale: 0.308,
-            footprint: 0.0158,
-        },
-        'tree-dead': {
-            variants: v(
-                '/assets/terrain/stamps/ink/tree-dead',
-                '00 01 02 03 04 05 06 07 08 09 10'
-            ),
-            baseScale: 0.406,
-            footprint: 0.0123,
-        },
-        'tree-top': {
-            variants: v(
-                '/assets/terrain/stamps/ink/tree-top',
-                '00 01 02 03 04'
-            ),
-            baseScale: 0.813,
-            footprint: 0.0863,
-        },
-        village: {
-            variants: v(
-                '/assets/terrain/stamps/ink/village',
-                '00 01 02 03 04 05 06 07 08 09 10 11 12 13'
-            ),
-            baseScale: 0.255,
-            footprint: 0.0246,
-        },
-        volcano: {
-            variants: v(
-                '/assets/terrain/stamps/ink/volcano',
-                '00 01 02 03 04 05 06 07 08 09 10 11'
-            ),
-            baseScale: 0.44,
-            footprint: 0.0483,
-        },
-        'wm-castle': {
-            variants: v(
-                '/assets/terrain/stamps/ink/wm-castle',
-                '00 01 02 03 04 05'
-            ),
-            baseScale: 0.251,
-            footprint: 0.028,
-        },
-        'wm-castle-dwarf': {
-            variants: v(
-                '/assets/terrain/stamps/ink/wm-castle-dwarf',
-                '00 01 02'
-            ),
-            baseScale: 0.298,
-            footprint: 0.0279,
-        },
-        'wm-castle-elf': {
-            variants: v(
-                '/assets/terrain/stamps/ink/wm-castle-elf',
-                '00 01 02 03'
-            ),
-            baseScale: 0.346,
-            footprint: 0.0279,
-        },
-        'wm-castle-necro': {
-            variants: v(
-                '/assets/terrain/stamps/ink/wm-castle-necro',
-                '00 01 02 03'
-            ),
-            baseScale: 0.429,
-            footprint: 0.028,
-        },
-        'wm-city': {
-            variants: v(
-                '/assets/terrain/stamps/ink/wm-city',
-                '00 01 02 03 04 05'
-            ),
-            baseScale: 0.341,
-            footprint: 0.0371,
-        },
-        'wm-compass': {
-            variants: v(
-                '/assets/terrain/stamps/ink/wm-compass',
-                '00 01 02 03 04'
-            ),
-            baseScale: 0.438,
-            footprint: 0.0493,
-        },
-        'wm-forest-clump': {
-            variants: v(
-                '/assets/terrain/stamps/ink/wm-forest-clump',
-                '00 01 02 03 04'
-            ),
-            baseScale: 0.253,
-            footprint: 0.0273,
-        },
-        'wm-forest-clump-conifer': {
-            variants: v(
-                '/assets/terrain/stamps/ink/wm-forest-clump-conifer',
-                '00 01 02 03'
-            ),
-            baseScale: 0.222,
-            footprint: 0.0218,
-        },
-        'wm-hill': {
-            variants: v(
-                '/assets/terrain/stamps/ink/wm-hill',
-                '00 01 02 03 04 05'
-            ),
-            baseScale: 0.31,
-            footprint: 0.0349,
-        },
-        'wm-mountain': {
-            variants: v(
-                '/assets/terrain/stamps/ink/wm-mountain',
-                '00 01 02 03 04 05 06'
-            ),
-            baseScale: 0.439,
-            footprint: 0.0493,
-        },
-        'wm-mountain-desert': {
-            variants: v(
-                '/assets/terrain/stamps/ink/wm-mountain-desert',
-                '00 01 02 03 04'
-            ),
-            baseScale: 0.455,
-            footprint: 0.0493,
-        },
-        'wm-mountain-range': {
-            variants: v(
-                '/assets/terrain/stamps/ink/wm-mountain-range',
-                '00 01 02 03 04 05 06'
-            ),
-            baseScale: 0.664,
-            footprint: 0.0756,
-        },
-        'wm-mountain-snow': {
-            variants: v(
-                '/assets/terrain/stamps/ink/wm-mountain-snow',
-                '00 01 02 03 04 05 06'
-            ),
-            baseScale: 0.451,
-            footprint: 0.0486,
-        },
-        'wm-palace-east': {
-            variants: v(
-                '/assets/terrain/stamps/ink/wm-palace-east',
-                '00 01 02 03 04'
-            ),
-            baseScale: 0.263,
-            footprint: 0.0279,
-        },
-        'wm-port': {
-            variants: v(
-                '/assets/terrain/stamps/ink/wm-port',
-                '00 01 02 03 04 05 06 07 08'
-            ),
-            baseScale: 0.28,
-            footprint: 0.0307,
-        },
-        'wm-ruins': {
-            variants: v(
-                '/assets/terrain/stamps/ink/wm-ruins',
-                '00 01 02 03 04'
-            ),
-            baseScale: 0.2,
-            footprint: 0.0219,
-        },
-        'wm-swamp-reeds': {
-            variants: v(
-                '/assets/terrain/stamps/ink/wm-swamp-reeds',
-                '00 01 02 03'
-            ),
-            baseScale: 0.095,
-            footprint: 0.0083,
-        },
-        'wm-temple': {
-            variants: v(
-                '/assets/terrain/stamps/ink/wm-temple',
-                '00 01 02 03 04'
-            ),
-            baseScale: 0.165,
-            footprint: 0.0153,
-        },
-        'wm-tower': {
-            variants: v(
-                '/assets/terrain/stamps/ink/wm-tower',
-                '00 01 02 03 04'
-            ),
-            baseScale: 0.206,
-            footprint: 0.0152,
-        },
-        'wm-town': {
-            variants: v('/assets/terrain/stamps/ink/wm-town', '00 01 02 03'),
-            baseScale: 0.335,
-            footprint: 0.0307,
-        },
-        'wm-tree-broadleaf': {
-            variants: v(
-                '/assets/terrain/stamps/ink/wm-tree-broadleaf',
-                '00 01 02 03 04'
-            ),
-            baseScale: 0.174,
-            footprint: 0.0152,
-        },
-        'wm-tree-conifer': {
-            variants: v(
-                '/assets/terrain/stamps/ink/wm-tree-conifer',
-                '00 01 02 03 04 05 06'
-            ),
-            baseScale: 0.202,
-            footprint: 0.0122,
-        },
-        'wm-tree-conifer-snow': {
-            variants: v(
-                '/assets/terrain/stamps/ink/wm-tree-conifer-snow',
-                '00 01 02 03 04 05 06 07'
-            ),
-            baseScale: 0.191,
-            footprint: 0.0122,
-        },
-        'wm-tree-dead': {
-            variants: v('/assets/terrain/stamps/ink/wm-tree-dead', '00 01 02'),
-            baseScale: 0.172,
-            footprint: 0.0113,
-        },
-        'wm-tree-tropical': {
-            variants: v(
-                '/assets/terrain/stamps/ink/wm-tree-tropical',
-                '00 01 02 03 04 05 06 07'
-            ),
-            baseScale: 0.16,
-            footprint: 0.014,
-        },
-        'wm-village': {
-            variants: v('/assets/terrain/stamps/ink/wm-village', '00 01 02'),
-            baseScale: 0.267,
-            footprint: 0.0246,
-        },
-        'wm-volcano': {
-            variants: v(
-                '/assets/terrain/stamps/ink/wm-volcano',
-                '00 01 02 03 04'
-            ),
-            baseScale: 0.425,
-            footprint: 0.048,
-        },
-    },
+  color: {
+    "barrel": { variants: v('/assets/terrain/stamps/color/barrel', '00 01 02 03 04 05 06 07 08 09'), baseScale: 0.387, footprint: 0.0367 },
+    "boulder": { variants: v('/assets/terrain/stamps/color/boulder', '00 01 02 03 04 05'), baseScale: 0.399, footprint: 0.0409 },
+    "bridge": { variants: v('/assets/terrain/stamps/color/bridge', '00 01 02 03'), baseScale: 0.163, footprint: 0.0182 },
+    "bush": { variants: v('/assets/terrain/stamps/color/bush', '00 01 02 03 04 05'), baseScale: 0.079, footprint: 0.0082 },
+    "bush-top": { variants: v('/assets/terrain/stamps/color/bush-top', '00 01 02 03 04'), baseScale: 0.457, footprint: 0.0409 },
+    "cactus": { variants: v('/assets/terrain/stamps/color/cactus', '00 01 02 03 04 05'), baseScale: 0.166, footprint: 0.01 },
+    "camp": { variants: v('/assets/terrain/stamps/color/camp', '00 01 02 03 04 05'), baseScale: 0.194, footprint: 0.0221 },
+    "castle": { variants: v('/assets/terrain/stamps/color/castle', '00 01 04 05 06 07 08'), baseScale: 0.294, footprint: 0.0281 },
+    "city": { variants: v('/assets/terrain/stamps/color/city', '00 01 02 03 04 05 06 07 08 09 10 11 12'), baseScale: 0.336, footprint: 0.0369 },
+    "cliff": { variants: v('/assets/terrain/stamps/color/cliff', '00 01 02 03'), baseScale: 0.292, footprint: 0.0318 },
+    "crate": { variants: v('/assets/terrain/stamps/color/crate', '00 01 02 03 04'), baseScale: 0.426, footprint: 0.0363 },
+    "crater": { variants: v('/assets/terrain/stamps/color/crater', '00 01 02 03 04 05 06'), baseScale: 0.307, footprint: 0.0349 },
+    "crystal": { variants: v('/assets/terrain/stamps/color/crystal', '00 01 02 03'), baseScale: 0.132, footprint: 0.01 },
+    "dock": { variants: v('/assets/terrain/stamps/color/dock', '00 01 02 03'), baseScale: 0.165, footprint: 0.0182 },
+    "dune": { variants: v('/assets/terrain/stamps/color/dune', '00 01 02 03 04 05'), baseScale: 0.241, footprint: 0.0272 },
+    "farm-field": { variants: v('/assets/terrain/stamps/color/farm-field', '00 01 02 03 04 05 06 07'), baseScale: 0.227, footprint: 0.0246 },
+    "hill": { variants: v('/assets/terrain/stamps/color/hill', '00 01 02 03 04 05 06 07 08 09 10 11 12'), baseScale: 0.312, footprint: 0.0352 },
+    "ice": { variants: v('/assets/terrain/stamps/color/ice', '00 01 02 03'), baseScale: 0.245, footprint: 0.0204 },
+    "jungle-tree": { variants: v('/assets/terrain/stamps/color/jungle-tree', '00 01 02 03 04 05'), baseScale: 0.194, footprint: 0.015 },
+    "lighthouse": { variants: v('/assets/terrain/stamps/color/lighthouse', '00 01 02 03'), baseScale: 0.199, footprint: 0.0153 },
+    "log": { variants: v('/assets/terrain/stamps/color/log', '00 01 02 03 04'), baseScale: 0.396, footprint: 0.0409 },
+    "mountain": { variants: v('/assets/terrain/stamps/color/mountain', '00 01 02 03 04 05 06 07 08'), baseScale: 0.44, footprint: 0.0483 },
+    "mountain-range": { variants: v('/assets/terrain/stamps/color/mountain-range', '00 01 02 03 04 05 06 07'), baseScale: 0.664, footprint: 0.0747 },
+    "mountain-snow": { variants: v('/assets/terrain/stamps/color/mountain-snow', '00 01 02 03 04 05 06 07 08'), baseScale: 0.43, footprint: 0.0483 },
+    "palm": { variants: v('/assets/terrain/stamps/color/palm', '00 01 02 03 04 05 06 07'), baseScale: 0.405, footprint: 0.0149 },
+    "pine": { variants: v('/assets/terrain/stamps/color/pine', '00 01 02 03 04 05 06 07'), baseScale: 0.375, footprint: 0.0132 },
+    "pine-snow": { variants: v('/assets/terrain/stamps/color/pine-snow', '00 01 02 03 04 05 06 07 08'), baseScale: 0.366, footprint: 0.0132 },
+    "reef": { variants: v('/assets/terrain/stamps/color/reef', '00 01 02 03 04'), baseScale: 0.13, footprint: 0.0146 },
+    "rock": { variants: v('/assets/terrain/stamps/color/rock', '00 01 02 03 04'), baseScale: 0.089, footprint: 0.0091 },
+    "ruins": { variants: v('/assets/terrain/stamps/color/ruins', '00 01 02 03 04 05 06 07 08 09 10'), baseScale: 0.217, footprint: 0.022 },
+    "sea-monster": { variants: v('/assets/terrain/stamps/color/sea-monster', '00 01 02 03'), baseScale: 0.167, footprint: 0.0183 },
+    "sea-rocks": { variants: v('/assets/terrain/stamps/color/sea-rocks', '00 01 02 03'), baseScale: 0.099, footprint: 0.0091 },
+    "ship": { variants: v('/assets/terrain/stamps/color/ship', '00 01 02 03 04 05'), baseScale: 0.162, footprint: 0.0183 },
+    "ship-wreck": { variants: v('/assets/terrain/stamps/color/ship-wreck', '00 01 02 03'), baseScale: 0.161, footprint: 0.0182 },
+    "st-barrel": { variants: v('/assets/terrain/stamps/color/st-barrel', '00 01 02'), baseScale: 0.094, footprint: 0.0077 },
+    "st-boat": { variants: v('/assets/terrain/stamps/color/st-boat', '00 01 02 03 04 05'), baseScale: 0.16, footprint: 0.0183 },
+    "st-bush": { variants: v('/assets/terrain/stamps/color/st-bush', '00 01 02 03'), baseScale: 0.089, footprint: 0.0084 },
+    "st-cart": { variants: v('/assets/terrain/stamps/color/st-cart', '00 01 02'), baseScale: 0.072, footprint: 0.0077 },
+    "st-forge": { variants: v('/assets/terrain/stamps/color/st-forge', '00 01 02'), baseScale: 0.169, footprint: 0.0153 },
+    "st-grave": { variants: v('/assets/terrain/stamps/color/st-grave', '00 01 02 03'), baseScale: 0.139, footprint: 0.0076 },
+    "st-hay": { variants: v('/assets/terrain/stamps/color/st-hay', '00 01 02'), baseScale: 0.089, footprint: 0.0076 },
+    "st-sailboat": { variants: v('/assets/terrain/stamps/color/st-sailboat', '00 01 02 03 04 05'), baseScale: 0.165, footprint: 0.0182 },
+    "st-ship": { variants: v('/assets/terrain/stamps/color/st-ship', '00 01 02 03 04 05'), baseScale: 0.16, footprint: 0.0182 },
+    "st-sign": { variants: v('/assets/terrain/stamps/color/st-sign', '00 01 02'), baseScale: 0.162, footprint: 0.0076 },
+    "st-stall": { variants: v('/assets/terrain/stamps/color/st-stall', '00 01 02 03 04 05'), baseScale: 0.177, footprint: 0.0153 },
+    "st-tree-fruit": { variants: v('/assets/terrain/stamps/color/st-tree-fruit', '00 01 02 03 04'), baseScale: 0.185, footprint: 0.0152 },
+    "st-tree-oak": { variants: v('/assets/terrain/stamps/color/st-tree-oak', '00 01 02'), baseScale: 0.141, footprint: 0.0152 },
+    "st-tree-pine": { variants: v('/assets/terrain/stamps/color/st-tree-pine', '00 01 02 03 04 05 06'), baseScale: 0.186, footprint: 0.0122 },
+    "st-tree-poplar": { variants: v('/assets/terrain/stamps/color/st-tree-poplar', '00 01 02 03'), baseScale: 0.416, footprint: 0.0152 },
+    "st-tree-willow": { variants: v('/assets/terrain/stamps/color/st-tree-willow', '00 01 02 03 04 05'), baseScale: 0.157, footprint: 0.0151 },
+    "st-watermill": { variants: v('/assets/terrain/stamps/color/st-watermill', '00 01 02 03'), baseScale: 0.139, footprint: 0.0153 },
+    "st-well": { variants: v('/assets/terrain/stamps/color/st-well', '00 01 02'), baseScale: 0.096, footprint: 0.0076 },
+    "st-windmill": { variants: v('/assets/terrain/stamps/color/st-windmill', '00 01 02'), baseScale: 0.196, footprint: 0.0152 },
+    "standing-stone": { variants: v('/assets/terrain/stamps/color/standing-stone', '00 01 02 03'), baseScale: 0.113, footprint: 0.0073 },
+    "swamp-tree": { variants: v('/assets/terrain/stamps/color/swamp-tree', '00 01 02 03 04 05'), baseScale: 0.157, footprint: 0.015 },
+    "tower": { variants: v('/assets/terrain/stamps/color/tower', '00 01 02 03 04 05 06 07 08 09'), baseScale: 0.305, footprint: 0.0158 },
+    "town": { variants: v('/assets/terrain/stamps/color/town', '00 01 02 03 04 05 06 07 08 09 10 11 12 13'), baseScale: 0.282, footprint: 0.0308 },
+    "tree": { variants: v('/assets/terrain/stamps/color/tree', '00 01 02 03 04 05 06 07'), baseScale: 0.308, footprint: 0.0158 },
+    "tree-dead": { variants: v('/assets/terrain/stamps/color/tree-dead', '00 01 02 03 04 05 06 07 08 09'), baseScale: 0.406, footprint: 0.0123 },
+    "tree-top": { variants: v('/assets/terrain/stamps/color/tree-top', '00 01 02 03 04 05'), baseScale: 0.813, footprint: 0.0863 },
+    "village": { variants: v('/assets/terrain/stamps/color/village', '00 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15'), baseScale: 0.255, footprint: 0.0246 },
+    "volcano": { variants: v('/assets/terrain/stamps/color/volcano', '00 01 02 03 04 05 06 07 08'), baseScale: 0.44, footprint: 0.0483 },
+    "wm-castle": { variants: v('/assets/terrain/stamps/color/wm-castle', '00 01 02 03'), baseScale: 0.251, footprint: 0.028 },
+    "wm-castle-dwarf": { variants: v('/assets/terrain/stamps/color/wm-castle-dwarf', '00 01 02'), baseScale: 0.298, footprint: 0.0279 },
+    "wm-castle-elf": { variants: v('/assets/terrain/stamps/color/wm-castle-elf', '00 01 02'), baseScale: 0.346, footprint: 0.0279 },
+    "wm-castle-necro": { variants: v('/assets/terrain/stamps/color/wm-castle-necro', '00 01 02'), baseScale: 0.429, footprint: 0.028 },
+    "wm-city": { variants: v('/assets/terrain/stamps/color/wm-city', '00 01 02 03 04'), baseScale: 0.341, footprint: 0.0371 },
+    "wm-compass": { variants: v('/assets/terrain/stamps/color/wm-compass', '00 01 02 03'), baseScale: 0.438, footprint: 0.0493 },
+    "wm-forest-clump": { variants: v('/assets/terrain/stamps/color/wm-forest-clump', '00 01 02 03 04 05 06 07'), baseScale: 0.253, footprint: 0.0273 },
+    "wm-forest-clump-conifer": { variants: v('/assets/terrain/stamps/color/wm-forest-clump-conifer', '00 01 02 03 04'), baseScale: 0.222, footprint: 0.0218 },
+    "wm-hill": { variants: v('/assets/terrain/stamps/color/wm-hill', '00 01 02'), baseScale: 0.31, footprint: 0.0349 },
+    "wm-mountain": { variants: v('/assets/terrain/stamps/color/wm-mountain', '00 01 02 03 04 05'), baseScale: 0.439, footprint: 0.0493 },
+    "wm-mountain-desert": { variants: v('/assets/terrain/stamps/color/wm-mountain-desert', '00 01 02 03'), baseScale: 0.455, footprint: 0.0493 },
+    "wm-mountain-range": { variants: v('/assets/terrain/stamps/color/wm-mountain-range', '00 01 02 03 04'), baseScale: 0.664, footprint: 0.0756 },
+    "wm-mountain-snow": { variants: v('/assets/terrain/stamps/color/wm-mountain-snow', '00 01 02 03'), baseScale: 0.451, footprint: 0.0486 },
+    "wm-palace-east": { variants: v('/assets/terrain/stamps/color/wm-palace-east', '00 01 02'), baseScale: 0.263, footprint: 0.0279 },
+    "wm-port": { variants: v('/assets/terrain/stamps/color/wm-port', '00 01 02'), baseScale: 0.28, footprint: 0.0307 },
+    "wm-ruins": { variants: v('/assets/terrain/stamps/color/wm-ruins', '00 01 02 03'), baseScale: 0.2, footprint: 0.0219 },
+    "wm-swamp-reeds": { variants: v('/assets/terrain/stamps/color/wm-swamp-reeds', '00 01 02 03'), baseScale: 0.095, footprint: 0.0083 },
+    "wm-temple": { variants: v('/assets/terrain/stamps/color/wm-temple', '00 01 02'), baseScale: 0.165, footprint: 0.0153 },
+    "wm-tower": { variants: v('/assets/terrain/stamps/color/wm-tower', '00 01 02 03'), baseScale: 0.206, footprint: 0.0152 },
+    "wm-town": { variants: v('/assets/terrain/stamps/color/wm-town', '00 01 02 03 04'), baseScale: 0.335, footprint: 0.0307 },
+    "wm-tree-broadleaf": { variants: v('/assets/terrain/stamps/color/wm-tree-broadleaf', '00 01 02 03 04 05 06'), baseScale: 0.174, footprint: 0.0152 },
+    "wm-tree-conifer": { variants: v('/assets/terrain/stamps/color/wm-tree-conifer', '00 01 02 03 04 05'), baseScale: 0.202, footprint: 0.0122 },
+    "wm-tree-conifer-snow": { variants: v('/assets/terrain/stamps/color/wm-tree-conifer-snow', '00 01 02'), baseScale: 0.191, footprint: 0.0122 },
+    "wm-tree-dead": { variants: v('/assets/terrain/stamps/color/wm-tree-dead', '00 01 02'), baseScale: 0.172, footprint: 0.0113 },
+    "wm-tree-tropical": { variants: v('/assets/terrain/stamps/color/wm-tree-tropical', '00 01 02 03 04 05 06 07'), baseScale: 0.16, footprint: 0.014 },
+    "wm-village": { variants: v('/assets/terrain/stamps/color/wm-village', '00 01 02 03 04'), baseScale: 0.267, footprint: 0.0246 },
+    "wm-volcano": { variants: v('/assets/terrain/stamps/color/wm-volcano', '00 01 02 03 04 05 06'), baseScale: 0.425, footprint: 0.048 },
+  },
+  ink: {
+    "barrel": { variants: v('/assets/terrain/stamps/ink/barrel', '00 01 02 03 04 05 06 07 08 09 10 11'), baseScale: 0.387, footprint: 0.0367 },
+    "boulder": { variants: v('/assets/terrain/stamps/ink/boulder', '00 01 02 03 04 05'), baseScale: 0.399, footprint: 0.0409 },
+    "bridge": { variants: v('/assets/terrain/stamps/ink/bridge', '00 01 02 03'), baseScale: 0.163, footprint: 0.0182 },
+    "bush": { variants: v('/assets/terrain/stamps/ink/bush', '00 01 02 03 04'), baseScale: 0.079, footprint: 0.0082 },
+    "bush-top": { variants: v('/assets/terrain/stamps/ink/bush-top', '00 01 02 03 04 05'), baseScale: 0.457, footprint: 0.0409 },
+    "cactus": { variants: v('/assets/terrain/stamps/ink/cactus', '00 01 02 03 04 05'), baseScale: 0.166, footprint: 0.01 },
+    "camp": { variants: v('/assets/terrain/stamps/ink/camp', '00 01 02 03 04 05 06 07 08 09 10'), baseScale: 0.194, footprint: 0.0221 },
+    "castle": { variants: v('/assets/terrain/stamps/ink/castle', '00 01 02 03 04 05 06 07 08 09 10 11'), baseScale: 0.294, footprint: 0.0281 },
+    "city": { variants: v('/assets/terrain/stamps/ink/city', '00 01 02 03 04 05 06 07 08 09 10 11'), baseScale: 0.336, footprint: 0.0369 },
+    "cliff": { variants: v('/assets/terrain/stamps/ink/cliff', '00 01 02 03'), baseScale: 0.292, footprint: 0.0318 },
+    "crate": { variants: v('/assets/terrain/stamps/ink/crate', '00 01 02 03 04'), baseScale: 0.426, footprint: 0.0363 },
+    "crater": { variants: v('/assets/terrain/stamps/ink/crater', '00 01 02 03 04 05 06'), baseScale: 0.307, footprint: 0.0349 },
+    "crystal": { variants: v('/assets/terrain/stamps/ink/crystal', '00 01 02 03'), baseScale: 0.132, footprint: 0.01 },
+    "dock": { variants: v('/assets/terrain/stamps/ink/dock', '00 01 02 03'), baseScale: 0.165, footprint: 0.0182 },
+    "dune": { variants: v('/assets/terrain/stamps/ink/dune', '00 01 02 03 04 05'), baseScale: 0.241, footprint: 0.0272 },
+    "farm-field": { variants: v('/assets/terrain/stamps/ink/farm-field', '00 01 02 03 04 05 06 07'), baseScale: 0.227, footprint: 0.0246 },
+    "hill": { variants: v('/assets/terrain/stamps/ink/hill', '00 01 02 03 04 05 06 07 08 09 10 11 12 13'), baseScale: 0.312, footprint: 0.0352 },
+    "ice": { variants: v('/assets/terrain/stamps/ink/ice', '00 01 02 03'), baseScale: 0.245, footprint: 0.0204 },
+    "jungle-tree": { variants: v('/assets/terrain/stamps/ink/jungle-tree', '00 01 02 03 04 05'), baseScale: 0.194, footprint: 0.015 },
+    "lighthouse": { variants: v('/assets/terrain/stamps/ink/lighthouse', '00 01 02 03 04'), baseScale: 0.199, footprint: 0.0153 },
+    "log": { variants: v('/assets/terrain/stamps/ink/log', '00 01 02 03 04'), baseScale: 0.396, footprint: 0.0409 },
+    "mountain": { variants: v('/assets/terrain/stamps/ink/mountain', '00 01 02 03 04 05 06 07 08 09'), baseScale: 0.44, footprint: 0.0483 },
+    "mountain-range": { variants: v('/assets/terrain/stamps/ink/mountain-range', '00 01 02 03 04 05 06 07 08 09'), baseScale: 0.664, footprint: 0.0747 },
+    "mountain-snow": { variants: v('/assets/terrain/stamps/ink/mountain-snow', '00 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15'), baseScale: 0.43, footprint: 0.0483 },
+    "palm": { variants: v('/assets/terrain/stamps/ink/palm', '00 01 02 03 04 05 06 07 08 09 10 11 12'), baseScale: 0.405, footprint: 0.0149 },
+    "pine": { variants: v('/assets/terrain/stamps/ink/pine', '00 01 02 03 04 05 10 11 12 13 14 15 16 17'), baseScale: 0.375, footprint: 0.0132 },
+    "pine-snow": { variants: v('/assets/terrain/stamps/ink/pine-snow', '00 01 02 03 04 05 06 07 08 09 10 11 12'), baseScale: 0.366, footprint: 0.0132 },
+    "reef": { variants: v('/assets/terrain/stamps/ink/reef', '00 01 02 03 04 05 06'), baseScale: 0.13, footprint: 0.0146 },
+    "rock": { variants: v('/assets/terrain/stamps/ink/rock', '00 01 02 03 04 05'), baseScale: 0.089, footprint: 0.0091 },
+    "ruins": { variants: v('/assets/terrain/stamps/ink/ruins', '00 01 02 03 04 05 06 07 08 09 10 11 12'), baseScale: 0.217, footprint: 0.022 },
+    "sea-monster": { variants: v('/assets/terrain/stamps/ink/sea-monster', '00 01 02 03 04'), baseScale: 0.167, footprint: 0.0183 },
+    "sea-rocks": { variants: v('/assets/terrain/stamps/ink/sea-rocks', '00 01 02 03 04 05'), baseScale: 0.099, footprint: 0.0091 },
+    "ship": { variants: v('/assets/terrain/stamps/ink/ship', '00 01 02 03 04'), baseScale: 0.162, footprint: 0.0183 },
+    "ship-wreck": { variants: v('/assets/terrain/stamps/ink/ship-wreck', '00 01 02 03'), baseScale: 0.161, footprint: 0.0182 },
+    "standing-stone": { variants: v('/assets/terrain/stamps/ink/standing-stone', '00 01 02 03'), baseScale: 0.113, footprint: 0.0073 },
+    "swamp-tree": { variants: v('/assets/terrain/stamps/ink/swamp-tree', '00 01 02 03 04'), baseScale: 0.157, footprint: 0.015 },
+    "tower": { variants: v('/assets/terrain/stamps/ink/tower', '00 01 02 03 04 05 06 07 08 09 10'), baseScale: 0.305, footprint: 0.0158 },
+    "town": { variants: v('/assets/terrain/stamps/ink/town', '00 01 02 03 04 05 06 07 08 09 10 11'), baseScale: 0.282, footprint: 0.0308 },
+    "tree": { variants: v('/assets/terrain/stamps/ink/tree', '00 01 02 03 04 05 06 07'), baseScale: 0.308, footprint: 0.0158 },
+    "tree-dead": { variants: v('/assets/terrain/stamps/ink/tree-dead', '00 01 02 03 04 05 06 07 08 09 10'), baseScale: 0.406, footprint: 0.0123 },
+    "tree-top": { variants: v('/assets/terrain/stamps/ink/tree-top', '00 01 02 03 04'), baseScale: 0.813, footprint: 0.0863 },
+    "village": { variants: v('/assets/terrain/stamps/ink/village', '00 01 02 03 04 05 06 07 08 09 10 11 12 13'), baseScale: 0.255, footprint: 0.0246 },
+    "volcano": { variants: v('/assets/terrain/stamps/ink/volcano', '00 01 02 03 04 05 06 07 08 09 10 11'), baseScale: 0.44, footprint: 0.0483 },
+    "wm-castle": { variants: v('/assets/terrain/stamps/ink/wm-castle', '00 01 02 03 04 05'), baseScale: 0.251, footprint: 0.028 },
+    "wm-castle-dwarf": { variants: v('/assets/terrain/stamps/ink/wm-castle-dwarf', '00 01 02'), baseScale: 0.298, footprint: 0.0279 },
+    "wm-castle-elf": { variants: v('/assets/terrain/stamps/ink/wm-castle-elf', '00 01 02 03'), baseScale: 0.346, footprint: 0.0279 },
+    "wm-castle-necro": { variants: v('/assets/terrain/stamps/ink/wm-castle-necro', '00 01 02 03'), baseScale: 0.429, footprint: 0.028 },
+    "wm-city": { variants: v('/assets/terrain/stamps/ink/wm-city', '00 01 02 03 04 05'), baseScale: 0.341, footprint: 0.0371 },
+    "wm-compass": { variants: v('/assets/terrain/stamps/ink/wm-compass', '00 01 02 03 04'), baseScale: 0.438, footprint: 0.0493 },
+    "wm-forest-clump": { variants: v('/assets/terrain/stamps/ink/wm-forest-clump', '00 01 02 03 04'), baseScale: 0.253, footprint: 0.0273 },
+    "wm-forest-clump-conifer": { variants: v('/assets/terrain/stamps/ink/wm-forest-clump-conifer', '00 01 02 03'), baseScale: 0.222, footprint: 0.0218 },
+    "wm-hill": { variants: v('/assets/terrain/stamps/ink/wm-hill', '00 01 02 03 04 05'), baseScale: 0.31, footprint: 0.0349 },
+    "wm-mountain": { variants: v('/assets/terrain/stamps/ink/wm-mountain', '00 01 02 03 04 05 06'), baseScale: 0.439, footprint: 0.0493 },
+    "wm-mountain-desert": { variants: v('/assets/terrain/stamps/ink/wm-mountain-desert', '00 01 02 03 04'), baseScale: 0.455, footprint: 0.0493 },
+    "wm-mountain-range": { variants: v('/assets/terrain/stamps/ink/wm-mountain-range', '00 01 02 03 04 05 06'), baseScale: 0.664, footprint: 0.0756 },
+    "wm-mountain-snow": { variants: v('/assets/terrain/stamps/ink/wm-mountain-snow', '00 01 02 03 04 05 06'), baseScale: 0.451, footprint: 0.0486 },
+    "wm-palace-east": { variants: v('/assets/terrain/stamps/ink/wm-palace-east', '00 01 02 03 04'), baseScale: 0.263, footprint: 0.0279 },
+    "wm-port": { variants: v('/assets/terrain/stamps/ink/wm-port', '00 01 02 03 04 05 06 07 08'), baseScale: 0.28, footprint: 0.0307 },
+    "wm-ruins": { variants: v('/assets/terrain/stamps/ink/wm-ruins', '00 01 02 03 04'), baseScale: 0.2, footprint: 0.0219 },
+    "wm-swamp-reeds": { variants: v('/assets/terrain/stamps/ink/wm-swamp-reeds', '00 01 02 03'), baseScale: 0.095, footprint: 0.0083 },
+    "wm-temple": { variants: v('/assets/terrain/stamps/ink/wm-temple', '00 01 02 03 04'), baseScale: 0.165, footprint: 0.0153 },
+    "wm-tower": { variants: v('/assets/terrain/stamps/ink/wm-tower', '00 01 02 03 04'), baseScale: 0.206, footprint: 0.0152 },
+    "wm-town": { variants: v('/assets/terrain/stamps/ink/wm-town', '00 01 02 03'), baseScale: 0.335, footprint: 0.0307 },
+    "wm-tree-broadleaf": { variants: v('/assets/terrain/stamps/ink/wm-tree-broadleaf', '00 01 02 03 04'), baseScale: 0.174, footprint: 0.0152 },
+    "wm-tree-conifer": { variants: v('/assets/terrain/stamps/ink/wm-tree-conifer', '00 01 02 03 04 05 06'), baseScale: 0.202, footprint: 0.0122 },
+    "wm-tree-conifer-snow": { variants: v('/assets/terrain/stamps/ink/wm-tree-conifer-snow', '00 01 02 03 04 05 06 07'), baseScale: 0.191, footprint: 0.0122 },
+    "wm-tree-dead": { variants: v('/assets/terrain/stamps/ink/wm-tree-dead', '00 01 02'), baseScale: 0.172, footprint: 0.0113 },
+    "wm-tree-tropical": { variants: v('/assets/terrain/stamps/ink/wm-tree-tropical', '00 01 02 03 04 05 06 07'), baseScale: 0.16, footprint: 0.014 },
+    "wm-village": { variants: v('/assets/terrain/stamps/ink/wm-village', '00 01 02'), baseScale: 0.267, footprint: 0.0246 },
+    "wm-volcano": { variants: v('/assets/terrain/stamps/ink/wm-volcano', '00 01 02 03 04'), baseScale: 0.425, footprint: 0.048 },
+  },
 };

@@ -190,7 +190,7 @@ describe('manual symbol ink, ground tint and mount detection', () => {
 describe('hand-placed trees on snow', () => {
     const tree = { id: 't', t: 'pine', v: 0, x: 100, y: 100, s: 1, r: 0, f: false } as unknown as import('@/types/terrain').TerrainStamp;
 
-    const imgs = new Map([...stampVariants('color', 'pine'), ...stampVariants('color', 'pine-snow')].map((f) => [f, img] as const));
+    const imgs = new Map([...stampVariants('color', 'pine'), ...stampVariants('color', 'wm-tree-conifer-snow')].map((f) => [f, img] as const));
 
     const nameAt = (snow: number) => {
         const batch = buildStampBatch(scene, [tree], imgs, [], undefined, () => snow);
@@ -199,7 +199,7 @@ describe('hand-placed trees on snow', () => {
     };
 
     it('swaps to a snow variant only when the ground is snowy and its image is available', () => {
-        const snowOnly = new Map(stampVariants('color', 'pine-snow').map((f) => [f, img] as const));
+        const snowOnly = new Map(stampVariants('color', 'wm-tree-conifer-snow').map((f) => [f, img] as const));
 
         const swapped = buildStampBatch(scene, [tree], snowOnly, [], undefined, () => 0.9);
 
@@ -213,7 +213,7 @@ describe('hand-placed trees on snow', () => {
     it('leaves non-tree stamps alone', () => {
         const mount = { ...tree, t: 'mountain' };
 
-        expect(buildStampBatch(scene, [mount], new Map(stampVariants('color', 'pine-snow').map((f) => [f, img] as const)), [], undefined, () => 1).count).toBe(0);
+        expect(buildStampBatch(scene, [mount], new Map(stampVariants('color', 'wm-tree-conifer-snow').map((f) => [f, img] as const)), [], undefined, () => 1).count).toBe(0);
     });
 });
 
