@@ -191,6 +191,12 @@ export const WM_CATEGORIES = [
     'wm-port',
     'wm-temple',
     'wm-tower',
+    'wm-hill',
+    'wm-castle-necro',
+    'wm-castle-dwarf',
+    'wm-castle-elf',
+    'wm-palace-east',
+    'wm-camp-orc',
     'wm-compass',
 ] as const;
 
@@ -202,10 +208,19 @@ export const PAINTED_SYMBOL_ALIAS: Readonly<Record<string, string>> = {
     castle: 'wm-castle',
     ruins: 'wm-ruins',
     tower: 'wm-tower',
+    hill: 'wm-hill',
 };
 
 /** Painted-only symbols with no schematic counterpart (compass is decoration, not a placeable symbol). */
-export const PAINTED_EXTRA_SYMBOLS = ['wm-port', 'wm-temple'] as const;
+export const PAINTED_EXTRA_SYMBOLS = [
+    'wm-port',
+    'wm-temple',
+    'wm-castle-necro',
+    'wm-castle-dwarf',
+    'wm-castle-elf',
+    'wm-palace-east',
+    'wm-camp-orc',
+] as const;
 
 export const BAKE_TIME = 6;
 

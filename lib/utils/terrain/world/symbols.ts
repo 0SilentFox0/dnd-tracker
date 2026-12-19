@@ -61,6 +61,7 @@ export function placeSymbol(
     type: string,
     p: { x: number; y: number },
     kind: SymbolKind,
+    variant?: number | null,
 ): TerrainStamp | null {
     const land = rawLandAt(masks, scene.size, p) >= LAND_THRESHOLD;
 
@@ -74,9 +75,11 @@ export function placeSymbol(
 
     const rnd = mulberry32(scene.seed + scene.stamps.length * 7919 + 1);
 
+    const random = randInt(rnd, variants.length);
+
     const stamp: TerrainStamp = {
         t: type,
-        v: randInt(rnd, variants.length),
+        v: variant != null && variant >= 0 && variant < variants.length ? variant : random,
         x: p.x,
         y: p.y,
         s: cat.baseScale * (0.8 + rnd() * 0.4),

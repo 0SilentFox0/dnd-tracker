@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 
-import { PAINTED_SYMBOL_ALIAS, SEA_STAMP_CATEGORIES, WM_CATEGORIES, WORLD_SYMBOLS } from '@/lib/constants/terrain/world-channels';
+import { PAINTED_EXTRA_SYMBOLS, PAINTED_SYMBOL_ALIAS, SEA_STAMP_CATEGORIES, WM_CATEGORIES, WORLD_SYMBOLS } from '@/lib/constants/terrain/world-channels';
 
 const cat = { baseScale: 1 };
 
@@ -62,5 +62,18 @@ describe('terrain.stamps translations', () => {
         const stamps = JSON.parse(readFileSync(`messages/${lang}/terrain.json`, 'utf8')).stamps as Record<string, string>;
 
         [...WORLD_SYMBOLS, ...SEA_STAMP_CATEGORIES, ...WM_CATEGORIES].forEach((id) => expect(stamps[id], id).toBeTruthy());
+    });
+});
+
+describe('faction castles and landmarks', () => {
+    it('are offered as painted land symbols and aliased from hill', () => {
+        const extras = ['wm-castle-necro', 'wm-castle-dwarf', 'wm-castle-elf', 'wm-palace-east', 'wm-camp-orc'];
+
+        extras.forEach((id) => {
+            expect(PAINTED_EXTRA_SYMBOLS).toContain(id);
+            expect(WM_CATEGORIES).toContain(id);
+        });
+
+        expect(PAINTED_SYMBOL_ALIAS.hill).toBe('wm-hill');
     });
 });

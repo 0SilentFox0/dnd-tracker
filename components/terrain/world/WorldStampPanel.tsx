@@ -50,10 +50,23 @@ export function WorldLandStampPanel(
                         style={style}
                         type={type}
                         active={state.landStamp === type}
-                        onSelect={() => onChange({ landStamp: type })}
+                        onSelect={() => onChange({ landStamp: type, landVariant: null })}
                     />
                 ))}
             </SwatchPicker>
+            {!isNatureBrush(state.landStamp) && stampVariants(style, state.landStamp).length > 1 && (
+                <SwatchGrid label={t('variant')}>
+                    {stampVariants(style, state.landStamp).map((src, i) => (
+                        <SwatchTile
+                            key={src}
+                            label={`${t('variant')} ${i + 1}`}
+                            active={state.landVariant === i}
+                            src={src}
+                            onSelect={() => onChange({ landVariant: state.landVariant === i ? null : i })}
+                        />
+                    ))}
+                </SwatchGrid>
+            )}
             {isNatureBrush(state.landStamp) && (
                 <>
                     <SizeSlider {...props} />

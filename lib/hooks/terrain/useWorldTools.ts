@@ -22,6 +22,8 @@ export interface WorldToolsState {
     fx: WorldFxChannel;
     fxErase: boolean;
     landStamp: NatureBrush | string;
+    /** Chosen look of the land symbol; null places a random one. */
+    landVariant: number | null;
     seaStamp: string;
     eraseSymbols: boolean;
     eraseNature: boolean;
@@ -54,6 +56,7 @@ export function useWorldTools(sceneSize: { w: number; h: number }) {
         fx: 'blizzard',
         fxErase: false,
         landStamp: 'forest',
+        landVariant: null,
         seaStamp: '',
         eraseSymbols: true,
         eraseNature: true,

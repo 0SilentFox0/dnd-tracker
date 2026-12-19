@@ -13,10 +13,10 @@ const LAND_CLIP = { channel: 'land' } as const;
 
 export const isNatureBrush = (id: string): id is NatureBrush => (NATURE_BRUSHES as readonly string[]).includes(id);
 
-function placeAt(api: TerrainEditorApi, type: string, p: TerrainPoint, kind: SymbolKind): void {
+function placeAt(api: TerrainEditorApi, type: string, p: TerrainPoint, kind: SymbolKind, variant?: number | null): void {
     if (!type) return;
 
-    const stamp = placeSymbol(api.scene, api.maskSet, type, p, kind);
+    const stamp = placeSymbol(api.scene, api.maskSet, type, p, kind, variant);
 
     if (stamp) api.updateScene({ stamps: [...api.scene.stamps, stamp] });
 }
@@ -44,7 +44,7 @@ export function createWorldLandStampsTool(state: State): TerrainToolDef {
             const s = state.current;
 
             if (!isNatureBrush(s.landStamp)) {
-                if (phase === 'down') placeAt(api, s.landStamp, point, 'land');
+                if (phase === 'down') placeAt(api, s.landStamp, point, 'land', s.landVariant);
 
                 return;
             }
