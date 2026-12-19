@@ -116,8 +116,8 @@ export const ATLAS_COAST = {
     rippleFade: 0.55,
 } as const;
 
-// Coast glow over the sea: `px` is the reach in ref px, measured on the wide land blur (`sigma` ref px); `k` 0 keeps the branch out of the shader.
-export const ATLAS_GLOW = { k: 0, px: 23, gamma: 1.6, sigma: 18, color: [0.92, 0.96, 0.97] } as const;
+// Coast glow over the sea (`coastRock` scales the cliff band along coasts, `seaTex` the sea texture's weight): `px` is the reach in ref px, measured on the wide land blur (`sigma` ref px); `k` 0 keeps the branch out of the shader.
+export const ATLAS_GLOW = { k: 0, px: 23, gamma: 1.6, sigma: 18, coastRock: 1, seaTex: 0.6, color: [0.92, 0.96, 0.97] } as const;
 
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
 
@@ -158,25 +158,27 @@ export const ATLAS_TONES: Record<AtlasTone, AtlasToneOverrides> = {
     inkarnate: {},
     bright: {
         palette: {
-            seaDeep: [0.44, 0.64, 0.84],
-            seaShallow: [0.56, 0.73, 0.89],
-            grass: [0.6, 0.62, 0.3],
-            steppe: [0.66, 0.68, 0.32],
-            dry: [0.82, 0.64, 0.32],
-            beach: [0.86, 0.84, 0.6],
+            seaDeep: [0.47, 0.67, 0.86],
+            seaShallow: [0.6, 0.76, 0.91],
+            grass: [0.62, 0.72, 0.3],
+            steppe: [0.72, 0.8, 0.3],
+            dry: [0.86, 0.62, 0.22],
+            beach: [0.88, 0.78, 0.5],
             rock: [0.52, 0.45, 0.38],
-            necro: [0.48, 0.4, 0.3],
+            necro: [0.5, 0.36, 0.26],
             cave: [0.4, 0.38, 0.42],
-            forestLight: [0.34, 0.56, 0.2],
-            forestDark: [0.2, 0.42, 0.14],
-            forestFloor: [0.3, 0.38, 0.16],
+            forestLight: [0.38, 0.62, 0.22],
+            forestDark: [0.24, 0.48, 0.16],
+            forestFloor: [0.34, 0.42, 0.18],
         },
+        relief: { base: 0.05, hills: 0.12 },
         seaGrade: { desat: 0, warm: 0, lift: 0 },
-        shade: { lo: 0.74, hi: 1.22, cast: 0.12, vignette: 0 },
+        shade: { lo: 0.88, hi: 1.22, cast: 0.06, edge: 0.04, vignette: 0 },
         grade: { desat: 0, warm: 0.04, haze: 0 },
         stampGrade: { desat: 0.05, tintMix: 0.15 },
-        coast: { beachPx: 5, beachSoft: 1.5, ink: 0.25, rippleW: 0 },
-        glow: { k: 0.85 },
+        // rippleW stays above 0: smoothstep(0, 0, x) is undefined in GLSL and painted the whole sea pale on some drivers.
+        coast: { beachPx: 3, beachSoft: 1.5, ink: 0.25, rippleW: 0.001 },
+        glow: { k: 1, px: 36, gamma: 1.4, coastRock: 0, seaTex: 0.15 },
         carpet: {
             mountSize: { core: 1.6, edge: 1.1 },
             sets: { mount: { rangeWeight: 0.4 }, hills: { density: 0 }, grass: { density: 0 } },

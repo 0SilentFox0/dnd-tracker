@@ -41,9 +41,9 @@ describe('atlas tone', () => {
         const d = atlasDefines('bright');
 
         expect(d).toContain('#define GLOW_ON 1');
-        expect(d).toContain('#define GLOW_K 0.85');
-        expect(d).toContain('#define COAST_RIPPLE_W 0.0');
-        expect(d).toContain('#define PAL_SEA_DEEP vec3(0.44,0.64,0.84)');
+        expect(d).toContain('#define GLOW_K 1.0');
+        expect(d).toContain('#define COAST_RIPPLE_W 0.001');
+        expect(d).toContain('#define PAL_SEA_DEEP vec3(0.47,0.67,0.86)');
         expect(d).toContain('#define SHADE_VIGNETTE 0.0');
     });
 

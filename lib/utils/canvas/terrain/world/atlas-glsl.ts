@@ -18,7 +18,7 @@ vec3 atlasWater(vec2 px,float w,float wm,float dpx,float land,float shadow,float
  float sl=lum(tex2(tSea,px,300.));
  float shallow=pow(smoothstep(.0,.7,w),1.4);
  vec3 water=mix(PAL_SEA_DEEP,PAL_SEA_SHALLOW,shallow);
- water*=mix(1.,.6+.8*sl,.6);
+ water*=mix(1.,.6+.8*sl,GLOW_SEA_TEX);
  float waves=waves4(wm);
  water=mix(water,WAVE_COLOR,waves*.5*uAnim*calm);
  water=mix(water,mix(PAL_SNOW,PAL_SEA_SHALLOW,.4),icF*.9);
@@ -88,7 +88,7 @@ vec3 atlasLand(vec2 px,float ht,float dpx,vec4 sd,float f,float n,float snw,floa
  float slope=sd.a;
  float snowLine=SNOW_LINE_HEIGHT-SNOW_LINE_SNOW_SHIFT*snw;
  float aboveLine=smoothstep(snowLine,snowLine+.2,ht);
- float rk=max(smoothstep(.35,.6,slope),smoothstep(.25,.35,ht)*(1.-smoothstep(.5,.58,f)));
+ float rk=max(smoothstep(.35,.6,slope),smoothstep(.25,.35,ht)*GLOW_COAST_ROCK*(1.-smoothstep(.5,.58,f)));
  rk*=1.-.85*max(snw,aboveLine);
  float rl=lum(tex2a(17.,px,200.));
  gr=mix(gr,PAL_ROCK*(.75+.6*rl),rk);
