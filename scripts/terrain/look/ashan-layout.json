@@ -1,19 +1,18 @@
 {
   "_doc": "Ref pixels (800x600). Stamps: x,y = centre, s = drawn width in ref px, hue in degrees (optional). Rivers: pts in ref px, w0/w1 = width in ref px at source/mouth. Labels: size = fraction of the long edge.",
   "cities": [
-    {"name": "Syris Thalia", "t": "wm-town", "v": 1, "x": 274, "y": 168, "s": 34},
-    {"name": "Syris Thalia tree", "t": "wm-forest-clump", "v": 1, "x": 268, "y": 150, "s": 48},
-    {"name": "Tor Murghal", "t": "wm-castle", "v": 0, "x": 415, "y": 126, "s": 64},
-    {"name": "Ygg Chall", "t": "tower", "v": 0, "x": 356, "y": 205, "s": 30, "hue": 270},
+    {"name": "Syris Thalia", "t": "wm-castle-elf", "v": 2, "x": 274, "y": 168, "s": 50},
+    {"name": "Tor Murghal", "t": "wm-castle-dwarf", "v": 2, "x": 415, "y": 126, "s": 40},
+    {"name": "Ygg Chall", "t": "wm-tower", "v": 0, "x": 356, "y": 205, "s": 36, "hue": 270},
     {"name": "Talonguard", "t": "wm-city", "v": 0, "x": 407, "y": 210, "s": 44},
-    {"name": "Blue tower", "t": "tower", "v": 1, "x": 470, "y": 226, "s": 28, "hue": 175},
-    {"name": "Ranaar camp", "t": "wm-village", "v": 1, "x": 520, "y": 183, "s": 24},
-    {"name": "Ranaar gold city", "t": "wm-city", "v": 1, "x": 630, "y": 228, "s": 40},
+    {"name": "Blue tower", "t": "wm-tower", "v": 1, "x": 470, "y": 226, "s": 28, "hue": 175},
+    {"name": "Ranaar camp", "t": "wm-camp-orc", "v": 1, "x": 520, "y": 183, "s": 22},
+    {"name": "Ranaar gold city", "t": "wm-camp-orc", "v": 0, "x": 630, "y": 228, "s": 40},
     {"name": "Stoneheim", "t": "wm-city", "v": 2, "x": 548, "y": 264, "s": 46},
-    {"name": "Karthal", "t": "wm-castle", "v": 3, "x": 265, "y": 320, "s": 54},
-    {"name": "Al Safir", "t": "wm-city", "v": 3, "x": 352, "y": 334, "s": 48},
-    {"name": "Nar Ankar", "t": "wm-castle", "v": 2, "x": 534, "y": 398, "s": 54},
-    {"name": "Silver camp", "t": "ruins", "v": 0, "x": 225, "y": 418, "s": 32}
+    {"name": "Karthal", "t": "wm-palace-east", "v": 0, "x": 265, "y": 320, "s": 54},
+    {"name": "Al Safir", "t": "wm-palace-east", "v": 2, "x": 352, "y": 334, "s": 46},
+    {"name": "Nar Ankar", "t": "wm-castle-necro", "v": 1, "x": 534, "y": 398, "s": 46},
+    {"name": "Silver camp", "t": "wm-ruins", "v": 3, "x": 225, "y": 418, "s": 24}
   ],
   "mountains": [
     {"t": "wm-mountain-snow", "v": 0, "x": 352, "y": 120, "s": 44},
