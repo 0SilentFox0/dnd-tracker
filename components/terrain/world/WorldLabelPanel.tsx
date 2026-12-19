@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { LABEL_SIZE_STEPS, type LabelKind } from '@/lib/utils/terrain/labels';
 
-const KINDS: readonly LabelKind[] = ['region', 'area', 'sea'];
+const KINDS: readonly LabelKind[] = ['region', 'area', 'city', 'sea'];
 
 export function WorldLabelPanel({ state, onChange }: PanelProps) {
     const t = useTranslations('terrain.world.label');

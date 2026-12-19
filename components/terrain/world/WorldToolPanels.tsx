@@ -19,7 +19,7 @@ import {
 } from '@/lib/constants/terrain/world-channels';
 import { type TerrainEditorApi, useWorldSwatches } from '@/lib/hooks/terrain';
 import type { WorldSwatchId } from '@/lib/utils/canvas/terrain/world/swatches';
-import type { StampLook, TerrainStyle } from '@/types/terrain';
+import type { AtlasTone, StampLook, TerrainStyle } from '@/types/terrain';
 
 const GROUND_IDS = ['grass', ...GROUND_CHANNELS] as const;
 
@@ -28,6 +28,8 @@ const PAINTED_ONLY_GROUNDS: readonly string[] = ['necrotic', 'cave'];
 const STYLES: TerrainStyle[] = ['color', 'ink'];
 
 const LOOKS: StampLook[] = ['painted', 'schematic'];
+
+const TONES: AtlasTone[] = ['inkarnate', 'bright'];
 
 const SHAPES = ['shape-land', 'shape-sea'] as const;
 
@@ -55,6 +57,8 @@ export function WorldToolPanels({ api, ...base }: Omit<PanelProps, 'sceneSize'> 
     const look = stampLookOf(api.scene);
 
     const paintedLook = style === 'color' && look === 'painted';
+
+    const tone = api.scene.atlasTone ?? 'inkarnate';
 
     const swatches = useWorldSwatches(TOOL_SWATCHES[api.tool] ?? [], style, scale, look);
 
@@ -156,6 +160,17 @@ export function WorldToolPanels({ api, ...base }: Omit<PanelProps, 'sceneSize'> 
                     onSelect: () => api.updateScene({ stampLook: key }),
                 }))}
             />
+            {paintedLook && (
+                <HudChipTabs
+                    ariaLabel={t('map.tone.label')}
+                    items={TONES.map((key) => ({
+                        key,
+                        label: t(`map.tone.${key}`),
+                        active: tone === key,
+                        onSelect: () => api.updateScene({ atlasTone: key }),
+                    }))}
+                />
+            )}
             <SelectField
                 aria-label={t('scale.label')}
                 value={String(scale)}

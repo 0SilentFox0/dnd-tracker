@@ -8,6 +8,9 @@ import type { TerrainScene, TerrainStamp } from '@/types/terrain';
 
 export const STAMP_STRIDE = 16;
 
+// Placement jitter stays within ±8 degrees; only a deliberate hue shift beyond it recolours a symbol.
+const MANUAL_HUE_MIN = 8;
+
 export const isSeaStamp = (t: string) => (SEA_STAMP_CATEGORIES as readonly string[]).includes(t);
 
 const ATLAS_WIDTH = 2048;
@@ -138,6 +141,7 @@ export function buildStampBatch(
         f: number;
         tint: [number, number, number];
         grade: number;
+        hue: number;
     }
 
     const items: Item[] = [];
@@ -167,6 +171,7 @@ export function buildStampBatch(
             f: s.f ? 1 : 0,
             tint: graded ? [...STAMP_LAND_TINT] : [0, 0, 0],
             grade: graded ? 1 : 0,
+            hue: graded && Math.abs(s.hue ?? 0) > MANUAL_HUE_MIN ? (s.hue as number) : 0,
         });
     });
 
@@ -177,7 +182,7 @@ export function buildStampBatch(
 
         const size = a.k === undefined ? a : stampDrawSize({ w: e.nw, h: e.nh }, a.k, sceneSize);
 
-        items.push({ name: a.name, x: a.x, y: a.y, w: size.w, h: size.h, r: 0, f: a.f ?? 0, tint: a.tint ?? [0, 0, 0], grade: a.tint ? (a.grade ?? 1) : 0 });
+        items.push({ name: a.name, x: a.x, y: a.y, w: size.w, h: size.h, r: 0, f: a.f ?? 0, tint: a.tint ?? [0, 0, 0], grade: a.tint ? (a.grade ?? 1) : 0, hue: 0 });
     });
 
     items.sort((a, b) => a.y - b.y);
@@ -190,7 +195,7 @@ export function buildStampBatch(
         if (!e) return;
 
         data.set(
-            [it.x, it.y, it.w, it.h, it.r, it.f, 0, 0, e.u0 / ATLAS_WIDTH, e.v0 / atlasH, e.u1 / ATLAS_WIDTH, e.v1 / atlasH, ...it.tint, it.grade],
+            [it.x, it.y, it.w, it.h, it.r, it.f, it.hue, 0, e.u0 / ATLAS_WIDTH, e.v0 / atlasH, e.u1 / ATLAS_WIDTH, e.v1 / atlasH, ...it.tint, it.grade],
             i * STAMP_STRIDE,
         );
     });

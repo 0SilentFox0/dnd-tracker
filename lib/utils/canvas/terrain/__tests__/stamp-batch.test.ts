@@ -127,3 +127,23 @@ describe('carpet clearance, atlas packing and sea symbols', () => {
         expect(Math.round((batch.data[10] - batch.data[8]) * 2048)).toBe(256);
     });
 });
+
+describe('manual symbol hue', () => {
+    const big = { width: 256, height: 256 } as unknown as TexImageSource;
+
+    const file = stampVariants('color', 'castle')[0];
+
+    const castle = (x: number, hue?: number) => ({ t: 'castle', v: 0, x, y: 700, s: 1, r: 0, hue });
+
+    it('reaches the instance attribute only past the placement jitter and for graded land symbols', () => {
+        const batch = buildStampBatch(scene, [castle(100, 40), castle(200, 5), castle(300)], new Map([[file, big]]));
+
+        expect([0, 1, 2].map((i) => batch.data[i * STAMP_STRIDE + 6])).toEqual([40, 0, 0]);
+    });
+
+    it('is ignored when the look is schematic', () => {
+        const flat = { ...scene, stampLook: 'schematic' as const };
+
+        expect(buildStampBatch(flat, [castle(100, 40)], new Map([[file, big]])).data[6]).toBe(0);
+    });
+});

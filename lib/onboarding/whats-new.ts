@@ -6,6 +6,12 @@ export const WHATS_NEW_BUNDLED = 15;
 
 const CORE_WHATS_NEW: WhatsNewEntry[] = [
     {
+        id: '2026-12-19-atlas-bright-tone',
+        date: '2026-12-19',
+        audience: 'dm',
+        href: '/help/dm-world-terrain',
+    },
+    {
         id: '2026-12-17-terrain-location',
         date: '2026-12-17',
         audience: 'dm',

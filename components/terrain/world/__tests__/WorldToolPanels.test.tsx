@@ -149,3 +149,25 @@ describe('WorldToolPanels land symbols', () => {
         expect(onChange).toHaveBeenCalledWith({ labelSize: 'L' });
     });
 });
+
+describe('WorldToolPanels tone switch', () => {
+    afterEach(cleanup);
+
+    it('switches the atlas tone for a painted colour world and marks the current one', () => {
+        const api = { scene: { ...emptyWorldScene({ w: 1536, h: 1024 }, 'color', 1), atlasTone: 'bright' }, tool: 'world-ground', updateScene: vi.fn() };
+
+        render(<WorldToolPanels api={api as never} state={state} onChange={vi.fn()} />);
+
+        expect(screen.getByRole('button', { name: 'terrain.world.map.tone.bright', pressed: true })).toBeTruthy();
+
+        fireEvent.click(screen.getByRole('button', { name: 'terrain.world.map.tone.inkarnate' }));
+
+        expect(api.updateScene).toHaveBeenCalledWith({ atlasTone: 'inkarnate' });
+    });
+
+    it('is hidden for the schematic look', () => {
+        setup('world-ground', vi.fn(), { stampLook: 'schematic' });
+
+        expect(screen.queryByRole('button', { name: 'terrain.world.map.tone.bright' })).toBeNull();
+    });
+});

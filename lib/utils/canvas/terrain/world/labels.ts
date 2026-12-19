@@ -1,13 +1,41 @@
+import { atlasToneOf } from '@/lib/constants/terrain/world-channels';
 import { createProgram, createTexture, type Program, uploadImage } from '@/lib/utils/canvas/terrain/gl';
 import { layoutLabels } from '@/lib/utils/canvas/terrain/world/label-layout';
 import { WORLD_VS } from '@/lib/utils/canvas/terrain/world/shaders';
-import type { TerrainLabel, TerrainScene, TerrainStyle } from '@/types/terrain';
+import type { AtlasTone, TerrainLabel, TerrainScene, TerrainStyle } from '@/types/terrain';
 
 export const LABEL_FONTS = {
     region: '700 {px}px "Cormorant SC"',
     area: '700 {px}px "Cormorant SC"',
+    city: '700 {px}px "Cormorant SC"',
     sea: 'italic 500 {px}px "Alegreya"',
 } as const;
+
+type LabelFontKind = keyof typeof LABEL_FONTS;
+
+interface LabelStyle {
+    font: string;
+    fill?: string;
+    halo?: string;
+}
+
+const BRIGHT_HALO = 'rgba(250,240,214,0.85)';
+
+// Inkarnate takes fill and halo from the map style palette; bright carries its own ink colours.
+export const LABEL_STYLE: Record<AtlasTone, Record<LabelFontKind, LabelStyle>> = {
+    inkarnate: {
+        region: { font: LABEL_FONTS.region },
+        area: { font: LABEL_FONTS.area },
+        city: { font: LABEL_FONTS.city },
+        sea: { font: LABEL_FONTS.sea },
+    },
+    bright: {
+        region: { font: '700 {px}px "Cormorant SC"', fill: 'rgb(58,40,24)', halo: BRIGHT_HALO },
+        sea: { font: '700 {px}px "Cormorant SC"', fill: 'rgb(32,58,104)', halo: BRIGHT_HALO },
+        city: { font: 'italic 500 {px}px "Alegreya"', fill: 'rgb(170,30,24)', halo: BRIGHT_HALO },
+        area: { font: 'italic 500 {px}px "Alegreya"', fill: 'rgb(40,96,48)', halo: BRIGHT_HALO },
+    },
+};
 
 export const FONT_LOAD_TIMEOUT_MS = 3000;
 
@@ -25,19 +53,23 @@ export interface LabelTransform {
     ox: number;
     oy: number;
     style: TerrainStyle;
+    tone?: AtlasTone;
 }
 
-const fontOf = (kind: keyof typeof LABEL_FONTS, px: number): string => LABEL_FONTS[kind].replace('{px}', String(px));
+const fontOf = (kind: LabelFontKind, px: number, tone: AtlasTone = 'inkarnate'): string =>
+    LABEL_STYLE[tone][kind].font.replace('{px}', String(px));
 
 export function drawLabels(c: CanvasRenderingContext2D, labels: readonly TerrainLabel[], t: LabelTransform): void {
-    const palette = COLORS[t.style];
+    const tone = t.tone ?? 'inkarnate';
+
+    const base = COLORS[t.style];
 
     c.textAlign = 'left';
     c.textBaseline = 'middle';
     c.lineJoin = 'round';
 
     const placements = layoutLabels(labels, (label) => {
-        c.font = fontOf(label.kind ?? 'region', REF_PX);
+        c.font = fontOf(label.kind ?? 'region', REF_PX, tone);
 
         return Array.from(label.text).map((g) => (c.measureText(g).width * label.size) / REF_PX);
     });
@@ -56,7 +88,7 @@ export function drawLabels(c: CanvasRenderingContext2D, labels: readonly Terrain
 
         if (label.r) c.rotate(label.r);
 
-        c.font = fontOf(kind, px);
+        c.font = fontOf(kind, px, tone);
 
         const glyphs = Array.from(label.text);
 
@@ -74,10 +106,12 @@ export function drawLabels(c: CanvasRenderingContext2D, labels: readonly Terrain
             return at;
         });
 
+        const look = LABEL_STYLE[tone][kind];
+
         c.lineWidth = HALO_WIDTH * px;
-        c.strokeStyle = palette.halo;
+        c.strokeStyle = look.halo ?? base.halo;
         glyphs.forEach((g, j) => c.strokeText(g, xs[j], 0));
-        c.fillStyle = palette.fill;
+        c.fillStyle = look.fill ?? base.fill;
         glyphs.forEach((g, j) => c.fillText(g, xs[j], 0));
         c.restore();
     });
@@ -153,7 +187,9 @@ export function createLabelLayer(gl: WebGL2RenderingContext, triVao: WebGLVertex
         canvas ??= document.createElement('canvas');
         tex ??= createTexture(gl);
 
-        const next = `${a.w}|${a.h}|${a.view.x}|${a.view.y}|${a.view.zoom}|${a.scene.style}|${fontsDone}`;
+        const tone = atlasToneOf(a.scene);
+
+        const next = `${a.w}|${a.h}|${a.view.x}|${a.view.y}|${a.view.zoom}|${a.scene.style}|${tone}|${fontsDone}`;
 
         if (next !== key || seen !== labels) {
             canvas.width = a.w;
@@ -163,7 +199,7 @@ export function createLabelLayer(gl: WebGL2RenderingContext, triVao: WebGLVertex
 
             if (!c) return;
 
-            drawLabels(c, labels, { scale: a.view.zoom, ox: a.view.x, oy: a.view.y, style: a.scene.style });
+            drawLabels(c, labels, { scale: a.view.zoom, ox: a.view.x, oy: a.view.y, style: a.scene.style, tone });
             uploadImage(gl, tex, canvas, { premultiply: true });
             key = next;
             seen = labels;

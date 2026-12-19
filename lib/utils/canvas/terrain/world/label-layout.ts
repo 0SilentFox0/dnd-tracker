@@ -11,7 +11,7 @@ export interface LabelPlacement {
 /** Glyph advances in scene units for the label at its own size. */
 export type MeasureLabel = (label: TerrainLabel) => number[];
 
-const KIND_RANK = { region: 0, area: 1, sea: 2 } as const;
+const KIND_RANK = { region: 0, area: 1, city: 2, sea: 3 } as const;
 
 const SHRINK_STEPS = [1, 0.85, 0.7];
 

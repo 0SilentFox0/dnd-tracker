@@ -100,3 +100,35 @@ describe('label schema', () => {
         expect(terrainSceneSchema.safeParse(scene([{ ...label(), kind: 'ocean' }])).success).toBe(false);
     });
 });
+
+describe('label styles by tone', () => {
+    const fillOf = (tone: 'inkarnate' | 'bright', kind: TerrainLabel['kind']) => {
+        const { ctx, calls } = mockCtx();
+
+        let fill = '';
+
+        Object.defineProperty(ctx, 'fillStyle', { set: (v: string) => (fill = v), get: () => fill });
+        drawLabels(ctx, [label({ kind })], { ...T, tone });
+
+        const at = calls.find((c) => c.op === 'fillText');
+
+        return { font: at?.font ?? '', fill };
+    };
+
+    it('keeps the inkarnate faces and palette, city drawn like area', () => {
+        expect(fillOf('inkarnate', 'city').font).toBe(fillOf('inkarnate', 'area').font);
+        expect(fillOf('inkarnate', 'city').fill).toBe('rgb(237,227,199)');
+        expect(fillOf('inkarnate', 'sea').font).toBe(LABEL_FONTS.sea.replace('{px}', '20'));
+    });
+
+    it('bright draws its own faces and ink colours per kind', () => {
+        expect(fillOf('bright', 'region')).toEqual({ font: '700 20px "Cormorant SC"', fill: 'rgb(58,40,24)' });
+        expect(fillOf('bright', 'sea')).toEqual({ font: '700 20px "Cormorant SC"', fill: 'rgb(32,58,104)' });
+        expect(fillOf('bright', 'city')).toEqual({ font: 'italic 500 20px "Alegreya"', fill: 'rgb(170,30,24)' });
+        expect(fillOf('bright', 'area')).toEqual({ font: 'italic 500 20px "Alegreya"', fill: 'rgb(40,96,48)' });
+    });
+
+    it('the label schema accepts the city kind', () => {
+        expect(terrainSceneSchema.safeParse({ ...emptyScene('world', { w: 100, h: 100 }, 'color', 1, 'ocean'), labels: [{ ...label(), kind: 'city' }] }).success).toBe(true);
+    });
+});

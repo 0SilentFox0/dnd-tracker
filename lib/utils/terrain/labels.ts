@@ -10,7 +10,7 @@ export type LabelSizeStep = (typeof LABEL_SIZE_STEPS)[number];
 
 const SIZE_FRACTION: Record<LabelSizeStep, number> = { S: 0.014, M: 0.022, L: 0.034 };
 
-export const LABEL_SPACING: Record<LabelKind, number> = { region: 0.2, area: 0.1, sea: 0.12 };
+export const LABEL_SPACING: Record<LabelKind, number> = { region: 0.2, area: 0.1, city: 0.08, sea: 0.12 };
 
 /** Label height in scene units: a fixed share of the long edge so S/M/L read the same on every map. */
 export const labelSizeOf = (step: LabelSizeStep, size: { w: number; h: number }): number =>

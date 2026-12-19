@@ -216,6 +216,7 @@
         "label": "Label type",
         "region": "Region",
         "area": "Area",
+        "city": "City",
         "sea": "Sea"
       },
       "size": {
@@ -277,6 +278,11 @@
         "label": "Forest and mountain look",
         "painted": "Painted",
         "schematic": "Schematic"
+      },
+      "tone": {
+        "label": "Tone",
+        "inkarnate": "Muted",
+        "bright": "Bright"
       },
       "style": {
         "label": "Map style",

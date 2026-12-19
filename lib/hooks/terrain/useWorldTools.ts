@@ -25,7 +25,7 @@ export interface WorldToolsState {
     seaStamp: string;
     eraseSymbols: boolean;
     eraseNature: boolean;
-    labelKind?: 'region' | 'area' | 'sea';
+    labelKind?: 'region' | 'area' | 'sea' | 'city';
     labelSize?: 'S' | 'M' | 'L';
     labelText?: string;
 }

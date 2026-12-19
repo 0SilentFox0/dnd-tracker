@@ -1,4 +1,8 @@
 {
+  "2026-12-19-atlas-bright-tone": {
+    "title": "Bright world map tone",
+    "body": "In the world map editor pick \"Bright\" under Tone: a light sea with a glow along the coasts, vivid ground colours and atlas-style labels. \"Muted\" stays as it was."
+  },
   "2026-12-17-terrain-location": {
     "title": "Settlement maps",
     "body": "A map nested in a marker can now be drawn or generated as a village, town or capital: roads, plots, roofs, docks and walls, with a building tool for hand edits."

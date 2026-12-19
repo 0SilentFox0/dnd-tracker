@@ -110,8 +110,10 @@ out vec2 vUv;
 out vec4 vTint;
 out vec2 vLocal;
 out float vY;
+out float vHue;
 void main(){
   vec2 c=corner;
+  vHue=iB.z;
   vTint=iC;
   vY=c.y;
   vec2 world;
@@ -142,10 +144,17 @@ in vec2 vUv;
 in vec4 vTint;
 in vec2 vLocal;
 in float vY;
+in float vHue;
 out vec4 o;
 uniform sampler2D uAtlas;
 uniform float uShadow;
 uniform float uGrade;
+vec3 hueRot(vec3 c,float deg){
+  float a=radians(deg),cs=cos(a),sn=sin(a);
+  float y=dot(c,vec3(.299,.587,.114)),i=dot(c,vec3(.596,-.274,-.322)),q=dot(c,vec3(.211,-.523,.312));
+  float i2=i*cs-q*sn,q2=i*sn+q*cs;
+  return vec3(y+.956*i2+.621*q2,y-.272*i2-.647*q2,y-1.106*i2+1.703*q2);
+}
 void main(){
   if(uShadow>.5){
     float d=length(vLocal);
@@ -162,6 +171,7 @@ void main(){
   if(g>0.&&c.a>0.){
     vec3 lw=vec3(.299,.587,.114);
     vec3 rgb=c.rgb/c.a;
+    if(abs(vHue)>.5)rgb=clamp(hueRot(rgb,vHue),0.,1.);
     float lum=dot(rgb,lw);
     rgb=mix(rgb,vec3(lum),STAMP_DESAT);
     rgb=mix(rgb,vTint.rgb*(lum/max(dot(vTint.rgb,lw),.05)),STAMP_TINT_MIX);

@@ -40,7 +40,7 @@ export interface TerrainLabel {
     r?: number;
     font?: 'serif' | 'hand';
     /** World maps: engraved caption class (default region). */
-    kind?: 'region' | 'area' | 'sea';
+    kind?: 'region' | 'area' | 'sea' | 'city';
     /** Extra letter spacing in em. */
     spacing?: number;
 }
