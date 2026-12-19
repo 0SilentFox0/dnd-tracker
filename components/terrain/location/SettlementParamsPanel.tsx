@@ -50,7 +50,7 @@ export function SettlementParamsPanel({ api, tools }: Props) {
 
     const select = <K extends 'roof' | 'shape' | 'road'>(key: K, values: readonly string[], ns: string) => (
         <SelectField
-            aria-label={t(`params.${key}`)}
+            aria-label={tDynamic(`location.params.${key}`)}
             value={state[key]}
             onValueChange={(v) => set({ [key]: v } as Partial<SettlementToolState>)}
             options={values.map((v) => ({ value: v, label: tDynamic(`location.${ns}.${v}`) }))}
