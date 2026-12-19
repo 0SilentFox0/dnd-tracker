@@ -137,6 +137,20 @@ describe('worldAnimMaskPixels', () => {
         expect(animFormatOf(worldAnimMaskPixels(createMaskSet(16, 16, 7), 'color', 1, undefined, true, 'bright').rgba).weather).toBe(false);
     });
 
+    it('adds the weather section to muted maps too and reads it back as inkarnate', () => {
+        const set = createMaskSet(16, 16, 7);
+
+        const { mask, channel } = worldSlot('desert');
+
+        set.data[mask][(8 * 16 + 8) * 4 + channel] = 255;
+
+        const wx = worldAnimMaskPixels(set, 'color', 1, undefined, true, 'inkarnate');
+
+        expect(wx.h).toBe(16 * 4);
+        expect(animFormatOf(wx.rgba)).toMatchObject({ tone: 'inkarnate', weather: true, painted: true });
+        expect(worldAnimMaskPixels(createMaskSet(16, 16, 7), 'color', 1, undefined, true, 'inkarnate').h).toBe(48);
+    });
+
     it('works on small masks', () => {
         const { w, h, rgba } = worldAnimMaskPixels(createMaskSet(192, 128, 3), 'color');
 

@@ -79,27 +79,29 @@ export const ATLAS_CARPET = {
     },
 } as const;
 
-// Magic-ground and weather look: the 0/1 switches gate `motes` (fireflies and spores), `necroGlow` (cracks), `enchant` (light forest floor) and `weather` (sandstorm and blizzard).
+// Magic-ground and weather look: the 0/1 switches gate `motes` (fireflies and spores), `necroGlow` (cracks), `enchant` (light forest floor) and `weather` (sandstorm and blizzard); the colours are the muted tone's, bright overrides them. `sandWind` is the wind's downward slope, `sandSpeed` its drift in ref px per second.
 export const ATLAS_LOOK = {
-    motes: 0,
-    moteCell: 30,
-    moteProb: 0.55,
-    moteR: 3.2,
+    motes: 1,
+    moteCell: 24,
+    moteProb: 0.9,
+    moteR: 4,
     moteInk: 0.45,
-    necroGlow: 0,
-    enchant: 0,
-    weather: 0,
+    necroGlow: 1,
+    enchant: 1,
+    weather: 1,
     streakLen: 150,
+    sandWind: 0.22,
+    sandSpeed: 90,
     inkWeather: 0.55,
-    sandColor: [0.97, 0.88, 0.66],
-    snowColor: [0.84, 0.92, 1],
+    sandColor: [0.86, 0.75, 0.54],
+    snowColor: [0.8, 0.88, 0.95],
     sandInk: [0.45, 0.3, 0.12],
     snowInk: [0.4, 0.35, 0.3],
-    moteNecro: [0.55, 1, 0.45],
-    moteElf: [1, 0.92, 0.6],
+    moteNecro: [0.5, 0.85, 0.4],
+    moteElf: [0.93, 0.85, 0.58],
     moteInkColor: [0.27, 0.2, 0.1],
-    necroGlowColor: [0.35, 0.7, 0.3],
-    enchantColor: [0.78, 0.86, 0.5],
+    necroGlowColor: [0.3, 0.55, 0.27],
+    enchantColor: [0.66, 0.72, 0.44],
 } as const;
 
 // Sand relief (`shade` multiplies the hillshade contrast, dunes are wind-aligned ridged noise of `duneW` x `duneL` ref px at angle `wind`) and steppe softness; `on` 0 keeps the branch out of the shader.
@@ -243,7 +245,14 @@ export const ATLAS_TONES: Record<AtlasTone, AtlasToneOverrides> = {
         stampTints: { base: [0.45, 0.5, 0.4], mount: [0.56, 0.48, 0.4] },
         // rippleW stays above 0: smoothstep(0, 0, x) is undefined in GLSL and painted the whole sea pale on some drivers.
         coast: { beachPx: 3, beachSoft: 1.5, ink: 0.25, rippleW: 0.001 },
-        look: { motes: 1, necroGlow: 1, enchant: 1, weather: 1, moteCell: 24, moteProb: 0.9, moteR: 4 },
+        look: {
+            sandColor: [0.97, 0.88, 0.66],
+            snowColor: [0.84, 0.92, 1],
+            moteNecro: [0.55, 1, 0.45],
+            moteElf: [1, 0.92, 0.6],
+            necroGlowColor: [0.35, 0.7, 0.3],
+            enchantColor: [0.78, 0.86, 0.5],
+        },
         sand: {
             on: 1,
             shade: 1.7,
@@ -382,6 +391,10 @@ export function atlasDefines(tone: AtlasTone = 'inkarnate'): string {
     lines.push(`#define WEATHER_STREAK_L ${f(look.streakLen)}`);
 
     lines.push(`#define WEATHER_INK_ALPHA ${f(look.inkWeather)}`);
+
+    lines.push(`#define WEATHER_SAND_WIND ${f(look.sandWind)}`);
+
+    lines.push(`#define WEATHER_SAND_SPEED ${f(look.sandSpeed)}`);
 
     lines.push(`#define WEATHER_SAND ${vec(look.sandColor)}`);
 

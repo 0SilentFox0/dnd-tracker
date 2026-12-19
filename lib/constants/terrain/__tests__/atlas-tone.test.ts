@@ -14,7 +14,7 @@ describe('atlas tone', () => {
         ATLAS_TONES.bright = saved;
     });
 
-    it('keeps the pre-tone inkarnate defines unchanged and only appends the glow and look defines (glow, glints and magic ground off)', () => {
+    it('keeps the pre-tone inkarnate defines unchanged and only appends the glow and look defines (glow and glints off, magic ground and weather on in muted colours)', () => {
         const now = atlasDefines('inkarnate').split('\n');
 
         expect(atlasDefines()).toBe(atlasDefines('inkarnate'));
@@ -30,8 +30,8 @@ describe('atlas tone', () => {
         expect(now.slice(-16).every((l) => /^#define (SAND_|PAL_SAND_|STEPPE_)/.test(l))).toBe(true);
         expect(now).toContain('#define GLOW_K 0.0');
         expect(now).toContain('#define GLOW_ON 0');
-        expect(now).toContain('#define MOTES_ON 0');
-        expect(now).toContain('#define WEATHER_ON 0');
+        expect(now).toContain('#define MOTES_ON 1');
+        expect(now).toContain('#define WEATHER_ON 1');
     });
 
     it('returns the base tables for inkarnate and the merged ones for bright', () => {

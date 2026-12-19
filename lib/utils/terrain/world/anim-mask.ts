@@ -7,7 +7,7 @@ import type { AtlasTone, TerrainStyle } from '@/types/terrain';
 
 // 200/100 = land, blizzard, hell; 220/120 = the same plus a second section with fog, storm, sandstorm, arcane;
 // 240/140 = both plus a third section whose R is the calm-water mask (deep or ice) and +4 on A marks the painted look; its G = 255 marks the bright atlas tone, B = necrotic, A = 255 - glowmoss (old masks: 0 and 255).
-// A fourth section (R = desert, G = snow, for sandstorm and blizzard) exists only when the third section's G is 254 (bright) or 1 (inkarnate); every older mask reads as zero weather.
+// A fourth section (R = desert, G = snow, for sandstorm and blizzard) exists only when the third section's G is 254 (bright) or 1 (inkarnate), whatever the tone; every older mask reads as zero weather.
 const FORMAT_BASE = { color: 240, ink: 140 } as const;
 
 const FORMAT_BASE_V2 = { color: 220, ink: 120 } as const;
@@ -77,7 +77,9 @@ export function worldAnimMaskPixels(
 
     const snow = readChannel(set, 'snow');
 
-    const weather = tone === 'bright' && (desert.some((v) => v > 0.1) || snow.some((v) => v > 0.1));
+    const weather = (desert.some((v) => v > 0.1) || snow.some((v) => v > 0.1));
+
+    const bright = tone === 'bright';
 
     const half = w * h * 4;
 
@@ -100,7 +102,7 @@ export function worldAnimMaskPixels(
             rgba[half + o + 2] = Math.round(sand[si] * 255);
             rgba[half + o + 3] = Math.round(arcane[si] * 255);
             rgba[half * 2 + o] = Math.round(Math.max(deep[si], ice[si]) * 255);
-            rgba[half * 2 + o + 1] = weather ? 254 : tone === 'bright' ? 255 : 0;
+            rgba[half * 2 + o + 1] = bright ? (weather ? 254 : 255) : weather ? 1 : 0;
             rgba[half * 2 + o + 2] = Math.round(necrotic[si] * 255);
             rgba[half * 2 + o + 3] = 255 - Math.round(glowmoss[si] * 255);
 
