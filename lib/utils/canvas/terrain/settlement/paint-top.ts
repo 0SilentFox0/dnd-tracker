@@ -1,0 +1,203 @@
+import { drawBuilding } from '@/lib/utils/canvas/terrain/settlement/buildings';
+import { blurInto } from '@/lib/utils/canvas/terrain/settlement/filter';
+import { type PaintCtx, polyPath, TAU } from '@/lib/utils/canvas/terrain/settlement/style';
+import { drawTree } from '@/lib/utils/canvas/terrain/settlement/trees';
+import { rectCorners } from '@/lib/utils/terrain/settlement/geometry';
+import { partsOf } from '@/lib/utils/terrain/settlement/parts';
+import { coastFns } from '@/lib/utils/terrain/settlement/scene';
+import type { Pt, Settlement } from '@/types/terrain';
+
+// wall polygon cut into runs wherever it dips into the sea
+export function wallRunsOf(s: Settlement): Pt[][] {
+    const wp = s.wallPoly;
+
+    if (!wp || !s.opts.wall) return [];
+
+    const cf = coastFns(s);
+
+    const coastW = (x: number, y: number) => {
+        if (!cf) return false;
+
+        const [u, v] = cf.toLocal(x, y);
+
+        return v < cf.coastV(u) + 4;
+    };
+
+    const runs: Pt[][] = [];
+
+    let run: Pt[] = [];
+
+    for (let i = 0; i <= wp.length; i++) {
+        const q = wp[i % wp.length];
+
+        if (coastW(q[0], q[1])) {
+            if (run.length > 1) runs.push(run);
+
+            run = [];
+        } else {
+            run.push(q);
+        }
+    }
+
+    if (run.length > 1) runs.push(run);
+
+    if (runs.length > 1 && !coastW(wp[0][0], wp[0][1])) {
+        const l = runs.pop()!;
+
+        runs[0] = l.concat(runs[0].slice(1));
+    }
+
+    return runs;
+}
+
+function shadowLayers(p: PaintCtx, s: Settlement, sc: CanvasRenderingContext2D, ac: CanvasRenderingContext2D, runs: Pt[][]): void {
+    const { st } = p;
+
+    sc.fillStyle = st === 'c' ? 'rgba(22,14,6,.36)' : 'rgba(69,48,26,.2)';
+    ac.fillStyle = st === 'c' ? 'rgba(12,6,0,.5)' : 'rgba(69,48,26,.2)';
+
+    for (const b of s.houses) {
+        if (b.kind === 'dome') {
+            const r = b.r ?? 17;
+
+            sc.beginPath();
+            sc.arc(b.x + 6, b.y + 8, r + 2, 0, TAU);
+            sc.fill();
+            ac.beginPath();
+            ac.arc(b.x, b.y, r + 4, 0, TAU);
+            ac.fill();
+
+            continue;
+        }
+
+        for (const part of partsOf(b)) {
+            const ht = part.ht || b.ht || 1;
+
+            const ox = 5.5 * ht;
+
+            const oy = 7 * ht;
+
+            const pp = rectCorners(part, 1.2);
+
+            const q = pp.map((a): Pt => [a[0] + ox, a[1] + oy]);
+
+            for (let i = 0; i < 4; i++) {
+                const j = (i + 1) % 4;
+
+                sc.beginPath();
+                sc.moveTo(pp[i][0], pp[i][1]);
+                sc.lineTo(pp[j][0], pp[j][1]);
+                sc.lineTo(q[j][0], q[j][1]);
+                sc.lineTo(q[i][0], q[i][1]);
+                sc.closePath();
+                sc.fill();
+            }
+
+            polyPath(sc, q);
+            sc.fill();
+            polyPath(ac, rectCorners(part, 1.6));
+            ac.fill();
+        }
+
+        for (const pr of b.post ?? []) {
+            if (pr.t === 'apse') {
+                sc.beginPath();
+                sc.arc(pr.x + 5, pr.y + 7, pr.r, 0, TAU);
+                sc.fill();
+            }
+        }
+    }
+
+    for (const t of s.towers.concat(s.utowers)) {
+        sc.beginPath();
+        sc.arc(t.x + 4, t.y + 5.5, t.r + 1, 0, TAU);
+        sc.fill();
+    }
+
+    for (const t of s.stalls) {
+        polyPath(sc, rectCorners({ ...t, x: t.x + 3, y: t.y + 4 }));
+        sc.fill();
+    }
+
+    for (const t of s.trees) {
+        const k = t.sp === 'pine' ? 1.2 : 1;
+
+        sc.beginPath();
+        sc.ellipse(t.x + t.r * 0.55 * k, t.y + t.r * 0.7 * k, t.r * 0.95, t.r * 0.8, 0, 0, TAU);
+        sc.fill();
+    }
+
+    for (const d of s.decor) {
+        if (d.t !== 'windmill') continue;
+
+        const k = d.s || 1;
+
+        sc.beginPath();
+        sc.ellipse(d.x + 5 * k, d.y + 7 * k, 12 * k, 10 * k, 0, 0, TAU);
+        sc.fill();
+    }
+
+    if (runs.length) {
+        sc.strokeStyle = sc.fillStyle;
+        sc.lineWidth = 11;
+        sc.lineJoin = 'round';
+
+        for (const r of runs) {
+            sc.beginPath();
+            r.forEach((q, i) => (i ? sc.lineTo(q[0] + 5, q[1] + 6.5) : sc.moveTo(q[0] + 5, q[1] + 6.5)));
+            sc.stroke();
+        }
+    }
+
+    if (s.castle) {
+        sc.strokeStyle = sc.fillStyle;
+        sc.lineWidth = 9;
+        sc.beginPath();
+        s.castle.poly.forEach((q, i) => (i ? sc.lineTo(q[0] + 4, q[1] + 5) : sc.moveTo(q[0] + 4, q[1] + 5)));
+        sc.closePath();
+        sc.stroke();
+    }
+
+    for (const w of s.uwalls) {
+        sc.strokeStyle = sc.fillStyle;
+        sc.lineWidth = 10;
+        sc.lineJoin = 'round';
+        sc.beginPath();
+        w.run.forEach((q, i) => (i ? sc.lineTo(q[0] + 4.5, q[1] + 6) : sc.moveTo(q[0] + 4.5, q[1] + 6)));
+        sc.stroke();
+    }
+}
+
+export function paintTop(p: PaintCtx, s: Settlement, base: CanvasImageSource, scale: number): void {
+    const { c } = p;
+
+    const pw = c.canvas.width;
+
+    const ph = c.canvas.height;
+
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, pw, ph);
+    c.drawImage(base, 0, 0);
+    c.setTransform(scale, 0, 0, scale, 0, 0);
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+
+    const shA = p.createCanvas(pw, ph);
+
+    const shB = p.createCanvas(pw, ph);
+
+    const sc = shA.getContext('2d')!;
+
+    const ac = shB.getContext('2d')!;
+
+    for (const k of [sc, ac]) k.setTransform(scale, 0, 0, scale, 0, 0);
+
+    shadowLayers(p, s, sc, ac, wallRunsOf(s));
+
+    blurInto(c, shB, 2.6 * scale, 0.38);
+    blurInto(c, shA, 1.8 * scale, 1);
+
+    for (const b of s.houses.slice().sort((a, d) => a.y - d.y)) drawBuilding(p, b);
+
+    for (const t of s.trees.slice().sort((a, d) => a.y - d.y)) drawTree(p, t);
+}
