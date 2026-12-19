@@ -34,7 +34,8 @@ export function MaterialPalette({
 
     const swatches = useMaterialSwatches(
         materials.map((m) => m.id),
-        style
+        style,
+        mode
     );
 
     const full = used.length >= limit;
