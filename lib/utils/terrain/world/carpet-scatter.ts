@@ -1,5 +1,5 @@
 import type { AutoStamp } from './auto-stamp-types';
-import { gaussBlur, landSigma, maskSigma, readChannel } from './blur';
+import { createBlurMemo, landSigma, maskSigma } from './blur';
 import { carpetBudget, type CarpetLayer, carpetScatter } from './carpet';
 import { CARPET_SETS, type CarpetKind, pickCarpetCategory } from './carpet-sets';
 import { createBiomeSampler } from './stamp-grade';
@@ -7,7 +7,7 @@ import { createBiomeSampler } from './stamp-grade';
 import { ATLAS_CARPET } from '@/lib/constants/terrain/atlas';
 import { paintedRefSize } from '@/lib/constants/terrain/painted-density';
 import { STAMP_CATALOG } from '@/lib/constants/terrain/stamps';
-import { refScale, WORLD_BLUR, type WorldChannel } from '@/lib/constants/terrain/world-channels';
+import { refScale, WORLD_BLUR } from '@/lib/constants/terrain/world-channels';
 import { clamp } from '@/lib/utils/common/clamp';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type { TerrainStyle } from '@/types/terrain';
@@ -50,29 +50,29 @@ export function scatterCarpets(
 
     const n = w * h;
 
-    const blur = (c: WorldChannel, sigma: number) => gaussBlur(readChannel(set, c), w, h, sigma);
+    const blurred = createBlurMemo(set);
 
-    const land = gaussBlur(readChannel(set, 'land'), w, h, landSigma(WORLD_BLUR.land[1], set, worldScale));
+    const own = (c: Exclude<keyof typeof WORLD_BLUR, 'land'>) => blurred(c, maskSigma(WORLD_BLUR[c], set));
 
-    const snow = blur('snow', maskSigma(WORLD_BLUR.snow, set));
+    const land = blurred('land', landSigma(WORLD_BLUR.land[1], set, worldScale));
 
-    const desert = blur('desert', maskSigma(WORLD_BLUR.desert, set));
+    const snow = own('snow');
 
-    const forest = blur('forest', maskSigma(WORLD_BLUR.forest, set));
+    const desert = own('desert');
 
-    const mount = blur('mount', maskSigma(WORLD_BLUR.mount, set));
+    const forest = own('forest');
 
-    const necrotic = blur('necrotic', maskSigma(WORLD_BLUR.necrotic, set));
+    const mount = own('mount');
 
-    const cave = blur('cave', maskSigma(WORLD_BLUR.cave, set));
+    const necrotic = own('necrotic');
 
-    const hills = blur('hills', maskSigma(6, set));
+    const cave = own('cave');
+
+    const hills = blurred('hills', maskSigma(6, set));
 
     const open = (i: number) => Math.max(forest[i], mount[i]);
 
-    const bg = (c: WorldChannel, sigma: number) => {
-        const f = blur(c, maskSigma(sigma, set));
-
+    const bg = (f: Float32Array) => {
         return combine(n, (i) => Math.max(0, f[i] - open(i)));
     };
 
@@ -90,12 +90,12 @@ export function scatterCarpets(
         { kind: 'forest', field: forest, ref: 'tree', ...fr, size: ATLAS_CARPET.treeSize, cluster: ATLAS_CARPET.clusterK },
         { kind: 'mount', field: mount, ref: 'mountain', ...mt, size: ATLAS_CARPET.mountSize, cluster: ATLAS_CARPET.clusterK },
         { kind: 'hills', field: hillFringe, ref: 'hill', ...mt, size: ATLAS_CARPET.hillSize, cluster: 0 },
-        { kind: 'snow', field: bg('snow', WORLD_BLUR.snow), ref: 'pine', ...fr, size: ATLAS_CARPET.treeSize, cluster: 0 },
-        { kind: 'desert', field: bg('desert', WORLD_BLUR.desert), ref: 'tree', ...fr, size: ATLAS_CARPET.treeSize, cluster: 0 },
-        { kind: 'badlands', field: bg('badlands', WORLD_BLUR.badlands), ref: 'tree', ...fr, size: ATLAS_CARPET.treeSize, cluster: 0 },
-        { kind: 'crystal', field: bg('crystal', WORLD_BLUR.crystal), ref: 'tree', ...fr, size: ATLAS_CARPET.treeSize, cluster: 0 },
-        { kind: 'necrotic', field: bg('necrotic', WORLD_BLUR.necrotic), ref: 'tree', ...fr, size: ATLAS_CARPET.treeSize, cluster: 0 },
-        { kind: 'cave', field: bg('cave', WORLD_BLUR.cave), ref: 'tree', ...fr, size: ATLAS_CARPET.treeSize, cluster: 0 },
+        { kind: 'snow', field: bg(snow), ref: 'pine', ...fr, size: ATLAS_CARPET.treeSize, cluster: 0 },
+        { kind: 'desert', field: bg(desert), ref: 'tree', ...fr, size: ATLAS_CARPET.treeSize, cluster: 0 },
+        { kind: 'badlands', field: bg(own('badlands')), ref: 'tree', ...fr, size: ATLAS_CARPET.treeSize, cluster: 0 },
+        { kind: 'crystal', field: bg(own('crystal')), ref: 'tree', ...fr, size: ATLAS_CARPET.treeSize, cluster: 0 },
+        { kind: 'necrotic', field: bg(necrotic), ref: 'tree', ...fr, size: ATLAS_CARPET.treeSize, cluster: 0 },
+        { kind: 'cave', field: bg(cave), ref: 'tree', ...fr, size: ATLAS_CARPET.treeSize, cluster: 0 },
         {
             kind: 'grass',
             field: combine(n, (i) => Math.max(0, 1 - Math.max(open(i), snow[i], desert[i], necrotic[i], cave[i]))),
@@ -106,7 +106,7 @@ export function scatterCarpets(
         },
     ];
 
-    const sample = createBiomeSampler(set);
+    const sample = createBiomeSampler(set, blurred);
 
     const rs1 = refScale(size, 1);
 
@@ -166,11 +166,13 @@ export function scatterCarpets(
                 s: p.s * ATLAS_CARPET.scale,
                 cat,
                 tint: biome.tint,
-                autumn: biome.grassy,
+                autumn: spec.kind === 'forest' && biome.grassy,
                 f: p.f,
             });
         }
     });
+
+    if (out.length > ATLAS_CARPET.maxStamps) out.length = ATLAS_CARPET.maxStamps;
 
     return out.sort((a, b) => a.y - b.y);
 }

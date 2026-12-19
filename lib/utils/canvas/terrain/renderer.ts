@@ -402,6 +402,8 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
         masksChanged = false;
         worldPass?.settleRelief();
+        performance.clearMarks('terrain:scatter-start');
+        performance.clearMeasures('terrain:scatter');
         performance.mark('terrain:scatter-start');
 
         const auto = scatterAutoStamps(lastMasks, scene.size, scene.seed, scene.style, worldScaleOf(scene), stampLookOf(scene));

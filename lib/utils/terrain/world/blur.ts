@@ -126,3 +126,21 @@ export function blurPlan(sigmaMaskPx: number): {
 
     return { down, sigma, radius: Math.ceil(3 * sigma) };
 }
+
+/** Blurs a mask channel once per (channel, sigma) so every consumer of one scatter shares the work. */
+export function createBlurMemo(set: MaskSet): (c: WorldChannel, sigma: number) => Float32Array {
+    const cache = new Map<string, Float32Array>();
+
+    return (c, sigma) => {
+        const key = `${c}:${sigma}`;
+
+        let f = cache.get(key);
+
+        if (!f) {
+            f = gaussBlur(readChannel(set, c), set.w, set.h, sigma);
+            cache.set(key, f);
+        }
+
+        return f;
+    };
+}
