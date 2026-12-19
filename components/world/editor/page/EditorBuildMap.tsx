@@ -9,10 +9,11 @@ import { TargetMark } from '@/components/world/travel/TargetMark';
 import type { PickedCard } from '@/lib/utils/world/pick-card';
 import type { WorldMapDetail } from '@/types/world';
 
-const ENTRY_COMPASS = {
+const CORNER_COMPASS = {
+    left: '4%',
+    bottom: '4%',
     width: '3.2%',
     aspectRatio: '1',
-    transform: 'translate(-50%, -50%)',
 } as const;
 
 export function EditorBuildMap({
@@ -97,12 +98,13 @@ export function EditorBuildMap({
                     <>
                         <CompassRose
                             className="atlas-compass pointer-events-none absolute"
-                            style={{
-                                ...ENTRY_COMPASS,
-                                left: `${d.map.entryX * 100}%`,
-                                top: `${d.map.entryY * 100}%`,
-                            }}
+                            style={CORNER_COMPASS}
                         />
+                        {tool === 'entry' ? (
+                            <TargetMark
+                                point={{ x: d.map.entryX, y: d.map.entryY }}
+                            />
+                        ) : null}
                         {moveTarget.point ? (
                             <TargetMark point={moveTarget.point} />
                         ) : null}
