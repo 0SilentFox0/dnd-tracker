@@ -19,8 +19,8 @@ vi.mock('@/components/world/travel/TargetMark', () => ({
     ),
 }));
 vi.mock('@/components/world/marker-icons', () => ({
-    CompassRose: ({ style }: { style: object }) => (
-        <b data-testid="rose" style={style} />
+    CompassRose: ({ className }: { className: string }) => (
+        <b data-testid="rose" className={className} />
     ),
 }));
 
@@ -57,23 +57,20 @@ function setup(tool: string, entryX: number) {
     };
 
     return render(
-        <EditorBuildMap
-            page={page as never}
-            d={d as never}
-            card={undefined}
-        />
+        <EditorBuildMap page={page as never} d={d as never} card={undefined} />
     );
 }
 
 describe('EditorBuildMap overlay', () => {
-    it('draws the rose in the lower-left regardless of entry point', () => {
+    it('anchors the rose to the viewport lower-left, outside the map overlay', () => {
         for (const x of [0.1, 0.5]) {
             const { getByTestId, unmount } = setup('select', x);
 
-            const st = getByTestId('rose').style;
+            const rose = getByTestId('rose');
 
-            expect(st.left).toBe('4%');
-            expect(st.bottom).toBe('4%');
+            expect(rose.className).toContain('left-3');
+            expect(rose.className).toContain('bottom-3');
+            expect(rose.parentElement?.children).toHaveLength(2);
             unmount();
         }
     });
