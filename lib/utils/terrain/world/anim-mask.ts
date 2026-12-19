@@ -122,7 +122,7 @@ export function animFormatOf(rgba: Uint8ClampedArray): AnimFormat {
         const code = a - SETTLEMENT_ANIM_FORMAT[style];
 
         if (code >= 0 && code < SETTLEMENT_ANIM_LONG.length) {
-            return { kind: 'settlement', style, worldScale: 1, fx2: false, calm: false, painted: false, settlementLong: SETTLEMENT_ANIM_LONG[code] };
+            return { kind: 'settlement', style, worldScale: 1, fx2: false, calm: false, painted: false, tone: 'inkarnate', weather: false, settlementLong: SETTLEMENT_ANIM_LONG[code] };
         }
     }
 
