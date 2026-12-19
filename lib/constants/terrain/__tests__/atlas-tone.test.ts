@@ -20,7 +20,7 @@ describe('atlas tone', () => {
         expect(atlasDefines()).toBe(atlasDefines('inkarnate'));
         expect(now).toEqual(PIN.split('\n'));
 
-        const glow = now.filter((l) => /^#define (GLOW_|PAL_GLOW|STAMP_HUE_|WAVE_SPEED|WAVE_COLOR_BRIGHT|SEA_DRIFT_|MOTE|NECRO_GLOW_|PAL_NECRO_GLOW|ENCHANT_|PAL_ENCHANT)/.test(l));
+        const glow = now.filter((l) => /^#define (GLOW_|PAL_GLOW|STAMP_HUE_|WAVE_SPEED|WAVE_W|WAVE_COLOR_BRIGHT|SEA_DRIFT_|MOTE|NECRO_GLOW_|PAL_NECRO_GLOW|ENCHANT_|PAL_ENCHANT)/.test(l));
 
         expect(glow.length).toBeGreaterThan(0);
         expect(now.slice(-glow.length)).toEqual(glow);

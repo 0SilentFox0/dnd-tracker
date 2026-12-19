@@ -18,7 +18,7 @@ describe('WORLD_ANIM_FS', () => {
     });
 
     it('draws the atlas wave colour without glints in the painted look and fades rings over calm water', () => {
-        expect(WORLD_ANIM_FS).toContain('waves4s(wm,mix(1.,WAVE_SPEED,uLook))');
+        expect(WORLD_ANIM_FS).toContain('wavesW(wm,mix(1.,WAVE_SPEED,uLook))');
         expect(WORLD_ANIM_FS).toContain('WAVE_COLOR');
         expect(WORLD_ANIM_FS).toContain('*(1.-uLook)');
         expect(WORLD_ANIM_FS).toContain('uMask3');

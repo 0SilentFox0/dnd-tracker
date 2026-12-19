@@ -25,6 +25,11 @@ uniform float uPxScale;
 uniform float uFxPx;
 uniform float uLook;${GLSL_NOISE}${GLSL_RING}${GLSL_WAVES}
 ${GLSL_FLAKES}${GLSL_MOTES}
+float wavesW(float wm,float speed){
+ float ph=fract(uTime*.12*speed),waves=0.;
+ for(int i=0;i<4;i++){float k=float(i)+ph;float t=.48-k*.075;waves+=ring(wm,t,WAVE_W)*(1.-k/4.)*smoothstep(0.,.35,k);}
+ return waves;
+}
 vec4 fxSample(vec2 uv){return texture(uMask,uv).gbaa;}
 vec4 fx2Sample(vec2 uv){return texture(uMask2,uv);}
 float fx2Land(vec2 uv){return uLook*smoothstep(.45,.55,texture(uMask,uv).r);}
@@ -38,7 +43,7 @@ void main(){
  vec4 acc;
  float calm=1.-smoothstep(.42,.58,texture(uMask3,vUv).r+(fbm(px/40.)-.5)*.35);
  if(uStyle<.5){
-  float wa=waves4s(wm,mix(1.,WAVE_SPEED,uLook))*mix(.6,.5,uLook)*(1.-land)*calm;
+  float wa=wavesW(wm,mix(1.,WAVE_SPEED,uLook))*mix(.6,.5,uLook)*(1.-land)*calm;
   vec3 wc=mix(vec3(.8,.92,.92),WAVE_COLOR,uLook);
 #if GLOW_ON
   wc=WAVE_COLOR_BRIGHT*.85;wa=min(wa*3.,1.);

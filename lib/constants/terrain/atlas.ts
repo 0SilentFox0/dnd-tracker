@@ -79,9 +79,10 @@ export const ATLAS_CARPET = {
     },
 } as const;
 
-// Animated sea and magic-ground look: `waveSpeed` scales ring phases; `waveBright` darkens the wave colour drawn over the coast glow; `driftK` is the open-sea drift amplitude (V); the 0/1 switches gate `motes` (fireflies and spores), `necroGlow` (cracks) and `enchant` (light forest floor).
+// Animated sea and magic-ground look: `waveSpeed` scales ring phases and `waveW` is the ring width in px; `waveBright` darkens the wave colour drawn over the coast glow; `driftK` is the open-sea drift amplitude (V); the 0/1 switches gate `motes` (fireflies and spores), `necroGlow` (cracks) and `enchant` (light forest floor).
 export const ATLAS_LOOK = {
     waveSpeed: 2.5,
+    waveW: 1.3,
     waveBright: 0.82,
     driftK: 0.04,
     motes: 0,
@@ -219,7 +220,7 @@ export const ATLAS_TONES: Record<AtlasTone, AtlasToneOverrides> = {
         stampTints: { base: [0.45, 0.5, 0.4], mount: [0.56, 0.48, 0.4] },
         // rippleW stays above 0: smoothstep(0, 0, x) is undefined in GLSL and painted the whole sea pale on some drivers.
         coast: { beachPx: 3, beachSoft: 1.5, ink: 0.25, rippleW: 0.001 },
-        look: { motes: 1, necroGlow: 1, enchant: 1, waveBright: 0.58, driftK: 0.1 },
+        look: { motes: 1, necroGlow: 1, enchant: 1, waveBright: 0.58, driftK: 0.1, waveW: 3.4 },
         glow: { k: 1, px: 36, gamma: 1.4, coastRock: 0, seaTex: 0.15, hueMix: 0.8, hueChroma: 0.72, seaNoise: 0 },
         carpet: {
             mountSize: { core: 1.05, edge: 0.75 },
@@ -346,6 +347,8 @@ export function atlasDefines(tone: AtlasTone = 'inkarnate'): string {
     lines.push(`#define ENCHANT_ON ${look.enchant > 0 ? 1 : 0}`);
 
     lines.push(`#define PAL_ENCHANT ${vec(look.enchantColor)}`);
+
+    lines.push(`#define WAVE_W ${f(look.waveW)}`);
 
     return lines.join('\n');
 }
