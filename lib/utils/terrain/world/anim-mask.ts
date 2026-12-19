@@ -7,7 +7,7 @@ import type { AtlasTone, TerrainStyle } from '@/types/terrain';
 
 // 200/100 = land, blizzard, hell; 220/120 = the same plus a second section with fog, storm, sandstorm, arcane;
 // 240/140 = both plus a third section whose R is the calm-water mask (deep or ice) and +4 on A marks the painted look; its G = 255 marks the bright atlas tone, B = necrotic, A = 255 - glowmoss (old masks: 0 and 255).
-// A fourth section (R = desert, G = snow, for sandstorm and blizzard) exists only when the third section's G is 254 (bright) or 1 (inkarnate), whatever the tone; every older mask reads as zero weather.
+// A fourth section (R = desert, G = snow in 16 levels, for sandstorm and blizzard; omitted below 0.5% cover) exists only when the third section's G is 254 (bright) or 1 (inkarnate), whatever the tone; every older mask reads as zero weather.
 const FORMAT_BASE = { color: 240, ink: 140 } as const;
 
 const FORMAT_BASE_V2 = { color: 220, ink: 120 } as const;
@@ -17,6 +17,18 @@ const PAINTED_BIT = 4;
 const FORMAT_BASE_V1 = { color: 200, ink: 100 } as const;
 
 export const WORLD_ANIM_FORMAT = { ...FORMAT_BASE, legacy: 255 } as const;
+
+const WEATHER_MIN_COVER = 0.005;
+
+const q4 = (v: number): number => Math.round(v * 15) * 17;
+
+const coverage = (channel: Float32Array): number => {
+    let n = 0;
+
+    for (let i = 0; i < channel.length; i++) if (channel[i] > 0.1) n++;
+
+    return n / channel.length;
+};
 
 export interface AnimFormat {
     kind: 'world' | 'settlement' | 'legacy';
@@ -77,7 +89,7 @@ export function worldAnimMaskPixels(
 
     const snow = readChannel(set, 'snow');
 
-    const weather = (desert.some((v) => v > 0.1) || snow.some((v) => v > 0.1));
+    const weather = coverage(desert) >= WEATHER_MIN_COVER || coverage(snow) >= WEATHER_MIN_COVER;
 
     const bright = tone === 'bright';
 
@@ -107,8 +119,8 @@ export function worldAnimMaskPixels(
             rgba[half * 2 + o + 3] = 255 - Math.round(glowmoss[si] * 255);
 
             if (weather) {
-                rgba[half * 3 + o] = Math.round(desert[si] * 255);
-                rgba[half * 3 + o + 1] = Math.round(snow[si] * 255);
+                rgba[half * 3 + o] = q4(desert[si]);
+                rgba[half * 3 + o + 1] = q4(snow[si]);
                 rgba[half * 3 + o + 3] = 255;
             }
         }

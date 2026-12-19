@@ -126,7 +126,7 @@ describe('worldAnimMaskPixels', () => {
 
         const { mask, channel } = worldSlot('snow');
 
-        set.data[mask][(8 * 16 + 8) * 4 + channel] = 255;
+        for (let y = 6; y < 10; y++) for (let x = 6; x < 10; x++) set.data[mask][(y * 16 + x) * 4 + channel] = 255;
 
         const wx = worldAnimMaskPixels(set, 'color', 1, undefined, true, 'bright');
 
@@ -137,12 +137,25 @@ describe('worldAnimMaskPixels', () => {
         expect(animFormatOf(worldAnimMaskPixels(createMaskSet(16, 16, 7), 'color', 1, undefined, true, 'bright').rgba).weather).toBe(false);
     });
 
+    it('skips the weather section when desert and snow cover almost nothing', () => {
+        const set = createMaskSet(64, 64, 7);
+
+        const { mask, channel } = worldSlot('snow');
+
+        set.data[mask][(8 * 64 + 8) * 4 + channel] = 255;
+
+        const out = worldAnimMaskPixels(set, 'color', 1, undefined, true, 'inkarnate');
+
+        expect(out.h).toBe(64 * 3);
+        expect(animFormatOf(out.rgba).weather).toBe(false);
+    });
+
     it('adds the weather section to muted maps too and reads it back as inkarnate', () => {
         const set = createMaskSet(16, 16, 7);
 
         const { mask, channel } = worldSlot('desert');
 
-        set.data[mask][(8 * 16 + 8) * 4 + channel] = 255;
+        for (let y = 6; y < 10; y++) for (let x = 6; x < 10; x++) set.data[mask][(y * 16 + x) * 4 + channel] = 255;
 
         const wx = worldAnimMaskPixels(set, 'color', 1, undefined, true, 'inkarnate');
 
