@@ -14,6 +14,7 @@ export interface SwatchTileProps {
     src?: string;
     /** `src` is a data URL or other non-optimizable source. */
     unoptimized?: boolean;
+    onImageError?(): void;
     color?: string;
     disabled?: boolean;
     variant?: 'tile' | 'card';
@@ -29,6 +30,7 @@ export function SwatchTile({
     onSelect,
     src,
     unoptimized,
+    onImageError,
     color,
     disabled,
     variant = 'tile',
@@ -66,6 +68,7 @@ export function SwatchTile({
                         fill
                         sizes={card ? '160px' : '80px'}
                         unoptimized={unoptimized}
+                        onError={onImageError}
                         className="object-cover"
                     />
                 )}

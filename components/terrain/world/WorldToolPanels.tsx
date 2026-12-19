@@ -10,6 +10,7 @@ import { SwatchGrid, SwatchTile } from '@/components/terrain/editor/SwatchTile';
 import { stampVariants } from '@/lib/constants/terrain/stamps';
 import {
     GROUND_CHANNELS,
+    NATURE_BRUSHES,
     stampLookOf,
     WATER_CHANNELS,
     WORLD_FX_CHANNELS,
@@ -17,6 +18,7 @@ import {
 } from '@/lib/constants/terrain/world-channels';
 import { type TerrainEditorApi, useWorldSwatches } from '@/lib/hooks/terrain';
 import type { WorldSwatchId } from '@/lib/utils/canvas/terrain/world/swatches';
+import { natureSprite } from '@/lib/utils/terrain/world/swatch-sprites';
 import { landSymbols } from '@/lib/utils/terrain/world/symbols';
 
 const GROUND_IDS = ['grass', ...GROUND_CHANNELS] as const;
@@ -25,15 +27,11 @@ const PAINTED_ONLY_GROUNDS: readonly string[] = ['necrotic', 'cave'];
 
 const SHAPES = ['shape-land', 'shape-sea'] as const;
 
-const NATURE_IDS: readonly WorldSwatchId[] = ['forest', 'mount', 'hills'];
-
 const TOOL_SWATCHES: Record<string, readonly WorldSwatchId[]> = {
     'world-shape': SHAPES,
     'world-ground': GROUND_IDS,
     'world-water': WATER_CHANNELS,
     'world-fx': WORLD_FX_CHANNELS,
-    'world-land-stamps': NATURE_IDS,
-    'world-erase': ['forest'],
 };
 
 export function WorldToolPanels({ api, ...base }: Omit<PanelProps, 'sceneSize'> & { api: TerrainEditorApi }) {
@@ -53,7 +51,15 @@ export function WorldToolPanels({ api, ...base }: Omit<PanelProps, 'sceneSize'> 
 
     const symbolThumb = stampVariants(style, landSymbols(style, look)[0] ?? '')[0];
 
-    const swatches = useWorldSwatches(TOOL_SWATCHES[api.tool] ?? [], style, scale, look);
+    const rendered = useWorldSwatches(TOOL_SWATCHES[api.tool] ?? [], style, scale, look);
+
+    const swatches = new Map<WorldSwatchId, string>(rendered);
+
+    for (const brush of NATURE_BRUSHES) {
+        const sprite = natureSprite(brush, style);
+
+        if (sprite) swatches.set(brush, sprite);
+    }
 
     const tool = (() => {
         switch (api.tool) {
@@ -131,7 +137,6 @@ export function WorldToolPanels({ api, ...base }: Omit<PanelProps, 'sceneSize'> 
                                 label={t('erase.nature')}
                                 active={state.eraseNature}
                                 src={swatches.get('forest')}
-                                unoptimized
                                 onSelect={() => onChange({ eraseNature: !state.eraseNature })}
                             />
                         </SwatchGrid>

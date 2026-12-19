@@ -52,4 +52,18 @@ describe('WorldStylePanel', () => {
         expect(api.updateScene).toHaveBeenCalledWith({ stampLook: 'schematic' });
         expect(api.updateScene).toHaveBeenCalledWith({ style: 'ink' });
     });
+
+    it('shows each card its own static frame and falls back to the live preview when a frame is missing', () => {
+        setup();
+
+        const tile = screen.getByRole('button', { name: 'terrain.world.map.look.schematic' });
+
+        const img = tile.querySelector('img') as HTMLImageElement;
+
+        expect(decodeURIComponent(img.src)).toContain('look-schematic.webp');
+
+        fireEvent.error(img);
+
+        expect(tile.querySelector('img')).toBeNull();
+    });
 });
