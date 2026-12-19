@@ -51,19 +51,6 @@ export interface TerrainFx {
     channel: number;
 }
 
-export interface Building {
-    id: string;
-    x: number;
-    y: number;
-    w: number;
-    h: number;
-    r: number;
-    shape: 'rect' | 'L' | 'round';
-    roof: MaterialId;
-    floors?: 1 | 2 | 3;
-    kind?: 'house' | 'hall' | 'tower' | 'temple' | 'dock' | 'wall-tower';
-}
-
 export interface TerrainBattle {
     cols: number;
     rows: number;
@@ -94,7 +81,6 @@ export interface TerrainScene {
     paths: TerrainPath[];
     labels: TerrainLabel[];
     fx: TerrainFx[];
-    buildings?: Building[];
     settlement?: Settlement;
     battle?: TerrainBattle;
 }

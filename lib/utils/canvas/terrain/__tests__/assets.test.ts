@@ -41,7 +41,7 @@ describe('loadTerrainAssets', () => {
         expect(names).toHaveLength(10);
         expect(names.filter((n) => n.startsWith('roof-'))).toHaveLength(7);
         expect(names).toEqual(expect.arrayContaining(['savanna-grass-1', 'jungle-floor-2', 'sea-floor-1']));
-        expect(get.mock.calls.every(([path]) => !String(path).includes('street-cobble'))).toBe(true);
+        expect(get).not.toHaveBeenCalledWith(expect.stringContaining('street-cobble'));
     });
 
     it('uploads textures once per scene and reuses the cache', async () => {

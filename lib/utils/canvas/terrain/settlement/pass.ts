@@ -223,7 +223,7 @@ export function createSettlementPass(gl: WebGL2RenderingContext, triVao: WebGLVe
         gl.bindVertexArray(triVao);
 
         const common = (p: Program) => {
-            gl.uniform2f(p.uniform('uScene'), scene!.size.w, scene!.size.h);
+            gl.uniform1f(p.uniform('uK'), k());
             gl.uniform3f(p.uniform('uView'), a.view.x, a.view.y, a.view.zoom);
             gl.uniform2f(p.uniform('uOut'), a.w, a.h);
             gl.uniform2f(p.uniform('uRes'), s!.w, s!.h);

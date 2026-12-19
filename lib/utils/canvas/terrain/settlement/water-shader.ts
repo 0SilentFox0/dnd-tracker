@@ -9,9 +9,9 @@ layout(location=0) in vec2 p;
 void main(){gl_Position=vec4(p,0.,1.);}`;
 
 export const SETTLEMENT_WATER_FS = `#version 300 es
-precision highp float;out vec4 o;uniform sampler2D uM,uF,uT;uniform float uTime,uStyle;uniform vec2 uRes,uScene,uOut;uniform vec3 uView;
+precision highp float;out vec4 o;uniform sampler2D uM,uF,uT;uniform float uTime,uStyle;uniform vec2 uRes,uOut;uniform float uK;uniform vec3 uView;
 ` + GLSL_WATER_NOISE + `void main(){
- vec2 sp=uView.xy+vec2(gl_FragCoord.x,uOut.y-gl_FragCoord.y)/uView.z;vec2 uv=sp/uScene;if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.){o=vec4(0.);return;}vec2 px=uv*uRes;float t=uTime;
+ vec2 sp=uView.xy+vec2(gl_FragCoord.x,uOut.y-gl_FragCoord.y)/uView.z;vec2 px=sp/uK;vec2 uv=px/uRes;if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.){o=vec4(0.);return;}float t=uTime;
  vec3 m=texture(uM,uv).rgb;
  if(m.b<.004){o=vec4(0.);return;}
  float sdA=clamp((m.g-.5)*2.,0.,1.),sdB=clamp((m.b-.5)*2.,0.,1.);
@@ -52,14 +52,14 @@ precision highp float;out vec4 o;uniform sampler2D uM,uF,uT;uniform float uTime,
  }
  o=vec4(col,1.);}`;
 
-const SCENE_PX = `vec2 sp=uView.xy+vec2(gl_FragCoord.x,uOut.y-gl_FragCoord.y)/uView.z;vec2 uv=sp/uScene;`;
+const SCENE_PX = `vec2 sp=uView.xy+vec2(gl_FragCoord.x,uOut.y-gl_FragCoord.y)/uView.z;vec2 px=sp/uK;vec2 uv=px/uRes;`;
 
 // Content quad (premultiplied Canvas2D layer inside uRect, in su) plus the prototype vignette (applyStyle, 1095).
 export const SETTLEMENT_COMPOSITE_FS = `#version 300 es
-precision highp float;out vec4 o;uniform sampler2D uC;uniform vec4 uRect;uniform vec2 uRes,uScene,uOut;uniform vec3 uView,uVig;uniform float uMode;
+precision highp float;out vec4 o;uniform sampler2D uC;uniform vec4 uRect;uniform vec2 uRes,uOut;uniform float uK;uniform vec3 uView,uVig;uniform float uMode;
 void main(){
  ${SCENE_PX}
  if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.){o=vec4(0.);return;}
- if(uMode<.5){vec2 cu=(uv*uRes-uRect.xy)/uRect.zw;if(cu.x<0.||cu.y<0.||cu.x>1.||cu.y>1.){o=vec4(0.);return;}o=texture(uC,cu);return;}
+ if(uMode<.5){vec2 cu=(px-uRect.xy)/uRect.zw;if(cu.x<0.||cu.y<0.||cu.x>1.||cu.y>1.){o=vec4(0.);return;}o=texture(uC,cu);return;}
  float d=length((uv-.5)*2.)/1.41421356;float a=.36*clamp((d-.55)/.45,0.,1.);
  o=vec4(uVig*a,a);}`;

@@ -2,11 +2,15 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/lib/utils/terrain/generate/location/preview', () => ({
-    renderLocationPreview: () => ({ width: 1, height: 1, data: new Uint8ClampedArray(4) }),
+vi.mock('@/lib/utils/canvas/terrain/settlement/preview-cpu', () => ({
+    renderSettlementPreviewCpu: () => ({ width: 1, height: 1, data: new Uint8ClampedArray(4) }),
 }));
 
 import { GenerateLocationDialog } from '../GenerateLocationDialog';
+
+import { DEFAULT_LOCATION_PARAMS } from '@/lib/utils/terrain/generate/settlement/scene';
+
+const DEFAULTS = { ...DEFAULT_LOCATION_PARAMS };
 
 const scene = { size: { w: 1, h: 1 } };
 
@@ -40,7 +44,7 @@ describe('GenerateLocationDialog', () => {
             seed: 11,
             style: 'color',
             size: { w: 1024, h: 640 },
-            extra: { kind: 'village' },
+            extra: DEFAULTS,
         });
     });
 
@@ -66,6 +70,17 @@ describe('GenerateLocationDialog', () => {
         expect(generate).toHaveBeenLastCalledWith(expect.objectContaining({ seed: 22 }));
     });
 
+    it('passes a switched-off option to the generator', async () => {
+        const onAccept = vi.fn();
+
+        render(<GenerateLocationDialog dialog={dialog(onAccept)} size={{ w: 800, h: 600 }} />);
+        await act(() => vi.runAllTimersAsync());
+        fireEvent.click(screen.getByRole('switch', { name: /river/i }));
+        await act(() => vi.runAllTimersAsync());
+
+        expect(generate).toHaveBeenLastCalledWith(expect.objectContaining({ extra: { ...DEFAULTS, river: false } }));
+    });
+
     it('accepts with the seed, style and kind', async () => {
         const onAccept = vi.fn();
 
@@ -78,6 +93,6 @@ describe('GenerateLocationDialog', () => {
 
         fireEvent.submit(form);
 
-        expect(onAccept).toHaveBeenCalledWith({ seed: 11, style: 'color', extra: { kind: 'village' } });
+        expect(onAccept).toHaveBeenCalledWith({ seed: 11, style: 'color', extra: DEFAULTS });
     });
 });

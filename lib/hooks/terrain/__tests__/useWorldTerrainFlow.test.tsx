@@ -400,8 +400,32 @@ describe('useWorldTerrainFlow', () => {
 
             await act(() => result.current.open('paint'));
 
-            expect(result.current.editorProps?.initialScene.materials).toEqual([]);
-            expect(result.current.editorProps?.initialMasks.data).toHaveLength(1);
+            const props = result.current.editorProps;
+
+            expect(props?.initialScene.materials).toEqual([]);
+            expect(props?.initialMasks.data).toHaveLength(1);
+            expect(props?.initialScene.settlement?.houses).toEqual([]);
+            expect(props!.initialScene.size.w / props!.initialScene.size.h).toBeCloseTo(7 / 5, 2);
+        });
+
+        it('opens a saved scene of the old building format as an empty settlement of the same size', async () => {
+            const old = { ...emptyScene('location', { w: 4096, h: 2926 }, 'color', 3, 'grass'), buildings: [{ id: 'b' }] };
+
+            vi.mocked(getTerrainScene).mockResolvedValue({ scene: old, sceneVersion: 4 } as never);
+            vi.mocked(loadMaskSet).mockResolvedValue(createMaskSet(8, 8, 3));
+
+            const { result } = renderHook(
+                () => useWorldTerrainFlow({ campaignId: 'c1', defaultName: 'Map', mapId: 'm1', mode: 'location', generate }),
+                { wrapper }
+            );
+
+            await act(() => result.current.open('paint'));
+
+            const props = result.current.editorProps;
+
+            expect(props?.initialScene.settlement).toBeDefined();
+            expect(props?.initialScene.size).toEqual(old.size);
+            expect(props?.initialMasks.data).toHaveLength(1);
         });
     });
     });

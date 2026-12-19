@@ -63,21 +63,6 @@ const fxSchema = z.object({
     channel: z.number().int().min(0).max(3),
 });
 
-const buildingSchema = z.object({
-    id: z.string().min(1).max(64),
-    x: coord,
-    y: coord,
-    w: z.number().finite().positive(),
-    h: z.number().finite().positive(),
-    r: coord,
-    shape: z.enum(['rect', 'L', 'round']),
-    roof: materialId,
-    floors: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
-    kind: z
-        .enum(['house', 'hall', 'tower', 'temple', 'dock', 'wall-tower'])
-        .optional(),
-});
-
 const openingSchema = z.object({
     kind: z.enum(['door', 'window', 'bars', 'portcullis']),
     material: z.string(),
@@ -257,7 +242,6 @@ export const terrainSceneSchema = z
         paths: z.array(pathSchema).max(TERRAIN_LIMITS.paths),
         labels: z.array(labelSchema).max(TERRAIN_LIMITS.labels),
         fx: z.array(fxSchema),
-        buildings: z.array(buildingSchema).optional(),
         settlement: settlementSchema.optional(),
         battle: battleSchema.optional(),
     })

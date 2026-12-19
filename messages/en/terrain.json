@@ -356,31 +356,7 @@
   },
   "location": {
     "tools": {
-      "buildings": "Buildings"
-    },
-    "building": {
-      "blocked": "Cannot place here: the spot overlaps a building, road or water",
-      "title": "Building",
-      "kind": "Type",
-      "shape": "Shape",
-      "roof": "Roof",
-      "floors": "Floors",
-      "snap": "Snap to grid and angle",
-      "hint": "Click to place, drag to size. Q/W or the wheel rotates, hold Alt to place freely. Click a building to select it, drag to move.",
-      "selected": "Building selected: drag to move, Delete removes it",
-      "kinds": {
-        "house": "House",
-        "hall": "Hall",
-        "tower": "Tower",
-        "temple": "Temple",
-        "dock": "Dock",
-        "wall-tower": "Wall tower"
-      },
-      "shapes": {
-        "rect": "Rectangle",
-        "L": "L-shape",
-        "round": "Round"
-      }
+      "idle": "View"
     },
     "generate": {
       "title": "Generate a settlement",
@@ -402,11 +378,69 @@
         "ink": "Ink"
       },
       "another": "Another variant",
-      "open": "Open in editor"
+      "open": "Open in editor",
+      "wall": "Wall",
+      "river": "River",
+      "coast": "Coast",
+      "terrainOnly": "Terrain only",
+      "size": "Size",
+      "sizes": {
+        "small": "Small",
+        "medium": "Medium",
+        "large": "Large"
+      }
     },
     "entry": {
       "paint": "Draw",
       "generate": "Generate settlement"
+    },
+    "names": {
+      "prefix": {
+        "0": "Willow",
+        "1": "Oak",
+        "2": "Stone",
+        "3": "Silver",
+        "4": "Wolf",
+        "5": "Wood",
+        "6": "Gold",
+        "7": "Honey",
+        "8": "Black",
+        "9": "White",
+        "10": "Green",
+        "11": "Thunder",
+        "12": "Ash",
+        "13": "Linden"
+      },
+      "suffix": {
+        "village": {
+          "0": "by",
+          "1": "field",
+          "2": "ley",
+          "3": "dale",
+          "4": "ford"
+        },
+        "town": {
+          "0": "wick",
+          "1": "burgh",
+          "2": "garden",
+          "3": "hill",
+          "4": "vale"
+        },
+        "city": {
+          "0": "gard",
+          "1": "burg",
+          "2": "polis",
+          "3": "mont",
+          "4": "bridge"
+        }
+      }
+    },
+    "subtitle": {
+      "hamlet": "Hamlet",
+      "village": "Village",
+      "town": "Town",
+      "city": "City",
+      "capital": "Capital"
     }
   }
 }
