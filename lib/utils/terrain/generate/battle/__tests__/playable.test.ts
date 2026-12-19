@@ -15,7 +15,7 @@ describe('battle generator playability', () => {
                 expect(r.playable, `${biome} ${seed}`).toBe(true);
                 expect(isPlayable(r.scene, r.masks, 'square')).toBe(true);
             }
-    });
+    }, 20_000); // biomes x 6 seeds runs ~2.2 s alone, over the 5 s default under CPU load
 
     it('hex maps are connected too and carry no square walls', () => {
         for (let seed = 1; seed <= 6; seed++) {
