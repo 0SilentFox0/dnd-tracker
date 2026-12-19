@@ -85,7 +85,7 @@ export function normalizeLocationScene(scene: TerrainScene): TerrainScene {
 // Keys that stay precise: rounding angles or texture factors to 0.1 would visibly skew them.
 const FINE_KEYS = new Set(['a', 'ps', 'j', 'tone', 'ht']);
 
-function roundValue(v: unknown, key: string): unknown {
+export function roundValue(v: unknown, key: string): unknown {
     if (typeof v === 'number') {
         if (!Number.isFinite(v)) return v;
 
