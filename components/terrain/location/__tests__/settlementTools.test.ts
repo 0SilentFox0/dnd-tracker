@@ -277,3 +277,31 @@ describe('settlement erase tool in the painted look', () => {
         expect(run('schematic', { x: front.x * k, y: (front.y - 22) * k })).toEqual([901, 902]);
     });
 });
+
+describe('settlement erase tool: pick without an erasable object', () => {
+    it('a click on a generated wall falls back to the radius erase', () => {
+        const b = bare(alpha());
+
+        const s = {
+            ...b,
+            trees: [],
+            decor: [],
+            houses: [],
+            opts: { ...b.opts, wall: true },
+            wallPoly: [[300, 200], [500, 200], [500, 400], [300, 400]],
+            roads: [{ id: 800, pts: [[350, 402], [450, 402]], w: 4, kind: 'dirt' }],
+        } as unknown as Settlement;
+
+        const t = setup(s, { rad: 60, eraseRoads: true }, ERASE_TOOL_ID);
+
+        const api = Object.assign(Object.create(Object.getPrototypeOf(t.api)), t.api, {}) as TerrainEditorApi;
+
+        Object.defineProperty(api, 'scene', { get: () => ({ ...t.scene(), stampLook: 'painted' as const }) });
+
+        const k = 1400 / s.w;
+
+        t.tools.erase.onPointer('down', { x: 400 * k, y: 400 * k }, api);
+
+        expect(t.scene().settlement!.roads).toHaveLength(0);
+    });
+});

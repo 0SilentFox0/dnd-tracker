@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef, useState, useSyncExternalStore } from 'react';
 
 import type { SettlementGhost } from '@/lib/utils/canvas/terrain/settlement/ghost';
 import type { PlaceOptions } from '@/lib/utils/terrain/settlement/edit/bundle';
@@ -33,12 +33,42 @@ export const DEFAULT_SETTLEMENT_TOOL_STATE: SettlementToolState = {
     eraseFields: false,
 };
 
+/** The ghost changes on every hover frame, so it lives outside React state and only the overlay subscribes. */
+export interface GhostStore {
+    get(): SettlementGhost | null;
+    set(g: SettlementGhost | null): void;
+    subscribe(listener: () => void): () => void;
+}
+
+export function createGhostStore(): GhostStore {
+    let value: SettlementGhost | null = null;
+
+    const listeners = new Set<() => void>();
+
+    return {
+        get: () => value,
+        set(g) {
+            if (g === value) return;
+
+            value = g;
+            listeners.forEach((l) => l());
+        },
+        subscribe(l) {
+            listeners.add(l);
+
+            return () => void listeners.delete(l);
+        },
+    };
+}
+
+export const useSettlementGhost = (store: GhostStore): SettlementGhost | null => useSyncExternalStore(store.subscribe, store.get, () => null);
+
 export interface SettlementTools {
     state: SettlementToolState;
     set(patch: Partial<SettlementToolState>): void;
     /** Pointer handlers read the latest value synchronously, between renders. */
     ref: { readonly current: SettlementToolState };
-    ghost: SettlementGhost | null;
+    ghostStore: GhostStore;
     setGhost(g: SettlementGhost | null): void;
     status: PlaceReason | null;
     setStatus(r: PlaceReason | null): void;
@@ -49,7 +79,7 @@ export function useSettlementTools(): SettlementTools {
 
     const ref = useRef(state);
 
-    const [ghost, setGhostState] = useState<SettlementGhost | null>(null);
+    const [ghostStore] = useState(createGhostStore);
 
     const [status, setStatus] = useState<PlaceReason | null>(null);
 
@@ -61,9 +91,9 @@ export function useSettlementTools(): SettlementTools {
     }, []);
 
     const setGhost = useCallback((g: SettlementGhost | null) => {
-        setGhostState(g);
+        ghostStore.set(g);
         setStatus(g?.reason ?? null);
-    }, []);
+    }, [ghostStore]);
 
-    return { state, set, ref, ghost, setGhost, status, setStatus };
+    return { state, set, ref, ghostStore, setGhost, status, setStatus };
 }

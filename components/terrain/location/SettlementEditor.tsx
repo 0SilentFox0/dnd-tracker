@@ -77,13 +77,12 @@ export function SettlementEditor({ flow }: { flow: Flow }) {
                         overlay: (api, view) =>
                             api.scene.settlement && (
                                 <SettlementGhostOverlay
-                                    ghost={api.tool === PLACE_TOOL_ID ? tools.ghost : null}
+                                    store={tools.ghostStore}
+                                    active={api.tool === PLACE_TOOL_ID}
                                     tex={tex}
-                                    style={api.scene.style}
-                                    look={renderLookOf(api.scene)}
-                                    k={settlementScale(api.scene)}
-                                    scale={view.scale}
-                                    reasonLabel={tools.ghost?.reason ? t(`location.reason.${tools.ghost.reason}`) : null}
+                                    paint={{ style: api.scene.style, look: renderLookOf(api.scene) }}
+                                    view={{ k: settlementScale(api.scene), scale: view.scale }}
+                                    reasonLabel={(reason) => t(`location.reason.${reason}`)}
                                 />
                             ),
                     }}

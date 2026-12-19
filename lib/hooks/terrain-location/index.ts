@@ -8,5 +8,5 @@ export {
 export { useLocationGenerator } from './useLocationGenerator';
 export { useSettlementSwatches } from './useSettlementSwatches';
 export { useSettlementTextures } from './useSettlementTextures';
-export { DEFAULT_SETTLEMENT_TOOL_STATE, type SettlementTools, type SettlementToolState, useSettlementTools } from './useSettlementTools';
+export { DEFAULT_SETTLEMENT_TOOL_STATE, type GhostStore, type SettlementTools, type SettlementToolState, useSettlementGhost, useSettlementTools } from './useSettlementTools';
 export { useTerrainEntryFlow } from './useTerrainEntryFlow';

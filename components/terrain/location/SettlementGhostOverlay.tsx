@@ -2,27 +2,35 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 
-import { drawSettlementGhost, ghostBounds, type SettlementGhost } from '@/lib/utils/canvas/terrain/settlement/ghost';
+import { type GhostStore, useSettlementGhost } from '@/lib/hooks/terrain-location';
+import { drawSettlementGhost, ghostBounds } from '@/lib/utils/canvas/terrain/settlement/ghost';
 import { STY, styleKey } from '@/lib/utils/canvas/terrain/settlement/style';
 import type { SettlementTextures } from '@/lib/utils/canvas/terrain/settlement/textures';
+import type { PlaceReason } from '@/lib/utils/terrain/settlement/edit/validate';
 import type { StampLook, TerrainStyle } from '@/types/terrain';
 
 const MAX_PX_PER_SU = 3;
 
 interface Props {
-    ghost: SettlementGhost | null;
+    store: GhostStore;
+    active: boolean;
     tex: SettlementTextures | null;
-    style: TerrainStyle;
-    look: StampLook;
-    /** Scene units per settlement unit. */
-    k: number;
-    /** CSS px per scene unit. */
-    scale: number;
+    paint: { style: TerrainStyle; look: StampLook };
+    /** `k`: scene units per settlement unit; `scale`: CSS px per scene unit. */
+    view: { k: number; scale: number };
     /** Reason text for a refused placement. */
-    reasonLabel: string | null;
+    reasonLabel: (reason: PlaceReason) => string;
 }
 
-export function SettlementGhostOverlay({ ghost, tex, style, look, k, scale, reasonLabel }: Props) {
+export function SettlementGhostOverlay({ store, active, tex, paint, view, reasonLabel }: Props) {
+    const { style, look } = paint;
+
+    const { k, scale } = view;
+
+    const current = useSettlementGhost(store);
+
+    const ghost = active ? current : null;
+
     const ref = useRef<HTMLCanvasElement>(null);
 
     const bounds = useMemo(() => (ghost ? ghostBounds(ghost) : null), [ghost]);
@@ -85,7 +93,7 @@ export function SettlementGhostOverlay({ ghost, tex, style, look, k, scale, reas
                     }}
                 />
             )}
-            {reasonLabel && (
+            {ghost.reason && (
                 <span
                     role="status"
                     className="absolute origin-top-left whitespace-nowrap rounded-lg bg-hud-crimson px-2 py-0.5 text-xs text-hud-crimson-ink"
@@ -95,7 +103,7 @@ export function SettlementGhostOverlay({ ghost, tex, style, look, k, scale, reas
                         transform: `scale(${1 / scale})`,
                     }}
                 >
-                    {reasonLabel}
+                    {reasonLabel(ghost.reason)}
                 </span>
             )}
         </>

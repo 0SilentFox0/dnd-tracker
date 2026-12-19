@@ -315,9 +315,9 @@ export function createSettlementTools(t: Toolkit, schedule: Scheduler = frameSch
                     if (hits) {
                         eraseHits += hits;
                         api.updateScene({ settlement: next }, { undoable: false });
-                    }
 
-                    return;
+                        return;
+                    }
                 }
             }
 
