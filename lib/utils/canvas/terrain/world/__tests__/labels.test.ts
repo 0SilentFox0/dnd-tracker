@@ -122,10 +122,10 @@ describe('label styles by tone', () => {
     });
 
     it('bright draws its own faces and ink colours per kind', () => {
-        expect(fillOf('bright', 'region')).toEqual({ font: '700 20px "Cormorant SC"', fill: 'rgb(58,40,24)' });
-        expect(fillOf('bright', 'sea')).toEqual({ font: '700 20px "Cormorant SC"', fill: 'rgb(32,58,104)' });
-        expect(fillOf('bright', 'city')).toEqual({ font: 'italic 500 20px "Alegreya"', fill: 'rgb(170,30,24)' });
-        expect(fillOf('bright', 'area')).toEqual({ font: 'italic 500 20px "Alegreya"', fill: 'rgb(40,96,48)' });
+        expect(fillOf('bright', 'region')).toEqual({ font: '700 20px "Cormorant SC"', fill: 'rgb(52,34,18)' });
+        expect(fillOf('bright', 'sea')).toEqual({ font: '700 20px "Cormorant SC"', fill: 'rgb(28,52,100)' });
+        expect(fillOf('bright', 'city')).toEqual({ font: 'italic 600 20px "Alegreya"', fill: 'rgb(176,28,22)' });
+        expect(fillOf('bright', 'area')).toEqual({ font: 'italic 600 20px "Alegreya"', fill: 'rgb(34,104,52)' });
     });
 
     it('the label schema accepts the city kind', () => {

@@ -1,4 +1,4 @@
-"""Post-pass over ashan-masks.py output: light shallow band in the north, fatter tiny islets (the blurred land field eats <6 px ones)."""
+"""Post-pass over ashan-masks.py output: smooth shallow gradient in the north, fatter tiny islets (the blurred land field eats <6 px ones)."""
 import sys
 from collections import deque
 
@@ -6,8 +6,8 @@ import numpy as np
 from PIL import Image
 
 src, dst = sys.argv[1], sys.argv[2]
-ISLET_MAX, GROW = 260, 2
-COAST_ERODE, MOUNT_INSET = 1, 9
+ISLET_MAX, GROW = 420, 3
+COAST_ERODE, MOUNT_INSET, NORTH_INSET = 1, 9, 17
 
 
 def load(i):
@@ -48,12 +48,15 @@ core = shrink(land, COAST_ERODE)
 grown = np.where(grown & ~land, grown, core | (grown & ~land))
 grown |= core
 inland = shrink(land, MOUNT_INSET)
+north = shrink(land, NORTH_INSET)
+rows = (np.arange(h) < int(h * 0.4))[:, None]
+inland = np.where(rows, north, inland)
 m0[..., 2] = np.where(m0[..., 2] > 127, 255, 0) * inland
 k = w / 800
 m0[int(240 * k):int(320 * k), int(560 * k):int(660 * k), 2] = 0  # plains east of Stoneheim stay mountain-free
 m0[..., 0] = np.where(grown, 255, 0)
 yy = np.arange(h)[:, None] / h
-band = np.clip((0.26 - yy) / 0.16, 0, 1) * np.ones((1, w))
+band = 0.55 * (0.5 + 0.5 * np.cos(np.pi * np.clip(yy / 0.45, 0, 1))) * np.ones((1, w))
 m2[..., 3] = np.maximum(m2[..., 3], (band * 255 * (~grown)).astype(np.uint8))
 Image.fromarray(m0).save(f'{dst}/m0.png')
 Image.fromarray(m2).save(f'{dst}/m2.png')

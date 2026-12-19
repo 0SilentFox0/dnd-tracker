@@ -171,7 +171,13 @@ void main(){
   if(g>0.&&c.a>0.){
     vec3 lw=vec3(.299,.587,.114);
     vec3 rgb=c.rgb/c.a;
-    if(abs(vHue)>.5)rgb=clamp(hueRot(rgb,vHue),0.,1.);
+    if(abs(vHue)>.5){
+      float mx=max(max(rgb.r,rgb.g),rgb.b);
+      float sat=(mx-min(min(rgb.r,rgb.g),rgb.b))/max(mx,.01);
+      vec3 hc=clamp(abs(mod(mod(vHue,360.)/60.+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.);
+      vec3 rot=clamp(hueRot(rgb,vHue),0.,1.);
+      rgb=clamp(mix(rot,hc*(dot(rgb,lw)/max(dot(hc,lw),.1)),.7*(1.-smoothstep(.1,.4,sat))),0.,1.);
+    }
     float lum=dot(rgb,lw);
     rgb=mix(rgb,vec3(lum),STAMP_DESAT);
     rgb=mix(rgb,vTint.rgb*(lum/max(dot(vTint.rgb,lw),.05)),STAMP_TINT_MIX);

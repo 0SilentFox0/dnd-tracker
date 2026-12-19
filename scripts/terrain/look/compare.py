@@ -73,6 +73,8 @@ ASHAN_SEAS = ('sea_w', 'sea_n')
 ISLAND_MIN_PX = 20
 GLOW_BAND_PX = 6
 GLOW_GROW_PX = 12
+# The ref ship in Heresh bay classifies as land; the box is excluded from land_iou instead of painting land there.
+SHIP_BOX = (432, 376, 474, 408)
 
 
 def ashan_sea_mask(im):
@@ -110,6 +112,13 @@ def coast_band(sea, width):
     return sea & dilate(~sea, width)
 
 
+def ship_box(shape):
+    m = np.zeros(shape, dtype=bool)
+    x0, y0, x1, y1 = SHIP_BOX
+    m[y0:y1, x0:x1] = True
+    return m
+
+
 def ashan_measure(im, ref_land=None):
     a, h, s, v = hsv(im)
     sea = ashan_sea_mask(im)
@@ -120,7 +129,7 @@ def ashan_measure(im, ref_land=None):
         land=dict(frac=r(land.mean()), V=r(v[land].mean()), S=r(s[land].mean()), RB=r((a[..., 0] - a[..., 2])[land].mean())),
         islands=components(land, ISLAND_MIN_PX),
         glow_v=r(v[band].mean()) if band.any() else 0.0,
-        land_iou=1.0 if ref_land is None else r((land & ref_land).sum() / max(1, (land | ref_land).sum()), 4),
+        land_iou=1.0 if ref_land is None else r((land & ref_land & ~ship_box(land.shape)).sum() / max(1, ((land | ref_land) & ~ship_box(land.shape)).sum()), 4),
         regions={})
     for name, (x0, y0, x1, y1) in ASHAN_REGIONS.items():
         sl = (slice(y0, y1), slice(x0, x1))

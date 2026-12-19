@@ -9,7 +9,7 @@ MANIFEST = os.path.join(HERE, '../../../public/assets/terrain/stamps/manifest.js
 SCENE_W, SCENE_H, REF_W, REF_H = 4096, 3072, 800, 600
 K = SCENE_W / REF_W
 STAMP_REF = 2048  # drawn width = image width * s * long edge / STAMP_REF
-LABEL_SPACING = {'region': 0.2, 'area': 0.1, 'sea': 0.12, 'city': 0.02}
+LABEL_SPACING = {'region': 0.06, 'area': 0.04, 'sea': 0.06, 'city': 0.02}
 
 
 def stamp(cat, e, widths, cats):

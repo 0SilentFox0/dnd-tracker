@@ -27,6 +27,9 @@ export const STAMP_GRADE = { desat: 0.2, mul: 1.06, tintMix: 0.3 } as const;
 
 export const STAMP_LAND_TINT = [0.5, 0.48, 0.3] as const;
 
+// CPU-side land tint of manual symbols; `mount` covers mountain-like categories. Not a define, so the inkarnate shader text is untouched.
+export const STAMP_TINTS = { base: STAMP_LAND_TINT, mount: STAMP_LAND_TINT } as const;
+
 // Contact seat of a symbol stamp: AO under the footprint, a soft cast toward SE (NW light) and a ground blend over the sprite's base rows.
 export const STAMP_SEAT = { ao: 0.45, cast: 0.5, castX: 0.6, castY: 0.2, edgeDark: 0.6, edgePx: 1.6, fadeLo: 0.76, fadeHi: 0.9, groundMix: 0.45, groundDark: 0.75, fadeA: 0.35 } as const;
 
@@ -141,6 +144,7 @@ const ATLAS_BASE = {
     grade: ATLAS_GRADE,
     carpet: ATLAS_CARPET,
     glow: ATLAS_GLOW,
+    stampTints: STAMP_TINTS,
 } as const;
 
 type Loose<T> = {
@@ -175,7 +179,8 @@ export const ATLAS_TONES: Record<AtlasTone, AtlasToneOverrides> = {
         seaGrade: { desat: 0, warm: 0, lift: 0 },
         shade: { lo: 0.95, hi: 1.22, cast: 0.06, edge: 0.04, vignette: 0 },
         grade: { desat: -0.06, warm: 0.04, haze: 0 },
-        stampGrade: { desat: 0.05, tintMix: 0.15 },
+        stampGrade: { desat: 0.16, tintMix: 0.15 },
+        stampTints: { base: [0.47, 0.5, 0.33], mount: [0.66, 0.42, 0.44] },
         // rippleW stays above 0: smoothstep(0, 0, x) is undefined in GLSL and painted the whole sea pale on some drivers.
         coast: { beachPx: 3, beachSoft: 1.5, ink: 0.25, rippleW: 0.001 },
         glow: { k: 1, px: 36, gamma: 1.4, coastRock: 0, seaTex: 0.15 },

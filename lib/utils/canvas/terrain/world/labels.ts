@@ -17,6 +17,7 @@ interface LabelStyle {
     font: string;
     fill?: string;
     halo?: string;
+    bold?: number;
 }
 
 const BRIGHT_HALO = 'rgba(250,240,214,0.85)';
@@ -30,10 +31,10 @@ export const LABEL_STYLE: Record<AtlasTone, Record<LabelFontKind, LabelStyle>> =
         sea: { font: LABEL_FONTS.sea },
     },
     bright: {
-        region: { font: '700 {px}px "Cormorant SC"', fill: 'rgb(58,40,24)', halo: BRIGHT_HALO },
-        sea: { font: '700 {px}px "Cormorant SC"', fill: 'rgb(32,58,104)', halo: BRIGHT_HALO },
-        city: { font: 'italic 500 {px}px "Alegreya"', fill: 'rgb(170,30,24)', halo: BRIGHT_HALO },
-        area: { font: 'italic 500 {px}px "Alegreya"', fill: 'rgb(40,96,48)', halo: BRIGHT_HALO },
+        region: { font: '700 {px}px "Cormorant SC"', fill: 'rgb(52,34,18)', halo: BRIGHT_HALO, bold: 0.045 },
+        sea: { font: '700 {px}px "Cormorant SC"', fill: 'rgb(28,52,100)', halo: BRIGHT_HALO, bold: 0.045 },
+        city: { font: 'italic 600 {px}px "Alegreya"', fill: 'rgb(176,28,22)', halo: BRIGHT_HALO, bold: 0.02 },
+        area: { font: 'italic 600 {px}px "Alegreya"', fill: 'rgb(34,104,52)', halo: BRIGHT_HALO, bold: 0.02 },
     },
 };
 
@@ -113,6 +114,13 @@ export function drawLabels(c: CanvasRenderingContext2D, labels: readonly Terrain
         glyphs.forEach((g, j) => c.strokeText(g, xs[j], 0));
         c.fillStyle = look.fill ?? base.fill;
         glyphs.forEach((g, j) => c.fillText(g, xs[j], 0));
+
+        if (look.bold) {
+            c.lineWidth = look.bold * px;
+            c.strokeStyle = look.fill ?? base.fill;
+            glyphs.forEach((g, j) => c.strokeText(g, xs[j], 0));
+        }
+
         c.restore();
     });
 }

@@ -1,6 +1,6 @@
 import { stampImage } from '@/lib/constants/terrain';
-import { ATLAS_CARPET, STAMP_LAND_TINT } from '@/lib/constants/terrain/atlas';
-import { SEA_STAMP_CATEGORIES } from '@/lib/constants/terrain/world-channels';
+import { ATLAS_CARPET, atlasTable } from '@/lib/constants/terrain/atlas';
+import { atlasToneOf, SEA_STAMP_CATEGORIES } from '@/lib/constants/terrain/world-channels';
 import { clearAroundSymbols } from '@/lib/utils/canvas/terrain/stamp-clear';
 import { stampGradeOn } from '@/lib/utils/canvas/terrain/stamp-draw';
 import { stampDrawSize } from '@/lib/utils/terrain/stamps';
@@ -148,6 +148,8 @@ export function buildStampBatch(
 
     const seat = stampGradeOn(scene);
 
+    const tints = atlasTable(atlasToneOf(scene), 'stampTints');
+
     stamps.forEach((s, i) => {
         const name = names[i];
 
@@ -169,7 +171,7 @@ export function buildStampBatch(
             h: cells ? cells.rows * cellPx * s.s : draw.h,
             r: s.r,
             f: s.f ? 1 : 0,
-            tint: graded ? [...STAMP_LAND_TINT] : [0, 0, 0],
+            tint: graded ? ([...(s.t.startsWith('mount') ? tints.mount : tints.base)] as [number, number, number]) : [0, 0, 0],
             grade: graded ? 1 : 0,
             hue: graded && Math.abs(s.hue ?? 0) > MANUAL_HUE_MIN ? (s.hue as number) : 0,
         });
