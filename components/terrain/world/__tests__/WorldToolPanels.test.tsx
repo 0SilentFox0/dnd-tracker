@@ -166,7 +166,7 @@ describe('WorldToolPanels scope', () => {
     it('water has a paint/erase switch reporting the choice', () => {
         const onChange = setup('world-water');
 
-        fireEvent.click(screen.getByRole('radio', { name: 'terrain.world.brush.erase' }));
+        fireEvent.click(screen.getByRole('radio', { name: 'terrain.editor.paintErase.erase' }));
 
         expect(onChange).toHaveBeenCalledWith({ waterErase: true });
     });
