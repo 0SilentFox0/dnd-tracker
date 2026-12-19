@@ -445,6 +445,7 @@
         "hills": "Hills"
       },
       "seaEmpty": "Sea stamps are still being generated",
+      "variant": "Look",
       "landObjects": "Land objects",
       "seaObjects": "Sea objects"
     },
