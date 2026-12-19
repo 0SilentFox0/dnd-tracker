@@ -58,9 +58,7 @@ export function SettlementParamsPanel({ api, tools }: Props) {
                         label={tDynamic(`location.${ns}.${v}`)}
                         active={state[key] === v}
                         onSelect={() => set({ [key]: v } as Partial<SettlementToolState>)}
-                        src={swatches.get(`${key}:${v}`)}
-                        unoptimized
-                        color="var(--hud-field)"
+                        art={{ src: swatches.get(`${key}:${v}`), unoptimized: true, color: "var(--hud-field)" }}
                     />
                 ))}
             </SwatchGrid>

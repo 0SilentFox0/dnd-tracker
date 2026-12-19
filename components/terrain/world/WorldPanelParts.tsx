@@ -107,9 +107,8 @@ export function SwatchPicker<T extends WorldSwatchId>({
                     key={option.id}
                     label={option.name}
                     active={value === option.id}
-                    src={swatches.get(option.id)}
-                    unoptimized
                     onSelect={() => onSelect(option.id)}
+                    art={{ src: swatches.get(option.id), unoptimized: true }}
                 />
             ))}
             {children}

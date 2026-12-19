@@ -129,15 +129,15 @@ export function WorldToolPanels({ api, ...base }: Omit<PanelProps, 'sceneSize'> 
                                 toggle
                                 label={t('erase.symbols')}
                                 active={state.eraseSymbols}
-                                src={symbolThumb}
                                 onSelect={() => onChange({ eraseSymbols: !state.eraseSymbols })}
+                                art={{ src: symbolThumb }}
                             />
                             <SwatchTile
                                 toggle
                                 label={t('erase.nature')}
                                 active={state.eraseNature}
-                                src={swatches.get('forest')}
                                 onSelect={() => onChange({ eraseNature: !state.eraseNature })}
+                                art={{ src: swatches.get('forest') }}
                             />
                         </SwatchGrid>
                         <BrushBlock panel={props} density={false} />

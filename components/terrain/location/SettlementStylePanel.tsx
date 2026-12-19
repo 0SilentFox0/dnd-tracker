@@ -50,14 +50,11 @@ export function SettlementStylePanel({ api }: { api: Pick<TerrainEditorApi, 'sce
                     {STYLES.map((style) => (
                         <SwatchTile
                             key={style}
-                            variant="card"
                             label={t(`style.palette.${style}`)}
-                            description={t(`style.palette.${style}Desc`)}
+                            card={{ description: t(`style.palette.${style}Desc`) }}
                             active={scene.style === style}
                             onSelect={() => api.updateScene({ style })}
-                            src={previewOf(style, look)}
-                            unoptimized
-                            color="var(--hud-field)"
+                            art={{ src: previewOf(style, look), unoptimized: true, color: "var(--hud-field)" }}
                         />
                     ))}
                 </SwatchGrid>
@@ -68,15 +65,12 @@ export function SettlementStylePanel({ api }: { api: Pick<TerrainEditorApi, 'sce
                     {LOOKS.map((value) => (
                         <SwatchTile
                             key={value}
-                            variant="card"
                             label={t(`look.${value}`)}
-                            description={value === 'painted' && scene.style === 'ink' ? t('style.look.needsColor') : t(`style.look.${value}Desc`)}
+                            card={{ description: value === 'painted' && scene.style === 'ink' ? t('style.look.needsColor') : t(`style.look.${value}Desc`) }}
                             active={look === value}
                             disabled={value === 'painted' && scene.style === 'ink'}
                             onSelect={() => api.updateScene({ stampLook: value })}
-                            src={previewOf(scene.style, value)}
-                            unoptimized
-                            color="var(--hud-field)"
+                            art={{ src: previewOf(scene.style, value), unoptimized: true, color: "var(--hud-field)" }}
                         />
                     ))}
                 </SwatchGrid>

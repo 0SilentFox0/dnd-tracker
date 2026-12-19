@@ -25,7 +25,7 @@ function SymbolTile({ style, type, active, onSelect }: {
 
     const name = tDynamic(`stamps.${type}`);
 
-    return <SwatchTile label={name} active={active} src={thumb} onSelect={onSelect} />;
+    return <SwatchTile label={name} active={active} onSelect={onSelect} art={{ src: thumb }} />;
 }
 
 export function WorldLandStampPanel(
@@ -61,8 +61,8 @@ export function WorldLandStampPanel(
                             key={src}
                             label={`${t('variant')} ${i + 1}`}
                             active={state.landVariant === i}
-                            src={src}
                             onSelect={() => onChange({ landVariant: state.landVariant === i ? null : i })}
+                            art={{ src: src }}
                         />
                     ))}
                 </SwatchGrid>

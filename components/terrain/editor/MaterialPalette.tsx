@@ -55,9 +55,7 @@ export function MaterialPalette({
                             active={material.id === value}
                             disabled={full && !used.includes(material.id)}
                             onSelect={() => onChange(material.id)}
-                            src={swatch ?? look.texture}
-                            unoptimized={Boolean(swatch)}
-                            color={look.palette[0]}
+                            art={{ src: swatch ?? look.texture, unoptimized: Boolean(swatch), color: look.palette[0] }}
                         />
                     );
                 })}

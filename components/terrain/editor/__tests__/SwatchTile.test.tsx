@@ -9,18 +9,17 @@ afterEach(cleanup);
 describe('SwatchTile', () => {
     it('renders a 16:10 card with a description', () => {
         const { container } = render(
-            <SwatchTile variant="card" label="Painted" description="Soft colors" active={false} onSelect={vi.fn()} color="#444" />
+            <SwatchTile card={{ description: 'Soft colors' }} label="Painted" active={false} onSelect={vi.fn()} art={{ color: "#444" }} />
         );
 
         expect(screen.getByText('Soft colors')).toBeTruthy();
         expect(container.querySelector('.aspect-\\[16\\/10\\]')).toBeTruthy();
     });
 
-    it('keeps the square tile by default and hides the description', () => {
-        const { container } = render(<SwatchTile label="Sand" description="x" active onSelect={vi.fn()} />);
+    it('keeps the square tile by default', () => {
+        const { container } = render(<SwatchTile label="Sand" active onSelect={vi.fn()} />);
 
         expect(container.querySelector('.aspect-square')).toBeTruthy();
-        expect(screen.queryByText('x')).toBeNull();
     });
 
     it('toggle exposes aria-pressed and greys when off', () => {

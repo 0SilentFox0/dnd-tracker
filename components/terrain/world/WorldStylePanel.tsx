@@ -72,15 +72,12 @@ export function WorldStylePanel({ api }: { api: TerrainEditorApi }) {
         return (
             <SwatchTile
                 key={label}
-                variant="card"
+                card={{ description }}
                 label={label}
-                description={description}
                 active={active}
                 disabled={disabled}
-                src={missing ? previews.get(stylePreviewKey(c.spec)) : frame}
-                unoptimized={missing}
-                onImageError={() => setMissingFrames((prev) => new Set(prev).add(frame))}
                 onSelect={onSelect}
+                art={{ src: missing ? previews.get(stylePreviewKey(c.spec)) : frame, unoptimized: missing, onError: () => setMissingFrames((prev) => new Set(prev).add(frame)) }}
             />
         );
     };

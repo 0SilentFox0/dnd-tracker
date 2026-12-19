@@ -41,7 +41,7 @@ function TextTile({
             title={label}
             onClick={onSelect}
             className={cn(
-                'ds-interactive flex h-14 min-w-0 items-center justify-center rounded-lg border bg-hud-field px-2',
+                'ds-interactive flex h-12 min-w-0 items-center justify-center rounded-lg border bg-hud-field px-2',
                 active ? 'hud-frame-lit border-hud-accent text-hud-accent-fg ring-1 ring-hud-accent' : 'border-hud-line text-hud-ink'
             )}
         >

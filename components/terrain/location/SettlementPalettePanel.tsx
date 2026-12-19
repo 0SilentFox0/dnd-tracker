@@ -66,9 +66,7 @@ export function SettlementPalettePanel({ api, tools }: Props) {
 
                                 if (group) reveal(group);
                             }}
-                            src={swatches.get(id)}
-                            unoptimized
-                            color="var(--hud-field)"
+                            art={{ src: swatches.get(id), unoptimized: true, color: "var(--hud-field)" }}
                         />
                     ))}
                 </SwatchGrid>

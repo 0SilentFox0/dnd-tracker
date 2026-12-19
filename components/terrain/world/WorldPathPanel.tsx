@@ -45,13 +45,12 @@ export function WorldPathPanel({ api, widthOf, onChange, roadStyle, onRoadStyle 
                             key={key}
                             label={t(`kind.${key}`)}
                             active={roadStyle === key}
-                            src={swatches.get(`road-${key}`)}
-                            unoptimized
                             onSelect={() => onRoadStyle(key)}
+                            art={{ src: swatches.get(`road-${key}`), unoptimized: true }}
                         />
                     ))
                 ) : (
-                    <SwatchTile label={t('types.river')} active src={swatches.get('river')} unoptimized onSelect={() => {}} />
+                    <SwatchTile label={t('types.river')} active onSelect={() => {}} art={{ src: swatches.get('river'), unoptimized: true }} />
                 )}
             </SwatchGrid>
             <div className="flex flex-col gap-1">

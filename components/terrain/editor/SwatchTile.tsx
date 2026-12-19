@@ -10,16 +10,11 @@ export interface SwatchTileProps {
     label: string;
     active: boolean;
     onSelect(): void;
-    /** Rendered image; without it the tile shows the flat `color` square. */
-    src?: string;
-    /** `src` is a data URL or other non-optimizable source. */
-    unoptimized?: boolean;
-    onImageError?(): void;
-    color?: string;
+    /** Rendered image (`unoptimized` for data URLs and other non-optimizable sources); without `src` the tile shows the flat `color` square. */
+    art?: { src?: string; unoptimized?: boolean; onError?(): void; color?: string };
     disabled?: boolean;
-    variant?: 'tile' | 'card';
-    /** One line under the title; card variant only. */
-    description?: string;
+    /** Wide 16:10 card with an optional line under the title; the default is a square tile. */
+    card?: { description?: string };
     /** On/off switch: greyed when off. */
     toggle?: boolean;
 }
@@ -28,16 +23,12 @@ export function SwatchTile({
     label,
     active,
     onSelect,
-    src,
-    unoptimized,
-    onImageError,
-    color,
+    art,
     disabled,
-    variant = 'tile',
-    description,
+    card: cardOptions,
     toggle,
 }: SwatchTileProps) {
-    const card = variant === 'card';
+    const card = !!cardOptions;
 
     return (
         <HudButton
@@ -57,18 +48,18 @@ export function SwatchTile({
                 className={cn(
                     'relative block w-full overflow-hidden rounded-lg',
                     card ? 'aspect-[16/10]' : 'aspect-square',
-                    !color && 'bg-hud-field'
+                    !art?.color && 'bg-hud-field'
                 )}
-                style={color ? { backgroundColor: color } : undefined}
+                style={art?.color ? { backgroundColor: art.color } : undefined}
             >
-                {src && (
+                {art?.src && (
                     <Image
-                        src={src}
+                        src={art.src}
                         alt={label}
                         fill
                         sizes={card ? '160px' : '80px'}
-                        unoptimized={unoptimized}
-                        onError={onImageError}
+                        unoptimized={art.unoptimized}
+                        onError={art.onError}
                         className="object-cover"
                     />
                 )}
@@ -76,7 +67,9 @@ export function SwatchTile({
             {card ? (
                 <span className="flex w-full flex-col gap-0.5 px-1.5 pt-0.5 pb-1 text-left">
                     <span className="truncate font-medium">{label}</span>
-                    {description && <span className="line-clamp-2 text-[11px] leading-snug opacity-75">{description}</span>}
+                    {cardOptions.description && (
+                        <span className="line-clamp-2 text-xs leading-snug opacity-75">{cardOptions.description}</span>
+                    )}
                 </span>
             ) : (
                 <span className="w-full truncate text-center">{label}</span>
