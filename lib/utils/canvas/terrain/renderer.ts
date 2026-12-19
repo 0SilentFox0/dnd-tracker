@@ -176,6 +176,14 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         return [...groundSample((x / scene.size.w) * lastMasks.w, (y / scene.size.h) * lastMasks.h).tint] as [number, number, number];
     };
 
+    const groundSnow = (x: number, y: number): number => {
+        if (!scene || !lastMasks) return 0;
+
+        groundSample ??= createBiomeSampler(lastMasks);
+
+        return groundSample((x / scene.size.w) * lastMasks.w, (y / scene.size.h) * lastMasks.h).weights.snow;
+    };
+
     function setScene(next: TerrainScene, textures: Map<string, TexImageSource>): void {
         scene = next;
 
@@ -273,7 +281,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
         const images = lastImages;
 
-        const batch = buildStampBatch(scene, stamps, world ? new Map([...images, ...sprites]) : images, world ? auto : [], world ? groundTint : undefined);
+        const batch = buildStampBatch(scene, stamps, world ? new Map([...images, ...sprites]) : images, world ? auto : [], world ? groundTint : undefined, world ? groundSnow : undefined);
 
         stampData = batch.data;
         stampCount = batch.count;

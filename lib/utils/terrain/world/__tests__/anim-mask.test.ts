@@ -56,7 +56,7 @@ describe('worldAnimMaskPixels', () => {
     it('recognises the format marker', () => {
         const of = (a: number) => animFormatOf(Uint8ClampedArray.from([0, 0, 0, a]));
 
-        const w = { kind: 'world', worldScale: 1, painted: false, tone: 'inkarnate' };
+        const w = { kind: 'world', worldScale: 1, painted: false, tone: 'inkarnate', weather: false };
 
         expect(of(240)).toEqual({ ...w, style: 'color', fx2: true, calm: true });
         expect(of(140)).toEqual({ ...w, style: 'ink', fx2: true, calm: true });
@@ -81,7 +81,7 @@ describe('worldAnimMaskPixels', () => {
             for (const worldScale of [1, 2, 3, 4] as const) {
                 const { rgba } = worldAnimMaskPixels(createMaskSet(64, 64, 3), style, worldScale);
 
-                expect(animFormatOf(rgba)).toEqual({ kind: 'world', style, worldScale, fx2: true, calm: true, painted: false, tone: 'inkarnate' });
+                expect(animFormatOf(rgba)).toEqual({ kind: 'world', style, worldScale, fx2: true, calm: true, painted: false, tone: 'inkarnate', weather: false });
             }
         }
 
@@ -119,6 +119,22 @@ describe('worldAnimMaskPixels', () => {
         expect(animFormatOf(plain.rgba).tone).toBe('inkarnate');
         expect(animFormatOf(Uint8ClampedArray.from([0, 0, 0, 220])).tone).toBe('inkarnate');
         expect(animFormatOf(Uint8ClampedArray.from([0, 0, 0, 255])).tone).toBe('inkarnate');
+    });
+
+    it('adds a desert and snow section for bright maps that have them; older masks read as no weather', () => {
+        const set = createMaskSet(16, 16, 7);
+
+        const { mask, channel } = worldSlot('snow');
+
+        set.data[mask][(8 * 16 + 8) * 4 + channel] = 255;
+
+        const wx = worldAnimMaskPixels(set, 'color', 1, undefined, true, 'bright');
+
+        expect(wx.h).toBe(16 * 4);
+        expect(animFormatOf(wx.rgba)).toMatchObject({ tone: 'bright', weather: true, calm: true });
+        expect(wx.rgba[16 * 16 * 4 * 3 + (8 * 16 + 8) * 4 + 1]).toBe(255);
+        expect(worldAnimMaskPixels(createMaskSet(16, 16, 7), 'color', 1, undefined, true, 'bright').h).toBe(48);
+        expect(animFormatOf(worldAnimMaskPixels(createMaskSet(16, 16, 7), 'color', 1, undefined, true, 'bright').rgba).weather).toBe(false);
     });
 
     it('works on small masks', () => {
@@ -159,7 +175,7 @@ describe('worldAnimMaskPixels', () => {
 
         expect([back.w, back.h]).toEqual([16, 48]);
         expect([...back.data]).toEqual([...rgba]);
-        expect(animFormatOf(back.data)).toEqual({ kind: 'world', style: 'ink', worldScale: 3, fx2: true, calm: true, painted: false, tone: 'inkarnate' });
+        expect(animFormatOf(back.data)).toEqual({ kind: 'world', style: 'ink', worldScale: 3, fx2: true, calm: true, painted: false, tone: 'inkarnate', weather: false });
         expect([back.data[16 * 16 * 4], back.data[16 * 16 * 4 + 3]]).toEqual([255, 0]);
     });
 });

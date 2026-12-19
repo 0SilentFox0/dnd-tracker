@@ -4,6 +4,7 @@ import { createProgram, createTexture, getGl2 } from '@/lib/utils/canvas/terrain
 import { GLSL_FX2 } from '@/lib/utils/canvas/terrain/world/fx2-glsl';
 import { GLSL_MOTES } from '@/lib/utils/canvas/terrain/world/motes-glsl';
 import { GLSL_FLAKES, GLSL_FX, GLSL_NOISE, GLSL_RING, GLSL_WAVES, WORLD_VS } from '@/lib/utils/canvas/terrain/world/shaders';
+import { GLSL_WEATHER } from '@/lib/utils/canvas/terrain/world/weather-glsl';
 import type { TerrainStyle } from '@/types/terrain';
 
 // Mask: R = land blur, G = blizzard, B = hell. fxSample remaps it to the FX pass layout (r = blizzard, g = hell).
@@ -23,13 +24,9 @@ uniform float uAnim;
 uniform float uSeed;
 uniform float uPxScale;
 uniform float uFxPx;
+uniform sampler2D uMask4;
 uniform float uLook;${GLSL_NOISE}${GLSL_RING}${GLSL_WAVES}
-${GLSL_FLAKES}${GLSL_MOTES}
-float wavesW(float wm,float speed){
- float ph=fract(uTime*.12*speed),waves=0.;
- for(int i=0;i<4;i++){float k=float(i)+ph;float t=.48-k*.075;waves+=ring(wm,t,WAVE_W)*(1.-k/4.)*smoothstep(0.,.35,k);}
- return waves;
-}
+${GLSL_FLAKES}${GLSL_MOTES}${GLSL_WEATHER}
 vec4 fxSample(vec2 uv){return texture(uMask,uv).gbaa;}
 vec4 fx2Sample(vec2 uv){return texture(uMask2,uv);}
 float fx2Land(vec2 uv){return uLook*smoothstep(.45,.55,texture(uMask,uv).r);}
@@ -43,30 +40,30 @@ void main(){
  vec4 acc;
  float calm=1.-smoothstep(.42,.58,texture(uMask3,vUv).r+(fbm(px/40.)-.5)*.35);
  if(uStyle<.5){
-  float wa=wavesW(wm,mix(1.,WAVE_SPEED,uLook))*mix(.6,.5,uLook)*(1.-land)*calm;
-  vec3 wc=mix(vec3(.8,.92,.92),WAVE_COLOR,uLook);
-#if GLOW_ON
-  wc=WAVE_COLOR_BRIGHT*.85;wa=min(wa*3.,1.);
-#endif
+  float wa=waves4(wm)*.6*(1.-land)*calm;
   float gl=smoothstep(.84,.9,fbm(px/7.+vec2(t*.4,t*.25))*fbm(px/40.-t*.05)*1.9);
-  float add=gl*.18*(1.-land)*smoothstep(0.,.25,R)*(1.-uLook);
-  acc=vec4(wc*wa+vec3(add),wa);
-#if SEA_DRIFT_ON
-  float dr=clamp((fbm(px/120.+vec2(t*.02,t*.013))-.5)*4.,-1.,1.)*SEA_DRIFT_K*uLook*(1.-land)*calm;
-  float da=abs(dr);
-  acc+=vec4((dr>0.?vec3(1.):vec3(.15,.3,.5))*da,da)*(1.-acc.a);
+  float add=gl*.18*(1.-land)*smoothstep(0.,.25,R);
+  acc=vec4(vec3(.8,.92,.92)*wa+vec3(add),wa);
+#if GLOW_ON
+  // the baked coast glow is as pale as the rings: a sea-coloured halo under each ring keeps it readable
+  float ha=clamp(waves4h(wm)*.8,0.,.6)*(1.-land)*calm;
+  acc=vec4(acc.rgb+PAL_SEA_SHALLOW*ha*(1.-wa),wa+ha*(1.-wa));
 #endif
  }else{
-  float ph=fract(t*.07*mix(1.,WAVE_SPEED,uLook)),waves=0.;
+  float ph=fract(t*.07),waves=0.;
   for(int i=0;i<6;i++){float k=float(i)+ph;float tt=.5-k*.058;waves+=ring(wm,tt,.9)*(1.-k/6.)*smoothstep(0.,.35,k);}
-  float wa=min(waves*mix(.55,1.1,uLook),1.)*(1.-land);
-  acc=vec4(vec3(.22,.14,.07)*wa,wa);
+  float wa=waves*.55*(1.-land);
+  acc=vec4(vec3(.27,.18,.1)*wa,wa);
  }
  vec4 fx=fxAll(px,vUv,t);
  o=fx+acc*(1.-fx.a);
 #if MOTES_ON
  vec4 m3=texture(uMask3,vUv);
  o+=motes(px,t,smoothstep(.15,.65,m3.b),smoothstep(.15,.65,1.-m3.a))*fx2Land(vUv)*(1.-o.a);
+#endif
+#if WEATHER_ON
+ vec4 m4=texture(uMask4,vUv);
+ o+=weather(px,t,smoothstep(.3,.7,m4.r),smoothstep(.3,.7,m4.g))*fx2Land(vUv)*(1.-o.a);
 #endif
 }`;
 
@@ -78,7 +75,7 @@ export interface WorldAnimRenderer {
 
 export function createWorldAnimRenderer(
     canvas: HTMLCanvasElement,
-    mask: { rgba: Uint8ClampedArray; w: number; h: number; style: TerrainStyle; worldScale?: number; fx2?: boolean; calm?: boolean; painted?: boolean; tone?: AtlasTone },
+    mask: { rgba: Uint8ClampedArray; w: number; h: number; style: TerrainStyle; worldScale?: number; fx2?: boolean; calm?: boolean; weather?: boolean; painted?: boolean; tone?: AtlasTone },
 ): WorldAnimRenderer | null {
     const gl = getGl2(canvas);
 
@@ -119,6 +116,8 @@ export function createWorldAnimRenderer(
 
     const tex3 = createTexture(gl);
 
+    const tex4 = createTexture(gl);
+
     // sections stacked in one image: base, fx2 (if any), calm (if any); `mask.h` is one section's height
     const section = mask.w * mask.h * 4;
 
@@ -131,6 +130,9 @@ export function createWorldAnimRenderer(
 
     if (mask.calm) upload(tex3, mask.w, mask.h, part(2));
     else upload(tex3, 1, 1, new Uint8Array([0, 0, 0, 255]));
+
+    if (mask.weather) upload(tex4, mask.w, mask.h, part(3));
+    else upload(tex4, 1, 1, new Uint8Array(4));
 
     let size = { w: Math.max(1, canvas.width), h: Math.max(1, canvas.height) };
 
@@ -158,6 +160,9 @@ export function createWorldAnimRenderer(
             gl.activeTexture(gl.TEXTURE2);
             gl.bindTexture(gl.TEXTURE_2D, tex3);
             gl.uniform1i(prog.uniform('uMask3'), 2);
+            gl.activeTexture(gl.TEXTURE3);
+            gl.bindTexture(gl.TEXTURE_2D, tex4);
+            gl.uniform1i(prog.uniform('uMask4'), 3);
             gl.activeTexture(gl.TEXTURE0);
             gl.uniform2f(prog.uniform('uOut'), size.w, size.h);
             gl.uniform2f(prog.uniform('uRes'), size.w * rs, size.h * rs);

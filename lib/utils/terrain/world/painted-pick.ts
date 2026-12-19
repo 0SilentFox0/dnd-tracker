@@ -35,3 +35,14 @@ export const isSettlementSymbol = (t: string) => /^(wm-)?(castle|city|town|villa
 export const SETTLEMENT_GRADE = 0.4;
 
 export const isMountSymbol = (t: string) => /^(wm-)?mountain/.test(t);
+
+export const isTreeSymbol = (t: string) => /^(wm-)?(tree|pine|palm|forest-clump)/.test(t) && !t.endsWith('-snow');
+
+/** Snowy conifer category for a hand-placed tree standing on snow; the map-styled one when the catalog has it. */
+export function snowTreeOf(stamp: { t: string; v: number }, variantsOf: (cat: string) => readonly string[]): { t: string; v: number } {
+    const cat = [WM_CATEGORY['pine-snow'], 'pine-snow'].find((c) => variantsOf(c).length > 0);
+
+    if (!cat) return stamp;
+
+    return { t: cat, v: stamp.v % variantsOf(cat).length };
+}

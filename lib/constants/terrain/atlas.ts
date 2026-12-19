@@ -79,12 +79,8 @@ export const ATLAS_CARPET = {
     },
 } as const;
 
-// Animated sea and magic-ground look: `waveSpeed` scales ring phases and `waveW` is the ring width in px; `waveBright` darkens the wave colour drawn over the coast glow; `driftK` is the open-sea drift amplitude (V); the 0/1 switches gate `motes` (fireflies and spores), `necroGlow` (cracks) and `enchant` (light forest floor).
+// Magic-ground and weather look: the 0/1 switches gate `motes` (fireflies and spores), `necroGlow` (cracks), `enchant` (light forest floor) and `weather` (sandstorm and blizzard).
 export const ATLAS_LOOK = {
-    waveSpeed: 2.5,
-    waveW: 1.3,
-    waveBright: 0.82,
-    driftK: 0.04,
     motes: 0,
     moteCell: 30,
     moteProb: 0.55,
@@ -92,6 +88,13 @@ export const ATLAS_LOOK = {
     moteInk: 0.45,
     necroGlow: 0,
     enchant: 0,
+    weather: 0,
+    streakLen: 150,
+    inkWeather: 0.55,
+    sandColor: [0.97, 0.88, 0.66],
+    snowColor: [0.84, 0.92, 1],
+    sandInk: [0.45, 0.3, 0.12],
+    snowInk: [0.4, 0.35, 0.3],
     moteNecro: [0.55, 1, 0.45],
     moteElf: [1, 0.92, 0.6],
     moteInkColor: [0.27, 0.2, 0.1],
@@ -220,7 +223,7 @@ export const ATLAS_TONES: Record<AtlasTone, AtlasToneOverrides> = {
         stampTints: { base: [0.45, 0.5, 0.4], mount: [0.56, 0.48, 0.4] },
         // rippleW stays above 0: smoothstep(0, 0, x) is undefined in GLSL and painted the whole sea pale on some drivers.
         coast: { beachPx: 3, beachSoft: 1.5, ink: 0.25, rippleW: 0.001 },
-        look: { motes: 1, necroGlow: 1, enchant: 1, waveBright: 0.58, driftK: 0.1, waveW: 3.4 },
+        look: { motes: 1, necroGlow: 1, enchant: 1, weather: 1, moteCell: 24, moteProb: 0.9, moteR: 4 },
         glow: { k: 1, px: 36, gamma: 1.4, coastRock: 0, seaTex: 0.15, hueMix: 0.8, hueChroma: 0.72, seaNoise: 0 },
         carpet: {
             mountSize: { core: 1.05, edge: 0.75 },
@@ -316,14 +319,6 @@ export function atlasDefines(tone: AtlasTone = 'inkarnate'): string {
 
     const look = atlasTable(tone, 'look');
 
-    lines.push(`#define WAVE_SPEED ${f(look.waveSpeed)}`);
-
-    lines.push(`#define WAVE_COLOR_BRIGHT (PAL_SEA_SHALLOW*${f(look.waveBright)})`);
-
-    lines.push(`#define SEA_DRIFT_ON ${look.driftK > 0 ? 1 : 0}`);
-
-    lines.push(`#define SEA_DRIFT_K ${f(look.driftK)}`);
-
     lines.push(`#define MOTES_ON ${look.motes > 0 ? 1 : 0}`);
 
     lines.push(`#define MOTE_CELL ${f(look.moteCell)}`);
@@ -348,7 +343,19 @@ export function atlasDefines(tone: AtlasTone = 'inkarnate'): string {
 
     lines.push(`#define PAL_ENCHANT ${vec(look.enchantColor)}`);
 
-    lines.push(`#define WAVE_W ${f(look.waveW)}`);
+    lines.push(`#define WEATHER_ON ${look.weather > 0 ? 1 : 0}`);
+
+    lines.push(`#define WEATHER_STREAK_L ${f(look.streakLen)}`);
+
+    lines.push(`#define WEATHER_INK_ALPHA ${f(look.inkWeather)}`);
+
+    lines.push(`#define WEATHER_SAND ${vec(look.sandColor)}`);
+
+    lines.push(`#define WEATHER_SNOW ${vec(look.snowColor)}`);
+
+    lines.push(`#define WEATHER_INK_SAND ${vec(look.sandInk)}`);
+
+    lines.push(`#define WEATHER_INK_SNOW ${vec(look.snowInk)}`);
 
     return lines.join('\n');
 }

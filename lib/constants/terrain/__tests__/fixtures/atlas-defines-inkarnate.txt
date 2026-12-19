@@ -96,10 +96,6 @@
 #define GLOW_LOGIT_K 1.702
 #define STAMP_HUE_SAT_LO 0.25
 #define STAMP_HUE_SAT_HI 0.85
-#define WAVE_SPEED 2.5
-#define WAVE_COLOR_BRIGHT (PAL_SEA_SHALLOW*0.82)
-#define SEA_DRIFT_ON 1
-#define SEA_DRIFT_K 0.04
 #define MOTES_ON 0
 #define MOTE_CELL 30.0
 #define MOTE_PROB 0.55
@@ -112,4 +108,10 @@
 #define PAL_NECRO_GLOW vec3(0.35,0.7,0.3)
 #define ENCHANT_ON 0
 #define PAL_ENCHANT vec3(0.78,0.86,0.5)
-#define WAVE_W 1.3
+#define WEATHER_ON 0
+#define WEATHER_STREAK_L 150.0
+#define WEATHER_INK_ALPHA 0.55
+#define WEATHER_SAND vec3(0.97,0.88,0.66)
+#define WEATHER_SNOW vec3(0.84,0.92,1.0)
+#define WEATHER_INK_SAND vec3(0.45,0.3,0.12)
+#define WEATHER_INK_SNOW vec3(0.4,0.35,0.3)

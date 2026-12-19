@@ -6,6 +6,7 @@ import type { AtlasTone, TerrainStyle } from '@/types/terrain';
 
 // 200/100 = land, blizzard, hell; 220/120 = the same plus a second section with fog, storm, sandstorm, arcane;
 // 240/140 = both plus a third section whose R is the calm-water mask (deep or ice) and +4 on A marks the painted look; its G = 255 marks the bright atlas tone, B = necrotic, A = 255 - glowmoss (old masks: 0 and 255).
+// A fourth section (R = desert, G = snow, for sandstorm and blizzard) exists only when the third section's G is 254 (bright) or 1 (inkarnate); every older mask reads as zero weather.
 const FORMAT_BASE = { color: 240, ink: 140 } as const;
 
 const FORMAT_BASE_V2 = { color: 220, ink: 120 } as const;
@@ -24,6 +25,7 @@ export interface AnimFormat {
     calm: boolean;
     painted: boolean;
     tone: AtlasTone;
+    weather: boolean;
 }
 
 export function worldAnimMaskPixels(
@@ -69,9 +71,15 @@ export function worldAnimMaskPixels(
 
     const glowmoss = readChannel(set, 'glowmoss');
 
+    const desert = readChannel(set, 'desert');
+
+    const snow = readChannel(set, 'snow');
+
+    const weather = tone === 'bright' && (desert.some((v) => v > 0.1) || snow.some((v) => v > 0.1));
+
     const half = w * h * 4;
 
-    const rgba = new Uint8ClampedArray(half * 3);
+    const rgba = new Uint8ClampedArray(half * (weather ? 4 : 3));
 
     for (let y = 0; y < h; y++) {
         const sy = Math.min(set.h - 1, Math.floor(y / scale));
@@ -90,13 +98,19 @@ export function worldAnimMaskPixels(
             rgba[half + o + 2] = Math.round(sand[si] * 255);
             rgba[half + o + 3] = Math.round(arcane[si] * 255);
             rgba[half * 2 + o] = Math.round(Math.max(deep[si], ice[si]) * 255);
-            rgba[half * 2 + o + 1] = tone === 'bright' ? 255 : 0;
+            rgba[half * 2 + o + 1] = weather ? 254 : tone === 'bright' ? 255 : 0;
             rgba[half * 2 + o + 2] = Math.round(necrotic[si] * 255);
             rgba[half * 2 + o + 3] = 255 - Math.round(glowmoss[si] * 255);
+
+            if (weather) {
+                rgba[half * 3 + o] = Math.round(desert[si] * 255);
+                rgba[half * 3 + o + 1] = Math.round(snow[si] * 255);
+                rgba[half * 3 + o + 3] = 255;
+            }
         }
     }
 
-    return { w, h: h * 3, rgba };
+    return { w, h: h * (weather ? 4 : 3), rgba };
 }
 
 export function animFormatOf(rgba: Uint8ClampedArray): AnimFormat {
@@ -113,12 +127,14 @@ export function animFormatOf(rgba: Uint8ClampedArray): AnimFormat {
             const range = calm ? 2 * PAINTED_BIT : PAINTED_BIT;
 
             if (s >= 0 && s < range) {
-                const tone: AtlasTone = calm && rgba[Math.floor((rgba.length * 2) / 3) + 1] === 255 ? 'bright' : 'inkarnate';
+                const flag = calm ? rgba[Math.floor(rgba.length / 6) * 4 + 1] : 0;
 
-                return { kind: 'world', style, worldScale: ((s % PAINTED_BIT) + 1) as WorldScale, fx2, calm, painted: s >= PAINTED_BIT, tone };
+                const tone: AtlasTone = flag === 255 || flag === 254 ? 'bright' : 'inkarnate';
+
+                return { kind: 'world', style, worldScale: ((s % PAINTED_BIT) + 1) as WorldScale, fx2, calm, painted: s >= PAINTED_BIT, tone, weather: flag === 254 || flag === 1 };
             }
         }
     }
 
-    return { kind: 'legacy', style: 'color', worldScale: 1, fx2: false, calm: false, painted: false, tone: 'inkarnate' };
+    return { kind: 'legacy', style: 'color', worldScale: 1, fx2: false, calm: false, painted: false, tone: 'inkarnate', weather: false };
 }

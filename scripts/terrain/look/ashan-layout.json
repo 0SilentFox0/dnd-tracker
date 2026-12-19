@@ -18,11 +18,11 @@
   "mountains": [
     {"t": "wm-mountain-snow", "v": 0, "x": 352, "y": 120, "s": 44},
     {"t": "wm-mountain-snow", "v": 2, "x": 380, "y": 102, "s": 48},
-    {"t": "wm-mountain", "v": 5, "x": 408, "y": 110, "s": 42},
-    {"t": "wm-mountain", "v": 3, "x": 366, "y": 136, "s": 44},
-    {"t": "wm-mountain-range", "v": 2, "x": 392, "y": 156, "s": 64},
-    {"t": "wm-mountain", "v": 4, "x": 348, "y": 158, "s": 40},
-    {"t": "wm-mountain", "v": 5, "x": 436, "y": 150, "s": 40},
+    {"t": "wm-mountain-snow", "v": 1, "x": 408, "y": 110, "s": 42},
+    {"t": "wm-mountain-snow", "v": 3, "x": 366, "y": 136, "s": 44},
+    {"t": "wm-mountain-snow", "v": 2, "x": 392, "y": 152, "s": 54},
+    {"t": "wm-mountain-snow", "v": 0, "x": 348, "y": 158, "s": 40},
+    {"t": "wm-mountain-snow", "v": 1, "x": 436, "y": 150, "s": 40},
     {"t": "wm-mountain-range", "v": 3, "x": 506, "y": 226, "s": 74},
     {"t": "wm-mountain-range", "v": 3, "x": 548, "y": 206, "s": 74},
     {"t": "wm-mountain-range", "v": 2, "x": 582, "y": 198, "s": 62},
@@ -38,7 +38,11 @@
     {"t": "wm-mountain", "v": 5, "x": 502, "y": 408, "s": 46},
     {"t": "wm-mountain", "v": 3, "x": 524, "y": 436, "s": 46},
     {"t": "wm-mountain", "v": 0, "x": 468, "y": 276, "s": 36},
-    {"t": "wm-mountain", "v": 5, "x": 330, "y": 410, "s": 36}
+    {"t": "wm-mountain", "v": 5, "x": 330, "y": 410, "s": 36},
+    {"t": "wm-mountain-snow", "v": 2, "x": 560, "y": 78, "s": 26},
+    {"t": "wm-mountain-snow", "v": 0, "x": 590, "y": 70, "s": 28},
+    {"t": "wm-mountain-snow", "v": 3, "x": 538, "y": 86, "s": 22},
+    {"t": "wm-mountain-snow", "v": 1, "x": 604, "y": 98, "s": 22}
   ],
   "rivers": [
     {"w0": 1.2, "w1": 2.4, "pts": [[533, 147], [538, 160], [543, 173], [560, 179], [580, 181]]},

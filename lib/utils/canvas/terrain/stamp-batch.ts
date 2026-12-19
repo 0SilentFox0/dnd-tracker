@@ -1,10 +1,11 @@
 import { stampImage } from '@/lib/constants/terrain';
 import { ATLAS_CARPET, atlasTable, STAMP_HUE } from '@/lib/constants/terrain/atlas';
+import { stampVariants } from '@/lib/constants/terrain/stamps';
 import { atlasToneOf, SEA_STAMP_CATEGORIES } from '@/lib/constants/terrain/world-channels';
 import { clearAroundSymbols } from '@/lib/utils/canvas/terrain/stamp-clear';
 import { stampGradeOn } from '@/lib/utils/canvas/terrain/stamp-draw';
 import { stampDrawSize } from '@/lib/utils/terrain/stamps';
-import { isMountSymbol, isSettlementSymbol, SETTLEMENT_GRADE } from '@/lib/utils/terrain/world/painted-pick';
+import { isMountSymbol, isSettlementSymbol, isTreeSymbol, SETTLEMENT_GRADE, SNOW_LEVEL, snowTreeOf } from '@/lib/utils/terrain/world/painted-pick';
 import type { TerrainScene, TerrainStamp } from '@/types/terrain';
 
 export const STAMP_STRIDE = 16;
@@ -59,10 +60,13 @@ export function buildStampBatch(
     images: Map<string, TexImageSource>,
     auto: AutoStampEntry[] = [],
     groundTint?: (x: number, y: number) => [number, number, number] | undefined,
+    snowAt?: (x: number, y: number) => number,
 ): StampBatch {
     const style = scene.style;
 
-    const resolved = stamps.map((s) => stampImage(style, s));
+    const resolved = stamps.map((s) =>
+        stampImage(style, snowAt && isTreeSymbol(s.t) && snowAt(s.x, s.y) > SNOW_LEVEL ? snowTreeOf(s, (c) => stampVariants(style, c)) : s),
+    );
 
     const names = resolved.map((r) => r?.file ?? null);
 

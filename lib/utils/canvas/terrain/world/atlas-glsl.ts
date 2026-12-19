@@ -19,11 +19,10 @@ vec3 atlasWater(vec2 px,float w,float wm,float dpx,float land,float shadow,float
  float shallow=pow(smoothstep(.0,.7,w),1.4);
  vec3 water=mix(PAL_SEA_DEEP,PAL_SEA_SHALLOW,shallow);
  water*=mix(1.,.6+.8*sl,GLOW_SEA_TEX);
- float wvA=waves4(wm)*.5*uAnim*calm;
-#if SEA_DRIFT_ON
- water+=vec3(clamp((fbm(px/120.+vec2(uTime*.02,uTime*.013))-.5)*4.,-1.,1.)*SEA_DRIFT_K*uAnim*calm*(1.-land));
-#endif
- water=mix(water,WAVE_COLOR,wvA);
+ float wvA=waves4(wm)*.6*uAnim*calm;
+ float gl=smoothstep(.84,.9,fbm(px/7.+vec2(uTime*.4,uTime*.25))*fbm(px/40.-uTime*.05)*1.9);
+ water+=gl*.18*uAnim*(1.-land)*smoothstep(.0,.25,w);
+ water=mix(water,vec3(.8,.92,.92),wvA);
  water=mix(water,mix(PAL_SNOW,PAL_SEA_SHALLOW,.4),icF*.9);
  water=mix(water,PAL_FOREST_DARK,cuF*.6);
  water=mix(water,PAL_SEA_SHALLOW*1.25,lgF*.7);
@@ -37,9 +36,9 @@ vec3 atlasWater(vec2 px,float w,float wm,float dpx,float land,float shadow,float
  float wc=clamp(wm,1e-3,1.-1e-3);
  float dg=max(0.,log((1.-wc)/wc)/GLOW_LOGIT_K)*GLOW_SIGMA;
  float gw=pow(1.-smoothstep(0.,GLOW_PX,dg),GLOW_GAMMA)*GLOW_K*(1.-land);
+ // the glow is thinned under the moving rings so they stay visible over it
+ gw*=1.-.75*clamp(waves4h(wm)*uAnim*calm,0.,1.);
  water=mix(water,PAL_GLOW,gw);
- // the glow covers the rings drawn above, so they are drawn again over it in a darker colour
- water=mix(water,WAVE_COLOR_BRIGHT,clamp(max(wvA*2.6,rp*(1.-land)),0.,1.)*gw);
 #endif
  return water*(1.-shadow*.3);
 }`;

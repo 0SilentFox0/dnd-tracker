@@ -46,7 +46,7 @@ async function main() {
 
     const masks: string[] = process.argv.includes('--masks') ? [] : rec.scene.masks;
 
-    for (let i = 0; masks.length === 0 && i < 8; i++) {
+    for (let i = 0; process.argv.includes('--masks') && i < 8; i++) {
         const path = `${map.campaignId}/terrain/${randomUUID().replace(/-/g, '')}.png`;
 
         const body = await readFile(join(flag('--masks'), `m${i}.png`));

@@ -20,15 +20,14 @@ describe('atlas tone', () => {
         expect(atlasDefines()).toBe(atlasDefines('inkarnate'));
         expect(now).toEqual(PIN.split('\n'));
 
-        const glow = now.filter((l) => /^#define (GLOW_|PAL_GLOW|STAMP_HUE_|WAVE_SPEED|WAVE_W|WAVE_COLOR_BRIGHT|SEA_DRIFT_|MOTE|NECRO_GLOW_|PAL_NECRO_GLOW|ENCHANT_|PAL_ENCHANT)/.test(l));
+        const glow = now.filter((l) => /^#define (GLOW_|PAL_GLOW|STAMP_HUE_|WEATHER_|MOTE|NECRO_GLOW_|PAL_NECRO_GLOW|ENCHANT_|PAL_ENCHANT)/.test(l));
 
         expect(glow.length).toBeGreaterThan(0);
         expect(now.slice(-glow.length)).toEqual(glow);
         expect(now).toContain('#define GLOW_K 0.0');
         expect(now).toContain('#define GLOW_ON 0');
         expect(now).toContain('#define MOTES_ON 0');
-        expect(now).toContain('#define WAVE_SPEED 2.5');
-        expect(now).toContain('#define SEA_DRIFT_ON 1');
+        expect(now).toContain('#define WEATHER_ON 0');
     });
 
     it('returns the base tables for inkarnate and the merged ones for bright', () => {
@@ -51,7 +50,8 @@ describe('atlas tone', () => {
         expect(d).toContain('#define MOTES_ON 1');
         expect(d).toContain('#define NECRO_GLOW_ON 1');
         expect(d).toContain('#define ENCHANT_ON 1');
-        expect(d).toContain('#define WAVE_SPEED 2.5');
+        expect(d).toContain('#define WEATHER_ON 1');
+        expect(d).not.toContain('WAVE_SPEED');
     });
 
     it('merges overrides deeply and changes only the overridden define lines', () => {

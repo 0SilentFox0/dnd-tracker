@@ -3,6 +3,7 @@ import { GLSL_ATLAS, GLSL_SEA_HELPERS } from '@/lib/utils/canvas/terrain/world/a
 import { GLSL_FX2 } from '@/lib/utils/canvas/terrain/world/fx2-glsl';
 import { GLSL_LIFT_GROUND } from '@/lib/utils/canvas/terrain/world/lift-glsl';
 import { GLSL_MOTES } from '@/lib/utils/canvas/terrain/world/motes-glsl';
+import { GLSL_WEATHER } from '@/lib/utils/canvas/terrain/world/weather-glsl';
 
 export const WORLD_VS = `#version 300 es
 layout(location=0) in vec2 p;
@@ -40,14 +41,16 @@ float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*vn(p);p=p*2.03+17.1;
 export const GLSL_RING = `
 float ring(float r,float t,float w){float d=abs(r-t)/max(fwidth(r),1e-4)/uPxScale;return 1.-smoothstep(w*.5,w*.5+1.,d);}`;
 
-// Four expanding sea rings (waves4 at the atlas wave speed); needs ring() and uTime.
+// Four expanding sea rings of width w px; needs ring() and uTime. waves4 is the thin ring, waves4h its wide halo.
 export const GLSL_WAVES = `
-float waves4s(float wm,float speed){
- float ph=fract(uTime*.12*speed),waves=0.;
- for(int i=0;i<4;i++){float k=float(i)+ph;float t=.48-k*.075;waves+=ring(wm,t,1.3)*(1.-k/4.)*smoothstep(0.,.35,k);}
+#define WAVE_HALO_W 4.
+float waves4w(float wm,float w){
+ float ph=fract(uTime*.12),waves=0.;
+ for(int i=0;i<4;i++){float k=float(i)+ph;float t=.48-k*.075;waves+=ring(wm,t,w)*(1.-k/4.)*smoothstep(0.,.35,k);}
  return waves;
 }
-float waves4(float wm){return waves4s(wm,WAVE_SPEED);}`;
+float waves4(float wm){return waves4w(wm,1.3);}
+float waves4h(float wm){return waves4w(wm,WAVE_HALO_W);}`;
 
 export const GLSL_FLAKES = `
 float flakes(vec2 px,float t,float cell,float sp,float r){vec2 p=(px+vec2(t*95.,t*38.)*sp+vec2(sin(t*.7+px.y*.01)*10.,0.))/cell;vec2 c=floor(p),f=fract(p)-.5-(vec2(h(c),h(c+5.3))-.5)*.6;
@@ -172,7 +175,7 @@ void main(){
  }else{
   vec3 paper=vec3(.9,.83,.67)*(.9+.14*fbm(px/60.))*(.97+.05*n2);
   vec3 water=paper*vec3(.93,.92,.88);
-  float ph=fract(uTime*.07*mix(1.,WAVE_SPEED,uLook)),waves=0.;
+  float ph=fract(uTime*.07),waves=0.;
   float rc=6.+2.*shF-4.*dpF;
   for(int i=0;i<8;i++){float k=float(i)+ph;float t=.5-k*.058;waves+=ring(wm,t,.9)*max(1.-k/6.,0.)*smoothstep(0.,.35,k)*step(float(i)+.5,rc);}
   vec3 ink=vec3(.27,.18,.1);
@@ -242,9 +245,10 @@ uniform sampler2D uFx2;
 uniform sampler2D uFields;
 uniform sampler2D uBiomeC;
 uniform sampler2D uBiomeD;
+uniform sampler2D uBiomeA;
 uniform float uLook;
 uniform float uFxPx;${VIEW}${GLSL_NOISE}
-${GLSL_FLAKES}${GLSL_MOTES}
+${GLSL_FLAKES}${GLSL_MOTES}${GLSL_WEATHER}
 vec4 fxSample(vec2 uv){return texture(uFx,uv);}
 vec4 fx2Sample(vec2 uv){return texture(uFx2,uv);}
 float fx2Land(vec2 uv){vec4 fl=texture(uFields,uv);return uLook*smoothstep(.45,.55,mix(fl.r,fl.g,.55));}
@@ -256,6 +260,10 @@ void main(){
  vec2 px=vUv*uRes;vec4 acc=fxAll(px,vUv,uTime);
 #if MOTES_ON
  acc=fx2ov(acc,motes(px,uTime,smoothstep(.15,.65,texture(uBiomeD,vUv).r),smoothstep(.15,.65,texture(uBiomeC,vUv).a))*uAnim*fx2Land(vUv));
+#endif
+#if WEATHER_ON
+ vec4 ba=texture(uBiomeA,vUv);
+ acc=fx2ov(acc,weather(px,uTime,smoothstep(.3,.7,ba.r),smoothstep(.3,.7,ba.g))*uAnim*fx2Land(vUv));
 #endif
  float e=length((vUv-.5)*2.)/1.41421;
  float vg=(uStyle>.5?smoothstep(.55,1.,e)*.45:smoothstep(.65,1.,e)*.35)*(1.-uLook);
