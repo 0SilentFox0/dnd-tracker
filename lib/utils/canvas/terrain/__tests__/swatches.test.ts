@@ -75,7 +75,7 @@ describe('renderMaterialSwatches in location mode', () => {
         expect(mocks.create).not.toHaveBeenCalled();
         expect(mocks.get).toHaveBeenCalledTimes(2);
 
-        const urls = mocks.get.mock.calls.map((c) => c[0]);
+        const urls = mocks.get.mock.calls.map((c) => (c as unknown[])[0]);
 
         expect(new Set(urls).size).toBe(2);
     });

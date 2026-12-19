@@ -38,7 +38,7 @@ export function WorldLandStampPanel(
     return (
         <div className="flex flex-col gap-3">
             <SwatchPicker
-                label={t('land')}
+                label={t('landObjects')}
                 options={NATURE_BRUSHES.map((id) => ({ id, name: t(`nature.${id}`) }))}
                 value={state.landStamp}
                 onSelect={(landStamp) => onChange({ landStamp })}
@@ -74,7 +74,7 @@ export function WorldSeaStampPanel({ state, onChange, style }: PanelProps & { st
     const current = types.includes(state.seaStamp) ? state.seaStamp : types[0];
 
     return (
-        <SwatchGrid label={t('sea')}>
+        <SwatchGrid label={t('seaObjects')}>
             {types.map((type) => (
                 <SymbolTile
                     key={type}

@@ -33,6 +33,12 @@
       "button": "Map style",
       "subtitle": "Applies to the whole map"
     },
+    "paintErase": {
+      "label": "Action",
+      "paint": "Paint",
+      "erase": "Erase",
+      "altHint": "Hold Alt to erase while painting"
+    },
     "toolGroups": {
       "terrain": "Terrain",
       "objects": "Objects",
@@ -250,13 +256,13 @@
       "river": "River",
       "road": "Road",
       "label": "Label",
-      "fx": "Effects",
       "shape": "Shape",
       "ground": "Ground",
       "water": "Water",
-      "landStamps": "Land stamps",
-      "seaStamps": "Sea stamps",
-      "erase": "Eraser"
+      "erase": "Eraser",
+      "landObjects": "Land objects",
+      "seaObjects": "Sea objects",
+      "weather": "Weather"
     },
     "generate": {
       "title": "Generate a world",
@@ -294,6 +300,10 @@
         "label": "Road type",
         "tract": "Highway",
         "trail": "Trail"
+      },
+      "types": {
+        "label": "Line type",
+        "river": "River"
       }
     },
     "map": {
@@ -311,6 +321,21 @@
         "label": "Map style",
         "color": "Color",
         "ink": "Parchment"
+      },
+      "sections": {
+        "look": "Look",
+        "palette": "Palette",
+        "tone": "Tone",
+        "scale": "Symbol scale"
+      },
+      "toneDisabled": "Tone is only available for painted colour maps.",
+      "desc": {
+        "painted": "Painted forests and mountains",
+        "schematic": "Simple symbols",
+        "color": "Colour map",
+        "ink": "Ink on parchment",
+        "inkarnate": "Muted tones",
+        "bright": "Vivid tones"
       }
     },
     "shape": {
@@ -348,21 +373,21 @@
       }
     },
     "stamps": {
-      "land": "Land stamps",
-      "sea": "Sea stamps",
       "nature": {
         "forest": "Forest",
         "mount": "Mountains",
         "hills": "Hills"
       },
-      "seaEmpty": "Sea stamps are still being generated"
+      "seaEmpty": "Sea stamps are still being generated",
+      "landObjects": "Land objects",
+      "seaObjects": "Sea objects"
     },
     "erase": {
       "symbols": "Symbols",
-      "nature": "Forest, hills and mountains"
+      "nature": "Forest, hills and mountains",
+      "label": "What to erase"
     },
     "fx": {
-      "label": "Effects",
       "names": {
         "blizzard": "Blizzard",
         "hell": "Hell",
@@ -371,7 +396,8 @@
         "sandstorm": "Sandstorm",
         "arcane": "Arcane glow",
         "cloud": "Clouds"
-      }
+      },
+      "weather": "Weather"
     },
     "panel": {
       "size": "Size",
@@ -384,6 +410,24 @@
       "2": "Country",
       "3": "Continent",
       "4": "World"
+    },
+    "hints": {
+      "shape": "Paint the outline of land and sea.",
+      "ground": "Paint the ground on land.",
+      "water": "Paint shallows, depths and ice.",
+      "landObjects": "Place forests, mountains and buildings.",
+      "seaObjects": "Place ships and sea objects.",
+      "river": "Draw a river from source to mouth.",
+      "road": "Lay a highway or a trail.",
+      "weather": "Add fog, clouds, storms and blizzards.",
+      "label": "Click the map to place a label.",
+      "erase": "Erase symbols, forests and mountains."
+    },
+    "brush": {
+      "action": "Action",
+      "paint": "Paint",
+      "erase": "Erase",
+      "alt": "Hold Alt to erase"
     }
   },
   "location": {
@@ -496,6 +540,7 @@
       "groupOnlyHouses": "The stroke works for houses, farms and trees only"
     },
     "palette": {
+      "label": "Buildings",
       "groups": {
         "housing": "Housing",
         "community": "Community",
@@ -531,17 +576,19 @@
       "mode": "Mode",
       "modes": {
         "click": "Click",
-        "group": "Group (G)"
+        "group": "Group (Q)"
       },
       "density": "Density",
       "radius": "Radius",
       "size": "Size",
       "yards": "Yards",
+      "yardsOn": "With yards",
+      "yardsOff": "No yards",
       "roof": "Roof",
       "shape": "Shape",
       "road": "Road",
-      "rotation": "Rotation (R): {angle}°",
-      "variant": "Variant (V): {n}",
+      "rotation": "Rotation: {angle}°",
+      "variant": "Variant: {n}",
       "erase": "Eraser removes",
       "eraseTrees": "Trees",
       "eraseRoads": "Roads",
@@ -569,7 +616,24 @@
       "street": "Street"
     },
     "clear": {
-      "label": "Clear buildings"
+      "action": "Clear all buildings…",
+      "title": "Clear all buildings?",
+      "body": "All buildings are removed from the map. You can undo this.",
+      "confirm": "Clear"
+    },
+    "style": {
+      "palette": {
+        "label": "Palette",
+        "color": "Colour",
+        "ink": "Parchment",
+        "colorDesc": "Full-colour map",
+        "inkDesc": "Ink on parchment"
+      },
+      "look": {
+        "paintedDesc": "Hand-painted sprites",
+        "schematicDesc": "Flat plan",
+        "needsColor": "Colour palette only"
+      }
     }
   }
 }
