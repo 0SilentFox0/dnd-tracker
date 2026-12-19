@@ -98,6 +98,9 @@ export function placeSettlements(input: Input): TerrainStamp[] {
 
     const minDist = SETTLEMENTS.minDistRef / refK;
 
+    // the catalog scale is defined at x1; explicit stamps do not shrink with worldScale by themselves
+    const unit = 1 / input.worldScale;
+
     const cell = minDist;
 
     const cols = Math.ceil(size.w / cell) + 1;
@@ -157,7 +160,7 @@ export function placeSettlements(input: Input): TerrainStamp[] {
 
         mains++;
 
-        out.push({ t: type, v: variantOf(type), x, y, s: 1, r: 0 });
+        out.push({ t: type, v: variantOf(type), x, y, s: unit, r: 0 });
 
         const [lo, hi] = SETTLEMENTS.satellites;
 
@@ -176,7 +179,7 @@ export function placeSettlements(input: Input): TerrainStamp[] {
 
             const sy = y + Math.sin(angle) * dist;
 
-            if (usable(sx, sy)) out.push({ t: satType, v: variantOf(satType), x: sx, y: sy, s: SETTLEMENTS.satelliteScale, r: 0 });
+            if (usable(sx, sy)) out.push({ t: satType, v: variantOf(satType), x: sx, y: sy, s: SETTLEMENTS.satelliteScale * unit, r: 0 });
         }
     }
 

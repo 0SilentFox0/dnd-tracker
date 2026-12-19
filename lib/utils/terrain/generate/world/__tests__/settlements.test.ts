@@ -43,6 +43,14 @@ const base = (landShare: number, mountainous = false) => {
 const mainsOf = (input: ReturnType<typeof base>) => placeSettlements(input).filter((s) => s.s === 1);
 
 describe('placeSettlements', () => {
+    it('shrinks symbols by worldScale like auto sprites', () => {
+        const stamps = placeSettlements({ ...base(0.6), worldScale: 3 });
+
+        expect(stamps.length).toBeGreaterThan(0);
+
+        for (const s of stamps) expect([1 / 3, SETTLEMENTS.satelliteScale / 3]).toContain(s.s);
+    });
+
     it('is deterministic', () => {
         expect(placeSettlements(base(0.6))).toEqual(placeSettlements(base(0.6)));
     });
