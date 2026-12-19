@@ -8,16 +8,18 @@ PUBLIC = os.path.join(HERE, '../../../public')
 MANIFEST = os.path.join(HERE, '../../../public/assets/terrain/stamps/manifest.json')
 SCENE_W, SCENE_H, REF_W, REF_H = 4096, 3072, 800, 600
 K = SCENE_W / REF_W
+FOOT_K = 1.0  # the app anchors a symbol at its foot; the layout holds centres
 STAMP_REF = 2048  # drawn width = image width * s * long edge / STAMP_REF
 LABEL_SPACING = {'region': 0.06, 'area': 0.04, 'sea': 0.06, 'city': 0.02}
 
 
-def stamp(cat, e, widths, cats):
+def stamp(cat, e, widths, sizes, cats):
     n = len(cats[cat]['variants'])
     v = e.get('v', 0) % n
     iw = widths[(cat, v)]
     s = e['s'] * K / (iw * SCENE_W / STAMP_REF)
-    out = dict(t=cat, v=v, x=round(e['x'] * K, 1), y=round(e['y'] * K, 1), s=round(s, 4), r=0)
+    ih = sizes[(cat, v)] / iw
+    out = dict(t=cat, v=v, x=round(e['x'] * K, 1), y=round((e['y'] + e['s'] * ih * FOOT_K / 2) * K, 1), s=round(s, 4), r=0)
     if 'hue' in e:
         out['hue'] = e['hue']
     return out
@@ -32,11 +34,12 @@ def river(r):
 
 def build(layout, out, ref, overlay):
     cats = json.load(open(MANIFEST))['styles']['color']
-    widths = {}
+    widths, sizes = {}, {}
     for c in {e['t'] for e in layout['cities'] + layout['mountains']}:
         for v in range(len(cats[c]['variants'])):
-            widths[(c, v)] = Image.open(os.path.join(PUBLIC, cats[c]['variants'][v].lstrip('/'))).size[0]
-    stamps = [stamp(e['t'], e, widths, cats) for e in layout['cities'] + layout['mountains']]
+            im = Image.open(os.path.join(PUBLIC, cats[c]['variants'][v].lstrip('/')))
+            widths[(c, v)], sizes[(c, v)] = im.size
+    stamps = [stamp(e['t'], e, widths, sizes, cats) for e in layout['cities'] + layout['mountains']]
     labels = []
     for l in layout['labels']:
         size = round(l['size'] * SCENE_W)
