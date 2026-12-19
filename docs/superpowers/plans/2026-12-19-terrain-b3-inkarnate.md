@@ -157,3 +157,6 @@ export const SETTLEMENTS = { perRefPx2: 1 / (140 * 140), minDistRef: 70, mix: { 
 **Files:** `docs/architecture/terrain.md` (розділ «Світ: вигляд Inkarnate (B3)» замість абзаців про крони/акценти; прибрати згадку `createFxTool` у рядку 136), `docs/STATUS.md`, handoff `docs/superpowers/plans/HANDOFF-terrain-rework-b2.md` (стан B3).
 - [ ] `pnpm exec tsc --noEmit` (8 ГБ), `pnpm cycles`, `pnpm test:related` на зачеплених файлах (генераторні — окремо), eslint на зачеплених.
 - [ ] Commit `docs(terrain): B3 Inkarnate look`. Далі — фінальне Opus-рев'ю B+B2+B3 разом (одне), потім план C.
+
+## Критерій завершення епіка (власник, 2026-12-19)
+Світові карти завершено лише коли «Асхан» перемальовано й він ідентичний `terrain-src/audit-2026-12-18/ref-ashan.webp` — див. `HANDOFF-terrain-rework-b2.md`, розділ «Критерій завершення епіка світових карт». B3 не закриває епік; останній крок епіка — перемалювання Асхана (з бекапом сцени).
