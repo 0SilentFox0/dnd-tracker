@@ -3,6 +3,7 @@
 import { useEffect, useEffectEvent, useState } from 'react';
 
 import { cachedSwatches, renderMaterialSwatches } from '@/lib/utils/canvas/terrain/swatches';
+import { whenIdle } from '@/lib/utils/common/idle';
 import type { MaterialId, TerrainMode, TerrainStyle } from '@/types/terrain';
 
 /** Palette previews rendered by the terrain renderer; empty until ready (or without WebGL2). */
@@ -25,15 +26,11 @@ export function useMaterialSwatches(ids: readonly MaterialId[], style: TerrainSt
             });
         };
 
-        const hasIdle = typeof window.requestIdleCallback === 'function';
-
-        const handle = hasIdle ? window.requestIdleCallback(run) : window.setTimeout(run, 0);
+        const cancelIdle = whenIdle(run);
 
         return () => {
             cancelled = true;
-
-            if (hasIdle) window.cancelIdleCallback(handle);
-            else window.clearTimeout(handle);
+            cancelIdle();
         };
     }, [key]);
 

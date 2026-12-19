@@ -1,12 +1,10 @@
 'use client';
 
-import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { SwatchGrid, SwatchTile } from '@/components/terrain/editor/SwatchTile';
 import { stampLookOf, WORLD_SCALES, type WorldScale, worldScaleOf } from '@/lib/constants/terrain/world-channels';
-import { type TerrainEditorApi, useStylePreviews } from '@/lib/hooks/terrain';
-import { stylePreviewKey, type StylePreviewSpec } from '@/lib/utils/canvas/terrain/world/style-previews';
+import type { TerrainEditorApi } from '@/lib/hooks/terrain';
 import { type StyleFrameDimension, styleFramePath } from '@/lib/utils/terrain/world/swatch-sprites';
 import type { AtlasTone, StampLook, TerrainStyle } from '@/types/terrain';
 
@@ -39,86 +37,66 @@ export function WorldStylePanel({ api }: { api: TerrainEditorApi }) {
 
     const paintedColor = style === 'color' && look === 'painted';
 
-    const current: StylePreviewSpec = { style, look, tone, scale };
-
-    const [missingFrames, setMissingFrames] = useState<ReadonlySet<string>>(new Set());
-
-    const cards = {
-        look: LOOKS.map((value) => ({ dimension: 'look' as const, value, spec: { ...current, look: value } })),
-        style: STYLES.map((value) => ({ dimension: 'style' as const, value, spec: { ...current, style: value } })),
-        tone: TONES.map((value) => ({ dimension: 'tone' as const, value, spec: { ...current, tone: value } })),
-        scale: WORLD_SCALES.map((value) => ({ dimension: 'scale' as const, value, spec: { ...current, scale: value } })),
-    };
-
-    const fallbackSpecs = Object.values(cards)
-        .flat()
-        .filter((c) => missingFrames.has(styleFramePath(c.dimension, c.value)))
-        .map((c) => c.spec);
-
-    const previews = useStylePreviews(fallbackSpecs);
-
     const card = (
-        c: { dimension: StyleFrameDimension; value: Parameters<typeof styleFramePath>[1]; spec: StylePreviewSpec },
+        dimension: StyleFrameDimension,
+        value: Parameters<typeof styleFramePath>[1],
         label: string,
         active: boolean,
         onSelect: () => void,
         description?: string,
         disabled?: boolean
-    ) => {
-        const frame = styleFramePath(c.dimension, c.value);
-
-        const missing = missingFrames.has(frame);
-
-        return (
-            <SwatchTile
-                key={label}
-                card={{ description }}
-                label={label}
-                active={active}
-                disabled={disabled}
-                onSelect={onSelect}
-                art={{ src: missing ? previews.get(stylePreviewKey(c.spec)) : frame, unoptimized: missing, onError: () => setMissingFrames((prev) => new Set(prev).add(frame)) }}
-            />
-        );
-    };
+    ) => (
+        <SwatchTile
+            key={label}
+            card={{ description }}
+            label={label}
+            active={active}
+            disabled={disabled}
+            onSelect={onSelect}
+            art={{ src: styleFramePath(dimension, value) }}
+        />
+    );
 
     return (
         <div className="flex flex-col gap-4">
             <Section title={t('map.sections.look')}>
                 <SwatchGrid label={t('map.look.label')} cols={2}>
-                    {cards.look.map((c) =>
+                    {LOOKS.map((value) =>
                         card(
-                            c,
-                            t(`map.look.${c.value}`),
-                            look === c.value,
-                            () => api.updateScene({ stampLook: c.value }),
-                            t(`map.desc.${c.value}`)
+                            'look',
+                            value,
+                            t(`map.look.${value}`),
+                            look === value,
+                            () => api.updateScene({ stampLook: value }),
+                            t(`map.desc.${value}`)
                         )
                     )}
                 </SwatchGrid>
             </Section>
             <Section title={t('map.sections.palette')}>
                 <SwatchGrid label={t('map.style.label')} cols={2}>
-                    {cards.style.map((c) =>
+                    {STYLES.map((value) =>
                         card(
-                            c,
-                            t(`map.style.${c.value}`),
-                            style === c.value,
-                            () => api.updateScene({ style: c.value }),
-                            t(`map.desc.${c.value}`)
+                            'style',
+                            value,
+                            t(`map.style.${value}`),
+                            style === value,
+                            () => api.updateScene({ style: value }),
+                            t(`map.desc.${value}`)
                         )
                     )}
                 </SwatchGrid>
             </Section>
             <Section title={t('map.sections.tone')} hint={paintedColor ? undefined : t('map.toneDisabled')}>
                 <SwatchGrid label={t('map.tone.label')} cols={2}>
-                    {cards.tone.map((c) =>
+                    {TONES.map((value) =>
                         card(
-                            c,
-                            t(`map.tone.${c.value}`),
-                            tone === c.value,
-                            () => api.updateScene({ atlasTone: c.value }),
-                            t(`map.desc.${c.value}`),
+                            'tone',
+                            value,
+                            t(`map.tone.${value}`),
+                            tone === value,
+                            () => api.updateScene({ atlasTone: value }),
+                            t(`map.desc.${value}`),
                             !paintedColor
                         )
                     )}
@@ -126,8 +104,8 @@ export function WorldStylePanel({ api }: { api: TerrainEditorApi }) {
             </Section>
             <Section title={t('map.sections.scale')}>
                 <SwatchGrid label={t('scale.label')} cols={2}>
-                    {cards.scale.map((c) =>
-                        card(c, t(`scale.${c.value}`), scale === c.value, () => api.updateScene({ worldScale: c.value as WorldScale }))
+                    {WORLD_SCALES.map((value) =>
+                        card('scale', value, t(`scale.${value}`), scale === value, () => api.updateScene({ worldScale: value as WorldScale }))
                     )}
                 </SwatchGrid>
             </Section>

@@ -11,7 +11,7 @@ export interface SwatchTileProps {
     active: boolean;
     onSelect(): void;
     /** Rendered image (`unoptimized` for data URLs and other non-optimizable sources); without `src` the tile shows the flat `color` square. */
-    art?: { src?: string; unoptimized?: boolean; onError?(): void; color?: string };
+    art?: { src?: string; unoptimized?: boolean; color?: string };
     disabled?: boolean;
     /** Wide 16:10 card with an optional line under the title; the default is a square tile. */
     card?: { description?: string };
@@ -59,7 +59,6 @@ export function SwatchTile({
                         fill
                         sizes={card ? '160px' : '80px'}
                         unoptimized={art.unoptimized}
-                        onError={art.onError}
                         className="object-cover"
                     />
                 )}

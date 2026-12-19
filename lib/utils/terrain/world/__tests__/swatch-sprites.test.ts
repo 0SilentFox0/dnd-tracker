@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { natureSprite, STYLE_FRAME_FILES, styleFramePath } from '../swatch-sprites';
@@ -24,8 +26,9 @@ describe('styleFramePath', () => {
         expect(styleFramePath('scale', 3)).toBe('/assets/terrain/style-previews/scale-3.webp');
     });
 
-    it('lists one file per card value', () => {
+    it('has a committed frame for every card value', () => {
         expect(STYLE_FRAME_FILES).toHaveLength(2 + 2 + 2 + 4);
-        expect(new Set(STYLE_FRAME_FILES).size).toBe(STYLE_FRAME_FILES.length);
+
+        for (const file of STYLE_FRAME_FILES) expect(existsSync(join(process.cwd(), 'public', file))).toBe(true);
     });
 });

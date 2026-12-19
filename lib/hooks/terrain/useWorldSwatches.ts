@@ -4,6 +4,7 @@ import { useEffect, useEffectEvent, useState } from 'react';
 
 import type { WorldScale } from '@/lib/constants/terrain/world-channels';
 import { cachedWorldSwatches, renderWorldSwatches, type WorldSwatchId } from '@/lib/utils/canvas/terrain/world/swatches';
+import { whenIdle } from '@/lib/utils/common/idle';
 import type { StampLook, TerrainStyle } from '@/types/terrain';
 
 /** Rendered previews of world tool options; empty until ready (or without WebGL2). */
@@ -31,15 +32,11 @@ export function useWorldSwatches(
             });
         };
 
-        const hasIdle = typeof window.requestIdleCallback === 'function';
-
-        const handle = hasIdle ? window.requestIdleCallback(run) : window.setTimeout(run, 0);
+        const cancelIdle = whenIdle(run);
 
         return () => {
             cancelled = true;
-
-            if (hasIdle) window.cancelIdleCallback(handle);
-            else window.clearTimeout(handle);
+            cancelIdle();
         };
     }, [key]);
 

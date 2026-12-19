@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 
 import { cachedSettlementPreviews, renderSettlementPreviews, settlementPreviewKey } from '@/lib/utils/canvas/terrain/settlement/style-preview';
 import { loadSettlementTextures } from '@/lib/utils/canvas/terrain/settlement/texture-load';
+import { whenIdle } from '@/lib/utils/common/idle';
 import type { StampLook, TerrainStyle } from '@/types/terrain';
 
 /** Style-card previews painted in idle time; `previewOf` is undefined until ready. */
@@ -21,15 +22,11 @@ export function useSettlementStylePreviews() {
                 .catch(() => {});
         };
 
-        const idle = typeof window.requestIdleCallback === 'function';
-
-        const handle = idle ? window.requestIdleCallback(run) : window.setTimeout(run, 0);
+        const cancelIdle = whenIdle(run);
 
         return () => {
             cancelled = true;
-
-            if (idle) window.cancelIdleCallback(handle);
-            else window.clearTimeout(handle);
+            cancelIdle();
         };
     }, []);
 

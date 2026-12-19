@@ -6,8 +6,6 @@ import { WorldStylePanel } from '../WorldStylePanel';
 
 import { emptyWorldScene } from '@/lib/utils/terrain/world/scene';
 
-vi.mock('@/lib/hooks/terrain/useStylePreviews', () => ({ useStylePreviews: () => new Map() }));
-
 const setup = (patch: Record<string, unknown> = {}) => {
     const api = { scene: { ...emptyWorldScene({ w: 1536, h: 1024 }, 'color', 1), ...patch }, tool: 'world-ground', updateScene: vi.fn() };
 
@@ -53,17 +51,11 @@ describe('WorldStylePanel', () => {
         expect(api.updateScene).toHaveBeenCalledWith({ style: 'ink' });
     });
 
-    it('shows each card its own static frame and falls back to the live preview when a frame is missing', () => {
+    it('shows each card its own static frame', () => {
         setup();
 
-        const tile = screen.getByRole('button', { name: 'terrain.world.map.look.schematic' });
-
-        const img = tile.querySelector('img') as HTMLImageElement;
+        const img = screen.getByRole('button', { name: 'terrain.world.map.look.schematic' }).querySelector('img') as HTMLImageElement;
 
         expect(decodeURIComponent(img.src)).toContain('look-schematic.webp');
-
-        fireEvent.error(img);
-
-        expect(tile.querySelector('img')).toBeNull();
     });
 });

@@ -18,7 +18,6 @@ export { useEditorKeys } from './useEditorKeys';
 export { type EditorLayout, useMapEditorUi } from './useMapEditorUi';
 export { useMaterialSwatches } from './useMaterialSwatches';
 export { usePaletteGroups } from './usePaletteGroups';
-export { useStylePreviews } from './useStylePreviews';
 export { useTerrainAnim } from './useTerrainAnim';
 export { useTerrainBake } from './useTerrainBake';
 export { useTerrainEditor } from './useTerrainEditor';

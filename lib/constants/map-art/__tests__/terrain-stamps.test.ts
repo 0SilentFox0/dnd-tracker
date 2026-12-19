@@ -5,7 +5,6 @@ import { describe, expect, it } from 'vitest';
 import { isStampId, isWaterStamp, PALETTE_STAMPS, stampDef } from '../stamps';
 import {
     battleCells,
-    parseTerrainStampId,
     TERRAIN_STAMPS,
     terrainStampDef,
     WATER_TERRAIN_CATEGORIES,
@@ -43,13 +42,6 @@ describe('terrain stamps in the map-art registry', () => {
         const ids = Object.values(STAMP_DATA.color.castle.variants).map((f) => f.slice(-7, -5));
 
         expect(TERRAIN_STAMPS.filter((d) => d.category === 'castle').map((d) => d.id.split('/')[1])).toEqual(ids);
-    });
-
-    it('parses ids strictly', () => {
-        expect(parseTerrainStampId('terrain:log/03')).toEqual({ category: 'log', variant: '03' });
-        expect(parseTerrainStampId('terrain:log')).toBeNull();
-        expect(parseTerrainStampId('log/03')).toBeNull();
-        expect(parseTerrainStampId('terrain:a/b/c')).toBeNull();
     });
 
     it('offers no ink style and no compass', () => {

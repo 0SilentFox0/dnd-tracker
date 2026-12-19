@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 
 import { cachedSettlementSwatches, renderSettlementSwatches, type SettlementSwatchId } from '@/lib/utils/canvas/terrain/settlement/swatches';
 import { loadSettlementTextures } from '@/lib/utils/canvas/terrain/settlement/texture-load';
+import { whenIdle } from '@/lib/utils/common/idle';
 import type { StampLook, TerrainStyle } from '@/types/terrain';
 
 /** Palette and parameter (`roof:`, `shape:`, `road:`) thumbnails rendered by the map painter in idle time; empty until ready. */
@@ -25,15 +26,11 @@ export function useSettlementSwatches(style: TerrainStyle, look: StampLook = 'sc
                 .catch(() => {});
         };
 
-        const idle = typeof window.requestIdleCallback === 'function';
-
-        const handle = idle ? window.requestIdleCallback(run) : window.setTimeout(run, 0);
+        const cancelIdle = whenIdle(run);
 
         return () => {
             cancelled = true;
-
-            if (idle) window.cancelIdleCallback(handle);
-            else window.clearTimeout(handle);
+            cancelIdle();
         };
     }, [style, look]);
 

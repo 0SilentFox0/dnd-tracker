@@ -116,14 +116,6 @@ export function terrainStampId(category: string, fileNumber: string): string {
 
 const fileNumber = (file: string): string => file.slice(file.lastIndexOf('/') + 1).replace(/\.webp$/, '');
 
-export function parseTerrainStampId(id: string): { category: string; variant: string } | null {
-    if (!id.startsWith(TERRAIN_STAMP_PREFIX)) return null;
-
-    const [category, variant, ...rest] = id.slice(TERRAIN_STAMP_PREFIX.length).split('/');
-
-    return category && variant && rest.length === 0 ? { category, variant } : null;
-}
-
 const layerOf = (category: string): StampLayer =>
     DECALS.has(category) ? 'decal' : CANOPY.test(category) ? 'canopy' : 'object';
 
