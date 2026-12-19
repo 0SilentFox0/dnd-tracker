@@ -58,7 +58,7 @@ export function buildStampBatch(
     stamps: TerrainStamp[],
     images: Map<string, TexImageSource>,
     auto: AutoStampEntry[] = [],
-    groundTint?: (x: number, y: number) => [number, number, number],
+    groundTint?: (x: number, y: number) => [number, number, number] | undefined,
 ): StampBatch {
     const style = scene.style;
 
