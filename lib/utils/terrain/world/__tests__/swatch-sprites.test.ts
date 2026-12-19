@@ -2,9 +2,9 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { natureSprite, STYLE_FRAME_FILES, styleFramePath } from '../swatch-sprites';
+import { natureSprite, styleFramePath } from '../swatch-sprites';
 
-import { NATURE_BRUSHES } from '@/lib/constants/terrain/world-channels';
+import { NATURE_BRUSHES, WORLD_SCALES } from '@/lib/constants/terrain/world-channels';
 
 describe('natureSprite', () => {
     it.each(['color', 'ink'] as const)('resolves a sprite for every nature brush in %s', (style) => {
@@ -19,6 +19,13 @@ describe('natureSprite', () => {
         expect(natureSprite('hills', 'color')).toContain('/wm-hill/');
     });
 });
+
+const STYLE_FRAME_FILES: readonly string[] = [
+    ...(['painted', 'schematic'] as const).map((v) => styleFramePath('look', v)),
+    ...(['color', 'ink'] as const).map((v) => styleFramePath('style', v)),
+    ...(['inkarnate', 'bright'] as const).map((v) => styleFramePath('tone', v)),
+    ...WORLD_SCALES.map((v) => styleFramePath('scale', v)),
+];
 
 describe('styleFramePath', () => {
     it('builds a webp path per dimension and value', () => {
