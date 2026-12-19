@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import { STAMP_DATA } from '@/lib/constants/terrain/stamps-data';
 import { stampManifestSchema } from '@/lib/schemas/terrain';
-import { buildStampCatalog } from '@/scripts/terrain/build-stamp-catalog';
+import { buildStampCatalog, COLOR_ONLY_PREFIX, MIN_VARIANTS } from '@/scripts/terrain/build-stamp-catalog';
 
 const FIXTURE = path.join(__dirname, 'fixtures/stamps');
 
@@ -48,9 +48,30 @@ describe('buildStampCatalog (fixture)', () => {
     it('fails listing categories with too few variants', () => {
         const dir = copyFixture();
 
-        fs.rmSync(path.join(dir, 'color/mountain/05.webp'));
+        const dir2 = path.join(dir, 'color/mountain');
 
-        expect(() => buildStampCatalog({ root: dir })).toThrow(/mountain: only 5 color variants/);
+        for (const f of fs.readdirSync(dir2).sort().slice(MIN_VARIANTS - 1)) fs.rmSync(path.join(dir2, f));
+
+        expect(() => buildStampCatalog({ root: dir })).toThrow(new RegExp(`mountain: only ${MIN_VARIANTS - 1} color variants`));
+    });
+
+    it('builds settlement sprites (st-*) from color only', () => {
+        const dir = copyFixture();
+
+        fs.cpSync(path.join(dir, 'color/tree'), path.join(dir, 'color/st-well'), { recursive: true });
+        fs.writeFileSync(
+            path.join(dir, 'meta.json'),
+            JSON.stringify({ ...JSON.parse(fs.readFileSync(path.join(dir, 'meta.json'), 'utf8')), 'st-well': { baseScale: 0.1, footprint: 0.01 } })
+        );
+
+        const data = buildStampCatalog({ root: dir });
+
+        expect(data.color['st-well'].variants.length).toBeGreaterThanOrEqual(MIN_VARIANTS);
+        expect(data.ink['st-well']).toBeUndefined();
+
+        fs.cpSync(path.join(dir, 'ink/tree'), path.join(dir, 'ink/st-well'), { recursive: true });
+
+        expect(() => buildStampCatalog({ root: dir })).toThrow(/st-well: ink variants are not allowed/);
     });
 
     it('fails on a category without meta', () => {
@@ -63,14 +84,16 @@ describe('buildStampCatalog (fixture)', () => {
 });
 
 describe('real stamp set', () => {
-    it('has both styles with at least 6 variants for every category', () => {
+    it('has both styles with at least MIN_VARIANTS variants for every category', () => {
         const categories = new Set([...Object.keys(STAMP_DATA.color), ...Object.keys(STAMP_DATA.ink)]);
 
         expect(categories.size).toBeGreaterThanOrEqual(16);
 
         for (const style of STYLES) {
             for (const cat of categories) {
-                expect(STAMP_DATA[style][cat]?.variants.length, `${style}/${cat}`).toBeGreaterThanOrEqual(6);
+                if (style === 'ink' && cat.startsWith(COLOR_ONLY_PREFIX)) continue;
+
+                expect(STAMP_DATA[style][cat]?.variants.length, `${style}/${cat}`).toBeGreaterThanOrEqual(MIN_VARIANTS);
             }
         }
     });

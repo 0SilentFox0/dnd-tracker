@@ -25,6 +25,9 @@ def key_out(im):
     bg = np.median(corners, 0)
     d = np.sqrt(((a - bg) ** 2).sum(2))
     alpha = np.clip((d - 55) / 60, 0, 1)
+    # Cast shadows on the key colour are darker copies of it (same chroma direction); the editor draws its own.
+    cos = (a * bg).sum(2) / np.maximum(np.linalg.norm(a, axis=2) * np.linalg.norm(bg), 1e-6)
+    alpha = np.minimum(alpha, 1 - np.clip((cos - 0.95) / 0.03, 0, 1))
     soft = (alpha > 0) & (alpha < 1)
     out = a.copy()
     for c in range(3):

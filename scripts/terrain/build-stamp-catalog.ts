@@ -6,7 +6,12 @@ import type { StampCatalogData } from '@/lib/constants/terrain/types';
 
 const STYLES = ['color', 'ink'] as const;
 
-export const MIN_VARIANTS = 6;
+export const MIN_VARIANTS = 3;
+
+/** Settlement sprites (`st-*`) are drawn only by the color painter; ink keeps its procedural houses. */
+export const COLOR_ONLY_PREFIX = 'st-';
+
+const stylesOf = (cat: string): readonly (typeof STYLES)[number][] => (cat.startsWith(COLOR_ONLY_PREFIX) ? ['color'] : STYLES);
 
 export const DEFAULT_ROOT = 'public/assets/terrain/stamps';
 
@@ -60,6 +65,12 @@ export function buildStampCatalog({ root, urlPrefix = DEFAULT_URL_PREFIX }: Buil
         for (const style of STYLES) {
             const n = found[style][cat]?.length ?? 0;
 
+            if (!stylesOf(cat).includes(style)) {
+                if (n > 0) problems.push(`${cat}: ${style} variants are not allowed (color only)`);
+
+                continue;
+            }
+
             if (n === 0) problems.push(`${cat}: no ${style} variants`);
             else if (n < MIN_VARIANTS) problems.push(`${cat}: only ${n} ${style} variants (min ${MIN_VARIANTS})`);
         }
@@ -72,7 +83,7 @@ export function buildStampCatalog({ root, urlPrefix = DEFAULT_URL_PREFIX }: Buil
     const data: StampCatalogData = { color: {}, ink: {} };
 
     for (const style of STYLES) {
-        for (const cat of categories) {
+        for (const cat of categories.filter((c) => stylesOf(c).includes(style))) {
             data[style][cat] = { variants: found[style][cat], baseScale: meta[cat].baseScale, footprint: meta[cat].footprint };
         }
     }

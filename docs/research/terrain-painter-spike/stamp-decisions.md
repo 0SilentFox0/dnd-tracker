@@ -13,3 +13,9 @@ ink: mountain 01,02,03,05,06,07,08,09,10,11 | mountain-snow 00,01,02,04,05,06,07
 
 ## Post-processing (part 5 slice/import step, no generation)
 - 1px alpha erode + despill (white/green fringe): color castle 04,05,10; tower 10; ruins 09-12 — apply to all color stamps uniformly.
+
+## Part 5 new categories (2026-12-18, owner)
+- Run: `run.py --set new` → raw in `/Users/silentfox/Work/terrain-src/raw/r5` (266 sheets; log `r5-full.log`); trial review in `terrain-src/review/`.
+- camp / farm-field variants on a ground island are acceptable.
+- STAMP_BLOCKING: move+sight — cliff, crystal, ice, ship-wreck; move only — boulder, rock, crate, barrel, log, standing-stone, cactus; nothing — tree-top, bush-top, bush, swamp-tree, jungle-tree, dune, crater, reef, dock, bridge, camp, farm-field.
+- Known weak after trials: ink jungle-tree (paper squares), ink bush (wheat ear), ink tree-top (side views), color bush-top (rock-like), color cliff (two merge into one).

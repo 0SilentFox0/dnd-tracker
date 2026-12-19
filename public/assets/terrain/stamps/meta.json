@@ -1,4 +1,32 @@
 {
+  "barrel": {
+    "baseScale": 0.387,
+    "footprint": 0.0367
+  },
+  "boulder": {
+    "baseScale": 0.399,
+    "footprint": 0.0409
+  },
+  "bridge": {
+    "baseScale": 0.163,
+    "footprint": 0.0182
+  },
+  "bush": {
+    "baseScale": 0.079,
+    "footprint": 0.0082
+  },
+  "bush-top": {
+    "baseScale": 0.457,
+    "footprint": 0.0409
+  },
+  "cactus": {
+    "baseScale": 0.166,
+    "footprint": 0.01
+  },
+  "camp": {
+    "baseScale": 0.194,
+    "footprint": 0.0221
+  },
   "castle": {
     "baseScale": 0.294,
     "footprint": 0.0281
@@ -7,9 +35,53 @@
     "baseScale": 0.336,
     "footprint": 0.0369
   },
+  "cliff": {
+    "baseScale": 0.292,
+    "footprint": 0.0318
+  },
+  "crate": {
+    "baseScale": 0.426,
+    "footprint": 0.0363
+  },
+  "crater": {
+    "baseScale": 0.307,
+    "footprint": 0.0349
+  },
+  "crystal": {
+    "baseScale": 0.132,
+    "footprint": 0.01
+  },
+  "dock": {
+    "baseScale": 0.165,
+    "footprint": 0.0182
+  },
+  "dune": {
+    "baseScale": 0.241,
+    "footprint": 0.0272
+  },
+  "farm-field": {
+    "baseScale": 0.227,
+    "footprint": 0.0246
+  },
   "hill": {
     "baseScale": 0.312,
     "footprint": 0.0352
+  },
+  "ice": {
+    "baseScale": 0.245,
+    "footprint": 0.0204
+  },
+  "jungle-tree": {
+    "baseScale": 0.194,
+    "footprint": 0.015
+  },
+  "lighthouse": {
+    "baseScale": 0.199,
+    "footprint": 0.0153
+  },
+  "log": {
+    "baseScale": 0.396,
+    "footprint": 0.0409
   },
   "mountain": {
     "baseScale": 0.44,
@@ -35,9 +107,117 @@
     "baseScale": 0.366,
     "footprint": 0.0132
   },
+  "reef": {
+    "baseScale": 0.13,
+    "footprint": 0.0146
+  },
+  "rock": {
+    "baseScale": 0.089,
+    "footprint": 0.0091
+  },
   "ruins": {
     "baseScale": 0.217,
     "footprint": 0.022
+  },
+  "sea-monster": {
+    "baseScale": 0.167,
+    "footprint": 0.0183
+  },
+  "sea-rocks": {
+    "baseScale": 0.099,
+    "footprint": 0.0091
+  },
+  "ship": {
+    "baseScale": 0.162,
+    "footprint": 0.0183
+  },
+  "ship-wreck": {
+    "baseScale": 0.161,
+    "footprint": 0.0182
+  },
+  "st-barrel": {
+    "baseScale": 0.094,
+    "footprint": 0.0077
+  },
+  "st-boat": {
+    "baseScale": 0.16,
+    "footprint": 0.0183
+  },
+  "st-bush": {
+    "baseScale": 0.089,
+    "footprint": 0.0084
+  },
+  "st-cart": {
+    "baseScale": 0.072,
+    "footprint": 0.0077
+  },
+  "st-forge": {
+    "baseScale": 0.169,
+    "footprint": 0.0153
+  },
+  "st-grave": {
+    "baseScale": 0.139,
+    "footprint": 0.0076
+  },
+  "st-hay": {
+    "baseScale": 0.089,
+    "footprint": 0.0076
+  },
+  "st-sailboat": {
+    "baseScale": 0.165,
+    "footprint": 0.0182
+  },
+  "st-ship": {
+    "baseScale": 0.16,
+    "footprint": 0.0182
+  },
+  "st-sign": {
+    "baseScale": 0.162,
+    "footprint": 0.0076
+  },
+  "st-stall": {
+    "baseScale": 0.177,
+    "footprint": 0.0153
+  },
+  "st-tree-fruit": {
+    "baseScale": 0.185,
+    "footprint": 0.0152
+  },
+  "st-tree-oak": {
+    "baseScale": 0.141,
+    "footprint": 0.0152
+  },
+  "st-tree-pine": {
+    "baseScale": 0.186,
+    "footprint": 0.0122
+  },
+  "st-tree-poplar": {
+    "baseScale": 0.416,
+    "footprint": 0.0152
+  },
+  "st-tree-willow": {
+    "baseScale": 0.157,
+    "footprint": 0.0151
+  },
+  "st-watermill": {
+    "baseScale": 0.139,
+    "footprint": 0.0153
+  },
+  "st-well": {
+    "baseScale": 0.096,
+    "footprint": 0.0076
+  },
+  "st-windmill": {
+    "baseScale": 0.196,
+    "footprint": 0.0152
+  },
+  "standing-stone": {
+    "baseScale": 0.113,
+    "footprint": 0.0073
+  },
+  "swamp-tree": {
+    "baseScale": 0.157,
+    "footprint": 0.015
   },
   "tower": {
     "baseScale": 0.305,
@@ -55,6 +235,10 @@
     "baseScale": 0.406,
     "footprint": 0.0123
   },
+  "tree-top": {
+    "baseScale": 0.813,
+    "footprint": 0.0863
+  },
   "village": {
     "baseScale": 0.255,
     "footprint": 0.0246
@@ -62,5 +246,113 @@
   "volcano": {
     "baseScale": 0.44,
     "footprint": 0.0483
+  },
+  "wm-castle": {
+    "baseScale": 0.251,
+    "footprint": 0.028
+  },
+  "wm-castle-dwarf": {
+    "baseScale": 0.298,
+    "footprint": 0.0279
+  },
+  "wm-castle-elf": {
+    "baseScale": 0.346,
+    "footprint": 0.0279
+  },
+  "wm-castle-necro": {
+    "baseScale": 0.429,
+    "footprint": 0.028
+  },
+  "wm-city": {
+    "baseScale": 0.341,
+    "footprint": 0.0371
+  },
+  "wm-compass": {
+    "baseScale": 0.438,
+    "footprint": 0.0493
+  },
+  "wm-forest-clump": {
+    "baseScale": 0.253,
+    "footprint": 0.0273
+  },
+  "wm-forest-clump-conifer": {
+    "baseScale": 0.222,
+    "footprint": 0.0218
+  },
+  "wm-hill": {
+    "baseScale": 0.31,
+    "footprint": 0.0349
+  },
+  "wm-mountain": {
+    "baseScale": 0.439,
+    "footprint": 0.0493
+  },
+  "wm-mountain-desert": {
+    "baseScale": 0.455,
+    "footprint": 0.0493
+  },
+  "wm-mountain-range": {
+    "baseScale": 0.664,
+    "footprint": 0.0756
+  },
+  "wm-mountain-snow": {
+    "baseScale": 0.451,
+    "footprint": 0.0486
+  },
+  "wm-palace-east": {
+    "baseScale": 0.263,
+    "footprint": 0.0279
+  },
+  "wm-port": {
+    "baseScale": 0.28,
+    "footprint": 0.0307
+  },
+  "wm-ruins": {
+    "baseScale": 0.2,
+    "footprint": 0.0219
+  },
+  "wm-swamp-reeds": {
+    "baseScale": 0.095,
+    "footprint": 0.0083
+  },
+  "wm-temple": {
+    "baseScale": 0.165,
+    "footprint": 0.0153
+  },
+  "wm-tower": {
+    "baseScale": 0.206,
+    "footprint": 0.0152
+  },
+  "wm-town": {
+    "baseScale": 0.335,
+    "footprint": 0.0307
+  },
+  "wm-tree-broadleaf": {
+    "baseScale": 0.174,
+    "footprint": 0.0152
+  },
+  "wm-tree-conifer": {
+    "baseScale": 0.202,
+    "footprint": 0.0122
+  },
+  "wm-tree-conifer-snow": {
+    "baseScale": 0.191,
+    "footprint": 0.0122
+  },
+  "wm-tree-dead": {
+    "baseScale": 0.172,
+    "footprint": 0.0113
+  },
+  "wm-tree-tropical": {
+    "baseScale": 0.16,
+    "footprint": 0.014
+  },
+  "wm-village": {
+    "baseScale": 0.267,
+    "footprint": 0.0246
+  },
+  "wm-volcano": {
+    "baseScale": 0.425,
+    "footprint": 0.048
   }
 }

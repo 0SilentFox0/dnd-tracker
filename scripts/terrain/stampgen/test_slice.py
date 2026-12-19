@@ -57,6 +57,14 @@ class SliceTest(unittest.TestCase):
         for im in out:
             self.assertLess(S.fringe_ratio(im), 0.001)
 
+    def test_shadow_on_key_removed(self):
+        im = sheet([("ellipse", (120, 150, 260, 290), (110, 0, 110)), ("ellipse", (100, 130, 240, 270), (150, 140, 120))])
+        out, _ = run(im)
+        self.assertEqual(len(out), 1)
+        a = np.asarray(out[0].convert("RGBA"))
+        vis = a[..., 3] > 128
+        self.assertLess((vis & (a[..., 1] < 40)).sum(), 0.01 * vis.sum())
+
     def test_size_budget_and_dimensions(self):
         out, _ = run(sheet(THREE))
         for im in out:
