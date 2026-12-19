@@ -1,4 +1,4 @@
-import type { RoofKind, SettlementKind } from '@/types/terrain';
+import type { RoofKind, SettlementKind, StampLook, TerrainScene } from '@/types/terrain';
 
 export const ROOFS: readonly RoofKind[] = ['terracotta', 'slate', 'shingle', 'thatch', 'lead', 'moss', 'stone'];
 
@@ -63,3 +63,14 @@ export function settlementLongCode(long: number): number {
 
     return best;
 }
+
+export const OBLIQUE_LIFT = 0.7;
+
+export const HT_SU = 14;
+
+export const WALL_SEGMENT_SU = 40;
+
+/** Schematic until the painted look passes its browser check (owner question 7). */
+export const DEFAULT_SETTLEMENT_LOOK: StampLook = 'schematic';
+
+export const settlementLookOf = (scene: Pick<TerrainScene, 'stampLook'>): StampLook => scene.stampLook ?? 'schematic';

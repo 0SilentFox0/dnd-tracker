@@ -72,7 +72,7 @@ export interface TerrainScene {
     seed: number;
     /** World mode only; absent = 1 (region). */
     worldScale?: 1 | 2 | 3 | 4;
-    /** World mode only; absent = painted. */
+    /** World (absent = painted) and location (absent = schematic) modes only. */
     stampLook?: StampLook;
     base: MaterialId;
     materials: MaterialId[];

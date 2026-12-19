@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import { GenerateLocationDialog } from './GenerateLocationDialog';
 import { SettlementGhostOverlay } from './SettlementGhostOverlay';
+import { SettlementLookSwitch } from './SettlementLookSwitch';
 import { SettlementPalettePanel } from './SettlementPalettePanel';
 import { SettlementParamsPanel } from './SettlementParamsPanel';
 import { createSettlementTools, PLACE_TOOL_ID } from './settlementTools';
@@ -56,6 +57,7 @@ export function SettlementEditor({ flow }: { flow: Flow }) {
                         onKey: toolset.onKey,
                         panels: (api) => (
                             <div className="flex flex-col gap-4">
+                                <SettlementLookSwitch api={api} />
                                 <SettlementPalettePanel api={api} tools={tools} />
                                 <SettlementParamsPanel api={api} tools={tools} />
                             </div>

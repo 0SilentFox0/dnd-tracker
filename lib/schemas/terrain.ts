@@ -294,8 +294,8 @@ export const terrainSceneSchema = z
             ctx.addIssue({ code: 'custom', path: ['settlement'], message: 'settlement only allowed in location mode' });
         }
 
-        if (scene.stampLook !== undefined && scene.mode !== 'world') {
-            ctx.addIssue({ code: 'custom', path: ['stampLook'], message: 'stampLook only allowed in world mode' });
+        if (scene.stampLook !== undefined && scene.mode !== 'world' && scene.mode !== 'location') {
+            ctx.addIssue({ code: 'custom', path: ['stampLook'], message: 'stampLook only allowed in world and location modes' });
         }
 
         if (scene.worldScale !== undefined && scene.mode !== 'world') {

@@ -1,4 +1,4 @@
-import { protoType, SETTLEMENT_SIZES, type SettlementSizeId } from '@/lib/constants/terrain/settlement';
+import { DEFAULT_SETTLEMENT_LOOK, protoType, SETTLEMENT_SIZES, type SettlementSizeId } from '@/lib/constants/terrain/settlement';
 import { emptyScene } from '@/lib/utils/terrain/scene';
 import { hashSeed, makeNoise, mulberry32, type ProtoNoise } from '@/lib/utils/terrain/settlement/rng';
 import type { Pt, Settlement, SettlementCoast, SettlementKind, TerrainScene } from '@/types/terrain';
@@ -72,6 +72,7 @@ export function emptyLocationScene(size: { w: number; h: number }, seed: number)
     const scene = emptyScene('location', size, 'color', seed, 'grass');
 
     scene.settlement = emptySettlement(settlementSize('medium', size), String(seed));
+    scene.stampLook = DEFAULT_SETTLEMENT_LOOK;
 
     return scene;
 }

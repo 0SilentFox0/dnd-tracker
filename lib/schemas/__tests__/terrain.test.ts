@@ -62,12 +62,13 @@ describe('terrainSceneSchema', () => {
 });
 
 describe('stampLook', () => {
-    it('is optional, accepts painted and schematic in a world and rejects other values and modes', () => {
+    it('is optional, accepts painted and schematic in a world or location and rejects other values and modes', () => {
         expect(ok(world())).toBe(true);
         expect(ok({ ...world(), stampLook: 'painted' })).toBe(true);
         expect(ok({ ...world(), stampLook: 'schematic' })).toBe(true);
         expect(ok({ ...world(), stampLook: 'ink' })).toBe(false);
-        expect(ok({ ...emptyScene('location', { w: 1024, h: 768 }, 'color', 1, 'grass'), stampLook: 'painted' })).toBe(false);
+        expect(ok({ ...emptyScene('location', { w: 1024, h: 768 }, 'color', 1, 'grass'), stampLook: 'painted' })).toBe(true);
+        expect(ok({ ...emptyScene('battle', { w: 1024, h: 768 }, 'color', 1, 'grass'), stampLook: 'painted' })).toBe(false);
     });
 });
 

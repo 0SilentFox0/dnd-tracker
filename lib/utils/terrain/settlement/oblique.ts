@@ -1,0 +1,220 @@
+import { HT_SU, OBLIQUE_LIFT, WALL_SEGMENT_SU } from '@/lib/constants/terrain/settlement';
+import { wallRuns, wallTowers } from '@/lib/utils/canvas/terrain/settlement/fortif';
+import { area, oct, pip, rectCorners } from '@/lib/utils/terrain/settlement/geometry';
+import { partsOf } from '@/lib/utils/terrain/settlement/parts';
+import type { Pt, SBuilding, SDecor, Settlement, SGate, SPart, SStall, STower, STree } from '@/types/terrain';
+
+export { DEFAULT_SETTLEMENT_LOOK, settlementLookOf } from '@/lib/constants/terrain/settlement';
+
+export const liftSu = (ht: number): number => ht * HT_SU * OBLIQUE_LIFT;
+
+export const GATE_SIZE = { w: 14, h: 34 } as const;
+
+export const WALL_HT = 1.5;
+
+export const GATE_HT = 2;
+
+export const TOWER_HT = 2.2;
+
+/** Screen rise of a roof ridge above the eaves of one part. */
+export const roofRiseSu = (part: Pick<SPart, 'w' | 'h' | 'pyr'>): number => (Math.min(part.w, part.h) / 2) * (part.pyr ? 0.95 : 0.62);
+
+export function visibleWalls(corners: Pt[]): [Pt, Pt][] {
+    const sign = area(corners) >= 0 ? 1 : -1;
+
+    const out: [Pt, Pt][] = [];
+
+    for (let i = 0; i < corners.length; i++) {
+        const a = corners[i];
+
+        const b = corners[(i + 1) % corners.length];
+
+        // Outward normal is (dy, -dx) for a positive-area polygon.
+        const ny = -sign * (b[0] - a[0]);
+
+        if (ny > 1e-6) out.push([a, b]);
+    }
+
+    return out;
+}
+
+interface StandingBase {
+    id: number;
+    baseY: number;
+}
+
+export type Standing =
+    | (StandingBase & { t: 'house'; o: SBuilding })
+    | (StandingBase & { t: 'tower'; o: STower })
+    | (StandingBase & { t: 'wall'; seg: number; a: Pt; b: Pt })
+    | (StandingBase & { t: 'gate'; o: SGate })
+    | (StandingBase & { t: 'tree'; o: STree })
+    | (StandingBase & { t: 'decor'; o: SDecor })
+    | (StandingBase & { t: 'stall'; o: SStall });
+
+type Distribute<T> = T extends unknown ? Omit<T, 'baseY'> : never;
+
+type Foot = { foot: Pt[]; lift: number };
+
+const maxY = (p: Pt[]) => p.reduce((m, q) => Math.max(m, q[1]), -Infinity);
+
+function houseFoot(b: SBuilding): Foot {
+    if (b.kind === 'dome') return { foot: oct(b.x, b.y, (b.r ?? 17) + 2), lift: liftSu(b.ht || 1) };
+
+    const parts = partsOf(b);
+
+    const foot = parts.flatMap((q) => rectCorners(q));
+
+    let lift = 0;
+
+    for (const q of parts) lift = Math.max(lift, liftSu(q.ht || b.ht || 1) + roofRiseSu(q));
+
+    for (const q of b.post ?? []) {
+        if (q.t === 'cone') foot.push(...oct(q.x, q.y, q.r));
+
+        lift = Math.max(lift, liftSu(b.ht || 1) + q.r * 1.6);
+    }
+
+    return { foot, lift };
+}
+
+function footOf(it: Standing): Foot {
+    switch (it.t) {
+        case 'house':
+            return houseFoot(it.o);
+        case 'tower':
+            return { foot: oct(it.o.x, it.o.y, it.o.r), lift: liftSu(TOWER_HT) + (it.o.cone || it.o.roof ? it.o.r * 1.5 : 0) };
+        case 'wall': {
+            const nx = it.b[1] - it.a[1];
+
+            const ny = it.a[0] - it.b[0];
+
+            const l = Math.hypot(nx, ny) || 1;
+
+            const h = 5.5;
+
+            const d: Pt = [(nx / l) * h, (ny / l) * h];
+
+            return { foot: [[it.a[0] + d[0], it.a[1] + d[1]], [it.b[0] + d[0], it.b[1] + d[1]], [it.b[0] - d[0], it.b[1] - d[1]], [it.a[0] - d[0], it.a[1] - d[1]]], lift: liftSu(WALL_HT) };
+        }
+
+        case 'gate':
+            return { foot: rectCorners({ x: it.o.x, y: it.o.y, ...GATE_SIZE, a: it.o.a }), lift: liftSu(GATE_HT) };
+        case 'tree':
+            return { foot: oct(it.o.x, it.o.y, it.o.r * 0.5), lift: it.o.r * 1.1 };
+        case 'decor':
+            return { foot: oct(it.o.x, it.o.y, 6 * (it.o.s || 1)), lift: it.o.t === 'windmill' ? 24 : 5 };
+        case 'stall':
+            return { foot: rectCorners(it.o), lift: 5 };
+    }
+}
+
+export function wallSegments(s: Settlement): { id: number; seg: number; a: Pt; b: Pt }[] {
+    const out: { id: number; seg: number; a: Pt; b: Pt }[] = [];
+
+    const addRun = (id: number, run: Pt[], seg0: number): number => {
+        let seg = seg0;
+
+        for (let i = 1; i < run.length; i++) {
+            const a = run[i - 1];
+
+            const b = run[i];
+
+            const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / WALL_SEGMENT_SU));
+
+            for (let k = 0; k < n; k++) {
+                out.push({
+                    id,
+                    seg: seg++,
+                    a: [a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n],
+                    b: [a[0] + ((b[0] - a[0]) * (k + 1)) / n, a[1] + ((b[1] - a[1]) * (k + 1)) / n],
+                });
+            }
+        }
+
+        return seg;
+    };
+
+    let seg = 0;
+
+    for (const r of wallRuns(s)) seg = addRun(0, r, seg);
+
+    if (s.castle) addRun(0, s.castle.poly.concat([s.castle.poly[0]]), seg);
+
+    for (const w of s.uwalls) addRun(w.id, w.run, 0);
+
+    return out;
+}
+
+const KIND_ORDER = { house: 0, wall: 1, tower: 2, gate: 3, tree: 4, decor: 5, stall: 6 } as const;
+
+export function standingList(s: Settlement): Standing[] {
+    const list: Standing[] = [];
+
+    const put = (it: Distribute<Standing>) => {
+        const full = { ...it, baseY: 0 } as Standing;
+
+        full.baseY = maxY(footOf(full).foot);
+        list.push(full);
+    };
+
+    for (const b of s.houses) put({ t: 'house', id: b.id, o: b });
+
+    for (const w of wallSegments(s)) put({ t: 'wall', id: w.id, seg: w.seg, a: w.a, b: w.b });
+
+    const towers = [...wallTowers(s), ...s.towers.filter((t) => t.castle), ...s.utowers];
+
+    for (const t of towers) put({ t: 'tower', id: t.id, o: t });
+
+    for (const g of [...(s.wallPoly && s.opts.wall ? s.gates : []), ...s.ugates]) put({ t: 'gate', id: g.id, o: g });
+
+    for (const t of s.trees) put({ t: 'tree', id: t.id, o: t });
+
+    for (const d of s.decor) put({ t: 'decor', id: d.id, o: d });
+
+    for (const t of s.stalls) put({ t: 'stall', id: t.id, o: t });
+
+    return list.sort((a, b) => a.baseY - b.baseY || KIND_ORDER[a.t] - KIND_ORDER[b.t] || a.id - b.id);
+}
+
+function hull(points: Pt[]): Pt[] {
+    const pts = points.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+
+    if (pts.length < 3) return pts;
+
+    const cross = (o: Pt, a: Pt, b: Pt) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+
+    const half = (src: Pt[]) => {
+        const h: Pt[] = [];
+
+        for (const p of src) {
+            while (h.length >= 2 && cross(h[h.length - 2], h[h.length - 1], p) <= 0) h.pop();
+
+            h.push(p);
+        }
+
+        h.pop();
+
+        return h;
+    };
+
+    return half(pts).concat(half(pts.slice().reverse()));
+}
+
+export function silhouette(_s: Settlement, it: Standing): Pt[] {
+    const { foot, lift } = footOf(it);
+
+    return hull(foot.concat(foot.map((q): Pt => [q[0], q[1] - lift])));
+}
+
+export function pickStanding(s: Settlement, p: Pt): Standing | null {
+    const list = standingList(s);
+
+    for (let i = list.length - 1; i >= 0; i--) {
+        const poly = silhouette(s, list[i]);
+
+        if (poly.length >= 3 && pip(poly, p[0], p[1])) return list[i];
+    }
+
+    return null;
+}
