@@ -20,6 +20,7 @@ vi.mock('@/lib/db', () => ({
     prisma: {
         character: { findMany: vi.fn() },
         worldMap: { findMany: vi.fn(), findUnique: vi.fn() },
+        terrainArt: { findUnique: vi.fn(async () => null) },
         worldMarker: { findUnique: vi.fn() },
         worldPosition: { findMany: vi.fn() },
         worldEnemyPin: { findMany: vi.fn(async () => []) },
