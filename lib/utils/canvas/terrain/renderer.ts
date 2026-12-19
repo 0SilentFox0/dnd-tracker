@@ -1,4 +1,4 @@
-import { BAKE_TIME, stampLookOf, WORLD_REF_EDGE, WORLD_TEXTURES, worldScaleOf } from '@/lib/constants/terrain/world-channels';
+import { atlasToneOf, BAKE_TIME, stampLookOf, WORLD_REF_EDGE, WORLD_TEXTURES, worldScaleOf } from '@/lib/constants/terrain/world-channels';
 import { createBuildingsPass } from '@/lib/utils/canvas/terrain/buildings-pass';
 import {
     bindUnit,
@@ -26,6 +26,7 @@ import {
     STAMP_STRIDE,
 } from '@/lib/utils/canvas/terrain/stamp-batch';
 import { drawStampPass } from '@/lib/utils/canvas/terrain/stamp-draw';
+import { createToneProgram } from '@/lib/utils/canvas/terrain/tone-program';
 import {
     buildLayerUniforms,
     type LayerUniform,
@@ -40,7 +41,7 @@ import { makeWorldSprites } from '@/lib/utils/canvas/terrain/world/sprites';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { scatterAutoStamps } from '@/lib/utils/terrain/world/auto-stamps';
-import type { MaterialId, TerrainScene, TerrainStamp } from '@/types/terrain';
+import type { AtlasTone, MaterialId, TerrainScene, TerrainStamp } from '@/types/terrain';
 
 export interface TerrainView {
     x: number;
@@ -81,6 +82,10 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
     const gl: WebGL2RenderingContext = ctx0;
 
+    const stampTones = createToneProgram(gl, STAMP_VS, STAMP_FS);
+
+    let tone: AtlasTone = 'inkarnate';
+
     let layerProg: Program;
 
     let stampProg: Program;
@@ -89,7 +94,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
     try {
         layerProg = createProgram(gl, FULLSCREEN_VS, LAYER_FS);
-        stampProg = createProgram(gl, STAMP_VS, STAMP_FS);
+        stampProg = stampTones.get('inkarnate');
         pathProg = createProgram(gl, PATH_VS, PATH_FS);
     } catch {
         return null;
@@ -120,24 +125,30 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
     gl.bindBuffer(gl.ARRAY_BUFFER, cornerBuf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
 
-    const cornerLoc = gl.getAttribLocation(stampProg.program, 'corner');
-
-    gl.enableVertexAttribArray(cornerLoc);
-    gl.vertexAttribPointer(cornerLoc, 2, gl.FLOAT, false, 0, 0);
-
     const instBuf = gl.createBuffer();
 
-    gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
+    const bindStampAttribs = () => {
+        gl.bindVertexArray(stampVao);
+        gl.bindBuffer(gl.ARRAY_BUFFER, cornerBuf);
 
-    (['iA', 'iB', 'iUv', 'iC'] as const).forEach((name, i) => {
-        const loc = gl.getAttribLocation(stampProg.program, name);
+        const cornerLoc = gl.getAttribLocation(stampProg.program, 'corner');
 
-        gl.enableVertexAttribArray(loc);
-        gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, STAMP_STRIDE * 4, i * 16);
-        gl.vertexAttribDivisor(loc, 1);
-    });
+        gl.enableVertexAttribArray(cornerLoc);
+        gl.vertexAttribPointer(cornerLoc, 2, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
 
-    gl.bindVertexArray(null);
+        (['iA', 'iB', 'iUv', 'iC'] as const).forEach((name, i) => {
+            const loc = gl.getAttribLocation(stampProg.program, name);
+
+            gl.enableVertexAttribArray(loc);
+            gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, STAMP_STRIDE * 4, i * 16);
+            gl.vertexAttribDivisor(loc, 1);
+        });
+
+        gl.bindVertexArray(null);
+    };
+
+    bindStampAttribs();
 
     const pathLayer = createPathLayer(gl, pathProg);
 
@@ -199,6 +210,14 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
     function setScene(next: TerrainScene, textures: Map<string, TexImageSource>): void {
         scene = next;
 
+        const nextTone = atlasToneOf(next);
+
+        if (nextTone !== tone) {
+            tone = nextTone;
+            stampProg = stampTones.get(tone);
+            bindStampAttribs();
+        }
+
         const unit = (Math.max(next.size.w, next.size.h) / WORLD_REF_EDGE) / worldScaleOf(next);
 
         const seaRivers = next.mode === 'world' && next.style === 'color' && stampLookOf(next) === 'painted';
@@ -207,6 +226,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
         if (next.mode === 'world') {
             riverLayer ??= createRiverLayer(gl);
+            riverLayer?.setTone(tone);
             riverLayer?.set(seaRivers ? next.paths : [], unit);
             roadLayer ??= createRoadLayer(gl);
             roadLayer?.set(next.style === 'ink' ? [] : next.paths, unit);
@@ -215,6 +235,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
             if (!worldPass) throw new Error('terrain: world pass unavailable');
 
+            worldPass.setTone(tone);
             worldPass.setTextures(textures);
 
             const scatter = scatterKeyOf(next);
@@ -406,7 +427,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         performance.clearMeasures('terrain:scatter');
         performance.mark('terrain:scatter-start');
 
-        const auto = scatterAutoStamps(lastMasks, scene.size, scene.seed, scene.style, worldScaleOf(scene), stampLookOf(scene));
+        const auto = scatterAutoStamps(lastMasks, scene.size, scene.seed, scene.style, worldScaleOf(scene), stampLookOf(scene), atlasToneOf(scene));
 
         performance.measure('terrain:scatter', 'terrain:scatter-start');
         setStamps(lastStamps, lastImages, autoStampEntries(auto, scene.size, scene.style, worldScaleOf(scene)));
@@ -466,7 +487,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         gl.deleteVertexArray(triVao);
         gl.deleteVertexArray(stampVao);
         gl.deleteProgram(layerProg.program);
-        gl.deleteProgram(stampProg.program);
+        stampTones.dispose();
         pathLayer.dispose();
         roadLayer?.dispose();
         riverLayer?.dispose();

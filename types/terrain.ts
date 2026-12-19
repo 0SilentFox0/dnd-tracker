@@ -77,6 +77,8 @@ export interface TerrainBattle {
 /** Auto forests and mountains of a world: catalog images or procedural sprites. */
 export type StampLook = 'painted' | 'schematic';
 
+export type AtlasTone = 'inkarnate' | 'bright';
+
 export interface TerrainScene {
     v: 1;
     mode: TerrainMode;
@@ -87,6 +89,8 @@ export interface TerrainScene {
     worldScale?: 1 | 2 | 3 | 4;
     /** World mode only; absent = painted. */
     stampLook?: StampLook;
+    /** World mode, painted color look only; absent = inkarnate. */
+    atlasTone?: AtlasTone;
     base: MaterialId;
     materials: MaterialId[];
     masks: string[];

@@ -44,6 +44,7 @@ export function WorldAnimLayer({ mask, style, width, height }: Props) {
             fx2: mask.format.fx2,
             calm: mask.format.calm,
             painted: mask.format.painted,
+            tone: mask.format.tone,
             style,
             worldScale: mask.format.worldScale,
         });

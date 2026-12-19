@@ -1,5 +1,6 @@
-import { atlasDefines } from '@/lib/constants/terrain/atlas';
-import { bindUnit, createProgram, createTexture, type Program } from '@/lib/utils/canvas/terrain/gl';
+import { atlasDefines,type AtlasTone } from '@/lib/constants/terrain/atlas';
+import { bindUnit, createTexture, type Program } from '@/lib/utils/canvas/terrain/gl';
+import { createToneProgram } from '@/lib/utils/canvas/terrain/tone-program';
 import { GLSL_ATLAS_GRADE, GLSL_ATLAS_WATER, GLSL_SEA_HELPERS } from '@/lib/utils/canvas/terrain/world/atlas-glsl';
 import { buildStripMesh, ROAD_VS, SEGMENTS, type Strip } from '@/lib/utils/canvas/terrain/world/roads';
 import { GLSL_NOISE, GLSL_RING, GLSL_WAVES } from '@/lib/utils/canvas/terrain/world/shaders';
@@ -60,6 +61,7 @@ export function buildRiverMesh(paths: readonly TerrainPath[]): { data: Float32Ar
 }
 
 export interface RiverLayer {
+    setTone(tone: AtlasTone): void;
     set(paths: readonly TerrainPath[], unit: number): void;
     draw(args: {
         view: { x: number; y: number; zoom: number };
@@ -77,10 +79,14 @@ export interface RiverLayer {
 }
 
 export function createRiverLayer(gl: WebGL2RenderingContext): RiverLayer | null {
+    const tones = createToneProgram(gl, ROAD_VS, RIVER_FS);
+
     let program: Program;
 
+    let tone: AtlasTone = 'inkarnate';
+
     try {
-        program = createProgram(gl, ROAD_VS, RIVER_FS);
+        program = tones.get(tone);
     } catch {
         return null;
     }
@@ -93,23 +99,35 @@ export function createRiverLayer(gl: WebGL2RenderingContext): RiverLayer | null 
 
     gl.bindTexture(gl.TEXTURE_2D, blank);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([200, 200, 200, 255]));
-    gl.bindVertexArray(vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
 
-    (['pos', 'lc'] as const).forEach((name, i) => {
-        const loc = gl.getAttribLocation(program.program, name);
+    const bindAttribs = () => {
+        gl.bindVertexArray(vao);
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
 
-        gl.enableVertexAttribArray(loc);
-        gl.vertexAttribPointer(loc, i === 0 ? 2 : 3, gl.FLOAT, false, STRIDE * 4, i * 8);
-    });
+        (['pos', 'lc'] as const).forEach((name, i) => {
+            const loc = gl.getAttribLocation(program.program, name);
 
-    gl.bindVertexArray(null);
+            gl.enableVertexAttribArray(loc);
+            gl.vertexAttribPointer(loc, i === 0 ? 2 : 3, gl.FLOAT, false, STRIDE * 4, i * 8);
+        });
+
+        gl.bindVertexArray(null);
+    };
+
+    bindAttribs();
 
     let verts = 0;
 
     let unit = 1;
 
     return {
+        setTone(next) {
+            if (next === tone) return;
+
+            program = tones.get(next);
+            tone = next;
+            bindAttribs();
+        },
         set(paths, nextUnit) {
             const mesh = buildRiverMesh(paths);
 
@@ -147,7 +165,7 @@ export function createRiverLayer(gl: WebGL2RenderingContext): RiverLayer | null 
             gl.deleteBuffer(buf);
             gl.deleteTexture(blank);
             gl.deleteVertexArray(vao);
-            gl.deleteProgram(program.program);
+            tones.dispose();
         },
     };
 }

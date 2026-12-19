@@ -111,6 +111,7 @@ export const terrainSceneSchema = z
         seed: z.number().int(),
         worldScale: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]).optional(),
         stampLook: z.enum(['painted', 'schematic']).optional(),
+        atlasTone: z.enum(['inkarnate', 'bright']).optional(),
         base: materialId,
         materials: z.array(materialId).max(TERRAIN_LIMITS.materials),
         masks: z.array(z.string().min(1).max(2000)).max(TERRAIN_LIMITS.masks),
@@ -168,6 +169,10 @@ export const terrainSceneSchema = z
 
         if (scene.stampLook !== undefined && scene.mode !== 'world') {
             ctx.addIssue({ code: 'custom', path: ['stampLook'], message: 'stampLook only allowed in world mode' });
+        }
+
+        if (scene.atlasTone !== undefined && scene.mode !== 'world') {
+            ctx.addIssue({ code: 'custom', path: ['atlasTone'], message: 'atlasTone only allowed in world mode' });
         }
 
         if (scene.worldScale !== undefined && scene.mode !== 'world') {

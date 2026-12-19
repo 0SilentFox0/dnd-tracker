@@ -71,6 +71,16 @@ describe('stampLook', () => {
     });
 });
 
+describe('atlasTone', () => {
+    it('is optional, accepts both tones in a world and rejects other values and modes', () => {
+        expect(ok({ ...world(), atlasTone: 'inkarnate' })).toBe(true);
+        expect(ok({ ...world(), atlasTone: 'bright' })).toBe(true);
+        expect(ok({ ...world(), atlasTone: 'neon' })).toBe(false);
+        expect(ok({ ...emptyScene('location', { w: 1024, h: 768 }, 'color', 1, 'grass'), atlasTone: 'bright' })).toBe(false);
+        expect(ok({ ...emptyScene('battle', { w: 1024, h: 768 }, 'color', 1, 'grass'), battle: { cols: 8, rows: 8 }, atlasTone: 'bright' })).toBe(false);
+    });
+});
+
 describe('river widths', () => {
     const withPath = (ws?: number[]) => ({
         ...world(),

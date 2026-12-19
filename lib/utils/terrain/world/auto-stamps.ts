@@ -6,7 +6,7 @@ import { refScale, WORLD_BLUR } from '@/lib/constants/terrain/world-channels';
 import { clamp } from '@/lib/utils/common/clamp';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
-import type { StampLook, TerrainStyle } from '@/types/terrain';
+import type { AtlasTone, StampLook, TerrainStyle } from '@/types/terrain';
 
 export type { AutoStamp, AutoStampKind } from './auto-stamp-types';
 export type { PaintedCategory } from './painted-pick';
@@ -35,8 +35,9 @@ export function scatterAutoStamps(
     style: TerrainStyle,
     worldScale = 1,
     look: StampLook = 'schematic',
+    tone: AtlasTone = 'inkarnate',
 ): AutoStamp[] {
-    if (look === 'painted') return scatterCarpets(set, size, seed, style, worldScale);
+    if (look === 'painted') return scatterCarpets(set, size, seed, style, worldScale, undefined, tone);
 
     const { w, h } = set;
 

@@ -2,10 +2,10 @@ import { gaussBlur, landSigma, readChannel } from './blur';
 
 import { ANIM_MASK_MAX_PX, WORLD_BLUR, type WorldScale } from '@/lib/constants/terrain/world-channels';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
-import type { TerrainStyle } from '@/types/terrain';
+import type { AtlasTone, TerrainStyle } from '@/types/terrain';
 
 // 200/100 = land, blizzard, hell; 220/120 = the same plus a second section with fog, storm, sandstorm, arcane;
-// 240/140 = both plus a third section whose R is the calm-water mask (deep or ice) and +4 on A marks the painted look.
+// 240/140 = both plus a third section whose R is the calm-water mask (deep or ice) and +4 on A marks the painted look; its G = 255 marks the bright atlas tone.
 const FORMAT_BASE = { color: 240, ink: 140 } as const;
 
 const FORMAT_BASE_V2 = { color: 220, ink: 120 } as const;
@@ -23,6 +23,7 @@ export interface AnimFormat {
     fx2: boolean;
     calm: boolean;
     painted: boolean;
+    tone: AtlasTone;
 }
 
 export function worldAnimMaskPixels(
@@ -31,6 +32,7 @@ export function worldAnimMaskPixels(
     worldScale: WorldScale = 1,
     riverCover?: (w: number, h: number) => Float32Array,
     painted = false,
+    tone: AtlasTone = 'inkarnate',
 ): { w: number; h: number; rgba: Uint8ClampedArray } {
     const scale = Math.min(1, ANIM_MASK_MAX_PX / Math.max(set.w, set.h));
 
@@ -84,6 +86,7 @@ export function worldAnimMaskPixels(
             rgba[half + o + 2] = Math.round(sand[si] * 255);
             rgba[half + o + 3] = Math.round(arcane[si] * 255);
             rgba[half * 2 + o] = Math.round(Math.max(deep[si], ice[si]) * 255);
+            rgba[half * 2 + o + 1] = tone === 'bright' ? 255 : 0;
             rgba[half * 2 + o + 3] = 255;
         }
     }
@@ -105,10 +108,12 @@ export function animFormatOf(rgba: Uint8ClampedArray): AnimFormat {
             const range = calm ? 2 * PAINTED_BIT : PAINTED_BIT;
 
             if (s >= 0 && s < range) {
-                return { kind: 'world', style, worldScale: ((s % PAINTED_BIT) + 1) as WorldScale, fx2, calm, painted: s >= PAINTED_BIT };
+                const tone: AtlasTone = calm && rgba[Math.floor((rgba.length * 2) / 3) + 1] === 255 ? 'bright' : 'inkarnate';
+
+                return { kind: 'world', style, worldScale: ((s % PAINTED_BIT) + 1) as WorldScale, fx2, calm, painted: s >= PAINTED_BIT, tone };
             }
         }
     }
 
-    return { kind: 'legacy', style: 'color', worldScale: 1, fx2: false, calm: false, painted: false };
+    return { kind: 'legacy', style: 'color', worldScale: 1, fx2: false, calm: false, painted: false, tone: 'inkarnate' };
 }

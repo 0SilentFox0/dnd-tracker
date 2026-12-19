@@ -1,10 +1,10 @@
 import type { AutoStamp } from './auto-stamp-types';
 import { createBlurMemo, landSigma, maskSigma } from './blur';
 import { carpetBudget, type CarpetLayer, carpetScatter } from './carpet';
-import { CARPET_SETS, type CarpetKind, pickCarpetCategory } from './carpet-sets';
+import { type CarpetKind, pickCarpetCategory } from './carpet-sets';
 import { createBiomeSampler } from './stamp-grade';
 
-import { ATLAS_CARPET } from '@/lib/constants/terrain/atlas';
+import { atlasTable,type AtlasTone } from '@/lib/constants/terrain/atlas';
 import { paintedRefSize } from '@/lib/constants/terrain/painted-density';
 import { STAMP_CATALOG } from '@/lib/constants/terrain/stamps';
 import { refScale, WORLD_BLUR } from '@/lib/constants/terrain/world-channels';
@@ -45,7 +45,10 @@ export function scatterCarpets(
     style: TerrainStyle,
     worldScale: number,
     catalog: Parameters<typeof pickCarpetCategory>[1] = STAMP_CATALOG[style],
+    tone: AtlasTone = 'inkarnate',
 ): AutoStamp[] {
+    const carpet = atlasTable(tone, 'carpet');
+
     const { w, h } = set;
 
     const n = w * h;
@@ -84,24 +87,24 @@ export function scatterCarpets(
         return Math.max(hill, ring(mount[i]));
     });
 
-    const { forest: fr, mount: mt } = ATLAS_CARPET;
+    const { forest: fr, mount: mt } = carpet;
 
     const specs: Spec[] = [
-        { kind: 'forest', field: forest, ref: 'tree', ...fr, size: ATLAS_CARPET.treeSize, cluster: ATLAS_CARPET.clusterK },
-        { kind: 'mount', field: mount, ref: 'mountain', ...mt, size: ATLAS_CARPET.mountSize, cluster: ATLAS_CARPET.clusterK },
-        { kind: 'hills', field: hillFringe, ref: 'hill', ...mt, size: ATLAS_CARPET.hillSize, cluster: 0 },
-        { kind: 'snow', field: bg(snow), ref: 'pine', ...fr, size: ATLAS_CARPET.treeSize, cluster: 0 },
-        { kind: 'desert', field: bg(desert), ref: 'tree', ...fr, size: ATLAS_CARPET.treeSize, cluster: 0 },
-        { kind: 'badlands', field: bg(own('badlands')), ref: 'tree', ...fr, size: ATLAS_CARPET.treeSize, cluster: 0 },
-        { kind: 'crystal', field: bg(own('crystal')), ref: 'tree', ...fr, size: ATLAS_CARPET.treeSize, cluster: 0 },
-        { kind: 'necrotic', field: bg(necrotic), ref: 'tree', ...fr, size: ATLAS_CARPET.treeSize, cluster: 0 },
-        { kind: 'cave', field: bg(cave), ref: 'tree', ...fr, size: ATLAS_CARPET.treeSize, cluster: 0 },
+        { kind: 'forest', field: forest, ref: 'tree', ...fr, size: carpet.treeSize, cluster: carpet.clusterK },
+        { kind: 'mount', field: mount, ref: 'mountain', ...mt, size: carpet.mountSize, cluster: carpet.clusterK },
+        { kind: 'hills', field: hillFringe, ref: 'hill', ...mt, size: carpet.hillSize, cluster: 0 },
+        { kind: 'snow', field: bg(snow), ref: 'pine', ...fr, size: carpet.treeSize, cluster: 0 },
+        { kind: 'desert', field: bg(desert), ref: 'tree', ...fr, size: carpet.treeSize, cluster: 0 },
+        { kind: 'badlands', field: bg(own('badlands')), ref: 'tree', ...fr, size: carpet.treeSize, cluster: 0 },
+        { kind: 'crystal', field: bg(own('crystal')), ref: 'tree', ...fr, size: carpet.treeSize, cluster: 0 },
+        { kind: 'necrotic', field: bg(necrotic), ref: 'tree', ...fr, size: carpet.treeSize, cluster: 0 },
+        { kind: 'cave', field: bg(cave), ref: 'tree', ...fr, size: carpet.treeSize, cluster: 0 },
         {
             kind: 'grass',
             field: combine(n, (i) => Math.max(0, 1 - Math.max(open(i), snow[i], desert[i], necrotic[i], cave[i]))),
             ref: 'tree',
             ...fr,
-            size: ATLAS_CARPET.treeSize,
+            size: carpet.treeSize,
             cluster: 0,
         },
     ];
@@ -117,15 +120,15 @@ export function scatterCarpets(
     const layers: CarpetLayer[] = specs.map((s, i) => {
         const d = dims(s.ref);
 
-        const dens = Math.max(0.001, CARPET_SETS[s.kind].density);
+        const dens = Math.max(0.001, carpet.sets[s.kind].density);
 
-        const k = (ATLAS_CARPET.scale / rs1 / shrink) / Math.sqrt(dens);
+        const k = (carpet.scale / rs1 / shrink) / Math.sqrt(dens);
 
         return {
             field: s.field,
             w,
             h,
-            cell: { x: d.w * k * (1 - ATLAS_CARPET.overlapX), y: d.h * k * (1 - ATLAS_CARPET.overlapY) },
+            cell: { x: d.w * k * (1 - carpet.overlapX), y: d.h * k * (1 - carpet.overlapY) },
             lo: s.lo,
             hi: s.hi,
             size: s.size,
@@ -134,7 +137,7 @@ export function scatterCarpets(
         };
     });
 
-    const mult = carpetBudget(layers, size, ATLAS_CARPET.maxStamps * CAP_MARGIN);
+    const mult = carpetBudget(layers, size, carpet.maxStamps * CAP_MARGIN);
 
     const at = (f: Float32Array, x: number, y: number) =>
         f[clamp(Math.floor((y / size.h) * h), 0, h - 1) * w + clamp(Math.floor((x / size.w) * w), 0, w - 1)];
@@ -163,7 +166,7 @@ export function scatterCarpets(
                 v: Math.floor(((p.roll * 1000) % 1) * 1000),
                 x: p.x,
                 y: p.y,
-                s: p.s * ATLAS_CARPET.scale,
+                s: p.s * carpet.scale,
                 cat,
                 tint: biome.tint,
                 autumn: spec.kind === 'forest' && biome.grassy,
@@ -172,7 +175,7 @@ export function scatterCarpets(
         }
     });
 
-    if (out.length > ATLAS_CARPET.maxStamps) out.length = ATLAS_CARPET.maxStamps;
+    if (out.length > carpet.maxStamps) out.length = carpet.maxStamps;
 
     return out.sort((a, b) => a.y - b.y);
 }

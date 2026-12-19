@@ -1,3 +1,7 @@
+import type { AtlasTone } from '@/types/terrain';
+
+export type { AtlasTone };
+
 export const RELIEF = {
     base: 0.1,
     baseSigma: 32,
@@ -118,34 +122,98 @@ const upper = (s: string): string => s.replace(/([A-Z])/g, '_$1').toUpperCase();
 
 const vec = (v: readonly number[]): string => `vec${v.length}(${v.map(f).join(',')})`;
 
-export function atlasDefines(): string {
+const ATLAS_BASE = {
+    relief: RELIEF,
+    shadow: ATLAS_SHADOW,
+    stampGrade: STAMP_GRADE,
+    stampSeat: STAMP_SEAT,
+    snowLine: SNOW_LINE,
+    biomeMix: ATLAS_BIOME_MIX,
+    shade: ATLAS_SHADE,
+    clouds: ATLAS_CLOUDS,
+    fx: ATLAS_FX,
+    palette: ATLAS_PALETTE,
+    seaGrade: ATLAS_SEA_GRADE,
+    coast: ATLAS_COAST,
+    grade: ATLAS_GRADE,
+    carpet: ATLAS_CARPET,
+} as const;
+
+type Loose<T> = {
+    -readonly [P in keyof T]: T[P] extends number ? number : T[P] extends readonly number[] ? number[] : T[P] extends object ? Loose<T[P]> : T[P];
+};
+
+type DeepPartial<T> = { [P in keyof T]?: T[P] extends readonly unknown[] ? T[P] : T[P] extends object ? DeepPartial<T[P]> : T[P] };
+
+export type AtlasTables = { [K in keyof typeof ATLAS_BASE]: Loose<(typeof ATLAS_BASE)[K]> };
+
+export type AtlasToneOverrides = { [K in keyof AtlasTables]?: DeepPartial<AtlasTables[K]> };
+
+// Numbers per tone, layered over the base tables; `inkarnate` is the base itself.
+export const ATLAS_TONES: Record<AtlasTone, AtlasToneOverrides> = {
+    inkarnate: {},
+    bright: {},
+};
+
+const isPlain = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+
+function merge(base: Record<string, unknown>, over: Record<string, unknown>): Record<string, unknown> {
+    const out: Record<string, unknown> = { ...base };
+
+    for (const [k, v] of Object.entries(over)) {
+        const b = out[k];
+
+        out[k] = isPlain(b) && isPlain(v) ? merge(b, v) : v;
+    }
+
+    return out;
+}
+
+const tableCache = new Map<string, unknown>();
+
+// CPU-side table of a tone (carpet, stamp grade): base merged with the tone's overrides, memoised.
+export function atlasTable<K extends keyof AtlasTables>(tone: AtlasTone, key: K): AtlasTables[K] {
+    const over = ATLAS_TONES[tone][key];
+
+    if (!over) return ATLAS_BASE[key] as unknown as AtlasTables[K];
+
+    const id = `${tone}:${key}`;
+
+    if (!tableCache.has(id)) tableCache.set(id, merge(ATLAS_BASE[key] as Record<string, unknown>, over as Record<string, unknown>));
+
+    return tableCache.get(id) as AtlasTables[K];
+}
+
+export function atlasDefines(tone: AtlasTone = 'inkarnate'): string {
     const lines: string[] = [];
 
-    for (const [k, v] of Object.entries(RELIEF)) lines.push(`#define RELIEF_${upper(k)} ${f(v)}`);
+    const t = <K extends keyof AtlasTables>(key: K) => Object.entries(atlasTable(tone, key) as Record<string, number>);
 
-    for (const [k, v] of Object.entries(ATLAS_SHADOW)) lines.push(`#define SHADOW_${upper(k)} ${f(v)}`);
+    for (const [k, v] of t('relief')) lines.push(`#define RELIEF_${upper(k)} ${f(v)}`);
 
-    for (const [k, v] of Object.entries(STAMP_GRADE)) lines.push(`#define STAMP_${upper(k)} ${f(v)}`);
+    for (const [k, v] of t('shadow')) lines.push(`#define SHADOW_${upper(k)} ${f(v)}`);
 
-    for (const [k, v] of Object.entries(STAMP_SEAT)) lines.push(`#define SEAT_${upper(k)} ${f(v)}`);
+    for (const [k, v] of t('stampGrade')) lines.push(`#define STAMP_${upper(k)} ${f(v)}`);
 
-    for (const [k, v] of Object.entries(SNOW_LINE)) lines.push(`#define SNOW_LINE_${upper(k)} ${f(v)}`);
+    for (const [k, v] of t('stampSeat')) lines.push(`#define SEAT_${upper(k)} ${f(v)}`);
 
-    for (const [k, v] of Object.entries(ATLAS_BIOME_MIX)) lines.push(`#define BIOME_MIX_${upper(k)} ${f(v)}`);
+    for (const [k, v] of t('snowLine')) lines.push(`#define SNOW_LINE_${upper(k)} ${f(v)}`);
 
-    for (const [k, v] of Object.entries(ATLAS_SHADE)) lines.push(`#define SHADE_${upper(k)} ${f(v)}`);
+    for (const [k, v] of t('biomeMix')) lines.push(`#define BIOME_MIX_${upper(k)} ${f(v)}`);
 
-    for (const [k, v] of Object.entries(ATLAS_CLOUDS)) lines.push(`#define CLOUD_${upper(k)} ${f(v)}`);
+    for (const [k, v] of t('shade')) lines.push(`#define SHADE_${upper(k)} ${f(v)}`);
 
-    for (const [k, v] of Object.entries(ATLAS_FX)) lines.push(`#define FX_${upper(k)} ${f(v)}`);
+    for (const [k, v] of t('clouds')) lines.push(`#define CLOUD_${upper(k)} ${f(v)}`);
+
+    for (const [k, v] of t('fx')) lines.push(`#define FX_${upper(k)} ${f(v)}`);
 
     lines.push(`#define ATLAS_LIGHT ${vec(ATLAS_LIGHT)}`);
 
-    for (const [k, v] of Object.entries(ATLAS_PALETTE)) lines.push(`#define PAL_${upper(k)} ${vec(v)}`);
+    for (const [k, v] of Object.entries(atlasTable(tone, 'palette') as unknown as Record<string, readonly number[]>)) lines.push(`#define PAL_${upper(k)} ${vec(v)}`);
 
-    for (const [k, v] of Object.entries(ATLAS_SEA_GRADE)) lines.push(`#define SEA_GRADE_${upper(k)} ${f(v)}`);
+    for (const [k, v] of t('seaGrade')) lines.push(`#define SEA_GRADE_${upper(k)} ${f(v)}`);
 
-    for (const [k, v] of Object.entries(ATLAS_COAST)) {
+    for (const [k, v] of Object.entries(atlasTable(tone, 'coast') as unknown as Record<string, number | readonly number[]>)) {
         const name = `COAST_${upper(k)}`;
 
         if (typeof v === 'number') lines.push(`#define ${name} ${f(v)}`);
@@ -154,7 +222,11 @@ export function atlasDefines(): string {
 
     lines.push('#define WAVE_COLOR mix(PAL_SEA_SHALLOW,PAL_SNOW,.5)');
 
-    for (const [k, v] of Object.entries(ATLAS_GRADE)) lines.push(`#define GRADE_${upper(k)} ${f(v)}`);
+    for (const [k, v] of t('grade')) lines.push(`#define GRADE_${upper(k)} ${f(v)}`);
 
     return lines.join('\n');
 }
+
+// Swaps the inkarnate defines of a shader built at import time for another tone's.
+export const toneShader = (src: string, tone: AtlasTone): string =>
+    tone === 'inkarnate' ? src : src.split(atlasDefines('inkarnate')).join(atlasDefines(tone));

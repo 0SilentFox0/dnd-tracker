@@ -1,4 +1,6 @@
-import { createProgram, createTexture, type Program } from '@/lib/utils/canvas/terrain/gl';
+import type { AtlasTone } from '@/lib/constants/terrain/atlas';
+import { createTexture, type Program } from '@/lib/utils/canvas/terrain/gl';
+import { createToneProgram } from '@/lib/utils/canvas/terrain/tone-program';
 import type { BlurTargets } from '@/lib/utils/canvas/terrain/world/blur-pass';
 import { HEIGHT_FS, RELIEF_VS, SHADE_FS } from '@/lib/utils/canvas/terrain/world/relief-glsl';
 import { clamp } from '@/lib/utils/common/clamp';
@@ -36,17 +38,24 @@ export interface ReliefPass {
     readonly height: WebGLTexture;
     readonly shade: WebGLTexture;
     readHeight(): ReliefField;
+    setTone(tone: AtlasTone): void;
     dispose(): void;
 }
 
 export function createReliefPass(gl: WebGL2RenderingContext, triVao: WebGLVertexArrayObject): ReliefPass | null {
+    const heightTones = createToneProgram(gl, RELIEF_VS, HEIGHT_FS);
+
+    const shadeTones = createToneProgram(gl, RELIEF_VS, SHADE_FS);
+
     let heightProg: Program;
 
     let shadeProg: Program;
 
+    let tone: AtlasTone = 'inkarnate';
+
     try {
-        heightProg = createProgram(gl, RELIEF_VS, HEIGHT_FS);
-        shadeProg = createProgram(gl, RELIEF_VS, SHADE_FS);
+        heightProg = heightTones.get(tone);
+        shadeProg = shadeTones.get(tone);
     } catch {
         return null;
     }
@@ -156,9 +165,18 @@ export function createReliefPass(gl: WebGL2RenderingContext, triVao: WebGLVertex
         gl.deleteTexture(height);
         gl.deleteTexture(shade);
         gl.deleteFramebuffer(fbo);
-        gl.deleteProgram(heightProg.program);
-        gl.deleteProgram(shadeProg.program);
+        heightTones.dispose();
+        shadeTones.dispose();
     }
 
-    return { run, height, shade, readHeight, dispose };
+    function setTone(next: AtlasTone): void {
+        if (next === tone) return;
+
+        heightProg = heightTones.get(next);
+        shadeProg = shadeTones.get(next);
+        tone = next;
+        cached = null;
+    }
+
+    return { run, height, shade, readHeight, setTone, dispose };
 }

@@ -1,4 +1,4 @@
-import { atlasDefines } from '@/lib/constants/terrain/atlas';
+import { atlasDefines, type AtlasTone, toneShader } from '@/lib/constants/terrain/atlas';
 import { refScale } from '@/lib/constants/terrain/world-channels';
 import { createProgram, createTexture, getGl2 } from '@/lib/utils/canvas/terrain/gl';
 import { GLSL_FX2 } from '@/lib/utils/canvas/terrain/world/fx2-glsl';
@@ -59,7 +59,7 @@ export interface WorldAnimRenderer {
 
 export function createWorldAnimRenderer(
     canvas: HTMLCanvasElement,
-    mask: { rgba: Uint8ClampedArray; w: number; h: number; style: TerrainStyle; worldScale?: number; fx2?: boolean; calm?: boolean; painted?: boolean },
+    mask: { rgba: Uint8ClampedArray; w: number; h: number; style: TerrainStyle; worldScale?: number; fx2?: boolean; calm?: boolean; painted?: boolean; tone?: AtlasTone },
 ): WorldAnimRenderer | null {
     const gl = getGl2(canvas);
 
@@ -68,7 +68,7 @@ export function createWorldAnimRenderer(
     let prog: ReturnType<typeof createProgram>;
 
     try {
-        prog = createProgram(gl, WORLD_VS, WORLD_ANIM_FS);
+        prog = createProgram(gl, WORLD_VS, toneShader(WORLD_ANIM_FS, mask.tone ?? 'inkarnate'));
     } catch (e) {
         console.error('[terrain] world anim shader', e);
 

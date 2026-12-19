@@ -33,7 +33,7 @@ describe('worldAnimMaskPixels', () => {
     it('recognises the format marker', () => {
         const of = (a: number) => animFormatOf(Uint8ClampedArray.from([0, 0, 0, a]));
 
-        const w = { kind: 'world', worldScale: 1, painted: false };
+        const w = { kind: 'world', worldScale: 1, painted: false, tone: 'inkarnate' };
 
         expect(of(240)).toEqual({ ...w, style: 'color', fx2: true, calm: true });
         expect(of(140)).toEqual({ ...w, style: 'ink', fx2: true, calm: true });
@@ -58,7 +58,7 @@ describe('worldAnimMaskPixels', () => {
             for (const worldScale of [1, 2, 3, 4] as const) {
                 const { rgba } = worldAnimMaskPixels(createMaskSet(64, 64, 3), style, worldScale);
 
-                expect(animFormatOf(rgba)).toEqual({ kind: 'world', style, worldScale, fx2: true, calm: true, painted: false });
+                expect(animFormatOf(rgba)).toEqual({ kind: 'world', style, worldScale, fx2: true, calm: true, painted: false, tone: 'inkarnate' });
             }
         }
 
@@ -78,6 +78,24 @@ describe('worldAnimMaskPixels', () => {
         expect(animFormatOf(rgba)).toMatchObject({ painted: true, worldScale: 2, calm: true });
         expect(rgba[w * (h / 3) * 8]).toBe(255);
         expect(rgba[w * (h / 3) * 4]).toBe(0);
+    });
+
+    it('encodes the bright tone in G of the third section only, leaving A and old formats alone', () => {
+        const one = createMaskSet(16, 16, 7);
+
+        const bright = worldAnimMaskPixels(one, 'color', 2, undefined, true, 'bright');
+
+        const plain = worldAnimMaskPixels(one, 'color', 2, undefined, true);
+
+        const third = (bright.w * bright.h * 4 * 2) / 3;
+
+        expect(bright.rgba[third + 1]).toBe(255);
+        expect(plain.rgba[third + 1]).toBe(0);
+        expect(bright.rgba[3]).toBe(plain.rgba[3]);
+        expect(animFormatOf(bright.rgba)).toMatchObject({ painted: true, worldScale: 2, calm: true, tone: 'bright' });
+        expect(animFormatOf(plain.rgba).tone).toBe('inkarnate');
+        expect(animFormatOf(Uint8ClampedArray.from([0, 0, 0, 220])).tone).toBe('inkarnate');
+        expect(animFormatOf(Uint8ClampedArray.from([0, 0, 0, 255])).tone).toBe('inkarnate');
     });
 
     it('works on small masks', () => {
@@ -118,7 +136,7 @@ describe('worldAnimMaskPixels', () => {
 
         expect([back.w, back.h]).toEqual([16, 48]);
         expect([...back.data]).toEqual([...rgba]);
-        expect(animFormatOf(back.data)).toEqual({ kind: 'world', style: 'ink', worldScale: 3, fx2: true, calm: true, painted: false });
+        expect(animFormatOf(back.data)).toEqual({ kind: 'world', style: 'ink', worldScale: 3, fx2: true, calm: true, painted: false, tone: 'inkarnate' });
         expect([back.data[16 * 16 * 4], back.data[16 * 16 * 4 + 3]]).toEqual([255, 0]);
     });
 });

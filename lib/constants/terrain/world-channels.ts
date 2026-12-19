@@ -1,4 +1,4 @@
-import type { StampLook } from '@/types/terrain';
+import type { AtlasTone, StampLook, TerrainScene } from '@/types/terrain';
 
 export const WORLD_CHANNELS = [
     'land',
@@ -50,6 +50,9 @@ export const WORLD_REF_EDGE = 1536;
 export const PROTO_MASK_EDGE = 768;
 
 export const stampLookOf = (scene: { stampLook?: StampLook }): StampLook => scene.stampLook ?? 'painted';
+
+export const atlasToneOf = (scene: Pick<TerrainScene, 'mode' | 'stampLook' | 'atlasTone'>): AtlasTone =>
+    scene.mode === 'world' && stampLookOf(scene) === 'painted' ? (scene.atlasTone ?? 'inkarnate') : 'inkarnate';
 
 export const WORLD_SCALES = [1, 2, 3, 4] as const;
 

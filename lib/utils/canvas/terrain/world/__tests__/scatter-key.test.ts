@@ -17,6 +17,7 @@ describe('scatterKeyOf', () => {
         ['style', { style: 'ink' }],
         ['world scale', { worldScale: 3 }],
         ['look', { stampLook: 'schematic' }],
+        ['tone', { atlasTone: 'bright' }],
     ])('changes with the %s', (_name, patch) => {
         expect(scatterKeyOf({ ...base, ...patch } as TerrainScene)).not.toBe(scatterKeyOf(base));
     });

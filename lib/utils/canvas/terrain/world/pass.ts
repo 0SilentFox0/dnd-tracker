@@ -1,3 +1,4 @@
+import type { AtlasTone } from '@/lib/constants/terrain/atlas';
 import {
     GROUND_LAYER_EDGE,
     PROTO_MASK_EDGE,
@@ -11,11 +12,11 @@ import {
 } from '@/lib/constants/terrain/world-channels';
 import {
     bindUnit,
-    createProgram,
     createTexture,
     type Program,
     uploadImage,
 } from '@/lib/utils/canvas/terrain/gl';
+import { createToneProgram } from '@/lib/utils/canvas/terrain/tone-program';
 import { type BlurPass, type BlurTargets, createBlurPass } from '@/lib/utils/canvas/terrain/world/blur-pass';
 import { createGroundArray, type GroundArray } from '@/lib/utils/canvas/terrain/world/ground-array';
 import { createLabelLayer, type LabelLayer } from '@/lib/utils/canvas/terrain/world/labels';
@@ -39,6 +40,7 @@ export interface WorldDrawArgs {
 export interface WorldPass {
     setTextures(textures: Map<string, TexImageSource>): void;
     markMasksDirty(): void;
+    setTone(tone: AtlasTone): void;
     settleRelief(): void;
     texture(name: string): WebGLTexture | undefined;
     fields(): WebGLTexture | undefined;
@@ -73,13 +75,19 @@ export function worldPassBytes(size: { w: number; h: number }): number {
 const SAMPLERS = ['uFields', 'uBiomeA', 'uBiomeB', 'uFx', 'uWater', 'uBiomeC', 'uBiomeD', 'uRelief0'] as const;
 
 export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexArrayObject): WorldPass | null {
+    const baseTones = createToneProgram(gl, WORLD_VS, WORLD_FS);
+
+    const fxTones = createToneProgram(gl, WORLD_VS, WORLD_FX_FS);
+
     let baseProg: Program;
 
     let fxProg: Program;
 
+    let tone: AtlasTone = 'inkarnate';
+
     try {
-        baseProg = createProgram(gl, WORLD_VS, WORLD_FS);
-        fxProg = createProgram(gl, WORLD_VS, WORLD_FX_FS);
+        baseProg = baseTones.get(tone);
+        fxProg = fxTones.get(tone);
     } catch {
         return null;
     }
@@ -266,9 +274,19 @@ export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexA
         labelLayer.dispose();
         blur.dispose();
         relief?.dispose();
-        gl.deleteProgram(baseProg.program);
-        gl.deleteProgram(fxProg.program);
+        baseTones.dispose();
+        fxTones.dispose();
     }
 
-    return { setTextures, texture: (name) => textures.get(name), fields: () => targets?.fields, markMasksDirty, settleRelief, drawBase, drawFx, bindLift: bindLiftTo, groundAt, dispose };
+    function setTone(next: AtlasTone): void {
+        if (next === tone) return;
+
+        baseProg = baseTones.get(next);
+        fxProg = fxTones.get(next);
+        relief?.setTone(next);
+        tone = next;
+        markMasksDirty();
+    }
+
+    return { setTextures, texture: (name) => textures.get(name), fields: () => targets?.fields, markMasksDirty, setTone, settleRelief, drawBase, drawFx, bindLift: bindLiftTo, groundAt, dispose };
 }
