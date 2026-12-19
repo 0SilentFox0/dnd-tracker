@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Редактор карт — макет</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Cormorant+SC:wght@500;600;700&family=Oswald:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --page: #14100c; --panel: #1f1912; --panel-2: #2a2219; --field: #120e0a;
+  --ink: #efe5d2; --text: #e6dccb; --muted: #9b9080; --faint: #6b6156;
+  --line: rgba(201,179,122,.35); --rule: rgba(201,179,122,.18);
+  --accent: #c9b37a; --accent-fg: #e6c25a; --accent-ink: #1a140f; --lit-ink: #ffe7a8; --ember: #f0a040;
+  --danger: #d0705c; --crimson-fg: #e66a58;
+  --sh: inset 0 1px 0 rgba(255,230,180,.06), 0 2px 6px -2px rgba(0,0,0,.5), 0 18px 40px -20px rgba(0,0,0,.85);
+}
+:root[data-theme="parchment"] {
+  --page: #e9dfc8; --panel: #f6eedb; --panel-2: #efe3c6; --field: #e4d7b8;
+  --ink: #1e1711; --text: #3a2f25; --muted: #64584b; --faint: #a29482;
+  --line: rgba(55,38,20,.25); --rule: rgba(55,38,20,.12);
+  --accent: #b08a3a; --accent-fg: #7a5a0e; --accent-ink: #fff8e6; --lit-ink: #3a2606; --ember: #c2701c;
+  --danger: #a12b28; --crimson-fg: #a12b28;
+  --sh: inset 0 1px 0 rgba(255,255,255,.75), 0 2px 6px -2px rgba(60,40,10,.25), 0 18px 40px -24px rgba(60,40,10,.4);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text); font: 15px/1.4 Alegreya, Georgia, serif; }
+.sc { font-family: "Cormorant SC", serif; letter-spacing: .02em; }
+.label { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+kbd { font: 500 11px Oswald, sans-serif; padding: 1px 5px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); }
+
+/* demo controls (not part of the design) */
+.demo { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; padding: 12px 16px; border-bottom: 1px dashed var(--line); }
+.demo h1 { font: 600 22px "Cormorant SC", serif; margin: 0 12px 0 0; color: var(--ink); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { background: none; border: 0; color: var(--text); padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button.on { background: var(--accent); color: var(--accent-ink); }
+.note { font-size: 13px; color: var(--muted); max-width: 1100px; padding: 8px 16px 0; }
+
+/* editor frame */
+.stage { padding: 16px; display: flex; justify-content: center; }
+.editor { width: 100%; max-width: 1480px; height: 820px; display: flex; flex-direction: column; background: var(--page); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; position: relative; }
+.editor.phone { max-width: 390px; height: 800px; }
+
+.top { display: flex; align-items: center; gap: 12px; padding: 8px 10px; background: var(--panel); border-bottom: 1px solid var(--rule); }
+.title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.title b { font: 600 18px "Cormorant SC", serif; color: var(--ink); white-space: nowrap; }
+.chip { font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.spacer { flex: 1; }
+.btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel-2); color: var(--text); font: inherit; font-size: 14px; cursor: pointer; white-space: nowrap; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+.btn.ghost { background: none; }
+.btn.style-on { border-color: var(--accent); color: var(--accent-fg); box-shadow: inset 0 0 0 1px var(--accent); }
+.btn.danger { color: var(--crimson-fg); border-color: color-mix(in srgb, var(--crimson-fg) 50%, transparent); background: none; }
+.btn svg, .cell svg { width: 20px; height: 20px; flex: none; }
+
+/* tool strip (battle palette look: framed strip, icon cells, hairlines) */
+.strip { display: flex; align-items: stretch; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--sh); padding: 2px; }
+.grp { display: flex; }
+.grp + .grp { border-left: 1px solid var(--rule); margin-left: 2px; padding-left: 2px; }
+.cell { position: relative; width: 42px; height: 42px; display: grid; place-items: center; border: 0; border-radius: 7px; background: none; color: var(--text); cursor: pointer; }
+.cell:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.cell.on { color: var(--lit-ink); background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--ember) 35%, transparent), transparent 70%), var(--panel); box-shadow: inset 0 0 0 1px var(--accent-fg), 0 0 10px -2px color-mix(in srgb, var(--ember) 60%, transparent); }
+:root[data-theme="parchment"] .cell.on { background: var(--accent); color: var(--accent-ink); }
+.cell .k { position: absolute; right: 3px; bottom: 1px; font: 500 9px Oswald, sans-serif; color: var(--faint); }
+.cell.on .k { color: inherit; opacity: .7; }
+.tip { position: absolute; top: 48px; left: 50%; transform: translateX(-50%); background: var(--field); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 13px; white-space: nowrap; z-index: 5; display: none; color: var(--text); box-shadow: var(--sh); }
+.tip small { display: block; color: var(--muted); }
+.cell:hover .tip { display: block; }
+
+.body { flex: 1; display: flex; min-height: 0; gap: 8px; padding: 8px; }
+.aside { width: 300px; flex: none; background: var(--panel); border-radius: 12px; box-shadow: var(--sh); display: flex; flex-direction: column; min-height: 0; }
+.aside-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--rule); }
+.aside-head .ico { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 8px; background: var(--panel-2); color: var(--accent-fg); }
+.aside-head .ico svg { width: 20px; height: 20px; }
+.aside-head h2 { margin: 0; font: 600 20px "Cormorant SC", serif; color: var(--ink); }
+.aside-head p { margin: 0; font-size: 13px; color: var(--muted); }
+.scroll { overflow-y: auto; padding: 12px 14px 16px; display: flex; flex-direction: column; gap: 16px; }
+.sec { display: flex; flex-direction: column; gap: 8px; }
+
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.grid.c3 { grid-template-columns: repeat(3, 1fr); }
+.grid.c2 { grid-template-columns: repeat(2, 1fr); }
+.tile { display: flex; flex-direction: column; gap: 3px; padding: 3px; border-radius: 8px; border: 1px solid var(--line); background: none; color: var(--text); font: inherit; font-size: 12px; cursor: pointer; min-width: 0; text-align: center; }
+.tile .art { aspect-ratio: 1; border-radius: 6px; overflow: hidden; position: relative; background: var(--field); }
+.tile .art svg { width: 100%; height: 100%; display: block; }
+.tile span.n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
+.tile.on { border-color: var(--accent-fg); box-shadow: 0 0 0 1px var(--accent-fg); color: var(--accent-fg); }
+.tile.off .art { filter: grayscale(.9) opacity(.45); }
+.tile.wide .art { aspect-ratio: 16/10; }
+
+.brush { background: var(--field); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; }
+.row { display: flex; align-items: center; gap: 10px; }
+.row .label { width: 78px; flex: none; }
+input[type=range] { flex: 1; accent-color: var(--accent); }
+.dot { width: 26px; height: 26px; display: grid; place-items: center; flex: none; }
+.dot i { display: block; border-radius: 50%; border: 1.5px solid var(--accent-fg); }
+.iseg { display: inline-flex; background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 2px; gap: 2px; }
+.iseg button { width: 34px; height: 30px; display: grid; place-items: center; background: none; border: 0; border-radius: 6px; color: var(--muted); cursor: pointer; }
+.iseg button svg { width: 18px; height: 18px; }
+.iseg button.on { background: var(--accent); color: var(--accent-ink); }
+
+.acc { border-radius: 10px; background: var(--field); }
+.acc-h { width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: none; border: 0; color: var(--ink); font: 600 15px "Cormorant SC", serif; cursor: pointer; text-align: left; }
+.acc-h .cnt { font: 500 11px Oswald, sans-serif; color: var(--muted); }
+.acc-h .peek { display: flex; gap: 3px; margin-left: auto; }
+.acc-h .peek i { width: 18px; height: 18px; border-radius: 4px; display: block; overflow: hidden; }
+.acc-h .chev { width: 16px; height: 16px; color: var(--muted); transition: transform .2s; flex: none; }
+.acc.open .chev { transform: rotate(180deg); }
+.acc.open .peek { display: none; }
+.acc-b { display: none; padding: 0 8px 8px; }
+.acc.open .acc-b { display: block; }
+
+.canvas { flex: 1; min-width: 0; border-radius: 12px; background: var(--field); border: 1px solid var(--rule); position: relative; overflow: hidden; display: grid; place-items: center; }
+.canvas svg.map { width: 92%; height: 92%; }
+.zoom { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 2px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 2px; }
+.zoom .cell { width: 34px; height: 34px; }
+.zoom span { font: 500 12px Oswald; color: var(--muted); padding: 0 4px; }
+.hint { position: absolute; left: 12px; bottom: 12px; font-size: 13px; color: var(--muted); background: color-mix(in srgb, var(--panel) 92%, transparent); padding: 4px 10px; border-radius: 8px; border: 1px solid var(--rule); }
+
+.drawer { width: 320px; flex: none; background: var(--panel); border-radius: 12px; box-shadow: var(--sh); display: none; flex-direction: column; min-height: 0; }
+.editor.style-open .drawer { display: flex; }
+.drawer .aside-head .ico { color: var(--accent-fg); }
+.card { display: flex; flex-direction: column; gap: 4px; padding: 4px; border-radius: 10px; border: 1px solid var(--line); background: none; color: var(--text); font: inherit; cursor: pointer; text-align: left; }
+.card .art { aspect-ratio: 16/10; border-radius: 7px; overflow: hidden; background: var(--field); }
+.card .art svg { width: 100%; height: 100%; display: block; }
+.card b { font-weight: 600; font-size: 14px; padding: 0 4px; }
+.card small { color: var(--muted); font-size: 12px; padding: 0 4px 2px; line-height: 1.25; }
+.card.on { border-color: var(--accent-fg); box-shadow: 0 0 0 1px var(--accent-fg); }
+.card.on b { color: var(--accent-fg); }
+.card.dis { opacity: .45; cursor: not-allowed; }
+.scope { font-size: 13px; color: var(--muted); border-left: 2px solid var(--accent); padding: 2px 0 2px 10px; }
+.danger-zone { border-top: 1px solid var(--rule); padding-top: 12px; }
+
+/* phone */
+.editor.phone .top { padding: 6px 8px; gap: 6px; }
+.editor.phone .title .chip, .editor.phone .hide-phone { display: none; }
+.editor.phone .body { flex-direction: column; padding: 0; gap: 0; }
+.editor.phone .canvas { border-radius: 0; border: 0; }
+.editor.phone .aside { display: none; }
+.editor.phone .drawer { display: none !important; }
+.sheet { display: none; }
+.editor.phone .sheet { display: flex; flex-direction: column; background: var(--panel); border-top: 1px solid var(--line); border-radius: 14px 14px 0 0; box-shadow: var(--sh); max-height: 46%; }
+.grab { width: 40px; height: 4px; border-radius: 2px; background: var(--faint); margin: 8px auto 4px; }
+.sheet .scroll { padding: 6px 12px 12px; gap: 12px; }
+.dock { display: none; }
+.editor.phone .dock { display: flex; overflow-x: auto; gap: 2px; padding: 6px 8px; background: var(--panel); border-top: 1px solid var(--rule); }
+.editor.phone .strip.main { display: none; }
+.hscroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+.hscroll .tile { width: 64px; flex: none; }
+</style>
+</head>
+<body>
+<div class="demo">
+  <h1>Редактор карт · макет IA</h1>
+  <span class="label">Редактор</span>
+  <div class="seg" id="d-mode"><button data-v="world" class="on">Світ</button><button data-v="settlement">Поселення</button></div>
+  <span class="label">Стиль карти</span>
+  <div class="seg" id="d-style"><button data-v="open" class="on">Панель відкрита</button><button data-v="closed">Закрита</button></div>
+  <span class="label">Вигляд</span>
+  <div class="seg" id="d-look"><button data-v="painted" class="on">Мальований</button><button data-v="schematic">Схематичний</button></div>
+  <span class="label">Ширина</span>
+  <div class="seg" id="d-width"><button data-v="desk" class="on">Десктоп</button><button data-v="phone">Телефон</button></div>
+  <span class="label">Тема</span>
+  <div class="seg" id="d-theme"><button data-v="tavern" class="on">Таверна</button><button data-v="parchment">Пергамент</button></div>
+</div>
+<p class="note">Макет показує лише розкладку і мову контролів. Мініатюри тут намальовані SVG-заглушками; у продукті вони рендеряться тим самим рендерером (див. спеку, розділ «Мініатюри»). Наведіть на інструмент — підказка з гарячою клавішею. Клік по інструменту змінює ліву панель; «Стиль карти» (Y) відкриває праву панель.</p>
+
+<div class="stage">
+  <div class="editor style-open" id="ed">
+    <header class="top">
+      <button class="cell" title="Закрити (Esc)" aria-label="Закрити"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      <div class="title"><b id="t-name">Ашан</b><span class="chip" id="t-kind">Карта світу</span></div>
+      <div class="spacer hide-phone"></div>
+      <div class="strip main" id="strip"></div>
+      <div class="spacer"></div>
+      <div class="strip hide-phone"><div class="grp">
+        <button class="cell" aria-label="Скасувати дію"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span class="tip">Скасувати дію <kbd>Ctrl+Z</kbd></span></button>
+        <button class="cell" aria-label="Повторити"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg><span class="tip">Повторити <kbd>Shift+Ctrl+Z</kbd></span></button>
+      </div></div>
+      <button class="btn style-on" id="styleBtn" title="Стиль карти (Y)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 0 0 0 20c1 0 1.5-.8 1.5-1.6 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16a6 6 0 0 0 6-6c0-4.6-4.5-8.4-10-8.4Z"/></svg><span class="hide-phone">Стиль карти</span></button>
+      <button class="btn ghost hide-phone">Скасувати</button>
+      <button class="btn primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg><span class="hide-phone">Зберегти</span></button>
+    </header>
+    <div class="body">
+      <aside class="aside" id="aside"></aside>
+      <div class="canvas" id="canvas"></div>
+      <aside class="drawer" id="drawer"></aside>
+      <div class="sheet" id="sheet"></div>
+    </div>
+    <nav class="dock" id="dock"></nav>
+  </div>
+</div>
+
+<script>
+const I = {
+  brush: '<path d="m9.06 11.9 8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/>',
+  sprout: '<path d="M7 20h10M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/>',
+  droplet: '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
+  castle: '<path d="M22 20v-9H2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2Z"/><path d="M18 11V4H6v7M15 22v-4a3 3 0 0 0-6 0v4M22 11V9M2 11V9M6 4V2M18 4V2M10 4V2M14 4V2"/>',
+  anchor: '<path d="M12 22V8M5 12H2a10 10 0 0 0 20 0h-3"/><circle cx="12" cy="5" r="3"/>',
+  eraser: '<path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21M22 21H7M5 11l9 9"/>',
+  cloud: '<path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="M8 15h.01M8 19h.01M12 17h.01M12 21h.01M16 15h.01M16 19h.01"/>',
+  type: '<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',
+  waves: '<path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>',
+  route: '<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>',
+  hammer: '<path d="m15 12-8.4 8.4a2.1 2.1 0 0 1-3-3L12 9M17.6 15 22 10.6M20.9 11.7l-1.3-1.3c-.6-.6-.9-1.3-.9-2.1V6.9L16.4 4.6a5.6 5.6 0 0 0-4-1.6H9l.9.8a6.2 6.2 0 0 1 2.1 4.6v1.6l2 2h2.5l2.3 1.9"/>',
+  pickaxe: '<path d="M14.5 12.5 4 23M14 4.5a14 14 0 0 1 5.5 5.5M8 4a16 16 0 0 1 12 12"/><path d="m12 7 5 5"/>',
+  click: '<path d="m9 9 5 12 1.8-5.2L21 14Z"/><path d="M7.2 2.2 8 5.1M5.1 8l-2.9-.8M14 4.1 12 6M6 12l-1.9 2"/>',
+  spray: '<path d="M3 3h.01M7 5h.01M11 7h.01M3 7h.01M7 9h.01M3 11h.01"/><rect x="15" y="5" width="4" height="4"/><path d="m19 9 2 2v10c0 .6-.4 1-1 1h-6c-.6 0-1-.4-1-1V11l2-2M13 14h8"/>',
+  chev: '<path d="m6 9 6 6 6-6"/>',
+  palette: '<circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 0 0 0 20c1 0 1.5-.8 1.5-1.6 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16a6 6 0 0 0 6-6c0-4.6-4.5-8.4-10-8.4Z"/>',
+  minus: '<path d="M5 12h14"/>', plus: '<path d="M5 12h14M12 5v14"/>', fit: '<path d="M3 7V3h4M21 7V3h-4M3 17v4h4M21 17v4h-4"/>'
+};
+const svg = (k, sw = 2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
+
+/* ---------- placeholder thumbnails (product: rendered by the terrain renderer) ---------- */
+const tex = (base, spot, seed = 1) => {
+  let dots = '';
+  for (let i = 0; i < 14; i++) { const x = (i * 37 * seed) % 100, y = (i * 53 + seed * 11) % 100; dots += `<circle cx="${x}" cy="${y}" r="${3 + (i % 4)}" fill="${spot}" opacity=".55"/>`; }
+  return `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><rect width="100" height="100" fill="${base}"/>${dots}</svg>`;
+};
+const look = () => state.look;
+const mountain = (x, y, s, painted) => painted
+  ? `<path d="M${x - 14 * s} ${y} L${x} ${y - 20 * s} L${x + 14 * s} ${y} Z" fill="#8d8270"/><path d="M${x} ${y - 20 * s} L${x + 14 * s} ${y} L${x + 3 * s} ${y} Z" fill="#5f5648"/><path d="M${x - 4 * s} ${y - 14 * s} L${x} ${y - 20 * s} L${x + 4 * s} ${y - 14 * s} Z" fill="#f3efe6"/>`
+  : `<path d="M${x - 12 * s} ${y} L${x} ${y - 16 * s} L${x + 12 * s} ${y}" fill="none" stroke="#3b3024" stroke-width="${1.6 * s}"/><path d="M${x - 2 * s} ${y - 8 * s} L${x + 4 * s} ${y}" stroke="#3b3024" stroke-width="${s}"/>`;
+const tree = (x, y, s, painted) => painted
+  ? `<circle cx="${x}" cy="${y}" r="${5 * s}" fill="#3f6b2c"/><circle cx="${x - 1.5 * s}" cy="${y - 1.5 * s}" r="${3 * s}" fill="#5a8a3a"/>`
+  : `<circle cx="${x}" cy="${y}" r="${4 * s}" fill="none" stroke="#3b3024" stroke-width="${1.2 * s}"/><path d="M${x} ${y + 4 * s}v${3 * s}" stroke="#3b3024" stroke-width="${s}"/>`;
+const ink = (o) => o.style === 'ink';
+const mini = (o) => {
+  const p = o.look === 'painted';
+  const sea = ink(o) ? '#d9cba8' : (o.tone === 'bright' ? '#5aa6dc' : '#7aa0b4');
+  const land = ink(o) ? '#efe3c4' : p ? (o.tone === 'bright' ? '#9cc45a' : '#a3b07a') : '#cfd8a8';
+  const s = o.scale ? [1.4, 1, .7, .45][o.scale - 1] : 1;
+  let g = '';
+  const n = Math.round(3 / s);
+  for (let i = 0; i < n; i++) g += mountain(70 + (i % 3) * 14 * s, 34 + Math.floor(i / 3) * 12 * s, s, p && !ink(o));
+  for (let i = 0; i < n + 2; i++) g += tree(28 + (i % 4) * 9 * s, 40 + Math.floor(i / 4) * 9 * s, s, p && !ink(o));
+  return `<svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice"><rect width="160" height="100" fill="${sea}"/>
+    <path d="M14 70 C10 40 40 14 80 16 C120 12 150 34 146 62 C142 88 100 92 70 86 C40 92 18 88 14 70Z" fill="${land}" stroke="${ink(o) ? '#6b5636' : p ? '#f4f0e0' : '#4b5a6a'}" stroke-width="${p ? 2.5 : 1.2}"/>
+    ${g}<path d="M40 82 C60 66 74 70 96 56" fill="none" stroke="${ink(o) ? '#6b5636' : '#4f8fd0'}" stroke-width="2"/>
+    <text x="80" y="76" text-anchor="middle" font-family="Cormorant SC, serif" font-weight="700" font-size="11" fill="${ink(o) ? '#4a3a22' : '#3a2a18'}">АШАН</text></svg>`;
+};
+const town = (o) => {
+  const p = o.look === 'painted';
+  let h = '';
+  [[30, 40], [52, 34], [74, 44], [96, 36], [118, 46], [44, 62], [70, 66], [100, 64]].forEach(([x, y], i) => {
+    const roof = ['#b0573a', '#7a5a3a', '#4f5f74', '#9a4a2f'][i % 4];
+    h += p ? `<rect x="${x}" y="${y}" width="16" height="11" fill="#d9c9a5"/><path d="M${x - 2} ${y} L${x + 8} ${y - 8} L${x + 18} ${y} Z" fill="${ink(o) ? '#7a6a4a' : roof}"/>`
+           : `<rect x="${x}" y="${y - 4}" width="16" height="13" fill="${ink(o) ? '#d8c8a0' : '#c9b7a0'}" stroke="#3b3024" stroke-width="1"/>`;
+  });
+  return `<svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice"><rect width="160" height="100" fill="${ink(o) ? '#efe3c4' : p ? '#7fa64a' : '#d6dcb8'}"/>
+    <path d="M0 82 C40 74 80 90 160 76" stroke="${ink(o) ? '#8a7656' : '#c8b088'}" stroke-width="7" fill="none"/>${h}</svg>`;
+};
+const roof = (c) => `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#6f9a44"/><rect x="24" y="48" width="52" height="34" fill="#dccaa4"/><path d="M16 50 L50 18 L84 50Z" fill="${c}"/><path d="M50 18 L84 50 L64 50Z" fill="#000" opacity=".18"/></svg>`;
+const shapeIco = (d) => `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="var(--field)"/><path d="${d}" fill="#b0573a" stroke="#3b3024" stroke-width="2"/><rect x="26" y="62" width="48" height="22" fill="#dccaa4" stroke="#3b3024" stroke-width="2"/></svg>`;
+const lineIco = (c, w, dash) => `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#8fb35a"/><path d="M-5 80 C30 70 40 30 105 22" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" ${dash ? 'stroke-dasharray="' + dash + '"' : ''}/></svg>`;
+const sym = (inner, bg = '#a8c070') => `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="${bg}"/>${inner}</svg>`;
+const labelIco = (txt, style) => `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="var(--field)"/><text x="50" y="58" text-anchor="middle" style="${style}">${txt}</text></svg>`;
+
+/* ---------- data ---------- */
+const state = { mode: 'world', look: 'painted', style: 'color', tone: 'inkarnate', scale: 1, tool: 'ground', styleOpen: true, phone: false, open: { housing: true } };
+
+const WORLD_TOOLS = [
+  [['shape', 'brush', 'B', 'Форма', 'Суша й море'], ['ground', 'sprout', 'G', 'Ґрунт', 'Біоми суші'], ['water', 'droplet', 'W', 'Вода', 'Мілини, глибини, крига']],
+  [['land', 'castle', 'S', 'Об’єкти суші', 'Ліси, гори, міста'], ['sea', 'anchor', 'A', 'Об’єкти моря', 'Кораблі, рифи']],
+  [['river', 'waves', 'R', 'Ріка', 'Клік — точка, Enter — завершити'], ['road', 'route', 'D', 'Дорога', 'Тракт або стежка']],
+  [['fx', 'cloud', 'F', 'Погода', 'Туман, бурі, сяйво'], ['label', 'type', 'T', 'Підпис', 'Назви на карті']],
+  [['erase', 'eraser', 'E', 'Гумка', 'Прибрати об’єкти']]
+];
+const CITY_TOOLS = [
+  [['ground', 'sprout', 'G', 'Ґрунт', 'Трава, бруківка, поля']],
+  [['build', 'hammer', 'B', 'Будувати', 'Будівлі, мури, дороги']],
+  [['demolish', 'pickaxe', 'E', 'Знести', 'Прибрати збудоване']]
+];
+const tools = () => state.mode === 'world' ? WORLD_TOOLS : CITY_TOOLS;
+const toolDef = () => tools().flat().find((t) => t[0] === state.tool);
+
+const GROUNDS = [['Трава', '#7da047', '#5d8a35'], ['Пустеля', '#e0c27c', '#c9a45c'], ['Сніг', '#eef2f4', '#c9d6de'], ['Болото', '#5f6b3c', '#3f4a2a'], ['Джунглі', '#3f7a2e', '#2a5a1e'], ['Савана', '#c9b35a', '#a8903a'], ['Вулкан', '#4a3530', '#c2452a'], ['Безпліддя', '#b07a54', '#8a5a3a'], ['Попіл', '#8a8580', '#5f5a55'], ['Степ', '#b8b46a', '#8f8c4a'], ['Світний мох', '#2f5a4a', '#7af0c0'], ['Кристали', '#6a6aa0', '#c0c0ff']];
+const CITY_GROUNDS = [['Трава', '#6f9a44', '#55803a'], ['Земля', '#8a6a46', '#6d5236'], ['Камінь', '#9a958a', '#77736a'], ['Вода', '#5a9ac8', '#3f80b0'], ['Глибина', '#2f6a9a', '#1f4f7a'], ['Бруківка', '#a89c88', '#6f6659'], ['Ґрунтівка', '#b0905e', '#8a6e46'], ['Площа', '#c8b89a', '#a89878'], ['Сад', '#5f8a3a', '#c05050'], ['Поле', '#d6b85a', '#b8963a'], ['Ріка', '#4f90c0', '#9cc8e8'], ['Гавань', '#3a6f8a', '#2a5068']];
+const PALETTE = [
+  ['housing', 'Житло', [['Хати (мікс)', '#b0573a'], ['Хата мала', '#7a5a3a'], ['Хата велика', '#4f5f74'], ['Г-подібна', '#9a4a2f'], ['Хутір', '#c8a050'], ['Таверна', '#8a3a2a'], ['Кузня', '#555'], ['Крамниці', '#a0603a'], ['Колодязь', '#7a8a9a']]],
+  ['community', 'Громада', [['Церква', '#4f5f74'], ['Собор', '#3f4f6a'], ['Храм', '#d8d0c0'], ['Ринок', '#a0503a']]],
+  ['fortif', 'Укріплення', [['Вежа', '#7a7266'], ['Мур', '#8a8276'], ['Замок', '#5f5a55']]],
+  ['water', 'Вода і млини', [['Вітряк', '#c8b088'], ['Водяний млин', '#5a9ac8'], ['Пристань', '#8a6a46']]],
+  ['other', 'Інше', [['Дорога', '#c8b088'], ['Дерева', '#3f6b2c']]]
+];
+const ROOFS = [['Авто', 'conic-gradient'], ['Солома', '#c8a050'], ['Гонт', '#6d5236'], ['Черепиця', '#b0573a'], ['Шифер', '#4f5f74'], ['Мох', '#5f7a3a'], ['Мідь', '#5f9a8a']];
+
+/* ---------- renderers ---------- */
+function stripHtml(cls = 'strip main') {
+  return tools().map((g) => `<div class="grp">${g.map(([id, ic, k, name, hint]) =>
+    `<button class="cell ${state.tool === id ? 'on' : ''}" data-tool="${id}" aria-label="${name}">${svg(ic)}<span class="k">${k}</span><span class="tip">${name} <kbd>${k}</kbd><small>${hint}</small></span></button>`).join('')}</div>`).join('');
+}
+const tile = (name, art, on, extra = '') => `<button class="tile ${on ? 'on' : ''} ${extra}"><span class="art">${art}</span><span class="n">${name}</span></button>`;
+const brushBlock = (o = {}) => `<div class="sec"><span class="label">Пензель</span><div class="brush">
+  ${o.erase !== false ? `<div class="row"><span class="label">Дія</span><span class="iseg"><button class="on" title="Малювати">${svg('brush')}</button><button title="Стирати (тримати Alt)">${svg('eraser')}</button></span><span style="font-size:12px;color:var(--muted)">Alt — стерти</span></div>` : ''}
+  <div class="row"><span class="label">Розмір</span><input type="range" value="40"><span class="dot"><i style="width:16px;height:16px"></i></span></div>
+  ${o.density !== false ? `<div class="row"><span class="label">Щільність</span><input type="range" value="70"></div>` : ''}
+  <div style="font-size:12px;color:var(--muted)"><kbd>[</kbd> <kbd>]</kbd> — розмір пензля</div></div></div>`;
+
+function toolPanel() {
+  const w = state.mode === 'world';
+  switch (state.tool) {
+    case 'shape': return `<div class="sec"><span class="label">Що малювати</span><div class="grid c2">${tile('Суша', tex('#a3b07a', '#8a9a62'), true, 'wide')}${tile('Море', tex('#7aa0b4', '#9ab8c8', 3), false, 'wide')}</div></div>${brushBlock({ erase: false, density: false })}`;
+    case 'ground': {
+      const list = w ? GROUNDS : CITY_GROUNDS;
+      return `<div class="sec"><span class="label">${w ? 'Біом' : 'Поверхня'}</span><div class="grid">${list.map(([n, a, b], i) => tile(n, tex(a, b, i + 2), i === 0)).join('')}</div></div>${brushBlock()}`;
+    }
+    case 'water': return `<div class="sec"><span class="label">Вода</span><div class="grid">${[['Мілина', '#8cc6e0', '#b0dcef'], ['Глибина', '#2f6a9a', '#3f80b0'], ['Крига', '#dfeef6', '#ffffff'], ['Проклята', '#4a5a3a', '#7aa050'], ['Лагуна', '#4fc0c0', '#8ae0d8']].map(([n, a, b], i) => tile(n, tex(a, b, i + 4), i === 0)).join('')}</div></div>${brushBlock()}`;
+    case 'land': return `<div class="sec"><span class="label">Природа</span><div class="grid">${tile('Ліс', sym([...Array(6)].map((_, i) => tree(25 + (i % 3) * 25, 40 + Math.floor(i / 3) * 25, 2, true)).join('')), true)}${tile('Гори', sym(mountain(50, 75, 2.4, true)))}${tile('Пагорби', sym('<path d="M10 75 Q30 45 50 75 Q70 45 90 75Z" fill="#8a9a4a"/>'))}</div></div>
+      <div class="sec"><span class="label">Поселення й споруди</span><div class="grid">${['Столиця', 'Місто', 'Містечко', 'Село', 'Вежа', 'Руїни', 'Вулкан', 'Пальми'].map((n, i) => tile(n, sym(`<circle cx="50" cy="55" r="${22 - i}" fill="#c8b088" stroke="#6d5236" stroke-width="3"/><rect x="40" y="38" width="20" height="18" fill="#b0573a"/>`))).join('')}</div></div>${brushBlock({ erase: false })}`;
+    case 'sea': return `<div class="sec"><span class="label">Море</span><div class="grid">${['Корабель', 'Риф', 'Кит', 'Вир'].map((n, i) => tile(n, sym(`<path d="M25 60 h50 l-8 12 h-34z" fill="#6d5236"/><path d="M50 25 v35 M50 28 l18 24 h-18" fill="#efe5d2" stroke="#3b3024" stroke-width="2"/>`, '#7aa0b4'), i === 0)).join('')}</div></div>
+      <p style="font-size:13px;color:var(--muted);margin:0">Клік — поставити один об’єкт. Порожній стан: «Для цього стилю морських об’єктів ще немає» + посилання на «Стиль карти».</p>`;
+    case 'river': case 'road': return `<div class="sec"><span class="label">${state.tool === 'road' ? 'Тип дороги' : 'Ріка'}</span><div class="grid c2">${state.tool === 'road' ? tile('Тракт', lineIco('#c8a86a', 9), true, 'wide') + tile('Стежка', lineIco('#a88a5a', 5, '8 6'), false, 'wide') : tile('Ріка', lineIco('#4f8fd0', 8), true, 'wide')}</div></div>
+      <div class="sec"><span class="label">Лінія</span><div class="brush"><div class="row"><span class="label">Товщина</span><input type="range" value="40"></div>
+      <div style="font-size:12px;color:var(--muted)">Клік — точка · <kbd>Enter</kbd> — завершити · <kbd>Alt</kbd>+клік — видалити</div></div></div>`;
+    case 'fx': return `<div class="sec"><span class="label">Погода</span><div class="grid">${[['Хуртовина', '#cfe0ea', '#fff'], ['Пекло', '#5a1a10', '#f07030'], ['Туман', '#b8c0c4', '#e0e4e6'], ['Гроза', '#3a4050', '#9ab0ff'], ['Піщана буря', '#c9a45c', '#e8cf90'], ['Сяйво', '#2a2a5a', '#b080ff'], ['Хмари', '#e8edf0', '#fff']].map(([n, a, b], i) => tile(n, tex(a, b, i + 1), i === 2)).join('')}</div></div>${brushBlock()}`;
+    case 'label': return `<div class="sec"><span class="label">Текст</span><input style="height:38px;border-radius:8px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:0 10px;font:inherit" value="Священна Імперія Грифона"></div>
+      <div class="sec"><span class="label">Тип</span><div class="grid">${tile('Регіон', labelIco('РЕГІОН', 'font:700 15px Cormorant SC,serif;fill:var(--ink);letter-spacing:2px'), true)}${tile('Край', labelIco('Край', 'font:600 italic 17px Alegreya,serif;fill:#4f7a3a'))}${tile('Місто', labelIco('Місто', 'font:600 italic 17px Alegreya,serif;fill:#c0402a'))}${tile('Море', labelIco('МОРЕ', 'font:600 14px Cormorant SC,serif;fill:#3f80b0;letter-spacing:3px'))}</div></div>
+      <div class="sec"><span class="label">Розмір</span><div class="grid">${['S', 'M', 'L', 'XL'].map((s, i) => tile(s, labelIco('Аа', `font:700 ${12 + i * 7}px Cormorant SC,serif;fill:var(--ink)`), i === 1)).join('')}</div></div>
+      <p style="font-size:13px;color:var(--muted);margin:0">Клік на карті — поставити · клік по підпису — вибрати й тягнути · <kbd>Del</kbd> — видалити.</p>`;
+    case 'erase': return `<div class="sec"><span class="label">Що стирати</span><div class="grid">${tile('Символи', sym('<circle cx="50" cy="55" r="20" fill="#c8b088" stroke="#6d5236" stroke-width="3"/>'), true)}${tile('Природа', sym(tree(40, 55, 2.4, true) + mountain(66, 75, 1.6, true)), true)}${tile('Ґрунт', tex('#c9a45c', '#a8903a'), false, 'off')}${tile('Вода', tex('#5aa6dc', '#8cc6e0'), false, 'off')}</div>
+      <p style="font-size:12px;color:var(--muted);margin:0">Плитки — перемикачі: світла плитка = стирається.</p></div>${brushBlock({ erase: false, density: false })}`;
+    case 'build': return `<div class="sec"><span class="label">Що будувати</span>${PALETTE.map(([id, name, items]) => {
+        const open = !!state.open[id];
+        return `<div class="acc ${open ? 'open' : ''}" data-acc="${id}"><button class="acc-h">${name} <span class="cnt">${items.length}</span><span class="peek">${items.slice(0, 4).map(([, c]) => `<i>${roof(c)}</i>`).join('')}</span>${svg('chev').replace('<svg', '<svg class="chev"')}</button>
+          <div class="acc-b"><div class="grid">${items.map(([n, c], i) => tile(n, roof(c), id === 'housing' && i === 0)).join('')}</div></div></div>`;
+      }).join('')}</div>
+      <div class="sec"><span class="label">Як ставити</span><div class="brush">
+        <div class="row"><span class="label">Режим</span><span class="iseg"><button class="on" title="Клік — одна будівля">${svg('click')}</button><button title="Мазок — група (G)">${svg('spray')}</button></span><span style="font-size:12px;color:var(--muted)">Клік · Мазок <kbd>G</kbd></span></div>
+        <div class="row"><span class="label">Розмір</span><input type="range" value="50"></div>
+        <div class="row"><span class="label">Двори</span><span class="iseg"><button class="on" title="З дворами">${svg('sprout')}</button><button title="Без дворів">${svg('minus')}</button></span></div>
+        <div style="font-size:12px;color:var(--muted)"><kbd>R</kbd> поворот 0° · <kbd>V</kbd> варіант 1</div></div></div>
+      <div class="sec"><span class="label">Дах</span><div class="grid">${ROOFS.map(([n, c], i) => tile(n, c === 'conic-gradient' ? `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="var(--field)"/><text x="50" y="62" text-anchor="middle" style="font:700 26px Cormorant SC,serif;fill:var(--muted)">A</text></svg>` : roof(c), i === 0)).join('')}</div></div>
+      <div class="sec"><span class="label">Форма даху</span><div class="grid">${[['Авто', 'M26 62 L50 30 L74 62Z'], ['Двосхилий', 'M22 62 L50 30 L78 62Z'], ['Вальмовий', 'M22 62 L38 34 H62 L78 62Z'], ['Піраміда', 'M26 62 L50 24 L74 62Z']].map(([n, d], i) => tile(n, shapeIco(d), i === 0)).join('')}</div></div>`;
+    case 'demolish': return `<div class="sec"><span class="label">Що зносити</span><div class="grid">${tile('Будівлі', roof('#b0573a'), true)}${tile('Дерева', sym(tree(50, 50, 3, true), '#6f9a44'), true)}${tile('Дороги', lineIco('#c8b088', 9), false, 'off')}${tile('Поля', tex('#d6b85a', '#b8963a'), false, 'off')}</div>
+      <p style="font-size:12px;color:var(--muted);margin:0">Плитки — перемикачі. Будівлі зносяться завжди.</p></div>${brushBlock({ erase: false, density: false })}`;
+  }
+  return '';
+}
+
+function asideHtml() {
+  const [, ic, k, name, hint] = toolDef();
+  return `<div class="aside-head"><span class="ico">${svg(ic)}</span><div><h2>${name} <kbd>${k}</kbd></h2><p>${hint}</p></div></div><div class="scroll">${toolPanel()}</div>`;
+}
+
+const card = (title, sub, art, on, dis, attr) => `<button class="card ${on ? 'on' : ''} ${dis ? 'dis' : ''}" ${attr}><span class="art">${art}</span><b>${title}</b><small>${sub}</small></button>`;
+function drawerHtml() {
+  const w = state.mode === 'world';
+  const o = { look: state.look, style: state.style, tone: state.tone, scale: state.scale };
+  const pic = (patch) => (w ? mini : town)({ ...o, ...patch });
+  const toneDis = !(state.look === 'painted' && state.style === 'color');
+  return `<div class="aside-head"><span class="ico">${svg('palette')}</span><div><h2>Стиль карти <kbd>Y</kbd></h2><p>Діє на всю карту, а не на інструмент</p></div></div>
+  <div class="scroll">
+    <div class="sec"><span class="label">Вигляд</span><div class="grid c2">
+      ${card('Мальований', w ? 'Об’ємні ліси й гори' : 'Будинки в ракурсі', pic({ look: 'painted' }), state.look === 'painted', false, 'data-look="painted"')}
+      ${card('Схематичний', w ? 'Знаки, як на мапі' : 'План згори', pic({ look: 'schematic' }), state.look === 'schematic', false, 'data-look="schematic"')}
+    </div></div>
+    <div class="sec"><span class="label">Палітра</span><div class="grid c2">
+      ${card('Кольорова', 'Природні барви', pic({ style: 'color' }), state.style === 'color', false, 'data-pal="color"')}
+      ${card('Пергамент', 'Чорнило на папері', pic({ style: 'ink' }), state.style === 'ink', false, 'data-pal="ink"')}
+    </div></div>
+    ${w ? `<div class="sec"><span class="label">Тон</span><div class="grid c2">
+      ${card('Приглушений', toneDis ? 'Лише для мальованої кольорової' : 'Спокійні фарби', pic({ tone: 'inkarnate' }), state.tone === 'inkarnate', toneDis, 'data-tone="inkarnate"')}
+      ${card('Яскравий', toneDis ? 'Лише для мальованої кольорової' : 'Насичені фарби', pic({ tone: 'bright' }), state.tone === 'bright', toneDis, 'data-tone="bright"')}
+    </div></div>
+    <div class="sec"><span class="label">Масштаб символів</span><div class="grid">
+      ${['Регіон', 'Країна', 'Континент', 'Світ'].map((n, i) => tile(n, mini({ ...o, scale: i + 1 }), state.scale === i + 1, 'wide" data-scale="' + (i + 1))).join('')}
+    </div><p class="scope" style="margin:0">Масштаб змінює розмір лісів, гір і міст відносно карти.</p></div>` : ''}
+    ${!w ? `<div class="sec danger-zone"><span class="label">Забудова</span><button class="btn danger">${svg('pickaxe')}Очистити всю забудову…</button><p style="font-size:12px;color:var(--muted);margin:0">Ґрунт, ріка й поля лишаться. Можна скасувати (Ctrl+Z).</p></div>` : ''}
+  </div>`;
+}
+
+function canvasHtml() {
+  const o = { look: state.look, style: state.style, tone: state.tone, scale: state.scale };
+  const art = (state.mode === 'world' ? mini : town)(o).replace('<svg', '<svg class="map"').replace('xMidYMid slice', 'xMidYMid meet');
+  return `${art}<div class="hint">${state.mode === 'world' ? 'Ґрунт: Трава · розмір 40' : 'Будувати: Хати (мікс) · клік'}</div>
+    <div class="zoom"><button class="cell">${svg('minus')}</button><span>31%</span><button class="cell">${svg('plus')}</button><button class="cell">${svg('fit')}</button></div>`;
+}
+
+function sheetHtml() {
+  const [, ic, k, name] = toolDef();
+  const firstGrid = toolPanel().match(/<div class="grid[^"]*">([\s\S]*?)<\/div><\/div>/);
+  return `<div class="grab"></div><div class="aside-head" style="padding:4px 12px 8px;border:0"><span class="ico">${svg(ic)}</span><div><h2 style="font-size:18px">${name}</h2></div><span class="spacer"></span><span class="chip">Потягніть вгору — усі параметри</span></div>
+    <div class="scroll"><div class="hscroll">${firstGrid ? firstGrid[1] : ''}</div>
+    <div class="row"><span class="label">Розмір</span><input type="range" value="40"></div></div>`;
+}
+
+function render() {
+  const ed = document.getElementById('ed');
+  if (!tools().flat().some((t) => t[0] === state.tool)) state.tool = state.mode === 'world' ? 'ground' : 'build';
+  ed.classList.toggle('style-open', state.styleOpen);
+  ed.classList.toggle('phone', state.phone);
+  document.getElementById('styleBtn').classList.toggle('style-on', state.styleOpen);
+  document.getElementById('t-name').textContent = state.mode === 'world' ? 'Ашан' : 'Блекмонт';
+  document.getElementById('t-kind').textContent = state.mode === 'world' ? 'Карта світу' : 'Поселення';
+  document.getElementById('strip').innerHTML = stripHtml();
+  document.getElementById('dock').innerHTML = `<div class="strip">${stripHtml()}</div>`;
+  document.getElementById('aside').innerHTML = asideHtml();
+  document.getElementById('drawer').innerHTML = drawerHtml();
+  document.getElementById('canvas').innerHTML = canvasHtml();
+  document.getElementById('sheet').innerHTML = sheetHtml();
+}
+
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-tool]'); if (t) { state.tool = t.dataset.tool; return render(); }
+  const a = e.target.closest('[data-acc] .acc-h'); if (a) { const id = a.parentElement.dataset.acc; state.open[id] = !state.open[id]; return render(); }
+  const l = e.target.closest('[data-look]'); if (l) { state.look = l.dataset.look; syncSeg('d-look', state.look); return render(); }
+  const p = e.target.closest('[data-pal]'); if (p) { state.style = p.dataset.pal; return render(); }
+  const tn = e.target.closest('[data-tone]:not(.dis)'); if (tn) { state.tone = tn.dataset.tone; return render(); }
+  const s = e.target.closest('[data-scale]'); if (s) { state.scale = +s.dataset.scale; return render(); }
+  if (e.target.closest('#styleBtn')) { state.styleOpen = !state.styleOpen; syncSeg('d-style', state.styleOpen ? 'open' : 'closed'); return render(); }
+  const d = e.target.closest('.seg button'); if (!d) return;
+  const id = d.parentElement.id, v = d.dataset.v;
+  syncSeg(id, v);
+  if (id === 'd-mode') { state.mode = v; state.tool = v === 'world' ? 'ground' : 'build'; }
+  if (id === 'd-style') state.styleOpen = v === 'open';
+  if (id === 'd-look') state.look = v;
+  if (id === 'd-width') state.phone = v === 'phone';
+  if (id === 'd-theme') document.documentElement.dataset.theme = v;
+  render();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key.toLowerCase() === 'y') { state.styleOpen = !state.styleOpen; syncSeg('d-style', state.styleOpen ? 'open' : 'closed'); return render(); }
+  const t = tools().flat().find((x) => x[2].toLowerCase() === e.key.toLowerCase()); if (t) { state.tool = t[0]; render(); }
+});
+function syncSeg(id, v) { document.querySelectorAll(`#${id} button`).forEach((b) => b.classList.toggle('on', b.dataset.v === v)); }
+render();
+</script>
+</body>
+</html>
