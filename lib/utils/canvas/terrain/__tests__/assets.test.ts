@@ -9,6 +9,7 @@ import { stampVariants } from '@/lib/constants/terrain/stamps';
 import { WORLD_CHANNELS, WORLD_TEXTURE_FILES } from '@/lib/constants/terrain/world-channels';
 import { emptyScene } from '@/lib/utils/terrain/scene';
 import { PAINTED_CATEGORIES } from '@/lib/utils/terrain/world/auto-stamps';
+import { CARPET_CATEGORIES } from '@/lib/utils/terrain/world/carpet-sets';
 import { emptyWorldScene } from '@/lib/utils/terrain/world/scene';
 
 const scene = emptyScene('location', { w: 1024, h: 768 }, 'color', 1, 'grass');
@@ -87,7 +88,7 @@ describe('loadTerrainAssets', () => {
 
         await loadTerrainAssets(painted.renderer, world, painted.cache, () => false);
 
-        const expected = PAINTED_CATEGORIES.flatMap((c) => stampVariants('color', c));
+        const expected = [...new Set([...PAINTED_CATEGORIES, ...CARPET_CATEGORIES].flatMap((c) => stampVariants('color', c)))];
 
         expect(painted.get.mock.calls.length).toBe(WORLD_TEXTURE_FILES.length);
         expect(expected.length).toBeGreaterThan(50);

@@ -14,6 +14,12 @@ const ctx = (kind: CarpetKind, over: Partial<CarpetCtx> = {}, weights: Partial<C
 });
 
 describe('pickCarpetCategory', () => {
+    it('swamp and dead ground do not lose their trees when their own categories are missing', () => {
+        expect(pickCarpetCategory(ctx('forest', { roll: 0.1 }, { swamp: 0.9 }), cat('tree'))).toBe('tree');
+        expect(pickCarpetCategory(ctx('forest', { roll: 0.8 }, { swamp: 0.9 }), cat('tree'))).toBe('tree');
+        expect(pickCarpetCategory(ctx('forest', { roll: 0.1 }, { ash: 0.9 }), cat('tree'))).toBe('tree');
+    });
+
     it('picks snowy pines in snow and falls back to pine', () => {
         expect(pickCarpetCategory(ctx('forest', { snow: 0.9 }), cat('pine-snow', 'pine'))).toBe('pine-snow');
         expect(pickCarpetCategory(ctx('forest', { snow: 0.9 }), cat('pine', 'tree'))).toBe('pine');

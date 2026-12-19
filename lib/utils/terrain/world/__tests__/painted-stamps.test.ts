@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { paintedOpaqueArea, SCHEMATIC_OPAQUE,schematicOpaqueArea } from '@/lib/constants/terrain/painted-density';
+import { SCHEMATIC_OPAQUE, schematicOpaqueArea } from '@/lib/constants/terrain/painted-density';
 import { stampVariants } from '@/lib/constants/terrain/stamps';
 import { type WorldChannel, worldSlot } from '@/lib/constants/terrain/world-channels';
 import { autoStampEntries } from '@/lib/utils/canvas/terrain/world/auto-entries';
@@ -13,6 +13,7 @@ import {
     type PaintedPick,
     scatterAutoStamps,
 } from '@/lib/utils/terrain/world/auto-stamps';
+import { CARPET_CATEGORIES } from '@/lib/utils/terrain/world/carpet-sets';
 
 const pick = (over: Partial<PaintedPick> = {}): PaintedPick => ({ snow: 0, dead: 0, mount: 0.6, rangeOk: false, roll: 0.5, ...over });
 
@@ -61,7 +62,7 @@ describe('scatterAutoStamps painted', () => {
         const out = scatterAutoStamps(land(['forest'], ['mount', 200]), size, 3, 'color', 1, 'painted');
 
         expect(out.length).toBeGreaterThan(0);
-        expect(out.every((s) => s.cat && PAINTED_CATEGORIES.includes(s.cat))).toBe(true);
+        expect(out.every((s) => s.cat && [...PAINTED_CATEGORIES, ...CARPET_CATEGORIES].includes(s.cat))).toBe(true);
         expect(out.every((s) => stampVariants('color', s.cat as string).length > 0)).toBe(true);
     });
 
@@ -79,13 +80,13 @@ describe('scatterAutoStamps painted', () => {
         expect(cats(land(['forest'], ['badlands']))).toEqual(new Set(['tree-dead']));
     });
 
-    it('solid mountains give sparse ridge accents, no ranges; hills only from the hills mask', () => {
+    it('solid mountains give no ranges; hills come from the hills mask', () => {
         const solid = scatterAutoStamps(land(['mount']), size, 3, 'color', 1, 'painted');
 
         expect(solid.length).toBeGreaterThan(0);
         expect(solid.some((s) => s.cat === 'mountain-range')).toBe(false);
-        expect(cats(land(['mount', 90]))).toEqual(new Set());
-        expect(cats(land(['hills']))).toEqual(new Set(['hill']));
+        expect(cats(land(['hills'])).has('hill')).toBe(true);
+        expect(cats(land(['hills'])).has('mountain')).toBe(false);
     });
 
     it('is deterministic', () => {
@@ -125,8 +126,8 @@ describe('painted grading data', () => {
     it('jungle gives palms and the entry grade is 1 for legacy categories', () => {
         const jungle = scatterAutoStamps(land(['forest'], ['jungle']), size, 3, 'color', 1, 'painted');
 
-        expect(new Set(jungle.map((s) => s.cat))).toEqual(new Set(['palm']));
-        expect(autoStampEntries(jungle.slice(0, 1), size, 'color', 1)[0].grade).toBe(1);
+        expect([...new Set(jungle.map((s) => s.cat))].every((c) => ['jungle-tree', 'palm', 'wm-tree-tropical'].includes(c as string))).toBe(true);
+        expect([0.4, 1]).toContain(autoStampEntries(jungle.slice(0, 1), size, 'color', 1)[0].grade);
     });
 
     it('wm-* entries are graded at 0.4', () => {
@@ -139,38 +140,16 @@ describe('painted grading data', () => {
     });
 });
 
-describe('painted density', () => {
-    const solid = (c: WorldChannel) => land([c]);
+describe('painted carpet sizing', () => {
+    it('shrinks carpet stamps by the root of the world scale and plain painted ones by the scale', () => {
+        const carpet = { kind: 'tree', v: 0, x: 5, y: 6, s: 1, cat: 'tree', f: 0 } as const;
 
-    const refArea = size.w * size.h;
+        const plain = { ...carpet, f: undefined };
 
-    const coverage = (set: MaskSet) =>
-        scatterAutoStamps(set, size, 3, 'color', 1, 'painted').reduce(
-            (sum, s) => sum + paintedOpaqueArea('color', s.cat as string) * s.s * s.s,
-            0
-        ) / refArea;
+        const k = (a: typeof carpet | typeof plain, ws: number) => autoStampEntries([a as never], size, 'color', ws)[0].k as number;
 
-    it('a solid forest keeps only the sparse interior trees; the canopy shader covers the rest', () => {
-        const schematic = scatterAutoStamps(solid('forest'), size, 3, 'color', 1, 'schematic').length;
-
-        const painted = scatterAutoStamps(solid('forest'), size, 3, 'color', 1, 'painted').length;
-
-        expect(painted).toBeLessThanOrEqual(0.2 * schematic);
-        expect(painted).toBeGreaterThan(0);
-    });
-
-    it('a weak plateau (swamp-like forest ~0.35) does not get the edge-band carpet', () => {
-        const weak = scatterAutoStamps(land(['forest', 90]), size, 3, 'color', 1, 'painted').length;
-
-        const schematic = scatterAutoStamps(land(['forest', 90]), size, 3, 'color', 1, 'schematic').length;
-
-        expect(weak).toBeLessThanOrEqual(0.1 * schematic);
-    });
-
-    it('hills stay rare: far fewer than one per 40 ref-px cell of a solid hills mask', () => {
-        const n = scatterAutoStamps(land(['hills']), size, 3, 'color', 1, 'painted').length;
-
-        expect(n).toBeLessThan((size.w / 68) * (size.h / 68) * 0.3);
+        expect(k(carpet, 1) / k(carpet, 4)).toBeCloseTo(2);
+        expect(k(plain, 1) / k(plain, 4)).toBeCloseTo(4);
     });
 
     it('keeps the schematic reference sizes in sync with the sprites', () => {
@@ -179,10 +158,5 @@ describe('painted density', () => {
 
             expect(schematicOpaqueArea('color', k === 'mount' ? 'mountain' : k)).toBeCloseTo(w * h * SCHEMATIC_OPAQUE);
         });
-    });
-
-    it('solid forest and mountains stay sparse: the canopy and relief carry the mass', () => {
-        expect(coverage(solid('forest'))).toBeLessThan(0.7);
-        expect(coverage(solid('mount'))).toBeLessThan(0.7);
     });
 });

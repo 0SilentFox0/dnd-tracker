@@ -87,7 +87,7 @@ export function pickCarpetCategory(ctx: CarpetCtx, catalog: Catalog): string | n
     for (const [cat, w] of CARPET_SETS[ctx.kind].pick(ctx)) {
         acc += w;
 
-        if (ctx.roll < acc) return resolve(catalog, cat);
+        if (ctx.roll < acc) return resolve(catalog, cat) ?? (ctx.kind === 'forest' ? resolve(catalog, 'tree') : null);
     }
 
     return null;

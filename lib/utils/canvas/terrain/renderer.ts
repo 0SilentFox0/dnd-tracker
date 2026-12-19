@@ -399,16 +399,12 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
         masksChanged = false;
         worldPass?.settleRelief();
-        setStamps(
-            lastStamps,
-            lastImages,
-            autoStampEntries(
-                scatterAutoStamps(lastMasks, scene.size, scene.seed, scene.style, worldScaleOf(scene), stampLookOf(scene)),
-                scene.size,
-                scene.style,
-                worldScaleOf(scene),
-            ),
-        );
+        performance.mark('terrain:scatter-start');
+
+        const auto = scatterAutoStamps(lastMasks, scene.size, scene.seed, scene.style, worldScaleOf(scene), stampLookOf(scene));
+
+        performance.measure('terrain:scatter', 'terrain:scatter-start');
+        setStamps(lastStamps, lastImages, autoStampEntries(auto, scene.size, scene.style, worldScaleOf(scene)));
     }
 
     function readPixels(w: number, h: number, opts: { anim?: boolean; time?: number } = {}): ImageData {

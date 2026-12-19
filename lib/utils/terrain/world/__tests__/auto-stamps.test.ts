@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { SNOW_LINE } from '@/lib/constants/terrain/atlas';
 import { type WorldChannel, worldSlot } from '@/lib/constants/terrain/world-channels';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { scatterAutoStamps } from '@/lib/utils/terrain/world/auto-stamps';
@@ -18,6 +17,29 @@ function fill(set: MaskSet, c: WorldChannel, v = 255, pred?: (x: number, y: numb
 }
 
 const size = { w: 1536, h: 1024 };
+
+const SCHEMATIC_HEAD = [
+    'mount:3:959.62:0.19:1.400',
+    'mount:5:1442.96:0.44:1.400',
+    'mount:4:836.25:1.12:1.400',
+    'mount:6:907.81:2.32:1.400',
+    'mount:6:913.72:2.75:1.400',
+    'mount:0:1216.50:4.24:1.400',
+    'mount:3:1014.59:6.18:1.400',
+    'mount:3:1143.24:7.25:1.400',
+    'mount:7:1479.85:7.51:1.400',
+    'mount:6:1163.93:7.59:1.400',
+    'mount:3:1427.75:10.28:1.400',
+    'mount:0:1370.39:12.87:1.400',
+    'mount:6:1238.85:13.26:1.400',
+    'mount:4:1044.33:13.66:1.400',
+    'mount:1:1259.17:13.77:1.400',
+    'mount:1:993.52:13.78:1.400',
+    'mount:1:783.29:14.66:1.400',
+    'mount:7:867.48:16.66:1.400',
+    'mount:6:1343.81:17.88:1.400',
+    'mount:4:1079.76:18.20:1.400',
+];
 
 const forested = () => {
     const set = createMaskSet(768, 512, 3);
@@ -113,88 +135,23 @@ describe('scatterAutoStamps', () => {
     });
 });
 
-describe('scatterAutoStamps atlas forest edge', () => {
-    const sq = (set: MaskSet) => {
-        const inBox = (x: number, y: number) => x >= 234 && x < 534 && y >= 106 && y < 406;
+describe('scatterAutoStamps schematic look', () => {
+    const world = () => {
+        const set = createMaskSet(256, 192, 5);
 
         fill(set, 'land');
-        fill(set, 'forest', 255, inBox);
+        fill(set, 'forest', 255, (x, y) => x < 128 && y > 20);
+        fill(set, 'mount', 255, (x, y) => x >= 128 && y < 100);
+        fill(set, 'snow', 255, (x) => x > 200);
 
         return set;
     };
 
-    const world = () => sq(createMaskSet(768, 512, 3));
+    it('keeps the pre-carpet list', () => {
+        const out = scatterAutoStamps(world(), { w: 1536, h: 1024 }, 7, 'color', 1, 'schematic');
 
-    const sceneSize = { w: 1536, h: 1024 };
-
-    const box = { x0: 2 * 234, x1: 2 * 534, y0: 2 * 106, y1: 2 * 406 };
-
-    const inner = (s: { x: number; y: number }, m: number) =>
-        s.x > box.x0 + m && s.x < box.x1 - m && s.y > box.y0 + m && s.y < box.y1 - m;
-
-    it('keeps trees at the edge and thins the interior in the painted look', () => {
-        const b = scatterAutoStamps(world(), sceneSize, 3, 'color', 1, 'schematic');
-
-        const p = scatterAutoStamps(world(), sceneSize, 3, 'color', 1, 'painted').filter((s) => s.kind === 'tree');
-
-        const innerB = b.filter((s) => inner(s, 40)).length;
-
-        const innerP = p.filter((s) => inner(s, 40)).length;
-
-        // the 0.4..0.62 blur band is ~3 ref px wide, so the edge strip is measured at 5
-        const ring = (s: { x: number; y: number }) => inner(s, -5) && !inner(s, 5);
-
-        expect(innerP).toBeLessThanOrEqual(innerB * 0.1);
-        expect(p.filter(ring).length).toBeGreaterThanOrEqual(b.filter(ring).length * 0.5);
-    });
-
-    it('leaves the schematic look as it was', () => {
-        const a = scatterAutoStamps(world(), sceneSize, 3, 'color', 1, 'schematic');
-
-        expect(scatterAutoStamps(world(), sceneSize, 3, 'color', 1)).toEqual(a);
-    });
-});
-
-describe('scatterAutoStamps atlas mountains and hills', () => {
-    const sceneSize = { w: 1536, h: 1024 };
-
-    const strip = () => {
-        const set = createMaskSet(768, 512, 7);
-
-        fill(set, 'land');
-        fill(set, 'mount', 255, (x, y) => x >= 234 && x < 534 && y >= 226 && y < 256);
-
-        return set;
-    };
-
-    it('puts few accents on the ridge axis', () => {
-        const b = scatterAutoStamps(strip(), sceneSize, 3, 'color', 1, 'schematic').filter((s) => s.kind === 'mount');
-
-        const p = scatterAutoStamps(strip(), sceneSize, 3, 'color', 1, 'painted').filter((s) => s.kind === 'mount');
-
-        expect(p.length).toBeGreaterThan(0);
-        expect(p.length).toBeLessThanOrEqual(b.length / 3);
-        expect(p.every((s) => Math.abs(s.y - 482) <= 16)).toBe(true);
-    });
-
-    it('scatters hills on a hills patch without mountains and none under mountains', () => {
-        const set = createMaskSet(768, 512, 7);
-
-        fill(set, 'land');
-        fill(set, 'hills');
-
-        expect(scatterAutoStamps(set, sceneSize, 3, 'color', 1, 'painted').filter((s) => s.cat === 'hill').length).toBeGreaterThanOrEqual(1);
-
-        const both = createMaskSet(768, 512, 7);
-
-        fill(both, 'land');
-        fill(both, 'hills');
-        fill(both, 'mount');
-
-        expect(scatterAutoStamps(both, sceneSize, 3, 'color', 1, 'painted').some((s) => s.cat === 'hill')).toBe(false);
-    });
-
-    it('keeps the snow line above the mountain bulk', () => {
-        expect(SNOW_LINE.height).toBeLessThan(1.1);
+        expect(out).toHaveLength(7664);
+        expect(out.slice(0, 20).map((a) => `${a.kind}:${a.v}:${a.x.toFixed(2)}:${a.y.toFixed(2)}:${a.s.toFixed(3)}`)).toEqual(SCHEMATIC_HEAD);
+        expect(out.every((a) => a.cat === undefined && a.f === undefined)).toBe(true);
     });
 });

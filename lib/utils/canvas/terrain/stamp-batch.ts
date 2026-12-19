@@ -33,6 +33,8 @@ export interface AutoStampEntry {
     h: number;
     /** Catalog scale (like `TerrainStamp.s`): the size follows the image, `w`/`h` are ignored. */
     k?: number;
+    /** Mirrored flag of a carpet stamp. */
+    f?: 0 | 1;
     /** Ground colour and grading strength (0 = none) of a painted stamp. */
     tint?: [number, number, number];
     grade?: number;
@@ -150,7 +152,7 @@ export function buildStampBatch(
 
         const size = a.k === undefined ? a : stampDrawSize(e, a.k, sceneSize);
 
-        items.push({ name: a.name, x: a.x, y: a.y, w: size.w, h: size.h, r: 0, f: 0, tint: a.tint ?? [0, 0, 0], grade: a.tint ? (a.grade ?? 1) : 0 });
+        items.push({ name: a.name, x: a.x, y: a.y, w: size.w, h: size.h, r: 0, f: a.f ?? 0, tint: a.tint ?? [0, 0, 0], grade: a.tint ? (a.grade ?? 1) : 0 });
     });
 
     items.sort((a, b) => a.y - b.y);

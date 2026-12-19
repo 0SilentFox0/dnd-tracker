@@ -29,7 +29,9 @@ export function autoStampEntries(
 
             if (variants.length === 0 || base === undefined) return [];
 
-            // the catalog scale is defined at ×1; larger worlds shrink the symbols like the sprites
+            // the catalog scale is defined at ×1; sprites shrink by worldScale, carpet stamps by its root (the carpet cell does too)
+            const shrink = a.f === undefined ? worldScale : Math.sqrt(worldScale);
+
             return [
                 {
                     name: pickVariant(variants, a.v, false),
@@ -37,7 +39,8 @@ export function autoStampEntries(
                     y: a.y,
                     w: 0,
                     h: 0,
-                    k: (base * a.s) / worldScale,
+                    k: (base * a.s) / shrink,
+                    f: a.f,
                     tint: a.tint,
                     grade: a.tint ? (isWmCategory(a.cat) ? WM_GRADE : 1) : undefined,
                 },

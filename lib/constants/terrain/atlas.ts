@@ -36,9 +36,6 @@ export const ATLAS_CANOPY = {
     shadeK: 0.28,
 } as const;
 
-// An edge tree has a ring point at `reach` cells whose blurred forest is below `drop` of its own; painted strengths differ per world, so no absolute band.
-export const FOREST_EDGE = { reach: 3, drop: 0.6, interior: 0.01 } as const;
-
 export const STAMP_GRADE = { desat: 0.35, mul: 1.06, tintMix: 0.3 } as const;
 
 export const STAMP_LAND_TINT = [0.5, 0.48, 0.3] as const;
@@ -51,15 +48,6 @@ export const ATLAS_MASSIF = { lo: 0.25, hi: 0.65, noise: 0.25, mix: 0, warm: 0.3
 export const ATLAS_FX = { landBoost: 0.2 } as const;
 
 export const SNOW_LINE = { height: 0.95, snowShift: 0.2 } as const;
-
-export const ATLAS_STAMPS = {
-    ridgeCells: 4.8,
-    ridgeMinHeight: 0.35,
-    ridgeMinMount: 0.2,
-    hillCell: 68,
-    hillChance: 0.2,
-    hillMountMax: 0.2,
-} as const;
 
 export const ATLAS_CARPET = {
     overlapX: 0.55,

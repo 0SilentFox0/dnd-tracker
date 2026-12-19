@@ -52,6 +52,19 @@ export function paintedOpaqueArea(style: TerrainStyle, cat: string): number {
     return img.w * k * img.h * k * img.opaque;
 }
 
+/** Image size of a painted category at s = 1 in ref px (scene long side = WORLD_REF_EDGE). */
+export function paintedRefSize(style: TerrainStyle, cat: string): { w: number; h: number } | null {
+    const img = PAINTED_IMAGE[style][cat];
+
+    const base = STAMP_CATALOG[style][cat]?.baseScale;
+
+    if (!img || base === undefined) return null;
+
+    const k = (base * WORLD_REF_EDGE) / STAMP_REF_SIZE;
+
+    return { w: img.w * k, h: img.h * k };
+}
+
 export function schematicOpaqueArea(style: TerrainStyle, cat: string): number {
     const s = SCHEMATIC_SIZE[style][cat];
 
