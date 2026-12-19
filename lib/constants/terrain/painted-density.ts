@@ -29,16 +29,6 @@ const SCHEMATIC_SIZE: Record<TerrainStyle, Record<string, { w: number; h: number
 /** Share of a procedural sprite's box that is drawn. */
 export const SCHEMATIC_OPAQUE = 0.6;
 
-export type DensityGroup = 'forest' | 'mount';
-
-const GROUP_MIX: Record<DensityGroup, Array<[string, number]>> = {
-    forest: [
-        ['tree', 0.8],
-        ['pine', 0.2],
-    ],
-    mount: [['mountain', 1]],
-};
-
 /** Opaque area of a painted category at s = 1 in ref px (scene long side = WORLD_REF_EDGE). */
 export function paintedOpaqueArea(style: TerrainStyle, cat: string): number {
     const img = PAINTED_IMAGE[style][cat];
@@ -69,15 +59,4 @@ export function schematicOpaqueArea(style: TerrainStyle, cat: string): number {
     const s = SCHEMATIC_SIZE[style][cat];
 
     return s ? s.w * s.h * SCHEMATIC_OPAQUE : 0;
-}
-
-/** Grid cell multiplier (<= 1) that gives painted stamps the opaque coverage of the schematic sprites. */
-export function paintedCellFactor(style: TerrainStyle, group: DensityGroup): number {
-    const mix = GROUP_MIX[group];
-
-    const painted = mix.reduce((sum, [cat, w]) => sum + w * paintedOpaqueArea(style, cat), 0);
-
-    const schematic = mix.reduce((sum, [cat, w]) => sum + w * schematicOpaqueArea(style, cat), 0);
-
-    return painted > 0 && schematic > 0 ? Math.min(1, Math.sqrt(painted / schematic)) : 1;
 }

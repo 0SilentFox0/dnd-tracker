@@ -12,10 +12,11 @@ describe('atlas light palette', () => {
         expect(c[0]).toBeGreaterThanOrEqual(c[2] + 0.12 / 2);
     });
 
-    it('snow is near white, canopy is mid green, sea keeps the owner-approved dark teal', () => {
+    it('snow is near white, canopy is mid green, sea is the light Inkarnate teal', () => {
         expect(lum(ATLAS_PALETTE.snow)).toBeGreaterThan(0.85);
         expect(lum(ATLAS_PALETTE.forestLight)).toBeGreaterThanOrEqual(0.36);
-        expect(lum(ATLAS_PALETTE.seaDeep)).toBeLessThan(0.25);
+        expect(lum(ATLAS_PALETTE.seaDeep)).toBeLessThan(0.4);
+        expect(lum(ATLAS_PALETTE.seaShallow)).toBeGreaterThan(lum(ATLAS_PALETTE.seaDeep));
     });
 
     it('shading does not darken flat land and stays light', () => {
@@ -38,7 +39,7 @@ describe('atlas light palette', () => {
         expect(atlasDefines()).toContain('#define SHADE_VIGNETTE 0.12');
     });
 
-    it('grades the sea with the 772eead98 values, independent of the land grade', () => {
+    it('grades the sea with its own values, independent of the land grade', () => {
         expect(ATLAS_SEA_GRADE).toEqual({ desat: 0.12, warm: 0.04, lift: 0.03 });
         expect(atlasDefines()).toContain('#define SEA_GRADE_DESAT 0.12');
     });

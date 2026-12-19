@@ -14,7 +14,7 @@ vec3 atlasGradeSea(vec3 c){return gradeWith(c,SEA_GRADE_DESAT,SEA_GRADE_WARM,SEA
 
 // One sea look for the world pass and the river layer; needs SEA_HELPERS, waves4 and the uTime/uAnim/tSea uniforms.
 export const GLSL_ATLAS_WATER = `
-vec3 atlasWater(vec2 px,float w,float wm,float dpx,float shadow,float calm,float icF,float cuF,float lgF){
+vec3 atlasWater(vec2 px,float w,float wm,float dpx,float land,float shadow,float calm,float icF,float cuF,float lgF){
  float sl=lum(tex2(tSea,px,300.));
  float shallow=pow(smoothstep(.0,.7,w),1.4);
  vec3 water=mix(PAL_SEA_DEEP,PAL_SEA_SHALLOW,shallow);
@@ -24,7 +24,11 @@ vec3 atlasWater(vec2 px,float w,float wm,float dpx,float shadow,float calm,float
  water=mix(water,mix(PAL_SNOW,PAL_SEA_SHALLOW,.4),icF*.9);
  water=mix(water,PAL_FOREST_DARK,cuF*.6);
  water=mix(water,PAL_SEA_SHALLOW*1.25,lgF*.7);
- water=mix(water,PAL_SNOW,(1.-smoothstep(1.,6.,dpx))*.55*.35);
+ float rp=0.;
+ for(int i=0;i<3;i++){float lv=COAST_RIPPLE_LEVELS[i];float d=abs(wm-lv)/max(fwidth(wm),1e-4);
+  rp=max(rp,(1.-smoothstep(0.,COAST_RIPPLE_W*uPxScale,d))*pow(COAST_RIPPLE_FADE,float(i)));}
+ water=mix(water,WAVE_COLOR,rp*(1.-land));
+ water=mix(water,PAL_SNOW,(1.-smoothstep(0.,COAST_FOAM_PX,dpx))*COAST_FOAM);
  return water*(1.-shadow*.3);
 }`;
 
@@ -53,7 +57,7 @@ export const GLSL_ATLAS = `
 ${GLSL_ATLAS_GRADE}
 ${GLSL_ATLAS_WATER}
 ${GLSL_ATLAS_CLOUDS}
-vec3 atlasLand(vec2 px,float ht,vec4 sd,float f,float n,float snw,float des,float swp,float jun,float sav,float vol,float bad,float ash,float stp,float gmo,float crs,float fo,float mo,float inner){
+vec3 atlasLand(vec2 px,float ht,float dpx,vec4 sd,float f,float n,float snw,float des,float swp,float jun,float sav,float vol,float bad,float ash,float stp,float gmo,float crs,float fo,float mo,float inner){
  float lg=lum(tex2a(0.,px,210.)),ld=lum(tex2a(2.,px,240.)),lw=lum(tex2a(5.,px,200.));
  float dryM=max(max(des,sav),max(stp,bad)),wetM=max(jun,swp);
  float tl=mix(mix(lg,lw,wetM),ld,dryM);
@@ -70,7 +74,6 @@ vec3 atlasLand(vec2 px,float ht,vec4 sd,float f,float n,float snw,float des,floa
  gr=mix(gr,mix(PAL_ROCK,PAL_SNOW,.4),crs*.9);
  gr=mix(gr,PAL_SNOW,snw*BIOME_MIX_SNOW);
  gr=mix(gr,PAL_FOREST_FLOOR,fo*BIOME_MIX_FOREST_FLOOR);
- gr=mix(gr,PAL_BEACH,inner*.15*(1.-snw));
  gr*=(tl-.35)*1.4+.78;
  float slope=sd.a;
  float rk=max(smoothstep(.35,.6,slope),smoothstep(.25,.35,ht)*(1.-smoothstep(.5,.58,f)));
@@ -79,7 +82,7 @@ vec3 atlasLand(vec2 px,float ht,vec4 sd,float f,float n,float snw,float des,floa
  float snowLine=SNOW_LINE_HEIGHT-SNOW_LINE_SNOW_SHIFT*snw;
  float snow=smoothstep(snowLine,snowLine+.2,ht)*(1.-smoothstep(.4,.7,slope))*.85;
  gr=mix(gr,PAL_SNOW,snow);
- gr=mix(gr,PAL_BEACH,(1.-smoothstep(.03,.06,ht))*(1.-rk)*(1.-snw));
+ gr=mix(gr,PAL_BEACH,(1.-smoothstep(COAST_BEACH_PX-COAST_BEACH_SOFT,COAST_BEACH_PX+COAST_BEACH_SOFT,dpx))*(1.-rk)*(1.-snw));
  float occ=clamp(.5-sd.b,0.,.5)*2.;
  gr*=mix(SHADE_LO,SHADE_HI,sd.r)*(1.-SHADE_CAST*(1.-sd.g))*(1.-SHADE_CAVITY*occ);
  return gr;
@@ -94,7 +97,8 @@ vec3 atlasColor(vec2 px,vec2 vUv,float land,float w,float wm,float dpx,float f,f
   vec4 t=floor(texture(uHeight,vUv)*255.+.5);
   ht=(t.r*256.+t.g)/65535.*2.;
  }
- vec3 col=mix(atlasWater(px,w,wm,dpx,shadow,calm,icF,cuF,lgF),atlasLand(px,ht,sd,f,n,snw,des,swp,jun,sav,vol,bad,ash,stp,gmo,crs,fo,mo,inner),land);
+ vec3 col=mix(atlasWater(px,w,wm,dpx,land,shadow,calm,icF,cuF,lgF),atlasLand(px,ht,dpx,sd,f,n,snw,des,swp,jun,sav,vol,bad,ash,stp,gmo,crs,fo,mo,inner),land);
+ col=mix(col,PAL_COAST_INK,COAST_INK*(1.-smoothstep(0.,COAST_INK_PX,dpx)));
  col*=1.-SHADE_EDGE*land*(1.-smoothstep(.5,3.,dpx));
  col*=1.-mix(.3,SHADE_VIGNETTE,land)*smoothstep(.3,.8,length(vUv-.5));
  col=mix(col,PAL_SNOW,GRADE_HAZE*smoothstep(.9,1.5,ht)*land);

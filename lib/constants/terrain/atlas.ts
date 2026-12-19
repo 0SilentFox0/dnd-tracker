@@ -72,9 +72,10 @@ export const ATLAS_LIGHT = [-0.55, -0.83, 0.9] as const;
 
 export const ATLAS_SHADE = { lo: 0.88, hi: 1.12, cast: 0.05, cavity: 0.06, edge: 0.12, vignette: 0.12 } as const;
 
+export const ATLAS_SEA_INKARNATE = { seaDeep: [0.24, 0.32, 0.34], seaShallow: [0.36, 0.45, 0.45] } as const;
+
 export const ATLAS_PALETTE = {
-    seaDeep: [0.08, 0.15, 0.19],
-    seaShallow: [0.17, 0.29, 0.3],
+    ...ATLAS_SEA_INKARNATE,
     grass: [0.45, 0.44, 0.27],
     dry: [0.74, 0.6, 0.28],
     rock: [0.56, 0.5, 0.4],
@@ -90,8 +91,20 @@ export const ATLAS_CLOUDS = { lo: 0.2, hi: 0.5, noise: 0.45, scale: 44, alpha: 0
 
 export const ATLAS_GRADE = { desat: 0, warm: 0.09, lift: 0.02, haze: 0.06 } as const;
 
-// The sea keeps the grade it was approved with (772eead98); only land follows ATLAS_GRADE.
+// The sea has its own grade; only land follows ATLAS_GRADE.
 export const ATLAS_SEA_GRADE = { desat: 0.12, warm: 0.04, lift: 0.03 } as const;
+
+export const ATLAS_COAST = {
+    beachPx: 3,
+    beachSoft: 1,
+    inkPx: 0.8,
+    ink: 0.5,
+    foamPx: 2,
+    foam: 0.45,
+    rippleLevels: [0.42, 0.34, 0.27],
+    rippleW: 0.9,
+    rippleFade: 0.55,
+} as const;
 
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
 
@@ -125,6 +138,13 @@ export function atlasDefines(): string {
     for (const [k, v] of Object.entries(ATLAS_PALETTE)) lines.push(`#define PAL_${upper(k)} ${vec(v)}`);
 
     for (const [k, v] of Object.entries(ATLAS_SEA_GRADE)) lines.push(`#define SEA_GRADE_${upper(k)} ${f(v)}`);
+
+    for (const [k, v] of Object.entries(ATLAS_COAST)) {
+        const name = `COAST_${upper(k)}`;
+
+        if (typeof v === 'number') lines.push(`#define ${name} ${f(v)}`);
+        else lines.push(`#define ${name} float[${v.length}](${v.map(f).join(',')})`);
+    }
 
     lines.push('#define WAVE_COLOR mix(PAL_SEA_SHALLOW,PAL_SNOW,.5)');
 

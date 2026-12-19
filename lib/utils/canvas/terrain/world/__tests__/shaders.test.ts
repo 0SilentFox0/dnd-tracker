@@ -134,10 +134,25 @@ describe('world shaders atlas look', () => {
         expect(WORLD_FS).toContain('#define SNOW_LINE_HEIGHT');
     });
 
-    it('keeps the sea palette and sea grade approved in 772eead98', () => {
-        expect(ATLAS_PALETTE.seaDeep).toEqual([0.08, 0.15, 0.19]);
-        expect(ATLAS_PALETTE.seaShallow).toEqual([0.17, 0.29, 0.3]);
+    it('uses the light Inkarnate sea palette and the approved sea grade', () => {
+        expect(ATLAS_PALETTE.seaDeep).toEqual([0.24, 0.32, 0.34]);
+        expect(ATLAS_PALETTE.seaShallow).toEqual([0.36, 0.45, 0.45]);
         expect(ATLAS_SEA_GRADE).toEqual({ desat: 0.12, warm: 0.04, lift: 0.03 });
+    });
+});
+
+describe('world shaders coast', () => {
+    it('draws a thin beach by distance to the coast, not by height', () => {
+        expect(WORLD_FS).toContain('COAST_BEACH_PX');
+        expect(WORLD_FS).not.toContain('smoothstep(.03,.06,ht)');
+        expect(WORLD_FS).not.toContain('inner*.15');
+    });
+
+    it('adds a foam rim and blurred-field ripples to the water', () => {
+        expect(WORLD_FS).toContain('#define COAST_RIPPLE_LEVELS float[3](0.42,0.34,0.27)');
+        expect(WORLD_FS).toContain('COAST_RIPPLE_LEVELS[i]');
+        expect(WORLD_FS).toContain('COAST_FOAM_PX');
+        expect(WORLD_FS).toContain('PAL_COAST_INK');
     });
 });
 
