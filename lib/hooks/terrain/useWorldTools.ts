@@ -23,7 +23,7 @@ export interface WorldToolsState {
     fxErase: boolean;
     landStamp: NatureBrush | string;
     /** Chosen look of the land symbol; null places a random one. */
-    landVariant: number | null;
+    landVariant?: number | null;
     seaStamp: string;
     eraseSymbols: boolean;
     eraseNature: boolean;
