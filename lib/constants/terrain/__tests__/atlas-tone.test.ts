@@ -23,7 +23,11 @@ describe('atlas tone', () => {
         const glow = now.filter((l) => /^#define (GLOW_|PAL_GLOW|STAMP_HUE_|WEATHER_|MOTE|NECRO_GLOW_|PAL_NECRO_GLOW|ENCHANT_|PAL_ENCHANT)/.test(l));
 
         expect(glow.length).toBeGreaterThan(0);
-        expect(now.slice(-glow.length)).toEqual(glow);
+
+        const head = now.filter((l) => !/^#define (SAND_|PAL_SAND_|STEPPE_)/.test(l));
+
+        expect(head.slice(-glow.length)).toEqual(glow);
+        expect(now.slice(-16).every((l) => /^#define (SAND_|PAL_SAND_|STEPPE_)/.test(l))).toBe(true);
         expect(now).toContain('#define GLOW_K 0.0');
         expect(now).toContain('#define GLOW_ON 0');
         expect(now).toContain('#define MOTES_ON 0');

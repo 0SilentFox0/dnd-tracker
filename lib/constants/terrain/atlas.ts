@@ -102,6 +102,24 @@ export const ATLAS_LOOK = {
     enchantColor: [0.78, 0.86, 0.5],
 } as const;
 
+// Sand relief (`shade` multiplies the hillshade contrast, dunes are wind-aligned ridged noise of `duneW` x `duneL` ref px at angle `wind`) and steppe softness; `on` 0 keeps the branch out of the shader.
+export const ATLAS_SAND = {
+    on: 0,
+    shade: 0,
+    dune: 0,
+    duneShade: 0,
+    duneLit: 3,
+    duneW: 14,
+    duneL: 70,
+    wind: 0.5,
+    mottle: 0,
+    low: [0.8, 0.62, 0.42],
+    high: [1.1, 1.06, 0.95],
+} as const;
+
+// `lo`/`hi` are the edges of the steppe blend, `flat` flattens the ground texture, `mottle` adds broad tonal drift, `shade` boosts the hillshade.
+export const ATLAS_STEPPE = { lo: 0.42, hi: 0.58, flat: 0, mottle: 0, shade: 0 } as const;
+
 export const ATLAS_LIGHT = [-0.55, -0.83, 0.9] as const;
 
 export const ATLAS_SHADE = { lo: 0.88, hi: 1.12, cast: 0.05, cavity: 0.06, edge: 0.12, vignette: 0.12 } as const;
@@ -185,6 +203,8 @@ const ATLAS_BASE = {
     glow: ATLAS_GLOW,
     stampTints: STAMP_TINTS,
     look: ATLAS_LOOK,
+    sand: ATLAS_SAND,
+    steppe: ATLAS_STEPPE,
 } as const;
 
 type Loose<T> = {
@@ -205,7 +225,7 @@ export const ATLAS_TONES: Record<AtlasTone, AtlasToneOverrides> = {
             seaDeep: [0.47, 0.67, 0.86],
             seaShallow: [0.56, 0.77, 0.97],
             grass: [0.68, 0.78, 0.34],
-            steppe: [0.78, 0.84, 0.45],
+            steppe: [0.74, 0.78, 0.35],
             dry: [0.56, 0.4, 0.16],
             beach: [0.62, 0.5, 0.28],
             rock: [0.52, 0.45, 0.38],
@@ -224,6 +244,20 @@ export const ATLAS_TONES: Record<AtlasTone, AtlasToneOverrides> = {
         // rippleW stays above 0: smoothstep(0, 0, x) is undefined in GLSL and painted the whole sea pale on some drivers.
         coast: { beachPx: 3, beachSoft: 1.5, ink: 0.25, rippleW: 0.001 },
         look: { motes: 1, necroGlow: 1, enchant: 1, weather: 1, moteCell: 24, moteProb: 0.9, moteR: 4 },
+        sand: {
+            on: 1,
+            shade: 1.7,
+            dune: 0.2,
+            duneShade: 0.22,
+            duneLit: 3,
+            duneW: 12,
+            duneL: 60,
+            wind: 0.45,
+            mottle: 0.35,
+            low: [0.78, 0.58, 0.36],
+            high: [1.12, 1.07, 0.93],
+        },
+        steppe: { lo: 0.12, hi: 0.88, flat: 0.6, mottle: 0.28, shade: 2 },
         glow: { k: 1, px: 36, gamma: 1.4, coastRock: 0, seaTex: 0.15, hueMix: 0.8, hueChroma: 0.72, seaNoise: 0 },
         carpet: {
             mountSize: { core: 1.05, edge: 0.75 },
@@ -356,6 +390,18 @@ export function atlasDefines(tone: AtlasTone = 'inkarnate'): string {
     lines.push(`#define WEATHER_INK_SAND ${vec(look.sandInk)}`);
 
     lines.push(`#define WEATHER_INK_SNOW ${vec(look.snowInk)}`);
+
+    const { on, low, high, ...sand } = atlasTable(tone, 'sand');
+
+    lines.push(`#define SAND_ON ${on > 0 ? 1 : 0}`);
+
+    for (const [k, v] of Object.entries(sand)) lines.push(`#define SAND_${upper(k)} ${f(v)}`);
+
+    lines.push(`#define PAL_SAND_LOW ${vec(low)}`);
+
+    lines.push(`#define PAL_SAND_HIGH ${vec(high)}`);
+
+    for (const [k, v] of t('steppe')) lines.push(`#define STEPPE_${upper(k)} ${f(v)}`);
 
     return lines.join('\n');
 }

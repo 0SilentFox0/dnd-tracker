@@ -97,7 +97,8 @@ vec3 atlasLand(vec2 px,float ht,float dpx,vec4 sd,float f,float n,float snw,floa
  gr=mix(gr,PAL_CAVE,cav*.9);
  gr=mix(gr,PAL_SNOW,snw*BIOME_MIX_SNOW);
  gr=mix(gr,PAL_FOREST_FLOOR,fo*BIOME_MIX_FOREST_FLOOR);
- gr*=(tl-.35)*2.2+.97;
+ gr*=(tl-.35)*2.2*(1.-stp*STEPPE_FLAT)+.97;
+ gr*=1.+stp*STEPPE_MOTTLE*(fbm(px/130.+3.)-.5);
  float slope=sd.a;
  float snowLine=SNOW_LINE_HEIGHT-SNOW_LINE_SNOW_SHIFT*snw;
  float aboveLine=smoothstep(snowLine,snowLine+.2,ht);
@@ -109,8 +110,28 @@ vec3 atlasLand(vec2 px,float ht,float dpx,vec4 sd,float f,float n,float snw,floa
  gr=mix(gr,PAL_SNOW,snow);
  gr=mix(gr,PAL_SNOW*1.06,snw*.8);
  gr=mix(gr,PAL_BEACH,(1.-smoothstep(COAST_BEACH_PX-COAST_BEACH_SOFT,COAST_BEACH_PX+COAST_BEACH_SOFT,dpx))*(1.-rk)*(1.-snw));
+ float sandM=0.;
+#if SAND_ON
+ sandM=des*(1.-snw)*(1.-rk);
+ if(sandM>.01){
+  vec2 wd=vec2(cos(SAND_WIND),sin(SAND_WIND));
+  vec2 wv=vec2(-wd.y,wd.x);
+  float wob=fbm(px/90.+uSeed)*2.4;
+  vec2 lo=normalize(ATLAS_LIGHT.xy)*SAND_DUNE_W*.2;
+  vec2 q0=vec2(dot(px,wd)/SAND_DUNE_W+wob,dot(px,wv)/SAND_DUNE_L);
+  vec2 q1=vec2(dot(px+lo,wd)/SAND_DUNE_W+wob,dot(px+lo,wv)/SAND_DUNE_L);
+  float r0=1.-abs(2.*fbm(q0)-1.);
+  float r1=1.-abs(2.*fbm(q1)-1.);
+  float lit=clamp(.5+(r0-r1)*SAND_DUNE_LIT,0.,1.);
+  float hh=smoothstep(0.,.4,ht);
+  float tn=clamp(.35+hh*.55+(r0-.5)*SAND_DUNE+(fbm(px/70.+uSeed*.7)-.5)*SAND_MOTTLE,0.,1.);
+  gr*=mix(vec3(1.),mix(PAL_SAND_LOW,PAL_SAND_HIGH,tn),sandM);
+  gr*=1.+(lit-.5)*SAND_DUNE_SHADE*sandM;
+ }
+#endif
  float occ=clamp(.5-sd.b,0.,.5)*2.;
- gr*=mix(SHADE_LO,SHADE_HI,sd.r)*(1.-SHADE_CAST*(1.-sd.g))*(1.-SHADE_CAVITY*occ);
+ float lam=clamp(.5+(sd.r-.5)*(1.+SAND_SHADE*sandM+STEPPE_SHADE*stp),0.,1.);
+ gr*=mix(SHADE_LO,SHADE_HI,lam)*(1.-SHADE_CAST*(1.-sd.g))*(1.-SHADE_CAVITY*occ);
  return gr;
 }
 vec3 atlasColor(vec2 px,vec2 vUv,float land,float w,float wm,float dpx,float f,float shadow,float calm,float n,float snw,float des,float swp,float jun,float sav,float vol,float bad,float ash,float stp,float gmo,float crs,float nec,float cav,float fo,float icF,float cuF,float lgF){

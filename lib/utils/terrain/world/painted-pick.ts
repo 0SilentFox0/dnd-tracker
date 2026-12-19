@@ -46,3 +46,19 @@ export function snowTreeOf(stamp: { t: string; v: number }, variantsOf: (cat: st
 
     return { t: cat, v: stamp.v % variantsOf(cat).length };
 }
+
+export const DESERT_LEVEL = 0.3;
+
+/** Brown rock colour and grading strength of a mountain standing on sand (bright tone). */
+export const DESERT_MOUNT = { tint: [0.4, 0.27, 0.17], grade: 1.4 } as const;
+
+const isPlainMount = (t: string) => /^(wm-)?mountain(-range)?$/.test(t);
+
+/** Desert mountain category for a hand-placed mountain standing on sand; the stamp itself when the catalog lacks it. */
+export function desertMountOf(stamp: { t: string; v: number }, variantsOf: (cat: string) => readonly string[]): { t: string; v: number } {
+    if (!isPlainMount(stamp.t)) return stamp;
+
+    const vs = variantsOf('wm-mountain-desert');
+
+    return vs.length ? { t: 'wm-mountain-desert', v: stamp.v % vs.length } : stamp;
+}

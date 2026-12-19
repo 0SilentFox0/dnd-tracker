@@ -185,6 +185,24 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         return groundSample((x / scene.size.w) * lastMasks.w, (y / scene.size.h) * lastMasks.h).weights.snow;
     };
 
+    const groundDesert = (x: number, y: number): number => {
+        if (!scene || !lastMasks) return 0;
+
+        groundSample ??= createBiomeSampler(lastMasks);
+
+        const r = scene.size.w * 0.03;
+
+        let best = 0;
+
+        for (const [dx, dy] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) {
+            const w = groundSample(((x + dx) / scene.size.w) * lastMasks.w, ((y + dy) / scene.size.h) * lastMasks.h).weights.desert;
+
+            if (w > best) best = w;
+        }
+
+        return best;
+    };
+
     function setScene(next: TerrainScene, textures: Map<string, TexImageSource>): void {
         scene = next;
 
@@ -290,7 +308,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
         const images = lastImages;
 
-        const batch = buildStampBatch(scene, stamps, world ? new Map([...images, ...sprites]) : images, world ? auto : [], world ? groundTint : undefined, world ? groundSnow : undefined);
+        const batch = buildStampBatch(scene, stamps, world ? new Map([...images, ...sprites]) : images, world ? auto : [], world ? groundTint : undefined, world ? groundSnow : undefined, world ? groundDesert : undefined);
 
         stampData = batch.data;
         stampCount = batch.count;
@@ -417,7 +435,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         const auto = scatterAutoStamps(lastMasks, scene.size, scene.seed, scene.style, worldScaleOf(scene), stampLookOf(scene), atlasToneOf(scene));
 
         performance.measure('terrain:scatter', 'terrain:scatter-start');
-        setStamps(lastStamps, lastImages, autoStampEntries(auto, scene.size, scene.style, worldScaleOf(scene)));
+        setStamps(lastStamps, lastImages, autoStampEntries(auto, scene.size, scene.style, worldScaleOf(scene), atlasToneOf(scene)));
     }
 
     function readPixels(w: number, h: number, opts: { anim?: boolean; time?: number } = {}): ImageData {
