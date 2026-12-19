@@ -5,6 +5,7 @@ vi.mock('@/lib/utils/common/image-decode', () => ({ loadImage: vi.fn(async (name
 import { createTerrainAssetCache, loadTerrainAssets } from '../assets';
 import type { TerrainRenderer } from '../renderer';
 
+import { SETTLEMENT_TEXTURE_FILES } from '@/lib/constants/terrain/settlement';
 import { stampVariants } from '@/lib/constants/terrain/stamps';
 import { WORLD_CHANNELS, WORLD_TEXTURE_FILES } from '@/lib/constants/terrain/world-channels';
 import { emptyScene } from '@/lib/utils/terrain/scene';
@@ -18,7 +19,6 @@ function setup() {
     const renderer = {
         setScene: vi.fn(),
         setStamps: vi.fn(),
-        setBuildings: vi.fn(),
     } as unknown as TerrainRenderer;
 
     const cache = createTerrainAssetCache();
@@ -31,6 +31,19 @@ function setup() {
 }
 
 describe('loadTerrainAssets', () => {
+    it('loads the three ground/sea textures and 7 roofs for a location, never a material', async () => {
+        const { renderer, cache, get } = setup();
+
+        await loadTerrainAssets(renderer, scene, cache, () => false);
+
+        const names = [...vi.mocked(renderer.setScene).mock.calls[0][1].keys()];
+
+        expect(names).toHaveLength(10);
+        expect(names.filter((n) => n.startsWith('roof-'))).toHaveLength(7);
+        expect(names).toEqual(expect.arrayContaining(['savanna-grass-1', 'jungle-floor-2', 'sea-floor-1']));
+        expect(get.mock.calls.every(([path]) => !String(path).includes('street-cobble'))).toBe(true);
+    });
+
     it('uploads textures once per scene and reuses the cache', async () => {
         const { renderer, cache, get } = setup();
 
@@ -38,15 +51,14 @@ describe('loadTerrainAssets', () => {
 
         const first = vi.mocked(renderer.setScene).mock.calls[0][1];
 
-        expect(first.size).toBe(1);
-        expect(get).toHaveBeenCalledTimes(1);
+        expect(first.size).toBe(Object.keys(SETTLEMENT_TEXTURE_FILES).length);
+        expect(get).toHaveBeenCalledTimes(first.size);
 
         await loadTerrainAssets(renderer, scene, cache, () => false);
 
         expect(vi.mocked(renderer.setScene).mock.calls[1][1].size).toBe(0);
-        expect(get).toHaveBeenCalledTimes(1);
+        expect(get).toHaveBeenCalledTimes(first.size);
         expect(renderer.setStamps).toHaveBeenCalledTimes(2);
-        expect(renderer.setBuildings).toHaveBeenCalledTimes(2);
     });
 
     it('stops before stamps when cancelled after textures', async () => {

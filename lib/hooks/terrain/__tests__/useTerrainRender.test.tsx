@@ -12,7 +12,6 @@ const stub = vi.hoisted(() => ({
     uploadMasks: vi.fn(),
     hasMasks: vi.fn(() => false),
     setStamps: vi.fn(),
-    setBuildings: vi.fn(),
     draw: vi.fn(),
     settle: vi.fn(),
     animated: false,

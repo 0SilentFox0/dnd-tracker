@@ -40,3 +40,11 @@ export const SETTLEMENT_TEXTURES = {
 
 export const protoType = (k: SettlementKind): 'village' | 'town' | 'city' =>
     k === 'hamlet' ? 'village' : k === 'capital' ? 'city' : k;
+
+/** Texture name (the key the pass looks up) → file, for everything a settlement scene loads. */
+export const SETTLEMENT_TEXTURE_FILES: Readonly<Record<string, string>> = {
+    [SETTLEMENT_TEXTURES.savanna]: `/assets/textures/${SETTLEMENT_TEXTURES.savanna}.webp`,
+    [SETTLEMENT_TEXTURES.jungle]: `/assets/textures/${SETTLEMENT_TEXTURES.jungle}.webp`,
+    [SETTLEMENT_TEXTURES.sea]: `/assets/textures/${SETTLEMENT_TEXTURES.sea}.webp`,
+    ...Object.fromEntries(ROOFS.map((k) => [`roof-${k}`, `/assets/terrain/textures/roof-${k}.webp`])),
+};

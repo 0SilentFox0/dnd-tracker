@@ -19,7 +19,6 @@ function fakeRenderer(image = { width: 64, height: 48 } as ImageData) {
     return {
         setScene: vi.fn(),
         setStamps: vi.fn(),
-        setBuildings: vi.fn(),
         uploadMasks: vi.fn(),
         settle: vi.fn(),
         readPixels: vi.fn(() => image),

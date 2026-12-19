@@ -1,5 +1,4 @@
 import { BAKE_TIME, stampLookOf, WORLD_REF_EDGE, WORLD_TEXTURES, worldScaleOf } from '@/lib/constants/terrain/world-channels';
-import { createBuildingsPass } from '@/lib/utils/canvas/terrain/buildings-pass';
 import {
     bindUnit,
     createProgram,
@@ -14,6 +13,7 @@ import {
     PATH_FS,
     PATH_VS,
 } from '@/lib/utils/canvas/terrain/path-strokes';
+import { createSettlementPass, type SettlementPass } from '@/lib/utils/canvas/terrain/settlement/pass';
 import {
     FULLSCREEN_VS,
     LAYER_FS,
@@ -40,7 +40,7 @@ import { makeWorldSprites } from '@/lib/utils/canvas/terrain/world/sprites';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { scatterAutoStamps } from '@/lib/utils/terrain/world/auto-stamps';
-import type { MaterialId, TerrainScene, TerrainStamp } from '@/types/terrain';
+import type { TerrainScene, TerrainStamp } from '@/types/terrain';
 
 export interface TerrainView {
     x: number;
@@ -60,7 +60,6 @@ export interface TerrainRenderer {
     draw(view: TerrainView, time?: number): void;
     settle(): void;
     readonly animated: boolean;
-    setBuildings(instances: Float32Array, roofs: Map<MaterialId, TexImageSource>): void;
     readPixels(w: number, h: number, opts?: { anim?: boolean; time?: number }): ImageData;
     groundPoint(p: { x: number; y: number }): { x: number; y: number };
     dispose(): void;
@@ -94,8 +93,6 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
     } catch {
         return null;
     }
-
-    const buildingsPass = createBuildingsPass(gl);
 
     const triVao = gl.createVertexArray();
 
@@ -144,6 +141,8 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
     let scene: TerrainScene | null = null;
 
     let worldPass: WorldPass | null = null;
+
+    let settlementPass: SettlementPass | null = null;
 
     let roadLayer: RoadLayer | null = null;
 
@@ -198,6 +197,16 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
     function setScene(next: TerrainScene, textures: Map<string, TexImageSource>): void {
         scene = next;
+
+        if (next.mode === 'location') {
+            settlementPass ??= createSettlementPass(gl, triVao);
+
+            if (!settlementPass) throw new Error('terrain: settlement pass unavailable');
+
+            settlementPass.setScene(next, textures);
+
+            return;
+        }
 
         const unit = (Math.max(next.size.w, next.size.h) / WORLD_REF_EDGE) / worldScaleOf(next);
 
@@ -324,7 +333,9 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         bindUnit(gl, TEX_UNIT, surfaceTextures.get(key) ?? blank);
     }
 
-    function render(w: number, h: number, view: TerrainView, time: number, anim: boolean): void {
+    function render(w: number, h: number, view: TerrainView, time: number, anim: boolean, bake = false): void {
+        if (scene?.mode === 'location') return void (bake ? settlementPass?.renderFull(w, h, time) : settlementPass?.draw({ w, h, view, time }));
+
         flushStamps();
 
         const world = scene?.mode === 'world' ? worldPass : null;
@@ -378,8 +389,6 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
         if (world) roadLayer?.draw({ view, w, h, texture: world.texture(WORLD_TEXTURES.road), seed: scene.seed % 97, bindLift });
 
-        if (!world) buildingsPass?.draw(view, w, h, scene.style);
-
         if (stampCount > 0 && atlasTex) {
             gl.bindVertexArray(stampVao);
             bindUnit(gl, ATLAS_UNIT, atlasTex);
@@ -427,7 +436,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
         gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
 
-        render(w, h, { x: 0, y: 0, zoom: w / scene.size.w }, opts.time ?? BAKE_TIME, opts.anim ?? false);
+        render(w, h, { x: 0, y: 0, zoom: w / scene.size.w }, opts.time ?? BAKE_TIME, opts.anim ?? false, true);
 
         const raw = new Uint8ClampedArray(w * h * 4);
 
@@ -456,7 +465,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         if (atlasTex) gl.deleteTexture(atlasTex);
 
         worldPass?.dispose();
-        buildingsPass?.dispose();
+        settlementPass?.dispose();
         gl.deleteTexture(blank);
         gl.deleteBuffer(triBuf);
         gl.deleteBuffer(cornerBuf);
@@ -478,9 +487,8 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         draw,
         settle,
         get animated() {
-            return scene?.mode === 'world';
+            return scene?.mode === 'world' || !!settlementPass?.animated;
         },
-        setBuildings: (instances, roofs) => buildingsPass?.set(instances, roofs),
         readPixels,
         groundPoint: (p) => worldPass?.groundAt(p) ?? p,
         dispose,

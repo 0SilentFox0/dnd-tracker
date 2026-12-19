@@ -168,7 +168,7 @@ function shadowLayers(p: PaintCtx, s: Settlement, sc: CanvasRenderingContext2D, 
     }
 }
 
-export function paintTop(p: PaintCtx, s: Settlement, base: CanvasImageSource, scale: number): void {
+export function paintTop(p: PaintCtx, s: Settlement, base: CanvasImageSource, scale: number, origin: Pt = [0, 0]): void {
     const { c } = p;
 
     const pw = c.canvas.width;
@@ -178,7 +178,7 @@ export function paintTop(p: PaintCtx, s: Settlement, base: CanvasImageSource, sc
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, pw, ph);
     c.drawImage(base, 0, 0);
-    c.setTransform(scale, 0, 0, scale, 0, 0);
+    c.setTransform(scale, 0, 0, scale, -origin[0] * scale, -origin[1] * scale);
     c.lineCap = 'round';
     c.lineJoin = 'round';
 
@@ -190,7 +190,7 @@ export function paintTop(p: PaintCtx, s: Settlement, base: CanvasImageSource, sc
 
     const ac = shB.getContext('2d')!;
 
-    for (const k of [sc, ac]) k.setTransform(scale, 0, 0, scale, 0, 0);
+    for (const k of [sc, ac]) k.setTransform(scale, 0, 0, scale, -origin[0] * scale, -origin[1] * scale);
 
     shadowLayers(p, s, sc, ac, wallRunsOf(s));
 
