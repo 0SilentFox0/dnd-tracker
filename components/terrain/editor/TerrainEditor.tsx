@@ -348,6 +348,17 @@ export function TerrainEditor({
     return createPortal(
         <FullscreenOverlay rootRef={rootRef} label={t('editor.title')} modal className="z-50 flex flex-col bg-hud-page">
             <MapEditorShell
+                layout={ui.layout}
+                tools={{
+                    open: ui.toolsOpen,
+                    onOpenChange: ui.setToolsOpen,
+                    labels: {
+                        open: t('editor.toolsPanel.open'),
+                        close: t('editor.close'),
+                        expand: t('editor.toolsPanel.expand'),
+                        collapse: t('editor.toolsPanel.collapse'),
+                    },
+                }}
                 header={{
                     title: mount?.mapName ?? t('editor.title'),
                     modeLabel: t(`editor.modes.${mode}`),

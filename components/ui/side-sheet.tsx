@@ -15,6 +15,7 @@ export function SideSheet({
     keepMounted,
     closeLabel,
     className,
+    side = 'right',
     children,
 }: {
     open: boolean;
@@ -24,6 +25,7 @@ export function SideSheet({
     keepMounted?: boolean;
     closeLabel?: string;
     className?: string;
+    side?: 'left' | 'right';
     children?: ReactNode;
 }) {
     const hudClass = useHudPortalClass();
@@ -48,7 +50,10 @@ export function SideSheet({
                         contentRef.current?.focus();
                     }}
                     className={cn(
-                        'fixed inset-y-0 z-40 flex flex-col border-l border-hud-line bg-hud-panel shadow-[-12px_0_40px_rgba(0,0,0,.6)] outline-none',
+                        'fixed inset-y-0 z-40 flex flex-col border-hud-line bg-hud-panel outline-none',
+                        side === 'left'
+                            ? 'left-0 border-r shadow-[12px_0_40px_rgba(0,0,0,.6)]'
+                            : 'border-l shadow-[-12px_0_40px_rgba(0,0,0,.6)]',
                         keepMounted && 'data-[state=closed]:hidden',
                         hudClass,
                         className

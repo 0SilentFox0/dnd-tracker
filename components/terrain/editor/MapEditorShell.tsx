@@ -1,14 +1,25 @@
 'use client';
 
-import type { ReactNode } from 'react';
-import { X } from 'lucide-react';
+import { type ReactNode, useState } from 'react';
+import { ChevronUp, PanelLeft, X } from 'lucide-react';
 
 import { StylePanel } from './StylePanel';
 import { ToolPanelHeader } from './ToolPanelHeader';
 
 import { Button } from '@/components/ui/button';
+import { SideSheet } from '@/components/ui/side-sheet';
+import type { EditorLayout } from '@/lib/hooks/terrain';
+
+export interface ToolsLayoutLabels {
+    open: string;
+    close: string;
+    expand: string;
+    collapse: string;
+}
 
 interface MapEditorShellProps {
+    layout: EditorLayout;
+    tools: { open: boolean; onOpenChange(open: boolean): void; labels: ToolsLayoutLabels };
     header: {
         title: string;
         modeLabel: string;
@@ -31,28 +42,55 @@ interface MapEditorShellProps {
     children: ReactNode;
 }
 
-export function MapEditorShell({ header, alert, toolPanel, style, children }: MapEditorShellProps) {
+export function MapEditorShell({ layout, tools, header, alert, toolPanel, style, children }: MapEditorShellProps) {
+    const [peekExpanded, setPeekExpanded] = useState(false);
+
+    const inline = layout === 'wide' || layout === 'desktop';
+
+    const phone = layout === 'phone';
+
+    const panel = (
+        <>
+            {toolPanel.header && <ToolPanelHeader {...toolPanel.header} />}
+            {toolPanel.body}
+        </>
+    );
+
     return (
         <>
-            <header className="flex flex-wrap items-center gap-3 border-b border-hud-faint-deco bg-hud-panel px-3 py-2">
-                <div className="flex min-w-0 items-center gap-2">
+            <header className={`flex items-center gap-3 border-b border-hud-faint-deco bg-hud-panel px-3 py-2 ${inline ? 'flex-wrap' : 'flex-nowrap'}`}>
+                <div className="flex min-w-0 shrink-0 items-center gap-2">
                     <Button variant="ghost" size="icon" aria-label={header.closeLabel} onClick={header.onClose}>
                         <X aria-hidden />
                     </Button>
+                    {layout === 'tablet' && (
+                        <Button
+                            variant="outline"
+                            size="icon"
+                            aria-label={tools.labels.open}
+                            aria-expanded={tools.open}
+                            onClick={() => tools.onOpenChange(!tools.open)}
+                        >
+                            <PanelLeft aria-hidden />
+                        </Button>
+                    )}
                     <h1 className="max-w-48 truncate text-base font-semibold text-hud-ink">{header.title}</h1>
-                    <span className="rounded-lg border border-hud-faint-deco px-2 py-0.5 text-xs text-hud-muted">
-                        {header.modeLabel}
-                    </span>
+                    {!phone && (
+                        <span className="rounded-lg border border-hud-faint-deco px-2 py-0.5 text-xs text-hud-muted">
+                            {header.modeLabel}
+                        </span>
+                    )}
                 </div>
-                {header.ribbon}
-                <div className="ml-auto flex items-center gap-2">{header.actions}</div>
+                {!phone && <div className="min-w-0 flex-1 overflow-x-auto">{header.ribbon}</div>}
+                <div className="ml-auto flex shrink-0 items-center gap-2">{header.actions}</div>
             </header>
             {alert}
             <div className="flex min-h-0 flex-1 gap-2 p-2">
-                <aside className="flex w-[300px] shrink-0 flex-col gap-3 overflow-y-auto bg-hud-panel p-3">
-                    {toolPanel.header && <ToolPanelHeader {...toolPanel.header} />}
-                    {toolPanel.body}
-                </aside>
+                {inline && (
+                    <aside className="flex w-[300px] shrink-0 flex-col gap-3 overflow-y-auto bg-hud-panel p-3">
+                        {panel}
+                    </aside>
+                )}
                 {children}
                 {style && (
                     <StylePanel
@@ -67,6 +105,46 @@ export function MapEditorShell({ header, alert, toolPanel, style, children }: Ma
                     </StylePanel>
                 )}
             </div>
+            {layout === 'tablet' && tools.open && (
+                <SideSheet
+                    open
+                    side="left"
+                    onOpenChange={tools.onOpenChange}
+                    title={tools.labels.open}
+                    closeLabel={tools.labels.close}
+                    className="z-[60] w-[320px] max-w-full"
+                >
+                    <div className="flex flex-col gap-3">{panel}</div>
+                </SideSheet>
+            )}
+            {phone && (
+                <>
+                    <section
+                        aria-label={tools.labels.open}
+                        className="flex shrink-0 flex-col border-t border-hud-faint-deco bg-hud-panel"
+                    >
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            aria-expanded={peekExpanded}
+                            aria-label={peekExpanded ? tools.labels.collapse : tools.labels.expand}
+                            onClick={() => setPeekExpanded((v) => !v)}
+                            className="self-center"
+                        >
+                            <ChevronUp aria-hidden className={peekExpanded ? 'rotate-180' : undefined} />
+                        </Button>
+                        <div
+                            data-testid="tool-sheet-body"
+                            className={`flex flex-col gap-3 overflow-y-auto px-3 pb-3 ${peekExpanded ? 'max-h-[55vh]' : 'max-h-24'}`}
+                        >
+                            {panel}
+                        </div>
+                    </section>
+                    <nav aria-label={header.modeLabel} className="shrink-0 overflow-x-auto border-t border-hud-faint-deco bg-hud-panel p-2">
+                        {header.ribbon}
+                    </nav>
+                </>
+            )}
         </>
     );
 }
