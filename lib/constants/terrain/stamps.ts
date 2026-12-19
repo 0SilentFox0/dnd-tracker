@@ -37,7 +37,9 @@ export function stampImage(style: TerrainStyle, stamp: Pick<TerrainStamp, 't' | 
         return sprite ? { file: sprite, cells: { cols: 1, rows: 1 } } : null;
     }
 
-    const file = stampVariants(style, stamp.t)[stamp.v];
+    const files = stampVariants(style, stamp.t);
+
+    const file = files[stamp.v] ?? (files.length > 0 ? files[stamp.v % files.length] : undefined);
 
     return file ? { file } : null;
 }

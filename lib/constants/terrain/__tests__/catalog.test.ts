@@ -112,6 +112,11 @@ describe('legacy stamps', () => {
 
     it('returns null for unknown legacy ids', () => {
         expect(stampImage('color', { t: 'legacy:nope', v: 0 })).toBeNull();
+
+        const files = stampVariants('ink', 'mountain-range');
+
+        expect(stampImage('ink', { t: 'mountain-range', v: files.length + 1 })).toEqual({ file: files[1] });
+        expect(stampImage('ink', { t: 'nope', v: 3 })).toBeNull();
     });
 });
 
