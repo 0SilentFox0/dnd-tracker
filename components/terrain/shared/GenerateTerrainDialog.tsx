@@ -66,6 +66,8 @@ function GenerateTerrainForm<P>({
 
     const ts = useTranslations('common.states');
 
+    const north = useTranslations('terrain.location')('compassNorth');
+
     const [seed, setSeed] = useState(() => dialog.initialSeed());
 
     const [style, setStyle] = useState<TerrainStyle>('color');
@@ -103,7 +105,8 @@ function GenerateTerrainForm<P>({
                 result.scene,
                 result.masks,
                 preview.fallback,
-                () => cancelled
+                () => cancelled,
+                { north }
             );
 
             if (cancelled) return;
@@ -125,7 +128,7 @@ function GenerateTerrainForm<P>({
             cancelled = true;
             cancelIdle();
         };
-    }, [open, generate, seed, style, params, param, preview, size.w, size.h]);
+    }, [open, generate, seed, style, params, param, preview, size.w, size.h, north]);
 
     const another = () => setSeed(dialog.initialSeed());
 

@@ -22,10 +22,10 @@ function footprints(s: Settlement): Pt[][] {
 }
 
 /** R = water (calm-water mask) minus bridge, dock and boat footprints; G/B = river flow; A = format. Null without water. */
-export function settlementAnimMaskPixels(s: Settlement, style: TerrainStyle): { w: number; h: number; rgba: Uint8ClampedArray } | null {
-    if (!hasWater(s)) return null;
+export function settlementAnimMaskPixels(s: Settlement, style: TerrainStyle, extra?: { mask: Uint8Array; w: number; h: number } | null): { w: number; h: number; rgba: Uint8ClampedArray } | null {
+    if (!hasWater(s) && !extra) return null;
 
-    const field = waterField(s);
+    const field = waterField(s, extra ?? undefined);
 
     if (!field) return null;
 

@@ -110,6 +110,21 @@ describe('SettlementPass', () => {
         expect(paintBase).toHaveBeenCalledTimes(2);
     });
 
+    it('passes the ground cut to paintBase and keeps the water field until the stroke settles', () => {
+        const { pass } = setup();
+
+        const cut = () => {};
+
+        pass.setScene(sceneOf(), new Map());
+        pass.draw(frame);
+        pass.setGround(() => {}, { mask: new Uint8Array(4), w: 2, h: 2 }, { cut, settled: false });
+        pass.draw(frame);
+        expect(paintBase).toHaveBeenLastCalledWith(expect.anything(), expect.anything(), expect.objectContaining({ cut }));
+        expect(pass.animated).toBe(false);
+        pass.setGround(() => {}, { mask: new Uint8Array(4), w: 2, h: 2 }, { cut, settled: true });
+        expect(pass.animated).toBe(true);
+    });
+
     it('is animated exactly when there is water', () => {
         const { pass } = setup();
 

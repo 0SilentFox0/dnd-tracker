@@ -19,7 +19,8 @@ export interface SettlementView {
 export interface SettlementPass {
     setScene(scene: TerrainScene, images: Map<string, TexImageSource>): void;
     setLabels(labels: { north: string }): void;
-    setGround(paint: ((c: CanvasRenderingContext2D) => void) | null, waterExtra?: { mask: Uint8Array; w: number; h: number }): void;
+    /** `settled: false` (mid-stroke) repaints the ground but leaves the painted water field untouched. */
+    setGround(paint: ((c: CanvasRenderingContext2D) => void) | null, waterExtra?: { mask: Uint8Array; w: number; h: number }, opts?: { cut?: (c: CanvasRenderingContext2D) => void; settled?: boolean }): void;
     draw(args: { w: number; h: number; view: SettlementView; time: number }): void;
     renderFull(w: number, h: number, time: number): void;
     readonly animated: boolean;
@@ -108,6 +109,8 @@ export function createSettlementPass(gl: WebGL2RenderingContext, triVao: WebGLVe
 
     let ground: ((c: CanvasRenderingContext2D) => void) | null = null;
 
+    let groundCut: ((c: CanvasRenderingContext2D) => void) | null = null;
+
     let waterExtra: { mask: Uint8Array; w: number; h: number } | undefined;
 
     let water: ReturnType<typeof waterField> = null;
@@ -170,7 +173,7 @@ export function createSettlementPass(gl: WebGL2RenderingContext, triVao: WebGLVe
             c.setTransform(1, 0, 0, 1, 0, 0);
             c.clearRect(0, 0, base.width, base.height);
             c.setTransform(scale, 0, 0, scale, -origin[0] * scale, -origin[1] * scale);
-            paintBase(ctxFor(c), s, { ground: ground ?? undefined });
+            paintBase(ctxFor(c), s, { ground: ground ?? undefined, cut: groundCut ?? undefined });
         }
 
         if (doTop) paintTop(ctxFor(top.getContext('2d')!), s, base, scale, origin);
@@ -397,13 +400,17 @@ export function createSettlementPass(gl: WebGL2RenderingContext, triVao: WebGLVe
         win = null;
     }
 
-    function setGround(paint: ((c: CanvasRenderingContext2D) => void) | null, extra?: { mask: Uint8Array; w: number; h: number }): void {
+    function setGround(paint: ((c: CanvasRenderingContext2D) => void) | null, extra?: { mask: Uint8Array; w: number; h: number }, opts?: { cut?: (c: CanvasRenderingContext2D) => void; settled?: boolean }): void {
         ground = paint;
-        waterExtra = extra;
+        groundCut = opts?.cut ?? null;
         baseDirty = true;
         topDirty = true;
-        waterDirty = true;
         win = null;
+
+        if (opts?.settled === false) return;
+
+        waterExtra = extra;
+        waterDirty = true;
     }
 
     function dispose(): void {

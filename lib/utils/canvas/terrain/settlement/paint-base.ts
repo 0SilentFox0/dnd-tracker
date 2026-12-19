@@ -8,6 +8,8 @@ import type { Settlement } from '@/types/terrain';
 
 export interface PaintBaseOpts {
     ground?: (c: CanvasRenderingContext2D) => void;
+    /** Runs after the model water is cut, to clear painted water too. */
+    cut?: (c: CanvasRenderingContext2D) => void;
 }
 
 const hasWater = (s: Settlement) => !!(s.river || s.coast || s.ponds.length);
@@ -168,6 +170,8 @@ export function paintBase(p: PaintCtx, s: Settlement, opts: PaintBaseOpts = {}):
         bankPass(p, s);
         cutWater(c, s, coastFns(s));
     }
+
+    opts.cut?.(c);
 
     if (s.plazas[0] && !s.houses.some((h) => h.id === s.hallId)) {
         const cen = centroid(s.plazas[0]);

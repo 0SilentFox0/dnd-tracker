@@ -90,8 +90,13 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
     );
 
     const settle = useCallback(() => {
-        rendererRef.current?.settle();
+        const current = rendererRef.current;
+
+        current?.settle();
         scheduleDraw();
+
+        // a first painted water stroke starts the animation loop
+        if (current) setAnimated(current.animated);
     }, [scheduleDraw]);
 
     // Created in an effect so StrictMode's mount/unmount/mount re-creates it on the same canvas.

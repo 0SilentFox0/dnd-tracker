@@ -13,7 +13,7 @@ import {
     PATH_FS,
     PATH_VS,
 } from '@/lib/utils/canvas/terrain/path-strokes';
-import { createSettlementPass, type SettlementPass } from '@/lib/utils/canvas/terrain/settlement/pass';
+import { createLocationSync } from '@/lib/utils/canvas/terrain/settlement/location-sync';
 import {
     FULLSCREEN_VS,
     LAYER_FS,
@@ -143,9 +143,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
     let worldPass: WorldPass | null = null;
 
-    let settlementPass: SettlementPass | null = null;
-
-    let settlementLabels: { north: string } | undefined;
+    const locationSync = createLocationSync(gl, triVao);
 
     let roadLayer: RoadLayer | null = null;
 
@@ -202,13 +200,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         scene = next;
 
         if (next.mode === 'location') {
-            settlementPass ??= createSettlementPass(gl, triVao);
-
-            if (!settlementPass) throw new Error('terrain: settlement pass unavailable');
-
-            if (settlementLabels) settlementPass.setLabels(settlementLabels);
-
-            settlementPass.setScene(next, textures);
+            locationSync.setScene(next, textures);
 
             return;
         }
@@ -265,6 +257,8 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
     }
 
     function uploadMasks(set: MaskSet, dirty?: DirtyRect | null): void {
+        if (scene?.mode === 'location') return locationSync.uploadMasks(set);
+
         worldPass?.markMasksDirty();
         lastMasks = set;
         masksChanged = true;
@@ -339,7 +333,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
     }
 
     function render(w: number, h: number, view: TerrainView, time: number, anim: boolean, bake = false): void {
-        if (scene?.mode === 'location') return void (bake ? settlementPass?.renderFull(w, h, time) : settlementPass?.draw({ w, h, view, time }));
+        if (scene?.mode === 'location') return void (bake ? locationSync.bake(w, h, time) : locationSync.draw(w, h, view, time));
 
         flushStamps();
 
@@ -411,12 +405,9 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         render(canvas.width, canvas.height, view, time, true);
     }
 
-    function setSettlementLabels(labels: { north: string }): void {
-        settlementLabels = labels;
-        settlementPass?.setLabels(labels);
-    }
-
     function settle(): void {
+        if (scene?.mode === 'location') return locationSync.settle();
+
         if (!scene || scene.mode !== 'world' || !lastMasks || !masksChanged) return;
 
         masksChanged = false;
@@ -475,7 +466,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         if (atlasTex) gl.deleteTexture(atlasTex);
 
         worldPass?.dispose();
-        settlementPass?.dispose();
+        locationSync.dispose();
         gl.deleteTexture(blank);
         gl.deleteBuffer(triBuf);
         gl.deleteBuffer(cornerBuf);
@@ -491,14 +482,14 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
     return {
         setScene,
-        setSettlementLabels,
+        setSettlementLabels: locationSync.setLabels,
         uploadMasks,
-        hasMasks: (set) => lastMasks === set && maskTextures.length > 0,
+        hasMasks: (set) => (scene?.mode === 'location' ? locationSync.hasMasks(set) : lastMasks === set && maskTextures.length > 0),
         setStamps,
         draw,
         settle,
         get animated() {
-            return scene?.mode === 'world' || !!settlementPass?.animated;
+            return scene?.mode === 'world' || locationSync.animated;
         },
         readPixels,
         groundPoint: (p) => worldPass?.groundAt(p) ?? p,

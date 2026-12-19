@@ -7,6 +7,7 @@ import { defaultCreateCanvas } from '@/lib/utils/canvas/map-art/bake';
 import { encodeMaskPng } from '@/lib/utils/canvas/terrain/png';
 import type { TerrainRenderer } from '@/lib/utils/canvas/terrain/renderer';
 import { settlementAnimMaskPixels } from '@/lib/utils/canvas/terrain/settlement/anim-mask';
+import { groundWaterExtra } from '@/lib/utils/canvas/terrain/settlement/ground-masks';
 import { loadLabelFonts } from '@/lib/utils/canvas/terrain/world/labels';
 import { riverCover } from '@/lib/utils/canvas/terrain/world/river-cover';
 import { type BakeStep,bakeSteps } from '@/lib/utils/terrain/bake-size';
@@ -151,7 +152,7 @@ export function animMaskPixels(
 
 export async function bakeAnimMask(scene: TerrainScene, set: MaskSet): Promise<Blob | null> {
     if (scene.mode === 'location' && scene.settlement) {
-        const pixels = settlementAnimMaskPixels(scene.settlement, scene.style);
+        const pixels = settlementAnimMaskPixels(scene.settlement, scene.style, groundWaterExtra(scene, set));
 
         return pixels ? encodeMaskPng(pixels.rgba, pixels.w, pixels.h) : null;
     }

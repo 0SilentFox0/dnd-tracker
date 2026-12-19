@@ -38,7 +38,7 @@ export async function loadTerrainAssets(
         scene.mode === 'world'
             ? WORLD_TEXTURE_FILES.map((name) => [name, `/assets/textures/${name}.webp`])
             : scene.mode === 'location'
-              ? Object.entries(SETTLEMENT_TEXTURE_FILES)
+              ? [...Object.entries(SETTLEMENT_TEXTURE_FILES), ...scene.materials.map((id): [string, string] => [getMaterial(id).look[scene.style].texture, getMaterial(id).look[scene.style].texture])]
               : [scene.base, ...scene.materials].map((id) => {
                     const key = getMaterial(id).look[scene.style].texture;
 

@@ -49,7 +49,8 @@ export function SettlementEditor({ flow }: { flow: Flow }) {
                     initialMasks={editorProps.initialMasks}
                     mount={{
                         ...editorProps.mount,
-                        coreTools: [],
+                        coreTools: ['material', 'eraser'],
+                        coreHotkeys: { material: 'T', eraser: 'X' },
                         extraTools,
                         initialTool: PLACE_TOOL_ID,
                         onKey: toolset.onKey,
