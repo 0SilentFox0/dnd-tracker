@@ -164,8 +164,8 @@ export const ATLAS_TONES: Record<AtlasTone, AtlasToneOverrides> = {
         palette: {
             seaDeep: [0.47, 0.67, 0.86],
             seaShallow: [0.56, 0.77, 0.97],
-            grass: [0.62, 0.72, 0.3],
-            steppe: [0.72, 0.78, 0.4],
+            grass: [0.68, 0.78, 0.34],
+            steppe: [0.78, 0.84, 0.45],
             dry: [0.56, 0.4, 0.16],
             beach: [0.62, 0.5, 0.28],
             rock: [0.52, 0.45, 0.38],
