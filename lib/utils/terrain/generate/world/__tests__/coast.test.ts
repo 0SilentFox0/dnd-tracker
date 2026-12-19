@@ -4,7 +4,7 @@ import { generateWorldDetail } from '@/lib/utils/terrain/generate/world';
 import { randomWorldParams } from '@/lib/utils/terrain/generate/world/params';
 import { readChannel } from '@/lib/utils/terrain/world/blur';
 
-const SIZE = { w: 576, h: 384 };
+const SIZE = { w: 768, h: 512 };
 
 const landOf = (seed: number, relief?: string) => {
     const params = randomWorldParams(seed);
@@ -28,7 +28,7 @@ function longestStraightRun(flips: number[]): number {
     return best;
 }
 
-// Multi-seed generation runs 2-3 s alone (measured), which exceeds the 5 s default once CPU is shared.
+// Measured alone at 768x512: 2.6 s and 3.3 s per test; the 5 s default fails once CPU is shared.
 const GENERATION_TIMEOUT = 20_000;
 
 describe('world coasts are organic', () => {
