@@ -22,7 +22,7 @@ beforeEach(() => {
 
 describe('callAvailability', () => {
     it.each([
-        ['free', { configured: true, voice: false, video: false }],
+        ['free', { configured: true, voice: true, video: false }],
         ['hero', { configured: true, voice: true, video: false }],
         ['legend', { configured: true, voice: true, video: true }],
     ])('%s plan', async (plan, expected) => {

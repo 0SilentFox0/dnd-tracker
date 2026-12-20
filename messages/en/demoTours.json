@@ -48,7 +48,7 @@
       },
       "session": {
         "title": "Game session and call",
-        "description": "Start a session before play and end it afterwards to get a recap. While it runs, the party can talk in a voice call right from the game (DM on the Hero plan, cameras on Legend). The call is off in the demo."
+        "description": "Start a session before play and end it afterwards to get a recap. While it runs, the party can talk in a voice call right from the game: voice on any plan, cameras with Legend. The call is off in the demo."
       },
       "party": {
         "title": "Party",

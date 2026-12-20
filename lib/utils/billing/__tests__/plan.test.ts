@@ -97,7 +97,7 @@ describe('limitsOf / hasFeature', () => {
         expect(hasFeature('hero', 'customDice')).toBe(true);
         expect(hasFeature('hero', 'aiImages')).toBe(false);
         expect(hasFeature('legend', 'templatePublish')).toBe(true);
-        expect(hasFeature('free', 'callVoice')).toBe(false);
+        expect(hasFeature('free', 'callVoice')).toBe(true);
         expect(hasFeature('free', 'callVideo')).toBe(false);
         expect(hasFeature('hero', 'callVoice')).toBe(true);
         expect(hasFeature('hero', 'callVideo')).toBe(false);
@@ -182,7 +182,7 @@ describe('resolveAccess', () => {
 
         expect(hero.features).toMatchObject({ callVoice: true, callVideo: false });
         expect(access({ mode: 'on' }).features).toMatchObject({
-            callVoice: false,
+            callVoice: true,
             callVideo: false,
         });
         expect(access().features).toMatchObject({ callVoice: true, callVideo: true });

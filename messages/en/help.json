@@ -691,7 +691,7 @@
       },
       "s3": {
         "heading": "Plans",
-        "b0": "Voice calls need the DM to have the Hero plan or higher; cameras need Legend. Players do not need a plan of their own."
+        "b0": "The voice call works on every plan, including Free. Cameras need the DM's Legend plan. Players need no plan of their own."
       }
     }
   }

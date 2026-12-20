@@ -23,7 +23,7 @@
 
 ## Тарифи
 
-`callVoice` (Hero+) і `callVideo` (Legend) у `lib/constants/plans.ts`; плани гравців не потрібні. Деталі — [billing.md](billing.md).
+`callVoice` (усі плани, включно з Free) і `callVideo` (Legend) у `lib/constants/plans.ts`; плани гравців не потрібні. Деталі — [billing.md](billing.md).
 
 ## Клієнт
 

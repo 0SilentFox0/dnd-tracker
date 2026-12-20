@@ -90,7 +90,7 @@ export const PLAN_FEATURES: Record<PlanId, Record<PlanFeature, boolean>> = {
         aiImages: false,
         mcpTokens: false,
         templatePublish: false,
-        callVoice: false,
+        callVoice: true,
         callVideo: false,
     },
     hero: {

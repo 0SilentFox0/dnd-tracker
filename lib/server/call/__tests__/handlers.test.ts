@@ -179,8 +179,14 @@ describe('callTokenHandler', () => {
         expect(m.createToken).not.toHaveBeenCalled();
     });
 
-    it('answers 403 planFeature callVoice on the free plan', async () => {
-        m.plan.mockResolvedValue('free');
+    it('answers 403 planFeature callVoice when the plan lacks voice', async () => {
+        m.plan.mockResolvedValue({
+            plan: 'free',
+            source: 'free',
+            limits: {},
+            features: { callVoice: false, callVideo: false },
+            billing: true,
+        });
 
         const res = await callTokenHandler('c1');
 

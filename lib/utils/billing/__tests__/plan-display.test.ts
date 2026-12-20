@@ -23,6 +23,7 @@ describe('planHighlights', () => {
         expect(free.perks.map((p) => `${p.kind}:${p.key}`)).toEqual([
             'limit:campaigns',
             'limit:players',
+            'feature:callVoice',
             'baseline:customDice',
         ]);
     });
@@ -53,7 +54,7 @@ describe('compare table', () => {
         );
     });
 
-    it('lists the call features in the game section with hero voice-only', () => {
+    it('lists the call features in the game section with voice on every plan', () => {
         const game = COMPARE_SECTIONS.flatMap((s) =>
             s.id === 'game' ? s.rows : []
         );
@@ -65,11 +66,12 @@ describe('compare table', () => {
         expect(game).toContainEqual(voice);
         expect(game).toContainEqual(video);
         expect([
+            compareValue('free', voice),
             compareValue('hero', voice),
             compareValue('hero', video),
             compareValue('legend', voice),
             compareValue('legend', video),
-        ]).toEqual([true, false, true, true]);
+        ]).toEqual([true, true, false, true, true]);
     });
 
     it('reads values from the plan constants', () => {
