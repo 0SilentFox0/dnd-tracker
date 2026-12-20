@@ -11,6 +11,7 @@ import {
     WorldMapLegend,
 } from '@/components/world/nav/WorldJourneyHud';
 import { applyLayerStyle } from '@/lib/utils/world/marker-style';
+import { parentMapOf } from '@/lib/utils/world/parent-map';
 import { viewToMapProps } from '@/lib/utils/world/view-props';
 
 export function EditorHeroEyesMap({ page }: { page: EditorPage }) {
@@ -39,6 +40,7 @@ export function EditorHeroEyesMap({ page }: { page: EditorPage }) {
                                 ),
                                 maps: v.maps,
                                 hidden: eyes.layers.hidden,
+                                parent: parentMapOf(v.map, v.maps),
                             }}
                             actions={{
                                 pickMarker: editor.actions.focusMarker,

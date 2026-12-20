@@ -16,6 +16,7 @@ import {
     WorldSceneHeading,
 } from '@/components/world/nav/WorldJourneyHud';
 import type { WorldPlayView } from '@/lib/hooks/world';
+import { parentMapOf } from '@/lib/utils/world/parent-map';
 import { pickCard } from '@/lib/utils/world/pick-card';
 import { viewToMapProps } from '@/lib/utils/world/view-props';
 import type { WorldView } from '@/types/world';
@@ -77,6 +78,7 @@ export function PlayMapStage({ view, state, bubbles }: PlayMapStageProps) {
                     maps: view.maps,
                     hidden: play.layers.hidden,
                     selectedId: marker?.id,
+                    parent: parentMapOf(view.map, view.maps),
                 }}
                 actions={{
                     pickMarker: play.pickPlace,
