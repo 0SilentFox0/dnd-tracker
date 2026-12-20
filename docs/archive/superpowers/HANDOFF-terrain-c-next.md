@@ -1,7 +1,7 @@
 # Handoff: terrain rework C (поселення) — нова сесія, 2026-12-19
 
 Worktree `/Users/silentfox/Work/dnd-tracker-c`, гілка `feat/terrain-c` (від `feat/terrain-painter` @ `371517832`), нічого не злито й не запушено.
-План: `docs/superpowers/plans/2026-12-18-terrain-rework-c-settlement.md` (порядок 1–12 → 14–18 → 13).
+План: `docs/archive/superpowers/2026-12-18-terrain-rework-c-settlement.md` (порядок 1–12 → 14–18 → 13).
 Ledger (рулінги, рішення власника, брифи, звіти): `/Users/silentfox/Work/dnd-tracker/.superpowers/sdd/2026-12-19-terrain-c/` (`progress.md`, `common-rules.md`, `c-task-*-report.md`, `c-t5-6-brief.md`).
 
 ## Зроблено (без браузера)

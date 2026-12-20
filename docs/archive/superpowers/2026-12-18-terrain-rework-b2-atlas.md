@@ -8,7 +8,7 @@
 
 **Tech Stack:** Next.js 16, React 19, TS strict, WebGL2 (`gl.ts`), Vitest (happy-dom для компонентів), next-intl.
 
-**Spec:** `docs/superpowers/specs/2026-12-18-terrain-atlas-look-design.md` (розділи «Світ», «Продуктивність», «Міграція»). База — план B `2026-12-18-terrain-rework-b-world.md` і його ledger `.superpowers/sdd/2026-12-18-terrain-rework-b-world/progress.md`. Еталон — `/Users/silentfox/Work/terrain-src/audit-2026-12-18/ref-world-atlas.png`. Архітектура: `docs/architecture/terrain.md`.
+**Spec:** `docs/archive/superpowers/2026-12-18-terrain-atlas-look-design.md` (розділи «Світ», «Продуктивність», «Міграція»). База — план B `2026-12-18-terrain-rework-b-world.md` і його ledger `.superpowers/sdd/2026-12-18-terrain-rework-b-world/progress.md`. Еталон — `/Users/silentfox/Work/terrain-src/audit-2026-12-18/ref-world-atlas.png`. Архітектура: `docs/architecture/terrain.md`.
 
 **Порядок задач:** 1 → 12, 14, 13 (Task 14 «Підписи» додано після рішення власника 6 у спеці; Task 13 — завершальна).
 

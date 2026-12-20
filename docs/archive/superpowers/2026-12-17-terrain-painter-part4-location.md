@@ -8,7 +8,7 @@
 
 **Tech Stack:** як у частині 1.
 
-**Spec:** `docs/superpowers/specs/2026-12-17-terrain-painter-design.md`; ядро — план частини 1; потік світу — план частини 2 Task 5.
+**Spec:** `docs/archive/superpowers/2026-12-17-terrain-painter-design.md`; ядро — план частини 1; потік світу — план частини 2 Task 5.
 
 ## Global Constraints
 

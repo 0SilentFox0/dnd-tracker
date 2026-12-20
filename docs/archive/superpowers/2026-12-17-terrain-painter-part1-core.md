@@ -8,7 +8,7 @@
 
 **Tech Stack:** TypeScript strict, WebGL2 (без нових залежностей), Prisma 6 + Postgres, Zod, TanStack Query, next-intl, Vitest.
 
-**Spec:** `docs/superpowers/specs/2026-12-17-terrain-painter-design.md`
+**Spec:** `docs/archive/superpowers/2026-12-17-terrain-painter-design.md`
 
 ## Global Constraints
 

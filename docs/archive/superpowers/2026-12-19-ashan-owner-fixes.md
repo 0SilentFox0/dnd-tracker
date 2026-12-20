@@ -1,6 +1,6 @@
 # План: 6 правок власника до «Асхана»
 
-Спека — `docs/superpowers/specs/2026-12-19-ashan-owner-fixes-design.md` (рішення D1–D6, корені #4/#5, питання). Гілка `feat/terrain-painter`, без worktree, нічого не пушити. Виконавці — Sonnet-субагенти; фінальне рев'ю — Opus один раз у кінці.
+Спека — `docs/archive/superpowers/2026-12-19-ashan-owner-fixes-design.md` (рішення D1–D6, корені #4/#5, питання). Гілка `feat/terrain-painter`, без worktree, нічого не пушити. Виконавці — Sonnet-субагенти; фінальне рев'ю — Opus один раз у кінці.
 
 ## Правила для кожного виконавця
 

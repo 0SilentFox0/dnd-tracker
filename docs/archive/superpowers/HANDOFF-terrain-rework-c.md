@@ -4,7 +4,7 @@
 
 ## Стан B (карта світу) на 2026-12-18
 
-План: `docs/superpowers/plans/2026-12-18-terrain-rework-b-world.md`; спека: `docs/superpowers/specs/2026-12-18-terrain-rework-design.md` (частина B). Ledger з усіма рулінгами, рішеннями власника, брифами й звітами агентів: `.superpowers/sdd/2026-12-18-terrain-rework-b-world/progress.md` (+ `task-*-brief.md`, `task-*-report.md`; gitignored, лежить локально). Коміти B: `git log --oneline ee26b98c6..HEAD`.
+План: `docs/archive/superpowers/2026-12-18-terrain-rework-b-world.md`; спека: `docs/archive/superpowers/2026-12-18-terrain-rework-design.md` (частина B). Ledger з усіма рулінгами, рішеннями власника, брифами й звітами агентів: `.superpowers/sdd/2026-12-18-terrain-rework-b-world/progress.md` (+ `task-*-brief.md`, `task-*-report.md`; gitignored, лежить локально). Коміти B: `git log --oneline ee26b98c6..HEAD`.
 
 Зроблено й перевірено в браузері (скріни `/Users/silentfox/Work/terrain-src/audit-2026-12-18/steps/B*`): прохід рендерера світу = шейдер прототипу (берег, мілина, піна, хвилі, пергамент, хуртовина/пекло, віньєтка), GPU-розмиття, автоштампи, генератор у каналах з органічними берегами, збереження + запікання (вкладена карта), «Нова карта» → вкладена до маркера.
 

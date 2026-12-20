@@ -4,7 +4,7 @@
 
 **Goal:** мальований вигляд світу наближається до `ref-inkarnate-arturia.webp`: ліс і гори — щільні килими штампів у painter's order, олива-хакі ґрунт, білий сніг, дюни в пустелі, тонкий пляж, піна й контурні лінії біля берега, генератор ставить кластери поселень.
 
-**Spec:** `docs/superpowers/specs/2026-12-19-terrain-look-inkarnate-design.md` (питання власнику — вгорі). База: B2 (`2026-12-18-terrain-atlas-look-design.md`, план `2026-12-18-terrain-rework-b2-atlas.md`), ledger `.superpowers/sdd/2026-12-18-terrain-rework-b2-atlas/` (продовжувати `progress.md`), `docs/architecture/terrain.md`.
+**Spec:** `docs/archive/superpowers/2026-12-19-terrain-look-inkarnate-design.md` (питання власнику — вгорі). База: B2 (`2026-12-18-terrain-atlas-look-design.md`, план `2026-12-18-terrain-rework-b2-atlas.md`), ledger `.superpowers/sdd/2026-12-18-terrain-rework-b2-atlas/` (продовжувати `progress.md`), `docs/architecture/terrain.md`.
 
 **Порядок:** 1 → 2 → 3 → 4 → 5 → 6 → **7 (браузер 1)** → 8 → **9 (браузер 2)** → 10. Пакетування (правило економії): 2+3 одна диспатч-задача, 5+6 одна.
 

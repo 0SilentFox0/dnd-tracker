@@ -4,7 +4,7 @@
 
 ## Що робити
 
-1. Прочитати `docs/superpowers/plans/2026-12-17-terrain-painter-README.md` (worktree, межі файлів, правила) і `docs/architecture/terrain.md` (контракт ядра).
+1. Прочитати `docs/archive/superpowers/2026-12-17-terrain-painter-README.md` (worktree, межі файлів, правила) і `docs/architecture/terrain.md` (контракт ядра).
 2. Три worktree від `feat/terrain-painter`:
    - `git worktree add ../dnd-tracker-terrain-world -b feat/terrain-world feat/terrain-painter` → план `…-part2-world.md`
    - `../dnd-tracker-terrain-battle` / `feat/terrain-battle` → `…-part3-battle.md`

@@ -4,8 +4,8 @@
 
 ## Що вже зроблено
 
-- Аудит: `docs/superpowers/specs/2026-12-18-terrain-rework-audit.md`, скріни `/Users/silentfox/Work/terrain-src/audit-2026-12-18/` (`0x-proto-*` прототип, `1x-prod-*` продакшн до переробки, `steps/A*` — кроки плану A).
-- Спека (затверджена власником): `docs/superpowers/specs/2026-12-18-terrain-rework-design.md` — **частина B** обов'язкова до виконання.
+- Аудит: `docs/archive/superpowers/2026-12-18-terrain-rework-audit.md`, скріни `/Users/silentfox/Work/terrain-src/audit-2026-12-18/` (`0x-proto-*` прототип, `1x-prod-*` продакшн до переробки, `steps/A*` — кроки плану A).
+- Спека (затверджена власником): `docs/archive/superpowers/2026-12-18-terrain-rework-design.md` — **частина B** обов'язкова до виконання.
 - План A (каркас редактора) виконано: суцільний фон, pan/zoom, коло пензля, `onHover`, ізоляція клавіш (прапорець `lib/utils/terrain/editor-open.ts`), хост на рівні сторінки, справжнє превʼю генератора, «Нова карта», розкладка за референсом власника (`terrain-src/audit-2026-12-18/owner-editor-ref.png`). Ledger з рулінгами й відкладеними дрібницями: `.superpowers/sdd/2026-12-18-terrain-rework-a-shell/progress.md`.
 
 ## Перше, що зробити

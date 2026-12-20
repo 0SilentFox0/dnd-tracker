@@ -8,7 +8,7 @@
 
 **Tech Stack:** як у частині 1.
 
-**Spec:** `docs/superpowers/specs/2026-12-17-terrain-painter-design.md` §2 «Бій»; ядро — план частини 1 (Task 5 `deriveTerrainMechanics`, Task 6 battle routes).
+**Spec:** `docs/archive/superpowers/2026-12-17-terrain-painter-design.md` §2 «Бій»; ядро — план частини 1 (Task 5 `deriveTerrainMechanics`, Task 6 battle routes).
 
 ## Global Constraints
 

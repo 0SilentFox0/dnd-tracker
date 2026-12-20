@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3 (Pillow, numpy — лише локальний тулінг, не в `package.json`), Draw Things FLUX schnell, `tsx`, Vitest.
 
-**Spec:** `docs/superpowers/specs/2026-12-17-terrain-painter-design.md` (§3 «Ассети»); контракт маніфесту — план частини 1, Task 2.
+**Spec:** `docs/archive/superpowers/2026-12-17-terrain-painter-design.md` (§3 «Ассети»); контракт маніфесту — план частини 1, Task 2.
 
 ## Global Constraints
 

@@ -4,7 +4,7 @@
 
 **Goal:** коренева карта HOMM5 «Асхан» (`cmvrfobu10001la08ihans388`) перемальована в редакторі світу й збігається з `terrain-src/audit-2026-12-18/ref-ashan.webp` за метриками спеки; Inkarnate для інших карт не змінився.
 
-**Spec:** `docs/superpowers/specs/2026-12-20-ashan-repaint-design.md` (рішення D1–D9, пороги приймання). Ledger: `.superpowers/sdd/2026-12-18-terrain-rework-b2-atlas/` (продовжувати `progress.md`, звіти `ashan-*-report.md`), правила виконавців — `common-rules.md` там же.
+**Spec:** `docs/archive/superpowers/2026-12-20-ashan-repaint-design.md` (рішення D1–D9, пороги приймання). Ledger: `.superpowers/sdd/2026-12-18-terrain-rework-b2-atlas/` (продовжувати `progress.md`, звіти `ashan-*-report.md`), правила виконавців — `common-rules.md` там же.
 
 **Порядок:** 1 → 2 → 3 → 4 → 5 → 6 → **7 (браузер 1)** → **8 (браузер 2)** → **9 (браузер 3, якщо треба)** → 10. Пакетування: 1+5 (скрипти, без білду), 3+4 одна диспатч-задача.
 

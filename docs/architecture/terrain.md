@@ -1,6 +1,6 @@
 # Terrain painter
 
-Малярський редактор місцевості: матеріали малюються пензлем у масках, штампи розкидаються, WebGL2 композитить усе й запікає у WebP. Ядро (частина 1) живе в `feat/terrain-painter`; режими світу/локації/бою (частини 2–4) і асети (частина 5) монтують його через контракт нижче. Спека — `docs/superpowers/specs/2026-12-17-terrain-painter-design.md`, плани — `docs/superpowers/plans/2026-12-17-terrain-painter-*.md`.
+Малярський редактор місцевості: матеріали малюються пензлем у масках, штампи розкидаються, WebGL2 композитить усе й запікає у WebP. Ядро (частина 1) живе в `feat/terrain-painter`; режими світу/локації/бою (частини 2–4) і асети (частина 5) монтують його через контракт нижче. Спека — `docs/archive/superpowers/2026-12-17-terrain-painter-design.md`, плани — `docs/archive/superpowers/2026-12-17-terrain-painter-*.md`.
 
 ## Формат сцени
 
@@ -79,7 +79,7 @@
 
 ## Оболонка редактора (план A, `feat/terrain-painter`)
 
-Спека — `docs/superpowers/specs/2026-12-18-terrain-rework-design.md` (частина A), аудит — `2026-12-18-terrain-rework-audit.md`, план — `docs/superpowers/plans/2026-12-18-terrain-rework-a-shell.md`.
+Спека — `docs/archive/superpowers/2026-12-18-terrain-rework-design.md` (частина A), аудит — `2026-12-18-terrain-rework-audit.md`, план — `docs/archive/superpowers/2026-12-18-terrain-rework-a-shell.md`.
 
 - **Viewport** (`lib/utils/terrain/viewport.ts`, чисті функції `fitViewport`/`zoomAt`/`panBy`/`clampViewport`/`toScene`/`zoomLimits`; хук `useTerrainViewport`): `zoom` = backing-пікселі полотна на одиницю сцени (та сама одиниця, що `TerrainView.zoom`), тож рендерер, оверлей і курсор рахують від одного числа. Межі: min = `min(fit, dpr) * 0.5`, max = `4 * dpr`; backing обмежений `MAX_BACKING_PX = 3072` (cap множить dpr). Pan — середня кнопка або Space+ЛКМ, **не** під час активного штриха (`strokeActive`); `clampViewport` тримає центр сцени в межах полотна. Поки користувач не зумив, зміна розміру/dpr перераховує fit; після зуму — зберігає центр. Клавіші `0` (fit) і `1` (1:1) живуть у редакторі, не в хуку. Колесо — нативний `passive: false` листенер.
 - **`TerrainCanvas`** (`components/terrain/editor/`): суцільний фон, pointer-події (`down/move/up/hover`), `BrushCursor`, `ZoomControls`. **Оверлей режиму** — той самий вузол у боксі розміру сцени з CSS `transform: translate(-view*cssScale) scale(cssScale)` (`cssScale = zoom / dpr`), тож `<svg viewBox>` у одиницях сцени збігається з полотном при будь-якому pan/zoom.
@@ -184,7 +184,7 @@ Painted world stamps are graded in the stamp shader (desaturate, pull toward the
 
 ## Світ: вигляд атласу (план B2)
 
-Референс — `ref-world-atlas.png`; спека `docs/superpowers/specs/2026-12-18-terrain-atlas-look-design.md`. Числа лише в `lib/constants/terrain/atlas.ts` (`atlasDefines()` вставляє їх у GLSL), палітра **лише світла**; кольори моря — зафіксовані (не змінювати).
+Референс — `ref-world-atlas.png`; спека `docs/archive/superpowers/2026-12-18-terrain-atlas-look-design.md`. Числа лише в `lib/constants/terrain/atlas.ts` (`atlasDefines()` вставляє їх у GLSL), палітра **лише світла**; кольори моря — зафіксовані (не змінювати).
 
 - **Канали й маски:** `WORLD_CHANNELS` = 29 каналів у 8 масках (до 25 додано `hills` і `cloud`, далі `necrotic` і `cave`); старі шари з 11/16/21/25/27 каналів читаються на місці (`LEGACY_WORLD_CHANNEL_COUNTS`, `padWorldMasks` добиває 8-му маску). Ліміти схеми світу: 32 матеріали / 8 масок.
 - **Одиниці:** розміри штампів, пензлів і візерунків — частка довгої грані сцени / `uPxScale`, а не пікселі екрана; кадр і запікання дають однаковий результат.
@@ -199,7 +199,7 @@ Painted world stamps are graded in the stamp shader (desaturate, pull toward the
 
 ## Світ: вигляд Inkarnate (B3)
 
-Референс — `ref-inkarnate-arturia.webp`; спека `docs/superpowers/specs/2026-12-19-terrain-look-inkarnate-design.md`, план `docs/superpowers/plans/2026-12-19-terrain-b3-inkarnate.md`. Лише для `stampLook: 'painted'` (схема, бій, локація не змінені). Числа — `lib/constants/terrain/atlas.ts`; регіон «крон» B2 (`ATLAS_CANOPY`, `FOREST_EDGE`, `canopy-glsl.ts`, `ATLAS_MASSIF`) прибрано повністю.
+Референс — `ref-inkarnate-arturia.webp`; спека `docs/archive/superpowers/2026-12-19-terrain-look-inkarnate-design.md`, план `docs/archive/superpowers/2026-12-19-terrain-b3-inkarnate.md`. Лише для `stampLook: 'painted'` (схема, бій, локація не змінені). Числа — `lib/constants/terrain/atlas.ts`; регіон «крон» B2 (`ATLAS_CANOPY`, `FOREST_EDGE`, `canopy-glsl.ts`, `ATLAS_MASSIF`) прибрано повністю.
 
 - **Килими штампів:** ліс, гори, пагорби й фон біомів — щільні килими окремих штампів у painter's order, а не окремі дерева/хребти. Ядро — чиста `carpetScatter` (`lib/utils/terrain/world/carpet.ts`): гекс-сітка з клітинкою за `ATLAS_CARPET.overlap*`, прийняття за розмитим полем (`lo/hi`), розмір від краю до ядра, кластери на краю (`clusterK`), детермінований RNG за `(gx, gy, salt, seed)`. Розмір килима ділиться на `√worldScale`; `carpetBudget` піднімає клітинку, щоб не перевищити `maxStamps` (30 000).
 - **Набори за біомом:** `carpet-sets.ts` (`CARPET_SETS`, `pickCarpetCategory`, `CARPET_CATEGORIES`); ваги й щільності — `ATLAS_CARPET.sets`. Відсутня категорія каталогу → ланцюг запасних (`pine-snow`→`pine`, `jungle-tree`→`palm`→`tree`, `wm-*` двійник) → `null`; `tree-top`/`bush-top` килим не повертає. Нові категорії — лише через `has(catalog, cat)`.
@@ -214,7 +214,7 @@ Painted world stamps are graded in the stamp shader (desaturate, pull toward the
 
 ## Світ: тон `bright` і Асхан
 
-Референс — `terrain-src/audit-2026-12-18/ref-ashan.webp`; спека `docs/superpowers/specs/2026-12-20-ashan-repaint-design.md`, план `docs/superpowers/plans/2026-12-20-ashan-repaint.md`. Лише для `stampLook: 'painted'`; тон `inkarnate` лишається байт-у-байт (пін — `fixtures/atlas-defines-inkarnate.txt`, нові рядки лише дописуються в хвіст defines).
+Референс — `terrain-src/audit-2026-12-18/ref-ashan.webp`; спека `docs/archive/superpowers/2026-12-20-ashan-repaint-design.md`, план `docs/archive/superpowers/2026-12-20-ashan-repaint.md`. Лише для `stampLook: 'painted'`; тон `inkarnate` лишається байт-у-байт (пін — `fixtures/atlas-defines-inkarnate.txt`, нові рядки лише дописуються в хвіст defines).
 
 - **Тон на карті:** `atlasTone` (`'inkarnate'` типово | `'bright'`) у сцені світу; перемикач у редакторі. Рендерер, запікання й шар анімації беруть тон зі сцени.
 - **Числа:** `ATLAS_TONES[tone]` (`lib/constants/terrain/atlas.ts`) — перевизначення поверх базових констант; `atlasTable(tone)` — CPU-копія (для масок і `STAMP_TINTS`), `atlasDefines(tone)` — вставка в GLSL, `toneShader(src, tone)` — підстановка. Програма кешується за тоном (`tone-program.ts`), а не одна на всіх.

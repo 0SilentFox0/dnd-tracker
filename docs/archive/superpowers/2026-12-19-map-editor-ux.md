@@ -1,6 +1,6 @@
 # План: редактор карт — нова IA і візуальні пікери
 
-Спека: `docs/superpowers/specs/2026-12-19-map-editor-ux-design.md`. Макет: `docs/research/map-editor-ux/mockup.html`.
+Спека: `docs/archive/superpowers/2026-12-19-map-editor-ux-design.md`. Макет: `docs/research/map-editor-ux/mockup.html`.
 Виконавці — Sonnet, по 2–3 задачі на диспатч; одне фінальне ревʼю Opus. Тести — лише `pnpm test:related <файли>` під час роботи, повний `pnpm test:run` один раз наприкінці. Лінт — `pnpm exec eslint --fix <файли>`.
 
 ## Передумови і конфлікти

@@ -8,7 +8,7 @@
 
 **Tech Stack:** Next.js 16, React 19, TS strict, WebGL2 (`gl.ts`: `createProgram`/`createTexture`/`uploadImage`/`bindUnit`), Vitest (happy-dom для компонентів), next-intl.
 
-**Spec:** `docs/superpowers/specs/2026-12-18-terrain-rework-design.md` (частина B). Еталон: `/Users/silentfox/Work/terrain-src/world-proto/index.html` (рядки: `FS` 45–117, `FXS` 140–162, `makeSprites` 178–209, `rebuildStamps`/`drawStamps` 211–224, `dab` 231–234, рух пензля 239–240, генератор 250–261, віньєтка 37). Архітектура: `docs/architecture/terrain.md`.
+**Spec:** `docs/archive/superpowers/2026-12-18-terrain-rework-design.md` (частина B). Еталон: `/Users/silentfox/Work/terrain-src/world-proto/index.html` (рядки: `FS` 45–117, `FXS` 140–162, `makeSprites` 178–209, `rebuildStamps`/`drawStamps` 211–224, `dab` 231–234, рух пензля 239–240, генератор 250–261, віньєтка 37). Архітектура: `docs/architecture/terrain.md`.
 
 ## Global Constraints
 

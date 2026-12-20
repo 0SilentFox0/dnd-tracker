@@ -1,6 +1,6 @@
 # Terrain painter — плани по частинах
 
-Spec: `docs/superpowers/specs/2026-12-17-terrain-painter-design.md` (нотатки — `…-design-notes.md`, прототипи — `docs/research/terrain-painter-spike/`).
+Spec: `docs/archive/superpowers/2026-12-17-terrain-painter-design.md` (нотатки — `…-design-notes.md`, прототипи — `docs/research/terrain-painter-spike/`).
 
 | # | План | Гілка / worktree | Старт | Злиття |
 |---|---|---|---|---|

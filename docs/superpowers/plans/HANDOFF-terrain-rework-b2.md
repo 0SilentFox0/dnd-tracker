@@ -18,7 +18,7 @@
 
 «Максимально реалістичний вигляд», якість на першому місці (фіча реального продукту), малювання легке й нативне. Референси: `/Users/silentfox/Work/terrain-src/audit-2026-12-18/ref-world-atlas.png` (світ), `ref-island-editor.png` (поселення). Поселення — два вигляди: схематичний згори (прототип) і мальований (ізо/косий). Задача 9 і фінальне рев'ю B відкладені до B2 (не закривати те, що переробляється).
 
-Дизайн робить Opus-агент: `docs/superpowers/specs/2026-12-18-terrain-atlas-look-design.md`, план `docs/superpowers/plans/2026-12-18-terrain-rework-b2-atlas.md`, оновлений план C, `REQUEST-settlement-sprites.md`. Якщо файлів ще немає в `git log` — агент не завершився; перезапустити з тим самим брифом (див. ledger B, запис «quality pivot»).
+Дизайн робить Opus-агент: `docs/archive/superpowers/2026-12-18-terrain-atlas-look-design.md`, план `docs/archive/superpowers/2026-12-18-terrain-rework-b2-atlas.md`, оновлений план C, `REQUEST-settlement-sprites.md`. Якщо файлів ще немає в `git log` — агент не завершився; перезапустити з тим самим брифом (див. ledger B, запис «quality pivot»).
 
 ## Далі (по порядку)
 
@@ -86,7 +86,7 @@
 ## Стан 2026-12-19 (ранок) — B3 Inkarnate у роботі
 
 - I4 перевірка гравцем — PASS (`player-check-report.md` у ledger): D перезбережено (v4), шар анімації гравця живий, берег рухається, глибоке море спокійне, запечене = редактор, без помилок. На D немає ефектів — їх не перевірено.
-- Власник обрав напрям **(b) Inkarnate** + **світле море** (`ATLAS_SEA_INKARNATE`), без сітки. Спека `docs/superpowers/specs/2026-12-19-terrain-look-inkarnate-design.md`, план `docs/superpowers/plans/2026-12-19-terrain-b3-inkarnate.md`.
+- Власник обрав напрям **(b) Inkarnate** + **світле море** (`ATLAS_SEA_INKARNATE`), без сітки. Спека `docs/archive/superpowers/2026-12-19-terrain-look-inkarnate-design.md`, план `docs/archive/superpowers/2026-12-19-terrain-b3-inkarnate.md`.
 - B3 T1–T6 + T8 закомічено (`9e962856f..2e95c3624`). **T7 (браузерний цикл 1)** перервано власником на 3-му білді: кропи раундів 1–2 — `steps/B3-L1-{1,2}-*`; незакомічений тюнінг раунду 3 (світліша трава/dry, тонший пляж) лежить у робочому дереві `lib/constants/terrain/atlas.ts` і копією в ledger `b3-loop1-round3-uncommitted.diff`. Сервер :3000 зупинено, `.next` може бути недобудованим — почати з `pnpm build:local`.
 - Далі: T7 повторно (бриф `b3-loop1-brief.md`, власник логіниться DM aspizhav у вікні розширення) → T9 (цикл 2) → T10 → задача «ґрунти рас» → перемалювання Асхана (критерій вище).
 - Етап C паралельно — `HANDOFF-terrain-c-next.md` (worktree `../dnd-tracker-c`, порт 3100).
@@ -102,7 +102,7 @@
 - Ґрунти рас: степ (`PAL_STEPPE`) `289fe9152`; нова маска `biomeD` з `necrotic`/`cave` `8eba97461`; тінт штампів `b25c13aff`; цикл 3 у браузері (ґрунти, менші пагорби генератора) `b00d003c1`.
 - Рев'ю Opus B3 (`b3-review.md`): 0 Critical / 4 Important / 11 Minor → хвиля виправлень `d7cf21b53..415e23586` (спільний blur-memo: розсип 520–590 → ~390 мс; necrotic/cave лише в кольорі+мальованому; відступи сателітів; мертвий код; 3 eslint-disable прибрано). Смоук-білд — PASS без регресій (`b3-smoke-report.md`).
 - Відкрите: сніг V .626 (<.65), Vstd ґрунту .068 проти .099, ширина пляжу не міряється зі скриншотів, M6/M7 з рев'ю, ратчети `ToolButton` props-budget + uk scope-size ×4 — від незакоміченої роботи сесії штампів.
-- **Далі (нова сесія):** план `docs/superpowers/plans/2026-12-20-ashan-repaint.md` (спека `docs/superpowers/specs/2026-12-20-ashan-repaint-design.md`, коміт `8472f0542`): пер-картковий тон `bright`, бекап сцени Асхана, обриси з еталона, ґрунти рас, підписи; Task 1 → 10, subagent-driven. Після цього — повний `pnpm test:run` один раз і етап C.
+- **Далі (нова сесія):** план `docs/archive/superpowers/2026-12-20-ashan-repaint.md` (спека `docs/archive/superpowers/2026-12-20-ashan-repaint-design.md`, коміт `8472f0542`): пер-картковий тон `bright`, бекап сцени Асхана, обриси з еталона, ґрунти рас, підписи; Task 1 → 10, subagent-driven. Після цього — повний `pnpm test:run` один раз і етап C.
 
 ## Стан 2026-12-19 (ніч) — перемалювання Асхана (тон `bright`), документи
 

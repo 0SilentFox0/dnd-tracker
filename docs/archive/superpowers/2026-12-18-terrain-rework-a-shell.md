@@ -8,7 +8,7 @@
 
 **Tech Stack:** Next.js 16, React 19, TS strict, WebGL2 (наявний `createTerrainRenderer`), Vitest (happy-dom для компонентів), next-intl.
 
-**Spec:** `docs/superpowers/specs/2026-12-18-terrain-rework-design.md` (частина A), аудит `docs/superpowers/specs/2026-12-18-terrain-rework-audit.md`.
+**Spec:** `docs/archive/superpowers/2026-12-18-terrain-rework-design.md` (частина A), аудит `docs/archive/superpowers/2026-12-18-terrain-rework-audit.md`.
 
 ## Global Constraints
 
@@ -277,4 +277,4 @@ Decisions:
 - [ ] Final review (Opus) of the A diff; one fix wave; scoped re-review.
 - [ ] Docs: `docs/architecture/terrain.md` (viewport, `onHover`, key isolation, entry host, preview), `docs/STATUS.md`; note the `NODE_OPTIONS=--max-old-space-size=8192` build requirement in `.claude/rules/db-deploy.md`.
 - [ ] Final browser pass: the scenarios from the spec's «Перевірка A», screenshots in `steps/A9-*`.
-- [ ] Handoff for plan B (`docs/superpowers/plans/HANDOFF-terrain-rework-b.md`), new session.
+- [ ] Handoff for plan B (`docs/archive/superpowers/HANDOFF-terrain-rework-b.md`), new session.

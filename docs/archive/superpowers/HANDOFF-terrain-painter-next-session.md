@@ -5,7 +5,7 @@
 
 ## Що робити
 
-1. Прочитати `docs/superpowers/plans/2026-12-17-terrain-painter-README.md` і план частини 1 (`…-part1-core.md`); spec — `docs/superpowers/specs/2026-12-17-terrain-painter-design.md`.
+1. Прочитати `docs/archive/superpowers/2026-12-17-terrain-painter-README.md` і план частини 1 (`…-part1-core.md`); spec — `docs/archive/superpowers/2026-12-17-terrain-painter-design.md`.
 2. Запустити частину 1 (ядро) через superpowers:subagent-driven-development в основній папці на `feat/terrain-painter`.
 3. Паралельно **стежити за генерацією штампів** (нижче); коли вона завершиться — виконати частину 5 (`…-part5-assets.md`) у worktree `../dnd-tracker-terrain-assets`, Task 4 імпортує готовий результат замість нової генерації.
 4. Частини 2–4 — лише після злиття ядра, у власних worktree.
