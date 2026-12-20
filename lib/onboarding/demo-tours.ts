@@ -76,6 +76,7 @@ export const DEMO_TOURS: readonly DemoTourDefinition[] = [
     tour('dashboard', '', [
         step('dashboard', 'header', { route: '' }),
         step('dashboard', 'summary', { placement: 'left' }),
+        step('dashboard', 'session', { optional: true }),
         step('dashboard', 'party'),
         step('dashboard', 'quests', { placement: 'left' }),
         step('dashboard', 'dm-prep', { placement: 'left' }),

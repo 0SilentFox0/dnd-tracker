@@ -128,7 +128,9 @@ export function DashboardHero({
                             </Button>
                         ))}
                         {showSession && (
-                            <GameSessionButton campaignId={campaignId} />
+                            <span data-tour="dashboard.session" className="contents">
+                                <GameSessionButton campaignId={campaignId} />
+                            </span>
                         )}
                         {showPlayerCall && <PlayerCallButton campaignId={campaignId} />}
                     </div>
