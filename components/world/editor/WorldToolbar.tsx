@@ -165,6 +165,7 @@ export function WorldToolbar({
                         <ToolButton
                             label={t('settings')}
                             Icon={Settings2}
+                            tour="world.settings"
                             state={{ disabled: readOnly }}
                             onClick={onSettings}
                         />

@@ -76,7 +76,6 @@ export const DEMO_TOURS: readonly DemoTourDefinition[] = [
     tour('dashboard', '', [
         step('dashboard', 'header', { route: '' }),
         step('dashboard', 'summary', { placement: 'left' }),
-        step('dashboard', 'session', { optional: true }),
         step('dashboard', 'party'),
         step('dashboard', 'quests', { placement: 'left' }),
         step('dashboard', 'dm-prep', { placement: 'left' }),
@@ -112,7 +111,6 @@ export const DEMO_TOURS: readonly DemoTourDefinition[] = [
     tour('world', '/dm/world', [
         step('world', 'crumbs', { route: '/dm/world' }),
         step('world', 'map'),
-        step('world', 'paint', { optional: true, placement: 'left' }),
         step('world', 'marker'),
         step('world', 'bubble', {
             clickFromTarget: 'world.marker',
@@ -126,6 +124,11 @@ export const DEMO_TOURS: readonly DemoTourDefinition[] = [
         step('world', 'places', { optional: true, placement: 'bottom' }),
         step('world', 'travel', { optional: true, placement: 'left' }),
         step('world', 'zoom', { placement: 'top' }),
+        step('world', 'paint', {
+            clickFromTarget: 'world.settings',
+            optional: true,
+            placement: 'left',
+        }),
     ]),
     tour('music', '/dm/music', [
         step('music', 'library', { route: '/dm/music' }),
