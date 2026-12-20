@@ -25,6 +25,7 @@ const cloudAt = (set: ReturnType<typeof worldMaskSet>, x: number, y: number): nu
 };
 
 describe('autoClouds', () => {
+    // Measured alone: 3.6 s; the 5 s default fails once CPU is shared.
     it('banks the north edge and leaves the south clear', () => {
         const set = worldMaskSet({ w: W, h: H });
 
@@ -33,7 +34,7 @@ describe('autoClouds', () => {
         for (let x = 0; x < set.w; x += 10) expect(cloudAt(set, x, 0)).toBeGreaterThan(0);
 
         for (let y = Math.ceil(set.h * 0.2); y < set.h; y++) for (let x = 0; x < set.w; x++) expect(cloudAt(set, x, y)).toBe(0);
-    });
+    }, 20000);
 
     it('puffs over a peak above 0.9', () => {
         const set = worldMaskSet({ w: W, h: H });
