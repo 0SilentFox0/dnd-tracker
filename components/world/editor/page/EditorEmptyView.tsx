@@ -10,11 +10,17 @@ import { Button } from '@/components/ui/button';
 export function EditorEmptyView({
     campaignName,
     onCreate,
+    onPaint,
+    onGenerate,
 }: {
     campaignName: string;
     onCreate: () => void;
+    onPaint: () => void;
+    onGenerate: () => void;
 }) {
     const t = useTranslations('world');
+
+    const te = useTranslations('terrain.world.entry');
 
     return (
         <>
@@ -24,7 +30,15 @@ export function EditorEmptyView({
                 title={t('editor.emptyTitle')}
                 description={t('editor.emptyDescription')}
                 action={
-                    <Button onClick={onCreate}>{t('editor.upload')}</Button>
+                    <div className="flex flex-wrap justify-center gap-2">
+                        <Button onClick={onCreate}>{t('editor.upload')}</Button>
+                        <Button variant="outline" onClick={onPaint}>
+                            {te('paint')}
+                        </Button>
+                        <Button variant="outline" onClick={onGenerate}>
+                            {te('generate')}
+                        </Button>
+                    </div>
                 }
             />
         </>

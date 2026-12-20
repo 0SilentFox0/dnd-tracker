@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 import { QueryState } from '@/components/common/states';
 import { HudPage } from '@/components/hud/page';
@@ -12,7 +13,10 @@ import { EditorFrame } from '@/components/world/editor/page/EditorFrame';
 import type { EditorPage } from '@/components/world/editor/page/types';
 import { WorldEditorContext } from '@/components/world/editor/WorldEditorContext';
 import { DESKTOP_QUERY, useMediaQuery } from '@/lib/hooks/common';
-import { TerrainEntryHostProvider } from '@/lib/hooks/terrain-location';
+import {
+    TerrainEntryHostProvider,
+    useTerrainEntryHost,
+} from '@/lib/hooks/terrain-location';
 import {
     useHeroSelection,
     useTrailView,
@@ -21,6 +25,48 @@ import {
     useWorldTrail,
     useWorldTravel,
 } from '@/lib/hooks/world';
+
+function WorldEmptyView({
+    campaignId,
+    campaignName,
+    onCreate,
+    openMap,
+}: {
+    campaignId: string;
+    campaignName: string;
+    onCreate: () => void;
+    openMap: (mapId: string) => void;
+}) {
+    const host = useTerrainEntryHost();
+
+    const t = useTranslations('world');
+
+    const name = t('newMap.title');
+
+    const start = (kind: 'paint' | 'generate') =>
+        host.start(
+            {
+                campaignId,
+                nested: false,
+                mode: 'world',
+                name,
+                defaultName: name,
+                onClosed: (id) => {
+                    if (id) openMap(id);
+                },
+            },
+            kind
+        );
+
+    return (
+        <EditorEmptyView
+            campaignName={campaignName}
+            onCreate={onCreate}
+            onPaint={() => start('paint')}
+            onGenerate={() => start('generate')}
+        />
+    );
+}
 
 export function WorldEditorPageClient({
     campaignId,
@@ -59,26 +105,36 @@ export function WorldEditorPageClient({
         travelPanel: { open: travelPanelOpen, set: setTravelPanelOpen },
     };
 
-    const emptyView = (
-        <EditorEmptyView
-            campaignName={campaignName}
-            onCreate={() => editor.dialogs.create.set(true)}
-        />
-    );
-
     return (
         <WorldEditorContext.Provider value={editor.ctx}>
             <TerrainEntryHostProvider>
                 <HudPage width="wide" className="world-game-page">
                     <OnboardingHint id="dm.world" />
-                    <QueryState query={maps} empty={emptyView}>
+                    <QueryState
+                        query={maps}
+                        empty={
+                            <WorldEmptyView
+                                campaignId={campaignId}
+                                campaignName={campaignName}
+                                onCreate={() => editor.dialogs.create.set(true)}
+                                openMap={editor.ctx.openMap}
+                            />
+                        }
+                    >
                         {() =>
                             mapId ? (
                                 <QueryState query={detail}>
                                     {(d) => <EditorFrame page={page} d={d} />}
                                 </QueryState>
                             ) : (
-                                emptyView
+                                <WorldEmptyView
+                                    campaignId={campaignId}
+                                    campaignName={campaignName}
+                                    onCreate={() =>
+                                        editor.dialogs.create.set(true)
+                                    }
+                                    openMap={editor.ctx.openMap}
+                                />
                             )
                         }
                     </QueryState>
