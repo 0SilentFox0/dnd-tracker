@@ -1,4 +1,8 @@
 {
+  "2026-12-20-world-land-objects": {
+    "title": "Castles, yurts and a sandstorm on the world map",
+    "body": "In the world map editor the Land objects tool places faction castles and orc yurts; pick how an object looks in the Look row. The new Sandstorm (Weather tool) swirls over deserts, and weather effects now also show in the Muted tone."
+  },
   "2026-12-19-battle-terrain-stamps": {
     "title": "Terrain stamps and water in the battle editor",
     "body": "The art stamp palette now has the colour terrain stamps: boulders, logs, camps, settlement props and, under Big decor, castles, towers, mountains and ruins scaled several cells wide. A new Water tab collects water textures and water stamps (reefs, ships, reeds)."
@@ -17,11 +21,7 @@
   },
   "2026-12-18-terrain-world": {
     "title": "Paint or generate a world map",
-    "body": "In the world map editor, press Paint or Generate: draw land, rivers, roads and labels with brushes, or roll a random world with its own seed. Players see the baked picture with animated water."
-  },
-  "2026-12-17-terrain-battle": {
-    "title": "Painted battle maps",
-    "body": "Paint terrain with smooth masks in the map editor; walls, difficult ground, lava and deep water follow from the paint. Old art maps convert on first open, and the generator builds varied maps."
+    "body": "In the world map editor, press Paint or Generate: draw land, rivers, roads and labels with brushes, place land objects and weather, or roll a random world with its own seed. Players see the baked picture with animated water."
   },
   "2026-12-18-campaign-call": {
     "title": "Voice call during a session",

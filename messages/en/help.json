@@ -631,30 +631,6 @@
       }
     }
   },
-  "dm-terrain-battle": {
-    "title": "Painted battle maps",
-    "summary": "Paint terrain with masks; walls, doors, difficult ground and hazards follow from what you paint.",
-    "sections": {
-      "s0": {
-        "heading": "What it is",
-        "b0": "In the map editor, open the Art panel and choose \"Edit with masks\". Surfaces are painted as smooth regions instead of single cells, and the battle mechanics are derived from them when you save."
-      },
-      "s1": {
-        "heading": "What the paint does",
-        "b0": "A material that covers more than half of a cell decides that cell's rules:",
-        "b1": {
-          "i0": "Deep water and chasms block movement; mud, shallow water and rubble are difficult ground.",
-          "i1": "Lava hurts whoever stands in it; tall grass and fog hide what is inside.",
-          "i2": "The cell tool overrides a single cell: pick a material, \"No mechanics\", or hand the cell back to the masks."
-        }
-      },
-      "s2": {
-        "heading": "Old maps and the generator",
-        "b0": "A map made with the old art editor is converted the first time you open it with masks; nothing changes until you save.",
-        "b1": "The generator now builds painted maps with noisy region edges. Each seed gives a different mix of terrain, and a map that cannot be crossed is rebuilt automatically."
-      }
-    }
-  },
   "dm-world-terrain": {
     "title": "Painting a world map",
     "summary": "The terrain editor: brushes, rivers, roads, labels and the world generator.",
@@ -669,7 +645,9 @@
           "i0": "Material brush (B): paint land, forests, deserts and seas; the eraser clears a layer.",
           "i1": "River (R): drag from the source to the sea, the river widens towards the mouth.",
           "i2": "Road (D) and Label (T): draw a road, click to add a name.",
-          "i3": "Effect (F): paint a blizzard zone; stamps scatter trees and mountains."
+          "i3": "Land objects (S): forests, mountains, faction castles and orc yurts; pick how an object looks in the Look row.",
+          "i4": "Weather (F): paint an effect zone: blizzard, fog, storm, a sandstorm over deserts and more; effects also show in the Muted tone.",
+          "i5": "Map style (Y): look of forests and mountains, palette and tone; on narrow screens the panel slides in."
         }
       },
       "s2": {

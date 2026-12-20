@@ -111,6 +111,7 @@ export const DEMO_TOURS: readonly DemoTourDefinition[] = [
     tour('world', '/dm/world', [
         step('world', 'crumbs', { route: '/dm/world' }),
         step('world', 'map'),
+        step('world', 'paint', { optional: true, placement: 'left' }),
         step('world', 'marker'),
         step('world', 'bubble', {
             clickFromTarget: 'world.marker',

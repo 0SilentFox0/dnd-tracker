@@ -156,6 +156,10 @@
         "title": "Map",
         "description": "Regions are labelled, points are places. Drag the map with the mouse, the wheel zooms."
       },
+      "paint": {
+        "title": "Painting the map",
+        "description": "The Paint and Generate buttons open the terrain editor: brushes, rivers, roads, Land objects (castles and yurts with a choice of look), Map style (Y) and weather including a sandstorm. Don't save in the demo unless you want to replace the map image."
+      },
       "marker": {
         "title": "Marker",
         "description": "Clicking a marker opens a small card with its name and description."

@@ -153,7 +153,7 @@ function MapForm({ detail }: { detail: WorldMapDetail }) {
                     inputRef={fileInput}
                     onFile={(file) => void m.replaceImage(file)}
                 />
-                <div className="mt-2 flex gap-2">
+                <div className="mt-2 flex gap-2" data-tour="world.paint">
                     <Button
                         type="button"
                         variant="outline"
