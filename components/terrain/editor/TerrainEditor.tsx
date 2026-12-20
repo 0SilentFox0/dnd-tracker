@@ -1,10 +1,6 @@
 'use client';
 
-import {
-    useEffect,
-    useRef,
-    useState,
-} from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
 import { Palette, Save, X } from 'lucide-react';
@@ -38,11 +34,7 @@ import {
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { cellCoverage } from '@/lib/utils/terrain/mask/coverage';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
-import type {
-    TerrainMode,
-    TerrainOwnerRef,
-    TerrainScene,
-} from '@/types/terrain';
+import type { TerrainMode, TerrainOwnerRef, TerrainScene } from '@/types/terrain';
 
 export type { TerrainEditorMount, TerrainSaveContext } from './mount';
 
