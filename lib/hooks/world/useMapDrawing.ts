@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { useEscape } from '@/lib/hooks/common';
+import { useEscape, useSuppressSingleKeys } from '@/lib/hooks/common';
 import { isTerrainEditorOpen } from '@/lib/utils/terrain/editor-open';
 import { closePolygon } from '@/lib/utils/world/geometry';
 import { isTyping } from '@/lib/utils/world/is-typing';
@@ -55,6 +55,8 @@ export function useMapDrawing(
     enabled = true,
     allowed: readonly WorldTool[] = MODE_TOOLS.build
 ) {
+    useSuppressSingleKeys();
+
     const [tool, setToolState] = useState<WorldTool>('select');
 
     const [pinned, setPinned] = useState(false);

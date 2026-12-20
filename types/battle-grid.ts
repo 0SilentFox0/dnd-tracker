@@ -82,6 +82,8 @@ export interface MazeConfig {
     shape?: MazeShape;
     look?: MapLook;
     walls: string[];
+    /** hero start-zone cell keys; absent = the map edge */
+    starts?: string[];
     exit: GridPoint | null;
     difficulty: MazeDifficulty;
     teleports: [GridPoint, GridPoint][];

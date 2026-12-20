@@ -247,6 +247,7 @@
   --maze-arch-edge: #9b948a;
   --maze-rune: #9fd8ff;
   --maze-fog: rgba(170, 176, 186, 0.55);
+  --maze-start: rgba(159, 216, 255, 0.16);
   --maze-edit-hover: rgba(242, 193, 78, 0.35);
   --maze-edit-pending: rgba(242, 193, 78, 0.55);
   --maze-picked-fill: rgba(168, 120, 255, 0.35);
@@ -256,6 +257,7 @@
 .maze-wall { fill: var(--maze-wall); stroke: var(--maze-wall-edge); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
 .maze-frame { fill: none; stroke: var(--maze-wall); }
 .maze-fog { fill: var(--maze-fog); }
+.maze-start { fill: var(--maze-start); }
 .maze-seen { fill: rgba(255, 244, 214, 0.16); }
 .maze-teleport { stroke: var(--maze-rune); filter: drop-shadow(0 0 4px var(--maze-rune)); }
 .maze-teleport .maze-teleport-ring { stroke: var(--maze-arch-stone); stroke-opacity: 0.9; }

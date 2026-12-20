@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { CanvasEditor } from '../CanvasEditor';
 
+import { useCallMuteHotkey } from '@/lib/hooks/call';
 import { useDeckEditorKeys, useLayerEditing } from '@/lib/hooks/show';
 import type { Slide } from '@/types/show';
 
@@ -160,5 +161,30 @@ describe('CanvasEditor', () => {
         fireEvent.click(screen.getByText('zone'));
 
         expect(screen.getAllByRole('toolbar')).toHaveLength(2);
+    });
+
+    it('M does not toggle the call mic while the editor is open', () => {
+        const toggle = vi.fn();
+
+        function Harness({ open }: { open: boolean }) {
+            const edit = useLayerEditing({
+                editor: { dispatch: vi.fn(), epoch: 0 },
+                slide,
+                notify: vi.fn(),
+            });
+
+            useCallMuteHotkey(true, toggle);
+
+            return open ? <CanvasEditor slide={slide} edit={edit} /> : null;
+        }
+
+        const { rerender } = render(<Harness open />);
+
+        fireEvent.keyDown(window, { code: 'KeyM' });
+        expect(toggle).not.toHaveBeenCalled();
+
+        rerender(<Harness open={false} />);
+        fireEvent.keyDown(window, { code: 'KeyM' });
+        expect(toggle).toHaveBeenCalledOnce();
     });
 });

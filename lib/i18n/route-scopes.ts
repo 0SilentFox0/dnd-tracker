@@ -19,10 +19,11 @@ export const CAMPAIGN_BASE = [
     'onboarding',
     'soundboard',
     'abilities',
+    'call',
 ] as const satisfies readonly Namespace[];
 
 /** uk gzip budget (KB) of the base alone; routes and system packs have their own */
-export const CAMPAIGN_BASE_LIMIT_KB = 18.7;
+export const CAMPAIGN_BASE_LIMIT_KB = 19.3;
 
 export const PACKS = {
     campaigns: ['campaigns'],
@@ -88,6 +89,8 @@ export const PACKS = {
     units: ['units'],
     reference: ['reference'],
     scenarioTexts: ['scenario'],
+    session: ['session'],
+    rest: ['rest'],
 } as const satisfies Record<PackKey, readonly Namespace[]>;
 
 const EDITOR = ['abilityDisplay', 'abilityEditor', 'characterSheet'] as const;
@@ -157,7 +160,7 @@ const SYSTEM_EDIT = [...EDITOR, 'contentTransfer'] as const;
 export const ROUTE_SCOPES = {
     list: ['campaigns'],
     new: ['campaigns'],
-    '[id]': ['dashboard', 'rules'],
+    '[id]': ['dashboard', 'rules', 'session'],
     '[id]/character': ['characterSheet', 'abilityDisplay', 'rules'],
     '[id]/character/draft': ['characterSheet', 'contentLibrary'],
     '[id]/character/new': ['characterSheet', 'contentLibrary'],
@@ -229,6 +232,7 @@ export const ROUTE_SCOPES = {
     '[id]/dm/scenario': [...STORY_DASHBOARD, 'ai'],
     '[id]/dm/graph': STORY_DASHBOARD,
     '[id]/dm/show': [...STORY, 'showEditor'],
+    '[id]/dm/sessions/[sessionId]': ['session', 'rest'],
     '[id]/dm/world': [
         ...STORY,
         'worldLocation',

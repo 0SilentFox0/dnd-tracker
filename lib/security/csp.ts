@@ -26,13 +26,35 @@ function mediaOrigin(): string {
     }
 }
 
+export function callOrigins(raw = process.env.LIVEKIT_URL): string {
+    try {
+        if (!raw) return '';
+
+        const url = new URL(raw);
+
+        const secure = url.protocol === 'wss:' || url.protocol === 'https:';
+
+        const ws = secure ? 'wss' : 'ws';
+
+        const http = secure ? 'https' : 'http';
+
+        const cloud = url.hostname.endsWith('.livekit.cloud')
+            ? ' https://*.livekit.cloud wss://*.livekit.cloud'
+            : '';
+
+        return ` ${http}://${url.host} ${ws}://${url.host}${cloud}`;
+    } catch {
+        return '';
+    }
+}
+
 const RESOURCES = [
     "default-src 'self'",
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
     "media-src 'self' blob: https:",
     "font-src 'self' data:",
-    `connect-src 'self' https://*.supabase.co wss://*.supabase.co${mediaOrigin()} https://*.pusher.com wss://*.pusher.com`,
+    `connect-src 'self' https://*.supabase.co wss://*.supabase.co${mediaOrigin()} https://*.pusher.com wss://*.pusher.com${callOrigins()}`,
     "frame-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",

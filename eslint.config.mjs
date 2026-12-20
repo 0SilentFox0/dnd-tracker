@@ -785,6 +785,7 @@ const eslintConfig = defineConfig([
                                 '!@/lib/hooks/battle-maps/useMapGenerator',
                                 '!@/lib/hooks/battle-maps/useEditorGenerator',
                                 '!@/lib/hooks/battle-maps/useGeneratorSetup',
+                                '!@/lib/hooks/call/room',
                                 '!@/lib/hooks/show/live',
                                 '@/lib/hooks/show/live/*',
                                 '!@/lib/hooks/show/live/useLayerExits',

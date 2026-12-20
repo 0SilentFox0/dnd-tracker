@@ -14,6 +14,17 @@ The first mode: pure geometry/vision/generator, server wake-up in `afterMutation
 
 **Підміна (illusion swap):** `MazeConfig.illusionSwap.pairs` — пари героїв, які бачать один одного ворогами під масками (`aSees`/`bSees`). Операція ДМ `op:"illusion"` замінює весь список (порожній = «Повернути союзників»); `areHostile` повертає `true` для пари; `pruneIllusion` в `afterSettle` (після перемоги) знімає пару, коли хтось помер/покинув мапу або бій не ACTIVE (DM-подія); `onReset` очищає. Маска — клієнтська: `view.disguiseOf` + `maskMazeScene`/`maskMazeFxAction`/`maskBattleBy` (`illusion-mask.ts`); ДМ бачить справжні особи й позначку маски (`view.maskedIds`, `ParticipantRow`). Деталі межі — [battle.md](battle.md#підміна-в-лабіринті-ishostile).
 
+### Генерація лабіринту: різноманіття (`feat/maze-variety`)
+
+- **Алгоритм за сідом:** `pickAlgo` (`modes/maze/carve.ts`) вибирає з пулу `backtracker | prim | kruskal | hunt-and-kill | growing-tree` за вагами складності (easy — prim/kruskal, hard — backtracker/hunt-and-kill); `growing-tree` має власну частку «найновішої» клітинки з сіда. Спільний DSU — `dsu.ts`, відбір внутрішніх стін у формі — `innerWallKeys`.
+- **Цикли:** `LOOP_RANGE` — діапазон частки стін, що знімаються після ідеального лабіринту: easy 0.15–0.35, medium 0.04–0.14, hard 0–0.05; конкретна частка береться з сіда.
+- **Кімнати:** `rooms.ts` (`planRooms` → `carveRooms`) — 2–5 прямокутних кімнат (кількість і розмір за складністю), відкритих усередині, з 1–3 дверима; `repairConnectivity` повертає зв'язність. `MazeRoom` у конфіг не пишеться.
+- **Форми:** до `square/circle/diamond` додано `cross`, `ring`, `octagon` (`MAZE_SHAPES`, маска в `shape.ts`).
+- **Зона старту:** `MazeConfig.starts` — ключі клітинок внутрішньої зони (кімната, розширена прохідними клітинками до `MAZE_START_ZONE_CELLS`, щоб уміщалась уся партія). Лише для свіжої генерації (без виходу/позицій/стартів) з імовірністю `MAZE_INTERIOR_START_SHARE`. `isStartCell(grid, p)` = клітинка зони, а без `starts` — край (`isEdgeCell`); його читають розстановка, `mazePlacementError`, `scatterStarts`, `maze-ops`. Якщо зона повна (усі `starts` зайняті), герой може стати й поза нею; надлишок героїв `placeMazeParticipants`/`scatterStarts` добирають найближчими за шляхом клітинками (`nearestByPath`).
+- **Вихід будь-де:** `pickExit` обирає край або внутрішню клітинку (`MAZE_INTERIOR_EXIT_SHARE`), не в зоні старту й не ближче `MAZE_EXIT_MIN_DISTANCE` від неї (інакше послаблюється); на hard — найдальшу; на easy/medium внутрішній вихід частіше лягає в кімнату. Ручне задання виходу: будь-яка клітинка у формі, крім зони старту (`exitInStart`).
+- **Підсвітка зони:** `MazeFeaturesLayer` малює `starts`, доки `maze.moved` не стане `true` (до першого кроку).
+- **Перегенерація/тунель:** `reshuffleMaze` зберігає `starts` і відкриває зону (`openZone`); зміна форми (`maze-ops`) і `tunnelMutation` скидають `starts` (повертається край).
+
 ### Вигляд і форма (maze)
 
 - **Форма:** `MazeConfig.shape` (`MAZE_SHAPES` у `lib/constants/battle.ts`, маска — `modes/maze/shape.ts`); op `generate` приймає `shape`, а `blockedWithShape` переписує клітинки поза формою в `map.blocked` (старі клітинки форми знімаються, чужі `blocked` лишаються). `look` переживає перегенерацію.

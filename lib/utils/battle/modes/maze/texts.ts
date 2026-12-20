@@ -12,7 +12,7 @@ export const MAZE_TEXTS = {
     noReturnToStart: 'battleActions.maze.noReturnToStart',
     generationFailed: 'battleActions.maze.generationFailed',
     scatterNoRoom: 'battleActions.maze.scatterNoRoom',
-    exitOnEdge: 'battleActions.maze.exitOnEdge',
+    exitInStart: 'battleActions.maze.exitInStart',
     exitOnTeleport: 'battleActions.maze.exitOnTeleport',
     alreadyMoved: 'battleActions.maze.alreadyMoved',
     walledIn: 'battleActions.maze.walledIn',

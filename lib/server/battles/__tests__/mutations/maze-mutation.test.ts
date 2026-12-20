@@ -104,7 +104,7 @@ describe('DM maze route', () => {
         );
     });
 
-    it('generate: нові стіни, вихід на краю, герої на краях, вороги не прокидаються, dark зберігається', () => {
+    it('generate: нові стіни, вихід, герої на краях, вороги не прокидаються, dark зберігається', () => {
         const out = mazeMutation(ctx({ dark: true }), {
             op: 'generate',
             difficulty: 'hard',
@@ -117,13 +117,8 @@ describe('DM maze route', () => {
         expect(m.walls.length).toBeGreaterThan(0);
         expect(m.difficulty).toBe('hard');
         expect(m.dark).toBe(true);
-        expect(
-            m.exit &&
-                (m.exit.x === 0 ||
-                    m.exit.y === 0 ||
-                    m.exit.x === 7 ||
-                    m.exit.y === 7)
-        ).toBe(true);
+        expect(m.exit).not.toBeNull();
+        expect(m.starts).toBeUndefined();
         expect(out.participants[2].battleData.dormant).toBeUndefined();
     });
 
@@ -231,9 +226,9 @@ describe('DM maze route', () => {
                     op: 'generate',
                     difficulty: 'easy',
                     ...features,
-                    exit: { x: 3, y: 3 },
+                    exit: { x: 99, y: 3 },
                 }),
-            MAZE_TEXTS.exitOnEdge
+            MAZE_TEXTS.cellOutside
         );
         expectRejected(
             () =>
@@ -353,15 +348,19 @@ describe('DM maze route', () => {
         );
     });
 
-    it('exit: лише край; не замуровує', () => {
+    it('exit: не в зоні старту; не замуровує', () => {
         expect(
             mazeMutation(ctx(), { op: 'exit', cell: { x: 7, y: 3 } }).scene?.map
                 ?.maze?.exit
         ).toEqual({ x: 7, y: 3 });
 
         expectRejected(
-            () => mazeMutation(ctx(), { op: 'exit', cell: { x: 3, y: 3 } }),
-            MAZE_TEXTS.exitOnEdge
+            () =>
+                mazeMutation(ctx({ starts: ['3:3'] }), {
+                    op: 'exit',
+                    cell: { x: 3, y: 3 },
+                }),
+            MAZE_TEXTS.exitInStart
         );
     });
 

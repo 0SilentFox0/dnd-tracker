@@ -173,7 +173,7 @@
     "noReturnToStart": "You cannot return to the start in the maze",
     "generationFailed": "Could not generate the maze — try a lower difficulty or a larger map",
     "scatterNoRoom": "Not enough room to scatter",
-    "exitOnEdge": "The exit must be on the edge of the map",
+    "exitInStart": "The exit cannot be in the start zone",
     "exitOnTeleport": "The exit cannot be placed on a teleport",
     "alreadyMoved": "The maze has already been partly crossed — use \"Reshuffle\"",
     "walledIn": "These walls would wall a participant in — there would be no path to the exit",
@@ -192,7 +192,7 @@
       "outside": "The cell is outside the map",
       "exit": "Nobody can be placed on the exit",
       "taken": "The cell is occupied",
-      "edge": "Until the first step, heroes stand only on the edge of the maze"
+      "edge": "Until the first step, heroes stand only in the start zone"
     },
     "ops": {
       "generate": "The DM generated the maze",
@@ -203,7 +203,7 @@
       "illusionOn": "Illusion swap",
       "illusionOff": "Illusion lifted",
       "illusionAuto": "Illusion lifted: one of the heroes dropped out",
-      "scatterStarts": "The DM scattered the heroes along the edges"
+      "scatterStarts": "The DM scattered the heroes across the start zone"
     },
     "escaped": "{name} escaped from the maze",
     "spotted": "{hero} spotted {target}",

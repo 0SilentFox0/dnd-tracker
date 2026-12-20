@@ -1,3 +1,5 @@
+import { portraitLayout } from '../constants';
+
 import type { GridKind } from '@/types/battle-grid';
 
 export const tokenBoxStyle = (
@@ -32,3 +34,13 @@ export interface MapPlacement {
     dimmed?: boolean;
     hovered?: boolean;
 }
+
+export const tokenPortraitPx = (placement: MapPlacement, phone: boolean) =>
+    Math.max(
+        12,
+        Math.round(
+            placement.box.size *
+                placement.pxPerUnit *
+                portraitLayout(placement.cells ?? 1, phone).share
+        )
+    );

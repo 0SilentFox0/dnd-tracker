@@ -61,6 +61,8 @@ export const COMPARE_SECTIONS: readonly {
             { kind: 'limit', key: 'campaigns' },
             { kind: 'limit', key: 'players' },
             { kind: 'feature', key: 'customDice' },
+            { kind: 'feature', key: 'callVoice' },
+            { kind: 'feature', key: 'callVideo' },
         ],
     },
     {

@@ -14,10 +14,10 @@ const CORE_WHATS_NEW: WhatsNewEntry[] = [
         href: '/help/dm-world-terrain',
     },
     {
-        id: '2026-12-17-terrain-location',
-        date: '2026-12-17',
-        audience: 'dm',
-        href: '/help/dm-world-map',
+        id: '2026-12-18-campaign-call',
+        date: '2026-12-18',
+        audience: 'all',
+        href: '/help/campaign-call',
     },
     {
         id: '2026-12-18-terrain-world',
@@ -26,11 +26,24 @@ const CORE_WHATS_NEW: WhatsNewEntry[] = [
         href: '/help/dm-world-terrain',
     },
     {
+        id: '2026-12-17-terrain-location',
+        date: '2026-12-17',
+        audience: 'dm',
+        href: '/help/dm-world-map',
+    },
+    {
         id: '2026-12-17-terrain-battle',
         date: '2026-12-17',
         audience: 'dm',
         href: '/help/dm-terrain-battle',
     },
+    {
+        id: '2026-12-17-game-session',
+        date: '2026-12-17',
+        audience: 'dm',
+        href: '/help/dm-game-session',
+    },
+    { id: '2026-12-17-maze-variety', date: '2026-12-17', audience: 'dm' },
     { id: '2026-12-16-music-library', date: '2026-12-16', audience: 'dm' },
     {
         id: '2026-12-16-show-live',

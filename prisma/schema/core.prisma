@@ -27,6 +27,7 @@ model User {
   onboardingFlags     UserOnboardingFlag[]
   worldNotes          WorldNote[]
   worldTravelLog      WorldTravelLog[]
+  startedSessions     WorldSession[]       @relation("SessionStartedBy")
   playerNotifications PlayerNotification[]
   acquaintanceNotes   AcquaintanceNote[]
   soundLibraryItems   SoundLibraryItem[]
@@ -429,6 +430,7 @@ model InventoryLog {
 
   @@index([characterId, createdAt(sort: Desc)])
   @@index([campaignId])
+  @@index([campaignId, createdAt])
   @@map("inventory_log")
 }
 
@@ -445,6 +447,7 @@ model CharacterLog {
 
   @@index([characterId, createdAt(sort: Desc)])
   @@index([campaignId])
+  @@index([campaignId, createdAt])
   @@map("character_logs")
 }
 
@@ -1419,11 +1422,17 @@ model WorldSession {
   color       String
   startedAt   DateTime         @default(now())
   endedAt     DateTime?
+  summary     Json?
+  startState  Json?
+  endReason   String?
+  startedById String?
   createdAt   DateTime         @default(now())
   campaign    Campaign         @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  startedBy   User?            @relation("SessionStartedBy", fields: [startedById], references: [id], onDelete: SetNull)
   logs        WorldTravelLog[]
 
   @@index([campaignId, startedAt])
+  @@index([startedById])
   @@map("world_sessions")
 }
 

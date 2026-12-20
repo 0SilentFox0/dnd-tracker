@@ -148,6 +148,35 @@
       }
     }
   },
+  "dm-game-session": {
+    "title": "Game session",
+    "summary": "Start and end a session and read the automatic summary.",
+    "sections": {
+      "s0": {
+        "heading": "What it is",
+        "b0": "A game session marks one evening of play. While it is live, players see a pill on the dashboard and get a notice when it starts."
+      },
+      "s1": {
+        "heading": "Starting and ending",
+        "b0": "Start it from the dashboard button. Ending is manual, happens when you start another session, or after 15 minutes without activity.",
+        "b1": {
+          "i0": "Press the button again to end the session.",
+          "i1": "If you forget, it ends by itself after 15 idle minutes and is marked as ended automatically.",
+          "i2": "Starting a new session ends the previous one."
+        }
+      },
+      "s2": {
+        "heading": "The summary",
+        "b0": "Every ended session stores a summary built from what actually happened: battles, hero progress, loot, travel, quests and scenes.",
+        "b1": "The AI retelling is optional and needs an AI key on the Hero plan or higher. It uses only the summary and your campaign instructions, and running it again replaces the text."
+      },
+      "s3": {
+        "heading": "Voice call",
+        "b0": "A voice call is available during a live session and ends with it.",
+        "b1": "How the call works"
+      }
+    }
+  },
   "dm-scenario-show": {
     "title": "Scenario and show",
     "summary": "The campaign manuscript, slides for players and the curtain.",
@@ -652,6 +681,39 @@
       "s3": {
         "heading": "Saving",
         "b0": "Saving bakes the picture the players see. The map size proportions stay the same, so markers and zones do not move. Water is animated for everyone; if the device cannot do that, the still picture is shown."
+      }
+    }
+  },
+  "campaign-call": {
+    "title": "Campaign call",
+    "summary": "Talk with the party by voice (and camera on Legend) while a session is live.",
+    "sections": {
+      "s0": {
+        "heading": "What it is",
+        "b0": "A call exists only while a game session is live and ends with it. It stays connected when you move between the campaign pages, a battle and the show."
+      },
+      "s1": {
+        "heading": "Joining and leaving",
+        "b0": "The DM joins automatically when starting the session; players join from the notice or the phone button in the toolbar.",
+        "b1": {
+          "i0": "Press the phone tile to join; one microphone prompt appears.",
+          "i1": "Press M to mute or unmute (not while typing).",
+          "i2": "Leave from the tile menu. You also leave after 5 minutes alone or 30 minutes of silence.",
+          "i3": "On Legend, V shows or hides player cameras inside their battle tokens (only for you)."
+        }
+      },
+      "s2": {
+        "heading": "Where the call lives",
+        "b0": "The call adapts to the screen. Pick the mode in the tile menu: collapsed (a pill), speaker (one tile) or strip.",
+        "b1": {
+          "i0": "Battle: a block under the top buttons; H hides it with the rest of the interface.",
+          "i1": "Show: the DM sees it in the Call tab of the console, players under the top-left tools.",
+          "i2": "Phones show only the call button; tap it to open the participants."
+        }
+      },
+      "s3": {
+        "heading": "Plans",
+        "b0": "Voice calls need the DM to have the Hero plan or higher; cameras need Legend. Players do not need a plan of their own."
       }
     }
   }

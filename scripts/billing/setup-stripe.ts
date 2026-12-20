@@ -94,7 +94,20 @@ async function ensurePrice(
         })
     ).data[0];
 
-    if (existing && priceMatches(existing, amounts)) return existing;
+    const metadata = { planId: plan, interval };
+
+    if (existing && priceMatches(existing, amounts)) {
+        const tagged =
+            existing.metadata.planId === plan &&
+            existing.metadata.interval === interval;
+
+        return tagged
+            ? existing
+            : stripe.prices.update(existing.id, { metadata });
+    }
+
+    if (existing)
+        await stripe.prices.update(existing.id, { metadata });
 
     const created = await stripe.prices.create({
         product: product.id,
@@ -109,6 +122,7 @@ async function ensurePrice(
         ),
         recurring: { interval },
         lookup_key: lookupKey,
+        metadata,
         transfer_lookup_key: true,
     });
 

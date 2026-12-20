@@ -14,6 +14,7 @@ const empty: DmDashboardData = {
     battles: [],
     sourceUpdate: null,
     latestSession: null,
+    lastGameSession: null,
     party: [],
     worldMap: null,
 };
@@ -66,7 +67,8 @@ describe('DmPrepPanel', () => {
                     ],
                     sourceUpdate: null,
                     latestSession: null,
-                                    party: [],
+                    lastGameSession: null,
+                    party: [],
                     worldMap: null,
                 }}
             />

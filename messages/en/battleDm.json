@@ -145,11 +145,11 @@
     },
     "hints": {
       "walls": "Click or drag along the edges; the first edge decides whether to place or remove",
-      "exit": "Click an edge cell",
+      "exit": "Click a cell",
       "teleport": "Two cells make a pair; clicking a teleport removes the pair",
       "fog": "Clicking toggles fog in the cell",
       "placeUnit": "Click a cell for the unit",
-      "awaitingExit": "Click an edge cell for the new maze's exit"
+      "awaitingExit": "Click a cell for the new maze's exit"
     },
     "palette": "{hint} · Esc to exit",
     "toolbar": {
@@ -229,7 +229,10 @@
     "shapes": {
       "square": "Square",
       "circle": "Circle",
-      "diamond": "Diamond"
+      "diamond": "Diamond",
+      "cross": "Cross",
+      "ring": "Ring",
+      "octagon": "Octagon"
     }
   },
   "initiative": {

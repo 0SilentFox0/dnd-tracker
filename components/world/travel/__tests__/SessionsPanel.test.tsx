@@ -22,6 +22,7 @@ const session = (over: Partial<WorldSession> = {}): WorldSession => ({
     color: '#c0504d',
     startedAt: '2026-11-20T10:00:00.000Z',
     endedAt: null,
+    endReason: null,
     active: true,
     ...over,
 });
@@ -105,5 +106,23 @@ describe('SessionsPanel', () => {
                 end: true,
             })
         );
+    });
+
+    it('links ended sessions to the summary and labels automatic ends', async () => {
+        vi.mocked(api.getSessions).mockResolvedValue([
+            session({
+                id: 's2',
+                active: false,
+                endedAt: '2026-11-20T12:00:00.000Z',
+                endReason: 'idle',
+            }),
+        ]);
+
+        renderPanel();
+
+        const link = await screen.findByRole('link', { name: 'Похід' });
+
+        expect(link.getAttribute('href')).toBe('/campaigns/c1/dm/sessions/s2');
+        expect(screen.getByText('Завершено автоматично')).toBeTruthy();
     });
 });

@@ -27,6 +27,7 @@ const session = (id: string, active: boolean): WorldSession => ({
     color: '#fff',
     startedAt: '',
     endedAt: active ? null : '',
+    endReason: null,
     active,
 });
 

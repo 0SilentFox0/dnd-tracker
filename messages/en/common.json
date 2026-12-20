@@ -180,7 +180,8 @@
       "world": "World map",
       "show": "Show",
       "scenario": "Scenario",
-      "graph": "Graph"
+      "graph": "Graph",
+      "sessions": "Sessions"
     },
     "ids": {
       "campaigns": "Campaign",
@@ -189,7 +190,8 @@
       "units": "Unit",
       "spells": "Spell",
       "artifacts": "Artifact",
-      "sets": "Set"
+      "sets": "Set",
+      "sessions": "Session"
     },
     "notFound": "Page not found"
   },
@@ -298,5 +300,11 @@
     "title": "Upgrade your plan",
     "seePlans": "See plans",
     "close": "Close"
+  },
+  "sessionNotice": {
+    "started": "The game session has started",
+    "ended": "The game session has ended",
+    "live": "Session live",
+    "dismiss": "Hide"
   }
 }

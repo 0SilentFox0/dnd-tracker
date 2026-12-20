@@ -43,6 +43,9 @@ vi.mock('@/lib/server/feedback/sweep', () => ({
         .fn()
         .mockResolvedValue({ feedbackImagesDeleted: 8 }),
 }));
+vi.mock('@/lib/server/sessions/service', () => ({
+    endIdleSessions: vi.fn().mockResolvedValue(2),
+}));
 vi.mock('@/lib/server/demo', () => ({
     cleanupStaleDemoCopies: cleanupDemoCopies,
 }));
@@ -83,6 +86,7 @@ describe('assistant cleanup cron route', () => {
             unitProfileFilesDeleted: 4,
             spellProfileFilesDeleted: 3,
             feedbackImagesDeleted: 8,
+            idleSessionsEnded: 2,
         });
         expect(cleanup).toHaveBeenCalledOnce();
     });

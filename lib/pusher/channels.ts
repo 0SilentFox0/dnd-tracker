@@ -24,6 +24,8 @@ export const NOTIFICATIONS_CHANGED_EVENT = 'notifications-changed';
 
 export const GAME_CLOCK_EVENT = 'game-clock';
 
+export const SESSION_CHANGED_EVENT = 'session-changed';
+
 export const PUSHER_AUTH_ENDPOINT = '/api/pusher/auth';
 
 /** Separate from battle-delta: music does not bump the battle version. */

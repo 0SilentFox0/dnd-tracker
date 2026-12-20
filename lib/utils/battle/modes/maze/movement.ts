@@ -1,7 +1,8 @@
+import { nearestByPath } from './connectivity';
 import { directionOf, inwardFacing } from './direction';
 import { featureKeys, teleportPartner } from './features';
 import { inShape, type MazeGrid } from './grid';
-import { canStep, isEdgeCell, wallSet } from './walls';
+import { canStep, isStartCell, wallSet } from './walls';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import {
@@ -176,16 +177,20 @@ export function placeMazeParticipants(
         (c) => usable(c) && !reserved.has(cellKey(c))
     );
 
-    const edge = cells.filter((c) => isEdgeCell(grid, c));
+    const edge = cells.filter((c) => isStartCell(grid, c));
 
-    const inner = cells.filter((c) => !isEdgeCell(grid, c));
+    const inner = cells.filter((c) => !isStartCell(grid, c));
+
+    const allyCells = grid.maze.starts?.length
+        ? [...edge, ...nearestByPath(grid, grid.maze.starts, inner)]
+        : edge;
 
     return sized.map((p) => {
         if (p.battleData.position || !occupiesCells(p)) return p;
 
         const ally = p.basicInfo.side === ParticipantSide.ALLY;
 
-        const cell = (ally ? edge : inner).find((c) => !taken.has(cellKey(c)));
+        const cell = (ally ? allyCells : inner).find((c) => !taken.has(cellKey(c)));
 
         if (!cell) return p;
 

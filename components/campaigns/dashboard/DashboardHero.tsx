@@ -5,6 +5,9 @@ import { CampaignSummaryPanel } from './CampaignSummaryPanel';
 import { CampaignCover } from '@/components/campaigns/CampaignCover';
 import { CampaignSettingsButton } from '@/components/campaigns/settings/CampaignSettingsButton';
 import { HudPanel } from '@/components/hud/page';
+import { GameSessionButton } from '@/components/sessions/GameSessionButton';
+import { GameSessionPill } from '@/components/sessions/GameSessionPill';
+import { PlayerCallButton } from '@/components/sessions/PlayerCallButton';
 import { Button } from '@/components/ui/button';
 import type { Translator } from '@/lib/i18n/translator';
 import type { CampaignSettings } from '@/types/campaigns';
@@ -28,7 +31,7 @@ export function DashboardHero({
     campaignId: string;
     campaign: HeroCampaign;
     heroItems: { id: string; href: string; label: string }[];
-    state: { isDM: boolean; isTemplate: boolean };
+    state: { isDM: boolean; isTemplate: boolean; isDemoCopy: boolean };
     ruleSystemKey: string;
     t: Translator;
     tGameTerms: Translator;
@@ -44,6 +47,12 @@ export function DashboardHero({
         mapLibraryEnabled: campaign.mapLibraryEnabled,
         status: campaign.status,
     };
+
+    const regular = !state.isTemplate && !state.isDemoCopy;
+
+    const showSession = state.isDM && regular;
+
+    const showPlayerCall = !state.isDM && regular;
 
     return (
         <>
@@ -73,10 +82,15 @@ export function DashboardHero({
                     </div>
                 )}
                 <div className="dashboard-hero-heading" data-ux-over-image>
-                    <p className="dashboard-kicker">
-                        {t('summary.title')} ·{' '}
-                        {tGameTerms(`ruleSystem.${ruleSystemKey}`)}
-                    </p>
+                    <div className="dashboard-kicker-row">
+                        <p className="dashboard-kicker">
+                            {t('summary.title')} ·{' '}
+                            {tGameTerms(`ruleSystem.${ruleSystemKey}`)}
+                        </p>
+                        {regular && (
+                            <GameSessionPill campaignId={campaignId} />
+                        )}
+                    </div>
                     <h1>{campaign.name}</h1>
                     {campaign.description && (
                         <p className="dashboard-description">
@@ -97,7 +111,7 @@ export function DashboardHero({
                         count: campaign.members.length,
                     })}
                 />
-                {heroItems.length > 0 && (
+                {(heroItems.length > 0 || showSession || showPlayerCall) && (
                     <div className="dashboard-hero-actions">
                         {heroItems.map((item, index) => (
                             <Button
@@ -113,6 +127,10 @@ export function DashboardHero({
                                 <Link href={item.href}>{item.label}</Link>
                             </Button>
                         ))}
+                        {showSession && (
+                            <GameSessionButton campaignId={campaignId} />
+                        )}
+                        {showPlayerCall && <PlayerCallButton campaignId={campaignId} />}
                     </div>
                 )}
             </HudPanel>

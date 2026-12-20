@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils';
 import { toMediaUrl } from '@/lib/utils/common/image-url';
 
 interface ZoomablePortraitProps
-    extends Omit<PortraitProps, 'current' | 'extra'> {
+    extends Omit<PortraitProps, 'current' | 'marks'> {
     /** restarts only the portrait animation, the zoom dialog stays open */
     flashKey?: string;
     /** opens the participant's stat card instead of the full-size image */

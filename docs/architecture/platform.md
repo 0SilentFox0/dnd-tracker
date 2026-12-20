@@ -6,6 +6,12 @@
 
 `lib/supabase/{client,server,middleware}.ts`: `client.ts` from `"use client"` code, `server.ts` (cookie-aware) from server components / route handlers.
 
+## Вхід через Google на власному домені
+
+`signInWithOAuth` показував у вікні Google `*.supabase.co`, тому вхід іде власним code flow: `app/auth/google/route.ts` (GET `?next=`, `safeNextPath`) кладе httpOnly-куку `g_oauth` (`state`, сирий `nonce`, `next`; sameSite lax, path `/auth/google`, 10 хв) і редіректить на Google з `redirect_uri=<origin>/auth/google/callback`, `prompt=select_account` і `nonce` у вигляді SHA-256. `app/auth/google/callback/route.ts` звіряє `state`, чистить куку, міняє `code` на `id_token` (`GOOGLE_CLIENT_SECRET` лише на сервері, відповідь не логуємо) і викликає `signInWithIdToken({ provider: 'google', token, nonce })` із сирим nonce (Supabase порівнює його хеш із claim). Далі `finishSignIn` (`lib/server/auth/post-sign-in.ts`: `ensureDbUser` + локаль) — спільний з `/auth/callback`. Помилки ведуть на `/sign-in?error=<код>` тими самими кодами, що й `/auth/callback`. Логіка — `lib/server/auth/google-oauth.ts`; `/auth/google` у `publicPaths` проксі.
+
+Env: `GOOGLE_CLIENT_ID` (той самий OAuth-клієнт, що в Supabase → Auth → Google) і `GOOGLE_CLIENT_SECRET`; без них — редірект із `provider_disabled`. У Google Cloud дозволені redirect URI: `https://<домен>/auth/google/callback` і `http://localhost:3000/auth/google/callback`; на `*.vercel.app` превʼю вхід через Google не працює.
+
 ## Unknown URLs
 
 `app/(app)/[...missing]/page.tsx` calls `notFound()` so a 404 renders per request; otherwise unmatched URLs got the build-time prerendered `_not-found` whose header lacked the real pathname/session, causing a hydration mismatch (React #418). `app/(app)/not-found.tsx` keeps its `useHydrated` gate; cost is one function call per unknown URL.
@@ -86,6 +92,7 @@ Themed surfaces use Tailwind tokens from `app/globals.css` (`bg-hud-page/surface
 - The full resource policy (`script-src`, `connect-src` for Supabase/Pusher, `img-src`, ...) is still **Report-Only**. Static pages (legal, auth, root-layout palette bootstrap) cannot carry a per-request nonce without turning dynamic, so they keep `script-src 'unsafe-inline'` in report-only; the landing stays static.
 - `proxy.ts` generates a nonce only for dynamic prefixes (`NONCE_PATH_PREFIXES`, currently `/campaigns`), forwards it in the request CSP header (Next stamps it on its scripts) and sets `script-src 'nonce-... ' 'strict-dynamic'` on the response, as Report-Only while `NONCE_CSP_ENFORCED` is false. The static Report-Only header is excluded from those prefixes in `next.config.ts` to avoid two policies.
 - Promotion: read `[csp-report]` lines in the Vercel logs; when clean, flip `NONCE_CSP_ENFORCED`. Known blocker: the root-layout palette bootstrap `<script>` has no nonce (it would need a hash in `script-src`).
+- LiveKit call: `LIVEKIT_URL` is read at build time and its `https`/`wss` origins are added to `connect-src`; `Permissions-Policy` sends `camera=(self), microphone=(self)` (see [call.md](call.md)).
 - `POST /api/csp-report` is public (IP rate limit own `csp-report` scope, 120/min, 8 KB body cap, logs directive + origin/path only, never query strings).
 - Ratchets: `lib/__tests__/route-auth-ratchet.test.ts` (every `route.ts` reaches an auth provider; public list only shrinks) and `lib/__tests__/migrations-rls.test.ts` (every `CREATE TABLE` has `ENABLE ROW LEVEL SECURITY`).
 

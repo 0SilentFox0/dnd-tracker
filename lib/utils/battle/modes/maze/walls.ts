@@ -1,6 +1,6 @@
-import { type GridSize, inShape } from './grid';
+import { type GridSize, inShape, type MazeGrid } from './grid';
 
-import { orthoNeighbors } from '@/lib/utils/battle/grid/geometry';
+import { cellKey, orthoNeighbors } from '@/lib/utils/battle/grid/geometry';
 import {
     isEdgeCell as rectEdgeCell,
     wallSet as edgeSet,
@@ -14,6 +14,19 @@ export function isEdgeCell(grid: GridSize, p: GridPoint): boolean {
         rectEdgeCell(grid, p) ||
         orthoNeighbors(grid, p).some((n) => !inShape(grid, n))
     );
+}
+
+export function inStartZone(
+    maze: Pick<MazeConfig, 'starts'>,
+    p: GridPoint
+): boolean {
+    return !!maze.starts?.includes(cellKey(p));
+}
+
+export function isStartCell(grid: MazeGrid, p: GridPoint): boolean {
+    return grid.maze.starts?.length
+        ? inStartZone(grid.maze, p)
+        : isEdgeCell(grid, p);
 }
 
 export type { ParsedEdge } from '@/lib/utils/battle/grid/walls';

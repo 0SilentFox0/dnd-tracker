@@ -3,6 +3,7 @@ import type { SYNC_SCOPES, SYNC_STATUSES } from '@/lib/constants/source-sync';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { Composition } from '@/lib/utils/rules/systems/catalog';
 import type { TemplateContentLocale } from '@/lib/utils/templates/manifest';
+import type { SessionHeadline } from '@/types/sessions';
 import type { RevealShape } from '@/types/world';
 
 export interface Campaign {
@@ -165,6 +166,13 @@ export interface DmDashboardData {
         playedAt: string | null;
         lastChapter: { id: string; title: string } | null;
         nextChapter: { id: string; title: string } | null;
+    } | null;
+    lastGameSession: {
+        id: string;
+        name: string;
+        startedAt: string;
+        endedAt: string;
+        headline: SessionHeadline | null;
     } | null;
     party: {
         id: string;

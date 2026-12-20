@@ -1,3 +1,5 @@
+import type { SessionEndReason } from '@/types/sessions';
+
 export type ZoneLabelMode = 'auto' | 'hidden' | 'always';
 export type LayerZoneLabels = 'auto' | 'hidden';
 export type LayerVisibility = 'dm' | 'all' | 'heroes';
@@ -289,13 +291,14 @@ export interface WorldSession {
     color: string;
     startedAt: string;
     endedAt: string | null;
+    endReason: SessionEndReason | null;
     active: boolean;
     entryCount?: number;
 }
 
 export type WorldTrailSession = Omit<
     WorldSession,
-    'description' | 'active' | 'entryCount'
+    'description' | 'active' | 'entryCount' | 'endReason'
 >;
 
 export interface TrailEntry {

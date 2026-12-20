@@ -34,7 +34,8 @@ describe('security headers', () => {
 
     it('sets Permissions-Policy and HSTS', () => {
         expect(header('Permissions-Policy')).toBe(PERMISSIONS_POLICY);
-        expect(PERMISSIONS_POLICY).toContain('camera=()');
+        expect(PERMISSIONS_POLICY).toContain('camera=(self)');
+        expect(PERMISSIONS_POLICY).toContain('microphone=(self)');
         expect(header('Strict-Transport-Security')).toMatch(/max-age=\d+/);
     });
 

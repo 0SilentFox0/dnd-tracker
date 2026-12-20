@@ -7,11 +7,13 @@ import {
     type CampaignRoleValue,
 } from '@/lib/constants/campaigns';
 import { prisma } from '@/lib/db';
+import { removeParticipant } from '@/lib/server/call/livekit';
 import { assertCan } from '@/lib/server/content/access';
 import { ContentError } from '@/lib/server/content/errors';
 import { withCampaignContentWrite } from '@/lib/server/content/write';
-import { afterContentCommit } from '@/lib/server/content/write-context';
+import { afterContentCommit, outsideWriteScope } from '@/lib/server/content/write-context';
 import type { Actor } from '@/lib/utils/api/actor';
+import { logger } from '@/lib/utils/common/logger';
 
 export async function loadCampaignMembers(campaignId: string) {
     return prisma.campaignMember.findMany({
@@ -57,9 +59,27 @@ export async function removeCampaignMember(actor: Actor, memberId: string) {
             ])
         );
 
+        afterContentCommit(() =>
+            outsideWriteScope(() => kickFromCall(actor.campaignId, member.userId))
+        );
+
         return { success: true };
     });
 }
+
+async function kickFromCall(campaignId: string, userId: string) {
+    try {
+        const session = await prisma.worldSession.findFirst({
+            where: { campaignId, endedAt: null },
+            select: { id: true },
+        });
+
+        if (session) await removeParticipant(session.id, userId);
+    } catch (err) {
+        logger.warn('[call] kick removed member failed', { campaignId }, err);
+    }
+}
+
 export async function setCampaignMemberRole(
     actor: Actor,
     memberId: string,

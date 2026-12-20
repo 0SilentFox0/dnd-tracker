@@ -521,7 +521,8 @@
       "initiative": "Initiative",
       "tools": "Tools",
       "palette": "Palette",
-      "dm": "DM panel"
+      "dm": "DM panel",
+      "call": "Call"
     },
     "hotkey": "H hides or shows the whole interface"
   },

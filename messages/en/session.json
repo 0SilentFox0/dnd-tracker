@@ -1,0 +1,56 @@
+{
+  "defaultName": "Session {n}",
+  "errors": {
+    "start": "Failed to start the session",
+    "end": "Failed to end the session",
+    "retell": "Failed to retell the session"
+  },
+  "button": {
+    "start": "Start game session",
+    "live": "Session live · {time}",
+    "end": "End session",
+    "endTitle": "End the game session?",
+    "endDescription": "A summary of the session will be saved.",
+    "endConfirm": "End session"
+  },
+  "card": {
+    "duration": "{hours}h {minutes}m",
+    "durationMinutes": "{minutes} min",
+    "battles": "Battles",
+    "victories": "Victories",
+    "downed": "Downed",
+    "crits": "Crits",
+    "levelUps": "Level-ups",
+    "quests": "Quests done"
+  },
+  "detail": {
+    "back": "Back to the dashboard",
+    "unavailable": "Summary unavailable",
+    "endedAuto": "Ended automatically",
+    "dmOnly": "DM only",
+    "more": "and {count} more",
+    "sections": {
+      "battles": "Battles",
+      "heroes": "Heroes",
+      "loot": "Loot",
+      "travel": "Travel",
+      "quests": "Quests",
+      "scenes": "Scenes",
+      "ai": "Retelling"
+    },
+    "outcome": {
+      "victory": "Victory",
+      "defeat": "Defeat",
+      "unfinished": "Unfinished"
+    },
+    "battleCrits": "{count} crits",
+    "battleLine": "{rounds} rounds",
+    "levelUps": "Level-ups: {count}",
+    "legs": "Legs: {count}",
+    "rests": "Rests: {count}",
+    "questCompleted": "Completed",
+    "questProgress": "In progress",
+    "retell": "Retell with AI",
+    "retelling": "Retelling…"
+  }
+}

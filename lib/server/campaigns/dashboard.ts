@@ -8,6 +8,7 @@ import { prisma } from '@/lib/db';
 import { latestPublishedVersion } from '@/lib/server/templates/publish';
 import { withStoredColumns } from '@/lib/utils/rules/systems/column-view';
 import type { DmDashboardData, PlayerDashboardData } from '@/types/campaigns';
+import type { SessionHeadline } from '@/types/sessions';
 import type { RevealShape } from '@/types/world';
 
 const ROOT_WORLD_MAP = (campaignId: string) => ({
@@ -32,7 +33,9 @@ export async function sourceUpdateState(
         },
     });
 
-    const layered = campaign?.baseSourceId && campaign.baseVersion != null;
+    const baseVersion = campaign?.baseVersion ?? null;
+
+    const layered = campaign?.baseSourceId && baseVersion !== null;
 
     const sourceId = layered ? campaign.baseSourceId : campaign?.createdFromId;
 
@@ -50,10 +53,10 @@ export async function sourceUpdateState(
             sourceVersion: source.contentVersion,
             hasUpdates:
                 ((await latestPublishedVersion(prisma, sourceId)) ?? 0) >
-                campaign.baseVersion!,
+                baseVersion,
         };
 
-    const sync = campaign!.sourceSync;
+    const sync = campaign?.sourceSync;
 
     const syncedVersion =
         sync?.sourceCampaignId === sourceId ? sync.sourceVersion : null;
@@ -120,6 +123,35 @@ async function readLastScene(
     };
 }
 
+type GameSessionRow = {
+    id: string;
+    name: string;
+    startedAt: Date;
+    endedAt: Date;
+    headline: SessionHeadline | null;
+};
+
+async function readLastGameSession(
+    campaignId: string
+): Promise<DmDashboardData['lastGameSession']> {
+    const [row] = await prisma.$queryRaw<GameSessionRow[]>`
+        SELECT id, name, "startedAt", "endedAt", summary->'headline' AS headline
+        FROM world_sessions
+        WHERE "campaignId" = ${campaignId} AND "endedAt" IS NOT NULL
+        ORDER BY "endedAt" DESC
+        LIMIT 1`;
+
+    if (!row) return null;
+
+    return {
+        id: row.id,
+        name: row.name,
+        startedAt: row.startedAt.toISOString(),
+        endedAt: row.endedAt.toISOString(),
+        headline: row.headline,
+    };
+}
+
 export async function readDmDashboard(
     campaignId: string
 ): Promise<DmDashboardData> {
@@ -131,6 +163,7 @@ export async function readDmDashboard(
         party,
         worldMap,
         playedScene,
+        lastGameSession,
     ] = await Promise.all([
         prisma.character.count({
             where: { campaignId, status: CharacterStatus.PENDING },
@@ -181,6 +214,7 @@ export async function readDmDashboard(
             select: WORLD_PREVIEW_SELECT,
         }),
         readLastScene(campaignId),
+        readLastGameSession(campaignId),
     ]);
 
     return {
@@ -191,6 +225,7 @@ export async function readDmDashboard(
             ? { sourceVersion: update.sourceVersion }
             : null,
         latestSession: playedScene,
+        lastGameSession,
         party: party.map((row) => {
             const { characteristics: _characteristics, ...hero } =
                 withStoredColumns(row);
@@ -200,7 +235,6 @@ export async function readDmDashboard(
         worldMap,
     };
 }
-
 
 const findActiveParticipant = (campaignId: string, heroId: string) =>
     prisma.battleParticipant.findFirst({

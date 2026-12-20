@@ -2,17 +2,13 @@ import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
 import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
+import {
+    controlledByDm,
+    isRealPlayer,
+} from '@/lib/utils/battle/participant/control-ownership';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import { pickOne } from '@/lib/utils/common/dice';
 import type { BattleParticipant } from '@/types/battle';
-
-export const controlledByDm = (p: BattleParticipant, dmUserId: string | null) =>
-    p.basicInfo.controlledBy === CONTROLLED_BY_DM ||
-    (dmUserId !== null && p.basicInfo.controlledBy === dmUserId);
-
-const isRealPlayer = (p: BattleParticipant, dmUserId: string | null) =>
-    p.basicInfo.sourceType === ParticipantSourceType.CHARACTER &&
-    !controlledByDm(p, dmUserId);
 
 const isSideUnit = (p: BattleParticipant) =>
     p.basicInfo.sourceType === ParticipantSourceType.UNIT &&
@@ -120,3 +116,5 @@ export function randomizeUnitControl(
 
     return { participants, assigned };
 }
+
+export { controlledByDm, isRealPlayer };

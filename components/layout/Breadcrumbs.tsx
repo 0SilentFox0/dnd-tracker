@@ -26,6 +26,7 @@ const SEGMENT_KEYS = [
     'show',
     'scenario',
     'graph',
+    'sessions',
 ] as const;
 
 const ID_KEYS = [
@@ -36,6 +37,7 @@ const ID_KEYS = [
     'spells',
     'artifacts',
     'sets',
+    'sessions',
 ] as const;
 
 const isIn = <T extends string>(

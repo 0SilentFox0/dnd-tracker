@@ -11,6 +11,14 @@ const SHAPES: Record<MazeShape, Inside | null> = {
     square: null,
     circle: (nx, ny) => nx * nx + ny * ny <= 1,
     diamond: (nx, ny) => Math.abs(nx) + Math.abs(ny) <= 1,
+    cross: (nx, ny) => Math.abs(nx) <= 0.4 || Math.abs(ny) <= 0.4,
+    ring: (nx, ny) => {
+        const r2 = nx * nx + ny * ny;
+
+        return r2 <= 1 && r2 >= 0.38 * 0.38;
+    },
+    octagon: (nx, ny) =>
+        Math.abs(nx) <= 1 && Math.abs(ny) <= 1 && Math.abs(nx) + Math.abs(ny) <= 1.5,
 };
 
 function largestComponent(

@@ -4,15 +4,19 @@ import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { BookOpen, CalendarDays } from 'lucide-react';
 
+import { LastGameSession } from './LastGameSession';
+
 import { HudPanel, HudTileArt } from '@/components/hud/page';
 import type { DmDashboardData } from '@/types/campaigns';
 
 export function CampaignRecentSession({
     campaignId,
     session,
+    gameSession = null,
 }: {
     campaignId: string;
     session: DmDashboardData['latestSession'];
+    gameSession?: DmDashboardData['lastGameSession'];
 }) {
     const t = useTranslations('dashboard');
 
@@ -40,6 +44,12 @@ export function CampaignRecentSession({
             <h2 className="hud-sc text-sm tracking-[.06em] text-hud-ink">
                 {t('recentSession.title')}
             </h2>
+            {gameSession && (
+                <LastGameSession
+                    campaignId={campaignId}
+                    session={gameSession}
+                />
+            )}
             {session ? (
                 <div className="max-w-[64%] space-y-1.5">
                     <h3 className="hud-book text-lg leading-snug font-medium break-words text-hud-ink">
@@ -88,9 +98,11 @@ export function CampaignRecentSession({
                     </p>
                 </div>
             ) : (
-                <p className="max-w-[64%] text-sm text-hud-muted">
-                    {t('recentSession.empty')}
-                </p>
+                !gameSession && (
+                    <p className="max-w-[64%] text-sm text-hud-muted">
+                        {t('recentSession.empty')}
+                    </p>
+                )
             )}
             {session?.nextChapter && (
                 <Link
@@ -106,7 +118,7 @@ export function CampaignRecentSession({
                     <span aria-hidden>→</span>
                 </Link>
             )}
-            {!session && (
+            {!session && !gameSession && (
                 <Link
                     href={base}
                     className="inline-flex min-h-8 items-center text-sm font-medium text-hud-accent-fg underline-offset-4 hover:underline"

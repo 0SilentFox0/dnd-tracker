@@ -7,6 +7,7 @@ import { cleanupStaleDemoCopies } from '@/lib/server/demo';
 import { sweepOrphanFeedbackImages } from '@/lib/server/feedback/sweep';
 import { cleanupReadNotifications } from '@/lib/server/notifications/cleanup';
 import { rollupAndPrune } from '@/lib/server/ops/rollup';
+import { endIdleSessions } from '@/lib/server/sessions/service';
 import { sweepAllOrphanSpellProfileFiles } from '@/lib/server/spells/profile-file-sweep';
 import { sweepAllOrphanUnitProfileFiles } from '@/lib/server/units/profile-file-sweep';
 import { sweepAllOrphanLocationFiles } from '@/lib/server/world/location-file-sweep';
@@ -75,6 +76,12 @@ export async function GET(request: Request) {
             }
         );
 
+        const idleSessionsEnded = await endIdleSessions().catch((err) => {
+            logger.warn('[sessions] idle sweep failed', {}, err);
+
+            return 0;
+        });
+
         await rollupAndPrune(new Date(), { lookbackHours: 47 }).catch((err) =>
             logger.warn('[ops] rollup safety net failed', {}, err)
         );
@@ -90,6 +97,7 @@ export async function GET(request: Request) {
             ...unitProfileFiles,
             ...spellProfileFiles,
             ...feedbackImages,
+            idleSessionsEnded,
         });
     } catch (error) {
         return handleApiError(error, { action: 'assistant cleanup' });

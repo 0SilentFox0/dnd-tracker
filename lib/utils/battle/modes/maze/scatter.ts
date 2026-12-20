@@ -1,8 +1,8 @@
-import { allReachExit } from './connectivity';
+import { allReachExit, nearestByPath } from './connectivity';
 import { featureKeys } from './features';
 import { mazeCells,type MazeGrid } from './grid';
 import { type Rng, shuffled } from './rng';
-import { isEdgeCell } from './walls';
+import { isStartCell } from './walls';
 
 import { cellDistance, cellKey } from '@/lib/utils/battle/grid/geometry';
 import { MAZE_SCATTER_MIN_GAP } from '@/lib/utils/battle/modes/maze/constants';
@@ -24,10 +24,26 @@ export function scatterStarts(
     heroes: string[],
     rnd: Rng
 ): Record<string, GridPoint> | null {
-    const cells = shuffled(
+    const free = freeCells(grid);
+
+    const zone = shuffled(
         rnd,
-        freeCells(grid).filter((p) => isEdgeCell(grid, p))
+        free.filter((p) => isStartCell(grid, p))
     );
+
+    const { starts = [] } = grid.maze;
+
+    const cells =
+        zone.length >= heroes.length || !starts.length
+            ? zone
+            : [
+                  ...zone,
+                  ...nearestByPath(
+                      grid,
+                      starts,
+                      free.filter((p) => !isStartCell(grid, p))
+                  ),
+              ];
 
     if (cells.length < heroes.length) return null;
 

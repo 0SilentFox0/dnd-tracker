@@ -1,7 +1,10 @@
 'use client';
 
+import { useMemo } from 'react';
+
 import { HpFigure, ZoomablePortrait } from '@/components/battle/hud';
 import { useBattleRules, useBattleSceneData } from '@/lib/hooks/battle';
+import { useTokenCameraFeeds } from '@/lib/hooks/call';
 import { hpRatio } from '@/lib/utils/battle/view';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -18,6 +21,13 @@ export function HeroMedallion({
 
     const { hpLabel, levels } = useBattleRules();
 
+    const candidates = useMemo(
+        () => [{ participant: hero, portraitPx: PORTRAIT }],
+        [hero]
+    );
+
+    const camera = useTokenCameraFeeds(candidates).get(hero.basicInfo.id);
+
     return (
         <div
             data-slot="hero-medallion"
@@ -31,6 +41,7 @@ export function HeroMedallion({
                     participant={hero}
                     onOpenDetails={() => select(hero.basicInfo.id)}
                     fx="main"
+                    camera={camera}
                     size={PORTRAIT}
                     className="!shadow-none"
                 />
