@@ -7,7 +7,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
-import { Palette, Save } from 'lucide-react';
+import { Palette, Save, X } from 'lucide-react';
 
 import { BrushOptions } from './BrushOptions';
 import { EditorAlert } from './EditorAlert';
@@ -376,7 +376,7 @@ export function TerrainEditor({
                     ),
                     actions: (
                         <>
-                            {status && <span className="text-sm text-hud-muted">{status}</span>}
+                            {status && <span className="max-w-24 truncate text-sm text-hud-muted">{status}</span>}
                             <HotkeyPopover
                                 title={t('editor.hotkeys.title')}
                                 open={hotkeysOpen}
@@ -386,16 +386,30 @@ export function TerrainEditor({
                             {mount?.stylePanel && (
                                 <Button
                                     variant="outline"
+                                    size={ui.layout === 'phone' ? 'icon' : 'default'}
+                                    aria-label={t('editor.style.button')}
+                                    title={t('editor.style.button')}
                                     aria-expanded={ui.styleOpen}
                                     onClick={ui.toggleStyle}
                                 >
                                     <Palette aria-hidden />
-                                    {t('editor.style.button')}
-                                    <kbd className="rounded-sm border border-hud-faint-deco px-1 text-xs">Y</kbd>
+                                    {ui.layout !== 'phone' && (
+                                        <>
+                                            {t('editor.style.button')}
+                                            <kbd className="rounded-sm border border-hud-faint-deco px-1 text-xs">Y</kbd>
+                                        </>
+                                    )}
                                 </Button>
                             )}
-                            <Button variant="outline" onClick={() => void requestClose()} disabled={busy}>
-                                {t('editor.cancel')}
+                            <Button
+                                variant="outline"
+                                size={ui.layout === 'phone' ? 'icon' : 'default'}
+                                aria-label={t('editor.cancel')}
+                                title={t('editor.cancel')}
+                                onClick={() => void requestClose()}
+                                disabled={busy}
+                            >
+                                {ui.layout === 'phone' ? <X aria-hidden /> : t('editor.cancel')}
                             </Button>
                             <Button onClick={handleSave} disabled={busy || !(editor.dirty || mount?.startDirty)}>
                                 <Save aria-hidden />

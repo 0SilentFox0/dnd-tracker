@@ -58,8 +58,8 @@ export function MapEditorShell({ layout, tools, header, alert, toolPanel, style,
 
     return (
         <>
-            <header className={`flex items-center gap-3 border-b border-hud-faint-deco bg-hud-panel px-3 py-2 ${inline ? 'flex-wrap' : 'flex-nowrap'}`}>
-                <div className="flex min-w-0 shrink-0 items-center gap-2">
+            <header className={`flex w-full min-w-0 items-center ${phone ? 'gap-1' : 'gap-3'} border-b border-hud-faint-deco bg-hud-panel px-3 py-2 ${inline ? 'flex-wrap' : 'flex-nowrap'}`}>
+                <div className={`flex min-w-0 items-center gap-2 ${phone ? 'shrink' : 'shrink-0'}`}>
                     <Button variant="ghost" size="icon" aria-label={header.closeLabel} onClick={header.onClose}>
                         <X aria-hidden />
                     </Button>
@@ -74,7 +74,7 @@ export function MapEditorShell({ layout, tools, header, alert, toolPanel, style,
                             <PanelLeft aria-hidden />
                         </Button>
                     )}
-                    <h1 className="max-w-48 truncate text-base font-semibold text-hud-ink">{header.title}</h1>
+                    <h1 className="min-w-0 max-w-48 truncate text-base font-semibold text-hud-ink">{header.title}</h1>
                     {!phone && (
                         <span className="rounded-lg border border-hud-faint-deco px-2 py-0.5 text-xs text-hud-muted">
                             {header.modeLabel}
@@ -82,7 +82,7 @@ export function MapEditorShell({ layout, tools, header, alert, toolPanel, style,
                     )}
                 </div>
                 {!phone && <div className="min-w-0 flex-1 overflow-x-auto">{header.ribbon}</div>}
-                <div className="ml-auto flex shrink-0 items-center gap-2">{header.actions}</div>
+                <div className={`ml-auto flex shrink-0 items-center ${phone ? 'gap-1' : 'gap-2'}`}>{header.actions}</div>
             </header>
             {alert}
             <div className="flex min-h-0 flex-1 gap-2 p-2">

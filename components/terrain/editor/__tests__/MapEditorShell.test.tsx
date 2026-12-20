@@ -99,6 +99,21 @@ describe('MapEditorShell layouts', () => {
         expect(screen.getByTestId('tool-sheet-body').className).toContain('max-h-[55vh]');
     });
 
+    it('phone header lets the title shrink and keeps actions fixed', () => {
+        setWidth(400);
+
+        const { container } = render(<Harness />);
+
+        const header = container.querySelector('header') as HTMLElement;
+
+        expect(header.className).toContain('flex-nowrap');
+        expect(header.className).toContain('min-w-0');
+        expect(header.firstElementChild?.className).toMatch(/\bshrink$/);
+        expect(header.firstElementChild?.className).not.toContain('shrink-0');
+        expect(header.lastElementChild?.className).toContain('shrink-0');
+        expect(screen.getByRole('heading', { name: 'Map' }).className).toContain('truncate');
+    });
+
     it('sheets unmount with the editor', () => {
         setWidth(800);
 
