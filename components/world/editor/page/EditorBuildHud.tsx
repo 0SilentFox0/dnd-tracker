@@ -11,6 +11,7 @@ import {
     WorldMapLegend,
 } from '@/components/world/nav/WorldJourneyHud';
 import { applyLayerStyle } from '@/lib/utils/world/marker-style';
+import { parentMapOf } from '@/lib/utils/world/parent-map';
 import type { WorldMapDetail } from '@/types/world';
 
 export function EditorBuildHud({
@@ -39,6 +40,7 @@ export function EditorBuildHud({
                         maps: editor.data.maps.data ?? [],
                         hidden: layers.visibility.hidden,
                         selectedId: selected.id,
+                        parent: parentMapOf(d.map, editor.data.maps.data ?? []),
                     }}
                     sections={
                         !isDesktop && tool === 'move' ? (

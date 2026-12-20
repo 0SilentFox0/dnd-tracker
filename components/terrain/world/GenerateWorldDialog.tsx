@@ -1,5 +1,6 @@
 'use client';
 
+import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 
 import {
@@ -14,7 +15,9 @@ import { renderWorldPreview } from '@/lib/utils/terrain/generate/world/preview';
 
 const PREVIEW = { edge: 768, fallback: renderWorldPreview };
 
-export type GenerateWorldDialogProps = GenerateTerrainDialogProps;
+export type GenerateWorldDialogProps = Omit<GenerateTerrainDialogProps, 'dialog'> & {
+    dialog: GenerateTerrainDialogProps['dialog'] & { worldScale?: WorldScale };
+};
 
 interface WorldGenParams {
     worldScale: WorldScale;
@@ -51,20 +54,24 @@ function WorldParamFields({ value, onChange }: { value: WorldGenParams; onChange
     );
 }
 
-const PARAMS: GenerateTerrainParams<WorldGenParams> = {
-    initial: { worldScale: DEFAULT_NEW_WORLD_SCALE, clouds: true, settlements: true },
-    extra: ({ worldScale, clouds, settlements }) => ({ worldScale, clouds, settlements }),
+const paramsFor = (worldScale: WorldScale): GenerateTerrainParams<WorldGenParams> => ({
+    initial: { worldScale, clouds: true, settlements: true },
+    extra: ({ worldScale: scale, clouds, settlements }) => ({ worldScale: scale, clouds, settlements }),
     Field: WorldParamFields,
-};
+});
 
 export function GenerateWorldDialog(props: GenerateWorldDialogProps) {
+    const scale = props.dialog.worldScale ?? DEFAULT_NEW_WORLD_SCALE;
+
+    const params = useMemo(() => paramsFor(scale), [scale]);
+
     return (
         <GenerateTerrainDialog
             {...props}
             ns="terrain.world.generate"
             formId="generate-world-form"
             preview={PREVIEW}
-            params={PARAMS}
+            params={params}
         />
     );
 }

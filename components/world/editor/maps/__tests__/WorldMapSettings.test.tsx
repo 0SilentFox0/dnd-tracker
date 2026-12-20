@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -79,11 +80,13 @@ const ctx = {
 
 const renderSettings = () =>
     renderWithConfirm(
-        <WorldEditorContext.Provider value={ctx}>
-            <TerrainEntryHostProvider>
-                <WorldMapSettings />
-            </TerrainEntryHostProvider>
-        </WorldEditorContext.Provider>
+        <QueryClientProvider client={new QueryClient()}>
+            <WorldEditorContext.Provider value={ctx}>
+                <TerrainEntryHostProvider>
+                    <WorldMapSettings />
+                </TerrainEntryHostProvider>
+            </WorldEditorContext.Provider>
+        </QueryClientProvider>
     );
 
 beforeEach(() => {

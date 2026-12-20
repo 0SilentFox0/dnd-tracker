@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -77,19 +78,21 @@ const withRoot = {
 
 let ctx = baseCtx as unknown as WorldEditorCtx;
 
-const renderDialog = (parentMarker?: { id: string; name: string }) => {
+const renderDialog = (parentMarker?: { id: string; name: string; icon?: string | null }) => {
     const onOpenChange = vi.fn();
 
     renderWithConfirm(
-        <WorldEditorContext.Provider value={ctx}>
-            <TerrainEntryHostProvider>
-                <NewWorldMapDialog
-                    open
-                    onOpenChange={onOpenChange}
-                    parentMarker={parentMarker}
-                />
-            </TerrainEntryHostProvider>
-        </WorldEditorContext.Provider>
+        <QueryClientProvider client={new QueryClient()}>
+            <WorldEditorContext.Provider value={ctx}>
+                <TerrainEntryHostProvider>
+                    <NewWorldMapDialog
+                        open
+                        onOpenChange={onOpenChange}
+                        parentMarker={parentMarker}
+                    />
+                </TerrainEntryHostProvider>
+            </WorldEditorContext.Provider>
+        </QueryClientProvider>
     );
 
     return onOpenChange;
@@ -242,6 +245,40 @@ describe('NewWorldMapDialog', () => {
         expect(screen.queryByText('Прикріпити до')).toBeNull();
     });
 
+    describe('nested map kind', () => {
+        const start = async (icon: string | null) => {
+            renderDialog({ id: 'mk', name: 'Точка', icon });
+            fireEvent.click(screen.getByRole('button', { name: 'Намалювати' }));
+            await waitFor(() => expect(hostStart).toHaveBeenCalled());
+
+            return hostStart.mock.calls[0][0];
+        };
+
+        it('a settlement marker defaults to Settlement', async () => {
+            expect(screen.queryByRole('radio', { name: 'Регіон' })).toBeNull();
+            expect(await start('city')).toMatchObject({ nested: true, mode: 'location' });
+            expect(screen.getByRole('radio', { name: 'Поселення' }).getAttribute('aria-checked')).toBe('true');
+        });
+
+        it('another marker defaults to Region and the user can switch to Settlement', async () => {
+            renderDialog({ id: 'mk', name: 'Точка', icon: 'dungeon' });
+
+            expect(screen.getByRole('radio', { name: 'Регіон' }).getAttribute('aria-checked')).toBe('true');
+
+            fireEvent.click(screen.getByRole('radio', { name: 'Поселення' }));
+            fireEvent.click(screen.getByRole('button', { name: 'Згенерувати поселення' }));
+            await waitFor(() => expect(hostStart).toHaveBeenCalled());
+
+            expect(hostStart.mock.calls[0][0]).toMatchObject({ mode: 'location' });
+        });
+
+        it('shows no toggle for a root map', () => {
+            renderDialog();
+
+            expect(screen.queryByRole('radio', { name: 'Регіон' })).toBeNull();
+        });
+    });
+
     describe('with a root map', () => {
         beforeEach(() => {
             useRoot();
@@ -279,7 +316,7 @@ describe('NewWorldMapDialog', () => {
             const [args, kind] = hostStart.mock.calls[0];
 
             expect(kind).toBe('paint');
-            expect(args).toMatchObject({ nested: false, parentMarkerId: 'pt' });
+            expect(args).toMatchObject({ nested: false, mode: 'world', parentMarkerId: 'pt' });
 
             args.onClosed(null);
 

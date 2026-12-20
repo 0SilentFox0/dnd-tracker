@@ -3,6 +3,7 @@
 import { type ReactNode, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import {
+    ArrowUpLeft,
     ArrowUpRight,
     Diamond,
     Map as MapIcon,
@@ -29,6 +30,7 @@ export function WorldJourneyHud({
         maps: WorldMapSummary[];
         hidden: ReadonlySet<string>;
         selectedId?: string | null;
+        parent?: WorldMapSummary;
     };
     actions: {
         pickMarker(id: string): void;
@@ -49,8 +51,33 @@ export function WorldJourneyHud({
         (marker) => !places.hidden.has(marker.layerId ?? NO_LAYER_KEY)
     );
 
+    const { parent } = places;
+
     const rows = (
         <div className="world-journey-rows">
+            {parent && (
+                <div className="world-journey-result world-journey-parent">
+                    <HudButton
+                        className="world-journey-place"
+                        onClick={() => {
+                            setPlacesOpen(false);
+                            actions.openMap(parent.id);
+                        }}
+                    >
+                        <span className="world-journey-glyph">
+                            <ArrowUpLeft aria-hidden className="size-4" />
+                        </span>
+                        <span className="min-w-0">
+                            <span className="world-journey-parent-badge">
+                                {t('journey.parentMap')}
+                            </span>
+                            <span className="block truncate font-semibold">
+                                {parent.name}
+                            </span>
+                        </span>
+                    </HudButton>
+                </div>
+            )}
             {markers.map((marker) => {
                 const child = marker.childMapId
                     ? knownMaps.get(marker.childMapId)

@@ -42,7 +42,7 @@ describe('useTerrainEntryFlow', () => {
         const { result } = renderHook(
             () =>
                 useTerrainEntryFlow({
-                    nested: false,
+                    mode: 'world',
                     campaignId: 'c1',
                     defaultName: 'Map',
                     name: 'Isle',
@@ -71,7 +71,7 @@ describe('useTerrainEntryFlow', () => {
         vi.mocked(loadMaskSet).mockResolvedValue(worldMaskSet(scene.size));
 
         const { result } = renderHook(
-            () => useTerrainEntryFlow({ nested: true, campaignId: 'c1', defaultName: 'Map', mapId: 'm1' }),
+            () => useTerrainEntryFlow({ mode: 'location', nested: true, campaignId: 'c1', defaultName: 'Map', mapId: 'm1' }),
             { wrapper }
         );
 
@@ -79,5 +79,29 @@ describe('useTerrainEntryFlow', () => {
 
         expect(result.current.flow.editorProps?.mode).toBe('world');
         expect(result.current.flow.editorProps?.initialScene.mode).toBe('world');
+    });
+
+    it('a nested region opens the world generator at the region scale, a root map at the default scale', () => {
+        const region = renderHook(
+            () => useTerrainEntryFlow({ mode: 'world', nested: true, campaignId: 'c1', defaultName: 'Map' }),
+            { wrapper }
+        );
+
+        expect(region.result.current.flow.dialog.worldScale).toBe(1);
+
+        const root = renderHook(() => useTerrainEntryFlow({ mode: 'world', campaignId: 'c1', defaultName: 'Map' }), { wrapper });
+
+        expect(root.result.current.flow.dialog.worldScale).toBe(3);
+    });
+
+    it('a nested settlement paints a blank location scene', async () => {
+        const { result } = renderHook(
+            () => useTerrainEntryFlow({ mode: 'location', nested: true, campaignId: 'c1', defaultName: 'Map' }),
+            { wrapper }
+        );
+
+        await act(() => result.current.open('paint'));
+
+        expect(result.current.flow.editorProps?.mode).toBe('location');
     });
 });

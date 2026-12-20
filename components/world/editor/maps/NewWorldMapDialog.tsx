@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import { useWorldEditorContext } from '../WorldEditorContext';
 import { MapFileDropzone } from './MapFileDropzone';
+import { NestedMapModeToggle } from './NestedMapModeToggle';
 
 import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { Button } from '@/components/ui/button';
@@ -12,7 +13,7 @@ import { FormField, LabeledInput } from '@/components/ui/labeled-input';
 import { SelectField } from '@/components/ui/select-field';
 import { WORLD_NAME_MAX } from '@/lib/constants/world';
 import { useNotify } from '@/lib/hooks/common';
-import { useTerrainEntryHost } from '@/lib/hooks/terrain-location';
+import { useNestedEntryMode, useTerrainEntryHost } from '@/lib/hooks/terrain-location';
 import { NEW_POINT, useNewMapAttach, useWorldMapUpload } from '@/lib/hooks/world';
 import { errorMessage } from '@/lib/utils/common/error-message';
 import type { WorldMarker } from '@/types/world';
@@ -20,7 +21,7 @@ import type { WorldMarker } from '@/types/world';
 interface Props {
     open: boolean;
     onOpenChange(v: boolean): void;
-    parentMarker?: Pick<WorldMarker, 'id' | 'name'>;
+    parentMarker?: Pick<WorldMarker, 'id' | 'name'> & { icon?: string | null };
 }
 
 // the key remounts the form so every opening starts from a clean state
@@ -48,6 +49,8 @@ export function NewWorldMapDialog(props: Props) {
 
     const host = useTerrainEntryHost();
 
+    const entryMode = useNestedEntryMode({ campaignId, nested: !!parentMarker, parentIcon: parentMarker?.icon });
+
     const startEntry = async (kind: 'paint' | 'generate') => {
         let target;
 
@@ -57,10 +60,10 @@ export function NewWorldMapDialog(props: Props) {
             return;
         }
 
-        // nested:false keeps the world editor; only a marker's own "nested map" UI opens the location editor
         host.start(
             {
                 nested: !!parentMarker,
+                mode: entryMode.mode,
                 campaignId,
                 name,
                 defaultName: t('newMap.title'),
@@ -89,7 +92,7 @@ export function NewWorldMapDialog(props: Props) {
             name={name}
             setName={setName}
             attach={attach}
-            entry={{ start: (kind) => void startEntry(kind), active: host.active }}
+            entry={{ start: (kind) => void startEntry(kind), active: host.active, mode: entryMode }}
         />
     );
 }
@@ -97,6 +100,7 @@ export function NewWorldMapDialog(props: Props) {
 interface Entry {
     start(kind: 'paint' | 'generate'): void;
     active: boolean;
+    mode: ReturnType<typeof useNestedEntryMode>;
 }
 
 function NewWorldMapDialogForm({
@@ -127,13 +131,11 @@ function NewWorldMapDialogForm({
 
     const [error, setError] = useState<string | null>(null);
 
-    const nested = !!parentMarker;
-
     const tWorld = useTranslations('terrain.world.entry');
 
     const tLocation = useTranslations('terrain.location.entry');
 
-    const tt = nested ? tLocation : tWorld;
+    const tt = entry.mode.mode === 'location' ? tLocation : tWorld;
 
     const busy = uploading || editor.map.create.isPending;
 
@@ -229,6 +231,13 @@ function NewWorldMapDialogForm({
                 <FormField label={t('newMap.image')} required>
                     <MapFileDropzone file={file} onFile={setFile} />
                 </FormField>
+                {entry.mode.showToggle && (
+                    <NestedMapModeToggle
+                        id="new-world-map-mode"
+                        value={entry.mode.mode}
+                        onChange={entry.mode.setMode}
+                    />
+                )}
                 <div className="flex gap-2">
                     <Button
                         type="button"

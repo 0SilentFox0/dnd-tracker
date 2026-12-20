@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { TerrainEntryHostProvider, useTerrainEntryHost, useTerrainEntrySession } from '../TerrainEntryHost';
 
-const args = { nested: false, campaignId: 'c', defaultName: 'n' };
+const args = { mode: 'world' as const, campaignId: 'c', defaultName: 'n' };
 
 let mounts = 0;
 
