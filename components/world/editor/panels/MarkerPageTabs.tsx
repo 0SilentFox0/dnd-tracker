@@ -204,7 +204,7 @@ export function MarkerSettingsTab({ marker }: { marker: WorldMarker }) {
             <NewWorldMapDialog
                 open={creating}
                 onOpenChange={setCreating}
-                parentMarker={{ id: marker.id, name: marker.name }}
+                parentMarker={{ id: marker.id, name: marker.name, icon: marker.icon }}
             />
         </div>
     );

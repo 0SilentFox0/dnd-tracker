@@ -9,7 +9,7 @@ import { terrainKeys } from './keys';
 import { fetchMaskBlob, getTerrainScene } from '@/lib/api/terrain';
 import { createWorldMap, discardWorldMapUpload, uploadWorldMapImage } from '@/lib/api/world';
 import { DEFAULT_NEW_LOCATION_ASPECT } from '@/lib/constants/terrain/settlement';
-import { DEFAULT_NEW_WORLD_SCALE } from '@/lib/constants/terrain/world-channels';
+import { DEFAULT_NEW_WORLD_SCALE, type WorldScale } from '@/lib/constants/terrain/world-channels';
 import { useConfirm } from '@/lib/hooks/common';
 import { worldKeys } from '@/lib/hooks/world';
 import { loadMaskSet } from '@/lib/utils/canvas/terrain/load-masks';
@@ -39,6 +39,7 @@ export interface WorldTerrainFlowArgs {
     parentMarkerId?: string;
     name?: string;
     mode?: 'world' | 'location';
+    worldScale?: WorldScale;
     defaultName: string;
     generate: TerrainGenerator;
     onClosed?: (mapId: string | null) => void;
@@ -59,6 +60,8 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
     const { campaignId, generate } = args;
 
     const mode = args.mode ?? 'world';
+
+    const worldScale = args.worldScale ?? DEFAULT_NEW_WORLD_SCALE;
 
     const queryClient = useQueryClient();
 
@@ -103,7 +106,7 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
 
     const blank = (): Session['scene'] =>
         mode === 'world'
-            ? { ...emptyWorldScene(size, 'color', randomSeed()), worldScale: DEFAULT_NEW_WORLD_SCALE }
+            ? { ...emptyWorldScene(size, 'color', randomSeed()), worldScale }
             : emptyLocationScene(size, randomSeed());
 
     const confirmReplace = (description: string) =>
@@ -267,6 +270,7 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
             onAccept: accept,
             generate,
             initialSeed: randomSeed,
+            worldScale,
         },
     };
 }

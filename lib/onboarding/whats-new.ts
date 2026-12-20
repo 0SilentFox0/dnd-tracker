@@ -6,6 +6,12 @@ export const WHATS_NEW_BUNDLED = 15;
 
 const CORE_WHATS_NEW: WhatsNewEntry[] = [
     {
+        id: '2026-12-20-nested-region-map',
+        date: '2026-12-20',
+        audience: 'dm',
+        href: '/help/dm-world-terrain',
+    },
+    {
         id: '2026-12-20-world-land-objects',
         date: '2026-12-20',
         audience: 'dm',

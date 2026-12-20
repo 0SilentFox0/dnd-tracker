@@ -347,6 +347,11 @@
       "open": "Open in editor"
     },
     "entry": {
+      "mode": {
+        "label": "Map type",
+        "world": "Region",
+        "location": "Settlement"
+      },
       "paint": "Paint",
       "generate": "Generate",
       "open": "Terrain editor"

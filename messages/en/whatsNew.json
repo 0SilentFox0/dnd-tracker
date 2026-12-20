@@ -1,4 +1,8 @@
 {
+  "2026-12-20-nested-region-map": {
+    "title": "A nested map can be a region",
+    "body": "A map attached to a marker is no longer only a settlement: pick Region or Settlement above Paint and Generate. A region is painted and generated like the world map, and you can place a city marker on it with a settlement one level deeper."
+  },
   "2026-12-20-world-land-objects": {
     "title": "Castles, yurts and a sandstorm on the world map",
     "body": "In the world map editor the Land objects tool places faction castles and orc yurts; pick how an object looks in the Look row. The new Sandstorm (Weather tool) swirls over deserts, and weather effects now also show in the Muted tone."

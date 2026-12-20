@@ -637,7 +637,7 @@
     "sections": {
       "s0": {
         "heading": "Where to start",
-        "b0": "In the world map editor choose Paint to draw from scratch or Generate to roll a random world. On an existing map the buttons sit in the image section of its settings; a new map gets them in the creation dialog once it has a name."
+        "b0": "In the world map editor choose Paint to draw from scratch or Generate to roll a random world. On an existing map the buttons sit in the image section of its settings; a new map gets them in the creation dialog once it has a name. A map attached to a marker can be a Region (the world painter, with the settlement generator one level deeper) or a Settlement; a marker with a city, village or castle icon defaults to Settlement."
       },
       "s1": {
         "heading": "Tools",

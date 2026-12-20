@@ -11,6 +11,7 @@ import {
 import { useEditorMapFields } from '../use-editor-fields';
 import { useWorldEditorContext } from '../WorldEditorContext';
 import { ChildMapList, ImageFileInput, RadiusRange } from './MapFieldParts';
+import { NestedMapModeToggle } from './NestedMapModeToggle';
 
 import { HudSection } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
@@ -18,7 +19,8 @@ import { Label } from '@/components/ui/label';
 import { LabeledInput } from '@/components/ui/labeled-input';
 import { Switch } from '@/components/ui/switch';
 import { WORLD_NAME_MAX } from '@/lib/constants/world';
-import { useTerrainEntryHost } from '@/lib/hooks/terrain-location';
+import { useNestedEntryMode, useTerrainEntryHost } from '@/lib/hooks/terrain-location';
+import { useWorldMap } from '@/lib/hooks/world';
 import type { WorldMapDetail } from '@/types/world';
 
 export function WorldMapSettings() {
@@ -42,14 +44,21 @@ function MapForm({ detail }: { detail: WorldMapDetail }) {
 
     const tLocation = useTranslations('terrain.location.entry');
 
-    const tt = nested ? tLocation : tWorld;
-
     const host = useTerrainEntryHost();
+
+    const parent = useWorldMap(campaignId, detail.map.parentMapId, { refetchOnMount: false });
+
+    const parentIcon = parent.data?.markers.find((mk) => mk.id === detail.map.parentMarkerId)?.icon;
+
+    const entry = useNestedEntryMode({ campaignId, nested, mapId: detail.map.id, parentIcon });
+
+    const tt = entry.mode === 'location' ? tLocation : tWorld;
 
     const startEntry = (kind: 'paint' | 'generate') =>
         host.start(
             {
                 nested,
+                mode: entry.mode,
                 campaignId,
                 mapId: detail.map.id,
                 name: detail.map.name,
@@ -153,7 +162,11 @@ function MapForm({ detail }: { detail: WorldMapDetail }) {
                     inputRef={fileInput}
                     onFile={(file) => void m.replaceImage(file)}
                 />
-                <div className="mt-2 flex gap-2" data-tour="world.paint">
+                <div className="mt-2" data-tour="world.paint">
+                {entry.showToggle && (
+                    <NestedMapModeToggle id="world-map-mode" value={entry.mode} onChange={entry.setMode} />
+                )}
+                <div className="flex gap-2">
                     <Button
                         type="button"
                         variant="outline"
@@ -172,6 +185,7 @@ function MapForm({ detail }: { detail: WorldMapDetail }) {
                     >
                         {tt('generate')}
                     </Button>
+                </div>
                 </div>
             </HudSection>
             <QuietDeleteButton

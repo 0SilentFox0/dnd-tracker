@@ -71,6 +71,8 @@ export const WORLD_MARKER_ICONS = Object.fromEntries(
     WORLD_MARKER_ICON_KEYS.map((k) => [k, true])
 ) as Record<string, true>;
 
+export const SETTLEMENT_MARKER_ICONS: readonly string[] = ['castle', 'city', 'village'];
+
 export const WORLD_LABEL_ZOOM = 2.5;
 export const WORLD_ZONE_LABEL_HIDE_ZOOM = 4;
 export const WORLD_ZONE_LABEL_CONFLICT = 0.04;
