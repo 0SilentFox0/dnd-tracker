@@ -21,7 +21,7 @@ import type { WorldMarker } from '@/types/world';
 interface Props {
     open: boolean;
     onOpenChange(v: boolean): void;
-    parentMarker?: Pick<WorldMarker, 'id' | 'name' | 'icon'>;
+    parentMarker?: Pick<WorldMarker, 'id' | 'name'> & { icon?: string | null };
 }
 
 // the key remounts the form so every opening starts from a clean state
