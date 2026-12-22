@@ -63,11 +63,12 @@ function writeTile(
     }
 }
 
-// rect is [x0, x1) x [y0, y1); masks default to all
+// rect is [x0, x1) x [y0, y1); masks default to all; `skip` tiles are not read (already snapshotted in this stroke)
 export function snapshotTiles(
     set: MaskSet,
     rect: DirtyRect,
     masks: number[] = set.data.map((_, i) => i),
+    skip?: (mask: number, tx: number, ty: number) => boolean,
 ): TilePatch {
     const tx0 = Math.max(0, Math.floor(rect.x0 / TILE));
 
@@ -86,6 +87,8 @@ export function snapshotTiles(
 
         for (let ty = ty0; ty <= ty1; ty++) {
             for (let tx = tx0; tx <= tx1; tx++) {
+                if (skip?.(mask, tx, ty)) continue;
+
                 patch.push({ mask, tx, ty, before: readTile(set, mask, tx, ty) });
             }
         }

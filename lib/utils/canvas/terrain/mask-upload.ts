@@ -2,13 +2,14 @@ import { createTexture } from '@/lib/utils/canvas/terrain/gl';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 
-/** Uploads the mask set into `textures` (a dirty rect is a sub-upload unless the size changed); returns the new mask size. */
+/** Uploads the mask set into `textures` (a dirty rect is a sub-upload unless the size changed; `only` limits a sub-upload to those mask indices); returns the new mask size. */
 export function uploadMaskTextures(
     gl: WebGL2RenderingContext,
     textures: WebGLTexture[],
     prev: { w: number; h: number },
     set: MaskSet,
     dirty?: DirtyRect | null,
+    only?: readonly number[] | null,
 ): { w: number; h: number } {
     const resized = set.w !== prev.w || set.h !== prev.h;
 
@@ -16,6 +17,8 @@ export function uploadMaskTextures(
         let tex = textures[i];
 
         const fresh = !tex || resized;
+
+        if (!fresh && dirty && only && !only.includes(i)) return;
 
         if (!tex) {
             tex = createTexture(gl);

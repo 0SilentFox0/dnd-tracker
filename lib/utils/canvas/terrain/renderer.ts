@@ -35,8 +35,10 @@ import { scatterKeyOf } from '@/lib/utils/canvas/terrain/world/scatter-key';
 import { makeWorldSprites } from '@/lib/utils/canvas/terrain/world/sprites';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
+import type { AutoStamp } from '@/lib/utils/terrain/world/auto-stamp-types';
 import { scatterAutoStamps } from '@/lib/utils/terrain/world/auto-stamps';
 import { createBiomeSampler } from '@/lib/utils/terrain/world/stamp-grade';
+import { runTerrainJob } from '@/lib/workers/terrain-client';
 import type { AtlasTone, TerrainScene, TerrainStamp } from '@/types/terrain';
 
 export type { TerrainRenderer, TerrainView };
@@ -223,6 +225,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
                 scatterKey = scatter;
                 lastAuto = [];
                 masksChanged = true;
+                scatterToken++;
                 worldPass.markMasksDirty();
             }
 
@@ -250,13 +253,15 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         }
     }
 
-    function uploadMasks(set: MaskSet, dirty?: DirtyRect | null): void {
+    function uploadMasks(set: MaskSet, dirty?: DirtyRect | null, only?: readonly number[] | null): void {
         if (scene?.mode === 'location') return locationSync.uploadMasks(set);
 
-        worldPass?.markMasksDirty();
+        const resized = set.w !== maskSize.w || set.h !== maskSize.h;
+
+        worldPass?.markMasksDirty(resized ? null : dirty);
         lastMasks = set;
         masksChanged = true;
-        maskSize = uploadMaskTextures(gl, maskTextures, maskSize, set, dirty);
+        maskSize = uploadMaskTextures(gl, maskTextures, maskSize, set, dirty, only);
     }
 
     function setStamps(
@@ -398,12 +403,15 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         render(canvas.width, canvas.height, view, time, true);
     }
 
+    let scatterToken = 0;
+
     function settle(): void {
         if (scene?.mode === 'location') return locationSync.settle();
 
         if (!scene || scene.mode !== 'world' || !lastMasks || !masksChanged) return;
 
         masksChanged = false;
+        scatterToken++;
         groundSample = null;
         worldPass?.settleRelief();
         performance.clearMarks('terrain:scatter-start');
@@ -414,6 +422,59 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
         performance.measure('terrain:scatter', 'terrain:scatter-start');
         setStamps(lastStamps, lastImages, autoStampEntries(auto, scene.size, scene.style, worldScaleOf(scene), atlasToneOf(scene)));
+    }
+
+    /** Like `settle` but the auto-stamp scatter runs in a worker; `onReady` fires when the new stamps are queued for the next draw. */
+    function settleAsync(onReady: () => void): Promise<void> {
+        if (scene?.mode !== 'world' || !lastMasks || !masksChanged) {
+            settle();
+            onReady();
+
+            return Promise.resolve();
+        }
+
+        const current = scene;
+
+        const token = ++scatterToken;
+
+        const job = runTerrainJob({
+            kind: 'scatter',
+            masks: lastMasks,
+            size: current.size,
+            seed: current.seed,
+            style: current.style,
+            worldScale: worldScaleOf(current),
+            look: stampLookOf(current),
+            tone: atlasToneOf(current),
+        });
+
+        if (!job) {
+            settle();
+            onReady();
+
+            return Promise.resolve();
+        }
+
+        masksChanged = false;
+        groundSample = null;
+        worldPass?.settleRelief();
+        onReady();
+
+        return job.then(
+            (auto) => {
+                if (token !== scatterToken) return;
+
+                setStamps(lastStamps, lastImages, autoStampEntries(auto as AutoStamp[], current.size, current.style, worldScaleOf(current), atlasToneOf(current)));
+                onReady();
+            },
+            () => {
+                if (token !== scatterToken) return;
+
+                masksChanged = true;
+                settle();
+                onReady();
+            },
+        );
     }
 
     function readPixels(w: number, h: number, opts: { anim?: boolean; time?: number } = {}): ImageData {
@@ -481,6 +542,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         setStamps,
         draw,
         settle,
+        settleAsync,
         get animated() {
             return scene?.mode === 'world' || locationSync.animated;
         },

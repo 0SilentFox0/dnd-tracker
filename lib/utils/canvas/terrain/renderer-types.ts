@@ -12,7 +12,7 @@ export interface TerrainView {
 export interface TerrainRenderer {
     setScene(scene: TerrainScene, textures: Map<string, TexImageSource>): void;
     setSettlementLabels(labels: { north: string }): void;
-    uploadMasks(set: MaskSet, dirty?: DirtyRect | null): void;
+    uploadMasks(set: MaskSet, dirty?: DirtyRect | null, only?: readonly number[] | null): void;
     hasMasks(set: MaskSet): boolean;
     setStamps(
         stamps: TerrainStamp[],
@@ -21,6 +21,8 @@ export interface TerrainRenderer {
     ): void;
     draw(view: TerrainView, time?: number): void;
     settle(): void;
+    /** Settles with the auto-stamp scatter in a worker; `onReady` fires right away and again once the stamps are queued; resolves then. */
+    settleAsync(onReady: () => void): Promise<void>;
     readonly animated: boolean;
     readPixels(w: number, h: number, opts?: { anim?: boolean; time?: number }): ImageData;
     settlementTopAlpha(): { w: number; h: number; data: Uint8Array } | null;

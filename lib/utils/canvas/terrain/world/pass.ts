@@ -23,6 +23,7 @@ import { createLabelLayer, type LabelLayer } from '@/lib/utils/canvas/terrain/wo
 import { bindLift, liftOf } from '@/lib/utils/canvas/terrain/world/lift';
 import { createReliefPass, type ReliefPass,reliefRes } from '@/lib/utils/canvas/terrain/world/relief-pass';
 import { WORLD_FS, WORLD_FX_FS, WORLD_VS } from '@/lib/utils/canvas/terrain/world/shaders';
+import { type DirtyRect, unionRects } from '@/lib/utils/terrain/mask/brush';
 import { groundFromScreen } from '@/lib/utils/terrain/world/relief';
 import type { TerrainScene } from '@/types/terrain';
 
@@ -39,7 +40,8 @@ export interface WorldDrawArgs {
 
 export interface WorldPass {
     setTextures(textures: Map<string, TexImageSource>): void;
-    markMasksDirty(): void;
+    /** `dirty` (mask px) limits the blur recompute; omitted or null means the whole mask. */
+    markMasksDirty(dirty?: DirtyRect | null): void;
     setTone(tone: AtlasTone): void;
     settleRelief(): void;
     texture(name: string): WebGLTexture | undefined;
@@ -115,6 +117,10 @@ export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexA
 
     let dirty = true;
 
+    let pending: DirtyRect | null = null;
+
+    let pendingFull = true;
+
     let reliefDirty = true;
 
     let reliefWanted = true;
@@ -144,8 +150,10 @@ export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexA
         if (a.maskTex.length === 0 || a.maskSize.w < 1 || a.maskSize.h < 1) return false;
 
         if (dirty || !targets) {
-            targets = blur.run(a.maskTex, a.maskSize, worldScaleOf(a.scene));
+            targets = blur.run(a.maskTex, a.maskSize, worldScaleOf(a.scene), pendingFull || !targets ? null : pending);
             dirty = false;
+            pending = null;
+            pendingFull = false;
         }
 
         lastArgs = a;
@@ -168,7 +176,10 @@ export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexA
         runRelief();
     }
 
-    function markMasksDirty(): void {
+    function markMasksDirty(rect?: DirtyRect | null): void {
+        if (!rect) pendingFull = true;
+        else pending = unionRects(pending, rect);
+
         dirty = true;
         reliefDirty = true;
     }

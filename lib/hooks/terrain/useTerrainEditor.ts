@@ -37,7 +37,7 @@ interface Args {
     extraTools?: TerrainToolDef[];
     initialTool?: string;
     stampTypes?: readonly string[];
-    onMasksChanged?: (dirty?: DirtyRect | null) => void;
+    onMasksChanged?: (dirty?: DirtyRect | null, masks?: readonly number[]) => void;
     groundOf?: (p: TerrainPoint) => TerrainPoint;
 }
 
@@ -55,7 +55,9 @@ const unionRect = (a: DirtyRect | null, b: DirtyRect | null): DirtyRect | null =
                 y1: Math.max(a.y1, b.y1),
             };
 
-const tileKey = (e: TilePatchEntry) => `${e.mask}:${e.tx}:${e.ty}`;
+const tileKeyOf = (mask: number, tx: number, ty: number) => `${mask}:${tx}:${ty}`;
+
+const tileKey = (e: TilePatchEntry) => tileKeyOf(e.mask, e.tx, e.ty);
 
 // Pointer coordinates are in scene units; the mask may be a scaled-down copy of the scene.
 export function useTerrainEditor({
@@ -161,7 +163,7 @@ export function useTerrainEditor({
         strength: 1,
     });
 
-    const paintAt = (dab: Dab, target: number | 'all'): DirtyRect | null => {
+    const paintAt = (dab: Dab, target: number | 'all', touchedNow: Set<number>): DirtyRect | null => {
         const indices =
             target === 'all'
                 ? sceneRef.current.materials.map((_, i) => i)
@@ -190,7 +192,7 @@ export function useTerrainEditor({
                       );
 
             if (state) {
-                for (const entry of snapshotTiles(maskSet, area, touched)) {
+                for (const entry of snapshotTiles(maskSet, area, touched, (m, tx, ty) => state.tiles.has(tileKeyOf(m, tx, ty)))) {
                     const key = tileKey(entry);
 
                     if (!state.tiles.has(key)) state.tiles.set(key, entry);
@@ -202,7 +204,10 @@ export function useTerrainEditor({
                 paintDab(maskSet, index, dab, target === 'all' ? 'erase' : 'paint')
             );
 
-            for (const m of touched) dirtyMasks.add(m);
+            for (const m of touched) {
+                dirtyMasks.add(m);
+                touchedNow.add(m);
+            }
         }
 
         return rect;
@@ -242,9 +247,11 @@ export function useTerrainEditor({
 
         let rect: DirtyRect | null = null;
 
-        for (const dab of dabs) rect = unionRect(rect, paintAt(dab, target));
+        const touchedNow = new Set<number>();
 
-        if (rect) onMasksChanged?.(rect);
+        for (const dab of dabs) rect = unionRect(rect, paintAt(dab, target, touchedNow));
+
+        if (rect) onMasksChanged?.(rect, [...touchedNow]);
     };
 
     const updateScene: TerrainEditorApi['updateScene'] = (patch, opts) => {
@@ -274,7 +281,7 @@ export function useTerrainEditor({
                     maskSet.data.push(new Uint8ClampedArray(maskSet.w * maskSet.h * 4));
                 }
 
-                for (const entry of snapshotTiles(maskSet, area, touched)) {
+                for (const entry of snapshotTiles(maskSet, area, touched, (m, tx, ty) => tiles.has(tileKeyOf(m, tx, ty)))) {
                     const key = tileKey(entry);
 
                     if (!tiles.has(key)) tiles.set(key, entry);
@@ -284,7 +291,7 @@ export function useTerrainEditor({
 
                 for (const m of touched) dirtyMasks.add(m);
 
-                onMasksChanged?.(rect);
+                onMasksChanged?.(rect, touched);
             },
             commit() {
                 const diff = finishPatch(maskSet, [...tiles.values()]);

@@ -1,7 +1,9 @@
 import { WORLD_BLUR, type WorldChannel, worldSlot } from '@/lib/constants/terrain/world-channels';
 import { createProgram, createTexture, type Program } from '@/lib/utils/canvas/terrain/gl';
 import { BLUR_FS, WORLD_VS } from '@/lib/utils/canvas/terrain/world/shaders';
+import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import { blurPlan, landSigma, maskSigma } from '@/lib/utils/terrain/world/blur';
+import { blurScissors } from '@/lib/utils/terrain/world/blur-region';
 
 export interface BlurTargets {
     fields: WebGLTexture;
@@ -59,7 +61,8 @@ export const BLUR_JOBS: readonly BlurJob[] = [
 const TARGET_KEYS: (keyof BlurTargets)[] = ['fields', 'biomeA', 'biomeB', 'fx', 'water', 'biomeC', 'biomeD', 'fx2', 'relief0'];
 
 export interface BlurPass {
-    run(maskTex: WebGLTexture[], maskSize: { w: number; h: number }, worldScale?: number): BlurTargets;
+    /** With `dirty` (mask px) only the region those pixels can influence is recomputed; targets keep their other pixels. */
+    run(maskTex: WebGLTexture[], maskSize: { w: number; h: number }, worldScale?: number, dirty?: DirtyRect | null): BlurTargets;
     dispose(): void;
 }
 
@@ -82,8 +85,14 @@ export function createBlurPass(gl: WebGL2RenderingContext, triVao: WebGLVertexAr
 
     let midSize = { w: 0, h: 0 };
 
+    let fresh = true;
+
     function ensureTargets(size: { w: number; h: number }): BlurTargets {
+        fresh = false;
+
         if (targets && targetSize.w === size.w && targetSize.h === size.h) return targets;
+
+        fresh = true;
 
         if (targets) TARGET_KEYS.forEach((k) => gl.deleteTexture((targets as BlurTargets)[k]));
 
@@ -117,9 +126,13 @@ export function createBlurPass(gl: WebGL2RenderingContext, triVao: WebGLVertexAr
         chan: number[],
         dir: [number, number],
         plan: { sigma: number; radius: number },
+        scissor?: DirtyRect,
     ): void {
         gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, dst, 0);
         gl.viewport(0, 0, dstSize.w, dstSize.h);
+
+        if (scissor) gl.scissor(scissor.x0, scissor.y0, scissor.x1 - scissor.x0, scissor.y1 - scissor.y0);
+
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, src);
         gl.uniform1i(prog.uniform('uSrc'), 0);
@@ -131,8 +144,10 @@ export function createBlurPass(gl: WebGL2RenderingContext, triVao: WebGLVertexAr
         gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
 
-    function run(maskTex: WebGLTexture[], maskSize: { w: number; h: number }, worldScale = 1): BlurTargets {
+    function run(maskTex: WebGLTexture[], maskSize: { w: number; h: number }, worldScale = 1, dirty: DirtyRect | null = null): BlurTargets {
         const out = ensureTargets(maskSize);
+
+        const partial = !!dirty && !fresh;
 
         const prevFbo = gl.getParameter(gl.FRAMEBUFFER_BINDING) as WebGLFramebuffer | null;
 
@@ -146,9 +161,13 @@ export function createBlurPass(gl: WebGL2RenderingContext, triVao: WebGLVertexAr
         gl.bindVertexArray(triVao);
         gl.clearColor(0, 0, 0, 0);
 
-        for (const k of TARGET_KEYS) {
-            gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, out[k], 0);
-            gl.clear(gl.COLOR_BUFFER_BIT);
+        if (!partial) {
+            for (const k of TARGET_KEYS) {
+                gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, out[k], 0);
+                gl.clear(gl.COLOR_BUFFER_BIT);
+            }
+        } else {
+            gl.enable(gl.SCISSOR_TEST);
         }
 
         for (const job of BLUR_JOBS) {
@@ -174,14 +193,19 @@ export function createBlurPass(gl: WebGL2RenderingContext, triVao: WebGLVertexAr
 
             ensureMid(hw, hh);
             gl.colorMask(true, true, true, true);
-            pass(src, mid, { w: hw, h: hh }, chan, [1 / hw, 0], plan);
+
+            const region = partial && dirty ? blurScissors(dirty, maskSize, { w: hw, h: hh }, plan) : undefined;
+
+            pass(src, mid, { w: hw, h: hh }, chan, [1 / hw, 0], plan, region?.mid);
 
             const mask = [false, false, false, false];
 
             mask[job.out] = true;
             gl.colorMask(mask[0], mask[1], mask[2], mask[3]);
-            pass(mid, out[job.target], maskSize, [1, 0, 0, 0], [0, 1 / hh], plan);
+            pass(mid, out[job.target], maskSize, [1, 0, 0, 0], [0, 1 / hh], plan, region?.out);
         }
+
+        if (partial) gl.disable(gl.SCISSOR_TEST);
 
         gl.colorMask(true, true, true, true);
 

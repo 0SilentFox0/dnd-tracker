@@ -7,7 +7,7 @@ import { useReducedMotion } from '@/lib/hooks/common';
 import { createTerrainAssetCache, loadTerrainAssets } from '@/lib/utils/canvas/terrain/assets';
 import { createTerrainRenderer, type TerrainRenderer } from '@/lib/utils/canvas/terrain/renderer';
 import { subscribe } from '@/lib/utils/canvas/ticker';
-import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
+import { type DirtyRect, unionRects } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type { Viewport } from '@/lib/utils/terrain/viewport';
 import type { TerrainScene } from '@/types/terrain';
@@ -40,12 +40,25 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
 
     const [noWebgl, setNoWebgl] = useState(false);
 
+    const pendingUpload = useRef<{ rect: DirtyRect | null; masks: Set<number> } | null>(null);
+
+    const flushUpload = useCallback(() => {
+        const queued = pendingUpload.current;
+
+        if (!queued) return;
+
+        pendingUpload.current = null;
+        rendererRef.current?.uploadMasks(masks, queued.rect, [...queued.masks]);
+    }, [masks]);
+
     const drawNow = useCallback(() => {
+        flushUpload();
+
         const view = viewRef.current ?? ORIGIN;
 
         if (animating.current) rendererRef.current?.draw(view, (performance.now() - animStart.current) / 1000);
         else rendererRef.current?.draw(view);
-    }, []);
+    }, [flushUpload]);
 
     // One draw per animation frame however many pointer events or uploads arrive.
     const scheduleDraw = useCallback(() => {
@@ -66,10 +79,25 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
     );
 
     const redraw = useCallback(
-        (scene: TerrainScene, dirty?: DirtyRect | null, full = true, settle = false) => {
+        (scene: TerrainScene, dirty?: DirtyRect | null, full = true, settle = false, touched?: readonly number[]) => {
             const current = rendererRef.current;
 
             if (!current) return;
+
+            // Strokes queue their rect; one sub-upload per frame covers every pointer event in it.
+            if (!full && !settle && dirty && touched) {
+                const queued = pendingUpload.current;
+
+                pendingUpload.current = {
+                    rect: unionRects(queued?.rect ?? null, dirty),
+                    masks: new Set([...(queued?.masks ?? []), ...touched]),
+                };
+                scheduleDraw();
+
+                return;
+            }
+
+            flushUpload();
 
             try {
                 if (full) current.setScene(scene, new Map());
@@ -86,18 +114,22 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
 
             scheduleDraw();
         },
-        [masks, scheduleDraw]
+        [masks, scheduleDraw, flushUpload]
     );
 
     const settle = useCallback(() => {
         const current = rendererRef.current;
 
-        current?.settle();
-        scheduleDraw();
+        if (!current) return;
 
-        // a first painted water stroke starts the animation loop
-        if (current) setAnimated(current.animated);
-    }, [scheduleDraw]);
+        flushUpload();
+
+        // stamps arrive from a worker later; a first painted water stroke starts the animation loop
+        current.settleAsync(() => {
+            scheduleDraw();
+            setAnimated(current.animated);
+        });
+    }, [scheduleDraw, flushUpload]);
 
     // Created in an effect so StrictMode's mount/unmount/mount re-creates it on the same canvas.
     useEffect(() => {
@@ -162,9 +194,10 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
                     // loadTerrainAssets already ran setScene; masks are uploaded once, later edits arrive through redraw
                     if (!renderer.hasMasks(masks)) renderer.uploadMasks(masks);
 
-                    renderer.settle();
-                    scheduleDraw();
-                    setAnimated(renderer.animated);
+                    renderer.settleAsync(() => {
+                        scheduleDraw();
+                        setAnimated(renderer.animated);
+                    });
                 })
                 .catch((error: unknown) => {
                     console.error('[terrain] asset load failed', error);
