@@ -13,6 +13,7 @@ import {
     PATH_FS,
     PATH_VS,
 } from '@/lib/utils/canvas/terrain/path-strokes';
+import { readFramePixels } from '@/lib/utils/canvas/terrain/read-pixels';
 import type { TerrainRenderer, TerrainView } from '@/lib/utils/canvas/terrain/renderer-types';
 import { createLocationSync } from '@/lib/utils/canvas/terrain/settlement/location-sync';
 import { FULLSCREEN_VS, LAYER_FS } from '@/lib/utils/canvas/terrain/shaders';
@@ -28,6 +29,7 @@ import {
     type LayerUniforms,
 } from '@/lib/utils/canvas/terrain/uniforms';
 import { autoStampEntries } from '@/lib/utils/canvas/terrain/world/auto-entries';
+import { createGroundSampler } from '@/lib/utils/canvas/terrain/world/ground-sample';
 import { createWorldPass, type WorldPass } from '@/lib/utils/canvas/terrain/world/pass';
 import { createRiverLayer, type RiverLayer } from '@/lib/utils/canvas/terrain/world/river-layer';
 import { createRoadLayer, type RoadLayer } from '@/lib/utils/canvas/terrain/world/roads';
@@ -37,7 +39,6 @@ import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type { AutoStamp } from '@/lib/utils/terrain/world/auto-stamp-types';
 import { scatterAutoStamps } from '@/lib/utils/terrain/world/auto-stamps';
-import { createBiomeSampler } from '@/lib/utils/terrain/world/stamp-grade';
 import { runTerrainJob } from '@/lib/workers/terrain-client';
 import type { AtlasTone, TerrainScene, TerrainStamp } from '@/types/terrain';
 
@@ -147,41 +148,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
     let lastAuto: AutoStampEntry[] = [];
 
-    let groundSample: ReturnType<typeof createBiomeSampler> | null = null;
-
-    const groundTint = (x: number, y: number): [number, number, number] | undefined => {
-        if (!scene || !lastMasks) return undefined;
-
-        groundSample ??= createBiomeSampler(lastMasks);
-
-        return [...groundSample((x / scene.size.w) * lastMasks.w, (y / scene.size.h) * lastMasks.h).tint] as [number, number, number];
-    };
-
-    const groundSnow = (x: number, y: number): number => {
-        if (!scene || !lastMasks) return 0;
-
-        groundSample ??= createBiomeSampler(lastMasks);
-
-        return groundSample((x / scene.size.w) * lastMasks.w, (y / scene.size.h) * lastMasks.h).weights.snow;
-    };
-
-    const groundDesert = (x: number, y: number): number => {
-        if (!scene || !lastMasks) return 0;
-
-        groundSample ??= createBiomeSampler(lastMasks);
-
-        const r = scene.size.w * 0.03;
-
-        let best = 0;
-
-        for (const [dx, dy] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) {
-            const w = groundSample(((x + dx) / scene.size.w) * lastMasks.w, ((y + dy) / scene.size.h) * lastMasks.h).weights.desert;
-
-            if (w > best) best = w;
-        }
-
-        return best;
-    };
+    const ground = createGroundSampler(() => scene, () => lastMasks);
 
     function setScene(next: TerrainScene, textures: Map<string, TexImageSource>): void {
         scene = next;
@@ -291,7 +258,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
         const images = lastImages;
 
-        const batch = buildStampBatch(scene, stamps, world ? new Map([...images, ...sprites]) : images, world ? auto : [], world ? groundTint : undefined, world ? groundSnow : undefined, world ? groundDesert : undefined);
+        const batch = buildStampBatch(scene, stamps, world ? new Map([...images, ...sprites]) : images, world ? auto : [], world ? ground.tint : undefined, world ? ground.snow : undefined, world ? ground.desert : undefined);
 
         stampData = batch.data;
         stampCount = batch.count;
@@ -412,7 +379,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
         masksChanged = false;
         scatterToken++;
-        groundSample = null;
+        ground.reset();
         worldPass?.settleRelief();
         performance.clearMarks('terrain:scatter-start');
         performance.clearMeasures('terrain:scatter');
@@ -456,7 +423,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         }
 
         masksChanged = false;
-        groundSample = null;
+        ground.reset();
         worldPass?.settleRelief();
         onReady();
 
@@ -480,38 +447,11 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
     function readPixels(w: number, h: number, opts: { anim?: boolean; time?: number } = {}): ImageData {
         if (!scene) throw new Error('terrain: readPixels before setScene');
 
-        const max = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number;
+        const current = scene;
 
-        if (w > max || h > max) throw new Error('terrain: bake size exceeds MAX_TEXTURE_SIZE');
-
-        const tex = createTexture(gl);
-
-        gl.bindTexture(gl.TEXTURE_2D, tex);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-
-        const fbo = gl.createFramebuffer();
-
-        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
-        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
-
-        render(w, h, { x: 0, y: 0, zoom: w / scene.size.w }, opts.time ?? BAKE_TIME, opts.anim ?? false, true);
-
-        const raw = new Uint8ClampedArray(w * h * 4);
-
-        gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, raw);
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-        gl.deleteFramebuffer(fbo);
-        gl.deleteTexture(tex);
-
-        const row = w * 4;
-
-        const flipped = new Uint8ClampedArray(raw.length);
-
-        for (let y = 0; y < h; y++) {
-            flipped.set(raw.subarray((h - 1 - y) * row, (h - y) * row), y * row);
-        }
-
-        return new ImageData(flipped, w, h);
+        return readFramePixels(gl, w, h, () =>
+            render(w, h, { x: 0, y: 0, zoom: w / current.size.w }, opts.time ?? BAKE_TIME, opts.anim ?? false, true)
+        );
     }
 
     function dispose(): void {
