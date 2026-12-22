@@ -1,6 +1,7 @@
 export { scenarioKeys } from './keys';
 export { useActiveSection } from './useActiveSection';
 export { useAutoMentionIndex } from './useAutoMentionIndex';
+export { useDeskLayout } from './useDeskLayout';
 export { useGenerateScenarioSummary } from './useGenerateScenarioSummary';
 export { useGraphViewport } from './useGraphViewport';
 export { useMentionSearch } from './useMentionSearch';

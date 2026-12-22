@@ -9,7 +9,12 @@
     "reader": {
         "title": "Reading settings",
         "size": "Text size",
-        "sizes": { "S": "S", "M": "M", "L": "L", "XL": "XL" },
+        "sizes": {
+            "S": "S",
+            "M": "M",
+            "L": "L",
+            "XL": "XL"
+        },
         "notes": "DM notes",
         "theme": "Theme",
         "on": "Show",
@@ -20,5 +25,34 @@
     "readAloud": "Read aloud",
     "secret": {
         "hint": "Secret: players do not see this"
+    },
+    "crumbs": {
+        "campaign": "Campaign",
+        "scenario": "Scenario"
+    },
+    "scenes": {
+        "title": "Scenes",
+        "back": "Back to campaign",
+        "chapter": "Chapter {n}",
+        "meta": "Chapter {n} · {count, plural, one {# section} other {# sections}}",
+        "draft": "draft",
+        "played": "played",
+        "addSection": "Section",
+        "open": "Scenes"
+    },
+    "sections": {
+        "nav": "Scene sections",
+        "done": "Played"
+    },
+    "focus": {
+        "on": "Full screen",
+        "off": "Exit full screen"
+    },
+    "panel": {
+        "title": "Panel",
+        "open": "Open panel"
+    },
+    "sheet": {
+        "close": "Close"
     }
 }

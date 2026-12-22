@@ -16,7 +16,7 @@ import {
 
 type Resolved = { src: string; position: string; alt: string };
 
-function useBannerImage(
+export function useBannerImage(
     campaignId: string,
     cover: SceneCover,
     title: string

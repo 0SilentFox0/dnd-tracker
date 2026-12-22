@@ -238,7 +238,7 @@ describe('ScenarioRichText', () => {
     });
 
     it('one lock per contiguous secret run', () => {
-        const m = [{ type: 'secret' }];
+        const m = [{ type: 'secret' as const }];
 
         const { container } = render(
             <ScenarioRichText

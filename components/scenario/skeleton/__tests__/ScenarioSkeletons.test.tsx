@@ -17,10 +17,13 @@ it('index mirrors the book index: tools and numbered rows', () => {
     expect(count(container, 'skeleton-scenario-row')).toBe(6);
 });
 
-it('page mirrors the book page: bar, toc, sections', () => {
+it('page mirrors the desk: bar, scenes zone, reader panel, context zone', () => {
     const { container } = render(<ScenarioPageSkeleton />);
 
     expect(container.querySelectorAll('.sb-bar')).toHaveLength(1);
-    expect(count(container, 'skeleton-scenario-toc')).toBe(6);
+    expect(container.querySelectorAll('.sd-zone')).toHaveLength(2);
+    expect(container.querySelectorAll('.sd-center')).toHaveLength(1);
+    expect(count(container, 'skeleton-scenario-toc')).toBe(4);
     expect(count(container, 'skeleton-scenario-section')).toBe(3);
+    expect(count(container, 'skeleton-scenario-context')).toBe(2);
 });
