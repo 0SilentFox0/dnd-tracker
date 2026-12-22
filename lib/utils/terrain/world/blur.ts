@@ -200,7 +200,7 @@ export function createBlurMemo(set: MaskSet): (c: WorldChannel, sigma: number) =
                 if (memoBytes <= MEMO_BYTES || k === shared) break;
 
                 sharedBlurs.delete(k);
-                memoBytes -= v.byteLength;
+                memoBytes -= v.value.byteLength;
             }
         }
 
