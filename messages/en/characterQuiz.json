@@ -44,13 +44,21 @@
       "title": "DM notes",
       "hint": "Visible to the DM only"
     },
+    "combatScores": {
+      "title": "Core stats",
+      "hint": "Scores, characteristics"
+    },
     "combatFields": {
-      "title": "Ability scores and combat",
-      "hint": "Scores, armor class, initiative, speed"
+      "title": "Combat and details",
+      "hint": "Armor class, initiative, speed"
     },
     "scores": {
       "title": "Personal ability",
       "hint": "Pick the hero's personal ability"
+    },
+    "saves": {
+      "title": "Saving throws",
+      "hint": "Mark the hero's proficient saves"
     },
     "skills": {
       "title": "Skills",

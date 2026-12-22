@@ -55,6 +55,7 @@ export interface StatsFieldsProps {
     bindings: CharacterFormBindings;
     campaignId: string;
     mode: 'create' | 'edit';
+    part?: 'first' | 'second';
     classArmor?: SheetTotal | null;
     /** Rendered after the combat fields (module-provided `forms.fields`); built by the caller to keep the registry out of this subtree */
     extraFields?: ReactNode;

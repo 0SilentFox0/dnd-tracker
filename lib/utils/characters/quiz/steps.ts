@@ -75,7 +75,7 @@ export const stepProgress = <V>(
     step: QuizStep<V>,
     ctx: QuizContext<V>
 ): { filled: number; total: number } => {
-    const questions = visibleQuestions(step, ctx);
+    const questions = visibleQuestions(step, ctx).filter((q) => q.isFilled);
 
     return {
         filled: questions.filter((q) => isFilled(q, ctx.values)).length,

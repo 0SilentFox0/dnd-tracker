@@ -20,6 +20,7 @@ interface CharacterChoicesTabProps {
     classesEnabled: boolean;
     creation?: boolean;
     canCreateBackground?: boolean;
+    paged?: { page: number; onPages: (count: number) => void };
 }
 
 export function CharacterChoicesTab({
@@ -28,6 +29,7 @@ export function CharacterChoicesTab({
     classesEnabled,
     creation,
     canCreateBackground,
+    paged,
 }: CharacterChoicesTabProps) {
     const t = useTranslations('choices');
 
@@ -65,6 +67,7 @@ export function CharacterChoicesTab({
                     })),
             }}
             refs={refs}
+            paged={paged}
             creation={
                 canCreateBackground
                     ? { createBackground: { campaignId } }

@@ -1,4 +1,6 @@
-import type { ReactNode } from 'react';
+'use client';
+
+import { type ReactNode, useLayoutEffect, useRef } from 'react';
 
 import './quiz.css';
 
@@ -17,8 +19,34 @@ export function QuizShell({
     footer,
     children,
 }: QuizShellProps) {
+    const ref = useRef<HTMLDivElement>(null);
+
+    useLayoutEffect(() => {
+        const el = ref.current;
+
+        if (!el) return;
+
+        const fit = () => {
+            const doc = document.documentElement;
+
+            const rect = el.getBoundingClientRect();
+
+            const top = rect.top + window.scrollY;
+
+            const below = doc.scrollHeight - (rect.bottom + window.scrollY);
+
+            el.style.setProperty('--quiz-offset', `${top + below}px`);
+        };
+
+        fit();
+
+        window.addEventListener('resize', fit);
+
+        return () => window.removeEventListener('resize', fit);
+    }, []);
+
     return (
-        <div className="quiz-shell">
+        <div ref={ref} className="quiz-shell">
             <section className="quiz-frame quiz-main">
                 {header}
                 {stepper}

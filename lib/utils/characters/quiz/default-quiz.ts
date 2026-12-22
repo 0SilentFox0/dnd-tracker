@@ -97,7 +97,16 @@ export const buildDefaultQuiz = (caps: QuizCaps): QuizDef<V> => ({
                   {
                       id: 'combat',
                       titleKey: 'combat.title',
-                      questions: [q('combatFields', 'custom', { advanced: true })],
+                      questions: [
+                          q('combatScores', 'custom', {
+                              advanced: true,
+                              screen: 'core',
+                          }),
+                          q('combatFields', 'custom', {
+                              advanced: true,
+                              screen: 'combat',
+                          }),
+                      ],
                   },
               ]
             : []),
@@ -107,7 +116,16 @@ export const buildDefaultQuiz = (caps: QuizCaps): QuizDef<V> => ({
             questions: [
                 q('scores', 'abilities', { required: true, screen: 'scores' }),
                 ...(caps.skills !== false
-                    ? [q('skills', 'skills', { advanced: true, screen: 'skills' })]
+                    ? [
+                          q('saves', 'skills', {
+                              advanced: true,
+                              screen: 'saves',
+                          }),
+                          q('skills', 'skills', {
+                              advanced: true,
+                              screen: 'skills',
+                          }),
+                      ]
                     : []),
             ],
         },

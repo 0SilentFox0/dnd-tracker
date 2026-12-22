@@ -11,6 +11,7 @@ export function StatsFields({
     bindings: { abilityScores, combatStats, basicInfo },
     campaignId,
     mode,
+    part,
     classArmor,
     extraFields,
 }: StatsFieldsProps) {
@@ -39,24 +40,28 @@ export function StatsFields({
 
     return (
         <>
-            <HudSection title={t('form.sections.abilityScores')}>
-                <CharacterAbilityScores
-                    abilityScores={abilityScores}
-                    methods={{
-                        campaignId,
-                        classId: basicInfo.data.classes?.[0]?.classId,
-                        archetype: basicInfo.data.archetype,
-                    }}
-                />
-            </HudSection>
-            <HudSection title={t('form.sections.combatParams')}>
-                <CharacterCombatParams
-                    campaignId={campaignId}
-                    combatStats={combatStats}
-                    classArmor={classArmor}
-                    extraFields={extraFields}
-                />
-            </HudSection>
+            {part !== 'second' && (
+                <HudSection title={t('form.sections.abilityScores')}>
+                    <CharacterAbilityScores
+                        abilityScores={abilityScores}
+                        methods={{
+                            campaignId,
+                            classId: basicInfo.data.classes?.[0]?.classId,
+                            archetype: basicInfo.data.archetype,
+                        }}
+                    />
+                </HudSection>
+            )}
+            {part !== 'first' && (
+                <HudSection title={t('form.sections.combatParams')}>
+                    <CharacterCombatParams
+                        campaignId={campaignId}
+                        combatStats={combatStats}
+                        classArmor={classArmor}
+                        extraFields={extraFields}
+                    />
+                </HudSection>
+            )}
         </>
     );
 }

@@ -55,9 +55,9 @@ const ctx = (over: Partial<QuizContext<V>> = {}): QuizContext<V> => ({
 
 describe('quiz steps', () => {
     it('hides advanced questions in quick mode', () =>
-        expect(visibleQuestions(def.steps[0], ctx()).map((x) => x.id)).toEqual(
-            ['q1']
-        ));
+        expect(visibleQuestions(def.steps[0], ctx()).map((x) => x.id)).toEqual([
+            'q1',
+        ]));
     it('hides dmOnly for player and drops the empty step', () =>
         expect(
             visibleSteps(def, ctx({ role: 'player' })).map((s) => s.id)
@@ -75,6 +75,22 @@ describe('quiz steps', () => {
             filled: 0,
             total: 1,
         }));
+    it('stepProgress ignores questions without isFilled', () => {
+        const d: QuizDef<V> = {
+            steps: [
+                {
+                    id: 's',
+                    titleKey: 's',
+                    questions: [{ id: 'x', titleKey: 'x', kind: 'custom' }],
+                },
+            ],
+        };
+
+        expect(stepProgress(d.steps[0], ctx())).toEqual({
+            filled: 0,
+            total: 0,
+        });
+    });
     it('custom visible predicate is honored', () => {
         const d: QuizDef<V> = {
             steps: [
@@ -104,8 +120,18 @@ describe('quiz steps', () => {
                     titleKey: 's',
                     questions: [
                         { id: 'a', titleKey: 'a', kind: 'name', screen: 'one' },
-                        { id: 'b', titleKey: 'b', kind: 'custom', screen: 'two' },
-                        { id: 'c', titleKey: 'c', kind: 'custom', screen: 'one' },
+                        {
+                            id: 'b',
+                            titleKey: 'b',
+                            kind: 'custom',
+                            screen: 'two',
+                        },
+                        {
+                            id: 'c',
+                            titleKey: 'c',
+                            kind: 'custom',
+                            screen: 'one',
+                        },
                         { id: 'd', titleKey: 'd', kind: 'custom' },
                         {
                             id: 'e',

@@ -62,7 +62,9 @@ describe('buildDefaultQuiz', () => {
             alignments: true,
         };
 
-        expect(ids(caps)).toEqual(expect.arrayContaining(['race', 'class', 'alignment']));
+        expect(ids(caps)).toEqual(
+            expect.arrayContaining(['race', 'class', 'alignment'])
+        );
         expect(ids(caps, 'quick')).not.toContain('alignment');
     });
 
@@ -112,7 +114,11 @@ describe('buildDefaultQuiz', () => {
         for (const mode of ['quick', 'advanced'] as QuizMode[])
             for (const role of ['dm', 'player'] as QuizRole[])
                 for (const v of [values, playerValues])
-                    for (const s of visibleSteps(def, { mode, role, values: v }))
+                    for (const s of visibleSteps(def, {
+                        mode,
+                        role,
+                        values: v,
+                    }))
                         for (const screen of visibleScreens(s, {
                             mode,
                             role,
@@ -131,7 +137,11 @@ describe('buildDefaultQuiz', () => {
             alignments: true,
         });
 
-        const ctx = { mode: 'quick' as QuizMode, role: 'dm' as QuizRole, values };
+        const ctx = {
+            mode: 'quick' as QuizMode,
+            role: 'dm' as QuizRole,
+            values,
+        };
 
         const counts = Object.fromEntries(
             visibleSteps(def, ctx).map((s) => [
@@ -141,5 +151,29 @@ describe('buildDefaultQuiz', () => {
         );
 
         expect(counts).toEqual({ basics: 2, abilities: 1, choices: 1 });
+    });
+
+    it('gives heavy custom sections their own screens', () => {
+        const def = buildDefaultQuiz({
+            lineage: true,
+            classes: true,
+            archetype: false,
+            alignments: true,
+        });
+
+        const ctx = {
+            mode: 'advanced' as QuizMode,
+            role: 'dm' as QuizRole,
+            values,
+        };
+
+        const screensOf = (stepId: string) =>
+            visibleScreens(
+                def.steps.filter((st) => st.id === stepId)[0],
+                ctx
+            ).map((sc) => sc.id);
+
+        expect(screensOf('combat')).toEqual(['core', 'combat']);
+        expect(screensOf('abilities')).toEqual(['scores', 'saves', 'skills']);
     });
 });
