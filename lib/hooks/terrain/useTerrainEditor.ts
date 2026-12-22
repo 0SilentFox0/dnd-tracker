@@ -37,7 +37,7 @@ interface Args {
     extraTools?: TerrainToolDef[];
     initialTool?: string;
     stampTypes?: readonly string[];
-    onMasksChanged?: (dirty?: DirtyRect | null) => void;
+    onMasksChanged?: (dirty?: DirtyRect | null, masks?: readonly number[]) => void;
     groundOf?: (p: TerrainPoint) => TerrainPoint;
 }
 
@@ -163,7 +163,7 @@ export function useTerrainEditor({
         strength: 1,
     });
 
-    const paintAt = (dab: Dab, target: number | 'all'): DirtyRect | null => {
+    const paintAt = (dab: Dab, target: number | 'all', touchedNow: Set<number>): DirtyRect | null => {
         const indices =
             target === 'all'
                 ? sceneRef.current.materials.map((_, i) => i)
@@ -204,7 +204,10 @@ export function useTerrainEditor({
                 paintDab(maskSet, index, dab, target === 'all' ? 'erase' : 'paint')
             );
 
-            for (const m of touched) dirtyMasks.add(m);
+            for (const m of touched) {
+                dirtyMasks.add(m);
+                touchedNow.add(m);
+            }
         }
 
         return rect;
@@ -244,9 +247,11 @@ export function useTerrainEditor({
 
         let rect: DirtyRect | null = null;
 
-        for (const dab of dabs) rect = unionRect(rect, paintAt(dab, target));
+        const touchedNow = new Set<number>();
 
-        if (rect) onMasksChanged?.(rect);
+        for (const dab of dabs) rect = unionRect(rect, paintAt(dab, target, touchedNow));
+
+        if (rect) onMasksChanged?.(rect, [...touchedNow]);
     };
 
     const updateScene: TerrainEditorApi['updateScene'] = (patch, opts) => {
@@ -286,7 +291,7 @@ export function useTerrainEditor({
 
                 for (const m of touched) dirtyMasks.add(m);
 
-                onMasksChanged?.(rect);
+                onMasksChanged?.(rect, touched);
             },
             commit() {
                 const diff = finishPatch(maskSet, [...tiles.values()]);

@@ -77,8 +77,15 @@ export function TerrainCanvas({ canvasRef, size, pointer, viewport, overlay, cur
 
                     scheduleHover(localPoint(e));
 
-                    if (e.buttons) pointer.move(viewport.toScenePoint(e));
-                    else pointer.hover(viewport.toScenePoint(e));
+                    if (e.buttons) {
+                        const native = e.nativeEvent;
+
+                        const batch = native.getCoalescedEvents?.() ?? [];
+
+                        for (const c of batch.length > 0 ? batch : [native]) {
+                            pointer.move(viewport.toScenePoint({ clientX: c.clientX, clientY: c.clientY, altKey: e.altKey }));
+                        }
+                    } else pointer.hover(viewport.toScenePoint(e));
                 }}
                 onPointerUp={(e) => {
                     if (!gestures.panEnd(e)) pointer.up(viewport.toScenePoint(e));

@@ -159,9 +159,11 @@ function fingerprint(set: MaskSet, c: WorldChannel): Fingerprint {
     return { a, b, nonzero };
 }
 
-const MEMO_LIMIT = 48;
+const MEMO_BYTES = 64 * 1024 * 1024;
 
-/** Blurred channels keyed by content, so a scatter after an edit only re-blurs the channels that changed. */
+let memoBytes = 0;
+
+/** Blurred channels keyed by content (oldest evicted past a byte budget), so a scatter after an edit only re-blurs the channels that changed. */
 const sharedBlurs = new Map<string, { fp: Fingerprint; value: Float32Array }>();
 
 /** Blurs a mask channel once per (channel, sigma); unchanged channels are reused across scatters and empty ones cost no blur. */
@@ -186,10 +188,20 @@ export function createBlurMemo(set: MaskSet): (c: WorldChannel, sigma: number) =
         } else {
             f = fp.nonzero === 0 ? new Float32Array(set.w * set.h) : gaussBlur(readChannel(set, c), set.w, set.h, sigma);
 
+            const old = sharedBlurs.get(shared);
+
+            if (old) memoBytes -= old.value.byteLength;
+
             sharedBlurs.delete(shared);
             sharedBlurs.set(shared, { fp, value: f });
+            memoBytes += f.byteLength;
 
-            if (sharedBlurs.size > MEMO_LIMIT) sharedBlurs.delete(sharedBlurs.keys().next().value as string);
+            for (const [k, v] of sharedBlurs) {
+                if (memoBytes <= MEMO_BYTES || k === shared) break;
+
+                sharedBlurs.delete(k);
+                memoBytes -= v.byteLength;
+            }
         }
 
         cache.set(key, f);

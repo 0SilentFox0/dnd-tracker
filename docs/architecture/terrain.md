@@ -247,3 +247,11 @@ Painted world stamps are graded in the stamp shader (desaturate, pull toward the
 - **Знімки undo.** `snapshotTiles(set, rect, masks, skip)` не читає тайли, що вже є в мазку (раніше 16 КБ на тайл на кожен dab, а потім відкидалось).
 - **Курсор пензля.** Hover-стан оновлюється раз на кадр (rAF), курсор рухається `transform`, не `left/top`.
 - Не робити: повні `texImage2D` на кожну подію, `readPixels`/PNG у мазку, setState на кожен `pointermove` у батьківських компонентах редактора.
+
+### Раунд 2: воркер і батчинг
+
+- **Воркер** `lib/workers/terrain.worker.ts` (клієнт `terrain-client.ts`, задачі `terrain-jobs.ts`; без `Worker` або при збої — синхронний fallback). Виконує `generateWorld` (`generateWorldLazy`, прев'ю діалогу генерації) і `scatterAutoStamps`. CSP має `worker-src 'self' blob:`.
+- **Автоштампи без фризу.** Інтерактивні шляхи (`pointerup`, undo/redo, перше відкриття, прев'ю) викликають `renderer.settleAsync(onReady)`: маски клонуються у воркер, штампи з'являються на наступному кадрі, застарілий результат відкидається токеном. Синхронний `settle()` лишається для запікання (`bake`) і свотчів, бо `readPixels` не може чекати.
+- **Аплоад масок раз на кадр.** `useTerrainRender.redraw` під час мазка накопичує прямокутник і набір торкнутих масок та вантажить їх у `drawNow`; `uploadMaskTextures(..., only)` оновлює лише ці текстури (нова або змінена за розміром вантажиться повністю). `onMasksChanged(dirty, masks)`; undo/redo викликають без аргументів = усе.
+- **Точки миші.** `TerrainCanvas` віддає інструментам усі `getCoalescedEvents()` події кадру.
+- **Кеш блюрів** `createBlurMemo` має бюджет 64 МБ (найстаріші виселяються).

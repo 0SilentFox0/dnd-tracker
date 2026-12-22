@@ -24,6 +24,11 @@ const stubRenderer = vi.hoisted(() => ({
     setStamps: vi.fn(),
     draw: vi.fn(),
     settle: vi.fn(),
+    settleAsync: vi.fn((onReady: () => void) => {
+        onReady();
+
+        return Promise.resolve();
+    }),
     animated: false,
     dispose: vi.fn(),
 }));
@@ -442,11 +447,11 @@ describe('TerrainEditor', () => {
 
             await waitFor(() => expect(screen.getByRole('button', { name: 'Undo' })).toBeEnabled());
 
-            stubRenderer.settle.mockClear();
+            stubRenderer.settleAsync.mockClear();
 
             fireEvent.keyDown(window, { key: 'z', metaKey: true });
 
-            expect(stubRenderer.settle).toHaveBeenCalled();
+            expect(stubRenderer.settleAsync).toHaveBeenCalled();
         });
 
         it('falls back to NoWebgl when setScene throws', async () => {

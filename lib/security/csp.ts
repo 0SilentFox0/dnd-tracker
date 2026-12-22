@@ -56,6 +56,7 @@ const RESOURCES = [
     "font-src 'self' data:",
     `connect-src 'self' https://*.supabase.co wss://*.supabase.co${mediaOrigin()} https://*.pusher.com wss://*.pusher.com${callOrigins()}`,
     "frame-src 'self'",
+    "worker-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
