@@ -45,12 +45,12 @@
       "hint": "Visible to the DM only"
     },
     "combatFields": {
-      "title": "Combat stats",
-      "hint": "Armor class, initiative, speed"
+      "title": "Ability scores and combat",
+      "hint": "Scores, armor class, initiative, speed"
     },
     "scores": {
-      "title": "Ability scores",
-      "hint": "Distribute values between abilities"
+      "title": "Personal ability",
+      "hint": "Pick the hero's personal ability"
     },
     "skills": {
       "title": "Skills",
@@ -76,7 +76,8 @@
     "class": "Choose a class",
     "name": "Enter a name",
     "scores": "Assign ability scores",
-    "controller": "Choose a player"
+    "controller": "Choose a player",
+    "archetype": "Choose a hero type"
   },
   "preview": {
     "empty": "Your hero will appear here",

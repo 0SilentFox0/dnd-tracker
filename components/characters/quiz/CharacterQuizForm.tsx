@@ -98,7 +98,12 @@ export function CharacterQuizForm({
 
     const Ui = systemUiOf(current.key, current.modules);
 
-    const hasClasses = statColumnsOf(system).has('classes');
+    const classless =
+        classMode.enabled &&
+        !classMode.pending &&
+        classMode.classes.length === 0;
+
+    const hasClasses = statColumnsOf(system).has('classes') && !classless;
 
     const { options: archetypeOptions } = useArchetypeOptions();
 
@@ -486,11 +491,27 @@ export function CharacterQuizForm({
                                 edit: t('preview.edit'),
                             }}
                             onEdit={() => setPortraitOpen(true)}
-                            abilityLabel={(key) => tAbility(`${key}.label`)}
+                            abilityLabel={(key) => tAbility(`${key}.short`)}
                         />
                     }
                     footer={
                         <div className="space-y-2">
+                            {revealed && quiz.missing.length > 0 && (
+                                <p
+                                    role="alert"
+                                    className="text-sm text-hud-danger"
+                                >
+                                    {[
+                                        ...new Set(
+                                            quiz.missing.map((m) => m.questionId)
+                                        ),
+                                    ]
+                                        .map((qid) =>
+                                            t(`missing.${qid}` as Parameters<typeof t>[0])
+                                        )
+                                        .join(' · ')}
+                                </p>
+                            )}
                             {error && (
                                 <p
                                     role="alert"

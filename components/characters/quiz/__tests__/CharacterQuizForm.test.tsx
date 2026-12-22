@@ -14,6 +14,8 @@ import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm
 const state = vi.hoisted(() => ({
     races: [] as { id: string; name: string; icon: null }[],
     classes: [] as Record<string, unknown>[],
+    classesEnabled: null as boolean | null,
+    archetypes: [] as { value: string; label: string }[],
     lineage: true,
     columns: new Set<string>(['classes']),
     hasUi: true,
@@ -99,7 +101,8 @@ vi.mock('@/lib/hooks/races', () => ({
 
 vi.mock('@/lib/hooks/classes', () => ({
     useClassMode: () => ({
-        enabled: state.classes.length > 0,
+        enabled: state.classesEnabled ?? state.classes.length > 0,
+        pending: false,
         classes: state.classes,
         byId: Object.fromEntries(state.classes.map((c) => [c.id, c])),
     }),
@@ -138,6 +141,8 @@ beforeEach(() => {
     state.lineage = true;
     state.columns = new Set(['classes']);
     state.hasUi = true;
+    state.classesEnabled = null;
+    state.archetypes = [];
     state.mutate = vi.fn().mockResolvedValue({});
 });
 
@@ -255,6 +260,41 @@ describe('CharacterQuizForm', () => {
 
         expect(steps).toHaveLength(2);
         expect(steps.join()).not.toMatch(/combat|choices/);
+    });
+
+    it('homm-like: classes enabled but empty, archetype replaces class and is required', async () => {
+        state.classesEnabled = true;
+        state.classes = [];
+        state.columns = new Set(['classes', 'archetype']);
+        renderForm();
+        typeName();
+        pick(/Elf/);
+
+        expect(screen.queryByText('characterQuiz.q.class.title')).toBeNull();
+        expect(screen.queryByText('characterQuiz.missing.class')).toBeNull();
+        expect(
+            screen.getAllByText('characterQuiz.q.archetype.title').length
+        ).toBeGreaterThan(0);
+
+        create();
+        expect(state.mutate).not.toHaveBeenCalled();
+        expect(screen.getByRole('alert').textContent).toContain(
+            'characterQuiz.missing.archetype'
+        );
+    });
+
+    it('shows the reason in the footer when create is blocked', () => {
+        state.races = [];
+        renderForm();
+        typeName();
+        pick(/Fighter/);
+        create();
+
+        expect(
+            screen
+                .getAllByRole('alert')
+                .some((a) => a.textContent?.includes('characterQuiz.missing.race'))
+        ).toBe(true);
     });
 
     it('shows details only in advanced mode and keeps the typed name when switching', () => {

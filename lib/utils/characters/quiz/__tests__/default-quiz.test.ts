@@ -33,6 +33,21 @@ describe('buildDefaultQuiz', () => {
         expect(list).toContain('archetype');
     });
 
+    it('requires archetype only when there is no class question', () => {
+        const required = (classes: boolean) =>
+            buildDefaultQuiz({
+                lineage: false,
+                classes,
+                archetype: true,
+                alignments: false,
+            })
+                .steps.flatMap((st) => st.questions)
+                .find((x) => x.id === 'archetype')?.required;
+
+        expect(required(false)).toBe(true);
+        expect(required(true)).toBe(false);
+    });
+
     it('has race, class and advanced alignment with all caps', () => {
         const caps = {
             lineage: true,

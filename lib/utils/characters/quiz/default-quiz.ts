@@ -51,6 +51,7 @@ export const buildDefaultQuiz = (caps: QuizCaps): QuizDef<V> => ({
                 ...(caps.archetype
                     ? [
                           q('archetype', 'select', {
+                              required: !caps.classes,
                               isFilled: (v) => !!v.basicInfo.archetype,
                           }),
                       ]
