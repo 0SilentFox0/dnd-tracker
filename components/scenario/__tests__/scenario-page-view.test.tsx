@@ -181,6 +181,73 @@ describe('ScenarioPageView', () => {
         );
     });
 
+    it('бейдж розділу: номер сцени.розділу, лише для сцен із номером', () => {
+        const pg = page('scene');
+
+        pg.content.sections.push({
+            id: 's11',
+            title: '1.1 Далі',
+            played: false,
+            rows: [],
+        });
+
+        const { container } = render(
+            <ScenarioPageView page={pg} campaignId="c" sceneOrder={5} />
+        );
+
+        expect(container.querySelector('#sec-s10 .sd-badge')?.textContent).toBe(
+            '5.1'
+        );
+        expect(container.querySelector('#sec-s11 .sd-badge')?.textContent).toBe(
+            '5.2'
+        );
+        expect(container.querySelector('#sec-s10 .sd-divider')).not.toBeNull();
+        cleanup();
+
+        const hero = render(
+            <ScenarioPageView page={page('hero')} campaignId="c" />
+        );
+
+        expect(hero.container.querySelector('.sd-badge')?.textContent).toBe('');
+    });
+
+    it('секрет має title і клас sd-secret; читати вголос має мітку', () => {
+        const pg = page('scene');
+
+        pg.content.sections[0].rows[0].story = {
+            type: 'doc',
+            content: [
+                {
+                    type: 'readAloud',
+                    content: [
+                        {
+                            type: 'paragraph',
+                            content: [
+                                { type: 'text', text: 'Тиша' },
+                                {
+                                    type: 'text',
+                                    text: ' таємниця',
+                                    marks: [{ type: 'secret' }],
+                                },
+                            ],
+                        },
+                    ],
+                },
+            ],
+        };
+
+        const { container } = render(
+            <ScenarioPageView page={pg} campaignId="c" />
+        );
+
+        const secret = container.querySelector('.sd-secret');
+
+        expect(secret?.getAttribute('title')).toBeTruthy();
+        expect(
+            container.querySelector('.sd-read-label')?.textContent
+        ).toContain('Читати вголос');
+    });
+
     it('заголовок, легенда, розділ з якорем, story і notes', () => {
         const { container } = render(
             <ScenarioPageView page={page('scene')} campaignId="c" />

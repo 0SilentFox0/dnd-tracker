@@ -52,6 +52,7 @@ import type rest from './messages/uk/rest.json';
 import type richPage from './messages/uk/richPage.json';
 import type rules from './messages/uk/rules.json';
 import type scenario from './messages/uk/scenario.json';
+import type scenarioDesk from './messages/uk/scenarioDesk.json';
 import type scenarioGraph from './messages/uk/scenarioGraph.json';
 import type session from './messages/uk/session.json';
 import type show from './messages/uk/show.json';
@@ -112,6 +113,7 @@ declare module 'next-intl' {
             skillTree: typeof skillTree;
             reference: typeof reference;
             scenario: typeof scenario;
+            scenarioDesk: typeof scenarioDesk;
             scenarioGraph: typeof scenarioGraph;
             session: typeof session;
             call: typeof call;

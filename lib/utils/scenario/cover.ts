@@ -1,0 +1,28 @@
+import type { ScenarioContent } from '@/types/scenario';
+
+export const DEFAULT_SCENE_BANNER = '/scenario/default-banner.webp';
+export const DEFAULT_SCENE_THUMB = '/scenario/default-thumb.webp';
+export const DEFAULT_BANNER_POSITION = '62% 42%';
+
+export type SceneCover =
+    | { kind: 'cover' | 'slide'; deckId: string; slideId: string }
+    | { kind: 'url'; url: string }
+    | { kind: 'default' };
+
+export function sceneCover(content: ScenarioContent): SceneCover {
+    const { cover } = content;
+
+    if (cover) {
+        return 'url' in cover
+            ? { kind: 'url', url: cover.url }
+            : { kind: 'cover', ...cover };
+    }
+
+    for (const section of content.sections) {
+        for (const row of section.rows) {
+            if (row.slide) return { kind: 'slide', ...row.slide };
+        }
+    }
+
+    return { kind: 'default' };
+}

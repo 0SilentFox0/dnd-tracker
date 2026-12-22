@@ -1,0 +1,20 @@
+{
+    "banner": {
+        "alt": "Scene cover for \"{title}\"",
+        "change": "Change banner"
+    },
+    "badge": {
+        "chapter": "Chapter {scene} · Section {section}"
+    },
+    "reader": {
+        "title": "Reading settings",
+        "size": "Text size",
+        "sizes": { "S": "S", "M": "M", "L": "L", "XL": "XL" },
+        "notes": "DM notes",
+        "theme": "Theme"
+    },
+    "readAloud": "Read aloud",
+    "secret": {
+        "hint": "Secret: players do not see this"
+    }
+}

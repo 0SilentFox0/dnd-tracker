@@ -179,7 +179,8 @@
   "story": {
     "chapters": "STORY CHAPTERS",
     "biography": "BIOGRAPHY",
-    "noBiography": "The biography has not been written yet"
+    "noBiography": "The biography has not been written yet",
+    "readerSize": "Story text size"
   },
   "levelUp": {
     "action": "+ level",

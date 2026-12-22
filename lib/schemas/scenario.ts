@@ -110,10 +110,26 @@ const sectionSchema = z.object({
     rows: z.array(rowSchema).max(200),
 });
 
+const coverSchema = z.union([
+    z.object({ deckId: idSchema, slideId: z.string().min(1).max(64) }),
+    z.object({
+        url: z
+            .string()
+            .max(2000)
+            .refine(
+                (v) => isHostedOnProjectStorage(v) || isBundledStaticAsset(v),
+                {
+                    message: 'scenario.validation.image',
+                }
+            ),
+    }),
+]);
+
 const unique = (ids: string[]) => new Set(ids).size === ids.length;
 
 export const scenarioContentSchema: z.ZodType<ScenarioContent> = z
     .object({
+        cover: coverSchema.optional(),
         legend: z
             .array(
                 z.object({

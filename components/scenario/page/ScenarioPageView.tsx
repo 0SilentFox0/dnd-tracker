@@ -9,9 +9,11 @@ import { MarkerPlay, RowPlayControls } from '../play/RowPlayControls';
 import { ScenarioRichText } from './ScenarioRichText';
 
 import { HudButton } from '@/components/hud';
+import { BadgeFrame, StarDivider } from '@/components/scenario/desk/ornaments';
 import type { ScenarioPlay, SectionCollapse } from '@/lib/hooks/scenario';
 import { cn } from '@/lib/utils';
 import { isDocEmpty } from '@/lib/utils/scenario/doc';
+import { sectionNumber } from '@/lib/utils/scenario/numbering';
 import { rowSlideState } from '@/lib/utils/scenario/play';
 import { type PlayedLookup, sectionDone } from '@/lib/utils/scenario/reveal';
 import { sectionIcon } from '@/lib/utils/scenario/section-icon';
@@ -30,14 +32,20 @@ export function ScenarioPageView({
     progress,
     play,
     collapse,
+    sceneOrder = null,
 }: {
     page: ScenarioPage;
     campaignId: string;
     progress?: Progress;
     play?: ScenarioPlay;
     collapse?: SectionCollapse;
+    sceneOrder?: number | null;
 }) {
     const t = useTranslations('scenario.page');
+
+    const td = useTranslations('scenarioDesk');
+
+    const labels = { readAloud: td('readAloud'), secret: td('secret.hint') };
 
     const isHero = page.kind === 'hero';
 
@@ -89,9 +97,7 @@ export function ScenarioPageView({
                             type="button"
                             className="toggle played"
                             aria-pressed={done}
-                            title={
-                                isHero ? t('revealHint') : t('playedHint')
-                            }
+                            title={isHero ? t('revealHint') : t('playedHint')}
                             disabled={progress.pending}
                             onClick={() =>
                                 isHero
@@ -145,13 +151,20 @@ export function ScenarioPageView({
                                     si === 0 ? 'scenario.section' : undefined
                                 }
                             >
-                                <div className="sb-sec-orn">
+                                <span className="sd-badge sd-badge--sm">
+                                    <BadgeFrame />
                                     <SectionIcon
                                         name={icon}
-                                        className="sb-sec-icon"
+                                        className="sb-sec-icon relative"
                                     />
-                                </div>
+                                    {sceneOrder !== null && (
+                                        <span>
+                                            {sectionNumber(sceneOrder, si)}
+                                        </span>
+                                    )}
+                                </span>
                                 <h2>{s.title}</h2>
+                                <StarDivider />
                                 {!collapsed && playedButton}
                                 {play &&
                                     (s.marker || s.trackId) &&
@@ -202,7 +215,7 @@ export function ScenarioPageView({
                                                 clickable && 'is-slide',
                                                 slideState?.kind === 'ready' &&
                                                     slideState.current &&
-                                                    'is-current'
+                                                    'is-current sd-current'
                                             )}
                                             title={
                                                 clickable
@@ -247,6 +260,7 @@ export function ScenarioPageView({
                                                     doc={r.story}
                                                     campaignId={campaignId}
                                                     linkMentions
+                                                    labels={labels}
                                                 />
                                             </div>
                                             <aside
@@ -262,6 +276,7 @@ export function ScenarioPageView({
                                                         doc={r.notes}
                                                         campaignId={campaignId}
                                                         linkMentions
+                                                        labels={labels}
                                                     />
                                                 )}
                                             </aside>

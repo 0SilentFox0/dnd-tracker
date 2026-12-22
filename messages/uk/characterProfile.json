@@ -179,7 +179,8 @@
   "story": {
     "chapters": "ГЛАВИ ІСТОРІЇ",
     "biography": "БІОГРАФІЯ",
-    "noBiography": "Біографію ще не написано"
+    "noBiography": "Біографію ще не написано",
+    "readerSize": "Розмір тексту історії"
   },
   "levelUp": {
     "action": "+ рівень",

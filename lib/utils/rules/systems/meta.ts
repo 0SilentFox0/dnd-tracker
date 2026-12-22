@@ -41,6 +41,7 @@ export type PackKey =
     | 'mapStamps'
     | 'terrain'
     | 'showEditor'
+    | 'scenarioDesk'
     | 'worldLocation'
     | 'richPage'
     | 'battle'

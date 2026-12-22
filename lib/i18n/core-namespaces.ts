@@ -29,6 +29,7 @@ export const CAMPAIGN_NAMESPACES = [
     'rulesBuilder',
     'scenario',
     'scenarioGraph',
+    'scenarioDesk',
     'show',
     'showEditor',
     'acquaintances',

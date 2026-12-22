@@ -96,15 +96,46 @@ describe('ScenarioRichText', () => {
         expect(container.querySelector('p.say')?.textContent).toBe(
             '«Я повернуся»'
         );
-        expect(container.querySelector('.mark.choice .tag')?.textContent).toBe(
-            'Вибір Годрика'
-        );
-        expect(container.querySelector('.mark.choice .g')).not.toBeNull();
         expect(
-            container.querySelector('.mark.choice strong')?.textContent
+            container.querySelector('.sd-block-choice .tag')?.textContent
+        ).toBe('Вибір Годрика');
+        expect(container.querySelector('.sd-block-choice .g')).not.toBeNull();
+        expect(
+            container.querySelector('.sd-block-choice strong')?.textContent
         ).toBe('Іде');
-        expect(container.querySelector('.secret')?.textContent).toBe(' таємно');
+        expect(container.querySelector('.sd-secret')?.textContent).toBe(
+            ' таємно'
+        );
         expect(container.querySelector('table td')?.textContent).toBe('1.0');
+    });
+
+    it('читати вголос: буквиця в рамці, мітка лише з labels', () => {
+        const { container } = render(
+            <ScenarioRichText
+                doc={doc}
+                campaignId="c"
+                labels={{ readAloud: 'Читати вголос', secret: 'Секрет' }}
+            />
+        );
+
+        expect(container.querySelector('.read .sd-cap')?.textContent).toBe('Д');
+        expect(container.querySelector('.read .sd-cap svg')).not.toBeNull();
+        expect(container.querySelector('.read p')?.textContent).toBe(
+            'Дзвони обриваються'
+        );
+        expect(container.querySelector('.sd-read-label')?.textContent).toBe(
+            '◆Читати вголос'
+        );
+        expect(
+            container.querySelector('.sd-secret')?.getAttribute('title')
+        ).toBe('Секрет');
+        expect(container.querySelector('.sd-secret svg')).not.toBeNull();
+        cleanup();
+        expect(
+            render(
+                <ScenarioRichText doc={doc} campaignId="c" />
+            ).container.querySelector('.sd-read-label')
+        ).toBeNull();
     });
 
     it('згадка — посилання на сутність; текст екрановано; сторонні attrs ігноруються', () => {

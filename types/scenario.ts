@@ -78,7 +78,10 @@ export interface LegendEntry {
     color?: string;
 }
 
+export type ScenarioCover = ScenarioRowSlide | { url: string };
+
 export interface ScenarioContent {
+    cover?: ScenarioCover;
     legend: LegendEntry[];
     sections: ScenarioSection[];
 }

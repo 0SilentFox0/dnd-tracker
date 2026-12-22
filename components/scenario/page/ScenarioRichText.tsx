@@ -1,7 +1,9 @@
 import { Fragment, type ReactNode } from 'react';
 import Link from 'next/link';
+import { Lock } from 'lucide-react';
 
 import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
+import { CapFrame } from '@/components/scenario/desk/ornaments';
 import { CALLOUT_KINDS, MENTION_TYPES } from '@/lib/constants/scenario';
 import { mentionHref } from '@/lib/utils/scenario/mention-href';
 import type {
@@ -11,25 +13,35 @@ import type {
     RichNode,
 } from '@/types/scenario';
 
+export type ScenarioRichTextLabels = { readAloud: string; secret: string };
+
 type Ctx = {
     campaignId: string;
+    labels?: ScenarioRichTextLabels;
     linkMentions: boolean;
     missingMediaLabel?: string;
     renderTable?: (rows: ReactNode) => ReactNode;
 };
+
+const BLOCK_KINDS: readonly CalloutKind[] = ['hero', 'choice', 'goal'];
 
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
 
 const calloutKind = (v: unknown): CalloutKind =>
     CALLOUT_KINDS.includes(v as CalloutKind) ? (v as CalloutKind) : 'event';
 
-function withMarks(node: RichNode, inner: ReactNode): ReactNode {
+function withMarks(node: RichNode, inner: ReactNode, ctx: Ctx): ReactNode {
     return (node.marks ?? []).reduce<ReactNode>((acc, mark) => {
         if (mark.type === 'bold') return <strong>{acc}</strong>;
 
         if (mark.type === 'italic') return <em>{acc}</em>;
 
-        return <span className="secret">{acc}</span>;
+        return (
+            <span className="sd-secret" title={ctx.labels?.secret}>
+                <Lock aria-hidden />
+                {acc}
+            </span>
+        );
     }, inner);
 }
 
@@ -86,21 +98,55 @@ function children(node: RichNode, ctx: Ctx) {
     ));
 }
 
+function readAloudBody(node: RichNode, ctx: Ctx): ReactNode {
+    const [first, ...rest] = node.content ?? [];
+
+    const lead = first?.type === 'paragraph' ? first.content?.[0] : undefined;
+
+    const [letter, ...tail] =
+        lead?.type === 'text' && !lead.marks?.length
+            ? Array.from(lead.text ?? '')
+            : [];
+
+    if (!first || !letter || /\s/.test(letter)) return children(node, ctx);
+
+    const restOfFirst: RichNode[] = [
+        ...(tail.length ? [{ ...lead!, text: tail.join('') }] : []),
+        ...(first.content ?? []).slice(1),
+    ];
+
+    return (
+        <>
+            <p>
+                <span className="sd-cap">
+                    <CapFrame />
+                    <span>{letter}</span>
+                </span>
+                {children({ ...first, content: restOfFirst }, ctx)}
+            </p>
+            {rest.map((child, i) => (
+                <Fragment key={i}>{renderNode(child, ctx)}</Fragment>
+            ))}
+        </>
+    );
+}
+
 function renderNode(node: RichNode, ctx: Ctx): ReactNode {
     switch (node.type) {
         case 'text':
-            return withMarks(node, node.text ?? '');
+            return withMarks(node, node.text ?? '', ctx);
         case 'hardBreak':
             return <br />;
         case 'token':
             return withMarks(
                 node,
-                <span className={node.attrs?.color === 'red' ? 'r' : 'g'} />
+                <span className={node.attrs?.color === 'red' ? 'r' : 'g'} />,
+                ctx
             );
         case 'image':
             return <ImageBlock node={node} ctx={ctx} />;
         case 'mention':
-            return withMarks(node, <Mention node={node} ctx={ctx} />);
+            return withMarks(node, <Mention node={node} ctx={ctx} />, ctx);
         case 'paragraph':
             return <p>{children(node, ctx)}</p>;
         case 'heading':
@@ -108,14 +154,30 @@ function renderNode(node: RichNode, ctx: Ctx): ReactNode {
         case 'say':
             return <p className="say">{children(node, ctx)}</p>;
         case 'readAloud':
-            return <div className="read">{children(node, ctx)}</div>;
+            return (
+                <div className="read">
+                    {ctx.labels && (
+                        <div className="sd-read-label">
+                            <span aria-hidden>◆</span>
+                            {ctx.labels.readAloud}
+                        </div>
+                    )}
+                    {readAloudBody(node, ctx)}
+                </div>
+            );
         case 'callout': {
             const kind = calloutKind(node.attrs?.kind);
 
             const tag = str(node.attrs?.tag);
 
             return (
-                <div className={`mark ${kind}`}>
+                <div
+                    className={
+                        BLOCK_KINDS.includes(kind)
+                            ? `sd-block sd-block-${kind}`
+                            : `mark ${kind}`
+                    }
+                >
                     {tag && <span className="tag">{tag}</span>}
                     {children(node, ctx)}
                 </div>
@@ -156,18 +218,26 @@ export function ScenarioRichText({
     linkMentions = false,
     missingMediaLabel,
     renderTable,
+    labels,
 }: {
     doc: RichDoc;
     campaignId: string;
     linkMentions?: boolean;
     missingMediaLabel?: string;
     renderTable?: (rows: ReactNode) => ReactNode;
+    labels?: ScenarioRichTextLabels;
 }) {
     return (
         <>
             {children(
                 { type: 'doc', content: doc.content },
-                { campaignId, linkMentions, missingMediaLabel, renderTable }
+                {
+                    campaignId,
+                    linkMentions,
+                    missingMediaLabel,
+                    renderTable,
+                    labels,
+                }
             )}
         </>
     );
