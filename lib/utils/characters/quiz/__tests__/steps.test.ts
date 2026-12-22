@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 import {
     missingRequired,
+    screenOfQuestion,
     stepProgress,
     visibleQuestions,
+    visibleScreens,
     visibleSteps,
 } from '../steps';
 
@@ -92,5 +94,61 @@ describe('quiz steps', () => {
         };
 
         expect(visibleSteps(d, ctx())).toEqual([]);
+    });
+
+    describe('screens', () => {
+        const sd: QuizDef<V> = {
+            steps: [
+                {
+                    id: 's',
+                    titleKey: 's',
+                    questions: [
+                        { id: 'a', titleKey: 'a', kind: 'name', screen: 'one' },
+                        { id: 'b', titleKey: 'b', kind: 'custom', screen: 'two' },
+                        { id: 'c', titleKey: 'c', kind: 'custom', screen: 'one' },
+                        { id: 'd', titleKey: 'd', kind: 'custom' },
+                        {
+                            id: 'e',
+                            titleKey: 'e',
+                            kind: 'custom',
+                            screen: 'adv',
+                            advanced: true,
+                            required: true,
+                            isFilled: () => false,
+                        },
+                    ],
+                },
+            ],
+        };
+
+        it('groups by screen in first-appearance order, ungrouped to main', () =>
+            expect(
+                visibleScreens(sd.steps[0], ctx()).map((s) => [
+                    s.id,
+                    s.questions.map((x) => x.id),
+                ])
+            ).toEqual([
+                ['one', ['a', 'c']],
+                ['two', ['b']],
+                ['main', ['d']],
+            ]));
+
+        it('drops a screen whose questions are all hidden', () =>
+            expect(
+                visibleScreens(sd.steps[0], ctx({ mode: 'advanced' })).map(
+                    (s) => s.id
+                )
+            ).toEqual(['one', 'two', 'main', 'adv']));
+
+        it('finds the screen of a question and reports it for missing', () => {
+            const c = ctx({ mode: 'advanced' });
+
+            expect(screenOfQuestion(sd.steps[0], c, 'e')).toBe('adv');
+            expect(missingRequired(sd, c)[0]).toMatchObject({
+                stepId: 's',
+                screenId: 'adv',
+                questionId: 'e',
+            });
+        });
     });
 });

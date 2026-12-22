@@ -22,11 +22,17 @@ export interface QuizQuestion<V> {
     titleKey: string;
     hintKey?: string;
     kind: QuizKind;
+    screen?: string;
     advanced?: boolean;
     dmOnly?: boolean;
     required?: boolean;
     isFilled?: (values: V) => boolean;
     visible?: (ctx: QuizContext<V>) => boolean;
+}
+
+export interface QuizScreen<V> {
+    id: string;
+    questions: QuizQuestion<V>[];
 }
 
 export interface QuizStep<V> {

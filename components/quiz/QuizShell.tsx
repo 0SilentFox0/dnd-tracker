@@ -23,7 +23,7 @@ export function QuizShell({
                 {header}
                 {stepper}
                 <hr className="quiz-rule" />
-                {children}
+                <div className="quiz-content">{children}</div>
                 <hr className="quiz-rule" />
                 {footer}
             </section>

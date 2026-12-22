@@ -21,6 +21,7 @@ import { HudPage } from '@/components/hud/page';
 import { HeroPreviewCard } from '@/components/quiz/HeroPreviewCard';
 import { NameQuestion } from '@/components/quiz/NameQuestion';
 import { QuizQuestion } from '@/components/quiz/QuizQuestion';
+import { QuizScreenDots } from '@/components/quiz/QuizScreenDots';
 import { QuizShell } from '@/components/quiz/QuizShell';
 import { QuizStepper } from '@/components/quiz/QuizStepper';
 import { SelectQuestion } from '@/components/quiz/SelectQuestion';
@@ -211,6 +212,7 @@ export function CharacterQuizForm({
                 combat: !!Ui,
                 skills: showSkills,
                 choices: raceHasChoices || heroClassMode,
+                dmDetails: false,
             }),
         [system, hasClasses, Ui, showSkills, raceHasChoices, heroClassMode]
     );
@@ -301,6 +303,7 @@ export function CharacterQuizForm({
                         basicInfo.set('subrace', '');
                     }}
                     emptyLabel={t('missing.race')}
+                    moreLabel={t('more')}
                 />
                 {subraceOptions(race).length > 0 && (
                     <SubraceField
@@ -326,6 +329,7 @@ export function CharacterQuizForm({
                         ])
                     }
                     emptyLabel={t('missing.class')}
+                    moreLabel={t('more')}
                 />
             ) : (
                 <Input
@@ -431,14 +435,18 @@ export function CharacterQuizForm({
         ),
     };
 
-    const questions = visibleQuestions(quiz.step, {
+    const stepQuestions = visibleQuestions(quiz.step, {
         mode: quiz.mode,
         role: 'dm',
         values: formData,
     }).filter((q) => renderers[q.id]);
 
+    const questions = stepQuestions.filter((q) =>
+        quiz.screen.questions.some((sq) => sq.id === q.id)
+    );
+
     return (
-        <HudPage width="wide">
+        <HudPage width="wide" className="md:py-3">
             <form id={FORM_ID} onSubmit={onSubmit} noValidate>
                 <QuizShell
                     header={
@@ -526,6 +534,14 @@ export function CharacterQuizForm({
                                         {tc('actions.cancel')}
                                     </Link>
                                 </Button>
+                                <QuizScreenDots
+                                    count={quiz.screens.length}
+                                    index={quiz.screenIndex}
+                                    label={t('screenProgress', {
+                                        current: quiz.screenIndex + 1,
+                                        total: quiz.screens.length,
+                                    })}
+                                />
                                 <div className="flex gap-2">
                                     {!quiz.isFirst && (
                                         <Button
@@ -555,10 +571,10 @@ export function CharacterQuizForm({
                         </div>
                     }
                 >
-                    {questions.map((q, i) => (
+                    {questions.map((q) => (
                         <QuizQuestion
                             key={q.id}
-                            index={i + 1}
+                            index={stepQuestions.indexOf(q) + 1}
                             title={t(`q.${q.id}.title` as Parameters<typeof t>[0])}
                             hint={t(`q.${q.id}.hint` as Parameters<typeof t>[0])}
                             invalid={

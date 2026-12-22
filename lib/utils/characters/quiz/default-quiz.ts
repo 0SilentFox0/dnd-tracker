@@ -11,6 +11,7 @@ export interface QuizCaps {
     combat?: boolean;
     skills?: boolean;
     choices?: boolean;
+    dmDetails?: boolean;
 }
 
 const q = (
@@ -29,12 +30,14 @@ export const buildDefaultQuiz = (caps: QuizCaps): QuizDef<V> => ({
             titleKey: 'basics.title',
             questions: [
                 q('name', 'name', {
+                    screen: 'who',
                     required: true,
                     isFilled: (v) => v.basicInfo.name.trim().length > 0,
                 }),
                 ...(caps.lineage
                     ? [
                           q('race', 'tiles', {
+                              screen: 'who',
                               required: true,
                               isFilled: (v) => !!v.basicInfo.race,
                           }),
@@ -43,6 +46,7 @@ export const buildDefaultQuiz = (caps: QuizCaps): QuizDef<V> => ({
                 ...(caps.classes
                     ? [
                           q('class', 'tiles', {
+                              screen: 'path',
                               required: true,
                               isFilled: hasClass,
                           }),
@@ -51,6 +55,7 @@ export const buildDefaultQuiz = (caps: QuizCaps): QuizDef<V> => ({
                 ...(caps.archetype
                     ? [
                           q('archetype', 'select', {
+                              screen: 'path',
                               required: !caps.classes,
                               isFilled: (v) => !!v.basicInfo.archetype,
                           }),
@@ -59,21 +64,32 @@ export const buildDefaultQuiz = (caps: QuizCaps): QuizDef<V> => ({
                 ...(caps.alignments
                     ? [
                           q('alignment', 'select', {
+                              screen: 'alignment',
                               advanced: true,
                               isFilled: (v) => !!v.basicInfo.alignment,
                           }),
                       ]
                     : []),
                 q('controller', 'select', {
+                    screen: 'who',
                     required: true,
                     visible: ({ values }) => values.basicInfo.type === 'player',
                     isFilled: (v) => !!v.basicInfo.controlledBy,
                 }),
                 q('background', 'select', {
+                    screen: 'path',
                     isFilled: (v) => !!v.basicInfo.background,
                 }),
-                q('details', 'custom', { advanced: true }),
-                q('dmDetails', 'custom', { advanced: true, dmOnly: true }),
+                q('details', 'custom', { advanced: true, screen: 'details' }),
+                ...(caps.dmDetails !== false
+                    ? [
+                          q('dmDetails', 'custom', {
+                              advanced: true,
+                              dmOnly: true,
+                              screen: 'dmDetails',
+                          }),
+                      ]
+                    : []),
             ],
         },
         ...(caps.combat !== false
@@ -89,9 +105,9 @@ export const buildDefaultQuiz = (caps: QuizCaps): QuizDef<V> => ({
             id: 'abilities',
             titleKey: 'abilities.title',
             questions: [
-                q('scores', 'abilities', { required: true }),
+                q('scores', 'abilities', { required: true, screen: 'scores' }),
                 ...(caps.skills !== false
-                    ? [q('skills', 'skills', { advanced: true })]
+                    ? [q('skills', 'skills', { advanced: true, screen: 'skills' })]
                     : []),
             ],
         },

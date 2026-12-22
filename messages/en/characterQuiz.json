@@ -67,6 +67,7 @@
   },
   "generateName": "Generate name",
   "more": "More",
+  "screenProgress": "Screen {current} of {total}",
   "back": "Back",
   "continue": "Continue",
   "create": "Create hero",

@@ -10,6 +10,34 @@ interface V {
     extra: string;
 }
 
+const screenDef: QuizDef<V> = {
+    steps: [
+        {
+            id: 'a',
+            titleKey: 'a',
+            questions: [
+                { id: 'q1', titleKey: 'q1', kind: 'name', screen: 's1' },
+                { id: 'q2', titleKey: 'q2', kind: 'custom', screen: 's2' },
+            ],
+        },
+        {
+            id: 'b',
+            titleKey: 'b',
+            questions: [
+                { id: 'q3', titleKey: 'q3', kind: 'custom', screen: 't1' },
+                {
+                    id: 'q4',
+                    titleKey: 'q4',
+                    kind: 'custom',
+                    screen: 't2',
+                    required: true,
+                    isFilled: () => false,
+                },
+            ],
+        },
+    ],
+};
+
 const def: QuizDef<V> = {
     steps: [
         {
@@ -144,5 +172,66 @@ describe('useCharacterQuiz', () => {
         localStorage.setItem(KEY, 'bogus');
 
         expect(setup().result.current.mode).toBe('quick');
+    });
+
+    describe('screens', () => {
+        const setupScreens = () =>
+            renderHook(() =>
+                useCharacterQuiz({
+                    def: screenDef,
+                    values: { name: '', extra: '' },
+                    role: 'dm',
+                    storageKey: KEY,
+                })
+            );
+
+        const at = (r: { current: ReturnType<typeof useCharacterQuiz<V>> }) => [
+            r.current.step.id,
+            r.current.screen.id,
+        ];
+
+        it('walks screens inside a step, then crosses to the next step', () => {
+            const { result } = setupScreens();
+
+            expect(at(result)).toEqual(['a', 's1']);
+            expect(result.current.isFirst).toBe(true);
+
+            act(() => result.current.next());
+            expect(at(result)).toEqual(['a', 's2']);
+
+            act(() => result.current.next());
+            expect(at(result)).toEqual(['b', 't1']);
+
+            act(() => result.current.next());
+            expect(at(result)).toEqual(['b', 't2']);
+            expect(result.current.isLast).toBe(true);
+        });
+
+        it('back crosses into the last screen of the previous step', () => {
+            const { result } = setupScreens();
+
+            act(() => result.current.goTo('b'));
+            expect(at(result)).toEqual(['b', 't1']);
+
+            act(() => result.current.back());
+            expect(at(result)).toEqual(['a', 's2']);
+        });
+
+        it('goTo lands on the first screen of the step', () => {
+            const { result } = setupScreens();
+
+            act(() => result.current.next());
+            act(() => result.current.goTo('a'));
+
+            expect(at(result)).toEqual(['a', 's1']);
+        });
+
+        it('goToFirstMissing lands on the screen holding the question', () => {
+            const { result } = setupScreens();
+
+            act(() => result.current.goToFirstMissing());
+
+            expect(at(result)).toEqual(['b', 't2']);
+        });
     });
 });

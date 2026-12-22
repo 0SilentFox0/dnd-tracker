@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import { buildDefaultQuiz } from '../default-quiz';
-import { missingRequired, visibleQuestions, visibleSteps } from '../steps';
+import {
+    MAX_QUESTIONS_PER_SCREEN,
+    missingRequired,
+    visibleQuestions,
+    visibleScreens,
+    visibleSteps,
+} from '../steps';
 
 import type { CharacterFormData } from '@/types/characters';
 import type { QuizMode, QuizRole } from '@/types/quiz';
@@ -89,5 +95,51 @@ describe('buildDefaultQuiz', () => {
                 (m) => m.questionId
             )
         ).toEqual(['name', 'race', 'class']);
+    });
+
+    it('never puts more than the cap on one screen, in any mode and role', () => {
+        const def = buildDefaultQuiz({
+            lineage: true,
+            classes: true,
+            archetype: true,
+            alignments: true,
+        });
+
+        const playerValues = {
+            basicInfo: { ...values.basicInfo, type: 'player' },
+        } as CharacterFormData;
+
+        for (const mode of ['quick', 'advanced'] as QuizMode[])
+            for (const role of ['dm', 'player'] as QuizRole[])
+                for (const v of [values, playerValues])
+                    for (const s of visibleSteps(def, { mode, role, values: v }))
+                        for (const screen of visibleScreens(s, {
+                            mode,
+                            role,
+                            values: v,
+                        }))
+                            expect(screen.questions.length).toBeLessThanOrEqual(
+                                MAX_QUESTIONS_PER_SCREEN
+                            );
+    });
+
+    it('keeps quick mode compact: at most 2 screens for basics, 1 elsewhere', () => {
+        const def = buildDefaultQuiz({
+            lineage: true,
+            classes: true,
+            archetype: true,
+            alignments: true,
+        });
+
+        const ctx = { mode: 'quick' as QuizMode, role: 'dm' as QuizRole, values };
+
+        const counts = Object.fromEntries(
+            visibleSteps(def, ctx).map((s) => [
+                s.id,
+                visibleScreens(s, ctx).length,
+            ])
+        );
+
+        expect(counts).toEqual({ basics: 2, abilities: 1, choices: 1 });
     });
 });

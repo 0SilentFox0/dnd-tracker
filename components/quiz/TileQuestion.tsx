@@ -1,7 +1,7 @@
 'use client';
 
 import type { KeyboardEvent } from 'react';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { Check, Plus } from 'lucide-react';
 
 import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
@@ -22,7 +22,10 @@ interface TileQuestionProps {
     moreLabel?: string;
     onMore?: () => void;
     emptyLabel: string;
+    pageSize?: number;
 }
+
+const DEFAULT_PAGE_SIZE = 8;
 
 const STEP: Record<string, number> = {
     ArrowRight: 1,
@@ -38,14 +41,29 @@ export function TileQuestion({
     moreLabel,
     onMore,
     emptyLabel,
+    pageSize = DEFAULT_PAGE_SIZE,
 }: TileQuestionProps) {
     const refs = useRef<(HTMLButtonElement | null)[]>([]);
 
+    const [page, setPage] = useState(0);
+
     if (tiles.length === 0) return <p className="quiz-empty">{emptyLabel}</p>;
 
-    const stop = tiles.some((t) => t.id === value)
+    const paged = tiles.length > pageSize;
+
+    const perPage = paged ? pageSize - 1 : tiles.length;
+
+    const pages = Math.ceil(tiles.length / perPage);
+
+    const current = Math.min(page, pages - 1);
+
+    const start = current * perPage;
+
+    const visible = tiles.slice(start, start + perPage);
+
+    const stop = visible.some((t) => t.id === value)
         ? value
-        : (tiles[0]?.id ?? null);
+        : (visible[0]?.id ?? null);
 
     const onKeyDown = (e: KeyboardEvent, i: number, id: string) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -61,15 +79,16 @@ export function TileQuestion({
 
         e.preventDefault();
 
-        const next = (i + step + tiles.length) % tiles.length;
+        const next = (start + i + step + tiles.length) % tiles.length;
 
         onPick(tiles[next].id);
-        refs.current[next]?.focus();
+        setPage(Math.floor(next / perPage));
+        refs.current[next - start]?.focus();
     };
 
     return (
         <div role="radiogroup" className="quiz-tiles">
-            {tiles.map((tile, i) => {
+            {visible.map((tile, i) => {
                 const checked = tile.id === value;
 
                 const art = tile.image ?? tile.icon;
@@ -116,11 +135,13 @@ export function TileQuestion({
                     </HudButton>
                 );
             })}
-            {onMore && (
+            {(paged || onMore) && (
                 <HudButton
                     className="quiz-tile"
                     data-more
-                    onClick={onMore}
+                    onClick={() =>
+                        onMore ? onMore() : setPage((current + 1) % pages)
+                    }
                 >
                     <Plus className="size-6" aria-hidden />
                     <span className="quiz-tile-label">{moreLabel}</span>

@@ -166,6 +166,14 @@ const typeName = (value = 'Aria') =>
 const pick = (name: RegExp) =>
     fireEvent.click(screen.getByRole('radio', { name }));
 
+const next = () =>
+    fireEvent.click(
+        screen.getByRole('button', { name: 'characterQuiz.continue' })
+    );
+
+const back = () =>
+    fireEvent.click(screen.getByRole('button', { name: 'characterQuiz.back' }));
+
 const create = () =>
     fireEvent.click(screen.getByRole('button', { name: 'characterQuiz.create' }));
 
@@ -177,6 +185,7 @@ describe('CharacterQuizForm', () => {
         renderForm();
         typeName();
         pick(/Elf/);
+        next();
         pick(/Fighter/);
         create();
 
@@ -186,9 +195,8 @@ describe('CharacterQuizForm', () => {
 
     it('sends the user to the basics step and flags the empty name', () => {
         renderForm();
-        fireEvent.click(
-            screen.getByRole('button', { name: 'characterQuiz.continue' })
-        );
+        next();
+        next();
         expect(
             screen
                 .getByRole('button', { name: /characterQuiz\.step\.basics/ })
@@ -214,9 +222,10 @@ describe('CharacterQuizForm', () => {
         state.races = [];
         renderForm();
         typeName();
-        pick(/Fighter/);
 
         expect(screen.getByText('characterQuiz.missing.race')).toBeTruthy();
+        next();
+        pick(/Fighter/);
         create();
         expect(state.mutate).not.toHaveBeenCalled();
     });
@@ -227,6 +236,7 @@ describe('CharacterQuizForm', () => {
 
         const before = scores();
 
+        next();
         pick(/Fighter/);
         expect(scores()).not.toEqual(before);
 
@@ -237,6 +247,7 @@ describe('CharacterQuizForm', () => {
         fireEvent.click(
             screen.getByRole('button', { name: /characterQuiz\.step\.basics/ })
         );
+        next();
         pick(/Wizard/);
 
         expect(within(screen.getAllByTestId('quiz-score')[0]).getByText('18')).toBeTruthy();
@@ -269,6 +280,7 @@ describe('CharacterQuizForm', () => {
         renderForm();
         typeName();
         pick(/Elf/);
+        next();
 
         expect(screen.queryByText('characterQuiz.q.class.title')).toBeNull();
         expect(screen.queryByText('characterQuiz.missing.class')).toBeNull();
@@ -287,6 +299,7 @@ describe('CharacterQuizForm', () => {
         state.races = [];
         renderForm();
         typeName();
+        next();
         pick(/Fighter/);
         create();
 
@@ -301,26 +314,68 @@ describe('CharacterQuizForm', () => {
         renderForm();
         typeName('Bran');
 
-        expect(screen.queryByText('characterQuiz.q.details.title')).toBeNull();
+        const nameValue = () =>
+            (
+                screen.getByRole('textbox', {
+                    name: 'characterQuiz.q.name.title',
+                }) as HTMLInputElement
+            ).value;
 
-        fireEvent.click(screen.getByRole('radio', { name: 'characterQuiz.mode.advanced' }));
+        const toQuick = () =>
+            fireEvent.click(
+                screen.getByRole('radio', { name: 'characterQuiz.mode.quick' })
+            );
+
+        next();
+        next();
+        expect(screen.queryByText('characterQuiz.q.details.title')).toBeNull();
+        back();
+        back();
+
+        fireEvent.click(
+            screen.getByRole('radio', { name: 'characterQuiz.mode.advanced' })
+        );
+        next();
+        next();
         expect(screen.getByText('characterQuiz.q.details.title')).toBeTruthy();
-        expect(
-            (
-                screen.getByRole('textbox', {
-                    name: 'characterQuiz.q.name.title',
-                }) as HTMLInputElement
-            ).value
-        ).toBe('Bran');
 
-        fireEvent.click(screen.getByRole('radio', { name: 'characterQuiz.mode.quick' }));
+        toQuick();
         expect(screen.queryByText('characterQuiz.q.details.title')).toBeNull();
-        expect(
-            (
-                screen.getByRole('textbox', {
-                    name: 'characterQuiz.q.name.title',
-                }) as HTMLInputElement
-            ).value
-        ).toBe('Bran');
+        expect(nameValue()).toBe('Bran');
     });
+
+    it.each(['quick', 'advanced'] as const)(
+        'renders at most 3 questions on every %s screen and walks them with Continue',
+        (mode) => {
+            state.classes = [klass('fighter', 'Fighter', ['str'])];
+            renderForm();
+
+            if (mode === 'advanced')
+                fireEvent.click(
+                    screen.getByRole('radio', {
+                        name: 'characterQuiz.mode.advanced',
+                    })
+                );
+
+            let screens = 0;
+
+            while (screens < 20) {
+                screens += 1;
+                expect(
+                    document.querySelectorAll('.quiz-q').length
+                ).toBeGreaterThan(0);
+                expect(
+                    document.querySelectorAll('.quiz-q').length
+                ).toBeLessThanOrEqual(3);
+
+                if (!screen.queryByRole('button', { name: 'characterQuiz.continue' }))
+                    break;
+
+                next();
+            }
+
+            expect(screens).toBeLessThan(20);
+            expect(screens).toBeGreaterThan(mode === 'quick' ? 2 : 4);
+        }
+    );
 });

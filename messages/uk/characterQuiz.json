@@ -67,6 +67,7 @@
   },
   "generateName": "Згенерувати ім'я",
   "more": "Більше",
+  "screenProgress": "Екран {current} з {total}",
   "back": "Назад",
   "continue": "Далі",
   "create": "Створити героя",
