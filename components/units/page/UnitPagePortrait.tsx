@@ -7,7 +7,7 @@ export function UnitPagePortrait({ card }: { card: UnitCardModel }) {
             arched
             src={card.avatar}
             name={card.name}
-            className="min-h-72 md:min-h-96"
+            className="mx-auto aspect-[3/4] min-h-0 w-full max-w-72 self-start md:sticky md:top-4 md:max-w-none"
         />
     );
 }
