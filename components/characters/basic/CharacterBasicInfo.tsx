@@ -30,6 +30,7 @@ interface CharacterBasicInfoProps {
     races?: Race[];
     isPlayerView?: boolean;
     hide?: {
+        name?: boolean;
         progression?: boolean;
         lineage?: boolean;
         class?: boolean;
@@ -53,6 +54,7 @@ export function CharacterBasicInfo({
     classSlots,
 }: CharacterBasicInfoProps) {
     const {
+        name: hideName = false,
         progression: hideProgression = false,
         lineage: hideLineage = false,
         class: hideClass = false,
@@ -97,16 +99,18 @@ export function CharacterBasicInfo({
             <div className="grid gap-4 @[56rem]:grid-cols-2">
                 <BasicPanel title={ts('identity')}>
                     <div className="grid gap-4">
-                        <LabeledInput
-                            id="name"
-                            label={t('name')}
-                            value={name}
-                            onChange={(e) => set('name', e.target.value)}
-                            required
-                            placeholder={t('namePlaceholder')}
-                            containerClassName="w-full min-w-0"
-                            className="hud-title w-full text-xl"
-                        />
+                        {!hideName && (
+                            <LabeledInput
+                                id="name"
+                                label={t('name')}
+                                value={name}
+                                onChange={(e) => set('name', e.target.value)}
+                                required
+                                placeholder={t('namePlaceholder')}
+                                containerClassName="w-full min-w-0"
+                                className="hud-title w-full text-xl"
+                            />
+                        )}
                         <div className="ds-fields">
                             <div className="flex min-w-0 flex-col gap-1.5">
                                 <Label htmlFor={`type-${type}`}>

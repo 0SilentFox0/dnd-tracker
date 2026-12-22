@@ -1,0 +1,286 @@
+// @vitest-environment happy-dom
+import {
+    cleanup,
+    fireEvent,
+    screen,
+    waitFor,
+    within,
+} from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { CharacterQuizForm } from '@/components/characters/quiz/CharacterQuizForm';
+import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
+
+const state = vi.hoisted(() => ({
+    races: [] as { id: string; name: string; icon: null }[],
+    classes: [] as Record<string, unknown>[],
+    lineage: true,
+    columns: new Set<string>(['classes']),
+    hasUi: true,
+    mutate: vi.fn(),
+}));
+
+const klass = (id: string, name: string, saves: string[], spell?: string) => ({
+    id,
+    name,
+    icon: null,
+    color: null,
+    hitDie: 10,
+    savingThrows: saves,
+    proficiencies: { armor: [], weapons: [], tools: [] },
+    skillChoices: { count: 2, from: [] },
+    caster: spell ? 'full' : 'none',
+    spellcastingAbility: spell ?? null,
+    features: [],
+    subclassLevel: null,
+    subclasses: [],
+});
+
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+
+vi.mock('@/components/character-profile/sheet/PortraitDialog', () => ({
+    PortraitDialog: () => null,
+}));
+
+vi.mock('@/components/characters/basic/CharacterBasicInfo', () => ({
+    CharacterBasicInfo: () => <div>basic-info</div>,
+}));
+
+vi.mock('@/components/characters/skills/CharacterSkillsSection', () => ({
+    CharacterSkillsSection: () => null,
+}));
+
+vi.mock('@/components/characters/abilities/CharacterAbilitiesSection', () => ({
+    CharacterAbilitiesSection: () => null,
+}));
+
+vi.mock('@/components/characters/stats/SystemFormFields', () => ({
+    SystemFormFields: () => null,
+}));
+
+vi.mock('@/components/choices/character/CharacterChoicesTab', () => ({
+    CharacterChoicesTab: () => null,
+}));
+
+vi.mock('@/components/systems', () => ({
+    systemUiOf: () =>
+        state.hasUi
+            ? {
+                  hideProgression: false,
+                  StatsFields: ({
+                      bindings,
+                  }: {
+                      bindings: {
+                          abilityScores: {
+                              set: (k: string, v: number) => void;
+                          };
+                      };
+                  }) => (
+                      <button
+                          type="button"
+                          onClick={() => bindings.abilityScores.set('strength', 18)}
+                      >
+                          set-str
+                      </button>
+                  ),
+              }
+            : undefined,
+}));
+
+vi.mock('@/lib/hooks/backgrounds', () => ({ useBackgrounds: () => ({ data: [] }) }));
+
+vi.mock('@/lib/hooks/campaigns', () => ({
+    useCampaignMembers: () => ({ members: [], isLoading: false }),
+}));
+
+vi.mock('@/lib/hooks/races', () => ({
+    useRaces: () => ({ data: state.races }),
+}));
+
+vi.mock('@/lib/hooks/classes', () => ({
+    useClassMode: () => ({
+        enabled: state.classes.length > 0,
+        classes: state.classes,
+        byId: Object.fromEntries(state.classes.map((c) => [c.id, c])),
+    }),
+}));
+
+vi.mock('@/lib/hooks/systems', () => ({
+    useCampaignSystem: () => ({
+        def: {
+            lineage: state.lineage,
+            identity: { alignments: false },
+            characteristics: { defaults: () => undefined },
+        },
+        system: { key: 'd20', modules: [] },
+    }),
+}));
+
+vi.mock('@/lib/utils/rules/systems/stats', () => ({
+    statColumnsOf: () => state.columns,
+}));
+
+vi.mock('@/lib/hooks/characters', async (importActual) => ({
+    ...(await importActual<object>()),
+    useCreateCharacter: () => ({ mutateAsync: state.mutate }),
+    useChoiceRefs: () => ({ ready: false }),
+    useOpenSpellPicks: () => 0,
+    useSkillLedger: () => ({ view: null }),
+}));
+
+beforeEach(() => {
+    localStorage.clear();
+    state.races = [{ id: 'r1', name: 'Elf', icon: null }];
+    state.classes = [
+        klass('fighter', 'Fighter', ['str', 'con']),
+        klass('wizard', 'Wizard', ['int', 'wis'], 'int'),
+    ];
+    state.lineage = true;
+    state.columns = new Set(['classes']);
+    state.hasUi = true;
+    state.mutate = vi.fn().mockResolvedValue({});
+});
+
+afterEach(cleanup);
+
+const renderForm = () =>
+    renderWithConfirm(
+        <CharacterQuizForm
+            campaignId="c1"
+            characterType="npc_hero"
+            systemKey="d20"
+        />
+    );
+
+const typeName = (value = 'Aria') =>
+    fireEvent.change(
+        screen.getByRole('textbox', { name: 'characterQuiz.q.name.title' }),
+        { target: { value } }
+    );
+
+const pick = (name: RegExp) =>
+    fireEvent.click(screen.getByRole('radio', { name }));
+
+const create = () =>
+    fireEvent.click(screen.getByRole('button', { name: 'characterQuiz.create' }));
+
+const scores = () =>
+    screen.getAllByTestId('quiz-score').map((n) => n.textContent ?? '');
+
+describe('CharacterQuizForm', () => {
+    it('creates a hero once name, race and class are filled', async () => {
+        renderForm();
+        typeName();
+        pick(/Elf/);
+        pick(/Fighter/);
+        create();
+
+        await waitFor(() => expect(state.mutate).toHaveBeenCalledTimes(1));
+        expect(state.mutate.mock.calls[0][0].basicInfo.name).toBe('Aria');
+    });
+
+    it('sends the user to the basics step and flags the empty name', () => {
+        renderForm();
+        fireEvent.click(
+            screen.getByRole('button', { name: 'characterQuiz.continue' })
+        );
+        expect(
+            screen
+                .getByRole('button', { name: /characterQuiz\.step\.basics/ })
+                .getAttribute('aria-current')
+        ).toBeNull();
+
+        create();
+
+        expect(
+            screen
+                .getByRole('button', { name: /characterQuiz\.step\.basics/ })
+                .getAttribute('aria-current')
+        ).toBe('step');
+        expect(
+            screen
+                .getByRole('textbox', { name: 'characterQuiz.q.name.title' })
+                .getAttribute('aria-invalid')
+        ).toBe('true');
+        expect(state.mutate).not.toHaveBeenCalled();
+    });
+
+    it('shows the empty label and blocks create when the campaign has no races', () => {
+        state.races = [];
+        renderForm();
+        typeName();
+        pick(/Fighter/);
+
+        expect(screen.getByText('characterQuiz.missing.race')).toBeTruthy();
+        create();
+        expect(state.mutate).not.toHaveBeenCalled();
+    });
+
+    it('recommends scores on class pick and keeps a manual score afterwards', () => {
+        renderForm();
+        fireEvent.click(screen.getByRole('radio', { name: 'characterQuiz.mode.advanced' }));
+
+        const before = scores();
+
+        pick(/Fighter/);
+        expect(scores()).not.toEqual(before);
+
+        fireEvent.click(
+            screen.getByRole('button', { name: /characterQuiz\.step\.combat/ })
+        );
+        fireEvent.click(screen.getByRole('button', { name: 'set-str' }));
+        fireEvent.click(
+            screen.getByRole('button', { name: /characterQuiz\.step\.basics/ })
+        );
+        pick(/Wizard/);
+
+        expect(within(screen.getAllByTestId('quiz-score')[0]).getByText('18')).toBeTruthy();
+    });
+
+    it('has no race or class tiles and no empty steps for a system without lineage and classes', () => {
+        state.lineage = false;
+        state.columns = new Set();
+        state.hasUi = false;
+        state.classes = [];
+        renderForm();
+
+        expect(screen.queryByRole('radio', { name: /Elf/ })).toBeNull();
+        expect(screen.queryByText('characterQuiz.q.race.title')).toBeNull();
+        expect(screen.queryByText('characterQuiz.q.class.title')).toBeNull();
+
+        const steps = screen
+            .getAllByRole('button')
+            .filter((b) => /characterQuiz\.step\./.test(b.textContent ?? ''))
+            .map((b) => b.textContent);
+
+        expect(steps).toHaveLength(2);
+        expect(steps.join()).not.toMatch(/combat|choices/);
+    });
+
+    it('shows details only in advanced mode and keeps the typed name when switching', () => {
+        renderForm();
+        typeName('Bran');
+
+        expect(screen.queryByText('characterQuiz.q.details.title')).toBeNull();
+
+        fireEvent.click(screen.getByRole('radio', { name: 'characterQuiz.mode.advanced' }));
+        expect(screen.getByText('characterQuiz.q.details.title')).toBeTruthy();
+        expect(
+            (
+                screen.getByRole('textbox', {
+                    name: 'characterQuiz.q.name.title',
+                }) as HTMLInputElement
+            ).value
+        ).toBe('Bran');
+
+        fireEvent.click(screen.getByRole('radio', { name: 'characterQuiz.mode.quick' }));
+        expect(screen.queryByText('characterQuiz.q.details.title')).toBeNull();
+        expect(
+            (
+                screen.getByRole('textbox', {
+                    name: 'characterQuiz.q.name.title',
+                }) as HTMLInputElement
+            ).value
+        ).toBe('Bran');
+    });
+});

@@ -59,6 +59,10 @@
     "choices": {
       "title": "Hero choices",
       "hint": "Remaining choices for your class and origin"
+    },
+    "controller": {
+      "title": "Who controls the hero?",
+      "hint": "The player who plays this hero"
     }
   },
   "generateName": "Generate name",
@@ -71,7 +75,8 @@
     "race": "Choose an origin",
     "class": "Choose a class",
     "name": "Enter a name",
-    "scores": "Assign ability scores"
+    "scores": "Assign ability scores",
+    "controller": "Choose a player"
   },
   "preview": {
     "empty": "Your hero will appear here",

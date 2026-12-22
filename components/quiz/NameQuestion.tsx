@@ -7,6 +7,7 @@ interface NameQuestionProps {
     value: string;
     onChange(v: string): void;
     onGenerate?: () => void;
+    invalid?: boolean;
     labels: { placeholder: string; generate: string };
 }
 
@@ -14,6 +15,7 @@ export function NameQuestion({
     value,
     onChange,
     onGenerate,
+    invalid,
     labels,
 }: NameQuestionProps) {
     return (
@@ -22,6 +24,7 @@ export function NameQuestion({
                 value={value}
                 placeholder={labels.placeholder}
                 aria-label={labels.placeholder}
+                aria-invalid={invalid || undefined}
                 onChange={(e) => onChange(e.target.value)}
             />
             {onGenerate && (

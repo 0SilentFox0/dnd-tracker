@@ -8,6 +8,9 @@ export interface QuizCaps {
     classes: boolean;
     archetype: boolean;
     alignments: boolean;
+    combat?: boolean;
+    skills?: boolean;
+    choices?: boolean;
 }
 
 const q = (
@@ -60,6 +63,11 @@ export const buildDefaultQuiz = (caps: QuizCaps): QuizDef<V> => ({
                           }),
                       ]
                     : []),
+                q('controller', 'select', {
+                    required: true,
+                    visible: ({ values }) => values.basicInfo.type === 'player',
+                    isFilled: (v) => !!v.basicInfo.controlledBy,
+                }),
                 q('background', 'select', {
                     isFilled: (v) => !!v.basicInfo.background,
                 }),
@@ -67,23 +75,33 @@ export const buildDefaultQuiz = (caps: QuizCaps): QuizDef<V> => ({
                 q('dmDetails', 'custom', { advanced: true, dmOnly: true }),
             ],
         },
-        {
-            id: 'combat',
-            titleKey: 'combat.title',
-            questions: [q('combatFields', 'custom', { advanced: true })],
-        },
+        ...(caps.combat !== false
+            ? [
+                  {
+                      id: 'combat',
+                      titleKey: 'combat.title',
+                      questions: [q('combatFields', 'custom', { advanced: true })],
+                  },
+              ]
+            : []),
         {
             id: 'abilities',
             titleKey: 'abilities.title',
             questions: [
                 q('scores', 'abilities', { required: true }),
-                q('skills', 'skills', { advanced: true }),
+                ...(caps.skills !== false
+                    ? [q('skills', 'skills', { advanced: true })]
+                    : []),
             ],
         },
-        {
-            id: 'choices',
-            titleKey: 'choices.title',
-            questions: [q('choices', 'choices')],
-        },
+        ...(caps.choices !== false
+            ? [
+                  {
+                      id: 'choices',
+                      titleKey: 'choices.title',
+                      questions: [q('choices', 'choices')],
+                  },
+              ]
+            : []),
     ],
 });

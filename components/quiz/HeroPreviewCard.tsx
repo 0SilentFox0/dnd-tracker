@@ -2,6 +2,7 @@ import { Pencil, User } from 'lucide-react';
 
 import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
 import { HudButton } from '@/components/hud';
+import type { AbilityKey } from '@/lib/constants/abilities';
 import { signed } from '@/lib/utils/common/format';
 import type { HeroPreview } from '@/types/quiz';
 
@@ -10,6 +11,7 @@ interface HeroPreviewCardProps {
     portrait?: string;
     placeholders: { name: string; empty: string; edit?: string };
     onEdit?: () => void;
+    abilityLabel?: (key: AbilityKey) => string;
 }
 
 export function HeroPreviewCard({
@@ -17,6 +19,7 @@ export function HeroPreviewCard({
     portrait,
     placeholders,
     onEdit,
+    abilityLabel,
 }: HeroPreviewCardProps) {
     const facts = [preview.race, preview.className, preview.background];
 
@@ -55,7 +58,7 @@ export function HeroPreviewCard({
                         data-testid="quiz-score"
                     >
                         <span className="quiz-score-key hud-sc">
-                            {s.key.slice(0, 3).toUpperCase()}
+                            {abilityLabel?.(s.key) ?? s.key.slice(0, 3).toUpperCase()}
                         </span>
                         <span className="quiz-score-value">{s.value}</span>
                         <span className="quiz-score-mod">{signed(s.mod)}</span>
