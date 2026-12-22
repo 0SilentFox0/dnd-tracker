@@ -50,10 +50,13 @@
     "entryPlacing": "Click on the map…",
     "entrySet": "Set entry point",
     "children": "Nested maps · {count}",
+    "childrenShowAll": "Show all ({count})",
+    "childrenShowLess": "Show less",
     "childrenEmpty": "Select a marker and create a nested map for it.",
     "image": "Image",
     "replaceImage": "Replace image",
     "deleteMap": "Delete map",
+    "deleteMapAll": "Delete map with all contents",
     "closePanel": "Close panel",
     "icon": "Icon",
     "zoneColor": "Zone color",
@@ -132,7 +135,7 @@
   },
   "removeMap": {
     "title": "Delete the map “{name}”?",
-    "description": "{nested, plural, =0 {The map's markers and image will be deleted.} one {# nested map will be deleted with it, along with its markers and images.} other {# nested maps will be deleted with it, along with their markers and images.}}"
+    "description": "{nested, plural, =0 {The map will be deleted with all its contents: markers, zones, fog progress and image. This cannot be undone.} one {The map will be deleted with all its contents, including # nested map with its markers and images. This cannot be undone.} other {The map will be deleted with all its contents, including # nested maps with their markers and images. This cannot be undone.}}"
   },
   "removeMarker": {
     "title": "Delete “{name}”?",

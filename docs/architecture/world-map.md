@@ -184,3 +184,7 @@
 
 - Редактор сторінки (книга, текст, таблиці, галерея, факти, `DraftSaveStatus`) переїхав із `components/world/location` у нейтральний `components/rich-page`; його використовують сторінка місця й профіль юніта. Типи — `types/rich-page.ts` (`PageFacts`), тексти — namespace `richPage`.
 - Чернетка з автозбереженням і оптимістичним `version` (409 → перечитати) — `useVersionedDraft` (`lib/hooks/common`); `useLocationPageDraft` і `useUnitProfileDraft` — тонкі обгортки з власними `io` (`write`/`read`/`valuesOf`/`versionOf`). Завантаження картинок — `useRichPageImage`.
+
+## Орнаментні панелі (`components/world/OrnatePanel.tsx`)
+
+- Панелі «Куди далі» (`WorldJourneyHud`) і налаштувань карти (`EditorBody`) мають спільну рамку: `OrnatePanel` (золота рамка з кутами), `OrnateDivider` (роздільник із ромбом). Стилі — `world-atlas.css`. Нова панель такого вигляду бере ці компоненти, а не власну рамку.
