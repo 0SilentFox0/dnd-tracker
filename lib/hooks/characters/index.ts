@@ -74,6 +74,7 @@ export {
     usePlayerDraftForm,
 } from './usePlayerDraftForm';
 export { useProfileEditor } from './useProfileEditor';
+export { useQuizCreate } from './useQuizCreate';
 export { useReviewCharacter } from './useReviewCharacter';
 export { useRollReveal } from './useRollReveal';
 export { useSkillLedger } from './useSkillLedger';

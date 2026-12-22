@@ -74,13 +74,15 @@ function Harness({
                 refs={harnessRefs}
                 creation={creation}
                 hero={{ level, scores, skills: {}, classMode }}
-                issues={[
-                    {
-                        path: 'raceChoices.keen-senses',
-                        code: 'SKILL_NOT_ALLOWED',
-                        message: API_ERRORS.SKILL_NOT_ALLOWED,
-                    },
-                ]}
+                check={{
+                    issues: [
+                        {
+                            path: 'raceChoices.keen-senses',
+                            code: 'SKILL_NOT_ALLOWED',
+                            message: API_ERRORS.SKILL_NOT_ALLOWED,
+                        },
+                    ],
+                }}
             />
             <output data-testid="json">{JSON.stringify(data)}</output>
         </>

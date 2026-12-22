@@ -8,9 +8,12 @@ import {
     useRef,
     useState,
 } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
+
+import { QuizChoicesQuestion } from './QuizChoicesQuestion';
+import { QuizFooter } from './QuizFooter';
+import { QuizHeader } from './QuizHeader';
+import { QuizStepperBar } from './QuizStepperBar';
 
 import { PortraitDialog } from '@/components/character-profile/sheet/PortraitDialog';
 import { CharacterAbilitiesSection } from '@/components/characters/abilities/CharacterAbilitiesSection';
@@ -22,20 +25,14 @@ import {
 } from '@/components/characters/basic/SubraceField';
 import { CharacterSkillsSection } from '@/components/characters/skills/CharacterSkillsSection';
 import { SystemFormFields } from '@/components/characters/stats/SystemFormFields';
-import { CharacterChoicesTab } from '@/components/choices/character/CharacterChoicesTab';
-import { HudSegmented } from '@/components/hud';
 import { HudPage } from '@/components/hud/page';
 import { HeroPreviewCard } from '@/components/quiz/HeroPreviewCard';
 import { NameQuestion } from '@/components/quiz/NameQuestion';
-import { QuizPager } from '@/components/quiz/QuizPager';
 import { QuizQuestion } from '@/components/quiz/QuizQuestion';
-import { QuizScreenDots } from '@/components/quiz/QuizScreenDots';
 import { QuizShell } from '@/components/quiz/QuizShell';
-import { QuizStepper } from '@/components/quiz/QuizStepper';
 import { SelectQuestion } from '@/components/quiz/SelectQuestion';
 import { TileQuestion } from '@/components/quiz/TileQuestion';
 import { systemUiOf } from '@/components/systems';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SelectField } from '@/components/ui/select-field';
 import type { CharacterTypeValue } from '@/lib/constants/characters';
@@ -50,22 +47,21 @@ import {
     useClassEntriesField,
     useCreateCharacter,
     useOpenSpellPicks,
+    useQuizCreate,
     useSkillLedger,
 } from '@/lib/hooks/characters';
 import { useClassMode } from '@/lib/hooks/classes';
-import { useNotify } from '@/lib/hooks/common';
 import { useRaces } from '@/lib/hooks/races';
 import { useCampaignSystem } from '@/lib/hooks/systems';
 import type { Locale } from '@/lib/i18n/config';
 import { formChoicesState } from '@/lib/utils/characters/choices/picks';
-import { pruneFormChoices } from '@/lib/utils/characters/choices/prune';
 import { createRng, generateName } from '@/lib/utils/characters/generate';
 import { buildDefaultQuiz } from '@/lib/utils/characters/quiz/default-quiz';
+import { pickBackground } from '@/lib/utils/characters/quiz/pick-background';
 import { buildHeroPreview } from '@/lib/utils/characters/quiz/preview';
 import { visibleQuestions } from '@/lib/utils/characters/quiz/steps';
 import { clamp } from '@/lib/utils/common/clamp';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
-import type { QuizMode } from '@/types/quiz';
 
 const FORM_ID = 'character-quiz-form';
 
@@ -80,21 +76,11 @@ export function CharacterQuizForm({
     characterType,
     systemKey,
 }: CharacterQuizFormProps) {
-    const router = useRouter();
-
     const t = useTranslations('characterQuiz');
-
-    const tc = useTranslations('common');
-
-    const tChoices = useTranslations('choices');
 
     const tAbility = useTranslations('gameTerms.abilities');
 
     const locale = useLocale() as Locale;
-
-    const create = useCreateCharacter(id);
-
-    const notify = useNotify();
 
     const { members } = useCampaignMembers(id);
 
@@ -121,6 +107,14 @@ export function CharacterQuizForm({
 
     const openSpellsRef = useRef(0);
 
+    const create = useCreateCharacter(id);
+
+    const submitQuiz = useQuizCreate(id, {
+        refs: refsRef,
+        openSpells: openSpellsRef,
+        create: create.mutateAsync,
+    });
+
     const {
         status: { isLoading, error },
         formData,
@@ -136,36 +130,7 @@ export function CharacterQuizForm({
         seedCharacteristics: system.characteristics.defaults,
         recommendScores: classMode.byId,
         classesById: classMode.byId,
-        onSubmit: async (data) => {
-            const created = await create.mutateAsync(
-                refsRef.current?.ready
-                    ? pruneFormChoices(data, refsRef.current)
-                    : data
-            );
-
-            const notices = [
-                ...(created.kitSkipped?.length
-                    ? [
-                          tChoices('kit.skipped', {
-                              names: created.kitSkipped.join(', '),
-                          }),
-                      ]
-                    : []),
-                ...(openSpellsRef.current > 0
-                    ? [
-                          tChoices('kit.openSpells', {
-                              count: openSpellsRef.current,
-                          }),
-                      ]
-                    : []),
-            ];
-
-            if (notices.length > 0) await notify(notices.join('\n'));
-
-            router.push(
-                `/campaigns/${id}/dm/characters?type=${data.basicInfo.type}`
-            );
-        },
+        onSubmit: submitQuiz,
     });
 
     const refs = useChoiceRefs(id, basicInfo.data.race);
@@ -403,21 +368,9 @@ export function CharacterQuizForm({
                         (b) => b.id === backgroundId
                     );
 
-                    setFormData((prev) => ({
-                        ...prev,
-                        basicInfo: {
-                            ...prev.basicInfo,
-                            background: picked?.name ?? '',
-                        },
-                        choices: {
-                            ...prev.choices,
-                            raceChoices: prev.choices?.raceChoices ?? {},
-                            feats: prev.choices?.feats ?? [],
-                            backgroundId,
-                            backgroundChoices: {},
-                            backgroundFeatPicks: {},
-                        },
-                    }));
+                    setFormData((prev) =>
+                        pickBackground(prev, backgroundId, picked)
+                    );
                 }}
                 placeholder={t('q.background.title')}
             />
@@ -454,34 +407,17 @@ export function CharacterQuizForm({
             />
         ),
         choices: () => (
-            <div className="quiz-paged">
-                <QuizPager
-                    page={choicesCurrent}
-                    pages={choicesPages}
-                    onPage={setChoicesPage}
-                    labels={{
-                        prev: t('back'),
-                        next: t('continue'),
-                        progress: t('screenProgress', {
-                            current: choicesCurrent + 1,
-                            total: choicesPages,
-                        }),
-                    }}
-                />
-                <div className="quiz-paged-body">
-                    <CharacterChoicesTab
-                        campaignId={id}
-                        form={{ data: formData, set: setFormData }}
-                        classesEnabled={classMode.enabled}
-                        creation
-                        canCreateBackground
-                        paged={{
-                            page: choicesCurrent,
-                            onPages: setChoicesPages,
-                        }}
-                    />
-                </div>
-            </div>
+            <QuizChoicesQuestion
+                campaignId={id}
+                form={{ data: formData, set: setFormData }}
+                classesEnabled={classMode.enabled}
+                paging={{
+                    page: choicesCurrent,
+                    pages: choicesPages,
+                    onPage: setChoicesPage,
+                    onPages: setChoicesPages,
+                }}
+            />
         ),
     };
 
@@ -500,47 +436,10 @@ export function CharacterQuizForm({
             <form id={FORM_ID} onSubmit={onSubmit} noValidate>
                 <QuizShell
                     header={
-                        <div className="flex items-start justify-between gap-3">
-                            <div>
-                                <h2 className="quiz-title hud-sc text-2xl">
-                                    {t('title')}
-                                </h2>
-                                <p className="quiz-subtitle text-sm text-hud-muted">
-                                    {t('subtitle')}
-                                </p>
-                            </div>
-                            <HudSegmented
-                                id="quiz-mode"
-                                label={t('title')}
-                                value={quiz.mode}
-                                onValueChange={(v) =>
-                                    quiz.setMode(v as QuizMode)
-                                }
-                                options={[
-                                    { value: 'quick', label: t('mode.quick') },
-                                    {
-                                        value: 'advanced',
-                                        label: t('mode.advanced'),
-                                    },
-                                ]}
-                            />
-                        </div>
+                        <QuizHeader quiz={quiz} />
                     }
                     stepper={
-                        <QuizStepper
-                            steps={quiz.steps.map((s) => ({
-                                id: s.id,
-                                label: t(
-                                    `step.${s.id}` as Parameters<typeof t>[0]
-                                ),
-                                done:
-                                    quiz.progress[s.id].total > 0 &&
-                                    quiz.progress[s.id].filled ===
-                                        quiz.progress[s.id].total,
-                            }))}
-                            currentId={quiz.step.id}
-                            onSelect={quiz.goTo}
-                        />
+                        <QuizStepperBar quiz={quiz} />
                     }
                     preview={
                         <HeroPreviewCard
@@ -556,80 +455,13 @@ export function CharacterQuizForm({
                         />
                     }
                     footer={
-                        <div className="space-y-2">
-                            {revealed && quiz.missing.length > 0 && (
-                                <p
-                                    role="alert"
-                                    className="text-sm text-hud-danger"
-                                >
-                                    {[
-                                        ...new Set(
-                                            quiz.missing.map(
-                                                (m) => m.questionId
-                                            )
-                                        ),
-                                    ]
-                                        .map((qid) =>
-                                            t(
-                                                `missing.${qid}` as Parameters<
-                                                    typeof t
-                                                >[0]
-                                            )
-                                        )
-                                        .join(' · ')}
-                                </p>
-                            )}
-                            {error && (
-                                <p
-                                    role="alert"
-                                    className="text-sm text-hud-danger"
-                                >
-                                    {error}
-                                </p>
-                            )}
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                                <Button type="button" variant="outline" asChild>
-                                    <Link
-                                        href={`/campaigns/${id}/dm/characters`}
-                                    >
-                                        {tc('actions.cancel')}
-                                    </Link>
-                                </Button>
-                                <QuizScreenDots
-                                    count={quiz.screens.length}
-                                    index={quiz.screenIndex}
-                                    label={t('screenProgress', {
-                                        current: quiz.screenIndex + 1,
-                                        total: quiz.screens.length,
-                                    })}
-                                />
-                                <div className="flex gap-2">
-                                    {!quiz.isFirst && (
-                                        <Button
-                                            type="button"
-                                            variant="outline"
-                                            onClick={quiz.back}
-                                        >
-                                            {t('back')}
-                                        </Button>
-                                    )}
-                                    {!quiz.isLast && (
-                                        <Button
-                                            type="button"
-                                            variant="outline"
-                                            onClick={quiz.next}
-                                        >
-                                            {t('continue')}
-                                        </Button>
-                                    )}
-                                    <Button type="submit" disabled={isLoading}>
-                                        {isLoading
-                                            ? tc('actions.creating')
-                                            : t('create')}
-                                    </Button>
-                                </div>
-                            </div>
-                        </div>
+                        <QuizFooter
+                            campaignId={id}
+                            quiz={quiz}
+                            revealed={revealed}
+                            error={error}
+                            isLoading={isLoading}
+                        />
                     }
                 >
                     {questions.map((q) => (

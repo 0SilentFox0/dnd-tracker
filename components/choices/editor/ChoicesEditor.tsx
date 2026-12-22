@@ -10,18 +10,16 @@ import {
 import { useTranslations } from 'next-intl';
 
 import { ChoicePicker, type PickerContext } from '../picker/ChoicePicker';
-import { CustomBackgroundDialog } from '../picker/CustomBackgroundDialog';
 import {
     classPickerContext,
     issueFor,
     pickerBase,
 } from '../picker/picker-context';
+import { BackgroundField } from './BackgroundField';
+import { KitSection } from './KitSection';
 
 import { HudButton } from '@/components/hud';
-import { HUD_SELECT_TRIGGER_CLASS, HudSection } from '@/components/hud/form';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { SelectField } from '@/components/ui/select-field';
+import { HudSection } from '@/components/hud/form';
 import type { ChoiceRefsView } from '@/lib/hooks/characters';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { mergeBackground } from '@/lib/utils/backgrounds/selection';
@@ -41,8 +39,7 @@ interface ChoicesEditorProps {
     state: { data: ChoicesState; set: (next: ChoicesState) => void };
     refs: ChoiceRefsView;
     hero: ChoiceHero;
-    issues?: ChoiceIssue[];
-    saved?: ChoicesState;
+    check?: { issues?: ChoiceIssue[]; saved?: ChoicesState };
     only?: { classId: string; level: number; multiclass?: boolean };
     creation?: boolean | { createBackground?: { campaignId: string } };
     paged?: { page: number; onPages: (count: number) => void };
@@ -52,8 +49,7 @@ export function ChoicesEditor({
     state: { data, set },
     refs,
     hero,
-    issues,
-    saved,
+    check: { issues, saved } = {},
     only,
     creation = false,
     paged,
@@ -62,8 +58,6 @@ export function ChoicesEditor({
         typeof creation === 'object' ? creation.createBackground : undefined;
 
     const t = useTranslations('choices');
-
-    const [creatingBackground, setCreatingBackground] = useState(false);
 
     // Radix's native select emits onValueChange('') for a value whose option is not rendered yet, so the option goes in one commit and the selection in the next
     const [created, setCreated] = useState<BackgroundData | null>(null);
@@ -188,50 +182,16 @@ export function ChoicesEditor({
     );
 
     const backgroundSelect = (
-        <>
-            <Label variant="plain" className="block space-y-2">
-                {t('editor.background')}
-                <SelectField
-                    aria-label={t('editor.background')}
-                    triggerClassName={`${HUD_SELECT_TRIGGER_CLASS} w-full`}
-                    value={data.backgroundId ?? ''}
-                    onValueChange={(backgroundId) =>
-                        set({
-                            ...data,
-                            ...mergeBackground(data, {
-                                backgroundId: backgroundId || null,
-                            }),
-                        })
-                    }
-                    allowNone
-                    noneLabel={t('editor.noBackground')}
-                    options={Object.values(backgroundsById ?? {}).map((b) => ({
-                        value: b.id,
-                        label: b.name,
-                    }))}
-                />
-            </Label>
-            <p className="text-xs text-hud-muted">
-                {t('editor.backgroundHint')}
-            </p>
-            {createBackground && (
-                <>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => setCreatingBackground(true)}
-                    >
-                        {t('wizard.background.custom.button')}
-                    </Button>
-                    <CustomBackgroundDialog
-                        open={creatingBackground}
-                        onOpenChange={setCreatingBackground}
-                        campaignId={createBackground.campaignId}
-                        onCreated={setCreated}
-                    />
-                </>
-            )}
-        </>
+        <BackgroundField
+            state={{ data, set }}
+            backgrounds={Object.values(backgroundsById ?? {})}
+            create={
+                createBackground && {
+                    campaignId: createBackground.campaignId,
+                    onCreated: setCreated,
+                }
+            }
+        />
     );
 
     const backgroundDetails = background && (
@@ -438,50 +398,16 @@ export function ChoicesEditor({
                             <Fragment key={entry.classId}>
                                 {kitChoice &&
                                     page(
-                                        <HudSection title={t('kit.title')}>
-                                            <div className="space-y-3">
-                                                <p className="text-xs text-hud-muted">
-                                                    {t('kit.optional')}
-                                                </p>
-                                                <ChoicePicker
-                                                    choice={kitChoice}
-                                                    value={
-                                                        entry.choices?.[
-                                                            kitChoice.id
-                                                        ] ?? []
-                                                    }
-                                                    onChange={(picked) =>
-                                                        setPicks({
-                                                            ...entry.choices,
-                                                            [kitChoice.id]:
-                                                                picked,
-                                                        })
-                                                    }
-                                                    ctx={ctx}
-                                                    error={issueFor(
-                                                        issues,
-                                                        `classes.${entry.classId}.${kitChoice.id}`
-                                                    )}
-                                                />
-                                                <HudButton
-                                                    type="button"
-                                                    className="underline"
-                                                    disabled={
-                                                        !entry.choices?.[
-                                                            kitChoice.id
-                                                        ]?.length
-                                                    }
-                                                    onClick={() =>
-                                                        setPicks({
-                                                            ...entry.choices,
-                                                            [kitChoice.id]: [],
-                                                        })
-                                                    }
-                                                >
-                                                    {t('kit.none')}
-                                                </HudButton>
-                                            </div>
-                                        </HudSection>
+                                        <KitSection
+                                            choice={kitChoice}
+                                            picks={entry.choices ?? {}}
+                                            ctx={ctx}
+                                            error={issueFor(
+                                                issues,
+                                                `classes.${entry.classId}.${kitChoice.id}`
+                                            )}
+                                            onPicks={setPicks}
+                                        />
                                     )}
                                 {list.length > 0 &&
                                     section(

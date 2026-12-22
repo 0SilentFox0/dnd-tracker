@@ -155,7 +155,7 @@ export function PlayerDraftForm({
                 <ChoicesEditor
                     state={choices}
                     refs={refs}
-                    issues={submit.choiceIssues}
+                    check={{ issues: submit.choiceIssues }}
                     hero={{
                         level: 1,
                         scores: {
