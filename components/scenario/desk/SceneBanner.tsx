@@ -4,7 +4,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 
-import { BadgeFrame, CompassMark } from './ornaments';
+import { BadgeFrame, CompassMark, StarDivider } from './ornaments';
 
 import { useDeck } from '@/lib/hooks/show';
 import { isSupabaseStorageUrl, normalizeImageUrl } from '@/lib/utils/common/image-url';
@@ -106,6 +106,7 @@ export function SceneBanner({
                 ) : (
                     <div className="sd-title">{title}</div>
                 )}
+                <StarDivider className="sd-orn" />
             </div>
         </div>
     );

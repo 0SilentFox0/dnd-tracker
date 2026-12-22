@@ -2,11 +2,21 @@
 
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { ChevronDown, Loader2, MessageSquare, RefreshCw } from 'lucide-react';
+import {
+    Check,
+    ChevronDown,
+    Loader2,
+    Map as MapIcon,
+    MessageSquare,
+    Monitor,
+    Pencil,
+    RefreshCw,
+} from 'lucide-react';
 
 import { ScenePlayedToggle } from './ScenePlayedToggle';
 
 import { AiProposalBadge } from '@/components/ai/proposals/AiProposalBadge';
+import type { ActionsMenuItem } from '@/components/common/entity/ActionsMenu';
 import { HudButton } from '@/components/hud';
 import { Button } from '@/components/ui/button';
 import {
@@ -16,6 +26,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { WorldMapLink } from '@/components/world/WorldMapLink';
+import { useScenarioPageActions } from '@/lib/hooks/scenario';
 import type { ScenarioPage } from '@/types/scenario';
 
 type Props = {
@@ -118,4 +129,69 @@ export function ScenarioPageActions({
             )}
         </>
     );
+}
+
+// the bar is one 48px row on phones, so the inline actions fold into the more menu
+export function useCompactActionItems({
+    campaignId,
+    page,
+    flags,
+    on,
+}: Pick<Props, 'campaignId' | 'page' | 'flags' | 'on'>): ActionsMenuItem[] {
+    const t = useTranslations('scenario.pageBody');
+
+    const tw = useTranslations('world');
+
+    const actions = useScenarioPageActions(campaignId);
+
+    const played = page.status === 'played';
+
+    return [
+        ...(flags.editing
+            ? []
+            : [
+                  { label: t('edit'), icon: Pencil, onSelect: on.edit },
+                  ...(page.kind === 'scene'
+                      ? [
+                            {
+                                label: played
+                                    ? t('scenePlayed')
+                                    : t('markScenePlayed'),
+                                icon: Check,
+                                disabled: actions.isPending,
+                                onSelect: () =>
+                                    void actions
+                                        .updateMeta(page.id, {
+                                            status: played ? 'ready' : 'played',
+                                        })
+                                        .catch(() => {}),
+                            },
+                        ]
+                      : []),
+                  {
+                      label: t('showScreen'),
+                      icon: Monitor,
+                      onSelect: () =>
+                          window.open(
+                              `/campaigns/${campaignId}/show`,
+                              '_blank',
+                              'noopener'
+                          ),
+                  },
+                  {
+                      label: tw('mapLink'),
+                      icon: MapIcon,
+                      href: `/campaigns/${campaignId}/dm/world`,
+                  },
+              ]),
+        ...(flags.aiEnabled
+            ? [
+                  {
+                      label: t('openAi'),
+                      icon: MessageSquare,
+                      onSelect: () => on.openAi(false),
+                  },
+              ]
+            : []),
+    ];
 }

@@ -22,7 +22,8 @@ export function SaveStatus({
 
     return (
         <span
-            className="sans"
+            className="sans sb-saved"
+            data-state={state}
             role="status"
             aria-live="polite"
             style={{

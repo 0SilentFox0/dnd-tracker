@@ -242,3 +242,20 @@ html.dark .scenario-book:not([data-theme]) {
 .scenario-book .sb-show-dock[data-placement="rail"] .sb-show-body { padding: 4px 12px 10px; }
 .scenario-book .sb-show-dock[data-placement="rail"] .sb-show-sounds:has([aria-expanded="true"]) > *,
 .scenario-book .sb-show-dock[data-placement="rail"] .sb-show-audio [data-audio-panel="open"] { position: static; max-width: 100%; }
+
+/* one-row bar: crumbs left, actions right */
+.scenario-book .sb-bar-in { flex-wrap: nowrap; }
+.scenario-book .sb-bar-slot { display: inline-flex; align-items: center; gap: 10px; }
+.scenario-book .sb-saved { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; white-space: nowrap; }
+.scenario-book .sb-saved::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
+.scenario-book .sb-saved[data-state="saved"]::before { background: var(--verdigris); }
+.scenario-book .sb-bar .toggle[aria-pressed="true"] { border-color: var(--verdigris); color: var(--verdigris); }
+@media (max-width: 640px) {
+  .scenario-book .sb-bar-in { min-height: 48px; padding: 4px 10px; gap: 6px; }
+  .scenario-book .sb-bar-slot .sb-saved { display: none; }
+}
+
+/* per-section "played" chip */
+.scenario-book .sb-sec-head .played { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--sd-line); background: transparent; color: var(--sd-text); font-size: 13px; font-weight: 500; }
+.scenario-book .sb-sec-head .played:hover:not(:disabled) { border-color: var(--sd-line-hi); color: var(--sd-ink); }
+.scenario-book .sb-sec-head .played[aria-pressed="true"] { border-color: var(--verdigris); color: var(--verdigris); }

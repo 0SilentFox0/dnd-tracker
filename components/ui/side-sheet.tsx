@@ -16,6 +16,7 @@ export function SideSheet({
     closeLabel,
     className,
     side = 'right',
+    container,
     children,
 }: {
     open: boolean;
@@ -26,6 +27,7 @@ export function SideSheet({
     closeLabel?: string;
     className?: string;
     side?: 'left' | 'right';
+    container?: HTMLElement | null;
     children?: ReactNode;
 }) {
     const hudClass = useHudPortalClass();
@@ -38,7 +40,10 @@ export function SideSheet({
             onOpenChange={onOpenChange}
             modal={false}
         >
-            <DialogPrimitive.Portal forceMount={keepMounted || undefined}>
+            <DialogPrimitive.Portal
+                forceMount={keepMounted || undefined}
+                container={container ?? undefined}
+            >
                 <DialogPrimitive.Content
                     ref={contentRef}
                     data-slot="side-sheet"

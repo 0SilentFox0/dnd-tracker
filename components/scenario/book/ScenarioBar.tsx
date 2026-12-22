@@ -11,15 +11,17 @@ import {
 } from '@/components/common/entity/ActionsMenu';
 import { HudButton } from '@/components/hud';
 import { useCssVarHeight } from '@/lib/hooks/common';
+import { cn } from '@/lib/utils';
 
 type Props = {
     crumbs: { campaignId: string; title: string; onScenes?: () => void };
     actions?: ReactNode;
     menu: ActionsMenuItem[];
     panel?: { onOpen: () => void };
+    pager?: ReactNode;
 };
 
-export function ScenarioBar({ crumbs, actions, menu, panel }: Props) {
+export function ScenarioBar({ crumbs, actions, menu, panel, pager }: Props) {
     const t = useTranslations('scenario.bar');
 
     const td = useTranslations('scenarioDesk');
@@ -48,7 +50,10 @@ export function ScenarioBar({ crumbs, actions, menu, panel }: Props) {
                 <nav className="sb-crumbs" aria-label={td('crumbs.label')}>
                     <Link
                         href={campaignHref}
-                        className="sb-crumb-back"
+                        className={cn(
+                            'sb-crumb-back',
+                            crumbs.onScenes && 'sb-hide-drawer'
+                        )}
                         aria-label={td('scenes.back')}
                     >
                         <ArrowLeft className="size-4" aria-hidden />
@@ -67,6 +72,7 @@ export function ScenarioBar({ crumbs, actions, menu, panel }: Props) {
                     <strong aria-current="page">{crumbs.title}</strong>
                 </nav>
                 <div className="sb-bar-btns">
+                    {pager}
                     {actions}
                     {panel && (
                         <HudButton

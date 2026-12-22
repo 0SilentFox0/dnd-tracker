@@ -59,4 +59,24 @@ describe('ScenarioBar', () => {
         expect(onScenes).toHaveBeenCalled();
         expect(onOpen).toHaveBeenCalled();
     });
+
+    it('renders the section pager slot before the actions', () => {
+        render(
+            <ScenarioBar
+                crumbs={{ campaignId: 'c1', title: 'Б' }}
+                pager={<span>5.1 / 5.6</span>}
+                actions={<button type="button">Дія</button>}
+                menu={[]}
+            />
+        );
+
+        const pager = screen.getByText('5.1 / 5.6');
+
+        const action = screen.getByRole('button', { name: 'Дія' });
+
+        expect(
+            pager.compareDocumentPosition(action) &
+                Node.DOCUMENT_POSITION_FOLLOWING
+        ).toBeTruthy();
+    });
 });

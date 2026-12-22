@@ -23,13 +23,18 @@ import { DeskKeysDialog } from '@/components/scenario/desk/DeskKeysDialog';
 import { ScenarioDesk } from '@/components/scenario/desk/ScenarioDesk';
 import { SceneBanner } from '@/components/scenario/desk/SceneBanner';
 import { SceneChapters } from '@/components/scenario/desk/SceneChapters';
+import { SectionNav } from '@/components/scenario/desk/SectionNav';
 import { VersionsDialog } from '@/components/scenario/editor/dialogs/VersionsDialog';
-import { ScenarioPageActions } from '@/components/scenario/page/ScenarioPageActions';
+import {
+    ScenarioPageActions,
+    useCompactActionItems,
+} from '@/components/scenario/page/ScenarioPageActions';
 import { ScenarioPageContent } from '@/components/scenario/page/ScenarioPageContent';
 import {
     hasShowDock,
     ScenarioShowDock,
 } from '@/components/scenario/play/ScenarioShowDock';
+import { useMediaQuery } from '@/lib/hooks/common';
 import {
     useActiveSection,
     useDeskKeys,
@@ -159,6 +164,10 @@ function ScenarioPageBody({
 
     const [keysOpen, setKeysOpen] = useState(false);
 
+    const [barSlot, setBarSlot] = useState<HTMLElement | null>(null);
+
+    const compact = useMediaQuery('(max-width: 640px)');
+
     const router = useRouter();
 
     const layout = useDeskLayout();
@@ -212,7 +221,17 @@ function ScenarioPageBody({
         help: () => setKeysOpen(true),
     });
 
+    const pageActionProps = {
+        campaignId,
+        page,
+        flags: { aiEnabled, editing: !!edit.base },
+        on: { edit: () => edit.start(page), openAi: ai.openPanel },
+    };
+
+    const compactItems = useCompactActionItems(pageActionProps);
+
     const menu: ActionsMenuItem[] = [
+        ...(compact ? compactItems : []),
         ...(edit.base
             ? []
             : [
@@ -220,6 +239,7 @@ function ScenarioPageBody({
                       label: t('versions'),
                       icon: History,
                       onSelect: () => setVersionsOpen(true),
+                      separatorBefore: compact && compactItems.length > 0,
                   },
               ]),
         {
@@ -290,18 +310,38 @@ function ScenarioPageBody({
                         ? { onOpen: () => setContextOpen(true) }
                         : undefined
                 }
+                pager={
+                    !edit.base && sectionIds.length > 1 ? (
+                        <SectionNav
+                            className="sd-secnav--bar"
+                            order={sceneOrder}
+                            index={Math.max(
+                                sectionIds.indexOf(activeSection ?? ''),
+                                0
+                            )}
+                            ids={sectionIds}
+                            onGo={(id) => {
+                                collapse.expand(id);
+                                scrollToSection(id);
+                            }}
+                        />
+                    ) : undefined
+                }
                 actions={
-                    <ScenarioPageActions
-                        campaignId={campaignId}
-                        page={page}
-                        flags={{ aiEnabled, editing: !!edit.base }}
-                        summary={summary}
-                        proposals={{ pendingCount: ai.proposals.pendingCount }}
-                        on={{
-                            edit: () => edit.start(page),
-                            openAi: ai.openPanel,
-                        }}
-                    />
+                    <>
+                        {edit.base && (
+                            <span ref={setBarSlot} className="sb-bar-slot" />
+                        )}
+                        {!compact && (
+                            <ScenarioPageActions
+                                {...pageActionProps}
+                                summary={summary}
+                                proposals={{
+                                    pendingCount: ai.proposals.pendingCount,
+                                }}
+                            />
+                        )}
+                    </>
                 }
                 menu={menu}
             />
@@ -365,6 +405,7 @@ function ScenarioPageBody({
                         campaignId={campaignId}
                         page={edit.base}
                         onExit={edit.stop}
+                        barSlot={barSlot}
                         onDraftReady={edit.onDraftReady}
                     />
                 ) : (

@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { type ReactNode, useCallback, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { AtmoSilhouette } from './ornaments';
@@ -31,6 +31,15 @@ export function ScenarioDesk({
 }: Props) {
     const t = useTranslations('scenarioDesk');
 
+    // sheets portal into the book so they inherit its themed tokens
+    const [book, setBook] = useState<HTMLElement | null>(null);
+
+    const deskRef = useCallback(
+        (el: HTMLElement | null) =>
+            setBook(el?.closest<HTMLElement>('.scenario-book') ?? null),
+        []
+    );
+
     const { scenesInDrawer, contextInDrawer } = useDeskLayout();
 
     const showScenes = !focus && !scenesInDrawer;
@@ -38,7 +47,11 @@ export function ScenarioDesk({
     const showContext = !focus && !!zones.context && !contextInDrawer;
 
     return (
-        <div className="sd-desk" data-focus={focus || undefined}>
+        <div
+            ref={deskRef}
+            className="sd-desk"
+            data-focus={focus || undefined}
+        >
             <div className="sd-atmo-wrap" aria-hidden>
                 <AtmoSilhouette position="top" />
                 <AtmoSilhouette position="bottom" />
@@ -62,6 +75,7 @@ export function ScenarioDesk({
             {!focus && scenesInDrawer && (
                 <SideSheet
                     side="left"
+                    container={book}
                     open={scenesOpen}
                     onOpenChange={onScenesOpenChange}
                     title={t('scenes.title')}
@@ -73,6 +87,7 @@ export function ScenarioDesk({
             )}
             {!focus && zones.context && contextInDrawer && (
                 <SideSheet
+                    container={book}
                     open={contextOpen}
                     onOpenChange={onContextOpenChange}
                     title={t('panel.title')}

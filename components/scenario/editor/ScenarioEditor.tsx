@@ -7,6 +7,7 @@ import {
     useRef,
     useState,
 } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
 import type { Editor } from '@tiptap/core';
 
@@ -56,12 +57,14 @@ export function ScenarioEditor({
     page,
     onExit,
     toolbarActions,
+    barSlot,
     onDraftReady,
 }: {
     campaignId: string;
     page: ScenarioPage;
     onExit: () => void;
     toolbarActions?: ReactNode;
+    barSlot?: HTMLElement | null;
     onDraftReady?: (draft: {
         flush: () => Promise<boolean>;
         hasUnsavedChanges?: () => boolean;
@@ -214,8 +217,28 @@ export function ScenarioEditor({
         setReveal,
     };
 
+    const barControls = (
+        <>
+            <SaveStatus
+                state={draft.state}
+                error={draft.error}
+                onRetry={() => void draft.flush()}
+                onReload={() => void draft.reload()}
+                onRetain={draft.retainLocal}
+            />
+            <HudButton
+                type="button"
+                className="toggle is-primary"
+                onClick={() => void finish()}
+            >
+                {t('done')}
+            </HudButton>
+        </>
+    );
+
     return (
         <>
+            {barSlot && createPortal(barControls, barSlot)}
             <div ref={toolbarRef} className="sb-toolbar-wrap">
                 <ScenarioToolbar
                     editor={active ? editor : null}
@@ -226,13 +249,7 @@ export function ScenarioEditor({
                     }
                 />
                 <div className="sb-toolbar" style={{ borderTop: 0 }}>
-                    <SaveStatus
-                        state={draft.state}
-                        error={draft.error}
-                        onRetry={() => void draft.flush()}
-                        onReload={() => void draft.reload()}
-                        onRetain={draft.retainLocal}
-                    />
+                    {!barSlot && barControls}
                     <HudButton
                         type="button"
                         className="toggle"
@@ -248,13 +265,6 @@ export function ScenarioEditor({
                         onClick={() => setPropsOpen(true)}
                     >
                         {t('properties')}
-                    </HudButton>
-                    <HudButton
-                        type="button"
-                        className="toggle"
-                        onClick={() => void finish()}
-                    >
-                        {t('done')}
                     </HudButton>
                     {toolbarActions}
                 </div>
