@@ -11,7 +11,11 @@
         "size": "Text size",
         "sizes": { "S": "S", "M": "M", "L": "L", "XL": "XL" },
         "notes": "DM notes",
-        "theme": "Theme"
+        "theme": "Theme",
+        "on": "Show",
+        "off": "Hide",
+        "light": "Light",
+        "dark": "Dark"
     },
     "readAloud": "Read aloud",
     "secret": {

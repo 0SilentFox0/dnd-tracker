@@ -87,6 +87,12 @@ vi.mock('@/components/scenario', () => ({
 vi.mock('@/components/scenario/editor/dialogs/VersionsDialog', () => ({
     VersionsDialog: () => null,
 }));
+vi.mock('@/components/scenario/desk/SceneBanner', () => ({
+    SceneBanner: () => null,
+}));
+vi.mock('@/components/scenario/book/ReaderSettings', () => ({
+    ReaderSettings: () => null,
+}));
 vi.mock('@/components/scenario/play/ScenarioShowDock', () => ({
     ScenarioShowDock: () => null,
 }));
@@ -119,6 +125,7 @@ vi.mock('@/lib/hooks/scenario', async (importOriginal) => ({
         pendingPageId: null,
         generate: vi.fn(),
     }),
+    useScenarioPages: () => ({ data: [] }),
     useScenarioPlay: () => ({}),
     useSceneNeighbours: () => ({}),
     useSectionCollapse: () => ({

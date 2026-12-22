@@ -3,7 +3,7 @@
   --blood: #7c2020; --verdigris: #2f6656; --rust: #a0442a; --gold: #8c6b1f; --night: #3b3f5c; --shade: #5b3a78;
   --tint-blood: #7c202012; --tint-verd: #2f665614; --tint-gold: #8c6b1f16; --tint-night: #3b3f5c14; --tint-shade: #5b3a7816; --tint-rust: #a0442a12;
   background: var(--page); color: var(--ink);
-  font-family: var(--font-scenario-serif), Georgia, "Times New Roman", serif; font-size: 19px; line-height: 1.62;
+  font-family: var(--font-scenario-serif), Georgia, "Times New Roman", serif; font-size: var(--fs, 19px); line-height: 1.62;
 }
 .scenario-book[data-theme="dark"],
 html.dark .scenario-book:not([data-theme]) {
@@ -105,7 +105,13 @@ html.dark .scenario-book:not([data-theme]) {
 .scenario-book td:first-child { padding-right: 10px; color: var(--ink); }
 .scenario-book td p, .scenario-book th p { margin: 0; }
 
-.scenario-book--inline { background: transparent; font-size: 16px; }
+.scenario-book--inline { background: transparent; font-size: var(--fs, 16px); }
+.scenario-book[data-size="S"] { --fs: 17px; }
+.scenario-book[data-size="L"] { --fs: 22px; }
+.scenario-book[data-size="XL"] { --fs: 25px; }
+.scenario-book--inline[data-size="S"] { --fs: 14px; }
+.scenario-book--inline[data-size="L"] { --fs: 18px; }
+.scenario-book--inline[data-size="XL"] { --fs: 20px; }
 .scenario-book--inline .read, .scenario-book--inline .say { font-size: 17px; }
 
 @media (max-width: 860px) {

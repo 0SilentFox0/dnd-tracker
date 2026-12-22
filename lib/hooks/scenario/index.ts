@@ -5,6 +5,12 @@ export { useGenerateScenarioSummary } from './useGenerateScenarioSummary';
 export { useGraphViewport } from './useGraphViewport';
 export { useMentionSearch } from './useMentionSearch';
 export {
+    READER_SIZES,
+    type ReaderPrefs,
+    type ReaderSize,
+    useReaderPrefs,
+} from './useReaderPrefs';
+export {
     type DraftError,
     type DraftState,
     useScenarioDraft,

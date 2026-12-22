@@ -29,6 +29,7 @@ type Props = {
         collapse: SectionCollapse;
     };
     toc: TocControl;
+    sceneOrder?: number | null;
 };
 
 function SummarySection({
@@ -66,6 +67,7 @@ export function ScenarioPageContent({
     play,
     reading,
     toc,
+    sceneOrder,
 }: Props) {
     const { progress, played, collapse } = reading;
 
@@ -103,6 +105,7 @@ export function ScenarioPageContent({
                     played,
                 }}
                 collapse={collapse}
+                sceneOrder={sceneOrder}
             />
         </ScenarioLayout>
     );

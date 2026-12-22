@@ -12,6 +12,8 @@ import {
     ScenarioBook,
     type TocControl,
 } from '@/components/scenario';
+import { ReaderSettings } from '@/components/scenario/book/ReaderSettings';
+import { SceneBanner } from '@/components/scenario/desk/SceneBanner';
 import { VersionsDialog } from '@/components/scenario/editor/dialogs/VersionsDialog';
 import { ScenarioPageActions } from '@/components/scenario/page/ScenarioPageActions';
 import { ScenarioPageContent } from '@/components/scenario/page/ScenarioPageContent';
@@ -19,15 +21,19 @@ import { ScenarioShowDock } from '@/components/scenario/play/ScenarioShowDock';
 import { useMediaQuery } from '@/lib/hooks/common';
 import {
     useGenerateScenarioSummary,
+    useReaderPrefs,
     useScenarioEditSession,
     useScenarioPage,
     useScenarioPageAi,
+    useScenarioPages,
     useScenarioPlay,
     useSceneNeighbours,
     useSectionCollapse,
     useSectionProgress,
 } from '@/lib/hooks/scenario';
 import { useAppDark } from '@/lib/hooks/theme';
+import { sceneCover } from '@/lib/utils/scenario/cover';
+import { sceneOrderOf } from '@/lib/utils/scenario/numbering';
 import { playedLookup } from '@/lib/utils/scenario/reveal';
 import type { ScenarioPage } from '@/types/scenario';
 
@@ -91,6 +97,8 @@ function ScenarioPageBody({
 }) {
     const t = useTranslations('scenario.pageBody');
 
+    const td = useTranslations('scenarioDesk');
+
     const progress = useSectionProgress(campaignId, page.id);
 
     const summary = useGenerateScenarioSummary(campaignId);
@@ -111,7 +119,11 @@ function ScenarioPageBody({
         openOnArrival();
     }, []);
 
-    const [hideNotes, setHideNotes] = useState(false);
+    const reader = useReaderPrefs();
+
+    const pages = useScenarioPages(campaignId);
+
+    const sceneOrder = pages.data ? sceneOrderOf(pages.data, page.id) : null;
 
     const [theme, setTheme] = useState<'light' | 'dark' | null>(null);
 
@@ -184,15 +196,15 @@ function ScenarioPageBody({
 
     return (
         <ScenarioBook
-            hideNotes={hideNotes && !edit.base}
+            hideNotes={!reader.notes && !edit.base}
             theme={theme}
             withAi={ai.isOpen}
         >
             <ScenarioBar
                 title={page.title}
                 notes={{
-                    hidden: hideNotes,
-                    toggle: () => setHideNotes((v) => !v),
+                    hidden: !reader.notes,
+                    toggle: () => reader.setNotes(!reader.notes),
                 }}
                 toc={tocInline ? undefined : { onOpen: () => setTocOpen(true) }}
                 nav={
@@ -204,6 +216,11 @@ function ScenarioPageBody({
                         : undefined
                 }
                 actions={
+                    <>
+                    <ReaderSettings
+                        dark={dark}
+                        onThemeChange={setTheme}
+                    />
                     <ScenarioPageActions
                         campaignId={campaignId}
                         page={page}
@@ -215,8 +232,19 @@ function ScenarioPageBody({
                             openAi: ai.openPanel,
                         }}
                     />
+                    </>
                 }
                 menu={menu}
+            />
+            <SceneBanner
+                campaignId={campaignId}
+                cover={sceneCover(page.content)}
+                badge={
+                    sceneOrder
+                        ? td('badge.chapter', { scene: sceneOrder, section: 1 })
+                        : ''
+                }
+                title={page.title}
             />
             {edit.base && page.content.sections.length === 0 && (
                 <p className="text-sm text-muted-foreground">
@@ -239,6 +267,7 @@ function ScenarioPageBody({
                     play={playEnabled ? play : undefined}
                     reading={{ progress, played, collapse }}
                     toc={toc}
+                    sceneOrder={sceneOrder}
                 />
             )}
             {playEnabled && (

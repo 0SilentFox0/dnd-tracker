@@ -4,6 +4,7 @@ import { scenarioFontClassName } from './fonts';
 
 import './scenario-book.css';
 import { useAiPanelWidth } from '@/lib/hooks/ai';
+import { useReaderPrefs } from '@/lib/hooks/scenario';
 import { cn } from '@/lib/utils';
 
 export function ScenarioBook({
@@ -21,6 +22,8 @@ export function ScenarioBook({
 }) {
     const { width } = useAiPanelWidth();
 
+    const { size } = useReaderPrefs();
+
     return (
         <div
             style={
@@ -37,6 +40,7 @@ export function ScenarioBook({
                 withAi && 'sb-with-ai'
             )}
             data-theme={theme ?? undefined}
+            data-size={size}
         >
             {children}
         </div>

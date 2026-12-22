@@ -79,3 +79,9 @@ html[data-palette="parchment"] .sd-cap { background: radial-gradient(circle, col
 .sd-secret svg { display: inline; width: 13px; height: 13px; vertical-align: -1px; margin-right: 3px; }
 
 .sd-current { box-shadow: -3px 0 0 var(--sd-gold); }
+
+.sd-banner-wrap { position: relative; }
+.sd-banner-img { object-fit: cover; }
+html[data-palette="parchment"] .sd-banner::before { background: linear-gradient(180deg, rgba(255, 255, 255, .08) 0%, transparent 30%, transparent 55%, var(--sd-fade) 100%); }
+.sd-reader { display: grid; gap: 14px; min-width: 220px; }
+.sd-reader-label { font: 600 12px/1 var(--font-scenario-sans), system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--sd-muted); margin-bottom: 6px; }
