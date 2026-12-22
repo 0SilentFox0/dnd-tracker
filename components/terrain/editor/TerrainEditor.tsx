@@ -117,7 +117,7 @@ export function TerrainEditor({
             mount?.initialTool ??
             (coreTools.includes('material') ? 'material' : (coreTools[0] ?? mount?.extraTools?.[0]?.id)),
         stampTypes: mount?.stampTypes,
-        onMasksChanged: (dirty) => redraw(initialScene, dirty, false),
+        onMasksChanged: (dirty, touched) => redraw(initialScene, dirty, false, false, touched),
         groundOf: (p) => renderer?.groundPoint(p) ?? p,
     });
 

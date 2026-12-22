@@ -1,4 +1,4 @@
-import { type PointerEvent, type ReactNode, type RefObject, useState } from 'react';
+import { type PointerEvent, type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
 
 import { BrushCursor } from './BrushCursor';
 import { ZoomControls } from './ZoomControls';
@@ -25,6 +25,24 @@ interface TerrainCanvasProps {
 
 export function TerrainCanvas({ canvasRef, size, pointer, viewport, overlay, cursor }: TerrainCanvasProps) {
     const [hover, setHover] = useState<{ x: number; y: number } | null>(null);
+
+    const pendingHover = useRef<{ x: number; y: number } | null>(null);
+
+    const hoverFrame = useRef(0);
+
+    // One cursor re-render per frame however many pointer events arrive.
+    const scheduleHover = (p: { x: number; y: number } | null) => {
+        pendingHover.current = p;
+
+        if (hoverFrame.current) return;
+
+        hoverFrame.current = requestAnimationFrame(() => {
+            hoverFrame.current = 0;
+            setHover(pendingHover.current);
+        });
+    };
+
+    useEffect(() => () => cancelAnimationFrame(hoverFrame.current), []);
 
     const { view, cssScale, gestures, spaceHeld } = viewport;
 
@@ -57,10 +75,17 @@ export function TerrainCanvas({ canvasRef, size, pointer, viewport, overlay, cur
                 onPointerMove={(e) => {
                     if (gestures.panMove(e)) return;
 
-                    setHover(localPoint(e));
+                    scheduleHover(localPoint(e));
 
-                    if (e.buttons) pointer.move(viewport.toScenePoint(e));
-                    else pointer.hover(viewport.toScenePoint(e));
+                    if (e.buttons) {
+                        const native = e.nativeEvent;
+
+                        const batch = native.getCoalescedEvents?.() ?? [];
+
+                        for (const c of batch.length > 0 ? batch : [native]) {
+                            pointer.move(viewport.toScenePoint({ clientX: c.clientX, clientY: c.clientY, altKey: e.altKey }));
+                        }
+                    } else pointer.hover(viewport.toScenePoint(e));
                 }}
                 onPointerUp={(e) => {
                     if (!gestures.panEnd(e)) pointer.up(viewport.toScenePoint(e));
@@ -69,7 +94,7 @@ export function TerrainCanvas({ canvasRef, size, pointer, viewport, overlay, cur
                     if (!gestures.panEnd(e)) pointer.up(viewport.toScenePoint(e));
                 }}
                 onPointerLeave={() => {
-                    setHover(null);
+                    scheduleHover(null);
                     pointer.hover(null);
                 }}
             />
