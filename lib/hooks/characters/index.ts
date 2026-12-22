@@ -10,6 +10,7 @@ export { useCharacterEditor } from './useCharacterEditor';
 export { useCharacterForm } from './useCharacterForm';
 export { useCharacterGoals } from './useCharacterGoals';
 export { useCharacterNotes } from './useCharacterNotes';
+export { useCharacterQuiz } from './useCharacterQuiz';
 export { useCharacterRoster } from './useCharacterRoster';
 export {
     useCharacter,
