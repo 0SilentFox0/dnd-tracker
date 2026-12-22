@@ -61,19 +61,3 @@ export function OrnateDivider({ className }: { className?: string }) {
         </div>
     );
 }
-
-export function OrnateSilhouette() {
-    return (
-        <svg
-            aria-hidden
-            viewBox="0 0 200 28"
-            className="world-ornate-silhouette"
-            preserveAspectRatio="xMidYMax meet"
-        >
-            <path
-                d="M0 27L30 14L46 22L62 10L84 24L94 24V12H97V8L100 4L103 8V12H106V24L116 24L138 8L156 22L172 14L200 27Z"
-                fill="currentColor"
-            />
-        </svg>
-    );
-}

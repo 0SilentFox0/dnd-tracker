@@ -18,7 +18,7 @@ import { HudButton } from '@/components/hud';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { MARKER_ICON } from '@/components/world/marker-icons';
 import { PlaceSearchBar } from '@/components/world/nav/PlaceSearchBar';
-import { OrnatePanel, OrnateSilhouette } from '@/components/world/OrnatePanel';
+import { OrnatePanel } from '@/components/world/OrnatePanel';
 import { NO_LAYER_KEY } from '@/lib/constants/world';
 import { toMediaUrl } from '@/lib/utils/common/image-url';
 import type { WorldMapSummary, WorldMarker } from '@/types/world';
@@ -204,7 +204,6 @@ export function WorldJourneyHud({
                 </div>
             </div>
             <div className="world-journey-inline">{rows}</div>
-            <OrnateSilhouette />
             {placesOpen && (
                 <ResponsiveDialog
                     hud

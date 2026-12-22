@@ -15,13 +15,13 @@ export function WorldPanelHeader({
     hideTitle?: boolean;
 }) {
     return (
-        <div className="world-panel-header mb-2 flex items-center gap-3 pb-3 pe-24">
-            <span className="metal-gold metal-fill flex size-14 shrink-0 items-center justify-center rounded-full border border-hud-accent">
+        <div className="world-panel-header flex items-center gap-3 pe-24">
+            <span className="metal-gold metal-fill flex size-12 shrink-0 items-center justify-center rounded-full border border-hud-accent">
                 {badge}
             </span>
             <div className="min-w-0">
                 {hideTitle ? null : (
-                    <h2 className="hud-sc truncate text-lg text-hud-ink">
+                    <h2 className="hud-sc truncate text-hud-ink">
                         {title}
                     </h2>
                 )}
@@ -44,7 +44,7 @@ export function QuietDeleteButton({
         <HudButton
             type="button"
             onClick={onClick}
-            className="mt-6 flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-[#c8504a] bg-[linear-gradient(180deg,#a8322d,#6b1a17)] px-3 text-sm font-medium text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] transition-colors hover:brightness-110"
+            className="mt-2 flex min-h-8 w-full items-center justify-center gap-2 rounded-lg border border-hud-crimson-fg bg-[linear-gradient(180deg,var(--color-hud-crimson),var(--color-hud-crimson-2))] px-3 text-sm font-medium text-hud-crimson-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] transition-colors hover:brightness-110"
         >
             <Trash2 aria-hidden className="size-4" />
             {label}

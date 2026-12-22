@@ -231,7 +231,7 @@ describe('MarkerSettingsTab', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'Видалити карту' }));
 
-        await screen.findByText(/Маркери й картинка карти будуть видалені/);
+        await screen.findByText(/Карту буде видалено з усім вмістом/);
 
         fireEvent.click(
             screen.getAllByRole('button', { name: 'Видалити' }).at(-1)!

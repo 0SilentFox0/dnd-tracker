@@ -1,6 +1,6 @@
 'use client';
 
-import type { CSSProperties, Ref } from 'react';
+import { type CSSProperties, type Ref, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { ChevronRight, Layers } from 'lucide-react';
 
@@ -50,16 +50,24 @@ export function ChildMapList({
     maps,
     onOpen,
     itemClassName,
+    limit,
 }: {
     maps: { id: string; name: string }[];
     onOpen: (id: string) => void;
     itemClassName: string;
+    limit?: number;
 }) {
     const t = useTranslations('world');
 
+    const [expanded, setExpanded] = useState(false);
+
+    const capped = limit !== undefined && maps.length > limit && !expanded;
+
+    const shown = capped ? maps.slice(0, limit) : maps;
+
     return maps.length ? (
         <ul className="space-y-1">
-            {maps.map((m) => (
+            {shown.map((m) => (
                 <li key={m.id}>
                     <HudButton
                         type="button"
@@ -81,6 +89,21 @@ export function ChildMapList({
                     </HudButton>
                 </li>
             ))}
+            {limit !== undefined && maps.length > limit && (
+                <li>
+                    <HudButton
+                        type="button"
+                        className="text-xs text-hud-accent-fg hover:underline"
+                        onClick={() => setExpanded(!expanded)}
+                    >
+                        {expanded
+                            ? t('editor.childrenShowLess')
+                            : t('editor.childrenShowAll', {
+                                  count: maps.length,
+                              })}
+                    </HudButton>
+                </li>
+            )}
         </ul>
     ) : (
         <p className="text-xs text-hud-muted">{t('editor.childrenEmpty')}</p>
