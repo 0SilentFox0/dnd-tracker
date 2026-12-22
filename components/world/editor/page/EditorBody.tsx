@@ -69,7 +69,9 @@ export function EditorBody({
                         {t('editor.closePanel')}
                         <X aria-hidden className="size-4" />
                     </Button>
-                    <div className="world-settings">{parts.panel}</div>
+                    <div className="world-ornate-scroll world-settings">
+                        {parts.panel}
+                    </div>
                 </OrnatePanel>
             ) : null}
             {editor.tools.drawing.tool === 'move' &&

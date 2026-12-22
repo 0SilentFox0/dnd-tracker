@@ -2,7 +2,7 @@
 
 import { useRef } from 'react';
 import { useTranslations } from 'next-intl';
-import { Crosshair, ImageUp, Map as MapIcon } from 'lucide-react';
+import { Crosshair, Dices, ImageUp, Map as MapIcon, Paintbrush } from 'lucide-react';
 
 import {
     QuietDeleteButton,
@@ -172,8 +172,9 @@ function MapForm({ detail }: { detail: WorldMapDetail }) {
                         variant="outline"
                         disabled={host.active}
                         onClick={() => startEntry('paint')}
-                        className="flex-1"
+                        className="flex-1 gap-2"
                     >
+                        <Paintbrush aria-hidden className="size-4" />
                         {tt('paint')}
                     </Button>
                     <Button
@@ -181,8 +182,9 @@ function MapForm({ detail }: { detail: WorldMapDetail }) {
                         variant="outline"
                         disabled={host.active}
                         onClick={() => startEntry('generate')}
-                        className="flex-1"
+                        className="flex-1 gap-2"
                     >
+                        <Dices aria-hidden className="size-4" />
                         {tt('generate')}
                     </Button>
                 </div>
