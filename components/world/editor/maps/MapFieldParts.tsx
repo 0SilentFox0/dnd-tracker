@@ -2,7 +2,7 @@
 
 import type { CSSProperties, Ref } from 'react';
 import { useTranslations } from 'next-intl';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Layers } from 'lucide-react';
 
 import { ICON_OPTIONS } from '../marker-icon-options';
 
@@ -69,7 +69,11 @@ export function ChildMapList({
                             itemClassName
                         )}
                     >
-                        <span className="truncate">{m.name}</span>
+                        <Layers
+                            className="size-4 shrink-0 text-hud-accent-fg"
+                            aria-hidden
+                        />
+                        <span className="min-w-0 flex-1 truncate">{m.name}</span>
                         <ChevronRight
                             className="size-4 shrink-0 text-hud-muted"
                             aria-hidden

@@ -2,9 +2,11 @@
 
 import { type ReactNode, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import Image from 'next/image';
 import {
     ArrowUpLeft,
     ArrowUpRight,
+    Compass,
     Diamond,
     Map as MapIcon,
     MapPin,
@@ -12,12 +14,13 @@ import {
 } from 'lucide-react';
 
 import '@/components/hud/tool/hud-tool.css';
-import { HUD_FRAME_PANEL, HudButton } from '@/components/hud';
+import { HudButton } from '@/components/hud';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { MARKER_ICON } from '@/components/world/marker-icons';
 import { PlaceSearchBar } from '@/components/world/nav/PlaceSearchBar';
+import { OrnatePanel, OrnateSilhouette } from '@/components/world/OrnatePanel';
 import { NO_LAYER_KEY } from '@/lib/constants/world';
-import { cn } from '@/lib/utils';
+import { toMediaUrl } from '@/lib/utils/common/image-url';
 import type { WorldMapSummary, WorldMarker } from '@/types/world';
 
 export function WorldJourneyHud({
@@ -89,10 +92,7 @@ export function WorldJourneyHud({
                 return (
                     <div
                         key={marker.id}
-                        className={cn(
-                            'world-journey-result',
-                            marker.id === places.selectedId && 'hud-frame-lit'
-                        )}
+                        className="world-journey-result"
                         data-current={
                             marker.id === places.selectedId || undefined
                         }
@@ -107,6 +107,22 @@ export function WorldJourneyHud({
                                 actions.pickMarker(marker.id);
                             }}
                         >
+                            <span
+                                aria-hidden
+                                className="world-journey-thumb"
+                                data-empty={!child || undefined}
+                            >
+                                {child && (
+                                    <Image
+                                        src={toMediaUrl(child.imageUrl)}
+                                        alt=""
+                                        fill
+                                        sizes="96px"
+                                        draggable={false}
+                                        className="object-cover"
+                                    />
+                                )}
+                            </span>
                             <span className="world-journey-glyph">
                                 <Icon aria-hidden className="size-4" />
                             </span>
@@ -146,12 +162,16 @@ export function WorldJourneyHud({
     );
 
     return (
-        <nav
+        <OrnatePanel
+            as="nav"
             data-tour="world.places"
-            className={cn('world-journey', HUD_FRAME_PANEL)}
+            className="world-journey"
             aria-label={t('journey.title')}
         >
             <div className="world-journey-header">
+                <span aria-hidden className="world-journey-emblem">
+                    <Compass className="size-6" />
+                </span>
                 <h2 className="world-journey-heading">{t('journey.title')}</h2>
                 <div className="world-journey-sections hud-tool-col-h">
                     <HudButton
@@ -184,6 +204,7 @@ export function WorldJourneyHud({
                 </div>
             </div>
             <div className="world-journey-inline">{rows}</div>
+            <OrnateSilhouette />
             {placesOpen && (
                 <ResponsiveDialog
                     hud
@@ -226,7 +247,7 @@ export function WorldJourneyHud({
                     </div>
                 </ResponsiveDialog>
             )}
-        </nav>
+        </OrnatePanel>
     );
 }
 
