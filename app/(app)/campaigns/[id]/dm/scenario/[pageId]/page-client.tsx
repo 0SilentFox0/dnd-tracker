@@ -20,6 +20,7 @@ import { ScenarioPageContent } from '@/components/scenario/page/ScenarioPageCont
 import { ScenarioShowDock } from '@/components/scenario/play/ScenarioShowDock';
 import { useMediaQuery } from '@/lib/hooks/common';
 import {
+    useActiveSection,
     useGenerateScenarioSummary,
     useReaderPrefs,
     useScenarioEditSession,
@@ -125,6 +126,13 @@ function ScenarioPageBody({
 
     const sceneOrder = pages.data ? sceneOrderOf(pages.data, page.id) : null;
 
+    const sectionIds = useMemo(
+        () => page.content.sections.map((s) => s.id),
+        [page.content.sections]
+    );
+
+    const activeSection = useActiveSection(sectionIds);
+
     const [theme, setTheme] = useState<'light' | 'dark' | null>(null);
 
     const [versionsOpen, setVersionsOpen] = useState(false);
@@ -197,6 +205,7 @@ function ScenarioPageBody({
     return (
         <ScenarioBook
             hideNotes={!reader.notes && !edit.base}
+            editing={!!edit.base}
             theme={theme}
             withAi={ai.isOpen}
         >
@@ -241,10 +250,11 @@ function ScenarioPageBody({
                 cover={sceneCover(page.content)}
                 badge={
                     sceneOrder
-                        ? td('badge.chapter', { scene: sceneOrder, section: 1 })
+                        ? td('badge.chapter', { scene: sceneOrder, section: Math.max(sectionIds.indexOf(activeSection ?? ''), 0) + 1 })
                         : ''
                 }
                 title={page.title}
+                heading={!edit.base}
             />
             {edit.base && page.content.sections.length === 0 && (
                 <p className="text-sm text-muted-foreground">

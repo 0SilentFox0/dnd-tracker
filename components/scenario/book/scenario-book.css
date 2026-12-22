@@ -238,3 +238,10 @@ html.dark .scenario-book:not([data-theme]) {
 .scenario-book--page { background: transparent; }
 .scenario-book--page header.title,
 .scenario-book--page main { background-color: var(--page); }
+
+.scenario-book .sb-sec-edit { flex-wrap: wrap; }
+.scenario-book .sb-sec-title-input { flex: 1 1 14rem; min-width: 0; }
+@media (max-width: 640px) { .scenario-book .sb-sec-title-input { flex-basis: calc(100% - 48px); } }
+.scenario-book.is-editing, .scenario-book.is-editing .sb-content { background: var(--page); }
+.scenario-book .sb-summary { background: var(--margin); border: 1px solid var(--rule); color: var(--ink); }
+.scenario-book--page .sb-toc-list { background: var(--page); border-radius: 10px; padding: 8px; }

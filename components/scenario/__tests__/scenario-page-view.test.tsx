@@ -253,9 +253,7 @@ describe('ScenarioPageView', () => {
             <ScenarioPageView page={page('scene')} campaignId="c" />
         );
 
-        expect(
-            screen.getByRole('heading', { level: 1, name: 'Монастир Світла' })
-        ).toBeTruthy();
+        expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
         expect(screen.getByText('Читати вголос')).toBeTruthy();
         expect(
             container.querySelector('section#sec-s10 h2')?.textContent

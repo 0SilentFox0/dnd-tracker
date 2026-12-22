@@ -85,3 +85,21 @@ html[data-palette="parchment"] .sd-cap { background: radial-gradient(circle, col
 html[data-palette="parchment"] .sd-banner::before { background: linear-gradient(180deg, rgba(255, 255, 255, .08) 0%, transparent 30%, transparent 55%, var(--sd-fade) 100%); }
 .sd-reader { display: grid; gap: 14px; min-width: 220px; }
 .sd-reader-label { font: 600 12px/1 var(--font-scenario-sans), system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--sd-muted); margin-bottom: 6px; }
+
+/* inside the book the palette follows the book's own light/dark theme, not the app palette */
+.scenario-book {
+  --sd-bg: var(--page); --sd-fade: var(--page); --sd-badge-fill: var(--page);
+  --sd-gold: var(--gold); --sd-gold-hi: var(--gold); --sd-ink: var(--ink); --sd-text: var(--ink); --sd-muted: var(--ink-soft);
+  --sd-rust: var(--rust); --sd-blue: var(--night); --sd-verd: var(--verdigris); --sd-shade: var(--shade);
+  --sd-cap-ink: #6b4f12; --sd-label: #6b4f12;
+}
+.scenario-book[data-theme="dark"], html.dark .scenario-book:not([data-theme]) {
+  --sd-gold-hi: #f0cf85; --sd-cap-ink: #f0cf85; --sd-label: var(--gold);
+}
+.scenario-book .sd-cap { color: var(--sd-cap-ink); background: radial-gradient(circle, color-mix(in srgb, var(--gold) 14%, var(--page)), var(--page)); }
+.scenario-book .sd-cap > span { color: var(--sd-cap-ink); }
+.scenario-book .sd-read-label { color: var(--sd-label); }
+.scenario-book .sd-title { text-shadow: none; }
+.scenario-book[data-theme="dark"] .sd-title, html.dark .scenario-book:not([data-theme]) .sd-title { text-shadow: 0 2px 14px rgba(0, 0, 0, .5); }
+.scenario-book .sd-banner::before { background: linear-gradient(180deg, rgba(255, 255, 255, .06) 0%, transparent 30%, transparent 55%, var(--page) 100%); }
+.scenario-book[data-theme="dark"] .sd-banner::before, html.dark .scenario-book:not([data-theme]) .sd-banner::before { background: linear-gradient(180deg, rgba(0, 0, 0, .25) 0%, transparent 30%, transparent 55%, var(--page) 100%); }

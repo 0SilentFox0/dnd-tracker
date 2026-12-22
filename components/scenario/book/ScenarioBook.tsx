@@ -13,12 +13,14 @@ export function ScenarioBook({
     theme = null,
     variant = 'page',
     withAi = false,
+    editing = false,
 }: {
     children: ReactNode;
     hideNotes?: boolean;
     theme?: 'light' | 'dark' | null;
     variant?: 'page' | 'inline';
     withAi?: boolean;
+    editing?: boolean;
 }) {
     const { width } = useAiPanelWidth();
 
@@ -37,7 +39,8 @@ export function ScenarioBook({
                 variant === 'page' && 'scenario-book--page',
                 hideNotes && 'hide-notes',
                 variant === 'inline' && 'scenario-book--inline',
-                withAi && 'sb-with-ai'
+                withAi && 'sb-with-ai',
+                editing && 'is-editing'
             )}
             data-theme={theme ?? undefined}
             data-size={size}

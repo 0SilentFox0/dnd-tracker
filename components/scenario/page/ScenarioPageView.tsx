@@ -74,11 +74,12 @@ export function ScenarioPageView({
 
     return (
         <>
-            <header className="title">
-                <h1>{page.title}</h1>
-                {page.subtitle && <p>{page.subtitle}</p>}
-                <ScenarioLegend legend={page.content.legend} />
-            </header>
+            {(page.subtitle || page.content.legend.length > 0) && (
+                <header className="title">
+                    {page.subtitle && <p>{page.subtitle}</p>}
+                    <ScenarioLegend legend={page.content.legend} />
+                </header>
+            )}
             <main>
                 {page.content.sections.map((s, si) => {
                     const { done, byPlay } = sectionDone(

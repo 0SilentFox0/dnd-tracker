@@ -96,13 +96,12 @@ export function SectionHeaderEditor({
                 value={section.title}
                 maxLength={200}
                 onChange={(e) => actions.onTitle(e.target.value)}
+                className="sb-sec-title-input"
                 style={{
                     font: 'inherit',
                     background: 'transparent',
                     color: 'inherit',
                     border: 0,
-                    flex: 1,
-                    minWidth: 0,
                 }}
             />
             {section.marker ? (

@@ -56,12 +56,14 @@ export function SceneBanner({
     badge,
     title,
     tools,
+    heading = true,
 }: {
     campaignId: string;
     cover: SceneCover;
     badge: string;
     title: ReactNode;
     tools?: ReactNode;
+    heading?: boolean;
 }) {
     const image = useBannerImage(
         campaignId,
@@ -99,7 +101,11 @@ export function SceneBanner({
                         </span>
                     </span>
                 )}
-                <div className="sd-title">{title}</div>
+                {heading ? (
+                    <h1 className="sd-title">{title}</h1>
+                ) : (
+                    <div className="sd-title">{title}</div>
+                )}
             </div>
         </div>
     );

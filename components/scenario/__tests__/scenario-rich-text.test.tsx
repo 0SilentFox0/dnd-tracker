@@ -236,4 +236,32 @@ describe('ScenarioRichText', () => {
             ).toBe('scenario.image.missing');
         });
     });
+
+    it('one lock per contiguous secret run', () => {
+        const m = [{ type: 'secret' }];
+
+        const { container } = render(
+            <ScenarioRichText
+                campaignId="c"
+                doc={{
+                    type: 'doc',
+                    content: [
+                        {
+                            type: 'paragraph',
+                            content: [
+                                { type: 'text', text: 'a ', marks: m },
+                                { type: 'mention', attrs: { label: 'X' }, marks: m },
+                                { type: 'text', text: ' b', marks: m },
+                                { type: 'text', text: ' open' },
+                                { type: 'text', text: ' c', marks: m },
+                            ],
+                        },
+                    ],
+                }}
+            />
+        );
+
+        expect(container.querySelectorAll('.sd-secret')).toHaveLength(4);
+        expect(container.querySelectorAll('.sd-secret svg')).toHaveLength(2);
+    });
 });

@@ -19,6 +19,7 @@ type Ctx = {
     campaignId: string;
     labels?: ScenarioRichTextLabels;
     linkMentions: boolean;
+    secretRun?: boolean;
     missingMediaLabel?: string;
     renderTable?: (rows: ReactNode) => ReactNode;
 };
@@ -30,6 +31,9 @@ const str = (v: unknown) => (typeof v === 'string' ? v : '');
 const calloutKind = (v: unknown): CalloutKind =>
     CALLOUT_KINDS.includes(v as CalloutKind) ? (v as CalloutKind) : 'event';
 
+const hasSecret = (node?: RichNode) =>
+    !!node?.marks?.some((m) => m.type !== 'bold' && m.type !== 'italic');
+
 function withMarks(node: RichNode, inner: ReactNode, ctx: Ctx): ReactNode {
     return (node.marks ?? []).reduce<ReactNode>((acc, mark) => {
         if (mark.type === 'bold') return <strong>{acc}</strong>;
@@ -38,7 +42,7 @@ function withMarks(node: RichNode, inner: ReactNode, ctx: Ctx): ReactNode {
 
         return (
             <span className="sd-secret" title={ctx.labels?.secret}>
-                <Lock aria-hidden />
+                {!ctx.secretRun && <Lock aria-hidden />}
                 {acc}
             </span>
         );
@@ -93,8 +97,17 @@ function ImageBlock({ node, ctx }: { node: RichNode; ctx: Ctx }) {
 }
 
 function children(node: RichNode, ctx: Ctx) {
-    return (node.content ?? []).map((child, i) => (
-        <Fragment key={i}>{renderNode(child, ctx)}</Fragment>
+    const content = node.content ?? [];
+
+    return content.map((child, i) => (
+        <Fragment key={i}>
+            {renderNode(
+                child,
+                hasSecret(child) && hasSecret(content[i - 1])
+                    ? { ...ctx, secretRun: true }
+                    : ctx
+            )}
+        </Fragment>
     ));
 }
 

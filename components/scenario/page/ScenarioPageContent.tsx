@@ -45,7 +45,7 @@ function SummarySection({
         <>
             <OnboardingHint id="dm.summaries" className="mb-3 text-left" />
             <Disclosure
-                className="mb-4 rounded-lg border bg-card/75 p-3"
+                className="sb-summary mb-4 rounded-lg p-3"
                 summary={
                     <span className="text-sm font-medium">{t('title')}</span>
                 }
