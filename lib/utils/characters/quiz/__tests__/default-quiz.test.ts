@@ -1,0 +1,78 @@
+import { describe, expect, it } from 'vitest';
+
+import { buildDefaultQuiz } from '../default-quiz';
+import { missingRequired, visibleQuestions, visibleSteps } from '../steps';
+
+import type { CharacterFormData } from '@/types/characters';
+import type { QuizMode, QuizRole } from '@/types/quiz';
+
+const values = {
+    basicInfo: { name: '', race: '', class: '' },
+} as CharacterFormData;
+
+const ids = (
+    caps: Parameters<typeof buildDefaultQuiz>[0],
+    mode: QuizMode = 'advanced'
+) =>
+    visibleSteps(buildDefaultQuiz(caps), { mode, role: 'dm', values }).flatMap(
+        (s) =>
+            visibleQuestions(s, { mode, role: 'dm', values }).map((x) => x.id)
+    );
+
+describe('buildDefaultQuiz', () => {
+    it('omits race/class without caps, keeps archetype', () => {
+        const list = ids({
+            lineage: false,
+            classes: false,
+            archetype: true,
+            alignments: false,
+        });
+
+        expect(list).not.toContain('race');
+        expect(list).not.toContain('class');
+        expect(list).toContain('archetype');
+    });
+
+    it('has race, class and advanced alignment with all caps', () => {
+        const caps = {
+            lineage: true,
+            classes: true,
+            archetype: true,
+            alignments: true,
+        };
+
+        expect(ids(caps)).toEqual(expect.arrayContaining(['race', 'class', 'alignment']));
+        expect(ids(caps, 'quick')).not.toContain('alignment');
+    });
+
+    it('never yields an empty visible step', () => {
+        const def = buildDefaultQuiz({
+            lineage: false,
+            classes: false,
+            archetype: false,
+            alignments: false,
+        });
+
+        for (const mode of ['quick', 'advanced'] as QuizMode[])
+            for (const role of ['dm', 'player'] as QuizRole[])
+                for (const s of visibleSteps(def, { mode, role, values }))
+                    expect(
+                        visibleQuestions(s, { mode, role, values }).length
+                    ).toBeGreaterThan(0);
+    });
+
+    it('requires name and race/class when present', () => {
+        const def = buildDefaultQuiz({
+            lineage: true,
+            classes: true,
+            archetype: false,
+            alignments: false,
+        });
+
+        expect(
+            missingRequired(def, { mode: 'quick', role: 'dm', values }).map(
+                (m) => m.questionId
+            )
+        ).toEqual(['name', 'race', 'class']);
+    });
+});
