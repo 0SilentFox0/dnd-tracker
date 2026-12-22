@@ -70,6 +70,7 @@ vi.mock('@/components/common/states', () => ({
         children: (p: unknown) => React.ReactNode;
     }) => <>{children(page)}</>,
 }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@/components/scenario', () => ({
     ScenarioBar: ({ actions }: { actions: React.ReactNode }) => (
         <div>{actions}</div>
@@ -77,12 +78,21 @@ vi.mock('@/components/scenario', () => ({
     ScenarioBook: ({ children }: { children: React.ReactNode }) => (
         <div>{children}</div>
     ),
-    ScenarioLayout: ({ children }: { children: React.ReactNode }) => (
+    ScenarioPageView: () => null,
+}));
+vi.mock('@/components/scenario/desk/ScenarioDesk', () => ({
+    ScenarioDesk: ({ children }: { children: React.ReactNode }) => (
         <div>{children}</div>
     ),
-    ScenarioPageView: () => null,
-    ScenarioToc: () => null,
-    tocItems: () => [],
+}));
+vi.mock('@/components/scenario/desk/SceneChapters', () => ({
+    SceneChapters: () => null,
+}));
+vi.mock('@/components/scenario/desk/DeskKeysDialog', () => ({
+    DeskKeysDialog: () => null,
+}));
+vi.mock('@/components/scenario/page/ScenarioPageContent', () => ({
+    ScenarioPageContent: () => null,
 }));
 vi.mock('@/components/scenario/editor/dialogs/VersionsDialog', () => ({
     VersionsDialog: () => null,
@@ -95,6 +105,7 @@ vi.mock('@/components/scenario/book/ReaderSettings', () => ({
 }));
 vi.mock('@/components/scenario/play/ScenarioShowDock', () => ({
     ScenarioShowDock: () => null,
+    hasShowDock: () => false,
 }));
 vi.mock('@/components/ui/dropdown-menu', () => ({
     DropdownMenu: ({ children }: { children: React.ReactNode }) => (
@@ -126,6 +137,7 @@ vi.mock('@/lib/hooks/scenario', async (importOriginal) => ({
         generate: vi.fn(),
     }),
     useScenarioPages: () => ({ data: [] }),
+    useDeskLayout: () => ({ scenesInDrawer: false, contextInDrawer: false }),
     useScenarioPlay: () => ({}),
     useSceneNeighbours: () => ({}),
     useSectionCollapse: () => ({

@@ -3,7 +3,7 @@
 import { type ReactNode, useRef } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { ArrowLeft, ArrowRight, List } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Menu, PanelRight } from 'lucide-react';
 
 import {
     ActionsMenu,
@@ -12,19 +12,17 @@ import {
 import { HudButton } from '@/components/hud';
 import { useCssVarHeight } from '@/lib/hooks/common';
 
-type NavTarget = { href: string; title: string };
-
 type Props = {
-    title: string;
-    notes: { hidden: boolean; toggle: () => void };
-    toc?: { onOpen: () => void };
-    nav?: { prev?: NavTarget; next?: NavTarget };
+    crumbs: { campaignId: string; title: string; onScenes?: () => void };
     actions?: ReactNode;
     menu: ActionsMenuItem[];
+    panel?: { onOpen: () => void };
 };
 
-export function ScenarioBar({ title, notes, toc, nav, actions, menu }: Props) {
+export function ScenarioBar({ crumbs, actions, menu, panel }: Props) {
     const t = useTranslations('scenario.bar');
+
+    const td = useTranslations('scenarioDesk');
 
     const ref = useRef<HTMLDivElement>(null);
 
@@ -32,45 +30,54 @@ export function ScenarioBar({ title, notes, toc, nav, actions, menu }: Props) {
 
     useCssVarHeight(ref, '--app-header-h', 'header');
 
+    const campaignHref = `/campaigns/${crumbs.campaignId}`;
+
     return (
         <div ref={ref} className="sb-bar">
             <div className="sb-bar-in" data-tour="scenario.bar">
-                {nav?.prev && (
+                {crumbs.onScenes && (
+                    <HudButton
+                        type="button"
+                        className="toggle sb-bar-icon"
+                        aria-label={td('scenes.open')}
+                        onClick={crumbs.onScenes}
+                    >
+                        <Menu className="size-4" aria-hidden />
+                    </HudButton>
+                )}
+                <nav className="sb-crumbs" aria-label={td('crumbs.label')}>
                     <Link
-                        className="toggle sb-bar-nav"
-                        href={nav.prev.href}
-                        aria-label={`${t('prevScene')}: ${nav.prev.title}`}
+                        href={campaignHref}
+                        className="sb-crumb-back"
+                        aria-label={td('scenes.back')}
                     >
                         <ArrowLeft className="size-4" aria-hidden />
-                        <span className="sb-bar-nav-label">
-                            {nav.prev.title}
-                        </span>
                     </Link>
-                )}
-                {toc && (
-                    <HudButton
-                        type="button"
-                        className="toggle sb-bar-toc"
-                        aria-label={t('sections')}
-                        onClick={toc.onOpen}
+                    <Link href={campaignHref} className="sb-crumb sb-hide-sm">
+                        {td('crumbs.campaign')}
+                    </Link>
+                    <ChevronRight className="sb-crumb-sep sb-hide-sm" aria-hidden />
+                    <Link
+                        href={`${campaignHref}/dm/scenario`}
+                        className="sb-crumb sb-hide-sm"
                     >
-                        <List className="size-4" />{' '}
-                        <span className="sb-bar-toc-label">
-                            {t('sections')}
-                        </span>
-                    </HudButton>
-                )}
-                <strong>{title}</strong>
+                        {td('crumbs.scenario')}
+                    </Link>
+                    <ChevronRight className="sb-crumb-sep sb-hide-sm" aria-hidden />
+                    <strong aria-current="page">{crumbs.title}</strong>
+                </nav>
                 <div className="sb-bar-btns">
-                    <HudButton
-                        type="button"
-                        className="toggle"
-                        aria-pressed={notes.hidden}
-                        onClick={notes.toggle}
-                    >
-                        {notes.hidden ? t('showNotes') : t('hideNotes')}
-                    </HudButton>
                     {actions}
+                    {panel && (
+                        <HudButton
+                            type="button"
+                            className="toggle sb-bar-icon sb-bar-panel"
+                            aria-label={td('panel.open')}
+                            onClick={panel.onOpen}
+                        >
+                            <PanelRight className="size-4" aria-hidden />
+                        </HudButton>
+                    )}
                     {menu.length > 0 && (
                         <ActionsMenu
                             actions={menu}
@@ -79,18 +86,6 @@ export function ScenarioBar({ title, notes, toc, nav, actions, menu }: Props) {
                         />
                     )}
                 </div>
-                {nav?.next && (
-                    <Link
-                        className="toggle sb-bar-nav"
-                        href={nav.next.href}
-                        aria-label={`${t('nextScene')}: ${nav.next.title}`}
-                    >
-                        <span className="sb-bar-nav-label">
-                            {nav.next.title}
-                        </span>
-                        <ArrowRight className="size-4" aria-hidden />
-                    </Link>
-                )}
             </div>
         </div>
     );

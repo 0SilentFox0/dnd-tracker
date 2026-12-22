@@ -104,4 +104,33 @@ describe('SceneChapters', () => {
         setup('edit');
         expect(screen.getByText('scenes.addSection')).toBeTruthy();
     });
+
+    it('sections nav is labelled and an empty scene still renders it', () => {
+        pages.data = [summary('p2', 'Heist', 2)];
+
+        const empty = {
+            ...current,
+            content: { legend: [], sections: [] },
+        } as ScenarioPage;
+
+        const { container } = render(
+            <SceneChapters campaignId="c1" current={empty} mode="read" onPick={vi.fn()} />
+        );
+
+        expect(container.querySelector('nav')?.getAttribute('aria-label')).toBe('sections.nav');
+        expect(container.querySelectorAll('[data-sec]')).toHaveLength(0);
+    });
+
+    it('done marker has an accessible label and only the active section is current', () => {
+        const { container } = setup();
+
+        expect(screen.getByLabelText('sections.done')).toBeTruthy();
+        expect(container.querySelectorAll('[aria-current="location"]')).toHaveLength(1);
+    });
+
+    it('section links point at their anchors', () => {
+        const { container } = setup();
+
+        expect(container.querySelector('[data-sec="s1"]')?.getAttribute('href')).toBe('#sec-s1');
+    });
 });

@@ -18,15 +18,18 @@ html.dark .scenario-book:not([data-theme]) {
 
 .scenario-book .sb-bar { position: sticky; top: var(--app-header-h, 89px); z-index: 5; background: var(--page); border-bottom: 1px solid var(--rule); }
 .scenario-book .sb-bar-in { max-width: 1460px; margin: 0 auto; padding: 8px 24px; display: flex; gap: 12px; align-items: center; font-family: var(--font-scenario-sans), system-ui, sans-serif; font-size: 15px; }
-.scenario-book .sb-bar strong { font-size: 17px; margin-right: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-scenario-serif), serif; }
+.scenario-book .sb-crumbs { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; white-space: nowrap; overflow: hidden; color: var(--ink-soft); }
+.scenario-book .sb-crumbs a { text-decoration: none; }
+.scenario-book .sb-crumbs a:hover { color: var(--ink); }
+.scenario-book .sb-crumb-back { display: inline-flex; flex: none; }
+.scenario-book .sb-crumb-sep { width: 14px; height: 14px; flex: none; opacity: .6; }
+.scenario-book .sb-bar strong { font-size: 17px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-scenario-serif), serif; font-weight: 700; color: var(--ink); }
+.scenario-book .sb-bar-icon { width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; flex: none; }
 .scenario-book .sb-bar-btns { display: flex; gap: 8px; align-items: center; flex: none; }
-.scenario-book .sb-bar-toc { display: inline-flex; align-items: center; gap: 6px; flex: none; }
-.scenario-book .sb-bar-nav { display: inline-flex; align-items: center; gap: 6px; flex: none; max-width: 180px; text-decoration: none; }
-.scenario-book .sb-bar-nav-label { font-size: 12px; opacity: .75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .scenario-book .sb-bar-more { width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
 .scenario-book .sb-bar .toggle.is-primary { border-color: var(--gold); color: var(--gold); font-weight: 700; }
 @media (max-width: 640px) {
-  .scenario-book .sb-bar strong, .scenario-book .sb-bar-toc-label, .scenario-book .sb-bar-nav-label, .scenario-book .sb-hide-sm { display: none; }
+  .scenario-book .sb-hide-sm { display: none; }
   .scenario-book .sb-bar-btns { margin-left: auto; scrollbar-width: none; }
 }
 .scenario-book .toggle { font: inherit; background: none; border: 1px solid var(--rule); color: var(--ink); border-radius: 4px; padding: 4px 10px; cursor: pointer; transition: border-color .15s ease, color .15s ease, background-color .15s ease; }
@@ -219,19 +222,6 @@ html.dark .scenario-book:not([data-theme]) {
 
 @media (min-width: 1024px) { .scenario-book.sb-with-ai { padding-right: var(--ai-panel-w, 420px); } }
 
-.scenario-book .sb-layout { display: flex; justify-content: center; gap: 32px; max-width: 1460px; margin: 0 auto; }
-.scenario-book .sb-content { flex: 1 1 auto; min-width: 0; max-width: 1180px; }
-.scenario-book .sb-toc { flex: 0 0 220px; position: sticky; top: calc(var(--app-header-h, 89px) + var(--sb-bar-h, 49px) + var(--sb-toolbar-h, 0px) + 16px); align-self: flex-start; max-height: calc(100vh - var(--app-header-h, 89px) - var(--sb-bar-h, 49px) - var(--sb-toolbar-h, 0px) - var(--sb-dock-h, 0px) - var(--app-footer-h, 0px) - 32px); overflow-y: auto; padding: 56px 0 24px 16px; }
-.scenario-book .sb-toc-list { display: flex; flex-direction: column; gap: 2px; font-family: var(--font-scenario-sans), system-ui, sans-serif; font-size: 14px; }
-.scenario-book .sb-toc-list a { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 4px; color: var(--ink-soft); text-decoration: none; border-left: 2px solid transparent; }
-.scenario-book .sb-toc-list a:hover { color: var(--ink); background: var(--margin); }
-.scenario-book .sb-toc-list a.is-active { color: var(--gold); border-left-color: var(--gold); background: var(--tint-gold); }
-.scenario-book .sb-toc-list a[data-done] .sb-toc-title { color: var(--ink-soft); opacity: 0.75; }
-.scenario-book .sb-toc-icon { width: 16px; height: 16px; flex: none; color: var(--gold); }
-.scenario-book .sb-toc-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.scenario-book .sb-toc-done { color: var(--gold); font-weight: 700; }
-.scenario-book.sb-toc-drawer { background: transparent; font-size: 16px; }
-@media print { .scenario-book .sb-toc { display: none; } }
 .scenario-book .sb-sec-edit { display: flex; gap: 12px; align-items: center; margin: 0 0 6px; padding-bottom: 10px; border-bottom: 1px solid var(--rule); }
 .scenario-book .sb-icon-pick { width: 36px; height: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center; color: var(--gold); flex: none; }
 
@@ -242,6 +232,13 @@ html.dark .scenario-book:not([data-theme]) {
 .scenario-book .sb-sec-edit { flex-wrap: wrap; }
 .scenario-book .sb-sec-title-input { flex: 1 1 14rem; min-width: 0; }
 @media (max-width: 640px) { .scenario-book .sb-sec-title-input { flex-basis: calc(100% - 48px); } }
-.scenario-book.is-editing, .scenario-book.is-editing .sb-content { background: var(--page); }
+.scenario-book.is-editing { background: var(--page); }
 .scenario-book .sb-summary { background: var(--margin); border: 1px solid var(--rule); color: var(--ink); }
-.scenario-book--page .sb-toc-list { background: var(--page); border-radius: 10px; padding: 8px; }
+
+.scenario-book .sb-show-dock[data-placement="rail"] { position: static; z-index: auto; backdrop-filter: none; background: linear-gradient(180deg, var(--sd-panel-a), var(--sd-panel-b)); border: 1px solid var(--sd-line); border-radius: 14px; }
+.scenario-book .sb-show-dock[data-placement="rail"] .sb-show-bar { flex-direction: column; align-items: stretch; padding: 10px 12px; }
+.scenario-book .sb-show-dock[data-placement="rail"] .sb-show-now { flex: none; }
+.scenario-book .sb-show-dock[data-placement="rail"] .sb-show-controls { flex-wrap: wrap; justify-content: flex-start; }
+.scenario-book .sb-show-dock[data-placement="rail"] .sb-show-body { padding: 4px 12px 10px; }
+.scenario-book .sb-show-dock[data-placement="rail"] .sb-show-sounds:has([aria-expanded="true"]) > *,
+.scenario-book .sb-show-dock[data-placement="rail"] .sb-show-audio [data-audio-panel="open"] { position: static; max-width: 100%; }

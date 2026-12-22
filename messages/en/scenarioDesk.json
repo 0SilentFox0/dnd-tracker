@@ -28,7 +28,8 @@
     },
     "crumbs": {
         "campaign": "Campaign",
-        "scenario": "Scenario"
+        "scenario": "Scenario",
+        "label": "Breadcrumbs"
     },
     "scenes": {
         "title": "Scenes",
@@ -42,7 +43,9 @@
     },
     "sections": {
         "nav": "Scene sections",
-        "done": "Played"
+        "done": "Played",
+        "prev": "Previous section",
+        "next": "Next section"
     },
     "focus": {
         "on": "Full screen",
@@ -54,5 +57,16 @@
     },
     "sheet": {
         "close": "Close"
+    },
+    "keys": {
+        "title": "Keyboard shortcuts",
+        "sections": "Next / previous section",
+        "scenes": "Next / previous scene",
+        "drawer": "Scenes panel",
+        "panel": "Side panel",
+        "focus": "Full screen",
+        "edit": "Edit",
+        "help": "This cheat-sheet",
+        "nextRow": "Next slide (while playing)"
     }
 }

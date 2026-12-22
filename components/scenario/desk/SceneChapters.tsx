@@ -14,6 +14,7 @@ import { groupIndex } from '@/lib/utils/scenario/index-groups';
 import { sceneOrderOf, sectionNumber } from '@/lib/utils/scenario/numbering';
 import { type PlayedLookup, sectionDone } from '@/lib/utils/scenario/reveal';
 import { sectionIcon } from '@/lib/utils/scenario/section-icon';
+import { scrollToSection } from '@/lib/utils/scenario/section-scroll';
 import type { ScenarioPage } from '@/types/scenario';
 
 type Props = {
@@ -24,14 +25,6 @@ type Props = {
     played?: PlayedLookup;
     onAddSection?: () => void;
 };
-
-const scrollToSection = (id: string) =>
-    requestAnimationFrame(() =>
-        requestAnimationFrame(() => {
-            document.getElementById(`sec-${id}`)?.scrollIntoView?.({ block: 'start' });
-            history.replaceState(null, '', `#sec-${id}`);
-        })
-    );
 
 function Sections({
     current,

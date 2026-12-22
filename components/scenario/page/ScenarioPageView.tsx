@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 import { ScenarioLegend } from '../book/ScenarioLegend';
 import { SectionIcon } from '../chips/SectionIcon';
@@ -10,13 +11,18 @@ import { ScenarioRichText } from './ScenarioRichText';
 
 import { HudButton } from '@/components/hud';
 import { BadgeFrame, StarDivider } from '@/components/scenario/desk/ornaments';
-import type { ScenarioPlay, SectionCollapse } from '@/lib/hooks/scenario';
+import {
+    type ScenarioPlay,
+    type SectionCollapse,
+    useActiveSection,
+} from '@/lib/hooks/scenario';
 import { cn } from '@/lib/utils';
 import { isDocEmpty } from '@/lib/utils/scenario/doc';
 import { sectionNumber } from '@/lib/utils/scenario/numbering';
 import { rowSlideState } from '@/lib/utils/scenario/play';
 import { type PlayedLookup, sectionDone } from '@/lib/utils/scenario/reveal';
 import { sectionIcon } from '@/lib/utils/scenario/section-icon';
+import { scrollToSection } from '@/lib/utils/scenario/section-scroll';
 import type { ScenarioPage } from '@/types/scenario';
 
 type Progress = {
@@ -25,6 +31,48 @@ type Progress = {
     pending: boolean;
     played?: PlayedLookup;
 };
+
+function SectionNav({
+    order,
+    index,
+    ids,
+    onGo,
+}: {
+    order: number | null;
+    index: number;
+    ids: string[];
+    onGo: (id: string) => void;
+}) {
+    const t = useTranslations('scenarioDesk.sections');
+
+    const go = (to: number) => ids[to] && onGo(ids[to]);
+
+    return (
+        <span className="sd-secnav">
+            <HudButton
+                type="button"
+                aria-label={t('prev')}
+                disabled={index <= 0}
+                onClick={() => go(index - 1)}
+            >
+                <ChevronLeft className="size-4" aria-hidden />
+            </HudButton>
+            <span>
+                {order !== null
+                    ? `${sectionNumber(order, index)} / ${sectionNumber(order, ids.length - 1)}`
+                    : `${index + 1} / ${ids.length}`}
+            </span>
+            <HudButton
+                type="button"
+                aria-label={t('next')}
+                disabled={index >= ids.length - 1}
+                onClick={() => go(index + 1)}
+            >
+                <ChevronRight className="size-4" aria-hidden />
+            </HudButton>
+        </span>
+    );
+}
 
 export function ScenarioPageView({
     page,
@@ -48,6 +96,17 @@ export function ScenarioPageView({
     const labels = { readAloud: td('readAloud'), secret: td('secret.hint') };
 
     const isHero = page.kind === 'hero';
+
+    const ids = page.content.sections.map((s) => s.id);
+
+    const active = useActiveSection(ids);
+
+    const activeIndex = Math.max(ids.indexOf(active ?? ''), 0);
+
+    const goTo = (id: string) => {
+        collapse?.expand(id);
+        scrollToSection(id);
+    };
 
     let bindingsId: string | undefined;
 
@@ -166,6 +225,14 @@ export function ScenarioPageView({
                                 </span>
                                 <h2>{s.title}</h2>
                                 <StarDivider />
+                                {si === activeIndex && ids.length > 1 && (
+                                    <SectionNav
+                                        order={sceneOrder}
+                                        index={si}
+                                        ids={ids}
+                                        onGo={goTo}
+                                    />
+                                )}
                                 {!collapsed && playedButton}
                                 {play &&
                                     (s.marker || s.trackId) &&

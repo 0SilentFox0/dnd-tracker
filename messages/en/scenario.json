@@ -32,12 +32,7 @@
     "saveFailed": "Could not save the properties"
   },
   "bar": {
-    "hideNotes": "Hide notes",
-    "more": "More",
-    "nextScene": "Next scene",
-    "prevScene": "Previous scene",
-    "sections": "Sections",
-    "showNotes": "Show notes"
+    "more": "More"
   },
   "battlePicker": {
     "empty": "No battles",
@@ -319,10 +314,6 @@
     "secrets": "Hidden layer (DM only)",
     "unavailable": "An AI key is required: add it in AI settings.",
     "failed": "Could not generate the summary"
-  },
-  "toc": {
-    "played": "played",
-    "sections": "Sections"
   },
   "toolbar": {
     "acquaintance": "Acquaintance",

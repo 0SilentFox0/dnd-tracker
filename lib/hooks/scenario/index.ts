@@ -1,6 +1,11 @@
 export { scenarioKeys } from './keys';
 export { useActiveSection } from './useActiveSection';
 export { useAutoMentionIndex } from './useAutoMentionIndex';
+export {
+    type DeskKeyAction,
+    type DeskKeyHandlers,
+    useDeskKeys,
+} from './useDeskKeys';
 export { useDeskLayout } from './useDeskLayout';
 export { useGenerateScenarioSummary } from './useGenerateScenarioSummary';
 export { useGraphViewport } from './useGraphViewport';

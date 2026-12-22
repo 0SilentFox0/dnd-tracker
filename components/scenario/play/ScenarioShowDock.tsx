@@ -27,28 +27,42 @@ const scrollToRow = (rowId: string) =>
         .getElementById(`row-${rowId}`)
         ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
+export type DockPlacement = 'dock' | 'rail';
+
+export function hasShowDock(content: ScenarioContent, play: ScenarioPlay) {
+    const { show } = play.lookup;
+
+    return (
+        hasPlayBindings(content) ||
+        !!show?.deckId ||
+        !!show?.battle ||
+        !!show?.world
+    );
+}
+
 export function ScenarioShowDock({
     campaignId,
     pageId,
     content,
     play,
+    placement = 'dock',
 }: {
     campaignId: string;
     pageId: string;
     content: ScenarioContent;
     play: ScenarioPlay;
+    placement?: DockPlacement;
 }) {
-    const { show } = play.lookup;
+    if (!hasShowDock(content, play)) return null;
 
-    if (
-        !hasPlayBindings(content) &&
-        !show?.deckId &&
-        !show?.battle &&
-        !show?.world
-    )
-        return null;
-
-    return <DockBody campaignId={campaignId} pageId={pageId} play={play} />;
+    return (
+        <DockBody
+            campaignId={campaignId}
+            pageId={pageId}
+            play={play}
+            placement={placement}
+        />
+    );
 }
 
 function OnScreen({
@@ -113,10 +127,12 @@ function DockBody({
     campaignId,
     pageId,
     play,
+    placement,
 }: {
     campaignId: string;
     pageId: string;
     play: ScenarioPlay;
+    placement: DockPlacement;
 }) {
     const t = useTranslations('scenario.dock');
 
@@ -143,8 +159,15 @@ function DockBody({
 
     const dockRef = useRef<HTMLDivElement>(null);
 
-    useCssVarHeight(dockRef, '--sb-dock-h');
-    useCssVarHeight(dockRef, '--app-footer-h', 'footer');
+    // the rail variant is not pinned to the bottom, so it must not publish the footer offset
+    const pinnedRef = useRef<HTMLDivElement>(null);
+
+    useCssVarHeight(placement === 'dock' ? dockRef : pinnedRef, '--sb-dock-h');
+    useCssVarHeight(
+        placement === 'dock' ? dockRef : pinnedRef,
+        '--app-footer-h',
+        'footer'
+    );
 
     useShowKeys(play.control, { KeyN: nextRow });
 
@@ -153,6 +176,7 @@ function DockBody({
             <div
                 ref={dockRef}
                 className="sb-show-dock"
+                data-placement={placement}
                 data-tour="scenario.dock"
             >
                 <div className="sb-show-bar sans">

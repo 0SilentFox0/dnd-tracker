@@ -103,7 +103,6 @@ const apply = () => {
     return fn(page().content);
 };
 
-const toc = { inline: true, drawer: { open: false, onOpenChange: vi.fn() } };
 
 describe('ScenarioEditor', () => {
     it('«Тегнути збіги» перетворює назви на сторінці на згадки', async () => {
@@ -115,7 +114,6 @@ describe('ScenarioEditor', () => {
                 campaignId="c"
                 page={page()}
                 onExit={vi.fn()}
-                toc={toc}
             />
         );
         fireEvent.click(screen.getByRole('button', { name: 'Тегнути збіги' }));
@@ -136,7 +134,6 @@ describe('ScenarioEditor', () => {
                 campaignId="c"
                 page={page()}
                 onExit={vi.fn()}
-                toc={toc}
             />
         );
 
@@ -151,7 +148,6 @@ describe('ScenarioEditor', () => {
                 campaignId="c"
                 page={page()}
                 onExit={vi.fn()}
-                toc={toc}
             />
         );
 
@@ -166,7 +162,6 @@ describe('ScenarioEditor', () => {
                 campaignId="c"
                 page={page()}
                 onExit={vi.fn()}
-                toc={toc}
             />
         );
 
@@ -188,7 +183,6 @@ describe('ScenarioEditor', () => {
                 campaignId="c"
                 page={page()}
                 onExit={vi.fn()}
-                toc={toc}
             />
         );
 
@@ -205,7 +199,6 @@ describe('ScenarioEditor', () => {
                 campaignId="c"
                 page={page('hero')}
                 onExit={vi.fn()}
-                toc={toc}
             />
         );
         expect(
@@ -221,7 +214,6 @@ describe('ScenarioEditor', () => {
                 campaignId="c"
                 page={page()}
                 onExit={onExit}
-                toc={toc}
             />
         );
         fireEvent.click(screen.getByRole('button', { name: 'Готово' }));
@@ -238,7 +230,6 @@ describe('ScenarioEditor', () => {
                 campaignId="c"
                 page={page()}
                 onExit={onExit}
-                toc={toc}
             />
         );
         fireEvent.click(screen.getByRole('button', { name: 'Готово' }));
@@ -256,7 +247,6 @@ describe('ScenarioEditor', () => {
                 campaignId="c"
                 page={page()}
                 onExit={onExit}
-                toc={toc}
             />
         );
         fireEvent.click(screen.getByRole('button', { name: 'Готово' }));
@@ -272,7 +262,6 @@ describe('ScenarioEditor: знайомство', () => {
                 campaignId="c"
                 page={page()}
                 onExit={vi.fn()}
-                toc={toc}
             />
         );
 

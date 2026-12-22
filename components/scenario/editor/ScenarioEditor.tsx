@@ -24,13 +24,7 @@ import { ScenarioEditorSection } from './rows/ScenarioEditorSection';
 
 import { ToastHost } from '@/components/common/shell/ToastHost';
 import { HudButton } from '@/components/hud';
-import { ScenarioLayout } from '@/components/scenario/book/ScenarioLayout';
 import { ScenarioLegend } from '@/components/scenario/book/ScenarioLegend';
-import {
-    ScenarioToc,
-    type TocControl,
-    tocItems,
-} from '@/components/scenario/book/ScenarioToc';
 import { useConfirm, useCssVarHeight, useToasts } from '@/lib/hooks/common';
 import {
     useAutoMentionIndex,
@@ -63,7 +57,6 @@ export function ScenarioEditor({
     onExit,
     toolbarActions,
     onDraftReady,
-    toc,
 }: {
     campaignId: string;
     page: ScenarioPage;
@@ -73,7 +66,6 @@ export function ScenarioEditor({
         flush: () => Promise<boolean>;
         hasUnsavedChanges?: () => boolean;
     }) => void;
-    toc: TocControl;
 }) {
     const t = useTranslations('scenario.editor');
 
@@ -267,16 +259,7 @@ export function ScenarioEditor({
                     {toolbarActions}
                 </div>
             </div>
-            <ScenarioLayout
-                toc={
-                    <ScenarioToc
-                        items={tocItems(draft.content.sections, isHero)}
-                        {...toc}
-                    />
-                }
-            >
-                <header className="title">
-                    <h1>{live.title}</h1>
+            <header className="title">
                     {live.subtitle && <p>{live.subtitle}</p>}
                     <ScenarioLegend legend={draft.content.legend} />
                 </header>
@@ -307,7 +290,6 @@ export function ScenarioEditor({
                         {t('addSection')}
                     </HudButton>
                 </main>
-            </ScenarioLayout>
             {acquaintance && (
                 <AcquaintanceDialog
                     campaignId={campaignId}

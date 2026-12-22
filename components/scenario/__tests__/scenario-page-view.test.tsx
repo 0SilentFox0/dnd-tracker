@@ -91,6 +91,48 @@ describe('ScenarioPageView', () => {
         expect(c.expand).toHaveBeenCalledWith('s10');
     });
 
+    it('section nav sits in the active section head with a number and prev/next', () => {
+        const pg = page('scene');
+
+        pg.content.sections.push({
+            id: 's11',
+            title: '1.1 Далі',
+            played: false,
+            rows: [{ id: 'r2', story: p('Наступне'), notes: p('') }],
+        });
+
+        const c = collapse({ isExpanded: () => true });
+
+        const { container } = render(
+            <ScenarioPageView page={pg} campaignId="c" sceneOrder={5} collapse={c} />
+        );
+
+        const nav = container.querySelectorAll('.sd-secnav');
+
+        expect(nav).toHaveLength(1);
+        // happy-dom has no layout, so every section sits above the line and the last one is active
+        expect(nav[0].textContent).toContain('5.2 / 5.2');
+        expect(
+            (
+                screen.getByRole('button', {
+                    name: 'Наступний розділ',
+                }) as HTMLButtonElement
+            ).disabled
+        ).toBe(true);
+        fireEvent.click(
+            screen.getByRole('button', { name: 'Попередній розділ' })
+        );
+        expect(c.expand).toHaveBeenCalledWith('s10');
+    });
+
+    it('a single section has no section nav', () => {
+        const { container } = render(
+            <ScenarioPageView page={page('scene')} campaignId="c" sceneOrder={1} />
+        );
+
+        expect(container.querySelector('.sd-secnav')).toBeNull();
+    });
+
     it('розгорнутий через collapse зіграний розділ показує рядки', () => {
         const pg = page('scene');
 

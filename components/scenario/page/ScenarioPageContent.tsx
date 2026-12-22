@@ -3,20 +3,14 @@
 import { useTranslations } from 'next-intl';
 
 import { OnboardingHint } from '@/components/onboarding/OnboardingHint';
-import {
-    ScenarioLayout,
-    ScenarioPageView,
-    ScenarioSummaryPanel,
-    ScenarioToc,
-    type TocControl,
-    tocItems,
-} from '@/components/scenario';
+import { ScenarioPageView, ScenarioSummaryPanel } from '@/components/scenario';
 import { Disclosure } from '@/components/ui/disclosure';
 import type {
     ScenarioPlay,
     SectionCollapse,
     useSectionProgress,
 } from '@/lib/hooks/scenario';
+import type { PlayedLookup } from '@/lib/utils/scenario/reveal';
 import type { ScenarioPage } from '@/types/scenario';
 
 type Props = {
@@ -25,10 +19,9 @@ type Props = {
     play: ScenarioPlay | undefined;
     reading: {
         progress: ReturnType<typeof useSectionProgress>;
-        played: Parameters<typeof tocItems>[2];
+        played?: PlayedLookup;
         collapse: SectionCollapse;
     };
-    toc: TocControl;
     sceneOrder?: number | null;
 };
 
@@ -66,25 +59,12 @@ export function ScenarioPageContent({
     page,
     play,
     reading,
-    toc,
     sceneOrder,
 }: Props) {
     const { progress, played, collapse } = reading;
 
     return (
-        <ScenarioLayout
-            toc={
-                <ScenarioToc
-                    items={tocItems(
-                        page.content.sections,
-                        page.kind === 'hero',
-                        played
-                    )}
-                    {...toc}
-                    onPick={collapse.expand}
-                />
-            }
-        >
+        <>
             {page.kind === 'scene' && (
                 <SummarySection campaignId={campaignId} pageId={page.id} />
             )}
@@ -107,6 +87,6 @@ export function ScenarioPageContent({
                 collapse={collapse}
                 sceneOrder={sceneOrder}
             />
-        </ScenarioLayout>
+        </>
     );
 }

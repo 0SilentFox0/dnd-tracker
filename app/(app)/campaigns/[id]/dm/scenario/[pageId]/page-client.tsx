@@ -2,25 +2,38 @@
 
 import { useEffect, useEffectEvent, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { BookOpen, ChevronsUpDown, History, Moon, Sun } from 'lucide-react';
+import {
+    BookOpen,
+    ChevronsUpDown,
+    History,
+    Maximize2,
+    Minimize2,
+    Moon,
+    Sun,
+} from 'lucide-react';
 
 import type { ActionsMenuItem } from '@/components/common/entity/ActionsMenu';
 import { LoadingState, QueryState } from '@/components/common/states';
-import {
-    ScenarioBar,
-    ScenarioBook,
-    type TocControl,
-} from '@/components/scenario';
+import { HudButton } from '@/components/hud';
+import { ScenarioBar, ScenarioBook } from '@/components/scenario';
 import { ReaderSettings } from '@/components/scenario/book/ReaderSettings';
+import { DeskKeysDialog } from '@/components/scenario/desk/DeskKeysDialog';
+import { ScenarioDesk } from '@/components/scenario/desk/ScenarioDesk';
 import { SceneBanner } from '@/components/scenario/desk/SceneBanner';
+import { SceneChapters } from '@/components/scenario/desk/SceneChapters';
 import { VersionsDialog } from '@/components/scenario/editor/dialogs/VersionsDialog';
 import { ScenarioPageActions } from '@/components/scenario/page/ScenarioPageActions';
 import { ScenarioPageContent } from '@/components/scenario/page/ScenarioPageContent';
-import { ScenarioShowDock } from '@/components/scenario/play/ScenarioShowDock';
-import { useMediaQuery } from '@/lib/hooks/common';
+import {
+    hasShowDock,
+    ScenarioShowDock,
+} from '@/components/scenario/play/ScenarioShowDock';
 import {
     useActiveSection,
+    useDeskKeys,
+    useDeskLayout,
     useGenerateScenarioSummary,
     useReaderPrefs,
     useScenarioEditSession,
@@ -36,6 +49,7 @@ import { useAppDark } from '@/lib/hooks/theme';
 import { sceneCover } from '@/lib/utils/scenario/cover';
 import { sceneOrderOf } from '@/lib/utils/scenario/numbering';
 import { playedLookup } from '@/lib/utils/scenario/reveal';
+import { scrollToSection } from '@/lib/utils/scenario/section-scroll';
 import type { ScenarioPage } from '@/types/scenario';
 
 const ScenarioAiPanel = dynamic(
@@ -137,7 +151,17 @@ function ScenarioPageBody({
 
     const [versionsOpen, setVersionsOpen] = useState(false);
 
-    const [tocOpen, setTocOpen] = useState(false);
+    const [focus, setFocus] = useState(false);
+
+    const [scenesOpen, setScenesOpen] = useState(false);
+
+    const [contextOpen, setContextOpen] = useState(false);
+
+    const [keysOpen, setKeysOpen] = useState(false);
+
+    const router = useRouter();
+
+    const layout = useDeskLayout();
 
     const playEnabled = page.kind === 'scene' && !edit.base;
 
@@ -149,35 +173,46 @@ function ScenarioPageBody({
         edit,
     });
 
-    const wide = useMediaQuery('(min-width: 1200px)');
-
-    const tocInline = wide && !ai.isOpen;
-
-    const toc: TocControl = {
-        inline: tocInline,
-        drawer: { open: tocOpen, onOpenChange: setTocOpen },
-    };
-
     const played = useMemo(() => playedLookup(playedPages), [playedPages]);
 
     const appDark = useAppDark();
 
     const dark = theme ? theme === 'dark' : appDark;
 
-    const sceneLink = (p?: { id: string; title: string }) =>
-        p
-            ? {
-                  href: `/campaigns/${campaignId}/dm/scenario/${p.id}`,
-                  title: p.title,
-              }
-            : undefined;
+    const goScene = (p?: { id: string }) => {
+        if (p && page.kind === 'scene' && !edit.base)
+            router.push(`/campaigns/${campaignId}/dm/scenario/${p.id}`);
+    };
+
+    const goSection = (delta: number) => {
+        const id =
+            sectionIds[Math.max(sectionIds.indexOf(activeSection ?? ''), 0) + delta];
+
+        if (!id) return;
+
+        collapse.expand(id);
+        scrollToSection(id);
+    };
+
+    const showContext =
+        playEnabled && !ai.isOpen && hasShowDock(page.content, play);
+
+    useDeskKeys({
+        nextSection: edit.base ? undefined : () => goSection(1),
+        prevSection: edit.base ? undefined : () => goSection(-1),
+        nextScene: () => goScene(neighbours.next),
+        prevScene: () => goScene(neighbours.prev),
+        scenes: layout.scenesInDrawer ? () => setScenesOpen((o) => !o) : undefined,
+        panel:
+            layout.contextInDrawer && showContext
+                ? () => setContextOpen((o) => !o)
+                : undefined,
+        focus: () => setFocus((f) => !f),
+        edit: edit.base ? undefined : () => edit.start(page),
+        help: () => setKeysOpen(true),
+    });
 
     const menu: ActionsMenuItem[] = [
-        {
-            label: dark ? t('lightTheme') : t('darkTheme'),
-            icon: dark ? Sun : Moon,
-            onSelect: () => setTheme(dark ? 'light' : 'dark'),
-        },
         ...(edit.base
             ? []
             : [
@@ -202,6 +237,39 @@ function ScenarioPageBody({
         },
     ];
 
+    const tools = (
+        <>
+            {!edit.base && (
+                <ReaderSettings dark={dark} onThemeChange={setTheme} />
+            )}
+            <HudButton
+                type="button"
+                className="toggle"
+                aria-label={dark ? t('lightTheme') : t('darkTheme')}
+                onClick={() => setTheme(dark ? 'light' : 'dark')}
+            >
+                {dark ? (
+                    <Sun className="size-4" aria-hidden />
+                ) : (
+                    <Moon className="size-4" aria-hidden />
+                )}
+            </HudButton>
+            <HudButton
+                type="button"
+                className="toggle"
+                aria-label={td('focus.on')}
+                aria-pressed={focus}
+                onClick={() => setFocus(!focus)}
+            >
+                {focus ? (
+                    <Minimize2 className="size-4" aria-hidden />
+                ) : (
+                    <Maximize2 className="size-4" aria-hidden />
+                )}
+            </HudButton>
+        </>
+    );
+
     return (
         <ScenarioBook
             hideNotes={!reader.notes && !edit.base}
@@ -210,26 +278,19 @@ function ScenarioPageBody({
             withAi={ai.isOpen}
         >
             <ScenarioBar
-                title={page.title}
-                notes={{
-                    hidden: !reader.notes,
-                    toggle: () => reader.setNotes(!reader.notes),
+                crumbs={{
+                    campaignId,
+                    title: page.title,
+                    onScenes: layout.scenesInDrawer
+                        ? () => setScenesOpen(true)
+                        : undefined,
                 }}
-                toc={tocInline ? undefined : { onOpen: () => setTocOpen(true) }}
-                nav={
-                    page.kind === 'scene' && !edit.base
-                        ? {
-                              prev: sceneLink(neighbours.prev),
-                              next: sceneLink(neighbours.next),
-                          }
+                panel={
+                    layout.contextInDrawer && showContext
+                        ? { onOpen: () => setContextOpen(true) }
                         : undefined
                 }
                 actions={
-                    <>
-                    <ReaderSettings
-                        dark={dark}
-                        onThemeChange={setTheme}
-                    />
                     <ScenarioPageActions
                         campaignId={campaignId}
                         page={page}
@@ -241,53 +302,82 @@ function ScenarioPageBody({
                             openAi: ai.openPanel,
                         }}
                     />
-                    </>
                 }
                 menu={menu}
             />
-            <SceneBanner
-                campaignId={campaignId}
-                cover={sceneCover(page.content)}
-                badge={
-                    sceneOrder
-                        ? td('badge.chapter', { scene: sceneOrder, section: Math.max(sectionIds.indexOf(activeSection ?? ''), 0) + 1 })
-                        : ''
-                }
-                title={page.title}
-                heading={!edit.base}
-            />
-            {edit.base && page.content.sections.length === 0 && (
-                <p className="text-sm text-muted-foreground">
-                    {t('emptyEditorHint')}
-                </p>
-            )}
-            {edit.base ? (
-                <ScenarioEditor
-                    key={edit.base.version}
+            <ScenarioDesk
+                focus={focus}
+                scenesOpen={scenesOpen}
+                onScenesOpenChange={setScenesOpen}
+                contextOpen={contextOpen}
+                onContextOpenChange={setContextOpen}
+                zones={{
+                    scenes: (
+                        <SceneChapters
+                            campaignId={campaignId}
+                            current={page}
+                            mode={edit.base ? 'edit' : 'read'}
+                            played={played}
+                            onPick={(id) => {
+                                collapse.expand(id);
+                                setScenesOpen(false);
+                            }}
+                        />
+                    ),
+                    context: showContext ? (
+                        <ScenarioShowDock
+                            campaignId={campaignId}
+                            pageId={page.id}
+                            content={page.content}
+                            play={play}
+                            placement="rail"
+                        />
+                    ) : undefined,
+                }}
+            >
+                <SceneBanner
                     campaignId={campaignId}
-                    page={edit.base}
-                    onExit={edit.stop}
-                    onDraftReady={edit.onDraftReady}
-                    toc={toc}
+                    cover={sceneCover(page.content)}
+                    badge={
+                        sceneOrder
+                            ? td('badge.chapter', {
+                                  scene: sceneOrder,
+                                  section:
+                                      Math.max(
+                                          sectionIds.indexOf(activeSection ?? ''),
+                                          0
+                                      ) + 1,
+                              })
+                            : ''
+                    }
+                    title={page.title}
+                    heading={!edit.base}
+                    tools={tools}
                 />
-            ) : (
-                <ScenarioPageContent
-                    campaignId={campaignId}
-                    page={page}
-                    play={playEnabled ? play : undefined}
-                    reading={{ progress, played, collapse }}
-                    toc={toc}
-                    sceneOrder={sceneOrder}
-                />
-            )}
-            {playEnabled && (
-                <ScenarioShowDock
-                    campaignId={campaignId}
-                    pageId={page.id}
-                    content={page.content}
-                    play={play}
-                />
-            )}
+                {edit.base && page.content.sections.length === 0 && (
+                    <p className="px-11 text-sm text-muted-foreground">
+                        {t('emptyEditorHint')}
+                    </p>
+                )}
+                {edit.base ? (
+                    <ScenarioEditor
+                        key={edit.base.version}
+                        campaignId={campaignId}
+                        page={edit.base}
+                        onExit={edit.stop}
+                        onDraftReady={edit.onDraftReady}
+                    />
+                ) : (
+                    <ScenarioPageContent
+                        campaignId={campaignId}
+                        page={page}
+                        play={playEnabled ? play : undefined}
+                        reading={{ progress, played, collapse }}
+                        sceneOrder={sceneOrder}
+                    />
+                )}
+            </ScenarioDesk>
+            <DeskKeysDialog open={keysOpen} onOpenChange={setKeysOpen} />
             {ai.isOpen && (
                 <ScenarioAiPanel
                     campaignId={campaignId}

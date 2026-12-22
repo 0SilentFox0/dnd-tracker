@@ -12,67 +12,51 @@ afterEach(cleanup);
 enableRealIntl();
 
 describe('ScenarioBar', () => {
-    it('назва, перемикач нотаток, дії, «☰ Розділи» лише коли передано toc', () => {
-        const toggle = vi.fn();
-
-        const onOpen = vi.fn();
-
-        const { rerender } = render(
+    it('crumbs: back arrow, campaign and scenario links, bold current title', () => {
+        render(
             <ScenarioBar
-                title="Викрадення"
-                notes={{ hidden: false, toggle }}
+                crumbs={{ campaignId: 'c1', title: 'Викрадення' }}
                 actions={<button type="button">Редагувати</button>}
                 menu={[{ label: 'Версії', icon: History, onSelect: vi.fn() }]}
             />
         );
 
-        expect(screen.getByText('Викрадення')).toBeTruthy();
-        expect(screen.queryByRole('button', { name: /Розділи/ })).toBeNull();
-        fireEvent.click(
-            screen.getByRole('button', { name: 'Сховати нотатки' })
-        );
-        expect(toggle).toHaveBeenCalled();
+        const hrefs = screen
+            .getAllByRole('link')
+            .map((a) => a.getAttribute('href'));
+
+        expect(hrefs).toContain('/campaigns/c1');
+        expect(hrefs).toContain('/campaigns/c1/dm/scenario');
+        expect(
+            screen.getByText('Викрадення').getAttribute('aria-current')
+        ).toBe('page');
         expect(screen.getByRole('button', { name: 'Редагувати' })).toBeTruthy();
         expect(screen.getByRole('button', { name: 'Версії' })).toBeTruthy();
-        expect(screen.queryByRole('button', { name: 'Ще' })).toBeNull();
+    });
+
+    it('burger and panel buttons appear only when their handlers are passed', () => {
+        const onScenes = vi.fn();
+
+        const onOpen = vi.fn();
+
+        const { rerender } = render(
+            <ScenarioBar crumbs={{ campaignId: 'c1', title: 'Б' }} menu={[]} />
+        );
+
+        expect(screen.queryByRole('button', { name: 'Сцени' })).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Відкрити панель' })).toBeNull();
 
         rerender(
             <ScenarioBar
-                title="Викрадення"
-                notes={{ hidden: true, toggle }}
-                toc={{ onOpen }}
+                crumbs={{ campaignId: 'c1', title: 'Б', onScenes }}
+                panel={{ onOpen }}
                 menu={[]}
             />
         );
-        fireEvent.click(screen.getByRole('button', { name: /Розділи/ }));
+        fireEvent.click(screen.getByRole('button', { name: 'Сцени' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Відкрити панель' }));
+
+        expect(onScenes).toHaveBeenCalled();
         expect(onOpen).toHaveBeenCalled();
-        expect(
-            screen.getByRole('button', { name: 'Показати нотатки' })
-        ).toBeTruthy();
-    });
-
-    it('стрілки на попередню/наступну сцену з підписом', () => {
-        render(
-            <ScenarioBar
-                title="Б"
-                notes={{ hidden: false, toggle: vi.fn() }}
-                nav={{
-                    prev: { href: '/a', title: 'А' },
-                    next: { href: '/c', title: 'В' },
-                }}
-                menu={[]}
-            />
-        );
-
-        expect(
-            screen
-                .getByRole('link', { name: /Попередня сцена: А/ })
-                .getAttribute('href')
-        ).toBe('/a');
-        expect(
-            screen
-                .getByRole('link', { name: /Наступна сцена: В/ })
-                .getAttribute('href')
-        ).toBe('/c');
     });
 });

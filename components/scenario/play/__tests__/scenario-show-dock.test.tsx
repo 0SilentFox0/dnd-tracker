@@ -99,6 +99,39 @@ describe('ScenarioShowDock', () => {
         expect(container.firstChild).toBeNull();
     });
 
+    it('placement defaults to the pinned dock; rail renders inline with the same content', () => {
+        const { container, unmount } = render(
+            <ScenarioShowDock
+                campaignId="c"
+                pageId="pg"
+                content={bound}
+                play={play(null)}
+            />
+        );
+
+        expect(
+            container.querySelector('.sb-show-dock')?.getAttribute('data-placement')
+        ).toBe('dock');
+        unmount();
+
+        const rail = render(
+            <ScenarioShowDock
+                campaignId="c"
+                pageId="pg"
+                content={bound}
+                play={play(null)}
+                placement="rail"
+            />
+        );
+
+        expect(
+            rail.container
+                .querySelector('.sb-show-dock')
+                ?.getAttribute('data-placement')
+        ).toBe('rail');
+        expect(screen.getByText('Показ не запущено')).toBeTruthy();
+    });
+
     it("рендериться при прив'язці або запущеному показі", () => {
         const { unmount } = render(
             <ScenarioShowDock

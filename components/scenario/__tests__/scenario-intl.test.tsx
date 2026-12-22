@@ -30,9 +30,11 @@ describe('scenario en', () => {
         await renderWithIntl(
             <>
                 <ScenarioBar
-                    title="Book"
-                    notes={{ hidden: false, toggle: vi.fn() }}
-                    toc={{ onOpen: vi.fn() }}
+                    crumbs={{
+                        campaignId: 'c',
+                        title: 'Book',
+                        onScenes: vi.fn(),
+                    }}
                     menu={[]}
                 />
                 <ScenarioIndex
@@ -44,11 +46,11 @@ describe('scenario en', () => {
                     onMove={vi.fn()}
                 />
             </>,
-            { locale: 'en', namespaces: ['common', 'validation', 'scenario'] }
+            { locale: 'en', namespaces: ['common', 'validation', 'scenario', 'scenarioDesk'] }
         );
 
         expect(
-            screen.getByRole('button', { name: 'Hide notes' })
+            screen.getByRole('button', { name: 'Scenes' })
         ).toBeInTheDocument();
         expect(screen.getByText('No arc')).toBeInTheDocument();
         expect(screen.getByText('Ready')).toBeInTheDocument();

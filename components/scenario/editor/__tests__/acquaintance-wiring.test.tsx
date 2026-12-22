@@ -72,7 +72,6 @@ const page = (kind: ScenarioPage['kind']): ScenarioPage => ({
     },
 });
 
-const toc = { inline: true, drawer: { open: false, onOpenChange: vi.fn() } };
 
 describe('ScenarioEditor wires the acquaintance tool', () => {
     it('gives the toolbar a handler on scene pages', () => {
@@ -81,7 +80,6 @@ describe('ScenarioEditor wires the acquaintance tool', () => {
                 campaignId="c"
                 page={page('scene')}
                 onExit={vi.fn()}
-                toc={toc}
             />
         );
 
@@ -94,7 +92,6 @@ describe('ScenarioEditor wires the acquaintance tool', () => {
                 campaignId="c"
                 page={page('hero')}
                 onExit={vi.fn()}
-                toc={toc}
             />
         );
 
