@@ -21,6 +21,7 @@ import type battleWizards from './messages/uk/battleWizards.json';
 import type billing from './messages/uk/billing.json';
 import type call from './messages/uk/call.json';
 import type campaigns from './messages/uk/campaigns.json';
+import type characterQuiz from './messages/uk/characterQuiz.json';
 import type characterProfile from './messages/uk/characterProfile.json';
 import type characters from './messages/uk/characters.json';
 import type choices from './messages/uk/choices.json';
@@ -125,6 +126,7 @@ declare module 'next-intl' {
             terrain: typeof terrain;
             worldLocation: typeof worldLocation;
             richPage: typeof richPage;
+            characterQuiz: typeof characterQuiz;
             diceStyle: typeof diceStyle;
             // <systems:generated>
             battleD20: typeof import('./messages/uk/battleD20.json');

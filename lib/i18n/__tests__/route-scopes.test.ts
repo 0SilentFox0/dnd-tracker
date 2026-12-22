@@ -72,6 +72,11 @@ const ROUTE_SCOPE_UNUSED_ALLOWED: {
     reason: string;
 }[] = [
     {
+        route: '[id]/dm/characters/new',
+        ns: ['characterQuiz'],
+        reason: 'the quiz UI that reads it lands in a later task of the character-quiz plan',
+    },
+    {
         route: '[id]/dm/sessions/[sessionId]',
         ns: ['rest'],
         reason: 'the summary renders stored rest log keys through the root translator',

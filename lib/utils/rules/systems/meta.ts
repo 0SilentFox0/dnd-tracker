@@ -43,6 +43,7 @@ export type PackKey =
     | 'showEditor'
     | 'worldLocation'
     | 'richPage'
+    | 'characterQuiz'
     | 'battle'
     | 'battlePlan'
     | 'ai'

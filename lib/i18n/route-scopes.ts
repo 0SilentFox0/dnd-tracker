@@ -83,6 +83,7 @@ export const PACKS = {
     showEditor: ['showEditor'],
     worldLocation: ['worldLocation'],
     richPage: ['richPage'],
+    characterQuiz: ['characterQuiz'],
     battle: [...BATTLE_NAMESPACES, 'maps', 'tileLabels', 'music'],
     battlePlan: [...BATTLE_PLAN_NAMESPACES],
     ai: ['ai'],
@@ -210,7 +211,7 @@ export const ROUTE_SCOPES = {
         'abilityDisplay',
         'contentLibrary',
     ],
-    '[id]/dm/characters/new': [],
+    '[id]/dm/characters/new': ['characterQuiz'],
     '[id]/dm/characters/[characterId]': [
         'characterSheet',
         'abilityDisplay',

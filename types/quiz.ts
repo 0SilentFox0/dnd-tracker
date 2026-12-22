@@ -1,3 +1,5 @@
+import type { AbilityKey } from '@/lib/constants/abilities';
+
 export type QuizMode = 'quick' | 'advanced';
 export type QuizRole = 'dm' | 'player';
 export type QuizKind =
@@ -35,4 +37,12 @@ export interface QuizStep<V> {
 
 export interface QuizDef<V> {
     steps: QuizStep<V>[];
+}
+
+export interface HeroPreview {
+    name: string;
+    race: string;
+    className: string;
+    background: string;
+    scores: { key: AbilityKey; value: number; mod: number }[];
 }

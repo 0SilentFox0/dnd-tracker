@@ -1,0 +1,80 @@
+{
+  "title": "Create a hero",
+  "subtitle": "A few steps and the hero is ready",
+  "mode": {
+    "quick": "Quick",
+    "advanced": "Detailed"
+  },
+  "step": {
+    "basics": "Basics",
+    "combat": "Combat",
+    "abilities": "Abilities",
+    "choices": "Choices"
+  },
+  "q": {
+    "name": {
+      "title": "What is the hero called?",
+      "hint": "You can change it later"
+    },
+    "race": {
+      "title": "Where does your hero come from?",
+      "hint": "Origin sets bonuses and traits"
+    },
+    "class": {
+      "title": "What will they become?",
+      "hint": "Class defines the play style"
+    },
+    "archetype": {
+      "title": "What is their archetype?",
+      "hint": "Optional"
+    },
+    "alignment": {
+      "title": "What is their alignment?",
+      "hint": "Optional"
+    },
+    "background": {
+      "title": "What is their background?",
+      "hint": "Grants skills and equipment"
+    },
+    "details": {
+      "title": "Hero details",
+      "hint": "Appearance, personality, story"
+    },
+    "dmDetails": {
+      "title": "DM notes",
+      "hint": "Visible to the DM only"
+    },
+    "combatFields": {
+      "title": "Combat stats",
+      "hint": "Armor class, initiative, speed"
+    },
+    "scores": {
+      "title": "Ability scores",
+      "hint": "Distribute values between abilities"
+    },
+    "skills": {
+      "title": "Skills",
+      "hint": "Mark the hero's skills"
+    },
+    "choices": {
+      "title": "Hero choices",
+      "hint": "Remaining choices for your class and origin"
+    }
+  },
+  "generateName": "Generate name",
+  "more": "More",
+  "back": "Back",
+  "continue": "Continue",
+  "create": "Create hero",
+  "quickHint": "Quick mode hides optional fields; you can add them later",
+  "missing": {
+    "race": "Choose an origin",
+    "class": "Choose a class",
+    "name": "Enter a name",
+    "scores": "Assign ability scores"
+  },
+  "preview": {
+    "empty": "Your hero will appear here",
+    "edit": "Edit"
+  }
+}
