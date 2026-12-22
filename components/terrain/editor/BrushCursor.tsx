@@ -11,8 +11,9 @@ export function BrushCursor({ at, diameter, dashed }: BrushCursorProps) {
             aria-hidden
             className="pointer-events-none absolute rounded-full border border-hud-text"
             style={{
-                left: at.x - diameter / 2,
-                top: at.y - diameter / 2,
+                left: 0,
+                top: 0,
+                transform: `translate(${at.x - diameter / 2}px, ${at.y - diameter / 2}px)`,
                 width: diameter,
                 height: diameter,
                 borderStyle: dashed ? 'dashed' : 'solid',

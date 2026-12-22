@@ -55,7 +55,9 @@ const unionRect = (a: DirtyRect | null, b: DirtyRect | null): DirtyRect | null =
                 y1: Math.max(a.y1, b.y1),
             };
 
-const tileKey = (e: TilePatchEntry) => `${e.mask}:${e.tx}:${e.ty}`;
+const tileKeyOf = (mask: number, tx: number, ty: number) => `${mask}:${tx}:${ty}`;
+
+const tileKey = (e: TilePatchEntry) => tileKeyOf(e.mask, e.tx, e.ty);
 
 // Pointer coordinates are in scene units; the mask may be a scaled-down copy of the scene.
 export function useTerrainEditor({
@@ -190,7 +192,7 @@ export function useTerrainEditor({
                       );
 
             if (state) {
-                for (const entry of snapshotTiles(maskSet, area, touched)) {
+                for (const entry of snapshotTiles(maskSet, area, touched, (m, tx, ty) => state.tiles.has(tileKeyOf(m, tx, ty)))) {
                     const key = tileKey(entry);
 
                     if (!state.tiles.has(key)) state.tiles.set(key, entry);
@@ -274,7 +276,7 @@ export function useTerrainEditor({
                     maskSet.data.push(new Uint8ClampedArray(maskSet.w * maskSet.h * 4));
                 }
 
-                for (const entry of snapshotTiles(maskSet, area, touched)) {
+                for (const entry of snapshotTiles(maskSet, area, touched, (m, tx, ty) => tiles.has(tileKeyOf(m, tx, ty)))) {
                     const key = tileKey(entry);
 
                     if (!tiles.has(key)) tiles.set(key, entry);

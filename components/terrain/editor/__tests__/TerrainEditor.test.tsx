@@ -328,9 +328,9 @@ describe('TerrainEditor', () => {
 
             fireEvent.pointerMove(canvas, { clientX: 40, clientY: 40, buttons: 0 });
 
-            const ring = document.querySelector('[data-brush-cursor]') as HTMLElement;
+            await waitFor(() => expect(document.querySelector('[data-brush-cursor]')).not.toBeNull());
 
-            expect(ring).not.toBeNull();
+            const ring = document.querySelector('[data-brush-cursor]') as HTMLElement;
 
             const layer = document.querySelector('[data-terrain-overlay]') as HTMLElement;
 
@@ -341,7 +341,7 @@ describe('TerrainEditor', () => {
 
             fireEvent.pointerLeave(canvas);
 
-            expect(document.querySelector('[data-brush-cursor]')).toBeNull();
+            await waitFor(() => expect(document.querySelector('[data-brush-cursor]')).toBeNull());
             expect(canvas.className).not.toContain('cursor-none');
         });
 
@@ -364,7 +364,9 @@ describe('TerrainEditor', () => {
             fireEvent.keyDown(window, { key: 'e' });
             fireEvent.pointerMove(canvas, { clientX: 40, clientY: 40, buttons: 0 });
 
-            expect((document.querySelector('[data-brush-cursor]') as HTMLElement).style.borderStyle).toBe('dashed');
+            await waitFor(() =>
+                expect((document.querySelector('[data-brush-cursor]') as HTMLElement).style.borderStyle).toBe('dashed')
+            );
 
             fireEvent.keyDown(window, { key: 'w' });
 
@@ -418,7 +420,7 @@ describe('TerrainEditor', () => {
 
             fireEvent.pointerMove(canvas, { clientX: 40, clientY: 40, buttons: 0 });
 
-            expect(document.querySelector('[data-brush-cursor]')).not.toBeNull();
+            await waitFor(() => expect(document.querySelector('[data-brush-cursor]')).not.toBeNull());
         });
 
         it('settles the renderer after undo and shows NoWebgl when the world pass is unavailable', async () => {

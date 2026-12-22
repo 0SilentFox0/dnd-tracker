@@ -1,5 +1,5 @@
 import type { AutoStamp } from './auto-stamp-types';
-import { gaussBlur, landSigma, maskSigma, readChannel } from './blur';
+import { createBlurMemo, landSigma, maskSigma, readChannel } from './blur';
 import { scatterCarpets } from './carpet-scatter';
 
 import { refScale, WORLD_BLUR } from '@/lib/constants/terrain/world-channels';
@@ -43,11 +43,13 @@ export function scatterAutoStamps(
 
     const rs = refScale(size, worldScale);
 
-    const land = gaussBlur(readChannel(set, 'land'), w, h, landSigma(WORLD_BLUR.land[1], set, worldScale));
+    const blurred = createBlurMemo(set);
 
-    const snow = gaussBlur(readChannel(set, 'snow'), w, h, maskSigma(WORLD_BLUR.snow, set));
+    const land = blurred('land', landSigma(WORLD_BLUR.land[1], set, worldScale));
 
-    const desert = gaussBlur(readChannel(set, 'desert'), w, h, maskSigma(WORLD_BLUR.desert, set));
+    const snow = blurred('snow', maskSigma(WORLD_BLUR.snow, set));
+
+    const desert = blurred('desert', maskSigma(WORLD_BLUR.desert, set));
 
     const out: AutoStamp[] = [];
 

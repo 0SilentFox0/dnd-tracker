@@ -253,7 +253,9 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
     function uploadMasks(set: MaskSet, dirty?: DirtyRect | null): void {
         if (scene?.mode === 'location') return locationSync.uploadMasks(set);
 
-        worldPass?.markMasksDirty();
+        const resized = set.w !== maskSize.w || set.h !== maskSize.h;
+
+        worldPass?.markMasksDirty(resized ? null : dirty);
         lastMasks = set;
         masksChanged = true;
         maskSize = uploadMaskTextures(gl, maskTextures, maskSize, set, dirty);
