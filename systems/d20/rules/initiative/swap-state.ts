@@ -1,40 +1,36 @@
 import { isRecord } from '@/lib/utils/common/is-record';
+import {
+    defineModuleExt,
+    participantExt,
+} from '@/lib/utils/rules/systems/module-ext';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import { D20_SCENE } from '@/systems/d20/rules/scene-state';
-import {
-    d20State,
-    registerD20Ext,
-    withD20State,
-} from '@/systems/d20/rules/state';
+import { D20_STATE } from '@/systems/d20/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 
-declare module '@/systems/d20/rules/public' {
-    interface D20ParticipantState {
-        initiativeSwapUsed?: true;
-    }
-}
-
-registerD20Ext({
-    key: 'initiativeSwap',
-    read: (ext) =>
-        isRecord(ext) && ext.used === true
-            ? { initiativeSwapUsed: true as const }
-            : {},
-    write: (state) => (state.initiativeSwapUsed ? { used: true } : undefined),
-});
+const INITIATIVE_SWAP = participantExt(
+    defineModuleExt(D20_STATE, 'initiativeSwap', {
+        parse: (raw) =>
+            isRecord(raw) && raw.used === true
+                ? { used: true as const }
+                : undefined,
+    })
+);
 
 export const swapUsed = (p: BattleParticipant): boolean =>
-    d20State(p).initiativeSwapUsed === true;
+    INITIATIVE_SWAP.of(p) !== undefined;
 
 export const markSwapUsed = (p: BattleParticipant): BattleParticipant =>
-    withD20State(p, { initiativeSwapUsed: true });
+    INITIATIVE_SWAP.with(p, { used: true });
 
 export interface SwapRequest {
     actorId: string;
     allyId: string;
 }
 
-const parseRequests = (raw: unknown): { requests: SwapRequest[] } | undefined =>
+const parseRequests = (
+    raw: unknown
+): { requests: SwapRequest[] } | undefined =>
     isRecord(raw) && Array.isArray(raw.requests)
         ? {
               requests: raw.requests.flatMap((r) =>
@@ -57,8 +53,7 @@ export function withSwapRequests(
     slot: SystemSlot | undefined,
     requests: SwapRequest[]
 ): SystemSlot | undefined {
-    if (requests.length === 0 && swapRequestsOf(slot).length === 0)
-        return slot;
+    if (requests.length === 0 && swapRequestsOf(slot).length === 0) return slot;
 
     return SWAP_SCENE.write({ requests }, slot);
 }
