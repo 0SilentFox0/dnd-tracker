@@ -13,6 +13,21 @@ import type {
 
 const MAX_RADIUS = 40;
 
+const MAX_FANS_PER_MAP = 256;
+
+const EMPTY_KEYS: ReadonlySet<string> = new Set();
+
+interface SightGeometry {
+    opaque: ReadonlySet<string>;
+    fans: Map<string, ReadonlySet<string>>;
+}
+
+// Geometry only, never who is looking. A map is replaced on every change, so its fans go with the old object.
+const geometryCache = new WeakMap<
+    BattleMapConfig,
+    WeakMap<ReadonlySet<string>, Map<string, SightGeometry>>
+>();
+
 export function gridRay(
     from: GridPoint,
     to: GridPoint,
@@ -90,31 +105,77 @@ export const sightLineClear = (
     opaque: ReadonlySet<string>
 ): boolean => lineVisible(map, a, b, opaque) && lineVisible(map, b, a, opaque);
 
-/** Returns cells with unobstructed, direction-independent centre-to-centre sight. */
+function geometryOf(
+    map: BattleMapConfig,
+    tileBlocksSight: ReadonlySet<string>,
+    seeThrough: ReadonlySet<string>
+): SightGeometry {
+    let byTiles = geometryCache.get(map);
+
+    if (!byTiles) {
+        byTiles = new WeakMap();
+        geometryCache.set(map, byTiles);
+    }
+
+    let byHollow = byTiles.get(tileBlocksSight);
+
+    if (!byHollow) {
+        byHollow = new Map();
+        byTiles.set(tileBlocksSight, byHollow);
+    }
+
+    const hollowKey = [...seeThrough].join('|');
+
+    let geometry = byHollow.get(hollowKey);
+
+    if (!geometry) {
+        geometry = {
+            opaque: opaqueCells(map, tileBlocksSight, seeThrough),
+            fans: new Map(),
+        };
+        byHollow.set(hollowKey, geometry);
+    }
+
+    return geometry;
+}
+
+/** `opaqueCells` of the map alone, computed once per map object. */
+export const opaqueCellsOf = (map: BattleMapConfig): ReadonlySet<string> =>
+    geometryOf(map, EMPTY_KEYS, EMPTY_KEYS).opaque;
+
+/** Cells with unobstructed, direction-independent centre-to-centre sight; computed once per map object. */
 export function visibleFrom(
     map: BattleMapConfig,
     source: GridPoint,
     radius: number,
-    tileBlocksSight: ReadonlySet<string> = new Set(),
-    seeThrough?: ReadonlySet<string>
-): Set<string> {
-    return visibleFromWith(
-        map,
-        source,
-        radius,
-        opaqueCells(map, tileBlocksSight, seeThrough)
-    );
+    tileBlocksSight: ReadonlySet<string> = EMPTY_KEYS,
+    seeThrough: ReadonlySet<string> = EMPTY_KEYS
+): ReadonlySet<string> {
+    const { opaque, fans } = geometryOf(map, tileBlocksSight, seeThrough);
+
+    const key = `${cellKey(source)}:${radius}`;
+
+    let fan = fans.get(key);
+
+    if (!fan) {
+        if (fans.size >= MAX_FANS_PER_MAP) fans.clear();
+
+        fan = visibleFromWith(map, source, radius, opaque);
+        fans.set(key, fan);
+    }
+
+    return fan;
 }
 
-export function opaqueCells(
+function opaqueCells(
     map: BattleMapConfig,
     tileBlocksSight: ReadonlySet<string>,
-    seeThrough?: ReadonlySet<string>
+    seeThrough: ReadonlySet<string>
 ): Set<string> {
     const opaque = new Set(tileBlocksSight);
 
     for (const [key, terrain] of Object.entries(map.terrain ?? {})) {
-        const hollow = seeThrough?.has(key);
+        const hollow = seeThrough.has(key);
 
         if (
             (!hollow && (terrain.obscured || terrain.blocksSight)) ||
@@ -179,21 +240,23 @@ export function visibleFromMany(
     map: BattleMapConfig,
     sources: readonly GridPoint[],
     radius: number,
-    tileBlocksSight: ReadonlySet<string> = new Set(),
+    tileBlocksSight?: ReadonlySet<string>,
     seeThrough?: ReadonlySet<string>
 ): Set<string> {
     const visible = new Set<string>();
 
-    const opaque = opaqueCells(map, tileBlocksSight, seeThrough);
-
     for (const source of sources)
-        for (const cell of visibleFromWith(map, source, radius, opaque))
+        for (const cell of visibleFrom(
+            map,
+            source,
+            radius,
+            tileBlocksSight,
+            seeThrough
+        ))
             visible.add(cell);
 
     return visible;
 }
-
-const EMPTY_KEYS: ReadonlySet<string> = new Set();
 
 export function sightBlockingCells(
     map: Pick<BattleMapConfig, 'terrain' | 'sightBlocked'>,

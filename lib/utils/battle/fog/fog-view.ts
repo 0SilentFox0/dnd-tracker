@@ -22,23 +22,10 @@ export interface FogViewResult {
     visibleIds: ReadonlySet<string>;
 }
 
-export function fogView({
-    map,
-    participants,
-    mode,
-    viewerId,
-    isDM,
-    revealed,
-    radius,
-    explored = new Set<string>(),
-    shareAllies = false,
-    tileBlocksSight,
-    sensors = [],
-}: {
+interface FogViewInput {
     map: BattleMapConfig;
     participants: readonly BattleParticipant[];
     mode: FogMode;
-    viewerId: string | null;
     isDM: boolean;
     revealed: readonly RevealedRun[];
     radius: number;
@@ -46,12 +33,48 @@ export function fogView({
     shareAllies?: boolean;
     tileBlocksSight?: ReadonlySet<string>;
     sensors?: readonly ResolvedSensor[];
+}
+
+export const fogView = ({
+    viewerId,
+    ...input
+}: FogViewInput & { viewerId: string | null }): FogViewResult =>
+    fogViewOfAny({ ...input, viewerIds: [viewerId] });
+
+/** What at least one of `viewerIds` sees. One pass for all of them: allies share the same tokens. */
+export function fogViewOfAny({
+    map,
+    participants,
+    mode,
+    viewerIds,
+    isDM,
+    revealed,
+    radius,
+    explored = new Set<string>(),
+    shareAllies = false,
+    tileBlocksSight,
+    sensors = [],
+}: FogViewInput & {
+    viewerIds: readonly (string | null)[];
 }): FogViewResult {
     const visible = new Set<string>();
 
     const grid = gridOf(map);
 
     const bypass = isDM || hasMapMode(map) || mode === 'off';
+
+    const isOwn = (p: BattleParticipant) =>
+        viewerIds.includes(p.basicInfo.controlledBy);
+
+    const sharedSides = new Set<string>(
+        shareAllies
+            ? viewerIds.flatMap(
+                  (id) =>
+                      participants.find((p) => p.basicInfo.controlledBy === id)
+                          ?.basicInfo.side ?? []
+              )
+            : []
+    );
 
     if (bypass) {
         for (let y = 0; y < map.rows; y++)
@@ -66,14 +89,7 @@ export function fogView({
                 !p.battleData.reserved &&
                 !p.battleData.escaped &&
                 !isFallen(p) &&
-                (p.basicInfo.controlledBy === viewerId ||
-                    (shareAllies &&
-                        p.basicInfo.side ===
-                            participants.find(
-                                (candidate) =>
-                                    candidate.basicInfo.controlledBy ===
-                                    viewerId
-                            )?.basicInfo.side))
+                (isOwn(p) || sharedSides.has(p.basicInfo.side))
         );
 
         const cells = hasIllusions(map)
@@ -101,16 +117,10 @@ export function fogView({
     const sensed = new Set<string>();
 
     if (!bypass && sensors.length) {
-        const viewerSide = participants.find(
-            (p) => p.basicInfo.controlledBy === viewerId
-        )?.basicInfo.side;
-
         const mine = sensors.filter(
             (s) =>
-                s.owner === viewerId ||
-                (shareAllies &&
-                    s.owner !== CONTROLLED_BY_DM &&
-                    s.side === viewerSide)
+                viewerIds.includes(s.owner) ||
+                (s.owner !== CONTROLLED_BY_DM && sharedSides.has(s.side))
         );
 
         for (const { sensor, centre } of mine) {
@@ -151,11 +161,11 @@ export function fogView({
             battleData.reserved ||
             isEscaped(participant) ||
             isFallen(participant) ||
-            (isOffMap(participant) && basicInfo.controlledBy !== viewerId)
+            (isOffMap(participant) && !isOwn(participant))
         )
             continue;
 
-        const own = basicInfo.controlledBy === viewerId;
+        const own = isOwn(participant);
 
         const position = battleData.position;
 

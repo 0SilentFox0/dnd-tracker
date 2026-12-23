@@ -1,5 +1,5 @@
 import { FOG_DEFAULT_VISION_RADIUS } from './constants';
-import { fogView } from './fog-view';
+import { fogViewOfAny } from './fog-view';
 import { liveSensorsOf } from './sensors';
 
 import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
@@ -14,35 +14,41 @@ export interface FogContext {
     fog?: FogState;
 }
 
-export interface FogViewOptions {
-    viewerId: string | null;
+interface SharedFogOptions {
+    viewerIds: readonly (string | null)[];
     isDM: boolean;
     shareAllies?: boolean;
     tileBlocksSight?: ReadonlySet<string>;
 }
 
+export type FogViewOptions = Omit<SharedFogOptions, 'viewerIds'> & {
+    viewerId: string | null;
+};
+
 export const fogModeOf = (ctx: FogContext) =>
     hasMapMode(ctx.map) ? 'off' : (ctx.fog?.mode ?? 'off');
 
 /** The single fog visibility computation shared by the battle map hook and the server redaction. */
-export function fogViewOf(
+const viewOfAny = (
     ctx: FogContext & { map: BattleMapConfig },
     participants: readonly BattleParticipant[],
-    options: FogViewOptions
-) {
-    return fogView({
+    options: SharedFogOptions
+) =>
+    fogViewOfAny({
         map: ctx.map,
         participants,
         mode: fogModeOf(ctx),
-        viewerId: options.viewerId,
-        isDM: options.isDM,
         revealed: ctx.fog?.revealed ?? [],
         radius: ctx.fog?.visionRadius ?? FOG_DEFAULT_VISION_RADIUS,
-        tileBlocksSight: options.tileBlocksSight,
-        shareAllies: options.shareAllies,
         sensors: liveSensorsOf(ctx.map, participants),
+        ...options,
     });
-}
+
+export const fogViewOf = (
+    ctx: FogContext & { map: BattleMapConfig },
+    participants: readonly BattleParticipant[],
+    { viewerId, ...options }: FogViewOptions
+) => viewOfAny(ctx, participants, { ...options, viewerIds: [viewerId] });
 
 /** Placed participants that none of `viewerIds` can currently see; empty when fog is off. */
 export function fogHiddenIds(
@@ -65,15 +71,11 @@ export function fogHiddenIds(
     if (!map || fogModeOf(ctx) === 'off' || !viewerIds.length)
         return new Set(offMapIds);
 
-    const seen = new Set<string>();
-
-    for (const viewerId of viewerIds)
-        for (const id of fogViewOf({ ...ctx, map }, participants, {
-            viewerId,
-            isDM: false,
-            shareAllies,
-        }).visibleIds)
-            seen.add(id);
+    const { visibleIds: seen } = viewOfAny({ ...ctx, map }, participants, {
+        viewerIds,
+        isDM: false,
+        shareAllies,
+    });
 
     const viewerSides = new Set(
         participants

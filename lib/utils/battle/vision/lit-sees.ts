@@ -1,5 +1,5 @@
 import { canSee } from './can-see';
-import { opaqueCells, sightLineClear, visibleFromWith } from './shadowcast';
+import { opaqueCellsOf, sightLineClear, visibleFromWith } from './shadowcast';
 import { type SightEnv, sightEnvOf } from './sight';
 
 import { cellDistance, cellKey, gridOf, parseCellKey } from '@/lib/utils/battle/grid/geometry';
@@ -13,20 +13,7 @@ export const isDimmed = (
 ): boolean =>
     map?.ambientLight === 'dim' || map?.ambientLight === 'darkness';
 
-const opaqueCache = new WeakMap<BattleMapConfig, ReadonlySet<string>>();
-
 const litCache = new WeakMap<BattleMapConfig, ReadonlySet<string>>();
-
-function opaqueOf(map: BattleMapConfig): ReadonlySet<string> {
-    let opaque = opaqueCache.get(map);
-
-    if (!opaque) {
-        opaque = opaqueCells(map, new Set());
-        opaqueCache.set(map, opaque);
-    }
-
-    return opaque;
-}
 
 /** Cells reached by any static lamp, walls and closed doors blocking. */
 export function staticLitCells(map: BattleMapConfig): ReadonlySet<string> {
@@ -38,7 +25,7 @@ export function staticLitCells(map: BattleMapConfig): ReadonlySet<string> {
 
     const lit = new Set<string>();
 
-    const opaque = opaqueOf(map);
+    const opaque = opaqueCellsOf(map);
 
     for (const l of lightsOf(map)) {
         const origin = { x: l.x, y: l.y };
@@ -73,7 +60,7 @@ export function litSees(
     const scene = {
         ...(env ?? sightEnvOf(map, [viewer, target])),
         inView: (cell: GridPoint) =>
-            sightLineClear(map, from, cell, opaqueOf(map)),
+            sightLineClear(map, from, cell, opaqueCellsOf(map)),
         staticLit: (cell: GridPoint) => lit.has(cellKey(cell)),
     };
 
