@@ -7,6 +7,13 @@ import {
 import type { BattleOperationDeps } from '@/lib/server/systems/types';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { BattleAccessError, BattleRuleError } from '@/lib/utils/battle/store';
+import {
+    type PickedTargets,
+    withoutUnseenTargets,
+} from '@/lib/utils/battle/validation/unseen-targets';
+
+/** What the core reads in the body of a system action: who acts and whom the player picked */
+type SystemActionBody = PickedTargets & { participantId?: string };
 
 export const mutateSystemOperation =
     (name: string, missing: string) =>
@@ -59,7 +66,12 @@ export async function loadSystemOperation(
 
         const loaded = await op.load(deps);
 
-        return loaded.mutate(ctx, loaded.schema.parse(body) as never);
+        const parsed = loaded.schema.parse(body) as SystemActionBody;
+
+        return loaded.mutate(
+            ctx,
+            withoutUnseenTargets(ctx, parsed.participantId, parsed) as never
+        );
     };
 
     return { schema, mutate };

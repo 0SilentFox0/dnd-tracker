@@ -18,6 +18,7 @@ import type {
 import { BattleRuleError } from '@/lib/utils/battle/store';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import { assertCanAct } from '@/lib/utils/battle/turn';
+import { unseenTargetIds } from '@/lib/utils/battle/validation/unseen-targets';
 
 export type AuraZoneBody = z.infer<typeof auraZoneSchema>;
 
@@ -55,7 +56,9 @@ export function auraZoneMutation(
         )
     );
 
-    if (targetIds.some((id) => !allowed.has(id)))
+    const unseen = unseenTargetIds(ctx, ctx.participants, owner);
+
+    if (targetIds.some((id) => !allowed.has(id) || unseen.has(id)))
         throw new BattleRuleError(
             'action_rejected',
             API_ERRORS.BATTLE_TARGET_OUT_OF_SIDE

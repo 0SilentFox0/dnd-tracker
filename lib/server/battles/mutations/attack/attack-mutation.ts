@@ -60,6 +60,7 @@ import { advanceTurn, assertCanAct } from '@/lib/utils/battle/turn';
 import { planHolds } from '@/lib/utils/battle/turn/victory';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { assertAttackRolls } from '@/lib/utils/battle/validation/dice-checks';
+import { withoutUnseenTargets } from '@/lib/utils/battle/validation/unseen-targets';
 import { rngOf } from '@/lib/utils/common/rng';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
@@ -278,11 +279,16 @@ export function createAttackMutation(
 ) {
     return async (
         ctx: BattleMutationContext,
-        body: AttackBody,
+        sent: AttackBody,
         resume?: CritResume,
         replay: { serverRolls?: boolean } = {}
     ): Promise<MutationResult> => {
         const serverRolls = replay.serverRolls ?? options.serverRolls;
+
+        // a resumed attack is stored as it was checked the first time
+        const body = resume
+            ? sent
+            : withoutUnseenTargets(ctx, sent.attackerId, sent);
 
         const { endTurn, ...rest } = body;
 
@@ -304,9 +310,9 @@ export function createAttackMutation(
             ),
         };
 
+        requireActor(ctx, data.attackerId, ATTACKER_TEXTS);
         assertAttackInput(ctx, data);
         assertCanAct(ctx, data.attackerId);
-        requireActor(ctx, data.attackerId, ATTACKER_TEXTS);
 
         const blocked = resume
             ? undefined

@@ -1,4 +1,5 @@
 import { CombatStatus } from '@/lib/constants/battle';
+import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import {
     fogHiddenForPlayers,
     fogModeOf,
@@ -48,4 +49,34 @@ export function unseenTargetIds(
             )
             .map((p) => p.basicInfo.id)
     );
+}
+
+export interface PickedTargets {
+    targetId?: string;
+    targetIds?: string[];
+}
+
+/** The request of a player with every target of `unseenTargetIds` renamed to an id nobody has, so no later check can tell it from an unknown one. */
+export function withoutUnseenTargets<B extends PickedTargets>(
+    ctx: Pick<BattleMutationContext, 'isDM' | 'meta' | 'participants'>,
+    actorId: string | undefined,
+    body: B
+): B {
+    const { targetId, targetIds } = body;
+
+    const actor = actorId && findParticipant(ctx.participants, actorId);
+
+    if (!actor || (!targetId && !targetIds?.length)) return body;
+
+    const unseen = unseenTargetIds(ctx, ctx.participants, actor);
+
+    const renamed = (id: string) => (unseen.has(id) ? `unseen:${id}` : id);
+
+    return unseen.size === 0
+        ? body
+        : {
+              ...body,
+              ...(targetId && { targetId: renamed(targetId) }),
+              ...(targetIds && { targetIds: targetIds.map(renamed) }),
+          };
 }

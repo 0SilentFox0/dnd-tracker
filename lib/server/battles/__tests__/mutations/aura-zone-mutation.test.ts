@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest';
 
 import { context, goblin, hero } from './fixtures';
 
+import { API_ERRORS } from '@/lib/constants/api-errors';
 import { auraZoneMutation } from '@/lib/server/battles/mutations/aura-zone/aura-zone-mutation';
+import {
+    at,
+    contextOf,
+    far,
+    near,
+    type Over,
+} from '@/lib/server/battles/mutations/spell/__tests__/fog-fixtures';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import { BattleAccessError } from '@/lib/utils/battle/store';
@@ -64,6 +72,48 @@ describe('aura-zone mutation', () => {
                 { participantId: 'hero', auraId, targetIds: [] }
             )
         ).toThrow(BattleAccessError);
+    });
+
+    it('an enemy in the fog is refused like an unknown one, the DM may pick it', () => {
+        const curse = resolved(
+            {
+                trigger: { event: 'passive' },
+                effects: [
+                    {
+                        kind: 'modifyStat',
+                        stat: 'attackBonus',
+                        flat: -1,
+                        target: 'nearbyEnemies',
+                    },
+                ],
+            },
+            { id: 'enemies-aura' }
+        );
+
+        const witch = at(
+            {
+                ...hero,
+                battleData: { ...hero.battleData, resolvedAbilities: [curse] },
+            },
+            1
+        );
+
+        const pick = (id: string, over: Over = {}) =>
+            auraZoneMutation(contextOf(DEFAULT_RULES, [witch, near, far], over), {
+                participantId: 'hero',
+                auraId: `${curse.key}:nearbyEnemies`,
+                targetIds: ['near', id],
+            });
+
+        const refused = expect.objectContaining({
+            code: 'action_rejected',
+            message: API_ERRORS.BATTLE_TARGET_OUT_OF_SIDE,
+        });
+
+        expect(() => pick('ghost')).toThrow(refused);
+        expect(() => pick('far')).toThrow(refused);
+        expect(() => pick('near')).not.toThrow();
+        expect(() => pick('far', { isDM: true })).not.toThrow();
     });
 
     it('гравець обирає зону раз на раунд, ДМ може змінити', () => {
