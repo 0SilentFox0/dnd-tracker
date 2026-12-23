@@ -181,6 +181,12 @@ export interface Character {
     };
 }
 
+/** What a hero is in a system that keeps it outside the class columns */
+export interface HeroRole {
+    name: string;
+    level: number;
+}
+
 export type CharacterListItem = Pick<
     Character,
     | 'id'
@@ -206,6 +212,7 @@ export type CharacterListItem = Pick<
     inspiration?: boolean;
     resources?: CharacterResources;
     maxHp?: number;
+    role?: HeroRole;
 };
 
 export type SheetLineSource =
@@ -305,6 +312,7 @@ export interface CharacterSheet {
         raceIcon: string | null;
         raceColor: string | null;
         classIcon?: string | null;
+        role?: HeroRole;
         alignment: string | null;
     };
     abilities: SheetAbility[];

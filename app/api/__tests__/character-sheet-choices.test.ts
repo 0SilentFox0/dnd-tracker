@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import '@/lib/test/install-systems';
+import '@/lib/server/systems/registry';
 
 const loadFeatsById = vi.hoisted(() => vi.fn(async () => ({})));
 

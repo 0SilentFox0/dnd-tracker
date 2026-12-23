@@ -7,6 +7,7 @@ import { HeroPortrait } from '@/components/character-profile/hero/HeroPortrait';
 import { HudSection } from '@/components/hud/form';
 import { HudCard, HudPanel, HudPill } from '@/components/hud/page';
 import { useCharacters } from '@/lib/hooks/characters';
+import { roleLabel } from '@/lib/utils/characters/role-label';
 
 export function PendingDraftsPanel({ campaignId }: { campaignId: string }) {
     const t = useTranslations('characters.review');
@@ -38,7 +39,14 @@ export function PendingDraftsPanel({ campaignId }: { campaignId: string }) {
                                         {c.name}
                                     </p>
                                     <p className="truncate text-xs text-hud-muted">
-                                        {c.race} · {c.class}
+                                        {[
+                                            c.race,
+                                            c.role
+                                                ? roleLabel(c.role)
+                                                : c.class,
+                                        ]
+                                            .filter(Boolean)
+                                            .join(' · ')}
                                     </p>
                                     <p className="truncate text-xs text-hud-muted">
                                         {c.user?.displayName ||

@@ -1,6 +1,7 @@
 import type { Prisma } from '@prisma/client';
 import { z } from 'zod';
 
+import { loadHeroRoles } from '../core/hero-roles';
 import {
     characterHandler,
     defineCharacterOperation,
@@ -8,6 +9,7 @@ import {
 } from '../operation-runner';
 import { bakedStatsFor } from './list-baked-stats';
 
+import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     CharacterStatus,
@@ -176,7 +178,7 @@ export const listOperation = defineCharacterOperation({
             campaignId,
         });
 
-        return redactListedLedgers(
+        const shown = redactListedLedgers(
             rows.map((row) => ({
                 ...row,
                 ...(token && {
@@ -191,12 +193,20 @@ export const listOperation = defineCharacterOperation({
             })),
             access,
             ruleSystemOf(access.campaign.rules)
-        )
-            .map(flattenStoredColumns)
-            .map((row) => ({
-                ...row,
-                ...(baked?.has(row.id) && baked.get(row.id)),
-            }));
+        );
+
+        // from the redacted rows: a role must not tell a player what the system hides
+        const roles = await loadHeroRoles(
+            access.campaign.rules,
+            campaignId,
+            shown
+        );
+
+        return shown.map(flattenStoredColumns).map((row) => ({
+            ...row,
+            ...(baked?.has(row.id) && baked.get(row.id)),
+            ...(roles.has(row.id) && { role: roles.get(row.id) }),
+        }));
     },
 });
 

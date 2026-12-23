@@ -1,14 +1,21 @@
 import { NextResponse } from 'next/server';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
 import { listCharacters } from '@/app/api/campaigns/[id]/characters/list-characters';
 import { prisma } from '@/lib/db';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { defaultRulesFor } from '@/lib/utils/rules/section-registry';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 
 vi.mock('@/lib/utils/api/api-auth', () => ({ requireCampaignAccess: vi.fn() }));
-vi.mock('@/lib/db', () => ({ prisma: { character: { findMany: vi.fn() } } }));
+vi.mock('@/lib/db', () => ({
+    prisma: {
+        character: { findMany: vi.fn() },
+        career: { findMany: vi.fn() },
+    },
+}));
 vi.mock('@/lib/server/characters/operations/list-baked-stats', () => ({
     bakedStatsFor: vi.fn(
         async () => new Map([['h1', { maxHp: 15, armorClass: 14 }]])
@@ -113,5 +120,87 @@ describe('listCharacters baked maxHp', () => {
         expect(
             (await (await list('?maxHp=1')).json())[0].maxHp
         ).toBeUndefined();
+    });
+});
+
+describe('listCharacters hero roles', () => {
+    const rules = defaultRulesFor({ key: 'wfrp' });
+
+    const hero = (id: string, controlledBy: string, tier: number) => ({
+        id,
+        controlledBy,
+        characteristics: { career: { careerId: 'k1', tier, ticks: [] } },
+    });
+
+    const open = (isDM: boolean, campaignRules: unknown = rules) =>
+        vi.mocked(apiAuth.requireCampaignAccess).mockResolvedValue({
+            userId: 'u',
+            isDM,
+            campaign: { rules: campaignRules, maxLevel: 20 },
+        } as never);
+
+    const roles = async (qs = '') =>
+        ((await (await list(qs)).json()) as { role?: unknown }[]).map(
+            (h) => h.role
+        );
+
+    beforeEach(() => {
+        vi.clearAllMocks();
+        vi.mocked(prisma.character.findMany).mockResolvedValue([
+            hero('h1', 'u', 2),
+            hero('h2', 'other', 1),
+            { id: 'h3', controlledBy: 'other', characteristics: {} },
+        ] as never);
+        vi.mocked(prisma.career.findMany).mockResolvedValue([
+            { id: 'k1', name: 'Wizard' },
+        ] as never);
+    });
+
+    afterEach(() => vi.restoreAllMocks());
+
+    it('the full list names the role and its level, drafts included', async () => {
+        open(true);
+
+        const named = [
+            { name: 'Wizard', level: 2 },
+            { name: 'Wizard', level: 1 },
+            undefined,
+        ];
+
+        expect(await roles()).toEqual(named);
+        expect(await roles('?status=pending')).toEqual(named);
+        expect(await roles('?maxHp=1')).toEqual(named);
+    });
+
+    it('the compact list reads no roles', async () => {
+        open(true);
+
+        expect(await roles('?compact=1')).toEqual([
+            undefined,
+            undefined,
+            undefined,
+        ]);
+        expect(prisma.career.findMany).not.toHaveBeenCalled();
+    });
+
+    it('what the system hides from a player is not named to them', async () => {
+        vi.spyOn(
+            ruleSystemOf(rules).characteristics,
+            'redact'
+        ).mockImplementation((value, viewer) => (viewer.isOwner ? value : {}));
+        open(false);
+
+        expect(await roles()).toEqual([
+            { name: 'Wizard', level: 2 },
+            undefined,
+            undefined,
+        ]);
+    });
+
+    it('a system without roles adds nothing', async () => {
+        open(true, DEFAULT_RULES);
+
+        expect(await roles()).toEqual([undefined, undefined, undefined]);
+        expect(prisma.career.findMany).not.toHaveBeenCalled();
     });
 });

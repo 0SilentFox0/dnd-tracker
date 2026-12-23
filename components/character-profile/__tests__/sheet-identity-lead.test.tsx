@@ -39,7 +39,15 @@ const inProfile = (sheet: CharacterSheet, ui: ReactElement) =>
                 {ui}
             </ProfileContext.Provider>
         </ConfirmProvider>,
-        { locale: 'en', namespaces: ['common', 'characterProfile', 'rest'] }
+        {
+            locale: 'en',
+            namespaces: [
+                'common',
+                'characterProfile',
+                'rest',
+                'wfrpAdvancement',
+            ],
+        }
     );
 
 const sheetWithBio = (biography: string) =>
@@ -77,5 +85,41 @@ describe('SheetIdentityPanel description', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
         expect(onSubmit).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('SheetIdentityPanel hero role', () => {
+    afterEach(cleanup);
+
+    const withRole = (role?: { name: string; level: number }) =>
+        withSheet({
+            system: 'wfrp',
+            identity: {
+                ...sheetFixture.identity,
+                className: '',
+                race: 'Human',
+                ...(role && { role }),
+            },
+        });
+
+    it('captions the role with the words of the system, in the chip and in the phone line', async () => {
+        await inProfile(
+            withRole({ name: 'Wizard', level: 2 }),
+            <SheetIdentityPanel />
+        );
+
+        const [inLine, inChip] = screen.getAllByText('Wizard 2');
+
+        expect(inLine.closest('p')?.textContent).toBe('Wizard 2·Human');
+        expect(inChip.parentElement?.textContent).toBe('CareerWizard 2');
+        expect(screen.queryByText('Class')).toBeNull();
+    });
+
+    it('a hero without a role shows only the race', async () => {
+        await inProfile(withRole(), <SheetIdentityPanel />);
+
+        expect(screen.queryByText('Career')).toBeNull();
+        expect(screen.queryByText('Class')).toBeNull();
+        expect(screen.getAllByText('Human').length).toBe(2);
     });
 });
