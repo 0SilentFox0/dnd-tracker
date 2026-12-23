@@ -41,7 +41,6 @@ export const noLair: LairRules = {
     spend: (p) => p,
     toggle: (p) => p,
     present: () => false,
-    active: () => false,
     toggleRef: (_active, name) => textRef(REJECT.noSuchAbility, { name }),
     rejectKey: REJECT.noSuchAbility,
 };

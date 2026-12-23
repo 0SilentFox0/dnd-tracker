@@ -1,13 +1,20 @@
 // @vitest-environment happy-dom
 
 import type { ReactNode } from 'react';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+    cleanup,
+    fireEvent,
+    render,
+    renderHook,
+    screen,
+} from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ParticipantActions } from '../ParticipantActions';
 
 import '@/lib/test/install-systems';
 import '@/components/systems/registry';
+import { useSystemBattleUi } from '@/components/battle/use-system-battle-ui';
 import { ParticipantSourceType } from '@/lib/constants/battle';
 import {
     BattleSceneContexts,
@@ -83,17 +90,14 @@ function Row({ p, mode }: { p: BattleParticipant; mode: DmToolsMode }) {
     );
 }
 
-function setup(
+interface SceneOptions {
+    system?: { key: string; modules?: string[] };
+    status?: 'active' | 'prepared';
+}
+
+function sceneOf(
     p: BattleParticipant,
-    {
-        mode = 'advanced',
-        system = { key: 'dnd5e' },
-        status = 'active',
-    }: {
-        mode?: DmToolsMode;
-        system?: { key: string; modules?: string[] };
-        status?: 'active' | 'prepared';
-    } = {}
+    { system = { key: 'dnd5e' }, status = 'active' }: SceneOptions = {}
 ) {
     const base = fakeScene({ isDM: true, status });
 
@@ -113,10 +117,26 @@ function setup(
         </base.wrapper>
     );
 
+    return { Wrapper, mutate: value.actions.updateParticipant.mutate };
+}
+
+function setup(
+    p: BattleParticipant,
+    { mode = 'advanced', ...scene }: SceneOptions & { mode?: DmToolsMode } = {}
+) {
+    const { Wrapper, mutate } = sceneOf(p, scene);
+
     render(<Row p={p} mode={mode} />, { wrapper: Wrapper });
 
-    return value.actions.updateParticipant.mutate;
+    return mutate;
 }
+
+const inUse = (p: BattleParticipant, scene?: SceneOptions) => [
+    ...renderHook(
+        () => useDmToolsUsage(useSystemBattleUi().participantTools),
+        { wrapper: sceneOf(p, scene).Wrapper }
+    ).result.current,
+];
 
 const tiles = () =>
     screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'));
@@ -192,5 +212,35 @@ describe('lair tile of the DM tools', () => {
 
         expect(lairTile()).toBeNull();
         expect(legendaryTile()).toBeNull();
+    });
+});
+
+describe('lair tool in use', () => {
+    const bare = { key: 'd20', modules: [] };
+
+    it.each<[string, BattleParticipant, SceneOptions, string[]]>([
+        ['a lair creature', monster({ lair: true }), {}, ['pLair']],
+        ['a creature moved out', monster({ active: false }), {}, ['pLair']],
+        [
+            'a lair creature before the start',
+            monster({ lair: true }),
+            { status: 'prepared' },
+            ['pLair'],
+        ],
+        ['no lair creature', monster({}), {}, []],
+        [
+            'only legendary actions',
+            monster({ legendary: 3 }),
+            {},
+            ['pLegendary'],
+        ],
+        [
+            'a lair creature without the module',
+            monster({ lair: true, active: true }),
+            { system: bare },
+            [],
+        ],
+    ])('party with %s', (_, p, scene, expected) => {
+        expect(inUse(p, scene)).toEqual(expected);
     });
 });

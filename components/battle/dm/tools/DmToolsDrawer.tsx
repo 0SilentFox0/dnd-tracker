@@ -17,6 +17,7 @@ import { MusicBlock, SoundboardBlock } from './SoundBlock';
 
 import { BattleDrawer } from '@/components/battle/scene/drawers/BattleDrawer';
 import { HudBlock } from '@/components/battle/scene/layout/HudBlock';
+import { useSystemBattleUi } from '@/components/battle/use-system-battle-ui';
 import { HUD_FRAME_PANEL } from '@/components/hud';
 import { HudTabs } from '@/components/hud/form/HudTabs';
 import { HudSegmented } from '@/components/hud/HudSegmented';
@@ -72,7 +73,7 @@ function DmToolsTabs({
 
     const { mode, setMode } = useDmToolsMode();
 
-    const inUse = useDmToolsUsage();
+    const inUse = useDmToolsUsage(useSystemBattleUi().participantTools);
 
     const { activeTab, setActiveTab } = useDmToolsLayout();
 

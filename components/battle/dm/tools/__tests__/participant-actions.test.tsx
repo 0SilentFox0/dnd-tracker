@@ -49,7 +49,7 @@ function setup({
         onRemove: vi.fn(),
         onToReserve: vi.fn(),
         onKill: vi.fn(),
-        onToggleLair: vi.fn(),
+        onSystemState: vi.fn(),
         onDone: vi.fn(),
         ...over,
     } as unknown as DmParticipantActions;

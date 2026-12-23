@@ -10,7 +10,8 @@ const lairTool: ParticipantTool = {
     icon: Castle,
     visible: hasLair,
     active: inLair,
-    onClick: (p, { onToggleLair }) => onToggleLair?.(p),
+    onClick: (p, { onSystemState }) =>
+        onSystemState?.(p, { lairActive: !inLair(p) }),
     needs: 'pLegendary',
 };
 

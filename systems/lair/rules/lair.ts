@@ -104,7 +104,6 @@ export const LAIR_RULES: LairRules = {
     spend,
     toggle,
     present: hasLair,
-    active: inLair,
     toggleRef: (active, name) =>
         textRef(active ? 'lairLog.dmIn' : 'lairLog.dmOut', { name }),
     rejectKey: 'lairLog.rejectAbility',

@@ -4,17 +4,18 @@ import {
     DM_TOOLS,
     type DmBlockId,
     type DmToolId,
+    type DmToolUsageInput,
     toolsInUse,
     visibleTools,
 } from '..';
 
-const NONE = {
+const NONE: DmToolUsageInput = {
     hasFog: false,
     hasEdges: false,
     hasSpellZones: false,
     hasBarrier: false,
     hasLegendary: false,
-    hasLair: false,
+    moduleTools: [],
     reserveCount: 0,
     hasControlled: false,
     hasMotion: false,
@@ -114,7 +115,7 @@ describe('toolsInUse', () => {
         ],
         ['reserve', { reserveCount: 2 }, 'party', ['reserve']],
         ['barrier', { hasBarrier: true }, 'map', ['barrier']],
-        ['lair', { hasLair: true }, 'party', ['pLair']],
+        ['module tool', { moduleTools: ['pLair'] }, 'party', ['pLair']],
         ['controlled', { hasControlled: true }, 'party', ['pControl']],
         ['motion', { hasMotion: true }, 'map', ['motion']],
         ['moveColor', { hasMoveColor: true }, 'map', ['moveColor']],

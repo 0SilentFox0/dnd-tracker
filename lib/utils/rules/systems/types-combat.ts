@@ -229,9 +229,8 @@ export interface LairRules {
     spend(p: BattleParticipant, round: number, key: string): BattleParticipant;
     /** The DM moves the creature into or out of its lair */
     toggle(p: BattleParticipant, active: boolean): BattleParticipant;
-    /** The lair toggle is shown for the participant */
+    /** The participant may be moved into or out of a lair */
     present(p: BattleParticipant): boolean;
-    active(p: BattleParticipant): boolean;
     /** Log line of the DM moving the creature into or out of its lair */
     toggleRef(active: boolean, name: string): TextRef;
     /** Message key of the refusal to use a lair action as a plain ability */

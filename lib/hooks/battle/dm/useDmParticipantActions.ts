@@ -14,10 +14,15 @@ import {
     useBattleSceneStatus,
 } from '@/lib/hooks/battle/scene/useBattleScene';
 import { useConfirm } from '@/lib/hooks/common';
-import { lairOf } from '@/lib/utils/battle/actions/access';
 import { hasAnyStandardCondition } from '@/lib/utils/battle/conditions';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import type { PatchParticipantData } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
+
+/** What a module tool may change; each new field is allowed here by name */
+export type SystemStatePatch = Required<
+    Pick<PatchParticipantData, 'lairActive'>
+>;
 
 export interface DmParticipantActions {
     onChangeHp: (p: BattleParticipant) => void;
@@ -27,7 +32,7 @@ export interface DmParticipantActions {
     onToReserve?: (p: BattleParticipant) => void;
     onKill?: (p: BattleParticipant) => void;
     onConditions?: (p: BattleParticipant) => void;
-    onToggleLair?: (p: BattleParticipant) => void;
+    onSystemState?: (p: BattleParticipant, data: SystemStatePatch) => void;
     onLegendary?: (p: BattleParticipant) => void;
     conditionsEnabled?: boolean;
     onDone?: () => void;
@@ -64,6 +69,7 @@ export function useDmParticipantActions({ onChangeHp, onDone }: Options) {
             | { removeFromBattle: true }
             | { returnToReserve: true }
             | { kill: true }
+            | SystemStatePatch
     ) =>
         actions.updateParticipant.mutate({
             participantId: p.basicInfo.id,
@@ -109,17 +115,7 @@ export function useDmParticipantActions({ onChangeHp, onDone }: Options) {
         onConditions: isActive
             ? (p) => setConditionsId(p.basicInfo.id)
             : undefined,
-        onToggleLair: isActive
-            ? (p) =>
-                  actions.updateParticipant.mutate({
-                      participantId: p.basicInfo.id,
-                      data: {
-                          lairActive: !(
-                              battle.rules && lairOf(battle.rules).active(p)
-                          ),
-                      },
-                  })
-            : undefined,
+        onSystemState: isActive ? update : undefined,
         onLegendary: isActive
             ? (p) => setLegendaryId(p.basicInfo.id)
             : undefined,

@@ -7,7 +7,7 @@ import {
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { lairOf } from '@/lib/utils/battle/actions/access';
 import { d20State } from '@/systems/d20/rules/public';
-import { LAIR_RULES } from '@/systems/lair/rules/lair';
+import { inLair, LAIR_RULES } from '@/systems/lair/rules/lair';
 import {
     lairStateOf,
     resistSpentOf,
@@ -73,7 +73,7 @@ describe('lair state', () => {
         );
 
         expect('lair' in on.battleData).toBe(false);
-        expect(LAIR_RULES.active(on)).toBe(false);
+        expect(inLair(on)).toBe(false);
         expect(on.battleData.legendary?.resistLeft).toBe(1);
     });
 });

@@ -12,7 +12,7 @@ export interface DmToolUsageInput {
     hasSpellZones: boolean;
     hasBarrier: boolean;
     hasLegendary: boolean;
-    hasLair: boolean;
+    moduleTools: readonly DmToolId[];
     reserveCount: number;
     hasControlled: boolean;
     hasMotion: boolean;
@@ -41,7 +41,7 @@ export function toolsInUse(input: DmToolUsageInput): ReadonlySet<DmToolId> {
 
     if (input.hasLegendary) used.add('pLegendary');
 
-    if (input.hasLair) used.add('pLair');
+    input.moduleTools.forEach((id) => used.add(id));
 
     if (input.reserveCount > 0) used.add('reserve');
 

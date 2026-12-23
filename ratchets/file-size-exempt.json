@@ -29,7 +29,7 @@
     "lib/utils/battle/grid/layout.ts": 602,
     "lib/utils/battle/turn/run-advance-turn-loop.ts": 502,
     "lib/utils/battle/turn/turn-start.ts": 569,
-    "lib/utils/rules/systems/types-combat.ts": 534,
+    "lib/utils/rules/systems/types-combat.ts": 533,
     "scripts/import/legacy-convert/stat-map.ts": 588,
     "scripts/seed/seed-homm5-characters.ts": 801,
     "scripts/seed/seed-library.ts": 639,
