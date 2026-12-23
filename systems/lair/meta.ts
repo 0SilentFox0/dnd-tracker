@@ -18,6 +18,7 @@ export const LAIR_META = {
         },
     },
     vocab: {
+        battleDataFields: [{ id: 'lairResistances', hidden: true }],
         abilityLimitFlags: [
             { id: 'lair', clears: ['legendaryCost'], needsActionTrigger: true },
         ],

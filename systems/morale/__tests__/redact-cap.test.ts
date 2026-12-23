@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { redactMoraleSlot } from '../rules/cap';
+import { moraleCapOf, redactMoraleSlot } from '../rules/cap';
+
+import { ParticipantSide } from '@/lib/constants/battle';
+import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
+import { redactParticipantsForViewer } from '@/lib/utils/battle/view/redact-participants';
+import { PLAYER_VIEWER } from '@/lib/utils/battle/view/visibility';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
 describe('redactMoraleSlot', () => {
     it('keeps only the public cap of ext.morale', () => {
@@ -35,5 +41,30 @@ describe('redactMoraleSlot', () => {
                 data: { ext: { morale: { cap: 1 } } },
             })
         ).toBe(foreign);
+    });
+
+    it('an old snapshot without ext still shows players its cap', () => {
+        const foe = createMockParticipant();
+
+        const [seen] = redactParticipantsForViewer(
+            PLAYER_VIEWER,
+            [
+                {
+                    ...foe,
+                    basicInfo: {
+                        ...foe.basicInfo,
+                        side: ParticipantSide.ENEMY,
+                    },
+                    combatStats: {
+                        ...foe.combatStats,
+                        ...{ morale: 4, moraleCap: 5 },
+                    },
+                },
+            ],
+            DEFAULT_RULES
+        );
+
+        expect(moraleCapOf(seen)).toBe(5);
+        expect(seen.combatStats.morale).toBe(0);
     });
 });

@@ -1,11 +1,20 @@
+import { projectFields } from './field-rules';
 import { healthState } from './health';
 import { HP_BUCKET, PROJECTED_MAX_HP } from './hp-bucket';
+import {
+    ABILITY_FIELDS,
+    ACTION_FLAG_FIELDS,
+    ATTACK_FIELDS,
+    BASIC_INFO_FIELDS,
+    BATTLE_DATA_FIELDS,
+    COMBAT_STAT_FIELDS,
+    EFFECT_FIELDS,
+    GRANTED_FIELDS,
+    PATCH_FIELDS,
+} from './player-fields';
 import { canSeeExactStats, type Viewer } from './visibility';
 
-import {
-    HIDDEN_COMBAT_STATS,
-    NEUTRAL_HIDDEN_STATS,
-} from '@/lib/utils/battle/combat-stats';
+import { NEUTRAL_HIDDEN_STATS } from '@/lib/utils/battle/combat-stats';
 import { stubReserve } from '@/lib/utils/battle/participant/reserve';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -17,55 +26,7 @@ import type {
     ActiveEffect,
     BattleAttack,
     BattleParticipant,
-    BattleParticipantBattleData,
 } from '@/types/battle';
-
-const PUBLIC_BATTLE_KEYS = [
-    'attacks',
-    'position',
-    'movement',
-    'facing',
-    'turnStartPosition',
-    'dying',
-    'summonedBy',
-    'phantomOf',
-    'object',
-    'dismissed',
-    'extraTurnActive',
-    'reserved',
-    'revealPending',
-    'escaped',
-    'dormant',
-    'auraZones',
-    'airborne',
-    'attacksLeft',
-    'pendingExtraActions',
-    'movementUsed',
-    'readied',
-    'returnedThisTurn',
-    'mazeWakeRound',
-    'hazardHitRound',
-    'zoneHits',
-] as const satisfies readonly (keyof BattleParticipantBattleData)[];
-
-const PUBLIC_BATTLE_KEY_SET: ReadonlySet<string> = new Set(PUBLIC_BATTLE_KEYS);
-
-function publicBattleFields<T extends object>(data: T): Partial<T> {
-    return Object.fromEntries(
-        Object.entries(data).filter(
-            ([key, value]) =>
-                value !== undefined && PUBLIC_BATTLE_KEY_SET.has(key)
-        )
-    ) as Partial<T>;
-}
-
-const PUBLIC_ABILITY_KEYS = [
-    'level',
-    'initiative',
-    'baseInitiative',
-    'race',
-    'raceId',
-] as const;
 
 export const NEUTRAL_SCORES = {
     strength: 10,
@@ -122,48 +83,33 @@ function slotRedactor(rules: Ruleset): SlotRedact {
     };
 }
 
-const withoutConcealed = (effects: ActiveEffect[]) =>
-    effects
-        .filter((e) => !e.concealed)
-        .map((e) =>
-            e.granted || e.grantedAttacks || e.weaponOverride
-                ? {
-                      ...e,
-                      ...(e.weaponOverride && {
-                          weaponOverride: {
-                              appliesTo: e.weaponOverride.appliesTo,
-                              magical: e.weaponOverride.magical,
-                          },
-                      }),
-                      ...(e.granted && {
-                          granted: {
-                              ...e.granted,
-                              abilities: redactAbilities(e.granted.abilities),
-                          },
-                      }),
-                      ...(e.grantedAttacks && {
-                          grantedAttacks: e.grantedAttacks.map(redactAttack),
-                      }),
-                  }
-                : e
-        );
+function redactEffect(e: ActiveEffect): ActiveEffect {
+    const { granted, grantedAttacks, weaponOverride } = e;
 
-const SECRET_ATTACK_KEYS = [
-    'versatileDice',
-    'damageBonus',
-    'guaranteedDamage',
-    'damageDistribution',
-] as const satisfies readonly (keyof BattleAttack)[];
+    return projectFields(e, EFFECT_FIELDS, {
+        granted:
+            granted &&
+            projectFields(granted, GRANTED_FIELDS, {
+                abilities: redactAbilities(granted.abilities),
+            }),
+        grantedAttacks: grantedAttacks?.map(redactAttack),
+        weaponOverride: weaponOverride && {
+            appliesTo: weaponOverride.appliesTo,
+            magical: weaponOverride.magical,
+        },
+    });
+}
+
+const redactEffects = (effects: ActiveEffect[]) =>
+    effects.filter((e) => !e.concealed).map(redactEffect);
 
 const SECRET_EFFECT_FLAGS = new Set(['resistance', 'spellAbsorb']);
 
-function redactAttack(a: BattleAttack): BattleAttack {
-    const open = { ...a, attackBonus: 0, damageDice: '' };
-
-    for (const key of SECRET_ATTACK_KEYS) delete open[key];
-
-    return open;
-}
+const redactAttack = (a: BattleAttack): BattleAttack => ({
+    ...projectFields(a, ATTACK_FIELDS),
+    attackBonus: 0,
+    damageDice: '',
+});
 
 function redactAbilities(abilities: ResolvedAbility[]): ResolvedAbility[] {
     return abilities.flatMap((a) => {
@@ -214,49 +160,36 @@ function redactOne(
     p: BattleParticipant,
     redact: SlotRedact
 ): BattleParticipant {
-    const { activeEffects, system, resolvedAbilities } = p.battleData;
-
-    const battleData = {
-        ...publicBattleFields(p.battleData),
-        activeEffects: withoutConcealed(activeEffects),
-        attacks: (p.battleData.attacks ?? []).map(redactAttack),
-        equippedArtifacts: [],
-        resolvedAbilities: redactAbilities(resolvedAbilities ?? []),
-    } as BattleParticipantBattleData;
-
-    const slot = redact(system, 'battle');
-
-    if (slot) battleData.system = slot;
-
-    const abilities = Object.fromEntries(
-        Object.entries(p.abilities).filter(
-            ([k, v]) =>
-                v !== undefined &&
-                (PUBLIC_ABILITY_KEYS as readonly string[]).includes(k)
-        )
-    ) as Pick<
-        BattleParticipant['abilities'],
-        (typeof PUBLIC_ABILITY_KEYS)[number]
-    >;
+    const { attacks, activeEffects, resolvedAbilities } = p.battleData;
 
     const abilitySlot = redact(p.abilities.system, 'abilities');
 
+    const battleSlot = redact(p.battleData.system, 'battle');
+
     return {
-        ...p,
+        basicInfo: projectFields(p.basicInfo, BASIC_INFO_FIELDS),
         abilities: {
             ...NEUTRAL_SCORES,
-            ...abilities,
+            ...projectFields(p.abilities, ABILITY_FIELDS),
             ...(abilitySlot && { system: abilitySlot }),
         },
         combatStats: {
-            ...p.combatStats,
+            ...projectFields(p.combatStats, COMBAT_STAT_FIELDS),
             ...projectHp(p),
             tempHp: 0,
             armorClass: 0,
             ...NEUTRAL_HIDDEN_STATS,
         },
         spellcasting: { spellSlots: {}, knownSpells: [] },
-        battleData,
+        battleData: {
+            ...projectFields(p.battleData, BATTLE_DATA_FIELDS),
+            activeEffects: redactEffects(activeEffects),
+            attacks: (attacks ?? []).map(redactAttack),
+            equippedArtifacts: [],
+            resolvedAbilities: redactAbilities(resolvedAbilities ?? []),
+            ...(battleSlot && { system: battleSlot }),
+        },
+        actionFlags: projectFields(p.actionFlags, ACTION_FLAG_FIELDS),
     };
 }
 
@@ -288,90 +221,68 @@ export const redactPendingForViewer = (
         ? pending
         : stubReserve(redactParticipantsForViewer(viewer, pending, rules));
 
+const filled = <T extends object>(value: T | undefined): T | undefined =>
+    value && Object.keys(value).length ? value : undefined;
+
+type StatsPatch = NonNullable<BattleParticipantPatch['combatStats']>;
+
+function redactStatsPatch(
+    stats: StatsPatch,
+    owner: BattleParticipant
+): StatsPatch {
+    const { currentHp, maxHp, status } = stats;
+
+    const healthMoved =
+        currentHp !== undefined || maxHp !== undefined || status !== undefined;
+
+    return {
+        ...projectFields(stats, COMBAT_STAT_FIELDS),
+        ...(healthMoved &&
+            projectHp({
+                ...owner,
+                combatStats: {
+                    ...owner.combatStats,
+                    ...(currentHp !== undefined && { currentHp }),
+                    ...(maxHp !== undefined && { maxHp }),
+                    ...(status !== undefined && { status }),
+                },
+            })),
+    };
+}
+
 function redactPatch(
     patch: BattleParticipantPatch,
     owner: BattleParticipant,
     redact: SlotRedact
 ): BattleParticipantPatch {
-    const {
-        combatStats,
-        abilities,
-        battleData,
-        spellcasting: _spells,
-        ...rest
-    } = patch;
+    const { basicInfo, abilities, combatStats, battleData, actionFlags } =
+        patch;
 
-    const out: BattleParticipantPatch = { ...rest };
-
-    if (combatStats) {
-        const {
-            currentHp,
-            maxHp,
-            tempHp: _t,
-            armorClass: _ac,
-            ...stats
-        } = combatStats;
-
-        for (const key of HIDDEN_COMBAT_STATS)
-            delete (stats as Record<string, unknown>)[key];
-
-        const projected =
-            currentHp !== undefined ||
-            maxHp !== undefined ||
-            stats.status !== undefined
-                ? projectHp({
-                      ...owner,
-                      combatStats: {
-                          ...owner.combatStats,
-                          ...(currentHp !== undefined && { currentHp }),
-                          ...(maxHp !== undefined && { maxHp }),
-                          ...(stats.status !== undefined && {
-                              status: stats.status,
-                          }),
-                      },
-                  })
-                : undefined;
-
-        out.combatStats = { ...stats, ...projected };
-    }
-
-    if (abilities) {
-        const { system, ...scores } = abilities;
-
-        const kept = Object.fromEntries(
-            PUBLIC_ABILITY_KEYS.flatMap((k) =>
-                scores[k] === undefined ? [] : [[k, scores[k]]]
-            )
-        );
-
-        const slot = redact(system, 'abilities');
-
-        const next = { ...kept, ...(slot && { system: slot }) };
-
-        if (Object.keys(next).length) out.abilities = next;
-    }
-
-    if (battleData) {
-        const { activeEffects, system, resolvedAbilities } = battleData;
-
-        const next: Partial<BattleParticipantBattleData> =
-            publicBattleFields(battleData);
-
-        if (resolvedAbilities)
-            next.resolvedAbilities = redactAbilities(resolvedAbilities);
-
-        if (next.attacks) next.attacks = next.attacks.map(redactAttack);
-
-        if (activeEffects) next.activeEffects = withoutConcealed(activeEffects);
-
-        const slot = redact(system, 'battle');
-
-        if (slot) next.system = slot;
-
-        if (Object.keys(next).length) out.battleData = next;
-    }
-
-    return out;
+    return projectFields(patch, PATCH_FIELDS, {
+        basicInfo: basicInfo && projectFields(basicInfo, BASIC_INFO_FIELDS),
+        abilities: filled(
+            abilities &&
+                projectFields(abilities, ABILITY_FIELDS, {
+                    system: redact(abilities.system, 'abilities'),
+                })
+        ),
+        combatStats: combatStats && redactStatsPatch(combatStats, owner),
+        battleData: filled(
+            battleData &&
+                projectFields(battleData, BATTLE_DATA_FIELDS, {
+                    attacks: battleData.attacks?.map(redactAttack),
+                    activeEffects:
+                        battleData.activeEffects &&
+                        redactEffects(battleData.activeEffects),
+                    resolvedAbilities:
+                        battleData.resolvedAbilities &&
+                        redactAbilities(battleData.resolvedAbilities),
+                    system: redact(battleData.system, 'battle'),
+                })
+        ),
+        actionFlags:
+            actionFlags && projectFields(actionFlags, ACTION_FLAG_FIELDS),
+    });
 }
 
 export function redactPatchesForViewer(

@@ -29,6 +29,7 @@ const FROZEN: Record<VocabKind, string[]> = {
     legendaryKinds: ['lair'],
     rollKinds: ['morale'],
     combatStats: ['morale'],
+    battleDataFields: ['artifactSets', 'lairResistances'],
     logFields: ['morale'],
     equipSlots: ['offHand'],
     characterLogTypes: [

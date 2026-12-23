@@ -15,6 +15,11 @@ export const HIDDEN_COMBAT_STATS: readonly StatKey[] = moduleVocab(
     .filter((e) => e.hidden)
     .map((e) => e.id as StatKey);
 
+/** Module keys of `combatStats` that players receive as they are */
+export const PUBLIC_MODULE_STATS: readonly string[] = moduleVocab(
+    'combatStats'
+).flatMap((e) => [...(e.hidden ? [] : [e.id]), ...(e.legacyPublic ?? [])]);
+
 export const NEUTRAL_HIDDEN_STATS: Partial<BattleParticipantCombatStats> =
     Object.fromEntries(
         moduleVocab('combatStats')

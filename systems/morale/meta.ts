@@ -32,7 +32,14 @@ export const MORALE_META = {
                 fearBlock: true,
             },
         ],
-        combatStats: [{ id: 'morale', hidden: true, neutral: 0 }],
+        combatStats: [
+            {
+                id: 'morale',
+                hidden: true,
+                neutral: 0,
+                legacyPublic: ['moraleCap'],
+            },
+        ],
         rollKinds: [{ id: 'morale', after: 'heal' }],
         logFields: [{ id: 'morale', code: 'm', prefix: 'moraleLog.check.' }],
         actionTypes: [{ id: 'morale_skip', logged: true }],

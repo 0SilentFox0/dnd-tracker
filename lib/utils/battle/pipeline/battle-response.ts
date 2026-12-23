@@ -15,7 +15,7 @@ import {
     withoutPosition,
 } from '@/lib/utils/battle/fog/participant-visibility';
 import { clientMapOf } from '@/lib/utils/battle/map-storage/persisted-map';
-import { publicMap, reserveOf } from '@/lib/utils/battle/participant/reserve';
+import { reserveOf } from '@/lib/utils/battle/participant/reserve';
 import {
     crossesPrepared,
     preparedDeltaForPlayer,
@@ -26,6 +26,15 @@ import {
     checkVictoryConditions,
     planHolds,
 } from '@/lib/utils/battle/turn/victory';
+import { projectFields } from '@/lib/utils/battle/view/field-rules';
+import {
+    DELTA_FIELDS,
+    DELTA_SCENE_FIELDS,
+    MAP_STATE_DELTA_FIELDS,
+    MAP_STATE_FIELDS,
+    playerMap,
+    SCENE_FIELDS,
+} from '@/lib/utils/battle/view/player-fields';
 import {
     redactParticipantsForViewer,
     redactPatchesForViewer,
@@ -121,25 +130,10 @@ function fogFilterDelta(
     return same ? delta : { ...delta, upserted, ...(patched && { patched }) };
 }
 
-function mapFields(meta: LoadedBattle['meta'], hide?: boolean) {
-    const { mapRef, mapState } = meta;
-
-    const map = clientMapOf(meta);
-
-    return {
-        map: hide ? publicMap(map) : map,
-        ...(mapRef && { mapRef }),
-        ...(mapState && { mapState }),
-    };
-}
-
 function fogRedacted(
     participants: BattleParticipant[],
-    viewer: Viewer,
     meta: Pick<LoadedBattle['meta'], 'map' | 'mapState'>
 ): BattleParticipant[] {
-    if (viewer.isDM) return participants;
-
     const hidden = fogHiddenForPlayers(fogContextOf(meta), participants);
 
     if (!hidden.size) return participants;
@@ -163,45 +157,31 @@ export function toBattleResponse(
 ): BattleScene {
     const { meta } = loaded;
 
-    const hide = view && !view.isDM;
+    const player = view && !view.isDM;
 
-    if (hide && scene.status === BattleStatus.PREPARED)
+    if (player && scene.status === BattleStatus.PREPARED)
         return preparedSceneForPlayer(scene, meta);
 
-    const viewer = view && viewerOf(view, participants);
-
-    return {
+    const full: BattleScene = {
         id: scene.id,
         campaignId: scene.campaignId,
         name: meta.name,
         description: meta.description ?? undefined,
         status: scene.status,
-        participants:
-            scene.status === BattleStatus.PREPARED ? meta.setup : [],
+        participants: scene.status === BattleStatus.PREPARED ? meta.setup : [],
         currentRound: scene.round,
         currentTurnIndex: scene.turnIndex,
-        initiativeOrder: viewer
-            ? fogRedacted(
-                  redactParticipantsForViewer(viewer, participants, meta.rules),
-                  viewer,
-                  meta
-              )
-            : participants,
-        ...(viewer &&
-            !viewer.isDM &&
-            !viewer.canSeeEnemyHp && { redacted: true as const }),
-        pendingSummons: viewer
-            ? redactPendingForViewer(viewer, pending, meta.rules)
-            : pending,
-        pendingChoice: hide
-            ? redactPendingForPlayers(publicPending(scene.pendingChoice))
-            : publicPending(scene.pendingChoice),
+        initiativeOrder: participants,
+        pendingSummons: pending,
+        pendingChoice: publicPending(scene.pendingChoice),
         ...(scene.sceneState && { system: scene.sceneState }),
-        ...mapFields(meta, hide),
+        map: clientMapOf(meta),
+        ...(meta.mapRef && { mapRef: meta.mapRef }),
+        ...(meta.mapState && { mapState: meta.mapState }),
         audio: meta.audio ?? null,
         ...(view?.isDM && meta.plan && { plan: meta.plan }),
         ...(planHolds(meta.plan) && { planHold: true }),
-        rules: hide ? stripPlayerHiddenRules(meta.rules) : meta.rules,
+        rules: meta.rules,
         turnTimerSeconds: meta.turnTimerSeconds ?? null,
         battleLog: log.entries,
         ...(log.mode === 'append' && { battleLogMode: 'append' as const }),
@@ -219,6 +199,42 @@ export function toBattleResponse(
             userRole: view.isDM ? CampaignRole.DM : CampaignRole.PLAYER,
         }),
     };
+
+    return player
+        ? sceneForPlayer(full, meta, viewerOf(view, participants))
+        : full;
+}
+
+function sceneForPlayer(
+    scene: BattleScene,
+    meta: LoadedBattle['meta'],
+    viewer: Viewer
+): BattleScene {
+    const { initiativeOrder, pendingSummons = [], map, mapState } = scene;
+
+    return {
+        ...projectFields(scene, SCENE_FIELDS, {
+            participants: [],
+            pendingSummons: redactPendingForViewer(
+                viewer,
+                pendingSummons,
+                meta.rules
+            ),
+            pendingChoice: redactPendingForPlayers(scene.pendingChoice),
+            map: playerMap(map),
+            mapState: mapState && projectFields(mapState, MAP_STATE_FIELDS),
+            rules: stripPlayerHiddenRules(meta.rules),
+            initiativeOrder: fogRedacted(
+                redactParticipantsForViewer(
+                    viewer,
+                    initiativeOrder,
+                    meta.rules
+                ),
+                meta
+            ),
+        }),
+        ...(!viewer.canSeeEnemyHp && { redacted: true as const }),
+    };
 }
 
 export function redactDeltaForPlayers(
@@ -230,7 +246,9 @@ export function redactDeltaForPlayers(
 ): { delta: ClientBattleDelta; changed: boolean } {
     const sceneIn = delta.scene as ClientBattleDelta['scene'] | undefined;
 
-    if (!viewer.isDM && sceneIn?.status === BattleStatus.PREPARED)
+    if (viewer.isDM) return { delta, changed: false };
+
+    if (sceneIn?.status === BattleStatus.PREPARED)
         return { delta: preparedDeltaForPlayer(delta), changed: true };
 
     const { entries, changed: logChanged } = redactLogForPlayers(delta.log, {
@@ -238,8 +256,7 @@ export function redactDeltaForPlayers(
         rules,
     });
 
-    const fogged =
-        fog && !viewer.isDM ? fogFilterDelta(delta, fog, participants) : delta;
+    const fogged = fog ? fogFilterDelta(delta, fog, participants) : delta;
 
     const upserted = redactParticipantsForViewer(
         viewer,
@@ -254,79 +271,39 @@ export function redactDeltaForPlayers(
     const pending =
         delta.pending && redactPendingForViewer(viewer, delta.pending, rules);
 
-    const pendingChoice = viewer.isDM
-        ? sceneIn?.pendingChoice
-        : redactPendingForPlayers(sceneIn?.pendingChoice);
-
-    const publicSceneMap = viewer.isDM ? sceneIn?.map : publicMap(sceneIn?.map);
-
-    const sceneChanged =
-        !!sceneIn &&
-        (pendingChoice !== sceneIn.pendingChoice ||
-            publicSceneMap !== sceneIn.map);
-
-    const planStripped =
-        !viewer.isDM &&
-        (delta.plan !== undefined || delta.planState !== undefined);
-
-    const touched =
-        planStripped ||
-        logChanged ||
-        sceneChanged ||
-        upserted !== delta.upserted ||
-        patched !== delta.patched ||
-        pending !== delta.pending;
-
-    const { plan: _plan, planState: _planState, ...publicDelta } = delta;
-
-    const projected: ClientBattleDelta = touched
-        ? {
-              ...(viewer.isDM ? delta : publicDelta),
-              log: entries,
-              upserted,
-              ...(patched && { patched }),
-              ...(pending && { pending }),
-              ...(sceneChanged && {
-                  scene: {
-                      ...delta.scene,
-                      pendingChoice,
-                      ...(publicSceneMap !== sceneIn?.map && {
-                          map: publicSceneMap,
-                      }),
-                  },
-              }),
-          }
-        : delta;
+    const projected = projectFields(delta, DELTA_FIELDS, {
+        scene:
+            sceneIn &&
+            projectFields(sceneIn, DELTA_SCENE_FIELDS, {
+                pendingChoice: redactPendingForPlayers(sceneIn.pendingChoice),
+                map: playerMap(sceneIn.map),
+                mapState:
+                    sceneIn.mapState &&
+                    projectFields(sceneIn.mapState, MAP_STATE_DELTA_FIELDS),
+            }),
+        log: logChanged ? entries : delta.log,
+        upserted,
+        patched,
+        pending,
+    });
 
     // a projection that serialises to the same payload leaks nothing and needs no dm twin
-    const changed = touched && !sameDeltaPayload(delta, projected);
+    const changed = !sameDeltaPayload(delta, projected);
 
     return { delta: changed ? projected : delta, changed };
 }
 
-function sameDeltaPayload(a: ClientBattleDelta, b: ClientBattleDelta): boolean {
-    const pick = ({
-        log,
-        upserted,
-        patched,
-        pending,
-        scene,
-        plan,
-        planState,
-    }: ClientBattleDelta) =>
-        JSON.stringify([
-            plan,
-            planState,
-            log,
-            upserted,
-            patched,
-            pending,
-            scene?.pendingChoice,
-            scene?.map,
-        ]);
-
-    return pick(a) === pick(b);
-}
+const sameDeltaPayload = (
+    full: ClientBattleDelta,
+    projected: ClientBattleDelta
+): boolean =>
+    (Object.keys(full) as (keyof ClientBattleDelta)[]).every(
+        (key) =>
+            full[key] === projected[key] ||
+            // `plan: null` of a battle without a plan is nothing to hide
+            JSON.stringify(full[key] ?? null) ===
+                JSON.stringify(projected[key] ?? null)
+    );
 
 const refetchSignal = (delta: ClientBattleDelta): BattleRefetchSignal => ({
     battleId: delta.battleId,

@@ -1,0 +1,1128 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`what a player gets from fully filled objects > a patch of an enemy 1`] = `
+[
+  {
+    "abilities": {
+      "baseInitiative": 15,
+      "initiative": 17,
+      "level": 6,
+      "race": "demon",
+      "raceId": "r1",
+      "system": {
+        "data": {},
+        "key": "d20",
+      },
+    },
+    "actionFlags": {
+      "hasExtraTurn": false,
+      "hasUsedAction": true,
+      "hasUsedBonusAction": false,
+      "hasUsedReaction": true,
+    },
+    "basicInfo": {
+      "avatar": "/foe.webp",
+      "battleId": "b1",
+      "controlledBy": "dm",
+      "id": "foe",
+      "instanceId": "unit-1-2",
+      "instanceNumber": 2,
+      "isExtraTurnSlot": false,
+      "name": "Foe",
+      "side": "enemy",
+      "sourceId": "unit-1",
+      "sourceType": "unit",
+      "xp": 450,
+    },
+    "battleData": {
+      "activeEffects": [
+        {
+          "abilityEffects": [
+            {
+              "attackKind": "all",
+              "flag": "advantage",
+              "kind": "flag",
+            },
+          ],
+          "abilityKey": "k",
+          "anchorOf": "z",
+          "anchoredZone": {
+            "casterId": "hero",
+            "radiusFeet": 10,
+            "side": "all",
+            "spellId": "s",
+            "spellName": "S",
+          },
+          "appliedAt": {
+            "round": 1,
+            "timestamp": "1970-01-01T00:00:00.000Z",
+          },
+          "armed": true,
+          "breakOnDamage": true,
+          "breakOnDamageFrom": "sourceSide",
+          "breakable": {
+            "ac": 12,
+            "hp": 9,
+          },
+          "carriedByZone": "z",
+          "charmOrigin": {
+            "controlledBy": "dm",
+            "side": "enemy",
+          },
+          "concentration": {
+            "castId": "c",
+            "spellName": "S",
+          },
+          "concentrationOf": {
+            "castId": "c",
+            "casterId": "hero",
+          },
+          "consumeOn": "ownHit",
+          "countdownAtTurnStart": true,
+          "cureSave": {
+            "ability": "wisdom",
+            "dc": 14,
+          },
+          "description": "text",
+          "dotDamage": {
+            "damagePerRound": 5,
+            "damageType": "fire",
+            "dice": "1d6",
+          },
+          "duration": 3,
+          "effects": [
+            {
+              "type": "armor",
+              "value": -2,
+            },
+          ],
+          "endsMinFeet": 30,
+          "endsOn": [
+            "allyHelp",
+          ],
+          "escapeDc": 13,
+          "exhaustionHpHalved": 10,
+          "exhaustionVariant": "2024",
+          "expireAtTurnEnd": true,
+          "fxAura": "burning",
+          "fxElement": "fire",
+          "granted": {
+            "abilities": [
+              {
+                "effects": [
+                  {
+                    "attackKind": "all",
+                    "flag": "advantage",
+                    "kind": "flag",
+                  },
+                ],
+                "id": "lent",
+                "key": "spell:s:lent",
+                "name": "Lent",
+                "source": {
+                  "id": "s",
+                  "name": "S",
+                  "type": "skill",
+                },
+                "trigger": {
+                  "event": "passive",
+                },
+              },
+            ],
+            "casterId": "hero",
+            "consumeOnUse": true,
+          },
+          "grantedAttacks": [
+            {
+              "abilityOverride": "wisdom",
+              "ammo": {
+                "capacity": 6,
+                "reload": 1,
+              },
+              "attackBonus": 0,
+              "blastRadius": 1,
+              "damageDice": "",
+              "damageType": "slashing",
+              "extraDamage": {
+                "dice": "1d4",
+                "type": "fire",
+              },
+              "hand": "off",
+              "id": "atk",
+              "ignoresEngagement": true,
+              "maxTargets": 2,
+              "minTargets": 1,
+              "name": "Claw",
+              "noLevelDice": true,
+              "overridden": true,
+              "properties": "heavy",
+              "range": "5",
+              "reachCells": 2,
+              "system": {
+                "data": {
+                  "quality": "keen",
+                },
+                "key": "any",
+              },
+              "targetType": "target",
+              "traits": [
+                "light",
+              ],
+              "type": "melee",
+              "weaponCategory": "martial",
+            },
+          ],
+          "hitRider": {
+            "attackKind": "any",
+            "casterId": "hero",
+            "chargesLeft": 1,
+            "damageType": "fire",
+            "extraDice": "1d6",
+          },
+          "hotHeal": {
+            "healPerRound": 2,
+          },
+          "icon": "skull",
+          "id": "eff",
+          "label": "Curse",
+          "linkedTo": "other",
+          "maxHpReduced": 5,
+          "name": "Curse",
+          "offMap": {
+            "mode": "banish",
+          },
+          "permanent": true,
+          "saveEnds": {
+            "ability": "wisdom",
+            "dc": 15,
+          },
+          "saveTally": {
+            "f": 2,
+            "s": 1,
+          },
+          "source": {
+            "abilityName": "Hex",
+            "name": "Hero",
+            "participantId": "hero",
+          },
+          "suppressedUntil": 4,
+          "type": "debuff",
+          "weaponOverride": {
+            "appliesTo": "melee",
+            "magical": true,
+          },
+          "zone": {
+            "key": "z",
+            "ownerId": "hero",
+          },
+        },
+      ],
+      "airborne": {
+        "name": "Leap",
+        "percent": 50,
+        "since": 1,
+      },
+      "attacks": [
+        {
+          "abilityOverride": "wisdom",
+          "ammo": {
+            "capacity": 6,
+            "reload": 1,
+          },
+          "attackBonus": 0,
+          "blastRadius": 1,
+          "damageDice": "",
+          "damageType": "slashing",
+          "extraDamage": {
+            "dice": "1d4",
+            "type": "fire",
+          },
+          "hand": "off",
+          "id": "atk",
+          "ignoresEngagement": true,
+          "maxTargets": 2,
+          "minTargets": 1,
+          "name": "Claw",
+          "noLevelDice": true,
+          "overridden": true,
+          "properties": "heavy",
+          "range": "5",
+          "reachCells": 2,
+          "system": {
+            "data": {
+              "quality": "keen",
+            },
+            "key": "any",
+          },
+          "targetType": "target",
+          "traits": [
+            "light",
+          ],
+          "type": "melee",
+          "weaponCategory": "martial",
+        },
+      ],
+      "attacksLeft": 2,
+      "auraZones": {
+        "aura": 2,
+      },
+      "dismissed": false,
+      "dormant": false,
+      "dying": true,
+      "escaped": false,
+      "extraTurnActive": true,
+      "facing": "n",
+      "hazardHitRound": 1,
+      "mazeWakeRound": 2,
+      "movement": {
+        "fly": 60,
+      },
+      "movementUsed": 10,
+      "object": {
+        "spellId": "s1",
+      },
+      "pendingExtraActions": 1,
+      "phantomOf": "hero",
+      "position": {
+        "x": 3,
+        "y": 4,
+      },
+      "readied": {
+        "kind": "attack",
+        "round": 1,
+      },
+      "reserved": false,
+      "resolvedAbilities": [
+        {
+          "effects": [
+            {
+              "attackKind": "all",
+              "flag": "advantage",
+              "kind": "flag",
+            },
+          ],
+          "id": "lent",
+          "key": "spell:s:lent",
+          "name": "Lent",
+          "source": {
+            "id": "s",
+            "name": "S",
+            "type": "skill",
+          },
+          "trigger": {
+            "event": "passive",
+          },
+        },
+        {
+          "effects": [
+            {
+              "attackKind": "all",
+              "flag": "advantage",
+              "kind": "flag",
+            },
+          ],
+          "key": "skill:s:mixed",
+          "name": "Lent",
+          "source": {
+            "id": "s",
+            "name": "S",
+            "type": "skill",
+          },
+          "trigger": {
+            "event": "passive",
+          },
+        },
+      ],
+      "returnedThisTurn": true,
+      "revealPending": true,
+      "summonedBy": "hero",
+      "system": {
+        "data": {},
+        "key": "d20",
+      },
+      "turnStartPosition": {
+        "x": 1,
+        "y": 1,
+      },
+      "zoneHits": {
+        "z": 1,
+      },
+    },
+    "combatStats": {
+      "currentHp": 75,
+      "gridSize": 2,
+      "maxHp": 100,
+      "maxTargets": 3,
+      "minTargets": 1,
+      "speed": 35,
+      "status": "active",
+    },
+    "id": "foe",
+  },
+]
+`;
+
+exports[`what a player gets from fully filled objects > an enemy: the same in the scene, the reserve queue and the delta 1`] = `
+{
+  "abilities": {
+    "baseInitiative": 15,
+    "charisma": 10,
+    "constitution": 10,
+    "dexterity": 10,
+    "initiative": 17,
+    "intelligence": 10,
+    "level": 6,
+    "modifiers": {
+      "charisma": 0,
+      "constitution": 0,
+      "dexterity": 0,
+      "intelligence": 0,
+      "strength": 0,
+      "wisdom": 0,
+    },
+    "proficiencyBonus": 0,
+    "race": "demon",
+    "raceId": "r1",
+    "strength": 10,
+    "system": {
+      "data": {},
+      "key": "d20",
+    },
+    "wisdom": 10,
+  },
+  "actionFlags": {
+    "hasExtraTurn": false,
+    "hasUsedAction": true,
+    "hasUsedBonusAction": false,
+    "hasUsedReaction": true,
+  },
+  "basicInfo": {
+    "avatar": "/foe.webp",
+    "battleId": "b1",
+    "controlledBy": "dm",
+    "id": "foe",
+    "instanceId": "unit-1-2",
+    "instanceNumber": 2,
+    "isExtraTurnSlot": false,
+    "name": "Foe",
+    "side": "enemy",
+    "sourceId": "unit-1",
+    "sourceType": "unit",
+    "xp": 450,
+  },
+  "battleData": {
+    "activeEffects": [
+      {
+        "abilityEffects": [
+          {
+            "attackKind": "all",
+            "flag": "advantage",
+            "kind": "flag",
+          },
+        ],
+        "abilityKey": "k",
+        "anchorOf": "z",
+        "anchoredZone": {
+          "casterId": "hero",
+          "radiusFeet": 10,
+          "side": "all",
+          "spellId": "s",
+          "spellName": "S",
+        },
+        "appliedAt": {
+          "round": 1,
+          "timestamp": "1970-01-01T00:00:00.000Z",
+        },
+        "armed": true,
+        "breakOnDamage": true,
+        "breakOnDamageFrom": "sourceSide",
+        "breakable": {
+          "ac": 12,
+          "hp": 9,
+        },
+        "carriedByZone": "z",
+        "charmOrigin": {
+          "controlledBy": "dm",
+          "side": "enemy",
+        },
+        "concentration": {
+          "castId": "c",
+          "spellName": "S",
+        },
+        "concentrationOf": {
+          "castId": "c",
+          "casterId": "hero",
+        },
+        "consumeOn": "ownHit",
+        "countdownAtTurnStart": true,
+        "cureSave": {
+          "ability": "wisdom",
+          "dc": 14,
+        },
+        "description": "text",
+        "dotDamage": {
+          "damagePerRound": 5,
+          "damageType": "fire",
+          "dice": "1d6",
+        },
+        "duration": 3,
+        "effects": [
+          {
+            "type": "armor",
+            "value": -2,
+          },
+        ],
+        "endsMinFeet": 30,
+        "endsOn": [
+          "allyHelp",
+        ],
+        "escapeDc": 13,
+        "exhaustionHpHalved": 10,
+        "exhaustionVariant": "2024",
+        "expireAtTurnEnd": true,
+        "fxAura": "burning",
+        "fxElement": "fire",
+        "granted": {
+          "abilities": [
+            {
+              "effects": [
+                {
+                  "attackKind": "all",
+                  "flag": "advantage",
+                  "kind": "flag",
+                },
+              ],
+              "id": "lent",
+              "key": "spell:s:lent",
+              "name": "Lent",
+              "source": {
+                "id": "s",
+                "name": "S",
+                "type": "skill",
+              },
+              "trigger": {
+                "event": "passive",
+              },
+            },
+          ],
+          "casterId": "hero",
+          "consumeOnUse": true,
+        },
+        "grantedAttacks": [
+          {
+            "abilityOverride": "wisdom",
+            "ammo": {
+              "capacity": 6,
+              "reload": 1,
+            },
+            "attackBonus": 0,
+            "blastRadius": 1,
+            "damageDice": "",
+            "damageType": "slashing",
+            "extraDamage": {
+              "dice": "1d4",
+              "type": "fire",
+            },
+            "hand": "off",
+            "id": "atk",
+            "ignoresEngagement": true,
+            "maxTargets": 2,
+            "minTargets": 1,
+            "name": "Claw",
+            "noLevelDice": true,
+            "overridden": true,
+            "properties": "heavy",
+            "range": "5",
+            "reachCells": 2,
+            "system": {
+              "data": {
+                "quality": "keen",
+              },
+              "key": "any",
+            },
+            "targetType": "target",
+            "traits": [
+              "light",
+            ],
+            "type": "melee",
+            "weaponCategory": "martial",
+          },
+        ],
+        "hitRider": {
+          "attackKind": "any",
+          "casterId": "hero",
+          "chargesLeft": 1,
+          "damageType": "fire",
+          "extraDice": "1d6",
+        },
+        "hotHeal": {
+          "healPerRound": 2,
+        },
+        "icon": "skull",
+        "id": "eff",
+        "label": "Curse",
+        "linkedTo": "other",
+        "maxHpReduced": 5,
+        "name": "Curse",
+        "offMap": {
+          "mode": "banish",
+        },
+        "permanent": true,
+        "saveEnds": {
+          "ability": "wisdom",
+          "dc": 15,
+        },
+        "saveTally": {
+          "f": 2,
+          "s": 1,
+        },
+        "source": {
+          "abilityName": "Hex",
+          "name": "Hero",
+          "participantId": "hero",
+        },
+        "suppressedUntil": 4,
+        "type": "debuff",
+        "weaponOverride": {
+          "appliesTo": "melee",
+          "magical": true,
+        },
+        "zone": {
+          "key": "z",
+          "ownerId": "hero",
+        },
+      },
+    ],
+    "airborne": {
+      "name": "Leap",
+      "percent": 50,
+      "since": 1,
+    },
+    "attacks": [
+      {
+        "abilityOverride": "wisdom",
+        "ammo": {
+          "capacity": 6,
+          "reload": 1,
+        },
+        "attackBonus": 0,
+        "blastRadius": 1,
+        "damageDice": "",
+        "damageType": "slashing",
+        "extraDamage": {
+          "dice": "1d4",
+          "type": "fire",
+        },
+        "hand": "off",
+        "id": "atk",
+        "ignoresEngagement": true,
+        "maxTargets": 2,
+        "minTargets": 1,
+        "name": "Claw",
+        "noLevelDice": true,
+        "overridden": true,
+        "properties": "heavy",
+        "range": "5",
+        "reachCells": 2,
+        "system": {
+          "data": {
+            "quality": "keen",
+          },
+          "key": "any",
+        },
+        "targetType": "target",
+        "traits": [
+          "light",
+        ],
+        "type": "melee",
+        "weaponCategory": "martial",
+      },
+    ],
+    "attacksLeft": 2,
+    "auraZones": {
+      "aura": 2,
+    },
+    "dismissed": false,
+    "dormant": false,
+    "dying": true,
+    "equippedArtifacts": [],
+    "escaped": false,
+    "extraTurnActive": true,
+    "facing": "n",
+    "hazardHitRound": 1,
+    "mazeWakeRound": 2,
+    "movement": {
+      "fly": 60,
+    },
+    "movementUsed": 10,
+    "object": {
+      "spellId": "s1",
+    },
+    "pendingExtraActions": 1,
+    "phantomOf": "hero",
+    "position": {
+      "x": 3,
+      "y": 4,
+    },
+    "readied": {
+      "kind": "attack",
+      "round": 1,
+    },
+    "reserved": false,
+    "resolvedAbilities": [
+      {
+        "effects": [
+          {
+            "attackKind": "all",
+            "flag": "advantage",
+            "kind": "flag",
+          },
+        ],
+        "id": "lent",
+        "key": "spell:s:lent",
+        "name": "Lent",
+        "source": {
+          "id": "s",
+          "name": "S",
+          "type": "skill",
+        },
+        "trigger": {
+          "event": "passive",
+        },
+      },
+      {
+        "effects": [
+          {
+            "attackKind": "all",
+            "flag": "advantage",
+            "kind": "flag",
+          },
+        ],
+        "key": "skill:s:mixed",
+        "name": "Lent",
+        "source": {
+          "id": "s",
+          "name": "S",
+          "type": "skill",
+        },
+        "trigger": {
+          "event": "passive",
+        },
+      },
+    ],
+    "returnedThisTurn": true,
+    "revealPending": true,
+    "summonedBy": "hero",
+    "system": {
+      "data": {},
+      "key": "d20",
+    },
+    "turnStartPosition": {
+      "x": 1,
+      "y": 1,
+    },
+    "zoneHits": {
+      "z": 1,
+    },
+  },
+  "combatStats": {
+    "armorClass": 0,
+    "currentHp": 75,
+    "gridSize": 2,
+    "maxHp": 100,
+    "maxTargets": 3,
+    "minTargets": 1,
+    "morale": 0,
+    "speed": 35,
+    "status": "active",
+    "tempHp": 0,
+  },
+  "spellcasting": {
+    "knownSpells": [],
+    "spellSlots": {},
+  },
+}
+`;
+
+exports[`what a player gets from fully filled objects > system slots: dnd5e 1`] = `
+{
+  "patched": {
+    "abilities": {
+      "data": {},
+      "key": "d20",
+    },
+    "battle": {
+      "data": {},
+      "key": "d20",
+    },
+  },
+  "scene": {
+    "abilities": {
+      "data": {},
+      "key": "d20",
+    },
+    "battle": {
+      "data": {},
+      "key": "d20",
+    },
+  },
+}
+`;
+
+exports[`what a player gets from fully filled objects > system slots: homm 1`] = `
+{
+  "patched": {
+    "abilities": {
+      "data": {
+        "hp": 1,
+      },
+      "key": "d20",
+    },
+    "battle": {
+      "data": {
+        "ext": {
+          "morale": {
+            "cap": 2,
+          },
+        },
+      },
+      "key": "d20",
+    },
+  },
+  "scene": {
+    "abilities": {
+      "data": {
+        "hp": 1,
+      },
+      "key": "d20",
+    },
+    "battle": {
+      "data": {
+        "ext": {
+          "morale": {
+            "cap": 2,
+          },
+        },
+      },
+      "key": "d20",
+    },
+  },
+}
+`;
+
+exports[`what a player gets from fully filled objects > system slots: wfrp 1`] = `
+{
+  "patched": {
+    "abilities": {
+      "data": {
+        "characteristics": {
+          "move": 5,
+        },
+        "stats": {
+          "ag": 0,
+          "ap": {
+            "arm": 0,
+            "body": 0,
+            "head": 0,
+            "leg": 0,
+          },
+          "sb": 0,
+          "size": "large",
+          "tb": 0,
+        },
+      },
+      "key": "wfrp",
+    },
+    "battle": {
+      "data": {
+        "conditionTests": [
+          "bleeding",
+        ],
+      },
+      "key": "wfrp",
+    },
+  },
+  "scene": {
+    "abilities": {
+      "data": {
+        "characteristics": {
+          "move": 5,
+        },
+        "stats": {
+          "ag": 0,
+          "ap": {
+            "arm": 0,
+            "body": 0,
+            "head": 0,
+            "leg": 0,
+          },
+          "sb": 0,
+          "size": "large",
+          "tb": 0,
+        },
+      },
+      "key": "wfrp",
+    },
+    "battle": {
+      "data": {
+        "conditionTests": [
+          "bleeding",
+        ],
+      },
+      "key": "wfrp",
+    },
+  },
+}
+`;
+
+exports[`what a player gets from fully filled objects > the fields of the delta 1`] = `
+{
+  "battleId": "b1",
+  "cancelledFrom": 2,
+  "knowledge": {},
+  "log": [],
+  "order": [
+    "hero",
+    "foe",
+  ],
+  "redacted": true,
+  "removed": [
+    "gone",
+  ],
+  "scene": {
+    "bars": {
+      "add": [],
+      "remove": [
+        "2,2|2,3",
+      ],
+    },
+    "completedAt": null,
+    "lights": null,
+    "look": null,
+    "map": {
+      "ambientLight": "dim",
+      "artBaked": true,
+      "background": "/bg.webp",
+      "backgroundCols": 10,
+      "backgroundRows": 8,
+      "bars": [
+        "2,2|2,3",
+      ],
+      "biome": "forest",
+      "blocked": [
+        "1,1",
+      ],
+      "cols": 10,
+      "doors": {
+        "1,1|1,2": {
+          "open": false,
+        },
+      },
+      "gridOffset": {
+        "x": 1,
+        "y": 2,
+      },
+      "gridType": "square",
+      "lights": [],
+      "look": {
+        "floor": 1,
+        "wall": "stone",
+      },
+      "maze": null,
+      "motion": null,
+      "moveColor": "#fff",
+      "opacity": 0.3,
+      "plainGrid": true,
+      "rows": 8,
+      "sensors": {},
+      "sightBlocked": [
+        "1,2",
+      ],
+      "source": {
+        "attribution": "a",
+        "license": "CC-BY-SA-4.0",
+        "url": "u",
+      },
+      "spellZones": {},
+      "terrain": {
+        "2,2": {
+          "kind": "hazard",
+        },
+      },
+      "terrainAnimUrl": "/anim.webm",
+      "terrainBaked": true,
+      "wallSegments": {},
+      "walls": [
+        "1,1|1,2",
+      ],
+      "weather": "rain",
+    },
+    "mapRef": {
+      "mapId": "m1",
+      "version": 2,
+    },
+    "mapState": {
+      "doors": {
+        "1,1|1,2": {
+          "open": true,
+        },
+      },
+    },
+    "maze": {
+      "dark": true,
+    },
+    "pendingChoice": {
+      "action": "attack",
+      "actorId": "hero",
+      "triggers": [],
+    },
+    "planHold": true,
+    "round": 2,
+    "sensors": {
+      "removed": [
+        "z",
+      ],
+    },
+    "spellZones": {
+      "removed": [
+        "z",
+      ],
+    },
+    "startedAt": "2026-01-01T00:00:00.000Z",
+    "status": "active",
+    "system": {
+      "data": {
+        "momentum": "ally",
+      },
+      "key": "any",
+    },
+    "terrain": {
+      "removed": [],
+      "set": {},
+    },
+    "turnIndex": 1,
+    "turnStartedAt": "2026-01-01T00:01:00.000Z",
+    "wallSegments": {
+      "removed": [
+        "z",
+      ],
+    },
+    "walls": {
+      "add": [
+        "1,1|1,2",
+      ],
+      "remove": [],
+    },
+  },
+  "version": 4,
+}
+`;
+
+exports[`what a player gets from fully filled objects > the fields of the scene 1`] = `
+{
+  "audio": null,
+  "battleLog": [],
+  "battleLogCancelledFrom": 2,
+  "battleLogMode": "append",
+  "campaign": {
+    "friendlyFire": true,
+    "id": "c1",
+  },
+  "campaignId": "c1",
+  "createdAt": "1970-01-01T00:00:00.000Z",
+  "currentRound": 2,
+  "currentTurnIndex": 1,
+  "description": "text",
+  "id": "b1",
+  "isDM": false,
+  "map": {
+    "ambientLight": "dim",
+    "artBaked": true,
+    "background": "/bg.webp",
+    "backgroundCols": 10,
+    "backgroundRows": 8,
+    "bars": [
+      "2,2|2,3",
+    ],
+    "biome": "forest",
+    "blocked": [
+      "1,1",
+    ],
+    "cols": 10,
+    "doors": {
+      "1,1|1,2": {
+        "open": false,
+      },
+    },
+    "gridOffset": {
+      "x": 1,
+      "y": 2,
+    },
+    "gridType": "square",
+    "lights": [],
+    "look": {
+      "floor": 1,
+      "wall": "stone",
+    },
+    "maze": null,
+    "motion": null,
+    "moveColor": "#fff",
+    "opacity": 0.3,
+    "plainGrid": true,
+    "rows": 8,
+    "sensors": {},
+    "sightBlocked": [
+      "1,2",
+    ],
+    "source": {
+      "attribution": "a",
+      "license": "CC-BY-SA-4.0",
+      "url": "u",
+    },
+    "spellZones": {},
+    "terrain": {
+      "2,2": {
+        "kind": "hazard",
+      },
+    },
+    "terrainAnimUrl": "/anim.webm",
+    "terrainBaked": true,
+    "wallSegments": {},
+    "walls": [
+      "1,1|1,2",
+    ],
+    "weather": "rain",
+  },
+  "mapState": {
+    "doors": {
+      "1,1|1,2": {
+        "open": true,
+      },
+    },
+    "fog": {
+      "mode": "off",
+      "revealed": [],
+      "visionRadius": 6,
+    },
+    "removedEdges": [
+      "1,1|1,2",
+    ],
+  },
+  "name": "Battle",
+  "participants": [],
+  "pendingChoice": null,
+  "redacted": true,
+  "startedAt": "1970-01-01T00:00:00.000Z",
+  "status": "active",
+  "system": {
+    "data": {
+      "momentum": "ally",
+    },
+    "key": "any",
+  },
+  "turnStartedAt": "1970-01-01T00:00:00.001Z",
+  "turnTimerSeconds": 60,
+  "userRole": "player",
+  "version": 3,
+}
+`;

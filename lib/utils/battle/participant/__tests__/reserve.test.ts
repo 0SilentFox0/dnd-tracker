@@ -4,10 +4,10 @@ import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/moc
 import {
     dropBattleFlag,
     isReserved,
-    publicMap,
     reserveOf,
     summonsOf,
     toReserve,
+    withoutStartZones,
 } from '@/lib/utils/battle/participant/reserve';
 
 const base = createMockParticipant();
@@ -39,8 +39,8 @@ describe('reserve helpers', () => {
     });
 });
 
-describe('publicMap: початкові позиції', () => {
-    it('publicMap скидає startZones і лишає решту', () => {
+describe('withoutStartZones: початкові позиції', () => {
+    it('withoutStartZones скидає startZones і лишає решту', () => {
         const map = {
             cols: 4,
             rows: 4,
@@ -48,14 +48,18 @@ describe('publicMap: початкові позиції', () => {
             startZones: { ally: [{ x: 0, y: 0, w: 1, h: 1 }], enemy: [] },
         };
 
-        expect(publicMap(map)).toEqual({ cols: 4, rows: 4, opacity: 1 });
-        expect(publicMap(null)).toBeNull();
+        expect(withoutStartZones(map)).toEqual({
+            cols: 4,
+            rows: 4,
+            opacity: 1,
+        });
+        expect(withoutStartZones(null)).toBeNull();
 
         const plain: { cols: number; rows: number; startZones?: undefined } = {
             cols: 4,
             rows: 4,
         };
 
-        expect(publicMap(plain)).toBe(plain);
+        expect(withoutStartZones(plain)).toBe(plain);
     });
 });

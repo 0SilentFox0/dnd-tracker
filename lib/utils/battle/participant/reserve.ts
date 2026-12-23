@@ -62,10 +62,10 @@ export const stubReserve = (
         ? pending.map((p) => (isReserved(p) ? reserveStub(p) : p))
         : pending;
 
-/** Players must not learn where the DM planned the starts. */
-export function publicMap<T extends { startZones?: unknown } | null | undefined>(
-    map: T
-): T {
+/** The zones only serve the placement at the start of the battle */
+export function withoutStartZones<
+    T extends { startZones?: unknown } | null | undefined,
+>(map: T): T {
     if (!map || !map.startZones) return map;
 
     const { startZones: _startZones, ...rest } = map;

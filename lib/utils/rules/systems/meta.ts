@@ -143,7 +143,15 @@ export interface VocabShapes {
         log?: { use: string; run: string };
     };
     rollKinds: { id: string; after: string };
-    combatStats: { id: string; hidden?: true; neutral?: number };
+    combatStats: {
+        id: string;
+        hidden?: true;
+        neutral?: number;
+        /** Keys of old snapshots that players still read, although the type no longer has them */
+        legacyPublic?: readonly string[];
+    };
+    /** Module-owned keys of `battleData`; without `hidden` players see them on every participant */
+    battleDataFields: { id: string; hidden?: true };
     logFields: { id: string; code: string; prefix?: string };
     equipSlots: { id: string; weapon?: true; needsLight?: true };
     characterLogTypes: { id: string; toggle?: true };
