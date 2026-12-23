@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { SPELLS } from '@/data/library/spells';
 import { ParticipantSide } from '@/lib/constants/battle';
 import {
     makeParticipant,
@@ -8,22 +7,13 @@ import {
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import { castSpell } from '@/lib/utils/battle/spell';
-import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import {
+    HEROES,
+    packSpell,
+} from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 
-const spellOf = (key: string): CastableSpell => {
-    const s = SPELLS.find((x) => x.key === key);
-
-    if (!s) throw new Error(key);
-
-    return {
-        id: key,
-        name: s.name,
-        level: s.level,
-        groupId: s.school,
-        definition: { ...s.definition, raceModifiers: [] },
-    };
-};
+const CHAOS = 'chaos';
 
 const vulnerable = resolved({
     trigger: { event: 'passive' },
@@ -33,7 +23,7 @@ const vulnerable = resolved({
             flag: 'resistance',
             damageType: 'spell',
             percent: -25,
-            school: 'Хаос',
+            school: CHAOS,
         },
     ],
 });
@@ -41,7 +31,7 @@ const vulnerable = resolved({
 const absorb = resolved({
     trigger: { event: 'passive' },
     effects: [
-        { kind: 'flag', flag: 'spellAbsorb', school: 'Хаос', percent: 50 },
+        { kind: 'flag', flag: 'spellAbsorb', school: CHAOS, percent: 50 },
     ],
 });
 
@@ -59,7 +49,7 @@ function hitWith(key: string, targetAbilities: ReturnType<typeof resolved>[]) {
     const r = castSpell({
         rules: DEFAULT_RULES,
         caster,
-        spell: spellOf(key),
+        spell: packSpell(key),
         targetIds: ['t'],
         allParticipants: [caster, target],
         currentRound: 1,
@@ -73,27 +63,29 @@ function hitWith(key: string, targetAbilities: ReturnType<typeof resolved>[]) {
         ?.combatStats.currentHp as number;
 }
 
-const schoolOf = (key: string) => SPELLS.find((s) => s.key === key)?.school;
+const otherSchool = HEROES.rows('spells')
+    .map(({ slug }) => packSpell(slug))
+    .find(
+        ({ groupId, definition }) =>
+            groupId !== CHAOS &&
+            definition.effects.some((e) => e.kind === 'dealDamage') &&
+            definition.targeting.kind === 'enemy'
+    )?.id;
 
 describe('шкільні фільтри заклинань', () => {
     const plainLoss = 100 - hitWith('eldritch-arrow', []);
 
     it('вразливість до Хаосу: +25 % від заклинань Хаосу, інші школи без змін', () => {
-        expect(schoolOf('eldritch-arrow')).toBe('Хаос');
+        expect(packSpell('eldritch-arrow').groupId).toBe(CHAOS);
         expect(100 - hitWith('eldritch-arrow', [vulnerable])).toBe(
             Math.floor(plainLoss * 1.25)
         );
 
-        const light = SPELLS.find(
-            (s) =>
-                s.school !== 'Хаос' &&
-                s.definition.effects.some((e) => e.kind === 'dealDamage') &&
-                s.definition.targeting.kind === 'enemy'
+        if (!otherSchool) throw new Error('no non-chaos damage spell');
+
+        expect(hitWith(otherSchool, [vulnerable])).toBe(
+            hitWith(otherSchool, [])
         );
-
-        if (!light) throw new Error('no non-chaos damage spell');
-
-        expect(hitWith(light.key, [vulnerable])).toBe(hitWith(light.key, []));
     });
 
     it('поглинання: лікує частину шкоди від заклинання Хаосу, не від інших шкіл', () => {
@@ -103,15 +95,8 @@ describe('шкільні фільтри заклинань', () => {
 
         expect(loss).toBe(plainLoss - Math.floor(plainLoss / 2));
 
-        const other = SPELLS.find(
-            (s) =>
-                s.school !== 'Хаос' &&
-                s.definition.effects.some((e) => e.kind === 'dealDamage') &&
-                s.definition.targeting.kind === 'enemy'
-        );
-
-        expect(hitWith(other?.key ?? '', [absorb])).toBe(
-            hitWith(other?.key ?? '', [])
+        expect(hitWith(otherSchool ?? '', [absorb])).toBe(
+            hitWith(otherSchool ?? '', [])
         );
     });
 });

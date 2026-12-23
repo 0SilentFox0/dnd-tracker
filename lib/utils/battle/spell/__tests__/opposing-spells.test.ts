@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { SPELLS } from '@/data/library/spells';
 import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
 import { seq } from '@/lib/utils/abilities/__tests__/fixtures';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
@@ -10,23 +9,9 @@ import { movementBudget } from '@/lib/utils/battle/grid';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import { castSpell } from '@/lib/utils/battle/spell';
 import { calculateInitiative } from '@/lib/utils/battle/turn/initiative';
-import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { packSpell } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import type { BattleParticipant } from '@/types/battle';
-
-const spellOf = (key: string): CastableSpell => {
-    const s = SPELLS.find((x) => x.key === key);
-
-    if (!s) throw new Error(key);
-
-    return {
-        id: key,
-        name: s.name,
-        level: s.level,
-        groupId: s.school,
-        definition: { ...s.definition, raceModifiers: [] },
-    };
-};
 
 const unit = (id: string, side: ParticipantSide): BattleParticipant => {
     const b = createMockParticipant();
@@ -61,7 +46,7 @@ const world = () => [
 ];
 
 const cast = (key: string, ps: BattleParticipant[]) => {
-    const spell = spellOf(key);
+    const spell = packSpell(key);
 
     const caster =
         spell.definition.targeting.kind === 'ally' ? ALLY_CASTER : ENEMY_CASTER;

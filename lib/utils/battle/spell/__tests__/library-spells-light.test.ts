@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { SPELLS } from '@/data/library/spells';
 import {
     AttackType,
     ParticipantSide,
@@ -10,6 +9,7 @@ import { textOf } from '@/lib/i18n/test/text';
 import { seq } from '@/lib/utils/abilities/__tests__/fixtures';
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
+import { testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { processAttack } from '@/lib/utils/battle/attack/process';
 import { movementBudget } from '@/lib/utils/battle/grid';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
@@ -19,30 +19,12 @@ import { resolveSpellTargets } from '@/lib/utils/battle/spell/spell-targeting';
 import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import type { BattleSceneState } from '@/lib/utils/battle/store';
 import { advanceTurn } from '@/lib/utils/battle/turn';
-import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { mapRaceModifiers } from '@/scripts/seed/seed-library-lib';
+import {
+    HEROES,
+    packSpell,
+} from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
-
-const spellOf = (key: string): CastableSpell => {
-    const s = SPELLS.find((x) => x.key === key);
-
-    if (!s) throw new Error(key);
-
-    return {
-        id: key,
-        name: s.name,
-        level: s.level,
-        groupId: s.school,
-        definition: {
-            ...s.definition,
-            raceModifiers: s.raceModifiers.map((m) => ({
-                raceId: m.raceKey,
-                percent: m.percent,
-            })),
-        },
-    };
-};
 
 const unit = (
     id: string,
@@ -106,7 +88,7 @@ function cast(
         saveRolls?: { participantId: string; roll: number }[];
     } = {}
 ) {
-    const spell = spellOf(key);
+    const spell = packSpell(key);
 
     const resolved = resolveSpellTargets(
         all,
@@ -212,7 +194,9 @@ const hits = (r: ReturnType<typeof attack>) =>
 
 describe('Світло: бібліотека', () => {
     it('13 заклинань школи', () => {
-        expect(SPELLS.filter((s) => s.school === 'Світло')).toHaveLength(13);
+        expect(
+            HEROES.rows('spells').filter((s) => s.groupId === 'light')
+        ).toHaveLength(13);
     });
 });
 
@@ -541,18 +525,49 @@ describe('Магічний імунітет (2 раунди: шкода закл
 });
 
 describe('Телепортація', () => {
-    it('лише нотатка DM, витрачає слот і дію', () => {
-        const c = unit('c');
+    const at = (id: string, x: number, y: number) => {
+        const p = unit(id);
 
-        const ally = unit('a');
+        return { ...p, battleData: { ...p.battleData, position: { x, y } } };
+    };
 
-        const r = cast('teleportation', c, ['a'], [c, ally]);
+    const teleport = (aim: { x: number; y: number }) => {
+        const c = at('c', 0, 3);
 
+        const ally = at('a', 1, 3);
+
+        return castSpell({
+            rules: DEFAULT_RULES,
+            caster: c,
+            spell: packSpell('teleportation'),
+            targetIds: ['a'],
+            allParticipants: [c, ally],
+            currentRound: 1,
+            battleId: 'b',
+            diceRolls: [],
+            rng: seq(0.5),
+            map: testMap(20, 8),
+            aim,
+        });
+    };
+
+    it('переносить союзника у вибрану клітинку, витрачає слот і дію', () => {
+        const r = teleport({ x: 13, y: 3 });
+
+        expect(
+            get(r.allParticipantsUpdated, 'a').battleData.position
+        ).toEqual({ x: 13, y: 3 });
         expect(r.casterUpdated.spellcasting.spellSlots.universal.current).toBe(
             4
         );
         expect(r.casterUpdated.actionFlags.hasUsedAction).toBe(true);
-        expect(eventTextOf(r.battleAction)).toContain('📜');
+    });
+
+    it('не далі 60 фт', () => {
+        expect(
+            get(teleport({ x: 14, y: 3 }).allParticipantsUpdated, 'a')
+                .battleData.position
+        ).toEqual({ x: 1, y: 3 });
     });
 });
 
@@ -616,23 +631,6 @@ describe('Слово світла', () => {
             necromancers: 12,
             'dark-elves': 12,
         });
-    });
-
-    it('сид мапить raceKey у id раси кампанії', async () => {
-        const races = new Map([
-            ['humans', 'r-h'],
-            ['elves', 'r-e'],
-            ['dwarves', 'r-d'],
-            ['mages', 'r-m'],
-        ]);
-
-        expect(
-            mapRaceModifiers(
-                SPELLS.find((s) => s.key === 'word-of-light')?.raceModifiers ??
-                    [],
-                races
-            ).map((m) => m.raceId)
-        ).toEqual(['r-h', 'r-e', 'r-d', 'r-m']);
     });
 });
 

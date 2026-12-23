@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { SPELLS } from '@/data/library/spells';
 import { ParticipantSide } from '@/lib/constants/battle';
 import {
     makeParticipant,
@@ -12,20 +11,7 @@ import { textsOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-
-const spellOf = (key: string): CastableSpell => {
-    const s = SPELLS.find((x) => x.key === key);
-
-    if (!s) throw new Error(key);
-
-    return {
-        id: key,
-        name: s.name,
-        level: s.level,
-        groupId: s.school,
-        definition: { ...s.definition, raceModifiers: [] },
-    };
-};
+import { packSpell } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 
 const mistress = (ids: string[], chance?: number) =>
     makeParticipant({
@@ -68,7 +54,7 @@ function run(
         attacker,
         targetId: 'v',
         participants: [attacker, target],
-        spells: new Map(keys.map((k) => [k, spellOf(k)])),
+        spells: new Map(keys.map((k) => [k, packSpell(k)])),
         round: 1,
         battleId: 'b',
         rng,

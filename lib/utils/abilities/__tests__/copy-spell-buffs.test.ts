@@ -2,28 +2,15 @@ import { describe, expect, it } from 'vitest';
 
 import { makeParticipant, resolved, seq } from './fixtures';
 
-import { SPELLS } from '@/data/library/spells';
-import { ELF_UNITS } from '@/data/library/units/elves';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { castSpell } from '@/lib/utils/battle/spell';
-import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import {
+    packAbility,
+    packSpell,
+} from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import type { BattleParticipant } from '@/types/battle';
-
-const spell = (key: string, groupId = 'Світло'): CastableSpell => {
-    const s = SPELLS.find((x) => x.key === key);
-
-    if (!s) throw new Error(key);
-
-    return {
-        id: key,
-        name: s.name,
-        level: s.level,
-        groupId,
-        definition: { ...s.definition, raceModifiers: [] },
-    };
-};
 
 const slots = Object.fromEntries(
     [1, 2, 3, 4, 5].map((l) => [String(l), { max: 3, current: 3 }])
@@ -40,11 +27,7 @@ const caster = (
 const unicorn = (
     side: ParticipantSide = ParticipantSide.ALLY
 ): BattleParticipant => {
-    const echo = ELF_UNITS.find(
-        (u) => u.key === 'elves-light-unicorn'
-    )?.abilities.find((a) => a.id === 'unit-light-echo');
-
-    if (!echo) throw new Error('unit-light-echo');
+    const echo = packAbility('units', 'elves-light-unicorn', 'unit-light-echo');
 
     return makeParticipant({
         id: 'u',
@@ -57,13 +40,13 @@ function cast(
     key: string,
     order: BattleParticipant[],
     targetId: string,
-    groupId?: string,
+    groupId = 'light',
     rng = seq(0.5)
 ) {
     return castSpell({
         rules: DEFAULT_RULES,
         caster: order[0],
-        spell: spell(key, groupId),
+        spell: { ...packSpell(key), groupId },
         targetIds: [targetId],
         allParticipants: order,
         currentRound: 1,
@@ -116,7 +99,7 @@ describe('Світле відлуння — копіювання бафів Св
                 .activeEffects
         ).toHaveLength(0);
         expect(
-            byId(cast('stoneskin', order(), 'a', 'Природа'), 'u').battleData
+            byId(cast('stoneskin', order(), 'a', 'nature'), 'u').battleData
                 .activeEffects
         ).toHaveLength(0);
     });
@@ -136,7 +119,7 @@ describe('Світле відлуння — копіювання бафів Св
     });
 
     it('скопований Поспіх знімає Сповільнення єдинорога', () => {
-        const slowed = cast('slow', order(), 'u', 'Темрява', seq(0.01));
+        const slowed = cast('slow', order(), 'u', 'darkness', seq(0.01));
 
         expect(named(byId(slowed, 'u'), 'Сповільнення').length).toBeGreaterThan(
             0

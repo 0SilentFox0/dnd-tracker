@@ -2,7 +2,6 @@ import type { Prisma, Spell } from '@prisma/client';
 import { describe, expect, it, vi } from 'vitest';
 
 import '@/lib/server/systems/registry';
-import { SPELLS } from '@/data/library/spells';
 import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
 import { textOf } from '@/lib/i18n/test/text';
 import { context } from '@/lib/server/battles/__tests__/mutations/fixtures';
@@ -22,23 +21,9 @@ import type { BattleSceneState } from '@/lib/utils/battle/store';
 import { advanceTurn } from '@/lib/utils/battle/turn';
 import { calculateInitiative } from '@/lib/utils/battle/turn/initiative';
 import type { UnitFromPrisma } from '@/lib/utils/battle/types/participant';
-import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { packSpell } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
-
-const spell = (key: string): CastableSpell => {
-    const s = SPELLS.find((x) => x.key === key);
-
-    if (!s) throw new Error(key);
-
-    return {
-        id: key,
-        name: s.name,
-        level: s.level,
-        groupId: 'nature',
-        definition: { ...s.definition, raceModifiers: [] },
-    };
-};
 
 const claw = {
     id: 'claw',
@@ -111,7 +96,7 @@ function cast(
         (p) => p.basicInfo.id === 'mage'
     ) as BattleParticipant;
 
-    const def = spell(key);
+    const def = packSpell(key);
 
     const resolved = resolveSpellTargets(
         order,
@@ -279,7 +264,7 @@ describe('Слово лікування (healing-word)', () => {
     });
 
     it('мутація дозволяє каст після використаної дії й відхиляє після використаної бонусної', async () => {
-        const def = SPELLS.find((s) => s.key === 'healing-word')?.definition;
+        const def = packSpell('healing-word').definition;
 
         const row = {
             id: 'hw',
@@ -288,11 +273,11 @@ describe('Слово лікування (healing-word)', () => {
             level: 1,
             groupId: null,
             icon: null,
-            dice: def?.dice,
-            cost: def?.cost,
-            targeting: def?.targeting,
-            resolution: def?.resolution,
-            spellEffects: def?.effects,
+            dice: def.dice,
+            cost: def.cost,
+            targeting: def.targeting,
+            resolution: def.resolution,
+            spellEffects: def.effects,
             raceModifiers: [],
         } as unknown as Spell;
 
@@ -792,23 +777,23 @@ describe('Прикликання (Фенікс, елементалі)', () => {
     ])(
         '%s: юніт під контролем гравця, на боці заклинателя, масштабований рівнем',
         async (key) => {
-            const lib = SPELLS.find((s) => s.key === key);
+            const { name, level, definition } = packSpell(key);
 
-            const effects = (lib?.definition.effects ?? []).map((e) =>
+            const effects = definition.effects.map((e) =>
                 e.kind === 'summon' ? { ...e, unitId: 'u-db' } : e
             );
 
             const row = {
                 id: key,
                 campaignId: 'c1',
-                name: lib?.name,
-                level: lib?.level,
+                name,
+                level,
                 groupId: null,
                 icon: null,
                 dice: 0,
                 cost: 'action',
-                targeting: lib?.definition.targeting,
-                resolution: lib?.definition.resolution,
+                targeting: definition.targeting,
+                resolution: definition.resolution,
                 spellEffects: effects,
                 raceModifiers: [],
             } as unknown as Spell;
@@ -857,7 +842,7 @@ describe('Прикликання (Фенікс, елементалі)', () => {
             );
             expect(
                 byId(out.participants, 'mage').spellcasting.spellSlots[
-                    String(lib?.level)
+                    String(level)
                 ].current
             ).toBe(2);
         }

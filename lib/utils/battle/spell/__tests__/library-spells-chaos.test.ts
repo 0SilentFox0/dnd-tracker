@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { SPELLS } from '@/data/library/spells';
 import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
 import { textOf } from '@/lib/i18n/test/text';
 import { seq } from '@/lib/utils/abilities/__tests__/fixtures';
@@ -20,8 +19,8 @@ import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import type { BattleSceneState } from '@/lib/utils/battle/store';
 import { advanceTurn } from '@/lib/utils/battle/turn';
 import { checkVictoryConditions as checkVictory } from '@/lib/utils/battle/turn/victory';
-import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { packSpell } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 const checkVictoryConditions = (
@@ -30,20 +29,6 @@ const checkVictoryConditions = (
 ) => checkVictory(order, reserve, DEFAULT_RULES);
 
 const CHAOS = 'chaos';
-
-function spell(key: string): CastableSpell {
-    const s = SPELLS.find((x) => x.key === key);
-
-    if (!s) throw new Error(`no spell ${key}`);
-
-    return {
-        id: key,
-        name: s.name,
-        level: s.level,
-        groupId: CHAOS,
-        definition: { ...s.definition, raceModifiers: [] },
-    };
-}
 
 const slots = Object.fromEntries(
     [1, 2, 3, 4, 5].map((l) => [String(l), { max: 3, current: 3 }])
@@ -132,7 +117,7 @@ function cast(
         round?: number;
     } = {}
 ) {
-    const sp = spell(key);
+    const sp = packSpell(key);
 
     const res = resolveSpellTargets(
         order,
@@ -210,7 +195,7 @@ const melee: BattleAttack = {
 
 describe('Хаос: кубики і множники', () => {
     it('кубики: N + ⌊рівень героя / 3⌋, грані за майстерністю школи', () => {
-        const sp = spell('eldritch-arrow');
+        const sp = packSpell('eldritch-arrow');
 
         const g = { dice: sp.definition.dice, groupId: CHAOS };
 
@@ -336,7 +321,7 @@ describe('Хаос: заклинання', () => {
             hp(r.allParticipantsUpdated, 'e2'),
         ]).toEqual([189, 189]);
 
-        const sp = spell('stone-spikes');
+        const sp = packSpell('stone-spikes');
 
         expect(
             resolveSpellTargets(order, c, sp, resolveTargeting(sp.definition.targeting, null), [

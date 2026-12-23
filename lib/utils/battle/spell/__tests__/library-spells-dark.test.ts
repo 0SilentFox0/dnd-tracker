@@ -1,7 +1,6 @@
 import type { Spell } from '@prisma/client';
 import { describe, expect, it } from 'vitest';
 
-import { SPELLS } from '@/data/library/spells';
 import hommSpells from '@/data/templates/heroes-homm/spells.json';
 import hommUnits from '@/data/templates/heroes-homm/units.json';
 import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
@@ -23,24 +22,10 @@ import { endTurnCleanup } from '@/lib/utils/battle/turn/end-turn-cleanup';
 import { calculateInitiative } from '@/lib/utils/battle/turn/initiative';
 import { runAdvanceTurnLoop } from '@/lib/utils/battle/turn/run-advance-turn-loop';
 import { processStartOfTurn } from '@/lib/utils/battle/turn/start-end';
-import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { packSpell } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { effectiveMorale } from '@/systems/morale/rules/effective-morale';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
-
-const spell = (key: string): CastableSpell => {
-    const s = SPELLS.find((x) => x.key === key);
-
-    if (!s) throw new Error(`no spell ${key}`);
-
-    return {
-        id: key,
-        name: s.name,
-        level: s.level,
-        groupId: 'dark',
-        definition: { ...s.definition, raceModifiers: [] },
-    };
-};
 
 const claw = {
     id: 'claw',
@@ -114,7 +99,7 @@ function cast(
     return castSpell({
         rules: DEFAULT_RULES,
         caster: c,
-        spell: spell(key),
+        spell: packSpell(key),
         targetIds,
         allParticipants: ps,
         currentRound: 1,
@@ -749,7 +734,7 @@ describe('Темрява — бібліотечні заклинання', () =>
         const r = castSpell({
             rules: DEFAULT_RULES,
             caster: ps[0],
-            spell: spell('curse-of-the-netherworld'),
+            spell: packSpell('curse-of-the-netherworld'),
             targetIds: ['orc', 'gob'],
             allParticipants: ps,
             currentRound: 1,

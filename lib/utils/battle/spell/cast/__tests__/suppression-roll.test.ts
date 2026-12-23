@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { SPELLS } from '@/data/library/spells';
 import { ParticipantSide } from '@/lib/constants/battle';
 import {
     makeEffect,
@@ -10,28 +9,19 @@ import { castSpell } from '@/lib/utils/battle/spell';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { packSpell } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import type { BattleParticipant } from '@/types/battle';
 
-const CHAOS = 'Хаос';
+const CHAOS = 'chaos';
 
 const HEADS = () => 0.1;
 
 const TAILS = () => 0.9;
 
-const spellOf = (key: string, over: Partial<CastableSpell> = {}) => {
-    const s = SPELLS.find((x) => x.key === key);
-
-    if (!s) throw new Error(key);
-
-    return {
-        id: key,
-        name: s.name,
-        level: s.level,
-        groupId: s.school,
-        definition: { ...s.definition, raceModifiers: [] },
-        ...over,
-    } as CastableSpell;
-};
+const spellOf = (
+    key: string,
+    over: Partial<CastableSpell> = {}
+): CastableSpell => ({ ...packSpell(key), ...over });
 
 const orc = () => makeParticipant({ id: 'orc' });
 
@@ -293,7 +283,7 @@ describe('suppression weakens healing and periodic effects', () => {
     it('a heal of another school or from an unmarked caster is untouched', () => {
         const free = healed(mage(2, false), HEADS);
 
-        expect(healed(mage(2), HEADS, 'Світло')).toBe(free);
+        expect(healed(mage(2), HEADS, 'light')).toBe(free);
         expect(healed(mage(2, false), HEADS)).toBe(free);
     });
 
