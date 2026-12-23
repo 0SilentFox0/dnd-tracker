@@ -5,6 +5,7 @@ import {
     useBattleSceneActions,
     useBattleSceneData,
     useBattleSceneStatus,
+    useInFog,
 } from '@/lib/hooks/battle';
 import { inPlay } from '@/lib/utils/abilities/engine/core/participants';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
@@ -40,6 +41,8 @@ export function usePsychologyPanel(
     const { actions } = useBattleSceneActions();
 
     const status = useBattleSceneStatus();
+
+    const inFog = useInFog(hero);
 
     const participantId = hero.basicInfo.id;
 
@@ -81,7 +84,7 @@ export function usePsychologyPanel(
     const intimidate = hero.actionFlags.hasUsedAction
         ? []
         : foes
-              .filter((f) => !hatesTarget(f, hero))
+              .filter((f) => !hatesTarget(f, hero) && !inFog(f))
               .map((f) => ({ id: f.basicInfo.id, name: f.basicInfo.name }));
 
     if (!canFrenzy && !vent.length && !release.length && !intimidate.length)

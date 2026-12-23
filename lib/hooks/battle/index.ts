@@ -184,6 +184,7 @@ export {
     useHudBlock,
     useHudHotkey,
 } from './scene/useHudVisibility';
+export { useInFog } from './scene/useInFog';
 export { useLightEmitters } from './scene/useLightEmitters';
 export {
     MAP_TAB,

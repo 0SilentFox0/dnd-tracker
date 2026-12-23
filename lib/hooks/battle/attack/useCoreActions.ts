@@ -7,6 +7,7 @@ import {
     useBattleSceneData,
     useBattleSceneStatus,
 } from '@/lib/hooks/battle/scene/useBattleScene';
+import { useInFog } from '@/lib/hooks/battle/scene/useInFog';
 import type { CoreActionBody } from '@/lib/hooks/battles';
 import { isAttackable } from '@/lib/utils/abilities/engine/core/participants';
 import {
@@ -81,13 +82,16 @@ export function useReadiedAttack(
 
     const { send, isPending } = useSendCoreAction(onDone);
 
+    const inFog = useInFog(participant);
+
     return {
         available: canReadiedAttack(battle.rules, participant),
         targets: battle.initiativeOrder.filter(
             (p) =>
                 isHostile(battle.map, participant, p) &&
                 isAttackable(p) &&
-                !p.battleData.reserved
+                !p.battleData.reserved &&
+                !inFog(p)
         ),
         attack: (targetId: string) =>
             send({
@@ -107,6 +111,13 @@ export function useCoreActions(
 
     const { initiativeOrder, map } = battle;
 
+    const inFog = useInFog(participant);
+
+    const seen = useMemo(
+        () => initiativeOrder.filter((p) => !inFog(p)),
+        [initiativeOrder, inFog]
+    );
+
     const { send, isPending } = useSendCoreAction(onDone);
 
     const readied = useReadiedAttack(participant, onDone);
@@ -122,19 +133,19 @@ export function useCoreActions(
                 ...actions.available(
                     key,
                     participant,
-                    initiativeOrder,
+                    seen,
                     map,
                     battle.rules
                 ),
             })),
-        [actions, participant, initiativeOrder, map, battle.rules]
+        [actions, participant, initiativeOrder, seen, map, battle.rules]
     );
 
     return {
         enabled: coreActionsOn(battle.rules),
         items,
         targetsFor: (key: string) =>
-            actions.targets(key, participant, initiativeOrder, map),
+            actions.targets(key, participant, seen, map),
         run: (choice: CoreActionChoice) =>
             send(bodyFor(participant.basicInfo.id, choice)),
         isPending,

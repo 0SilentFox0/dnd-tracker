@@ -5,6 +5,7 @@ import {
     useBattleSceneActions,
     useBattleSceneData,
     useBattleSceneStatus,
+    useInFog,
 } from '@/lib/hooks/battle';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -39,6 +40,8 @@ export function useDispelPanel(hero: BattleParticipant): DispelPanel | null {
 
     const status = useBattleSceneStatus();
 
+    const inFog = useInFog(hero);
+
     if (
         editionOf(battle.rules).magicModel !== 'canon5e' ||
         !isActive(hero) ||
@@ -56,6 +59,7 @@ export function useDispelPanel(hero: BattleParticipant): DispelPanel | null {
         return held?.cn &&
             ownTurn &&
             !hero.actionFlags.hasUsedAction &&
+            !inFog(p) &&
             isDispelRange(hero, dispelSpotsOf(p), battle.map, battle.rules)
             ? [
                   {

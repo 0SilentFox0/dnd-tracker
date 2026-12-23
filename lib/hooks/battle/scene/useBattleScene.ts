@@ -227,6 +227,7 @@ export function useBattleSceneValue(
         battle && derived
             ? {
                   battle,
+                  isDM: derived.viewer.isDM,
                   turn: derived.turn,
                   anyPending,
                   attackReady,

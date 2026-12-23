@@ -10,6 +10,7 @@ import {
 
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
+import { IN_FOG } from '@/lib/utils/battle/validation/hidden-by-fog';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { withDeathSaves } from '@/systems/deathsaves/rules/state';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
@@ -91,6 +92,7 @@ function clickScene(
             currentRound: 2,
             currentTurnIndex: 0,
         },
+        isDM: false,
         turn: { current: order[0], isMyTurn: true },
         anyPending: false,
         attackReady: true,
@@ -157,6 +159,36 @@ describe('participantAttackIntent', () => {
         expect(
             participantAttackIntent(clickScene({ attackReady: false }), 'e')
         ).toBeNull();
+    });
+
+    it.each([
+        ['a player', false, { reason: IN_FOG }],
+        ['the DM', true, { intent: expect.anything() }],
+    ])('an enemy without a cell in the fog, %s', (_name, isDM, expected) => {
+        const order = [
+            unit('h', ParticipantSide.ALLY, { position: { x: 0, y: 0 } }),
+            unit('e', ParticipantSide.ENEMY),
+        ];
+
+        const { battle } = clickScene({}, order);
+
+        const scene = clickScene(
+            {
+                isDM,
+                battle: {
+                    ...battle,
+                    map: { cols: 10, rows: 5, background: null, opacity: 0.3 },
+                    mapState: {
+                        removedEdges: [],
+                        doors: {},
+                        fog: { mode: 'vision', revealed: [], visionRadius: 3 },
+                    },
+                },
+            },
+            order
+        );
+
+        expect(participantAttackIntent(scene, 'e')).toEqual(expected);
     });
 
     it('на карті ціль недосяжна — причина замість наміру', () => {

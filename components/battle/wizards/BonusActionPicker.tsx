@@ -21,6 +21,7 @@ import { cn } from '@/lib/utils';
 import { abilityLabel } from '@/lib/utils/abilities/build/resolve';
 import { canOffHandAttack } from '@/lib/utils/battle/attack/off-hand';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
+import { IN_FOG } from '@/lib/utils/battle/validation/hidden-by-fog';
 import type { BattleParticipant } from '@/types/battle';
 
 export function BonusActionPicker({
@@ -196,10 +197,18 @@ export function BonusActionPicker({
                                 participant={t}
                                 tone="gold"
                                 selected={picked.includes(t.basicInfo.id)}
-                                disabled={isPending}
+                                disabled={isPending || aiming.inFog(t)}
                                 onClick={() => aiming.choose(t.basicInfo.id)}
                                 trailing={
-                                    isHostile(battle.map, participant, t) ? (
+                                    aiming.inFog(t) ? (
+                                        <span className="ml-auto text-sm italic">
+                                            {text(IN_FOG)}
+                                        </span>
+                                    ) : isHostile(
+                                          battle.map,
+                                          participant,
+                                          t
+                                      ) ? (
                                         <HealthLabel participant={t} />
                                     ) : (
                                         <span className="ml-auto text-sm text-hud-text">

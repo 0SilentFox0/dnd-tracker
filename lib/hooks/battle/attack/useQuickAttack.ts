@@ -7,6 +7,7 @@ import { isTargetableForViewer } from '@/lib/hooks/battle/attack/useAttackTarget
 import type { useAttackWizard } from '@/lib/hooks/battle/attack/useAttackWizard';
 import { useModeView } from '@/lib/hooks/battle/modes/useModeView';
 import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
+import { useInFog } from '@/lib/hooks/battle/scene/useInFog';
 import { isAttackable } from '@/lib/utils/abilities/engine/core/participants';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { forcedFor } from '@/lib/utils/battle/flows/forced-for';
@@ -38,6 +39,8 @@ export function useQuickAttack(
 
     const { visible } = useModeView();
 
+    const inFog = useInFog(attacker);
+
     const order = (battle.initiativeOrder ?? []).filter(
         (p) => !p.battleData.reserved
     );
@@ -57,6 +60,7 @@ export function useQuickAttack(
                       isTargetableForViewer(p, visible) &&
                       isHostile(map, attacker, p) &&
                       isAttackable(p) &&
+                      !inFog(p) &&
                       pickAttack(map, order, attacker, mainPool, p, rules)
                           .attack !== null
               )

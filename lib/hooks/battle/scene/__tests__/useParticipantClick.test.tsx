@@ -58,6 +58,7 @@ function setup(
     const { result } = renderHook(() =>
         useParticipantClick({
             battle: value.battle,
+            isDM: false,
             turn: value.turn,
             anyPending: opts.anyPending ?? false,
             attackReady: opts.attackReady ?? true,

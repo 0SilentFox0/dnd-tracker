@@ -5,6 +5,10 @@ import {
 import { pickAttack } from '@/lib/utils/battle/grid/attack-reach';
 import { canStartAttack } from '@/lib/utils/battle/interaction';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
+import {
+    hiddenByFog,
+    IN_FOG,
+} from '@/lib/utils/battle/validation/hidden-by-fog';
 import type { BattleScene } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
@@ -57,11 +61,13 @@ export interface ParticipantClickScene {
     battle: Pick<
         BattleScene,
         | 'map'
+        | 'mapState'
         | 'rules'
         | 'initiativeOrder'
         | 'currentRound'
         | 'currentTurnIndex'
     >;
+    isDM: boolean;
     turn: { current: BattleParticipant | null; isMyTurn: boolean };
     anyPending: boolean;
     attackReady: boolean;
@@ -86,6 +92,7 @@ export function quickAttackAllowed({
 export function participantAttackIntent(
     {
         battle,
+        isDM,
         turn: { current, isMyTurn },
         anyPending,
         attackReady,
@@ -107,6 +114,11 @@ export function participantAttackIntent(
         !isAttackable(target)
     )
         return null;
+
+    const { map, mapState } = battle;
+
+    if (hiddenByFog({ map, mapState, isDM }, current, target))
+        return { reason: IN_FOG };
 
     const { attack, error } = pickAttack(
         battle.map ?? null,

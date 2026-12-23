@@ -6,6 +6,7 @@ import {
     useBattleSceneActions,
     useBattleSceneData,
     useBattleSceneStatus,
+    useInFog,
 } from '@/lib/hooks/battle';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
@@ -172,6 +173,8 @@ export function useMomentumPanel(
 
     const status = useBattleSceneStatus();
 
+    const inFog = useInFog(hero);
+
     if (
         editionOf(battle.rules).momentumModel !== 'participant' ||
         turn.current?.basicInfo.id !== hero.basicInfo.id
@@ -263,7 +266,9 @@ export function useMomentumPanel(
 
     const foesList = (): Target[] =>
         battle.initiativeOrder
-            .filter((p) => p.basicInfo.side !== side && isActive(p))
+            .filter(
+                (p) => p.basicInfo.side !== side && isActive(p) && !inFog(p)
+            )
             .map((p) => ({ id: p.basicInfo.id, name: p.basicInfo.name }));
 
     return {
@@ -307,7 +312,12 @@ export function useMomentumPanel(
             aim: canAim ? foesList() : [],
             distract: canDistract ? foesList() : [],
             inFight: canInFight
-                ? foes.map((f) => ({ id: f.basicInfo.id, name: f.basicInfo.name }))
+                ? foes
+                      .filter((f) => !inFog(f))
+                      .map((f) => ({
+                          id: f.basicInfo.id,
+                          name: f.basicInfo.name,
+                      }))
                 : [],
         },
         act: momentumActions(actions.system.mutate, participantId, drilledIds),

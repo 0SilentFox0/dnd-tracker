@@ -1,9 +1,13 @@
+import { textRef } from '@/lib/i18n/text-ref';
 import { fogModeOf } from '@/lib/utils/battle/fog/participant-visibility';
 import { occupiesCells } from '@/lib/utils/battle/grid/occupancy';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import { canInteract, isOffMap } from '@/lib/utils/battle/participant/off-map';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, BattleMapState } from '@/types/battle-grid';
+
+/** Why a picker does not offer such an enemy */
+export const IN_FOG = textRef('battleWizards.spell.cast.inFog');
 
 interface PlayerScene {
     map?: BattleMapConfig | null;

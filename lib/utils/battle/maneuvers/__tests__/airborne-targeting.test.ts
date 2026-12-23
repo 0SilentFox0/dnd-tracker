@@ -50,6 +50,7 @@ describe('у повітрі — поза досяжністю', () => {
                 | 'currentRound'
                 | 'currentTurnIndex'
             >,
+            isDM: true,
             turn: { current: byId(ps, 'e'), isMyTurn: true },
             anyPending: false,
             attackReady: true,

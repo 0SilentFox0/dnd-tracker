@@ -8,6 +8,7 @@ import {
     useBattleSceneData,
     useBattleSceneStatus,
 } from '@/lib/hooks/battle/scene/useBattleScene';
+import { useInFog } from '@/lib/hooks/battle/scene/useInFog';
 import {
     abilityMaxTargets,
     toggleAbilityTarget,
@@ -43,6 +44,8 @@ export function useAbilityPicker(
         roster: { allies, enemies },
         battle,
     } = useBattleSceneData();
+
+    const inFog = useInFog(participant);
 
     const { actions } = useBattleSceneActions();
 
@@ -112,9 +115,14 @@ export function useAbilityPicker(
                   battle.map
               )
             : [],
+        inFog,
         picked,
         choose: (id: string) => {
-            if (!ability) return;
+            const target = battle.initiativeOrder.find(
+                (p) => p.basicInfo.id === id
+            );
+
+            if (!ability || (target && inFog(target))) return;
 
             if (max === 1) void fire(ability, [id]);
             else setPicked(toggleAbilityTarget(picked, id, max));
