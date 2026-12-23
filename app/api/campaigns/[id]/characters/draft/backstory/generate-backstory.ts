@@ -6,6 +6,7 @@ import { guardDraftAi, limitDraftAi } from '../draft-ai-guard';
 
 import { pickDmTextModel, readDmAiAvailability } from '@/lib/ai/dm-model';
 import { aiErrorMessage } from '@/lib/ai/errors';
+import { aiSettingOf } from '@/lib/ai/setting';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { isDemoCopy } from '@/lib/constants/campaigns';
 import { GoalKind } from '@/lib/constants/characters';
@@ -16,6 +17,7 @@ import { getRequestLocale } from '@/lib/i18n/request-locale';
 import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { parseBody } from '@/lib/utils/api/parse-body';
+import type { Ruleset } from '@/lib/utils/rules/schema';
 
 const requestSchema = z.object({
     name: z.string().trim().min(1).max(100),
@@ -45,10 +47,11 @@ const resultSchema = z.object({
 
 export function buildBackstoryPrompt(
     data: z.infer<typeof requestSchema>,
-    locale: Locale
+    locale: Locale,
+    rules: Pick<Ruleset, 'system'>
 ): string {
     return [
-        'You help a player of a D&D campaign set in the world of Heroes of Might and Magic V.',
+        `You help a player of ${aiSettingOf(rules).campaign}.`,
         `Write in ${languageName(locale)}: a backstory (3-5 sentences, no mechanics or numbers) and 2-3 goals for the hero: ${data.name}, race "${data.race}", class "${data.class}", archetype "${data.archetype}".`,
         data.background
             ? `Keep the essence of the player's draft: ${data.background}`
@@ -91,6 +94,10 @@ export async function generateBackstory(
 
     if (limited) return limited;
 
+    const access = await requireCampaignAccess(campaignId);
+
+    if (access instanceof NextResponse) return access;
+
     const model = await pickDmTextModel(campaignId);
 
     if (!model)
@@ -102,7 +109,7 @@ export async function generateBackstory(
         const { object } = await generateObject({
             model,
             schema: resultSchema,
-            prompt: buildBackstoryPrompt(data, locale),
+            prompt: buildBackstoryPrompt(data, locale, access.campaign.rules),
         });
 
         return NextResponse.json(object);

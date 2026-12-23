@@ -88,6 +88,12 @@ export const WFRP_META = {
             pages: { character: 4.3, dmCharacter: 4, dmCharacters: 2 },
         },
     },
+    aiSetting: {
+        campaign:
+            'a grim dark fantasy tabletop campaign, set in a muddy late-medieval world of plague, superstition, hidden cults and ordinary people in over their heads',
+        portrait:
+            'Grim dark fantasy character portrait, late-medieval clothes, worn gear, weathered face, muted earthy colours',
+    },
     whatsNew: [
         {
             id: '2026-12-09-wfrp-spell-picks',

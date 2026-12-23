@@ -22,4 +22,10 @@ export const HOMM_META = {
         ],
     },
     i18n: {},
+    aiSetting: {
+        campaign:
+            'a D&D campaign set in the world of Heroes of Might and Magic V',
+        portrait:
+            'Fantasy character portrait in the style of Heroes of Might and Magic V',
+    },
 } as const satisfies SystemMeta;

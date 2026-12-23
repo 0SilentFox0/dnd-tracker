@@ -17,6 +17,10 @@ export const DND5E_META = {
         ],
     },
     i18n: {},
+    aiSetting: {
+        campaign: 'a D&D 5e campaign in a classic heroic fantasy world',
+        portrait: 'Heroic fantasy character portrait',
+    },
     whatsNew: [
         {
             id: '2026-12-09-character-creation-5e',

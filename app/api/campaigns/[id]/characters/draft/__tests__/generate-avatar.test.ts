@@ -7,11 +7,16 @@ import { guardDraftAi, limitDraftAi } from '../draft-ai-guard';
 import { pickDmImageModel } from '@/lib/ai/dm-model';
 import { AiImageError, generateAvatarImage } from '@/lib/ai/images';
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import {
+    type CampaignAccessResult,
+    requireCampaignAccess,
+} from '@/lib/utils/api/api-auth';
 
 vi.mock('../draft-ai-guard', () => ({
     guardDraftAi: vi.fn(),
     limitDraftAi: vi.fn(),
 }));
+vi.mock('@/lib/utils/api/api-auth', () => ({ requireCampaignAccess: vi.fn() }));
 vi.mock('@/lib/ai/dm-model', () => ({ pickDmImageModel: vi.fn() }));
 vi.mock('@/lib/ai/images', () => {
     class AiImageError extends Error {
@@ -33,6 +38,11 @@ const body = {
     class: 'Чародій',
 };
 
+const playSystem = (key: string) =>
+    vi.mocked(requireCampaignAccess).mockResolvedValue({
+        campaign: { rules: { system: { key } } },
+    } as CampaignAccessResult);
+
 const post = (payload: unknown = body, signal?: AbortSignal) =>
     generateDraftAvatar(
         new Request('http://x', {
@@ -48,6 +58,7 @@ describe('generateDraftAvatar', () => {
         vi.clearAllMocks();
         vi.mocked(guardDraftAi).mockResolvedValue({ userId: 'u1' });
         vi.mocked(limitDraftAi).mockResolvedValue(null);
+        playSystem('homm');
         vi.mocked(pickDmImageModel).mockResolvedValue({
             userId: 'dm',
             provider: 'google',
@@ -75,6 +86,25 @@ describe('generateDraftAvatar', () => {
             provider: 'google',
             model: 'm',
         });
+    });
+
+    it.each([
+        [
+            'homm',
+            'Fantasy character portrait in the style of Heroes of Might and Magic V',
+        ],
+        ['dnd5e', 'Heroic fantasy character portrait'],
+        [
+            'wfrp',
+            'Grim dark fantasy character portrait, late-medieval clothes, worn gear, weathered face, muted earthy colours',
+        ],
+    ])('draws the hero in the world of the %s campaign', async (key, style) => {
+        playSystem(key);
+        await post();
+
+        expect(vi.mocked(generateAvatarImage).mock.calls[0][0].prompt).toBe(
+            `${style}: Ліра, a Ельф Чародій (mage). Head-and-shoulders bust, dramatic painterly lighting, no text, no letters, no watermark.`
+        );
     });
 
     it('passes the request abort signal to the image call', async () => {

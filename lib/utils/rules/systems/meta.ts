@@ -76,6 +76,14 @@ export interface SystemI18n {
 
 export type SystemKind = 'base' | 'addon' | 'preset';
 
+/** English prompt fragments that name the game world to a generator; see `aiSettingOf` */
+export interface AiSetting {
+    /** Follows "a player of" */
+    campaign: string;
+    /** Opens an image prompt, before the hero's name */
+    portrait: string;
+}
+
 /** A table a module adds to template bundles and source sync; module tables sit between `spells` and `artifacts`, by `order` */
 export interface ContentTableMeta {
     key: string;
@@ -188,6 +196,8 @@ export interface SystemMeta {
     /** Rule words the core must not use, every base names its own; a phrase is written with spaces and matches every spelling (ratchet system-vocab) */
     vocabTokens?: readonly string[];
     i18n: SystemI18n;
+    /** World of the AI prompts; absent means a neutral fantasy one */
+    aiSetting?: AiSetting;
     whatsNew?: readonly WhatsNewEntry[];
     dmSections?: readonly string[];
     contentKinds?: readonly string[];
