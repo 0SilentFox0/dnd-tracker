@@ -1,10 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
-import {
-    CRITICAL_FAIL_EFFECTS,
-    CRITICAL_SUCCESS_EFFECTS,
-} from '@/lib/constants/critical-effects';
+import { CRITICAL_FAIL_EFFECTS, CRITICAL_SUCCESS_EFFECTS } from '@/systems/d20/rules/crit/attack-table';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { createCritGate } from '@/lib/utils/battle/crit-choice/gate';
@@ -13,6 +10,7 @@ import { castSpell } from '@/lib/utils/battle/spell';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { d20CritCatalog } from '@/systems/d20/rules/crit/catalog';
 import type { BattleParticipant } from '@/types/battle';
 
 const fire: Effect = {
@@ -102,6 +100,7 @@ describe('криті атак заклинанням', () => {
 
         const gate = createCritGate({
             rng: mulberry32(1),
+            catalog: d20CritCatalog(DEFAULT_RULES),
             choices: {
                 'attack:c:e1:0': byType(
                     CRITICAL_SUCCESS_EFFECTS,

@@ -1,8 +1,6 @@
 import { D20_PROFICIENCY } from '../saves';
 import { D20_REACH, d20AttackAbility } from './ability';
 
-import type { CriticalEffect } from '@/lib/constants/critical-effects';
-import { getRandomCriticalEffect } from '@/lib/constants/critical-effects';
 import {
     attackBonusOf,
     attackDiceOf,
@@ -11,6 +9,10 @@ import {
     type RollMode,
     rollModeReasonsOf,
 } from '@/lib/utils/battle/attack/bonus-math';
+import {
+    critCatalogOf,
+    randomCritEffect,
+} from '@/lib/utils/battle/attack/crit-rules';
 import { critThresholdOf } from '@/lib/utils/battle/attack/crit-threshold';
 import type { CritPicker } from '@/lib/utils/battle/crit-choice/types';
 import {
@@ -23,6 +25,7 @@ import {
 import type { AttackRollResult } from '@/lib/utils/battle/types/attack';
 import { rollDie } from '@/lib/utils/common/dice';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
+import type { CriticalEffect, CritKind } from '@/types/battle-crits';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
 export const D20_MATH: AttackMathSystem = {
@@ -129,27 +132,24 @@ export function calculateAttackRoll(
 
     const isHit = !isCriticalFail;
 
-    let criticalEffect: CriticalEffect | undefined;
+    const effectOf = (kind: CritKind): CriticalEffect | undefined => {
+        if (opts.crit)
+            return opts.crit({
+                source: 'attack',
+                kind,
+                actorId: attacker.basicInfo.id,
+                targetId: opts.targetId ?? '',
+            });
 
-    if (c.effects && isCritical) {
-        criticalEffect = opts.crit
-            ? opts.crit({
-                  source: 'attack',
-                  kind: 'success',
-                  actorId: attacker.basicInfo.id,
-                  targetId: opts.targetId ?? '',
-              })
-            : getRandomCriticalEffect('success', opts.rng, c.disabledSuccess);
-    } else if (c.effects && isCriticalFail) {
-        criticalEffect = opts.crit
-            ? opts.crit({
-                  source: 'attack',
-                  kind: 'fail',
-                  actorId: attacker.basicInfo.id,
-                  targetId: opts.targetId ?? '',
-              })
-            : getRandomCriticalEffect('fail', opts.rng, c.disabledFail);
-    }
+        const options = critCatalogOf(opts.rules)?.effects('attack', kind);
+
+        return options && randomCritEffect(options, opts.rng ?? Math.random);
+    };
+
+    const criticalEffect =
+        c.effects && (isCritical || isCriticalFail)
+            ? effectOf(isCritical ? 'success' : 'fail')
+            : undefined;
 
     return {
         isHit,

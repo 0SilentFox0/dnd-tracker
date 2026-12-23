@@ -5,7 +5,7 @@ import { ParticipantSide } from '@/lib/constants/battle';
 import type {
     CriticalEffect,
     CriticalEffectType,
-} from '@/lib/constants/critical-effects';
+} from '@/types/battle-crits';
 import { textOf } from '@/lib/i18n/test/text';
 import { makeEffect, resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import {

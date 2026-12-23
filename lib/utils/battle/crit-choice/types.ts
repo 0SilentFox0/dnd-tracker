@@ -1,6 +1,3 @@
-import type { CritKind, CritSource } from './catalog';
-
-import type { CriticalEffect } from '@/lib/constants/critical-effects';
 import type { ActionFlow } from '@/lib/utils/battle/common/action-flow';
 import type {
     ChosenReaction,
@@ -8,6 +5,7 @@ import type {
     ReactionTriggerInfo,
 } from '@/lib/utils/battle/reaction/types';
 import type { BattleParticipant } from '@/types/battle';
+import type { CriticalEffect, CritKind, CritSource } from '@/types/battle-crits';
 
 export interface CritTriggerInfo {
     source: CritSource;

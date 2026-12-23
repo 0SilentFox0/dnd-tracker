@@ -1,39 +1,4 @@
-export type CriticalEffectType =
-    | 'double_damage'
-    | 'max_damage'
-    | 'advantage_next_attack'
-    | 'ac_debuff'
-    | 'additional_damage'
-    | 'free_attack'
-    | 'block_bonus_action'
-    | 'ignore_reactions'
-    | 'advantage_on_target'
-    | 'combo_attack'
-    | 'simple_miss'
-    | 'prone'
-    | 'disadvantage_next_attack'
-    | 'lose_bonus_action'
-    | 'weakened_next_hit'
-    | 'provoke_opportunity_attack'
-    | 'lose_reaction'
-    | 'advantage_on_self'
-    | 'lose_action'
-    | 'negate_damage'
-    | 'ac_buff'
-    | 'negate_effects'
-    | 'extra_action';
-
-export interface CriticalEffect {
-    id: number;
-    type: 'success' | 'fail';
-    flavorCount: number;
-    effect: {
-        type: CriticalEffectType;
-        value?: number | string;
-        duration?: number;
-        target?: 'self' | 'target' | 'next_turn';
-    };
-}
+import type { CriticalEffect } from '@/types/battle-crits';
 
 export const CRITICAL_SUCCESS_EFFECTS: CriticalEffect[] = [
     {
@@ -236,28 +201,3 @@ export const CRITICAL_FAIL_EFFECTS: CriticalEffect[] = [
         },
     },
 ];
-
-export function getCriticalEffect(
-    id: number,
-    type: 'success' | 'fail'
-): CriticalEffect | undefined {
-    const effects =
-        type === 'success' ? CRITICAL_SUCCESS_EFFECTS : CRITICAL_FAIL_EFFECTS;
-
-    return effects.find((effect) => effect.id === id);
-}
-
-export function getRandomCriticalEffect(
-    type: 'success' | 'fail',
-    rng: () => number = Math.random,
-    disabledIds: string[] = []
-): CriticalEffect | undefined {
-    const all =
-        type === 'success' ? CRITICAL_SUCCESS_EFFECTS : CRITICAL_FAIL_EFFECTS;
-
-    const effects = all.filter(
-        (effect) => !disabledIds.includes(String(effect.id))
-    );
-
-    return effects[Math.floor(rng() * effects.length)];
-}

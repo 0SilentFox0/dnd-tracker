@@ -2,7 +2,7 @@ import { getDisabledAttackKinds } from './disabled-attacks';
 import { resolveServerAttack } from './server-attack';
 
 import { AttackType, EffectMarker } from '@/lib/constants/battle';
-import type { CriticalEffect } from '@/lib/constants/critical-effects';
+import type { CriticalEffect } from '@/types/battle-crits';
 import { findFlags } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import {
     findParticipant,

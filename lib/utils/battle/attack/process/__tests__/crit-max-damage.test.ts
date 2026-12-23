@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
-import {
-    CRITICAL_SUCCESS_EFFECTS,
-    type CriticalEffect,
-} from '@/lib/constants/critical-effects';
+import { CRITICAL_SUCCESS_EFFECTS } from '@/systems/d20/rules/crit/attack-table';
+import type { CriticalEffect } from '@/types/battle-crits';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { computeHitDamage } from '@/lib/utils/battle/attack/process/compute';
 import { attackDamageParts } from '@/lib/utils/battle/damage/attack-parts';

@@ -11,7 +11,7 @@ import {
     ParticipantSide,
     type ParticipantSourceTypeValue,
 } from '@/lib/constants/battle';
-import type { CriticalEffect } from '@/lib/constants/critical-effects';
+import type { CriticalEffect } from '@/types/battle-crits';
 import type { HeroArchetypeKey } from '@/lib/constants/hero-archetypes';
 import type { CreatureSize } from '@/lib/constants/monster';
 import type { RulesEdition } from '@/lib/constants/rules';

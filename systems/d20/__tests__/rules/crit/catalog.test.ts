@@ -1,20 +1,19 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-    CRITICAL_FAIL_EFFECTS,
-    CRITICAL_SUCCESS_EFFECTS,
-} from '@/lib/constants/critical-effects';
+import { CRITICAL_FAIL_EFFECTS, CRITICAL_SUCCESS_EFFECTS } from '@/systems/d20/rules/crit/attack-table';
 import {
     SAVE_FAIL_EFFECTS,
     SAVE_SUCCESS_EFFECTS,
-} from '@/lib/constants/save-critical-effects';
+} from '@/systems/d20/rules/crit/save-table';
+import type { CriticalEffect } from '@/types/battle-crits';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
-import { applyCriticalEffect } from '@/lib/utils/battle/attack/critical';
 import {
-    critEffectsFor,
-    getCritEffect,
+    critCatalogOf,
     randomCritEffect,
-} from '@/lib/utils/battle/crit-choice/catalog';
+} from '@/lib/utils/battle/attack/crit-rules';
+import { applyCriticalEffect } from '@/lib/utils/battle/attack/critical';
+import { parseRules } from '@/lib/utils/rules/schema';
+import { critEffectsFor, d20CritCatalog } from '@/systems/d20/rules/crit/catalog';
 
 const HANDLED_IN_SPELL = ['negate_damage', 'negate_effects', 'double_damage'];
 
@@ -65,9 +64,40 @@ describe('catalog', () => {
         expect(critEffectsFor('save', 'fail')).toBe(SAVE_FAIL_EFFECTS);
     });
 
-    it('getCritEffect шукає за id', () => {
-        expect(getCritEffect('save', 'fail', 2)?.effect.type).toBe('prone');
-        expect(getCritEffect('save', 'fail', 99)).toBeUndefined();
+    it('id критичних ефектів незмінні: на них вказують збережені правила', () => {
+        const byId = (list: readonly CriticalEffect[], id: number) =>
+            list.find((e) => e.id === id)?.effect.type;
+
+        expect(byId(CRITICAL_FAIL_EFFECTS, 5)).toBe('weakened_next_hit');
+        expect(byId(SAVE_FAIL_EFFECTS, 2)).toBe('prone');
+    });
+
+    it('старі правила: вимкнені id прибрано з атак, таблиці рятунків цілі', () => {
+        const rules = parseRules({
+            system: { key: 'homm' },
+            criticals: { disabledSuccess: ['1', '3'], disabledFail: ['5'] },
+        });
+
+        const { effects } = d20CritCatalog(rules);
+
+        expect(effects('attack', 'success').map((e) => e.id)).toEqual(
+            CRITICAL_SUCCESS_EFFECTS.map((e) => e.id).filter(
+                (id) => id !== 1 && id !== 3
+            )
+        );
+        expect(effects('attack', 'fail').map((e) => e.id)).not.toContain(5);
+        expect(effects('save', 'success')).toBe(SAVE_SUCCESS_EFFECTS);
+        expect(effects('save', 'fail')).toBe(SAVE_FAIL_EFFECTS);
+    });
+
+    it('ядро дістає каталог через правила кампанії', () => {
+        expect(
+            critCatalogOf(parseRules({}))?.effects('attack', 'fail')
+        ).toBe(CRITICAL_FAIL_EFFECTS);
+        expect(critCatalogOf(undefined)).toBeUndefined();
+        expect(
+            critCatalogOf(parseRules({ system: { key: 'wfrp' } }))
+        ).toBeUndefined();
     });
 
     it.each([
@@ -86,13 +116,13 @@ describe('catalog', () => {
                 return 0.99;
             };
 
-            const effect = randomCritEffect(source, kind, rng);
+            const table = critEffectsFor(source, kind);
+
+            const effect = randomCritEffect(table, rng);
 
             expect(calls).toBe(1);
-            expect(effect).toBe(critEffectsFor(source, kind).at(-1));
-            expect(randomCritEffect(source, kind, () => 0)).toBe(
-                critEffectsFor(source, kind)[0]
-            );
+            expect(effect).toBe(table.at(-1));
+            expect(randomCritEffect(table, () => 0)).toBe(table[0]);
         }
     );
 

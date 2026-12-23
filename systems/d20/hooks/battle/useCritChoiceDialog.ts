@@ -1,18 +1,17 @@
 'use client';
 
-import type { CriticalEffect } from '@/lib/constants/critical-effects';
 import {
     isSystemActionPending,
     useBattleSceneActions,
     useBattleSceneData,
     useBattleSceneStatus,
 } from '@/lib/hooks/battle';
-import { critRulesOf } from '@/lib/utils/battle/attack/crit-rules';
-import { enabledCritEffects } from '@/lib/utils/battle/crit-choice/catalog';
+import { critCatalogOf } from '@/lib/utils/battle/attack/crit-rules';
 import { asShownCrit } from '@/lib/utils/battle/crit-choice/pending';
 import type { CritTrigger } from '@/lib/utils/battle/crit-choice/types';
 import { critChoiceOp } from '@/systems/d20/api/battle';
 import { useRiderRows } from '@/systems/d20/hooks/battle/useRiderChoiceDialog';
+import type { CriticalEffect } from '@/types/battle-crits';
 
 export interface CritChoiceRow {
     trigger: CritTrigger;
@@ -30,7 +29,7 @@ export function useCritChoiceDialog() {
 
     const { rows: riderRows } = useRiderRows();
 
-    const crit = critRulesOf(battle.rules);
+    const catalog = critCatalogOf(battle.rules);
 
     const pending = asShownCrit(battle.pendingChoice);
 
@@ -42,10 +41,7 @@ export function useCritChoiceDialog() {
         trigger,
         actorName: nameOf(trigger.actorId),
         targetName: nameOf(trigger.targetId),
-        options: enabledCritEffects(trigger.source, trigger.kind, {
-            success: crit.disabledSuccess,
-            fail: crit.disabledFail,
-        }),
+        options: catalog?.effects(trigger.source, trigger.kind) ?? [],
     }));
 
     return {

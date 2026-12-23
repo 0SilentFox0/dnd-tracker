@@ -1,6 +1,7 @@
 import { createCritGate } from './gate';
 import type { CritPicker, CritResume } from './types';
 
+import { critCatalogOf } from '@/lib/utils/battle/attack/crit-rules';
 import type {
     BattleMutationContext,
     MutationResult,
@@ -42,7 +43,7 @@ export async function runWithCritChoice(
             : mulberry32(seed)
     );
 
-    const { criticals } = ctx.meta.rules;
+    const catalog = critCatalogOf(ctx.meta.rules);
 
     const { heldDie } = ruleSystemOf(ctx.meta.rules).combat;
 
@@ -50,13 +51,10 @@ export async function runWithCritChoice(
         const gate = createCritGate({
             rng,
             heldDie,
+            catalog,
             choices: opts.resume?.choices,
             riderChoices: opts.resume?.riderChoices,
             negateChoices: opts.resume?.negateChoices,
-            disabled: {
-                success: criticals.disabledSuccess,
-                fail: criticals.disabledFail,
-            },
         });
 
         const reaction = opts.reactions

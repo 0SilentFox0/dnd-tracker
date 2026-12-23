@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
-import type { CriticalEffectType } from '@/lib/constants/critical-effects';
+import type { CriticalEffectType } from '@/types/battle-crits';
 import { textOf } from '@/lib/i18n/test/text';
 import {
     makeParticipant,

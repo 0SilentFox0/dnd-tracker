@@ -9,7 +9,7 @@ import {
 } from '@/lib/constants/battle';
 import { makeParticipant, seq } from '@/lib/utils/abilities/__tests__/fixtures';
 import { resolveRetaliation } from '@/lib/utils/battle/attack/__tests__/helpers';
-import { critEffectsFor } from '@/lib/utils/battle/crit-choice/catalog';
+import { critEffectsFor, d20CritCatalog } from '@/systems/d20/rules/crit/catalog';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { calculateAttackRoll } from '@/systems/d20/rules/attack/roll';
@@ -22,9 +22,26 @@ const info = {
     targetId: 't',
 } as const;
 
+const catalogOff = (disabledSuccess: string[] = []) =>
+    d20CritCatalog({
+        criticals: { ...DEFAULT_RULES.criticals, disabledSuccess },
+    });
+
+const catalog = catalogOff();
+
 describe('createCritGate', () => {
+    it('без каталогу: ні ефекту, ні вибору, ні витраченого rng', () => {
+        const rng = vi.fn(() => 0);
+
+        const gate = createCritGate({ rng });
+
+        expect(gate.pick(info)).toBeUndefined();
+        expect(gate.triggers).toEqual([]);
+        expect(rng).not.toHaveBeenCalled();
+    });
+
     it('нумерує ключі тригерів одного актора й цілі', () => {
-        const gate = createCritGate({ rng: mulberry32(1) });
+        const gate = createCritGate({ rng: mulberry32(1), catalog });
 
         gate.pick(info);
         gate.pick(info);
@@ -40,12 +57,13 @@ describe('createCritGate', () => {
 
         const chosen = createCritGate({
             rng: mulberry32(1),
+            catalog,
             choices: { 'attack:a:t:0': target.id },
         });
 
         expect(chosen.pick(info)).toBe(target);
 
-        const random = createCritGate({ rng: mulberry32(1) });
+        const random = createCritGate({ rng: mulberry32(1), catalog });
 
         expect(critEffectsFor('attack', 'success')).toContain(
             random.pick(info)
@@ -59,12 +77,13 @@ describe('createCritGate', () => {
 
         const withChoice = createCritGate({
             rng: rngA,
+            catalog,
             choices: {
                 'attack:a:t:0': critEffectsFor('attack', 'success')[1].id,
             },
         });
 
-        const without = createCritGate({ rng: rngB });
+        const without = createCritGate({ rng: rngB, catalog });
 
         for (let i = 0; i < 3; i++) {
             withChoice.pick(info);
@@ -177,10 +196,7 @@ describe('crit picker plumbing', () => {
 
         const gate = createCritGate({
             rng,
-            disabled: {
-                success: all.slice(0, -1).map((e) => String(e.id)),
-                fail: [],
-            },
+            catalog: catalogOff(all.slice(0, -1).map((e) => String(e.id))),
         });
 
         expect(gate.pick(info)).toBe(keep);
@@ -194,7 +210,7 @@ describe('crit picker plumbing', () => {
 
         const gate = createCritGate({
             rng: () => 0,
-            disabled: { success: all, fail: [] },
+            catalog: catalogOff(all),
         });
 
         expect(gate.pick(info)).toBeUndefined();
@@ -209,7 +225,7 @@ describe('crit picker plumbing', () => {
         const gate = createCritGate({
             rng: () => 0,
             choices: { 'attack:a:t:0': first.id },
-            disabled: { success: [String(first.id)], fail: [] },
+            catalog: catalogOff([String(first.id)]),
         });
 
         expect(gate.pick(info)).toBe(second);

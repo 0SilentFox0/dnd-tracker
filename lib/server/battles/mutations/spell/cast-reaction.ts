@@ -5,6 +5,7 @@ import {
 } from '@/lib/server/battles/mutations/spell/cast-execute';
 import type { CastPlan } from '@/lib/server/battles/mutations/spell/cast-types';
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
+import { critCatalogOf } from '@/lib/utils/battle/attack/crit-rules';
 import { openCounterWindow } from '@/lib/utils/battle/counter/pending';
 import { createCritGate } from '@/lib/utils/battle/crit-choice/gate';
 import { controlledByDm } from '@/lib/utils/battle/participant/unit-control';
@@ -40,15 +41,10 @@ export async function openCastReactionIfAny(
 
     const rng = mulberry32(seed);
 
-    const { criticals } = ctx.meta.rules;
-
     const gate = createCritGate({
         rng,
         heldDie: ruleSystemOf(ctx.meta.rules).combat.heldDie,
-        disabled: {
-            success: criticals.disabledSuccess,
-            fail: criticals.disabledFail,
-        },
+        catalog: critCatalogOf(ctx.meta.rules),
     });
 
     const probe = await executeCast(plan, { rng, crit: gate.pick });

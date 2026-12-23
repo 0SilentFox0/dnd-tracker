@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
-import { SAVE_SUCCESS_EFFECTS } from '@/lib/constants/save-critical-effects';
+import { SAVE_SUCCESS_EFFECTS } from '@/systems/d20/rules/crit/save-table';
 import {
     makeParticipant,
     resolved,

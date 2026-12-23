@@ -10,7 +10,7 @@ import {
 
 import { extraRetaliations, fireWave } from '@/data/library/unit-abilities';
 import { ParticipantSide } from '@/lib/constants/battle';
-import { CRITICAL_FAIL_EFFECTS } from '@/lib/constants/critical-effects';
+import { CRITICAL_FAIL_EFFECTS } from '@/systems/d20/rules/crit/attack-table';
 import {
     makeEffect,
     resolved,

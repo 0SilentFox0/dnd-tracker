@@ -2,7 +2,7 @@ import { EffectMarker } from '@/lib/constants/battle';
 import type {
     CriticalEffect,
     CriticalEffectType,
-} from '@/lib/constants/critical-effects';
+} from '@/types/battle-crits';
 import { dynamicTextRef } from '@/lib/i18n/text-ref';
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
 import {

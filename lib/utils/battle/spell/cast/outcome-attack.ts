@@ -1,4 +1,3 @@
-import type { CriticalEffect } from '@/lib/constants/critical-effects';
 import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { rollDiceBonuses } from '@/lib/utils/abilities/engine/core/dice-bonus';
@@ -11,7 +10,11 @@ import {
 } from '@/lib/utils/battle/attack/bonus';
 import { critDoublesDice } from '@/lib/utils/battle/attack/crit-dice';
 import { cancelCritIfImmune } from '@/lib/utils/battle/attack/crit-immunity';
-import { critRulesOf } from '@/lib/utils/battle/attack/crit-rules';
+import {
+    critCatalogOf,
+    critRulesOf,
+    randomCritEffect,
+} from '@/lib/utils/battle/attack/crit-rules';
 import { critThresholdOf } from '@/lib/utils/battle/attack/crit-threshold';
 import {
     applyAttackCritToFlow,
@@ -21,10 +24,6 @@ import {
 import { fire } from '@/lib/utils/battle/common/action-flow';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { diceBonusLine } from '@/lib/utils/battle/common/dice-bonus-line';
-import {
-    type CritKind,
-    randomCritEffect,
-} from '@/lib/utils/battle/crit-choice/catalog';
 import { getEffectiveArmorClass } from '@/lib/utils/battle/participant/helpers';
 import { reactToHit } from '@/lib/utils/battle/reaction/hit-against';
 import { spellAttackType } from '@/lib/utils/battle/spell/attack-type';
@@ -41,6 +40,7 @@ import { castingAbilityOf } from '@/lib/utils/battle/spell/save-dc';
 import { rollGroups } from '@/lib/utils/common/dice';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
+import type { CriticalEffect, CritKind } from '@/types/battle-crits';
 
 interface AttackCtx {
     state: SpellCastState;
@@ -64,12 +64,9 @@ function pickAttackCrit(
 
     if (flow.ctx.crit) return flow.ctx.crit(info);
 
-    const c = critRulesOf(flow.ctx.rules);
+    const options = critCatalogOf(flow.ctx.rules)?.effects('attack', kind);
 
-    return randomCritEffect('attack', kind, state.rng, {
-        success: c.disabledSuccess,
-        fail: c.disabledFail,
-    });
+    return options && randomCritEffect(options, state.rng);
 }
 
 function buildPseudoAttack(state: SpellCastState): BattleAttack {

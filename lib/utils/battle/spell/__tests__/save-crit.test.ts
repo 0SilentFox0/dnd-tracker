@@ -4,7 +4,7 @@ import { ParticipantSide } from '@/lib/constants/battle';
 import {
     SAVE_FAIL_EFFECTS,
     SAVE_SUCCESS_EFFECTS,
-} from '@/lib/constants/save-critical-effects';
+} from '@/systems/d20/rules/crit/save-table';
 import { makeParticipant, seq } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { createCritGate } from '@/lib/utils/battle/crit-choice/gate';
@@ -14,6 +14,7 @@ import { castSpell } from '@/lib/utils/battle/spell';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { d20CritCatalog } from '@/systems/d20/rules/crit/catalog';
 import type { BattleParticipant } from '@/types/battle';
 
 const fire: Effect = {
@@ -282,7 +283,10 @@ describe('криті на рятівних кидках заклинань', () 
     });
 
     it('три цілі з нат. 1: три тригери з унікальними ключами', () => {
-        const gate = createCritGate({ rng: mulberry32(3) });
+        const gate = createCritGate({
+            rng: mulberry32(3),
+            catalog: d20CritCatalog(DEFAULT_RULES),
+        });
 
         cast(spellOf([fire]), { e1: 1, e2: 1, e3: 1 }, gate.pick);
 

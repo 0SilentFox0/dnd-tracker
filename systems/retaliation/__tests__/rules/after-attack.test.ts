@@ -5,7 +5,7 @@ import {
     unlimitedRetaliation,
 } from '@/data/library/unit-abilities';
 import { ParticipantSide } from '@/lib/constants/battle';
-import type { CriticalEffect } from '@/lib/constants/critical-effects';
+import type { CriticalEffect } from '@/types/battle-crits';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { swordUnit } from '@/lib/utils/battle/attack/__tests__/helpers';

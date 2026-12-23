@@ -17,7 +17,7 @@ import { createRollbackMutation } from '@/lib/server/battles/mutations/rollback/
 import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
 import { critNameRef } from '@/lib/utils/battle/attack/critical';
-import { critEffectsFor } from '@/lib/utils/battle/crit-choice/catalog';
+import { critEffectsFor } from '@/systems/d20/rules/crit/catalog';
 import { critPendingOf } from '@/lib/utils/battle/crit-choice/pending';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import type {

@@ -1,8 +1,3 @@
-import {
-    type DisabledCrits,
-    enabledCritEffects,
-    randomCritEffect,
-} from './catalog';
 import type {
     CritPicker,
     CritTrigger,
@@ -12,9 +7,11 @@ import type {
     RiderPicker,
 } from './types';
 
+import { randomCritEffect } from '@/lib/utils/battle/attack/crit-rules';
 import { rollDie } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { HeldDieRules } from '@/lib/utils/rules/systems/types-combat';
+import type { CritCatalog } from '@/types/battle-crits';
 
 export interface SpentRider {
     holderId: string;
@@ -72,7 +69,8 @@ export function createCritGate(opts: {
     rng: Rng;
     heldDie?: HeldDieRules;
     choices?: Record<string, number>;
-    disabled?: DisabledCrits;
+    /** Absent: a critical brings no effect and opens no choice */
+    catalog?: CritCatalog;
     riderChoices?: Record<string, boolean>;
     negateChoices?: Record<string, boolean>;
 }): {
@@ -95,12 +93,11 @@ export function createCritGate(opts: {
     const seen = new Map<string, number>();
 
     const pick: CritPicker = (info) => {
-        const random = randomCritEffect(
-            info.source,
-            info.kind,
-            opts.rng,
-            opts.disabled
-        );
+        const options = opts.catalog?.effects(info.source, info.kind);
+
+        if (!options) return undefined;
+
+        const random = randomCritEffect(options, opts.rng);
 
         const base = `${info.source}:${info.actorId}:${info.targetId}`;
 
@@ -115,10 +112,7 @@ export function createCritGate(opts: {
         const chosen = opts.choices?.[key];
 
         return (
-            (chosen !== undefined &&
-                enabledCritEffects(info.source, info.kind, opts.disabled).find(
-                    (e) => e.id === chosen
-                )) ||
+            (chosen !== undefined && options.find((e) => e.id === chosen)) ||
             random
         );
     };

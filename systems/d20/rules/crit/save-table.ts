@@ -1,4 +1,4 @@
-import type { CriticalEffect } from '@/lib/constants/critical-effects';
+import type { CriticalEffect } from '@/types/battle-crits';
 
 export const SAVE_SUCCESS_EFFECTS: CriticalEffect[] = [
     {

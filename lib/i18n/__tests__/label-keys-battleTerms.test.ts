@@ -2,16 +2,13 @@ import { describe } from 'vitest';
 
 import { expectLabelKeys } from '../test/label-keys';
 
-import {
-    CRITICAL_FAIL_EFFECTS,
-    CRITICAL_SUCCESS_EFFECTS,
-    type CriticalEffect,
-} from '@/lib/constants/critical-effects';
+import { CRITICAL_FAIL_EFFECTS, CRITICAL_SUCCESS_EFFECTS } from '@/systems/d20/rules/crit/attack-table';
+import type { CriticalEffect } from '@/types/battle-crits';
 import { XP_DIFFICULTIES } from '@/lib/constants/experience';
 import {
     SAVE_FAIL_EFFECTS,
     SAVE_SUCCESS_EFFECTS,
-} from '@/lib/constants/save-critical-effects';
+} from '@/systems/d20/rules/crit/save-table';
 
 const critKeys = (effects: CriticalEffect[]) =>
     effects.flatMap((e) => [

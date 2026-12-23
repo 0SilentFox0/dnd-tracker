@@ -2,11 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { applyCriticalEffect, critFlavorIndex } from '../critical';
 
-import {
-    type CriticalEffect,
-    type CriticalEffectType,
-    getCriticalEffect,
-} from '@/lib/constants/critical-effects';
+import { CRITICAL_SUCCESS_EFFECTS } from '@/systems/d20/rules/crit/attack-table';
+import type { CriticalEffect, CriticalEffectType } from '@/types/battle-crits';
 import { textOf } from '@/lib/i18n/test/text';
 import { dynamicTextRef } from '@/lib/i18n/text-ref';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
@@ -264,7 +261,7 @@ describe('applyCriticalEffect', () => {
 });
 
 describe('critFlavorIndex', () => {
-    const effect = getCriticalEffect(6, 'success') as CriticalEffect;
+    const effect = CRITICAL_SUCCESS_EFFECTS.find((e) => e.id === 6)!;
 
     const seed = { battleId: 'b1', round: 2, attackerId: 'x', targetId: 'y' };
 

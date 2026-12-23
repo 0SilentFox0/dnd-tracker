@@ -5,11 +5,8 @@ import {
     ParticipantSide,
     ParticipantSourceType,
 } from '@/lib/constants/battle';
-import {
-    CRITICAL_FAIL_EFFECTS,
-    CRITICAL_SUCCESS_EFFECTS,
-    type CriticalEffect,
-} from '@/lib/constants/critical-effects';
+import { CRITICAL_FAIL_EFFECTS, CRITICAL_SUCCESS_EFFECTS } from '@/systems/d20/rules/crit/attack-table';
+import type { CriticalEffect } from '@/types/battle-crits';
 import { textRef } from '@/lib/i18n/text-ref';
 import {
     makeEffect,

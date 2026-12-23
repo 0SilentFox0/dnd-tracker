@@ -1,4 +1,3 @@
-import type { CriticalEffect, CriticalEffectType } from '@/lib/constants/critical-effects';
 import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
 import { conditionKeysOf } from '@/lib/utils/abilities/engine/core/condition-keys';
 import { replaceParticipant } from '@/lib/utils/abilities/engine/core/participants';
@@ -18,7 +17,6 @@ import {
 } from '@/lib/utils/battle/common/action-flow';
 import { diceBonusLine } from '@/lib/utils/battle/common/dice-bonus-line';
 import { saveResolvedEvent } from '@/lib/utils/battle/common/emit-events';
-import type { CritKind } from '@/lib/utils/battle/crit-choice/catalog';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import { savesOf } from '@/lib/utils/battle/saves/access';
 import { SKIPPED } from '@/lib/utils/battle/spell/cast/outcome-shared';
@@ -29,6 +27,11 @@ import type {
 import { withSaveImmunity } from '@/lib/utils/battle/spell/save-immunity';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
+import type {
+    CriticalEffect,
+    CriticalEffectType,
+    CritKind,
+} from '@/types/battle-crits';
 
 const NON_PARTICIPANT_EFFECTS = new Set<CriticalEffectType>([
     'negate_damage',

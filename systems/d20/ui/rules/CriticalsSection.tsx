@@ -5,16 +5,16 @@ import { RulesSection } from '@/components/rules/RulesSection';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { SwitchField } from '@/components/ui/switch-field';
-import {
-    CRITICAL_FAIL_EFFECTS,
-    CRITICAL_SUCCESS_EFFECTS,
-    type CriticalEffect,
-} from '@/lib/constants/critical-effects';
 import type { RulesFormState } from '@/lib/hooks/campaigns';
 import { dynamicTextRef } from '@/lib/i18n/text-ref';
 import { useText } from '@/lib/i18n/use-text';
 import { cn } from '@/lib/utils';
 import { toggleItem } from '@/lib/utils/common/collections';
+import {
+    CRITICAL_FAIL_EFFECTS,
+    CRITICAL_SUCCESS_EFFECTS,
+} from '@/systems/d20/rules/crit/attack-table';
+import type { CriticalEffect } from '@/types/battle-crits';
 
 type Criticals = RulesFormState['data']['criticals'];
 

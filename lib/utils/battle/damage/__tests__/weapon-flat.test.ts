@@ -5,10 +5,8 @@ import {
     ParticipantSide,
     ParticipantSourceType,
 } from '@/lib/constants/battle';
-import {
-    CRITICAL_SUCCESS_EFFECTS,
-    type CriticalEffect,
-} from '@/lib/constants/critical-effects';
+import { CRITICAL_SUCCESS_EFFECTS } from '@/systems/d20/rules/crit/attack-table';
+import type { CriticalEffect } from '@/types/battle-crits';
 import { makeParticipant, seq } from '@/lib/utils/abilities/__tests__/fixtures';
 import { resolveRetaliation } from '@/lib/utils/battle/attack/__tests__/helpers';
 import { computeHitDamage } from '@/lib/utils/battle/attack/process/compute';

@@ -1,6 +1,6 @@
 import type { ComputeHitDamageResult } from './compute';
 
-import type { CriticalEffect } from '@/lib/constants/critical-effects';
+import type { CriticalEffect } from '@/types/battle-crits';
 import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
 import { counterActionType } from '@/lib/utils/battle/action-types';
 import {

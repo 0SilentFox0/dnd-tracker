@@ -11,7 +11,6 @@ import type { RuleSystemTurn } from './types-turn';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
 import type { AttackType } from '@/lib/constants/battle';
-import type { CriticalEffect } from '@/lib/constants/critical-effects';
 import type { RollModUse } from '@/lib/utils/abilities/engine/core/usage';
 import type { Amount, StaticEffect } from '@/lib/utils/abilities/schema';
 import type { RollMode } from '@/lib/utils/battle/attack/bonus-math';
@@ -32,6 +31,7 @@ import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle-actions';
+import type { CritCatalog, CriticalEffect } from '@/types/battle-crits';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine, TextRef } from '@/types/text';
 
@@ -272,7 +272,7 @@ export interface InspirationRules {
 
 export type CritRules = Pick<
     Ruleset['criticals'],
-    'critOn' | 'fumbleOn' | 'effects' | 'disabledSuccess' | 'disabledFail'
+    'critOn' | 'fumbleOn' | 'effects'
 >;
 
 export interface AttackRiderOffer {
@@ -413,6 +413,8 @@ export type ActionAssertCtx =
 export interface RuleSystemCombat {
     /** Critical-hit thresholds and effects of the campaign rules; absent means the neutral defaults */
     crit?(rules: Ruleset): CritRules;
+    /** Effects a critical may bring; absent means a critical brings none */
+    critCatalog?(rules: Ruleset): CritCatalog;
     /** Whether a won battle awards XP on its own; absent means never */
     autoXp?(rules: Ruleset): boolean;
     details?: RuleSystemActionDetails;

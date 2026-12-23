@@ -5,16 +5,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useCritChoiceDialog } from '../useCritChoiceDialog';
 
 import { useBattleSceneData } from '@/lib/hooks/battle';
-import { critEffectsFor } from '@/lib/utils/battle/crit-choice/catalog';
+import { SECTION_DEFAULTS } from '@/lib/utils/rules/defaults';
+import { critEffectsFor, d20CritCatalog } from '@/systems/d20/rules/crit/catalog';
 
 const mutate = vi.hoisted(() => vi.fn());
 
-const critRules = vi.hoisted(() =>
-    vi.fn(() => ({
-        disabledSuccess: [] as string[],
-        disabledFail: [] as string[],
-    }))
-);
+const catalogOf = vi.hoisted(() => vi.fn());
 
 vi.mock('@/lib/hooks/battle', () => ({
     ...(() => {
@@ -29,7 +25,7 @@ vi.mock('@/lib/hooks/battle', () => ({
     isSystemActionPending: (_a: unknown, key: string) => key === 'crit-choice',
 }));
 vi.mock('@/lib/utils/battle/attack/crit-rules', () => ({
-    critRulesOf: critRules,
+    critCatalogOf: catalogOf,
 }));
 
 const scene = (isDM: boolean, pendingChoice: unknown) =>
@@ -57,7 +53,7 @@ const trigger = {
 describe('useCritChoiceDialog', () => {
     beforeEach(() => {
         mutate.mockReset();
-        critRules.mockReturnValue({ disabledSuccess: [], disabledFail: [] });
+        catalogOf.mockReturnValue({ effects: critEffectsFor });
     });
 
     it('is closed for the DM without a pending choice and for players with one', () => {
@@ -99,10 +95,14 @@ describe('useCritChoiceDialog', () => {
     it('drops attack effects the campaign disabled', () => {
         const all = critEffectsFor('attack', 'success');
 
-        critRules.mockReturnValue({
-            disabledSuccess: [String(all[0].id)],
-            disabledFail: [],
-        });
+        catalogOf.mockReturnValue(
+            d20CritCatalog({
+                criticals: {
+                    ...SECTION_DEFAULTS.criticals,
+                    disabledSuccess: [String(all[0].id)],
+                },
+            })
+        );
         vi.mocked(useBattleSceneData).mockReturnValue(
             scene(true, { triggers: [trigger] })
         );

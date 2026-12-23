@@ -3,7 +3,7 @@ import type { CritChoiceBody } from '@/lib/schemas';
 import type { SpellRequestData } from '@/lib/schemas/battles';
 import type { AttackBody } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import type { BattleOperationDeps } from '@/lib/server/systems/types';
-import { enabledCritEffects } from '@/lib/utils/battle/crit-choice/catalog';
+import { critCatalogOf } from '@/lib/utils/battle/attack/crit-rules';
 import { critPendingOf } from '@/lib/utils/battle/crit-choice/pending';
 import {
     BattleAccessError,
@@ -82,6 +82,8 @@ export function createCritChoiceMutation(deps: CritChoiceDeps) {
             );
         }
 
+        const catalog = critCatalogOf(ctx.meta.rules);
+
         const choices: Record<string, number> = {};
 
         for (const [key, choice] of Object.entries(body.choices)) {
@@ -90,10 +92,9 @@ export function createCritChoiceMutation(deps: CritChoiceDeps) {
             const trigger = triggers.get(key)!;
 
             if (
-                !enabledCritEffects(trigger.source, trigger.kind, {
-                    success: ctx.meta.rules.criticals.disabledSuccess,
-                    fail: ctx.meta.rules.criticals.disabledFail,
-                }).some((e) => e.id === choice)
+                !catalog
+                    ?.effects(trigger.source, trigger.kind)
+                    .some((e) => e.id === choice)
             )
                 throw new BattleRuleError(
                     'action_rejected',

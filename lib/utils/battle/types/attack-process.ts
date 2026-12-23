@@ -1,7 +1,7 @@
 import type { AttackRollResult } from './attack';
 import type { CastableSpell } from './spell-process';
 
-import type { CriticalEffect } from '@/lib/constants/critical-effects';
+import type { CriticalEffect } from '@/types/battle-crits';
 import type { SummonRequest } from '@/lib/utils/abilities/engine/core/types';
 import type { StrikeRiderEffect } from '@/lib/utils/abilities/schema';
 import type { CritPicker } from '@/lib/utils/battle/crit-choice/types';

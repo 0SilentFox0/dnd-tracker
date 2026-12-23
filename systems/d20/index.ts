@@ -11,6 +11,7 @@ import { readD20Columns, writeD20Columns } from './rules/characteristics/codec';
 import { D20_CHARACTERISTICS_COLUMNS } from './rules/characteristics/columns';
 import { concentrationFallout } from './rules/concentration/damaged';
 import { D20_CONDITION_SET } from './rules/conditions';
+import { d20CritCatalog } from './rules/crit/catalog';
 import { d20Damage } from './rules/damage';
 import { d20CombineResistance } from './rules/damage/resistance';
 import { d20Initiative, d20TieBreak } from './rules/initiative';
@@ -85,6 +86,7 @@ export const D20_MODULE: RuleSystemDefinition = {
     combat: {
         judge: 'client',
         crit: (rules) => rules.criticals,
+        critCatalog: d20CritCatalog,
         autoXp: (rules) => rules.encounters.autoXp,
         attackAbility: d20AttackAbility,
         reach: D20_REACH,

@@ -15,7 +15,7 @@ import type { BattleSceneValue } from '@/lib/hooks/battle/types';
 import { renderWithConfirm } from '@/lib/i18n/test/render-uk';
 import { textOf } from '@/lib/i18n/test/text';
 import { critNameRef } from '@/lib/utils/battle/attack/critical';
-import { critEffectsFor } from '@/lib/utils/battle/crit-choice/catalog';
+import { critEffectsFor } from '@/systems/d20/rules/crit/catalog';
 import type { useCritChoiceDialog } from '@/systems/d20/hooks/battle/useCritChoiceDialog';
 import { CritChoiceDialog } from '@/systems/d20/ui/battle/crit-choice/CritChoiceDialog';
 import { CritChoiceWaitingBanner } from '@/systems/d20/ui/battle/crit-choice/CritChoiceWaitingBanner';

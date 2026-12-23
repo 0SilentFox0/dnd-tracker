@@ -2,7 +2,7 @@ import { attackDamageParts } from '../../damage/attack-parts';
 import { applyWeaponFlat } from '../../damage/weapon-flat';
 
 import { ParticipantSourceType } from '@/lib/constants/battle';
-import type { CriticalEffect } from '@/lib/constants/critical-effects';
+import type { CriticalEffect } from '@/types/battle-crits';
 import { critNameRef } from '@/lib/utils/battle/attack/critical';
 import { maxOf, parseDice, parseDiceLenient, rollGroups } from '@/lib/utils/common/dice';
 import type { Ruleset } from '@/lib/utils/rules';

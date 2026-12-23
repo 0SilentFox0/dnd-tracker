@@ -1,4 +1,4 @@
-import type { CriticalEffect } from '@/lib/constants/critical-effects';
+import type { CriticalEffect } from '@/types/battle-crits';
 import type { BonusDieRoll } from '@/lib/utils/abilities/engine/core/dice-bonus';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { DamageRow } from '@/types/battle-actions';
