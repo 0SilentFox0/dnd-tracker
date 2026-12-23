@@ -1,0 +1,174 @@
+// @vitest-environment happy-dom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { createTerrainRenderer } from '../renderer';
+
+import { buildStampBatch } from '@/lib/utils/canvas/terrain/stamp-batch';
+import { createMaskSet } from '@/lib/utils/terrain/mask/layers';
+import { scatterAutoStamps } from '@/lib/utils/terrain/world/auto-stamps';
+import { emptyWorldScene } from '@/lib/utils/terrain/world/scene';
+import { FakeTerrainWorker, stubTerrainWorker } from '@/lib/workers/__tests__/fake-terrain-worker';
+import { createTerrainWorker, type TerrainWorker } from '@/lib/workers/terrain-client';
+
+const pass = vi.hoisted(() => ({
+    setTone: vi.fn(),
+    setTextures: vi.fn(),
+    markMasksDirty: vi.fn(),
+    settleRelief: vi.fn(),
+    drawBase: vi.fn(),
+    drawFx: vi.fn(),
+    bindLift: vi.fn(),
+    texture: vi.fn(),
+    fields: vi.fn(),
+    dispose: vi.fn(),
+}));
+
+vi.mock('@/lib/utils/canvas/terrain/world/pass', () => ({ createWorldPass: () => pass }));
+
+vi.mock('@/lib/utils/canvas/terrain/world/sprites', async (original) => ({
+    ...(await original<typeof import('@/lib/utils/canvas/terrain/world/sprites')>()),
+    makeWorldSprites: () => new Map(),
+}));
+
+vi.mock('@/lib/utils/canvas/terrain/stamp-batch', async (original) => ({
+    ...(await original<typeof import('@/lib/utils/canvas/terrain/stamp-batch')>()),
+    buildStampBatch: vi.fn(() => ({ data: new Float32Array(0), count: 0 })),
+}));
+
+const scene = { ...emptyWorldScene({ w: 520, h: 360 }, 'color', 5), stampLook: 'schematic' as const };
+
+function setup(shared?: TerrainWorker) {
+    const texImage2D = vi.fn();
+
+    const texSubImage2D = vi.fn();
+
+    const special: Record<string, unknown> = {
+        texImage2D,
+        texSubImage2D,
+        isContextLost: () => false,
+        isProgram: () => true,
+        getParameter: () => 4096,
+        getShaderParameter: () => true,
+        getProgramParameter: () => true,
+    };
+
+    const gl = new Proxy({} as Record<string, unknown>, {
+        get: (_target, key: string) =>
+            special[key] ?? (/^[A-Z0-9_]+$/.test(key) ? 1 : () => (key.startsWith('create') ? {} : undefined)),
+    });
+
+    const canvas = { width: 8, height: 8, getContext: () => gl } as unknown as HTMLCanvasElement;
+
+    const renderer = createTerrainRenderer(canvas, shared)!;
+
+    const masks = createMaskSet(130, 90, 8);
+
+    // land everywhere, forest on the left
+    for (let i = 0; i < 130 * 90; i++) {
+        masks.data[0][i * 4] = 255;
+
+        if (i % 130 < 60) masks.data[0][i * 4 + 1] = 255;
+    }
+
+    renderer.setScene(scene, new Map());
+    renderer.uploadMasks(masks);
+
+    const maskUploads = () => {
+        const whole = texImage2D.mock.calls.filter((call) => call[3] === 130 && call[4] === 90).length;
+
+        texImage2D.mockClear();
+
+        return whole;
+    };
+
+    return { renderer, masks, maskUploads, texSubImage2D };
+}
+
+describe('terrain renderer: masks of a world', () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+        stubTerrainWorker(vi.stubGlobal);
+        vi.stubGlobal(
+            'ImageData',
+            class {
+                constructor(
+                    readonly data: Uint8ClampedArray,
+                    readonly width: number,
+                    readonly height: number
+                ) {}
+            }
+        );
+    });
+
+    afterEach(() => vi.unstubAllGlobals());
+
+    const autoNames = () => vi.mocked(buildStampBatch).mock.lastCall?.[3]?.map(({ x, y }) => [x, y]);
+
+    const expected = (masks: ReturnType<typeof createMaskSet>) =>
+        scatterAutoStamps(masks, scene.size, scene.seed, 'color', 1, 'schematic').filter((a) => a.kind !== 'mount').map(({ x, y }) => [x, y]);
+
+    it('a bake uploads the whole set and derives everything again, but takes the last scatter', async () => {
+        const { renderer, masks, maskUploads } = setup();
+
+        const opened = renderer.settleAsync(() => undefined);
+
+        await FakeTerrainWorker.last.answer();
+        await opened;
+        renderer.draw({ x: 0, y: 0, zoom: 1 });
+
+        expect(maskUploads()).toBe(8);
+
+        pass.markMasksDirty.mockClear();
+        pass.settleRelief.mockClear();
+        vi.mocked(buildStampBatch).mockClear();
+
+        await renderer.prepareBake(masks);
+        renderer.readPixels(16, 16);
+
+        expect(maskUploads()).toBe(8);
+        expect(pass.markMasksDirty.mock.calls).toEqual([[]]);
+        expect(pass.settleRelief).toHaveBeenCalled();
+        expect(buildStampBatch).toHaveBeenCalledTimes(1);
+        expect(autoNames()).toEqual(expected(masks));
+        expect(autoNames()?.length).toBeGreaterThan(0);
+        expect(FakeTerrainWorker.last.posted).toHaveLength(1);
+    });
+
+    it('a bake right after an edit waits for its stamps', async () => {
+        const { renderer, masks, texSubImage2D } = setup();
+
+        const opened = renderer.settleAsync(() => undefined);
+
+        await FakeTerrainWorker.last.answer();
+        await opened;
+        renderer.draw({ x: 0, y: 0, zoom: 1 });
+
+        masks.data[0].fill(0);
+        renderer.uploadMasks(masks, { x0: 0, y0: 0, x1: 130, y1: 90 }, [0]);
+        renderer.draw({ x: 0, y: 0, zoom: 1 });
+
+        expect(texSubImage2D).toHaveBeenCalledTimes(1);
+
+        const ready = renderer.prepareBake(masks);
+
+        await FakeTerrainWorker.last.answer();
+        await ready;
+        renderer.readPixels(16, 16);
+
+        expect(FakeTerrainWorker.last.posted.map((p) => p.update)).toEqual(['full', 'tiles']);
+        expect(autoNames()).toEqual([]);
+    });
+
+    it('closes its own worker, not a shared one', () => {
+        const shared = createTerrainWorker();
+
+        for (const { renderer } of [setup(), setup(shared)]) {
+            void renderer.settleAsync(() => undefined);
+            renderer.dispose();
+        }
+
+        expect(FakeTerrainWorker.all.map((w) => w.terminated)).toEqual([true, false]);
+
+        shared.dispose();
+    });
+});

@@ -15,6 +15,7 @@ import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { materialSlot } from '@/lib/utils/terrain/scene';
 import { worldAnimMaskPixels } from '@/lib/utils/terrain/world/anim-mask';
 import { isWorldChannelScene } from '@/lib/utils/terrain/world/scene';
+import { sharedTerrainWorker } from '@/lib/workers/terrain-client';
 import type { TerrainScene } from '@/types/terrain';
 
 export { ANIM_MASK_MAX_PX };
@@ -48,6 +49,21 @@ function encodeWebp(image: ImageData, quality: number): Promise<Blob> {
     return encodeOpaqueImage(canvas, quality);
 }
 
+/** Encodes in the worker, which takes the pixels over; where that is impossible or fails they are read again for this thread. */
+async function encodeFrame(read: () => ImageData, quality: number): Promise<Blob> {
+    const job = typeof OffscreenCanvas === 'undefined'
+        ? null
+        : sharedTerrainWorker().run<'encode'>(() => {
+            const { data, width: w, height: h } = read();
+
+            const pixels = data as Uint8ClampedArray<ArrayBuffer>;
+
+            return { job: { kind: 'encode', pixels, w, h, quality }, transfer: [pixels.buffer] };
+        });
+
+    return (await job?.catch(() => null)) ?? encodeWebp(read(), quality);
+}
+
 // Textures and stamps must already be loaded in the renderer; scene and masks are refreshed here.
 export async function bakeTerrainImage(input: BakeInput): Promise<BakeOutput> {
     const { renderer, scene, masks } = input;
@@ -61,15 +77,14 @@ export async function bakeTerrainImage(input: BakeInput): Promise<BakeOutput> {
     const quality = battle ? BAKE.quality : WORLD_MAP_UPLOAD_QUALITY;
 
     renderer.setScene(scene, new Map());
-    renderer.uploadMasks(masks);
-    renderer.settle();
+    await renderer.prepareBake(masks);
 
     if (scene.mode === 'world' && scene.labels.length > 0) await loadLabelFonts();
 
     for (let i = 0; i < steps.length; i++) {
         const { w, h } = steps[i];
 
-        const blob = await encodeWebp(renderer.readPixels(w, h), quality);
+        const blob = await encodeFrame(() => renderer.readPixels(w, h), quality);
 
         if (blob.size <= maxBytes) return { blob, w, h, step: i };
     }
