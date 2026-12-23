@@ -16,10 +16,14 @@ import { canSeeExactStats, type Viewer } from './visibility';
 
 import { NEUTRAL_HIDDEN_STATS } from '@/lib/utils/battle/combat-stats';
 import { stubReserve } from '@/lib/utils/battle/participant/reserve';
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
-import type { SlotScope } from '@/lib/utils/rules/systems/types-participant';
+import type {
+    SlotScope,
+    StateUpgrade,
+} from '@/lib/utils/rules/systems/types-participant';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipantPatch } from '@/types/api';
 import type {
@@ -62,15 +66,28 @@ function stripExt(slot: SystemSlot | undefined): SystemSlot | undefined {
     return { ...slot, data };
 }
 
-type SlotRedact = (
-    slot: SystemSlot | undefined,
-    scope: SlotScope
-) => SystemSlot | undefined;
+type BattleData = BattleParticipant['battleData'];
+
+/** Old battles keep module state outside `ext`: moved there first, it is stripped and shown by the same rules as in a new battle */
+function currentSlot(
+    data: BattleData,
+    upgrades: readonly StateUpgrade[]
+): SystemSlot | undefined {
+    const { system } = upgrades.reduce((acc, upgrade) => upgrade(acc), data);
+
+    return jsonEqual(system, data.system) ? data.system : system;
+}
+
+interface SlotRedact {
+    abilities(slot: SystemSlot | undefined): SystemSlot | undefined;
+    battle(data: BattleData): SystemSlot | undefined;
+}
 
 function slotRedactor(rules: Ruleset): SlotRedact {
-    const hooks = ruleSystemOf(rules).participant?.redactSlot ?? [];
+    const { redactSlot: hooks = [], upgradeState: upgrades = [] } =
+        ruleSystemOf(rules).participant ?? {};
 
-    return (slot, scope) => {
+    const redact = (slot: SystemSlot | undefined, scope: SlotScope) => {
         const open = stripExt(slot);
 
         return (
@@ -80,6 +97,15 @@ function slotRedactor(rules: Ruleset): SlotRedact {
                 open
             )
         );
+    };
+
+    return {
+        abilities: (slot) => redact(slot, 'abilities'),
+        battle: (data) =>
+            redact(
+                upgrades.length ? currentSlot(data, upgrades) : data.system,
+                'battle'
+            ),
     };
 }
 
@@ -162,9 +188,9 @@ function redactOne(
 ): BattleParticipant {
     const { attacks, activeEffects, resolvedAbilities } = p.battleData;
 
-    const abilitySlot = redact(p.abilities.system, 'abilities');
+    const abilitySlot = redact.abilities(p.abilities.system);
 
-    const battleSlot = redact(p.battleData.system, 'battle');
+    const battleSlot = redact.battle(p.battleData);
 
     return {
         basicInfo: projectFields(p.basicInfo, BASIC_INFO_FIELDS),
@@ -263,7 +289,7 @@ function redactPatch(
         abilities: filled(
             abilities &&
                 projectFields(abilities, ABILITY_FIELDS, {
-                    system: redact(abilities.system, 'abilities'),
+                    system: redact.abilities(abilities.system),
                 })
         ),
         combatStats: combatStats && redactStatsPatch(combatStats, owner),
@@ -277,7 +303,12 @@ function redactPatch(
                     resolvedAbilities:
                         battleData.resolvedAbilities &&
                         redactAbilities(battleData.resolvedAbilities),
-                    system: redact(battleData.system, 'battle'),
+                    system:
+                        battleData.system &&
+                        redact.battle({
+                            ...owner.battleData,
+                            system: battleData.system,
+                        }),
                 })
         ),
         actionFlags:
