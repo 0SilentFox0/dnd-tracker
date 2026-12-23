@@ -3,11 +3,12 @@ import { DAY_MS } from '@/lib/constants/time';
 import { prisma } from '@/lib/db';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { isMissingBucket } from '@/lib/supabase/buckets';
+import { listEntries } from '@/lib/supabase/list-entries';
 import { logger } from '@/lib/utils/common/logger';
 
-const FOLDER_LIMIT = 1000;
-
 const CHUNK = 50;
+
+const REMOVE_CHUNK = 100;
 
 export async function sweepOrphanFeedbackImages(
     now = new Date(),
@@ -15,12 +16,13 @@ export async function sweepOrphanFeedbackImages(
 ): Promise<{ deleted: number; failed: number }> {
     const bucket = createAdminClient().storage.from(FEEDBACK_BUCKET);
 
-    const { data: folders, error } = await bucket.list('', {
-        limit: FOLDER_LIMIT,
-    });
+    let folders: Awaited<ReturnType<typeof listEntries>>;
 
-    if (error) {
-        if (isMissingBucket(error)) return { deleted: 0, failed: 0 };
+    try {
+        folders = await listEntries(bucket, '');
+    } catch (error) {
+        if (error instanceof Error && isMissingBucket(error))
+            return { deleted: 0, failed: 0 };
 
         throw error;
     }
@@ -32,20 +34,17 @@ export async function sweepOrphanFeedbackImages(
     const stale: string[] = [];
 
     for (const folder of folders) {
-        const { data: files, error: listError } = await bucket.list(
-            folder.name,
-            { limit: FOLDER_LIMIT }
-        );
+        try {
+            for (const file of await listEntries(bucket, folder.name)) {
+                const created = file.created_at
+                    ? Date.parse(file.created_at)
+                    : NaN;
 
-        if (listError) {
+                if (created < cutoff) stale.push(`${folder.name}/${file.name}`);
+            }
+        } catch (error) {
             failed += 1;
-            logger.warn('[feedback] folder list failed', {}, listError);
-        }
-
-        for (const file of files ?? []) {
-            const created = file.created_at ? Date.parse(file.created_at) : NaN;
-
-            if (created < cutoff) stale.push(`${folder.name}/${file.name}`);
+            logger.warn('[feedback] folder list failed', {}, error);
         }
     }
 
@@ -72,13 +71,13 @@ export async function sweepOrphanFeedbackImages(
         orphans.push(...chunk.filter((path) => !usedPaths.has(path)));
     }
 
-    if (orphans.length === 0) return { deleted: 0, failed };
+    for (let i = 0; i < orphans.length; i += REMOVE_CHUNK) {
+        signal?.throwIfAborted();
 
-    signal?.throwIfAborted();
+        const { error } = await bucket.remove(orphans.slice(i, i + REMOVE_CHUNK));
 
-    const { error: removeError } = await bucket.remove(orphans);
-
-    if (removeError) throw removeError;
+        if (error) throw error;
+    }
 
     return { deleted: orphans.length, failed };
 }

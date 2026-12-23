@@ -52,6 +52,34 @@ describe('sweepOrphanFeedbackImages', () => {
         expect(result).toEqual({ deleted: 1, failed: 0 });
     });
 
+    it('looks past the first thousand files of a folder', async () => {
+        const files = Array.from({ length: 1001 }, (_, i) => ({
+            name: `f${i}.png`,
+            created_at: old,
+        }));
+
+        m.list.mockImplementation(
+            async (prefix: string, { limit, offset = 0 }) => ({
+                data:
+                    prefix === ''
+                        ? [{ name: 'u1' }]
+                        : files.slice(offset, offset + limit),
+                error: null,
+            })
+        );
+        m.findMany.mockResolvedValue([]);
+
+        expect(await sweepOrphanFeedbackImages(NOW)).toEqual({
+            deleted: 1001,
+            failed: 0,
+        });
+
+        const removed = m.remove.mock.calls.flatMap(([paths]) => paths);
+
+        expect(removed).toHaveLength(1001);
+        expect(removed).toContain('u1/f1000.png');
+    });
+
     it('does nothing before the first upload creates the bucket', async () => {
         m.list.mockResolvedValue({
             data: null,
