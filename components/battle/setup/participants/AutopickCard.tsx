@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import type { BalanceSuggestions } from '@/lib/hooks/battles';
-import { XP_DIFFICULTIES } from '@/lib/utils/battle/balance/xp-budget';
+import { useTranslator } from '@/lib/i18n/use-translator';
 import type { IdName } from '@/types/common';
 
 interface AutopickCardProps {
@@ -20,14 +20,14 @@ interface AutopickCardProps {
 export function AutopickCard({ hasAllies, races, balance }: AutopickCardProps) {
     const t = useTranslations('battleSetup.autopick');
 
-    const tDifficulty = useTranslations('battleTerms.encounterDifficulty');
+    const tTerms = useTranslator('battleTerms');
 
     const { isLoading, race, suggested, done, actions, xp } = balance;
 
     return (
         <HudSection title={t('title')} className="space-y-4">
             <p className="text-xs text-muted-foreground">
-                {xp.enabled ? t('hintXp') : t('hintFair')}
+                {xp ? t('hintXp') : t('hintFair')}
             </p>
             {hasAllies ? (
                 <>
@@ -46,12 +46,12 @@ export function AutopickCard({ hasAllies, races, balance }: AutopickCardProps) {
                             }))}
                         />
                     </div>
-                    {xp.enabled && (
+                    {xp && (
                         <HudChipTabs
                             ariaLabel={t('difficulty')}
-                            items={XP_DIFFICULTIES[xp.edition].map((d) => ({
+                            items={xp.difficulties.map((d) => ({
                                 key: d,
-                                label: tDifficulty(d),
+                                label: tTerms(`encounterDifficulty.${d}`),
                                 active: xp.difficulty === d,
                                 onSelect: () => actions.setDifficulty(d),
                             }))}

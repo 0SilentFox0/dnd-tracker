@@ -7,20 +7,18 @@ import {
     type SetupBalanceStats,
     setupXpBudget,
 } from '@/lib/utils/battle/balance/setup';
-import type { Ruleset } from '@/lib/utils/rules';
+import type { EncounterBudget } from '@/lib/utils/battle/balance/xp-budget';
 
 export function useXpBalance(
     participants: SetupBalanceParticipant[],
     stats: SetupBalanceStats | null | undefined,
-    encounters: Ruleset['encounters']
+    budget: EncounterBudget | undefined
 ) {
-    const { balance, edition } = encounters;
-
     return useMemo(
         () =>
-            balance === 'xp' && stats
-                ? setupXpBudget(participants, stats, edition)
+            budget && stats
+                ? setupXpBudget(participants, stats, budget)
                 : null,
-        [participants, stats, balance, edition]
+        [participants, stats, budget]
     );
 }

@@ -16,6 +16,7 @@ import type {
 import type { Coin } from '@/lib/constants/inventory';
 import type { Translator } from '@/lib/i18n/translator';
 import type { Recipe } from '@/lib/utils/abilities/templates/types';
+import type { EncounterBudget } from '@/lib/utils/battle/balance/xp-budget';
 import type { ExtractedAttack } from '@/lib/utils/battle/types/participant';
 import type { ChoiceGroup } from '@/lib/utils/characters/choices/selections';
 import type { HpBreakdownLine } from '@/lib/utils/characters/hero-hp';
@@ -125,6 +126,8 @@ export interface RuleSystemDefinition {
         hpLabel: HpLabel;
         /** Proficiency bonus of a level; none means the system has no such bonus */
         proficiency?(level: number, rules: Ruleset): number;
+        /** Fights by monster XP (`encounters.balance: 'xp'`); absent means the setup offers fair scaling only */
+        encounterBudget?(rules: Ruleset): EncounterBudget;
         /** Columns a level change resets; parts of the composition are merged */
         levelResets?: readonly LevelResetPart[];
         /** Whether the rules switch classes on; absent means the system has none */

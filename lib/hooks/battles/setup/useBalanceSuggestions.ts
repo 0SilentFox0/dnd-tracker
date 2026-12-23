@@ -7,11 +7,10 @@ import type { AllyParticipants } from './useBattleParticipants';
 
 import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
 import {
-    resolveXpDifficulty,
-    type XpDifficulty,
+    type EncounterBudget,
+    resolveDifficulty,
 } from '@/lib/utils/battle/balance/xp-budget';
 import { trimStarts } from '@/lib/utils/battle/placement';
-import type { Ruleset } from '@/lib/utils/rules';
 import type { BattlePreparationParticipant } from '@/types/battle';
 import type { SuggestedEnemy } from '@/types/battle-setup';
 
@@ -22,7 +21,7 @@ interface UseBalanceSuggestionsParams {
     setParticipants: React.Dispatch<
         React.SetStateAction<BattlePreparationParticipant[]>
     >;
-    encounters: Ruleset['encounters'];
+    budget: EncounterBudget | undefined;
 }
 
 export function useBalanceSuggestions({
@@ -30,7 +29,7 @@ export function useBalanceSuggestions({
     campaignId,
     allies,
     setParticipants,
-    encounters,
+    budget,
 }: UseBalanceSuggestionsParams) {
     const balance = useBattleBalance(campaignId);
 
@@ -44,14 +43,9 @@ export function useBalanceSuggestions({
 
     const [balanceRace, setBalanceRace] = useState('');
 
-    const [picked, setPicked] = useState<XpDifficulty | null>(null);
+    const [picked, setPicked] = useState<string | null>(null);
 
-    const xpMode = encounters.balance === 'xp';
-
-    const difficulty: XpDifficulty = resolveXpDifficulty(
-        encounters.edition,
-        picked
-    );
+    const difficulty = budget && resolveDifficulty(budget, picked);
 
     const suggestEnemies = useCallback(() => {
         if (!allies.exists) return;
@@ -63,7 +57,7 @@ export function useBalanceSuggestions({
                 allyParticipants: allies.value,
                 suggest: true,
                 raceId: balanceRace || undefined,
-                ...(xpMode && { xpDifficulty: difficulty }),
+                ...(difficulty && { xpDifficulty: difficulty }),
             },
             {
                 onSuccess: (data) => {
@@ -74,7 +68,7 @@ export function useBalanceSuggestions({
                 },
             }
         );
-    }, [requestBalance, allies, balanceRace, xpMode, difficulty]);
+    }, [requestBalance, allies, balanceRace, difficulty]);
 
     const applySuggestedEnemies = useCallback(() => {
         const allies = participants.filter(
@@ -108,7 +102,10 @@ export function useBalanceSuggestions({
         suggested: suggestedEnemies,
         done: suggestDone,
         race: balanceRace,
-        xp: { enabled: xpMode, edition: encounters.edition, difficulty },
+        xp:
+            budget && difficulty
+                ? { difficulties: budget.difficulties, difficulty }
+                : null,
         actions: {
             setRace: setBalanceRace,
             suggest: suggestEnemies,

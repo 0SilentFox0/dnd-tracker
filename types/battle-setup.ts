@@ -1,5 +1,4 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
-import type { XpDifficulty } from '@/lib/utils/battle/balance/xp-budget';
 import type { BattlePreparationParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
@@ -102,7 +101,7 @@ export interface BattleBalanceBody {
     };
     suggest?: boolean;
     raceId?: string;
-    xpDifficulty?: XpDifficulty;
+    xpDifficulty?: string;
 }
 
 export interface BattleBalanceResponse {

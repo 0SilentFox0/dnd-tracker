@@ -11,8 +11,8 @@ import type { HitModel } from './hit-model';
 import type { UnitStats } from './stats';
 import {
     computeXpBudget,
+    type EncounterBudget,
     type XpBudgetResult,
-    type XpEdition,
 } from './xp-budget';
 
 import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
@@ -140,7 +140,7 @@ export function sharedEnemyRace(
 export function setupXpBudget(
     participants: SetupBalanceParticipant[],
     stats: SetupBalanceStats,
-    edition: XpEdition
+    budget: EncounterBudget
 ): XpBudgetResult | null {
     const heroLevels = participants.flatMap((p) => {
         const c =
@@ -166,5 +166,5 @@ export function setupXpBudget(
 
     if (heroLevels.length === 0 || enemies.length === 0) return null;
 
-    return computeXpBudget({ edition, heroLevels, enemies });
+    return computeXpBudget({ budget, heroLevels, enemies });
 }

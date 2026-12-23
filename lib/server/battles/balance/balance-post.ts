@@ -4,9 +4,7 @@ import type { balanceSchema } from './balance-schema';
 import { loadCharacterBalanceStats } from './character-stats';
 
 import '@/lib/server/systems/registry';
-import { DEFAULT_RULES_EDITION } from '@/lib/constants/rules';
 import { loadUnitLibraryStats } from '@/lib/server/battles/balance/unit-library';
-import { systemServerOf } from '@/lib/server/systems/lookup';
 import type { UnitStats } from '@/lib/utils/battle/balance';
 import {
     buildPartyPower,
@@ -17,9 +15,10 @@ import {
     unitMember,
 } from '@/lib/utils/battle/balance';
 import {
+    type EncounterBudget,
+    encounterBudgetOf,
     pickXpRoster,
-    resolveXpDifficulty,
-    type XpEdition,
+    resolveDifficulty,
 } from '@/lib/utils/battle/balance/xp-budget';
 import { type Ruleset } from '@/lib/utils/rules';
 import type { AllyStats, SuggestedEnemy } from '@/types/battle-setup';
@@ -33,15 +32,13 @@ function xpSuggestion(
     library: UnitStats[],
     byId: Map<string, UnitStats>,
     data: BalancePostData,
-    edition: XpEdition
+    budget: EncounterBudget
 ): SuggestedEnemy[] {
-    const difficulty = resolveXpDifficulty(edition, data.xpDifficulty);
-
     const pick = pickXpRoster({
-        edition,
+        budget,
         heroLevels,
         library,
-        difficulty,
+        difficulty: resolveDifficulty(budget, data.xpDifficulty),
         raceId: data.raceId,
     });
 
@@ -112,14 +109,15 @@ export async function postBalanceResponse(
         suggestedEnemies?: SuggestedEnemy[];
     } = { allyStats };
 
-    if (suggest && rules.encounters.balance === 'xp') {
+    const budget = encounterBudgetOf(rules);
+
+    if (suggest && budget) {
         response.suggestedEnemies = xpSuggestion(
             heroes.map((h) => h.character.level),
             library,
             byId,
             data,
-            systemServerOf(rules).balance.edition?.(rules) ??
-                DEFAULT_RULES_EDITION
+            budget
         );
     } else if (suggest) {
         const pick = pickEnemyRoster(party, library, raceId);

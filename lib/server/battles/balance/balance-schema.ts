@@ -1,7 +1,6 @@
 import { z } from 'zod';
 
 import { MAX_BALANCE_ALLIES } from '@/lib/constants/battle-balance';
-import { XP_DIFFICULTIES } from '@/lib/utils/battle/balance/xp-budget';
 
 export const balanceSchema = z.object({
     allyParticipants: z
@@ -23,7 +22,6 @@ export const balanceSchema = z.object({
         .default({ characterIds: [], units: [] }),
     suggest: z.boolean().optional(),
     raceId: z.string().optional(),
-    xpDifficulty: z
-        .enum([...XP_DIFFICULTIES['2014'], ...XP_DIFFICULTIES['2024']])
-        .optional(),
+    /** A difficulty of the system's encounter budget; an unknown one means its default */
+    xpDifficulty: z.string().max(40).optional(),
 });

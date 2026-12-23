@@ -5,7 +5,6 @@ import type { ZodType } from 'zod';
 import type { SystemContentServer } from './content-types';
 import type { SystemHeroServer } from './types-hero';
 
-import type { RulesEdition } from '@/lib/constants/rules';
 import type { SpellRequestData } from '@/lib/schemas/battles';
 import type { AttackBody } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import type { CharacterRow } from '@/lib/server/characters/access';
@@ -126,8 +125,6 @@ export interface SystemBalance {
     }): { stats: ReturnType<typeof getCharacterStats> };
     /** Library unit numbers; `base` is the d20 reading of the row, `built` the participant the unit would become */
     unitStats(base: UnitStats, built: BattleParticipant): UnitStats;
-    /** Rules edition of the XP encounter table; absent means the default edition */
-    edition?(rules: Ruleset): RulesEdition;
 }
 
 type Resumable<T> = (

@@ -22,10 +22,10 @@ import {
 } from '@/lib/hooks/campaigns';
 import { hitModelOf } from '@/lib/utils/battle/balance/hit-model';
 import { sharedEnemyRace } from '@/lib/utils/battle/balance/setup';
+import { encounterBudgetOf } from '@/lib/utils/battle/balance/xp-budget';
 import type { StartSlot } from '@/lib/utils/battle/placement';
 import { clamp } from '@/lib/utils/common/clamp';
 import { fromJson } from '@/lib/utils/common/json';
-import { SECTION_DEFAULTS } from '@/lib/utils/rules/defaults';
 import { FALLBACK_SYSTEM_KEY } from '@/lib/utils/rules/systems/catalog';
 import type {
     BattleParticipant,
@@ -60,7 +60,7 @@ export function useBattleSetup(
 
     const { data: rules } = useCampaignRules(campaignId);
 
-    const encounters = rules?.encounters ?? SECTION_DEFAULTS.encounters;
+    const budget = rules && encounterBudgetOf(rules);
 
     const seededSystem = useCampaignSystemSelection(campaignId);
 
@@ -72,8 +72,7 @@ export function useBattleSetup(
         }
     );
 
-    const balanceKind: 'fair' | 'xp' =
-        encounters.balance === 'xp' ? 'xp' : 'fair';
+    const balanceKind: 'fair' | 'xp' = budget ? 'xp' : 'fair';
 
     const participants = useBattleParticipants(initial?.participants);
 
@@ -149,7 +148,7 @@ export function useBattleSetup(
         participants: participants.list,
         allies: participants.allies,
         setParticipants: participants.setList,
-        encounters,
+        budget,
     });
 
     const enemyRaceId = useMemo(
@@ -164,7 +163,7 @@ export function useBattleSetup(
         hitModel
     );
 
-    const xp = useXpBalance(participants.list, entityStats, encounters);
+    const xp = useXpBalance(participants.list, entityStats, budget);
 
     const playerCharacters = characters.filter(
         (c) => c.type === CharacterType.PLAYER && c.controlledBy !== null
@@ -198,7 +197,6 @@ export function useBattleSetup(
         mapEditor,
         libraryMap,
         fair,
-        encounters,
         balanceKind,
         xp,
     };

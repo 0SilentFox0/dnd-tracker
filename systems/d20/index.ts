@@ -6,7 +6,7 @@ import {
 } from './rules/attack';
 import { D20_REACH, d20AttackAbility } from './rules/attack/ability';
 import { d20RejudgeHit } from './rules/attack/rejudge';
-import { d20HitModel } from './rules/balance';
+import { d20EncounterBudget, d20HitModel } from './rules/balance';
 import { readD20Columns, writeD20Columns } from './rules/characteristics/codec';
 import { D20_CHARACTERISTICS_COLUMNS } from './rules/characteristics/columns';
 import { concentrationFallout } from './rules/concentration/damaged';
@@ -56,6 +56,7 @@ export const D20_MODULE: RuleSystemDefinition = {
         proficiency: (level, rules) =>
             proficiencyForLevel(level, rules.formulas),
         classes: (rules) => rules.classes.enabled,
+        encounterBudget: d20EncounterBudget,
         initiativeRange: (rules) => ({
             min: rules.initiative.heroMin,
             max: rules.initiative.heroMax,

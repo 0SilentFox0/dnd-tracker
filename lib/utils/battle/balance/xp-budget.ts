@@ -1,83 +1,39 @@
-import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
-import {
-    BUDGET_2024,
-    DEFAULT_XP_DIFFICULTY,
-    ENCOUNTER_MULTIPLIERS,
-    THRESHOLDS_2014,
-    XP_DIFFICULTIES,
-    type XpDifficulty,
-    type XpEdition,
-    type XpVerdict,
-} from '@/lib/constants/experience';
-import { clamp } from '@/lib/utils/common/clamp';
+import type { Ruleset } from '@/lib/utils/rules/schema';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 
-export {
-    DEFAULT_XP_DIFFICULTY,
-    XP_DIFFICULTIES,
-    type XpDifficulty,
-    type XpEdition,
-    type XpVerdict,
+/** What the system calls an easy or a hard fight, by the XP of the monsters */
+export interface EncounterBudget {
+    /** Keys of `battleTerms.encounterDifficulty`, the easiest first */
+    difficulties: readonly string[];
+    defaultDifficulty: string;
+    /** XP of the whole party per difficulty, in the order of `difficulties` */
+    thresholds(heroLevels: readonly number[]): readonly number[];
+    /** Factor on the monsters' XP for fighting several at once */
+    multiplier(monsters: number, partySize: number): number;
+}
+
+/** Undefined when the campaign scales enemies instead or its system has no XP budget */
+export const encounterBudgetOf = (
+    rules: Ruleset
+): EncounterBudget | undefined =>
+    rules.encounters.balance === 'xp'
+        ? ruleSystemOf(rules).progression.encounterBudget?.(rules)
+        : undefined;
+
+export const resolveDifficulty = (
+    budget: EncounterBudget,
+    v: string | null | undefined
+): string =>
+    v && budget.difficulties.includes(v) ? v : budget.defaultDifficulty;
+
+const partyThresholds = (
+    budget: EncounterBudget,
+    heroLevels: readonly number[]
+): Record<string, number> => {
+    const sums = budget.thresholds(heroLevels);
+
+    return Object.fromEntries(budget.difficulties.map((k, i) => [k, sums[i]]));
 };
-
-const clampLevel = (level: number) =>
-    clamp(Math.round(level), 1, MAX_CLASS_LEVEL);
-
-const orderOf = (edition: XpEdition): readonly XpDifficulty[] =>
-    XP_DIFFICULTIES[edition];
-
-export function isXpDifficultyOf(
-    edition: XpEdition,
-    v: string | null | undefined
-): v is XpDifficulty {
-    return !!v && (orderOf(edition) as readonly string[]).includes(v);
-}
-
-export const resolveXpDifficulty = (
-    edition: XpEdition,
-    v: string | null | undefined
-): XpDifficulty =>
-    isXpDifficultyOf(edition, v) ? v : DEFAULT_XP_DIFFICULTY[edition];
-
-export function partyThresholds(
-    edition: XpEdition,
-    heroLevels: number[]
-): Partial<Record<XpDifficulty, number>> {
-    const keys = orderOf(edition);
-
-    const table = edition === '2014' ? THRESHOLDS_2014 : BUDGET_2024;
-
-    const sums = keys.map((_, i) =>
-        heroLevels.reduce((sum, level) => sum + table[clampLevel(level)][i], 0)
-    );
-
-    return Object.fromEntries(keys.map((k, i) => [k, sums[i]]));
-}
-
-export function encounterMultiplier(
-    monsters: number,
-    partySize: number
-): number {
-    if (monsters <= 0) return 1;
-
-    const base =
-        monsters === 1
-            ? 1
-            : monsters === 2
-              ? 2
-              : monsters <= 6
-                ? 3
-                : monsters <= 10
-                  ? 4
-                  : monsters <= 14
-                    ? 5
-                    : 6;
-
-    const step = partySize < 3 ? 1 : partySize >= 6 ? -1 : 0;
-
-    return ENCOUNTER_MULTIPLIERS[
-        clamp(base + step, 0, ENCOUNTER_MULTIPLIERS.length - 1)
-    ];
-}
 
 export interface XpEnemy {
     unitId: string;
@@ -86,21 +42,21 @@ export interface XpEnemy {
 }
 
 export interface XpBudgetResult {
-    edition: XpEdition;
     enemyXp: number;
     adjustedXp: number;
     multiplier: number;
-    thresholds: Partial<Record<XpDifficulty, number>>;
-    difficulty: XpVerdict;
+    thresholds: Record<string, number>;
+    /** A difficulty of the budget, or `trivial` below the easiest one */
+    difficulty: string;
     missingCr: string[];
 }
 
 export function computeXpBudget({
-    edition,
+    budget,
     heroLevels,
     enemies,
 }: {
-    edition: XpEdition;
+    budget: EncounterBudget;
     heroLevels: number[];
     enemies: XpEnemy[];
 }): XpBudgetResult {
@@ -117,21 +73,17 @@ export function computeXpBudget({
 
     const monsters = counted.reduce((sum, e) => sum + e.quantity, 0);
 
-    const multiplier =
-        edition === '2014'
-            ? encounterMultiplier(monsters, heroLevels.length)
-            : 1;
+    const multiplier = budget.multiplier(monsters, heroLevels.length);
 
     const adjustedXp = Math.round(enemyXp * multiplier);
 
-    const thresholds = partyThresholds(edition, heroLevels);
+    const thresholds = partyThresholds(budget, heroLevels);
 
-    const reached = orderOf(edition).filter(
-        (k) => (thresholds[k] ?? 0) > 0 && adjustedXp >= (thresholds[k] ?? 0)
+    const reached = budget.difficulties.filter(
+        (k) => thresholds[k] > 0 && adjustedXp >= thresholds[k]
     );
 
     return {
-        edition,
         enemyXp,
         adjustedXp,
         multiplier,
@@ -149,15 +101,15 @@ export interface XpCandidate {
 }
 
 export function pickXpRoster(input: {
-    edition: XpEdition;
+    budget: EncounterBudget;
     heroLevels: number[];
     library: XpCandidate[];
-    difficulty: XpDifficulty;
+    difficulty: string;
     raceId?: string | null;
     maxQuantity?: number;
 }): { unitId: string; quantity: number } | null {
     const {
-        edition,
+        budget,
         heroLevels,
         library,
         difficulty,
@@ -165,9 +117,9 @@ export function pickXpRoster(input: {
         maxQuantity = 10,
     } = input;
 
-    const thresholds = partyThresholds(edition, heroLevels);
+    const thresholds = partyThresholds(budget, heroLevels);
 
-    const order = orderOf(edition);
+    const order = budget.difficulties;
 
     const target = thresholds[difficulty] ?? 0;
 
@@ -184,7 +136,7 @@ export function pickXpRoster(input: {
 
         for (let quantity = 1; quantity <= maxQuantity; quantity += 1) {
             const adjusted = computeXpBudget({
-                edition,
+                budget,
                 heroLevels,
                 enemies: [{ unitId: u.unitId, quantity, xp: u.xp }],
             }).adjustedXp;

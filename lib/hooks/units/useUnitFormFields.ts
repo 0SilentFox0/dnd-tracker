@@ -7,6 +7,7 @@ import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useRaces } from '@/lib/hooks/races';
 import { useSpellRefs } from '@/lib/hooks/spells';
 import { useRuleSystem } from '@/lib/hooks/systems';
+import { encounterBudgetOf } from '@/lib/utils/battle/balance/xp-budget';
 import { classesEnabled } from '@/lib/utils/characters/classes/classes-enabled';
 import { byName } from '@/lib/utils/common/text';
 import type { Unit } from '@/types/units';
@@ -24,7 +25,7 @@ export function useUnitFormFields(
     const { key: system } = useRuleSystem({ campaignId });
 
     const monsterStats =
-        !!rules && (classesEnabled(rules) || rules.encounters.balance === 'xp');
+        !!rules && (classesEnabled(rules) || !!encounterBudgetOf(rules));
 
     const [formData, setFormData] = useState<Partial<Unit>>(initial);
 

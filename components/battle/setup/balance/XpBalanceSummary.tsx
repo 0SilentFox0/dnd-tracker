@@ -4,10 +4,8 @@ import { useTranslations } from 'next-intl';
 
 import { HudSection } from '@/components/hud/form';
 import { HudCard } from '@/components/hud/page';
-import type {
-    XpBudgetResult,
-    XpDifficulty,
-} from '@/lib/utils/battle/balance/xp-budget';
+import { useTranslator } from '@/lib/i18n/use-translator';
+import type { XpBudgetResult } from '@/lib/utils/battle/balance/xp-budget';
 
 interface XpBalanceSummaryProps {
     xp: XpBudgetResult | null;
@@ -17,7 +15,10 @@ interface XpBalanceSummaryProps {
 export function XpBalanceSummary({ xp, units }: XpBalanceSummaryProps) {
     const t = useTranslations('battleSetup.xp');
 
-    const tDifficulty = useTranslations('battleTerms.encounterDifficulty');
+    const tTerms = useTranslator('battleTerms');
+
+    const difficultyLabel = (key: string) =>
+        tTerms(`encounterDifficulty.${key}`);
 
     const nameOf = (id: string) => units.find((u) => u.id === id)?.name ?? id;
 
@@ -37,7 +38,7 @@ export function XpBalanceSummary({ xp, units }: XpBalanceSummaryProps) {
                                     data-testid="xp-difficulty"
                                 >
                                     {t('difficulty', {
-                                        label: tDifficulty(xp.difficulty),
+                                        label: difficultyLabel(xp.difficulty),
                                     })}
                                 </span>
                                 <span>
@@ -53,14 +54,10 @@ export function XpBalanceSummary({ xp, units }: XpBalanceSummaryProps) {
                                 </span>
                             </div>
                             <div className="flex flex-wrap gap-3 text-xs text-[var(--hud-muted)]">
-                                {(
-                                    Object.entries(xp.thresholds) as Array<
-                                        [XpDifficulty, number]
-                                    >
-                                ).map(([k, v]) => (
+                                {Object.entries(xp.thresholds).map(([k, v]) => (
                                     <span
                                         key={k}
-                                    >{`${tDifficulty(k)} ${v}`}</span>
+                                    >{`${difficultyLabel(k)} ${v}`}</span>
                                 ))}
                             </div>
                             {xp.missingCr.length > 0 && (

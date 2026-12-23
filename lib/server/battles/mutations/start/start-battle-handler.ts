@@ -16,6 +16,7 @@ import { createBattleParticipantFromCharacter } from '@/lib/server/battles/parti
 import { assertJoinGuards } from '@/lib/server/battles/participant-sources';
 import { applyBakedAuras } from '@/lib/utils/abilities/build/bake';
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { encounterBudgetOf } from '@/lib/utils/battle/balance/xp-budget';
 import { logFields } from '@/lib/utils/battle/log/lines';
 import { modeEnter } from '@/lib/utils/battle/modes/server';
 import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant';
@@ -201,7 +202,7 @@ export async function buildStartOrder(
     );
 
     const built =
-        rules.encounters.balance === 'xp'
+        encounterBudgetOf(rules)
             ? builtRaw
             : await scaleEnemiesForFairBattle(
                   campaignId,

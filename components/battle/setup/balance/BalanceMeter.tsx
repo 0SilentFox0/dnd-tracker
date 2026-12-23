@@ -12,6 +12,7 @@ import {
     PopoverContent,
     PopoverTrigger,
 } from '@/components/ui/popover';
+import { useTranslator } from '@/lib/i18n/use-translator';
 import { cn } from '@/lib/utils';
 import type { FairScaling, PartyPower } from '@/lib/utils/battle/balance';
 import type { XpBudgetResult } from '@/lib/utils/battle/balance/xp-budget';
@@ -105,7 +106,7 @@ function FairMeter({ fair }: { fair: FairBalance | null }) {
 function XpMeter({ xp }: { xp: XpBudgetResult | null }) {
     const t = useTranslations('battleSetup.xp');
 
-    const tDifficulty = useTranslations('battleTerms.encounterDifficulty');
+    const tTerms = useTranslator('battleTerms');
 
     if (!xp) return null;
 
@@ -115,7 +116,9 @@ function XpMeter({ xp }: { xp: XpBudgetResult | null }) {
                 data-testid="meter-xp-difficulty"
                 className="text-sm font-medium text-hud-accent-fg"
             >
-                {t('difficulty', { label: tDifficulty(xp.difficulty) })}
+                {t('difficulty', {
+                    label: tTerms(`encounterDifficulty.${xp.difficulty}`),
+                })}
             </div>
             <div className="hud-num text-hud-muted tabular-nums">
                 {xp.multiplier === 1
