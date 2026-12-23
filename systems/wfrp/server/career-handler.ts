@@ -126,9 +126,11 @@ export async function setCareer(
 
         await tx.character.update({
             where: { id: character.id },
-            data: { characteristics: characteristicsJson(
+            data: {
+                characteristics: characteristicsJson(
                     keepForeign(locked.characteristics, next)
-                ) },
+                ),
+            },
         });
 
         await writeCharacterLog(tx, [
@@ -203,9 +205,11 @@ export async function advanceCareer(
 
         await tx.character.update({
             where: { id: character.id },
-            data: { characteristics: characteristicsJson(
+            data: {
+                characteristics: characteristicsJson(
                     keepForeign(locked.characteristics, plan.next)
-                ) },
+                ),
+            },
         });
 
         await writeCharacterLog(tx, [
@@ -252,9 +256,11 @@ export async function revertCareer(gate: CharacterGate): Promise<CareerResult> {
 
         await tx.character.update({
             where: { id: character.id },
-            data: { characteristics: characteristicsJson(
+            data: {
+                characteristics: characteristicsJson(
                     keepForeign(locked.characteristics, plan.next)
-                ) },
+                ),
+            },
         });
 
         await writeCharacterLog(tx, [
@@ -318,9 +324,11 @@ export async function tickTrapping(
 
         await tx.character.update({
             where: { id: character.id },
-            data: { characteristics: characteristicsJson(
+            data: {
+                characteristics: characteristicsJson(
                     keepForeign(locked.characteristics, plan.next)
-                ) },
+                ),
+            },
         });
 
         return { characteristics: plan.next };

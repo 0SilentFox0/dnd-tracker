@@ -127,7 +127,9 @@ describe('burden refresh after consumables are spent (p299)', () => {
             applyDamage: undefined as never,
         });
 
-        const slot = PARTICIPANT_SLOT.read(out.participants[0].abilities.system);
+        const slot = PARTICIPANT_SLOT.read(
+            out.participants[0].abilities.system
+        );
 
         expect(slot?.stats.burden).toBeUndefined();
         expect(slot).toMatchObject({ zzz });

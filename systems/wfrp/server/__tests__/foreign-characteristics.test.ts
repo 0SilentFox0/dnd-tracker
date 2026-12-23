@@ -11,9 +11,8 @@ const h = vi.hoisted(() => {
             findMany: vi.fn(async () => [state.row]),
             findUnique: vi.fn(async () => state.row),
             count: vi.fn(async () => 1),
-            update: vi.fn(
-                async ({ data }: { data: Record<string, unknown> }) =>
-                    Object.assign(state.row, data)
+            update: vi.fn(async ({ data }: { data: Record<string, unknown> }) =>
+                Object.assign(state.row, data)
             ),
         },
         characterInventory: {

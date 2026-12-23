@@ -41,7 +41,10 @@ export {
 
 // Careers and downtime, open while the first modules leave the base
 export { WFRP_ADVANCEMENT } from '@/systems/wfrp/rules/advancement';
-export { type Ailment,AILMENTS_MAX } from '@/systems/wfrp/rules/downtime/types';
+export {
+    type Ailment,
+    AILMENTS_MAX,
+} from '@/systems/wfrp/rules/downtime/types';
 export type { WfrpPending } from '@/systems/wfrp/rules/magic/spell-state';
 
 // Percentile tests and tables

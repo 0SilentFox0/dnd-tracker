@@ -5,8 +5,4 @@ export {
 } from '@/systems/wfrp/ui/battle/fortune-controls';
 export { wfrpBinding } from '@/systems/wfrp/ui/characteristics-binding';
 export { wfrpIcon } from '@/systems/wfrp/ui/icons';
-export {
-    skillLabel,
-    skillName,
-    specName,
-} from '@/systems/wfrp/ui/skill-label';
+export { skillLabel, skillName, specName } from '@/systems/wfrp/ui/skill-label';

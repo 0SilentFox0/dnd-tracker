@@ -213,7 +213,9 @@ describe('public surface of a base', () => {
                                 id,
                                 (s: string) => requires[s] ?? [],
                                 (s: string) => s === 'd20' || s === 'wfrp'
-                            ).map(({ regex }: { regex: string }) => ({ regex })),
+                            ).map(({ regex }: { regex: string }) => ({
+                                regex,
+                            })),
                         },
                     ],
                 },
@@ -252,7 +254,13 @@ describe('public surface of a base', () => {
     });
 
     it('a system that requires no base has no ban', () => {
-        expect(baseSurfaces('wfrp', () => [], () => true)).toEqual([]);
+        expect(
+            baseSurfaces(
+                'wfrp',
+                () => [],
+                () => true
+            )
+        ).toEqual([]);
     });
 
     it('the config applies the ban to the addons of d20 and to no base or preset', async () => {
@@ -275,7 +283,9 @@ describe('public surface of a base', () => {
 
     it('parses the kind of a system and not of its content rows', () => {
         expect(
-            parseKind("module: 'wfrp',\n kind: 'base',\n rows: [{ kind: 'careers' }]")
+            parseKind(
+                "module: 'wfrp',\n kind: 'base',\n rows: [{ kind: 'careers' }]"
+            )
         ).toBe('base');
         expect(parseKind("rows: [{ kind: 'careers' }]")).toBeUndefined();
     });
