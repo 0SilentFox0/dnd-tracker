@@ -4,9 +4,11 @@ import { DEFAULT_CURRENCY } from '@/lib/constants/inventory';
 import {
     formatCoins,
     gainCoins,
+    returnCoins,
     spendCoins,
     toCopper,
 } from '@/lib/utils/inventory/money';
+import type { Purse } from '@/types/inventory';
 
 const p = (gp: number, sp: number, cp: number) => ({ gp, sp, cp });
 
@@ -57,6 +59,30 @@ describe('gainCoins / formatCoins', () => {
             )
         ).toBe('+1 зм +5 мм');
     });
+});
+
+describe('returnCoins', () => {
+    const paid = (before: Purse, after: Purse) =>
+        p(before.gp - after.gp, before.sp - after.sp, before.cp - after.cp);
+
+    it('undoes a payment coin by coin, change included', () => {
+        const before = p(3, 0, 4);
+
+        const after = spendCoins(before, 7, 'sp')!;
+
+        expect(after).not.toEqual(before);
+        expect(returnCoins(after, paid(before, after))).toEqual(before);
+    });
+
+    it('takes spent change from the other coins and keeps later gains', () => {
+        expect(returnCoins(p(0, 0, 0), p(2, -5, 0))).toEqual(p(1, 5, 0));
+        expect(returnCoins(p(4, 9, 1), p(2, -5, 0))).toEqual(p(6, 4, 1));
+    });
+
+    it('works by the 12/20 table', () =>
+        expect(
+            returnCoins(p(0, 0, 0), p(1, -15, 0), { gp: 240, sp: 12, cp: 1 })
+        ).toEqual(p(0, 5, 0)));
 });
 
 describe('12/20 currency table', () => {

@@ -10,6 +10,7 @@ import {
     type CharacterLogInput,
     writeCharacterLog,
 } from '@/lib/server/characters/log';
+import type { BattleSettlement } from '@/lib/utils/battle/store/settlement';
 import type { NewBattleEvent } from '@/lib/utils/battle/store/types';
 import {
     autoXpEnabled,
@@ -18,12 +19,19 @@ import {
 import type { Ruleset } from '@/lib/utils/rules';
 import type { BattleParticipant } from '@/types/battle';
 
-export function isVictoryOutcome(events: NewBattleEvent[]): boolean {
-    return events.some(
-        (e) =>
-            (e.details?.actionDetails as { battleResult?: string } | undefined)
-                ?.battleResult === 'victory'
-    );
+/** Set only by the event that completes the battle */
+export function battleResultOf(
+    events: NewBattleEvent[]
+): 'victory' | 'defeat' | undefined {
+    for (const { details } of events) {
+        const action = details?.actionDetails as
+            | { battleResult?: 'victory' | 'defeat' }
+            | undefined;
+
+        if (action?.battleResult) return action.battleResult;
+    }
+
+    return undefined;
 }
 
 export async function persistBattleXp(
@@ -39,12 +47,13 @@ export async function persistBattleXp(
     },
     participants: BattleParticipant[],
     events: NewBattleEvent[]
-): Promise<void> {
-    if (!autoXpEnabled(battle.rules) || !isVictoryOutcome(events)) return;
+): Promise<BattleSettlement> {
+    if (!autoXpEnabled(battle.rules) || battleResultOf(events) !== 'victory')
+        return {};
 
     const award = battleXpAward(participants);
 
-    if (!award) return;
+    if (!award) return {};
 
     const rows = await tx.character.findMany({
         where: {
@@ -55,7 +64,7 @@ export async function persistBattleXp(
         select: { id: true },
     });
 
-    if (rows.length === 0) return;
+    if (rows.length === 0) return {};
 
     const note = (await getTranslator(battle.locale, 'characterProfile'))(
         'battleXpNote'
@@ -94,4 +103,6 @@ export async function persistBattleXp(
     }
 
     await writeCharacterLog(tx, logs);
+
+    return Object.fromEntries(rows.map(({ id }) => [id, { xp: award.share }]));
 }

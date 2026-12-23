@@ -41,6 +41,12 @@ describe('describeLog', () => {
         expect(describeLog(e('item_use', { item: 'Зілля', qty: -1 }), t)).toBe(
             'inventory.log.item.item_use {"name":"Зілля"}'
         ));
+    it('item return with a note', () =>
+        expect(
+            describeLog(e('item_return', { item: 'Зілля', qty: 1 }, 'n'), t)
+        ).toBe(
+            'inventory.log.withNote {"text":"inventory.log.item.item_return {\\"name\\":\\"Зілля\\"}","note":"n"}'
+        ));
     it('artifact', () =>
         expect(
             describeLog(

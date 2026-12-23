@@ -44,6 +44,34 @@ export function persistedHeroes(
     });
 }
 
+/** Completing again after a rollback changes nothing on the sheet: the line of the first completion already says it. */
+async function withoutRepeated(
+    tx: Pick<Prisma.TransactionClient, 'characterLog'>,
+    battleId: string,
+    logs: Array<{ entry: CharacterLogInput; unchanged: boolean }>
+): Promise<CharacterLogInput[]> {
+    const unchanged = logs.flatMap((l) =>
+        l.unchanged ? [l.entry.characterId] : []
+    );
+
+    if (unchanged.length === 0) return logs.map((l) => l.entry);
+
+    const known = await tx.characterLog.findMany({
+        where: {
+            characterId: { in: unchanged },
+            kind: CharacterLogKind.BATTLE_RESULT,
+            data: { path: ['battleId'], equals: battleId },
+        },
+        select: { characterId: true },
+    });
+
+    const logged = new Set(known.map((k) => k.characterId));
+
+    return logs
+        .filter((l) => !l.unchanged || !logged.has(l.entry.characterId))
+        .map((l) => l.entry);
+}
+
 export async function persistCharacterResources(
     tx: Pick<
         Prisma.TransactionClient,
@@ -85,7 +113,7 @@ export async function persistCharacterResources(
 
     const byId = new Map(rows.map((r) => [r.id, r]));
 
-    const logs: CharacterLogInput[] = [];
+    const logs: Array<{ entry: CharacterLogInput; unchanged: boolean }> = [];
 
     for (const hero of heroes) {
         const row = byId.get(hero.basicInfo.sourceId);
@@ -141,13 +169,22 @@ export async function persistCharacterResources(
 
         if (persistResources)
             logs.push({
-                campaignId: battle.campaignId,
-                characterId: row.id,
-                actorUserId: null,
-                kind: CharacterLogKind.BATTLE_RESULT,
-                data: battleResultLogData(before, hero, battle.battleId),
+                entry: {
+                    campaignId: battle.campaignId,
+                    characterId: row.id,
+                    actorUserId: null,
+                    kind: CharacterLogKind.BATTLE_RESULT,
+                    data: battleResultLogData(before, hero, battle.battleId),
+                },
+                unchanged: isDeepStrictEqual(
+                    outcome.resources,
+                    compactResources(before)
+                ),
             });
     }
 
-    await writeCharacterLog(tx, logs);
+    await writeCharacterLog(
+        tx,
+        await withoutRepeated(tx, battle.battleId, logs)
+    );
 }

@@ -120,7 +120,8 @@
       "item_add": "added: {name}",
       "item_use": "used: {name}",
       "item_edit": "changed: {name}",
-      "item_remove": "discarded: {name}"
+      "item_remove": "discarded: {name}",
+      "item_return": "returned: {name}"
     },
     "artifact": {
       "artifact_stash": "moved to stash: {name}",

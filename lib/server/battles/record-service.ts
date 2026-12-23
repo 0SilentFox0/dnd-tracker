@@ -27,11 +27,14 @@ import {
     assertParticipantSources,
     sourceIdsOf,
 } from '@/lib/server/battles/participant-sources';
-import { linkedMapFor, relinkData } from '@/lib/server/battles/record-map';
+import {
+    linkedMapFor,
+    mapForWrite,
+    relinkData,
+} from '@/lib/server/battles/record-map';
 import { ContentError, parseInput } from '@/lib/server/content/errors';
 import { afterContentCommit } from '@/lib/server/content/write-context';
 import { clearShowBattle } from '@/lib/server/show/show-store';
-import { resolveMapBackgroundForPersistence } from '@/lib/supabase/battle-map-storage';
 import {
     BATTLE_RATE_LIMITS,
     checkRateLimit,
@@ -86,7 +89,7 @@ export function requireBattleId(id: string | undefined): string {
 export async function battleRecord(
     campaignId: string,
     battleId: string
-): Promise<BattleScene>;
+): Promise<Omit<BattleScene, 'settlement'>>;
 export async function battleRecord<S extends Prisma.BattleSceneSelect>(
     campaignId: string,
     battleId: string,
@@ -97,40 +100,22 @@ export async function battleRecord(
     battleId: string,
     select?: Prisma.BattleSceneSelect
 ): Promise<unknown> {
-    const row = await prisma.battleScene.findUnique({
-        where: { id: battleId },
-        ...(select && { select: { ...select, campaignId: true } }),
-    });
+    const where = { id: battleId };
+
+    const row = select
+        ? await prisma.battleScene.findUnique({
+              where,
+              select: { ...select, campaignId: true },
+          })
+        : await prisma.battleScene.findUnique({
+              where,
+              omit: { settlement: true },
+          });
 
     if (!row || row.campaignId !== campaignId)
         throw new ContentError(API_ERRORS.BATTLE_NOT_FOUND, 404);
 
     return row;
-}
-
-async function mapForWrite(
-    map: z.infer<typeof battleMapSchema> | null | undefined,
-    campaignId: string,
-    current?: Prisma.JsonValue
-) {
-    if (!map) return map;
-
-    const previous =
-        current &&
-        typeof current === 'object' &&
-        !Array.isArray(current) &&
-        typeof current.background === 'string'
-            ? current.background
-            : null;
-
-    const bg = await resolveMapBackgroundForPersistence(map.background, {
-        campaignId,
-        current: previous,
-    });
-
-    if (!bg.ok) throw new ContentError(bg.message, 400);
-
-    return { ...map, background: bg.background ?? null };
 }
 
 /** HTTP uploads keep their established lifecycle outside the database lock. */
@@ -212,6 +197,7 @@ async function createBattleRecord(
                     mapVersion: linked.version,
                 }),
             },
+            omit: { settlement: true },
         });
     };
 
@@ -325,6 +311,7 @@ async function patchBattleRecord(
     ) =>
         db.battleScene.update({
             where: { id: row.id, version: row.version },
+            select: { id: true },
             data: {
                 ...rest,
                 ...(rest.participants && {
@@ -493,6 +480,7 @@ export async function writeBattleRecord(
         operation === 'audio'
             ? await prisma.battleScene.findFirst({
                   where: { id: requireBattleId(battleId), campaignId },
+                  omit: { settlement: true },
               })
             : await battleRecord(campaignId, requireBattleId(battleId));
 

@@ -87,6 +87,7 @@ describe('writeBattleRecord: create з mapId', () => {
                 mapId: 'm1',
                 mapVersion: 4,
             }),
+            omit: { settlement: true },
         });
     });
 
@@ -473,6 +474,7 @@ describe('writeBattleRecord: startZones з бібліотечною картою
                 },
                 mapId: 'm1',
             }),
+            omit: { settlement: true },
         });
         expect(header).not.toHaveProperty('startZones');
     });

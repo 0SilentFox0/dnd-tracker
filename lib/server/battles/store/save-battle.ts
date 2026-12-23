@@ -1,15 +1,8 @@
 import { Prisma } from '@prisma/client';
 
-import { persistConsumables } from './persist-consumables';
-import { persistIngredients } from './persist-ingredients';
-import { persistCharacterResources } from './persist-resources';
-import { persistBattleXp } from './persist-xp';
+import { settleStatusChange } from './settle-status-change';
 
-import {
-    BATTLE_LOG_TEXT_FALLBACK,
-    BATTLE_SNAPSHOTS_KEPT_AFTER_COMPLETE,
-    BattleStatus,
-} from '@/lib/constants/battle';
+import { BATTLE_LOG_TEXT_FALLBACK } from '@/lib/constants/battle';
 import { DEFAULT_LOCALE } from '@/lib/i18n/config';
 import { getTranslator } from '@/lib/i18n/translator';
 import { lockMapRow } from '@/lib/server/battle-maps/library-service';
@@ -101,16 +94,6 @@ function updateParticipantsSql(
       "snapshotHash" = COALESCE(v."snapshotHash", p."snapshotHash")
     FROM (VALUES ${Prisma.join(rows)}) AS v(id, ${Prisma.join(UPDATABLE_COLUMNS.map(quoted))}, state, snapshot, "snapshotHash")
     WHERE p.id = v.id AND p."battleId" = ${battleId}
-  `;
-}
-
-function pruneSnapshotsSql(battleId: string): Prisma.Sql {
-    return Prisma.sql`
-    DELETE FROM battle_snapshots
-    WHERE "battleId" = ${battleId} AND seq < (
-      SELECT seq FROM battle_snapshots WHERE "battleId" = ${battleId}
-      ORDER BY seq DESC OFFSET ${BATTLE_SNAPSHOTS_KEPT_AFTER_COMPLETE - 1} LIMIT 1
-    )
   `;
 }
 
@@ -451,55 +434,12 @@ async function writeHistory(
     }
 }
 
-async function persistCompletion(
-    tx: Prisma.TransactionClient,
-    { before, outcome, write }: SaveScope
-) {
-    const { scene } = before;
-
-    await persistCharacterResources(
-        tx,
-        {
-            campaignId: scene.campaignId,
-            battleId: scene.id,
-            rules: before.meta.rules,
-        },
-        outcome.participants
-    );
-    await persistBattleXp(
-        tx,
-        {
-            campaignId: scene.campaignId,
-            battleId: scene.id,
-            rules: before.meta.rules,
-            locale: write.logLocale,
-        },
-        outcome.participants,
-        outcome.events
-    );
-    await persistConsumables(
-        tx,
-        { campaignId: scene.campaignId },
-        outcome.participants
-    );
-    await persistIngredients(
-        tx,
-        { campaignId: scene.campaignId, rules: before.meta.rules },
-        outcome.participants
-    );
-    await tx.$executeRaw(pruneSnapshotsSql(scene.id));
-}
-
 export async function saveBattle(
     db: BattleDb,
     before: LoadedBattle,
     outcome: BattleMutationOutcome,
     write: BattleWrite = { logLocale: DEFAULT_LOCALE }
 ): Promise<BattleDelta> {
-    const { scene } = before;
-
-    const patch = outcome.scene ?? {};
-
     const t = BATTLE_LOG_TEXT_FALLBACK
         ? await getTranslator(write.logLocale)
         : undefined;
@@ -512,17 +452,12 @@ export async function saveBattle(
 
     const scope: SaveScope = { before, outcome, write, ...prepared };
 
-    const completing =
-        patch.status === BattleStatus.COMPLETED &&
-        scene.status !== BattleStatus.COMPLETED;
-
     await db.$transaction(async (tx) => {
         await assertPinnedMap(tx, scope);
         await updateScene(tx, scope);
         await writeParticipants(tx, scope);
         await writeHistory(tx, scope);
-
-        if (completing) await persistCompletion(tx, scope);
+        await settleStatusChange(tx, scope);
     });
 
     return delta;

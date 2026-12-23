@@ -75,21 +75,43 @@ export function consumableSpend(p: BattleParticipant): Record<string, number> {
     );
 }
 
+/** `index` = how many stacks stayed before this one, so undoing in reverse order puts a removed stack back in place. */
+export interface TakenItem {
+    item: SpecialItem;
+    qty: number;
+    index: number;
+}
+
 export function spendConsumables(
     items: SpecialItem[],
     spent: Record<string, number>
-): { items: SpecialItem[]; used: Array<{ item: string; qty: number }> } {
-    const used: Array<{ item: string; qty: number }> = [];
+): { items: SpecialItem[]; taken: TakenItem[] } {
+    const taken: TakenItem[] = [];
 
-    const next = items.flatMap((i) => {
-        const n = Math.min(spent[i.id] ?? 0, i.quantity);
+    const next: SpecialItem[] = [];
 
-        if (n <= 0) return [i];
+    for (const item of items) {
+        const qty = Math.min(spent[item.id] ?? 0, item.quantity);
 
-        used.push({ item: i.name, qty: n });
+        if (qty > 0) taken.push({ item, qty, index: next.length });
 
-        return i.quantity - n > 0 ? [{ ...i, quantity: i.quantity - n }] : [];
-    });
+        if (qty <= 0) next.push(item);
+        else if (item.quantity > qty)
+            next.push({ ...item, quantity: item.quantity - qty });
+    }
 
-    return { items: next, used };
+    return { items: next, taken };
+}
+
+export function returnConsumables(
+    items: SpecialItem[],
+    taken: readonly TakenItem[]
+): SpecialItem[] {
+    return taken.reduceRight((acc, { item, qty, index }) => {
+        const at = acc.findIndex((i) => i.id === item.id);
+
+        return at < 0
+            ? acc.toSpliced(index, 0, { ...item, quantity: qty })
+            : acc.with(at, { ...acc[at], quantity: acc[at].quantity + qty });
+    }, items);
 }

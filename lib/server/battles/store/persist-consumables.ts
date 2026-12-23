@@ -4,6 +4,7 @@ import { persistedHeroes } from './persist-resources';
 import { loadSpendContext, type SpendTx } from './spend-context';
 
 import { InventoryLogKind } from '@/lib/constants/inventory';
+import type { BattleSettlement } from '@/lib/utils/battle/store/settlement';
 import { toInputJson } from '@/lib/utils/common/json';
 import { normalizeItems } from '@/lib/utils/inventory/items';
 import {
@@ -16,7 +17,7 @@ export async function persistConsumables(
     tx: SpendTx,
     battle: { campaignId: string },
     participants: BattleParticipant[]
-): Promise<void> {
+): Promise<BattleSettlement> {
     const spent = persistedHeroes(participants).flatMap((h) => {
         const byItem = consumableSpend(h);
 
@@ -25,7 +26,9 @@ export async function persistConsumables(
             : [];
     });
 
-    if (spent.length === 0) return;
+    const settled: BattleSettlement = {};
+
+    if (spent.length === 0) return settled;
 
     const { campaign, inventoryOf } = await loadSpendContext(
         tx,
@@ -40,30 +43,34 @@ export async function persistConsumables(
 
         if (!inv) continue;
 
-        const { items, used } = spendConsumables(
+        const { items, taken } = spendConsumables(
             normalizeItems(inv.items),
             byItem
         );
 
-        if (used.length === 0) continue;
+        if (taken.length === 0) continue;
 
         await tx.characterInventory.update({
             where: { characterId },
             data: { items: toInputJson(items) },
         });
 
+        settled[characterId] = { items: taken };
+
         if (campaign)
             logs.push(
-                ...used.map((u) => ({
+                ...taken.map(({ item, qty }) => ({
                     campaignId: battle.campaignId,
                     characterId,
                     actorUserId: campaign.dmUserId,
                     kind: InventoryLogKind.ITEM_USE,
-                    delta: { item: u.item, qty: -u.qty },
+                    delta: { item: item.name, qty: -qty },
                     note: null,
                 }))
             );
     }
 
     if (logs.length > 0) await tx.inventoryLog.createMany({ data: logs });
+
+    return settled;
 }

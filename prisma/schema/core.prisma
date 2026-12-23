@@ -462,6 +462,7 @@ model BattleScene {
   currentTurnIndex   Int                 @default(0)
   pendingCritChoice  Json?
   systemState        Json?               @map("system_state")
+  settlement         Json?
   map                Json?
   audio              Json?
   plan               Json?

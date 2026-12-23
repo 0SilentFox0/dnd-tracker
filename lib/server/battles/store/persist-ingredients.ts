@@ -8,6 +8,7 @@ import {
     COIN_VALUE,
     InventoryLogKind,
 } from '@/lib/constants/inventory';
+import type { BattleSettlement } from '@/lib/utils/battle/store/settlement';
 import { toInputJson } from '@/lib/utils/common/json';
 import { normalizeItems } from '@/lib/utils/inventory/items';
 import {
@@ -51,8 +52,10 @@ export async function persistIngredients(
     tx: SpendTx,
     battle: { campaignId: string; rules: Ruleset },
     participants: BattleParticipant[]
-): Promise<void> {
-    if (!battle.rules.outOfCombat.persistResources) return;
+): Promise<BattleSettlement> {
+    const settled: BattleSettlement = {};
+
+    if (!battle.rules.outOfCombat.persistResources) return settled;
 
     const spent = persistedHeroes(participants).flatMap((h) => {
         const stock = h.battleData.ingredientStock;
@@ -74,7 +77,7 @@ export async function persistIngredients(
             : [];
     });
 
-    if (spent.length === 0) return;
+    if (spent.length === 0) return settled;
 
     const { campaign, inventoryOf } = await loadSpendContext(
         tx,
@@ -91,7 +94,7 @@ export async function persistIngredients(
 
         if (!inv) continue;
 
-        const { items, used } = spendConsumables(
+        const { items, taken } = spendConsumables(
             normalizeItems(inv.items),
             byItem
         );
@@ -102,7 +105,7 @@ export async function persistIngredients(
 
         const paidCp = before - toCopper(walletToPurse(wallet), value);
 
-        if (used.length === 0 && paidCp <= 0) continue;
+        if (taken.length === 0 && paidCp <= 0) continue;
 
         await tx.characterInventory.update({
             where: { characterId },
@@ -114,6 +117,17 @@ export async function persistIngredients(
             },
         });
 
+        settled[characterId] = {
+            ...(taken.length > 0 && { items: taken }),
+            ...(paidCp > 0 && {
+                coins: {
+                    gp: inv.gold - wallet.gold,
+                    sp: inv.silver - wallet.silver,
+                    cp: inv.copper - wallet.copper,
+                },
+            }),
+        };
+
         if (!campaign) continue;
 
         const base = {
@@ -124,10 +138,10 @@ export async function persistIngredients(
         };
 
         logs.push(
-            ...used.map((u) => ({
+            ...taken.map(({ item, qty }) => ({
                 ...base,
                 kind: InventoryLogKind.ITEM_USE,
-                delta: { item: u.item, qty: -u.qty },
+                delta: { item: item.name, qty: -qty },
             }))
         );
 
@@ -145,4 +159,6 @@ export async function persistIngredients(
     }
 
     if (logs.length > 0) await tx.inventoryLog.createMany({ data: logs });
+
+    return settled;
 }

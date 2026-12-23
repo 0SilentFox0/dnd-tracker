@@ -303,6 +303,7 @@
     }
   },
   "battleXpNote": "Victory in battle",
+  "battleUndoNote": "Battle completion rolled back",
   "path": {
     "level": "Level {level}",
     "state": {

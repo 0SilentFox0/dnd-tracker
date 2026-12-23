@@ -61,6 +61,23 @@ export const gainCoins = (purse: Purse, amount: number, coin: Coin): Purse => ({
     [coin]: purse[coin] + amount,
 });
 
+/** Undo of a payment; `paid` is negative for the coins handed out as change, which may have been spent since. */
+export function returnCoins(
+    purse: Purse,
+    paid: Purse,
+    value: CoinValue = COIN_VALUE
+): Purse {
+    const returned = COINS.reduce(
+        (p, c) => (paid[c] > 0 ? gainCoins(p, paid[c], c) : p),
+        purse
+    );
+
+    return COINS.reduce(
+        (p, c) => (paid[c] < 0 && spendCoins(p, -paid[c], c, value)) || p,
+        returned
+    );
+}
+
 export const formatCoins = (
     delta: Partial<Purse>,
     label: (coin: Coin) => string

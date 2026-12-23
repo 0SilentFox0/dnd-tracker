@@ -5,6 +5,7 @@ import {
     consumableEntries,
     consumablePools,
     consumableSpend,
+    returnConsumables,
     spendConsumables,
 } from '@/lib/utils/items/consumables';
 import { itemStatsColumns } from '@/lib/utils/items/item-stats';
@@ -77,11 +78,40 @@ describe('consumables', () => {
                     artifactId: 'pot',
                 },
             ],
-            used: [
-                { item: 'Potion', qty: 1 },
-                { item: 'Elixir', qty: 1 },
+            taken: [
+                { item: items[0], qty: 1, index: 0 },
+                { item: items[1], qty: 1, index: 1 },
             ],
         });
+    });
+
+    it('return undoes the spend: quantities, removed stacks and their order', () => {
+        const stack = (id: string, quantity: number) => ({
+            id,
+            name: id,
+            quantity,
+            consumable: true,
+        });
+
+        const items = [
+            stack('a', 1),
+            stack('b', 2),
+            stack('c', 5),
+            stack('d', 1),
+        ];
+
+        const { items: left, taken } = spendConsumables(items, {
+            a: 1,
+            b: 9,
+            c: 2,
+            d: 1,
+        });
+
+        expect(left).toEqual([stack('c', 3)]);
+        expect(returnConsumables(left, taken)).toEqual(items);
+        expect(returnConsumables([stack('x', 1)], taken).map((i) => i.id)).toEqual(
+            ['a', 'b', 'c', 'x', 'd']
+        );
     });
 
     it('consumableSpend reads only consumable pools with usage', () => {

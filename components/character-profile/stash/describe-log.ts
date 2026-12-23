@@ -8,6 +8,7 @@ const ITEM_KINDS = new Set([
     'item_use',
     'item_edit',
     'item_remove',
+    'item_return',
 ]);
 
 const ARTIFACT_KINDS = new Set([

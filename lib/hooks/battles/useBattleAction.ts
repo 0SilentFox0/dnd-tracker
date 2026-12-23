@@ -72,15 +72,17 @@ export function useBattleAction<
 
             await writeBattleDelta(queryClient, key, delta);
 
-            if (
-                !wasCompleted &&
+            const isCompleted =
                 queryClient.getQueryData<BattleScene>(key)?.status ===
-                    BattleStatus.COMPLETED
-            ) {
+                BattleStatus.COMPLETED;
+
+            if (wasCompleted !== isCompleted) {
                 for (const characterKey of [
                     characterKeys.sheet(campaignId),
                     characterKeys.lists(campaignId),
                     characterKeys.logs(campaignId),
+                    characterKeys.stashes(campaignId),
+                    characterKeys.inventoryLogs(campaignId),
                 ])
                     void queryClient.invalidateQueries({
                         queryKey: characterKey,

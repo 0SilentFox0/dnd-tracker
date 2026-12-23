@@ -315,6 +315,39 @@ describe('useBattleAction — retryOnConflict', () => {
         );
     });
 
+    it('a rollback out of a completed battle refreshes the sheets and stashes too', async () => {
+        const { qc, wrapper } = setup();
+
+        qc.setQueryData<BattleScene>(
+            key,
+            (b) => b && { ...b, status: 'completed' }
+        );
+
+        const spy = vi.spyOn(qc, 'invalidateQueries');
+
+        const { result } = renderHook(
+            () =>
+                useBattleAction('c1', 'b1', async () => ({ delta: delta(6) })),
+            { wrapper }
+        );
+
+        await act(async () => {
+            await result.current.mutateAsync({});
+        });
+
+        expect(
+            spy.mock.calls.map(
+                ([f]) => (f as { queryKey: unknown[] }).queryKey[0]
+            )
+        ).toEqual(
+            expect.arrayContaining([
+                'character-sheet',
+                'character-stash',
+                'inventory-log',
+            ])
+        );
+    });
+
     it('звичайна дія не чіпає кеш героїв', async () => {
         const { qc, wrapper } = setup();
 

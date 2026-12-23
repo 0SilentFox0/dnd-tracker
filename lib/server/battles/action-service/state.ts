@@ -49,6 +49,7 @@ export async function state(
         const rows = await prisma.battleScene.findMany({
             where: { campaignId: actor.campaignId },
             orderBy: { id: 'asc' },
+            omit: { settlement: true },
         });
 
         return {

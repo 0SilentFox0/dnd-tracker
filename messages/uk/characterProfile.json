@@ -303,6 +303,7 @@
     }
   },
   "battleXpNote": "Перемога в бою",
+  "battleUndoNote": "Завершення бою відкочено",
   "path": {
     "level": "Рівень {level}",
     "state": {

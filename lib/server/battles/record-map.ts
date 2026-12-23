@@ -1,11 +1,14 @@
-import type { BattleScene } from '@prisma/client';
+import type { BattleScene, Prisma } from '@prisma/client';
+import type { z } from 'zod';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { MAP_LIMITS } from '@/lib/constants/map-limits';
+import type { battleMapSchema } from '@/lib/schemas';
 import { storedRecord } from '@/lib/schemas/stored-json';
 import { campaignMapMaxSide } from '@/lib/server/battle-maps/campaign-limits';
 import { getMap, getMapMeta } from '@/lib/server/battle-maps/library-service';
 import { ContentError } from '@/lib/server/content/errors';
+import { resolveMapBackgroundForPersistence } from '@/lib/supabase/battle-map-storage';
 import {
     mergeLibraryHeader,
     pruneOutOfBounds,
@@ -50,7 +53,7 @@ type PinnedMap = BattleMapConfig | null;
 export async function relinkData(
     db: LinkedMapDb,
     campaignId: string,
-    row: BattleScene,
+    row: Omit<BattleScene, 'settlement'>,
     pinned: PinnedMap,
     mapId: string | null
 ) {
@@ -103,4 +106,29 @@ export async function relinkData(
         mapId,
         mapVersion: linked.version,
     };
+}
+
+export async function mapForWrite(
+    map: z.infer<typeof battleMapSchema> | null | undefined,
+    campaignId: string,
+    current?: Prisma.JsonValue
+) {
+    if (!map) return map;
+
+    const previous =
+        current &&
+        typeof current === 'object' &&
+        !Array.isArray(current) &&
+        typeof current.background === 'string'
+            ? current.background
+            : null;
+
+    const bg = await resolveMapBackgroundForPersistence(map.background, {
+        campaignId,
+        current: previous,
+    });
+
+    if (!bg.ok) throw new ContentError(bg.message, 400);
+
+    return { ...map, background: bg.background ?? null };
 }

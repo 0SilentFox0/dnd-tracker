@@ -24,6 +24,7 @@ export const InventoryLogKind = {
     ITEM_USE: 'item_use',
     ITEM_EDIT: 'item_edit',
     ITEM_REMOVE: 'item_remove',
+    ITEM_RETURN: 'item_return',
     ARTIFACT_STASH: 'artifact_stash',
     ARTIFACT_EQUIP: 'artifact_equip',
     ARTIFACT_UNEQUIP: 'artifact_unequip',

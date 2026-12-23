@@ -120,7 +120,8 @@
       "item_add": "додано: {name}",
       "item_use": "використано: {name}",
       "item_edit": "змінено: {name}",
-      "item_remove": "викинуто: {name}"
+      "item_remove": "викинуто: {name}",
+      "item_return": "повернено: {name}"
     },
     "artifact": {
       "artifact_stash": "знято в підсумок: {name}",
