@@ -1,10 +1,12 @@
 'use client';
 
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 
 import { HudButton } from '@/components/hud';
 import { Button } from '@/components/ui/button';
+import { Presence } from '@/components/ui/presence';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { useInitiativeOrder } from '@/lib/hooks/battle';
 import type { BattleParticipant } from '@/types/battle';
@@ -20,23 +22,36 @@ export function InitiativeOrderDialog({
     participants,
     ...rest
 }: InitiativeOrderDialogProps) {
-    if (!participants) return null;
+    const [shown, setShown] = useState(participants);
+
+    if (participants && participants !== shown) setShown(participants);
 
     return (
-        <InitiativeOrderBody
-            key={participants.map((p) => p.basicInfo.id).join(',')}
-            participants={participants}
-            {...rest}
-        />
+        <Presence show={!!participants}>
+            {(open) =>
+                shown && (
+                    <InitiativeOrderBody
+                        key={shown.map((p) => p.basicInfo.id).join(',')}
+                        open={open}
+                        participants={shown}
+                        {...rest}
+                    />
+                )
+            }
+        </Presence>
     );
 }
 
 function InitiativeOrderBody({
+    open,
     participants,
     onClose,
     onSubmit,
     isPending,
-}: InitiativeOrderDialogProps & { participants: BattleParticipant[] }) {
+}: Omit<InitiativeOrderDialogProps, 'participants'> & {
+    open: boolean;
+    participants: BattleParticipant[];
+}) {
     const t = useTranslations('battleDm.initiative');
 
     const { order, move, isChanged } = useInitiativeOrder(
@@ -49,8 +64,8 @@ function InitiativeOrderBody({
 
     return (
         <ResponsiveDialog
-            open
-            onOpenChange={(open) => !open && onClose()}
+            open={open}
+            onOpenChange={(o) => !o && onClose()}
             size="sm"
             hud
             title={t('title')}

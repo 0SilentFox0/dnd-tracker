@@ -8,7 +8,9 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Presence } from '@/components/ui/presence';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
+import { useLastDefined } from '@/lib/hooks/common';
 import { matchesQuery } from '@/lib/utils/common/text-search';
 import type { CellRef } from '@/systems/skilltrees/rules/progression';
 
@@ -37,9 +39,11 @@ export function SlotPicker({
 
     const [selected, setSelected] = useState<string | null>(current);
 
-    if (!target) return null;
+    const shown = useLastDefined(target);
 
-    const { ref } = target;
+    if (!shown) return null;
+
+    const { ref } = shown;
 
     const byScope = (s: LibrarySkill) => {
         if (all || ref.kind === 'ultimate') return true;
@@ -54,60 +58,64 @@ export function SlotPicker({
         .filter((s) => matchesQuery([s.name], query));
 
     return (
-        <ResponsiveDialog
-            open
-            onOpenChange={(open) => !open && onClose()}
-            title={target.label}
-            className={HUD_SURFACE}
-            footer={
-                <>
-                    <Button
-                        variant="outline"
-                        onClick={() => onPick(null)}
-                        disabled={!current}
-                    >
-                        {tc('remove')}
-                    </Button>
-                    <Button
-                        onClick={() => selected && onPick(selected)}
-                        disabled={!selected || selected === current}
-                    >
-                        {t('place')}
-                    </Button>
-                </>
-            }
-        >
-            <Input
-                className="mb-2 h-9 w-full border border-[#4a4036] bg-transparent px-2"
-                placeholder={t('search')}
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-            />
-            <Label
-                variant="plain"
-                className="mb-2 flex items-center gap-2 text-xs"
-            >
-                <Checkbox
-                    checked={all}
-                    onCheckedChange={(v) => setAll(v === true)}
-                />{' '}
-                {t('all')}
-            </Label>
-            <ul
-                role="listbox"
-                aria-label={t('listLabel')}
-                className="max-h-80 overflow-y-auto"
-            >
-                {list.map((s) => (
-                    <SlotPickerOption
-                        key={s.id}
-                        skill={s}
-                        selected={selected === s.id}
-                        used={s.id !== current ? usedAt(s.id) : null}
-                        onSelect={() => setSelected(s.id)}
+        <Presence show={!!target}>
+            {(open) => (
+                <ResponsiveDialog
+                    open={open}
+                    onOpenChange={(o) => !o && onClose()}
+                    title={shown.label}
+                    className={HUD_SURFACE}
+                    footer={
+                        <>
+                            <Button
+                                variant="outline"
+                                onClick={() => onPick(null)}
+                                disabled={!current}
+                            >
+                                {tc('remove')}
+                            </Button>
+                            <Button
+                                onClick={() => selected && onPick(selected)}
+                                disabled={!selected || selected === current}
+                            >
+                                {t('place')}
+                            </Button>
+                        </>
+                    }
+                >
+                    <Input
+                        className="mb-2 h-9 w-full border border-[#4a4036] bg-transparent px-2"
+                        placeholder={t('search')}
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
                     />
-                ))}
-            </ul>
-        </ResponsiveDialog>
+                    <Label
+                        variant="plain"
+                        className="mb-2 flex items-center gap-2 text-xs"
+                    >
+                        <Checkbox
+                            checked={all}
+                            onCheckedChange={(v) => setAll(v === true)}
+                        />{' '}
+                        {t('all')}
+                    </Label>
+                    <ul
+                        role="listbox"
+                        aria-label={t('listLabel')}
+                        className="max-h-80 overflow-y-auto"
+                    >
+                        {list.map((s) => (
+                            <SlotPickerOption
+                                key={s.id}
+                                skill={s}
+                                selected={selected === s.id}
+                                used={s.id !== current ? usedAt(s.id) : null}
+                                onSelect={() => setSelected(s.id)}
+                            />
+                        ))}
+                    </ul>
+                </ResponsiveDialog>
+            )}
+        </Presence>
     );
 }

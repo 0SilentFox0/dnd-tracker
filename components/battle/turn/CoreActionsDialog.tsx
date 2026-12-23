@@ -20,6 +20,7 @@ import {
 import { TargetRadioList } from '@/components/battle/hud/TargetRadioList';
 import { OptionButton } from '@/components/hud/OptionButton';
 import { Button } from '@/components/ui/button';
+import { Presence } from '@/components/ui/presence';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { useCoreActions } from '@/lib/hooks/battle';
 import { useText } from '@/lib/i18n/use-text';
@@ -50,14 +51,19 @@ interface CoreActionsDialogProps {
 }
 
 export function CoreActionsDialog({ open, ...rest }: CoreActionsDialogProps) {
-    return open ? <CoreActionsBody {...rest} /> : null;
+    return (
+        <Presence show={open}>
+            {(o) => <CoreActionsBody open={o} {...rest} />}
+        </Presence>
+    );
 }
 
 function CoreActionsBody({
+    open,
     participant,
     onOpenChange,
     onDone,
-}: Omit<CoreActionsDialogProps, 'open'>) {
+}: CoreActionsDialogProps) {
     const t = useTranslations('battle.coreActions');
 
     const tDescription = useTranslator('battle');
@@ -104,7 +110,7 @@ function CoreActionsBody({
 
     return (
         <ResponsiveDialog
-            open
+            open={open}
             onOpenChange={onOpenChange}
             size="md"
             hud

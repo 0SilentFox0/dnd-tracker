@@ -7,6 +7,7 @@ import { Copy } from 'lucide-react';
 
 import { ActionLabel, ICON_ONLY } from '@/components/common/entity/ActionLabel';
 import { Button } from '@/components/ui/button';
+import { Presence } from '@/components/ui/presence';
 import { useContentCopyCampaigns } from '@/lib/hooks/content-copy';
 import { cn } from '@/lib/utils';
 import type { ContentCopyKind } from '@/types/content-copy';
@@ -44,14 +45,16 @@ export function ContentCopyButton({
                 <Copy className="h-4 w-4" />
                 <ActionLabel iconOnly={iconOnly}>{t('button')}</ActionLabel>
             </Button>
-            {open && (
-                <ContentCopyDialog
-                    campaignId={campaignId}
-                    kind={kind}
-                    open={open}
-                    onOpenChange={setOpen}
-                />
-            )}
+            <Presence show={open}>
+                {(o) => (
+                    <ContentCopyDialog
+                        campaignId={campaignId}
+                        kind={kind}
+                        open={o}
+                        onOpenChange={setOpen}
+                    />
+                )}
+            </Presence>
         </>
     );
 }

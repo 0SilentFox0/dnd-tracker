@@ -8,6 +8,7 @@ import { ResourcesDialog } from './ResourcesDialog';
 
 import { systemUiOf } from '@/components/systems';
 import { Button } from '@/components/ui/button';
+import { Presence } from '@/components/ui/presence';
 import { useCampaignSystem } from '@/lib/hooks/systems';
 import type { SheetRest } from '@/types/characters';
 
@@ -49,9 +50,11 @@ function DmRestControls({ rest }: { rest: SheetRest }) {
                     value={rest.inspiration}
                 />
             )}
-            {open && (
-                <ResourcesDialog rest={rest} open onOpenChange={setOpen} />
-            )}
+            <Presence show={open}>
+                {(o) => (
+                    <ResourcesDialog rest={rest} open={o} onOpenChange={setOpen} />
+                )}
+            </Presence>
         </>
     );
 }

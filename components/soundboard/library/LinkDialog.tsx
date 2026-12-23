@@ -6,13 +6,14 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Presence } from '@/components/ui/presence';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { MAX_SOUND_SECONDS } from '@/lib/constants/soundboard';
 import { useImportSoundLink } from '@/lib/hooks/soundboard';
 import { translateIssue } from '@/lib/i18n/translate-issue';
 import { useTranslator } from '@/lib/i18n/use-translator';
 
-function LinkForm({ onClose }: { onClose: () => void }) {
+function LinkForm({ open, onClose }: { open: boolean; onClose: () => void }) {
     const t = useTranslations('soundboard');
 
     const tr = useTranslator();
@@ -58,8 +59,8 @@ function LinkForm({ onClose }: { onClose: () => void }) {
     return (
         <ResponsiveDialog
             hud
-            open
-            onOpenChange={(open) => !open && onClose()}
+            open={open}
+            onOpenChange={(o) => !o && onClose()}
             title={t('link.title')}
             footer={
                 <Button
@@ -100,5 +101,9 @@ export function LinkDialog({
     open: boolean;
     onClose: () => void;
 }) {
-    return open ? <LinkForm onClose={onClose} /> : null;
+    return (
+        <Presence show={open}>
+            {(o) => <LinkForm open={o} onClose={onClose} />}
+        </Presence>
+    );
 }

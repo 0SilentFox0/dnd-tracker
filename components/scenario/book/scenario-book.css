@@ -220,7 +220,10 @@ html.dark .scenario-book:not([data-theme]) {
   .scenario-book .sb-show-body { padding: 4px 12px 8px; max-height: 32vh; }
 }
 
-@media (min-width: 1024px) { .scenario-book.sb-with-ai { padding-right: var(--ai-panel-w, 420px); } }
+@media (min-width: 1024px) {
+  .scenario-book { transition: padding-right var(--motion-slow, 320ms) var(--ease-out, ease-out); }
+  .scenario-book.sb-with-ai { padding-right: var(--ai-panel-w, 420px); }
+}
 
 .scenario-book .sb-sec-edit { display: flex; gap: 12px; align-items: center; margin: 0 0 6px; padding-bottom: 10px; border-bottom: 1px solid var(--rule); }
 .scenario-book .sb-icon-pick { width: 36px; height: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center; color: var(--gold); flex: none; }

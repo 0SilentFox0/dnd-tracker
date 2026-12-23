@@ -17,6 +17,7 @@ type Props = {
         showPending: boolean;
     };
     onClose: () => void;
+    open?: boolean;
 };
 
 export function ScenarioAiPanel({
@@ -26,6 +27,7 @@ export function ScenarioAiPanel({
     focus,
     proposals,
     onClose,
+    open,
 }: Props) {
     const { data } = proposals;
 
@@ -33,6 +35,7 @@ export function ScenarioAiPanel({
         <AiPanel
             campaignId={campaignId}
             mode={mode}
+            view={{ open }}
             focus={{ value: focus.value, page, onClear: focus.onClear }}
             proposals={{
                 data,

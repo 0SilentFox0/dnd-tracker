@@ -19,6 +19,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
+import { Presence } from '@/components/ui/presence';
 import { MarkerPickerDialog } from '@/components/world/nav/MarkerPickerDialog';
 import { SECTION_ICON_KEYS } from '@/lib/constants/scenario';
 import { sectionIcon } from '@/lib/utils/scenario/section-icon';
@@ -135,23 +136,27 @@ export function SectionHeaderEditor({
             >
                 <Music className="size-3.5" />
             </HudButton>
-            {pickingTrack && (
-                <SectionTrackDialog
-                    campaignId={campaignId}
-                    value={section.trackId}
-                    open
-                    onOpenChange={setPickingTrack}
-                    onPick={actions.onTrack}
-                />
-            )}
-            {picking && (
-                <MarkerPickerDialog
-                    campaignId={campaignId}
-                    open
-                    onOpenChange={setPicking}
-                    onPick={actions.onMarker}
-                />
-            )}
+            <Presence show={pickingTrack}>
+                {(open) => (
+                    <SectionTrackDialog
+                        campaignId={campaignId}
+                        value={section.trackId}
+                        open={open}
+                        onOpenChange={setPickingTrack}
+                        onPick={actions.onTrack}
+                    />
+                )}
+            </Presence>
+            <Presence show={picking}>
+                {(open) => (
+                    <MarkerPickerDialog
+                        campaignId={campaignId}
+                        open={open}
+                        onOpenChange={setPicking}
+                        onPick={actions.onMarker}
+                    />
+                )}
+            </Presence>
             <OrderButtons
                 labels={{
                     up: t('up', { title: section.title }),

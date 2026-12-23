@@ -10,6 +10,7 @@ import { SlidePickerDialog } from '../dialogs/SlidePickerDialog';
 import { HudButton } from '@/components/hud';
 import { MarkerChip } from '@/components/scenario/chips/MarkerChip';
 import { SlideThumb } from '@/components/show/SlideThumb';
+import { Presence } from '@/components/ui/presence';
 import { MarkerPickerDialog } from '@/components/world/nav/MarkerPickerDialog';
 import { useBattleBriefs } from '@/lib/hooks/battles';
 import { useDeck } from '@/lib/hooks/show';
@@ -142,14 +143,16 @@ export function RowBindings({ campaignId, pageId, row, onChange }: Props) {
                 onOpenChange={(v) => setPicking(v ? 'battle' : null)}
                 onPick={onChange.battle}
             />
-            {picking === 'marker' && (
-                <MarkerPickerDialog
-                    campaignId={campaignId}
-                    open
-                    onOpenChange={(v) => setPicking(v ? 'marker' : null)}
-                    onPick={onChange.marker}
-                />
-            )}
+            <Presence show={picking === 'marker'}>
+                {(open) => (
+                    <MarkerPickerDialog
+                        campaignId={campaignId}
+                        open={open}
+                        onOpenChange={(v) => setPicking(v ? 'marker' : null)}
+                        onPick={onChange.marker}
+                    />
+                )}
+            </Presence>
         </div>
     );
 }
