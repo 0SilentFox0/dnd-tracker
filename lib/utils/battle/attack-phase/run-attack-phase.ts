@@ -1,21 +1,14 @@
 import { runAfterAttack } from './after-attack';
 import { holdBackNewEffects, restoreHeldBack } from './hold-back';
-import {
-    type AttackRequest,
-    requestedTargetIds,
-    validateAttackRequest,
-} from './request';
+import { type PhasePlan, type PhasePlanInput, planPhase } from './plan';
 import { damageDiceCursor, damageFractions, strikeRoll } from './strike-rolls';
-import { resolveAttackTargets } from './targets';
 
 import { AttackType } from '@/lib/constants/battle';
 import { textRef } from '@/lib/i18n/text-ref';
-import { findFlagsMany } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import {
     findParticipant,
     isActive,
     mergeParticipants,
-    withSelf,
 } from '@/lib/utils/abilities/engine/core/participants';
 import type {
     Rng,
@@ -29,17 +22,13 @@ import { nextChainTarget } from '@/lib/utils/battle/attack/process/chain';
 import { cleaveTargets } from '@/lib/utils/battle/attack/process/cleave';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import type { CritPicker } from '@/lib/utils/battle/crit-choice/types';
-import {
-    attackDamageParts,
-    damageDiceSlots,
-} from '@/lib/utils/battle/damage/attack-parts';
+import { damageDiceSlots } from '@/lib/utils/battle/damage/attack-parts';
 import { coverBetween, lineOfFire } from '@/lib/utils/battle/grid';
 import { withLines } from '@/lib/utils/battle/log/lines';
 import type { ProcessAttackResult } from '@/lib/utils/battle/types/attack-process';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { rollDie } from '@/lib/utils/common/dice';
-import { rngOf } from '@/lib/utils/common/rng';
-import { type Ruleset } from '@/lib/utils/rules';
+import { rewindable, rngOf } from '@/lib/utils/common/rng';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type {
@@ -48,23 +37,12 @@ import type {
 } from '@/lib/utils/rules/systems/types';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle-actions';
-import type { BattleMapConfig } from '@/types/battle-grid';
 
-export type AttackPhaseInput = {
-    battle: {
-        initiativeOrder: BattleParticipant[];
-        currentRound: number;
-        currentTurnIndex: number;
-    };
-    data: AttackRequest;
+export type AttackPhaseInput = PhasePlanInput & {
     battleId: string;
-    userId: string;
-    isDM: boolean;
     rng?: Rng;
     serverRolls?: boolean;
     crit?: CritPicker;
-    map?: BattleMapConfig | null;
-    rules: Ruleset;
     hitSpells?: ReadonlyMap<string, CastableSpell>;
     sceneState?: SystemSlot;
 };
@@ -78,9 +56,10 @@ export type AttackPhaseResult = {
 
 interface PhaseCtx {
     input: AttackPhaseInput;
-    request: ReturnType<typeof validateAttackRequest>;
+    request: PhasePlan['request'];
     rng: Rng;
     dice: ReturnType<typeof damageDiceCursor>;
+    pooled: boolean;
     expanded: boolean;
     effectsBeforeVolley: ReturnType<typeof activeEffectIds>;
 }
@@ -105,115 +84,51 @@ const liveOf = (st: PhaseState, p: BattleParticipant) =>
     findParticipant(st.order, p.basicInfo.id) ?? p;
 
 export function runAttackPhase(input: AttackPhaseInput): AttackPhaseResult {
-    const targets = requestedTargetIds(input.data).length;
+    const plan = planPhase(input);
 
-    const pool = input.data.damageRolls;
+    const sent = input.data.damageRolls;
 
-    if (
-        ruleSystemOf(input.rules).combat.judge === 'client' ||
-        targets < 2 ||
-        pool.length === 0 ||
-        pool.length % targets !== 0
-    )
-        return runPhase(input);
+    if (!plan.pooled || input.serverRolls || sent.length <= plan.slots.length)
+        return runPhase(input, plan, sent).result;
 
-    const source = rngOf(input);
+    // the client rolls before the verdict, so dice of unconfirmed hits and crits are cut, not refused
+    const rng = rewindable(rngOf(input));
 
-    const tape: number[] = [];
+    const rewind = rng.mark();
 
-    const dry = runPhase({
-        ...input,
-        crit: undefined,
-        rng: () => tape[tape.push(source()) - 1],
-    });
+    const { diceUsed } = runPhase(
+        { ...input, rng, crit: input.crit?.dry?.() },
+        plan,
+        sent
+    );
 
-    const hits = dry.allBattleActions.filter(
-        (a) => a.actionType === 'attack' && a.actionDetails.isHit
-    ).length;
+    rewind();
 
-    let at = 0;
-
-    const replay = () => (at < tape.length ? tape[at++] : source());
-
-    return runPhase({
-        ...input,
-        rng: replay,
-        data: {
-            ...input.data,
-            damageRolls: pool.slice(0, (hits * pool.length) / targets),
-        },
-    });
+    return runPhase({ ...input, rng }, plan, sent.slice(0, diceUsed)).result;
 }
 
-function runPhase(input: AttackPhaseInput): AttackPhaseResult {
-    const { battle, data, isDM, userId } = input;
+function runPhase(
+    input: AttackPhaseInput,
+    plan: PhasePlan,
+    damageRolls: number[]
+): { result: AttackPhaseResult; diceUsed: number } {
+    const { request, targets, piercing, chain, cleavable } = plan;
+
+    const { attacker, attack } = request;
+
+    const initiativeOrder = input.battle.initiativeOrder;
 
     const rng = rngOf(input);
 
-    const initiativeOrder = battle.initiativeOrder;
-
-    const request = validateAttackRequest(
-        {
-            participants: initiativeOrder,
-            scene: { turnIndex: battle.currentTurnIndex },
-            userId,
-            isDM,
-        },
-        data,
-        input.rules,
-        input.map
-    );
-
-    const { attacker, attack, chosenTargets, targetIds } = request;
-
-    const flags = findFlagsMany(
-        withSelf(initiativeOrder, attacker),
-        attacker.basicInfo.id,
-        [
-            'attackHitsAllEnemies',
-            'piercingShot',
-            'multiTargetFalloff',
-            'chainShot',
-        ]
-    );
-
-    const {
-        targets,
-        expanded,
-        piercing,
-        volley,
-        falloff,
-        serverRolledFrom,
-        chain,
-    } = resolveAttackTargets({
-        order: initiativeOrder,
-        attacker,
-        attack,
-        chosen: chosenTargets,
-        targetIds,
-        map: input.map,
-        flags,
-        rules: input.rules,
-    });
-
-    const fractions = damageFractions(targets, attack, { volley, falloff });
-
-    const masteries = ruleSystemOf(input.rules).combat.attack?.masteries;
-
-    const cleavable =
-        !!masteries?.cleave(attacker, attack, battle.currentRound);
-
-    const damageFormula =
-        (volley && (targets.length > 1 || expanded)) || chain || cleavable
-            ? attackDamageParts(attacker, attack, input.rules).formula
-            : null;
+    const fractions = damageFractions(targets, attack, plan);
 
     const ctx: PhaseCtx = {
         input,
         request,
         rng,
-        dice: damageDiceCursor(data.damageRolls, damageFormula, rng),
-        expanded,
+        dice: damageDiceCursor(damageRolls, plan, rng),
+        pooled: plan.pooled,
+        expanded: plan.expanded,
         effectsBeforeVolley: activeEffectIds([attacker]),
     };
 
@@ -232,7 +147,7 @@ function runPhase(input: AttackPhaseInput): AttackPhaseResult {
 
     for (let i = 0; i < targets.length; i++) {
         const result = strikeAt(ctx, st, targets[i], i, {
-            serverRolled: i >= serverRolledFrom,
+            serverRolled: i >= plan.serverRolledFrom,
             multiplier: targets.length > 1 ? fractions[i] : undefined,
             cover: isRanged && !(piercing && i > 0),
         });
@@ -247,14 +162,17 @@ function runPhase(input: AttackPhaseInput): AttackPhaseResult {
     if (cleavable && firstHit) runCleave(ctx, st, targets[0]);
 
     return {
-        finalInitiativeOrder: restoreHeldBack(
-            st.order,
-            attacker.basicInfo.id,
-            st.heldBack
-        ),
-        allBattleActions: st.actions,
-        summons: st.summons,
-        sceneState: st.sceneState,
+        result: {
+            finalInitiativeOrder: restoreHeldBack(
+                st.order,
+                attacker.basicInfo.id,
+                st.heldBack
+            ),
+            allBattleActions: st.actions,
+            summons: st.summons,
+            sceneState: st.sceneState,
+        },
+        diceUsed: ctx.dice.used(),
     };
 }
 
@@ -444,7 +362,8 @@ function strikeAt(
         },
     });
 
-    if (attackResult.success)
+    // the client rolls no dice for the targets the server adds to a shared pool
+    if (attackResult.success && !(ctx.pooled && opts.serverRolled))
         ctx.dice.hit(
             critDoublesDice(input.rules, !!attackResult.attackRoll?.isCritical)
         );

@@ -2,12 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import { pendingFromStored } from '../pending';
 import { runWithCritChoice } from '../run-with-crit-choice';
-import type { CritTriggerInfo } from '../types';
+import type { CritPicker, CritTriggerInfo } from '../types';
 
 import { context } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { critEffectsFor } from '@/lib/utils/battle/crit-choice/catalog';
 import { publicPending } from '@/lib/utils/battle/pipeline/public-pending';
 import type { MutationResult } from '@/lib/utils/battle/pipeline/run-battle-mutation';
+import type { RewindableRng } from '@/lib/utils/common/rng';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
 const info: CritTriggerInfo = {
@@ -31,7 +32,12 @@ const opts = (over: Partial<Parameters<typeof runWithCritChoice>[1]> = {}) => ({
     actorId: 'hero',
     request: { attackerId: 'hero' },
     enabled: true,
-    run: ({ crit }: { crit: (i: CritTriggerInfo) => unknown }) => {
+    run: ({
+        crit,
+    }: {
+        rng: () => number;
+        crit: (i: CritTriggerInfo) => unknown;
+    }) => {
         crit(info);
 
         return done();
@@ -65,6 +71,31 @@ describe('runWithCritChoice', () => {
                 userId: 'user-1',
                 isDM: false,
             },
+        });
+    });
+
+    it('a dry picker answers like the real one but records no trigger', async () => {
+        const picked: unknown[] = [];
+
+        const out = await runWithCritChoice(
+            ctx,
+            opts({
+                seed: 7,
+                run: ({ rng, crit }) => {
+                    const rewind = (rng as RewindableRng).mark();
+
+                    picked.push((crit as CritPicker).dry?.()(info));
+                    rewind();
+                    picked.push(crit(info));
+
+                    return done();
+                },
+            })
+        );
+
+        expect(picked[0]).toEqual(picked[1]);
+        expect(out.scene?.pendingChoice?.shown).toMatchObject({
+            triggers: [{ ...info, key: 'attack:hero:gob:0' }],
         });
     });
 

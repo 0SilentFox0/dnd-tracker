@@ -35,7 +35,7 @@ import {
 import { targetGate } from '@/lib/utils/battle/common/targetable';
 import { runWithCritChoice } from '@/lib/utils/battle/crit-choice/run-with-crit-choice';
 import type { CritResume } from '@/lib/utils/battle/crit-choice/types';
-import { attackDamageParts } from '@/lib/utils/battle/damage/attack-parts';
+import { damageDiceSlots } from '@/lib/utils/battle/damage/attack-parts';
 import { attackReachError, segmentReachError } from '@/lib/utils/battle/grid';
 import { attackSegment } from '@/lib/utils/battle/grid/wall-segments';
 import { lineText, withLines } from '@/lib/utils/battle/log/lines';
@@ -105,14 +105,10 @@ function assertAttackInput(
 
     const targetIds = requestedTargetIds(data);
 
-    // the hero client rolls weapon dice together with level dice (PlayerTurnViewDialogs)
-    assertAttackRolls(
-        attackDamageParts(attacker, attack, ctx.meta.rules).formula,
-        {
-            damageRolls: data.damageRolls,
-            targetCount: targetIds.length,
-        }
-    );
+    assertAttackRolls(damageDiceSlots(attacker, attack, ctx.meta.rules), {
+        damageRolls: data.damageRolls,
+        targetCount: targetIds.length,
+    });
 
     const targets = targetIds.flatMap(
         (id) => findParticipant(ctx.participants, id) ?? []

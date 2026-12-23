@@ -9,7 +9,7 @@ import { createReactionGate } from '@/lib/utils/battle/reaction/gate';
 import { openReactionWindow } from '@/lib/utils/battle/reaction/pending';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import type { Rng } from '@/lib/utils/common/rng';
-import { mulberry32 } from '@/lib/utils/common/rng';
+import { mulberry32, rewindable } from '@/lib/utils/common/rng';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 
 interface RunWithCritChoiceOptions {
@@ -36,38 +36,47 @@ export async function runWithCritChoice(
     const seed =
         opts.resume?.seed ?? opts.seed ?? Math.floor(Math.random() * 2 ** 32);
 
-    const rng =
+    const rng = rewindable(
         !opts.resume && opts.seed === undefined && ctx.rng
             ? ctx.rng
-            : mulberry32(seed);
+            : mulberry32(seed)
+    );
 
     const { criticals } = ctx.meta.rules;
 
     const { heldDie } = ruleSystemOf(ctx.meta.rules).combat;
 
-    const gate = createCritGate({
-        rng,
-        heldDie,
-        choices: opts.resume?.choices,
-        riderChoices: opts.resume?.riderChoices,
-        negateChoices: opts.resume?.negateChoices,
-        disabled: {
-            success: criticals.disabledSuccess,
-            fail: criticals.disabledFail,
-        },
-    });
+    const openGates = () => {
+        const gate = createCritGate({
+            rng,
+            heldDie,
+            choices: opts.resume?.choices,
+            riderChoices: opts.resume?.riderChoices,
+            negateChoices: opts.resume?.negateChoices,
+            disabled: {
+                success: criticals.disabledSuccess,
+                fail: criticals.disabledFail,
+            },
+        });
 
-    const reaction = opts.reactions
-        ? createReactionGate({
-              spells: opts.reactions.spells,
-              choices: opts.resume?.reactionChoices,
-              dmUserId: ctx.meta.dmUserId ?? (ctx.isDM ? ctx.userId : null),
-          })
-        : undefined;
+        const reaction = opts.reactions
+            ? createReactionGate({
+                  spells: opts.reactions.spells,
+                  choices: opts.resume?.reactionChoices,
+                  dmUserId: ctx.meta.dmUserId ?? (ctx.isDM ? ctx.userId : null),
+              })
+            : undefined;
 
-    const crit = reaction
-        ? Object.assign(gate.pick, { react: reaction.react })
-        : gate.pick;
+        const crit: CritPicker = reaction
+            ? Object.assign(gate.pick, { react: reaction.react })
+            : gate.pick;
+
+        return { gate, reaction, crit };
+    };
+
+    const { gate, reaction, crit: picker } = openGates();
+
+    const crit = Object.assign(picker, { dry: () => openGates().crit });
 
     const ran = await opts.run({ rng, crit });
 

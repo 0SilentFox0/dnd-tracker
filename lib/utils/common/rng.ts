@@ -22,6 +22,35 @@ export function seedFrom(rng: Rng): number {
 export const rngOf = (source: { rng?: Rng } | null | undefined): Rng =>
     source?.rng ?? Math.random;
 
+export interface RewindableRng extends Rng {
+    /** Remembers the current position; the returned call goes back to it */
+    mark(): () => void;
+}
+
+export function rewindable(source: Rng): RewindableRng {
+    if ('mark' in source) return source as RewindableRng;
+
+    const tape: number[] = [];
+
+    let at = 0;
+
+    const next = () => {
+        if (at === tape.length) tape.push(source());
+
+        return tape[at++];
+    };
+
+    return Object.assign(next, {
+        mark: () => {
+            const from = at;
+
+            return () => {
+                at = from;
+            };
+        },
+    });
+}
+
 export function randInt(rnd: Rng, n: number): number {
     return Math.floor(rnd() * n);
 }

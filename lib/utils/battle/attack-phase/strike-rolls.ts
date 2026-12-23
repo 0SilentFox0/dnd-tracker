@@ -3,7 +3,7 @@ import type { AttackRequest, ValidatedAttackRequest } from './request';
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
 import { BattleRuleError } from '@/lib/utils/battle/store/errors';
 import { REJECT } from '@/lib/utils/battle/store/reject';
-import { diceCount, diceSlots, rollDie } from '@/lib/utils/common/dice';
+import { rollDie } from '@/lib/utils/common/dice';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 export function damageFractions(
@@ -65,33 +65,34 @@ export interface StrikeDice {
     serverRolled: number[] | null;
 }
 
+/** `pooled`: every strike deals the whole pool (then split between the targets) instead of its own set */
 export function damageDiceCursor(
     sent: number[],
-    formula: string | null,
+    dice: { slots: number[]; pooled: boolean },
     rng: Rng
 ) {
-    const perStrike = formula ? diceCount(formula) : 0;
+    const { slots, pooled } = dice;
 
-    let cursor = 0;
+    let used = 0;
 
     return {
         next(): StrikeDice {
-            if (!formula || perStrike === 0)
-                return { rolls: sent, serverRolled: null };
+            if (pooled) return { rolls: sent, serverRolled: null };
 
-            const own = sent.slice(cursor, cursor + perStrike);
+            const own = sent.slice(used, used + slots.length);
 
-            if (own.length >= perStrike)
+            if (own.length >= slots.length)
                 return { rolls: own, serverRolled: null };
 
-            const extra = diceSlots(formula)
+            const extra = slots
                 .slice(own.length)
                 .map((sides) => rollDie(sides, rng));
 
             return { rolls: [...own, ...extra], serverRolled: extra };
         },
         hit(doubled = false) {
-            cursor += doubled ? 2 * perStrike : perStrike;
+            used += doubled ? 2 * slots.length : slots.length;
         },
+        used: () => used,
     };
 }

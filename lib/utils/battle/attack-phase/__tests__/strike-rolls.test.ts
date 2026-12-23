@@ -31,8 +31,10 @@ describe('strikeRoll', () => {
 });
 
 describe('damageDiceCursor', () => {
+    const own = { slots: [8], pooled: false };
+
     it("a doubled crit strike does not shift the next target's dice", () => {
-        const cursor = damageDiceCursor([5, 6, 2], '1d8', seq(0.5));
+        const cursor = damageDiceCursor([5, 6, 2], own, seq(0.5));
 
         expect(cursor.next().rolls).toEqual([5]);
         cursor.hit(true);
@@ -40,10 +42,23 @@ describe('damageDiceCursor', () => {
     });
 
     it('a plain hit advances by one set', () => {
-        const cursor = damageDiceCursor([5, 2], '1d8', seq(0.5));
+        const cursor = damageDiceCursor([5, 2], own, seq(0.5));
 
         cursor.next();
         cursor.hit();
         expect(cursor.next().rolls).toEqual([2]);
+    });
+
+    it('a shared pool goes whole to every strike and counts the dice of the hits', () => {
+        const cursor = damageDiceCursor(
+            [5, 6, 2],
+            { slots: [8], pooled: true },
+            seq(0.5)
+        );
+
+        cursor.hit(true);
+        expect(cursor.next()).toEqual({ rolls: [5, 6, 2], serverRolled: null });
+        cursor.hit();
+        expect(cursor.used()).toBe(3);
     });
 });

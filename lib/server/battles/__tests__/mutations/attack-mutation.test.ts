@@ -17,7 +17,13 @@ import {
     parseDice,
 } from '@/lib/utils/common/dice';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { parseRules } from '@/lib/utils/rules/schema';
 import { pendingSlot } from '@/systems/morale/__tests__/pending';
+
+const DND5E = parseRules({
+    system: { key: 'dnd5e' },
+    criticals: { doubleDice: true, effects: false },
+});
 
 const base = createMockParticipant();
 
@@ -196,6 +202,52 @@ describe('attack mutation', () => {
         await expect(
             attackMutation(ctx, body({ damageRolls: [99] }))
         ).rejects.toThrow(expect.objectContaining({ code: 'invalid_dice' }));
+    });
+
+    describe('damage dice count', () => {
+        const withWeapon = (damageDice: string) => ({
+            ...ctx,
+            meta: { ...ctx.meta, rules: DND5E },
+            participants: [
+                {
+                    ...hero,
+                    battleData: {
+                        ...hero.battleData,
+                        attacks: [{ ...hero.battleData.attacks[0], damageDice }],
+                    },
+                },
+                goblin,
+            ],
+        });
+
+        const lost = async (damageRolls: number[], d20Roll = 15) => {
+            const out = await attackMutation(
+                withWeapon('1d8'),
+                body({ damageRolls, d20Roll })
+            );
+
+            const gob = out.participants.find((p) => p.basicInfo.id === 'gob');
+
+            return 100 - (gob?.combatStats.currentHp ?? 0);
+        };
+
+        it('doubled dice on a normal hit do not raise the damage', async () => {
+            expect(await lost([5, 8])).toBe(await lost([5]));
+        });
+
+        it('a real crit still counts both dice of the client', async () => {
+            expect((await lost([5, 8], 20)) - (await lost([5]))).toBe(8);
+        });
+
+        it('an oversized die in a small slot of a mixed formula is refused', async () => {
+            const strike = (damageRolls: number[]) =>
+                errorCode(
+                    attackMutation(withWeapon('1d4+1d12'), body({ damageRolls }))
+                );
+
+            expect(await strike([4, 12])).toBeUndefined();
+            expect(await strike([12, 12])).toBe('invalid_dice');
+        });
     });
 
     it('герой кидає кубики зброї плюс кубики рівня — це не помилка', async () => {

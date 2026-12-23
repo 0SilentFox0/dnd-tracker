@@ -150,6 +150,23 @@ describe('wfrp multi-target damage pool', () => {
     });
 });
 
+describe('wfrp damage dice count', () => {
+    it('a doubled set never counts: wfrp crits do not double dice', () => {
+        const left = (damageRolls: number[]) =>
+            run(
+                ['t'],
+                [30],
+                byCall(MISS, HIT, 0.5),
+                undefined,
+                damageRolls
+            ).finalInitiativeOrder.find((p) => p.basicInfo.id === 't')
+                ?.combatStats.currentHp;
+
+        expect(left([5])).toBeLessThan(40);
+        expect(left([5, 6])).toBe(left([5]));
+    });
+});
+
 describe('wfrp scene momentum in the attack phase', () => {
     it('a second strike of the same action sees the Momentum won by the first', () => {
         const r = run(

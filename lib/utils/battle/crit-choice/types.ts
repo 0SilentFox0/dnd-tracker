@@ -72,6 +72,8 @@ export type CritPicker = {
     rider?: RiderPicker;
     negate?: NegatePicker;
     react?: ReactionPicker;
+    /** A picker with the same answers that records nothing: for a trial run before the real one */
+    dry?: () => CritPicker;
 };
 
 export interface PendingCritChoice {

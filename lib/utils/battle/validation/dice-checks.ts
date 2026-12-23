@@ -1,6 +1,5 @@
 import { BattleRuleError } from '@/lib/utils/battle/store/errors';
 import { REJECT } from '@/lib/utils/battle/store/reject';
-import { diceCount, parseDice } from '@/lib/utils/common/dice';
 
 function invalid(
     message: string,
@@ -9,35 +8,31 @@ function invalid(
     throw new BattleRuleError('invalid_dice', message, params);
 }
 
-export function assertRollsWithinFormula(
-    formula: string,
-    rolls: number[],
-    maxCount: number
-): void {
-    const parsed = parseDice(formula);
-
-    if (!parsed || parsed.groups.length === 0) return;
-
-    const largest = Math.max(...parsed.groups.map((g) => g.size));
-
-    if (rolls.length > maxCount)
-        invalid(REJECT.tooManyRolls, { count: rolls.length, max: maxCount });
-
-    for (const roll of rolls) {
-        if (!Number.isInteger(roll) || roll < 1 || roll > largest)
-            invalid(REJECT.rollImpossible, { roll, formula });
-    }
-}
-
+/** Upper bound only: how many of the dice count is decided after the verdict (`runAttackPhase`) */
 export function assertAttackRolls(
-    formula: string,
+    slots: number[],
     body: { damageRolls: number[]; targetCount: number }
 ): void {
-    assertRollsWithinFormula(
-        formula,
-        body.damageRolls,
-        diceCount(formula) * Math.max(1, body.targetCount) * 2
-    );
+    const rolls = body.damageRolls;
+
+    const max = slots.length * Math.max(1, body.targetCount) * 2;
+
+    if (rolls.length > max)
+        invalid(REJECT.tooManyRolls, { count: rolls.length, max });
+
+    const sizes = slots.toSorted((a, b) => b - a);
+
+    for (let from = 0; from < rolls.length; from += sizes.length) {
+        const set = rolls.slice(from, from + sizes.length);
+
+        set.sort((a, b) => b - a).forEach((roll, i) => {
+            if (!Number.isInteger(roll) || roll < 1 || roll > sizes[i])
+                invalid(REJECT.rollImpossible, {
+                    roll,
+                    formula: `d${sizes[i]}`,
+                });
+        });
+    }
 }
 
 export function assertSpellRolls(
