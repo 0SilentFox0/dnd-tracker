@@ -14,25 +14,20 @@ import { CharacterQuizBody } from './CharacterQuizBody';
 import { QuizChoicesQuestion } from './QuizChoicesQuestion';
 import { QuizFooter } from './QuizFooter';
 import { QuizHeader } from './QuizHeader';
+import { QuizClassQuestion, QuizRaceQuestion } from './QuizIdentityQuestions';
 import { QuizModeToggle } from './QuizModeToggle';
 
 import { PortraitDialog } from '@/components/character-profile/sheet/PortraitDialog';
 import { CharacterAbilitiesSection } from '@/components/characters/abilities/CharacterAbilitiesSection';
 import { AlignmentGrid } from '@/components/characters/basic/AlignmentGrid';
 import { CharacterBasicInfo } from '@/components/characters/basic/CharacterBasicInfo';
-import {
-    SubraceField,
-    subraceOptions,
-} from '@/components/characters/basic/SubraceField';
 import { CharacterSkillsSection } from '@/components/characters/skills/CharacterSkillsSection';
 import { SystemFormFields } from '@/components/characters/stats/SystemFormFields';
 import { HudPage } from '@/components/hud/page';
 import { HeroPreviewCard } from '@/components/quiz/HeroPreviewCard';
 import { NameQuestion } from '@/components/quiz/NameQuestion';
 import { SelectQuestion } from '@/components/quiz/SelectQuestion';
-import { TileQuestion } from '@/components/quiz/TileQuestion';
 import { systemUiOf } from '@/components/systems';
-import { Input } from '@/components/ui/input';
 import { SelectField } from '@/components/ui/select-field';
 import type { CharacterTypeValue } from '@/lib/constants/characters';
 import { useCampaignMembers } from '@/lib/hooks/campaigns';
@@ -42,7 +37,6 @@ import {
     useCharacterForm,
     useCharacterQuiz,
     useChoiceRefs,
-    useClassEntriesField,
     useCreateCharacter,
     useOpenSpellPicks,
     useQuizCreate,
@@ -241,8 +235,6 @@ export function CharacterQuizForm({
     const detailsClassMode =
         classMode.enabled && Ui && !Ui.hideProgression ? classMode : undefined;
 
-    const setClasses = useClassEntriesField(basicInfo, classMode.byId);
-
     const onSubmit = (e: FormEvent<HTMLFormElement>) => {
         if (!quiz.canCreate) {
             e.preventDefault();
@@ -317,61 +309,10 @@ export function CharacterQuizForm({
                 triggerClassName="w-full"
             />
         ),
-        race: () => (
-            <>
-                <TileQuestion
-                    tiles={races.map((r) => ({
-                        id: r.name,
-                        label: r.name,
-                        image: r.icon ?? undefined,
-                    }))}
-                    value={basicInfo.data.race || null}
-                    onPick={(name) => {
-                        basicInfo.set('race', name);
-                        basicInfo.set('subrace', '');
-                    }}
-                    labels={{
-                        group: t('q.race.title'),
-                        empty: t('missing.race'),
-                        more: t('more'),
-                    }}
-                />
-                {subraceOptions(race).length > 0 && (
-                    <SubraceField
-                        race={race}
-                        value={basicInfo.data.subrace || ''}
-                        onChange={(v) => basicInfo.set('subrace', v)}
-                    />
-                )}
-            </>
+        race: () => <QuizRaceQuestion races={races} basicInfo={basicInfo} />,
+        class: () => (
+            <QuizClassQuestion basicInfo={basicInfo} classMode={classMode} />
         ),
-        class: () =>
-            classMode.enabled ? (
-                <TileQuestion
-                    tiles={classMode.classes.map((c) => ({
-                        id: c.id,
-                        label: c.name,
-                        icon: c.icon ?? undefined,
-                    }))}
-                    value={basicInfo.data.classes?.[0]?.classId ?? null}
-                    onPick={(classId) =>
-                        setClasses([
-                            { classId, level: basicInfo.data.level || 1 },
-                        ])
-                    }
-                    labels={{
-                        group: t('q.class.title'),
-                        empty: t('missing.class'),
-                        more: t('more'),
-                    }}
-                />
-            ) : (
-                <Input
-                    value={basicInfo.data.class}
-                    aria-label={t('q.class.title')}
-                    onChange={(e) => basicInfo.set('class', e.target.value)}
-                />
-            ),
         archetype: () => (
             <SelectQuestion
                 options={archetypeOptions.map((o) => ({
@@ -440,6 +381,7 @@ export function CharacterQuizForm({
     };
 
     const archetype = basicInfo.data.archetype;
+
     const archetypeLabel =
         archetypeOptions.find((o) => o.value === archetype)?.label ?? archetype;
 
