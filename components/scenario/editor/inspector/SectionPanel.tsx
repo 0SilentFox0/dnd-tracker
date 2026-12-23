@@ -67,25 +67,27 @@ export function SectionPanel({
             </div>
             <div className="sd-field">
                 <span className="sd-field-label">{t('sectionTrack.pick')}</span>
-                {s.trackId && (
+                {s.trackId ? (
                     <SectionTrackChip
                         campaignId={campaignId}
                         trackId={s.trackId}
+                        onReplace={() => setPicking('track')}
                         onRemove={() =>
                             setContent((c) =>
                                 setSectionTrack(c, s.id, undefined)
                             )
                         }
                     />
+                ) : (
+                    <HudButton
+                        type="button"
+                        className="sd-addline sd-field-add"
+                        onClick={() => setPicking('track')}
+                    >
+                        <Music className="size-4" aria-hidden />
+                        {t('sectionHeader.bindTrack')}
+                    </HudButton>
                 )}
-                <HudButton
-                    type="button"
-                    className="sd-addline sd-field-add"
-                    onClick={() => setPicking('track')}
-                >
-                    <Music className="size-4" aria-hidden />
-                    {t('sectionHeader.bindTrack')}
-                </HudButton>
             </div>
             <div className="sd-field">
                 <span className="sd-field-label">{td('slides')}</span>

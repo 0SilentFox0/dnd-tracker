@@ -143,6 +143,14 @@ describe('section inspector', () => {
         click('Прив\'язати трек до розділу');
         click('pick-track');
         expect(section().trackId).toBe('t1');
+        expect(
+            screen.queryByRole('button', {
+                name: 'Прив\'язати трек до розділу',
+            })
+        ).toBeNull();
+        click('Музика розділу');
+        expect(screen.getByRole('button', { name: 'pick-track' })).toBeTruthy();
+        click('pick-track');
         click('Прибрати музику розділу');
         expect(section()).not.toHaveProperty('trackId');
 

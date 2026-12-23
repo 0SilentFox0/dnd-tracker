@@ -191,7 +191,7 @@ export function PagePropertiesForm({
                 {items.map((item, i) => (
                     <div
                         key={i}
-                        className="flex flex-wrap items-center gap-2 sm:flex-nowrap"
+                        className="flex flex-wrap items-center gap-2"
                     >
                         <LegendColorPicker
                             entry={item}
@@ -199,7 +199,7 @@ export function PagePropertiesForm({
                         />
                         <Input
                             aria-label={t('legendLabel')}
-                            className="min-w-0 flex-1"
+                            className="order-first basis-full"
                             value={item.label}
                             maxLength={80}
                             onChange={(e) =>

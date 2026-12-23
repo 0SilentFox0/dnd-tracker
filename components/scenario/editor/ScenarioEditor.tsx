@@ -416,7 +416,7 @@ export function ScenarioEditor({
                     ))}
                     <HudButton
                         type="button"
-                        className="toggle sans"
+                        className="toggle sans sb-add"
                         style={{ marginTop: 40 }}
                         onClick={addSection}
                     >

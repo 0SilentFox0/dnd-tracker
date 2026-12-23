@@ -85,6 +85,9 @@ html.dark .scenario-book:not([data-theme]) {
 .scenario-book .read p { margin: 0 0 10px; }
 .scenario-book .say { font-style: italic; font-size: 21px; }
 
+.scenario-book :where(.story, .notes) ul { list-style: disc; margin: 0 0 12px; padding-left: 20px; }
+.scenario-book :where(.story, .notes) ol { list-style: decimal; margin: 0 0 12px; padding-left: 20px; }
+
 .scenario-book .mark { margin: 14px 0; padding: 12px 16px; border-left: 4px solid; border-radius: 0 3px 3px 0; }
 .scenario-book .mark .tag { display: block; font-family: var(--font-scenario-sans), sans-serif; font-weight: 700; font-size: 15px; margin-bottom: 4px; }
 .scenario-book .mark p { margin: 0 0 8px; }

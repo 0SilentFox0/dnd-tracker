@@ -189,7 +189,11 @@ a.sd-scene:hover { border-color: var(--sd-line); background: var(--sd-gold-tint)
 .sd-field-label { font-size: 12px; font-weight: 600; color: var(--sd-muted); }
 .sd-field .sd-field-add { width: 100%; margin: 0; }
 .sd-field-empty { padding: 14px; color: var(--sd-muted); }
-.sd-iconpick { display: flex; flex-wrap: wrap; gap: 6px; }
+.sd-iconpick { display: flex; flex-wrap: wrap; gap: 6px; --hud-cell: 36px; }
+@media (pointer: coarse) { .sd-iconpick { --hud-cell: 44px; } }
+.sd-iconpick .hud-tool-cell { border: 1px solid var(--sd-line); border-radius: 8px; color: var(--sd-muted); }
+.sd-iconpick .hud-tool-cell:hover:not(.hud-frame-lit) { border-color: var(--sd-line-hi); color: var(--sd-ink); }
+.sd-iconpick .hud-tool-cell.hud-frame-lit { border: 1px solid var(--sd-gold); border-image: none; border-radius: 8px; background: color-mix(in srgb, var(--sd-gold) 22%, transparent); box-shadow: inset 0 0 0 1px var(--sd-gold); color: var(--sd-ink); text-shadow: none; filter: none; }
 .sd-attached { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .sd-attached-item { display: grid; place-items: center; overflow: hidden; aspect-ratio: 16 / 10; padding: 0; border-radius: 6px; border: 1px solid var(--sd-line); background: var(--sd-inset); color: var(--sd-muted); cursor: pointer; }
 .sd-attached-item:hover:not(:disabled) { border-color: var(--sd-gold); }
@@ -374,3 +378,25 @@ html:has(.scenario-book) { scroll-padding-top: 0; }
 .scenario-book .sb-etool .hud-tool-cell.hud-frame-lit { border: 1px solid var(--sd-line-hi); border-image: none; border-radius: 8px; background: var(--sd-gold-tint); color: var(--sd-gold-hi); text-shadow: none; filter: none; }
 .scenario-book .sb-etool .g, .scenario-book .sb-etool .r { margin: 0; }
 .scenario-book .sb-vsep { width: 1px; height: 22px; margin: 0 6px; background: var(--sd-line); }
+/* wide desk: every tool visible; both bars flow into one wrapping row */
+@container desk (min-width: 801px) {
+  .scenario-book .sd-center .sb-toolbar-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 8px 24px; }
+  .scenario-book .sd-center .sb-toolbar-wrap > .sb-toolbar { display: contents; }
+  .scenario-book .sd-center .sb-toolbar-wrap > .sb-toolbar:last-child > :first-child { margin-left: auto; }
+}
+/* narrow desk: one scrolling line; the edge shadows show only while there is more to scroll to */
+@container desk (max-width: 800px) {
+  .scenario-book .sd-center .sb-toolbar.sb-etool {
+    --sd-edge: color-mix(in srgb, var(--ink) 35%, transparent);
+    background:
+      linear-gradient(90deg, var(--page) 40%, transparent) 0 0 / 48px 100% no-repeat local,
+      linear-gradient(270deg, var(--page) 40%, transparent) 100% 0 / 48px 100% no-repeat local,
+      linear-gradient(90deg, var(--sd-edge), transparent) 0 0 / 20px 100% no-repeat scroll,
+      linear-gradient(270deg, var(--sd-edge), transparent) 100% 0 / 20px 100% no-repeat scroll,
+      var(--page);
+  }
+}
+
+/* rails keep a fixed UI size: the reader size (--fs) is for the story text only */
+.scenario-book .sd-zone { font-size: 14px; }
+.scenario-book .toggle.sb-add { font-size: 14px; }

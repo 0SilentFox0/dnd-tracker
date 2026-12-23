@@ -40,6 +40,7 @@ interface SelectFieldProps {
     allowNone?: boolean;
     noneLabel?: string;
     noneValue?: string;
+    onCloseAutoFocus?: (event: Event) => void;
     children?: React.ReactNode;
 }
 
@@ -58,6 +59,7 @@ export function SelectField({
     allowNone = false,
     noneLabel,
     noneValue = '__none__',
+    onCloseAutoFocus,
     children,
 }: SelectFieldProps) {
     const t = useTranslations('common');
@@ -88,7 +90,7 @@ export function SelectField({
                     placeholder={placeholder ?? t('ui.selectPlaceholder')}
                 />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent onCloseAutoFocus={onCloseAutoFocus}>
                 {children ? (
                     children
                 ) : (

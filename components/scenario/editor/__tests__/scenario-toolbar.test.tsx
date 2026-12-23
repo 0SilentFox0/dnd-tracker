@@ -81,6 +81,46 @@ describe('ScenarioToolbar', () => {
     });
 });
 
+describe('callout select', () => {
+    const open = () => {
+        const editor = makeEditor();
+
+        renderWithConfirm(<ScenarioToolbar editor={editor} />);
+
+        const trigger = screen.getByRole('combobox');
+
+        act(() => trigger.focus());
+        fireEvent.keyDown(trigger, { key: 'Enter' });
+
+        return { editor, trigger };
+    };
+
+    const settle = () => act(() => new Promise((r) => setTimeout(r, 20)));
+
+    it('gives the caret back to the cell after a keyboard pick', async () => {
+        const { editor, trigger } = open();
+
+        const option = screen.getAllByRole('option')[1];
+
+        act(() => option.focus());
+        fireEvent.keyDown(option, { key: 'Enter' });
+        await settle();
+
+        expect(editor.isActive('callout')).toBe(true);
+        expect(document.activeElement).toBe(editor.view.dom);
+        expect(document.activeElement).not.toBe(trigger);
+    });
+
+    it('returns to the trigger when closed without a pick', async () => {
+        const { trigger } = open();
+
+        fireEvent.keyDown(screen.getByRole('listbox'), { key: 'Escape' });
+        await settle();
+
+        expect(document.activeElement).toBe(trigger);
+    });
+});
+
 describe('editor hotkeys', () => {
     it.each([
         ['MacIntel', { metaKey: true }],

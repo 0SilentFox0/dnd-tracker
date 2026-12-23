@@ -1,6 +1,6 @@
 'use client';
 
-import type { MouseEvent } from 'react';
+import { type MouseEvent, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import type { Editor } from '@tiptap/core';
 import { useEditorState } from '@tiptap/react';
@@ -67,6 +67,8 @@ export function ScenarioToolbar({
     const tHints = useTranslations('scenarioDesk.tools');
 
     const mac = useIsMac();
+
+    const picked = useRef(false);
 
     const state = useEditorState({
         editor,
@@ -188,7 +190,8 @@ export function ScenarioToolbar({
                 aria-label={t('callout')}
                 disabled={off}
                 value={state?.callout ? state.calloutKind : ''}
-                onValueChange={(v) =>
+                onValueChange={(v) => {
+                    picked.current = true;
                     run((e) => {
                         const kind = v as CalloutKind | '';
 
@@ -209,8 +212,16 @@ export function ScenarioToolbar({
                                 tag: tCallouts(kind),
                             })
                             .run();
-                    })
-                }
+                    });
+                }}
+                // Radix hands focus back to the trigger; after a pick typing must go on in the cell
+                onCloseAutoFocus={(ev) => {
+                    if (!picked.current || !editor) return;
+
+                    picked.current = false;
+                    ev.preventDefault();
+                    editor.view.focus();
+                }}
                 allowNone
                 noneLabel={t('calloutPlaceholder')}
                 options={CALLOUT_KINDS.map((k) => ({
