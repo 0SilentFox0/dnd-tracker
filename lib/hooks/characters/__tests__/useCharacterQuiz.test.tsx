@@ -99,6 +99,16 @@ describe('useCharacterQuiz', () => {
         expect(result.current.steps.map((s) => s.id)).toEqual(['a', 'c']);
     });
 
+    it('lists the visible questions of the current step', () => {
+        const { result } = setup();
+
+        expect(result.current.questions.map((x) => x.id)).toEqual(['name']);
+
+        act(() => result.current.goTo('c'));
+
+        expect(result.current.questions.map((x) => x.id)).toEqual(['extra']);
+    });
+
     it('advanced mode adds steps', () => {
         const { result } = setup();
 

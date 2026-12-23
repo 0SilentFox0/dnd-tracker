@@ -10,6 +10,7 @@ import {
 import {
     missingRequired,
     stepProgress,
+    visibleQuestions,
     visibleScreens,
     visibleSteps,
 } from '@/lib/utils/characters/quiz/steps';
@@ -98,6 +99,11 @@ export function useCharacterQuiz<V>({
 
     const screen = screens[screenIndex];
 
+    const questions = useMemo(
+        () => (step ? visibleQuestions(step, ctx) : []),
+        [step, ctx]
+    );
+
     const goTo = useCallback(
         (id: string) => setPosition({ stepId: id, screenId: null }),
         []
@@ -154,6 +160,7 @@ export function useCharacterQuiz<V>({
         screens,
         screenIndex,
         screen,
+        questions,
         goTo,
         next,
         back,

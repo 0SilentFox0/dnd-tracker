@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildHeroPreview } from '../preview';
+import { buildDraftPreview, buildHeroPreview } from '../preview';
 
-import type { CharacterFormData } from '@/types/characters';
+import type { CharacterFormData, DraftInput } from '@/types/characters';
 
 const form = (over: Partial<CharacterFormData['basicInfo']> = {}, scores = {}) =>
     ({
@@ -71,5 +71,47 @@ describe('buildHeroPreview', () => {
         });
 
         expect(p.className).toBe('Rogue');
+    });
+});
+
+describe('buildDraftPreview', () => {
+    const draft = {
+        name: 'Ann',
+        race: 'Elf',
+        class: 'Mage',
+        background: 'Bio',
+        strength: 16,
+        dexterity: 14,
+        constitution: 10,
+        intelligence: 10,
+        wisdom: 8,
+        charisma: 10,
+    } as DraftInput;
+
+    it('maps the flat draft with className fallback and mods', () => {
+        const p = buildDraftPreview(draft, {});
+
+        expect(p).toMatchObject({ name: 'Ann', race: 'Elf', className: 'Mage' });
+        expect(p.scores).toHaveLength(6);
+
+        const by = Object.fromEntries(p.scores.map((s) => [s.key, s]));
+
+        expect(by.strength).toMatchObject({ value: 16, mod: 3 });
+        expect(by.wisdom).toMatchObject({ value: 8, mod: -1 });
+        expect(buildDraftPreview(draft, { className: 'Wizard' }).className).toBe(
+            'Wizard'
+        );
+    });
+
+    it('lets display values override name and scores', () => {
+        const p = buildDraftPreview(draft, {
+            display: { name: 'Zed', strength: 18 },
+        });
+
+        expect(p.name).toBe('Zed');
+        expect(p.scores.find((s) => s.key === 'strength')).toMatchObject({
+            value: 18,
+            mod: 4,
+        });
     });
 });
