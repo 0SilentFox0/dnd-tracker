@@ -26,12 +26,14 @@ export function PagePropertiesDialog({
     legend,
     onLegend,
     onClose,
+    open = true,
 }: {
     campaignId: string;
     page: ScenarioPage;
     legend: LegendEntry[];
     onLegend: (legend: LegendEntry[]) => void;
     onClose: () => void;
+    open?: boolean;
 }) {
     const tf = useTranslations('common.form');
 
@@ -111,7 +113,7 @@ export function PagePropertiesDialog({
     return (
         <FormDialog
             dialog={{
-                open: true,
+                open,
                 onOpenChange: (o) => !o && onClose(),
                 title: t('title'),
             }}

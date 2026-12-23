@@ -10,7 +10,8 @@ import { ImageZoomDialog } from '@/components/common/entity/ImageZoomDialog';
 import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
 import { FileDropZone } from '@/components/common/fields/FileDropZone';
 import { HudButton, HudIconButton } from '@/components/hud';
-import { useOptionalNotify } from '@/lib/hooks/common';
+import { Presence } from '@/components/ui/presence';
+import { useLastDefined, useOptionalNotify } from '@/lib/hooks/common';
 
 export function RichPageGallery({
     urls,
@@ -36,6 +37,8 @@ export function RichPageGallery({
     }, [urls]);
 
     const [zoomed, setZoomed] = useState<number | null>(null);
+
+    const shownZoomed = useLastDefined(zoomed);
 
     const editable = Boolean(onChange && image);
 
@@ -89,27 +92,38 @@ export function RichPageGallery({
                         </li>
                     ))}
                     {onChange && image ? (
-                        <li className="h-28" title={full ? t('limit', { max }) : t('hint')}>
+                        <li
+                            className="h-28"
+                            title={full ? t('limit', { max }) : t('hint')}
+                        >
                             <FileDropZone
                                 compact
                                 accept="image/jpeg,image/png,image/webp"
                                 label={t('drop')}
-                                state={{ disabled: full, busy: image.uploading }}
+                                state={{
+                                    disabled: full,
+                                    busy: image.uploading,
+                                }}
                                 onFile={(f) => void add(f)}
                             />
                         </li>
                     ) : null}
                 </ul>
             ) : null}
-            {zoomed !== null && urls[zoomed] ? (
-                <ImageZoomDialog
-                    open
-                    shape="square"
-                    src={urls[zoomed]}
-                    name={t('alt', { index: zoomed + 1 })}
-                    onOpenChange={() => setZoomed(null)}
-                />
-            ) : null}
+            <Presence show={zoomed !== null && !!urls[zoomed]}>
+                {(open) =>
+                    shownZoomed != null &&
+                    urls[shownZoomed] && (
+                        <ImageZoomDialog
+                            open={open}
+                            shape="square"
+                            src={urls[shownZoomed]}
+                            name={t('alt', { index: shownZoomed + 1 })}
+                            onOpenChange={() => setZoomed(null)}
+                        />
+                    )
+                }
+            </Presence>
         </section>
     );
 }

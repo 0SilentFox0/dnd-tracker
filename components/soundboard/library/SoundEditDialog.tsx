@@ -9,20 +9,23 @@ import { SoundIconPicker } from './SoundIconPicker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Presence } from '@/components/ui/presence';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { Slider } from '@/components/ui/slider';
 import { SOUND_NAME_MAX } from '@/lib/constants/soundboard';
-import { useConfirm } from '@/lib/hooks/common';
+import { useConfirm, useLastDefined } from '@/lib/hooks/common';
 import { useLibraryMutations } from '@/lib/hooks/soundboard';
 import type { LibrarySound, SoundPreset } from '@/types/soundboard';
 
 const DEFAULT_COLOR = '#c8a24a';
 
 function EditForm({
+    open,
     sound,
     presets,
     onClose,
 }: {
+    open: boolean;
     sound: LibrarySound;
     presets: SoundPreset[];
     onClose: () => void;
@@ -80,8 +83,8 @@ function EditForm({
     return (
         <ResponsiveDialog
             hud
-            open
-            onOpenChange={(open) => !open && onClose()}
+            open={open}
+            onOpenChange={(o) => !o && onClose()}
             title={t('edit.title')}
             description={label}
             footer={
@@ -154,14 +157,21 @@ export function SoundEditDialog({
     presets: SoundPreset[];
     onClose: () => void;
 }) {
-    if (!sound) return null;
+    const shown = useLastDefined(sound);
 
     return (
-        <EditForm
-            key={sound.id}
-            sound={sound}
-            presets={presets}
-            onClose={onClose}
-        />
+        <Presence show={!!sound}>
+            {(open) =>
+                shown && (
+                    <EditForm
+                        key={shown.id}
+                        open={open}
+                        sound={shown}
+                        presets={presets}
+                        onClose={onClose}
+                    />
+                )
+            }
+        </Presence>
     );
 }

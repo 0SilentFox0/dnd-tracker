@@ -18,12 +18,14 @@ interface Props {
     campaignId: string;
     target: Extract<AcquaintanceDialogTarget, { mode: 'create' }>;
     onInsert: (mention: { id: string; label: string }) => void;
+    open?: boolean;
     onClose: () => void;
 }
 
 export function AcquaintanceCreateBody({
     campaignId,
     target,
+    open = true,
     onInsert,
     onClose,
 }: Props) {
@@ -62,8 +64,8 @@ export function AcquaintanceCreateBody({
     return (
         <ResponsiveDialog
             hud
-            open
-            onOpenChange={(open) => !open && onClose()}
+            open={open}
+            onOpenChange={(o) => !o && onClose()}
             title={t('title')}
             footer={
                 <>

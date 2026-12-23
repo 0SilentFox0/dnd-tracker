@@ -28,6 +28,7 @@ import { Button } from '@/components/ui/button';
 import { Presence } from '@/components/ui/presence';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { useInventory } from '@/lib/hooks/characters';
+import { useLastDefined } from '@/lib/hooks/common';
 import { useSeenOnOpen } from '@/lib/hooks/notifications';
 import { useCampaignSystem, useCurrency } from '@/lib/hooks/systems';
 import type { SpecialItem } from '@/types/inventory';
@@ -59,6 +60,12 @@ export function InventoryTab({ inBattle = false }: { inBattle?: boolean }) {
     const [editing, setEditing] = useState<SpecialItem | 'new' | null>(null);
 
     const [money, setMoney] = useState<MoneyMode | null>(null);
+
+    const shownTransfer = useLastDefined(transfer);
+
+    const shownEditing = useLastDefined(editing);
+
+    const shownMoney = useLastDefined(money);
 
     const [grantOpen, setGrantOpen] = useState(false);
 
@@ -196,30 +203,43 @@ export function InventoryTab({ inBattle = false }: { inBattle?: boolean }) {
                     <GrantArtifactDialog open={o} onOpenChange={setGrantOpen} />
                 )}
             </Presence>
-            {editing && (
-                <ItemDialog
-                    item={editing === 'new' ? null : editing}
-                    open
-                    onOpenChange={(o) => !o && setEditing(null)}
-                />
-            )}
-            {money && inv.purse && (
-                <MoneyDialog
-                    mode={money}
-                    purse={inv.purse}
-                    currency={currency}
-                    open
-                    onOpenChange={(o) => !o && setMoney(null)}
-                />
-            )}
-            {transfer && (
-                <TransferArtifactDialog
-                    artifact={transfer.artifact}
-                    source={transfer.source}
-                    open
-                    onOpenChange={(o) => !o && setTransfer(null)}
-                />
-            )}
+            <Presence show={!!editing}>
+                {(o) =>
+                    shownEditing && (
+                        <ItemDialog
+                            item={shownEditing === 'new' ? null : shownEditing}
+                            open={o}
+                            onOpenChange={(v) => !v && setEditing(null)}
+                        />
+                    )
+                }
+            </Presence>
+            <Presence show={!!money && !!inv.purse}>
+                {(o) =>
+                    shownMoney &&
+                    inv.purse && (
+                        <MoneyDialog
+                            mode={shownMoney}
+                            purse={inv.purse}
+                            currency={currency}
+                            open={o}
+                            onOpenChange={(v) => !v && setMoney(null)}
+                        />
+                    )
+                }
+            </Presence>
+            <Presence show={!!transfer}>
+                {(o) =>
+                    shownTransfer && (
+                        <TransferArtifactDialog
+                            artifact={shownTransfer.artifact}
+                            source={shownTransfer.source}
+                            open={o}
+                            onOpenChange={(v) => !v && setTransfer(null)}
+                        />
+                    )
+                }
+            </Presence>
         </div>
     );
 }

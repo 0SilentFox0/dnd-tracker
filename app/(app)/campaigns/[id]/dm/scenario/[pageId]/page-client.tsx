@@ -16,6 +16,7 @@ import { VersionsDialog } from '@/components/scenario/editor/dialogs/VersionsDia
 import { ScenarioPageActions } from '@/components/scenario/page/ScenarioPageActions';
 import { ScenarioPageContent } from '@/components/scenario/page/ScenarioPageContent';
 import { ScenarioShowDock } from '@/components/scenario/play/ScenarioShowDock';
+import { Presence } from '@/components/ui/presence';
 import { useMediaQuery } from '@/lib/hooks/common';
 import {
     useGenerateScenarioSummary,
@@ -249,28 +250,33 @@ function ScenarioPageBody({
                     play={play}
                 />
             )}
-            {ai.isOpen && (
-                <ScenarioAiPanel
-                    campaignId={campaignId}
-                    mode={ai.mode}
-                    page={page}
-                    focus={{ value: ai.focus, onClear: ai.clearFocus }}
-                    proposals={{
-                        data: ai.proposals,
-                        showPending: ai.pendingShown,
-                    }}
-                    onClose={ai.close}
-                />
-            )}
-            {versionsOpen && !edit.base && (
-                <VersionsDialog
-                    campaignId={campaignId}
-                    pageId={page.id}
-                    open
-                    onOpenChange={setVersionsOpen}
-                    onRestored={() => {}}
-                />
-            )}
+            <Presence show={ai.isOpen}>
+                {(o) => (
+                    <ScenarioAiPanel
+                        open={o}
+                        campaignId={campaignId}
+                        mode={ai.mode}
+                        page={page}
+                        focus={{ value: ai.focus, onClear: ai.clearFocus }}
+                        proposals={{
+                            data: ai.proposals,
+                            showPending: ai.pendingShown,
+                        }}
+                        onClose={ai.close}
+                    />
+                )}
+            </Presence>
+            <Presence show={versionsOpen && !edit.base}>
+                {(open) => (
+                    <VersionsDialog
+                        campaignId={campaignId}
+                        pageId={page.id}
+                        open={open}
+                        onOpenChange={setVersionsOpen}
+                        onRestored={() => {}}
+                    />
+                )}
+            </Presence>
         </ScenarioBook>
     );
 }

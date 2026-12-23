@@ -6,7 +6,9 @@ import { useTranslations } from 'next-intl';
 import { PathRowCard } from './PathRowCard';
 
 import { Disclosure } from '@/components/ui/disclosure';
+import { Presence } from '@/components/ui/presence';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
+import { useLastDefined } from '@/lib/hooks/common';
 import {
     chosenSubclassId,
     splitPathRows,
@@ -35,6 +37,8 @@ export function CharacterPath({
     const chosen = chosenSubclassId(progression);
 
     const [detail, setDetail] = useState<ProgressionItem | null>(null);
+
+    const shownDetail = useLastDefined(detail);
 
     const card = (row: ProgressionRow) => (
         <PathRowCard
@@ -65,18 +69,22 @@ export function CharacterPath({
             {focus.map(card)}
             {group(reached, t('reached', { count: reached.length }))}
             {group(future, t('upcoming', { count: future.length }))}
-            {detail ? (
-                <ResponsiveDialog
-                    hud
-                    open
-                    onOpenChange={(o) => !o && setDetail(null)}
-                    title={detail.name}
-                >
-                    <p className="text-base whitespace-pre-line text-hud-ink">
-                        {detail.description}
-                    </p>
-                </ResponsiveDialog>
-            ) : null}
+            <Presence show={!!detail}>
+                {(open) =>
+                    shownDetail && (
+                        <ResponsiveDialog
+                            hud
+                            open={open}
+                            onOpenChange={(o) => !o && setDetail(null)}
+                            title={shownDetail.name}
+                        >
+                            <p className="text-base whitespace-pre-line text-hud-ink">
+                                {shownDetail.description}
+                            </p>
+                        </ResponsiveDialog>
+                    )
+                }
+            </Presence>
         </div>
     );
 }

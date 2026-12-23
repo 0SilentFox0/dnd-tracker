@@ -26,6 +26,7 @@ interface Props {
     campaignId: string;
     target: Extract<AcquaintanceDialogTarget, { mode: 'edit' }>;
     sections: Section[];
+    open?: boolean;
     onClose: () => void;
 }
 
@@ -33,6 +34,7 @@ export function AcquaintanceEditBody({
     campaignId,
     target,
     sections,
+    open = true,
     onClose,
 }: Props) {
     const t = useTranslations('scenario.acquaintance');
@@ -86,8 +88,8 @@ export function AcquaintanceEditBody({
     return (
         <ResponsiveDialog
             hud
-            open
-            onOpenChange={(open) => !open && onClose()}
+            open={open}
+            onOpenChange={(o) => !o && onClose()}
             title={t('title')}
             footer={
                 <>

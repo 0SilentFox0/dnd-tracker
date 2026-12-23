@@ -12,6 +12,7 @@ interface Props {
     target: AcquaintanceDialogTarget;
     sections: Section[];
     onInsert: (mention: { id: string; label: string }) => void;
+    open?: boolean;
     onClose: () => void;
 }
 

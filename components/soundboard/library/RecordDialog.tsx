@@ -9,6 +9,7 @@ import { SoundIconPicker } from './SoundIconPicker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Presence } from '@/components/ui/presence';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { MAX_SOUND_SECONDS, SOUND_NAME_MAX } from '@/lib/constants/soundboard';
 import { useNotify } from '@/lib/hooks/common';
@@ -17,7 +18,7 @@ import { translateIssue } from '@/lib/i18n/translate-issue';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { decodeDurationMs } from '@/lib/utils/soundboard/decode-duration';
 
-function RecordForm({ onClose }: { onClose: () => void }) {
+function RecordForm({ open, onClose }: { open: boolean; onClose: () => void }) {
     const t = useTranslations('soundboard');
 
     const tr = useTranslator();
@@ -85,8 +86,8 @@ function RecordForm({ onClose }: { onClose: () => void }) {
     return (
         <ResponsiveDialog
             hud
-            open
-            onOpenChange={(open) => !open && onClose()}
+            open={open}
+            onOpenChange={(o) => !o && onClose()}
             title={t('record.title')}
             description={t('record.hint', { seconds: MAX_SOUND_SECONDS })}
             footer={
@@ -163,5 +164,9 @@ export function RecordDialog({
     open: boolean;
     onClose: () => void;
 }) {
-    return open ? <RecordForm onClose={onClose} /> : null;
+    return (
+        <Presence show={open}>
+            {(o) => <RecordForm open={o} onClose={onClose} />}
+        </Presence>
+    );
 }

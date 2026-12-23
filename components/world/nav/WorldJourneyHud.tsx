@@ -15,6 +15,7 @@ import {
 
 import '@/components/hud/tool/hud-tool.css';
 import { HudButton } from '@/components/hud';
+import { Presence } from '@/components/ui/presence';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { MARKER_ICON } from '@/components/world/marker-icons';
 import { PlaceSearchBar } from '@/components/world/nav/PlaceSearchBar';
@@ -204,48 +205,52 @@ export function WorldJourneyHud({
                 </div>
             </div>
             <div className="world-journey-inline">{rows}</div>
-            {placesOpen && (
-                <ResponsiveDialog
-                    hud
-                    open
-                    onOpenChange={setPlacesOpen}
-                    title={t('journey.title')}
-                >
-                    <div className="world-journey-sheet">
-                        {rows}
-                        {markers.length === 0 && (
-                            <HudButton
-                                className="world-journey-place"
-                                onClick={() => {
-                                    setPlacesOpen(false);
-                                    actions.openTree();
+            <Presence show={placesOpen}>
+                {(open) => (
+                    <ResponsiveDialog
+                        hud
+                        open={open}
+                        onOpenChange={setPlacesOpen}
+                        title={t('journey.title')}
+                    >
+                        <div className="world-journey-sheet">
+                            {rows}
+                            {markers.length === 0 && (
+                                <HudButton
+                                    className="world-journey-place"
+                                    onClick={() => {
+                                        setPlacesOpen(false);
+                                        actions.openTree();
+                                    }}
+                                >
+                                    <MapIcon aria-hidden className="size-4" />
+                                    {t('tree.toggle')}
+                                </HudButton>
+                            )}
+                        </div>
+                    </ResponsiveDialog>
+                )}
+            </Presence>
+            <Presence show={searchOpen}>
+                {(open) => (
+                    <ResponsiveDialog
+                        hud
+                        open={open}
+                        onOpenChange={setSearchOpen}
+                        title={t('search.label')}
+                    >
+                        <div className="world-journey-search">
+                            <PlaceSearchBar
+                                markers={markers}
+                                onPick={(id) => {
+                                    setSearchOpen(false);
+                                    actions.pickMarker(id);
                                 }}
-                            >
-                                <MapIcon aria-hidden className="size-4" />
-                                {t('tree.toggle')}
-                            </HudButton>
-                        )}
-                    </div>
-                </ResponsiveDialog>
-            )}
-            {searchOpen && (
-                <ResponsiveDialog
-                    hud
-                    open
-                    onOpenChange={setSearchOpen}
-                    title={t('search.label')}
-                >
-                    <div className="world-journey-search">
-                        <PlaceSearchBar
-                            markers={markers}
-                            onPick={(id) => {
-                                setSearchOpen(false);
-                                actions.pickMarker(id);
-                            }}
-                        />
-                    </div>
-                </ResponsiveDialog>
-            )}
+                            />
+                        </div>
+                    </ResponsiveDialog>
+                )}
+            </Presence>
         </OrnatePanel>
     );
 }

@@ -160,9 +160,13 @@
 [data-slot='side-sheet'][data-state='open'] {
   animation: motion-sheet-in var(--motion-slow) var(--ease-out) backwards;
 }
-[data-slot='ai-panel'] {
-  --sheet-x: 32px;
+[data-slot='ai-panel'] { --sheet-x: 32px; }
+[data-slot='ai-panel'][data-state='open'] {
   animation: motion-sheet-in var(--motion-slow) var(--ease-out) backwards;
+}
+[data-slot='ai-panel'][data-state='closed'] {
+  animation: motion-sheet-out var(--motion-base) var(--ease-in-out) forwards;
+  pointer-events: none;
 }
 [data-slot='side-sheet'][data-state='closed'] {
   animation: motion-sheet-out var(--motion-base) var(--ease-in-out) forwards;

@@ -54,6 +54,7 @@ export { useImageSize } from './useImageSize';
 export { flipDelta, useIndicatorFlip } from './useIndicatorFlip';
 export { useInView } from './useInView';
 export { DESKTOP_QUERY, useIsCompact, useIsMobile } from './useIsMobile';
+export { useLastDefined } from './useLastDefined';
 export { useLeavingIds, whileLeaving } from './useLeavingIds';
 export { useLibraryList } from './useLibraryList';
 export { useMediaQuery } from './useMediaQuery';

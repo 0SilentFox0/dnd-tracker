@@ -16,7 +16,8 @@ import {
     HudPanel,
 } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
-import { useSearch } from '@/lib/hooks/common';
+import { Presence } from '@/components/ui/presence';
+import { useLastDefined, useSearch } from '@/lib/hooks/common';
 import { useQuestActions, useQuests } from '@/lib/hooks/quests';
 import { pickQuest } from '@/lib/utils/quests/pick-quest';
 import type { QuestView } from '@/types/quests';
@@ -50,9 +51,12 @@ function JournalBook({
         isDM && entry.create === '1' ? 'new' : null
     );
 
+    const shownEditing = useLastDefined(editing);
+
     const actions = useQuestActions(campaignId);
 
-    const actionError = actions.track.error ??
+    const actionError =
+        actions.track.error ??
         actions.setStatus.error ??
         actions.setObjectiveStatus.error;
 
@@ -202,13 +206,22 @@ function JournalBook({
                 </HudPanel>
             )}
             <p className="text-xs text-hud-muted">{t('help')}</p>
-            {editing && (
-                <QuestEditor
-                    campaignId={campaignId}
-                    quest={editing === 'new' ? undefined : editing}
-                    onClose={() => setEditing(null)}
-                />
-            )}
+            <Presence show={!!editing}>
+                {(open) =>
+                    shownEditing && (
+                        <QuestEditor
+                            campaignId={campaignId}
+                            quest={
+                                shownEditing === 'new'
+                                    ? undefined
+                                    : shownEditing
+                            }
+                            open={open}
+                            onClose={() => setEditing(null)}
+                        />
+                    )
+                }
+            </Presence>
         </>
     );
 }

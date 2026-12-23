@@ -19,6 +19,8 @@ import { useProfile } from '../ProfileContext';
 import { ChargesList } from '../rest/ChargesList';
 
 import { systemUiOf } from '@/components/systems';
+import { Presence } from '@/components/ui/presence';
+import { useLastDefined } from '@/lib/hooks/common';
 import { useCampaignSystem } from '@/lib/hooks/systems';
 import { classSectionOpen } from '@/lib/utils/characters/classes/path';
 
@@ -40,6 +42,8 @@ export function SkillsTab({
     const ui = systemUiOf(system.key, system.modules);
 
     const [choices, setChoices] = useState<{ startAt?: string } | null>(null);
+
+    const shownChoices = useLastDefined(choices);
 
     const [addingClass, setAddingClass] = useState(false);
 
@@ -89,24 +93,32 @@ export function SkillsTab({
                     />
                 </ClassSection>
             ))}
-            {classLevelUp && addingClass ? (
-                <ClassLevelUpDialog
-                    open
-                    onOpenChange={setAddingClass}
-                    startNew
-                    {...classLevelUp}
-                />
-            ) : null}
-            {choices ? (
-                <ChoicesDialog
-                    open
-                    onOpenChange={(o) => !o && setChoices(null)}
-                    campaignId={campaignId}
-                    characterId={characterId}
-                    startAt={choices.startAt}
-                    canCreateBackground={sheet.viewer.isDM}
-                />
-            ) : null}
+            <Presence show={!!classLevelUp && addingClass}>
+                {(open) =>
+                    classLevelUp && (
+                        <ClassLevelUpDialog
+                            open={open}
+                            onOpenChange={setAddingClass}
+                            startNew
+                            {...classLevelUp}
+                        />
+                    )
+                }
+            </Presence>
+            <Presence show={!!choices}>
+                {(open) =>
+                    shownChoices && (
+                        <ChoicesDialog
+                            open={open}
+                            onOpenChange={(o) => !o && setChoices(null)}
+                            campaignId={campaignId}
+                            characterId={characterId}
+                            startAt={shownChoices.startAt}
+                            canCreateBackground={sheet.viewer.isDM}
+                        />
+                    )
+                }
+            </Presence>
             <FeatsBlock />
             <RacePassive />
             <SheetEffectsList />

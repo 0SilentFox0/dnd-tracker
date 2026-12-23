@@ -31,7 +31,13 @@ import {
     type TocControl,
     tocItems,
 } from '@/components/scenario/book/ScenarioToc';
-import { useConfirm, useCssVarHeight, useToasts } from '@/lib/hooks/common';
+import { Presence } from '@/components/ui/presence';
+import {
+    useConfirm,
+    useCssVarHeight,
+    useLastDefined,
+    useToasts,
+} from '@/lib/hooks/common';
 import {
     useAutoMentionIndex,
     useMentionSearch,
@@ -107,6 +113,8 @@ export function ScenarioEditor({
 
     const [acquaintance, setAcquaintance] =
         useState<AcquaintanceSession | null>(null);
+
+    const shownAcquaintance = useLastDefined(acquaintance);
 
     const isHero = page.kind === 'hero';
 
@@ -308,30 +316,40 @@ export function ScenarioEditor({
                     </HudButton>
                 </main>
             </ScenarioLayout>
-            {acquaintance && (
-                <AcquaintanceDialog
-                    campaignId={campaignId}
-                    target={acquaintance.target}
-                    sections={draft.content.sections.map(({ id, title }) => ({
-                        id,
-                        title,
-                    }))}
-                    onInsert={insertAcquaintance}
-                    onClose={() => setAcquaintance(null)}
-                />
-            )}
+            <Presence show={!!acquaintance}>
+                {(open) =>
+                    shownAcquaintance && (
+                        <AcquaintanceDialog
+                            campaignId={campaignId}
+                            target={shownAcquaintance.target}
+                            sections={draft.content.sections.map(
+                                ({ id, title }) => ({
+                                    id,
+                                    title,
+                                })
+                            )}
+                            open={open}
+                            onInsert={insertAcquaintance}
+                            onClose={() => setAcquaintance(null)}
+                        />
+                    )
+                }
+            </Presence>
             <ToastHost toasts={toasts.toasts} onDismiss={toasts.dismiss} />
-            {propsOpen && (
-                <PagePropertiesDialog
-                    campaignId={campaignId}
-                    page={live}
-                    legend={draft.content.legend}
-                    onLegend={(legend) =>
-                        draft.setContent((c) => ({ ...c, legend }))
-                    }
-                    onClose={() => setPropsOpen(false)}
-                />
-            )}
+            <Presence show={propsOpen}>
+                {(o) => (
+                    <PagePropertiesDialog
+                        open={o}
+                        campaignId={campaignId}
+                        page={live}
+                        legend={draft.content.legend}
+                        onLegend={(legend) =>
+                            draft.setContent((c) => ({ ...c, legend }))
+                        }
+                        onClose={() => setPropsOpen(false)}
+                    />
+                )}
+            </Presence>
         </>
     );
 }
