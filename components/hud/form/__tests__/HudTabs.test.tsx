@@ -9,6 +9,7 @@ import {
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { stubStripLayout } from '@/components/hud/__tests__/strip-layout';
 import { type HudTab, HudTabs } from '@/components/hud/form';
 import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
 
@@ -204,6 +205,56 @@ describe('HudTabs', () => {
         expect(screen.queryByLabelText('поле Б')).toBeNull();
         fireEvent.mouseDown(screen.getByRole('tab', { name: /Другий/ }));
         expect(screen.getByLabelText('поле Б')).toBeTruthy();
+    });
+});
+
+describe('HudTabs sheet strip', () => {
+    const Sheet = () => {
+        const [v, setV] = useState<'a' | 'b'>('b');
+
+        return (
+            <HudTabs
+                value={v}
+                onValueChange={setV}
+                styles={{ variant: 'sheet' }}
+                tabs={[
+                    { id: 'a', label: 'Перший', content: 'А' },
+                    { id: 'b', label: 'Другий', content: 'Б' },
+                ]}
+            />
+        );
+    };
+
+    afterEach(() => vi.restoreAllMocks());
+
+    it('opening leaves the page where it is, a later switch shows the strip', () => {
+        const page = vi
+            .spyOn(Element.prototype, 'scrollIntoView')
+            .mockReturnValue(undefined);
+
+        render(<Sheet />);
+
+        expect(page).not.toHaveBeenCalled();
+
+        fireEvent.mouseDown(screen.getByRole('tab', { name: 'Перший' }));
+
+        expect(page).toHaveBeenCalledTimes(1);
+    });
+
+    it('opening on a far tab scrolls the strip to it', () => {
+        stubStripLayout((el) => el.dataset.tab === 'b');
+
+        const strip = vi
+            .spyOn(Element.prototype, 'scrollTo')
+            .mockReturnValue(undefined);
+
+        render(<Sheet />);
+
+        expect(strip).toHaveBeenCalledExactlyOnceWith({
+            left: 324,
+            behavior: 'smooth',
+        });
+        expect(strip.mock.contexts[0]).toBe(screen.getByRole('tablist'));
     });
 });
 

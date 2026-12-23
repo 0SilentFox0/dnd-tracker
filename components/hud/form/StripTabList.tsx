@@ -1,9 +1,10 @@
 'use client';
 
-import type { ReactNode, RefObject } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 
 import { TabMarks } from './TabMarks';
 
+import { revealInStrip } from '@/components/hud/reveal-in-strip';
 import { TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 
@@ -20,21 +21,30 @@ interface StripTabItem {
 }
 
 export function StripTabList({
-    listRef,
     tabs,
+    value,
     line,
     triggerClass,
     invalidLabel,
 }: {
-    listRef: RefObject<HTMLDivElement | null>;
     tabs: StripTabItem[];
+    value: string;
     line: boolean;
     triggerClass?: string;
     invalidLabel: string;
 }) {
+    const list = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        revealInStrip(
+            list.current,
+            list.current?.querySelector<HTMLElement>('[data-state="active"]')
+        );
+    }, [value]);
+
     return (
         <TabsList
-            ref={listRef}
+            ref={list}
             className={cn(
                 'hud-scroll-x flex h-auto w-full justify-start overflow-x-auto rounded-none bg-transparent',
                 line

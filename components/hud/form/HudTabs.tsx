@@ -10,7 +10,6 @@ import { StripTabList } from './StripTabList';
 
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import {
-    useActiveTabInView,
     useMediaQuery,
     useSmoothHeight,
     useSwipeTabs,
@@ -88,8 +87,6 @@ export function HudTabs<T extends string>({
 
     const panels = useRef<HTMLDivElement>(null);
 
-    const list = useActiveTabInView(value);
-
     useSmoothHeight(panels, sheet ? value : '');
 
     const swipe = useSwipeTabs(order, value, (id) => onValueChange(id as T));
@@ -143,8 +140,8 @@ export function HudTabs<T extends string>({
                         />
                     ) : (
                         <StripTabList
-                            listRef={list}
                             tabs={shown}
+                            value={value}
                             line={line}
                             triggerClass={styles.trigger}
                             invalidLabel={invalidLabel}
