@@ -10,6 +10,16 @@ export const keyOf = (i: { scope: string; key: string }) =>
 export const sourceChanged = () =>
     new ContentError(API_ERRORS.SOURCE_CHANGED, 409);
 
+export const applyAll = (items: SyncItem[]): SourceSyncApplyInput => ({
+    apply: items.map(({ scope, key, sourceHash, status }) => ({
+        scope,
+        key,
+        sourceHash,
+        status,
+    })),
+    ignore: [],
+});
+
 export function sourceSelection(
     all: Map<string, SyncItem>,
     body: SourceSyncApplyInput

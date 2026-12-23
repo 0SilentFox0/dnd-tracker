@@ -189,6 +189,15 @@ describe('reasons for confirmation in auto', () => {
         ).toEqual(['new-link']);
     });
 
+    it('links the action compared itself replace the comparison with the input', () => {
+        expect(notice({}, { newLinks: [LINK, LINK] })).toEqual({
+            reasons: ['new-link'],
+            links: [LINK],
+            linkCount: 1,
+        });
+        expect(notice({ avatar: LINK }, { newLinks: [] }).reasons).toEqual([]);
+    });
+
     it('a destructive effect and a new link are both named', () => {
         expect(
             notice(

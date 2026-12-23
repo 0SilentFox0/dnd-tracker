@@ -26,13 +26,16 @@ function resolve(address: string): URL | null {
     return URL.canParse(address, SITE) ? new URL(address, SITE) : null;
 }
 
-const isExternal = (url: URL | null): url is URL =>
-    !!url && WEB_PROTOCOLS.has(url.protocol) && url.origin !== SITE;
-
 function hrefOf({ href }: URL): string {
     const youtubeId = parseYoutubeId(href);
 
     return youtubeId ? youtubeWatchUrl(youtubeId) : href;
+}
+
+function externalHref(url: URL | null): string | null {
+    return url && WEB_PROTOCOLS.has(url.protocol) && url.origin !== SITE
+        ? hrefOf(url)
+        : null;
 }
 
 function linkOf(match: string): string {
@@ -47,7 +50,13 @@ function linkOf(match: string): string {
     return url ? hrefOf(url) : address;
 }
 
-function parsedJson(text: string): unknown {
+// a field trims its value, and an import also drops a leading apostrophe
+const fieldText = (raw: string) => raw.trim().replace(/^'+/, '').trim();
+
+/** An import takes nested data as JSON text, where `\u0068ttps` is an address too. */
+function parsedJson(raw: string): unknown {
+    const text = fieldText(raw);
+
     if (!/^[[{]/.test(text)) return null;
 
     try {
@@ -59,26 +68,38 @@ function parsedJson(text: string): unknown {
 
 /** The text read as one address, exactly as a URL field uses it, then every address inside it. */
 function linksOfText(raw: string): string[] {
-    // a field trims its value, and an import also drops a leading apostrophe
-    const text = raw.trim().replace(/^'+/, '').trim();
+    const text = fieldText(raw);
 
     const whole = resolve(text);
 
-    if (isExternal(whole) && !/\s/.test(text)) return [hrefOf(whole)];
+    const opened = externalHref(whole);
 
-    const nested = isExternal(whole)
-        ? [whole]
-        : [...(whole?.searchParams.values() ?? [])]
-              .map((value) => resolve(value.trim()))
-              .filter(isExternal);
+    if (opened && !/\s/.test(text)) return [opened];
+
+    const nested = opened
+        ? [opened]
+        : Array.from(whole?.searchParams.values() ?? [], (value) =>
+              externalHref(resolve(value.trim()))
+          );
 
     return [
-        ...nested.map(hrefOf),
+        ...nested.filter((link) => link !== null),
         ...Array.from(raw.matchAll(ADDRESS), ([match]) => linkOf(match)),
         ...Array.from(raw.matchAll(ENCODED_ADDRESS), ([match]) =>
             linkOf(match.replace(ENCODED_DELIMITER, decodeURIComponent))
         ),
     ];
+}
+
+/** Links of `after` that `before` does not hold. */
+export function addedLinks(before: unknown, after: unknown): string[] {
+    const links = externalLinks(after);
+
+    if (!links.size) return [];
+
+    const saved = externalLinks(before);
+
+    return [...links].filter((link) => !saved.has(link));
 }
 
 /** Every address outside the project storage found in the strings and keys of a JSON value, normalized for comparison. */
@@ -94,8 +115,7 @@ export function externalLinks(value: unknown): Set<string> {
             for (const link of linksOfText(item))
                 if (!isHostedOnProjectStorage(link)) links.add(link);
 
-            // an import takes nested data as JSON text, where `\u0068ttps` is an address too
-            queue.push(parsedJson(item.trim().replace(/^'+/, '').trim()));
+            queue.push(parsedJson(item));
         } else if (Array.isArray(item))
             for (const entry of item) queue.push(entry);
         else if (item && typeof item === 'object')

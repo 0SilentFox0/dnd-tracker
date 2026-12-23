@@ -5,6 +5,7 @@ import {
     classifyLayered,
     type LayeredEntry,
 } from '@/lib/server/templates/sync/layered';
+import { layeredSides } from '@/lib/server/templates/sync/layered-apply';
 import { emptyState } from '@/lib/server/templates/sync/state';
 
 const table = (key: string) => BUNDLE_TABLES.find((t) => t.key === key)!;
@@ -36,5 +37,42 @@ describe('classifyLayered requires', () => {
             { scope: 'units', key: 'u1', name: 'U' },
         ]);
         expect(items.find((i) => i.key === 'u1')!.requires).toEqual([]);
+    });
+});
+
+describe('layeredSides', () => {
+    const row = (name: string) => ({ id: 'u1', name });
+
+    const entry = (part: Partial<LayeredEntry>): LayeredEntry => ({
+        t: table('units'),
+        key: 'u1',
+        source: row('New'),
+        hidden: false,
+        ...part,
+    });
+
+    it('an untouched row is held through the base release', () => {
+        expect(
+            layeredSides(entry({ baseline: row('Old') }), 'updated')
+        ).toEqual({ before: null, after: row('New'), held: row('Old') });
+    });
+
+    it('an own row wins over the base one', () => {
+        const override = { localId: 'l', row: row('Mine'), sourceHash: null };
+
+        expect(
+            layeredSides(entry({ baseline: row('Old'), override }), 'conflict')
+        ).toEqual({
+            before: row('Mine'),
+            after: row('New'),
+            held: row('Mine'),
+        });
+    });
+
+    it('a hidden or a new row is not held', () => {
+        const hidden = entry({ baseline: row('Old'), hidden: true });
+
+        expect(layeredSides(hidden, 'deletedLocally').held).toBeNull();
+        expect(layeredSides(entry({}), 'new').held).toBeNull();
     });
 });

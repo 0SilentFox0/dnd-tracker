@@ -2,7 +2,9 @@ import 'server-only';
 import { prisma } from '@/lib/db';
 import { CONTENT_OPERATIONS } from '@/lib/server/content/operations';
 import { previewSourceSelection } from '@/lib/server/templates/sync/apply';
+import { addedLinks } from '@/lib/utils/ai/external-links';
 import type { Actor } from '@/lib/utils/api/actor';
+import { requestDigest } from '@/lib/utils/battle/store/stable-json';
 
 export type SourceSelection = {
     sourceId: string;
@@ -11,12 +13,34 @@ export type SourceSelection = {
         key: string;
         name: string;
         status: string;
+        sourceHash?: string | null;
         before: unknown;
         after: unknown;
+        /** What the campaign shows now, when `before` is not it */
+        held?: unknown;
     }>;
     autoAdded: unknown[];
     credits: { before: string | null; after: string | null };
 };
+
+/** Links the source rows bring; each row is compared with its own saved version. */
+export const sourceLinks = ({ items, credits }: SourceSelection): string[] => [
+    ...items.flatMap(({ before, held = before, after }) =>
+        addedLinks(held, after)
+    ),
+    ...addedLinks(credits.before, credits.after),
+];
+
+/** The same rows of the same source version, whatever order the database returned them in. */
+export const selectionDigest = ({ items, credits }: SourceSelection): string =>
+    requestDigest([
+        items
+            .map(({ scope, key, status, sourceHash }) =>
+                JSON.stringify([scope, key, status, sourceHash ?? null])
+            )
+            .sort(),
+        credits,
+    ]);
 
 export async function defaultSourcePreview(
     actor: Actor,
@@ -36,7 +60,9 @@ export async function defaultSourcePreview(
     return previewSourceSelection(
         prisma,
         actor.campaignId,
-        CONTENT_OPERATIONS['source.apply'].body.parse(input),
+        input === 'safe'
+            ? input
+            : CONTENT_OPERATIONS['source.apply'].body.parse(input),
         actor
     );
 }

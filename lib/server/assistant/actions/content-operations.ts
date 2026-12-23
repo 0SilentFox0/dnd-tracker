@@ -2,8 +2,10 @@ import type {
     ActionPreview,
     AssistantActionDef,
     AssistantCaller,
+    ConfirmationRule,
     EffectDescription,
     JsonValue,
+    PreparedPreview,
     TargetRef,
 } from '../types';
 import { withContentEffects } from './content-effects';
@@ -12,7 +14,12 @@ import { operationPreview } from './content-operation-preview';
 import { contentOperationState } from './content-preview';
 import { contentSnapshot, jsonContent, snapshotHash } from './content-snapshot';
 import { importedLinks } from './saved-links';
-import { defaultSourcePreview, type SourceSelection } from './source-preview';
+import {
+    defaultSourcePreview,
+    selectionDigest,
+    sourceLinks,
+    type SourceSelection,
+} from './source-preview';
 
 import 'server-only';
 import { ALL_REFERENCE_KINDS } from '@/lib/cache/tags';
@@ -285,7 +292,7 @@ async function prepareOperation(
     operation: Operation,
     caller: Caller,
     raw: unknown
-): Promise<ActionPreview> {
+): Promise<PreparedPreview> {
     const t = await getTranslator(caller.locale, 'assistant');
 
     const label = t(`operations.${operation.id}`);
@@ -333,18 +340,30 @@ async function prepareOperation(
         input: jsonContent(input),
     };
 
-    if (operation.id === 'source.apply')
-        preconditions.selection = jsonContent(
-            await applySourceDraft(ports, scope, input.body)
-        );
-    else if (operation.id === 'content.import')
+    let newLinks: string[] | undefined;
+
+    if (operation.id === 'source.apply') {
+        const selection = await applySourceDraft(ports, scope, input.body);
+
+        newLinks = sourceLinks(selection);
+        preconditions.selection = jsonContent({
+            ...selection,
+            items: selection.items.map(({ held: _held, ...item }) => item),
+        });
+    } else if (operation.id === 'source.apply-safe') {
+        const selection = await ports.sourcePreview(caller.actor, 'safe');
+
+        newLinks = sourceLinks(selection);
+        // a digest: a whole template update does not fit the intent
+        preconditions.selection = selectionDigest(selection);
+    } else if (operation.id === 'content.import')
         preconditions.report = jsonContent(
             await importDryRun(ports, scope, input.body)
         );
     else draft.effects = destructiveEffects(scope) ?? draft.effects;
 
-    if (operation.id !== 'source.apply' && operation.id !== 'content.import')
-        preconditions.selection = jsonContent(null);
+    if (operation.id !== 'content.import')
+        preconditions.selection ??= jsonContent(null);
 
     return {
         summary: label,
@@ -353,8 +372,19 @@ async function prepareOperation(
         warnings: draft.warnings,
         effects: draft.effects,
         preconditions,
+        newLinks,
     };
 }
+
+const confirmationOf = (operation: Operation): ConfirmationRule => {
+    if (operation.id === 'rules.update') return 'campaign-settings';
+
+    return operation.need.sessionOnly ||
+        operation.id === 'spell-groups.remove-all-spells' ||
+        moduleContentOperations()[operation.id]?.assistant?.confirm === 'always'
+        ? 'always'
+        : 'standard';
+};
 
 const writeAction = (
     base: ActionBase,
@@ -363,12 +393,7 @@ const writeAction = (
 ): AssistantActionDef => ({
     ...base,
     effect: 'write',
-    confirmation:
-        operation.need.sessionOnly ||
-        operation.id === 'spell-groups.remove-all-spells' ||
-        moduleContentOperations()[operation.id]?.assistant?.confirm === 'always'
-            ? 'always'
-            : 'standard',
+    confirmation: confirmationOf(operation),
     prepare: async (caller, raw) =>
         ports.guard(caller.actor.campaignId, async () => ({
             ...(await prepareOperation(ports, operation, caller, raw)),

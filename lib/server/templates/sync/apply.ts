@@ -20,7 +20,11 @@ import {
     previewLayeredSelection,
 } from '@/lib/server/templates/sync/layered-apply';
 import { isProfileScope, profileSides } from '@/lib/server/templates/sync/profiles';
-import { keyOf, sourceSelection } from '@/lib/server/templates/sync/selection';
+import {
+    applyAll,
+    keyOf,
+    sourceSelection,
+} from '@/lib/server/templates/sync/selection';
 import {
     type SyncContext,
     type SyncItem,
@@ -71,10 +75,21 @@ function previewSides(
     return { before, after };
 }
 
+const safeSelection = (all: Map<string, SyncItem>): SourceSyncApplyInput =>
+    applyAll(
+        [...all.values()].filter(
+            (i) =>
+                i.visible &&
+                !i.ignored &&
+                SYNC_DEFAULT_ON.has(i.status) &&
+                !needsBlockedDependency(i, all)
+        )
+    );
+
 export async function previewSourceSelection(
     db: SyncDb,
     campaignId: string,
-    body: SourceSyncApplyInput,
+    body: SourceSyncApplyInput | 'safe',
     access?: { userId: string }
 ) {
     const layer = await layerOf(db, campaignId);
@@ -90,7 +105,10 @@ export async function previewSourceSelection(
 
     const { ctx, all } = await loadClassified(db, campaignId, access);
 
-    const { items, ignored, autoAdded } = sourceSelection(all, body);
+    const { items, ignored, autoAdded } = sourceSelection(
+        all,
+        body === 'safe' ? safeSelection(all) : body
+    );
 
     const index = indexOf(ctx);
 
@@ -175,21 +193,5 @@ export async function applySafeSourceChanges(
 
     const { ctx, all } = await loadClassified(db, campaignId, access);
 
-    const safe = [...all.values()].filter(
-        (i) =>
-            i.visible &&
-            !i.ignored &&
-            SYNC_DEFAULT_ON.has(i.status) &&
-            !needsBlockedDependency(i, all)
-    );
-
-    return applySelection(db, ctx, all, {
-        apply: safe.map(({ scope, key, sourceHash, status }) => ({
-            scope,
-            key,
-            sourceHash,
-            status,
-        })),
-        ignore: [],
-    });
+    return applySelection(db, ctx, all, safeSelection(all));
 }

@@ -6,6 +6,7 @@ import { id, visible as visibleItems } from './helpers';
 import {
     applySafeSourceChanges,
     applySourceChanges,
+    previewSourceSelection,
 } from '@/lib/server/templates/sync/apply';
 import { classify } from '@/lib/server/templates/sync/classify';
 import { loadSyncContext } from '@/lib/server/templates/sync/context';
@@ -69,6 +70,24 @@ describe('applySafeSourceChanges', () => {
         expect(await applySafeSourceChanges(f.db, TGT)).toMatchObject({
             applied: 0,
         });
+    });
+
+    it('the preview shows exactly the rows the safe apply takes', async () => {
+        await prepare();
+
+        const { items } = await previewSourceSelection(f.db, TGT, 'safe');
+
+        expect(items.map((i) => [i.scope, i.status])).toEqual([
+            ['races', 'new'],
+            ['units', 'updated'],
+        ]);
+        expect(items[1]).toMatchObject({
+            before: { name: 'Archer' },
+            after: { name: 'Archer II' },
+        });
+        expect((await applySafeSourceChanges(f.db, TGT)).applied).toBe(
+            items.length
+        );
     });
 
     it('skips ignored items', async () => {

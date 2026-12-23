@@ -17,7 +17,10 @@ const kinds = Object.entries(CONTENT_RESOURCES).flatMap(([kind, resource]) =>
 
 /** A new write action fails this test until its rule is chosen here: `standard` runs at once in `auto`. */
 const DECLARED: Record<ConfirmationRule, string[]> = {
-    'campaign-settings': ids('campaign', 'settings instructions.set'),
+    'campaign-settings': [
+        ...ids('campaign', 'settings instructions.set'),
+        'rules.update',
+    ],
     'new-campaign': ids('campaign', 'create clone template.save'),
     always: [
         ...kinds.flatMap(({ kind, bulk }) =>
@@ -43,7 +46,6 @@ const DECLARED: Record<ConfirmationRule, string[]> = {
     ],
     standard: [
         ...kinds.flatMap(({ kind }) => ids(`content.${kind}`, 'create update')),
-        'rules.update',
         'source.apply',
         'source.apply-safe',
         'spells.remove-from-group',

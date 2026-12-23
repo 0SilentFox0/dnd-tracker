@@ -29,7 +29,11 @@ import {
     danglingWarnings,
     type RefChecker,
 } from '@/lib/server/templates/sync/ref-checker';
-import { keyOf, sourceSelection } from '@/lib/server/templates/sync/selection';
+import {
+    applyAll,
+    keyOf,
+    sourceSelection,
+} from '@/lib/server/templates/sync/selection';
 import {
     cloneState,
     emptyState,
@@ -56,16 +60,26 @@ async function load(
     };
 }
 
+/** `before` is the campaign's own row; `held` is what it shows now, the pinned base row included. */
+export const layeredSides = (
+    e: LayeredEntry | undefined,
+    status: SyncItem['status']
+) => ({
+    before: e?.override?.row ?? null,
+    after: status === 'deletedInSource' ? null : (e?.source ?? null),
+    held: e?.hidden ? null : (e?.override?.row ?? e?.baseline ?? null),
+});
+
 export async function previewLayeredSelection(
     db: LayeredDb,
     campaignId: string,
     layer: LayerRef,
-    body: SourceSyncApplyInput,
+    body: SourceSyncApplyInput | 'safe',
     access?: { userId: string }
 ) {
     const { ctx, all } = await load(db, campaignId, layer, access);
 
-    const { items, ignored } = sourceSelection(all, body);
+    const { items, ignored } = sourceSelection(all, selectedRefs(all, body));
 
     const entries = new Map(ctx.entries.map((e) => [`${e.t.key}:${e.key}`, e]));
 
@@ -73,11 +87,7 @@ export async function previewLayeredSelection(
         sourceId: ctx.source.id,
         items: items.map((i) => ({
             ...i,
-            before: entries.get(keyOf(i))?.override?.row ?? null,
-            after:
-                i.status === 'deletedInSource'
-                    ? null
-                    : (entries.get(keyOf(i))?.source ?? null),
+            ...layeredSides(entries.get(keyOf(i)), i.status),
         })),
         ignored,
         autoAdded: [],
@@ -93,6 +103,18 @@ export const withoutProfileScopes = (
     ignore: body.ignore.filter((r) => !isProfileScope(r.scope)),
 });
 
+const selectedRefs = (
+    all: Map<string, SyncItem>,
+    body: SourceSyncApplyInput | 'safe'
+): SourceSyncApplyInput =>
+    body === 'safe'
+        ? applyAll(
+              [...all.values()].filter(
+                  (i) => i.visible && !i.ignored && SYNC_DEFAULT_ON.has(i.status)
+              )
+          )
+        : withoutProfileScopes(body);
+
 export async function applyLayered(
     db: LayeredDb,
     campaignId: string,
@@ -102,27 +124,7 @@ export async function applyLayered(
 ): Promise<SourceApplyResult> {
     const { ctx, all } = await load(db, campaignId, layer, access);
 
-    const refs: SourceSyncApplyInput =
-        body === 'safe'
-            ? {
-                  apply: [...all.values()]
-                      .filter(
-                          (i) =>
-                              i.visible &&
-                              !i.ignored &&
-                              SYNC_DEFAULT_ON.has(i.status)
-                      )
-                      .map(({ scope, key, sourceHash, status }) => ({
-                          scope,
-                          key,
-                          sourceHash,
-                          status,
-                      })),
-                  ignore: [],
-              }
-            : withoutProfileScopes(body);
-
-    const { items, ignored } = sourceSelection(all, refs);
+    const { items, ignored } = sourceSelection(all, selectedRefs(all, body));
 
     const warnings: string[] = [];
 

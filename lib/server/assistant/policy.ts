@@ -13,7 +13,7 @@ import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ASSISTANT_LIMITS } from '@/lib/constants/assistant';
 import { ContentError } from '@/lib/server/content/errors';
-import { externalLinks } from '@/lib/utils/ai/external-links';
+import { addedLinks } from '@/lib/utils/ai/external-links';
 
 const EFFECT_KINDS = new Set([
     'update',
@@ -36,18 +36,14 @@ const RULE_REASONS: Record<ConfirmationRule, ConfirmationReason | null> = {
 
 /** Links of the input that the changed records do not hold yet. */
 function newLinks(preview: PreparedPreview, input: unknown): string[] {
-    const links = externalLinks(input);
-
-    if (!links.size) return [];
+    if (preview.newLinks) return [...new Set(preview.newLinks)];
 
     // `$dependencies` shows related records, not the changed one
     const before = preview.changes.flatMap((change) =>
         change.path === '$dependencies' ? [] : [change.before]
     );
 
-    const saved = externalLinks([before, preview.savedLinks]);
-
-    return [...links].filter((link) => !saved.has(link));
+    return addedLinks([before, preview.savedLinks], input);
 }
 
 /** Why the action waits for the DM even in `auto`; empty when only the review mode asks. */
@@ -78,7 +74,7 @@ export function confirmationNotice(
 }
 
 export const shownPreview = (
-    { savedLinks: _savedLinks, ...preview }: PreparedPreview,
+    { savedLinks: _saved, newLinks: _new, ...preview }: PreparedPreview,
     confirmation: ConfirmationNotice
 ): ActionPreview => ({
     ...preview,

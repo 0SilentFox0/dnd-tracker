@@ -68,6 +68,7 @@ export const actionPreviewSchema = previewBaseSchema.extend({
 });
 export const preparedPreviewSchema = previewBaseSchema.extend({
     savedLinks: z.array(z.string()).optional(),
+    newLinks: z.array(z.string()).optional(),
 });
 export const actionResultSchema = z.strictObject({
     data: z.json(),
