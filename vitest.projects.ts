@@ -22,6 +22,7 @@ export const RATCHET_TESTS = [
     'lib/__tests__/lookup-lazy-toplevel.test.ts',
     'lib/__tests__/migrations-rls.test.ts',
     'lib/__tests__/file-size.test.ts',
+    'lib/__tests__/function-length.test.ts',
     'lib/__tests__/no-content-names.test.ts',
     'lib/__tests__/page-no-prisma.test.ts',
     'lib/__tests__/props-budget.test.ts',

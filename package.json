@@ -22,6 +22,7 @@
     "ratchets:vs-main": "tsx scripts/shared/ratchet-vs-main.ts",
     "ratchet:type-escapes": "tsx scripts/shared/type-escapes.ts",
     "ratchet:file-size": "tsx scripts/shared/file-size.ts",
+    "ratchet:function-length": "tsx scripts/shared/function-length.ts",
     "ratchet:ui-scale": "tsx scripts/shared/ui-scale.ts",
     "knip": "knip",
     "postinstall": "node scripts/postinstall.mjs",
