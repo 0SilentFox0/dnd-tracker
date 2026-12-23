@@ -67,7 +67,7 @@ describe('awardExperience', () => {
         expect(m.updateMany.mock.calls).toEqual([
             [
                 {
-                    where: { id: { in: ['a', 'b', 'c'] } },
+                    where: { id: { in: ['a', 'b', 'c'] }, campaignId: 'camp' },
                     data: { experience: { increment: 100 } },
                 },
             ],
@@ -78,10 +78,15 @@ describe('awardExperience', () => {
         const { characters } = await award(-100);
 
         expect(m.updateMany.mock.calls).toEqual([
-            [{ where: { id: { in: ['a', 'b'] } }, data: { experience: 0 } }],
             [
                 {
-                    where: { id: { in: ['c'] } },
+                    where: { id: { in: ['a', 'b'] }, campaignId: 'camp' },
+                    data: { experience: 0 },
+                },
+            ],
+            [
+                {
+                    where: { id: { in: ['c'] }, campaignId: 'camp' },
                     data: { experience: { increment: -100 } },
                 },
             ],

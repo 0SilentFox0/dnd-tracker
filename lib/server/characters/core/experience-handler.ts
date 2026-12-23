@@ -14,6 +14,7 @@ import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
 /** The rows are locked, so the increment lands on the same values the totals were counted from. */
 async function writeExperience(
     tx: Pick<Prisma.TransactionClient, 'character'>,
+    campaignId: string,
     awarded: { id: string; experience: number }[],
     share: number
 ) {
@@ -31,7 +32,7 @@ async function writeExperience(
         if (heroes.length > 0)
             written += (
                 await tx.character.updateMany({
-                    where: { id: { in: heroes.map((u) => u.id) } },
+                    where: { id: { in: heroes.map((u) => u.id) }, campaignId },
                     data: { experience },
                 })
             ).count;
@@ -84,7 +85,7 @@ export async function awardExperience(
             ),
         }));
 
-        await writeExperience(tx, awarded, share);
+        await writeExperience(tx, campaign.id, awarded, share);
 
         await writeCharacterLog(
             tx,

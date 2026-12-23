@@ -10,7 +10,14 @@ import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rule
 vi.mock('@/lib/utils/api/api-auth', () => ({ requireDM: vi.fn() }));
 vi.mock('@/lib/db', () => {
     const prisma = {
-        character: { findMany: vi.fn(), update: vi.fn() },
+        character: {
+            findMany: vi.fn(),
+            updateMany: vi.fn(
+                async ({ where }: { where: { id: { in: string[] } } }) => ({
+                    count: where.id.in.length,
+                })
+            ),
+        },
         characterLog: { createMany: vi.fn() },
         battleParticipant: { findFirst: vi.fn(async () => null) },
         $queryRaw: vi.fn(async () => []),
@@ -78,9 +85,9 @@ describe('POST /experience', () => {
                 { id: 'c', experience: 340 },
             ],
         });
-        expect(prisma.character.update).toHaveBeenCalledWith({
-            where: { id: 'b' },
-            data: { experience: 433 },
+        expect(prisma.character.updateMany).toHaveBeenCalledExactlyOnceWith({
+            where: { id: { in: ['a', 'b', 'c'] }, campaignId: 'camp' },
+            data: { experience: { increment: 333 } },
         });
         expect(prisma.characterLog.createMany).toHaveBeenCalledWith({
             data: expect.arrayContaining([
@@ -116,7 +123,7 @@ describe('POST /experience', () => {
         expect((await post({ characterIds: ['a'], amount: 0 })).status).toBe(
             400
         );
-        expect(prisma.character.update).not.toHaveBeenCalled();
+        expect(prisma.character.updateMany).not.toHaveBeenCalled();
     });
 
     it('zero share writes nothing', async () => {
@@ -134,7 +141,7 @@ describe('POST /experience', () => {
         });
 
         expect(res.status).toBe(200);
-        expect(prisma.character.update).not.toHaveBeenCalled();
+        expect(prisma.character.updateMany).not.toHaveBeenCalled();
         expect(prisma.characterLog.createMany).not.toHaveBeenCalled();
     });
 });
