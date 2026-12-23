@@ -261,14 +261,12 @@ React-провайдери: **`query-provider.tsx`** (TanStack Query), можл�
 
 Скрипти для CLI та одноразових операцій (запуск: `pnpm run <script>` або `tsx scripts/<група>/імʼя.ts`). Групи:
 
-- **`scripts/import/`** — імпорт: `import-units.ts` (ручний імпорт CSV DM; бібліотечні юніти — `data/library/units` через `seed-library`), `import-skills-library*.ts`, іконки (`import-*-icon*.ts`, `artifact-icon-map.ts`, `wiki-icons-lib.ts`), `legacy-convert/`.
-- **`scripts/seed/`** — seed і mock-дані: `seed-library.ts`, `seed-artifacts.ts`, `seed-homm5-characters.ts`, `seed-mock-battle-data.ts`, `reset-/delete-mock-battle-data.ts`.
+- **`scripts/import/`** — імпорт: `import-units.ts` (ручний імпорт CSV DM; бібліотечні юніти — `data/library/units` через `seed-library`), `import-skills-library*.ts`, іконки (`import-*-icon*.ts`, `wiki-icons-lib.ts`), `legacy-convert/`.
+- **`scripts/seed/`** — seed: `seed-library.ts`, `seed-homm5-characters.ts`.
 - **`scripts/sim/`** — симуляції й баланс: `simulate-battle.ts` (`pnpm simulate-battle` — лише на локальній БД: окрема кампанія, бій через ті самі mutation-функції, що й API, з перевірками ефектів), `battle-sweep.ts`, `balance-library.ts`, `hero-growth-report.ts`.
-- **`scripts/db/`** — бекап/відновлення/міграції (`*.sh`), `redistribute-character-spell-slots.ts`, `sync-unit-initiative.ts`.
+- **`scripts/db/`** — бекап/відновлення/міграції (`*.sh`), `sync-unit-initiative.ts`.
 - **`scripts/assets/`** — `upload-assets-to-supabase.ts`; **`scripts/shared/`** — спільні константи.
 - У корені лишаються `vercel-build.mjs`, `postinstall.mjs`, `sync-env-to-vercel.mjs`.
-
-Детальніший опис mock-даних — у **`scripts/seed/README-MOCK-DATA.md`**.
 
 ---
 
@@ -319,6 +317,5 @@ React-провайдери: **`query-provider.tsx`** (TanStack Query), можл�
 - **`docs/architecture/`** — деталі підсистем: бій, баланс, режими мапи, abilities, «Показ».
 - **`docs/STATUS.md`** — що зараз у роботі, домовленості та відкриті хвости.
 - **`docs/superpowers/`** — активні специфікації й плани; виконані лежать у `docs/archive/superpowers/`.
-- **`scripts/seed/README-MOCK-DATA.md`** — робота з mock-боями та даними.
 
 Якщо додаєте новий домен (наприклад, новий тип контенту кампанії), логічно додати відповідні гілки в **`app/api/campaigns/[id]/`**, **`app/(app)/campaigns/[id]/dm/`**, модуль в **`lib/api/`**, хуки в **`lib/hooks/`**, типи в **`types/`** та компоненти в **`components/`**.
