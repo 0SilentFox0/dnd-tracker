@@ -23,7 +23,7 @@ export function UnitSpellcastingFields({
     onChange,
 }: {
     formData: Partial<Unit>;
-    spells: Spell[];
+    spells: Pick<Spell, 'id' | 'name' | 'level'>[];
     onChange: (data: Partial<Unit>) => void;
 }) {
     const t = useTranslations('units.spellcasting');

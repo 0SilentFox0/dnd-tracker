@@ -10,7 +10,7 @@ import type { Unit } from '@/types/units';
 
 interface UnitKnownSpellsProps {
     formData: Partial<Unit>;
-    spells: Spell[];
+    spells: Pick<Spell, 'id' | 'name' | 'level'>[];
     onChange: (data: Partial<Unit>) => void;
 }
 

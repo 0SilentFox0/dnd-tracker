@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react';
 import { useAbilityValidity } from '@/lib/hooks/abilities';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useRaces } from '@/lib/hooks/races';
-import { useSpells } from '@/lib/hooks/spells';
+import { useSpellRefs } from '@/lib/hooks/spells';
 import { useRuleSystem } from '@/lib/hooks/systems';
 import { classesEnabled } from '@/lib/utils/characters/classes/classes-enabled';
 import { byName } from '@/lib/utils/common/text';
@@ -17,7 +17,7 @@ export function useUnitFormFields(
 ) {
     const { data: rawRaces } = useRaces(campaignId);
 
-    const { data: spells = [] } = useSpells(campaignId);
+    const { data: spells = [] } = useSpellRefs(campaignId);
 
     const { data: rules } = useCampaignRules(campaignId);
 

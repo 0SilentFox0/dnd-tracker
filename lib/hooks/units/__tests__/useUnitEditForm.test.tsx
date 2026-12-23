@@ -24,7 +24,7 @@ vi.mock('@/lib/api/units', () => ({
     deleteUnit: vi.fn(),
 }));
 vi.mock('@/lib/api/spells', () => ({
-    getSpells: vi.fn(async () => [{ id: 's1', name: 'Іскра' }]),
+    getSpellRefs: vi.fn(async () => [{ id: 's1', name: 'Іскра' }]),
 }));
 vi.mock('@/lib/api/races', () => ({
     getRaces: vi.fn(async () => [{ id: 'r1', name: 'Орки' }]),

@@ -17,7 +17,7 @@ vi.mock('next/navigation', () => ({
 vi.mock('@/lib/api/units', () => ({
     createUnit: (...a: unknown[]) => createUnit(...(a as [])),
 }));
-vi.mock('@/lib/api/spells', () => ({ getSpells: vi.fn(async () => []) }));
+vi.mock('@/lib/api/spells', () => ({ getSpellRefs: vi.fn(async () => []) }));
 vi.mock('@/lib/api/races', () => ({
     getRaces: vi.fn(async () => [{ id: 'r1', name: 'Орки' }]),
 }));

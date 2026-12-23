@@ -67,7 +67,7 @@ describe('SpellMultiSelect', () => {
         expect(api.getSpells).not.toHaveBeenCalled();
     });
 
-    it('the other cards stay while a newly picked spell loads', async () => {
+    it('a newly picked spell shows its name at once and keeps the other cards', async () => {
         api.getSpellsByIds.mockResolvedValueOnce([book('bolt', 3)]);
 
         const { select } = open(['bolt']);
@@ -79,7 +79,8 @@ describe('SpellMultiSelect', () => {
         api.getSpellsByIds.mockReturnValueOnce(next.promise);
         select(['bolt', 'wish']);
         expect(screen.getByText('dice 3')).toBeTruthy();
-        expect(screen.queryByText('WISH')).toBeNull();
+        expect(screen.getByText('WISH')).toBeTruthy();
+        expect(screen.getAllByText(/^dice/)).toHaveLength(1);
 
         next.resolve([book('wish', 5), book('bolt', 3)]);
         await screen.findByText('dice 5');
@@ -88,27 +89,24 @@ describe('SpellMultiSelect', () => {
         ).toEqual(['dice 3', 'dice 5']);
     });
 
-    it('a first pick is not announced as an empty selection', async () => {
-        const { select } = open([]);
+    it('nothing selected: no request for mechanics', async () => {
+        open([]);
 
         expect(screen.getByText('spells.selected.empty')).toBeTruthy();
         await waitFor(() =>
             expect(screen.getByText('characters.spells.choose')).toBeTruthy()
         );
         expect(api.getSpellsByIds).not.toHaveBeenCalled();
-
-        api.getSpellsByIds.mockReturnValueOnce(new Promise(() => undefined));
-        select(['bolt']);
-        expect(screen.queryByText('spells.selected.empty')).toBeNull();
     });
 
-    it('the picker stays usable when the cards fail to load', async () => {
+    it('a spell can still be removed when its mechanics fail to load', async () => {
         api.getSpellsByIds.mockRejectedValue(new Error('offline'));
         open(['bolt']);
 
         expect(
             await screen.findByText(/^characters\.spells\.loadError/)
         ).toBeTruthy();
-        expect(screen.getByRole('button')).toBeTruthy();
+        expect(screen.getByText('BOLT')).toBeTruthy();
+        expect(screen.getAllByRole('button')).toHaveLength(2);
     });
 });

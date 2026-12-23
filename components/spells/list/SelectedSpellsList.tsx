@@ -15,12 +15,12 @@ import { useTranslator } from '@/lib/i18n/use-translator';
 import type { SpellGroupLook } from '@/lib/utils/spells/spell-icons';
 import type { Spell } from '@/types/spells';
 
-/** What a card shows; a full spell and a by-ids book row both fit */
-type SelectedSpell = SpellMechanicsSource &
-    Pick<Spell, 'name' | 'level'> & {
-        icon?: string | null;
-        spellGroup?: SpellGroupLook | null;
-    };
+/** `rules` arrive after the row: the picker list carries no mechanics */
+export type SelectedSpell = Pick<Spell, 'id' | 'name' | 'level'> & {
+    icon?: string | null;
+    spellGroup?: SpellGroupLook | null;
+    rules?: SpellMechanicsSource;
+};
 
 interface SelectedSpellsListProps {
     selectedSpells: SelectedSpell[];
@@ -87,7 +87,10 @@ export function SelectedSpellsList({
                                         <HudPill className="max-w-full text-left text-xs break-words whitespace-normal">
                                             {tg(`spellLevels.${spell.level}`)}
                                         </HudPill>
-                                        {mechanics(spell).map((label) => (
+                                        {(spell.rules
+                                            ? mechanics(spell.rules)
+                                            : []
+                                        ).map((label) => (
                                             <HudPill
                                                 key={label}
                                                 className="max-w-full text-left text-xs break-words whitespace-normal"

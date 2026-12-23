@@ -4,7 +4,10 @@ import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { ChevronDown } from 'lucide-react';
 
-import { SelectedSpellsList } from '@/components/spells/list/SelectedSpellsList';
+import {
+    type SelectedSpell,
+    SelectedSpellsList,
+} from '@/components/spells/list/SelectedSpellsList';
 import { SpellDropdownContent } from '@/components/spells/SpellDropdownContent';
 import { Button } from '@/components/ui/button';
 import {
@@ -58,7 +61,18 @@ export function SpellMultiSelect({
     const cards = useMemo(() => {
         const byId = new Map(details?.map((spell) => [spell.id, spell]));
 
-        return selectedSpells.flatMap(({ id }) => byId.get(id) ?? []);
+        return selectedSpells.map((ref): SelectedSpell => {
+            const rules = byId.get(ref.id);
+
+            return rules
+                ? {
+                      ...ref,
+                      icon: rules.icon,
+                      spellGroup: rules.spellGroup,
+                      rules,
+                  }
+                : ref;
+        });
     }, [selectedSpells, details]);
 
     const loadError = (error: unknown) => (
@@ -103,12 +117,10 @@ export function SpellMultiSelect({
             </DropdownMenu>
 
             {detailsError && loadError(detailsError)}
-            {(cards.length > 0 || selectedSpells.length === 0) && (
-                <SelectedSpellsList
-                    selectedSpells={cards}
-                    onRemoveSpell={removeSpell}
-                />
-            )}
+            <SelectedSpellsList
+                selectedSpells={cards}
+                onRemoveSpell={removeSpell}
+            />
         </div>
     );
 }
