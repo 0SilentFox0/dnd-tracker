@@ -28,6 +28,9 @@ describe('fail-closed scopes without Redis in production', () => {
         'content-copy',
         'template-publish',
         'campaign-create',
+        'ai-slide-image',
+        'session-retell',
+        'call-token',
     ])('%s answers unavailable', async (scope) => {
         const r = await checkRateLimit({ ...base, scope });
 

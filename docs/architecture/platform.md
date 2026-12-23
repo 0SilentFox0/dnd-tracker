@@ -103,7 +103,9 @@ Themed surfaces use Tailwind tokens from `app/globals.css` (`bg-hud-page/surface
 ## Rate limiting deploy notes
 
 - Upstash Redis `critnest-ratelimit` (free plan, fra1) is provisioned through the Vercel Marketplace and connected to production and preview; it injects `KV_REST_API_URL`/`KV_REST_API_TOKEN`, which `lib/redis.ts` reads. `RATE_LIMIT_ALLOW_MEMORY=1` stays as the safety net: a Redis outage degrades to per-instance memory limits instead of 503 for battles.
-- Sensitive routes (`failClosed`, e.g. battle mutations, audio) answer 503 in production when Upstash is not configured. Before the first production deploy set `UPSTASH_REDIS_REST_URL`/`UPSTASH_REDIS_REST_TOKEN`, or temporarily `RATE_LIMIT_ALLOW_MEMORY=1` (per-instance memory limits instead of 503).
+- Without Redis (not configured, or a Redis error) a scope is **fail-closed** (503 in production) or **fail-open** (per-instance memory limits). Fail-closed are the scopes that spend money or heavy compute: `FAIL_CLOSED_SCOPES` and `FAIL_CLOSED_PREFIXES` in `lib/utils/api/rate-limit.ts` (AI, MCP and API tokens, character drafts, session retell, call tokens, imports, publishing), plus callers that pass `failClosed` themselves (compendium import, `lib/server/battles/pipeline-deps.ts`).
+- Decision: a Redis outage must not stop a game, so battle limits run on memory during one. Today only `RATE_LIMIT_ALLOW_MEMORY=1` provides that: `pipeline-deps.ts` passes `failClosed: true`, so without the variable every battle mutation answers 503. The variable opens **every** scope, the paid ones included.
+- Each check that ran without Redis increments `ratelimit.degraded` (`mode=open|closed`); the ops alert rule of the same name (`lib/ops/alert-rules.ts`) warns from 1 and is critical from 20 per 5 minutes. A refusal by a limit is `ratelimit.denied`.
 - It never fails closed on Vercel `preview`/`development` (`VERCEL_ENV`) or outside `NODE_ENV=production`.
 - IP limits (`lib/utils/api/ip-rate-limit.ts`) trust proxy headers on Vercel only; behind a self-hosted proxy set `TRUST_PROXY=1`, otherwise all clients share one `untrusted-proxy` bucket.
 

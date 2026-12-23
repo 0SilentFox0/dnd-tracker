@@ -117,6 +117,8 @@ function warnNoRedisInProduction() {
 const FAIL_CLOSED_SCOPES: ReadonlySet<string> = new Set([
     'content-import-ai-map',
     'scenario-summary',
+    'session-retell',
+    'call-token',
     'campaign-create',
     'content-import',
     'template-publish',
