@@ -58,7 +58,7 @@ const OPERATION_ROWS = {
         path: '/rules',
         summary: 'Update rules',
         description:
-            'Partial rules patch; fields not given stay as they were. removeCustomConditions — keys of custom conditions to delete (custom:<slug>); 409 if a condition is still used in battles, spells or units. system.modules — the complete list of enabled add-on modules (422 for an invalid set; 409 during an active battle; 409 when a module that changes hero calculation is switched in a campaign with characters, unless confirm: true).',
+            'Partial rules patch, other fields stay. removeCustomConditions — keys of custom conditions to delete (custom:<slug>); 409 while used in battles, spells or units. system.modules — all enabled add-ons, -<id> switches a built-in one off (422 for a bad set; 409 in an active battle, or when a module that changes hero stats is switched in a campaign with heroes, unless confirm: true).',
         need: NEED.write,
         body: RulesetPatchSchema,
         response: 'object',

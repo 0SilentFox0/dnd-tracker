@@ -3,7 +3,7 @@ import { ADAPTERS } from './adapters';
 import { SYSTEM_MODULE, systemBases } from './modules';
 import type { PackHooks, PackIssue } from './types';
 
-import { PRESETS } from '@/lib/utils/rules/systems/catalog';
+import { composition, PRESETS } from '@/lib/utils/rules/systems/catalog';
 import { metaOf } from '@/lib/utils/rules/systems/meta';
 // <systems:generated>
 import { D20_MODULE_HOOKS } from '@/scripts/templates/systems/d20';
@@ -30,7 +30,7 @@ export const MODULE_HOOKS: Readonly<Record<string, PackHooks>> = {
 };
 
 const hooksOf = (key: string): PackHooks => {
-    const { base, modules } = PRESETS[key];
+    const { base, modules } = composition({ key });
 
     const own = metaOf(key)?.module;
 
