@@ -69,16 +69,22 @@ Pusher app має бути в кластері `eu` (поруч із Vercel `fra
 Якщо таблиці вже створені (міграції застосовані), але порожні, заповни їх з бекапу:
 
 ```bash
-# Відновити з останнього бекапу (Session pooler, порт 5432)
+# Ціль задай явно: Direct або Session pooler, порт 5432
+export RESTORE_DATABASE_URL="postgresql://postgres:[PASSWORD]@db.[REF].supabase.co:5432/postgres?sslmode=require"
+
+# Відновити з останнього бекапу в порожні таблиці
 ./scripts/db/restore-backup-to-supabase.sh
 
 # Або вказати файл і спочатку очистити таблиці
 ./scripts/db/restore-backup-to-supabase.sh --clean .migration-backup/backup_YYYYMMDD_HHMMSS.sql
 ```
 
-- Скрипт бере `DATABASE_URL` з `.env.local` і будує URL для імпорту (Session pooler 5432). Якщо є **Direct** connection (порт 5432 на `db.*.supabase.co`), можна задати `RESTORE_DATABASE_URL` в `.env.local`.
-- `--clean` спочатку робить TRUNCATE по public і auth (окрім schema_migrations), потім імпорт.
-- Блок `COPY auth.schema_migrations` у бекапі пропускається (немає прав через pooler).
+- `RESTORE_DATABASE_URL` з оточення має пріоритет. Без неї скрипт бере `RESTORE_DATABASE_URL` або `DATABASE_URL` з `.env.local` (якщо його немає — з `.env`) і для `DATABASE_URL` сам будує URL з портом 5432.
+- Перед змінами скрипт показує хост, порт, базу й файл бекапу та просить **ввести хост**. Без точного збігу нічого не змінюється. Хост pooler спільний для всіх проєктів регіону, тому звір і рядок «Проєкт».
+- Очищення та імпорт — одна транзакція: після будь-якої помилки цільова БД лишається такою, як була.
+- `--clean` очищає всі таблиці `public` і `auth`, які є в цільовій БД (`auth` — лише якщо в бекапі є `auth.users`). Без `--clean` імпорт у непорожні таблиці зупиниться на дублікаті ключа.
+- `public._prisma_migrations` і `auth.schema_migrations` не очищаються й не імпортуються: вони описують схему цілі, а не дані. Тому спочатку застосуй ті самі міграції, з якими зроблено бекап.
+- Неповний файл (без кінцевого рядка `pg_dump`), неіснуючий файл або невідома опція — помилка ще до підключення.
 
 ## 7. Auth (логін/реєстрація)
 

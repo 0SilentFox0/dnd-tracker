@@ -39,5 +39,16 @@ Done against production read-only; restored into a separate **local** Postgres 1
 
 1. Backup: `BACKUP_DATABASE_URL="$DIRECT_URL" ./scripts/db/backup-database.sh` (pooler session URL from `.env.production-db.local`) → `.migration-backup/backup_*.sql`, data-only `public` + `auth`, 25 MB, 12 s. The file contains Auth password hashes: keep it private and delete it after a drill.
 2. Restore: empty database → `DATABASE_URL=<new> DIRECT_URL=<new> pnpm exec prisma migrate deploy` → `PGOPTIONS='-c session_replication_role=replica' psql <new> -f backup.sql`, 3 s. Only the 28 `auth.*` errors (no `auth` schema outside Supabase; the syntax errors that follow are the data lines of those COPY blocks); on a real Supabase target the `auth` schema exists.
-3. Verification: 90 of 91 `public` tables have equal row counts; `ops_metric_buckets` differs only by writes made after the backup; `_prisma_migrations` is doubled because the dump re-inserts history onto an already migrated schema (truncate it first, or restore with `restore-backup-to-supabase.sh --clean`). Row-content MD5 over `to_jsonb(row)` is identical for campaigns, characters, units, spells, artifacts, battle scenes/events, scenario pages, users, campaign members. Compare with `to_jsonb`, not `row::text`: prod column order differs from the migration order.
+3. Verification: 90 of 91 `public` tables have equal row counts; `ops_metric_buckets` differs only by writes made after the backup; `_prisma_migrations` is doubled because the dump re-inserts history onto an already migrated schema (`restore-backup-to-supabase.sh` skips that block and keeps the target's own history). Row-content MD5 over `to_jsonb(row)` is identical for campaigns, characters, units, spells, artifacts, battle scenes/events, scenario pages, users, campaign members. Compare with `to_jsonb`, not `row::text`: prod column order differs from the migration order.
 4. Not covered: Storage buckets (images/audio are not in the dump), restore into a second Supabase project, the app booted against the restored database, restore time at production volume. Recovery time at current size: minutes.
+
+### Restoring over a live database (drill 2026-12-23)
+
+`RESTORE_DATABASE_URL=<target, port 5432> ./scripts/db/restore-backup-to-supabase.sh --clean <backup.sql>`
+
+- The script prints host, port, database and backup file, then requires typing the host. On a Supabase pooler the host is shared by the whole region: check the project ref line too.
+- TRUNCATE (every `public` and `auth` table found in the target, except the two migration-history tables) and the import are one transaction. Any error leaves the target as it was.
+- The target must have the same migrations as the backup. An older backup may load into a newer schema, but data migrations that ran in between are not replayed.
+- A table outside `public`/`auth` with a foreign key into them stops the restore instead of being emptied by CASCADE.
+- Drilled on local Postgres 17 (109 `public` tables plus a minimal `auth` schema, 28 MB, 2 s): row counts and content hashes of all tables equal the source; a broken row, a wrong host and a populated target without `--clean` each left the target unchanged.
+- Still untested: a real Supabase target, i.e. whether its `postgres` role may TRUNCATE and COPY every `auth.*` table and set `session_replication_role`. A missing privilege aborts the restore without changes.
