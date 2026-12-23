@@ -125,6 +125,8 @@ export type AssistantHandoffAction = ActionBase & {
 export type AssistantWriteAction = ActionBase & {
     effect: 'write' | 'paid';
     confirmation: 'standard' | 'always';
+    /** Once per request (a dispatch or a confirmation), before any transaction or lock; throws to refuse */
+    admit?(caller: AssistantCaller, input: unknown): Promise<void>;
     prepare(caller: AssistantCaller, input: unknown): Promise<ActionPreview>;
     /** Runs once, outside any DB transaction, after a durable claim. */
     external?(

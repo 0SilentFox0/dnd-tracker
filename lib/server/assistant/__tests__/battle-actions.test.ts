@@ -27,6 +27,8 @@ const fixture = vi.hoisted(() => ({
     saves: [] as unknown[],
     rolls: 0,
     content: {} as Record<string, unknown>,
+    rates: [] as unknown[],
+    rateAllowed: true,
 }));
 
 vi.mock('@/lib/server/assistant/actions/content-snapshot', () => ({
@@ -58,7 +60,11 @@ vi.mock('@/lib/server/battles/pipeline-deps', () => ({
         getUserId: async () => 'u',
         loadBattle: async () => fixture.loaded,
         recheckAccess: async () => ({ isMember: true, isDM: true }),
-        rateLimit: async () => ({ allowed: true }),
+        rateLimit: async (input: unknown) => {
+            fixture.rates.push(input);
+
+            return { allowed: fixture.rateAllowed };
+        },
         loadRecentEvents: async () => [],
         saveBattle: async (_before: unknown, outcome: unknown) => {
             fixture.saves.push(outcome);
@@ -170,6 +176,8 @@ beforeEach(() => {
     fixture.saves = [];
     fixture.rolls = 0;
     fixture.content = {};
+    fixture.rates = [];
+    fixture.rateAllowed = true;
 });
 
 describe('T11 battle adapters', () => {
@@ -279,6 +287,25 @@ describe('T11 battle adapters', () => {
         expect(fixture.saves).toEqual([]);
         expect(preview.changes[0].after).toMatchObject({ dice: 'server' });
         expect(preview.preconditions).toHaveProperty('version', 3);
+    });
+    it('admission counts the scope of the operation; records and battle-less input have none', async () => {
+        await action('attack').admit?.(caller, input);
+        expect(fixture.rates).toEqual([
+            { userId: 'u', scope: 'attack', battleId: 'b' },
+        ]);
+
+        await action('patch').admit?.(caller, input);
+        await action('attack').admit?.(caller, { body: {} });
+        expect(fixture.rates).toHaveLength(1);
+
+        fixture.rateAllowed = false;
+        await expect(
+            action('attack').admit?.(caller, input)
+        ).rejects.toMatchObject({ name: 'ContentError', status: 429 });
+    });
+    it('a preview itself never counts the limit: the executor admits the request', async () => {
+        await prepareBattleAction(caller, 'next-turn', input);
+        expect(fixture.rates).toEqual([]);
     });
     it('illegalReachAndManualSpellFailBeforeSpend', async () => {
         await expect(

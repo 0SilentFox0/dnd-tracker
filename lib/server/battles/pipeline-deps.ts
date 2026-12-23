@@ -4,6 +4,7 @@ import type { Prisma } from '@prisma/client';
 import type { BattleReadDeps } from './read-battle';
 
 import { getSessionUserId } from '@/lib/auth';
+import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import { safePusherTrigger } from '@/lib/pusher/safe-trigger';
 import { pusherServer } from '@/lib/pusher/server';
@@ -18,7 +19,13 @@ import {
 import { clearShowBattle } from '@/lib/server/show/show-store';
 import { BATTLE_RATE_LIMITS, checkRateLimit } from '@/lib/utils/api/rate-limit';
 import type { PipelineDeps } from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { loadAllEvents, loadEventsBefore, loadKnowledgeEvents, loadRecentEvents } from '@/lib/utils/battle/store';
+import {
+    BattleAccessError,
+    loadAllEvents,
+    loadEventsBefore,
+    loadKnowledgeEvents,
+    loadRecentEvents,
+} from '@/lib/utils/battle/store';
 import { summarizeKnowledge } from '@/lib/utils/battle/view/knowledge';
 
 function recheckAccessWith(
@@ -31,9 +38,36 @@ function recheckAccessWith(
     };
 }
 
+/** A member costs one read by the unique key; only an outsider pays for the second, which keeps 404 apart from 403. */
+const memberDenial: PipelineDeps['memberDenial'] = async ({
+    battleId,
+    campaignId,
+    userId,
+}) => {
+    const member = await prisma.campaignMember.findUnique({
+        where: { campaignId_userId: { campaignId, userId } },
+        select: { id: true },
+    });
+
+    if (member) return null;
+
+    const campaign = await prisma.campaign.findUnique({
+        where: { id: campaignId },
+        select: { battles: { where: { id: battleId }, select: { id: true } } },
+    });
+
+    if (!campaign)
+        return new BattleAccessError(404, API_ERRORS.CAMPAIGN_NOT_FOUND);
+
+    return campaign.battles.length
+        ? new BattleAccessError(403, API_ERRORS.FORBIDDEN)
+        : new BattleAccessError(404, API_ERRORS.NOT_FOUND);
+};
+
 export const defaultPipelineDeps: PipelineDeps = {
     withWrite: (campaignId, callback) =>
         withCampaignRuntimeWrite(campaignId, callback),
+    memberDenial,
     recheckAccess: recheckAccessWith(prisma),
     getUserId: getSessionUserId,
     rateLimit: ({ userId, scope, battleId }) =>

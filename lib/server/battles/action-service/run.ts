@@ -1,3 +1,4 @@
+import { admitBattleAction } from './admit';
 import { prepareBattleAction } from './prepare';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
@@ -60,6 +61,8 @@ export async function runBattleAction(
         });
 
     assertWriteScope(actor, execution);
+
+    if (!execution) await admitBattleAction(actor, operation, value);
 
     return execution
         ? runContentWriteContext(actor.campaignId, execution.db, run)

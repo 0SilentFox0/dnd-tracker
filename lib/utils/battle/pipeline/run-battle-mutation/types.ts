@@ -10,6 +10,7 @@ import type {
     RateLimitResult,
 } from '@/lib/utils/api/rate-limit';
 import type {
+    BattleAccessError,
     BattleDelta,
     BattleMeta,
     BattleMutationOutcome,
@@ -77,6 +78,12 @@ export interface PipelineDeps {
     loadRecentEvents(battleId: string, limit: number): Promise<BattleAction[]>;
     loadKnowledge?(battleId: string): Promise<BattleKnowledge>;
     withWrite?<T>(campaignId: string, callback: () => Promise<T>): Promise<T>;
+    /** Lock-free membership read; null for a member, otherwise the refusal the locked path would give */
+    memberDenial?(args: {
+        battleId: string;
+        campaignId: string;
+        userId: string;
+    }): Promise<BattleAccessError | null>;
     recheckAccess?(args: {
         battleId: string;
         campaignId: string;

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
 import { executorDatabase } from './fixtures/executor-db';
@@ -11,6 +11,7 @@ import type {
     AssistantCaller,
     AssistantWriteAction,
 } from '@/lib/server/assistant/types';
+import { ContentError } from '@/lib/server/content/errors';
 import { afterContentCommit } from '@/lib/server/content/write-context';
 
 const caller: AssistantCaller = {
@@ -70,6 +71,85 @@ function fixture() {
 
     return { db, state, action, executor };
 }
+
+describe('admission before the intent transaction', () => {
+    function admitted(refuse = false) {
+        const base = fixture();
+
+        const admit = vi.fn(async () => {
+            if (refuse) throw new ContentError('limited', 429);
+        });
+
+        const prepare = vi.fn(base.action.prepare);
+
+        const transaction = vi.spyOn(base.db, '$transaction');
+
+        const executor = createAssistantExecutor({
+            db: base.db,
+            catalog: createActionCatalog([{ ...base.action, admit, prepare }]),
+        });
+
+        return { ...base, admit, prepare, transaction, executor };
+    }
+
+    it('a refused dispatch prepares nothing and opens no transaction', async () => {
+        const { executor, prepare, transaction, state } = admitted(true);
+
+        await expect(
+            executor.dispatchAction(caller, request)
+        ).rejects.toMatchObject({ status: 429 });
+        expect(prepare).not.toHaveBeenCalled();
+        expect(transaction).not.toHaveBeenCalled();
+        expect(state.intents.size).toBe(0);
+    });
+
+    it('a refused confirmation opens no transaction and keeps the intent pending', async () => {
+        const { executor, admit, transaction, state } = admitted();
+
+        const prepared = await executor.dispatchAction(caller, request);
+
+        if (prepared.kind !== 'pending') throw new Error('expected review');
+
+        admit.mockRejectedValueOnce(new ContentError('limited', 429));
+
+        await expect(
+            executor.confirmIntent(caller.actor, prepared.intent.id)
+        ).rejects.toMatchObject({ status: 429 });
+        expect(transaction).not.toHaveBeenCalled();
+        expect(state.intents.get(prepared.intent.id)?.status).toBe('pending');
+    });
+
+    it('each request is admitted once; a settled intent and a replay are not', async () => {
+        const { executor, admit } = admitted();
+
+        const prepared = await executor.dispatchAction(caller, request);
+
+        if (prepared.kind !== 'pending') throw new Error('expected review');
+
+        expect(admit).toHaveBeenCalledTimes(1);
+
+        await executor.confirmIntent(caller.actor, prepared.intent.id);
+        expect(admit).toHaveBeenCalledTimes(2);
+
+        await executor.confirmIntent(caller.actor, prepared.intent.id);
+        await executor.dispatchAction(caller, request);
+        expect(admit).toHaveBeenCalledTimes(2);
+    });
+
+    it('an auto-applied dispatch is admitted once for the preview and the write', async () => {
+        const { executor, admit, db, state } = admitted();
+
+        vi.spyOn(db.aiThread, 'findFirst').mockResolvedValue({
+            executionMode: 'auto',
+        } as never);
+
+        const result = await executor.dispatchAction(caller, request);
+
+        expect(result.kind).toBe('result');
+        expect(state.counter).toBe(1);
+        expect(admit).toHaveBeenCalledTimes(1);
+    });
+});
 
 describe('confirmed assistant execution', () => {
     it('review prepares immutable intent without changing domain state', async () => {

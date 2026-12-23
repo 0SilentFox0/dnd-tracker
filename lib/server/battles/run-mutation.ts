@@ -18,6 +18,7 @@ import type {
     RunBattleMutationOptions,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import {
+    admitBattleRequest,
     BattleOperationError,
     runGuardedBattleOperationCore,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
@@ -115,6 +116,8 @@ export async function runBattleMutation<TBody>(
                       )),
                       ...supplied,
                   };
+
+        await admitBattleRequest(userId, options, deps);
 
         const raw: unknown = await req.json().catch(() => undefined);
 

@@ -64,7 +64,7 @@ function parseBody<TBody>(schema: ZodType<TBody>, raw: unknown) {
     return direct.success ? direct : schema.safeParse(withoutVersion(raw));
 }
 
-/** Rate limit, membership and body parsing; nothing is mutated yet. */
+/** Membership and body parsing; nothing is mutated yet. */
 export async function loadAndParse<TBody>(
     args: {
         userId: string;
@@ -77,24 +77,7 @@ export async function loadAndParse<TBody>(
 
     const { id: campaignId, battleId } = options.params;
 
-    const [rate, loaded] = await Promise.all([
-        options.rateLimitScope
-            ? deps.rateLimit({
-                  userId,
-                  scope: options.rateLimitScope,
-                  battleId,
-              })
-            : null,
-        deps.loadBattle({ battleId, campaignId, userId }),
-    ]);
-
-    if (rate && !rate.allowed)
-        throw new BattleOperationError(
-            429,
-            API_ERRORS.TOO_MANY_REQUESTS,
-            undefined,
-            rate
-        );
+    const loaded = await deps.loadBattle({ battleId, campaignId, userId });
 
     if (!loaded) throw new BattleAccessError(404, API_ERRORS.NOT_FOUND);
 

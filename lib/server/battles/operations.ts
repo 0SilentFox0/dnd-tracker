@@ -466,6 +466,13 @@ const OPERATIONS: Record<string, Loader> = {
     }),
 };
 
+export const battleOperationScope = (
+    name: string
+): Definition['rateLimitScope'] =>
+    Object.hasOwn(OPERATIONS, name)
+        ? OPERATIONS[name].rateLimitScope
+        : systemBattleOperation(name)?.settings.rateLimitScope;
+
 /** The HTTP and actor entry points consume these same schemas, guards and mutations. */
 export async function getBattleOperation(
     name: string,

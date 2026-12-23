@@ -15,6 +15,7 @@ import type { BattleWrite } from '@/lib/utils/battle/store';
 import { rngOf } from '@/lib/utils/common/rng';
 
 export { PUSHER_DELTA_LIMIT_BYTES } from './limits';
+export { admitBattleRequest } from './run-battle-mutation/admit';
 export {
     assertAccess,
     guardBattleContext,
@@ -33,7 +34,7 @@ export {
     BattleOperationError,
 } from './run-battle-mutation/types';
 
-/** Shared guard/load/mutate/plan/settle/persist/emit pipeline. Errors escape the transaction boundary. */
+/** Shared guard/load/mutate/plan/settle/persist/emit pipeline. Errors escape the transaction boundary. The caller runs `admitBattleRequest` first, outside the lock. */
 export async function runGuardedBattleOperationCore<TBody>(
     userId: string,
     raw: unknown,

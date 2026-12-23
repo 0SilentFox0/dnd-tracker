@@ -10,6 +10,7 @@ import {
 import 'server-only';
 import { getTranslator } from '@/lib/i18n/translator';
 import {
+    admitBattleAction,
     prepareBattleAction,
     readBattleAction,
     runBattleAction,
@@ -51,6 +52,7 @@ const operations: readonly AssistantActionDef[] = [
         confirmation: HUMAN_BATTLE_ACTIONS.has(operation)
             ? 'always'
             : 'standard',
+        admit: (caller, raw) => admitBattleAction(caller.actor, operation, raw),
         prepare: (caller, raw) => prepareBattleAction(caller, operation, raw),
         execute: (ctx, raw) =>
             runBattleAction(

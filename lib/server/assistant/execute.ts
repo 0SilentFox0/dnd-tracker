@@ -161,6 +161,28 @@ async function executeIntent(
     );
 }
 
+async function admitConfirmation(
+    { db, catalog }: ExecutorDeps,
+    caller: AssistantCaller,
+    id: string
+) {
+    const row = await db.assistantIntent.findFirst({
+        where: {
+            id,
+            ...intentOwner(caller),
+            status: 'pending',
+            redactedAt: null,
+        },
+        select: { actionId: true, payload: true },
+    });
+
+    if (!row) return;
+
+    const action = catalog.getAction(row.actionId);
+
+    if ('admit' in action) await action.admit?.(caller, row.payload);
+}
+
 async function dispatchActionWith(
     deps: ExecutorDeps,
     caller: AssistantCaller,
@@ -201,6 +223,8 @@ async function dispatchActionWith(
     });
 
     if (prior) return prior;
+
+    await action.admit?.(caller, input);
 
     const preview = parseInput(
         actionPreviewSchema,
@@ -270,12 +294,17 @@ export function createAssistantExecutor(options: Options = {}) {
         if (actor.via !== 'session' || actor.scopes !== null || !actor.isDM)
             throw forbidden();
 
-        return executeIntent(
-            deps,
-            { actor, channel: 'chat', threadId: null, tokenId: null, locale },
-            id,
-            true
-        );
+        const caller: AssistantCaller = {
+            actor,
+            channel: 'chat',
+            threadId: null,
+            tokenId: null,
+            locale,
+        };
+
+        await admitConfirmation(deps, caller, id);
+
+        return executeIntent(deps, caller, id, true);
     }
 
     async function rejectIntent(caller: AssistantCaller, id: string) {

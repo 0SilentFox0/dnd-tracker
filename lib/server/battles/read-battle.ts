@@ -96,34 +96,36 @@ export async function readBattleScene(
 
         if (!userId) throw new BattleAccessError(401, API_ERRORS.UNAUTHORIZED);
 
-        if (ifNoneMatch) {
-            const access = await readDeps.loadAccess({
-                battleId: params.battleId,
-                campaignId: params.id,
+        const args = {
+            battleId: params.battleId,
+            campaignId: params.id,
+            userId,
+        };
+
+        const access = ifNoneMatch ? await readDeps.loadAccess(args) : null;
+
+        if (ifNoneMatch && access?.isMember) {
+            const etag = sceneEtag(
+                access.version,
                 userId,
-            });
+                Boolean(access.isDM)
+            );
 
-            if (access && access.isMember) {
-                const etag = sceneEtag(
-                    access.version,
-                    userId,
-                    Boolean(access.isDM)
-                );
-
-                if (ifNoneMatch.split(',').some((t) => t.trim() === etag))
-                    return new NextResponse(null, {
-                        status: 304,
-                        headers: { ...REVALIDATE_HEADERS, ETag: etag },
-                    });
-            }
+            if (ifNoneMatch.split(',').some((t) => t.trim() === etag))
+                return new NextResponse(null, {
+                    status: 304,
+                    headers: { ...REVALIDATE_HEADERS, ETag: etag },
+                });
         }
 
+        const denial = access?.isMember
+            ? null
+            : await deps.memberDenial?.(args);
+
+        if (denial) throw denial;
+
         const run = async () => {
-            const loaded = await deps.loadBattle({
-                battleId: params.battleId,
-                campaignId: params.id,
-                userId,
-            });
+            const loaded = await deps.loadBattle(args);
 
             if (!loaded) throw new BattleAccessError(404, API_ERRORS.NOT_FOUND);
 

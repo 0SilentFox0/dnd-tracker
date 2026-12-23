@@ -7,7 +7,9 @@ export type BattleOperationParams = {
     participantId?: string;
 };
 export type Definition = Omit<RunBattleMutationOptions<unknown>, 'params'>;
-export type Loader = (params: BattleOperationParams) => Promise<Definition>;
+/** The scope is readable without loading the mutation: a request is admitted before anything else. */
+export type Loader = ((params: BattleOperationParams) => Promise<Definition>) &
+    Pick<Definition, 'rateLimitScope'>;
 export type Loaded<T> = Pick<RunBattleMutationOptions<T>, 'schema' | 'mutate'>;
 type Settings<T> = Omit<
     RunBattleMutationOptions<T>,
@@ -20,10 +22,13 @@ export function operation<T>({
 }: Settings<T> & {
     load: (params: BattleOperationParams) => Promise<Loaded<T>>;
 }): Loader {
-    return async (params) =>
-        ({
-            requireStatus: BattleStatus.ACTIVE,
-            ...settings,
-            ...(await load(params)),
-        }) as Definition;
+    return Object.assign(
+        async (params: BattleOperationParams) =>
+            ({
+                requireStatus: BattleStatus.ACTIVE,
+                ...settings,
+                ...(await load(params)),
+            }) as Definition,
+        { rateLimitScope: settings.rateLimitScope }
+    );
 }

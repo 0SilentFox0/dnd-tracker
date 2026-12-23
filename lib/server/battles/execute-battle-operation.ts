@@ -19,10 +19,14 @@ import type {
     ActionResult,
 } from '@/lib/server/assistant/types';
 import { ContentError } from '@/lib/server/content/errors';
-import { runContentWriteContext } from '@/lib/server/content/write-context';
+import {
+    currentContentWrite,
+    runContentWriteContext,
+} from '@/lib/server/content/write-context';
 import type { Actor } from '@/lib/utils/api/actor';
 import { needFailure } from '@/lib/utils/api/need';
 import {
+    admitBattleRequest,
     BattleOperationError,
     type PipelineDeps,
     runGuardedBattleOperationCore,
@@ -135,6 +139,25 @@ function pipelineDepsFor(
         : base;
 }
 
+export function throwAsContentError(error: unknown): never {
+    if (error instanceof BattleConflictError)
+        throw Object.assign(new ContentError(error.message, 409), {
+            code: 'conflict',
+            currentVersion: error.currentVersion,
+        });
+
+    if (error instanceof BattleRuleError)
+        throw Object.assign(
+            new ContentError(error.message, 422, undefined, error.params),
+            { code: error.code }
+        );
+
+    if (error instanceof BattleOperationError)
+        throw new ContentError(error.message, error.status);
+
+    throw error;
+}
+
 /** Internal actor entry point; catalog/transport registration belongs to T14. */
 export async function executeBattleOperation(
     actor: Actor,
@@ -189,6 +212,12 @@ export async function executeBattleOperation(
 
     const deps = pipelineDepsFor(execution, injectedDeps);
 
+    // An open write scope means its owner admitted the request before taking the lock
+    if (!currentContentWrite())
+        await admitBattleRequest(actor.userId, options, deps).catch(
+            throwAsContentError
+        );
+
     const run = async (): Promise<ActionResult> => {
         const outcome = await runGuardedBattleOperationCore(
             actor.userId,
@@ -197,29 +226,7 @@ export async function executeBattleOperation(
             options,
             deps,
             { logLocale: locale }
-        ).catch((error: unknown) => {
-            if (error instanceof BattleConflictError)
-                throw Object.assign(new ContentError(error.message, 409), {
-                    code: 'conflict',
-                    currentVersion: error.currentVersion,
-                });
-
-            if (error instanceof BattleRuleError)
-                throw Object.assign(
-                    new ContentError(
-                        error.message,
-                        422,
-                        undefined,
-                        error.params
-                    ),
-                    { code: error.code }
-                );
-
-            if (error instanceof BattleOperationError)
-                throw new ContentError(error.message, error.status);
-
-            throw error;
-        });
+        ).catch(throwAsContentError);
 
         return {
             data: {
