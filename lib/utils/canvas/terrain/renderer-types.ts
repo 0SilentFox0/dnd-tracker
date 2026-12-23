@@ -12,6 +12,7 @@ export interface TerrainView {
 export interface TerrainRenderer {
     setScene(scene: TerrainScene, textures: Map<string, TexImageSource>): void;
     setSettlementLabels(labels: { north: string }): void;
+    /** Reaches the GPU with the next frame. Every edit has to be reported: the auto stamps follow the masks through it. */
     uploadMasks(set: MaskSet, dirty?: DirtyRect | null, only?: readonly number[] | null): void;
     hasMasks(set: MaskSet): boolean;
     setStamps(
@@ -23,6 +24,8 @@ export interface TerrainRenderer {
     settle(): void;
     /** Settles with the auto-stamp scatter in a worker; `onReady` fires right away and again once the stamps are queued; resolves then. */
     settleAsync(onReady: () => void): Promise<void>;
+    /** Derives everything from the masks anew for `readPixels`; the scatter runs in the worker, or is reused while no edit came since. */
+    prepareBake(set: MaskSet): Promise<void>;
     readonly animated: boolean;
     /** The WebGL context is gone (true even before its event fires): calls draw nothing and may throw. */
     readonly lost: boolean;

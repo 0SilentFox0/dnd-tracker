@@ -7,7 +7,7 @@ import {
     type Program,
     uploadImage,
 } from '@/lib/utils/canvas/terrain/gl';
-import { uploadMaskTextures } from '@/lib/utils/canvas/terrain/mask-upload';
+import { createMaskTextures } from '@/lib/utils/canvas/terrain/mask-upload';
 import {
     createPathLayer,
     PATH_FS,
@@ -28,18 +28,15 @@ import {
     type LayerUniform,
     type LayerUniforms,
 } from '@/lib/utils/canvas/terrain/uniforms';
-import { autoStampEntries } from '@/lib/utils/canvas/terrain/world/auto-entries';
+import { createAutoScatter } from '@/lib/utils/canvas/terrain/world/auto-scatter';
 import { createGroundSampler } from '@/lib/utils/canvas/terrain/world/ground-sample';
 import { createWorldPass, type WorldPass } from '@/lib/utils/canvas/terrain/world/pass';
 import { createRiverLayer, type RiverLayer } from '@/lib/utils/canvas/terrain/world/river-layer';
 import { createRoadLayer, type RoadLayer } from '@/lib/utils/canvas/terrain/world/roads';
-import { scatterKeyOf } from '@/lib/utils/canvas/terrain/world/scatter-key';
 import { makeWorldSprites } from '@/lib/utils/canvas/terrain/world/sprites';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
-import type { AutoStamp } from '@/lib/utils/terrain/world/auto-stamp-types';
-import { scatterAutoStamps } from '@/lib/utils/terrain/world/auto-stamps';
-import { runTerrainJob } from '@/lib/workers/terrain-client';
+import { createTerrainWorker, type TerrainWorker } from '@/lib/workers/terrain-client';
 import type { AtlasTone, TerrainScene, TerrainStamp } from '@/types/terrain';
 
 export type { TerrainRenderer, TerrainView };
@@ -52,7 +49,8 @@ const TEX_UNIT = 1;
 
 const ATLAS_UNIT = 2;
 
-export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRenderer | null {
+/** `sharedWorker` runs the auto-stamp scatter; without it the renderer has a worker of its own, closed by `dispose`. */
+export function createTerrainRenderer(canvas: HTMLCanvasElement, sharedWorker?: TerrainWorker): TerrainRenderer | null {
     const ctx0 = getGl2(canvas);
 
     if (!ctx0) return null;
@@ -120,9 +118,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         new Uint8Array([200, 200, 200, 255]),
     );
 
-    const maskTextures: WebGLTexture[] = [];
-
-    let maskSize = { w: 0, h: 0 };
+    const maskTextures = createMaskTextures(gl);
 
     let atlasTex: WebGLTexture | null = null;
 
@@ -136,10 +132,6 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
     let lastMasks: MaskSet | null = null;
 
-    let masksChanged = false;
-
-    let scatterKey = '';
-
     let stampsDirty = false;
 
     let lastStamps: TerrainStamp[] = [];
@@ -149,6 +141,16 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
     let lastAuto: AutoStampEntry[] = [];
 
     const ground = createGroundSampler(() => scene, () => lastMasks);
+
+    const worker = sharedWorker ?? createTerrainWorker();
+
+    const autoStamps = createAutoScatter(worker, {
+        settled() {
+            ground.reset();
+            worldPass?.settleRelief();
+        },
+        stamps: (entries) => setStamps(lastStamps, lastImages, entries),
+    });
 
     function setScene(next: TerrainScene, textures: Map<string, TexImageSource>): void {
         scene = next;
@@ -186,13 +188,8 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
             worldPass.setTone(tone);
             worldPass.setTextures(textures);
 
-            const scatter = scatterKeyOf(next);
-
-            if (scatter !== scatterKey) {
-                scatterKey = scatter;
+            if (autoStamps.setScene(next)) {
                 lastAuto = [];
-                masksChanged = true;
-                scatterToken++;
                 worldPass.markMasksDirty();
             }
 
@@ -223,12 +220,12 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
     function uploadMasks(set: MaskSet, dirty?: DirtyRect | null, only?: readonly number[] | null): void {
         if (scene?.mode === 'location') return locationSync.uploadMasks(set);
 
-        const resized = set.w !== maskSize.w || set.h !== maskSize.h;
+        const resized = set.w !== lastMasks?.w || set.h !== lastMasks.h;
 
         worldPass?.markMasksDirty(resized ? null : dirty);
         lastMasks = set;
-        masksChanged = true;
-        maskSize = uploadMaskTextures(gl, maskTextures, maskSize, set, dirty, only);
+        maskTextures.queue(set, dirty, only);
+        autoStamps.touch(set, dirty, only);
     }
 
     function setStamps(
@@ -300,6 +297,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
     function render(w: number, h: number, view: TerrainView, time: number, anim: boolean, bake = false): void {
         if (scene?.mode === 'location') return void (bake ? locationSync.bake(w, h, time) : locationSync.draw(w, h, view, time));
 
+        maskTextures.flush();
         flushStamps();
 
         const world = scene?.mode === 'world' ? worldPass : null;
@@ -313,7 +311,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
         if (world) {
-            world.drawBase({ w, h, view, scene, maskTex: maskTextures, maskSize, time, anim });
+            world.drawBase({ w, h, view, scene, maskTex: maskTextures.list, maskSize: maskTextures.size, time, anim });
         } else if (uniforms) {
             gl.useProgram(layerProg.program);
             gl.bindVertexArray(triVao);
@@ -330,11 +328,11 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
             setLayerUniforms(uniforms.base, true);
             bindSurface(uniforms.base.textureKey);
-            bindUnit(gl, MASK_UNIT, maskTextures[0] ?? blank);
+            bindUnit(gl, MASK_UNIT, maskTextures.list[0] ?? blank);
             gl.drawArrays(gl.TRIANGLES, 0, 3);
 
             for (const layer of uniforms.layers) {
-                const mask = maskTextures[layer.maskUnit];
+                const mask = maskTextures.list[layer.maskUnit];
 
                 if (!mask) continue;
 
@@ -359,7 +357,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
             drawStampPass(gl, stampProgram.prog(), { scene, view, w, h, count: stampCount, bindLift });
         }
 
-        world?.drawFx({ w, h, view, scene, maskTex: maskTextures, maskSize, time, anim });
+        world?.drawFx({ w, h, view, scene, maskTex: maskTextures.list, maskSize: maskTextures.size, time, anim });
 
         gl.bindVertexArray(null);
         gl.activeTexture(gl.TEXTURE0);
@@ -370,78 +368,29 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         render(canvas.width, canvas.height, view, time, true);
     }
 
-    let scatterToken = 0;
-
     function settle(): void {
-        if (scene?.mode === 'location') return locationSync.settle();
-
-        if (!scene || scene.mode !== 'world' || !lastMasks || !masksChanged) return;
-
-        masksChanged = false;
-        scatterToken++;
-        ground.reset();
-        worldPass?.settleRelief();
-        performance.clearMarks('terrain:scatter-start');
-        performance.clearMeasures('terrain:scatter');
-        performance.mark('terrain:scatter-start');
-
-        const auto = scatterAutoStamps(lastMasks, scene.size, scene.seed, scene.style, worldScaleOf(scene), stampLookOf(scene), atlasToneOf(scene));
-
-        performance.measure('terrain:scatter', 'terrain:scatter-start');
-        setStamps(lastStamps, lastImages, autoStampEntries(auto, scene.size, scene.style, worldScaleOf(scene), atlasToneOf(scene)));
+        if (scene?.mode === 'location') locationSync.settle();
+        else if (scene?.mode === 'world') autoStamps.settle();
     }
 
-    /** Like `settle` but the auto-stamp scatter runs in a worker; `onReady` fires when the new stamps are queued for the next draw. */
     function settleAsync(onReady: () => void): Promise<void> {
-        if (scene?.mode !== 'world' || !lastMasks || !masksChanged) {
-            settle();
-            onReady();
+        if (scene?.mode === 'world') return autoStamps.settleAsync(onReady);
 
-            return Promise.resolve();
-        }
-
-        const current = scene;
-
-        const token = ++scatterToken;
-
-        const job = runTerrainJob({
-            kind: 'scatter',
-            masks: lastMasks,
-            size: current.size,
-            seed: current.seed,
-            style: current.style,
-            worldScale: worldScaleOf(current),
-            look: stampLookOf(current),
-            tone: atlasToneOf(current),
-        });
-
-        if (!job) {
-            settle();
-            onReady();
-
-            return Promise.resolve();
-        }
-
-        masksChanged = false;
-        ground.reset();
-        worldPass?.settleRelief();
+        settle();
         onReady();
 
-        return job.then(
-            (auto) => {
-                if (token !== scatterToken) return;
+        return Promise.resolve();
+    }
 
-                setStamps(lastStamps, lastImages, autoStampEntries(auto as AutoStamp[], current.size, current.style, worldScaleOf(current), atlasToneOf(current)));
-                onReady();
-            },
-            () => {
-                if (token !== scatterToken) return;
+    async function prepareBake(set: MaskSet): Promise<void> {
+        if (scene?.mode !== 'world' || lastMasks !== set) uploadMasks(set);
+        else {
+            maskTextures.queue(set);
+            worldPass?.markMasksDirty();
+        }
 
-                masksChanged = true;
-                settle();
-                onReady();
-            },
-        );
+        if (scene?.mode === 'world') await autoStamps.renew();
+        else settle();
     }
 
     function readPixels(w: number, h: number, opts: { anim?: boolean; time?: number } = {}): ImageData {
@@ -462,8 +411,10 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
     function dispose(): void {
         surfaceTextures.forEach((t) => gl.deleteTexture(t));
         surfaceTextures.clear();
-        maskTextures.forEach((t) => gl.deleteTexture(t));
-        maskTextures.length = 0;
+        maskTextures.dispose();
+        autoStamps.dispose();
+
+        if (!sharedWorker) worker.dispose();
 
         if (atlasTex) gl.deleteTexture(atlasTex);
 
@@ -483,11 +434,12 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         setScene,
         setSettlementLabels: locationSync.setLabels,
         uploadMasks,
-        hasMasks: (set) => (scene?.mode === 'location' ? locationSync.hasMasks(set) : lastMasks === set && maskTextures.length > 0),
+        hasMasks: (set) => (scene?.mode === 'location' ? locationSync.hasMasks(set) : lastMasks === set),
         setStamps,
         draw,
         settle,
         settleAsync,
+        prepareBake,
         get animated() {
             return scene?.mode === 'world' || locationSync.animated;
         },

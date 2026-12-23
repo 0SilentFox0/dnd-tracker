@@ -9,7 +9,7 @@ import { useReducedMotion } from '@/lib/hooks/common';
 import { createTerrainAssetCache, loadTerrainAssets } from '@/lib/utils/canvas/terrain/assets';
 import { createTerrainRenderer, type TerrainRenderer } from '@/lib/utils/canvas/terrain/renderer';
 import { subscribe } from '@/lib/utils/canvas/ticker';
-import { type DirtyRect, unionRects } from '@/lib/utils/terrain/mask/brush';
+import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type { Viewport } from '@/lib/utils/terrain/viewport';
 import type { TerrainScene } from '@/types/terrain';
@@ -53,27 +53,14 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
 
     const [noWebgl, setNoWebgl] = useState(false);
 
-    const pendingUpload = useRef<{ rect: DirtyRect | null; masks: Set<number> } | null>(null);
-
     const usable = useCallback(() => (rendererRef.current?.lost ? null : rendererRef.current), []);
 
-    const flushUpload = useCallback(() => {
-        const queued = pendingUpload.current;
-
-        if (!queued) return;
-
-        pendingUpload.current = null;
-        usable()?.uploadMasks(masks, queued.rect, [...queued.masks]);
-    }, [masks, usable]);
-
     const drawNow = useCallback(() => {
-        flushUpload();
-
         const view = viewRef.current ?? ORIGIN;
 
         if (animating.current) usable()?.draw(view, (performance.now() - animStart.current) / 1000);
         else usable()?.draw(view);
-    }, [flushUpload, usable]);
+    }, [usable]);
 
     // One draw per animation frame however many pointer events or uploads arrive.
     const scheduleDraw = useCallback(() => {
@@ -99,21 +86,6 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
 
             if (!current) return;
 
-            // Strokes queue their rect; one sub-upload per frame covers every pointer event in it.
-            if (!full && !settle && dirty && touched) {
-                const queued = pendingUpload.current;
-
-                pendingUpload.current = {
-                    rect: unionRects(queued?.rect ?? null, dirty),
-                    masks: new Set([...(queued?.masks ?? []), ...touched]),
-                };
-                scheduleDraw();
-
-                return;
-            }
-
-            flushUpload();
-
             try {
                 if (full) current.setScene(scene, new Map());
             } catch (error) {
@@ -124,13 +96,13 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
                 return;
             }
 
-            current.uploadMasks(masks, dirty);
+            current.uploadMasks(masks, dirty, touched);
 
             if (settle) current.settle();
 
             scheduleDraw();
         },
-        [masks, scheduleDraw, flushUpload, usable]
+        [masks, scheduleDraw, usable]
     );
 
     const settle = useCallback(() => {
@@ -138,14 +110,12 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
 
         if (!current) return;
 
-        flushUpload();
-
         // stamps arrive from a worker later; a first painted water stroke starts the animation loop
         current.settleAsync(() => {
             scheduleDraw();
             setAnimated(current.animated);
         });
-    }, [scheduleDraw, flushUpload, usable]);
+    }, [scheduleDraw, usable]);
 
     // Created in an effect so StrictMode's mount/unmount/mount re-creates it on the same canvas.
     useEffect(() => {
@@ -168,7 +138,6 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
             frameRef.current = 0;
             created?.dispose();
             rendererRef.current = null;
-            pendingUpload.current = null;
             cache.textures.clear();
         };
     }, [canvasRef, lost, generation]);

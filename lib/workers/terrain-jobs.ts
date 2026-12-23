@@ -1,18 +1,41 @@
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
+import type { TilePatch } from '@/lib/utils/terrain/mask/tiles';
 import type { AutoStamp } from '@/lib/utils/terrain/world/auto-stamp-types';
 import type { AtlasTone, GenerateRequest, StampLook, TerrainScene, TerrainStyle } from '@/types/terrain';
 
-export type TerrainJob =
-    | { kind: 'generate'; req: GenerateRequest }
-    | {
-          kind: 'scatter';
-          masks: MaskSet;
-          size: { w: number; h: number };
-          seed: number;
-          style: TerrainStyle;
-          worldScale: number;
-          look: StampLook;
-          tone: AtlasTone;
-      };
+/** Brings the masks the worker keeps up to date; in a tile update `before` holds the new pixels of the tile. */
+export type MaskUpdate = { kind: 'full'; masks: MaskSet } | { kind: 'tiles'; tiles: TilePatch };
 
-export type TerrainJobResult = { scene: TerrainScene; masks: MaskSet } | AutoStamp[];
+export interface ScatterParams {
+    size: { w: number; h: number };
+    seed: number;
+    style: TerrainStyle;
+    worldScale: number;
+    look: StampLook;
+    tone: AtlasTone;
+}
+
+export interface TerrainJobs {
+    generate: { req: GenerateRequest };
+    scatter: { update: MaskUpdate; params: ScatterParams };
+    encode: { pixels: Uint8ClampedArray<ArrayBuffer>; w: number; h: number; quality: number };
+}
+
+export interface TerrainJobResults {
+    generate: { scene: TerrainScene; masks: MaskSet };
+    scatter: AutoStamp[];
+    encode: Blob;
+}
+
+export type TerrainJobKind = keyof TerrainJobs;
+
+export type TerrainJob = { [K in TerrainJobKind]: { kind: K } & TerrainJobs[K] }[TerrainJobKind];
+
+export interface TerrainMessage {
+    id: number;
+    job: TerrainJob;
+}
+
+export type TerrainReply =
+    | { id: number; ok: true; value: TerrainJobResults[TerrainJobKind] }
+    | { id: number; ok: false; error: string };

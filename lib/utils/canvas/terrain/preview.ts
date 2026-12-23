@@ -2,6 +2,7 @@ import { createTerrainAssetCache, loadTerrainAssets } from './assets';
 import { createTerrainRenderer } from './renderer';
 
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
+import { sharedTerrainWorker } from '@/lib/workers/terrain-client';
 import type { TerrainScene } from '@/types/terrain';
 
 const shared = createTerrainAssetCache();
@@ -19,7 +20,7 @@ export async function renderTerrainPreview(
     canvas.width = scene.size.w;
     canvas.height = scene.size.h;
 
-    const renderer = createTerrainRenderer(canvas);
+    const renderer = createTerrainRenderer(canvas, sharedTerrainWorker());
 
     if (!renderer) return fallback(scene, masks);
 
