@@ -11,6 +11,7 @@ import {
     loadBattleAccess,
 } from '@/lib/server/battles/store/load-battle';
 import { saveBattle } from '@/lib/server/battles/store/save-battle';
+import { isLocalDevDatabaseEnv } from '@/lib/server/test-support/local-db';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import {
     BattleConflictError,
@@ -21,10 +22,6 @@ import {
 } from '@/lib/utils/battle/store';
 import { pendingSlot } from '@/systems/morale/__tests__/pending';
 import type { BattleParticipant } from '@/types/battle';
-
-const url = process.env.DATABASE_URL ?? '';
-
-const isLocal = /@(localhost|127\.0\.0\.1):/.test(url);
 
 const ids = {
     user: 'it-user',
@@ -100,7 +97,7 @@ async function cleanup() {
     await prisma.user.deleteMany({ where: { id: { in: [ids.user, ids.dm] } } });
 }
 
-describe.skipIf(!isLocal)('battle store (local DB)', () => {
+describe.skipIf(!isLocalDevDatabaseEnv())('battle store (local DB)', () => {
     beforeAll(async () => {
         await cleanup();
         await prisma.user.createMany({

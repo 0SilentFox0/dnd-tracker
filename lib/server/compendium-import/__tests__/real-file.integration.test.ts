@@ -42,6 +42,7 @@ import { loadBattle } from '@/lib/server/battles/store/load-battle';
 import { saveBattle } from '@/lib/server/battles/store/save-battle';
 import { mutateSystemOperation } from '@/lib/server/battles/system-operations';
 import { createCampaignFromBundle } from '@/lib/server/campaigns/create-campaign';
+import { isLocalDevDatabaseEnv } from '@/lib/server/test-support/local-db';
 import { cellDistance, parseCellKey } from '@/lib/utils/battle/grid/geometry';
 import {
     baseMovement,
@@ -85,12 +86,7 @@ const actor = () => ({
 
 describe.skipIf(!FILE)('real file import', () => {
     beforeAll(async () => {
-        if (
-            !/@(localhost|127\.0\.0\.1)[:/]/.test(
-                process.env.DATABASE_URL ?? ''
-            )
-        )
-            throw new Error('local DB only');
+        if (!isLocalDevDatabaseEnv()) throw new Error('local DB only');
 
         await prisma.user.create({
             data: {

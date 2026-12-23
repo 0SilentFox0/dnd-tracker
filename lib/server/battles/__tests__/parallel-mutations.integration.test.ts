@@ -9,14 +9,11 @@ import { runBattleMutation } from '@/lib/server/battles/run-mutation';
 import { loadBattle } from '@/lib/server/battles/store/load-battle';
 import { saveBattle } from '@/lib/server/battles/store/save-battle';
 import { outsideWriteScope } from '@/lib/server/content/write-context';
+import { isLocalDevDatabaseEnv } from '@/lib/server/test-support/local-db';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import type { PipelineDeps } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { loadRecentEvents } from '@/lib/utils/battle/store';
 import type { ClientBattleDelta } from '@/types/api';
-
-const url = process.env.DATABASE_URL ?? '';
-
-const isLocal = /@(localhost|127\.0\.0\.1):/.test(url);
 
 const ids = {
     player: 'parallel-player',
@@ -225,7 +222,7 @@ async function cleanup() {
     });
 }
 
-describe.skipIf(!isLocal)('parallel battle mutations (local DB)', () => {
+describe.skipIf(!isLocalDevDatabaseEnv())('parallel battle mutations (local DB)', () => {
     beforeAll(async () => {
         await cleanup();
         await prisma.user.createMany({

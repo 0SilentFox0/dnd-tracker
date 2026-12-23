@@ -12,14 +12,11 @@ import { defaultPipelineDeps } from '@/lib/server/battles/pipeline-deps';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
 import { loadBattle } from '@/lib/server/battles/store/load-battle';
 import { saveBattle } from '@/lib/server/battles/store/save-battle';
+import { isLocalDevDatabaseEnv } from '@/lib/server/test-support/local-db';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import type { PipelineDeps } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { toInputJson } from '@/lib/utils/common/json';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-
-const url = process.env.DATABASE_URL ?? '';
-
-const isLocal = /@(localhost|127\.0\.0\.1):/.test(url);
 
 const ids = {
     dm: 'settle-dm',
@@ -168,7 +165,7 @@ async function cleanup() {
     await prisma.user.deleteMany({ where: { id: ids.dm } });
 }
 
-describe.skipIf(!isLocal)('battle settlement (local DB)', () => {
+describe.skipIf(!isLocalDevDatabaseEnv())('battle settlement (local DB)', () => {
     beforeAll(async () => {
         await cleanup();
         await prisma.user.create({

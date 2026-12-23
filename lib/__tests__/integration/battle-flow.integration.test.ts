@@ -13,14 +13,11 @@ import {
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
 import { loadBattle } from '@/lib/server/battles/store/load-battle';
 import { saveBattle } from '@/lib/server/battles/store/save-battle';
+import { isLocalDevDatabaseEnv } from '@/lib/server/test-support/local-db';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import type { PipelineDeps } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { loadRecentEvents, loadSnapshotsFrom } from '@/lib/utils/battle/store';
 import type { ClientBattleDelta } from '@/types/api';
-
-const url = process.env.DATABASE_URL ?? '';
-
-const isLocal = /@(localhost|127\.0\.0\.1):/.test(url);
 
 const ids = {
     player: 'flow-player',
@@ -108,7 +105,7 @@ async function current() {
     return battle;
 }
 
-describe.skipIf(!isLocal)('battle flow (local DB)', () => {
+describe.skipIf(!isLocalDevDatabaseEnv())('battle flow (local DB)', () => {
     beforeAll(async () => {
         await cleanup();
         await prisma.user.createMany({
