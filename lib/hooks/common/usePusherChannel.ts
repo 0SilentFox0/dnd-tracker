@@ -18,6 +18,31 @@ interface ChannelCallbacks {
     onError?: (error: unknown) => void;
 }
 
+const subscribers = new WeakMap<PusherClient, Map<string, number>>();
+
+function joinChannel(pusher: PusherClient, name: string) {
+    const counts = subscribers.get(pusher) ?? new Map<string, number>();
+
+    subscribers.set(pusher, counts);
+    counts.set(name, (counts.get(name) ?? 0) + 1);
+
+    return {
+        channel: pusher.subscribe(name),
+        leave: () => {
+            const left = (counts.get(name) ?? 1) - 1;
+
+            if (left > 0) {
+                counts.set(name, left);
+
+                return;
+            }
+
+            counts.delete(name);
+            pusher.unsubscribe(name);
+        },
+    };
+}
+
 function withPusher(setup: (pusher: PusherClient) => () => void): () => void {
     if (typeof window === 'undefined' || !process.env.NEXT_PUBLIC_PUSHER_KEY)
         return () => {};
@@ -61,7 +86,7 @@ export function usePusherChannel(
         if (!name) return;
 
         return withPusher((pusher) => {
-            const channel = pusher.subscribe(name);
+            const { channel, leave } = joinChannel(pusher, name);
 
             const bindings: [string, (data: unknown) => void][] = [
                 ...events
@@ -77,9 +102,12 @@ export function usePusherChannel(
 
             for (const [event, fn] of bindings) channel.bind(event, fn);
 
+            // pusher-js emits subscription_succeeded once per channel, so a late subscriber would never hear it
+            if (channel.subscribed) subscribed();
+
             return () => {
                 for (const [event, fn] of bindings) channel.unbind(event, fn);
-                pusher.unsubscribe(name);
+                leave();
             };
         });
     }, [name, events]);

@@ -16,7 +16,6 @@ export const USER_CHANNEL_PREFIX = 'private-user-';
 
 export const NOTIFY_CHANNEL_PREFIX = 'private-notify-';
 
-/** Separate from `private-user-*`: the battle unsubscribes from it on unmount. */
 export const notifyChannelName = (userId: string): string =>
     `${NOTIFY_CHANNEL_PREFIX}${userId}`;
 
