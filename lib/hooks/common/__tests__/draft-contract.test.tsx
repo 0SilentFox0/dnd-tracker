@@ -5,6 +5,7 @@ import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ConfirmContext } from '../confirm-context';
+import { DRAFT_RETRY_MS } from '../draft-machine';
 import { useVersionedDraft } from '../useVersionedDraft';
 
 import { ApiError } from '@/lib/api/client';
@@ -177,8 +178,10 @@ describe.each([
         );
     });
 
-    afterEach(() => {
+    afterEach(async () => {
         cleanup();
+        // the unmounted draft writes its rest before the mocks are reset
+        await vi.advanceTimersByTimeAsync(0);
         document.body.innerHTML = '';
         vi.useRealTimers();
         vi.resetAllMocks();
@@ -376,5 +379,69 @@ describe.each([
 
         await act(() => result.current.reload());
         expect(asksOnLink()).toBe(false);
+    });
+
+    it('a write that never reached the server is repeated once', async () => {
+        server.write
+            .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+            .mockRejectedValueOnce(new TypeError('Failed to fetch'));
+
+        const { result } = mount(useRig);
+
+        act(() => result.current.edit('a'));
+        await wait();
+        expect(result.current.state).toBe('error');
+
+        await wait(DRAFT_RETRY_MS);
+        expect(server.write).toHaveBeenCalledTimes(2);
+        expect(result.current.state).toBe('error');
+
+        await wait(DRAFT_RETRY_MS * 5);
+        expect(server.write).toHaveBeenCalledTimes(2);
+
+        act(() => result.current.edit('ab'));
+        await wait();
+        expect(result.current).toMatchObject({ text: 'ab', state: 'saved' });
+    });
+
+    it('the repeat saves the text without the DM', async () => {
+        server.write.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+
+        const { result } = mount(useRig);
+
+        act(() => result.current.edit('a'));
+        await wait();
+        await wait(DRAFT_RETRY_MS);
+
+        expect(server.write.mock.lastCall).toEqual([{ text: 'a', version: 1 }]);
+        expect(result.current).toMatchObject({ state: 'saved', error: null });
+    });
+
+    it('leaving with the connection down still gets the repeat', async () => {
+        server.write.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+
+        const { result, unmount } = mount(useRig);
+
+        act(() => result.current.edit('last'));
+        unmount();
+        await wait(DRAFT_RETRY_MS);
+
+        expect(server.write.mock.calls).toEqual([
+            [{ text: 'last', version: 1 }],
+            [{ text: 'last', version: 1 }],
+        ]);
+    });
+
+    it.each([400, 500])('an answered failure (%i) is not repeated', async (status) => {
+        server.write.mockRejectedValueOnce(new ApiError('x', status, '/x'));
+
+        const { result } = mount(useRig);
+
+        act(() => result.current.edit('a'));
+        await wait();
+        await wait(DRAFT_RETRY_MS * 2);
+
+        expect(server.write).toHaveBeenCalledOnce();
+        expect(result.current.state).toBe('error');
     });
 });

@@ -2,6 +2,8 @@ import { createExternalStore } from './external-store';
 
 import { ApiError } from '@/lib/api/client';
 
+export const DRAFT_RETRY_MS = 5000;
+
 export type DraftState = 'saved' | 'dirty' | 'saving' | 'error' | 'conflict';
 
 export type DraftError = { message: string; retryable: boolean };
@@ -67,6 +69,9 @@ export function createDraftMachine<V extends object, R>(
 
     let timer: ReturnType<typeof setTimeout> | null = null;
 
+    // one repeat per edit: a longer outage waits for the DM
+    let repeated = false;
+
     const show = (next: Partial<Snapshot<V>>) =>
         store.set((shown) => ({ ...shown, ...next }));
 
@@ -74,6 +79,11 @@ export function createDraftMachine<V extends object, R>(
         if (timer) clearTimeout(timer);
 
         timer = null;
+    };
+
+    const flushIn = (ms: number) => {
+        cancelTimer();
+        timer = setTimeout(() => void flush(), ms);
     };
 
     const enterConflict = () => {
@@ -116,6 +126,11 @@ export function createDraftMachine<V extends object, R>(
                     ? { message: e.message, retryable: false }
                     : { message: options.text.notSaved, retryable: true },
         });
+
+        if (status === null && !repeated) {
+            repeated = true;
+            flushIn(DRAFT_RETRY_MS);
+        }
     };
 
     const save = async () => {
@@ -191,8 +206,8 @@ export function createDraftMachine<V extends object, R>(
             if (conflict) return;
 
             show({ state: 'dirty' });
-            cancelTimer();
-            timer = setTimeout(() => void flush(), options.autosaveMs);
+            repeated = false;
+            flushIn(options.autosaveMs);
         },
         reload: async () => {
             await settle();
