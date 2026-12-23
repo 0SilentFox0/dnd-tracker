@@ -25,6 +25,7 @@ import { PurseBar } from './PurseBar';
 import { EmptyState, QueryState } from '@/components/common/states';
 import { systemUiOf } from '@/components/systems';
 import { Button } from '@/components/ui/button';
+import { Presence } from '@/components/ui/presence';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { useInventory } from '@/lib/hooks/characters';
 import { useSeenOnOpen } from '@/lib/hooks/notifications';
@@ -190,9 +191,11 @@ export function InventoryTab({ inBattle = false }: { inBattle?: boolean }) {
                     },
                 }}
             />
-            {grantOpen && (
-                <GrantArtifactDialog open onOpenChange={setGrantOpen} />
-            )}
+            <Presence show={grantOpen}>
+                {(o) => (
+                    <GrantArtifactDialog open={o} onOpenChange={setGrantOpen} />
+                )}
+            </Presence>
             {editing && (
                 <ItemDialog
                     item={editing === 'new' ? null : editing}

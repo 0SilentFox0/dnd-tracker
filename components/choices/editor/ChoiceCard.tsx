@@ -9,6 +9,7 @@ import { EntityIcon } from '@/components/common/entity/EntityIcon';
 import { MarkdownLite } from '@/components/common/entity/MarkdownLite';
 import { HudButton } from '@/components/hud';
 import { OptionButton } from '@/components/hud/OptionButton';
+import { Presence } from '@/components/ui/presence';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { cn } from '@/lib/utils';
 import type { Requirement } from '@/lib/utils/characters/choices/requirements';
@@ -40,14 +41,21 @@ export function DetailsButton({ title, text, className }: DetailsButtonProps) {
             >
                 <Info className="size-4" aria-hidden="true" />
             </HudButton>
-            {open && (
-                <ResponsiveDialog hud open onOpenChange={setOpen} title={title}>
-                    <MarkdownLite
-                        className="space-y-2 text-sm"
-                        text={typeof text === 'function' ? text() : text}
-                    />
-                </ResponsiveDialog>
-            )}
+            <Presence show={open}>
+                {(o) => (
+                    <ResponsiveDialog
+                        hud
+                        open={o}
+                        onOpenChange={setOpen}
+                        title={title}
+                    >
+                        <MarkdownLite
+                            className="space-y-2 text-sm"
+                            text={typeof text === 'function' ? text() : text}
+                        />
+                    </ResponsiveDialog>
+                )}
+            </Presence>
         </>
     );
 }

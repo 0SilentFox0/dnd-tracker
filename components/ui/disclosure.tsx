@@ -81,8 +81,8 @@ function Disclosure({
                     forceMount
                     data-slot="disclosure-content"
                 >
-                    <div className={cn('disclosure-inner', contentClassName)}>
-                        {children}
+                    <div className="disclosure-inner">
+                        <div className={contentClassName}>{children}</div>
                     </div>
                 </AccordionPrimitive.Content>
             </AccordionPrimitive.Item>

@@ -10,10 +10,11 @@ import { ImageUpload } from '@/components/common/fields/ImageUpload';
 import { FormAlert } from '@/components/common/states';
 import { HudSection } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
+import { Disclosure } from '@/components/ui/disclosure';
 import { Label } from '@/components/ui/label';
 import { LabeledInput } from '@/components/ui/labeled-input';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
+import { SwitchField } from '@/components/ui/switch-field';
 import { Textarea } from '@/components/ui/textarea';
 import { CampaignStatus } from '@/lib/constants/campaigns';
 import { syncTitleKey } from '@/lib/constants/source-sync';
@@ -120,6 +121,7 @@ export function CampaignSettingsDialog({
                 onOpenChange={onOpenChange}
                 title={t('settings.title')}
                 description={t('settings.description')}
+                size="lg"
                 hud
                 footer={
                     <>
@@ -141,31 +143,33 @@ export function CampaignSettingsDialog({
                     </>
                 }
             >
-                <HudSection title={t('settings.campaign')}>
+                <HudSection title={t('settings.campaign')} panel>
                     <div className="space-y-4">
-                <div className="space-y-2">
-                    <ImageUpload
-                        value={fields.coverImage ?? ''}
-                        onChange={(value) => set('coverImage', value || null)}
-                        label={t('settings.coverImage')}
-                        fallbackText={fields.name}
-                        maxSide={1600}
-                    />
-                    <p className="text-xs text-hud-muted">
-                        {t('settings.coverImageHint')}
-                    </p>
-                    {fields.coverImage && (
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => set('coverImage', null)}
-                            disabled={isSaving}
-                        >
-                            {t('settings.useDefaultCover')}
-                        </Button>
-                    )}
-                </div>
+                        <div className="space-y-2">
+                            <ImageUpload
+                                value={fields.coverImage ?? ''}
+                                onChange={(value) =>
+                                    set('coverImage', value || null)
+                                }
+                                label={t('settings.coverImage')}
+                                fallbackText={fields.name}
+                                maxSide={1600}
+                            />
+                            <p className="text-xs text-hud-muted">
+                                {t('settings.coverImageHint')}
+                            </p>
+                            {fields.coverImage && (
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => set('coverImage', null)}
+                                    disabled={isSaving}
+                                >
+                                    {t('settings.useDefaultCover')}
+                                </Button>
+                            )}
+                        </div>
                         <LabeledInput
                             id="campaign-name"
                             label={t('settings.name')}
@@ -189,106 +193,79 @@ export function CampaignSettingsDialog({
                         </div>
                     </div>
                 </HudSection>
-                <HudSection title={t('settings.rules')}>
+                <HudSection title={t('settings.rules')} panel>
                     <div className="space-y-4">
-                        <div className="grid grid-cols-3 items-end gap-2 sm:grid-cols-4">
-                            <LabeledInput
-                                id="campaign-max-level"
-                                label={t('settings.maxLevel')}
-                                labelClassName="text-xs leading-tight"
-                                type="number"
-                                min="1"
-                                max="30"
-                                value={fields.maxLevel}
-                                onChange={(e) =>
-                                    set(
-                                        'maxLevel',
-                                        parseInt(e.target.value) || 1
-                                    )
-                                }
-                                disabled={isSaving}
-                            />
-                        </div>
-                        <div className="flex items-center space-x-2">
-                            <Checkbox
+                        <LabeledInput
+                            id="campaign-max-level"
+                            label={t('settings.maxLevel')}
+                            className="max-w-28"
+                            type="number"
+                            min="1"
+                            max="30"
+                            value={fields.maxLevel}
+                            onChange={(e) =>
+                                set('maxLevel', parseInt(e.target.value) || 1)
+                            }
+                            disabled={isSaving}
+                        />
+                        <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+                            <SwitchField
                                 id="allow-player-edit"
+                                label={t('settings.allowPlayerEdit')}
                                 checked={fields.allowPlayerEdit}
                                 onCheckedChange={(v) =>
-                                    set('allowPlayerEdit', v === true)
+                                    set('allowPlayerEdit', v)
                                 }
                                 disabled={isSaving}
                             />
-                            <Label htmlFor="allow-player-edit">
-                                {t('settings.allowPlayerEdit')}
-                            </Label>
-                        </div>
-                        <div className="space-y-1">
-                            <div className="flex items-center space-x-2">
-                                <Checkbox
-                                    id="crit-choice-by-dm"
-                                    checked={fields.critChoiceByDm}
-                                    onCheckedChange={(v) =>
-                                        set('critChoiceByDm', v === true)
-                                    }
-                                    disabled={isSaving}
-                                />
-                                <Label htmlFor="crit-choice-by-dm">
-                                    {t('settings.critChoiceByDm')}
-                                </Label>
-                            </div>
-                            <p className="text-xs text-hud-muted">
-                                {t('settings.critChoiceHint')}
-                            </p>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                            <Checkbox
+                            <SwitchField
+                                id="crit-choice-by-dm"
+                                label={t('settings.critChoiceByDm')}
+                                description={t('settings.critChoiceHint')}
+                                checked={fields.critChoiceByDm}
+                                onCheckedChange={(v) =>
+                                    set('critChoiceByDm', v)
+                                }
+                                disabled={isSaving}
+                            />
+                            <SwitchField
                                 id="acquaintances-enabled"
+                                label={t('settings.acquaintances')}
                                 checked={fields.acquaintancesEnabled}
                                 onCheckedChange={(v) =>
-                                    set('acquaintancesEnabled', v === true)
+                                    set('acquaintancesEnabled', v)
                                 }
                                 disabled={isSaving}
                             />
-                            <Label htmlFor="acquaintances-enabled">
-                                {t('settings.acquaintances')}
-                            </Label>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                            <Checkbox
+                            <SwitchField
                                 id="map-library-enabled"
+                                label={t('settings.mapLibrary')}
                                 checked={fields.mapLibraryEnabled}
                                 onCheckedChange={(v) =>
-                                    set('mapLibraryEnabled', v === true)
+                                    set('mapLibraryEnabled', v)
                                 }
                                 disabled={isSaving}
                             />
-                            <Label htmlFor="map-library-enabled">
-                                {t('settings.mapLibrary')}
-                            </Label>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                            <Checkbox
+                            <SwitchField
                                 id="campaign-status"
+                                label={t('settings.active')}
                                 checked={
                                     fields.status === CampaignStatus.ACTIVE
                                 }
                                 onCheckedChange={(v) =>
                                     set(
                                         'status',
-                                        v === true
+                                        v
                                             ? CampaignStatus.ACTIVE
                                             : CampaignStatus.ARCHIVED
                                     )
                                 }
                                 disabled={isSaving}
                             />
-                            <Label htmlFor="campaign-status">
-                                {t('settings.active')}
-                            </Label>
                         </div>
                     </div>
                 </HudSection>
-                <HudSection title={t('settings.templates')}>
+                <HudSection title={t('settings.templates')} panel>
                     <div className="flex flex-wrap gap-2">
                         <Button
                             variant="outline"
@@ -322,11 +299,26 @@ export function CampaignSettingsDialog({
                     </div>
                 </HudSection>
                 {meta.credits && (
-                    <HudSection title={t('settings.credits')}>
-                        <CreditsText credits={meta.credits} />
+                    <HudSection
+                        header={
+                            <Disclosure
+                                summary={
+                                    <span className="hud-sc text-2xl text-hud-ink">
+                                        {t('settings.credits')}
+                                    </span>
+                                }
+                                contentClassName="pt-2"
+                            >
+                                <div className="ds-panel p-4">
+                                    <CreditsText credits={meta.credits} />
+                                </div>
+                            </Disclosure>
+                        }
+                    >
+                        {null}
                     </HudSection>
                 )}
-                <HudSection title={t('settings.danger')}>
+                <HudSection title={t('settings.danger')} panel>
                     <Button
                         variant="destructive"
                         onClick={handleDelete}
