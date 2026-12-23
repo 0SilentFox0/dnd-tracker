@@ -41,6 +41,14 @@
 
 `useBackgroundForm` володіє state/patch/validation/submit/cancel; mutation — чинний `useUpdateBackground`/`useCrudMutation`, navigation — `useNavigateFresh`. BackgroundForm рендерить HUD/choices. Class/feat body normalization лишається доменною. Докази — [S6](../archive/superpowers/plans/2026-10-26-constructor-refactor-s6-progress.md) і [S8](../archive/superpowers/plans/2026-10-26-constructor-refactor-s8-progress.md).
 
+## Групові записи: відпочинок і досвід
+
+- `restParty` і `awardExperience` (`lib/server/characters/core/`) пишуть усю групу обмеженою кількістю запитів під `lockCharacters`: відпочинок — один `UPDATE … FROM (VALUES …)`, досвід — один `updateMany` (два, якщо хтось зупинився на нулі). Обидва обмежені `campaignId`; значення рахуються із заблокованих рядків. Якщо змінено менше рядків, ніж героїв, уся операція відкочується (400).
+- Відпочинок — сирий SQL: `updatedAt` ставиться в запиті (UTC), бо Prisma цього там не робить.
+- Група для короткого й довгого відпочинку будується з одного контексту (`core/rest-party.ts`), а не `buildCharacterParticipant` на кожного героя: запис кампанії читає довідники повз кеш, і таблиця класів вантажилась би для кожного героя окремо.
+- Ігровий годинник оголошується через `afterContentCommit`, тож відкочений відпочинок нічого не розсилає.
+- Тести на базі: `party-rows.integration.test.ts` (кожен рядок шести різних героїв), `party-writes.integration.test.ts` (паралельна зміна, відкат).
+
 ## Створення 5e
 
 Спек `docs/archive/superpowers/specs/2026-12-09-character-creation-5e-design.md`, план у `docs/archive/superpowers/plans/`. Нових колонок і міграцій нема.

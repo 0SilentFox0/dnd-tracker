@@ -1,6 +1,7 @@
 # Slide show («Показ») and music
 
 - `slide_decks`: DM decks, `slides JSONB`. PUT with `expectedUpdatedAt` → 409 on a stale editor.
+- The deck list (`listDecks`, `lib/server/show/deck-store.ts`) is SQL scoped by campaign: the slide count and the cover (first non-empty `imageUrl`) are computed in the database, slides never leave it. A deck holds up to 3 MB of slides, so a new list field goes into that query, not into a `findMany`.
 - `campaign_shows`: one row per campaign, **never deleted** — `seq`/`audio.seq` only grow, otherwise open pages would drop a restarted show as «old».
 - Pure commands in `lib/utils/show/show-command.ts` (on top of `applyAudioCommand`), routes `app/api/campaigns/[id]/{decks,show}`, Pusher `private-show-<campaignId>` / `show-state`. Players get only the current slide + `nextImageUrl`.
 - Images go to bucket `scene-slides` (client resizes to WebP ≤ 2560 px, signed upload).
