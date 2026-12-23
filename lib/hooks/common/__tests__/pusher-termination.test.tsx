@@ -8,9 +8,9 @@ import {
 } from '@/lib/pusher/channels';
 
 // the real browser build of pusher-js: its handling of close codes is what is under test
-vi.mock('pusher-js', async () => ({
-    default: (await import('pusher-js/dist/web/pusher.js')).default,
-}));
+vi.mock('pusher-js', () =>
+    vi.importActual<object>('pusher-js/dist/web/pusher.js')
+);
 
 const BATTLE = 'private-battle-b1';
 
