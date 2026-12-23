@@ -1,0 +1,124 @@
+import { useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { ArrowLeft, ArrowRight, Dices, Minus, Plus, UserPlus } from 'lucide-react';
+import { HudButton } from '@/components/hud';
+import { HudSegmented } from '@/components/hud/HudSegmented';
+import { BackpackIcon, ChecklistIcon, CrossedSwordsIcon, MagicSwirlIcon, SpellBookIcon } from '@/components/hud/icons/battle/game';
+import { CompassStarIcon, CrestIcon, HeroIcon } from '@/components/quiz/QuizIcons';
+import { QuizShell } from '@/components/quiz/QuizShell';
+import { QuizStepper } from '@/components/quiz/QuizStepper';
+import { HeroPreviewCard } from '@/components/quiz/HeroPreviewCard';
+import { BoardPanel } from '@/components/characters/quiz/board/BoardPanel';
+import { BoardSection } from '@/components/characters/quiz/board/BoardSection';
+import { QuizHeader } from '@/components/characters/quiz/QuizHeader';
+
+const STATS = [['ws','Володіння зброєю','ВЗ'],['bs','Стрільба','СТ'],['s','Сила','С'],['t','Статура','Ст'],['i','Ініціатива','Ін'],['ag','Спритність','Сп'],['dex','Моторика','Мт'],['int','Інтелект','Інт'],['wp','Воля','Вл'],['fel','Чарівність','Чр']] as const;
+const CAREERS = [
+  { id: 'ferry', roll: 31, name: 'Поромник', cls: 'Річковик', tier: 'Канатний помічник', status: 'Мідь 3', keys: ['s','t','ag'], skills: ['Атлетика','Чарівність','Витривалість до хмелю','Ухилення','Витривалість','Пліткування','Ближній бій','Веслування','Плавання під вітрилами','Плавання'], talents: ['Волосінь і сітка','Весляр на спині','Плавець від народження','Річковий веслар'], items: ['Моток линви','Човновий гак','Куртка з просоченої тканини'] },
+  { id: 'courier', roll: 58, name: "Кур'єр", cls: 'Мисливець', tier: 'Посильний', status: 'Мідь 3', keys: ['t','i','ag'], skills: ['Атлетика','Лазіння','Витримка','Ухилення','Витривалість','Торгування','Ближній бій','Навігація','Сприйняття','Таємні знаки'], talents: ['Тіньовий заробітчанин','Дати драла','Швидка хода','Швидкий бігун'], items: ['Сумка для послань'] },
+  { id: 'eel', roll: 34, name: 'Вугроловець', cls: 'Річковик', tier: 'Лагодник сіток', status: 'Мідь 1', keys: ['dex','ag','t'], skills: ['Плавання','Веслування','Сприйняття','Ремесло','Витривалість'], talents: ['Плавець від народження','Читач річок'], items: ['Вугрева пастка','Сіткова голка','Капелюх на негоду','Рибальський ніж'] },
+];
+const STEPS = [['species','Вид',HeroIcon],['career','Кар\u02BCєра',CrestIcon],['stats','Характеристики',CompassStarIcon],['skills','Навички',ChecklistIcon],['talents','Таланти',MagicSwirlIcon],['story','Історія',SpellBookIcon]] as const;
+const CAP = { rolled: 6, rearranged: 3, free: 0 };
+type Mode = keyof typeof CAP;
+
+function Career({ career, setCareer }: any) {
+  const [mode, setMode] = useState('choice');
+  const c = CAREERS.find((x) => x.id === career)!;
+  const names: any = Object.fromEntries(STATS.map((s) => [s[0], s[1]]));
+  return (
+    <div className="quiz-board m-career">
+      <div className="quiz-board-main">
+        <BoardSection index={1} title="Спосіб вибору" note="перший кидок, один із трьох або без кидка">
+          <HudSegmented id="cm" label="Спосіб" value={mode} onValueChange={(m) => { setMode(m); if (m === 'rolled') setCareer('ferry'); }} classNames={{ root: 'm-modes', item: 'm-mode' }}
+            options={[{ value: 'rolled', label: 'Кидок' }, { value: 'choice', label: 'Вибір з таблиці' }, { value: 'free', label: 'Вільний вибір' }]} />
+        </BoardSection>
+        <BoardSection index={2} title={mode === 'free' ? 'Обери кар\u02BCєру' : 'Що випало'} note={mode === 'rolled' ? 'перекидати не можна' : mode === 'choice' ? 'обери одну з трьох' : '63 кар\u02BCєри, доступні цьому виду'}>
+          <div role="radiogroup" className="m-careers">
+            {(mode === 'rolled' ? CAREERS.slice(0, 1) : CAREERS).map((x) => (
+              <HudButton key={x.id} role="radio" aria-checked={x.id === career} className="quiz-row m-career-row" onClick={() => setCareer(x.id)}>
+                {mode !== 'free' && <span className="m-roll"><Dices aria-hidden />{x.roll}</span>}
+                <span className="quiz-row-name"><b>{x.name}</b><span className="quiz-row-note m-block">{x.cls} · {x.tier}</span></span>
+                <span className="m-chips">{x.keys.map((k) => <i key={k}>{STATS.find((s) => s[0] === k)![2]}</i>)}</span>
+              </HudButton>
+            ))}
+            {mode === 'free' && <p className="quiz-q-note">…далі список прокручується, зверху пошук і класи кар{'\u02BC'}єр</p>}
+          </div>
+        </BoardSection>
+      </div>
+      <BoardPanel title={c.name} icon={<CrestIcon aria-hidden />} counter={<span className="quiz-count">{c.status}</span>}>
+        <p className="quiz-panel-note">{c.cls}. Перший рівень: {c.tier}</p>
+        <M title="Характеристики кар&#700;єри">{c.keys.map((k) => names[k]).join(', ')}</M>
+        <M title="Навички">{c.skills.join(', ')}</M>
+        <M title="Таланти на вибір">{c.talents.join(', ')}</M>
+        <M title="Стартове спорядження">{c.items.join(', ')}</M>
+      </BoardPanel>
+    </div>
+  );
+}
+const M = ({ title, children }: any) => <div><p className="quiz-rows-title">{title}</p><p className="m-text">{children}</p></div>;
+
+function Stats({ keys, st }: any) {
+  const { mode, setMode, vals, setVals, bonus, setBonus, rolled, setRolled } = st;
+  const [pick, setPick] = useState<number | null>(null);
+  const cap = CAP[mode as Mode]; const spent = Object.values(bonus).reduce((a: any, b: any) => a + b, 0) as number;
+  const sum = vals.reduce((a: number, b: number) => a + b, 0);
+  const click = (i: number) => { if (mode !== 'rearranged') return; if (pick === null) return setPick(i); const v = [...vals]; [v[i], v[pick]] = [v[pick], v[i]]; setVals(v); setPick(null); };
+  const show = mode === 'free' || rolled;
+  return (
+    <div className="m-stats">
+      <BoardSection index={1} title="Спосіб" note={mode === 'free' ? `Розподілено ${sum} з 100` : mode === 'rolled' ? 'лишаєш як випало, більший бонус кар\u02BCєри' : 'міняєш значення місцями'}>
+        <div className="m-bar">
+          <HudSegmented id="sm" label="Спосіб" value={mode} onValueChange={(m) => { setMode(m); setBonus({}); setPick(null); }} classNames={{ root: 'm-modes', item: 'm-mode' }}
+            options={[{ value: 'rolled', label: 'Кидок' }, { value: 'rearranged', label: 'Кидок і перестановка' }, { value: 'free', label: 'Вільний розподіл' }]} />
+          {!show && <HudButton className="quiz-cta" onClick={() => setRolled(true)}><Dices aria-hidden />Кинути характеристики</HudButton>}
+        </div>
+      </BoardSection>
+      <BoardSection index={2} title="Характеристики" note={<>{mode === 'rearranged' && show && <span>{pick === null ? 'клацни дві картки, щоб поміняти їх' : 'тепер клацни другу картку'}</span>}{cap > 0 && show && <span className="quiz-count" data-done={spent >= cap}>Бонус кар{'\u02BC'}єри {spent} / {cap}</span>}</>}>
+        <ul className="m-grid">
+          {STATS.map(([k, label], i) => { const own = keys.includes(k); const b = bonus[k] ?? 0; const v = show ? vals[i] : null;
+            return (
+              <li key={k} className="m-stat" data-own={own && cap > 0} data-pick={pick === i || undefined} data-swap={mode === 'rearranged' && show || undefined}>
+                <HudButton className="m-stat-main" disabled={mode !== 'rearranged' || !show} onClick={() => click(i)}>
+                  <span className="m-stat-name">{label}</span>
+                  <span className="m-stat-total">{v === null ? '—' : 20 + v + b}</span>
+                  <span className="m-stat-sum">{v === null ? '20 + 2к10' : `20 + ${v}${b ? ` + ${b}` : ''}`}</span>
+                </HudButton>
+                {show && mode === 'free' && <S v={v!} min={4} max={16} on={(d: number) => setVals(vals.map((x: number, j: number) => j === i ? x + d : x))} />}
+                {show && own && cap > 0 && <S v={b} plus min={0} max={b + cap - spent} on={(d: number) => setBonus({ ...bonus, [k]: b + d })} />}
+              </li>); })}
+        </ul>
+      </BoardSection>
+    </div>
+  );
+}
+const S = ({ v, min, max, on, plus }: any) => <span className="m-step"><HudButton aria-label="Менше" disabled={v <= min} onClick={() => on(-1)}><Minus /></HudButton><b>{plus ? `+${v}` : v}</b><HudButton aria-label="Більше" disabled={v >= max} onClick={() => on(1)}><Plus /></HudButton></span>;
+
+function App() {
+  const [step, setStep] = useState(location.hash.slice(1) || 'stats');
+  const [career, setCareerRaw] = useState('ferry');
+  const [mode, setMode] = useState<Mode>('rearranged');
+  const [vals, setVals] = useState([13, 7, 11, 15, 9, 12, 6, 10, 8, 9]);
+  const [bonus, setBonus] = useState<any>({ t: 2 });
+  const [rolled, setRolled] = useState(true);
+  const c = CAREERS.find((x) => x.id === career)!;
+  const setCareer = (id: string) => { setCareerRaw(id); if (id !== career) setBonus({}); };
+  const idx = STEPS.findIndex((s) => s[0] === step);
+  const go = (id: string) => setStep(id);
+  return (
+    <div className="hud-surface hud-page mx-auto w-full space-y-3 px-4 py-6 sm:px-6 md:py-3">
+      <QuizShell
+        header={<QuizHeader title="Створення героя" subtitle="Grim d100" />}
+        stepper={<QuizStepper currentId={step} onSelect={go} steps={STEPS.map(([id, label, I], i) => ({ id, label, icon: <I aria-hidden />, done: i < 2 }))} />}
+        preview={<HeroPreviewCard preview={{ name: 'Ансель', race: '', className: '', background: '', scores: STATS.map(([k], i) => ({ key: k, value: 20 + (rolled ? vals[i] + (bonus[k] ?? 0) : 0) })) } as any}
+          portrait={{ edit: { label: 'Змінити фото', onClick: () => {} } }} placeholders={{ name: 'Безіменний герой', empty: '—' }}
+          facts={[{ text: 'Рівнинець', kind: 'race' }, { text: c.name, kind: 'class' }]} scoresTitle="Характеристики"
+          features={{ title: 'Таланти', empty: '', items: [{ id: '1', title: 'Позначена доля', text: 'Талант виду', source: 'race' }, { id: '2', title: 'Сталеві нерви', text: 'Випадковий талант', source: 'background' }, { id: '3', title: c.talents[0], text: 'Талант кар\u02BCєри', source: 'class' }] }}
+          abilityLabel={(k: any) => STATS.find((s) => s[0] === k)![2]} />}
+        footer={<div className="quiz-footer"><div className="quiz-footer-side"><HudButton className="quiz-btn" onClick={() => go(STEPS[Math.max(0, idx - 1)][0])}><ArrowLeft />Назад</HudButton></div><div className="quiz-footer-info" /><div className="quiz-footer-side"><HudButton className="quiz-btn" aria-disabled>Створити героя</HudButton><HudButton className="quiz-cta" onClick={() => go(STEPS[Math.min(5, idx + 1)][0])}>Далі<ArrowRight /></HudButton></div></div>}>
+        {step === 'career' ? <Career career={career} setCareer={setCareer} /> : step === 'stats' ? <Stats keys={c.keys} st={{ mode, setMode, vals, setVals, bonus, setBonus, rolled, setRolled }} /> : <p className="quiz-empty">Цього екрана в макеті нема. Готові «Кар{'\u02BC'}єра» і «Характеристики».</p>}
+      </QuizShell>
+    </div>
+  );
+}
+createRoot(document.getElementById('root')!).render(<App />);
