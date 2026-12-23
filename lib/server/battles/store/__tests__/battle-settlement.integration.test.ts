@@ -23,7 +23,11 @@ const ids = {
     campaign: 'settle-campaign',
     battle: 'settle-battle',
     hero: 'settle-hero',
+    foreignCampaign: 'settle-foreign-campaign',
+    foreignHero: 'settle-foreign-hero',
 };
+
+const campaignIds = [ids.campaign, ids.foreignCampaign];
 
 const params = { id: ids.campaign, battleId: ids.battle };
 
@@ -140,11 +144,52 @@ const rollbackLast = async () => {
     await run('rollback', { actionIndex: eventSeq });
 };
 
-async function sheet() {
+const heroRow = (id: string) => ({
+    id,
+    name: 'Hero',
+    type: 'player',
+    class: 'fighter',
+    race: 'human',
+    controlledBy: ids.dm,
+    experience: 100,
+    inventory: {
+        create: {
+            gold: 10,
+            silver: 2,
+            items: [
+                {
+                    id: 'elixir',
+                    name: 'Elixir',
+                    quantity: 1,
+                    consumable: true,
+                    artifactId: 'a1',
+                },
+                {
+                    id: 'potion',
+                    name: 'Potion',
+                    quantity: 3,
+                    consumable: true,
+                    artifactId: 'a2',
+                },
+                {
+                    id: 'gem',
+                    name: 'Gem',
+                    quantity: 2,
+                    consumable: false,
+                    ingredient: 'gem',
+                    worthGp: 5,
+                },
+            ],
+        },
+    },
+});
+
+async function sheet(id = ids.hero) {
     const row = await prisma.character.findUniqueOrThrow({
-        where: { id: ids.hero },
+        where: { id },
         select: {
             experience: true,
+            resources: true,
             inventory: {
                 select: { items: true, gold: true, silver: true, copper: true },
             },
@@ -161,7 +206,7 @@ const scene = () =>
     });
 
 async function cleanup() {
-    await prisma.campaign.deleteMany({ where: { id: ids.campaign } });
+    await prisma.campaign.deleteMany({ where: { id: { in: campaignIds } } });
     await prisma.user.deleteMany({ where: { id: ids.dm } });
 }
 
@@ -174,7 +219,9 @@ describe.skipIf(!isLocalDevDatabaseEnv())('battle settlement (local DB)', () => 
     });
 
     beforeEach(async () => {
-        await prisma.campaign.deleteMany({ where: { id: ids.campaign } });
+        await prisma.campaign.deleteMany({
+            where: { id: { in: campaignIds } },
+        });
         await prisma.campaign.create({
             data: {
                 id: ids.campaign,
@@ -191,47 +238,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())('battle settlement (local DB)', () => 
                         rules: toInputJson(RULES),
                     },
                 },
-                characters: {
-                    create: {
-                        id: ids.hero,
-                        name: 'Hero',
-                        type: 'player',
-                        class: 'fighter',
-                        race: 'human',
-                        controlledBy: ids.dm,
-                        experience: 100,
-                        inventory: {
-                            create: {
-                                gold: 10,
-                                silver: 2,
-                                items: [
-                                    {
-                                        id: 'elixir',
-                                        name: 'Elixir',
-                                        quantity: 1,
-                                        consumable: true,
-                                        artifactId: 'a1',
-                                    },
-                                    {
-                                        id: 'potion',
-                                        name: 'Potion',
-                                        quantity: 3,
-                                        consumable: true,
-                                        artifactId: 'a2',
-                                    },
-                                    {
-                                        id: 'gem',
-                                        name: 'Gem',
-                                        quantity: 2,
-                                        consumable: false,
-                                        ingredient: 'gem',
-                                        worthGp: 5,
-                                    },
-                                ],
-                            },
-                        },
-                    },
-                },
+                characters: { create: heroRow(ids.hero) },
             },
         });
 
@@ -326,5 +333,58 @@ describe.skipIf(!isLocalDevDatabaseEnv())('battle settlement (local DB)', () => 
 
         expect(await sheet()).toEqual(once);
         expect((await scene()).status).toBe(BattleStatus.ACTIVE);
+    });
+
+    it('a fighter whose hero belongs to another campaign leaves its resources, experience and log alone', async () => {
+        await prisma.campaign.create({
+            data: {
+                id: ids.foreignCampaign,
+                name: 'Foreign',
+                inviteCode: 'settle-foreign-code',
+                dmUserId: ids.dm,
+                characters: { create: heroRow(ids.foreignHero) },
+            },
+        });
+
+        const battle = await loadBattle(prisma, {
+            battleId: ids.battle,
+            campaignId: ids.campaign,
+            userId: ids.dm,
+        });
+
+        if (!battle) throw new Error('battle not found');
+
+        const wounded = {
+            ...hero,
+            combatStats: { ...hero.combatStats, currentHp: 5 },
+        };
+
+        const stranger = {
+            ...wounded,
+            basicInfo: {
+                ...hero.basicInfo,
+                id: 'stranger',
+                sourceId: ids.foreignHero,
+            },
+        };
+
+        await saveBattle(prisma, battle, {
+            participants: [wounded, stranger, ogre, goblin],
+            pending: [],
+            events: [],
+        });
+
+        await run('complete', { result: 'victory' });
+
+        expect((await sheet()).resources).toMatchObject({ hp: 5 });
+        expect(await sheet(ids.foreignHero)).toMatchObject({
+            resources: {},
+            experience: 100,
+        });
+        expect(
+            await prisma.characterLog.count({
+                where: { characterId: ids.foreignHero },
+            })
+        ).toBe(0);
     });
 });

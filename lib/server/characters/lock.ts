@@ -14,7 +14,8 @@ export interface LockedCharacter {
 /** SELECT ... FOR UPDATE in a transaction: read-modify-write of resources/experience keeps concurrent edits. */
 export async function lockCharacters(
     tx: Pick<Prisma.TransactionClient, '$queryRaw'>,
-    ids: string[]
+    ids: string[],
+    campaignId?: string
 ): Promise<Map<string, LockedCharacter>> {
     if (ids.length === 0) return new Map();
 
@@ -27,7 +28,11 @@ export async function lockCharacters(
             sheetEffects: unknown;
         }[]
     >`
-    SELECT id, resources, experience, characteristics, "sheetEffects" FROM characters WHERE id IN (${Prisma.join(ids)}) ORDER BY id FOR UPDATE`;
+    SELECT id, resources, experience, characteristics, "sheetEffects" FROM characters WHERE id IN (${Prisma.join(ids)}) ${
+        campaignId === undefined
+            ? Prisma.empty
+            : Prisma.sql`AND "campaignId" = ${campaignId}`
+    } ORDER BY id FOR UPDATE`;
 
     return new Map(
         rows.map((r) => [

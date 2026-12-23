@@ -107,7 +107,8 @@ export async function persistCharacterResources(
 
     const lockedHeroes = await lockCharacters(
         tx,
-        heroes.map((h) => h.basicInfo.sourceId)
+        heroes.map((h) => h.basicInfo.sourceId),
+        battle.campaignId
     );
 
     const logs: Array<{ entry: CharacterLogInput; unchanged: boolean }> = [];
