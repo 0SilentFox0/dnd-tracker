@@ -3,15 +3,18 @@
 import { type FormEvent, useId } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { Plus, Trash2, X } from 'lucide-react';
 
 import type { InspectorDraft } from './EditorInspector';
 
+import { HudButton } from '@/components/hud';
 import { CharacterSelect } from '@/components/scenario/chips/CharacterSelect';
 import { LegendColorPicker } from '@/components/scenario/editor/chrome/LegendColorPicker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
+import { Textarea } from '@/components/ui/textarea';
 import { PAGE_STATUSES, SCENARIO_MAX_LEGEND } from '@/lib/constants/scenario';
 import { useConfirm } from '@/lib/hooks/common';
 import { type PageForm, useScenarioPageActions } from '@/lib/hooks/scenario';
@@ -116,94 +119,124 @@ export function PagePropertiesForm({
     };
 
     return (
-        <form className="sd-page-form space-y-4" onSubmit={(e) => void submit(e)}>
-            <div className="space-y-1.5">
-                <Label htmlFor="sp-title">{t('name')}</Label>
+        <form className="sd-page-form" onSubmit={(e) => void submit(e)}>
+            <div className="sd-field">
+                <Label className="sd-field-label" htmlFor="sp-title">
+                    {t('name')}
+                </Label>
                 <Input
                     id="sp-title"
                     required
+                    aria-describedby={titleMissing ? hintId : undefined}
                     value={form.title}
                     maxLength={200}
                     onChange={(e) => set('title', e.target.value)}
                 />
+                {titleMissing && (
+                    <p id={hintId} className="text-sm text-hud-muted">
+                        {tf('titleRequired')}
+                    </p>
+                )}
             </div>
-            <div className="space-y-1.5">
-                <Label htmlFor="sp-subtitle">{t('subtitle')}</Label>
-                <Input
+            <div className="sd-field">
+                <Label className="sd-field-label" htmlFor="sp-subtitle">
+                    {t('subtitle')}
+                </Label>
+                <Textarea
                     id="sp-subtitle"
+                    rows={2}
+                    className="sd-page-subtitle"
                     value={form.subtitle}
                     maxLength={500}
-                    onChange={(e) => set('subtitle', e.target.value)}
-                />
-            </div>
-            {page.kind === 'scene' && (
-                <div className="space-y-1.5">
-                    <Label htmlFor="sp-arc">{t('arc')}</Label>
-                    <Input
-                        id="sp-arc"
-                        value={form.arc}
-                        maxLength={120}
-                        onChange={(e) => set('arc', e.target.value)}
-                    />
-                </div>
-            )}
-            <div className="space-y-1.5">
-                <Label htmlFor="sp-status">{t('status')}</Label>
-                <SelectField
-                    id="sp-status"
-                    value={form.status}
-                    onValueChange={(v) =>
-                        set('status', v as ScenarioPageStatus)
+                    onChange={(e) =>
+                        set('subtitle', e.target.value.replace(/\n+/g, ' '))
                     }
-                    options={statusOptions}
                 />
             </div>
-            {page.kind === 'hero' && (
-                <div className="space-y-1.5">
-                    <Label htmlFor="sp-character">{t('character')}</Label>
-                    <CharacterSelect
-                        campaignId={campaignId}
-                        id="sp-character"
-                        value={form.characterId}
-                        onValueChange={(v) => set('characterId', v)}
+            <div className="sd-page-pair">
+                {page.kind === 'scene' && (
+                    <div className="sd-field">
+                        <Label className="sd-field-label" htmlFor="sp-arc">
+                            {t('arc')}
+                        </Label>
+                        <Input
+                            id="sp-arc"
+                            value={form.arc}
+                            maxLength={120}
+                            onChange={(e) => set('arc', e.target.value)}
+                        />
+                    </div>
+                )}
+                {page.kind === 'hero' && (
+                    <div className="sd-field">
+                        <Label
+                            className="sd-field-label"
+                            htmlFor="sp-character"
+                        >
+                            {t('character')}
+                        </Label>
+                        <CharacterSelect
+                            campaignId={campaignId}
+                            id="sp-character"
+                            value={form.characterId}
+                            onValueChange={(v) => set('characterId', v)}
+                        />
+                    </div>
+                )}
+                <div className="sd-field">
+                    <Label className="sd-field-label" htmlFor="sp-status">
+                        {t('status')}
+                    </Label>
+                    <SelectField
+                        id="sp-status"
+                        value={form.status}
+                        onValueChange={(v) =>
+                            set('status', v as ScenarioPageStatus)
+                        }
+                        options={statusOptions}
                     />
                 </div>
-            )}
-            <div className="space-y-2">
-                <Label>{t('legend')}</Label>
-                {items.map((item, i) => (
-                    <div
-                        key={i}
-                        className="flex flex-wrap items-center gap-2"
-                    >
-                        <LegendColorPicker
-                            entry={item}
-                            onChange={(color) => pageForm.legend.patch(i, { color })}
-                        />
-                        <Input
-                            aria-label={t('legendLabel')}
-                            className="order-first basis-full"
-                            value={item.label}
-                            maxLength={80}
-                            onChange={(e) =>
-                                pageForm.legend.patch(i, {
-                                    label: e.target.value,
-                                })
-                            }
-                        />
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={() => pageForm.legend.remove(i)}
-                        >
-                            {tActions('remove')}
-                        </Button>
-                    </div>
-                ))}
+            </div>
+            <div className="sd-field">
+                <span className="sd-field-label">{t('legend')}</span>
+                {items.length > 0 && (
+                    <ul className="sd-legend-edit">
+                        {items.map((item, i) => (
+                            <li key={i}>
+                                <LegendColorPicker
+                                    entry={item}
+                                    onChange={(color) =>
+                                        pageForm.legend.patch(i, { color })
+                                    }
+                                />
+                                <Input
+                                    aria-label={t('legendLabel')}
+                                    title={item.label}
+                                    value={item.label}
+                                    maxLength={80}
+                                    onChange={(e) =>
+                                        pageForm.legend.patch(i, {
+                                            label: e.target.value,
+                                        })
+                                    }
+                                />
+                                <HudButton
+                                    type="button"
+                                    className="sd-legend-x"
+                                    aria-label={`${tActions('remove')}: ${item.label}`}
+                                    title={tActions('remove')}
+                                    onClick={() => pageForm.legend.remove(i)}
+                                >
+                                    <X className="size-4" aria-hidden />
+                                </HudButton>
+                            </li>
+                        ))}
+                    </ul>
+                )}
                 {items.length < SCENARIO_MAX_LEGEND && (
-                    <Button
+                    <HudButton
                         type="button"
-                        variant="outline"
+                        className="sd-addline sd-field-add"
                         onClick={() =>
                             pageForm.legend.add({
                                 kind: 'read',
@@ -211,31 +244,31 @@ export function PagePropertiesForm({
                             })
                         }
                     >
+                        <Plus className="size-4" aria-hidden />
                         {t('addLegend')}
-                    </Button>
+                    </HudButton>
                 )}
             </div>
-            {titleMissing && (
-                <p id={hintId} className="text-sm text-hud-muted">
-                    {tf('titleRequired')}
-                </p>
-            )}
-            <div className="flex flex-wrap justify-between gap-2">
-                <Button
-                    type="button"
-                    variant="destructive"
-                    disabled={actions.isPending}
-                    onClick={() => void removePage()}
-                >
-                    {t('deletePage')}
-                </Button>
+            <div className="sd-page-foot">
                 <Button
                     type="submit"
-                    aria-describedby={titleMissing ? hintId : undefined}
-                    disabled={titleMissing || actions.isPending}
+                    className="flex-1"
+                    disabled={
+                        titleMissing || !pageForm.dirty || actions.isPending
+                    }
                 >
                     {tActions('save')}
                 </Button>
+                <HudButton
+                    type="button"
+                    className="sd-page-delete"
+                    aria-label={t('deletePage')}
+                    title={t('deletePage')}
+                    disabled={actions.isPending}
+                    onClick={() => void removePage()}
+                >
+                    <Trash2 className="size-4" aria-hidden />
+                </HudButton>
             </div>
         </form>
     );

@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { AtmoSilhouette } from './ornaments';
 
 import { SideSheet } from '@/components/ui/side-sheet';
+import { useTallSticky } from '@/lib/hooks/common';
 import type { DeskLayout } from '@/lib/hooks/scenario';
 import { closestBook, openerOrBar } from '@/lib/utils/scenario/sheet-focus';
 
@@ -72,6 +73,10 @@ export function ScenarioDesk({
 
     const showContext = !focus && !!zones.context && !contextInDrawer;
 
+    const contextRef = useRef<HTMLElement>(null);
+
+    useTallSticky(contextRef, showContext);
+
     return (
         <div
             ref={deskRef}
@@ -97,6 +102,7 @@ export function ScenarioDesk({
                 <div className="sd-center sd-panel">{children}</div>
                 {showContext && (
                     <aside
+                        ref={contextRef}
                         className="sd-zone sd-zone-context"
                         aria-label={t('panel.title')}
                     >

@@ -183,11 +183,8 @@ html.dark .scenario-book:not([data-theme]) {
 .scenario-book .sb-row-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
 .scenario-book .sb-bindings { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: 1 1 auto; min-width: 0; }
 .scenario-book .sb-row-order { display: flex; gap: 4px; margin-left: auto; }
-.scenario-book .sb-bindings .toggle,
 .scenario-book .sb-chip,
 .scenario-book .sb-row-order .toggle { box-sizing: border-box; height: 28px; display: inline-flex; align-items: center; border-radius: 6px; font-size: 12px; line-height: 1; }
-.scenario-book .sb-bindings .toggle { gap: 6px; padding: 0 10px; border-style: dashed; color: var(--ink-soft); }
-.scenario-book .sb-bindings .toggle:hover { border-style: solid; color: var(--ink); }
 .scenario-book .sb-row-order .toggle { justify-content: center; width: 28px; padding: 0; color: var(--ink-soft); }
 .scenario-book .sb-row-order .toggle:hover { color: var(--ink); }
 .scenario-book .sb-chip { gap: 6px; max-width: 100%; padding: 0 6px 0 4px; border: 1px solid var(--rule); color: var(--ink); }

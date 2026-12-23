@@ -170,6 +170,20 @@ describe('page block of the inspector', () => {
         await vi.waitFor(() => expect(title().value).toBe('З сервера'));
     });
 
+    it('offers saving only after a change and drops a legend entry by its icon', () => {
+        renderWithConfirm(<Harness />);
+        open();
+
+        const save = () =>
+            screen.getByRole<HTMLButtonElement>('button', { name: 'Зберегти' });
+
+        expect(save().disabled).toBe(true);
+
+        press('Прибрати: Вголос');
+        expect(screen.queryByLabelText('Підпис позначки')).toBeNull();
+        expect(save().disabled).toBe(false);
+    });
+
     it('saves the dirty draft first, then meta and legend, without a conflict', async () => {
         renderWithConfirm(<Harness />);
         fireEvent.click(

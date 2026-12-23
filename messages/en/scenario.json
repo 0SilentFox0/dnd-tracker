@@ -253,7 +253,6 @@
   "sectionHeader": {
     "auto": "automatic",
     "autoItem": "Automatic",
-    "bindMarker": "Bind a place to the section",
     "bindTrack": "Bind a track to the section",
     "down": "Move section down: {title}",
     "icon": "Section icon: {icon}",

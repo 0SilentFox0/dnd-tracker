@@ -225,12 +225,13 @@ export const setCover = (
     cover: ScenarioContent['cover']
 ): ScenarioContent => (cover ? { ...c, cover } : without(c, 'cover'));
 
-/** The row a section-level "add slide" binds to: the focused one if free, else the first free one. */
-export const slideTargetRow = (
+/** The row a section-level "add" binds to: the focused one if free, else the first free one. */
+export const bindTargetRow = (
     s: ScenarioSection,
-    focusedRowId: string | null
+    focusedRowId: string | null,
+    binding: 'slide' | 'battleId' | 'marker'
 ): string | undefined => {
-    const free = s.rows.filter((r) => !r.slide);
+    const free = s.rows.filter((r) => !r[binding]);
 
     return (free.find((r) => r.id === focusedRowId) ?? free[0])?.id;
 };
