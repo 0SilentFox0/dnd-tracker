@@ -355,7 +355,9 @@ describe('WfrpDraftForm', () => {
         mount();
         step('career');
         fireEvent.click(
-            screen.getByRole('radio', { name: /wfrpCreation\.career\.modes\.free/ })
+            screen.getByRole('radio', {
+                name: /wfrpCreation\.career\.modes\.free/,
+            })
         );
         fireEvent.change(screen.getByRole('searchbox'), {
             target: { value: 'nobody' },
@@ -497,12 +499,23 @@ describe('WfrpDraftForm', () => {
 
         const pick = (name: string) =>
             fireEvent.click(
-                screen.getByRole('checkbox', { name: `gameTerms.wfrpSkills.${name}` })
+                screen.getByRole('checkbox', {
+                    name: `gameTerms.wfrpSkills.${name}`,
+                })
             );
 
         const advance = (name: string, times: number) => {
             for (let i = 0; i < times; i++)
                 click(`wfrpCreation.canon.inc: gameTerms.wfrpSkills.${name}`);
+        };
+
+        const spendBonus = () => {
+            step('stats');
+
+            for (let i = 0; i < 6; i++)
+                click(
+                    'wfrpCreation.canon.inc: gameTerms.characteristics.ws.label'
+                );
         };
 
         it('picks species skills, career skills and every talent', async () => {
@@ -521,8 +534,15 @@ describe('WfrpDraftForm', () => {
                     screen.getByRole('radiogroup', {
                         name: 'wfrpCreation.talents.career',
                     })
-                ).getByRole('radio', { name: 'Lucky' })
+                ).getByRole('radio', { name: /^Lucky/ })
             );
+            fireEvent.click(create());
+
+            expect(heroes).not.toHaveBeenCalled();
+            expect(currentStep()).toContain('steps.stats');
+            expect(alerts()).toEqual(['wfrpCreation.missing.careerBonus']);
+
+            spendBonus();
             fireEvent.click(create());
 
             await waitFor(() => expect(heroes).toHaveBeenCalledTimes(1));
@@ -534,6 +554,7 @@ describe('WfrpDraftForm', () => {
                 careerSkills: { athletics: 3, stealth: 3, ride: 2 },
                 speciesTalents: ['f3'],
                 careerTalent: 'f1',
+                distribution: { ws: 6 },
             });
             expect(body.talents).toEqual(['f1']);
             expect(body).not.toHaveProperty('owner');

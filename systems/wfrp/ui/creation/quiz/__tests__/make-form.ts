@@ -51,6 +51,7 @@ const base = () => ({
         rolled: [],
         roll: vi.fn(),
         names: (id: string) => `T-${id}`,
+        isFull: () => false,
     },
     canon: {
         step: 5,

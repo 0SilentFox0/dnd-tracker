@@ -22,6 +22,7 @@
     "species": "Choose a species",
     "career": "Choose a career",
     "stats": "Set the characteristics",
+    "careerBonus": "Spend the career bonus",
     "speciesSkills": "Pick the species skills",
     "careerSkills": "Spend the career skill advances",
     "speciesTalents": "Choose the species talents",
@@ -132,6 +133,7 @@
     "rollFirst": "Roll the dice for random talents. No rerolls.",
     "career": "Career talent",
     "careerNote": "pick one",
+    "owned": "already have it",
     "empty": "No talents yet",
     "from": {
       "race": "Species talent",

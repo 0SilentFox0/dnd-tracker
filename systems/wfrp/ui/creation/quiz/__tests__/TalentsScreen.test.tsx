@@ -44,7 +44,8 @@ const sections = () =>
         .queryAllByRole('region')
         .map((s) => within(s).getByRole('heading').textContent);
 
-const rollButton = () => screen.queryByRole('button', { name: 'Кинути таланти' });
+const rollButton = () =>
+    screen.queryByRole('button', { name: 'Кинути таланти' });
 
 describe('TalentsScreen', () => {
     it('shows only the parts the species has', () => {
@@ -147,6 +148,26 @@ describe('TalentsScreen', () => {
         expect(vi.mocked(talent.set).mock.calls).toEqual([['f2'], ['f1']]);
     });
 
+    it('says which career talents the hero already has, and still lets take them', () => {
+        const talent = careerTalent();
+
+        mount({
+            talents: { fixed: ['f1'], isFull: (id) => id === 'f1' },
+            canon: { careerTalent: talent },
+            career: { careerId: 'ca' },
+        });
+
+        expect(screen.getAllByRole('radio').map((r) => r.textContent)).toEqual([
+            'T-f0',
+            'T-f1 вже є',
+            'T-f2',
+        ]);
+
+        fireEvent.click(screen.getByRole('radio', { name: 'T-f1 вже є' }));
+
+        expect(talent.set).toHaveBeenCalledWith('f1');
+    });
+
     it('asks for a career only where a career gives a talent', () => {
         mount({ talents: { fixed: ['a'] }, canon: {} });
 
@@ -166,10 +187,7 @@ describe('TalentsScreen', () => {
             career: { careerId: 'ca' },
         });
 
-        expect(sections()).toEqual([
-            'Випадкові таланти',
-            "Талант кар'єри",
-        ]);
+        expect(sections()).toEqual(['Випадкові таланти', "Талант кар'єри"]);
         expect(
             screen
                 .getAllByRole('region')

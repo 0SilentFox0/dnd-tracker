@@ -138,6 +138,7 @@ export function TalentsScreen({ form }: { form: WfrpDraftFormState }) {
                             ids={ofCareer.options}
                             value={ofCareer.picked}
                             names={names}
+                            isFull={talents.isFull}
                             onPick={ofCareer.set}
                         />
                     </BoardSection>
@@ -164,10 +165,20 @@ interface TalentRadiosProps {
     ids: string[];
     value?: string;
     names: (id: string) => string;
+    isFull?: (id: string) => boolean;
     onPick: (id: string) => void;
 }
 
-function TalentRadios({ label, ids, value, names, onPick }: TalentRadiosProps) {
+function TalentRadios({
+    label,
+    ids,
+    value,
+    names,
+    isFull,
+    onPick,
+}: TalentRadiosProps) {
+    const t = useTranslations('wfrpCreation.talents');
+
     const roving = useRovingIndex({
         count: ids.length,
         active: Math.max(0, ids.indexOf(value ?? '')),
@@ -193,6 +204,12 @@ function TalentRadios({ label, ids, value, names, onPick }: TalentRadiosProps) {
                     onClick={() => onPick(id)}
                 >
                     {names(id)}
+                    {isFull?.(id) && (
+                        <>
+                            {' '}
+                            <span className="quiz-row-note">{t('owned')}</span>
+                        </>
+                    )}
                 </HudButton>
             ))}
         </div>

@@ -87,7 +87,9 @@ export function StatsScreen({ form }: { form: WfrpDraftFormState }) {
             <BoardSection
                 index={2}
                 title={t('title')}
-                invalid={isInvalid(form, 'stats')}
+                invalid={
+                    isInvalid(form, 'stats') || isInvalid(form, 'careerBonus')
+                }
                 note={
                     <>
                         {form.canon?.fateBonus && (
@@ -155,7 +157,9 @@ export function StatsScreen({ form }: { form: WfrpDraftFormState }) {
                                         value={points[i]}
                                         min={FREE_POINT_MIN}
                                         max={freeMax}
-                                        onStep={(d) => setPoint(i, points[i] + d)}
+                                        onStep={(d) =>
+                                            setPoint(i, points[i] + d)
+                                        }
                                     />
                                 )}
                                 {own && bonus && (

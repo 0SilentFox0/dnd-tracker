@@ -76,6 +76,13 @@ function buildCanonView({
 export function buildDraftSections(m: WfrpDraftModel) {
     const { draft, profile, reveal, rolls, catalog } = m;
 
+    const held = [
+        ...(profile?.talents ?? []),
+        ...draft.canon.speciesTalents,
+        // the mark must not give the roll away while the dice still spin
+        ...(reveal.rolling ? [] : draft.talents.rolled),
+    ];
+
     return {
         species: {
             data: m.species,
@@ -115,6 +122,9 @@ export function buildDraftSections(m: WfrpDraftModel) {
             rolled: draft.talents.rolled,
             roll: rolls.talentsRoll,
             names: catalog.featName,
+            /** The species and the dice already give it at the highest rank */
+            isFull: (id: string) =>
+                held.filter((h) => h === id).length >= catalog.featMaxRank(id),
         },
         canon: m.canonMode
             ? buildCanonView({

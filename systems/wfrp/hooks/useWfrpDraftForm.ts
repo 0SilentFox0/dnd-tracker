@@ -43,6 +43,8 @@ export function useWfrpDraftForm({
 
     const { canonMode, draft, preview, story, reveal } = model;
 
+    const sections = buildDraftSections(model);
+
     const [ownerId, setOwnerId] = useState('');
 
     const { members } = useCampaignMembers(dm ? campaignId : '');
@@ -72,6 +74,7 @@ export function useWfrpDraftForm({
                 profile: model.profile,
                 picks: draft.picks,
                 careerRolls: draft.career.rolls,
+                careerBonus: sections.canon?.distribution,
                 talentCount: model.talentCount,
                 preview,
                 story:
@@ -131,7 +134,7 @@ export function useWfrpDraftForm({
         quiz,
         revealed,
         stepErrors,
-        ...buildDraftSections(model),
+        ...sections,
         story: { ...story, leave: () => void applyStory() },
         identity: identityView,
         submit: { ...submit, onCreate },

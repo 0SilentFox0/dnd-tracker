@@ -31,6 +31,7 @@ describe('buildWfrpQuiz', () => {
             'talents',
             'story',
         ]);
+        expect(questionIds(canon, 'stats')).toEqual(['stats', 'careerBonus']);
         expect(questionIds(canon, 'talents')).toEqual([
             'speciesTalents',
             'randomTalents',
@@ -38,7 +39,7 @@ describe('buildWfrpQuiz', () => {
         ]);
     });
 
-    it('without canon there is no skills step and only the random talents', () => {
+    it('without canon there is no skills step, no career bonus and only the random talents', () => {
         const legacy = { ...canon, canon: false };
 
         expect(stepIds(legacy)).toEqual([
@@ -48,6 +49,7 @@ describe('buildWfrpQuiz', () => {
             'talents',
             'story',
         ]);
+        expect(questionIds(legacy, 'stats')).toEqual(['stats']);
         expect(questionIds(legacy, 'talents')).toEqual(['randomTalents']);
     });
 
@@ -82,7 +84,7 @@ describe('questionOfError', () => {
         ['CAREER_NOT_IN_TABLE', 'career'],
         ['CAREER_SKILLS', 'careerSkills'],
         ['SKILL_CAP', 'careerSkills'],
-        ['STATS_DISTRIBUTION', 'stats'],
+        ['STATS_DISTRIBUTION', 'careerBonus'],
         ['POINTS_BUDGET', 'stats'],
         ['SPECIES_SKILLS', 'speciesSkills'],
         ['SPECIES_TALENTS', 'speciesTalents'],
@@ -159,6 +161,7 @@ describe('wfrpFilled', () => {
             canon: { speciesSkills: ['a', 'b'], speciesTalents: ['t1', 't3'] },
         },
         careerRolls: [],
+        careerBonus: { keys: ['ws', 'int', 'wp'], values: { ws: 6 }, cap: 6 },
         talentCount: 1,
         preview: {
             ok: true,
@@ -169,6 +172,15 @@ describe('wfrpFilled', () => {
         },
         story: true,
     };
+
+    const bonus = (
+        values: Record<string, number>,
+        cap = 6
+    ): WfrpFilledInput['careerBonus'] => ({
+        keys: ['ws', 'int', 'wp'],
+        values,
+        cap,
+    });
 
     const failed = (...errors: string[]): WfrpFilledInput['preview'] => ({
         ok: false,
@@ -223,19 +235,48 @@ describe('wfrpFilled', () => {
         ],
         [
             'too much career bonus',
-            { preview: failed('STATS_DISTRIBUTION') },
-            ['stats'],
+            {
+                careerBonus: bonus({ ws: 6 }, 3),
+                preview: failed('STATS_DISTRIBUTION'),
+            },
+            ['careerBonus'],
         ],
-        ['a skill over the cap', { preview: failed('SKILL_CAP') }, ['careerSkills']],
+        [
+            'a career bonus nobody has spent',
+            { careerBonus: bonus({}) },
+            ['careerBonus'],
+        ],
+        [
+            'a career bonus spent in part',
+            { careerBonus: bonus({ ws: 3, int: 2 }) },
+            ['careerBonus'],
+        ],
+        [
+            'a skill over the cap',
+            { preview: failed('SKILL_CAP') },
+            ['careerSkills'],
+        ],
         [
             'unspent career skills',
             { preview: failed('CAREER_SKILLS') },
             ['careerSkills'],
         ],
-        ['no career talent', { preview: failed('TALENT_CAREER') }, ['careerTalent']],
+        [
+            'no career talent',
+            { preview: failed('TALENT_CAREER') },
+            ['careerTalent'],
+        ],
         ['no story', { story: false }, ['story']],
     ])('%s keeps its question open', (_name, over, expected) => {
         expect(open(over)).toEqual(expected);
+    });
+
+    it.each<[string, WfrpFilledInput['careerBonus']]>([
+        ['there is no career yet', { keys: [], values: {}, cap: 6 }],
+        ['the points are free', bonus({}, 0)],
+        ['the edition has no bonus', undefined],
+    ])('asks for no career bonus while %s', (_name, careerBonus) => {
+        expect(open({ careerBonus })).toEqual([]);
     });
 
     it('free characteristics need no roll', () => {

@@ -15,6 +15,13 @@ describe('cleanIdentity', () => {
         ).toEqual({ name: 'Ульріх' });
     });
 
+    it('sends a removed photo as an empty one, or the server keeps the old', () => {
+        expect(cleanIdentity({ name: 'A', avatar: '' })).toEqual({
+            name: 'A',
+            avatar: '',
+        });
+    });
+
     it('drops the alignment because wfrp has none', () => {
         expect(
             cleanIdentity({ name: 'A', alignment: 'LG' } as Parameters<

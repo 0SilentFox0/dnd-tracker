@@ -29,7 +29,8 @@ export const cleanIdentity = ({
     ...(alignment &&
         RULE_SYSTEM_REGISTRY.wfrp.identity.alignments && { alignment }),
     ...(background && { background }),
-    ...(avatar && { avatar }),
+    // empty means "remove the photo", a missing one is left as it is
+    ...(avatar !== undefined && { avatar }),
     ...(goals?.length && { goals }),
 });
 

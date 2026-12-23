@@ -59,6 +59,7 @@ button.wfrp-stat-main::after { content: ""; position: absolute; inset: 0; border
 
 .wfrp-list { display: grid; gap: calc(6 * var(--u)); }
 .quiz-row.wfrp-pick { padding-inline: calc(14 * var(--u)); }
+.wfrp-pick .quiz-row-note { flex: none; margin-inline-start: auto; }
 .wfrp-item { display: flex; align-items: center; gap: calc(12 * var(--u)); min-height: max(40px, calc(46 * var(--u))); padding-inline: calc(14 * var(--u)) calc(8 * var(--u)); line-height: 1.2; border-radius: calc(9 * var(--u)); color: var(--hud-text); background: var(--palette-inset); box-shadow: inset 0 0 0 1px var(--quiz-edge); }
 .wfrp-item .wfrp-step { flex: none; }
 .wfrp-item[data-over] { box-shadow: inset 0 0 0 1px var(--hud-danger); }

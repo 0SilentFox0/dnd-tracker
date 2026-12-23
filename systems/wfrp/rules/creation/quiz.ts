@@ -19,6 +19,7 @@ export type WfrpQuestionId =
     | 'species'
     | 'career'
     | 'stats'
+    | 'careerBonus'
     | 'speciesSkills'
     | 'careerSkills'
     | 'speciesTalents'
@@ -62,7 +63,9 @@ export function buildWfrpQuiz({
                 ? step('species', 'name', 'player', 'species')
                 : step('species', 'name', 'species'),
             step('career', 'career'),
-            step('stats', 'stats'),
+            canon
+                ? step('stats', 'stats', 'careerBonus')
+                : step('stats', 'stats'),
             ...(canon ? [step('skills', 'speciesSkills', 'careerSkills')] : []),
             canon
                 ? step(
@@ -79,6 +82,7 @@ export function buildWfrpQuiz({
 
 const QUESTION_OF_CODE = new Map<string, WfrpQuestionId>([
     ['PROFILE_NOT_READY', 'species'],
+    ['STATS_DISTRIBUTION', 'careerBonus'],
     ['CAREER_SKILLS', 'careerSkills'],
     ['SKILL_CAP', 'careerSkills'],
     ['SPECIES_SKILLS', 'speciesSkills'],
@@ -125,10 +129,25 @@ export interface WfrpFilledInput {
     profile?: SpeciesProfile;
     picks: CreationPicks;
     careerRolls: CreationRolls['careerRolls'];
+    /** `keys` are empty until a career is known */
+    careerBonus?: {
+        keys: readonly string[];
+        values: Partial<Record<string, number>>;
+        cap: number;
+    };
     talentCount: number;
     preview?: PlanDraftResult;
     story: boolean;
 }
+
+/** The planner accepts unspent points, but nobody could add them to a finished hero */
+const bonusSpent = ({
+    keys,
+    values,
+    cap,
+}: NonNullable<WfrpFilledInput['careerBonus']>) =>
+    !keys.length ||
+    Object.values(values).reduce<number>((a, b) => a + (b ?? 0), 0) === cap;
 
 /** The planner returns early on these, so a later question without an error is not an answered one */
 const PLAN_STOPPERS = ['PROFILE_NOT_READY', 'CAREER_UNKNOWN'];
@@ -139,6 +158,7 @@ export function wfrpFilled({
     profile,
     picks,
     careerRolls,
+    careerBonus,
     talentCount,
     preview,
     story,
@@ -163,6 +183,8 @@ export function wfrpFilled({
             clear('career'),
         stats:
             (stats.mode === 'free' || stats.rolls.length > 0) && clear('stats'),
+        careerBonus:
+            (!careerBonus || bonusSpent(careerBonus)) && clear('careerBonus'),
         speciesSkills:
             (canon.speciesSkills?.length ?? 0) ===
             (profile?.skillPicks?.count ?? 0),

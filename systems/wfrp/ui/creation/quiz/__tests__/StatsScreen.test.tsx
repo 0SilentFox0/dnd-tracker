@@ -179,6 +179,27 @@ describe('StatsScreen', () => {
         expect(form.stats.swap).not.toHaveBeenCalled();
     });
 
+    it('a blocked Create points at the bonus that is left', () => {
+        render(
+            <StatsScreen
+                form={makeForm({
+                    stats: { rolls },
+                    canon: distribution(6, { s: 1 }),
+                    revealed: true,
+                    quiz: {
+                        missing: [
+                            { stepId: 'stats', questionId: 'careerBonus' },
+                        ],
+                    },
+                })}
+            />
+        );
+
+        expect(
+            screen.getByRole('region', { name: 'Характеристики' })
+        ).toHaveAttribute('data-invalid', 'true');
+    });
+
     it('free points move one by one inside the limits', () => {
         const points = [10, 4, 16, 10, 10, 10, 10, 10, 10, 10];
 
@@ -225,7 +246,10 @@ describe('StatsScreen', () => {
     it('tells about the extra Fate for three kept rolls', () => {
         render(
             <StatsScreen
-                form={makeForm({ stats: { rolls }, canon: { fateBonus: true } })}
+                form={makeForm({
+                    stats: { rolls },
+                    canon: { fateBonus: true },
+                })}
             />
         );
 
