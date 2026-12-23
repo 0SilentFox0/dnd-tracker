@@ -88,12 +88,12 @@ function drawCloud(layer: CloudLayer) {
 function createCloudSource(motion: CloudMotion | null, still: boolean) {
     let texture: HTMLCanvasElement | null | undefined;
 
-    return (now: number): { cloud: HTMLCanvasElement | null; living: boolean } => {
-        if (motion?.render(still ? 0 : now / 1000)) return { cloud: motion.canvas, living: true };
+    return (now: number): HTMLCanvasElement | null => {
+        if (motion?.render(still ? 0 : now / 1000)) return motion.canvas;
 
         if (texture === undefined) texture = cloudTexture();
 
-        return { cloud: texture, living: false };
+        return texture;
     };
 }
 
@@ -123,7 +123,7 @@ export function createWorldFogPainter(p: WorldFogPainterParams): FogPainter {
         geometry: { z: number; o: { x: number; y: number }; r: number },
         art: CloudLayer['art']
     ) => {
-        const { cloud, living } = cloudAt(now);
+        const cloud = cloudAt(now);
 
         const current: RevealMask | null =
             cloud && p.masks && cache
@@ -135,7 +135,7 @@ export function createWorldFogPainter(p: WorldFogPainterParams): FogPainter {
         drawCloud({
             ctx,
             cloud,
-            living,
+            living: cloud === p.motion?.canvas,
             still,
             now,
             paint,
