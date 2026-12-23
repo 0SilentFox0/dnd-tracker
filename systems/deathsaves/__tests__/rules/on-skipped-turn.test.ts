@@ -5,10 +5,9 @@ import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/moc
 import { runTurnHooks } from '@/lib/utils/battle/turn/hooks';
 import { type Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { withD20State } from '@/systems/d20/rules/public';
 import { deathSaveOnSkip } from '@/systems/deathsaves/rules/on-skipped-turn';
 import { startDying } from '@/systems/deathsaves/rules/start';
-import { deathSavesOf } from '@/systems/deathsaves/rules/state';
+import { DEATH_SAVES, deathSavesOf } from '@/systems/deathsaves/rules/state';
 
 const on: Ruleset = {
     ...DEFAULT_RULES,
@@ -46,8 +45,10 @@ describe('deathSaveOnSkip', () => {
     });
 
     it('three failures kill', () => {
-        const failed = withD20State(dying(), {
-            deathSaves: { successes: 0, failures: 2, stable: false },
+        const failed = DEATH_SAVES.with(dying(), {
+            successes: 0,
+            failures: 2,
+            stable: false,
         });
 
         expect(run(on, 5, failed).participants[0].combatStats.status).toBe(
@@ -70,8 +71,10 @@ describe('deathSaveOnSkip', () => {
 
         expect(run(on, 12, base).skipTurn).toBeUndefined();
 
-        const stable = withD20State(dying(), {
-            deathSaves: { successes: 0, failures: 0, stable: true },
+        const stable = DEATH_SAVES.with(dying(), {
+            successes: 0,
+            failures: 0,
+            stable: true,
         });
 
         expect(run(on, 12, stable).skipTurn).toBeUndefined();

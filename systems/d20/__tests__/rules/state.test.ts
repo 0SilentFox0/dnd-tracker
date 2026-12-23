@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
-import {
-    d20State,
-    withD20State,
-} from '@/systems/d20/rules/state';
+import { DEATH_SAVES } from '@/systems/deathsaves/rules/state';
 import { INSPIRATION } from '@/systems/inspiration/rules/ext-codec';
 import { OFFHAND } from '@/systems/offhand/rules/ext-codec';
 import type { BattleParticipant } from '@/types/battle';
@@ -18,7 +15,7 @@ const of = (
 };
 
 const stateOf = (p: BattleParticipant) => ({
-    ...d20State(p),
+    deathSaves: DEATH_SAVES.of(p),
     ...OFFHAND.of(p),
     inspiration: INSPIRATION.of(p)?.available,
     inspirationSpent: INSPIRATION.of(p)?.spent,
@@ -26,7 +23,7 @@ const stateOf = (p: BattleParticipant) => ({
 
 const SAVES = { successes: 1, failures: 2, stable: false };
 
-describe('d20State read', () => {
+describe('module state in the d20 slot', () => {
     it('reads the slot', () => {
         const p = of({
             system: {
@@ -71,7 +68,7 @@ describe('d20State read', () => {
     });
 });
 
-describe('d20StateData', () => {
+describe('a write of one module', () => {
     it('writes its own entry and leaves the flat fields of other modules', () => {
         const prev = {
             key: 'd20',
@@ -139,9 +136,7 @@ describe('d20StateData', () => {
             OFFHAND.patch(p, { attackedWithLight: undefined }).system
         ).toEqual({ key: 'd20', data: {} });
     });
-});
 
-describe('withD20State', () => {
     it('returns the participant with the written state', () => {
         const next = OFFHAND.with(
             of({ system: { key: 'd20', data: { inspirationSpent: true } } }),
@@ -208,7 +203,7 @@ describe('state in ext (upgrade-on-read)', () => {
             system: { key: 'd20', data: { deathSaves: SAVES } },
         });
 
-        expect(stateOf(withD20State(p, { deathSaves: undefined }))).toEqual(
+        expect(stateOf(DEATH_SAVES.with(p, undefined))).toEqual(
             {}
         );
     });

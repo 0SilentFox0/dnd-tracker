@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import '@/lib/utils/rules/systems/registry';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
+import { deathSavesOf } from '@/systems/deathsaves/rules/state';
 import { OFFHAND } from '@/systems/offhand/rules/ext-codec';
 import {
     retaliationStateData,
@@ -49,21 +50,19 @@ describe('retaliation ext storage shape', () => {
         });
     });
 
-    it('moves a flat pre-ext field into its module ext', () => {
-        const prev = {
-            key: 'd20',
-            data: { deathSaves: { successes: 0, failures: 1, stable: false } },
-        };
+    it('leaves the flat pre-ext field of another module in place and readable', () => {
+        const deathSaves = { successes: 0, failures: 1, stable: false };
 
-        expect(retaliationStateData(of(prev), 1).system).toEqual({
+        const { system } = retaliationStateData(
+            of({ key: 'd20', data: { deathSaves } }),
+            1
+        );
+
+        expect(system).toEqual({
             key: 'd20',
-            data: {
-                ext: {
-                    deathsaves: { successes: 0, failures: 1, stable: false },
-                    retaliation: { used: 1 },
-                },
-            },
+            data: { deathSaves, ext: { retaliation: { used: 1 } } },
         });
+        expect(deathSavesOf(of(system))).toEqual(deathSaves);
     });
 
     it('a d20 write of another module keeps ext.retaliation as stored', () => {

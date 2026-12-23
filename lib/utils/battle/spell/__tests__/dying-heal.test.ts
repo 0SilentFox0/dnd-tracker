@@ -8,8 +8,8 @@ import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { type Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { d20State } from '@/systems/d20/rules/state';
 import { startDying } from '@/systems/deathsaves/rules/start';
+import { deathSavesOf } from '@/systems/deathsaves/rules/state';
 
 const rules: Ruleset = {
     ...DEFAULT_RULES,
@@ -109,6 +109,6 @@ describe('лікування героя, що вмирає', () => {
 
         expect(a?.combatStats.currentHp).toBeGreaterThan(0);
         expect(a?.combatStats.status).toBe(CombatStatus.ACTIVE);
-        expect(a && d20State(a).deathSaves).toBeUndefined();
+        expect(a && deathSavesOf(a)).toBeUndefined();
     });
 });

@@ -13,7 +13,7 @@ import {
     planHolds,
 } from '@/lib/utils/battle/turn/victory';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { d20StateData } from '@/systems/d20/rules/state';
+import { DEATH_SAVES } from '@/systems/deathsaves/rules/state';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle-actions';
@@ -377,8 +377,10 @@ describe('поразка з death saves', () => {
             battleData: {
                 ...base.battleData,
                 dying: true,
-                ...d20StateData(createMockParticipant(), {
-                    deathSaves: { successes: 0, failures: 0, stable },
+                ...DEATH_SAVES.patch(createMockParticipant(), {
+                    successes: 0,
+                    failures: 0,
+                    stable,
                 }),
             },
         });

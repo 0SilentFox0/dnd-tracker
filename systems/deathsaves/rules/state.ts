@@ -1,22 +1,16 @@
 import { removeEffects } from '@/lib/utils/battle/kit';
 import { isRecord } from '@/lib/utils/common/is-record';
 import {
-    d20State,
-    d20StateData,
-    registerD20Ext,
-} from '@/systems/d20/rules/public';
+    defineModuleExt,
+    participantExt,
+} from '@/lib/utils/rules/systems/module-ext';
+import { D20_STATE } from '@/systems/d20/rules/public';
 import type { BattleParticipant } from '@/types/battle';
 
 export interface DeathSaves {
     successes: number;
     failures: number;
     stable: boolean;
-}
-
-declare module '@/systems/d20/rules/public' {
-    interface D20ParticipantState {
-        deathSaves?: DeathSaves;
-    }
 }
 
 const finite = (v: unknown): v is number =>
@@ -31,25 +25,21 @@ const parseDeathSaves = (raw: unknown): DeathSaves | undefined =>
           }
         : undefined;
 
-registerD20Ext({
-    key: 'deathsaves',
-    legacy: ['deathSaves'],
-    read: (ext, raw) => {
-        const deathSaves = parseDeathSaves(
-            ext !== undefined ? ext : raw.deathSaves
-        );
-
-        return deathSaves ? { deathSaves } : {};
-    },
-    write: (state) => state.deathSaves,
-});
+export const DEATH_SAVES = participantExt(
+    defineModuleExt(D20_STATE, 'deathsaves', {
+        parse: parseDeathSaves,
+        legacy: {
+            fields: ['deathSaves'],
+            read: (data) => parseDeathSaves(data.deathSaves),
+        },
+    })
+);
 
 export const DEATH_SAVES_TIMED_KEY = 'death-saves:unconscious';
 
 export const FRESH_DEATH_SAVES = { successes: 0, failures: 0, stable: false };
 
-export const deathSavesOf = (p: BattleParticipant): DeathSaves | undefined =>
-    d20State(p).deathSaves;
+export const deathSavesOf = DEATH_SAVES.of;
 
 /** Counters live in the d20 slot; the neutral `dying` flag lets core ask "who lies at 0 HP" without knowing them */
 export const withDeathSaves = (
@@ -59,7 +49,7 @@ export const withDeathSaves = (
     ...p,
     battleData: {
         ...p.battleData,
-        ...d20StateData(p, { deathSaves: saves }),
+        ...DEATH_SAVES.patch(p, saves),
         ...(saves
             ? { dying: true as const }
             : p.battleData.dying !== undefined && { dying: undefined }),

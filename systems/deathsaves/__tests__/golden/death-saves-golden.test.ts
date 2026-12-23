@@ -11,9 +11,9 @@ import { runTurnHooks } from '@/lib/utils/battle/turn/hooks';
 import { initialRules } from '@/lib/utils/rules/initial-rules';
 import { parseRules, type Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import { beginConcentration, withD20State } from '@/systems/d20/rules/public';
+import { beginConcentration } from '@/systems/d20/rules/public';
 import { startDying } from '@/systems/deathsaves/rules/start';
-import { deathSavesOf } from '@/systems/deathsaves/rules/state';
+import { DEATH_SAVES, deathSavesOf } from '@/systems/deathsaves/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 
 const rulesOf = (key: string, enabled: boolean): Ruleset => {
@@ -42,8 +42,10 @@ const mock = (
         p = startDying(p, rulesOf('dnd5e', true));
 
         if (opts.stable)
-            p = withD20State(p, {
-                deathSaves: { successes: 3, failures: 0, stable: true },
+            p = DEATH_SAVES.with(p, {
+                successes: 3,
+                failures: 0,
+                stable: true,
             });
     }
 

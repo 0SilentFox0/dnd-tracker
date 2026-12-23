@@ -2,6 +2,7 @@ import { deathSavesHoldsOn } from './rules/holds';
 import { deathSaveOnSkip } from './rules/on-skipped-turn';
 import { deathSavesOnZeroHp } from './rules/on-zero-hp';
 import { reviveFromDying } from './rules/revive';
+import { DEATH_SAVES } from './rules/state';
 
 import { defineAddon } from '@/lib/utils/rules/systems/compose';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
@@ -23,4 +24,5 @@ export const DEATHSAVES_MODULE = defineAddon<RuleSystemDefinition>((prev) => ({
         holdsOn: deathSavesHoldsOn,
         turn: { onSkippedTurn: [deathSaveOnSkip] },
     },
+    participant: { upgradeState: [DEATH_SAVES.upgrade] },
 }));

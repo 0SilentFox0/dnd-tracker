@@ -8,8 +8,8 @@ import { hasCondition } from '@/lib/utils/battle/conditions';
 import { type Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { beginConcentration } from '@/systems/d20/rules/concentration/sustain';
-import { d20State } from '@/systems/d20/rules/state';
 import { startDying } from '@/systems/deathsaves/rules/start';
+import { deathSavesOf } from '@/systems/deathsaves/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 
 const rules: Ruleset = {
@@ -38,7 +38,7 @@ describe('DM-правки HP з правилами 5e', () => {
         });
 
         expect(heroOf(out).combatStats.status).toBe(CombatStatus.ACTIVE);
-        expect(d20State(heroOf(out)).deathSaves).toBeUndefined();
+        expect(deathSavesOf(heroOf(out))).toBeUndefined();
         expect(hasCondition(heroOf(out), 'unconscious')).toBe(false);
     });
 
@@ -59,14 +59,14 @@ describe('DM-правки HP з правилами 5e', () => {
             revive: true,
         });
 
-        expect(d20State(heroOf(out)).deathSaves).toBeUndefined();
+        expect(deathSavesOf(heroOf(out))).toBeUndefined();
         expect(hasCondition(heroOf(out), 'unconscious')).toBe(false);
     });
 
     it('HP героя до 0 запускає кидки смерті', () => {
         const out = patchParticipantMutation(ctx(), 'hero', { currentHp: 0 });
 
-        expect(d20State(heroOf(out)).deathSaves).toEqual({
+        expect(deathSavesOf(heroOf(out))).toEqual({
             successes: 0,
             failures: 0,
             stable: false,

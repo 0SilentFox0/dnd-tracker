@@ -6,7 +6,7 @@ import { createBattleParticipantFromCharacter } from '@/lib/server/battles/parti
 import { exhaustionLevel } from '@/lib/utils/battle/conditions';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { composition } from '@/lib/utils/rules/systems/catalog';
-import { d20State } from '@/systems/d20/rules/state';
+import { deathSavesOf } from '@/systems/deathsaves/rules/state';
 import { INSPIRATION } from '@/systems/inspiration/rules/ext-codec';
 import type { GameClassData } from '@/types/classes';
 
@@ -164,7 +164,7 @@ describe('battle start from stored resources', () => {
             currentHp: 0,
             status: 'unconscious',
         });
-        expect(d20State(down).deathSaves).toBeUndefined();
+        expect(deathSavesOf(down)).toBeUndefined();
 
         const dying = await build(
             PERSIST,
@@ -173,7 +173,7 @@ describe('battle start from stored resources', () => {
         );
 
         expect(dying.combatStats.status).toBe('unconscious');
-        expect(d20State(dying).deathSaves).toEqual({
+        expect(deathSavesOf(dying)).toEqual({
             successes: 0,
             failures: 0,
             stable: false,
