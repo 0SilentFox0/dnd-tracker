@@ -110,10 +110,6 @@ export const LOADERS: Record<string, Loader> = {
                 (m) => m.SKILLTREES_MODULE_UI
             ),
     },
-    unitstacks: {
-        rules: () =>
-            import('@/systems/unitstacks').then((m) => m.UNITSTACKS_MODULE),
-    },
     wfrp: {
         rules: () => import('@/systems/wfrp').then((m) => m.WFRP_MODULE),
         ui: () => import('@/systems/wfrp/ui').then((m) => m.WFRP_MODULE_UI),

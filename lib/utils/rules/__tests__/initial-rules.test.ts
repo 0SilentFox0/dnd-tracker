@@ -68,7 +68,6 @@ describe('initialRules', () => {
                 'opportunity',
                 'retaliation',
                 'skilltrees',
-                'unitstacks',
             ],
         });
     });

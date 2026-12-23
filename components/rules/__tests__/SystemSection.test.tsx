@@ -108,23 +108,23 @@ describe('SystemSection', () => {
 });
 
 describe('SystemSection module switches', () => {
-    it('homm: eleven switches, all on', () => {
+    it('homm: ten switches, all on', () => {
         renderWith(forSystem({ key: 'homm' }));
 
         const switches = screen.getAllByRole('switch');
 
-        expect(switches).toHaveLength(11);
+        expect(switches).toHaveLength(10);
         expect(
             switches.every((s) => s.getAttribute('aria-checked') === 'true')
         ).toBe(true);
     });
 
-    it('d20: eleven switches, all off and enabled', () => {
+    it('d20: ten switches, all off and enabled', () => {
         renderWith(forSystem({ key: 'd20' }));
 
         const switches = screen.getAllByRole('switch');
 
-        expect(switches).toHaveLength(11);
+        expect(switches).toHaveLength(10);
         expect(
             switches.every(
                 (s) =>

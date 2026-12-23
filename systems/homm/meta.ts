@@ -13,7 +13,6 @@ export const HOMM_META = {
             'heroscaling',
             'skilltrees',
             'artifactsets',
-            'unitstacks',
             'deathsaves',
             'inspiration',
             'lair',

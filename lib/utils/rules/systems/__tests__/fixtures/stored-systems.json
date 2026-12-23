@@ -51,12 +51,12 @@
         "name": "wfrp with a retired d20 module",
         "system": { "key": "wfrp", "modules": ["unitstacks"] },
         "expected": {
-            "composition": { "base": "wfrp", "modules": ["unitstacks"] },
+            "composition": { "base": "wfrp", "modules": [] },
             "unknownIds": [],
-            "parseRules": { "key": "wfrp" },
-            "initialRules": { "key": "wfrp", "modules": ["unitstacks"] },
+            "parseRules": { "key": "wfrp", "modules": ["unitstacks"] },
+            "initialRules": { "key": "wfrp", "modules": [] },
             "selection": { "key": "wfrp", "modules": ["unitstacks"] },
-            "moduleChange": { "changed": true, "added": [], "removed": ["unitstacks"], "setup": [] }
+            "moduleChange": { "changed": false, "added": [], "removed": [], "setup": [] }
         }
     },
     {
@@ -75,10 +75,10 @@
         "name": "homm without a list",
         "system": { "key": "homm" },
         "expected": {
-            "composition": { "base": "d20", "modules": ["artifactsets", "deathsaves", "heroscaling", "inspiration", "lair", "morale", "offhand", "opportunity", "retaliation", "skilltrees", "unitstacks"] },
+            "composition": { "base": "d20", "modules": ["artifactsets", "deathsaves", "heroscaling", "inspiration", "lair", "morale", "offhand", "opportunity", "retaliation", "skilltrees"] },
             "unknownIds": [],
             "parseRules": { "key": "homm" },
-            "initialRules": { "key": "homm", "modules": ["artifactsets", "deathsaves", "heroscaling", "inspiration", "lair", "morale", "offhand", "opportunity", "retaliation", "skilltrees", "unitstacks"] },
+            "initialRules": { "key": "homm", "modules": ["artifactsets", "deathsaves", "heroscaling", "inspiration", "lair", "morale", "offhand", "opportunity", "retaliation", "skilltrees"] },
             "selection": { "key": "homm" },
             "moduleChange": { "changed": false, "added": [], "removed": [], "setup": [] }
         }
@@ -92,17 +92,17 @@
             "parseRules": { "key": "homm", "modules": [] },
             "initialRules": { "key": "homm", "modules": [] },
             "selection": { "key": "homm", "modules": [] },
-            "moduleChange": { "changed": true, "added": ["artifactsets", "deathsaves", "heroscaling", "inspiration", "lair", "morale", "offhand", "opportunity", "retaliation", "skilltrees", "unitstacks"], "removed": [], "setup": ["heroscaling", "skilltrees"] }
+            "moduleChange": { "changed": true, "added": ["artifactsets", "deathsaves", "heroscaling", "inspiration", "lair", "morale", "offhand", "opportunity", "retaliation", "skilltrees"], "removed": [], "setup": ["heroscaling", "skilltrees"] }
         }
     },
     {
         "name": "homm full list as the wizard wrote it",
         "system": { "key": "homm", "modules": ["artifactsets", "deathsaves", "heroscaling", "inspiration", "lair", "morale", "offhand", "opportunity", "retaliation", "skilltrees", "unitstacks"] },
         "expected": {
-            "composition": { "base": "d20", "modules": ["artifactsets", "deathsaves", "heroscaling", "inspiration", "lair", "morale", "offhand", "opportunity", "retaliation", "skilltrees", "unitstacks"] },
+            "composition": { "base": "d20", "modules": ["artifactsets", "deathsaves", "heroscaling", "inspiration", "lair", "morale", "offhand", "opportunity", "retaliation", "skilltrees"] },
             "unknownIds": [],
             "parseRules": { "key": "homm", "modules": ["artifactsets", "deathsaves", "heroscaling", "inspiration", "lair", "morale", "offhand", "opportunity", "retaliation", "skilltrees", "unitstacks"] },
-            "initialRules": { "key": "homm", "modules": ["artifactsets", "deathsaves", "heroscaling", "inspiration", "lair", "morale", "offhand", "opportunity", "retaliation", "skilltrees", "unitstacks"] },
+            "initialRules": { "key": "homm", "modules": ["artifactsets", "deathsaves", "heroscaling", "inspiration", "lair", "morale", "offhand", "opportunity", "retaliation", "skilltrees"] },
             "selection": { "key": "homm", "modules": ["artifactsets", "deathsaves", "heroscaling", "inspiration", "lair", "morale", "offhand", "opportunity", "retaliation", "skilltrees", "unitstacks"] },
             "moduleChange": { "changed": false, "added": [], "removed": [], "setup": [] }
         }
@@ -116,17 +116,17 @@
             "parseRules": { "key": "homm", "modules": ["artifactsets", "deathsaves", "heroscaling", "inspiration", "lair", "morale", "offhand", "opportunity", "retaliation", "skilltrees"] },
             "initialRules": { "key": "homm", "modules": ["artifactsets", "deathsaves", "heroscaling", "inspiration", "lair", "morale", "offhand", "opportunity", "retaliation", "skilltrees"] },
             "selection": { "key": "homm", "modules": ["artifactsets", "deathsaves", "heroscaling", "inspiration", "lair", "morale", "offhand", "opportunity", "retaliation", "skilltrees"] },
-            "moduleChange": { "changed": true, "added": ["unitstacks"], "removed": [], "setup": [] }
+            "moduleChange": { "changed": false, "added": [], "removed": [], "setup": [] }
         }
     },
     {
         "name": "homm from before the d20 split",
         "system": { "key": "homm", "modules": ["artifactsets", "heroscaling", "morale", "retaliation", "skilltrees", "unitstacks"] },
         "expected": {
-            "composition": { "base": "d20", "modules": ["artifactsets", "heroscaling", "morale", "retaliation", "skilltrees", "unitstacks"] },
+            "composition": { "base": "d20", "modules": ["artifactsets", "heroscaling", "morale", "retaliation", "skilltrees"] },
             "unknownIds": [],
             "parseRules": { "key": "homm", "modules": ["artifactsets", "heroscaling", "morale", "retaliation", "skilltrees", "unitstacks"] },
-            "initialRules": { "key": "homm", "modules": ["artifactsets", "heroscaling", "morale", "retaliation", "skilltrees", "unitstacks"] },
+            "initialRules": { "key": "homm", "modules": ["artifactsets", "heroscaling", "morale", "retaliation", "skilltrees"] },
             "selection": { "key": "homm", "modules": ["artifactsets", "heroscaling", "morale", "retaliation", "skilltrees", "unitstacks"] },
             "moduleChange": { "changed": true, "added": ["deathsaves", "inspiration", "lair", "offhand", "opportunity"], "removed": [], "setup": [] }
         }
@@ -135,10 +135,10 @@
         "name": "homm with only the retired module",
         "system": { "key": "homm", "modules": ["unitstacks"] },
         "expected": {
-            "composition": { "base": "d20", "modules": ["unitstacks"] },
+            "composition": { "base": "d20", "modules": [] },
             "unknownIds": [],
             "parseRules": { "key": "homm", "modules": ["unitstacks"] },
-            "initialRules": { "key": "homm", "modules": ["unitstacks"] },
+            "initialRules": { "key": "homm", "modules": [] },
             "selection": { "key": "homm", "modules": ["unitstacks"] },
             "moduleChange": { "changed": true, "added": ["artifactsets", "deathsaves", "heroscaling", "inspiration", "lair", "morale", "offhand", "opportunity", "retaliation", "skilltrees"], "removed": [], "setup": ["heroscaling", "skilltrees"] }
         }
@@ -147,10 +147,10 @@
         "name": "homm unsorted with repeats",
         "system": { "key": "homm", "modules": ["unitstacks", "morale", "lair", "morale"] },
         "expected": {
-            "composition": { "base": "d20", "modules": ["lair", "morale", "unitstacks"] },
+            "composition": { "base": "d20", "modules": ["lair", "morale"] },
             "unknownIds": [],
             "parseRules": { "key": "homm", "modules": ["lair", "morale", "unitstacks"] },
-            "initialRules": { "key": "homm", "modules": ["lair", "morale", "unitstacks"] },
+            "initialRules": { "key": "homm", "modules": ["lair", "morale"] },
             "selection": { "key": "homm", "modules": ["unitstacks", "morale", "lair", "morale"] },
             "moduleChange": { "changed": true, "added": ["artifactsets", "deathsaves", "heroscaling", "inspiration", "offhand", "opportunity", "retaliation", "skilltrees"], "removed": [], "setup": ["heroscaling", "skilltrees"] }
         }
@@ -159,12 +159,12 @@
         "name": "homm with the retired module negated",
         "system": { "key": "homm", "modules": ["-unitstacks", "morale"] },
         "expected": {
-            "composition": { "base": "d20", "modules": ["-unitstacks", "morale"] },
-            "unknownIds": [{ "code": "unknownModule", "module": "-unitstacks" }],
-            "parseRules": { "key": "homm" },
-            "initialRules": { "key": "homm", "modules": ["-unitstacks", "morale"] },
-            "selection": { "key": "homm", "modules": ["morale"] },
-            "moduleChange": { "changed": true, "added": ["artifactsets", "deathsaves", "heroscaling", "inspiration", "lair", "offhand", "opportunity", "retaliation", "skilltrees", "unitstacks"], "removed": ["-unitstacks"], "setup": ["heroscaling", "skilltrees"] }
+            "composition": { "base": "d20", "modules": ["morale"] },
+            "unknownIds": [],
+            "parseRules": { "key": "homm", "modules": ["-unitstacks", "morale"] },
+            "initialRules": { "key": "homm", "modules": ["morale"] },
+            "selection": { "key": "homm", "modules": ["-unitstacks", "morale"] },
+            "moduleChange": { "changed": true, "added": ["artifactsets", "deathsaves", "heroscaling", "inspiration", "lair", "offhand", "opportunity", "retaliation", "skilltrees"], "removed": [], "setup": ["heroscaling", "skilltrees"] }
         }
     },
     {
@@ -176,17 +176,17 @@
             "parseRules": { "key": "homm" },
             "initialRules": { "key": "homm", "modules": ["-morale", "lair"] },
             "selection": { "key": "homm", "modules": ["lair"] },
-            "moduleChange": { "changed": true, "added": ["artifactsets", "deathsaves", "heroscaling", "inspiration", "morale", "offhand", "opportunity", "retaliation", "skilltrees", "unitstacks"], "removed": ["-morale"], "setup": ["heroscaling", "skilltrees"] }
+            "moduleChange": { "changed": true, "added": ["artifactsets", "deathsaves", "heroscaling", "inspiration", "morale", "offhand", "opportunity", "retaliation", "skilltrees"], "removed": ["-morale"], "setup": ["heroscaling", "skilltrees"] }
         }
     },
     {
         "name": "homm with a retired and an unknown module",
         "system": { "key": "homm", "modules": ["nope", "unitstacks"] },
         "expected": {
-            "composition": { "base": "d20", "modules": ["nope", "unitstacks"] },
+            "composition": { "base": "d20", "modules": ["nope"] },
             "unknownIds": [{ "code": "unknownModule", "module": "nope" }],
             "parseRules": { "key": "homm" },
-            "initialRules": { "key": "homm", "modules": ["nope", "unitstacks"] },
+            "initialRules": { "key": "homm", "modules": ["nope"] },
             "selection": { "key": "homm", "modules": ["unitstacks"] },
             "moduleChange": { "changed": true, "added": ["artifactsets", "deathsaves", "heroscaling", "inspiration", "lair", "morale", "offhand", "opportunity", "retaliation", "skilltrees"], "removed": ["nope"], "setup": ["heroscaling", "skilltrees"] }
         }

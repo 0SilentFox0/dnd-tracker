@@ -488,10 +488,6 @@
       "name": "Artifact sets",
       "summary": "Artifact collections that grant bonuses for the number of equipped pieces."
     },
-    "unitstacks": {
-      "name": "Unit stacks",
-      "summary": "Creature count in a stack, target range, level scaling and stack damage in balance."
-    },
     "deathsaves": {
       "name": "Death saves",
       "summary": "Dying heroes roll death saves at 0 HP; stabilize or die after three outcomes."

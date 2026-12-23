@@ -11,7 +11,7 @@ export const FALLBACK_SYSTEM_KEY: string = SYSTEM_META.find(
 export const MODULE_ID_RE = /^-?[a-z0-9]+$/;
 
 /** Ids of removed modules: campaigns, pinned battles, template versions and backups still list them, every reader skips them */
-export const RETIRED_MODULES: readonly string[] = [];
+export const RETIRED_MODULES: readonly string[] = ['unitstacks'];
 
 export interface SystemSelection {
     key: string;

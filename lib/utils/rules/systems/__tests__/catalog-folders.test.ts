@@ -2,7 +2,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { moduleCatalog } from '@/lib/utils/rules/systems/catalog';
+import {
+    moduleCatalog,
+    moduleMetaOf,
+    RETIRED_MODULES,
+} from '@/lib/utils/rules/systems/catalog';
 import { SYSTEM_META } from '@/lib/utils/rules/systems/meta';
 
 const SYSTEMS_DIR = path.join(process.cwd(), 'systems');
@@ -31,4 +35,7 @@ describe('module catalog', () => {
 
         expect([...ids].sort()).toEqual(folders);
     });
+
+    it('never reuses the id of a retired module: old lists would switch it on', () =>
+        expect(RETIRED_MODULES.filter((id) => moduleMetaOf(id))).toEqual([]));
 });

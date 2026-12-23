@@ -295,6 +295,29 @@ describe('module toggle through updateCampaignRules', () => {
     });
 });
 
+describe('a list with a retired module through updateCampaignRules', () => {
+    const OLD = [...FULL, 'unitstacks'].sort();
+
+    it('stays as it is while other rules are saved', async () => {
+        setup({ system: { key: 'homm', modules: OLD } }, { battle: 1 });
+
+        const view = await updateCampaignRules(dm, {
+            outOfCombat: { xp: false },
+        });
+
+        expect(system().modules).toEqual(OLD);
+        expect(view.composition).toEqual({ base: 'd20', modules: FULL });
+    });
+
+    it('from an old tab is accepted, is no change in battle and loses the id', async () => {
+        setup({ system: { key: 'homm' } }, { battle: 1, characters: 1 });
+
+        await updateCampaignRules(dm, modulesPatch(OLD));
+
+        expect(system().modules).toEqual(FULL);
+    });
+});
+
 describe('builtin modules through updateCampaignRules', () => {
     const metas = SYSTEM_META as unknown as SystemMeta[];
 

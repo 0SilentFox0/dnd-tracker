@@ -44,4 +44,16 @@ describe('reportRows', () => {
 
         expect(report).toMatchObject({ explicit: 1, incomplete: 0 });
     });
+
+    it('a list with only a retired module is empty', () => {
+        const report = reportRows([
+            row({ key: 'homm', modules: ['unitstacks'] }),
+        ]);
+
+        expect(report.groups.campaigns).toEqual({
+            empty: 1,
+            partial: 0,
+            full: 0,
+        });
+    });
 });

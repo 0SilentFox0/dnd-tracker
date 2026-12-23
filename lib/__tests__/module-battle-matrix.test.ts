@@ -36,7 +36,6 @@ const CASES: ReadonlyArray<{ name: string; rules: Ruleset }> = [
         [
             'morale',
             'retaliation',
-            'unitstacks',
             'heroscaling',
             'artifactsets',
         ] as const
@@ -158,11 +157,23 @@ describe.each(CASES)('module matrix: $name', ({ rules }) => {
     });
 });
 
+describe('a battle pinned with a retired module', () => {
+    it('plays by the same definition as the list without it', () => {
+        const rules = rulesOf('d20 + morale');
+
+        expect(
+            ruleSystemOf({
+                system: { key: 'dnd5e', modules: ['morale', 'unitstacks'] },
+            })
+        ).toBe(ruleSystemOf(rules));
+    });
+});
+
 describe('modules without a combat mechanic behave like d20 alone', () => {
-    it.each(['d20 + unitstacks', 'd20 + artifactsets'])('%s', async (name) => {
+    it('d20 + artifactsets', async () => {
         const alone = await strike(ctxOf(rulesOf('d20 alone')));
 
-        const withModule = await strike(ctxOf(rulesOf(name)));
+        const withModule = await strike(ctxOf(rulesOf('d20 + artifactsets')));
 
         expect(withModule.events.map((e) => e.type)).toEqual(
             alone.events.map((e) => e.type)

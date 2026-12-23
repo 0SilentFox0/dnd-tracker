@@ -29,7 +29,7 @@ describe('dnd5e preset over the bare d20 base', () => {
         expect(metaOf('d20')?.kind).toBe('base');
     });
 
-    it('homm keeps its six modules and gains the new ones', () => {
+    it('homm adds its own modules to the new ones', () => {
         expect(composition({ key: 'homm' }).modules).toEqual(
             [
                 'artifactsets',
@@ -37,7 +37,6 @@ describe('dnd5e preset over the bare d20 base', () => {
                 'morale',
                 'retaliation',
                 'skilltrees',
-                'unitstacks',
                 ...NEW,
             ].sort()
         );

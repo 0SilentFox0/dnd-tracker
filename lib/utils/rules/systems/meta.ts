@@ -14,7 +14,6 @@ import { OFFHAND_META } from '@/systems/offhand/meta';
 import { OPPORTUNITY_META } from '@/systems/opportunity/meta';
 import { RETALIATION_META } from '@/systems/retaliation/meta';
 import { SKILLTREES_META } from '@/systems/skilltrees/meta';
-import { UNITSTACKS_META } from '@/systems/unitstacks/meta';
 import { WFRP_META } from '@/systems/wfrp/meta';
 // </systems:generated>
 
@@ -235,7 +234,6 @@ export const SYSTEM_META = [
     OPPORTUNITY_META,
     RETALIATION_META,
     SKILLTREES_META,
-    UNITSTACKS_META,
     WFRP_META,
     // </systems:generated>
 ] as const satisfies readonly SystemMeta[];

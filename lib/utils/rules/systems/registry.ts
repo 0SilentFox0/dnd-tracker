@@ -22,7 +22,6 @@ import { OPPORTUNITY_MODULE } from '@/systems/opportunity';
 import { RETALIATION_MODULE } from '@/systems/retaliation';
 import { RETALIATION_ABILITY_MODULE } from '@/systems/retaliation/rules/ability-install';
 import { SKILLTREES_MODULE } from '@/systems/skilltrees';
-import { UNITSTACKS_MODULE } from '@/systems/unitstacks';
 import { WFRP_MODULE } from '@/systems/wfrp';
 import { WFRP_ABILITY_MODULE } from '@/systems/wfrp/rules/ability-install';
 // </systems:generated>
@@ -40,7 +39,6 @@ export const MODULES: Record<string, ModuleEntry<RuleSystemDefinition>> = {
     opportunity: OPPORTUNITY_MODULE,
     retaliation: RETALIATION_MODULE,
     skilltrees: SKILLTREES_MODULE,
-    unitstacks: UNITSTACKS_MODULE,
     wfrp: WFRP_MODULE,
     // </systems:generated>
 };
