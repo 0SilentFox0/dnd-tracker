@@ -16,6 +16,7 @@ enableRealIntl();
 const scene = vi.hoisted(() => ({
     battle: null as unknown,
     isDM: true,
+    anyPending: false,
     rollback: vi.fn(),
 }));
 
@@ -37,13 +38,15 @@ vi.mock('@/lib/hooks/battle', () => ({
         battle: scene.battle,
         viewer: { userId: 'u', isDM: scene.isDM },
         log: { focus: null },
-        actions: { rollback: { mutate: scene.rollback, isPending: false } },
+        actions: { rollback: { mutate: scene.rollback } },
+        anyPending: scene.anyPending,
     })),
 }));
 
 afterEach(() => {
     cleanup();
     scene.isDM = true;
+    scene.anyPending = false;
     scene.rollback.mockReset();
 });
 
@@ -88,6 +91,16 @@ describe('undoing an action from the battle log', () => {
         expect(rollbackButtons()).toHaveLength(
             BATTLE_SNAPSHOTS_KEPT_AFTER_COMPLETE
         );
+    });
+
+    it('no entry can be undone while another action is on its way', () => {
+        scene.anyPending = true;
+        scene.battle = battle('active');
+        renderWithConfirm(<BattleLog />);
+
+        expect(
+            rollbackButtons().every((b) => (b as HTMLButtonElement).disabled)
+        ).toBe(true);
     });
 
     it('a player sees no button', () => {

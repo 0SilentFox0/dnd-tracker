@@ -4,13 +4,18 @@ import { useTranslations } from 'next-intl';
 import { Undo2 } from 'lucide-react';
 
 import { HudIconButton } from '@/components/hud';
-import { useBattleSceneActions } from '@/lib/hooks/battle';
+import {
+    useBattleSceneActions,
+    useBattleSceneStatus,
+} from '@/lib/hooks/battle';
 import { useConfirm } from '@/lib/hooks/common';
 
 export function LogRollbackButton({ actionIndex }: { actionIndex: number }) {
     const t = useTranslations('battleDm.log');
 
     const { rollback } = useBattleSceneActions().actions;
+
+    const { anyPending } = useBattleSceneStatus();
 
     const confirm = useConfirm();
 
@@ -21,7 +26,7 @@ export function LogRollbackButton({ actionIndex }: { actionIndex: number }) {
             className="transition-colors"
             title={t('rollback')}
             aria-label={t('rollback')}
-            disabled={rollback.isPending}
+            disabled={anyPending}
             onClick={async () => {
                 if (
                     await confirm({
