@@ -7,6 +7,7 @@ import { execSync } from 'node:child_process';
 const BUILD_PATHS = [
     'app',
     'components',
+    'data',
     'lib',
     'messages',
     'prisma',
