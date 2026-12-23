@@ -27,31 +27,44 @@ const ORDER = [{ sortOrder: 'asc' }, { createdAt: 'asc' }] as const;
 
 const WITH_HEROES = { heroes: { select: { characterId: true } } } as const;
 
-export async function listLayerInputs(mapId: string): Promise<LayerInput[]> {
+type LayerWithHeroes = LayerRow & { heroes: { characterId: string }[] };
+
+const toLayerInput = (r: LayerWithHeroes): LayerInput => ({
+    id: r.id,
+    name: r.name,
+    color: r.color,
+    visibility: toVisibility(r.visibility),
+    heroIds: r.heroes.map((h) => h.characterId),
+    imageUrl: r.imageUrl,
+    rect: { x: r.imgX, y: r.imgY, w: r.imgW, h: r.imgH },
+    opacity: r.opacity,
+    icon: r.icon,
+    zoneOpacity: r.zoneOpacity,
+    zoneLabels: toZoneLabels(r.zoneLabels),
+});
+
+export async function listLayerInputsOf(
+    mapIds: string[]
+): Promise<Map<string, LayerInput[]>> {
+    const byMap = new Map<string, LayerInput[]>(mapIds.map((id) => [id, []]));
+
+    if (mapIds.length === 0) return byMap;
+
     const rows = await prisma.worldLayer.findMany({
-        where: { mapId },
+        where: { mapId: { in: mapIds } },
         include: WITH_HEROES,
         orderBy: [...ORDER],
     });
 
-    return rows.map((r) => ({
-        id: r.id,
-        name: r.name,
-        color: r.color,
-        visibility: toVisibility(r.visibility),
-        heroIds: r.heroes.map((h) => h.characterId),
-        imageUrl: r.imageUrl,
-        rect: { x: r.imgX, y: r.imgY, w: r.imgW, h: r.imgH },
-        opacity: r.opacity,
-        icon: r.icon,
-        zoneOpacity: r.zoneOpacity,
-        zoneLabels: toZoneLabels(r.zoneLabels),
-    }));
+    for (const row of rows) byMap.get(row.mapId)?.push(toLayerInput(row));
+
+    return byMap;
 }
 
-export const toWorldLayer = (
-    row: LayerRow & { heroes: { characterId: string }[] }
-): WorldLayer => ({
+export const listLayerInputs = async (mapId: string): Promise<LayerInput[]> =>
+    (await listLayerInputsOf([mapId])).get(mapId) ?? [];
+
+export const toWorldLayer = (row: LayerWithHeroes): WorldLayer => ({
     id: row.id,
     mapId: row.mapId,
     name: row.name,

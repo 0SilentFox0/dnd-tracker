@@ -4,15 +4,19 @@ import { knownDestination, travelDestinationsFor } from '../travel-destinations'
 
 const listWorldMaps = vi.fn();
 
-const readWorldMapDetail = vi.fn();
+const readWorldMapDetails = vi.fn();
+
+const listLayerInputsOf = vi.fn();
 
 vi.mock('@/lib/server/world/map-store', () => ({
     listWorldMaps: (...a: unknown[]) => listWorldMaps(...a),
-    readWorldMapDetail: (...a: unknown[]) => readWorldMapDetail(...a),
+    readWorldMapDetails: (...a: unknown[]) => readWorldMapDetails(...a),
+    toWorldMap: (row: unknown) => row,
+    toWorldMarker: (row: unknown) => row,
 }));
 
 vi.mock('@/lib/server/world/layer-store', () => ({
-    listLayerInputs: async () => [],
+    listLayerInputsOf: (...a: unknown[]) => listLayerInputsOf(...a),
 }));
 
 const readViewerScope = vi.fn();
@@ -27,10 +31,10 @@ vi.mock('@/lib/server/world/travel-store', () => ({
     activePlayerHeroes: (...a: unknown[]) => activePlayerHeroes(...a),
 }));
 
-const worldMapFind = vi.fn();
+const markerFind = vi.fn();
 
 vi.mock('@/lib/db', () => ({
-    prisma: { worldMap: { findUnique: (...a: unknown[]) => worldMapFind(...a) } },
+    prisma: { worldMarker: { findFirst: (...a: unknown[]) => markerFind(...a) } },
 }));
 
 const marker = (id: string, x: number, over: Record<string, unknown> = {}) => ({
@@ -61,10 +65,20 @@ const detail = {
 
 describe('travelDestinationsFor', () => {
     it('skips untouched default point placeholders', async () => {
-        readWorldMapDetail.mockResolvedValue({
-            ...detail,
-            markers: [marker('seen', 0.5), marker('x', 0.5, { name: 'New point' })],
-        });
+        readWorldMapDetails.mockResolvedValue(
+            new Map([
+                [
+                    'map1',
+                    {
+                        ...detail,
+                        markers: [
+                            marker('seen', 0.5),
+                            marker('x', 0.5, { name: 'New point' }),
+                        ],
+                    },
+                ],
+            ])
+        );
 
         const res = await travelDestinationsFor('camp', 'c', {
             userId: 'dm',
@@ -77,7 +91,15 @@ describe('travelDestinationsFor', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         listWorldMaps.mockResolvedValue([{ id: 'map1', name: 'World' }]);
-        readWorldMapDetail.mockResolvedValue(detail);
+        readWorldMapDetails.mockResolvedValue(new Map([['map1', detail]]));
+        listLayerInputsOf.mockResolvedValue(new Map());
+        markerFind.mockImplementation(
+            async ({ where }: { where: { id: string } }) => {
+                const found = detail.markers.find((k) => k.id === where.id);
+
+                return found ? { ...found, map: detail.map } : null;
+            }
+        );
         activePlayerHeroes.mockResolvedValue([{ id: 'c' }, { id: 'c2' }]);
         readViewerScope.mockResolvedValue({
             allMaps: [{ id: 'map1', name: 'World' }],
@@ -137,8 +159,6 @@ describe('travelDestinationsFor', () => {
     });
 
     it('knownDestination resolves a visible marker and rejects others', async () => {
-        worldMapFind.mockResolvedValue({ id: 'map1' });
-
         const viewer = { userId: 'u', isDM: false };
 
         await expect(
@@ -150,5 +170,27 @@ describe('travelDestinationsFor', () => {
         await expect(
             knownDestination('camp', 'c', viewer, 'hidden')
         ).resolves.toBeNull();
+    });
+
+    it('reads markers and layers of every known map at once', async () => {
+        const ids = ['map1', 'map2', 'map3'];
+
+        readViewerScope.mockResolvedValue({
+            allMaps: [...ids, 'unknown'].map((id) => ({ id, name: id })),
+            allowed: new Set(ids),
+            reveals: [],
+        });
+
+        await travelDestinationsFor('camp', 'c', { userId: 'u', isDM: false });
+
+        expect(readWorldMapDetails).toHaveBeenCalledExactlyOnceWith(ids);
+        expect(listLayerInputsOf).toHaveBeenCalledExactlyOnceWith(ids);
+    });
+
+    it('knownDestination loads the map of the marker only', async () => {
+        await knownDestination('camp', 'c', { userId: 'u', isDM: false }, 'seen');
+
+        expect(readWorldMapDetails).not.toHaveBeenCalled();
+        expect(listLayerInputsOf).toHaveBeenCalledExactlyOnceWith(['map1']);
     });
 });

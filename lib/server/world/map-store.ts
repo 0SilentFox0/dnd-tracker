@@ -85,27 +85,44 @@ export async function listWorldMaps(
     return rows.map((row) => toSummary(toWorldMap(row)));
 }
 
+type StoredMapDetail = WorldMapDetail & { campaignId: string };
+
+const DETAIL_INCLUDE = {
+    parentMarker: { select: { mapId: true } },
+    markers: {
+        include: { childMap: { select: { id: true } } },
+        orderBy: { sortOrder: 'asc' },
+    },
+} as const;
+
+const toDetail = (row: MapRow & { markers: MarkerRow[] }): StoredMapDetail => ({
+    campaignId: row.campaignId,
+    map: toWorldMap(row),
+    markers: row.markers.map(toWorldMarker),
+});
+
 export async function readWorldMapDetail(
     mapId: string
-): Promise<(WorldMapDetail & { campaignId: string }) | null> {
+): Promise<StoredMapDetail | null> {
     const row = await prisma.worldMap.findUnique({
         where: { id: mapId },
-        include: {
-            parentMarker: { select: { mapId: true } },
-            markers: {
-                include: { childMap: { select: { id: true } } },
-                orderBy: { sortOrder: 'asc' },
-            },
-        },
+        include: DETAIL_INCLUDE,
     });
 
-    if (!row) return null;
+    return row && toDetail(row);
+}
 
-    return {
-        campaignId: row.campaignId,
-        map: toWorldMap(row),
-        markers: row.markers.map(toWorldMarker),
-    };
+export async function readWorldMapDetails(
+    mapIds: string[]
+): Promise<Map<string, StoredMapDetail>> {
+    if (mapIds.length === 0) return new Map();
+
+    const rows = await prisma.worldMap.findMany({
+        where: { id: { in: mapIds } },
+        include: DETAIL_INCLUDE,
+    });
+
+    return new Map(rows.map((row) => [row.id, toDetail(row)]));
 }
 
 export async function worldImageInUse(campaignId: string, imageUrl: string) {

@@ -1,5 +1,5 @@
-import { listLayerInputs } from '@/lib/server/world/layer-store';
-import { readWorldMapDetail } from '@/lib/server/world/map-store';
+import { listLayerInputsOf } from '@/lib/server/world/layer-store';
+import { readWorldMapDetails } from '@/lib/server/world/map-store';
 import { activePlayerHeroes } from '@/lib/server/world/travel-store';
 import { readViewerScope } from '@/lib/server/world/view-handlers';
 import { visibleMarkerIds } from '@/lib/utils/world/player-view';
@@ -9,9 +9,7 @@ export async function questVisibleMarkers(
     userId: string,
     mapIds: string[]
 ) {
-    const result = new Set<string>();
-
-    if (!mapIds.length) return result;
+    if (!mapIds.length) return new Set<string>();
 
     const heroIds = (
         await activePlayerHeroes(campaignId, { controlledBy: userId })
@@ -19,27 +17,22 @@ export async function questVisibleMarkers(
 
     const { reveals, allowed } = await readViewerScope(campaignId, heroIds);
 
-    await Promise.all(
-        [...new Set(mapIds)]
-            .filter((id) => allowed.has(id))
-            .map(async (id) => {
-                const [detail, layers] = await Promise.all([
-                    readWorldMapDetail(id),
-                    listLayerInputs(id),
-                ]);
+    const known = [...new Set(mapIds)].filter((id) => allowed.has(id));
 
-                if (!detail) return;
+    const [details, layers] = await Promise.all([
+        readWorldMapDetails(known),
+        listLayerInputsOf(known),
+    ]);
 
-                for (const markerId of visibleMarkerIds({
-                    map: detail.map,
-                    markers: detail.markers,
-                    layers,
-                    reveals,
-                    viewer: { userId, heroIds },
-                }))
-                    result.add(markerId);
-            })
+    return new Set(
+        [...details.values()].flatMap(({ map, markers }) => [
+            ...visibleMarkerIds({
+                map,
+                markers,
+                layers: layers.get(map.id) ?? [],
+                reveals,
+                viewer: { userId, heroIds },
+            }),
+        ])
     );
-
-    return result;
 }

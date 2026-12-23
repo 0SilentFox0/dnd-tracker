@@ -1,8 +1,10 @@
 import { prisma } from '@/lib/db';
-import { listLayerInputs } from '@/lib/server/world/layer-store';
+import { listLayerInputsOf } from '@/lib/server/world/layer-store';
 import {
     listWorldMaps,
-    readWorldMapDetail,
+    readWorldMapDetails,
+    toWorldMap,
+    toWorldMarker,
 } from '@/lib/server/world/map-store';
 import { activePlayerHeroes } from '@/lib/server/world/travel-store';
 import { readViewerScope } from '@/lib/server/world/view-handlers';
@@ -10,91 +12,114 @@ import {
     isEmptyPlaceholder,
     visibleMarkerIds,
 } from '@/lib/utils/world/player-view';
-import type { TravelDestinations } from '@/types/world';
+import type { TravelDestinations, WorldMarker } from '@/types/world';
+
+type Viewer = { userId: string; isDM: boolean };
+
+const isPlace = (m: WorldMarker) =>
+    m.kind === 'point' && !!m.name.trim() && !isEmptyPlaceholder(m);
+
+const toPlace = ({ id, name, x, y }: WorldMarker) => ({ id, name, x, y });
+
+/** null for a DM: nothing on the world map is hidden from them. */
+async function playerScope(
+    campaignId: string,
+    characterId: string,
+    viewer: Viewer
+) {
+    if (viewer.isDM) return null;
+
+    const own = await activePlayerHeroes(campaignId, {
+        controlledBy: viewer.userId,
+    });
+
+    const heroIds = [...new Set([characterId, ...own.map((h) => h.id)])];
+
+    return {
+        ...(await readViewerScope(campaignId, heroIds)),
+        viewer: { userId: viewer.userId, heroIds },
+    };
+}
 
 export async function travelDestinationsFor(
     campaignId: string,
     characterId: string,
-    viewer: { userId: string; isDM: boolean }
+    viewer: Viewer
 ): Promise<TravelDestinations> {
-    const own = viewer.isDM
-        ? []
-        : await activePlayerHeroes(campaignId, {
-              controlledBy: viewer.userId,
-          });
+    const scope = await playerScope(campaignId, characterId, viewer);
 
-    const heroIds = [...new Set([characterId, ...own.map((h) => h.id)])];
+    const summaries = scope
+        ? scope.allMaps.filter((m) => scope.allowed.has(m.id))
+        : await listWorldMaps(campaignId);
 
-    const scope = viewer.isDM
-        ? null
-        : await readViewerScope(campaignId, heroIds);
+    const ids = summaries.map((m) => m.id);
 
-    const summaries = scope?.allMaps ?? (await listWorldMaps(campaignId));
+    const [details, layers] = await Promise.all([
+        readWorldMapDetails(ids),
+        listLayerInputsOf(scope ? ids : []),
+    ]);
 
-    const maps = await Promise.all(
-        summaries
-            .filter((m) => !scope || scope.allowed.has(m.id))
-            .map(async (m) => {
-                const [detail, layers] = await Promise.all([
-                    readWorldMapDetail(m.id),
-                    scope ? listLayerInputs(m.id) : [],
-                ]);
+    const maps = summaries.flatMap(({ id, name }) => {
+        const detail = details.get(id);
 
-                if (!detail) return null;
+        if (!detail) return [];
 
-                const visible = scope
-                    ? visibleMarkerIds({
-                          map: detail.map,
-                          markers: detail.markers,
-                          layers,
-                          reveals: scope.reveals,
-                          viewer: { userId: viewer.userId, heroIds },
-                      })
-                    : null;
+        const visible =
+            scope &&
+            visibleMarkerIds({
+                map: detail.map,
+                markers: detail.markers,
+                layers: layers.get(id) ?? [],
+                reveals: scope.reveals,
+                viewer: scope.viewer,
+            });
 
-                const markers = detail.markers
-                    .filter(
-                        (k) =>
-                            k.kind === 'point' &&
-                            k.name.trim() &&
-                            !isEmptyPlaceholder(k) &&
-                            (!visible || visible.has(k.id))
-                    )
-                    .map(({ id, name, x, y }) => ({ id, name, x, y }));
+        const markers = detail.markers
+            .filter((k) => isPlace(k) && (!visible || visible.has(k.id)))
+            .map(toPlace);
 
-                return markers.length
-                    ? { id: m.id, name: m.name, markers }
-                    : null;
-            })
-    );
+        return markers.length ? [{ id, name, markers }] : [];
+    });
 
-    return { maps: maps.filter((m) => m !== null) };
+    return { maps };
 }
 
 export async function knownDestination(
     campaignId: string,
     characterId: string,
-    viewer: { userId: string; isDM: boolean },
+    viewer: Viewer,
     markerId: string
 ) {
-    const { maps } = await travelDestinationsFor(
-        campaignId,
-        characterId,
-        viewer
-    );
+    const row = await prisma.worldMarker.findFirst({
+        where: { id: markerId, map: { campaignId } },
+        include: { map: true, childMap: { select: { id: true } } },
+    });
 
-    for (const map of maps) {
-        const marker = map.markers.find((m) => m.id === markerId);
+    if (!row) return null;
 
-        if (!marker) continue;
+    const marker = toWorldMarker(row);
 
-        const dest = await prisma.worldMap.findUnique({
-            where: { id: map.id },
-            select: { id: true, revealRadius: true, width: true, height: true },
+    if (!isPlace(marker)) return null;
+
+    const scope = await playerScope(campaignId, characterId, viewer);
+
+    if (scope) {
+        if (!scope.allowed.has(row.mapId)) return null;
+
+        const layers = await listLayerInputsOf([row.mapId]);
+
+        const visible = visibleMarkerIds({
+            map: toWorldMap(row.map),
+            markers: [marker],
+            layers: layers.get(row.mapId) ?? [],
+            reveals: scope.reveals,
+            viewer: scope.viewer,
         });
 
-        return dest && { dest, marker };
+        if (!visible.has(marker.id)) return null;
     }
 
-    return null;
+    const { id, revealRadius, width, height } = row.map;
+
+    return { dest: { id, revealRadius, width, height }, marker: toPlace(marker) };
 }
