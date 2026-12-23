@@ -180,7 +180,7 @@
     "SPECIES_SKILLS": "Pick the species skills",
     "SPECIES_TALENTS": "Pick one talent in each species choice",
     "STATS_DISTRIBUTION": "The characteristic bonus must go to career characteristics and fit the limit",
-    "CAREER_SKILLS": "Spend exactly 8 advances on career skills",
+    "CAREER_SKILLS": "Spend all the advances on career skills",
     "SKILL_CAP": "A skill can take at most 3 advances",
     "TALENT_CAREER": "Pick a career talent"
   },

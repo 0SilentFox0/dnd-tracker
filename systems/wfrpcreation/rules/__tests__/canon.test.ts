@@ -54,6 +54,11 @@ const picks = (
     ...over,
 });
 
+const careerOf = (skills: string[]): CreationCtx => ({
+    ...ctx,
+    canon: { step: 5, tier1: { c1: { ...ctx.canon!.tier1.c1, skills } } },
+});
+
 const run = (p: CreationPicks, c: CreationCtx = ctx) => planDraft(p, c);
 
 const errorsOf = (p: CreationPicks, c: CreationCtx = ctx) => {
@@ -197,13 +202,7 @@ describe('planDraft canon5e', () => {
     });
 
     it('a career without first-level skills asks for no purchases and takes none', () => {
-        const bare: CreationCtx = {
-            ...ctx,
-            canon: {
-                step: 5,
-                tier1: { c1: { ...ctx.canon!.tier1.c1, skills: [] } },
-            },
-        };
+        const bare = careerOf([]);
 
         expect(
             errorsOf(picks({}, { ...goodCanon, careerSkills: {} }), bare)
@@ -211,6 +210,43 @@ describe('planDraft canon5e', () => {
         expect(
             errorsOf(picks({}, { ...goodCanon, careerSkills: { x: 1 } }), bare)
         ).toEqual(['CAREER_SKILLS']);
+    });
+
+    it('a career with few skills asks for as many purchases as fit', () => {
+        const spend = (
+            careerSkills: Record<string, number>,
+            listed = ['x', 'y']
+        ) =>
+            errorsOf(
+                picks({}, { ...goodCanon, careerSkills }),
+                careerOf(listed)
+            );
+
+        expect(spend({ x: 3, y: 3 })).toEqual([]);
+        expect(spend({ x: 3, y: 2 })).toEqual(['CAREER_SKILLS']);
+        expect(spend({ x: 3, y: 3 }, ['x', 'y', 'y'])).toEqual([]);
+    });
+
+    it('a species pick of a career skill takes its room', () => {
+        const spend = (careerSkills: Record<string, number>) =>
+            errorsOf(
+                picks({}, { ...goodCanon, careerSkills }),
+                careerOf(['a', 'b', 'z'])
+            );
+
+        expect(spend({ a: 2, b: 2, z: 3 })).toEqual([]);
+        expect(spend({ a: 2, b: 2, z: 2 })).toEqual(['CAREER_SKILLS']);
+    });
+
+    it('a lone skill group still takes all 8 through its specialisations', () => {
+        const careerSkills = { 'lore:law': 3, 'lore:magic': 3, 'lore:art': 2 };
+
+        expect(
+            errorsOf(
+                picks({}, { ...goodCanon, careerSkills }),
+                careerOf(['lore'])
+            )
+        ).toEqual([]);
     });
 
     it('no skill exceeds 3 purchases across species and career', () => {
