@@ -1,0 +1,196 @@
+// @vitest-environment happy-dom
+
+import type { ReactNode } from 'react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { ParticipantActions } from '../ParticipantActions';
+
+import '@/lib/test/install-systems';
+import '@/components/systems/registry';
+import { ParticipantSourceType } from '@/lib/constants/battle';
+import {
+    BattleSceneContexts,
+    useDmParticipantActions,
+    useDmToolsUsage,
+} from '@/lib/hooks/battle';
+import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
+import {
+    makeParticipant,
+    resolved,
+} from '@/lib/utils/abilities/__tests__/fixtures';
+import type { DmToolsMode } from '@/lib/utils/battle/dm-tools';
+import { withD20State } from '@/systems/d20/rules/public';
+import type { BattleParticipant } from '@/types/battle';
+
+enableRealIntl();
+
+afterEach(cleanup);
+
+const lairAction = resolved({
+    trigger: { event: 'action' },
+    limits: { lair: true },
+    effects: [],
+});
+
+const monster = ({
+    lair = false,
+    legendary = 0,
+    active,
+}: {
+    lair?: boolean;
+    legendary?: number;
+    active?: boolean;
+}): BattleParticipant => {
+    const p = makeParticipant({
+        id: 'dragon',
+        side: 'enemy',
+        abilities: lair ? [lairAction] : [],
+    });
+
+    const out: BattleParticipant = {
+        ...p,
+        basicInfo: { ...p.basicInfo, sourceType: ParticipantSourceType.UNIT },
+        battleData: {
+            ...p.battleData,
+            ...(legendary > 0 && {
+                legendary: {
+                    actions: legendary,
+                    actionsLeft: legendary,
+                    resistLeft: 0,
+                },
+            }),
+        },
+    };
+
+    return active === undefined
+        ? out
+        : withD20State(out, { lair: { active, baseResistances: 0 } });
+};
+
+function Row({ p, mode }: { p: BattleParticipant; mode: DmToolsMode }) {
+    const { row } = useDmParticipantActions({ onChangeHp: vi.fn() });
+
+    return (
+        <ParticipantActions
+            participant={p}
+            handlers={row}
+            mode={mode}
+            inUse={useDmToolsUsage()}
+            layout="row"
+        />
+    );
+}
+
+function setup(
+    p: BattleParticipant,
+    {
+        mode = 'advanced',
+        system = { key: 'dnd5e' },
+        status = 'active',
+    }: {
+        mode?: DmToolsMode;
+        system?: { key: string; modules?: string[] };
+        status?: 'active' | 'prepared';
+    } = {}
+) {
+    const base = fakeScene({ isDM: true, status });
+
+    const value = {
+        ...base.value,
+        battle: {
+            ...base.value.battle,
+            initiativeOrder: [p],
+            rules: { ...base.value.battle.rules, system },
+        },
+        roster: { ...base.value.roster, allies: [], enemies: [p] },
+    } as typeof base.value;
+
+    const Wrapper = ({ children }: { children: ReactNode }) => (
+        <base.wrapper>
+            <BattleSceneContexts value={value}>{children}</BattleSceneContexts>
+        </base.wrapper>
+    );
+
+    render(<Row p={p} mode={mode} />, { wrapper: Wrapper });
+
+    return value.actions.updateParticipant.mutate;
+}
+
+const tiles = () =>
+    screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'));
+
+const lairTile = () => screen.queryByRole('button', { name: 'Лігво' });
+
+const legendaryTile = () => screen.queryByRole('button', { name: 'Легендарна' });
+
+describe('lair tile of the DM tools', () => {
+    it('stands between control and the legendary tile', () => {
+        setup(monster({ lair: true, legendary: 3 }));
+
+        expect(tiles()).toEqual([
+            'HP',
+            'Керувати',
+            'Лігво',
+            'Легендарна',
+            'Вбити',
+            'У резерв',
+            'Видалити',
+        ]);
+    });
+
+    it('a participant with a lair and no legendary actions still opens the legendary dialog', () => {
+        setup(monster({ lair: true }));
+
+        expect(lairTile()).toBeTruthy();
+        expect(legendaryTile()).toBeTruthy();
+    });
+
+    it('stays in simple mode as a tool in use', () => {
+        setup(monster({ lair: true }), { mode: 'simple' });
+
+        expect(lairTile()).toBeTruthy();
+        expect(legendaryTile()).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Керувати' })).toBeNull();
+    });
+
+    it.each([
+        [undefined, 'false', true],
+        [false, 'false', true],
+        [true, 'true', false],
+    ])('active %s: pressed %s, a click sends %s', (active, pressed, next) => {
+        const mutate = setup(monster({ lair: true, active }));
+
+        expect(lairTile()).toHaveAttribute('aria-pressed', pressed);
+
+        fireEvent.click(lairTile()!);
+
+        expect(mutate).toHaveBeenCalledExactlyOnceWith({
+            participantId: 'dragon',
+            data: { lairActive: next },
+        });
+    });
+
+    it('is absent without the module; only own legendary actions show the legendary tile', () => {
+        const system = { key: 'd20', modules: [] };
+
+        setup(monster({ lair: true }), { system });
+
+        expect(lairTile()).toBeNull();
+        expect(legendaryTile()).toBeNull();
+
+        cleanup();
+        setup(monster({ lair: true, legendary: 3 }), { system });
+
+        expect(lairTile()).toBeNull();
+        expect(legendaryTile()).toBeTruthy();
+    });
+
+    it('is absent before the battle starts', () => {
+        setup(monster({ lair: true, legendary: 3 }), { status: 'prepared' });
+
+        expect(lairTile()).toBeNull();
+        expect(legendaryTile()).toBeNull();
+    });
+});

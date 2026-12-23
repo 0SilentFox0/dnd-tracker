@@ -12,6 +12,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ParticipantActions } from '../ParticipantActions';
 
 import '@/lib/test/install-systems';
+import '@/components/systems/registry';
 import { ParticipantSourceType } from '@/lib/constants/battle';
 import type { DmParticipantActions } from '@/lib/hooks/battle';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';

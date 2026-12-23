@@ -3,7 +3,6 @@
 import { type ReactNode, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import {
-    Castle,
     Crown,
     EyeOff,
     Heart,
@@ -19,9 +18,14 @@ import { ToolTile } from './ToolTile';
 
 import { HealthBar, Portrait } from '@/components/battle/hud';
 import { ParticipantModeMark } from '@/components/battle/modes';
+import { useSystemBattleUi } from '@/components/battle/use-system-battle-ui';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
-import { CombatStatus, ParticipantSourceType } from '@/lib/constants/battle';
+import {
+    BattleStatus,
+    CombatStatus,
+    ParticipantSourceType,
+} from '@/lib/constants/battle';
 import {
     type DmParticipantActions,
     useBattleRules,
@@ -92,7 +96,6 @@ export function ParticipantActions({
         onKill,
         onConditions,
         onLegendary,
-        onToggleLair,
         conditionsEnabled,
         unitControl,
     } = handlers;
@@ -103,11 +106,13 @@ export function ParticipantActions({
 
     const confirm = useConfirm();
 
-    const { dmControl } = useBattleSceneData();
+    const { battle, dmControl } = useBattleSceneData();
 
     const { pending } = useBattleSceneStatus();
 
-    const { lair, hpLabel } = useBattleRules();
+    const { hpLabel } = useBattleRules();
+
+    const { participantTools } = useSystemBattleUi();
 
     const text = useText();
 
@@ -129,11 +134,17 @@ export function ParticipantActions({
 
     const { currentHp, maxHp } = participant.combatStats;
 
-    const hasLair = lair.present(participant);
+    const moduleTools =
+        battle.status === BattleStatus.ACTIVE
+            ? (participantTools ?? []).filter((tool) =>
+                  tool.visible(participant)
+              )
+            : [];
 
-    const inLair = lair.active(participant);
-
-    const hasLegendary = !!onLegendary && hasLegendaryActions(participant);
+    const canLegendary =
+        !!onLegendary &&
+        (hasLegendaryActions(participant) ||
+            moduleTools.some((tool) => tool.needs === 'pLegendary'));
 
     const canKill =
         !!onKill &&
@@ -189,13 +200,18 @@ export function ParticipantActions({
                 () => onTakeControl(controlled ? null : participant),
                 { active: controlled }
             )}
-            {hasLair &&
-                !!onToggleLair &&
-                tile('pLair', Castle, () => onToggleLair(participant), {
-                    active: inLair,
-                })}
-            {(hasLegendary || (hasLair && !!onLegendary)) &&
-                tile('pLegendary', Crown, () => onLegendary?.(participant))}
+            {moduleTools.map((tool) => (
+                <ToolTile
+                    key={tool.id}
+                    tool={tool.id}
+                    icon={tool.icon}
+                    compact
+                    active={tool.active?.(participant)}
+                    onClick={() => tool.onClick(participant, handlers)}
+                />
+            ))}
+            {canLegendary &&
+                tile('pLegendary', Crown, () => onLegendary(participant))}
             {!!onConditions &&
                 conditionsEnabled &&
                 tile('pConditions', ShieldAlert, () =>

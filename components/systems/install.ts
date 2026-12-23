@@ -67,7 +67,10 @@ export const LOADERS: Record<string, Loader> = {
                 (m) => m.INSPIRATION_MODULE_UI
             ),
     },
-    lair: { rules: () => import('@/systems/lair').then((m) => m.LAIR_MODULE) },
+    lair: {
+        rules: () => import('@/systems/lair').then((m) => m.LAIR_MODULE),
+        ui: () => import('@/systems/lair/ui').then((m) => m.LAIR_MODULE_UI),
+    },
     morale: {
         rules: () => import('@/systems/morale').then((m) => m.MORALE_MODULE),
         ui: () => import('@/systems/morale/ui').then((m) => m.MORALE_MODULE_UI),

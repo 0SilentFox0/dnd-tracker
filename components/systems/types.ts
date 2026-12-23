@@ -1,11 +1,13 @@
 import type { ComponentType, ReactNode } from 'react';
 
+import type { PaletteIcon } from '@/components/hud/icons/battle/palette';
 import type { SpellFormFieldsProps } from '@/components/spells/form/fields/SpellFormBasicFields';
 import type { CharacterTypeValue } from '@/lib/constants/characters';
-import type { useAttackWizard, useSpellBook } from '@/lib/hooks/battle';
+import type { DmParticipantActions, useAttackWizard, useSpellBook } from '@/lib/hooks/battle';
 import type { TurnGateControls } from '@/lib/hooks/battle';
 import type { SystemConditionBody } from '@/lib/hooks/battles';
 import type { RulesFormState } from '@/lib/hooks/campaigns';
+import type { DmToolId } from '@/lib/utils/battle/dm-tools';
 import type { TurnGateOutcome } from '@/lib/utils/battle/flows';
 import type { SystemFx } from '@/lib/utils/battle/fx';
 import type { BattleKnowledge } from '@/lib/utils/battle/view/knowledge';
@@ -244,6 +246,18 @@ export interface TurnStartPanelProps {
     gate: TurnGateControls;
 }
 
+/** A tile a module adds to the DM tools of a participant in an active battle; name and hint come from `battleDm.tools.<id>` */
+export interface ParticipantTool {
+    id: DmToolId;
+    icon: PaletteIcon;
+    /** A visible tool counts as in use, so the simple mode shows it too */
+    visible(p: BattleParticipant): boolean;
+    active?(p: BattleParticipant): boolean;
+    onClick(p: BattleParticipant, handlers: DmParticipantActions): void;
+    /** Core tile the participant needs along with this one */
+    needs?: DmToolId;
+}
+
 /** Every slot is optional: a missing slot is a missing mechanic */
 export interface SystemBattleUi {
     HeroStats?: ComponentType<HeroStatsProps>;
@@ -253,6 +267,7 @@ export interface SystemBattleUi {
     /** Lists concatenate across modules in composition order */
     heroPanels?: readonly ComponentType<HeroPanelProps>[];
     badges?: readonly ComponentType<BattleBadgeProps>[];
+    participantTools?: readonly ParticipantTool[];
     dialogs?: readonly ComponentType[];
     notices?: readonly ComponentType[];
     /** One module claims it: the check a participant resolves before the first action */

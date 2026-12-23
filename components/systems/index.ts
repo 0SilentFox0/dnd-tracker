@@ -8,6 +8,7 @@ export type {
     DmPageProps,
     DmPageView,
     FormFieldProps,
+    ParticipantTool,
     RerollTokenControlProps,
     RerollTokenDmProps,
     ResourceFieldsProps,

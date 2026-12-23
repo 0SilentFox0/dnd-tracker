@@ -10,6 +10,12 @@ import type { LogLine } from '@/types/text';
 const abilities: LairRules['abilities'] = (p) =>
     p.battleData.resolvedAbilities.filter((a) => a.limits?.lair);
 
+export const hasLair = (p: BattleParticipant): boolean =>
+    !!lairStateOf(p) || abilities(p).length > 0;
+
+export const inLair = (p: BattleParticipant): boolean =>
+    !!lairStateOf(p)?.active;
+
 const blocker = (
     p: BattleParticipant,
     round: number,

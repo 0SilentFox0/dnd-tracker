@@ -1,0 +1,19 @@
+import { Castle } from 'lucide-react';
+
+import type { ParticipantTool, SystemUi } from '@/components/systems/types';
+import { defineAddon } from '@/lib/utils/rules/systems/compose';
+import { hasLair, inLair } from '@/systems/lair/rules/lair';
+
+/** Moves the creature into or out of its lair; the lair actions themselves are used from the legendary dialog */
+const lairTool: ParticipantTool = {
+    id: 'pLair',
+    icon: Castle,
+    visible: hasLair,
+    active: inLair,
+    onClick: (p, { onToggleLair }) => onToggleLair?.(p),
+    needs: 'pLegendary',
+};
+
+export const LAIR_MODULE_UI = defineAddon<SystemUi>(() => ({
+    battle: { participantTools: [lairTool] },
+}));
