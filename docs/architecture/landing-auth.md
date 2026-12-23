@@ -8,7 +8,6 @@
 - Виняток, якого не стосується rewrite: `/` або `/uk` з `?code=` / `?token_hash=` (Supabase повертає на Site URL, якщо `redirectTo` не в allow-list) перенаправляється на `/auth/callback` у `proxy()` до rewrite. Для юридичних шляхів той самий виняток лишився в `lib/supabase/middleware.ts`.
 - Юридичні сторінки лишаються тут без змін: `/privacy`, `/terms`, `/cookies` і `/uk/...` (`LEGAL_PATH`, `STATIC_PUBLIC_PATHS` = лише вони), статичні, без Supabase round trip. Їхня оболонка — `components/landing/` (`chrome.tsx` — шапка/футер, `LandingBackdrop`, `PointerParallax`, `SessionSwitch`, `landing.css`/`landing-motion.css`, `legal/`), тексти шапки й футера — namespace `landing` (`nav`, `footer`) у `messages/{en,uk}/landing.json`; `landing.css` також підключає `AuthCard`. `LANDING_PATH` лишився як адреса «додому» для брендового посилання (веде на маркетинговий сайт). Фон — `public/bg`.
 - «Гість / учасник» у шапці — `SessionSwitch` + `useHasSessionCookie` (наявність cookie `sb-…-auth-token`), без supabase-js у бандлі.
-- `experimental.inlineCss` у `next.config.ts` — CSS у HTML, без блокуючих запитів (діє на всі сторінки).
 - Індексація: `SITE_INDEXING` лишився лише для `noindex` у метаданих застосунку (`root-document.tsx`); sitemap і robots віддає маркетинговий сайт.
 
 ## Авторизація
