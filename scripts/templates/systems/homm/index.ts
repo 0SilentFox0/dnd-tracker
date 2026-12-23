@@ -1,4 +1,3 @@
-import { settleJsonRefs } from '../../lib/json-refs-db';
 import type { Pack, PackRow } from '../../lib/pack';
 import type { PackHooks, PackIssue } from '../types';
 import { nameRefIssues } from './name-refs';
@@ -37,8 +36,6 @@ const i18nRows = (pack: Pack) =>
 export const HOMM_HOOKS: PackHooks = {
     validatePack: (pack) => [...treeIssues(pack), ...nameRefIssues(pack)],
     i18nRows,
-    afterImport: async ({ templateId, idBySlug }) =>
-        void (await settleJsonRefs(templateId, idBySlug)),
     toPackRow: (kind, row, refs) =>
         kind === 'skillTrees' ? treeToPack(row, refs) : (row as never),
     fromPackRow: (kind, row, refs) =>

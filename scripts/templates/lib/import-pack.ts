@@ -7,6 +7,7 @@ import { readTranslations } from './i18n-store';
 import { iconColumnOf, withIcons } from './icons-file';
 import { importOrder } from './import-order';
 import { JSON_REFS, mapJsonRefs, slugsToIds } from './json-refs';
+import { settleJsonRefs } from './json-refs-db';
 import { delegateFor } from './kind-delegate';
 import {
     type Pack,
@@ -677,12 +678,16 @@ export async function importPack(
                     );
             }
 
-            if (!dryRun && !failed)
+            if (!dryRun && !failed) {
+                const idBySlug = await idsBySlug(template.id, manifest.kinds);
+
+                await settleJsonRefs(template.id, idBySlug);
                 await hooks?.afterImport?.({
                     pack,
                     templateId: template.id,
-                    idBySlug: await idsBySlug(template.id, manifest.kinds),
+                    idBySlug,
                 });
+            }
 
             return { perKind, outside, failed };
         }
