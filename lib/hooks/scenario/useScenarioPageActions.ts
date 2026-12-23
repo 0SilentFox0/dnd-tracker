@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback } from 'react';
+import { useCallback, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { useQueryClient } from '@tanstack/react-query';
 
@@ -98,10 +98,20 @@ export function useScenarioPageActions(campaignId: string) {
         onError: onError(t('saveFailed')),
     });
 
+    const moves = useRef(0);
+
     const reorder = useCrudMutation({
         mutationFn: (ids: string[]) => reorderScenarioPages(campaignId, ids),
-        invalidateKeys,
+        // each request carries the whole order, so the last one must be written last
+        scope: { id: `scenario-order:${campaignId}` },
+        // a list read between two moves would show the order without the second
+        invalidateKeys: () => (moves.current > 1 ? [] : invalidateKeys),
+        onSettled: () => {
+            moves.current -= 1;
+        },
         onMutate: async (ids) => {
+            moves.current += 1;
+
             await queryClient.cancelQueries({ queryKey: listKey });
 
             const before =

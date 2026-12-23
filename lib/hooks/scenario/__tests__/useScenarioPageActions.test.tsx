@@ -115,6 +115,42 @@ describe('moving a scenario page', () => {
         expect(confirm).toHaveBeenCalledOnce();
     });
 
+    it('two quick moves are written one after another and the list is read once', async () => {
+        const answers: (() => void)[] = [];
+
+        vi.mocked(api.reorderScenarioPages).mockImplementation(
+            () => new Promise((resolve) => answers.push(() => resolve([])))
+        );
+
+        const { client, result, orders } = setup();
+
+        const refetch = vi.spyOn(client, 'invalidateQueries');
+
+        await act(async () => {
+            void result.current.move('a', 1, PAGES);
+        });
+        await act(async () => {
+            void result.current.move('a', 1, [PAGES[1], PAGES[0], PAGES[2]]);
+        });
+
+        expect(orders()).toEqual({ b: 1, c: 4, a: 9 });
+        expect(api.reorderScenarioPages).toHaveBeenCalledTimes(1);
+
+        await act(async () => answers[0]());
+
+        expect(
+            vi.mocked(api.reorderScenarioPages).mock.calls.map(([, ids]) => ids)
+        ).toEqual([
+            ['b', 'a', 'c'],
+            ['b', 'c', 'a'],
+        ]);
+        expect(refetch).not.toHaveBeenCalled();
+
+        await act(async () => answers[1]());
+
+        expect(refetch).toHaveBeenCalled();
+    });
+
     it('does nothing at the edge of the group', async () => {
         const { result } = setup();
 
