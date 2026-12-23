@@ -10,26 +10,27 @@ import { DraftRegenerateBar } from './DraftRegenerateBar';
 import { DraftSubmittedScreen } from './DraftSubmittedScreen';
 
 import { AlignmentGrid } from '@/components/characters/basic/AlignmentGrid';
-import { BoardEmpty } from '@/components/characters/quiz/board/BoardEmpty';
 import { QuizChoiceBoard } from '@/components/characters/quiz/board/QuizChoiceBoard';
 import { QuizCombatBoard } from '@/components/characters/quiz/board/QuizCombatBoard';
 import { CharacterQuizBody } from '@/components/characters/quiz/CharacterQuizBody';
 import { QuizExtras } from '@/components/characters/quiz/extras/QuizExtras';
+import { missingText } from '@/components/characters/quiz/missing-text';
 import { QuizBackgroundQuestion } from '@/components/characters/quiz/QuizBackgroundQuestion';
-import { QuizFooter } from '@/components/characters/quiz/QuizFooter';
-import { QuizHeader } from '@/components/characters/quiz/QuizHeader';
 import { QuizHeroPreview } from '@/components/characters/quiz/QuizHeroPreview';
 import {
     QuizClassTiles,
     QuizNameField,
     QuizRaceTiles,
 } from '@/components/characters/quiz/QuizIdentityTiles';
-import type { PortraitAction } from '@/components/characters/quiz/QuizPortraitDialog';
 import type { QuizRenderers } from '@/components/characters/quiz/QuizQuestionList';
 import { QuizSkillsBoard } from '@/components/characters/quiz/QuizSkillsBoard';
 import { ChecklistIcon } from '@/components/hud/icons/battle/game';
 import { HudPage } from '@/components/hud/page';
 import { OnboardingHint } from '@/components/onboarding/OnboardingHint';
+import { BoardEmpty } from '@/components/quiz/board/BoardEmpty';
+import { QuizFooter } from '@/components/quiz/QuizFooter';
+import { QuizHeader } from '@/components/quiz/QuizHeader';
+import type { PortraitAction } from '@/components/quiz/QuizPortraitDialog';
 import { SelectQuestion } from '@/components/quiz/SelectQuestion';
 import { Input } from '@/components/ui/input';
 import { usePlayerQuiz } from '@/lib/hooks/characters';
@@ -218,7 +219,8 @@ export function PlayerQuizForm({
                         ),
                         footer: (
                             <QuizFooter
-                                quiz={quiz}
+                                nav={quiz}
+                                missing={missingText(quiz, t)}
                                 revealed={revealed}
                                 {...footer}
                                 action={{

@@ -9,10 +9,9 @@ import { QuizExtras } from './extras/QuizExtras';
 import { QuizRoleFields } from './extras/QuizRoleFields';
 import { QuizSubraceField } from './extras/QuizSubraceField';
 import { CharacterQuizBody } from './CharacterQuizBody';
+import { missingText } from './missing-text';
 import { QuizBackgroundCreate } from './QuizBackgroundCreate';
 import { QuizBackgroundQuestion } from './QuizBackgroundQuestion';
-import { QuizFooter } from './QuizFooter';
-import { QuizHeader } from './QuizHeader';
 import { QuizHeroPreview } from './QuizHeroPreview';
 import { QuizClassQuestion, QuizRaceQuestion } from './QuizIdentityQuestions';
 import { QuizNameField } from './QuizIdentityTiles';
@@ -25,6 +24,8 @@ import { AlignmentGrid } from '@/components/characters/basic/AlignmentGrid';
 import { subraceOptions } from '@/components/characters/basic/SubraceField';
 import { SystemFormFields } from '@/components/characters/stats/SystemFormFields';
 import { HudPage } from '@/components/hud/page';
+import { QuizFooter } from '@/components/quiz/QuizFooter';
+import { QuizHeader } from '@/components/quiz/QuizHeader';
 import { SelectQuestion } from '@/components/quiz/SelectQuestion';
 import { systemUiOf } from '@/components/systems';
 import { SelectField } from '@/components/ui/select-field';
@@ -436,7 +437,8 @@ export function CharacterQuizForm({
                         ),
                         footer: (
                             <QuizFooter
-                                quiz={quiz}
+                                nav={quiz}
+                                missing={missingText(quiz, t)}
                                 revealed={revealed}
                                 error={error}
                                 action={{

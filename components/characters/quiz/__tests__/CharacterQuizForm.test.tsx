@@ -47,7 +47,7 @@ vi.mock('../QuizBackgroundCreate', () => ({
     QuizBackgroundCreate: () => null,
 }));
 
-vi.mock('../QuizPortraitDialog', () => ({
+vi.mock('@/components/quiz/QuizPortraitDialog', () => ({
     QuizPortraitDialog: ({ open }: { open: boolean }) =>
         open ? <div>portrait-dialog</div> : null,
 }));

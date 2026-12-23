@@ -26,6 +26,19 @@ export const SYSTEM_UI_KIT = [
     '@/components/onboarding/OnboardingHint',
     '@/components/skills/list/SkillCard',
     '@/components/skills/list/SkillRow',
+    '@/components/quiz/QuizShell',
+    '@/components/quiz/QuizStepper',
+    '@/components/quiz/QuizBusyGuard',
+    '@/components/quiz/QuizHeader',
+    '@/components/quiz/QuizFooter',
+    '@/components/quiz/QuizPortraitDialog',
+    '@/components/quiz/HeroPreviewCard',
+    '@/components/quiz/NameQuestion',
+    '@/components/quiz/TileQuestion',
+    '@/components/quiz/QuizIcons',
+    '@/components/quiz/board/BoardPanel',
+    '@/components/quiz/board/BoardSection',
+    '@/components/quiz/board/BoardEmpty',
 ];
 
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');

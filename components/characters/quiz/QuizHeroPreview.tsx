@@ -3,9 +3,11 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { type PortraitAction, QuizPortraitDialog } from './QuizPortraitDialog';
-
 import { HeroPreviewCard } from '@/components/quiz/HeroPreviewCard';
+import {
+    type PortraitAction,
+    QuizPortraitDialog,
+} from '@/components/quiz/QuizPortraitDialog';
 import type { HeroFeature, HeroPreview } from '@/types/quiz';
 
 interface QuizHeroPreviewProps {

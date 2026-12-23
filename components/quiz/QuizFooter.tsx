@@ -6,7 +6,14 @@ import { useTranslations } from 'next-intl';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 
 import { HudButton } from '@/components/hud';
-import type { CharacterQuizView } from '@/lib/hooks/characters';
+
+export interface QuizNav {
+    isFirst: boolean;
+    isLast: boolean;
+    canCreate: boolean;
+    back(): void;
+    next(): void;
+}
 
 export interface QuizFooterAction {
     label: string;
@@ -15,8 +22,10 @@ export interface QuizFooterAction {
     disabled?: boolean;
 }
 
-interface QuizFooterProps<V> {
-    quiz: CharacterQuizView<V>;
+interface QuizFooterProps {
+    nav: QuizNav;
+    /** the unanswered questions as one line, empty when nothing is missing */
+    missing: string;
     revealed: boolean;
     error?: string | null;
     notice?: string | null;
@@ -25,34 +34,31 @@ interface QuizFooterProps<V> {
     extras?: ReactNode;
 }
 
-export function QuizFooter<V>({
-    quiz,
+export function QuizFooter({
+    nav,
+    missing,
     revealed,
     error,
     notice,
     action,
     cancelHref,
     extras,
-}: QuizFooterProps<V>) {
+}: QuizFooterProps) {
     const t = useTranslations('characterQuiz');
 
     const tc = useTranslations('common');
 
-    const missing = [...new Set(quiz.missing.map((m) => m.questionId))]
-        .map((qid) => t(`missing.${qid}` as Parameters<typeof t>[0]))
-        .join(' · ');
-
-    const blocked = !quiz.canCreate;
+    const blocked = !nav.canCreate;
 
     return (
         <div className="quiz-footer">
             <div className="quiz-footer-side">
-                {quiz.isFirst ? (
+                {nav.isFirst ? (
                     <Link href={cancelHref} className="quiz-btn">
                         {tc('actions.cancel')}
                     </Link>
                 ) : (
-                    <HudButton className="quiz-btn" onClick={quiz.back}>
+                    <HudButton className="quiz-btn" onClick={nav.back}>
                         <ArrowLeft aria-hidden />
                         {t('back')}
                     </HudButton>
@@ -65,7 +71,7 @@ export function QuizFooter<V>({
                         {missing}
                     </p>
                 )}
-                {!revealed && quiz.isLast && missing && <p>{missing}</p>}
+                {!revealed && nav.isLast && missing && <p>{missing}</p>}
                 {error && (
                     <p role="alert" className="text-hud-danger">
                         {error}
@@ -76,7 +82,7 @@ export function QuizFooter<V>({
             <div className="quiz-footer-side">
                 <HudButton
                     type="submit"
-                    className={quiz.isLast ? 'quiz-cta' : 'quiz-btn'}
+                    className={nav.isLast ? 'quiz-cta' : 'quiz-btn'}
                     disabled={action.pending || action.disabled}
                     // not `disabled`: a click leads to the first missing answer
                     aria-disabled={blocked || undefined}
@@ -84,8 +90,8 @@ export function QuizFooter<V>({
                 >
                     {action.pending ? action.pendingLabel : action.label}
                 </HudButton>
-                {!quiz.isLast && (
-                    <HudButton className="quiz-cta" onClick={quiz.next}>
+                {!nav.isLast && (
+                    <HudButton className="quiz-cta" onClick={nav.next}>
                         {t('continue')}
                         <ArrowRight aria-hidden />
                     </HudButton>

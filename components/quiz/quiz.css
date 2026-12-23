@@ -136,7 +136,8 @@
   box-shadow: inset 0 0 0 max(1.5px, calc(2 * var(--u))) var(--quiz-edge-on), var(--quiz-glow);
 }
 .quiz-step-label { font-size: max(13px, calc(18 * var(--u))); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@media (max-width: 479.98px) { .quiz-step-label { display: none; } .quiz-step[aria-current="step"] .quiz-step-label { display: block; max-width: none; overflow: visible; } .quiz-header [role="radio"] { min-height: 40px; } }
+.quiz-step[aria-current="step"] .quiz-step-label { max-width: none; overflow: visible; }
+@media (max-width: 479.98px) { .quiz-step-label { display: none; } .quiz-step[aria-current="step"] .quiz-step-label { display: block; } .quiz-header [role="radio"] { min-height: 40px; } }
 
 .quiz-q { min-width: 0; display: flex; flex-direction: column; gap: calc(6 * var(--u)); }
 .quiz-q-head { display: flex; align-items: center; gap: calc(14 * var(--u)); }
@@ -296,6 +297,7 @@ button.quiz-preview-photo:focus-visible { outline: 2px solid var(--hud-accent); 
 .quiz-preview-heading { display: flex; align-items: center; gap: calc(10 * var(--u)); font-size: max(14px, calc(18 * var(--u))); line-height: 1.2; color: var(--hud-muted); white-space: nowrap; }
 .quiz-preview-heading::before, .quiz-preview-heading::after { content: ""; flex: 1; height: 1px; background: var(--hud-line); }
 .quiz-scores { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: calc(5 * var(--u)); }
+.quiz-scores[data-many] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .quiz-score {
   display: flex;
   flex-direction: column;
@@ -341,7 +343,9 @@ button.quiz-preview-photo:focus-visible { outline: 2px solid var(--hud-accent); 
   .quiz-footer .quiz-btn { padding-inline: calc(14 * var(--u)); }
   .quiz-footer .quiz-cta { min-width: 0; padding-inline: calc(28 * var(--u)); }
   .quiz-footer, .quiz-footer-side { gap: calc(8 * var(--u)); }
-  .quiz-scores { grid-column: auto; grid-template-columns: repeat(6, 48px); }
+  .quiz-scores { grid-column: auto; }
+  .quiz-scores:not([data-many]) { grid-template-columns: repeat(6, 48px); }
+  .quiz-preview:has(.quiz-scores[data-many]) { grid-template-columns: 64px minmax(0, 1fr) 46%; }
   /* the hero strip takes height from the quiz, five questions must still fit */
   .quiz-shell { gap: calc(10 * var(--u)); }
   .quiz-main { gap: calc(6 * var(--u)); }
