@@ -5,10 +5,10 @@ export const SystemDataSchema = z.record(z.string(), z.unknown());
 export const boundedRecord = <V extends z.ZodType>(
     value: V,
     maxKeys: number,
-    maxKeyLength = 64
+    key: number | z.ZodString = 64
 ) =>
     z
-        .record(z.string().max(maxKeyLength), value)
+        .record(typeof key === 'number' ? z.string().max(key) : key, value)
         .refine((r) => Object.keys(r).length <= maxKeys);
 
 export const hexColorSchema = (message = 'validation.hexColor') =>

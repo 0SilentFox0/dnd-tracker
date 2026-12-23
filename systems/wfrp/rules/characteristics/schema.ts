@@ -11,6 +11,8 @@ import {
 } from './constants';
 import { LEDGER_MAX } from './keys';
 
+import { boundedRecord } from '@/lib/schemas/common';
+
 export {
     type CareerState,
     CHARACTERISTIC_KEYS,
@@ -24,6 +26,9 @@ export {
     SKILL_KEY_RE,
     SPEC_RE,
 } from './keys';
+
+// above the 245 talents of the grim-d100 template
+const RECORD_MAX = 300;
 
 const perKey = (min: number, max: number, fill: number) =>
     z
@@ -67,18 +72,19 @@ export const CharacteristicsSchema = z.object({
     base: perKey(1, 100, 30),
     advances: perKey(0, 100, 0),
     move: z.number().int().min(1).max(12).default(4),
-    skillAdvances: z
-        .record(
-            z.string().regex(SKILL_ADVANCE_KEY_RE),
-            z.number().int().min(0).max(100)
-        )
-        .default({}),
+    skillAdvances: boundedRecord(
+        z.number().int().min(0).max(100),
+        RECORD_MAX,
+        z.string().regex(SKILL_ADVANCE_KEY_RE)
+    ).default({}),
     fate: z.number().int().min(0).max(9).default(0),
     fortune: z.number().int().min(0).max(9).optional(),
     extraWounds: z.number().int().min(0).max(3).default(0),
-    talents: z
-        .record(z.string().min(1), z.number().int().min(1).max(20))
-        .default({}),
+    talents: boundedRecord(
+        z.number().int().min(1).max(20),
+        RECORD_MAX,
+        z.string().min(1).max(64)
+    ).default({}),
     talentStats: z
         .object({
             charMods: z

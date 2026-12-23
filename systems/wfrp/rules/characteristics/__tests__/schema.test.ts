@@ -55,6 +55,27 @@ describe('CharacteristicsSchema', () => {
     });
 });
 
+describe('sizes of the records', () => {
+    const accepts = (value: object) =>
+        CharacteristicsSchema.safeParse(value).success;
+
+    const record = (count: number) =>
+        Object.fromEntries(
+            Array.from({ length: count }, (_, i) => [`key-${i}`, 1])
+        );
+
+    it.each(['talents', 'skillAdvances'])('limits the count of %s', (field) => {
+        expect(accepts({ [field]: record(300) })).toBe(true);
+        expect(accepts({ [field]: record(301) })).toBe(false);
+    });
+
+    it('limits the length of a talent id', () => {
+        expect(accepts({ talents: { ['f'.repeat(64)]: 1 } })).toBe(true);
+        expect(accepts({ talents: { ['f'.repeat(65)]: 1 } })).toBe(false);
+        expect(accepts({ talents: { '': 1 } })).toBe(false);
+    });
+});
+
 describe('readCharacteristics', () => {
     it('falls back per field', () => {
         const c = readCharacteristics({
