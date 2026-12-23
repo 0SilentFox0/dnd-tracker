@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import {
     buildUnit,
+    clientDice,
     ctxOf,
     firstThen,
     heroes,
@@ -21,6 +22,7 @@ import { critPendingOf } from '@/lib/utils/battle/crit-choice/pending';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { isOutOfFight } from '@/systems/wfrp/rules/combat/critical';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
+import { must } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
 import type { BattleParticipant } from '@/types/battle';
 
 fakeModule('@/lib/db', () => ({ prisma: { race: { findFirst: vi.fn() } } }));
@@ -40,12 +42,14 @@ async function setup(heroHp?: number) {
 
     const ready = readyOf(ctxOf([target, foe]), 'u0', { h0: 1 });
 
+    const attackId = must(meleeOf(foe).id);
+
     const body = attackBodySchema.parse({
         attackerId: 'u0',
         targetId: 'h0',
-        attackId: meleeOf(foe).id,
+        attackId,
         d20Roll: HIT,
-        damageRolls: [4],
+        damageRolls: clientDice(ready, 'u0', attackId),
     });
 
     return { ready, body, hp: target.combatStats.currentHp };

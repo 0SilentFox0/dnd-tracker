@@ -6,6 +6,7 @@ import { createUnitSchema } from '@/lib/schemas/units';
 import { context } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
+import { damageDiceSlots } from '@/lib/utils/battle/damage/attack-parts';
 import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/from-unit';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { applyScenePatch } from '@/lib/utils/battle/scene-state';
@@ -188,6 +189,21 @@ export function readyOf(
     };
 }
 
+/** The dice the client rolls for this attack: a 4 per die, none for weapons without damage dice */
+export const clientDice = (
+    ctx: BattleMutationContext,
+    attackerId: string,
+    attackId: string
+): number[] => {
+    const attacker = part(ctx, attackerId);
+
+    const attack = must(
+        attacker.battleData.attacks.find((a) => a.id === attackId)
+    );
+
+    return damageDiceSlots(attacker, attack, ctx.meta.rules).map(() => 4);
+};
+
 export async function strike(
     ctx: BattleMutationContext,
     attackerId: string,
@@ -206,7 +222,7 @@ export async function strike(
             targetId,
             attackId,
             d20Roll: roll,
-            damageRolls: [4],
+            damageRolls: clientDice(ready, attackerId, attackId),
             endTurn,
         })
     );

@@ -176,7 +176,8 @@ const strike = (
     attackId: string,
     rng: [number, number],
     roll = 30,
-    endTurn = true
+    endTurn = true,
+    damageRolls = [4]
 ) => {
     const ctx = fresh(c, c.scene.turnIndex);
 
@@ -187,7 +188,7 @@ const strike = (
             targetId,
             attackId,
             d20Roll: roll,
-            damageRolls: [4],
+            damageRolls,
             endTurn,
         })
     );
@@ -277,7 +278,8 @@ describe('wfrp unit traits end to end', () => {
             must(bite.id),
             NO_WARD,
             5,
-            false
+            false,
+            []
         );
 
         expect(JSON.stringify(bitten.events)).toContain('steps.size');
