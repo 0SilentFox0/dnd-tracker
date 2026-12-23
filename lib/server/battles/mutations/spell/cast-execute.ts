@@ -184,7 +184,7 @@ export async function executeCast(
               );
 
         return {
-            participants: order,
+            participants: ctx.participants,
             pending: ctx.pending,
             events: [],
             response: {

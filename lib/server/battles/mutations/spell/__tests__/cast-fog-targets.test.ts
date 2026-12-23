@@ -71,6 +71,44 @@ describe.each([
         ).toEqual(UNKNOWN);
     });
 
+    describe('a preview of an area over seen and hidden enemies', () => {
+        const spell = row({
+            targeting: {
+                kind: 'template',
+                shape: 'circle',
+                size: 100,
+                side: 'enemy',
+                maxTargets: 5,
+                range: 150,
+            },
+        });
+
+        const preview = (over?: Over) =>
+            cast(
+                rules,
+                spell,
+                party,
+                { targetCell: { x: 12, y: 2 }, preview: true },
+                over
+            );
+
+        it('names only the seen ones to a player and changes nobody', async () => {
+            const out = await preview();
+
+            const shown = JSON.stringify(out.response);
+
+            expect(shown).toContain('near');
+            expect(shown).not.toMatch(/far|further/);
+            expect(out.participants).toEqual(party);
+        });
+
+        it('names everyone to the DM', async () => {
+            const out = await preview({ isDM: true, userId: 'dm' });
+
+            expect(JSON.stringify(out.response)).toMatch(/further/);
+        });
+    });
+
     it('a visible enemy is hit', async () => {
         const out = await cast(rules, row(), party, { targetIds: ['near'] });
 

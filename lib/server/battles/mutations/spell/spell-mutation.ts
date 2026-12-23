@@ -118,6 +118,10 @@ export function createSpellMutation(
                 ? new Set()
                 : unseenTargetIds(ctx, order, caster);
 
+        // a preview is free, so it must not tell a player who stands in the fog
+        if (data.preview && unseen.size > 0)
+            order = order.filter((p) => !unseen.has(p.basicInfo.id));
+
         const blocked =
             data.preview || repeated
                 ? undefined
