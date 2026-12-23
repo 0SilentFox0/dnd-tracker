@@ -1,34 +1,22 @@
-import { Prisma } from '@prisma/client';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import {
-    BattleStatus,
-    CombatStatus,
-    ParticipantSide,
-} from '@/lib/constants/battle';
-import { saveBattle } from '@/lib/server/battles/store/save-battle';
+    completion,
+    ogre,
+    rolledBack,
+    saveFrom,
+    type SettlementWorld,
+    settlementWorld as world,
+    stack,
+    wasReset,
+} from './fixtures/settlement-world';
+
+import { BattleStatus, ParticipantSide } from '@/lib/constants/battle';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
-import type {
-    BattleDb,
-    BattleMutationOutcome,
-    LoadedBattle,
-} from '@/lib/utils/battle/store/types';
+import type { BattleMutationOutcome } from '@/lib/utils/battle/store/types';
 import type { Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
-import type { SpecialItem } from '@/types/inventory';
-
-type Character = { id: string; experience: number; resources: unknown };
-
-type Inventory = {
-    characterId: string;
-    items: SpecialItem[];
-    gold: number;
-    silver: number;
-    copper: number;
-};
-
-type LogRow = { characterId: string; kind: string } & Record<string, unknown>;
 
 const RULES: Ruleset = {
     ...DEFAULT_RULES,
@@ -39,144 +27,6 @@ const RULES: Ruleset = {
     },
     encounters: { ...DEFAULT_RULES.encounters, autoXp: true },
 };
-
-const stack = (id: string, quantity: number): SpecialItem => ({
-    id,
-    name: id,
-    description: `about ${id}`,
-    quantity,
-    consumable: true,
-    artifactId: `art-${id}`,
-});
-
-/** Keeps what saveBattle writes, so a chain of completions and rollbacks can be compared by its totals. */
-function world(over: { hero?: Partial<Inventory>; experience?: number } = {}) {
-    const state = {
-        characters: [
-            { id: 'ch', experience: over.experience ?? 100, resources: {} },
-        ] as Character[],
-        inventories: [
-            {
-                characterId: 'ch',
-                items: [stack('elixir', 1), stack('potion', 3), stack('gem', 2)],
-                gold: 10,
-                silver: 2,
-                copper: 0,
-                ...over.hero,
-            },
-        ] as Inventory[],
-        inventoryLog: [] as LogRow[],
-        characterLog: [] as LogRow[],
-        settlement: null as unknown,
-        settlementReads: 0,
-    };
-
-    const nothing = async () => ({ count: 0 });
-
-    const character = (id: string) => {
-        const row = state.characters.find((c) => c.id === id);
-
-        if (!row) throw new Error(`no character ${id}`);
-
-        return row;
-    };
-
-    const tx = {
-        battleScene: {
-            updateMany: async ({ data }: { data: { settlement?: unknown } }) => {
-                if ('settlement' in data)
-                    state.settlement =
-                        data.settlement === Prisma.DbNull
-                            ? null
-                            : structuredClone(data.settlement);
-
-                return { count: 1 };
-            },
-            findUnique: async () => {
-                state.settlementReads += 1;
-
-                return { settlement: state.settlement };
-            },
-        },
-        battleParticipant: { createMany: nothing, deleteMany: nothing },
-        battleEvent: {
-            createMany: nothing,
-            updateMany: nothing,
-            deleteMany: nothing,
-        },
-        battleSnapshot: { createMany: nothing, deleteMany: nothing },
-        campaign: { findUnique: async () => ({ dmUserId: 'dm' }) },
-        character: {
-            findMany: async ({ where }: { where: { id: { in: string[] } } }) =>
-                state.characters.filter((c) => where.id.in.includes(c.id)),
-            update: async (a: {
-                where: { id: string };
-                data: Partial<Character>;
-            }) => Object.assign(character(a.where.id), a.data),
-            updateMany: async (a: {
-                where: { id: { in: string[] } };
-                data: { experience: { increment: number } };
-            }) => {
-                for (const id of a.where.id.in)
-                    character(id).experience += a.data.experience.increment;
-            },
-        },
-        characterLog: {
-            createMany: async ({ data }: { data: LogRow[] }) =>
-                state.characterLog.push(...data),
-            findMany: async ({
-                where,
-            }: {
-                where: { kind: string; data: { equals: string } };
-            }) =>
-                state.characterLog.filter(
-                    (l) =>
-                        l.kind === where.kind &&
-                        (l.data as { battleId: string }).battleId ===
-                            where.data.equals
-                ),
-        },
-        characterInventory: {
-            findMany: async ({
-                where,
-            }: {
-                where: { characterId: { in: string[] } };
-            }) =>
-                structuredClone(
-                    state.inventories.filter((i) =>
-                        where.characterId.in.includes(i.characterId)
-                    )
-                ),
-            update: async (a: {
-                where: { characterId: string };
-                data: Partial<Inventory>;
-            }) => {
-                const row = state.inventories.find(
-                    (i) => i.characterId === a.where.characterId
-                );
-
-                if (!row) throw new Error('no inventory');
-
-                Object.assign(row, structuredClone(a.data));
-            },
-        },
-        inventoryLog: {
-            createMany: async ({ data }: { data: LogRow[] }) =>
-                state.inventoryLog.push(...data),
-        },
-        $executeRaw: async () => 0,
-        $queryRaw: async (_: TemplateStringsArray, ids: Prisma.Sql) =>
-            state.characters
-                .filter((c) => ids.values.includes(c.id))
-                .map((c) => ({ ...c, characteristics: null })),
-    };
-
-    const db = {
-        $transaction: (fn: (t: typeof tx) => Promise<void>) => fn(tx),
-    } as unknown as BattleDb;
-
-    return { db, state };
-}
 
 type Spent = {
     potions?: number;
@@ -227,117 +77,41 @@ function hero({ potions = 0, elixirs = 0, gems = 0, usedCp = 0 }: Spent) {
     } as BattleParticipant;
 }
 
-function ogre(): BattleParticipant {
-    const p = createMockParticipant();
-
-    return {
-        ...p,
-        basicInfo: {
-            ...p.basicInfo,
-            id: 'ogre',
-            sourceId: 'u-ogre',
-            sourceType: 'unit',
-            side: ParticipantSide.ENEMY,
-            xp: 450,
-        },
-        combatStats: {
-            ...p.combatStats,
-            currentHp: 0,
-            status: CombatStatus.DEAD,
-        },
-    };
-}
-
-const loaded = (
-    status: BattleStatus,
-    participants: BattleParticipant[]
-): LoadedBattle => ({
-    scene: {
-        id: 'b1',
-        campaignId: 'c1',
-        status,
-        round: 3,
-        turnIndex: 0,
-        version: 1,
-        eventSeq: 5,
-        pendingChoice: null,
-        startedAt: null,
-        completedAt: null,
-    },
-    meta: {
-        name: 'Fight',
-        description: null,
-        setup: [],
-        friendlyFire: false,
-        critChoiceByDm: false,
-        rules: RULES,
-        map: null,
-        createdAt: new Date(),
-    },
-    participants,
-    pending: [],
-    isDM: true,
-});
-
 const save = (
-    { db }: ReturnType<typeof world>,
+    w: SettlementWorld,
     from: BattleStatus,
     spent: Spent,
     outcome: Partial<BattleMutationOutcome>
-) => {
-    const participants = [hero(spent), ogre()];
-
-    return saveBattle(db, loaded(from, participants), {
-        participants,
-        pending: [],
-        events: [],
-        ...outcome,
+) =>
+    saveFrom(w, {
+        from,
+        rules: RULES,
+        participants: [hero(spent), ogre()],
+        outcome,
     });
-};
-
-const completion = (
-    battleResult: 'victory' | 'defeat'
-): Partial<BattleMutationOutcome> => ({
-    scene: { status: BattleStatus.COMPLETED, completedAt: new Date() },
-    events: [
-        {
-            type: 'end_turn',
-            round: 3,
-            resultText: 'end',
-            details: { actionDetails: { battleResult } },
-        },
-    ],
-});
 
 const complete = (
-    w: ReturnType<typeof world>,
+    w: SettlementWorld,
     spent: Spent,
     battleResult: 'victory' | 'defeat' = 'victory'
 ) => save(w, BattleStatus.ACTIVE, spent, completion(battleResult));
 
 const rollback = (
-    w: ReturnType<typeof world>,
+    w: SettlementWorld,
     spent: Spent,
     from: BattleStatus = BattleStatus.COMPLETED
-) =>
-    save(w, from, spent, {
-        scene: { status: BattleStatus.ACTIVE, completedAt: null },
-        history: { cancelFromSeq: 5 },
-    });
+) => save(w, from, spent, rolledBack);
 
-const reset = (w: ReturnType<typeof world>) =>
-    save(w, BattleStatus.COMPLETED, {}, {
-        scene: { status: BattleStatus.PREPARED, completedAt: null },
-        history: { clear: true },
-    });
+const reset = (w: SettlementWorld) =>
+    save(w, BattleStatus.COMPLETED, {}, wasReset);
 
-const totals = ({ state }: ReturnType<typeof world>) =>
+const totals = ({ state }: SettlementWorld) =>
     structuredClone({
         experience: state.characters[0]?.experience,
         inventory: state.inventories[0],
     });
 
-const quantities = ({ state }: ReturnType<typeof world>) =>
+const quantities = ({ state }: SettlementWorld) =>
     Object.fromEntries(
         state.inventories[0].items.map((i) => [i.id, i.quantity])
     );
@@ -345,7 +119,7 @@ const quantities = ({ state }: ReturnType<typeof world>) =>
 const SPENT: Spent = { potions: 1, elixirs: 1, gems: 2, usedCp: 150 };
 
 describe('saveBattle: settlement of a completed battle', () => {
-    let w: ReturnType<typeof world>;
+    let w: SettlementWorld;
 
     beforeEach(() => {
         w = world();

@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client';
+import { isDeepStrictEqual } from 'node:util';
 
 import { loadSpendContext } from './spend-context';
 
@@ -7,7 +8,10 @@ import { addExperience } from '@/lib/constants/experience';
 import { InventoryLogKind } from '@/lib/constants/inventory';
 import type { Locale } from '@/lib/i18n/config';
 import { getTranslator } from '@/lib/i18n/translator';
-import { lockCharacters } from '@/lib/server/characters/lock';
+import {
+    lockCharacters,
+    type LockedCharacter,
+} from '@/lib/server/characters/lock';
 import {
     type CharacterLogInput,
     writeCharacterLog,
@@ -16,6 +20,11 @@ import {
     type BattleSettlement,
     readSettlement,
 } from '@/lib/utils/battle/store/settlement';
+import {
+    hasAdditions,
+    takeBackGains,
+} from '@/lib/utils/characters/resources/additions';
+import { compactResources } from '@/lib/utils/characters/resources/hp';
 import { toInputJson } from '@/lib/utils/common/json';
 import { normalizeItems } from '@/lib/utils/inventory/items';
 import { returnCoins, walletToPurse } from '@/lib/utils/inventory/money';
@@ -48,19 +57,74 @@ export async function writeSettlement(
     });
 }
 
+async function loadSettlement(
+    tx: SceneTx,
+    battleId: string
+): Promise<BattleSettlement> {
+    const row = await tx.battleScene.findUnique({
+        where: { id: battleId },
+        select: { settlement: true },
+    });
+
+    return readSettlement(row?.settlement);
+}
+
+/** What an earlier completion left on the sheets although it was rolled back: the next one must not add it again */
+export async function undoneSettlement(
+    tx: SceneTx,
+    battle: Pick<SettledBattle, 'battleId' | 'rules'>
+): Promise<BattleSettlement> {
+    if (!hasAdditions(battle.rules)) return {};
+
+    const stored = await loadSettlement(tx, battle.battleId);
+
+    return Object.fromEntries(
+        Object.entries(stored).flatMap(([id, { system }]) =>
+            system ? [[id, { system }]] : []
+        )
+    );
+}
+
+async function takeBackAdditions(
+    tx: Prisma.TransactionClient,
+    battle: SettledBattle,
+    settlement: BattleSettlement,
+    locked: Map<string, LockedCharacter>
+): Promise<BattleSettlement> {
+    const left: BattleSettlement = {};
+
+    for (const [id, { system }] of Object.entries(settlement)) {
+        const row = locked.get(id);
+
+        if (!system || !row) continue;
+
+        const { resources, records } = takeBackGains(
+            { resources: row.resources, records: system },
+            battle.rules
+        );
+
+        if (!isDeepStrictEqual(resources, compactResources(row.resources)))
+            await tx.character.update({
+                where: { id },
+                data: { resources: resources as Prisma.InputJsonValue },
+                select: { id: true },
+            });
+
+        if (records) left[id] = { system: records };
+    }
+
+    return left;
+}
+
 async function takeBackXp(
     tx: Prisma.TransactionClient,
     battle: SettledBattle,
     settlement: BattleSettlement,
-    note: string
+    note: string,
+    locked: Map<string, LockedCharacter>
 ) {
     const awarded = Object.entries(settlement).flatMap(([id, { xp }]) =>
         xp ? [{ id, xp }] : []
-    );
-
-    const locked = await lockCharacters(
-        tx,
-        awarded.map((a) => a.id)
     );
 
     const logs: CharacterLogInput[] = [];
@@ -175,26 +239,31 @@ async function returnSpending(
     if (logs.length > 0) await tx.inventoryLog.createMany({ data: logs });
 }
 
-/** Gives back exactly what the completion took. Battles completed before the ledger existed have none: nothing is returned. */
+/** Gives back exactly what the completion took (without a ledger nothing); only records of additions already settled on the sheet stay in it */
 export async function revertSettlement(
     tx: Prisma.TransactionClient,
     battle: SettledBattle
 ): Promise<void> {
-    const row = await tx.battleScene.findUnique({
-        where: { id: battle.battleId },
-        select: { settlement: true },
-    });
+    const settlement = await loadSettlement(tx, battle.battleId);
 
-    const settlement = readSettlement(row?.settlement);
+    let left: BattleSettlement = {};
 
     if (Object.keys(settlement).length > 0) {
         const note = (await getTranslator(battle.locale, 'characterProfile'))(
             'battleUndoNote'
         );
 
-        await takeBackXp(tx, battle, settlement, note);
+        const locked = await lockCharacters(
+            tx,
+            Object.entries(settlement).flatMap(([id, s]) =>
+                s.xp || s.system ? [id] : []
+            )
+        );
+
+        left = await takeBackAdditions(tx, battle, settlement, locked);
+        await takeBackXp(tx, battle, settlement, note, locked);
         await returnSpending(tx, battle, settlement, note);
     }
 
-    await writeSettlement(tx, battle.battleId, {});
+    await writeSettlement(tx, battle.battleId, left);
 }

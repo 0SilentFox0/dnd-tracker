@@ -1,15 +1,21 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { addBattleGains, hasAdditions, takeBackGains } from '../additions';
 import { applyBattleResult, applyCharacterResources } from '../battle';
 
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { poolValue } from '@/lib/utils/characters/resources/pools';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import type { PersistPart, StoredPart } from '@/lib/utils/rules/systems/types';
+import type {
+    PersistAddition,
+    PersistPart,
+    StoredPart,
+} from '@/lib/utils/rules/systems/types';
 
 const fake = vi.hoisted(() => ({
     fromStored: [] as StoredPart[],
     persist: [] as PersistPart[],
+    persistAdded: [] as PersistAddition[],
 }));
 
 vi.mock('@/lib/utils/rules/systems', () => ({
@@ -17,6 +23,7 @@ vi.mock('@/lib/utils/rules/systems', () => ({
         participant: {
             fromStored: fake.fromStored,
             persist: fake.persist,
+            persistAdded: fake.persistAdded,
         },
     }),
 }));
@@ -26,6 +33,7 @@ const rules = DEFAULT_RULES;
 beforeEach(() => {
     fake.fromStored.length = 0;
     fake.persist.length = 0;
+    fake.persistAdded.length = 0;
 });
 
 describe('participant.fromStored', () => {
@@ -107,5 +115,66 @@ describe('participant.persist', () => {
         applyBattleResult({}, p, rules);
 
         expect(got).toEqual({ participant: p, rules });
+    });
+});
+
+describe('participant.persistAdded', () => {
+    const adding = (key: string, by: number): PersistAddition => ({
+        key,
+        add: (_ctx, { resources, record }) => ({
+            resources: {
+                ...resources,
+                sin: (poolValue(resources, 'sin') ?? 0) + by,
+            },
+            record: { by, seen: record },
+        }),
+        takeBack: ({ resources }) => ({
+            resources: {
+                ...resources,
+                sin: (poolValue(resources, 'sin') ?? 0) - by,
+            },
+        }),
+    });
+
+    it('folds the parts over the sheet, each with its own record', () => {
+        fake.persistAdded.push(adding('a', 1), adding('b', 2));
+
+        const added = addBattleGains(
+            { resources: { sin: 4 }, records: { b: 'old', gone: 1 } },
+            createMockParticipant(),
+            rules
+        );
+
+        expect(added).toEqual({
+            resources: { sin: 7 },
+            records: {
+                a: { by: 1, seen: undefined },
+                b: { by: 2, seen: 'old' },
+                gone: 1,
+            },
+        });
+        expect(takeBackGains(added, rules)).toEqual({
+            resources: { sin: 4 },
+            records: { gone: 1 },
+        });
+    });
+
+    it('the absolute write-back leaves the additions out', () => {
+        fake.persistAdded.push(adding('a', 1));
+
+        expect(
+            applyBattleResult({ sin: 2 }, createMockParticipant(), rules).sin
+        ).toBe(2);
+    });
+
+    it('without parts there is nothing to record', () => {
+        expect(hasAdditions(rules)).toBe(false);
+        expect(
+            addBattleGains(
+                { resources: { sin: 2 } },
+                createMockParticipant(),
+                rules
+            )
+        ).toEqual({ resources: { sin: 2 } });
     });
 });

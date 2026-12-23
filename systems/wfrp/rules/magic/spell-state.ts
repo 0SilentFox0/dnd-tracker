@@ -79,6 +79,44 @@ export function mergePending(a: WfrpPending, b: WfrpPending): WfrpPending {
     };
 }
 
+const sameAilment = (a: WfrpPendingAilment, b: WfrpPendingAilment) =>
+    a.kind === b.kind && a.op === b.op && a.label === b.label;
+
+/** Never past zero, or past `floor`: the opposite-sign corruption queued before `what`; `missing` is no longer there */
+export function takePending(
+    from: WfrpPending,
+    what: WfrpPending,
+    floor = 0
+): { left: WfrpPending; missing: WfrpPending } {
+    const wanted = what.corruption ?? 0;
+
+    const room = (from.corruption ?? 0) - floor;
+
+    const taken =
+        wanted > 0 ? clamp(room, 0, wanted) : clamp(room, wanted, 0);
+
+    const left = [...(from.ailments ?? [])];
+
+    const missing = (what.ailments ?? []).filter((ailment) => {
+        const at = left.findLastIndex((a) => sameAilment(a, ailment));
+
+        if (at >= 0) left.splice(at, 1);
+
+        return at < 0;
+    });
+
+    return {
+        left: readPending({
+            corruption: (from.corruption ?? 0) - taken,
+            ailments: left,
+        }),
+        missing: readPending({
+            corruption: wanted - taken,
+            ailments: missing,
+        }),
+    };
+}
+
 export interface WfrpSpellState {
     /** Spell rules attached to the bearer's conditions, by condition key */
     conditionRules?: WfrpConditionRules;

@@ -8,6 +8,11 @@ import {
     type CharacterLogInput,
     writeCharacterLog,
 } from '@/lib/server/characters/log';
+import type { BattleSettlement } from '@/lib/utils/battle/store/settlement';
+import {
+    addBattleGains,
+    hasAdditions,
+} from '@/lib/utils/characters/resources/additions';
 import {
     battleResultLogData,
     battleResultOutcome,
@@ -72,36 +77,42 @@ async function withoutRepeated(
         .map((l) => l.entry);
 }
 
+/** `undone` is the settlement a rollback left: gains that are on the sheets already */
 export async function persistCharacterResources(
     tx: Pick<
         Prisma.TransactionClient,
         'character' | 'characterLog' | '$queryRaw'
     >,
     battle: { campaignId: string; battleId: string; rules: Ruleset },
-    participants: BattleParticipant[]
-): Promise<void> {
+    participants: BattleParticipant[],
+    undone: BattleSettlement = {}
+): Promise<BattleSettlement> {
     const { persistResources } = battle.rules.outOfCombat;
 
     const system = ruleSystemOf(battle.rules).participant;
 
-    const hasAlways = (system?.persistAlways ?? []).length > 0;
+    const adds = hasAdditions(battle.rules);
 
-    if (!persistResources && !(system?.persist ?? []).length && !hasAlways)
-        return;
+    if (!persistResources && !(system?.persist ?? []).length && !adds)
+        return undone;
 
     // the sheet is read only for heroes that have something to write back
     const heroes = persistedHeroes(participants).filter(
         (h) =>
             persistResources ||
-            hasAlways ||
+            adds ||
             battleResultOutcome({}, h, battle.rules).clearInspiration
     );
 
-    if (heroes.length === 0) return;
+    if (heroes.length === 0) return undone;
+
+    const heroIds = heroes.map((h) => h.basicInfo.sourceId);
+
+    const lockedHeroes = await lockCharacters(tx, heroIds);
 
     const rows = await tx.character.findMany({
         where: {
-            id: { in: heroes.map((h) => h.basicInfo.sourceId) },
+            id: { in: heroIds },
             campaignId: battle.campaignId,
         },
         select: {
@@ -115,6 +126,8 @@ export async function persistCharacterResources(
 
     const logs: Array<{ entry: CharacterLogInput; unchanged: boolean }> = [];
 
+    const settled: BattleSettlement = { ...undone };
+
     for (const hero of heroes) {
         const row = byId.get(hero.basicInfo.sourceId);
 
@@ -124,29 +137,31 @@ export async function persistCharacterResources(
 
         const outcome = battleResultOutcome(before, hero, battle.rules);
 
-        if (persistResources)
+        const { resources, records } = addBattleGains(
+            {
+                resources: persistResources ? outcome.resources : before,
+                records: undone[row.id]?.system,
+            },
+            hero,
+            battle.rules
+        );
+
+        if (
+            persistResources ||
+            !isDeepStrictEqual(resources, compactResources(before))
+        )
             await tx.character.update({
                 where: { id: row.id },
-                data: {
-                    resources: outcome.resources as Prisma.InputJsonValue,
-                },
+                data: { resources: resources as Prisma.InputJsonValue },
             });
-        else if (hasAlways) {
-            const kept = battleResultOutcome(before, hero, battle.rules, {
-                alwaysOnly: true,
-            }).resources;
 
-            if (!isDeepStrictEqual(kept, compactResources(before)))
-                await tx.character.update({
-                    where: { id: row.id },
-                    data: { resources: kept as Prisma.InputJsonValue },
-                });
-        }
+        if (records) settled[row.id] = { system: records };
+        else delete settled[row.id];
 
         const token = ruleSystemOf(battle.rules).combat.rerollToken;
 
         if (outcome.clearInspiration && token) {
-            const locked = (await lockCharacters(tx, [row.id])).get(row.id);
+            const locked = lockedHeroes.get(row.id);
 
             if (
                 locked &&
@@ -187,4 +202,6 @@ export async function persistCharacterResources(
         tx,
         await withoutRepeated(tx, battle.battleId, logs)
     );
+
+    return settled;
 }

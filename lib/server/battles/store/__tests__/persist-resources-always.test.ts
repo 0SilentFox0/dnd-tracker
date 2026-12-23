@@ -42,20 +42,23 @@ const run = async (
             ]),
             update: vi.fn(async () => ({})),
         },
-        characterLog: { createMany: vi.fn(async () => ({ count: 0 })) },
+        characterLog: {
+            createMany: vi.fn(async () => ({ count: 0 })),
+            findMany: vi.fn(async () => []),
+        },
         $queryRaw: vi.fn(async () => []),
     };
 
-    await persistCharacterResources(
+    const settled = await persistCharacterResources(
         tx as never,
         { campaignId: 'c1', battleId: 'b1', rules: r },
         [p]
     );
 
-    return tx;
+    return Object.assign(tx, { settled });
 };
 
-describe('persistCharacterResources: always-on parts', () => {
+describe('persistCharacterResources: additions', () => {
     it('toggle off keeps the pending queue and nothing else', async () => {
         const before = { fortune: 3, hp: 4 };
 
@@ -71,12 +74,30 @@ describe('persistCharacterResources: always-on parts', () => {
             data: { resources: { ...before, wfrpPending: { corruption: 2 } } },
         });
         expect(tx.characterLog.createMany).not.toHaveBeenCalled();
+        expect(tx.settled).toEqual({
+            'ch-a': {
+                system: { wfrpPending: { given: { corruption: 2 } } },
+            },
+        });
+    });
+
+    it('locks the hero before reading the queue it adds to', async () => {
+        const tx = await run(
+            rules(WFRP_RULES, false),
+            hero({ corruption: 2 }),
+            {}
+        );
+
+        expect(tx.$queryRaw.mock.invocationCallOrder[0]).toBeLessThan(
+            tx.character.findMany.mock.invocationCallOrder[0]
+        );
     });
 
     it('toggle off without a queue writes nothing', async () => {
         const tx = await run(rules(WFRP_RULES, false), hero(), { fortune: 3 });
 
         expect(tx.character.update).not.toHaveBeenCalled();
+        expect(tx.settled).toEqual({});
     });
 
     it('toggle on still writes the full result with the queue', async () => {
@@ -96,7 +117,7 @@ describe('persistCharacterResources: always-on parts', () => {
         expect(data.fortune).toBe(3);
     });
 
-    it('a system without always-parts behaves as before', async () => {
+    it('a system without additions behaves as before', async () => {
         const tx = await run(rules(DEFAULT_RULES, false), hero(), {});
 
         expect(tx.character.update).not.toHaveBeenCalled();

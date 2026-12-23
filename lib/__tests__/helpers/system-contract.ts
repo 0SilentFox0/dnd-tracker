@@ -3,6 +3,7 @@ import { expect } from 'vitest';
 import type { SystemUi } from '@/components/systems/types';
 import { CHARACTER_SYSTEM_COLUMNS } from '@/lib/constants/stat-columns';
 import type { SystemServer } from '@/lib/server/systems/types';
+import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { NO_ACTION_ECONOMY } from '@/lib/utils/battle/actions/access';
 import { noActions, noReactions } from '@/lib/utils/battle/actions/none';
 import { noHitModel } from '@/lib/utils/battle/balance/hit-model';
@@ -18,6 +19,25 @@ const NULLABLE_COLUMNS: readonly string[] = [
 ];
 
 const FLAGS = ['lineage', 'attacks', 'spells', 'items', 'inventory'] as const;
+
+/** The core cannot read a record, so each part has to survive a damaged one by itself */
+function assertAdditions({ participant }: RuleSystemDefinition) {
+    const parts = participant?.persistAdded ?? [];
+
+    const resources = { hp: 3 };
+
+    const idle = { participant: createMockParticipant(), rules: DEFAULT_RULES };
+
+    expect(new Set(parts.map((p) => p.key)).size).toBe(parts.length);
+
+    for (const part of parts)
+        for (const record of [undefined, null, 7, 'x', [1], { given: 'x' }])
+            for (const next of [
+                part.add(idle, { resources, record }),
+                part.takeBack({ resources, record }),
+            ])
+                expect(next, part.key).toEqual({ resources });
+}
 
 export function assertSystemContract(
     meta: SystemMeta,
@@ -147,6 +167,8 @@ export function assertSystemContract(
     if (definition.creation) expect(ui.DraftForm).toBeDefined();
 
     expect(typeof server.schemas).toBe('object');
+
+    assertAdditions(definition);
 
     if (server.ai?.heroSelect) expect(server.ai.hero).toBeDefined();
 }

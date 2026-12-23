@@ -1,7 +1,6 @@
 import { fortuneMax } from './characteristics/keys';
 import { expireFortune } from './magic/fortune-spell';
-import { isPendingEmpty, mergePending, pendingOf } from './magic/spell-state';
-import { sessionUsedOf, sessionUsedRecord } from './percentile/session-power';
+import { sessionUsedOf } from './percentile/session-power';
 import { hasFury, isFrenzied } from './traits/frenzy';
 import { editionOf } from './edition';
 import { PARTICIPANT_SLOT } from './slots';
@@ -58,38 +57,6 @@ export const wfrpPersist: PersistPart = ({ participant }, acc) => {
                 wfrpState(settled).fortune ??
                 poolValue(acc.resources, 'fortune'),
             fate: wfrpState(settled).fate ?? poolValue(acc.resources, 'fate'),
-        },
-    };
-};
-
-/** The queue outlives the `persistResources` toggle: it holds corruption and ailments the sheet has not seen yet */
-export const wfrpPersistPending: PersistPart = ({ participant }, acc) => {
-    const pending = mergePending(
-        pendingOf(acc.resources),
-        wfrpState(participant).pending ?? {}
-    );
-
-    return {
-        resources: {
-            ...acc.resources,
-            wfrpPending: isPendingEmpty(pending) ? undefined : pending,
-        },
-    };
-};
-
-/** Powers spent in battle outlive the `persistResources` toggle, like the pending queue */
-export const wfrpPersistSessionUsed: PersistPart = ({ participant }, acc) => {
-    const used = [
-        ...new Set([
-            ...sessionUsedOf(acc.resources),
-            ...(wfrpState(participant).sessionUsed ?? []),
-        ]),
-    ];
-
-    return {
-        resources: {
-            ...acc.resources,
-            sessionUsed: used.length ? sessionUsedRecord(used) : undefined,
         },
     };
 };

@@ -4,7 +4,11 @@ import { persistConsumables } from './persist-consumables';
 import { persistIngredients } from './persist-ingredients';
 import { persistCharacterResources } from './persist-resources';
 import { battleResultOf, persistBattleXp } from './persist-xp';
-import { revertSettlement, writeSettlement } from './revert-settlement';
+import {
+    revertSettlement,
+    undoneSettlement,
+    writeSettlement,
+} from './revert-settlement';
 
 import {
     BATTLE_SNAPSHOTS_KEPT_AFTER_COMPLETE,
@@ -57,17 +61,21 @@ export async function settleStatusChange(
         locale: s.write.logLocale,
     };
 
-    if (wasCompleted && (completes || status !== BattleStatus.COMPLETED)) {
-        // a reset starts a new run: what the finished one gave and took stands
-        if (s.clearHistory) await writeSettlement(tx, scene.id, {});
-        else await revertSettlement(tx, battle);
-    }
+    // starting clears the history too, but only a reset begins a new run: what the finished one gave and took stands
+    if (s.clearHistory && status === BattleStatus.PREPARED)
+        await writeSettlement(tx, scene.id, {});
+    else if (wasCompleted && (completes || status !== BattleStatus.COMPLETED))
+        await revertSettlement(tx, battle);
 
     if (!completes) return;
 
-    await persistCharacterResources(tx, battle, participants);
-
     const settlement = mergeSettlements(
+        await persistCharacterResources(
+            tx,
+            battle,
+            participants,
+            await undoneSettlement(tx, battle)
+        ),
         await persistBattleXp(tx, battle, participants, events),
         await persistConsumables(tx, battle, participants),
         await persistIngredients(tx, battle, participants)

@@ -44,6 +44,7 @@ import { editionOf } from './rules/edition';
 import { WFRP_EQUIPMENT } from './rules/equipment';
 import { describeWfrpLog } from './rules/log/describe';
 import { WFRP_MAGIC } from './rules/magic';
+import { wfrpAddPending, wfrpAddSessionUsed } from './rules/persist-added';
 import { redactWfrpSlot } from './rules/redact';
 import { WFRP_POOLS } from './rules/resource-pools';
 import { onSession } from './rules/session';
@@ -53,12 +54,7 @@ import {
     wfrpSheetSpends,
     wfrpSheetStaleError,
 } from './rules/sheet-test/extra';
-import {
-    wfrpFromStored,
-    wfrpPersist,
-    wfrpPersistPending,
-    wfrpPersistSessionUsed,
-} from './rules/state-parts';
+import { wfrpFromStored, wfrpPersist } from './rules/state-parts';
 import { WFRP_TRAITS } from './rules/traits';
 import { wfrpHatredKill } from './rules/traits/passions/kill';
 import { WFRP_TURN } from './rules/turn';
@@ -73,7 +69,7 @@ export const WFRP_MODULE: RuleSystemDefinition = {
     participant: {
         fromStored: [wfrpFromStored],
         persist: [wfrpPersist],
-        persistAlways: [wfrpPersistPending, wfrpPersistSessionUsed],
+        persistAdded: [wfrpAddPending, wfrpAddSessionUsed],
         redactSlot: [redactWfrpSlot],
     },
     progression: {

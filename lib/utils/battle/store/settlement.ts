@@ -9,6 +9,8 @@ export interface SettledCharacter {
     items?: TakenItem[];
     coins?: Purse;
     xp?: number;
+    /** Records of the rule system's additive writes, by part key; the only entry that outlives a rollback */
+    system?: Record<string, unknown>;
 }
 
 /** Keyed by character id */
@@ -40,6 +42,7 @@ const settledCharacterSchema = z.object({
         .catch(undefined),
     coins: z.object({ gp: coin, sp: coin, cp: coin }).optional().catch(undefined),
     xp: z.number().int().positive().optional().catch(undefined),
+    system: z.record(z.string(), z.unknown()).optional().catch(undefined),
 });
 
 /** Malformed parts are dropped one by one: a damaged ledger must not block the rollback itself. */

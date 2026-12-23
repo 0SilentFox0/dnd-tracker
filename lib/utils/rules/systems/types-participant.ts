@@ -47,11 +47,32 @@ export interface PersistOutcome {
     clearInspiration?: true;
 }
 
-/** What a participant writes back to the sheet when the battle ends */
+export interface PersistPartCtx {
+    participant: BattleParticipant;
+    rules: Ruleset;
+}
+
+/** What a participant writes back to the sheet when the battle ends: absolute values, a sum is a `PersistAddition` */
 export type PersistPart = (
-    ctx: { participant: BattleParticipant; rules: Ruleset },
+    ctx: PersistPartCtx,
     acc: PersistOutcome
 ) => PersistOutcome;
+
+export interface AdditionState {
+    resources: CharacterResources;
+    /** The part's own memory between completions and rollbacks, kept in the battle's settlement; absent means none */
+    record?: unknown;
+}
+
+/** A write that adds to the sheet. The core stores `record` without reading it, so complete → rollback → complete adds once. */
+export interface PersistAddition {
+    /** Key of `record` in the settlement */
+    key: string;
+    /** Completion: adds what the battle earned, less what an undone completion left on the sheet */
+    add(ctx: PersistPartCtx, state: AdditionState): AdditionState;
+    /** Rollback: takes back what the sheet still has and remembers the rest; a damaged record takes nothing */
+    takeBack(state: AdditionState): AdditionState;
+}
 
 /** Upgrade-on-read/backfill: rewrites a stored `battleData` from an older state shape to the current one */
 export type StateUpgrade = (
@@ -90,6 +111,6 @@ export interface RuleSystemParticipant {
     fromUnit?: readonly ParticipantPart<UnitPartRow>[];
     fromStored?: readonly StoredPart[];
     persist?: readonly PersistPart[];
-    /** Parts that also run when the campaign's `persistResources` is off; they may only touch keys that must survive the battle */
-    persistAlways?: readonly PersistPart[];
+    /** Run also when the campaign's `persistResources` is off; they may only touch keys that must survive the battle */
+    persistAdded?: readonly PersistAddition[];
 }
