@@ -22,11 +22,12 @@ export function useBattleAudioHost(): AudioHost {
 
     const {
         toast: { show },
+        playerView,
     } = useBattleSceneChrome();
 
     // after a reset the player keeps the last track: the DM's changes no longer reach them until the start
     const waiting =
-        battle.isDM !== true && battle.status === BattleStatus.PREPARED;
+        !playerView.available && battle.status === BattleStatus.PREPARED;
 
     return useMemo(
         () => ({

@@ -11,8 +11,7 @@ import {
     applyClasses,
     type ClassesApplied,
 } from '@/lib/server/characters/apply-classes';
-import { errorResponse } from '@/lib/server/systems/kit';
-import { readLimitedBody } from '@/lib/utils/api/read-limited-body';
+import { errorResponse, readLimitedBody } from '@/lib/server/systems/kit';
 import { type Ruleset } from '@/lib/utils/battle/kit';
 import { multiclassBlockedBy } from '@/lib/utils/characters/classes/multiclass';
 import { nextClassEntries } from '@/systems/d20/rules/level-up/class-level-up';
