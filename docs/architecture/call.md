@@ -28,7 +28,7 @@
 ## Клієнт
 
 - Шари: `lib/api/call.ts` → `lib/hooks/call/` (eager, без LiveKit) → `components/call/`; весь LiveKit — `lib/hooks/call/room/*` і `components/call/room/*`, `CallHost` вантажить `room/CallRoom` через `next/dynamic` лише після першого входу (prefetch, коли є сесія й голос). Охоронний тест `lib/__tests__/call-bundle-split.test.ts`.
-- `CallProvider` (layout кампанії): контролер стану, авто-вихід (5 хв наодинці / 30 хв без мови, тост), гаряча клавіша `M`, контексти керування, присутності й сесії. Вихід з кампанії = відключення.
+- `CallProvider` (layout кампанії): контролер стану, авто-вихід (5 хв наодинці / 30 хв без мови, тост), гаряча клавіша `M`, контексти керування, присутності й сесії. Вихід з кампанії = відключення. Падіння сторінки дзвінок не рве: `campaigns/[id]/error.tsx` стоїть усередині layout-а (див. [platform.md](platform.md), «Error pages»).
 - Вхід: `join({ ready })` бере мікрофон синхронно в кліку (`getUserMedia`), чекає `ready` (старт сесії для DM), потім токен. Мікрофон заборонено → listen-only + тост `call.micBlocked`.
 - Відключення з причиною `ROOM_DELETED` / `PARTICIPANT_REMOVED` — нормальний кінець сесії, без помилки.
 - `M` — один слухач, поки статус `connected`; ігнорує `shortcutBlocked`, `repeat`, а редактор колод показу (`CanvasEditor`) вмикає `useSuppressSingleKeys()` (`lib/hooks/common/shortcut-guard`) (там `M` = анімація).

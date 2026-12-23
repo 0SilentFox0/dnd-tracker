@@ -20,6 +20,12 @@ A campaign can have several members with the `dm` role, but one owner, `campaign
 
 `app/(app)/[...missing]/page.tsx` calls `notFound()` so a 404 renders per request; otherwise unmatched URLs got the build-time prerendered `_not-found` whose header lacked the real pathname/session, causing a hydration mismatch (React #418). `app/(app)/not-found.tsx` keeps its `useHydrated` gate; cost is one function call per unknown URL.
 
+## Error pages
+
+- `app/(app)/campaigns/[id]/error.tsx` is caught inside the campaign layout: the rail, the call, the session host and notifications stay mounted, only the page is replaced (test `app/(app)/campaigns/[id]/__tests__/error.test.tsx`). Music stops, because `AudioPlayerProvider` lives inside the battle, show and scenario pages; it returns on retry.
+- `app/(app)/error.tsx` covers the rest; `app/global-error.tsx` replaces the whole document when a root layout fails, so it uses no providers and no router.
+- All of them share `components/common/states/CrashState.tsx`: a generic text, the error digest, retry and a way out. The raw `error.message` is never shown.
+
 ## Fonts
 
 Self-hosted (`public/fonts/*.woff2` + `@font-face` in `app/fonts.css`; latin+cyrillic subsets of OFL Google Fonts). Builds never fetch fonts — `next/font/google` broke Vercel builds and is banned by ESLint. First-paint faces are preloaded via `HUD_PRELOAD_FONTS`; files are cached immutable, so rename a file when its content changes.
