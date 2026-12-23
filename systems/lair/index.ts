@@ -1,6 +1,6 @@
 import { LAIR_RULES } from './rules/lair';
 import { lairRoundStart } from './rules/round-start';
-import { legacyResistSpentShape, upgradeLairState } from './rules/state';
+import { LAIR, legacyResistSpentShape, upgradeLairState } from './rules/state';
 import { lairUnitPart } from './rules/unit-part';
 
 import { defineAddon } from '@/lib/utils/rules/systems/compose';
@@ -13,7 +13,7 @@ export const LAIR_MODULE = defineAddon<RuleSystemDefinition>(() => ({
     },
     participant: {
         fromUnit: [lairUnitPart],
-        upgradeState: [upgradeLairState],
+        upgradeState: [LAIR.upgrade, upgradeLairState],
         legacyShapes: [legacyResistSpentShape],
     },
 }));

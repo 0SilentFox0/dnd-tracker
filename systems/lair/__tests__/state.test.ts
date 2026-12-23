@@ -6,9 +6,9 @@ import {
 } from '@/lib/__tests__/helpers/dnd5e-modules';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { lairOf } from '@/lib/utils/battle/actions/access';
-import { d20State } from '@/systems/d20/rules/public';
 import { inLair, LAIR_RULES } from '@/systems/lair/rules/lair';
 import {
+    LAIR,
     lairStateOf,
     resistSpentOf,
     upgradeLairState,
@@ -57,7 +57,7 @@ describe('lair state', () => {
 
         expect(lairStateOf(next)).toEqual(lairStateOf(p));
         expect(resistSpentOf(next)).toBe(1);
-        expect(d20State(next)).toEqual({ lair: lairStateOf(p) });
+        expect(LAIR.of(next)).toEqual(lairStateOf(p));
     });
 
     it('upgrade leaves an already upgraded state alone', () => {

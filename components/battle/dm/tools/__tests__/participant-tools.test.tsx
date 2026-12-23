@@ -28,7 +28,7 @@ import {
     resolved,
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { DmToolsMode } from '@/lib/utils/battle/dm-tools';
-import { withD20State } from '@/systems/d20/rules/public';
+import { LAIR } from '@/systems/lair/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 
 enableRealIntl();
@@ -73,7 +73,7 @@ const monster = ({
 
     return active === undefined
         ? out
-        : withD20State(out, { lair: { active, baseResistances: 0 } });
+        : LAIR.with(out, { active, baseResistances: 0 });
 };
 
 function Row({ p, mode }: { p: BattleParticipant; mode: DmToolsMode }) {
