@@ -23,6 +23,7 @@ export const WFRP_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
     'system-condition': {
         settings: {
             access: 'dm',
+            rateLimitScope: 'participantPatch',
             missing: WFRP_ERRORS.CONDITION_UNSUPPORTED,
         },
         load: async () => {
@@ -40,6 +41,7 @@ export const WFRP_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
     'fortune-condition': {
         settings: {
             access: 'member',
+            rateLimitScope: 'attack',
             missing: WFRP_ERRORS.FORTUNE_CONDITION_UNAVAILABLE,
         },
         load: async () => {
@@ -60,6 +62,7 @@ export const WFRP_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
             allowWhileAwaitingDm: true,
             allowWhileCritPending: true,
             respond: 'wrapped',
+            rateLimitScope: 'attack',
             missing: WFRP_ERRORS.FATE_REACTION_NONE,
         },
         load: async (deps) => {
@@ -179,6 +182,7 @@ export const WFRP_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
     mounted: {
         settings: {
             access: 'dm',
+            rateLimitScope: 'participantPatch',
             missing: WFRP_ERRORS.MOMENTUM_UNSUPPORTED,
         },
         load: async () => {
@@ -313,6 +317,7 @@ export const WFRP_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
         settings: {
             access: 'member',
             blockedByMode: true,
+            rateLimitScope: 'attack',
             missing: WFRP_ERRORS.MOMENTUM_UNSUPPORTED,
         },
         load: async () => {
@@ -326,6 +331,7 @@ export const WFRP_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
     malignant: {
         settings: {
             access: 'dm',
+            rateLimitScope: 'participantPatch',
             missing: WFRP_ERRORS.MOMENTUM_UNSUPPORTED,
         },
         load: async () => {

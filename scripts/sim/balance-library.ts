@@ -29,11 +29,11 @@ import { createBonusActionMutation } from '@/lib/server/battles/mutations/bonus-
 import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
 import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
 import { createStartMutation } from '@/lib/server/battles/mutations/start/start-mutation';
-import { mutateSystemOperation } from '@/lib/server/battles/operations';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
 import { loadSpellsFromDb } from '@/lib/server/battles/spell/load-spells-db';
 import { loadBattle } from '@/lib/server/battles/store/load-battle';
 import { saveBattle } from '@/lib/server/battles/store/save-battle';
+import { mutateSystemOperation } from '@/lib/server/battles/system-operations';
 import { systemServerOf } from '@/lib/server/systems/lookup';
 import {
     buildPartyPower,

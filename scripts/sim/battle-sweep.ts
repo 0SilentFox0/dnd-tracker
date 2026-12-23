@@ -77,11 +77,11 @@ import {
     unitControlMutation,
     unitControlSchema,
 } from '@/lib/server/battles/mutations/unit-control/unit-control-mutation';
-import { mutateSystemOperation } from '@/lib/server/battles/operations';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
 import { loadSpellsFromDb } from '@/lib/server/battles/spell/load-spells-db';
 import { loadBattle } from '@/lib/server/battles/store/load-battle';
 import { saveBattle } from '@/lib/server/battles/store/save-battle';
+import { mutateSystemOperation } from '@/lib/server/battles/system-operations';
 import { abilityLabel } from '@/lib/utils/abilities/build/resolve';
 import {
     auraKey,

@@ -6,7 +6,7 @@ import type { BattleStatus } from '@/lib/constants/battle';
 import type { Locale } from '@/lib/i18n/config';
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
 import type {
-    BATTLE_RATE_LIMITS,
+    BattleRateLimitScope,
     RateLimitResult,
 } from '@/lib/utils/api/rate-limit';
 import type {
@@ -53,7 +53,7 @@ export interface PipelineDeps {
     getUserId(): Promise<string | null>;
     rateLimit(input: {
         userId: string;
-        scope: keyof typeof BATTLE_RATE_LIMITS;
+        scope: BattleRateLimitScope;
         battleId: string;
     }): Promise<RateLimitResult>;
     loadBattle(args: {
@@ -101,7 +101,7 @@ export interface RunBattleMutationOptions<TBody> {
     allowWhileAwaitingDm?: boolean;
     allowWhileCritPending?: boolean;
     schema?: ZodType<TBody>;
-    rateLimitScope?: keyof typeof BATTLE_RATE_LIMITS;
+    rateLimitScope?: BattleRateLimitScope | null;
     dryRun?: (body: TBody) => boolean;
     respond?: 'battle' | 'wrapped' | 'response';
     includeRecentEvents?: number;

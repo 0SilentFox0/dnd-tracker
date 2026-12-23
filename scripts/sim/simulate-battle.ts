@@ -54,12 +54,12 @@ import {
 } from '@/lib/server/battles/mutations/rollback/rollback-mutation';
 import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
 import { createStartMutation } from '@/lib/server/battles/mutations/start/start-mutation';
-import { mutateSystemOperation } from '@/lib/server/battles/operations';
 import { createBattleParticipantFromCharacter } from '@/lib/server/battles/participant/from-character';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
 import { loadSpellsFromDb } from '@/lib/server/battles/spell/load-spells-db';
 import { loadBattle } from '@/lib/server/battles/store/load-battle';
 import { saveBattle } from '@/lib/server/battles/store/save-battle';
+import { mutateSystemOperation } from '@/lib/server/battles/system-operations';
 import {
     collectModifiers,
     statWithModifiers,

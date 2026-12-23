@@ -287,6 +287,8 @@ export const BATTLE_RATE_LIMITS = {
     participantPatch: { limit: 60, windowSeconds: 10 },
 } as const;
 
+export type BattleRateLimitScope = keyof typeof BATTLE_RATE_LIMITS;
+
 export const AI_PLAYER_RATE_LIMIT = { limit: 10, windowSeconds: 600 } as const;
 
 export const JOIN_RATE_LIMIT = { limit: 10, windowSeconds: 600 } as const;

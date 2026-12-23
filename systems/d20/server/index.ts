@@ -33,6 +33,7 @@ export const D20_MODULE_SERVER: SystemServer = {
             settings: {
                 access: 'member',
                 blockedByMode: true,
+                rateLimitScope: 'attack',
                 missing: API_ERRORS.BATTLE_CORE_ACTIONS_DISABLED,
             },
             load: async (deps) => {
@@ -61,6 +62,7 @@ export const D20_MODULE_SERVER: SystemServer = {
             settings: {
                 access: 'member',
                 blockedByMode: true,
+                rateLimitScope: 'default',
                 missing: D20_ERRORS.INITIATIVE_SWAP_UNAVAILABLE,
             },
             load: async () => {
@@ -77,6 +79,7 @@ export const D20_MODULE_SERVER: SystemServer = {
             settings: {
                 access: 'member',
                 blockedByMode: true,
+                rateLimitScope: 'default',
                 missing: D20_ERRORS.INITIATIVE_SWAP_UNAVAILABLE,
             },
             load: async () => {
@@ -97,6 +100,7 @@ export const D20_MODULE_SERVER: SystemServer = {
                 allowWhileAwaitingDm: true,
                 allowWhileCritPending: true,
                 respond: 'wrapped',
+                rateLimitScope: 'attack',
                 missing: API_ERRORS.CRIT_CHOICE_NONE,
             },
             load: async (deps) => {

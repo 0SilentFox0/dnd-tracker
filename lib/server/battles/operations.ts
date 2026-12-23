@@ -27,74 +27,11 @@ import {
     type Loader,
     operation,
 } from '@/lib/server/battles/operation-factory';
+import { loadSystemOperation } from '@/lib/server/battles/system-operations';
 import { ContentError } from '@/lib/server/content/errors';
-import {
-    systemBattleOperation,
-    systemBattleOperationOf,
-} from '@/lib/server/systems/lookup';
-import type { BattleOperationDeps } from '@/lib/server/systems/types';
-import {
-    BattleAccess,
-    type BattleMutationContext,
-} from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { BattleAccessError, BattleRuleError } from '@/lib/utils/battle/store';
-
-export const mutateSystemOperation =
-    (name: string, missing: string) =>
-    async (ctx: BattleMutationContext, body: unknown) =>
-        (await loadSystemOperation(name, missing)).mutate(ctx, body);
-
-async function loadSystemOperation(
-    name: string,
-    missing: string
-): Promise<Loaded<unknown>> {
-    const known = systemBattleOperation(name);
-
-    if (!known)
-        throw new BattleAccessError(404, API_ERRORS.BATTLE_UNKNOWN_OPERATION);
-
-    const deps: BattleOperationDeps = {
-        attack: async (ctx, request, resume, replay) => {
-            const { createAttackMutation } = await import(
-                '@/lib/server/battles/mutations/attack/attack-mutation'
-            );
-
-            return createAttackMutation(undefined, replay)(
-                ctx,
-                request,
-                resume
-            );
-        },
-        spell: async (ctx, request, resume) => {
-            const { createSpellMutation } = await import(
-                '@/lib/server/battles/mutations/spell/spell-mutation'
-            );
-
-            return createSpellMutation()(ctx, request, resume);
-        },
-        legendary: async (ctx, request) => {
-            const { legendaryMutation } = await import(
-                '@/lib/server/battles/mutations/core-action/legendary-mutation'
-            );
-
-            return legendaryMutation(ctx, request);
-        },
-    };
-
-    const { schema } = await known.load(deps);
-
-    const mutate = async (ctx: BattleMutationContext, body: unknown) => {
-        const op = systemBattleOperationOf(ctx.meta.rules, name);
-
-        if (!op) throw new BattleRuleError('action_rejected', missing);
-
-        const loaded = await op.load(deps);
-
-        return loaded.mutate(ctx, loaded.schema.parse(body) as never);
-    };
-
-    return { schema, mutate };
-}
+import { systemBattleOperation } from '@/lib/server/systems/lookup';
+import { BattleAccess } from '@/lib/utils/battle/pipeline/run-battle-mutation';
+import { BattleAccessError } from '@/lib/utils/battle/store';
 
 const { DM, MEMBER, CURRENT_CONTROLLER } = BattleAccess;
 
@@ -137,6 +74,7 @@ const OPERATIONS: Record<string, Loader> = {
     'add-participant': operation({
         access: DM,
         allowWhileAwaitingDm: true,
+        rateLimitScope: 'participantPatch',
         load: async () => {
             const { addParticipantSchema, createAddParticipantMutation } =
                 await import(
@@ -199,6 +137,7 @@ const OPERATIONS: Record<string, Loader> = {
         access: DM,
         allowWhileAwaitingDm: true,
         allowWhileCritPending: true,
+        rateLimitScope: 'default',
         load: async () => {
             const { completeBattleSchema, completeMutation } = await import(
                 '@/lib/server/battles/mutations/complete/complete-mutation'
@@ -209,6 +148,7 @@ const OPERATIONS: Record<string, Loader> = {
     }),
     conditions: operation({
         access: DM,
+        rateLimitScope: 'participantPatch',
         load: async () => {
             const { battleConditionsMutation, battleConditionsSchema } =
                 await import(
@@ -223,6 +163,7 @@ const OPERATIONS: Record<string, Loader> = {
     }),
     'initiative-reorder': operation({
         access: DM,
+        rateLimitScope: 'participantPatch',
         load: async () => {
             const { initiativeReorderMutation, initiativeReorderSchema } =
                 await import(
@@ -237,6 +178,7 @@ const OPERATIONS: Record<string, Loader> = {
     }),
     'initiative-roll': operation({
         access: DM,
+        rateLimitScope: 'participantPatch',
         load: async () => {
             const { initiativeRollMutation, initiativeRollSchema } =
                 await import(
@@ -332,6 +274,7 @@ const OPERATIONS: Record<string, Loader> = {
         access: MEMBER,
         blockedByMode: true,
         respond: 'wrapped',
+        rateLimitScope: 'bonusAction',
         load: async () => {
             const { swapGearMutation, swapGearSchema } = await import(
                 '@/lib/server/battles/mutations/swap-gear/swap-gear-mutation'
@@ -343,6 +286,7 @@ const OPERATIONS: Record<string, Loader> = {
     'refresh-sources': operation({
         access: DM,
         allowWhileAwaitingDm: true,
+        rateLimitScope: 'default',
         load: async () => {
             const { createRefreshSourcesMutation, refreshSourcesSchema } =
                 await import(
@@ -360,6 +304,7 @@ const OPERATIONS: Record<string, Loader> = {
         requireStatus: undefined,
         allowWhileAwaitingDm: true,
         allowWhileCritPending: true,
+        rateLimitScope: 'default',
         load: async () => {
             const { resetMutation } = await import(
                 '@/lib/server/battles/mutations/reset/reset-mutation'
@@ -371,6 +316,7 @@ const OPERATIONS: Record<string, Loader> = {
     'reveal-participant': operation({
         access: DM,
         allowWhileAwaitingDm: true,
+        rateLimitScope: 'participantPatch',
         load: async () => {
             const { revealParticipantMutation, revealParticipantSchema } =
                 await import(
@@ -388,6 +334,7 @@ const OPERATIONS: Record<string, Loader> = {
         requireStatus: undefined,
         allowWhileAwaitingDm: true,
         allowWhileCritPending: true,
+        rateLimitScope: 'default',
         load: async () => {
             const { createRollbackMutation, rollbackSchema } = await import(
                 '@/lib/server/battles/mutations/rollback/rollback-mutation'
@@ -423,6 +370,7 @@ const OPERATIONS: Record<string, Loader> = {
     start: operation({
         access: DM,
         requireStatus: BattleStatus.PREPARED,
+        rateLimitScope: 'default',
         load: async () => {
             const { createStartMutation } = await import(
                 '@/lib/server/battles/mutations/start/start-mutation'
@@ -465,6 +413,9 @@ const OPERATIONS: Record<string, Loader> = {
         },
     }),
 };
+
+export const CORE_BATTLE_OPERATIONS: readonly string[] =
+    Object.keys(OPERATIONS);
 
 export const battleOperationScope = (
     name: string

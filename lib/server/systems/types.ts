@@ -14,6 +14,7 @@ import type { DemoIds } from '@/lib/server/demo/seed/ids';
 import type { SyncDb } from '@/lib/server/templates/sync/context';
 import type { ArtifactSetRowLike } from '@/lib/utils/abilities/build/collect';
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
+import type { BattleRateLimitScope } from '@/lib/utils/api/rate-limit';
 import type { LegendaryActionBody } from '@/lib/utils/battle/actions/schema';
 import type { getCharacterStats, UnitStats } from '@/lib/utils/battle/balance';
 import type { CritResume } from '@/lib/utils/battle/crit-choice/types';
@@ -146,8 +147,8 @@ export interface BattleOperationDeps {
 /** Route settings of a battle operation; `missing` is the API_ERRORS key answered when the battle's composition lacks it */
 export type SystemBattleSettings = Omit<
     RunBattleMutationOptions<unknown>,
-    'params' | 'schema' | 'mutate' | 'operation'
-> & { missing: string };
+    'params' | 'schema' | 'mutate' | 'operation' | 'rateLimitScope'
+> & { missing: string; rateLimitScope: BattleRateLimitScope | null };
 
 /** Server-side dice: `placeholder` satisfies the schema, `roll` supplies the real values before the mutation runs */
 export interface SystemBattleServerDice {

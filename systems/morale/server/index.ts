@@ -12,6 +12,7 @@ export const MORALE_MODULE_SERVER = defineAddon<SystemServer>(() => ({
                 blockedByMode: true,
                 allowWhileAwaitingDm: true,
                 respond: 'wrapped',
+                rateLimitScope: 'default',
                 missing: API_ERRORS.BATTLE_MORALE_DISABLED,
             },
             serverDice: {
