@@ -21,8 +21,8 @@ import type battleWizards from './messages/uk/battleWizards.json';
 import type billing from './messages/uk/billing.json';
 import type call from './messages/uk/call.json';
 import type campaigns from './messages/uk/campaigns.json';
-import type characterQuiz from './messages/uk/characterQuiz.json';
 import type characterProfile from './messages/uk/characterProfile.json';
+import type characterQuiz from './messages/uk/characterQuiz.json';
 import type characters from './messages/uk/characters.json';
 import type choices from './messages/uk/choices.json';
 import type classes from './messages/uk/classes.json';
@@ -158,6 +158,7 @@ declare module 'next-intl' {
             wfrpStory: typeof import('./messages/uk/wfrpStory.json');
             wfrpTables: typeof import('./messages/uk/wfrpTables.json');
             wfrpTraits: typeof import('./messages/uk/wfrpTraits.json');
+            wfrpTrappings: typeof import('./messages/uk/wfrpTrappings.json');
             // </systems:generated>
             ai: typeof ai;
             compendium: typeof compendium;

@@ -34,6 +34,11 @@ export function useWfrpDraftCatalog({
         [feats.data]
     );
 
+    const featMaxRank = useCallback(
+        (id: string) => feats.data?.find((f) => f.id === id)?.maxRank ?? 1,
+        [feats.data]
+    );
+
     const careerIds = useMemo(
         () => (careers.data ?? []).map((c) => c.id),
         [careers.data]
@@ -66,6 +71,7 @@ export function useWfrpDraftCatalog({
         feats,
         careerName,
         featName,
+        featMaxRank,
         careerIds,
         featIds,
         canonCtx,

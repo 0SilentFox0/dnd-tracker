@@ -4,8 +4,9 @@ import { type ComponentType, useId, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Trash2, Upload } from 'lucide-react';
 
+import { HeroPhoto, type HeroPhotoProps } from './HeroPhoto';
+
 import { HudButton } from '@/components/hud';
-import { HeroPhoto, type HeroPhotoProps } from '@/components/quiz/HeroPhoto';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';

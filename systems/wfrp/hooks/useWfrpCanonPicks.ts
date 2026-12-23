@@ -48,7 +48,8 @@ function steppedBonus(
 
     return {
         ...distribution,
-        [key]: Math.max(0, Math.min(cap - others, own + delta)),
+        // a value above the cap (the mode has changed) still goes down one by one
+        [key]: Math.max(0, Math.min(Math.max(own, cap - others), own + delta)),
     };
 }
 

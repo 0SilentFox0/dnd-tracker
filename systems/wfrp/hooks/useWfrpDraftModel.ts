@@ -1,5 +1,3 @@
-import type { WfrpDraftStepId } from './draft-form-helpers';
-import { STEP_ERRORS, VISIBLE_STEP_ERRORS } from './draft-form-helpers';
 import { useStoryQuiz } from './useStoryQuiz';
 import { useWfrpDraftCatalog } from './useWfrpDraftCatalog';
 import { useWfrpDraftPicks } from './useWfrpDraftPicks';
@@ -25,7 +23,9 @@ export function useWfrpDraftModel({
 }) {
     const { system } = useRuleSystem({ campaignId });
 
-    const campaignRules = useCampaignRules(campaignId).data;
+    const rulesQuery = useCampaignRules(campaignId);
+
+    const campaignRules = rulesQuery.data;
 
     const rules = campaignRules?.advancement;
 
@@ -43,14 +43,17 @@ export function useWfrpDraftModel({
 
     const reveal = useRollReveal<string>();
 
-    const draft = useWfrpDraftPicks({ canon: canonMode });
-
     const creation = system?.creation;
 
     const species = useWfrpSpecies({
         enabled: !!creation,
         profiles: catalog.profiles.data,
         races: catalog.races.data,
+    });
+
+    const draft = useWfrpDraftPicks({
+        canon: canonMode,
+        firstSpeciesId: identityOnly ? undefined : species[0]?.race.id,
     });
 
     const profile = species.find((s) => s.race.id === draft.speciesId)?.profile;
@@ -64,6 +67,17 @@ export function useWfrpDraftModel({
     const talentCount =
         profile && profile.randomTalents.length ? profile.randomTalentCount : 0;
 
+    // the edition decides which steps there are, so the rules load with the catalogue
+    const queries = [
+        catalog.races,
+        catalog.profiles,
+        rulesQuery,
+        catalog.careers,
+        catalog.feats,
+    ];
+
+    const failed = queries.filter((q) => q.isLoadingError);
+
     const preview = useWfrpDraftPlan({
         picks: draft.picks,
         enabled: !identityOnly && !!creation,
@@ -73,16 +87,6 @@ export function useWfrpDraftModel({
         featIds: catalog.featIds,
         canon: canonCtx,
     });
-
-    const errorsFor = (id: WfrpDraftStepId) =>
-        preview && !preview.ok ? preview.errors.filter(STEP_ERRORS[id]) : [];
-
-    const stepErrors = (id: WfrpDraftStepId) =>
-        errorsFor(id).filter(
-            (c) =>
-                VISIBLE_STEP_ERRORS.has(c) &&
-                (c !== 'CAREER_UNKNOWN' || !!draft.career.id)
-        );
 
     const rolls = useWfrpDraftRolls({
         rng,
@@ -117,9 +121,12 @@ export function useWfrpDraftModel({
         story,
         talentCount,
         preview,
-        errorsFor,
-        stepErrors,
         rolls,
+        load: {
+            isPending: queries.some((q) => q.isPending),
+            error: failed[0]?.error,
+            retry: () => failed.forEach((q) => void q.refetch()),
+        },
         canonCareer: canonCtx?.tier1[draft.career.id ?? ''],
     };
 }

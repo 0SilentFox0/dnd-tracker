@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { characterKeys } from '@/lib/hooks/characters/keys';
 import { raceProfileKeys } from '@/lib/hooks/races';
 import {
     careerKeys,
@@ -98,8 +99,14 @@ describe('career hooks', () => {
         expect(invalidated(spy)).toEqual([careerKeys.list('camp')]);
     });
 
-    it('update and delete also invalidate character sheets', async () => {
+    it('update and delete also invalidate the sheets and hero lists that name the career', async () => {
         const { spy, wrapper } = setup();
+
+        const dependent = [
+            careerKeys.list('camp'),
+            characterKeys.sheet('camp'),
+            characterKeys.lists('camp'),
+        ];
 
         api.updateCareer.mockResolvedValue({});
         api.deleteCareer.mockResolvedValue({ ok: true });
@@ -116,8 +123,7 @@ describe('career hooks', () => {
         expect(api.updateCareer).toHaveBeenCalledWith('camp', 'c1', {
             name: 'Y',
         });
-        expect(invalidated(spy)).toHaveLength(2);
-        expect(invalidated(spy)).toContainEqual(careerKeys.list('camp'));
+        expect(invalidated(spy)).toEqual(dependent);
 
         spy.mockClear();
 
@@ -126,7 +132,7 @@ describe('career hooks', () => {
         await act(() => del.result.current.mutateAsync('c1'));
 
         expect(api.deleteCareer).toHaveBeenCalledWith('camp', 'c1');
-        expect(invalidated(spy)).toHaveLength(2);
+        expect(invalidated(spy)).toEqual(dependent);
     });
 
     it('a failing create does not invalidate', async () => {

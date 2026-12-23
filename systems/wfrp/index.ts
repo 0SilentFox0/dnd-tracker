@@ -158,7 +158,10 @@ export const WFRP_MODULE: RuleSystemDefinition = {
             cp: 'wfrpEquipment.money.d',
         },
     },
-    identity: { alignments: false },
+    identity: {
+        alignments: false,
+        role: textRef('wfrpAdvancement.career.title'),
+    },
     combat: {
         input: { assert: assertWfrpInput },
         assertAction: assertWfrpAction,

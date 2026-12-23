@@ -79,14 +79,14 @@ export function toClassForReference(c: GameClassData): ClassForReference {
     if (tools.length > 0)
         summary.push({ key: 'tools', params: { list: tools.join(', ') } });
 
-    if (c.skillChoices.count > 0)
-        summary.push({
-            key: 'skills',
-            params: {
-                count: c.skillChoices.count,
-                list: c.skillChoices.from.join(', '),
-            },
-        });
+    const { count, from } = c.skillChoices;
+
+    if (count > 0)
+        summary.push(
+            from.length > 0
+                ? { key: 'skills', params: { count, list: from.join(', ') } }
+                : { key: 'skillsAny', params: { count } }
+        );
 
     return {
         id: c.id,

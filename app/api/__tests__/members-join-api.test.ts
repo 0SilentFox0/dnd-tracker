@@ -311,18 +311,31 @@ describe('GET /campaigns/:id/members', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         db.campaignMember.findMany.mockResolvedValue([
-            { user: { id: 'u1', displayName: 'Гравець', email: 'u1@x.y' } },
+            {
+                role: CampaignRole.DM,
+                user: { id: 'dm', displayName: 'Ведучий', email: 'dm@x.y' },
+            },
+            {
+                role: CampaignRole.PLAYER,
+                user: { id: 'u1', displayName: 'Гравець', email: 'u1@x.y' },
+            },
         ]);
     });
 
-    it('DM бачить email', async () => {
+    it('DM бачить email і роль кожного', async () => {
         auth.requireCampaignAccess.mockResolvedValue({
             userId: 'dm',
             isDM: true,
         });
 
         expect(await (await list()).json()).toEqual([
-            { id: 'u1', displayName: 'Гравець', email: 'u1@x.y' },
+            { id: 'dm', displayName: 'Ведучий', role: 'dm', email: 'dm@x.y' },
+            {
+                id: 'u1',
+                displayName: 'Гравець',
+                role: 'player',
+                email: 'u1@x.y',
+            },
         ]);
     });
 
@@ -333,7 +346,8 @@ describe('GET /campaigns/:id/members', () => {
         });
 
         expect(await (await list()).json()).toEqual([
-            { id: 'u1', displayName: 'Гравець' },
+            { id: 'dm', displayName: 'Ведучий', role: 'dm' },
+            { id: 'u1', displayName: 'Гравець', role: 'player' },
         ]);
     });
 

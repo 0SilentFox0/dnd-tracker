@@ -168,11 +168,14 @@ describe('SpeciesProfileEditor', () => {
         });
         fireEvent.blur(screen.getByLabelText(`${base}.ageBase`));
 
-        for (const group of [`${base}.eyes`, `${base}.hair`]) {
+        for (const [group, colour] of [
+            [`${base}.eyes`, 'wfrpCreation.story.colours.blue'],
+            [`${base}.hair`, 'wfrpCreation.story.hairColours.blue'],
+        ]) {
             fireEvent.click(
                 within(screen.getByRole('group', { name: group })).getByRole(
                     'button',
-                    { name: 'wfrpCreation.story.colours.blue' }
+                    { name: colour }
                 )
             );
         }

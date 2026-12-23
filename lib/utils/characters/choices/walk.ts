@@ -301,3 +301,15 @@ export const skillPicksOf = (
 ];
 
 export const skillFlags = (raw: unknown): DndSkill[] => proficientSkills(raw);
+
+/** Skills the background and the picks give, without the class list */
+export const grantedSkills = (
+    state: Pick<ChoicesState, 'backgroundId'>,
+    refs: Pick<WalkRefs, 'backgroundsById'>,
+    visits: readonly PickVisit[]
+): DndSkill[] => [
+    ...((state.backgroundId &&
+        refs.backgroundsById?.[state.backgroundId]?.skillProficiencies) ||
+        []),
+    ...skillPicksOf(visits, 'skill'),
+];

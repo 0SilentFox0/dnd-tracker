@@ -50,6 +50,7 @@ export function useCareerOps(campaignId: string, characterId: string) {
         invalidateKeys: [
             characterKeys.sheet(campaignId, characterId),
             characterKeys.log(campaignId, characterId),
+            characterKeys.lists(campaignId),
         ],
         onSuccess: ({ characteristics }: CareerResult) =>
             queryClient.setQueryData<Character>(

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { defaultRulesFor } from '@/lib/utils/rules/section-registry';
 import { buildTreeJson } from '@/lib/utils/skills/progression';
 
 const db = vi.hoisted(() => ({
@@ -428,5 +429,45 @@ describe('лист персонажа: запити до БД', () => {
             id: { in: ['attack'] },
         });
         expect(second.select.spells.where).toBeDefined();
+    });
+
+    describe('hero role', () => {
+        const identityOf = async (
+            characteristics: object,
+            view?: 'full' | 'summary'
+        ) =>
+            (
+                await buildSheetFor(
+                    { ...character, characteristics } as never,
+                    { isDM: false, isOwner: true },
+                    {
+                        maxLevel: 20,
+                        rules: defaultRulesFor({ key: 'wfrp' }),
+                    },
+                    { view }
+                )
+            ).identity;
+
+        beforeEach(() => {
+            db.results['career.findMany'] = [{ id: 'k1', name: 'Wizard' }];
+        });
+
+        it.each(['full', 'summary'] as const)(
+            'the %s sheet names the role a system keeps outside the class columns, in one read',
+            async (view) => {
+                const { role } = await identityOf(
+                    { career: { careerId: 'k1', tier: 2, ticks: [] } },
+                    view
+                );
+
+                expect(role).toEqual({ name: 'Wizard', level: 2 });
+                expect(db.calls['career.findMany']).toBe(1);
+            }
+        );
+
+        it('a hero without one has no role', async () => {
+            expect(await identityOf({})).not.toHaveProperty('role');
+            expect(db.calls['career.findMany']).toBeUndefined();
+        });
     });
 });

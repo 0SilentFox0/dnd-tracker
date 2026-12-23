@@ -20,7 +20,8 @@ export interface QuizContext<V> {
 
 export interface QuizQuestion<V> {
     id: string;
-    hintKey?: string;
+    /** null: no hint at all */
+    hintKey?: string | null;
     kind: QuizKind;
     advanced?: boolean;
     dmOnly?: boolean;
@@ -48,10 +49,10 @@ export interface HeroFeature {
     source: 'race' | 'class' | 'background';
 }
 
-export interface HeroPreview {
+export interface HeroPreview<K extends string = AbilityKey> {
     name: string;
     race: string;
     className: string;
     background: string;
-    scores: { key: AbilityKey; value: number; mod: number }[];
+    scores: { key: K; value: number; mod?: number }[];
 }

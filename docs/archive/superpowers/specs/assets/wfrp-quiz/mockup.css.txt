@@ -1,0 +1,43 @@
+.m-bar{display:flex;flex-wrap:wrap;gap:calc(14*var(--u));align-items:center}
+.m-modes{gap:calc(8*var(--u))!important}
+.m-mode{min-height:max(40px,calc(44*var(--u)))!important;padding-inline:calc(20*var(--u))!important;font-size:max(14px,calc(16*var(--u)))!important}
+.m-stats{display:flex;flex-direction:column;gap:calc(16*var(--u));flex:1 1 0;min-height:0}
+.m-stats .quiz-q-body,.m-career .quiz-q-body{padding-inline-start:0}
+.quiz-q-note{display:flex;align-items:center;gap:calc(12*var(--u))}
+.m-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(12*var(--u))}
+.m-stat{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;padding:calc(12*var(--u)) calc(8*var(--u));border-radius:calc(10*var(--u));background:linear-gradient(180deg,var(--palette-panel-2),var(--palette-inset));box-shadow:inset 0 0 0 1px var(--quiz-edge)}
+.m-stat[data-own=true]{box-shadow:inset 0 0 0 1px var(--quiz-edge-hover)}
+.m-stat[data-swap]:hover{box-shadow:inset 0 0 0 1px var(--quiz-edge-hover)}
+.m-stat[data-pick]{box-shadow:inset 0 0 0 2px var(--quiz-edge-on),var(--quiz-glow)!important}
+.m-stat-main{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(4*var(--u));background:none;border:0;color:inherit;opacity:1!important}
+.m-stat[data-swap] .m-stat-main{cursor:pointer}
+.m-stat-name{font-size:max(13px,calc(16*var(--u)));line-height:1.2;color:var(--hud-text);text-align:center}
+.m-stat-total{font-family:var(--font-hud-book),serif;font-size:max(28px,calc(46*var(--u)));line-height:1;color:var(--hud-ink);font-variant-numeric:tabular-nums}
+.m-stat-sum{font-size:max(12px,calc(14*var(--u)));color:var(--hud-muted);font-variant-numeric:tabular-nums}
+.m-step{display:flex;align-items:center;justify-content:center;gap:calc(8*var(--u));margin-top:calc(6*var(--u))}
+.m-step button{display:grid;place-items:center;width:max(32px,calc(34*var(--u)));height:max(32px,calc(34*var(--u)));border:0;border-radius:calc(7*var(--u));color:var(--hud-accent-fg);background:var(--palette-inset);box-shadow:inset 0 0 0 1px var(--quiz-edge);cursor:pointer}
+.m-step button:disabled{opacity:.35;cursor:default}.m-step svg{width:50%;height:50%}
+.m-step b{min-width:2em;text-align:center;font-weight:500;color:var(--hud-accent)}
+.m-careers{display:flex;flex-direction:column;gap:calc(10*var(--u))}
+.m-career-row{width:100%;text-align:left;min-height:calc(76*var(--u))!important;padding-inline:calc(16*var(--u))!important}
+.m-career-row b{font-weight:500;font-size:max(15px,calc(19*var(--u)));color:var(--hud-ink)}.m-block{display:block}
+.m-roll{display:flex;align-items:center;gap:.35em;min-width:3.4em;color:var(--hud-muted);font-variant-numeric:tabular-nums}.m-roll svg{width:1.2em;height:1.2em}
+.m-chips{display:flex;gap:calc(5*var(--u))}.m-chips i{font-style:normal;min-width:2.3em;text-align:center;padding:.15em .4em;border-radius:6px;font-size:max(12px,calc(13*var(--u)));color:var(--hud-muted);box-shadow:inset 0 0 0 1px var(--quiz-edge)}
+.m-text{line-height:1.4}
+.quiz-scores{grid-template-columns:repeat(5,minmax(0,1fr))}.quiz-score-mod{display:none}
+@media(min-width:768px){
+ .m-stats>.quiz-q:last-child{flex:1 1 0;min-height:0}.m-stats>.quiz-q:last-child .quiz-q-body{flex:1 1 0;min-height:0}
+ .m-grid{grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);height:100%;max-height:calc(430*var(--u))}
+ .m-career{grid-template-columns:minmax(0,1fr) calc(330*var(--u))}
+ .m-career .quiz-q{flex:none!important;max-height:none!important;min-height:0!important}
+}
+@media(min-width:1024px){.quiz-aside .quiz-preview-portrait{height:calc(300*var(--u))}}
+@media(min-width:768px){
+ .m-career .quiz-q-body{flex:none!important;min-height:auto!important}
+ .m-stat{padding-bottom:calc(52*var(--u))}
+ .m-stat .m-step{position:absolute;inset:auto 0 calc(12*var(--u));margin:0}
+ .m-career-row{min-height:calc(100*var(--u))!important}
+ .m-career .quiz-panel-art[data-icon]{height:calc(84*var(--u))}
+ .m-career .quiz-panel-art[data-icon] svg{width:calc(48*var(--u));height:calc(48*var(--u))}
+ .m-career .quiz-panel-body{gap:calc(9*var(--u))}
+}

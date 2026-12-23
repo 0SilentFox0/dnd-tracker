@@ -25,7 +25,7 @@ export const neutralExamples: PerField<Pair> = Object.fromEntries(
 
 export const ukExamples: PerField<Pair> = {
     name: ['Солдат', 'Шпигун'],
-    class: ['Воїни', 'Мандрівники'],
+    class: ['Воїн', 'Мисливець'],
 };
 
 export const enExamples: PerField<Pair> = {

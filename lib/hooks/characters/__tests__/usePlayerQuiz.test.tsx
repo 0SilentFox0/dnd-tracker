@@ -28,6 +28,9 @@ const state = vi.hoisted(() => ({
     system: undefined as unknown,
     run: vi.fn(),
     skip: vi.fn(),
+    setSkills: vi.fn(),
+    view: null as unknown,
+    ledger: null as unknown,
 }));
 
 const baseValues = () => ({
@@ -56,6 +59,7 @@ vi.mock('../usePlayerDraftForm', () => ({
             enabled: state.classBased,
             data: state.data,
             set: vi.fn(),
+            setSkills: state.setSkills,
         },
         generate: {},
         ai: {},
@@ -77,7 +81,11 @@ vi.mock('../usePlayerDraftForm', () => ({
 }));
 vi.mock('../useChoiceRefs', () => ({ useChoiceRefs: () => state.refs }));
 vi.mock('../useSkillLedger', () => ({
-    useSkillLedger: () => ({ view: null }),
+    useSkillLedger: (options: unknown) => {
+        state.ledger = options;
+
+        return { view: state.view };
+    },
 }));
 vi.mock('../useArchetypeOptions', () => ({
     useArchetypeOptions: () => ({ options: [] }),
@@ -139,7 +147,9 @@ describe('usePlayerQuiz', () => {
         state.racesLoaded = true;
         state.system = undefined;
         state.values = baseValues();
+        state.view = null;
         state.run.mockClear();
+        state.setSkills.mockClear();
     });
 
     it('preselects the first race and class only for a hero made by hand', () => {
@@ -157,20 +167,88 @@ describe('usePlayerQuiz', () => {
         expect(state.setClass).toHaveBeenCalledWith('fighter');
     });
 
-    it('lets expertise lean on the skills of the class, like the server does', () => {
-        state.classBased = true;
-        state.classes = [
-            {
+    describe('class skills', () => {
+        beforeEach(() => {
+            const rogue = {
                 id: 'c1',
                 name: 'Rogue',
                 features: [],
-                skillChoices: { count: 4, from: ['stealth', 'insight'] },
-            },
-        ];
+                subclasses: [],
+                skillChoices: { count: 2, from: ['stealth', 'insight', 'arcana'] },
+            };
 
-        expect(render().result.current.board.hero.skills).toEqual({
-            stealth: true,
-            insight: true,
+            state.classBased = true;
+            state.classes = [rogue];
+            state.refs = refsOf({ ready: true, classesById: { c1: rogue } });
+            state.data = {
+                raceChoices: {},
+                feats: [],
+                classes: [{ classId: 'c1', level: 1 }],
+            };
+            state.view = {
+                rows: [],
+                proficiency: 2,
+                budget: [{ source: 'class', picked: 5, allowed: 2 }],
+            };
+        });
+
+        const pick = (classSkills?: string[]) => {
+            state.values = { ...baseValues(), classSkills };
+
+            return render().result.current;
+        };
+
+        it('are required, and lead back to their step', () => {
+            const { result } = renderHook(() =>
+                usePlayerQuiz({ campaignId: 'c1' })
+            );
+
+            expect(result.current.quiz.missing).toContainEqual({
+                stepId: 'skills',
+                questionId: 'skills',
+            });
+
+            act(() => result.current.onSubmit(submitEvent()));
+
+            expect(state.run).not.toHaveBeenCalled();
+            expect(result.current.quiz.step.id).toBe('skills');
+        });
+
+        it('are the only ones expertise and the ledger lean on', () => {
+            expect(pick(['stealth']).board.hero.skills).toEqual({ stealth: 1 });
+            expect(state.ledger).toMatchObject({ manual: { stealth: 1 } });
+        });
+
+        it('are toggled up to the number the class gives', () => {
+            const one = pick(['stealth']).skills?.pick;
+
+            one?.toggle('insight');
+            expect(state.setSkills).toHaveBeenLastCalledWith([
+                'stealth',
+                'insight',
+            ]);
+            one?.toggle('stealth');
+            expect(state.setSkills).toHaveBeenLastCalledWith([]);
+
+            state.setSkills.mockClear();
+
+            const full = pick(['stealth', 'insight']);
+
+            full.skills?.pick?.toggle('arcana');
+            expect(state.setSkills).not.toHaveBeenCalled();
+            expect(full.skills?.budget).toEqual([
+                { source: 'class', picked: 2, allowed: 2 },
+            ]);
+            expect(full.quiz.canCreate).toBe(true);
+        });
+
+        it('are not done while there is no class to pick them from', () => {
+            state.values = { ...baseValues(), classId: undefined };
+            state.data = { raceChoices: {}, feats: [], classes: [] };
+
+            const { quiz } = render().result.current;
+
+            expect(quiz.progress.skills).toEqual({ filled: 0, total: 1 });
         });
     });
 

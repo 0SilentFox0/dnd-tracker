@@ -65,4 +65,38 @@ describe('QuizSkillsBoard', () => {
         expect(screen.queryByRole('button')).toBeNull();
         expect(screen.getByText('characterQuiz.board.skills.none')).toBeTruthy();
     });
+
+    it('lets a player pick only the class skills, up to the limit', () => {
+        const toggle = vi.fn();
+
+        const board = (picked: ('athletics' | 'arcana')[]) => (
+            <QuizSkillsBoard
+                cards={cards}
+                pick={{
+                    options: ['athletics', 'arcana', 'history'],
+                    picked,
+                    target: 2,
+                    toggle,
+                }}
+            />
+        );
+
+        const button = (id: string) =>
+            screen.queryByRole<HTMLButtonElement>('button', {
+                name: new RegExp(`dndSkills\\.${id}`),
+            });
+
+        const { rerender } = render(board(['athletics']));
+
+        expect(screen.getAllByRole('button')).toHaveLength(3);
+        expect(button('stealth')).toBeNull();
+        expect(button('athletics')?.getAttribute('aria-pressed')).toBe('true');
+
+        fireEvent.click(button('arcana')!);
+        expect(toggle).toHaveBeenCalledWith('arcana');
+
+        rerender(board(['athletics', 'arcana']));
+        expect(button('history')?.disabled).toBe(true);
+        expect(button('arcana')?.disabled).toBe(false);
+    });
 });

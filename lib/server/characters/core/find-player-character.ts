@@ -45,5 +45,6 @@ export const findPendingDraft = (campaignId: string, userId: string) =>
             backgroundFeatPicks: true,
             raceChoices: true,
             feats: true,
+            skills: true,
         },
     });

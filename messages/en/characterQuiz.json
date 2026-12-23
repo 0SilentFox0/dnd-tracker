@@ -50,7 +50,7 @@
     "skills": {
       "title": "What can your hero do?",
       "hint": "Mark the hero's skills and saving throws",
-      "viewHint": "Skills come from the class, origin and background; pick them on the Choices step"
+      "pickHint": "Pick your class skills. Background skills are already counted, origin skills are on the Choices step"
     },
     "controller": {
       "title": "Who controls the hero?",
@@ -95,6 +95,7 @@
     "name": "Enter a name",
     "controller": "Choose a player",
     "scores": "Fix the ability scores",
+    "skills": "Pick your class skills",
     "choices": "Make all the required choices"
   },
   "preview": {

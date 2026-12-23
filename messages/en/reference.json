@@ -7,7 +7,8 @@
     "armor": "Armor: {list}",
     "weapons": "Weapons: {list}",
     "tools": "Tools: {list}",
-    "skills": "Skills: {count} from {list}"
+    "skills": "Skills: {count} from {list}",
+    "skillsAny": "Skills: any {count}"
   },
   "mechanics": {
     "branch": "Branch: {name}",

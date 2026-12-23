@@ -3,6 +3,7 @@ import {
     abilityScoreDelta,
     applyDelta,
 } from '@/lib/utils/characters/choices/ability';
+import { CLASS_SKILLS_PATH } from '@/lib/utils/characters/choices/class-skills';
 import {
     isChoiceOpen,
     resolveChoiceCount,
@@ -183,12 +184,17 @@ export const boardError = (
     return issues.find((i) => under(i.path, root))?.message;
 };
 
-/** The step of the first board with a refused answer */
+/** The step of the first refused answer */
 export const issueStep = (
     combat: readonly BoardItem[],
     issues: readonly ChoiceIssue[]
-): 'combat' | 'choices' =>
-    combat.some((item) => boardError(issues, item)) ? 'combat' : 'choices';
+): 'combat' | 'skills' | 'choices' => {
+    if (combat.some((item) => boardError(issues, item))) return 'combat';
+
+    return issues.some((i) => i.path === CLASS_SKILLS_PATH)
+        ? 'skills'
+        : 'choices';
+};
 
 /** Scores with the picked increases, as the hero's sheet will show them */
 export const scoresWithPicks = (

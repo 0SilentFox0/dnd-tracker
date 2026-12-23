@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import { adaptCompendium } from '../adapt';
 
+import { DND_SKILLS } from '@/lib/constants/skills';
 import { createBackgroundSchema } from '@/lib/schemas/backgrounds';
+import { createClassSchema } from '@/lib/schemas/classes';
 import { createFeatSchema } from '@/lib/schemas/feats';
 import { createRaceSchema } from '@/lib/schemas/races';
 
@@ -13,7 +15,7 @@ const base = {
 };
 
 const adapt = (
-    kind: 'race' | 'background' | 'feat',
+    kind: 'race' | 'background' | 'feat' | 'class',
     row: Record<string, unknown>
 ) =>
     adaptCompendium({
@@ -366,5 +368,29 @@ describe('feat prerequisites, resist and spells', () => {
         expect(entry.notes).toContain('atWill');
         expect(entry.notes).toContain('expanded');
         expect(createFeatSchema.safeParse(entry.body).success).toBe(true);
+    });
+});
+
+describe('class skills', () => {
+    it.each([
+        [
+            'any of them',
+            { any: 3 },
+            { count: 3, from: [...DND_SKILLS] },
+        ],
+        [
+            'a list',
+            { choose: { from: ['arcana', 'sleight of hand'], count: 1 } },
+            { count: 1, from: ['arcana', 'sleightOfHand'] },
+        ],
+    ])('imports %s', (_, skills, expected) => {
+        const { body } = adapt('class', {
+            hd: { faces: 8 },
+            proficiency: ['dex', 'cha'],
+            startingProficiencies: { skills: [skills] },
+        });
+
+        expect(body.skillChoices).toEqual(expected);
+        expect(createClassSchema.safeParse(body).success).toBe(true);
     });
 });

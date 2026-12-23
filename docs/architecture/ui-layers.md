@@ -35,6 +35,7 @@
 - `rules/RulesSection`, `rules/NumberField`, `rules/RulesPaths`
 - `battle/hud/DiceInput`, `battle/wizards/attack/shared`, `battle/participants/Section`
 - `abilities`, `abilities/AbilityFlow`, `artifacts/ArtifactCard`, `skills/list/SkillCard`, `skills/list/SkillRow`, `ContentTransferButtons`, `ChoiceListEditor`, `OnboardingHint`, `spells/book/SpellBookPages`, `characters/rest/CharacterPickList`, `characters/abilities/AbilityMethodPicker` (вибір методу характеристик: стандарт/купівля очок/кидки 4d6), `choices/editor/BackgroundFields` (`SkillsField`/`ToolsField` — поля навичок/інструментів передісторії, спільні для форм ядра й d20), `content-import/shared/SourceNotes` (нотатки джерела в боковій колонці форми), `campaigns/info/detail/ClassReferenceDetail` (перегляд «Як бачать гравці» у формі класу)
+- `quiz/{QuizShell,QuizStepper,QuizBusyGuard,QuizHeader,QuizFooter,QuizPortraitDialog,HeroPreviewCard,NameQuestion,TileQuestion,QuizIcons}` і `quiz/board/{BoardPanel,BoardSection,BoardEmpty}` — оболонка квізу створення героя, картка героя й дошки; без назв систем і доменних хуків, тексти кроків і питань передає форма
 
 Новий пункт кіта = правка списку (видно в ревʼю) + рядок тут.
 

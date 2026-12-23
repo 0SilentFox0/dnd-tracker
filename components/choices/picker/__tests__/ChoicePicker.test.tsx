@@ -390,4 +390,33 @@ describe('ChoicePicker', () => {
             screen.getByRole('radio', { name: /Magic Initiate \(Wizard\)/ })
         ).toBeTruthy();
     });
+
+    it('lets go of an expertise whose skill is no longer known', () => {
+        render(
+            <Harness
+                choice={{
+                    id: 'expertise',
+                    label: 'Expertise',
+                    level: 1,
+                    count: 2,
+                    kind: 'expertise',
+                    skills: ['stealth', 'insight'],
+                }}
+                context={ctx(1)}
+                initial={[{ id: 'stealth' }]}
+            />
+        );
+
+        const card = (id: string) =>
+            screen.getByRole<HTMLButtonElement>('checkbox', {
+                name: new RegExp(id),
+            });
+
+        expect(card('insight').disabled).toBe(true);
+
+        fireEvent.click(card('stealth'));
+
+        expect(screen.getByTestId('json').textContent).toBe('[]');
+        expect(card('stealth').disabled).toBe(true);
+    });
 });

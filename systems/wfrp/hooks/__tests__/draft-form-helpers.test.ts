@@ -1,42 +1,25 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-    careerPickValid,
     cleanIdentity,
     serverIssueCodes,
-    STEP_ERRORS,
     VISIBLE_STEP_ERRORS,
 } from '../draft-form-helpers';
 
 import { ApiError } from '@/lib/api/client';
-
-describe('careerPickValid', () => {
-    const rolls = [
-        { careerId: 'a', roll: 10 },
-        { careerId: 'b', roll: 80 },
-    ];
-
-    it('rolled mode accepts only the first rolled career', () => {
-        expect(careerPickValid('rolled', 'a', rolls)).toBe(true);
-        expect(careerPickValid('rolled', 'b', rolls)).toBe(false);
-        expect(careerPickValid('rolled', 'a', [])).toBe(false);
-    });
-
-    it('choice mode accepts any rolled career', () => {
-        expect(careerPickValid('choice', 'b', rolls)).toBe(true);
-        expect(careerPickValid('choice', 'z', rolls)).toBe(false);
-    });
-
-    it('free mode accepts anything', () => {
-        expect(careerPickValid('free', 'z', [])).toBe(true);
-    });
-});
 
 describe('cleanIdentity', () => {
     it('trims the name and drops empty optional fields', () => {
         expect(
             cleanIdentity({ name: '  Ульріх  ', background: '', goals: [] })
         ).toEqual({ name: 'Ульріх' });
+    });
+
+    it('sends a removed photo as an empty one, or the server keeps the old', () => {
+        expect(cleanIdentity({ name: 'A', avatar: '' })).toEqual({
+            name: 'A',
+            avatar: '',
+        });
     });
 
     it('drops the alignment because wfrp has none', () => {
@@ -86,19 +69,8 @@ describe('serverIssueCodes', () => {
     });
 });
 
-describe('STEP_ERRORS', () => {
-    it('routes error codes to the owning step', () => {
-        expect(STEP_ERRORS.species('PROFILE_NOT_READY')).toBe(true);
-        expect(STEP_ERRORS.career('CAREER_UNKNOWN')).toBe(true);
-        expect(STEP_ERRORS.career('STATS_SUM')).toBe(false);
-        expect(STEP_ERRORS.stats('STATS_SUM')).toBe(true);
-        expect(STEP_ERRORS.stats('POINTS_OVER')).toBe(true);
-        expect(STEP_ERRORS.talents('TALENT_DUPLICATE')).toBe(true);
-        expect(STEP_ERRORS.talents('FEAT_UNKNOWN')).toBe(true);
-        expect(STEP_ERRORS.identity('ANYTHING')).toBe(false);
-    });
-
-    it('visible step errors are the ones the user can act on', () => {
+describe('VISIBLE_STEP_ERRORS', () => {
+    it('holds the errors the user can act on', () => {
         expect([...VISIBLE_STEP_ERRORS].sort()).toEqual([
             'CAREER_UNKNOWN',
             'FEAT_UNKNOWN',

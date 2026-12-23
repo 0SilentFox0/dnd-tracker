@@ -125,13 +125,19 @@ describe('draftChoiceFields', () => {
         expect(!result.ok && result.response.status).toBe(422);
     });
 
-    it('expertise passes for a skill from the class pool, fails outside it', async () => {
-        const classesById = {
-            [rogue.id]: {
-                ...rogue,
-                skillChoices: { count: 4, from: ['stealth', 'acrobatics'] },
+    it('expertise passes for a picked class skill, fails for one left out', async () => {
+        vi.mocked(loadChoiceRefs).mockResolvedValue({
+            ...refs,
+            classesById: {
+                [rogue.id]: {
+                    ...rogue,
+                    skillChoices: {
+                        count: 2,
+                        from: ['stealth', 'acrobatics', 'deception'],
+                    },
+                },
             },
-        };
+        });
 
         const elfPicks = {
             'elven-lineage': [{ id: 'drow' }],
@@ -144,6 +150,7 @@ describe('draftChoiceFields', () => {
                 rules,
                 data: {
                     ...data,
+                    classSkills: ['stealth', 'acrobatics'],
                     choices: {
                         raceChoices: elfPicks,
                         classChoices: {
@@ -152,10 +159,9 @@ describe('draftChoiceFields', () => {
                     },
                 },
                 classes: [{ classId: rogue.id, level: 1 }],
-                classesById,
             });
 
         expect((await run('stealth')).ok).toBe(true);
-        expect(((await run('arcana')) as { ok: boolean }).ok).toBe(false);
+        expect((await run('deception')).ok).toBe(false);
     });
 });

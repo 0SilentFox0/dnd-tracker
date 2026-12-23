@@ -7,6 +7,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { usePlayerDraftSubmit } from '../usePlayerDraftSubmit';
 
 import { createDraft } from '@/lib/api/characters';
+import {
+    refs,
+    rogue,
+} from '@/lib/utils/characters/choices/__tests__/fixtures';
 import type { DraftInput } from '@/types/characters';
 
 vi.mock('@/lib/api/characters', () => ({
@@ -41,5 +45,44 @@ describe('usePlayerDraftSubmit', () => {
         act(() => result.current.run());
         await waitFor(() => expect(createDraft).toHaveBeenCalledTimes(1));
         expect(result.current.error).toBeNull();
+    });
+
+    it('sends only the skills the class gives', async () => {
+        vi.mocked(createDraft).mockClear();
+
+        const thief = {
+            ...rogue,
+            features: [],
+            skillChoices: { count: 2, from: ['stealth' as const] },
+        };
+
+        const { result } = renderHook(
+            () =>
+                usePlayerDraftSubmit({
+                    campaignId: 'c1',
+                    values: {
+                        ...values,
+                        classId: thief.id,
+                        classSkills: ['stealth', 'arcana'],
+                    },
+                    classBased: true,
+                }),
+            { wrapper }
+        );
+
+        act(() =>
+            result.current.run({
+                ...refs,
+                race: null,
+                classesById: { [thief.id]: thief },
+            })
+        );
+
+        await waitFor(() =>
+            expect(createDraft).toHaveBeenCalledWith(
+                'c1',
+                expect.objectContaining({ classSkills: ['stealth'] })
+            )
+        );
     });
 });

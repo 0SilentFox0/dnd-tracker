@@ -39,7 +39,7 @@ export const WFRP_META = {
         ],
     },
     i18n: {
-        server: ['wfrpErrors'],
+        server: ['wfrpErrors', 'wfrpTrappings'],
         merge: { wfrpRegistry: 'abilityRegistry' },
         packs: {
             abilityDisplay: ['wfrpRegistry'],
@@ -79,13 +79,18 @@ export const WFRP_META = {
             packs: {
                 battle: 9.9,
                 characterSheet: 11.4,
-                contentLibrary: 9.5,
+                contentLibrary: 10.1,
                 abilityDisplay: 7.8,
             },
             pages: { character: 4.3, dmCharacter: 4, dmCharacters: 2 },
         },
     },
     whatsNew: [
+        {
+            id: '2026-12-23-wfrp-character-quiz',
+            date: '2026-12-23',
+            audience: 'all',
+        },
         {
             id: '2026-12-09-wfrp-spell-picks',
             date: '2026-12-09',

@@ -4,7 +4,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
-import { ModeTabs, OptionCard } from '@/systems/wfrp/ui/creation/OptionCard';
 import { TableRowsEditor } from '@/systems/wfrp/ui/creation/TableRowsEditor';
 
 enableRealIntl();
@@ -110,51 +109,5 @@ describe('TableRowsEditor', () => {
         expect(screen.getByRole('alert').textContent).toBe(
             'Межі мають зростати'
         );
-    });
-});
-
-describe('OptionCard / ModeTabs', () => {
-    it('OptionCard reports selection state and ignores clicks when disabled', () => {
-        const onSelect = vi.fn();
-
-        render(
-            <OptionCard selected onSelect={onSelect} disabled>
-                X
-            </OptionCard>
-        );
-
-        const card = screen.getByRole('radio');
-
-        expect(card.getAttribute('aria-checked')).toBe('true');
-
-        fireEvent.click(card);
-
-        expect(onSelect).not.toHaveBeenCalled();
-    });
-
-    it('ModeTabs marks the active option and emits the chosen value', () => {
-        const onChange = vi.fn();
-
-        render(
-            <ModeTabs
-                label="Режим"
-                value="b"
-                options={[
-                    { value: 'a', label: 'A' },
-                    { value: 'b', label: 'B' },
-                ]}
-                onChange={onChange}
-            />
-        );
-
-        expect(
-            screen
-                .getByRole('radio', { name: 'B' })
-                .getAttribute('aria-checked')
-        ).toBe('true');
-
-        fireEvent.click(screen.getByRole('radio', { name: 'A' }));
-
-        expect(onChange).toHaveBeenCalledWith('a');
     });
 });

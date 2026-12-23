@@ -16,6 +16,8 @@ import { SheetVitals } from './SheetVitals';
 import { systemUiOf } from '@/components/systems';
 import { useAlignmentLabel } from '@/lib/hooks/characters';
 import { useCampaignSystem } from '@/lib/hooks/systems';
+import { useText } from '@/lib/i18n/use-text';
+import { roleLabel } from '@/lib/utils/characters/role-label';
 import { signed } from '@/lib/utils/common/format';
 import { stagger } from '@/lib/utils/common/motion';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
@@ -38,6 +40,8 @@ export function SheetIdentityPanel({
     const { campaignId, sheet } = useProfile();
 
     const tc = useTranslations('characterProfile.hero');
+
+    const text = useText();
 
     const [portraitOpen, setPortraitOpen] = useState(false);
 
@@ -76,18 +80,14 @@ export function SheetIdentityPanel({
         : '';
 
     const archetype =
-        !hasClasses && sheet.hitDice === null && !Ui.hideProgression
-            ? id.archetype
-            : '';
+        sheet.hitDice === null && !Ui.hideProgression ? id.archetype : '';
 
-    const classChip = hasClasses ? classLabel : archetype;
+    const role = id.role && roleLabel(id.role);
+
+    const classChip = role ?? (hasClasses ? classLabel : archetype);
 
     const who = [
-        hasClasses
-            ? classLabel
-            : sheet.hitDice === null && !Ui.hideProgression
-              ? id.archetype
-              : null,
+        classChip || null,
         raceLabel || null,
         background,
         system.identity.alignments ? alignmentLabel(shown.alignment) : null,
@@ -158,7 +158,10 @@ export function SheetIdentityPanel({
                                 icon: id.raceIcon,
                             }}
                             heroClass={{
-                                label: tc('classLabel'),
+                                label:
+                                    role && system.identity.role
+                                        ? text(system.identity.role)
+                                        : tc('classLabel'),
                                 name: classChip,
                                 icon: id.classIcon ?? null,
                             }}

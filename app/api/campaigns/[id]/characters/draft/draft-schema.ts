@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { GoalKind } from '@/lib/constants/characters';
 import { HERO_ARCHETYPE_KEYS } from '@/lib/constants/hero-archetypes';
+import { DND_SKILLS } from '@/lib/constants/skills';
 import { DraftChoicesSchema } from '@/lib/schemas/choices';
 import type { DraftInput } from '@/types/characters';
 
@@ -39,6 +40,7 @@ export const draftSchema = z.object({
         .max(5)
         .optional(),
     choices: DraftChoicesSchema.optional(),
+    classSkills: z.array(z.enum(DND_SKILLS)).max(DND_SKILLS.length).optional(),
 }) satisfies z.ZodType<DraftInput>;
 
 export const classDraftSchema = draftSchema

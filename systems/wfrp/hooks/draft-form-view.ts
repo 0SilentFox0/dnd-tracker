@@ -1,4 +1,3 @@
-import { careerPickValid, type WfrpDraftStepId } from './draft-form-helpers';
 import type { WfrpDraftModel } from './useWfrpDraftModel';
 import type { useWfrpDraftPicks } from './useWfrpDraftPicks';
 import type { useWfrpSpecies } from './useWfrpSpecies';
@@ -18,7 +17,7 @@ type Draft = ReturnType<typeof useWfrpDraftPicks>;
 
 type Profile = ReturnType<typeof useWfrpSpecies>[number]['profile'] | undefined;
 
-export function buildCanonView({
+function buildCanonView({
     step,
     draft,
     profile,
@@ -58,7 +57,6 @@ export function buildCanonView({
             picked: draft.canon.talent,
             set: draft.canon.setTalent,
         },
-        trappings: canonCareer?.trappings ?? [],
         distribution: {
             keys: (canonCareer?.characteristics ?? []).filter(
                 (k): k is CharacteristicKey =>
@@ -75,126 +73,58 @@ export function buildCanonView({
     };
 }
 
-export function buildCareerView<All>({
-    draft,
-    profile,
-    roll,
-    all,
-}: {
-    draft: Draft;
-    profile: Profile;
-    roll: () => void;
-    all: All;
-}) {
-    return {
-        mode: draft.career.mode,
-        setMode: draft.career.setMode,
-        rolls: draft.career.rolls,
-        roll,
-        careerId: draft.career.id,
-        pick: draft.career.setId,
-        table: profile?.careerTable ?? [],
-        all,
-    };
-}
-
-export function buildStatsView({
-    draft,
-    roll,
-    budget,
-    canonMode,
-}: {
-    draft: Draft;
-    roll: () => void;
-    budget: number;
-    canonMode: boolean;
-}) {
-    return {
-        mode: draft.stats.mode,
-        setMode: draft.stats.setMode,
-        rolls: draft.stats.rolls,
-        roll,
-        arranged: draft.stats.arranged,
-        swap: draft.stats.swap,
-        points: draft.stats.points,
-        setPoint: draft.stats.setPoint,
-        budget,
-        freeMax: canonMode ? CANON_FREE_POINT_MAX : FREE_POINT_MAX,
-    };
-}
-
-export function stepValidity({
-    draft,
-    profile,
-    preview,
-    canonMode,
-    talentCount,
-    errorsFor,
-    identityOnly,
-    identityValid,
-    ownerOk,
-}: {
-    draft: Draft;
-    profile: Profile;
-    preview: { ok: boolean } | undefined | null;
-    canonMode: boolean;
-    talentCount: number;
-    errorsFor: (id: WfrpDraftStepId) => unknown[];
-    identityOnly: boolean;
-    identityValid: boolean;
-    ownerOk: boolean;
-}): Record<WfrpDraftStepId, boolean> {
-    return {
-        species: !!profile && (!canonMode || errorsFor('species').length === 0),
-        career:
-            !!draft.career.id &&
-            errorsFor('career').length === 0 &&
-            careerPickValid(
-                draft.career.mode,
-                draft.career.id,
-                draft.career.rolls
-            ),
-        stats: !!preview && errorsFor('stats').length === 0,
-        talents:
-            !!preview &&
-            errorsFor('talents').length === 0 &&
-            draft.talents.rolled.length === talentCount,
-        story: true,
-        identity:
-            identityValid &&
-            (identityOnly || (!!preview && preview.ok)) &&
-            ownerOk,
-    };
-}
-
-export function buildDraftSections(m: WfrpDraftModel, loading: boolean) {
+export function buildDraftSections(m: WfrpDraftModel) {
     const { draft, profile, reveal, rolls, catalog } = m;
 
+    const held = [
+        ...(profile?.talents ?? []),
+        ...draft.canon.speciesTalents,
+        // the mark must not give the roll away while the dice still spin
+        ...(reveal.rolling ? [] : draft.talents.rolled),
+    ];
+
     return {
+        load: m.load,
         species: {
             data: m.species,
             selected: draft.speciesId,
             select: draft.selectSpecies,
-            loading,
+            hasRolls:
+                draft.career.rolls.length > 0 ||
+                draft.stats.rolls.length > 0 ||
+                draft.talents.rolled.length > 0 ||
+                !!draft.career.id,
         },
-        career: buildCareerView({
-            draft,
-            profile,
+        career: {
+            mode: draft.career.mode,
+            setMode: draft.career.setMode,
+            rolls: draft.career.rolls,
             roll: rolls.careerRoll,
+            careerId: draft.career.id,
+            pick: draft.career.setId,
             all: catalog.careers.data ?? [],
-        }),
-        stats: buildStatsView({
-            draft,
+        },
+        stats: {
+            mode: draft.stats.mode,
+            setMode: draft.stats.setMode,
+            rolls: draft.stats.rolls,
             roll: rolls.statsRoll,
+            arranged: draft.stats.arranged,
+            swap: draft.stats.swap,
+            points: draft.stats.points,
+            setPoint: draft.stats.setPoint,
             budget: m.rules?.creation.freeBudget ?? 0,
-            canonMode: m.canonMode,
-        }),
+            freeMax: m.canonMode ? CANON_FREE_POINT_MAX : FREE_POINT_MAX,
+        },
         talents: {
             fixed: profile?.talents ?? [],
             count: m.talentCount,
             rolled: draft.talents.rolled,
             roll: rolls.talentsRoll,
             names: catalog.featName,
+            /** The species and the dice already give it at the highest rank */
+            isFull: (id: string) =>
+                held.filter((h) => h === id).length >= catalog.featMaxRank(id),
         },
         canon: m.canonMode
             ? buildCanonView({
@@ -213,8 +143,6 @@ export function buildDraftSections(m: WfrpDraftModel, loading: boolean) {
                 ? (reveal.display[key] ?? final)
                 : final,
         preview: m.preview,
-        stepErrors: m.stepErrors,
-        story: m.story,
         reveal,
     };
 }

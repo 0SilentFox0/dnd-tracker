@@ -1,8 +1,15 @@
 // @vitest-environment happy-dom
-import { cleanup, render, screen, within } from '@testing-library/react';
+import {
+    cleanup,
+    fireEvent,
+    render,
+    screen,
+    within,
+} from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { CharacterBasicInfo } from '@/components/characters/basic/CharacterBasicInfo';
+import { CampaignRole } from '@/lib/constants/campaigns';
 import { CharacterType } from '@/lib/constants/characters';
 import type { CharacterFormBindings } from '@/lib/utils/characters/form/bindings';
 
@@ -57,6 +64,30 @@ describe('CharacterBasicInfo', () => {
                 'subrace',
             ].sort()
         );
+    });
+
+    it('offers the players first and the marked DM last as the owner', () => {
+        const { container } = render(
+            <CharacterBasicInfo
+                basicInfo={bindings}
+                campaignMembers={[
+                    { id: 'gm', displayName: 'Olha', role: CampaignRole.DM },
+                    {
+                        id: 'u1',
+                        displayName: 'Anna',
+                        role: CampaignRole.PLAYER,
+                    },
+                ]}
+            />
+        );
+
+        fireEvent.keyDown(container.querySelector('#controlledBy')!, {
+            key: 'ArrowDown',
+        });
+
+        expect(
+            screen.getAllByRole('option').map((o) => o.textContent)
+        ).toEqual(['Anna', 'Olha · DM']);
     });
 
     it('omits the class field with hide.class', () => {

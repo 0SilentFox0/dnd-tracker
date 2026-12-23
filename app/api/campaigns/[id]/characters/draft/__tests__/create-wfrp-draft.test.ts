@@ -6,6 +6,7 @@ import { resolveAvatarForPersistence } from '@/lib/supabase/avatar-storage';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 
+vi.unmock('@/lib/i18n/translator');
 vi.mock('@/lib/utils/api/api-auth', () => ({ requireCampaignAccess: vi.fn() }));
 vi.mock('@/lib/supabase/avatar-storage', () => ({
     resolveAvatarForPersistence: vi.fn(async (a: string | undefined) => ({
@@ -27,6 +28,7 @@ vi.mock('@/lib/db', () => {
         },
         characterInventory: { create: vi.fn() },
         user: { findUnique: vi.fn() },
+        campaign: { findUnique: vi.fn() },
         campaignMember: { findFirst: vi.fn() },
         race: { findFirst: vi.fn() },
         career: { findMany: vi.fn() },

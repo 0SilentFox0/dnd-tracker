@@ -59,6 +59,5 @@
     "systems/skilltrees/ui/progression/OfferList.tsx": 2,
     "systems/skilltrees/ui/progression/ProgressionManageActions.tsx": 2,
     "systems/skilltrees/ui/progression/SlotButton.tsx": 2,
-    "systems/wfrp/ui/battle/DispelPanel.tsx": 1,
-    "systems/wfrp/ui/creation/OptionCard.tsx": 1
+    "systems/wfrp/ui/battle/DispelPanel.tsx": 1
 }

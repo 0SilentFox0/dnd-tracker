@@ -54,7 +54,7 @@ export default async function PlayerDraftPage({
         );
     }
 
-    const { choices, scores } = await draftEditInitial(c, rules);
+    const { choices, classSkills, scores } = await draftEditInitial(c, rules);
 
     const archetype =
         HERO_ARCHETYPE_KEYS.find((k) => k === c.archetype) ?? 'warrior';
@@ -78,6 +78,7 @@ export default async function PlayerDraftPage({
               : 'rolled',
         ...scores,
         ...(choices && { choices }),
+        classSkills,
         primaryAbility:
             (c.primaryAbility as DraftInput['primaryAbility']) ?? undefined,
         goals: (
