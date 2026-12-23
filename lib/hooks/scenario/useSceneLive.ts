@@ -3,14 +3,13 @@
 import type { ScenarioPlay } from './useScenarioPlay';
 
 import { usePlayerAudio } from '@/lib/hooks/audio';
-import { scrollToRow } from '@/lib/utils/scenario/section-scroll';
 
 export function useNextRow(play: ScenarioPlay): () => void {
     return () => {
         if (!play.nextRow) return;
 
         play.showSlide(play.nextRow);
-        scrollToRow(play.nextRow.id);
+        play.locateRow(play.nextRow.id);
     };
 }
 

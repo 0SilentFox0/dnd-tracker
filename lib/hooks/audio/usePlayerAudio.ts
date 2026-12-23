@@ -7,6 +7,7 @@ import {
     useMemo,
     useState,
 } from 'react';
+import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 
 import type { AudioHost } from './host';
 import { type AudioControl, useAudioControl } from './useAudioControl';
@@ -38,6 +39,9 @@ export type YoutubeStatus = { needsTap: boolean; failed: boolean };
 
 export const AudioPlayerContext = createContext<PlayerAudioValue | null>(null);
 
+// the browser keeps allowing sound across client navigation; the query client lives as long as the tab
+const soundAllowed = new WeakSet<QueryClient>();
+
 export function usePlayerAudioValue(host: AudioHost): {
     value: PlayerAudioValue;
     audioRef: (el: HTMLAudioElement | null) => void;
@@ -50,8 +54,12 @@ export function usePlayerAudioValue(host: AudioHost): {
         readLibrary = isDM,
     } = host;
 
-    // browsers allow sound only after a gesture: one click per page open
-    const [unlocked, setUnlocked] = useState(false);
+    const queryClient = useQueryClient();
+
+    // browsers allow sound only after a gesture: one click per tab, again if playback is refused
+    const [unlocked, setUnlocked] = useState(() =>
+        soundAllowed.has(queryClient)
+    );
 
     const { audio, clockOffsetMs } = useAudioState({ host, unlocked });
 
@@ -68,7 +76,10 @@ export function usePlayerAudioValue(host: AudioHost): {
 
     const track = audio?.track ?? null;
 
-    const relock = useCallback(() => setUnlocked(false), []);
+    const relock = useCallback(() => {
+        soundAllowed.delete(queryClient);
+        setUnlocked(false);
+    }, [queryClient]);
 
     const media = useAudioElementSync({
         src: track?.kind === 'file' ? track.url : null,
@@ -84,8 +95,9 @@ export function usePlayerAudioValue(host: AudioHost): {
 
     const unlock = useCallback(() => {
         prime();
+        soundAllowed.add(queryClient);
         setUnlocked(true);
-    }, [prime]);
+    }, [prime, queryClient]);
 
     const dm = useMemo(
         () =>

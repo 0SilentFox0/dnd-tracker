@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import type { MentionNodeAttrs } from '@tiptap/extension-mention';
 
 import { HudButton } from '@/components/hud';
+import { useEscape } from '@/lib/hooks/common';
 import type { MentionOption } from '@/types/scenario';
 
 export type MentionListHandle = {
@@ -15,10 +16,12 @@ export function MentionList({
     items,
     command,
     ref,
+    onEscape,
 }: {
     items: MentionOption[];
     command: (attrs: MentionNodeAttrs) => void;
     ref?: Ref<MentionListHandle>;
+    onEscape?: (event: KeyboardEvent) => void;
 }) {
     const t = useTranslations('scenario');
 
@@ -32,6 +35,12 @@ export function MentionList({
             label: item.label,
             type: item.type,
         } as MentionNodeAttrs);
+
+    // window capture: a sheet's Escape handling marks the event handled before ProseMirror sees it
+    useEscape(!!onEscape, (e) => onEscape?.(e), {
+        capture: true,
+        preventDefault: false,
+    });
 
     useImperativeHandle(ref, () => ({
         onKeyDown: (event) => {

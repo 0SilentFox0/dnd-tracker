@@ -168,6 +168,7 @@ vi.mock('@/lib/hooks/scenario', async (importOriginal) => ({
     useScenarioPlay: () => ({
         nextRow: { id: 'r' },
         showSlide: mocks.showSlide,
+        locateRow: vi.fn(),
         control: { send: mocks.send, pending: false },
     }),
     useSceneNeighbours: () => ({}),

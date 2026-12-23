@@ -8,6 +8,7 @@ import '@/components/fx/fx.css';
 import { DiceStage, type DiceStageHandle } from '@/components/dice/DiceStage';
 import { HudButton } from '@/components/hud';
 import { useDiceStyle } from '@/lib/hooks/account';
+import { useEscape } from '@/lib/hooks/common';
 import {
     ROLLER_MAX_COUNT,
     ROLLER_SIDES,
@@ -66,6 +67,16 @@ export function DiceRoller({
         return () => document.removeEventListener('pointerdown', onDown, true);
     }, [open]);
 
+    // window capture runs before Radix layers, so one press closes the popover and not the sheet behind it
+    useEscape(
+        open,
+        (e) => {
+            e.stopPropagation();
+            setOpen(false);
+        },
+        { capture: true }
+    );
+
     const active = open || isRolling;
 
     useEffect(() => {
@@ -73,11 +84,7 @@ export function DiceRoller({
     }, [active, onActiveChange]);
 
     return (
-        <div
-            ref={root}
-            className="relative"
-            onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
-        >
+        <div ref={root} className="relative">
             <HudButton
                 type="button"
                 onClick={() => setOpen((v) => !v)}
@@ -152,7 +159,10 @@ export function DiceRoller({
                     >
                         {t('roll', { count, sides })}
                     </HudButton>
-                    <div aria-live="polite" className="min-h-12 text-center">
+                    <div
+                        aria-live="polite"
+                        className={result ? 'min-h-12 text-center' : 'sr-only'}
+                    >
                         {result && (
                             <>
                                 <div className="text-3xl font-bold text-hud-ink tabular-nums">

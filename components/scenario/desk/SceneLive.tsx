@@ -24,10 +24,11 @@ function SceneKeys({ play, playing }: Live) {
 
     const sound = useSharedSound();
 
-    useShowKeys(playing ? play.control : null, {
-        KeyN: nextRow,
-        KeyM: sound.toggle,
-    });
+    useShowKeys(
+        playing ? play.control : null,
+        { KeyN: nextRow },
+        { KeyM: sound.toggle }
+    );
 
     return null;
 }

@@ -184,7 +184,12 @@ function ScenarioPageBody({
     const playEnabled = isScene && !edit.base;
 
     // stays on while editing: show keys and sync must survive the editor
-    const play = useScenarioPlay(campaignId, page.content, isScene);
+    const play = useScenarioPlay(
+        campaignId,
+        page.content,
+        isScene,
+        collapse.expand
+    );
 
     const ai = useScenarioPageAi(campaignId, page, {
         enabled: aiEnabled,

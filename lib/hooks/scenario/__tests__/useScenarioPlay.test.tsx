@@ -303,3 +303,31 @@ describe('useScenarioPlay — наступний рядок і заглушка'
         });
     });
 });
+
+describe('useScenarioPlay locateRow', () => {
+    it('expands the section of the row before scrolling to it', async () => {
+        const reveal = vi.fn();
+
+        const row = document.body.appendChild(document.createElement('div'));
+
+        row.id = 'row-r2';
+        row.scrollIntoView = vi.fn();
+
+        const wrapper = ({ children }: { children: ReactNode }) => (
+            <QueryClientProvider client={new QueryClient()}>
+                {children}
+            </QueryClientProvider>
+        );
+
+        const { result } = renderHook(
+            () => useScenarioPlay('c', content, false, reveal),
+            { wrapper }
+        );
+
+        act(() => result.current.locateRow('r2'));
+
+        expect(reveal).toHaveBeenCalledWith('s1');
+        await waitFor(() => expect(row.scrollIntoView).toHaveBeenCalled());
+        row.remove();
+    });
+});

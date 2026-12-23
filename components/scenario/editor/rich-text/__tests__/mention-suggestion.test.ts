@@ -1,8 +1,16 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+const rendered = vi.hoisted(() => ({
+    props: {} as { onEscape?: (e: KeyboardEvent) => void },
+}));
+
 vi.mock('@tiptap/react', () => ({
     ReactRenderer: class {
+        constructor(_: unknown, options: { props: typeof rendered.props }) {
+            rendered.props = options.props;
+        }
+
         element = document.createElement('div');
 
         ref = null;
@@ -117,5 +125,36 @@ describe('mentionSuggestion render', () => {
             window.innerHeight - 150 - 6 - 160
         );
         height.mockRestore();
+    });
+});
+
+describe('mentionSuggestion Escape', () => {
+    it('closes the list and takes the key before the layers above', () => {
+        const dom = document.body.appendChild(document.createElement('div'));
+
+        const dispatch = vi.fn();
+
+        const tr = { setMeta: vi.fn(() => tr) };
+
+        const r = lifecycle();
+
+        r.onStart?.({
+            clientRect: () => ({ left: 0, top: 0, bottom: 0 }),
+            editor: { view: { dom, dispatch, state: { tr } } },
+            range: { from: 0, to: 1 },
+        } as never);
+
+        const event = {
+            target: dom,
+            preventDefault: vi.fn(),
+            stopPropagation: vi.fn(),
+        };
+
+        rendered.props.onEscape?.(event as never);
+
+        expect(event.preventDefault).toHaveBeenCalled();
+        expect(event.stopPropagation).toHaveBeenCalled();
+        expect(dispatch).toHaveBeenCalledOnce();
+        expect(document.body.children).toHaveLength(1);
     });
 });

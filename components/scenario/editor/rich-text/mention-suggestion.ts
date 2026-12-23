@@ -5,9 +5,10 @@ import type {
 } from '@tiptap/extension-mention';
 import { PluginKey } from '@tiptap/pm/state';
 import { ReactRenderer } from '@tiptap/react';
-import type {
-    SuggestionKeyDownProps,
-    SuggestionProps,
+import {
+    exitSuggestion,
+    type SuggestionKeyDownProps,
+    type SuggestionProps,
 } from '@tiptap/suggestion';
 
 import { MentionList, type MentionListHandle } from './MentionList';
@@ -88,12 +89,26 @@ export function mentionSuggestion(
                 renderer = null;
             };
 
+            const escape =
+                ({ editor }: Props) =>
+                (event: KeyboardEvent) => {
+                    if (!editor.view.dom?.contains(event.target as Node)) return;
+
+                    event.preventDefault();
+                    event.stopPropagation();
+                    close();
+                    exitSuggestion(editor.view, MENTION_SUGGESTION_KEY);
+                };
+
             return {
                 onStart: (props) => {
                     const created = new ReactRenderer<
                         MentionListHandle,
                         ComponentProps<typeof MentionList>
-                    >(MentionList, { props, editor: props.editor });
+                    >(MentionList, {
+                        props: { ...props, onEscape: escape(props) },
+                        editor: props.editor,
+                    });
 
                     renderer = created;
                     document.body.appendChild(created.element);

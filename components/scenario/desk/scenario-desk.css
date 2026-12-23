@@ -275,8 +275,11 @@ a.sd-scene:hover { border-color: var(--sd-line); background: var(--sd-gold-tint)
 .scenario-book .row > *, .scenario-book .notes, .scenario-book .sb-sec-edit > *, .scenario-book .sb-sec-edit { min-width: 0; }
 .scenario-book .sb-sec-edit { max-width: 100%; }
 .sd-center .legend { flex-wrap: wrap; max-width: 100%; }
-@container desk (max-width: 1040px) {
-  .scenario-book.is-editing .row { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+/* story/notes split follows the column width, not the viewport */
+.sd-center section:has(.row) { container: sd-story / inline-size; }
+.scenario-book .sd-center .row { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@container sd-story (min-width: 820px) {
+  .scenario-book:not(.hide-notes) .sd-center .row { grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; }
 }
 
 /* .scenario-book main (auto margins, 1180px cap) must not turn the grid item into fit-content */
@@ -306,10 +309,10 @@ html:has(.scenario-book) { scroll-padding-top: 0; }
 .sd-sess[data-off] { color: var(--sd-muted); }
 .sd-sess[data-off]::before { background: var(--sd-muted); box-shadow: none; }
 .sd-qa2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; padding: 8px 14px 4px; }
-.sd-qa2 .sd-qa { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; height: 38px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--sd-line); background: color-mix(in srgb, var(--sd-ink) 2%, transparent); color: var(--sd-text); font-size: 13px; white-space: nowrap; }
+.sd-qa2 .sd-qa { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; min-height: 38px; height: auto; padding: 2px 10px; border-radius: 9px; border: 1px solid var(--sd-line); background: color-mix(in srgb, var(--sd-ink) 2%, transparent); color: var(--sd-text); font-size: 13px; line-height: 1.2; text-align: left; }
 .sd-qa2 .sd-qa:hover:not(:disabled) { border-color: var(--sd-gold); color: var(--sd-ink); }
 .sd-qa2 .sd-qa svg { flex: none; color: var(--sd-gold); }
-.sd-qa2 .sd-qa > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.sd-qa2 .sd-qa > span, .sd-ctx .sd-pane[data-pane="battle"] .sd-cph > span:first-of-type { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; min-width: 0; overflow: hidden; white-space: normal; overflow-wrap: anywhere; }
 .sd-qa kbd { margin-left: auto; font: 600 11px var(--font-scenario-sans), system-ui, sans-serif; color: var(--sd-muted); }
 .sd-qa-roll { grid-column: 1 / -1; position: relative; z-index: 2; min-width: 0; }
 
@@ -325,8 +328,13 @@ html:has(.scenario-book) { scroll-padding-top: 0; }
 .sd-bigslide[data-curtain] { border-style: dashed; }
 .sd-bigslide .sd-bigslide-img { width: 100%; height: 100%; object-fit: cover; }
 .sd-bigslide-label { position: absolute; inset: auto 0 0; padding: 4px 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--sd-glass); color: #f4e9d5; }
-.sd-transport { display: flex; align-items: center; justify-content: space-between; gap: 4px; color: var(--sd-ink); }
-.sd-strip ol { max-height: 232px; overflow-y: auto; }
+.sd-count { color: var(--sd-muted); font-variant-numeric: tabular-nums; }
+.sd-transport { display: flex; align-items: center; justify-content: center; gap: 4px; color: var(--sd-ink); }
+/* five columns while a thumbnail stays at least 48px wide */
+.sd-strip ol { max-height: 232px; overflow-y: auto; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(max(48px, calc((100% - 24px) / 5)), 1fr)); }
+.sd-strip ol > li > button { padding: 2px; }
+/* stay clear of the floating join-call pill */
+.scenario-book .sd-zone-context { max-height: calc(var(--sd-zone-h) - var(--call-dock-h, 0px)); }
 .sd-add { display: inline-grid; place-items: center; align-self: flex-end; width: 36px; height: 36px; border: 1px solid var(--sd-line-hi); border-radius: 9px; color: var(--sd-gold); }
 .sd-add:hover { border-color: var(--sd-gold); color: var(--sd-gold-hi); }
 .sd-sound, .sd-cact { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 0 12px; border: 1px solid var(--sd-line); border-radius: 9px; background: transparent; color: var(--sd-text); font-size: 13px; }

@@ -62,6 +62,7 @@ const playStub = () =>
     ({
         nextRow: row,
         showSlide: vi.fn(),
+        locateRow: vi.fn(),
         control: { send: vi.fn(async () => true), pending: false },
     }) as unknown as ScenarioPlay;
 
@@ -69,15 +70,6 @@ const press = (code: string, key = code) =>
     window.dispatchEvent(
         new KeyboardEvent('keydown', { code, key, cancelable: true })
     );
-
-const addRow = () => {
-    const el = document.body.appendChild(document.createElement('div'));
-
-    el.id = `row-${row.id}`;
-    el.scrollIntoView = vi.fn();
-
-    return el;
-};
 
 const live = (play: ScenarioPlay, playing = true, extra?: React.ReactNode) => (
     <SceneLive campaignId="c" play={play} playing={playing} library={false}>
@@ -89,13 +81,11 @@ describe('SceneLive', () => {
     it('N shows the next row slide and scrolls to it', () => {
         const play = playStub();
 
-        const el = addRow();
-
         render(live(play));
         press('KeyN');
 
         expect(play.showSlide).toHaveBeenCalledWith(row);
-        expect(el.scrollIntoView).toHaveBeenCalled();
+        expect(play.locateRow).toHaveBeenCalledWith(row.id);
     });
 
     it('M pauses playing music and resumes a paused one', () => {

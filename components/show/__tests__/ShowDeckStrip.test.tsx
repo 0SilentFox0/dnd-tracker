@@ -102,3 +102,39 @@ describe('ShowDeckStrip hidden slides', () => {
         });
     });
 });
+
+describe('ShowDeckStrip contained scroll', () => {
+    it('scrolls only the list, never the ancestors', () => {
+        const scrollIntoView = vi.fn();
+
+        HTMLElement.prototype.scrollIntoView = scrollIntoView;
+
+        const rect = vi
+            .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+            .mockImplementation(function (this: HTMLElement) {
+                const top = this.tagName === 'LI' ? 300 : 0;
+
+                return { top, bottom: top + 100 } as DOMRect;
+            });
+
+        render(
+            <ShowDeckStrip
+                campaignId="c1"
+                show={
+                    {
+                        deckId: 'd1',
+                        slide: { id: 'slide-0002' },
+                    } as never
+                }
+                control={{ send: vi.fn() } as unknown as ShowControl}
+                orientation="grid"
+                contained
+            />
+        );
+
+        expect(screen.getByRole('list').scrollTop).toBe(300);
+        expect(scrollIntoView).not.toHaveBeenCalled();
+        rect.mockRestore();
+        delete (HTMLElement.prototype as Partial<HTMLElement>).scrollIntoView;
+    });
+});

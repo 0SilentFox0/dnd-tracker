@@ -37,7 +37,12 @@ export const scrollToSection = (id: string) =>
         })
     );
 
+// two frames: a collapsed section has to be expanded and laid out first
 export const scrollToRow = (rowId: string) =>
-    document
-        .getElementById(`row-${rowId}`)
-        ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    requestAnimationFrame(() =>
+        requestAnimationFrame(() =>
+            document
+                .getElementById(`row-${rowId}`)
+                ?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
+        )
+    );

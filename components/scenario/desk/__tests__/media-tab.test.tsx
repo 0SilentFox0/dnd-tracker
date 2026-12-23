@@ -19,11 +19,14 @@ const mocks = vi.hoisted(() => ({
     decks: [] as { id: string; scenarioPageId: string | null }[],
     sound: { on: false, disabled: false, toggle: vi.fn() },
     nextRow: vi.fn(),
-    scroll: vi.fn(),
+    locate: vi.fn(),
 }));
 
 vi.mock('@/lib/hooks/show', () => ({
     useDecks: () => ({ data: mocks.decks }),
+    useDeck: (_: string, id: string | null) => ({
+        data: id ? { slides: [{ id: 'a' }, { id: 's' }] } : undefined,
+    }),
 }));
 vi.mock('@/lib/hooks/scenario', () => ({
     useNextRow: () => mocks.nextRow,
@@ -31,9 +34,6 @@ vi.mock('@/lib/hooks/scenario', () => ({
 }));
 vi.mock('@/lib/hooks/world', () => ({
     useWorldMaps: () => ({ data: [{ id: 'm1', name: 'Болото' }] }),
-}));
-vi.mock('@/lib/utils/scenario/section-scroll', () => ({
-    scrollToRow: mocks.scroll,
 }));
 vi.mock('@/components/audio/AudioDock', () => ({
     AudioDock: ({ placement, video }: { placement: string; video: boolean }) => (
@@ -81,6 +81,7 @@ const tab = (play: Partial<ScenarioPlay> = {}) =>
                         currentRow: null,
                         nextRow: null,
                         pending: false,
+                        locateRow: mocks.locate,
                         ...play,
                     } as unknown as ScenarioPlay
                 }
@@ -152,7 +153,8 @@ describe('MediaTab', () => {
         });
 
         fireEvent.click(screen.getByTitle('До рядка зі слайдом'));
-        expect(mocks.scroll).toHaveBeenCalledWith('r1');
+        expect(mocks.locate).toHaveBeenCalledWith('r1');
+        expect(screen.getByText('2 / 2')).toBeTruthy();
     });
 
     it('names the world map when it is on screen', () => {

@@ -23,9 +23,8 @@ import { ShowDeckStrip } from '@/components/show/stage/ShowDeckStrip';
 import { ShowTransport } from '@/components/show/stage/ShowTransport';
 import { SoundboardPanel } from '@/components/soundboard/SoundboardPanel';
 import { type ScenarioPlay, useNextRow, useSharedSound } from '@/lib/hooks/scenario';
-import { useDecks } from '@/lib/hooks/show';
+import { useDeck, useDecks } from '@/lib/hooks/show';
 import { useWorldMaps } from '@/lib/hooks/world';
-import { scrollToRow } from '@/lib/utils/scenario/section-scroll';
 import { showsCover, visibleSlide } from '@/lib/utils/show/player-view';
 
 function MapName({ campaignId, mapId }: { campaignId: string; mapId: string }) {
@@ -109,7 +108,7 @@ function OnScreen({
             data-curtain={(cover && !!show?.deckId) || undefined}
             disabled={!current}
             title={current ? tp('locate') : undefined}
-            onClick={() => current && scrollToRow(current.id)}
+            onClick={() => current && play.locateRow(current.id)}
         >
             {body}
         </HudButton>
@@ -130,6 +129,12 @@ export function MediaTab({ campaignId, page, play }: SceneTabProps) {
     const deckId =
         show?.deckId ?? decks?.find((d) => d.scenarioPageId === page.id)?.id;
 
+    const { data: deck } = useDeck(campaignId, deckId ?? null, {
+        refetchOnMount: false,
+    });
+
+    const at = deck?.slides.findIndex((s) => s.id === show?.slide?.id) ?? -1;
+
     const nextRow = useNextRow(play);
 
     const sound = useSharedSound();
@@ -140,6 +145,11 @@ export function MediaTab({ campaignId, page, play }: SceneTabProps) {
                 <h3 className="sd-cph">
                     <ImageIcon className="size-4" aria-hidden />
                     <span>{t('panel.slides')}</span>
+                    {at >= 0 && (
+                        <span className="sd-cph-r sd-count">
+                            {at + 1} / {deck?.slides.length}
+                        </span>
+                    )}
                 </h3>
                 <div className="sd-cbody">
                     <OnScreen campaignId={campaignId} play={play} />
@@ -168,6 +178,7 @@ export function MediaTab({ campaignId, page, play }: SceneTabProps) {
                             control={play.control}
                             sceneId={page.id}
                             orientation="grid"
+                            contained
                         />
                     </div>
                     <Link

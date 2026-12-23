@@ -126,12 +126,15 @@ export function ShowDeckStrip({
     control,
     sceneId,
     orientation = 'row',
+    contained = false,
 }: {
     campaignId: string;
     show: ShowState | null;
     control: ShowControl;
     sceneId?: string;
     orientation?: 'row' | 'grid';
+    // keep the current slide in view by scrolling the list only, never its ancestors
+    contained?: boolean;
 }) {
     const t = useTranslations('show');
 
@@ -150,11 +153,28 @@ export function ShowDeckStrip({
     const grid = orientation === 'grid';
 
     useEffect(() => {
-        currentRef.current?.scrollIntoView?.({
-            inline: grid ? 'nearest' : 'center',
-            block: 'nearest',
-        });
-    }, [currentId, deck, grid]);
+        const item = currentRef.current;
+
+        const list = item?.parentElement;
+
+        if (!item || !list) return;
+
+        if (!contained) {
+            item.scrollIntoView?.({
+                inline: grid ? 'nearest' : 'center',
+                block: 'nearest',
+            });
+
+            return;
+        }
+
+        const a = item.getBoundingClientRect();
+
+        const b = list.getBoundingClientRect();
+
+        if (a.top < b.top) list.scrollTop -= b.top - a.top;
+        else if (a.bottom > b.bottom) list.scrollTop += a.bottom - b.bottom;
+    }, [currentId, deck, grid, contained]);
 
     const cover = show?.cover;
 

@@ -165,3 +165,53 @@ describe('useShowKeys and focused widgets', () => {
         expect(onNextRow).not.toHaveBeenCalled();
     });
 });
+
+describe('useShowKeys queued keys', () => {
+    const settle = async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+    };
+
+    it('runs a queued key after the show command in flight', async () => {
+        let finish!: (ok: boolean) => void;
+
+        const send = vi.fn(() => new Promise<boolean>((r) => (finish = r)));
+
+        const sound = vi.fn();
+
+        const next = vi.fn();
+
+        renderHook(() =>
+            useShowKeys({ send, pending: false }, { KeyN: next }, { KeyM: sound })
+        );
+
+        press({ key: 'b', code: 'KeyB' });
+        press({ key: 'm', code: 'KeyM' });
+        press({ key: 'n', code: 'KeyN' });
+        expect(sound).not.toHaveBeenCalled();
+
+        finish(true);
+        await settle();
+
+        expect(sound).toHaveBeenCalledOnce();
+        expect(next).not.toHaveBeenCalled();
+    });
+
+    it('waits for a command sent by a button too', () => {
+        const sound = vi.fn();
+
+        const send = vi.fn(async () => true);
+
+        const view = renderHook(
+            ({ pending }) =>
+                useShowKeys({ send, pending }, {}, { KeyM: sound }),
+            { initialProps: { pending: true } }
+        );
+
+        press({ key: 'm', code: 'KeyM' });
+        expect(sound).not.toHaveBeenCalled();
+
+        view.rerender({ pending: false });
+        expect(sound).toHaveBeenCalledOnce();
+    });
+});

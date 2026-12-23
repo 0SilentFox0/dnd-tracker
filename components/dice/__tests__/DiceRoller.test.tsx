@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { DiceRoller } from '../DiceRoller';
 
+import { SideSheet } from '@/components/ui/side-sheet';
 import { shortcutBlocked } from '@/lib/hooks/common/shortcut-guard';
 
 vi.mock('@/components/dice/DiceStage', () => ({ DiceStage: () => null }));
@@ -39,5 +40,32 @@ describe('DiceRoller popover', () => {
 
         fireEvent.pointerDown(document.body);
         expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    it('takes the first Escape and leaves the sheet behind it open', () => {
+        const onOpenChange = vi.fn();
+
+        render(
+            <SideSheet open onOpenChange={onOpenChange} title="p" workbench>
+                <DiceRoller />
+            </SideSheet>
+        );
+        fireEvent.click(
+            screen.getByRole('button', { name: 'common.dice.open' })
+        );
+
+        const escape = () =>
+            fireEvent.keyDown(screen.getByRole('button', { name: 'd6' }), {
+                key: 'Escape',
+            });
+
+        escape();
+        expect(
+            screen.queryByRole('dialog', { name: 'common.dice.dialog' })
+        ).toBeNull();
+        expect(onOpenChange).not.toHaveBeenCalled();
+
+        fireEvent.keyDown(document.body, { key: 'Escape' });
+        expect(onOpenChange).toHaveBeenCalledWith(false);
     });
 });

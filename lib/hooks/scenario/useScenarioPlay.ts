@@ -26,6 +26,7 @@ import {
     rowSlideState,
     sectionTrackToPlay,
 } from '@/lib/utils/scenario/play';
+import { scrollToRow } from '@/lib/utils/scenario/section-scroll';
 import type {
     ScenarioContent,
     ScenarioMarkerRef,
@@ -40,6 +41,8 @@ export interface ScenarioPlay {
     playSectionTrack(section: ScenarioSection): void;
     currentRow: ScenarioRow | null;
     nextRow: ScenarioRow | null;
+    // expands the row's section, then scrolls to it
+    locateRow(rowId: string): void;
     showMarker(ref: ScenarioMarkerRef): void;
     runBattle(row: ScenarioRow): void;
     pending: boolean;
@@ -51,7 +54,8 @@ export interface ScenarioPlay {
 export function useScenarioPlay(
     campaignId: string,
     content: ScenarioContent,
-    enabled = true
+    enabled = true,
+    revealSection?: (sectionId: string) => void
 ): ScenarioPlay {
     const notify = useNotify();
 
@@ -154,6 +158,15 @@ export function useScenarioPlay(
         },
         currentRow: currentSlideRow(content, lookup),
         nextRow: nextSlideRow(content, lookup),
+        locateRow: (rowId) => {
+            const section = content.sections.find((s) =>
+                s.rows.some((r) => r.id === rowId)
+            );
+
+            if (section) revealSection?.(section.id);
+
+            scrollToRow(rowId);
+        },
         runBattle: (row) => {
             if (row.battleId) battleRun.launch(row.battleId);
         },
