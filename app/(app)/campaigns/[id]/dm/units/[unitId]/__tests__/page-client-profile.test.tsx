@@ -13,6 +13,7 @@ import { UnitPageClient } from '../page-client';
 
 import '@/lib/test/install-systems';
 import { ApiError } from '@/lib/api/client';
+import { ConfirmContext } from '@/lib/hooks/common/confirm-context';
 import { unitKeys } from '@/lib/hooks/units/keys';
 import type { UnitProfileResponse } from '@/types/unit-profile';
 import type { Unit } from '@/types/units';
@@ -85,7 +86,9 @@ function renderPage(profile?: UnitProfileResponse) {
 
     return render(
         <QueryClientProvider client={client}>
-            <UnitPageClient campaignId="c1" unitId="u1" />
+            <ConfirmContext.Provider value={async () => false}>
+                <UnitPageClient campaignId="c1" unitId="u1" />
+            </ConfirmContext.Provider>
         </QueryClientProvider>
     );
 }

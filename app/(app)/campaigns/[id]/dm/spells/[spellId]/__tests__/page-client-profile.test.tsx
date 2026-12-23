@@ -13,6 +13,7 @@ import { SpellPageClient } from '../page-client';
 
 import '@/lib/test/install-systems';
 import { ApiError } from '@/lib/api/client';
+import { ConfirmContext } from '@/lib/hooks/common/confirm-context';
 import { spellKeys } from '@/lib/hooks/spells/keys';
 import type { SpellProfileResponse } from '@/types/spell-profile';
 import type { Spell } from '@/types/spells';
@@ -75,7 +76,9 @@ function renderPage(profile?: SpellProfileResponse) {
 
     return render(
         <QueryClientProvider client={client}>
-            <SpellPageClient campaignId="c1" spellId="s1" />
+            <ConfirmContext.Provider value={async () => false}>
+                <SpellPageClient campaignId="c1" spellId="s1" />
+            </ConfirmContext.Provider>
         </QueryClientProvider>
     );
 }

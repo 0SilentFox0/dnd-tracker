@@ -19,9 +19,11 @@ import * as ai from '@/lib/api/ai';
 import * as api from '@/lib/api/assistant';
 import * as scenarioApi from '@/lib/api/scenario';
 import { battleKeys } from '@/lib/hooks/battles/keys';
+import { ConfirmContext } from '@/lib/hooks/common/confirm-context';
 import { scenarioKeys } from '@/lib/hooks/scenario/keys';
 import { useScenarioDraft } from '@/lib/hooks/scenario/useScenarioDraft';
 import { showKeys } from '@/lib/hooks/show/keys';
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@/lib/api/assistant', () => ({
     getAssistantIntents: vi.fn(async () => ({ items: [], nextCursor: null })),
     getAssistantIntent: vi.fn(async () => ({
@@ -58,7 +60,11 @@ function setup() {
     });
 
     const wrapper = ({ children }: { children: ReactNode }) => (
-        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+        <QueryClientProvider client={client}>
+            <ConfirmContext.Provider value={async () => false}>
+                {children}
+            </ConfirmContext.Provider>
+        </QueryClientProvider>
     );
 
     return { client, wrapper };
