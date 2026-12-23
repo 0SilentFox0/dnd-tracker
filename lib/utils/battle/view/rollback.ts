@@ -1,25 +1,28 @@
-import {
-    BATTLE_SNAPSHOTS_KEPT_AFTER_COMPLETE,
-    BattleStatus,
-} from '@/lib/constants/battle';
+import { battleSnapshotsKept } from '@/lib/constants/battle';
 import type { BattleScene } from '@/types/api';
 import type { BattleAction } from '@/types/battle-actions';
 
+const MAP_UPDATED = 'battleLog.dm.mapUpdated';
+
+const isMapUpdate = (entry: BattleAction) =>
+    !!entry.log?.some((line) => typeof line !== 'string' && line.message === MAP_UPDATED);
+
+/** An action stores one state for all its lines, so counting lines (cancelled ones took a place too) never offers a dropped state. */
 export function canRollbackEntry(
-    battle: Pick<BattleScene, 'status' | 'battleLog'>,
+    battle: Pick<BattleScene, 'status' | 'battleLog' | 'mapRef'>,
     entry: BattleAction
 ): boolean {
     if (entry.isCancelled) return false;
 
-    if (battle.status !== BattleStatus.COMPLETED) return true;
+    const log = battle.battleLog ?? [];
 
-    const active = (battle.battleLog ?? [])
-        .filter((e) => !e.isCancelled)
-        .map((e) => e.actionIndex)
-        .sort((a, b) => b - a);
+    const newest = Math.max(entry.actionIndex, ...log.map((e) => e.actionIndex));
 
-    const oldestKept =
-        active[BATTLE_SNAPSHOTS_KEPT_AFTER_COMPLETE - 1] ?? -Infinity;
+    if (newest - entry.actionIndex >= battleSnapshotsKept(battle.status))
+        return false;
 
-    return entry.actionIndex >= oldestKept;
+    return !(
+        battle.mapRef &&
+        log.some((e) => e.actionIndex >= entry.actionIndex && isMapUpdate(e))
+    );
 }

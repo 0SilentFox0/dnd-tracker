@@ -131,8 +131,15 @@ export const BATTLE_LOG_PAGE_SIZE = 50;
 
 export const BATTLE_LOG_PAGE_MAX = 100;
 
-// rollback is allowed for a finished battle too, so snapshots stay, but not all of them
+// how many actions back a rollback can reach: each needs the stored state from before it
+export const BATTLE_SNAPSHOTS_KEPT_WHILE_RUNNING = 100;
+
 export const BATTLE_SNAPSHOTS_KEPT_AFTER_COMPLETE = 20;
+
+export const battleSnapshotsKept = (status: BattleStatus): number =>
+    status === BattleStatus.COMPLETED
+        ? BATTLE_SNAPSHOTS_KEPT_AFTER_COMPLETE
+        : BATTLE_SNAPSHOTS_KEPT_WHILE_RUNNING;
 
 /** Writes the rendered log into `resultText` so a rollback to pre-`log` code still shows text; see STATUS. */
 export const BATTLE_LOG_TEXT_FALLBACK = true;

@@ -1,23 +1,21 @@
 import { Prisma } from '@prisma/client';
 
-import { BATTLE_SNAPSHOTS_KEPT_AFTER_COMPLETE } from '@/lib/constants/battle';
 import type { SnapshotState } from '@/lib/utils/battle/store/snapshot-state';
 import type { TerrainCell } from '@/types/battle-grid';
 
 type RawTx = Pick<Prisma.TransactionClient, '$executeRaw'>;
 
-/** Adds the row and drops the ones past the rollback depth in one statement: the DELETE does not see the row being added, hence one less to keep. */
+/** Adds the row and leaves `kept` of them in one statement: the DELETE does not see the row being added, hence one less to keep. */
 export const writeSnapshot = (
     tx: RawTx,
     battleId: string,
-    seq: number,
-    state: SnapshotState
+    { seq, state, kept }: { seq: number; state: SnapshotState; kept: number }
 ) => tx.$executeRaw`
     WITH pruned AS (
       DELETE FROM battle_snapshots
       WHERE "battleId" = ${battleId} AND seq < (
         SELECT seq FROM battle_snapshots WHERE "battleId" = ${battleId}
-        ORDER BY seq DESC OFFSET ${BATTLE_SNAPSHOTS_KEPT_AFTER_COMPLETE - 2} LIMIT 1
+        ORDER BY seq DESC OFFSET ${kept - 2} LIMIT 1
       )
     )
     INSERT INTO battle_snapshots ("battleId", seq, state)

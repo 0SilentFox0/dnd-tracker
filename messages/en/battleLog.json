@@ -398,7 +398,7 @@
     "mapNotLinked": "The battle is not linked to a library map",
     "mapUpdateCollision": "The new map version blocks cells occupied by: {names}",
     "rollbackAcrossMapUpdate": "This action cannot be rolled back: the battle map was updated after it",
-    "rollbackLimit": "This action can no longer be rolled back: only the last {count} states are kept after the battle ends",
+    "rollbackLimit": "This action can no longer be rolled back: the oldest states of a long battle are dropped, and after it ends only the last {count} are kept",
     "casterMissing": "The caster is not in the battle",
     "spellForbidden": "Only the DM or the controller of the current turn can cast spells",
     "casterInactive": "The caster is unconscious or dead",

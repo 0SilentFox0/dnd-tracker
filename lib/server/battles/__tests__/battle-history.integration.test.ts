@@ -4,11 +4,14 @@ import { battleCalls } from './support/battle-calls';
 import { battleWorld, worldTerrain } from './support/battle-world';
 
 import {
-    BATTLE_SNAPSHOTS_KEPT_AFTER_COMPLETE as KEPT,
+    BATTLE_SNAPSHOTS_KEPT_AFTER_COMPLETE as COMPLETED,
+    BATTLE_SNAPSHOTS_KEPT_WHILE_RUNNING as RUNNING,
     BattleStatus,
 } from '@/lib/constants/battle';
 import { prisma } from '@/lib/db';
 import { isLocalDevDatabaseEnv } from '@/lib/server/test-support/local-db';
+import { loadAllEvents } from '@/lib/utils/battle/store/history';
+import { canRollbackEntry } from '@/lib/utils/battle/view/rollback';
 
 const world = battleWorld('history');
 
@@ -28,8 +31,6 @@ const goblinHp = async () =>
 
 const terrain = async () => (await world.current()).meta.map?.terrain;
 
-const lastSeq = async () => (await world.current()).scene.eventSeq;
-
 const rollback = (actionIndex: number) => run('rollback', { actionIndex });
 
 const paint = (cell: string) =>
@@ -48,64 +49,74 @@ describe.skipIf(!isLocalDevDatabaseEnv())('battle history', () => {
     });
 
     describe('depth', () => {
-        it('a running battle keeps the last states only, and the oldest of them can be returned to', async () => {
+        /** Log lines on which the DM sees the rollback button, oldest first */
+        const offered = async () => {
+            const { status } = (await world.current()).scene;
+
+            const battleLog = await loadAllEvents(prisma, ids.battle);
+
+            return battleLog
+                .filter((e) => canRollbackEntry({ status, battleLog }, e))
+                .map((e) => e.actionIndex);
+        };
+
+        it('a running battle: the oldest kept state can be returned to, older ones are neither kept nor offered', async () => {
             await attack();
 
             const hurt = await goblinHp();
 
             await run('next-turn');
-            await misses(KEPT + 4);
+            await misses(RUNNING + 4);
 
             const kept = await rows();
 
-            expect(kept).toHaveLength(KEPT);
-            expect(kept.at(-1)?.seq).toBeLessThanOrEqual(await lastSeq());
+            expect(kept).toHaveLength(RUNNING);
+            expect((await offered())[0]).toBeGreaterThanOrEqual(kept[0].seq);
 
             const tooOld = await send('rollback', { actionIndex: 1 });
 
             expect(tooOld.status).toBe(422);
-            expect(await rows()).toHaveLength(KEPT);
+            expect(await rows()).toHaveLength(RUNNING);
 
-            await rollback(kept[0].seq);
-
-            expect(await rows()).toEqual([]);
-            expect(await goblinHp()).toBe(hurt);
-        });
-
-        it('undo still takes back the last action at the full depth, and the freed place is used again', async () => {
-            await misses(KEPT + 2);
-
-            const before = await world.current();
+            const { scene: before } = await world.current();
 
             await misses(1);
             await rollback((await rows()).at(-1)?.seq ?? 0);
-
-            const after = await world.current();
-
-            expect(after.scene.turnIndex).toBe(before.scene.turnIndex);
-            expect(after.scene.round).toBe(before.scene.round);
-            expect(await rows()).toHaveLength(KEPT - 1);
+            expect((await world.current()).scene).toMatchObject({
+                turnIndex: before.turnIndex,
+                round: before.round,
+            });
+            expect(await rows()).toHaveLength(RUNNING - 1);
 
             await misses(2);
-            expect(await rows()).toHaveLength(KEPT);
-        });
+            expect(await rows()).toHaveLength(RUNNING);
 
-        it('a battle completed at the full depth is reopened by a rollback', async () => {
-            await misses(KEPT + 2);
+            await rollback((await rows())[0].seq);
+            expect(await rows()).toEqual([]);
+            expect(await goblinHp()).toBe(hurt);
+        }, 60_000);
+
+        it('completing leaves fewer states, a rollback reopens the battle and the history grows again', async () => {
+            await misses(COMPLETED + 5);
+            expect(await rows()).toHaveLength(COMPLETED + 5);
+
             await run('complete', { result: 'victory' });
 
-            expect(await rows()).toHaveLength(KEPT);
-            expect((await world.current()).scene.status).toBe(
-                BattleStatus.COMPLETED
-            );
+            const kept = await rows();
 
-            await rollback((await rows()).at(-1)?.seq ?? 0);
+            expect(kept).toHaveLength(COMPLETED);
+            expect((await offered())[0]).toBeGreaterThanOrEqual(kept[0].seq);
+
+            await rollback(kept.at(-1)?.seq ?? 0);
 
             const { scene } = await world.current();
 
             expect(scene.status).toBe(BattleStatus.ACTIVE);
             expect(scene.completedAt).toBeNull();
-        });
+
+            await misses(3);
+            expect(await rows()).toHaveLength(COMPLETED + 2);
+        }, 60_000);
     });
 
     describe('terrain', () => {

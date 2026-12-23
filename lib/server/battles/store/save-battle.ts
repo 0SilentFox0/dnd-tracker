@@ -3,7 +3,10 @@ import { Prisma } from '@prisma/client';
 import { settleStatusChange } from './settle-status-change';
 import { keepTerrainInLastSnapshot, writeSnapshot } from './write-snapshot';
 
-import { BATTLE_LOG_TEXT_FALLBACK } from '@/lib/constants/battle';
+import {
+    BATTLE_LOG_TEXT_FALLBACK,
+    battleSnapshotsKept,
+} from '@/lib/constants/battle';
 import { DEFAULT_LOCALE } from '@/lib/i18n/config';
 import { getTranslator } from '@/lib/i18n/translator';
 import { lockMapRow } from '@/lib/server/battle-maps/library-service';
@@ -408,11 +411,9 @@ async function writeHistory(
         !jsonEqual(terrainBefore, patch.map?.terrain ?? null);
 
     if (events.length > 0) {
-        await writeSnapshot(
-            tx,
-            scene.id,
-            events[0].seq,
-            buildSnapshotState(
+        await writeSnapshot(tx, scene.id, {
+            seq: events[0].seq,
+            state: buildSnapshotState(
                 scene,
                 beforeStored,
                 diff,
@@ -424,8 +425,9 @@ async function writeHistory(
                     terrainUnchanged: !terrainChanged,
                 },
                 before.meta.plan?.state
-            )
-        );
+            ),
+            kept: battleSnapshotsKept(patch.status ?? scene.status),
+        });
         await tx.battleEvent.createMany({
             data: events.map((e) => ({
                 ...e,
