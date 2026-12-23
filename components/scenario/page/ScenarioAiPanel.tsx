@@ -1,9 +1,14 @@
 'use client';
 
-import { AiPanel, AiProposalCard } from '@/components/ai';
+import type { CSSProperties } from 'react';
+import { useTranslations } from 'next-intl';
+
+import { AiPanel, AiProposalCard, AiResizeHandle } from '@/components/ai';
 import { AssistantReview } from '@/components/ai/assistant/AssistantReview';
+import { SideSheet } from '@/components/ui/side-sheet';
 import type { AiThreadMode } from '@/lib/constants/ai';
-import type { useAiProposals } from '@/lib/hooks/ai';
+import { useAiPanelWidth,type useAiProposals } from '@/lib/hooks/ai';
+import { DESKTOP_QUERY, useMediaQuery } from '@/lib/hooks/common';
 import type { AiFocus } from '@/types/ai';
 import type { ScenarioPage } from '@/types/scenario';
 
@@ -16,8 +21,11 @@ type Props = {
         data: ReturnType<typeof useAiProposals>;
         showPending: boolean;
     };
-    onClose: () => void;
-    open?: boolean;
+    sheet: {
+        open: boolean;
+        container: HTMLElement | null;
+        onClose: () => void;
+    };
 };
 
 export function ScenarioAiPanel({
@@ -26,16 +34,23 @@ export function ScenarioAiPanel({
     page,
     focus,
     proposals,
-    onClose,
-    open,
+    sheet,
 }: Props) {
+    const { open, container, onClose } = sheet;
+
     const { data } = proposals;
 
-    return (
+    const t = useTranslations('ai');
+
+    const desktop = useMediaQuery(DESKTOP_QUERY);
+
+    const panel = useAiPanelWidth();
+
+    const chat = (
         <AiPanel
             campaignId={campaignId}
             mode={mode}
-            view={{ open }}
+            view={{ open, embedded: desktop }}
             focus={{ value: focus.value, page, onClear: focus.onClear }}
             proposals={{
                 data,
@@ -67,5 +82,28 @@ export function ScenarioAiPanel({
             }}
             actions={{ onClose }}
         />
+    );
+
+    // on phones the panel is its own bottom dialog
+    if (!desktop) return chat;
+
+    return (
+        <SideSheet
+            workbench
+            container={container}
+            open={open}
+            onOpenChange={(o) => !o && onClose()}
+            onInteractOutside={(e) => e.preventDefault()}
+            title={t(`modes.${mode}`)}
+            style={
+                {
+                    '--ai-panel-w': `${panel.width}px`,
+                    width: 'min(var(--ai-panel-w), 100vw)',
+                } as CSSProperties
+            }
+        >
+            <AiResizeHandle panel={panel} />
+            {chat}
+        </SideSheet>
     );
 }

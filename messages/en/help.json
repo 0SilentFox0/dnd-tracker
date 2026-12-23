@@ -195,7 +195,7 @@
         "b1": {
           "i0": "←/→ for the previous/next slide.",
           "i1": "B for the curtain: players see the chosen curtain slide, and position and music are not reset.",
-          "i2": "N (in the scenario) for the next row."
+          "i2": "N (in the scenario) for the next row, M to pause or resume the music for everyone. The same actions are in the panel to the right of the scene."
         }
       },
       "s3": {
@@ -260,7 +260,7 @@
       },
       "s2": {
         "heading": "Showing to players",
-        "b0": "In \"Show\" or in the scenario dock press \"Show map to players\", pick a map and, if needed, a marker to focus on. Each player sees only their own fog, and a map unknown to them is open only while it is on screen. \"Enter\" in the dock's travel switches the show to the nested map with a falling animation."
+        "b0": "In \"Show\" or in the scene panel of the scenario (\"Location\" tab) press \"Show map to players\", pick a map and, if needed, a marker to focus on. Each player sees only their own fog, and a map unknown to them is open only while it is on screen. \"Enter\" in the panel's travel switches the show to the nested map with a falling animation."
       },
       "s3": {
         "heading": "Notes",

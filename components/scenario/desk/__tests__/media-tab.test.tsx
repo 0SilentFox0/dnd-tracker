@@ -164,4 +164,47 @@ describe('MediaTab', () => {
 
         expect(screen.getByText('Болото')).toBeTruthy();
     });
+
+    it('always shows the transport and says the show is not started', () => {
+        tab();
+
+        expect(screen.getByTestId('transport')).toBeTruthy();
+        expect(screen.getByText('ДМ ще не почав показ')).toBeTruthy();
+    });
+
+    const onScreen = (state: object) =>
+        tab({
+            lookup: { show: state } as unknown as ScenarioPlay['lookup'],
+        });
+
+    const slide = { id: 's1', imageUrl: 'https://x/a.webp', title: 'Собор' };
+
+    it('labels the slide on screen', () => {
+        onScreen({ deckId: 'd', slide });
+
+        expect(screen.getByText('Собор')).toBeTruthy();
+    });
+
+    it('shows the curtain instead of the slide and the map under it', () => {
+        onScreen({
+            deckId: 'd',
+            slide,
+            world: { mapId: 'm1' },
+            curtain: true,
+        });
+
+        expect(screen.getByText('Заглушка')).toBeTruthy();
+        expect(screen.queryByText('Собор')).toBeNull();
+        expect(screen.queryByText('Болото')).toBeNull();
+    });
+
+    it('names the battle the players are called to', () => {
+        onScreen({
+            deckId: null,
+            slide: null,
+            battle: { id: 'b1', name: 'Засідка' },
+        });
+
+        expect(screen.getByText('Засідка')).toBeTruthy();
+    });
 });

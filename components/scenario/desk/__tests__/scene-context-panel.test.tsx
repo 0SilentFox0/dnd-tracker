@@ -10,7 +10,6 @@ import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import common from '@/messages/uk/common.json';
 import scenario from '@/messages/uk/scenario.json';
 import scenarioDesk from '@/messages/uk/scenarioDesk.json';
-import session from '@/messages/uk/session.json';
 import type { ScenarioPage } from '@/types/scenario';
 
 enableRealIntl();
@@ -80,7 +79,7 @@ const panel = (
     <NextIntlClientProvider
         locale="uk"
         timeZone="Europe/Kyiv"
-        messages={{ common, scenario, scenarioDesk, session }}
+        messages={{ common, scenario, scenarioDesk }}
     >
         <SceneContextPanel
             campaignId="c"

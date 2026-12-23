@@ -225,8 +225,8 @@ a.sd-scene:hover { border-color: var(--sd-line); background: var(--sd-gold-tint)
 @container desk (max-width: 800px) { .sd-center .sb-toolbar { flex-wrap: nowrap; } .sd-center .sb-toolbar > * { flex: none; } }
 .sd-center header.title .legend { flex-wrap: wrap; }
 
-/* hud utilities resolve tokens at :root, so the themed book re-points them for the rail dock and the sheets */
-.scenario-book .sd-ctx, .scenario-book .sb-show-dock[data-placement="rail"], .scenario-book [data-slot="side-sheet"] {
+/* hud utilities resolve tokens at :root, so the themed book re-points them for the context rail and the sheets */
+.scenario-book .sd-ctx, .scenario-book [data-slot="side-sheet"] {
   --color-hud-ink: var(--sd-ink); --color-hud-text: var(--sd-text); --color-hud-bone: var(--sd-text); --color-hud-muted: var(--sd-muted); --color-hud-faint: var(--sd-faint);
   --color-hud-rule: var(--sd-line); --color-hud-line: var(--sd-line-hi); --color-hud-edge: var(--sd-line-hi); --color-hud-edge-faint: var(--sd-line);
   --color-hud-accent: var(--sd-gold); --color-hud-accent-fg: var(--sd-gold-hi);
@@ -235,19 +235,8 @@ a.sd-scene:hover { border-color: var(--sd-line); background: var(--sd-gold-tint)
   --show-rule: var(--sd-line); --show-accent: var(--sd-gold); --show-muted: var(--sd-muted);
   color: var(--sd-text);
 }
-.scenario-book .sb-show-dock[data-placement="rail"] { overflow: hidden; min-width: 0; max-width: 100%; box-shadow: 0 12px 32px rgba(0, 0, 0, .25); }
-.scenario-book .sb-show-dock[data-placement="rail"] * { min-width: 0; }
-.scenario-book .sb-show-dock[data-placement="rail"] .sb-show-bar { max-width: none; padding: 12px 14px; gap: 10px; }
-.scenario-book .sb-show-dock[data-placement="rail"] .sb-show-controls { gap: 6px; }
-.scenario-book .sb-show-dock[data-placement="rail"] .sb-show-audio,
-.scenario-book .sb-show-dock[data-placement="rail"] .sb-show-sounds { margin-right: 0; max-width: 100%; }
-.scenario-book .sb-show-dock[data-placement="rail"] .sb-show-sounds > *,
-.scenario-book .sb-show-dock[data-placement="rail"] .sb-show-audio > * { width: 100%; max-width: 100%; }
-.scenario-book .sb-show-dock[data-placement="rail"] .bg-black\/85 { background: var(--sd-inset); }
-.scenario-book .sb-show-dock[data-placement="rail"] .sb-show-body { max-width: none; }
 
 .scenario-book [data-slot="side-sheet"] { width: min(360px, 100vw); max-width: 100vw; background: var(--sd-bg); color: var(--sd-text); }
-.scenario-book [data-slot="side-sheet"] .sb-show-dock[data-placement="rail"] { width: 100%; }
 
 .scenario-book .sb-hide-drawer { display: none; }
 
@@ -266,12 +255,12 @@ a.sd-scene:hover { border-color: var(--sd-line); background: var(--sd-gold-tint)
 .scenario-book [data-slot="side-sheet"] { z-index: 45; top: var(--app-header-h, 0px); }
 @media (max-width: 767.98px) { .scenario-book [data-slot="side-sheet"] { bottom: var(--rail-bottom-h, 0px); } }
 
-/* shared ds-panel (sound widget) reads --palette-*, so re-point those inside the themed dock and sheets */
-.scenario-book .sd-ctx, .scenario-book .sb-show-dock[data-placement="rail"], .scenario-book [data-slot="side-sheet"] {
+/* shared ds-panel (sound widget) reads --palette-*, so re-point those inside the themed rail and sheets */
+.scenario-book .sd-ctx, .scenario-book [data-slot="side-sheet"] {
   --palette-panel: var(--sd-panel); --palette-panel-2: color-mix(in srgb, var(--sd-panel) 90%, var(--sd-ink)); --palette-inset: var(--sd-inset); --palette-page: var(--sd-bg);
   --hud-sh: none; --hud-sh-btn: none;
 }
-.scenario-book .sd-ctx .ds-panel, .scenario-book .sb-show-dock[data-placement="rail"] .ds-panel, .scenario-book [data-slot="side-sheet"] .ds-panel { border: 1px solid var(--sd-line); color: var(--sd-text); }
+.scenario-book .sd-ctx .ds-panel, .scenario-book [data-slot="side-sheet"] .ds-panel { border: 1px solid var(--sd-line); color: var(--sd-text); }
 
 /* light book: silhouettes follow the book theme, not the dark app wallpaper */
 .scenario-book { --sd-silhouette: #b9a988; --sd-sil-op: .45; }
@@ -291,7 +280,7 @@ a.sd-scene:hover { border-color: var(--sd-line); background: var(--sd-gold-tint)
 }
 
 /* .scenario-book main (auto margins, 1180px cap) must not turn the grid item into fit-content */
-.scenario-book main.sd-center { margin-inline: 0; max-width: 100%; }
+.scenario-book div.sd-center { margin-inline: 0; max-width: 100%; }
 .sd-meta { display: flex; justify-content: center; margin-top: 14px; }
 .sd-mchip { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--sd-line); background: transparent; color: var(--sd-text); font: 500 13px var(--font-scenario-sans), system-ui, sans-serif; cursor: pointer; }
 .sd-mchip svg { color: var(--sd-gold); }

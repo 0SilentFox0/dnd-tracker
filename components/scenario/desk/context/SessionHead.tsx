@@ -8,7 +8,7 @@ import { formatClock } from '@/lib/utils/sessions/elapsed';
 
 // separate component: only it re-renders on the 1 s tick
 function LiveClock({ startedAt }: { startedAt: string }) {
-    const t = useTranslations('session.button');
+    const t = useTranslations('scenarioDesk.panel');
 
     const now = useNow(1000);
 

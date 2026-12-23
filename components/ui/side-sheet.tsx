@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactNode, useRef, useState } from 'react';
+import { type CSSProperties, type ReactNode, useRef, useState } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { XIcon } from 'lucide-react';
 
@@ -24,6 +24,7 @@ export function SideSheet({
     keepMounted,
     closeLabel,
     className,
+    style,
     side = 'right',
     container,
     workbench,
@@ -36,6 +37,7 @@ export function SideSheet({
     keepMounted?: boolean;
     closeLabel?: string;
     className?: string;
+    style?: CSSProperties;
     side?: SheetSide;
     container?: HTMLElement | null;
     /** A side panel to work next to: single-key shortcuts stay alive while it is open */
@@ -67,6 +69,7 @@ export function SideSheet({
                     data-slot="side-sheet"
                     data-workbench={workbench ? '' : undefined}
                     data-side={side}
+                    style={style}
                     forceMount={keepMounted || undefined}
                     aria-describedby={undefined}
                     onInteractOutside={onInteractOutside}

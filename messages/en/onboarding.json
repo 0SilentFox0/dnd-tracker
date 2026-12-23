@@ -127,7 +127,7 @@
       },
       "summaries": {
         "title": "Scene summary",
-        "body": "Open \"Scene summary\" and press \"Generate\": the AI condenses the page into an overview, events and a hidden layer. Requires an AI key in settings."
+        "body": "Open \"Scene summary\" from the ⋯ menu and press \"Generate\": the AI condenses the page into an overview, events and a hidden layer. Requires an AI key in settings."
       },
       "show": {
         "title": "Scene show",

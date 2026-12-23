@@ -80,22 +80,6 @@
     "submit": "Create",
     "title": "New page"
   },
-  "dock": {
-    "battle": "⚔ To battle: {name}",
-    "collapse": "Collapse the show panel",
-    "curtain": "Curtain",
-    "expand": "Expand the show panel",
-    "hideSlides": "Hide slides",
-    "locate": "To the row with the slide",
-    "map": "🗺 Map",
-    "mapNamed": "🗺 Map: {name}",
-    "nextRow": "Next row",
-    "nextRowHint": "Next row's slide (N)",
-    "noMoreSlides": "No more slides further in the scenario",
-    "notRunning": "Show not running",
-    "slide": "Slide",
-    "slides": "Slides"
-  },
   "draft": {
     "conflict": "The page was changed in another tab. Your edits are still here — reload the page to see the new version.",
     "localKept": "The local draft stays in the open editor. Autosave is paused until you reload explicitly.",

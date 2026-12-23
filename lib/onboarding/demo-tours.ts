@@ -96,7 +96,7 @@ export const DEMO_TOURS: readonly DemoTourDefinition[] = [
         step('scenario', 'section'),
         step('scenario', 'bindings'),
         step('scenario', 'notes', { placement: 'left' }),
-        step('scenario', 'dock', { placement: 'top', optional: true }),
+        step('scenario', 'dock', { placement: 'left', optional: true }),
     ]),
     tour('show', '/dm/show', [
         step('show', 'decks', { route: '/dm/show' }),

@@ -1,12 +1,14 @@
 export { scenarioKeys } from './keys';
 export { useActiveSection } from './useActiveSection';
 export { useAutoMentionIndex } from './useAutoMentionIndex';
+export { useContextRail } from './useContextRail';
 export {
     type DeskKeyAction,
     type DeskKeyHandlers,
     useDeskKeys,
 } from './useDeskKeys';
 export { type DeskLayout, useDeskLayout } from './useDeskLayout';
+export { type RightSheet, useDeskZones } from './useDeskZones';
 export { useGenerateScenarioSummary } from './useGenerateScenarioSummary';
 export { useGraphViewport } from './useGraphViewport';
 export { useMentionSearch } from './useMentionSearch';
@@ -39,4 +41,3 @@ export { useNextRow, useSharedSound } from './useSceneLive';
 export { useSceneNeighbours } from './useSceneNeighbours';
 export { type SectionCollapse, useSectionCollapse } from './useSectionCollapse';
 export { useSectionProgress } from './useSectionProgress';
-export { useShowDockExpanded } from './useShowDockExpanded';

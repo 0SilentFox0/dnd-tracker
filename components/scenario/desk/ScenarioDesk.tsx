@@ -72,7 +72,7 @@ export function ScenarioDesk({
                         {zones.scenes}
                     </aside>
                 )}
-                <main className="sd-center sd-panel">{children}</main>
+                <div className="sd-center sd-panel">{children}</div>
                 {showContext && (
                     <aside
                         className="sd-zone sd-zone-context"

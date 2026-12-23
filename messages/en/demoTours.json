@@ -13,7 +13,7 @@
     },
     "scenario": {
       "title": "Scenario",
-      "description": "The scene book: contents, DM notes and the show dock."
+      "description": "The scene book: contents, DM notes and the scene panel."
     },
     "show": {
       "title": "Slide show",
@@ -109,8 +109,8 @@
         "description": "Margin notes are visible only to the DM. Hide them with the button in the page bar."
       },
       "dock": {
-        "title": "Show dock",
-        "description": "What the players see right now and the show music. It also holds slide switching (N key) and the deck's slide strip."
+        "title": "Scene panel",
+        "description": "The session and quick actions, then tabs: what the players see and the music, the scene's battles, places on the map. N shows the next slide."
       }
     },
     "show": {

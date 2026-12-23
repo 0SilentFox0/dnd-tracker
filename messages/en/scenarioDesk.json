@@ -56,6 +56,7 @@
         "title": "Panel",
         "open": "Open panel",
         "noSession": "No active session",
+        "live": "Session live · {time}",
         "next": "Next: {section}",
         "tabs": {
             "media": "Media",
@@ -81,6 +82,12 @@
         "focus": "Full screen",
         "edit": "Edit",
         "help": "This cheat-sheet",
-        "nextRow": "Next slide (while playing)"
+        "nextRow": "Next slide (while playing)",
+        "sound": "Pause music for everyone"
+    },
+    "entities": {
+        "title": "Scene entities",
+        "empty": "No mentions here yet",
+        "missing": "Deleted"
     }
 }

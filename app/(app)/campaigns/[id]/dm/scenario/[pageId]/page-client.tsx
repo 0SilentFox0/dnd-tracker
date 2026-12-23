@@ -1,28 +1,26 @@
 'use client';
 
-import { useEffect, useEffectEvent, useMemo, useState } from 'react';
+import {
+    useCallback,
+    useEffect,
+    useEffectEvent,
+    useMemo,
+    useState,
+} from 'react';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import {
-    BookOpen,
-    ChevronsUpDown,
-    History,
-    Maximize2,
-    Minimize2,
-    Moon,
-    Sun,
-} from 'lucide-react';
 
-import type { ActionsMenuItem } from '@/components/common/entity/ActionsMenu';
 import { LoadingState, QueryState } from '@/components/common/states';
-import { HudButton } from '@/components/hud';
 import { ScenarioBar, ScenarioBook } from '@/components/scenario';
-import { ReaderSettings } from '@/components/scenario/book/ReaderSettings';
+import { BannerTools } from '@/components/scenario/desk/BannerTools';
 import { DeskKeysDialog } from '@/components/scenario/desk/DeskKeysDialog';
+import { DeskSheets } from '@/components/scenario/desk/DeskSheets';
 import { ScenarioDesk } from '@/components/scenario/desk/ScenarioDesk';
 import { SceneBanner } from '@/components/scenario/desk/SceneBanner';
 import { SceneChapters } from '@/components/scenario/desk/SceneChapters';
+import { SceneContextPanel } from '@/components/scenario/desk/SceneContextPanel';
+import { SceneLive } from '@/components/scenario/desk/SceneLive';
 import { SectionNav } from '@/components/scenario/desk/SectionNav';
 import { VersionsDialog } from '@/components/scenario/editor/dialogs/VersionsDialog';
 import {
@@ -31,16 +29,14 @@ import {
 } from '@/components/scenario/page/ScenarioPageActions';
 import { ScenarioPageContent } from '@/components/scenario/page/ScenarioPageContent';
 import { ScenePlayedToggle } from '@/components/scenario/page/ScenePlayedToggle';
-import {
-    hasShowDock,
-    ScenarioShowDock,
-} from '@/components/scenario/play/ScenarioShowDock';
+import { useSceneMenu } from '@/components/scenario/page/useSceneMenu';
 import { Presence } from '@/components/ui/presence';
 import { useMediaQuery } from '@/lib/hooks/common';
 import {
     useActiveSection,
     useDeskKeys,
     useDeskLayout,
+    useDeskZones,
     useGenerateScenarioSummary,
     useReaderPrefs,
     useScenarioEditSession,
@@ -54,7 +50,10 @@ import {
 } from '@/lib/hooks/scenario';
 import { useAppDark } from '@/lib/hooks/theme';
 import { sceneCover } from '@/lib/utils/scenario/cover';
-import { sceneOrderOf } from '@/lib/utils/scenario/numbering';
+import {
+    sceneOrderOf,
+    sectionNumber,
+} from '@/lib/utils/scenario/numbering';
 import { playedLookup } from '@/lib/utils/scenario/reveal';
 import {
     currentSectionId,
@@ -161,11 +160,14 @@ function ScenarioPageBody({
 
     const [versionsOpen, setVersionsOpen] = useState(false);
 
-    const [focus, setFocus] = useState(false);
+    // the sheets portal into the book so they inherit its themed tokens
+    const [book, setBook] = useState<HTMLElement | null>(null);
 
-    const [scenesOpen, setScenesOpen] = useState(false);
-
-    const [contextOpen, setContextOpen] = useState(false);
+    const bookRef = useCallback(
+        (el: HTMLElement | null) =>
+            setBook(el?.closest<HTMLElement>('.scenario-book') ?? null),
+        []
+    );
 
     const [keysOpen, setKeysOpen] = useState(false);
 
@@ -177,9 +179,12 @@ function ScenarioPageBody({
 
     const layout = useDeskLayout();
 
-    const playEnabled = page.kind === 'scene' && !edit.base;
+    const isScene = page.kind === 'scene';
 
-    const play = useScenarioPlay(campaignId, page.content, playEnabled);
+    const playEnabled = isScene && !edit.base;
+
+    // stays on while editing: show keys and sync must survive the editor
+    const play = useScenarioPlay(campaignId, page.content, isScene);
 
     const ai = useScenarioPageAi(campaignId, page, {
         enabled: aiEnabled,
@@ -215,30 +220,34 @@ function ScenarioPageBody({
         if (id) jumpTo(id);
     };
 
-    const showContext =
-        playEnabled && !ai.isOpen && hasShowDock(page.content, play);
+    const zones = useDeskZones(layout, {
+        hasContext: playEnabled,
+        ai: { close: ai.close, openPanel: ai.openPanel },
+    });
 
-    const toggleFocus = () => {
-        setScenesOpen(false);
-        setContextOpen(false);
-        setFocus((f) => !f);
+    const { focus, toggleFocus } = zones;
+
+    const nextIndex = activeIndex + 1;
+
+    const hasNext = nextIndex < sectionIds.length;
+
+    const section = {
+        activeId: activeSection,
+        nextLabel: !hasNext
+            ? undefined
+            : sceneOrder
+              ? sectionNumber(sceneOrder, nextIndex)
+              : String(nextIndex + 1),
+        onNext: hasNext ? () => goSection(1) : undefined,
     };
-
-    const scenesSheetOpen = scenesOpen && !focus && layout.scenesInDrawer;
-
-    const contextSheetOpen = contextOpen && !focus && layout.contextInDrawer;
 
     useDeskKeys({
         nextSection: edit.base ? undefined : () => goSection(1),
         prevSection: edit.base ? undefined : () => goSection(-1),
         nextScene: () => goScene(neighbours.next),
         prevScene: () => goScene(neighbours.prev),
-        scenes:
-            !focus && layout.scenesInDrawer ? () => setScenesOpen((o) => !o) : undefined,
-        panel:
-            !focus && layout.contextInDrawer && showContext
-                ? () => setContextOpen((o) => !o)
-                : undefined,
+        scenes: zones.scenes.toggle,
+        panel: zones.context.toggle,
         focus: toggleFocus,
         edit: edit.base
             ? () => void edit.flush().then((ok) => ok && edit.stop())
@@ -250,90 +259,44 @@ function ScenarioPageBody({
         campaignId,
         page,
         flags: { aiEnabled, editing: !!edit.base },
-        on: { edit: () => edit.start(page), openAi: ai.openPanel },
+        on: { edit: () => edit.start(page), openAi: zones.right.openAi },
     };
 
     const compactItems = useCompactActionItems(pageActionProps);
 
-    const menu: ActionsMenuItem[] = [
-        ...(compact ? compactItems : []),
-        ...(edit.base
-            ? []
-            : [
-                  {
-                      label: t('versions'),
-                      icon: History,
-                      onSelect: () => setVersionsOpen(true),
-                      separatorBefore: compact && compactItems.length > 0,
-                  },
-              ]),
-        {
-            label: collapse.showPlayed
-                ? t('collapsePlayed')
-                : t('expandPlayed'),
-            icon: ChevronsUpDown,
-            onSelect: () => collapse.setShowPlayed(!collapse.showPlayed),
+    const menu = useSceneMenu({
+        campaignId,
+        compact: compact ? compactItems : undefined,
+        collapse,
+        on: {
+            versions: edit.base ? undefined : () => setVersionsOpen(true),
+            sheet:
+                page.kind === 'scene' && !edit.base
+                    ? zones.right.open
+                    : undefined,
+            openAi: aiEnabled ? () => zones.right.openAi(false) : undefined,
         },
-        {
-            label: t('toIndex'),
-            icon: BookOpen,
-            href: `/campaigns/${campaignId}/dm/scenario`,
-            separatorBefore: true,
-        },
-    ];
+    });
 
     const tools = (
-        <>
-            {!edit.base && (
-                <ReaderSettings dark={dark} onThemeChange={setTheme} />
-            )}
-            <HudButton
-                type="button"
-                className="toggle"
-                aria-label={dark ? t('lightTheme') : t('darkTheme')}
-                onClick={() => setTheme(dark ? 'light' : 'dark')}
-            >
-                {dark ? (
-                    <Sun className="size-4" aria-hidden />
-                ) : (
-                    <Moon className="size-4" aria-hidden />
-                )}
-            </HudButton>
-            <HudButton
-                type="button"
-                className="toggle"
-                aria-label={td('focus.on')}
-                aria-pressed={focus}
-                onClick={toggleFocus}
-            >
-                {focus ? (
-                    <Minimize2 className="size-4" aria-hidden />
-                ) : (
-                    <Maximize2 className="size-4" aria-hidden />
-                )}
-            </HudButton>
-        </>
+        <BannerTools
+            reader={!edit.base}
+            theme={{ dark, onChange: setTheme }}
+            focus={{ on: focus, toggle: toggleFocus }}
+        />
     );
 
-    return (
-        <ScenarioBook
-            hideNotes={!reader.notes && !edit.base}
-            editing={!!edit.base}
-            theme={theme}
-            withAi={ai.isOpen}
-        >
+    const body = (
+        <>
             <ScenarioBar
                 crumbs={{
                     campaignId,
                     title: page.title,
-                    onScenes:
-                        !focus && layout.scenesInDrawer
-                        ? () => setScenesOpen(true)
-                        : undefined,
+                    onScenes: zones.scenes.show,
                 }}
                 panel={
-                    !focus && layout.contextInDrawer && showContext
-                        ? { onOpen: () => setContextOpen(true) }
+                    zones.context.show
+                        ? { onOpen: zones.context.show }
                         : undefined
                 }
                 pager={
@@ -370,13 +333,10 @@ function ScenarioPageBody({
                 layout={layout}
                 sheets={{
                     scenes: {
-                        open: scenesSheetOpen,
-                        onOpenChange: setScenesOpen,
+                        open: zones.scenes.open,
+                        onOpenChange: zones.scenes.setOpen,
                     },
-                    context: {
-                        open: contextSheetOpen,
-                        onOpenChange: setContextOpen,
-                    },
+                    context: zones.context.sheet,
                 }}
                 zones={{
                     scenes: (
@@ -387,17 +347,17 @@ function ScenarioPageBody({
                             played={played}
                             onPick={(id) => {
                                 collapse.expand(id);
-                                setScenesOpen(false);
+                                zones.scenes.setOpen(false);
                             }}
                         />
                     ),
-                    context: showContext ? (
-                        <ScenarioShowDock
+                    context: zones.context.mounted ? (
+                        <SceneContextPanel
                             campaignId={campaignId}
-                            pageId={page.id}
-                            content={page.content}
+                            page={page}
                             play={play}
-                            placement="rail"
+                            section={section}
+                            layout={layout.contextInDrawer ? 'sheet' : 'rail'}
                         />
                     ) : undefined,
                 }}
@@ -449,11 +409,28 @@ function ScenarioPageBody({
                     />
                 )}
             </ScenarioDesk>
+            <span ref={bookRef} hidden />
             <DeskKeysDialog open={keysOpen} onOpenChange={setKeysOpen} />
+            <DeskSheets
+                campaignId={campaignId}
+                pageId={page.id}
+                sheets={{
+                    open:
+                        page.kind === 'scene' && !edit.base
+                            ? zones.right.sheet
+                            : null,
+                    onClose: zones.right.close,
+                    container: book,
+                }}
+            />
             <Presence show={ai.isOpen}>
                 {(o) => (
                     <ScenarioAiPanel
-                        open={o}
+                        sheet={{
+                            open: o,
+                            container: book,
+                            onClose: ai.close,
+                        }}
                         campaignId={campaignId}
                         mode={ai.mode}
                         page={page}
@@ -462,7 +439,6 @@ function ScenarioPageBody({
                             data: ai.proposals,
                             showPending: ai.pendingShown,
                         }}
-                        onClose={ai.close}
                     />
                 )}
             </Presence>
@@ -477,6 +453,26 @@ function ScenarioPageBody({
                     />
                 )}
             </Presence>
+        </>
+    );
+
+    return (
+        <ScenarioBook
+            hideNotes={!reader.notes && !edit.base}
+            editing={!!edit.base}
+            theme={theme}
+        >
+            {page.kind === 'scene' ? (
+                <SceneLive
+                    campaignId={campaignId}
+                    play={play}
+                    playing={isScene}
+                >
+                    {body}
+                </SceneLive>
+            ) : (
+                body
+            )}
         </ScenarioBook>
     );
 }

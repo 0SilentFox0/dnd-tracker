@@ -13,6 +13,7 @@ const ROWS = [
     ['E', 'edit'],
     ['?', 'help'],
     ['N', 'nextRow'],
+    ['M', 'sound'],
 ] as const;
 
 export function DeskKeysDialog({

@@ -1,6 +1,7 @@
 export { AiComposer } from './chat/AiComposer';
 export { AiMessageList } from './chat/AiMessageList';
 export { AiPanel } from './chat/AiPanel';
+export { ResizeHandle as AiResizeHandle } from './chat/AiResizeHandle';
 export { AiThreadHeader } from './chat/AiThreadHeader';
 export { AiToolChip } from './chat/AiToolChip';
 export { AiProposalBadge } from './proposals/AiProposalBadge';

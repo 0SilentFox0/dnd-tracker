@@ -1,10 +1,6 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
-
-import { OnboardingHint } from '@/components/onboarding/OnboardingHint';
-import { ScenarioPageView, ScenarioSummaryPanel } from '@/components/scenario';
-import { Disclosure } from '@/components/ui/disclosure';
+import { ScenarioPageView } from '@/components/scenario';
 import type {
     ScenarioPlay,
     SectionCollapse,
@@ -25,35 +21,6 @@ type Props = {
     sceneOrder?: number | null;
 };
 
-function SummarySection({
-    campaignId,
-    pageId,
-}: {
-    campaignId: string;
-    pageId: string;
-}) {
-    const t = useTranslations('scenario.summary');
-
-    return (
-        <>
-            <OnboardingHint id="dm.summaries" className="mb-3 text-left" />
-            <Disclosure
-                className="sb-summary mb-4 rounded-lg p-3"
-                summary={
-                    <span className="text-sm font-medium">{t('title')}</span>
-                }
-            >
-                <div className="mt-3">
-                    <ScenarioSummaryPanel
-                        campaignId={campaignId}
-                        pageId={pageId}
-                    />
-                </div>
-            </Disclosure>
-        </>
-    );
-}
-
 export function ScenarioPageContent({
     campaignId,
     page,
@@ -64,11 +31,7 @@ export function ScenarioPageContent({
     const { progress, played, collapse } = reading;
 
     return (
-        <>
-            {page.kind === 'scene' && (
-                <SummarySection campaignId={campaignId} pageId={page.id} />
-            )}
-            <ScenarioPageView
+        <ScenarioPageView
                 page={page}
                 campaignId={campaignId}
                 play={play}
@@ -86,7 +49,6 @@ export function ScenarioPageContent({
                 }}
                 collapse={collapse}
                 sceneOrder={sceneOrder}
-            />
-        </>
+        />
     );
 }

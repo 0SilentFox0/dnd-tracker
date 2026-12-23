@@ -103,9 +103,8 @@ vi.mock('@/components/scenario/desk/SceneBanner', () => ({
 vi.mock('@/components/scenario/book/ReaderSettings', () => ({
     ReaderSettings: () => null,
 }));
-vi.mock('@/components/scenario/play/ScenarioShowDock', () => ({
-    ScenarioShowDock: () => null,
-    hasShowDock: () => false,
+vi.mock('@/components/scenario/desk/DeskSheets', () => ({
+    DeskSheets: () => null,
 }));
 vi.mock('@/components/ui/dropdown-menu', () => ({
     DropdownMenu: ({ children }: { children: React.ReactNode }) => (

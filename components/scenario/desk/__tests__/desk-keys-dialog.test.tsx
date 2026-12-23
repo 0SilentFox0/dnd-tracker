@@ -9,15 +9,15 @@ import uk from '@/messages/uk/scenarioDesk.json';
 
 vi.mock('next-intl', () => ({ useTranslations: () => (k: string) => k }));
 
-const KEYS = ['sections', 'scenes', 'drawer', 'panel', 'focus', 'edit', 'help', 'nextRow'];
+const KEYS = ['sections', 'scenes', 'drawer', 'panel', 'focus', 'edit', 'help', 'nextRow', 'sound'];
 
 afterEach(cleanup);
 
 describe('DeskKeysDialog', () => {
-    it('lists eight shortcuts when open', () => {
+    it('lists nine shortcuts when open', () => {
         render(<DeskKeysDialog open onOpenChange={vi.fn()} />);
 
-        expect(document.querySelectorAll('kbd')).toHaveLength(8);
+        expect(document.querySelectorAll('kbd')).toHaveLength(9);
         expect(screen.getByText('focus')).toBeTruthy();
     });
 
