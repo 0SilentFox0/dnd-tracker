@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { SPELL_FX_BY_NAME } from '@/data/library/spell-fx-by-name';
-import { SPELLS } from '@/data/library/spells';
 import { textOf } from '@/lib/i18n/test/text';
 import { ukT } from '@/lib/utils/abilities/__tests__/describe-fixtures';
 import { linesText } from '@/lib/utils/abilities/segments';
@@ -12,22 +10,31 @@ import {
 } from '@/lib/utils/battle/fx/spell-preview';
 import { readSpellDefinition } from '@/lib/utils/spells/model/read';
 import { spellRules, toBookSpell } from '@/lib/utils/spells/to-book-spell';
+import {
+    HEROES,
+    packSpell,
+    packSpellFx,
+} from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 
-const preview = (name: string) => {
-    const spell = SPELLS.find((s) => s.name === name);
-
-    if (!spell) throw new Error(`no library spell ${name}`);
-
-    return previewSpellFx(spell, SPELL_FX_BY_NAME[name]);
-};
+const preview = (name: string) =>
+    previewSpellFx(
+        {
+            ...packSpell(HEROES.byName('spells', name).slug),
+            fx: packSpellFx(name),
+        },
+        { school: '', description: '' }
+    );
 
 describe('previewSpellFx', () => {
-    it('casts every library spell without errors', () => {
-        const failed = SPELLS.map((s) =>
-            previewSpellFx(s, SPELL_FX_BY_NAME[s.name])
-        ).filter((p) => p.error || !p.spec);
+    it('casts every spell of the pack without errors', () => {
+        const all = HEROES.rows('spells').map((s) => preview(String(s.name)));
 
-        expect(failed.map((p) => `${p.name}: ${p.error}`)).toEqual([]);
+        expect(all).toHaveLength(61);
+        expect(
+            all
+                .filter((p) => p.error || !p.spec)
+                .map((p) => `${p.name}: ${p.error}`)
+        ).toEqual([]);
     });
 
     it('fireball hits both enemies with a fire area and fire frames', () => {
@@ -216,7 +223,7 @@ describe('previewCastFx for campaign spells', () => {
         ).not.toThrow();
     });
 
-    it('library spells keep the preview arena targets: self, fallen ally, both enemies', () => {
+    it('pack spells keep the preview arena targets: self, fallen ally, both enemies', () => {
         expect(preview('Аватар').targetIds).toEqual(['caster']);
         expect(preview('Воскресіння').targetIds).toEqual(['fallen']);
         expect(preview('Вогняна куля').targetIds).toEqual(['e1', 'e2']);

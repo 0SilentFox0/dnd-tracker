@@ -8,7 +8,6 @@ import { PREVIEW_UNITS, type PreviewUnitId } from './preview-units';
 import type { SpellFx } from './spells';
 import type { FxAuraKind, FxSpec } from './types';
 
-import type { LibrarySpell } from '@/data/library/types';
 import { CombatStatus, ParticipantSide } from '@/lib/constants/battle';
 import { describeEffect } from '@/lib/utils/abilities/registry/effects';
 import { type Segment, uniqueLines } from '@/lib/utils/abilities/segments';
@@ -133,37 +132,6 @@ export function castableOf({
     };
 }
 
-/** The library entry as the seeder writes it to the DB, so it previews like a campaign spell. */
-export function libraryPreviewSpell(
-    spell: LibrarySpell,
-    fx?: SpellFx | null
-): PreviewSpell {
-    const d = spell.definition;
-
-    return {
-        id: spell.key,
-        name: spell.name,
-        level: spell.level,
-        groupId: null,
-        fx,
-        rules: {
-            dice: d.dice,
-            cost: d.cost,
-            targeting: d.targeting,
-            resolution: d.resolution,
-            spellEffects: d.effects,
-            stackable: d.stackable ?? false,
-            maxStacks: d.maxStacks ?? null,
-            concentration: d.concentration ?? false,
-        },
-    };
-}
-
-const libraryCastable = (
-    spell: LibrarySpell,
-    fx?: SpellFx | null
-): CastableSpell => castableOf(libraryPreviewSpell(spell, fx));
-
 /** Casts the spell on a synthetic arena (every save fails, dice roll 4) and reads off what the client would play. */
 export function previewCastFx(castable: CastableSpell): SpellFxResult {
     const participants = arena();
@@ -247,19 +215,16 @@ export function previewCastFx(castable: CastableSpell): SpellFxResult {
 }
 
 export function previewSpellFx(
-    spell: LibrarySpell,
-    fx?: SpellFx | null
+    spell: CastableSpell,
+    texts: Pick<SpellFxPreview, 'school' | 'description'>
 ): SpellFxPreview {
-    const castable = libraryCastable(spell, fx);
-
     return {
-        key: spell.key,
+        key: spell.id,
         name: spell.name,
-        school: spell.school,
         level: spell.level,
-        description: spell.description ?? '',
-        effects: uniqueLines(castable.definition.effects.map(describeEffect)),
-        targeting: targetingLabel(castable.definition.targeting),
-        ...previewCastFx(castable),
+        ...texts,
+        effects: uniqueLines(spell.definition.effects.map(describeEffect)),
+        targeting: targetingLabel(spell.definition.targeting),
+        ...previewCastFx(spell),
     };
 }

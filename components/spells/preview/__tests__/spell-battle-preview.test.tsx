@@ -43,19 +43,20 @@ vi.mock('@/components/fx/frames/CanvasFrame', () => ({
 }));
 
 import SpellBattlePreviewPanel from '@/components/spells/preview/SpellBattlePreviewPanel';
-import { SPELL_FX_BY_NAME } from '@/data/library/spell-fx-by-name';
-import { SPELLS } from '@/data/library/spells';
+import type { PreviewSpell } from '@/lib/utils/battle/fx/spell-preview';
+import { spellRules } from '@/lib/utils/spells/to-book-spell';
 import {
-    libraryPreviewSpell,
-    type PreviewSpell,
-} from '@/lib/utils/battle/fx/spell-preview';
+    HEROES,
+    packSpell,
+    packSpellFx,
+} from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 
 function spellNamed(name: string): PreviewSpell {
-    const s = SPELLS.find((x) => x.name === name);
+    const { definition, ...spell } = packSpell(
+        HEROES.byName('spells', name).slug
+    );
 
-    if (!s) throw new Error(name);
-
-    return libraryPreviewSpell(s, SPELL_FX_BY_NAME[name]);
+    return { ...spell, fx: packSpellFx(name), rules: spellRules(definition) };
 }
 
 const plague = spellNamed('Чума');

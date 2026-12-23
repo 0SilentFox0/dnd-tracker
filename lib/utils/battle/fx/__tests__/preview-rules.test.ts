@@ -1,15 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
-import { SPELL_FX_BY_NAME } from '@/data/library/spell-fx-by-name';
-import { SPELLS } from '@/data/library/spells';
 import {
     PREVIEW_RULES,
     PREVIEW_SYSTEM_KEY,
 } from '@/lib/utils/battle/fx/preview-rules';
-import { previewSpellFx } from '@/lib/utils/battle/fx/spell-preview';
+import { previewCastFx } from '@/lib/utils/battle/fx/spell-preview';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { metaOf } from '@/lib/utils/rules/systems/meta';
+import { packSpell } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 
 describe('PREVIEW_SYSTEM_KEY', () => {
     it('is the previewSandbox base regardless of key order', async () => {
@@ -41,11 +40,6 @@ describe('PREVIEW_RULES', () => {
         expect(ruleSystemOf(PREVIEW_RULES).combat.dice).toBe(20);
     });
 
-    it('previews a fire spell into a spec', () => {
-        const spell = SPELLS.find((s) => s.name === 'Вогняна куля')!;
-
-        expect(
-            previewSpellFx(spell, SPELL_FX_BY_NAME[spell.name]).spec
-        ).toBeTruthy();
-    });
+    it('previews a fire spell into a spec', () =>
+        expect(previewCastFx(packSpell('fireball')).spec).toBeTruthy());
 });

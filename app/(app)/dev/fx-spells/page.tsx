@@ -2,29 +2,43 @@ import { notFound } from 'next/navigation';
 
 import { FxSpells } from '@/components/battle/dev/spells/FxSpells';
 import type { SpellCardData } from '@/components/battle/dev/spells/types';
-import { SPELL_FX_BY_NAME } from '@/data/library/spell-fx-by-name';
-import { SPELLS } from '@/data/library/spells';
-import { iconPublicUrl } from '@/data/skill-icons';
-import {
-    libraryPreviewSpell,
-    previewSpellFx,
-} from '@/lib/utils/battle/fx/spell-preview';
+import icons from '@/data/templates/heroes-homm/icons.json';
+import rows from '@/data/templates/heroes-homm/spells.json';
+import { parseSpellFx } from '@/lib/utils/battle/fx/spell-fx-schema';
+import { previewSpellFx } from '@/lib/utils/battle/fx/spell-preview';
+import { readSpellDefinition } from '@/lib/utils/spells/model/read';
+import { spellRules } from '@/lib/utils/spells/to-book-spell';
 
 export const metadata = { title: 'Spells and effects' };
+
+const ICONS: Partial<Record<string, string>> = icons.spells;
+
+function cardOf(row: (typeof rows)[number]): SpellCardData {
+    const definition = readSpellDefinition({ id: row.slug, ...row });
+
+    const spell = {
+        id: row.slug,
+        name: row.name,
+        level: row.level,
+        groupId: row.groupId ?? null,
+        fx: parseSpellFx(row.fx),
+    };
+
+    return {
+        ...previewSpellFx(
+            { ...spell, definition },
+            {
+                school: row.groupId ?? 'No school',
+                description: row.description,
+            }
+        ),
+        previewSpell: { ...spell, rules: spellRules(definition) },
+        icon: ICONS[row.slug] ?? null,
+    };
+}
 
 export default function FxSpellsPage() {
     if (process.env.NODE_ENV !== 'development') notFound();
 
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-
-    const spells: SpellCardData[] = SPELLS.map((spell) => ({
-        ...previewSpellFx(spell, SPELL_FX_BY_NAME[spell.name]),
-        previewSpell: libraryPreviewSpell(spell, SPELL_FX_BY_NAME[spell.name]),
-        icon:
-            supabaseUrl && spell.iconKey
-                ? iconPublicUrl(supabaseUrl, spell.iconKey, 'spell')
-                : null,
-    }));
-
-    return <FxSpells spells={spells} />;
+    return <FxSpells spells={rows.map(cardOf)} />;
 }
