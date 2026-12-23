@@ -37,6 +37,16 @@ pnpm battle-sweep …                               # srd-5.2, heroes-homm, grim
 
 ---
 
+## Що лишила хвиля 5
+
+- Лічильники: `system-ratchet.ts --summary` (d20 2 235 у 352 файлах, wfrp 167 у 56), `ratchets/known-5e-leaks.json` — 127 місць, де ядро нав'язує 5e тестовій базі `d6pool` (файл:рядок — `5a-guards.md`, розд. 4). Обидва лише зменшуються, кожне завдання прибирає свої записи в тому ж коміті.
+- Хто що прибирає з `known-5e-leaks`: 3.3 — `participant` (крім моралі); 3.4 — `heroRow`, `heroDefaults`, `rest` (слоти героя без магії, ініціатива 10, `restParty` приймає відпочинок при `rest.kinds: false`); 3.5 — `sheet`, `ui` (рядок виснаження у `CombatTab`), `progression`; 3.2 — `contract` (`stat-columns`, `doubleDice`, `levels`); 4.3 — `combatStats.morale`, `characteristics.ext.morale` юніта; 4.4 — `attackBody` (`offHand`, `cunningStrike`, `useInspiration`); 4.7 — легендарні поля `unitRow`. Решта `unitRow` (CR, XP, статблок) — 3.2 або явний залишок у звіті.
+- Колонки `core.prisma` у списку — форма сховища, вони лишаються (С5); приймання: порожньо для класів, слотів, виборів і компендіуму, решта — перелік із поясненням.
+- «Словник d20» не рахує `spellcasting` (383), `saving throw` (100), `hit dice/die` (114): у звіті хвилі наводити їх окремо.
+- `feat` не оголошено в `contentTables` d20: вирішити в 3.7.
+
+---
+
 ## Частина 1. Стан модулів, публічна поверхня, склад
 
 | Завдання | Файли | Залежить | \|\| |
