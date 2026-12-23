@@ -64,10 +64,11 @@ export type ActionPreview = {
     effects: EffectDescription[];
     confirmation?: ConfirmationNotice;
 };
-/** Read by the policy, never stored. `savedLinks`: links the changed records already hold where `changes[].before` does not show them. `newLinks`: set by an action that compared each record itself, replaces the comparison with the input. */
+/** Read by the policy, never stored. `savedLinks`: links the changed records already hold where `changes[].before` does not show them. `newLinks`: set by an action that compared each record itself, replaces the comparison with the input. `changesRules`: the input does not show that campaign rules or settings change. */
 export type PreparedPreview = Omit<ActionPreview, 'confirmation'> & {
     savedLinks?: string[];
     newLinks?: string[];
+    changesRules?: boolean;
 };
 export type ActionResult = {
     data: JsonValue;

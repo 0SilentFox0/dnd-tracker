@@ -31,6 +31,11 @@ export const sourceLinks = ({ items, credits }: SourceSelection): string[] => [
     ...addedLinks(credits.before, credits.after),
 ];
 
+const RULE_SCOPES = new Set(['rules', 'settings']);
+
+export const sourceChangesRules = ({ items }: SourceSelection): boolean =>
+    items.some(({ scope }) => RULE_SCOPES.has(scope));
+
 /** The same rows of the same source version, whatever order the database returned them in. */
 export const selectionDigest = ({ items, credits }: SourceSelection): string =>
     requestDigest([

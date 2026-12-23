@@ -251,7 +251,8 @@ async function dispatchActionWith(
             action,
             await executionModeFor(caller, db),
             prepared,
-            input
+            input,
+            confirmation
         ) === 'none'
     ) {
         const receipt = await executeIntent(

@@ -66,6 +66,9 @@ export function confirmationNotice(
     return {
         reasons: [
             ...(reason ? [reason] : []),
+            ...(preview.changesRules && reason !== 'campaign-settings'
+                ? (['campaign-settings'] as const)
+                : []),
             ...(links.length ? (['new-link'] as const) : []),
         ],
         links: links
@@ -76,7 +79,12 @@ export function confirmationNotice(
 }
 
 export const shownPreview = (
-    { savedLinks: _saved, newLinks: _new, ...preview }: PreparedPreview,
+    {
+        savedLinks: _saved,
+        newLinks: _new,
+        changesRules: _rules,
+        ...preview
+    }: PreparedPreview,
     confirmation: ConfirmationNotice
 ): ActionPreview => ({
     ...preview,
@@ -87,7 +95,8 @@ export function confirmationFor(
     def: AssistantActionDef,
     mode: ExecutionMode,
     preview: PreparedPreview,
-    input: unknown
+    input: unknown,
+    notice?: ConfirmationNotice
 ): 'none' | 'human' {
     if (mode !== 'review' && mode !== 'auto')
         throw new ContentError(API_ERRORS.ASSISTANT_UNKNOWN_EXEC_MODE, 400);
@@ -107,7 +116,7 @@ export function confirmationFor(
         );
 
     return mode === 'review' ||
-        confirmationNotice(def, preview, input).reasons.length > 0
+        (notice ?? confirmationNotice(def, preview, input)).reasons.length > 0
         ? 'human'
         : 'none';
 }

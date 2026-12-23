@@ -17,6 +17,7 @@ import { importLinks } from './saved-links';
 import {
     defaultSourcePreview,
     selectionDigest,
+    sourceChangesRules,
     sourceLinks,
     type SourceSelection,
 } from './source-preview';
@@ -342,10 +343,13 @@ async function prepareOperation(
 
     let newLinks: string[] | undefined;
 
+    let changesRules = false;
+
     if (operation.id === 'source.apply') {
         const selection = await applySourceDraft(ports, scope, input.body);
 
         newLinks = sourceLinks(selection);
+        changesRules = sourceChangesRules(selection);
         preconditions.selection = jsonContent({
             ...selection,
             items: selection.items.map(({ held: _held, ...item }) => item),
@@ -354,6 +358,7 @@ async function prepareOperation(
         const selection = await ports.sourcePreview(caller.actor, 'safe');
 
         newLinks = sourceLinks(selection);
+        changesRules = sourceChangesRules(selection);
         // a digest: a whole template update does not fit the intent
         preconditions.selection = selectionDigest(selection);
     } else if (operation.id === 'content.import')
@@ -375,6 +380,7 @@ async function prepareOperation(
         newLinks:
             newLinks ??
             (await ports.importLinks(caller.actor, operation.id, input)),
+        changesRules,
     };
 }
 

@@ -96,6 +96,24 @@ describe('links brought by source rows in auto', () => {
         }
     );
 
+    it.each([
+        ['source.apply', 'rules'],
+        ['source.apply', 'settings'],
+        ['source.apply-safe', 'rules'],
+        ['source.apply-safe', 'settings'],
+    ] as const)('%s asks before it changes campaign %s', async (actionId, scope) => {
+        const { result, intents } = await run(actionId, [
+            row('Goblin', { hp: 1 }, { hp: 2 }),
+            { ...row('criticals', { critOn: 20 }, { critOn: 19 }), scope },
+        ]);
+
+        expect(result).toMatchObject({
+            kind: 'pending',
+            confirmation: { reasons: ['campaign-settings'], linkCount: 0 },
+        });
+        expect(JSON.stringify(intents)).not.toContain('changesRules');
+    });
+
     it.each(['source.apply', 'source.apply-safe'] as const)(
         '%s asks for a link the same row does not hold yet',
         async (actionId) => {
