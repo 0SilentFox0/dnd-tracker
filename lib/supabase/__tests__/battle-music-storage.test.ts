@@ -38,9 +38,12 @@ vi.mock('@/lib/supabase/admin', () => ({
 
 const PATH = 'camp1/0123456789abcdef0123456789abcdef.mp3';
 
-describe('battle-music storage', () => {
-    beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+    vi.clearAllMocks();
+    vi.stubEnv('STORAGE_DELETE', 'true');
+});
 
+describe('battle-music storage', () => {
     it('шлях належить кампанії лише у форматі <campaignId>/<uuid32>.mp3|m4a', () => {
         expect(trackPathOwnedBy(PATH, 'camp1')).toBe(true);
         expect(trackPathOwnedBy(PATH, 'camp2')).toBe(false);

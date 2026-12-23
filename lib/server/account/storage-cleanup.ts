@@ -8,6 +8,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { AVATARS_BUCKET } from '@/lib/supabase/avatar-storage';
 import { BATTLE_MAPS_BUCKET } from '@/lib/supabase/battle-map-storage';
 import { listEntries, type StorageBucket } from '@/lib/supabase/list-entries';
+import { removeObjects } from '@/lib/supabase/remove-objects';
 
 export type StoragePlan = { bucket: string; paths: string[] }[];
 
@@ -77,9 +78,10 @@ export async function removeStoragePlan(plan: StoragePlan): Promise<void> {
 
     for (const { bucket, paths } of plan)
         for (let i = 0; i < paths.length; i += REMOVE_CHUNK) {
-            const { error } = await admin.storage
-                .from(bucket)
-                .remove(paths.slice(i, i + REMOVE_CHUNK));
+            const { error } = await removeObjects(
+                admin.storage.from(bucket),
+                paths.slice(i, i + REMOVE_CHUNK)
+            );
 
             if (error) throw error;
         }

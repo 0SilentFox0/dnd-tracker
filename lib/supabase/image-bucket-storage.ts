@@ -1,6 +1,7 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { ensureBucket } from '@/lib/supabase/buckets';
+import { removeObjects } from '@/lib/supabase/remove-objects';
 import { isHostedOnProjectStorage } from '@/lib/utils/common/image-url';
 import { bucketObjectPath } from '@/lib/utils/common/image-url';
 import type { Result } from '@/types/common';
@@ -98,9 +99,10 @@ export function imageBucketStorage<T extends string>({
         if (paths.length === 0) return;
 
         try {
-            const { error } = await createAdminClient()
-                .storage.from(bucket)
-                .remove(paths);
+            const { error } = await removeObjects(
+                createAdminClient().storage.from(bucket),
+                paths
+            );
 
             if (error && options.strict)
                 throw new Error('Failed to clean up media');
@@ -149,9 +151,10 @@ export function imageBucketStorage<T extends string>({
 
         if (valid.length === 0) return;
 
-        const { error } = await createAdminClient()
-            .storage.from(bucket)
-            .remove(valid.map((n) => `${ownerId}/${n}`));
+        const { error } = await removeObjects(
+            createAdminClient().storage.from(bucket),
+            valid.map((n) => `${ownerId}/${n}`)
+        );
 
         if (error) throw new Error('Failed to clean up media');
     }

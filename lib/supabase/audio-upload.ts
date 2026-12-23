@@ -2,6 +2,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { TRACK_CACHE_SECONDS, TRACK_FORMATS } from '@/lib/constants/music';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { ensureBucket } from '@/lib/supabase/buckets';
+import { removeObjects } from '@/lib/supabase/remove-objects';
 import type { TrackUploadTicket } from '@/types/audio';
 import type { Result } from '@/types/common';
 
@@ -144,7 +145,7 @@ export async function verifyUploadedAudio(
         !data.size ||
         data.size > maxBytes
     ) {
-        await bucket.remove([path]);
+        await removeObjects(bucket, [path]);
 
         return { ok: false, message: invalidMessage };
     }

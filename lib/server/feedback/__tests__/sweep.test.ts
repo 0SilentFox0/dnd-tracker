@@ -26,6 +26,7 @@ const old = '2026-12-01T00:00:00Z';
 const fresh = '2026-12-07T11:00:00Z';
 
 beforeEach(() => {
+    vi.stubEnv('STORAGE_DELETE', 'true');
     Object.values(m).forEach((fn) => fn.mockReset());
     m.remove.mockResolvedValue({ error: null });
     m.list.mockImplementation(async (prefix: string) =>

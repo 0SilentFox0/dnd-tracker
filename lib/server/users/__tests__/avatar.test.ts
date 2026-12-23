@@ -38,6 +38,7 @@ vi.mock('@/lib/supabase/admin', () => ({
 }));
 
 beforeEach(() => {
+    vi.stubEnv('STORAGE_DELETE', 'true');
     vi.clearAllMocks();
     vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://p.supabase.co');
     updateUserById.mockResolvedValue({ error: null });

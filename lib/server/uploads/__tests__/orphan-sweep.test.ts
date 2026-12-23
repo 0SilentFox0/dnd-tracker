@@ -58,6 +58,7 @@ const storage = (buckets: Record<string, Tree>) =>
 const sweep = (signal?: AbortSignal) => sweepOrphanUploads({ now: NOW, signal });
 
 beforeEach(() => {
+    vi.stubEnv('STORAGE_DELETE', 'true');
     vi.resetAllMocks();
     vi.stubEnv('UPLOAD_SWEEP_DELETE', 'true');
     vi.spyOn(console, 'warn').mockImplementation(() => {});

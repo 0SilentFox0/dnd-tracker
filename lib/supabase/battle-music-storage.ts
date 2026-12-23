@@ -12,6 +12,7 @@ import {
     createAudioUploadTicket,
     verifyUploadedAudio,
 } from '@/lib/supabase/audio-upload';
+import { removeObjects } from '@/lib/supabase/remove-objects';
 import { bucketObjectPath } from '@/lib/utils/common/image-url';
 import type { TrackUploadTicket } from '@/types/audio';
 import type { Result } from '@/types/common';
@@ -44,9 +45,10 @@ export async function removeTrackFile(
     if (!path) return;
 
     try {
-        const { error } = await createAdminClient()
-            .storage.from(BATTLE_MUSIC_BUCKET)
-            .remove([path]);
+        const { error } = await removeObjects(
+            createAdminClient().storage.from(BATTLE_MUSIC_BUCKET),
+            [path]
+        );
 
         if (error) {
             if (options.strict)

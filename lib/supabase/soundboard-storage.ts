@@ -14,6 +14,7 @@ import {
     uploadAudioObject,
     verifyUploadedAudio,
 } from '@/lib/supabase/audio-upload';
+import { removeObjects } from '@/lib/supabase/remove-objects';
 import { bucketObjectPath } from '@/lib/utils/common/image-url';
 import type { TrackUploadTicket } from '@/types/audio';
 import type { Result } from '@/types/common';
@@ -41,9 +42,10 @@ export const soundObjectPath = (url: string): string | null =>
 
 export async function removeSoundObject(path: string): Promise<void> {
     try {
-        const { error } = await createAdminClient()
-            .storage.from(SOUNDBOARD_BUCKET)
-            .remove([path]);
+        const { error } = await removeObjects(
+            createAdminClient().storage.from(SOUNDBOARD_BUCKET),
+            [path]
+        );
 
         if (error)
             console.warn('[soundboard] remove failed', path, error.message);

@@ -51,6 +51,7 @@ describe('discard unused battle map background', () => {
         vi.clearAllMocks();
         vi.spyOn(console, 'warn').mockImplementation(() => undefined);
         vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://p.supabase.co');
+        vi.stubEnv('STORAGE_DELETE', 'true');
         db.battleMap.findFirst.mockResolvedValue(null);
         db.battleMapVersion.findFirst.mockResolvedValue(null);
         db.battleScene.findFirst.mockResolvedValue(null);

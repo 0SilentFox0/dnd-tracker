@@ -14,6 +14,7 @@ import { sweepAllOrphanUnitProfileFiles } from '@/lib/server/units/profile-file-
 import { sweepOrphanUploads } from '@/lib/server/uploads/orphan-sweep';
 import { sweepAllOrphanLocationFiles } from '@/lib/server/world/location-file-sweep';
 import { sweepAllOrphanTerrainFiles } from '@/lib/server/world/terrain-file-sweep';
+import { isProductionDeploy } from '@/lib/supabase/remove-objects';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { bearerToken } from '@/lib/utils/api/bearer';
 import { safeEqual } from '@/lib/utils/api/safe-equal';
@@ -26,11 +27,11 @@ export const maxDuration = 300;
 // together they leave 10 s of maxDuration for the metrics and the answer
 const LIMITS = { budgetMs: 240_000, stepTimeoutMs: 50_000 };
 
-/** Local and preview databases share Storage with production but not its rows, so there most of its files look orphaned. */
+/** STORAGE_DELETE does not open these: a local database knows few of the files, the rest would look orphaned. */
 const productionOnly =
     (run: CronStep['run']): CronStep['run'] =>
     async (signal) => {
-        if (process.env.VERCEL_ENV === 'production') return run(signal);
+        if (isProductionDeploy()) return run(signal);
 
         logger.warn('[cron] storage step skipped outside production');
     };

@@ -12,6 +12,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { BATTLE_MAPS_BUCKET } from '@/lib/supabase/battle-map-storage';
 import { isMissingBucket } from '@/lib/supabase/buckets';
 import { listEntries, type StorageBucket } from '@/lib/supabase/list-entries';
+import { removeObjects } from '@/lib/supabase/remove-objects';
 import { logger } from '@/lib/utils/common/logger';
 
 /** Buckets of signed uploads with one folder per owner. `user-avatars` is absent: its reference lives in Supabase Auth, and each commit clears it. */
@@ -156,7 +157,10 @@ export async function sweepOrphanUploads({
             signal?.throwIfAborted();
 
             if (remove) {
-                const { error } = await storageOf(bucket).remove(paths);
+                const { error } = await removeObjects(
+                    storageOf(bucket),
+                    paths
+                );
 
                 if (error) {
                     total.failed += paths.length;

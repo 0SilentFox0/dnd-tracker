@@ -52,6 +52,7 @@ vi.mock('@/lib/supabase/admin', () => ({
 import { planUserStorage, removeStoragePlan } from '../storage-cleanup';
 
 beforeEach(() => {
+    vi.stubEnv('STORAGE_DELETE', 'true');
     files.current = {};
     files.touched.clear();
     files.removed = [];

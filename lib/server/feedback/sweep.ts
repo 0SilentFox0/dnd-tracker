@@ -4,6 +4,7 @@ import { prisma } from '@/lib/db';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { isMissingBucket } from '@/lib/supabase/buckets';
 import { listEntries } from '@/lib/supabase/list-entries';
+import { removeObjects } from '@/lib/supabase/remove-objects';
 import { logger } from '@/lib/utils/common/logger';
 
 const CHUNK = 50;
@@ -74,7 +75,10 @@ export async function sweepOrphanFeedbackImages(
     for (let i = 0; i < orphans.length; i += REMOVE_CHUNK) {
         signal?.throwIfAborted();
 
-        const { error } = await bucket.remove(orphans.slice(i, i + REMOVE_CHUNK));
+        const { error } = await removeObjects(
+            bucket,
+            orphans.slice(i, i + REMOVE_CHUNK)
+        );
 
         if (error) throw error;
     }

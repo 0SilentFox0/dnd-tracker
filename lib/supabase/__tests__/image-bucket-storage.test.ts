@@ -48,6 +48,7 @@ const url = (path: string, bucket = 'test-bucket') =>
 beforeEach(() => {
     vi.clearAllMocks();
     vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://p.supabase.co');
+    vi.stubEnv('STORAGE_DELETE', 'true');
     listBuckets.mockResolvedValue({
         data: [{ name: 'test-bucket' }],
         error: null,

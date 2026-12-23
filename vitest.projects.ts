@@ -33,6 +33,7 @@ export const RATCHET_TESTS = [
     'lib/__tests__/server-entry-imports.test.ts',
     'lib/__tests__/statblock-guard.test.ts',
     'lib/__tests__/statblock-write-guard.test.ts',
+    'lib/__tests__/storage-deletes.test.ts',
     'lib/__tests__/system-core-imports.test.ts',
     'lib/__tests__/system-imports.test.ts',
     'lib/__tests__/system-install-entries.test.ts',

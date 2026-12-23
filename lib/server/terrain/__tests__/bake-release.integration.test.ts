@@ -65,6 +65,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())('bakeTerrain releases the previous bak
     beforeEach(() => {
         removed.clear();
         vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://files.test');
+        vi.stubEnv('STORAGE_DELETE', 'true');
     });
 
     afterAll(async () => {

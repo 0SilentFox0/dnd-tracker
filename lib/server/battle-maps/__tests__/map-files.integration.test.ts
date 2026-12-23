@@ -190,6 +190,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())('battle map files (local DB)', () => {
         bucket.files.clear();
         vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://files.test');
         vi.stubEnv('UPLOAD_SWEEP_DELETE', 'true');
+        vi.stubEnv('STORAGE_DELETE', 'true');
         vi.spyOn(console, 'info').mockImplementation(() => {});
     });
 
