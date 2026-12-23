@@ -27,6 +27,9 @@ export function QuizShell({
         if (!el) return;
 
         const fit = () => {
+            // measured at full height, so slack under a short page is not counted
+            el.style.setProperty('--quiz-offset', '0px');
+
             const doc = document.documentElement;
 
             const rect = el.getBoundingClientRect();
@@ -42,7 +45,23 @@ export function QuizShell({
 
         window.addEventListener('resize', fit);
 
-        return () => window.removeEventListener('resize', fit);
+        let frame = 0;
+
+        // blocks above the shell (onboarding hint) appear and leave after mount
+        const observer = new ResizeObserver(() => {
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(fit);
+        });
+
+        const page = el.closest('.hud-page');
+
+        if (page) observer.observe(page);
+
+        return () => {
+            window.removeEventListener('resize', fit);
+            cancelAnimationFrame(frame);
+            observer.disconnect();
+        };
     }, []);
 
     return (

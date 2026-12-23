@@ -1,7 +1,7 @@
 {
   "2026-12-23-character-quiz": {
     "title": "A quiz for creating heroes",
-    "body": "Creating a hero is now a short quiz: name, origin, class and core scores on a few screens, with a live hero card beside it. Switch to Detailed for skills, saves, alignment and the full details."
+    "body": "Creating a hero is now a short quiz: name, origin, class and core scores on a few screens, with a live hero card beside it. Switch to Detailed for skills, saves, alignment and the full details. Players build their draft with the same quiz."
   },
   "2026-12-20-nested-region-map": {
     "title": "A nested map can be a region",

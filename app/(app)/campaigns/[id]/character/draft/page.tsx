@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 
 import '@/lib/server/systems/registry';
-import { PlayerDraftForm } from '@/components/characters/player-draft/PlayerDraftForm';
+import { PlayerQuizForm } from '@/components/characters/player-draft/PlayerQuizForm';
 import { SystemDraftForm } from '@/components/systems/SystemDraftForm';
 import { SystemGate } from '@/components/systems/SystemGate';
 import type { GoalKind } from '@/lib/constants/characters';
@@ -90,7 +90,7 @@ export default async function PlayerDraftPage({
 
     return (
         <SystemGate system={rules.system}>
-            <PlayerDraftForm
+            <PlayerQuizForm
                 campaignId={id}
                 characterId={c.id}
                 initial={initial}

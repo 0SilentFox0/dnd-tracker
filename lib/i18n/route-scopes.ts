@@ -163,8 +163,16 @@ export const ROUTE_SCOPES = {
     new: ['campaigns'],
     '[id]': ['dashboard', 'rules', 'session'],
     '[id]/character': ['characterSheet', 'abilityDisplay', 'rules'],
-    '[id]/character/draft': ['characterSheet', 'contentLibrary'],
-    '[id]/character/new': ['characterSheet', 'contentLibrary'],
+    '[id]/character/draft': [
+        'characterSheet',
+        'contentLibrary',
+        'characterQuiz',
+    ],
+    '[id]/character/new': [
+        'characterSheet',
+        'contentLibrary',
+        'characterQuiz',
+    ],
     '[id]/character/edit': ['characterSheet', 'contentLibrary'],
     '[id]/battles': [
         'battle',
