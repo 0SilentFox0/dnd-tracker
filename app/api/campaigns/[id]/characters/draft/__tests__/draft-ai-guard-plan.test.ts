@@ -19,11 +19,13 @@ vi.mock('@/lib/server/billing/entitlements', async () => {
 
 import { guardDraftAi } from '../draft-ai-guard';
 
+const rules = { system: { key: 'homm' } };
+
 beforeEach(() => {
     h.access.mockResolvedValue({
         userId: 'u1',
         isDM: true,
-        campaign: { id: 'c1', demoOwnerId: null, members: [] },
+        campaign: { id: 'c1', demoOwnerId: null, members: [], rules },
     });
 });
 
@@ -35,7 +37,7 @@ describe('guardDraftAi plan gate', () => {
 
         h.plan.value = 'hero';
 
-        expect(await guardDraftAi('c1')).toEqual({ userId: 'u1' });
+        expect(await guardDraftAi('c1')).toEqual({ userId: 'u1', rules });
     });
 
     it('requires aiImages for avatars', async () => {
@@ -47,6 +49,6 @@ describe('guardDraftAi plan gate', () => {
 
         h.plan.value = 'legend';
 
-        expect(await guardDraftAi('c1', 'aiImages')).toEqual({ userId: 'u1' });
+        expect(await guardDraftAi('c1', 'aiImages')).toEqual({ userId: 'u1', rules });
     });
 });

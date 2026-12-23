@@ -94,10 +94,6 @@ export async function generateBackstory(
 
     if (limited) return limited;
 
-    const access = await requireCampaignAccess(campaignId);
-
-    if (access instanceof NextResponse) return access;
-
     const model = await pickDmTextModel(campaignId);
 
     if (!model)
@@ -109,7 +105,7 @@ export async function generateBackstory(
         const { object } = await generateObject({
             model,
             schema: resultSchema,
-            prompt: buildBackstoryPrompt(data, locale, access.campaign.rules),
+            prompt: buildBackstoryPrompt(data, locale, guard.rules),
         });
 
         return NextResponse.json(object);

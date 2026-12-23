@@ -7,16 +7,12 @@ import { guardDraftAi, limitDraftAi } from '../draft-ai-guard';
 import { pickDmImageModel } from '@/lib/ai/dm-model';
 import { AiImageError, generateAvatarImage } from '@/lib/ai/images';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import {
-    type CampaignAccessResult,
-    requireCampaignAccess,
-} from '@/lib/utils/api/api-auth';
+import type { Ruleset } from '@/lib/utils/rules/schema';
 
 vi.mock('../draft-ai-guard', () => ({
     guardDraftAi: vi.fn(),
     limitDraftAi: vi.fn(),
 }));
-vi.mock('@/lib/utils/api/api-auth', () => ({ requireCampaignAccess: vi.fn() }));
 vi.mock('@/lib/ai/dm-model', () => ({ pickDmImageModel: vi.fn() }));
 vi.mock('@/lib/ai/images', () => {
     class AiImageError extends Error {
@@ -39,9 +35,10 @@ const body = {
 };
 
 const playSystem = (key: string) =>
-    vi.mocked(requireCampaignAccess).mockResolvedValue({
-        campaign: { rules: { system: { key } } },
-    } as CampaignAccessResult);
+    vi.mocked(guardDraftAi).mockResolvedValue({
+        userId: 'u1',
+        rules: { system: { key } } as Ruleset,
+    });
 
 const post = (payload: unknown = body, signal?: AbortSignal) =>
     generateDraftAvatar(
@@ -56,7 +53,6 @@ const post = (payload: unknown = body, signal?: AbortSignal) =>
 describe('generateDraftAvatar', () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        vi.mocked(guardDraftAi).mockResolvedValue({ userId: 'u1' });
         vi.mocked(limitDraftAi).mockResolvedValue(null);
         playSystem('homm');
         vi.mocked(pickDmImageModel).mockResolvedValue({

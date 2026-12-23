@@ -11,7 +11,6 @@ import {
     HERO_ARCHETYPE_KEYS,
     heroArchetype,
 } from '@/lib/constants/hero-archetypes';
-import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { parseBody } from '@/lib/utils/api/parse-body';
 
@@ -42,16 +41,12 @@ export async function generateDraftAvatar(
 
     if (limited) return limited;
 
-    const access = await requireCampaignAccess(campaignId);
-
-    if (access instanceof NextResponse) return access;
-
     const picked = await pickDmImageModel(campaignId);
 
     if (!picked)
         return errorResponse(API_ERRORS.AI_NOT_CONFIGURED_FOR_PLAYERS, 400);
 
-    const { portrait } = aiSettingOf(access.campaign.rules);
+    const { portrait } = aiSettingOf(guard.rules);
 
     const prompt = `${portrait}: ${data.name}, a ${data.race} ${data.class} (${heroArchetype(data.archetype).key ?? 'universal'}). Head-and-shoulders bust, dramatic painterly lighting, no text, no letters, no watermark.`;
 

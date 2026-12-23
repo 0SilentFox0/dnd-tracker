@@ -15,12 +15,13 @@ import {
     checkRateLimit,
     rateLimitResponse,
 } from '@/lib/utils/api/rate-limit';
+import type { Ruleset } from '@/lib/utils/rules/schema';
 
 /** DM or a player without an active character, on a DM plan with the feature; rate limit lives in `limitDraftAi`. */
 export async function guardDraftAi(
     campaignId: string,
     feature: PlanFeature = 'aiAssistant'
-): Promise<NextResponse | { userId: string }> {
+): Promise<NextResponse | { userId: string; rules: Ruleset }> {
     const access = await requireCampaignAccess(campaignId);
 
     if (access instanceof NextResponse) return access;
@@ -48,7 +49,7 @@ export async function guardDraftAi(
 
     if (feature !== 'aiAssistant') assertFeature(plan, feature);
 
-    return { userId: access.userId };
+    return { userId: access.userId, rules: access.campaign.rules };
 }
 
 export async function limitDraftAi(
