@@ -34,6 +34,7 @@ import {
     type SpellMapContext,
     type SpellRef,
     type SpellTargetResolution,
+    TARGET_MISSING,
 } from '@/lib/utils/battle/spell/targeting/types';
 import { withoutWarded } from '@/lib/utils/battle/spell/targeting/ward-filter';
 import { REJECT } from '@/lib/utils/battle/store/reject';
@@ -97,7 +98,7 @@ function pickedOrError(
     );
 
     if (chosen.some((p) => !p))
-        return fail(textRef('battleActions.spell.target.targetMissing'));
+        return fail(TARGET_MISSING);
 
     const picked = chosen as BattleParticipant[];
 

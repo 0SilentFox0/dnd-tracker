@@ -1,3 +1,4 @@
+import { textRef } from '@/lib/i18n/text-ref';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { CastExtension } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
@@ -53,6 +54,11 @@ export interface SpellMapContext {
 }
 
 export type { SpellTemplate };
+
+/** The answer for a picked target that is not in the battle or is not seen */
+export const TARGET_MISSING = textRef(
+    'battleActions.spell.target.targetMissing'
+);
 
 export const fail = (error: LogLine): SpellTargetResolution => ({
     ok: false,

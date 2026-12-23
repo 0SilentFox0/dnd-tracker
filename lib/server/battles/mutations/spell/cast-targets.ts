@@ -25,6 +25,7 @@ import {
     pacifiedBlock,
     resolveSpellTargets,
 } from '@/lib/utils/battle/spell/spell-targeting';
+import { TARGET_MISSING } from '@/lib/utils/battle/spell/targeting/types';
 import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import { BattleRuleError, ruleErrorOf } from '@/lib/utils/battle/store';
 import { objectsNear } from '@/lib/utils/battle/summon/objects-near';
@@ -172,6 +173,33 @@ function resolvePassenger(
         );
 
     return data.passengerId;
+}
+
+/** A round that only prepares a long cast: the last one would not find such a target, everything else about it may still change */
+export function assertTargetsFound(
+    ctx: BattleMutationContext,
+    data: SpellRequestData,
+    order: BattleParticipant[],
+    caster: BattleParticipant,
+    spell: Spellcast,
+    unseen: ReadonlySet<string>
+): void {
+    const found = resolveSpellTargets(
+        order,
+        caster,
+        spell,
+        resolveTargeting(spell.definition.targeting, caster),
+        data.targetIds,
+        {
+            map: ctx.meta.map,
+            rules: ctx.meta.rules,
+            targetCell: data.targetCell,
+            unseen,
+        }
+    );
+
+    if (!found.ok && found.error === TARGET_MISSING)
+        throw ruleErrorOf('invalid_target', found.error);
 }
 
 export function resolveCastTargets(

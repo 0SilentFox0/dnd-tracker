@@ -25,6 +25,7 @@ import {
 } from '@/lib/server/battles/mutations/spell/cast-preflight';
 import { openCastReactionIfAny } from '@/lib/server/battles/mutations/spell/cast-reaction';
 import {
+    assertTargetsFound,
     prepareCastDice,
     resolveCastTargets,
 } from '@/lib/server/battles/mutations/spell/cast-targets';
@@ -195,7 +196,11 @@ export function createSpellMutation(
                 hasGrant: !!grant,
             });
 
-            if ('result' in long) return long.result;
+            if ('result' in long) {
+                assertTargetsFound(ctx, data, order, caster, spell, unseen);
+
+                return long.result;
+            }
 
             caster = long.caster;
             order = long.order;
