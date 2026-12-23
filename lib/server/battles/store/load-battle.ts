@@ -174,10 +174,17 @@ async function effectiveMapOf(
     base: BattleMapConfig | null,
     ref: BattleMapRef | null,
     state: BattleMapState | null
-): Promise<BattleMapConfig | null> {
-    if (!base) return null;
+): Promise<{ map: BattleMapConfig | null; mapBase: MapBase | null }> {
+    if (!base) return { map: null, mapBase: null };
 
-    if (!ref) return composeEffectiveMap(base, state);
+    if (!ref)
+        return {
+            map: composeEffectiveMap(base, state),
+            mapBase: {
+                ...(base.walls && { walls: base.walls }),
+                ...(base.bars && { bars: base.bars }),
+            },
+        };
 
     const [library, encodedTiles] = await Promise.all([
         getPinnedGeometry(ref.mapId, ref.version),
@@ -201,17 +208,20 @@ async function effectiveMapOf(
 
     const effective = composeEffectiveMap(base, state, library);
 
-    return derived.blocked.size
-        ? {
-              ...effective,
-              blocked: [
-                  ...new Set([
-                      ...(effective.blocked ?? []),
-                      ...derived.blocked,
-                  ]),
-              ],
-          }
-        : effective;
+    return {
+        map: derived.blocked.size
+            ? {
+                  ...effective,
+                  blocked: [
+                      ...new Set([
+                          ...(effective.blocked ?? []),
+                          ...derived.blocked,
+                      ]),
+                  ],
+              }
+            : effective,
+        mapBase: { walls: library.walls, bars: library.bars },
+    };
 }
 
 export async function loadBattle(
@@ -295,7 +305,7 @@ export async function loadBattle(
 
     const stored = (row.map ?? null) as BattleMapConfig | null;
 
-    const [rawRules, withSnap, map] = await Promise.all([
+    const [rawRules, withSnap, { map, mapBase }] = await Promise.all([
         row.status !== BattleStatus.PREPARED && row.rules
             ? withLegacySystem(row.rules, () => loadCampaignRules(db, args))
             : loadCampaignRules(db, args),
@@ -309,14 +319,6 @@ export async function loadBattle(
         isPending: p.isPending,
         participant: rowToParticipant(p),
     }));
-
-    const mapBase: MapBase | null =
-        stored && !mapRef
-            ? {
-                  ...(stored.walls && { walls: stored.walls }),
-                  ...(stored.bars && { bars: stored.bars }),
-              }
-            : null;
 
     return {
         scene,

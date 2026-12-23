@@ -69,6 +69,9 @@ function loadedMap(
 
     const edges = { walls, ...(bars && { bars }) };
 
+    // library arrays are shared between requests
+    if (linked) Object.freeze(walls);
+
     return linked
         ? {
               map: composeEffectiveMap(header, mapState, {
@@ -87,11 +90,14 @@ function loadedMap(
           };
 }
 
-async function foeAfter(
+type Mutate = (
+    ctx: BattleMutationContext
+) => MutationResult | Promise<MutationResult>;
+
+async function runOn(
     maps: ReturnType<typeof loadedMap>,
-    mutate: (
-        ctx: BattleMutationContext
-    ) => MutationResult | Promise<MutationResult>
+    mutate: Mutate,
+    isDM = true
 ) {
     const store = memoryPipeline({
         scene: {
@@ -118,9 +124,10 @@ async function foeAfter(
         },
         participants: [hero, foe],
         pending: [],
-    } satisfies Omit<LoadedBattle, 'isDM'>);
+        isDM,
+    });
 
-    await runGuardedBattleOperationCore(
+    const outcome = await runGuardedBattleOperationCore(
         'dm',
         {},
         undefined,
@@ -140,7 +147,13 @@ async function foeAfter(
         }
     );
 
-    const { upserted } = store.published[0].payload as ClientBattleDelta;
+    return { published: store.published, outcome };
+}
+
+async function foeAfter(maps: ReturnType<typeof loadedMap>, mutate: Mutate) {
+    const { published } = await runOn(maps, mutate);
+
+    const { upserted } = published[0].payload as ClientBattleDelta;
 
     const sent = upserted.find((p) => p.basicInfo.id === 'foe');
 
@@ -158,15 +171,11 @@ const edges = (restore: boolean) => (ctx: BattleMutationContext) =>
     mapEdgeRemoveMutation(ctx, { edges: [GAP], restore });
 
 describe.each([
-    { name: 'own map', linked: false, baseKnown: true },
-    { name: 'library map', linked: true, baseKnown: true },
-    { name: 'library map, base not loaded', linked: true, baseKnown: false },
-])('public delta after a map state change: $name', ({ linked, baseKnown }) => {
-    const after = (stored: Stored, mutate: Parameters<typeof foeAfter>[1]) => {
-        const maps = loadedMap(stored, linked);
-
-        return foeAfter(baseKnown ? maps : { ...maps, mapBase: null }, mutate);
-    };
+    { name: 'own map', linked: false },
+    { name: 'library map', linked: true },
+])('public delta after a map state change: $name', ({ linked }) => {
+    const after = (stored: Stored, mutate: Mutate) =>
+        foeAfter(loadedMap(stored, linked), mutate);
 
     const closed = { [GAP]: { open: false } };
 
@@ -210,13 +219,13 @@ describe.each([
         ).toEqual(HIDDEN);
     });
 
-    it('restored bars hide the enemy only when nothing tells them from a wall', async () => {
+    it('restored bars do not hide the enemy', async () => {
         expect(
             await after(
                 { bars: [GAP], state: { removedEdges: [GAP] } },
                 edges(true)
             )
-        ).toEqual(baseKnown ? 'not sent' : HIDDEN);
+        ).toBe('not sent');
     });
 
     it('an edge that stays removed does not come back with another change', async () => {
@@ -299,3 +308,31 @@ describe.each([
         ).toEqual(SHOWN);
     });
 });
+
+it.each([
+    ['restored edge', edges(true), [GAP]],
+    ['removed edge', edges(false), []],
+])(
+    'library map, %s: no message and no reply carries the other base edges',
+    async (_name, mutate, removedEdges) => {
+        for (const isDM of [true, false]) {
+            const sent = await runOn(
+                loadedMap(
+                    {
+                        walls: [...WALLS, GAP],
+                        bars: ['7:0:e'],
+                        state: { removedEdges },
+                    },
+                    true
+                ),
+                mutate,
+                isDM
+            );
+
+            const text = JSON.stringify(sent);
+
+            expect(text).toContain(GAP);
+            expect(text).not.toMatch(/5:[0134]:e|7:0:e|mapBase/);
+        }
+    }
+);

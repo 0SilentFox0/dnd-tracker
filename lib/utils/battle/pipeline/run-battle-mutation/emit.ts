@@ -13,10 +13,7 @@ import type {
 } from './types';
 
 import { BattleStatus } from '@/lib/constants/battle';
-import {
-    composeEffectiveMap,
-    type LibraryEdges,
-} from '@/lib/utils/battle/map-storage/effective-map';
+import { composeEffectiveMap } from '@/lib/utils/battle/map-storage/effective-map';
 import { persistedMap } from '@/lib/utils/battle/map-storage/persisted-map';
 import { applyScenePatch } from '@/lib/utils/battle/scene-state';
 import type {
@@ -61,19 +58,6 @@ async function sceneAfter(args: {
     return { after, cancelledFrom, knowledge };
 }
 
-/** Edges a linked map is composed with; a restored edge of unknown kind counts as a wall, so nobody is shown by mistake. */
-function linkedEdges(
-    { mapBase, mapState }: BattleMeta,
-    map: BattleMapConfig
-): LibraryEdges {
-    const { walls = [], bars = [] } = mapBase ?? {
-        walls: [...(map.walls ?? []), ...(mapState?.removedEdges ?? [])],
-        bars: map.bars,
-    };
-
-    return { walls, bars };
-}
-
 /** The map as the next load composes it: `scene.map` is absent or still has the old doors and edges when `mapState` changes. */
 function mapAfter(
     meta: BattleMeta,
@@ -84,10 +68,12 @@ function mapAfter(
     // map-update composes its own map from the new library version
     if (!map || scene?.mapState === undefined || scene.mapRef) return map;
 
+    const { walls = [], bars = [] } = meta.mapBase ?? map;
+
     return composeEffectiveMap(
         persistedMap(meta, map, scene.mapState),
         scene.mapState,
-        meta.mapRef && linkedEdges(meta, map)
+        meta.mapRef && { walls, bars }
     );
 }
 

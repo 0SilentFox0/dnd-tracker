@@ -18,8 +18,13 @@ vi.mock('@/lib/server/battle-maps/tiles-service', () => ({
 import { loadBattle } from '../load-battle';
 import { snapshotWrites } from './fixtures/snapshot-writes';
 
+import '@/lib/test/install-systems';
 import { saveBattle } from '@/lib/server/battles/store/save-battle';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
+import {
+    clientMapOf,
+    persistedMap,
+} from '@/lib/utils/battle/map-storage/persisted-map';
 import { toBattleResponse } from '@/lib/utils/battle/pipeline/battle-response';
 import { BattleConflictError } from '@/lib/utils/battle/store/errors';
 import { buildSnapshotState } from '@/lib/utils/battle/store/snapshot-state';
@@ -141,6 +146,65 @@ describe('loadBattle: карта бібліотеки', () => {
         await expect(loadWith({ mapId: 'm1', mapVersion: 3 })).rejects.toThrow(
             'battle map m1@3 is gone'
         );
+    });
+
+    it('linked: mapBase holds the shared library arrays and changes nothing that is stored or sent', async () => {
+        const walls = ['1:1:e', '2:2:s'];
+
+        const bars = ['3:3:e'];
+
+        Object.freeze(walls);
+        Object.freeze(bars);
+        mocks.getPinned.mockResolvedValue({ map: header, walls, bars });
+
+        const loaded = await loadWith({
+            mapId: 'm1',
+            mapVersion: 3,
+            mapState: { removedEdges: ['1:1:e'], doors: {}, fog: null },
+        });
+
+        if (!loaded?.meta.map) throw new Error('no map');
+
+        const { meta, scene } = loaded;
+
+        expect(mocks.getPinned).toHaveBeenCalledOnce();
+        expect(meta.mapBase?.walls).toBe(walls);
+        expect(meta.mapBase?.bars).toBe(bars);
+
+        const without = { ...meta, mapBase: null };
+
+        const patched = { ...meta.map, opacity: 0.9 };
+
+        const payload = (m: LoadedBattle['meta'], isDM: boolean) =>
+            toBattleResponse(
+                { meta: m },
+                scene,
+                [],
+                [],
+                { mode: 'full', entries: [] },
+                { isDM, userId: 'u1' }
+            );
+
+        expect(clientMapOf(meta)).toEqual(header);
+        expect(clientMapOf(without)).toEqual(header);
+
+        for (const state of [meta.mapState, { removedEdges: [], doors: {} }]) {
+            expect(persistedMap(meta, patched, state)).toEqual({
+                ...header,
+                opacity: 0.9,
+            });
+            expect(persistedMap(without, patched, state)).toEqual({
+                ...header,
+                opacity: 0.9,
+            });
+        }
+
+        for (const isDM of [false, true]) {
+            expect(payload(meta, isDM)).toEqual(payload(without, isDM));
+            expect(JSON.stringify(payload(meta, isDM))).not.toMatch(
+                /2:2:s|3:3:e|mapBase/
+            );
+        }
     });
 
     it('inline: бібліотеку не чіпає, стан віднімається від власних ребер', async () => {

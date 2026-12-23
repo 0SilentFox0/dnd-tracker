@@ -130,7 +130,7 @@ export interface BattleMeta {
     map: BattleMapConfig | null;
     mapRef?: BattleMapRef | null;
     mapState?: BattleMapState | null;
-    /** stored own walls/bars of an inline map: `map` has the removed edges already subtracted */
+    /** walls/bars before the removed edges are subtracted: own ones of an inline map, or the library's (shared cache: never edit, store or send) */
     mapBase?: MapBase | null;
     audio?: BattleAudioState | null;
     plan?: BattlePlan | null;
