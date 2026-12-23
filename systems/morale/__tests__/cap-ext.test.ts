@@ -7,12 +7,14 @@ import {
 } from '@/lib/utils/battle/store/split-participant';
 import { hashJson } from '@/lib/utils/battle/store/stable-json';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { d20State, withD20State } from '@/systems/d20/rules/public';
 import {
+    legacyCapShape,
     moraleCapOf,
     moraleCapPart,
+    redactMoraleSlot,
     upgradeLegacyCap,
 } from '@/systems/morale/rules/cap';
+import { MORALE } from '@/systems/morale/rules/participant-ext';
 import type { BattleParticipant } from '@/types/battle';
 
 const place = { orderIndex: 0, isPending: false };
@@ -85,11 +87,7 @@ describe('moraleCapOf', () => {
 
         expect(moraleCapOf(p)).toBe(3);
         expect(
-            moraleCapOf(
-                withD20State(legacyIn(p, 'combatStats', 1), {
-                    morale: { cap: 2 },
-                })
-            )
+            moraleCapOf(MORALE.with(legacyIn(p, 'combatStats', 1), { cap: 2 }))
         ).toBe(2);
     });
 });
@@ -119,7 +117,7 @@ describe('active battle started before the deploy (legacy snapshot shapes)', () 
 
         const upgraded = upgradeLegacyCap(joined.battleData, legacy.snapshot);
 
-        expect(d20State({ ...joined, battleData: upgraded }).morale).toEqual({
+        expect(MORALE.of({ ...joined, battleData: upgraded })).toEqual({
             cap: 1,
         });
 
@@ -137,7 +135,7 @@ describe('active battle started before the deploy (legacy snapshot shapes)', () 
     });
 
     it('upgrade is a no-op with ext present or without a legacy cap', () => {
-        const p = withD20State(createMockParticipant(), { morale: { cap: 2 } });
+        const p = MORALE.with(createMockParticipant(), { cap: 2 });
 
         expect(
             upgradeLegacyCap(p.battleData, { combatStats: { moraleCap: 1 } })
@@ -161,5 +159,44 @@ describe('active battle started before the deploy (legacy snapshot shapes)', () 
         expect(
             upgradeLegacyCap(foreign, { combatStats: { moraleCap: 0 } })
         ).toBe(foreign);
+    });
+});
+
+describe('redactMoraleSlot', () => {
+    const open = {
+        key: 'd20',
+        data: { ext: { morale: { cap: 2, secret: 1 }, lair: {} } },
+    };
+
+    it('gives back only the cap from the full slot', () => {
+        expect(
+            redactMoraleSlot({ key: 'd20', data: { a: 1 } }, 'battle', open)
+        ).toEqual({ key: 'd20', data: { a: 1, ext: { morale: { cap: 2 } } } });
+    });
+
+    it('leaves the slot alone without a cap or under another key', () => {
+        const bare = { key: 'd20', data: {} };
+
+        const foreign = { key: 'wfrp', data: { sin: 1 } };
+
+        expect(redactMoraleSlot(bare, 'battle', bare)).toBe(bare);
+        expect(redactMoraleSlot(foreign, 'battle', foreign)).toBe(foreign);
+    });
+});
+
+describe('legacyCapShape', () => {
+    const snapshot = { combatStats: { moraleCap: 1 } };
+
+    it.each([
+        ['no slot', undefined, true],
+        ['a d20 slot without the cap', { key: 'd20', data: {} }, true],
+        [
+            'a d20 slot with the cap',
+            { key: 'd20', data: { ext: { morale: { cap: 2 } } } },
+            false,
+        ],
+        ['a foreign slot', { key: 'wfrp', data: {} }, false],
+    ])('%s', (_name, slot, present) => {
+        expect(legacyCapShape.present({ snapshot, slot })).toBe(present);
     });
 });

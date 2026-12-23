@@ -6,8 +6,8 @@ import {
     resolved,
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import { AbilitySchema, type FlagEffect } from '@/lib/utils/abilities/schema';
-import { withD20State } from '@/systems/d20/rules/public';
 import { effectiveMorale } from '@/systems/morale/rules/effective-morale';
+import { MORALE } from '@/systems/morale/rules/participant-ext';
 import type { BattleParticipant } from '@/types/battle';
 
 function withMorale(
@@ -56,7 +56,7 @@ describe('effectiveMorale', () => {
 
     it('moraleCap 0 pins morale to 0; cap 2 clamps to ±2; unset falls back to 3', () => {
         const capped = (p: BattleParticipant, cap?: number) =>
-            cap === undefined ? p : withD20State(p, { morale: { cap } });
+            cap === undefined ? p : MORALE.with(p, { cap });
 
         expect(
             effectiveMorale(capped(timed(withMorale(3), 1), 0), []).value

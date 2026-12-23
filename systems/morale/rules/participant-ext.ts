@@ -1,21 +1,25 @@
 import { isRecord } from '@/lib/utils/common/is-record';
-import { registerD20Ext } from '@/systems/d20/rules/public';
+import {
+    defineModuleExt,
+    participantExt,
+} from '@/lib/utils/rules/systems/module-ext';
+import { D20_STATE } from '@/systems/d20/rules/public';
 
 export interface MoraleParticipantState {
     cap: number;
 }
 
-declare module '@/systems/d20/rules/public' {
-    interface D20ParticipantState {
-        morale?: MoraleParticipantState;
+export const MORALE_EXT = defineModuleExt<MoraleParticipantState>(
+    D20_STATE,
+    'morale',
+    {
+        parse: (raw) =>
+            isRecord(raw) &&
+            typeof raw.cap === 'number' &&
+            Number.isFinite(raw.cap)
+                ? { cap: raw.cap }
+                : undefined,
     }
-}
+);
 
-registerD20Ext({
-    key: 'morale',
-    read: (ext) =>
-        isRecord(ext) && typeof ext.cap === 'number' && Number.isFinite(ext.cap)
-            ? { morale: { cap: ext.cap } }
-            : {},
-    write: (state) => state.morale,
-});
+export const MORALE = participantExt(MORALE_EXT);

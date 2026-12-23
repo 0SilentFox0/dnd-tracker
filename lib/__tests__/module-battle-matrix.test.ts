@@ -15,7 +15,7 @@ import { type Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { validateComposition } from '@/lib/utils/rules/systems/compose';
-import { d20State } from '@/systems/d20/rules/public';
+import { MORALE } from '@/systems/morale/rules/participant-ext';
 import type { BattleParticipant } from '@/types/battle';
 
 const sword = {
@@ -152,8 +152,8 @@ describe.each(CASES)('module matrix: $name', ({ rules }) => {
         );
 
         if (hasMorale(rules))
-            expect(d20State(built).morale?.cap).toBe(rules.morale.cap);
-        else expect(d20State(built).morale).toBeUndefined();
+            expect(MORALE.of(built)?.cap).toBe(rules.morale.cap);
+        else expect(MORALE.of(built)).toBeUndefined();
     });
 });
 

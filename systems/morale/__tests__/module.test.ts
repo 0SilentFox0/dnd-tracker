@@ -13,9 +13,9 @@ import { beforeAdvanceHooks } from '@/lib/utils/battle/turn/hooks';
 import { type Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import { d20State } from '@/systems/d20/rules/public';
 import { pendingSlot } from '@/systems/morale/__tests__/pending';
 import { moraleCapPart } from '@/systems/morale/rules/cap';
+import { MORALE } from '@/systems/morale/rules/participant-ext';
 import {
     pendingMoraleOf,
     withPendingMorale,
@@ -82,8 +82,8 @@ describe('morale module on d20', () => {
     });
 
     const capWritten = (rules: Ruleset) =>
-        d20State(moraleCapPart(hero, { row: { level: 1 }, rules, refs: {} }))
-            .morale?.cap;
+        MORALE.of(moraleCapPart(hero, { row: { level: 1 }, rules, refs: {} }))
+            ?.cap;
 
     it('the module sets the cap from the rules, or 0 when morale is off', () => {
         const part = ruleSystemOf(withMorale).participant?.fromCharacter;

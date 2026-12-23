@@ -1,12 +1,12 @@
-import './participant-ext';
+import { MORALE, MORALE_EXT } from './participant-ext';
+
 import { isRecord } from '@/lib/utils/common/is-record';
-import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type {
     LegacyShape,
     ParticipantPart,
     SlotRedactor,
 } from '@/lib/utils/rules/systems/types';
-import { D20_STATE, d20State, d20StateData } from '@/systems/d20/rules/public';
+import { D20_STATE } from '@/systems/d20/rules/public';
 import type { BattleParticipant } from '@/types/battle';
 
 const DEFAULT_CAP = 3;
@@ -35,13 +35,10 @@ export const upgradeLegacyCap: NonNullable<LegacyShape['upgrade']> = (
 
     const cap = isRecord(snapshot) ? legacyMoraleCap(snapshot) : undefined;
 
-    return foreignSlot || d20State(owner).morale || cap === undefined
+    return foreignSlot || MORALE.of(owner) || cap === undefined
         ? battleData
-        : { ...battleData, ...d20StateData(owner, { morale: { cap } }) };
+        : { ...battleData, ...MORALE.patch(owner, { cap }) };
 };
-
-const hasMoraleExt = (slot: SystemSlot): boolean =>
-    isRecord(slot.data) && isRecord(slot.data.ext) && 'morale' in slot.data.ext;
 
 export const legacyCapShape: LegacyShape = {
     id: 'moraleCap',
@@ -50,33 +47,19 @@ export const legacyCapShape: LegacyShape = {
         isRecord(snapshot) &&
         legacyMoraleCap(snapshot) !== undefined &&
         (slot === undefined ||
-            (D20_STATE.read(slot) !== undefined && !hasMoraleExt(slot))),
+            (D20_STATE.read(slot) !== undefined &&
+                MORALE_EXT.read(slot) === undefined)),
 };
 
 /** The cap is public (only the morale value is hidden), so the client's `moraleCapOf` reads the real one */
 export const redactMoraleSlot: SlotRedactor = (slot, _scope, full) => {
-    const cap =
-        isRecord(full?.data) && isRecord(full.data.ext)
-            ? full.data.ext.morale
-            : undefined;
+    const own = MORALE_EXT.read(full);
 
-    return slot.key === D20_STATE.key &&
-        isRecord(slot.data) &&
-        isRecord(cap) &&
-        typeof cap.cap === 'number'
-        ? { ...slot, data: { ...slot.data, ext: { morale: { cap: cap.cap } } } }
-        : slot;
+    return (own && MORALE_EXT.write(slot, own)) ?? slot;
 };
 
 export const moraleCapOf = (p: BattleParticipant): number =>
-    d20State(p).morale?.cap ?? legacyMoraleCap(p) ?? DEFAULT_CAP;
+    MORALE.of(p)?.cap ?? legacyMoraleCap(p) ?? DEFAULT_CAP;
 
-export const moraleCapPart: ParticipantPart<object> = (p, { rules }) => ({
-    ...p,
-    battleData: {
-        ...p.battleData,
-        ...d20StateData(p, {
-            morale: { cap: rules.morale.enabled ? rules.morale.cap : 0 },
-        }),
-    },
-});
+export const moraleCapPart: ParticipantPart<object> = (p, { rules }) =>
+    MORALE.with(p, { cap: rules.morale.enabled ? rules.morale.cap : 0 });

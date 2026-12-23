@@ -7,9 +7,9 @@ import {
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { withD20State } from '@/systems/d20/rules/public';
 import { awaitsMoraleCheck } from '@/systems/morale/rules/awaits-check';
 import { effectiveMorale } from '@/systems/morale/rules/effective-morale';
+import { MORALE } from '@/systems/morale/rules/participant-ext';
 import type { BattleParticipant } from '@/types/battle';
 
 function withCap(
@@ -33,7 +33,7 @@ function withCap(
 
     return moraleCap === undefined
         ? next
-        : withD20State(next, { morale: { cap: moraleCap } });
+        : MORALE.with(next, { cap: moraleCap });
 }
 
 describe('morale rules', () => {

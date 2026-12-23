@@ -6,8 +6,8 @@ import {
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import { parseRules } from '@/lib/utils/rules/schema';
 import type { ActGateScope } from '@/lib/utils/rules/systems/types';
-import { withD20State } from '@/systems/d20/rules/public';
 import { pendingSlot } from '@/systems/morale/__tests__/pending';
+import { MORALE } from '@/systems/morale/rules/participant-ext';
 import type { BattleParticipant } from '@/types/battle';
 
 let ruleSystemOf: typeof import('@/lib/utils/rules/systems').ruleSystemOf;
@@ -19,13 +19,13 @@ beforeAll(async () => {
 const legacy = (over: Partial<BattleParticipant['actionFlags']> = {}) => {
     const p = makeParticipant({ id: 'p' });
 
-    return withD20State(
+    return MORALE.with(
         {
             ...p,
             combatStats: { ...p.combatStats, morale: 2 },
             actionFlags: { ...p.actionFlags, ...over },
         } as BattleParticipant,
-        { morale: { cap: 3 } }
+        { cap: 3 }
     );
 };
 
