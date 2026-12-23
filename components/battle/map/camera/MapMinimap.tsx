@@ -1,6 +1,12 @@
 'use client';
 
-import type { PointerEvent } from 'react';
+import {
+    createContext,
+    memo,
+    type PointerEvent,
+    useContext,
+    useMemo,
+} from 'react';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { Map as MapIcon } from 'lucide-react';
@@ -30,25 +36,63 @@ const phoneOpen = createStorageFlag('battle-map-minimap-phone', false);
 
 const desktopOpen = createStorageFlag('battle-map-minimap-desktop', true);
 
-interface Props {
+interface Viewport {
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+}
+
+interface PanelProps {
     map: BattleMapConfig;
     win: GridWindow;
     participants: BattleParticipant[];
-    viewport: { x: number; y: number; w: number; h: number };
     onPick(nx: number, ny: number): void;
     hiddenCells?: Iterable<string> | null;
     layout: { phone: boolean; rotated?: boolean };
 }
 
+const ViewportContext = createContext<Viewport | null>(null);
+
+/** The camera moves every frame: only the viewport rectangle follows it, the panel stays. */
 export function MapMinimap({
+    viewport,
+    ...panel
+}: PanelProps & { viewport: Viewport }) {
+    return (
+        <ViewportContext.Provider value={viewport}>
+            <MinimapPanel {...panel} />
+        </ViewportContext.Provider>
+    );
+}
+
+function MinimapViewportRect({ cols, rows }: { cols: number; rows: number }) {
+    const viewport = useContext(ViewportContext);
+
+    return (
+        viewport && (
+            <rect
+                x={viewport.x * cols}
+                y={viewport.y * rows}
+                width={viewport.w * cols}
+                height={viewport.h * rows}
+                fill="rgba(255,255,255,.08)"
+                stroke="#fff"
+                strokeWidth=".08"
+                vectorEffect="non-scaling-stroke"
+            />
+        )
+    );
+}
+
+const MinimapPanel = memo(function MinimapPanel({
     map,
     win: cellWin,
     participants,
-    viewport,
     onPick,
     hiddenCells,
     layout: { phone, rotated = false },
-}: Props) {
+}: PanelProps) {
     const t = useTranslations('battle.map.camera');
 
     const grid = gridOf(map);
@@ -88,11 +132,15 @@ export function MapMinimap({
 
     const background = backgroundBox(map, 1, aspect, grid);
 
-    const blocked = map.blocked?.length
-        ? regionFillPath(map.blocked, grid)
-        : '';
+    const blocked = useMemo(
+        () => (map.blocked?.length ? regionFillPath(map.blocked, grid) : ''),
+        [map.blocked, grid]
+    );
 
-    const fog = hiddenCells ? regionFillPath(hiddenCells, grid) : '';
+    const fog = useMemo(
+        () => (hiddenCells ? regionFillPath(hiddenCells, grid) : ''),
+        [hiddenCells, grid]
+    );
 
     const pick = (e: PointerEvent<SVGSVGElement>) => {
         e.stopPropagation();
@@ -240,19 +288,10 @@ export function MapMinimap({
                                 />
                             )}
                         </g>
-                        <rect
-                            x={viewport.x * vbW}
-                            y={viewport.y * vbH}
-                            width={viewport.w * vbW}
-                            height={viewport.h * vbH}
-                            fill="rgba(255,255,255,.08)"
-                            stroke="#fff"
-                            strokeWidth=".08"
-                            vectorEffect="non-scaling-stroke"
-                        />
+                        <MinimapViewportRect cols={vbW} rows={vbH} />
                     </svg>
                 </div>
             )}
         </div>
     );
-}
+});

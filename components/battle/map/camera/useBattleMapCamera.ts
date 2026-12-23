@@ -43,19 +43,40 @@ export function useBattleMapCamera({
     rotated,
     locked = false,
 }: Params) {
-    const cameraTarget = followTarget(
-        view?.currentId ?? null,
-        participants,
-        grid
+    const currentId = view?.currentId ?? null;
+
+    const selfId = view?.camera?.selfId ?? null;
+
+    const cameraTarget = useMemo(
+        () => followTarget(currentId, participants, grid),
+        [currentId, participants, grid]
     );
 
-    const selfTarget = followTarget(
-        view?.camera?.selfId ?? null,
-        participants,
-        grid
+    const selfTarget = useMemo(
+        () => followTarget(selfId, participants, grid),
+        [selfId, participants, grid]
     );
 
     const followed = locked ? (selfTarget ?? cameraTarget) : cameraTarget;
+
+    // stable between camera frames, otherwise `recenter` changes on every one of them
+    const { target, self } = useMemo(() => {
+        const centre = (t: typeof followed) =>
+            cameraMode && t
+                ? {
+                      point: cellPointPx(
+                          t.anchor,
+                          t.size,
+                          win,
+                          pxPerUnit,
+                          rotated,
+                          grid
+                      ),
+                  }
+                : null;
+
+        return { target: centre(followed), self: centre(selfTarget) };
+    }, [cameraMode, followed, selfTarget, win, pxPerUnit, rotated, grid]);
 
     const overview = useMemo(() => {
         if (phone) return null;
@@ -80,33 +101,9 @@ export function useBattleMapCamera({
         gestures: !locked,
         wheelScrolls: !cameraMode && scrolls,
         follow: {
-            currentId: view?.currentId ?? null,
-            target:
-                cameraMode && followed
-                    ? {
-                          point: cellPointPx(
-                              followed.anchor,
-                              followed.size,
-                              win,
-                              pxPerUnit,
-                              rotated,
-                              grid
-                          ),
-                      }
-                    : null,
-            self:
-                cameraMode && selfTarget
-                    ? {
-                          point: cellPointPx(
-                              selfTarget.anchor,
-                              selfTarget.size,
-                              win,
-                              pxPerUnit,
-                              rotated,
-                              grid
-                          ),
-                      }
-                    : null,
+            currentId,
+            target,
+            self,
             enabled: cameraMode && (locked || (view?.camera?.follow ?? false)),
             overview,
         },

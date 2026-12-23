@@ -1,6 +1,6 @@
 'use client';
 
-import { type RefObject, useEffect, useRef } from 'react';
+import { memo, type RefObject, useEffect, useRef } from 'react';
 
 const BLEED_WIDTH = 96;
 
@@ -9,7 +9,7 @@ const REDRAW_MS = 5000;
 const SOURCES = '[data-map-bleed-source] canvas, [data-map-bleed-source] img';
 
 /** Blurred, stretched copy of the map background that fills the edge gap around the grid. */
-export function MapBleed({
+export const MapBleed = memo(function MapBleed({
     sourceRef,
     rotated,
 }: {
@@ -92,4 +92,4 @@ export function MapBleed({
             className="map-bleed pointer-events-none absolute inset-0 h-full w-full"
         />
     );
-}
+});

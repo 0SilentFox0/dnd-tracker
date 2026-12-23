@@ -1,5 +1,6 @@
 'use client';
 
+import { memo } from 'react';
 import { useTranslations } from 'next-intl';
 import { LocateFixed, Minus, Plus } from 'lucide-react';
 
@@ -18,7 +19,7 @@ interface Props {
     phone: boolean;
 }
 
-export function MapCameraControls({
+export const MapCameraControls = memo(function MapCameraControls({
     onZoomIn,
     onZoomOut,
     onRecenter,
@@ -95,4 +96,4 @@ export function MapCameraControls({
             )}
         </div>
     );
-}
+});
