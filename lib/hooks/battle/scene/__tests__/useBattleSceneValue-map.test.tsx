@@ -24,9 +24,10 @@ import { getBattleMap, getBattleMapTiles } from '@/lib/api/battle-maps';
 import { useBattleSceneValue } from '@/lib/hooks/battle';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { battleQueryKey } from '@/lib/hooks/battles';
+import { writeBattleDelta } from '@/lib/hooks/battles/write-battle-delta';
 import { IntlWrapper } from '@/lib/i18n/test/intl-wrapper';
 import { encodeTileChunk } from '@/lib/utils/battle/tiles/rle';
-import type { BattleScene } from '@/types/api';
+import type { BattleScene, ClientBattleDelta } from '@/types/api';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
 enableRealIntl();
@@ -161,6 +162,85 @@ describe('ефективна карта в сцені', () => {
         expect(result.current.value?.tileChunks?.objects?.['0:0']?.[50]).toBe(
             5
         );
+    });
+
+    it('a tile this build does not know leaves the cell open instead of failing the scene', async () => {
+        vi.mocked(getBattleMap).mockResolvedValue({
+            walls: [],
+            bars: [],
+        } as never);
+
+        const cells = new Uint16Array(256);
+
+        cells[0] = 65000;
+        cells[3 * 16 + 2] = 5;
+
+        vi.mocked(getBattleMapTiles).mockResolvedValue({
+            version: 1,
+            chunks: { objects: { '0:0': encodeTileChunk(cells) } },
+        });
+
+        const { result } = setup({
+            map: header,
+            mapRef: { mapId: 'm1', version: 1 },
+        });
+
+        await waitFor(() =>
+            expect(result.current.value?.battle.map?.blocked).toEqual(['2:3'])
+        );
+    });
+
+    it('an HP delta keeps the map object of a battle with blocking tiles', async () => {
+        vi.mocked(getBattleMap).mockResolvedValue({
+            walls: ['1:1:e'],
+            bars: [],
+        } as never);
+
+        const cells = new Uint16Array(256);
+
+        cells[3 * 16 + 2] = 5;
+
+        vi.mocked(getBattleMapTiles).mockResolvedValue({
+            version: 1,
+            chunks: { objects: { '0:0': encodeTileChunk(cells) } },
+        });
+
+        const { result, client, scene } = setup({
+            map: header,
+            mapRef: { mapId: 'm1', version: 1 },
+        });
+
+        await waitFor(() =>
+            expect(result.current.value?.battle.map?.blocked).toContain('2:3')
+        );
+
+        const before = result.current.value?.battle.map;
+
+        await act(async () => {
+            await writeBattleDelta(client, battleQueryKey('c1', 'b1'), {
+                battleId: 'b1',
+                version: (scene.version ?? 0) + 1,
+                scene: {
+                    status: 'active',
+                    round: 3,
+                    turnIndex: 0,
+                    pendingChoice: null,
+                },
+                upserted: [],
+                patched: [{ id: 'gob', combatStats: { currentHp: 4 } }],
+                removed: [],
+                log: [],
+            } as ClientBattleDelta);
+        });
+
+        await waitFor(() =>
+            expect(
+                result.current.value?.battle.initiativeOrder.find(
+                    (p) => p.basicInfo.id === 'gob'
+                )?.combatStats.currentHp
+            ).toBe(4)
+        );
+        expect(result.current.value?.battle.map).toBe(before);
     });
 
     it('map-update-дельта з новою версією підтягує нові ребра', async () => {

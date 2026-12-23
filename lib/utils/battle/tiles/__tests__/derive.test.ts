@@ -64,6 +64,29 @@ describe('deriveTileCells', () => {
         ).toThrow(UnknownTileIdError);
     });
 
+    it('skips unknown tiles for a client and still rejects the same chunks strictly', () => {
+        const ground = new Uint16Array(256);
+
+        ground[0] = 9;
+        ground[1] = 1;
+
+        const input = {
+            chunks: { ground: { '0:0': ground } },
+            cols: 16,
+            rows: 16,
+            version: 1,
+        };
+
+        const catalog = { 1: { blocks: true } };
+
+        const lenient = deriveTileCells(input, catalog, { skipUnknown: true });
+
+        expect([...lenient.blocked]).toEqual(['1:0']);
+        expect(() => deriveTileCells(input, catalog)).toThrow(
+            UnknownTileIdError
+        );
+    });
+
     it('reuses derived sets only for the same inputs and version', () => {
         const chunks = { ground: { '0:0': new Uint16Array(256).fill(1) } };
 

@@ -51,7 +51,8 @@ export function useBattleMapFog(scene: BattleMapScene) {
             tileChunks
                 ? deriveTileCells(
                       { chunks: tileChunks, cols, rows, version: tileVersion },
-                      TILE_CATALOG_CELLS
+                      TILE_CATALOG_CELLS,
+                      { skipUnknown: true }
                   ).blocksSight
                 : undefined,
         [tileChunks, cols, rows, tileVersion]

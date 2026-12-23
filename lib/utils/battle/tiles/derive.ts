@@ -72,9 +72,11 @@ export function deriveTileCells(
         rows: number;
         version: number;
     },
-    catalog: TileCatalogProperties
+    catalog: TileCatalogProperties,
+    /** A client tab may be older than the catalog the map was drawn with; the server always rejects. */
+    { skipUnknown = false }: { skipUnknown?: boolean } = {}
 ): DerivedTileCells {
-    const cacheKey = `${input.version}:${input.cols}:${input.rows}`;
+    const cacheKey = `${input.version}:${input.cols}:${input.rows}:${skipUnknown}`;
 
     const byCatalog = cache.get(input.chunks as object);
 
@@ -116,7 +118,11 @@ export function deriveTileCells(
 
                 const tile = catalog[tileId];
 
-                if (!tile) throw new UnknownTileIdError(tileId, layer);
+                if (!tile) {
+                    if (skipUnknown) continue;
+
+                    throw new UnknownTileIdError(tileId, layer);
+                }
 
                 if (layer !== 'ground' && layer !== 'objects') continue;
 

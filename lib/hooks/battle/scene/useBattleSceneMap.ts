@@ -46,20 +46,28 @@ export function useBattleSceneMap(
         [mapTiles.data]
     );
 
-    const decodedTileFields = useMemo(() => {
-        if (!rawBattle?.map || !mapTiles.data || !hasTileChunks(tileChunks))
-            return null;
+    const baseMap = rawBattle?.map;
 
-        return deriveTileCells(
-            {
-                chunks: tileChunks,
-                cols: rawBattle.map.cols,
-                rows: rawBattle.map.rows,
-                version: mapTiles.data.version,
-            },
-            TILE_PROPERTIES
-        );
-    }, [mapTiles.data, rawBattle, tileChunks]);
+    const cols = baseMap?.cols;
+
+    const rows = baseMap?.rows;
+
+    const tileVersion = mapTiles.data?.version;
+
+    const tileBlocked = useMemo(
+        () =>
+            cols !== undefined &&
+            rows !== undefined &&
+            tileVersion !== undefined &&
+            hasTileChunks(tileChunks)
+                ? deriveTileCells(
+                      { chunks: tileChunks, cols, rows, version: tileVersion },
+                      TILE_PROPERTIES,
+                      { skipUnknown: true }
+                  ).blocked
+                : undefined,
+        [cols, rows, tileVersion, tileChunks]
+    );
 
     const isMapPending =
         !!mapRef && (!edges || (mapTiles.isPending && !mapTiles.isError));
@@ -70,28 +78,33 @@ export function useBattleSceneMap(
 
     const retry = useCallback(() => void refetchEdges(), [refetchEdges]);
 
-    const battle = useMemo(() => {
-        if (!rawBattle?.map || isMapPending) return rawBattle;
+    const mapState = rawBattle?.mapState;
 
-        const effective = composeEffectiveMap(
-            rawBattle.map,
-            rawBattle.mapState,
-            edges
-        );
+    const map = useMemo(() => {
+        if (!baseMap) return baseMap;
 
-        const blocked = decodedTileFields?.blocked;
+        const effective = composeEffectiveMap(baseMap, mapState, edges);
 
-        const map = blocked?.size
+        return tileBlocked?.size
             ? {
                   ...effective,
                   blocked: [
-                      ...new Set([...(effective.blocked ?? []), ...blocked]),
+                      ...new Set([
+                          ...(effective.blocked ?? []),
+                          ...tileBlocked,
+                      ]),
                   ],
               }
             : effective;
+    }, [baseMap, mapState, edges, tileBlocked]);
 
-        return map === rawBattle.map ? rawBattle : { ...rawBattle, map };
-    }, [rawBattle, edges, isMapPending, decodedTileFields]);
+    const battle = useMemo(
+        () =>
+            !rawBattle || isMapPending || map === rawBattle.map
+                ? rawBattle
+                : { ...rawBattle, map },
+        [rawBattle, isMapPending, map]
+    );
 
     return {
         battle,
@@ -100,8 +113,8 @@ export function useBattleSceneMap(
         error: mapError,
         retry,
         tiles:
-            mapTiles.data && hasTileChunks(tileChunks)
-                ? { chunks: tileChunks, version: mapTiles.data.version }
+            tileVersion !== undefined && hasTileChunks(tileChunks)
+                ? { chunks: tileChunks, version: tileVersion }
                 : null,
     };
 }
