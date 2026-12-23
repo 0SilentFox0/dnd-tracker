@@ -110,7 +110,6 @@ export interface BattleBalanceResponse {
     suggestedEnemies?: unknown[];
     characterStats?: Record<string, EntityStats>;
     unitStats?: Record<string, UnitEntityStats>;
-    _debug?: { mainSkills?: unknown; characterSkillProgress?: unknown };
 }
 
 export type { AddParticipantData } from '@/types/battle-actions';

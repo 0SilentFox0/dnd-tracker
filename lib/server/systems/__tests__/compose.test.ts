@@ -139,7 +139,7 @@ describe('composeServer', () => {
 });
 
 describe('composeServer heroProgress', () => {
-    const heroPower = vi.fn(() => ({ levels: {}, stats: {} }) as never);
+    const heroPower = vi.fn(() => ({ stats: {} }) as never);
 
     const withBalance: SystemServer = {
         ...base,

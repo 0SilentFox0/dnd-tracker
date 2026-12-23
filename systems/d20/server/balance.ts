@@ -10,7 +10,6 @@ export const D20_BALANCE: SystemBalance = {
         );
 
         return {
-            levels: {},
             stats: getCharacterStats({
                 participant,
                 rules,

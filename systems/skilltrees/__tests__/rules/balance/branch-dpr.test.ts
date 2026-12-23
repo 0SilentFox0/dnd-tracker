@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
     DPR_BY_LEVEL_MAGIC,
     DPR_BY_LEVEL_NON_MAGIC,
-} from '@/lib/constants/dpr-by-main-skill';
+} from '@/systems/skilltrees/constants/dpr-by-main-skill';
 import {
     getNonMagicBranchDpr,
     getSpellDprFromBranchLevels,

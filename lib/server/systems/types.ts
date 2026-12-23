@@ -30,7 +30,7 @@ import type {
 } from '@/lib/utils/battle/types/participant';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
-import type { BranchLevel, branchLevels } from '@/lib/utils/skills/progression';
+import type { BranchLevel } from '@/lib/utils/skills/progression';
 import type { BattleParticipant, EquippedArtifact } from '@/types/battle';
 import type { SetProgress } from '@/types/characters';
 import type { ImportRecord } from '@/types/content-import';
@@ -116,10 +116,7 @@ export interface SystemBalance {
         campaignContext: CampaignSpellContext | undefined;
         /** First progress a module reported, composed in by `composeServer` */
         progress?: HeroProgress;
-    }): {
-        levels: ReturnType<typeof branchLevels>;
-        stats: ReturnType<typeof getCharacterStats>;
-    };
+    }): { stats: ReturnType<typeof getCharacterStats> };
     /** Library unit numbers; `base` is the d20 reading of the row, `built` the participant the unit would become */
     unitStats(base: UnitStats, built: BattleParticipant): UnitStats;
     /** Rules edition of the XP encounter table; absent means the default edition */

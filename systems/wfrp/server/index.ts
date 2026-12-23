@@ -62,7 +62,6 @@ export const WFRP_MODULE_SERVER: SystemServer = {
     },
     balance: {
         heroPower: ({ built }) => ({
-            levels: {},
             stats: hitModelHeroStats(built, wfrpHitModel),
         }),
         unitStats: (base, built) =>

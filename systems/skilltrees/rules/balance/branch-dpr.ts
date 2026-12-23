@@ -1,8 +1,8 @@
+import type { BranchLevel } from '@/lib/utils/skills/progression';
 import {
     DPR_BY_LEVEL_MAGIC,
     DPR_BY_LEVEL_NON_MAGIC,
-} from '@/lib/constants/dpr-by-main-skill';
-import type { BranchLevel } from '@/lib/utils/skills/progression';
+} from '@/systems/skilltrees/constants/dpr-by-main-skill';
 
 const isMagic = (id: string, magicMainSkillIds: Set<string>) =>
     magicMainSkillIds.has(id);

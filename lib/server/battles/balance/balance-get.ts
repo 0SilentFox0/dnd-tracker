@@ -43,17 +43,5 @@ export async function getBalancePayload(campaignId: string, rules: Ruleset) {
         };
     }
 
-    const payload: Record<string, unknown> = { characterStats, unitStats };
-
-    if (process.env.NODE_ENV === 'development') {
-        payload._debug = {
-            characterSkillProgress: characters.map(({ character, levels }) => ({
-                characterId: character.id,
-                characterName: character.name,
-                branchLevels: levels,
-            })),
-        };
-    }
-
-    return payload;
+    return { characterStats, unitStats };
 }
