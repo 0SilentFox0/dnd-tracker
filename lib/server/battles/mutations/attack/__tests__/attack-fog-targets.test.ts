@@ -50,7 +50,6 @@ const armed = (
 const attack = createAttackMutation({
     loadPool: async () => ({ units: [], races: [] }),
     loadSpells: async () => [],
-    loadSpell: async () => null,
 });
 
 const body = (over: Record<string, unknown>) =>
