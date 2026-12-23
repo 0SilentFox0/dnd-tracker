@@ -1,0 +1,64 @@
+import type { Prisma } from '@prisma/client';
+import type { z } from 'zod';
+
+import type { ChoiceDb } from '@/lib/server/characters/choices/load-refs';
+import type { CreateCharacterInput } from '@/lib/server/characters/core/create-character-schema';
+import type { updateCharacterSchema } from '@/lib/server/characters/core/update-character-schema';
+import type {
+    CampaignSpellContext,
+    CharacterFromPrisma,
+} from '@/lib/utils/battle/types/participant';
+import type { ChoiceRefs } from '@/lib/utils/characters/choices/walk';
+import type { Ruleset } from '@/lib/utils/rules/schema';
+import type { HeroBuildRefs } from '@/lib/utils/rules/systems/types-hero';
+import type { ChoicesState, StartingKit } from '@/types/choices';
+
+/** Scalar columns of the hero row the build decides; the core writes them over the fields of the body */
+export type HeroColumns = {
+    [K in Prisma.CharacterScalarFieldEnum]?: Prisma.CharacterUncheckedCreateInput[K];
+};
+
+export interface HeroWriteCtx {
+    campaign: { id: string; maxLevel: number; rules: Ruleset };
+    isDM: boolean;
+    /** Transaction of the write; absent = the cached library */
+    db?: ChoiceDb;
+}
+
+export interface HeroCreateInput extends HeroWriteCtx {
+    data: CreateCharacterInput;
+}
+
+export interface HeroPatchInput extends HeroWriteCtx {
+    data: z.infer<typeof updateCharacterSchema>;
+    /** Fresh row with the column view applied */
+    current: CharacterFromPrisma;
+    rng?: () => number;
+}
+
+export interface HeroCreateResult {
+    columns: HeroColumns;
+    /** Gear the picks give on creation */
+    kit: StartingKit | null;
+}
+
+/** Server half of `heroBuild`: loads its rows and turns a write into stored columns; throws ContentError on picks the rules refuse */
+export interface SystemHeroServer {
+    /** Rows an edit is checked against: every state the edit compares, spells included */
+    loadRefs(input: {
+        campaignId: string;
+        race: string;
+        rules: Ruleset;
+        states: readonly ChoicesState[];
+        db?: ChoiceDb;
+    }): Promise<ChoiceRefs>;
+    /** Rows of `heroBuild.resolve`; what the battle context already holds is not read again */
+    loadBuildRefs(input: {
+        character: CharacterFromPrisma;
+        rules: Ruleset;
+        context?: CampaignSpellContext;
+    }): Promise<HeroBuildRefs>;
+    onCreate(input: HeroCreateInput): Promise<HeroCreateResult>;
+    /** `level` in the result = the build decides it itself: the level of the body is ignored and no level resets run */
+    onPatch(input: HeroPatchInput): Promise<HeroColumns>;
+}

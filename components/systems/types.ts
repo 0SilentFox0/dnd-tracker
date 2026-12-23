@@ -1,5 +1,7 @@
 import type { ComponentType, ReactNode } from 'react';
 
+import type { SystemHeroUi } from './types-hero';
+
 import type { PaletteIcon } from '@/components/hud/icons/battle/palette';
 import type { SpellFormFieldsProps } from '@/components/spells/form/fields/SpellFormBasicFields';
 import type { CharacterTypeValue } from '@/lib/constants/characters';
@@ -291,6 +293,7 @@ export interface SystemUi {
     /** Glyphs a module draws itself; an effect points at one with `icon: "ui:<key>"` */
     uiIcons?: Record<string, SystemUiIcon>;
     SpellMagicFields?: ComponentType<SpellMagicFieldsProps>;
+    hero?: SystemHeroUi;
     HeroStats: ComponentType;
     StatsTab: ComponentType<StatsTabProps>;
     QuickChecks?: ComponentType<Pick<StatsTabProps, 'onRoll' | 'canRoll'>>;
@@ -352,3 +355,5 @@ export interface SystemUi {
     /** Editors of items a module adds to another module's section, keyed `section.item` */
     rulesItems?: Record<string, ComponentType<RulesSectionProps>>;
 }
+
+export type * from './types-hero';

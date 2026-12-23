@@ -3,6 +3,7 @@ import type { Prisma } from '@prisma/client';
 import type { ZodType } from 'zod';
 
 import type { SystemContentServer } from './content-types';
+import type { SystemHeroServer } from './types-hero';
 
 import type { RulesEdition } from '@/lib/constants/rules';
 import type { SpellRequestData } from '@/lib/schemas/battles';
@@ -318,6 +319,8 @@ export interface SystemServer {
     content?: SystemContentServer;
     /** Exclusive slot of a base; an addon never sets it */
     drafts?: SystemDrafts;
+    /** Goes together with `heroBuild` of the rules side */
+    hero?: SystemHeroServer;
     participant?: SystemParticipantServer;
     /** Last server-side step before the `characteristics` blob of a hero is written (PATCH and create); recomputes server-owned caches */
     characteristics?: {
@@ -367,3 +370,5 @@ export interface SystemServer {
     }) => Record<string, unknown> | undefined;
     demoSeeds?: readonly DemoSeedHook[];
 }
+
+export type * from './types-hero';

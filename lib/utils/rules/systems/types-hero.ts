@@ -1,0 +1,65 @@
+import type { Prisma } from '@prisma/client';
+
+import type { AbilityKey } from '@/lib/constants/abilities';
+import type { CharacterFromPrisma } from '@/lib/utils/battle/types/participant';
+import type {
+    ChoiceGroup,
+    ChoiceSelections,
+} from '@/lib/utils/characters/choices/selections';
+import type {
+    ChoiceOwnerVisit,
+    ChoiceRefs,
+    ChoiceWalkState,
+    WalkRefs,
+} from '@/lib/utils/characters/choices/walk';
+import type { Ruleset } from '@/lib/utils/rules/schema';
+import type {
+    AbilityPool,
+    BattleParticipant,
+    SpellGrant,
+} from '@/types/battle';
+import type { ResolvedClassEntry } from '@/types/classes';
+
+/** Library rows the picks of a hero point at; `spellsById` is loaded for writes only */
+export type HeroRefs = WalkRefs & Partial<Pick<ChoiceRefs, 'spellsById'>>;
+
+/** The race comes as its library row: the system reads its own columns of it */
+export type HeroBuildRefs = Omit<WalkRefs, 'race'>;
+
+export type HeroRaceRow = Prisma.RaceGetPayload<object>;
+
+export interface HeroBuildInput {
+    /** Stored row with the column view applied; the system reads its own columns of it */
+    character: CharacterFromPrisma;
+    race: HeroRaceRow | null;
+    refs: HeroBuildRefs;
+    rules: Ruleset;
+}
+
+/** What the stored picks make of a hero, before gear, module sources and battle state */
+export interface HeroBuild {
+    /** Empty = the hero lives by the flat columns of the sheet */
+    classes: readonly ResolvedClassEntry[];
+    /** What the picks give to the sheet and the spellbook; null when nothing offers a choice */
+    selections: ChoiceSelections | null;
+    saves: readonly AbilityKey[];
+    spellcastingAbility: string | null;
+    slots: Record<string, { max: number; current: number; level?: number }>;
+    /** Pools of the build and of `spellGrants`; pools of items stay with the core */
+    pools: Record<string, AbilityPool>;
+    /** In collection order: right after the race, before gear */
+    abilityGroups: readonly ChoiceGroup[];
+    spellGrants: readonly SpellGrant[];
+    /** Runs after the passives are baked and before limit formulas */
+    finalize?(p: BattleParticipant): BattleParticipant;
+}
+
+export interface RuleSystemHeroBuild {
+    /** Who offers picks, in walking order. Everything present in `state` is walked: a caller leaves out the parts the rules switch off */
+    choiceOwners(
+        state: ChoiceWalkState,
+        refs: HeroRefs,
+        opts: { level: number }
+    ): readonly ChoiceOwnerVisit[];
+    resolve(input: HeroBuildInput): HeroBuild;
+}

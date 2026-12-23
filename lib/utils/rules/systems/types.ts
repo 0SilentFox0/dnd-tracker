@@ -4,6 +4,7 @@ import type {
     RuleSystemConditions,
     RuleSystemConditionSet,
 } from './types-conditions';
+import type { RuleSystemHeroBuild } from './types-hero';
 import type { RuleSystemMagic } from './types-magic';
 import type { RuleSystemParticipant } from './types-participant';
 import type {
@@ -194,6 +195,8 @@ export interface RuleSystemDefinition {
     conditions?: RuleSystemConditions;
     magic: RuleSystemMagic;
     advancement?: RuleSystemAdvancement;
+    /** How stored picks become a hero; absent = no classes, slots or picks, a hero has only what the race and the system's own parts give */
+    heroBuild?: RuleSystemHeroBuild;
     equipment?: RuleSystemEquipment;
     traits?: RuleSystemTraits;
     currency?: RuleSystemCurrency;
@@ -312,6 +315,7 @@ export interface RuleSystemEquipment {
 export type * from './types-actions';
 export type * from './types-combat';
 export type * from './types-conditions';
+export type * from './types-hero';
 export type * from './types-magic';
 export type * from './types-participant';
 export type * from './types-sheet';
