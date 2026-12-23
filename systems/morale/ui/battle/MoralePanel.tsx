@@ -15,7 +15,7 @@ export function MoralePanel({ hero, gate }: TurnStartPanelProps) {
 
     const { battle } = useBattleSceneData();
 
-    const { roll } = useMoraleRoll(hero, gate);
+    const { roll, isPending } = useMoraleRoll(hero, gate);
 
     const morale = moraleTriggerRolls(hero, battle.initiativeOrder);
 
@@ -38,6 +38,7 @@ export function MoralePanel({ hero, gate }: TurnStartPanelProps) {
             )}
             <DiceGrid
                 sides={10}
+                disabled={isPending}
                 onPick={(v) => void roll(v)}
                 highlight={
                     morale.kind
@@ -50,6 +51,7 @@ export function MoralePanel({ hero, gate }: TurnStartPanelProps) {
             />
             <div className="mt-2">
                 <AiRollButton
+                    disabled={isPending}
                     onClick={() => void roll(rollDie(10, cryptoRandom))}
                 />
             </div>

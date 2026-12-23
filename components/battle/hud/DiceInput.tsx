@@ -14,11 +14,13 @@ export function DiceGrid({
     value,
     onPick,
     highlight,
+    disabled,
 }: {
     sides: number;
     value?: number;
     onPick: (v: number) => void;
     highlight?: { rolls: number[]; tone: 'gold' | 'danger' };
+    disabled?: boolean;
 }) {
     return (
         <div className="mt-3 grid grid-cols-5 gap-1.5">
@@ -26,6 +28,7 @@ export function DiceGrid({
                 <HudButton
                     key={n}
                     type="button"
+                    disabled={disabled}
                     onClick={() => onPick(n)}
                     className={cn(
                         'flex h-12 items-center justify-center border text-lg font-medium',
@@ -136,16 +139,19 @@ export function AiRollButton({
     onClick,
     label,
     tone = 'hud',
+    disabled,
 }: {
     onClick: () => void;
     label?: string;
     tone?: Tone;
+    disabled?: boolean;
 }) {
     const t = useTranslations('battle.hud');
 
     return (
         <HudButton
             type="button"
+            disabled={disabled}
             onClick={onClick}
             className={cn(
                 'hud-sc flex h-12 w-full items-center justify-center gap-2.5 border text-base font-bold tracking-[.04em] whitespace-nowrap',

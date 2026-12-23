@@ -32,7 +32,7 @@ export function useMoraleRoll(
 
     const { actions } = useBattleSceneActions();
 
-    const rolling = isSystemActionPending(
+    const isPending = isSystemActionPending(
         useBattleSceneStatus(),
         'morale-check'
     );
@@ -46,7 +46,7 @@ export function useMoraleRoll(
     const fxActive = fx.enabled && !hidden;
 
     const roll = async (d10: number) => {
-        if (rolling) return;
+        if (isPending) return;
 
         let res;
 
@@ -94,5 +94,5 @@ export function useMoraleRoll(
             );
     };
 
-    return { roll };
+    return { roll, isPending };
 }
