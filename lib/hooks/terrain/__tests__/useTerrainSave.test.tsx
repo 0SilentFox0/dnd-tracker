@@ -7,11 +7,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useTerrainSave } from '../useTerrainSave';
 
 import { ApiError } from '@/lib/api/client';
-import { putTerrainScene, uploadTerrainMask } from '@/lib/api/terrain';
+import { getTerrainScene, putTerrainScene, uploadTerrainMask } from '@/lib/api/terrain';
 import { createMaskSet } from '@/lib/utils/terrain/mask/layers';
 import type { TerrainOwnerRef, TerrainScene } from '@/types/terrain';
 
 vi.mock('@/lib/api/terrain', () => ({
+    getTerrainScene: vi.fn(),
     putTerrainScene: vi.fn(),
     uploadTerrainMask: vi.fn(),
 }));
@@ -268,5 +269,98 @@ describe('useTerrainSave', () => {
         });
 
         expect([...dirtyMasks].sort()).toEqual([0, 1]);
+    });
+
+    describe('after a conflict', () => {
+        const conflict = () => new ApiError('conflict', 409, '/x');
+
+        const bodies = () => vi.mocked(putTerrainScene).mock.calls.map(([, body]) => [body.expectedSceneVersion, body.scene.masks]);
+
+        const setup = () => {
+            const { result } = renderHook(() => useTerrainSave(ref, 1), { wrapper });
+
+            const input = {
+                scene: scene(['mine0', 'mine1', 'mine2']),
+                masks: createMaskSet(2, 2, 3),
+                dirtyMasks: new Set([0]),
+            };
+
+            input.masks.data.forEach((data, i) => (data[0] = i));
+
+            const save = () => act(() => result.current.save(input).catch(() => undefined));
+
+            const rebase = () => act(() => result.current.rebase(input.scene, ref));
+
+            return { result, input, save, rebase };
+        };
+
+        it('overwrites the stored version and uploads again the masks it dropped', async () => {
+            let uploads = 0;
+
+            vi.mocked(uploadTerrainMask).mockImplementation(async () => `up${++uploads}`);
+            vi.mocked(putTerrainScene).mockRejectedValueOnce(conflict());
+            vi.mocked(getTerrainScene).mockResolvedValue({ sceneVersion: 4, scene: scene(['mine0', 'theirs1', 'mine2']) } as never);
+
+            const { result, input, save, rebase } = setup();
+
+            await save();
+            await rebase();
+            await save();
+
+            expect(bodies()).toEqual([
+                [1, ['up1', 'mine1', 'mine2']],
+                [4, ['up1', 'up2', 'mine2']],
+            ]);
+            expect(result.current.conflict).toBe(false);
+            expect(input.dirtyMasks.size).toBe(0);
+        });
+
+        it('forgets its own upload once another save replaced it', async () => {
+            let uploads = 0;
+
+            vi.mocked(uploadTerrainMask).mockImplementation(async () => `up${++uploads}`);
+            vi.mocked(getTerrainScene).mockResolvedValue({ sceneVersion: 5, scene: scene(['theirs0']) } as never);
+
+            const { save, rebase } = setup();
+
+            await save();
+            await rebase();
+            await save();
+
+            expect(bodies()[1]).toEqual([5, ['up2', 'up3', 'up4']]);
+        });
+
+        it('stays a conflict until the rebase works', async () => {
+            vi.mocked(putTerrainScene).mockRejectedValue(conflict());
+            vi.mocked(getTerrainScene).mockRejectedValue(new Error('offline'));
+
+            const { result, input, save } = setup();
+
+            await save();
+            await act(() => expect(result.current.rebase(input.scene, ref)).rejects.toThrow('offline'));
+            await save();
+
+            expect(bodies().map(([version]) => version)).toEqual([1, 1]);
+            expect(result.current.conflict).toBe(true);
+            expect([...input.dirtyMasks]).toEqual([0]);
+        });
+    });
+
+    it('uploads every mask again after the server refused one', async () => {
+        vi.mocked(putTerrainScene).mockRejectedValueOnce(
+            new ApiError('gone', 422, '/x', null, 'errors.terrainMaskUnknown')
+        );
+
+        const { result } = renderHook(() => useTerrainSave(ref, 1), { wrapper });
+
+        const input = { scene: scene(['old0', 'old1']), masks: createMaskSet(2, 2, 2), dirtyMasks: new Set<number>() };
+
+        const save = () => act(() => result.current.save(input).catch(() => undefined));
+
+        await save();
+        await save();
+
+        expect(vi.mocked(putTerrainScene).mock.calls[1][1].scene.masks).toEqual(['new-url', 'new-url']);
+        expect(result.current.conflict).toBe(false);
     });
 });

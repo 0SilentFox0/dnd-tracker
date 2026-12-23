@@ -6,9 +6,10 @@ import { useQueryClient } from '@tanstack/react-query';
 import { terrainKeys } from './keys';
 
 import { ApiError } from '@/lib/api/client';
-import { putTerrainScene, uploadTerrainMask } from '@/lib/api/terrain';
+import { getTerrainScene, putTerrainScene, uploadTerrainMask } from '@/lib/api/terrain';
 import { battleMapKeys } from '@/lib/hooks/battle-maps/keys';
 import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
+import { TERRAIN_MASK_UNKNOWN } from '@/lib/schemas/terrain';
 import { encodeMaskPng, maskKey } from '@/lib/utils/canvas/terrain/png';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type {
@@ -35,6 +36,21 @@ export function useTerrainSave(initialRef: TerrainOwnerRef | null, sceneVersion 
     const lastSaved = useRef<string[] | null>(null);
 
     const version = useRef(sceneVersion);
+
+    /** Makes the version stored now the base of the next save, which uploads again every mask that version dropped. */
+    const rebase = async (scene: TerrainScene, ref: TerrainOwnerRef) => {
+        const stored = await getTerrainScene(ref);
+
+        const held = new Set(stored.scene?.masks);
+
+        const saved = lastSaved.current ?? scene.masks;
+
+        for (const [key, url] of uploaded.current)
+            if (saved.includes(url) && !held.has(url)) uploaded.current.delete(key);
+
+        lastSaved.current = saved.map((url) => (held.has(url) ? url : ''));
+        version.current = stored.sceneVersion;
+    };
 
     const save = async (
         input: TerrainSaveInput,
@@ -108,12 +124,16 @@ export function useTerrainSave(initialRef: TerrainOwnerRef | null, sceneVersion 
         } catch (error) {
             for (const mask of taken) dirtyMasks.add(mask);
 
-            if (error instanceof ApiError && error.status === 409)
-                setConflict(true);
+            setConflict(error instanceof ApiError && error.status === 409);
+
+            if (error instanceof ApiError && error.errorKey === TERRAIN_MASK_UNKNOWN) {
+                uploaded.current.clear();
+                lastSaved.current = [];
+            }
 
             throw error;
         }
     };
 
-    return { save, conflict };
+    return { save, rebase, conflict };
 }
