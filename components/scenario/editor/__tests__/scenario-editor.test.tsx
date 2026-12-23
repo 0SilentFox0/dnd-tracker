@@ -20,6 +20,7 @@ const draft = vi.hoisted(() => ({
     reload: vi.fn(),
 }));
 
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@/lib/hooks/scenario', async () => ({
     useScenarioDraft: (_c: string, page: { content: unknown }) => ({
         content: page.content,
@@ -31,6 +32,9 @@ vi.mock('@/lib/hooks/scenario', async () => ({
     useEditorSections: (await vi.importActual<
         typeof import('@/lib/hooks/scenario/useEditorSections')
     >('@/lib/hooks/scenario/useEditorSections')).useEditorSections,
+    usePageForm: (await vi.importActual<
+        typeof import('@/lib/hooks/scenario/usePageForm')
+    >('@/lib/hooks/scenario/usePageForm')).usePageForm,
     NO_EDITOR_SLOTS: {},
     useScenarioPage: () => ({ data: undefined }),
     useScenarioVersions: () => ({

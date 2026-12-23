@@ -11,7 +11,7 @@ import type { ShowSnapshot, ShowState } from '@/types/show';
 export function useShowState(
     campaignId: string,
     enabled = true
-): { show: ShowState | null } {
+): { show: ShowState | null; loaded: boolean } {
     const queryClient = useQueryClient();
 
     const { data } = useQuery<ShowSnapshot>({
@@ -36,5 +36,5 @@ export function useShowState(
         refetchOnWindowFocus: false,
     });
 
-    return { show: data?.show ?? null };
+    return { show: data?.show ?? null, loaded: data !== undefined };
 }

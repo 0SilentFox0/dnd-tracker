@@ -1,6 +1,6 @@
 'use client';
 
-import { type FormEvent, useId, useState } from 'react';
+import { type FormEvent, useId } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
@@ -14,29 +14,22 @@ import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { PAGE_STATUSES, SCENARIO_MAX_LEGEND } from '@/lib/constants/scenario';
 import { useConfirm } from '@/lib/hooks/common';
-import { useScenarioPageActions } from '@/lib/hooks/scenario';
+import { type PageForm, useScenarioPageActions } from '@/lib/hooks/scenario';
 import type {
-    LegendEntry,
     ScenarioPage,
     ScenarioPageStatus,
 } from '@/types/scenario';
-
-const valuesOf = (page: ScenarioPage) => ({
-    title: page.title,
-    subtitle: page.subtitle ?? '',
-    arc: page.arc ?? '',
-    status: page.status,
-    characterId: page.characterId ?? '',
-});
 
 export function PagePropertiesForm({
     campaignId,
     page,
     draft,
+    form: pageForm,
 }: {
     campaignId: string;
     page: ScenarioPage;
     draft: InspectorDraft;
+    form: PageForm;
 }) {
     const tf = useTranslations('common.form');
 
@@ -57,32 +50,13 @@ export function PagePropertiesForm({
 
     const { legend } = draft.content;
 
-    const [form, setForm] = useState(() => valuesOf(page));
+    const { values: form, set } = pageForm;
 
-    const [items, setItems] = useState<LegendEntry[]>(legend);
-
-    // a restored version or an applied proposal must not be overwritten by stale fields
-    const source = JSON.stringify([valuesOf(page), legend]);
-
-    const [seen, setSeen] = useState(source);
-
-    if (source !== seen) {
-        setSeen(source);
-        setForm(valuesOf(page));
-        setItems(legend);
-    }
+    const { items } = pageForm.legend;
 
     const hintId = useId();
 
     const titleMissing = !form.title.trim();
-
-    const set = <K extends keyof typeof form>(
-        key: K,
-        value: (typeof form)[K]
-    ) => setForm((f) => ({ ...f, [key]: value }));
-
-    const patchItem = (i: number, patch: Partial<LegendEntry>) =>
-        setItems((l) => l.map((x, j) => (j === i ? { ...x, ...patch } : x)));
 
     const router = useRouter();
 
@@ -195,7 +169,7 @@ export function PagePropertiesForm({
                     >
                         <LegendColorPicker
                             entry={item}
-                            onChange={(color) => patchItem(i, { color })}
+                            onChange={(color) => pageForm.legend.patch(i, { color })}
                         />
                         <Input
                             aria-label={t('legendLabel')}
@@ -203,15 +177,15 @@ export function PagePropertiesForm({
                             value={item.label}
                             maxLength={80}
                             onChange={(e) =>
-                                patchItem(i, { label: e.target.value })
+                                pageForm.legend.patch(i, {
+                                    label: e.target.value,
+                                })
                             }
                         />
                         <Button
                             type="button"
                             variant="outline"
-                            onClick={() =>
-                                setItems((l) => l.filter((_, j) => j !== i))
-                            }
+                            onClick={() => pageForm.legend.remove(i)}
                         >
                             {tActions('remove')}
                         </Button>
@@ -222,10 +196,10 @@ export function PagePropertiesForm({
                         type="button"
                         variant="outline"
                         onClick={() =>
-                            setItems((l) => [
-                                ...l,
-                                { kind: 'read', label: tLegend('read') },
-                            ])
+                            pageForm.legend.add({
+                                kind: 'read',
+                                label: tLegend('read'),
+                            })
                         }
                     >
                         {t('addLegend')}

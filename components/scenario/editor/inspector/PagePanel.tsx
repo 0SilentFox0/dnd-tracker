@@ -7,20 +7,23 @@ import type { InspectorDraft } from './EditorInspector';
 import { PagePropertiesForm } from './PagePropertiesForm';
 
 import { Disclosure } from '@/components/ui/disclosure';
+import type { PageForm } from '@/lib/hooks/scenario';
 import type { ScenarioPage } from '@/types/scenario';
 
 export function PagePanel({
     campaignId,
     page,
     draft,
+    form,
 }: {
     campaignId: string;
     page: ScenarioPage;
     draft: InspectorDraft;
+    form: PageForm;
 }) {
     const t = useTranslations('scenario.props');
 
-    // mounted on first open (the form loads the roster), then kept so typed values survive closing
+    // mounted on first open: the form loads the roster
     const [opened, setOpened] = useState(false);
 
     return (
@@ -37,6 +40,7 @@ export function PagePanel({
                         campaignId={campaignId}
                         page={page}
                         draft={draft}
+                        form={form}
                     />
                 )}
             </Disclosure>

@@ -8,6 +8,7 @@ import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
 enableRealIntl();
 
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@/lib/api/scenario', () => ({
     saveScenarioContent: vi.fn(async () => ({ version: 2 })),
     getScenarioPage: vi.fn(),

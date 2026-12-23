@@ -177,7 +177,9 @@ vi.mock('@/lib/hooks/scenario', async (importOriginal) => ({
         scenesInDrawer: mocks.drawer,
         contextInDrawer: mocks.drawer,
     }),
+    useScreenChange: () => false,
     useScenarioPlay: () => ({
+        lookup: { show: null },
         nextRow: { id: 'r' },
         showSlide: mocks.showSlide,
         locateRow: vi.fn(),

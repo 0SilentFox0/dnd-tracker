@@ -1,6 +1,10 @@
 // @vitest-environment happy-dom
 import { useState } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+    QueryClient,
+    QueryClientProvider,
+    useQueryClient,
+} from '@tanstack/react-query';
 import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -25,7 +29,11 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 import { PagePanel } from '@/components/scenario/editor/inspector/PagePanel';
 import { renderWithConfirm } from '@/components/ui/__tests__/uk-intl';
 import * as api from '@/lib/api/scenario';
-import { useScenarioDraft, useScenarioPage } from '@/lib/hooks/scenario';
+import {
+    usePageForm,
+    useScenarioDraft,
+    useScenarioPage,
+} from '@/lib/hooks/scenario';
 import { scenarioKeys } from '@/lib/hooks/scenario/keys';
 import type { ScenarioPage } from '@/types/scenario';
 
@@ -53,6 +61,12 @@ function Editor() {
 
     const draft = useScenarioDraft('c', page);
 
+    const form = usePageForm(live, draft.content.legend);
+
+    const [shown, setShown] = useState(true);
+
+    const client = useQueryClient();
+
     report(
         draft.state,
         draft.content.legend.map((l) => l.label)
@@ -71,7 +85,28 @@ function Editor() {
             >
                 dirty
             </button>
-            <PagePanel campaignId="c" page={live} draft={draft} />
+            <button
+                type="button"
+                onClick={() =>
+                    client.setQueryData(scenarioKeys.page('c', 'p1'), {
+                        ...live,
+                        title: 'З сервера',
+                    })
+                }
+            >
+                server
+            </button>
+            <button type="button" onClick={() => setShown((v) => !v)}>
+                drawer
+            </button>
+            {shown && (
+                <PagePanel
+                    campaignId="c"
+                    page={live}
+                    draft={draft}
+                    form={form}
+                />
+            )}
         </>
     );
 }
@@ -109,6 +144,30 @@ describe('page block of the inspector', () => {
             screen.getByRole('button', { name: 'Властивості сторінки' })
         );
         expect(screen.getByLabelText('Назва *')).toBeTruthy();
+    });
+
+    const open = () =>
+        fireEvent.click(
+            screen.getByRole('button', { name: 'Властивості сторінки' })
+        );
+
+    const press = (name: string) =>
+        fireEvent.click(screen.getByRole('button', { name }));
+
+    const title = () => screen.getByLabelText<HTMLInputElement>('Назва *');
+
+    it('keeps typed values while the inspector is closed, resets on a server change', async () => {
+        renderWithConfirm(<Harness />);
+        open();
+        fireEvent.change(title(), { target: { value: 'Чернетка' } });
+
+        press('drawer');
+        press('drawer');
+        open();
+        expect(title().value).toBe('Чернетка');
+
+        press('server');
+        await vi.waitFor(() => expect(title().value).toBe('З сервера'));
     });
 
     it('saves the dirty draft first, then meta and legend, without a conflict', async () => {

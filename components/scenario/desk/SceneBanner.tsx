@@ -65,7 +65,7 @@ export function SceneBanner({
     title: ReactNode;
     tools?: ReactNode;
     meta?: ReactNode;
-    /** Edit mode: the title is not the page heading, the editor fills the slot over the image. */
+    /** Edit mode: the editor fills the slot over the image. */
     edit?: { slot: (el: HTMLElement | null) => void };
 }) {
     const image = useBannerImage(
@@ -107,11 +107,7 @@ export function SceneBanner({
                         </span>
                     </span>
                 )}
-                {!editSlot ? (
-                    <h1 className="sd-title">{title}</h1>
-                ) : (
-                    <div className="sd-title">{title}</div>
-                )}
+                <h1 className="sd-title">{title}</h1>
                 <StarDivider className="sd-orn" />
                 {meta && <div className="sd-meta">{meta}</div>}
             </div>

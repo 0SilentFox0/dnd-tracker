@@ -1,6 +1,8 @@
 'use client';
 
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { ChevronDown } from 'lucide-react';
 
 import { ScenarioLegend } from '../book/ScenarioLegend';
 import { SectionIcon } from '../chips/SectionIcon';
@@ -52,6 +54,19 @@ export function ScenarioPageView({
     const labels = { readAloud: td('readAloud'), secret: td('secret.hint') };
 
     const isHero = page.kind === 'hero';
+
+    const [closedNotes, setClosedNotes] = useState<ReadonlySet<string>>(
+        new Set()
+    );
+
+    const toggleNotes = (rowId: string) =>
+        setClosedNotes((prev) => {
+            const next = new Set(prev);
+
+            if (!next.delete(rowId)) next.add(rowId);
+
+            return next;
+        });
 
     const ids = page.content.sections.map((s) => s.id);
 
@@ -287,8 +302,32 @@ export function ScenarioPageView({
                                                     labels={labels}
                                                 />
                                             </div>
+                                            {!isDocEmpty(r.notes) && (
+                                                <HudButton
+                                                    type="button"
+                                                    className="sb-notes-toggle sans"
+                                                    aria-expanded={
+                                                        !closedNotes.has(r.id)
+                                                    }
+                                                    aria-controls={`notes-${r.id}`}
+                                                    onClick={() =>
+                                                        toggleNotes(r.id)
+                                                    }
+                                                >
+                                                    <ChevronDown
+                                                        className="size-4"
+                                                        aria-hidden
+                                                    />
+                                                    {td('reader.notes')}
+                                                </HudButton>
+                                            )}
                                             <aside
+                                                id={`notes-${r.id}`}
                                                 className="notes"
+                                                data-collapsed={
+                                                    closedNotes.has(r.id) ||
+                                                    undefined
+                                                }
                                                 data-tour={
                                                     notesId === r.id
                                                         ? 'scenario.notes'

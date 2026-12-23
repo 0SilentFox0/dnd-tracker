@@ -51,11 +51,12 @@ export const scrollToSection = (id: string) => {
 };
 
 // two frames: a collapsed section has to be expanded and laid out first
+// no `behavior`: the book's CSS scrolls smoothly unless the reader asks for reduced motion
 export const scrollToRow = (rowId: string) =>
     requestAnimationFrame(() =>
         requestAnimationFrame(() =>
             document
                 .getElementById(`row-${rowId}`)
-                ?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
+                ?.scrollIntoView?.({ block: 'center' })
         )
     );

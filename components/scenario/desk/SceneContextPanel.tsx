@@ -21,7 +21,7 @@ export function SceneContextPanel({
     layout,
     ...scene
 }: SceneTabProps & { section: SectionTarget; layout: 'rail' | 'sheet' }) {
-    const t = useTranslations('scenarioDesk.panel.tabs');
+    const t = useTranslations('scenarioDesk.panel');
 
     const [tab, setTab] = useState<Tab>('media');
 
@@ -36,6 +36,7 @@ export function SceneContextPanel({
 
     return (
         <div className="sd-ctx" data-layout={layout}>
+            {layout === 'rail' && <h2 className="sr-only">{t('title')}</h2>}
             <div className="sd-panel sd-ctx-head" data-tour="scenario.dock">
                 <SessionHead campaignId={scene.campaignId} />
                 <QuickActions
@@ -52,19 +53,19 @@ export function SceneContextPanel({
                 tabs={[
                     {
                         id: 'media',
-                        label: t('media'),
+                        label: t('tabs.media'),
                         icon: <ImageIcon />,
                         content: <MediaTab {...scene} />,
                     },
                     {
                         id: 'battle',
-                        label: t('battle'),
+                        label: t('tabs.battle'),
                         icon: <Swords />,
                         content: <BattleTab {...scene} />,
                     },
                     {
                         id: 'location',
-                        label: t('location'),
+                        label: t('tabs.location'),
                         icon: <MapPin />,
                         content: seenLocation ? <LocationTab {...scene} /> : null,
                     },

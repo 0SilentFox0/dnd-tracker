@@ -6,7 +6,11 @@ const toolbar = vi.hoisted(() => ({
     props: [] as { onAcquaintance?: () => void }[],
 }));
 
-vi.mock('@/lib/hooks/scenario', () => ({
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock('@/lib/hooks/scenario', async () => ({
+    usePageForm: (await vi.importActual<
+        typeof import('@/lib/hooks/scenario/usePageForm')
+    >('@/lib/hooks/scenario/usePageForm')).usePageForm,
     useEditorSections: () => ({
         activeId: null,
         pick: () => {},

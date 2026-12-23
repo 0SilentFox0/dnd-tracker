@@ -140,7 +140,7 @@ describe('MediaTab', () => {
         expect(mocks.nextRow).toHaveBeenCalledOnce();
     });
 
-    it('scrolls to the current row from the big slide', () => {
+    it('scrolls to the current row and leaves the n / m counter to the transport', () => {
         tab({
             currentRow: { id: 'r1' } as ScenarioPlay['currentRow'],
             lookup: {
@@ -154,7 +154,7 @@ describe('MediaTab', () => {
 
         fireEvent.click(screen.getByTitle('До рядка зі слайдом'));
         expect(mocks.locate).toHaveBeenCalledWith('r1');
-        expect(screen.getByText('2 / 2')).toBeTruthy();
+        expect(screen.queryByText(/\d\s*\/\s*\d/)).toBeNull();
     });
 
     it('names the world map when it is on screen', () => {

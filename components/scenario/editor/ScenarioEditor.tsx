@@ -35,6 +35,7 @@ import {
     useLastDefined,
     useSaveHotkey,
     useToasts,
+    useUnsavedChangesGuard,
 } from '@/lib/hooks/common';
 import {
     type EditorSlots,
@@ -42,6 +43,7 @@ import {
     useAutoMentionIndex,
     useEditorSections,
     useMentionSearch,
+    usePageForm,
     useScenarioDraft,
     useScenarioPage,
 } from '@/lib/hooks/scenario';
@@ -126,6 +128,10 @@ export function ScenarioEditor({
 
     const { data: live = page } = useScenarioPage(campaignId, page.id);
 
+    const pageForm = usePageForm(live, draft.content.legend);
+
+    useUnsavedChangesGuard(pageForm.dirty);
+
     const [active, setActive] = useState<ActiveCell>(null);
 
     const [editor, setEditor] = useState<Editor | null>(null);
@@ -188,7 +194,7 @@ export function ScenarioEditor({
 
         try {
             if (
-                (await draft.flush()) ||
+                ((await draft.flush()) && !pageForm.dirty) ||
                 (await confirm({
                     title: t('unsavedExit'),
                     confirmLabel: t('exit'),
@@ -355,6 +361,7 @@ export function ScenarioEditor({
                             setContent: draft.setContent,
                             flush: draft.flush,
                         }}
+                        pageForm={pageForm}
                     />,
                     slots.inspector
                 )}

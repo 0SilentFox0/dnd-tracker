@@ -54,6 +54,36 @@ const page = (kind: ScenarioPage['kind']): ScenarioPage => ({
 });
 
 describe('ScenarioPageView', () => {
+    it('нотатки згортаються кнопкою, лишаючись у DOM; порожні кнопки не мають', () => {
+        const pg = page('scene');
+
+        pg.content.sections[0].rows.push({
+            id: 'r2',
+            story: p('Тиша'),
+            notes: { type: 'doc', content: [] },
+        });
+
+        const { container } = render(
+            <ScenarioPageView page={pg} campaignId="c" />
+        );
+
+        const toggles = screen.getAllByRole('button', {
+            name: 'Нотатки ведучого',
+        });
+
+        expect(toggles).toHaveLength(1);
+
+        const notes = container.querySelector('#notes-r1') as HTMLElement;
+
+        expect(toggles[0].getAttribute('aria-controls')).toBe('notes-r1');
+        expect(toggles[0].getAttribute('aria-expanded')).toBe('true');
+
+        fireEvent.click(toggles[0]);
+        expect(toggles[0].getAttribute('aria-expanded')).toBe('false');
+        expect(notes.dataset.collapsed).toBe('true');
+        expect(notes.textContent).toContain('Шрам не пояснюй');
+    });
+
     const collapse = (
         over: Partial<SectionCollapse> = {}
     ): SectionCollapse => ({

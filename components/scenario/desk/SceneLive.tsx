@@ -2,6 +2,8 @@
 
 import type { ReactNode } from 'react';
 
+import { ScreenAnnouncer } from './ScreenAnnouncer';
+
 import { AudioDock } from '@/components/audio/AudioDock';
 import { AudioPlayerProvider } from '@/components/audio/AudioPlayerProvider';
 import { useNotify } from '@/lib/hooks/common';
@@ -62,6 +64,7 @@ export function SceneLive({
         <AudioPlayerProvider host={host}>
             <SceneKeys play={play} playing={playing} />
             <AudioDock placement="standby" />
+            <ScreenAnnouncer play={play} />
             {children}
         </AudioPlayerProvider>
     );

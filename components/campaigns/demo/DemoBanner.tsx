@@ -39,6 +39,7 @@ export function DemoBanner({ campaignId }: { campaignId: string }) {
     return (
         <div
             role="note"
+            data-demo-banner
             className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-hud-faint-deco px-4 py-2 text-sm"
         >
             <p className="text-[var(--hud-muted)]">

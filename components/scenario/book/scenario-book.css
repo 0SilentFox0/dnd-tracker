@@ -43,7 +43,7 @@ html.dark .scenario-book:not([data-theme]) {
 .scenario-book .legend span { display: inline-flex; align-items: center; gap: 7px; }
 .scenario-book .legend i { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
 
-.scenario-book main, .scenario-book .sd-center { max-width: 1180px; margin: 0 auto; padding: 0 24px 120px; }
+.scenario-book main, .scenario-book .sd-center { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
 /* the context panel and sheets live inside the book but are not its text */
 .scenario-book section:where(:not(.sd-ctx *, [data-slot="side-sheet"] *)) { margin-top: 56px; scroll-margin-top: calc(var(--app-header-h, 89px) + var(--sb-bar-h, 49px) + var(--sb-toolbar-h, 0px) + 16px); }
 @media (prefers-reduced-motion: no-preference) {
@@ -63,11 +63,6 @@ html.dark .scenario-book:not([data-theme]) {
 .scenario-book .sb-sec-expand .sb-sec-icon { width: 18px; height: 18px; color: var(--gold); }
 .scenario-book section.is-collapsed { margin-top: 20px; }
 .scenario-book section.is-collapsed .sb-sec-head { display: none; }
-@media print {
-  .scenario-book .sb-sec-collapsed { display: none; }
-  .scenario-book section.is-collapsed .sb-sec-head { display: block; }
-  .scenario-book .sb-rows[hidden] { display: block !important; }
-}
 .scenario-book h3:where(:not(.sd-ctx *, [data-slot="side-sheet"] *)) { font-size: 21px; font-weight: 700; margin: 0 0 8px; }
 .scenario-book .row { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 40px; padding: 22px 0; border-bottom: 1px solid var(--rule); }
 .scenario-book .row:last-child { border-bottom: none; }
@@ -132,7 +127,6 @@ html.dark .scenario-book:not([data-theme]) {
   .scenario-book .sb-bar strong { font-size: 16px; }
   .scenario-book header.title, .scenario-book main, .scenario-book .sd-center { padding-left: 16px; padding-right: 16px; }
 }
-@media print { .scenario-book .sb-bar { display: none; } .scenario-book .row { break-inside: avoid; } }
 
 .scenario-book .sb-index { max-width: 980px; margin: 0 auto; padding: 56px 24px 96px; }
 .scenario-book .sb-index h1 { font-size: clamp(40px, 6vw, 60px); font-weight: 500; line-height: 1.05; margin: 0 0 10px; }

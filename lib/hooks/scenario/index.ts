@@ -19,6 +19,7 @@ export {
 export { useGenerateScenarioSummary } from './useGenerateScenarioSummary';
 export { useGraphViewport } from './useGraphViewport';
 export { useMentionSearch } from './useMentionSearch';
+export { type PageForm, usePageForm } from './usePageForm';
 export {
     READER_SIZES,
     type ReaderPrefs,
@@ -46,6 +47,7 @@ export { useScenarioSummaries } from './useScenarioSummaries';
 export { useScenarioVersions } from './useScenarioVersions';
 export { useNextRow, useSharedSound } from './useSceneLive';
 export { useSceneNeighbours } from './useSceneNeighbours';
+export { useScreenChange } from './useScreenChange';
 export { type SectionCollapse, useSectionCollapse } from './useSectionCollapse';
 export { useSectionNavigation } from './useSectionNavigation';
 export { useSectionProgress } from './useSectionProgress';

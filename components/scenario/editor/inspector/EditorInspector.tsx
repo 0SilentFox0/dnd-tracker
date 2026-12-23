@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { PagePanel } from './PagePanel';
 import { SectionPanel } from './SectionPanel';
 
+import type { PageForm } from '@/lib/hooks/scenario';
 import type {
     ScenarioContent,
     ScenarioPage,
@@ -26,6 +27,7 @@ export type InspectorProps = {
     /** The focused row, only while it belongs to the inspected section. */
     rowId: string | null;
     draft: InspectorDraft;
+    pageForm: PageForm;
 };
 
 export function EditorInspector({
@@ -35,6 +37,7 @@ export function EditorInspector({
     number,
     rowId,
     draft,
+    pageForm,
 }: InspectorProps) {
     const t = useTranslations('scenarioDesk.inspector');
 
@@ -56,7 +59,12 @@ export function EditorInspector({
             ) : (
                 <p className="sd-panel sd-field-empty">{t('empty')}</p>
             )}
-            <PagePanel campaignId={campaignId} page={page} draft={draft} />
+            <PagePanel
+                campaignId={campaignId}
+                page={page}
+                draft={draft}
+                form={pageForm}
+            />
         </div>
     );
 }

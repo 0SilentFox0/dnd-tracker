@@ -44,6 +44,9 @@ vi.mock('@/lib/hooks/scenario', async () => {
     const live = await import('@/lib/hooks/scenario/useSceneLive');
 
     return {
+        useScreenChange: (
+            await import('@/lib/hooks/scenario/useScreenChange')
+        ).useScreenChange,
         useNextRow: live.useNextRow,
         useSharedSound: live.useSharedSound,
     };
@@ -60,6 +63,7 @@ const row = { id: 'r2' };
 
 const playStub = () =>
     ({
+        lookup: { show: null },
         nextRow: row,
         showSlide: vi.fn(),
         locateRow: vi.fn(),
@@ -157,6 +161,36 @@ describe('SceneLive', () => {
         press('KeyN');
 
         expect(play.showSlide).toHaveBeenCalledWith(row);
+    });
+
+    it('announces what is on screen in one live region, not on first load', () => {
+        const at = (show: object | null, loaded = true) =>
+            live({
+                ...playStub(),
+                loaded,
+                lookup: { show },
+            } as unknown as ScenarioPlay);
+
+        const slide = (id: string, title: string) => ({
+            slide: { id, title },
+        });
+
+        const view = render(at(null, false));
+
+        const region = () => view.getByTestId('screen-announcer').textContent;
+
+        view.rerender(at(slide('a', 'Ліс')));
+        expect(region()).toBe('');
+
+        view.rerender(at(slide('b', 'Собор')));
+        expect(region()).toBe('scenario.play.onScreen: Собор');
+
+        view.rerender(at({ ...slide('b', 'Собор'), curtain: true }));
+        expect(region()).toBe('scenario.play.onScreen: show.deckStrip.cover');
+
+        expect(
+            view.container.querySelectorAll('[aria-live="polite"]')
+        ).toHaveLength(1);
     });
 
     it('keys are blocked by a modal dialog', () => {

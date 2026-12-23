@@ -65,6 +65,7 @@ vi.mock('@/components/world/nav/MarkerPickerDialog', () => ({
 
 import { EditorInspector } from '@/components/scenario/editor/inspector/EditorInspector';
 import { render } from '@/components/ui/__tests__/uk-intl';
+import type { PageForm } from '@/lib/hooks/scenario';
 import type {
     ScenarioContent,
     ScenarioPage,
@@ -111,6 +112,8 @@ function Harness({
             number="3.1"
             rowId={rowId}
             draft={{ content, setContent, flush: async () => true }}
+            // the page block stays closed here
+            pageForm={{} as PageForm}
         />
     );
 }

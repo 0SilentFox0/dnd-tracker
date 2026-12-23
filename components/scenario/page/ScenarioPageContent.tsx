@@ -56,7 +56,7 @@ export function ScenarioPageContent({
                 activeSection={activeSection}
             />
             {page.kind === 'scene' && (
-                <OnboardingHint id="dm.summaries" className="mx-6 mt-4" />
+                <OnboardingHint id="dm.summaries" className="mx-6 mt-4 print:hidden" />
             )}
         </>
     );

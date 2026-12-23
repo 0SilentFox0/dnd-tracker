@@ -8,6 +8,7 @@ import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
 enableRealIntl();
 
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@/lib/api/scenario', () => ({
     saveScenarioContent: vi.fn(async () => ({ version: 2 })),
     getScenarioPage: vi.fn(),
@@ -65,10 +66,16 @@ const page: ScenarioPage = {
 
 const onPick = vi.fn();
 
+const onExit = vi.fn();
+
 function Harness({ drawer }: { drawer: boolean }) {
     const { slots, attach } = useEditorSlots();
 
-    const { sections: attachSections, inspector: attachInspector } = attach;
+    const {
+        bar: attachBar,
+        sections: attachSections,
+        inspector: attachInspector,
+    } = attach;
 
     const [open, setOpen] = useState(true);
 
@@ -92,11 +99,12 @@ function Harness({ drawer }: { drawer: boolean }) {
             <button type="button" onClick={() => setOpen((o) => !o)}>
                 toggle
             </button>
+            <div ref={attachBar} />
             <div ref={attachInspector} />
             <ScenarioEditor
                 campaignId="c"
                 page={page}
-                onExit={vi.fn()}
+                onExit={onExit}
                 desk={{ slots, sceneOrder: 3, onPickSection: onPick }}
             />
         </>
@@ -242,5 +250,49 @@ describe('ScenarioEditor desk slots', () => {
 
         expect(screen.queryByTestId('scenario-inspector')).toBeNull();
         expect(items()).toEqual([]);
+    });
+
+    it('asks before leaving with unsaved page fields', async () => {
+        mount();
+        fireEvent.click(
+            screen.getByRole('button', { name: 'Властивості сторінки' })
+        );
+        fireEvent.change(screen.getByLabelText('Назва *'), {
+            target: { value: 'Інша назва' },
+        });
+
+        await act(async () => {
+            fireEvent.click(screen.getByRole('button', { name: 'Готово' }));
+        });
+
+        expect(
+            screen.getByText('Є незбережені зміни. Вийти без збереження?')
+        ).toBeTruthy();
+        expect(onExit).not.toHaveBeenCalled();
+    });
+
+    it('a link asks before leaving with unsaved page fields', async () => {
+        mount();
+        fireEvent.click(
+            screen.getByRole('button', { name: 'Властивості сторінки' })
+        );
+        fireEvent.change(screen.getByLabelText('Назва *'), {
+            target: { value: 'Інша назва' },
+        });
+
+        const link = document.createElement('a');
+
+        link.href = '/campaigns/c1';
+        document.body.append(link);
+
+        let followed = true;
+
+        await act(async () => {
+            followed = fireEvent.click(link);
+        });
+        link.remove();
+
+        expect(followed).toBe(false);
+        expect(screen.getByRole('alertdialog')).toBeTruthy();
     });
 });

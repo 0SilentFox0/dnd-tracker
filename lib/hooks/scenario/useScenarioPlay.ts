@@ -37,6 +37,8 @@ import type { Slide } from '@/types/show';
 
 export interface ScenarioPlay {
     lookup: PlayLookup;
+    // false until the show state has arrived once
+    loaded: boolean;
     showSlide(row: ScenarioRow): void;
     playSectionTrack(section: ScenarioSection): void;
     currentRow: ScenarioRow | null;
@@ -63,7 +65,7 @@ export function useScenarioPlay(
 
     usePusherShowSync(campaignId, enabled);
 
-    const { show } = useShowState(campaignId, enabled);
+    const { show, loaded } = useShowState(campaignId, enabled);
 
     const control = useShowControl(campaignId, notify);
 
@@ -111,6 +113,7 @@ export function useScenarioPlay(
 
     return {
         lookup,
+        loaded,
         // open on the current slide also clears the placeholder
         showSlide: (row) => {
             const state = rowSlideState(row, lookup);
