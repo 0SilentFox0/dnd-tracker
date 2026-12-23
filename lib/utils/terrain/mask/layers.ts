@@ -12,6 +12,11 @@ export function createMaskSet(w: number, h: number, count: number): MaskSet {
     };
 }
 
+/** Adds empty masks until there are `count`. */
+export function growMaskSet(set: MaskSet, count: number): void {
+    while (set.data.length < count) set.data.push(new Uint8ClampedArray(set.w * set.h * 4));
+}
+
 export function readCoverage(
     set: MaskSet,
     materialIndex: number,

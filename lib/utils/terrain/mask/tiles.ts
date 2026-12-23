@@ -116,3 +116,21 @@ export function applyDiff(set: MaskSet, diff: TileDiff, dir: 'undo' | 'redo') {
         writeTile(set, e.mask, e.tx, e.ty, dir === 'undo' ? e.before : e.after);
     }
 }
+
+/** What the tiles looked like before one edit: a tile is remembered once, however many writes cross it. */
+export function createTileLog(set: MaskSet) {
+    const tiles = new Map<string, TilePatchEntry>();
+
+    const keyOf = (mask: number, tx: number, ty: number) => `${mask}:${tx}:${ty}`;
+
+    const known = (mask: number, tx: number, ty: number) => tiles.has(keyOf(mask, tx, ty));
+
+    return {
+        remember(area: DirtyRect, masks: number[]) {
+            for (const entry of snapshotTiles(set, area, masks, known)) tiles.set(keyOf(entry.mask, entry.tx, entry.ty), entry);
+        },
+        /** The tiles that differ now. */
+        diff: () => finishPatch(set, [...tiles.values()]),
+        clear: () => tiles.clear(),
+    };
+}

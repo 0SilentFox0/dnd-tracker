@@ -1,4 +1,5 @@
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
+import type { TerrainScene } from '@/types/terrain';
 
 export function cellCoverage(
     set: MaskSet,
@@ -43,6 +44,13 @@ export function cellCoverage(
     }
 
     return out;
+}
+
+/** Material coverage of every cell of a battle scene; null for the others. */
+export function battleCoverage({ battle, materials }: TerrainScene, masks: MaskSet): Float32Array | null {
+    if (!battle) return null;
+
+    return cellCoverage(masks, materials.length, battle.cols, battle.rows, Math.max(1, Math.round(masks.w / battle.cols)));
 }
 
 export function dominantMaterial(

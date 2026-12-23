@@ -1,0 +1,157 @@
+import { useRef } from 'react';
+
+import type { TerrainBrush, TerrainPoint } from './editor-types';
+import type { useTerrainBrush } from './useTerrainBrush';
+import type { TerrainDraft } from './useTerrainDraft';
+
+import type { HistoryEntry } from '@/lib/utils/terrain/history';
+import { type Dab, type DirtyRect, paintDab, strokeDabs, unionRects } from '@/lib/utils/terrain/mask/brush';
+import { createTileLog } from '@/lib/utils/terrain/mask/tiles';
+import { scatterStamps } from '@/lib/utils/terrain/stamps';
+import type { TerrainScene } from '@/types/terrain';
+
+const MIN_STAMP_GAP = 0.6;
+
+interface Args {
+    draft: TerrainDraft;
+    tool: string;
+    settings: Pick<ReturnType<typeof useTerrainBrush>, 'brush' | 'material' | 'materialErase' | 'stampType'>;
+    /** Mask pixels in one scene unit: the mask may be a scaled-down copy of the scene. */
+    scale: number;
+    onPainted?: (dirty: DirtyRect, masks: readonly number[]) => void;
+    onDone(entry: HistoryEntry): void;
+}
+
+const dabOf = (p: TerrainPoint, { size, softness }: TerrainBrush, scale: number): Dab => ({
+    x: p.x * scale,
+    y: p.y * scale,
+    radius: size * scale,
+    softness,
+    strength: 1,
+});
+
+function areaOf({ x, y, radius }: Dab): DirtyRect {
+    const r = Math.ceil(radius) + 1;
+
+    return { x0: Math.floor(x - r), y0: Math.floor(y - r), x1: Math.ceil(x + r) + 1, y1: Math.ceil(y + r) + 1 };
+}
+
+/** One stroke of a core tool: material, stamps or the eraser; from press to release it is one undo step. */
+export function useTerrainStroke({ draft, tool, settings, scale, onPainted, onDone }: Args) {
+    const { maskSet } = draft;
+
+    const { brush, material, materialErase, stampType } = settings;
+
+    const stroke = useRef<{
+        last: TerrainPoint;
+        tiles: ReturnType<typeof createTileLog>;
+        stampsBefore: TerrainScene['stamps'];
+        counter: number;
+    } | null>(null);
+
+    const paintAt = (dab: Dab, target: number | 'all', touchedNow: Set<number>): DirtyRect | null => {
+        const indices = target === 'all' ? draft.current().materials.map((_, i) => i) : [target];
+
+        let rect: DirtyRect | null = null;
+
+        const area = areaOf(dab);
+
+        for (const index of indices) {
+            const first = index >> 2;
+
+            const touched =
+                target === 'all' ? [first] : Array.from({ length: maskSet.data.length - first }, (_, k) => first + k);
+
+            stroke.current?.tiles.remember(area, touched);
+            rect = unionRects(rect, paintDab(maskSet, index, dab, target === 'all' ? 'erase' : 'paint'));
+
+            for (const m of touched) {
+                draft.touchMask(m);
+                touchedNow.add(m);
+            }
+        }
+
+        return rect;
+    };
+
+    const paint = (from: TerrainPoint, to: TerrainPoint, first: boolean) => {
+        const erasing = tool === 'eraser' || (tool === 'material' && (materialErase || !!to.alt));
+
+        const target = erasing ? 'all' : draft.ensureMaterial(material);
+
+        if (target === -1) return;
+
+        const end = dabOf(to, brush, scale);
+
+        const dabs = first ? [end] : strokeDabs(dabOf(from, brush, scale), end, end);
+
+        let rect: DirtyRect | null = null;
+
+        const touchedNow = new Set<number>();
+
+        for (const dab of dabs) rect = unionRects(rect, paintAt(dab, target, touchedNow));
+
+        if (rect) onPainted?.(rect, [...touchedNow]);
+    };
+
+    const stampAt = (p: TerrainPoint) => {
+        const state = stroke.current;
+
+        if (!state || !stampType) return;
+
+        const current = draft.current();
+
+        const added = scatterStamps({
+            style: current.style,
+            type: stampType,
+            center: p,
+            radius: brush.size,
+            density: brush.density,
+            existing: current.stamps,
+            seed: current.seed + state.counter++,
+            minGap: MIN_STAMP_GAP,
+            size: current.size,
+        });
+
+        if (added.length > 0) draft.commitScene({ ...current, stamps: [...current.stamps, ...added] });
+    };
+
+    return {
+        down: (p: TerrainPoint) => {
+            stroke.current = { last: p, tiles: createTileLog(maskSet), stampsBefore: draft.current().stamps, counter: 0 };
+
+            if (tool === 'stamp') stampAt(p);
+            else paint(p, p, true);
+        },
+        move: (p: TerrainPoint) => {
+            const state = stroke.current;
+
+            if (!state) return;
+
+            if (tool === 'stamp') stampAt(p);
+            else paint(state.last, p, false);
+
+            state.last = p;
+        },
+        up: () => {
+            const state = stroke.current;
+
+            stroke.current = null;
+
+            if (!state) return;
+
+            if (tool === 'stamp') {
+                const { stamps } = draft.current();
+
+                if (stamps !== state.stampsBefore)
+                    onDone({ kind: 'scene', before: { stamps: state.stampsBefore }, after: { stamps } });
+
+                return;
+            }
+
+            const diff = state.tiles.diff();
+
+            if (diff.length > 0) onDone({ kind: 'mask', diff });
+        },
+    };
+}

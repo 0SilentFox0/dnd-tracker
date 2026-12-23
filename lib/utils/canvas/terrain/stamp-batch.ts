@@ -97,7 +97,7 @@ function handItems(scene: TerrainScene, hand: HandStamp[], atlas: StampAtlas, gr
 
         const draw = stampDrawSize({ w: e.nw, h: e.nh }, s.s, scene.size);
 
-        const tintOf = () => (sandy ? DESERT_MOUNT.tint : (ground.tint?.(s.x, s.y) ?? ((isMountSymbol(s.t) ? tints.mount : tints.base) as Item['tint'])));
+        const tintOf = () => (sandy ? DESERT_MOUNT.tint : (ground.tint?.(s.x, s.y) ?? ((isMountSymbol(s.t) ? tints.mount : tints.base) as [number, number, number])));
 
         const gradeOf = () => (isSettlementSymbol(s.t) ? SETTLEMENT_GRADE : sandy ? DESERT_MOUNT.grade : 1);
 
