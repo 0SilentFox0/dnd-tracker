@@ -76,7 +76,7 @@
     "test:run": "vitest run",
     "terrain:stamps": "tsx scripts/terrain/build-stamp-catalog.ts",
     "systems:index": "tsx scripts/shared/systems-index.ts",
-    "test:changed": "vitest run --changed --project=!ratchets",
+    "test:changed": "vitest run --project=!ratchets --changed",
     "test:related": "vitest related --run --project=!ratchets",
     "test:ratchets": "vitest run --project=ratchets",
     "test:integration": "vitest run --config vitest.integration.config.mts",
