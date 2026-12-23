@@ -27,8 +27,6 @@ export interface TerrainSaveInput {
 export function useTerrainSave(initialRef: TerrainOwnerRef | null) {
     const queryClient = useQueryClient();
 
-    const [saving, setSaving] = useState(false);
-
     const [conflict, setConflict] = useState(false);
 
     const uploaded = useRef(new Map<string, string>());
@@ -51,28 +49,35 @@ export function useTerrainSave(initialRef: TerrainOwnerRef | null) {
 
         const savedMasks = lastSaved.current ?? scene.masks;
 
-        setSaving(true);
+        // marks move out for the request, so one that appears during it means the mask changed again
+        const taken = new Set(dirtyMasks);
+
+        const count = masks.data.length;
+
+        dirtyMasks.clear();
 
         try {
             const urls: string[] = [];
 
-            for (let i = 0; i < masks.data.length; i++) {
+            for (let i = 0; i < count; i++) {
                 const kept = savedMasks[i];
 
-                if (kept && !dirtyMasks.has(i)) {
+                if (kept && !taken.has(i)) {
                     urls.push(kept);
 
                     continue;
                 }
 
-                const key = await maskKey(masks.data[i]);
+                const data = masks.data[i].slice();
+
+                const key = await maskKey(data);
 
                 let url = uploaded.current.get(key);
 
                 if (!url) {
                     url = await uploadTerrainMask(
                         ref,
-                        await encodeMaskPng(masks.data[i], masks.w, masks.h)
+                        await encodeMaskPng(data, masks.w, masks.h)
                     );
 
                     uploaded.current.set(key, url);
@@ -91,7 +96,6 @@ export function useTerrainSave(initialRef: TerrainOwnerRef | null) {
                 if (!urls.includes(url)) uploaded.current.delete(key);
 
             lastSaved.current = urls;
-            dirtyMasks.clear();
             setConflict(false);
             queryClient.setQueryData(terrainKeys.scene(ref), record);
 
@@ -102,14 +106,14 @@ export function useTerrainSave(initialRef: TerrainOwnerRef | null) {
 
             return record;
         } catch (error) {
+            for (const mask of taken) dirtyMasks.add(mask);
+
             if (error instanceof ApiError && error.status === 409)
                 setConflict(true);
 
             throw error;
-        } finally {
-            setSaving(false);
         }
     };
 
-    return { save, saving, conflict };
+    return { save, conflict };
 }

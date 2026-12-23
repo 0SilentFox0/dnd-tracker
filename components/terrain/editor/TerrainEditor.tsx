@@ -25,14 +25,12 @@ import {
     type TerrainPoint,
     useEditorKeys,
     useMapEditorUi,
-    useTerrainBake,
     useTerrainEditor,
     useTerrainRender,
-    useTerrainSave,
+    useTerrainSession,
     useTerrainViewport,
 } from '@/lib/hooks/terrain';
 import { useTranslator } from '@/lib/i18n/use-translator';
-import { cellCoverage } from '@/lib/utils/terrain/mask/coverage';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type { TerrainMode, TerrainOwnerRef, TerrainScene } from '@/types/terrain';
 
@@ -81,15 +79,12 @@ export function TerrainEditor({
 
     const canvasRef = useRef<HTMLCanvasElement>(null);
 
-    const ownerRef = useRef(owner ?? null);
-
-    const drawing = useRef(false);
+    /** Last point of the active stroke. */
+    const drawing = useRef<TerrainPoint | null>(null);
 
     const coreTools = mount?.coreTools ?? CORE_TOOLS;
 
     const hotkeys = { ...HOTKEYS, ...mount?.coreHotkeys };
-
-    const [saveError, setSaveError] = useState(false);
 
     const [hotkeysOpen, setHotkeysOpen] = useState(false);
 
@@ -127,19 +122,56 @@ export function TerrainEditor({
         canvasRef,
         scene: sceneDraft.size,
         onChange: drawView,
-        strokeActive: () => drawing.current,
+        strokeActive: () => drawing.current !== null,
     });
 
+    const finishStroke = () => {
+        const at = drawing.current;
+
+        if (!at) return;
+
+        drawing.current = null;
+        editor.pointer.up(at);
+        settle();
+    };
+
+    const session = useTerrainSession({
+        owner: owner ?? null,
+        editor,
+        renderer,
+        mount,
+        on: {
+            start: () => {
+                finishStroke();
+                editor.pointer.hover(null);
+            },
+            baked: viewport.refresh,
+            close: onClose,
+        },
+    });
+
+    const { busy, phase, conflict, saveError } = session;
+
     const pointer = {
-        ...editor.pointer,
         down: (p: TerrainPoint) => {
-            drawing.current = true;
+            if (busy) return;
+
+            drawing.current = p;
             editor.pointer.down(p);
         },
+        move: (p: TerrainPoint) => {
+            if (!drawing.current) return;
+
+            drawing.current = p;
+            editor.pointer.move(p);
+        },
         up: (p: TerrainPoint) => {
-            drawing.current = false;
-            editor.pointer.up(p);
-            settle();
+            if (drawing.current) drawing.current = p;
+
+            finishStroke();
+        },
+        hover: (p: TerrainPoint | null) => {
+            if (!busy) editor.pointer.hover(p);
         },
     };
 
@@ -156,15 +188,9 @@ export function TerrainEditor({
         },
     };
 
-    const { save, saving, conflict } = useTerrainSave(owner ?? null);
-
-    const { bake, phase, retry } = useTerrainBake(owner ?? null);
-
     useEffect(() => syncScene(sceneDraft), [sceneDraft, syncScene]);
 
     const { tool, setTool, brush, setBrush } = editor;
-
-    const busy = saving || phase === 'baking' || phase === 'uploading';
 
     const requestClose = async () => {
         if (busy) return;
@@ -186,9 +212,19 @@ export function TerrainEditor({
     useEditorKeys({
         rootRef,
         handle: (e) => {
-            if (mount?.onKey?.(e, editor.api)) return true;
-
             const key = e.key.toLowerCase();
+
+            if (busy) {
+                if (e.metaKey || e.ctrlKey || e.altKey) return false;
+
+                if (key === '0') viewport.fit();
+                else if (key === '1') viewport.actual();
+                else return key === 'escape';
+
+                return true;
+            }
+
+            if (mount?.onKey?.(e, editor.api)) return true;
 
             if (key === 'escape') {
                 void requestClose();
@@ -231,62 +267,6 @@ export function TerrainEditor({
         },
     });
 
-    const resolveOwner = async () => {
-        if (ownerRef.current) return ownerRef.current;
-
-        const created = await mount?.ensureOwner?.();
-
-        if (!created) throw new Error('terrain: editor has no owner to save to');
-
-        ownerRef.current = created;
-
-        return created;
-    };
-
-    const handleSave = async () => {
-        setSaveError(false);
-
-        try {
-            const resolved = await resolveOwner();
-
-            const { battle } = sceneDraft;
-
-            const coverage = battle
-                ? cellCoverage(
-                      editor.maskSet,
-                      sceneDraft.materials.length,
-                      battle.cols,
-                      battle.rows,
-                      Math.max(1, Math.round(editor.maskSet.w / battle.cols))
-                  )
-                : null;
-
-            const record = await save(
-                {
-                    scene: sceneDraft,
-                    masks: editor.maskSet,
-                    dirtyMasks: editor.dirtyMasks,
-                    battleSave: await mount?.battleSave?.({
-                        scene: sceneDraft,
-                        masks: editor.maskSet,
-                        coverage,
-                    }),
-                },
-                resolved
-            );
-
-            mount?.onSaved?.(record);
-
-            const baked = !!renderer && (await bake(record, renderer, editor.maskSet, resolved));
-
-            viewport.refresh();
-
-            if (baked) onClose();
-        } catch {
-            setSaveError(true);
-        }
-    };
-
     if (noWebgl) return <NoWebgl onClose={onClose} />;
 
     const withApi = (node: WithEditorApi) =>
@@ -313,13 +293,13 @@ export function TerrainEditor({
 
     const activeTool = tools.find((entry) => entry.id === tool);
 
-    const status = saving
-        ? t('editor.saving')
+    const status = !busy
+        ? null
         : phase === 'baking'
           ? t('editor.baking')
           : phase === 'uploading'
             ? t('editor.uploading')
-            : null;
+            : t('editor.saving');
 
     const { size } = sceneDraft;
 
@@ -344,6 +324,7 @@ export function TerrainEditor({
                 layout={ui.layout}
                 tools={{
                     open: ui.toolsOpen,
+                    locked: busy,
                     onOpenChange: ui.setToolsOpen,
                     labels: {
                         open: t('editor.toolsPanel.open'),
@@ -403,7 +384,7 @@ export function TerrainEditor({
                             >
                                 {ui.layout === 'phone' ? <X aria-hidden /> : t('editor.cancel')}
                             </Button>
-                            <Button onClick={handleSave} disabled={busy || !(editor.dirty || mount?.startDirty)}>
+                            <Button onClick={session.save} disabled={busy || !(editor.dirty || mount?.startDirty)}>
                                 <Save aria-hidden />
                                 {t('editor.save')}
                             </Button>
@@ -411,17 +392,11 @@ export function TerrainEditor({
                     ),
                 }}
                 alert={
-                    (conflict || saveError || phase === 'error') && (
+                    !busy && (conflict || saveError || phase === 'error') && (
                         <EditorAlert
                             conflict={conflict}
                             bakeFailed={phase === 'error'}
-                            onRetryBake={() =>
-                                void retry().then((ok) => {
-                                    viewport.refresh();
-
-                                    if (ok) onClose();
-                                })
-                            }
+                            onRetryBake={session.retryBake}
                         />
                     )
                 }
@@ -485,7 +460,9 @@ export function TerrainEditor({
                     pointer={pointer}
                     viewport={viewport}
                     cursor={
-                        coreActive
+                        busy
+                            ? null
+                            : coreActive
                             ? { size: brush.size, dashed: tool === 'eraser' || (tool === 'material' && editor.materialErase) }
                             : (mount?.extraTools?.find((def) => def.id === tool)?.cursor?.(editor.api) ?? null)
                     }

@@ -169,4 +169,76 @@ describe('useTerrainSave', () => {
 
         expect(uploadTerrainMask).toHaveBeenCalledTimes(2);
     });
+
+    it('uploads a mask touched during the request with the next save', async () => {
+        const masks = createMaskSet(2, 2, 2);
+
+        const dirtyMasks = new Set([0]);
+
+        vi.mocked(uploadTerrainMask).mockResolvedValueOnce('first').mockResolvedValueOnce('second');
+
+        vi.mocked(putTerrainScene).mockImplementationOnce(async () => {
+            masks.data[0][0] = 7;
+            dirtyMasks.add(0);
+
+            return record as never;
+        });
+
+        const { result } = renderHook(() => useTerrainSave(ref), { wrapper });
+
+        const run = () =>
+            act(() => result.current.save({ scene: scene(['old0', 'old1']), masks, dirtyMasks }));
+
+        await run();
+
+        expect([...dirtyMasks]).toEqual([0]);
+
+        await run();
+
+        expect(vi.mocked(putTerrainScene).mock.calls.map((call) => call[1].scene.masks)).toEqual([
+            ['first', 'old1'],
+            ['second', 'old1'],
+        ]);
+        expect(dirtyMasks.size).toBe(0);
+    });
+
+    it('keeps every mark after a failed request, including the ones made during it', async () => {
+        const dirtyMasks = new Set([0]);
+
+        vi.mocked(putTerrainScene).mockImplementationOnce(async () => {
+            dirtyMasks.add(1);
+
+            throw new Error('offline');
+        });
+
+        const { result } = renderHook(() => useTerrainSave(ref), { wrapper });
+
+        const input = { scene: scene(['old0', 'old1', 'old2']), masks: createMaskSet(2, 2, 3), dirtyMasks };
+
+        await act(async () => {
+            await expect(result.current.save(input)).rejects.toThrow('offline');
+        });
+
+        expect([...dirtyMasks].sort()).toEqual([0, 1]);
+
+        await act(() => result.current.save(input));
+
+        expect(vi.mocked(putTerrainScene).mock.calls[1][1].scene.masks).toEqual(['new-url', 'new-url', 'old2']);
+    });
+
+    it('keeps the marks when an upload fails', async () => {
+        const dirtyMasks = new Set([0, 1]);
+
+        vi.mocked(uploadTerrainMask).mockRejectedValueOnce(new Error('offline'));
+
+        const { result } = renderHook(() => useTerrainSave(ref), { wrapper });
+
+        await act(async () => {
+            await expect(
+                result.current.save({ scene: scene(['a', 'b']), masks: createMaskSet(2, 2, 2), dirtyMasks })
+            ).rejects.toThrow('offline');
+        });
+
+        expect([...dirtyMasks].sort()).toEqual([0, 1]);
+    });
 });

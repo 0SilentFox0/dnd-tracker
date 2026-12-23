@@ -25,6 +25,7 @@ export { useTerrainMasks } from './useTerrainMasks';
 export { useTerrainRender } from './useTerrainRender';
 export { useTerrainSave } from './useTerrainSave';
 export { useTerrainScene } from './useTerrainScene';
+export { type TerrainSaveContext, type TerrainSaveMount, useTerrainSession } from './useTerrainSession';
 export { type TerrainViewport, useTerrainViewport } from './useTerrainViewport';
 export { useWorldAnimMask, type WorldAnimMask } from './useWorldAnimMask';
 export { type PathKind, type RoadStyle, useWorldPaths } from './useWorldPaths';

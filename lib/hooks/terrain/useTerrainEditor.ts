@@ -80,6 +80,8 @@ export function useTerrainEditor({
 
     const [dirtyMasks] = useState(() => new Set<number>());
 
+    const revision = useRef(0);
+
     const [, bump] = useState(0);
 
     const [tool, setTool] = useState<string>(initialTool);
@@ -112,8 +114,14 @@ export function useTerrainEditor({
     const [dirty, setDirty] = useState(false);
 
     const commitScene = (next: TerrainScene) => {
+        revision.current++;
         sceneRef.current = next;
         setSceneState(next);
+    };
+
+    const touchMask = (mask: number) => {
+        revision.current++;
+        dirtyMasks.add(mask);
     };
 
     const markChanged = () => {
@@ -205,7 +213,7 @@ export function useTerrainEditor({
             );
 
             for (const m of touched) {
-                dirtyMasks.add(m);
+                touchMask(m);
                 touchedNow.add(m);
             }
         }
@@ -289,7 +297,7 @@ export function useTerrainEditor({
 
                 const rect = fn(maskSet) ?? area;
 
-                for (const m of touched) dirtyMasks.add(m);
+                for (const m of touched) touchMask(m);
 
                 onMasksChanged?.(rect, touched);
             },
@@ -396,7 +404,7 @@ export function useTerrainEditor({
         if (entry.kind === 'mask') {
             applyDiff(maskSet, entry.diff, dir);
 
-            for (const t of entry.diff) dirtyMasks.add(t.mask);
+            for (const t of entry.diff) touchMask(t.mask);
 
             onMasksChanged?.();
         } else {
@@ -435,5 +443,7 @@ export function useTerrainEditor({
         sceneDraft,
         maskSet,
         dirtyMasks,
+        /** Grows with every scene or mask change; equal values mean nothing changed in between. */
+        revision: () => revision.current,
     };
 }

@@ -1,16 +1,8 @@
 import type { ReactNode } from 'react';
 
-import type { CoreTerrainTool, TerrainEditorApi, TerrainToolDef } from '@/lib/hooks/terrain';
-import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
-import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
-import type { TerrainArtRecord, TerrainOwnerRef, TerrainScene } from '@/types/terrain';
+import type { CoreTerrainTool, TerrainEditorApi, TerrainSaveMount, TerrainToolDef } from '@/lib/hooks/terrain';
 
-export interface TerrainSaveContext {
-    scene: TerrainScene;
-    masks: MaskSet;
-    /** Per-cell material coverage for battle scenes, otherwise null. */
-    coverage: Float32Array | null;
-}
+export type { TerrainSaveContext } from '@/lib/hooks/terrain';
 
 export type WithEditorApi = ReactNode | ((api: TerrainEditorApi) => ReactNode);
 
@@ -28,9 +20,12 @@ export type WithEditorApi = ReactNode | ((api: TerrainEditorApi) => ReactNode);
  *   `stampTypes` limits the stamp tool to those catalog types.
  * - `startDirty` enables Save before any edit (a generated scene that was never saved).
  * - `ensureOwner` creates the map on first save when the editor opens without `owner`.
- * - `onSaved` fires after each successful save, before the bake; `onClose` only after the bake.
+ * - `onSaved` fires after each successful save, before the bake; `onClose` only after the bake and only when
+ *   nothing changed since the save started.
+ * - From the Save click to the end of the bake the editor is locked: no `onPointer`, `onHover` or `onKey` calls,
+ *   and the panels and the ribbon are inert.
  */
-export interface TerrainEditorMount {
+export interface TerrainEditorMount extends TerrainSaveMount {
     /** Map name for the header; falls back to the generic editor title. */
     mapName?: string;
     toolbarExtras?: WithEditorApi;
@@ -47,8 +42,5 @@ export interface TerrainEditorMount {
     coreTools?: CoreTerrainTool[];
     initialTool?: string;
     stampTypes?: readonly string[];
-    battleSave?: (input: TerrainSaveContext) => BattleMapSaveInput | undefined | Promise<BattleMapSaveInput | undefined>;
-    ensureOwner?: () => Promise<TerrainOwnerRef>;
     startDirty?: boolean;
-    onSaved?: (record: TerrainArtRecord) => void;
 }

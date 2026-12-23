@@ -19,7 +19,13 @@ export interface ToolsLayoutLabels {
 
 interface MapEditorShellProps {
     layout: EditorLayout;
-    tools: { open: boolean; onOpenChange(open: boolean): void; labels: ToolsLayoutLabels };
+    tools: {
+        open: boolean;
+        onOpenChange(open: boolean): void;
+        labels: ToolsLayoutLabels;
+        /** Blocks the ribbon and the panels; the header actions and the canvas stay with the caller. */
+        locked?: boolean;
+    };
     header: {
         title: string;
         modeLabel: string;
@@ -48,6 +54,8 @@ export function MapEditorShell({ layout, tools, header, alert, toolPanel, style,
     const inline = layout === 'wide' || layout === 'desktop';
 
     const phone = layout === 'phone';
+
+    const { locked } = tools;
 
     const panel = (
         <>
@@ -81,13 +89,13 @@ export function MapEditorShell({ layout, tools, header, alert, toolPanel, style,
                         </span>
                     )}
                 </div>
-                {!phone && <div className="min-w-0 flex-1 overflow-x-auto">{header.ribbon}</div>}
+                {!phone && <div inert={locked} className="min-w-0 flex-1 overflow-x-auto">{header.ribbon}</div>}
                 <div className={`ml-auto flex shrink-0 items-center ${phone ? 'gap-1' : 'gap-2'}`}>{header.actions}</div>
             </header>
             {alert}
             <div className="flex min-h-0 flex-1 gap-2 p-2">
                 {inline && (
-                    <aside className="flex w-[300px] shrink-0 flex-col gap-3 overflow-y-auto bg-hud-panel p-3">
+                    <aside inert={locked} className="flex w-[300px] shrink-0 flex-col gap-3 overflow-y-auto bg-hud-panel p-3">
                         {panel}
                     </aside>
                 )}
@@ -101,7 +109,9 @@ export function MapEditorShell({ layout, tools, header, alert, toolPanel, style,
                         inFlow={style.inFlow}
                         onOpenChange={style.onOpenChange}
                     >
-                        {style.body}
+                        <div inert={locked} className="flex flex-col gap-3">
+                            {style.body}
+                        </div>
                     </StylePanel>
                 )}
             </div>
@@ -114,7 +124,7 @@ export function MapEditorShell({ layout, tools, header, alert, toolPanel, style,
                     closeLabel={tools.labels.close}
                     className="z-[60] w-[320px] max-w-full"
                 >
-                    <div className="flex flex-col gap-3">{panel}</div>
+                    <div inert={locked} className="flex flex-col gap-3">{panel}</div>
                 </SideSheet>
             )}
             {phone && (
@@ -135,12 +145,13 @@ export function MapEditorShell({ layout, tools, header, alert, toolPanel, style,
                         </Button>
                         <div
                             data-testid="tool-sheet-body"
+                            inert={locked}
                             className={`flex flex-col gap-3 overflow-y-auto px-3 pb-3 ${peekExpanded ? 'max-h-[55vh]' : 'max-h-24'}`}
                         >
                             {panel}
                         </div>
                     </section>
-                    <nav aria-label={header.modeLabel} className="shrink-0 overflow-x-auto border-t border-hud-faint-deco bg-hud-panel p-2">
+                    <nav inert={locked} aria-label={header.modeLabel} className="shrink-0 overflow-x-auto border-t border-hud-faint-deco bg-hud-panel p-2">
                         {header.ribbon}
                     </nav>
                 </>
