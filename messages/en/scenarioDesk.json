@@ -56,8 +56,7 @@
         }
     },
     "focus": {
-        "on": "Full screen",
-        "off": "Exit full screen"
+        "on": "Full screen"
     },
     "panel": {
         "title": "Panel",

@@ -1,8 +1,13 @@
+import { isSupabaseStorageUrl } from '@/lib/utils/common/image-url';
 import type { ScenarioContent } from '@/types/scenario';
 
 export const DEFAULT_SCENE_BANNER = '/scenario/default-banner.webp';
 export const DEFAULT_SCENE_THUMB = '/scenario/default-thumb.webp';
 export const DEFAULT_BANNER_POSITION = '62% 42%';
+
+/** Local art goes through the optimizer, foreign hosts do not. */
+export const coverUnoptimized = (src: string) =>
+    !src.startsWith('/') && !isSupabaseStorageUrl(src);
 
 export type SceneCover =
     | { kind: 'cover' | 'slide'; deckId: string; slideId: string }

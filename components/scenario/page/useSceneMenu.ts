@@ -47,11 +47,13 @@ export function useSceneMenu({
                       label: td('entities.title'),
                       icon: Tags,
                       onSelect: () => sheet('entities'),
+                      takesFocus: true,
                   },
                   {
                       label: ts('title'),
                       icon: ScrollText,
                       onSelect: () => sheet('summary'),
+                      takesFocus: true,
                   },
               ]
             : []),

@@ -22,24 +22,27 @@ export function IconPicker({
     const label = t('icon', { icon: value ? tIcons(value) : t('auto') });
 
     return (
-        <div role="group" aria-label={label} className="sd-iconpick">
-            <HudToolTile
-                variant="compact"
-                label={{ name: t('autoItem') }}
-                icon={Wand2}
-                state={{ active: !value }}
-                onClick={() => onChange(undefined)}
-            />
-            {SECTION_ICON_KEYS.map((key) => (
+        <>
+            <span className="sd-field-label">{label}</span>
+            <div role="group" aria-label={label} className="sd-iconpick">
                 <HudToolTile
-                    key={key}
                     variant="compact"
-                    label={{ name: tIcons(key) }}
-                    icon={SECTION_ICON_COMPONENTS[key]}
-                    state={{ active: value === key }}
-                    onClick={() => onChange(key)}
+                    label={{ name: t('autoItem') }}
+                    icon={Wand2}
+                    state={{ active: !value }}
+                    onClick={() => onChange(undefined)}
                 />
-            ))}
-        </div>
+                {SECTION_ICON_KEYS.map((key) => (
+                    <HudToolTile
+                        key={key}
+                        variant="compact"
+                        label={{ name: tIcons(key) }}
+                        icon={SECTION_ICON_COMPONENTS[key]}
+                        state={{ active: value === key }}
+                        onClick={() => onChange(key)}
+                    />
+                ))}
+            </div>
+        </>
     );
 }

@@ -4,7 +4,6 @@ import {
     battleAction,
     boundDeckIds,
     currentSlideRow,
-    hasPlayBindings,
     markerOnScreen,
     nextSlideRow,
     type PlayLookup,
@@ -227,27 +226,6 @@ describe('currentSlideRow / nextSlideRow', () => {
 
 describe('marker bindings', () => {
     const ref = { mapId: 'w', markerId: 'm' };
-
-    it("hasPlayBindings: маркер лише в главі теж прив'язка", () => {
-        const content = (section: object): ScenarioContent => ({
-            legend: [],
-            sections: [
-                {
-                    id: 's',
-                    title: 'S',
-                    played: false,
-                    rows: [row()],
-                    ...section,
-                },
-            ],
-        });
-
-        expect(hasPlayBindings(content({}))).toBe(false);
-        expect(hasPlayBindings(content({ marker: ref }))).toBe(true);
-        expect(hasPlayBindings(content({ rows: [row({ marker: ref })] }))).toBe(
-            true
-        );
-    });
 
     it('markerOnScreen: збігається карта й маркер, заглушка гасить', () => {
         expect(

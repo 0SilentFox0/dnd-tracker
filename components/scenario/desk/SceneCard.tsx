@@ -5,17 +5,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
-import { useBannerImage } from './SceneBanner';
-
-import { isSupabaseStorageUrl, normalizeImageUrl } from '@/lib/utils/common/image-url';
-import { DEFAULT_SCENE_THUMB, type SceneCover } from '@/lib/utils/scenario/cover';
+import { normalizeImageUrl } from '@/lib/utils/common/image-url';
+import { coverUnoptimized } from '@/lib/utils/scenario/cover';
 import type { ScenarioPageStatus } from '@/types/scenario';
-
-export function useSceneThumb(campaignId: string, cover: SceneCover) {
-    const image = useBannerImage(campaignId, cover, '');
-
-    return cover.kind === 'default' ? DEFAULT_SCENE_THUMB : image.src;
-}
 
 type Props = {
     href?: string;
@@ -52,7 +44,7 @@ export function SceneCard({ href, scene, active, children }: Props) {
                     alt=""
                     fill
                     sizes="66px"
-                    unoptimized={!src.startsWith('/') && !isSupabaseStorageUrl(src)}
+                    unoptimized={coverUnoptimized(src)}
                     referrerPolicy="no-referrer"
                 />
             </span>

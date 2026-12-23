@@ -21,7 +21,7 @@ type Props = {
     };
 };
 
-// a menu returns focus to its trigger after the sheet is up, which must not dismiss it
+// tabbing out of the side panel must not close it
 const keepOnFocusOutside = (e: Event) => {
     if (e.type.includes('focusOutside')) e.preventDefault();
 };

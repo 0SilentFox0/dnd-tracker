@@ -6,12 +6,12 @@ import { useTranslations } from 'next-intl';
 import { ChevronLeft } from 'lucide-react';
 
 import { SectionIcon } from '../chips/SectionIcon';
-import { SceneCard, useSceneThumb } from './SceneCard';
+import { SceneCard } from './SceneCard';
 
-import { useScenarioPages } from '@/lib/hooks/scenario';
+import { useScenarioPages, useSceneThumb } from '@/lib/hooks/scenario';
 import { DEFAULT_SCENE_THUMB,sceneCover } from '@/lib/utils/scenario/cover';
 import { groupIndex } from '@/lib/utils/scenario/index-groups';
-import { sceneOrderOf, sectionNumber } from '@/lib/utils/scenario/numbering';
+import { sectionNumber } from '@/lib/utils/scenario/numbering';
 import { type PlayedLookup, sectionDone } from '@/lib/utils/scenario/reveal';
 import { sectionIcon } from '@/lib/utils/scenario/section-icon';
 import { scrollToSection } from '@/lib/utils/scenario/section-scroll';
@@ -107,14 +107,12 @@ export function SceneChapters(props: Props) {
 
     const t = useTranslations('scenarioDesk.scenes');
 
-    const pagesQuery = useScenarioPages(campaignId).data;
-
-    const pages = useMemo(() => pagesQuery ?? [], [pagesQuery]);
-
     const thumb = useSceneThumb(campaignId, sceneCover(current.content));
 
+    const pages = useScenarioPages(campaignId).data;
+
     const scenes = useMemo(
-        () => groupIndex(pages).arcs.flatMap((a) => a.pages),
+        () => groupIndex(pages ?? []).arcs.flatMap((a) => a.pages),
         [pages]
     );
 
@@ -132,7 +130,7 @@ export function SceneChapters(props: Props) {
                 status: current.status,
             }}
         >
-            <Sections {...props} order={sceneOrderOf(pages, current.id)} />
+            <Sections {...props} order={number} />
         </SceneCard>
     );
 

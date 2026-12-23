@@ -5,6 +5,7 @@ import {
     type ComponentType,
     Fragment,
     type MouseEvent,
+    useRef,
 } from 'react';
 import Link from 'next/link';
 import { MoreVertical } from 'lucide-react';
@@ -27,6 +28,8 @@ export interface ActionsMenuItem {
     destructive?: boolean;
     disabled?: boolean;
     separatorBefore?: boolean;
+    /** Opens a non-modal surface that takes focus: the menu must not pull it back. */
+    takesFocus?: boolean;
 }
 
 interface ActionsMenuProps {
@@ -48,6 +51,8 @@ export function ActionsMenu({
     onTriggerClick,
     stopPropagation,
 }: ActionsMenuProps) {
+    const handedOff = useRef(false);
+
     if (actions.length === 1) {
         const [
             {
@@ -114,7 +119,14 @@ export function ActionsMenu({
                     <MoreVertical className={iconClassName} />
                 </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
+            <DropdownMenuContent
+                align="end"
+                onCloseAutoFocus={(e) => {
+                    if (handedOff.current) e.preventDefault();
+
+                    handedOff.current = false;
+                }}
+            >
                 {actions.map(
                     ({
                         label: itemLabel,
@@ -124,6 +136,7 @@ export function ActionsMenu({
                         destructive,
                         disabled,
                         separatorBefore,
+                        takesFocus,
                     }) => {
                         const content = (
                             <>
@@ -159,6 +172,7 @@ export function ActionsMenu({
                                             if (stopPropagation)
                                                 e.stopPropagation();
 
+                                            handedOff.current = !!takesFocus;
                                             onSelect?.(e);
                                         }}
                                     >

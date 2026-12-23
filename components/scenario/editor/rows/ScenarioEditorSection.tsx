@@ -77,7 +77,7 @@ export function ScenarioEditorSection({
                     <div className="story">
                         {renderCell(s.id, r.id, 'story', r.story)}
                     </div>
-                    <aside className="notes" style={{ display: 'block' }}>
+                    <div className="notes" style={{ display: 'block' }}>
                         {renderCell(s.id, r.id, 'notes', r.notes)}
                         <div className="sb-row-foot sans">
                             <RowBindings
@@ -121,7 +121,7 @@ export function ScenarioEditorSection({
                                 />
                             </div>
                         </div>
-                    </aside>
+                    </div>
                 </div>
             ))}
             <HudButton

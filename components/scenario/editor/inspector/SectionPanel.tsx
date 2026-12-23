@@ -51,13 +51,6 @@ export function SectionPanel({
                 <h2>{td('section', { n: number })}</h2>
             </div>
             <div className="sd-field">
-                <span className="sd-field-label">
-                    {t('sectionHeader.icon', {
-                        icon: s.icon
-                            ? t(`sectionIcons.${s.icon}`)
-                            : t('sectionHeader.auto'),
-                    })}
-                </span>
                 <IconPicker
                     value={s.icon}
                     onChange={(icon) =>

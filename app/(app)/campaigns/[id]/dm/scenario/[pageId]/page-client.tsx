@@ -54,6 +54,7 @@ import { useAppDark } from '@/lib/hooks/theme';
 import { sceneCover } from '@/lib/utils/scenario/cover';
 import { sceneOrderOf } from '@/lib/utils/scenario/numbering';
 import { playedLookup } from '@/lib/utils/scenario/reveal';
+import { closestBook } from '@/lib/utils/scenario/sheet-focus';
 import type { ScenarioPage } from '@/types/scenario';
 
 const ScenarioAiPanel = dynamic(
@@ -158,12 +159,10 @@ function ScenarioPageBody({
 
     const [versionsOpen, setVersionsOpen] = useState(false);
 
-    // the sheets portal into the book so they inherit its themed tokens
     const [book, setBook] = useState<HTMLElement | null>(null);
 
     const bookRef = useCallback(
-        (el: HTMLElement | null) =>
-            setBook(el?.closest<HTMLElement>('.scenario-book') ?? null),
+        (el: HTMLElement | null) => setBook(closestBook(el)),
         []
     );
 
@@ -209,7 +208,7 @@ function ScenarioPageBody({
     const dark = theme ? theme === 'dark' : appDark;
 
     const goScene = (p?: { id: string }) => {
-        if (p && page.kind === 'scene' && !edit.base)
+        if (p && playEnabled)
             router.push(`/campaigns/${campaignId}/dm/scenario/${p.id}`);
     };
 
@@ -238,6 +237,11 @@ function ScenarioPageBody({
         help: () => setKeysOpen(true),
     });
 
+    const pickSection = (id: string) => {
+        collapse.expand(id);
+        zones.scenes.setOpen(false);
+    };
+
     const pageActionProps = {
         campaignId,
         page,
@@ -256,8 +260,7 @@ function ScenarioPageBody({
             versions: () =>
                 void edit.flush().then((ok) => ok && setVersionsOpen(true)),
             sheet:
-                page.kind === 'scene' && !edit.base
-                    ? zones.right.open
+                playEnabled ? zones.right.open
                     : undefined,
             openAi: aiEnabled ? () => zones.right.openAi(false) : undefined,
         },
@@ -334,10 +337,7 @@ function ScenarioPageBody({
                                 slot: attachSections,
                             }}
                             played={played}
-                            onPick={(id) => {
-                                collapse.expand(id);
-                                zones.scenes.setOpen(false);
-                            }}
+                            onPick={pickSection}
                         />
                     ),
                     context: !zones.context.mounted ? undefined : edit.base ? (
@@ -369,7 +369,7 @@ function ScenarioPageBody({
                     edit={edit.base ? { slot: attachBanner } : undefined}
                     tools={tools}
                     meta={
-                        !edit.base && page.kind === 'scene' ? (
+                        playEnabled ? (
                             <ScenePlayedToggle
                                 campaignId={campaignId}
                                 page={page}
@@ -391,10 +391,7 @@ function ScenarioPageBody({
                         desk={{
                             slots,
                             sceneOrder,
-                            onPickSection: (id) => {
-                                collapse.expand(id);
-                                zones.scenes.setOpen(false);
-                            },
+                            onPickSection: pickSection,
                             onActiveIndex: setDraftIndex,
                         }}
                         onDraftReady={edit.onDraftReady}
@@ -417,8 +414,7 @@ function ScenarioPageBody({
                 pageId={page.id}
                 sheets={{
                     open:
-                        page.kind === 'scene' && !edit.base
-                            ? zones.right.sheet
+                        playEnabled ? zones.right.sheet
                             : null,
                     onClose: zones.right.close,
                     container: book,
@@ -463,7 +459,7 @@ function ScenarioPageBody({
             editing={!!edit.base}
             theme={theme}
         >
-            {page.kind === 'scene' ? (
+            {isScene ? (
                 <SceneLive
                     campaignId={campaignId}
                     play={play}

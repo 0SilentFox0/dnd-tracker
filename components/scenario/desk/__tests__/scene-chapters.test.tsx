@@ -10,6 +10,7 @@ const pages = vi.hoisted(() => ({ data: [] as unknown[] }));
 
 vi.mock('@/lib/hooks/scenario', () => ({
     useScenarioPages: () => pages,
+    useSceneThumb: () => '/scenario/default-thumb.webp',
 }));
 
 vi.mock('@/lib/hooks/show', () => ({ useDeck: () => ({ data: undefined }) }));

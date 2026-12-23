@@ -7,7 +7,7 @@ import { AtmoSilhouette } from './ornaments';
 
 import { SideSheet } from '@/components/ui/side-sheet';
 import type { DeskLayout } from '@/lib/hooks/scenario';
-import { openerOrBar } from '@/lib/utils/scenario/sheet-focus';
+import { closestBook, openerOrBar } from '@/lib/utils/scenario/sheet-focus';
 
 type SheetState = { open: boolean; onOpenChange: (open: boolean) => void };
 
@@ -34,7 +34,6 @@ export function ScenarioDesk({
 
     const t = useTranslations('scenarioDesk');
 
-    // sheets portal into the book so they inherit its themed tokens
     const [book, setBook] = useState<HTMLElement | null>(null);
 
     const {
@@ -63,7 +62,7 @@ export function ScenarioDesk({
 
     const deskRef = useCallback(
         (el: HTMLElement | null) => {
-            setBook(el?.closest<HTMLElement>('.scenario-book') ?? null);
+            setBook(closestBook(el));
             measureRef(el);
         },
         [measureRef]

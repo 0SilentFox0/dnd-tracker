@@ -39,14 +39,6 @@ export const boundDeckIds = (content: ScenarioContent): string[] => [
 export const hasBattleBindings = (content: ScenarioContent) =>
     content.sections.some((s) => s.rows.some((r) => r.battleId));
 
-export const hasPlayBindings = (content: ScenarioContent) =>
-    content.sections.some(
-        (s) =>
-            s.marker ||
-            s.trackId ||
-            s.rows.some((r) => r.slide || r.battleId || r.marker)
-    );
-
 export const markerOnScreen = (
     ref: ScenarioMarkerRef,
     show: ShowState | null

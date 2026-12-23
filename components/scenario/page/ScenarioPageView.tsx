@@ -17,6 +17,7 @@ import {
     type ScenarioPlay,
     type SectionCollapse,
     useReaderPrefs,
+    useSectionNavigation,
 } from '@/lib/hooks/scenario';
 import { cn } from '@/lib/utils';
 import { isDocEmpty } from '@/lib/utils/scenario/doc';
@@ -24,7 +25,6 @@ import { sectionNumber } from '@/lib/utils/scenario/numbering';
 import { rowSlideState } from '@/lib/utils/scenario/play';
 import { type PlayedLookup, sectionDone } from '@/lib/utils/scenario/reveal';
 import { sectionIcon } from '@/lib/utils/scenario/section-icon';
-import { scrollToSection } from '@/lib/utils/scenario/section-scroll';
 import type { ScenarioPage } from '@/types/scenario';
 
 type Progress = {
@@ -76,12 +76,11 @@ export function ScenarioPageView({
 
     const ids = page.content.sections.map((s) => s.id);
 
-    const activeIndex = Math.max(ids.indexOf(activeSection ?? ''), 0);
-
-    const goTo = (id: string) => {
-        collapse?.expand(id);
-        scrollToSection(id);
-    };
+    const { activeIndex, jumpTo } = useSectionNavigation(
+        ids,
+        activeSection ?? null,
+        { expand: (id) => collapse?.expand(id), sceneOrder }
+    );
 
     let bindingsId: string | undefined;
 
@@ -218,7 +217,7 @@ export function ScenarioPageView({
                                         order={sceneOrder}
                                         index={si}
                                         ids={ids}
-                                        onGo={goTo}
+                                        onGo={jumpTo}
                                         className="sd-secnav--head"
                                     />
                                 )}

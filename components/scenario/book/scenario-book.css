@@ -205,7 +205,6 @@ html.dark .scenario-book:not([data-theme]) {
 .scenario-book .sb-missing { font-size: 13px; color: var(--ink-soft); background: none; }
 
 .scenario-book .sb-sec-edit { display: flex; gap: 12px; align-items: center; margin: 0 0 6px; padding-bottom: 10px; border-bottom: 1px solid var(--rule); }
-.scenario-book .sb-icon-pick { width: 36px; height: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center; color: var(--gold); flex: none; }
 
 .scenario-book--page { background: transparent; }
 .scenario-book--page header.title,
