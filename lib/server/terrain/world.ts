@@ -3,7 +3,10 @@ import type { Prisma } from '@prisma/client';
 
 import { WORLD_MAPS_BUCKET } from '@/lib/constants/world';
 import type { TerrainBinding } from '@/lib/server/terrain/binding';
-import { worldImageInUse } from '@/lib/server/world/map-store';
+import {
+    terrainFileInUse,
+    worldImageInUse,
+} from '@/lib/server/world/map-store';
 import { publishWorldChanged } from '@/lib/server/world/world-events';
 import {
     ownedTerrainMaskPath,
@@ -44,25 +47,27 @@ export const worldBinding: TerrainBinding = {
         return [old.imageUrl];
     },
 
-    async removeMasks(campaignId, urls) {
-        await removeTerrainMaskFiles(campaignId, urls);
-    },
-
-    async removeReleasedImages(campaignId, urls) {
+    // a stale bake names files itself, so they may belong to another map
+    async removeReleased(campaignId, urls) {
         const unused: string[] = [];
 
-        const terrainFiles = urls.filter((url) =>
-            ownedTerrainMaskPath(campaignId, url)
-        );
+        for (const url of urls)
+            if (
+                !(await terrainFileInUse(url)) &&
+                !(await worldImageInUse(campaignId, url))
+            )
+                unused.push(url);
 
-        if (terrainFiles.length)
-            after(() => removeTerrainMaskFiles(campaignId, terrainFiles));
+        const isMask = (url: string) => !!ownedTerrainMaskPath(campaignId, url);
 
-        for (const url of urls.filter((u) => !terrainFiles.includes(u)))
-            if (!(await worldImageInUse(campaignId, url))) unused.push(url);
+        const masks = unused.filter(isMask);
 
-        if (unused.length)
-            after(() => removeWorldMapFiles(campaignId, unused));
+        const pictures = unused.filter((url) => !isMask(url));
+
+        if (masks.length) after(() => removeTerrainMaskFiles(campaignId, masks));
+
+        if (pictures.length)
+            after(() => removeWorldMapFiles(campaignId, pictures));
     },
 
     announce(campaignId, mapId) {

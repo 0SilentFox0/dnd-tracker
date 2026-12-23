@@ -134,11 +134,15 @@ export async function worldImageInUse(campaignId: string, imageUrl: string) {
     return maps + layers > 0;
 }
 
-export async function terrainFileInUse(campaignId: string, url: string) {
+/** Terrain of any map, also of another campaign: a mask, an animation or a bake. */
+export async function terrainFileInUse(url: string) {
     const count = await prisma.terrainArt.count({
         where: {
-            worldMap: { campaignId },
-            OR: [{ animUrl: url }, { scene: { path: ['masks'], array_contains: [url] } }],
+            OR: [
+                { animUrl: url },
+                { bakedUrl: url },
+                { scene: { path: ['masks'], array_contains: [url] } },
+            ],
         },
     });
 

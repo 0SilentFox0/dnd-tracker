@@ -105,7 +105,7 @@ async function saveTerrainTx(
 
 async function cleanupMasks(owner: TerrainOwner, saved: SavedTerrain) {
     if (saved.releasedMasks.length)
-        await bindingOf(owner).removeMasks(saved.campaignId, saved.releasedMasks);
+        await bindingOf(owner).removeReleased(saved.campaignId, saved.releasedMasks);
 }
 
 export async function saveTerrain(
@@ -205,12 +205,12 @@ export async function bakeTerrain(
     });
 
     if (result.stale) {
-        await binding.removeReleasedImages(result.campaignId, result.unused);
+        await binding.removeReleased(result.campaignId, result.unused);
 
         return { stale: true, record: result.record };
     }
 
-    await binding.removeReleasedImages(result.campaignId, result.released);
+    await binding.removeReleased(result.campaignId, result.released);
 
     binding.announce(result.campaignId, mapIdOf(owner));
 

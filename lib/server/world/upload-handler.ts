@@ -74,7 +74,7 @@ export function discardWorldUploadHandler(req: Request, campaignId: string) {
             return NextResponse.json({ ok: true });
 
         if (ownedTerrainMaskPath(campaignId, body.imageUrl)) {
-            if (!(await terrainFileInUse(campaignId, body.imageUrl)))
+            if (!(await terrainFileInUse(body.imageUrl)))
                 await removeTerrainMaskFiles(campaignId, [body.imageUrl]);
 
             return NextResponse.json({ ok: true });

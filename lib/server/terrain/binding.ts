@@ -22,7 +22,7 @@ export interface TerrainBinding {
         mapId: string,
         input: TerrainBakeInput
     ): Promise<string[]>;
-    removeMasks(campaignId: string, urls: string[]): Promise<void>;
-    removeReleasedImages(campaignId: string, urls: string[]): Promise<void>;
+    /** Deletes the files, masks and pictures alike, that no map uses any more. */
+    removeReleased(campaignId: string, urls: string[]): Promise<void>;
     announce(campaignId: string, mapId: string): void;
 }

@@ -54,6 +54,7 @@ const h = vi.hoisted(() => {
         removeWorldMapFiles: vi.fn(),
         removeTerrainMaskFiles: vi.fn(),
         worldImageInUse: vi.fn(async (..._args: string[]) => false),
+        terrainFileInUse: vi.fn(async (_url: string) => false),
         publishWorldChanged: vi.fn(),
         saveMapTx: vi.fn(async () => ({ released: { urls: [] as string[] } })),
         removeUnreferencedBackgrounds: vi.fn(),
@@ -84,6 +85,7 @@ vi.mock('@/lib/supabase/world-map-storage', () => ({
 }));
 vi.mock('@/lib/server/world/map-store', () => ({
     worldImageInUse: h.worldImageInUse,
+    terrainFileInUse: h.terrainFileInUse,
 }));
 vi.mock('@/lib/server/world/world-events', () => ({
     publishWorldChanged: h.publishWorldChanged,
@@ -132,6 +134,7 @@ beforeEach(() => {
     h.state.otherArt = null;
     h.state.missing.clear();
     h.worldImageInUse.mockResolvedValue(false);
+    h.terrainFileInUse.mockResolvedValue(false);
     h.state.world = { imageUrl: 'https://cdn/old.webp', width: 1024, height: 768 };
 });
 

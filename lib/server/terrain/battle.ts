@@ -6,10 +6,7 @@ import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
 import { storedRecord } from '@/lib/schemas/stored-json';
 import { assembleGeometry } from '@/lib/server/battle-maps/assemble';
 import { removeUnreferencedBackgrounds } from '@/lib/server/battle-maps/background-cleanup';
-import {
-    ownedBattleMapBackgroundPath,
-    removeBattleMapBackgroundFiles,
-} from '@/lib/server/battle-maps/background-upload';
+import { ownedBattleMapBackgroundPath } from '@/lib/server/battle-maps/background-upload';
 import {
     lockMapRow,
     saveMapTx,
@@ -92,11 +89,7 @@ export const battleBinding: TerrainBinding = {
         return released.urls.flatMap((u) => u ?? []);
     },
 
-    async removeMasks(campaignId, urls) {
-        await removeBattleMapBackgroundFiles(campaignId, urls);
-    },
-
-    async removeReleasedImages(campaignId, urls) {
+    async removeReleased(campaignId, urls) {
         await removeUnreferencedBackgrounds(campaignId, urls);
     },
 

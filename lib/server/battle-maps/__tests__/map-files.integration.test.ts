@@ -201,6 +201,8 @@ describe.skipIf(!isLocalDevDatabaseEnv())('battle map files (local DB)', () => {
             await raw.battleScene.deleteMany({ where: { campaignId } });
             await raw.battleMap.deleteMany({ where: { campaignId } });
             await raw.slideDeck.deleteMany({ where: { campaignId } });
+            await raw.campaignShow.deleteMany({ where: { campaignId } });
+            await raw.scenarioPage.deleteMany({ where: { campaignId } });
         }
     });
 
@@ -361,6 +363,27 @@ describe.skipIf(!isLocalDevDatabaseEnv())('battle map files (local DB)', () => {
         'battle plan': (url, id) =>
             battle(id, {
                 plan: { triggers: [{ actions: [{ type: 'background', url }] }] },
+            }),
+        slide: (url, campaignId) =>
+            raw.slideDeck.create({
+                data: {
+                    campaignId,
+                    title: marker,
+                    slides: [{ id: 's', imageUrl: url }],
+                },
+            }),
+        'live show': (url, campaignId) =>
+            raw.campaignShow.create({
+                data: { campaignId, slide: { id: 's', imageUrl: url } },
+            }),
+        'scenario cover': (url, campaignId) =>
+            raw.scenarioPage.create({
+                data: {
+                    campaignId,
+                    kind: 'scene',
+                    title: marker,
+                    content: { cover: { url }, legend: [], sections: [] },
+                },
             }),
     };
 

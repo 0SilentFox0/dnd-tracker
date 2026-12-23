@@ -28,6 +28,8 @@ vi.mock('@/lib/server/world/world-events', () => ({ publishWorldChanged: vi.fn()
 
 import { bakeTerrain } from '../art-service';
 
+import { TERRAIN_MASK_UPLOAD_PREFIX } from '@/lib/constants/world';
+import type { TerrainOwner } from '@/lib/server/terrain/owner';
 import {
     isLocalDevDatabaseEnv,
     singleConnectionDatabaseUrl,
@@ -139,5 +141,101 @@ describe.skipIf(!isLocalDevDatabaseEnv())('bakeTerrain releases the previous bak
 
         expect(removed.has(pathOf(older))).toBe(!shared);
         expect(removed.has(pathOf(next))).toBe(false);
+    });
+
+    describe('a stale bake that names files of another map', () => {
+        const stale = async (
+            bucket: 'battle-maps' | 'world-maps',
+            folder: string,
+            createMap: (terrain: object) => Promise<TerrainOwner>
+        ) => {
+            const [mask, anim, picture, own] = [uuid(), uuid(), uuid(), uuid()];
+
+            const names = { mask, anim, picture, own };
+
+            const urlOf = (name: string) => url(bucket, `${folder}${name}`);
+
+            await createMap({
+                scene: { masks: [urlOf(mask)] },
+                sceneVersion: 1,
+                bakedUrl: urlOf(picture),
+                animUrl: urlOf(anim),
+            });
+
+            const owner = await createMap({ scene: { masks: [] }, sceneVersion: 2 });
+
+            for (const animUrl of [mask, anim, picture].map(urlOf))
+                expect(
+                    await bakeTerrain(owner, { ...bake(urlOf(own)), animUrl })
+                ).toMatchObject({ stale: true });
+
+            await vi.waitFor(() =>
+                expect(removed.has(pathOf(`${folder}${own}`))).toBe(true)
+            );
+
+            return Object.entries(names).flatMap(([key, name]) =>
+                removed.has(pathOf(`${folder}${name}`)) ? [key] : []
+            );
+        };
+
+        it('leaves them on a battle map', async () => {
+            const deleted = await stale('battle-maps', '', async (data) => ({
+                battleMapId: (
+                    await raw.battleMap.create({
+                        data: {
+                            campaignId: marker,
+                            name: 'Cave',
+                            cols: 2,
+                            rows: 2,
+                            header: {},
+                            terrain: { create: data as never },
+                        },
+                    })
+                ).id,
+            }));
+
+            expect(deleted).toEqual(['own']);
+        });
+
+        it('leaves them on a world map', async () => {
+            await raw.worldMap.deleteMany({ where: { campaignId: marker } });
+
+            // a campaign has one root map, the next one is nested in it
+            const parent = async () => {
+                const root = await raw.worldMap.findFirst({ where: { campaignId: marker } });
+
+                return (
+                    root && {
+                        parentMarkerId: (
+                            await raw.worldMarker.create({
+                                data: { mapId: root.id, kind: 'point', x: 0, y: 0, name: 'Door' },
+                            })
+                        ).id,
+                    }
+                );
+            };
+
+            const deleted = await stale(
+                'world-maps',
+                `${TERRAIN_MASK_UPLOAD_PREFIX}/`,
+                async (data) => ({
+                    worldMapId: (
+                        await raw.worldMap.create({
+                            data: {
+                                campaignId: marker,
+                                name: 'World',
+                                imageUrl: url('world-maps', uuid()),
+                                width: 1,
+                                height: 1,
+                                ...(await parent()),
+                                terrain: { create: data as never },
+                            },
+                        })
+                    ).id,
+                })
+            );
+
+            expect(deleted).toEqual(['own']);
+        });
     });
 });

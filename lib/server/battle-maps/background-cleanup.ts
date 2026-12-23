@@ -3,11 +3,15 @@ import {
     ownedBattleMapBackgroundPath,
     removeBattleMapBackgroundFiles,
 } from '@/lib/server/battle-maps/background-upload';
+import { objectNamesIn } from '@/lib/server/uploads/object-references';
 import { BATTLE_MAPS_BUCKET } from '@/lib/supabase/battle-map-storage';
 import { groupBy } from '@/lib/utils/common/collections';
 import { bucketObjectPath } from '@/lib/utils/common/image-url';
 
-type OwnedFile = { url: string; owner: string };
+type OwnedFile = { url: string; owner: string; name: string };
+
+/** Slides, shows and scenario covers keep any picture of this Storage by its url; a location page takes only files of its own folder. */
+const CONTENT_TABLES = ['slide_decks', 'campaign_shows', 'scenario_pages'];
 
 /** A longer search is given up: the files stay for the nightly sweep. */
 const SEARCH_TIMEOUT_MS = '3000';
@@ -149,8 +153,10 @@ export async function removeUnreferencedBackgrounds(
             ? campaignId
             : sharedCopies && folderOf(url);
 
-        return owner && ownedBattleMapBackgroundPath(owner, url)
-            ? [{ url, owner }]
+        const path = owner && ownedBattleMapBackgroundPath(owner, url);
+
+        return path
+            ? [{ url, owner, name: path.slice(owner.length + 1) }]
             : [];
     });
 
@@ -171,8 +177,18 @@ export async function removeUnreferencedBackgrounds(
 
             const kept = await keptFiles(tx, campaignId, unused);
 
+            const loose = unused.filter((f) => !kept.has(f.url));
+
+            if (loose.length === 0) return;
+
+            const shown = await objectNamesIn(
+                tx,
+                CONTENT_TABLES,
+                loose.map((f) => f.name)
+            );
+
             const removed = groupBy(
-                unused.filter((f) => !kept.has(f.url)),
+                loose.filter((f) => !shown.has(f.name)),
                 (f) => f.owner
             );
 
