@@ -31,7 +31,12 @@ export function DashboardHero({
     campaignId: string;
     campaign: HeroCampaign;
     heroItems: { id: string; href: string; label: string }[];
-    state: { isDM: boolean; isTemplate: boolean; isDemoCopy: boolean };
+    state: {
+        isDM: boolean;
+        isOwner: boolean;
+        isTemplate: boolean;
+        isDemoCopy: boolean;
+    };
     ruleSystemKey: string;
     t: Translator;
     tGameTerms: Translator;
@@ -76,6 +81,7 @@ export function DashboardHero({
                             meta={{
                                 createdFromId: campaign.createdFromId ?? null,
                                 isTemplate: state.isTemplate,
+                                canDelete: state.isOwner,
                                 credits: campaign.credits ?? null,
                             }}
                         />

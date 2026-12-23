@@ -1,4 +1,5 @@
 import { CAMPAIGN_INCLUDE, CAMPAIGN_OMIT } from '../create-campaign';
+import { assertCampaignOwner } from './owner';
 import { need } from './shared';
 
 import { invalidateCampaignLists } from '@/lib/cache/campaign-list';
@@ -62,6 +63,8 @@ export async function deleteCampaign(actor: Actor) {
     assertCan(actor, need(true, true));
 
     return withCampaignRuntimeWrite(actor.campaignId, async () => {
+        await assertCampaignOwner(actor);
+
         const members = await prisma.campaignMember.findMany({
             where: { campaignId: actor.campaignId },
             select: { userId: true },

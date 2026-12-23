@@ -1,3 +1,4 @@
+import { assertCampaignOwner } from './owner';
 import { CAMPAIGN_SETTINGS_SELECT } from './shared';
 import { safeSettings } from './shared';
 
@@ -139,5 +140,7 @@ export async function campaignState(
     operation: string,
     input: Record<string, unknown>
 ) {
+    if (operation === 'delete') await assertCampaignOwner(actor);
+
     return (await loadCampaignState(actor, operation, input)).state;
 }

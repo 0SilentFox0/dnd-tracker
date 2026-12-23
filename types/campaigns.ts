@@ -92,6 +92,7 @@ export interface CampaignSettings {
 export interface CampaignSettingsMeta {
     createdFromId: string | null;
     isTemplate: boolean;
+    canDelete: boolean;
     credits?: string | null;
 }
 

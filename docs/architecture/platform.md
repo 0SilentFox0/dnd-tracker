@@ -12,6 +12,10 @@
 
 Env: `GOOGLE_CLIENT_ID` (той самий OAuth-клієнт, що в Supabase → Auth → Google) і `GOOGLE_CLIENT_SECRET`; без них — редірект із `provider_disabled`. У Google Cloud дозволені redirect URI: `https://<домен>/auth/google/callback` і `http://localhost:3000/auth/google/callback`; на `*.vercel.app` превʼю вхід через Google не працює.
 
+## Campaign owner vs co-DM
+
+A campaign can have several members with the `dm` role, but one owner, `campaigns.dmUserId` (the plan and its limits are the owner's). A co-DM does everything a DM does except: delete the campaign and lower another DM to a player. Both check the owner on the server and answer the usual 403; deletion goes through `assertCampaignOwner` (`lib/server/campaigns/action-service/owner.ts`) for the HTTP route and for the assistant/MCP action (at prepare and again at execute), and the delete button is shown only to the owner in the campaign list and in the settings. Account deletion and the demo-copy cleanup delete through `deleteCampaignRows` and keep their own rules.
+
 ## Unknown URLs
 
 `app/(app)/[...missing]/page.tsx` calls `notFound()` so a 404 renders per request; otherwise unmatched URLs got the build-time prerendered `_not-found` whose header lacked the real pathname/session, causing a hydration mismatch (React #418). `app/(app)/not-found.tsx` keeps its `useHydrated` gate; cost is one function call per unknown URL.

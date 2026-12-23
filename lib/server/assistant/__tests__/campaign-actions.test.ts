@@ -4,6 +4,7 @@ import { CAMPAIGN_ACTIONS } from '@/lib/server/assistant/actions/campaign';
 import { CONTENT_ACTIONS } from '@/lib/server/assistant/actions/content';
 import { SCENARIO_ACTIONS } from '@/lib/server/assistant/actions/scenario';
 import { createActionCatalog } from '@/lib/server/assistant/catalog';
+import type { AssistantWriteAction } from '@/lib/server/assistant/types';
 import {
     campaignState,
     runCampaignOperation,
@@ -144,6 +145,7 @@ const row = {
     status: 'active',
     aiInstructions: 'Пиши українською',
     inviteCode: 'SECRET',
+    dmUserId: 'dm',
     updatedAt: new Date(1),
     members: [{ role: 'dm' }],
 };
@@ -184,6 +186,32 @@ describe('campaign action guards', () => {
             h.campaignContentHide.deleteMany.mock.invocationCallOrder[0]
         ).toBeLessThan(h.campaign.delete.mock.invocationCallOrder[0]);
     });
+    it.each(['prepare', 'execute'])(
+        'a co-DM cannot delete the campaign: %s',
+        async (step) => {
+            const coDm = { ...actor, userId: 'co-dm' };
+
+            const action = CAMPAIGN_ACTIONS.find(
+                (a) => a.id === 'campaign.delete'
+            ) as AssistantWriteAction;
+
+            await expect(
+                step === 'prepare'
+                    ? action.prepare(
+                          {
+                              actor: coDm,
+                              channel: 'chat',
+                              threadId: null,
+                              tokenId: null,
+                              locale: 'en',
+                          },
+                          {}
+                      )
+                    : runCampaignOperation(coDm, 'delete', {})
+            ).rejects.toMatchObject({ status: 403 });
+            expect(h.campaign.delete).not.toHaveBeenCalled();
+        }
+    );
     it('cannotSetOfficialWithoutAdmin', async () => {
         await expect(
             runCampaignOperation(actor, 'template.update', {

@@ -62,6 +62,7 @@ const row = {
     status: 'active',
     aiInstructions: null,
     inviteCode: 'X',
+    dmUserId: 'dm',
     updatedAt: new Date(0),
     createdAt: new Date(0),
 };

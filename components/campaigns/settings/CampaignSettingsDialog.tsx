@@ -318,17 +318,19 @@ export function CampaignSettingsDialog({
                         {null}
                     </HudSection>
                 )}
-                <HudSection title={t('settings.danger')} panel>
-                    <Button
-                        variant="destructive"
-                        onClick={handleDelete}
-                        disabled={isSaving}
-                    >
-                        {remove.isPending
-                            ? t('settings.deleting')
-                            : t('settings.delete')}
-                    </Button>
-                </HudSection>
+                {meta.canDelete && (
+                    <HudSection title={t('settings.danger')} panel>
+                        <Button
+                            variant="destructive"
+                            onClick={handleDelete}
+                            disabled={isSaving}
+                        >
+                            {remove.isPending
+                                ? t('settings.deleting')
+                                : t('settings.delete')}
+                        </Button>
+                    </HudSection>
+                )}
                 {error && <FormAlert className="mt-4">{error}</FormAlert>}
             </ResponsiveDialog>
             <SaveAsTemplateDialog

@@ -197,7 +197,7 @@ export default async function CampaignsPage({
                         <CampaignCard
                             key={campaign.id}
                             campaign={{ id: campaign.id, name: campaign.name }}
-                            canDelete={isDM}
+                            canDelete={campaign.dmUserId === userId}
                         >
                             <Link
                                 href={`/campaigns/${campaign.id}`}

@@ -17,7 +17,9 @@ vi.mock('@/components/campaigns/CampaignCover', () => ({
     CampaignCover: () => null,
 }));
 vi.mock('@/components/campaigns/settings/CampaignSettingsButton', () => ({
-    CampaignSettingsButton: () => null,
+    CampaignSettingsButton: ({ meta }: { meta: { canDelete: boolean } }) => (
+        <div data-testid="settings" data-can-delete={String(meta.canDelete)} />
+    ),
 }));
 vi.mock('../CampaignSummaryPanel', () => ({
     CampaignSummaryPanel: () => null,
@@ -47,18 +49,34 @@ const renderHero = (state: {
     isDM: boolean;
     isTemplate: boolean;
     isDemoCopy: boolean;
+    isOwner?: boolean;
 }) =>
     render(
         <DashboardHero
             campaignId="c1"
             campaign={campaign as never}
             heroItems={[]}
-            state={state}
+            state={{ isOwner: false, ...state }}
             ruleSystemKey="dnd5e"
             t={t}
             tGameTerms={t}
         />
     );
+
+describe('DashboardHero settings', () => {
+    it.each([true, false])('lets only the owner delete: %s', (isOwner) => {
+        renderHero({
+            isDM: true,
+            isTemplate: false,
+            isDemoCopy: false,
+            isOwner,
+        });
+
+        expect(screen.getByTestId('settings').dataset.canDelete).toBe(
+            String(isOwner)
+        );
+    });
+});
 
 describe('DashboardHero session button', () => {
     it('shows for the DM of a regular campaign', () => {

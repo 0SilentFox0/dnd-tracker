@@ -1,11 +1,12 @@
-import { isValidElement, type ReactElement, type ReactNode } from 'react';
+import { Children, isValidElement, type ReactElement, type ReactNode } from 'react';
 import Link from 'next/link';
 import { describe, expect, it, vi } from 'vitest';
 
 import CampaignsPage from '../page';
 
+import { CampaignCard } from '@/components/campaigns/list/CampaignCard';
 import { TemplateTiles } from '@/components/campaigns/templates/TemplateTiles';
-import { CampaignStatus } from '@/lib/constants/campaigns';
+import { CampaignRole, CampaignStatus } from '@/lib/constants/campaigns';
 import { fakeModule } from '@/lib/test/fake-modules';
 
 const findMany = vi.fn();
@@ -131,6 +132,51 @@ describe('campaign owner template tiles', () => {
             status: CampaignStatus.ACTIVE,
             members: { some: { userId: 'owner' } },
         });
+    });
+
+    it('offers deletion only to the owner, not to every DM', async () => {
+        const campaign = (id: string, dmUserId: string) => ({
+            id,
+            name: id,
+            description: null,
+            coverImage: null,
+            maxLevel: 5,
+            inviteCode: 'CODE',
+            dmUserId,
+            members: [{ userId: 'owner', role: CampaignRole.DM }],
+        });
+
+        findMany
+            .mockReset()
+            .mockResolvedValueOnce([])
+            .mockResolvedValueOnce([
+                campaign('mine', 'owner'),
+                campaign('helped', 'someone-else'),
+            ]);
+        findUnique.mockResolvedValue(null);
+
+        const canDelete: Record<string, boolean> = {};
+
+        const visit = (node: ReactNode) => {
+            if (!isValidElement(node)) return;
+
+            const element = node as ReactElement<{
+                children?: ReactNode;
+                campaign?: { id: string };
+                canDelete?: boolean;
+            }>;
+
+            if (element.type === CampaignCard && element.props.campaign)
+                canDelete[element.props.campaign.id] =
+                    element.props.canDelete === true;
+
+            for (const child of Children.toArray(element.props.children))
+                visit(child);
+        };
+
+        visit(await CampaignsPage({ searchParams: Promise.resolve({}) }));
+
+        expect(canDelete).toEqual({ mine: true, helped: false });
     });
 
     it('replaces the New campaign card with a non-link note at the limit', async () => {

@@ -38,6 +38,7 @@ const campaign: CampaignSettings = {
 const baseMeta: CampaignSettingsMeta = {
     createdFromId: null,
     isTemplate: false,
+    canDelete: true,
 };
 
 vi.mock('@/components/campaigns/templates/SourceSyncDialog', () => ({
@@ -82,6 +83,14 @@ describe('CampaignSettingsDialog: видалення', () => {
             screen.getByRole('button', { name: 'common.actions.delete' })
         );
         await waitFor(() => expect(deleteCampaign).toHaveBeenCalledWith('c1'));
+    });
+
+    it('hides the danger zone from a co-DM', () => {
+        renderDialog({ canDelete: false });
+        expect(screen.queryByText('campaigns.settings.danger')).toBeNull();
+        expect(
+            screen.queryByRole('button', { name: 'campaigns.settings.delete' })
+        ).toBeNull();
     });
 
     it('скасування підтвердження не видаляє', async () => {

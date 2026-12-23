@@ -109,7 +109,12 @@ export default async function CampaignDetailPage({
                     inviteCode: demoCopy ? null : campaign.inviteCode,
                 }}
                 heroItems={heroItems}
-                state={{ isDM, isTemplate, isDemoCopy: demoCopy }}
+                state={{
+                    isDM,
+                    isOwner: campaign.dmUserId === user.id,
+                    isTemplate,
+                    isDemoCopy: demoCopy,
+                }}
                 ruleSystemKey={rules.system.key}
                 t={t}
                 tGameTerms={tGameTerms}
