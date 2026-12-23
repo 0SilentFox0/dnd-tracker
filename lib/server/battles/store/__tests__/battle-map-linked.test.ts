@@ -163,7 +163,9 @@ describe('loadBattle: карта бібліотеки', () => {
             mapState: { removedEdges: ['1:1:e'], doors: {}, fog: null },
         });
 
-        if (!loaded?.meta.map) throw new Error('no map');
+        const map = loaded?.meta.map;
+
+        if (!loaded || !map) throw new Error('no map');
 
         const { meta, scene } = loaded;
 
@@ -173,7 +175,7 @@ describe('loadBattle: карта бібліотеки', () => {
 
         const without = { ...meta, mapBase: null };
 
-        const patched = { ...meta.map, opacity: 0.9 };
+        const patched = { ...map, opacity: 0.9 };
 
         const payload = (m: LoadedBattle['meta'], isDM: boolean) =>
             toBattleResponse(

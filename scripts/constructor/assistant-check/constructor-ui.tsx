@@ -11,13 +11,14 @@ import type { BattleSceneValue } from '@/lib/hooks/battle';
 import type {
     BattleSceneActionsSlice,
     BattleSceneChrome,
+    BattleSceneStatusSlice,
 } from '@/lib/hooks/battle';
 import { useAttackWizard } from '@/lib/hooks/battle';
 import {
     BattleSceneActionsContext,
     BattleSceneChromeContext,
-    BattleSceneContext,
     BattleSceneDataContext,
+    BattleSceneStatusContext,
 } from '@/lib/hooks/battle';
 import { useSpellMapTargeting } from '@/lib/hooks/battle';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
@@ -128,6 +129,13 @@ const attackScene = {
     },
 } as unknown as BattleSceneValue;
 
+const idleStatus: BattleSceneStatusSlice = {
+    anyPending: false,
+    pending: new Set(),
+    failed: new Set(),
+    systemAction: null,
+};
+
 function AttackSelection() {
     const wizard = useAttackWizard(attacker);
 
@@ -151,9 +159,9 @@ function AttackCheck() {
                 <BattleSceneChromeContext.Provider
                     value={attackScene as unknown as BattleSceneChrome}
                 >
-                    <BattleSceneContext.Provider value={attackScene}>
+                    <BattleSceneStatusContext.Provider value={idleStatus}>
                         <AttackSelection />
-                    </BattleSceneContext.Provider>
+                    </BattleSceneStatusContext.Provider>
                 </BattleSceneChromeContext.Provider>
             </BattleSceneActionsContext.Provider>
         </BattleSceneDataContext.Provider>
