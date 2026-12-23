@@ -1,7 +1,6 @@
-import { stableStringify } from './stable-json';
-
 import { MODULE_COMBAT_STATS } from '@/lib/utils/battle/combat-stats';
 import { MAP_MODE_REGISTRY } from '@/lib/utils/battle/modes/registry';
+import { stableStringify } from '@/lib/utils/common/stable-stringify';
 import type { BattleParticipantPatch } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
 

@@ -1,4 +1,4 @@
-import { jsonEqual } from '@/lib/utils/battle/store/stable-json';
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import type { RecordDiff } from '@/types/battle-grid';
 
 export function diffRecord<T>(

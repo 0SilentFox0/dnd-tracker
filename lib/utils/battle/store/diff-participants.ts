@@ -1,5 +1,6 @@
-import { stableStringify } from './stable-json';
 import type { ParticipantColumns, StoredParticipant } from './types';
+
+import { stableStringify } from '@/lib/utils/common/stable-stringify';
 
 export interface ParticipantUpdate {
     next: StoredParticipant;

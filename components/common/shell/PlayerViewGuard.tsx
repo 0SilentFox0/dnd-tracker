@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 
 import {
+    PLAYER_VIEW_BOOTSTRAP,
     PLAYER_VIEW_GUARD_CSS,
-    playerViewBootstrap,
+    playerViewKey,
     type PlayerViewScope,
 } from '@/lib/utils/common/player-view';
 
@@ -17,7 +18,8 @@ export function PlayerViewGuard({
     return (
         <>
             <script
-                dangerouslySetInnerHTML={{ __html: playerViewBootstrap(scope) }}
+                data-key={playerViewKey(scope)}
+                dangerouslySetInnerHTML={{ __html: PLAYER_VIEW_BOOTSTRAP }}
             />
             <style
                 dangerouslySetInnerHTML={{ __html: PLAYER_VIEW_GUARD_CSS }}

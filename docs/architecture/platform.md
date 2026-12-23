@@ -97,10 +97,35 @@ Themed surfaces use Tailwind tokens from `app/globals.css` (`bg-hud-page/surface
 - `next.config.ts` sends on every path: an **enforced** baseline CSP (`frame-ancestors`, `object-src`, `base-uri`, `form-action`, `report-uri` + `report-to`), `Reporting-Endpoints`, `Permissions-Policy` (camera/mic/geolocation/payment/usb denied), HSTS, nosniff, Referrer-Policy. Policies live in `lib/security/csp.ts`.
 - The full resource policy (`script-src`, `connect-src` for Supabase/Pusher, `img-src`, ...) is still **Report-Only**. Static pages (legal, auth, root-layout palette bootstrap) cannot carry a per-request nonce without turning dynamic, so they keep `script-src 'unsafe-inline'` in report-only; the landing stays static.
 - `proxy.ts` generates a nonce only for dynamic prefixes (`NONCE_PATH_PREFIXES`, currently `/campaigns`), forwards it in the request CSP header (Next stamps it on its scripts) and sets `script-src 'nonce-... ' 'strict-dynamic'` on the response, as Report-Only while `NONCE_CSP_ENFORCED` is false. The static Report-Only header is excluded from those prefixes in `next.config.ts` to avoid two policies.
-- Promotion: read `[csp-report]` lines in the Vercel logs; when clean, flip `NONCE_CSP_ENFORCED`. Known blocker: the root-layout palette bootstrap `<script>` has no nonce (it would need a hash in `script-src`).
+- Everything the browser talks to is listed in `lib/security/csp.ts` and checked by `lib/security/__tests__/csp-policy.test.ts` (Supabase, media CDN, Pusher and its HTTP fallback, LiveKit, YouTube player, the map catalog on GitHub, `blob:` workers, `data:` images and audio). Stripe needs nothing: Checkout and the portal are redirects. A new external host or a new kind of URL = a source in the policy + a row in that test.
+- Inline scripts: only `PALETTE_BOOTSTRAP` and `PLAYER_VIEW_BOOTSTRAP`, allowed by `INLINE_SCRIPT_HASHES`. Their text must not depend on data or on the minifier (values go into `data-*`, no `fn.toString()`); the test prints a mismatch when a script changes.
+- No code from strings in the browser (ESLint `no-eval`, `no-new-func`, `no-implied-eval`): formulas go through `lib/utils/common/arithmetic.ts`; Zod runs with `jitless` (`lib/zod/jitless.ts`, the first import of `instrumentation-client.ts` and of every worker that evaluates schemas; it is listed in `sideEffects` of `package.json`, otherwise the bundler drops it); `node:crypto` must not reach client code (its polyfill is ~550 KB and probes `Function`). What is left in the bundle (`Function("return this")` in lodash, decimal.js-light and Next's nomodule polyfills) never runs in a modern browser. No WASM.
 - LiveKit call: `LIVEKIT_URL` is read at build time and its `https`/`wss` origins are added to `connect-src`; `Permissions-Policy` sends `camera=(self), microphone=(self)` (see [call.md](call.md)).
-- `POST /api/csp-report` is public (IP rate limit own `csp-report` scope, 120/min, 8 KB body cap, logs directive + origin/path only, never query strings).
+- `POST /api/csp-report` is public (IP rate limit own `csp-report` scope, 120/min, 32 KB body cap, logs directive + origin/path + source file only, never query strings; a body over the cap is logged as `dropped`).
 - Ratchets: `lib/__tests__/route-auth-ratchet.test.ts` (every `route.ts` reaches an auth provider; public list only shrinks) and `lib/__tests__/migrations-rls.test.ts` (every `CREATE TABLE` has `ENABLE ROW LEVEL SECURITY`).
+
+### Turning the nonce policy on
+
+`NONCE_CSP_ENFORCED` stays `false` until production reports are clean.
+
+**Criterion:** seven days in a row after the release that contains the points above, with at least one real session on each of battle with a map and dice, music from YouTube, a show, a call, the map editor with a catalog import and the compendium import, and no `[csp-report]` line with `doc=.../campaigns...` that comes from our code. Ours is any line with `blocked-uri=inline` or `eval` whose `source-file` is on our domain, and any host that is found in the repository. Browser extensions (`chrome-extension:`, `moz-extension:`, `safari-web-extension:`, injected hosts unknown to the repository) do not count. A `dropped: body too large` line means the day is unknown, not clean. If the log retention of the Vercel plan is shorter than a week, read the logs daily or attach a drain.
+
+Silence proves nothing until the pipeline is seen working (Chrome delivers reports over HTTPS only, so it cannot be checked on localhost). On the first day open a production `/campaigns` page, run `document.body.insertAdjacentHTML('beforeend', '<img src=x onerror=1>')` in the console and find the `[csp-report]` line in the logs within a couple of minutes.
+
+**Steps:**
+
+1. Set `NONCE_CSP_ENFORCED = true` and update the test "stays off until production reports are clean". The header name and `frame-ancestors` follow by themselves: the proxy header replaces the baseline one from `next.config.ts` on the same response, so `nonceCsp` repeats the baseline.
+2. In the `next build` output every route under `/campaigns` must be `ƒ`. A static page has no nonce, so all its scripts would be blocked. Today `LocaleScope` in `app/(app)/campaigns/layout.tsx` keeps them dynamic.
+3. On a preview, hard-reload each screen of the criterion and check the console: no `Refused to ...`. Violations of `vercel.live` come from the preview toolbar and do not exist in production.
+4. Release, watch `[csp-report]` with `disposition=enforce` for a day. Rollback = the flag back to `false`.
+
+Known limit: a policy belongs to the document, and client navigation does not change it. Whoever enters through `/sign-in` stays on the static Report-Only policy until the next hard load.
+
+**What to narrow next**, one directive per release, each through Report-Only first:
+
+1. `media-src`: `https:` -> `https://*.supabase.co` + the media CDN. Tracks and sounds live in Storage, YouTube plays in a frame.
+2. `connect-src`: `*.supabase.co` -> the host of `NEXT_PUBLIC_SUPABASE_URL`.
+3. `img-src`: `https:` -> Storage, the media CDN and `https://lh3.googleusercontent.com` (Google avatars). Stored icons, portraits and maps are already there, but the forms still accept any `https` image URL, so first copy such images to Storage on save.
 
 ## Rate limiting deploy notes
 

@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 
 import { readLimitedBody } from '@/lib/utils/api/read-limited-body';
 
-const MAX_BODY_BYTES = 8 * 1024;
+// browsers send several reports in one body, each with the whole policy in it
+const MAX_BODY_BYTES = 32 * 1024;
 
 const FIELDS = [
     'effective-directive',
@@ -10,6 +11,8 @@ const FIELDS = [
     'violated-directive',
     'blocked-uri',
     'blockedURL',
+    'source-file',
+    'sourceFile',
     'disposition',
 ] as const;
 
@@ -48,7 +51,7 @@ function summarize(entry: unknown): string | null {
 
     const parts = FIELDS.flatMap((f) => {
         const v =
-            f.toLowerCase().includes('uri') || f.endsWith('URL')
+            /uri$|URL$|file$/i.test(f)
                 ? stripUrl(body[f])
                 : clip(body[f]);
 
@@ -65,7 +68,11 @@ function summarize(entry: unknown): string | null {
 export async function POST(req: Request) {
     const body = await readLimitedBody(req, MAX_BODY_BYTES);
 
-    if (!body.ok) return new NextResponse(null, { status: 413 });
+    if (!body.ok) {
+        console.warn('[csp-report] dropped: body too large');
+
+        return new NextResponse(null, { status: 413 });
+    }
 
     try {
         const json: unknown = JSON.parse(body.text);

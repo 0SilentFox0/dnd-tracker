@@ -23,6 +23,7 @@ describe('POST /api/csp-report', () => {
                     'document-uri': 'https://a.test/campaigns/1?token=secret',
                     'violated-directive': 'script-src',
                     'blocked-uri': 'inline',
+                    'source-file': 'https://a.test/_next/a.js?dpl=secret',
                 },
             })
         );
@@ -31,6 +32,9 @@ describe('POST /api/csp-report', () => {
         expect(warn).toHaveBeenCalledTimes(1);
         expect(String(warn.mock.calls[0][0])).not.toContain('secret');
         expect(String(warn.mock.calls[0][0])).toContain('script-src');
+        expect(String(warn.mock.calls[0][0])).toContain(
+            'source-file=https://a.test/_next/a.js'
+        );
     });
 
     it('accepts reports+json arrays', async () => {
@@ -47,9 +51,15 @@ describe('POST /api/csp-report', () => {
         expect(warn).toHaveBeenCalledTimes(1);
     });
 
-    it('rejects malformed and oversized bodies', async () => {
+    it('rejects malformed and oversized bodies, a dropped one leaves a trace', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
         expect((await post('{nope')).status).toBe(400);
-        expect((await post('x'.repeat(9000))).status).toBe(413);
+        expect(warn).not.toHaveBeenCalled();
+        expect((await post('x'.repeat(33_000))).status).toBe(413);
+        expect(warn).toHaveBeenCalledWith(
+            '[csp-report] dropped: body too large'
+        );
     });
 
     it('strips control characters so a report cannot forge log lines', async () => {

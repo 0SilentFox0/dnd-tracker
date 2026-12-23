@@ -58,13 +58,9 @@ export function paletteFor(value: unknown): PaletteId {
     );
 }
 
-export function isPalettePath(pathname: string): boolean {
-    return (
-        pathname !== '/' &&
-        pathname !== '/uk' &&
-        !/^\/(sign-in|sign-up|forgot-password|reset-password)(\/|$)/.test(
-            pathname
-        ) &&
-        !pathname.includes('/dm/print')
-    );
-}
+/** Landing, authentication and print keep their own colors */
+export const UNTHEMED_PATH =
+    /^\/(uk)?$|^\/(sign-in|sign-up|forgot-password|reset-password)(\/|$)|\/dm\/print/;
+
+export const isPalettePath = (pathname: string): boolean =>
+    !UNTHEMED_PATH.test(pathname);

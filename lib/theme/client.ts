@@ -1,10 +1,10 @@
 import {
     DEFAULT_PALETTE,
-    isPalettePath,
     LEGACY_PALETTES,
     LIGHT_PALETTES,
     PALETTE_IDS,
     paletteFor,
+    UNTHEMED_PATH,
 } from '@/lib/theme/palettes';
 import type { PaletteId, PaletteSettings } from '@/types/theme';
 
@@ -54,4 +54,5 @@ export function applyPalette(palette: PaletteId | null): void {
 }
 
 // Runs before paint; only validated identifiers enter the DOM. The root stays static.
-export const PALETTE_BOOTSTRAP = `(()=>{try{if(!(${isPalettePath.toString()})(location.pathname))return;const s=JSON.parse(localStorage.getItem(${JSON.stringify(ACTIVE_PALETTE_KEY)})||'null');if(!s||typeof s.userId!=='string')return;const m=${JSON.stringify(LEGACY_PALETTES)};const p=${JSON.stringify(PALETTE_IDS)}.includes(s.palette)?s.palette:Object.hasOwn(m,s.palette)?m[s.palette]:null;if(!p)return;const r=document.documentElement;r.dataset.palette=p;r.classList.toggle('dark',!${JSON.stringify(LIGHT_PALETTES)}.includes(p));}catch{}})();`;
+// Data only, no `fn.toString()`: the CSP allows this script by its hash, and a minifier would change it.
+export const PALETTE_BOOTSTRAP = `(()=>{try{if(${UNTHEMED_PATH}.test(location.pathname))return;const s=JSON.parse(localStorage.getItem(${JSON.stringify(ACTIVE_PALETTE_KEY)})||'null');if(!s||typeof s.userId!=='string')return;const m=${JSON.stringify(LEGACY_PALETTES)};const p=${JSON.stringify(PALETTE_IDS)}.includes(s.palette)?s.palette:Object.hasOwn(m,s.palette)?m[s.palette]:null;if(!p)return;const r=document.documentElement;r.dataset.palette=p;r.classList.toggle('dark',!${JSON.stringify(LIGHT_PALETTES)}.includes(p));}catch{}})();`;

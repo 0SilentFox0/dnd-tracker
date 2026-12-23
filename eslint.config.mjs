@@ -489,6 +489,16 @@ const eslintConfig = defineConfig([
             'no-console': 'off',
         },
     },
+    // an enforced CSP blocks code from strings in the browser
+    {
+        files: ['{app,components,lib,systems}/**/*.{ts,tsx}'],
+        ignores: ['**/__tests__/**'],
+        rules: {
+            'no-eval': 'error',
+            'no-new-func': 'error',
+            'no-implied-eval': 'error',
+        },
+    },
     {
         files: ['**/*.{ts,tsx,js,jsx}'],
         ignores: DICE_THREE_FILES,

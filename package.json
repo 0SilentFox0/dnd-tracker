@@ -4,7 +4,8 @@
   "private": true,
   "sideEffects": [
     "*.css",
-    "**/systems/registry.ts"
+    "**/systems/registry.ts",
+    "**/lib/zod/jitless.ts"
   ],
   "scripts": {
     "dev": "pnpm db:local && next dev",

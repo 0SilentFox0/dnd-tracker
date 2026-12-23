@@ -11,7 +11,7 @@ import {
 } from './keys';
 
 import { ContentError } from '@/lib/utils/api/content-error';
-import { hashJson } from '@/lib/utils/battle/store/stable-json';
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 
@@ -68,4 +68,4 @@ export const initialCharacteristics: NonNullable<
 export const isEmptyCharacteristics = (v: unknown) =>
     v == null ||
     (typeof v === 'object' && Object.keys(v).length === 0) ||
-    hashJson(v) === hashJson(DEFAULT_CHARACTERISTICS);
+    jsonEqual(v, DEFAULT_CHARACTERISTICS);

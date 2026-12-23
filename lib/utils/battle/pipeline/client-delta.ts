@@ -16,9 +16,9 @@ import {
     buildParticipantPatch,
     FULL_PARTICIPANT,
 } from '@/lib/utils/battle/store';
-import { jsonEqual } from '@/lib/utils/battle/store/stable-json';
 import { planHolds } from '@/lib/utils/battle/turn/victory';
 import type { BattleKnowledge } from '@/lib/utils/battle/view/knowledge';
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import type { BattleParticipantPatch, ClientBattleDelta } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle-actions';

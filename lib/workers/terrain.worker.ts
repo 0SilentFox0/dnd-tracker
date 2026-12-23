@@ -1,3 +1,4 @@
+import '@/lib/zod/jitless';
 import { generateWorld } from '@/lib/utils/terrain/generate/world';
 import { scatterAutoStamps } from '@/lib/utils/terrain/world/auto-stamps';
 import type { TerrainJob, TerrainJobResult } from '@/lib/workers/terrain-jobs';
