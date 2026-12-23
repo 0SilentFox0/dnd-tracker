@@ -168,7 +168,10 @@ describe('DmCharacterCard HP before the ruleset loads', () => {
 describe('DmCharacterCard class line', () => {
     afterEach(cleanup);
 
-    const setup = (key: 'dnd5e' | 'wfrp' | undefined) => {
+    const setup = (
+        key: 'dnd5e' | 'wfrp' | undefined,
+        over: Partial<CharacterListItem> = {}
+    ) => {
         mocks.rules.mockReturnValue({ data: undefined });
         mocks.classMode.mockReturnValue({ enabled: false, byId: {} });
         mocks.system.mockReturnValue(
@@ -176,12 +179,22 @@ describe('DmCharacterCard class line', () => {
                 ? { key, system: RULE_SYSTEM_REGISTRY[key], ready: true }
                 : { key: undefined, system: undefined, ready: false }
         );
-        renderCard(character);
+        renderCard({ ...character, ...over });
     };
 
     it('d20 shows the class', () => {
         setup('dnd5e');
         expect(screen.getByText(/Людина · Воїн/)).toBeTruthy();
+    });
+
+    it('a role the system names takes the place of the class', () => {
+        setup('wfrp', { role: { name: 'Wizard', level: 2 } });
+        expect(screen.getByText('Людина · Wizard 2')).toBeTruthy();
+    });
+
+    it('no class and no role leave no dangling dot', () => {
+        setup('dnd5e', { class: '' });
+        expect(screen.getByText('Людина')).toBeTruthy();
     });
 
     it('wfrp and not-ready rules hide the class', () => {

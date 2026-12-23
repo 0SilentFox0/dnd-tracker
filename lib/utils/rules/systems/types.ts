@@ -207,7 +207,8 @@ export interface RuleSystemDefinition {
     /** Presence flags: the UI shows the tab; the handlers live in the system */
     downtime?: true;
     corruption?: true;
-    identity: { alignments: boolean };
+    /** `role` captions what `SystemServer.heroRoles` names; absent when the class columns say it */
+    identity: { alignments: boolean; role?: TextRef };
     creation?: true;
     lineage: boolean;
     attacks: boolean;

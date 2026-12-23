@@ -1,4 +1,5 @@
 import type { BattleStatus } from '@/lib/constants/battle';
+import type { CampaignRoleValue } from '@/lib/constants/campaigns';
 import type { SYNC_SCOPES, SYNC_STATUSES } from '@/lib/constants/source-sync';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { Composition } from '@/lib/utils/rules/systems/catalog';
@@ -74,6 +75,7 @@ export interface PublicUser {
 export interface CampaignMember {
     id: string;
     displayName: string;
+    role: CampaignRoleValue;
     email?: string;
 }
 

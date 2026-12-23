@@ -19,6 +19,7 @@ import type {
 const careerDependentKeys = (campaignId: string) => [
     careerKeys.list(campaignId),
     characterKeys.sheet(campaignId),
+    characterKeys.lists(campaignId),
 ];
 
 export function useCareers(campaignId: string, opts?: { enabled?: boolean }) {

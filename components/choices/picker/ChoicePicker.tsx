@@ -104,7 +104,8 @@ export function ChoicePicker({
                                 checked={ids.includes(s)}
                                 disabled={
                                     choice.kind === 'expertise' &&
-                                    !ctx.proficient.has(s)
+                                    !ctx.proficient.has(s) &&
+                                    !ids.includes(s)
                                 }
                                 onClick={() => toggle(s)}
                                 title={tg(`dndSkills.${s}`)}

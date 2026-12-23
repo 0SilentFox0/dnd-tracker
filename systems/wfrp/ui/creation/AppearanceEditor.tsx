@@ -22,14 +22,16 @@ const EMPTY: Appearance = {
 
 function ColourPicker({
     label,
+    names,
     selected,
     onToggle,
 }: {
     label: string;
+    names: 'colours' | 'hairColours';
     selected: AppearanceColour[];
     onToggle: (c: AppearanceColour) => void;
 }) {
-    const tc = useTranslations('wfrpCreation.story.colours');
+    const tc = useTranslations(`wfrpCreation.story.${names}`);
 
     return (
         <div role="group" aria-label={label} className="space-y-1">
@@ -103,11 +105,13 @@ export function AppearanceEditor({
             </div>
             <ColourPicker
                 label={t('eyes')}
+                names="colours"
                 selected={a.eyes}
                 onToggle={toggle('eyes')}
             />
             <ColourPicker
                 label={t('hair')}
+                names="hairColours"
                 selected={a.hair}
                 onToggle={toggle('hair')}
             />

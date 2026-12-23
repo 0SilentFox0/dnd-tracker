@@ -266,6 +266,8 @@ describe('PlayerQuizForm', () => {
         expect(
             screen.getByText('characterQuiz.board.noSkills.title')
         ).toBeTruthy();
+        expect(screen.getByText('characterQuiz.q.skills.title')).toBeTruthy();
+        expect(screen.queryByText(/characterQuiz\.q\.skills\.\w*hint/i)).toBeNull();
         next();
         expect(screen.getByText('choice board')).toBeTruthy();
         next();

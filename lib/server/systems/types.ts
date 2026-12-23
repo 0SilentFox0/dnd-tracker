@@ -32,7 +32,7 @@ import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { BranchLevel } from '@/lib/utils/skills/progression';
 import type { BattleParticipant, EquippedArtifact } from '@/types/battle';
-import type { SetProgress } from '@/types/characters';
+import type { HeroRole, SetProgress } from '@/types/characters';
 import type { ImportRecord } from '@/types/content-import';
 
 export interface SystemSchemas {
@@ -105,6 +105,12 @@ export type HeroProgressReader = (input: {
     character: { race: string; row: unknown };
     campaignContext: CampaignSpellContext | undefined;
 }) => HeroProgress | undefined;
+
+/** Names the roles of the given heroes by id; a hero without one is left out */
+export type HeroRoleReader = (input: {
+    campaignId: string;
+    heroes: readonly { id: string; characteristics?: unknown }[];
+}) => Promise<ReadonlyMap<string, HeroRole>>;
 
 export interface SystemBalance {
     /** Hero numbers for the setup UI and the fair-scaling pass, from the participant built out of the character */
@@ -304,6 +310,8 @@ export interface SystemServer {
     levelResets?: readonly LevelResetWriter[];
     /** Module readers of hero progress; `composeServer` feeds the first defined result to the base `balance.heroPower` */
     heroProgress?: readonly HeroProgressReader[];
+    /** What a hero is when the class columns do not say it; captioned by `identity.role` of the rules side, a later module wins */
+    heroRoles?: readonly HeroRoleReader[];
     contentKinds?: Record<string, ContentKindServer>;
     contentRefs?: readonly ContentRefSource[];
     /** Operations, ability owners, template hooks and assistant surface of the module's content */

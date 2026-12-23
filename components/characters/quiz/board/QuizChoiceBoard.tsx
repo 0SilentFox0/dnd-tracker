@@ -4,8 +4,6 @@ import { type ComponentType, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { pickerContextOf } from './board-context';
-import { BoardEmpty } from './BoardEmpty';
-import { BoardCounter } from './BoardPanel';
 
 import { ChoicePicker } from '@/components/choices/picker/ChoicePicker';
 import { LoadingState } from '@/components/common/states';
@@ -18,6 +16,8 @@ import {
     SpellBookIcon,
 } from '@/components/hud/icons/battle/game';
 import type { GameIconProps } from '@/components/hud/icons/battle/game/types';
+import { BoardEmpty } from '@/components/quiz/board/BoardEmpty';
+import { BoardCounter } from '@/components/quiz/board/BoardPanel';
 import { CompassStarIcon, DieIcon } from '@/components/quiz/QuizIcons';
 import type { QuizBoardView } from '@/lib/hooks/characters';
 import { useTranslator } from '@/lib/i18n/use-translator';

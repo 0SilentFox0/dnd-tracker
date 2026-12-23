@@ -1,0 +1,22 @@
+import { describe, expect, it, vi } from 'vitest';
+
+import { exampleOf } from '@/lib/constants/import-aliases';
+import { careerClassReader } from '@/systems/wfrp/server/draft/starting-kit';
+
+vi.unmock('@/lib/i18n/translator');
+vi.mock('@/lib/db', () => ({ prisma: {} }));
+
+describe('careerClassReader', () => {
+    it.each(['uk', 'en'] as const)(
+        'knows the classes the %s import example teaches',
+        async (locale) => {
+            const classOf = await careerClassReader();
+
+            expect(
+                exampleOf(locale, 'careers', 'class').map((name) =>
+                    classOf(name)
+                )
+            ).toEqual(['warrior', 'ranger']);
+        }
+    );
+});

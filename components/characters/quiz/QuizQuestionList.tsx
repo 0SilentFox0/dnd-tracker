@@ -41,16 +41,19 @@ export function QuizQuestionList<V>({
                         </Fragment>
                     );
 
+                const hintKey =
+                    q.hintKey === undefined ? `${q.id}.hint` : q.hintKey;
+
                 return (
                     <QuizQuestion
                         key={q.id}
                         index={questions.indexOf(q) + 1}
                         title={t(`q.${q.id}.title` as Parameters<typeof t>[0])}
-                        hint={t(
-                            `q.${q.hintKey ?? `${q.id}.hint`}` as Parameters<
-                                typeof t
-                            >[0]
-                        )}
+                        hint={
+                            hintKey
+                                ? t(`q.${hintKey}` as Parameters<typeof t>[0])
+                                : undefined
+                        }
                         invalid={invalid}
                         half={q.half}
                     >

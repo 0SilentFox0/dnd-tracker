@@ -206,6 +206,7 @@ describe('issueStep', () => {
             'combat'
         );
         expect(issueStep(combat, at('classes.fighter.order'))).toBe('choices');
+        expect(issueStep(combat, at('skills'))).toBe('skills');
     });
 });
 

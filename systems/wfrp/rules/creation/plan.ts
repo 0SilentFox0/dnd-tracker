@@ -13,7 +13,7 @@ import {
     planCanon,
 } from './canon';
 import { isUsableProfile, type SpeciesProfile, STAT_FLOOR } from './profile';
-import type { StartingItem } from './trappings';
+import type { StartingItem, StartingTrapping } from './trappings';
 
 import {
     FREE_POINT_MAX,
@@ -44,7 +44,7 @@ export type PlanDraftResult =
           ok: true;
           characteristics: Characteristics;
           experience: number;
-          trappings: string[];
+          kit: StartingTrapping[];
           items: StartingItem[];
           wealth?: CoinAmount;
       }
@@ -218,7 +218,7 @@ export function planDraft(
             ? 0
             : rules.creation.careerBonus[career.mode] +
               rules.creation.statBonus[stats.mode],
-        trappings: canon?.trappings ?? [],
+        kit: canon?.kit ?? [],
         items: canon?.items ?? [],
         ...(canon && { wealth: canon.wealth }),
     };

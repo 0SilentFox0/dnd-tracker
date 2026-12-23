@@ -1,3 +1,4 @@
+import { createTranslator } from 'use-intl/core';
 import { describe, expect, it } from 'vitest';
 
 import { APPEARANCE_COLOURS } from '../colours';
@@ -8,6 +9,7 @@ import {
     STORY_QUESTIONS,
 } from '../types';
 
+import { LOCALES } from '@/lib/i18n/config';
 import en from '@/messages/en/wfrpCreation.json';
 import enStory from '@/messages/en/wfrpStory.json';
 import uk from '@/messages/uk/wfrpCreation.json';
@@ -57,12 +59,17 @@ describe('story tables', () => {
         expect(r.key).toBe('tables.origin.4');
     });
 
-    describe.each(Object.entries(locales))('%s texts', (_name, messages) => {
+    describe.each(LOCALES)('%s texts', (locale) => {
+        const messages = locales[locale];
+
         const keys = [
             ...STORY_QUESTIONS.flatMap((q) =>
                 STORY_TABLES[q].map((row) => row.key)
             ),
-            ...APPEARANCE_COLOURS.map((c) => `story.colours.${c}`),
+            ...APPEARANCE_COLOURS.flatMap((c) => [
+                `story.colours.${c}`,
+                `story.hairColours.${c}`,
+            ]),
             ...[...STORY_QUESTIONS, ...APPEARANCE_QUESTIONS].map(
                 (q) => `questions.${q}`
             ),
@@ -76,6 +83,27 @@ describe('story tables', () => {
                 expect(typeof text, key).toBe('string');
                 expect((text as string).length, key).toBeGreaterThan(0);
             }
+        });
+
+        it.each(['colours', 'hairColours'] as const)(
+            '%s holds the known colours and nothing else',
+            (list) => {
+                expect(Object.keys(messages.creation.story[list])).toEqual([
+                    ...APPEARANCE_COLOURS,
+                ]);
+            }
+        );
+
+        it('the hair colour fits its sentence in the biography', () => {
+            const t = createTranslator({ locale, messages: messages.story });
+
+            const answer = messages.creation.story.hairColours['dark-brown'];
+
+            expect(t('sentences.hair', { answer })).toBe(
+                locale === 'uk'
+                    ? 'Волосся темно-каштанове.'
+                    : 'My hair is dark brown.'
+            );
         });
 
         it('contains no book names', () => {

@@ -8,7 +8,7 @@
 
 **Tech Stack:** Next.js 16, React 19, TypeScript strict, TanStack Query, next-intl, Vitest + Testing Library (happy-dom).
 
-**Spec:** `docs/superpowers/specs/2026-12-22-character-quiz-design.md` (points 2, 3 "Історія", 5, 7). Stage 1: `docs/superpowers/plans/2026-12-22-character-quiz-stage1.md`.
+**Spec:** `docs/archive/superpowers/specs/2026-12-22-character-quiz-design.md` (points 2, 3 "Історія", 5, 7). Stage 1: `docs/superpowers/plans/2026-12-22-character-quiz-stage1.md`.
 
 ## Global Constraints
 

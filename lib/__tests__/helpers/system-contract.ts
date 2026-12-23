@@ -95,6 +95,10 @@ export function assertSystemContract(
     }
 
     expect(typeof definition.identity.alignments).toBe('boolean');
+    expect(
+        !!server.heroRoles?.length,
+        'a caption and a reader of the hero role come together'
+    ).toBe(!!definition.identity.role);
     expect(typeof definition.rest.kinds).toBe('boolean');
     expect(typeof definition.sheetTest.accepts).toBe('function');
     expect(typeof definition.sheetTest.roll).toBe('function');

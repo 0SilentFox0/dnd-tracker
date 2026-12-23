@@ -7,7 +7,9 @@ import type { CoinAmount } from '../downtime/types';
 import type { SpeciesProfile } from './profile';
 import {
     beginningTrappings,
+    type CareerClass,
     type StartingItem,
+    type StartingTrapping,
     startingWealthOf,
 } from './trappings';
 
@@ -30,7 +32,7 @@ export const CANON_FREE_POINT_MAX = 16;
 export const BONUS_TRAPPINGS = { rolled: 2, choice: 1, free: 0 } as const;
 
 export type CareerTier1 = {
-    class?: string | null;
+    classKey?: CareerClass;
     status?: string;
     /** Trappings of Career Level 2 */
     nextTrappings?: string[];
@@ -63,7 +65,9 @@ export type CanonPlan = {
     skillAdvances: Record<string, number>;
     careerTalent?: string;
     speciesTalents: string[];
-    trappings: string[];
+    /** What everyone and the class begin with */
+    kit: StartingTrapping[];
+    /** What the career names itself */
     items: StartingItem[];
     wealth: CoinAmount;
     ticks: string[];
@@ -167,7 +171,9 @@ function checkCareerSkills(
         purchases[skill] = (purchases[skill] ?? 0) + n;
     }
 
-    if (spent !== CAREER_SKILL_PURCHASES) errors.push('CAREER_SKILLS');
+    const due = tier1.skills.length ? CAREER_SKILL_PURCHASES : 0;
+
+    if (spent !== due) errors.push('CAREER_SKILLS');
 }
 
 export function planCanon(
@@ -244,22 +250,19 @@ export function planCanon(
 
     const rng = ctx.rng ?? Math.random;
 
-    const items = [
-        ...beginningTrappings(tier1.class, rng),
-        ...tier1.trappings.map((name) => ({ name, quantity: 1 })),
-        ...bonusTrappings.map((name) => ({ name, quantity: 1 })),
-    ];
-
     return {
         bonus,
         skillAdvances,
-        items,
+        kit: beginningTrappings(tier1.classKey, rng),
+        items: [...tier1.trappings, ...bonusTrappings].map((name) => ({
+            name,
+            quantity: 1,
+        })),
         wealth: startingWealthOf(tier1.status, rng),
         ticks: bonusTrappings.map(trappingTickKey),
         speciesTalents: groups.length ? speciesTalents : [],
         careerTalent:
             talent && tier1.talents.includes(talent) ? talent : undefined,
-        trappings: items.map((i) => i.name),
         fate: profile.fate + fateBonus,
         ...((profile.fortune !== undefined || speciesBonus) && {
             fortune: fortuneBase + speciesBonus,

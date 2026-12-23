@@ -86,6 +86,20 @@ describe('skillLedgerView', () => {
         });
     });
 
+    it('counts any manual flag when the class names no list', () => {
+        const v = view({
+            classData: cls({ skillChoices: { count: 3, from: [] } }),
+            manual: { stealth: true, perception: true },
+        });
+
+        expect(rowOf(v, 'stealth').sources).toEqual([{ kind: 'class' }]);
+        expect(v.budget).toContainEqual({
+            source: 'class',
+            picked: 1,
+            allowed: 3,
+        });
+    });
+
     it('keeps a manual expertise level as a manual source', () => {
         expect(rowOf(view({ manual: { arcana: 2 } }), 'arcana').level).toBe(2);
     });

@@ -1,7 +1,20 @@
 import { describe, expect, it } from 'vitest';
 
 import { EARN_STATUS_DEFAULT } from '../constants';
-import { parseStatus } from '../status';
+import { parseStatus, readStatus } from '../status';
+
+describe('readStatus', () => {
+    it('reads tier and level', () => {
+        expect(readStatus(' brass 5 ')).toEqual({ tier: 'brass', level: 5 });
+    });
+
+    it.each(['Brass 0', 'Copper 2', '', undefined, null])(
+        'gives nothing for %s',
+        (raw) => {
+            expect(readStatus(raw)).toBeNull();
+        }
+    );
+});
 
 describe('parseStatus', () => {
     it('parses tier and level', () => {

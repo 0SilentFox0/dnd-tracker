@@ -8,7 +8,7 @@
 
 **Tech Stack:** Next 16, React 19, next-intl, Vitest (+happy-dom), TanStack Query, TS strict.
 
-**Spec:** `docs/superpowers/specs/2026-12-22-character-quiz-design.md`
+**Spec:** `docs/archive/superpowers/specs/2026-12-22-character-quiz-design.md`
 
 ## Поза цим планом (окремі плани далі)
 

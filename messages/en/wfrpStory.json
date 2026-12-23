@@ -211,9 +211,10 @@
     }
   },
   "roll": "Roll",
-  "rollAll": "Roll all empty",
-  "skip": "This step is optional: press Next with the fields empty.",
-  "hint": "Your answers become the hero's biography and goals on the next step. Write your own or roll the dice.",
+  "rollAll": "Roll the rest",
+  "hint": "Your answers make up the hero's biography and goals. Write your own or roll the dice; you can skip this step.",
+  "parts": "Parts of the story",
+  "biography": "Biography and goals",
   "placeholder": "Your own answer or a roll",
   "replace": "Replace the biography with the quiz story",
   "truncated": "The story is too long: the biography will be cut to 4000 characters.",

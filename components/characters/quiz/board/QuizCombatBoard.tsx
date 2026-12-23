@@ -4,9 +4,6 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { pickerContextOf } from './board-context';
-import { BoardEmpty } from './BoardEmpty';
-import { BoardCounter, BoardPanel } from './BoardPanel';
-import { BoardSection } from './BoardSection';
 import { KitCollage, KitContents } from './KitParts';
 import { MasteryList, MasterySlots } from './MasteryParts';
 
@@ -14,6 +11,9 @@ import { ChoicePicker } from '@/components/choices/picker/ChoicePicker';
 import { MarkdownLite } from '@/components/common/entity/MarkdownLite';
 import { LoadingState } from '@/components/common/states';
 import { CrossedSwordsIcon } from '@/components/hud/icons/battle/game';
+import { BoardEmpty } from '@/components/quiz/board/BoardEmpty';
+import { BoardCounter, BoardPanel } from '@/components/quiz/board/BoardPanel';
+import { BoardSection } from '@/components/quiz/board/BoardSection';
 import { type Tile, TileQuestion } from '@/components/quiz/TileQuestion';
 import { type QuizBoardView, useQuizItemArt } from '@/lib/hooks/characters';
 import { slugTail } from '@/lib/utils/characters/choices/kit';

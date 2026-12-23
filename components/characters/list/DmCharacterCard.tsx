@@ -15,6 +15,7 @@ import { useText } from '@/lib/i18n/use-text';
 import { cn } from '@/lib/utils';
 import { characterBaseHp } from '@/lib/utils/characters/hero-hp';
 import { currentHp } from '@/lib/utils/characters/resources/hp';
+import { roleLabel } from '@/lib/utils/characters/role-label';
 import { levelUpAvailable } from '@/lib/utils/characters/xp';
 import { rerollTokenOn } from '@/lib/utils/rules/reroll-token-on';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
@@ -64,6 +65,10 @@ export function DmCharacterCard({
         !ready || systemUiOf(systemKey, rules?.system.modules).hideProgression;
 
     const hpChip = text(system?.progression.hpLabel.chip ?? 'HP');
+
+    const calling = character.role
+        ? roleLabel(character.role)
+        : columns?.has('classes') && character.class;
 
     const classPick = classMode.enabled && !!character.classes?.length;
 
@@ -141,7 +146,7 @@ export function DmCharacterCard({
                     <p className="truncate text-xs text-hud-muted">
                         {character.race}
                         {character.subrace ? ` (${character.subrace})` : ''}
-                        {columns?.has('classes') && ` · ${character.class}`}
+                        {calling && ` · ${calling}`}
                     </p>
                     <div className="flex min-w-0 items-center gap-1.5">
                         <HudPill tone={isNpc ? 'npc' : 'meta'}>

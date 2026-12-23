@@ -1,3 +1,5 @@
+import { loadHeroRoles } from './hero-roles';
+
 import { CharacterStatus } from '@/lib/constants/characters';
 import { prisma } from '@/lib/db';
 import { CharacterClassesSchema } from '@/lib/schemas/classes';
@@ -194,7 +196,10 @@ export async function buildSheetFor(
             ? resolveClassEntries(classEntries.data, context.classesById ?? {})
             : undefined;
 
-    const choices = await loadSheetChoices(character, context, race, classes);
+    const [choices, roles] = await Promise.all([
+        loadSheetChoices(character, context, race, classes),
+        loadHeroRoles(campaign.rules, character.campaignId, [character]),
+    ]);
 
     const normalized = tree ? normalizeTree(tree) : null;
 
@@ -219,6 +224,7 @@ export async function buildSheetFor(
         raceIcon: race?.icon ?? null,
         raceColor: race?.color ?? null,
         classIcon: classes?.[0]?.class?.icon ?? null,
+        role: roles.get(character.id),
         immunities: getCharacterImmunities(character),
         artifacts,
         attunement: itemsOn

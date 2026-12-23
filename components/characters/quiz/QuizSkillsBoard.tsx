@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { HudButton } from '@/components/hud';
 import type { AbilityKey } from '@/lib/constants/abilities';
 import type { DndSkill } from '@/lib/constants/skills';
+import type { ClassSkillChoice } from '@/lib/utils/characters/choices/class-skills';
 import type { SkillCard } from '@/lib/utils/characters/skills/cards';
 import type {
     SkillBudgetRow,
@@ -18,17 +19,23 @@ export interface SkillActions {
     toggleSave: (ability: AbilityKey) => void;
 }
 
+/** A player's own choice: only the class list, other rows inform */
+export interface SkillPick extends ClassSkillChoice {
+    toggle: (skill: DndSkill) => void;
+}
+
 interface QuizSkillsBoardProps {
     cards: SkillCard[];
     budget?: SkillBudgetRow[];
-    /** absent for a player: the cards are read-only */
     actions?: SkillActions;
+    pick?: SkillPick;
 }
 
 export function QuizSkillsBoard({
     cards,
     budget = [],
     actions,
+    pick,
 }: QuizSkillsBoardProps) {
     const t = useTranslations('characters.skills');
 
@@ -52,6 +59,7 @@ export function QuizSkillsBoard({
                         key={card.ability}
                         card={card}
                         actions={actions}
+                        pick={pick}
                     />
                 ))}
             </div>
@@ -62,9 +70,11 @@ export function QuizSkillsBoard({
 function AbilityCard({
     card: { ability, mod, save, skills },
     actions,
+    pick,
 }: {
     card: SkillCard;
     actions?: SkillActions;
+    pick?: SkillPick;
 }) {
     const t = useTranslations('characterQuiz.board.skills');
 
@@ -131,6 +141,7 @@ function AbilityCard({
                             key={row.skill}
                             row={row}
                             onCycle={actions?.cycleSkill}
+                            pick={pick}
                         />
                     ))}
                 </ul>
@@ -142,9 +153,11 @@ function AbilityCard({
 function Skill({
     row,
     onCycle,
+    pick,
 }: {
     row: SkillRow;
     onCycle?: (skill: DndSkill) => void;
+    pick?: SkillPick;
 }) {
     const t = useTranslations('characters.skills');
 
@@ -169,14 +182,23 @@ function Skill({
         </>
     );
 
+    const picked = !!pick?.picked.includes(row.skill);
+
+    const toggle = pick?.options.includes(row.skill) && {
+        'aria-pressed': picked,
+        disabled: !picked && pick.picked.length >= pick.target,
+        onClick: () => pick.toggle(row.skill),
+    };
+
     return (
         <li>
-            {onCycle ? (
+            {onCycle || toggle ? (
                 <HudButton
                     className="quiz-skill-row"
                     data-level={row.level}
                     title={detail}
-                    onClick={() => onCycle(row.skill)}
+                    onClick={() => onCycle?.(row.skill)}
+                    {...toggle}
                 >
                     {content}
                 </HudButton>

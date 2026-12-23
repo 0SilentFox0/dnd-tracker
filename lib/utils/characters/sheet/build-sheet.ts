@@ -27,6 +27,7 @@ import type {
 import type { BattleParticipant } from '@/types/battle';
 import type {
     CharacterSheet,
+    HeroRole,
     SheetArtifact,
     SheetEffectEntry,
     TokenColor,
@@ -86,6 +87,7 @@ export interface SheetInput {
     raceIcon: string | null;
     raceColor: string | null;
     classIcon?: string | null;
+    role?: HeroRole;
     immunities: string[];
     artifacts: SheetArtifact[];
     spells: BookSpell[];
@@ -205,6 +207,7 @@ export function buildCharacterSheet(input: SheetInput): CharacterSheet {
             raceIcon: input.raceIcon,
             raceColor: input.raceColor,
             classIcon: input.classIcon ?? null,
+            ...(input.role && { role: input.role }),
             alignment: c.alignment,
         },
         abilities: blocks.abilities,

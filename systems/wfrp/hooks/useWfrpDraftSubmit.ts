@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
@@ -18,28 +19,34 @@ import type { CreationPicks } from '@/systems/wfrp/rules/creation';
 export interface WfrpDraftSubmitOptions {
     campaignId: string;
     characterId?: string;
-    identity: WfrpDraftIdentityInput;
     speciesId?: string;
     picks: CreationPicks;
-    canRun: boolean;
+    identity: WfrpDraftIdentityInput;
     dm?: { characterType: CharacterTypeValue; controlledBy: string };
+    onRejected(issueCodes: string[]): void;
 }
 
 export function useWfrpDraftSubmit({
     campaignId,
     characterId,
-    identity,
     speciesId,
     picks,
-    canRun,
+    identity: { name, avatar },
     dm,
+    onRejected,
 }: WfrpDraftSubmitOptions) {
     const router = useRouter();
 
     const queryClient = useQueryClient();
 
+    const sent = useRef(false);
+
+    const hero = { speciesId, picks, ownerId: dm?.controlledBy };
+
     const mutation = useMutation({
-        mutationFn: () => {
+        mutationFn: ({
+            identity,
+        }: typeof hero & { identity: WfrpDraftIdentityInput }) => {
             if (characterId)
                 return updateWfrpDraftIdentity(
                     campaignId,
@@ -80,13 +87,34 @@ export function useWfrpDraftSubmit({
                     : `/campaigns/${campaignId}/character`
             );
         },
+        onError: (error) => {
+            sent.current = false;
+            onRejected(serverIssueCodes(error));
+        },
     });
 
+    const refused = mutation.variables;
+
+    // not the whole identity: leaving the story rewrites the biography by itself
+    const unchanged =
+        refused?.picks === picks &&
+        refused.speciesId === speciesId &&
+        refused.ownerId === hero.ownerId &&
+        refused.identity.name === name &&
+        refused.identity.avatar === avatar;
+
+    const error = unchanged ? mutation.error : null;
+
     return {
-        run: () => mutation.mutate(),
-        isPending: mutation.isPending,
-        error: mutation.error,
-        issueCodes: serverIssueCodes(mutation.error),
-        canRun,
+        // stays closed after success: the page is leaving, one more click would create a second hero
+        run: (identity: WfrpDraftIdentityInput) => {
+            if (sent.current) return;
+
+            sent.current = true;
+            mutation.mutate({ ...hero, identity });
+        },
+        isPending: mutation.isPending || mutation.isSuccess,
+        error,
+        issueCodes: serverIssueCodes(error),
     };
 }

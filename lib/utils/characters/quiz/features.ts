@@ -29,13 +29,19 @@ const listOf = (
             : []
     );
 
-/** Alternates sources, so a short card still shows something from each of them */
+/** Takes from the lists in turn, so a short card still shows something from each */
+export const alternate = <T>(lists: T[][]): T[] =>
+    Array.from(
+        { length: Math.max(0, ...lists.map((l) => l.length)) },
+        (_, i) => lists.flatMap((l) => l.slice(i, i + 1))
+    ).flat();
+
 export function heroFeatures({
     race,
     cls,
     feat,
 }: FeatureSources): HeroFeature[] {
-    const lists = [
+    return alternate([
         listOf(
             'class',
             cls?.features
@@ -47,11 +53,5 @@ export function heroFeatures({
             ...(race?.abilities ?? []),
         ]),
         listOf('background', feat ? [feat] : []),
-    ];
-
-    const rows = Math.max(...lists.map((l) => l.length));
-
-    return Array.from({ length: rows }, (_, i) =>
-        lists.flatMap((l) => (l[i] ? [l[i]] : []))
-    ).flat();
+    ]);
 }

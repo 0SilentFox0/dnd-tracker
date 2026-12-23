@@ -1,0 +1,36 @@
+{
+  "classes": {
+    "academic": "Academic",
+    "burgher": "Burgher",
+    "courtier": "Courtier",
+    "peasant": "Peasant",
+    "ranger": "Ranger",
+    "riverfolk": "Riverfolk",
+    "rogue": "Rogue",
+    "warrior": "Warrior"
+  },
+  "items": {
+    "clothing": "Clothing",
+    "dagger": "Dagger",
+    "pouch": "Pouch",
+    "slingBag": "Sling Bag",
+    "writingKit": "Writing Kit",
+    "parchment": "Parchment",
+    "cloak": "Cloak",
+    "hat": "Hat",
+    "lunch": "Lunch",
+    "fineClothing": "Fine Clothing",
+    "tweezers": "Tweezers",
+    "earPick": "Ear Pick",
+    "comb": "Comb",
+    "rations": "Rations (1 day)",
+    "backpack": "Backpack",
+    "tinderbox": "Tinderbox",
+    "blanket": "Blanket",
+    "flaskOfSpirits": "Flask of Spirits",
+    "candle": "Candle",
+    "matches": "Matches",
+    "hoodOrMask": "Hood or Mask",
+    "handWeapon": "Hand Weapon"
+  }
+}

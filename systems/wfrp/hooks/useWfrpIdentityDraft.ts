@@ -3,7 +3,7 @@ import { useState } from 'react';
 import type { useStoryQuiz } from './useStoryQuiz';
 
 import type { WfrpDraftIdentityInput } from '@/systems/wfrp/api/types';
-import { WFRP_DRAFT_GOALS_MAX } from '@/systems/wfrp/rules/creation/story';
+import { resolveStoryIdentity } from '@/systems/wfrp/rules/creation/story/resolve';
 
 export function useWfrpIdentityDraft({
     initialIdentity,
@@ -18,30 +18,28 @@ export function useWfrpIdentityDraft({
 
     const [bgTouched, setBgTouched] = useState(false);
 
-    const [quizGoals, setQuizGoals] = useState<string[]>([]);
+    const [applied, setApplied] = useState({
+        answers: story.answers,
+        goals: [] as string[],
+    });
 
     const composed = story.compose();
 
+    /** Returns the identity to submit: the state holds it only after the next render */
     const applyStory = () => {
-        const current = identity.goals ?? [];
+        if (applied.answers === story.answers) return identity;
 
-        const kept = current.filter((g) => !quizGoals.includes(g.text));
+        const next = resolveStoryIdentity({
+            identity,
+            composed,
+            bgTouched,
+            quizGoals: applied.goals,
+        });
 
-        const fresh = composed.goals
-            .filter((g) => !kept.some((x) => x.text === g.text))
-            .slice(0, Math.max(0, WFRP_DRAFT_GOALS_MAX - kept.length));
+        setApplied({ answers: story.answers, goals: next.quizGoals });
+        setIdentity(next.identity);
 
-        setQuizGoals(fresh.map((g) => g.text));
-        setIdentity((prev) => ({
-            ...prev,
-            ...(!bgTouched &&
-                composed.background !== (prev.background ?? '') && {
-                    background: composed.background,
-                }),
-            ...((quizGoals.length > 0 || fresh.length > 0) && {
-                goals: [...kept, ...fresh],
-            }),
-        }));
+        return next.identity;
     };
 
     const view = {

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import type { Prisma } from '@prisma/client';
 import type { z } from 'zod';
 
+import { careerClassReader, startingKit } from './starting-kit';
 import { wfrpDraftSchema } from './wfrp-draft-schema';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
@@ -23,6 +24,7 @@ import {
     type CanonCtx,
     isUsableProfile,
     planDraft,
+    type StartingItem,
 } from '@/systems/wfrp/rules/creation';
 import { editionOf } from '@/systems/wfrp/rules/edition';
 import { toCareerData } from '@/systems/wfrp/server/careers/row';
@@ -104,7 +106,7 @@ export async function createWfrpDraft(
 
     const edition = editionOf(campaign.rules);
 
-    const canon = canonCtxOf(edition, careers);
+    const canon = await canonCtxOf(edition, careers);
 
     const plan = planDraft(
         {
@@ -142,6 +144,7 @@ export async function createWfrpDraft(
         userId: access.userId,
         race,
         plan,
+        items: [...(await startingKit(campaignId, plan.kit)), ...plan.items],
         avatar: avatar.avatar,
         dmOwner,
         reject,
@@ -153,11 +156,13 @@ export async function createWfrpDraft(
 
 type Careers = Awaited<ReturnType<typeof prisma.career.findMany>>;
 
-function canonCtxOf(
+async function canonCtxOf(
     edition: ReturnType<typeof editionOf>,
     careers: Careers
-): CanonCtx | undefined {
+): Promise<CanonCtx | undefined> {
     if (edition.creationMode !== 'canon5e') return undefined;
+
+    const classOf = await careerClassReader();
 
     return {
         step: edition.advanceStep,
@@ -171,7 +176,7 @@ function canonCtxOf(
                               c.id,
                               {
                                   ...tiers[0],
-                                  class: c.class,
+                                  classKey: classOf(c.class),
                                   nextTrappings: tiers[1]?.trappings,
                               },
                           ],
@@ -188,6 +193,7 @@ interface PersistArgs {
     userId: string;
     race: { name: string };
     plan: Extract<ReturnType<typeof planDraft>, { ok: true }>;
+    items: StartingItem[];
     avatar: string | null | undefined;
     dmOwner: { controlledBy: string } | null;
     reject(existing: number): string | null;
@@ -246,9 +252,7 @@ async function persistDraft(args: PersistArgs) {
                     silver: plan.wealth.coin === 'sp' ? plan.wealth.amount : 0,
                     copper: plan.wealth.coin === 'cp' ? plan.wealth.amount : 0,
                 }),
-                items: plan.items.length
-                    ? plan.items
-                    : plan.trappings.map((name) => ({ name, quantity: 1 })),
+                items: args.items,
             },
         });
 

@@ -20,8 +20,11 @@ const SOURCE_ICON: Record<
     background: CrestIcon,
 };
 
-interface HeroPreviewCardProps {
-    preview: HeroPreview;
+// one row on the card; a longer set wraps into rows of five
+const SCORES_IN_ROW = 6;
+
+interface HeroPreviewCardProps<K extends string> {
+    preview: HeroPreview<K>;
     portrait?: HeroPhotoProps & {
         edit?: { label: string; onClick: () => void };
     };
@@ -29,10 +32,10 @@ interface HeroPreviewCardProps {
     facts: { text: string; kind?: HeroFeature['source'] }[];
     features?: { title: string; empty: string; items: HeroFeature[] };
     scoresTitle?: string;
-    abilityLabel: (key: AbilityKey) => string;
+    abilityLabel: (key: K) => string;
 }
 
-export function HeroPreviewCard({
+export function HeroPreviewCard<K extends string = AbilityKey>({
     preview,
     portrait: { edit, ...image } = {},
     placeholders,
@@ -40,7 +43,7 @@ export function HeroPreviewCard({
     features,
     scoresTitle,
     abilityLabel,
-}: HeroPreviewCardProps) {
+}: HeroPreviewCardProps<K>) {
     const photo = <HeroPhoto {...image} />;
 
     return (
@@ -84,7 +87,10 @@ export function HeroPreviewCard({
             {scoresTitle && (
                 <h4 className="quiz-preview-heading">{scoresTitle}</h4>
             )}
-            <div className="quiz-scores">
+            <div
+                className="quiz-scores"
+                data-many={preview.scores.length > SCORES_IN_ROW || undefined}
+            >
                 {preview.scores.map((s) => (
                     <div
                         key={s.key}
@@ -95,13 +101,21 @@ export function HeroPreviewCard({
                             {abilityLabel(s.key)}
                         </span>
                         <span className="quiz-score-value">{s.value}</span>
-                        <span className="quiz-score-mod">{signed(s.mod)}</span>
+                        {s.mod !== undefined && (
+                            <span className="quiz-score-mod">
+                                {signed(s.mod)}
+                            </span>
+                        )}
                     </div>
                 ))}
             </div>
             {features && (
                 <>
-                    <h4 className="quiz-preview-heading">{features.title}</h4>
+                    <h4 className="quiz-preview-heading">
+                        {features.items.length > 0
+                            ? `${features.title} · ${features.items.length}`
+                            : features.title}
+                    </h4>
                     {features.items.length === 0 && (
                         <p className="quiz-features quiz-features-empty">
                             {features.empty}

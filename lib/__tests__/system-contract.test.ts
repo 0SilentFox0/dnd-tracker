@@ -11,6 +11,7 @@ import { assertSystemContract } from './helpers/system-contract';
 
 import { SYSTEM_UI } from '@/components/systems/registry';
 import { PACKS } from '@/lib/i18n/route-scopes';
+import { textRef } from '@/lib/i18n/text-ref';
 import { SYSTEM_SERVER } from '@/lib/server/systems/registry';
 import { mergeSystemOperations } from '@/lib/server/systems/registry';
 import { RULE_SYSTEM_REGISTRY } from '@/lib/utils/rules/systems';
@@ -183,6 +184,23 @@ describe('fixture system d6pool', () => {
             D6POOL_UI,
             D6POOL_SERVER
         ));
+
+    it('a caption of the hero role needs a reader of it, and the other way round', () => {
+        const role = textRef('characterProfile.hero.classLabel');
+
+        const captioned = { ...D6POOL_SYSTEM, identity: { alignments: false, role } };
+
+        const reading = { ...D6POOL_SERVER, heroRoles: [async () => new Map()] };
+
+        const check = (
+            system: typeof D6POOL_SYSTEM,
+            server: typeof D6POOL_SERVER
+        ) => assertSystemContract(D6POOL_META, system, D6POOL_UI, server);
+
+        expect(() => check(captioned, D6POOL_SERVER)).toThrow(/hero role/);
+        expect(() => check(D6POOL_SYSTEM, reading)).toThrow(/hero role/);
+        expect(() => check(captioned, reading)).not.toThrow();
+    });
 
     it('the fixture imports only the contract and core types', () => {
         for (const file of [

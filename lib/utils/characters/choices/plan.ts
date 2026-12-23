@@ -18,8 +18,8 @@ import {
     type ChoiceRefs,
     countFeats,
     forEachChoiceOwner,
+    grantedSkills,
     skillFlags,
-    skillPicksOf,
     visitPicks,
 } from '@/lib/utils/characters/choices/walk';
 import { maxSlotLevelFor } from '@/lib/utils/spells/class-slots';
@@ -140,9 +140,8 @@ export function planChoices(input: PlanInput): PlanResult {
         featsById: refs.featsById,
         spellsById: refs.spellsById,
         proficient: new Set([
-            ...(background?.skillProficiencies ?? []),
+            ...grantedSkills(after, refs, visits),
             ...skillFlags(input.skills),
-            ...skillPicksOf(visits, 'skill'),
         ]),
         scores: input.scores,
         featCounts,

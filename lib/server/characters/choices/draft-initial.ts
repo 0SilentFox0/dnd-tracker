@@ -6,6 +6,7 @@ import {
     abilityPicksOf,
     abilityScoreDelta,
 } from '@/lib/utils/characters/choices/ability';
+import { storedClassSkills } from '@/lib/utils/characters/choices/class-skills';
 import {
     choicesStateOf,
     storedDraftChoices,
@@ -23,6 +24,7 @@ type DraftRow = {
     raceChoices: unknown;
     feats: unknown;
     classes: unknown;
+    skills: unknown;
 } & Record<AbilityKey, number>;
 
 /** The draft form shows base scores: stored ones already include peak gains, and the server would add them again on save. */
@@ -31,6 +33,7 @@ export async function draftEditInitial(
     rules: Ruleset
 ): Promise<{
     choices: DraftInput['choices'] | undefined;
+    classSkills?: DraftInput['classSkills'];
     scores: Record<AbilityKey, number>;
 }> {
     const stored = Object.fromEntries(
@@ -39,13 +42,11 @@ export async function draftEditInitial(
 
     const state = choicesStateOf(row);
 
-    const choices = storedDraftChoices(
-        row,
-        row.race,
-        state.classes[0]?.classId
-    );
+    const classId = state.classes[0]?.classId;
 
-    if (!choices) return { choices, scores: stored };
+    const choices = storedDraftChoices(row, row.race, classId);
+
+    if (!choices && !classId) return { choices, scores: stored };
 
     const classMode = characterClassMode(rules, state.classes);
 
@@ -61,6 +62,7 @@ export async function draftEditInitial(
 
     return {
         choices,
+        classSkills: storedClassSkills(row.skills, refs.classesById[classId]),
         scores: Object.fromEntries(
             ABILITY_KEYS.map((k) => [k, stored[k] - (delta[k] ?? 0)])
         ) as Record<AbilityKey, number>,

@@ -9,6 +9,7 @@ import { skillPicksBySource } from './picked';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
 import type { DndSkill } from '@/lib/constants/skills';
+import { classSkillPool } from '@/lib/utils/characters/choices/class-skills';
 import { visitPicks, type WalkRefs } from '@/lib/utils/characters/choices/walk';
 import { halfProficiencyOf } from '@/lib/utils/characters/skills/half';
 import type { Ruleset } from '@/lib/utils/rules';
@@ -49,7 +50,7 @@ export function skillLedgerView(i: SkillLedgerViewInput): SkillLedgerView {
         visitPicks(i.state, i.refs, { level: i.level, classMode: i.classMode })
     );
 
-    const from = cls?.skillChoices.from ?? [];
+    const pool = classSkillPool(cls);
 
     const levels = readSkillLevels(i.manual);
 
@@ -57,7 +58,7 @@ export function skillLedgerView(i: SkillLedgerViewInput): SkillLedgerView {
         .filter(
             ([skill, level]) =>
                 level === 1 &&
-                from.includes(skill as DndSkill) &&
+                pool.includes(skill as DndSkill) &&
                 !backgroundSkills.includes(skill as DndSkill) &&
                 !picks.race.includes(skill as DndSkill)
         )
