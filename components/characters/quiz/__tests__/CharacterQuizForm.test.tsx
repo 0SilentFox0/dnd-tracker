@@ -1,5 +1,11 @@
 // @vitest-environment happy-dom
 import {
+    QueryClient,
+    QueryClientProvider,
+    useMutation,
+} from '@tanstack/react-query';
+import {
+    act,
     cleanup,
     fireEvent,
     screen,
@@ -22,6 +28,7 @@ const state = vi.hoisted(() => ({
     hasUi: true,
     members: [] as { id: string; displayName: string; role: string }[],
     mutate: vi.fn(),
+    push: vi.fn(),
 }));
 
 const klass = (id: string, name: string, saves: string[], spell?: string) => ({
@@ -43,7 +50,9 @@ const klass = (id: string, name: string, saves: string[], spell?: string) => ({
 vi.mock('@/lib/hooks/artifacts', () => ({
     useArtifactRefs: () => ({ data: [] }),
 }));
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock('next/navigation', () => ({
+    useRouter: () => ({ push: state.push }),
+}));
 
 vi.mock('../QuizBackgroundCreate', () => ({
     QuizBackgroundCreate: () => null,
@@ -122,7 +131,8 @@ vi.mock('@/lib/utils/rules/systems/stats', () => ({
 
 vi.mock('@/lib/hooks/characters', async (importActual) => ({
     ...(await importActual<object>()),
-    useCreateCharacter: () => ({ mutateAsync: state.mutate }),
+    useCreateCharacter: () =>
+        useMutation({ mutationFn: (data: unknown) => state.mutate(data) }),
     useChoiceRefs: () => ({
         ready: false,
         race: null,
@@ -150,17 +160,20 @@ beforeEach(() => {
     state.archetypes = [];
     state.members = [];
     state.mutate = vi.fn().mockResolvedValue({});
+    state.push = vi.fn();
 });
 
 afterEach(cleanup);
 
 const renderForm = (characterType: CharacterTypeValue = 'npc_hero') =>
     renderWithConfirm(
-        <CharacterQuizForm
-            campaignId="c1"
-            characterType={characterType}
-            systemKey="d20"
-        />
+        <QueryClientProvider client={new QueryClient()}>
+            <CharacterQuizForm
+                campaignId="c1"
+                characterType={characterType}
+                systemKey="d20"
+            />
+        </QueryClientProvider>
     );
 
 const typeName = (value = 'Aria') =>
@@ -211,6 +224,35 @@ describe('CharacterQuizForm', () => {
 
         await waitFor(() => expect(state.mutate).toHaveBeenCalledTimes(1));
         expect(state.mutate.mock.calls[0][0].basicInfo.name).toBe('Aria');
+    });
+
+    it('keeps the button busy after success, until the hero list opens', async () => {
+        renderForm();
+        typeName();
+        create();
+
+        await waitFor(() => expect(state.push).toHaveBeenCalledTimes(1));
+        await act(async () => {});
+
+        expect(
+            screen.getByRole('button', { name: 'common.actions.creating' })
+        ).toBeDisabled();
+        expect(
+            screen.queryByRole('button', { name: 'characterQuiz.create' })
+        ).toBeNull();
+    });
+
+    it('opens the button again after a refusal', async () => {
+        state.mutate = vi.fn().mockRejectedValue(new Error('refused'));
+        renderForm();
+        typeName();
+        create();
+
+        expect(await screen.findByText('refused')).toBeTruthy();
+        expect(
+            screen.getByRole('button', { name: 'characterQuiz.create' })
+        ).toBeEnabled();
+        expect(state.push).not.toHaveBeenCalled();
     });
 
     it('offers the players first and the marked DM last as the owner of a player hero', () => {

@@ -441,7 +441,7 @@ export function CharacterQuizForm({
                                 action={{
                                     label: t('create'),
                                     pendingLabel: tc('actions.creating'),
-                                    pending: isLoading,
+                                    pending: isLoading || create.isSuccess,
                                     disabled: membersLoading,
                                 }}
                                 cancelHref={`/campaigns/${id}/dm/characters`}
