@@ -37,10 +37,6 @@ const ALLOWED: Record<string, string> = {
         'heading of a stat block trait, also the name of a spell',
     'systems/wfrp/rules/combat/extract-attacks.ts: Unarmed Strike':
         'default attack of a hero without a weapon',
-    'systems/wfrp/rules/creation/trappings.ts: Writing Kit':
-        'debt: starting trappings are listed in code',
-    'systems/wfrp/rules/creation/trappings.ts: Ear Pick':
-        'debt: starting trappings are listed in code',
 };
 
 const fileRuleOf = (hit: string): string | undefined => {

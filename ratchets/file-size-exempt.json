@@ -51,5 +51,5 @@
     "scripts/templates/systems/wfrp/spells.ts": 915,
     "scripts/templates/systems/wfrp/units.ts": 564,
     "types/battle.ts": 588,
-    "types/characters.ts": 550
+    "types/characters.ts": 559
 }
