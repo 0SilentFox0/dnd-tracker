@@ -60,6 +60,8 @@ describe('section sorting', () => {
         expect(item.getAttribute('data-dragging')).toBe('true');
 
         fireEvent.touchEnd(item);
+        // dnd-kit drops its click-swallowing document listener 50 ms after the drag
+        act(() => void vi.runOnlyPendingTimers());
         vi.useRealTimers();
     });
 

@@ -3,8 +3,16 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { currentSectionId } from '../section-scroll';
 
+const { innerHeight } = window;
+
 afterEach(() => {
     document.body.innerHTML = '';
+    Object.defineProperty(window, 'innerHeight', {
+        value: innerHeight,
+        configurable: true,
+        writable: true,
+    });
+    Reflect.deleteProperty(document.documentElement, 'scrollHeight');
 });
 
 const mount = (tops: Record<string, number>, margin = 154) => {

@@ -43,6 +43,7 @@ describe('useActiveSection after a jump', () => {
         cleanup();
         releaseSectionPin();
         document.body.innerHTML = '';
+        Reflect.deleteProperty(document.documentElement, 'scrollHeight');
         vi.useRealTimers();
     });
 

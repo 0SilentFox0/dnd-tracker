@@ -15,5 +15,8 @@ describe('useAutoEndTurnSetting', () => {
         act(() => result.current.setAutoEnd(false));
         expect(result.current.autoEnd).toBe(false);
         expect(localStorage.getItem('battle-auto-end-turn')).toBe('off');
+
+        // the value is cached in the module, which the next files in this worker share
+        act(() => result.current.setAutoEnd(true));
     });
 });
