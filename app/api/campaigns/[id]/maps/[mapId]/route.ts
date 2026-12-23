@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import { battleMapSaveSchema } from '@/lib/schemas/battle-maps';
 import {
     deleteMap,
@@ -95,7 +96,9 @@ export async function PUT(req: Request, { params }: Ctx) {
 
     if (existing instanceof NextResponse) return existing;
 
-    const body = await parseBody(battleMapSaveSchema, req);
+    const body = await parseBody(battleMapSaveSchema, req, undefined, {
+        maxBytes: BODY_LIMITS.battleMap,
+    });
 
     if (body instanceof NextResponse) return body;
 

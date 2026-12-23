@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import { PicksSchema } from '@/lib/schemas/choices';
 import { CharacterClassesSchema } from '@/lib/schemas/classes';
 import {
@@ -11,6 +12,7 @@ import {
     type ClassesApplied,
 } from '@/lib/server/characters/apply-classes';
 import { errorResponse } from '@/lib/server/systems/kit';
+import { readLimitedBody } from '@/lib/utils/api/read-limited-body';
 import { type Ruleset } from '@/lib/utils/battle/kit';
 import { multiclassBlockedBy } from '@/lib/utils/characters/classes/multiclass';
 import { nextClassEntries } from '@/systems/d20/rules/level-up/class-level-up';
@@ -26,14 +28,16 @@ export type LevelUpPick = z.infer<typeof LevelUpBodySchema>;
 export async function readLevelUpPick(
     request: Request
 ): Promise<LevelUpPick | NextResponse> {
-    const text = await request.text();
+    const body = await readLimitedBody(request, BODY_LIMITS.default);
 
-    if (!text.trim()) return {};
+    if (!body.ok) return errorResponse(API_ERRORS.BODY_TOO_LARGE, 413);
+
+    if (!body.text.trim()) return {};
 
     let raw: unknown;
 
     try {
-        raw = JSON.parse(text);
+        raw = JSON.parse(body.text);
     } catch {
         return errorResponse(API_ERRORS.INVALID_JSON, 400);
     }

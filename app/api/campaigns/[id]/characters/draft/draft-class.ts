@@ -6,6 +6,7 @@ import { classDraftSchema, draftSchema } from './draft-schema';
 
 import { getCachedClasses } from '@/lib/cache/reference-data';
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import {
     applyClasses,
     type ClassesApplied,
@@ -71,7 +72,9 @@ export async function parseDraftBody(
     if (!byId) {
         const data = await parseBody<z.infer<typeof draftSchema>>(
             draftSchema,
-            request
+            request,
+            undefined,
+            { maxBytes: BODY_LIMITS.inlineImage }
         );
 
         return data instanceof NextResponse ? data : { data, asClass: null };
@@ -79,7 +82,9 @@ export async function parseDraftBody(
 
     const data = await parseBody<z.infer<typeof classDraftSchema>>(
         classDraftSchema,
-        request
+        request,
+        undefined,
+        { maxBytes: BODY_LIMITS.inlineImage }
     );
 
     return data instanceof NextResponse

@@ -2,6 +2,7 @@ import type { ZodType } from 'zod';
 
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import {
     contentImportSchema,
     deleteSpellsByLevelSchema,
@@ -28,6 +29,7 @@ export interface ContentOperation {
     need: ActorNeed;
     body?: ZodType;
     invalidBody?: string;
+    maxBodyBytes?: number;
     query?: ZodType;
     response: OperationResponse;
     errors?: readonly (409 | 422)[];
@@ -113,6 +115,7 @@ const OPERATION_ROWS = {
             'apply — diff items (scope, key, sourceHash) to take from the source; dependencies are added automatically. ignore — hide items until the source changes again. 409 — the source changed, take a fresh diff.',
         need: NEED.write,
         body: sourceSyncApplySchema,
+        maxBodyBytes: BODY_LIMITS.sourceSync,
         response: 'object',
         errors: [409],
         tag: 'Campaign',
@@ -163,6 +166,7 @@ const OPERATION_ROWS = {
         description: 'Bulk add/update of units by name; returns a report.',
         need: NEED.write,
         body: importUnitsSchema,
+        maxBodyBytes: BODY_LIMITS.contentImport,
         response: 'object',
         tag: 'Units',
     },
@@ -174,6 +178,7 @@ const OPERATION_ROWS = {
             'Bulk import of up to 500 rows of the given kind. mode: create (duplicate name — row error) | update (update by name, otherwise create) | skip (skip existing); dryRun — validation only. References — by name or id in this campaign. Response: status and errors per row, counts. Valid rows are written, invalid ones go to the report.',
         need: NEED.write,
         body: contentImportSchema,
+        maxBodyBytes: BODY_LIMITS.contentImport,
         response: 'object',
         pathEnums: { kind: IMPORT_KINDS },
         tag: 'Import and export',

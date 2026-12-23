@@ -1,6 +1,7 @@
 import { after, NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import {
     createDeckSchema,
     deckSceneSchema,
@@ -131,7 +132,9 @@ export function saveDeckHandler(
     deckId: string
 ) {
     return withDM(campaignId, 'save deck', async () => {
-        const body = await parseBody(saveDeckSchema, req);
+        const body = await parseBody(saveDeckSchema, req, undefined, {
+            maxBytes: BODY_LIMITS.deck,
+        });
 
         if (body instanceof NextResponse) return body;
 

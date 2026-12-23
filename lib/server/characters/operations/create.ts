@@ -10,6 +10,7 @@ import {
 
 import { getCachedBackgrounds } from '@/lib/cache/reference-data';
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import { prisma } from '@/lib/db';
 import { applyClasses } from '@/lib/server/characters/apply-classes';
 import { resolveCharacterChoices } from '@/lib/server/characters/choices/resolve-choices';
@@ -386,6 +387,7 @@ export const createOperation = defineCharacterOperation({
     name: 'create',
     action: 'create character',
     schema: createCharacterSchema,
+    maxBodyBytes: BODY_LIMITS.inlineImage,
     gate: dmScope,
     prepare: async ({ campaignId }, data) => {
         if (data.avatar === undefined) return data;

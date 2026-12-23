@@ -24,15 +24,18 @@ import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
 import { handleApiError } from '@/lib/utils/api/error-handler';
 import { NEED } from '@/lib/utils/api/need';
 import { parseBody } from '@/lib/utils/api/parse-body';
+import { readJsonBody } from '@/lib/utils/api/read-json-body';
 
 export type RouteCtx = { params: Promise<Record<string, string>> };
 
-async function readJson(req: Request): Promise<unknown> {
-    try {
-        return await req.json();
-    } catch {
-        throw new ContentError(API_ERRORS.INVALID_JSON, 400);
-    }
+async function readJson(req: Request, maxBytes?: number): Promise<unknown> {
+    const body = await readJsonBody(req, maxBytes);
+
+    if (body.ok) return body.value;
+
+    throw body.reason === 'size'
+        ? new ContentError(API_ERRORS.BODY_TOO_LARGE, 413)
+        : new ContentError(API_ERRORS.INVALID_JSON, 400);
 }
 
 /** Resolves the actor for the campaign in params, runs fn, maps ContentError  /  anything else to the shared error body. */
@@ -80,7 +83,9 @@ export function operationRoute<O extends ContentOperation>(
             { req, ctx, need: op.need, action: op.summary },
             async (actor, params) => {
                 const parsed = op.body
-                    ? await parseBody(op.body, req, op.invalidBody)
+                    ? await parseBody(op.body, req, op.invalidBody, {
+                          maxBytes: op.maxBodyBytes,
+                      })
                     : undefined;
 
                 if (parsed instanceof NextResponse) return parsed;
@@ -120,7 +125,11 @@ export function collectionRoutes(r: AnyContentResource) {
                 { req, ctx, need: NEED.write, action: `create ${r.kind}` },
                 async (actor) =>
                     NextResponse.json(
-                        await createContent(r, actor, await readJson(req)),
+                        await createContent(
+                            r,
+                            actor,
+                            await readJson(req, r.maxBodyBytes)
+                        ),
                         { status: 201 }
                     )
             ),
@@ -187,7 +196,7 @@ export function itemRoutes(r: AnyContentResource) {
                             r,
                             actor,
                             p[r.idParam],
-                            await readJson(req)
+                            await readJson(req, r.maxBodyBytes)
                         )
                     )
             ),

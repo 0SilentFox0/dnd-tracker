@@ -1,4 +1,5 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { IMAGE_DATA_URL_MAX } from '@/lib/constants/storage';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { ensureBucket } from '@/lib/supabase/buckets';
 import {
@@ -26,9 +27,6 @@ export { YEAR_CACHE_SECONDS } from '@/lib/constants/storage';
 
 const MAX_BYTES = 5 * 1024 * 1024;
 
-// base64 inflates the file by ~33%
-const MAX_DATA_URL_CHARS = 7 * 1024 * 1024;
-
 const STORED_URL_MAX_LEN = 2000;
 
 const EXTENSIONS: Record<string, string> = {
@@ -51,7 +49,7 @@ function shouldMirror(url: string): boolean {
 
 function isImageDataUrl(value: string): boolean {
     return (
-        value.length <= MAX_DATA_URL_CHARS &&
+        value.length <= IMAGE_DATA_URL_MAX &&
         /^data:image\/[a-z0-9.+-]+;base64,/i.test(value)
     );
 }
@@ -98,7 +96,7 @@ export async function uploadImageDataUrl(
 ): Promise<Result<string>> {
     const trimmed = dataUrl.trim();
 
-    if (trimmed.length > MAX_DATA_URL_CHARS)
+    if (trimmed.length > IMAGE_DATA_URL_MAX)
         return { ok: false, message: API_ERRORS.IMAGE_DATA_TOO_LARGE };
 
     const match = trimmed.match(
@@ -194,7 +192,8 @@ export async function resolveImageForPersistence(
 
     if (!t) return { ok: true, value: null };
 
-    if (isHostedOnProjectStorage(t)) return { ok: true, value: t };
+    if (isHostedOnProjectStorage(t) && t.length <= STORED_URL_MAX_LEN)
+        return { ok: true, value: t };
 
     // a new object per upload keeps long cacheControl valid
     const stored = {

@@ -3,31 +3,23 @@ import type { ZodType } from 'zod';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { errorResponse } from '@/lib/utils/api/api-response';
-import { readLimitedBody } from '@/lib/utils/api/read-limited-body';
+import { readJsonBody } from '@/lib/utils/api/read-json-body';
 
+/** `maxBytes` defaults to `BODY_LIMITS.default`; anything larger is 413. */
 export async function parseBody<T>(
     schema: ZodType<T>,
     req: Request,
     message: string = API_ERRORS.INVALID_BODY,
     options: { maxBytes?: number } = {}
 ): Promise<T | NextResponse> {
-    let raw: unknown;
+    const body = await readJsonBody(req, options.maxBytes);
 
-    try {
-        if (options.maxBytes === undefined) {
-            raw = await req.json();
-        } else {
-            const body = await readLimitedBody(req, options.maxBytes);
+    if (!body.ok)
+        return body.reason === 'size'
+            ? errorResponse(API_ERRORS.BODY_TOO_LARGE, 413)
+            : errorResponse(API_ERRORS.INVALID_JSON, 400);
 
-            if (!body.ok) return errorResponse(API_ERRORS.BODY_TOO_LARGE, 413);
-
-            raw = JSON.parse(body.text);
-        }
-    } catch {
-        return errorResponse(API_ERRORS.INVALID_JSON, 400);
-    }
-
-    const parsed = schema.safeParse(raw);
+    const parsed = schema.safeParse(body.value);
 
     return parsed.success
         ? parsed.data

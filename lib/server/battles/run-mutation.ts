@@ -11,6 +11,7 @@ import { ContentError } from '@/lib/server/content/errors';
 import { systemBattleOperation } from '@/lib/server/systems/registry';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { rateLimitResponse } from '@/lib/utils/api/rate-limit';
+import { readJsonBody } from '@/lib/utils/api/read-json-body';
 import { apiErrorJson } from '@/lib/utils/api/translate-error';
 import type {
     BattleOperationOutcome,
@@ -119,7 +120,13 @@ export async function runBattleMutation<TBody>(
 
         await admitBattleRequest(userId, options, deps);
 
-        const raw: unknown = await req.json().catch(() => undefined);
+        const body = await readJsonBody(req, options.maxBodyBytes);
+
+        if (!body.ok && body.reason === 'size')
+            throw new BattleOperationError(413, API_ERRORS.BODY_TOO_LARGE);
+
+        // bodiless commands: the schema reports what is missing
+        const raw = body.ok ? body.value : undefined;
 
         const expectedVersion = battleVersionBodySchema.safeParse(raw).data
             ?.expectedVersion;

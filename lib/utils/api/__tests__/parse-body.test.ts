@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { parseBody } from '../parse-body';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { BODY_LIMITS } from '@/lib/constants/body-limits';
 
 const schema = z.object({ name: z.string().min(1) });
 
@@ -122,6 +123,22 @@ describe('parseBody', () => {
                     })) as NextResponse
                 ).status
             ).toBe(400);
+        });
+
+        it('caps a body at 1 MB unless the route asks for more', async () => {
+            const body = JSON.stringify({ name: 'x'.repeat(1024 * 1024) });
+
+            const res = (await parseBody(schema, post(body))) as NextResponse;
+
+            expect(res.status).toBe(413);
+            expect(await res.json()).toMatchObject({
+                error: API_ERRORS.BODY_TOO_LARGE,
+            });
+            expect(
+                await parseBody(schema, post(body), undefined, {
+                    maxBytes: BODY_LIMITS.inlineImage,
+                })
+            ).toHaveProperty('name');
         });
     });
 });

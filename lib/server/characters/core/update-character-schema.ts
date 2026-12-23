@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { characterFields } from './input-fields';
+
 import {
     ABILITY_KEYS,
     SPELLCASTING_ABILITIES,
@@ -15,17 +17,17 @@ export const updateCharacterSchema = z.object({
     ...BackgroundSelectionFields,
     name: z.string().min(1).max(100).optional(),
     level: z.number().min(1).max(30).optional(),
-    class: z.string().optional(),
-    subclass: z.string().nullable().optional(),
+    class: characterFields.class.optional(),
+    subclass: characterFields.subclass.nullable().optional(),
     classes: CharacterClassesSchema.optional(),
     race: z.preprocess(
         (v) => (v === '' || v === null ? undefined : v),
-        z.string().min(1).optional()
+        characterFields.race.min(1).optional()
     ),
-    subrace: z.string().nullable().optional(),
-    alignment: z.string().nullable().optional(),
-    background: z.string().max(20000).nullable().optional(),
-    avatar: z.string().nullable().optional(),
+    subrace: characterFields.subrace.nullable().optional(),
+    alignment: characterFields.alignment.nullable().optional(),
+    background: characterFields.background.nullable().optional(),
+    avatar: characterFields.avatar.nullable().optional(),
 
     strength: z.number().min(1).max(30).optional(),
     dexterity: z.number().min(1).max(30).optional(),
@@ -43,32 +45,24 @@ export const updateCharacterSchema = z.object({
         .optional(),
     speed: z.number().min(0).optional(),
 
-    savingThrows: z.record(z.string(), z.boolean()).optional(),
+    savingThrows: characterFields.savingThrows.optional(),
     skills: skillLevelsInput.optional(),
 
     spellcastingAbility: z.preprocess(
         (v) => (v === '' ? null : v),
         z.enum(SPELLCASTING_ABILITIES).nullable().optional()
     ),
-    spellSlots: z
-        .record(
-            z.string(),
-            z.object({
-                max: z.number(),
-                current: z.number(),
-            })
-        )
-        .optional(),
-    knownSpells: z.array(z.string()).optional(),
+    spellSlots: characterFields.spellSlots.optional(),
+    knownSpells: characterFields.knownSpells.optional(),
 
-    languages: z.array(z.string()).optional(),
-    proficiencies: z.record(z.string(), z.array(z.string())).optional(),
-    immunities: z.array(z.string()).optional(),
+    languages: characterFields.languages.optional(),
+    proficiencies: characterFields.proficiencies.optional(),
+    immunities: characterFields.immunities.optional(),
     morale: z.number().min(-10).max(10).optional(),
 
-    controlledBy: z.string().optional(),
+    controlledBy: characterFields.controlledBy.optional(),
 
-    personalSkillId: z.string().optional().nullable(),
+    personalSkillId: characterFields.personalSkillId.optional().nullable(),
 
     primaryAbility: z.enum(ABILITY_KEYS).nullable().optional(),
 

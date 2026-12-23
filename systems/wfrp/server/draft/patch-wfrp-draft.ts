@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { wfrpDraftIdentitySchema } from './wfrp-draft-schema';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import { CharacterStatus } from '@/lib/constants/characters';
 import { mergeDraftGoals } from '@/lib/server/characters/draft-goals';
 import { errorResponse,prisma } from '@/lib/server/systems/kit';
@@ -39,7 +40,9 @@ export async function patchWfrpDraft(
     if (character.status !== CharacterStatus.PENDING)
         return errorResponse(API_ERRORS.DRAFT_NOT_PENDING, 400);
 
-    const data = await parseBody(wfrpDraftIdentitySchema, request);
+    const data = await parseBody(wfrpDraftIdentitySchema, request, undefined, {
+        maxBytes: BODY_LIMITS.inlineImage,
+    });
 
     if (data instanceof NextResponse) return data;
 

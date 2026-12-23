@@ -101,6 +101,8 @@ export interface RunBattleMutationOptions<TBody> {
     allowWhileAwaitingDm?: boolean;
     allowWhileCritPending?: boolean;
     schema?: ZodType<TBody>;
+    /** When BODY_LIMITS.default is not enough */
+    maxBodyBytes?: number;
     rateLimitScope?: BattleRateLimitScope | null;
     dryRun?: (body: TBody) => boolean;
     respond?: 'battle' | 'wrapped' | 'response';

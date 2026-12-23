@@ -10,9 +10,14 @@ import {
 } from '../operation-runner';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { ARTIFACT_GRID_9, ArtifactSlot } from '@/lib/constants/artifacts';
+import {
+    ARTIFACT_GRID_9,
+    ArtifactSlot,
+    ITEM_LIMITS,
+} from '@/lib/constants/artifacts';
 import { InventoryLogKind } from '@/lib/constants/inventory';
 import { prisma } from '@/lib/db';
+import { boundedRecord } from '@/lib/schemas/common';
 import { lockCampaignArtifacts } from '@/lib/server/artifacts/lock';
 import { ContentError } from '@/lib/server/content/errors';
 import { writeInventoryLog } from '@/lib/server/inventory/log';
@@ -30,22 +35,41 @@ import {
 } from '@/lib/utils/items/ref';
 import { resolveItemRow, uniqueChecker } from '@/lib/utils/items/resolve';
 import { parseRules } from '@/lib/utils/rules/schema';
-import type { EquippedItems } from '@/types/inventory';
+import type { EquippedItems, SpecialItem } from '@/types/inventory';
 
-const inventoryItemSchema = z
-    .object({ name: z.string(), quantity: z.number().optional() })
-    .passthrough();
+const id = z.string().max(100);
+
+const itemRef = z.string().max(200);
+
+/** Every key of `SpecialItem`; `normalizeItems` ignores any other */
+const inventoryItemSchema = z.object({
+    id: id.optional(),
+    name: z.string().max(200),
+    // a granted consumable copies the artifact description
+    description: z.string().max(20000).optional(),
+    quantity: z.number().max(ITEM_LIMITS.quantity).optional(),
+    consumable: z.boolean().optional(),
+    artifactId: itemRef.optional(),
+    parameter: id.optional(),
+    spellId: id.optional(),
+    worthGp: z.number().max(1_000_000).optional(),
+    ingredient: id.optional(),
+}) satisfies z.ZodType<Partial<SpecialItem>>;
+
+const inventoryItems = z.array(inventoryItemSchema).max(500);
+
+const money = z.number().min(0).max(1_000_000_000);
 
 export const updateInventorySchema = z.object({
-    gold: z.number().min(0).optional(),
-    silver: z.number().min(0).optional(),
-    copper: z.number().min(0).optional(),
-    equipped: z.record(z.string(), z.string().optional()).optional(),
+    gold: money.optional(),
+    silver: money.optional(),
+    copper: money.optional(),
+    equipped: boundedRecord(itemRef.optional(), 40).optional(),
     equipSlot: z
-        .object({ slot: z.string(), artifactId: z.string().nullable() })
+        .object({ slot: z.string().max(64), artifactId: itemRef.nullable() })
         .optional(),
-    backpack: z.array(inventoryItemSchema).optional(),
-    items: z.array(inventoryItemSchema).optional(),
+    backpack: inventoryItems.optional(),
+    items: inventoryItems.optional(),
 });
 
 type Gate = Exclude<

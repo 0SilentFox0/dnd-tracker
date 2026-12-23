@@ -5,6 +5,7 @@ import type { z } from 'zod';
 import { wfrpDraftSchema } from './wfrp-draft-schema';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import { CampaignRole } from '@/lib/constants/campaigns';
 import { CharacterStatus, CharacterType } from '@/lib/constants/characters';
 import { EMPTY_INVENTORY } from '@/lib/server/characters/core/derive-character-defaults';
@@ -42,7 +43,9 @@ export async function createWfrpDraft(
 
     const campaignId = campaign.id;
 
-    const data = await parseBody(wfrpDraftSchema, request);
+    const data = await parseBody(wfrpDraftSchema, request, undefined, {
+        maxBytes: BODY_LIMITS.inlineImage,
+    });
 
     if (data instanceof NextResponse) return data;
 

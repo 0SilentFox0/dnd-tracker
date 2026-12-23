@@ -35,6 +35,8 @@ export interface ContentResource<
         /** narrower create body for API docs (tracks: YouTube only) */
         apiCreate?: ZodType;
     };
+    /** Create/update body limit when BODY_LIMITS.default is not enough */
+    maxBodyBytes?: number;
     /** extra error statuses beyond 400/401/403/404, for API docs */
     errors?: readonly (409 | 422)[];
     access: { list: AccessLevel; item: AccessLevel };

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import { prisma } from '@/lib/db';
 import { discardUnusedLocationFile } from '@/lib/server/world/location-file-discard';
 import { loadLocationCollected } from '@/lib/server/world/location-inside';
@@ -156,7 +157,9 @@ export async function saveSubjectPage(
     campaignId: string,
     subject: LocationSubject
 ) {
-    const body = await parseBody(updateLocationPageSchema, req);
+    const body = await parseBody(updateLocationPageSchema, req, undefined, {
+        maxBytes: BODY_LIMITS.locationPage,
+    });
 
     if (body instanceof NextResponse) return body;
 

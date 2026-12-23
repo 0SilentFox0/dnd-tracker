@@ -1,5 +1,6 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { BattleStatus } from '@/lib/constants/battle';
+import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import {
     planResolveBodySchema,
     planUpdateBodySchema,
@@ -197,6 +198,7 @@ const OPERATIONS: Record<string, Loader> = {
         allowWhileAwaitingDm: true,
         allowWhileCritPending: true,
         rateLimitScope: 'plan',
+        maxBodyBytes: BODY_LIMITS.battleMap,
         load: async ({ id }) => {
             const { createPlanUpdateMutation } = await import(
                 '@/lib/server/battles/mutations/plan/plan-update-mutation'

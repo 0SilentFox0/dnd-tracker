@@ -1,5 +1,8 @@
 export const YEAR_CACHE_SECONDS = '31536000';
 
+/** A 5 MB image as a base64 data: URL, characters */
+export const IMAGE_DATA_URL_MAX = 7 * 1024 * 1024;
+
 /** Images shipped in /public that rich content may reference without being uploaded to project Storage. */
 export const BUNDLED_STATIC_ASSET =
     /^\/(?:battle-maps|example-demo\/maps)\/[\w.-]+\.(?:svg|webp|jpe?g|png)$/;

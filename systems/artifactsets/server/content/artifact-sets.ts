@@ -5,6 +5,7 @@ import { createArtifactSetSchema, patchArtifactSetSchema } from './schema';
 
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import { persistIcon } from '@/lib/server/artifacts/persist-icon';
 import {
     assertCampaignEffects,
@@ -64,6 +65,7 @@ export const artifactSetsResource = defineResource<
         update: patchArtifactSetSchema,
     },
     errors: [422],
+    maxBodyBytes: BODY_LIMITS.inlineImage,
     access: { list: 'member', item: 'member' },
     invalidates: [],
     notFound: API_ERRORS.NOT_FOUND,

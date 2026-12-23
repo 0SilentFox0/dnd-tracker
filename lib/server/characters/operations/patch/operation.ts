@@ -9,6 +9,7 @@ import {
 import { patchCore } from './write';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import { CharacterStatus } from '@/lib/constants/characters';
 import { updateCharacterSchema } from '@/lib/server/characters/core/update-character-schema';
 import { ContentError } from '@/lib/server/content/errors';
@@ -20,6 +21,7 @@ export const patchOperation = defineCharacterOperation({
     name: 'patch',
     action: 'update character',
     schema: updateCharacterSchema,
+    maxBodyBytes: BODY_LIMITS.inlineImage,
     gate: async (ctx) => {
         const gate = await requireCharacterRecord(
             ctx.campaignId,

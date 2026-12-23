@@ -1,3 +1,4 @@
+import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import {
     mapBackgroundBodySchema,
     mapDoorToggleSchema,
@@ -99,6 +100,7 @@ export const MAP_OPERATIONS: Record<string, Loader> = {
     'map-background': operation({
         access: DM,
         rateLimitScope: 'mapBackground',
+        maxBodyBytes: BODY_LIMITS.battleMap,
         load: async ({ id }) => {
             const { createMapBackgroundMutation } = await import(
                 '@/lib/server/battles/mutations/map-background/map-background-mutation'

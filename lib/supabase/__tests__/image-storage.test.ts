@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     mirrorImageUrl,
     resolveImageForPersistence,
@@ -46,6 +47,23 @@ beforeEach(() => {
 });
 
 describe('image storage hardening', () => {
+    it('refuses an overlong link even on the project storage', async () => {
+        const hosted =
+            'https://x.supabase.co/storage/v1/object/public/avatars/c/a.png';
+
+        expect(isHostedOnProjectStorage(hosted)).toBe(true);
+        expect(await resolveImageForPersistence(hosted, opts)).toEqual({
+            ok: true,
+            value: hosted,
+        });
+        expect(
+            await resolveImageForPersistence(
+                `${hosted}?v=${'1'.repeat(3000)}`,
+                opts
+            )
+        ).toMatchObject({ ok: false, message: API_ERRORS.IMAGE_URL_TOO_LONG });
+    });
+
     it('mirrors a valid png', async () => {
         vi.mocked(safeFetchBuffer).mockResolvedValue({
             status: 200,

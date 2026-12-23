@@ -1,9 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
+import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ParticipantSide } from '@/lib/constants/battle';
+import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import { getRequestLocale } from '@/lib/i18n/request-locale';
 import { textRef } from '@/lib/i18n/text-ref';
+import { getBattleOperation } from '@/lib/server/battles/operations';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
@@ -216,6 +219,55 @@ describe('runBattleMutation: завершення бою', () => {
         );
 
         expect(onLeftActive).not.toHaveBeenCalled();
+    });
+});
+
+describe('runBattleMutation: body size', () => {
+    const big = { note: 'x'.repeat(BODY_LIMITS.default) };
+
+    const mutate = ({ participants, pending }: BattleMutationContext) => ({
+        participants,
+        pending,
+        events: [],
+    });
+
+    it('answers 413 over the default limit and never loads the battle', async () => {
+        const d = deps();
+
+        const res = await runBattleMutation(
+            req(big),
+            { params, access: 'member', mutate },
+            d
+        );
+
+        expect(res.status).toBe(413);
+        expect(await res.json()).toMatchObject({
+            error: API_ERRORS.BODY_TOO_LARGE,
+        });
+        expect(d.loadBattle).not.toHaveBeenCalled();
+    });
+
+    it('an operation can raise its own limit', async () => {
+        const res = await runBattleMutation(
+            req(big),
+            {
+                params,
+                access: 'member',
+                maxBodyBytes: BODY_LIMITS.battleMap,
+                mutate,
+            },
+            deps()
+        );
+
+        expect(res.status).toBe(200);
+    });
+
+    it('operations that carry an inline background declare the map limit', async () => {
+        for (const name of ['map-background', 'plan-update'])
+            expect(
+                (await getBattleOperation(name, params)).maxBodyBytes,
+                name
+            ).toBe(BODY_LIMITS.battleMap);
     });
 });
 

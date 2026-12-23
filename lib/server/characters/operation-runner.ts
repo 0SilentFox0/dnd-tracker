@@ -36,6 +36,8 @@ export interface CharacterOperation<I = unknown, G = unknown> {
     /** May return a NextResponse, which HTTP passes through and the assistant unwraps. */
     run: (gate: G, input: I) => Promise<unknown>;
     parseMessage?: string;
+    /** When BODY_LIMITS.default is not enough */
+    maxBodyBytes?: number;
     /** Input from path/query for bodiless operations; the schema still validates assistant input. */
     query?: (source: QuerySource) => I;
     /** Custom body reader when the default JSON + schema parse does not fit. */
@@ -199,7 +201,8 @@ export async function executeCharacterRoute<I, G>(
               : await parseBody(
                     op.schema,
                     call.request as Request,
-                    op.parseMessage
+                    op.parseMessage,
+                    { maxBytes: op.maxBodyBytes }
                 );
 
         if (parsed instanceof NextResponse) return parsed;

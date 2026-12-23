@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { BODY_LIMITS } from '@/lib/constants/body-limits';
 
 vi.mock('@/lib/db', async () => {
     const { contentDatabaseDouble } = await import(
@@ -147,6 +148,31 @@ describe('content routes', () => {
             expect(res.status).toBe(400);
             expect(res.body.error).toBe(API_ERRORS.INVALID_JSON);
         }
+    });
+
+    it('a body over the default limit is 413 on create and update', async () => {
+        const body = JSON.stringify({ name: 'x'.repeat(BODY_LIMITS.default) });
+
+        for (const res of [
+            await json(await col.POST(req('POST', body), ctx)),
+            await json(await one.PATCH(req('PATCH', body), ctxOne('a'))),
+        ]) {
+            expect(res.status).toBe(413);
+            expect(res.body.error).toBe(API_ERRORS.BODY_TOO_LARGE);
+        }
+
+        expect(created).not.toHaveBeenCalled();
+    });
+
+    it('a resource with inline images raises the limit for itself', async () => {
+        const roomy = collectionRoutes({
+            ...thing,
+            maxBodyBytes: BODY_LIMITS.inlineImage,
+        });
+
+        const body = JSON.stringify({ name: 'x'.repeat(BODY_LIMITS.default) });
+
+        expect((await roomy.POST(req('POST', body), ctx)).status).toBe(201);
     });
 
     it('невалідне тіло → 400 з issues', async () => {

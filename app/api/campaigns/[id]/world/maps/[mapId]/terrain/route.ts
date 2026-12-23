@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import { terrainSaveSchema } from '@/lib/schemas/terrain';
 import { getTerrain, saveTerrain } from '@/lib/server/terrain/art-service';
 import { terrainRecordResponse } from '@/lib/server/terrain/response';
@@ -35,7 +36,9 @@ export async function PUT(req: Request, { params }: Ctx) {
 
         if (owned instanceof NextResponse) return owned;
 
-        const body = await parseBody(terrainSaveSchema, req);
+        const body = await parseBody(terrainSaveSchema, req, undefined, {
+            maxBytes: BODY_LIMITS.worldTerrain,
+        });
 
         if (body instanceof NextResponse) return body;
 

@@ -9,6 +9,7 @@ import {
     ArtifactSlot,
     ItemModifierType,
 } from '@/lib/constants/artifacts';
+import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import { prisma } from '@/lib/db';
 import {
     createArtifactSchema,
@@ -121,6 +122,7 @@ export const artifactsResource = defineResource<
     path: '/artifacts',
     schemas: { create: createArtifactSchema, update: patchArtifactSchema },
     errors: [422],
+    maxBodyBytes: BODY_LIMITS.inlineImage,
     access: { list: 'member', item: 'dm' },
     invalidates: [],
     notFound: API_ERRORS.NOT_FOUND,

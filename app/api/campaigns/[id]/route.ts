@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import { updateCampaignSchema } from '@/lib/schemas';
 import {
     deleteCampaign,
@@ -51,7 +52,9 @@ export async function PATCH(
             return accessResult;
         }
 
-        const data = await parseBody(updateCampaignSchema, request);
+        const data = await parseBody(updateCampaignSchema, request, undefined, {
+            maxBytes: BODY_LIMITS.inlineImage,
+        });
 
         if (data instanceof NextResponse) return data;
 

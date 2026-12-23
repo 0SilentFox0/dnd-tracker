@@ -132,7 +132,7 @@ Guard-стан превʼю й виконання не читає повні р�
 
 ### Refactor S1 Хвіст 1: бюджети AI entrypoint (T25)
 
-Тіло читає `parseBody(schema, req, msg, { maxBytes })` через `readLimitedBody` (`lib/utils/api/read-limited-body.ts`): Content-Length понад ліміт або потік понад ліміт (без Content-Length) -> 413 `BODY_TOO_LARGE` до Zod, reader скасовується. Без `maxBytes` поведінка незмінна. Бюджети: `AI_BODY_LIMITS` у `lib/constants/ai.ts` (chat 64 KiB, context-preview 16 KiB, settings 64 KiB, credentials 4 KiB, threads/patch/policy 4 KiB, slide-image 16 KiB), MCP — 4 MiB у `boundMcpRequest` (та сама `readLimitedBodyBytes`).
+Тіло читає `parseBody(schema, req, msg, { maxBytes })` через `readLimitedBody` (`lib/utils/api/read-limited-body.ts`): Content-Length понад ліміт або потік понад ліміт (без Content-Length) -> 413 `BODY_TOO_LARGE` до Zod, reader скасовується. Без `maxBytes` діє загальна межа `BODY_LIMITS.default` (1 MB, [platform.md](platform.md)). Бюджети: `AI_BODY_LIMITS` у `lib/constants/ai.ts` (chat 64 KiB, context-preview 16 KiB, settings 64 KiB, credentials 4 KiB, threads/patch/policy 4 KiB, slide-image 16 KiB), MCP — 4 MiB у `boundMcpRequest` (та сама `readLimitedBodyBytes`).
 
 | Entrypoint | Тіло | Ліміт | Rate (`AI_RATE_LIMITS`, `memoryFallback`) |
 |---|---|---|---|
