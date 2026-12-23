@@ -72,6 +72,9 @@ export function createDraftMachine<V extends object, R>(
     // one repeat per edit: a longer outage waits for the DM
     let repeated = false;
 
+    // the user chose to leave without this text: only a new edit or an explicit flush writes it
+    let abandoned = false;
+
     const show = (next: Partial<Snapshot<V>>) =>
         store.set((shown) => ({ ...shown, ...next }));
 
@@ -127,7 +130,7 @@ export function createDraftMachine<V extends object, R>(
                     : { message: options.text.notSaved, retryable: true },
         });
 
-        if (status === null && !repeated) {
+        if (status === null && !repeated && !abandoned) {
             repeated = true;
             flushIn(DRAFT_RETRY_MS);
         }
@@ -197,6 +200,14 @@ export function createDraftMachine<V extends object, R>(
         },
         flush,
         sync,
+        abandon: () => {
+            abandoned = true;
+            cancelTimer();
+        },
+        /** The last write of a draft that is going away. */
+        leave: () => {
+            if (!abandoned) void flush();
+        },
         hasUnsaved: () => unsaved.size > 0 || !!inFlight,
         edit: (patch: Partial<V>) => {
             for (const key of Object.keys(patch)) unsaved.add(key as keyof V);
@@ -207,6 +218,7 @@ export function createDraftMachine<V extends object, R>(
 
             show({ state: 'dirty' });
             repeated = false;
+            abandoned = false;
             flushIn(options.autosaveMs);
         },
         reload: async () => {

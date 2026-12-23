@@ -125,11 +125,14 @@ const wait = (ms = AUTOSAVE_MS) => act(() => vi.advanceTimersByTimeAsync(ms));
 const deferred = <T,>() => {
     let resolve: (value: T) => void = () => {};
 
-    const promise = new Promise<T>((r) => {
-        resolve = r;
+    let reject: (reason: unknown) => void = () => {};
+
+    const promise = new Promise<T>((res, rej) => {
+        resolve = res;
+        reject = rej;
     });
 
-    return { promise, resolve };
+    return { promise, resolve, reject };
 };
 
 const closesTab = () => {
@@ -154,6 +157,17 @@ const asksOnLink = () => {
     link.remove();
 
     return confirm.mock.calls.length > 0;
+};
+
+/** Clicks a link and agrees to lose the text; `during` runs while the question is open. */
+const leaveByLink = async (during = () => {}) => {
+    const answer = deferred<boolean>();
+
+    confirm.mockReturnValueOnce(answer.promise);
+    expect(asksOnLink()).toBe(true);
+    act(during);
+    answer.resolve(true);
+    await wait(0);
 };
 
 describe.each([
@@ -430,6 +444,70 @@ describe.each([
             [{ text: 'last', version: 1 }],
             [{ text: 'last', version: 1 }],
         ]);
+    });
+
+    it.each([
+        ['no answer', () => new TypeError('Failed to fetch')],
+        ['a refusal', () => new ApiError('x', 500, '/x')],
+    ])('leaving without saving after %s writes nothing', async (_n, failure) => {
+        server.write.mockRejectedValueOnce(failure());
+
+        const { result, unmount } = mount(useRig);
+
+        act(() => result.current.edit('unwanted'));
+        await wait();
+        await leaveByLink();
+
+        unmount();
+        await wait(DRAFT_RETRY_MS * 2);
+
+        expect(server.write).toHaveBeenCalledOnce();
+    });
+
+    it('a repeat that fails after the choice to leave is the last one', async () => {
+        const late = deferred<never>();
+
+        server.write
+            .mockRejectedValueOnce(new ApiError('x', 500, '/x'))
+            .mockReturnValueOnce(late.promise);
+
+        const { result, unmount } = mount(useRig);
+
+        act(() => result.current.edit('unwanted'));
+        await wait();
+        await leaveByLink(() => void result.current.flush());
+        unmount();
+        late.reject(new TypeError('Failed to fetch'));
+        await wait(DRAFT_RETRY_MS * 2);
+
+        expect(server.write).toHaveBeenCalledTimes(2);
+    });
+
+    it('staying in the question keeps the text and the repeat', async () => {
+        server.write.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+
+        const { result } = mount(useRig);
+
+        act(() => result.current.edit('a'));
+        await wait();
+        expect(asksOnLink()).toBe(true);
+        await wait(DRAFT_RETRY_MS);
+
+        expect(result.current).toMatchObject({ text: 'a', state: 'saved' });
+    });
+
+    it('an edit after the choice to leave is saved again', async () => {
+        server.write.mockRejectedValueOnce(new ApiError('x', 500, '/x'));
+
+        const { result } = mount(useRig);
+
+        act(() => result.current.edit('a'));
+        await wait();
+        await leaveByLink();
+        act(() => result.current.edit('ab'));
+        await wait();
+
+        expect(result.current).toMatchObject({ text: 'ab', state: 'saved' });
     });
 
     it.each([400, 500])('an answered failure (%i) is not repeated', async (status) => {

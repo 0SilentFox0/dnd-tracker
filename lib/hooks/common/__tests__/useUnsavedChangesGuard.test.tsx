@@ -95,4 +95,45 @@ describe('useUnsavedChangesGuard', () => {
         expect(click(link('#top')).defaultPrevented).toBe(false);
         expect(confirm).not.toHaveBeenCalled();
     });
+
+    it('one question answers for every active guard, a refusal for none', async () => {
+        const form = vi.fn();
+
+        const draft = vi.fn();
+
+        const idle = vi.fn();
+
+        renderHook(() => useUnsavedChangesGuard(true, form), { wrapper });
+        renderHook(() => useUnsavedChangesGuard(false, idle), { wrapper });
+
+        const { rerender } = renderHook(
+            ({ active }) => useUnsavedChangesGuard(active, draft),
+            { wrapper, initialProps: { active: true } }
+        );
+
+        confirm.mockResolvedValueOnce(false);
+        click(link('/campaigns/x'));
+        await flush();
+        expect(form).not.toHaveBeenCalled();
+        expect(draft).not.toHaveBeenCalled();
+
+        let answer: (ok: boolean) => void = () => {};
+
+        confirm.mockReturnValueOnce(
+            new Promise<boolean>((resolve) => {
+                answer = resolve;
+            })
+        );
+        click(link('/campaigns/y'));
+        // the draft is being saved again while the question is open
+        rerender({ active: false });
+        answer(true);
+        await flush();
+
+        expect(confirm).toHaveBeenCalledTimes(2);
+        expect(form).toHaveBeenCalledOnce();
+        expect(draft).toHaveBeenCalledOnce();
+        expect(idle).not.toHaveBeenCalled();
+        expect(push).toHaveBeenCalledWith('/campaigns/y');
+    });
 });

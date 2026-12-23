@@ -27,7 +27,10 @@ export function useDraftMachine<V extends object, R>(
     );
 
     // dirty and saving need no question: leaving flushes them
-    useUnsavedChangesGuard(state === 'error' || state === 'conflict');
+    useUnsavedChangesGuard(
+        state === 'error' || state === 'conflict',
+        machine.abandon
+    );
 
     useEffect(() => {
         const warn = (e: BeforeUnloadEvent) => {
@@ -38,7 +41,7 @@ export function useDraftMachine<V extends object, R>(
 
         return () => {
             window.removeEventListener('beforeunload', warn);
-            void machine.flush();
+            machine.leave();
         };
     }, [machine]);
 
