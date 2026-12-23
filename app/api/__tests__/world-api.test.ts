@@ -15,6 +15,12 @@ vi.mock('@/lib/server/billing/entitlements', async () =>
 vi.mock('@/lib/server/world/world-events', () => ({
     publishWorldChanged: vi.fn(),
 }));
+
+const TREE_CHANGE = vi.hoisted(() => ({ kind: 'tree' }));
+
+vi.mock('@/lib/server/world/scene', () => ({
+    treeChange: async () => TREE_CHANGE,
+}));
 vi.mock('next/server', async (orig) => ({
     ...(await orig<typeof import('next/server')>()),
     after: (cb: () => unknown) => afterCallbacks.push(cb),
@@ -655,7 +661,8 @@ describe('world API', () => {
             expect(data.sortOrder).toBe(5);
             expect(publishWorldChanged).toHaveBeenCalledExactlyOnceWith(
                 'c1',
-                'm1'
+                'm1',
+                expect.objectContaining({ kind: 'scene' })
             );
         });
 
@@ -893,7 +900,8 @@ describe('world API', () => {
 
             expect(publishWorldChanged).toHaveBeenCalledExactlyOnceWith(
                 'c1',
-                null
+                null,
+                TREE_CHANGE
             );
             expect(
                 vi.mocked(prisma.campaignShow.updateMany).mock.calls[0][0]
@@ -924,7 +932,8 @@ describe('world API', () => {
 
             expect(publishWorldChanged).toHaveBeenCalledExactlyOnceWith(
                 'c1',
-                'm1'
+                'm1',
+                expect.objectContaining({ kind: 'scene' })
             );
             expect(
                 vi.mocked(prisma.campaignShow.updateMany).mock.calls[0][0]

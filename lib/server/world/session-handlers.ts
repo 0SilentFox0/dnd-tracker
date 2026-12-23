@@ -81,7 +81,7 @@ export function sessionPatchHandler(
                   where: { id: sessionId },
               });
 
-        if (hasFields || !endsNow) publishWorldChanged(campaignId, null);
+        if (hasFields || !endsNow) publishWorldChanged(campaignId, null, { kind: 'session' });
 
         return NextResponse.json(toWorldSession(updated));
     });
@@ -95,7 +95,7 @@ export function sessionDeleteHandler(campaignId: string, sessionId: string) {
 
         await prisma.worldSession.delete({ where: { id: sessionId } });
 
-        publishWorldChanged(campaignId, null);
+        publishWorldChanged(campaignId, null, { kind: 'session' });
 
         return NextResponse.json({ ok: true });
     });

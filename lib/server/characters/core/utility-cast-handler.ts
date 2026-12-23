@@ -186,7 +186,7 @@ export async function castUtilityFor(
 
     const logId = requestId ?? randomUUID();
 
-    const result = await prisma.$transaction(async (tx) => {
+    const { result, moved } = await prisma.$transaction(async (tx) => {
         const concentrating =
             applySheet && spell.definition.concentration
                 ? await tx.character.findMany({
@@ -407,12 +407,13 @@ export async function castUtilityFor(
             },
         ]);
 
-        if (arrival) await commitSpellTravel(arrival, access.userId, tx);
+        const moved =
+            arrival && (await commitSpellTravel(arrival, access.userId, tx));
 
-        return { resources, log: data };
+        return { result: { resources, log: data }, moved };
     });
 
-    if (arrival) announceSpellTravel(arrival);
+    if (arrival && moved) announceSpellTravel(arrival, moved);
 
     if (requestId) {
         const userIds = access.campaign.members

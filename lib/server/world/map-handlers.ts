@@ -20,6 +20,7 @@ import {
     worldImageInUse,
 } from '@/lib/server/world/map-store';
 import { listPublicMapNotes } from '@/lib/server/world/note-store';
+import { treeChange } from '@/lib/server/world/scene';
 import { terrainAnimUrlFor } from '@/lib/server/world/terrain-anim-url';
 import { listHeroesOnMap } from '@/lib/server/world/travel-store';
 import { publishWorldChanged } from '@/lib/server/world/world-events';
@@ -262,6 +263,12 @@ export function updateWorldMapHandler(
         if (newImage !== undefined && !ownedWorldMapPath(campaignId, newImage))
             return errorResponse(API_ERRORS.WORLD_IMAGE_FOREIGN, 400);
 
+        const change = await treeChange(
+            campaignId,
+            [mapId],
+            body.parentMarkerId
+        );
+
         let updated;
 
         try {
@@ -306,7 +313,7 @@ export function updateWorldMapHandler(
                 after(() => removeWorldMapFiles(campaignId, [owned.imageUrl]));
         }
 
-        publishWorldChanged(campaignId, mapId);
+        publishWorldChanged(campaignId, mapId, change);
 
         return NextResponse.json(toWorldMap(updated));
     });
@@ -318,6 +325,8 @@ export function deleteWorldMapHandler(campaignId: string, mapId: string) {
 
         if (owned instanceof NextResponse) return owned;
 
+        const change = await treeChange(campaignId, [mapId]);
+
         const gone = await subtreeTargets(campaignId, mapId);
 
         await deleteSubtreeWithFiles(campaignId, mapId, () =>
@@ -325,7 +334,7 @@ export function deleteWorldMapHandler(campaignId: string, mapId: string) {
         );
 
         clearShowAfterDelete(campaignId, gone);
-        publishWorldChanged(campaignId, null);
+        publishWorldChanged(campaignId, null, change);
 
         return NextResponse.json({ ok: true });
     });

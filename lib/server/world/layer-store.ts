@@ -29,7 +29,7 @@ const WITH_HEROES = { heroes: { select: { characterId: true } } } as const;
 
 type LayerWithHeroes = LayerRow & { heroes: { characterId: string }[] };
 
-const toLayerInput = (r: LayerWithHeroes): LayerInput => ({
+export const toLayerInput = (r: LayerWithHeroes): LayerInput => ({
     id: r.id,
     name: r.name,
     color: r.color,

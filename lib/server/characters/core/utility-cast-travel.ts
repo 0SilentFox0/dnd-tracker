@@ -12,6 +12,7 @@ import {
     commitTravel,
     readPositions,
 } from '@/lib/server/world/travel-store';
+import type { WorldChange } from '@/lib/server/world/world-change';
 import { publishWorldChanged } from '@/lib/server/world/world-events';
 import { worldTravelOf } from '@/lib/utils/spells/model/execution';
 import type { SpellDefinition } from '@/lib/utils/spells/model/schema';
@@ -103,5 +104,8 @@ export const commitSpellTravel = (
         tx
     );
 
-export const announceSpellTravel = ({ campaignId, dest }: PreparedTravel) =>
-    afterContentCommit(() => publishWorldChanged(campaignId, dest.id));
+export const announceSpellTravel = (
+    { campaignId, dest }: PreparedTravel,
+    change: WorldChange
+) =>
+    afterContentCommit(() => publishWorldChanged(campaignId, dest.id, change));

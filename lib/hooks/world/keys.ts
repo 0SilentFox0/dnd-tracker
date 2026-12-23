@@ -4,6 +4,9 @@ export const worldKeys = {
     map: (campaignId: string, mapId: string) =>
         ['world-map', campaignId, mapId] as const,
     viewAll: (campaignId: string) => ['world-view', campaignId] as const,
+    /** Every way to look at one map: the viewer's own, through a hero's eyes, the party's. */
+    viewsOf: (campaignId: string, mapId: string) =>
+        ['world-view', campaignId, mapId] as const,
     view: (campaignId: string, mapId: string, asHeroId?: string) =>
         ['world-view', campaignId, mapId, asHeroId ?? null] as const,
     partyView: (campaignId: string, mapId: string) =>

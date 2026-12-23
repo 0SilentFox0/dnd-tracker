@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { showKeys } from './keys';
@@ -9,7 +9,7 @@ import { writeShowSnapshot } from './show-snapshot';
 import { SOUNDBOARD_PLAY_EVENT } from '@/lib/constants/soundboard';
 import { usePusherChannel } from '@/lib/hooks/common';
 import { armUnlock, handleSoundPlayEvent } from '@/lib/hooks/soundboard';
-import { worldKeys } from '@/lib/hooks/world/keys';
+import { useWorldSync } from '@/lib/hooks/world/useWorldSync';
 import {
     SHOW_EPHEMERAL_EVENT,
     SHOW_STATE_EVENT,
@@ -20,9 +20,6 @@ import { showEphemeralSchema } from '@/lib/schemas/show-layers';
 import { mergeShowEvent } from '@/lib/utils/show/merge-show';
 import type { ShowEvent, ShowSnapshot } from '@/types/show';
 import type { ShowEphemeral } from '@/types/show-layers';
-import type { WorldChangedEvent } from '@/types/world';
-
-const WORLD_THROTTLE_MS = 1000;
 
 export function usePusherShowSync(
     campaignId: string,
@@ -31,29 +28,9 @@ export function usePusherShowSync(
 ): void {
     const queryClient = useQueryClient();
 
-    const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-    const lastWorldSeq = useRef<number | null>(null);
+    const world = useWorldSync(campaignId, enabled);
 
     useEffect(armUnlock, []);
-
-    useEffect(
-        () => () => {
-            if (timer.current) clearTimeout(timer.current);
-        },
-        []
-    );
-
-    const invalidateWorld = () => {
-        for (const queryKey of [
-            worldKeys.viewAll(campaignId),
-            worldKeys.mapAll(campaignId),
-            worldKeys.maps(campaignId),
-            worldKeys.log(campaignId),
-            worldKeys.trailAll(campaignId),
-        ])
-            void queryClient.invalidateQueries({ queryKey });
-    };
 
     usePusherChannel(
         enabled ? showChannelName(campaignId) : null,
@@ -88,22 +65,7 @@ export function usePusherShowSync(
             }),
             [SOUNDBOARD_PLAY_EVENT]: (data) =>
                 handleSoundPlayEvent(campaignId, data),
-            [WORLD_CHANGED_EVENT]: (data) => {
-                const seq = (data as Partial<WorldChangedEvent> | null)?.seq;
-
-                if (typeof seq !== 'number' || seq === lastWorldSeq.current)
-                    return;
-
-                lastWorldSeq.current = seq;
-
-                // trailing: the last event of a series gets into one refetch
-                if (timer.current) return;
-
-                timer.current = setTimeout(() => {
-                    timer.current = null;
-                    invalidateWorld();
-                }, WORLD_THROTTLE_MS);
-            },
+            [WORLD_CHANGED_EVENT]: world.onSharedEvent,
         },
         {
             // the HTML state is older than the subscription: events in between would be lost
@@ -111,9 +73,7 @@ export function usePusherShowSync(
                 void queryClient.invalidateQueries({
                     queryKey: showKeys.state(campaignId),
                 });
-                void queryClient.invalidateQueries({
-                    queryKey: worldKeys.viewAll(campaignId),
-                });
+                world.catchUp();
             },
             onError: (error) =>
                 console.warn(

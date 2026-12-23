@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/db';
 import { commitTravel, type DestMap } from '@/lib/server/world/travel-store';
+import type { WorldChange } from '@/lib/server/world/world-change';
 import {
     type HeroPos,
     planTravel,
@@ -18,7 +19,7 @@ export async function travelToPoint(args: {
     };
     characterIds: string[];
     positions: Map<string, HeroPos>;
-}): Promise<TravelPlan> {
+}): Promise<TravelPlan & { change: WorldChange }> {
     const { campaignId, userId, map, body, characterIds, positions } = args;
 
     const marker = body.toMarkerId
@@ -37,7 +38,7 @@ export async function travelToPoint(args: {
         aspect: map.width / map.height,
     });
 
-    await commitTravel({
+    const change = await commitTravel({
         campaignId,
         userId,
         dest: map,
@@ -48,5 +49,5 @@ export async function travelToPoint(args: {
         kind: 'travel',
     });
 
-    return plan;
+    return { ...plan, change };
 }

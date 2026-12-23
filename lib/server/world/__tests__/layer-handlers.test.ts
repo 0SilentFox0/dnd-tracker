@@ -132,7 +132,11 @@ describe('layerCreateHandler', () => {
         const data = m.db.worldLayer.create.mock.calls[0][0].data;
 
         expect(data).toMatchObject({ visibility: 'dm', sortOrder: 4 });
-        expect(m.publish).toHaveBeenCalledWith('c1', 'map1');
+        expect(m.publish).toHaveBeenCalledWith(
+            'c1',
+            'map1',
+            expect.objectContaining({ kind: 'scene' })
+        );
     });
 
     it('answers 409 at the limit', async () => {
@@ -258,7 +262,11 @@ describe('layerPatchHandler', () => {
             imgW: 0.5,
             imgH: 0.5,
         });
-        expect(m.publish).toHaveBeenCalledWith('c1', 'map1');
+        expect(m.publish).toHaveBeenCalledWith(
+            'c1',
+            'map1',
+            expect.objectContaining({ kind: 'scene' })
+        );
     });
 
     it('returns 404 for a layer of another campaign map', async () => {

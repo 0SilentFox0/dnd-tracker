@@ -109,7 +109,7 @@ export function travelHandler(req: Request, campaignId: string) {
             });
         });
 
-        publishWorldChanged(campaignId, map.id);
+        publishWorldChanged(campaignId, map.id, plan.change);
 
         return respond(heroes, plan, map.id);
     });
@@ -153,7 +153,11 @@ export function restHandler(req: Request, campaignId: string) {
             return rest.applied;
         });
 
-        if (applied) publishWorldChanged(campaignId, map.id);
+        if (applied)
+            publishWorldChanged(campaignId, map.id, {
+                kind: 'log',
+                travelled: body.characterIds,
+            });
 
         return NextResponse.json({ ok: true, applied });
     });
@@ -187,10 +191,10 @@ export function enterHandler(req: Request, campaignId: string) {
             characterIds: body.characterIds,
         });
 
-        await runJourney(campaignId, async () => {
+        const change = await runJourney(campaignId, async () => {
             await payForJourney(access, body);
 
-            await commitTravel({
+            return commitTravel({
                 campaignId,
                 userId: access.userId,
                 dest: child,
@@ -202,7 +206,7 @@ export function enterHandler(req: Request, campaignId: string) {
             });
         });
 
-        publishWorldChanged(campaignId, child.id);
+        publishWorldChanged(campaignId, child.id, change);
 
         return respond(heroes, plan, child.id);
     });
@@ -243,12 +247,12 @@ export function exitHandler(req: Request, campaignId: string) {
             characterIds: body.characterIds,
         });
 
-        await runJourney(campaignId, async () => {
+        const change = await runJourney(campaignId, async () => {
             const positions = await positionsOn(map.id, body.characterIds);
 
             await payForJourney(access, body);
 
-            await commitTravel({
+            return commitTravel({
                 campaignId,
                 userId: access.userId,
                 dest,
@@ -260,7 +264,7 @@ export function exitHandler(req: Request, campaignId: string) {
             });
         });
 
-        publishWorldChanged(campaignId, dest.id);
+        publishWorldChanged(campaignId, dest.id, change);
 
         return respond(heroes, plan, dest.id);
     });

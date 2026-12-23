@@ -12,6 +12,28 @@ import * as apiAuth from '@/lib/utils/api/api-auth';
 vi.mock('@/lib/server/world/world-events', () => ({
     publishWorldChanged: vi.fn(),
 }));
+vi.mock('@/lib/server/content/write', () => {
+    let open = false;
+
+    return {
+        withCampaignRuntimeWrite: async (
+            _campaignId: string,
+            run: (tx: typeof prisma) => unknown
+        ) => {
+            if (open) return run(prisma);
+
+            open = true;
+
+            return prisma
+                .$transaction(run as never)
+                .finally(() => (open = false));
+        },
+    };
+});
+vi.mock('@/lib/server/world/lock', () => ({
+    lockActiveSession: async () => null,
+    lockJourney: async () => ({ map: true, marker: true }),
+}));
 vi.mock('@/lib/utils/api/api-auth', () => ({
     requireDM: vi.fn(),
     requireCampaignAccess: vi.fn(),
@@ -23,7 +45,7 @@ vi.mock('@/lib/supabase/world-map-storage', () => ({
 }));
 vi.mock('@/lib/db', () => ({
     prisma: {
-        $transaction: vi.fn(async (ops: unknown[]) => Promise.all(ops)),
+        $transaction: vi.fn(),
         character: { findMany: vi.fn() },
         campaign: { update: vi.fn(async () => ({ gameMinutes: 0 })) },
         campaignMember: { findMany: vi.fn(async () => []) },
@@ -126,15 +148,12 @@ const routes = {
 
 const route = async <K extends keyof typeof routes>(name: K) => routes[name];
 
-const txOps = () =>
-    vi.mocked(prisma.$transaction).mock.calls[0][0] as unknown as unknown[];
-
 describe('world travel API', () => {
     beforeEach(() => {
         vi.resetAllMocks();
         vi.mocked(prisma.$transaction).mockImplementation((async (
-            ops: unknown[]
-        ) => Promise.all(ops)) as never);
+            run: (tx: typeof prisma) => unknown
+        ) => run(prisma)) as never);
         vi.mocked(prisma.worldPosition.upsert).mockImplementation(
             ((a: unknown) => a) as never
         );
@@ -200,7 +219,8 @@ describe('world travel API', () => {
             expect(res.status).toBe(200);
             expect(publishWorldChanged).toHaveBeenCalledExactlyOnceWith(
                 'c1',
-                'm1'
+                'm1',
+                { kind: 'crossing', travelled: ['h1'] }
             );
             expect((await res.json()).positions).toEqual([
                 {
@@ -326,14 +346,15 @@ describe('world travel API', () => {
         });
 
         it('усе пишеться одним $transaction; збій — 500', async () => {
-            vi.mocked(prisma.$transaction).mockRejectedValue(
+            vi.mocked(prisma.worldTravelLog.create).mockRejectedValue(
                 new Error('log failed')
             );
 
             const res = await (await route('travel')).POST(post(body()), ctx());
 
             expect(res.status).toBe(500);
-            expect(txOps()).toHaveLength(3);
+            expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+            expect(publishWorldChanged).not.toHaveBeenCalled();
         });
     });
 
@@ -380,7 +401,8 @@ describe('world travel API', () => {
             expect(res.status).toBe(200);
             expect(publishWorldChanged).toHaveBeenCalledExactlyOnceWith(
                 'c1',
-                'm2'
+                'm2',
+                { kind: 'crossing', travelled: ['h1'] }
             );
             expect(
                 vi.mocked(prisma.worldPosition.upsert).mock.calls[0][0]?.update
@@ -442,7 +464,8 @@ describe('world travel API', () => {
             expect(res.status).toBe(200);
             expect(publishWorldChanged).toHaveBeenCalledExactlyOnceWith(
                 'c1',
-                'm1'
+                'm1',
+                { kind: 'crossing', travelled: ['h1'] }
             );
             expect(
                 vi.mocked(prisma.worldPosition.upsert).mock.calls[0][0]?.update

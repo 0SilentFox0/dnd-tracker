@@ -19,6 +19,8 @@ import {
     subtreeTargets,
 } from '@/lib/server/world/map-handlers';
 import { toWorldMarker } from '@/lib/server/world/map-store';
+import { treeChange } from '@/lib/server/world/scene';
+import { rowChange } from '@/lib/server/world/world-change';
 import { publishWorldChanged } from '@/lib/server/world/world-events';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { withDM } from '@/lib/utils/api/as-dm';
@@ -88,7 +90,11 @@ export function createWorldMarkerHandler(req: Request, campaignId: string) {
             throw e;
         }
 
-        publishWorldChanged(campaignId, body.mapId);
+        publishWorldChanged(
+            campaignId,
+            body.mapId,
+            rowChange('markers', created.id, null)
+        );
 
         return NextResponse.json(toWorldMarker(created), { status: 201 });
     });
@@ -148,7 +154,11 @@ export function updateWorldMarkerHandler(
             throw e;
         }
 
-        publishWorldChanged(campaignId, owned.mapId);
+        publishWorldChanged(
+            campaignId,
+            owned.mapId,
+            rowChange('markers', markerId, toWorldMarker(owned))
+        );
 
         return NextResponse.json(toWorldMarker(updated));
     });
@@ -163,6 +173,10 @@ export function deleteWorldMarkerHandler(campaignId: string, markerId: string) {
         const remove = () =>
             prisma.worldMarker.delete({ where: { id: markerId } });
 
+        const change = owned.childMap
+            ? await treeChange(campaignId, [owned.childMap.id])
+            : rowChange('markers', markerId, toWorldMarker(owned));
+
         const child = owned.childMap
             ? await subtreeTargets(campaignId, owned.childMap.id)
             : { mapIds: [], markerIds: [] };
@@ -175,7 +189,7 @@ export function deleteWorldMarkerHandler(campaignId: string, markerId: string) {
             mapIds: child.mapIds,
             markerIds: [markerId, ...child.markerIds],
         });
-        publishWorldChanged(campaignId, owned.mapId);
+        publishWorldChanged(campaignId, owned.mapId, change);
 
         return NextResponse.json({ ok: true });
     });

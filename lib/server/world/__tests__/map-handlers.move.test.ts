@@ -39,6 +39,9 @@ vi.mock('@/lib/server/world/map-store', () => ({
     orphanedImagesOfSubtree: vi.fn(),
     readWorldMapDetail: vi.fn(),
 }));
+vi.mock('@/lib/server/world/scene', () => ({
+    treeChange: async () => ({ kind: 'tree' }),
+}));
 vi.mock('@/lib/server/world/world-events', () => ({
     publishWorldChanged: vi.fn(),
 }));

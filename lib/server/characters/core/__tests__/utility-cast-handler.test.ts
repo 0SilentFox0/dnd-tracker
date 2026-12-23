@@ -439,8 +439,11 @@ describe('castUtilityFor', () => {
 
         const travel = { markerId: 'm1' };
 
+        const moved = { kind: 'crossing', travelled: ['c'] };
+
         beforeEach(() => {
             prepareSpellTravel.mockResolvedValue({ ids: ['c'] });
+            commitSpellTravel.mockResolvedValue(moved);
         });
 
         it('a native travel spell is castable and commits after the log', async () => {
@@ -457,7 +460,10 @@ describe('castUtilityFor', () => {
                 'u',
                 tx
             );
-            expect(announceSpellTravel).toHaveBeenCalledWith({ ids: ['c'] });
+            expect(announceSpellTravel).toHaveBeenCalledWith(
+                { ids: ['c'] },
+                moved
+            );
         });
 
         it('a failed arrival rejects inside the cast transaction and writes nothing back', async () => {

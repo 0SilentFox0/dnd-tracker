@@ -172,7 +172,8 @@ describe('world notes API', () => {
             ).POST(json('POST', body({ visibility: 'public' })), ctx());
             expect(publishWorldChanged).toHaveBeenCalledExactlyOnceWith(
                 'c1',
-                'm1'
+                'm1',
+                expect.objectContaining({ kind: 'scene' })
             );
         });
 
@@ -271,7 +272,8 @@ describe('world notes API', () => {
             ).DELETE(json('DELETE'), ctx({ noteId: 'n1' }));
             expect(publishWorldChanged).toHaveBeenCalledExactlyOnceWith(
                 'c1',
-                'm1'
+                'm1',
+                expect.objectContaining({ kind: 'scene' })
             );
         });
 

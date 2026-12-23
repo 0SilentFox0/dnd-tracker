@@ -114,7 +114,10 @@ describe('restHandler', () => {
             characterIds: ['h1'],
             at: { x: 0.3, y: 0.4 },
         });
-        expect(m.publishWorldChanged).toHaveBeenCalledWith('c1', 'm1');
+        expect(m.publishWorldChanged).toHaveBeenCalledWith('c1', 'm1', {
+            kind: 'log',
+            travelled: ['h1'],
+        });
     });
 
     it('нічого не пише, коли відпочинок не застосовано', async () => {

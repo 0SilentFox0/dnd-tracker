@@ -13,6 +13,7 @@ import {
     createLayer,
     isMissingRecord,
     listDmLayers,
+    toLayerInput,
     toWorldLayer,
     WorldLayerError,
 } from '@/lib/server/world/layer-store';
@@ -21,6 +22,7 @@ import {
     ownedMap,
 } from '@/lib/server/world/map-handlers';
 import { worldImageInUse } from '@/lib/server/world/map-store';
+import { layerRemoval, rowChange } from '@/lib/server/world/world-change';
 import { publishWorldChanged } from '@/lib/server/world/world-events';
 import {
     ownedWorldMapPath,
@@ -47,7 +49,10 @@ const ownedLayer = (campaignId: string, layerId: string) =>
         prisma.worldLayer
             .findUnique({
                 where: { id: layerId },
-                include: { map: { select: { campaignId: true } } },
+                include: {
+                    ...withHeroes,
+                    map: { select: { campaignId: true } },
+                },
             })
             .then((l) => l && { ...l, campaignId: l.map.campaignId }),
         campaignId,
@@ -81,7 +86,11 @@ export function layerCreateHandler(
         try {
             const created = await createLayer(mapId, { ...body, mapId });
 
-            publishWorldChanged(campaignId, mapId);
+            publishWorldChanged(
+                campaignId,
+                mapId,
+                rowChange('layers', created.id, null)
+            );
 
             return NextResponse.json(created, { status: 201 });
         } catch (e) {
@@ -130,7 +139,11 @@ export function layerPatchHandler(
         if (body.imageUrl !== undefined && body.imageUrl !== layer.imageUrl)
             removeUnusedImage(campaignId, layer.imageUrl);
 
-        publishWorldChanged(campaignId, layer.mapId);
+        publishWorldChanged(
+            campaignId,
+            layer.mapId,
+            rowChange('layers', layerId, toLayerInput(layer))
+        );
 
         return NextResponse.json(toWorldLayer(updated));
     });
@@ -171,7 +184,11 @@ export function layerHeroesHandler(
             });
         });
 
-        publishWorldChanged(campaignId, layer.mapId);
+        publishWorldChanged(
+            campaignId,
+            layer.mapId,
+            rowChange('layers', layerId, toLayerInput(layer))
+        );
 
         return NextResponse.json(toWorldLayer(updated));
     });
@@ -237,7 +254,14 @@ export function layerDeleteHandler(
                 markerIds: markers.map((m) => m.id),
             });
 
-        publishWorldChanged(campaignId, layer.mapId);
+        publishWorldChanged(
+            campaignId,
+            layer.mapId,
+            layerRemoval(
+                toLayerInput(layer),
+                markers.map((m) => m.id)
+            )
+        );
 
         return NextResponse.json({ ok: true });
     });

@@ -7,6 +7,7 @@ import { ContentError } from '@/lib/server/content/errors';
 import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
 import { lockActiveSession, lockJourney } from '@/lib/server/world/lock';
 import { listWorldMaps } from '@/lib/server/world/map-store';
+import { journeyChange, type WorldChange } from '@/lib/server/world/world-change';
 import {
     dedupePoint,
     type HeroPos,
@@ -113,7 +114,7 @@ type JourneyArgs = {
     kind: TravelKind;
 };
 
-async function writeTravel(tx: Tx, args: JourneyArgs): Promise<void> {
+async function writeTravel(tx: Tx, args: JourneyArgs): Promise<WorldChange> {
     const { campaignId, dest, plan } = args;
 
     const characterIds = plan.moves.map((m) => m.characterId);
@@ -128,7 +129,7 @@ async function writeTravel(tx: Tx, args: JourneyArgs): Promise<void> {
 
     const existing = await tx.worldReveal.findMany({
         where: { mapId: dest.id, characterId: { in: characterIds } },
-        select: { characterId: true, shape: true },
+        select: { id: true, characterId: true, shape: true },
     });
 
     const shapesOf = (characterId: string) =>
@@ -183,6 +184,13 @@ async function writeTravel(tx: Tx, args: JourneyArgs): Promise<void> {
             sessionId: await lockActiveSession(tx, campaignId),
         },
     });
+
+    return journeyChange({
+        mapId: dest.id,
+        travelled: characterIds,
+        from: args.positions,
+        known: new Set(existing.map((r) => r.id)),
+    });
 }
 
 const JOURNEY_LOCK = { lock: 'no-key-update' } as const;
@@ -193,8 +201,11 @@ export const runJourney = <T>(
     run: (tx: Tx) => Promise<T>
 ): Promise<T> => withCampaignRuntimeWrite(campaignId, run, JOURNEY_LOCK);
 
-/** `tx` is for a caller that holds its own transaction outside `runJourney`. */
-export const commitTravel = (args: JourneyArgs, tx?: Tx): Promise<void> =>
+/** Returns what to announce. `tx` is for a caller that holds its own transaction outside `runJourney`. */
+export const commitTravel = (
+    args: JourneyArgs,
+    tx?: Tx
+): Promise<WorldChange> =>
     tx
         ? writeTravel(tx, args)
         : runJourney(args.campaignId, (own) => writeTravel(own, args));

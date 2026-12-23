@@ -233,7 +233,9 @@ describe('sessions', () => {
 
         expect(res.status).toBe(200);
         expect(m.del).toHaveBeenCalledWith({ where: { id: 's1' } });
-        expect(m.publish).toHaveBeenCalledWith('c1', null);
+        expect(m.publish).toHaveBeenCalledWith('c1', null, {
+            kind: 'session',
+        });
     });
 
     it('rejects a session of another campaign and an unknown one', async () => {

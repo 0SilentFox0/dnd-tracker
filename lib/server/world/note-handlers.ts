@@ -9,9 +9,14 @@ import {
 import { listLayerInputs } from '@/lib/server/world/layer-store';
 import { ownedMarker } from '@/lib/server/world/map-handlers';
 import { readWorldMapDetail } from '@/lib/server/world/map-store';
-import { noteInclude as include, toNote } from '@/lib/server/world/note-store';
+import {
+    noteInclude as include,
+    toNote,
+    toNoteRow,
+} from '@/lib/server/world/note-store';
 import { activePlayerHeroes } from '@/lib/server/world/travel-store';
 import { readViewerScope } from '@/lib/server/world/view-handlers';
+import { rowChange } from '@/lib/server/world/world-change';
 import { publishWorldChanged } from '@/lib/server/world/world-events';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { withAccess } from '@/lib/utils/api/as-dm';
@@ -94,7 +99,11 @@ export function createNoteHandler(req: Request, campaignId: string) {
         });
 
         if (created.visibility === 'public')
-            publishWorldChanged(campaignId, marker.mapId);
+            publishWorldChanged(
+                campaignId,
+                marker.mapId,
+                rowChange('notes', created.id, null)
+            );
 
         return NextResponse.json(toNote(created, access.userId), {
             status: 201,
@@ -146,7 +155,11 @@ export function updateNoteHandler(
         });
 
         if (note.visibility === 'public' || updated.visibility === 'public')
-            publishWorldChanged(campaignId, note.marker.mapId);
+            publishWorldChanged(
+                campaignId,
+                note.marker.mapId,
+                rowChange('notes', noteId, toNoteRow(note))
+            );
 
         return NextResponse.json(toNote(updated, access.userId));
     });
@@ -168,7 +181,11 @@ export function deleteNoteHandler(campaignId: string, noteId: string) {
         await prisma.worldNote.delete({ where: { id: noteId } });
 
         if (note.visibility === 'public')
-            publishWorldChanged(campaignId, note.marker.mapId);
+            publishWorldChanged(
+                campaignId,
+                note.marker.mapId,
+                rowChange('notes', noteId, toNoteRow(note))
+            );
 
         return NextResponse.json({ ok: true });
     });

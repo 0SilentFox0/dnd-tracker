@@ -3,12 +3,13 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 
 const m = vi.hoisted(() => ({
     userId: '',
-    trigger: vi.fn(async () => undefined),
+    afters: [] as unknown[],
+    trigger: vi.fn(async (..._args: unknown[]) => undefined),
 }));
 
 vi.mock('next/server', async (orig) => ({
     ...(await orig<object>()),
-    after: (cb: () => unknown) => void cb(),
+    after: (cb: () => unknown) => m.afters.push(cb()),
 }));
 vi.mock('@/lib/auth', () => ({ getSessionUserId: async () => m.userId }));
 vi.mock('@/lib/pusher/server', () => ({
@@ -117,7 +118,19 @@ describe.skipIf(!isLocalDevDatabaseEnv())('a travel spell', () => {
             [0.5, 0.5],
         ]);
         expect(after).toMatchObject({ log: 1, characterLog: 1 });
-        expect(m.trigger).toHaveBeenCalled();
+
+        await Promise.all(m.afters);
+
+        expect(
+            m.trigger.mock.calls.filter(([, name]) => name === 'world-changed')
+        ).toContainEqual([
+            `private-notify-${W.ann}`,
+            'world-changed',
+            expect.objectContaining({
+                view: { mapId: W.root, patch: expect.any(Object) },
+                journal: true,
+            }),
+        ]);
     });
 
     it.each([

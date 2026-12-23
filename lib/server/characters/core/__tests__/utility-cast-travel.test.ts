@@ -204,10 +204,12 @@ describe('commitSpellTravel', () => {
     it('is announced only after the surrounding write has committed', async () => {
         const effects: (() => void | Promise<void>)[] = [];
 
+        const moved = { kind: 'crossing' as const, travelled: ['c'] };
+
         await runContentWriteContext(
             'camp',
             {},
-            async () => announceSpellTravel(prepared),
+            async () => announceSpellTravel(prepared, moved),
             effects
         );
 
@@ -215,6 +217,6 @@ describe('commitSpellTravel', () => {
 
         await runContentEffects(effects);
 
-        expect(publishWorldChanged).toHaveBeenCalledWith('camp', 'map2');
+        expect(publishWorldChanged).toHaveBeenCalledWith('camp', 'map2', moved);
     });
 });

@@ -14,6 +14,7 @@ const captured = vi.hoisted(() => ({
     callbacks: {} as { onSubscribed?: () => void },
 }));
 
+vi.mock('@/lib/hooks/auth', () => ({ useSessionUser: () => ({ id: 'u1' }) }));
 vi.mock('@/lib/hooks/common', async (orig) => ({
     ...(await orig<typeof import('@/lib/hooks/common')>()),
     usePusherChannel: (
