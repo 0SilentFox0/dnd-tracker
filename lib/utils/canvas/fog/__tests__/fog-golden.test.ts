@@ -128,9 +128,11 @@ describe('fog: golden calls', () => {
         step('stopped', () => {
             stop();
             move(300, 300);
+            canvas.width = 7;
             window.dispatchEvent(new Event('resize'));
             frame(2);
         });
+        expect(canvas.width).toBe(7);
 
         expect(steps).toMatchSnapshot();
         expect(observers).toHaveLength(0);

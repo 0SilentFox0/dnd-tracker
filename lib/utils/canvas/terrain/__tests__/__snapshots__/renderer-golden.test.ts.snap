@@ -76,6 +76,10 @@ exports[`terrain renderer: golden calls > battle, ink 1`] = `
 
 exports[`terrain renderer: golden calls > location, painted village 1`] = `
 {
+  "another river": {
+    "calls": 48,
+    "digest": "746be5e6e160e748",
+  },
   "create": {
     "calls": 101,
     "digest": "c8c3cbdcf74ab9c0",
@@ -140,6 +144,10 @@ exports[`terrain renderer: golden calls > location, painted village 1`] = `
     "calls": 0,
     "digest": "a4f534acb2c79bb1",
   },
+  "with it again": {
+    "calls": 48,
+    "digest": "a2d25930eed6c470",
+  },
   "without a settlement": {
     "calls": 27,
     "digest": "0e67238cc515fa34",
@@ -153,6 +161,10 @@ exports[`terrain renderer: golden calls > location, painted village 1`] = `
 
 exports[`terrain renderer: golden calls > location, parchment town 1`] = `
 {
+  "another river": {
+    "calls": 27,
+    "digest": "9fe94d50e14d65ea",
+  },
   "create": {
     "calls": 101,
     "digest": "c8c3cbdcf74ab9c0",
@@ -217,6 +229,10 @@ exports[`terrain renderer: golden calls > location, parchment town 1`] = `
     "calls": 0,
     "digest": "a4f534acb2c79bb1",
   },
+  "with it again": {
+    "calls": 48,
+    "digest": "a5c7a72bf8e71dc1",
+  },
   "without a settlement": {
     "calls": 27,
     "digest": "4857151fda01975e",
@@ -230,6 +246,10 @@ exports[`terrain renderer: golden calls > location, parchment town 1`] = `
 
 exports[`terrain renderer: golden calls > location, schematic city by the sea 1`] = `
 {
+  "another river": {
+    "calls": 48,
+    "digest": "ce176acbcb0ef36f",
+  },
   "create": {
     "calls": 101,
     "digest": "c8c3cbdcf74ab9c0",
@@ -294,6 +314,10 @@ exports[`terrain renderer: golden calls > location, schematic city by the sea 1`
     "calls": 0,
     "digest": "a4f534acb2c79bb1",
   },
+  "with it again": {
+    "calls": 48,
+    "digest": "aac0e0529350748d",
+  },
   "without a settlement": {
     "calls": 27,
     "digest": "3e79569c9bebe755",
@@ -313,7 +337,7 @@ exports[`terrain renderer: golden calls > world, bright 1`] = `
   },
   "dispose": {
     "calls": 58,
-    "digest": "83c1e9648a102c00",
+    "digest": "073ee929080ab9bc",
   },
   "draw before a scene": {
     "calls": 1,
@@ -346,6 +370,10 @@ exports[`terrain renderer: golden calls > world, bright 1`] = `
   "new stamps": {
     "calls": 177,
     "digest": "abdd7b7edcbb0cc1",
+  },
+  "one corner of masks of another size": {
+    "calls": 1020,
+    "digest": "330762c171fbff3b",
   },
   "other style": {
     "calls": 958,
@@ -402,7 +430,7 @@ exports[`terrain renderer: golden calls > world, painted 1`] = `
   },
   "dispose": {
     "calls": 58,
-    "digest": "83c1e9648a102c00",
+    "digest": "073ee929080ab9bc",
   },
   "draw before a scene": {
     "calls": 1,
@@ -435,6 +463,10 @@ exports[`terrain renderer: golden calls > world, painted 1`] = `
   "new stamps": {
     "calls": 177,
     "digest": "3e131c258571ed5c",
+  },
+  "one corner of masks of another size": {
+    "calls": 1020,
+    "digest": "c02ae86e52cba780",
   },
   "other style": {
     "calls": 982,
@@ -491,7 +523,7 @@ exports[`terrain renderer: golden calls > world, parchment 1`] = `
   },
   "dispose": {
     "calls": 52,
-    "digest": "0239afb0120e2563",
+    "digest": "b35913402719c631",
   },
   "draw before a scene": {
     "calls": 1,
@@ -524,6 +556,10 @@ exports[`terrain renderer: golden calls > world, parchment 1`] = `
   "new stamps": {
     "calls": 136,
     "digest": "7878929b979d2586",
+  },
+  "one corner of masks of another size": {
+    "calls": 1061,
+    "digest": "922c3d11e5fb5afd",
   },
   "other style": {
     "calls": 1013,
@@ -580,7 +616,7 @@ exports[`terrain renderer: golden calls > world, schematic, scale 4 1`] = `
   },
   "dispose": {
     "calls": 52,
-    "digest": "0239afb0120e2563",
+    "digest": "b35913402719c631",
   },
   "draw before a scene": {
     "calls": 1,
@@ -613,6 +649,10 @@ exports[`terrain renderer: golden calls > world, schematic, scale 4 1`] = `
   "new stamps": {
     "calls": 151,
     "digest": "c0c4b2a653980623",
+  },
+  "one corner of masks of another size": {
+    "calls": 1042,
+    "digest": "5a142fe8ac47cd98",
   },
   "other style": {
     "calls": 970,

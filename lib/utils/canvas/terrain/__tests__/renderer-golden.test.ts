@@ -162,6 +162,15 @@ describe('terrain renderer: golden calls', () => {
             step('pixels', (r) => r.readPixels(150, 101));
             step('ground', (r) => void (steps.groundPoint = { calls: 0, digest: digestOf(r.groundPoint({ x: 120, y: 90 })) }));
             expect(renderer.animated).toBe(true);
+            step('one corner of masks of another size', (r) => {
+                const w = masks.w >> 1;
+
+                const h = masks.h >> 1;
+
+                r.uploadMasks({ w, h, data: masks.data.map((d) => d.slice(0, w * h * 4)) }, { x0: 0, y0: 0, x1: 4, y1: 4 });
+                r.settle();
+                r.draw(view, 10);
+            });
             dispose();
 
             expect(steps).toMatchSnapshot();
@@ -258,6 +267,14 @@ describe('terrain renderer: golden calls', () => {
             step('without a settlement', (r) => {
                 r.setScene({ ...scene, settlement: undefined }, new Map());
                 r.draw(near, 11);
+            });
+            step('with it again', (r) => {
+                r.setScene(scene, new Map());
+                r.draw(view, 12);
+            });
+            step('another river', (r) => {
+                r.setScene({ ...scene, settlement: { ...settlement, river: null } }, new Map());
+                r.draw(view, 13);
             });
             dispose();
 
