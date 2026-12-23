@@ -6,11 +6,12 @@ interface QuizStepperProps {
     steps: { id: string; label: string; done: boolean }[];
     currentId: string;
     onSelect(id: string): void;
+    labels?: { nav: string; done: string };
 }
 
-export function QuizStepper({ steps, currentId, onSelect }: QuizStepperProps) {
+export function QuizStepper({ steps, currentId, onSelect, labels }: QuizStepperProps) {
     return (
-        <nav className="quiz-stepper">
+        <nav className="quiz-stepper" aria-label={labels?.nav}>
             {steps.map((step, i) => (
                 <HudButton
                     key={step.id}
@@ -31,6 +32,9 @@ export function QuizStepper({ steps, currentId, onSelect }: QuizStepperProps) {
                         )}
                     </span>
                     <span className="quiz-step-label hud-sc">{step.label}</span>
+                    {step.done && labels && (
+                        <span className="sr-only">{labels.done}</span>
+                    )}
                 </HudButton>
             ))}
         </nav>

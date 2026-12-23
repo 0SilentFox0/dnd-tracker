@@ -5,15 +5,16 @@ import { useTranslations } from 'next-intl';
 
 import { QuizScreenDots } from '@/components/quiz/QuizScreenDots';
 import { Button } from '@/components/ui/button';
-import type { useCharacterQuiz } from '@/lib/hooks/characters';
+import type { CharacterQuizView } from '@/lib/hooks/characters';
 import type { CharacterFormData } from '@/types/characters';
 
 interface QuizFooterProps {
     campaignId: string;
-    quiz: ReturnType<typeof useCharacterQuiz<CharacterFormData>>;
+    quiz: CharacterQuizView<CharacterFormData>;
     revealed: boolean;
     error?: string | null;
     isLoading: boolean;
+    disabled?: boolean;
 }
 
 export function QuizFooter({
@@ -22,6 +23,7 @@ export function QuizFooter({
     revealed,
     error,
     isLoading,
+    disabled,
 }: QuizFooterProps) {
     const t = useTranslations('characterQuiz');
 
@@ -94,7 +96,7 @@ export function QuizFooter({
                             {t('continue')}
                         </Button>
                     )}
-                    <Button type="submit" disabled={isLoading}>
+                    <Button type="submit" disabled={isLoading || disabled}>
                         {isLoading
                             ? tc('actions.creating')
                             : t('create')}

@@ -1,7 +1,7 @@
 'use client';
 
 import type { KeyboardEvent } from 'react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Check, Plus } from 'lucide-react';
 
 import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
@@ -22,6 +22,7 @@ interface TileQuestionProps {
     moreLabel?: string;
     onMore?: () => void;
     emptyLabel: string;
+    label?: string;
     pageSize?: number;
 }
 
@@ -41,11 +42,21 @@ export function TileQuestion({
     moreLabel,
     onMore,
     emptyLabel,
+    label,
     pageSize = DEFAULT_PAGE_SIZE,
 }: TileQuestionProps) {
     const refs = useRef<(HTMLButtonElement | null)[]>([]);
 
     const [page, setPage] = useState(0);
+
+    const pendingFocus = useRef<number | null>(null);
+
+    useEffect(() => {
+        if (pendingFocus.current === null) return;
+
+        refs.current[pendingFocus.current]?.focus();
+        pendingFocus.current = null;
+    }, [page]);
 
     if (tiles.length === 0) return <p className="quiz-empty">{emptyLabel}</p>;
 
@@ -82,12 +93,19 @@ export function TileQuestion({
         const next = (start + i + step + tiles.length) % tiles.length;
 
         onPick(tiles[next].id);
-        setPage(Math.floor(next / perPage));
-        refs.current[next - start]?.focus();
+
+        const nextPage = Math.floor(next / perPage);
+
+        pendingFocus.current = next - nextPage * perPage;
+
+        if (nextPage === current) {
+            refs.current[pendingFocus.current]?.focus();
+            pendingFocus.current = null;
+        } else setPage(nextPage);
     };
 
     return (
-        <div role="radiogroup" className="quiz-tiles">
+        <div role="radiogroup" aria-label={label} className="quiz-tiles">
             {visible.map((tile, i) => {
                 const checked = tile.id === value;
 

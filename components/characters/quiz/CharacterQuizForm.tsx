@@ -36,7 +36,6 @@ import { systemUiOf } from '@/components/systems';
 import { Input } from '@/components/ui/input';
 import { SelectField } from '@/components/ui/select-field';
 import type { CharacterTypeValue } from '@/lib/constants/characters';
-import { useBackgrounds } from '@/lib/hooks/backgrounds';
 import { useCampaignMembers } from '@/lib/hooks/campaigns';
 import type { ChoiceRefsView } from '@/lib/hooks/characters';
 import {
@@ -57,7 +56,6 @@ import type { Locale } from '@/lib/i18n/config';
 import { formChoicesState } from '@/lib/utils/characters/choices/picks';
 import { createRng, generateName } from '@/lib/utils/characters/generate';
 import { buildDefaultQuiz } from '@/lib/utils/characters/quiz/default-quiz';
-import { pickBackground } from '@/lib/utils/characters/quiz/pick-background';
 import { buildHeroPreview } from '@/lib/utils/characters/quiz/preview';
 import { visibleQuestions } from '@/lib/utils/characters/quiz/steps';
 import { clamp } from '@/lib/utils/common/clamp';
@@ -82,11 +80,9 @@ export function CharacterQuizForm({
 
     const locale = useLocale() as Locale;
 
-    const { members } = useCampaignMembers(id);
+    const { members, isLoading: membersLoading } = useCampaignMembers(id);
 
     const { data: races = [] } = useRaces(id);
-
-    const { data: backgrounds = [] } = useBackgrounds(id);
 
     const classMode = useClassMode(id);
 
@@ -94,12 +90,7 @@ export function CharacterQuizForm({
 
     const Ui = systemUiOf(current.key, current.modules);
 
-    const classless =
-        classMode.enabled &&
-        !classMode.pending &&
-        classMode.classes.length === 0;
-
-    const hasClasses = statColumnsOf(system).has('classes') && !classless;
+    const hasClasses = statColumnsOf(system).has('classes');
 
     const { options: archetypeOptions } = useArchetypeOptions();
 
@@ -165,6 +156,28 @@ export function CharacterQuizForm({
         setSkillLevel: skills.handlers.setSkillLevel,
     });
 
+    const backgroundId = formData.choices?.backgroundId ?? '';
+
+    const backgroundName = backgroundId
+        ? refs.backgroundsById?.[backgroundId]?.name
+        : '';
+
+    useEffect(() => {
+        if (!classMode.enabled || backgroundName === undefined) return;
+
+        setFormData((prev) =>
+            prev.basicInfo.background === backgroundName
+                ? prev
+                : {
+                      ...prev,
+                      basicInfo: {
+                          ...prev.basicInfo,
+                          background: backgroundName,
+                      },
+                  }
+        );
+    }, [classMode.enabled, backgroundName, setFormData]);
+
     useEffect(() => {
         refsRef.current = refs;
         openSpellsRef.current = openSpells;
@@ -181,14 +194,23 @@ export function CharacterQuizForm({
             buildDefaultQuiz({
                 lineage: system.lineage,
                 classes: hasClasses,
-                archetype: statColumnsOf(system).has('archetype'),
+                archetype:
+                    statColumnsOf(system).has('archetype') && !classMode.enabled,
                 alignments: !!system.identity.alignments,
                 combat: !!Ui,
                 skills: showSkills,
                 choices: raceHasChoices || heroClassMode,
                 dmDetails: false,
             }),
-        [system, hasClasses, Ui, showSkills, raceHasChoices, heroClassMode]
+        [
+            system,
+            hasClasses,
+            classMode.enabled,
+            Ui,
+            showSkills,
+            raceHasChoices,
+            heroClassMode,
+        ]
     );
 
     const quiz = useCharacterQuiz({
@@ -214,6 +236,9 @@ export function CharacterQuizForm({
     );
 
     const preview = buildHeroPreview(formData, { classNames });
+
+    const detailsClassMode =
+        classMode.enabled && Ui && !Ui.hideProgression ? classMode : undefined;
 
     const setClasses = useClassEntriesField(basicInfo, classMode.byId);
 
@@ -304,6 +329,7 @@ export function CharacterQuizForm({
                         basicInfo.set('race', name);
                         basicInfo.set('subrace', '');
                     }}
+                    label={t('q.race.title')}
                     emptyLabel={t('missing.race')}
                     moreLabel={t('more')}
                 />
@@ -330,6 +356,7 @@ export function CharacterQuizForm({
                             { classId, level: basicInfo.data.level || 1 },
                         ])
                     }
+                    label={t('q.class.title')}
                     emptyLabel={t('missing.class')}
                     moreLabel={t('more')}
                 />
@@ -359,22 +386,6 @@ export function CharacterQuizForm({
                 allowNone
             />
         ),
-        background: () => (
-            <SelectQuestion
-                options={backgrounds.map((b) => ({ id: b.id, label: b.name }))}
-                value={formData.choices?.backgroundId ?? ''}
-                onChange={(backgroundId) => {
-                    const picked = backgrounds.find(
-                        (b) => b.id === backgroundId
-                    );
-
-                    setFormData((prev) =>
-                        pickBackground(prev, backgroundId, picked)
-                    );
-                }}
-                placeholder={t('q.background.title')}
-            />
-        ),
         details: () => (
             <CharacterBasicInfo
                 basicInfo={basicInfo}
@@ -383,16 +394,18 @@ export function CharacterQuizForm({
                 hide={{
                     name: true,
                     lineage: true,
-                    class: true,
+                    class: !hasClasses,
+                    className: true,
                     archetype: true,
                     alignment: true,
                     progression: !!Ui?.hideProgression,
                 }}
+                classMode={detailsClassMode}
             />
         ),
         combatScores: () => combatPart('first'),
         combatFields: () => combatPart('second'),
-        scores: () => (
+        personalAbility: () => (
             <CharacterAbilitiesSection campaignId={id} abilities={abilities} />
         ),
         saves: () => (
@@ -444,6 +457,18 @@ export function CharacterQuizForm({
                     preview={
                         <HeroPreviewCard
                             preview={preview}
+                            facts={[
+                                system.lineage && preview.race,
+                                hasClasses && preview.className,
+                                !hasClasses &&
+                                    (archetypeOptions.find(
+                                        (o) =>
+                                            o.value ===
+                                            basicInfo.data.archetype
+                                    )?.label ??
+                                        basicInfo.data.archetype),
+                                classMode.enabled && preview.background,
+                            ].filter((f): f is string => f !== false && f !== undefined)}
                             portrait={basicInfo.data.avatar || undefined}
                             placeholders={{
                                 name: t('q.name.title'),
@@ -461,6 +486,7 @@ export function CharacterQuizForm({
                             revealed={revealed}
                             error={error}
                             isLoading={isLoading}
+                            disabled={membersLoading}
                         />
                     }
                 >

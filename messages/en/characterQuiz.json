@@ -3,7 +3,8 @@
   "subtitle": "A few steps and the hero is ready",
   "mode": {
     "quick": "Quick",
-    "advanced": "Detailed"
+    "advanced": "Detailed",
+    "label": "Mode"
   },
   "step": {
     "basics": "Basics",
@@ -32,10 +33,6 @@
       "title": "What is their alignment?",
       "hint": "Optional"
     },
-    "background": {
-      "title": "What is their background?",
-      "hint": "Grants skills and equipment"
-    },
     "details": {
       "title": "Hero details",
       "hint": "Appearance, personality, story"
@@ -52,7 +49,7 @@
       "title": "Combat and details",
       "hint": "Armor class, initiative, speed"
     },
-    "scores": {
+    "personalAbility": {
       "title": "Personal ability",
       "hint": "Pick the hero's personal ability"
     },
@@ -79,17 +76,18 @@
   "back": "Back",
   "continue": "Continue",
   "create": "Create hero",
-  "quickHint": "Quick mode hides optional fields; you can add them later",
   "missing": {
     "race": "Choose an origin",
     "class": "Choose a class",
     "name": "Enter a name",
-    "scores": "Assign ability scores",
-    "controller": "Choose a player",
-    "archetype": "Choose a hero type"
+    "controller": "Choose a player"
   },
   "preview": {
     "empty": "Your hero will appear here",
     "edit": "Edit"
+  },
+  "stepper": {
+    "label": "Steps",
+    "done": "done"
   }
 }

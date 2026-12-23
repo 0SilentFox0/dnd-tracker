@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useId } from 'react';
 
 interface QuizQuestionProps {
     index: number;
@@ -15,6 +15,8 @@ export function QuizQuestion({
     invalid,
     children,
 }: QuizQuestionProps) {
+    const headingId = useId();
+
     return (
         <section className="quiz-q" data-invalid={invalid ? 'true' : undefined}>
             <div className="quiz-q-head">
@@ -22,7 +24,7 @@ export function QuizQuestion({
                     {index}
                 </span>
                 <div className="min-w-0">
-                    <h3 className="hud-sc text-lg text-hud-ink">{title}</h3>
+                    <h3 id={headingId} className="hud-sc text-lg text-hud-ink">{title}</h3>
                     {hint && (
                         <p className="quiz-q-hint text-sm text-hud-muted">
                             {hint}
@@ -30,7 +32,7 @@ export function QuizQuestion({
                     )}
                 </div>
             </div>
-            <div className="quiz-q-body">{children}</div>
+            <div className="quiz-q-body" role="group" aria-labelledby={headingId}>{children}</div>
         </section>
     );
 }

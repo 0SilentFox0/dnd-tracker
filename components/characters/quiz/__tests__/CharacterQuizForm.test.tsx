@@ -45,7 +45,34 @@ vi.mock('@/components/character-profile/sheet/PortraitDialog', () => ({
 }));
 
 vi.mock('@/components/characters/basic/CharacterBasicInfo', () => ({
-    CharacterBasicInfo: () => <div>basic-info</div>,
+    CharacterBasicInfo: ({
+        basicInfo,
+        classMode,
+    }: {
+        basicInfo: {
+            set: (k: string, v: unknown) => void;
+            data: { classes?: { classId: string }[] };
+        };
+        classMode?: unknown;
+    }) =>
+        classMode ? (
+            <button
+                type="button"
+                onClick={() =>
+                    basicInfo.set('classes', [
+                        {
+                            ...basicInfo.data.classes?.[0],
+                            level: 3,
+                            subclass: 'Champion',
+                        },
+                    ])
+                }
+            >
+                set-level-3
+            </button>
+        ) : (
+            <div>basic-info</div>
+        ),
 }));
 
 vi.mock('@/components/characters/skills/CharacterSkillsSection', () => ({
@@ -88,8 +115,6 @@ vi.mock('@/components/systems', () => ({
               }
             : undefined,
 }));
-
-vi.mock('@/lib/hooks/backgrounds', () => ({ useBackgrounds: () => ({ data: [] }) }));
 
 vi.mock('@/lib/hooks/campaigns', () => ({
     useCampaignMembers: () => ({ members: [], isLoading: false }),
@@ -273,26 +298,57 @@ describe('CharacterQuizForm', () => {
         expect(steps.join()).not.toMatch(/combat|choices/);
     });
 
-    it('homm-like: classes enabled but empty, archetype replaces class and is required', async () => {
+    it('blocks create with a reason when classes are enabled but the catalog is empty', () => {
         state.classesEnabled = true;
         state.classes = [];
-        state.columns = new Set(['classes', 'archetype']);
         renderForm();
         typeName();
         pick(/Elf/);
         next();
 
-        expect(screen.queryByText('characterQuiz.q.class.title')).toBeNull();
-        expect(screen.queryByText('characterQuiz.missing.class')).toBeNull();
-        expect(
-            screen.getAllByText('characterQuiz.q.archetype.title').length
-        ).toBeGreaterThan(0);
+        expect(screen.getByText('characterQuiz.missing.class')).toBeTruthy();
 
         create();
         expect(state.mutate).not.toHaveBeenCalled();
         expect(screen.getByRole('alert').textContent).toContain(
-            'characterQuiz.missing.archetype'
+            'characterQuiz.missing.class'
         );
+    });
+
+    it('keeps the level and subclass set in Details in class mode', async () => {
+        renderForm();
+        fireEvent.click(
+            screen.getByRole('radio', { name: 'characterQuiz.mode.advanced' })
+        );
+        typeName();
+        pick(/Elf/);
+        next();
+        pick(/Fighter/);
+        next();
+        fireEvent.click(screen.getByRole('button', { name: 'set-level-3' }));
+        create();
+
+        await waitFor(() => expect(state.mutate).toHaveBeenCalledTimes(1));
+
+        const [entry] = state.mutate.mock.calls[0][0].basicInfo.classes;
+
+        expect(entry).toMatchObject({
+            classId: 'fighter',
+            level: 3,
+            subclass: 'Champion',
+        });
+    });
+
+    it('lets quick mode set the core scores', () => {
+        renderForm();
+        fireEvent.click(
+            screen.getByRole('button', { name: /characterQuiz\.step\.combat/ })
+        );
+        fireEvent.click(screen.getByRole('button', { name: 'set-str' }));
+
+        expect(
+            within(screen.getAllByTestId('quiz-score')[0]).getByText('18')
+        ).toBeTruthy();
     });
 
     it('shows the reason in the footer when create is blocked', () => {

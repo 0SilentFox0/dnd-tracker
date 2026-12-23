@@ -29,6 +29,8 @@ const modeStore = createKeyedStorage<QuizMode>((key) =>
     })
 );
 
+export type CharacterQuizView<V> = ReturnType<typeof useCharacterQuiz<V>>;
+
 export function useCharacterQuiz<V>({
     def,
     values,

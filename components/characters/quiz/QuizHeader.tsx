@@ -3,14 +3,14 @@
 import { useTranslations } from 'next-intl';
 
 import { HudSegmented } from '@/components/hud';
-import type { useCharacterQuiz } from '@/lib/hooks/characters';
+import type { CharacterQuizView } from '@/lib/hooks/characters';
 import type { CharacterFormData } from '@/types/characters';
 import type { QuizMode } from '@/types/quiz';
 
 export function QuizHeader({
     quiz,
 }: {
-    quiz: ReturnType<typeof useCharacterQuiz<CharacterFormData>>;
+    quiz: CharacterQuizView<CharacterFormData>;
 }) {
     const t = useTranslations('characterQuiz');
 
@@ -26,7 +26,7 @@ export function QuizHeader({
             </div>
             <HudSegmented
                 id="quiz-mode"
-                label={t('title')}
+                label={t('mode.label')}
                 value={quiz.mode}
                 onValueChange={(v) =>
                     quiz.setMode(v as QuizMode)

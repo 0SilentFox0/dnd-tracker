@@ -3,13 +3,13 @@
 import { useTranslations } from 'next-intl';
 
 import { QuizStepper } from '@/components/quiz/QuizStepper';
-import type { useCharacterQuiz } from '@/lib/hooks/characters';
+import type { CharacterQuizView } from '@/lib/hooks/characters';
 import type { CharacterFormData } from '@/types/characters';
 
 export function QuizStepperBar({
     quiz,
 }: {
-    quiz: ReturnType<typeof useCharacterQuiz<CharacterFormData>>;
+    quiz: CharacterQuizView<CharacterFormData>;
 }) {
     const t = useTranslations('characterQuiz');
 
@@ -24,6 +24,7 @@ export function QuizStepperBar({
             }))}
             currentId={quiz.step.id}
             onSelect={quiz.goTo}
+            labels={{ nav: t('stepper.label'), done: t('stepper.done') }}
         />
     );
 }

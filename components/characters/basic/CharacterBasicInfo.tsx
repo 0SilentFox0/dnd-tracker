@@ -34,6 +34,7 @@ interface CharacterBasicInfoProps {
         progression?: boolean;
         lineage?: boolean;
         class?: boolean;
+        className?: boolean;
         alignment?: boolean;
         archetype?: boolean;
     };
@@ -58,6 +59,7 @@ export function CharacterBasicInfo({
         progression: hideProgression = false,
         lineage: hideLineage = false,
         class: hideClass = false,
+        className: hideClassName = false,
         alignment: hideAlignment = false,
         archetype: hideArchetype = false,
     } = hide;
@@ -249,20 +251,22 @@ export function CharacterBasicInfo({
                                     )}
                                     {!hideClass && (
                                         <>
+                                            {!hideClassName && (
                                             <LabeledInput
-                                                id="class"
-                                                label={t('class')}
-                                                value={className}
-                                                onChange={(e) =>
-                                                    set('class', e.target.value)
-                                                }
-                                                required
-                                                placeholder={t(
-                                                    'classPlaceholder'
-                                                )}
-                                                containerClassName="w-full min-w-0"
-                                                className="w-full"
-                                            />
+                                                    id="class"
+                                                    label={t('class')}
+                                                    value={className}
+                                                    onChange={(e) =>
+                                                        set('class', e.target.value)
+                                                    }
+                                                    required
+                                                    placeholder={t(
+                                                        'classPlaceholder'
+                                                    )}
+                                                    containerClassName="w-full min-w-0"
+                                                    className="w-full"
+                                                />
+                                            )}
                                             <LabeledInput
                                                 id="subclass"
                                                 label={t('subclass')}

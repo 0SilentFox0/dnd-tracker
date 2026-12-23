@@ -11,7 +11,8 @@ interface HeroPreviewCardProps {
     portrait?: string;
     placeholders: { name: string; empty: string; edit?: string };
     onEdit?: () => void;
-    abilityLabel?: (key: AbilityKey) => string;
+    facts: string[];
+    abilityLabel: (key: AbilityKey) => string;
 }
 
 export function HeroPreviewCard({
@@ -19,10 +20,9 @@ export function HeroPreviewCard({
     portrait,
     placeholders,
     onEdit,
+    facts,
     abilityLabel,
 }: HeroPreviewCardProps) {
-    const facts = [preview.race, preview.className, preview.background];
-
     return (
         <div className="quiz-frame quiz-preview">
             <div className="quiz-preview-portrait">
@@ -58,7 +58,7 @@ export function HeroPreviewCard({
                         data-testid="quiz-score"
                     >
                         <span className="quiz-score-key hud-sc">
-                            {abilityLabel?.(s.key) ?? s.key.slice(0, 3).toUpperCase()}
+                            {abilityLabel(s.key)}
                         </span>
                         <span className="quiz-score-value">{s.value}</span>
                         <span className="quiz-score-mod">{signed(s.mod)}</span>

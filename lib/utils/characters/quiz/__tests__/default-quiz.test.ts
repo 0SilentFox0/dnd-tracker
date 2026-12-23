@@ -39,21 +39,6 @@ describe('buildDefaultQuiz', () => {
         expect(list).toContain('archetype');
     });
 
-    it('requires archetype only when there is no class question', () => {
-        const required = (classes: boolean) =>
-            buildDefaultQuiz({
-                lineage: false,
-                classes,
-                archetype: true,
-                alignments: false,
-            })
-                .steps.flatMap((st) => st.questions)
-                .find((x) => x.id === 'archetype')?.required;
-
-        expect(required(false)).toBe(true);
-        expect(required(true)).toBe(false);
-    });
-
     it('has race, class and advanced alignment with all caps', () => {
         const caps = {
             lineage: true,
@@ -82,6 +67,35 @@ describe('buildDefaultQuiz', () => {
                     expect(
                         visibleQuestions(s, { mode, role, values }).length
                     ).toBeGreaterThan(0);
+    });
+
+    it('keeps archetype optional and personal ability non-required', () => {
+        const def = buildDefaultQuiz({
+            lineage: false,
+            classes: false,
+            archetype: true,
+            alignments: false,
+        });
+
+        expect(
+            missingRequired(def, { mode: 'quick', role: 'dm', values }).map(
+                (m) => m.questionId
+            )
+        ).toEqual(['name']);
+    });
+
+    it('puts the core score inputs in quick mode', () => {
+        expect(
+            ids(
+                {
+                    lineage: false,
+                    classes: false,
+                    archetype: false,
+                    alignments: false,
+                },
+                'quick'
+            )
+        ).toContain('combatScores');
     });
 
     it('requires name and race/class when present', () => {
@@ -129,7 +143,7 @@ describe('buildDefaultQuiz', () => {
                             );
     });
 
-    it('keeps quick mode compact: at most 2 screens for basics, 1 elsewhere', () => {
+    it('keeps quick mode compact: 2 screens for basics, 1 elsewhere', () => {
         const def = buildDefaultQuiz({
             lineage: true,
             classes: true,
@@ -150,7 +164,12 @@ describe('buildDefaultQuiz', () => {
             ])
         );
 
-        expect(counts).toEqual({ basics: 2, abilities: 1, choices: 1 });
+        expect(counts).toEqual({
+            basics: 2,
+            combat: 1,
+            abilities: 1,
+            choices: 1,
+        });
     });
 
     it('gives heavy custom sections their own screens', () => {
