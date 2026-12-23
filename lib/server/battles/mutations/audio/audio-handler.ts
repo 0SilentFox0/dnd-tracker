@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { BattleStatus } from '@/lib/constants/battle';
 import { prisma } from '@/lib/db';
 import { battleRecordHttp } from '@/lib/server/battles/http';
 import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
@@ -11,7 +12,7 @@ import type { BattleAudioResponse, BattleAudioState } from '@/types/audio';
 const findAudio = (campaignId: string, battleId: string) =>
     prisma.battleScene.findFirst({
         where: { id: battleId, campaignId },
-        select: { audio: true },
+        select: { audio: true, status: true },
     });
 
 export async function readBattleAudio(
@@ -27,8 +28,12 @@ export async function readBattleAudio(
 
         if (!battle) return errorResponse(API_ERRORS.NOT_FOUND, 404);
 
+        const hidden = !access.isDM && battle.status === BattleStatus.PREPARED;
+
         const body: BattleAudioResponse = {
-            audio: (battle.audio ?? null) as BattleAudioState | null,
+            audio: hidden
+                ? null
+                : ((battle.audio ?? null) as BattleAudioState | null),
         };
 
         return NextResponse.json(body, {

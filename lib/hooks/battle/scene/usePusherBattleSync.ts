@@ -159,6 +159,18 @@ export function usePusherBattleSync(
         void writeBattleDelta(queryClient, key, signal);
     };
 
+    const applyAudio = (data: unknown) => {
+        const audio = (data as Partial<BattleAudioEvent> | null)?.audio;
+
+        if (!audio || typeof audio.seq !== 'number') return;
+
+        writeAudioSnapshot(
+            queryClient,
+            battleKeys.audio(campaignId, battleId),
+            { audio }
+        );
+    };
+
     const onChannelSubscribed = (name: string) => {
         const recovered = failedChannels.includes(name);
 
@@ -185,7 +197,8 @@ export function usePusherBattleSync(
 
     usePusherChannel(
         isDM ? dmChannel : null,
-        { 'battle-delta': applyDelta },
+        // the music of a prepared battle goes to the DM channel only
+        { 'battle-delta': applyDelta, [BATTLE_AUDIO_EVENT]: applyAudio },
         {
             onSubscribed: () => {
                 setDmSubscribed(dmChannel);
@@ -204,17 +217,7 @@ export function usePusherBattleSync(
             'battle-delta': applyDelta,
             [SOUNDBOARD_PLAY_EVENT]: (data) =>
                 handleSoundPlayEvent(campaignId, data),
-            [BATTLE_AUDIO_EVENT]: (data) => {
-                const audio = (data as Partial<BattleAudioEvent> | null)?.audio;
-
-                if (!audio || typeof audio.seq !== 'number') return;
-
-                writeAudioSnapshot(
-                    queryClient,
-                    battleKeys.audio(campaignId, battleId),
-                    { audio }
-                );
-            },
+            [BATTLE_AUDIO_EVENT]: applyAudio,
         },
         {
             // the cached scene (server HTML or GET) predates the subscription: deltas in between would be lost

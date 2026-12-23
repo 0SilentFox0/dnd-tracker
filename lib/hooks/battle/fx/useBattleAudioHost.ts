@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 
 import { getBattleAudio, sendBattleAudio } from '@/lib/api/battle-audio';
+import { BattleStatus } from '@/lib/constants/battle';
 import type { AudioHost } from '@/lib/hooks/audio';
 import {
     useBattleSceneChrome,
@@ -23,11 +24,16 @@ export function useBattleAudioHost(): AudioHost {
         toast: { show },
     } = useBattleSceneChrome();
 
+    // after a reset the player keeps the last track: the DM's changes no longer reach them until the start
+    const waiting =
+        battle.isDM !== true && battle.status === BattleStatus.PREPARED;
+
     return useMemo(
         () => ({
             campaignId,
             isDM,
             readOnly,
+            silent: waiting,
             queryKey: battleKeys.audio(campaignId, battleId),
             seed: battle.audio,
             fetch: () => getBattleAudio(campaignId, battleId),
@@ -35,6 +41,6 @@ export function useBattleAudioHost(): AudioHost {
                 sendBattleAudio(campaignId, battleId, cmd),
             onFailure: show,
         }),
-        [campaignId, battleId, isDM, readOnly, battle.audio, show]
+        [campaignId, battleId, isDM, readOnly, waiting, battle.audio, show]
     );
 }

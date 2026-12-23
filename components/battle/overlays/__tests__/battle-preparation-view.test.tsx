@@ -67,17 +67,19 @@ describe('BattlePreparationView: старт', () => {
         expect(lists.map((l) => l.children.length)).toEqual([3, 12]);
     });
 
-    it('без rosterPending (гравець) скелетона немає', () => {
+    it('гравець не бачить лічильників сторін, лише очікування', () => {
         render(
             <BattlePreparationView
-                alliesCount={3}
-                enemiesCount={2}
+                alliesCount={0}
+                enemiesCount={0}
                 isDM={false}
                 onStartBattle={vi.fn()}
                 start={{ pending: false }}
             />
         );
 
+        expect(screen.queryByText('0')).toBeNull();
         expect(screen.queryByTestId('prep-team-skeleton')).toBeNull();
+        expect(screen.queryByRole('button', { name: 'ДО БОЮ!' })).toBeNull();
     });
 });

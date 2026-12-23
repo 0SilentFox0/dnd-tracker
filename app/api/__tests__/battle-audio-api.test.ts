@@ -238,4 +238,52 @@ describe('battle audio API', () => {
         expect(await res.json()).toEqual({ audio: playing });
         expect(res.headers.get('cache-control')).toBe('no-store');
     });
+
+    it('підготовлений бій: гравцю GET без музики, ДМ — з нею', async () => {
+        vi.mocked(prisma.battleScene.findFirst).mockResolvedValue({
+            id: 'b1',
+            campaignId: 'c1',
+            status: 'prepared',
+            audio: playing,
+        } as never);
+
+        const { GET } = await import(
+            '@/app/api/campaigns/[id]/battles/[battleId]/audio/route'
+        );
+
+        const read = async () =>
+            (
+                await GET(new Request('http://x'), {
+                    params: Promise.resolve(params),
+                })
+            ).json();
+
+        expect(await read()).toEqual({ audio: null });
+
+        vi.mocked(apiAuth.requireCampaignAccess).mockResolvedValue(
+            access(true)
+        );
+        expect(await read()).toEqual({ audio: playing });
+    });
+
+    it('підготовлений бій: Pusher лише в канал ДМ', async () => {
+        vi.mocked(prisma.battleScene.findFirst).mockResolvedValue({
+            id: 'b1',
+            campaignId: 'c1',
+            status: 'prepared',
+            audio: null,
+        } as never);
+
+        expect((await post({ action: 'play', trackId: 't2' })).status).toBe(
+            200
+        );
+        await Promise.all(afterCallbacks.map((cb) => cb()));
+
+        expect(trigger).toHaveBeenCalledTimes(1);
+        expect(trigger).toHaveBeenCalledWith(
+            'private-battle-dm-b1',
+            'battle-audio',
+            expect.anything()
+        );
+    });
 });

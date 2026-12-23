@@ -98,7 +98,7 @@ describe('toBattleResponse', () => {
         ).toEqual(tables);
     });
 
-    it('для того, хто діяв, — з isDM/userRole; лобі видно лише в prepared', () => {
+    it('для того, хто діяв, — з isDM/userRole; склад підготовленого бою гравцю не йде', () => {
         const active = toBattleResponse(
             { meta },
             scene,
@@ -124,7 +124,7 @@ describe('toBattleResponse', () => {
             { isDM: false }
         );
 
-        expect(prepared.participants).toEqual(meta.setup);
+        expect(prepared.participants).toEqual([]);
         expect(prepared.userRole).toBe('player');
     });
 
@@ -207,8 +207,12 @@ describe('buildPusherMessages', () => {
                 rules: WFRP_RULES,
                 participants: [hero],
                 delta: payload,
-            }).map((m) => m.event)
-        ).toEqual(['battle-delta', 'turn-started']);
+            }).map((m) => [m.channel, m.event])
+        ).toEqual([
+            ['private-battle-b1', 'battle-delta'],
+            ['private-battle-dm-b1', 'battle-delta'],
+            ['private-user-u-player', 'turn-started'],
+        ]);
         expect(
             buildPusherMessages({
                 before: scene,
@@ -599,61 +603,6 @@ describe('резерв для гравця', () => {
         expect(b.pendingSummons).toEqual([reserved]);
     });
 
-    it('PREPARED: сетап для гравця без резерву', () => {
-        const prepared = { ...scene, status: 'prepared' as const };
-
-        const setupMeta = {
-            ...meta,
-            setup: [
-                {
-                    id: 'u1',
-                    type: 'unit' as const,
-                    side: ParticipantSide.ENEMY,
-                    quantity: 3,
-                    reserved: 1,
-                },
-                {
-                    id: 'u2',
-                    type: 'unit' as const,
-                    side: ParticipantSide.ENEMY,
-                    quantity: 1,
-                    reserved: 1,
-                },
-            ],
-        };
-
-        const player = toBattleResponse(
-            { meta: setupMeta },
-            prepared,
-            [],
-            [],
-            log,
-            { isDM: false }
-        );
-
-        expect(player.participants).toEqual([
-            {
-                id: 'u1',
-                type: 'unit',
-                side: ParticipantSide.ENEMY,
-                quantity: 2,
-            },
-        ]);
-
-        const dm = toBattleResponse(
-            { meta: setupMeta },
-            prepared,
-            [],
-            [],
-            log,
-            {
-                isDM: true,
-            }
-        );
-
-        expect(dm.participants).toEqual(setupMeta.setup);
-    });
-
     const baseDelta = {
         battleId: 'b1',
         version: 4,
@@ -682,30 +631,6 @@ describe('резерв для гравця', () => {
 
         expect(out.changed).toBe(false);
         expect(out.delta).toBe(delta);
-    });
-
-    it('redactDeltaForPlayers: delta.setup без резерву, changed', () => {
-        const out = redactDeltaForPlayers(
-            {
-                ...baseDelta,
-                setup: [
-                    {
-                        id: 'u',
-                        type: 'unit',
-                        side: ParticipantSide.ENEMY,
-                        quantity: 3,
-                        reserved: 1,
-                    },
-                ],
-            } as ClientBattleDelta,
-            [hero],
-            DEFAULT_RULES
-        );
-
-        expect(out.changed).toBe(true);
-        expect(out.delta.setup).toEqual([
-            { id: 'u', type: 'unit', side: ParticipantSide.ENEMY, quantity: 2 },
-        ]);
     });
 
     it('buildPusherMessages: публічний канал із заглушкою, dm-канал із повним учасником', () => {
@@ -1330,10 +1255,10 @@ describe('початкові позиції: видимість', () => {
         map: { cols: 4, rows: 4, background: null, opacity: 1, startZones: zones },
     };
 
-    it('GET/SSR: гравець не бачить starts і startZones', () => {
-        const b = toBattleResponse({ meta: planned }, prepared, [], [], log, { isDM: false });
+    it('GET/SSR: гравець не бачить startZones активного бою', () => {
+        const b = toBattleResponse({ meta: planned }, scene, [], [], log, { isDM: false });
 
-        expect(b.participants[0]).not.toHaveProperty('starts');
+        expect(b.map).toMatchObject({ cols: 4 });
         expect(b.map).not.toHaveProperty('startZones');
     });
 
@@ -1353,11 +1278,10 @@ describe('початкові позиції: видимість', () => {
         scene: { map: planned.map },
     } as unknown as ClientBattleDelta;
 
-    it('дельта для гравця (Pusher і відповідь мутації): без starts і startZones', () => {
+    it('дельта для гравця (Pusher і відповідь мутації): без startZones', () => {
         const out = redactDeltaForPlayers(delta, [], DEFAULT_RULES);
 
         expect(out.changed).toBe(true);
-        expect(out.delta.setup?.[0]).not.toHaveProperty('starts');
         expect(out.delta.scene?.map).not.toHaveProperty('startZones');
     });
 
@@ -1367,7 +1291,7 @@ describe('початкові позиції: видимість', () => {
             after: prepared,
             participants: [],
             rules: DEFAULT_RULES,
-            delta,
+            delta: { ...delta, scene: { ...delta.scene, status: 'prepared' } },
         });
 
         const [pub, dm] = messages;

@@ -15,7 +15,12 @@ import {
     withoutPosition,
 } from '@/lib/utils/battle/fog/participant-visibility';
 import { clientMapOf } from '@/lib/utils/battle/map-storage/persisted-map';
-import { publicMap, publicSetup, reserveOf } from '@/lib/utils/battle/participant/reserve';
+import { publicMap, reserveOf } from '@/lib/utils/battle/participant/reserve';
+import {
+    crossesPrepared,
+    preparedDeltaForPlayer,
+    preparedSceneForPlayer,
+} from '@/lib/utils/battle/pipeline/prepared-view';
 import type { BattleSceneState, LoadedBattle } from '@/lib/utils/battle/store';
 import {
     checkVictoryConditions,
@@ -160,6 +165,9 @@ export function toBattleResponse(
 
     const hide = view && !view.isDM;
 
+    if (hide && scene.status === BattleStatus.PREPARED)
+        return preparedSceneForPlayer(scene, meta);
+
     const viewer = view && viewerOf(view, participants);
 
     return {
@@ -169,11 +177,7 @@ export function toBattleResponse(
         description: meta.description ?? undefined,
         status: scene.status,
         participants:
-            scene.status === BattleStatus.PREPARED
-                ? hide
-                    ? publicSetup(meta.setup)
-                    : meta.setup
-                : [],
+            scene.status === BattleStatus.PREPARED ? meta.setup : [],
         currentRound: scene.round,
         currentTurnIndex: scene.turnIndex,
         initiativeOrder: viewer
@@ -224,6 +228,11 @@ export function redactDeltaForPlayers(
     viewer: Viewer = PLAYER_VIEWER,
     fog?: DeltaFog
 ): { delta: ClientBattleDelta; changed: boolean } {
+    const sceneIn = delta.scene as ClientBattleDelta['scene'] | undefined;
+
+    if (!viewer.isDM && sceneIn?.status === BattleStatus.PREPARED)
+        return { delta: preparedDeltaForPlayer(delta), changed: true };
+
     const { entries, changed: logChanged } = redactLogForPlayers(delta.log, {
         participants,
         rules,
@@ -244,10 +253,6 @@ export function redactDeltaForPlayers(
 
     const pending =
         delta.pending && redactPendingForViewer(viewer, delta.pending, rules);
-
-    const setup = delta.setup && publicSetup(delta.setup);
-
-    const sceneIn = delta.scene as ClientBattleDelta['scene'] | undefined;
 
     const pendingChoice = viewer.isDM
         ? sceneIn?.pendingChoice
@@ -270,8 +275,7 @@ export function redactDeltaForPlayers(
         sceneChanged ||
         upserted !== delta.upserted ||
         patched !== delta.patched ||
-        pending !== delta.pending ||
-        setup !== delta.setup;
+        pending !== delta.pending;
 
     const { plan: _plan, planState: _planState, ...publicDelta } = delta;
 
@@ -282,7 +286,6 @@ export function redactDeltaForPlayers(
               upserted,
               ...(patched && { patched }),
               ...(pending && { pending }),
-              ...(setup && { setup }),
               ...(sceneChanged && {
                   scene: {
                       ...delta.scene,
@@ -307,7 +310,6 @@ function sameDeltaPayload(a: ClientBattleDelta, b: ClientBattleDelta): boolean {
         upserted,
         patched,
         pending,
-        setup,
         scene,
         plan,
         planState,
@@ -319,13 +321,19 @@ function sameDeltaPayload(a: ClientBattleDelta, b: ClientBattleDelta): boolean {
             upserted,
             patched,
             pending,
-            setup,
             scene?.pendingChoice,
             scene?.map,
         ]);
 
     return pick(a) === pick(b);
 }
+
+const refetchSignal = (delta: ClientBattleDelta): BattleRefetchSignal => ({
+    battleId: delta.battleId,
+    version: delta.version,
+    refetch: true,
+    ...(delta.redacted && { redacted: true as const }),
+});
 
 function fitOrRefetch(
     delta: ClientBattleDelta
@@ -334,14 +342,7 @@ function fitOrRefetch(
         Buffer.byteLength(JSON.stringify(delta), 'utf8') <=
         PUSHER_DELTA_LIMIT_BYTES;
 
-    return fits
-        ? delta
-        : {
-              battleId: delta.battleId,
-              version: delta.version,
-              refetch: true,
-              ...(delta.redacted && { redacted: true as const }),
-          };
+    return fits ? delta : refetchSignal(delta);
 }
 
 export function buildPusherMessages(args: {
@@ -377,15 +378,22 @@ export function buildPusherMessages(args: {
         fog
     );
 
-    const publicDelta: ClientBattleDelta = changed
-        ? { ...redactedDelta, redacted: true }
-        : delta;
+    const crossed = crossesPrepared(before, after);
+
+    const publicDelta: ClientBattleDelta =
+        changed || crossed ? { ...redactedDelta, redacted: true } : delta;
 
     const messages: PusherMessage[] = [
-        { channel, event: 'battle-delta', payload: fitOrRefetch(publicDelta) },
+        {
+            channel,
+            event: 'battle-delta',
+            payload: crossed
+                ? refetchSignal(publicDelta)
+                : fitOrRefetch(publicDelta),
+        },
     ];
 
-    if (changed)
+    if (changed || crossed)
         messages.push({
             channel: battleDmChannelName(after.id),
             event: 'battle-delta',

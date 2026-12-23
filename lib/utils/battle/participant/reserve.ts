@@ -1,8 +1,5 @@
 import { fromJson } from '@/lib/utils/common/json';
-import type {
-    BattleParticipant,
-    BattlePreparationParticipant,
-} from '@/types/battle';
+import type { BattleParticipant } from '@/types/battle';
 
 export const isReserved = (p: BattleParticipant): boolean =>
     p.battleData.reserved === true;
@@ -65,19 +62,7 @@ export const stubReserve = (
         ? pending.map((p) => (isReserved(p) ? reserveStub(p) : p))
         : pending;
 
-/** Players must not learn how many units the DM holds in reserve, nor where the DM planned the starts. */
-export function publicSetup(
-    setup: BattlePreparationParticipant[]
-): BattlePreparationParticipant[] {
-    if (!setup.some((s) => s.reserved || s.starts)) return setup;
-
-    return setup.flatMap(({ reserved, starts: _starts, ...rest }) => {
-        const quantity = (rest.quantity ?? 1) - (reserved ?? 0);
-
-        return quantity > 0 ? [{ ...rest, quantity }] : [];
-    });
-}
-
+/** Players must not learn where the DM planned the starts. */
 export function publicMap<T extends { startZones?: unknown } | null | undefined>(
     map: T
 ): T {

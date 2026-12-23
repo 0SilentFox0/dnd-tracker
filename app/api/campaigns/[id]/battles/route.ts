@@ -5,7 +5,7 @@ import {
     listBattleBriefs,
     listCampaignBattles,
 } from '@/lib/server/battles/list-battles';
-import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
+import { requireDM } from '@/lib/utils/api/api-auth';
 import { handleApiError } from '@/lib/utils/api/error-handler';
 
 type Params = { params: Promise<{ id: string }> };
@@ -23,7 +23,7 @@ export async function GET(
     try {
         const { id } = await params;
 
-        const accessResult = await requireCampaignAccess(id, false);
+        const accessResult = await requireDM(id);
 
         if (accessResult instanceof NextResponse) {
             return accessResult;
@@ -33,9 +33,7 @@ export async function GET(
             return NextResponse.json(await listBattleBriefs(id));
         }
 
-        return NextResponse.json(
-            await listCampaignBattles(id, accessResult.isDM)
-        );
+        return NextResponse.json(await listCampaignBattles(id));
     } catch (error) {
         return handleApiError(error, { action: 'list battles' });
     }

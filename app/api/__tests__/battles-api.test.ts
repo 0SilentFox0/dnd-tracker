@@ -46,8 +46,8 @@ describe('GET /api/campaigns/[id]/battles', () => {
         vi.clearAllMocks();
     });
 
-    it('повертає 403, якщо немає доступу до кампанії', async () => {
-        vi.mocked(apiAuth.requireCampaignAccess).mockResolvedValue(
+    it('гравець — 403 без читання боїв', async () => {
+        vi.mocked(apiAuth.requireDM).mockResolvedValue(
             NextResponse.json({ error: 'Forbidden' }, { status: 403 })
         );
 
@@ -62,19 +62,20 @@ describe('GET /api/campaigns/[id]/battles', () => {
         });
 
         expect(await getResponseStatus(response)).toBe(403);
+        expect(prisma.battleScene.findMany).not.toHaveBeenCalled();
     });
 
     it('повертає 200 та масив битв при успішному доступі', async () => {
-        vi.mocked(apiAuth.requireCampaignAccess).mockResolvedValue({
+        vi.mocked(apiAuth.requireDM).mockResolvedValue({
             userId: 'user-1',
-            isDM: false,
+            isDM: true,
             campaign: {
                 kind: 'campaign',
                 rules: DEFAULT_RULES,
                 id: 'c1',
                 maxLevel: 20,
                 allowPlayerEdit: true,
-                members: [{ userId: 'user-1', role: 'player' }],
+                members: [{ userId: 'user-1', role: 'dm' }],
             },
         });
 
@@ -122,44 +123,6 @@ describe('GET /api/campaigns/[id]/battles', () => {
 
         expect(select).not.toHaveProperty('initiativeOrder');
         expect(select).not.toHaveProperty('pendingSummons');
-    });
-
-    it.each([
-        [false, [{ id: 'u', quantity: 2 }]],
-        [true, [{ id: 'u', quantity: 3, reserved: 1 }]],
-    ])('hides reserve from setup list (isDM=%s)', async (isDM, expected) => {
-        vi.mocked(apiAuth.requireCampaignAccess).mockResolvedValue({
-            userId: 'user-1',
-            isDM,
-            campaign: {
-                kind: 'campaign',
-                rules: DEFAULT_RULES,
-                id: 'c1',
-                maxLevel: 20,
-                allowPlayerEdit: true,
-                members: [],
-            },
-        });
-        vi.mocked(prisma.battleScene.findMany).mockResolvedValue([
-            {
-                id: 'b1',
-                status: 'prepared',
-                participants: [{ id: 'u', quantity: 3, reserved: 1 }],
-            },
-        ] as never);
-
-        const { GET } = battlesRoute;
-
-        const response = await GET(
-            createRequest('http://localhost/api/campaigns/c1/battles'),
-            { params: Promise.resolve({ id: 'c1' }) }
-        );
-
-        const data = (await getResponseJson(response)) as {
-            participants: unknown[];
-        }[];
-
-        expect(data[0].participants).toEqual(expected);
     });
 });
 

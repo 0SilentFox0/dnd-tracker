@@ -514,6 +514,7 @@ describe.skipIf(!isLocal)('battle store (local DB)', () => {
             })
         ).toEqual({
             version: before.scene.version,
+            status: before.scene.status,
             isMember: true,
             isDM: false,
         });
@@ -525,6 +526,7 @@ describe.skipIf(!isLocal)('battle store (local DB)', () => {
             })
         ).toEqual({
             version: before.scene.version,
+            status: before.scene.status,
             isMember: false,
             isDM: false,
         });

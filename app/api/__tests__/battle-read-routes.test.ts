@@ -82,7 +82,11 @@ beforeEach(() => {
         { actionIndex: 3, resultText: 'Удар' } as never,
     ]);
     readDeps.getUserId.mockResolvedValue('user-1');
-    readDeps.loadAccess.mockResolvedValue({ version: 9, isMember: true });
+    readDeps.loadAccess.mockResolvedValue({
+        version: 9,
+        status: 'active',
+        isMember: true,
+    });
     readDeps.loadRedactionCtx.mockResolvedValue({
         participants: [hero, goblin],
         rules: DEFAULT_RULES,
@@ -133,6 +137,7 @@ describe('GET /battles/[battleId]?versionOnly=1', () => {
 
         readDeps.loadAccess.mockResolvedValueOnce({
             version: 9,
+            status: 'active',
             isMember: false,
         });
         expect((await get()).status).toBe(403);
@@ -173,6 +178,7 @@ describe('GET /battles/[battleId]/events', () => {
 
         readDeps.loadAccess.mockResolvedValueOnce({
             version: 9,
+            status: 'active',
             isMember: false,
         });
         expect(
@@ -232,6 +238,7 @@ describe('GET /battles/[battleId]/summary', () => {
 
         readDeps.loadAccess.mockResolvedValueOnce({
             version: 9,
+            status: 'active',
             isMember: false,
         });
         expect((await GET(new Request('http://x/api'), params)).status).toBe(
@@ -239,6 +246,41 @@ describe('GET /battles/[battleId]/summary', () => {
         );
         expect(readDeps.loadAllEvents).not.toHaveBeenCalled();
     });
+});
+
+describe('prepared battle: history routes', () => {
+    const read = async (route: 'events' | 'summary') => {
+        const { GET } =
+            route === 'events'
+                ? await import(
+                      '@/app/api/campaigns/[id]/battles/[battleId]/events/route'
+                  )
+                : await import(
+                      '@/app/api/campaigns/[id]/battles/[battleId]/summary/route'
+                  );
+
+        return GET(new Request('http://x/api?before=5'), params);
+    };
+
+    it.each(['events', 'summary'] as const)(
+        '%s: 403 for a player without reading, 200 for the DM',
+        async (route) => {
+            const access = {
+                version: 9,
+                status: 'prepared' as const,
+                isMember: true,
+            };
+
+            readDeps.loadAllEvents.mockResolvedValue([]);
+            readDeps.loadAccess.mockResolvedValue({ ...access, isDM: false });
+            expect((await read(route)).status).toBe(403);
+            expect(readDeps.loadEventsBefore).not.toHaveBeenCalled();
+            expect(readDeps.loadAllEvents).not.toHaveBeenCalled();
+
+            readDeps.loadAccess.mockResolvedValue({ ...access, isDM: true });
+            expect((await read(route)).status).toBe(200);
+        }
+    );
 });
 
 describe('GET /battles/[battleId]', () => {

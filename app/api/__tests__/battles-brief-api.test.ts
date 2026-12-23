@@ -1,3 +1,4 @@
+import { NextResponse } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import * as battlesRoute from '@/app/api/campaigns/[id]/battles/route';
@@ -5,7 +6,6 @@ import { prisma } from '@/lib/db';
 import { fakeModule } from '@/lib/test/fake-modules';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 fakeModule('@/lib/utils/api/api-auth', () => ({
-    requireCampaignAccess: vi.fn(),
     requireDM: vi.fn(),
 }));
 fakeModule('@/lib/db', () => ({
@@ -23,7 +23,7 @@ const get = async (query: string) => {
 describe('GET /battles?brief=1', () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        vi.mocked(apiAuth.requireCampaignAccess).mockResolvedValue({
+        vi.mocked(apiAuth.requireDM).mockResolvedValue({
             userId: 'dm',
             isDM: true,
         } as never);
@@ -44,5 +44,14 @@ describe('GET /battles?brief=1', () => {
             where: { campaignId: 'c1' },
             select: { id: true, name: true, status: true },
         });
+    });
+
+    it('гравець — 403 без читання боїв', async () => {
+        vi.mocked(apiAuth.requireDM).mockResolvedValue(
+            NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+        );
+
+        expect((await get('?brief=1')).status).toBe(403);
+        expect(prisma.battleScene.findMany).not.toHaveBeenCalled();
     });
 });

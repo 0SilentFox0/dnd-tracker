@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { BattleStatus } from '@/lib/constants/battle';
 import {
     readBattleEvents,
     readBattleScene,
@@ -274,6 +275,89 @@ describe('readScenePreview', () => {
     });
 });
 
+describe('readBattleScene: prepared battle', () => {
+    const audio = {
+        trackId: 't1',
+        track: null,
+        playing: true,
+        offsetSec: 0,
+        startedAt: 1,
+        seq: 2,
+    };
+
+    const prepared = (isDM: boolean) => {
+        const base = loaded();
+
+        return loaded({
+            isDM,
+            scene: {
+                ...base.scene,
+                status: BattleStatus.PREPARED,
+                pendingChoice: { secret: true } as never,
+                sceneState: { key: 'd20', data: {} } as never,
+            },
+            meta: {
+                ...base.meta,
+                description: 'Ambush at the bridge',
+                setup: [{ id: 'u1', type: 'unit', side: 'enemy', quantity: 7 }],
+                map: { cols: 4, rows: 4, background: null, opacity: 1 },
+                mapRef: { mapId: 'm1', version: 1 },
+                mapState: { fog: { enabled: true } } as never,
+                turnTimerSeconds: 90,
+                audio,
+            },
+        });
+    };
+
+    const read = async (isDM: boolean) => {
+        const d = deps({
+            loadBattle: async () => prepared(isDM),
+            loadKnowledge: vi.fn(async () => ({})),
+        });
+
+        return { d, body: await (await readBattleScene(params, d)).json() };
+    };
+
+    it('a player gets only the waiting-screen stub, without reading the log', async () => {
+        const { d, body } = await read(false);
+
+        const { rules, ...stub } = body;
+
+        expect(rules.system).toEqual(DEFAULT_RULES.system);
+        expect(stub).toEqual({
+            id: 'b1',
+            campaignId: 'c1',
+            name: 'Бій',
+            status: 'prepared',
+            version: 3,
+            participants: [],
+            initiativeOrder: [],
+            battleLog: [],
+            currentRound: 1,
+            currentTurnIndex: 0,
+            createdAt: '1970-01-01T00:00:00.000Z',
+            isDM: false,
+            userRole: 'player',
+        });
+        expect(d.loadRecentEvents).not.toHaveBeenCalled();
+        expect(d.loadKnowledge).not.toHaveBeenCalled();
+    });
+
+    it('the DM still gets everything', async () => {
+        const { body } = await read(true);
+
+        expect(body).toMatchObject({
+            isDM: true,
+            description: 'Ambush at the bridge',
+            participants: [{ id: 'u1', quantity: 7 }],
+            map: { cols: 4 },
+            mapRef: { mapId: 'm1' },
+            audio,
+        });
+        expect(body.initiativeOrder).toHaveLength(1);
+    });
+});
+
 describe('readBattleEvents redaction', () => {
     const enemy = createMockParticipant({
         basicInfo: {
@@ -296,7 +380,12 @@ describe('readBattleEvents redaction', () => {
 
     const readDeps = (isDM: boolean) => ({
         getUserId: vi.fn(async () => 'u-player'),
-        loadAccess: vi.fn(async () => ({ version: 1, isMember: true, isDM })),
+        loadAccess: vi.fn(async () => ({
+            version: 1,
+            status: BattleStatus.ACTIVE,
+            isMember: true,
+            isDM,
+        })),
         loadEventsBefore: vi.fn(async () => raw as never),
         loadAllEvents: vi.fn(),
         loadRedactionCtx: vi.fn(async () => ({

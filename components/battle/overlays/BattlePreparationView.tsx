@@ -108,7 +108,6 @@ export function BattlePreparationView({
 
     return (
         <div className="relative flex flex-1 animate-in flex-col items-center justify-center space-y-12 p-6 text-center duration-1000 fade-in">
-
             <div
                 data-tour="battle.arena"
                 className="relative z-10 w-full max-w-2xl animate-in space-y-8 duration-300 fade-in"
@@ -125,49 +124,51 @@ export function BattlePreparationView({
                     </p>
                 </div>
 
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
-                    {[
-                        {
-                            side: ParticipantSide.ALLY,
-                            label: ts('allies'),
-                            value: alliesCount,
-                            color: 'text-hud-info',
-                        },
-                        {
-                            side: ParticipantSide.ENEMY,
-                            label: ts('enemies'),
-                            value: enemiesCount,
-                            color: 'text-hud-danger',
-                        },
-                    ].map((stat) => (
-                        <div
-                            key={stat.side}
-                            className="flex flex-col items-center gap-3 border border-hud-line bg-hud-panel p-4 sm:p-6"
-                        >
-                            <span className="hud-sc text-sm tracking-[.1em] text-[var(--hud-muted)]">
-                                {stat.label}
-                            </span>
-                            <span
-                                className={cn(
-                                    'hud-sc text-3xl font-extrabold tabular-nums sm:text-4xl',
-                                    stat.color
-                                )}
+                {isDM && (
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
+                        {[
+                            {
+                                side: ParticipantSide.ALLY,
+                                label: ts('allies'),
+                                value: alliesCount,
+                                color: 'text-hud-info',
+                            },
+                            {
+                                side: ParticipantSide.ENEMY,
+                                label: ts('enemies'),
+                                value: enemiesCount,
+                                color: 'text-hud-danger',
+                            },
+                        ].map((stat) => (
+                            <div
+                                key={stat.side}
+                                className="flex flex-col items-center gap-3 border border-hud-line bg-hud-panel p-4 sm:p-6"
                             >
-                                {stat.value}
-                            </span>
-                            {roster ? (
-                                <TeamList
-                                    side={stat.side}
-                                    entries={roster[stat.side]}
-                                />
-                            ) : (
-                                rosterPending && (
-                                    <TeamSkeleton count={stat.value} />
-                                )
-                            )}
-                        </div>
-                    ))}
-                </div>
+                                <span className="hud-sc text-sm tracking-[.1em] text-[var(--hud-muted)]">
+                                    {stat.label}
+                                </span>
+                                <span
+                                    className={cn(
+                                        'hud-sc text-3xl font-extrabold tabular-nums sm:text-4xl',
+                                        stat.color
+                                    )}
+                                >
+                                    {stat.value}
+                                </span>
+                                {roster ? (
+                                    <TeamList
+                                        side={stat.side}
+                                        entries={roster[stat.side]}
+                                    />
+                                ) : (
+                                    rosterPending && (
+                                        <TeamSkeleton count={stat.value} />
+                                    )
+                                )}
+                            </div>
+                        ))}
+                    </div>
+                )}
 
                 <div className="pt-4 sm:pt-8">
                     {isDM ? (

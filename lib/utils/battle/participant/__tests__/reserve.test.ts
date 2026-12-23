@@ -5,7 +5,6 @@ import {
     dropBattleFlag,
     isReserved,
     publicMap,
-    publicSetup,
     reserveOf,
     summonsOf,
     toReserve,
@@ -40,33 +39,7 @@ describe('reserve helpers', () => {
     });
 });
 
-describe('publicSetup / publicMap: початкові позиції', () => {
-    const starts = [{ x: 1, y: 1 }];
-
-    it('publicSetup прибирає starts, також без резерву', () => {
-        const setup = [
-            { id: 'u1', type: 'unit' as const, side: 'ally' as const, quantity: 1, starts },
-        ];
-
-        expect(publicSetup(setup)).toEqual([
-            { id: 'u1', type: 'unit', side: 'ally', quantity: 1 },
-        ]);
-    });
-
-    it('publicSetup прибирає starts і резерв разом', () => {
-        const out = publicSetup([
-            { id: 'u1', type: 'unit', side: 'ally', quantity: 3, reserved: 1, starts },
-        ]);
-
-        expect(out).toEqual([{ id: 'u1', type: 'unit', side: 'ally', quantity: 2 }]);
-    });
-
-    it('publicSetup без starts і резерву повертає той самий масив', () => {
-        const setup = [{ id: 'u1', type: 'unit' as const, side: 'ally' as const }];
-
-        expect(publicSetup(setup)).toBe(setup);
-    });
-
+describe('publicMap: початкові позиції', () => {
     it('publicMap скидає startZones і лишає решту', () => {
         const map = {
             cols: 4,

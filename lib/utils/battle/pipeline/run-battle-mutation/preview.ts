@@ -6,6 +6,7 @@ import type {
     RunBattleMutationOptions,
 } from './types';
 
+import { BattleStatus } from '@/lib/constants/battle';
 import {
     withPlacement,
     withVictory,
@@ -34,13 +35,17 @@ export async function buildScenePreview(
     options: PreviewOptions,
     deps: PreviewDeps
 ) {
+    const stubbed =
+        !loaded.isDM && loaded.scene.status === BattleStatus.PREPARED;
+
     const needsKnowledge =
+        !stubbed &&
         options.includeKnowledge &&
         !loaded.isDM &&
         !alwaysSeesEnemyStats(loaded.participants, userId);
 
     const [recent, knowledge] = await Promise.all([
-        options.includeRecentEvents
+        options.includeRecentEvents && !stubbed
             ? deps.loadRecentEvents(
                   loaded.scene.id,
                   options.includeRecentEvents

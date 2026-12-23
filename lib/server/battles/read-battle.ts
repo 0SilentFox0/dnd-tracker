@@ -4,7 +4,7 @@ import { defaultPipelineDeps, defaultReadDeps } from './pipeline-deps';
 import { battleErrorResponse } from './run-mutation';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { BATTLE_LOG_RECENT_EVENTS } from '@/lib/constants/battle';
+import { BATTLE_LOG_RECENT_EVENTS, BattleStatus } from '@/lib/constants/battle';
 import {
     type PipelineDeps,
     readScenePreview,
@@ -32,6 +32,7 @@ export interface BattleReadDeps {
         userId: string;
     }): Promise<{
         version: number;
+        status: BattleStatus;
         isMember: boolean;
         isDM?: boolean;
     } | null>;
@@ -66,6 +67,16 @@ async function authorize(params: BattleParams, deps: BattleReadDeps) {
         throw new BattleAccessError(403, API_ERRORS.FORBIDDEN);
 
     return { ...access, userId };
+}
+
+/** The log and the summary of a prepared battle are for the DM only */
+async function authorizeHistory(params: BattleParams, deps: BattleReadDeps) {
+    const access = await authorize(params, deps);
+
+    if (!access.isDM && access.status === BattleStatus.PREPARED)
+        throw new BattleAccessError(403, API_ERRORS.FORBIDDEN);
+
+    return access;
 }
 
 const sceneEtag = (version: number, userId: string, isDM: boolean) =>
@@ -167,7 +178,7 @@ export async function readBattleEvents(
     deps: BattleReadDeps = defaultReadDeps
 ): Promise<NextResponse> {
     try {
-        const { userId, isDM } = await authorize(params, deps);
+        const { userId, isDM } = await authorizeHistory(params, deps);
 
         const events = await deps.loadEventsBefore(params.battleId, page);
 
@@ -195,7 +206,7 @@ export async function readBattleSummary(
     deps: BattleReadDeps = defaultReadDeps
 ): Promise<NextResponse> {
     try {
-        const { userId } = await authorize(params, deps);
+        const { userId } = await authorizeHistory(params, deps);
 
         const [events, ctx] = await Promise.all([
             deps.loadAllEvents(params.battleId),

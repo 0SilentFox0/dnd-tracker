@@ -351,6 +351,7 @@ export async function loadBattleAccess(
     args: { battleId: string; campaignId: string; userId: string }
 ): Promise<{
     version: number;
+    status: BattleStatus;
     isMember: boolean;
     isDM: boolean;
 } | null> {
@@ -358,6 +359,7 @@ export async function loadBattleAccess(
         where: { id: args.battleId, campaignId: args.campaignId },
         select: {
             version: true,
+            status: true,
             campaign: {
                 select: {
                     members: {
@@ -375,6 +377,7 @@ export async function loadBattleAccess(
 
     return {
         version: row.version,
+        status: row.status as BattleStatus,
         isMember: Boolean(membership),
         isDM: membership?.role === CampaignRole.DM,
     };

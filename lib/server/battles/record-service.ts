@@ -3,8 +3,13 @@ import { type BattleScene, Prisma } from '@prisma/client';
 import { z } from 'zod';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { BattleStatus } from '@/lib/constants/battle';
 import { prisma } from '@/lib/db';
-import { BATTLE_AUDIO_EVENT, battleChannelName } from '@/lib/pusher/channels';
+import {
+    BATTLE_AUDIO_EVENT,
+    battleChannelName,
+    battleDmChannelName,
+} from '@/lib/pusher/channels';
 import { safePusherTrigger } from '@/lib/pusher/safe-trigger';
 import { pusherServer } from '@/lib/pusher/server';
 import {
@@ -371,7 +376,7 @@ export async function writeBattleAudioCommand(
 ): Promise<BattleAudioState> {
     const row = await prisma.battleScene.findFirst({
         where: { id: battleId, campaignId },
-        select: { id: true, audio: true },
+        select: { id: true, audio: true, status: true },
     });
 
     if (!row) throw new ContentError(API_ERRORS.NOT_FOUND, 404);
@@ -381,7 +386,7 @@ export async function writeBattleAudioCommand(
 
 async function applyBattleAudio(
     { campaignId, execution }: Pick<Scope, 'campaignId' | 'execution'>,
-    row: { id: string; audio: unknown },
+    row: { id: string; audio: unknown; status: string },
     cmd: BattleAudioCommand
 ): Promise<BattleAudioState> {
     const prev = row.audio as BattleAudioState | null;
@@ -411,7 +416,10 @@ async function applyBattleAudio(
     if (!count) throw new ContentError(API_ERRORS.BATTLE_AUDIO_CONFLICT, 409);
 
     const message = {
-        channel: battleChannelName(row.id),
+        channel:
+            row.status === BattleStatus.PREPARED
+                ? battleDmChannelName(row.id)
+                : battleChannelName(row.id),
         event: BATTLE_AUDIO_EVENT,
         payload: { battleId: row.id, audio: next },
     };
