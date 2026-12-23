@@ -70,6 +70,8 @@ describe('GET /api/cron/assistant-cleanup', () => {
     beforeEach(() => {
         errors.mockReset().mockImplementation(() => {});
         vi.stubEnv('CRON_SECRET', 's3cret');
+        vi.stubEnv('VERCEL_ENV', 'production');
+        vi.spyOn(console, 'warn').mockImplementation(() => {});
 
         for (const step of Object.values(m))
             step.mockReset().mockResolvedValue({ deleted: 1, failed: 0 });
@@ -111,6 +113,28 @@ describe('GET /api/cron/assistant-cleanup', () => {
             lookbackHours: 47,
         });
     });
+
+    it.each(['', 'preview', 'development'])(
+        'looks for orphaned files only in production, not in %j',
+        async (env) => {
+            vi.stubEnv('VERCEL_ENV', env);
+
+            const res = await call('s3cret');
+
+            expect(res.status).toBe(200);
+            for (const sweep of [
+                m.locations,
+                m.terrain,
+                m.units,
+                m.spells,
+                m.feedback,
+                m.uploads,
+            ])
+                expect(sweep).not.toHaveBeenCalled();
+            expect(m.assistant).toHaveBeenCalledOnce();
+            expect(m.demo).toHaveBeenCalledOnce();
+        }
+    );
 
     it.each(Object.keys(m) as (keyof typeof m)[])(
         'a failing %s step answers 500 and stops nothing else',

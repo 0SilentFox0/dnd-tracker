@@ -17,6 +17,7 @@ import { sweepAllOrphanTerrainFiles } from '@/lib/server/world/terrain-file-swee
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { bearerToken } from '@/lib/utils/api/bearer';
 import { safeEqual } from '@/lib/utils/api/safe-equal';
+import { logger } from '@/lib/utils/common/logger';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,6 +25,15 @@ export const maxDuration = 300;
 
 // together they leave 10 s of maxDuration for the metrics and the answer
 const LIMITS = { budgetMs: 240_000, stepTimeoutMs: 50_000 };
+
+/** Local and preview databases share Storage with production but not its rows, so there most of its files look orphaned. */
+const productionOnly =
+    (run: CronStep['run']): CronStep['run'] =>
+    async (signal) => {
+        if (process.env.VERCEL_ENV === 'production') return run(signal);
+
+        logger.warn('[cron] storage step skipped outside production');
+    };
 
 const STEPS: CronStep[] = [
     { name: 'assistant-data', run: () => cleanupAssistantData() },
@@ -35,15 +45,26 @@ const STEPS: CronStep[] = [
         name: 'ops-rollup',
         run: () => rollupAndPrune(new Date(), { lookbackHours: 47 }),
     },
-    { name: 'location-files', run: sweepAllOrphanLocationFiles },
-    { name: 'terrain-files', run: sweepAllOrphanTerrainFiles },
-    { name: 'unit-profile-files', run: sweepAllOrphanUnitProfileFiles },
-    { name: 'spell-profile-files', run: sweepAllOrphanSpellProfileFiles },
+    { name: 'location-files', run: productionOnly(sweepAllOrphanLocationFiles) },
+    { name: 'terrain-files', run: productionOnly(sweepAllOrphanTerrainFiles) },
+    {
+        name: 'unit-profile-files',
+        run: productionOnly(sweepAllOrphanUnitProfileFiles),
+    },
+    {
+        name: 'spell-profile-files',
+        run: productionOnly(sweepAllOrphanSpellProfileFiles),
+    },
     {
         name: 'feedback-images',
-        run: (signal) => sweepOrphanFeedbackImages(undefined, signal),
+        run: productionOnly((signal) =>
+            sweepOrphanFeedbackImages(undefined, signal)
+        ),
     },
-    { name: 'uploads', run: (signal) => sweepOrphanUploads({ signal }) },
+    {
+        name: 'uploads',
+        run: productionOnly((signal) => sweepOrphanUploads({ signal })),
+    },
 ];
 
 export async function GET(request: Request) {
