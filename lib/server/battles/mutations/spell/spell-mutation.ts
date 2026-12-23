@@ -31,6 +31,7 @@ import {
 } from '@/lib/server/battles/mutations/spell/cast-targets';
 import type {
     CastPlan,
+    SpellDefinition,
     SpellMutationDeps,
 } from '@/lib/server/battles/mutations/spell/cast-types';
 import { loadReactionSpells } from '@/lib/server/battles/reactions/load-reaction-spells';
@@ -72,7 +73,7 @@ const defaultDeps: SpellMutationDeps = {
 const pickedTargetGate = (
     ctx: BattleMutationContext,
     data: SpellRequestData,
-    { targeting }: Spellcast['definition'],
+    { targeting }: SpellDefinition,
     unseen: ReadonlySet<string>
 ) =>
     targetGate({
