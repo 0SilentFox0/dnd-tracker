@@ -11,7 +11,6 @@ import {
     addedIds,
     assertCampaignRefs,
 } from '@/lib/server/campaigns/campaign-refs';
-import { parseSystemData } from '@/lib/server/characters/core/system-fields';
 import { defineResource } from '@/lib/server/content/define-resource';
 import { detachRefs } from '@/lib/server/content/detach-refs';
 import { ContentError, toJsonInput } from '@/lib/server/content/errors';
@@ -20,16 +19,19 @@ import {
     storedEffectOwners,
 } from '@/lib/server/content/traits-guard';
 import {
+    newUnitCharacteristics,
+    ownUnitCharacteristics,
+} from '@/lib/server/content/unit-characteristics';
+import {
     abilitiesJson,
     abilitySpellIds,
     withAbilityIssues,
 } from '@/lib/utils/abilities/read';
 import { parseRules, type Ruleset } from '@/lib/utils/rules/schema';
 import { splitColumnView } from '@/lib/utils/rules/systems/column-view';
+import { withForeignCharacteristics } from '@/lib/utils/rules/systems/foreign-characteristics';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
-import type { SystemData } from '@/lib/utils/rules/systems/slot';
 import {
-    keepStoredColumns,
     STORED_COLUMN,
     storedColumnUpdate,
 } from '@/lib/utils/rules/systems/stored-columns';
@@ -52,14 +54,6 @@ async function loadCampaignSystem(
 
     return { system: ruleSystemOf(rules), rules };
 }
-
-const unitCharacteristics = (
-    loaded: Awaited<ReturnType<typeof loadCampaignSystem>>,
-    value: SystemData | undefined
-) =>
-    loaded.system.characteristics.persisted && value
-        ? parseSystemData(loaded.rules, value, 'unitCharacteristics')
-        : undefined;
 
 export const unitsResource = defineResource<
     UnitRow,
@@ -111,8 +105,8 @@ export const unitsResource = defineResource<
                 actor.campaignId,
                 {
                     ...data,
-                    characteristics: unitCharacteristics(
-                        loaded,
+                    characteristics: newUnitCharacteristics(
+                        loaded.rules,
                         data.characteristics
                     ),
                 },
@@ -145,19 +139,14 @@ export const unitsResource = defineResource<
             select: { characteristics: true },
         });
 
-        const view = splitColumnView(
-            data,
-            loaded.system,
-            current?.characteristics
-        ).characteristics;
-
-        const supplied = unitCharacteristics(loaded, data.characteristics);
-
-        const characteristics =
-            view ??
-            (supplied === undefined || supplied === null
-                ? supplied
-                : keepStoredColumns(supplied, current?.characteristics));
+        const characteristics = withForeignCharacteristics(loaded.system, {
+            own:
+                splitColumnView(data, loaded.system, current?.characteristics)
+                    .characteristics ??
+                ownUnitCharacteristics(loaded.rules, data.characteristics),
+            given: data.characteristics,
+            stored: current?.characteristics,
+        });
 
         const moraleData =
             data.morale === undefined

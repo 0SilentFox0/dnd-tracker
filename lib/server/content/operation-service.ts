@@ -18,7 +18,6 @@ import {
     readCustomConditionUsage,
     updateCampaignRules,
 } from '@/lib/server/campaigns/rules';
-import { parseSystemData } from '@/lib/server/characters/core/system-fields';
 import { assertCan } from '@/lib/server/content/access';
 import { detachRefs } from '@/lib/server/content/detach-refs';
 import { ContentError, parseInput } from '@/lib/server/content/errors';
@@ -43,6 +42,7 @@ import {
     assertEffectsInComposition,
     dropForeignConditions,
 } from '@/lib/server/content/traits-guard';
+import { newUnitCharacteristics } from '@/lib/server/content/unit-characteristics';
 import { withCampaignContentWrite } from '@/lib/server/content/write';
 import { afterContentCommit } from '@/lib/server/content/write-context';
 import { systemContent } from '@/lib/server/systems/registry';
@@ -63,7 +63,6 @@ import { localeOrRequest } from '@/lib/utils/api/translate-error';
 import { toGameClassData } from '@/lib/utils/characters/classes/row';
 import { byName } from '@/lib/utils/common/text';
 import { IMPORT_KINDS } from '@/lib/utils/content/import/kinds';
-import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 import { importUnitsIntoCampaign } from '@/lib/utils/units/import-units';
 
 export type CoreContentOperationId = keyof typeof CONTENT_OPERATIONS;
@@ -397,22 +396,10 @@ async function importUnits(ctx: OperationContext) {
         ],
     });
 
-    const persisted = ruleSystemOf(rules).characteristics.persisted;
-
-    const narrowed = persisted
-        ? units.map((unit) =>
-              unit.characteristics
-                  ? {
-                        ...unit,
-                        characteristics: parseSystemData(
-                            rules,
-                            unit.characteristics,
-                            'unitCharacteristics'
-                        ),
-                    }
-                  : unit
-          )
-        : units;
+    const narrowed = units.map((unit) => ({
+        ...unit,
+        characteristics: newUnitCharacteristics(rules, unit.characteristics),
+    }));
 
     const result = await importUnitsIntoCampaign(
         prisma,

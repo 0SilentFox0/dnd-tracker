@@ -157,6 +157,8 @@ export interface RuleSystemDefinition {
             incoming: unknown,
             ctx: { isDM: boolean; baseline?: unknown }
         ): unknown;
+        /** `next`, a whole write of the column, with the keys of `from` this base does not know (state of its modules); absent = its modules keep state in `ext` only */
+        keepForeign?(from: unknown, next: SystemData): SystemData;
         /** Drops server-owned fields from the blob of a newly created character */
         initial?(value: SystemData): SystemData;
         redact?(

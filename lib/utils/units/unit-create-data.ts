@@ -4,6 +4,7 @@ import type { z } from 'zod';
 import type { createUnitSchema } from '@/lib/schemas/units';
 import { abilitiesJson } from '@/lib/utils/abilities/read';
 import { splitColumnView } from '@/lib/utils/rules/systems/column-view';
+import { withForeignCharacteristics } from '@/lib/utils/rules/systems/foreign-characteristics';
 import {
     STORED_COLUMN,
     storedColumnUpdate,
@@ -34,9 +35,14 @@ export function unitCreateData(
     data: CreateUnitData,
     system?: RuleSystemDefinition
 ): Prisma.UnitUncheckedCreateInput {
-    const base =
-        (system && splitColumnView(data, system).characteristics) ??
-        data.characteristics;
+    const own = system && splitColumnView(data, system).characteristics;
+
+    const base = own
+        ? withForeignCharacteristics(system, {
+              own,
+              given: data.characteristics,
+          })
+        : data.characteristics;
 
     const { characteristics = base } = storedColumnUpdate(
         { characteristics: base },

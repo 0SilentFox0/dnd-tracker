@@ -1,6 +1,8 @@
 import { WFRP_ADVANCEMENT } from './rules/advancement';
 import { woundsBreakdown, woundsMax } from './rules/characteristics/derive';
+import { keepForeign } from './rules/characteristics/foreign';
 import {
+    type Characteristics,
     DEFAULT_CHARACTERISTICS,
     fortuneMax,
     readCharacteristics,
@@ -120,6 +122,7 @@ export const WFRP_MODULE: RuleSystemDefinition = {
         reconcile: reconcileCharacteristics,
         redact: redactCharacteristics,
         initial: initialCharacteristics,
+        keepForeign: (from, next) => keepForeign(from, next as Characteristics),
     },
     resources: {
         tempHp: false,

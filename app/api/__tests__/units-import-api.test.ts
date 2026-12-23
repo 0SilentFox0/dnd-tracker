@@ -125,6 +125,33 @@ describe('POST units/import', () => {
         });
     });
 
+    it('keeps the characteristics keys the base does not know', async () => {
+        const ext = { wfrpmagic: { sin: 2 } };
+
+        const importOne = async (rules: object, characteristics: object) => {
+            db.unit.createMany.mockClear();
+            db.campaign.findUnique.mockResolvedValue({ rules } as never);
+
+            const res = await post({ units: [{ name: 'Shade', characteristics }] });
+
+            expect(res.status).toBe(200);
+
+            return db.unit.createMany.mock.calls[0][0].data[0].characteristics;
+        };
+
+        expect(
+            await importOne(WFRP_RULES, { move: 6, zzz: [1], ext })
+        ).toMatchObject({ move: 6, zzz: [1], ext });
+
+        const d20 = await importOne(
+            { system: { key: 'dnd5e' } },
+            { move: 6, ext }
+        );
+
+        expect(d20).toMatchObject({ strength: 10, ext });
+        expect(d20).not.toHaveProperty('move');
+    });
+
     it('звіт з невідомими расами, атаки з усіма полями, інвалідує units', async () => {
         const attack = {
             name: 'Лук',

@@ -7,6 +7,7 @@ import { nameKey } from '@/lib/utils/content/import/mapping';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { splitColumnView } from '@/lib/utils/rules/systems/column-view';
+import { withForeignCharacteristics } from '@/lib/utils/rules/systems/foreign-characteristics';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 import { resolveUnitProficiency } from '@/lib/utils/units/monster';
 import { specialAbilitiesToAbilities } from '@/lib/utils/units/special-abilities';
@@ -66,7 +67,11 @@ export function toUnitCreateData(
     keepCharacteristics = false,
     system?: RuleSystemDefinition
 ): Prisma.UnitCreateManyInput {
-    const view = system && splitColumnView(unit, system).characteristics;
+    const own = system && splitColumnView(unit, system).characteristics;
+
+    const view =
+        own &&
+        withForeignCharacteristics(system, { own, given: unit.characteristics });
 
     const columns = {
         strength: unit.strength,

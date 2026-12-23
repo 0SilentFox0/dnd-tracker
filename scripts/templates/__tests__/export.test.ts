@@ -240,6 +240,26 @@ describe('bundleToPack', () => {
         expect(pack.rows.skills?.[0].extra).toBeUndefined();
     });
 
+    it('keeps unknown keys of unit characteristics, `ext` of modules included', () => {
+        const source = bundle();
+
+        Object.assign(source.units[0], {
+            characteristics: {
+                strength: 14,
+                zzz: [1],
+                ext: { morale: { value: 2 }, addon: { charges: 1 } },
+            },
+        });
+
+        expect(
+            bundleToPack(source, manifest, slugs).rows.units?.[0]
+        ).toMatchObject({
+            strength: 14,
+            morale: 2,
+            characteristics: { zzz: [1], ext: { addon: { charges: 1 } } },
+        });
+    });
+
     it('counts rows and forces the system key into the rules', () => {
         const pack = bundleToPack(bundle(), manifest, slugs);
 
