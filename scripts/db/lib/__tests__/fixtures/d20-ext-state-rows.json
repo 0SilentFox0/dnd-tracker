@@ -1,0 +1,587 @@
+[
+    {
+        "id": "flat: every module with legacy fields",
+        "state": {
+            "position": {
+                "q": 1,
+                "r": 2
+            },
+            "dying": true,
+            "system": {
+                "key": "d20",
+                "data": {
+                    "deathSaves": {
+                        "successes": 1,
+                        "failures": 0,
+                        "stable": false
+                    },
+                    "inspiration": true,
+                    "inspirationSpent": true,
+                    "attackedWithLight": true
+                }
+            }
+        },
+        "upgraded": {
+            "position": {
+                "q": 1,
+                "r": 2
+            },
+            "dying": true,
+            "system": {
+                "key": "d20",
+                "data": {
+                    "ext": {
+                        "deathsaves": {
+                            "successes": 1,
+                            "failures": 0,
+                            "stable": false
+                        },
+                        "inspiration": {
+                            "available": true,
+                            "spent": true
+                        },
+                        "offhand": {
+                            "attackedWithLight": true
+                        }
+                    }
+                }
+            }
+        }
+    },
+    {
+        "id": "flat: only a spent inspiration",
+        "state": {
+            "position": {
+                "q": 1,
+                "r": 2
+            },
+            "system": {
+                "key": "d20",
+                "data": {
+                    "inspirationSpent": true
+                }
+            }
+        },
+        "upgraded": {
+            "position": {
+                "q": 1,
+                "r": 2
+            },
+            "system": {
+                "key": "d20",
+                "data": {
+                    "ext": {
+                        "inspiration": {
+                            "spent": true
+                        }
+                    }
+                }
+            }
+        }
+    },
+    {
+        "id": "flat: false flags store nothing",
+        "state": {
+            "position": {
+                "q": 1,
+                "r": 2
+            },
+            "system": {
+                "key": "d20",
+                "data": {
+                    "inspiration": false,
+                    "attackedWithLight": false
+                }
+            }
+        },
+        "upgraded": {
+            "position": {
+                "q": 1,
+                "r": 2
+            },
+            "system": {
+                "key": "d20",
+                "data": {}
+            }
+        }
+    },
+    {
+        "id": "mixed: flat saves beside the ext of other modules",
+        "state": {
+            "position": {
+                "q": 1,
+                "r": 2
+            },
+            "system": {
+                "key": "d20",
+                "data": {
+                    "deathSaves": {
+                        "successes": 1,
+                        "failures": 0,
+                        "stable": false
+                    },
+                    "ext": {
+                        "offhand": {
+                            "attackedWithLight": true
+                        },
+                        "retaliation": {
+                            "used": 1
+                        },
+                        "morale": {
+                            "cap": 2
+                        },
+                        "lair": {
+                            "active": true,
+                            "usedRound": 2,
+                            "lastKey": "k",
+                            "baseResistances": 3
+                        },
+                        "initiativeSwap": {
+                            "used": true
+                        }
+                    }
+                }
+            }
+        },
+        "upgraded": {
+            "position": {
+                "q": 1,
+                "r": 2
+            },
+            "system": {
+                "key": "d20",
+                "data": {
+                    "ext": {
+                        "initiativeSwap": {
+                            "used": true
+                        },
+                        "deathsaves": {
+                            "successes": 1,
+                            "failures": 0,
+                            "stable": false
+                        },
+                        "lair": {
+                            "active": true,
+                            "baseResistances": 3,
+                            "usedRound": 2,
+                            "lastKey": "k"
+                        },
+                        "morale": {
+                            "cap": 2
+                        },
+                        "offhand": {
+                            "attackedWithLight": true
+                        },
+                        "retaliation": {
+                            "used": 1
+                        }
+                    }
+                }
+            }
+        }
+    },
+    {
+        "id": "mixed: ext wins over the flat field of the same module",
+        "state": {
+            "position": {
+                "q": 1,
+                "r": 2
+            },
+            "system": {
+                "key": "d20",
+                "data": {
+                    "inspiration": true,
+                    "deathSaves": {
+                        "successes": 1,
+                        "failures": 0,
+                        "stable": false
+                    },
+                    "ext": {
+                        "inspiration": {
+                            "spent": true
+                        }
+                    }
+                }
+            }
+        },
+        "upgraded": {
+            "position": {
+                "q": 1,
+                "r": 2
+            },
+            "system": {
+                "key": "d20",
+                "data": {
+                    "ext": {
+                        "deathsaves": {
+                            "successes": 1,
+                            "failures": 0,
+                            "stable": false
+                        },
+                        "inspiration": {
+                            "spent": true
+                        }
+                    }
+                }
+            }
+        }
+    },
+    {
+        "id": "mixed: keys nobody owns stay",
+        "state": {
+            "position": {
+                "q": 1,
+                "r": 2
+            },
+            "system": {
+                "key": "d20",
+                "data": {
+                    "attackedWithLight": true,
+                    "zzz": 1,
+                    "ext": {
+                        "future": {
+                            "a": 1
+                        }
+                    }
+                }
+            }
+        },
+        "upgraded": {
+            "position": {
+                "q": 1,
+                "r": 2
+            },
+            "system": {
+                "key": "d20",
+                "data": {
+                    "zzz": 1,
+                    "ext": {
+                        "future": {
+                            "a": 1
+                        },
+                        "offhand": {
+                            "attackedWithLight": true
+                        }
+                    }
+                }
+            }
+        }
+    },
+    {
+        "id": "migrated: ext of every module",
+        "state": {
+            "position": {
+                "q": 1,
+                "r": 2
+            },
+            "system": {
+                "key": "d20",
+                "data": {
+                    "ext": {
+                        "deathsaves": {
+                            "successes": 1,
+                            "failures": 0,
+                            "stable": false
+                        },
+                        "inspiration": {
+                            "available": true
+                        },
+                        "offhand": {
+                            "attackedWithLight": true
+                        },
+                        "lair": {
+                            "active": true,
+                            "usedRound": 2,
+                            "lastKey": "k",
+                            "baseResistances": 3
+                        },
+                        "morale": {
+                            "cap": 3
+                        },
+                        "retaliation": {
+                            "used": 0
+                        },
+                        "initiativeSwap": {
+                            "used": true
+                        }
+                    }
+                }
+            }
+        },
+        "upgraded": null
+    },
+    {
+        "id": "migrated: empty slot",
+        "state": {
+            "position": {
+                "q": 1,
+                "r": 2
+            },
+            "system": {
+                "key": "d20",
+                "data": {}
+            }
+        },
+        "upgraded": null
+    },
+    {
+        "id": "broken: flat saves without numbers",
+        "state": {
+            "position": {
+                "q": 1,
+                "r": 2
+            },
+            "system": {
+                "key": "d20",
+                "data": {
+                    "deathSaves": {
+                        "successes": "x",
+                        "failures": 1
+                    },
+                    "inspiration": true
+                }
+            }
+        },
+        "upgraded": {
+            "position": {
+                "q": 1,
+                "r": 2
+            },
+            "system": {
+                "key": "d20",
+                "data": {
+                    "ext": {
+                        "inspiration": {
+                            "available": true
+                        }
+                    }
+                }
+            }
+        }
+    },
+    {
+        "id": "broken: ext entries that do not parse",
+        "state": {
+            "position": {
+                "q": 1,
+                "r": 2
+            },
+            "system": {
+                "key": "d20",
+                "data": {
+                    "ext": {
+                        "deathsaves": {
+                            "successes": "x"
+                        },
+                        "offhand": {
+                            "attackedWithLight": "yes"
+                        },
+                        "inspiration": {},
+                        "lair": {
+                            "active": 1
+                        },
+                        "retaliation": {
+                            "used": 1
+                        }
+                    }
+                }
+            }
+        },
+        "upgraded": {
+            "position": {
+                "q": 1,
+                "r": 2
+            },
+            "system": {
+                "key": "d20",
+                "data": {
+                    "ext": {
+                        "retaliation": {
+                            "used": 1
+                        }
+                    }
+                }
+            }
+        }
+    },
+    {
+        "id": "broken: ext is not a record",
+        "state": {
+            "position": {
+                "q": 1,
+                "r": 2
+            },
+            "system": {
+                "key": "d20",
+                "data": {
+                    "inspiration": true,
+                    "ext": "x"
+                }
+            }
+        },
+        "upgraded": {
+            "position": {
+                "q": 1,
+                "r": 2
+            },
+            "system": {
+                "key": "d20",
+                "data": {
+                    "ext": {
+                        "inspiration": {
+                            "available": true
+                        }
+                    }
+                }
+            }
+        }
+    },
+    {
+        "id": "broken: data is not a record",
+        "state": {
+            "position": {
+                "q": 1,
+                "r": 2
+            },
+            "system": {
+                "key": "d20",
+                "data": "x"
+            }
+        },
+        "upgraded": null
+    },
+    {
+        "id": "lair: legacy battle data moves into ext",
+        "state": {
+            "position": null,
+            "legendary": {
+                "actions": 3,
+                "actionsLeft": 1,
+                "resistLeft": 2
+            },
+            "lair": {
+                "active": true,
+                "usedRound": 2,
+                "lastKey": "k",
+                "baseResistances": 3,
+                "resistSpent": 1
+            },
+            "system": {
+                "key": "d20",
+                "data": {
+                    "deathSaves": {
+                        "successes": 1,
+                        "failures": 0,
+                        "stable": false
+                    }
+                }
+            }
+        },
+        "upgraded": {
+            "position": null,
+            "legendary": {
+                "actions": 3,
+                "actionsLeft": 1,
+                "resistLeft": 2,
+                "resistSpent": 1
+            },
+            "system": {
+                "key": "d20",
+                "data": {
+                    "ext": {
+                        "deathsaves": {
+                            "successes": 1,
+                            "failures": 0,
+                            "stable": false
+                        },
+                        "lair": {
+                            "active": true,
+                            "baseResistances": 3,
+                            "usedRound": 2,
+                            "lastKey": "k"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    {
+        "id": "lair: legacy battle data without a slot",
+        "state": {
+            "lair": {
+                "active": false,
+                "baseResistances": 2
+            }
+        },
+        "upgraded": {
+            "system": {
+                "key": "d20",
+                "data": {
+                    "ext": {
+                        "lair": {
+                            "active": false,
+                            "baseResistances": 2
+                        }
+                    }
+                }
+            }
+        }
+    },
+    {
+        "id": "lair: ext wins over the legacy battle data",
+        "state": {
+            "lair": {
+                "active": false,
+                "baseResistances": 1
+            },
+            "system": {
+                "key": "d20",
+                "data": {
+                    "ext": {
+                        "lair": {
+                            "active": true,
+                            "usedRound": 2,
+                            "lastKey": "k",
+                            "baseResistances": 3
+                        }
+                    }
+                }
+            }
+        },
+        "upgraded": {
+            "system": {
+                "key": "d20",
+                "data": {
+                    "ext": {
+                        "lair": {
+                            "active": true,
+                            "baseResistances": 3,
+                            "usedRound": 2,
+                            "lastKey": "k"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    {
+        "id": "foreign: wfrp slot",
+        "state": {
+            "system": {
+                "key": "wfrp",
+                "data": {
+                    "sin": 1,
+                    "inspiration": true
+                }
+            }
+        },
+        "upgraded": null
+    },
+    {
+        "id": "foreign: no slot",
+        "state": {
+            "position": null
+        },
+        "upgraded": null
+    }
+]

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import rows from './fixtures/d20-ext-state-rows.json';
+
 import { planD20ExtState } from '@/scripts/db/lib/backfill-d20-ext-state-plan';
 
 const SAVES = { successes: 1, failures: 0, stable: false };
@@ -53,5 +55,11 @@ describe('planD20ExtState', () => {
 
         expect(changes).toEqual([]);
         expect(unchanged).toBe(3);
+    });
+
+    it.each(rows)('stored row: $id', ({ id, state, upgraded }) => {
+        const { changes } = planD20ExtState([{ id, state }]);
+
+        expect(changes.map((c) => c.state)).toEqual(upgraded ? [upgraded] : []);
     });
 });
