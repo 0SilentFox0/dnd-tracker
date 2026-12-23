@@ -19,7 +19,7 @@
     "lib/schemas/battles.ts": 570,
     "lib/server/battles/mutations/move/move-mutation.ts": 532,
     "lib/server/compendium-import/feature-resolution.ts": 570,
-    "lib/server/content/operation-service.ts": 568,
+    "lib/server/content/operation-service.ts": 555,
     "lib/utils/abilities/engine/core/collect-modifiers.ts": 515,
     "lib/utils/abilities/registry/conditions.ts": 565,
     "lib/utils/abilities/registry/effects/index.ts": 599,
