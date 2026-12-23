@@ -138,6 +138,7 @@ export function useScenarioDraft(campaignId: string, page: ScenarioPage) {
         state,
         error,
         flush,
+        abandon: machine.abandon,
         hold,
         reload: machine.reload,
         retainLocal,

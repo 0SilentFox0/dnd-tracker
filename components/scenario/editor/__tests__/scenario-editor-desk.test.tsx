@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { useState } from 'react';
+import { type ComponentProps, useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -29,6 +29,7 @@ vi.mock('@/components/scenario/editor/rich-text/RichTextEditor', () => ({
 import ScenarioEditor from '@/components/scenario/editor';
 import { renderWithConfirm } from '@/components/ui/__tests__/uk-intl';
 import { SideSheet } from '@/components/ui/side-sheet';
+import { ApiError } from '@/lib/api/client';
 import * as api from '@/lib/api/scenario';
 import { NO_EDITOR_SLOTS, useEditorSlots } from '@/lib/hooks/scenario';
 import { releaseSectionPin } from '@/lib/utils/scenario/section-pin';
@@ -68,7 +69,15 @@ const onPick = vi.fn();
 
 const onExit = vi.fn();
 
-function Harness({ drawer }: { drawer: boolean }) {
+type DraftReady = ComponentProps<typeof ScenarioEditor>['onDraftReady'];
+
+function Harness({
+    drawer,
+    onDraftReady,
+}: {
+    drawer: boolean;
+    onDraftReady?: DraftReady;
+}) {
     const { slots, attach } = useEditorSlots();
 
     const {
@@ -106,15 +115,16 @@ function Harness({ drawer }: { drawer: boolean }) {
                 page={page}
                 onExit={onExit}
                 desk={{ slots, sceneOrder: 3, onPickSection: onPick }}
+                onDraftReady={onDraftReady}
             />
         </>
     );
 }
 
-const mount = (drawer = false) =>
+const mount = (drawer = false, onDraftReady?: DraftReady) =>
     renderWithConfirm(
         <QueryClientProvider client={new QueryClient()}>
-            <Harness drawer={drawer} />
+            <Harness drawer={drawer} onDraftReady={onDraftReady} />
         </QueryClientProvider>
     );
 
@@ -294,5 +304,27 @@ describe('ScenarioEditor desk slots', () => {
 
         expect(followed).toBe(false);
         expect(screen.getByRole('alertdialog')).toBeTruthy();
+    });
+
+    it('leaving without saving through "done" drops the text for good', async () => {
+        vi.mocked(api.saveScenarioContent).mockRejectedValue(
+            new ApiError('x', 500, '/x')
+        );
+
+        let finish = async () => {};
+
+        const { unmount } = mount(false, (draft) => {
+            finish = draft.finish ?? finish;
+        });
+
+        add();
+        act(() => void finish());
+        fireEvent.click(await screen.findByRole('button', { name: 'Вийти' }));
+        await vi.waitFor(() => expect(onExit).toHaveBeenCalledOnce());
+        expect(api.saveScenarioContent).toHaveBeenCalledOnce();
+
+        unmount();
+        await act(async () => {});
+        expect(api.saveScenarioContent).toHaveBeenCalledOnce();
     });
 });

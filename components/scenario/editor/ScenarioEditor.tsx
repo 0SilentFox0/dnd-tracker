@@ -212,14 +212,20 @@ export function ScenarioEditor({
         finishing.current = true;
 
         try {
-            if (
-                ((await draft.flush()) && !pageForm.dirty) ||
-                (await confirm({
+            const saved = await draft.flush();
+
+            if (!saved || pageForm.dirty) {
+                const leave = await confirm({
                     title: t('unsavedExit'),
                     confirmLabel: t('exit'),
-                }))
-            )
-                onExit();
+                });
+
+                if (!leave) return;
+
+                if (!saved) draft.abandon();
+            }
+
+            onExit();
         } finally {
             finishing.current = false;
         }

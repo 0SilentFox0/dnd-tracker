@@ -17,6 +17,7 @@ const mocks = vi.hoisted(() => ({
 const draft = vi.hoisted(() => ({
     setContent: vi.fn(),
     flush: vi.fn(async () => true),
+    abandon: vi.fn(),
     reload: vi.fn(),
 }));
 

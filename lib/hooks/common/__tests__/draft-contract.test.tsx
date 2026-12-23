@@ -269,6 +269,38 @@ describe.each([
         expect(server.write.mock.lastCall).toEqual([{ text: 'ab', version: 2 }]);
     });
 
+    it('a second flush answers only when the write of the first one ends', async () => {
+        const [first, second] = [
+            deferred<{ version: number }>(),
+            deferred<{ version: number }>(),
+        ];
+
+        server.write
+            .mockReturnValueOnce(first.promise)
+            .mockReturnValueOnce(second.promise);
+
+        const { result } = mount(useRig);
+
+        act(() => result.current.edit('a'));
+        await wait();
+        act(() => result.current.edit('ab'));
+        // the autosave of the tail and the button wait for the same write
+        await wait();
+
+        const done = vi.fn();
+
+        act(() => void result.current.flush().then(done));
+        first.resolve({ version: 2 });
+        await wait(0);
+        expect(server.write).toHaveBeenCalledTimes(2);
+        expect(done).not.toHaveBeenCalled();
+
+        second.resolve({ version: 3 });
+        await wait(0);
+        expect(done).toHaveBeenCalledWith(true);
+        expect(server.write).toHaveBeenCalledTimes(2);
+    });
+
     it('a conflict keeps the text and stops writing until a reload', async () => {
         server.write.mockRejectedValueOnce(conflict());
 

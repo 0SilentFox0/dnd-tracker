@@ -180,7 +180,10 @@ export function createDraftMachine<V extends object, R>(
     };
 
     const flush = async (): Promise<boolean> => {
-        await settle();
+        cancelTimer();
+
+        // not `settle`: of two waiting calls the second must see the write the first one starts
+        while (inFlight) await inFlight;
 
         if (unsaved.size && !conflict) {
             inFlight = save().finally(() => {
