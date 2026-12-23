@@ -17,10 +17,18 @@ printf '%s\n' "$PUSH_REFS" | pnpm -s ratchets:vs-main --pre-push
 
 # One process over the changed files: 1000 files take ~20 s, `lint:dirs --changed` starts eslint per folder (~2 s each).
 echo "pre-push: eslint on the files changed since main"
-base=$(git merge-base HEAD origin/main 2>/dev/null || git merge-base HEAD main)
-changed=$(git diff --name-only --diff-filter=d "$base" HEAD -- '*.ts' '*.tsx' '*.mjs' '*.js')
-if [ -n "$changed" ]; then
-    printf '%s\n' "$changed" | tr '\n' '\0' | xargs -0 pnpm -s exec eslint --quiet --cache --cache-location .eslintcache
+base=$(git merge-base HEAD origin/main 2>/dev/null || git merge-base HEAD main 2>/dev/null || true)
+if [ -z "$base" ]; then
+    echo "pre-push: no main or origin/main to compare with, eslint is skipped"
+else
+    changed=$(git -c core.quotepath=off diff --name-only --diff-filter=d "$base" HEAD -- '*.ts' '*.tsx' '*.mts' '*.mjs' '*.js' |
+        while IFS= read -r file; do
+            # a file deleted but not committed yet would stop eslint
+            if [ -f "$file" ]; then printf '%s\n' "$file"; fi
+        done)
+    if [ -n "$changed" ]; then
+        printf '%s\n' "$changed" | tr '\n' '\0' | xargs -0 pnpm -s exec eslint --quiet --cache --cache-location .eslintcache
+    fi
 fi
 
 echo "pre-push: ratchet tests (vitest project ratchets, see vitest.projects.ts)"
