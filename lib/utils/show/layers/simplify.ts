@@ -1,28 +1,7 @@
 import { INK_SIMPLIFY_EPS, STROKE_POINTS_MAX } from '@/lib/constants/show';
-import { clamp } from '@/lib/utils/common/clamp';
+import { distToSegment } from '@/lib/utils/common/segment';
 
 export const round4 = (v: number) => Math.round(v * 1e4) / 1e4;
-
-export function segDist(
-    px: number,
-    py: number,
-    ax: number,
-    ay: number,
-    bx: number,
-    by: number
-): number {
-    const dx = bx - ax;
-
-    const dy = by - ay;
-
-    const len2 = dx * dx + dy * dy;
-
-    if (len2 === 0) return Math.hypot(px - ax, py - ay);
-
-    const t = clamp(((px - ax) * dx + (py - ay) * dy) / len2, 0, 1);
-
-    return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
-}
 
 function rdp(pts: number[], eps: number): number[] {
     const n = pts.length / 2;
@@ -41,7 +20,7 @@ function rdp(pts: number[], eps: number): number[] {
         let dmax = eps;
 
         for (let i = a + 1; i < b; i++) {
-            const d = segDist(
+            const d = distToSegment(
                 pts[2 * i],
                 pts[2 * i + 1],
                 pts[2 * a],

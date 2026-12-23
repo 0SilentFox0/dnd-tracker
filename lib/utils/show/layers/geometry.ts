@@ -4,7 +4,8 @@ import {
     ZONE_MIN_SPAN,
 } from '@/lib/constants/show';
 import { clamp } from '@/lib/utils/common/clamp';
-import { round4, segDist } from '@/lib/utils/show/layers/simplify';
+import { distToSegment } from '@/lib/utils/common/segment';
+import { round4 } from '@/lib/utils/show/layers/simplify';
 import { hitZone, layerZone } from '@/lib/utils/show/layers/zones';
 import type { Box, DrawShape, SlideLayer, Zone } from '@/types/show-layers';
 
@@ -133,7 +134,7 @@ export function hitShape(
 
             for (let i = 0; i + 3 < pts.length; i += 2)
                 if (
-                    segDist(
+                    distToSegment(
                         p[0],
                         py,
                         pts[i],

@@ -1,20 +1,15 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { BattleStatus } from '@/lib/constants/battle';
-import { SHOW_TRAIL_MAX } from '@/lib/constants/show';
 import {
     applyAudioCommand,
     type AudioLibraryEntry,
     commandNeedsLibrary,
 } from '@/lib/utils/audio/audio-command';
 import { clamp } from '@/lib/utils/common/clamp';
-import { initPuzzle } from '@/lib/utils/puzzle/puzzle-command';
 import { applyLiveCommand, liveKept } from '@/lib/utils/show/layers/live';
-import { samePuzzleSpec,sameSlideContent } from '@/lib/utils/show/same-slide';
-import {
-    firstVisibleIndex,
-    nextVisibleSlide,
-    stepIndex,
-} from '@/lib/utils/show/slide-nav';
+import { sameSlideContent } from '@/lib/utils/show/same-slide';
+import { firstVisibleIndex, stepIndex } from '@/lib/utils/show/slide-nav';
+import { nextTrail, puzzleOf, slideAt } from '@/lib/utils/show/slide-placement';
 import type { BattleAudioState } from '@/types/audio';
 import type { Result } from '@/types/common';
 import type {
@@ -22,7 +17,6 @@ import type {
     ShowCommand,
     ShowState,
     Slide,
-    SlideTrailEntry,
 } from '@/types/show';
 
 export interface ShowDeck {
@@ -108,43 +102,6 @@ function autoTrack(
     const played = applyAudioCommand(audio, { action: 'play', trackId }, ctx);
 
     return played.ok ? played.value : audio;
-}
-
-const puzzleKept = (prev: ShowState | null, slide: Slide) =>
-    prev?.puzzle &&
-    prev.slide?.id === slide.id &&
-    samePuzzleSpec(prev.slide.puzzle, slide.puzzle)
-        ? { puzzle: prev.puzzle }
-        : null;
-
-const puzzleFor = (slide: Slide) =>
-    slide.kind === 'puzzle' && slide.puzzle
-        ? { puzzle: initPuzzle(slide.puzzle) }
-        : {};
-
-const slideAt = (deck: ShowDeck, index: number) => {
-    const next = nextVisibleSlide(deck.slides, index);
-
-    return {
-        slide: deck.slides[index],
-        nextImageUrl: next && !next.audience ? (next.imageUrl ?? null) : null,
-    };
-};
-
-export function nextTrail(
-    trail: SlideTrailEntry[] | undefined,
-    slide: Slide
-): SlideTrailEntry[] {
-    const { kind, puzzle: _puzzle, ...rest } = slide;
-
-    const entry = { slide: kind === 'text' ? { ...rest, kind } : rest };
-
-    if (!slide.audience) return [entry];
-
-    return [
-        ...(trail ?? []).filter((e) => e.slide.id !== slide.id),
-        entry,
-    ].slice(-SHOW_TRAIL_MAX);
 }
 
 function without(
@@ -266,7 +223,7 @@ function moveTo(prev: ShowState | null, cmd: SlideCommand, ctx: Ctx): Outcome {
                 : prev
         );
 
-    const at = slideAt(deck, index);
+    const at = slideAt(deck.slides, index);
 
     return done({
         deckId: deck.id,
@@ -274,7 +231,7 @@ function moveTo(prev: ShowState | null, cmd: SlideCommand, ctx: Ctx): Outcome {
         ...at,
         audio: autoTrack(prev?.audio ?? null, at.slide.trackId, ctx),
         ...keepCover(prev),
-        ...(puzzleKept(prev, at.slide) ?? puzzleFor(at.slide)),
+        ...puzzleOf(prev, at.slide),
         trail: nextTrail(
             cmd.action === 'open' ? undefined : prev?.trail,
             at.slide
@@ -393,7 +350,7 @@ export function refreshShowSlide(
     if (at === -1)
         at = clamp(ctx.before.findIndex((s) => s.id === prev.slide?.id), 0, deck.slides.length - 1);
 
-    const { slide, nextImageUrl } = slideAt(deck, at);
+    const { slide, nextImageUrl } = slideAt(deck.slides, at);
 
     if (
         sameSlideContent(prev.slide && dmFree(prev.slide), dmFree(slide)) &&
@@ -409,7 +366,7 @@ export function refreshShowSlide(
         deckTitle: deck.title,
         slide,
         nextImageUrl,
-        ...(puzzleKept(prev, slide) ?? puzzleFor(slide)),
+        ...puzzleOf(prev, slide),
         ...liveKept(prev, slide),
         trail: nextTrail(prev.trail, slide),
         seq: prev.seq + 1,
