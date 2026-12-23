@@ -540,9 +540,9 @@ describe('T11 battle adapters', () => {
                 body,
             });
 
-            expect(confirmationFor(action(operation), 'auto', preview)).toBe(
-                'human'
-            );
+            expect(
+                confirmationFor(action(operation), 'auto', preview, body)
+            ).toBe('human');
         }
     });
     it('maze generation and whole preparation replacement cannot erase progress in auto', async () => {
@@ -564,9 +564,9 @@ describe('T11 battle adapters', () => {
                 body,
             });
 
-            expect(confirmationFor(action(operation), 'auto', preview)).toBe(
-                'human'
-            );
+            expect(
+                confirmationFor(action(operation), 'auto', preview, body)
+            ).toBe('human');
         }
     });
     it('unsolicited rolls fail closed; manual mode is visible', async () => {

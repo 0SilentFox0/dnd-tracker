@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createMcpHandler } from 'mcp-handler';
 
+import { DATA_NOTICE } from '@/lib/ai/data-notice';
 import { mcpAuditLogger } from '@/lib/ai/mcp-audit';
 import { registerMcpCapabilities } from '@/lib/ai/mcp-capabilities';
 import { buildToolContext } from '@/lib/ai/mcp-context';
@@ -49,6 +50,7 @@ async function handler(req: Request): Promise<Response> {
         },
         {
             serverInfo: { name: 'dnd-tracker', version: '1.0.0' },
+            instructions: DATA_NOTICE,
             onEvent: mcpAuditLogger(auth.tokenId, auth.campaignId),
         }
     );

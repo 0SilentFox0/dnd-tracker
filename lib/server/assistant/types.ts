@@ -2,6 +2,7 @@ import type { Prisma } from '@prisma/client';
 import type { z } from 'zod';
 
 import type {
+    ASSISTANT_CONFIRMATION_REASONS,
     ASSISTANT_EFFECT_STATUSES,
     ASSISTANT_INTENT_STATUSES,
 } from '@/lib/constants/assistant';
@@ -44,6 +45,16 @@ export type EffectDescription = {
     targets: TargetRef[];
     description: string;
 };
+/** `standard` runs at once in `auto`; every other rule always waits for the DM and names the reason. */
+export type ConfirmationRule =
+    'standard' | 'always' | 'campaign-settings' | 'new-campaign';
+export type ConfirmationReason =
+    (typeof ASSISTANT_CONFIRMATION_REASONS)[number];
+export type ConfirmationNotice = {
+    reasons: ConfirmationReason[];
+    links: string[];
+    linkCount: number;
+};
 export type ActionPreview = {
     summary: string;
     targets: TargetRef[];
@@ -51,6 +62,11 @@ export type ActionPreview = {
     warnings: string[];
     preconditions: JsonValue;
     effects: EffectDescription[];
+    confirmation?: ConfirmationNotice;
+};
+/** `savedLinks`: links the changed records already hold where `changes[].before` does not show them; read by the policy, never stored. */
+export type PreparedPreview = Omit<ActionPreview, 'confirmation'> & {
+    savedLinks?: string[];
 };
 export type ActionResult = {
     data: JsonValue;
@@ -96,7 +112,12 @@ export type ReceiptDto = {
 export type HandoffResult = { href: string; reason: string };
 export type DispatchResult =
     | { kind: 'result'; result: ActionResult }
-    | { kind: 'pending'; intent: IntentSummary; reviewUrl: string }
+    | {
+          kind: 'pending';
+          intent: IntentSummary;
+          reviewUrl: string;
+          confirmation?: ConfirmationNotice;
+      }
     | ({ kind: 'handoff' } & HandoffResult);
 
 type ActionBase = {
@@ -124,10 +145,10 @@ export type AssistantHandoffAction = ActionBase & {
 };
 export type AssistantWriteAction = ActionBase & {
     effect: 'write' | 'paid';
-    confirmation: 'standard' | 'always';
+    confirmation: ConfirmationRule;
     /** Once per request (a dispatch or a confirmation), before any transaction or lock; throws to refuse */
     admit?(caller: AssistantCaller, input: unknown): Promise<void>;
-    prepare(caller: AssistantCaller, input: unknown): Promise<ActionPreview>;
+    prepare(caller: AssistantCaller, input: unknown): Promise<PreparedPreview>;
     /** Runs once, outside any DB transaction, after a durable claim. */
     external?(
         caller: AssistantCaller,

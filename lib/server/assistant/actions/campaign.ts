@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import type { AssistantActionDef } from '../types';
+import type { AssistantActionDef, ConfirmationRule } from '../types';
 
 import 'server-only';
 import { getTranslator } from '@/lib/i18n/translator';
@@ -44,6 +44,24 @@ const definitions = {
     delete: empty,
 };
 
+type ReadOperation =
+    'status' | 'instructions' | 'members' | 'templates' | 'onboarding';
+
+// standing instructions enter the system prompt, so they count as settings
+const CONFIRMATION: Record<
+    Exclude<keyof typeof definitions, ReadOperation>,
+    ConfirmationRule
+> = {
+    settings: 'campaign-settings',
+    'instructions.set': 'campaign-settings',
+    'members.remove': 'always',
+    create: 'new-campaign',
+    clone: 'new-campaign',
+    'template.save': 'new-campaign',
+    'template.update': 'always',
+    delete: 'always',
+};
+
 export const CAMPAIGN_ACTIONS: readonly AssistantActionDef[] = Object.entries(
     definitions
 ).map(([operation, input]): AssistantActionDef => {
@@ -82,11 +100,7 @@ export const CAMPAIGN_ACTIONS: readonly AssistantActionDef[] = Object.entries(
     return {
         ...base,
         effect: 'write',
-        confirmation: ['delete', 'members.remove', 'template.update'].includes(
-            operation
-        )
-            ? 'always'
-            : 'standard',
+        confirmation: CONFIRMATION[operation as keyof typeof CONFIRMATION],
         prepare: (caller, raw) =>
             withCampaignRuntimeWrite(caller.actor.campaignId, async () => {
                 const value = input.parse(raw) as Record<string, unknown>;

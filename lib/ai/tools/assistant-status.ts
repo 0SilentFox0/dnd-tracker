@@ -96,6 +96,7 @@ export const assistantStatusTool = defineTool({
                           changes: intent.preview.changes,
                           warnings: intent.preview.warnings,
                           effects: intent.preview.effects,
+                          confirmation: intent.preview.confirmation,
                       },
                   }
                 : null;

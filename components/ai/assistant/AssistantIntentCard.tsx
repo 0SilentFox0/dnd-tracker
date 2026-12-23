@@ -50,6 +50,35 @@ function ChangeDiff({ change }: { change: Change }) {
     );
 }
 
+function WhyConfirm({
+    notice: { reasons, links, linkCount },
+}: {
+    notice: NonNullable<IntentDetail['preview']['confirmation']>;
+}) {
+    const t = useTranslations('ai');
+
+    return (
+        <div role="note" className="rounded-sm border p-2">
+            <p className="font-medium">{t('intent.why.title')}</p>
+            <ul className="list-disc pl-5">
+                {reasons.map((reason) => (
+                    <li key={reason}>
+                        {t(`intent.why.${reason}`, { count: linkCount })}
+                    </li>
+                ))}
+            </ul>
+            {links.map((link) => (
+                <p key={link} className="text-xs break-all">
+                    {link}
+                </p>
+            ))}
+            {linkCount > links.length && (
+                <p className="text-xs">+{linkCount - links.length}</p>
+            )}
+        </div>
+    );
+}
+
 function ReceiptView({ receipt }: { receipt: AssistantReviewReceipt }) {
     const t = useTranslations('ai');
 
@@ -128,6 +157,9 @@ export function AssistantIntentCard({
                     }),
                 })}
             </p>
+            {intent.preview.confirmation && (
+                <WhyConfirm notice={intent.preview.confirmation} />
+            )}
             <ul>
                 {intent.targets.map((target, i) => (
                     <li className="break-words" key={i}>

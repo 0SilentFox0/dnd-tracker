@@ -90,20 +90,25 @@ describe('scenario actions', () => {
         if (!action) throw new Error('missing action');
 
         expect(
-            confirmationFor(action, 'auto', {
-                summary: 'Замінити вміст',
-                targets: [],
-                changes: [],
-                warnings: [],
-                preconditions: {},
-                effects: [
-                    {
-                        kind: 'update',
-                        targets: [],
-                        description: 'Замінити сторінку',
-                    },
-                ],
-            })
+            confirmationFor(
+                action,
+                'auto',
+                {
+                    summary: 'Замінити вміст',
+                    targets: [],
+                    changes: [],
+                    warnings: [],
+                    preconditions: {},
+                    effects: [
+                        {
+                            kind: 'update',
+                            targets: [],
+                            description: 'Замінити сторінку',
+                        },
+                    ],
+                },
+                {}
+            )
         ).toBe('human');
     });
     it('notesSearchAndBindingsPreserved', () => {

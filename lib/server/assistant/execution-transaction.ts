@@ -28,8 +28,8 @@ import { isApiTokenScope } from '@/lib/constants/ai';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ASSISTANT_LIMITS } from '@/lib/constants/assistant';
 import {
-    actionPreviewSchema,
     actionResultSchema,
+    preparedPreviewSchema,
 } from '@/lib/schemas/assistant';
 import { lockCampaignRow } from '@/lib/server/campaigns/lock';
 import { ContentError, parseInput } from '@/lib/server/content/errors';
@@ -346,7 +346,9 @@ async function executeInScope(
         });
 
     const fresh =
-        prepared === null ? null : parseInput(actionPreviewSchema, prepared);
+        prepared === null
+            ? null
+            : parseInput(preparedPreviewSchema, prepared);
 
     if (
         !fresh ||
@@ -368,7 +370,8 @@ async function executeInScope(
         confirmationFor(
             action,
             await executionModeFor(policyCaller, tx),
-            fresh
+            fresh,
+            input
         ) === 'human'
     )
         throw conflict();

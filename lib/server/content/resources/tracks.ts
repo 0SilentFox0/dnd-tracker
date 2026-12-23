@@ -27,7 +27,7 @@ import {
     trackPathOwnedBy,
     verifyUploadedTrack,
 } from '@/lib/supabase/battle-music-storage';
-import { parseYoutubeId } from '@/lib/utils/audio/youtube-id';
+import { parseYoutubeId, youtubeWatchUrl } from '@/lib/utils/audio/youtube-id';
 import { fetchYoutubeTitle } from '@/lib/utils/audio/youtube-oembed';
 import type { Result } from '@/types/common';
 
@@ -128,6 +128,7 @@ export const tracksResource = defineResource<
             where: { id, campaignId: actor.campaignId },
         }),
     toItem: toCampaignTrack,
+    linksOf: ({ youtubeId }) => (youtubeId ? [youtubeWatchUrl(youtubeId)] : []),
     async prepareCreate(actor, body) {
         if (body.kind === 'file' && actor.via === 'token')
             throw new ContentError(API_ERRORS.TRACK_FILE_SESSION_ONLY, 403);

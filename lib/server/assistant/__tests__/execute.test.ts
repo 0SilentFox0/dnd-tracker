@@ -295,6 +295,80 @@ describe('confirmed assistant execution', () => {
         expect(state.receipts.size).toBe(0);
     });
 
+    it.each(['chat', 'mcp'] as const)(
+        'auto over %s stops at a new external link and says why; a saved link runs',
+        async (channel) => {
+            const { db, state, action } = fixture();
+
+            const auto = async () => ({ executionMode: 'auto' });
+
+            const token = await db.apiToken.findUnique({} as never);
+
+            db.aiThread.findFirst = auto as never;
+            db.apiToken.findUnique = (async () => ({
+                ...token,
+                ...(await auto()),
+            })) as never;
+
+            const executor = createAssistantExecutor({
+                db,
+                catalog: createActionCatalog([
+                    {
+                        ...action,
+                        input: z.object({ avatar: z.string() }),
+                        prepare: async (...args) => ({
+                            ...(await action.prepare(...args)),
+                            savedLinks: ['https://old.example/a.png'],
+                        }),
+                    },
+                ]),
+            });
+
+            const via: AssistantCaller =
+                channel === 'chat'
+                    ? caller
+                    : {
+                          ...caller,
+                          actor: {
+                              ...caller.actor,
+                              via: 'token',
+                              scopes: ['characters:write'],
+                          },
+                          channel,
+                          threadId: null,
+                          tokenId: 'token',
+                      };
+
+            const notice = {
+                reasons: ['new-link'],
+                links: ['https://new.example/b.png'],
+                linkCount: 1,
+            };
+
+            expect(
+                await executor.dispatchAction(via, {
+                    ...request,
+                    input: { avatar: 'https://new.example/b.png' },
+                })
+            ).toMatchObject({ kind: 'pending', confirmation: notice });
+            expect(state.counter).toBe(0);
+
+            const [stored] = state.intents.values();
+
+            expect(stored.preview).toMatchObject({ confirmation: notice });
+            expect(stored.preview).not.toHaveProperty('savedLinks');
+
+            expect(
+                await executor.dispatchAction(via, {
+                    ...request,
+                    requestId: 'same-link',
+                    input: { avatar: 'https://old.example/a.png' },
+                })
+            ).toMatchObject({ kind: 'result' });
+            expect(state.counter).toBe(1);
+        }
+    );
+
     it('auto is read from server settings and still cannot perform destructive effects', async () => {
         const { db, state, action } = fixture();
 

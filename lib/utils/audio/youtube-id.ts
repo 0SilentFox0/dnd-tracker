@@ -11,6 +11,9 @@ const YOUTUBE_HOSTS = new Set([
 
 const PATH_KINDS = new Set(['shorts', 'embed', 'live']);
 
+export const youtubeWatchUrl = (youtubeId: string) =>
+    `https://www.youtube.com/watch?v=${youtubeId}`;
+
 function fromYoutubePath(url: URL): string | null {
     if (url.pathname === '/watch') return url.searchParams.get('v');
 

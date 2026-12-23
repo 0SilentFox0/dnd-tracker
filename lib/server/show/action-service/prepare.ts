@@ -5,12 +5,13 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { getTranslator } from '@/lib/i18n/translator';
 import { readSlides } from '@/lib/schemas/show';
 import type {
-    ActionPreview,
     AssistantCaller,
+    PreparedPreview,
 } from '@/lib/server/assistant/types';
 import { ContentError } from '@/lib/server/content/errors';
 import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
 import { toSlideDeck } from '@/lib/server/show/deck-store';
+import { externalLinks } from '@/lib/utils/ai/external-links';
 import { requestDigest } from '@/lib/utils/battle/store/stable-json';
 import { jsonContent } from '@/lib/utils/common/json';
 import type { Slide } from '@/types/show';
@@ -19,7 +20,7 @@ export async function prepareShowAction(
     caller: AssistantCaller,
     operation: string,
     input: ShowInput
-): Promise<ActionPreview> {
+): Promise<PreparedPreview> {
     return withCampaignRuntimeWrite(caller.actor.campaignId, async () => {
         await access(caller.actor);
 
@@ -122,6 +123,8 @@ export async function prepareShowAction(
             preconditions: {
                 fingerprint: requestDigest(jsonContent(snapshot)),
             },
+            // the preview hides addresses with a query
+            savedLinks: [...externalLinks(snapshot.deck?.slides)],
         };
     });
 }

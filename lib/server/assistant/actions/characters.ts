@@ -13,6 +13,7 @@ import {
 import { assertSafeCharacterAvatar } from '@/lib/server/characters/avatar-input';
 import { withCharacterOperation } from '@/lib/server/characters/operation-context';
 import { ContentError } from '@/lib/server/content/errors';
+import { externalLinks } from '@/lib/utils/ai/external-links';
 import { requestDigest } from '@/lib/utils/battle/store/stable-json';
 import { jsonContent } from '@/lib/utils/common/json';
 
@@ -148,6 +149,8 @@ export const CHARACTER_ACTIONS: readonly AssistantActionDef[] = Object.entries(
                         warnings: [],
                         preconditions: { fingerprint: requestDigest(state) },
                         effects: [{ kind, targets, description: operation }],
+                        // the preview hides DM notes behind a hash
+                        savedLinks: [...externalLinks(rows)],
                     };
                 }
             );

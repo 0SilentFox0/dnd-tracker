@@ -1,8 +1,10 @@
 import { z } from 'zod';
 
 import {
+    ASSISTANT_CONFIRMATION_REASONS,
     ASSISTANT_EFFECT_STATUSES,
     ASSISTANT_INTENT_STATUSES,
+    ASSISTANT_LIMITS,
 } from '@/lib/constants/assistant';
 
 export const executionModeSchema = z.enum(['review', 'auto']);
@@ -21,7 +23,13 @@ export const assistantTargetSchema = z.strictObject({
     id: z.string().min(1).max(100),
     name: z.string().max(500),
 });
-export const actionPreviewSchema = z.strictObject({
+export const confirmationNoticeSchema = z.strictObject({
+    reasons: z.array(z.enum(ASSISTANT_CONFIRMATION_REASONS)),
+    links: z.array(z.string()).max(ASSISTANT_LIMITS.shownLinks),
+    linkCount: z.number().int().min(0),
+});
+
+const previewBaseSchema = z.strictObject({
     summary: z.string().min(1).max(2000),
     targets: z.array(assistantTargetSchema).max(2000),
     changes: z
@@ -53,6 +61,13 @@ export const actionPreviewSchema = z.strictObject({
             })
         )
         .max(2000),
+});
+
+export const actionPreviewSchema = previewBaseSchema.extend({
+    confirmation: confirmationNoticeSchema.optional(),
+});
+export const preparedPreviewSchema = previewBaseSchema.extend({
+    savedLinks: z.array(z.string()).optional(),
 });
 export const actionResultSchema = z.strictObject({
     data: z.json(),

@@ -7,6 +7,8 @@ export const ASSISTANT_LIMITS = {
     runGraceMs: 30_000,
     intentRedactionDays: 7,
     receiptRetentionDays: 90,
+    shownLinks: 20,
+    shownLinkChars: 500,
 } as const;
 
 export const ASSISTANT_INTENT_STATUSES = [
@@ -18,6 +20,13 @@ export const ASSISTANT_INTENT_STATUSES = [
     'expired',
     'failed',
     'unknown',
+] as const;
+/** Why an action waits for the DM; the texts are `ai.intent.why.<reason>`. */
+export const ASSISTANT_CONFIRMATION_REASONS = [
+    'protected',
+    'campaign-settings',
+    'new-campaign',
+    'new-link',
 ] as const;
 export const ASSISTANT_EFFECT_STATUSES = [
     'pending',

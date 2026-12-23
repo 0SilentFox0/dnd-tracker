@@ -16,6 +16,7 @@ import {
     scenarioState,
 } from '@/lib/server/scenario/action-service';
 import { readContentStrict } from '@/lib/server/scenario/page-store';
+import { externalLinks } from '@/lib/utils/ai/external-links';
 import { jsonContent } from '@/lib/utils/common/json';
 import { resolveAiOps } from '@/lib/utils/scenario/ai-ops';
 
@@ -86,6 +87,7 @@ export const SCENARIO_EDIT_ACTION: AssistantWriteAction = {
                         description: input.summary,
                     },
                 ],
+                savedLinks: [...externalLinks(page.content)],
             };
         }),
     execute: async (ctx, raw) => {

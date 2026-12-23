@@ -162,7 +162,41 @@ it('deleteAllAlwaysHuman', async () => {
         {}
     );
 
-    expect(confirmationFor(def, 'auto', preview)).toBe('human');
+    expect(confirmationFor(def, 'auto', preview, {})).toBe('human');
+});
+it('a link already kept in the DM notes does not ask again; a new one does', async () => {
+    const def = CHARACTER_ACTIONS.find((d) => d.id === 'characters.notes');
+
+    if (!def || def.effect !== 'write') throw Error('write');
+
+    const rows = await h.character.findMany();
+
+    h.character.findMany.mockResolvedValue([
+        { ...rows[0], id: 'hero', notes: 'map: https://old.example/map' },
+    ]);
+
+    const decide = async (notes: string) => {
+        const input = { characterId: 'hero', notes };
+
+        return confirmationFor(
+            def,
+            'auto',
+            await def.prepare(
+                {
+                    actor,
+                    channel: 'chat',
+                    threadId: null,
+                    tokenId: null,
+                    locale: 'uk' as const,
+                },
+                input
+            ),
+            input
+        );
+    };
+
+    expect(await decide('changed, map: https://old.example/map')).toBe('none');
+    expect(await decide('map: https://new.example/map')).toBe('human');
 });
 it('notesAndGoalsDoNotOverwriteBiography', async () => {
     await runCharacterOperation(actor, 'notes', {

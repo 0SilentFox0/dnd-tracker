@@ -1,11 +1,11 @@
 import { z } from 'zod';
 
 import type {
-    ActionPreview,
     ActionResult,
     AssistantActionDef,
     AssistantCaller,
     AssistantWriteAction,
+    PreparedPreview,
     TargetRef,
 } from '../types';
 import {
@@ -19,6 +19,7 @@ import { createContentOperationActions } from './content-operations';
 import { contentPreviewState } from './content-preview';
 import { createContentReadActions } from './content-reads';
 import { contentSnapshot, jsonContent, snapshotHash } from './content-snapshot';
+import { recordLinks } from './saved-links';
 
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
@@ -214,7 +215,7 @@ async function prepareWrite(
     verb: Verb,
     caller: AssistantCaller,
     input: unknown
-): Promise<ActionPreview> {
+): Promise<PreparedPreview> {
     const value = input as WriteInput;
 
     const deleting = verb.startsWith('delete');
@@ -306,6 +307,7 @@ async function prepareWrite(
             before: snapshotHash(before),
             body: jsonContent(body),
         },
+        savedLinks: recordLinks(resource, before),
     };
 }
 

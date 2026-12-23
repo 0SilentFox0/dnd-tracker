@@ -59,6 +59,33 @@ it('previewAllChangesBeforeConfirm', () => {
     );
     expect(screen.getByText('"Було0"')).toBeTruthy();
 });
+it('says why the action waits and lists the new links as plain text', () => {
+    const { container } = render(
+        <AssistantIntentCard
+            campaignId="c1"
+            intent={{
+                ...intent,
+                preview: {
+                    ...intent.preview,
+                    confirmation: {
+                        reasons: ['campaign-settings', 'new-link'],
+                        links: ['https://new.example/a.png'],
+                        linkCount: 3,
+                    },
+                },
+            }}
+            onConfirm={vi.fn()}
+            onReject={vi.fn()}
+            onRefine={vi.fn()}
+        />
+    );
+
+    expect(screen.getByText(/ai\.intent\.why\.campaign-settings/)).toBeTruthy();
+    expect(screen.getByText(/ai\.intent\.why\.new-link/)).toBeTruthy();
+    expect(screen.getByText('https://new.example/a.png')).toBeTruthy();
+    expect(screen.getByText('+2')).toBeTruthy();
+    expect(container.querySelector('a')).toBeNull();
+});
 it('staleCannotApply', () => {
     render(
         <AssistantIntentCard

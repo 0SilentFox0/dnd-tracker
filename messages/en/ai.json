@@ -176,7 +176,7 @@
       "auto": "auto",
       "review": "review"
     },
-    "note": "Existing pending items are not applied. Deletion, reset, access, session-only and paid actions need separate confirmation.",
+    "note": "Existing pending items are not applied. Deletion, reset, access, campaign settings, new links, session-only and paid actions need separate confirmation.",
     "backToReview": "Back to review",
     "enableAuto": "Enable auto",
     "accepted": "The server accepted the mode change. Waiting for the fresh state; refresh the page if needed.",
@@ -185,7 +185,7 @@
       "title": "Enable auto for upcoming actions?",
       "description": "Ordinary new actions will run under the server policy. Existing proposals are not applied, permissions are not widened.",
       "confirm": "Enable for upcoming actions",
-      "body": "Dangerous and paid actions always stay for human confirmation. Only this {target, select, thread {thread} other {token}} changes."
+      "body": "Dangerous and paid actions, campaign settings and new links always stay for human confirmation. Only this {target, select, thread {thread} other {token}} changes."
     }
   },
   "context": {
@@ -255,6 +255,13 @@
     "refresh": "Restore the queue"
   },
   "intent": {
+    "why": {
+      "title": "Why confirmation is needed",
+      "protected": "A person always confirms this.",
+      "campaign-settings": "Campaign settings.",
+      "new-campaign": "A new campaign or template.",
+      "new-link": "New external links: {count}. Check them."
+    },
     "channelChat": "Chat",
     "validUntil": "Valid until: {date}",
     "paid": "Paid generation: explicit confirmation required",

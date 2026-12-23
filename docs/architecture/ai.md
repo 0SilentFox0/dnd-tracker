@@ -105,6 +105,22 @@
 - `propose_scenario_edit` вимагає `scenario:write` та готує `scenario.propose-edit`. До підтвердження немає окремого застосовного legacy proposal. Підтвердження створює й застосовує один proposal через єдиний T6 writer у scoped transaction; save, snapshot та receipt атомарні. Старі pending proposals підхоплюються session queue через `scenario.legacy-proposal`, без другого writer.
 - Тул `propose_scene_slide` прибрано з реєстру (завжди відмовляв: payload без explicit consent і trusted run claim); у старих тредах лишився лише чип. Canonical `show.generate` потребує `explicitRequest`, human confirmation та trusted `caller.runId`; поточні T14 transports не створюють runId, тому paid action відмовляє до intent/provider. Run identity/retry/recovery належать T15. Поле `runId` від моделі цього не змінює. Чинна генерація людиною у native UI збережена.
 
+**Коли `auto` усе одно питає ДМ** (`confirmationFor`, `lib/server/assistant/policy.ts` — єдина точка для чату й `/api/mcp`, перевіряється при prepare і ще раз у транзакції виконання). Кожна write-дія оголошує `confirmation`:
+
+| Правило | В `auto` | Причина на картці | Дії |
+|---|---|---|---|
+| `standard` | виконується одразу | — | звичайні create/update |
+| `campaign-settings` | чекає | «Налаштування кампанії» | `campaign.settings`, `campaign.instructions.set` (постійні інструкції потрапляють у системний промпт) |
+| `new-campaign` | чекає | «Нова кампанія або шаблон» | `campaign.create`, `campaign.clone`, `campaign.template.save` |
+| `always` | чекає | «Завжди підтверджує людина» | видалення, скидання, доступ, платні |
+
+- **Нове зовнішнє посилання** зупиняє будь-яку дію, незалежно від правила: `externalLinks` (`lib/utils/ai/external-links.ts`) обходить увесь input (вкладені документи, слайди, треки, markdown, ключі, `//host`, закодоване `/_next/image?url=`) і віднімає посилання, які запис уже має. «Уже має» = `changes[].before` прев'ю (крім `$dependencies`) плюс `savedLinks` з `prepare`. Власне сховище проєкту (`isHostedOnProjectStorage`) не рахується. Імпорт порівнює з рядками, які оновлює за назвою (`actions/saved-links.ts`).
+- Якщо `before` дії не показує збережених значень (хеш, `null`, інша форма), `prepare` має повернути `savedLinks`, інакше незмінене посилання питатиме щоразу. `savedLinks` не зберігається й не виходить назовні. Рядок, що тримає посилання не текстом (YouTube id треку), оголошує `linksOf` у ресурсі контенту.
+- Причини лежать у `preview.confirmation` (`{ reasons, links, linkCount }`), їх показує `AssistantIntentCard` (`ai.intent.why.*`; адреси — текстом, не посиланнями) і бачить модель у `pending` та `assistant_status`.
+- Нова write-дія не пройде `confirmation-registry.test.ts`, доки її правило не вписано в таблицю тесту.
+
+**Дані в промпті.** Блоки з вмістом кампанії, гравців та імпорту мають `data: true` у `ContextBlock` і йдуть між `<campaign-data>` і `</campaign-data>` (тег усередині вмісту знешкоджується, тож текст не може вдати інший блок). `DATA_NOTICE` (`lib/ai/data-notice.ts`) каже моделі, що це дані й що так само слід читати результати тулів; MCP-клієнт отримує його як `instructions` сервера. Це підказка, не захист: захищає політика вище.
+
 Модельних `confirm/apply/set-auto` tools немає. Небезпечні дії та session-only execution лишаються за session UI. Token compendium reads повертають handoff, source-note текст читається лише через явний session UI selection. Нема raw compendium JSON, credentials чи signed upload URLs; player draft AI лишається окремим.
 
 Default durable effects маршрутизуються за збереженим payload, зі збереженням чинних after-commit callbacks доменів: content invalidate/track cleanup, battle messages/left-active, show `{campaignId,show}` через `publishShow`, show `{campaignId,urls}` через `runShowMediaCleanup`. Strict publication failures лишаються failed для reconciliation. External started/result і фінальна atomicity T12 не змінені; unknown paid external ніколи не повторюється для оплати.

@@ -157,7 +157,7 @@ it('resetProgressAlwaysHuman', async () => {
         { characterId: 'hero' }
     );
 
-    expect(confirmationFor(action, 'auto', preview)).toBe('human');
+    expect(confirmationFor(action, 'auto', preview, {})).toBe('human');
 });
 it('explicitDmRollOrServerFormulaNoInventedRoll', () => {
     const action = CHARACTER_PROGRESSION_ACTIONS.find(

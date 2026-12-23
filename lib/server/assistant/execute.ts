@@ -8,7 +8,7 @@ import {
 import { executeIntentTransaction } from './execution-transaction';
 import { executionModeFor, type ExecutorDeps } from './executor-deps';
 import { createIntent, intentOwner, intentSummary } from './intent-store';
-import { confirmationFor } from './policy';
+import { confirmationFor, confirmationNotice, shownPreview } from './policy';
 import { identifyActionRequest } from './prepare';
 import { ASSISTANT_EFFECT_HANDLERS } from './runtime-effects';
 import type {
@@ -23,8 +23,8 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/config';
 import {
-    actionPreviewSchema,
     actionResultSchema,
+    preparedPreviewSchema,
 } from '@/lib/schemas/assistant';
 import { rejectProposal } from '@/lib/server/assistant/proposals';
 import { lockCampaignRow } from '@/lib/server/campaigns/lock';
@@ -226,10 +226,14 @@ async function dispatchActionWith(
 
     await action.admit?.(caller, input);
 
-    const preview = parseInput(
-        actionPreviewSchema,
+    const prepared = parseInput(
+        preparedPreviewSchema,
         await action.prepare(caller, input)
     );
+
+    const confirmation = confirmationNotice(action, prepared, input);
+
+    const preview = shownPreview(prepared, confirmation);
 
     if (action.external && caller.runId)
         preview.preconditions = {
@@ -243,8 +247,12 @@ async function dispatchActionWith(
     });
 
     if (
-        confirmationFor(action, await executionModeFor(caller, db), preview) ===
-        'none'
+        confirmationFor(
+            action,
+            await executionModeFor(caller, db),
+            prepared,
+            input
+        ) === 'none'
     ) {
         const receipt = await executeIntent(
             deps,
@@ -263,6 +271,7 @@ async function dispatchActionWith(
         kind: 'pending',
         intent,
         reviewUrl: `/campaigns/${caller.actor.campaignId}/dm/assistant?intent=${intent.id}`,
+        ...(confirmation.reasons.length > 0 && { confirmation }),
     };
 }
 

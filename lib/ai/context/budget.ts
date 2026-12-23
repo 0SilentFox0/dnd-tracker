@@ -8,10 +8,28 @@ export type ContextBlock = {
     label: string;
     required?: boolean;
     maxChars?: number;
+    /** Content written by players, imports or the campaign: fenced, so that it cannot pose as another block. */
+    data?: boolean;
 } & ({ text: string; value?: never } | { value: unknown; text?: never });
 
+const FENCE = 'campaign-data';
+
+const FENCE_CHARS = `<${FENCE}>\n\n</${FENCE}>`.length;
+
+const fenced = (b: ContextBlock, body: string) =>
+    `${b.label}:\n${
+        b.data
+            ? `<${FENCE}>\n${body.replace(/<(\/?)campaign-data/gi, '<$1campaign_data')}\n</${FENCE}>`
+            : body
+    }`;
+
 const render = (b: ContextBlock) =>
-    `${b.label}:\n${typeof b.text === 'string' ? publicToolData(b.text) : JSON.stringify(publicToolData(b.value))}`;
+    fenced(
+        b,
+        typeof b.text === 'string'
+            ? String(publicToolData(b.text))
+            : JSON.stringify(publicToolData(b.value))
+    );
 
 /** Required blocks are indivisible. Optional blocks are valid JSON pages, never sliced JSON. */
 export function fitContext(
@@ -38,7 +56,7 @@ export function fitContext(
 
     for (const block of blocks.filter((b) => !b.required)) {
         const remaining = Math.min(
-            block.maxChars ?? budget,
+            (block.maxChars ?? budget) + (block.data ? FENCE_CHARS : 0),
             budget - parts.join('\n\n').length - (parts.length ? 2 : 0)
         );
 
@@ -68,7 +86,18 @@ export function fitContext(
         const total = entries ? entries.length : (value as string).length;
 
         const page = (count: number) =>
-            `${block.label}:\n${JSON.stringify({ truncated: true, notice: '[truncated] Read the full data with a tool if needed.', ...(entries ? { items: entries.slice(0, count) } : { text: (value as string).slice(0, count) }), total, nextOffset: count })}`;
+            fenced(
+                block,
+                JSON.stringify({
+                    truncated: true,
+                    notice: '[truncated] Read the full data with a tool if needed.',
+                    ...(entries
+                        ? { items: entries.slice(0, count) }
+                        : { text: (value as string).slice(0, count) }),
+                    total,
+                    nextOffset: count,
+                })
+            );
 
         let low = 0;
 
@@ -86,7 +115,10 @@ export function fitContext(
 
             if (block.id) includedIds?.push(block.id);
         } else {
-            const marker = `${block.label}:\n${JSON.stringify({ truncated: true, nextOffset: 0 })}`;
+            const marker = fenced(
+                block,
+                JSON.stringify({ truncated: true, nextOffset: 0 })
+            );
 
             if (marker.length <= remaining) {
                 parts.push(marker);

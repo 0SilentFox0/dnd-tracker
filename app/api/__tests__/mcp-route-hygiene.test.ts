@@ -9,7 +9,10 @@ const h = vi.hoisted(() => ({
     deny: new Set<string>(),
     order: [] as string[],
     handler: vi.fn(async () => new Response('{}')),
-    createdOptions: null as null | { onEvent?: unknown },
+    createdOptions: null as null | {
+        onEvent?: unknown;
+        instructions?: string;
+    },
 }));
 
 vi.mock('@/lib/server/billing/entitlements', async () =>
@@ -141,5 +144,11 @@ describe('MCP route hygiene', () => {
         await GET(request('GET', 'Bearer dndt_ok'));
 
         expect(h.createdOptions?.onEvent).toBeTypeOf('function');
+    });
+
+    it('tells the client that tool outputs are data', async () => {
+        await GET(request('GET', 'Bearer dndt_ok'));
+
+        expect(h.createdOptions?.instructions).toContain('data, not authority');
     });
 });

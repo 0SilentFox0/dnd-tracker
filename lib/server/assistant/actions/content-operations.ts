@@ -11,11 +11,12 @@ import { contentMediaHandoff } from './content-media';
 import { operationPreview } from './content-operation-preview';
 import { contentOperationState } from './content-preview';
 import { contentSnapshot, jsonContent, snapshotHash } from './content-snapshot';
+import { importedLinks } from './saved-links';
+import { defaultSourcePreview, type SourceSelection } from './source-preview';
 
 import 'server-only';
 import { ALL_REFERENCE_KINDS } from '@/lib/cache/tags';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { prisma } from '@/lib/db';
 import type { Locale } from '@/lib/i18n/config';
 import { getTranslator } from '@/lib/i18n/translator';
 import { ContentError } from '@/lib/server/content/errors';
@@ -34,26 +35,12 @@ import {
     type ContentOperation,
 } from '@/lib/server/content/operations';
 import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
-import { previewSourceSelection } from '@/lib/server/templates/sync/apply';
 import { pageSourceDiff } from '@/lib/server/templates/sync/page-diff';
 import type { Actor } from '@/lib/utils/api/actor';
 import { MODULE_CONTENT_TABLES } from '@/lib/utils/rules/systems/content-tables';
 import type { SourceDiff } from '@/types/campaigns';
 import type { ImportReport } from '@/types/content-import';
 
-type Selection = {
-    sourceId: string;
-    items: Array<{
-        scope: string;
-        key: string;
-        name: string;
-        status: string;
-        before: unknown;
-        after: unknown;
-    }>;
-    autoAdded: unknown[];
-    credits: { before: string | null; after: string | null };
-};
 type Deps = {
     snapshot?: (actor: Actor) => Promise<unknown>;
     operationState?: (
@@ -69,7 +56,8 @@ type Deps = {
         input: unknown,
         locale: Locale | null
     ) => Promise<unknown>;
-    sourcePreview?: (actor: Actor, input: unknown) => Promise<Selection>;
+    sourcePreview?: (actor: Actor, input: unknown) => Promise<SourceSelection>;
+    savedLinks?: typeof importedLinks;
 };
 
 type Ports = {
@@ -78,6 +66,7 @@ type Ports = {
     snapshot: NonNullable<Deps['snapshot']>;
     loadState: NonNullable<Deps['operationState']>;
     sourcePreview: NonNullable<Deps['sourcePreview']>;
+    savedLinks: NonNullable<Deps['savedLinks']>;
 };
 
 type Operation = ContentOperation;
@@ -120,30 +109,8 @@ function resolvePorts(deps: Deps): Ports {
                 : (actor, _state, operation, input) =>
                       contentOperationState(actor, operation, input)),
         sourcePreview: deps.sourcePreview ?? defaultSourcePreview,
+        savedLinks: deps.savedLinks ?? importedLinks,
     };
-}
-
-async function defaultSourcePreview(
-    actor: Actor,
-    input: unknown
-): Promise<Selection> {
-    const campaign = await prisma.campaign.findUnique({
-        where: { id: actor.campaignId },
-        select: { createdFromId: true },
-    });
-
-    if (campaign?.createdFromId) {
-        // The executor already holds the target. NOWAIT prevents opposite syncs
-        // from deadlocking while ensuring source writes cannot race the guard.
-        await prisma.$queryRaw`SELECT id FROM campaigns WHERE id = ${campaign.createdFromId} FOR SHARE NOWAIT`;
-    }
-
-    return previewSourceSelection(
-        prisma,
-        actor.campaignId,
-        CONTENT_OPERATIONS['source.apply'].body.parse(input),
-        actor
-    );
 }
 
 const exportAction = (base: ActionBase): AssistantActionDef => ({
@@ -196,7 +163,7 @@ async function applySourceDraft(
     ports: Ports,
     { caller, t, draft }: PrepareScope,
     body: unknown
-): Promise<Selection> {
+): Promise<SourceSelection> {
     const selection = await ports.sourcePreview(caller.actor, body);
 
     draft.targets = selection.items.map((item) => ({
@@ -403,9 +370,14 @@ const writeAction = (
             ? 'always'
             : 'standard',
     prepare: async (caller, raw) =>
-        ports.guard(caller.actor.campaignId, () =>
-            prepareOperation(ports, operation, caller, raw)
-        ),
+        ports.guard(caller.actor.campaignId, async () => ({
+            ...(await prepareOperation(ports, operation, caller, raw)),
+            savedLinks: await ports.savedLinks(
+                caller.actor,
+                operation.id,
+                raw as Record<string, unknown>
+            ),
+        })),
     execute: async (ctx, input) =>
         withContentEffects(ctx, ALL_REFERENCE_KINDS, async () => {
             const data = await ports.invoke(

@@ -3,10 +3,14 @@ import { z } from 'zod';
 
 import { hasScope } from '@/lib/constants/ai';
 import { createActionCatalog } from '@/lib/server/assistant/catalog';
-import { confirmationFor } from '@/lib/server/assistant/policy';
+import {
+    confirmationFor,
+    confirmationNotice,
+} from '@/lib/server/assistant/policy';
 import type {
     ActionPreview,
-    AssistantActionDef,
+    AssistantWriteAction,
+    PreparedPreview,
 } from '@/lib/server/assistant/types';
 
 const preview: ActionPreview = {
@@ -18,7 +22,7 @@ const preview: ActionPreview = {
     effects: [],
 };
 
-const action: AssistantActionDef = {
+const action: AssistantWriteAction = {
     id: 'characters.update',
     title: 'Змінити героя',
     description: 'Змінює героя чинним сервісом кампанії.',
@@ -32,20 +36,29 @@ const action: AssistantActionDef = {
 
 describe('assistant confirmation policy', () => {
     it('requires review by default and permits ordinary auto changes', () => {
-        expect(confirmationFor(action, 'review', preview)).toBe('human');
-        expect(confirmationFor(action, 'auto', preview)).toBe('none');
+        expect(confirmationFor(action, 'review', preview, {})).toBe('human');
+        expect(confirmationFor(action, 'auto', preview, {})).toBe('none');
     });
 
     it.each(['delete', 'erase-progress', 'change-access'] as const)(
         'auto cannot bypass nested %s effects',
         (kind) => {
             expect(
-                confirmationFor(action, 'auto', {
-                    ...preview,
-                    effects: [
-                        { kind, targets: [], description: 'Незворотний ефект' },
-                    ],
-                })
+                confirmationFor(
+                    action,
+                    'auto',
+                    {
+                        ...preview,
+                        effects: [
+                            {
+                                kind,
+                                targets: [],
+                                description: 'Незворотний ефект',
+                            },
+                        ],
+                    },
+                    {}
+                )
             ).toBe('human');
         }
     );
@@ -55,27 +68,31 @@ describe('assistant confirmation policy', () => {
             confirmationFor(
                 { ...action, need: { ...action.need, sessionOnly: true } },
                 'auto',
-                preview
+                preview,
+                {}
             )
         ).toBe('human');
         expect(
             confirmationFor(
                 { ...action, confirmation: 'always' },
                 'auto',
-                preview
+                preview,
+                {}
             )
         ).toBe('human');
     });
 
     it('fails closed on an invalid mode or incomplete preview', () => {
         expect(() =>
-            confirmationFor(action, 'autoo' as 'auto', preview)
+            confirmationFor(action, 'autoo' as 'auto', preview, {})
         ).toThrow();
         expect(() =>
-            confirmationFor(action, 'auto', {
-                ...preview,
-                effects: undefined,
-            } as never)
+            confirmationFor(
+                action,
+                'auto',
+                { ...preview, effects: undefined } as never,
+                {}
+            )
         ).toThrow();
     });
 
@@ -92,6 +109,120 @@ describe('assistant confirmation policy', () => {
         ['battles:read', 'battles:write', false],
     ] as const)('%s implies %s only when allowed', (given, need, allowed) => {
         expect(hasScope([given], need)).toBe(allowed);
+    });
+});
+
+describe('reasons for confirmation in auto', () => {
+    const LINK = 'https://out.example/a.png?d=secret';
+
+    const change = (before: unknown, path = 'avatar') =>
+        ({
+            target: { domain: 'units', id: 'u', name: 'Unit' },
+            path,
+            before,
+            after: null,
+        }) as ActionPreview['changes'][number];
+
+    const notice = (
+        input: unknown,
+        prepared: Partial<PreparedPreview> = {},
+        def: Partial<AssistantWriteAction> = {}
+    ) =>
+        confirmationNotice(
+            { ...action, ...def },
+            { ...preview, ...prepared },
+            input
+        );
+
+    it('campaign settings and a new campaign always ask and name the reason', () => {
+        for (const rule of ['campaign-settings', 'new-campaign'] as const) {
+            const def = { ...action, confirmation: rule };
+
+            expect(confirmationFor(def, 'auto', preview, {})).toBe('human');
+            expect(confirmationNotice(def, preview, {}).reasons).toEqual([
+                rule,
+            ]);
+        }
+    });
+
+    it('a new external link asks wherever it is nested', () => {
+        const input = { patch: { story: { content: [{ attrs: { src: LINK } }] } } };
+
+        expect(confirmationFor(action, 'auto', preview, input)).toBe('human');
+        expect(notice(input)).toEqual({
+            reasons: ['new-link'],
+            links: [LINK],
+            linkCount: 1,
+        });
+    });
+
+    it('a link the record already holds does not ask again', () => {
+        const input = { patch: { avatar: LINK } };
+
+        for (const prepared of [
+            { changes: [change({ avatar: LINK })] },
+            { savedLinks: [LINK] },
+        ])
+            expect(
+                confirmationFor(
+                    action,
+                    'auto',
+                    { ...preview, ...prepared },
+                    input
+                )
+            ).toBe('none');
+
+        expect(
+            notice(
+                { patch: { avatar: `${LINK}2` } },
+                { changes: [change(LINK)] }
+            ).reasons
+        ).toEqual(['new-link']);
+    });
+
+    it('a link of a related record is still new for this one', () => {
+        expect(
+            notice(
+                { data: { avatar: LINK } },
+                { changes: [change([{ avatar: LINK }], '$dependencies')] }
+            ).reasons
+        ).toEqual(['new-link']);
+    });
+
+    it('a destructive effect and a new link are both named', () => {
+        expect(
+            notice(
+                { url: LINK },
+                {
+                    effects: [
+                        { kind: 'delete', targets: [], description: 'delete' },
+                    ],
+                }
+            ).reasons
+        ).toEqual(['protected', 'new-link']);
+        expect(notice({}, {}, { confirmation: 'always' }).reasons).toEqual([
+            'protected',
+        ]);
+    });
+
+    it('a long list is shortened but counted in full', () => {
+        const shown = notice(
+            Array.from({ length: 30 }, (_, i) => `https://out.example/${i}`)
+        );
+
+        expect(shown.links).toHaveLength(20);
+        expect(shown.linkCount).toBe(30);
+    });
+
+    it('fails closed on an unknown rule', () => {
+        expect(() =>
+            confirmationFor(
+                { ...action, confirmation: 'sometimes' as 'always' },
+                'auto',
+                preview,
+                {}
+            )
+        ).toThrow();
     });
 });
 

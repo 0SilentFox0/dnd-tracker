@@ -1,12 +1,13 @@
 import { TRACK_TITLE_MAX } from '@/lib/constants/music';
 import { safeFetchBuffer } from '@/lib/utils/api/safe-fetch';
+import { youtubeWatchUrl } from '@/lib/utils/audio/youtube-id';
 
 const OEMBED_MAX_BYTES = 64 * 1024;
 
 export async function fetchYoutubeTitle(
     youtubeId: string
 ): Promise<string | null> {
-    const watch = `https://www.youtube.com/watch?v=${youtubeId}`;
+    const watch = youtubeWatchUrl(youtubeId);
 
     try {
         const res = await safeFetchBuffer(

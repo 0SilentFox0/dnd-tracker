@@ -13,7 +13,10 @@ import { SHOW_ACTIONS } from '@/lib/server/assistant/actions/show';
 import { SHOW_ACTION_COVERAGE } from '@/lib/server/assistant/actions/show-coverage';
 import { createActionCatalog } from '@/lib/server/assistant/catalog';
 import { createAssistantExecutor } from '@/lib/server/assistant/execute';
-import { confirmationFor } from '@/lib/server/assistant/policy';
+import {
+    confirmationFor,
+    confirmationNotice,
+} from '@/lib/server/assistant/policy';
 import type {
     AssistantCaller,
     AssistantWriteAction,
@@ -435,9 +438,43 @@ describe('T12 show/media', () => {
                     (a) => a.id === 'show.decks.save'
                 ) as AssistantWriteAction,
                 'auto',
-                preview
+                preview,
+                input
             )
         ).toBe('human');
+    });
+    it('a slide image from a new site asks in auto; the saved one does not', async () => {
+        const action = SHOW_ACTIONS.find(
+            (a) => a.id === 'show.decks.save'
+        ) as AssistantWriteAction;
+
+        const saved = { ...slide, imageUrl: 'https://old.example/a.png?v=1' };
+
+        f.deck.slides = [saved];
+
+        const notice = async (slides: unknown[]) => {
+            const input = save();
+
+            input.body.slides = slides as (typeof slide)[];
+
+            return confirmationNotice(
+                action,
+                await prepareShowAction(caller, 'decks.save', input),
+                input
+            );
+        };
+
+        expect((await notice([saved])).reasons).toEqual([]);
+        expect(
+            await notice([
+                saved,
+                { id: 'slide0002', imageUrl: 'https://new.example/secret.png' },
+            ])
+        ).toEqual({
+            reasons: ['new-link'],
+            links: ['https://new.example/secret.png'],
+            linkCount: 1,
+        });
     });
     it('paid adapter without a trusted run identity fails closed', async () => {
         const x = externalFixture();

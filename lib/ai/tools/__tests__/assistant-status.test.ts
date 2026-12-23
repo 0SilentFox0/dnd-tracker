@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 
 import { fakeModule } from '@/lib/test/fake-modules';
 fakeModule('@/lib/db', () => ({
@@ -70,4 +70,41 @@ it('status still returns an authorized durable receipt after preview redaction',
         },
     });
     expect(text).not.toContain('SECRET');
+});
+it('the model learns why its own proposal waits', async () => {
+    const confirmation = {
+        reasons: ['new-link'],
+        links: ['https://new.example/a.png'],
+        linkCount: 1,
+    };
+
+    const { prisma } = await import('@/lib/db');
+
+    vi.spyOn(prisma.assistantIntent, 'findFirst').mockResolvedValueOnce({
+        id: 'i',
+        actionId: 'show.command',
+        status: 'pending',
+        summary: 'Slide',
+        targets: [],
+        expiresAt: new Date(Date.now() + 60000),
+        createdAt: new Date(),
+        redactedAt: null,
+        channel: 'chat',
+        preview: {
+            summary: 'Slide',
+            targets: [],
+            changes: [],
+            warnings: [],
+            preconditions: { secret: 'PRECONDITION' },
+            effects: [],
+            confirmation,
+        },
+    } as never);
+
+    const text = await runTool(assistantStatusTool, ctx, { intentId: 'i' });
+
+    expect(JSON.parse(text)).toMatchObject({
+        data: { intent: { preview: { confirmation } } },
+    });
+    expect(text).not.toContain('PRECONDITION');
 });
