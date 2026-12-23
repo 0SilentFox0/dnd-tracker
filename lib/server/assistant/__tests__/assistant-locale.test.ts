@@ -24,6 +24,7 @@ const h = vi.hoisted(() => ({
             'background',
             'artifactSet',
             'career',
+            'gameClass',
             'mainSkill',
             'skill',
             'skillTree',

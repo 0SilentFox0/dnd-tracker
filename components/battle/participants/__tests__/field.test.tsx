@@ -23,7 +23,7 @@ import { ParticipantSide } from '@/lib/constants/battle';
 import { BattleSceneContexts } from '@/lib/hooks/battle';
 import { withSceneDefaults } from '@/lib/hooks/battle/__tests__/scene-defaults';
 import type { BattleSceneValue } from '@/lib/hooks/battle/types';
-import { render } from '@/lib/i18n/test/render-uk';
+import { render, renderWithConfirm } from '@/lib/i18n/test/render-uk';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import type { FxImpact } from '@/lib/utils/battle/fx';
 import { buildDisplayEffects, turnQueue } from '@/lib/utils/battle/view';
@@ -266,7 +266,13 @@ describe('поле бою', () => {
         });
 
         it('DM бачить КЛ цілі й розбивку', () => {
-            render(<BattleLog />, { wrapper: wrap(withEntries(true)) });
+            const Scene = wrap(withEntries(true));
+
+            renderWithConfirm(
+                <Scene>
+                    <BattleLog />
+                </Scene>
+            );
 
             expect(document.body.textContent).toContain('КЛ цілі: 17');
             expect(screen.getAllByText('d8+3 = 9').length).toBeGreaterThan(0);
