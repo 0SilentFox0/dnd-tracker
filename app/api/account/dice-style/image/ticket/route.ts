@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 
-import { USER_DICE_IMAGE_RATE } from '@/lib/constants/dice-style';
 import { diceImageTicketSchema } from '@/lib/schemas/dice-style';
 import { createUserDiceImageTicket } from '@/lib/server/users/dice-style';
 import { requireAuth } from '@/lib/utils/api/api-auth';
@@ -8,7 +7,7 @@ import { errorResponse } from '@/lib/utils/api/api-response';
 import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
 import { handleApiError } from '@/lib/utils/api/error-handler';
 import { parseBody } from '@/lib/utils/api/parse-body';
-import { checkRateLimit, rateLimitResponse } from '@/lib/utils/api/rate-limit';
+import { limitUploadTicket } from '@/lib/utils/api/upload-limit';
 
 export async function POST(req: Request) {
     try {
@@ -16,14 +15,12 @@ export async function POST(req: Request) {
 
         if (auth instanceof NextResponse) return auth;
 
-        const rate = await checkRateLimit({
-            userId: auth.userId,
-            scope: 'user-dice-image-upload',
-            ...USER_DICE_IMAGE_RATE,
-            memoryFallback: true,
-        });
+        const blocked = await limitUploadTicket(
+            auth.userId,
+            'user-dice-image-upload'
+        );
 
-        if (!rate.allowed) return rateLimitResponse(rate);
+        if (blocked) return blocked;
 
         const body = await parseBody(diceImageTicketSchema, req);
 

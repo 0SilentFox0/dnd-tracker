@@ -34,6 +34,7 @@ import {
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { withDM } from '@/lib/utils/api/as-dm';
 import { parseBody } from '@/lib/utils/api/parse-body';
+import { limitUploadTicket } from '@/lib/utils/api/upload-limit';
 import { removedSlideUrls, slideImageUrls } from '@/lib/utils/show/deck-files';
 import { applyShowCommand } from '@/lib/utils/show/show-command';
 import type { ShowState, Slide } from '@/types/show';
@@ -245,10 +246,14 @@ export function deleteDeckHandler(campaignId: string, deckId: string) {
 }
 
 export function issueSlideUploadHandler(req: Request, campaignId: string) {
-    return withDM(campaignId, 'issue slide upload', async () => {
+    return withDM(campaignId, 'issue slide upload', async (access) => {
         const body = await parseBody(slideUploadRequestSchema, req);
 
         if (body instanceof NextResponse) return body;
+
+        const blocked = await limitUploadTicket(access.userId, 'slide-upload');
+
+        if (blocked) return blocked;
 
         const ticket = await createSlideUploadTicket(
             campaignId,

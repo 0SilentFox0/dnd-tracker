@@ -107,6 +107,7 @@ Themed surfaces use Tailwind tokens from `app/globals.css` (`bg-hud-page/surface
 - Decision: a Redis outage must not stop a game, so battle limits run on memory during one. Today only `RATE_LIMIT_ALLOW_MEMORY=1` provides that: `pipeline-deps.ts` passes `failClosed: true`, so without the variable every battle mutation answers 503. The variable opens **every** scope, the paid ones included.
 - Each check that ran without Redis increments `ratelimit.degraded` (`mode=open|closed`); the ops alert rule of the same name (`lib/ops/alert-rules.ts`) warns from 1 and is critical from 20 per 5 minutes. A refusal by a limit is `ratelimit.denied`.
 - It never fails closed on Vercel `preview`/`development` (`VERCEL_ENV`) or outside `NODE_ENV=production`.
+- **Upload tickets:** every function that issues a signed upload URL calls `limitUploadTicket(userId, scope)` (`lib/utils/api/upload-limit.ts`) first; the limits are one table, `UPLOAD_TICKET_LIMITS` (`lib/constants/upload-limits.ts`). `lib/__tests__/upload-ticket-limits.test.ts` follows `createSignedUploadUrl` up its callers, so a new issuer without the call fails.
 - IP limits (`lib/utils/api/ip-rate-limit.ts`) trust proxy headers on Vercel only; behind a self-hosted proxy set `TRUST_PROXY=1`, otherwise all clients share one `untrusted-proxy` bucket.
 
 ## Вигляд кубиків (dice style)

@@ -13,6 +13,7 @@ import { requireDM } from '@/lib/utils/api/api-auth';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { handleApiError } from '@/lib/utils/api/error-handler';
 import { parseBody } from '@/lib/utils/api/parse-body';
+import { limitUploadTicket } from '@/lib/utils/api/upload-limit';
 import { validateTrackFile } from '@/lib/utils/audio/track-file';
 
 export async function issueUploadTicketHandler(
@@ -35,6 +36,10 @@ export async function issueUploadTicketHandler(
         });
 
         if (!file.ok) return errorResponse(file.message, 400);
+
+        const blocked = await limitUploadTicket(access.userId, 'track-upload');
+
+        if (blocked) return blocked;
 
         await assertTrackRoom(campaignId);
 

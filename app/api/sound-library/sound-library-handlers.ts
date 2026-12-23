@@ -21,20 +21,11 @@ import { createSoundUploadTicket } from '@/lib/supabase/soundboard-storage';
 import { errorResponse, privateJson } from '@/lib/utils/api/api-response';
 import { ifNoneMatch, weakEtag } from '@/lib/utils/api/etag';
 import { checkRateLimit, rateLimitResponse } from '@/lib/utils/api/rate-limit';
+import { limitUploadTicket } from '@/lib/utils/api/upload-limit';
 import { withBody, withUser } from '@/lib/utils/api/with-user';
 import { validateSoundFile } from '@/lib/utils/soundboard/validate-file';
 
 const REVALIDATE = 'private, max-age=0, must-revalidate';
-
-async function limited(userId: string, scope: string) {
-    const limit = await checkRateLimit({
-        userId,
-        scope,
-        ...SOUND_INTAKE_RATE_LIMIT,
-    });
-
-    return limit.allowed ? null : rateLimitResponse(limit);
-}
 
 export const getLibraryHandler = (req: Request) =>
     withUser('get sound library', async (userId) => {
@@ -86,7 +77,7 @@ export const issueUploadTicketHandler = (req: Request) =>
         req,
         soundUploadRequestSchema,
         async (userId, body) => {
-            const blocked = await limited(userId, 'sound-upload');
+            const blocked = await limitUploadTicket(userId, 'sound-upload');
 
             if (blocked) return blocked;
 
@@ -112,9 +103,13 @@ export const importLinkHandler = (req: Request) =>
         req,
         importLinkSchema,
         async (userId, body) => {
-            const blocked = await limited(userId, 'sound-import');
+            const rate = await checkRateLimit({
+                userId,
+                scope: 'sound-import',
+                ...SOUND_INTAKE_RATE_LIMIT,
+            });
 
-            if (blocked) return blocked;
+            if (!rate.allowed) return rateLimitResponse(rate);
 
             return privateJson(
                 await importSoundFromLink(userId, { url: body.url })

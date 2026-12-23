@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 
-import { USER_AVATAR_RATE } from '@/lib/constants/profile';
 import { avatarTicketSchema } from '@/lib/schemas/profile';
 import { createUserAvatarTicket } from '@/lib/server/users/avatar';
 import { requireAuth } from '@/lib/utils/api/api-auth';
@@ -8,7 +7,7 @@ import { errorResponse } from '@/lib/utils/api/api-response';
 import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
 import { handleApiError } from '@/lib/utils/api/error-handler';
 import { parseBody } from '@/lib/utils/api/parse-body';
-import { checkRateLimit, rateLimitResponse } from '@/lib/utils/api/rate-limit';
+import { limitUploadTicket } from '@/lib/utils/api/upload-limit';
 
 export async function POST(req: Request) {
     try {
@@ -16,14 +15,12 @@ export async function POST(req: Request) {
 
         if (auth instanceof NextResponse) return auth;
 
-        const rate = await checkRateLimit({
-            userId: auth.userId,
-            scope: 'user-avatar-upload',
-            ...USER_AVATAR_RATE,
-            memoryFallback: true,
-        });
+        const blocked = await limitUploadTicket(
+            auth.userId,
+            'user-avatar-upload'
+        );
 
-        if (!rate.allowed) return rateLimitResponse(rate);
+        if (blocked) return blocked;
 
         const body = await parseBody(avatarTicketSchema, req);
 

@@ -40,6 +40,7 @@ export const RATCHET_TESTS = [
     'lib/__tests__/system-surface.test.ts',
     'lib/__tests__/system-vocab.test.ts',
     'lib/__tests__/ui-layers.test.ts',
+    'lib/__tests__/upload-ticket-limits.test.ts',
     'lib/__tests__/type-escapes.test.ts',
     'lib/__tests__/ui-scale.test.ts',
     'lib/__tests__/utils-no-server-imports.test.ts',

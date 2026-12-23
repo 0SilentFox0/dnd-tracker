@@ -15,7 +15,6 @@ export type UserAvatarContentType = (typeof USER_AVATAR_CONTENT_TYPES)[number];
 
 export const USER_AVATAR_BUCKET_TYPES = USER_AVATAR_CONTENT_TYPES;
 
-export const USER_AVATAR_RATE = { limit: 10, windowSeconds: 600 } as const;
 
 export const MAX_AVATAR_SOURCE_BYTES = 15 * 1024 * 1024;
 

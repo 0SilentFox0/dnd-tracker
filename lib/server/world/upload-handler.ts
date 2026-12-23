@@ -24,12 +24,20 @@ import {
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { withDM } from '@/lib/utils/api/as-dm';
 import { parseBody } from '@/lib/utils/api/parse-body';
+import { limitUploadTicket } from '@/lib/utils/api/upload-limit';
 
 export function issueWorldUploadHandler(req: Request, campaignId: string) {
-    return withDM(campaignId, 'issue world map upload', async () => {
+    return withDM(campaignId, 'issue world map upload', async (access) => {
         const body = await parseBody(worldUploadRequestSchema, req);
 
         if (body instanceof NextResponse) return body;
+
+        const blocked = await limitUploadTicket(
+            access.userId,
+            `world-${body.kind}-upload`
+        );
+
+        if (blocked) return blocked;
 
         const issue = {
             map: createWorldMapUploadTicket,

@@ -202,4 +202,3 @@ export const USER_DICE_IMAGE_CONTENT_TYPES = [
 export type UserDiceImageContentType =
     (typeof USER_DICE_IMAGE_CONTENT_TYPES)[number];
 
-export const USER_DICE_IMAGE_RATE = { limit: 10, windowSeconds: 600 } as const;

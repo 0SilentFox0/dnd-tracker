@@ -10,7 +10,7 @@ import { createFeedbackUploadTicket } from '@/lib/server/feedback/storage';
 import { errorResponse, privateJson } from '@/lib/utils/api/api-response';
 import { handleApiError } from '@/lib/utils/api/error-handler';
 import { parseBody } from '@/lib/utils/api/parse-body';
-import { checkRateLimit, rateLimitResponse } from '@/lib/utils/api/rate-limit';
+import { limitUploadTicket } from '@/lib/utils/api/upload-limit';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,15 +19,9 @@ export async function POST(request: Request) {
 
     if (!user) return errorResponse(API_ERRORS.UNAUTHORIZED, 401);
 
-    const rate = await checkRateLimit({
-        userId: user.id,
-        scope: 'feedback-image-upload',
-        limit: 20,
-        windowSeconds: 60 * 60,
-        memoryFallback: true,
-    });
+    const blocked = await limitUploadTicket(user.id, 'feedback-image-upload');
 
-    if (!rate.allowed) return rateLimitResponse(rate);
+    if (blocked) return blocked;
 
     const body = await parseBody(feedbackUploadSchema, request);
 
