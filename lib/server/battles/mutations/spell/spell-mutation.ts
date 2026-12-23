@@ -69,6 +69,23 @@ const defaultDeps: SpellMutationDeps = {
     loadPool: getCachedSummonPool,
 };
 
+const pickedTargetGate = (
+    ctx: BattleMutationContext,
+    data: SpellRequestData,
+    { targeting }: Spellcast['definition'],
+    unseen: ReadonlySet<string>
+) =>
+    targetGate({
+        participants: ctx.participants,
+        actorId: data.casterId,
+        targetIds: PICKED_KINDS.has(targeting.kind)
+            ? data.targetIds.filter((id) => !unseen.has(id))
+            : [],
+        rules: ctx.meta.rules,
+        map: ctx.meta.map,
+        rng: rngOf(ctx),
+    });
+
 export function createSpellMutation(
     deps: SpellMutationDeps = defaultDeps,
     options: {
@@ -125,16 +142,7 @@ export function createSpellMutation(
         const blocked =
             data.preview || repeated
                 ? undefined
-                : targetGate({
-                      participants: order,
-                      actorId: data.casterId,
-                      targetIds: PICKED_KINDS.has(definition.targeting.kind)
-                          ? data.targetIds.filter((id) => !unseen.has(id))
-                          : [],
-                      rules: ctx.meta.rules,
-                      map: ctx.meta.map,
-                      rng: rngOf(ctx),
-                  });
+                : pickedTargetGate(ctx, data, definition, unseen);
 
         if (blocked)
             return {

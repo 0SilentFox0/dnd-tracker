@@ -1,15 +1,14 @@
 'use client';
 
-import { useCallback, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { scenarioKeys } from './keys';
+import { usePageOrder } from './usePageOrder';
 
 import {
     createScenarioPage,
     deleteScenarioPage,
-    reorderScenarioPages,
     updateScenarioMeta,
 } from '@/lib/api/scenario';
 import { useCrudMutation, useNotify } from '@/lib/hooks/common';
@@ -20,20 +19,6 @@ import type {
     ScenarioPageSummary,
     UpdateScenarioMetaData,
 } from '@/types/scenario';
-
-// the server also pulls equal places apart; its answer replaces this
-function withOrder(pages: ScenarioPageSummary[], ids: string[]) {
-    const places = pages
-        .filter((p) => ids.includes(p.id))
-        .map((p) => p.sortOrder)
-        .sort((a, b) => a - b);
-
-    return pages.map((p) =>
-        ids.includes(p.id)
-            ? { ...p, sortOrder: places[ids.indexOf(p.id)] }
-            : p
-    );
-}
 
 export function useScenarioPageActions(campaignId: string) {
     const queryClient = useQueryClient();
@@ -98,38 +83,9 @@ export function useScenarioPageActions(campaignId: string) {
         onError: onError(t('saveFailed')),
     });
 
-    const moves = useRef(0);
-
-    const reorder = useCrudMutation({
-        mutationFn: (ids: string[]) => reorderScenarioPages(campaignId, ids),
-        // each request carries the whole order, so the last one must be written last
-        scope: { id: `scenario-order:${campaignId}` },
-        // a list read between two moves would show the order without the second
-        invalidateKeys: () => (moves.current > 1 ? [] : invalidateKeys),
-        onSettled: () => {
-            moves.current -= 1;
-        },
-        onMutate: async (ids) => {
-            moves.current += 1;
-
-            await queryClient.cancelQueries({ queryKey: listKey });
-
-            const before =
-                queryClient.getQueryData<ScenarioPageSummary[]>(listKey);
-
-            queryClient.setQueryData<ScenarioPageSummary[]>(
-                listKey,
-                (old) => old && withOrder(old, ids)
-            );
-
-            return { before };
-        },
-        onSuccess: (moved) => moved.forEach(mergeIntoPageCache),
-        onError: (error, _ids, context) => {
-            queryClient.setQueryData(listKey, context?.before);
-            void queryClient.invalidateQueries({ queryKey: listKey });
-            onError(t('saveFailed'))(error);
-        },
+    const order = usePageOrder(campaignId, {
+        onMoved: mergeIntoPageCache,
+        onError: onError(t('saveFailed')),
     });
 
     const remove = useCrudMutation({
@@ -138,33 +94,16 @@ export function useScenarioPageActions(campaignId: string) {
         onError: onError(t('deleteFailed')),
     });
 
-    const move = useCallback(
-        async (id: string, dir: -1 | 1, siblings: ScenarioPageSummary[]) => {
-            const at = siblings.findIndex((p) => p.id === id);
-
-            const to = at + dir;
-
-            if (at < 0 || !siblings[to]) return;
-
-            const ids = siblings.map((p) => p.id);
-
-            [ids[at], ids[to]] = [ids[to], ids[at]];
-
-            await reorder.mutateAsync(ids);
-        },
-        [reorder]
-    );
-
     return {
         create: create.mutateAsync,
         updateMeta: (id: string, data: UpdateScenarioMetaData) =>
             update.mutateAsync({ id, data }),
         remove: async (id: string) => void (await remove.mutateAsync(id)),
-        move,
+        move: order.move,
         isPending:
             create.isPending ||
             update.isPending ||
-            reorder.isPending ||
+            order.isPending ||
             remove.isPending,
     };
 }
