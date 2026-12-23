@@ -13,8 +13,6 @@ import {
     RefreshCw,
 } from 'lucide-react';
 
-import { ScenePlayedToggle } from './ScenePlayedToggle';
-
 import { AiProposalBadge } from '@/components/ai/proposals/AiProposalBadge';
 import type { ActionsMenuItem } from '@/components/common/entity/ActionsMenu';
 import { HudButton } from '@/components/hud';
@@ -59,23 +57,21 @@ export function ScenarioPageActions({
                     <HudButton
                         type="button"
                         className="toggle is-primary"
+                        aria-label={t('edit')}
+                        title={t('edit')}
                         onClick={on.edit}
                     >
-                        {t('edit')}
+                        <Pencil className="size-4" aria-hidden />
                     </HudButton>
-                    {page.kind === 'scene' && (
-                        <ScenePlayedToggle
-                            campaignId={campaignId}
-                            page={page}
-                        />
-                    )}
                     <Link
                         className="toggle sb-hide-sm"
+                        aria-label={t('showScreen')}
+                        title={t('showScreen')}
                         href={`/campaigns/${campaignId}/show`}
                         target="_blank"
                         rel="noopener"
                     >
-                        {t('showScreen')}
+                        <Monitor className="size-4" aria-hidden />
                     </Link>
                     <WorldMapLink campaignId={campaignId} variant="toggle" />
                 </>

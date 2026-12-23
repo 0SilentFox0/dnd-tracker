@@ -58,7 +58,7 @@ export function SideSheet({
                         'fixed inset-y-0 z-40 flex flex-col border-hud-line bg-hud-panel outline-none',
                         side === 'left'
                             ? 'left-0 border-r shadow-[12px_0_40px_rgba(0,0,0,.6)]'
-                            : 'border-l shadow-[-12px_0_40px_rgba(0,0,0,.6)]',
+                            : 'right-0 border-l shadow-[-12px_0_40px_rgba(0,0,0,.6)]',
                         keepMounted && 'data-[state=closed]:hidden',
                         hudClass,
                         className

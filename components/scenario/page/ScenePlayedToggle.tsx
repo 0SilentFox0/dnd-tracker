@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { Check } from 'lucide-react';
 
 import { HudButton } from '@/components/hud';
 import { useScenarioPageActions } from '@/lib/hooks/scenario';
@@ -15,6 +16,8 @@ export function ScenePlayedToggle({
 }) {
     const t = useTranslations('scenario.pageBody');
 
+    const td = useTranslations('scenarioDesk');
+
     const actions = useScenarioPageActions(campaignId);
 
     const played = page.status === 'played';
@@ -22,7 +25,7 @@ export function ScenePlayedToggle({
     return (
         <HudButton
             type="button"
-            className="toggle"
+            className="sd-mchip"
             aria-pressed={played}
             title={t('scenePlayedHint')}
             disabled={actions.isPending}
@@ -32,7 +35,8 @@ export function ScenePlayedToggle({
                     .catch(() => {})
             }
         >
-            {played ? t('scenePlayed') : t('markScenePlayed')}
+            <Check className="size-4" aria-hidden />
+            {played ? td('sections.done') : td('sections.mark')}
         </HudButton>
     );
 }

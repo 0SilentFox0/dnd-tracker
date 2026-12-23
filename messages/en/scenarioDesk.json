@@ -42,6 +42,7 @@
         "open": "Scenes"
     },
     "sections": {
+        "mark": "Mark as played",
         "nav": "Scene sections",
         "done": "Played",
         "prev": "Previous section",

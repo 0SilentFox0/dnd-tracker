@@ -24,6 +24,14 @@ describe('currentSectionId', () => {
         expect(currentSectionId(['a', 'b', 'c'])).toBe('b');
     });
 
+    it('adds the root scroll-padding to the activation line', () => {
+        document.documentElement.style.scrollPaddingTop = '72px';
+        mount({ a: -600, b: 188, c: 900 }, 116);
+        expect(currentSectionId(['a', 'b', 'c'])).toBe('b');
+        document.documentElement.style.scrollPaddingTop = '';
+        expect(currentSectionId(['a', 'b', 'c'])).toBe('a');
+    });
+
     it('stays on the first section on a fresh page', () => {
         mount({ a: 300, b: 1200 });
         expect(currentSectionId(['a', 'b'])).toBe('a');

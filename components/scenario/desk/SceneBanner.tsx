@@ -56,6 +56,7 @@ export function SceneBanner({
     badge,
     title,
     tools,
+    meta,
     heading = true,
 }: {
     campaignId: string;
@@ -63,6 +64,7 @@ export function SceneBanner({
     badge: string;
     title: ReactNode;
     tools?: ReactNode;
+    meta?: ReactNode;
     heading?: boolean;
 }) {
     const image = useBannerImage(
@@ -107,6 +109,7 @@ export function SceneBanner({
                     <div className="sd-title">{title}</div>
                 )}
                 <StarDivider className="sd-orn" />
+                {meta && <div className="sd-meta">{meta}</div>}
             </div>
         </div>
     );

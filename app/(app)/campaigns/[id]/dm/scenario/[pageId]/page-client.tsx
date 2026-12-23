@@ -30,6 +30,7 @@ import {
     useCompactActionItems,
 } from '@/components/scenario/page/ScenarioPageActions';
 import { ScenarioPageContent } from '@/components/scenario/page/ScenarioPageContent';
+import { ScenePlayedToggle } from '@/components/scenario/page/ScenePlayedToggle';
 import {
     hasShowDock,
     ScenarioShowDock,
@@ -401,6 +402,14 @@ function ScenarioPageBody({
                     title={page.title}
                     heading={!edit.base}
                     tools={tools}
+                    meta={
+                        !edit.base && page.kind === 'scene' ? (
+                            <ScenePlayedToggle
+                                campaignId={campaignId}
+                                page={page}
+                            />
+                        ) : undefined
+                    }
                 />
                 {edit.base && page.content.sections.length === 0 && (
                     <p className="px-11 text-sm text-muted-foreground">

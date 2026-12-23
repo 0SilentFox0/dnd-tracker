@@ -173,7 +173,7 @@ a.sd-scene:hover { border-color: var(--sd-line); background: var(--sd-gold-tint)
 .sd-sec .ic { width: 15px; height: 15px; flex: none; color: var(--sd-muted); }
 .sd-sec .tt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sd-sec[aria-current] { border-color: var(--sd-line-hi); background: var(--sd-gold-tint); color: var(--sd-ink); }
-.sd-sec[data-done] .tt { color: var(--sd-faint); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--sd-gold) 35%, transparent); }
+.sd-sec[data-done] .tt { color: var(--sd-faint); }
 .sd-sec .st { font-size: 11px; color: var(--sd-verd); }
 .sd-sec .live { width: 8px; height: 8px; border-radius: 50%; background: var(--sd-gold-hi); box-shadow: 0 0 8px var(--sd-gold); }
 .sd-addline { display: flex; align-items: center; justify-content: center; gap: 6px; height: 36px; margin: 4px 10px 12px; width: calc(100% - 20px); border-radius: 9px; border: 1px dashed var(--sd-line-hi); background: none; color: var(--sd-muted); cursor: pointer; }
@@ -293,3 +293,13 @@ a.sd-scene:hover { border-color: var(--sd-line); background: var(--sd-gold-tint)
 @container desk (max-width: 1040px) {
   .scenario-book.is-editing .row { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 }
+
+/* .scenario-book main (auto margins, 1180px cap) must not turn the grid item into fit-content */
+.scenario-book main.sd-center { margin-inline: 0; max-width: 100%; }
+.sd-meta { display: flex; justify-content: center; margin-top: 14px; }
+.sd-mchip { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--sd-line); background: transparent; color: var(--sd-text); font: 500 13px var(--font-scenario-sans), system-ui, sans-serif; cursor: pointer; }
+.sd-mchip svg { color: var(--sd-gold); }
+.sd-mchip:hover:not(:disabled) { border-color: var(--sd-line-hi); color: var(--sd-ink); }
+.sd-mchip[aria-pressed="true"], .sd-mchip[aria-pressed="true"] svg { border-color: var(--sd-verd); color: var(--sd-verd); }
+.sd-center.sd-panel { border-color: var(--sd-line-hi); }
+html:has(.scenario-book) { scroll-padding-top: 0; }
