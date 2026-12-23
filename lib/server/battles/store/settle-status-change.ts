@@ -1,4 +1,4 @@
-import { Prisma } from '@prisma/client';
+import type { Prisma } from '@prisma/client';
 
 import { persistConsumables } from './persist-consumables';
 import { persistIngredients } from './persist-ingredients';
@@ -10,26 +10,13 @@ import {
     writeSettlement,
 } from './revert-settlement';
 
-import {
-    BATTLE_SNAPSHOTS_KEPT_AFTER_COMPLETE,
-    BattleStatus,
-} from '@/lib/constants/battle';
+import { BattleStatus } from '@/lib/constants/battle';
 import { mergeSettlements } from '@/lib/utils/battle/store/settlement';
 import type {
     BattleMutationOutcome,
     BattleWrite,
     LoadedBattle,
 } from '@/lib/utils/battle/store/types';
-
-function pruneSnapshotsSql(battleId: string): Prisma.Sql {
-    return Prisma.sql`
-    DELETE FROM battle_snapshots
-    WHERE "battleId" = ${battleId} AND seq < (
-      SELECT seq FROM battle_snapshots WHERE "battleId" = ${battleId}
-      ORDER BY seq DESC OFFSET ${BATTLE_SNAPSHOTS_KEPT_AFTER_COMPLETE - 1} LIMIT 1
-    )
-  `;
-}
 
 /** Writes outside the battle: applied when it becomes completed, taken back when a rollback reopens it. */
 export async function settleStatusChange(
@@ -82,5 +69,4 @@ export async function settleStatusChange(
     );
 
     await writeSettlement(tx, scene.id, settlement);
-    await tx.$executeRaw(pruneSnapshotsSql(scene.id));
 }

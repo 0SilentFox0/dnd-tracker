@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client';
 
 import { settleStatusChange } from './settle-status-change';
+import { keepTerrainInLastSnapshot, writeSnapshot } from './write-snapshot';
 
 import { BATTLE_LOG_TEXT_FALLBACK } from '@/lib/constants/battle';
 import { DEFAULT_LOCALE } from '@/lib/i18n/config';
@@ -24,6 +25,7 @@ import {
     joinParticipant,
     splitParticipant,
 } from '@/lib/utils/battle/store/split-participant';
+import { jsonEqual } from '@/lib/utils/battle/store/stable-json';
 import type { BattleDb } from '@/lib/utils/battle/store/types';
 import type {
     BattleDelta,
@@ -399,29 +401,31 @@ async function writeHistory(
         });
     }
 
+    const terrainBefore = before.meta.map?.terrain ?? null;
+
+    const terrainChanged =
+        patch.map !== undefined &&
+        !jsonEqual(terrainBefore, patch.map?.terrain ?? null);
+
     if (events.length > 0) {
-        await tx.battleSnapshot.createMany({
-            data: [
+        await writeSnapshot(
+            tx,
+            scene.id,
+            events[0].seq,
+            buildSnapshotState(
+                scene,
+                beforeStored,
+                diff,
+                before.meta.map,
                 {
-                    battleId: scene.id,
-                    seq: events[0].seq,
-                    state: toInputJson(
-                        buildSnapshotState(
-                            scene,
-                            beforeStored,
-                            diff,
-                            before.meta.map,
-                            {
-                                mapState: before.meta.mapState,
-                                mapRef: before.meta.mapRef,
-                                mapStateChanged: patch.mapState !== undefined,
-                            },
-                            before.meta.plan?.state
-                        )
-                    ),
+                    mapState: before.meta.mapState,
+                    mapRef: before.meta.mapRef,
+                    mapStateChanged: patch.mapState !== undefined,
+                    terrainUnchanged: !terrainChanged,
                 },
-            ],
-        });
+                before.meta.plan?.state
+            )
+        );
         await tx.battleEvent.createMany({
             data: events.map((e) => ({
                 ...e,
@@ -431,7 +435,8 @@ async function writeHistory(
                 hpChanges: e.hpChanges as Prisma.InputJsonValue,
             })),
         });
-    }
+    } else if (terrainChanged && !outcome.history)
+        await keepTerrainInLastSnapshot(tx, scene.id, terrainBefore);
 }
 
 export async function saveBattle(

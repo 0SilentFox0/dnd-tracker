@@ -109,7 +109,7 @@ function fakeDb() {
             updateMany: vi.fn(),
             deleteMany: vi.fn(),
         },
-        battleSnapshot: { createMany: vi.fn(), deleteMany: vi.fn() },
+        battleSnapshot: { deleteMany: vi.fn() },
         character: {
             findMany: vi.fn(async () => [{ id: 'ch-1' }, { id: 'ch-2' }]),
             update: vi.fn(async () => ({})),

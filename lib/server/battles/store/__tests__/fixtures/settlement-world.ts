@@ -102,7 +102,7 @@ export function settlementWorld(
             updateMany: nothing,
             deleteMany: nothing,
         },
-        battleSnapshot: { createMany: nothing, deleteMany: nothing },
+        battleSnapshot: { deleteMany: nothing },
         campaign: { findUnique: async () => ({ dmUserId: 'dm' }) },
         character: {
             findMany: async ({ where }: { where: { id: { in: string[] } } }) =>

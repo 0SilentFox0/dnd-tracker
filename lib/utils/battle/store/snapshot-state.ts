@@ -44,6 +44,7 @@ export interface SnapshotState {
         mapVersion?: number;
         planState?: BattlePlan['state'];
     } & {
+        /** Absent: the terrain did not change before the next row that has it (`terrainAt`). Rows written before that rule always have it. */
         terrain?: Record<string, TerrainCell> | null;
     } & Partial<Record<MapModeKey, unknown>>;
     participants: Array<{
@@ -54,6 +55,13 @@ export interface SnapshotState {
     removed?: StoredParticipant[];
 }
 
+/** `undefined`: nothing changed the terrain since the first of `snapshots`, the live map still has it */
+export const terrainAt = (
+    snapshots: Array<{ state: SnapshotState }>
+): Record<string, TerrainCell> | null | undefined =>
+    snapshots.find((s) => s.state.scene.terrain !== undefined)?.state.scene
+        .terrain;
+
 export function buildSnapshotState(
     scene: BattleSceneState,
     before: StoredParticipant[],
@@ -63,6 +71,7 @@ export function buildSnapshotState(
         mapState?: BattleMapState | null;
         mapRef?: BattleMapRef | null;
         mapStateChanged?: boolean;
+        terrainUnchanged?: boolean;
     } = {},
     planState?: BattlePlan['state']
 ): SnapshotState {
@@ -85,7 +94,9 @@ export function buildSnapshotState(
             ...(planState && { planState }),
             ...(mapLayer.mapRef && { mapVersion: mapLayer.mapRef.version }),
             ...(map && {
-                terrain: map.terrain ?? null,
+                ...(!mapLayer.terrainUnchanged && {
+                    terrain: map.terrain ?? null,
+                }),
                 ...modeSnapshotSlice(map),
             }),
         },

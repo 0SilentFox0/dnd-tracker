@@ -1,6 +1,8 @@
 import { Prisma } from '@prisma/client';
 import { describe, expect, it, vi } from 'vitest';
 
+import { keptTerrains, snapshotWrites } from './fixtures/snapshot-writes';
+
 import { saveBattle } from '@/lib/server/battles/store/save-battle';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import type { BattleDb } from '@/lib/utils/battle/store/types';
@@ -58,7 +60,7 @@ function fakeDb() {
             updateMany: vi.fn(),
             deleteMany: vi.fn(),
         },
-        battleSnapshot: { createMany: vi.fn(), deleteMany: vi.fn() },
+        battleSnapshot: { deleteMany: vi.fn() },
         $executeRaw: vi.fn(),
     };
 
@@ -139,12 +141,59 @@ describe('saveBattle: карта', () => {
 
         await saveBattle(db, before, outcome);
 
-        const [[{ data }]] = tx.battleSnapshot.createMany.mock
-            .calls as unknown as [
-            [{ data: Array<{ state: { scene: { terrain: unknown } } }> }],
-        ];
+        const [state] = snapshotWrites(tx.$executeRaw);
 
-        expect(data[0].state.scene.terrain).toEqual(map.terrain);
+        expect(state.scene.terrain).toEqual(map.terrain);
+    });
+
+    it.each([
+        ['the map is untouched', { round: 3 }],
+        [
+            'the map changed, the terrain did not',
+            { map: { ...map, opacity: 0.9 } },
+        ],
+    ])('a snapshot has no terrain when %s', async (_n, scene) => {
+        const { db, tx } = fakeDb();
+
+        await saveBattle(db, before, {
+            participants: [hero],
+            pending: [],
+            events: [event],
+            scene,
+        });
+
+        const [state] = snapshotWrites(tx.$executeRaw);
+
+        expect(state.scene).not.toHaveProperty('terrain');
+        expect(keptTerrains(tx.$executeRaw)).toEqual([]);
+    });
+
+    it('a repaint without events leaves the terrain before it in the newest snapshot', async () => {
+        const { db, tx } = fakeDb();
+
+        await saveBattle(db, before, {
+            participants: [hero],
+            pending: [],
+            events: [],
+            scene: { map: { ...map, terrain: undefined } },
+        });
+
+        expect(snapshotWrites(tx.$executeRaw)).toEqual([]);
+        expect(keptTerrains(tx.$executeRaw)).toEqual([map.terrain]);
+    });
+
+    it('a rollback that restores the terrain does not mark the remaining snapshots', async () => {
+        const { db, tx } = fakeDb();
+
+        await saveBattle(db, before, {
+            participants: [hero],
+            pending: [],
+            events: [],
+            scene: { map: { ...map, terrain: undefined } },
+            history: { cancelFromSeq: 3 },
+        });
+
+        expect(keptTerrains(tx.$executeRaw)).toEqual([]);
     });
 
     it('збереження бою ніколи не пише колонку audio', async () => {

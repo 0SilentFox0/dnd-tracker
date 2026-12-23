@@ -19,7 +19,10 @@ import {
     restoreParticipantsAt,
 } from '@/lib/utils/battle/store';
 import { REJECT } from '@/lib/utils/battle/store/reject';
-import { isEmptyMapState } from '@/lib/utils/battle/store/snapshot-state';
+import {
+    isEmptyMapState,
+    terrainAt,
+} from '@/lib/utils/battle/store/snapshot-state';
 import { jsonEqual } from '@/lib/utils/battle/store/stable-json';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import { type BattlePlan, EMPTY_PLAN_STATE } from '@/types/battle-plan';
@@ -45,11 +48,13 @@ const defaultIsActiveEvent: IsActiveEvent = async (battleId, seq) =>
 
 function restoreMap(
     map: BattleMapConfig,
-    scene: SnapshotState['scene']
+    snapshots: Array<{ state: SnapshotState }>
 ): BattleMapConfig | undefined {
+    const terrain = terrainAt(snapshots);
+
     const restored = restoreModeSlices(
-        scene.terrain !== undefined ? replaceTerrain(map, scene.terrain) : map,
-        scene
+        terrain !== undefined ? replaceTerrain(map, terrain) : map,
+        snapshots[0].state.scene
     );
 
     return restored === map ? undefined : restored;
@@ -128,7 +133,7 @@ export function createRollbackMutation(
                 isEmptyMapState(ctx.meta.mapState) ? null : ctx.meta.mapState
             );
 
-        const map = ctx.meta.map ? restoreMap(ctx.meta.map, scene) : undefined;
+        const map = ctx.meta.map ? restoreMap(ctx.meta.map, snapshots) : undefined;
 
         return {
             participants,

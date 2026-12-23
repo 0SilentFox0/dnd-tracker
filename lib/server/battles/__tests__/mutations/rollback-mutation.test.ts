@@ -98,6 +98,50 @@ describe('rollback mutation', () => {
         expect(kept.scene?.map?.terrain).toEqual(withBarrier.terrain);
     });
 
+    it('a snapshot without terrain takes it from the next one that has it', async () => {
+        const map = { cols: 8, rows: 8, background: null, opacity: 0.3 };
+
+        const cell = (kind: 'barrier' | 'difficult') => ({
+            '1:1': { kind, untilRound: 2 },
+        });
+
+        const row = (
+            seq: number,
+            terrain?: ReturnType<typeof cell>
+        ) => ({
+            seq,
+            state: buildSnapshotState(
+                { ...ctx.scene, status: 'active' },
+                s,
+                diffParticipants(s, s),
+                { ...map, terrain },
+                { terrainUnchanged: !terrain }
+            ),
+        });
+
+        const rollback = async (rows: ReturnType<typeof row>[]) =>
+            (
+                await createRollbackMutation(
+                    vi.fn(async () => rows),
+                    vi.fn(async () => true)
+                )(
+                    {
+                        ...ctx,
+                        meta: {
+                            ...ctx.meta,
+                            map: { ...map, terrain: cell('barrier') },
+                        },
+                    },
+                    { actionIndex: 4 }
+                )
+            ).scene?.map;
+
+        expect(
+            await rollback([row(4), row(5, cell('difficult'))])
+        ).toMatchObject({ terrain: cell('difficult') });
+        expect(await rollback([row(4), row(5)])).toBeUndefined();
+    });
+
     it('старий знімок без місцевості або бій без карти — карту не чіпає', async () => {
         const mapped = {
             ...ctx,

@@ -16,6 +16,7 @@ vi.mock('@/lib/server/battle-maps/tiles-service', () => ({
 }));
 
 import { loadBattle } from '../load-battle';
+import { snapshotWrites } from './fixtures/snapshot-writes';
 
 import { saveBattle } from '@/lib/server/battles/store/save-battle';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
@@ -211,7 +212,7 @@ function fakeDb(versionExists = true) {
             updateMany: vi.fn(),
             deleteMany: vi.fn(),
         },
-        battleSnapshot: { createMany: vi.fn(), deleteMany: vi.fn() },
+        battleSnapshot: { deleteMany: vi.fn() },
         battleMapState: { upsert: vi.fn(), deleteMany: vi.fn() },
         $executeRaw: vi.fn(),
     };
@@ -346,13 +347,9 @@ describe('saveBattle: шар карти', () => {
             ])
         );
 
-        const snap = (
-            tx.battleSnapshot.createMany.mock.calls[0] as unknown as [
-                { data: { state: { scene: object } }[] },
-            ]
-        )[0].data[0].state.scene;
+        const [snap] = snapshotWrites(tx.$executeRaw);
 
-        expect(snap).toMatchObject({ mapState: state, mapVersion: 3 });
+        expect(snap.scene).toMatchObject({ mapState: state, mapVersion: 3 });
     });
 });
 
