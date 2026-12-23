@@ -142,7 +142,12 @@ describe('detector', () => {
         'stripe.customers.create({ name });',
     ])('counts as a read: %s', (code) => expect(writes(DB + code)).toBe(false));
 
-    it('sees a client from import(), Promise.all and new PrismaClient()', () => {
+    it('sees a client under another name, from import(), Promise.all and new PrismaClient()', () => {
+        expect(
+            writes(
+                "import { prisma as db } from '@/lib/db';\ndb.unit.create({ data });"
+            )
+        ).toBe(true);
         expect(
             writes(
                 "async () => { const { prisma } = await import('@/lib/db'); prisma.unit.create({ data }); }"

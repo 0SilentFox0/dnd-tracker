@@ -144,9 +144,7 @@ export function scriptDbUse(file: string, text: string): ScriptDbUse {
     const bound = bindings(source);
 
     const clients = new Set(
-        [...bound]
-            .filter(([name, spec]) => name === 'prisma' && DB_MODULE.test(spec))
-            .map(([name]) => name)
+        [...bound.keys()].filter((n) => DB_MODULE.test(bound.get(n) ?? ''))
     );
 
     const use = { ownClient: false, guarded: false, writes: false };
