@@ -1,32 +1,36 @@
 import { describe, expect, it } from 'vitest';
 
-import { UNITS } from '../units';
+import {
+    HEROES,
+    packAbilities,
+} from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 
-import units from '@/data/templates/heroes-homm/units.json';
-import { unitCreatureType } from '@/scripts/seed/seed-library-lib';
-
-type Row = {
-    slug: string;
-    abilities?: { id: string }[];
-    statblock?: { creatureType?: string };
+const TYPE_BY_ABILITY: Record<string, string> = {
+    'unit-undead': 'undead',
+    'unit-construct': 'construct',
+    'unit-elemental': 'elemental',
 };
 
+const units = HEROES.rows('units').map(({ slug, statblock }) => ({
+    slug,
+    type: (statblock as { creatureType?: string } | undefined)?.creatureType,
+}));
+
 describe('HoMM unit creature types', () => {
-    it('the library marks undead, mechanisms and elementals', () => {
-        const types = UNITS.map((u) => unitCreatureType(u.abilities));
+    it.each([
+        ['undead', 22],
+        ['construct', 6],
+        ['elemental', 5],
+    ])('%s: %i units', (type, count) =>
+        expect(units.filter((u) => u.type === type)).toHaveLength(count)
+    );
 
-        expect(types.filter((t) => t === 'undead')).toHaveLength(22);
-        expect(types.filter((t) => t === 'construct')).toHaveLength(6);
-        expect(types.filter((t) => t === 'elemental')).toHaveLength(5);
-    });
-
-    it('the template rows carry the same type in the statblock', () => {
-        for (const row of units as Row[]) {
-            const type = unitCreatureType(
-                (row.abilities ?? []) as Parameters<typeof unitCreatureType>[0]
+    it('the statblock type is the one of the marker ability', () => {
+        for (const { slug, type } of units)
+            expect(type, slug).toBe(
+                packAbilities('units', slug)
+                    .map(({ id }) => TYPE_BY_ABILITY[id])
+                    .find(Boolean)
             );
-
-            expect(row.statblock?.creatureType, row.slug).toBe(type);
-        }
     });
 });

@@ -1,11 +1,6 @@
-import * as fs from 'node:fs';
-import * as path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { BRANCHES } from '../branches';
-import { RACES } from '../races';
-import { SPELLS } from '../spells';
-
+import { HEROES, packAbilities, packSpell } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { ParticipantSide } from '@/lib/constants/battle';
 import {
     makeParticipant,
@@ -18,17 +13,16 @@ import { AbilitySchema } from '@/lib/utils/abilities/schema';
 import { castSpell } from '@/lib/utils/battle/spell';
 import { computeSpellPower } from '@/lib/utils/battle/spell/power';
 import { weakenedAmount } from '@/lib/utils/battle/spell/weaken';
-import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { AbilitySource, ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
 const SCHOOLS = [
-    { slug: 'light', school: 'Світло', spell: 'divine-retribution' },
-    { slug: 'dark', school: 'Темрява', spell: 'curse-of-the-netherworld' },
-    { slug: 'chaos', school: 'Хаос', spell: 'eldritch-arrow' },
-    { slug: 'nature', school: 'Природа', spell: 'moonbeam' },
+    { slug: 'light', school: 'light', spell: 'divine-retribution' },
+    { slug: 'dark', school: 'darkness', spell: 'curse-of-the-netherworld' },
+    { slug: 'chaos', school: 'chaos', spell: 'eldritch-arrow' },
+    { slug: 'nature', school: 'nature', spell: 'moonbeam' },
 ] as const;
 
 const LEVELS = ['basic', 'advanced', 'expert'] as const;
@@ -40,17 +34,12 @@ const map: BattleMapConfig = {
     opacity: 0.3,
 };
 
-const branch = (slug: string) => {
-    const b = BRANCHES.find((x) => x.key === `suppression-${slug}`);
-
-    if (!b) throw new Error(slug);
-
-    return b;
-};
+const levelSlug = (slug: string, level: number) =>
+    `suppression-${slug}-${LEVELS[level]}`;
 
 const sourceOf = (slug: string, i: number): AbilitySource => ({
     type: 'skill',
-    id: `suppression-${slug}-${LEVELS[i]}`,
+    id: levelSlug(slug, i),
     name: 'x',
     icon: null,
     line: {
@@ -61,9 +50,9 @@ const sourceOf = (slug: string, i: number): AbilitySource => ({
 });
 
 const abilitiesOf = (slug: string, level: number): ResolvedAbility[] => {
-    const lv = branch(slug).levels[level];
+    const id = levelSlug(slug, level);
 
-    return [resolved(lv.abilities[0], { id: lv.key })];
+    return [resolved(packAbilities('skills', id)[0], { id })];
 };
 
 const orcWith = (
@@ -87,20 +76,6 @@ const caster = (x: number, y = 5): BattleParticipant => {
     return { ...p, battleData: { ...p.battleData, position: { x, y } } };
 };
 
-const spellOf = (key: string): CastableSpell => {
-    const s = SPELLS.find((x) => x.key === key);
-
-    if (!s) throw new Error(key);
-
-    return {
-        id: key,
-        name: s.name,
-        level: s.level,
-        groupId: s.school,
-        definition: { ...s.definition, raceModifiers: [] },
-    };
-};
-
 const POWER_ROLLS = [6, 6, 6, 6];
 
 function damageDealt(
@@ -118,7 +93,7 @@ function damageDealt(
     const r = castSpell({
         rules: DEFAULT_RULES,
         caster: m,
-        spell: spellOf(spellKey),
+        spell: packSpell(spellKey),
         targetIds: ['orc'],
         allParticipants: [m, target],
         currentRound: 1,
@@ -139,27 +114,43 @@ function damageDealt(
 
 describe('orc magic suppression branches', () => {
     it('has one school-less branch per magic school: 3 levels, no circles', () => {
+        const { skills } = HEROES.bySlug('skillTrees', 'orcs') as unknown as {
+            skills: { mainSkills: { id: string; levels: object }[] };
+        };
+
         for (const { slug } of SCHOOLS) {
-            const b = branch(slug);
+            const key = `suppression-${slug}`;
 
-            expect(b.spellSchool).toBeUndefined();
-            expect(b.levels).toHaveLength(3);
-            expect(b.slots).toEqual([[], [], []]);
-            expect(b.spares).toEqual([]);
+            expect(
+                HEROES.bySlug('main-skills', key).spellGroupId
+            ).toBeUndefined();
+            expect(
+                HEROES.rows('skills')
+                    .filter((s) => s.mainSkillId === key)
+                    .map((s) => s.slug)
+                    .sort()
+            ).toEqual(LEVELS.map((_, i) => levelSlug(slug, i)).sort());
+
+            const tree = skills.mainSkills.find(({ id }) => id === key);
+
+            expect(
+                Object.values(tree?.levels ?? {}).flatMap((circles) =>
+                    Object.values(circles as object).flat()
+                )
+            ).toEqual([]);
+            expect(tree, key).toBeDefined();
         }
-
-        const orcs = RACES.find((r) => r.key === 'orcs');
-
-        for (const { slug } of SCHOOLS)
-            expect(orcs?.branchKeys).toContain(`suppression-${slug}`);
     });
 
     it('levels are a radius-3 aura of -10/-20/-30 % magic damage of exactly their school', () => {
         for (const { slug, school } of SCHOOLS)
-            branch(slug).levels.forEach((lv, i) => {
-                const [a] = lv.abilities;
+            LEVELS.forEach((_, i) => {
+                const [a] = packAbilities('skills', levelSlug(slug, i));
 
-                expect(AbilitySchema.safeParse(a).success, lv.key).toBe(true);
+                expect(
+                    AbilitySchema.safeParse(a).success,
+                    levelSlug(slug, i)
+                ).toBe(true);
                 expect(a.params?.auraRadius).toBe(3);
                 expect(a.effects).toEqual([
                     {
@@ -170,75 +161,6 @@ describe('orc magic suppression branches', () => {
                     },
                 ]);
             });
-    });
-
-    it('template pack mirrors the library (English school names, same percents, trees)', () => {
-        const dir = path.join(process.cwd(), 'data/templates/heroes-homm');
-
-        const read = (f: string) =>
-            JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
-
-        const groups = new Set(
-            read('spell-groups.json').map((g: { name: string }) => g.name)
-        );
-
-        const skills = read('skills.json') as {
-            slug: string;
-            abilities: {
-                params?: unknown;
-                effects: { filter: { school: string }; percent: number }[];
-            }[];
-        }[];
-
-        const orc = read('skillTrees.json').find(
-            (t: { slug: string }) => t.slug === 'orcs'
-        );
-
-        const ids = orc.skills.mainSkills.map((m: { id: string }) => m.id);
-
-        for (const { slug } of SCHOOLS) {
-            expect(ids).toContain(`suppression-${slug}`);
-
-            LEVELS.forEach((level, i) => {
-                const s = skills.find(
-                    (x) => x.slug === `suppression-${slug}-${level}`
-                );
-
-                const e = s?.abilities[0].effects[0];
-
-                expect(groups.has(e?.filter.school), slug).toBe(true);
-                expect(e?.percent).toBe(-10 * (i + 1));
-                expect(s?.abilities[0].params).toEqual({ auraRadius: 3 });
-            });
-        }
-    });
-
-    it('template race availableSkills names every library branchKey', () => {
-        const dir = path.join(process.cwd(), 'data/templates/heroes-homm');
-
-        const read = (f: string) =>
-            JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
-
-        const names = new Map<string, string>(
-            read('main-skills.json').map((m: { slug: string; name: string }) => [
-                m.slug,
-                m.name,
-            ])
-        );
-
-        const templateRaces = read('races.json') as {
-            slug: string;
-            availableSkills: string[];
-        }[];
-
-        for (const race of RACES) {
-            const tpl = templateRaces.find((r) => r.slug === race.key);
-
-            for (const key of race.branchKeys)
-                expect(tpl?.availableSkills, `${race.key}/${key}`).toContain(
-                    names.get(key)
-                );
-        }
     });
 
     it('only the highest learned level of a school counts (no stacking)', () => {
@@ -376,13 +298,13 @@ describe('suppression marks and the school match', () => {
                 type: 'magicSuppression',
                 value: 20,
                 isPercentage: true,
-                damageType: 'Хаос',
+                damageType: 'chaos',
             },
         ]);
         expect(mark.abilityEffects).toEqual([]);
         expect(
             collectModifiers([mage, ...orcs], 'mage', {
-                damage: { kind: 'magic', school: 'Хаос' },
+                damage: { kind: 'magic', school: 'chaos' },
             }).percent
         ).toBe(0);
     });
@@ -399,11 +321,11 @@ describe('suppression marks and the school match', () => {
     });
 
     it('levels and several orc heroes do not stack: the highest mark wins', () => {
-        const base = power(caster(8), [], 'Хаос').damage;
+        const base = power(caster(8), [], 'chaos').damage;
 
         const one = marked([orcWith(abilitiesOf('chaos', 2), 5)]);
 
-        const cut = base - power(one.mage, one.orcs, 'Хаос').damage;
+        const cut = base - power(one.mage, one.orcs, 'chaos').damage;
 
         expect(cut).toBe(Math.trunc((18 * 30) / 100));
 
@@ -412,14 +334,14 @@ describe('suppression marks and the school match', () => {
             orcWith(abilitiesOf('chaos', 2), 6, 5, 'orc2'),
         ]);
 
-        expect(base - power(two.mage, two.orcs, 'Хаос').damage).toBe(cut);
+        expect(base - power(two.mage, two.orcs, 'chaos').damage).toBe(cut);
 
         const mixed = marked([
             orcWith(abilitiesOf('chaos', 0), 5, 5, 'orc'),
             orcWith(abilitiesOf('chaos', 2), 6, 5, 'orc2'),
         ]);
 
-        expect(base - power(mixed.mage, mixed.orcs, 'Хаос').damage).toBe(cut);
+        expect(base - power(mixed.mage, mixed.orcs, 'chaos').damage).toBe(cut);
 
         const schools = marked([
             orcWith(
@@ -428,23 +350,23 @@ describe('suppression marks and the school match', () => {
             ),
         ]);
 
-        expect(base - power(schools.mage, schools.orcs, 'Хаос').damage).toBe(
+        expect(base - power(schools.mage, schools.orcs, 'chaos').damage).toBe(
             Math.trunc((18 * 10) / 100)
         );
     });
 
     it('a small dice sum is not over-cut (10 % of 7 is nothing)', () => {
-        const base = power(caster(8), [], 'Хаос', [3, 4]).damage;
+        const base = power(caster(8), [], 'chaos', [3, 4]).damage;
 
         const { orcs, mage } = marked([orcWith(abilitiesOf('chaos', 0), 5)]);
 
-        expect(power(mage, orcs, 'Хаос', [3, 4]).damage).toBe(base);
+        expect(power(mage, orcs, 'chaos', [3, 4]).damage).toBe(base);
     });
 
     it('shows the cut as a signed breakdown row', () => {
         const { orcs, mage } = marked([orcWith(abilitiesOf('chaos', 2), 5)]);
 
-        const rows = power(mage, orcs, 'Хаос').breakdown;
+        const rows = power(mage, orcs, 'chaos').breakdown;
 
         expect(rows.some((r) => String(r.value ?? '').includes('-30% (-5)'))).toBe(
             true
@@ -464,7 +386,7 @@ describe('suppression marks and the school match', () => {
         const r = castSpell({
             rules: DEFAULT_RULES,
             caster: mage,
-            spell: spellOf(spellKey),
+            spell: packSpell(spellKey),
             targetIds,
             allParticipants: out,
             currentRound: 1,

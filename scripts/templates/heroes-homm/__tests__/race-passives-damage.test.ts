@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { RACE_PASSIVES } from '@/data/library/race-passives';
+import { packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { AbilitySchema } from '@/lib/utils/abilities/schema';
 
 const EXPECTED: Record<string, Record<string, number>> = {
@@ -16,15 +16,12 @@ const EXPECTED: Record<string, Record<string, number>> = {
 
 describe('расові бонуси до шкоди', () => {
     it.each(Object.entries(EXPECTED))('%s', (race, expected) => {
-        const style = RACE_PASSIVES[race].trait.find(
-            (a) => a.id === `${race}-fighting-style`
-        );
+        const style = packAbility('races', race, `${race}-fighting-style`);
 
-        expect(style).toBeTruthy();
         expect(AbilitySchema.safeParse(style).success).toBe(true);
         expect(
             Object.fromEntries(
-                (style?.effects ?? []).map((e) => [
+                style.effects.map((e) => [
                     (e as { filter: { kind: string } }).filter.kind,
                     (e as { percent: number }).percent,
                 ])

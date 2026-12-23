@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { RACES } from '../races';
-
+import { packAbilities } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { ParticipantSide } from '@/lib/constants/battle';
 import {
     makeParticipant,
@@ -14,18 +13,16 @@ import { AbilitySchema } from '@/lib/utils/abilities/schema';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { AbilityEvent } from '@/types/abilities';
 
-const orcs = RACES.find((r) => r.key === 'orcs');
+const EXPERT = 'racial-orcs-expert';
 
-const expert = orcs?.levels[2];
+const ULTIMATE = 'racial-orcs-ultimate';
 
-const ultimate = orcs?.ultimate;
-
-const hero = (skills: typeof expert[]) =>
+const hero = (skills: string[]) =>
     makeParticipant({
         id: 'hero',
         abilities: skills.flatMap((skill) =>
-            (skill?.abilities ?? []).map((a) =>
-                resolved(a, { id: skill?.key ?? 's' })
+            packAbilities('skills', skill).map((a) =>
+                resolved(a, { id: skill })
             )
         ),
     });
@@ -64,22 +61,21 @@ const hit: AbilityEvent = {
 
 describe('orcs racial skills', () => {
     it('are four schema-valid skills and the race limits casting to its own cantrips', () => {
-        expect(orcs?.levels).toHaveLength(3);
         expect(
-            orcs?.passive.trait.flatMap((a) =>
+            packAbilities('races', 'orcs').flatMap((a) =>
                 a.effects.filter(
                     (e) => e.kind === 'flag' && e.flag === 'noSpellcasting'
                 )
             )
         ).toEqual([{ kind: 'flag', flag: 'noSpellcasting', allowOwnUpToLevel: 0 }]);
 
-        for (const skill of [...(orcs?.levels ?? []), ultimate])
-            for (const a of skill?.abilities ?? [])
+        for (const level of ['basic', 'advanced', 'expert', 'ultimate'])
+            for (const a of packAbilities('skills', `racial-orcs-${level}`))
                 expect(AbilitySchema.safeParse(a).success, a.id).toBe(true);
     });
 
     it('a hit raises Rage one rung at a time and the army bonus follows the rungs', () => {
-        let ps = [hero([expert]), ...army()];
+        let ps = [hero([EXPERT]), ...army()];
 
         const seen: number[][] = [];
 
@@ -101,7 +97,7 @@ describe('orcs racial skills', () => {
     });
 
     it('an army kill also raises Rage', () => {
-        const ps = fire([hero([expert]), ...army()], {
+        const ps = fire([hero([EXPERT]), ...army()], {
             type: 'kill',
             actorId: 'grunt',
             targetId: 'foe',
@@ -111,7 +107,7 @@ describe('orcs racial skills', () => {
     });
 
     it('Absolute Rage starts the battle at Rage II and adds a crit edge at Rage III', () => {
-        let ps = fire([hero([expert, ultimate]), ...army()], {
+        let ps = fire([hero([EXPERT, ULTIMATE]), ...army()], {
             type: 'battleStart',
         });
 

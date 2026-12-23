@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { ORC_UNITS } from '../units/orcs';
-
 import '@/lib/server/systems/registry';
-import packRows from '@/data/templates/heroes-homm/units.json';
+import { HEROES, packAbilities } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { attackBodySchema } from '@/lib/schemas/battles';
 import { context } from '@/lib/server/battles/__tests__/mutations/fixtures';
@@ -28,8 +26,9 @@ import {
     applyAuraZone,
     areaAuras,
 } from '@/lib/utils/abilities/engine/effects/area-aura';
-import { type Ability, AbilitySchema } from '@/lib/utils/abilities/schema';
 import { hasCondition } from '@/lib/utils/battle/conditions/query';
+import { AbilitySchema } from '@/lib/utils/abilities/schema';
+import { getAttackAbilityModifier } from '@/lib/utils/common/calculations';
 import { averageAttackDamage } from '@/lib/utils/battle/damage/average';
 import { reactionOffers } from '@/lib/utils/battle/reaction/offers';
 import { applyResistance } from '@/lib/utils/battle/resistance';
@@ -40,13 +39,33 @@ import { coreActionCost } from '@/systems/d20/rules/actions/availability';
 import { saveRollMode } from '@/systems/d20/rules/saves/roll-save';
 import { effectiveMorale } from '@/systems/morale/rules/effective-morale';
 import type { AbilityEvent } from '@/types/abilities';
-import type { BattleParticipant } from '@/types/battle';
+import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
-const UNITS_BY_KEY = new Map(ORC_UNITS.map((u) => [u.key, u]));
+const ORC_UNITS = HEROES.rows('units')
+    .filter((u) => u.raceId === 'orcs')
+    .map((u) => ({
+        key: u.slug,
+        hp: Number(u.maxHp),
+        ac: Number(u.armorClass),
+        speed: Number(u.speed),
+        abilities: packAbilities('units', u.slug),
+        attacks: (u.attacks as BattleAttack[]).map((a) => ({
+            ...a,
+            attackBonus:
+                a.attackBonus +
+                Number(u.proficiencyBonus) +
+                getAttackAbilityModifier(
+                    u as unknown as Parameters<
+                        typeof getAttackAbilityModifier
+                    >[0],
+                    a.type
+                ),
+        })),
+    }));
 
 const unitOf = (key: string) => {
-    const u = UNITS_BY_KEY.get(key);
+    const u = ORC_UNITS.find((unit) => unit.key === key);
 
     if (!u) throw new Error(key);
 
@@ -73,7 +92,7 @@ const orc = (
         combatStats: {
             ...p.combatStats,
             armorClass: u.ac,
-            speed: u.speed ?? 30,
+            speed: u.speed,
         },
         battleData: {
             ...p.battleData,
@@ -82,8 +101,8 @@ const orc = (
                 name: a.name,
                 type:
                     a.type === 'ranged' ? AttackType.RANGED : AttackType.MELEE,
-                attackBonus: u.attackBonus,
-                damageDice: a.dice,
+                attackBonus: a.attackBonus,
+                damageDice: a.damageDice,
                 damageType: a.damageType,
             })),
         },
@@ -162,37 +181,6 @@ describe('orc units: data', () => {
 
             for (const a of u.abilities)
                 expect(a.description, `${u.key}/${a.id}`).toBeTruthy();
-        }
-    });
-
-    it('pack rows carry the library abilities (only name, description and note text differ)', () => {
-        const rows = (
-            packRows as Array<{ slug: string; abilities?: Ability[] }>
-        ).filter((r) => r.slug.startsWith('orcs-'));
-
-        expect(rows.map((r) => r.slug)).toEqual(ORC_UNITS.map((u) => u.key));
-
-        const strip = (a: Ability) => ({
-            ...a,
-            name: '',
-            description: '',
-            effects: a.effects.map((e) =>
-                e.kind === 'note' ? { ...e, text: '' } : e
-            ),
-        });
-
-        for (const u of ORC_UNITS) {
-            const row = rows.find((r) => r.slug === u.key);
-
-            expect((row?.abilities ?? []).map(strip), u.key).toEqual(
-                u.abilities.map(strip)
-            );
-
-            for (const a of row?.abilities ?? [])
-                expect(
-                    AbilitySchema.safeParse(a).success,
-                    `${u.key}/${a.id}`
-                ).toBe(true);
         }
     });
 });

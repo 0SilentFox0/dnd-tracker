@@ -1,28 +1,24 @@
 import { describe, expect, it } from 'vitest';
 
-import { UNITS } from '@/data/library/units';
-import { onslaught } from '@/data/library/units/mages';
+import { HEROES, packAbilities } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { AbilitySchema } from '@/lib/utils/abilities/schema';
 
-const unit = (key: string) => {
-    const u = UNITS.find((x) => x.key === key);
+const unit = (slug: string) => HEROES.bySlug('units', slug);
 
-    if (!u) throw new Error(key);
-
-    return u;
-};
-
-const abilityNames = (key: string) => unit(key).abilities.map((a) => a.name);
+const abilityNames = (slug: string) =>
+    packAbilities('units', slug)
+        .map((a) => a.name)
+        .filter((name) => name !== 'Літає');
 
 describe('огляд юнітів 2026-10-19 — дані', () => {
     it('заклинання', () => {
-        expect(unit('dark-elves-shadow-witch').spellKeys).toEqual([
+        expect(unit('dark-elves-shadow-witch').knownSpells).toEqual([
             'weakness',
             'slow',
             'frailty',
             'plague',
         ]);
-        expect(unit('dark-elves-shadow-matriarch').spellKeys).toEqual([
+        expect(unit('dark-elves-shadow-matriarch').knownSpells).toEqual([
             'weakness',
             'slow',
             'frailty',
@@ -31,14 +27,14 @@ describe('огляд юнітів 2026-10-19 — дані', () => {
             'suffering',
             'sorrow',
         ]);
-        expect(unit('mages-mage').spellKeys).toEqual([
+        expect(unit('mages-mage').knownSpells).toEqual([
             'eldritch-arrow',
             'stone-spikes',
             'ice-bolt',
             'lightning-bolt',
             'summon-air-elemental',
         ]);
-        expect(unit('mages-archmage').spellKeys).toEqual([
+        expect(unit('mages-archmage').knownSpells).toEqual([
             'fireball',
             'fire-wall',
             'circle-of-winter',
@@ -46,31 +42,31 @@ describe('огляд юнітів 2026-10-19 — дані', () => {
             'meteor-shower',
             'cleansing',
         ]);
-        expect(unit('demons-cave-demon').spellKeys).toEqual([
+        expect(unit('demons-cave-demon').knownSpells).toEqual([
             'fireball',
             'frailty',
         ]);
-        expect(unit('demons-cave-lord').spellKeys).toEqual([
+        expect(unit('demons-cave-lord').knownSpells).toEqual([
             'fireball',
             'frailty',
             'meteor-shower',
         ]);
-        expect(unit('elves-druid').spellKeys).toEqual([
+        expect(unit('elves-druid').knownSpells).toEqual([
             'lightning-bolt',
             'stone-spikes',
         ]);
-        expect(unit('elves-elder-druid').spellKeys).toEqual([
+        expect(unit('elves-elder-druid').knownSpells).toEqual([
             'lightning-bolt',
             'stone-spikes',
             'stoneskin',
         ]);
-        expect(unit('dwarves-flame-priest').spellKeys).toEqual([
+        expect(unit('dwarves-flame-priest').knownSpells).toEqual([
             'ice-bolt',
             'lightning-bolt',
             'fireball',
             'fire-wall',
         ]);
-        expect(unit('dwarves-arkat-priest').spellKeys).toContain('evasion');
+        expect(unit('dwarves-arkat-priest').knownSpells).toContain('evasion');
     });
 
     it('здібності', () => {
@@ -108,16 +104,19 @@ describe('огляд юнітів 2026-10-19 — дані', () => {
             'Аура стихій',
         ]);
         expect(abilityNames('mages-magnetic-golem')).toContain('Магнітне поле');
-        for (const key of ['mages-elemental-gargoyle', 'mages-magnetic-golem'])
-            for (const a of unit(key).abilities)
+        for (const key of [
+            'mages-elemental-gargoyle',
+            'mages-magnetic-golem',
+            'mages-rakshasa-kshatriya',
+        ])
+            for (const a of packAbilities('units', key))
                 expect(AbilitySchema.safeParse(a).success).toBe(true);
         expect(abilityNames('dark-elves-shadow-mistress')).toEqual([
             'Тіньове прокляття',
         ]);
-        expect(unit('dark-elves-shadow-mistress').spellKeys).toEqual([
+        expect(unit('dark-elves-shadow-mistress').knownSpells).toEqual([
             'suffering',
         ]);
-        expect(AbilitySchema.safeParse(onslaught).success).toBe(true);
     });
 
     it('грифони й вогняний демон', () => {
@@ -133,8 +132,9 @@ describe('огляд юнітів 2026-10-19 — дані', () => {
             {
                 name: 'Пазурі',
                 type: 'melee',
-                dice: '2d8+4',
+                damageDice: '2d8+4',
                 damageType: 'slashing',
+                attackBonus: 0,
             },
         ]);
         expect(abilityNames('demons-fire-demon')).toContain('Вогняний вибух');
@@ -144,7 +144,7 @@ describe('огляд юнітів 2026-10-19 — дані', () => {
             'humans-battle-griffin',
             'demons-fire-demon',
         ])
-            for (const a of unit(key).abilities)
+            for (const a of packAbilities('units', key))
                 expect(AbilitySchema.safeParse(a).success).toBe(true);
     });
 
@@ -160,7 +160,7 @@ describe('огляд юнітів 2026-10-19 — дані', () => {
         ]);
 
         for (const key of ['mages-battle-mage', 'dwarves-jarl'])
-            for (const a of unit(key).abilities)
+            for (const a of packAbilities('units', key))
                 expect(AbilitySchema.safeParse(a).success).toBe(true);
     });
 });

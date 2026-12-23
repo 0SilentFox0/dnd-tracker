@@ -2,21 +2,21 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { describe, expect, it } from 'vitest';
 
-import { UNITS } from '../units';
+import { HEROES } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 
 describe('unit icons', () => {
-    it('every library unit has assets/unit-icons/<key>.webp', () => {
-        const missing = UNITS.filter(
-            (u) =>
+    it('every unit has assets/unit-icons/<slug>.webp', () => {
+        const missing = HEROES.rows('units').map((u) => u.slug).filter(
+            (slug) =>
                 !fs.existsSync(
                     path.join(
                         process.cwd(),
                         'assets',
                         'unit-icons',
-                        `${u.key}.webp`
+                        `${slug}.webp`
                     )
                 )
-        ).map((u) => u.key);
+        );
 
         expect(missing).toEqual([]);
     });

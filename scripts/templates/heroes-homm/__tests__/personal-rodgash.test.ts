@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { PERSONAL } from '@/data/library/personal';
+import { packAbilities } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { ParticipantSide } from '@/lib/constants/battle';
 import {
     makeParticipant,
@@ -17,9 +17,9 @@ const rodgash = (hp: number): BattleParticipant =>
         id: 'r',
         hp,
         maxHp: 100,
-        abilities: (
-            PERSONAL.find((p) => p.key === 'personal-rodgash')?.abilities ?? []
-        ).map((a) => resolved(a, { type: 'skill', id: 'r' })),
+        abilities: packAbilities('skills', 'personal-rodgash').map((a) =>
+            resolved(a, { type: 'skill', id: 'r' })
+        ),
     });
 
 const foe = (id: string) =>

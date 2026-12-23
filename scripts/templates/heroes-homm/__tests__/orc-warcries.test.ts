@@ -1,12 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { BRANCHES } from '../branches';
-import { RACES } from '../races';
-import { SPELLS } from '../spells';
-import { WARCRY_SPELLS } from '../warcry-spells';
-
-import skillRows from '@/data/templates/heroes-homm/skills.json';
-import spellRows from '@/data/templates/heroes-homm/spells.json';
+import { HEROES, packAbilities, packSpell } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { ParticipantSide } from '@/lib/constants/battle';
 import {
     makeParticipant,
@@ -20,31 +14,29 @@ import { formulaContext } from '@/lib/utils/abilities/engine/core/flat';
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
 import { countMarks, markKey } from '@/lib/utils/abilities/engine/effects/marks';
 import { castSpell } from '@/lib/utils/battle/spell';
-import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { spellDice } from '@/lib/utils/spells/model/dice';
 import type { BattleParticipant } from '@/types/battle';
 
-const warcries = BRANCHES.find((b) => b.key === 'warcries');
+const LEVELS = ['basic', 'advanced', 'expert'].map(
+    (level) => `warcries-${level}`
+);
 
-const spellOf = (key: string): CastableSpell => {
-    const s = WARCRY_SPELLS.find((x) => x.key === key);
-
-    if (!s) throw new Error(key);
-
-    return { id: key, name: s.name, level: s.level, groupId: null, definition: { ...s.definition, raceModifiers: [] } };
-};
+/** Skills of the branch that grant a cry: everything but its three levels. */
+const cries = HEROES.rows('skills').filter(
+    (s) => s.mainSkillId === 'warcries' && !LEVELS.includes(s.slug)
+);
 
 const hero = (power: 0 | 1 | 2 | 3, level = 6): BattleParticipant =>
     makeParticipant({
         id: 'hero',
         level,
         abilities:
-            power === 0 || !warcries
+            power === 0
                 ? []
                 : [
-                      resolved(warcries.levels[power - 1].abilities[0], {
-                          id: warcries.levels[power - 1].key,
+                      resolved(packAbilities('skills', LEVELS[power - 1])[0], {
+                          id: LEVELS[power - 1],
                       }),
                   ],
     });
@@ -64,7 +56,7 @@ function cast(
     const r = castSpell({
         rules: DEFAULT_RULES,
         caster,
-        spell: spellOf(key),
+        spell: packSpell(key),
         targetIds,
         allParticipants: [caster, ...others],
         currentRound: 1,
@@ -109,23 +101,37 @@ const turnStartAction = (ps: BattleParticipant[], id: string) =>
 
 describe('warcries branch', () => {
     it('has no school and six granted warcries in a 3/2/1 grid', () => {
-        expect(warcries?.spellSchool).toBeUndefined();
-        expect(warcries?.slots.map((s) => s.length)).toEqual([3, 2, 1]);
+        expect(
+            HEROES.bySlug('main-skills', 'warcries').spellGroupId
+        ).toBeUndefined();
 
-        const granted = warcries?.slots.flat().map((s) => s.grantedSpellKey);
+        const { skills } = HEROES.bySlug('skillTrees', 'orcs') as unknown as {
+            skills: {
+                mainSkills: {
+                    id: string;
+                    levels: { basic: Record<string, { id: string }[]> };
+                }[];
+            };
+        };
 
-        expect(granted).toHaveLength(6);
+        const basic = skills.mainSkills.find(({ id }) => id === 'warcries')
+            ?.levels.basic;
 
-        for (const key of granted ?? [])
-            expect(SPELLS.some((s) => s.key === key), key).toBe(true);
+        const grid = [basic?.circle3, basic?.circle2, basic?.circle1];
 
-        expect(WARCRY_SPELLS.every((s) => s.level === 0)).toBe(true);
+        expect(grid.map((circle) => circle?.length)).toEqual([3, 2, 1]);
+        expect(
+            grid.flatMap((circle) => circle?.map(({ id }) => id) ?? []).sort()
+        ).toEqual(cries.map(({ slug }) => slug).sort());
+
+        for (const { grantedSpellId } of cries)
+            expect(packSpell(String(grantedSpellId)).level).toBe(0);
     });
 
     it('is open to orcs', () => {
-        const orcs = RACES.find((r) => r.key === 'orcs');
-
-        expect(orcs?.branchKeys).toContain('warcries');
+        expect(HEROES.bySlug('races', 'orcs').availableSkills).toContain(
+            'warcries'
+        );
     });
 
     it('warcry_power follows the highest learned branch level, allies_on_field the live side', () => {
@@ -261,31 +267,14 @@ describe('warcry spells', () => {
 });
 
 describe('level-0 spells are warcries only', () => {
-    it('every level-0 library spell is granted by a Warcries skill', () => {
-        const granted = new Set(
-            warcries?.slots.flat().map((sk) => sk.grantedSpellKey)
+    it('every level-0 spell is granted by a Warcries skill', () => {
+        const cantrips = HEROES.rows('spells')
+            .filter((spell) => spell.level === 0)
+            .map((spell) => spell.slug);
+
+        expect(cantrips).toHaveLength(6);
+        expect(cries.map((s) => s.grantedSpellId).sort()).toEqual(
+            cantrips.sort()
         );
-
-        const cantrips = SPELLS.filter((sp) => sp.level === 0).map(
-            (sp) => sp.key
-        );
-
-        expect(cantrips.length).toBeGreaterThan(0);
-        expect(cantrips.filter((k) => !granted.has(k))).toEqual([]);
-    });
-
-    it('every level-0 spell of the template is granted by a Warcries skill', () => {
-        const granted = new Set(
-            skillRows
-                .filter((sk) => sk.mainSkillId === 'Warcries')
-                .map((sk) => (sk as { grantedSpellId?: string }).grantedSpellId)
-        );
-
-        const cantrips = spellRows
-            .filter((sp) => sp.level === 0)
-            .map((sp) => sp.name);
-
-        expect(cantrips.length).toBeGreaterThan(0);
-        expect(cantrips.filter((n) => !granted.has(n))).toEqual([]);
     });
 });

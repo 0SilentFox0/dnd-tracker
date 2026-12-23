@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { RACES } from '../races';
-
+import { packAbilities, packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import {
     makeParticipant,
     resolved,
@@ -13,18 +12,18 @@ import { armEffects } from '@/lib/utils/battle/turn/effects';
 import { finishTurnEffects } from '@/lib/utils/battle/turn/end-turn-cleanup';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
-const elves = RACES.find((r) => r.key === 'dark-elves');
+const LEVELS = ['basic', 'advanced', 'expert'].map(
+    (level) => `racial-dark-elves-${level}`
+);
 
-const sacrifice = (i: number) => elves?.levels[i];
+const sacrifice = (i: number) => packAbilities('skills', LEVELS[i]);
 
 const hero = (i: number, hp = 100) =>
     makeParticipant({
         id: 'hero',
         hp,
         maxHp: 100,
-        abilities: (sacrifice(i)?.abilities ?? []).map((a) =>
-            resolved(a, { id: sacrifice(i)?.key ?? 's' })
-        ),
+        abilities: sacrifice(i).map((a) => resolved(a, { id: LEVELS[i] })),
     });
 
 const use = (ps: ReturnType<typeof hero>[], targetIds: string[], round = 1) =>
@@ -51,10 +50,8 @@ const bonus = (
 
 describe('dark elves Blood Sacrifice', () => {
     it('has three schema-valid levels and no leftover Bloodlust', () => {
-        expect(elves?.levels).toHaveLength(3);
-
-        for (const skill of [...(elves?.levels ?? []), elves?.ultimate])
-            for (const a of skill?.abilities ?? []) {
+        for (const skill of [...LEVELS, 'racial-dark-elves-ultimate'])
+            for (const a of packAbilities('skills', skill)) {
                 expect(AbilitySchema.safeParse(a).success, a.id).toBe(true);
                 expect(a.id).not.toContain('bloodlust');
             }
@@ -62,16 +59,16 @@ describe('dark elves Blood Sacrifice', () => {
 
     it('is one bonus-action button per level, ally-or-self side, stackable, no cooldown and no HP gate', () => {
         for (let i = 0; i < 3; i += 1) {
-            expect(sacrifice(i)?.abilities).toHaveLength(1);
+            expect(sacrifice(i)).toHaveLength(1);
 
-            const a = sacrifice(i)?.abilities[0];
+            const [a] = sacrifice(i);
 
-            expect(a?.id).toMatch(/^dark-elves-blood-sacrifice-/);
-            expect(a?.targetSide).toBe('allyOrSelf');
-            expect(a?.stackable).toBe(true);
-            expect(a?.maxStacks).toBeUndefined();
-            expect(a?.limits).toBeUndefined();
-            expect(a?.condition).toEqual({
+            expect(a.id).toMatch(/^dark-elves-blood-sacrifice-/);
+            expect(a.targetSide).toBe('allyOrSelf');
+            expect(a.stackable).toBe(true);
+            expect(a.maxStacks).toBeUndefined();
+            expect(a.limits).toBeUndefined();
+            expect(a.condition).toEqual({
                 type: 'not',
                 condition: {
                     type: 'targetCreatureType',
@@ -183,14 +180,16 @@ describe('dark elves Blood Sacrifice', () => {
     });
 
     it('the racial fighting style no longer penalises spells', () => {
-        const style = elves?.passive.trait.find(
-            (a) => a.id === 'dark-elves-fighting-style'
+        const style = packAbility(
+            'races',
+            'dark-elves',
+            'dark-elves-fighting-style'
         );
 
         const ps = [
             makeParticipant({
                 id: 'hero',
-                abilities: style ? [resolved(style)] : [],
+                abilities: [resolved(style)],
             }),
         ];
 

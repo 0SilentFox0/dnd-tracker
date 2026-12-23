@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { PERSONAL } from '@/data/library/personal';
+import { packAbilities } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import {
     makeParticipant,
     resolved,
@@ -8,9 +8,9 @@ import {
 import { bakePassives } from '@/lib/utils/abilities/build/bake';
 
 const zehir = (level: number) => {
-    const abilities = (
-        PERSONAL.find((p) => p.key === 'personal-zehir')?.abilities ?? []
-    ).map((a) => resolved(a));
+    const abilities = packAbilities('skills', 'personal-zehir').map((a) =>
+        resolved(a)
+    );
 
     const p = makeParticipant({ id: 'zehir', level, abilities });
 
