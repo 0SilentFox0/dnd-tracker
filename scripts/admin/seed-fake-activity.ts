@@ -6,7 +6,7 @@
  *   pnpm admin:seed [--clean]
  */
 import { DAY_MS } from '@/lib/constants/time';
-import { assertSeedTarget } from '@/scripts/seed/seed-library-lib';
+import { assertLocalTarget } from '@/scripts/shared/local-target';
 
 const DAYS = 60;
 
@@ -29,7 +29,7 @@ function utcMidnight(daysAgo: number): Date {
 }
 
 async function main() {
-    assertSeedTarget(process.env.DATABASE_URL, false);
+    assertLocalTarget(process.env.DATABASE_URL);
 
     const { prisma } = await import('@/lib/db');
 

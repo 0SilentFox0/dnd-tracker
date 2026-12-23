@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
-import { assertSeedTarget } from '../../seed/seed-library-lib';
+import { assertLocalTarget } from '../../shared/local-target';
 import { parseCommandArgs } from './cli-args';
 import {
     bundleToPack,
@@ -55,7 +55,7 @@ export async function exportCommand(args: string[]): Promise<void> {
 
     if (!options['--from']) throw new Error(USAGE);
 
-    assertSeedTarget(process.env.DATABASE_URL, false);
+    assertLocalTarget(process.env.DATABASE_URL);
 
     try {
         const bundle = await exportCampaign(prisma as never, options['--from']);

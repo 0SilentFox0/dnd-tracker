@@ -7,14 +7,14 @@
  */
 import { HOUR_MS, MINUTE_MS } from '@/lib/constants/time';
 import { buildSeedRows, type SeedRow } from '@/scripts/ops/lib/fake-metrics';
-import { assertSeedTarget } from '@/scripts/seed/seed-library-lib';
+import { assertLocalTarget } from '@/scripts/shared/local-target';
 
 const CHUNK = 2000;
 
 const SEED_DAYS = 7;
 
 async function main() {
-    assertSeedTarget(process.env.DATABASE_URL, false);
+    assertLocalTarget(process.env.DATABASE_URL);
 
     const { prisma } = await import('@/lib/db');
 

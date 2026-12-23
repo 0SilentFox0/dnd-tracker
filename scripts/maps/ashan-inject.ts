@@ -11,7 +11,7 @@ import { join } from 'node:path';
 
 import { WORLD_MAPS_BUCKET } from '@/lib/constants/world';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { assertSeedTarget } from '@/scripts/seed/seed-library-lib';
+import { assertLocalTarget } from '@/scripts/shared/local-target';
 
 const flag = (name: string) => {
     const i = process.argv.indexOf(name);
@@ -22,7 +22,7 @@ const flag = (name: string) => {
 };
 
 async function main() {
-    assertSeedTarget(process.env.DATABASE_URL, false);
+    assertLocalTarget(process.env.DATABASE_URL);
 
     const mapId = flag('--map');
 

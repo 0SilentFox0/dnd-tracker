@@ -3,7 +3,7 @@
 // tsx scripts/constructor/source-sync-check.ts --diff-only <campaignId>
 import type { Prisma } from '@prisma/client';
 
-import { assertSeedTarget } from '../seed/seed-library-lib';
+import { assertLocalTarget } from '../shared/local-target';
 
 import '@/lib/utils/rules/systems/registry';
 import { prisma } from '@/lib/db';
@@ -342,7 +342,7 @@ async function run(templateId: string, userId: string, keep: boolean) {
 async function main() {
     const args = process.argv.slice(2);
 
-    assertSeedTarget(process.env.DATABASE_URL, false);
+    assertLocalTarget(process.env.DATABASE_URL);
 
     if (args[0] === '--diff-only') return diffOnly(args[1]);
 
