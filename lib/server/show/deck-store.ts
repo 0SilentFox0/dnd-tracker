@@ -16,11 +16,6 @@ import type { ShowDeck } from '@/lib/utils/show/show-command';
 import type { Result } from '@/types/common';
 import type { Slide, SlideDeck, SlideDeckSummary } from '@/types/show';
 
-const DECK_ORDER = [
-    { sortOrder: 'asc' as const },
-    { createdAt: 'asc' as const },
-];
-
 export function toSlideDeck(row: DeckRow): SlideDeck {
     return {
         id: row.id,
@@ -31,28 +26,24 @@ export function toSlideDeck(row: DeckRow): SlideDeck {
     };
 }
 
-function toDeckSummary(row: DeckRow): SlideDeckSummary {
-    const slides = readSlides(row.slides);
+type DeckSummaryRow = Omit<SlideDeckSummary, 'updatedAt'> & { updatedAt: Date };
 
-    return {
-        id: row.id,
-        title: row.title,
-        scenarioPageId: row.scenarioPageId,
-        slideCount: slides.length,
-        coverUrl: slides.find((s) => s.imageUrl)?.imageUrl ?? null,
-        updatedAt: row.updatedAt.toISOString(),
-    };
-}
-
+/** The slides stay in the database: a deck holds up to 3 MB of them. */
 export async function listDecks(
     campaignId: string
 ): Promise<SlideDeckSummary[]> {
-    return (
-        await prisma.slideDeck.findMany({
-            where: { campaignId },
-            orderBy: DECK_ORDER,
-        })
-    ).map(toDeckSummary);
+    const rows = await prisma.$queryRaw<DeckSummaryRow[]>`
+        SELECT id, title, "scenarioPageId", "updatedAt",
+            CASE jsonb_typeof(slides) WHEN 'array' THEN jsonb_array_length(slides) ELSE 0 END AS "slideCount",
+            jsonb_path_query_first(slides, '$[*].imageUrl ? (@ != "")') #>> '{}' AS "coverUrl"
+        FROM slide_decks
+        WHERE "campaignId" = ${campaignId}
+        ORDER BY "sortOrder", "createdAt"`;
+
+    return rows.map((row) => ({
+        ...row,
+        updatedAt: row.updatedAt.toISOString(),
+    }));
 }
 
 export async function getDeck(
