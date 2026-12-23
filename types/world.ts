@@ -215,10 +215,34 @@ export interface WorldNote {
     updatedAt: string;
 }
 
+/** Shared show channel. `targeted`: a current tab gets its own part as `WorldViewEvent` and skips this one. */
 export interface WorldChangedEvent {
     campaignId: string;
     mapId: string | null;
     seq: number;
+    targeted?: true;
+}
+
+/** What changed in the receiver's own `WorldView`: nothing else may ever get into it. */
+export interface WorldViewPatch {
+    markers?: WorldMarker[];
+    goneMarkers?: string[];
+    heroes?: WorldHero[];
+    goneHeroes?: string[];
+    notes?: WorldNote[];
+    goneNotes?: string[];
+    /** Added to the known ones: a walk never closes fog again. */
+    reveals?: RevealShape[];
+}
+
+/** Private channel of one user. */
+export interface WorldViewEvent {
+    campaignId: string;
+    seq: number;
+    /** `mapId: null` = every map; without `patch` the view has to be read again. */
+    view?: { mapId: string | null; patch?: WorldViewPatch };
+    /** The travel log and the trails changed. */
+    journal?: true;
 }
 
 export interface WorldView {

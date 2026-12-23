@@ -1,5 +1,4 @@
-import type { WorldViewPatch } from '@/lib/schemas/world-events';
-import type { WorldView } from '@/types/world';
+import type { WorldView, WorldViewPatch } from '@/types/world';
 
 const same = (a: unknown, b: unknown) =>
     JSON.stringify(a) === JSON.stringify(b);

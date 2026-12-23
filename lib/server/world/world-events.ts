@@ -9,10 +9,6 @@ import {
 } from '@/lib/pusher/channels';
 import { safePusherTrigger } from '@/lib/pusher/safe-trigger';
 import { pusherServer } from '@/lib/pusher/server';
-import type {
-    SharedWorldEvent,
-    WorldViewEvent,
-} from '@/lib/schemas/world-events';
 import { outsideWriteScope } from '@/lib/server/content/write-context';
 import {
     isDM,
@@ -24,6 +20,7 @@ import {
 } from '@/lib/server/world/scene';
 import { diffViews } from '@/lib/server/world/view-diff';
 import type { WorldChange, WorldScene } from '@/lib/server/world/world-change';
+import type { WorldChangedEvent, WorldViewEvent } from '@/types/world';
 
 type Update = Pick<WorldViewEvent, 'view' | 'journal'>;
 
@@ -151,7 +148,7 @@ async function playerUpdates(
     }
 }
 
-const send = (channel: string, event: WorldViewEvent | SharedWorldEvent) =>
+const send = (channel: string, event: WorldViewEvent | WorldChangedEvent) =>
     safePusherTrigger(pusherServer, channel, WORLD_CHANGED_EVENT, event, {
         action: 'world changed',
     });

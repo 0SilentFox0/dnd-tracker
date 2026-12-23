@@ -7,8 +7,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { worldKeys } from '../keys';
 import { useWorldSync } from '../useWorldSync';
 
-import type { WorldViewEvent } from '@/lib/schemas/world-events';
-import type { WorldMarker, WorldNote, WorldView } from '@/types/world';
+import type {
+    WorldMarker,
+    WorldNote,
+    WorldView,
+    WorldViewEvent,
+} from '@/types/world';
 
 const channel = vi.hoisted(() => ({
     name: null as string | null,

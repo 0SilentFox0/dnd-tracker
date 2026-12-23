@@ -9,12 +9,12 @@ import { patchView } from './view-patch';
 import { useSessionUser } from '@/lib/hooks/auth';
 import { usePusherChannel } from '@/lib/hooks/common';
 import { notifyChannelName, WORLD_CHANGED_EVENT } from '@/lib/pusher/channels';
-import {
-    type SharedWorldEvent,
-    type WorldViewEvent,
-    worldViewEventSchema,
-} from '@/lib/schemas/world-events';
-import type { WorldView } from '@/types/world';
+import { worldViewEventSchema } from '@/lib/schemas/world-events';
+import type {
+    WorldChangedEvent,
+    WorldView,
+    WorldViewEvent,
+} from '@/types/world';
 
 const THROTTLE_MS = 1000;
 
@@ -146,7 +146,7 @@ export function useWorldSync(campaignId: string, enabled: boolean) {
 
     return {
         onSharedEvent: (data: unknown) => {
-            const event = data as Partial<SharedWorldEvent> | null;
+            const event = data as Partial<WorldChangedEvent> | null;
 
             if (
                 typeof event?.seq !== 'number' ||

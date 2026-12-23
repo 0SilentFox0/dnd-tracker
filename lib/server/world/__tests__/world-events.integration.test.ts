@@ -29,7 +29,6 @@ import {
 import '@/lib/server/systems/registry';
 import { prisma } from '@/lib/db';
 import { patchView } from '@/lib/hooks/world/view-patch';
-import type { WorldViewEvent } from '@/lib/schemas/world-events';
 import { isLocalDevDatabaseEnv } from '@/lib/server/test-support/local-db';
 import {
     layerCreateHandler,
@@ -57,7 +56,7 @@ import {
     travelHandler,
 } from '@/lib/server/world/travel-handlers';
 import { viewHandler } from '@/lib/server/world/view-handlers';
-import type { WorldView } from '@/types/world';
+import type { WorldView, WorldViewEvent } from '@/types/world';
 
 const C = W.campaign;
 
