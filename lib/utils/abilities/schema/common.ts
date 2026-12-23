@@ -4,6 +4,7 @@ import { ABILITY_TARGETS, DICE_RE } from './kinds';
 
 import { CLASS_COLUMN_KEY_RE } from '@/lib/constants/classes';
 import { MAX_DURATION_ROUNDS } from '@/lib/constants/duration';
+import { MAX_FORMULA_LENGTH } from '@/lib/utils/battle/common/formula-evaluator';
 
 export {
     ABILITY_TARGETS,
@@ -19,7 +20,9 @@ export {
 
 export const AbilityTargetSchema = z.enum(ABILITY_TARGETS);
 
-export const FormulaSchema = z.object({ formula: z.string().min(1) });
+export const FormulaSchema = z.object({
+    formula: z.string().min(1).max(MAX_FORMULA_LENGTH),
+});
 
 export const RoundsSchema = z.union([
     z.number().int().min(1).max(MAX_DURATION_ROUNDS),
