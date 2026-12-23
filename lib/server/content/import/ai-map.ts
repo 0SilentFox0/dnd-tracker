@@ -19,7 +19,6 @@ import {
     checkRateLimit,
     rateLimitResponse,
 } from '@/lib/utils/api/rate-limit';
-import { hasFeature } from '@/lib/utils/billing/plan';
 import { IMPORT_SPECS } from '@/lib/utils/content/import/fields';
 import { IMPORT_LIMITS } from '@/lib/utils/content/import/kinds';
 import type {
@@ -81,10 +80,7 @@ export function aiMapPrompt(
 }
 
 export async function aiMapAvailable(actor: Actor): Promise<boolean> {
-    return (
-        hasFeature(await getCampaignPlan(actor.campaignId), 'aiAssistant') &&
-        (await readDmAiAvailability(actor.campaignId)).text
-    );
+    return (await readDmAiAvailability(actor.campaignId)).text;
 }
 
 export async function aiMapResponse(

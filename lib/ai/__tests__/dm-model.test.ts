@@ -19,6 +19,9 @@ vi.mock('@/lib/db', () => ({
         aiCredential: { findMany: vi.fn() },
     },
 }));
+vi.mock('@/lib/server/billing/entitlements', async () =>
+    (await import('@/lib/test/mock-entitlements')).entitlementsStub()
+);
 vi.mock('@/lib/ai/credentials', () => {
     class AiKeyUnreadableError extends Error {}
 

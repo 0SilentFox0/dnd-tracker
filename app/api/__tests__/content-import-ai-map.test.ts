@@ -9,8 +9,6 @@ const generateObject = vi.hoisted(() => vi.fn());
 
 const pickDmTextModel = vi.hoisted(() => vi.fn());
 
-const readDmAiAvailability = vi.hoisted(() => vi.fn());
-
 const checkRateLimit = vi.hoisted(() => vi.fn());
 
 vi.mock('ai', () => ({
@@ -25,7 +23,16 @@ vi.mock('@/lib/server/campaigns/demo-guard', () => ({
     assertNotDemoCopy: vi.fn(async () => undefined),
     isDemoCopyCampaign: vi.fn(async () => false),
 }));
-vi.mock('@/lib/ai/dm-model', () => ({ pickDmTextModel, readDmAiAvailability }));
+vi.mock('@/lib/ai/dm-model', async (orig) => ({
+    ...(await orig<typeof import('@/lib/ai/dm-model')>()),
+    pickDmTextModel,
+}));
+vi.mock('@/lib/db', () => ({
+    prisma: {
+        campaignMember: { findFirst: async () => ({ userId: 'u' }) },
+        aiCredential: { findMany: async () => [{ provider: 'openai' }] },
+    },
+}));
 vi.mock('@/lib/utils/api/rate-limit', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@/lib/utils/api/rate-limit')>()),
     checkRateLimit,
@@ -76,7 +83,6 @@ describe('AI-мапінг імпорту', () => {
             retryAfterSeconds: 0,
         });
         pickDmTextModel.mockResolvedValue({ id: 'model' });
-        readDmAiAvailability.mockResolvedValue({ text: true, image: false });
     });
 
     it('GET: доступність за ключем ДМ; лише ДМ із сесії', async () => {

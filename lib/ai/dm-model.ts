@@ -16,6 +16,8 @@ import {
 } from '@/lib/constants/ai';
 import { CampaignRole } from '@/lib/constants/campaigns';
 import { prisma } from '@/lib/db';
+import { getCampaignPlan } from '@/lib/server/billing/entitlements';
+import { hasFeature } from '@/lib/utils/billing/plan';
 
 const findDm = (campaignId: string) =>
     prisma.campaignMember.findFirst({
@@ -100,10 +102,14 @@ export async function pickDmImageModel(
     return choice && { ...choice, userId: dm.userId };
 }
 
-/** Key presence only (no decryption): one DM lookup and one credentials query for both flags. */
+/** What the DM's plan and saved keys allow; keys are only looked up, never decrypted. */
 export async function readDmAiAvailability(
     campaignId: string
 ): Promise<{ text: boolean; image: boolean }> {
+    const plan = await getCampaignPlan(campaignId);
+
+    if (!hasFeature(plan, 'aiAssistant')) return { text: false, image: false };
+
     const dm = await findDm(campaignId);
 
     if (!dm) return { text: false, image: false };
@@ -119,8 +125,10 @@ export async function readDmAiAvailability(
         text: AI_PROVIDERS.some(
             (p) => has.has(p) && AI_MODELS[p].some((m) => m.tier === 'fast')
         ),
-        image: Object.entries(AI_IMAGE_MODELS).some(
-            ([p, models]) => has.has(p) && models.length > 0
-        ),
+        image:
+            hasFeature(plan, 'aiImages') &&
+            Object.entries(AI_IMAGE_MODELS).some(
+                ([p, models]) => has.has(p) && models.length > 0
+            ),
     };
 }
