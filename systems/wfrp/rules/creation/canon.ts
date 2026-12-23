@@ -22,6 +22,22 @@ export const CAREER_SKILL_PURCHASES = 8;
 
 export const SKILL_PURCHASE_CAP = 3;
 
+/** All 8, or as many as fit when the career lists few skills: a species pick already takes one of the three */
+export const careerPurchasesDue = (
+    skills: readonly string[],
+    speciesSkills: readonly string[] = []
+) =>
+    Math.min(
+        CAREER_SKILL_PURCHASES,
+        [...new Set(skills)].reduce(
+            (room, skill) =>
+                room +
+                SKILL_PURCHASE_CAP -
+                (speciesSkills.includes(skill) ? 1 : 0),
+            0
+        )
+    );
+
 /** Species languages start fluent: 6 purchases (+30), outside the per-skill cap */
 export const LANGUAGE_PURCHASES = 6;
 
@@ -149,7 +165,7 @@ function checkSpecies(
 }
 
 function checkCareerSkills(
-    careerSkills: Record<string, number>,
+    { careerSkills = {}, speciesSkills }: CanonPicks,
     tier1: CanonCtx['tier1'][string],
     errors: string[],
     purchases: Record<string, number>
@@ -171,9 +187,12 @@ function checkCareerSkills(
         purchases[skill] = (purchases[skill] ?? 0) + n;
     }
 
-    const due = tier1.skills.length ? CAREER_SKILL_PURCHASES : 0;
-
-    if (spent !== due) errors.push('CAREER_SKILLS');
+    // the specialisations of a listed group may take more than its own row has room for
+    if (
+        spent < careerPurchasesDue(tier1.skills, speciesSkills) ||
+        spent > CAREER_SKILL_PURCHASES
+    )
+        errors.push('CAREER_SKILLS');
 }
 
 export function planCanon(
@@ -208,7 +227,7 @@ export function planCanon(
 
     const bonus = distributionOf(picks, statsMode, tier1, errors);
 
-    checkCareerSkills(picks.careerSkills ?? {}, tier1, errors, purchases);
+    checkCareerSkills(picks, tier1, errors, purchases);
 
     if (Object.values(purchases).some((n) => n > SKILL_PURCHASE_CAP))
         errors.push('SKILL_CAP');

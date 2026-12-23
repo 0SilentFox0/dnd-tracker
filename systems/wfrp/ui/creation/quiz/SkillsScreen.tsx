@@ -13,7 +13,7 @@ import { BoardEmpty } from '@/components/quiz/board/BoardEmpty';
 import { BoardCounter } from '@/components/quiz/board/BoardPanel';
 import { BoardSection } from '@/components/quiz/board/BoardSection';
 import {
-    CAREER_SKILL_PURCHASES,
+    careerPurchasesDue,
     LANGUAGE_PURCHASES,
     SKILL_PURCHASE_CAP,
 } from '@/systems/wfrp/rules/creation';
@@ -131,6 +131,8 @@ function CareerSkills({ canon, index, invalid }: PartProps) {
 
     const spent = sum(Object.values(counts));
 
+    const due = careerPurchasesDue(options, canon.speciesSkills.picked);
+
     return (
         <BoardSection
             index={index}
@@ -142,10 +144,7 @@ function CareerSkills({ canon, index, invalid }: PartProps) {
                         points: canon.step,
                         cap: SKILL_PURCHASE_CAP,
                     })}
-                    <BoardCounter
-                        picked={spent}
-                        target={CAREER_SKILL_PURCHASES}
-                    />
+                    <BoardCounter picked={spent} target={due} />
                 </>
             }
         >
@@ -182,11 +181,7 @@ function CareerSkills({ canon, index, invalid }: PartProps) {
                                 label={name}
                                 value={value}
                                 min={0}
-                                max={
-                                    spent >= CAREER_SKILL_PURCHASES
-                                        ? value
-                                        : cap
-                                }
+                                max={spent >= due ? value : cap}
                                 onStep={(delta) => step(key, delta, cap)}
                             />
                         </li>

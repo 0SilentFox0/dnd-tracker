@@ -4,6 +4,7 @@ export {
     type CanonCtx,
     type CanonPicks,
     CAREER_SKILL_PURCHASES,
+    careerPurchasesDue,
     type CareerTier1,
     DISTRIBUTION_CAP,
     LANGUAGE_PURCHASES,

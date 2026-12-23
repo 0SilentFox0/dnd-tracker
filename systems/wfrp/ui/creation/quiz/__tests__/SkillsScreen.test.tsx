@@ -146,6 +146,20 @@ describe('SkillsScreen', () => {
         expect(less('Верхова їзда')).toBeEnabled();
     });
 
+    it('a career with two skills asks only for the advances that fit', () => {
+        mount({
+            species: { picked: ['athletics'] },
+            career: {
+                options: ['athletics', 'stealth'],
+                counts: { athletics: 2, stealth: 3 },
+            },
+        });
+
+        expect(ofCareer().getByText('5 / 5')).toBeInTheDocument();
+        expect(more('Атлетика')).toBeDisabled();
+        expect(more('Скритність')).toBeDisabled();
+    });
+
     it('without a career asks for one, the species part still works', () => {
         const { speciesSkills } = mount({
             careerId: '',
