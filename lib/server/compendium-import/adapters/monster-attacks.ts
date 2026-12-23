@@ -122,7 +122,6 @@ export function parseAttack(
 
     const adjust = cr !== null && scores !== null;
 
-    // the engine adds the proficiency of the CR and the ability modifier by itself
     const ownBonus =
         Number(hit) - getProficiencyBonus(Math.max(1, Math.ceil(cr ?? 0)));
 
