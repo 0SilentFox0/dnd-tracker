@@ -11,7 +11,7 @@ import uk from '@/messages/uk/common.json';
 const mocks = vi.hoisted(() => ({ broken: false }));
 
 vi.mock('@/messages/uk/common.json', async (importOriginal) => {
-    const original = await importOriginal<typeof import('@/messages/uk/common.json')>();
+    const original = await importOriginal<{ default: typeof uk }>();
 
     return {
         get default() {

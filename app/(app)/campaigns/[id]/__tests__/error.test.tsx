@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { useEffect } from 'react';
+import { type ComponentProps, useEffect } from 'react';
 import { ErrorBoundary } from 'next/dist/client/components/error-boundary';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -72,11 +72,16 @@ function Page() {
     return <main>page</main>;
 }
 
+// Next always passes reset, its type leaves it optional
+const errorComponent = CampaignError as ComponentProps<
+    typeof ErrorBoundary
+>['errorComponent'];
+
 // Next puts error.tsx of a segment between its layout and its page
 const tree = () =>
     CampaignLayout({
         children: (
-            <ErrorBoundary errorComponent={CampaignError}>
+            <ErrorBoundary errorComponent={errorComponent}>
                 <Page />
             </ErrorBoundary>
         ),
