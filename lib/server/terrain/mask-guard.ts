@@ -2,7 +2,6 @@ import { Prisma } from '@prisma/client';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
-import { TERRAIN_MASK_UNKNOWN } from '@/lib/schemas/terrain';
 import { ContentError } from '@/lib/server/content/errors';
 import {
     bindingOf,
@@ -15,7 +14,9 @@ import { createAdminClient } from '@/lib/supabase/admin';
 export const terrainConflict = () =>
     new ContentError(API_ERRORS.TERRAIN_CONFLICT, 409);
 
-export const maskUnknown = () => new ContentError(TERRAIN_MASK_UNKNOWN, 422);
+/** Refusal of a save with a mask that is not a fresh upload for this map; the client answers by uploading every mask again. */
+export const maskUnknown = () =>
+    new ContentError(API_ERRORS.TERRAIN_MASK_UNKNOWN, 422);
 
 interface StoredMasks {
     campaignId: string;

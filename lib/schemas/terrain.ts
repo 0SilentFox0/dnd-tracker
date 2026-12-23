@@ -338,9 +338,6 @@ export const terrainSceneSchema = z
         }
     });
 
-/** Refusal of a save with a mask that is not a fresh upload for this map; the client answers by uploading every mask again. */
-export const TERRAIN_MASK_UNKNOWN = 'errors.terrainMaskUnknown';
-
 export const terrainSaveSchema = z.object({
     scene: terrainSceneSchema,
     expectedSceneVersion: z.number().int().min(0),

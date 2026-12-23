@@ -2,6 +2,7 @@ export const BATTLE_MAP_API_ERRORS = {
     BATTLE_MAP_BACKGROUND_INVALID: 'errors.battleMapBackgroundInvalid',
     BATTLE_MAP_CONFLICT: 'errors.battleMapConflict',
     TERRAIN_CONFLICT: 'errors.terrainConflict',
+    TERRAIN_MASK_UNKNOWN: 'errors.terrainMaskUnknown',
     BATTLE_MAP_IN_USE: 'errors.battleMapInUse',
     BATTLE_MAP_LIMIT: 'errors.battleMapLimit',
     BATTLE_MAP_NOT_FOUND: 'errors.battleMapNotFound',

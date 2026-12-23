@@ -8,9 +8,9 @@ import { terrainKeys } from './keys';
 
 import { ApiError } from '@/lib/api/client';
 import { getTerrainScene, putTerrainScene, uploadTerrainMask } from '@/lib/api/terrain';
+import { API_ERRORS } from '@/lib/constants/api-errors';
 import { battleMapKeys } from '@/lib/hooks/battle-maps/keys';
 import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
-import { TERRAIN_MASK_UNKNOWN } from '@/lib/schemas/terrain';
 import { encodeMaskPng, maskKey } from '@/lib/utils/canvas/terrain/png';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type {
@@ -153,7 +153,7 @@ export function useTerrainSave(initialRef: TerrainOwnerRef | null, sceneVersion 
             // after a conflict the files wait for "overwrite with my version"
             if (!conflicts && (!sent || isRefused(error))) dropUnsaved(ref.campaignId);
 
-            if (error instanceof ApiError && error.errorKey === TERRAIN_MASK_UNKNOWN) {
+            if (error instanceof ApiError && error.errorKey === API_ERRORS.TERRAIN_MASK_UNKNOWN) {
                 uploaded.current.clear();
                 lastSaved.current = [];
             }
