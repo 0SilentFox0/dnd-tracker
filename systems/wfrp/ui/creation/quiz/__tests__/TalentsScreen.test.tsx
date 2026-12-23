@@ -67,7 +67,9 @@ describe('TalentsScreen', () => {
     it('offers the roll and hides it once the talents are rolled', () => {
         const form = mount({ talents: { count: 2 } });
 
-        expect(sections()).toEqual(['Випадкові таланти (2)']);
+        expect(sections()).toEqual(['Випадкові таланти']);
+        expect(screen.getByText('0 / 2')).toBeInTheDocument();
+        expect(screen.getByText(/Перекинути не можна/)).toBeInTheDocument();
         expect(screen.queryAllByRole('listitem')).toHaveLength(0);
 
         fireEvent.click(rollButton() as HTMLElement);
@@ -78,6 +80,7 @@ describe('TalentsScreen', () => {
         mount({ talents: { count: 2, rolled: ['r1', 'r2'] } });
 
         expect(rollButton()).toBeNull();
+        expect(screen.getByText('2 / 2')).toBeInTheDocument();
         expect(
             screen.getAllByRole('listitem').map((li) => li.textContent)
         ).toEqual(['T-r1', 'T-r2']);
@@ -164,7 +167,7 @@ describe('TalentsScreen', () => {
         });
 
         expect(sections()).toEqual([
-            'Випадкові таланти (1)',
+            'Випадкові таланти',
             "Талант кар'єри",
         ]);
         expect(

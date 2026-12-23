@@ -17,7 +17,7 @@ const all = [
         'Поромник',
         {
             name: 'Канатний помічник',
-            status: 'Мідь 3',
+            status: 'Brass 3',
             characteristics: ['s', 't', 'ag'],
             skills: ['athletics', 'trade:boatbuilder'],
             talents: ['line'],
@@ -25,7 +25,12 @@ const all = [
         },
         'Річковик'
     ),
-    makeCareer('courier', "Кур'єр", { name: 'Посильний' }, 'Мисливець'),
+    makeCareer(
+        'courier',
+        "Кур'єр",
+        { name: 'Посильний', status: 'Вільні люди' },
+        'Мисливець'
+    ),
     makeCareer('eel', 'Вугроловець', { name: 'Лагодник сіток' }, 'Річковик'),
 ];
 
@@ -162,6 +167,18 @@ describe('CareerScreen', () => {
             'Моток линви, Човновий гак',
         ])
             expect(within(panel()).getByText(text)).toBeInTheDocument();
+    });
+
+    it('a status in own words stays as it is', () => {
+        render(
+            <CareerScreen
+                form={makeForm({
+                    career: { all, mode: 'choice', rolls, careerId: 'courier' },
+                })}
+            />
+        );
+
+        expect(within(panel()).getByText('Вільні люди')).toBeInTheDocument();
     });
 
     it('the panel waits for a choice', () => {

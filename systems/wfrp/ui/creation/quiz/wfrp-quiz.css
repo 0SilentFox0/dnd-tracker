@@ -1,29 +1,40 @@
 /* Boards of the WFRP hero quiz: same --u unit and edges as components/quiz/quiz.css.
    Selectors that change shared quiz parts carry one more class, so the load order does not matter. */
+
+/* the longest step name is wider than its share of the row, its neighbours are short */
+.wfrp-quiz .quiz-step-label { max-width: calc(100% + 24 * var(--u)); }
+
+:is(.wfrp-board, .wfrp-stats) .quiz-q .quiz-q-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: calc(4 * var(--u)) calc(12 * var(--u)); text-align: end; line-height: 1.2; }
+
 .wfrp-modes { gap: calc(8 * var(--u)); }
 .wfrp-mode { min-height: max(40px, calc(44 * var(--u))); padding-inline: calc(20 * var(--u)); font-size: max(14px, calc(16 * var(--u))); }
-.wfrp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: calc(14 * var(--u)); }
+/* as high as with the roll button, so the board does not move when it goes */
+.wfrp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: calc(14 * var(--u)); min-height: max(44px, calc(54 * var(--u))); }
 .wfrp-ask { display: flex; flex-direction: column; align-items: center; gap: calc(16 * var(--u)); padding-block: calc(28 * var(--u)); text-align: center; color: var(--hud-muted); }
 
+:is(.wfrp-stat, .wfrp-item) { --wfrp-step: max(32px, calc(34 * var(--u))); }
+/* HudButton is never lower than this under a finger */
+@media (pointer: coarse) { :is(.wfrp-stat, .wfrp-item) { --wfrp-step: 44px; } }
 .wfrp-step { display: flex; align-items: center; justify-content: center; gap: calc(8 * var(--u)); }
-.wfrp-step button { display: grid; place-items: center; width: max(32px, calc(34 * var(--u))); height: max(32px, calc(34 * var(--u))); border-radius: calc(7 * var(--u)); color: var(--hud-accent-fg); background: var(--palette-inset); box-shadow: inset 0 0 0 1px var(--quiz-edge); }
+.wfrp-step button { display: grid; place-items: center; width: max(32px, calc(34 * var(--u))); height: var(--wfrp-step); border-radius: calc(7 * var(--u)); color: var(--hud-accent-fg); background: var(--palette-inset); box-shadow: inset 0 0 0 1px var(--quiz-edge); }
 .wfrp-step button:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--quiz-edge-hover); }
 .wfrp-step button:disabled { opacity: .35; }
 .wfrp-step svg { width: 50%; height: 50%; }
 .wfrp-step b { min-width: 2em; text-align: center; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--hud-accent); }
 
 .quiz-board.wfrp-board .quiz-panel .quiz-panel-body { gap: calc(10 * var(--u)); line-height: 1.4; }
-.wfrp-facts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: calc(6 * var(--u)); }
+.wfrp-facts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(min-content, 1fr); gap: calc(6 * var(--u)); }
 .wfrp-facts > div { display: flex; flex-direction: column-reverse; align-items: center; justify-content: flex-end; padding: calc(8 * var(--u)) calc(4 * var(--u)); border-radius: calc(8 * var(--u)); text-align: center; background: var(--palette-inset); box-shadow: inset 0 0 0 1px var(--quiz-edge); }
 .wfrp-facts dt { font-size: max(12px, calc(13 * var(--u))); line-height: 1.2; color: var(--hud-muted); }
 .wfrp-facts dd { font-family: var(--font-hud-book), serif; font-size: max(18px, calc(24 * var(--u))); line-height: 1.15; color: var(--hud-ink); }
 .wfrp-switch { margin-top: auto; padding-top: calc(12 * var(--u)); border-top: 1px solid var(--quiz-edge); }
 .wfrp-switch label { font-size: max(13px, calc(15 * var(--u))); line-height: 1.35; }
 
-.wfrp-careers { display: flex; flex-direction: column; gap: calc(8 * var(--u)); }
-.quiz-row.wfrp-career { width: 100%; padding-inline: calc(16 * var(--u)); text-align: start; }
+/* the negative margin leaves room for the outline of the first and the last row */
+.wfrp-careers { display: flex; flex-direction: column; gap: calc(8 * var(--u)); overflow: hidden auto; margin: calc(-3 * var(--u)); padding: calc(3 * var(--u)); }
+.quiz-row.wfrp-career { flex: none; padding-inline: calc(16 * var(--u)); text-align: start; }
 .wfrp-career b { display: block; font-weight: 500; font-size: max(15px, calc(18 * var(--u))); line-height: 1.25; color: var(--hud-ink); }
-.wfrp-career .quiz-row-note { display: block; }
+.wfrp-board .quiz-row-note { display: block; }
 .wfrp-roll { flex: none; display: flex; align-items: center; gap: .35em; min-width: 3.4em; color: var(--hud-muted); font-variant-numeric: tabular-nums; }
 .wfrp-roll svg { width: 1.2em; height: 1.2em; }
 .wfrp-chips { flex: none; display: flex; gap: calc(5 * var(--u)); }
@@ -31,8 +42,6 @@
 
 .wfrp-stats { display: flex; flex-direction: column; gap: calc(16 * var(--u)); }
 .wfrp-stats .quiz-q .quiz-q-body { padding-inline-start: 0; }
-.wfrp-stats .quiz-q .quiz-q-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: calc(4 * var(--u)) calc(12 * var(--u)); }
-.quiz-count[data-over] { color: var(--hud-danger); box-shadow: inset 0 0 0 1px var(--hud-danger); }
 .wfrp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(12 * var(--u)); }
 .wfrp-stat { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; padding: calc(12 * var(--u)) calc(8 * var(--u)); border-radius: calc(10 * var(--u)); background: linear-gradient(180deg, var(--palette-panel-2), var(--palette-inset)); box-shadow: inset 0 0 0 1px var(--quiz-edge); }
 .wfrp-stat[data-own] { box-shadow: inset 0 0 0 1px var(--quiz-edge-hover); }
@@ -45,12 +54,13 @@ button.wfrp-stat-main:focus-visible { outline: none; }
 button.wfrp-stat-main::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 .wfrp-stat-name { font-size: max(13px, calc(16 * var(--u))); line-height: 1.2; color: var(--hud-text); }
 .wfrp-stat-total { font-family: var(--font-hud-book), serif; font-size: max(28px, calc(46 * var(--u))); line-height: 1; color: var(--hud-ink); font-variant-numeric: tabular-nums; }
-.wfrp-stat-sum { font-size: max(12px, calc(14 * var(--u))); color: var(--hud-muted); font-variant-numeric: tabular-nums; }
+.wfrp-stat-sum { font-size: max(12px, calc(14 * var(--u))); line-height: 1.2; color: var(--hud-muted); font-variant-numeric: tabular-nums; }
 .wfrp-stat .wfrp-step { z-index: 1; margin-top: calc(6 * var(--u)); }
 
 .wfrp-list { display: grid; gap: calc(6 * var(--u)); }
 .quiz-row.wfrp-pick { padding-inline: calc(14 * var(--u)); }
-.wfrp-item { display: flex; align-items: center; gap: calc(12 * var(--u)); min-height: max(44px, calc(46 * var(--u))); padding: calc(4 * var(--u)) calc(8 * var(--u)) calc(4 * var(--u)) calc(14 * var(--u)); border-radius: calc(9 * var(--u)); color: var(--hud-text); background: var(--palette-inset); box-shadow: inset 0 0 0 1px var(--quiz-edge); }
+.wfrp-item { display: flex; align-items: center; gap: calc(12 * var(--u)); min-height: max(40px, calc(46 * var(--u))); padding-inline: calc(14 * var(--u)) calc(8 * var(--u)); line-height: 1.2; border-radius: calc(9 * var(--u)); color: var(--hud-text); background: var(--palette-inset); box-shadow: inset 0 0 0 1px var(--quiz-edge); }
+.wfrp-item .wfrp-step { flex: none; }
 .wfrp-item[data-over] { box-shadow: inset 0 0 0 1px var(--hud-danger); }
 .wfrp-item[data-over] .wfrp-step b { color: var(--hud-danger); }
 
@@ -64,26 +74,44 @@ button.wfrp-stat-main::after { content: ""; position: absolute; inset: 0; border
 .wfrp-biography { display: flex; flex-direction: column; gap: calc(12 * var(--u)); }
 .wfrp-biography > textarea { min-height: 9em; font-size: max(16px, calc(17 * var(--u))); line-height: 1.45; }
 
+@media (max-width: 767.98px) {
+  :is(.wfrp-board, .wfrp-stats) .quiz-q-head { flex-wrap: wrap; row-gap: 4px; }
+  /* the chosen career and the buttons must not end up under seventy rows */
+  .wfrp-careers { max-height: 60svh; }
+}
+
 @media (min-width: 768px) {
+  :is(.wfrp-board, .wfrp-stats) .quiz-q-head h3 { white-space: nowrap; }
   .quiz-board.wfrp-board { grid-template-columns: minmax(0, 1fr) minmax(calc(290 * var(--u)), 36%); }
   /* only the last section grows and scrolls, the ones above keep their own height */
   .quiz-board.wfrp-board .quiz-board-main .quiz-q { flex: none; min-height: 0; max-height: none; }
   .quiz-board.wfrp-board .quiz-board-main .quiz-q:last-child { flex: 1 1 0; }
+  .quiz-board.wfrp-board .quiz-board-main .quiz-q:not(:last-child) .quiz-q-body { flex: none; }
   .quiz-board.wfrp-board .quiz-board-main .quiz-q:last-child .quiz-q-body { display: flex; flex-direction: column; gap: calc(10 * var(--u)); }
   .quiz-board.wfrp-board .quiz-board-main .quiz-tiles { max-height: calc(470 * var(--u)); }
+
+  /* a species with many bonuses takes room from its picture, the switch stays in sight */
+  .quiz-board.wfrp-board[data-screen="species"] .quiz-panel-art:not([data-icon]) { flex: 0 9999 calc(210 * var(--u)); height: auto; min-height: calc(100 * var(--u)); }
+  .quiz-board.wfrp-board[data-screen="species"] .quiz-panel-body { flex: 1 1 auto; }
+  .wfrp-switch { position: sticky; bottom: calc(-18 * var(--u)); margin-bottom: calc(-18 * var(--u)); padding-bottom: calc(18 * var(--u)); background: var(--palette-inset); }
 
   .quiz-board.wfrp-board[data-screen="career"] { grid-template-columns: minmax(0, 1fr) calc(330 * var(--u)); }
   .quiz-board.wfrp-board[data-screen="career"] .quiz-panel-art { height: calc(110 * var(--u)); }
   .quiz-board.wfrp-board[data-screen="career"] .quiz-panel-art[data-icon] { height: calc(84 * var(--u)); }
   .quiz-board.wfrp-board[data-screen="career"] .quiz-panel-art[data-icon] svg { width: calc(48 * var(--u)); height: calc(48 * var(--u)); }
-  /* room for the outline of the first and the last row */
-  .wfrp-careers { flex: 0 1 auto; min-height: 0; overflow: hidden auto; margin: calc(-3 * var(--u)); padding: calc(3 * var(--u)); }
-  .quiz-row.wfrp-career { flex: none; }
+  .wfrp-careers { flex: 0 1 auto; min-height: 0; }
   .quiz-row.wfrp-career[data-rolled] { min-height: calc(100 * var(--u)); }
 
   .quiz-board.wfrp-board[data-screen="pairs"] { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-  .quiz-board.wfrp-board[data-screen="pairs"] .quiz-q .quiz-q-note { display: flex; align-items: center; gap: calc(10 * var(--u)); text-align: end; line-height: 1.2; }
+  .quiz-board.wfrp-board[data-screen="pairs"] .quiz-q-head { min-height: calc(40 * var(--u)); }
   .wfrp-pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  /* the fields share the height of the panel, so a part with four questions fits too */
+  .wfrp-answer { flex: 1 1 0; min-height: 0; max-height: calc(136 * var(--u)); }
+  .wfrp-answer[data-short] { max-height: calc(80 * var(--u)); }
+  .wfrp-answer > div { flex: 1 1 0; min-height: 0; }
+  .wfrp-answer textarea { height: 100%; min-height: 0; resize: none; }
+  :is(.wfrp-answer, .wfrp-biography) textarea { font-size: max(14px, calc(17 * var(--u))); }
 
   /* the field takes the height that the rest of the panel leaves */
   .wfrp-biography { flex: 1 1 0; min-height: 0; }
@@ -92,8 +120,21 @@ button.wfrp-stat-main::after { content: ""; position: absolute; inset: 0; border
   .wfrp-stats { flex: 1 1 0; min-height: 0; }
   .wfrp-stats .quiz-q:last-child { flex: 1 1 0; min-height: 0; }
   .wfrp-stats .quiz-q:last-child .quiz-q-body { flex: 1 1 0; min-height: 0; }
-  .wfrp-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); height: 100%; max-height: calc(430 * var(--u)); }
+  .wfrp-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); height: 100%; max-height: max(340px, calc(430 * var(--u))); }
   /* the stepper keeps its place, so the totals of a row stand on one line */
-  .wfrp-stat { padding-bottom: calc(52 * var(--u)); }
-  .wfrp-stat .wfrp-step { position: absolute; inset: auto 0 calc(12 * var(--u)); margin: 0; }
+  .wfrp-stat { padding-bottom: calc(var(--wfrp-step) + 18 * var(--u)); }
+  .wfrp-stat .wfrp-step { position: absolute; inset: auto calc(8 * var(--u)) calc(12 * var(--u)); justify-content: space-between; gap: 0; margin: 0; }
+}
+
+@media (min-width: 768px) and (max-width: 1279.98px) {
+  /* three modes stay in one row, their hint has no room beside the title */
+  .quiz-board.wfrp-board[data-screen="career"] { grid-template-columns: minmax(0, 1fr) 42%; }
+  .wfrp-board .wfrp-mode { padding-inline: calc(10 * var(--u)); }
+  .wfrp-board[data-screen="career"] .quiz-q:first-child .quiz-q-note { display: none; }
+  /* the answers need the width more than the list of parts */
+  .quiz-board.wfrp-story { grid-template-columns: 41% minmax(0, 1fr); }
+}
+
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .wfrp-quiz .quiz-step-label { font-size: max(13px, calc(16 * var(--u))); }
 }

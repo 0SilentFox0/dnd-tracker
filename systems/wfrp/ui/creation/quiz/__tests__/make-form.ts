@@ -31,7 +31,6 @@ const base = () => ({
         roll: vi.fn(),
         careerId: undefined,
         pick: vi.fn(),
-        table: [],
         all: [],
     },
     stats: {
@@ -72,7 +71,6 @@ const base = () => ({
         },
         careerSkills: { options: [], counts: {}, step: vi.fn() },
         careerTalent: { options: [], picked: undefined, set: vi.fn() },
-        trappings: [],
         distribution: { keys: [], values: {}, step: vi.fn(), cap: 0 },
         fateBonus: false,
     },

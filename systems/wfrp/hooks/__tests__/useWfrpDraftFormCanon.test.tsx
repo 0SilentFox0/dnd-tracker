@@ -173,7 +173,7 @@ describe('useWfrpDraftForm canon5e', () => {
         expect(bonus()?.values).toEqual({ ws: 1 });
     });
 
-    it('exposes career skills, talents, trappings and the distribution cap for the chosen career', () => {
+    it('exposes career skills, talents and the distribution cap for the chosen career', () => {
         const { result } = setup();
 
         act(() => result.current.career.roll());
@@ -182,7 +182,6 @@ describe('useWfrpDraftForm canon5e', () => {
 
         expect(canon?.careerSkills.options).toEqual(['x', 'y', 'z']);
         expect(canon?.careerTalent.options).toEqual(['f0', 'f1']);
-        expect(canon?.trappings).toEqual(['Rope']);
         expect(canon?.distribution.keys).toEqual(['ws', 'int', 'wp']);
         expect(canon?.distribution.cap).toBe(6);
     });

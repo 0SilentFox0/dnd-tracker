@@ -2,10 +2,9 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Dices } from 'lucide-react';
 
 import type { WfrpDraftFormState } from '../types';
-import { ModePicker, PointStepper } from './controls';
+import { ModePicker, PointStepper, RollButton } from './controls';
 import { isInvalid, statsOf, sum } from './helpers';
 
 import './wfrp-quiz.css';
@@ -39,8 +38,6 @@ export function StatsScreen({ form }: { form: WfrpDraftFormState }) {
     const { ready, rows } = statsOf(form);
 
     const [picked, setPicked] = useState<number | null>(null);
-
-    const xp = form.xp?.statBonus;
 
     const free = mode === 'free';
 
@@ -76,23 +73,15 @@ export function StatsScreen({ form }: { form: WfrpDraftFormState }) {
                         id="wfrp-stats-mode"
                         label={t('modeLabel')}
                         value={mode}
-                        options={MODES.map((m) => ({
-                            value: m,
-                            label: xp?.[m]
-                                ? `${t(`modes.${m}`)} (${t('bonus', { xp: xp[m] })})`
-                                : t(`modes.${m}`),
-                        }))}
+                        modes={MODES}
+                        nameOf={(m) => t(`modes.${m}`)}
+                        xp={form.xp?.statBonus}
                         onChange={(m) => {
                             setPicked(null);
                             setMode(m);
                         }}
                     />
-                    {!ready && (
-                        <HudButton className="quiz-cta" onClick={roll}>
-                            <Dices aria-hidden />
-                            {t('roll')}
-                        </HudButton>
-                    )}
+                    {!ready && <RollButton label={t('roll')} onRoll={roll} />}
                 </div>
             </BoardSection>
             <BoardSection

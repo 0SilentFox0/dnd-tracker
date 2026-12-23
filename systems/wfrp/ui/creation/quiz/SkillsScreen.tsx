@@ -168,14 +168,16 @@ function CareerSkills({ canon, index, invalid }: PartProps) {
                             className="wfrp-item"
                             data-over={value > cap || undefined}
                         >
-                            <span className="quiz-row-name">{name}</span>
-                            {taken > 0 && (
-                                <span className="quiz-row-note">
-                                    {t('fromSpecies', {
-                                        points: taken * canon.step,
-                                    })}
-                                </span>
-                            )}
+                            <span className="quiz-row-name">
+                                {name}
+                                {taken > 0 && (
+                                    <span className="quiz-row-note">
+                                        {t('fromSpecies', {
+                                            points: taken * canon.step,
+                                        })}
+                                    </span>
+                                )}
+                            </span>
                             <PointStepper
                                 label={name}
                                 value={value}

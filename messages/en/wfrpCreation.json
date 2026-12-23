@@ -13,7 +13,8 @@
     "submit": "Create hero",
     "submitEdit": "Save",
     "submitting": "Saving…",
-    "failed": "Could not save the hero"
+    "failed": "Could not save the hero",
+    "modeBonus": "+{xp} experience"
   },
   "missing": {
     "name": "Enter a name",
@@ -55,7 +56,6 @@
       "choice": "Choose from table",
       "free": "Free choice"
     },
-    "bonus": "+{xp} experience",
     "roll": "Roll careers",
     "rollFirst": "Roll the dice to get {count, plural, one {# career} other {# careers}} to choose from.",
     "rollFirstRolled": "Roll the dice to get your career; it cannot be changed.",
@@ -74,6 +74,11 @@
     "panel": {
       "empty": "Pick a career to see what it gives.",
       "level": "First level: {name}",
+      "status": {
+        "brass": "Brass {level}",
+        "silver": "Silver {level}",
+        "gold": "Gold {level}"
+      },
       "characteristics": "Career characteristics",
       "skills": "Skills",
       "talents": "Talents to choose from",
@@ -87,7 +92,6 @@
       "rearranged": "Roll and rearrange",
       "free": "Free distribution"
     },
-    "bonus": "+{xp} experience",
     "roll": "Roll characteristics",
     "budget": "Spent {spent} of {budget}",
     "modeLabel": "Method",
@@ -107,7 +111,7 @@
     "speciesNote": "each +{points}",
     "languages": "Native languages of the species (automatic +{points}, no pick needed): {names}",
     "career": "Career skills",
-    "careerNote": "each advance +{points}, up to {cap} per skill",
+    "careerNote": "+{points} each, up to {cap}",
     "fromSpecies": "+{points} from species",
     "noCareer": {
       "title": "Career first",
@@ -123,10 +127,9 @@
     "fixedNote": "yours without a choice",
     "choice": "Species talents to choose from",
     "group": "Choice {n} of {total}",
-    "random": "Random talents ({count})",
-    "randomNote": "no rerolls",
+    "random": "Random talents",
     "roll": "Roll talents",
-    "rollFirst": "Roll the dice for random talents.",
+    "rollFirst": "Roll the dice for random talents. No rerolls.",
     "career": "Career talent",
     "careerNote": "pick one",
     "empty": "No talents yet",

@@ -2,10 +2,10 @@
 
 import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { Dices } from 'lucide-react';
 
 import type { WfrpDraftFormState } from '../types';
-import { isInvalid } from './helpers';
+import { AskRoll } from './controls';
+import { isInvalid, rolledTalentNames } from './helpers';
 
 import './wfrp-quiz.css';
 import { HudButton } from '@/components/hud';
@@ -80,23 +80,17 @@ export function TalentsScreen({ form }: { form: WfrpDraftFormState }) {
     if (count > 0)
         parts.push({
             id: 'random',
-            title: t('random', { count }),
-            note: rolled.length ? t('randomNote') : '',
+            title: t('random'),
+            note: <BoardCounter picked={rolled.length} target={count} />,
             invalid: isInvalid(form, 'randomTalents'),
             body: rolled.length ? (
-                <TalentNames
-                    names={rolled.map((id, i) =>
-                        String(form.shown(`talent${i}`, names(id)))
-                    )}
-                />
+                <TalentNames names={rolledTalentNames(form)} />
             ) : (
-                <div className="wfrp-ask">
-                    <p>{t('rollFirst')}</p>
-                    <HudButton className="quiz-cta" onClick={roll}>
-                        <Dices aria-hidden />
-                        {t('roll')}
-                    </HudButton>
-                </div>
+                <AskRoll
+                    text={t('rollFirst')}
+                    label={t('roll')}
+                    onRoll={roll}
+                />
             ),
         });
 

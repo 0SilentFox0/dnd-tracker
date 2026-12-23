@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { Dices } from 'lucide-react';
 
 import type { WfrpDraftFormState } from '../types';
-import { ModePicker, PanelBlock } from './controls';
+import { AskRoll, ModePicker, PanelBlock } from './controls';
 import { characteristicsOf, isInvalid, skillText } from './helpers';
 
 import './wfrp-quiz.css';
@@ -17,6 +17,7 @@ import { CrestIcon } from '@/components/quiz/QuizIcons';
 import { useRovingIndex, useSearch } from '@/lib/hooks/common';
 import type { CareerData } from '@/systems/wfrp/rules/careers/types';
 import { CAREER_ROLLS } from '@/systems/wfrp/rules/creation';
+import { readStatus } from '@/systems/wfrp/rules/downtime/status';
 
 const MODES = ['rolled', 'choice', 'free'] as const;
 
@@ -36,8 +37,6 @@ export function CareerScreen({ form }: { form: WfrpDraftFormState }) {
     const { mode, setMode, rolls, roll, careerId, all } = form.career;
 
     const search = useSearch(all, searchFields, 0);
-
-    const xp = form.xp?.careerBonus;
 
     const byId = new Map(all.map((c) => [c.id, c]));
 
@@ -63,6 +62,8 @@ export function CareerScreen({ form }: { form: WfrpDraftFormState }) {
 
     const free = mode === 'free';
 
+    const throws = CAREER_ROLLS[form.canon ? 'canon5e' : 'legacy'];
+
     const notes = {
         rolled: t('notes.rolled'),
         choice: t('notes.choice', { count: rolled.length }),
@@ -75,20 +76,15 @@ export function CareerScreen({ form }: { form: WfrpDraftFormState }) {
                 <BoardSection
                     index={1}
                     title={t('modeLabel')}
-                    note={t('notes.mode', {
-                        count: CAREER_ROLLS[form.canon ? 'canon5e' : 'legacy'],
-                    })}
+                    note={t('notes.mode', { count: throws })}
                 >
                     <ModePicker
                         id="wfrp-career-mode"
                         label={t('modeLabel')}
                         value={mode}
-                        options={MODES.map((m) => ({
-                            value: m,
-                            label: xp?.[m]
-                                ? `${t(`modes.${m}`)} (${t('bonus', { xp: xp[m] })})`
-                                : t(`modes.${m}`),
-                        }))}
+                        modes={MODES}
+                        nameOf={(m) => t(`modes.${m}`)}
+                        xp={form.xp?.careerBonus}
                         onChange={setMode}
                     />
                 </BoardSection>
@@ -112,21 +108,15 @@ export function CareerScreen({ form }: { form: WfrpDraftFormState }) {
                         />
                     )}
                     {!free && !rolls.length && (
-                        <div className="wfrp-ask">
-                            <p>
-                                {mode === 'rolled'
+                        <AskRoll
+                            text={
+                                mode === 'rolled'
                                     ? t('rollFirstRolled')
-                                    : t('rollFirst', {
-                                          count: CAREER_ROLLS[
-                                              form.canon ? 'canon5e' : 'legacy'
-                                          ],
-                                      })}
-                            </p>
-                            <HudButton className="quiz-cta" onClick={roll}>
-                                <Dices aria-hidden />
-                                {t('roll')}
-                            </HudButton>
-                        </div>
+                                    : t('rollFirst', { count: throws })
+                            }
+                            label={t('roll')}
+                            onRoll={roll}
+                        />
                     )}
                     <CareerRows
                         rows={
@@ -248,6 +238,8 @@ function CareerPanel({
             </BoardPanel>
         );
 
+    const status = readStatus(tier.status);
+
     const blocks = [
         [
             t('panel.characteristics'),
@@ -269,7 +261,15 @@ function CareerPanel({
             image={career.icon ?? undefined}
             icon={<CrestIcon aria-hidden />}
             counter={
-                tier.status && <span className="quiz-count">{tier.status}</span>
+                tier.status && (
+                    <span className="quiz-count">
+                        {status
+                            ? t(`panel.status.${status.tier}`, {
+                                  level: status.level,
+                              })
+                            : tier.status}
+                    </span>
+                )
             }
         >
             <p className="quiz-panel-note">

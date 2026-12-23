@@ -17,7 +17,7 @@ type Draft = ReturnType<typeof useWfrpDraftPicks>;
 
 type Profile = ReturnType<typeof useWfrpSpecies>[number]['profile'] | undefined;
 
-export function buildCanonView({
+function buildCanonView({
     step,
     draft,
     profile,
@@ -57,7 +57,6 @@ export function buildCanonView({
             picked: draft.canon.talent,
             set: draft.canon.setTalent,
         },
-        trappings: canonCareer?.trappings ?? [],
         distribution: {
             keys: (canonCareer?.characteristics ?? []).filter(
                 (k): k is CharacteristicKey =>
@@ -71,54 +70,6 @@ export function buildCanonView({
             draft.canon.speciesRolled &&
             draft.career.mode === 'rolled' &&
             draft.stats.mode === 'rolled',
-    };
-}
-
-export function buildCareerView<All>({
-    draft,
-    profile,
-    roll,
-    all,
-}: {
-    draft: Draft;
-    profile: Profile;
-    roll: () => void;
-    all: All;
-}) {
-    return {
-        mode: draft.career.mode,
-        setMode: draft.career.setMode,
-        rolls: draft.career.rolls,
-        roll,
-        careerId: draft.career.id,
-        pick: draft.career.setId,
-        table: profile?.careerTable ?? [],
-        all,
-    };
-}
-
-export function buildStatsView({
-    draft,
-    roll,
-    budget,
-    canonMode,
-}: {
-    draft: Draft;
-    roll: () => void;
-    budget: number;
-    canonMode: boolean;
-}) {
-    return {
-        mode: draft.stats.mode,
-        setMode: draft.stats.setMode,
-        rolls: draft.stats.rolls,
-        roll,
-        arranged: draft.stats.arranged,
-        swap: draft.stats.swap,
-        points: draft.stats.points,
-        setPoint: draft.stats.setPoint,
-        budget,
-        freeMax: canonMode ? CANON_FREE_POINT_MAX : FREE_POINT_MAX,
     };
 }
 
@@ -137,18 +88,27 @@ export function buildDraftSections(m: WfrpDraftModel) {
                 !!draft.career.id,
             loading: m.loading,
         },
-        career: buildCareerView({
-            draft,
-            profile,
+        career: {
+            mode: draft.career.mode,
+            setMode: draft.career.setMode,
+            rolls: draft.career.rolls,
             roll: rolls.careerRoll,
+            careerId: draft.career.id,
+            pick: draft.career.setId,
             all: catalog.careers.data ?? [],
-        }),
-        stats: buildStatsView({
-            draft,
+        },
+        stats: {
+            mode: draft.stats.mode,
+            setMode: draft.stats.setMode,
+            rolls: draft.stats.rolls,
             roll: rolls.statsRoll,
+            arranged: draft.stats.arranged,
+            swap: draft.stats.swap,
+            points: draft.stats.points,
+            setPoint: draft.stats.setPoint,
             budget: m.rules?.creation.freeBudget ?? 0,
-            canonMode: m.canonMode,
-        }),
+            freeMax: m.canonMode ? CANON_FREE_POINT_MAX : FREE_POINT_MAX,
+        },
         talents: {
             fixed: profile?.talents ?? [],
             count: m.talentCount,

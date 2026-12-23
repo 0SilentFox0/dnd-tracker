@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import type { WfrpDraftFormState } from '../types';
 import { PanelBlock } from './controls';
-import { isInvalid, skillText } from './helpers';
+import { isInvalid, raceOf, skillText } from './helpers';
 import { NameSection } from './identity-fields';
 
 import './wfrp-quiz.css';
@@ -15,6 +15,7 @@ import { TileQuestion } from '@/components/quiz/TileQuestion';
 import { SelectField } from '@/components/ui/select-field';
 import { SwitchField } from '@/components/ui/switch-field';
 import { useConfirm } from '@/lib/hooks/common';
+import { memberLabel } from '@/lib/utils/campaigns/member-label';
 import { signedDelta } from '@/lib/utils/common/format';
 import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/characteristics/keys';
 import { LANGUAGE_PURCHASES } from '@/systems/wfrp/rules/creation';
@@ -52,7 +53,7 @@ export function SpeciesScreen({ form }: { form: WfrpDraftFormState }) {
     };
 
     return (
-        <div className="quiz-board wfrp-board">
+        <div className="quiz-board wfrp-board" data-screen="species">
             <div className="quiz-board-main">
                 <NameSection form={form} />
                 {dm?.needsPlayer && (
@@ -69,9 +70,7 @@ export function SpeciesScreen({ form }: { form: WfrpDraftFormState }) {
                             placeholder={ti('playerPlaceholder')}
                             options={dm.members.map((m) => ({
                                 value: m.id,
-                                label: m.email
-                                    ? `${m.displayName} (${m.email})`
-                                    : m.displayName,
+                                label: memberLabel(m),
                             }))}
                             required
                             triggerClassName="w-full"
@@ -110,9 +109,7 @@ function SpeciesPanel({ form }: { form: WfrpDraftFormState }) {
 
     const { canon, profile } = form;
 
-    const race = form.species.data.find(
-        (s) => s.race.id === form.species.selected
-    )?.race;
+    const race = raceOf(form);
 
     if (!race || !profile) return null;
 

@@ -22,6 +22,15 @@ export const skillText = (tg: GameTermsT, key: string) => {
 export const characteristicsOf = (keys: string[] = []): CharacteristicKey[] =>
     CHARACTERISTIC_KEYS.filter((k) => keys.includes(k));
 
+/** No race in an existing draft: only its person is edited */
+export const raceOf = ({ species }: WfrpDraftFormState) =>
+    species.data.find((s) => s.race.id === species.selected)?.race;
+
+export const rolledTalentNames = ({ talents, shown }: WfrpDraftFormState) =>
+    talents.rolled.map((id, i) =>
+        String(shown(`talent${i}`, talents.names(id)))
+    );
+
 export const sum = (values: (number | undefined)[]) =>
     values.reduce<number>((a, b) => a + (b ?? 0), 0);
 

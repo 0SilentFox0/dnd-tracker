@@ -85,7 +85,7 @@ export function StoryScreen({ form }: { form: WfrpDraftFormState }) {
     const open = parts.find((p) => p.id === active);
 
     return (
-        <div className="quiz-board" data-board="choices">
+        <div className="quiz-board wfrp-story" data-board="choices">
             <nav className="quiz-board-main" aria-label={t('parts')}>
                 <p className="quiz-panel-note">{t('hint')}</p>
                 <div className="quiz-cats">
@@ -125,6 +125,7 @@ export function StoryScreen({ form }: { form: WfrpDraftFormState }) {
                             id={id}
                             value={answerOf(id)}
                             story={form.story}
+                            short={open.id === 'appearance'}
                         />
                     ))}
                 </BoardPanel>
@@ -178,10 +179,13 @@ function StoryQuestion({
     id,
     value,
     story,
+    short,
 }: {
     id: StoryQuestionId;
     value: string;
     story: WfrpDraftFormState['story'];
+    /** a word or a number is enough for an answer */
+    short: boolean;
 }) {
     const t = useTranslations('wfrpStory');
 
@@ -190,7 +194,7 @@ function StoryQuestion({
     const fieldId = `wfrp-story-${id}`;
 
     return (
-        <div className="wfrp-answer">
+        <div className="wfrp-answer" data-short={short || undefined}>
             <Label htmlFor={fieldId}>{label}</Label>
             <div>
                 <Textarea
