@@ -395,6 +395,7 @@ export interface DraftInput {
         feats?: CharacterFeat[];
         classChoices?: Picks;
     };
+    classSkills?: DndSkill[];
 }
 
 export type RestKindValue = 'short' | 'long';

@@ -7,6 +7,7 @@ export interface PlayerQuizStatus {
     hasBackgrounds: boolean;
     scoresValid: boolean;
     combatReady: boolean;
+    skillsReady: boolean;
     choicesReady: boolean;
 }
 
@@ -80,7 +81,13 @@ export const buildPlayerQuiz = (): QuizDef<V> => ({
         },
         {
             id: 'skills',
-            questions: [q('skills', 'skills', { hintKey: 'skills.viewHint' })],
+            questions: [
+                q('skills', 'skills', {
+                    required: true,
+                    hintKey: 'skills.pickHint',
+                    isFilled: (v) => v.status.skillsReady,
+                }),
+            ],
         },
         {
             id: 'choices',

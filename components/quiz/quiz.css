@@ -610,8 +610,12 @@ button.quiz-save:enabled:hover { box-shadow: inset 0 0 0 1px var(--quiz-edge-hov
 .quiz-skill-list { flex: 1 1 0; display: flex; flex-direction: column; min-height: 0; }
 .quiz-skill-list li { display: flex; flex: 0 1 calc(42 * var(--u)); min-height: 1.3em; font-size: max(13px, calc(17 * var(--u))); }
 .quiz-skill-row { display: flex; align-items: center; gap: calc(11 * var(--u)); width: 100%; min-width: 0; padding: 0 calc(8 * var(--u)); border-radius: calc(8 * var(--u)); line-height: 1.2; text-align: start; color: var(--hud-muted); }
-button.quiz-skill-row { cursor: pointer; }
-button.quiz-skill-row:hover { box-shadow: inset 0 0 0 1px var(--quiz-edge-hover); }
+button.quiz-skill-row:enabled { cursor: pointer; }
+/* a player's own options stand out from the rows that only inform */
+button.quiz-skill-row[aria-pressed] { color: var(--hud-ink); box-shadow: inset 0 0 0 1px var(--quiz-edge); }
+button.quiz-skill-row:enabled:hover { box-shadow: inset 0 0 0 1px var(--quiz-edge-hover); }
+button.quiz-skill-row[aria-pressed="true"]:enabled { box-shadow: inset 0 0 0 1.5px var(--quiz-edge-on); }
+.quiz-skill-list:has([aria-pressed]) { gap: calc(4 * var(--u)); }
 .quiz-skill-row:is([data-level="1"], [data-level="2"]) { color: var(--hud-ink); background: color-mix(in srgb, var(--hud-accent) 9%, transparent); }
 .quiz-skill-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .quiz-skill-bonus { flex: none; font-variant-numeric: tabular-nums; }

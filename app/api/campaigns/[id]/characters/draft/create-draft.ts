@@ -73,7 +73,6 @@ export async function createDraft(
         classes: asClass?.ok
             ? (asClass.fields.classes as unknown as CharacterClassEntry[])
             : [],
-        classesById: parsed.asClass?.classesById,
     });
 
     if (!choices.ok) return choices.response;

@@ -42,6 +42,7 @@ const vals = (
         hasBackgrounds: true,
         scoresValid: true,
         combatReady: true,
+        skillsReady: true,
         choicesReady: true,
         ...status,
     },
@@ -120,10 +121,20 @@ describe('buildPlayerQuiz', () => {
         expect(
             missingRequired(
                 def,
-                ctx(vals({}, { combatReady: false, choicesReady: false }))
+                ctx(
+                    vals(
+                        {},
+                        {
+                            combatReady: false,
+                            skillsReady: false,
+                            choicesReady: false,
+                        }
+                    )
+                )
             )
         ).toEqual([
             { stepId: 'combat', questionId: 'combat' },
+            { stepId: 'skills', questionId: 'skills' },
             { stepId: 'choices', questionId: 'choices' },
         ]);
     });

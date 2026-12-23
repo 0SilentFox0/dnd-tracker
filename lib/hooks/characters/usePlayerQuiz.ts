@@ -16,9 +16,11 @@ import { useQuizBackground } from './useQuizBackground';
 import { useQuizBoard } from './useQuizBoard';
 import { useSkillLedger } from './useSkillLedger';
 
+import type { DndSkill } from '@/lib/constants/skills';
 import { useEscape } from '@/lib/hooks/common';
 import { useRaces } from '@/lib/hooks/races';
 import { useRuleSystem } from '@/lib/hooks/systems';
+import { classSkillChoice } from '@/lib/utils/characters/choices/class-skills';
 import { classSaveKeys } from '@/lib/utils/characters/classes';
 import { boardDone, issueStep } from '@/lib/utils/characters/quiz/board';
 import { heroFeatures } from '@/lib/utils/characters/quiz/features';
@@ -70,17 +72,26 @@ export function usePlayerQuiz(o: PlayerDraftFormOptions) {
 
     const cls = form.classes?.list.find((c) => c.id === values.classId);
 
+    const { classSkills } = values;
+
+    const classPick = useMemo(
+        () => classSkillChoice(choices.data, refs, classSkills),
+        [choices.data, refs, classSkills]
+    );
+
+    const pickedSkills = useMemo(
+        () => Object.fromEntries(classPick.picked.map((skill) => [skill, 1])),
+        [classPick]
+    );
+
     const hero = useMemo(
         () => ({
             level: 1,
             scores: scoresOf(values),
-            // the DM settles class skills later, so expertise may lean on any of them, as on the server
-            skills: Object.fromEntries(
-                (cls?.skillChoices.from ?? []).map((skill) => [skill, true])
-            ),
+            skills: pickedSkills,
             classMode: choices.enabled && !!values.classId,
         }),
-        [values, cls, choices.enabled]
+        [values, pickedSkills, choices.enabled]
     );
 
     const board = useQuizBoard({
@@ -97,6 +108,7 @@ export function usePlayerQuiz(o: PlayerDraftFormOptions) {
         classMode: choices.enabled,
         level: 1,
         scores: board.finalScores,
+        manual: pickedSkills,
     });
 
     const classBased = !!form.classes;
@@ -130,6 +142,8 @@ export function usePlayerQuiz(o: PlayerDraftFormOptions) {
             hasBackgrounds,
             scoresValid,
             combatReady,
+            skillsReady:
+                boardReady && classPick.picked.length === classPick.target,
             choicesReady,
         },
     };
@@ -184,7 +198,9 @@ export function usePlayerQuiz(o: PlayerDraftFormOptions) {
         if (blockedReason) return;
 
         const blocking = quiz.missing.find(
-            (m) => !BOARD_QUESTIONS.has(m.questionId)
+            ({ questionId }) =>
+                !BOARD_QUESTIONS.has(questionId) &&
+                (questionId !== 'skills' || refs.ready)
         );
 
         if (blocking) {
@@ -195,6 +211,14 @@ export function usePlayerQuiz(o: PlayerDraftFormOptions) {
         }
 
         submit.run(refs.ready ? refs : undefined, quiz.canCreate);
+    };
+
+    const toggleSkill = (skill: DndSkill) => {
+        const { picked, target } = classPick;
+
+        if (picked.includes(skill))
+            choices.setSkills(picked.filter((s) => s !== skill));
+        else if (picked.length < target) choices.setSkills([...picked, skill]);
     };
 
     const display = reveal.rolling ? reveal.display : undefined;
@@ -237,10 +261,16 @@ export function usePlayerQuiz(o: PlayerDraftFormOptions) {
                               ]),
                           },
                       }),
-                      // the player cannot pick class skills here
-                      budget: skillView.budget.filter(
-                          (b) => b.source !== 'class'
+                      budget: skillView.budget.map((row) =>
+                          row.source === 'class'
+                              ? {
+                                    ...row,
+                                    picked: classPick.picked.length,
+                                    allowed: classPick.target,
+                                }
+                              : row
                       ),
+                      pick: { ...classPick, toggle: toggleSkill },
                   }
                 : null,
         options: { races, archetypes },

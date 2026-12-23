@@ -75,8 +75,7 @@ export async function updateDraft(
         classes: asClass?.ok
             ? (asClass.fields.classes as unknown as CharacterClassEntry[])
             : [],
-        classesById: asClass?.ok ? parsed.asClass?.classesById : undefined,
-        storedSkills: character.skills,
+        stored: character,
     });
 
     if (!choices.ok) return choices.response;

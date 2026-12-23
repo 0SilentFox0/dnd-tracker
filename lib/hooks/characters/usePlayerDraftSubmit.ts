@@ -7,6 +7,7 @@ import { scoresOf } from './draft-form-helpers';
 import { characterKeys } from './keys';
 
 import { createDraft, updateDraft } from '@/lib/api/characters';
+import { classSkillChoice } from '@/lib/utils/characters/choices/class-skills';
 import { pendingIssues } from '@/lib/utils/characters/choices/pending';
 import {
     draftChoicesState,
@@ -47,22 +48,28 @@ export function usePlayerDraftSubmit({
 
     const submitMutation = useMutation({
         mutationFn: (refs?: ChoiceRefs) => {
-            const choices =
-                values.choices && refs
-                    ? stateDraftChoices(
-                          prunePicks(
-                              draftChoicesState(
-                                  values.choices,
-                                  classBased ? values.classId : undefined
-                              ),
-                              refs
-                          ).state
-                      )
-                    : values.choices;
+            const state =
+                refs &&
+                prunePicks(
+                    draftChoicesState(
+                        values.choices,
+                        classBased ? values.classId : undefined
+                    ),
+                    refs
+                ).state;
 
             const body: DraftInput = {
                 ...values,
-                ...(choices && { choices }),
+                ...(state && {
+                    ...(values.choices && {
+                        choices: stateDraftChoices(state),
+                    }),
+                    classSkills: classSkillChoice(
+                        state,
+                        refs,
+                        values.classSkills
+                    ).picked,
+                }),
                 alignment: values.alignment || undefined,
                 background: values.background || undefined,
                 avatar: values.avatar,
