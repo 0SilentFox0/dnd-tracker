@@ -1,20 +1,10 @@
 'use client';
 
-import { Component, type ErrorInfo, Fragment, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { ErrorBoundary } from '@/components/common/ErrorBoundary';
 import { HudButton } from '@/components/hud';
-
-interface Props {
-    resetKey: string;
-    children: ReactNode;
-}
-
-interface State {
-    failed: boolean;
-    key: string;
-    attempt: number;
-}
 
 function PlayerFailedNotice({ onRestart }: { onRestart(): void }) {
     const t = useTranslations('music');
@@ -37,38 +27,19 @@ function PlayerFailedNotice({ onRestart }: { onRestart(): void }) {
     );
 }
 
-export class PlayerErrorBoundary extends Component<Props, State> {
-    state: State = { failed: false, key: this.props.resetKey, attempt: 0 };
-
-    static getDerivedStateFromError(): Partial<State> {
-        return { failed: true };
-    }
-
-    static getDerivedStateFromProps(
-        props: Props,
-        state: State
-    ): Partial<State> | null {
-        return props.resetKey === state.key
-            ? null
-            : { key: props.resetKey, failed: false };
-    }
-
-    componentDidCatch(error: Error, info: ErrorInfo) {
-        console.error('Battle player crashed', error, info.componentStack);
-    }
-
-    render() {
-        const { failed, attempt } = this.state;
-
-        if (failed)
-            return (
-                <PlayerFailedNotice
-                    onRestart={() =>
-                        this.setState({ failed: false, attempt: attempt + 1 })
-                    }
-                />
-            );
-
-        return <Fragment key={attempt}>{this.props.children}</Fragment>;
-    }
+export function PlayerErrorBoundary({
+    resetKey,
+    children,
+}: {
+    resetKey: string;
+    children: ReactNode;
+}) {
+    return (
+        <ErrorBoundary
+            resetKey={resetKey}
+            fallback={(retry) => <PlayerFailedNotice onRestart={retry} />}
+        >
+            {children}
+        </ErrorBoundary>
+    );
 }
