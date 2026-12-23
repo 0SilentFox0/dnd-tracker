@@ -176,6 +176,10 @@ a.sd-scene:hover { border-color: var(--sd-line); background: var(--sd-gold-tint)
 .sd-addline { display: flex; align-items: center; justify-content: center; gap: 6px; height: 36px; margin: 4px 10px 12px; width: calc(100% - 20px); border-radius: 9px; border: 1px dashed var(--sd-line-hi); background: none; color: var(--sd-muted); cursor: pointer; }
 .sd-addline:hover:not(:disabled) { border-color: var(--sd-gold); color: var(--sd-ink); background: var(--sd-gold-tint); }
 .sd-addline:disabled { opacity: .5; cursor: default; }
+.sd-secs li[data-dragging] { position: relative; z-index: 1; }
+.sd-secs li[data-dragging] .sd-sec { border-color: var(--sd-gold); background: var(--sd-panel); cursor: grabbing; }
+.sd-sections-slot :where(.sd-sec) { width: 100%; background: none; text-align: left; cursor: pointer; touch-action: manipulation; }
+.sd-banner-slot { position: absolute; left: 14px; top: 14px; z-index: 3; }
 
 /* ---------- wiring: centre panel, tools, keys, section nav ---------- */
 .sd-center { overflow: clip; }

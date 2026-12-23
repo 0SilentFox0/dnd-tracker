@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiError } from '@/lib/api/client';
 import * as api from '@/lib/api/scenario';
-import { useScenarioDraft } from '@/lib/hooks/scenario';
+import { scenarioKeys, useScenarioDraft } from '@/lib/hooks/scenario';
 import { locationPageKeys } from '@/lib/hooks/world';
 import type { ScenarioPage } from '@/types/scenario';
 
@@ -243,6 +243,38 @@ describe('useScenarioDraft', () => {
             message: 'Сторінка завелика',
             retryable: false,
         });
+    });
+
+    it('a version restored after a flush reaches the draft without a conflict', async () => {
+        vi.mocked(api.saveScenarioContent).mockResolvedValue({ version: 2 });
+
+        const client = new QueryClient();
+
+        const { result } = renderHook(() => useScenarioDraft('c', page), {
+            wrapper: ({ children }: { children: ReactNode }) => (
+                <QueryClientProvider client={client}>
+                    {children}
+                </QueryClientProvider>
+            ),
+        });
+
+        client.setQueryData(scenarioKeys.page('c', 'p1'), page);
+        act(() => result.current.setContent(rename('mine')));
+        await act(async () => void (await result.current.flush()));
+
+        const restored = rename('old')(page.content);
+
+        await act(async () => {
+            client.setQueryData(scenarioKeys.page('c', 'p1'), {
+                ...page,
+                version: 3,
+                content: restored,
+            });
+            await vi.advanceTimersByTimeAsync(0);
+        });
+
+        expect(result.current.state).toBe('saved');
+        expect(result.current.content).toEqual(restored);
     });
 });
 

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
@@ -20,7 +20,7 @@ const draft = vi.hoisted(() => ({
     reload: vi.fn(),
 }));
 
-vi.mock('@/lib/hooks/scenario', () => ({
+vi.mock('@/lib/hooks/scenario', async () => ({
     useScenarioDraft: (_c: string, page: { content: unknown }) => ({
         content: page.content,
         state: 'saved',
@@ -28,7 +28,10 @@ vi.mock('@/lib/hooks/scenario', () => ({
     }),
     useMentionSearch: () => async () => [],
     useAutoMentionIndex: () => ({ index: mocks.autoIndex, refresh: () => {} }),
-    useActiveSection: () => null,
+    useEditorSections: (await vi.importActual<
+        typeof import('@/lib/hooks/scenario/useEditorSections')
+    >('@/lib/hooks/scenario/useEditorSections')).useEditorSections,
+    NO_EDITOR_SLOTS: {},
     useScenarioPages: () => ({ data: [] }),
     useScenarioPage: () => ({ data: undefined }),
     useScenarioPageActions: () => ({ updateMeta: vi.fn(), isPending: false }),
@@ -269,4 +272,46 @@ describe('ScenarioEditor: знайомство', () => {
             screen.getByRole('button', { name: 'Знайомство' })
         ).toBeDisabled();
     });
+
+    it('the handed-over finish asks before leaving when the flush fails', async () => {
+        draft.flush.mockResolvedValueOnce(false);
+
+        const onExit = vi.fn();
+
+        const ready = vi.fn();
+
+        renderWithConfirm(
+            <ScenarioEditor
+                campaignId="c"
+                page={page()}
+                onExit={onExit}
+                onDraftReady={ready}
+            />
+        );
+
+        const { finish } = ready.mock.calls[0][0] as {
+            finish: () => Promise<void>;
+        };
+
+        let leaving: Promise<void>;
+
+        act(() => {
+            leaving = finish();
+            void finish();
+        });
+
+        expect(
+            await screen.findByText(
+                'Є незбережені зміни. Вийти без збереження?'
+            )
+        ).toBeTruthy();
+        expect(onExit).not.toHaveBeenCalled();
+        expect(draft.flush).toHaveBeenCalledOnce();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Вийти' }));
+        await act(() => leaving);
+
+        expect(onExit).toHaveBeenCalledOnce();
+    });
 });
+

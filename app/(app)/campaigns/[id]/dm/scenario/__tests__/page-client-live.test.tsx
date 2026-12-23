@@ -9,6 +9,8 @@ const mocks = vi.hoisted(() => ({
     hostUnmounts: vi.fn(),
     showSlide: vi.fn(),
     send: vi.fn(async () => true),
+    flush: vi.fn(async () => true),
+    finish: vi.fn(async () => {}),
 }));
 
 const page = vi.hoisted(() => ({
@@ -73,7 +75,17 @@ vi.mock('@/components/scenario', () => ({
     ),
 }));
 vi.mock('@/components/scenario/editor', () => ({
-    default: () => <div data-testid="editor" />,
+    default: function Editor({
+        onDraftReady,
+    }: {
+        onDraftReady: (d: object) => void;
+    }) {
+        useEffect(() => {
+            onDraftReady({ flush: mocks.flush, finish: mocks.finish });
+        }, [onDraftReady]);
+
+        return <div data-testid="editor" />;
+    },
 }));
 vi.mock('@/components/scenario/desk/SceneBanner', () => ({
     SceneBanner: ({ tools }: { tools: ReactNode }) => <div>{tools}</div>,
@@ -102,7 +114,7 @@ vi.mock('@/components/scenario/page/ScenarioPageContent', () => ({
     ScenarioPageContent: () => null,
 }));
 vi.mock('@/components/scenario/editor/dialogs/VersionsDialog', () => ({
-    VersionsDialog: () => null,
+    VersionsDialog: () => <div data-testid="versions" />,
 }));
 vi.mock('@/components/scenario/book/ReaderSettings', () => ({
     ReaderSettings: () => null,
@@ -286,13 +298,40 @@ describe('ScenarioPageClient live layer', () => {
     });
 
     it('keeps show keys and the audio host in edit mode', async () => {
-        mount();
+        const view = mount();
 
         click('scenario.pageBody.edit');
         expect(await screen.findByTestId('editor')).toBeTruthy();
         expect(screen.queryByTestId('context')).toBeNull();
+        // the context zone now holds the inspector slot
+        expect(view.container.querySelector('.sd-inspector-slot')).toBeTruthy();
 
         nextSlideWorks();
         hostNeverRemounted();
+    });
+
+    it('leaves edit mode with E through the draft, not around it', async () => {
+        mount();
+        click('scenario.pageBody.edit');
+        await screen.findByTestId('editor');
+
+        press('KeyE');
+
+        expect(mocks.finish).toHaveBeenCalledOnce();
+        expect(screen.getByTestId('editor')).toBeTruthy();
+    });
+
+    it('opens versions in edit mode only after a successful flush', async () => {
+        mount();
+        click('scenario.pageBody.edit');
+        await screen.findByTestId('editor');
+
+        mocks.flush.mockResolvedValueOnce(false);
+        await act(async () => click('scenario.pageBody.versions'));
+        expect(screen.queryByTestId('versions')).toBeNull();
+
+        await act(async () => click('scenario.pageBody.versions'));
+        expect(mocks.flush).toHaveBeenCalledTimes(2);
+        expect(screen.getByTestId('versions')).toBeTruthy();
     });
 });

@@ -9,6 +9,13 @@ export {
 } from './useDeskKeys';
 export { type DeskLayout, useDeskLayout } from './useDeskLayout';
 export { type RightSheet, useDeskZones } from './useDeskZones';
+export { useEditorSections, useInspectedSection } from './useEditorSections';
+export {
+    type EditorSlotName,
+    type EditorSlots,
+    NO_EDITOR_SLOTS,
+    useEditorSlots,
+} from './useEditorSlots';
 export { useGenerateScenarioSummary } from './useGenerateScenarioSummary';
 export { useGraphViewport } from './useGraphViewport';
 export { useMentionSearch } from './useMentionSearch';
@@ -40,4 +47,6 @@ export { useScenarioVersions } from './useScenarioVersions';
 export { useNextRow, useSharedSound } from './useSceneLive';
 export { useSceneNeighbours } from './useSceneNeighbours';
 export { type SectionCollapse, useSectionCollapse } from './useSectionCollapse';
+export { useSectionNavigation } from './useSectionNavigation';
 export { useSectionProgress } from './useSectionProgress';
+export { useSectionSort } from './useSectionSort';

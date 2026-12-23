@@ -104,13 +104,13 @@ describe('ScenarioPageView', () => {
         const c = collapse({ isExpanded: () => true });
 
         const { container } = render(
-            <ScenarioPageView page={pg} campaignId="c" sceneOrder={5} collapse={c} />
+            <ScenarioPageView page={pg} campaignId="c" sceneOrder={5} collapse={c} activeSection={pg.content.sections.at(-1)?.id} />
         );
 
         const nav = container.querySelectorAll('.sd-secnav');
 
         expect(nav).toHaveLength(1);
-        // happy-dom has no layout, so every section sits above the line and the last one is active
+        // the page owns the scroll spy and passes the section down
         expect(nav[0].textContent).toContain('5.2 / 5.2');
         expect(
             (

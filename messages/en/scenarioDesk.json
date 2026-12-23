@@ -46,7 +46,14 @@
         "nav": "Scene sections",
         "done": "Played",
         "prev": "Previous section",
-        "next": "Next section"
+        "next": "Next section",
+        "sort": {
+            "pickedUp": "Picked up section {index} of {count}",
+            "moved": "Section is at position {index} of {count}",
+            "dropped": "Section dropped at position {index} of {count}",
+            "cancelled": "Move cancelled, position {index} of {count}",
+            "instructions": "Space picks a section up, arrows move it, Space drops it, Escape cancels. Alt with arrows moves it at once."
+        }
     },
     "focus": {
         "on": "Full screen",

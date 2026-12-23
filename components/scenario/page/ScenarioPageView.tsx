@@ -11,11 +11,7 @@ import { ScenarioRichText } from './ScenarioRichText';
 import { HudButton } from '@/components/hud';
 import { BadgeFrame, StarDivider } from '@/components/scenario/desk/ornaments';
 import { SectionNav } from '@/components/scenario/desk/SectionNav';
-import {
-    type ScenarioPlay,
-    type SectionCollapse,
-    useActiveSection,
-} from '@/lib/hooks/scenario';
+import type { ScenarioPlay, SectionCollapse } from '@/lib/hooks/scenario';
 import { cn } from '@/lib/utils';
 import { isDocEmpty } from '@/lib/utils/scenario/doc';
 import { sectionNumber } from '@/lib/utils/scenario/numbering';
@@ -39,6 +35,7 @@ export function ScenarioPageView({
     play,
     collapse,
     sceneOrder = null,
+    activeSection,
 }: {
     page: ScenarioPage;
     campaignId: string;
@@ -46,6 +43,7 @@ export function ScenarioPageView({
     play?: ScenarioPlay;
     collapse?: SectionCollapse;
     sceneOrder?: number | null;
+    activeSection?: string | null;
 }) {
     const t = useTranslations('scenario.page');
 
@@ -57,9 +55,7 @@ export function ScenarioPageView({
 
     const ids = page.content.sections.map((s) => s.id);
 
-    const active = useActiveSection(ids);
-
-    const activeIndex = Math.max(ids.indexOf(active ?? ''), 0);
+    const activeIndex = Math.max(ids.indexOf(activeSection ?? ''), 0);
 
     const goTo = (id: string) => {
         collapse?.expand(id);

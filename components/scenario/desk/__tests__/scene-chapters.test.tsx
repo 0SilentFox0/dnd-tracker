@@ -10,7 +10,6 @@ const pages = vi.hoisted(() => ({ data: [] as unknown[] }));
 
 vi.mock('@/lib/hooks/scenario', () => ({
     useScenarioPages: () => pages,
-    useActiveSection: () => 's2',
 }));
 
 vi.mock('@/lib/hooks/show', () => ({ useDeck: () => ({ data: undefined }) }));
@@ -46,11 +45,19 @@ const current = {
     },
 } as ScenarioPage;
 
+const slot = vi.fn();
+
 const setup = (mode: 'read' | 'edit' = 'read', onPick = vi.fn()) => {
     pages.data = [summary('p1', 'Intro', 1, 'played'), summary('p2', 'Heist', 2), summary('p3', 'Finale', 3, 'draft')];
 
     const view = render(
-        <SceneChapters campaignId="c1" current={current} mode={mode} onPick={onPick} />
+        <SceneChapters
+            campaignId="c1"
+            current={current}
+            mode={mode}
+            sections={{ active: 's2', slot }}
+            onPick={onPick}
+        />
     );
 
     return { ...view, onPick };
@@ -96,13 +103,18 @@ describe('SceneChapters', () => {
         expect(screen.getByText('draft')).toBeTruthy();
     });
 
-    it('add-section button only in edit mode', () => {
+    it('edit mode hands the section list over to an empty slot', () => {
         setup('read');
-        expect(screen.queryByText('scenes.addSection')).toBeNull();
+        expect(slot).not.toHaveBeenCalled();
 
         cleanup();
-        setup('edit');
-        expect(screen.getByText('scenes.addSection')).toBeTruthy();
+
+        const { container } = setup('edit');
+
+        expect(container.querySelectorAll('[data-sec]')).toHaveLength(0);
+        expect(slot).toHaveBeenCalledWith(
+            container.querySelector('.sd-sections-slot')
+        );
     });
 
     it('sections nav is labelled and an empty scene still renders it', () => {

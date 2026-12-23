@@ -20,8 +20,10 @@ import { AcquaintanceDialog } from './acquaintance/AcquaintanceDialog';
 import { SaveStatus } from './chrome/SaveStatus';
 import { ScenarioToolbar } from './chrome/ScenarioToolbar';
 import { PagePropertiesDialog } from './dialogs/PagePropertiesDialog';
+import { EditorInspector } from './inspector/EditorInspector';
 import { type CellColumn, ScenarioCell } from './rows/ScenarioCell';
 import { ScenarioEditorSection } from './rows/ScenarioEditorSection';
+import { SectionStructure } from './structure/SectionStructure';
 
 import { ToastHost } from '@/components/common/shell/ToastHost';
 import { HudButton } from '@/components/hud';
@@ -34,14 +36,17 @@ import {
     useToasts,
 } from '@/lib/hooks/common';
 import {
+    type EditorSlots,
+    NO_EDITOR_SLOTS,
     useAutoMentionIndex,
+    useEditorSections,
     useMentionSearch,
     useScenarioDraft,
     useScenarioPage,
 } from '@/lib/hooks/scenario';
 import { autoTagContent } from '@/lib/utils/scenario/auto-mentions';
+import { scrollToSection } from '@/lib/utils/scenario/section-scroll';
 import {
-    addSection,
     updateRow,
     updateSection,
 } from '@/lib/utils/scenario/structure';
@@ -58,22 +63,31 @@ type AcquaintanceSession = {
     range: { from: number; to: number };
 };
 
+/** Where the page wants the editor's side parts, and what it wants to hear back. */
+export type EditorDesk = {
+    slots: EditorSlots;
+    sceneOrder?: number | null;
+    onPickSection?: (id: string) => void;
+    onActiveIndex?: (index: number) => void;
+};
+
 export function ScenarioEditor({
     campaignId,
     page,
     onExit,
     toolbarActions,
-    barSlot,
+    desk,
     onDraftReady,
 }: {
     campaignId: string;
     page: ScenarioPage;
     onExit: () => void;
     toolbarActions?: ReactNode;
-    barSlot?: HTMLElement | null;
+    desk?: EditorDesk;
     onDraftReady?: (draft: {
         flush: () => Promise<boolean>;
         hasUnsavedChanges?: () => boolean;
+        finish?: () => Promise<void>;
     }) => void;
 }) {
     const t = useTranslations('scenario.editor');
@@ -81,13 +95,6 @@ export function ScenarioEditor({
     const tActions = useTranslations('common.actions');
 
     const draft = useScenarioDraft(campaignId, page);
-
-    useEffect(() => {
-        onDraftReady?.({
-            flush: draft.flush,
-            hasUnsavedChanges: draft.hasUnsavedChanges,
-        });
-    }, [onDraftReady, draft.flush, draft.hasUnsavedChanges]);
 
     const searchMentions = useMentionSearch(campaignId);
 
@@ -97,6 +104,20 @@ export function ScenarioEditor({
     const toasts = useToasts();
 
     const confirm = useConfirm();
+
+    const sections = useEditorSections(draft);
+
+    const slots = desk?.slots ?? NO_EDITOR_SLOTS;
+
+    const activeIndex = draft.content.sections.findIndex(
+        (s) => s.id === sections.activeId
+    );
+
+    const onActiveIndex = desk?.onActiveIndex;
+
+    useEffect(() => {
+        onActiveIndex?.(Math.max(activeIndex, 0));
+    }, [onActiveIndex, activeIndex]);
 
     const { data: live = page } = useScenarioPage(campaignId, page.id);
 
@@ -149,16 +170,40 @@ export function ScenarioEditor({
         });
     };
 
+    const finishing = useRef(false);
+
     const finish = async () => {
-        if (
-            (await draft.flush()) ||
-            (await confirm({
-                title: t('unsavedExit'),
-                confirmLabel: t('exit'),
-            }))
-        )
-            onExit();
+        if (finishing.current) return;
+
+        finishing.current = true;
+
+        try {
+            if (
+                (await draft.flush()) ||
+                (await confirm({
+                    title: t('unsavedExit'),
+                    confirmLabel: t('exit'),
+                }))
+            )
+                onExit();
+        } finally {
+            finishing.current = false;
+        }
     };
+
+    const latestFinish = useRef(finish);
+
+    useEffect(() => {
+        latestFinish.current = finish;
+    });
+
+    useEffect(() => {
+        onDraftReady?.({
+            flush: draft.flush,
+            hasUnsavedChanges: draft.hasUnsavedChanges,
+            finish: () => latestFinish.current(),
+        });
+    }, [onDraftReady, draft.flush, draft.hasUnsavedChanges]);
 
     const openAcquaintance = async () => {
         if (!editor || !active) return;
@@ -208,7 +253,10 @@ export function ScenarioEditor({
             active={active?.rowId === rowId && active.column === column}
             mentions={{ search: searchMentions, autoIndex: autoMentionIndex }}
             handlers={{
-                onActivate: () => setActive({ rowId, sectionId, column }),
+                onActivate: () => {
+                    setActive({ rowId, sectionId, column });
+                    sections.pick(sectionId);
+                },
                 onReady,
                 onChange: (next) =>
                     draft.setContent((c) =>
@@ -224,6 +272,18 @@ export function ScenarioEditor({
         renderCell,
         setReveal,
     };
+
+    const addSection = () =>
+        sections.add(isHero ? t('newChapter') : t('newSection'));
+
+    const pickSection = (id: string) => {
+        sections.pick(id);
+        desk?.onPickSection?.(id);
+        scrollToSection(id);
+    };
+
+    const inspected =
+        draft.content.sections.find((s) => s.id === sections.activeId) ?? null;
 
     const barControls = (
         <>
@@ -246,7 +306,45 @@ export function ScenarioEditor({
 
     return (
         <>
-            {barSlot && createPortal(barControls, barSlot)}
+            {slots.bar && createPortal(barControls, slots.bar)}
+            {slots.sections &&
+                createPortal(
+                    <SectionStructure
+                        list={{
+                            sections: draft.content.sections,
+                            order: desk?.sceneOrder ?? null,
+                        }}
+                        activeId={sections.activeId}
+                        on={{
+                            pick: pickSection,
+                            move: sections.move,
+                            add: () => {
+                                const id = addSection();
+
+                                // closes the scenes drawer and expands the section
+                                if (id) desk?.onPickSection?.(id);
+                            },
+                        }}
+                    />,
+                    slots.sections
+                )}
+            {slots.inspector &&
+                createPortal(
+                    <EditorInspector
+                        campaignId={campaignId}
+                        section={inspected}
+                        rowId={
+                            active && active.sectionId === inspected?.id
+                                ? active.rowId
+                                : null
+                        }
+                        draft={{
+                            content: draft.content,
+                            setContent: draft.setContent,
+                        }}
+                    />,
+                    slots.inspector
+                )}
             <div ref={toolbarRef} className="sb-toolbar-wrap">
                 <ScenarioToolbar
                     editor={active ? editor : null}
@@ -257,7 +355,7 @@ export function ScenarioEditor({
                     }
                 />
                 <div className="sb-toolbar" style={{ borderTop: 0 }}>
-                    {!barSlot && barControls}
+                    {!slots.bar && barControls}
                     <HudButton
                         type="button"
                         className="toggle"
@@ -281,7 +379,15 @@ export function ScenarioEditor({
                     {live.subtitle && <p>{live.subtitle}</p>}
                     <ScenarioLegend legend={draft.content.legend} />
                 </header>
-                <main>
+                <main
+                    onFocusCapture={(e) => {
+                        const id = (e.target as HTMLElement)
+                            .closest('section')
+                            ?.id.replace(/^sec-/, '');
+
+                        if (id) sections.pick(id);
+                    }}
+                >
                     {draft.content.sections.map((s) => (
                         <ScenarioEditorSection
                             key={s.id}
@@ -296,14 +402,7 @@ export function ScenarioEditor({
                         type="button"
                         className="toggle sans"
                         style={{ marginTop: 40 }}
-                        onClick={() =>
-                            draft.setContent((c) =>
-                                addSection(
-                                    c,
-                                    isHero ? t('newChapter') : t('newSection')
-                                )
-                            )
-                        }
+                        onClick={addSection}
                     >
                         {t('addSection')}
                     </HudButton>

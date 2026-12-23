@@ -57,7 +57,7 @@ export function SceneBanner({
     title,
     tools,
     meta,
-    heading = true,
+    edit,
 }: {
     campaignId: string;
     cover: SceneCover;
@@ -65,7 +65,8 @@ export function SceneBanner({
     title: ReactNode;
     tools?: ReactNode;
     meta?: ReactNode;
-    heading?: boolean;
+    /** Edit mode: the title is not the page heading, the editor fills the slot over the image. */
+    edit?: { slot: (el: HTMLElement | null) => void };
 }) {
     const image = useBannerImage(
         campaignId,
@@ -74,6 +75,8 @@ export function SceneBanner({
     );
 
     const src = normalizeImageUrl(image.src);
+
+    const editSlot = edit?.slot;
 
     return (
         <div className="sd-banner-wrap">
@@ -92,6 +95,7 @@ export function SceneBanner({
                     style={{ objectPosition: image.position } as CSSProperties}
                 />
                 {tools && <div className="sd-banner-tools">{tools}</div>}
+                {editSlot && <div ref={editSlot} className="sd-banner-slot" />}
             </div>
             <div className="sd-head">
                 {badge && (
@@ -103,7 +107,7 @@ export function SceneBanner({
                         </span>
                     </span>
                 )}
-                {heading ? (
+                {!editSlot ? (
                     <h1 className="sd-title">{title}</h1>
                 ) : (
                     <div className="sd-title">{title}</div>

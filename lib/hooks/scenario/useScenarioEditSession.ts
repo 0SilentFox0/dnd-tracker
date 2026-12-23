@@ -7,6 +7,8 @@ import type { ScenarioPage } from '@/types/scenario';
 type Draft = {
     flush: () => Promise<boolean>;
     hasUnsavedChanges?: () => boolean;
+    /** Flushes (or asks to leave with unsaved changes) and exits. */
+    finish?: () => Promise<void>;
 };
 
 export function useScenarioEditSession() {
@@ -23,6 +25,19 @@ export function useScenarioEditSession() {
         []
     );
 
+    const stop = useCallback(() => {
+        draftRef.current = null;
+        setBase(null);
+    }, []);
+
+    // the only way out of edit mode from the UI
+    const finish = useCallback(async () => {
+        const leave = draftRef.current?.finish;
+
+        if (leave) await leave();
+        else stop();
+    }, [stop]);
+
     // remount the editor from the applied page so its draft carries the new version — no 409 on the next autosave
     const rebase = useCallback((next: ScenarioPage) => {
         if (!draftRef.current?.hasUnsavedChanges?.())
@@ -32,9 +47,10 @@ export function useScenarioEditSession() {
     return {
         base,
         start: setBase,
-        stop: useCallback(() => setBase(null), []),
+        stop,
         onDraftReady,
         flush,
+        finish,
         rebase,
     };
 }

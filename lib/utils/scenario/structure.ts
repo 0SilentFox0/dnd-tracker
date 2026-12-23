@@ -1,5 +1,6 @@
 import { EMPTY_DOC } from './doc';
 
+import { clamp } from '@/lib/utils/common/clamp';
 import { shortId } from '@/lib/utils/common/short-id';
 import type {
     ScenarioContent,
@@ -86,6 +87,24 @@ export function moveSection(
     const sections = move(c.sections, sectionId, dir);
 
     return sections ? { ...c, sections } : c;
+}
+
+export function moveSectionTo(
+    c: ScenarioContent,
+    sectionId: string,
+    index: number
+): ScenarioContent {
+    const from = c.sections.findIndex((s) => s.id === sectionId);
+
+    const to = clamp(index, 0, c.sections.length - 1);
+
+    if (from < 0 || from === to) return c;
+
+    const sections = [...c.sections];
+
+    sections.splice(to, 0, ...sections.splice(from, 1));
+
+    return { ...c, sections };
 }
 
 export const addRow = (

@@ -3,13 +3,12 @@
 import { useMemo } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { ChevronLeft, Plus } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
 
 import { SectionIcon } from '../chips/SectionIcon';
 import { SceneCard, useSceneThumb } from './SceneCard';
 
-import { HudButton } from '@/components/hud';
-import { useActiveSection, useScenarioPages } from '@/lib/hooks/scenario';
+import { useScenarioPages } from '@/lib/hooks/scenario';
 import { DEFAULT_SCENE_THUMB,sceneCover } from '@/lib/utils/scenario/cover';
 import { groupIndex } from '@/lib/utils/scenario/index-groups';
 import { sceneOrderOf, sectionNumber } from '@/lib/utils/scenario/numbering';
@@ -24,7 +23,12 @@ type Props = {
     mode: 'read' | 'edit';
     onPick: (sectionId: string) => void;
     played?: PlayedLookup;
-    onAddSection?: () => void;
+    sections?: {
+        /** Read mode: the section under the reader. */
+        active?: string | null;
+        /** Edit mode: the editor renders its own draft list here. */
+        slot?: (el: HTMLElement | null) => void;
+    };
 };
 
 function Sections({
@@ -33,64 +37,68 @@ function Sections({
     mode,
     onPick,
     played,
-    onAddSection,
+    sections: live,
 }: Props & { order: number | null }) {
     const t = useTranslations('scenarioDesk');
 
-    const { sections } = current.content;
+    if (mode === 'edit')
+        return <div ref={live?.slot} className="sd-sections-slot" />;
 
-    const active = useActiveSection(sections.map((s) => s.id));
+    const active = live?.active;
 
     return (
-        <>
-            <nav aria-label={t('sections.nav')}>
-                <ul className="sd-secs">
-                    {sections.map((s, i) => {
-                        const done = sectionDone(s, current.kind === 'hero', played).done;
+        <nav aria-label={t('sections.nav')}>
+            <ul className="sd-secs">
+                {current.content.sections.map((s, i) => {
+                    const done = sectionDone(
+                        s,
+                        current.kind === 'hero',
+                        played
+                    ).done;
 
-                        return (
-                            <li key={s.id}>
-                                <a
-                                    href={`#sec-${s.id}`}
-                                    data-sec={s.id}
-                                    data-done={done || undefined}
-                                    aria-current={active === s.id ? 'location' : undefined}
-                                    className="sd-sec"
-                                    onClick={(e) => {
-                                        e.preventDefault();
-                                        onPick(s.id);
-                                        scrollToSection(s.id);
-                                    }}
-                                >
-                                    {order !== null && (
-                                        <span className="n">{sectionNumber(order, i)}</span>
-                                    )}
-                                    <SectionIcon name={sectionIcon(s)} className="ic" />
-                                    <span className="tt">{s.title}</span>
-                                    {done && (
-                                        <span className="st" aria-label={t('sections.done')}>
-                                            ✓
-                                        </span>
-                                    )}
-                                    {active === s.id && <span className="live" aria-hidden />}
-                                </a>
-                            </li>
-                        );
-                    })}
-                </ul>
-            </nav>
-            {mode === 'edit' && (
-                <HudButton
-                    type="button"
-                    className="sd-addline"
-                    disabled={!onAddSection}
-                    onClick={onAddSection}
-                >
-                    <Plus className="size-4" aria-hidden />
-                    {t('scenes.addSection')}
-                </HudButton>
-            )}
-        </>
+                    return (
+                        <li key={s.id}>
+                            <a
+                                href={`#sec-${s.id}`}
+                                data-sec={s.id}
+                                data-done={done || undefined}
+                                aria-current={
+                                    active === s.id ? 'location' : undefined
+                                }
+                                className="sd-sec"
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    onPick(s.id);
+                                    scrollToSection(s.id);
+                                }}
+                            >
+                                {order !== null && (
+                                    <span className="n">
+                                        {sectionNumber(order, i)}
+                                    </span>
+                                )}
+                                <SectionIcon
+                                    name={sectionIcon(s)}
+                                    className="ic"
+                                />
+                                <span className="tt">{s.title}</span>
+                                {done && (
+                                    <span
+                                        className="st"
+                                        aria-label={t('sections.done')}
+                                    >
+                                        ✓
+                                    </span>
+                                )}
+                                {active === s.id && (
+                                    <span className="live" aria-hidden />
+                                )}
+                            </a>
+                        </li>
+                    );
+                })}
+            </ul>
+        </nav>
     );
 }
 

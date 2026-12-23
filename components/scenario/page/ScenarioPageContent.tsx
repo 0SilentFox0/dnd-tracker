@@ -20,6 +20,7 @@ type Props = {
         collapse: SectionCollapse;
     };
     sceneOrder?: number | null;
+    activeSection?: string | null;
 };
 
 export function ScenarioPageContent({
@@ -28,6 +29,7 @@ export function ScenarioPageContent({
     play,
     reading,
     sceneOrder,
+    activeSection,
 }: Props) {
     const { progress, played, collapse } = reading;
 
@@ -51,6 +53,7 @@ export function ScenarioPageContent({
                 }}
                 collapse={collapse}
                 sceneOrder={sceneOrder}
+                activeSection={activeSection}
             />
             {page.kind === 'scene' && (
                 <OnboardingHint id="dm.summaries" className="mx-6 mt-4" />

@@ -29,6 +29,9 @@ export function currentSectionId(ids: string[]): string | null {
     return pickActiveSection(tops, activationLine(tops[0].el));
 }
 
+export const sectionTitleInput = (id: string) =>
+    sectionEl(id)?.querySelector<HTMLInputElement>('.sb-sec-title-input');
+
 export const scrollToSection = (id: string) =>
     requestAnimationFrame(() =>
         requestAnimationFrame(() => {

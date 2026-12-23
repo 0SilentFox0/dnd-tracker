@@ -7,6 +7,13 @@ const toolbar = vi.hoisted(() => ({
 }));
 
 vi.mock('@/lib/hooks/scenario', () => ({
+    useEditorSections: () => ({
+        activeId: null,
+        pick: () => {},
+        add: () => {},
+        move: () => {},
+    }),
+    NO_EDITOR_SLOTS: {},
     useScenarioDraft: (_c: string, page: { content: unknown }) => ({
         content: page.content,
         state: 'saved',

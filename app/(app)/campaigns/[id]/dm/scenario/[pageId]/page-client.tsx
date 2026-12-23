@@ -37,6 +37,7 @@ import {
     useDeskKeys,
     useDeskLayout,
     useDeskZones,
+    useEditorSlots,
     useGenerateScenarioSummary,
     useReaderPrefs,
     useScenarioEditSession,
@@ -46,19 +47,13 @@ import {
     useScenarioPlay,
     useSceneNeighbours,
     useSectionCollapse,
+    useSectionNavigation,
     useSectionProgress,
 } from '@/lib/hooks/scenario';
 import { useAppDark } from '@/lib/hooks/theme';
 import { sceneCover } from '@/lib/utils/scenario/cover';
-import {
-    sceneOrderOf,
-    sectionNumber,
-} from '@/lib/utils/scenario/numbering';
+import { sceneOrderOf } from '@/lib/utils/scenario/numbering';
 import { playedLookup } from '@/lib/utils/scenario/reveal';
-import {
-    currentSectionId,
-    scrollToSection,
-} from '@/lib/utils/scenario/section-scroll';
 import type { ScenarioPage } from '@/types/scenario';
 
 const ScenarioAiPanel = dynamic(
@@ -154,7 +149,10 @@ function ScenarioPageBody({
         [page.content.sections]
     );
 
-    const activeSection = useActiveSection(sectionIds);
+    // while editing, the spy is the editor's: it follows the draft sections
+    const activeSection = useActiveSection(edit.base ? [] : sectionIds);
+
+    const [draftIndex, setDraftIndex] = useState(0);
 
     const [theme, setTheme] = useState<'light' | 'dark' | null>(null);
 
@@ -171,7 +169,14 @@ function ScenarioPageBody({
 
     const [keysOpen, setKeysOpen] = useState(false);
 
-    const [barSlot, setBarSlot] = useState<HTMLElement | null>(null);
+    const { slots, attach } = useEditorSlots();
+
+    const {
+        bar: attachBar,
+        sections: attachSections,
+        inspector: attachInspector,
+        banner: attachBanner,
+    } = attach;
 
     const compact = useMediaQuery('(max-width: 640px)');
 
@@ -208,43 +213,18 @@ function ScenarioPageBody({
             router.push(`/campaigns/${campaignId}/dm/scenario/${p.id}`);
     };
 
-    const activeIndex = Math.max(sectionIds.indexOf(activeSection ?? ''), 0);
-
-    const jumpTo = (id: string) => {
-        collapse.expand(id);
-        scrollToSection(id);
-    };
-
-    const goSection = (delta: number) => {
-        const id =
-            sectionIds[
-                Math.max(sectionIds.indexOf(currentSectionId(sectionIds) ?? ''), 0) +
-                    delta
-            ];
-
-        if (id) jumpTo(id);
-    };
+    const { activeIndex, jumpTo, goSection, section } = useSectionNavigation(
+        sectionIds,
+        activeSection,
+        { expand: collapse.expand, sceneOrder }
+    );
 
     const zones = useDeskZones(layout, {
-        hasContext: playEnabled,
+        hasContext: playEnabled || !!edit.base,
         ai: { close: ai.close, openPanel: ai.openPanel },
     });
 
     const { focus, toggleFocus } = zones;
-
-    const nextIndex = activeIndex + 1;
-
-    const hasNext = nextIndex < sectionIds.length;
-
-    const section = {
-        activeId: activeSection,
-        nextLabel: !hasNext
-            ? undefined
-            : sceneOrder
-              ? sectionNumber(sceneOrder, nextIndex)
-              : String(nextIndex + 1),
-        onNext: hasNext ? () => goSection(1) : undefined,
-    };
 
     useDeskKeys({
         nextSection: edit.base ? undefined : () => goSection(1),
@@ -254,9 +234,7 @@ function ScenarioPageBody({
         scenes: zones.scenes.toggle,
         panel: zones.context.toggle,
         focus: toggleFocus,
-        edit: edit.base
-            ? () => void edit.flush().then((ok) => ok && edit.stop())
-            : () => edit.start(page),
+        edit: edit.base ? () => void edit.finish() : () => edit.start(page),
         help: () => setKeysOpen(true),
     });
 
@@ -274,7 +252,9 @@ function ScenarioPageBody({
         compact: compact ? compactItems : undefined,
         collapse,
         on: {
-            versions: edit.base ? undefined : () => setVersionsOpen(true),
+            // a restore overwrites the draft, so it has to be saved first
+            versions: () =>
+                void edit.flush().then((ok) => ok && setVersionsOpen(true)),
             sheet:
                 page.kind === 'scene' && !edit.base
                     ? zones.right.open
@@ -318,7 +298,7 @@ function ScenarioPageBody({
                 actions={
                     <>
                         {edit.base && (
-                            <span ref={setBarSlot} className="sb-bar-slot" />
+                            <span ref={attachBar} className="sb-bar-slot" />
                         )}
                         {!compact && (
                             <ScenarioPageActions
@@ -349,6 +329,10 @@ function ScenarioPageBody({
                             campaignId={campaignId}
                             current={page}
                             mode={edit.base ? 'edit' : 'read'}
+                            sections={{
+                                active: activeSection,
+                                slot: attachSections,
+                            }}
                             played={played}
                             onPick={(id) => {
                                 collapse.expand(id);
@@ -356,7 +340,9 @@ function ScenarioPageBody({
                             }}
                         />
                     ),
-                    context: zones.context.mounted ? (
+                    context: !zones.context.mounted ? undefined : edit.base ? (
+                        <div ref={attachInspector} className="sd-inspector-slot" />
+                    ) : (
                         <SceneContextPanel
                             campaignId={campaignId}
                             page={page}
@@ -364,7 +350,7 @@ function ScenarioPageBody({
                             section={section}
                             layout={layout.contextInDrawer ? 'sheet' : 'rail'}
                         />
-                    ) : undefined,
+                    ),
                 }}
             >
                 <SceneBanner
@@ -374,12 +360,13 @@ function ScenarioPageBody({
                         sceneOrder
                             ? td('badge.chapter', {
                                   scene: sceneOrder,
-                                  section: activeIndex + 1,
+                                  section:
+                                      (edit.base ? draftIndex : activeIndex) + 1,
                               })
                             : ''
                     }
                     title={page.title}
-                    heading={!edit.base}
+                    edit={edit.base ? { slot: attachBanner } : undefined}
                     tools={tools}
                     meta={
                         !edit.base && page.kind === 'scene' ? (
@@ -401,7 +388,15 @@ function ScenarioPageBody({
                         campaignId={campaignId}
                         page={edit.base}
                         onExit={edit.stop}
-                        barSlot={barSlot}
+                        desk={{
+                            slots,
+                            sceneOrder,
+                            onPickSection: (id) => {
+                                collapse.expand(id);
+                                zones.scenes.setOpen(false);
+                            },
+                            onActiveIndex: setDraftIndex,
+                        }}
                         onDraftReady={edit.onDraftReady}
                     />
                 ) : (
@@ -411,6 +406,7 @@ function ScenarioPageBody({
                         play={playEnabled ? play : undefined}
                         reading={{ progress, played, collapse }}
                         sceneOrder={sceneOrder}
+                        activeSection={activeSection}
                     />
                 )}
             </ScenarioDesk>
@@ -447,7 +443,7 @@ function ScenarioPageBody({
                     />
                 )}
             </Presence>
-            <Presence show={versionsOpen && !edit.base}>
+            <Presence show={versionsOpen}>
                 {(o) => (
                     <VersionsDialog
                         campaignId={campaignId}
@@ -472,7 +468,7 @@ function ScenarioPageBody({
                     campaignId={campaignId}
                     play={play}
                     playing={isScene}
-                    library={zones.context.shown}
+                    library={!edit.base && zones.context.shown}
                 >
                     {body}
                 </SceneLive>
