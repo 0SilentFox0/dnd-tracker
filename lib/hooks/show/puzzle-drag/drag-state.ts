@@ -1,3 +1,5 @@
+import type { PuzzleState } from '@/types/show';
+
 export interface DragState {
     id: string;
     clientX: number;
@@ -20,7 +22,26 @@ export interface Origin {
     clientY: number;
 }
 
-export const NON_PASSIVE: AddEventListenerOptions = { passive: false };
+export const pickUp = (
+    id: string,
+    piece: PuzzleState['pieces'][string],
+    { pointerId, clientX, clientY }: Origin,
+    scale: number
+): DragState => ({
+    id,
+    clientX,
+    clientY,
+    rot: piece.rot,
+    scale,
+    grabbed: false,
+    released: false,
+    pointerId,
+    origin: {
+        clientX,
+        clientY,
+        board: piece.place === 'board' ? { x: piece.x, y: piece.y } : null,
+    },
+});
 
 export const LONG_PRESS_MS = 200;
 

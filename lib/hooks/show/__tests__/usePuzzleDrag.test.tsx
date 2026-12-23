@@ -184,4 +184,16 @@ describe('usePuzzleDrag', () => {
 
         expect(h.drag()?.id).toBe('a');
     });
+
+    it('a render with the same pieces keeps the callbacks', async () => {
+        const pieces = { a: piece({ holder: held('me') }) };
+
+        const h = setup(pieces);
+
+        const { start, rotate } = h.result.current;
+
+        h.rerender(pieces);
+        expect(h.result.current.start).toBe(start);
+        expect(h.result.current.rotate).toBe(rotate);
+    });
 });
