@@ -10,7 +10,6 @@ import { newLayerId, newShapeId } from '@/lib/utils/show/layers/ids';
 import type { Slide } from '@/types/show';
 import type { DrawShape, SlideLayer } from '@/types/show-layers';
 
-/** The label being typed: a new one, or an existing shape opened by a double click. */
 export function useTextDraft({
     slide,
     style,

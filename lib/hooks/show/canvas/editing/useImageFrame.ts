@@ -17,7 +17,6 @@ const sameFrame = (a: FrameInfo, b: FrameInfo) =>
     a.rect.width === b.rect.width &&
     a.rect.height === b.rect.height;
 
-/** Where the slide image sits on the canvas: a ref for the gestures, the aspect for the render. */
 export function useImageFrame() {
     const ref = useRef<FrameInfo | null>(null);
 

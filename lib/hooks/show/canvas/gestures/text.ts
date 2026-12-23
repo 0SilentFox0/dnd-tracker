@@ -9,7 +9,6 @@ export const startText = ({ at }: Press): GestureSession => ({
     commit: ({ ui }) => ui.setText({ at, value: '' }),
 });
 
-/** Double click with the select tool: opens the label under the pointer. */
 export function openLabel(
     { layers, aspect, tol, ui }: GestureContext,
     at: Point

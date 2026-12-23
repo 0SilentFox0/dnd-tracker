@@ -14,6 +14,7 @@ import { useTranslations } from 'next-intl';
 
 import { useImageFrame } from './editing/useImageFrame';
 import { type LayerActions, useLayerActions } from './editing/useLayerActions';
+import { useLayerSelection } from './editing/useLayerSelection';
 import { useTextDraft } from './editing/useTextDraft';
 import type { GestureEnv, TextDraft } from './gestures/context';
 import { handleCanvasKey } from './canvas-keys';
@@ -66,20 +67,6 @@ export interface LayerEditing {
     onKey(e: KeyboardEvent<HTMLElement>): void;
 }
 
-const ALL_TOOLS: CanvasToolId[] = [
-    'select',
-    'pen',
-    'line',
-    'arrow',
-    'rect',
-    'ellipse',
-    'text',
-    'eraser',
-    'overlay',
-    'zoneEffect',
-    'zoneReveal',
-];
-
 export function useLayerEditing({
     editor,
     slide,
@@ -122,30 +109,13 @@ export function useLayerEditing({
 
     const layers = slide?.layers;
 
-    const selection = useMemo(
-        () =>
-            base.selection &&
-            layers?.some((l) => l.id === base.selection?.layerId)
-                ? base.selection
-                : null,
-        [base.selection, layers]
+    const { tools, drawLayerId, blocked } = useLayerSelection(
+        base,
+        layers,
+        budget
     );
 
-    const selectedLayer = layers?.find((l) => l.id === selection?.layerId);
-
-    const drawLayerId =
-        selectedLayer?.type === 'drawing' ? selectedLayer.id : null;
-
-    const blocked = useMemo(
-        () =>
-            new Set(ALL_TOOLS.filter((t) => toolBlocked(t, budget, !!drawLayerId))),
-        [budget, drawLayerId]
-    );
-
-    const tools = useMemo<CanvasTools>(
-        () => ({ ...base, selection }),
-        [base, selection]
-    );
+    const { selection } = tools;
 
     const refuse: GestureEnv['ui']['notify'] = (reason) =>
         notify(te(`budget.${reason}`));
