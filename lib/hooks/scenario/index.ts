@@ -4,7 +4,7 @@ export { useAutoMentionIndex } from './useAutoMentionIndex';
 export { useDeskKeys } from './useDeskKeys';
 export { type DeskLayout, useDeskLayout } from './useDeskLayout';
 export { type RightSheet, useDeskZones } from './useDeskZones';
-export { useEditorSections } from './useEditorSections';
+export { type OutlineItem, useEditorSections } from './useEditorSections';
 export {
     type EditorSlots,
     NO_EDITOR_SLOTS,

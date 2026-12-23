@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useActiveSection } from './useActiveSection';
 
 import { clamp } from '@/lib/utils/common/clamp';
+import { sectionIcon } from '@/lib/utils/scenario/section-icon';
 import {
     scrollToSection,
     sectionTitleInput,
@@ -13,7 +14,37 @@ import {
     addSection,
     moveSectionTo,
 } from '@/lib/utils/scenario/structure';
-import type { ScenarioContent } from '@/types/scenario';
+import type {
+    ScenarioContent,
+    ScenarioSection,
+    SectionIconKey,
+} from '@/types/scenario';
+
+export type OutlineItem = { id: string; title: string; icon: SectionIconKey };
+
+/** What the section list shows; the same array until one of these values changes. */
+function useSectionOutline(sections: ScenarioSection[]): OutlineItem[] {
+    const next = sections.map((s) => ({
+        id: s.id,
+        title: s.title,
+        icon: sectionIcon(s),
+    }));
+
+    const [outline, setOutline] = useState(next);
+
+    const same =
+        outline.length === next.length &&
+        outline.every(
+            (o, i) =>
+                o.id === next[i].id &&
+                o.title === next[i].title &&
+                o.icon === next[i].icon
+        );
+
+    if (!same) setOutline(next);
+
+    return same ? outline : next;
+}
 
 type Picked = { id: string | null; index: number };
 
@@ -61,6 +92,8 @@ export function useEditorSections(draft: {
         useActiveSection(ids)
     );
 
+    const outline = useSectionOutline(content.sections);
+
     const added = useRef<string | null>(null);
 
     // focuses a new section's title once; later edits must not steal focus back
@@ -77,10 +110,8 @@ export function useEditorSections(draft: {
         added.current = null;
     }, [content.sections]);
 
-    return {
-        activeId,
-        pick,
-        add: (title: string) => {
+    const add = useCallback(
+        (title: string) => {
             let id: string | undefined;
 
             setContent((c) => {
@@ -98,7 +129,20 @@ export function useEditorSections(draft: {
 
             return id;
         },
-        move: (id: string, index: number) =>
+        [setContent, pick]
+    );
+
+    const move = useCallback(
+        (id: string, index: number) =>
             setContent((c) => moveSectionTo(c, id, index)),
+        [setContent]
+    );
+
+    return {
+        activeId,
+        outline,
+        pick,
+        add,
+        move,
     };
 }

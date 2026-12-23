@@ -1,55 +1,41 @@
 'use client';
 
+import { memo } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { OrderButtons } from '../chrome/OrderButtons';
 import { SectionHeaderEditor } from '../chrome/SectionHeaderEditor';
-import { RowBindings } from './RowBindings';
-import type { CellColumn } from './ScenarioCell';
+import {
+    type ActiveCell,
+    ScenarioEditorRow,
+    type SectionEditOps,
+} from './ScenarioEditorRow';
 
 import { HudButton } from '@/components/hud';
 import {
     addRow,
-    moveRow,
     moveSection,
-    removeRow,
     removeSection,
-    setRowBattle,
-    setRowMarker,
-    setRowSlide,
     updateSection,
 } from '@/lib/utils/scenario/structure';
-import type {
-    RichDoc,
-    ScenarioContent,
-    ScenarioSection,
-} from '@/types/scenario';
+import type { ScenarioSection } from '@/types/scenario';
 
-export interface SectionEditOps {
-    setContent: (fn: (c: ScenarioContent) => ScenarioContent) => void;
-    confirmRemove: (title: string, apply: () => void) => Promise<void>;
-    renderCell: (
-        sectionId: string,
-        rowId: string,
-        column: CellColumn,
-        doc: RichDoc
-    ) => React.ReactNode;
-}
-
-export function ScenarioEditorSection({
+export const ScenarioEditorSection = memo(function ScenarioEditorSection({
     campaignId,
     section: s,
     number,
+    active,
     ops,
 }: {
     campaignId: string;
     section: ScenarioSection;
     number: string | null;
+    /** `null` while the open cell is in another section. */
+    active: ActiveCell | null;
     ops: SectionEditOps;
 }) {
     const t = useTranslations('scenario.editor');
 
-    const { setContent, confirmRemove, renderCell } = ops;
+    const { setContent, confirmRemove } = ops;
 
     return (
         <section id={`sec-${s.id}`}>
@@ -71,65 +57,14 @@ export function ScenarioEditorSection({
                 }}
             />
             {s.rows.map((r) => (
-                <div key={r.id} id={`row-${r.id}`} className="row">
-                    <div className="story">
-                        {renderCell(s.id, r.id, 'story', r.story)}
-                    </div>
-                    <div className="notes" style={{ display: 'block' }}>
-                        {renderCell(s.id, r.id, 'notes', r.notes)}
-                        <div className="sb-row-foot sans">
-                            <RowBindings
-                                campaignId={campaignId}
-                                row={r}
-                                onUnbind={{
-                                    slide: () =>
-                                        setContent((c) =>
-                                            setRowSlide(c, s.id, r.id, undefined)
-                                        ),
-                                    battle: () =>
-                                        setContent((c) =>
-                                            setRowBattle(
-                                                c,
-                                                s.id,
-                                                r.id,
-                                                undefined
-                                            )
-                                        ),
-                                    marker: () =>
-                                        setContent((c) =>
-                                            setRowMarker(
-                                                c,
-                                                s.id,
-                                                r.id,
-                                                undefined
-                                            )
-                                        ),
-                                }}
-                            />
-                            <div className="sb-row-order">
-                                <OrderButtons
-                                    labels={{
-                                        up: t('rowUp'),
-                                        down: t('rowDown'),
-                                        remove: t('rowRemove'),
-                                    }}
-                                    onMove={(dir) =>
-                                        setContent((c) =>
-                                            moveRow(c, s.id, r.id, dir)
-                                        )
-                                    }
-                                    onRemove={() =>
-                                        void confirmRemove(t('removeRow'), () =>
-                                            setContent((c) =>
-                                                removeRow(c, s.id, r.id)
-                                            )
-                                        )
-                                    }
-                                />
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <ScenarioEditorRow
+                    key={r.id}
+                    campaignId={campaignId}
+                    sectionId={s.id}
+                    row={r}
+                    active={active?.rowId === r.id ? active.column : null}
+                    ops={ops}
+                />
             ))}
             <HudButton
                 type="button"
@@ -141,4 +76,4 @@ export function ScenarioEditorSection({
             </HudButton>
         </section>
     );
-}
+});

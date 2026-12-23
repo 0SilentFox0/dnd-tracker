@@ -3,6 +3,7 @@
 import {
     type CSSProperties,
     type KeyboardEvent,
+    memo,
     useLayoutEffect,
     useRef,
 } from 'react';
@@ -18,13 +19,11 @@ import { Plus } from 'lucide-react';
 
 import { HudButton } from '@/components/hud';
 import { SectionIcon } from '@/components/scenario/chips/SectionIcon';
-import { useSectionSort } from '@/lib/hooks/scenario';
+import { type OutlineItem, useSectionSort } from '@/lib/hooks/scenario';
 import { sectionNumber } from '@/lib/utils/scenario/numbering';
-import { sectionIcon } from '@/lib/utils/scenario/section-icon';
-import type { ScenarioSection } from '@/types/scenario';
 
 type ItemProps = {
-    section: ScenarioSection;
+    section: OutlineItem;
     number: string | null;
     active: boolean;
     onPick: (id: string) => void;
@@ -70,19 +69,22 @@ function Item({ section: s, number, active, onPick, onStep }: ItemProps) {
                 onClick={() => onPick(s.id)}
             >
                 {number && <span className="n">{number}</span>}
-                <SectionIcon name={sectionIcon(s)} className="ic" />
+                <SectionIcon name={s.icon} className="ic" />
                 <span className="tt">{s.title || t('newSection')}</span>
             </HudButton>
         </li>
     );
 }
 
-export function SectionStructure({
-    list,
+/** Memoized: the drag context and its items must not render on every keystroke. */
+export const SectionStructure = memo(function SectionStructure({
+    sections,
+    order,
     activeId,
     on,
 }: {
-    list: { sections: ScenarioSection[]; order: number | null };
+    sections: OutlineItem[];
+    order: number | null;
     activeId: string | null;
     on: {
         pick: (id: string) => void;
@@ -91,8 +93,6 @@ export function SectionStructure({
     };
 }) {
     const t = useTranslations('scenarioDesk');
-
-    const { sections, order } = list;
 
     const ids = sections.map((s) => s.id);
 
@@ -159,4 +159,4 @@ export function SectionStructure({
             </HudButton>
         </>
     );
-}
+});

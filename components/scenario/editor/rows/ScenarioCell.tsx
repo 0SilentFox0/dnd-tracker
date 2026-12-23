@@ -1,5 +1,6 @@
 'use client';
 
+import { memo } from 'react';
 import { useTranslations } from 'next-intl';
 import type { Editor } from '@tiptap/core';
 
@@ -14,15 +15,15 @@ import type { RichDoc } from '@/types/scenario';
 
 export type CellColumn = 'story' | 'notes';
 
-type Handlers = {
-    onActivate: () => void;
-    onChange: (doc: RichDoc) => void;
+export type CellHandlers = {
+    onActivate: (column: CellColumn) => void;
+    onChange: (column: CellColumn, doc: RichDoc) => void;
     onReady: (editor: Editor | null) => void;
 };
 
-export function ScenarioCell({
+/** Memoized: every prop but the edited `doc` keeps its identity while the DM types. */
+export const ScenarioCell = memo(function ScenarioCell({
     campaignId,
-    rowId,
     column,
     doc,
     active,
@@ -30,27 +31,27 @@ export function ScenarioCell({
     handlers,
 }: {
     campaignId: string;
-    rowId: string;
     column: CellColumn;
     doc: RichDoc;
     active: boolean;
     mentions: MentionSources;
-    handlers: Handlers;
+    handlers: CellHandlers;
 }) {
     const t = useTranslations('scenario.cell');
 
     const tImage = useTranslations('scenario.image');
 
+    const activate = () => handlers.onActivate(column);
+
     if (active) {
         return (
             <div className="sb-cell is-active">
                 <RichTextEditor
-                    key={`${rowId}-${column}`}
                     doc={doc}
                     label={column === 'story' ? t('story') : t('notes')}
                     mentions={mentions}
                     onReady={handlers.onReady}
-                    onChange={handlers.onChange}
+                    onChange={(next) => handlers.onChange(column, next)}
                 />
             </div>
         );
@@ -61,13 +62,13 @@ export function ScenarioCell({
             className="sb-cell"
             role="button"
             tabIndex={0}
-            onClick={handlers.onActivate}
+            onClick={activate}
             onKeyDown={(e) => {
                 if (e.key !== 'Enter' && e.key !== ' ') return;
 
                 e.preventDefault();
 
-                handlers.onActivate();
+                activate();
             }}
         >
             {isDocEmpty(doc) ? (
@@ -83,4 +84,4 @@ export function ScenarioCell({
             )}
         </div>
     );
-}
+});

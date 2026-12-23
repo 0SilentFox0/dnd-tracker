@@ -4,6 +4,7 @@ import {
     type ReactNode,
     useCallback,
     useEffect,
+    useMemo,
     useRef,
     useState,
 } from 'react';
@@ -21,7 +22,7 @@ import { CoverPicker } from './chrome/CoverPicker';
 import { SaveStatus } from './chrome/SaveStatus';
 import { ScenarioToolbar } from './chrome/ScenarioToolbar';
 import { EditorInspector } from './inspector/EditorInspector';
-import { type CellColumn, ScenarioCell } from './rows/ScenarioCell';
+import type { ActiveCell, SectionEditOps } from './rows/ScenarioEditorRow';
 import { ScenarioEditorSection } from './rows/ScenarioEditorSection';
 import { SectionStructure } from './structure/SectionStructure';
 
@@ -51,18 +52,8 @@ import {
 import { autoTagContent } from '@/lib/utils/scenario/auto-mentions';
 import { sectionNumber } from '@/lib/utils/scenario/numbering';
 import { scrollToSection } from '@/lib/utils/scenario/section-scroll';
-import { setCover, updateRow } from '@/lib/utils/scenario/structure';
-import type {
-    RichDoc,
-    ScenarioContent,
-    ScenarioPage,
-} from '@/types/scenario';
-
-type ActiveCell = {
-    rowId: string;
-    sectionId: string;
-    column: CellColumn;
-} | null;
+import { setCover } from '@/lib/utils/scenario/structure';
+import type { ScenarioContent, ScenarioPage } from '@/types/scenario';
 
 type AcquaintanceSession = {
     target: AcquaintanceDialogTarget;
@@ -138,7 +129,7 @@ export function ScenarioEditor({
 
     useUnsavedChangesGuard(pageForm.dirty);
 
-    const [active, setActive] = useState<ActiveCell>(null);
+    const [active, setActive] = useState<ActiveCell | null>(null);
 
     const [editor, setEditor] = useState<Editor | null>(null);
 
@@ -158,22 +149,44 @@ export function ScenarioEditor({
     const numberOf = (index: number) =>
         desk?.sceneOrder ? sectionNumber(desk.sceneOrder, index) : null;
 
-    const onReady = useCallback((e: Editor | null) => setEditor(e), []);
-
     const toolbarRef = useRef<HTMLDivElement>(null);
 
     useCssVarHeight(toolbarRef, '--sb-toolbar-h');
 
-    const removeWithConfirm = async (title: string, apply: () => void) => {
-        if (
-            await confirm({
-                title,
-                description: t('removeHint'),
-                confirmLabel: tActions('delete'),
-            })
-        )
-            apply();
-    };
+    const { setContent } = draft;
+
+    const { pick } = sections;
+
+    const sectionOps = useMemo<SectionEditOps>(
+        () => ({
+            setContent,
+            confirmRemove: async (title, apply) => {
+                if (
+                    await confirm({
+                        title,
+                        description: t('removeHint'),
+                        confirmLabel: tActions('delete'),
+                    })
+                )
+                    apply();
+            },
+            onActivate: (cell) => {
+                setActive(cell);
+                pick(cell.sectionId);
+            },
+            onReady: setEditor,
+            mentions: { search: searchMentions, autoIndex: autoMentionIndex },
+        }),
+        [
+            setContent,
+            pick,
+            confirm,
+            t,
+            tActions,
+            searchMentions,
+            autoMentionIndex,
+        ]
+    );
 
     const tagMatches = () => {
         if (!autoMentionIndex) return;
@@ -260,47 +273,32 @@ export function ScenarioEditor({
         refreshMentionNames();
     };
 
-    const renderCell = (
-        sectionId: string,
-        rowId: string,
-        column: CellColumn,
-        doc: RichDoc
-    ) => (
-        <ScenarioCell
-            campaignId={campaignId}
-            rowId={rowId}
-            column={column}
-            doc={doc}
-            active={active?.rowId === rowId && active.column === column}
-            mentions={{ search: searchMentions, autoIndex: autoMentionIndex }}
-            handlers={{
-                onActivate: () => {
-                    setActive({ rowId, sectionId, column });
-                    sections.pick(sectionId);
-                },
-                onReady,
-                onChange: (next) =>
-                    draft.setContent((c) =>
-                        updateRow(c, sectionId, rowId, { [column]: next })
-                    ),
-            }}
-        />
+    const { add, move } = sections;
+
+    const addSection = useCallback(
+        () => add(isHero ? t('newChapter') : t('newSection')),
+        [add, isHero, t]
     );
 
-    const sectionOps = {
-        setContent: draft.setContent,
-        confirmRemove: removeWithConfirm,
-        renderCell,
-    };
+    const onPickSection = desk?.onPickSection;
 
-    const addSection = () =>
-        sections.add(isHero ? t('newChapter') : t('newSection'));
+    const structureOps = useMemo(
+        () => ({
+            pick: (id: string) => {
+                pick(id);
+                onPickSection?.(id);
+                scrollToSection(id);
+            },
+            move,
+            add: () => {
+                const id = addSection();
 
-    const pickSection = (id: string) => {
-        sections.pick(id);
-        desk?.onPickSection?.(id);
-        scrollToSection(id);
-    };
+                // closes the scenes drawer and expands the section
+                if (id) onPickSection?.(id);
+            },
+        }),
+        [pick, move, addSection, onPickSection]
+    );
 
     const inspected =
         draft.content.sections.find((s) => s.id === sections.activeId) ?? null;
@@ -330,21 +328,10 @@ export function ScenarioEditor({
             {slots.sections &&
                 createPortal(
                     <SectionStructure
-                        list={{
-                            sections: draft.content.sections,
-                            order: desk?.sceneOrder ?? null,
-                        }}
+                        sections={sections.outline}
+                        order={desk?.sceneOrder ?? null}
                         activeId={sections.activeId}
-                        on={{
-                            pick: pickSection,
-                            move: sections.move,
-                            add: () => {
-                                const id = addSection();
-
-                                // closes the scenes drawer and expands the section
-                                if (id) desk?.onPickSection?.(id);
-                            },
-                        }}
+                        on={structureOps}
                     />,
                     slots.sections
                 )}
@@ -424,6 +411,7 @@ export function ScenarioEditor({
                             campaignId={campaignId}
                             section={s}
                             number={numberOf(i)}
+                            active={active?.sectionId === s.id ? active : null}
                             ops={sectionOps}
                         />
                     ))}

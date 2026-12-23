@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import type { AnyExtension, Editor } from '@tiptap/core';
 import { EditorContent, useEditor } from '@tiptap/react';
 
@@ -36,6 +36,8 @@ export function RichTextEditor({
         [mentions.search, tableNode]
     );
 
+    const emitted = useRef<RichDoc | null>(null);
+
     const editor = useEditor({
         extensions,
         content: doc,
@@ -44,12 +46,22 @@ export function RichTextEditor({
         editorProps: {
             attributes: { 'aria-label': label, class: 'sb-editor' },
         },
-        onUpdate: ({ editor: e }) => onChange(e.getJSON() as RichDoc),
+        onUpdate: ({ editor: e }) => {
+            const next = e.getJSON() as RichDoc;
+
+            emitted.current = next;
+            onChange(next);
+        },
     });
 
     // The draft hook retains dirty local content on a remote conflict. A changed
     // doc here is an accepted clean update or an explicit reload by the DM.
     useEffect(() => {
+        // what was typed here comes back as the same object
+        if (doc === emitted.current) return;
+
+        emitted.current = null;
+
         if (editor && JSON.stringify(editor.getJSON()) !== JSON.stringify(doc))
             setContentKeepingCaret(editor, doc);
     }, [editor, doc]);
