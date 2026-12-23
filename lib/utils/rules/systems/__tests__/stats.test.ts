@@ -32,18 +32,28 @@ describe('stat columns helpers', () => {
         expect(foreignColumnsOf(def())).toEqual([...CHARACTER_SYSTEM_COLUMNS]);
     });
 
-    it('fill merges parts and is empty without hooks', () => {
-        const rules = parseRules({ system: { key: 'homm' } });
+    it('fills what nobody owns with neutral values and leaves owned columns out', () => {
+        const rules = parseRules({ initiative: { heroMin: 12, heroMax: 16 } });
 
-        expect(statColumnFillOf(def([{ owns: [] }]), rules)).toEqual({});
+        const fill = statColumnFillOf(
+            def([{ owns: ['strength', 'level'] }, { owns: ['classes'] }]),
+            rules
+        );
+
+        expect(fill).toEqual({
+            dexterity: 10,
+            constitution: 10,
+            intelligence: 10,
+            wisdom: 10,
+            charisma: 10,
+            armorClass: 10,
+            archetype: null,
+            class: '',
+            initiative: 12,
+            speed: 30,
+        });
         expect(
-            statColumnFillOf(
-                def([
-                    { owns: [], fill: () => ({ level: 1 }) },
-                    { owns: [], fill: () => ({ speed: 30 }) },
-                ]),
-                rules
-            )
-        ).toEqual({ level: 1, speed: 30 });
+            statColumnFillOf(def([{ owns: CHARACTER_SYSTEM_COLUMNS }]), rules)
+        ).toEqual({});
     });
 });

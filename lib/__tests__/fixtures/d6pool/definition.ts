@@ -53,7 +53,6 @@ const d6Attack = (ctx: ResolveAttackCtx): ResolvedAttack => {
 export const D6POOL_SYSTEM: RuleSystemDefinition = {
     key: 'd6pool',
     progression: {
-        levels: false,
         xpFor: () => null,
         hpLabel: {
             prefix: textRef('battle.hud.wounds'),
@@ -65,28 +64,6 @@ export const D6POOL_SYSTEM: RuleSystemDefinition = {
             revive: textRef('battleDm.revive.messageWounds'),
         },
         maxHp: () => ({ total: 10, breakdown: [] }),
-    },
-    stats: {
-        columns: [
-            {
-                owns: [],
-                fill: () => ({
-                    level: 1,
-                    strength: 10,
-                    dexterity: 10,
-                    constitution: 10,
-                    intelligence: 10,
-                    wisdom: 10,
-                    charisma: 10,
-                    armorClass: 10,
-                    class: '',
-                    classes: [],
-                    // the core rejects a hero outside its default initiative range
-                    initiative: 10,
-                    speed: 30,
-                }),
-            },
-        ],
     },
     characteristics: {
         persisted: true,
@@ -137,7 +114,7 @@ export const D6POOL_SYSTEM: RuleSystemDefinition = {
         participantFields: ({ characteristics }) =>
             D6POOL_SLOT.write(poolOf(characteristics) ?? { pool: 1 }),
         resolveAttack: d6Attack,
-        damage: () => ({ doubleDice: false }),
+        damage: () => ({}),
         onZeroHp: (ctx) => ({
             participant: ctx.after,
             participants: ctx.participants,

@@ -17,8 +17,6 @@ export type LevelResetPart = (change: {
 export interface StatColumnsPart {
     /** Columns this layer reads and writes; input for columns no layer owns is dropped */
     owns: readonly CharacterSystemColumn[];
-    /** Create-time values for non-null columns the composition does not own */
-    fill?(rules: Ruleset): Partial<Record<CharacterSystemColumn, unknown>>;
 }
 
 export interface SheetBlockCtx {

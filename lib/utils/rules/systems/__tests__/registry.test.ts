@@ -111,7 +111,7 @@ describe('rule system registry', () => {
             unit: 'yd',
             perCell: 2,
         });
-        expect(s.progression.levels).toBe(false);
+        expect(s.progression.levels).toBeUndefined();
         expect(s).toMatchObject({ lineage: false, attacks: false });
     });
 

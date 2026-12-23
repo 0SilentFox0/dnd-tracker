@@ -75,7 +75,6 @@ export const WFRP_MODULE: RuleSystemDefinition = {
         redactSlot: [redactWfrpSlot],
     },
     progression: {
-        levels: false,
         xpFor: () => null,
         hpLabel: {
             prefix: textRef('battle.hud.wounds'),
@@ -91,28 +90,6 @@ export const WFRP_MODULE: RuleSystemDefinition = {
 
             return { total: woundsMax(c), breakdown: woundsBreakdown(c) };
         },
-    },
-    stats: {
-        columns: [
-            {
-                owns: [],
-                fill: (rules) => ({
-                    level: 1,
-                    strength: 10,
-                    dexterity: 10,
-                    constitution: 10,
-                    intelligence: 10,
-                    wisdom: 10,
-                    charisma: 10,
-                    armorClass: 10,
-                    archetype: null,
-                    class: '',
-                    classes: [],
-                    initiative: rules.initiative.heroMin,
-                    speed: 30,
-                }),
-            },
-        ],
     },
     characteristics: {
         persisted: true,

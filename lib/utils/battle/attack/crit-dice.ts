@@ -11,7 +11,7 @@ export function critDoublesDice(
 ): boolean {
     if (!rules) return false;
 
-    return ruleSystemOf(rules).combat.damage({ rules, crit: isCritical })
+    return !!ruleSystemOf(rules).combat.damage({ rules, crit: isCritical })
         .doubleDice;
 }
 

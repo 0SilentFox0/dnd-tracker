@@ -112,7 +112,8 @@ export interface RuleSystemDefinition {
     key: string;
     participant?: RuleSystemParticipant;
     progression: {
-        levels: boolean;
+        /** Heroes advance by levels; absent means they do not */
+        levels?: true;
         /** Total XP a hero needs for `level`; null past the last level, and for every level of a system without an XP track */
         xpFor(level: number): number | null;
         maxHp(input: {

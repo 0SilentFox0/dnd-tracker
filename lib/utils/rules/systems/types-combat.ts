@@ -144,7 +144,8 @@ export interface DamageCtx {
 }
 
 export interface DamageResult {
-    doubleDice: boolean;
+    /** The critical rolls the damage dice twice; absent means it does not */
+    doubleDice?: boolean;
     mitigated?: MitigateResult;
 }
 

@@ -10,13 +10,6 @@ import { noHitModel } from '@/lib/utils/battle/balance/hit-model';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems';
 import type { SystemMeta } from '@/lib/utils/rules/systems/meta';
-import { statColumnFillOf } from '@/lib/utils/rules/systems/stats';
-
-const NULLABLE_COLUMNS: readonly string[] = [
-    'subclass',
-    'archetype',
-    'personalSkillId',
-];
 
 const FLAGS = ['lineage', 'attacks', 'spells', 'items', 'inventory'] as const;
 
@@ -59,7 +52,7 @@ export function assertSystemContract(
         ).toBeGreaterThan(0);
     }
 
-    expect(typeof definition.progression.levels).toBe('boolean');
+    expect([true, undefined]).toContain(definition.progression.levels);
     expect(Object.keys(definition.progression.hpLabel).sort()).toEqual([
         'buffHint',
         'chip',
@@ -81,18 +74,6 @@ export function assertSystemContract(
     );
 
     expect(new Set(owned).size).toBe(owned.length);
-
-    if (definition.characteristics.persisted) {
-        const covered = new Set([
-            ...owned,
-            ...Object.keys(statColumnFillOf(definition, DEFAULT_RULES)),
-            ...NULLABLE_COLUMNS,
-        ]);
-
-        expect(
-            CHARACTER_SYSTEM_COLUMNS.filter((column) => !covered.has(column))
-        ).toEqual([]);
-    }
 
     expect(typeof definition.identity.alignments).toBe('boolean');
     expect(
@@ -179,4 +160,11 @@ export function assertSystemContract(
     assertAdditions(definition);
 
     if (server.ai?.heroSelect) expect(server.ai.hero).toBeDefined();
+
+    expect(
+        !!server.hero,
+        'the server half of a hero build comes together with the rules half'
+    ).toBe(!!definition.heroBuild);
+
+    if (ui.hero) expect(definition.heroBuild).toBeDefined();
 }

@@ -26,7 +26,7 @@ export function useBattleRules() {
             tested: !!magic.tested,
             distance: distanceOf(rules),
             hpLabel: progression.hpLabel,
-            levels: progression.levels,
+            levels: !!progression.levels,
             systemKey: rules.system.key,
             sceneState: system,
         };

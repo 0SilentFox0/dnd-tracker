@@ -33,7 +33,6 @@ export const D6POOL_CONTRACT = {
         inventory: 'own',
     } satisfies Slots<RuleSystemDefinition>,
     progression: {
-        levels: 'stub',
         xpFor: 'stub',
         maxHp: 'own',
         hpLabel: 'own',
@@ -49,7 +48,7 @@ export const D6POOL_CONTRACT = {
         onZeroHp: 'own',
         initiative: 'own',
     } satisfies Slots<RuleSystemCombat>,
-    damage: { doubleDice: 'stub' } satisfies Slots<DamageResult>,
+    damage: {} satisfies Slots<DamageResult>,
     attackRoll: {
         isHit: 'own',
         isCritical: 'own',
@@ -59,8 +58,6 @@ export const D6POOL_CONTRACT = {
         advantageUsed: 'stub',
         chosenD20: 'stub',
     } satisfies Slots<AttackRollResult>,
-    /** Not in the types: `assertSystemContract` wants every 5e column of the hero row filled */
-    contractTest: { statsFill: 'stub' },
     server: { schemas: 'own', balance: 'stub' } satisfies Slots<SystemServer>,
     ui: {
         battle: 'own',
