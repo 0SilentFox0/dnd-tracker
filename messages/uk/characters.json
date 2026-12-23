@@ -77,6 +77,7 @@
       "totalLevel": "Загальний рівень: {level}",
       "hitDice": "Кістки хітів: {dice}",
       "skillChoice": "Оберіть {count} навички з: {from}",
+      "skillChoiceAny": "Оберіть будь-які навички: {count}",
       "level": "Рівень",
       "fromLevelHint": "Підклас обирається з рівня {level}: до цього рівня поле неактивне."
     },

@@ -121,6 +121,9 @@ describe('class skills in the player quiz', () => {
         expect(screen.getByRole('alert').textContent).toBe(
             'characterQuiz.missing.skills'
         );
+        expect(
+            screen.getByText('characterQuiz.q.skills.pickHint')
+        ).toBeTruthy();
         expect(skill('athletics')).toBeNull();
 
         fireEvent.click(skill('arcana')!);

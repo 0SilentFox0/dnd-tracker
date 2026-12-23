@@ -166,12 +166,16 @@ export function CharacterClassesField({
                     <p>{t('hitDice', { dice: hitDiceLabel(resolved) })}</p>
                     {hint && hint.count > 0 && (
                         <p>
-                            {t('skillChoice', {
-                                count: hint.count,
-                                from: hint.from
-                                    .map((id) => tg(`dndSkills.${id as DndSkill}`))
-                                    .join(', '),
-                            })}
+                            {hint.from.length > 0
+                                ? t('skillChoice', {
+                                      count: hint.count,
+                                      from: hint.from
+                                          .map((id) =>
+                                              tg(`dndSkills.${id as DndSkill}`)
+                                          )
+                                          .join(', '),
+                                  })
+                                : t('skillChoiceAny', { count: hint.count })}
                         </p>
                     )}
                 </div>

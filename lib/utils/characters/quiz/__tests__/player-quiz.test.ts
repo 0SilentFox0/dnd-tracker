@@ -15,7 +15,7 @@ import {
 import type { DraftInput } from '@/types/characters';
 import type { QuizContext, QuizMode } from '@/types/quiz';
 
-const def = buildPlayerQuiz();
+const def = buildPlayerQuiz({ picksSkills: true });
 
 const vals = (
     draft: Partial<DraftInput> = {},

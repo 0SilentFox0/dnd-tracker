@@ -148,7 +148,9 @@ export function usePlayerQuiz(o: PlayerDraftFormOptions) {
         },
     };
 
-    const def = useMemo(() => buildPlayerQuiz(), []);
+    const picksSkills = classPick.target > 0;
+
+    const def = useMemo(() => buildPlayerQuiz({ picksSkills }), [picksSkills]);
 
     const quiz = useCharacterQuiz({
         def,

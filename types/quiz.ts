@@ -20,7 +20,8 @@ export interface QuizContext<V> {
 
 export interface QuizQuestion<V> {
     id: string;
-    hintKey?: string;
+    /** null: no hint at all */
+    hintKey?: string | null;
     kind: QuizKind;
     advanced?: boolean;
     dmOnly?: boolean;

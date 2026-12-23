@@ -24,7 +24,11 @@ const q = (
     extra: Partial<QuizQuestion<V>> = {}
 ): QuizQuestion<V> => ({ id, kind, ...extra });
 
-export const buildPlayerQuiz = (): QuizDef<V> => ({
+export const buildPlayerQuiz = ({
+    picksSkills,
+}: {
+    picksSkills: boolean;
+}): QuizDef<V> => ({
     steps: [
         {
             id: 'basics',
@@ -84,7 +88,7 @@ export const buildPlayerQuiz = (): QuizDef<V> => ({
             questions: [
                 q('skills', 'skills', {
                     required: true,
-                    hintKey: 'skills.pickHint',
+                    hintKey: picksSkills ? 'skills.pickHint' : null,
                     isFilled: (v) => v.status.skillsReady,
                 }),
             ],

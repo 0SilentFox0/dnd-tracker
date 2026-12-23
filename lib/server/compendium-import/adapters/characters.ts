@@ -18,6 +18,8 @@ import {
     unsupported,
 } from './shared';
 
+import { DND_SKILLS } from '@/lib/constants/skills';
+
 export const background: Adapter = (row, ctx) => {
     const issuesBefore = ctx.issues.length;
 
@@ -313,6 +315,8 @@ export const gameClass: Adapter = (row, ctx) => {
 
     const choose = object(skill.choose);
 
+    const anySkills = num(skill.any);
+
     const fields = {
         armor: array(prof.armor).map(str).filter(Boolean),
         weapons: array(prof.weapons).map(str).filter(Boolean),
@@ -332,10 +336,12 @@ export const gameClass: Adapter = (row, ctx) => {
             spellcastingAbility:
                 ABILITIES[str(row.spellcastingAbility)] ?? null,
             skillChoices: {
-                count: num(choose.count) ?? 0,
-                from: array(choose.from)
-                    .map((s) => skillName(str(s)))
-                    .filter(Boolean),
+                count: anySkills ?? num(choose.count) ?? 0,
+                from: anySkills
+                    ? [...DND_SKILLS]
+                    : array(choose.from)
+                          .map((s) => skillName(str(s)))
+                          .filter(Boolean),
             },
             features: [],
             subclasses: [],

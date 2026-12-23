@@ -138,6 +138,29 @@ describe('toClassForReference', () => {
         expect(c.subclasses[0].features[0].icon).toBe('https://x/f.webp');
     });
 
+    it.each([
+        ['uk', 'Навички: будь-які 3'],
+        ['en', 'Skills: any 3'],
+    ] as const)(
+        'a class without a skill list says that any will do (%s)',
+        async (locale, text) => {
+            const { getTranslator } = await vi.importActual<
+                typeof import('@/lib/i18n/translator')
+            >('@/lib/i18n/translator');
+
+            const real: Translator = await getTranslator(locale);
+
+            const { summary } = toClassForReference({
+                ...base,
+                skillChoices: { count: 3, from: [] },
+            } as unknown as GameClassData);
+
+            expect(
+                summary.map((line) => classSummaryText(real, line)).at(-1)
+            ).toBe(text);
+        }
+    );
+
     it('з реальним uk-каталогом зведення читається як раніше', async () => {
         const { getTranslator } = await vi.importActual<
             typeof import('@/lib/i18n/translator')

@@ -1,5 +1,9 @@
 import { readSkillLevels, type SkillLevel } from '@/lib/constants/skill-levels';
-import { type DndSkill, isDndSkill } from '@/lib/constants/skills';
+import {
+    DND_SKILLS,
+    type DndSkill,
+    isDndSkill,
+} from '@/lib/constants/skills';
 import { choiceIssue } from '@/lib/utils/characters/choices/validate';
 import {
     grantedSkills,
@@ -12,6 +16,19 @@ import type { GameClassData } from '@/types/classes';
 type SkillGrant = Pick<GameClassData, 'skillChoices'>;
 
 export const CLASS_SKILLS_PATH = 'skills';
+
+/** A number without a list means any skill. */
+export function classSkillPool(
+    cls: SkillGrant | null | undefined
+): readonly DndSkill[] {
+    if (!cls) return [];
+
+    const { count, from } = cls.skillChoices;
+
+    return count > 0 && from.length === 0
+        ? DND_SKILLS
+        : from.filter(isDndSkill);
+}
 
 /** Skill ids anywhere in picks (nested feat picks included). */
 export function skillIdsInPicks(picks: Picks | undefined): DndSkill[] {
@@ -63,16 +80,15 @@ export function classSkillChoice(
     refs: WalkRefs,
     picked: readonly DndSkill[] = []
 ): ClassSkillChoice {
-    const { count, from } = refs.classesById[state.classes[0]?.classId]
-        ?.skillChoices ?? { count: 0, from: [] };
+    const cls = refs.classesById[state.classes[0]?.classId];
 
     const visits = visitPicks(state, refs, { level: 1, classMode: true });
 
     const given = new Set(grantedSkills(state, refs, visits));
 
-    const options = from.filter(isDndSkill).filter((s) => !given.has(s));
+    const options = classSkillPool(cls).filter((s) => !given.has(s));
 
-    const target = Math.min(count, options.length);
+    const target = Math.min(cls?.skillChoices.count ?? 0, options.length);
 
     return {
         options,
@@ -114,12 +130,9 @@ export function storedClassSkills(
 
     const levels = readSkillLevels(stored);
 
-    const { count, from } = cls.skillChoices;
-
-    return from
-        .filter(isDndSkill)
+    return classSkillPool(cls)
         .filter((s) => levels[s] === 1)
-        .slice(0, count);
+        .slice(0, cls.skillChoices.count);
 }
 
 /** Swaps the player's picks and keeps every other stored level. */

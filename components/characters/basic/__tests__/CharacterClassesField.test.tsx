@@ -100,6 +100,28 @@ describe('CharacterClassesField', () => {
         ).toBeTruthy();
     });
 
+    it('says that any skills will do when the class names no list', () => {
+        render(
+            <CharacterClassesField
+                value={[{ classId: 'bard', level: 1 }]}
+                classes={[
+                    {
+                        ...fighter,
+                        id: 'bard',
+                        skillChoices: { count: 3, from: [] },
+                    },
+                ]}
+                onChange={vi.fn()}
+            />
+        );
+
+        expect(
+            screen.getByText(
+                'characters.form.classes.skillChoiceAny {"count":3}'
+            )
+        ).toBeTruthy();
+    });
+
     it('невідомий клас — підказка', () => {
         renderField([{ classId: 'gone', level: 1 }]);
 
