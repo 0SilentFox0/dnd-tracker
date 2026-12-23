@@ -1,3 +1,4 @@
+import { replaceInviteCode, withInviteCodeRetry } from './invite-code';
 import { need } from './shared';
 
 import { invalidateCampaignLists } from '@/lib/cache/campaign-list';
@@ -31,6 +32,10 @@ export async function loadCampaignMembers(campaignId: string) {
 export async function removeCampaignMember(actor: Actor, memberId: string) {
     assertCan(actor, need());
 
+    return withInviteCodeRetry(() => removeMember(actor, memberId));
+}
+
+function removeMember(actor: Actor, memberId: string) {
     return withCampaignContentWrite(actor.campaignId, async () => {
         const member = await prisma.campaignMember.findUnique({
             where: { id: memberId },
@@ -46,6 +51,7 @@ export async function removeCampaignMember(actor: Actor, memberId: string) {
             throw new ContentError(API_ERRORS.CANNOT_REMOVE_DM, 400);
 
         await prisma.campaignMember.deleteMany({ where: { id: memberId } });
+        await replaceInviteCode(actor.campaignId);
 
         const remaining = await prisma.campaignMember.findMany({
             where: { campaignId: actor.campaignId },

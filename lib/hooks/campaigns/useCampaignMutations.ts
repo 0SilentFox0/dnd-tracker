@@ -10,6 +10,7 @@ import {
     deleteCampaign,
     joinCampaign,
     removeCampaignMember,
+    rotateInviteCode,
     setCampaignMemberRole,
     updateCampaign,
 } from '@/lib/api/campaigns';
@@ -49,7 +50,20 @@ export function useRemoveCampaignMember(campaignId: string) {
     return useCrudMutation({
         mutationFn: (memberId: string) =>
             removeCampaignMember(campaignId, memberId),
-        invalidateKeys: [campaignKeys.members(campaignId)],
+        invalidateKeys: [
+            campaignKeys.members(campaignId),
+            campaignKeys.detail(campaignId),
+        ],
+        onSuccess: () => router.refresh(),
+    });
+}
+
+export function useRotateInviteCode(campaignId: string) {
+    const router = useRouter();
+
+    return useCrudMutation({
+        mutationFn: () => rotateInviteCode(campaignId),
+        invalidateKeys: [campaignKeys.detail(campaignId)],
         onSuccess: () => router.refresh(),
     });
 }

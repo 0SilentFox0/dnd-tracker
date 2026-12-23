@@ -70,6 +70,12 @@
   "settings": {
     "open": "Edit settings",
     "copyCode": "Copy code",
+    "newCode": "New code",
+    "confirmNewCode": {
+      "title": "Create a new invite code?",
+      "description": "The old code and the links you have sent will stop working. Current members stay in the campaign.",
+      "confirm": "New code"
+    },
     "title": "Campaign settings",
     "description": "Update the campaign's main parameters",
     "campaign": "Campaign",
@@ -110,7 +116,8 @@
     "confirmPromote": "Make this member a DM? They will get full control of the campaign.",
     "remove": "Remove",
     "removing": "Removing...",
-    "confirmRemove": "Are you sure you want to remove this member from the campaign?"
+    "confirmRemove": "Are you sure you want to remove this member from the campaign?",
+    "confirmRemoveHint": "The invite code will change: the old code and links will stop working."
   },
   "publishTemplate": {
     "button": "Publish version",

@@ -99,6 +99,7 @@ export function DashboardHero({
                     )}
                 </div>
                 <CampaignSummaryPanel
+                    campaignId={campaignId}
                     campaign={{
                         ...settings,
                         inviteCode:

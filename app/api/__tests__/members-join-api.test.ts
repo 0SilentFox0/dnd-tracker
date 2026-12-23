@@ -14,7 +14,7 @@ const db = vi.hoisted(() => ({
                 create: (args: unknown) => db.campaignMember.create(args),
             },
         }),
-    campaign: { findFirst: vi.fn(), findUnique: vi.fn() },
+    campaign: { findFirst: vi.fn(), findUnique: vi.fn(), update: vi.fn() },
     campaignMember: {
         findUnique: vi.fn(),
         findMany: vi.fn(),

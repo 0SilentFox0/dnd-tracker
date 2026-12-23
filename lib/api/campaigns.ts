@@ -64,6 +64,9 @@ export async function joinCampaign(inviteCode: string): Promise<{
     return { campaign: data.campaign };
 }
 
+export const rotateInviteCode = (campaignId: string) =>
+    campaignPost<{ inviteCode: string }>(campaignId, '/invite-code', {});
+
 export async function removeCampaignMember(
     campaignId: string,
     memberId: string

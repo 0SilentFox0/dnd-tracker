@@ -1,3 +1,4 @@
+export { rotateInviteCode } from './invite-code';
 export {
     loadCampaignMembers,
     removeCampaignMember,

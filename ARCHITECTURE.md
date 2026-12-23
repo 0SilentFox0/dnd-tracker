@@ -57,6 +57,7 @@
 | `api/campaigns/[id]/skill-trees` | Дерева прокачки (PATCH валідує дерево) |
 | `api/campaigns/[id]/characters/[characterId]/progression` | Прокачка персонажа: GET, `learn` / `unlearn` / `reset` / `seen-level` (правила перевіряє сервер) |
 | `api/campaigns/[id]/members/[memberId]` | Учасники кампанії |
+| `api/campaigns/[id]/invite-code` | POST: новий код запрошення (лише DM); видалення учасника теж міняє код |
 | `api/pusher/auth` | Авторизація каналів Pusher для real-time |
 
 У складних route (наприклад attack, next-turn, start) логіка часто винесена в окремі файли: `route.ts` тільки валідує, викликає хелпери/хендлери.

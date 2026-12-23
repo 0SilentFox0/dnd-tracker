@@ -17,6 +17,7 @@ vi.mock('@/lib/db', () => ({
             deleteMany: m.deleteMany,
             findMany: m.findMembers,
         },
+        campaign: { update: vi.fn() },
         worldSession: { findFirst: m.findSession },
     },
 }));
@@ -27,6 +28,7 @@ vi.mock('@/lib/server/content/write', () => ({
 }));
 vi.mock('@/lib/server/content/write-context', () => ({
     afterContentCommit: (fn: () => unknown) => void fn(),
+    currentContentWrite: () => undefined,
     outsideWriteScope: (fn: () => unknown) => fn(),
 }));
 vi.mock('@/lib/server/call/livekit', () => ({ removeParticipant: m.remove }));

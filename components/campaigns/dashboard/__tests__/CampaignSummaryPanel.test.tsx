@@ -27,6 +27,7 @@ const campaign = {
 const render = (isDM: boolean, inviteCode: string | null) =>
     renderWithIntl(
         <CampaignSummaryPanel
+            campaignId="c1"
             campaign={{ ...campaign, inviteCode }}
             isDM={isDM}
         />,

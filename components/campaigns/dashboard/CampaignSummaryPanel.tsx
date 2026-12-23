@@ -10,10 +10,12 @@ import type { CampaignSettings } from '@/types/campaigns';
 type CampaignSummary = CampaignSettings & { inviteCode: string | null };
 
 export function CampaignSummaryPanel({
+    campaignId,
     campaign,
     isDM,
     memberCount,
 }: {
+    campaignId: string;
     campaign: CampaignSummary;
     isDM: boolean;
     memberCount?: string | null;
@@ -58,6 +60,7 @@ export function CampaignSummaryPanel({
                             {t('inviteCode')}
                         </span>
                         <InviteCodeDisplay
+                            campaignId={campaignId}
                             inviteCode={campaign.inviteCode}
                             compact
                         />

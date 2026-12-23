@@ -1318,6 +1318,13 @@ export const ASSISTANT_ROUTE_COVERAGE: readonly RouteCoverage[] = [
         state: 'active',
     },
     {
+        route: 'campaigns/[id]/invite-code',
+        methods: ['POST'],
+        task: 18,
+        adapter: 'ui-only invite code rotation',
+        state: 'handoff',
+    },
+    {
         route: 'campaigns/[id]/members/[memberId]',
         methods: ['DELETE'],
         task: 7,

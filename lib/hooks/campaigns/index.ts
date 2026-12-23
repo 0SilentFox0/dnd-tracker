@@ -13,6 +13,7 @@ export {
     useDeleteCampaign,
     useJoinCampaign,
     useRemoveCampaignMember,
+    useRotateInviteCode,
     useSetCampaignMemberRole,
     useUpdateCampaign,
 } from './useCampaignMutations';

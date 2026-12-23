@@ -62,6 +62,7 @@ export function CampaignMembersList({
     const handleRemoveMember = (memberId: string) =>
         confirm({
             title: t('members.confirmRemove'),
+            description: inviteCode ? t('members.confirmRemoveHint') : undefined,
             confirmLabel: t('members.remove'),
             destructive: true,
             onConfirm: () => removeMember.mutateAsync(memberId),

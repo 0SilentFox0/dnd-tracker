@@ -44,6 +44,7 @@ import * as characters from '@/app/api/campaigns/[id]/characters/route';
 import * as deckOne from '@/app/api/campaigns/[id]/decks/[deckId]/route';
 import * as decks from '@/app/api/campaigns/[id]/decks/route';
 import * as deckUpload from '@/app/api/campaigns/[id]/decks/upload-url/route';
+import * as inviteCode from '@/app/api/campaigns/[id]/invite-code/route';
 import * as member from '@/app/api/campaigns/[id]/members/[memberId]/route';
 import * as races from '@/app/api/campaigns/[id]/races/route';
 import * as scenarioPage from '@/app/api/campaigns/[id]/scenario/[pageId]/route';
@@ -93,6 +94,7 @@ const ids = {
 
 const cases: Array<[string, Handler]> = [
     ['DELETE members/:memberId', member.DELETE],
+    ['POST invite-code', inviteCode.POST],
     ['POST main-skills', mainSkills.POST],
     ['PATCH main-skills/:mainSkillId', mainSkillOne.PATCH],
     ['DELETE main-skills/:mainSkillId', mainSkillOne.DELETE],
