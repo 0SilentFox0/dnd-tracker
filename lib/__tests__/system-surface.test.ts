@@ -12,9 +12,6 @@ import {
     scanSchemaColumns,
 } from '@/scripts/shared/system-ratchet';
 
-/** Content kinds a system owns whose Prisma model is not in its `contentTables`, so model access is not counted; only shrinks */
-const KINDS_WITHOUT_TABLE = ['d20: classes'];
-
 const ids = [
     'morale',
     'lair',
@@ -107,7 +104,7 @@ describe('module surface ratchet', () => {
         ).toBe(0);
     });
 
-    it('every content kind of a system has its table, except the known ones', () => {
+    it('every content kind of a system has its table', () => {
         const missing = (SYSTEM_META as readonly SystemMeta[]).flatMap((m) => {
             const tables = new Set(
                 (m.contentTables ?? []).map((t) => t.kind ?? t.key)
@@ -118,7 +115,7 @@ describe('module surface ratchet', () => {
                 .map((kind) => `${m.module}: ${kind}`);
         });
 
-        expect(missing).toEqual(KINDS_WITHOUT_TABLE);
+        expect(missing).toEqual([]);
     });
 
     it('finds module columns in a schema', () =>

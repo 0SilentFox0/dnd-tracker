@@ -32,7 +32,6 @@ export type BundleTable = SyncTableScope;
 type CoreDelegate =
     | 'spellGroup'
     | 'race'
-    | 'gameClass'
     | 'feat'
     | 'unit'
     | 'spell'
@@ -64,7 +63,6 @@ const CORE_MODELS: ReadonlyArray<
 > = [
     ['spellGroups', 'SpellGroup', 'spellGroup', CORE_TABLE_ORDER.spellGroups],
     ['races', 'Race', 'race', CORE_TABLE_ORDER.races],
-    ['classes', 'GameClass', 'gameClass', CORE_TABLE_ORDER.classes],
     ['feats', 'Feat', 'feat', CORE_TABLE_ORDER.feats],
     ['units', 'Unit', 'unit', CORE_TABLE_ORDER.units],
     ['spells', 'Spell', 'spell', CORE_TABLE_ORDER.spells],

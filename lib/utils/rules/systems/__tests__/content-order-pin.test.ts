@@ -49,6 +49,21 @@ describe('content order pin (Q7)', () => {
         ).toEqual(MAIN_BUNDLE);
     });
 
+    it('a table comes after every table its rows refer to', () => {
+        const keys = BUNDLE_TABLES.map((t) => t.key);
+
+        const early = BUNDLE_TABLES.flatMap((t) =>
+            Object.values(t.fks)
+                .filter(
+                    (target) =>
+                        !!target && keys.indexOf(target) > keys.indexOf(t.key)
+                )
+                .map((target) => `${t.key} -> ${target}`)
+        );
+
+        expect(early).toEqual([]);
+    });
+
     it('CONTENT_KINDS is unchanged', () => {
         expect([...CONTENT_KINDS]).toEqual([
             'units',

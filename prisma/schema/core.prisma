@@ -767,35 +767,6 @@ model Race {
   @@map("races")
 }
 
-model GameClass {
-  id                  String   @id @default(cuid())
-  campaignId          String
-  name                String
-  icon                String?
-  color               String?
-  hitDie              Int      @default(8)
-  savingThrows        Json     @default("[]")
-  proficiencies       Json     @default("{}")
-  skillChoices        Json     @default("{}")
-  caster              String   @default("none")
-  spellcastingAbility String?
-  features            Json     @default("[]")
-  subclassLevel       Int?
-  subclasses          Json     @default("[]")
-  columns             Json     @default("[]")
-  spellList           String?
-  createdAt           DateTime @default(now())
-  updatedAt           DateTime @updatedAt
-  sourceId            String?
-  sourceHash          String?
-  slug                String?
-  campaign            Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
-
-  @@index([campaignId, name])
-  @@index([campaignId, sourceId])
-  @@map("classes")
-}
-
 model Feat {
   id           String   @id @default(cuid())
   campaignId   String
@@ -1947,35 +1918,6 @@ model RaceBase {
   @@index([sourceCampaignId, validFrom, validTo])
   @@index([sourceCampaignId, slug])
   @@map("races_base")
-}
-
-model GameClassBase {
-  id                  String
-  name                String
-  icon                String?
-  color               String?
-  hitDie              Int      @default(8)
-  savingThrows        Json     @default("[]")
-  proficiencies       Json     @default("{}")
-  skillChoices        Json     @default("{}")
-  caster              String   @default("none")
-  spellcastingAbility String?
-  features            Json     @default("[]")
-  subclassLevel       Int?
-  subclasses          Json     @default("[]")
-  columns             Json     @default("[]")
-  spellList           String?
-  createdAt           DateTime @default(now())
-  updatedAt           DateTime
-  slug                String?
-  sourceCampaignId    String
-  validFrom           Int
-  validTo             Int?
-
-  @@id([id, validFrom])
-  @@index([sourceCampaignId, validFrom, validTo])
-  @@index([sourceCampaignId, slug])
-  @@map("classes_base")
 }
 
 model FeatBase {

@@ -39,6 +39,13 @@ export const D20_META = {
     contentKinds: ['classes', 'backgrounds'],
     contentTables: [
         {
+            key: 'classes',
+            model: 'GameClass',
+            delegate: 'gameClass',
+            kind: 'classes',
+            order: 2,
+        },
+        {
             key: 'backgrounds',
             model: 'Background',
             delegate: 'background',

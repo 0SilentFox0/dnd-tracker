@@ -10,7 +10,6 @@ import {
 export const CORE_TABLE_ORDER = {
     spellGroups: 0,
     races: 1,
-    classes: 2,
     feats: 3,
     units: 6,
     spells: 7,

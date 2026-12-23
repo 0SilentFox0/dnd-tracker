@@ -21,7 +21,6 @@ const DELETE_DEPENDENCIES = {
     battles: { select: { id: true }, orderBy: { id: 'asc' } },
     characters: { select: { id: true }, orderBy: { id: 'asc' } },
     races: { select: { id: true }, orderBy: { id: 'asc' } },
-    classes: { select: { id: true }, orderBy: { id: 'asc' } },
     feats: { select: { id: true }, orderBy: { id: 'asc' } },
     scenarioPages: { select: { id: true }, orderBy: { id: 'asc' } },
     spellGroups: { select: { id: true }, orderBy: { id: 'asc' } },

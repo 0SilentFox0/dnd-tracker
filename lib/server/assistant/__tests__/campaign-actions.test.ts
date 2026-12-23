@@ -13,6 +13,7 @@ import {
 import { emptyBundle } from '@/lib/server/templates/bundle';
 import { clearBundleCache } from '@/lib/server/templates/bundle-cache';
 import { requestDigest } from '@/lib/utils/battle/store/stable-json';
+import { MODULE_CONTENT_TABLES } from '@/lib/utils/rules/systems/content-tables';
 import type { TranslationsV2 } from '@/lib/utils/templates/i18n/keys';
 
 const h = vi.hoisted(() => ({
@@ -33,6 +34,7 @@ const h = vi.hoisted(() => ({
             'background',
             'artifactSet',
             'career',
+            'gameClass',
             'mainSkill',
             'skill',
         ].map((delegate) => [delegate, { findMany: vi.fn(async () => []) }])
@@ -208,6 +210,16 @@ describe('campaign action guards', () => {
 
         expect(Object.keys(select)).toContain('spells');
         expect(fields).toEqual(expect.arrayContaining(Object.keys(select)));
+    });
+    it('delete reads a module table by itself, not also as a campaign relation', async () => {
+        const { dependencies } = await campaignState(actor, 'delete', {});
+
+        const { select } = h.campaign.findUnique.mock.lastCall?.[0] ?? {};
+
+        for (const { key } of MODULE_CONTENT_TABLES) {
+            expect(dependencies).toHaveProperty(key);
+            expect(select).not.toHaveProperty(key);
+        }
     });
     it('a new row in a module table makes a prepared delete stale', async () => {
         const before = await campaignState(actor, 'delete', {});
