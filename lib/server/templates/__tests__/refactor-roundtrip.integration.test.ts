@@ -34,6 +34,9 @@ import { applySourceChanges } from '@/lib/server/templates/sync/apply';
 import { classify } from '@/lib/server/templates/sync/classify';
 import { loadSyncContext } from '@/lib/server/templates/sync/context';
 
+// 30 measured iterations on 500 rows take close to 30 s on a slow machine
+vi.setConfig({ testTimeout: 120_000 });
+
 const marker = `refactor-roundtrip-${randomUUID()}`;
 
 const owned = new Set<string>();

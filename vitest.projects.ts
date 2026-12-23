@@ -63,7 +63,7 @@ export const TEST_EXCLUDE = [
     '**/dist/**',
     '**/.next/**',
     '.claude/**',
-    // need .env.local credentials: pnpm test:integration
+    // need a local database: pnpm test:integration, the `integration` job in CI
     '**/*.integration.test.ts',
 ];
 

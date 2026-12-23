@@ -31,6 +31,42 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec vitest run --project unit --project dom --project isolated --shard=${{ matrix.shard }}/4
 
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        # the tests accept only a local database on this port
+        ports:
+          - 54322:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:54322/postgres
+      DIRECT_URL: postgresql://postgres:postgres@localhost:54322/postgres
+      # public host of the pack icons, so they count as already stored; there is no key, nothing is called
+      NEXT_PUBLIC_SUPABASE_URL: https://mpvcaxsukbwzgrbvzmjj.supabase.co
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm migrate:deploy
+      # the compendium import tests match their rows against the SRD template
+      - run: |
+          psql "$DATABASE_URL" -c "insert into users (id, email, \"displayName\") values ('ci', 'ci@example.invalid', 'CI')"
+          pnpm exec tsx --tsconfig tsconfig.scripts.json scripts/templates/cli.ts import srd-5.2 --publish --allow-untranslated --owner ci
+      - run: pnpm test:integration
+
   ratchets:
     runs-on: ubuntu-latest
     timeout-minutes: 15

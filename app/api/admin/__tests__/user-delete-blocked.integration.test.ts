@@ -6,6 +6,11 @@ vi.mock('@/lib/utils/api/require-platform-admin', () => ({
     requirePlatformAdmin: vi.fn().mockResolvedValue({ userId: 'dbl-admin' }),
 }));
 
+// the refusal comes before any Auth call; without a configured client the route answers 503
+vi.mock('@/lib/supabase/admin', () => ({
+    createAdminClient: () => ({ auth: { admin: {} } }),
+}));
+
 import { DELETE } from '@/app/api/admin/users/[id]/route';
 import {
     isLocalDevDatabaseEnv,
