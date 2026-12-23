@@ -3,6 +3,8 @@
 import { type ReactNode, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { AlignmentIcon } from './AlignmentIcon';
+
 import { OptionButton } from '@/components/hud/OptionButton';
 import { ALIGNMENTS } from '@/lib/constants/alignment';
 import { useRovingIndex } from '@/lib/hooks/common';
@@ -85,8 +87,17 @@ export function AlignmentGrid({
                                 text={{
                                     title: (
                                         <>
-                                            <span aria-hidden className="block">
-                                                {t(`${key}.short`)}
+                                            <span
+                                                aria-hidden
+                                                className="flex items-center justify-center gap-1.5"
+                                            >
+                                                <AlignmentIcon
+                                                    alignment={key}
+                                                    className="alignment-icon size-4 shrink-0 text-hud-accent-fg"
+                                                />
+                                                <span className="alignment-short">
+                                                    {t(`${key}.short`)}
+                                                </span>
                                             </span>
                                             <span className="block text-xs font-normal leading-tight text-[var(--hud-muted)]">
                                                 {t(`${key}.name`)}

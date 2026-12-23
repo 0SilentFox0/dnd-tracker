@@ -21,8 +21,7 @@ export function useReviewCharacter(campaignId: string, characterId: string) {
     });
 
     return {
-        approve: async () =>
-            void (await mutation.mutateAsync({ action: 'approve' })),
+        approve: () => mutation.mutateAsync({ action: 'approve' }),
         returnWithNote: async (note: string) =>
             void (await mutation.mutateAsync({ action: 'return', note })),
         isPending: mutation.isPending,

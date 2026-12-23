@@ -1,10 +1,30 @@
 import { backgroundFields } from '@/lib/utils/backgrounds/selection';
 import {
+    isChoiceOpen,
+    resolveChoiceCount,
+} from '@/lib/utils/characters/choices/count';
+import {
+    type ChoiceOwnerVisit,
     type ChoiceRefs,
     forEachChoiceOwner,
 } from '@/lib/utils/characters/choices/walk';
 import type { Choice, ChoicePick, ChoicesState, Picks } from '@/types/choices';
 import type { CharacterClassEntry } from '@/types/classes';
+
+type LevelOf = Pick<ChoiceOwnerVisit, 'choiceOwner' | 'level' | 'columns'>;
+
+/** What the level leaves of a list: nothing for a choice it has not opened yet, no more than the count for the rest */
+const reachable = (
+    choice: Choice,
+    list: ChoicePick[],
+    { choiceOwner, level, columns }: LevelOf
+): ChoicePick[] => {
+    if (choice.atCreation) return list;
+
+    return isChoiceOpen(choice, level, choiceOwner)
+        ? list.slice(0, resolveChoiceCount(choice, level, columns))
+        : [];
+};
 
 function known(choice: Choice, pick: ChoicePick, refs: ChoiceRefs): boolean {
     if (choice.kind === 'option')
@@ -26,7 +46,8 @@ function prune(
     picks: Picks,
     refs: ChoiceRefs,
     count: { n: number },
-    nested: boolean
+    nested: boolean,
+    at?: LevelOf
 ): Picks {
     const byId = new Map(defs.map((c) => [c.id, c]));
 
@@ -40,7 +61,7 @@ function prune(
                 return [];
             }
 
-            const kept = list.flatMap((p) => {
+            const valid = list.flatMap((p) => {
                 if (!known(choice, p, refs)) {
                     count.n += 1;
 
@@ -61,21 +82,32 @@ function prune(
                                   p.picks,
                                   refs,
                                   count,
-                                  false
+                                  false,
+                                  at && {
+                                      ...at,
+                                      choiceOwner: 'feat',
+                                      columns: [],
+                                  }
                               ),
                           }
                         : p,
                 ];
             });
 
+            const kept = at ? reachable(choice, valid, at) : valid;
+
+            count.n += valid.length - kept.length;
+
             return kept.length > 0 ? [[id, kept]] : [];
         })
     );
 }
 
+/** `hero` also drops what its level does not allow: without it a saved hero keeps every known pick */
 export function prunePicks(
     state: ChoicesState,
-    refs: ChoiceRefs
+    refs: ChoiceRefs,
+    hero?: { level: number }
 ): { state: ChoicesState; dropped: number } {
     const count = { n: 0 };
 
@@ -84,7 +116,7 @@ export function prunePicks(
     forEachChoiceOwner(
         state,
         refs,
-        ({ owner, defs, picks }) => {
+        ({ owner, defs, picks, choiceOwner, level, columns }) => {
             const key =
                 owner.kind === 'class'
                     ? owner.entry
@@ -99,11 +131,12 @@ export function prunePicks(
                     picks,
                     refs,
                     count,
-                    owner.kind !== 'feat' && owner.kind !== 'backgroundFeat'
+                    owner.kind !== 'feat' && owner.kind !== 'backgroundFeat',
+                    hero && { choiceOwner, level, columns }
                 )
             );
         },
-        { level: 0, classMode: true }
+        { level: hero?.level ?? 0, classMode: true }
     );
 
     const prunedOrDropAll = (key: unknown, picks: Picks) =>
@@ -169,7 +202,8 @@ interface FormWithChoices {
 
 export function pruneFormChoices<T extends FormWithChoices>(
     data: T,
-    refs: ChoiceRefs
+    refs: ChoiceRefs,
+    hero?: { level: number }
 ): T {
     const classes = data.basicInfo.classes ?? [];
 
@@ -182,7 +216,8 @@ export function pruneFormChoices<T extends FormWithChoices>(
             feats: data.choices?.feats ?? [],
             classes,
         },
-        refs
+        refs,
+        hero
     );
 
     return {

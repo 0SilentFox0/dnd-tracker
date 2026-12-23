@@ -42,6 +42,7 @@ export const CAMPAIGN_NAMESPACES = [
     'terrain',
     'worldLocation',
     'richPage',
+    'characterQuiz',
     'compendium',
     'contentImport',
     'gameTerms',

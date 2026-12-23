@@ -272,6 +272,8 @@ describe('isImageSrc', () => {
         'https://ev\u0000il.example/x.png',
         'javascript:alert(1)',
         'elf.png',
+        'https://',
+        'http://[',
         '',
     ])('refuses %j', (src) => {
         expect(isImageSrc(src)).toBe(false);

@@ -157,6 +157,13 @@ export function usePlayerDraftForm({
 
     const ai = useDraftAi({ campaignId, values, setValues, start });
 
+    const { choices, classId } = values;
+
+    const choicesData = useMemo(
+        () => draftChoicesState(choices, classBased ? classId : undefined),
+        [choices, classBased, classId]
+    );
+
     const submit = usePlayerDraftSubmit({
         campaignId,
         characterId,
@@ -180,10 +187,7 @@ export function usePlayerDraftForm({
             rollLocked: abilityMethod.rollLocked,
         },
         choices: {
-            data: draftChoicesState(
-                values.choices,
-                classBased ? values.classId : undefined
-            ),
+            data: choicesData,
             set: (next: ChoicesState) => {
                 submit.clearIssues();
                 setValues((prev) => ({
@@ -199,6 +203,7 @@ export function usePlayerDraftForm({
             run: submit.run,
             choiceIssues: submit.choiceIssues,
             isPending: submit.isPending,
+            isSuccess: submit.isSuccess,
             error: submit.error,
         },
         scoreStatus: abilityMethod.status,

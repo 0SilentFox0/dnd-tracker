@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server';
 
+import { prisma } from '@/lib/db';
 import { readArtifactsList } from '@/lib/server/artifacts/read-artifacts-list';
 import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
+import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
 import { handleApiError } from '@/lib/utils/api/error-handler';
 
 /** The DM artifacts page reuses it for the first HTML (`accessChecked` skips the repeated access query). */

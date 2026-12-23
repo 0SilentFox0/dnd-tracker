@@ -11,9 +11,10 @@ export function spellListRef({
     id,
     name,
     level,
+    icon,
     lists,
     spellGroup,
-}: Pick<Spell, 'id' | 'name' | 'level' | 'spellGroup'> & {
+}: Pick<Spell, 'id' | 'name' | 'level' | 'icon' | 'spellGroup'> & {
     lists?: unknown;
 }): SpellListRef {
     return {
@@ -21,6 +22,7 @@ export function spellListRef({
         name,
         level,
         lists: readSpellLists(lists),
+        icon,
         ...(spellGroup && {
             spellGroup: { name: spellGroup.name, icon: spellGroup.icon },
         }),

@@ -39,6 +39,7 @@ vi.mock('@/systems/skilltrees/ui/progression/ProgressionPanel', () => ({
 }));
 vi.mock('@/lib/hooks/campaigns', async (orig) => ({
     ...(await orig<object>()),
+    useCampaignSystemSelection: () => undefined,
     useCampaignRules: () => ({ data: current.rules }),
 }));
 

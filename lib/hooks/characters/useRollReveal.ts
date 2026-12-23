@@ -72,6 +72,7 @@ export function useRollReveal<K extends string>() {
                 setDisplay((prev) => ({ ...prev, ...next }));
             };
 
+            setDisplay({});
             setSettled(new Set<K>());
             setRolling(true);
             spin();

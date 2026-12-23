@@ -21,7 +21,7 @@ import { systemUiOf } from '@/components/systems';
 import { SystemGate } from '@/components/systems/SystemGate';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useCharacterSheet } from '@/lib/hooks/characters';
-import { campaignSystemOf } from '@/lib/hooks/systems';
+import { useCampaignSystemOf } from '@/lib/hooks/systems';
 import { cn } from '@/lib/utils';
 
 const ProfileEditor = dynamic(
@@ -57,7 +57,7 @@ function CharacterProfileView({
 
     const query = useCharacterSheet(campaignId, characterId);
 
-    const { data: rules } = useCampaignRules(campaignId);
+    const systemOf = useCampaignSystemOf(campaignId);
 
     const { tab, setTab } = useSheetTab(initialTab);
 
@@ -68,8 +68,7 @@ function CharacterProfileView({
     return (
         <QueryState query={query}>
             {(sheet) => {
-                const { def: system, system: current } = campaignSystemOf(
-                    rules,
+                const { def: system, system: current } = systemOf(
                     sheet.system
                 );
 

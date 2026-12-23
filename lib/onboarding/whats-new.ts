@@ -13,6 +13,7 @@ const CORE_WHATS_NEW: WhatsNewEntry[] = [
         audience: 'dm',
         href: '/help/dm-quickstart',
     },
+    { id: '2026-12-23-character-quiz', date: '2026-12-23', audience: 'all' },
     {
         id: '2026-12-23-scenario-desk',
         date: '2026-12-23',

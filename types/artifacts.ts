@@ -25,6 +25,12 @@ export interface ArtifactListItem {
     modifiers?: ArtifactModifierRecord[];
 }
 
+export interface ArtifactRef {
+    slug: string | null;
+    name: string;
+    icon: string | null;
+}
+
 export interface ArtifactCardData {
     id: string;
     name: string;

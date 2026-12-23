@@ -24,16 +24,26 @@ export function AbilityScoresGrid({
     const t = useTranslations('gameTerms.abilities');
 
     return (
-        <div className="grid w-full grid-cols-3 items-end gap-2 sm:grid-cols-6">
+        <div
+            data-slot="ability-grid"
+            className="grid w-full grid-cols-3 items-end gap-2 sm:grid-cols-6"
+        >
             {ABILITY_KEYS.map((key) => {
                 const value = data[key] ?? DEFAULT_SCORE;
 
                 return (
-                    <div key={key} className="w-full min-w-0">
+                    <div
+                        key={key}
+                        data-slot="ability-card"
+                        className="w-full min-w-0"
+                    >
                         <Label htmlFor={key} className="text-xs leading-tight">
                             {t(`${key}.label`)}
                             {showModifier && (
-                                <span className="text-muted-foreground">
+                                <span
+                                    data-slot="ability-mod"
+                                    className="text-muted-foreground"
+                                >
                                     {' '}
                                     ({signed(getAbilityModifier(value))})
                                 </span>

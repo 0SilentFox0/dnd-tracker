@@ -208,9 +208,6 @@
     "spell": "The player picks spells by the rules below."
   },
   "kit": {
-    "title": "Starting equipment",
-    "optional": "Optional: you can skip it",
-    "none": "No package",
     "skipped": "Not found in this campaign, not granted: {names}",
     "hint": "Pick a starting equipment package; weapons, armor and shields go to the inventory with the gold. The rest is a description only.",
     "openSpells": "Spells are not chosen yet: {count} left. You can pick them later in the Choices tab."

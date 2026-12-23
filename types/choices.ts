@@ -114,6 +114,7 @@ export interface SpellRef {
     name: string;
     level: number;
     lists: string[];
+    icon?: string | null;
 }
 
 export interface ChoiceRace {

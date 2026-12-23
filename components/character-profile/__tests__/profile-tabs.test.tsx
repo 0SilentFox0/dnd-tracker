@@ -33,6 +33,7 @@ vi.mock('@/lib/hooks/characters', async (orig) => ({
     useStashAction: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 vi.mock('@/lib/hooks/campaigns', () => ({
+    useCampaignSystemSelection: () => undefined,
     useGameClock: () => ({ data: { gameMinutes: 0 } }),
     useCampaignRules: () => ({
         data: {

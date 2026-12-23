@@ -1,27 +1,21 @@
 'use client';
 
-import { Fragment, useEffect, useEffectEvent, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { ChoicePicker, type PickerContext } from '../picker/ChoicePicker';
-import { CustomBackgroundDialog } from '../picker/CustomBackgroundDialog';
 import {
     classPickerContext,
     issueFor,
     pickerBase,
 } from '../picker/picker-context';
+import { BackgroundField } from './BackgroundField';
 
 import { HudButton } from '@/components/hud';
-import { HUD_SELECT_TRIGGER_CLASS, HudSection } from '@/components/hud/form';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { SelectField } from '@/components/ui/select-field';
+import { HudSection } from '@/components/hud/form';
 import type { ChoiceRefsView } from '@/lib/hooks/characters';
 import { useTranslator } from '@/lib/i18n/use-translator';
-import { mergeBackground } from '@/lib/utils/backgrounds/selection';
 import { classChoiceDefs } from '@/lib/utils/characters/choices/class-choices';
 import { isChoiceOpen } from '@/lib/utils/characters/choices/count';
-import type { BackgroundData } from '@/types/backgrounds';
 import type {
     Choice,
     ChoiceHero,
@@ -35,42 +29,18 @@ interface ChoicesEditorProps {
     state: { data: ChoicesState; set: (next: ChoicesState) => void };
     refs: ChoiceRefsView;
     hero: ChoiceHero;
-    issues?: ChoiceIssue[];
-    saved?: ChoicesState;
+    check?: { issues?: ChoiceIssue[]; saved?: ChoicesState };
     only?: { classId: string; level: number; multiclass?: boolean };
-    creation?: boolean | { createBackground?: { campaignId: string } };
 }
 
 export function ChoicesEditor({
     state: { data, set },
     refs,
     hero,
-    issues,
-    saved,
+    check: { issues, saved } = {},
     only,
-    creation = false,
 }: ChoicesEditorProps) {
-    const createBackground =
-        typeof creation === 'object' ? creation.createBackground : undefined;
-
     const t = useTranslations('choices');
-
-    const [creatingBackground, setCreatingBackground] = useState(false);
-
-    // Radix's native select emits onValueChange('') for a value whose option is not rendered yet, so the option goes in one commit and the selection in the next
-    const [created, setCreated] = useState<BackgroundData | null>(null);
-
-    const selectCreated = useEffectEvent((b: BackgroundData) =>
-        set({ ...data, ...mergeBackground(data, { backgroundId: b.id }) })
-    );
-
-    useEffect(() => {
-        if (created) selectCreated(created);
-    }, [created]);
-
-    const backgroundsById = created
-        ? { [created.id]: created, ...refs.backgroundsById }
-        : refs.backgroundsById;
 
     const tg = useTranslator('gameTerms');
 
@@ -102,7 +72,7 @@ export function ChoicesEditor({
     const raceDefs = refs.race?.choices ?? [];
 
     const background = data.backgroundId
-        ? backgroundsById?.[data.backgroundId]
+        ? refs.backgroundsById?.[data.backgroundId]
         : null;
 
     const backgroundFeat = background?.originFeatId
@@ -113,148 +83,125 @@ export function ChoicesEditor({
 
     const origin = data.feats.find((f) => f.source === 'origin');
 
+    const racePickers = pickers(
+        raceDefs,
+        data.raceChoices,
+        { ...base, level: hero.level, maxSlotLevel: 0 },
+        'raceChoices',
+        (raceChoices) => set({ ...data, raceChoices }),
+        (c) => isChoiceOpen(c, hero.level, 'race')
+    );
+
+    const bgCtx = { ...base, level: hero.level, maxSlotLevel: 0 };
+
+    const bgPickers = background
+        ? pickers(
+              background.choices,
+              data.backgroundChoices ?? {},
+              bgCtx,
+              'backgroundChoices',
+              (backgroundChoices) => set({ ...data, backgroundChoices }),
+              (c) => isChoiceOpen(c, hero.level, 'background')
+          )
+        : [];
+
+    const featPickers = backgroundFeat
+        ? pickers(
+              backgroundFeat.choices,
+              data.backgroundFeatPicks ?? {},
+              bgCtx,
+              'backgroundFeatPicks',
+              (backgroundFeatPicks) => set({ ...data, backgroundFeatPicks }),
+              () => true
+          )
+        : [];
+
+    const featHeading = backgroundFeat && (
+        <p className="hud-sc">
+            {t('editor.backgroundFeat', { name: backgroundFeat.name })}
+        </p>
+    );
+
+    const backgroundSelect = (
+        <BackgroundField
+            state={{ data, set }}
+            backgrounds={Object.values(refs.backgroundsById ?? {})}
+        />
+    );
+
+    const backgroundDetails = background && (
+        <>
+            {background.description && (
+                <p className="text-sm whitespace-pre-line">
+                    {background.description}
+                </p>
+            )}
+            <p>
+                {background.skillProficiencies
+                    .map((s) => tg(`dndSkills.${s}`))
+                    .join(', ')}
+            </p>
+            <p>{background.toolProficiencies.join(', ')}</p>
+            {background.equipmentText && (
+                <p className="text-sm whitespace-pre-line">
+                    {background.equipmentText}
+                </p>
+            )}
+            {origin && (
+                <div role="alert" className="text-sm text-hud-danger">
+                    {t('editor.originFirst')}
+                    <HudButton
+                        type="button"
+                        className="ml-2 underline"
+                        onClick={() =>
+                            set({
+                                ...data,
+                                feats: data.feats.filter(
+                                    (f) => f.source !== 'origin'
+                                ),
+                            })
+                        }
+                    >
+                        {t('editor.replaceOrigin')}
+                    </HudButton>
+                </div>
+            )}
+        </>
+    );
+
+    const backgroundIssue = issueFor(issues, 'backgroundId') && (
+        <p role="alert">{issueFor(issues, 'backgroundId')}</p>
+    );
+
     return (
         <div className="ds-sections">
-            {!only && hero.classMode && (
-                <HudSection title={t('editor.background')}>
-                    <Label variant="plain" className="block space-y-2">
-                        {t('editor.background')}
-                        <SelectField
-                            aria-label={t('editor.background')}
-                            triggerClassName={`${HUD_SELECT_TRIGGER_CLASS} w-full`}
-                            value={data.backgroundId ?? ''}
-                            onValueChange={(backgroundId) =>
-                                set({
-                                    ...data,
-                                    ...mergeBackground(data, {
-                                        backgroundId: backgroundId || null,
-                                    }),
-                                })
-                            }
-                            allowNone
-                            noneLabel={t('editor.noBackground')}
-                            options={Object.values(backgroundsById ?? {}).map(
-                                (b) => ({ value: b.id, label: b.name })
-                            )}
-                        />
-                    </Label>
-                    <p className="text-xs text-hud-muted">
-                        {t('editor.backgroundHint')}
-                    </p>
-                    {createBackground && (
-                        <>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                onClick={() => setCreatingBackground(true)}
-                            >
-                                {t('wizard.background.custom.button')}
-                            </Button>
-                            <CustomBackgroundDialog
-                                open={creatingBackground}
-                                onOpenChange={setCreatingBackground}
-                                campaignId={createBackground.campaignId}
-                                onCreated={setCreated}
-                            />
-                        </>
-                    )}
-                    {background && (
-                        <div className="space-y-3">
-                            {background.description && (
-                                <p className="text-sm whitespace-pre-line">
-                                    {background.description}
-                                </p>
-                            )}
-                            <p>
-                                {background.skillProficiencies
-                                    .map((s) => tg(`dndSkills.${s}`))
-                                    .join(', ')}
-                            </p>
-                            <p>{background.toolProficiencies.join(', ')}</p>
-                            {background.equipmentText && (
-                                <p className="text-sm whitespace-pre-line">
-                                    {background.equipmentText}
-                                </p>
-                            )}
-                            {origin && (
-                                <div
-                                    role="alert"
-                                    className="text-sm text-hud-danger"
-                                >
-                                    {t('editor.originFirst')}
-                                    <HudButton
-                                        type="button"
-                                        className="ml-2 underline"
-                                        onClick={() =>
-                                            set({
-                                                ...data,
-                                                feats: data.feats.filter(
-                                                    (f) => f.source !== 'origin'
-                                                ),
-                                            })
-                                        }
-                                    >
-                                        {t('editor.replaceOrigin')}
-                                    </HudButton>
-                                </div>
-                            )}
-                            {pickers(
-                                background.choices,
-                                data.backgroundChoices ?? {},
-                                { ...base, level: hero.level, maxSlotLevel: 0 },
-                                'backgroundChoices',
-                                (backgroundChoices) =>
-                                    set({ ...data, backgroundChoices }),
-                                (c) => isChoiceOpen(c, hero.level, 'background')
-                            )}
-                            {backgroundFeat && (
-                                <div className="space-y-3">
-                                    <p className="hud-sc">
-                                        {t('editor.backgroundFeat', {
-                                            name: backgroundFeat.name,
-                                        })}
-                                    </p>
-                                    {pickers(
-                                        backgroundFeat.choices,
-                                        data.backgroundFeatPicks ?? {},
-                                        {
-                                            ...base,
-                                            level: hero.level,
-                                            maxSlotLevel: 0,
-                                        },
-                                        'backgroundFeatPicks',
-                                        (backgroundFeatPicks) =>
-                                            set({
-                                                ...data,
-                                                backgroundFeatPicks,
-                                            }),
-                                        () => true
-                                    )}
-                                </div>
-                            )}
-                        </div>
-                    )}
-                    {issueFor(issues, 'backgroundId') && (
-                        <p role="alert">{issueFor(issues, 'backgroundId')}</p>
-                    )}
-                </HudSection>
-            )}
-            {!only && raceDefs.length > 0 && (
-                <HudSection
-                    title={t('editor.race', { name: refs.race?.name ?? '' })}
-                >
-                    <div className="space-y-4">
-                        {pickers(
-                            raceDefs,
-                            data.raceChoices,
-                            { ...base, level: hero.level, maxSlotLevel: 0 },
-                            'raceChoices',
-                            (raceChoices) => set({ ...data, raceChoices }),
-                            (c) => isChoiceOpen(c, hero.level, 'race')
+            {!only &&
+                hero.classMode && (
+                    <HudSection title={t('editor.background')}>
+                        {backgroundSelect}
+                        {background && (
+                            <div className="space-y-3">
+                                {backgroundDetails}
+                                {bgPickers}
+                                {backgroundFeat && (
+                                    <div className="space-y-3">
+                                        {featHeading}
+                                        {featPickers}
+                                    </div>
+                                )}
+                            </div>
                         )}
-                    </div>
-                </HudSection>
-            )}
+                        {backgroundIssue}
+                    </HudSection>
+                )}
+            {!only &&
+                raceDefs.length > 0 && (
+                    <HudSection
+                        title={t('editor.race', { name: refs.race?.name ?? '' })}
+                    >
+                        <div className="space-y-4">{racePickers}</div>
+                    </HudSection>
+                )}
 
             {!only &&
                 !background &&
@@ -357,66 +304,15 @@ export function ChoicesEditor({
                             filter
                         );
 
-                        const kitChoice =
-                            !!creation && !only && data.classes[0] === entry
-                                ? defs.find((c) => c.atCreation)
-                                : undefined;
-
                         return (
-                            <Fragment key={entry.classId}>
-                                {kitChoice && (
-                                    <HudSection title={t('kit.title')}>
-                                        <div className="space-y-3">
-                                            <p className="text-xs text-hud-muted">
-                                                {t('kit.optional')}
-                                            </p>
-                                            <ChoicePicker
-                                                choice={kitChoice}
-                                                value={
-                                                    entry.choices?.[
-                                                        kitChoice.id
-                                                    ] ?? []
-                                                }
-                                                onChange={(picked) =>
-                                                    setPicks({
-                                                        ...entry.choices,
-                                                        [kitChoice.id]: picked,
-                                                    })
-                                                }
-                                                ctx={ctx}
-                                                error={issueFor(
-                                                    issues,
-                                                    `classes.${entry.classId}.${kitChoice.id}`
-                                                )}
-                                            />
-                                            <HudButton
-                                                type="button"
-                                                className="underline"
-                                                disabled={
-                                                    !entry.choices?.[
-                                                        kitChoice.id
-                                                    ]?.length
-                                                }
-                                                onClick={() =>
-                                                    setPicks({
-                                                        ...entry.choices,
-                                                        [kitChoice.id]: [],
-                                                    })
-                                                }
-                                            >
-                                                {t('kit.none')}
-                                            </HudButton>
-                                        </div>
-                                    </HudSection>
-                                )}
-                                {list.length > 0 && (
-                                    <HudSection
-                                        title={`${cls.name} ${entry.level}`}
-                                    >
-                                        <div className="space-y-4">{list}</div>
-                                    </HudSection>
-                                )}
-                            </Fragment>
+                            list.length > 0 && (
+                                <HudSection
+                                    key={entry.classId}
+                                    title={`${cls.name} ${entry.level}`}
+                                >
+                                    <div className="space-y-4">{list}</div>
+                                </HudSection>
+                            )
                         );
                     })}
         </div>

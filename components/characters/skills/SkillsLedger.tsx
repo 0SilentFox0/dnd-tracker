@@ -3,31 +3,26 @@ import { useTranslations } from 'next-intl';
 import { SkillLevelControl } from './SkillLevelControl';
 
 import { HudSection } from '@/components/hud/form';
-import type { SkillBudgetRow } from '@/lib/utils/characters/skills/ledger';
 import type { SkillLedgerView } from '@/lib/utils/characters/skills/view';
+import { signed } from '@/lib/utils/common/format';
 
 interface SkillsLedgerProps {
     view: SkillLedgerView;
     onCycle?: (skill: string) => void;
-    hideBudget?: readonly SkillBudgetRow['source'][];
 }
 
-const signed = (n: number) => (n >= 0 ? `+${n}` : `${n}`);
-
-export function SkillsLedger({ view, onCycle, hideBudget = [] }: SkillsLedgerProps) {
+export function SkillsLedger({ view, onCycle }: SkillsLedgerProps) {
     const t = useTranslations('characters.skills');
 
     const tg = useTranslations('gameTerms');
 
     const ts = useTranslations('characters.form.sections');
 
-    const budget = view.budget.filter((b) => !hideBudget.includes(b.source));
-
     return (
         <HudSection panel title={ts('skills')}>
-            {budget.length > 0 && (
+            {view.budget.length > 0 && (
                 <ul className="mb-3 flex flex-wrap gap-x-4 text-xs text-muted-foreground">
-                    {budget.map((b) => (
+                    {view.budget.map((b) => (
                         <li key={b.source}>
                             {t(`budget.${b.source}`, {
                                 picked: b.picked,
@@ -38,7 +33,7 @@ export function SkillsLedger({ view, onCycle, hideBudget = [] }: SkillsLedgerPro
                 </ul>
             )}
 
-            <ul className="grid [grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-x-8">
+            <ul className="grid [grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-x-6">
                 {view.rows.map((row) => (
                     <li
                         key={row.skill}

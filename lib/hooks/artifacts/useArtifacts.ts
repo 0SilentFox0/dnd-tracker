@@ -9,11 +9,13 @@ import {
     type CreateArtifactData,
     deleteAllArtifacts,
     deleteArtifact,
+    getArtifactRefs,
     getArtifacts,
     updateArtifact,
     type UpdateArtifactData,
 } from '@/lib/api/artifacts';
 import { useCrudMutation } from '@/lib/hooks/common';
+import { REFERENCE_STALE_MS } from '@/lib/providers/query-provider';
 
 export function useArtifactsList(
     campaignId: string,
@@ -22,6 +24,18 @@ export function useArtifactsList(
     return useQuery({
         queryKey: artifactKeys.list(campaignId),
         queryFn: () => getArtifacts(campaignId),
+        enabled: !!campaignId && (opts?.enabled ?? true),
+    });
+}
+
+export function useArtifactRefs(
+    campaignId: string,
+    opts?: { enabled?: boolean }
+) {
+    return useQuery({
+        queryKey: artifactKeys.refs(campaignId),
+        queryFn: () => getArtifactRefs(campaignId),
+        staleTime: REFERENCE_STALE_MS,
         enabled: !!campaignId && (opts?.enabled ?? true),
     });
 }

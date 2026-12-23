@@ -14,6 +14,8 @@ import {
     POINT_BUY_BUDGET,
     STANDARD_ARRAY,
 } from '@/lib/utils/characters/generate';
+import { getAbilityModifier } from '@/lib/utils/common/calculations';
+import { signed } from '@/lib/utils/common/format';
 
 interface RevealView {
     rolling: boolean;
@@ -78,55 +80,69 @@ export function AbilityMethodPicker({
             : scores[key];
 
     return (
-        <div className="flex flex-col gap-3">
+        <div data-slot="ability-picker" className="flex flex-col gap-3">
             <HudChipTabs
                 ariaLabel={t('method')}
                 items={methods.map((m) => ({
                     key: m.key,
-                    label: m.label,
+                    label: (
+                        <>
+                            {m.label}
+                            <span
+                                data-slot="method-hint"
+                                data-hint={t(`hint.${m.key}`)}
+                            />
+                        </>
+                    ),
                     active: method === m.key,
                     onSelect: () => setMethod(m.key),
                 }))}
             />
 
-            {method === 'pointBuy' && (
-                <p
-                    className={cn(
-                        'text-sm tabular-nums',
-                        scoreStatus.valid ? 'text-hud-muted' : 'text-[#f0b4a6]'
-                    )}
-                >
-                    {t('spent', {
-                        spent: scoreStatus.spent ?? 0,
-                        budget: POINT_BUY_BUDGET,
-                    })}
-                </p>
-            )}
-            {method === 'standard' && !scoreStatus.valid && (
-                <p className="text-sm text-[#f0b4a6]">{t('uniqueArray')}</p>
-            )}
-            {method === 'rolled' && (
-                <div className="flex flex-wrap items-center gap-3">
-                    {!rollLocked && (
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={roll}
-                        >
-                            {rolls ? t('rerolled') : t('roll')}
-                        </Button>
-                    )}
-                    {!showCells && (
-                        <span className="text-sm text-hud-muted tabular-nums">
-                            {rolledOptions.join(' · ')}
-                        </span>
-                    )}
-                </div>
-            )}
+            <div data-slot="method-status" className="empty:hidden">
+                {method === 'pointBuy' && (
+                    <p
+                        data-invalid={!scoreStatus.valid || undefined}
+                        className={cn(
+                            'text-sm tabular-nums',
+                            scoreStatus.valid ? 'text-hud-muted' : 'text-[#f0b4a6]'
+                        )}
+                    >
+                        {t('spent', {
+                            spent: scoreStatus.spent ?? 0,
+                            budget: POINT_BUY_BUDGET,
+                        })}
+                    </p>
+                )}
+                {method === 'standard' && !scoreStatus.valid && (
+                    <p data-invalid className="text-sm text-[#f0b4a6]">{t('uniqueArray')}</p>
+                )}
+                {method === 'rolled' && (
+                    <div className="flex flex-wrap items-center gap-3">
+                        {!rollLocked && (
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={roll}
+                            >
+                                {rolls ? t('rerolled') : t('roll')}
+                            </Button>
+                        )}
+                        {!showCells && (
+                            <span className="text-sm text-hud-muted tabular-nums">
+                                {rolledOptions.join(' · ')}
+                            </span>
+                        )}
+                    </div>
+                )}
+            </div>
 
             {showCells && (
-                <div className="grid grid-cols-1 gap-2 min-[400px]:grid-cols-2 sm:grid-cols-3">
+                <div
+                    data-slot="ability-grid"
+                    className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))] gap-2"
+                >
                     {ABILITY_KEYS.map((key) => {
                         const spinning =
                             reveal.rolling &&
@@ -136,6 +152,7 @@ export function AbilityMethodPicker({
                         return (
                             <div
                                 key={key}
+                                data-slot="ability-card"
                                 data-settled={reveal.settled.has(key)}
                                 data-rolling={spinning}
                                 className={CELL}
@@ -213,6 +230,16 @@ export function AbilityMethodPicker({
                                         </Button>
                                     </div>
                                 )}
+                                <span
+                                    data-slot="ability-mod"
+                                    className="text-xs text-hud-muted tabular-nums"
+                                >
+                                    {spinning
+                                        ? ''
+                                        : signed(
+                                              getAbilityModifier(scores[key])
+                                          )}
+                                </span>
                             </div>
                         );
                     })}

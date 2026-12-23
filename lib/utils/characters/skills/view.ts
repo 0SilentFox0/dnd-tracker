@@ -19,6 +19,7 @@ import type { ChoicesState } from '@/types/choices';
 export interface SkillLedgerView {
     rows: SkillRow[];
     budget: SkillBudgetRow[];
+    proficiency: number;
 }
 
 export interface SkillLedgerViewInput {
@@ -93,5 +94,6 @@ export function skillLedgerView(i: SkillLedgerViewInput): SkillLedgerView {
             racePicked: picks.race,
             raceAllowed: picks.raceAllowed,
         }),
+        proficiency,
     };
 }

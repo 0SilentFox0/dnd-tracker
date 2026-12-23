@@ -21,6 +21,7 @@ const view: SkillLedgerView = {
         },
     ],
     budget: [{ source: 'class', picked: 1, allowed: 2 }],
+    proficiency: 2,
 };
 
 describe('SkillsLedger', () => {
@@ -46,7 +47,7 @@ describe('SkillsLedger', () => {
             sources: [],
         }));
 
-        render(<SkillsLedger view={{ rows, budget: [] }} />);
+        render(<SkillsLedger view={{ rows, budget: [], proficiency: 2 }} />);
 
         expect(rows).toHaveLength(18);
 
@@ -54,13 +55,6 @@ describe('SkillsLedger', () => {
             expect(
                 screen.getByText(`gameTerms.dndSkills.${skill}`)
             ).toBeTruthy();
-    });
-
-    it('hides the budget rows of the listed sources', () => {
-        render(<SkillsLedger view={view} hideBudget={['class']} />);
-
-        expect(screen.queryByText(/characters.skills.budget.class/)).toBeNull();
-        expect(screen.getByText('gameTerms.dndSkills.perception')).toBeTruthy();
     });
 
     it('is read-only without onCycle', () => {

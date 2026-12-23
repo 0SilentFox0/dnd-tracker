@@ -12,6 +12,7 @@ import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 enableRealIntl();
 vi.mock('@/lib/hooks/campaigns', async (orig) => ({
     ...(await orig<object>()),
+    useCampaignSystemSelection: () => undefined,
     useCampaignRules: () => ({ data: undefined }),
 }));
 vi.mock('@/lib/hooks/characters', async (orig) => ({

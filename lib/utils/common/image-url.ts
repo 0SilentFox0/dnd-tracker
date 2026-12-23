@@ -178,12 +178,14 @@ export function isHttpsUrl(src: string): boolean {
 // a browser drops tabs and line breaks and reads `\` as `/`, so such an address opens another host than it shows
 const MISLEADING_CHARS = /[\p{Cc}\\]/u;
 
-/** What an <img> may load: an http(s) link, a site path, an inline image or a local blob. */
+/** What an <img> may load: a complete http(s) link (not one still being typed), a site path, an inline image or a local blob. */
 export function isImageSrc(src: string): boolean {
     const value = src.trim();
 
+    const isLink = /^https?:\/\//i.test(value) && isHttpUrl(value);
+
     return (
-        /^(https?:\/\/|\/|data:image\/|blob:)/i.test(value) &&
+        (isLink || /^(\/|data:image\/|blob:)/i.test(value)) &&
         !MISLEADING_CHARS.test(value)
     );
 }

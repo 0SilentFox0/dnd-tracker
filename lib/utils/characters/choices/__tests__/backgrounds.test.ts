@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { empty, refs, scores } from './fixtures';
 
+import { withBackground } from '@/lib/utils/backgrounds/selection';
 import { planChoices } from '@/lib/utils/characters/choices/plan';
 import type { BackgroundData } from '@/types/backgrounds';
 import type { ChoicesState } from '@/types/choices';
@@ -333,4 +334,24 @@ describe('background sheet data', () => {
 
         expect(result.background?.originFeat).toBeNull();
     });
+});
+
+describe('withBackground', () => {
+    const state: ChoicesState = {
+        ...empty,
+        feats: [
+            { id: 'f-alert', source: 'origin' },
+            { id: 'f-alert', source: 'dm' },
+        ],
+    };
+
+    it('drops the free origin feat, which the server would refuse next to a background', () => {
+        const next = withBackground(state, 'a');
+
+        expect(next.backgroundId).toBe('a');
+        expect(next.feats).toEqual([{ id: 'f-alert', source: 'dm' }]);
+    });
+
+    it('keeps the feats when the background is cleared', () =>
+        expect(withBackground(state, null).feats).toEqual(state.feats));
 });

@@ -35,10 +35,17 @@ export const proficientSkills = (raw: unknown): DndSkill[] =>
 
 const CYCLE: readonly SkillLevel[] = [0, 0.5, 1, 2];
 
-export const nextManualLevel = (current: unknown, shown = 0): SkillLevel => {
+/** Hero creation: half proficiency comes from class features, never by hand */
+export const CREATION_SKILL_LEVELS: readonly SkillLevel[] = [0, 1, 2];
+
+export const nextManualLevel = (
+    current: unknown,
+    shown = 0,
+    levels = CYCLE
+): SkillLevel => {
     const base = Math.max(skillLevelOf(current) ?? 0, shown);
 
-    return CYCLE.find((l) => l > base) ?? 0;
+    return levels.find((l) => l > base) ?? 0;
 };
 
 export const effectiveSkillLevels = (

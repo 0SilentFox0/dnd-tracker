@@ -19,6 +19,18 @@ export function backgroundFields(row: {
     };
 }
 
+/** A background brings its own origin feat, so a free one has to go: the server refuses both */
+export const withBackground = (
+    state: ChoicesState,
+    backgroundId: string | null
+): ChoicesState => ({
+    ...state,
+    ...mergeBackground(state, { backgroundId }),
+    feats: backgroundId
+        ? state.feats.filter((f) => f.source !== 'origin')
+        : state.feats,
+});
+
 export function mergeBackground(
     before: ChoicesState,
     body: ChoicesBody
