@@ -1,4 +1,12 @@
 {
+  "2026-12-23-fog-targets": {
+    "title": "An enemy in the fog cannot be a target",
+    "body": "A player can no longer aim directly at an enemy hidden by fog, whether with a weapon, an ability or a spell. Area spells still hit it, and the DM can choose everyone."
+  },
+  "2026-12-23-draft-safety": {
+    "title": "Text is not lost when saving fails",
+    "body": "If a scene or a description could not be saved, following a link asks first. Leaving drops the unsaved text; if you stay, it is still there."
+  },
   "2026-12-23-invite-code": {
     "title": "A new invite code in one click",
     "body": "The invite code on the campaign page now has a \"New code\" button: the old code and the links you have sent stop working, and current members stay. When you remove a player, the code changes by itself."
