@@ -125,6 +125,7 @@ export function applyHOTEffects(
 }
 
 const isRoundCounted = (e: ActiveEffect) =>
+    !e.permanent &&
     !!e.abilityEffects?.length &&
     e.effects.length === 0 &&
     e.abilityEffects.every(

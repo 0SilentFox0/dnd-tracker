@@ -6,6 +6,8 @@ import { auraZoneMutation } from '@/lib/server/battles/mutations/aura-zone/aura-
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import { BattleAccessError } from '@/lib/utils/battle/store';
+import { processStartOfRound } from '@/lib/utils/battle/turn/round-start';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { pendingSlot } from '@/systems/morale/__tests__/pending';
 
 const aura = resolved(
@@ -103,4 +105,80 @@ describe('aura-zone mutation', () => {
             )
         ).toThrow(expect.objectContaining({ code: 'action_used' }));
     });
+
+    it.each([['speed'], ['initiative'], ['attackBonus']] as const)(
+        'without a map a chosen zone with only %s outlives the start of a round',
+        (stat) => {
+            const statAura = resolved(
+                {
+                    trigger: { event: 'passive' },
+                    effects: [
+                        {
+                            kind: 'modifyStat',
+                            stat,
+                            flat: 2,
+                            target: 'nearbyAllies',
+                        },
+                    ],
+                },
+                { id: `aura-${stat}` }
+            );
+
+            const chosen = auraZoneMutation(
+                context({
+                    participants: [
+                        {
+                            ...hero,
+                            battleData: {
+                                ...hero.battleData,
+                                resolvedAbilities: [statAura],
+                            },
+                        },
+                        goblin,
+                    ],
+                }),
+                {
+                    participantId: 'hero',
+                    auraId: `${statAura.key}:nearbyAllies`,
+                    targetIds: ['hero'],
+                }
+            ).participants;
+
+            const timed = {
+                ...chosen[0].battleData.activeEffects[0],
+                id: 'timed',
+                permanent: undefined,
+                zone: undefined,
+            };
+
+            const [next] = processStartOfRound(
+                [
+                    {
+                        ...chosen[0],
+                        battleData: {
+                            ...chosen[0].battleData,
+                            activeEffects: [
+                                ...chosen[0].battleData.activeEffects,
+                                timed,
+                            ],
+                        },
+                    },
+                    chosen[1],
+                ],
+                2,
+                [],
+                () => 0.5,
+                null,
+                DEFAULT_RULES
+            ).updatedInitiativeOrder;
+
+            expect(
+                next.battleData.activeEffects.map((e) => e.id)
+            ).toEqual([
+                `zone:hero:${statAura.key}:nearbyAllies`,
+                // the timed bonus of one round to speed or initiative still ends here
+                ...(stat === 'attackBonus' ? ['timed'] : []),
+            ]);
+        }
+    );
 });
