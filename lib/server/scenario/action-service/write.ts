@@ -1,13 +1,13 @@
 import { refreshPageFacts } from '../index-store';
 import {
     contentWrite,
-    OWNED_WITH_CONTENT_SELECT,
     readContent,
-    readContentStrict,
+    SUMMARY_SELECT,
     toPage,
 } from '../page-store';
 import { refreshSummaryFreshness } from '../summary-store';
 import { pruneVersions, snapshotIfDue } from '../versions';
+import { assertBindingsAvailable } from './bindings';
 
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
@@ -22,87 +22,23 @@ import { markContentDirty } from '@/lib/server/content/write-context';
 import type { Actor } from '@/lib/utils/api/actor';
 import type { ScenarioContent } from '@/types/scenario';
 
-async function validateBindings(actor: Actor, content: ScenarioContent) {
-    for (const section of content.sections) {
-        if (section.reveal?.mode === 'afterSection') {
-            const page = await prisma.scenarioPage.findFirst({
-                where: {
-                    campaignId: actor.campaignId,
-                    id: section.reveal.pageId,
-                },
-                select: { content: true },
-            });
+type Checked = { content: ScenarioContent; stored: ScenarioContent };
 
-            if (
-                !page ||
-                !readContentStrict(page.content).sections.some(
-                    (s) =>
-                        s.id ===
-                        (section.reveal as { sectionId: string }).sectionId
-                )
-            )
-                throw new ContentError(
-                    API_ERRORS.ASSISTANT_OPEN_SECTION_UNAVAILABLE,
-                    422
-                );
-        }
-
-        for (const row of section.rows) {
-            if (
-                row.battleId &&
-                !(await prisma.battleScene.findFirst({
-                    where: { id: row.battleId, campaignId: actor.campaignId },
-                    select: { id: true },
-                }))
-            )
-                throw new ContentError(API_ERRORS.BATTLE_UNAVAILABLE, 422);
-
-            if (row.slide) {
-                const { slideId } = row.slide;
-
-                const deck = await prisma.slideDeck.findFirst({
-                    where: {
-                        id: row.slide.deckId,
-                        campaignId: actor.campaignId,
-                    },
-                    select: { slides: true },
-                });
-
-                if (
-                    !deck ||
-                    !Array.isArray(deck.slides) ||
-                    !deck.slides.some(
-                        (s) =>
-                            s &&
-                            typeof s === 'object' &&
-                            'id' in s &&
-                            s.id === slideId
-                    )
-                )
-                    throw new ContentError(
-                        API_ERRORS.SCENARIO_SLIDE_UNAVAILABLE,
-                        422
-                    );
-            }
-        }
-    }
-}
-
-async function writeScenarioContent(
-    actor: Actor,
+/** Everything that needs no campaign lock; the version check in the write covers what changes after it. */
+async function checkScenarioContent(
+    campaignId: string,
     id: string,
     raw: unknown,
-    expectedVersion: number,
-    force = true
-) {
+    expectedVersion: number
+): Promise<Checked> {
     const content = parseInput(scenarioContentSchema, raw);
 
     if (Buffer.byteLength(JSON.stringify(content)) > SCENARIO_MAX_CONTENT_BYTES)
         throw new ContentError(API_ERRORS.SCENARIO_TOO_LARGE, 413);
 
     const page = await prisma.scenarioPage.findFirst({
-        where: { id, campaignId: actor.campaignId },
-        select: OWNED_WITH_CONTENT_SELECT,
+        where: { id, campaignId },
+        select: { version: true, content: true },
     });
 
     if (!page) throw new ContentError(API_ERRORS.SCENARIO_NOT_FOUND, 404);
@@ -110,7 +46,30 @@ async function writeScenarioContent(
     if (page.version !== expectedVersion)
         throw new ContentError(API_ERRORS.SCENARIO_CONFLICT, 409);
 
-    await validateBindings(actor, content);
+    const stored = readContent(page.content);
+
+    await assertBindingsAvailable(campaignId, content, stored);
+
+    return { content, stored };
+}
+
+async function writeScenarioContent(
+    actor: Actor,
+    id: string,
+    { content, stored }: Checked,
+    expectedVersion: number,
+    force: boolean
+) {
+    // the title and the arc change without a new version
+    const page = await prisma.scenarioPage.findFirst({
+        where: { id, campaignId: actor.campaignId },
+        select: SUMMARY_SELECT,
+    });
+
+    if (!page) throw new ContentError(API_ERRORS.SCENARIO_NOT_FOUND, 404);
+
+    if (page.version !== expectedVersion)
+        throw new ContentError(API_ERRORS.SCENARIO_CONFLICT, 409);
 
     if (await snapshotIfDue(prisma, id, actor.userId, { force }))
         await pruneVersions(prisma, id);
@@ -127,12 +86,7 @@ async function writeScenarioContent(
         throw new ContentError(API_ERRORS.SCENARIO_CONFLICT, 409);
 
     await markIfCompendiumBound(actor.campaignId, [id]);
-    await notifyRevealForContentChange(
-        actor.campaignId,
-        id,
-        readContent(page.content),
-        content
-    );
+    await notifyRevealForContentChange(actor.campaignId, id, stored, content);
     await refreshPageFacts(id, actor.campaignId, expectedVersion + 1, content);
     await refreshSummaryFreshness(id, expectedVersion + 1, {
         title: page.title,
@@ -174,7 +128,14 @@ export async function saveScenarioContent(
 ) {
     assertCan(actor, { access: 'dm', scope: 'scenario:write' });
 
+    const checked = await checkScenarioContent(
+        actor.campaignId,
+        id,
+        raw,
+        expectedVersion
+    );
+
     return withCampaignRuntimeWrite(actor.campaignId, () =>
-        writeScenarioContent(actor, id, raw, expectedVersion, force)
+        writeScenarioContent(actor, id, checked, expectedVersion, force)
     );
 }
