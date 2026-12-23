@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { planDraft } from '../plan';
 import {
     buildWfrpQuiz,
     careerPickValid,
@@ -10,6 +11,7 @@ import {
 } from '../quiz';
 
 import messages from '@/messages/uk/wfrpCreation.json';
+import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrp/rules/advancement/rules';
 
 const canon = { canon: true, needsPlayer: false, identityOnly: false };
 
@@ -289,6 +291,28 @@ describe('wfrpFilled', () => {
         expect(
             open(picks({ career: { mode: 'choice', careerId: 'ca' } }))
         ).toEqual(['career']);
+    });
+
+    it('a career without first-level skills and talents leaves nothing to answer', () => {
+        const preview = planDraft(complete.picks, {
+            profile: complete.profile!,
+            rules: DEFAULT_ADVANCEMENT_RULES,
+            careerIds: new Set(['ca']),
+            featIds: new Set(['f1', 't1', 't3']),
+            canon: {
+                step: 5,
+                tier1: {
+                    ca: {
+                        characteristics: ['ws', 'int', 'wp'],
+                        skills: [],
+                        talents: [],
+                        trappings: [],
+                    },
+                },
+            },
+        });
+
+        expect(open({ preview })).toEqual([]);
     });
 
     // the planner stops at an unknown career and never reports the picks behind it

@@ -94,6 +94,7 @@ export function useWfrpDraftForm({
         characterId,
         speciesId: draft.speciesId,
         picks: draft.picks,
+        identity,
         dm: dm && {
             characterType: dm.characterType,
             controlledBy: needsPlayer ? ownerId : '',

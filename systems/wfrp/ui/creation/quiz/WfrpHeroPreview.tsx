@@ -13,8 +13,6 @@ import { heroPortrait } from '@/lib/utils/characters/quiz/preview';
 import type { CharacteristicKey } from '@/systems/wfrp/rules/characteristics/keys';
 import type { HeroFeature } from '@/types/quiz';
 
-const TALENTS_SHOWN = 4;
-
 export function WfrpHeroPreview({ form }: { form: WfrpDraftFormState }) {
     const t = useTranslations('wfrpCreation');
 
@@ -55,7 +53,7 @@ export function WfrpHeroPreview({ form }: { form: WfrpDraftFormState }) {
         listOf('race', [...talents.fixed, ...chosen].map(talents.names)),
         listOf('class', job ? [talents.names(job)] : []),
         listOf('background', rolledTalentNames(form)),
-    ]).slice(0, TALENTS_SHOWN);
+    ]);
 
     return (
         <>

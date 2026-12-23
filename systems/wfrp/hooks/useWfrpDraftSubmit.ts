@@ -21,6 +21,7 @@ export interface WfrpDraftSubmitOptions {
     characterId?: string;
     speciesId?: string;
     picks: CreationPicks;
+    identity: WfrpDraftIdentityInput;
     dm?: { characterType: CharacterTypeValue; controlledBy: string };
     onRejected(issueCodes: string[]): void;
 }
@@ -30,6 +31,7 @@ export function useWfrpDraftSubmit({
     characterId,
     speciesId,
     picks,
+    identity: { name, avatar },
     dm,
     onRejected,
 }: WfrpDraftSubmitOptions) {
@@ -39,8 +41,12 @@ export function useWfrpDraftSubmit({
 
     const sent = useRef(false);
 
+    const hero = { speciesId, picks, ownerId: dm?.controlledBy };
+
     const mutation = useMutation({
-        mutationFn: (identity: WfrpDraftIdentityInput) => {
+        mutationFn: ({
+            identity,
+        }: typeof hero & { identity: WfrpDraftIdentityInput }) => {
             if (characterId)
                 return updateWfrpDraftIdentity(
                     campaignId,
@@ -87,16 +93,28 @@ export function useWfrpDraftSubmit({
         },
     });
 
+    const refused = mutation.variables;
+
+    // not the whole identity: leaving the story rewrites the biography by itself
+    const unchanged =
+        refused?.picks === picks &&
+        refused.speciesId === speciesId &&
+        refused.ownerId === hero.ownerId &&
+        refused.identity.name === name &&
+        refused.identity.avatar === avatar;
+
+    const error = unchanged ? mutation.error : null;
+
     return {
         // stays closed after success: the page is leaving, one more click would create a second hero
         run: (identity: WfrpDraftIdentityInput) => {
             if (sent.current) return;
 
             sent.current = true;
-            mutation.mutate(identity);
+            mutation.mutate({ ...hero, identity });
         },
-        isPending: mutation.isPending,
-        error: mutation.error,
-        issueCodes: serverIssueCodes(mutation.error),
+        isPending: mutation.isPending || mutation.isSuccess,
+        error,
+        issueCodes: serverIssueCodes(error),
     };
 }

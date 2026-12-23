@@ -67,6 +67,17 @@ export function useWfrpDraftModel({
     const talentCount =
         profile && profile.randomTalents.length ? profile.randomTalentCount : 0;
 
+    // the edition decides which steps there are, so the rules load with the catalogue
+    const queries = [
+        catalog.races,
+        catalog.profiles,
+        rulesQuery,
+        catalog.careers,
+        catalog.feats,
+    ];
+
+    const failed = queries.filter((q) => q.isLoadingError);
+
     const preview = useWfrpDraftPlan({
         picks: draft.picks,
         enabled: !identityOnly && !!creation,
@@ -111,11 +122,11 @@ export function useWfrpDraftModel({
         talentCount,
         preview,
         rolls,
-        // the edition decides which steps there are, so the rules load with the species
-        loading:
-            catalog.races.isPending ||
-            catalog.profiles.isPending ||
-            rulesQuery.isPending,
+        load: {
+            isPending: queries.some((q) => q.isPending),
+            error: failed[0]?.error,
+            retry: () => failed.forEach((q) => void q.refetch()),
+        },
         canonCareer: canonCtx?.tier1[draft.career.id ?? ''],
     };
 }

@@ -134,6 +134,18 @@ const create = (form: Form) =>
 
 const sent = () => vi.mocked(createWfrpDraft).mock.calls.at(-1)?.[1];
 
+/** Sends the hero and waits until the server has refused it */
+const refuse = async (form: Form) => {
+    vi.mocked(createWfrpDraft).mockRejectedValueOnce(
+        new ApiError('bad', 400, '/u', { issues: ['STATS_RANGE'] })
+    );
+
+    await create(form);
+    await waitFor(() =>
+        expect(form.current.submit.issueCodes).toEqual(['STATS_RANGE'])
+    );
+};
+
 describe('useWfrpDraftForm', () => {
     beforeEach(() => {
         vi.stubGlobal('matchMedia', () => ({ matches: true }));
@@ -421,6 +433,52 @@ describe('useWfrpDraftForm', () => {
 
             expect(createWfrpDraft).toHaveBeenCalledTimes(2);
             expect(push).toHaveBeenCalledOnce();
+        });
+
+        it.each<[string, (form: Form) => void]>([
+            ['another pick', (form) => form.current.stats.setPoint(0, 9)],
+            ['another species', (form) => form.current.species.select('r3')],
+            ['another player', (form) => form.current.dm?.setOwnerId('u2')],
+            [
+                'another name',
+                (form) => form.current.identity.set({ name: 'Greta' }),
+            ],
+            [
+                'another photo',
+                (form) =>
+                    form.current.identity.set({ avatar: 'https://a.b/c.png' }),
+            ],
+        ])('%s takes the refusal away', async (_name, change) => {
+            const form = ready({ dm: { characterType: CharacterType.PLAYER } });
+
+            act(() => form.current.dm?.setOwnerId('u1'));
+            await refuse(form);
+
+            act(() => change(form));
+
+            expect(form.current.submit.error).toBeNull();
+            expect(form.current.submit.issueCodes).toEqual([]);
+        });
+
+        it('the story that turns into a biography keeps the refusal', async () => {
+            const form = ready();
+
+            await refuse(form);
+            act(() => form.current.story.set('origin', 'Town'));
+            act(() => form.current.story.leave());
+
+            expect(form.current.identity.values.background).toBeDefined();
+            expect(form.current.submit.error).toBeInstanceOf(ApiError);
+            expect(form.current.submit.issueCodes).toEqual(['STATS_RANGE']);
+        });
+
+        it('stays pending after success, until the page leaves', async () => {
+            const form = ready();
+
+            await create(form);
+            await waitFor(() => expect(push).toHaveBeenCalledOnce());
+
+            expect(form.current.submit.isPending).toBe(true);
         });
 
         it('an error without issues leaves the user where they are', async () => {

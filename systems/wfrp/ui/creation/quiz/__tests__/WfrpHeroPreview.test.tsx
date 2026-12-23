@@ -112,7 +112,7 @@ describe('WfrpHeroPreview', () => {
         expect(scores()[0]).toBe('ВЗ34');
     });
 
-    it('shows four talents, taking the sources in turn', () => {
+    it('lists every talent, taking the sources in turn, and counts them', () => {
         mount({
             talents: {
                 fixed: ['fix1', 'fix2', 'fix3'],
@@ -138,7 +138,12 @@ describe('WfrpHeroPreview', () => {
             "T-jobТалант кар'єри",
             'T-roll1Випадковий талант',
             'T-fix2Талант виду',
+            'T-fix3Талант виду',
+            'T-pair2Талант виду',
         ]);
+        expect(
+            screen.getByRole('heading', { name: 'Таланти · 6' })
+        ).toBeInTheDocument();
     });
 
     it('counts a picked species talent among those of the species', () => {

@@ -72,9 +72,9 @@ export function useStoryQuiz({
 
             const { value } = rollAppearance(appearance, id, rng);
 
-            return id === 'eyes' || id === 'hair'
-                ? tc(`story.colours.${value}`)
-                : value;
+            if (id === 'eyes') return tc(`story.colours.${value}`);
+
+            return id === 'hair' ? tc(`story.hairColours.${value}`) : value;
         },
         [t, tc, rng, appearance]
     );

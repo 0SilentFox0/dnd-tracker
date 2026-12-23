@@ -14,7 +14,11 @@ import { TalentsScreen } from './quiz/TalentsScreen';
 import { WfrpHeroPreview } from './quiz/WfrpHeroPreview';
 import type { WfrpDraftFormState } from './types';
 
-import { EmptyState, LoadingState } from '@/components/common/states';
+import {
+    EmptyState,
+    ErrorState,
+    LoadingState,
+} from '@/components/common/states';
 import {
     ChecklistIcon,
     MagicSwirlIcon,
@@ -83,7 +87,7 @@ export function WfrpDraftForm({
         dm,
     });
 
-    const { quiz, reveal, species, submit } = form;
+    const { load, quiz, reveal, species, submit } = form;
 
     useEscape(reveal.rolling, reveal.skip, { target: 'window', observe: true });
 
@@ -91,10 +95,17 @@ export function WfrpDraftForm({
         ? `/campaigns/${campaignId}/dm/characters`
         : `/campaigns/${campaignId}/character`;
 
-    if (!characterId && (species.loading || !species.data.length))
+    if (!characterId && load.error)
         return (
             <HudPage width="wide">
-                {species.loading ? (
+                <ErrorState error={load.error} onRetry={load.retry} />
+            </HudPage>
+        );
+
+    if (!characterId && (load.isPending || !species.data.length))
+        return (
+            <HudPage width="wide">
+                {load.isPending ? (
                     <LoadingState variant="form" label={t('species.loading')} />
                 ) : (
                     <EmptyState

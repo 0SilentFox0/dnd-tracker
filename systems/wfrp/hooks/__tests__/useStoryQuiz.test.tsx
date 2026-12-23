@@ -33,10 +33,14 @@ describe('useStoryQuiz', () => {
 
         act(() => result.current.roll('age'));
         act(() => result.current.roll('eyes'));
+        act(() => result.current.roll('hair'));
 
         expect(result.current.answers.age).toBe('16');
         expect(result.current.answers.eyes).toBe(
             'wfrpCreation.story.colours.blue'
+        );
+        expect(result.current.answers.hair).toBe(
+            'wfrpCreation.story.hairColours.black'
         );
     });
 

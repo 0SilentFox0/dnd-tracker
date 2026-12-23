@@ -33,10 +33,13 @@ vi.mock('@/components/ui/select-field', async () => ({
         .SelectField,
 }));
 
+type Query = 'races' | 'profiles' | 'rules' | 'careers' | 'feats';
+
 const data = vi.hoisted(() => ({
     races: [] as unknown[],
     profiles: [] as unknown[],
-    pending: false,
+    /** what a query looks like while it is not simply loaded */
+    state: {} as Partial<Record<Query, object>>,
     edition: undefined as { preset: string } | undefined,
 }));
 
@@ -50,6 +53,7 @@ vi.mock('@/lib/hooks/campaigns', () => ({
             advancement: DEFAULT_ADVANCEMENT_RULES,
             edition: data.edition,
         },
+        ...data.state.rules,
     }),
 }));
 
@@ -67,7 +71,7 @@ vi.mock('@/systems/wfrp/hooks/careers', () => {
         { id: 'cb', name: 'Scribe', tiers: [tier, tier, tier, tier] },
     ];
 
-    return { useCareers: () => ({ data: careers }) };
+    return { useCareers: () => ({ data: careers, ...data.state.careers }) };
 });
 
 vi.mock('@/lib/hooks/feats', () => {
@@ -76,15 +80,15 @@ vi.mock('@/lib/hooks/feats', () => {
         name,
     }));
 
-    return { useFeats: () => ({ data: feats }) };
+    return { useFeats: () => ({ data: feats, ...data.state.feats }) };
 });
 
 vi.mock('@/lib/hooks/races', () => ({
-    useRaces: () => ({ data: data.races, isPending: data.pending }),
+    useRaces: () => ({ data: data.races, ...data.state.races }),
 }));
 
 vi.mock('@/systems/wfrp/hooks/useRaceProfiles', () => ({
-    useRaceProfiles: () => ({ data: data.profiles, isPending: data.pending }),
+    useRaceProfiles: () => ({ data: data.profiles, ...data.state.profiles }),
 }));
 
 const profile = {
@@ -160,7 +164,7 @@ beforeEach(() => {
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
     data.races = [{ id: 'r1', name: 'Human' }];
     data.profiles = [{ raceId: 'r1', profile }];
-    data.pending = false;
+    data.state = {};
     data.edition = undefined;
     heroes.mockReset().mockResolvedValue({} as never);
     vi.mocked(updateWfrpDraftIdentity)
@@ -171,14 +175,50 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('WfrpDraftForm', () => {
-    it('opens once the species are loaded', () => {
-        data.pending = true;
+    const QUERIES: Query[] = ['races', 'profiles', 'rules', 'careers', 'feats'];
+
+    const PENDING = { data: undefined, isPending: true };
+
+    const failedLoad = () => ({
+        data: undefined,
+        isError: true,
+        isLoadingError: true,
+        error: new ApiError('server is down', 500, '/x'),
+        refetch: vi.fn(),
+    });
+
+    it.each(QUERIES)('waits for the %s', (query) => {
+        data.state = { [query]: PENDING };
         mount();
 
         expect(
             screen.getByText('wfrpCreation.species.loading')
         ).toBeInTheDocument();
         expect(stepper()).toBeNull();
+    });
+
+    it.each(QUERIES)('says that the %s failed and asks again', (query) => {
+        const failed = failedLoad();
+
+        data.state = { [query]: failed };
+        mount();
+
+        expect(alerts()).toEqual([expect.stringContaining('server is down')]);
+        expect(stepper()).toBeNull();
+
+        click('common.states.retry');
+
+        expect(failed.refetch).toHaveBeenCalledOnce();
+    });
+
+    it('a failed refresh leaves the loaded form open', () => {
+        data.state = {
+            careers: { isError: true, error: new Error('server is down') },
+        };
+        mount();
+
+        expect(stepper()).toBeInTheDocument();
+        expect(alerts()).toEqual([]);
     });
 
     it('without a ready species only explains it and lets the player leave', () => {
@@ -428,6 +468,16 @@ describe('WfrpDraftForm', () => {
                 { name: 'Grete', background: 'Born at sea' }
             )
         );
+    });
+
+    it.each([
+        ['is still loading', PENDING],
+        ['has failed', failedLoad()],
+    ])('an existing draft opens while the catalogue %s', (_name, state) => {
+        data.state = Object.fromEntries(QUERIES.map((q) => [q, state]));
+        mount({ characterId: 'ch1', initialIdentity: { name: 'Hans' } });
+
+        expect(nameField()).toHaveValue('Hans');
     });
 
     it('an existing draft cannot lose its name', () => {

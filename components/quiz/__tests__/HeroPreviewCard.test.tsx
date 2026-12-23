@@ -100,4 +100,37 @@ describe('HeroPreviewCard', () => {
             'data-many'
         );
     });
+
+    it('counts the features in their heading, an empty list has no number', () => {
+        const card = (titles: string[]) => (
+            <HeroPreviewCard
+                preview={preview}
+                placeholders={placeholders}
+                facts={[]}
+                features={{
+                    title: 'Traits',
+                    empty: 'None yet',
+                    items: titles.map((title) => ({
+                        id: title,
+                        title,
+                        text: '',
+                        source: 'race',
+                    })),
+                }}
+                abilityLabel={(k) => k}
+            />
+        );
+
+        const { rerender } = render(card(['Keen Senses', 'Brave']));
+
+        expect(
+            screen.getByRole('heading', { name: 'Traits · 2' })
+        ).toBeInTheDocument();
+
+        rerender(card([]));
+
+        expect(
+            screen.getByRole('heading', { name: 'Traits' })
+        ).toBeInTheDocument();
+    });
 });

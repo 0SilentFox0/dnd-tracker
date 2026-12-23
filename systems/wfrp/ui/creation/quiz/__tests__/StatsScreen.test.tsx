@@ -201,7 +201,7 @@ describe('StatsScreen', () => {
     });
 
     it('free points move one by one inside the limits', () => {
-        const points = [10, 4, 16, 10, 10, 10, 10, 10, 10, 10];
+        const points = [10, 4, 16, 10, 10, 10, 10, 10, 10, 9];
 
         const form = makeForm({
             stats: { mode: 'free', points },
@@ -210,7 +210,10 @@ describe('StatsScreen', () => {
 
         render(<StatsScreen form={form} />);
 
-        expect(screen.getByText('Розподілено 100 з 100')).toBeInTheDocument();
+        const counter = screen.getByText('Розподілено 99 з 100');
+
+        expect(counter).toHaveAttribute('data-done', 'false');
+        expect(counter).not.toHaveAttribute('data-over');
         expect(screen.getAllByRole('button', { name: /^Більше/ })).toHaveLength(
             10
         );
@@ -230,6 +233,43 @@ describe('StatsScreen', () => {
         expect(
             screen.queryByRole('button', { name: 'Кинути характеристики' })
         ).toBeNull();
+    });
+
+    it('a spent budget closes every plus, a minus gives a point back', () => {
+        const form = makeForm({ stats: { mode: 'free' } });
+
+        render(<StatsScreen form={form} />);
+
+        const counter = screen.getByText('Розподілено 100 з 100');
+
+        expect(counter).toHaveAttribute('data-done', 'true');
+        expect(counter).not.toHaveAttribute('data-over');
+
+        for (const plus of screen.getAllByRole('button', { name: /^Більше/ }))
+            expect(plus).toBeDisabled();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Менше: Сила' }));
+
+        expect(form.stats.setPoint).toHaveBeenCalledExactlyOnceWith(2, 9);
+    });
+
+    it('a budget the GM has lowered shows as exceeded and leaves only the minus', () => {
+        render(
+            <StatsScreen
+                form={makeForm({ stats: { mode: 'free', budget: 90 } })}
+            />
+        );
+
+        const counter = screen.getByText('Розподілено 100 з 90');
+
+        expect(counter).toHaveAttribute('data-done', 'false');
+        expect(counter).toHaveAttribute('data-over', 'true');
+        expect(
+            screen.getByRole('button', { name: 'Більше: Сила' })
+        ).toBeDisabled();
+        expect(
+            screen.getByRole('button', { name: 'Менше: Сила' })
+        ).toBeEnabled();
     });
 
     it('spinning dice show in the total', () => {

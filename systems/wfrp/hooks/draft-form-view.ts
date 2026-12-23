@@ -84,6 +84,7 @@ export function buildDraftSections(m: WfrpDraftModel) {
     ];
 
     return {
+        load: m.load,
         species: {
             data: m.species,
             selected: draft.speciesId,
@@ -93,7 +94,6 @@ export function buildDraftSections(m: WfrpDraftModel) {
                 draft.stats.rolls.length > 0 ||
                 draft.talents.rolled.length > 0 ||
                 !!draft.career.id,
-            loading: m.loading,
         },
         career: {
             mode: draft.career.mode,

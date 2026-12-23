@@ -17,12 +17,12 @@ const base = () => ({
     quiz: { missing: [], goTo: vi.fn() },
     revealed: false,
     stepErrors: () => [],
+    load: { isPending: false, error: undefined, retry: vi.fn() },
     species: {
         data: [],
         selected: undefined,
         select: vi.fn(),
         hasRolls: false,
-        loading: false,
     },
     career: {
         mode: 'rolled',

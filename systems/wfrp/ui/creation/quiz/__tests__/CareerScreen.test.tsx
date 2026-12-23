@@ -106,6 +106,7 @@ describe('CareerScreen', () => {
         });
 
         expect(rows()).toHaveLength(1);
+        expect(screen.getByText("1 кар'єра")).toBeInTheDocument();
 
         fireEvent.click(rows()[0]);
 

@@ -67,7 +67,7 @@ export function CareerScreen({ form }: { form: WfrpDraftFormState }) {
     const notes = {
         rolled: t('notes.rolled'),
         choice: t('notes.choice', { count: rolled.length }),
-        free: t('notes.free', { count: all.length }),
+        free: t('notes.free', { count: search.items.length }),
     };
 
     return (

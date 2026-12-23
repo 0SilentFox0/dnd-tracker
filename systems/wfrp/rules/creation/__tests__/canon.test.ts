@@ -194,6 +194,23 @@ describe('planDraft canon5e', () => {
         ).toContain('CAREER_SKILLS');
     });
 
+    it('a career without first-level skills asks for no purchases and takes none', () => {
+        const bare: CreationCtx = {
+            ...ctx,
+            canon: {
+                step: 5,
+                tier1: { c1: { ...ctx.canon!.tier1.c1, skills: [] } },
+            },
+        };
+
+        expect(
+            errorsOf(picks({}, { ...goodCanon, careerSkills: {} }), bare)
+        ).toEqual([]);
+        expect(
+            errorsOf(picks({}, { ...goodCanon, careerSkills: { x: 1 } }), bare)
+        ).toEqual(['CAREER_SKILLS']);
+    });
+
     it('no skill exceeds 3 purchases across species and career', () => {
         expect(
             errorsOf(

@@ -41,6 +41,8 @@ export function StatsScreen({ form }: { form: WfrpDraftFormState }) {
 
     const free = mode === 'free';
 
+    const shared = sum(points);
+
     const bonus = form.canon?.distribution;
 
     const cap = ready && bonus?.keys.length ? bonus.cap : 0;
@@ -59,8 +61,13 @@ export function StatsScreen({ form }: { form: WfrpDraftFormState }) {
         rolled: form.canon ? t('notes.rolledCanon') : t('notes.rolled'),
         rearranged: t('notes.rearranged'),
         free: (
-            <span role="status">
-                {t('budget', { spent: sum(points), budget })}
+            <span
+                role="status"
+                className="quiz-count"
+                data-done={shared === budget}
+                data-over={shared > budget || undefined}
+            >
+                {t('budget', { spent: shared, budget })}
             </span>
         ),
     };
@@ -156,7 +163,10 @@ export function StatsScreen({ form }: { form: WfrpDraftFormState }) {
                                         label={name}
                                         value={points[i]}
                                         min={FREE_POINT_MIN}
-                                        max={freeMax}
+                                        max={Math.min(
+                                            freeMax,
+                                            points[i] + budget - shared
+                                        )}
                                         onStep={(d) =>
                                             setPoint(i, points[i] + d)
                                         }

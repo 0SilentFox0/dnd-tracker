@@ -237,6 +237,6 @@
     "age": "Вік: {answer}.",
     "height": "Зріст — {answer} см.",
     "eyes": "Очі {answer}.",
-    "hair": "Колір волосся: {answer}."
+    "hair": "Волосся {answer}."
   }
 }

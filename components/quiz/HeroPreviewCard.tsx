@@ -111,7 +111,11 @@ export function HeroPreviewCard<K extends string = AbilityKey>({
             </div>
             {features && (
                 <>
-                    <h4 className="quiz-preview-heading">{features.title}</h4>
+                    <h4 className="quiz-preview-heading">
+                        {features.items.length > 0
+                            ? `${features.title} · ${features.items.length}`
+                            : features.title}
+                    </h4>
                     {features.items.length === 0 && (
                         <p className="quiz-features quiz-features-empty">
                             {features.empty}

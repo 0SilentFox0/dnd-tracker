@@ -167,7 +167,9 @@ function checkCareerSkills(
         purchases[skill] = (purchases[skill] ?? 0) + n;
     }
 
-    if (spent !== CAREER_SKILL_PURCHASES) errors.push('CAREER_SKILLS');
+    const due = tier1.skills.length ? CAREER_SKILL_PURCHASES : 0;
+
+    if (spent !== due) errors.push('CAREER_SKILLS');
 }
 
 export function planCanon(
