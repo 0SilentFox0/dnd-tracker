@@ -66,6 +66,6 @@ export const worldBinding: TerrainBinding = {
     },
 
     announce(campaignId, mapId) {
-        publishWorldChanged(campaignId, mapId);
+        publishWorldChanged(campaignId, mapId, { kind: 'picture' });
     },
 };

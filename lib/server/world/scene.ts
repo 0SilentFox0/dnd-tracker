@@ -92,7 +92,7 @@ export async function readScenes(
     };
 }
 
-const knowsMap = (scene: WorldScene, heroIds: string[]): boolean =>
+export const knowsMap = (scene: WorldScene, heroIds: string[]): boolean =>
     scene.shownMapId === scene.map.id ||
     knownMapIds(
         scene.allMaps,

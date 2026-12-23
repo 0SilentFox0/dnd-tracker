@@ -196,7 +196,9 @@ describe('terrain art service', () => {
             width: 2048,
             height: 1536,
         });
-        expect(h.publishWorldChanged).toHaveBeenCalledWith('c1', 'w1');
+        expect(h.publishWorldChanged).toHaveBeenCalledWith('c1', 'w1', {
+            kind: 'picture',
+        });
         expect(h.removeWorldMapFiles).toHaveBeenCalledWith('c1', [
             'https://cdn/old.webp',
         ]);

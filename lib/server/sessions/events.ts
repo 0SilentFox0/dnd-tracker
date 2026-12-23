@@ -31,5 +31,5 @@ export function announceSessionChange(
     change: Pick<SessionChangedEvent, 'sessionId' | 'active'>
 ): void {
     after(() => publishSessionChanged(campaignId, change));
-    publishWorldChanged(campaignId, null);
+    publishWorldChanged(campaignId, null, { kind: 'session' });
 }

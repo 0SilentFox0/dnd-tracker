@@ -12,6 +12,7 @@ import { pusherServer } from '@/lib/pusher/server';
 import { outsideWriteScope } from '@/lib/server/content/write-context';
 import {
     isDM,
+    knowsMap,
     type Player,
     readMembers,
     readScenes,
@@ -131,6 +132,18 @@ async function playerUpdates(
                 views.get(userId) === now.views.get(userId)
                     ? {}
                     : { view: EVERY_MAP };
+        }
+
+        case 'picture': {
+            const { scenes, playerOf } = await readScenes(
+                campaignId,
+                mapId ? [mapId] : []
+            );
+
+            return (userId) =>
+                scenes.some((s) => knowsMap(s, playerOf(userId).heroIds))
+                    ? { view: EVERY_MAP }
+                    : {};
         }
 
         case 'crossing':

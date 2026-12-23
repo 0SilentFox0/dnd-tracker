@@ -17,6 +17,7 @@ vi.mock('../scene', () => ({
         { userId: 'p1', role: 'player' },
     ],
     isDM: (m: { role: string }) => m.role === 'dm',
+    knowsMap: vi.fn(),
     readScenes: vi.fn(),
     snapshotViews: vi.fn(),
     viewOf: vi.fn(),

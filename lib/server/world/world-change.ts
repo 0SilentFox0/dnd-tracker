@@ -26,6 +26,8 @@ export type WorldChange =
     | { kind: 'crossing'; travelled: string[] }
     /** The map tree changed; `before` was taken ahead of the write. */
     | { kind: 'tree'; before: ViewSnapshot }
+    /** A new picture of the map: whoever knows it also has it in the map list of their other views. */
+    | { kind: 'picture' }
     /** Only the travel log changed. */
     | { kind: 'log'; travelled: string[] }
     | { kind: 'session' };

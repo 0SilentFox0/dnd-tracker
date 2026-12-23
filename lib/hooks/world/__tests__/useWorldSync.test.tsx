@@ -177,6 +177,15 @@ describe('useWorldSync', () => {
         expect(invalidated()).toEqual([...EVERYTHING, ...JOURNAL]);
     });
 
+    it('a session or a rest re-reads the log and the trail, never the view', () => {
+        const { view, invalidated } = setup();
+
+        emit({ journal: true });
+
+        expect(invalidated()).toEqual(JOURNAL);
+        expect(view()).toEqual(VIEW);
+    });
+
     it('ignores another campaign and garbage', () => {
         const { invalidated } = setup();
 

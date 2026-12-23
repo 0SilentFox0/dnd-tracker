@@ -16,6 +16,20 @@ vi.mock('@/lib/pusher/server', () => ({
     pusherServer: { trigger: m.trigger },
 }));
 vi.mock('@/lib/server/show/show-store', () => ({ clearShowWorld: vi.fn() }));
+vi.mock('@/lib/server/call/livekit', () => ({
+    isCallConfigured: () => false,
+    closeCallRoom: vi.fn(),
+    callPresence: vi.fn(),
+}));
+vi.mock('@/lib/server/sessions/summary-store', () => ({
+    buildAndStoreSummary: vi.fn(),
+}));
+// the real Storage is shared with production
+vi.mock('@/lib/supabase/admin', () => ({
+    createAdminClient: () => ({
+        storage: { from: () => ({ remove: async () => ({ error: null }) }) },
+    }),
+}));
 
 import {
     addMarker,
@@ -29,6 +43,7 @@ import {
 import '@/lib/server/systems/registry';
 import { prisma } from '@/lib/db';
 import { patchView } from '@/lib/hooks/world/view-patch';
+import { bakeTerrain, saveTerrain } from '@/lib/server/terrain/art-service';
 import { isLocalDevDatabaseEnv } from '@/lib/server/test-support/local-db';
 import {
     layerCreateHandler,
@@ -51,11 +66,16 @@ import {
     updateNoteHandler,
 } from '@/lib/server/world/note-handlers';
 import {
+    sessionPatchHandler,
+    sessionStartHandler,
+} from '@/lib/server/world/session-handlers';
+import {
     enterHandler,
     restHandler,
     travelHandler,
 } from '@/lib/server/world/travel-handlers';
 import { viewHandler } from '@/lib/server/world/view-handlers';
+import { emptyScene } from '@/lib/utils/terrain/scene';
 import type { WorldView, WorldViewEvent } from '@/types/world';
 
 const C = W.campaign;
@@ -471,6 +491,87 @@ describe.skipIf(!isLocalDevDatabaseEnv())('who hears about a world change', () =
             bob: 'nothing',
             dm: 'journal',
             shared: 1,
+        });
+    });
+
+    it('a session starts and ends: the log and the trail are read again, no view is', async () => {
+        const journal = {
+            ann: 'journal',
+            bob: 'journal',
+            dm: 'journal',
+            shared: 1,
+        };
+
+        const start = dm(() => sessionStartHandler(body({ name: 'One' }), C));
+
+        expect(await observe(start)).toEqual(journal);
+
+        const { id } = await prisma.worldSession.findFirstOrThrow({
+            where: { campaignId: C, endedAt: null },
+        });
+
+        const end = dm(() => sessionPatchHandler(body({ end: true }), C, id));
+
+        expect(await observe(end)).toEqual(journal);
+        expect(
+            m.trigger.mock.calls.filter(([, kind]) => kind === 'session-changed')
+        ).toHaveLength(3);
+    });
+
+    describe('terrain painted on a map', () => {
+        const owner = { worldMapId: W.cave };
+
+        const BAKED = '/baked.webp';
+
+        const save = async () => {
+            await saveTerrain(owner, {
+                scene: emptyScene(
+                    'world',
+                    { w: 1024, h: 1024 },
+                    'color',
+                    1,
+                    'grass'
+                ),
+                expectedSceneVersion: 0,
+            });
+
+            return new Response();
+        };
+
+        const bake = async () => {
+            await bakeTerrain(owner, {
+                sceneVersion: 1,
+                bakedUrl: BAKED,
+                width: 1024,
+                height: 1024,
+            });
+
+            return new Response();
+        };
+
+        it('a player who does not know the map hears nothing', async () => {
+            expect(await observe(save)).toEqual({ ...NOBODY, dm: 'nothing' });
+            expect(await observe(bake)).toEqual({ ...NOBODY, dm: 'all maps' });
+        });
+
+        it('a player who knows it reads it again, with the other maps that list its picture', async () => {
+            await enterCave();
+            m.afters.length = 0;
+
+            const pictureOnRoot = async () =>
+                (await readView(W.ann, W.root))?.maps.find(
+                    (map) => map.id === W.cave
+                )?.imageUrl;
+
+            expect(await observe(save)).toEqual({ ...NOBODY, dm: 'nothing' });
+            expect(await pictureOnRoot()).not.toBe(BAKED);
+            expect(await observe(bake)).toEqual({
+                ann: 'all maps',
+                bob: 'nothing',
+                dm: 'all maps',
+                shared: 1,
+            });
+            expect(await pictureOnRoot()).toBe(BAKED);
         });
     });
 
