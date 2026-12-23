@@ -20,7 +20,7 @@ import { resetTurnState } from '@/lib/utils/battle/turn/turn-state';
 import { turnExhausted } from '@/lib/utils/battle/view/turn-exhausted';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { parseRules } from '@/lib/utils/rules/schema';
-import { d20State, withD20State } from '@/systems/d20/rules/state';
+import { OFFHAND } from '@/systems/offhand/rules/ext-codec';
 import { resolveOpportunityAttacks } from '@/systems/opportunity/rules/opportunity';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
@@ -125,30 +125,30 @@ describe('extra attack', () => {
         };
 
         expect(
-            d20State(spendAttack(five, [five], light)).attackedWithLight
+            OFFHAND.of(spendAttack(five, [five], light))?.attackedWithLight
         ).toBe(true);
         expect(
-            d20State(spendAttack(five, [five], { ...light, hand: 'off' }))
-                .attackedWithLight
+            OFFHAND.of(spendAttack(five, [five], { ...light, hand: 'off' }))
+                ?.attackedWithLight
         ).toBeUndefined();
         expect(
-            d20State(
+            OFFHAND.of(
                 spendAttack(five, [five], { ...light, type: AttackType.RANGED })
-            ).attackedWithLight
+            )?.attackedWithLight
         ).toBeUndefined();
         expect(
-            d20State(spendAttack(five, [five], sword)).attackedWithLight
+            OFFHAND.of(spendAttack(five, [five], sword))?.attackedWithLight
         ).toBeUndefined();
     });
 
     it('does not mark attackedWithLight for a non-5e participant', () => {
         expect(
-            d20State(
+            OFFHAND.of(
                 spendAttack(fighter, [fighter], {
                     ...sword,
                     traits: ['light' as const],
                 })
-            ).attackedWithLight
+            )?.attackedWithLight
         ).toBeUndefined();
     });
 
@@ -196,7 +196,7 @@ describe('extra attack', () => {
     });
 
     it('reset at turn start', () => {
-        const armed = withD20State(
+        const armed = OFFHAND.with(
             {
                 ...fighter,
                 battleData: { ...fighter.battleData, attacksLeft: 1 },
@@ -208,8 +208,8 @@ describe('extra attack', () => {
 
         expect(next).toMatchObject({ attacksLeft: undefined });
         expect(
-            d20State({ ...armed, battleData: { ...armed.battleData, ...next } })
-                .attackedWithLight
+            OFFHAND.of({ ...armed, battleData: { ...armed.battleData, ...next } })
+                ?.attackedWithLight
         ).toBeUndefined();
     });
 

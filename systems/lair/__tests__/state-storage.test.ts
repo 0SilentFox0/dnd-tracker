@@ -4,6 +4,7 @@ import '@/lib/utils/rules/systems/registry';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { withD20State } from '@/systems/d20/rules/public';
 import { lairStateData, lairStateOf } from '@/systems/lair/rules/state';
+import { OFFHAND } from '@/systems/offhand/rules/ext-codec';
 import type { BattleParticipant } from '@/types/battle';
 
 const LAIR = { active: true, usedRound: 2, lastKey: 'k', baseResistances: 2 };
@@ -48,16 +49,16 @@ describe('lair ext storage shape', () => {
         });
     });
 
-    it('moves a flat pre-ext field into its module ext and keeps ext.lair', () => {
+    it('leaves the flat pre-ext field of another module in place and readable', () => {
         const prev = {
             key: 'd20',
             data: { attackedWithLight: true, ext: { lair: LAIR } },
         };
 
-        expect(lairStateData(of(prev), LAIR).system).toEqual({
-            key: 'd20',
-            data: { ext: { lair: LAIR, offhand: { attackedWithLight: true } } },
-        });
+        const { system } = lairStateData(of(prev), LAIR);
+
+        expect(system).toEqual(prev);
+        expect(OFFHAND.of(of(system))).toEqual({ attackedWithLight: true });
     });
 
     it('a d20 write of another module keeps ext.lair as stored', () => {

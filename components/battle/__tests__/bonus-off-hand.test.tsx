@@ -8,7 +8,7 @@ import { BonusActionPicker } from '@/components/battle/wizards/BonusActionPicker
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
-import { withD20State } from '@/systems/d20/rules/state';
+import { OFFHAND } from '@/systems/offhand/rules/ext-codec';
 import type { BattleParticipant } from '@/types/battle';
 
 enableRealIntl();
@@ -28,7 +28,7 @@ function hero(
     me: BattleParticipant,
     over: { model?: '5e'; light?: boolean; bonusUsed?: boolean; off?: boolean }
 ): BattleParticipant {
-    return withD20State(
+    return OFFHAND.with(
         {
             ...me,
             abilities: {

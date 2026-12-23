@@ -7,7 +7,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { makeParticipant, seq } from '@/lib/utils/abilities/__tests__/fixtures';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { withD20State } from '@/systems/d20/rules/state';
+import { OFFHAND } from '@/systems/offhand/rules/ext-codec';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 const main: BattleAttack = {
@@ -41,7 +41,7 @@ interface Opts {
 const hero = (o: Opts = {}): BattleParticipant => {
     const p = makeParticipant({ id: 'a' });
 
-    return withD20State(
+    return OFFHAND.with(
         {
             ...p,
             abilities: {

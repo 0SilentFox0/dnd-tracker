@@ -6,6 +6,7 @@ import { resetTurnState } from '@/lib/utils/battle/turn/turn-state';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { d20State, withD20State } from '@/systems/d20/rules/public';
+import { OFFHAND } from '@/systems/offhand/rules/ext-codec';
 import {
     retaliationResetState,
     retaliationStateData,
@@ -65,7 +66,7 @@ describe('retaliation count read', () => {
 
 describe('retaliationStateData', () => {
     it('writes the ext next to the d20 data and keeps what is there', () => {
-        const p = withD20State(of(), { attackedWithLight: true });
+        const p = OFFHAND.with(of(), { attackedWithLight: true });
 
         const data = retaliationStateData(p, 1);
 

@@ -1,3 +1,4 @@
+import { OFFHAND } from './rules/ext-codec';
 import { OFF_HAND_RULES, offHandResetState } from './rules/off-hand';
 
 import { defineAddon } from '@/lib/utils/rules/systems/compose';
@@ -8,4 +9,5 @@ export const OFFHAND_MODULE = defineAddon<RuleSystemDefinition>(() => ({
         secondaryAttack: OFF_HAND_RULES,
         turn: { resetState: [offHandResetState] },
     },
+    participant: { upgradeState: [OFFHAND.upgrade] },
 }));

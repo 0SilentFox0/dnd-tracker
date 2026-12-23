@@ -8,7 +8,7 @@ import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mut
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { withD20State } from '@/systems/d20/rules/state';
+import { OFFHAND } from '@/systems/offhand/rules/ext-codec';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 const base = createMockParticipant();
@@ -31,7 +31,7 @@ const off: BattleAttack = {
 };
 
 const hero = (fiveE: boolean): BattleParticipant =>
-    withD20State(
+    OFFHAND.with(
         {
             ...base,
             basicInfo: {

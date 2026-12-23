@@ -9,7 +9,7 @@ import { makeParticipant, resolved } from '@/lib/utils/abilities/__tests__/fixtu
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { resetSystemState } from '@/lib/utils/battle/turn/turn-state';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import { d20State, withD20State } from '@/systems/d20/rules/public';
+import { OFFHAND } from '@/systems/offhand/rules/ext-codec';
 
 describe('offhand module composition', () => {
     it('the module adds the off-hand hook and the turn reset', () => {
@@ -27,17 +27,17 @@ describe('offhand module composition', () => {
     });
 
     it('attackedWithLight resets at turn end only with the module', () => {
-        const armed = withD20State(createMockParticipant(), {
+        const armed = OFFHAND.with(createMockParticipant(), {
             attackedWithLight: true,
         });
 
         expect(
-            d20State(resetSystemState(armed, 'turn', dnd5eRules()))
-                .attackedWithLight
+            OFFHAND.of(resetSystemState(armed, 'turn', dnd5eRules()))
+                ?.attackedWithLight
         ).toBeUndefined();
         expect(
-            d20State(resetSystemState(armed, 'turn', bareD20Rules()))
-                .attackedWithLight
+            OFFHAND.of(resetSystemState(armed, 'turn', bareD20Rules()))
+                ?.attackedWithLight
         ).toBe(true);
     });
 });
@@ -67,7 +67,7 @@ describe('Nick mastery frees the off-hand attack', () => {
             ],
         });
 
-        return withD20State(
+        return OFFHAND.with(
             {
                 ...p,
                 abilities: { ...p.abilities, damageModel: '5e' },

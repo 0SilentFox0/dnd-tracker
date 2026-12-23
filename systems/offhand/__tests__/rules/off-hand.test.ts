@@ -4,7 +4,7 @@ import { AttackType } from '@/lib/constants/battle';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { resetTurnState } from '@/lib/utils/battle/turn/turn-state';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { d20State, withD20State } from '@/systems/d20/rules/public';
+import { OFFHAND } from '@/systems/offhand/rules/ext-codec';
 import { OFF_HAND_RULES } from '@/systems/offhand/rules/off-hand';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
@@ -36,14 +36,14 @@ describe('d20 off-hand', () => {
     it('is ready after a light main-hand attack, in the slot form', () => {
         const armed = OFF_HAND_RULES.arm(five(), light);
 
-        expect(d20State(armed).attackedWithLight).toBe(true);
+        expect(OFFHAND.of(armed)?.attackedWithLight).toBe(true);
         expect(OFF_HAND_RULES.ready(armed)).toBe(true);
     });
 
     it('is not ready without the light attack, without an off-hand weapon, or with the bonus action spent', () => {
         expect(OFF_HAND_RULES.ready(five())).toBe(false);
 
-        const armed = withD20State(five(), { attackedWithLight: true });
+        const armed = OFFHAND.with(five(), { attackedWithLight: true });
 
         expect(
             OFF_HAND_RULES.ready({
@@ -65,7 +65,7 @@ describe('d20 off-hand', () => {
     it('is not ready for a non-5e participant', () => {
         const p = five();
 
-        const armed = withD20State(
+        const armed = OFFHAND.with(
             { ...p, abilities: { ...p.abilities, damageModel: undefined } },
             { attackedWithLight: true }
         );
@@ -90,12 +90,12 @@ describe('d20 off-hand', () => {
 
     it('a new turn clears the readiness', () => {
         const slot = resetTurnState(
-            withD20State(five(), { attackedWithLight: true }),
+            OFFHAND.with(five(), { attackedWithLight: true }),
             { rules: DEFAULT_RULES }
         );
 
         expect(
-            d20State({ ...five(), battleData: slot }).attackedWithLight
+            OFFHAND.of({ ...five(), battleData: slot })?.attackedWithLight
         ).toBe(undefined);
     });
 });

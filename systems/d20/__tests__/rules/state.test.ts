@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import {
-    D20_STATE,
     d20State,
     d20StateData,
     withD20State,
 } from '@/systems/d20/rules/state';
+import { OFFHAND } from '@/systems/offhand/rules/ext-codec';
 import type { BattleParticipant } from '@/types/battle';
 
 const of = (
@@ -16,6 +16,11 @@ const of = (
 
     return { ...p, battleData: { ...p.battleData, ...battleData } };
 };
+
+const stateOf = (p: BattleParticipant) => ({
+    ...d20State(p),
+    ...OFFHAND.of(p),
+});
 
 const SAVES = { successes: 1, failures: 2, stable: false };
 
@@ -28,22 +33,22 @@ describe('d20State read', () => {
             },
         });
 
-        expect(d20State(p)).toEqual({
+        expect(stateOf(p)).toEqual({
             deathSaves: SAVES,
             attackedWithLight: true,
         });
     });
 
     it('an empty slot is an empty state', () => {
-        expect(d20State(of({ system: { key: 'd20', data: {} } }))).toEqual({});
+        expect(stateOf(of({ system: { key: 'd20', data: {} } }))).toEqual({});
     });
 
     it('has nothing without a slot', () => {
-        expect(d20State(of({}))).toEqual({});
+        expect(stateOf(of({}))).toEqual({});
     });
 
     it("another system's slot is ignored", () => {
-        expect(d20State(of({ system: { key: 'other', data: {} } }))).toEqual(
+        expect(stateOf(of({ system: { key: 'other', data: {} } }))).toEqual(
             {}
         );
     });
@@ -60,29 +65,26 @@ describe('d20State read', () => {
             },
         });
 
-        expect(d20State(p)).toEqual({ inspirationSpent: true });
+        expect(stateOf(p)).toEqual({ inspirationSpent: true });
     });
 });
 
 describe('d20StateData', () => {
-    it('writes the slot with the patch merged in', () => {
+    it('writes its own entry and leaves the flat fields of other modules', () => {
         const prev = {
             key: 'd20',
             data: { deathSaves: SAVES, inspiration: true },
         };
 
-        const data = d20StateData(of({ system: prev }), {
+        const data = OFFHAND.patch(of({ system: prev }), {
             attackedWithLight: true,
         });
 
         expect(data.system).toEqual({
             key: 'd20',
             data: {
-                ext: {
-                    deathsaves: SAVES,
-                    inspiration: { available: true },
-                    offhand: { attackedWithLight: true },
-                },
+                ...prev.data,
+                ext: { offhand: { attackedWithLight: true } },
             },
         });
     });
@@ -109,7 +111,7 @@ describe('d20StateData', () => {
         });
     });
 
-    it('a patch key set to undefined drops the field', () => {
+    it('clearing one module keeps the state of the others', () => {
         const p = of({
             system: {
                 key: 'd20',
@@ -117,18 +119,16 @@ describe('d20StateData', () => {
             },
         });
 
-        expect(
-            D20_STATE.read(
-                d20StateData(p, { attackedWithLight: undefined }).system
-            )
-        ).toEqual({ inspiration: true });
+        expect(stateOf(OFFHAND.with(p, undefined))).toEqual({
+            inspiration: true,
+        });
     });
 
     it('never writes an empty state into a missing slot', () => {
         expect(d20StateData(of({}), {})).toEqual({});
-        expect(d20StateData(of({}), { attackedWithLight: undefined })).toEqual(
-            {}
-        );
+        expect(
+            OFFHAND.patch(of({}), { attackedWithLight: undefined })
+        ).toEqual({});
     });
 
     it('an already written slot stays even when it empties', () => {
@@ -137,19 +137,19 @@ describe('d20StateData', () => {
         });
 
         expect(
-            d20StateData(p, { attackedWithLight: undefined }).system
+            OFFHAND.patch(p, { attackedWithLight: undefined }).system
         ).toEqual({ key: 'd20', data: {} });
     });
 });
 
 describe('withD20State', () => {
     it('returns the participant with the written state', () => {
-        const next = withD20State(
+        const next = OFFHAND.with(
             of({ system: { key: 'd20', data: { inspirationSpent: true } } }),
             { attackedWithLight: true }
         );
 
-        expect(d20State(next)).toEqual({
+        expect(stateOf(next)).toEqual({
             inspirationSpent: true,
             attackedWithLight: true,
         });
@@ -172,37 +172,36 @@ describe('state in ext (upgrade-on-read)', () => {
             },
         });
 
-        expect(d20State(p)).toEqual({
+        expect(stateOf(p)).toEqual({
             deathSaves: SAVES,
             inspirationSpent: true,
             attackedWithLight: true,
         });
     });
 
-    it('a write moves the legacy flat fields into ext and drops them', () => {
+    it('a write moves the flat field of its own module only', () => {
         const p = of({
             system: {
                 key: 'd20',
-                data: { deathSaves: SAVES, inspiration: true },
+                data: {
+                    deathSaves: SAVES,
+                    inspiration: true,
+                    attackedWithLight: true,
+                },
             },
         });
 
-        const next = withD20State(p, { attackedWithLight: true });
+        const next = OFFHAND.with(p, { attackedWithLight: true });
 
         expect(next.battleData.system).toEqual({
             key: 'd20',
             data: {
-                ext: {
-                    deathsaves: SAVES,
-                    inspiration: { available: true },
-                    offhand: { attackedWithLight: true },
-                },
+                deathSaves: SAVES,
+                inspiration: true,
+                ext: { offhand: { attackedWithLight: true } },
             },
         });
-        expect(d20State(next)).toEqual({
-            ...d20State(withD20State(p, {})),
-            attackedWithLight: true,
-        });
+        expect(stateOf(next)).toEqual(stateOf(p));
     });
 
     it('clearing a field is not undone by a legacy fallback', () => {
@@ -210,7 +209,7 @@ describe('state in ext (upgrade-on-read)', () => {
             system: { key: 'd20', data: { deathSaves: SAVES } },
         });
 
-        expect(d20State(withD20State(p, { deathSaves: undefined }))).toEqual(
+        expect(stateOf(withD20State(p, { deathSaves: undefined }))).toEqual(
             {}
         );
     });

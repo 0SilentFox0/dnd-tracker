@@ -1,4 +1,5 @@
-import './ext-codec';
+import { OFFHAND } from './ext-codec';
+
 import { AttackType } from '@/lib/constants/battle';
 import { hasTrait } from '@/lib/utils/battle/common/weapon-trait';
 import { attackKindOf } from '@/lib/utils/battle/kit';
@@ -6,18 +7,13 @@ import type {
     OffHandRules,
     TurnStateReset,
 } from '@/lib/utils/rules/systems/types';
-import {
-    d20State,
-    isFiveE,
-    nickFree,
-    withD20State,
-} from '@/systems/d20/rules/public';
+import { isFiveE, nickFree } from '@/systems/d20/rules/public';
 
 export const OFF_HAND_RULES: OffHandRules = {
     allowed: isFiveE,
     ready: (p) =>
         isFiveE(p) &&
-        !!d20State(p).attackedWithLight &&
+        !!OFFHAND.of(p)?.attackedWithLight &&
         p.battleData.attacks.some(
             (a) =>
                 a.hand === 'off' &&
@@ -29,11 +25,11 @@ export const OFF_HAND_RULES: OffHandRules = {
         attackKindOf(attack.type) === AttackType.MELEE &&
         hasTrait(attack, 'light') &&
         isFiveE(p)
-            ? withD20State(p, { attackedWithLight: true })
+            ? OFFHAND.with(p, { attackedWithLight: true })
             : p,
 };
 
 export const offHandResetState: TurnStateReset = (p, scope) =>
-    scope === 'turn' && d20State(p).attackedWithLight
-        ? withD20State(p, { attackedWithLight: undefined })
+    scope === 'turn' && OFFHAND.of(p)?.attackedWithLight
+        ? OFFHAND.with(p, undefined)
         : p;

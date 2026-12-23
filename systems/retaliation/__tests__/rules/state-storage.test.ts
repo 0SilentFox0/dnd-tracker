@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import '@/lib/utils/rules/systems/registry';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
-import { withD20State } from '@/systems/d20/rules/public';
+import { OFFHAND } from '@/systems/offhand/rules/ext-codec';
 import {
     retaliationStateData,
     retaliationsUsedOf,
@@ -72,7 +72,7 @@ describe('retaliation ext storage shape', () => {
             data: { ext: { retaliation: { used: 2 } } },
         };
 
-        const next = withD20State(of(prev), { attackedWithLight: true });
+        const next = OFFHAND.with(of(prev), { attackedWithLight: true });
 
         expect(next.battleData.system).toEqual({
             key: 'd20',
