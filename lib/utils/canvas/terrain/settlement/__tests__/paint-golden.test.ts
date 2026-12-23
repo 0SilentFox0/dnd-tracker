@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { createTrace, tracing2d } from '@/lib/utils/canvas/__tests__/trace';
 import { drawDome } from '@/lib/utils/canvas/terrain/settlement/buildings';
-import { groundLayer } from '@/lib/utils/canvas/terrain/settlement/ground';
+import { groundLayer } from '@/lib/utils/canvas/terrain/settlement/ground-cover';
 import { drawRoofPart } from '@/lib/utils/canvas/terrain/settlement/roofs';
 import { type PaintCtx, type SettlementTextures, STY,type StyleKey } from '@/lib/utils/canvas/terrain/settlement/style';
 import { drawTree } from '@/lib/utils/canvas/terrain/settlement/trees';
@@ -17,7 +17,8 @@ const pattern = (write: (line: string) => void) => ({ setTransform: (m: unknown)
 function setup(st: StyleKey, textured = true) {
     const trace = createTrace();
 
-    const made: string[] = [];
+    // what is drawn on a scratch canvas is kept apart: when it was drawn does not matter
+    const scratch: { size: string; trace: ReturnType<typeof createTrace> }[] = [];
 
     const avg = Object.fromEntries([...ROOFS, 'lead'].map((rk, i) => [rk, [90 + i * 12, 80 + i * 9, 60 + i * 5]])) as SettlementTextures['avg'];
 
@@ -34,13 +35,15 @@ function setup(st: StyleKey, textured = true) {
         S: STY[st],
         tex,
         createCanvas: (w, h) => {
-            made.push(`${w}x${h}`);
+            const own = createTrace();
 
-            return { width: w, height: h, getContext: () => tracing2d(null, trace.write) } as unknown as HTMLCanvasElement;
+            scratch.push({ size: `${w}x${h}`, trace: own });
+
+            return { width: w, height: h, getContext: () => tracing2d(null, own.write) } as unknown as HTMLCanvasElement;
         },
     };
 
-    return { p, trace, made };
+    return { p, trace, scratch };
 }
 
 const house = (patch: Partial<SBuilding> = {}): SBuilding => ({
@@ -102,14 +105,14 @@ describe('settlement painters: golden calls', () => {
             const steps: Record<string, unknown> = {};
 
             for (const biome of ['savanna-grass-1', 'jungle-floor-2'] as const) {
-                const { p, trace, made } = setup(st);
+                const { p, trace, scratch } = setup(st);
 
                 const M = { ...emptySettlement({ w: 460, h: 320 }, '7'), biome };
 
                 const rnd = mulberry32(99);
 
                 groundLayer(p, M, rnd, makeNoise(mulberry32(5)));
-                steps[biome] = { ...trace.cut(), made, next: rnd() };
+                steps[biome] = { ...trace.cut(), scratch: scratch.map((s) => ({ size: s.size, ...s.trace.cut() })), next: rnd() };
             }
 
             expect(steps).toMatchSnapshot();

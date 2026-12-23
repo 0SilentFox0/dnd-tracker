@@ -1,4 +1,4 @@
-import { FORE, INK } from '@/lib/utils/canvas/terrain/settlement/painted/props';
+import { FORE, INK } from '@/lib/utils/canvas/terrain/settlement/painted/oblique';
 import { hsl, type PaintCtx } from '@/lib/utils/canvas/terrain/settlement/style';
 import { drawDock } from '@/lib/utils/canvas/terrain/settlement/water-objects';
 import { rectCorners } from '@/lib/utils/terrain/settlement/geometry';

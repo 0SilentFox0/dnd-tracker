@@ -3,20 +3,28 @@
 exports[`settlement painters: golden calls > ground, c 1`] = `
 {
   "jungle-floor-2": {
-    "calls": 3398,
-    "digest": "fb07f6f3d9c08b43",
-    "made": [
-      "115x80",
-    ],
+    "calls": 3396,
+    "digest": "6176bac32a16075d",
     "next": 0.5925710040610284,
+    "scratch": [
+      {
+        "calls": 2,
+        "digest": "7fe86514cb61b3d7",
+        "size": "115x80",
+      },
+    ],
   },
   "savanna-grass-1": {
-    "calls": 3430,
-    "digest": "793d34997d5d6c43",
-    "made": [
-      "115x80",
-    ],
+    "calls": 3428,
+    "digest": "65e446ed60cfd17e",
     "next": 0.5925710040610284,
+    "scratch": [
+      {
+        "calls": 2,
+        "digest": "4176726b03a9ef43",
+        "size": "115x80",
+      },
+    ],
   },
 }
 `;
@@ -24,20 +32,28 @@ exports[`settlement painters: golden calls > ground, c 1`] = `
 exports[`settlement painters: golden calls > ground, p 1`] = `
 {
   "jungle-floor-2": {
-    "calls": 2257,
-    "digest": "35daee9297c953bd",
-    "made": [
-      "115x80",
-    ],
+    "calls": 2255,
+    "digest": "427020aa53d8b0e4",
     "next": 0.10380892385728657,
+    "scratch": [
+      {
+        "calls": 2,
+        "digest": "14ac15b339c2bc20",
+        "size": "115x80",
+      },
+    ],
   },
   "savanna-grass-1": {
-    "calls": 2257,
-    "digest": "35daee9297c953bd",
-    "made": [
-      "115x80",
-    ],
+    "calls": 2255,
+    "digest": "427020aa53d8b0e4",
     "next": 0.10380892385728657,
+    "scratch": [
+      {
+        "calls": 2,
+        "digest": "14ac15b339c2bc20",
+        "size": "115x80",
+      },
+    ],
   },
 }
 `;
