@@ -1,7 +1,14 @@
 #!/usr/bin/env tsx
 import { writeFile } from 'node:fs/promises';
 
+import { assertSeedTarget } from '@/scripts/seed/seed-library-lib';
+
 async function main() {
+    assertSeedTarget(
+        process.env.DATABASE_URL,
+        process.argv.includes('--allow-remote')
+    );
+
     const mapId = process.argv[2];
 
     const out = process.argv[3];
