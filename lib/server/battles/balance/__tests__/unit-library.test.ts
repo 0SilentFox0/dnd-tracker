@@ -201,3 +201,126 @@ describe('loadUnitLibraryStats: правила системи', () => {
         spy.mockRestore();
     });
 });
+
+describe('loadUnitLibraryStats: columns', () => {
+    type Query = { select?: Record<string, boolean> };
+
+    /** Answers like Prisma: only the selected columns; reading another one fails the test (the picture is copied, no stat uses it). */
+    const onlySelected =
+        (rows: Array<Record<string, unknown>>) =>
+        async ({ select }: Query) =>
+            rows.map((stored) =>
+                select
+                    ? new Proxy(
+                          Object.fromEntries(
+                              Object.entries(stored).filter(
+                                  ([key]) => select[key]
+                              )
+                          ),
+                          {
+                              get(target, key) {
+                                  if (
+                                      typeof key === 'string' &&
+                                      key in stored &&
+                                      !(key in target) &&
+                                      key !== 'avatar'
+                                  )
+                                      throw new Error(`not selected: ${key}`);
+
+                                  return Reflect.get(target, key);
+                              },
+                          }
+                      )
+                    : stored
+            );
+
+    const passive = (id: string, damageType: string) => ({
+        id,
+        name: id,
+        trigger: { event: 'passive' },
+        effects: [
+            {
+                kind: 'flag',
+                flag: 'resistance',
+                damageType,
+                percent: 50,
+            },
+        ],
+    });
+
+    const dragon = {
+        ...row('dragon', 5, 90, [{ damageDice: '2d8', type: 'melee' }]),
+        campaignId: 'camp',
+        avatar: 'https://cdn.example.invalid/dragon.webp',
+        createdAt: new Date(0),
+        sourceId: 'base',
+        sourceHash: 'hash',
+        slug: 'dragon',
+        levelScaling: { hpPerLevel: 3 },
+        raceId: 'elf',
+        constitution: 14,
+        intelligence: 10,
+        wisdom: 12,
+        charisma: 8,
+        armorClass: 17,
+        initiative: 2,
+        speed: 40,
+        gridSize: 2,
+        minTargets: 1,
+        proficiencyBonus: 3,
+        immunities: ['poison'],
+        abilities: [passive('scales', 'fire')],
+        cr: 5,
+        xp: 1800,
+        multiattack: 2,
+        legendaryActions: 1,
+        legendaryResistances: 1,
+        saveProficiencies: ['wisdom'],
+        statblock: { size: 'large', creatureType: 'dragon' },
+        spellcasting: {},
+        characteristics: {},
+    };
+
+    const elf = {
+        id: 'elf',
+        campaignId: 'camp',
+        name: 'Elf',
+        abilities: [passive('grace', 'cold')],
+        profile: { lore: 'long' },
+        choices: [],
+        passiveAbility: { description: 'text' },
+        availableSkills: [],
+        disabledSkills: [],
+        spellSlotProgression: [],
+        createdAt: new Date(0),
+        updatedAt: new Date(0),
+    };
+
+    it.each([
+        ['5e', DEFAULT_RULES],
+        ['wfrp', { ...DEFAULT_RULES, system: { key: 'wfrp' } }],
+    ])('%s stats need no column outside the select', async (_name, rules) => {
+        db.spellFindMany.mockResolvedValue([]);
+        db.unitFindMany.mockResolvedValue([dragon]);
+        db.raceFindMany.mockResolvedValue([elf] as never);
+
+        const whole = await loadUnitLibraryStats('camp', rules);
+
+        expect(whole[0].resist).toMatchObject({
+            'melee:fire': 50,
+            'melee:cold': 50,
+        });
+
+        db.unitFindMany.mockImplementation(onlySelected([dragon]));
+        db.raceFindMany.mockImplementation(onlySelected([elf]) as never);
+
+        expect(await loadUnitLibraryStats('camp', rules)).toEqual(whole);
+
+        const [units] = db.unitFindMany.mock.lastCall as [Query];
+
+        const [races] = db.raceFindMany.mock.lastCall as unknown as [Query];
+
+        expect(units.select).not.toHaveProperty('sourceHash');
+        expect(races.select).not.toHaveProperty('profile');
+    });
+});

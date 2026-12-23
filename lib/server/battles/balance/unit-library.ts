@@ -1,3 +1,5 @@
+import type { Prisma } from '@prisma/client';
+
 import { ParticipantSide } from '@/lib/constants/battle';
 import { prisma } from '@/lib/db';
 import { systemServerOf } from '@/lib/server/systems/lookup';
@@ -18,18 +20,69 @@ import { withColumnView } from '@/lib/utils/rules/systems/column-view';
 import type { BattleParticipant } from '@/types/battle';
 import type { RaceRow } from '@/types/races';
 
+/** Every column the participant builder reads; the test runs it on rows without the others. */
+const LIBRARY_UNIT_SELECT = {
+    id: true,
+    name: true,
+    raceId: true,
+    level: true,
+    strength: true,
+    dexterity: true,
+    constitution: true,
+    intelligence: true,
+    wisdom: true,
+    charisma: true,
+    armorClass: true,
+    initiative: true,
+    speed: true,
+    gridSize: true,
+    maxHp: true,
+    proficiencyBonus: true,
+    attacks: true,
+    knownSpells: true,
+    immunities: true,
+    maxTargets: true,
+    minTargets: true,
+    abilities: true,
+    cr: true,
+    xp: true,
+    multiattack: true,
+    legendaryActions: true,
+    legendaryResistances: true,
+    saveProficiencies: true,
+    statblock: true,
+    spellcasting: true,
+    characteristics: true,
+} satisfies Prisma.UnitSelect;
+
+const LIBRARY_RACE_SELECT = {
+    id: true,
+    name: true,
+    abilities: true,
+} satisfies Prisma.RaceSelect;
+
+type LibraryUnit = Prisma.UnitGetPayload<{
+    select: typeof LIBRARY_UNIT_SELECT;
+}>;
+
+type LibraryRace = Prisma.RaceGetPayload<{
+    select: typeof LIBRARY_RACE_SELECT;
+}>;
+
 /** The participants the battle would build; resistances (unit and race abilities, immunities) and system hit models read them. */
 async function builtUnitsById(
-    units: UnitFromPrisma[],
-    races: RaceRow[],
+    units: LibraryUnit[],
+    races: LibraryRace[],
     rules: Ruleset
 ): Promise<Map<string, BattleParticipant>> {
-    const racesById = Object.fromEntries(races.map((r) => [r.id, r]));
+    const racesById = Object.fromEntries(
+        races.map((r) => [r.id, r as RaceRow])
+    );
 
     const built = await Promise.all(
         units.map((u) =>
             createBattleParticipantFromUnit(
-                u,
+                u as UnitFromPrisma,
                 '',
                 ParticipantSide.ENEMY,
                 1,
@@ -83,8 +136,14 @@ export async function loadUnitLibraryStats(
     const system = ruleSystemOf(rules);
 
     const [stored, races, summonSources] = await Promise.all([
-        prisma.unit.findMany({ where: { campaignId } }),
-        prisma.race.findMany({ where: { campaignId } }),
+        prisma.unit.findMany({
+            where: { campaignId },
+            select: LIBRARY_UNIT_SELECT,
+        }),
+        prisma.race.findMany({
+            where: { campaignId },
+            select: LIBRARY_RACE_SELECT,
+        }),
         loadSummonSources(campaignId),
     ]);
 
@@ -111,7 +170,8 @@ export async function loadUnitLibraryStats(
             spellsById,
             built && unitResistances(built),
             saveDcBaseOf(rules),
-            system.participant?.unitStatblock?.(u) ?? false
+            system.participant?.unitStatblock?.(u as UnitFromPrisma) ??
+                false
         );
 
         const stats = built ? balance.unitStats(base, built) : base;
