@@ -5,6 +5,8 @@ import {
     type Counts,
     type GrowthVerdict,
     growthVerdict,
+    type RenamesOf,
+    renamesSince,
     settleVerdicts,
 } from './ratchet-growth';
 import { countCoreImports } from './system-core-imports';
@@ -100,12 +102,13 @@ const countsOf = (s: Snapshot): Record<string, Counts> => ({
 export const snapshotVerdicts = (
     next: Snapshot,
     recorded: Snapshot,
-    argv: string[]
+    argv: string[],
+    renamesOf?: RenamesOf
 ): GrowthVerdict[] => {
     const before = countsOf(recorded);
 
     return Object.entries(countsOf(next)).map(([file, counts]) =>
-        growthVerdict(file, counts, before[file], argv)
+        growthVerdict(file, counts, before[file], argv, renamesOf)
     );
 };
 
@@ -139,7 +142,7 @@ const scannedSnapshot = (): Snapshot => {
 export const writeSnapshots = (argv: string[] = process.argv): void => {
     const next = scannedSnapshot();
 
-    settleVerdicts(snapshotVerdicts(next, recordedSnapshot(), argv));
+    settleVerdicts(snapshotVerdicts(next, recordedSnapshot(), argv, renamesSince));
 
     const write = (file: string, value: unknown) =>
         fs.writeFileSync(

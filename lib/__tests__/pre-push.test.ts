@@ -1,46 +1,28 @@
-import { execFileSync, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+import { envWithoutGit, tempRepo } from './helpers/temp-repo';
 
 const HOOK = path.resolve(__dirname, '../../scripts/git-hooks/pre-push');
 
 const LOG = 'pnpm.log';
 
-// inside a hook git sets GIT_DIR, which would point these commands at the real repo
-const env = (): NodeJS.ProcessEnv => ({
-    ...Object.fromEntries(
-        Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_'))
-    ),
-    NODE_ENV: 'test',
-});
-
 describe('the lint step of pre-push', () => {
-    let dir: string;
-
-    const git = (...args: string[]) =>
-        execFileSync(
-            'git',
-            ['-c', 'user.name=t', '-c', 'user.email=t@t.t', ...args],
-            { cwd: dir, env: env(), stdio: 'pipe' }
-        );
-
-    const write = (file: string) => {
-        fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
-        fs.writeFileSync(path.join(dir, file), 'x\n');
-    };
+    let repo: ReturnType<typeof tempRepo>;
 
     const commit = (...files: string[]) => {
-        files.forEach(write);
-        git('add', '-A');
-        git('commit', '-qm', 'x');
+        files.forEach((file) => repo.write(file));
+        repo.commit();
     };
 
     const push = () => {
+        const { dir } = repo;
+
         const run = spawnSync('sh', [HOOK], {
             cwd: dir,
-            env: { ...env(), PATH: `${dir}/.git/bin:${process.env.PATH}` },
+            env: { ...envWithoutGit(), PATH: `${dir}/.git/bin:${process.env.PATH}` },
             input: '',
             encoding: 'utf8',
         });
@@ -55,8 +37,10 @@ describe('the lint step of pre-push', () => {
     };
 
     beforeEach(() => {
-        dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pre-push-'));
-        git('init', '-q', '-b', 'main');
+        repo = tempRepo('pre-push-');
+
+        const { dir, git } = repo;
+
         fs.mkdirSync(path.join(dir, '.git/bin'));
         fs.writeFileSync(
             path.join(dir, '.git/bin/pnpm'),
@@ -67,10 +51,10 @@ describe('the lint step of pre-push', () => {
         git('checkout', '-qb', 'topic');
     });
 
-    afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
+    afterEach(() => repo.remove());
 
     it('lints what changed since main, .mts too, and goes on', () => {
-        fs.rmSync(path.join(dir, 'gone.ts'));
+        fs.rmSync(path.join(repo.dir, 'gone.ts'));
         commit('a/[id]/b c.tsx', 'd.mts', 'e.mjs', 'f.md', 'ї.ts');
 
         const { status, linted, log } = push();
@@ -82,7 +66,7 @@ describe('the lint step of pre-push', () => {
 
     it('leaves out a file deleted in the working tree', () => {
         commit('a.ts', 'z.ts');
-        fs.rmSync(path.join(dir, 'z.ts'));
+        fs.rmSync(path.join(repo.dir, 'z.ts'));
 
         expect(push()).toMatchObject({ status: 0, linted: 'a.ts' });
     });
@@ -95,7 +79,7 @@ describe('the lint step of pre-push', () => {
 
     it('skips with a message when there is no main to compare with', () => {
         commit('a.ts');
-        git('branch', '-qD', 'main');
+        repo.git('branch', '-qD', 'main');
 
         const { status, out, linted, log } = push();
 

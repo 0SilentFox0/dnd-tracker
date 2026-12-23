@@ -1,10 +1,15 @@
-import { describe, expect, it } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { tempRepo } from './helpers/temp-repo';
 
 import { cycleFileCounts } from '@/scripts/shared/cycles';
 import {
     allowGrowthReason,
     growthOf,
     growthVerdict,
+    renamesSince,
 } from '@/scripts/shared/ratchet-growth';
 import { type Snapshot, snapshotVerdicts } from '@/scripts/shared/system-ratchet';
 
@@ -74,7 +79,7 @@ describe('growthVerdict', () => {
         ).toBe(false);
     });
 
-    it('a move needs a reason too, and shows both ends', () => {
+    it('a split needs a reason too, and shows both ends', () => {
         const next = { 'old.ts': 1, 'new.ts': 3 };
 
         const prev = { 'old.ts': 4 };
@@ -98,6 +103,187 @@ describe('growthVerdict', () => {
         ).toBe(false));
 });
 
+describe('a move that git confirms', () => {
+    const verdict = (
+        next: Record<string, number>,
+        prev: Record<string, number>,
+        renames: Record<string, string> = { 'a.ts': 'dir/b.ts' },
+        argv: string[] = ['--write']
+    ) =>
+        growthVerdict(
+            'f.json',
+            next,
+            prev,
+            argv,
+            () => new Map(Object.entries(renames))
+        );
+
+    it.each([
+        ['a file', 'a.ts', 'dir/b.ts'],
+        ['a function', 'a.ts#Outer.inner~2', 'dir/b.ts#Outer.inner~2'],
+        ['an entry of a group', 'd20 a.ts', 'd20 dir/b.ts'],
+        ['the edges of a cycle', 'edges:a.ts', 'edges:dir/b.ts'],
+    ])('passes without a reason and is printed: %s', (_, from, to) => {
+        const v = verdict({ [to]: 3 }, { [from]: 4 });
+
+        expect(v.ok).toBe(true);
+        expect(v.message).toContain(`${from} -> ${to}: 3`);
+    });
+
+    it.each<[string, Record<string, number>, Record<string, number>]>([
+        ['a higher number', { 'dir/b.ts': 5 }, { 'a.ts': 4 }],
+        [
+            'a copy: the old entry is still there',
+            { 'a.ts': 4, 'dir/b.ts': 4 },
+            { 'a.ts': 4 },
+        ],
+        [
+            'a target that had an entry',
+            { 'dir/b.ts': 4 },
+            { 'a.ts': 4, 'dir/b.ts': 1 },
+        ],
+        ['a file git did not pair', { 'c.ts': 4 }, { 'a.ts': 4 }],
+        [
+            'another function of the file',
+            { 'dir/b.ts#g': 130 },
+            { 'a.ts#f': 130 },
+        ],
+        ['another group', { 'wfrp dir/b.ts': 1 }, { 'd20 a.ts': 1 }],
+        [
+            'the other half of a split',
+            { 'dir/b.ts': 2, 'dir/c.ts': 2 },
+            { 'a.ts': 4 },
+        ],
+    ])('still asks for a reason: %s', (_, next, prev) =>
+        expect(verdict(next, prev).ok).toBe(false)
+    );
+
+    it('is told apart from the growth next to it', () => {
+        const next = { 'dir/b.ts': 4, 'new.ts': 1 };
+
+        const refused = verdict(next, { 'a.ts': 4 });
+
+        expect(refused.ok).toBe(false);
+        expect(refused.message).toMatch(
+            /refusing[^]*new\.ts: 0 -> 1[^]*moved[^]*a\.ts -> dir\/b\.ts: 4/
+        );
+        expect(refused.message).not.toContain('dir/b.ts: 0 -> 4');
+
+        const allowed = verdict(next, { 'a.ts': 4 }, undefined, [
+            '--allow-growth',
+            'why',
+        ]);
+
+        expect(allowed.ok).toBe(true);
+        expect(allowed.message).toContain('f.json 4 -> 5 - why');
+        expect(allowed.message).not.toContain('dir/b.ts: 0 -> 4');
+    });
+
+    it('git is not asked when nothing grew', () => {
+        const renames = vi.fn(() => new Map<string, string>());
+
+        growthVerdict('f.json', { a: 1 }, { a: 2 }, [], renames);
+        expect(renames).not.toHaveBeenCalled();
+    });
+});
+
+describe('renamesSince', () => {
+    const BASELINE = 'ratchets/r.json';
+
+    const lines = (from: number, count: number) =>
+        Array.from({ length: count }, (_, i) => `const v${from + i} = 1;\n`);
+
+    const body = lines(0, 100).join('');
+
+    let repo: ReturnType<typeof tempRepo>;
+
+    const renames = () =>
+        Object.fromEntries(renamesSince(BASELINE, repo.dir));
+
+    const move = (from: string, to: string) => {
+        fs.mkdirSync(path.dirname(path.join(repo.dir, to)), {
+            recursive: true,
+        });
+        repo.git('mv', from, to);
+    };
+
+    beforeEach(() => {
+        for (const key of Object.keys(process.env))
+            if (key.startsWith('GIT_')) vi.stubEnv(key, undefined);
+
+        repo = tempRepo('ratchet-');
+        repo.write('lib/a b [id].ts', body);
+        repo.write('lib/c.ts', lines(500, 100).join(''));
+        repo.write(BASELINE, '{}\n');
+        repo.commit();
+    });
+
+    afterEach(() => {
+        repo.remove();
+        vi.unstubAllEnvs();
+    });
+
+    it('pairs a folder moved with git mv, before the commit', () => {
+        move('lib', 'systems/x');
+        expect(renames()).toEqual({
+            'lib/a b [id].ts': 'systems/x/a b [id].ts',
+            'lib/c.ts': 'systems/x/c.ts',
+        });
+    });
+
+    it('pairs it after the move and the edit went in as two commits, a second move too', () => {
+        move('lib/c.ts', 'systems/x/c.ts');
+        repo.commit();
+        repo.write('systems/x/c.ts', lines(490, 105).join(''));
+        repo.commit();
+        expect(renames()).toEqual({ 'lib/c.ts': 'systems/x/c.ts' });
+
+        move('systems/x/c.ts', 'systems/y/d.ts');
+        expect(renames()).toEqual({ 'lib/c.ts': 'systems/y/d.ts' });
+    });
+
+    it('forgets the moves the ratchet file was committed with', () => {
+        move('lib/c.ts', 'systems/x/c.ts');
+        repo.write(BASELINE, '{"a":1}\n');
+        repo.commit();
+        expect(renames()).toEqual({});
+    });
+
+    it('finds no pair for a rewritten file, a copy, a split and an unrelated file', () => {
+        move('lib/c.ts', 'systems/x/c.ts');
+        repo.write('systems/x/c.ts', lines(530, 100).join(''));
+        repo.write('lib/copy.ts', body);
+        repo.git('add', '-A');
+        expect(renames()).toEqual({});
+
+        repo.git('rm', '-qf', 'lib/a b [id].ts', 'lib/copy.ts');
+        repo.write('lib/half-1.ts', lines(0, 50).join(''));
+        repo.write('lib/half-2.ts', lines(50, 50).join(''));
+        repo.git('add', '-A');
+        expect(renames()).toEqual({});
+    });
+
+    it('one deleted file pays for one new file', () => {
+        move('lib/a b [id].ts', 'lib/one.ts');
+        repo.write('lib/two.ts', body);
+        repo.git('add', '-A');
+        expect(Object.keys(renames())).toEqual(['lib/a b [id].ts']);
+    });
+
+    it('does not see a plain mv before git add', () => {
+        fs.renameSync(
+            path.join(repo.dir, 'lib/c.ts'),
+            path.join(repo.dir, 'lib/d.ts')
+        );
+        expect(renames()).toEqual({});
+        repo.git('add', 'lib/d.ts');
+        expect(renames()).toEqual({ 'lib/c.ts': 'lib/d.ts' });
+    });
+
+    it('is empty for a ratchet file that was never committed', () =>
+        expect(renamesSince('ratchets/new.json', repo.dir).size).toBe(0));
+});
+
 describe('the system snapshot', () => {
     const empty = {
         imports: [],
@@ -110,12 +296,14 @@ describe('the system snapshot', () => {
     const verdicts = (
         next: Partial<Snapshot>,
         recorded: Partial<Snapshot>,
-        argv: string[] = ['--write']
+        argv: string[] = ['--write'],
+        renames: Record<string, string> = {}
     ) =>
         snapshotVerdicts(
             { ...empty, ...next },
             { ...empty, ...recorded },
-            argv
+            argv,
+            () => new Map(Object.entries(renames))
         ).filter((v) => !v.ok);
 
     const legendary = 'lib/server/battles/legendary-mutation.ts';
@@ -168,6 +356,25 @@ describe('the system snapshot', () => {
     ])('refuses a covered growth of %s', (_, next, recorded) =>
         expect(verdicts(next, recorded)).toHaveLength(1)
     );
+
+    it('a moved file passes in every part that counts files', () => {
+        const at = (file: string): Partial<Snapshot> => ({
+            imports: [{ file, reason: 'x' }],
+            surface: { ...empty.surface, code: { [file]: 2 } },
+            literals: { [file]: 1 },
+            vocab: { d20: { [file]: 3 } },
+            coreImports: { ui: { [file]: 4 } },
+        });
+
+        const [next, recorded] = [at('systems/x/a.ts'), at('lib/a.ts')];
+
+        expect(verdicts(next, recorded)).toHaveLength(5);
+        expect(
+            verdicts(next, recorded, undefined, {
+                'lib/a.ts': 'systems/x/a.ts',
+            })
+        ).toEqual([]);
+    });
 
     it('passes when entries only fall', () =>
         expect(

@@ -53,6 +53,21 @@ describe('ratchetGrowth', () => {
         expect(ratchetGrowth('r.json', { a: 1 }, { a: 4 })).toBeNull();
     });
 
+    it('passes a moved entry', () => {
+        const file = 'ratchets/function-length-exempt.json';
+
+        expect(
+            ratchetGrowth(file, { 'b.ts#f': 210 }, { 'a.ts#f': 210 })
+        ).toBeNull();
+        expect(
+            ratchetGrowth(
+                'ratchets/system-vocab-exempt.json',
+                { d20: { 'b.ts': 3 } },
+                { d20: { 'a.ts': 3 } }
+            )
+        ).toBeNull();
+    });
+
     it('accepts a ratchet file that is new on the branch', () => {
         expect(ratchetGrowth('r.json', ['x'], null)).toBeNull();
         expect(ratchetGrowth('r.json', [], null)).toBeNull();
