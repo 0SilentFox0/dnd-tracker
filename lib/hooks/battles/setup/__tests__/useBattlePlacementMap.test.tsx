@@ -8,7 +8,7 @@ const h = vi.hoisted(() => ({
     store: {} as Record<string, unknown>,
     tiles: undefined as unknown,
     tilesLoading: false,
-    derived: new Set<string>(),
+    derived: null as Set<string> | null,
 }));
 
 vi.mock('@/lib/hooks/battle-maps', () => ({
@@ -35,9 +35,18 @@ vi.mock('@/lib/hooks/battle-maps', () => ({
 vi.mock('@/lib/utils/battle/tiles/rle', () => ({
     decodeTileChunk: (data: string) => data,
 }));
-vi.mock('@/lib/utils/battle/tiles/derive', () => ({
-    deriveTileCells: () => ({ blocked: h.derived }),
-}));
+vi.mock('@/lib/utils/battle/tiles/derive', async (importOriginal) => {
+    const actual =
+        await importOriginal<typeof import('@/lib/utils/battle/tiles/derive')>();
+
+    return {
+        ...actual,
+        deriveTileCells: (...args: Parameters<typeof actual.deriveTileCells>) =>
+            h.derived
+                ? { blocked: h.derived }
+                : actual.deriveTileCells(...args),
+    };
+});
 
 import { placementTabShown, useBattlePlacementMap } from '../useBattlePlacementMap';
 
@@ -61,7 +70,7 @@ describe('useBattlePlacementMap', () => {
         h.store = { m1: full('m1', 5), m2: full('m2', 7) };
         h.tiles = undefined;
         h.tilesLoading = false;
-        h.derived = new Set();
+        h.derived = null;
     });
 
     it('uses the own map without a library pick and does not fetch', () => {
@@ -230,6 +239,24 @@ describe('useBattlePlacementMap', () => {
 
         expect(result.current.map?.blocked).toEqual(['1:1']);
         expect(result.current.tiles).toMatchObject({ mapId: 'm1', version: 3 });
+    });
+
+    it('a tile this tab does not know yet is an open cell, the map still opens', () => {
+        h.tiles = {
+            version: 4,
+            chunks: { objects: { '0:0': new Uint16Array(256).fill(65535) } },
+        };
+
+        const { result } = run({
+            campaignId: 'c',
+            library: { selectedId: 'm1', isLinked: false },
+            own: null,
+            initialMap: undefined,
+        });
+
+        expect(result.current.map).toMatchObject({ cols: 5 });
+        expect(result.current.map?.blocked).toBeUndefined();
+        expect(result.current.tiles).toMatchObject({ mapId: 'm1', version: 4 });
     });
 
     it('hides the placement tab for a picked library map until it has loaded', () => {

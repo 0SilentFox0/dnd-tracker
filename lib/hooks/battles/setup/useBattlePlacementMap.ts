@@ -103,7 +103,8 @@ export function useBattlePlacementMap({
                 rows: zoned.rows,
                 version: tileData.version,
             },
-            TILE_PROPERTIES
+            TILE_PROPERTIES,
+            { skipUnknown: true }
         );
 
         return {
