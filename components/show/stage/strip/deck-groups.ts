@@ -8,7 +8,6 @@ const option = (d: SlideDeckSummary) => ({
     label: `${d.title} (${d.slideCount})`,
 });
 
-/** Decks of this scene first; without any of them the list is flat. */
 export function deckGroups(
     labels: { own: string; other: string },
     decks: SlideDeckSummary[],

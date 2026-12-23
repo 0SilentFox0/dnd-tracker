@@ -14,7 +14,6 @@ import { FullscreenButton } from '@/components/show/stage/FullscreenButton';
 import type { ShowHostMode } from '@/lib/hooks/show';
 import { cn } from '@/lib/utils';
 
-/** Right strip: dice for a player, the console and player view for the DM, fullscreen for both. */
 export function ToolStrip({
     isDM,
     playerView,

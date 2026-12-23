@@ -1,18 +1,18 @@
 'use client';
 
-import type { KeyboardEvent } from 'react';
-import { type RefObject, useEffect, useRef } from 'react';
+import type { RefObject } from 'react';
 import { useTranslations } from 'next-intl';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { EyeOff, Music, Puzzle, Star } from 'lucide-react';
 
 import type { SlideMenuActions } from '../menu/slide-menu-items';
 import { SlideMenu } from '../menu/SlideMenu';
+import { ThumbBadges } from './ThumbBadges';
 
 import { HUD_FRAME_LIT, HudButton } from '@/components/hud';
 import { SlideThumb } from '@/components/show/SlideThumb';
 import { useReducedMotion } from '@/lib/hooks/common';
+import { useThumbMove } from '@/lib/hooks/show';
 import { cn } from '@/lib/utils';
 import type { Slide } from '@/types/show';
 
@@ -38,8 +38,6 @@ export function SlideFilmstripThumb({
 }) {
     const t = useTranslations('show');
 
-    const te = useTranslations('showEditor');
-
     const { selected, first, last } = position;
 
     const reducedMotion = useReducedMotion();
@@ -53,35 +51,14 @@ export function SlideFilmstripThumb({
         isDragging,
     } = useSortable({ id: slide.id });
 
-    const li = useRef<HTMLLIElement | null>(null);
-
-    const moved = useRef(false);
-
-    useEffect(() => {
-        if (!moved.current) return;
-
-        moved.current = false;
-
-        li.current
-            ?.querySelector<HTMLElement>('[aria-label][aria-current], button')
-            ?.focus();
-    }, [index]);
-
-    const onKeyDownCapture = (e: KeyboardEvent<HTMLLIElement>) => {
-        if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
-
-        moved.current = true;
-
-        e.preventDefault();
-        e.stopPropagation();
-        actions.move(slide.id, e.key === 'ArrowUp' ? -1 : 1);
-        e.currentTarget.querySelector('button')?.focus();
-    };
+    const { bind, onKeyDownCapture } = useThumbMove(index, (dir) =>
+        actions.move(slide.id, dir)
+    );
 
     return (
         <li
             ref={(node) => {
-                li.current = node;
+                bind(node);
                 setNodeRef(node);
             }}
             onKeyDownCapture={onKeyDownCapture}
@@ -124,37 +101,11 @@ export function SlideFilmstripThumb({
                             layers={{ fit: slide.fit ?? 'contain' }}
                         />
                     </span>
-                    <span className="absolute bottom-2 left-2 flex items-center gap-1 rounded-sm bg-black/60 px-1.5 text-xs text-white tabular-nums">
-                        {index + 1}
-                        {slide.hidden && (
-                            <EyeOff
-                                role="img"
-                                aria-label={t('hiddenMark')}
-                                className="size-3"
-                            />
-                        )}
-                        {actions.menu?.cover?.coverId === slide.id && (
-                            <Star
-                                role="img"
-                                aria-label={te('slideMenu.coverMark')}
-                                className="size-3 fill-current text-hud-accent-fg"
-                            />
-                        )}
-                        {slide.kind === 'puzzle' && (
-                            <Puzzle
-                                role="img"
-                                aria-label={t('grid.puzzle')}
-                                className="size-3"
-                            />
-                        )}
-                        {slide.trackId && (
-                            <Music
-                                role="img"
-                                aria-label={t('grid.hasTrack')}
-                                className="size-3"
-                            />
-                        )}
-                    </span>
+                    <ThumbBadges
+                        slide={slide}
+                        index={index}
+                        isCover={actions.menu?.cover?.coverId === slide.id}
+                    />
                 </HudButton>
                 <div className="absolute right-2 bottom-2">
                     <SlideMenu

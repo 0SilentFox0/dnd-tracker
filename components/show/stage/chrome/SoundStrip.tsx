@@ -16,7 +16,6 @@ import {
 } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 
-/** Left strip: the sound, and for a player the way out and the call. */
 export function SoundStrip({
     campaignId,
     isDM,

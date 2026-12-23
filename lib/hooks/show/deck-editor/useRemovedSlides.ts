@@ -7,7 +7,6 @@ import { MAX_SLIDES_PER_DECK } from '@/lib/constants/show';
 import { useToasts } from '@/lib/hooks/common';
 import type { Slide } from '@/types/show';
 
-/** Toasts that bring a removed slide back while it still can be. */
 export function useRemovedSlides(slides: Slide[], revision: number) {
     const te = useTranslations('showEditor');
 

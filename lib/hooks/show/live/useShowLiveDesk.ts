@@ -63,7 +63,6 @@ const NO_STORED: readonly LiveStroke[] = [];
 
 const NO_KEYS: Record<string, () => void> = {};
 
-/** What the stage draws over the slide: stored and passing ink, the last strike. */
 function useStageInk(show: ShowState | null, store: EphemeralInkStore) {
     const stored = show?.live?.ink;
 

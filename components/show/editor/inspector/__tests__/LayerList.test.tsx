@@ -244,6 +244,51 @@ describe('LayerList', () => {
         });
     });
 
+    const rename = (edit: LayerEditing, value: string, leave: (el: HTMLElement) => void) => {
+        fireEvent.keyDown(screen.getByRole('group'), { key: 'F2' });
+
+        const input = screen.getByLabelText('Назва шару');
+
+        expect(document.activeElement).toBe(input);
+        fireEvent.change(input, { target: { value } });
+        leave(input);
+        expect(screen.queryByLabelText('Назва шару')).toBeNull();
+
+        return edit.actions.update;
+    };
+
+    it('F2 renames; leaving the field commits, an empty name brings the default back', () => {
+        const edit = make([image('i1', 'Герб')]);
+
+        expect(rename(edit, 'Щит', (el) => fireEvent.blur(el))).toHaveBeenLastCalledWith('i1', { name: 'Щит' });
+        expect(rename(edit, '  ', (el) => fireEvent.blur(el))).toHaveBeenLastCalledWith('i1', { name: null });
+    });
+
+    it('Escape and an unchanged name change nothing', () => {
+        const edit = make([image('i1', 'Герб')]);
+
+        rename(edit, 'Щит', (el) => fireEvent.keyDown(el, { key: 'Escape' }));
+        rename(edit, ' Герб ', (el) => fireEvent.keyDown(el, { key: 'Enter' }));
+
+        expect(edit.actions.update).not.toHaveBeenCalled();
+    });
+
+    it('Alt+arrows on the row move it within the group and stop at its ends', () => {
+        const edit = make([image('i1'), image('i2')]);
+
+        const [top, bottom] = screen.getAllByRole('group');
+
+        fireEvent.keyDown(top, { key: 'ArrowUp', altKey: true });
+        fireEvent.keyDown(bottom, { key: 'ArrowDown', altKey: true });
+        fireEvent.keyDown(bottom, { key: 'ArrowUp' });
+        expect(edit.actions.move).not.toHaveBeenCalled();
+
+        fireEvent.keyDown(top, { key: 'ArrowDown', altKey: true });
+        expect(edit.actions.move).toHaveBeenLastCalledWith('i2', 0);
+        fireEvent.keyDown(bottom, { key: 'ArrowUp', altKey: true });
+        expect(edit.actions.move).toHaveBeenLastCalledWith('i1', 1);
+    });
+
     it('shows the empty state and the phone hint', () => {
         make([]);
 

@@ -34,7 +34,6 @@ export async function puzzleImage(source: File | string) {
     return { imageWidth: width, imageHeight: height };
 }
 
-/** Images of the slides already in the deck: the main one and the overlays. */
 export function useSlideImages(
     slides: Slide[],
     dispatch: Dispatch<DeckDraftAction>,

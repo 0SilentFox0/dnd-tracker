@@ -8,7 +8,6 @@ const stopScroll = (e: TouchEvent) => {
     if (e.cancelable) e.preventDefault();
 };
 
-/** While a piece is in the hand the whole window moves, turns and drops it. */
 export function useDragListeners(
     active: boolean,
     move: (e: PointerEvent) => void,
