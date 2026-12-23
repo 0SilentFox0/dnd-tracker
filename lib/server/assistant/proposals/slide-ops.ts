@@ -11,9 +11,8 @@ import {
 import { type Locale } from '@/lib/i18n/config';
 import { getTranslator } from '@/lib/i18n/translator';
 import { slidesSchema } from '@/lib/schemas/show';
-import { getCampaignPlan } from '@/lib/server/billing/entitlements';
+import { assertDeckRoom } from '@/lib/server/show/deck-room';
 import { toSlideDeck } from '@/lib/server/show/deck-store';
-import { limitsOf } from '@/lib/utils/billing/plan';
 import { toInputJson } from '@/lib/utils/common/json';
 import type { AddSlideAiOp } from '@/types/ai';
 
@@ -58,17 +57,7 @@ export async function applySlideOps(
                 error: API_ERRORS.SCENARIO_NOT_FOUND,
             };
 
-        const existing = await tx.slideDeck.aggregate({
-            where: { campaignId },
-            _count: true,
-            _max: { sortOrder: true },
-        });
-
-        if (
-            existing._count >=
-            limitsOf(await getCampaignPlan(campaignId)).decks
-        )
-            return { ok: false, status: 403, error: API_ERRORS.PLAN_LIMIT };
+        const { sortOrder } = await assertDeckRoom(tx, campaignId);
 
         deck = await tx.slideDeck.create({
             data: {
@@ -79,7 +68,7 @@ export async function applySlideOps(
                         'pageKinds.scene'
                     ),
                 scenarioPageId: proposal.pageId,
-                sortOrder: (existing._max.sortOrder ?? -1) + 1,
+                sortOrder,
             },
         });
     }

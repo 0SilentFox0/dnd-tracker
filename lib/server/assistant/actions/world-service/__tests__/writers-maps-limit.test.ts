@@ -56,22 +56,20 @@ beforeEach(() => {
 });
 
 describe('writeMapsCreate limit', () => {
-    it('re-checks the limit under the campaign lock right before creating', async () => {
+    it('checks the limit under the campaign lock right before creating', async () => {
         await writeMapsCreate(args());
 
         expect(h.lock).toHaveBeenCalledOnce();
-        expect(h.assertLimit).toHaveBeenCalledTimes(2);
+        expect(h.assertLimit).toHaveBeenCalledOnce();
         expect(h.lock.mock.invocationCallOrder[0]).toBeLessThan(
             h.create.mock.invocationCallOrder[0]
         );
     });
 
     it('does not create when the limit check under the lock throws', async () => {
-        h.assertLimit
-            .mockImplementationOnce(() => undefined)
-            .mockImplementationOnce(() => {
-                throw new Error('limit');
-            });
+        h.assertLimit.mockImplementationOnce(() => {
+            throw new Error('limit');
+        });
 
         await expect(writeMapsCreate(args())).rejects.toThrow('limit');
         expect(h.create).not.toHaveBeenCalled();

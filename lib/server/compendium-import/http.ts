@@ -29,6 +29,7 @@ import {
     checkRateLimit,
     rateLimitResponse,
 } from '@/lib/utils/api/rate-limit';
+import { readLimitedBodyBytes } from '@/lib/utils/api/read-limited-body';
 import { isSameOriginRequest } from '@/lib/utils/api/same-origin';
 import { clamp } from '@/lib/utils/common/clamp';
 import { isRecord } from '@/lib/utils/common/is-record';
@@ -52,47 +53,21 @@ const mediaEnvelope = z.strictObject({
 
 const MEDIA_BODY_BYTES = 4096;
 
-async function boundedBody<S extends z.ZodType = typeof envelope>(
+async function boundedBody<S extends z.ZodType>(
     req: Request,
-    schema: S = envelope as unknown as S,
-    limit: number = COMPENDIUM_LIMITS.requestBytes
+    schema: S,
+    limit: number
 ): Promise<z.infer<S>> {
-    if (Number(req.headers.get('content-length')) > limit)
-        throw new CompendiumError('REQUEST_SIZE');
+    const body = await readLimitedBodyBytes(req, limit);
 
-    const reader = req.body?.getReader();
-
-    if (!reader) throw new CompendiumError('INVALID_INPUT');
-
-    const decoder = new TextDecoder('utf-8', { fatal: true });
-
-    let bytes = 0,
-        body = '';
+    if (!body.ok) throw new CompendiumError('REQUEST_SIZE');
 
     try {
-        for (;;) {
-            const { value, done } = await reader.read();
-
-            if (done) break;
-
-            bytes += value.byteLength;
-
-            if (bytes > limit) {
-                await reader.cancel();
-                throw new CompendiumError('REQUEST_SIZE');
-            }
-
-            body += decoder.decode(value, { stream: true });
-        }
-        body += decoder.decode();
-
-        return schema.parse(JSON.parse(body));
-    } catch (error) {
-        if (error instanceof CompendiumError) throw error;
-
+        return schema.parse(
+            JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(body.bytes))
+        );
+    } catch {
         throw new CompendiumError('INVALID_INPUT');
-    } finally {
-        reader.releaseLock();
     }
 }
 
@@ -229,7 +204,11 @@ async function importResponse(mode: 'preview' | 'confirm', scope: RouteScope) {
     if (secret.length < 32)
         return privateJson({ code: 'PREVIEW_SECRET_REQUIRED' }, 503);
 
-    const body = await boundedBody(req);
+    const body = await boundedBody(
+        req,
+        envelope,
+        COMPENDIUM_LIMITS.requestBytes
+    );
 
     // Domain service validates input; never log request bodies, parser errors or DB exceptions here.
     const input = body.input as Parameters<typeof previewImport>[1];

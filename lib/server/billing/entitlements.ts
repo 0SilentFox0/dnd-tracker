@@ -75,8 +75,14 @@ function planInfoOf(user: PlanUser, now: Date): UserPlanInfo {
     };
 }
 
-export async function getUserPlanInfo(userId: string): Promise<UserPlanInfo> {
-    const user = await prisma.user.findUnique({
+/** Inside a transaction pass its client: a second connection can starve the pool. */
+type PlanDb = Pick<Prisma.TransactionClient, 'campaign' | 'user'>;
+
+export async function getUserPlanInfo(
+    userId: string,
+    db: PlanDb = prisma
+): Promise<UserPlanInfo> {
+    const user = await db.user.findUnique({
         where: { id: userId },
         select: PLAN_USER_SELECT,
     });
@@ -90,8 +96,11 @@ export async function getUserPlanInfo(userId: string): Promise<UserPlanInfo> {
     return planInfoOf(user, new Date());
 }
 
-export async function getUserPlan(userId: string): Promise<PlanAccess> {
-    return (await getUserPlanInfo(userId)).access;
+export async function getUserPlan(
+    userId: string,
+    db: PlanDb = prisma
+): Promise<PlanAccess> {
+    return (await getUserPlanInfo(userId, db)).access;
 }
 
 export async function getUserPlans(
@@ -110,14 +119,15 @@ export async function getUserPlans(
 }
 
 export async function getCampaignPlan(
-    campaignId: string
+    campaignId: string,
+    db: PlanDb = prisma
 ): Promise<Entitlement> {
-    const campaign = await prisma.campaign.findUnique({
+    const campaign = await db.campaign.findUnique({
         where: { id: campaignId },
         select: { dmUserId: true },
     });
 
-    return campaign ? getUserPlan(campaign.dmUserId) : 'free';
+    return campaign ? getUserPlan(campaign.dmUserId, db) : 'free';
 }
 
 export function assertLimit(

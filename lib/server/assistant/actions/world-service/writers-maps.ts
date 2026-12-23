@@ -8,8 +8,8 @@ import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import { createWorldMapSchema } from '@/lib/schemas/world';
-import { assertLimit, getCampaignPlan } from '@/lib/server/billing/entitlements';
 import { ContentError } from '@/lib/server/content/errors';
+import { assertWorldMapRoom } from '@/lib/server/world/map-room';
 import { toWorldMap } from '@/lib/server/world/map-store';
 import { ownedWorldMapPath } from '@/lib/supabase/world-map-storage';
 import { jsonContent } from '@/lib/utils/common/json';
@@ -49,14 +49,6 @@ async function assertCanCreateMap(
     if (!ownedWorldMapPath(campaignId, body.imageUrl))
         throw new ContentError(API_ERRORS.WORLD_IMAGE_FOREIGN, 400);
 
-    const plan = await getCampaignPlan(campaignId);
-
-    assertLimit(
-        plan,
-        'worldMaps',
-        await prisma.worldMap.count({ where: { campaignId } })
-    );
-
     if (body.parentMarkerId) {
         const parent = await requireOwnedMarker(
             campaignId,
@@ -72,8 +64,6 @@ async function assertCanCreateMap(
         })
     )
         throw new ContentError(API_ERRORS.WORLD_ROOT_EXISTS, 409);
-
-    return plan;
 }
 
 export async function writeMapsCreate({
@@ -83,16 +73,10 @@ export async function writeMapsCreate({
 }: WriteArgs): Promise<WriteResult> {
     const body = createWorldMapSchema.parse(input);
 
-    const plan = await assertCanCreateMap(campaignId, body);
+    await assertCanCreateMap(campaignId, body);
 
     const row = await prisma.$transaction(async (tx) => {
-        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`world-map-create:${campaignId}`}))`;
-
-        assertLimit(
-            plan,
-            'worldMaps',
-            await tx.worldMap.count({ where: { campaignId } })
-        );
+        await assertWorldMapRoom(tx, campaignId);
 
         return tx.worldMap.create({
             data: {

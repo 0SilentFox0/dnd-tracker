@@ -7,10 +7,10 @@ import {
     createWorldMapSchema,
     updateWorldMapSchema,
 } from '@/lib/schemas/world';
-import { assertLimit, getCampaignPlan } from '@/lib/server/billing/entitlements';
 import { clearShowWorld } from '@/lib/server/show/show-store';
 import { listEnemies } from '@/lib/server/world/enemy-store';
 import { listDmLayers } from '@/lib/server/world/layer-store';
+import { assertWorldMapRoom } from '@/lib/server/world/map-room';
 import {
     listWorldMaps,
     orphanedImagesOfSubtree,
@@ -125,14 +125,6 @@ export function createWorldMapHandler(req: Request, campaignId: string) {
         if (!ownedWorldMapPath(campaignId, body.imageUrl))
             return errorResponse(API_ERRORS.WORLD_IMAGE_FOREIGN, 400);
 
-        const plan = await getCampaignPlan(campaignId);
-
-        assertLimit(
-            plan,
-            'worldMaps',
-            await prisma.worldMap.count({ where: { campaignId } })
-        );
-
         if (body.parentMarkerId) {
             const marker = await ownedMarker(campaignId, body.parentMarkerId);
 
@@ -151,13 +143,7 @@ export function createWorldMapHandler(req: Request, campaignId: string) {
 
         try {
             const created = await prisma.$transaction(async (tx) => {
-                await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`world-map-create:${campaignId}`}))`;
-
-                assertLimit(
-                    plan,
-                    'worldMaps',
-                    await tx.worldMap.count({ where: { campaignId } })
-                );
+                await assertWorldMapRoom(tx, campaignId);
 
                 return tx.worldMap.create({
                     data: {

@@ -3,9 +3,9 @@ import { Prisma } from '@prisma/client';
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
-import { assertLimit, getCampaignPlan } from '@/lib/server/billing/entitlements';
 import { ContentError } from '@/lib/server/content/errors';
 import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
+import { assertDeckRoom } from '@/lib/server/show/deck-room';
 import { publishShow, writeShowState } from '@/lib/server/show/show-store';
 import { toInputJson } from '@/lib/utils/common/json';
 import { refreshShowSlide } from '@/lib/utils/show/show-command';
@@ -13,22 +13,10 @@ import type { ShowState, Slide, SlideDeck } from '@/types/show';
 
 /** Native HTTP and actor adapters share these writes and their CAS/limits. */
 export async function createDeckRecord(campaignId: string, title: string) {
-    return withCampaignRuntimeWrite(campaignId, async () => {
-        const existing = await prisma.slideDeck.aggregate({
-            where: { campaignId },
-            _count: true,
-            _max: { sortOrder: true },
-        });
+    return withCampaignRuntimeWrite(campaignId, async (tx) => {
+        const { sortOrder } = await assertDeckRoom(tx, campaignId);
 
-        assertLimit(await getCampaignPlan(campaignId), 'decks', existing._count);
-
-        return prisma.slideDeck.create({
-            data: {
-                campaignId,
-                title,
-                sortOrder: (existing._max.sortOrder ?? -1) + 1,
-            },
-        });
+        return tx.slideDeck.create({ data: { campaignId, title, sortOrder } });
     });
 }
 

@@ -153,6 +153,21 @@ describe('applyProposal addSlide', () => {
         });
     });
 
+    it('ліміт наборів тарифу → помилка тарифу, набір не створено, транзакція відкочує claim', async () => {
+        h.tx.aiProposal.findFirst.mockResolvedValue(proposal(null));
+        h.tx.scenarioPage.findFirst.mockResolvedValue({ title: 'Собор' });
+        h.tx.slideDeck.aggregate.mockResolvedValue({
+            _count: 10_000,
+            _max: { sortOrder: 4 },
+        });
+
+        await expect(apply()).rejects.toMatchObject({
+            status: 403,
+            message: API_ERRORS.PLAN_LIMIT,
+        });
+        expect(h.tx.slideDeck.create).not.toHaveBeenCalled();
+    });
+
     it('повний набір → 409', async () => {
         h.tx.aiProposal.findFirst.mockResolvedValue(proposal('d1'));
         h.tx.slideDeck.findFirst.mockResolvedValue(
