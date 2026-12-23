@@ -127,7 +127,9 @@ describe('PlayerStageChrome', () => {
 
         expect(chrome().getAttribute('data-hidden')).toBe('true');
         expect(
-            document.querySelector('[data-show-sound-hint]')?.textContent
+            document
+                .querySelector('[data-show-sound-hint] button')
+                ?.getAttribute('aria-label')
         ).toBe('music.player.unlock');
 
         audio.value.sound.unlocked = true;

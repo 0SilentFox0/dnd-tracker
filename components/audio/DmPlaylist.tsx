@@ -350,7 +350,7 @@ export function DmPlaylist({
                                               className={
                                                   framed
                                                       ? AUDIO_SKIN.group
-                                                      : 'sticky top-0 z-[1] flex w-full items-center gap-1 bg-black/90 px-1 py-0.5 text-left text-hud-ink hover:text-hud-ink'
+                                                      : 'sticky top-0 z-[1] flex w-full items-center gap-1 bg-black px-1 py-0.5 text-left text-hud-ink hover:text-hud-ink'
                                               }
                                           >
                                               {folded ? (

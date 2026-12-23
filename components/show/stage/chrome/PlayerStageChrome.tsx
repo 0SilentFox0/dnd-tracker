@@ -150,11 +150,7 @@ export function PlayerStageChrome({
                     data-show-sound-hint
                     className="pointer-events-auto absolute top-0 left-0 opacity-60"
                 >
-                    <UnlockSoundButton
-                        variant="outline"
-                        className="size-9 px-0"
-                        labelClassName="sr-only"
-                    />
+                    <UnlockSoundButton />
                 </div>
             )}
             <div className={cn(group, STRIP, 'ml-auto')}>

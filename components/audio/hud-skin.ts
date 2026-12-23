@@ -3,7 +3,8 @@ const BRONZE =
     'border border-[var(--hud-act-bronze-2)] bg-gradient-to-b from-[var(--audio-btn-top,var(--hud-act-bronze-3))] to-hud-field text-[var(--audio-btn-ink,var(--hud-act-bronze-1))] shadow-[inset_0_1px_0_var(--hud-hi)] hover:border-[var(--hud-act-bronze-4)] hover:text-[var(--audio-btn-ink-hover,var(--hud-act-gold-1))]';
 
 export const AUDIO_SKIN = {
-    unlock: 'hud-sc h-11 w-full gap-2 rounded-sm border border-hud-crimson bg-gradient-to-b from-hud-crimson to-hud-crimson-2 text-base text-hud-crimson-ink shadow-[inset_0_1px_0_var(--hud-hi)] hover:brightness-110',
+    sound: 'flex size-9 shrink-0 items-center justify-center rounded-sm border border-hud-line bg-transparent text-hud-muted hover:border-hud-accent hover:text-hud-ink',
+    soundOn: 'border-hud-accent bg-hud-accent/10 text-hud-accent-fg',
     heading:
         'hud-sc text-sm tracking-[.1em] text-[color-mix(in_srgb,var(--hud-accent-fg)_75%,var(--hud-muted))]',
     transport:

@@ -42,7 +42,7 @@ export function ShowNowPlaying() {
             >
                 {track.title}
             </span>
-            {!sound.unlocked && <UnlockSoundButton variant="outline" className="shrink-0 px-2" />}
+            {!sound.unlocked && <UnlockSoundButton className="size-8" />}
         </div>
     );
 }

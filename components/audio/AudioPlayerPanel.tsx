@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { ChevronDown, Video, Volume2, VolumeX } from 'lucide-react';
 
 import { DmAudioControls } from './DmAudioControls';
+import { AUDIO_SKIN } from './hud-skin';
 import { NowPlayingLabel } from './NowPlayingLabel';
 import { UnlockSoundButton } from './UnlockSoundButton';
 
@@ -30,6 +31,8 @@ export function AudioPlayerPanel({
     const t = useTranslations('music');
 
     const { state, sound, prefs, dm, youtube } = usePlayerAudio();
+
+    const muteLabel = prefs.muted ? t('player.muteOn') : t('player.muteOff');
 
     return (
         <section
@@ -84,24 +87,29 @@ export function AudioPlayerPanel({
                     </HudButton>
                 )}
             </header>
-            {sound.unlocked ? (
+            {(sound.unlocked || !view.noUnlock) && (
                 <div className="mt-2 flex items-center gap-2">
-                    <HudButton
-                        type="button"
-                        aria-label={
-                            prefs.muted
-                                ? t('player.muteOn')
-                                : t('player.muteOff')
-                        }
-                        aria-pressed={prefs.muted}
-                        onClick={prefs.toggleMute}
-                    >
-                        {prefs.muted ? (
-                            <VolumeX className="size-4" />
-                        ) : (
-                            <Volume2 className="size-4" />
-                        )}
-                    </HudButton>
+                    {sound.unlocked ? (
+                        <HudButton
+                            type="button"
+                            aria-label={muteLabel}
+                            title={muteLabel}
+                            aria-pressed={prefs.muted}
+                            onClick={prefs.toggleMute}
+                            className={cn(
+                                AUDIO_SKIN.sound,
+                                !prefs.muted && AUDIO_SKIN.soundOn
+                            )}
+                        >
+                            {prefs.muted ? (
+                                <VolumeX className="size-4" />
+                            ) : (
+                                <Volume2 className="size-4" />
+                            )}
+                        </HudButton>
+                    ) : (
+                        <UnlockSoundButton />
+                    )}
                     <Slider
                         aria-label={t('player.volume')}
                         min={0}
@@ -112,13 +120,6 @@ export function AudioPlayerPanel({
                         className="flex-1 accent-hud-accent"
                     />
                 </div>
-            ) : (
-                !view.noUnlock && (
-                    <UnlockSoundButton
-                        className="mt-2 w-full"
-                        variant={view.full ? 'framed' : 'solid'}
-                    />
-                )
             )}
             {sound.failed && (
                 <p role="alert" className="mt-1 text-[var(--enemy)]">

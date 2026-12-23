@@ -118,11 +118,7 @@ export function AudioDock({
                 className="flex min-w-0 items-center gap-1"
             >
                 {track && !sound.unlocked && (
-                    <UnlockSoundButton
-                        variant="outline"
-                        className="px-2"
-                        labelClassName="max-sm:sr-only"
-                    />
+                    <UnlockSoundButton className="size-8" />
                 )}
                 <HudButton
                     type="button"
@@ -195,7 +191,7 @@ export function AudioDock({
                 {!expanded && (
                     <div className="flex items-center gap-1.5">
                         {track && !sound.unlocked && (
-                            <UnlockSoundButton className="px-3" />
+                            <UnlockSoundButton className="size-8 rounded-full bg-black/85 shadow-lg" />
                         )}
                         <HudButton
                             type="button"
