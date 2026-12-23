@@ -19,7 +19,7 @@ import { holdFilter } from '@/components/fx/runtime/motion';
 import { emit } from '@/components/fx/runtime/primitives';
 import { perTarget } from '@/components/fx/runtime/recipes';
 import { taperedStroke } from '@/components/fx/runtime/shapes';
-import { animateEl, timeline } from '@/components/fx/runtime/stage';
+import { animateEl, type Stage, timeline } from '@/components/fx/runtime/stage';
 import { glow, sprite } from '@/components/fx/runtime/texture';
 import { ARCHETYPE_FX } from '@/lib/utils/battle/fx';
 
@@ -60,187 +60,245 @@ function along(pts: FxPoint[], u: number) {
     };
 }
 
-export const siphon: FxAnimation = ({ stage, from, targets, labels }) =>
-    perTarget(stage, targets, 0, async ({ at: target, el }) => {
-        const { w, h } = halfSize(el);
+interface Leech {
+    stage: Stage;
+    from: FxPoint;
+    target: FxPoint;
+    w: number;
+    h: number;
+    face: FxPoint;
+    ends: FxPoint[];
+    lanes: FxPoint[][];
+    motes: Mote[];
+    bright: HTMLCanvasElement;
+    caster: HTMLCanvasElement;
+    label: string;
+}
 
-        const face = faceOf(el, target);
+function leechOf(
+    { stage, from, labels }: Parameters<FxAnimation>[0],
+    target: FxPoint,
+    el: HTMLElement | null
+): Leech {
+    const { w, h } = halfSize(el);
 
-        const ends = [
-            face,
-            { x: target.x, y: target.y - h * 0.2 },
-            { x: target.x + (target.x - face.x) * 0.6, y: target.y + h * 0.3 },
-        ];
+    const face = faceOf(el, target);
 
-        const motes: Mote[] = [];
+    const ends = [
+        face,
+        { x: target.x, y: target.y - h * 0.2 },
+        { x: target.x + (target.x - face.x) * 0.6, y: target.y + h * 0.3 },
+    ];
 
-        const bright = glow('#ffd27a');
+    const bright = glow('#ffd27a');
 
-        const caster = glow('#ffcf6a');
+    const caster = glow('#ffcf6a');
 
-        let lanes: FxPoint[][] = [];
+    return {
+        stage,
+        from,
+        target,
+        w,
+        h,
+        face,
+        ends,
+        lanes: [],
+        motes: [],
+        bright,
+        caster,
+        label: labels.siphon,
+    };
+}
 
-        const run = timeline(
-            stage,
-            TOTAL_MS,
-            (g, t) => {
-                const reach = easeOutCubic(
-                    clamp01((t - 200) / (LATCH_MS - 200))
-                );
+// Three shadow tendrils reach from the caster, latch on and later slither back.
+function reachOut(
+    { from, ends }: Leech,
+    t: number,
+    reach: number,
+    retract: number
+) {
+    return ends.map((end, n) => {
+        const k = reach * (1 - retract);
 
-                const retract = clamp01((t - LET_GO_MS) / 450);
+        const bow = (1 - n) * 24;
 
-                // Three shadow tendrils reach from the caster, latch on and later slither back.
-                lanes = ends.map((end, n) => {
-                    const k = reach * (1 - retract);
-
-                    const bow = (1 - n) * 24;
-
-                    // Bowed apart into a fan, so they read as three limbs rather than one beam.
-                    return wavePoints(
-                        from,
-                        {
-                            x: from.x + (end.x - from.x) * k,
-                            y: from.y + (end.y - from.y) * k,
-                        },
-                        16,
-                        7,
-                        t / 160 + n * 2,
-                        1.5 + n * 0.3
-                    ).map((p, j) => ({
-                        x: p.x,
-                        y: p.y - Math.sin((j / 16) * Math.PI) * bow * k,
-                    }));
-                });
-
-                if (retract < 1) {
-                    g.globalCompositeOperation = 'source-over';
-                    g.lineCap = 'round';
-                    g.globalAlpha = 1 - retract;
-
-                    for (const pts of lanes) {
-                        taperedStroke(
-                            g,
-                            pts,
-                            'rgba(130,90,180,0.55)',
-                            10,
-                            0.6,
-                            2
-                        );
-                        taperedStroke(g, pts, '#0d0814', 6.5, 0.65, 1.2);
-                    }
-
-                    // Where a tendril bites in, a dark sucker mark with a violet rim.
-                    if (reach >= 1)
-                        for (const end of ends)
-                            sprite(
-                                g,
-                                glow('#6a3aa0'),
-                                end.x,
-                                end.y,
-                                0.4,
-                                undefined,
-                                0.8 * (1 - retract)
-                            );
-                }
-
-                // The stolen strength: warm motes drawn out of the target and up the tendrils.
-                for (const m of motes) {
-                    const p = along(lanes[m.lane], m.u);
-
-                    sprite(g, glow(m.tint), p.x, p.y, 0.24, undefined, 0.9);
-                    sprite(g, bright, p.x, p.y, 0.08, undefined, 1);
-                }
-
-                const fed = envelope(
-                    clamp01((t - LATCH_MS - 300) / 1500),
-                    0.2,
-                    0.4
-                );
-
-                if (fed > 0)
-                    sprite(
-                        g,
-                        caster,
-                        from.x,
-                        from.y,
-                        0.9 + fed * 0.3,
-                        undefined,
-                        fed * 0.4
-                    );
-
-                // The foe's own warmth, draining away as the motes leave it.
-                const left =
-                    1 - clamp01((t - LATCH_MS) / (LET_GO_MS - LATCH_MS));
-
-                if (t > LATCH_MS - 150 && left > 0)
-                    sprite(
-                        g,
-                        bright,
-                        target.x,
-                        target.y,
-                        (w * 1.6) / 64,
-                        (h * 1.8) / 64,
-                        0.4 * left * clamp01((t - LATCH_MS + 150) / 150)
-                    );
-
-                // A grey badge sags off the weakened foe.
-                const sag = clamp01((t - 1500) / 1000);
-
-                sinkingBadge(
-                    g,
-                    target.x + (target.x - face.x) * 0.2,
-                    target.y - h - 12,
-                    sag,
-                    labels.siphon,
-                    BADGE
-                );
-
-                g.globalAlpha = 1;
+        // Bowed apart into a fan, so they read as three limbs rather than one beam.
+        return wavePoints(
+            from,
+            {
+                x: from.x + (end.x - from.x) * k,
+                y: from.y + (end.y - from.y) * k,
             },
-            (t, dt) => {
-                // Grey fog creeps in round the foe first, curling into its sleeves.
-                if (t < 1600 && chance(0.7, dt)) {
-                    const side = Math.random() < 0.5 ? -1 : 1;
+            16,
+            7,
+            t / 160 + n * 2,
+            1.5 + n * 0.3
+        ).map((p, j) => ({
+            x: p.x,
+            y: p.y - Math.sin((j / 16) * Math.PI) * bow * k,
+        }));
+    });
+}
 
-                    emit(
-                        stage,
-                        {
-                            x: target.x + side * (w + rand(10, 30)),
-                            y: target.y + rand(-h * 0.3, h),
-                        },
-                        {
-                            tints: FOG,
-                            speed: [20, 45],
-                            angle:
-                                side > 0
-                                    ? [Math.PI * 0.9, Math.PI * 1.1]
-                                    : [-0.1, 0.1],
-                            life: [0.9, 1.4],
-                            scale: [0.3, 0.7],
-                            additive: false,
-                            alpha: 0.2,
-                            drag: 1,
-                        }
-                    );
-                }
+function drawTendrils(
+    g: CanvasRenderingContext2D,
+    { ends, lanes }: Leech,
+    reach: number,
+    retract: number
+) {
+    g.globalCompositeOperation = 'source-over';
+    g.lineCap = 'round';
+    g.globalAlpha = 1 - retract;
 
-                if (t > LATCH_MS && t < LET_GO_MS - 150 && chance(0.4, dt))
-                    motes.push({
-                        lane: Math.floor(rand(0, 3)),
-                        u: 1,
-                        speed: rand(0.7, 1.1),
-                        tint: pick(LIGHT),
-                    });
+    for (const pts of lanes) {
+        taperedStroke(g, pts, 'rgba(130,90,180,0.55)', 10, 0.6, 2);
+        taperedStroke(g, pts, '#0d0814', 6.5, 0.65, 1.2);
+    }
 
-                for (const m of motes) m.u -= m.speed * dt;
+    // Where a tendril bites in, a dark sucker mark with a violet rim.
+    if (reach >= 1)
+        for (const end of ends)
+            sprite(
+                g,
+                glow('#6a3aa0'),
+                end.x,
+                end.y,
+                0.4,
+                undefined,
+                0.8 * (1 - retract)
+            );
+}
 
-                prune(motes, (m) => m.u > 0);
+// The stolen strength: warm motes drawn out of the target and up the tendrils.
+function drawMotes(
+    g: CanvasRenderingContext2D,
+    { motes, lanes, bright }: Leech
+) {
+    for (const m of motes) {
+        const p = along(lanes[m.lane], m.u);
+
+        sprite(g, glow(m.tint), p.x, p.y, 0.24, undefined, 0.9);
+        sprite(g, bright, p.x, p.y, 0.08, undefined, 1);
+    }
+}
+
+function drawWarmth(
+    g: CanvasRenderingContext2D,
+    { from, target, w, h, bright, caster }: Leech,
+    t: number
+) {
+    const fed = envelope(clamp01((t - LATCH_MS - 300) / 1500), 0.2, 0.4);
+
+    if (fed > 0)
+        sprite(
+            g,
+            caster,
+            from.x,
+            from.y,
+            0.9 + fed * 0.3,
+            undefined,
+            fed * 0.4
+        );
+
+    // The foe's own warmth, draining away as the motes leave it.
+    const left = 1 - clamp01((t - LATCH_MS) / (LET_GO_MS - LATCH_MS));
+
+    if (t > LATCH_MS - 150 && left > 0)
+        sprite(
+            g,
+            bright,
+            target.x,
+            target.y,
+            (w * 1.6) / 64,
+            (h * 1.8) / 64,
+            0.4 * left * clamp01((t - LATCH_MS + 150) / 150)
+        );
+}
+
+function drawLeech(g: CanvasRenderingContext2D, leech: Leech, t: number) {
+    const { target, h, face, label } = leech;
+
+    const reach = easeOutCubic(clamp01((t - 200) / (LATCH_MS - 200)));
+
+    const retract = clamp01((t - LET_GO_MS) / 450);
+
+    leech.lanes = reachOut(leech, t, reach, retract);
+
+    if (retract < 1) drawTendrils(g, leech, reach, retract);
+
+    drawMotes(g, leech);
+
+    drawWarmth(g, leech, t);
+
+    // A grey badge sags off the weakened foe.
+    const sag = clamp01((t - 1500) / 1000);
+
+    sinkingBadge(
+        g,
+        target.x + (target.x - face.x) * 0.2,
+        target.y - h - 12,
+        sag,
+        label,
+        BADGE
+    );
+
+    g.globalAlpha = 1;
+}
+
+function tickLeech(
+    { stage, target, w, h, motes }: Leech,
+    t: number,
+    dt: number
+) {
+    // Grey fog creeps in round the foe first, curling into its sleeves.
+    if (t < 1600 && chance(0.7, dt)) {
+        const side = Math.random() < 0.5 ? -1 : 1;
+
+        emit(
+            stage,
+            {
+                x: target.x + side * (w + rand(10, 30)),
+                y: target.y + rand(-h * 0.3, h),
+            },
+            {
+                tints: FOG,
+                speed: [20, 45],
+                angle: side > 0 ? [Math.PI * 0.9, Math.PI * 1.1] : [-0.1, 0.1],
+                life: [0.9, 1.4],
+                scale: [0.3, 0.7],
+                additive: false,
+                alpha: 0.2,
+                drag: 1,
             }
+        );
+    }
+
+    if (t > LATCH_MS && t < LET_GO_MS - 150 && chance(0.4, dt))
+        motes.push({
+            lane: Math.floor(rand(0, 3)),
+            u: 1,
+            speed: rand(0.7, 1.1),
+            tint: pick(LIGHT),
+        });
+
+    for (const m of motes) m.u -= m.speed * dt;
+
+    prune(motes, (m) => m.u > 0);
+}
+
+export const siphon: FxAnimation = (run) =>
+    perTarget(run.stage, run.targets, 0, async ({ at: target, el }) => {
+        const leech = leechOf(run, target, el);
+
+        const drain = timeline(
+            leech.stage,
+            TOTAL_MS,
+            (g, t) => drawLeech(g, leech, t),
+            (t, dt) => tickLeech(leech, t, dt)
         );
 
         const droop = animateEl(
-            stage,
+            leech.stage,
             el,
             holdFilter('brightness(.68) saturate(.35)', 0.35, 0.85, {
                 transform: 'translateY(4px) scale(.965)',
@@ -252,5 +310,5 @@ export const siphon: FxAnimation = ({ stage, from, targets, labels }) =>
             }
         );
 
-        await Promise.all([run, droop]);
+        await Promise.all([drain, droop]);
     });
