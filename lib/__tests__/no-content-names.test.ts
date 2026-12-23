@@ -1,100 +1,109 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { LIBRARY_SOURCE } from '@/data/library/build';
+import {
+    contentNames,
+    quotedNames,
+    scanContentNames,
+} from './helpers/content-names';
 
-const ROOTS = [
-    'lib/utils',
-    'lib/constants',
-    'lib/hooks',
-    'components',
-    'app',
-    'lib/server',
-    'lib/cache',
-];
+const DIRS = ['lib', 'components', 'app', 'systems', 'types'];
 
+/** A file, or a folder when it ends with `/` */
 const ALLOWED_FILES: Record<string, string> = {
     'components/fx/labels.ts':
         'UI labels of built-in FX archetypes/elements/auras, keyed by FX kind (names coincide with library content)',
+    'components/battle/dev/': 'dev-only playground',
+    'lib/hooks/battle/dev/': 'dev-only mock participants for the FX/map playground',
     'lib/constants/import-aliases/':
         'CSV import header aliases and example cells (user-facing sample data, not engine rules)',
-    'lib/hooks/battle/dev/mock-participants.ts':
-        'dev-only mock participants for the FX/map playground',
+    'lib/server/demo/seed/':
+        'debt: the demo campaign picks library rows by name until it becomes a template (S7-11)',
+    'lib/utils/characters/generate/':
+        'archetypes and person names of the random hero generator',
 };
 
 const ALLOWED: Record<string, string> = {
-    'lib/utils/characters/generate/archetype-class.uk.ts: Паладин':
-        'uk class name of the Paladin hero archetype in the generator table',
-    'lib/utils/battle/modes/maze/texts.ts: Світло':
-        'maze UI toggle label, not the library name',
-    'lib/utils/battle/modes/maze/texts.ts: Темрява':
-        'maze UI toggle label, not the library name',
-    'lib/constants/main-skills.ts: Напад':
-        'system label of a built-in main skill',
-    'lib/constants/main-skills.ts: Стрільба':
-        'system label of a built-in main skill',
-    'lib/constants/main-skills.ts: Захист':
-        'system label of a built-in main skill',
-    'lib/constants/main-skills.ts: Лідерство':
-        'system label of a built-in main skill',
-    'lib/constants/damage.ts: Блискавка': 'label of the built-in damage type',
-    'lib/constants/damage.ts: Світло': 'label of the built-in damage type',
-    'lib/constants/skills.ts: Природа':
-        'label of the built-in skill (ability check)',
-    'lib/constants/abilities.ts: Захист':
-        'label of the built-in armorClass stat',
-    'lib/hooks/battle/dev/useBattleMapPlayground.ts: Вогняна стіна':
-        'dev-only playground hazard label',
+    'lib/constants/spell-groups.ts: Divination':
+        'school of magic, also the name of a spell',
+    'lib/utils/battle/fx/preview-units.ts: Warrior':
+        'stand-in fighter of the spell preview',
+    'lib/utils/battle/fx/preview-units.ts: Ogre':
+        'stand-in fighter of the spell preview',
+    'lib/utils/battle/fx/preview-units.ts: Lich':
+        'stand-in fighter of the spell preview',
+    'lib/utils/rules/defaults.ts: Unarmed Strike':
+        'default attack of a hero without a weapon',
+    'lib/utils/units/monster-core-traits.ts: Regeneration':
+        'heading of a stat block trait, also the name of a spell',
+    'systems/wfrp/rules/combat/extract-attacks.ts: Unarmed Strike':
+        'default attack of a hero without a weapon',
+    'systems/wfrp/rules/creation/trappings.ts: Writing Kit':
+        'debt: starting trappings are listed in code',
+    'systems/wfrp/rules/creation/trappings.ts: Ear Pick':
+        'debt: starting trappings are listed in code',
 };
 
-// landing: static marketing; import/fields: example values and column names, not the engine
-function files(dir: string): string[] {
-    return readdirSync(dir).flatMap((f) => {
-        const p = join(dir, f);
+const fileRuleOf = (hit: string): string | undefined => {
+    const file = hit.slice(0, hit.indexOf(': '));
 
-        if (statSync(p).isDirectory())
-            return f === '__tests__' ||
-                p === 'components/landing' ||
-                p === 'lib/utils/content/import/fields'
-                ? []
-                : files(p);
-
-        return /\.(ts|tsx)$/.test(f) ? [p] : [];
-    });
-}
+    return Object.keys(ALLOWED_FILES).find((rule) =>
+        rule.endsWith('/') ? file.startsWith(rule) : file === rule
+    );
+};
 
 describe('engine has no content names', () => {
-    it('no library race/unit/spell/branch name appears as a string literal', () => {
-        const { races, units, spells, branches } = LIBRARY_SOURCE;
+    const hits = scanContentNames(DIRS);
 
-        const names = [...races, ...units, ...spells, ...branches]
-            .map((x) => x.name)
-            .filter((n) => n.length >= 4);
+    it('no name from a template package appears as a string literal', () =>
+        expect(
+            hits.filter((hit) => !fileRuleOf(hit) && !(hit in ALLOWED))
+        ).toEqual([]));
 
-        const offenders: string[] = [];
+    it('every exception is still needed (drop the entry)', () => {
+        const usedRules = new Set(hits.map(fileRuleOf));
 
-        for (const file of ROOTS.flatMap(files)) {
-            if (
-                Object.keys(ALLOWED_FILES).some((a) =>
-                    a.endsWith('/') ? file.startsWith(a) : file === a
-                )
-            )
-                continue;
+        expect([
+            ...Object.keys(ALLOWED_FILES).filter((r) => !usedRules.has(r)),
+            ...Object.keys(ALLOWED).filter((entry) => !hits.includes(entry)),
+        ]).toEqual([]);
+    });
 
-            const src = readFileSync(file, 'utf8');
+    it('takes the names of every package, English and translated', () => {
+        const names = contentNames();
 
-            for (const name of names) {
-                const hit =
-                    src.includes(`"${name}"`) ||
-                    src.includes(`'${name}'`) ||
-                    src.includes(`\`${name}\``);
+        for (const name of [
+            'Dark Elves',
+            'Темні ельфи',
+            'Aboleth',
+            'Аболет',
+            'Spark Flick',
+            'Archivist',
+        ])
+            expect(names, name).toContain(name);
+    });
 
-                if (hit && !(`${file}: ${name}` in ALLOWED))
-                    offenders.push(`${file}: ${name}`);
-            }
-        }
+    it('skips one-word English names of kinds that are ordinary words', () => {
+        const names = contentNames();
 
-        expect(offenders).toEqual([]);
+        for (const word of ['Success', 'Alert', 'Attack', 'Comb'])
+            expect(names, word).not.toContain(word);
+    });
+
+    it('finds a literal in any quotes, also after an apostrophe, but not in a comment', () => {
+        const names = new Set(['Fireball', "Archer's Dream"]);
+
+        for (const source of [
+            "const a = 'Fireball';",
+            'const a = "Fireball";',
+            'const a = `Fireball`;',
+            "const a = <p>don't</p>; const b = 'Fireball';",
+        ])
+            expect(quotedNames(source, names), source).toEqual(['Fireball']);
+
+        expect(quotedNames('const a = "Archer\'s Dream";', names)).toEqual([
+            "Archer's Dream",
+        ]);
+        expect(quotedNames("// 'Fireball'\nconst a = 1;", names)).toEqual([]);
+        expect(quotedNames("const a = 'Fireball!';", names)).toEqual([]);
     });
 });
