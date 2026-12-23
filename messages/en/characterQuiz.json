@@ -10,7 +10,8 @@
     "basics": "Basics",
     "combat": "Combat",
     "abilities": "Abilities",
-    "choices": "Choices"
+    "choices": "Choices",
+    "story": "Story"
   },
   "q": {
     "name": {
@@ -68,6 +69,22 @@
     "controller": {
       "title": "Who controls the hero?",
       "hint": "The player who plays this hero"
+    },
+    "scores": {
+      "title": "How strong is your hero?",
+      "hint": "Pick a method and spread the scores"
+    },
+    "portrait": {
+      "title": "What does your hero look like?",
+      "hint": "Optional: pick, upload or generate a portrait"
+    },
+    "biography": {
+      "title": "What is their story?",
+      "hint": "Optional: a few lines for the DM"
+    },
+    "goals": {
+      "title": "Hero goals",
+      "hint": "Goals suggested with the backstory"
     }
   },
   "generateName": "Generate name",
@@ -80,7 +97,9 @@
     "race": "Choose an origin",
     "class": "Choose a class",
     "name": "Enter a name",
-    "controller": "Choose a player"
+    "controller": "Choose a player",
+    "scores": "Fix the ability scores",
+    "choices": "Make all the required choices"
   },
   "preview": {
     "empty": "Your hero will appear here",
@@ -89,5 +108,16 @@
   "stepper": {
     "label": "Steps",
     "done": "done"
+  },
+  "player": {
+    "titleNew": "Create your hero",
+    "titleEdit": "Edit your draft",
+    "subtitle": "The DM reviews the hero after you send it",
+    "generateBackstory": "Generate biography"
+  },
+  "submitted": {
+    "title": "Hero sent to the DM",
+    "body": "The DM will review your draft. Until then you can edit or withdraw it on your hero page.",
+    "toHero": "Go to my hero"
   }
 }

@@ -129,12 +129,7 @@ export function PlayerDraftForm({
         pane(
             'basic',
             <>
-                <DraftRegenerateBar
-                    form={form}
-                    generate={generate}
-                    ai={ai}
-                    busy={busy}
-                />
+                <DraftRegenerateBar generate={generate} busy={busy} />
                 <DraftBasicSection
                     draft={{ form, reveal, generate, ai }}
                     options={{ races, archetypes, hasArchetype }}
