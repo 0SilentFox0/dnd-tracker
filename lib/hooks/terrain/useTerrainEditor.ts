@@ -14,12 +14,14 @@ import {
     type DirtyRect,
     paintDab,
     strokeDabs,
+    unionRects,
 } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import {
     applyDiff,
     finishPatch,
     snapshotTiles,
+    TILE,
     type TilePatchEntry,
 } from '@/lib/utils/terrain/mask/tiles';
 import { scatterStamps } from '@/lib/utils/terrain/stamps';
@@ -42,18 +44,6 @@ interface Args {
 }
 
 const MIN_STAMP_GAP = 0.6;
-
-const unionRect = (a: DirtyRect | null, b: DirtyRect | null): DirtyRect | null =>
-    !a
-        ? b
-        : !b
-          ? a
-          : {
-                x0: Math.min(a.x0, b.x0),
-                y0: Math.min(a.y0, b.y0),
-                x1: Math.max(a.x1, b.x1),
-                y1: Math.max(a.y1, b.y1),
-            };
 
 const tileKeyOf = (mask: number, tx: number, ty: number) => `${mask}:${tx}:${ty}`;
 
@@ -207,7 +197,7 @@ export function useTerrainEditor({
                 }
             }
 
-            rect = unionRect(
+            rect = unionRects(
                 rect,
                 paintDab(maskSet, index, dab, target === 'all' ? 'erase' : 'paint')
             );
@@ -257,7 +247,7 @@ export function useTerrainEditor({
 
         const touchedNow = new Set<number>();
 
-        for (const dab of dabs) rect = unionRect(rect, paintAt(dab, target, touchedNow));
+        for (const dab of dabs) rect = unionRects(rect, paintAt(dab, target, touchedNow));
 
         if (rect) onMasksChanged?.(rect, [...touchedNow]);
     };
@@ -404,9 +394,19 @@ export function useTerrainEditor({
         if (entry.kind === 'mask') {
             applyDiff(maskSet, entry.diff, dir);
 
-            for (const t of entry.diff) touchMask(t.mask);
+            let rect: DirtyRect | null = null;
 
-            onMasksChanged?.();
+            for (const { mask, tx, ty } of entry.diff) {
+                touchMask(mask);
+                rect = unionRects(rect, {
+                    x0: tx * TILE,
+                    y0: ty * TILE,
+                    x1: (tx + 1) * TILE,
+                    y1: (ty + 1) * TILE,
+                });
+            }
+
+            onMasksChanged?.(rect, [...new Set(entry.diff.map((t) => t.mask))]);
         } else {
             commitScene({
                 ...sceneRef.current,

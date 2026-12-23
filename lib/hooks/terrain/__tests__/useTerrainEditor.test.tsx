@@ -63,6 +63,20 @@ describe('useTerrainEditor', () => {
         expect(at(masks, 40, 50)).toBe(255);
     });
 
+    it('undo and redo report only the tiles and masks they changed', () => {
+        const { hook, onMasksChanged } = setup();
+
+        act(() => hook.result.current.setBrush({ size: 4 }));
+        stroke(hook, 20, 30);
+
+        for (const step of ['undo', 'redo'] as const) {
+            onMasksChanged.mockClear();
+            act(() => hook.result.current[step]());
+
+            expect(onMasksChanged.mock.calls).toEqual([[{ x0: 0, y0: 0, x1: 64, y1: 64 }, [0]]]);
+        }
+    });
+
     it('scatters stamps into the scene draft as one undoable step', () => {
         const { hook } = setup();
 
