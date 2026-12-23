@@ -39,6 +39,7 @@ function bodyFor(
 
         case 'help':
         case 'grapple':
+        case 'freeAlly':
             return { action: key, participantId, targetId };
 
         default:

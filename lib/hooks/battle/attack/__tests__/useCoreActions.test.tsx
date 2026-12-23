@@ -81,6 +81,20 @@ describe('useCoreActions', () => {
         expect(onDone).toHaveBeenCalledTimes(1);
     });
 
+    it.each(['help', 'grapple', 'freeAlly'])('%s goes out with its target', async (key) => {
+        const { me, wrapper, coreAction } = fakeScene();
+
+        const { result } = renderHook(() => useCoreActions(me), { wrapper });
+
+        await act(async () => {
+            await result.current.run({ key, targetId: 'gob' });
+        });
+
+        expect(coreAction).toHaveBeenCalledWith(
+            expect.objectContaining({ action: key, targetId: 'gob' })
+        );
+    });
+
     it('readied.available лише при ввімкнених правилах, readied і невитраченій реакції', () => {
         const { me, wrapper, battle } = fakeScene();
 
