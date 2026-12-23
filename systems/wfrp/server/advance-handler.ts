@@ -121,6 +121,23 @@ function advancementOf({ access, character }: CharacterGate) {
     return { planPurchase, planUndo, availableXp };
 }
 
+const saveAdvance = (
+    tx: Prisma.TransactionClient,
+    id: string,
+    locked: { characteristics: unknown },
+    next: Characteristics,
+    knownSpells: string[] | undefined
+) =>
+    tx.character.update({
+        where: { id },
+        data: {
+            characteristics: characteristicsJson(
+                keepForeign(locked.characteristics, next)
+            ),
+            ...(knownSpells ? { knownSpells } : {}),
+        },
+    });
+
 export async function advanceCharacter(
     gate: CharacterGate,
     input: AdvanceInput
@@ -232,15 +249,7 @@ export async function advanceCharacter(
         const knownSpells =
             input.kind === 'spell' ? [...known, input.key] : undefined;
 
-        await tx.character.update({
-            where: { id: character.id },
-            data: {
-                characteristics: characteristicsJson(
-                    keepForeign(locked.characteristics, next)
-                ),
-                ...(knownSpells ? { knownSpells } : {}),
-            },
-        });
+        await saveAdvance(tx, character.id, locked, next, knownSpells);
 
         await writeCharacterLog(tx, [
             {
@@ -298,15 +307,7 @@ export async function undoAdvance(gate: CharacterGate): Promise<AdvanceResult> {
                   )
                 : undefined;
 
-        await tx.character.update({
-            where: { id: character.id },
-            data: {
-                characteristics: characteristicsJson(
-                    keepForeign(locked.characteristics, next)
-                ),
-                ...(knownSpells ? { knownSpells } : {}),
-            },
-        });
+        await saveAdvance(tx, character.id, locked, next, knownSpells);
 
         await writeCharacterLog(tx, [
             {
