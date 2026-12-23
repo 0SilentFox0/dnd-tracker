@@ -85,6 +85,46 @@ const sceneEtag = (version: number, userId: string, isDM: boolean) =>
 
 const REVALIDATE_HEADERS = { 'Cache-Control': 'private, no-cache' };
 
+const UNLOCKED_READS = 3;
+
+/** Every battle write raises the version in its transaction: the same version before and after the queries means one state. */
+async function loadScene(
+    args: Parameters<PipelineDeps['loadBattle']>[0],
+    deps: PipelineDeps
+) {
+    const read = async () => {
+        const loaded = await deps.loadBattle(args);
+
+        if (!loaded) throw new BattleAccessError(404, API_ERRORS.NOT_FOUND);
+
+        if (!canRead(loaded))
+            throw new BattleAccessError(403, API_ERRORS.FORBIDDEN);
+
+        const scene = await readScenePreview(
+            args.userId,
+            loaded,
+            {
+                includeRecentEvents: BATTLE_LOG_RECENT_EVENTS,
+                includeKnowledge: true,
+            },
+            deps
+        );
+
+        return { scene, version: loaded.scene.version, isDM: loaded.isDM };
+    };
+
+    if (!deps.loadVersion) return read();
+
+    for (let i = 0; i < UNLOCKED_READS; i++) {
+        const result = await read();
+
+        if ((await deps.loadVersion(args.battleId)) === result.version)
+            return result;
+    }
+
+    return deps.withWrite ? deps.withWrite(args.campaignId, read) : read();
+}
+
 /** Full scene for a member, as `GET /battles/[battleId]` answers it; the battle page reuses it for the first HTML. A matching `If-None-Match` (battle version + viewer) answers 304 without loading the scene. */
 export async function readBattleScene(
     params: BattleParams,
@@ -125,38 +165,14 @@ export async function readBattleScene(
 
         if (denial) throw denial;
 
-        const run = async () => {
-            const loaded = await deps.loadBattle(args);
+        const { scene, version, isDM } = await loadScene(args, deps);
 
-            if (!loaded) throw new BattleAccessError(404, API_ERRORS.NOT_FOUND);
-
-            if (!canRead(loaded))
-                throw new BattleAccessError(403, API_ERRORS.FORBIDDEN);
-
-            return NextResponse.json(
-                await readScenePreview(
-                    userId,
-                    loaded,
-                    {
-                        includeRecentEvents: BATTLE_LOG_RECENT_EVENTS,
-                        includeKnowledge: true,
-                    },
-                    deps
-                ),
-                {
-                    headers: {
-                        ...REVALIDATE_HEADERS,
-                        ETag: sceneEtag(
-                            loaded.scene.version,
-                            userId,
-                            loaded.isDM
-                        ),
-                    },
-                }
-            );
-        };
-
-        return await (deps.withWrite ? deps.withWrite(params.id, run) : run());
+        return NextResponse.json(scene, {
+            headers: {
+                ...REVALIDATE_HEADERS,
+                ETag: sceneEtag(version, userId, isDM),
+            },
+        });
     } catch (err) {
         return battleErrorResponse(err);
     }

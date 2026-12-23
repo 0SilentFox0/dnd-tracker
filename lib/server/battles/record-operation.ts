@@ -1,10 +1,10 @@
 import { assertWriteScope, requireDmMember } from './guards';
 import { defaultPipelineDeps } from './pipeline-deps';
+import { withBattleWrite } from './write-lock';
 
 import { prisma } from '@/lib/db';
 import type { ActionExecutionContext } from '@/lib/server/assistant/types';
 import { ContentError } from '@/lib/server/content/errors';
-import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
 import { runContentWriteContext } from '@/lib/server/content/write-context';
 import type { Actor } from '@/lib/utils/api/actor';
 import { needFailure } from '@/lib/utils/api/need';
@@ -56,7 +56,7 @@ export async function runGuardedBattleRecordOperation<T>(
     assertWriteScope(actor, execution);
 
     const run = () =>
-        withCampaignRuntimeWrite(actor.campaignId, async () => {
+        withBattleWrite(actor.campaignId, async () => {
             await requireDmMember(prisma, actor);
 
             return callback();

@@ -9,9 +9,13 @@ import { prisma } from '@/lib/db';
 import { safePusherTrigger } from '@/lib/pusher/safe-trigger';
 import { pusherServer } from '@/lib/pusher/server';
 import { writeBattleAudioCommand } from '@/lib/server/battles/record-service';
-import { loadBattle, loadBattleAccess } from '@/lib/server/battles/store/load-battle';
+import {
+    loadBattle,
+    loadBattleAccess,
+    loadBattleVersion,
+} from '@/lib/server/battles/store/load-battle';
 import { saveBattle } from '@/lib/server/battles/store/save-battle';
-import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
+import { withBattleWrite } from '@/lib/server/battles/write-lock';
 import {
     afterContentCommit,
     createScopedDatabase,
@@ -65,8 +69,7 @@ const memberDenial: PipelineDeps['memberDenial'] = async ({
 };
 
 export const defaultPipelineDeps: PipelineDeps = {
-    withWrite: (campaignId, callback) =>
-        withCampaignRuntimeWrite(campaignId, callback),
+    withWrite: withBattleWrite,
     memberDenial,
     recheckAccess: recheckAccessWith(prisma),
     getUserId: getSessionUserId,
@@ -78,6 +81,7 @@ export const defaultPipelineDeps: PipelineDeps = {
             ...BATTLE_RATE_LIMITS[scope],
         }),
     loadBattle: (args) => loadBattle(prisma, args),
+    loadVersion: (battleId) => loadBattleVersion(prisma, battleId),
     saveBattle: (before, outcome, write) =>
         saveBattle(prisma, before, outcome, write),
     loadRecentEvents: (battleId, limit) =>

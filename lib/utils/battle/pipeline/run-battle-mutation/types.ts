@@ -61,6 +61,8 @@ export interface PipelineDeps {
         campaignId: string;
         userId: string;
     }): Promise<(LoadedBattle & { isMember: boolean }) | null>;
+    /** Lets a read without the campaign lock find out that a write landed between its queries */
+    loadVersion?(battleId: string): Promise<number | null>;
     saveBattle(
         before: LoadedBattle,
         outcome: BattleMutationOutcome,
@@ -131,5 +133,6 @@ export type BattleOperationOutcome = {
     delta: ClientBattleDelta | null;
     version: number;
     response?: Record<string, unknown>;
+    /** The scene of a dry run, unless the operation answers only its `response` */
     preview?: BattleScene & { knowledge?: BattleKnowledge };
 };

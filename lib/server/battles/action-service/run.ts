@@ -10,8 +10,8 @@ import type {
 } from '@/lib/server/assistant/types';
 import { executeBattleOperation } from '@/lib/server/battles/execute-battle-operation';
 import { assertWriteScope } from '@/lib/server/battles/guards';
+import { withBattleWrite } from '@/lib/server/battles/write-lock';
 import { ContentError, parseInput } from '@/lib/server/content/errors';
-import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
 import { runContentWriteContext } from '@/lib/server/content/write-context';
 import type { Actor } from '@/lib/utils/api/actor';
 import { requestDigest } from '@/lib/utils/battle/store/stable-json';
@@ -26,7 +26,7 @@ export async function runBattleAction(
     const value = parseInput(battleActionInput, raw);
 
     const run = () =>
-        withCampaignRuntimeWrite(actor.campaignId, async () => {
+        withBattleWrite(actor.campaignId, async () => {
             const fresh = await prepareBattleAction(
                 {
                     actor,

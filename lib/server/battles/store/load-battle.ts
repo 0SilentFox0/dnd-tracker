@@ -382,3 +382,15 @@ export async function loadBattleAccess(
         isDM: membership?.role === CampaignRole.DM,
     };
 }
+
+export async function loadBattleVersion(
+    db: BattleDb,
+    battleId: string
+): Promise<number | null> {
+    const row = await db.battleScene.findUnique({
+        where: { id: battleId },
+        select: { version: true },
+    });
+
+    return row?.version ?? null;
+}

@@ -223,25 +223,90 @@ describe('readBattleScene', () => {
         expect(res.status).toBe(200);
     });
 
-    it('runs the read inside the campaign write lock and passes its errors through', async () => {
-        const withWrite = vi.fn(
-            async (_id: string, cb: () => Promise<unknown>) => cb()
-        ) as unknown as PipelineDeps['withWrite'];
+    describe('without the campaign lock', () => {
+        const at = (version: number) => {
+            const base = loaded();
 
-        const res = await readBattleScene(params, deps({ withWrite }));
+            return { ...base, scene: { ...base.scene, version } };
+        };
 
-        expect(res.status).toBe(200);
-        expect(withWrite).toHaveBeenCalledWith('c1', expect.any(Function));
-    });
+        const lock = () =>
+            vi.fn(async (_id: string, cb: () => Promise<unknown>) => cb());
 
-    it('maps a lock failure to its status', async () => {
-        const withWrite = (async () => {
-            throw new ContentError('campaign_not_found', 404);
-        }) as PipelineDeps['withWrite'];
+        const reads = (
+            loads: number[],
+            checks: Array<number | null>,
+            withWrite = lock()
+        ) => {
+            const loadBattle = vi.fn<PipelineDeps['loadBattle']>();
 
-        const res = await readBattleScene(params, deps({ withWrite }));
+            const loadVersion = vi.fn<
+                NonNullable<PipelineDeps['loadVersion']>
+            >();
 
-        expect(res.status).toBe(404);
+            for (const v of loads) loadBattle.mockResolvedValueOnce(at(v));
+            for (const v of checks) loadVersion.mockResolvedValueOnce(v);
+
+            return deps({
+                loadBattle,
+                loadVersion,
+                withWrite: withWrite as unknown as PipelineDeps['withWrite'],
+            });
+        };
+
+        it('an unchanged version is answered after one read', async () => {
+            const d = reads([3], [3]);
+
+            const res = await readBattleScene(params, d);
+
+            expect(res.status).toBe(200);
+            expect(d.loadBattle).toHaveBeenCalledTimes(1);
+            expect(d.withWrite).not.toHaveBeenCalled();
+        });
+
+        it('a write that landed between the queries is read again', async () => {
+            const d = reads([3, 4], [4, 4]);
+
+            const res = await readBattleScene(params, d);
+
+            expect((await res.json()).version).toBe(4);
+            expect(res.headers.get('ETag')).toBe('W/"b2-4-p-u-player"');
+            expect(d.loadBattle).toHaveBeenCalledTimes(2);
+            expect(d.withWrite).not.toHaveBeenCalled();
+        });
+
+        it('a read that keeps losing to writers queues behind them', async () => {
+            const d = reads([3, 4, 5, 6], [4, 5, 6]);
+
+            const res = await readBattleScene(params, d);
+
+            expect((await res.json()).version).toBe(6);
+            expect(d.withWrite).toHaveBeenCalledTimes(1);
+            expect(d.withWrite).toHaveBeenCalledWith(
+                'c1',
+                expect.any(Function)
+            );
+        });
+
+        it('a lock failure keeps its status', async () => {
+            const d = reads(
+                [3, 4, 5],
+                [4, 5, 6],
+                vi.fn(async () => {
+                    throw new ContentError('campaign_not_found', 404);
+                })
+            );
+
+            expect((await readBattleScene(params, d)).status).toBe(404);
+        });
+
+        it('a battle deleted during the read is a 404', async () => {
+            const d = reads([3], [null]);
+
+            vi.mocked(d.loadBattle).mockResolvedValueOnce(null);
+
+            expect((await readBattleScene(params, d)).status).toBe(404);
+        });
     });
 });
 

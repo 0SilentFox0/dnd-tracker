@@ -25,8 +25,8 @@ import {
     type RecordOperation,
     recordSchemas,
 } from '@/lib/server/battles/record-service';
+import { withBattleWrite } from '@/lib/server/battles/write-lock';
 import { ContentError, parseInput } from '@/lib/server/content/errors';
-import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
 import { BattleAccessError, BattleRuleError } from '@/lib/utils/battle/store';
 import { jsonContent } from '@/lib/utils/common/json';
 
@@ -120,7 +120,7 @@ export function prepareBattleAction(
     operation: string,
     raw: unknown
 ): Promise<ActionPreview> {
-    return withCampaignRuntimeWrite(caller.actor.campaignId, () =>
+    return withBattleWrite(caller.actor.campaignId, () =>
         prepared(caller, operation, raw)
     ).catch((error) => {
         if (error instanceof BattleRuleError)
