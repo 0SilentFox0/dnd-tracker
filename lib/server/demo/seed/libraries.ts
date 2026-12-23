@@ -22,7 +22,9 @@ import { exportCampaign } from '@/lib/server/templates/export-campaign';
 import { importBundle } from '@/lib/server/templates/import-bundle';
 import { templateLocaleWhere } from '@/lib/server/templates/locale-filter';
 import { collectKeysAndStrings } from '@/lib/server/templates/remap-ids';
+import { spellProfilesOf } from '@/lib/server/templates/spell-profiles';
 import { baselineFromBundle } from '@/lib/server/templates/sync/hash';
+import { profilesOf } from '@/lib/server/templates/unit-profiles';
 import { templateKeyWhere } from '@/lib/utils/templates/registry';
 
 const DEMO_UNIT_NAMES = [
@@ -60,23 +62,23 @@ function removeMissingSpellChoices(
     );
 }
 
-/** Spells reachable from the seed ids through id references (e.g. spellEffects.spellIds); the importer rejects refs to rows outside the bundle. */
-export function spellClosure(
-    spells: readonly NamedRow[],
+/** Rows reachable from the seed ids through id references (a spell summons a unit, a unit casts spells); the importer rejects refs to rows outside the bundle. */
+export function referenceClosure(
+    rows: readonly NamedRow[],
     seedIds: ReadonlySet<string>
 ) {
-    const byId = new Map(spells.map((spell) => [spell.id, spell]));
+    const byId = new Map(rows.map((row) => [row.id, row]));
 
     const used = new Set(seedIds);
 
     const queue = [...seedIds];
 
     while (queue.length > 0) {
-        const spell = byId.get(queue.pop() as string);
+        const row = byId.get(queue.pop() as string);
 
-        if (!spell) continue;
+        if (!row) continue;
 
-        for (const ref of collectKeysAndStrings(spell))
+        for (const ref of collectKeysAndStrings(row))
             if (byId.has(ref) && !used.has(ref)) {
                 used.add(ref);
                 queue.push(ref);
@@ -178,6 +180,60 @@ function rangerAtLevel20(bundle: Bundle, idMap: ReadonlyMap<string, string>) {
     };
 }
 
+/** The part of the SRD bundle a demo copy gets: every reference inside it must resolve inside it. */
+export function demoBundleOf(
+    sourceBundle: Bundle,
+    hooks: readonly DemoSeedHook[]
+): Bundle {
+    const rangerSpells = (
+        sourceBundle.spells as Array<
+            NamedRow & { lists?: string[]; level?: number }
+        >
+    )
+        .filter(
+            (spell) =>
+                spell.lists?.includes('Ranger') && (spell.level ?? 0) <= 5
+        )
+        .slice(0, 15);
+
+    if (rangerSpells.length !== 15)
+        throw new Error(
+            `Expected 15 prepared SRD Ranger spells; found ${rangerSpells.length}.`
+        );
+
+    const demoUnits = DEMO_UNIT_NAMES.map((name) =>
+        named(sourceBundle.units as NamedRow[], name, 'unit')
+    );
+
+    const clericSpells = clericSpellNames.map((name) =>
+        named(sourceBundle.spells as NamedRow[], name, 'spell')
+    );
+
+    const used = referenceClosure(
+        [...sourceBundle.units, ...sourceBundle.spells] as NamedRow[],
+        new Set(
+            [...demoUnits, ...rangerSpells, ...clericSpells].map(({ id }) => id)
+        )
+    );
+
+    const usedRows = <T>(rows: T[]) =>
+        rows.filter((row) => used.has((row as NamedRow).id));
+
+    return {
+        ...sourceBundle,
+        units: usedRows(sourceBundle.units),
+        races: sourceBundle.races.map((race) =>
+            removeMissingSpellChoices(race, used)
+        ) as Bundle['races'],
+        spells: usedRows(sourceBundle.spells),
+        unitProfiles: profilesOf(sourceBundle, used),
+        spellProfiles: spellProfilesOf(sourceBundle, used),
+        ...Object.fromEntries(
+            hooks.flatMap((hook) => hook.ownedTables).map((key) => [key, []])
+        ),
+    };
+}
+
 export async function copySrdLibraries(
     campaignId: string,
     userId: string,
@@ -201,69 +257,10 @@ export async function copySrdLibraries(
             `Official template “${DEMO_SRD_TEMPLATE_KEY}” was not found.`
         );
 
-    const sourceBundle = await exportCampaign(prisma, source.id);
-
-    const rangerSpells = (
-        sourceBundle.spells as Array<
-            NamedRow & { lists?: string[]; level?: number }
-        >
-    )
-        .filter(
-            (spell) =>
-                spell.lists?.includes('Ranger') && (spell.level ?? 0) <= 5
-        )
-        .slice(0, 15);
-
-    if (rangerSpells.length !== 15)
-        throw new Error(
-            `Expected 15 prepared SRD Ranger spells; found ${rangerSpells.length}.`
-        );
-
-    const demoUnits = DEMO_UNIT_NAMES.map((name) =>
-        named(sourceBundle.units as NamedRow[], name, 'unit')
+    const demoBundle = demoBundleOf(
+        await exportCampaign(prisma, source.id),
+        hooks
     );
-
-    const battleSpellIds = new Set(
-        demoUnits.flatMap((unit) => {
-            const spellcasting = unit.spellcasting as
-                | { spells?: Array<{ spellId?: string }> }
-                | undefined;
-
-            return (
-                spellcasting?.spells?.flatMap((spell) =>
-                    spell.spellId ? [spell.spellId] : []
-                ) ?? []
-            );
-        })
-    );
-
-    const clericSpells = clericSpellNames.map((name) =>
-        named(sourceBundle.spells as NamedRow[], name, 'spell')
-    );
-
-    const usedSpellIds = spellClosure(
-        sourceBundle.spells as NamedRow[],
-        new Set([
-            ...rangerSpells.map((spell) => spell.id),
-            ...clericSpells.map((spell) => spell.id),
-            ...battleSpellIds,
-        ])
-    );
-
-    const demoBundle: Bundle = {
-        ...sourceBundle,
-        units: demoUnits as Bundle['units'],
-        races: sourceBundle.races.map((race) =>
-            removeMissingSpellChoices(race, usedSpellIds)
-        ) as Bundle['races'],
-        // Hero spells plus the spells referenced by the six seeded battle creatures.
-        spells: (sourceBundle.spells as NamedRow[]).filter((spell) =>
-            usedSpellIds.has(spell.id)
-        ) as Bundle['spells'],
-        ...Object.fromEntries(
-            hooks.flatMap((hook) => hook.ownedTables).map((key) => [key, []])
-        ),
-    };
 
     const campaignBundle: Bundle = {
         ...demoBundle,
@@ -295,6 +292,8 @@ export async function copySrdLibraries(
                 },
             });
             await tx.campaignSourceSync.deleteMany({ where: { campaignId } });
+            await tx.unitProfile.deleteMany({ where: { campaignId } });
+            await tx.spellProfile.deleteMany({ where: { campaignId } });
 
             for (const table of [...BUNDLE_TABLES].reverse()) {
                 await delegateOf(tx, table).deleteMany({
@@ -307,14 +306,14 @@ export async function copySrdLibraries(
             const classEntry = rangerAtLevel20(demoBundle, imported.idMap);
 
             const soldier = targetId(
-                sourceBundle.backgrounds as NamedRow[],
+                demoBundle.backgrounds as NamedRow[],
                 imported.idMap,
                 'Soldier',
                 'background'
             );
 
             const alert = targetId(
-                sourceBundle.feats as NamedRow[],
+                demoBundle.feats as NamedRow[],
                 imported.idMap,
                 'Alert',
                 'feat'
