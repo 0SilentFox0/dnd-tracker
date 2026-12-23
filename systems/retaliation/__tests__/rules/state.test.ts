@@ -5,10 +5,10 @@ import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { resetTurnState } from '@/lib/utils/battle/turn/turn-state';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { parseRules } from '@/lib/utils/rules/schema';
-import { d20State } from '@/systems/d20/rules/public';
 import { INSPIRATION } from '@/systems/inspiration/rules/ext-codec';
 import { OFFHAND } from '@/systems/offhand/rules/ext-codec';
 import {
+    RETALIATION,
     retaliationResetState,
     retaliationStateData,
     retaliationsUsedOf,
@@ -89,7 +89,7 @@ describe('retaliationStateData', () => {
     it('writes the count into a fresh slot', () => {
         const data = retaliationStateData(of(), 2);
 
-        expect(d20State({ ...of(), battleData: { ...of().battleData, ...data } }).retaliation).toEqual({ used: 2 });
+        expect(RETALIATION.of({ ...of(), battleData: { ...of().battleData, ...data } })).toEqual({ used: 2 });
     });
 });
 
@@ -131,6 +131,6 @@ describe('the module off', () => {
 
         const next = resetTurnState(p, { rules: DEFAULT_RULES });
 
-        expect(d20State({ ...of(), battleData: { ...of().battleData, system: next.system } }).retaliation).toEqual({ used: 0 });
+        expect(RETALIATION.of({ ...of(), battleData: { ...of().battleData, system: next.system } })).toEqual({ used: 0 });
     });
 });
