@@ -7,7 +7,10 @@ import { HudSection } from '@/components/hud/form';
 import { ScenarioBook } from '@/components/scenario/book/ScenarioBook';
 import { BadgeFrame } from '@/components/scenario/desk/ornaments';
 import { ScenarioRichText } from '@/components/scenario/page/ScenarioRichText';
-import { READER_SIZES, useReaderPrefs } from '@/lib/hooks/scenario';
+import {
+    READER_SIZES,
+    useReaderPrefs,
+} from '@/lib/hooks/scenario/useReaderPrefs';
 import type { StoryChapter } from '@/types/scenario';
 
 export function StoryChapters({

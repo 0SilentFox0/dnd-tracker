@@ -19,25 +19,20 @@ export function useSceneThumb(campaignId: string, cover: SceneCover) {
 
 type Props = {
     href?: string;
-    number: number | null;
-    title: string;
-    thumb: string;
-    sectionCount?: number;
-    status: ScenarioPageStatus;
+    scene: {
+        number: number | null;
+        title: string;
+        thumb: string;
+        sectionCount?: number;
+        status: ScenarioPageStatus;
+    };
     active?: boolean;
     children?: ReactNode;
 };
 
-export function SceneCard({
-    href,
-    number,
-    title,
-    thumb,
-    sectionCount,
-    status,
-    active,
-    children,
-}: Props) {
+export function SceneCard({ href, scene, active, children }: Props) {
+    const { number, title, thumb, sectionCount, status } = scene;
+
     const t = useTranslations('scenarioDesk.scenes');
 
     const src = normalizeImageUrl(thumb);

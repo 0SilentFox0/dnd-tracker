@@ -789,9 +789,10 @@ const eslintConfig = defineConfig([
                                 '!@/lib/hooks/show/live',
                                 '@/lib/hooks/show/live/*',
                                 '!@/lib/hooks/show/live/useLayerExits',
+                                '!@/lib/hooks/scenario/useReaderPrefs',
                             ],
                             message:
-                                'Хуки — лише з барелю домену (@/lib/hooks/<domain>). useRecipeValues, useBattleMapPlayground, useSpellMechanics, useSpellPage, useUnitPage, useModuleDraft, useAbilityComposition (тягнуть zod і реєстр правил в entry-чанки) та useHasSessionCookie (барель auth тягне Supabase у чанк лендінгу) та useDiceRoller (тягне реєстр систем через dice FX) лишаються поза барелем; useLayerExits імпортується напряму в SlideFace, щоб плеєрська сцена не тягнула барель show; useTerrainAnim — в TerrainAnimLayer, щоб бойовий чанк не тягнув світ і zod через барель terrain; useMapGenerator, useEditorGenerator, useGeneratorSetup тягнуть генератор терейну (zod схема сцени) і тому лежать поза барелем battle-maps.',
+                                'Хуки — лише з барелю домену (@/lib/hooks/<domain>). useRecipeValues, useBattleMapPlayground, useSpellMechanics, useSpellPage, useUnitPage, useModuleDraft, useAbilityComposition (тягнуть zod і реєстр правил в entry-чанки) та useHasSessionCookie (барель auth тягне Supabase у чанк лендінгу) та useDiceRoller (тягне реєстр систем через dice FX) лишаються поза барелем; useReaderPrefs — напряму в StoryChapters (профіль персонажа не тягне zod через барель scenario); useLayerExits імпортується напряму в SlideFace, щоб плеєрська сцена не тягнула барель show; useTerrainAnim — в TerrainAnimLayer, щоб бойовий чанк не тягнув світ і zod через барель terrain; useMapGenerator, useEditorGenerator, useGeneratorSetup тягнуть генератор терейну (zod схема сцени) і тому лежать поза барелем battle-maps.',
                         },
                     ],
                 },

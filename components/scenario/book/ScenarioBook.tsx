@@ -4,7 +4,7 @@ import { scenarioFontClassName } from './fonts';
 
 import './scenario-book.css';
 import { useAiPanelWidth } from '@/lib/hooks/ai';
-import { useReaderPrefs } from '@/lib/hooks/scenario';
+import { useReaderPrefs } from '@/lib/hooks/scenario/useReaderPrefs';
 import { cn } from '@/lib/utils';
 
 export function ScenarioBook({

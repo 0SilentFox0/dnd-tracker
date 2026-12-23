@@ -1,5 +1,6 @@
 'use client';
 
+import { useMemo } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { ChevronLeft, Plus } from 'lucide-react';
@@ -98,11 +99,16 @@ export function SceneChapters(props: Props) {
 
     const t = useTranslations('scenarioDesk.scenes');
 
-    const pages = useScenarioPages(campaignId).data ?? [];
+    const pagesQuery = useScenarioPages(campaignId).data;
+
+    const pages = useMemo(() => pagesQuery ?? [], [pagesQuery]);
 
     const thumb = useSceneThumb(campaignId, sceneCover(current.content));
 
-    const scenes = groupIndex(pages).arcs.flatMap((a) => a.pages);
+    const scenes = useMemo(
+        () => groupIndex(pages).arcs.flatMap((a) => a.pages),
+        [pages]
+    );
 
     const currentIsScene = scenes.some((s) => s.id === current.id);
 
@@ -110,11 +116,13 @@ export function SceneChapters(props: Props) {
         <SceneCard
             key={current.id}
             active
-            number={number}
-            title={current.title}
-            thumb={thumb}
-            sectionCount={current.content.sections.length}
-            status={current.status}
+            scene={{
+                number,
+                title: current.title,
+                thumb,
+                sectionCount: current.content.sections.length,
+                status: current.status,
+            }}
         >
             <Sections {...props} order={sceneOrderOf(pages, current.id)} />
         </SceneCard>
@@ -139,10 +147,12 @@ export function SceneChapters(props: Props) {
                         <SceneCard
                             key={s.id}
                             href={`/campaigns/${campaignId}/dm/scenario/${s.id}`}
-                            number={s.number}
-                            title={s.title}
-                            thumb={DEFAULT_SCENE_THUMB}
-                            status={s.status}
+                            scene={{
+                                number: s.number,
+                                title: s.title,
+                                thumb: DEFAULT_SCENE_THUMB,
+                                status: s.status,
+                            }}
                         />
                     )
                 )}

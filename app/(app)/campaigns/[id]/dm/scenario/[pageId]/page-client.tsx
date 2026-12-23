@@ -197,6 +197,13 @@ function ScenarioPageBody({
             router.push(`/campaigns/${campaignId}/dm/scenario/${p.id}`);
     };
 
+    const activeIndex = Math.max(sectionIds.indexOf(activeSection ?? ''), 0);
+
+    const jumpTo = (id: string) => {
+        collapse.expand(id);
+        scrollToSection(id);
+    };
+
     const goSection = (delta: number) => {
         const id =
             sectionIds[
@@ -204,10 +211,7 @@ function ScenarioPageBody({
                     delta
             ];
 
-        if (!id) return;
-
-        collapse.expand(id);
-        scrollToSection(id);
+        if (id) jumpTo(id);
     };
 
     const showContext =
@@ -324,15 +328,9 @@ function ScenarioPageBody({
                         <SectionNav
                             className="sd-secnav--bar"
                             order={sceneOrder}
-                            index={Math.max(
-                                sectionIds.indexOf(activeSection ?? ''),
-                                0
-                            )}
+                            index={activeIndex}
                             ids={sectionIds}
-                            onGo={(id) => {
-                                collapse.expand(id);
-                                scrollToSection(id);
-                            }}
+                            onGo={jumpTo}
                         />
                     ) : undefined
                 }
@@ -391,11 +389,7 @@ function ScenarioPageBody({
                         sceneOrder
                             ? td('badge.chapter', {
                                   scene: sceneOrder,
-                                  section:
-                                      Math.max(
-                                          sectionIds.indexOf(activeSection ?? ''),
-                                          0
-                                      ) + 1,
+                                  section: activeIndex + 1,
                               })
                             : ''
                     }

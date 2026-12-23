@@ -10,7 +10,7 @@
 | L1 `hud` | `components/hud` | `HudPage`, `HudForm`, `shell/GameShell`, `fonts`, `metal`, `tool/HudToolTile` (плитка-іконка з підказкою `назва — опис` і `kbd`, стилі `.hud-tool-cell`/`.hud-frame-lit` у `tool/hud-tool.css`; бойова `ToolTile` і редактор показу — адаптери над нею). Рамки HUD (`hud-frame-panel/-next/-dock`, `hud-tile`, `hud-tool-col*`, `hud-tool-handle`) — теж кіт core-UI у `tool/hud-tool.css`, не бойовий CSS; `HudToolbar` (`framed`, `orientation`) і `HudTabs` (`line`) — їхні споживачі |
 | L2 `common` | `components/common` | `ImageUpload`, `states/*`, `SearchInput`, `IconUrlField` |
 | L2.5 `fx` | `components/fx` | `BattleFxLayer`, `animations/*`, `auras/*`, `slide-fx/*` (рендерер ефектів слайду: зони, бюджет часток, `useSlideFx`), `weather/*` (симуляції погоди й `useWeatherCanvas`; бойовий `WeatherLayer` лишається в `battle/map/weather`) (без імпорту `battle`/`spells`; слот модуля приходить пропсом `fx`) |
-| L3 домени | `components/<домен>`, `components/systems` (шов: `registry`, `types`, `compose`) | `battle`, `characters`, `units`, `dice`, `show/world`, `scenario/page`, `ai/settings` |
+| L3 домени | `components/<домен>`, `components/systems` (шов: `registry`, `types`, `compose`) | `battle`, `characters`, `units`, `dice`, `show/world`, `scenario/page`, `scenario/desk` (оболонка «Столу» сценарію: `ScenarioDesk`, `SceneChapters`, `DeskKeysDialog`; шухляди — `ui/SideSheet`), `ai/settings` |
 | L4 системні | `systems/<id>/ui`, `systems/<id>/hooks` | `systems/d20/ui/stats`, `systems/wfrp/ui/creation` |
 | L5 сторінки | `app/**` | `page.tsx` (сервер, `PrefetchedQuery`), `*-client.tsx` (композиція) |
 
