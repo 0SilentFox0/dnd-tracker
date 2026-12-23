@@ -82,13 +82,15 @@ export async function runGuardedBattleOperationCore<TBody>(
             delta: null,
             version: loaded.scene.version,
             response: result.response,
-            preview: await buildScenePreview(
-                userId,
-                loaded,
-                result,
-                options,
-                deps
-            ),
+            ...(options.respond !== 'response' && {
+                preview: await buildScenePreview(
+                    userId,
+                    loaded,
+                    result,
+                    options,
+                    deps
+                ),
+            }),
         };
     }
 

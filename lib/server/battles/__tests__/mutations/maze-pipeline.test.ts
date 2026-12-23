@@ -272,7 +272,6 @@ const step = (b: ReturnType<typeof memoryBattle>, to: GridPoint) =>
         {
             access: BattleAccess.MEMBER,
             schema: moveSchema,
-            respond: 'wrapped',
             mutate: moveMutation,
         },
         { participantId: 'hero', to }

@@ -38,15 +38,12 @@ function respondWith(
     mode: 'battle' | 'wrapped' | 'response' | undefined,
     outcome: BattleOperationOutcome
 ): NextResponse {
-    const { preview: battle, response } = outcome;
+    const { delta, preview: battle, response } = outcome;
 
-    if (!battle)
-        return NextResponse.json({
-            delta: outcome.delta,
-            ...(response && { response }),
-        });
+    if (delta)
+        return NextResponse.json({ delta, ...(response && { response }) });
 
-    if (mode === 'response') return NextResponse.json(response ?? {});
+    if (!battle) return NextResponse.json(response ?? {});
 
     if (mode === 'wrapped') return NextResponse.json({ battle, ...response });
 

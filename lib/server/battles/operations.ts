@@ -41,7 +41,6 @@ const abilityOperation = <T,>(load: () => Promise<Loaded<T>>) =>
         access: MEMBER,
         blockedByMode: true,
         rateLimitScope: 'abilityAction',
-        respond: 'wrapped',
         load,
     });
 
@@ -125,7 +124,6 @@ const OPERATIONS: Record<string, Loader> = {
         access: MEMBER,
         blockedByMode: true,
         rateLimitScope: 'bonusAction',
-        respond: 'wrapped',
         load: async () => {
             const { bonusActionMutation } = await import(
                 '@/lib/server/battles/mutations/bonus-action/bonus-action-mutation'
@@ -252,7 +250,6 @@ const OPERATIONS: Record<string, Loader> = {
     move: operation({
         access: MEMBER,
         rateLimitScope: 'move',
-        respond: 'wrapped',
         load: async () => {
             const { moveMutation } = await import(
                 '@/lib/server/battles/mutations/move/move-mutation'
@@ -275,7 +272,6 @@ const OPERATIONS: Record<string, Loader> = {
     'swap-gear': operation({
         access: MEMBER,
         blockedByMode: true,
-        respond: 'wrapped',
         rateLimitScope: 'bonusAction',
         load: async () => {
             const { swapGearMutation, swapGearSchema } = await import(
@@ -361,6 +357,7 @@ const OPERATIONS: Record<string, Loader> = {
         blockedByMode: true,
         rateLimitScope: 'spell',
         dryRun: (body) => body.preview === true,
+        respond: 'response',
         load: async () => {
             const { createSpellMutation } = await import(
                 '@/lib/server/battles/mutations/spell/spell-mutation'

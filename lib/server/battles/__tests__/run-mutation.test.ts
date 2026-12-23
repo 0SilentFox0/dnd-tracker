@@ -721,6 +721,7 @@ describe('runBattleMutation', () => {
 
         expect(res.status).toBe(200);
         expect(await res.json()).toEqual({ preview: true });
+        expect(d.loadRecentEvents).not.toHaveBeenCalled();
         expect(d.saveBattle).not.toHaveBeenCalled();
         expect(d.publish).not.toHaveBeenCalled();
     });

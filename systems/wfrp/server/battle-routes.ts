@@ -61,7 +61,6 @@ export const WFRP_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
             access: 'member',
             allowWhileAwaitingDm: true,
             allowWhileCritPending: true,
-            respond: 'wrapped',
             rateLimitScope: 'attack',
             missing: WFRP_ERRORS.FATE_REACTION_NONE,
         },

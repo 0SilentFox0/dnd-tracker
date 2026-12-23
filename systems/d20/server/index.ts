@@ -99,7 +99,6 @@ export const D20_MODULE_SERVER: SystemServer = {
                 access: 'member',
                 allowWhileAwaitingDm: true,
                 allowWhileCritPending: true,
-                respond: 'wrapped',
                 rateLimitScope: 'attack',
                 missing: API_ERRORS.CRIT_CHOICE_NONE,
             },

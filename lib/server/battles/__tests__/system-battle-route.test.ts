@@ -53,7 +53,6 @@ describe('module battle operations own their route settings', () => {
             access: 'member',
             allowWhileAwaitingDm: true,
             allowWhileCritPending: true,
-            respond: 'wrapped',
             requireStatus: BattleStatus.ACTIVE,
         });
         expect(def).not.toHaveProperty('missing');
@@ -69,7 +68,6 @@ describe('module battle operations own their route settings', () => {
             access: 'member',
             blockedByMode: true,
             allowWhileAwaitingDm: true,
-            respond: 'wrapped',
         });
     });
 
