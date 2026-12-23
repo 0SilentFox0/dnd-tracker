@@ -4,6 +4,7 @@ import {
     type Binding,
     DB_MODULE,
     importedModule,
+    innermost,
     outermost,
     PACKAGE,
     resolveModule,
@@ -36,6 +37,8 @@ const READS = new Set([
 ]);
 
 const NEUTRAL = new Set(['$connect', '$disconnect', '$on']);
+
+const TABLE_WRITES = new Set(['insert', 'update', 'upsert', 'delete']);
 
 const WRITE_SQL =
     /\b(insert|update|delete|truncate|alter|drop|create|merge|call)\b/i;
@@ -110,6 +113,8 @@ export class Script {
 
     readonly later = new Set<ts.Node>();
 
+    private readonly values = new Map<string, ts.Expression>();
+
     private readonly runsCommands: boolean;
 
     private readonly buildsSql: boolean;
@@ -138,8 +143,10 @@ export class Script {
             ts.isVariableDeclaration(node) &&
             ts.isIdentifier(node.name) &&
             node.initializer
-        )
+        ) {
             this.add(node.name.text, laterFunctions(node.initializer));
+            this.values.set(node.name.text, node.initializer);
+        }
 
         ts.forEachChild(node, this.declare);
     };
@@ -178,7 +185,7 @@ export class Script {
                 : null;
 
         if (ts.isCallExpression(node))
-            return this.looseImport(node, isWriter);
+            return this.looseImport(node, isWriter) ?? this.supabaseWrite(node);
 
         if (!ts.isIdentifier(node) || !isValueUse(node)) return null;
 
@@ -227,6 +234,50 @@ export class Script {
                 : isWriter({ module: target, name: '*' });
 
         return writes ? `import of ${target}` : null;
+    }
+
+    /** `.rpc()`, or a write on `.from(table)`, also through a variable; Storage has `.from(bucket)` too */
+    private supabaseWrite({ expression }: ts.CallExpression): string | null {
+        if (!ts.isPropertyAccessExpression(expression)) return null;
+
+        const method = expression.name.text;
+
+        if (method === 'rpc') return '.rpc()';
+
+        if (!TABLE_WRITES.has(method)) return null;
+
+        const table = this.origin(expression.expression);
+
+        const writes =
+            ts.isCallExpression(table) &&
+            ts.isPropertyAccessExpression(table.expression) &&
+            table.expression.name.text === 'from' &&
+            !this.isStorage(table.expression.expression);
+
+        return writes ? `.from().${method}()` : null;
+    }
+
+    private isStorage(node: ts.Expression): boolean {
+        const from = this.origin(node);
+
+        return (
+            (ts.isPropertyAccessExpression(from) ? from.name : from)
+                .getText() === 'storage'
+        );
+    }
+
+    /** The value a variable was declared with, `await`, brackets and casts dropped */
+    private origin(
+        node: ts.Expression,
+        seen = new Set<string>()
+    ): ts.Expression {
+        const bare = innermost(node);
+
+        if (!ts.isIdentifier(bare) || seen.has(bare.text)) return bare;
+
+        const value = this.values.get(bare.text);
+
+        return value ? this.origin(value, seen.add(bare.text)) : bare;
     }
 
     private isPlainRead(node: ts.Node, isModule: boolean): boolean {

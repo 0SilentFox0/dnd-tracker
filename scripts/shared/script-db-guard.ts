@@ -3,6 +3,7 @@ import ts from 'typescript';
 import {
     type Binding,
     DB_MODULE,
+    isCallee,
     moduleKey,
     PACKAGE,
 } from './script-db-names';
@@ -17,14 +18,19 @@ export { GUARD } from './script-db-script';
 
 /**
  * Follows a script in the order it runs, roughly: branches count as taken, a function runs where its
- * name is first used, scopes are ignored. Collects what can write before the guard was called.
+ * name is first used, scopes are ignored. A guard inside a function covers what follows only when that
+ * function is called, not when it is named or passed on. Collects what can write before the guard was called.
  */
 class Walk {
     guarded = false;
 
     readonly writes = new Set<string>();
 
-    private readonly entered = new Set<ts.Node>();
+    /** Functions entered after the guard */
+    private readonly covered = new Set<ts.Node>();
+
+    /** Functions entered before the guard, and whether they had called it at their end */
+    private readonly open = new Map<ts.Node, boolean>();
 
     constructor(
         private readonly script: Script,
@@ -33,8 +39,13 @@ class Walk {
     ) {}
 
     readonly visit = (node: ts.Node): void => {
-        if (!this.script.later.has(node) && !ts.isExportAssignment(node))
-            this.enter(node);
+        if (this.script.later.has(node) || ts.isExportAssignment(node)) return;
+
+        const before = this.guarded;
+
+        this.enter(node);
+
+        if (ts.isFunctionLike(node) && !isCallee(node)) this.guarded = before;
     };
 
     private enter(node: ts.Node) {
@@ -48,18 +59,45 @@ class Walk {
 
         ts.forEachChild(node, this.visit);
 
-        if (ts.isIdentifier(node) && isValueUse(node)) this.run(node.text);
+        if (ts.isIdentifier(node) && isValueUse(node)) {
+            const before = this.guarded;
+
+            this.run(node.text);
+
+            if (!isCallee(node)) this.guarded = before;
+        }
 
         if (this.script.isGuardCall(node)) this.guarded = true;
     }
 
     run(name: string) {
-        for (const fn of this.script.declared.get(name) ?? []) {
-            if (this.entered.has(fn)) continue;
+        const functions = this.script.declared.get(name) ?? [];
 
-            this.entered.add(fn);
-            this.enter(fn);
-        }
+        if (this.guarded) functions.forEach((fn) => this.cover(fn));
+        else if (functions.length)
+            this.guarded = functions
+                .map((fn) => this.guardsItself(fn))
+                .every(Boolean);
+    }
+
+    private cover(fn: ts.Node) {
+        if (this.covered.has(fn) || this.open.has(fn)) return;
+
+        this.covered.add(fn);
+        this.enter(fn);
+    }
+
+    private guardsItself(fn: ts.Node): boolean {
+        const known = this.open.get(fn);
+
+        if (known !== undefined) return known;
+
+        this.open.set(fn, false);
+        this.guarded = false;
+        this.enter(fn);
+        this.open.set(fn, this.guarded);
+
+        return this.guarded;
     }
 }
 

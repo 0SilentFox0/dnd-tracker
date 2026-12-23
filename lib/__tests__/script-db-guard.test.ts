@@ -156,7 +156,7 @@ describe('scripts that can write to the database', () => {
         ).toEqual(OWN_CLIENTS));
 });
 
-/** Not seen: `.sh` scripts, SQL sent over HTTP, a client that a package outside CLIENT_PACKAGES opens. Branches count as taken, scopes are ignored. */
+/** Not seen: `.sh` scripts, SQL sent over HTTP, a client that a package outside CLIENT_PACKAGES opens. Branches count as taken, so a guard in one covers the next; scopes are ignored. */
 describe('detector', () => {
     const DB = "import { prisma } from '@/lib/db';\n";
 
@@ -382,6 +382,45 @@ describe('detector', () => {
             expect(caught(DB + IMPORT_GUARD + code)).toBe(true)
         );
 
+        it('covers what follows a function only when that function is called', () => {
+            const first = `async function first() { ${guard} await prisma.unit.count(); }\n`;
+
+            const purge = 'async () => { await prisma.unit.deleteMany(); }';
+
+            const run = 'void COMMANDS[process.argv[2]]();';
+
+            const all = (code: string) => caught(DB + IMPORT_GUARD + code);
+
+            expect(
+                all(`${first}const COMMANDS = { first, purge: ${purge} };\n${run}`)
+            ).toBe(true);
+            expect(
+                all(
+                    `const COMMANDS = { first: async () => { ${guard} }, purge: ${purge} };\n${run}`
+                )
+            ).toBe(true);
+            expect(
+                all(
+                    `const wipe = ${purge};\nasync function a() { ${guard} await wipe(); }\nconst COMMANDS = { a, b: () => wipe() };\n${run}`
+                )
+            ).toBe(true);
+            expect(
+                all(
+                    `cli.command('a', async () => { ${guard} });\ncli.command('b', ${purge});`
+                )
+            ).toBe(true);
+            expect(
+                all(
+                    `const COMMANDS = { first: async () => { ${guard} await prisma.unit.deleteMany(); } };\n${run}`
+                )
+            ).toBe(false);
+            expect(
+                all(
+                    `${first}const COMMANDS = { first };\nasync function main() { await first(); await prisma.unit.deleteMany(); }\nmain();`
+                )
+            ).toBe(false);
+        });
+
         it('assertLocalTarget is the guard of a script without --allow-remote', () => {
             const local =
                 "import { assertLocalTarget } from '@/scripts/shared/local-target';\n";
@@ -417,6 +456,42 @@ describe('detector', () => {
                 )
             ).toBe(false);
         });
+    });
+
+    describe('the admin client of Supabase', () => {
+        const ADMIN =
+            "import { createAdminClient } from '@/lib/supabase/admin';\n";
+
+        it.each([
+            "await createAdminClient().from('units').delete().neq('id', '');",
+            "const admin = createAdminClient();\nawait admin.from('units').update({ a: 1 }).eq('id', id);",
+            "const units = createAdminClient().from('units');\nawait units.upsert(rows);",
+            "const admin = createAdminClient();\nawait admin.schema('x').from('units').insert(rows);",
+            "await createAdminClient().rpc('wipe');",
+            "const wipe = (db: SupabaseClient) => db.from('units').delete();\nwipe(createAdminClient());",
+        ])('writes to the database: %s', (code) => {
+            expect(caught(ADMIN + code)).toBe(true);
+            expect(caught(ADMIN + IMPORT_GUARD + guard + code)).toBe(false);
+        });
+
+        it.each([
+            'await createAdminClient().storage.from(BUCKET).update(name, body);',
+            "const storage = createAdminClient().storage.from('maps');\nawait storage.update(name, body);",
+            'const { storage } = createAdminClient();\nawait storage.from(BUCKET).update(name, body);',
+            'const files = createAdminClient().storage;\nawait files.from(BUCKET).update(name, body);',
+            "const { data } = await createAdminClient().from('units').select('id');",
+            'const seen = new Set(Array.from(rows));\nseen.delete(row);\ncreateAdminClient().storage.from(BUCKET).remove(rows);',
+            'function f(a) { const b = a; b.delete(1); }\nfunction g(b) { const a = b; }',
+        ])('does not: %s', (code) => expect(caught(ADMIN + code)).toBe(false));
+
+        it('a helper that writes through it passes the need on', () =>
+            expect(
+                check({
+                    'scripts/lib/wipe.ts':
+                        "export const wipe = (db: SupabaseClient) => db.from('units').delete();",
+                    'scripts/a.ts': `${ADMIN}import { wipe } from './lib/wipe';\nwipe(createAdminClient());`,
+                })
+            ).toEqual(['scripts/a.ts']));
     });
 
     describe('helpers', () => {

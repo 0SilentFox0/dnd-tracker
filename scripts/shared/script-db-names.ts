@@ -52,6 +52,23 @@ export function outermost(node: ts.Node): ts.Node {
         : node;
 }
 
+export function innermost(node: ts.Expression): ts.Expression {
+    return ts.isAwaitExpression(node) ||
+        ts.isParenthesizedExpression(node) ||
+        ts.isNonNullExpression(node) ||
+        ts.isAsExpression(node)
+        ? innermost(node.expression)
+        : node;
+}
+
+export const isCallee = (node: ts.Node): boolean => {
+    const whole = outermost(node);
+
+    return (
+        ts.isCallExpression(whole.parent) && whole.parent.expression === whole
+    );
+};
+
 /** `import()` calls of an expression, those of functions inside it excluded */
 function importCalls(node: ts.Node): ts.CallExpression[] {
     if (isImportCall(node)) return [node];
