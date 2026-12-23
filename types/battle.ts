@@ -15,7 +15,7 @@ import type { CriticalEffect } from '@/types/battle-crits';
 import type { HeroArchetypeKey } from '@/lib/constants/hero-archetypes';
 import type { CreatureSize } from '@/lib/constants/monster';
 import type { RulesEdition } from '@/lib/constants/rules';
-import type { DndSkill } from '@/lib/constants/skills';
+import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { WeaponTrait } from '@/lib/constants/weapon-traits';
 import type {
     ForcedActionKind,
@@ -309,9 +309,9 @@ export interface BattleParticipantAbilities {
     archetypeName?: string;
     proficiencies?: { armor: string[]; weapons: string[] };
     saveProficiencies?: AbilityKey[];
-    skillProficiencies?: DndSkill[];
+    skillProficiencies?: SkillKey[];
     /** Manual half (0.5) and expertise (2) levels; the rest of the proficient skills are 1. */
-    skillLevels?: Partial<Record<DndSkill, 0.5 | 2>>;
+    skillLevels?: Partial<Record<SkillKey, 0.5 | 2>>;
     halfProficiency?: true;
     heroDice?: {
         melee?: Record<number, string>;

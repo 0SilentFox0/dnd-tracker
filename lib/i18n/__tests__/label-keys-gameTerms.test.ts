@@ -5,7 +5,7 @@ import { expectLabelKeys } from '../test/label-keys';
 import { ABILITY_KEYS, STAT_SCORES } from '@/lib/constants/abilities';
 import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/damage';
 import { MONSTER_SENSE_KEYS, MONSTER_SIZES } from '@/lib/constants/monster';
-import { DND_SKILLS } from '@/lib/constants/skills';
+import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import { WEAPON_TRAITS } from '@/lib/constants/weapon-traits';
 
 const CREATURE_TYPES = [
@@ -26,7 +26,7 @@ const CREATURE_TYPES = [
 ];
 
 describe('game terms have translations', () => {
-    expectLabelKeys('gameTerms', 'dndSkills', DND_SKILLS);
+    expectLabelKeys('gameTerms', 'dndSkills', SKILL_KEYS);
     expectLabelKeys(
         'gameTerms',
         'abilities',

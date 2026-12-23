@@ -8,7 +8,7 @@ import {
     FEAT_TYPES,
 } from '@/lib/constants/choices';
 import { CLASS_COLUMN_KEY_RE, MAX_CLASS_LEVEL } from '@/lib/constants/classes';
-import { DND_SKILLS } from '@/lib/constants/skills';
+import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import { MAX_SPELL_LEVEL } from '@/lib/constants/spells';
 import { AbilitiesSchema } from '@/lib/utils/abilities/schema';
 import type { Choice, ChoiceOwner } from '@/types/choices';
@@ -176,7 +176,7 @@ export const ChoiceSchema = z
             .min(1)
             .max(FEAT_TYPES.length)
             .optional(),
-        skills: z.array(z.enum(DND_SKILLS)).max(DND_SKILLS.length).optional(),
+        skills: z.array(z.enum(SKILL_KEYS)).max(SKILL_KEYS.length).optional(),
         abilities: z
             .array(z.enum(ABILITY_KEYS))
             .min(1)

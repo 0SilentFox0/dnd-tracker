@@ -8,7 +8,7 @@ import { usePlayerDraftGenerate } from './usePlayerDraftGenerate';
 import { usePlayerDraftSubmit } from './usePlayerDraftSubmit';
 import { useRollReveal } from './useRollReveal';
 
-import type { DndSkill } from '@/lib/constants/skills';
+import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { useClassMode } from '@/lib/hooks/classes';
 import { useRaces } from '@/lib/hooks/races';
 import type { Locale } from '@/lib/i18n/config';
@@ -196,7 +196,7 @@ export function usePlayerDraftForm({
                     choices: stateDraftChoices(next),
                 }));
             },
-            setSkills: (classSkills: DndSkill[]) => {
+            setSkills: (classSkills: SkillKey[]) => {
                 submit.clearIssues();
                 setValues((prev) => ({ ...prev, classSkills }));
             },

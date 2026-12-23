@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { featsById, scores, sorcerer, spellsById } from './fixtures';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import type { DndSkill } from '@/lib/constants/skills';
+import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { classChoiceDefs } from '@/lib/utils/characters/choices/class-choices';
 import { resolveChoiceCount } from '@/lib/utils/characters/choices/count';
 import {
@@ -22,7 +22,7 @@ const ctx = (level: number, extra: Partial<PickContext> = {}): PickContext => ({
     maxSlotLevel: level >= 5 ? 3 : 1,
     featsById,
     spellsById,
-    proficient: new Set<DndSkill>(['stealth']),
+    proficient: new Set<SkillKey>(['stealth']),
     scores,
     featCounts: new Map(),
     ...extra,

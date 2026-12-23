@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { convertClasses, parseCoreTraits } from '../convert/classes';
 import { FIXTURE_DIR, loadOpen5e } from '../lib/open5e';
 
-import { DND_SKILLS } from '@/lib/constants/skills';
+import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 
 const classes = convertClasses(loadOpen5e(FIXTURE_DIR));
 
@@ -64,7 +64,7 @@ describe('convertClasses', () => {
 
     it('multiclass skill grant: Bard any skill, Fighter none', () => {
         expect(cls('Bard').proficiencies.multiclass).toMatchObject({
-            skills: { count: 1, from: [...DND_SKILLS] },
+            skills: { count: 1, from: [...SKILL_KEYS] },
         });
         expect(cls('Fighter').proficiencies.multiclass?.skills).toBeUndefined();
     });
@@ -146,7 +146,7 @@ describe('convertClasses', () => {
     it('Bard: any 3 skills; subclass marker without a level row lands at 3', () => {
         expect(cls('Bard').skillChoices).toEqual({
             count: 3,
-            from: [...DND_SKILLS],
+            from: [...SKILL_KEYS],
         });
         expect(at('Bard', 3).some((a) => a.id === 'bard-subclass-3')).toBe(
             true

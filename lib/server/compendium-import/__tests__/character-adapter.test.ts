@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { adaptCompendium } from '../adapt';
 
-import { DND_SKILLS } from '@/lib/constants/skills';
+import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import { createBackgroundSchema } from '@/lib/schemas/backgrounds';
 import { createClassSchema } from '@/lib/schemas/classes';
 import { createFeatSchema } from '@/lib/schemas/feats';
@@ -376,7 +376,7 @@ describe('class skills', () => {
         [
             'any of them',
             { any: 3 },
-            { count: 3, from: [...DND_SKILLS] },
+            { count: 3, from: [...SKILL_KEYS] },
         ],
         [
             'a list',

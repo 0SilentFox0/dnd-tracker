@@ -1,9 +1,9 @@
 import { readSkillLevels, type SkillLevel } from '@/lib/constants/skill-levels';
 import {
-    DND_SKILLS,
-    type DndSkill,
-    isDndSkill,
-} from '@/lib/constants/skills';
+    SKILL_KEYS,
+    type SkillKey,
+    isSkillKey,
+} from '@/lib/utils/rules/systems/skill-keys';
 import { choiceIssue } from '@/lib/utils/characters/choices/validate';
 import {
     grantedSkills,
@@ -20,21 +20,21 @@ export const CLASS_SKILLS_PATH = 'skills';
 /** A number without a list means any skill. */
 export function classSkillPool(
     cls: SkillGrant | null | undefined
-): readonly DndSkill[] {
+): readonly SkillKey[] {
     if (!cls) return [];
 
     const { count, from } = cls.skillChoices;
 
     return count > 0 && from.length === 0
-        ? DND_SKILLS
-        : from.filter(isDndSkill);
+        ? SKILL_KEYS
+        : from.filter(isSkillKey);
 }
 
 /** Skill ids anywhere in picks (nested feat picks included). */
-export function skillIdsInPicks(picks: Picks | undefined): DndSkill[] {
+export function skillIdsInPicks(picks: Picks | undefined): SkillKey[] {
     return Object.values(picks ?? {}).flatMap((list) =>
         list.flatMap((p) => [
-            ...(isDndSkill(p.id) ? [p.id] : []),
+            ...(isSkillKey(p.id) ? [p.id] : []),
             ...skillIdsInPicks(p.picks),
         ])
     );
@@ -44,7 +44,7 @@ export function skillIdsInPicks(picks: Picks | undefined): DndSkill[] {
 export function classSkillIssues(input: {
     skills: unknown;
     cls: Pick<GameClassData, 'skillChoices'>;
-    otherSources: readonly DndSkill[];
+    otherSources: readonly SkillKey[];
 }): ChoiceIssue[] {
     const { count, from } = input.cls.skillChoices;
 
@@ -54,7 +54,7 @@ export function classSkillIssues(input: {
 
     const own = Object.entries(readSkillLevels(input.skills)).filter(
         ([skill, level]) =>
-            level === 1 && !other.has(skill) && from.includes(skill as DndSkill)
+            level === 1 && !other.has(skill) && from.includes(skill as SkillKey)
     );
 
     return own.length > count
@@ -69,8 +69,8 @@ export function classSkillIssues(input: {
 }
 
 export interface ClassSkillChoice {
-    options: DndSkill[];
-    picked: DndSkill[];
+    options: SkillKey[];
+    picked: SkillKey[];
     target: number;
 }
 
@@ -78,7 +78,7 @@ export interface ClassSkillChoice {
 export function classSkillChoice(
     state: ChoicesState,
     refs: WalkRefs,
-    picked: readonly DndSkill[] = []
+    picked: readonly SkillKey[] = []
 ): ClassSkillChoice {
     const cls = refs.classesById[state.classes[0]?.classId];
 
@@ -101,7 +101,7 @@ export function classSkillChoice(
 
 export function pickedSkillIssues(
     { options, target }: Pick<ClassSkillChoice, 'options' | 'target'>,
-    sent: readonly DndSkill[] = []
+    sent: readonly SkillKey[] = []
 ): ChoiceIssue[] {
     const foreign = sent.find((s) => !options.includes(s));
 
@@ -125,7 +125,7 @@ export function pickedSkillIssues(
 export function storedClassSkills(
     stored: unknown,
     cls: SkillGrant | undefined
-): DndSkill[] {
+): SkillKey[] {
     if (!cls) return [];
 
     const levels = readSkillLevels(stored);
@@ -139,8 +139,8 @@ export function storedClassSkills(
 export function withClassSkills(
     stored: unknown,
     cls: SkillGrant | undefined,
-    picked: readonly DndSkill[]
-): Partial<Record<DndSkill, SkillLevel>> {
+    picked: readonly SkillKey[]
+): Partial<Record<SkillKey, SkillLevel>> {
     const levels = readSkillLevels(stored);
 
     for (const s of storedClassSkills(stored, cls)) delete levels[s];

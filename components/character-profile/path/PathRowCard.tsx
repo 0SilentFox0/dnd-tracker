@@ -8,7 +8,7 @@ import { EntityIcon } from '@/components/common/entity/EntityIcon';
 import { HudButton } from '@/components/hud';
 import { HudPill } from '@/components/hud/page';
 import { Disclosure } from '@/components/ui/disclosure';
-import { DND_SKILLS, type DndSkill } from '@/lib/constants/skills';
+import { isSkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { cn } from '@/lib/utils';
 import {
     hasSubclassOnly,
@@ -159,8 +159,8 @@ function PickLine({
             .map(
                 (id) =>
                     names?.[id] ??
-                    ((DND_SKILLS as readonly string[]).includes(id)
-                        ? tg(`dndSkills.${id as DndSkill}`)
+                    (isSkillKey(id)
+                        ? tg(`dndSkills.${id}`)
                         : id)
             )
             .join(', ');

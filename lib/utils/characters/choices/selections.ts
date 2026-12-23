@@ -1,5 +1,5 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
-import { type DndSkill, isDndSkill } from '@/lib/constants/skills';
+import { type SkillKey, isSkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { textRef } from '@/lib/i18n/text-ref';
 import type { ScaleContext } from '@/lib/utils/abilities/class-columns';
 import {
@@ -41,8 +41,8 @@ export interface ChoiceSelections {
     tools?: string[];
     background?: Omit<SheetBackground, 'open' | 'openKey'>;
     groups: ChoiceGroup[];
-    skills: DndSkill[];
-    expertise: DndSkill[];
+    skills: SkillKey[];
+    expertise: SkillKey[];
     spells: Array<{ spellId: string; label: LogLine; source: TextRef }>;
     spellGrants: SelectedSpellGrant[];
     slotSpells: string[];
@@ -267,7 +267,7 @@ export function choiceSelections(input: SelectionInput): ChoiceSelections {
 
             if (choice.kind === 'skill' || choice.kind === 'expertise')
                 out[choice.kind === 'skill' ? 'skills' : 'expertise'].push(
-                    ...list.map((p) => p.id).filter(isDndSkill)
+                    ...list.map((p) => p.id).filter(isSkillKey)
                 );
 
             if (choice.kind === 'spell') {

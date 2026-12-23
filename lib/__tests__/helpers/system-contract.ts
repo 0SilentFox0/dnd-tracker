@@ -10,6 +10,7 @@ import { noHitModel } from '@/lib/utils/battle/balance/hit-model';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems';
 import type { SystemMeta } from '@/lib/utils/rules/systems/meta';
+import { isSkillKey } from '@/lib/utils/rules/systems/skill-keys';
 
 const FLAGS = ['lineage', 'attacks', 'spells', 'items', 'inventory'] as const;
 
@@ -74,6 +75,9 @@ export function assertSystemContract(
     );
 
     expect(new Set(owned).size).toBe(owned.length);
+
+    for (const { id } of definition.sheet?.skills ?? [])
+        expect(isSkillKey(id), `skill ${id} is in the module vocab`).toBe(true);
 
     expect(typeof definition.identity.alignments).toBe('boolean');
     expect(

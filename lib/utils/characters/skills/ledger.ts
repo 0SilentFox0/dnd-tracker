@@ -1,11 +1,10 @@
 import { readSkillLevels, type SkillLevel } from './level';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
-import {
-    DND_SKILL_META,
-    DND_SKILLS,
-    type DndSkill,
-} from '@/lib/constants/skills';
+import type {
+    SkillKey,
+    SystemSkill,
+} from '@/lib/utils/rules/systems/skill-keys';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
 
 export type SkillSourceKind =
@@ -22,7 +21,7 @@ export interface SkillSource {
 }
 
 export interface SkillRow {
-    skill: DndSkill;
+    skill: SkillKey;
     ability: AbilityKey;
     mod: number;
     level: SkillLevel;
@@ -31,13 +30,14 @@ export interface SkillRow {
 }
 
 export interface SkillLedgerInput {
+    skills: readonly SystemSkill[];
     scores: Record<AbilityKey, number>;
     proficiency: number;
-    background: readonly DndSkill[];
-    classPicked: readonly DndSkill[];
-    racePicked: readonly DndSkill[];
-    choicePicked?: readonly DndSkill[];
-    expertise: readonly DndSkill[];
+    background: readonly SkillKey[];
+    classPicked: readonly SkillKey[];
+    racePicked: readonly SkillKey[];
+    choicePicked?: readonly SkillKey[];
+    expertise: readonly SkillKey[];
     manual: unknown;
     halfProficiency: boolean;
 }
@@ -45,9 +45,7 @@ export interface SkillLedgerInput {
 export function skillLedger(i: SkillLedgerInput): SkillRow[] {
     const manual = readSkillLevels(i.manual);
 
-    return DND_SKILLS.map((skill) => {
-        const ability = DND_SKILL_META[skill].ability;
-
+    return i.skills.map(({ id: skill, ability }) => {
         const mod = getAbilityModifier(i.scores[ability]);
 
         const sources: SkillSource[] = [];
@@ -105,11 +103,11 @@ export interface SkillBudgetRow {
 }
 
 export function skillBudget(i: {
-    background: readonly DndSkill[];
+    background: readonly SkillKey[];
     backgroundAllowed: number;
-    classPicked: readonly DndSkill[];
+    classPicked: readonly SkillKey[];
     classAllowed: number;
-    racePicked: readonly DndSkill[];
+    racePicked: readonly SkillKey[];
     raceAllowed: number;
 }): SkillBudgetRow[] {
     const rows: SkillBudgetRow[] = [

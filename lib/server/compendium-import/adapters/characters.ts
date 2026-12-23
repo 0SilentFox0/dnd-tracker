@@ -18,7 +18,7 @@ import {
     unsupported,
 } from './shared';
 
-import { DND_SKILLS } from '@/lib/constants/skills';
+import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 
 export const background: Adapter = (row, ctx) => {
     const issuesBefore = ctx.issues.length;
@@ -338,7 +338,7 @@ export const gameClass: Adapter = (row, ctx) => {
             skillChoices: {
                 count: anySkills ?? num(choose.count) ?? 0,
                 from: anySkills
-                    ? [...DND_SKILLS]
+                    ? [...SKILL_KEYS]
                     : array(choose.from)
                           .map((s) => skillName(str(s)))
                           .filter(Boolean),

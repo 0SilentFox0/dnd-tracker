@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { skillLedgerView } from '../view';
 
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import type { Ruleset } from '@/lib/utils/rules/schema';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BackgroundData } from '@/types/backgrounds';
 import type { GameClassData } from '@/types/classes';
 
@@ -37,10 +39,11 @@ const view = (
         manual?: unknown;
         backgroundId?: string | null;
         classLevel?: number;
+        rules?: Ruleset;
     } = {}
 ) =>
     skillLedgerView({
-        rules: DEFAULT_RULES,
+        rules: over.rules ?? DEFAULT_RULES,
         level: 1,
         scores,
         state: {
@@ -115,6 +118,15 @@ describe('skillLedgerView', () => {
         expect(rowOf(view({ classData, classLevel: 2 }), 'stealth').level).toBe(
             0.5
         );
+    });
+
+    it('lists the skills of the system and none when it has no skill section', () => {
+        expect(view().rows.map((r) => r.skill)).toEqual(
+            ruleSystemOf(DEFAULT_RULES).sheet!.skills!.map((s) => s.id)
+        );
+        expect(
+            view({ rules: { ...DEFAULT_RULES, system: { key: 'wfrp' } } }).rows
+        ).toEqual([]);
     });
 
     it('survives no class and no background', () => {

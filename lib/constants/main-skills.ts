@@ -12,3 +12,5 @@ export const MAIN_SKILL_ROLES = [
 export type MainSkillRole = (typeof MAIN_SKILL_ROLES)[number];
 
 export const MAIN_SKILL_NAME_MAX = 100;
+
+export const SKILL_NAME_MAX = 100;

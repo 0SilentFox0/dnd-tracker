@@ -16,7 +16,7 @@ import {
     type TOKEN_COLORS,
 } from '@/lib/constants/characters';
 import type { HeroArchetypeKey } from '@/lib/constants/hero-archetypes';
-import type { DndSkill } from '@/lib/constants/skills';
+import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { AbilityFlowSummary } from '@/lib/utils/abilities/segments';
 import type { SheetEffectEntry } from '@/lib/utils/characters/sheet-effects/schema';
 import type { SkillLevel } from '@/lib/utils/characters/skills';
@@ -403,7 +403,7 @@ export interface DraftInput {
         feats?: CharacterFeat[];
         classChoices?: Picks;
     };
-    classSkills?: DndSkill[];
+    classSkills?: SkillKey[];
 }
 
 export type RestKindValue = 'short' | 'long';
@@ -444,7 +444,7 @@ export type RestBody = {
 };
 
 export type SheetRollSubject =
-    | { kind: 'check'; skill: DndSkill }
+    | { kind: 'check'; skill: SkillKey }
     | { kind: 'check'; ability: AbilityKey }
     | { kind: 'save'; ability: AbilityKey }
     | { kind: 'attack'; attackId: string }

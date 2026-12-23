@@ -40,7 +40,7 @@ import { SYSTEM_EFFECT_SCHEMAS, type SystemEffect } from './system-effects';
 import { SYSTEM_FLAG_SCHEMAS } from './system-flags';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
-import { DND_SKILLS } from '@/lib/constants/skills';
+import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 
 export { AnyConditionSchema, CustomConditionKeySchema, type SaveTally } from './effects-condition';
 export {
@@ -93,7 +93,7 @@ const ModifyStatSchema = z
         atLeast: z.number().int().min(1).max(120).optional(),
         attackKind: z.enum(ATTACK_KINDS).optional(),
         saveAbility: z.enum(ABILITY_KEYS).optional(),
-        skill: z.enum(DND_SKILLS).optional(),
+        skill: z.enum(SKILL_KEYS).optional(),
         checkAbility: z.enum(ABILITY_KEYS).optional(),
         roll: DiceBonusSchema.optional(),
         spellLevels: z.array(z.number().int().min(1).max(9)).min(1).optional(),
@@ -161,9 +161,9 @@ const DamageBonusSchema = z
 
 export const AbilityKeySchema = z.enum(ABILITY_KEYS);
 
-const DndSkillSchema = z.enum(DND_SKILLS);
+const SkillKeySchema = z.enum(SKILL_KEYS);
 
-const SkillsOrAll = z.union([z.literal('all'), z.array(DndSkillSchema).min(1)]);
+const SkillsOrAll = z.union([z.literal('all'), z.array(SkillKeySchema).min(1)]);
 
 const AbilitiesOrAll = z.union([
     z.literal('all'),

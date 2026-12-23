@@ -1,6 +1,6 @@
 import { selfOrAllyWith } from './self-or-ally';
 
-import type { DndSkill } from '@/lib/constants/skills';
+import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { Ruleset } from '@/lib/utils/battle/kit';
 import {
     applyRollUses,
@@ -47,7 +47,7 @@ export function runStanch(input: {
 
     const roll = rollCheck({
         actor,
-        subject: { skill: check.skill as DndSkill },
+        subject: { skill: check.skill as SkillKey },
         participants: ps,
         rules,
         rng,

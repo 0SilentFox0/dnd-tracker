@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { CONDITION_LIMITS } from '@/lib/constants/battle';
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
-import { DND_SKILLS } from '@/lib/constants/skills';
+import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 
 const characterIds = z.array(z.string().min(1).max(100)).min(1).max(50);
 
@@ -32,7 +32,7 @@ const extra = z.record(z.string(), z.unknown()).optional();
 export const sheetRollSchema = z.union([
     d20Roll.extend({
         kind: z.literal('check'),
-        skill: z.enum(DND_SKILLS),
+        skill: z.enum(SKILL_KEYS),
     }),
     d20Roll.extend({
         kind: z.literal('check'),

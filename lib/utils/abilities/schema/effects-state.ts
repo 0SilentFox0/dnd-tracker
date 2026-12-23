@@ -8,7 +8,7 @@ import {
     DOT_TICKS,
 } from './kinds';
 
-import { DND_SKILLS } from '@/lib/constants/skills';
+import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 
 const target = { target: AbilityTargetSchema.optional() };
 
@@ -37,7 +37,7 @@ export const DotSchema = z.object({
     tick: z.enum(DOT_TICKS).optional(),
     endCheck: z
         .object({
-            skill: z.enum(DND_SKILLS),
+            skill: z.enum(SKILL_KEYS),
             dc: z.number().int().min(1).max(40),
         })
         .optional(),

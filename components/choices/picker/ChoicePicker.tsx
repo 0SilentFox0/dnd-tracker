@@ -13,7 +13,7 @@ import {
     type PickerContext,
     SpellList,
 } from '@/components/choices/picker/ChoicePickerParts';
-import { DND_SKILLS } from '@/lib/constants/skills';
+import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { MULTICLASS_SKILLS_ID } from '@/lib/utils/characters/choices/class-choices';
 import { resolveChoiceCount } from '@/lib/utils/characters/choices/count';
@@ -96,7 +96,7 @@ export function ChoicePicker({
             )}
             {(choice.kind === 'skill' || choice.kind === 'expertise') && (
                 <div data-slot="choice-skills" className="flex flex-wrap gap-2">
-                    {(choice.skills?.length ? choice.skills : DND_SKILLS).map(
+                    {(choice.skills?.length ? choice.skills : SKILL_KEYS).map(
                         (s) => (
                             <Card
                                 key={s}

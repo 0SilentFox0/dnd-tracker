@@ -11,7 +11,7 @@ import type { EffectApplyInput, EffectApplyResult } from './types';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { AttackType } from '@/lib/constants/battle';
-import { DND_SKILLS } from '@/lib/constants/skills';
+import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import { lineKey, textRef } from '@/lib/i18n/text-ref';
 import { durationRounds } from '@/lib/utils/abilities/engine/core/duration';
 import {
@@ -230,7 +230,7 @@ export const modifyStatFields: readonly FieldMeta[] = [
         name: 'skill',
         input: 'select',
         optional: true,
-        options: DND_SKILLS.map((value) => ({ value })),
+        options: SKILL_KEYS.map((value) => ({ value })),
         visibleWhen: (e) => e.stat === 'checkBonus',
     },
     {

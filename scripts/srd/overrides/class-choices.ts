@@ -1,6 +1,6 @@
 import type { AbilityCore } from '../lib/abilities';
 
-import type { DndSkill } from '@/lib/constants/skills';
+import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { Choice, FeatType } from '@/types/choices';
 
 export const FEAT_FEATURES: Record<
@@ -15,7 +15,7 @@ export const FEAT_FEATURES: Record<
 
 export const EXPERTISE_FEATURES: Record<
     string,
-    { count: number; skills?: DndSkill[]; keepAbility?: true }
+    { count: number; skills?: SkillKey[]; keepAbility?: true }
 > = {
     'bard:expertise': { count: 2 },
     'rogue:expertise': { count: 2 },

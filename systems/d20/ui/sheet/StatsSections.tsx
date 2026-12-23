@@ -4,7 +4,7 @@ import { AbilityCard, Mark, type RollProps, SkillRow } from './StatsCards';
 
 import { useProfile } from '@/components/character-profile/ProfileContext';
 import { HudSheetHeading } from '@/components/hud/page';
-import type { DndSkill } from '@/lib/constants/skills';
+import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { cn } from '@/lib/utils';
 import { stagger } from '@/lib/utils/common/motion';
 
@@ -46,8 +46,8 @@ export function SkillsSection({ roll }: { roll: RollProps }) {
     const locale = useLocale();
 
     const sortedSkills = [...sheet.skills].sort((a, b) =>
-        tg(`dndSkills.${a.key as DndSkill}`).localeCompare(
-            tg(`dndSkills.${b.key as DndSkill}`),
+        tg(`dndSkills.${a.key as SkillKey}`).localeCompare(
+            tg(`dndSkills.${b.key as SkillKey}`),
             locale
         )
     );

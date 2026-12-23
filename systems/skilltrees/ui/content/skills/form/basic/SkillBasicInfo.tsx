@@ -6,7 +6,7 @@ import { IconUrlField } from '@/components/common/fields/IconUrlField';
 import { Label } from '@/components/ui/label';
 import { LabeledInput } from '@/components/ui/labeled-input';
 import { Textarea } from '@/components/ui/textarea';
-import { SKILL_NAME_MAX } from '@/lib/constants/skills';
+import { SKILL_NAME_MAX } from '@/lib/constants/main-skills';
 import type { SkillFormBinding } from '@/types/skills';
 
 export function SkillBasicInfo({ form }: { form: SkillFormBinding }) {

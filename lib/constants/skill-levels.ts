@@ -1,4 +1,4 @@
-import { DND_SKILLS, type DndSkill } from '@/lib/constants/skills';
+import { SKILL_KEYS, type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 
 export type SkillLevel = 0 | 0.5 | 1 | 2;
 
@@ -12,14 +12,14 @@ export function skillLevelOf(raw: unknown): SkillLevel | null {
 
 export function readSkillLevels(
     raw: unknown
-): Partial<Record<DndSkill, SkillLevel>> {
+): Partial<Record<SkillKey, SkillLevel>> {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
 
     const record = raw as Record<string, unknown>;
 
-    const out: Partial<Record<DndSkill, SkillLevel>> = {};
+    const out: Partial<Record<SkillKey, SkillLevel>> = {};
 
-    for (const skill of DND_SKILLS) {
+    for (const skill of SKILL_KEYS) {
         const level = skillLevelOf(record[skill]);
 
         if (level !== null) out[skill] = level;
@@ -28,10 +28,10 @@ export function readSkillLevels(
     return out;
 }
 
-export const proficientSkills = (raw: unknown): DndSkill[] =>
+export const proficientSkills = (raw: unknown): SkillKey[] =>
     Object.entries(readSkillLevels(raw))
         .filter(([, level]) => level >= 1)
-        .map(([skill]) => skill as DndSkill);
+        .map(([skill]) => skill as SkillKey);
 
 const CYCLE: readonly SkillLevel[] = [0, 0.5, 1, 2];
 
@@ -51,10 +51,10 @@ export const nextManualLevel = (
 export const effectiveSkillLevels = (
     raw: unknown,
     half: boolean
-): Partial<Record<DndSkill, SkillLevel>> => {
+): Partial<Record<SkillKey, SkillLevel>> => {
     const manual = readSkillLevels(raw);
 
     return half
-        ? Object.fromEntries(DND_SKILLS.map((s) => [s, manual[s] ?? 0.5]))
+        ? Object.fromEntries(SKILL_KEYS.map((s) => [s, manual[s] ?? 0.5]))
         : manual;
 };

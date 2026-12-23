@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SkillsLedger } from '../SkillsLedger';
 
-import { DND_SKILLS } from '@/lib/constants/skills';
+import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import type { SkillLedgerView } from '@/lib/utils/characters/skills/view';
 
 afterEach(cleanup);
@@ -41,7 +41,7 @@ describe('SkillsLedger', () => {
     });
 
     it('renders a full, non-truncated name in each of the 18 rows', () => {
-        const rows = DND_SKILLS.map((skill) => ({
+        const rows = SKILL_KEYS.map((skill) => ({
             ...view.rows[0],
             skill,
             sources: [],
@@ -51,7 +51,7 @@ describe('SkillsLedger', () => {
 
         expect(rows).toHaveLength(18);
 
-        for (const skill of DND_SKILLS)
+        for (const skill of SKILL_KEYS)
             expect(
                 screen.getByText(`gameTerms.dndSkills.${skill}`)
             ).toBeTruthy();

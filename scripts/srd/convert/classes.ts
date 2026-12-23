@@ -30,7 +30,7 @@ import {
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import type { ClassCaster } from '@/lib/constants/classes';
 import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
-import { DND_SKILLS, type DndSkill } from '@/lib/constants/skills';
+import { SKILL_KEYS, type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { Ability } from '@/lib/utils/abilities/schema';
 import { groupBy } from '@/lib/utils/common/collections';
 import type { ClassColumn } from '@/types/classes';
@@ -55,10 +55,10 @@ const CASTER: Record<string, ClassCaster> = {
 
 const PROF_MAX = 60;
 
-function skillKey(name: string): DndSkill {
+function skillKey(name: string): SkillKey {
     const flat = name.replace(/\s+/g, '').toLowerCase();
 
-    const key = DND_SKILLS.find((k) => k.toLowerCase() === flat);
+    const key = SKILL_KEYS.find((k) => k.toLowerCase() === flat);
 
     if (!key) throw new Error(`Unknown skill «${name}»`);
 
@@ -97,7 +97,7 @@ export function parseCoreTraits(
               .map((s) => s.trim())
               .filter(Boolean)
               .map(skillKey)
-        : [...DND_SKILLS];
+        : [...SKILL_KEYS];
 
     return {
         skillChoices: { count, from },
@@ -134,7 +134,7 @@ function withMulticlass(
                   count: skills.count,
                   from:
                       skills.from === 'any'
-                          ? [...DND_SKILLS]
+                          ? [...SKILL_KEYS]
                           : traits.skillChoices.from,
               },
           }

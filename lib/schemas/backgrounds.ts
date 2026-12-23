@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { DND_SKILLS } from '@/lib/constants/skills';
+import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import { choicesSchemaFor } from '@/lib/schemas/choices';
 
 const fields = {
@@ -12,7 +12,7 @@ const fields = {
         .nullable(),
     description: z.string().max(8000).nullable(),
     choices: choicesSchemaFor('background'),
-    skillProficiencies: z.array(z.enum(DND_SKILLS)).max(DND_SKILLS.length),
+    skillProficiencies: z.array(z.enum(SKILL_KEYS)).max(SKILL_KEYS.length),
     toolProficiencies: z.array(z.string().trim().min(1).max(100)).max(30),
     originFeatId: z.string().trim().min(1).max(100).nullable(),
     equipmentText: z.string().max(8000).nullable(),

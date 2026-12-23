@@ -17,7 +17,7 @@ import {
     WONDROUS_SLOTS,
 } from '../overrides/magic-items';
 
-import { DND_SKILLS, type DndSkill } from '@/lib/constants/skills';
+import { SKILL_KEYS, type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { Ability, Effect } from '@/lib/utils/abilities/schema';
 import { composedName } from '@/lib/utils/items/compose';
 import type { ItemKind, ItemStats } from '@/lib/utils/items/item-stats';
@@ -51,8 +51,8 @@ const ABILITY_NAMES =
 const GATED =
     /\b(Aberrations?|Beasts?|Celestials?|Constructs?|Dragons?|Elementals?|Fey|Fiends?|Giants?|Humanoids?|Monstrosit(?:y|ies)|Oozes?|Plants?|Undead|sworn|charges?|throw|dawn)\b/i;
 
-const SKILL_BY_NAME: Record<string, DndSkill> = Object.fromEntries(
-    DND_SKILLS.map((k) => [k.replace(/([A-Z])/g, ' $1').toLowerCase(), k])
+const SKILL_BY_NAME: Record<string, SkillKey> = Object.fromEntries(
+    SKILL_KEYS.map((k) => [k.replace(/([A-Z])/g, ' $1').toLowerCase(), k])
 );
 
 const passive = (

@@ -8,7 +8,7 @@ import {
     MAX_CLASS_COLUMNS,
     MAX_CLASS_LEVEL,
 } from '@/lib/constants/classes';
-import { DND_SKILLS } from '@/lib/constants/skills';
+import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import { ClassChoicesSchema, PicksSchema } from '@/lib/schemas/choices';
 import { hexColorSchema } from '@/lib/schemas/common';
 import { columnRefIssues } from '@/lib/utils/abilities/class-columns';
@@ -180,7 +180,7 @@ export const createClassSchema = z
         skillChoices: z
             .object({
                 count: z.number().int().min(0).max(18).default(0),
-                from: z.array(z.enum(DND_SKILLS)).default([]),
+                from: z.array(z.enum(SKILL_KEYS)).default([]),
             })
             .prefault({}),
         caster: casterSchema.default('none'),
@@ -219,7 +219,7 @@ export const updateClassSchema = z
         skillChoices: z
             .object({
                 count: z.number().int().min(0).max(18).default(0),
-                from: z.array(z.enum(DND_SKILLS)).default([]),
+                from: z.array(z.enum(SKILL_KEYS)).default([]),
             })
             .optional(),
         caster: casterSchema.optional(),

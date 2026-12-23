@@ -2,7 +2,7 @@ import type { FieldMeta } from '../fields';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { PROFICIENCY_KINDS } from '@/lib/constants/artifacts';
-import { DND_SKILLS } from '@/lib/constants/skills';
+import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import type { FlagEffect, FlagKey } from '@/lib/utils/abilities/schema';
 import { SAVE_SOURCE_TAGS } from '@/lib/utils/abilities/schema/kinds';
 import {
@@ -34,7 +34,7 @@ export const SAVE_TAG_OPTIONS = SAVE_SOURCE_TAGS.map((value) => ({ value }));
 
 export const SAVE_ABILITY_OPTIONS = [{ value: 'all' }, ...ABILITY_OPTIONS];
 
-export const SKILL_OPTIONS = DND_SKILLS.map((value) => ({ value }));
+export const SKILL_OPTIONS = SKILL_KEYS.map((value) => ({ value }));
 
 export const PROFICIENCY_OPTIONS = PROFICIENCY_KINDS.map((value) => ({
     value,

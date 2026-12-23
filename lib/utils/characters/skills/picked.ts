@@ -1,11 +1,11 @@
-import { type DndSkill, isDndSkill } from '@/lib/constants/skills';
+import { type SkillKey, isSkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { PickVisit } from '@/lib/utils/characters/choices/walk';
 
 export interface SkillPicks {
-    race: DndSkill[];
-    class: DndSkill[];
-    choice: DndSkill[];
-    expertise: DndSkill[];
+    race: SkillKey[];
+    class: SkillKey[];
+    choice: SkillKey[];
+    expertise: SkillKey[];
     raceAllowed: number;
 }
 
@@ -28,7 +28,7 @@ export function skillPicksBySource(visits: readonly PickVisit[]): SkillPicks {
     for (const v of visits) {
         if (!v.open) continue;
 
-        const ids = v.picks.map((p) => p.id).filter(isDndSkill);
+        const ids = v.picks.map((p) => p.id).filter(isSkillKey);
 
         if (v.choice.kind === 'expertise') out.expertise.push(...ids);
         else if (v.choice.kind === 'skill') {

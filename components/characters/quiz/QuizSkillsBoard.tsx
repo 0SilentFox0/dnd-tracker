@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl';
 
 import { HudButton } from '@/components/hud';
 import type { AbilityKey } from '@/lib/constants/abilities';
-import type { DndSkill } from '@/lib/constants/skills';
+import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { ClassSkillChoice } from '@/lib/utils/characters/choices/class-skills';
 import type { SkillCard } from '@/lib/utils/characters/skills/cards';
 import type {
@@ -15,13 +15,13 @@ import { signed } from '@/lib/utils/common/format';
 const LEVEL_KEY = { 0: '0', 0.5: 'half', 1: '1', 2: '2' } as const;
 
 export interface SkillActions {
-    cycleSkill: (skill: DndSkill) => void;
+    cycleSkill: (skill: SkillKey) => void;
     toggleSave: (ability: AbilityKey) => void;
 }
 
 /** A player's own choice: only the class list, other rows inform */
 export interface SkillPick extends ClassSkillChoice {
-    toggle: (skill: DndSkill) => void;
+    toggle: (skill: SkillKey) => void;
 }
 
 interface QuizSkillsBoardProps {
@@ -156,7 +156,7 @@ function Skill({
     pick,
 }: {
     row: SkillRow;
-    onCycle?: (skill: DndSkill) => void;
+    onCycle?: (skill: SkillKey) => void;
     pick?: SkillPick;
 }) {
     const t = useTranslations('characters.skills');

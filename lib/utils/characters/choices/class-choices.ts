@@ -1,4 +1,4 @@
-import { DND_SKILLS, type DndSkill, isDndSkill } from '@/lib/constants/skills';
+import { SKILL_KEYS, type SkillKey, isSkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { Choice } from '@/types/choices';
 import type { GameClassData, Subclass } from '@/types/classes';
 
@@ -10,7 +10,7 @@ const multiclassSkillDefs = (cls: GameClassData): Choice[] => {
 
     if (!grant || grant.count <= 0) return [];
 
-    const skills: DndSkill[] = grant.from.filter(isDndSkill);
+    const skills: SkillKey[] = grant.from.filter(isSkillKey);
 
     return [
         {
@@ -19,7 +19,7 @@ const multiclassSkillDefs = (cls: GameClassData): Choice[] => {
             level: 1,
             count: grant.count,
             kind: 'skill',
-            skills: skills.length > 0 ? skills : [...DND_SKILLS],
+            skills: skills.length > 0 ? skills : [...SKILL_KEYS],
         },
     ];
 };

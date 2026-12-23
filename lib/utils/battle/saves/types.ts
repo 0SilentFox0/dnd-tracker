@@ -1,5 +1,5 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
-import type { DndSkill } from '@/lib/constants/skills';
+import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { BonusDieRoll } from '@/lib/utils/abilities/engine/core/dice-bonus';
 import type { RollModUse } from '@/lib/utils/abilities/engine/core/usage';
 import type { SaveSourceTag } from '@/lib/utils/abilities/schema/kinds';
@@ -59,7 +59,7 @@ export interface SaveResolution<T> {
     message: LogLine | null;
 }
 
-export type CheckSubject = { skill: DndSkill } | { ability: AbilityKey };
+export type CheckSubject = { skill: SkillKey } | { ability: AbilityKey };
 
 export interface CheckRollInput {
     actor: BattleParticipant;

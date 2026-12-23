@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
-import { DND_SKILLS } from '@/lib/constants/skills';
+import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
 import {
     createMockParticipant,
@@ -190,7 +190,7 @@ describe('d20SheetBlock', () => {
     it('covers every skill and uses its governing ability', () => {
         const out = d20SheetBlock(ctxOf(hero({ dexterity: 14 })));
 
-        expect(out.skills!.map((s) => s.key)).toEqual([...DND_SKILLS]);
+        expect(out.skills!.map((s) => s.key)).toEqual([...SKILL_KEYS]);
 
         const stealth = out.skills!.find((s) => s.key === 'stealth')!;
 

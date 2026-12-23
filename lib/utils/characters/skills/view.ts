@@ -8,7 +8,7 @@ import { readSkillLevels } from './level';
 import { skillPicksBySource } from './picked';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
-import type { DndSkill } from '@/lib/constants/skills';
+import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { classSkillPool } from '@/lib/utils/characters/choices/class-skills';
 import { visitPicks, type WalkRefs } from '@/lib/utils/characters/choices/walk';
 import { halfProficiencyOf } from '@/lib/utils/characters/skills/half';
@@ -44,7 +44,7 @@ export function skillLedgerView(i: SkillLedgerViewInput): SkillLedgerView {
         ? i.refs.backgroundsById?.[i.state.backgroundId]
         : undefined;
 
-    const backgroundSkills: DndSkill[] = background?.skillProficiencies ?? [];
+    const backgroundSkills: SkillKey[] = background?.skillProficiencies ?? [];
 
     const picks = skillPicksBySource(
         visitPicks(i.state, i.refs, { level: i.level, classMode: i.classMode })
@@ -58,25 +58,27 @@ export function skillLedgerView(i: SkillLedgerViewInput): SkillLedgerView {
         .filter(
             ([skill, level]) =>
                 level === 1 &&
-                pool.includes(skill as DndSkill) &&
-                !backgroundSkills.includes(skill as DndSkill) &&
-                !picks.race.includes(skill as DndSkill)
+                pool.includes(skill as SkillKey) &&
+                !backgroundSkills.includes(skill as SkillKey) &&
+                !picks.race.includes(skill as SkillKey)
         )
-        .map(([skill]) => skill as DndSkill);
+        .map(([skill]) => skill as SkillKey);
 
     const classPicked = [...new Set([...manualClass, ...picks.class])];
 
     const manual = Object.fromEntries(
         Object.entries(levels).filter(
-            ([s]) => !manualClass.includes(s as DndSkill)
+            ([s]) => !manualClass.includes(s as SkillKey)
         )
     );
 
-    const proficiency =
-        ruleSystemOf(i.rules).progression.proficiency?.(i.level, i.rules) ?? 0;
+    const { progression, sheet } = ruleSystemOf(i.rules);
+
+    const proficiency = progression.proficiency?.(i.level, i.rules) ?? 0;
 
     return {
         rows: skillLedger({
+            skills: sheet?.skills ?? [],
             scores: i.scores,
             proficiency,
             background: backgroundSkills,

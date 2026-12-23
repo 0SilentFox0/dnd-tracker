@@ -1,9 +1,9 @@
 import { useTranslations } from 'next-intl';
 
-import type { DndSkill } from '@/lib/constants/skills';
+import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 
 interface BackgroundFacts {
-    skills: readonly DndSkill[];
+    skills: readonly SkillKey[];
     tools: readonly string[];
     originFeatName?: string | null;
     equipmentText?: string | null;

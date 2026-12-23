@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { SKILL_NAME_MAX } from '@/lib/constants/skills';
+import { SKILL_NAME_MAX } from '@/lib/constants/main-skills';
 import { urlField } from '@/lib/schemas/common';
 import { AbilitiesSchema } from '@/lib/utils/abilities/schema';
 

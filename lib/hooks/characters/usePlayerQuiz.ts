@@ -16,7 +16,7 @@ import { useQuizBackground } from './useQuizBackground';
 import { useQuizBoard } from './useQuizBoard';
 import { useSkillLedger } from './useSkillLedger';
 
-import type { DndSkill } from '@/lib/constants/skills';
+import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { useEscape } from '@/lib/hooks/common';
 import { useRaces } from '@/lib/hooks/races';
 import { useRuleSystem } from '@/lib/hooks/systems';
@@ -215,7 +215,7 @@ export function usePlayerQuiz(o: PlayerDraftFormOptions) {
         submit.run(refs.ready ? refs : undefined, quiz.canCreate);
     };
 
-    const toggleSkill = (skill: DndSkill) => {
+    const toggleSkill = (skill: SkillKey) => {
         const { picked, target } = classPick;
 
         if (picked.includes(skill))

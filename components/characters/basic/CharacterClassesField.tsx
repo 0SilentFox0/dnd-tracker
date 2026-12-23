@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SelectField } from '@/components/ui/select-field';
 import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
-import type { DndSkill } from '@/lib/constants/skills';
+import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import {
     classesById,
     classTotalLevel,
@@ -171,7 +171,7 @@ export function CharacterClassesField({
                                       count: hint.count,
                                       from: hint.from
                                           .map((id) =>
-                                              tg(`dndSkills.${id as DndSkill}`)
+                                              tg(`dndSkills.${id as SkillKey}`)
                                           )
                                           .join(', '),
                                   })

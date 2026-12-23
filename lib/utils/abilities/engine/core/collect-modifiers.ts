@@ -9,7 +9,7 @@ import {
 } from './participants';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
-import type { DndSkill } from '@/lib/constants/skills';
+import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { textRef } from '@/lib/i18n/text-ref';
 import { abilityLabel } from '@/lib/utils/abilities/build/resolve';
 import { legacyActiveEffectModifiers } from '@/lib/utils/abilities/engine/effects/legacy-active-effects';
@@ -43,7 +43,7 @@ export type ModifierQuery =
           stat: StatKey;
           attackKind?: AttackKind;
           saveAbility?: AbilityKey;
-          skill?: DndSkill;
+          skill?: SkillKey;
           checkAbility?: AbilityKey;
       }
     | { stats: readonly StatKey[] }

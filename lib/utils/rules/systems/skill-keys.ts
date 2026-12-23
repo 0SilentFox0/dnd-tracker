@@ -10,12 +10,12 @@ export interface SystemSkill {
     ability: AbilityKey;
 }
 
-const SKILLS = moduleVocab('skills') as readonly SystemSkill[];
+export const VOCAB_SKILLS = moduleVocab('skills') as readonly SystemSkill[];
 
-export const SKILL_KEYS: readonly SkillKey[] = SKILLS.map((s) => s.id);
+export const SKILL_KEYS: readonly SkillKey[] = VOCAB_SKILLS.map((s) => s.id);
 
 const ABILITY_OF = new Map<string, AbilityKey>(
-    SKILLS.map((s) => [s.id, s.ability])
+    VOCAB_SKILLS.map((s) => [s.id, s.ability])
 );
 
 export const isSkillKey = (id: string): id is SkillKey => ABILITY_OF.has(id);

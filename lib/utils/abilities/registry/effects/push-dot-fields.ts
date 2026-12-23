@@ -1,6 +1,6 @@
 import { DURATION_FIELD, type FieldMeta, TARGET_FIELD } from '../fields';
 
-import { DND_SKILLS } from '@/lib/constants/skills';
+import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import { DOT_TICKS } from '@/lib/utils/abilities/schema/kinds';
 
 export const PUSH_FIELDS: FieldMeta[] = [
@@ -40,7 +40,7 @@ export const DOT_FIELDS: FieldMeta[] = [
         name: 'endCheck.skill',
         input: 'select',
         optional: true,
-        options: DND_SKILLS.map((value) => ({ value })),
+        options: SKILL_KEYS.map((value) => ({ value })),
     },
     { name: 'endCheck.dc', input: 'number', optional: true },
     TARGET_FIELD,

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { PROFICIENCY_KINDS } from '@/lib/constants/artifacts';
-import { DND_SKILLS } from '@/lib/constants/skills';
+import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import { buildRecipe } from '@/lib/utils/abilities/templates';
 import type { RecipeContext } from '@/lib/utils/abilities/templates/types';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
@@ -115,7 +115,7 @@ describe('D20_FLAG_SCHEMAS', () => {
                 true
             );
 
-        for (const s of DND_SKILLS) {
+        for (const s of SKILL_KEYS) {
             expect(parse({ flag: 'skillProficiency', skills: [s] })).toBe(true);
             expect(parse({ flag: 'skillExpertise', skills: [s] })).toBe(true);
         }

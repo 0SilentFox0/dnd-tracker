@@ -1,5 +1,5 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
-import { DND_SKILL_META, type DndSkill } from '@/lib/constants/skills';
+import { skillAbility, type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import {
     collectModifiers,
     exhaustionLevel,
@@ -26,16 +26,16 @@ import {
 import type { BattleParticipant } from '@/types/battle';
 
 const covers = (
-    skills: readonly DndSkill[] | 'all',
-    skill: DndSkill | undefined
+    skills: readonly SkillKey[] | 'all',
+    skill: SkillKey | undefined
 ) => skills === 'all' || (!!skill && skills.includes(skill));
 
 const abilityOf = (subject: CheckSubject): AbilityKey =>
     'skill' in subject
-        ? DND_SKILL_META[subject.skill].ability
+        ? skillAbility(subject.skill)
         : subject.ability;
 
-const skillOf = (subject: CheckSubject): DndSkill | undefined =>
+const skillOf = (subject: CheckSubject): SkillKey | undefined =>
     'skill' in subject ? subject.skill : undefined;
 
 function exhaustionVariant(p: BattleParticipant, rules: Ruleset) {
@@ -105,7 +105,7 @@ function bonusFrom(
 ): { mod: number; bonus: number } {
     const skill = skillOf(subject);
 
-    const listed = (flag: 'skillProficiency' | 'skillExpertise', s: DndSkill) =>
+    const listed = (flag: 'skillProficiency' | 'skillExpertise', s: SkillKey) =>
         flags.some((f) => f.flag === flag && f.skills.includes(s));
 
     const proficient =

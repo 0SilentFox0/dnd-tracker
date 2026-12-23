@@ -15,7 +15,7 @@ import {
     ABILITY_SCORE_CAP,
     type AbilityKey,
 } from '@/lib/constants/abilities';
-import { type DndSkill } from '@/lib/constants/skills';
+import { type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import {
     isUnmet,
@@ -33,7 +33,7 @@ export interface PickerContext {
     feats: FeatData[];
     featsById: Readonly<Record<string, FeatData>>;
     spells: SpellRef[];
-    proficient: ReadonlySet<DndSkill>;
+    proficient: ReadonlySet<SkillKey>;
     scores: Record<AbilityKey, number>;
     scoreAfter?: Record<AbilityKey, number>;
     featCounts?: ReadonlyMap<string, number>;

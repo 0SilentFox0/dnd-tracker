@@ -2,12 +2,12 @@ import { z } from 'zod';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { PROFICIENCY_KINDS } from '@/lib/constants/artifacts';
-import { DND_SKILLS } from '@/lib/constants/skills';
+import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import { flagBase } from '@/lib/utils/abilities/schema/flag-base';
 
 const abilityKeys = z.array(z.enum(ABILITY_KEYS)).min(1);
 
-const skills = z.array(z.enum(DND_SKILLS)).min(1);
+const skills = z.array(z.enum(SKILL_KEYS)).min(1);
 
 export const D20_FLAG_SCHEMAS = [
     z.object({

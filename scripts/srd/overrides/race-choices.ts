@@ -1,6 +1,6 @@
 import type { AbilityCore } from '../lib/abilities';
 
-import type { DndSkill } from '@/lib/constants/skills';
+import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { FeatType } from '@/types/choices';
 
 export type RaceChoiceTrait =
@@ -9,7 +9,7 @@ export type RaceChoiceTrait =
           parse: 'levels' | 'bold' | 'damage' | 'bullets';
           breath?: true;
       }
-    | { kind: 'skill'; skills?: DndSkill[] }
+    | { kind: 'skill'; skills?: SkillKey[] }
     | { kind: 'feat'; featTypes: FeatType[] };
 
 export const RACE_CHOICE_TRAITS: Record<string, RaceChoiceTrait> = {

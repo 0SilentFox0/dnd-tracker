@@ -78,7 +78,7 @@ const run = (
     });
 
 describe('rollCheck', () => {
-    it('навичка бере характеристику з DND_SKILL_META', () => {
+    it('a skill rolls its own ability', () => {
         expect(run(base(), { skill: 'stealth' })).toMatchObject({
             roll: 3,
             mod: 2,

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { skillBudget, skillLedger, type SkillLedgerInput } from '../ledger';
 
+import { VOCAB_SKILLS } from '@/lib/utils/rules/systems/skill-keys';
+
 const scores = {
     strength: 10,
     dexterity: 10,
@@ -12,6 +14,7 @@ const scores = {
 };
 
 const base: SkillLedgerInput = {
+    skills: VOCAB_SKILLS,
     scores,
     proficiency: 2,
     background: [],

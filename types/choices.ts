@@ -1,6 +1,6 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
 import type { CHOICE_KINDS, FEAT_TYPES } from '@/lib/constants/choices';
-import type { DndSkill } from '@/lib/constants/skills';
+import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { Ability } from '@/types/abilities';
 import type { CharacterClassEntry } from '@/types/classes';
 import type { LogLine, TextRef } from '@/types/text';
@@ -62,7 +62,7 @@ export interface Choice {
     kind: ChoiceKind;
     options?: ChoiceOption[];
     featTypes?: FeatType[];
-    skills?: DndSkill[];
+    skills?: SkillKey[];
     abilities?: AbilityKey[];
     points?: number;
     max?: number;
@@ -176,7 +176,7 @@ export interface SheetBackground {
     equipmentText: string | null;
     picks: TextRef[];
     description: string | null;
-    skills: DndSkill[];
+    skills: SkillKey[];
     tools: string[];
     originFeat: { id: string; name: string } | null;
     open: number;
@@ -199,7 +199,7 @@ export interface SheetChoices {
     }>;
     options: Array<{ owner: string; label: string; names: string[] }>;
     spellSources: Record<string, TextRef>;
-    expertise: DndSkill[];
+    expertise: SkillKey[];
 }
 
 export interface ChoiceHero {

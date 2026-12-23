@@ -1,4 +1,4 @@
-import { DND_SKILLS, type DndSkill, isDndSkill } from '@/lib/constants/skills';
+import { SKILL_KEYS, type SkillKey, isSkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { classChoiceDefs } from '@/lib/utils/characters/choices/class-choices';
 import {
     isChoiceOpen,
@@ -292,22 +292,22 @@ export function countFeats(
 export const skillPicksOf = (
     visits: readonly PickVisit[],
     kind: 'skill' | 'expertise'
-): DndSkill[] => [
+): SkillKey[] => [
     ...new Set(
         visits
             .filter((v) => v.open && v.choice.kind === kind)
-            .flatMap((v) => v.picks.map((p) => p.id).filter(isDndSkill))
+            .flatMap((v) => v.picks.map((p) => p.id).filter(isSkillKey))
     ),
 ];
 
-export const skillFlags = (raw: unknown): DndSkill[] => proficientSkills(raw);
+export const skillFlags = (raw: unknown): SkillKey[] => proficientSkills(raw);
 
 /** Skills the background and the picks give, without the class list */
 export const grantedSkills = (
     state: Pick<ChoicesState, 'backgroundId'>,
     refs: Pick<WalkRefs, 'backgroundsById'>,
     visits: readonly PickVisit[]
-): DndSkill[] => [
+): SkillKey[] => [
     ...((state.backgroundId &&
         refs.backgroundsById?.[state.backgroundId]?.skillProficiencies) ||
         []),

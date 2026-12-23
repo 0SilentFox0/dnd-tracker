@@ -1,6 +1,6 @@
 import type { Background } from '@prisma/client';
 
-import { type DndSkill, isDndSkill } from '@/lib/constants/skills';
+import { type SkillKey, isSkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { readChoices } from '@/lib/utils/characters/choices/read';
 import type { BackgroundData } from '@/types/backgrounds';
 
@@ -13,7 +13,7 @@ export function toBackgroundData(row: Background): BackgroundData {
         choices: readChoices(row.choices),
         skillProficiencies: Array.isArray(row.skillProficiencies)
             ? row.skillProficiencies.filter(
-                  (v): v is DndSkill => typeof v === 'string' && isDndSkill(v)
+                  (v): v is SkillKey => typeof v === 'string' && isSkillKey(v)
               )
             : [],
         toolProficiencies: Array.isArray(row.toolProficiencies)

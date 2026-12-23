@@ -4,9 +4,9 @@ import type { BackgroundRow, FeatRow } from '../lib/types';
 import { EXTRA_MAGIC_INITIATE_LISTS } from '../overrides/feats';
 
 import { isAbilityKey } from '@/lib/constants/abilities';
-import { DND_SKILLS, type DndSkill } from '@/lib/constants/skills';
+import { SKILL_KEYS, type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 
-const skillByName = new Map(DND_SKILLS.map((key) => [key.toLowerCase(), key]));
+const skillByName = new Map(SKILL_KEYS.map((key) => [key.toLowerCase(), key]));
 
 const normalized = (s: string) => s.replace(/\s/g, '').toLowerCase();
 
@@ -98,7 +98,7 @@ export function convertBackgrounds(data: Open5eData): BackgroundRow[] {
                         ? [gamingSetChoice()]
                         : []),
                 ],
-                skillProficiencies: skills as DndSkill[],
+                skillProficiencies: skills as SkillKey[],
                 toolProficiencies: unresolvedTool ? [] : [tool],
                 originFeatId: get('feat'),
                 equipmentText: get('equipment'),

@@ -1,6 +1,6 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
 import type { ClassCaster } from '@/lib/constants/classes';
-import type { DndSkill } from '@/lib/constants/skills';
+import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { SpellGroupIconKey } from '@/lib/constants/spell-groups';
 import type { WeaponTrait } from '@/lib/constants/weapon-traits';
 import type { Ability } from '@/lib/utils/abilities/schema';
@@ -98,7 +98,7 @@ export interface ClassRow {
             skills?: { count: number; from: string[] };
         };
     };
-    skillChoices: { count: number; from: DndSkill[] };
+    skillChoices: { count: number; from: SkillKey[] };
     caster: ClassCaster;
     spellcastingAbility: AbilityKey | null;
     features: ClassFeatureGroup[];
@@ -187,7 +187,7 @@ export interface BackgroundRow {
     name: string;
     description: string;
     choices: Choice[];
-    skillProficiencies: DndSkill[];
+    skillProficiencies: SkillKey[];
     toolProficiencies: string[];
     originFeatId: string;
     equipmentText: string;

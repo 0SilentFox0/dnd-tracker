@@ -1,5 +1,5 @@
 import { type AbilityKey, isAbilityKey } from '@/lib/constants/abilities';
-import { DND_SKILL_META } from '@/lib/constants/skills';
+import { isSkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { FeatData, Picks, TextRef } from '@/types/choices';
 
 export function describeFeatPicks(
@@ -24,7 +24,7 @@ export function describeFeatPicks(
 
         if (choice.kind === 'skill' || choice.kind === 'expertise')
             return list.flatMap((p) =>
-                p.id in DND_SKILL_META
+                isSkillKey(p.id)
                     ? [{ message: `gameTerms.dndSkills.${p.id}` }]
                     : []
             );

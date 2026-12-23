@@ -5,7 +5,8 @@ import { SkillsLedger } from './SkillsLedger';
 import { HudSection } from '@/components/hud/form';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { DND_SAVING_THROWS, DND_SKILLS } from '@/lib/constants/skills';
+import { ABILITY_KEYS } from '@/lib/constants/abilities';
+import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import type { CharacterFormBindings } from '@/lib/utils/characters/form/bindings';
 import { skillLevelOf } from '@/lib/utils/characters/skills';
 import type { SkillLedgerView } from '@/lib/utils/characters/skills/view';
@@ -33,7 +34,7 @@ export function CharacterSkillsSection({
         <div className="w-full space-y-5">
             <HudSection panel title={t('savingThrows')}>
                 <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
-                    {DND_SAVING_THROWS.map((ability) => {
+                    {ABILITY_KEYS.map((ability) => {
                         const fromClass = classSaves.includes(ability);
 
                         return (
@@ -73,7 +74,7 @@ export function CharacterSkillsSection({
             ) : (
                 <HudSection panel title={t('skills')}>
                     <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
-                        {DND_SKILLS.map((skill) => (
+                        {SKILL_KEYS.map((skill) => (
                             <Label
                                 variant="plain"
                                 key={skill}

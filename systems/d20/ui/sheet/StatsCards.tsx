@@ -13,7 +13,7 @@ import {
 
 import { RollableCell } from '@/components/character-profile/combat/RollableCell';
 import type { SheetRollRequest } from '@/components/systems/types';
-import type { DndSkill } from '@/lib/constants/skills';
+import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { useCountUp } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
 import { signed } from '@/lib/utils/common/format';
@@ -190,7 +190,7 @@ export function SkillRow({
 
     const tg = useTranslations('gameTerms');
 
-    const name = tg(`dndSkills.${s.key as DndSkill}`);
+    const name = tg(`dndSkills.${s.key as SkillKey}`);
 
     const level = s.expertise ? 2 : s.proficient ? 1 : s.half ? 0.5 : 0;
 
@@ -201,7 +201,7 @@ export function SkillRow({
                 onRoll={() =>
                     onRoll({
                         label: name,
-                        subject: { kind: 'check', skill: s.key as DndSkill },
+                        subject: { kind: 'check', skill: s.key as SkillKey },
                     })
                 }
                 title={t('roll')}

@@ -1,4 +1,4 @@
-import type { DndSkill } from '@/lib/constants/skills';
+import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { Choice, Picks } from '@/types/choices';
 
 export interface BackgroundData {
@@ -7,7 +7,7 @@ export interface BackgroundData {
     icon: string | null;
     description: string | null;
     choices: Choice[];
-    skillProficiencies: DndSkill[];
+    skillProficiencies: SkillKey[];
     toolProficiencies: string[];
     originFeatId: string | null;
     equipmentText: string | null;

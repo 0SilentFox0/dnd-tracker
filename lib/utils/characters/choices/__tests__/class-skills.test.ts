@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { elf, rogue } from './fixtures';
 
-import { DND_SKILLS, type DndSkill } from '@/lib/constants/skills';
+import { SKILL_KEYS, type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import {
     classSkillChoice,
     classSkillIssues,
@@ -205,13 +205,13 @@ describe('classSkillChoice', () => {
         };
 
         expect(classSkillChoice(hero(), free, ['arcana'])).toEqual({
-            options: [...DND_SKILLS],
+            options: [...SKILL_KEYS],
             picked: ['arcana'],
             target: 3,
         });
         expect(
             classSkillChoice(hero({ backgroundId: 'spy' }), free).options
-        ).toEqual(DND_SKILLS.filter((s) => s !== 'stealth'));
+        ).toEqual(SKILL_KEYS.filter((s) => s !== 'stealth'));
     });
 
     it('asks for nothing when the class gives no skills at all', () => {
@@ -237,18 +237,18 @@ describe('classSkillChoice', () => {
 });
 
 describe('pickedSkillIssues', () => {
-    const options: DndSkill[] = ['stealth', 'insight', 'perception'];
+    const options: SkillKey[] = ['stealth', 'insight', 'perception'];
 
     const choice = { options, target: 2 };
 
-    const codes = (sent?: DndSkill[]) =>
+    const codes = (sent?: SkillKey[]) =>
         pickedSkillIssues(choice, sent).map((i) => [i.path, i.code]);
 
     it('accepts exactly what the class gives', () => {
         expect(codes(['stealth', 'insight'])).toEqual([]);
     });
 
-    it.each<[DndSkill[] | undefined, string]>([
+    it.each<[SkillKey[] | undefined, string]>([
         [undefined, 'CHOICE_INCOMPLETE'],
         [['stealth'], 'CHOICE_INCOMPLETE'],
         [['stealth', 'stealth'], 'CHOICE_INCOMPLETE'],

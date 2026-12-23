@@ -3,6 +3,7 @@ import type { SkillLedgerView } from './view';
 
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
+import { VOCAB_SKILLS } from '@/lib/utils/rules/systems/skill-keys';
 
 export interface SkillCard {
     ability: AbilityKey;
@@ -31,6 +32,7 @@ export function skillCards({
     const rows =
         view?.rows ??
         skillLedger({
+            skills: VOCAB_SKILLS,
             scores,
             proficiency: 0,
             background: [],

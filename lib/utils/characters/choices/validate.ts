@@ -1,6 +1,6 @@
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { DND_SKILLS, type DndSkill } from '@/lib/constants/skills';
+import { SKILL_KEYS, type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import {
     isChoiceOpen,
     resolveChoiceCount,
@@ -29,7 +29,7 @@ export interface PickContext {
     maxSlotLevel?: number;
     featsById: Readonly<Record<string, FeatData>>;
     spellsById: Readonly<Record<string, SpellRef>>;
-    proficient: ReadonlySet<DndSkill>;
+    proficient: ReadonlySet<SkillKey>;
     scores: Readonly<Record<AbilityKey, number>>;
     featCounts: ReadonlyMap<string, number>;
 }
@@ -126,7 +126,7 @@ function skillIssues(
     at: string
 ): ChoiceIssue[] {
     const allowed = new Set<string>(
-        choice.skills?.length ? choice.skills : DND_SKILLS
+        choice.skills?.length ? choice.skills : SKILL_KEYS
     );
 
     return picks.flatMap((p) => {
@@ -134,7 +134,7 @@ function skillIssues(
             return [choiceIssue(at, 'SKILL_NOT_ALLOWED', p.id)];
 
         return choice.kind === 'expertise' &&
-            !ctx.proficient.has(p.id as DndSkill)
+            !ctx.proficient.has(p.id as SkillKey)
             ? [choiceIssue(at, 'EXPERTISE_NEEDS_PROFICIENCY', p.id)]
             : [];
     });

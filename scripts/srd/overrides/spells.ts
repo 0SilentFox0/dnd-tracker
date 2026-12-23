@@ -4,7 +4,7 @@ import { endsOnOwnAction, repeatSaveOnDamage } from './grants';
 import { SPELL_RIDER_OVERRIDES } from './spells-riders';
 import { UTILITY_SPELL_OVERRIDES } from './spells-utility';
 
-import type { DndSkill } from '@/lib/constants/skills';
+import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { NonRandomEffect } from '@/lib/utils/abilities/schema';
 import type {
     ChooseOneOption,
@@ -250,7 +250,7 @@ const areaSave = (
     effects: [{ kind: 'dealDamage', amount: { spellRoll: 100 }, damageType }],
 });
 
-const CHECK_SKILLS: Record<string, DndSkill[]> = {
+const CHECK_SKILLS: Record<string, SkillKey[]> = {
     strength: ['athletics'],
     dexterity: ['acrobatics', 'sleightOfHand', 'stealth'],
     intelligence: ['arcana', 'history', 'investigation', 'nature', 'religion'],

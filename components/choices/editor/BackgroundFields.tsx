@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Textarea } from '@/components/ui/textarea';
 import { CORE_ABILITY_SCORES } from '@/lib/constants/abilities';
-import { DND_SKILL_META, DND_SKILLS, type DndSkill } from '@/lib/constants/skills';
+import { skillAbility, SKILL_KEYS, type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { cn } from '@/lib/utils';
 import { toggleItem } from '@/lib/utils/common/collections';
 import type { BackgroundFormData } from '@/types/backgrounds';
@@ -19,7 +19,7 @@ interface FieldProps {
 
 const SKILL_GROUPS = CORE_ABILITY_SCORES.map(({ key }) => ({
     ability: key,
-    skills: DND_SKILLS.filter((s) => DND_SKILL_META[s].ability === key),
+    skills: SKILL_KEYS.filter((s) => skillAbility(s) === key),
 })).filter((g) => g.skills.length > 0);
 
 export function SkillsField({ data, patch }: FieldProps) {
@@ -27,11 +27,11 @@ export function SkillsField({ data, patch }: FieldProps) {
 
     const tg = useTranslations('gameTerms');
 
-    const selected = DND_SKILLS.filter((s) =>
+    const selected = SKILL_KEYS.filter((s) =>
         data.skillProficiencies.includes(s)
     );
 
-    const toggle = (skill: DndSkill) =>
+    const toggle = (skill: SkillKey) =>
         patch({
             skillProficiencies: toggleItem(data.skillProficiencies, skill),
         });

@@ -13,7 +13,7 @@ import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { ABILITY_KEYS, ABILITY_SCORE_CAP } from '@/lib/constants/abilities';
 import { CHOICE_LIMITS, FEAT_TYPES } from '@/lib/constants/choices';
-import { DND_SKILLS } from '@/lib/constants/skills';
+import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import { MAX_SPELL_LEVEL } from '@/lib/constants/spells';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { toggleItem } from '@/lib/utils/common/collections';
@@ -60,7 +60,7 @@ export function SkillChoiceFields({ choice, onPatch }: KindFieldsProps) {
                 )}
             </p>
             <div className="flex flex-wrap gap-3 text-sm">
-                {DND_SKILLS.map((s) => (
+                {SKILL_KEYS.map((s) => (
                     <Label
                         variant="plain"
                         key={s}

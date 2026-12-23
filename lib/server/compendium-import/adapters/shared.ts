@@ -7,7 +7,7 @@ import {
     issue,
 } from '../types';
 
-import { DND_SKILLS } from '@/lib/constants/skills';
+import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import { asRecord } from '@/lib/utils/common/json';
 import type { JsonRecord } from '@/lib/utils/compendium-import/parse';
 
@@ -33,7 +33,7 @@ export const ABILITIES: Readonly<Record<string, string>> = {
 };
 export const SAVE_HALF = /\bhalf as much damage\b/i;
 export const SKILLS = Object.fromEntries(
-    DND_SKILLS.map((s) => [s.toLowerCase(), s])
+    SKILL_KEYS.map((s) => [s.toLowerCase(), s])
 );
 export const titled = (v: string): string =>
     v
@@ -134,7 +134,7 @@ export function skills(
 
         const from =
             row.any !== undefined
-                ? [...DND_SKILLS]
+                ? [...SKILL_KEYS]
                 : array(choose.from).flatMap((s) =>
                       typeof s === 'string' && skillName(s)
                           ? [skillName(s)]
