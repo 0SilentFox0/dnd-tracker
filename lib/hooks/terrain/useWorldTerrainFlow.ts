@@ -51,6 +51,7 @@ interface Session {
     masks: MaskSet;
     unsaved: boolean;
     mode: 'world' | 'location';
+    sceneVersion: number;
 }
 
 const randomSeed = () => Math.floor(Math.random() * 2 ** 31);
@@ -99,8 +100,8 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
 
     sessionSize.current = session ? session.scene.size : size;
 
-    const begin = (scene: TerrainScene, masks: MaskSet, unsaved = false, sessionMode = mode) =>
-        setSession({ key: ++sessions.current, scene, masks, unsaved, mode: sessionMode });
+    const begin = (opened: Pick<Session, 'scene' | 'masks'> & Partial<Session>) =>
+        setSession({ unsaved: false, mode, sceneVersion: 0, ...opened, key: ++sessions.current });
 
     const ownerOf = (id: string): TerrainOwnerRef => ({ kind: 'world', campaignId, mapId: id });
 
@@ -117,7 +118,6 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
             destructive: true,
         });
 
-    // seeds the cache so the save sends the server's sceneVersion
     const loadRecord = (id: string) => {
         const owner = ownerOf(id);
 
@@ -187,8 +187,12 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
         setBusy(true);
 
         try {
+            let sceneVersion = 0;
+
             if (mapId) {
                 const record = await loadRecord(mapId);
+
+                sceneVersion = record.sceneVersion;
 
                 if (record.scene) {
                     const masks = await loadMaskSet(record.scene.masks, fetchMaskBlob);
@@ -204,7 +208,12 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
 
                         const fresh = () => (loaded === 'world' ? worldMaskSet(scene.size) : createMaskSet(...maskDims(scene), 1));
 
-                        begin(scene, keep ? (loaded === 'world' ? padWorldMasks(masks) : masks) : fresh(), false, loaded);
+                        begin({
+                            scene,
+                            masks: keep ? (loaded === 'world' ? padWorldMasks(masks) : masks) : fresh(),
+                            mode: loaded,
+                            sceneVersion,
+                        });
 
                         return;
                     }
@@ -215,7 +224,12 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
 
             const scene = blank();
 
-            begin(scene, mode === 'world' ? worldMaskSet(scene.size) : createMaskSet(...maskDims(scene), 1), true);
+            begin({
+                scene,
+                masks: mode === 'world' ? worldMaskSet(scene.size) : createMaskSet(...maskDims(scene), 1),
+                unsaved: true,
+                sceneVersion,
+            });
         } finally {
             setBusy(false);
         }
@@ -229,12 +243,12 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
         setBusy(true);
 
         try {
-            if (target) await loadRecord(target);
+            const sceneVersion = target ? (await loadRecord(target)).sceneVersion : 0;
 
             const result = await generate({ ...req, size });
 
             setDialogOpen(false);
-            begin(result.scene, result.masks, true);
+            begin({ scene: result.scene, masks: result.masks, unsaved: true, sceneVersion });
         } finally {
             setBusy(false);
         }
@@ -254,7 +268,13 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
               mode: session.mode,
               initialScene: session.scene,
               initialMasks: session.masks,
-              mount: { ensureOwner, onSaved, startDirty: session.unsaved, mapName: args.name?.trim() || undefined },
+              mount: {
+                  ensureOwner,
+                  onSaved,
+                  startDirty: session.unsaved,
+                  sceneVersion: session.sceneVersion,
+                  mapName: args.name?.trim() || undefined,
+              },
               onClose: close,
           }
         : null;

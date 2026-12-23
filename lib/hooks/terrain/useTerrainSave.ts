@@ -24,7 +24,8 @@ export interface TerrainSaveInput {
     battleSave?: BattleMapSaveInput;
 }
 
-export function useTerrainSave(initialRef: TerrainOwnerRef | null) {
+/** `sceneVersion` is the stored version the session was opened from; the cache may hold a newer one from another tab. */
+export function useTerrainSave(initialRef: TerrainOwnerRef | null, sceneVersion = 0) {
     const queryClient = useQueryClient();
 
     const [conflict, setConflict] = useState(false);
@@ -32,6 +33,8 @@ export function useTerrainSave(initialRef: TerrainOwnerRef | null) {
     const uploaded = useRef(new Map<string, string>());
 
     const lastSaved = useRef<string[] | null>(null);
+
+    const version = useRef(sceneVersion);
 
     const save = async (
         input: TerrainSaveInput,
@@ -42,10 +45,6 @@ export function useTerrainSave(initialRef: TerrainOwnerRef | null) {
         const ref = owner ?? initialRef;
 
         if (!ref) throw new Error('terrain: save without an owner');
-
-        const current = queryClient.getQueryData<TerrainArtRecord>(
-            terrainKeys.scene(ref)
-        );
 
         const savedMasks = lastSaved.current ?? scene.masks;
 
@@ -88,7 +87,7 @@ export function useTerrainSave(initialRef: TerrainOwnerRef | null) {
 
             const record = await putTerrainScene(ref, {
                 scene: { ...scene, masks: urls },
-                expectedSceneVersion: current?.sceneVersion ?? 0,
+                expectedSceneVersion: version.current,
                 ...(battleSave ? { save: battleSave } : {}),
             });
 
@@ -96,6 +95,7 @@ export function useTerrainSave(initialRef: TerrainOwnerRef | null) {
                 if (!urls.includes(url)) uploaded.current.delete(key);
 
             lastSaved.current = urls;
+            version.current = record.sceneVersion;
             setConflict(false);
             queryClient.setQueryData(terrainKeys.scene(ref), record);
 

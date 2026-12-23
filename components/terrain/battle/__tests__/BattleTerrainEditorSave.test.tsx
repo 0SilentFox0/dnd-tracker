@@ -1,0 +1,343 @@
+// @vitest-environment happy-dom
+import type { ComponentProps } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { BattleTerrainEditor } from '../BattleTerrainEditor';
+
+import { ConfirmProvider } from '@/components/ui/confirm-dialog';
+import {
+    fetchMaskBlob,
+    getTerrainScene,
+    postTerrainBake,
+    putTerrainScene,
+    uploadTerrainImage,
+    uploadTerrainMask,
+} from '@/lib/api/terrain';
+import { terrainKeys } from '@/lib/hooks/terrain';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
+import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
+import { encodeMaskPng } from '@/lib/utils/canvas/terrain/png';
+import { createMaskSet } from '@/lib/utils/terrain/mask/layers';
+import { emptyScene } from '@/lib/utils/terrain/scene';
+
+enableRealIntl();
+
+const stubRenderer = vi.hoisted(() => ({
+    setScene: vi.fn(),
+    setSettlementLabels: vi.fn(),
+    uploadMasks: vi.fn(),
+    hasMasks: vi.fn(() => false),
+    setStamps: vi.fn(),
+    draw: vi.fn(),
+    settle: vi.fn(),
+    settleAsync: vi.fn((onReady: () => void) => onReady()),
+    settlementTopAlpha: vi.fn(() => null),
+    groundPoint: <T,>(p: T) => p,
+    animated: false,
+    dispose: vi.fn(),
+}));
+
+vi.mock('@/lib/utils/canvas/terrain/renderer', () => ({ createTerrainRenderer: () => stubRenderer }));
+
+vi.mock('@/lib/utils/canvas/terrain/bake', () => ({
+    bakeTerrainImage: vi.fn(async () => ({ blob: new Blob(['x']), w: 1, h: 1 })),
+    bakeAnimMask: vi.fn(async () => null),
+}));
+
+vi.mock('@/lib/api/terrain', () => ({
+    getTerrainScene: vi.fn(),
+    fetchMaskBlob: vi.fn(),
+    putTerrainScene: vi.fn(),
+    postTerrainBake: vi.fn(),
+    uploadTerrainImage: vi.fn(),
+    uploadTerrainMask: vi.fn(),
+}));
+
+vi.mock('@/lib/api/battle-maps', () => ({ getMapArt: vi.fn(async () => ({ scene: null })) }));
+
+vi.mock('@/lib/utils/common/image-decode', () => ({
+    loadImage: () => Promise.reject(new Error('no network')),
+}));
+
+const SIZE = { w: 32, h: 32 };
+
+const stored = (seed: number, sceneVersion: number) => ({
+    scene: { ...emptyScene('battle', SIZE, 'color', seed, 'grass'), materials: ['lava'], masks: [`stored-${seed}`] },
+    sceneVersion,
+});
+
+const cacheKey = terrainKeys.scene({ kind: 'battle', campaignId: 'c', mapId: 'm' });
+
+const deferred = <T,>() => {
+    let resolve!: (value: T) => void;
+
+    const promise = new Promise<T>((done) => {
+        resolve = done;
+    });
+
+    return { promise, resolve };
+};
+
+type Props = ComponentProps<typeof BattleTerrainEditor>;
+
+async function mount(initial: Partial<Props> = {}) {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
+    const onClose = vi.fn();
+
+    const ui = (props: Partial<Props> | null) => (
+        <QueryClientProvider client={client}>
+            <ConfirmProvider>
+                {props && (
+                    <BattleTerrainEditor
+                        campaignId="c"
+                        mapId="m"
+                        dims={{ cols: 2, rows: 2, grid: 'square' }}
+                        getSaveBase={async () => undefined}
+                        onClose={onClose}
+                        {...props}
+                    />
+                )}
+            </ConfirmProvider>
+        </QueryClientProvider>
+    );
+
+    const { NextIntlClientProvider } = await vi.importActual<typeof import('next-intl')>('next-intl');
+
+    const { loadMessages } = await import('@/lib/i18n/messages');
+
+    const messages = await loadMessages('en', ['common', 'validation', 'terrain']);
+
+    const view = await renderWithIntl(ui(initial), { locale: 'en', namespaces: ['common', 'validation', 'terrain'] });
+
+    const show = (props: Partial<Props> | null) =>
+        view.rerender(
+            <NextIntlClientProvider locale="en" messages={messages}>
+                {ui(props)}
+            </NextIntlClientProvider>
+        );
+
+    return { client, onClose, show };
+}
+
+const canvas = () => document.querySelector('canvas');
+
+const opened = () =>
+    waitFor(() => {
+        const node = canvas();
+
+        if (!node) throw new Error('editor is not open');
+
+        return node;
+    });
+
+const stroke = () => {
+    const at = { clientX: 50, clientY: 50, buttons: 1 };
+
+    fireEvent.pointerDown(canvas() as HTMLCanvasElement, at);
+    fireEvent.pointerUp(canvas() as HTMLCanvasElement, at);
+};
+
+const save = () => fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+const retryButton = () => screen.findByRole('button', { name: /again|retry/i });
+
+const flush = () => act(async () => void (await new Promise((done) => setTimeout(done, 20))));
+
+const puts = () => vi.mocked(putTerrainScene).mock.calls;
+
+describe('BattleTerrainEditor session', () => {
+    beforeEach(async () => {
+        vi.spyOn(HTMLCanvasElement.prototype, 'getBoundingClientRect').mockReturnValue({
+            left: 0,
+            top: 0,
+            width: 100,
+            height: 100,
+        } as DOMRect);
+
+        const mask = await encodeMaskPng(new Uint8ClampedArray(SIZE.w * SIZE.h * 4), SIZE.w, SIZE.h);
+
+        let uploads = 0;
+
+        vi.mocked(getTerrainScene).mockResolvedValue(stored(1, 3) as never);
+        vi.mocked(fetchMaskBlob).mockResolvedValue(mask);
+        vi.mocked(uploadTerrainMask).mockImplementation(async () => `uploaded-${++uploads}`);
+        vi.mocked(uploadTerrainImage).mockResolvedValue('baked-url');
+        vi.mocked(putTerrainScene).mockImplementation(
+            async (_ref, body) => ({ scene: body.scene, sceneVersion: body.expectedSceneVersion + 1 }) as never
+        );
+        vi.mocked(postTerrainBake).mockResolvedValue({ stale: true } as never);
+    });
+
+    afterEach(() => {
+        cleanup();
+        vi.restoreAllMocks();
+        vi.resetAllMocks();
+        stubRenderer.settleAsync.mockImplementation((onReady: () => void) => onReady());
+    });
+
+    it('keeps the same editor when the save returns new mask urls', async () => {
+        const baked = deferred<never>();
+
+        vi.mocked(postTerrainBake).mockReturnValue(baked.promise);
+
+        const { onClose } = await mount();
+
+        const surface = await opened();
+
+        stroke();
+        save();
+        await waitFor(() => expect(postTerrainBake).toHaveBeenCalled());
+        await flush();
+
+        expect(puts()[0][1].scene.masks).toEqual(['uploaded-1']);
+        expect(canvas()).toBe(surface);
+        expect(fetchMaskBlob).toHaveBeenCalledTimes(1);
+        expect(getTerrainScene).toHaveBeenCalledTimes(1);
+
+        await act(async () => baked.resolve({ stale: true } as never));
+        await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+
+        expect(onClose).toHaveBeenCalledWith(true);
+    });
+
+    it('keeps the error and the retry button after a failed bake', async () => {
+        vi.mocked(postTerrainBake).mockRejectedValueOnce(new Error('bake'));
+
+        const { onClose } = await mount();
+
+        const surface = await opened();
+
+        stroke();
+        save();
+
+        const retry = await retryButton();
+
+        await flush();
+
+        expect(canvas()).toBe(surface);
+        expect(screen.getByRole('alert')).toContainElement(retry);
+
+        fireEvent.click(retry);
+        await waitFor(() => expect(onClose).toHaveBeenCalledWith(true));
+
+        expect(putTerrainScene).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+        ['another tab moved the cached version', (client: QueryClient) => client.setQueryData(cacheKey, stored(9, 9))],
+        ['the cached record is gone', (client: QueryClient) => client.removeQueries({ queryKey: cacheKey })],
+    ])('expects the version of its own session when %s', async (_name, disturb) => {
+        vi.mocked(postTerrainBake).mockRejectedValueOnce(new Error('bake'));
+
+        const { client, onClose } = await mount();
+
+        await opened();
+        act(() => void disturb(client));
+        stroke();
+        save();
+        await retryButton();
+
+        act(() => void disturb(client));
+        fireEvent.keyDown(window, { key: 's' });
+        stroke();
+        save();
+        await waitFor(() => expect(onClose).toHaveBeenCalled());
+
+        expect(puts().map((call) => call[1].expectedSceneVersion)).toEqual([3, 4]);
+    });
+
+    it('loads the fresh scene when it is opened again, not the cached one', async () => {
+        const { client, show } = await mount();
+
+        await opened();
+        show(null);
+
+        expect(canvas()).toBeNull();
+
+        client.setQueryData(cacheKey, stored(1, 3));
+        vi.mocked(getTerrainScene).mockResolvedValue(stored(2, 7) as never);
+        show({});
+        await opened();
+        stroke();
+        save();
+        await waitFor(() => expect(putTerrainScene).toHaveBeenCalled());
+
+        expect(fetchMaskBlob).toHaveBeenLastCalledWith('stored-2');
+        expect(puts()[0][1]).toMatchObject({ expectedSceneVersion: 7, scene: { seed: 2 } });
+    });
+
+    it('saves a generated scene over stored terrain with the stored version', async () => {
+        const generated = {
+            scene: emptyScene('battle', SIZE, 'color', 5, 'grass'),
+            masks: createMaskSet(SIZE.w, SIZE.h, 1),
+        };
+
+        const baked = deferred<never>();
+
+        vi.mocked(postTerrainBake).mockReturnValue(baked.promise);
+
+        const { onClose } = await mount({ generated });
+
+        const surface = await opened();
+
+        save();
+        await waitFor(() => expect(postTerrainBake).toHaveBeenCalled());
+        await flush();
+
+        expect(puts()[0][1]).toMatchObject({ expectedSceneVersion: 3, scene: { seed: 5, masks: ['uploaded-1'] } });
+        expect(fetchMaskBlob).not.toHaveBeenCalled();
+        expect(canvas()).toBe(surface);
+
+        await act(async () => baked.resolve({ stale: true } as never));
+        await waitFor(() => expect(onClose).toHaveBeenCalledWith(true));
+    });
+
+    it('starts a new session for another map and ignores the unfinished save of the first one', async () => {
+        const response = deferred<never>();
+
+        vi.mocked(getTerrainScene).mockImplementation(
+            async ({ mapId }) => (mapId === 'm' ? stored(1, 3) : stored(2, 8)) as never
+        );
+        vi.mocked(putTerrainScene).mockReturnValueOnce(response.promise);
+
+        const { onClose, show } = await mount();
+
+        const first = await opened();
+
+        stroke();
+        save();
+        await waitFor(() => expect(putTerrainScene).toHaveBeenCalled());
+
+        show({ mapId: 'other' });
+
+        await waitFor(() => expect(canvas()).not.toBe(first));
+
+        const second = await opened();
+
+        await act(async () => response.resolve({ scene: stored(1, 4).scene, sceneVersion: 4 } as never));
+        await flush();
+
+        expect(postTerrainBake).not.toHaveBeenCalled();
+        expect(onClose).not.toHaveBeenCalled();
+        expect(canvas()).toBe(second);
+
+        stroke();
+        save();
+        await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+
+        expect(puts()[1][0]).toMatchObject({ mapId: 'other' });
+        expect(puts()[1][1]).toMatchObject({ expectedSceneVersion: 8, scene: { seed: 2 } });
+    });
+
+    it('shows an error instead of an empty scene when the stored one cannot be loaded', async () => {
+        vi.mocked(getTerrainScene).mockRejectedValue(new Error('offline'));
+
+        await mount();
+
+        expect(await screen.findByRole('alert')).toBeTruthy();
+        expect(canvas()).toBeNull();
+    });
+});

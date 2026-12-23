@@ -12,7 +12,7 @@ import { TerrainEditor, type TerrainEditorMount } from '@/components/terrain/edi
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { AMBIENT_TINTS } from '@/lib/constants/map-art/lights';
-import { type TerrainEditorApi, useBattleTerrainInitial } from '@/lib/hooks/terrain';
+import { type BattleTerrainInitial, type TerrainEditorApi, useBattleTerrainInitial } from '@/lib/hooks/terrain';
 import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
 import type { CellOverride } from '@/lib/utils/terrain/battle-edit';
 import { buildBattleTerrainSave } from '@/lib/utils/terrain/compose-battle-save';
@@ -23,7 +23,7 @@ import type { TerrainOwnerRef, TerrainScene } from '@/types/terrain';
 interface SurfaceProps {
     owner?: TerrainOwnerRef;
     ensureOwner?: () => Promise<TerrainOwnerRef>;
-    initial: { scene: TerrainScene; masks?: MaskSet; startDirty?: boolean };
+    initial: BattleTerrainInitial & { startDirty?: boolean };
     grid: GridKind;
     /** Reads the server copy of the map (freshest `expectedVersion`) at save time. */
     getSaveBase(): Promise<BattleMapSaveInput | undefined>;
@@ -35,7 +35,7 @@ interface BattleTerrainEditorProps {
     mapId: string;
     dims: { cols: number; rows: number; grid: GridKind };
     getSaveBase(): Promise<BattleMapSaveInput | undefined>;
-    /** Skips loading: opens this generated scene, savable at once. */
+    /** Opens this generated scene instead of the stored one, savable at once. */
     generated?: { scene: TerrainScene; masks: MaskSet };
     onClose(saved: boolean): void;
 }
@@ -134,6 +134,7 @@ export function BattleTerrainSurface({
         extraTools,
         ensureOwner,
         startDirty: initial.startDirty,
+        sceneVersion: initial.sceneVersion,
         overlay: (api) => (
             <BattleOverlay
                 scene={api.scene}
@@ -177,42 +178,33 @@ export function BattleTerrainSurface({
     );
 }
 
-function LoadedEditor({ campaignId, mapId, dims, getSaveBase, onClose }: Omit<BattleTerrainEditorProps, 'generated'>) {
+function EditorSession({ campaignId, mapId, dims, generated, getSaveBase, onClose }: BattleTerrainEditorProps) {
     const t = useTranslations('terrain.battle');
 
-    const initial = useBattleTerrainInitial(campaignId, mapId, dims);
+    const { initial, error } = useBattleTerrainInitial({ campaignId, mapId, dims, generated });
 
-    if (initial.error)
+    if (initial)
+        return (
+            <BattleTerrainSurface
+                owner={{ kind: 'battle', campaignId, mapId }}
+                initial={{ ...initial, startDirty: !!generated }}
+                grid={dims.grid}
+                getSaveBase={getSaveBase}
+                onClose={onClose}
+            />
+        );
+
+    if (error)
         return (
             <p role="alert" className="p-3 text-sm text-hud-crimson-fg">
                 {t('loadFailed')}
             </p>
         );
 
-    if (!initial.ready || !initial.scene) return <p className="p-3 text-sm text-hud-muted">{t('loading')}</p>;
-
-    return (
-        <BattleTerrainSurface
-            owner={{ kind: 'battle', campaignId, mapId }}
-            initial={{ scene: initial.scene, masks: initial.masks }}
-            grid={dims.grid}
-            getSaveBase={getSaveBase}
-            onClose={onClose}
-        />
-    );
+    return <p className="p-3 text-sm text-hud-muted">{t('loading')}</p>;
 }
 
-export function BattleTerrainEditor({ generated, ...rest }: BattleTerrainEditorProps) {
-    if (generated)
-        return (
-            <BattleTerrainSurface
-                owner={{ kind: 'battle', campaignId: rest.campaignId, mapId: rest.mapId }}
-                initial={{ scene: generated.scene, masks: generated.masks, startDirty: true }}
-                grid={rest.dims.grid}
-                getSaveBase={rest.getSaveBase}
-                onClose={rest.onClose}
-            />
-        );
-
-    return <LoadedEditor {...rest} />;
+/** One session per map and source: the editor keeps its opening scene in state, so switching either remounts it. */
+export function BattleTerrainEditor(props: BattleTerrainEditorProps) {
+    return <EditorSession key={`${props.mapId}:${props.generated ? 'generated' : 'stored'}`} {...props} />;
 }

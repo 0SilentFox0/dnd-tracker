@@ -18,6 +18,7 @@ export type WithEditorApi = ReactNode | ((api: TerrainEditorApi) => ReactNode);
  *   `view.scale` is CSS px per scene unit.
  * - `coreTools` limits the built-in tools (default all three); `initialTool` picks the first active tool;
  *   `stampTypes` limits the stamp tool to those catalog types.
+ * - `sceneVersion` is the stored version of the opened scene; saves expect it, then the version of their own last save.
  * - `startDirty` enables Save before any edit (a generated scene that was never saved).
  * - `ensureOwner` creates the map on first save when the editor opens without `owner`.
  * - `onSaved` fires after each successful save, before the bake; `onClose` only after the bake and only when

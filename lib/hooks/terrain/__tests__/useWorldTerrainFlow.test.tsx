@@ -231,16 +231,6 @@ describe('useWorldTerrainFlow', () => {
     });
 
     describe('server record and replace confirmation', () => {
-        const sharedClient = () => {
-            const client = new QueryClient();
-
-            const shared = ({ children }: { children: ReactNode }) => (
-                <QueryClientProvider client={client}>{children}</QueryClientProvider>
-            );
-
-            return { client, shared };
-        };
-
         const existing = (mapId: string) => ({
             campaignId: 'c1',
             defaultName: 'Map',
@@ -249,9 +239,7 @@ describe('useWorldTerrainFlow', () => {
             generate,
         });
 
-        it('paint on a reloaded page seeds the cache with the stored sceneVersion', async () => {
-            const { client, shared } = sharedClient();
-
+        it('paint on a reloaded page hands the stored sceneVersion to the editor', async () => {
             const stored = {
                 scene: emptyScene('world', { w: 8, h: 8 }, 'color', 1, 'ocean'),
                 sceneVersion: 3,
@@ -263,28 +251,22 @@ describe('useWorldTerrainFlow', () => {
 
             vi.mocked(loadMaskSet).mockResolvedValueOnce(createMaskSet(8, 8, 1));
 
-            const { result } = renderHook(() => useWorldTerrainFlow(existing('m1')), { wrapper: shared });
+            const { result } = renderHook(() => useWorldTerrainFlow(existing('m1')), { wrapper });
 
             await act(() => result.current.open('paint'));
 
             expect(result.current.editorProps).not.toBeNull();
-            expect(
-                client.getQueryData<{ sceneVersion: number }>(['terrain', 'world', 'c1', 'm1'])?.sceneVersion
-            ).toBe(3);
+            expect(result.current.editorProps?.mount.sceneVersion).toBe(3);
         });
 
-        it('generate over an existing map seeds the cache with the stored sceneVersion', async () => {
-            const { client, shared } = sharedClient();
-
+        it('generate over an existing map hands the stored sceneVersion to the editor', async () => {
             vi.mocked(getTerrainScene).mockResolvedValue({ scene: null, sceneVersion: 5 } as never);
 
-            const { result } = renderHook(() => useWorldTerrainFlow(existing('m1')), { wrapper: shared });
+            const { result } = renderHook(() => useWorldTerrainFlow(existing('m1')), { wrapper });
 
             await act(() => result.current.dialog.onAccept({ seed: 1, style: 'color' }));
 
-            expect(
-                client.getQueryData<{ sceneVersion: number }>(['terrain', 'world', 'c1', 'm1'])?.sceneVersion
-            ).toBe(5);
+            expect(result.current.editorProps?.mount.sceneVersion).toBe(5);
         });
 
         it('paint over an uploaded image (no terrain) asks first and stops on decline', async () => {
@@ -296,6 +278,17 @@ describe('useWorldTerrainFlow', () => {
 
             expect(confirmMock).toHaveBeenCalledTimes(1);
             expect(result.current.editorProps).toBeNull();
+        });
+
+        it('a brand new map starts from version 0', async () => {
+            const { result } = renderHook(
+                () => useWorldTerrainFlow({ campaignId: 'c1', defaultName: 'Map', generate }),
+                { wrapper }
+            );
+
+            await act(() => result.current.open('paint'));
+
+            expect(result.current.editorProps?.mount.sceneVersion).toBe(0);
         });
 
         it('generate after the first save of a new map asks before replacing it', async () => {

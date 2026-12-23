@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useTerrainBake } from './useTerrainBake';
 import type { useTerrainEditor } from './useTerrainEditor';
@@ -21,6 +21,8 @@ export interface TerrainSaveContext {
 }
 
 export interface TerrainSaveMount {
+    /** Stored version of the opened scene; omit for a map that has none yet. */
+    sceneVersion?: number;
     battleSave?: (input: TerrainSaveContext) => BattleMapSaveInput | undefined | Promise<BattleMapSaveInput | undefined>;
     ensureOwner?: () => Promise<TerrainOwnerRef>;
     onSaved?: (record: TerrainArtRecord) => void;
@@ -41,7 +43,7 @@ interface Args {
 
 /** Save followed by bake as one task: `busy` holds from the click to the end, with no gap between the steps. */
 export function useTerrainSession({ owner, editor, renderer, mount, on }: Args) {
-    const { save, conflict } = useTerrainSave(owner);
+    const { save, conflict } = useTerrainSave(owner, mount?.sceneVersion);
 
     const { bake, phase, retry } = useTerrainBake(owner);
 
@@ -54,6 +56,16 @@ export function useTerrainSession({ owner, editor, renderer, mount, on }: Args) 
     const [busy, setBusy] = useState(false);
 
     const [saveError, setSaveError] = useState(false);
+
+    const mounted = useRef(true);
+
+    useEffect(() => {
+        mounted.current = true;
+
+        return () => {
+            mounted.current = false;
+        };
+    }, []);
 
     const resolveOwner = async () => {
         if (ownerRef.current) return ownerRef.current;
@@ -68,6 +80,9 @@ export function useTerrainSession({ owner, editor, renderer, mount, on }: Args) 
     };
 
     const finish = (baked: boolean) => {
+        // the host may already show another editor: closing it would drop that one's edits
+        if (!mounted.current) return;
+
         on.baked();
 
         if (baked && editor.revision() === savedRevision.current) on.close();
@@ -100,6 +115,9 @@ export function useTerrainSession({ owner, editor, renderer, mount, on }: Args) 
 
         savedRevision.current = revision;
         mount?.onSaved?.(record);
+
+        // the renderer is disposed on unmount and would bake a blank image
+        if (!mounted.current) return;
 
         finish(!!renderer && (await bake(record, renderer, masks, resolved)));
     };

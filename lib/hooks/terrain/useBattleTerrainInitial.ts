@@ -1,69 +1,70 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 
-import { useTerrainScene } from './useTerrainScene';
+import { terrainKeys } from './keys';
 
-import { useMapArt } from '@/lib/hooks/battle-maps';
+import { getMapArt } from '@/lib/api/battle-maps';
+import { fetchMaskBlob, getTerrainScene } from '@/lib/api/terrain';
+import { loadMaskSet } from '@/lib/utils/canvas/terrain/load-masks';
 import { CELL_PX, fromMapArtScene } from '@/lib/utils/terrain/convert/from-map-art';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { emptyScene } from '@/lib/utils/terrain/scene';
 import type { GridKind } from '@/types/battle-grid';
 import type { TerrainScene } from '@/types/terrain';
 
-interface Dims {
-    cols: number;
-    rows: number;
-    grid: GridKind;
+interface Args {
+    campaignId: string;
+    mapId: string;
+    dims: { cols: number; rows: number; grid: GridKind };
+    /** Replaces the stored scene; only the stored version is read. */
+    generated?: { scene: TerrainScene; masks: MaskSet };
 }
 
 export interface BattleTerrainInitial {
-    ready: boolean;
-    error: boolean;
-    scene: TerrainScene | null;
+    scene: TerrainScene;
     masks: MaskSet | undefined;
-    source: 'terrain' | 'converted' | 'empty';
+    sceneVersion: number;
 }
 
-export function useBattleTerrainInitial(
-    campaignId: string,
-    mapId: string,
-    dims: Dims
-): BattleTerrainInitial {
-    const terrain = useTerrainScene({ kind: 'battle', campaignId, mapId });
+async function loadInitial({ campaignId, mapId, dims, generated }: Args): Promise<BattleTerrainInitial> {
+    const { scene: saved, sceneVersion } = await getTerrainScene({ kind: 'battle', campaignId, mapId });
 
-    const art = useMapArt(campaignId, mapId);
+    if (generated) return { scene: generated.scene, masks: generated.masks, sceneVersion };
 
-    const { cols, rows, grid } = dims;
+    if (saved) {
+        const masks = saved.materials.length > 0 ? await loadMaskSet(saved.masks, fetchMaskBlob) : null;
 
-    const map = useMemo(() => ({ cols, rows, grid }), [cols, rows, grid]);
+        return { scene: saved, masks: masks ?? undefined, sceneVersion };
+    }
 
-    const saved = terrain.record?.scene ?? null;
+    const { scene: legacy } = await getMapArt(campaignId, mapId);
 
-    const needsMasks = !!saved && saved.materials.length > 0;
+    if (legacy) {
+        const { scene, masks } = fromMapArtScene(legacy, dims);
 
-    const error = needsMasks && terrain.masksError;
+        return { scene, masks, sceneVersion };
+    }
 
-    const ready =
-        !terrain.isLoading &&
-        (saved !== null || !art.isLoading) &&
-        (!needsMasks || terrain.masks !== null);
+    const scene = emptyScene('battle', { w: dims.cols * CELL_PX, h: dims.rows * CELL_PX }, 'color', 1, 'grass');
 
-    return useMemo(() => {
-        if (!ready) return { ready, error, scene: null, masks: undefined, source: 'empty' as const };
+    return { scene, masks: createMaskSet(scene.size.w, scene.size.h, 1), sceneVersion };
+}
 
-        if (saved) return { ready, error, scene: saved, masks: terrain.masks ?? undefined, source: 'terrain' as const };
+/**
+ * What one editing session starts from: loaded once per mounted editor under its own key, so a save never reloads it
+ * and the next opening never sees a cached scene.
+ */
+export function useBattleTerrainInitial(args: Args) {
+    const [session] = useState(() => crypto.randomUUID());
 
-        const legacy = art.data?.scene;
+    const { data, isError } = useQuery({
+        queryKey: terrainKeys.session(session),
+        queryFn: () => loadInitial(args),
+        staleTime: Infinity,
+        gcTime: 0,
+    });
 
-        if (legacy) {
-            const converted = fromMapArtScene(legacy, map);
-
-            return { ready, error, scene: converted.scene, masks: converted.masks, source: 'converted' as const };
-        }
-
-        const scene = emptyScene('battle', { w: map.cols * CELL_PX, h: map.rows * CELL_PX }, 'color', 1, 'grass');
-
-        return { ready, error, scene, masks: createMaskSet(scene.size.w, scene.size.h, 1), source: 'empty' as const };
-    }, [ready, error, saved, terrain.masks, art.data?.scene, map]);
+    return { initial: data ?? null, error: isError };
 }

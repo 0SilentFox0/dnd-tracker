@@ -91,6 +91,34 @@ describe('useTerrainSave', () => {
         expect(result.current.conflict).toBe(true);
     });
 
+    it('expects the opened version, then its own last one, whatever the cache holds', async () => {
+        const client = new QueryClient();
+
+        const { result } = renderHook(() => useTerrainSave(ref, 5), {
+            wrapper: ({ children }: { children: ReactNode }) => (
+                <QueryClientProvider client={client}>{children}</QueryClientProvider>
+            ),
+        });
+
+        const run = () =>
+            act(() => result.current.save({ scene: scene(['a']), masks: createMaskSet(2, 2, 1), dirtyMasks: new Set() }));
+
+        vi.mocked(putTerrainScene)
+            .mockResolvedValueOnce({ sceneVersion: 6 } as never)
+            .mockRejectedValueOnce(new ApiError('conflict', 409, '/x'));
+
+        client.setQueryData(['terrain', 'world', 'c', 'm'], { sceneVersion: 8 });
+        await run();
+
+        client.setQueryData(['terrain', 'world', 'c', 'm'], { sceneVersion: 9 });
+        await expect(async () => run()).rejects.toThrow('conflict');
+
+        client.removeQueries();
+        await run();
+
+        expect(vi.mocked(putTerrainScene).mock.calls.map((call) => call[1].expectedSceneVersion)).toEqual([5, 6, 6]);
+    });
+
     it('invalidates battle-map queries after a battle save', async () => {
         const client = new QueryClient();
 
