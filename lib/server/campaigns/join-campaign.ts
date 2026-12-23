@@ -8,6 +8,8 @@ import {
 } from '@/lib/constants/campaigns';
 import { prisma } from '@/lib/db';
 import { assertLimit, getUserPlan } from '@/lib/server/billing/entitlements';
+import { ContentError } from '@/lib/server/content/errors';
+import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
 import { ensureDbUser, PUBLIC_USER_SELECT } from '@/lib/server/users/db-user';
 import type { AuthUserResult } from '@/lib/utils/api/api-auth';
 import { normalizeInviteCode } from '@/lib/utils/campaigns/invite-link';
@@ -110,8 +112,10 @@ export async function joinCampaignByCode(
     authUser: AuthUserResult['authUser'],
     inviteCode: string
 ) {
+    const code = normalizeInviteCode(inviteCode);
+
     const campaign = await prisma.campaign.findUnique({
-        where: { inviteCode: normalizeInviteCode(inviteCode) },
+        where: { inviteCode: code },
         include: { members: { select: { userId: true, role: true } } },
         omit: { aiInstructions: true },
     });
@@ -125,29 +129,45 @@ export async function joinCampaignByCode(
 
     await ensureDbUser(authUser);
 
-    const member = await prisma.$transaction(async (tx) => {
-        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`campaign-join:${campaign.id}`}))`;
+    // the row lock serializes the join with code rotation, which updates the same row
+    const member = await withCampaignRuntimeWrite(
+        campaign.id,
+        async (tx) => {
+            await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`campaign-join:${campaign.id}`}))`;
 
-        assertLimit(
-            plan,
-            'players',
-            await tx.campaignMember.count({
-                where: { campaignId: campaign.id, role: CampaignRole.PLAYER },
-            })
-        );
+            const current = await tx.campaign.findUnique({
+                where: { id: campaign.id },
+                select: { inviteCode: true },
+            });
 
-        return tx.campaignMember.create({
-            data: {
-                campaignId: campaign.id,
-                userId,
-                role: CampaignRole.PLAYER,
-            },
-            include: {
-                campaign: { select: { id: true, name: true } },
-                user: { select: PUBLIC_USER_SELECT },
-            },
-        });
-    });
+            if (current?.inviteCode !== code)
+                throw new ContentError(API_ERRORS.CAMPAIGN_NOT_FOUND, 404);
+
+            assertLimit(
+                plan,
+                'players',
+                await tx.campaignMember.count({
+                    where: {
+                        campaignId: campaign.id,
+                        role: CampaignRole.PLAYER,
+                    },
+                })
+            );
+
+            return tx.campaignMember.create({
+                data: {
+                    campaignId: campaign.id,
+                    userId,
+                    role: CampaignRole.PLAYER,
+                },
+                include: {
+                    campaign: { select: { id: true, name: true } },
+                    user: { select: PUBLIC_USER_SELECT },
+                },
+            });
+        },
+        { lock: 'no-key-update' }
+    );
 
     await invalidateCampaignLists([
         userId,

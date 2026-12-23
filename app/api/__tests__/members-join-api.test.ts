@@ -8,7 +8,10 @@ const db = vi.hoisted(() => ({
         callback({
             $queryRaw: async () => [{ id: 'c1' }],
             $executeRaw: async () => 0,
-            campaign: { update: async () => ({ contentVersion: 1 }) },
+            campaign: {
+                update: async () => ({ contentVersion: 1 }),
+                findUnique: (args: unknown) => db.campaign.findUnique(args),
+            },
             campaignMember: {
                 count: async () => 0,
                 create: (args: unknown) => db.campaignMember.create(args),
@@ -226,6 +229,7 @@ describe('POST /campaigns/join', () => {
         db.campaign.findUnique.mockResolvedValue({
             id: 'c1',
             status: 'active',
+            inviteCode: 'CODE',
             members: [{ userId: 'dm' }],
         });
         db.campaignMember.create.mockResolvedValue({ id: 'm9' });

@@ -33,6 +33,7 @@ vi.mock('@/lib/db', () => ({
         },
         campaignMember: { create: vi.fn(), count: vi.fn(async () => 0) },
         character: { findUnique: vi.fn() },
+        $queryRaw: vi.fn(async () => [{ id: 'c1' }]),
         $executeRaw: vi.fn(),
         $transaction: vi.fn(async (fn: (tx: object) => unknown) =>
             fn((await import('@/lib/db')).prisma)
