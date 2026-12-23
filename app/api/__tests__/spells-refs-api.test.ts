@@ -28,20 +28,26 @@ describe('GET /spells/refs', () => {
                 lists: ['wizard'],
                 description: 'long text',
                 fx: { a: 1 },
-                spellGroup: { id: 'g' },
+                spellGroup: { id: "g", name: "Fire", color: "#f00", icon: "flame" },
             },
             { id: 's2', name: 'Odd', level: 0, lists: null },
         ]);
     });
 
-    it('повертає лише id, name, level, lists і доступний гравцю, як список', async () => {
+    it('повертає лише поля для вибору і доступний гравцю, як список', async () => {
         const res = await GET(new Request('http://x'), ctx);
 
         expect(auth.requireCampaignAccess).toHaveBeenCalledWith('c1', false);
         expect(res.status).toBe(200);
         expect(res.headers.get('Cache-Control')).toBe('private, no-store');
         expect(await res.json()).toEqual([
-            { id: 's1', name: 'Bolt', level: 1, lists: ['wizard'] },
+            {
+                id: "s1",
+                name: "Bolt",
+                level: 1,
+                lists: ["wizard"],
+                spellGroup: { name: "Fire", icon: "flame" },
+            },
             { id: 's2', name: 'Odd', level: 0, lists: [] },
         ]);
     });

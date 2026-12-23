@@ -34,6 +34,7 @@ import {
     storedColumnUpdate,
 } from '@/lib/utils/rules/systems/stored-columns';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
+import { unitCompact, unitKnowsSpell } from '@/lib/utils/units/compact';
 import { toUnit } from '@/lib/utils/units/to-unit';
 import { unitCreateData } from '@/lib/utils/units/unit-create-data';
 
@@ -83,18 +84,10 @@ export const unitsResource = defineResource<
 
         if (spellId)
             return units
-                .filter(
-                    (u) =>
-                        u.knownSpells.includes(spellId) ||
-                        (u.spellcasting?.spells ?? []).some(
-                            (s) => s.spellId === spellId
-                        )
-                )
+                .filter((u) => unitKnowsSpell(u, spellId))
                 .map(({ id, name, avatar }) => ({ id, name, avatar }));
 
-        return query.has('compact')
-            ? units.map(({ id, name, avatar }) => ({ id, name, avatar }))
-            : units;
+        return query.has('compact') ? units.map(unitCompact) : units;
     },
     find: (actor, id) =>
         prisma.unit.findFirst({ where: { id, campaignId: actor.campaignId } }),

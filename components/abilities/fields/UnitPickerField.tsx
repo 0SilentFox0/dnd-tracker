@@ -7,7 +7,7 @@ import type { FieldProps } from './FieldRenderer';
 import { useAbilityEditor } from '@/components/abilities/editor/editor-context';
 import { Button } from '@/components/ui/button';
 import { SelectField } from '@/components/ui/select-field';
-import { useUnits } from '@/lib/hooks/units';
+import { useUnitsCompact } from '@/lib/hooks/units';
 
 export function UnitPickerField({
     id,
@@ -26,7 +26,7 @@ export function UnitPickerField({
         isLoading,
         isError,
         refetch,
-    } = useUnits(campaignId);
+    } = useUnitsCompact(campaignId);
 
     if (isError) {
         return (

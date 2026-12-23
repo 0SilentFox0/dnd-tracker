@@ -11,7 +11,7 @@ import { SelectField } from '@/components/ui/select-field';
 import { ITEM_LIMITS } from '@/lib/constants/artifacts';
 import { MONSTER_CREATURE_TYPES } from '@/lib/constants/monster';
 import { MAX_SPELL_LEVEL } from '@/lib/constants/spells';
-import { useSpells } from '@/lib/hooks/spells';
+import { useSpellRefs } from '@/lib/hooks/spells';
 import type { ItemStats } from '@/lib/utils/items/item-stats';
 
 const PARAM_OPTIONS = {
@@ -48,7 +48,7 @@ export function ItemCastingFields({
 }) {
     const t = useTranslations('artifacts.casting');
 
-    const { data: library = [] } = useSpells(campaignId);
+    const { data: library = [] } = useSpellRefs(campaignId);
 
     const spells = value.spells ?? [];
 

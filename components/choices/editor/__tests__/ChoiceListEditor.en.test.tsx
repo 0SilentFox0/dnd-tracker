@@ -9,7 +9,7 @@ import type { Choice } from '@/types/choices';
 
 enableRealIntl();
 vi.mock('@/components/abilities', () => ({ AbilityListEditor: () => <div /> }));
-vi.mock('@/lib/hooks/spells', () => ({ useSpells: () => ({ data: [] }) }));
+vi.mock('@/lib/hooks/spells', () => ({ useSpellRefs: () => ({ data: [] }) }));
 
 const choices: Choice[] = [
     { id: 'a', label: 'A', level: 1, count: 1, kind: 'skill' },

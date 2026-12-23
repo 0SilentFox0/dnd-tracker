@@ -19,7 +19,7 @@ vi.mock('@/components/abilities/editor/AbilityListEditor', () => ({
 }));
 
 vi.mock('@/lib/hooks/units', () => ({
-    useUnits: vi.fn(() => ({
+    useUnitsCompact: vi.fn(() => ({
         data: [{ id: 'u1', name: 'Вовк' }],
         isLoading: false,
     })),

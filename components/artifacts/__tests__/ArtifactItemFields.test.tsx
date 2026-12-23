@@ -28,7 +28,7 @@ const library = [
 ];
 
 vi.mock('@/lib/hooks/spells', () => ({
-    useSpells: () => ({
+    useSpellRefs: () => ({
         data: [{ id: 'fireball', name: 'Fireball', level: 3 }],
     }),
 }));

@@ -16,7 +16,7 @@ vi.mock('@/components/abilities', () => ({
     ),
 }));
 vi.mock('@/lib/hooks/spells', () => ({
-    useSpells: () => ({ data: [{ id: 'sp1', name: 'Druidcraft', level: 0 }] }),
+    useSpellRefs: () => ({ data: [{ id: 'sp1', name: 'Druidcraft', level: 0 }] }),
 }));
 
 function Harness({

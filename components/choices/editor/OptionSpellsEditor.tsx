@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SelectField } from '@/components/ui/select-field';
 import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
-import { useSpells } from '@/lib/hooks/spells';
+import { useSpellRefs } from '@/lib/hooks/spells';
 import type { ChoiceOption } from '@/types/choices';
 
 type Spells = NonNullable<ChoiceOption['spells']>;
@@ -26,7 +26,7 @@ export function OptionSpellsEditor({
 }) {
     const t = useTranslations('choices');
 
-    const { data: spells = [] } = useSpells(campaignId);
+    const { data: spells = [] } = useSpellRefs(campaignId);
 
     const set = (i: number, patch: Partial<Spells[number]>) =>
         onChange(value.map((s, k) => (k === i ? { ...s, ...patch } : s)));

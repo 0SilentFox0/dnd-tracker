@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/hooks/units', () => ({
-    useUnits: vi.fn(() => ({
+    useUnitsCompact: vi.fn(() => ({
         data: [
             { id: 'u1', name: 'Вовк' },
             { id: 'u2', name: 'Ведмідь' },
@@ -39,7 +39,7 @@ vi.mock('@/components/ui/select-field', () => ({
 
 import { AbilityEditorProvider } from '@/components/abilities/editor/editor-context';
 import { UnitPickerField } from '@/components/abilities/fields/UnitPickerField';
-import { useUnits } from '@/lib/hooks/units';
+import { useUnitsCompact } from '@/lib/hooks/units';
 import { EFFECT_REGISTRY } from '@/lib/utils/abilities/registry/effects';
 import type { LocalizedFieldMeta } from '@/lib/utils/abilities/registry/fields';
 
@@ -69,7 +69,7 @@ describe('UnitPickerField', () => {
             </AbilityEditorProvider>
         );
 
-        expect(useUnits).toHaveBeenCalledWith('camp');
+        expect(useUnitsCompact).toHaveBeenCalledWith('camp');
         expect(screen.getByRole('option', { name: 'Вовк' })).toBeTruthy();
 
         fireEvent.change(screen.getByLabelText('unit'), {

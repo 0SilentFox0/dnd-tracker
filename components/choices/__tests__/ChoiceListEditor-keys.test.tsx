@@ -22,7 +22,7 @@ vi.mock('@/components/abilities', () => ({
         </div>
     ),
 }));
-vi.mock('@/lib/hooks/spells', () => ({ useSpells: () => ({ data: [] }) }));
+vi.mock('@/lib/hooks/spells', () => ({ useSpellRefs: () => ({ data: [] }) }));
 
 const choice = (id: string): Choice => ({
     id,

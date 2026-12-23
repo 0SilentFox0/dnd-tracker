@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { Switch } from '@/components/ui/switch';
-import { useUnits } from '@/lib/hooks/units';
+import { useUnitsCompact } from '@/lib/hooks/units';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { pruneEmpty } from '@/lib/utils/spells/editor/spell-only';
 
@@ -29,7 +29,7 @@ export function TransformEditor({
 
     const { campaignId } = useAbilityEditor();
 
-    const { data: units = [] } = useUnits(campaignId);
+    const { data: units = [] } = useUnitsCompact(campaignId);
 
     const owner = { kind: 'transform', effect, path } as const;
 

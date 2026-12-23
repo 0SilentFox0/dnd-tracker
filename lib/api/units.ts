@@ -3,6 +3,7 @@ import {
     campaignGet,
     createCampaignCrudApi,
 } from '@/lib/api/client';
+import type { UnitCompact } from '@/lib/utils/units/compact';
 import type { Unit } from '@/types/units';
 
 const unitsApi = createCampaignCrudApi<
@@ -16,7 +17,7 @@ export const getUnits = unitsApi.list;
 export type UnitListItem = Pick<Unit, 'id' | 'name' | 'avatar'>;
 
 export const getUnitsCompact = (campaignId: string) =>
-    campaignGet<UnitListItem[]>(campaignId, '/units?compact=1');
+    campaignGet<UnitCompact[]>(campaignId, '/units?compact=1');
 
 export const getUnitsKnowingSpell = (campaignId: string, spellId: string) =>
     campaignGet<UnitListItem[]>(

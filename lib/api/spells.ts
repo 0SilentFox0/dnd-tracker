@@ -8,7 +8,7 @@ import {
 } from '@/lib/api/client';
 import { SPELL_IDS_QUERY_MAX } from '@/lib/constants/spells';
 import type { CreateSpellInput, UpdateSpellInput } from '@/lib/schemas/spells';
-import type { SpellRef } from '@/types/choices';
+import type { SpellListRef } from '@/lib/utils/spells/refs';
 import type { BookSpell, Spell, SpellGroup } from '@/types/spells';
 
 const spellsApi = createCampaignCrudApi<
@@ -34,8 +34,10 @@ export async function updateSpellAppearance(
     });
 }
 
-export async function getSpellRefs(campaignId: string): Promise<SpellRef[]> {
-    return campaignGet<SpellRef[]>(campaignId, '/spells/refs');
+export async function getSpellRefs(
+    campaignId: string
+): Promise<SpellListRef[]> {
+    return campaignGet<SpellListRef[]>(campaignId, '/spells/refs');
 }
 
 export async function getSpellsByIds(

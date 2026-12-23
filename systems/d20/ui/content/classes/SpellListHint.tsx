@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
-import { useSpells } from '@/lib/hooks/spells';
+import { useSpellRefs } from '@/lib/hooks/spells';
 
 export function SpellListHint({
     campaignId,
@@ -13,7 +13,7 @@ export function SpellListHint({
 }) {
     const t = useTranslations('classes');
 
-    const { data: spells = [] } = useSpells(campaignId);
+    const { data: spells = [] } = useSpellRefs(campaignId);
 
     const count = spells.filter((s) => s.lists?.includes(tag)).length;
 
