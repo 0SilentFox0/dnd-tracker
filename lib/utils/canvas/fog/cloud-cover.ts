@@ -1,6 +1,7 @@
 import { DEFAULT_FOG_PALETTE, type FogPalette } from './cloud-texture';
 
 import { clamp } from '@/lib/utils/common/clamp';
+import { smoothUnit } from '@/lib/utils/common/easing';
 
 const BINS = 128;
 
@@ -49,7 +50,7 @@ export function shaderShadeBasis(
 
             const t = clamp((d - 0.12) / 0.88, 0, 1);
 
-            const moon = (1 - t * t * (3 - 2 * t)) * palette.moon;
+            const moon = (1 - smoothUnit(t)) * palette.moon;
 
             const i = y * width + x;
 
@@ -147,7 +148,7 @@ export function coverClouds(
     for (let i = 0; i < count; i++) {
         const t = clamp((shadeAt(data, i, basis) - band.lo) * scale, 0, 1);
 
-        data[i * 4 + 3] = t * t * (3 - 2 * t) * 255;
+        data[i * 4 + 3] = smoothUnit(t) * 255;
     }
 
     return band;
