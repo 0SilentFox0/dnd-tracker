@@ -108,7 +108,7 @@ describe('scripts that can write to the database', () => {
                 holdsClient,
                 new Set(Object.keys(EXEMPT))
             ),
-            `call ${GUARD}(process.env.DATABASE_URL, args.includes('--allow-remote')) before the first query`
+            `call ${GUARD}(process.env.DATABASE_URL, args.includes('--allow-remote')), or assertLocalTarget without that flag, before the first query`
         ).toEqual([]));
 
     it('the exemptions are needed, checked and do not grow', () => {
@@ -381,6 +381,22 @@ describe('detector', () => {
         ])('refuses: %s', (_, code) =>
             expect(caught(DB + IMPORT_GUARD + code)).toBe(true)
         );
+
+        it('assertLocalTarget is the guard of a script without --allow-remote', () => {
+            const local =
+                "import { assertLocalTarget } from '@/scripts/shared/local-target';\n";
+
+            expect(
+                caught(
+                    `${DB}${local}assertLocalTarget(url);\nawait prisma.unit.deleteMany();`
+                )
+            ).toBe(false);
+            expect(
+                caught(
+                    `${DB}${local}await prisma.unit.deleteMany();\nassertLocalTarget(url);`
+                )
+            ).toBe(true);
+        });
 
         it('a local function of the same name is not the guard', () =>
             expect(

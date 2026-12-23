@@ -34,11 +34,9 @@ async function main() {
 
     if (!file) throw new Error('COMPENDIUM_REAL_FILE is required');
 
-    const { assertSeedTarget } = await import(
-        '@/scripts/seed/seed-library-lib'
-    );
+    const { assertLocalTarget } = await import('@/scripts/shared/local-target');
 
-    assertSeedTarget(process.env.DATABASE_URL, false);
+    assertLocalTarget(process.env.DATABASE_URL);
 
     const { COMPENDIUM_REF_KINDS } = await import(
         '@/lib/constants/compendium-import'

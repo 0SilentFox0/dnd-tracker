@@ -4,7 +4,7 @@ import { contentFiles, type Kind, parseKind, readBatch } from './content';
 
 import { prisma } from '@/lib/db';
 import type { ProfileText } from '@/lib/utils/templates/i18n/profile';
-import { assertSeedTarget } from '@/scripts/seed/seed-library-lib';
+import { assertLocalTarget } from '@/scripts/shared/local-target';
 
 const force = process.argv.includes('--force');
 
@@ -58,7 +58,7 @@ async function upsert(kind: Kind, campaignId: string, entityId: string, p: Profi
 }
 
 async function main(kind: Kind, template: string) {
-    assertSeedTarget(process.env.DATABASE_URL, false);
+    assertLocalTarget(process.env.DATABASE_URL);
 
     const files = contentFiles(kind, template);
 

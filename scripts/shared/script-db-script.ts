@@ -12,7 +12,11 @@ import {
 
 export const GUARD = 'assertSeedTarget';
 
-const GUARD_MODULE = 'scripts/seed/seed-library-lib';
+/** Guards by `module#name`, with the number of arguments each needs */
+const GUARDS = new Map([
+    [`scripts/seed/seed-library-lib#${GUARD}`, 2],
+    ['scripts/shared/local-target#assertLocalTarget', 1],
+]);
 
 export const CLIENT_PACKAGES = new Set(
     ['pg', 'postgres', '@supabase/supabase-js'].map((name) => PACKAGE + name)
@@ -152,11 +156,12 @@ export class Script {
 
         const callee = this.names.bound.get(node.expression.text);
 
+        const needed = callee && GUARDS.get(`${callee.module}#${callee.name}`);
+
         return (
-            callee?.module === GUARD_MODULE &&
-            callee.name === GUARD &&
-            node.arguments.length > 1 &&
-            node.arguments[1].kind !== ts.SyntaxKind.TrueKeyword
+            !!needed &&
+            node.arguments.length >= needed &&
+            node.arguments[1]?.kind !== ts.SyntaxKind.TrueKeyword
         );
     }
 

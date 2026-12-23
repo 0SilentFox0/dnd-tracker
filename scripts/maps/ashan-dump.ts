@@ -4,14 +4,16 @@ import { writeFile } from 'node:fs/promises';
 import { assertSeedTarget } from '@/scripts/seed/seed-library-lib';
 
 async function main() {
-    assertSeedTarget(
-        process.env.DATABASE_URL,
-        process.argv.includes('--allow-remote')
-    );
+    const args = process.argv.slice(2);
 
-    const mapId = process.argv[2];
+    assertSeedTarget(process.env.DATABASE_URL, args.includes('--allow-remote'));
 
-    const out = process.argv[3];
+    const [mapId, out] = args.filter((a) => !a.startsWith('--'));
+
+    if (!mapId || !out)
+        throw new Error(
+            'usage: ashan-dump.ts <worldMapId> <out.json> [--allow-remote]'
+        );
 
     const { getTerrain } = await import('@/lib/server/terrain/art-service');
 

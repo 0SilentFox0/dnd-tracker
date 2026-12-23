@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 import { prisma } from '@/lib/db';
-import { assertSeedTarget } from '@/scripts/seed/seed-library-lib';
+import { assertLocalTarget } from '@/scripts/shared/local-target';
 
 const CAMPAIGN_ID = process.env.LOADTEST_CAMPAIGN_ID ?? 'cmuylhk0c0001ia06lg5eommv';
 
@@ -21,7 +21,7 @@ interface LoadUser {
 }
 
 function assertProdcopy(): void {
-    assertSeedTarget(process.env.DATABASE_URL, false);
+    assertLocalTarget(process.env.DATABASE_URL);
 
     if (!/\/prodcopy_[a-z0-9_]+(\?|$)/.test(process.env.DATABASE_URL ?? ''))
         throw new Error('loadtest seed runs only against prodcopy_<suffix>');
