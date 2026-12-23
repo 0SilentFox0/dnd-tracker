@@ -44,9 +44,9 @@ function setup(
 
     /** what the map draws: the static view under the hover overlay */
     const shown = () => {
-        const { view, hover } = current();
+        const { view } = current();
 
-        const { preview, trajectory, pathPreview } = hover.get();
+        const { preview, trajectory, pathPreview } = view.hover.get();
 
         return { ...view, ...preview, trajectory, pathPreview };
     };
@@ -184,7 +184,7 @@ describe('useBattleMapScene', () => {
 
         const notified = vi.fn();
 
-        const stop = current().hover.subscribe(notified);
+        const stop = current().view.hover.subscribe(notified);
 
         act(() => current().actions.onCellHover?.({ x: 0, y: 2 }));
         expect(shown().pathPreview).toMatchObject({

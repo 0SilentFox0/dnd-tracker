@@ -5,10 +5,10 @@ import type { ArtPreviewState } from './battle-map-types';
 
 import type { SensorEye } from '@/components/battle/map/fog/MapSensorsLayer';
 import type {
+    BattleMapLiveView,
     EdgeEditing,
     LookEditing,
     MapDoorsTool,
-    MapHoverSource,
     ModeTools,
 } from '@/lib/hooks/battle';
 import type { GridWindow } from '@/lib/utils/battle/grid';
@@ -16,7 +16,6 @@ import type { BattleParticipant } from '@/types/battle';
 import type {
     BattleMapActions,
     BattleMapConfig,
-    BattleMapView,
     RevealedRun,
 } from '@/types/battle-grid';
 
@@ -64,8 +63,7 @@ export interface MapStageEditing {
 export interface MapStageProps {
     map: BattleMapConfig;
     participants: BattleParticipant[];
-    view?: BattleMapView;
-    hover?: MapHoverSource;
+    view?: BattleMapLiveView;
     actions?: BattleMapActions;
     editing: MapStageEditing;
     layout: MapStageLayout;

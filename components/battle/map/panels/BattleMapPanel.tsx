@@ -163,7 +163,6 @@ function BattleMapPanelContent({
                 map={scene.map}
                 participants={fog.visibleParticipants}
                 view={scene.view}
-                hover={scene.hover}
                 actions={mapActions}
                 editing={editing}
                 look={look}

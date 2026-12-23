@@ -27,8 +27,7 @@ export interface BattleMapScene {
     tileVersion?: number;
     map: BattleMapConfig;
     participants: BattleParticipant[];
-    view: BattleMapView;
-    hover: MapHoverSource;
+    view: BattleMapView & { hover: MapHoverSource };
     followTurn: { on: boolean; toggle(): void } | null;
     actions: BattleMapActions;
     placement: { active: boolean; toggle(): void } | null;

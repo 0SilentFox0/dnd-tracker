@@ -2,10 +2,10 @@ import type { TileRenderState } from './tiles/TileCanvas';
 
 import type { SensorEye } from '@/components/battle/map/fog/MapSensorsLayer';
 import type {
+    BattleMapLiveView,
     EdgeEditing,
     LookEditing,
     MapDoorsTool,
-    MapHoverSource,
     ModeTools,
 } from '@/lib/hooks/battle';
 import type { FogBrush } from '@/lib/hooks/battle';
@@ -14,7 +14,6 @@ import type { BattleParticipant } from '@/types/battle';
 import type {
     BattleMapActions,
     BattleMapConfig,
-    BattleMapView,
     GridPoint,
     RevealedRun,
 } from '@/types/battle-grid';
@@ -23,8 +22,7 @@ import type { MapArtScene } from '@/types/battle-map';
 export interface BattleMapProps {
     map: BattleMapConfig;
     participants: BattleParticipant[];
-    view?: BattleMapView;
-    hover?: MapHoverSource;
+    view?: BattleMapLiveView;
     actions?: BattleMapActions;
     look?: BattleMapLook;
     editing?: BattleMapEditing;

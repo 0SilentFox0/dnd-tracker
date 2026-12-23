@@ -64,7 +64,6 @@ function MapStageImpl({
     map,
     participants,
     view,
-    hover,
     actions,
     editing,
     layout,
@@ -337,7 +336,7 @@ function MapStageImpl({
                     />
                 )}
                 {look && <LookLayer grid={grid} editing={look} rotated={rotated} />}
-                <HoverTemplate grid={grid} view={view} hover={hover} />
+                <HoverTemplate grid={grid} view={view} />
                 {painting && (
                     <StrokeLayer
                         grid={grid}
@@ -350,7 +349,6 @@ function MapStageImpl({
                 <HoverPath
                     grid={grid}
                     view={view}
-                    hover={hover}
                     placed={placed}
                 />
             </svg>

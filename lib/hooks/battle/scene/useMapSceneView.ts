@@ -118,11 +118,12 @@ export function useMapSceneView({
         modeView,
     ]);
 
-    const view = useMemo(
+    return useMemo(
         () =>
-            composedView
+            composedView && hover
                 ? {
                       ...composedView,
+                      hover,
                       camera: {
                           follow: camera.isDM ? camera.follow : true,
                           selfId: camera.selfId ?? null,
@@ -130,8 +131,6 @@ export function useMapSceneView({
                       },
                   }
                 : null,
-        [composedView, camera.isDM, camera.follow, camera.selfId]
+        [composedView, hover, camera.isDM, camera.follow, camera.selfId]
     );
-
-    return { view, hover };
 }

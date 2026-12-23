@@ -51,7 +51,6 @@ export function BattleMap({
     map,
     participants,
     view,
-    hover,
     actions,
     look = NO_LOOK,
     editing = NO_EDITING,
@@ -168,7 +167,7 @@ export function BattleMap({
     const modeView = view?.mode;
 
     const attackCursor =
-        useMapHover(hover, (h) => h.trajectory?.kind) ?? view?.trajectory?.kind;
+        useMapHover(view?.hover, (h) => h.trajectory?.kind) ?? view?.trajectory?.kind;
 
     useScrollToCurrent(
         outerRef,
@@ -356,7 +355,6 @@ export function BattleMap({
                         map={map}
                         participants={participants}
                         view={view}
-                        hover={hover}
                         actions={actions}
                         editing={stageEditing}
                         layout={layout}

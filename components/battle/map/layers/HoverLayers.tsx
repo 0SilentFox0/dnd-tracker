@@ -7,22 +7,20 @@ import { RangedHint } from '../tokens/RangedHint';
 import type { PlacedToken } from '../tokens/useMapStageTokens';
 import { TemplateLayer } from './MapLayers';
 
-import { type MapHoverSource, useMapHover } from '@/lib/hooks/battle';
+import { type BattleMapLiveView, useMapHover } from '@/lib/hooks/battle';
 import { isFallen } from '@/lib/utils/battle/grid';
-import type { BattleMapView, GridKind } from '@/types/battle-grid';
+import type { GridKind } from '@/types/battle-grid';
 
 interface Props {
     grid: GridKind;
-    view?: BattleMapView;
-    hover?: MapHoverSource;
+    view?: BattleMapLiveView;
 }
 
 export const HoverTemplate = memo(function HoverTemplate({
     grid,
     view,
-    hover,
 }: Props) {
-    const area = useMapHover(hover, (h) => h.preview) ?? view;
+    const area = useMapHover(view?.hover, (h) => h.preview) ?? view;
 
     return (
         <TemplateLayer
@@ -37,13 +35,13 @@ export const HoverTemplate = memo(function HoverTemplate({
 export const HoverPath = memo(function HoverPath({
     grid,
     view,
-    hover,
     placed,
 }: Props & { placed: PlacedToken[] }) {
-    const path = useMapHover(hover, (h) => h.pathPreview) ?? view?.pathPreview;
+    const path =
+        useMapHover(view?.hover, (h) => h.pathPreview) ?? view?.pathPreview;
 
     const trajectory =
-        useMapHover(hover, (h) => h.trajectory) ?? view?.trajectory;
+        useMapHover(view?.hover, (h) => h.trajectory) ?? view?.trajectory;
 
     const from =
         trajectory?.kind === 'ranged'

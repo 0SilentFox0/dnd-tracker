@@ -121,7 +121,7 @@ export function useBattleMapScene(fx?: SystemFx): BattleMapScene | null {
         toolActive,
     });
 
-    const { view, hover } = useMapSceneView({
+    const view = useMapSceneView({
         scene,
         map,
         rules: battle.rules,
@@ -166,7 +166,7 @@ export function useBattleMapScene(fx?: SystemFx): BattleMapScene | null {
         [map, viewer, order]
     );
 
-    if (!map || !shownMap || !scene || !view || !hover) return null;
+    if (!map || !shownMap || !scene || !view) return null;
 
     return {
         battle,
@@ -176,7 +176,6 @@ export function useBattleMapScene(fx?: SystemFx): BattleMapScene | null {
         map: shownMap,
         participants: scene.participants,
         view,
-        hover,
         followTurn,
         actions: mapActions,
         placement: tools.placement,
