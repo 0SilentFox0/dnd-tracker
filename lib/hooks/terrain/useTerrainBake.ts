@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
+import { discardUploads, isRefused } from './discard-uploads';
 import { terrainKeys } from './keys';
 
 import { postTerrainBake, uploadTerrainImage, uploadTerrainMask } from '@/lib/api/terrain';
@@ -44,6 +45,10 @@ export function useTerrainBake(initialRef: TerrainOwnerRef | null) {
             return false;
         }
 
+        const uploads: string[] = [];
+
+        let sent = false;
+
         try {
             setPhase('baking');
 
@@ -55,7 +60,13 @@ export function useTerrainBake(initialRef: TerrainOwnerRef | null) {
 
             const bakedUrl = await uploadTerrainImage(ref, baked.blob);
 
+            uploads.push(bakedUrl);
+
             const animUrl = anim ? await uploadTerrainMask(ref, anim) : undefined;
+
+            if (animUrl) uploads.push(animUrl);
+
+            sent = true;
 
             const result = await postTerrainBake(ref, {
                 sceneVersion: record.sceneVersion,
@@ -84,8 +95,10 @@ export function useTerrainBake(initialRef: TerrainOwnerRef | null) {
             setPhase('idle');
 
             return true;
-        } catch {
+        } catch (error) {
             setPhase('error');
+
+            if (ref.kind === 'battle' && (!sent || isRefused(error))) void discardUploads(ref.campaignId, uploads);
 
             return false;
         }

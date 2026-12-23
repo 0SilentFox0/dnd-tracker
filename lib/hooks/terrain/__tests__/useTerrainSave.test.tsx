@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useTerrainSave } from '../useTerrainSave';
 
+import { discardBattleMapBackground } from '@/lib/api/battle-map-background';
 import { ApiError } from '@/lib/api/client';
 import { getTerrainScene, putTerrainScene, uploadTerrainMask } from '@/lib/api/terrain';
 import { createMaskSet } from '@/lib/utils/terrain/mask/layers';
@@ -16,6 +17,8 @@ vi.mock('@/lib/api/terrain', () => ({
     putTerrainScene: vi.fn(),
     uploadTerrainMask: vi.fn(),
 }));
+
+vi.mock('@/lib/api/battle-map-background', () => ({ discardBattleMapBackground: vi.fn(async () => ({ ok: true })) }));
 
 vi.mock('@/lib/utils/canvas/terrain/png', () => ({
     encodeMaskPng: vi.fn(async () => new Blob(['x'], { type: 'image/png' })),
@@ -362,5 +365,130 @@ describe('useTerrainSave', () => {
 
         expect(vi.mocked(putTerrainScene).mock.calls[1][1].scene.masks).toEqual(['new-url', 'new-url']);
         expect(result.current.conflict).toBe(false);
+    });
+
+    describe('uploads of a battle save that failed', () => {
+        const battle: TerrainOwnerRef = { kind: 'battle', campaignId: 'c', mapId: 'b' };
+
+        const failure = (status: number) => new ApiError('no', status, '/x');
+
+        const discarded = () => vi.mocked(discardBattleMapBackground).mock.calls.map(([, url]) => url);
+
+        const sentMasks = () => vi.mocked(putTerrainScene).mock.calls.map(([, body]) => body.scene.masks);
+
+        const setup = (owner = battle) => {
+            let uploads = 0;
+
+            vi.mocked(discardBattleMapBackground).mockClear();
+            vi.mocked(uploadTerrainMask).mockImplementation(async () => `up${++uploads}`);
+            vi.mocked(getTerrainScene).mockResolvedValue({ sceneVersion: 4, scene: scene(['old0', 'old1']) } as never);
+
+            const { result } = renderHook(() => useTerrainSave(owner, 1), { wrapper });
+
+            const input = {
+                scene: scene(['old0', 'old1']),
+                masks: createMaskSet(2, 2, 2),
+                dirtyMasks: new Set([0]),
+            };
+
+            const paint = (i: number, value: number) => {
+                input.masks.data[i][0] = value;
+                input.dirtyMasks.add(i);
+            };
+
+            const save = () => act(() => result.current.save(input).catch(() => undefined));
+
+            const rebase = () => act(() => result.current.rebase(input.scene, owner));
+
+            return { save, rebase, paint };
+        };
+
+        it('are deleted and forgotten, so the retry uploads the mask again and passes', async () => {
+            vi.mocked(putTerrainScene).mockRejectedValueOnce(failure(500));
+
+            const { save } = setup();
+
+            await save();
+
+            expect(discarded()).toEqual(['up1']);
+
+            await save();
+
+            expect(sentMasks()).toEqual([
+                ['up1', 'old1'],
+                ['up2', 'old1'],
+            ]);
+            expect(discarded()).toEqual(['up1']);
+        });
+
+        it('are deleted when a later mask fails to upload', async () => {
+            const { save, paint } = setup();
+
+            paint(1, 9);
+            vi.mocked(uploadTerrainMask).mockResolvedValueOnce('first').mockRejectedValueOnce(new Error('offline'));
+
+            await save();
+
+            expect(putTerrainScene).not.toHaveBeenCalled();
+            expect(discarded()).toEqual(['first']);
+        });
+
+        it('stay after a conflict and the overwrite sends them', async () => {
+            vi.mocked(putTerrainScene).mockRejectedValueOnce(failure(409));
+
+            const { save, rebase } = setup();
+
+            await save();
+            await rebase();
+            await save();
+
+            expect(sentMasks()).toEqual([
+                ['up1', 'old1'],
+                ['up1', 'old1'],
+            ]);
+            expect(uploadTerrainMask).toHaveBeenCalledTimes(1);
+            expect(discarded()).toEqual([]);
+        });
+
+        it('are deleted once an overwrite went through without them', async () => {
+            vi.mocked(putTerrainScene).mockRejectedValueOnce(failure(409));
+
+            const { save, rebase, paint } = setup();
+
+            await save();
+            paint(0, 5);
+            await rebase();
+            await save();
+
+            expect(sentMasks()[1]).toEqual(['up2', 'old1']);
+            expect(discarded()).toEqual(['up1']);
+        });
+
+        it.each([
+            ['no answer', new TypeError('Failed to fetch')],
+            ['a gateway timeout', failure(504)],
+        ])('stay after %s: the server may still be saving them', async (_name, error) => {
+            vi.mocked(putTerrainScene).mockRejectedValueOnce(error);
+
+            const { save } = setup();
+
+            await save();
+            await save();
+
+            expect(discarded()).toEqual([]);
+            expect(sentMasks()[1]).toEqual(['up1', 'old1']);
+        });
+
+        it('are left alone on a world map', async () => {
+            vi.mocked(putTerrainScene).mockRejectedValueOnce(failure(500));
+
+            const { save } = setup(ref);
+
+            await save();
+            await save();
+
+            expect(discarded()).toEqual([]);
+            expect(uploadTerrainMask).toHaveBeenCalledTimes(1);
+        });
     });
 });

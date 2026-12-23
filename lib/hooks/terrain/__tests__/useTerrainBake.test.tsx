@@ -6,6 +6,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useTerrainBake } from '../useTerrainBake';
 
+import { discardBattleMapBackground } from '@/lib/api/battle-map-background';
+import { ApiError } from '@/lib/api/client';
 import { postTerrainBake, uploadTerrainImage, uploadTerrainMask } from '@/lib/api/terrain';
 import { bakeAnimMask, bakeTerrainImage } from '@/lib/utils/canvas/terrain/bake';
 import type { TerrainRenderer } from '@/lib/utils/canvas/terrain/renderer';
@@ -17,6 +19,8 @@ vi.mock('@/lib/api/terrain', () => ({
     uploadTerrainImage: vi.fn(),
     uploadTerrainMask: vi.fn(),
 }));
+
+vi.mock('@/lib/api/battle-map-background', () => ({ discardBattleMapBackground: vi.fn(async () => ({ ok: true })) }));
 
 vi.mock('@/lib/utils/canvas/terrain/bake', () => ({
     bakeTerrainImage: vi.fn(),
@@ -139,5 +143,53 @@ describe('useTerrainBake', () => {
         await act(() => result.current.bake(record, renderer, masks));
 
         expect(spy).toHaveBeenCalledWith({ queryKey: ['battle-maps', 'c'] });
+    });
+
+    describe('uploads of a failed bake', () => {
+        const battle: TerrainOwnerRef = { kind: 'battle', campaignId: 'c', mapId: 'b' };
+
+        const fail = async (owner: TerrainOwnerRef) => {
+            vi.mocked(discardBattleMapBackground).mockClear();
+            vi.mocked(bakeAnimMask).mockResolvedValue(new Blob(['a']));
+
+            const { result } = renderHook(() => useTerrainBake(owner), { wrapper });
+
+            await act(() => result.current.bake(record, renderer, masks));
+
+            expect(result.current.phase).toBe('error');
+
+            return vi.mocked(discardBattleMapBackground).mock.calls;
+        };
+
+        it.each([409, 500])('are deleted after an answer %i', async (status) => {
+            vi.mocked(uploadTerrainMask).mockReset().mockResolvedValue('anim-url');
+            vi.mocked(postTerrainBake).mockRejectedValue(new ApiError('no', status, '/x'));
+
+            expect(await fail(battle)).toEqual([
+                ['c', 'baked-url'],
+                ['c', 'anim-url'],
+            ]);
+        });
+
+        it('are deleted when the second upload fails', async () => {
+            vi.mocked(uploadTerrainMask).mockReset().mockRejectedValue(new Error('offline'));
+
+            expect(await fail(battle)).toEqual([['c', 'baked-url']]);
+            expect(postTerrainBake).not.toHaveBeenCalled();
+        });
+
+        it('stay without an answer: the map may already show them', async () => {
+            vi.mocked(uploadTerrainMask).mockReset().mockResolvedValue('anim-url');
+            vi.mocked(postTerrainBake).mockRejectedValue(new TypeError('Failed to fetch'));
+
+            expect(await fail(battle)).toEqual([]);
+        });
+
+        it('are left alone on a world map', async () => {
+            vi.mocked(uploadTerrainMask).mockReset().mockResolvedValue('anim-url');
+            vi.mocked(postTerrainBake).mockRejectedValue(new ApiError('no', 500, '/x'));
+
+            expect(await fail(ref)).toEqual([]);
+        });
     });
 });
