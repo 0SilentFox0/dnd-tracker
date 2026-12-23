@@ -534,6 +534,12 @@ Spell reducer/payload facade — `flows/spell-flow.ts` (guards — `spell-flow-g
   - **Контраст:** текст HUD у світлих палітрах фіксований `#e6dccb` (на темній мапі), не `text-hud-bone`.
 
 
+## Sight behind the fog (S3-11)
+
+Sight is computed once per map object: `visibleFrom` (`lib/utils/battle/vision/shadowcast.ts`) keeps the cells by position, radius, sight-blocking tiles and the illusions seen through. The cache is geometry only and never holds a viewer, so a map is never edited in place: any change to doors, walls or terrain creates a new object. `fogHiddenForPlayers` computes all players in one pass (`fogViewOfAny`, vision shared between allies); do not call `fogViewOf` in a loop over players.
+
+After a door or edge change only `mapState` is new, so the fog of a delta composes the map again the way the next load does (`mapAfter` in `run-battle-mutation/emit.ts`); base edges come from `meta.mapBase`, which for a linked map is the shared library cache and is never edited, stored or sent.
+
 ## Targets hidden by fog
 
 A player cannot pick an enemy the fog hides: `unseenTargetIds` (`lib/utils/battle/validation/unseen-targets.ts`) takes `fogHiddenForPlayers`, the same union of all players and allies the scene is redacted with, and keeps the enemies of the caster. Such an id is looked up as if it were not in the battle, so the 422 is the one of an unknown id (`targetMissing` for a spell, `NOT_FOUND` for an ability) and nothing is spent. It covers every id a player sends as a chosen target: `resolveCastTargets` (one or several targets, the centre of an area picked by id; spells of items and grants, previews) and `runAbilityUse` (abilities on an action or bonus action).
