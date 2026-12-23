@@ -1,12 +1,13 @@
-import { PrismaClient } from '@prisma/client';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { parseArtifactHtml } from './parse-artifact';
 
+import { prisma } from '@/lib/db';
 import { scenarioContentSchema } from '@/lib/schemas/scenario';
 import { contentWrite } from '@/lib/server/scenario/content-write';
 import { pruneVersions, snapshotIfDue } from '@/lib/server/scenario/versions';
+import { assertSeedTarget } from '@/scripts/seed/seed-library-lib';
 import type { ScenarioPageKind, ScenarioPageStatus } from '@/types/scenario';
 
 type Entry = {
@@ -19,20 +20,27 @@ type Entry = {
 };
 
 async function main() {
-    const [manifestPath, campaignId] = process.argv.slice(2);
+    const args = process.argv.slice(2);
 
-    const dryRun = process.argv.includes('--dry-run');
+    const [manifestPath, campaignId] = args.filter((a) => !a.startsWith('--'));
 
-    const force = process.argv.includes('--force');
+    const dryRun = args.includes('--dry-run');
+
+    const force = args.includes('--force');
 
     if (!manifestPath || !campaignId)
         throw new Error(
-            'Usage: pnpm import-scenario <manifest.json> <campaignId> [--dry-run] [--force]'
+            'Usage: pnpm import-scenario <manifest.json> <campaignId> [--dry-run] [--force] [--allow-remote]'
         );
 
-    const entries = JSON.parse(readFileSync(manifestPath, 'utf8')) as Entry[];
+    const host = assertSeedTarget(
+        process.env.DATABASE_URL,
+        args.includes('--allow-remote')
+    );
 
-    const prisma = new PrismaClient();
+    console.info(`БД: ${host}${dryRun ? ' (dry-run)' : ''}`);
+
+    const entries = JSON.parse(readFileSync(manifestPath, 'utf8')) as Entry[];
 
     const characters = await prisma.character.findMany({
         where: { campaignId },

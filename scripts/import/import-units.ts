@@ -1,32 +1,37 @@
-import { PrismaClient } from '@prisma/client';
 import * as fs from 'fs';
 import * as path from 'path';
 
 import '@/lib/utils/rules/systems/registry';
+import { prisma } from '@/lib/db';
 import { importUnitsSchema } from '@/lib/schemas/units';
 import { loadRules } from '@/lib/server/campaigns/rules';
 import { parseTable } from '@/lib/utils/content/import/table';
 import { importUnitsIntoCampaign } from '@/lib/utils/units/import-units';
 import { convertCSVRowToUnit } from '@/lib/utils/units/unit-parsing';
+import { assertSeedTarget } from '@/scripts/seed/seed-library-lib';
 import { DEFAULT_CAMPAIGN_ID } from '@/scripts/shared/default-campaign';
 import type { CSVUnitRow } from '@/types/import';
-
-const prisma = new PrismaClient();
 
 async function main() {
     const args = process.argv.slice(2);
 
-    const csvFilePath = args[0];
+    const [csvFilePath, campaignArg] = args.filter((a) => !a.startsWith('--'));
 
     if (!csvFilePath) {
         console.error(
-            'Використання: pnpm import-units <шлях до CSV> [campaignId]. Бібліотечні юніти сідяться через pnpm seed-library.'
+            'Використання: pnpm import-units <шлях до CSV> [campaignId] [--allow-remote]. Бібліотечні юніти сідяться через pnpm seed-library.'
         );
         process.exit(1);
     }
 
-    const campaignId = args[1] || DEFAULT_CAMPAIGN_ID;
+    const host = assertSeedTarget(
+        process.env.DATABASE_URL,
+        args.includes('--allow-remote')
+    );
 
+    const campaignId = campaignArg || DEFAULT_CAMPAIGN_ID;
+
+    console.log(`БД: ${host}`);
     console.log(`Використання файлу: ${csvFilePath}`);
     console.log(`Використання кампанії: ${campaignId}`);
 

@@ -1,7 +1,5 @@
 #!/usr/bin/env tsx
 
-import { PrismaClient } from '@prisma/client';
-
 import { convertLegacySkill } from './legacy-convert/convert-skill';
 import { loadSkillsFromDoc } from './import-skills-library-parse';
 import { triggerStringToSkillTriggers } from './import-skills-library-triggers';
@@ -11,6 +9,8 @@ import type {
 } from './import-skills-library-types';
 
 import '@/lib/utils/rules/systems/registry';
+import { prisma } from '@/lib/db';
+import { assertSeedTarget } from '@/scripts/seed/seed-library-lib';
 import { DEFAULT_CAMPAIGN_ID } from '@/scripts/shared/default-campaign';
 
 export {
@@ -22,8 +22,6 @@ export type {
     LibraryEffect,
     LibrarySkill,
 } from './import-skills-library-types';
-
-const prisma = new PrismaClient();
 
 const MAIN_SKILL_BY_CATEGORY: Record<string, string> = {
     Attack: 'Напад',
@@ -264,10 +262,20 @@ async function upsertSkill(
 }
 
 async function main() {
-    const campaignId = process.argv[2] || DEFAULT_CAMPAIGN_ID;
+    const args = process.argv.slice(2);
 
-    const docPath = process.argv[3] || 'docs/SKILLS.md';
+    const [campaignArg, docArg] = args.filter((a) => !a.startsWith('--'));
 
+    const host = assertSeedTarget(
+        process.env.DATABASE_URL,
+        args.includes('--allow-remote')
+    );
+
+    const campaignId = campaignArg || DEFAULT_CAMPAIGN_ID;
+
+    const docPath = docArg || 'docs/SKILLS.md';
+
+    console.log('DB:', host);
     console.log('Campaign ID:', campaignId);
     console.log('Reading:', docPath);
 

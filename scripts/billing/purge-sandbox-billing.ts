@@ -1,20 +1,22 @@
 #!/usr/bin/env tsx
 /**
  * Run once when switching Stripe from test to live keys: sandbox customers, subscriptions and
- * webhook events mean nothing to the live account. Dry run unless `--yes`.
- *   pnpm exec tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/billing/purge-sandbox-billing.ts [--yes]
+ * webhook events mean nothing to the live account. Dry run unless `--yes`; a remote host needs `--allow-remote`.
+ *   pnpm exec tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/billing/purge-sandbox-billing.ts [--yes] [--allow-remote]
  * Point DATABASE_URL at the database being switched (production: DIRECT_URL or the pooler).
  */
 import { prisma } from '@/lib/db';
+import { assertSeedTarget } from '@/scripts/seed/seed-library-lib';
 
 async function main() {
     const apply = process.argv.includes('--yes');
 
-    const url = process.env.DATABASE_URL;
+    const host = assertSeedTarget(
+        process.env.DATABASE_URL,
+        process.argv.includes('--allow-remote')
+    );
 
-    if (!url) throw new Error('DATABASE_URL is not set');
-
-    console.log(`Database host: ${new URL(url).host}`);
+    console.log(`Database host: ${host}`);
 
     const counts = {
         subscriptions: await prisma.subscription.count(),

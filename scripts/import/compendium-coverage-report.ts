@@ -34,12 +34,11 @@ async function main() {
 
     if (!file) throw new Error('COMPENDIUM_REAL_FILE is required');
 
-    if (
-        !/@(localhost|127\.0\.0\.1):54322\//.test(
-            process.env.DATABASE_URL ?? ''
-        )
-    )
-        throw new Error('local docker DB only (localhost:54322)');
+    const { assertSeedTarget } = await import(
+        '@/scripts/seed/seed-library-lib'
+    );
+
+    assertSeedTarget(process.env.DATABASE_URL, false);
 
     const { COMPENDIUM_REF_KINDS } = await import(
         '@/lib/constants/compendium-import'
