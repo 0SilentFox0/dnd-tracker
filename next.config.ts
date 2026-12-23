@@ -65,6 +65,8 @@ const nextConfig: NextConfig = {
         inlineCss: true,
         viewTransition: true,
         optimizePackageImports: ['@tiptap/react', '@tiptap/core', 'recharts'],
+        // the 8 GB build machine runs out of memory with server source maps and three page-data workers
+        ...(process.env.VERCEL ? { turbopackSourceMaps: false, cpus: 2 } : {}),
     },
     // tsc runs in CI and the pre-push hook; on Vercel it cost ~8.7 of ~10 build minutes
     typescript: { ignoreBuildErrors: Boolean(process.env.VERCEL) },
