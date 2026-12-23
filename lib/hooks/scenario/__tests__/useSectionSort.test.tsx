@@ -60,6 +60,8 @@ describe('section sorting', () => {
         expect(item.getAttribute('data-dragging')).toBe('true');
 
         fireEvent.touchEnd(item);
+        // dnd-kit drops its document click blocker on a 50 ms timer
+        await act(async () => vi.advanceTimersByTimeAsync(50));
         vi.useRealTimers();
     });
 
