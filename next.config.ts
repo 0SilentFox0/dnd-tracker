@@ -61,10 +61,14 @@ const nextConfig: NextConfig = {
     // separate output lets a production build run beside `next dev`
     distDir: process.env.NEXT_DIST_DIR || '.next',
     experimental: {
-        viewTransition: true,
         optimizePackageImports: ['@tiptap/react', '@tiptap/core', 'recharts'],
-        // the 8 GB build machine runs out of memory with server source maps and three page-data workers
-        ...(process.env.VERCEL ? { turbopackSourceMaps: false, cpus: 2 } : {}),
+        // on Vercel nothing reads server source maps, and saving the ~470 MB compile cache takes as long as it saves
+        ...(process.env.VERCEL
+            ? {
+                  turbopackSourceMaps: false,
+                  turbopackFileSystemCacheForBuild: false,
+              }
+            : {}),
     },
     // tsc runs in CI and the pre-push hook; on Vercel it cost ~8.7 of ~10 build minutes
     typescript: { ignoreBuildErrors: Boolean(process.env.VERCEL) },
