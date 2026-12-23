@@ -276,4 +276,15 @@ describe('PlayerStageChrome', () => {
 
         expect(screen.getByRole('button', { name: /call\.tile/ })).toBeTruthy();
     });
+
+    it('leaving while hidden reports the chrome as visible and drops the timer', () => {
+        const { unmount } = mount(false);
+
+        act(() => void vi.advanceTimersByTime(3100));
+        expect(onIdleChange).toHaveBeenLastCalledWith(true);
+
+        unmount();
+        expect(onIdleChange).toHaveBeenLastCalledWith(false);
+        expect(vi.getTimerCount()).toBe(0);
+    });
 });
