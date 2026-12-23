@@ -10,10 +10,11 @@ import {
 } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 
+import { CharacterQuizBody } from './CharacterQuizBody';
 import { QuizChoicesQuestion } from './QuizChoicesQuestion';
 import { QuizFooter } from './QuizFooter';
 import { QuizHeader } from './QuizHeader';
-import { QuizStepperBar } from './QuizStepperBar';
+import { QuizModeToggle } from './QuizModeToggle';
 
 import { PortraitDialog } from '@/components/character-profile/sheet/PortraitDialog';
 import { CharacterAbilitiesSection } from '@/components/characters/abilities/CharacterAbilitiesSection';
@@ -28,8 +29,6 @@ import { SystemFormFields } from '@/components/characters/stats/SystemFormFields
 import { HudPage } from '@/components/hud/page';
 import { HeroPreviewCard } from '@/components/quiz/HeroPreviewCard';
 import { NameQuestion } from '@/components/quiz/NameQuestion';
-import { QuizQuestion } from '@/components/quiz/QuizQuestion';
-import { QuizShell } from '@/components/quiz/QuizShell';
 import { SelectQuestion } from '@/components/quiz/SelectQuestion';
 import { TileQuestion } from '@/components/quiz/TileQuestion';
 import { systemUiOf } from '@/components/systems';
@@ -57,7 +56,6 @@ import { formChoicesState } from '@/lib/utils/characters/choices/picks';
 import { createRng, generateName } from '@/lib/utils/characters/generate';
 import { buildDefaultQuiz } from '@/lib/utils/characters/quiz/default-quiz';
 import { buildHeroPreview } from '@/lib/utils/characters/quiz/preview';
-import { visibleQuestions } from '@/lib/utils/characters/quiz/steps';
 import { clamp } from '@/lib/utils/common/clamp';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
 
@@ -77,6 +75,8 @@ export function CharacterQuizForm({
     const t = useTranslations('characterQuiz');
 
     const tAbility = useTranslations('gameTerms.abilities');
+
+    const tc = useTranslations('common');
 
     const locale = useLocale() as Locale;
 
@@ -434,81 +434,58 @@ export function CharacterQuizForm({
         ),
     };
 
-    const stepQuestions = visibleQuestions(quiz.step, {
-        mode: quiz.mode,
-        role: 'dm',
-        values: formData,
-    }).filter((q) => renderers[q.id]);
-
-    const questions = stepQuestions.filter((q) =>
-        quiz.screen.questions.some((sq) => sq.id === q.id)
-    );
+    const archetype = basicInfo.data.archetype;
+    const archetypeLabel =
+        archetypeOptions.find((o) => o.value === archetype)?.label ?? archetype;
 
     return (
         <HudPage width="wide" className="md:py-3">
             <form id={FORM_ID} onSubmit={onSubmit} noValidate>
-                <QuizShell
-                    header={
-                        <QuizHeader quiz={quiz} />
-                    }
-                    stepper={
-                        <QuizStepperBar quiz={quiz} />
-                    }
-                    preview={
-                        <HeroPreviewCard
-                            preview={preview}
-                            facts={[
-                                system.lineage && preview.race,
-                                hasClasses && preview.className,
-                                !hasClasses &&
-                                    (archetypeOptions.find(
-                                        (o) =>
-                                            o.value ===
-                                            basicInfo.data.archetype
-                                    )?.label ??
-                                        basicInfo.data.archetype),
-                                classMode.enabled && preview.background,
-                            ].filter((f): f is string => f !== false && f !== undefined)}
-                            portrait={basicInfo.data.avatar || undefined}
-                            placeholders={{
-                                name: t('q.name.title'),
-                                empty: t('preview.empty'),
-                                edit: t('preview.edit'),
-                            }}
-                            onEdit={() => setPortraitOpen(true)}
-                            abilityLabel={(key) => tAbility(`${key}.short`)}
-                        />
-                    }
-                    footer={
-                        <QuizFooter
-                            campaignId={id}
-                            quiz={quiz}
-                            revealed={revealed}
-                            error={error}
-                            isLoading={isLoading}
-                            disabled={membersLoading}
-                        />
-                    }
-                >
-                    {questions.map((q) => (
-                        <QuizQuestion
-                            key={q.id}
-                            index={stepQuestions.indexOf(q) + 1}
-                            title={t(
-                                `q.${q.id}.title` as Parameters<typeof t>[0]
-                            )}
-                            hint={t(
-                                `q.${q.id}.hint` as Parameters<typeof t>[0]
-                            )}
-                            invalid={
-                                revealed &&
-                                quiz.missing.some((m) => m.questionId === q.id)
-                            }
-                        >
-                            {renderers[q.id]()}
-                        </QuizQuestion>
-                    ))}
-                </QuizShell>
+                <CharacterQuizBody
+                    quiz={quiz}
+                    renderers={renderers}
+                    revealed={revealed}
+                    slots={{
+                        header: (
+                            <QuizHeader title={t('title')} subtitle={t('subtitle')}>
+                                <QuizModeToggle quiz={quiz} />
+                            </QuizHeader>
+                        ),
+                        preview: (
+                            <HeroPreviewCard
+                                preview={preview}
+                                facts={[
+                                    system.lineage && preview.race,
+                                    hasClasses && preview.className,
+                                    !hasClasses && archetypeLabel,
+                                    classMode.enabled && preview.background,
+                                ].filter((f): f is string => f !== false && f !== undefined)}
+                                portrait={basicInfo.data.avatar || undefined}
+                                placeholders={{
+                                    name: t('q.name.title'),
+                                    empty: t('preview.empty'),
+                                    edit: t('preview.edit'),
+                                }}
+                                onEdit={() => setPortraitOpen(true)}
+                                abilityLabel={(key) => tAbility(`${key}.short`)}
+                            />
+                        ),
+                        footer: (
+                            <QuizFooter
+                                quiz={quiz}
+                                revealed={revealed}
+                                error={error}
+                                action={{
+                                    label: t('create'),
+                                    pendingLabel: tc('actions.creating'),
+                                    pending: isLoading,
+                                    disabled: membersLoading,
+                                }}
+                                cancelHref={`/campaigns/${id}/dm/characters`}
+                            />
+                        ),
+                    }}
+                />
             </form>
             <PortraitDialog
                 open={portraitOpen}

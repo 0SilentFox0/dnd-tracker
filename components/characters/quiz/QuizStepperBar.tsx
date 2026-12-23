@@ -4,13 +4,8 @@ import { useTranslations } from 'next-intl';
 
 import { QuizStepper } from '@/components/quiz/QuizStepper';
 import type { CharacterQuizView } from '@/lib/hooks/characters';
-import type { CharacterFormData } from '@/types/characters';
 
-export function QuizStepperBar({
-    quiz,
-}: {
-    quiz: CharacterQuizView<CharacterFormData>;
-}) {
+export function QuizStepperBar<V>({ quiz }: { quiz: CharacterQuizView<V> }) {
     const t = useTranslations('characterQuiz');
 
     return (

@@ -1,44 +1,23 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 
-import { HudSegmented } from '@/components/hud';
-import type { CharacterQuizView } from '@/lib/hooks/characters';
-import type { CharacterFormData } from '@/types/characters';
-import type { QuizMode } from '@/types/quiz';
+interface QuizHeaderProps {
+    title: string;
+    subtitle: string;
+    children?: ReactNode;
+}
 
-export function QuizHeader({
-    quiz,
-}: {
-    quiz: CharacterQuizView<CharacterFormData>;
-}) {
-    const t = useTranslations('characterQuiz');
-
+export function QuizHeader({ title, subtitle, children }: QuizHeaderProps) {
     return (
         <div className="flex items-start justify-between gap-3">
             <div>
-                <h2 className="quiz-title hud-sc text-2xl">
-                    {t('title')}
-                </h2>
+                <h2 className="quiz-title hud-sc text-2xl">{title}</h2>
                 <p className="quiz-subtitle text-sm text-hud-muted">
-                    {t('subtitle')}
+                    {subtitle}
                 </p>
             </div>
-            <HudSegmented
-                id="quiz-mode"
-                label={t('mode.label')}
-                value={quiz.mode}
-                onValueChange={(v) =>
-                    quiz.setMode(v as QuizMode)
-                }
-                options={[
-                    { value: 'quick', label: t('mode.quick') },
-                    {
-                        value: 'advanced',
-                        label: t('mode.advanced'),
-                    },
-                ]}
-            />
+            {children}
         </div>
     );
 }

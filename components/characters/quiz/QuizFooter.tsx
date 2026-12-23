@@ -6,25 +6,29 @@ import { useTranslations } from 'next-intl';
 import { QuizScreenDots } from '@/components/quiz/QuizScreenDots';
 import { Button } from '@/components/ui/button';
 import type { CharacterQuizView } from '@/lib/hooks/characters';
-import type { CharacterFormData } from '@/types/characters';
 
-interface QuizFooterProps {
-    campaignId: string;
-    quiz: CharacterQuizView<CharacterFormData>;
-    revealed: boolean;
-    error?: string | null;
-    isLoading: boolean;
+export interface QuizFooterAction {
+    label: string;
+    pendingLabel: string;
+    pending: boolean;
     disabled?: boolean;
 }
 
-export function QuizFooter({
-    campaignId: id,
+interface QuizFooterProps<V> {
+    quiz: CharacterQuizView<V>;
+    revealed: boolean;
+    error?: string | null;
+    action: QuizFooterAction;
+    cancelHref: string;
+}
+
+export function QuizFooter<V>({
     quiz,
     revealed,
     error,
-    isLoading,
-    disabled,
-}: QuizFooterProps) {
+    action,
+    cancelHref,
+}: QuizFooterProps<V>) {
     const t = useTranslations('characterQuiz');
 
     const tc = useTranslations('common');
@@ -63,9 +67,7 @@ export function QuizFooter({
             )}
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <Button type="button" variant="outline" asChild>
-                    <Link
-                        href={`/campaigns/${id}/dm/characters`}
-                    >
+                    <Link href={cancelHref}>
                         {tc('actions.cancel')}
                     </Link>
                 </Button>
@@ -96,10 +98,11 @@ export function QuizFooter({
                             {t('continue')}
                         </Button>
                     )}
-                    <Button type="submit" disabled={isLoading || disabled}>
-                        {isLoading
-                            ? tc('actions.creating')
-                            : t('create')}
+                    <Button
+                        type="submit"
+                        disabled={action.pending || action.disabled}
+                    >
+                        {action.pending ? action.pendingLabel : action.label}
                     </Button>
                 </div>
             </div>
