@@ -155,6 +155,24 @@ describe('useWfrpDraftForm canon5e', () => {
         expect(missing(result)).not.toContain('stats');
     });
 
+    it('free points carry no career bonus, a rolled mode gives it back', () => {
+        const { result } = setup();
+
+        const bonus = () => result.current.canon?.distribution;
+
+        act(() => result.current.career.roll());
+        act(() => result.current.stats.roll());
+        act(() => bonus()?.step('ws', 1, 6));
+        act(() => result.current.stats.setMode('free'));
+
+        expect(bonus()?.values).toEqual({});
+        expect(missing(result)).not.toContain('stats');
+
+        act(() => result.current.stats.setMode('rolled'));
+
+        expect(bonus()?.values).toEqual({ ws: 1 });
+    });
+
     it('exposes career skills, talents, trappings and the distribution cap for the chosen career', () => {
         const { result } = setup();
 

@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, renderHook } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useWfrpDraftForm } from '../useWfrpDraftForm';
@@ -411,7 +411,9 @@ describe('useWfrpDraftForm', () => {
             await create(form);
 
             expect(form.current.quiz.step.id).toBe('stats');
-            expect(form.current.submit.issueCodes).toEqual(['STATS_RANGE']);
+            await waitFor(() =>
+                expect(form.current.submit.issueCodes).toEqual(['STATS_RANGE'])
+            );
             expect(form.current.revealed).toBe(true);
             expect(push).not.toHaveBeenCalled();
 
@@ -430,7 +432,9 @@ describe('useWfrpDraftForm', () => {
             await create(form);
 
             expect(form.current.quiz.step.id).toBe('talents');
-            expect(form.current.submit.error).toBeInstanceOf(Error);
+            await waitFor(() =>
+                expect(form.current.submit.error).toBeInstanceOf(Error)
+            );
         });
     });
 

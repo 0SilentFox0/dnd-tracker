@@ -7,10 +7,14 @@ import {
 } from './draft-form-helpers';
 import { useWfrpCanonPicks } from './useWfrpCanonPicks';
 
-import type {
-    CreationPicks,
-    CreationRolls,
+import {
+    type CanonPicks,
+    type CreationPicks,
+    type CreationRolls,
+    DISTRIBUTION_CAP,
 } from '@/systems/wfrp/rules/creation';
+
+const NO_BONUS: NonNullable<CanonPicks['distribution']> = {};
 
 function statsPicks(
     mode: StatsMode,
@@ -70,16 +74,22 @@ export function useWfrpDraftPicks({
 
     const canonPicks = useWfrpCanonPicks(careerId);
 
+    // free points carry no career bonus, a rolled mode gives it back
+    const distribution = DISTRIBUTION_CAP[statsMode]
+        ? canonPicks.distribution
+        : NO_BONUS;
+
     const picks = useMemo<CreationPicks>(
         () => ({
             career: { mode: careerMode, careerId: careerId ?? '' },
             stats: statsPicks(statsMode, { points, statRolls, arranged }),
             talents: rolledTalents,
-            ...(canon && { canon: canonPicks.picks }),
+            ...(canon && { canon: { ...canonPicks.picks, distribution } }),
         }),
         [
             canon,
             canonPicks.picks,
+            distribution,
             careerMode,
             careerId,
             statsMode,
@@ -153,6 +163,6 @@ export function useWfrpDraftPicks({
             setPoint,
         },
         talents: { rolled: rolledTalents, set: setRolledTalents },
-        canon: canonPicks,
+        canon: { ...canonPicks, distribution },
     };
 }

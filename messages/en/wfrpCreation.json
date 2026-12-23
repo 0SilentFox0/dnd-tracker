@@ -29,7 +29,23 @@
     "mods": "Bonuses: {mods}",
     "noMods": "no bonuses",
     "talents": "Talents: {names}",
-    "fortune": "Fortune"
+    "fortune": "Fortune",
+    "title": "Species",
+    "note": "sets bonuses, fate and starting talents",
+    "bonuses": "Characteristic bonuses",
+    "fixedTalents": "Species talents",
+    "languages": "Native languages (+{points})",
+    "facts": {
+      "move": "Move",
+      "fate": "Fate",
+      "fortune": "Fortune",
+      "wounds": "Extra wounds"
+    },
+    "change": {
+      "title": "Change species?",
+      "body": "The career, rolls and talents will be reset.",
+      "confirm": "Change species"
+    }
   },
   "career": {
     "hint": "A career sets starting skills and the advancement path.",
@@ -40,14 +56,32 @@
     },
     "bonus": "+{xp} experience",
     "roll": "Roll careers",
-    "rollFirst": "Roll the dice to get two careers to choose from.",
+    "rollFirst": "Roll the dice to get {count, plural, one {# career} other {# careers}} to choose from.",
     "rollFirstRolled": "Roll the dice to get your career; it cannot be changed.",
     "rolledFinal": "The roll is final: no rerolls.",
     "rolledAt": "Roll {roll}",
     "pickLabel": "Career",
     "pickPlaceholder": "Pick a career",
     "emptyTable": "The species table has no careers.",
-    "modeLabel": "How to choose"
+    "modeLabel": "How to choose",
+    "rolledTitle": "Your rolls",
+    "freeTitle": "All careers",
+    "search": "Search careers",
+    "notes": {
+      "mode": "the first roll, one of {count} or no roll",
+      "rolled": "no rerolls",
+      "choice": "{count, plural, =1 {only one came up} other {pick one of #}}",
+      "free": "{count, plural, one {# career} other {# careers}}"
+    },
+    "panel": {
+      "empty": "Pick a career to see what it gives.",
+      "level": "First level: {name}",
+      "characteristics": "Career characteristics",
+      "skills": "Skills",
+      "talents": "Talents to choose from",
+      "trappings": "Starting trappings",
+      "levelTrappings": "Level trappings"
+    }
   },
   "stats": {
     "hint": "Each characteristic: 20 + species bonus + value.",
@@ -67,7 +101,17 @@
     "total": "Total {total}",
     "dec": "Less",
     "inc": "More",
-    "modeLabel": "How to set"
+    "modeLabel": "Method",
+    "title": "Characteristics",
+    "pending": "20 + 2d10",
+    "swapFirst": "click two cards to swap them",
+    "swapSecond": "now click the other card",
+    "careerBonus": "Career bonus {spent} / {cap}",
+    "notes": {
+      "rolled": "kept as rolled",
+      "rolledCanon": "kept as rolled, a bigger career bonus",
+      "rearranged": "you swap the values"
+    }
   },
   "talents": {
     "hint": "Fixed species talents and random ones from the table.",
