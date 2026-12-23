@@ -1,5 +1,6 @@
 import { halfSize } from './anchors';
 import type { FxPoint } from './geometry';
+import { glow, spritePx } from './texture';
 
 interface FigurePose {
     /** Width multiplier: 1 is a man, 1.5 a hulking giant. */
@@ -46,6 +47,25 @@ function figureOutline(h: number, pose: FigurePose = {}): FxPoint[] {
 
 export function figureHead(h: number, pose: FigurePose = {}) {
     return { x: 0, y: -h * 0.89, r: h * 0.09 * Math.sqrt(pose.bulk ?? 1) };
+}
+
+/** Two white glowing eyes `size` across on a figure's `head` (in the figure's frame). */
+export function glowingEyes(
+    g: CanvasRenderingContext2D,
+    head: ReturnType<typeof figureHead>,
+    size: number,
+    alpha: number
+) {
+    for (const side of [-1, 1])
+        spritePx(
+            g,
+            glow('#ffffff'),
+            head.x + side * head.r * 0.42,
+            head.y + head.r * 0.1,
+            size,
+            undefined,
+            alpha
+        );
 }
 
 /** Body and head as one path; `warp` bends each outline point (flames licking, water rippling). */

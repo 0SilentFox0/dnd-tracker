@@ -10,33 +10,19 @@ import {
     WORLD_TEXTURES,
     worldScaleOf,
 } from '@/lib/constants/terrain/world-channels';
-import {
-    bindUnit,
-    createTexture,
-    type Program,
-    uploadImage,
-} from '@/lib/utils/canvas/terrain/gl';
-import { createToneProgram } from '@/lib/utils/canvas/terrain/tone-program';
-import { type BlurPass, type BlurTargets, createBlurPass } from '@/lib/utils/canvas/terrain/world/blur-pass';
-import { createGroundArray, type GroundArray } from '@/lib/utils/canvas/terrain/world/ground-array';
-import { createLabelLayer, type LabelLayer } from '@/lib/utils/canvas/terrain/world/labels';
+import { bindUnit, type Program } from '@/lib/utils/canvas/terrain/gl';
+import type { TerrainFrame } from '@/lib/utils/canvas/terrain/renderer-types';
+import { createTextureMap } from '@/lib/utils/canvas/terrain/texture-map';
+import { createToneSet, type ToneSet } from '@/lib/utils/canvas/terrain/tone-program';
+import type { BlurTargets } from '@/lib/utils/canvas/terrain/world/blur-pass';
+import { createWorldFields, type WorldFields } from '@/lib/utils/canvas/terrain/world/fields';
+import { createGroundArray } from '@/lib/utils/canvas/terrain/world/ground-array';
+import { createLabelLayer } from '@/lib/utils/canvas/terrain/world/labels';
 import { bindLift, liftOf } from '@/lib/utils/canvas/terrain/world/lift';
-import { createReliefPass, type ReliefPass,reliefRes } from '@/lib/utils/canvas/terrain/world/relief-pass';
+import { reliefRes } from '@/lib/utils/canvas/terrain/world/relief-pass';
 import { WORLD_FS, WORLD_FX_FS, WORLD_VS } from '@/lib/utils/canvas/terrain/world/shaders';
-import { type DirtyRect, unionRects } from '@/lib/utils/terrain/mask/brush';
-import { groundFromScreen } from '@/lib/utils/terrain/world/relief';
+import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import type { TerrainScene } from '@/types/terrain';
-
-export interface WorldDrawArgs {
-    w: number;
-    h: number;
-    view: { x: number; y: number; zoom: number };
-    scene: TerrainScene;
-    maskTex: WebGLTexture[];
-    maskSize: { w: number; h: number };
-    time: number;
-    anim: boolean;
-}
 
 export interface WorldPass {
     setTextures(textures: Map<string, TexImageSource>): void;
@@ -46,8 +32,8 @@ export interface WorldPass {
     settleRelief(): void;
     texture(name: string): WebGLTexture | undefined;
     fields(): WebGLTexture | undefined;
-    drawBase(args: WorldDrawArgs): void;
-    drawFx(args: WorldDrawArgs): void;
+    drawBase(args: TerrainFrame): void;
+    drawFx(args: TerrainFrame): void;
     bindLift(prog: Program, unit: number): void;
     groundAt(p: { x: number; y: number }): { x: number; y: number };
     dispose(): void;
@@ -74,239 +60,150 @@ export function worldPassBytes(size: { w: number; h: number }): number {
     return Math.round(ground + mask * (WORLD_MASK_COUNT + BLUR_TARGET_COUNT) + relief.w * relief.h * 4 * 2);
 }
 
-const SAMPLERS = ['uFields', 'uBiomeA', 'uBiomeB', 'uFx', 'uWater', 'uBiomeC', 'uBiomeD', 'uRelief0'] as const;
+const FIELD_OF = {
+    uFields: 'fields',
+    uBiomeA: 'biomeA',
+    uBiomeB: 'biomeB',
+    uFx: 'fx',
+    uWater: 'water',
+    uBiomeC: 'biomeC',
+    uBiomeD: 'biomeD',
+    uFx2: 'fx2',
+    uRelief0: 'relief0',
+} as const satisfies Record<string, keyof BlurTargets>;
+
+type FieldUniform = keyof typeof FIELD_OF;
+
+const BASE_FIELDS: readonly FieldUniform[] = ['uFields', 'uBiomeA', 'uBiomeB', 'uFx', 'uWater', 'uBiomeC', 'uBiomeD', 'uRelief0'];
+
+const FX_FIELDS: readonly FieldUniform[] = ['uFx', 'uFx2', 'uFields', 'uBiomeA', 'uBiomeC', 'uBiomeD'];
+
+const SEA_UNIT = BASE_FIELDS.length;
+
+function setFrameUniforms(gl: WebGL2RenderingContext, prog: Program, a: TerrainFrame): void {
+    const rs = refScaleOf(a.scene);
+
+    gl.uniform2f(prog.uniform('uScene'), a.scene.size.w, a.scene.size.h);
+    gl.uniform3f(prog.uniform('uView'), a.view.x, a.view.y, a.view.zoom);
+    gl.uniform2f(prog.uniform('uOut'), a.w, a.h);
+    gl.uniform2f(prog.uniform('uRes'), a.scene.size.w * rs, a.scene.size.h * rs);
+    gl.uniform1f(prog.uniform('uStyle'), a.scene.style === 'ink' ? 1 : 0);
+    gl.uniform1f(prog.uniform('uTime'), a.time);
+    gl.uniform1f(prog.uniform('uAnim'), a.anim ? 1 : 0);
+}
 
 export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexArrayObject): WorldPass | null {
-    const baseTones = createToneProgram(gl, WORLD_VS, WORLD_FS);
-
-    const fxTones = createToneProgram(gl, WORLD_VS, WORLD_FX_FS);
-
-    let baseProg: Program;
-
-    let fxProg: Program;
-
-    let tone: AtlasTone = 'inkarnate';
+    let programs: ToneSet<'base' | 'fx'>;
 
     try {
-        baseProg = baseTones.get(tone);
-        fxProg = fxTones.get(tone);
+        programs = createToneSet(gl, 'world', WORLD_VS, { base: WORLD_FS, fx: WORLD_FX_FS });
     } catch {
         return null;
     }
 
-    const made = createBlurPass(gl, triVao);
+    const made = createWorldFields(gl, triVao);
 
     if (!made) return null;
 
-    const blur: BlurPass = made;
+    const fields: WorldFields = made;
 
-    const relief: ReliefPass | null = createReliefPass(gl, triVao);
+    const ground = createGroundArray(gl);
 
-    const textures = new Map<string, WebGLTexture>();
+    const labelLayer = createLabelLayer(gl, triVao);
 
-    const ground: GroundArray = createGroundArray(gl);
+    const textures = createTextureMap(gl);
 
-    const labelLayer: LabelLayer = createLabelLayer(gl, triVao);
-
-    const blank = createTexture(gl, { repeat: true });
-
-    gl.bindTexture(gl.TEXTURE_2D, blank);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([200, 200, 200, 255]));
-
-    let targets: BlurTargets | null = null;
-
-    let dirty = true;
-
-    let pending: DirtyRect | null = null;
-
-    let pendingFull = true;
-
-    let reliefDirty = true;
-
-    let reliefWanted = true;
-
-    let reliefReady = false;
-
-    let lastArgs: WorldDrawArgs | null = null;
-
-    function setTextures(next: Map<string, TexImageSource>): void {
-        ground.set(next);
-
-        for (const [key, src] of next) {
-            if ((WORLD_GROUND_LAYERS as readonly string[]).includes(key)) continue;
-
-            let tex = textures.get(key);
-
-            if (!tex) {
-                tex = createTexture(gl, { repeat: true, mipmap: true });
-                textures.set(key, tex);
-            }
-
-            uploadImage(gl, tex, src, { mipmap: true });
-        }
-    }
-
-    function refresh(a: WorldDrawArgs): boolean {
-        if (a.maskTex.length === 0 || a.maskSize.w < 1 || a.maskSize.h < 1) return false;
-
-        if (dirty || !targets) {
-            targets = blur.run(a.maskTex, a.maskSize, worldScaleOf(a.scene), pendingFull || !targets ? null : pending);
-            dirty = false;
-            pending = null;
-            pendingFull = false;
-        }
-
-        lastArgs = a;
-        runRelief();
-
-        return true;
-    }
-
-    function runRelief(): void {
-        if (!relief || !reliefWanted || !reliefDirty || dirty || !targets || !lastArgs) return;
-
-        relief.run({ fields: targets, scene: lastArgs.scene, seed: lastArgs.scene.seed });
-        reliefDirty = false;
-        reliefWanted = false;
-        reliefReady = true;
-    }
-
-    function settleRelief(): void {
-        reliefWanted = reliefDirty;
-        runRelief();
-    }
-
-    function markMasksDirty(rect?: DirtyRect | null): void {
-        if (!rect) pendingFull = true;
-        else pending = unionRects(pending, rect);
-
-        dirty = true;
-        reliefDirty = true;
-    }
-
-    function common(prog: Program, a: WorldDrawArgs): void {
-        const u = prog.uniform.bind(prog);
-
-        const rs = refScaleOf(a.scene);
-
+    function begin(prog: Program, a: TerrainFrame, blurred: BlurTargets, names: readonly FieldUniform[]): void {
         gl.viewport(0, 0, a.w, a.h);
         gl.useProgram(prog.program);
         gl.bindVertexArray(triVao);
-        gl.uniform2f(u('uScene'), a.scene.size.w, a.scene.size.h);
-        gl.uniform3f(u('uView'), a.view.x, a.view.y, a.view.zoom);
-        gl.uniform2f(u('uOut'), a.w, a.h);
-        gl.uniform2f(u('uRes'), a.scene.size.w * rs, a.scene.size.h * rs);
-        gl.uniform1f(u('uStyle'), a.scene.style === 'ink' ? 1 : 0);
-        gl.uniform1f(u('uTime'), a.time);
-        gl.uniform1f(u('uAnim'), a.anim ? 1 : 0);
-    }
-
-    function bindFields(prog: Program, t: BlurTargets, names: readonly string[]): void {
-        const all: Record<string, WebGLTexture> = {
-            uFields: t.fields,
-            uBiomeA: t.biomeA,
-            uBiomeB: t.biomeB,
-            uFx: t.fx,
-            uWater: t.water,
-            uBiomeC: t.biomeC,
-            uBiomeD: t.biomeD,
-            uFx2: t.fx2,
-            uRelief0: t.relief0,
-        };
-
+        setFrameUniforms(gl, prog, a);
         names.forEach((name, i) => {
-            bindUnit(gl, i, all[name]);
+            bindUnit(gl, i, blurred[FIELD_OF[name]]);
             gl.uniform1i(prog.uniform(name), i);
         });
     }
 
-    function drawBase(a: WorldDrawArgs): void {
-        if (!refresh(a) || !targets) return;
-
-        common(baseProg, a);
-        bindFields(baseProg, targets, SAMPLERS);
-        gl.uniform1f(baseProg.uniform('uSeed'), a.scene.seed % 97);
-        gl.uniform1f(
-            baseProg.uniform('uPxScale'),
-            Math.max(1, (a.view.zoom * Math.max(a.scene.size.w, a.scene.size.h)) / (WORLD_REF_EDGE * worldScaleOf(a.scene))),
-        );
-
-        gl.uniform1f(baseProg.uniform('uLook'), stampLookOf(a.scene) === 'painted' ? 1 : 0);
-        gl.uniform1f(baseProg.uniform('uRelief'), relief && reliefReady ? 1 : 0);
-        gl.uniform1f(baseProg.uniform('uLift'), relief && reliefReady ? liftOf(a.scene) : 0);
-
-        const seaUnit = SAMPLERS.length;
-
-        bindUnit(gl, seaUnit, textures.get(WORLD_TEXTURES.sea) ?? blank);
-        gl.uniform1i(baseProg.uniform('tSea'), seaUnit);
-        ground.bind(seaUnit + 1);
-        gl.uniform1i(baseProg.uniform('uGround'), seaUnit + 1);
-
-        if (relief) {
-            bindUnit(gl, seaUnit + 2, relief.height);
-            gl.uniform1i(baseProg.uniform('uHeight'), seaUnit + 2);
-            bindUnit(gl, seaUnit + 3, relief.shade);
-            gl.uniform1i(baseProg.uniform('uShade'), seaUnit + 3);
-        }
-
+    function end(): void {
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         gl.bindVertexArray(null);
         gl.activeTexture(gl.TEXTURE0);
     }
 
-    function drawFx(a: WorldDrawArgs): void {
-        if (!refresh(a) || !targets) return;
+    function drawBase(a: TerrainFrame): void {
+        const blurred = fields.refresh(a);
 
-        common(fxProg, a);
-        bindFields(fxProg, targets, ['uFx', 'uFx2', 'uFields', 'uBiomeA', 'uBiomeC', 'uBiomeD']);
-        gl.uniform1f(fxProg.uniform('uLook'), stampLookOf(a.scene) === 'painted' ? 1 : 0);
-        gl.uniform1f(fxProg.uniform('uFxPx'), fxPxScale(a.view, a.scene));
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
-        gl.bindVertexArray(null);
-        gl.activeTexture(gl.TEXTURE0);
+        if (!blurred) return;
+
+        const prog = programs.current.base;
+
+        const { relief } = fields;
+
+        begin(prog, a, blurred, BASE_FIELDS);
+        gl.uniform1f(prog.uniform('uSeed'), a.scene.seed % 97);
+        gl.uniform1f(
+            prog.uniform('uPxScale'),
+            Math.max(1, (a.view.zoom * Math.max(a.scene.size.w, a.scene.size.h)) / (WORLD_REF_EDGE * worldScaleOf(a.scene))),
+        );
+        gl.uniform1f(prog.uniform('uLook'), stampLookOf(a.scene) === 'painted' ? 1 : 0);
+        gl.uniform1f(prog.uniform('uRelief'), relief?.ready ? 1 : 0);
+        gl.uniform1f(prog.uniform('uLift'), relief?.ready ? liftOf(a.scene) : 0);
+        bindUnit(gl, SEA_UNIT, textures.get(WORLD_TEXTURES.sea) ?? textures.blank);
+        gl.uniform1i(prog.uniform('tSea'), SEA_UNIT);
+        ground.bind(SEA_UNIT + 1);
+        gl.uniform1i(prog.uniform('uGround'), SEA_UNIT + 1);
+
+        if (relief) {
+            bindUnit(gl, SEA_UNIT + 2, relief.height);
+            gl.uniform1i(prog.uniform('uHeight'), SEA_UNIT + 2);
+            bindUnit(gl, SEA_UNIT + 3, relief.shade);
+            gl.uniform1i(prog.uniform('uShade'), SEA_UNIT + 3);
+        }
+
+        end();
+    }
+
+    function drawFx(a: TerrainFrame): void {
+        const blurred = fields.refresh(a);
+
+        if (!blurred) return;
+
+        const prog = programs.current.fx;
+
+        begin(prog, a, blurred, FX_FIELDS);
+        gl.uniform1f(prog.uniform('uLook'), stampLookOf(a.scene) === 'painted' ? 1 : 0);
+        gl.uniform1f(prog.uniform('uFxPx'), fxPxScale(a.view, a.scene));
+        end();
         labelLayer.draw(a);
     }
 
-    function bindLiftTo(prog: Program, unit: number): void {
-        if (lastArgs) bindLift(gl, prog, unit, lastArgs.scene, relief && reliefReady ? relief.height : null);
-    }
+    return {
+        setTextures(next) {
+            ground.set(next);
+            textures.upload([...next].filter(([key]) => !(WORLD_GROUND_LAYERS as readonly string[]).includes(key)));
+        },
+        texture: (name) => textures.get(name),
+        fields: () => fields.blurred?.fields,
+        markMasksDirty: fields.markDirty,
+        setTone(tone) {
+            if (!programs.setTone(tone)) return;
 
-    function groundAt(p: { x: number; y: number }): { x: number; y: number } {
-        if (!relief || !reliefReady || !lastArgs || liftOf(lastArgs.scene) === 0) return p;
-
-        return groundFromScreen(relief.readHeight(), lastArgs.scene.size, p);
-    }
-
-    function dispose(): void {
-        textures.forEach((t) => gl.deleteTexture(t));
-        textures.clear();
-        gl.deleteTexture(blank);
-        ground.dispose();
-        labelLayer.dispose();
-        blur.dispose();
-        relief?.dispose();
-        baseTones.dispose();
-        fxTones.dispose();
-    }
-
-    function setTone(next: AtlasTone): void {
-        if (next === tone) return;
-
-        try {
-            const base = baseTones.get(next);
-
-            fxProg = fxTones.get(next);
-            baseProg = base;
-        } catch (e) {
-            console.error('terrain: world tone program failed, keeping the previous one', e);
-
-            return;
-        }
-
-        relief?.setTone(next);
-        tone = next;
-        markMasksDirty();
-    }
-
-    return { setTextures, texture: (name) => textures.get(name), fields: () => targets?.fields, markMasksDirty, setTone, settleRelief, drawBase, drawFx, bindLift: bindLiftTo, groundAt, dispose };
+            fields.setTone(tone);
+            fields.markDirty();
+        },
+        settleRelief: fields.settleRelief,
+        drawBase,
+        drawFx,
+        bindLift(prog, unit) {
+            if (fields.scene) bindLift(gl, prog, unit, fields.scene, fields.relief?.ready ? fields.relief.height : null);
+        },
+        groundAt: fields.groundAt,
+        dispose() {
+            textures.dispose();
+            ground.dispose();
+            labelLayer.dispose();
+            fields.dispose();
+            programs.dispose();
+        },
+    };
 }

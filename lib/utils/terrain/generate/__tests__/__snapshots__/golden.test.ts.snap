@@ -1,0 +1,636 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`terrain generators: the same seed gives the same result > battle maps 1`] = `
+[
+  [
+    "forest",
+    [
+      320,
+      224,
+      "7397406aa8f07e0e",
+    ],
+    "00064e816313d6f6",
+  ],
+  [
+    "snow",
+    [
+      320,
+      224,
+      "3495a607b49eac57",
+    ],
+    "301263a824effae2",
+  ],
+  [
+    "swamp",
+    [
+      320,
+      224,
+      "afe7c60bdeae14de",
+    ],
+    "fa4c05fb5485cd4d",
+  ],
+]
+`;
+
+exports[`terrain generators: the same seed gives the same result > settlement: capital 1`] = `
+[
+  [
+    366,
+    10,
+    629,
+    2249,
+    {
+      "prefix": 8,
+      "suffix": 3,
+    },
+    "8c24ba01dbf2c5af",
+  ],
+  [
+    415,
+    10,
+    347,
+    2102,
+    {
+      "prefix": 7,
+      "suffix": 1,
+    },
+    "e1ed337e65c6cb0c",
+  ],
+  [
+    336,
+    10,
+    598,
+    2187,
+    {
+      "prefix": 6,
+      "suffix": 4,
+    },
+    "37a4e90e33ead37c",
+  ],
+  [
+    390,
+    10,
+    1694,
+    3303,
+    {
+      "prefix": 5,
+      "suffix": 3,
+    },
+    "91899073495513d2",
+  ],
+  [
+    0,
+    0,
+    0,
+    2038,
+    {
+      "prefix": 3,
+      "suffix": 0,
+    },
+    "a1d8a8d7a40491ec",
+  ],
+]
+`;
+
+exports[`terrain generators: the same seed gives the same result > settlement: city 1`] = `
+[
+  [
+    265,
+    8,
+    750,
+    1824,
+    {
+      "prefix": 7,
+      "suffix": 2,
+    },
+    "61aaaaced8bfd441",
+  ],
+  [
+    342,
+    8,
+    384,
+    1608,
+    {
+      "prefix": 5,
+      "suffix": 1,
+    },
+    "dcb5ba82d41d77a2",
+  ],
+  [
+    258,
+    8,
+    778,
+    1841,
+    {
+      "prefix": 5,
+      "suffix": 1,
+    },
+    "d8e278302bb7bd7c",
+  ],
+  [
+    282,
+    8,
+    1803,
+    2888,
+    {
+      "prefix": 2,
+      "suffix": 4,
+    },
+    "ea90fd5f37b439d2",
+  ],
+  [
+    0,
+    0,
+    0,
+    1713,
+    {
+      "prefix": 7,
+      "suffix": 2,
+    },
+    "85a06768a4d6fcba",
+  ],
+]
+`;
+
+exports[`terrain generators: the same seed gives the same result > settlement: hamlet 1`] = `
+[
+  [
+    60,
+    6,
+    995,
+    1209,
+    {
+      "prefix": 7,
+      "suffix": 1,
+    },
+    "f5d298d9d81d829f",
+  ],
+  [
+    61,
+    8,
+    804,
+    1022,
+    {
+      "prefix": 0,
+      "suffix": 0,
+    },
+    "9f94ac6ee0187f6a",
+  ],
+  [
+    58,
+    7,
+    1049,
+    1285,
+    {
+      "prefix": 9,
+      "suffix": 4,
+    },
+    "1871aa06cce8cd15",
+  ],
+  [
+    57,
+    7,
+    2806,
+    3005,
+    {
+      "prefix": 10,
+      "suffix": 2,
+    },
+    "b36c058f9b917171",
+  ],
+  [
+    0,
+    0,
+    0,
+    1432,
+    {
+      "prefix": 13,
+      "suffix": 4,
+    },
+    "0c7ce6aadaedf6b3",
+  ],
+]
+`;
+
+exports[`terrain generators: the same seed gives the same result > settlement: town 1`] = `
+[
+  [
+    151,
+    6,
+    1134,
+    1767,
+    {
+      "prefix": 9,
+      "suffix": 0,
+    },
+    "6f5e40769c6b5767",
+  ],
+  [
+    205,
+    6,
+    614,
+    1330,
+    {
+      "prefix": 0,
+      "suffix": 3,
+    },
+    "94baaf179ae81c84",
+  ],
+  [
+    151,
+    6,
+    804,
+    1492,
+    {
+      "prefix": 3,
+      "suffix": 0,
+    },
+    "35bd026b377edfb6",
+  ],
+  [
+    226,
+    6,
+    2491,
+    3276,
+    {
+      "prefix": 9,
+      "suffix": 0,
+    },
+    "44a979371f7638f4",
+  ],
+  [
+    0,
+    0,
+    0,
+    1522,
+    {
+      "prefix": 4,
+      "suffix": 3,
+    },
+    "aa4be3ab61128c36",
+  ],
+]
+`;
+
+exports[`terrain generators: the same seed gives the same result > settlement: village 1`] = `
+[
+  [
+    92,
+    11,
+    887,
+    1285,
+    {
+      "prefix": 1,
+      "suffix": 2,
+    },
+    "a34d68880c0e4f82",
+  ],
+  [
+    108,
+    11,
+    721,
+    1109,
+    {
+      "prefix": 6,
+      "suffix": 1,
+    },
+    "c5066fad90262033",
+  ],
+  [
+    89,
+    11,
+    993,
+    1363,
+    {
+      "prefix": 9,
+      "suffix": 1,
+    },
+    "f9e3879162aea00b",
+  ],
+  [
+    105,
+    11,
+    2593,
+    2970,
+    {
+      "prefix": 11,
+      "suffix": 3,
+    },
+    "78b37cf3fd1923de",
+  ],
+  [
+    0,
+    0,
+    0,
+    1417,
+    {
+      "prefix": 12,
+      "suffix": 2,
+    },
+    "fefbc3cd94699ad0",
+  ],
+]
+`;
+
+exports[`terrain generators: the same seed gives the same result > world 1, 600x400, color, undefined 1`] = `
+{
+  "grid": {
+    "h": 171,
+    "w": 256,
+  },
+  "heights": "f8495c7cf14bf2d9",
+  "hydrology": "06eed625e9ff056a",
+  "masks": [
+    1024,
+    683,
+    "da77e11d5c1a8b4c",
+    "6b61ecdc26e888e6",
+    "89b430249529f034",
+    "419fc77498f7fa16",
+    "4258593236c8a553",
+    "419fc77498f7fa16",
+    "b7ebb82e3362365b",
+    "419fc77498f7fa16",
+  ],
+  "paths": [
+    25,
+    "b509a4ecff48dbfa",
+  ],
+  "rivers": [
+    25,
+    "6b42f34242f07756",
+  ],
+  "scene": "32e22a9ed13a91f0",
+  "stamps": [
+    48,
+    "4ddff337394fce80",
+  ],
+}
+`;
+
+exports[`terrain generators: the same seed gives the same result > world 1, 600x400, color, undefined 2`] = `
+{
+  "auto": [
+    2115,
+    "a6ee6f29d8d55475",
+  ],
+  "carpets": [
+    [
+      "inkarnate",
+      2115,
+      "a6ee6f29d8d55475",
+    ],
+    [
+      "bright",
+      1809,
+      "0a6ce67b5b9f0aef",
+    ],
+  ],
+}
+`;
+
+exports[`terrain generators: the same seed gives the same result > world 7, 512x512, ink, {"worldScale":2} 1`] = `
+{
+  "grid": {
+    "h": 256,
+    "w": 256,
+  },
+  "heights": "75c201e31d9d08d2",
+  "hydrology": "ed69919b1202cee6",
+  "masks": [
+    1024,
+    1024,
+    "7c5e333eb6d18b9b",
+    "6c9242b2eca676be",
+    "66d77f0fc1299d6c",
+    "b27778f66aafe95d",
+    "92e9c40ca4e53dd7",
+    "b27778f66aafe95d",
+    "a4059e3e2c242f13",
+    "b27778f66aafe95d",
+  ],
+  "paths": [
+    54,
+    "4c34228b3c8cf782",
+  ],
+  "rivers": [
+    54,
+    "6a7430a687e1adaa",
+  ],
+  "scene": "c8a78e751126e630",
+  "stamps": [
+    362,
+    "f5b6fb804cd759dd",
+  ],
+}
+`;
+
+exports[`terrain generators: the same seed gives the same result > world 7, 512x512, ink, {"worldScale":2} 2`] = `
+{
+  "auto": [
+    8637,
+    "48494ec681b1d819",
+  ],
+  "carpets": [
+    [
+      "inkarnate",
+      8637,
+      "48494ec681b1d819",
+    ],
+    [
+      "bright",
+      7178,
+      "ad1656e50c3446b5",
+    ],
+  ],
+}
+`;
+
+exports[`terrain generators: the same seed gives the same result > world 42, 300x700, color, {"worldScale":4,"clouds":false} 1`] = `
+{
+  "grid": {
+    "h": 256,
+    "w": 110,
+  },
+  "heights": "cc8730a1d0c59f4b",
+  "hydrology": "52ebae666901edf5",
+  "masks": [
+    439,
+    1024,
+    "2a44250bd919adeb",
+    "55dddc0485dcfbe6",
+    "ccf0dce91584312b",
+    "ccf0dce91584312b",
+    "77eafc1eeee85afc",
+    "ccf0dce91584312b",
+    "878f94b5c58aceb7",
+    "ccf0dce91584312b",
+  ],
+  "paths": [
+    27,
+    "5fdad80eaf987a5d",
+  ],
+  "rivers": [
+    27,
+    "de9d5ec8c8dcb2df",
+  ],
+  "scene": "9d5180209a394a9e",
+  "stamps": [
+    512,
+    "4a93bf9d48dd1a8b",
+  ],
+}
+`;
+
+exports[`terrain generators: the same seed gives the same result > world 42, 300x700, color, {"worldScale":4,"clouds":false} 2`] = `
+{
+  "auto": [
+    3388,
+    "1296954ef0d9cba6",
+  ],
+  "carpets": [
+    [
+      "inkarnate",
+      3388,
+      "1296954ef0d9cba6",
+    ],
+    [
+      "bright",
+      2471,
+      "3f290797fd81d93a",
+    ],
+  ],
+}
+`;
+
+exports[`terrain generators: the same seed gives the same result > world 1234567, 720x480, color, {"worldScale":3,"settlements":false} 1`] = `
+{
+  "grid": {
+    "h": 171,
+    "w": 256,
+  },
+  "heights": "486ee99d36ae6a8c",
+  "hydrology": "ec39633b987b93b5",
+  "masks": [
+    1024,
+    683,
+    "de2eb805c610821b",
+    "a031d3c5d7985e18",
+    "c0a083432fc6db10",
+    "419fc77498f7fa16",
+    "f0dd21a255826688",
+    "419fc77498f7fa16",
+    "85d2892d2b0a5d05",
+    "419fc77498f7fa16",
+  ],
+  "paths": [
+    9,
+    "02ca013ad89945f5",
+  ],
+  "rivers": [
+    9,
+    "00cc12a33e0f47cf",
+  ],
+  "scene": "562ef96f0a4146f9",
+  "stamps": [
+    3,
+    "9ad4f03005a60ebf",
+  ],
+}
+`;
+
+exports[`terrain generators: the same seed gives the same result > world 1234567, 720x480, color, {"worldScale":3,"settlements":false} 2`] = `
+{
+  "auto": [
+    5867,
+    "671dc9dd6f923b3a",
+  ],
+  "carpets": [
+    [
+      "inkarnate",
+      5867,
+      "671dc9dd6f923b3a",
+    ],
+    [
+      "bright",
+      4841,
+      "1991f1216d5df398",
+    ],
+  ],
+}
+`;
+
+exports[`terrain generators: the same seed gives the same result > world 2147483647, 130x90, ink, {"worldScale":9} 1`] = `
+{
+  "grid": {
+    "h": 177,
+    "w": 256,
+  },
+  "heights": "e9b73c2f68a894a0",
+  "hydrology": "4b46a06cb99bd091",
+  "masks": [
+    1024,
+    709,
+    "f924e094a700fccf",
+    "7d663a3c612ab6d3",
+    "758553214f1cb5bc",
+    "f2112373f99474cf",
+    "c9792c5b305be746",
+    "f2112373f99474cf",
+    "11126afa775a7fcd",
+    "f2112373f99474cf",
+  ],
+  "paths": [
+    4,
+    "3e6d23c5fc49d671",
+  ],
+  "rivers": [
+    4,
+    "d58575f310b94783",
+  ],
+  "scene": "c46f48893ba3de31",
+  "stamps": [
+    52,
+    "14f6e768eac49845",
+  ],
+}
+`;
+
+exports[`terrain generators: the same seed gives the same result > world 2147483647, 130x90, ink, {"worldScale":9} 2`] = `
+{
+  "auto": [
+    1838,
+    "87f715f58127b01c",
+  ],
+  "carpets": [
+    [
+      "inkarnate",
+      1838,
+      "87f715f58127b01c",
+    ],
+    [
+      "bright",
+      1447,
+      "4a9e72921527aa0d",
+    ],
+  ],
+}
+`;
+
+exports[`terrain generators: the same seed gives the same result > world with its own params 1`] = `
+[
+  [
+    1024,
+    768,
+    "0f4e2fde86bbc027",
+    "0a5e48f4eeecf889",
+    "ea97ef5966f8ea09",
+    "eefb7e4c7754e6d6",
+    "6ac1afadfa96fda9",
+    "eefb7e4c7754e6d6",
+    "93c1bffcad7c5387",
+    "eefb7e4c7754e6d6",
+  ],
+  "26b53260cf97c644",
+]
+`;

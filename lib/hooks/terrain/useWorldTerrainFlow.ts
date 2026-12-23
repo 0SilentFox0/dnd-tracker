@@ -5,32 +5,16 @@ import { useTranslations } from 'next-intl';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { terrainKeys } from './keys';
+import { useMapOwner } from './useMapOwner';
+import { openBlank, type OpenedScene, openStored, randomSeed } from './world-scenes';
 
-import { fetchMaskBlob, getTerrainScene } from '@/lib/api/terrain';
-import { createWorldMap, discardWorldMapUpload, uploadWorldMapImage } from '@/lib/api/world';
+import { getTerrainScene } from '@/lib/api/terrain';
 import { DEFAULT_NEW_LOCATION_ASPECT } from '@/lib/constants/terrain/settlement';
 import { DEFAULT_NEW_WORLD_SCALE, type WorldScale } from '@/lib/constants/terrain/world-channels';
 import { useConfirm } from '@/lib/hooks/common';
 import { worldKeys } from '@/lib/hooks/world';
-import { loadMaskSet } from '@/lib/utils/canvas/terrain/load-masks';
-import { placeholderMapBlob } from '@/lib/utils/canvas/terrain/placeholder';
-import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
-import { emptyLocationScene, normalizeLocationScene } from '@/lib/utils/terrain/settlement/scene';
-import {
-    emptyWorldScene,
-    keepsWorldMasks,
-    normalizeWorldScene,
-    padWorldMasks,
-    worldMaskSet,
-} from '@/lib/utils/terrain/world/scene';
-import { DEFAULT_NEW_WORLD_ASPECT, worldMaskSize, worldSceneSize } from '@/lib/utils/terrain/world-size';
-import type {
-    GenerateRequest,
-    TerrainArtRecord,
-    TerrainGenerator,
-    TerrainOwnerRef,
-    TerrainScene,
-} from '@/types/terrain';
+import { DEFAULT_NEW_WORLD_ASPECT, worldSceneSize } from '@/lib/utils/terrain/world-size';
+import type { GenerateRequest, TerrainArtRecord, TerrainGenerator, TerrainOwnerRef } from '@/types/terrain';
 
 export interface WorldTerrainFlowArgs {
     campaignId: string;
@@ -45,16 +29,11 @@ export interface WorldTerrainFlowArgs {
     onClosed?: (mapId: string | null) => void;
 }
 
-interface Session {
+interface Session extends OpenedScene {
     key: number;
-    scene: TerrainScene;
-    masks: MaskSet;
     unsaved: boolean;
-    mode: 'world' | 'location';
     sceneVersion: number;
 }
-
-const randomSeed = () => Math.floor(Math.random() * 2 ** 31);
 
 /** Opens the terrain editor for a world map: paint from scratch, or from a generated draft; creates the map on first save. */
 export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
@@ -78,10 +57,6 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
 
     const [busy, setBusy] = useState(false);
 
-    const createdId = useRef<string | null>(null);
-
-    const creating = useRef<Promise<TerrainOwnerRef> | null>(null);
-
     const sessions = useRef(0);
 
     const argsRef = useRef(args);
@@ -90,7 +65,9 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
 
     argsRef.current = args;
 
-    const mapId = args.mapId ?? createdId.current ?? undefined;
+    const { ensureOwner, created, forget } = useMapOwner(argsRef, sessionSize);
+
+    const mapId = args.mapId ?? created() ?? undefined;
 
     const defaultAspect = mode === 'location' ? DEFAULT_NEW_LOCATION_ASPECT : DEFAULT_NEW_WORLD_ASPECT;
 
@@ -104,11 +81,6 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
         setSession({ unsaved: false, mode, sceneVersion: 0, ...opened, key: ++sessions.current });
 
     const ownerOf = (id: string): TerrainOwnerRef => ({ kind: 'world', campaignId, mapId: id });
-
-    const blank = (): Session['scene'] =>
-        mode === 'world'
-            ? { ...emptyWorldScene(size, 'color', randomSeed()), worldScale }
-            : emptyLocationScene(size, randomSeed());
 
     const confirmReplace = (description: string) =>
         confirm({
@@ -128,48 +100,6 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
         });
     };
 
-    const ensureOwner = useCallback((): Promise<TerrainOwnerRef> => {
-        const current = argsRef.current;
-
-        const known = current.mapId ?? createdId.current;
-
-        if (known) return Promise.resolve({ kind: 'world', campaignId: current.campaignId, mapId: known });
-
-        creating.current ??= (async () => {
-            const scene = sessionSize.current;
-
-            const blob = await placeholderMapBlob(scene.w, scene.h);
-
-            const imageUrl = await uploadWorldMapImage(current.campaignId, blob, (message) => message);
-
-            try {
-                const map = await createWorldMap(current.campaignId, {
-                    name: current.name?.trim() || current.defaultName,
-                    imageUrl,
-                    width: scene.w,
-                    height: scene.h,
-                    parentMarkerId: current.parentMarkerId,
-                });
-
-                createdId.current = map.id;
-
-                return { kind: 'world' as const, campaignId: current.campaignId, mapId: map.id };
-            } catch (error) {
-                try {
-                    await discardWorldMapUpload(current.campaignId, imageUrl);
-                } catch {
-                    // best effort: the orphan placeholder file stays in storage
-                }
-
-                throw error;
-            }
-        })().finally(() => {
-            creating.current = null;
-        });
-
-        return creating.current;
-    }, []);
-
     const onSaved = useCallback(
         (_record: TerrainArtRecord) => {
             void queryClient.invalidateQueries({ queryKey: worldKeys.maps(campaignId) });
@@ -187,48 +117,15 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
         setBusy(true);
 
         try {
-            let sceneVersion = 0;
+            const record = mapId ? await loadRecord(mapId) : null;
 
-            if (mapId) {
-                const record = await loadRecord(mapId);
+            const stored = record?.scene ? await openStored(record.scene, mode) : null;
 
-                sceneVersion = record.sceneVersion;
-
-                if (record.scene) {
-                    const masks = await loadMaskSet(record.scene.masks, fetchMaskBlob);
-
-                    if (masks) {
-                        // a nested map may hold a saved world scene; the saved mode wins over the entry default
-                        const loaded = record.scene.mode === 'world' ? 'world' : mode;
-
-                        const scene = loaded === 'world' ? normalizeWorldScene(record.scene) : normalizeLocationScene(record.scene);
-
-                        // a normalized (old-format) scene must not inherit masks of the old layout
-                        const keep = loaded === 'world' ? keepsWorldMasks(record.scene) : !!record.scene.settlement;
-
-                        const fresh = () => (loaded === 'world' ? worldMaskSet(scene.size) : createMaskSet(...maskDims(scene), 1));
-
-                        begin({
-                            scene,
-                            masks: keep ? (loaded === 'world' ? padWorldMasks(masks) : masks) : fresh(),
-                            mode: loaded,
-                            sceneVersion,
-                        });
-
-                        return;
-                    }
-                } else if (args.mapId && !(await confirmReplace(tp('description')))) {
-                    return;
-                }
-            }
-
-            const scene = blank();
+            if (args.mapId && record && !record.scene && !(await confirmReplace(tp('description')))) return;
 
             begin({
-                scene,
-                masks: mode === 'world' ? worldMaskSet(scene.size) : createMaskSet(...maskDims(scene), 1),
-                unsaved: true,
-                sceneVersion,
+                ...(stored ?? { ...openBlank(mode, size, worldScale), unsaved: true }),
+                sceneVersion: record?.sceneVersion ?? 0,
             });
         } finally {
             setBusy(false);
@@ -236,7 +133,7 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
     };
 
     const accept = async (req: Pick<GenerateRequest, 'seed' | 'style' | 'params' | 'extra'>) => {
-        const target = argsRef.current.mapId ?? createdId.current;
+        const target = argsRef.current.mapId ?? created();
 
         if (target && !(await confirmReplace(t('description')))) return;
 
@@ -256,9 +153,8 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
 
     const close = () => {
         setSession(null);
-        argsRef.current.onClosed?.(args.mapId ?? createdId.current);
-        createdId.current = null;
-        creating.current = null;
+        argsRef.current.onClosed?.(args.mapId ?? created());
+        forget();
     };
 
     const editorProps = session
@@ -294,9 +190,3 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
         },
     };
 }
-
-const maskDims = (scene: TerrainScene): [number, number] => {
-    const { w, h } = worldMaskSize(scene.size.w, scene.size.h);
-
-    return [w, h];
-};

@@ -1,14 +1,9 @@
 import { clamp } from '@/lib/utils/common/clamp';
+import { smoothstep, smoothUnit } from '@/lib/utils/common/easing';
 import { mulberry32, type Rng } from '@/lib/utils/common/rng';
 import type { WorldParams } from '@/lib/utils/terrain/generate/world/params';
 
 export const SEA_LEVEL = 0.5;
-
-const smooth = (a: number, b: number, x: number) => {
-    const t = clamp((x - a) / (b - a), 0, 1);
-
-    return t * t * (3 - 2 * t);
-};
 
 export interface Grid {
     w: number;
@@ -33,9 +28,9 @@ export function valueNoise(seed: number) {
 
         const fy = y - yi;
 
-        const u = fx * fx * (3 - 2 * fx);
+        const u = smoothUnit(fx);
 
-        const v = fy * fy * (3 - 2 * fy);
+        const v = smoothUnit(fy);
 
         const a = hash2(xi, yi, seed);
 
@@ -306,7 +301,7 @@ export function generateHeights(p: WorldParams, grid: Grid, seed: number, worldS
 
                 const along = Math.abs((nx - 0.5) * Math.sin(riftAngle) - (ny - 0.5) * Math.cos(riftAngle));
 
-                const strength = 1 - smooth(0.1, 0.3, along);
+                const strength = 1 - smoothstep(0.1, 0.3, along);
 
                 c *= 1 - strength * (1 - clamp(d / width, 0, 1));
             }

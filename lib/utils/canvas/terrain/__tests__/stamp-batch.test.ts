@@ -181,7 +181,7 @@ describe('manual symbol ink, ground tint and mount detection', () => {
     });
 
     it('takes the tint of a manual symbol from the ground sampler', () => {
-        const batch = buildStampBatch(scene, [hand('castle', 321)], new Map([[colorFile, big]]), [], (x, y) => [x / 1000, y / 1000, 0.5]);
+        const batch = buildStampBatch(scene, [hand('castle', 321)], new Map([[colorFile, big]]), [], { tint: (x, y) => [x / 1000, y / 1000, 0.5] });
 
         expect([...batch.data.slice(12, 15)].map((n) => +n.toFixed(3))).toEqual([0.321, 0.7, 0.5]);
     });
@@ -193,7 +193,7 @@ describe('hand-placed trees on snow', () => {
     const imgs = new Map([...stampVariants('color', 'pine'), ...stampVariants('color', 'wm-tree-conifer-snow')].map((f) => [f, img] as const));
 
     const nameAt = (snow: number) => {
-        const batch = buildStampBatch(scene, [tree], imgs, [], undefined, () => snow);
+        const batch = buildStampBatch(scene, [tree], imgs, [], { snow: () => snow });
 
         return batch.count;
     };
@@ -201,9 +201,9 @@ describe('hand-placed trees on snow', () => {
     it('swaps to a snow variant only when the ground is snowy and its image is available', () => {
         const snowOnly = new Map(stampVariants('color', 'wm-tree-conifer-snow').map((f) => [f, img] as const));
 
-        const swapped = buildStampBatch(scene, [tree], snowOnly, [], undefined, () => 0.9);
+        const swapped = buildStampBatch(scene, [tree], snowOnly, [], { snow: () => 0.9 });
 
-        const kept = buildStampBatch(scene, [tree], snowOnly, [], undefined, () => 0.1);
+        const kept = buildStampBatch(scene, [tree], snowOnly, [], { snow: () => 0.1 });
 
         expect(swapped.count).toBe(1);
         expect(kept.count).toBe(0);
@@ -213,7 +213,7 @@ describe('hand-placed trees on snow', () => {
     it('leaves non-tree stamps alone', () => {
         const mount = { ...tree, t: 'mountain' };
 
-        expect(buildStampBatch(scene, [mount], new Map(stampVariants('color', 'wm-tree-conifer-snow').map((f) => [f, img] as const)), [], undefined, () => 1).count).toBe(0);
+        expect(buildStampBatch(scene, [mount], new Map(stampVariants('color', 'wm-tree-conifer-snow').map((f) => [f, img] as const)), [], { snow: () => 1 }).count).toBe(0);
     });
 });
 
@@ -225,8 +225,8 @@ describe('hand-placed mountains on sand', () => {
     const desertOnly = new Map(stampVariants('color', 'wm-mountain-desert').map((f) => [f, img] as const));
 
     it('swaps to the brown desert mountain only in the bright tone on sand', () => {
-        expect(buildStampBatch(bright, [mount], desertOnly, [], undefined, undefined, () => 0.9).count).toBe(1);
-        expect(buildStampBatch(bright, [mount], desertOnly, [], undefined, undefined, () => 0.1).count).toBe(0);
-        expect(buildStampBatch({ ...bright, atlasTone: undefined } as typeof scene, [mount], desertOnly, [], undefined, undefined, () => 0.9).count).toBe(0);
+        expect(buildStampBatch(bright, [mount], desertOnly, [], { desert: () => 0.9 }).count).toBe(1);
+        expect(buildStampBatch(bright, [mount], desertOnly, [], { desert: () => 0.1 }).count).toBe(0);
+        expect(buildStampBatch({ ...bright, atlasTone: undefined } as typeof scene, [mount], desertOnly, [], { desert: () => 0.9 }).count).toBe(0);
     });
 });

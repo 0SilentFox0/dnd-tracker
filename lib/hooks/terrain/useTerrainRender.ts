@@ -3,20 +3,15 @@
 import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { useDrawFrames } from './useDrawFrames';
 import { useWebglContext } from './useWebglContext';
 
 import { useReducedMotion } from '@/lib/hooks/common';
 import { createTerrainAssetCache, loadTerrainAssets } from '@/lib/utils/canvas/terrain/assets';
 import { createTerrainRenderer, type TerrainRenderer } from '@/lib/utils/canvas/terrain/renderer';
-import { subscribe } from '@/lib/utils/canvas/ticker';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
-import type { Viewport } from '@/lib/utils/terrain/viewport';
 import type { TerrainScene } from '@/types/terrain';
-
-const ANIM_FPS = 24;
-
-const ORIGIN: Viewport = { x: 0, y: 0, zoom: 1 };
 
 /**
  * Renderer lifecycle for the editor: coalesced draws, the world animation loop, asset loading, the WebGL fallback flag
@@ -26,14 +21,6 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
     const rendererRef = useRef<TerrainRenderer | null>(null);
 
     const assets = useRef(createTerrainAssetCache());
-
-    const viewRef = useRef<Viewport | null>(null);
-
-    const frameRef = useRef(0);
-
-    const animStart = useRef(0);
-
-    const animating = useRef(false);
 
     const reducedMotion = useReducedMotion();
 
@@ -55,30 +42,7 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
 
     const usable = useCallback(() => (rendererRef.current?.lost ? null : rendererRef.current), []);
 
-    const drawNow = useCallback(() => {
-        const view = viewRef.current ?? ORIGIN;
-
-        if (animating.current) usable()?.draw(view, (performance.now() - animStart.current) / 1000);
-        else usable()?.draw(view);
-    }, [usable]);
-
-    // One draw per animation frame however many pointer events or uploads arrive.
-    const scheduleDraw = useCallback(() => {
-        if (frameRef.current) return;
-
-        frameRef.current = requestAnimationFrame(() => {
-            frameRef.current = 0;
-            drawNow();
-        });
-    }, [drawNow]);
-
-    const drawView = useCallback(
-        (view: Viewport) => {
-            viewRef.current = view;
-            scheduleDraw();
-        },
-        [scheduleDraw]
-    );
+    const { scheduleDraw, drawView, cancelDraw, animate } = useDrawFrames(usable);
 
     const redraw = useCallback(
         (scene: TerrainScene, dirty?: DirtyRect | null, full = true, settle = false, touched?: readonly number[]) => {
@@ -134,33 +98,16 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
         setNoWebgl(!created && generation === 0);
 
         return () => {
-            cancelAnimationFrame(frameRef.current);
-            frameRef.current = 0;
+            cancelDraw();
             created?.dispose();
             rendererRef.current = null;
             cache.textures.clear();
         };
-    }, [canvasRef, lost, generation]);
+    }, [canvasRef, lost, generation, cancelDraw]);
 
     useEffect(() => {
-        const live = animated && !reducedMotion && !!renderer;
-
-        animating.current = live;
-
-        if (!live) return;
-
-        animStart.current = performance.now();
-
-        const unsubscribe = subscribe(
-            (now) => usable()?.draw(viewRef.current ?? ORIGIN, (now - animStart.current) / 1000),
-            { fps: ANIM_FPS }
-        );
-
-        return () => {
-            unsubscribe();
-            animating.current = false;
-        };
-    }, [animated, reducedMotion, renderer, usable]);
+        if (animated && !reducedMotion && renderer) return animate();
+    }, [animated, reducedMotion, renderer, animate]);
 
     useEffect(() => {
         if (!renderer) return;

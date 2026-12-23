@@ -1,5 +1,6 @@
 import { atlasDefines,type AtlasTone } from '@/lib/constants/terrain/atlas';
-import { bindUnit, createTexture, type Program } from '@/lib/utils/canvas/terrain/gl';
+import { bindUnit, type Program } from '@/lib/utils/canvas/terrain/gl';
+import { createBlankTexture } from '@/lib/utils/canvas/terrain/texture-map';
 import { createToneProgram } from '@/lib/utils/canvas/terrain/tone-program';
 import { GLSL_ATLAS_GRADE, GLSL_ATLAS_WATER, GLSL_SEA_HELPERS } from '@/lib/utils/canvas/terrain/world/atlas-glsl';
 import { buildStripMesh, ROAD_VS, SEGMENTS, type Strip } from '@/lib/utils/canvas/terrain/world/roads';
@@ -95,10 +96,7 @@ export function createRiverLayer(gl: WebGL2RenderingContext): RiverLayer | null 
 
     const buf = gl.createBuffer();
 
-    const blank = createTexture(gl, { repeat: true });
-
-    gl.bindTexture(gl.TEXTURE_2D, blank);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([200, 200, 200, 255]));
+    const blank = createBlankTexture(gl);
 
     const bindAttribs = () => {
         gl.bindVertexArray(vao);

@@ -21,6 +21,7 @@ import { taperedStroke, twinkle } from '@/components/fx/runtime/shapes';
 import {
     animateEl,
     schedule,
+    type Stage,
     timeline,
 } from '@/components/fx/runtime/stage';
 import { glow, sprite, spritePx } from '@/components/fx/runtime/texture';
@@ -126,225 +127,237 @@ function fangs(
     }
 }
 
+interface Feast {
+    stage: Stage;
+    from: FxPoint;
+    ctrl: FxPoint;
+    face: ReturnType<typeof faceOf>;
+    mouth: FxPoint;
+    streams: Stream[];
+}
+
+function feastOf(
+    stage: Stage,
+    from: FxPoint,
+    target: FxPoint,
+    el: HTMLElement | null
+): Feast {
+    const { w, h } = halfSize(el);
+
+    const face = faceOf(el, target);
+
+    const mouth = { x: face.x, y: face.y + face.r * 0.42 };
+
+    const side = farSide(target, from, stage.layer.clientWidth);
+
+    const fieldW = stage.layer.clientWidth;
+
+    // Red mist seeping from the wounds of the foes on the far side.
+    const streams: Stream[] = [-0.7, 0, 0.7].map((dy, n) => ({
+        from: {
+            x: Math.max(
+                6,
+                Math.min(fieldW - 6, target.x + side * (w + rand(24, 46)))
+            ),
+            y: target.y + dy * h * 1.2,
+        },
+        phase: n * 2.1,
+    }));
+
+    const ctrl = arcControl(from, face, 50);
+
+    return { stage, from, ctrl, face, mouth, streams };
+}
+
+// The crimson bat flits to the hero.
+function drawBat(
+    g: CanvasRenderingContext2D,
+    { from, ctrl, face }: Feast,
+    t: number,
+    time: number
+) {
+    const fly = clamp01(t / FLY_MS);
+
+    if (fly >= 1) return;
+
+    const p = bezier(from, ctrl, face, easeOutCubic(fly));
+
+    spritePx(g, glow('#a00010'), p.x, p.y, 30, undefined, 0.6);
+    g.globalCompositeOperation = 'source-over';
+    g.globalAlpha = 1;
+    bat(g, p.x, p.y, 10, Math.sin(time * 40));
+}
+
+function drawRibbon(
+    g: CanvasRenderingContext2D,
+    s: Stream,
+    mouth: FxPoint,
+    time: number,
+    draw: number
+) {
+    const pts = wavePoints(s.from, mouth, 16, 7, time * 7 + s.phase, 1.2);
+
+    g.globalCompositeOperation = 'lighter';
+    g.globalAlpha = draw * 0.28;
+    taperedStroke(g, [...pts].reverse(), '#a00010', 9, -0.6, 2, pts.length);
+    g.globalAlpha = draw * 0.45;
+    taperedStroke(g, [...pts].reverse(), '#e02030', 2.2, -0.6, 0.6, pts.length);
+
+    for (let n = 0; n < 4; n++) {
+        const u = (time * 1.4 + n / 4 + s.phase) % 1;
+
+        const at =
+            pts[Math.min(pts.length - 1, Math.floor(u * (pts.length - 1)))];
+
+        sprite(
+            g,
+            glow('#ff3030'),
+            at.x,
+            at.y,
+            0.22 + u * 0.12,
+            undefined,
+            draw
+        );
+    }
+}
+
+// Fangs lengthen, catching the light.
+function drawFangs(
+    g: CanvasRenderingContext2D,
+    { face, mouth }: Feast,
+    t: number
+) {
+    const grow =
+        easeOutCubic(clamp01((t - FANGS_MS) / 350)) *
+        (1 - clamp01((t - TOTAL_MS + 350) / 350));
+
+    if (grow <= 0) return;
+
+    g.globalCompositeOperation = 'source-over';
+    g.globalAlpha = Math.min(1, grow * 2);
+    fangs(
+        g,
+        mouth.x,
+        mouth.y - 1,
+        Math.max(7, face.r * 0.62) * grow,
+        Math.max(3, face.r * 0.24)
+    );
+
+    const glint = envelope(clamp01((t - FANGS_MS - 300) / 400), 0.3, 0.5);
+
+    twinkle(
+        g,
+        mouth.x + Math.max(3, face.r * 0.22),
+        mouth.y + face.r * 0.35 * grow,
+        6 * glint,
+        '#ffffff',
+        glint
+    );
+}
+
+function drawFeast(g: CanvasRenderingContext2D, feast: Feast, t: number) {
+    const { face } = feast;
+
+    const time = t / 1000;
+
+    drawBat(g, feast, t, time);
+
+    // Red mist trails pulled in along wavering ribbons to the lips.
+    const draw = envelope(
+        clamp01((t - DRINK_MS + 300) / (TOTAL_MS - DRINK_MS)),
+        0.15,
+        0.25
+    );
+
+    if (draw > 0)
+        for (const s of feast.streams)
+            drawRibbon(g, s, feast.mouth, time, draw);
+
+    // Each gulp flushes the hero's face with blood.
+    const gulp = Math.max(
+        ...GULPS.map((at) => (t >= at ? Math.max(0, 1 - (t - at) / 450) : 0))
+    );
+
+    if (gulp > 0)
+        spritePx(
+            g,
+            glow('#e01818'),
+            face.x,
+            face.y,
+            face.r * 4.5,
+            undefined,
+            0.7 * gulp
+        );
+
+    drawFangs(g, feast, t);
+
+    g.globalAlpha = 1;
+}
+
+function emitMist({ stage, streams }: Feast, t: number, dt: number) {
+    if (t > DRINK_MS && t < TOTAL_MS - 600 && chance(0.5, dt)) {
+        const s = streams[Math.floor(rand(0, streams.length))].from;
+
+        emit(
+            stage,
+            { x: s.x + rand(-6, 6), y: s.y + rand(-6, 6) },
+            {
+                tints: MIST,
+                speed: [5, 15],
+                life: [0.5, 0.9],
+                scale: [0.4, 0.7],
+                drag: 1,
+                additive: false,
+                alpha: 0.3,
+            }
+        );
+    }
+}
+
+function bite({ stage, face }: Feast, el: HTMLElement | null) {
+    for (let n = 0; n < 18; n++)
+        emit(stage, face, {
+            tints: MIST,
+            speed: [20, 70],
+            life: [0.5, 0.9],
+            scale: [0.4, 0.8],
+            drag: 2,
+            additive: false,
+            alpha: 0.45,
+        });
+
+    void animateEl(stage, el, PALLOR, {
+        duration: TOTAL_MS - FLY_MS,
+        easing: 'ease-in-out',
+    });
+}
+
+function gulp({ stage, face, mouth }: Feast) {
+    void ring(stage, mouth, '#ff3030', 500, Math.max(18, face.r * 1.2), 2.5);
+
+    for (let n = 0; n < 8; n++)
+        emit(stage, mouth, {
+            tints: BLOOD,
+            speed: [20, 60],
+            life: [0.3, 0.6],
+            scale: [0.25, 0.05],
+        });
+}
+
 export const vampire: FxAnimation = ({ stage, from, targets }) =>
     perTarget(stage, targets, 0, async ({ at: target, el }) => {
-        const { w, h } = halfSize(el);
-
-        const face = faceOf(el, target);
-
-        const mouth = { x: face.x, y: face.y + face.r * 0.42 };
-
-        const side = farSide(target, from, stage.layer.clientWidth);
-
-        const fieldW = stage.layer.clientWidth;
-
-        // Red mist seeping from the wounds of the foes on the far side.
-        const streams: Stream[] = [-0.7, 0, 0.7].map((dy, n) => ({
-            from: {
-                x: Math.max(
-                    6,
-                    Math.min(fieldW - 6, target.x + side * (w + rand(24, 46)))
-                ),
-                y: target.y + dy * h * 1.2,
-            },
-            phase: n * 2.1,
-        }));
-
-        const ctrl = arcControl(from, face, 50);
+        const feast = feastOf(stage, from, target, el);
 
         const run = timeline(
             stage,
             TOTAL_MS,
-            (g, t) => {
-                const time = t / 1000;
-
-                // The crimson bat flits to the hero.
-                const fly = clamp01(t / FLY_MS);
-
-                if (fly < 1) {
-                    const p = bezier(from, ctrl, face, easeOutCubic(fly));
-
-                    spritePx(g, glow('#a00010'), p.x, p.y, 30, undefined, 0.6);
-                    g.globalCompositeOperation = 'source-over';
-                    g.globalAlpha = 1;
-                    bat(g, p.x, p.y, 10, Math.sin(time * 40));
-                }
-
-                // Red mist trails pulled in along wavering ribbons to the lips.
-                const draw = envelope(
-                    clamp01((t - DRINK_MS + 300) / (TOTAL_MS - DRINK_MS)),
-                    0.15,
-                    0.25
-                );
-
-                if (draw > 0) {
-                    for (const s of streams) {
-                        const pts = wavePoints(
-                            s.from,
-                            mouth,
-                            16,
-                            7,
-                            time * 7 + s.phase,
-                            1.2
-                        );
-
-                        g.globalCompositeOperation = 'lighter';
-                        g.globalAlpha = draw * 0.28;
-                        taperedStroke(
-                            g,
-                            [...pts].reverse(),
-                            '#a00010',
-                            9,
-                            -0.6,
-                            2,
-                            pts.length
-                        );
-                        g.globalAlpha = draw * 0.45;
-                        taperedStroke(
-                            g,
-                            [...pts].reverse(),
-                            '#e02030',
-                            2.2,
-                            -0.6,
-                            0.6,
-                            pts.length
-                        );
-
-                        for (let n = 0; n < 4; n++) {
-                            const u = (time * 1.4 + n / 4 + s.phase) % 1;
-
-                            const at =
-                                pts[
-                                    Math.min(
-                                        pts.length - 1,
-                                        Math.floor(u * (pts.length - 1))
-                                    )
-                                ];
-
-                            sprite(
-                                g,
-                                glow('#ff3030'),
-                                at.x,
-                                at.y,
-                                0.22 + u * 0.12,
-                                undefined,
-                                draw
-                            );
-                        }
-                    }
-                }
-
-                // Each gulp flushes the hero's face with blood.
-                const gulp = Math.max(
-                    ...GULPS.map((at) =>
-                        t >= at ? Math.max(0, 1 - (t - at) / 450) : 0
-                    )
-                );
-
-                if (gulp > 0)
-                    spritePx(
-                        g,
-                        glow('#e01818'),
-                        face.x,
-                        face.y,
-                        face.r * 4.5,
-                        undefined,
-                        0.7 * gulp
-                    );
-
-                // Fangs lengthen, catching the light.
-                const grow =
-                    easeOutCubic(clamp01((t - FANGS_MS) / 350)) *
-                    (1 - clamp01((t - TOTAL_MS + 350) / 350));
-
-                if (grow > 0) {
-                    g.globalCompositeOperation = 'source-over';
-                    g.globalAlpha = Math.min(1, grow * 2);
-                    fangs(
-                        g,
-                        mouth.x,
-                        mouth.y - 1,
-                        Math.max(7, face.r * 0.62) * grow,
-                        Math.max(3, face.r * 0.24)
-                    );
-
-                    const glint = envelope(
-                        clamp01((t - FANGS_MS - 300) / 400),
-                        0.3,
-                        0.5
-                    );
-
-                    twinkle(
-                        g,
-                        mouth.x + Math.max(3, face.r * 0.22),
-                        mouth.y + face.r * 0.35 * grow,
-                        6 * glint,
-                        '#ffffff',
-                        glint
-                    );
-                }
-
-                g.globalAlpha = 1;
-            },
-            (t, dt) => {
-                if (t > DRINK_MS && t < TOTAL_MS - 600 && chance(0.5, dt)) {
-                    const s = streams[Math.floor(rand(0, streams.length))].from;
-
-                    emit(
-                        stage,
-                        { x: s.x + rand(-6, 6), y: s.y + rand(-6, 6) },
-                        {
-                            tints: MIST,
-                            speed: [5, 15],
-                            life: [0.5, 0.9],
-                            scale: [0.4, 0.7],
-                            drag: 1,
-                            additive: false,
-                            alpha: 0.3,
-                        }
-                    );
-                }
-            }
+            (g, t) => drawFeast(g, feast, t),
+            (t, dt) => emitMist(feast, t, dt)
         );
 
-        schedule(stage, FLY_MS, () => {
-            for (let n = 0; n < 18; n++)
-                emit(stage, face, {
-                    tints: MIST,
-                    speed: [20, 70],
-                    life: [0.5, 0.9],
-                    scale: [0.4, 0.8],
-                    drag: 2,
-                    additive: false,
-                    alpha: 0.45,
-                });
+        schedule(stage, FLY_MS, () => bite(feast, el));
 
-            void animateEl(stage, el, PALLOR, {
-                duration: TOTAL_MS - FLY_MS,
-                easing: 'ease-in-out',
-            });
-        });
-
-        for (const at of GULPS) {
-            schedule(stage, at, () => {
-                void ring(
-                    stage,
-                    mouth,
-                    '#ff3030',
-                    500,
-                    Math.max(18, face.r * 1.2),
-                    2.5
-                );
-
-                for (let n = 0; n < 8; n++)
-                    emit(stage, mouth, {
-                        tints: BLOOD,
-                        speed: [20, 60],
-                        life: [0.3, 0.6],
-                        scale: [0.25, 0.05],
-                    });
-            });
-        }
+        for (const at of GULPS) schedule(stage, at, () => gulp(feast));
 
         await run;
     });

@@ -3,15 +3,15 @@
 import { useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
-import { discardUploads, isRefused } from './discard-uploads';
+import { isRefused } from './discard-uploads';
 import { terrainKeys } from './keys';
+import { createMaskUploads } from './mask-uploads';
 
 import { ApiError } from '@/lib/api/client';
-import { getTerrainScene, putTerrainScene, uploadTerrainMask } from '@/lib/api/terrain';
+import { getTerrainScene, putTerrainScene } from '@/lib/api/terrain';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { battleMapKeys } from '@/lib/hooks/battle-maps/keys';
 import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
-import { encodeMaskPng, maskKey } from '@/lib/utils/canvas/terrain/png';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type {
     TerrainArtRecord,
@@ -32,25 +32,11 @@ export function useTerrainSave(initialRef: TerrainOwnerRef | null, sceneVersion 
 
     const [conflict, setConflict] = useState(false);
 
-    const uploaded = useRef(new Map<string, string>());
-
-    /** Battle uploads that no stored scene holds yet. */
-    const unsaved = useRef(new Set<string>());
+    const [uploads] = useState(createMaskUploads);
 
     const lastSaved = useRef<string[] | null>(null);
 
     const version = useRef(sceneVersion);
-
-    const dropUnsaved = (campaignId: string, kept: readonly string[] = []) => {
-        const dropped = [...unsaved.current].filter((url) => !kept.includes(url));
-
-        unsaved.current.clear();
-
-        for (const [key, url] of uploaded.current)
-            if (dropped.includes(url)) uploaded.current.delete(key);
-
-        void discardUploads(campaignId, dropped);
-    };
 
     /** Makes the version stored now the base of the next save, which uploads again every mask that version dropped. */
     const rebase = async (scene: TerrainScene, ref: TerrainOwnerRef) => {
@@ -60,9 +46,7 @@ export function useTerrainSave(initialRef: TerrainOwnerRef | null, sceneVersion 
 
         const saved = lastSaved.current ?? scene.masks;
 
-        for (const [key, url] of uploaded.current)
-            if (saved.includes(url) && !held.has(url)) uploaded.current.delete(key);
-
+        uploads.forget((url) => saved.includes(url) && !held.has(url));
         lastSaved.current = saved.map((url) => (held.has(url) ? url : ''));
         version.current = stored.sceneVersion;
     };
@@ -94,30 +78,7 @@ export function useTerrainSave(initialRef: TerrainOwnerRef | null, sceneVersion 
             for (let i = 0; i < count; i++) {
                 const kept = savedMasks[i];
 
-                if (kept && !taken.has(i)) {
-                    urls.push(kept);
-
-                    continue;
-                }
-
-                const data = masks.data[i].slice();
-
-                const key = await maskKey(data);
-
-                let url = uploaded.current.get(key);
-
-                if (!url) {
-                    url = await uploadTerrainMask(
-                        ref,
-                        await encodeMaskPng(data, masks.w, masks.h)
-                    );
-
-                    uploaded.current.set(key, url);
-
-                    if (ref.kind === 'battle') unsaved.current.add(url);
-                }
-
-                urls.push(url);
+                urls.push(kept && !taken.has(i) ? kept : await uploads.urlOf(ref, masks, i));
             }
 
             sent = true;
@@ -128,10 +89,8 @@ export function useTerrainSave(initialRef: TerrainOwnerRef | null, sceneVersion 
                 ...(battleSave ? { save: battleSave } : {}),
             });
 
-            for (const [key, url] of uploaded.current)
-                if (!urls.includes(url)) uploaded.current.delete(key);
-
-            dropUnsaved(ref.campaignId, urls);
+            uploads.forget((url) => !urls.includes(url));
+            uploads.dropUnsaved(ref.campaignId, urls);
             lastSaved.current = urls;
             version.current = record.sceneVersion;
             setConflict(false);
@@ -151,10 +110,10 @@ export function useTerrainSave(initialRef: TerrainOwnerRef | null, sceneVersion 
             setConflict(conflicts);
 
             // after a conflict the files wait for "overwrite with my version"
-            if (!conflicts && (!sent || isRefused(error))) dropUnsaved(ref.campaignId);
+            if (!conflicts && (!sent || isRefused(error))) uploads.dropUnsaved(ref.campaignId);
 
             if (error instanceof ApiError && error.errorKey === API_ERRORS.TERRAIN_MASK_UNKNOWN) {
-                uploaded.current.clear();
+                uploads.forget(() => true);
                 lastSaved.current = [];
             }
 

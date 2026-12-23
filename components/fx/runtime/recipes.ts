@@ -1,9 +1,10 @@
 import { fadeOut } from './easing';
-import type { FxPoint, FxTarget } from './geometry';
+import { type FxPoint, type FxTarget, rand } from './geometry';
 import type { FxPalette } from './palette';
 import { emit, type EmitOptions, flash } from './primitives';
 import { playSheet, SHEETS } from './sprites';
 import { progress, type Stage, wait } from './stage';
+import { HEAL_MOTES } from './swatches';
 import { glow, sprite } from './texture';
 
 /** Runs `fn` for every target, the i-th one `i × staggerMs` later. */
@@ -41,6 +42,28 @@ export function burst(
     };
 
     for (let i = 0; i < count; i++) emit(s, at, o);
+}
+
+/** Green motes rising all over a healed row of half-size `w` × `h`. */
+export function healMotes(
+    s: Stage,
+    at: FxPoint,
+    { w, h }: { w: number; h: number },
+    count: number
+) {
+    for (let n = 0; n < count; n++)
+        emit(
+            s,
+            { x: at.x + rand(-w, w), y: at.y + rand(-h * 0.4, h) },
+            {
+                tints: HEAL_MOTES,
+                speed: [20, 60],
+                angle: [-Math.PI * 0.75, -Math.PI * 0.25],
+                life: [0.6, 1.1],
+                scale: [0.25, 0.04],
+                gravity: -30,
+            }
+        );
 }
 
 /** Flash plus the element's sprite sheet on the target, held for `holdMs`. */

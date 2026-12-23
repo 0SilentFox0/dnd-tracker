@@ -1,4 +1,4 @@
-import { clamp } from '@/lib/utils/common/clamp';
+import { nearestOnSegment } from '@/lib/utils/common/segment';
 import type { Pt } from '@/types/terrain';
 
 const TAU = Math.PI * 2;
@@ -179,11 +179,7 @@ export function distPoly(pts: Pt[], x: number, y: number): number {
 
         const dy = b[1] - a[1];
 
-        const l2 = dx * dx + dy * dy || 1;
-
-        let t = ((x - a[0]) * dx + (y - a[1]) * dy) / l2;
-
-        t = clamp(t, 0, 1);
+        const t = nearestOnSegment(x, y, a[0], a[1], b[0], b[1]);
 
         const d = Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t);
 

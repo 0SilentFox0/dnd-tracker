@@ -8,6 +8,8 @@ export const MAX_TERRAIN_MATERIALS = 16;
 
 export type CoreTerrainTool = 'material' | 'stamp' | 'eraser';
 
+export const CORE_TOOLS: readonly CoreTerrainTool[] = ['material', 'stamp', 'eraser'];
+
 export type TerrainPointerPhase = 'down' | 'move' | 'up';
 
 export interface TerrainPoint {

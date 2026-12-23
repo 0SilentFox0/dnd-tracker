@@ -7,16 +7,13 @@ import {
     easeOutCubic,
     envelope,
 } from '@/components/fx/runtime/easing';
-import {
-    chance,
-    type FxPoint,
-    rand,
-} from '@/components/fx/runtime/geometry';
+import { chance, type FxPoint, rand } from '@/components/fx/runtime/geometry';
 import { emit, flash, ring } from '@/components/fx/runtime/primitives';
 import { burst } from '@/components/fx/runtime/recipes';
 import {
     animateEl,
     schedule,
+    type Stage,
     timeline,
 } from '@/components/fx/runtime/stage';
 import { streakBurst } from '@/components/fx/runtime/streaks';
@@ -221,11 +218,12 @@ function shockwave(
     }
 }
 
-export const holyword: FxAnimation = async ({ stage, from, to, targets }) => {
-    if (!to.length) return;
+interface Size {
+    w: number;
+    h: number;
+}
 
-    const sizes = targets.map((target) => halfSize(target.el));
-
+function fieldOf(to: FxPoint[], sizes: Size[]): Field {
     const left = Math.min(...to.map((p, i) => p.x - sizes[i].w));
 
     const right = Math.max(...to.map((p, i) => p.x + sizes[i].w));
@@ -236,11 +234,101 @@ export const holyword: FxAnimation = async ({ stage, from, to, targets }) => {
 
     const sky = Math.max(10, Math.min(...to.map((p) => p.y)) - 170);
 
-    const field: Field = { left, right, cx, cy, sky };
+    return { left, right, cx, cy, sky };
+}
+
+// The dark ones smoulder: black smoke and embers rising off them after the strike.
+function smoulder(
+    stage: Stage,
+    to: FxPoint[],
+    sizes: Size[],
+    t: number,
+    dt: number
+) {
+    to.forEach((p, i) => {
+        const { w, h } = sizes[i];
+
+        if (t > 1350 && chance(0.5, dt))
+            emit(
+                stage,
+                {
+                    x: p.x + rand(-w * 0.7, w * 0.7),
+                    y: p.y + rand(-h * 0.3, h * 0.6),
+                },
+                {
+                    tints: SMOKE,
+                    speed: [15, 40],
+                    angle: [-Math.PI * 0.6, -Math.PI * 0.4],
+                    life: [0.7, 1.2],
+                    scale: [0.4, 1.1],
+                    additive: false,
+                    alpha: 0.4,
+                    gravity: -30,
+                }
+            );
+
+        if (chance(0.6, dt))
+            emit(
+                stage,
+                {
+                    x: p.x + rand(-w * 0.8, w * 0.8),
+                    y: p.y + rand(-h * 0.5, h * 0.6),
+                },
+                {
+                    tints: EMBERS,
+                    speed: [20, 60],
+                    angle: [-Math.PI * 0.7, -Math.PI * 0.3],
+                    life: [0.5, 0.9],
+                    scale: [0.18, 0.04],
+                    gravity: -50,
+                }
+            );
+    });
+}
+
+function crash(
+    stage: Stage,
+    p: FxPoint,
+    { w, h }: Size,
+    el: HTMLElement | null
+) {
+    const feet = { x: p.x, y: p.y + h };
+
+    void flash(stage, p, '#fff6d8', 120, 400);
+    void ring(stage, feet, '#ffe39a', 600, w * 1.1, 4, 0.3);
+    burst(stage, p, GOLD, 28, {
+        speed: [80, 360],
+        gravity: 120,
+        scale: [0.55, 0.05],
+    });
+    void streakBurst(stage, feet, {
+        colors: GOLD,
+        count: 16,
+        angle: -Math.PI / 2,
+        cone: 1.2,
+        speed: [160, 340],
+        life: [0.25, 0.55],
+        gravity: 380,
+    });
+
+    void animateEl(stage, el, SHAKE, {
+        duration: 650,
+        easing: 'ease-out',
+    });
+}
+
+export const holyword: FxAnimation = async ({ stage, from, to, targets }) => {
+    if (!to.length) return;
+
+    const sizes = targets.map((target) => halfSize(target.el));
+
+    const field = fieldOf(to, sizes);
+
+    const { sky } = field;
 
     const sun = glow('#fff1b8');
 
-    const rays = stage.g.createLinearGradient(0, sky, 0, cy + 50);
+    const rays = stage.g.createLinearGradient(0, sky, 0, field.cy + 50);
 
     rays.addColorStop(0, 'rgba(255,241,184,0.4)');
     rays.addColorStop(1, 'rgba(255,241,184,0)');
@@ -268,48 +356,8 @@ export const holyword: FxAnimation = async ({ stage, from, to, targets }) => {
             g.globalAlpha = 1;
         },
         (t, dt) => {
-            // The dark ones smoulder: black smoke and embers rising off them after the strike.
-            if (t > CRASH_MS + 100 && t < 2300) {
-                to.forEach((p, i) => {
-                    const { w, h } = sizes[i];
-
-                    if (t > 1350 && chance(0.5, dt))
-                        emit(
-                            stage,
-                            {
-                                x: p.x + rand(-w * 0.7, w * 0.7),
-                                y: p.y + rand(-h * 0.3, h * 0.6),
-                            },
-                            {
-                                tints: SMOKE,
-                                speed: [15, 40],
-                                angle: [-Math.PI * 0.6, -Math.PI * 0.4],
-                                life: [0.7, 1.2],
-                                scale: [0.4, 1.1],
-                                additive: false,
-                                alpha: 0.4,
-                                gravity: -30,
-                            }
-                        );
-
-                    if (chance(0.6, dt))
-                        emit(
-                            stage,
-                            {
-                                x: p.x + rand(-w * 0.8, w * 0.8),
-                                y: p.y + rand(-h * 0.5, h * 0.6),
-                            },
-                            {
-                                tints: EMBERS,
-                                speed: [20, 60],
-                                angle: [-Math.PI * 0.7, -Math.PI * 0.3],
-                                life: [0.5, 0.9],
-                                scale: [0.18, 0.04],
-                                gravity: -50,
-                            }
-                        );
-                });
-            }
+            if (t > CRASH_MS + 100 && t < 2300)
+                smoulder(stage, to, sizes, t, dt);
         }
     );
 
@@ -317,29 +365,7 @@ export const holyword: FxAnimation = async ({ stage, from, to, targets }) => {
         const at = CRASH_MS + i * STAGGER_MS;
 
         schedule(stage, at, () => {
-            const feet = { x: p.x, y: p.y + sizes[i].h };
-
-            void flash(stage, p, '#fff6d8', 120, 400);
-            void ring(stage, feet, '#ffe39a', 600, sizes[i].w * 1.1, 4, 0.3);
-            burst(stage, p, GOLD, 28, {
-                speed: [80, 360],
-                gravity: 120,
-                scale: [0.55, 0.05],
-            });
-            void streakBurst(stage, feet, {
-                colors: GOLD,
-                count: 16,
-                angle: -Math.PI / 2,
-                cone: 1.2,
-                speed: [160, 340],
-                life: [0.25, 0.55],
-                gravity: 380,
-            });
-
-            void animateEl(stage, targets[i].el, SHAKE, {
-                duration: 650,
-                easing: 'ease-out',
-            });
+            crash(stage, p, sizes[i], targets[i].el);
         });
     });
 

@@ -18,7 +18,7 @@ import { holdFilter } from '@/components/fx/runtime/motion';
 import { emit } from '@/components/fx/runtime/primitives';
 import { perTarget } from '@/components/fx/runtime/recipes';
 import { cloudPath } from '@/components/fx/runtime/shapes';
-import { animateEl, timeline } from '@/components/fx/runtime/stage';
+import { animateEl, type Stage, timeline } from '@/components/fx/runtime/stage';
 import { glow, sprite, spritePx } from '@/components/fx/runtime/texture';
 import { ARCHETYPE_FX } from '@/lib/utils/battle/fx';
 import { clamp } from '@/lib/utils/common/clamp';
@@ -45,208 +45,293 @@ interface Drop extends FxPoint {
     len: number;
 }
 
+interface Drizzle {
+    stage: Stage;
+    target: FxPoint;
+    w: number;
+    h: number;
+    face: ReturnType<typeof faceOf>;
+    size: number;
+    cloud: FxPoint;
+    floor: number;
+    drops: Drop[];
+    ember: HTMLCanvasElement;
+    gloom: HTMLCanvasElement;
+    shade: CanvasGradient;
+    label: string;
+}
+
+function drizzleOf(
+    stage: Stage,
+    target: FxPoint,
+    el: HTMLElement | null,
+    label: string
+): Drizzle {
+    const { w, h } = halfSize(el);
+
+    const face = faceOf(el, target);
+
+    const size = clamp(w * 0.65, 40, 66);
+
+    const cloud = {
+        x: target.x + (face.x - target.x) * 0.35,
+        y: Math.max(size * 0.46, target.y - h - size * 0.2),
+    };
+
+    const floor = target.y + h;
+
+    const ember = glow('#ff9a3a');
+
+    const gloom = glow('#4a5668');
+
+    const shade = stage.g.createLinearGradient(0, -size * 0.3, 0, size * 0.25);
+
+    shade.addColorStop(0, '#8a92a0');
+    shade.addColorStop(0.55, '#4a525e');
+    shade.addColorStop(1, '#262c36');
+
+    return {
+        stage,
+        target,
+        w,
+        h,
+        face,
+        size,
+        cloud,
+        floor,
+        drops: [],
+        ember,
+        gloom,
+        shade,
+        label,
+    };
+}
+
+// Cold mist pooling round the foe's feet.
+function drawPool(
+    g: CanvasRenderingContext2D,
+    { target, w, h, floor }: Drizzle,
+    t: number
+) {
+    const pool = envelope(
+        clamp01((t - RAIN_MS) / (TOTAL_MS - RAIN_MS)),
+        0.3,
+        0.3
+    );
+
+    spritePx(
+        g,
+        glow('#6a7a90'),
+        target.x,
+        floor - 4,
+        w * 2.4,
+        h * 1.1,
+        pool * 0.45,
+        false
+    );
+}
+
+// The light in its eyes gutters out under the drizzle.
+function drawSpark(
+    g: CanvasRenderingContext2D,
+    { face, ember }: Drizzle,
+    t: number
+) {
+    const spark = 1 - clamp01((t - RAIN_MS - 200) / 900);
+
+    if (spark > 0)
+        sprite(
+            g,
+            ember,
+            face.x,
+            face.y - face.r * 0.15,
+            (face.r * 1.4) / 32,
+            undefined,
+            spark * 0.85 * clamp01(t / 200)
+        );
+}
+
+function drawRain(
+    g: CanvasRenderingContext2D,
+    { drops }: Drizzle,
+    fade: number
+) {
+    g.globalCompositeOperation = 'source-over';
+    g.lineCap = 'round';
+    g.strokeStyle = '#d8e4f4';
+    g.lineWidth = 1.4;
+
+    for (const d of drops) {
+        g.globalAlpha = 0.9 * fade;
+        g.beginPath();
+        g.moveTo(d.x + d.len * 0.18, d.y - d.len);
+        g.lineTo(d.x, d.y);
+        g.stroke();
+    }
+}
+
+function drawCloud(
+    g: CanvasRenderingContext2D,
+    { size, cloud, gloom, shade }: Drizzle,
+    t: number,
+    fade: number
+) {
+    const form = easeOutCubic(clamp01((t - 150) / (RAIN_MS - 150)));
+
+    if (form <= 0) return;
+
+    const bob = Math.sin(t / 380) * 2;
+
+    const cw = size * (0.55 + 0.45 * form);
+
+    sprite(
+        g,
+        gloom,
+        cloud.x,
+        cloud.y,
+        (cw * 1.9) / 64,
+        (cw * 1.1) / 64,
+        form * fade * 0.6,
+        false
+    );
+    g.save();
+    g.translate(cloud.x, cloud.y + bob);
+    g.globalAlpha = form * fade;
+    g.globalCompositeOperation = 'source-over';
+    cloudPath(g, 0, -1.5, cw);
+    g.fillStyle = '#a8b2c0';
+    g.fill();
+    cloudPath(g, 0, 0, cw);
+    g.fillStyle = shade;
+    g.fill();
+    g.restore();
+}
+
+function drawDrizzle(g: CanvasRenderingContext2D, s: Drizzle, t: number) {
+    const { target, h, face, label } = s;
+
+    const fade = 1 - clamp01((t - STOP_MS) / 450);
+
+    drawPool(g, s, t);
+
+    drawSpark(g, s, t);
+
+    drawRain(g, s, fade);
+
+    drawCloud(g, s, t, fade);
+
+    sinkingBadge(
+        g,
+        target.x + (target.x - face.x) * 0.75,
+        target.y - h - 10,
+        clamp01((t - 1100) / 1400),
+        label,
+        BADGE
+    );
+    g.globalAlpha = 1;
+}
+
+// Grey wisps drift in and gather into the little cloud.
+function gatherWisps({ stage, cloud }: Drizzle, dt: number) {
+    perTick(1, dt, () => {
+        const a = rand(0, Math.PI * 2);
+
+        const d = rand(50, 90);
+
+        emit(
+            stage,
+            {
+                x: cloud.x + Math.cos(a) * d,
+                y: cloud.y + Math.sin(a) * d * 0.5,
+            },
+            {
+                tints: WISPS,
+                speed: [70, 110],
+                angle: [a + Math.PI - 0.15, a + Math.PI + 0.15],
+                life: [0.45, 0.6],
+                scale: [0.6, 0.2],
+                additive: false,
+                alpha: 0.5,
+                drag: 1.5,
+            }
+        );
+    });
+}
+
+function stepRain(
+    { stage, h, size, cloud, floor, drops }: Drizzle,
+    t: number,
+    dt: number
+) {
+    if (t > RAIN_MS && t < STOP_MS) {
+        const width = size * 0.75;
+
+        for (let n = 0; n < 3; n++)
+            if (chance(0.8, dt))
+                drops.push({
+                    x: cloud.x + rand(-width / 2, width / 2),
+                    y: cloud.y + size * 0.15,
+                    vy: rand(260, 340),
+                    len: rand(8, 13),
+                });
+    }
+
+    for (const d of drops) {
+        d.y += d.vy * dt;
+        d.x -= d.vy * dt * 0.18;
+    }
+
+    for (const d of drops) {
+        if (d.y < floor - rand(0, h * 1.6)) continue;
+
+        d.vy = 0;
+
+        if (chance(0.3, dt))
+            emit(stage, d, {
+                tints: MIST,
+                speed: [10, 30],
+                angle: [-Math.PI * 0.9, -Math.PI * 0.1],
+                life: [0.2, 0.35],
+                scale: [0.12, 0.03],
+                gravity: 200,
+            });
+    }
+
+    prune(drops, (d) => d.vy > 0);
+}
+
+function tickDrizzle(s: Drizzle, t: number, dt: number) {
+    const { stage, target, w, floor } = s;
+
+    if (t < RAIN_MS - 100) gatherWisps(s, dt);
+
+    stepRain(s, t, dt);
+
+    if (t > RAIN_MS + 300 && t < STOP_MS && chance(0.35, dt))
+        emit(
+            stage,
+            { x: target.x + rand(-w, w), y: floor - rand(0, 8) },
+            {
+                tints: MIST,
+                speed: [4, 14],
+                angle: [-Math.PI * 0.6, -Math.PI * 0.4],
+                life: [1, 1.5],
+                scale: [0.5, 1.1],
+                additive: false,
+                alpha: 0.22,
+            }
+        );
+}
+
 export const raincloud: FxAnimation = ({ stage, targets, labels }) =>
     perTarget(stage, targets, 0, async ({ at: target, el }) => {
-        const { w, h } = halfSize(el);
-
-        const face = faceOf(el, target);
-
-        const size = clamp(w * 0.65, 40, 66);
-
-        const cloud = {
-            x: target.x + (face.x - target.x) * 0.35,
-            y: Math.max(size * 0.46, target.y - h - size * 0.2),
-        };
-
-        const floor = target.y + h;
-
-        const drops: Drop[] = [];
-
-        const ember = glow('#ff9a3a');
-
-        const gloom = glow('#4a5668');
-
-        const shade = stage.g.createLinearGradient(
-            0,
-            -size * 0.3,
-            0,
-            size * 0.25
-        );
-
-        shade.addColorStop(0, '#8a92a0');
-        shade.addColorStop(0.55, '#4a525e');
-        shade.addColorStop(1, '#262c36');
+        const s = drizzleOf(stage, target, el, labels.raincloud);
 
         const run = timeline(
             stage,
             TOTAL_MS,
-            (g, t) => {
-                const form = easeOutCubic(clamp01((t - 150) / (RAIN_MS - 150)));
-
-                const fade = 1 - clamp01((t - STOP_MS) / 450);
-
-                const bob = Math.sin(t / 380) * 2;
-
-                // Cold mist pooling round the foe's feet.
-                const pool = envelope(
-                    clamp01((t - RAIN_MS) / (TOTAL_MS - RAIN_MS)),
-                    0.3,
-                    0.3
-                );
-
-                spritePx(
-                    g,
-                    glow('#6a7a90'),
-                    target.x,
-                    floor - 4,
-                    w * 2.4,
-                    h * 1.1,
-                    pool * 0.45,
-                    false
-                );
-
-                // The light in its eyes gutters out under the drizzle.
-                const spark = 1 - clamp01((t - RAIN_MS - 200) / 900);
-
-                if (spark > 0)
-                    sprite(
-                        g,
-                        ember,
-                        face.x,
-                        face.y - face.r * 0.15,
-                        (face.r * 1.4) / 32,
-                        undefined,
-                        spark * 0.85 * clamp01(t / 200)
-                    );
-
-                g.globalCompositeOperation = 'source-over';
-                g.lineCap = 'round';
-                g.strokeStyle = '#d8e4f4';
-                g.lineWidth = 1.4;
-
-                for (const d of drops) {
-                    g.globalAlpha = 0.9 * fade;
-                    g.beginPath();
-                    g.moveTo(d.x + d.len * 0.18, d.y - d.len);
-                    g.lineTo(d.x, d.y);
-                    g.stroke();
-                }
-
-                if (form > 0) {
-                    const cw = size * (0.55 + 0.45 * form);
-
-                    sprite(
-                        g,
-                        gloom,
-                        cloud.x,
-                        cloud.y,
-                        (cw * 1.9) / 64,
-                        (cw * 1.1) / 64,
-                        form * fade * 0.6,
-                        false
-                    );
-                    g.save();
-                    g.translate(cloud.x, cloud.y + bob);
-                    g.globalAlpha = form * fade;
-                    g.globalCompositeOperation = 'source-over';
-                    cloudPath(g, 0, -1.5, cw);
-                    g.fillStyle = '#a8b2c0';
-                    g.fill();
-                    cloudPath(g, 0, 0, cw);
-                    g.fillStyle = shade;
-                    g.fill();
-                    g.restore();
-                }
-
-                sinkingBadge(
-                    g,
-                    target.x + (target.x - face.x) * 0.75,
-                    target.y - h - 10,
-                    clamp01((t - 1100) / 1400),
-                    labels.raincloud,
-                    BADGE
-                );
-                g.globalAlpha = 1;
-            },
-            (t, dt) => {
-                // Grey wisps drift in and gather into the little cloud.
-                if (t < RAIN_MS - 100) {
-                    perTick(1, dt, () => {
-                        const a = rand(0, Math.PI * 2);
-
-                        const d = rand(50, 90);
-
-                        emit(
-                            stage,
-                            {
-                                x: cloud.x + Math.cos(a) * d,
-                                y: cloud.y + Math.sin(a) * d * 0.5,
-                            },
-                            {
-                                tints: WISPS,
-                                speed: [70, 110],
-                                angle: [a + Math.PI - 0.15, a + Math.PI + 0.15],
-                                life: [0.45, 0.6],
-                                scale: [0.6, 0.2],
-                                additive: false,
-                                alpha: 0.5,
-                                drag: 1.5,
-                            }
-                        );
-                    });
-                }
-
-                if (t > RAIN_MS && t < STOP_MS) {
-                    const width = size * 0.75;
-
-                    for (let n = 0; n < 3; n++)
-                        if (chance(0.8, dt))
-                            drops.push({
-                                x: cloud.x + rand(-width / 2, width / 2),
-                                y: cloud.y + size * 0.15,
-                                vy: rand(260, 340),
-                                len: rand(8, 13),
-                            });
-                }
-
-                for (const d of drops) {
-                    d.y += d.vy * dt;
-                    d.x -= d.vy * dt * 0.18;
-                }
-
-                for (const d of drops) {
-                    if (d.y < floor - rand(0, h * 1.6)) continue;
-
-                    d.vy = 0;
-
-                    if (chance(0.3, dt))
-                        emit(stage, d, {
-                            tints: MIST,
-                            speed: [10, 30],
-                            angle: [-Math.PI * 0.9, -Math.PI * 0.1],
-                            life: [0.2, 0.35],
-                            scale: [0.12, 0.03],
-                            gravity: 200,
-                        });
-                }
-
-                prune(drops, (d) => d.vy > 0);
-
-                if (t > RAIN_MS + 300 && t < STOP_MS && chance(0.35, dt))
-                    emit(
-                        stage,
-                        { x: target.x + rand(-w, w), y: floor - rand(0, 8) },
-                        {
-                            tints: MIST,
-                            speed: [4, 14],
-                            angle: [-Math.PI * 0.6, -Math.PI * 0.4],
-                            life: [1, 1.5],
-                            scale: [0.5, 1.1],
-                            additive: false,
-                            alpha: 0.22,
-                        }
-                    );
-            }
+            (g, t) => drawDrizzle(g, s, t),
+            (t, dt) => tickDrizzle(s, t, dt)
         );
 
         const gloomOver = animateEl(

@@ -12,7 +12,7 @@ import {
 import { holdFilter, motionPath } from '@/components/fx/runtime/motion';
 import { emit } from '@/components/fx/runtime/primitives';
 import { perTarget } from '@/components/fx/runtime/recipes';
-import { animateEl, timeline } from '@/components/fx/runtime/stage';
+import { animateEl, type Stage, timeline } from '@/components/fx/runtime/stage';
 import { glow, sprite, spritePx } from '@/components/fx/runtime/texture';
 import { ARCHETYPE_FX } from '@/lib/utils/battle/fx';
 
@@ -212,6 +212,67 @@ function laughter(g: CanvasRenderingContext2D, laughs: Laugh[], t: number) {
     g.globalAlpha = 1;
 }
 
+function laugh({ eyes, fr }: Head, laughs: Laugh[], t: number) {
+    const a = rand(-Math.PI, 0);
+
+    laughs.push({
+        x: eyes.x + Math.cos(a) * fr * rand(1.4, 2),
+        y: eyes.y + Math.sin(a) * fr * rand(0.8, 1.3),
+        born: t,
+        size: rand(4, 6),
+    });
+}
+
+function emitHaze(stage: Stage, { eyes, fr }: Head) {
+    emit(
+        stage,
+        {
+            x: eyes.x + rand(-fr * 1.4, fr * 1.4),
+            y: eyes.y + rand(-fr * 0.5, fr * 0.5),
+        },
+        {
+            tints: HAZE,
+            speed: [5, 18],
+            life: [0.7, 1.1],
+            scale: [0.4, 0.9],
+            additive: false,
+            alpha: 0.5,
+            gravity: -10,
+        }
+    );
+}
+
+// Blind, it flails at nothing.
+function flail(stage: Stage, el: HTMLElement | null) {
+    const path = motionPath([
+        { at: 0, x: 0, y: 0 },
+        { at: 200, x: -3, y: -1, rot: -1.5 },
+        { at: 380, x: 3, y: 0, rot: 1.5 },
+        { at: 520, x: -2, y: 1, rot: -1 },
+        { at: 820, x: 0, y: 0 },
+        { at: 1000, x: 3, y: -1, rot: 1.5 },
+        { at: 1150, x: -2, y: 0, rot: -1 },
+        { at: 1350, x: 0, y: 0 },
+    ]);
+
+    return Promise.all([
+        animateEl(stage, el, path.keyframes, {
+            duration: path.duration,
+            delay: ARRIVE_MS + WRAP_MS,
+            easing: 'ease-in-out',
+        }),
+        animateEl(
+            stage,
+            el,
+            holdFilter('brightness(.55) contrast(1.1)', 0.15, 0.8),
+            {
+                duration: TOTAL_MS - ARRIVE_MS - WRAP_MS,
+                delay: ARRIVE_MS + WRAP_MS,
+            }
+        ),
+    ]);
+}
+
 export const blindfold: FxAnimation = ({ stage, from, targets }) =>
     perTarget(stage, targets, 0, async ({ at: target, el }) => {
         const face = faceOf(el, target);
@@ -272,65 +333,16 @@ export const blindfold: FxAnimation = ({ stage, from, targets }) =>
                 }
 
                 if (t > next && t < LIFT_MS - 200) {
-                    const a = rand(-Math.PI, 0);
-
-                    laughs.push({
-                        x: eyes.x + Math.cos(a) * fr * rand(1.4, 2),
-                        y: eyes.y + Math.sin(a) * fr * rand(0.8, 1.3),
-                        born: t,
-                        size: rand(4, 6),
-                    });
+                    laugh(head, laughs, t);
                     next = t + 260;
                 }
 
                 if (t > ARRIVE_MS && t < LIFT_MS && chance(0.4, dt))
-                    emit(
-                        stage,
-                        {
-                            x: eyes.x + rand(-fr * 1.4, fr * 1.4),
-                            y: eyes.y + rand(-fr * 0.5, fr * 0.5),
-                        },
-                        {
-                            tints: HAZE,
-                            speed: [5, 18],
-                            life: [0.7, 1.1],
-                            scale: [0.4, 0.9],
-                            additive: false,
-                            alpha: 0.5,
-                            gravity: -10,
-                        }
-                    );
+                    emitHaze(stage, head);
             }
         );
 
-        // Blind, it flails at nothing.
-        const flail = motionPath([
-            { at: 0, x: 0, y: 0 },
-            { at: 200, x: -3, y: -1, rot: -1.5 },
-            { at: 380, x: 3, y: 0, rot: 1.5 },
-            { at: 520, x: -2, y: 1, rot: -1 },
-            { at: 820, x: 0, y: 0 },
-            { at: 1000, x: 3, y: -1, rot: 1.5 },
-            { at: 1150, x: -2, y: 0, rot: -1 },
-            { at: 1350, x: 0, y: 0 },
-        ]);
-
-        const darkened = Promise.all([
-            animateEl(stage, el, flail.keyframes, {
-                duration: flail.duration,
-                delay: ARRIVE_MS + WRAP_MS,
-                easing: 'ease-in-out',
-            }),
-            animateEl(
-                stage,
-                el,
-                holdFilter('brightness(.55) contrast(1.1)', 0.15, 0.8),
-                {
-                    duration: TOTAL_MS - ARRIVE_MS - WRAP_MS,
-                    delay: ARRIVE_MS + WRAP_MS,
-                }
-            ),
-        ]);
+        const darkened = flail(stage, el);
 
         let next = ARRIVE_MS + WRAP_MS;
 

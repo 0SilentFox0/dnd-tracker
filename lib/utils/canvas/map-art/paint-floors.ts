@@ -25,6 +25,7 @@ import {
 import { floorRegionSeeds } from '@/lib/utils/battle/map-art/regions';
 import { CHUNK_SIDE, chunkKey } from '@/lib/utils/battle/map-storage/chunk-key';
 import { seedHash } from '@/lib/utils/battle/tiles/variant';
+import { smoothUnit } from '@/lib/utils/common/easing';
 import type { GridKind, GridPoint } from '@/types/battle-grid';
 
 const STRIP = 0.4;
@@ -186,16 +187,14 @@ function lattice(seed: string, ix: number, iy: number): number {
     return (seedHash(`${seed}:${ix}:${iy}`) % 1000) / 1000;
 }
 
-const smooth = (t: number): number => t * t * (3 - 2 * t);
-
 export function edgeNoise(seed: string, x: number, y: number): number {
     const ix = Math.floor(x);
 
     const iy = Math.floor(y);
 
-    const fx = smooth(x - ix);
+    const fx = smoothUnit(x - ix);
 
-    const fy = smooth(y - iy);
+    const fy = smoothUnit(y - iy);
 
     const top =
         lattice(seed, ix, iy) * (1 - fx) + lattice(seed, ix + 1, iy) * fx;

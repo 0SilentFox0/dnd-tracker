@@ -1,6 +1,6 @@
 import type { AtlasTone } from '@/lib/constants/terrain/atlas';
-import { createTexture, type Program } from '@/lib/utils/canvas/terrain/gl';
-import { createToneProgram } from '@/lib/utils/canvas/terrain/tone-program';
+import { bindUnit, createTexture, type Program } from '@/lib/utils/canvas/terrain/gl';
+import { createToneSet, type ToneSet } from '@/lib/utils/canvas/terrain/tone-program';
 import type { BlurTargets } from '@/lib/utils/canvas/terrain/world/blur-pass';
 import { HEIGHT_FS, RELIEF_VS, SHADE_FS } from '@/lib/utils/canvas/terrain/world/relief-glsl';
 import { clamp } from '@/lib/utils/common/clamp';
@@ -42,20 +42,27 @@ export interface ReliefPass {
     dispose(): void;
 }
 
+function decodeHeights(px: Uint8Array, { w, h }: { w: number; h: number }): ReliefField {
+    const data = new Float32Array(w * h);
+
+    let max = 0;
+
+    for (let i = 0; i < data.length; i++) {
+        const v = unpackHeight(px[i * 4], px[i * 4 + 1]);
+
+        data[i] = v;
+
+        if (v > max) max = v;
+    }
+
+    return { w, h, data, max };
+}
+
 export function createReliefPass(gl: WebGL2RenderingContext, triVao: WebGLVertexArrayObject): ReliefPass | null {
-    const heightTones = createToneProgram(gl, RELIEF_VS, HEIGHT_FS);
-
-    const shadeTones = createToneProgram(gl, RELIEF_VS, SHADE_FS);
-
-    let heightProg: Program;
-
-    let shadeProg: Program;
-
-    let tone: AtlasTone = 'inkarnate';
+    let programs: ToneSet<'height' | 'shade'>;
 
     try {
-        heightProg = heightTones.get(tone);
-        shadeProg = shadeTones.get(tone);
+        programs = createToneSet(gl, 'relief', RELIEF_VS, { height: HEIGHT_FS, shade: SHADE_FS });
     } catch {
         return null;
     }
@@ -80,8 +87,7 @@ export function createReliefPass(gl: WebGL2RenderingContext, triVao: WebGLVertex
     }
 
     function bindTex(unit: number, name: string, prog: Program, tex: WebGLTexture): void {
-        gl.activeTexture(gl.TEXTURE0 + unit);
-        gl.bindTexture(gl.TEXTURE_2D, tex);
+        bindUnit(gl, unit, tex);
         gl.uniform1i(prog.uniform(name), unit);
     }
 
@@ -107,6 +113,8 @@ export function createReliefPass(gl: WebGL2RenderingContext, triVao: WebGLVertex
         const prevView = gl.getParameter(gl.VIEWPORT) as Int32Array;
 
         const blendOn = gl.isEnabled(gl.BLEND);
+
+        const { height: heightProg, shade: shadeProg } = programs.current;
 
         gl.disable(gl.BLEND);
         gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
@@ -144,19 +152,7 @@ export function createReliefPass(gl: WebGL2RenderingContext, triVao: WebGLVertex
         gl.readPixels(0, 0, size.w, size.h, gl.RGBA, gl.UNSIGNED_BYTE, px);
         gl.bindFramebuffer(gl.FRAMEBUFFER, prevFbo);
 
-        const data = new Float32Array(size.w * size.h);
-
-        let max = 0;
-
-        for (let i = 0; i < data.length; i++) {
-            const v = unpackHeight(px[i * 4], px[i * 4 + 1]);
-
-            data[i] = v;
-
-            if (v > max) max = v;
-        }
-
-        cached = { w: size.w, h: size.h, data, max };
+        cached = decodeHeights(px, size);
 
         return cached;
     }
@@ -165,26 +161,11 @@ export function createReliefPass(gl: WebGL2RenderingContext, triVao: WebGLVertex
         gl.deleteTexture(height);
         gl.deleteTexture(shade);
         gl.deleteFramebuffer(fbo);
-        heightTones.dispose();
-        shadeTones.dispose();
+        programs.dispose();
     }
 
     function setTone(next: AtlasTone): void {
-        if (next === tone) return;
-
-        try {
-            const h = heightTones.get(next);
-
-            shadeProg = shadeTones.get(next);
-            heightProg = h;
-        } catch (e) {
-            console.error('terrain: relief tone program failed, keeping the previous one', e);
-
-            return;
-        }
-
-        tone = next;
-        cached = null;
+        if (programs.setTone(next)) cached = null;
     }
 
     return { run, height, shade, readHeight, setTone, dispose };

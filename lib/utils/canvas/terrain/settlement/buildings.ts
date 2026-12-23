@@ -4,131 +4,129 @@ import { rectCorners } from '@/lib/utils/terrain/settlement/geometry';
 import { partsOf } from '@/lib/utils/terrain/settlement/parts';
 import type { SBuilding } from '@/types/terrain';
 
-export function drawDome(p: PaintCtx, b: SBuilding): void {
-    const { c, st, S } = p;
+function disc(c: CanvasRenderingContext2D, x: number, y: number, r: number): void {
+    c.beginPath();
+    c.arc(x, y, r, 0, TAU);
+}
 
-    const x = b.x;
+function ribs(c: CanvasRenderingContext2D, x: number, y: number, r: number): void {
+    for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * TAU;
 
-    const y = b.y;
-
-    const r = b.r ?? 17;
-
-    const disc = (cx: number, cy: number, rad: number) => {
         c.beginPath();
-        c.arc(cx, cy, rad, 0, TAU);
-    };
+        c.moveTo(x + Math.cos(a) * r * 0.12, y + Math.sin(a) * r * 0.12);
+        c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+        c.stroke();
+    }
+}
 
+function leadDome(p: PaintCtx, { x, y }: SBuilding, r: number): void {
+    const { c } = p;
+
+    c.fillStyle = '#8f8878';
+    disc(c, x, y, r + 2);
+    c.fill();
+    c.strokeStyle = '#2d261c';
+    c.lineWidth = 1.2;
+    c.stroke();
+
+    for (let i = 0; i < 4; i++) {
+        const a = (i * Math.PI) / 2 + Math.PI / 4;
+
+        c.fillStyle = '#a49d8c';
+        disc(c, x + Math.cos(a) * (r + 1), y + Math.sin(a) * (r + 1), 4.2);
+        c.fill();
+        c.stroke();
+        drawCone(p, x + Math.cos(a) * (r + 1), y + Math.sin(a) * (r + 1), 3.4, 'slate');
+    }
+
+    disc(c, x, y, r - 1);
     c.save();
+    c.clip();
 
-    if (st === 'c') {
-        c.fillStyle = '#8f8878';
-        disc(x, y, r + 2);
-        c.fill();
-        c.strokeStyle = '#2d261c';
-        c.lineWidth = 1.2;
-        c.stroke();
+    const pat = p.tex.pat.lead;
 
-        for (let i = 0; i < 4; i++) {
-            const a = (i * Math.PI) / 2 + Math.PI / 4;
-
-            c.fillStyle = '#a49d8c';
-            disc(x + Math.cos(a) * (r + 1), y + Math.sin(a) * (r + 1), 4.2);
-            c.fill();
-            c.stroke();
-            drawCone(p, x + Math.cos(a) * (r + 1), y + Math.sin(a) * (r + 1), 3.4, 'slate');
-        }
-
-        disc(x, y, r - 1);
-        c.save();
-        c.clip();
-
-        const pat = p.tex.pat.lead;
-
-        if (pat) {
-            pat.setTransform(patMatrix(x, y, 0, 0.12));
-            c.fillStyle = pat;
-        } else {
-            c.fillStyle = '#5d8a86';
-        }
-
-        c.fillRect(x - r, y - r, 2 * r, 2 * r);
-
-        const g = c.createRadialGradient(x - r * 0.4, y - r * 0.45, 1, x, y, r * 1.05);
-
-        g.addColorStop(0, 'rgba(255,250,220,.55)');
-        g.addColorStop(0.45, 'rgba(255,255,255,0)');
-        g.addColorStop(1, 'rgba(10,20,30,.55)');
-        c.fillStyle = g;
-        c.fillRect(x - r, y - r, 2 * r, 2 * r);
-        c.strokeStyle = 'rgba(10,30,30,.45)';
-        c.lineWidth = 0.8;
-
-        for (let i = 0; i < 12; i++) {
-            const a = (i / 12) * TAU;
-
-            c.beginPath();
-            c.moveTo(x + Math.cos(a) * r * 0.12, y + Math.sin(a) * r * 0.12);
-            c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
-            c.stroke();
-        }
-
-        c.restore();
-        disc(x, y, r - 1);
-        c.strokeStyle = '#1a1410';
-        c.lineWidth = 1.3;
-        c.stroke();
-        c.fillStyle = '#d9c27a';
-        disc(x, y, 2.4);
-        c.fill();
-        c.strokeStyle = '#4a3a14';
-        c.lineWidth = 0.8;
-        c.stroke();
+    if (pat) {
+        pat.setTransform(patMatrix(x, y, 0, 0.12));
+        c.fillStyle = pat;
     } else {
-        c.fillStyle = '#f0e4c6';
-        c.strokeStyle = S.ink;
-        c.lineWidth = 1.6;
-        disc(x, y, r + 2);
-        c.fill();
-        c.stroke();
+        c.fillStyle = '#5d8a86';
+    }
 
-        for (let i = 0; i < 4; i++) {
-            const a = (i * Math.PI) / 2 + Math.PI / 4;
+    c.fillRect(x - r, y - r, 2 * r, 2 * r);
 
-            disc(x + Math.cos(a) * (r + 1), y + Math.sin(a) * (r + 1), 3.6);
-            c.fill();
-            c.stroke();
-        }
+    const g = c.createRadialGradient(x - r * 0.4, y - r * 0.45, 1, x, y, r * 1.05);
 
-        disc(x, y, r - 1);
-        c.fillStyle = '#f6edd2';
-        c.fill();
-        c.stroke();
-        c.save();
-        disc(x, y, r - 1);
-        c.clip();
-        c.fillStyle = 'rgba(69,48,26,.2)';
-        disc(x + r * 0.55, y + r * 0.55, r * 1.1);
-        c.fill();
-        c.strokeStyle = S.ink;
-        c.lineWidth = 0.8;
+    g.addColorStop(0, 'rgba(255,250,220,.55)');
+    g.addColorStop(0.45, 'rgba(255,255,255,0)');
+    g.addColorStop(1, 'rgba(10,20,30,.55)');
+    c.fillStyle = g;
+    c.fillRect(x - r, y - r, 2 * r, 2 * r);
+    c.strokeStyle = 'rgba(10,30,30,.45)';
+    c.lineWidth = 0.8;
 
-        for (let i = 0; i < 12; i++) {
-            const a = (i / 12) * TAU;
+    ribs(c, x, y, r);
 
-            c.beginPath();
-            c.moveTo(x + Math.cos(a) * r * 0.12, y + Math.sin(a) * r * 0.12);
-            c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
-            c.stroke();
-        }
+    c.restore();
+    disc(c, x, y, r - 1);
+    c.strokeStyle = '#1a1410';
+    c.lineWidth = 1.3;
+    c.stroke();
+    c.fillStyle = '#d9c27a';
+    disc(c, x, y, 2.4);
+    c.fill();
+    c.strokeStyle = '#4a3a14';
+    c.lineWidth = 0.8;
+    c.stroke();
+}
 
-        c.restore();
-        disc(x, y, 2.2);
-        c.fillStyle = '#f0e4c6';
+function inkDome({ c, S }: PaintCtx, { x, y }: SBuilding, r: number): void {
+    c.fillStyle = '#f0e4c6';
+    c.strokeStyle = S.ink;
+    c.lineWidth = 1.6;
+    disc(c, x, y, r + 2);
+    c.fill();
+    c.stroke();
+
+    for (let i = 0; i < 4; i++) {
+        const a = (i * Math.PI) / 2 + Math.PI / 4;
+
+        disc(c, x + Math.cos(a) * (r + 1), y + Math.sin(a) * (r + 1), 3.6);
         c.fill();
         c.stroke();
     }
 
+    disc(c, x, y, r - 1);
+    c.fillStyle = '#f6edd2';
+    c.fill();
+    c.stroke();
+    c.save();
+    disc(c, x, y, r - 1);
+    c.clip();
+    c.fillStyle = 'rgba(69,48,26,.2)';
+    disc(c, x + r * 0.55, y + r * 0.55, r * 1.1);
+    c.fill();
+    c.strokeStyle = S.ink;
+    c.lineWidth = 0.8;
+
+    ribs(c, x, y, r);
+
     c.restore();
+    disc(c, x, y, 2.2);
+    c.fillStyle = '#f0e4c6';
+    c.fill();
+    c.stroke();
+}
+
+export function drawDome(p: PaintCtx, b: SBuilding): void {
+    const r = b.r ?? 17;
+
+    p.c.save();
+
+    if (p.st === 'c') leadDome(p, b, r);
+    else inkDome(p, b, r);
+
+    p.c.restore();
 }
 
 export function drawButt(p: PaintCtx, b: { x: number; y: number; w: number; h: number; a: number }): void {

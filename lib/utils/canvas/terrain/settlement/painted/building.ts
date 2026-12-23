@@ -1,7 +1,8 @@
 import { drawTopFace,drawWallFaces } from '@/lib/utils/canvas/terrain/settlement/painted/box';
 import { facadeFor,type FacadeKind } from '@/lib/utils/canvas/terrain/settlement/painted/facade';
 import { drawConeOblique } from '@/lib/utils/canvas/terrain/settlement/painted/fortif';
-import { drawApse, drawRoofPart, type RoofLift } from '@/lib/utils/canvas/terrain/settlement/roofs';
+import type { RoofLift } from '@/lib/utils/canvas/terrain/settlement/roof-planes';
+import { drawApse, drawRoofPart } from '@/lib/utils/canvas/terrain/settlement/roofs';
 import { hash2, type PaintCtx, TAU } from '@/lib/utils/canvas/terrain/settlement/style';
 import { rectCorners } from '@/lib/utils/terrain/settlement/geometry';
 import { liftSu, roofRiseSu } from '@/lib/utils/terrain/settlement/oblique';

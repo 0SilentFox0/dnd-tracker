@@ -1,10 +1,10 @@
 import type { FrameAnimation } from './types';
 
-import { bloodFlash } from '@/components/fx/frames/kit';
+import { bloodFlash, type FrameBox } from '@/components/fx/frames/kit';
 import { clamp01, fadeOut, pulse } from '@/components/fx/runtime/easing';
-import { rand } from '@/components/fx/runtime/geometry';
+import { type FxPoint, rand } from '@/components/fx/runtime/geometry';
 import { emit, ring } from '@/components/fx/runtime/primitives';
-import { show, tween } from '@/components/fx/runtime/stage';
+import { show, type Stage, tween } from '@/components/fx/runtime/stage';
 import { clamp } from '@/lib/utils/common/clamp';
 
 const SPLINTERS = ['#c89a5a', '#8a5a2b', '#e8d2a8'];
@@ -112,7 +112,21 @@ function drawArrow(g: CanvasRenderingContext2D, p: ArrowPose) {
     g.restore();
 }
 
-export const physicalRangedFrame: FrameAnimation = async (s, box) => {
+const UX = Math.cos(ANGLE);
+
+const UY = Math.sin(ANGLE);
+
+interface Shot {
+    tip: FxPoint;
+    len: number;
+    scale: number;
+    /** The drawn length of the arrow. */
+    reach: number;
+    cracks: (readonly [angle: number, r: number])[];
+    hole: CanvasGradient;
+}
+
+function shotAt(g: CanvasRenderingContext2D, box: FrameBox): Shot {
     const tip = { x: box.x + box.w * 0.3, y: box.y + box.h * 0.55 };
 
     const scale = clamp(box.h / 55, 0.9, 1.4);
@@ -121,113 +135,106 @@ export const physicalRangedFrame: FrameAnimation = async (s, box) => {
 
     const reach = len * scale;
 
-    const ux = Math.cos(ANGLE);
-
-    const uy = Math.sin(ANGLE);
-
-    const travel = tip.x - box.x + reach + 40;
-
     const cracks = Array.from(
         { length: 5 },
         (_, i) =>
             [(i / 5) * Math.PI * 2 + rand(-0.3, 0.3), rand(7, 12)] as const
     );
 
-    const hole = s.g.createRadialGradient(tip.x, tip.y, 0, tip.x, tip.y, 9);
+    const hole = g.createRadialGradient(tip.x, tip.y, 0, tip.x, tip.y, 9);
 
     hole.addColorStop(0, 'rgba(0,0,0,0.75)');
     hole.addColorStop(0.5, 'rgba(40,10,5,0.45)');
     hole.addColorStop(1, 'rgba(0,0,0,0)');
 
-    let flight = 0;
+    return { tip, len, scale, reach, cracks, hole };
+}
 
-    let k = -1;
+function drawFlight(
+    g: CanvasRenderingContext2D,
+    { tip, len, scale, reach }: Shot,
+    back: number
+) {
+    const x = tip.x - UX * back;
 
-    const hide = show(s, (g) => {
-        if (k < 0) {
-            const back = (1 - flight) * travel;
+    const y = tip.y - UY * back;
 
-            const x = tip.x - ux * back;
+    g.save();
+    g.globalCompositeOperation = 'lighter';
 
-            const y = tip.y - uy * back;
+    const trail = g.createLinearGradient(
+        x - UX * reach * 2.2,
+        y - UY * reach * 2.2,
+        x - UX * reach,
+        y - UY * reach
+    );
 
-            g.save();
-            g.globalCompositeOperation = 'lighter';
+    trail.addColorStop(0, 'rgba(255,240,210,0)');
+    trail.addColorStop(1, 'rgba(255,240,210,0.6)');
+    g.strokeStyle = trail;
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(x - UX * reach * 2.2, y - UY * reach * 2.2);
+    g.lineTo(x - UX * reach, y - UY * reach);
+    g.stroke();
+    g.restore();
+    drawArrow(g, { tipX: x, tipY: y, len, bend: 0, alpha: 1, scale });
+}
 
-            const trail = g.createLinearGradient(
-                x - ux * reach * 2.2,
-                y - uy * reach * 2.2,
-                x - ux * reach,
-                y - uy * reach
-            );
+function drawStuck(
+    g: CanvasRenderingContext2D,
+    box: FrameBox,
+    { tip, len, scale, cracks, hole }: Shot,
+    k: number
+) {
+    g.save();
+    bloodFlash(g, box, pulse(k, 0.04, 0.3), {
+        fill: 0.3,
+        blur: 12,
+        stroke: 0.85,
+    });
+    g.restore();
 
-            trail.addColorStop(0, 'rgba(255,240,210,0)');
-            trail.addColorStop(1, 'rgba(255,240,210,0.6)');
-            g.strokeStyle = trail;
-            g.lineWidth = 2;
-            g.beginPath();
-            g.moveTo(x - ux * reach * 2.2, y - uy * reach * 2.2);
-            g.lineTo(x - ux * reach, y - uy * reach);
-            g.stroke();
-            g.restore();
-            drawArrow(g, { tipX: x, tipY: y, len, bend: 0, alpha: 1, scale });
+    const fade = fadeOut(k, FADE_FROM);
 
-            return;
-        }
+    const alpha = g.globalAlpha;
 
-        g.save();
-        bloodFlash(g, box, pulse(k, 0.04, 0.3), {
-            fill: 0.3,
-            blur: 12,
-            stroke: 0.85,
-        });
-        g.restore();
+    g.globalAlpha = alpha * fade;
+    g.fillStyle = hole;
+    g.beginPath();
+    g.ellipse(tip.x, tip.y, 9, 6, ANGLE, 0, Math.PI * 2);
+    g.fill();
+    g.globalAlpha = alpha;
+    g.strokeStyle = `rgba(12,6,3,${0.8 * fade})`;
+    g.lineWidth = 1.2;
+    g.lineCap = 'round';
 
-        const fade = fadeOut(k, FADE_FROM);
-
-        const alpha = g.globalAlpha;
-
-        g.globalAlpha = alpha * fade;
-        g.fillStyle = hole;
+    for (const [a, r] of cracks) {
         g.beginPath();
-        g.ellipse(tip.x, tip.y, 9, 6, ANGLE, 0, Math.PI * 2);
-        g.fill();
-        g.globalAlpha = alpha;
-        g.strokeStyle = `rgba(12,6,3,${0.8 * fade})`;
-        g.lineWidth = 1.2;
-        g.lineCap = 'round';
+        g.moveTo(tip.x + Math.cos(a) * 3, tip.y + Math.sin(a) * 3);
+        g.lineTo(
+            tip.x + Math.cos(a + 0.25) * r * 0.55,
+            tip.y + Math.sin(a + 0.25) * r * 0.55
+        );
+        g.lineTo(tip.x + Math.cos(a) * r, tip.y + Math.sin(a) * r);
+        g.stroke();
+    }
 
-        for (const [a, r] of cracks) {
-            g.beginPath();
-            g.moveTo(tip.x + Math.cos(a) * 3, tip.y + Math.sin(a) * 3);
-            g.lineTo(
-                tip.x + Math.cos(a + 0.25) * r * 0.55,
-                tip.y + Math.sin(a + 0.25) * r * 0.55
-            );
-            g.lineTo(tip.x + Math.cos(a) * r, tip.y + Math.sin(a) * r);
-            g.stroke();
-        }
+    const q = clamp01(k / QUIVER);
 
-        const q = clamp01(k / QUIVER);
+    const bend = q < 1 ? Math.sin(q * Math.PI * 6) * 10 * (1 - q) : 0;
 
-        const bend = q < 1 ? Math.sin(q * Math.PI * 6) * 10 * (1 - q) : 0;
-
-        drawArrow(g, {
-            tipX: tip.x,
-            tipY: tip.y,
-            len,
-            bend,
-            alpha: fade,
-            scale,
-        });
+    drawArrow(g, {
+        tipX: tip.x,
+        tipY: tip.y,
+        len,
+        bend,
+        alpha: fade,
+        scale,
     });
+}
 
-    await tween(s, FLIGHT_MS, (v) => {
-        flight = v ** 0.8;
-    });
-    k = 0;
-    void ring(s, tip, '#ffe2b0', 320, 12, 2);
-
+function splinter(s: Stage, tip: FxPoint) {
     for (let i = 0; i < 14; i++)
         emit(s, tip, {
             tints: SPLINTERS,
@@ -251,6 +258,36 @@ export const physicalRangedFrame: FrameAnimation = async (s, box) => {
             additive: false,
             alpha: 0.5,
         });
+}
+
+export const physicalRangedFrame: FrameAnimation = async (s, box) => {
+    const shot = shotAt(s.g, box);
+
+    const { tip } = shot;
+
+    const travel = tip.x - box.x + shot.reach + 40;
+
+    let flight = 0;
+
+    let k = -1;
+
+    const hide = show(s, (g) => {
+        if (k < 0) {
+            drawFlight(g, shot, (1 - flight) * travel);
+
+            return;
+        }
+
+        drawStuck(g, box, shot, k);
+    });
+
+    await tween(s, FLIGHT_MS, (v) => {
+        flight = v ** 0.8;
+    });
+    k = 0;
+    void ring(s, tip, '#ffe2b0', 320, 12, 2);
+
+    splinter(s, tip);
 
     await tween(s, STUCK_MS, (v) => {
         k = v;

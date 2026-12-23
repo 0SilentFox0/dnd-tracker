@@ -10,12 +10,13 @@ import {
 } from '@/components/fx/runtime/geometry';
 import { glowPulse } from '@/components/fx/runtime/motion';
 import { emit } from '@/components/fx/runtime/primitives';
+import { healMotes } from '@/components/fx/runtime/recipes';
 import {
     animateEl,
     schedule,
+    type Stage,
     timeline,
 } from '@/components/fx/runtime/stage';
-import { HEAL_MOTES } from '@/components/fx/runtime/swatches';
 import { ARCHETYPE_FX } from '@/lib/utils/battle/fx';
 
 const START_MS = 120;
@@ -61,27 +62,15 @@ function flower(g: CanvasRenderingContext2D, f: Flower, k: number) {
     g.restore();
 }
 
-export const healwave: FxAnimation = ({ stage, from, to, targets }) => {
-    const W = stage.layer.clientWidth;
+interface Ally {
+    p: FxPoint;
+    w: number;
+    h: number;
+    dist: number;
+}
 
-    const Hf = stage.layer.clientHeight;
-
-    const far = Math.max(
-        ...to.map((p) => Math.hypot(p.x - from.x, p.y - from.y))
-    );
-
-    // The wave reaches the farthest ally at the impact, then rolls on across the field.
-    const speed =
-        Math.max(far + 30, 80) / (ARCHETYPE_FX.healwave.impactMs - START_MS);
-
-    const reach = Math.max(Math.hypot(W, Hf), far + 60);
-
-    const rows = to.map((p, i) => ({
-        p,
-        ...halfSize(targets[i].el),
-        dist: Math.hypot(p.x - from.x, p.y - from.y),
-    }));
-
+// Along every ally's row, then loose over the whole field.
+function sowFlowers(from: FxPoint, rows: Ally[], W: number, Hf: number) {
     const flowers: Flower[] = [];
 
     for (const r of rows) {
@@ -116,6 +105,102 @@ export const healwave: FxAnimation = ({ stage, from, to, targets }) => {
         });
     }
 
+    return flowers;
+}
+
+// The green wave: a soft band with a bright crest, flattened like it rolls over the ground.
+function drawCrest(
+    g: CanvasRenderingContext2D,
+    from: FxPoint,
+    r: number,
+    fade: number
+) {
+    const band = Math.min(46, 14 + r * 0.25);
+
+    g.save();
+    g.translate(from.x, from.y);
+    g.scale(1, 0.62);
+
+    const grad = g.createRadialGradient(
+        0,
+        0,
+        Math.max(0, r - band),
+        0,
+        0,
+        r + 3
+    );
+
+    grad.addColorStop(0, 'rgba(90,210,120,0)');
+    grad.addColorStop(0.7, `rgba(110,230,140,${0.32 * fade})`);
+    grad.addColorStop(0.93, `rgba(200,255,200,${0.7 * fade})`);
+    grad.addColorStop(1, 'rgba(200,255,200,0)');
+    g.globalCompositeOperation = 'lighter';
+    g.globalAlpha = 1;
+    g.fillStyle = grad;
+    g.beginPath();
+    g.arc(0, 0, r + 3, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+}
+
+// Wildflowers open wherever the wave has passed, then wilt away.
+function drawFlowers(
+    g: CanvasRenderingContext2D,
+    flowers: Flower[],
+    r: number,
+    speed: number,
+    t: number
+) {
+    g.globalCompositeOperation = 'source-over';
+
+    for (const f of flowers) {
+        const passed = (r - f.dist) / speed;
+
+        if (passed <= 0) continue;
+
+        const k = clamp01(passed / 260);
+
+        const wilt = 1 - clamp01((t - TOTAL_MS + 500) / 450);
+
+        g.globalAlpha = wilt;
+        flower(g, f, k);
+    }
+
+    g.globalAlpha = 1;
+}
+
+function revive(stage: Stage, row: Ally, el: HTMLElement | null) {
+    healMotes(stage, row.p, row, 12);
+
+    void animateEl(stage, el, REVIVE, {
+        duration: 900,
+        easing: 'ease-out',
+    });
+}
+
+export const healwave: FxAnimation = ({ stage, from, to, targets }) => {
+    const W = stage.layer.clientWidth;
+
+    const Hf = stage.layer.clientHeight;
+
+    const far = Math.max(
+        ...to.map((p) => Math.hypot(p.x - from.x, p.y - from.y))
+    );
+
+    // The wave reaches the farthest ally at the impact, then rolls on across the field.
+    const speed =
+        Math.max(far + 30, 80) / (ARCHETYPE_FX.healwave.impactMs - START_MS);
+
+    const reach = Math.max(Math.hypot(W, Hf), far + 60);
+
+    const rows: Ally[] = to.map((p, i) => ({
+        p,
+        ...halfSize(targets[i].el),
+        dist: Math.hypot(p.x - from.x, p.y - from.y),
+    }));
+
+    const flowers = sowFlowers(from, rows, W, Hf);
+
     const radius = (t: number) => Math.max(0, (t - START_MS) * speed);
 
     const run = timeline(
@@ -126,53 +211,9 @@ export const healwave: FxAnimation = ({ stage, from, to, targets }) => {
 
             const fade = 1 - clamp01(r / reach);
 
-            // The green wave: a soft band with a bright crest, flattened like it rolls over the ground.
-            if (r > 0 && fade > 0) {
-                const band = Math.min(46, 14 + r * 0.25);
+            if (r > 0 && fade > 0) drawCrest(g, from, r, fade);
 
-                g.save();
-                g.translate(from.x, from.y);
-                g.scale(1, 0.62);
-
-                const grad = g.createRadialGradient(
-                    0,
-                    0,
-                    Math.max(0, r - band),
-                    0,
-                    0,
-                    r + 3
-                );
-
-                grad.addColorStop(0, 'rgba(90,210,120,0)');
-                grad.addColorStop(0.7, `rgba(110,230,140,${0.32 * fade})`);
-                grad.addColorStop(0.93, `rgba(200,255,200,${0.7 * fade})`);
-                grad.addColorStop(1, 'rgba(200,255,200,0)');
-                g.globalCompositeOperation = 'lighter';
-                g.globalAlpha = 1;
-                g.fillStyle = grad;
-                g.beginPath();
-                g.arc(0, 0, r + 3, 0, Math.PI * 2);
-                g.fill();
-                g.restore();
-            }
-
-            // Wildflowers open wherever the wave has passed, then wilt away.
-            g.globalCompositeOperation = 'source-over';
-
-            for (const f of flowers) {
-                const passed = (r - f.dist) / speed;
-
-                if (passed <= 0) continue;
-
-                const k = clamp01(passed / 260);
-
-                const wilt = 1 - clamp01((t - TOTAL_MS + 500) / 450);
-
-                g.globalAlpha = wilt;
-                flower(g, f, k);
-            }
-
-            g.globalAlpha = 1;
+            drawFlowers(g, flowers, r, speed, t);
         },
         (t, dt) => {
             // A few petals lifted off by the wave's breath.
@@ -199,29 +240,9 @@ export const healwave: FxAnimation = ({ stage, from, to, targets }) => {
     );
 
     rows.forEach((row, i) => {
-        schedule(stage, START_MS + row.dist / speed, () => {
-            for (let n = 0; n < 12; n++)
-                emit(
-                    stage,
-                    {
-                        x: row.p.x + rand(-row.w, row.w),
-                        y: row.p.y + rand(-row.h * 0.4, row.h),
-                    },
-                    {
-                        tints: HEAL_MOTES,
-                        speed: [20, 60],
-                        angle: [-Math.PI * 0.75, -Math.PI * 0.25],
-                        life: [0.6, 1.1],
-                        scale: [0.25, 0.04],
-                        gravity: -30,
-                    }
-                );
-
-            void animateEl(stage, targets[i].el, REVIVE, {
-                duration: 900,
-                easing: 'ease-out',
-            });
-        });
+        schedule(stage, START_MS + row.dist / speed, () =>
+            revive(stage, row, targets[i].el)
+        );
     });
 
     return run;

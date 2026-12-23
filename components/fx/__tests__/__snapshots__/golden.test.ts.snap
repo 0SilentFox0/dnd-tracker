@@ -1,0 +1,925 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`aimed miss on a row and an empty cell, caster off screen > airsummon 1`] = `
+{
+  "calls": 109920,
+  "steps": "8b2299bdb0 8379abc2fd 3ef31fd15a 3d3e519e1c b566180929 d5fdc73619 0cbaf2fd23 3defb0d3e9 aa12a666af f8f02a4b5f 94eab25b1a 5ac0b410dd f8265bbbe9 39e0f884c4 46f072be01 1de80d162d 12d04804a0",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > area 1`] = `
+{
+  "calls": 19121,
+  "steps": "4477573262 9a4dba52c5 c74fafdd14 f41ef5034f 34eb43b710 bcd60ce5b7 96eeb2510f 72edab3237 2fc1ebfa40 f8125210e7 5c88367489",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > avatar 1`] = `
+{
+  "calls": 107289,
+  "steps": "fc8541df59 24069ba07f 098ac7f9a1 73293be6ac 01b31b6c0c 891fcba08d 5d171ed76e 2d8416da92 7bd42bd244 a814f68cc2 fca384ee57 be0cd69d00 ed86e177b5 79b58036a5 9a40cbed03 f49515084e 37c40fbe23 0be3d74e02 746feb025e e7c73e0b76 fdee23c18e 9f6e531511 fc9c7866e2 4bc56b8bcc",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > blindfold 1`] = `
+{
+  "calls": 32422,
+  "steps": "ca967cb847 df01f74326 1fb5e79b52 d5ca46be21 453d020017 04a29f4a8c 345e627f98 2a186759aa 9cdbd45d8a d842f86fe1 e5a005c80d 404b5dbd16 1fa1f2bb16 f6eb91b292 74853419f0 532889886e b5a0793a0b 3d43f5429e 50bcc2d711",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > bolt 1`] = `
+{
+  "calls": 19382,
+  "steps": "3dc650d21e 43d10e14fc fa1a002e9c f92ea0ebd3 e40d200ac3 0116e52179 a26c35fda1 3f011cdc5d 1f3461b154 ff76244394",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > buff 1`] = `
+{
+  "calls": 9636,
+  "steps": "bf7951c8a0 21d864ab06 6fdff2bec6 dde515c14f abb6c3e884 97799385b8 31bcc46c28 ddcfc4f10c 191b116a2c e651a9fd70 2e3a85e037 7488cb0dd2 d41d8cd98f",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > cleanse 1`] = `
+{
+  "calls": 254757,
+  "steps": "e2449bd08b f3f1589090 958eda6022 d81acbedbe d88e046568 ba51a29143 26347fb61a ec307c6727 80caaeadc2 94e0cfb820 216201afc5 6d6240047b f3c899d8d5 86960ed9e5 f26cda1948 0c65d11ba6 6910aecf73 d41d8cd98f",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > death 1`] = `
+{
+  "calls": 12400,
+  "steps": "2880ffab5e 183c4a926c 094595f099 66d3e498dc d80d08eb96 0e4bda7d45 cbbab7c1fe 19cd9c3658 e51051fd9b 53b52e72c5",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > debuff 1`] = `
+{
+  "calls": 38269,
+  "steps": "b73a44cbf5 7d72cba018 ec39ace48a aca6ae044c a68b2c0565 2c870aeec8 871121f33a 9410dc2a20 f45696ac24 3a4ce5a396 0d7dd706b8 4244d0a4f2 e50dbb530b 1f26e5f745 7dbd7514d7 5cdd8605eb 38fa90016c",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > deflect 1`] = `
+{
+  "calls": 55419,
+  "steps": "dbdeb6e1d8 c8f87e5988 04bbbd162f 949864f1e3 a3e9ba4df0 b13d45083e 77e8060eff 97afabe219 8849cf8e68 be09c92f8e e17bd76f0c 597ea56030 c0956b04ce ad8951be2e 1a0036848e e14143532e",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > earthsummon 1`] = `
+{
+  "calls": 155482,
+  "steps": "0257c6eba8 dfcbd1a3b3 2ab5746f81 dc85595c77 2a8c9aff3b c080f43227 20e096af1c 224c1f12d7 f6a37c0d98 e67a952ffb 76eb1a4c9d 8a820af80f 63d72160ec bd3af0a23a 2edf1b34ca 7b40702886 6216263039 9d4b165424 1f0736db87",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > eldritch 1`] = `
+{
+  "calls": 79544,
+  "steps": "c3c9df1887 045736dc04 4ff12fca00 be4471bd10 a70e3e8a5e 1929c83fa0 3a9125f760 cf89fc6c86 20e0c5367a d41d8cd98f",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > empower 1`] = `
+{
+  "calls": 45540,
+  "steps": "c46b5c578b e26b7884de 17a09def17 6cffda4a7c 67e240208f b8300d22ab 1cfe14845d 787aaa7fd3 cec3044155 1666aa1664 0a8d2a5af5 e7a65a1068 e03c958aa0 51a0c95d27 1486609a16 1df22624b0 4357a45b61 aff30ff98a b3791042f1 8cd1acd5ac d41d8cd98f",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > entangle 1`] = `
+{
+  "calls": 202198,
+  "steps": "fed03a0eb1 86d4ef44a0 50d03ec95e a2367804c4 638d4cca0c 2661bc2a5e 99f3937b79 0a2b221744 ad002638cb be82eae7b6",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > firesummon 1`] = `
+{
+  "calls": 125618,
+  "steps": "5a726f0422 76e5acd30d d2bf2d1b87 8061ae3af3 8ba061a73b c999c0926d 874b6be965 12a0910b0f 2ba70ed491 3557ebcfaa f39fa3a21e b862288ced fd66773ebf d4b702324a abf3b76812 966854cf3d 1d753129d0 dd26162ae3 df912aabe2 74030424a5 d6043f3350 0c22ee4be1",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > forestspirit 1`] = `
+{
+  "calls": 54591,
+  "steps": "8f51cd0972 fa06abbd0d f0a6590523 bb8fb3a98f 48c799fd18 f3ffb803d6 dac9331cb2 5b18065c5f 41646aebd0 7d4dc94c8d 6fba3e68b9 a86a193457 7f96457bef 4de42a3f11 f8ea5596fd 01c98bde8e d8f083f12b d41d8cd98f",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > haste 1`] = `
+{
+  "calls": 205896,
+  "steps": "1c5b10e50a a5261703fa 2259fc8c18 b14ef5aa5b d7a3d895b1 2105cdbbed 0c4f9003ef 786a661e06 9c72e1972a eeea93d348 f065db149c 5c88367489",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > heal 1`] = `
+{
+  "calls": 38225,
+  "steps": "583c6d49cb 5b9a6d61ff 63aaa351b7 7c0f0a4585 6d9d84fa50 0689808af9 9c6b6ceb63 eeebff9140 c30851f7d3 572f7c5a65 a7542b8f5d ab530fa351 55419a226b 81e2d0a919",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > healwave 1`] = `
+{
+  "calls": 134060,
+  "steps": "d3c15669fb c8c960119a 27f98a83f7 71f4a5771f 64d04a1fa4 6df5f1f6ef 0cfe2f3a30 412df10900 2f5a98c05b 264fa55f58 a0fa3abb44 ee8a43f0fc 3d4df9269f eaaf93e75f 30ee168f9a d4f3579604 66b80d42d6 d41d8cd98f",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > healword 1`] = `
+{
+  "calls": 127382,
+  "steps": "bc845f66a8 06fedc7d0d 3d702fe819 23e3ef4f5f fa9e5d4beb c3a2ed0d28 91b33b2d92 696ef0db05 3eff00af1c e6bfc4bb5e 119240ecf8 84a9bfdf61 d3158990a3 736d20803c 4f23190a9c 7fc1261cc1 246062a78a",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > holyword 1`] = `
+{
+  "calls": 49995,
+  "steps": "a86ca5590b d04f52d1f4 54ab0aefbf 67fa9bb6b1 795b5366f7 2a59e77a96 e4828f23c2 9c8d98b356 f91bbdcae3 cd4859a198 48ae30c75d e76bf50dcb 88d870923b 8447be7d5e d391f72283 bc0e40afb6 d28b92b712 179a63dd42 296ee581d2 3405aa2427 bb1c97b001 8fdc380e50",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > icefall 1`] = `
+{
+  "calls": 100861,
+  "steps": "a46868e05f e285b5fc19 b93cbeea44 1ed038a64f 272134c5b8 bb1d999914 debed03040 74cc123a55 0c1eb6cb4d bdaa6cccca 6aa5f52d1e",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > melee 1`] = `
+{
+  "calls": 2609,
+  "steps": "1e174702fe c5fe28b4e8 38cb224159 53304d131d 7d15fff0cf cd94ec1ba6 afde9c279b 3c5c769b6a 35aa876971",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > meteor 1`] = `
+{
+  "calls": 55895,
+  "steps": "2d813b764b 797f720b20 d60055cce1 7423648f0d b97b50c52c c7ee026541 39018eabc5 3bfe29560b 9155634b63 b2291f9b66 272e56c1a8 dd74b832ff",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > might 1`] = `
+{
+  "calls": 101390,
+  "steps": "5aaca6ad22 057f3f3dff 06a3da1dc9 9648fd8cf3 4a66a0a15c 1e2384d785 a33ec88889 fd7ae63a75 55e6cf5515 3026d87d71 f56cfc5bfc 90a1edb935 c76eef03cb afad38e15c e896633cae f70192537c f92f5a65a0",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > moonbeam 1`] = `
+{
+  "calls": 34426,
+  "steps": "809640c00c 4bb8724a12 1e8713c833 c2a52ddaaf 2dab687781 1ed2f1eac6 45df7f1d33 bbb4cf0998 633d9c642d 301a0826ea 5d7722d0c9 73a9cf7177 65269d72be bee16838e4 9fc0adf51b 383cd7ee7e 48037b8ce3 02a8bc23c9 a2f5c23051",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > netherhands 1`] = `
+{
+  "calls": 91014,
+  "steps": "546028e03c ebec4f5e95 2a9a69b1af e2338a498d b9cb13dc83 e78089f84d c981eafc6d d444daef45 2de27eca2e b02f9f04e9 4f3ba9d544 dee8761d81 b555522e12 6e9d97fbf0 f9c74a4453 e238ab0f0b cc0a83904c f7d4a3ef2f f2bc6f1120 b914f1f3e8",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > pestilence 1`] = `
+{
+  "calls": 243778,
+  "steps": "678e2353dc acfb779040 e75f9d8e1a 677734cb66 c40817cdbd b6b42cb29c 5893778ef7 d51a3d14f6 b2a8f1039c 06ae6fd260 5eb7e84c92 ed13795069 bb1e7504d4 7d9c8f2d03 2b0e0fa7de 70da5efe9f 75137e6b2f 1bb54e73e5 919ffe55cc",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > phoenix 1`] = `
+{
+  "calls": 131969,
+  "steps": "dfe2eab6c6 ed5e790e59 5445e3f9ba 69f5880f7c 44dca3150a d5b5b317f3 23f78b58e5 31a057d43e 8b3e933213 12eb55b14c c2d2985052 e2f18f52d2 c4c05be39a 81eb4fe853 383437da1a 411d679fc5 ca3fd0f325 10d3fccdc5 47aaba71cd 17f3799cab 4fc62e248a df36ea207b",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > puppet 1`] = `
+{
+  "calls": 31334,
+  "steps": "4eb7783faa 3f98ce8cab 6d6bcfbed8 30339136ee e5870da422 33671515bc 36d50a734b 15e514a7ad f4d0411e5f 287b5c55fa ba3bb361f2 d945a4e4ec f9b0da37dd 7c8f9829fb 00bb955928 c9878a788f 5c88367489",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > quake 1`] = `
+{
+  "calls": 29515,
+  "steps": "d96578a040 0053739de6 7bb057bdb5 074af5432b fb6c424efa 0f190d1d68 42a12c466b f7a38589b8 f545b895c3 7f76f93dbb 8ec37ad389",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > raincloud 1`] = `
+{
+  "calls": 59632,
+  "steps": "0003c75b1d 212f45adfc c8c5f38378 bd8c0a7746 49a2208040 9aa8e70533 f0ea71de7e c882c3f186 3500c04fbd 9167b08b1d 729789e8d9 300de56784 711f12b174 0ddfc53d27 789db9d9a7 4c2f0f5feb 4ff03121c7 8b50b3501b ce222d516f d73949a504 2ca7562dd4 0dd520b7f1 7e9f66204e",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > ranged 1`] = `
+{
+  "calls": 2877,
+  "steps": "97f4433ecf c5d66d28e5 e443adcb21 c9117389b4 9273b3be97 7d15fff0cf cd94ec1ba6 afde9c279b 3c5c769b6a 35aa876971",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > rebirth 1`] = `
+{
+  "calls": 182956,
+  "steps": "5734fc88ad 8d8cbdecb4 313b28ff00 2256576828 db03bfae0f 4648533f73 af9b4f9fab c8b3790d82 123442a669 5d86369ecb 03fb2567c0 316579d53f 5e4a29488c 2e63c1b4fd f241507f2f 62ce2d8c46 882f8e2702 698cc405ef",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > regenerate 1`] = `
+{
+  "calls": 43179,
+  "steps": "b9c6e37117 5109c1a337 625cd4a2a8 02a703e7e4 fb05788cc5 94797a9d93 71561c96bb 5755067a8e 9b2063327a d6a6920a77 5ca3584314 4c31b10c70 71f9171637 cc25a52403 857797d728 47818d7226 0ed7e0fc4d 16acf87a80 c089ab2c8d 62d1dbcb8d",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > resurrect 1`] = `
+{
+  "calls": 106107,
+  "steps": "79603da420 47b3a51d6f b1b1800b85 634bbc9286 e0692047ff 116a13dde1 0d09316bbd ab4b1b0298 d10844c96d 195d948ac6 9e0e7e01ea fc7f5dfeca 2ee4ed46b6 a2ab748c33 f5b0b4bf4a acc0c280fd cb260f905c d41d8cd98f",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > retribution 1`] = `
+{
+  "calls": 36922,
+  "steps": "9e4b988bab 2bfd9dbd04 cf76207b91 4ecea001c5 be84bdaf5d c41019f729 4e4cd9dae2 38de1b589e 3d8f3949ba 116a3979ea 6d91725a53 1a891281f7 901453ea02 55ee4eff5e ed1692e679 3ad5e7a95a e8fbba59d4 d41d8cd98f",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > rust 1`] = `
+{
+  "calls": 302546,
+  "steps": "0e6d31dddb 0304bbf1f2 25bc869ca2 8c27fa0dd0 46ccb14547 3824f0e362 36f67e77a9 0eb8a15275 0bc49f468e e44c4afa02 cdc2df6fe4 f4d6e598ef 9a88229c46 0ccf3142e5 ac8c7ba6f3 44eb61fc1e bdb10d6203",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > siphon 1`] = `
+{
+  "calls": 132827,
+  "steps": "ab22028df9 720acb8c28 6906747e27 d954bfc6e2 158075aa1f 6d74342798 a3725580ce b2f79e8485 5a16bcefd0 58c07dfa2b 0bdfe68c37 05365a728e 0438ab043b 3b5efcb949 0e0471f75a 230764d334 736999d7c6 81259cf7aa 99b8fd5a33",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > skystrike 1`] = `
+{
+  "calls": 41161,
+  "steps": "b3051e4a52 fdae802a14 1379ce035b 6a0d0f8300 a5695d170d 589ca3449a b109567e5c c03e64587f f169fa0afe 90e47ac623",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > slow 1`] = `
+{
+  "calls": 224850,
+  "steps": "cf325bc8e5 6405456f42 d6811a3e51 de9346deab bbb2d50fe3 07ff150763 a22734f6de 99d2d68f8f 5b0288ddc3 2905e681ae bbd3ec619d ed342b09b5 8456673c54 88d05dd9e1 e8697a7d90 eddeb8bbf4 d2ba76851d 44a2e3b814 46a7c09e84 1c44bc79fb 495b9e7a96",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > spellward 1`] = `
+{
+  "calls": 218585,
+  "steps": "657edaabe1 3e4b85c619 63e210e3a2 f9853ba2b9 4286b77fb9 9c99734b98 63daa9f32f 4d172599c1 7b12e1f9af f17a485291 3fffb80812 c03c1e8703 decb6474b7 b28cc99369 9b822b9f67 25976f2f47 66ea73ee88",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > stoneskin 1`] = `
+{
+  "calls": 176622,
+  "steps": "cdc22f9c68 2450e7353d 902c0cc58d 0572c1333b c9d45319f4 492840a1f1 78458936f0 6d6f8f90bb 77163c9783 fabe3f7d75 dbddd8a030 53008256da a95a7fb19c debda8b60a 93e0d5b67a",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > summon 1`] = `
+{
+  "calls": 11128,
+  "steps": "5b6df2aa7e 192e3831bd 864d45949c d0d03a73c8 9ce8f99982 81ca966f7f 732ea33373 35858d4c92 b2f9aad7a8 5c88367489",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > sunbeam 1`] = `
+{
+  "calls": 74574,
+  "steps": "6bbf313a2a ebda61fa57 9f7e350cf2 83f0b0e426 11152c9211 608cd7257d 6f0878ec46 f7cfdd0074 4e4034d95b 6aa3697c45 fa6507c7f9 11203b4566 fa0e59d665 210cef6e3b d94dd0dac5 8b48abf581 f8ca861b52 d53d2e17d7",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > swarm 1`] = `
+{
+  "calls": 17335,
+  "steps": "e347983b0d 0a230b0e08 9a14c47481 9ac22f2b7d 91780329de 91146f9172 1d161c0f72 4a11affbb6 d41d8cd98f",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > teleport 1`] = `
+{
+  "calls": 5425,
+  "steps": "b24bc3a777 28c48d23c5 d993b82e29 7afea8d653 b715fd2cbc 523b0ff3f5 0af4dce20c",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > thorns 1`] = `
+{
+  "calls": 87618,
+  "steps": "cd4c119e67 c7b8702e02 9881fa46ff 9b9175ef1d 46e7fa0fbc 9689011dcf fbf9dca6ee b26cede980 18095f88e9 e396bd7c23 6e24c2b1e9 5bf8234da2 8132117b6e 929be6b9fe c5870453b3 440ba8d1fb c5ca3a55d8 141a988e40 a4fb51f469 81b8461f1a d41d8cd98f",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > thornvines 1`] = `
+{
+  "calls": 593513,
+  "steps": "d45fa3cd80 60c5c0dc72 f07fe2f537 9b1d7c29fa 9d5f03a0cc 930e10a5fe 56524a1e80 61fa3623d6 1998df86bd 263f633a42 497a972bd5 2f82cd96ef 3fab59b51e 75c02cd075 3786cbca5f 55ba0503ed fef423b7a1 5c88367489",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > vampire 1`] = `
+{
+  "calls": 96608,
+  "steps": "3e285e1cb5 8aaa2561bf 60a0035f4f 2e0536efc1 e3cf9660a9 cf26d82f3b 70cf383461 1438435e2d 38f71d6f09 e750cd4905 905654047e 1e23c3a627 d35c5941ab 0642d5733e 44ead3238d 6cc78e6e76 b46763a6f5 ae6abb0986",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > watersummon 1`] = `
+{
+  "calls": 146319,
+  "steps": "3d09a533fa 81435d4518 88ffc573f9 cd5c71ad14 ac829acd89 9422109e70 34f6100640 d634d5db43 9393a397c2 0221548877 d55fe20164 2addfe5239 15048f9f9f be1c162409 10f32eff7c 62e456bf13 fd560cca67 082a899663 0fd25eefa4 d8828764b9",
+}
+`;
+
+exports[`aimed miss on a row and an empty cell, caster off screen > whispers 1`] = `
+{
+  "calls": 130703,
+  "steps": "1c05cba01c 324d769c6c e0c15ee321 a0340e3526 2428105aa3 73020d0acf 8921fe398a 8b73427ab9 7bd2f10dd0 284e0915b1 2535592313 83dd65e3a4 a70b9adab6 b507bd0e13 9261bb6e42 8d4c1da99a",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > airsummon 1`] = `
+{
+  "calls": 164624,
+  "steps": "de10d821bc 9dcad12318 9b0c7fe16a 51083f2f23 afd6827eb3 8e466eeb13 7ae9b2f3e9 29ba8c959f 3a071e4e0a 1820486f61 48a60a0804 498362b699 aa3d2d91d6 e7f08d0025 b9d72b750d 64c2e44464 b6cdfc1ecd",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > area 1`] = `
+{
+  "calls": 34447,
+  "steps": "76b36c81f6 e9125fa738 d10fdf870a 9740b28f52 afdf34a0f5 6593f290e7 4fe1362d9f 271c6cd86b 8624abe9f3 9d3c5ba8c3 d3503985ab",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > avatar 1`] = `
+{
+  "calls": 155158,
+  "steps": "431c54fcf3 ca275f32ad 861f19287c 29c86f9f62 1edbccfbd1 19c668f1ef e18f1c53f8 1ed5196f33 4d7ecc02e0 3c101f7fbb 11a96a03a1 85118e682b bf4f8ed6e8 41d7186b8a cf9b6d0890 3d7d751d5f e281bc4ef3 2925336a40 5a1186e3bc 5945f2a807 96ec913905 9a6639578d a42ea8c49e 4167cb061b",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > blindfold 1`] = `
+{
+  "calls": 47279,
+  "steps": "e723bf6b2c b1a99de1fb 40b66a1693 6e724a64ab be0e9bdbfa 6f9fb7e1b0 b4d304c22f e80d45dcb3 b2dfa90e03 510e17b249 51d9d0f8f8 453aec839e a31784cee7 e6ed26a733 3ecb8b7e5e b3e57ffe54 ae5990ca33 eb3b020392 fa31ccf123 4675819c46",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > bolt 1`] = `
+{
+  "calls": 30613,
+  "steps": "eb852f12a5 2554010548 9b28e93257 883ae12f46 6b4d0411aa 3ccb51ae63 84c03ef5fa fc60013b59 66e9c8b4f7 88e2d9ee41",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > buff 1`] = `
+{
+  "calls": 14198,
+  "steps": "4d9c3743f0 6433f4d920 a808e6882e 2466323113 c68a10a9fa 42b04c236b 1a09980d6c 2d9e7d9a72 82b3459a47 9361f6c808 0ac0e1a51b a25e1ca0ca 69d2bdd000",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > cleanse 1`] = `
+{
+  "calls": 352230,
+  "steps": "fe28dec9dd 45d4873747 89d527601e cf8880d50a 5a6d269435 81cc5652d0 40faaba4cb e306af81ff c50874dae3 23f2f68982 3aea933cb8 7f99c579ff c44d9d716a bd9e2808ca dcf947b466 091da11af0 e6923a31f2 d41d8cd98f",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > death 1`] = `
+{
+  "calls": 18372,
+  "steps": "45a3aa249b 625218c57d 731c5b7f2b 0128c154ec 4ebd89688f b04231d7fd ac378eb32d ce4fd5228f b4c1a77f01 80ca7f0a4d",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > debuff 1`] = `
+{
+  "calls": 56802,
+  "steps": "3f7213ca76 24dc0c6b86 3849bb92c3 18315bb9f7 05f20d887e c1a9954d90 ec5ad2037a fc37e23c0b d9c72263d6 b86b3085a9 22da97da0e 459a195b57 1f59df08e4 eca33ccd55 97f6a92c0b 20929d0cb0 1ebd2dccf1",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > deflect 1`] = `
+{
+  "calls": 82354,
+  "steps": "85f22582d5 e97d7bf113 541cb90bce 31ed9a167f 337dc35489 39281cf532 6ecf26092d c43f9bec35 b9e2a1cf30 7d4a339658 734ef25a2d e084437897 8342ea68a4 348de83640 9a3f17cc81 ab78657206",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > earthsummon 1`] = `
+{
+  "calls": 230059,
+  "steps": "a4718f1761 bc99325802 15781c6f84 c212b298ba 1177f43eaa 3d6fb4a47b 7e5886ccbd adb16b9e3e c56019939d 564f050cab 624fb0db22 b7000fd47a c83a4113a0 82525f0069 4aa4b5c4a6 7e35958ac7 62300c7a5b d10fa3ba3b 9e563f34c0",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > eldritch 1`] = `
+{
+  "calls": 144013,
+  "steps": "2272617691 8b9f3bec74 0b3322fe84 e74ab657c4 17cf397c50 3fddfb2925 46760fbe29 73baa3fc99 17db448718 d41d8cd98f",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > empower 1`] = `
+{
+  "calls": 69224,
+  "steps": "5fec5a11ed 121a233308 24369b6c21 3a07073047 bbae21d1a1 370fec96f4 5675536b81 f5aaeaf6ca dcb9f2a395 c7b1459572 e8b247aaaf a03a25c25c d688baa54a 472161898e 47b7f66914 39411742cb 70d01bbb0b f5a3d884f2 8ccc1c8f59 f0b3b72a7b",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > entangle 1`] = `
+{
+  "calls": 397974,
+  "steps": "3b7b27fbfd 6a0dad98e3 0c6ffcd55f 49acbc0705 3b412cc14e 74df446ce5 7acf9acd79 9f75b528bb de52fa99cd 3fb84f46b6 7d7edbea0b",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > firesummon 1`] = `
+{
+  "calls": 187359,
+  "steps": "57cec5c1d4 614bbc00b9 ca39739eba 10681e9669 1b98efd105 0f7bda736f b7705b451c 7394da3782 96fac5dce2 34e784da13 cb11724851 b60bea59a6 71c1aa0771 8da4bf74cd d7866617c7 71feab4150 1cf93bfed4 b3bc53899a d860810992 8e15178287 ec6b2e7c53 3bbcfadc32",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > forestspirit 1`] = `
+{
+  "calls": 80639,
+  "steps": "f0fe182fa7 9af8979de9 c0654867e5 e2513e9958 944b9693aa 60f954c658 d586b3f894 3d33aee4b4 278f9e34b6 98c1d6181a 5c5c6fabbe 7f637404b6 8e176ed5e8 913e4f69d5 8909be6009 a2c91ddd56 57ccb69a97 d41d8cd98f",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > haste 1`] = `
+{
+  "calls": 310668,
+  "steps": "caaf287461 ce7ad962d3 8a6105f873 71755e2352 5600e0fc07 ae074a05b8 c2004e9765 5192513bed dbefbea980 9946967d2a 8e391a7528 16d621cb57",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > heal 1`] = `
+{
+  "calls": 56535,
+  "steps": "5bbfa0e0be 65e0d87f51 a058ef92ff ed0059653d 2c7538de48 8e8cb24571 3894b7d242 0449a32774 b6b8796b67 f360d518cf 466903b6f5 645f5fbe41 7d92e9f3df f72dcf1c9b",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > healwave 1`] = `
+{
+  "calls": 168538,
+  "steps": "817d40336c 65f1be8043 1c0bacf465 1e34acfbf0 dc635df7c2 fb8bd7eb79 90e2463dba 4ffb319493 f9233d776c d92cab66be 7d4684c35e 0effe6ac3c c59f760497 e675765b18 16510beeb8 37efbabca2 a4ac2732ff",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > healword 1`] = `
+{
+  "calls": 170899,
+  "steps": "0ac9df869d ca20c50687 9ca66acbb6 6265725dfd 3298aef99b 1b427b108e 61af53475e 370a6f376b f456ed70cb a36793772c a4d7aa29b5 d8418f5363 4b90cb3741 584ba82f97 8110fc4d61 e6d8250fe7 28973074c7",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > holyword 1`] = `
+{
+  "calls": 70101,
+  "steps": "7b3fc03c4d 5faf56a8be cdfdbda0a5 1fa67f276a af1ae51e68 7f09f62a03 a12565657b 68f154f74c cb1ab55f99 9d373e6cdc acb4f23bcf df55c8f09f 7ff718b36d da46f1edad 710e92b4b9 cd8ecd84d6 b0b149a737 2b3079f039 61d5040ec4 cd23b49c5c 17956ad441 f8bc2831b2",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > icefall 1`] = `
+{
+  "calls": 188667,
+  "steps": "3d7f674bd3 83a71c045f 9819b7412d 4ff26d890e 08961c379a 642532335b 4587b1da58 d5d38cac8c 04e0c6200a 9355f04c3f f843f75208",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > melee 1`] = `
+{
+  "calls": 3966,
+  "steps": "918afb2043 692002090e 24b17f8d1d 2e1bfa409d 2eba1a8855 373bf975c2",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > meteor 1`] = `
+{
+  "calls": 101558,
+  "steps": "7a1ca5d33b 30ee29607e 79ceee48f8 408273ea2f 6e7f06f3c1 0b60e559b1 936b52175a 8e81deace1 14f2e230fc a8719f823d 451ca690d3 4253c8aed8 e5fc3cc32e",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > might 1`] = `
+{
+  "calls": 151066,
+  "steps": "4c84be1b83 b140a01d69 7fb9ae982a b7b4a28f49 d66979cd41 2c9b92f5c6 e3be1b30d6 ab88d31bac ba1ce1e8d3 5122ab908c c3b0c422e8 a493803121 83d4cffa81 f4b0c6a7d1 041b1f6c24 89d6317d0e 15ec6d470a",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > moonbeam 1`] = `
+{
+  "calls": 51525,
+  "steps": "2e58f57962 975d0803eb 21fa812192 12b77b50cc 95f2d3361f f63ef47c60 c308a7bc5e 2816f162ea 1865dc2657 c7e6f4838c 89682a88b6 ddb40bbf76 86527ec1e6 a863682eb0 b473200981 c6c7006d7e 894a2a779d 1bfdd4a8cc 1b82526e85",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > netherhands 1`] = `
+{
+  "calls": 136358,
+  "steps": "11a5f619f6 a85c5029c0 0db17a75e7 f685678a71 f0d89d2f4c 1ec810e4bf 84c510a467 91689650e4 7a99b03770 4b70b35567 eb62022273 bb834899d2 137879233f 8dd9abc323 4e55735f8e d46354790e 159917de35 bba9d81d42 2eaa76da9c b9b4a12586",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > pestilence 1`] = `
+{
+  "calls": 369717,
+  "steps": "a7cd9e08ba e3956b6773 31e22b1ace 63de12469b 44495a1322 da59133e0a c3cb1f4e01 77c1c78af6 19389422cf f5d73b0dee a92b580756 449a2bfb8c 0369d637d9 ed39c65c8e e4a1c0d217 ce83f2510c 2c76a6ac46 395825d2ee ddba2d7195 e5b8ed8826",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > phoenix 1`] = `
+{
+  "calls": 197539,
+  "steps": "8b0627bea4 3114aa1ff4 1f525c5217 95cee3d403 59e4e6f5da d454abb654 c0cc5bcc11 aaeeecd920 98e586128c 7ef59011b7 782ad1a3c9 b7f40cea60 0b0eb4cf53 9e0aef5f3c 63a7b1ac3d eedb3775ac e2ed9b117f 234c13c51d d7bc1992d5 1cccafe2e4 b9e6cc339e 27c1cf0f00",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > puppet 1`] = `
+{
+  "calls": 46358,
+  "steps": "50584e6344 58d5459be6 1c95916fe2 f875135f27 9cd4692047 50cb07d90a 390a1ba57f 265e7a0038 f82300ea1a 4c2b78ac07 79f7ec5519 4f72056001 9230ebb010 e4263fdad9 58066f9c4e d6ec2fd890 3d98d3c0af",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > quake 1`] = `
+{
+  "calls": 48123,
+  "steps": "30a0186e71 1ab9dc8566 5d9dd3ba5e 5eeadc89b6 b166e75e93 62ed11d54a b95810c279 96684b4dca 6bc1158dfd 91755aeda3 d485678580",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > raincloud 1`] = `
+{
+  "calls": 78616,
+  "steps": "1cb030922b 7357319614 73277d1dda 302b605760 8604c6f9d0 95a9f85945 7fdf9bf353 fa782bce89 29681c03c1 9a305612c9 69e1a36926 c4a07e76ce f424a87f87 2ccf532bbc 3564805508 e5f768d33d 4ec073fcb0 5dd151b966 643c28101c 8b030bae39 3c719a0a30 63bb1956dc 270c8c42a5",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > ranged 1`] = `
+{
+  "calls": 2460,
+  "steps": "d1b60c9fd2 e1ab16cb40 fcd9a489a9 60db0b8fc1 3df3f36330 2f99451b40 3d98d3c0af",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > rebirth 1`] = `
+{
+  "calls": 264907,
+  "steps": "7b42cf925e 64f91ed7e8 e018b886e6 96a5fa2ef7 ec5b986569 f5c664b355 cc48b134eb 44e265f830 08b824bbb4 7b317e9b95 4cf3cedcd9 0252688e27 008707a234 a292a70f65 bb80c69cca c359457653 580a9e1ad2 4bf7865360 66a1d5c578",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > regenerate 1`] = `
+{
+  "calls": 63614,
+  "steps": "89f60b3b40 da653b610e 2739396b29 be2562b12f 483b96ff95 907ee7d1a4 d8337887a6 d138c5d63e dd4e05c045 d3d83deb05 9fc6909ffe 68fd819be1 efeb851866 87efc803af 2ae2830467 3272145af6 4c34d4c5ce 45a10b9e10 d4adf949ce bdc25a22b3 d41d8cd98f",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > resurrect 1`] = `
+{
+  "calls": 158747,
+  "steps": "1f465440ff 984b019890 1d51c8b0eb 1f5f7020fa 4dfc81c6b5 a7122d9cb9 01e24ff2d2 2ffdb59164 d635249dfe 9d9a9067f2 114c0c136c c62837ed1f 76d758bb31 3b4e0b19b0 b0366b9b60 8f225f82c5 910e172cae d41d8cd98f",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > retribution 1`] = `
+{
+  "calls": 36922,
+  "steps": "f47258e9a3 b36a7edd82 f13e7648b6 b6c38f0d00 0a7d1a9208 d6cd2cd7dd ccfaa87390 41e03d943b e52ffddc14 9f76f6d99b 0fe2c7b715 b04d3c30fe b19c583ee4 23c92ca62d 46e81c2639 766d499c5a dd03384e4f d41d8cd98f",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > rust 1`] = `
+{
+  "calls": 446384,
+  "steps": "77e39e6819 11d0a1cf7d 0e1770fc71 67fe60640a ab59681e29 f29027b804 99183e8576 dd006c2df1 107cae5097 6a87a1debd 649b73c52d 2c6d5315bf 665b893e38 01df95cd9a 9d21e05a56 b5b49eebb6 8ff6c106fc",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > siphon 1`] = `
+{
+  "calls": 199773,
+  "steps": "9055a57904 5bbd323dee 48ab3102da dfd3a39b2b eec1db2c2b aaee18acb5 830ef0ce80 eb37802083 7c8d0b263b e110381024 2a0dc7a7b5 0597e1e39d 5e309669dd 7de5eba491 adccdb2cd6 fe8f25352f 6ba4e3fe93 97a0ce3aa5 3d98d3c0af",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > skystrike 1`] = `
+{
+  "calls": 73123,
+  "steps": "751bb8cbe1 68249e4573 3f75c6d80b 9765cc8ade 7956891a87 c1706cb210 c32d8c94f0 39eddbd1e5 02a861915f 91eadd6163",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > slow 1`] = `
+{
+  "calls": 313674,
+  "steps": "264b25742a be60c825b2 a12d382873 197ad32c7e 6e59769b94 e21a47237e 663621aa1a d1ff724a19 2122b464d5 e3fed4b747 2507ef520b e7e20ab209 b0beac4475 55ef5cfabe 7ab7a1f96f 5e4f75b82c 01f77d754c 4d5671bd17 dc04e20e38 fd40705495 1692e2cf3f",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > spellward 1`] = `
+{
+  "calls": 268010,
+  "steps": "97cfbb0b5c 3f81a5ca98 660e78d24a 43053ede3e 672bfc3e2e a5c9a94595 da53e6c975 78bf191186 4628237a3e 04ac2e0f26 20a8c4510f 89b4b00d97 80c473afba 83a02c1c42 9c050cfb57 10b8b11de7 1f3f0f469b",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > stoneskin 1`] = `
+{
+  "calls": 263977,
+  "steps": "268c77549f 75809c0e6b 1116676a63 ef2a63a965 b71c50885e ddeb325a25 51bcfa2bf3 606e0743ae 94bb43bfb0 9b41abf163 e2fe65a670 148e0026aa 92b775aa00 3dacedafe3 3003cc45ee",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > summon 1`] = `
+{
+  "calls": 16171,
+  "steps": "4a4686b0f8 8814a9bbbb 1c115e48f6 fc80fb22ab 1254954264 db01277e07 067fe14fc5 6d92573242 3405e7633e",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > sunbeam 1`] = `
+{
+  "calls": 112443,
+  "steps": "259d2ee3a4 e6bb7e2aab 9476622f77 9faa50652b 070237cf53 a978654a7d 91489e7446 3510b486fb 7d78a8d5d1 0960c5cfe2 f775eeac4a b6030571fa 2101b71068 79e878ca4e f5fdbfa6b5 55cc35dd85 2ed240b65f 6ce6746fb4",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > swarm 1`] = `
+{
+  "calls": 25889,
+  "steps": "d5b80ba36c c01bb0713f 3855624064 92023878c4 4a64df0782 9a129075f1 f31f3be1c1 7230ecf988 5983dbbbaf",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > teleport 1`] = `
+{
+  "calls": 7852,
+  "steps": "6e0e2f83b3 c5938111f6 e7c0d06640 5196a8eead ffddc8232c a824bb8bd3 1ed0fcf89b",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > thorns 1`] = `
+{
+  "calls": 132874,
+  "steps": "4809bf2628 353bfb0006 43a1b3b36d 4d3803494f 6bf7732936 168be8ffd9 adafbdee64 f19c53418b 79e693eaad 5a023c384e b398c4f632 df69138c46 29bcc933d0 4543aeddb4 f85c4dcced e5ea50c822 242282f000 eedbecb151 8dc951d885 d47bb94470 fd49f9b221",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > thornvines 1`] = `
+{
+  "calls": 885199,
+  "steps": "087216859d 770fb0c3a0 60267341e1 dcaa6e6dce 8436f68b79 6c5863258e e81cd7ef87 5c12c57806 b887d9e9f0 a8fe79ca4e c0f0105638 6efe16b0e4 7fd6c972e5 b3b7a9da5b c0bdb3c508 799c149f97 6b15b0e305 d41d8cd98f",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > vampire 1`] = `
+{
+  "calls": 141636,
+  "steps": "8a4bf1b95a be3f77f413 64b569c506 4a2a312cb6 ab22157aa7 61f6477f34 da2daf5c02 e0c170ff6b c6058d8b1d d98c759e65 e61b22506f 957fdc735b 92ee7acb9d e4aa2cfd40 2ac761137b 708c99fc42 ab1a53a2c4 71c6410a81",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > watersummon 1`] = `
+{
+  "calls": 214448,
+  "steps": "e3bbc4d324 50e7da5d87 450baf01d9 81e0a1e8f8 afb3f2db08 d94de704b8 5a1019d528 6de22bedae 4a9496f137 87a5866daf e40951d9ce 08ffae7d3d 4d6010ddc2 26827463d3 e21fcb78fb ab6c6ca07b 55415805b4 58c0d8e6fa 2a82db9876 480c120ba8 d41d8cd98f",
+}
+`;
+
+exports[`critical hit on two rows and a portrait > whispers 1`] = `
+{
+  "calls": 195425,
+  "steps": "a323aae96d d271580b30 d11d0178a7 8847a257f1 1d929beb41 799637f138 c8fae21570 9e76ea5827 1261bd6bab 7e46f33804 c0db022a56 c2fb2b8bd5 02f8485a63 31ba6c570e ba5c2462ab 6087b48057",
+}
+`;
+
+exports[`impact frame, light card false > arcane 1`] = `
+{
+  "calls": 42382,
+  "steps": "bc1041fea7 5ebf50f162 272ab27581 9ad2fc07bc 8b92fc735a 6a3d04e163 5bb03c4fc2 318fec0c63 a2c947ad6b bbf60b1818 2f262af732",
+}
+`;
+
+exports[`impact frame, light card false > cold 1`] = `
+{
+  "calls": 104770,
+  "steps": "dcafa320e2 98d9f69747 8ca46aa362 b44895289d 833b2fd720 806c785ab5 715773288a c69f3302f5 67da34267a 4dcbb2511e 03e2e64a65 8e008a57ed 822cd80fec 69a6ac4cbc aaa048722d 626ba285a9 1c5f03262d aef1ae10c6 5c5e0a831c 60569f0ff6 e45f77c3a7 3abd912634 2f3e2f5b94 47dd1f083b 2c7e93aeeb 73880c7268 d41d8cd98f",
+}
+`;
+
+exports[`impact frame, light card false > earth 1`] = `
+{
+  "calls": 33116,
+  "steps": "fae5dae1ab afb3ddd2c4 9c9a3a26d6 56e6df53c5 40647cddb7 b4080aa4a5 0487761bc5 0c4912ba84 aa382dfcb6 9d20061d5a 2f262af732",
+}
+`;
+
+exports[`impact frame, light card false > fire 1`] = `
+{
+  "calls": 54060,
+  "steps": "893390bd93 a1583f331e 5d18a3bb5c 8d917377ca d24666b541 0d5fee9409 c236896168 b1dba439a2 b50e3965a8 13068be5cf bd62248fa6 f9e9200b0a ff690eadd8 ee466661a7 d41d8cd98f",
+}
+`;
+
+exports[`impact frame, light card false > fury 1`] = `
+{
+  "calls": 7320,
+  "steps": "55b015f24f 5f59e25c5f d3df435d8c 5511f6c628 a1df37a566 61b893e2e0 5fadf744e0 cbf3cf2e1f 4a29fc2b4d 375e40c185 89d2673b20 54bb6fe9d3 15d744b483",
+}
+`;
+
+exports[`impact frame, light card false > heal 1`] = `
+{
+  "calls": 8385,
+  "steps": "2acafcf201 a77ad6cccd adcb19f2ce 2e4a22664c 550cb04ba8 be2732e392 d506f1aff7 4ffbd853f5 621d0225fb 9d33cae570 637923f8fc 8a49c34c3e",
+}
+`;
+
+exports[`impact frame, light card false > lightning 1`] = `
+{
+  "calls": 18306,
+  "steps": "5d1403abe0 2d71f756b8 644172f3af 20ca8a3f54 215bd97bbc 6f3436d37b 6ba06630a1 67c4cebfac d88673a6a4",
+}
+`;
+
+exports[`impact frame, light card false > nature 1`] = `
+{
+  "calls": 34840,
+  "steps": "77e4ba5107 f13f4cd907 add1bd3b13 00e189bdde 74513ecfa9 5eda5a29d8 fd43004cf2 80c77561b1 0c81d74d3c ce5c9ce649 b83fda08b2 67d099ee8e",
+}
+`;
+
+exports[`impact frame, light card false > necrotic 1`] = `
+{
+  "calls": 40507,
+  "steps": "e1f6bf08c6 20adca2f2f 1267c26752 ca7f96cd21 a3ecebb805 d1d4e23e17 71bca91ca4 7d147bd5ce abada554a9 78241cc454 49d1f27e3e 47b33f36a6 b2c8ca4fd8 d58bfcede0",
+}
+`;
+
+exports[`impact frame, light card false > physical-melee 1`] = `
+{
+  "calls": 19134,
+  "steps": "b7f7ebee22 a028cc5ef8 81ca066f99 852a81f053 a686baff3f cb70f01664",
+}
+`;
+
+exports[`impact frame, light card false > physical-ranged 1`] = `
+{
+  "calls": 16920,
+  "steps": "cd5943ee86 ef34e97151 b9b0152bd3 e0da22586d 9d16ad9028 a1bcd93fd4 92d8f0ad83 4c53f8bb6a 97ae4ce7fa",
+}
+`;
+
+exports[`impact frame, light card false > poison 1`] = `
+{
+  "calls": 48280,
+  "steps": "155c299116 0d0b044535 161a717c15 f47ecab56d 23f2f539a6 035c54c462 5961f56f77 5921f76122 878b974bbc 59b6764982 8a6cec540d 60796c1d4a 202c384314 d41d8cd98f",
+}
+`;
+
+exports[`impact frame, light card false > radiant 1`] = `
+{
+  "calls": 14936,
+  "steps": "2af4ca35f2 e6bb50aea6 a5657d543f 250e34405c 34387461f9 c4a69f5e07 b05082ca0e db7737fb27 0b50918696",
+}
+`;
+
+exports[`impact frame, light card false > wind 1`] = `
+{
+  "calls": 19363,
+  "steps": "3dbe75a70f af258f23e6 abeeb15bbe 74ad8044d6 cbe0d1ea31 4a676deb1f 7df6672d2a fee6aabdcc",
+}
+`;
+
+exports[`impact frame, light card true > arcane 1`] = `
+{
+  "calls": 42382,
+  "steps": "bc1041fea7 5ebf50f162 272ab27581 9ad2fc07bc 8b92fc735a 6a3d04e163 5bb03c4fc2 318fec0c63 a2c947ad6b bbf60b1818 2f262af732",
+}
+`;
+
+exports[`impact frame, light card true > cold 1`] = `
+{
+  "calls": 104770,
+  "steps": "dcafa320e2 98d9f69747 8ca46aa362 b44895289d 833b2fd720 806c785ab5 715773288a c69f3302f5 67da34267a 4dcbb2511e 03e2e64a65 8e008a57ed 822cd80fec 69a6ac4cbc aaa048722d 626ba285a9 1c5f03262d aef1ae10c6 5c5e0a831c 60569f0ff6 e45f77c3a7 3abd912634 2f3e2f5b94 47dd1f083b 2c7e93aeeb 73880c7268 d41d8cd98f",
+}
+`;
+
+exports[`impact frame, light card true > earth 1`] = `
+{
+  "calls": 33116,
+  "steps": "9a4b9a4535 3e5e06eab2 f9886249eb 03f590c85e 47befeb878 35a720ed5f 10e79a378f 0db7c33c38 bbade1ff3a 9d20061d5a 2f262af732",
+}
+`;
+
+exports[`impact frame, light card true > fire 1`] = `
+{
+  "calls": 54060,
+  "steps": "893390bd93 a1583f331e 5d18a3bb5c 8d917377ca d24666b541 0d5fee9409 c236896168 b1dba439a2 b50e3965a8 13068be5cf bd62248fa6 f9e9200b0a ff690eadd8 ee466661a7 d41d8cd98f",
+}
+`;
+
+exports[`impact frame, light card true > fury 1`] = `
+{
+  "calls": 7320,
+  "steps": "55b015f24f 5f59e25c5f d3df435d8c 5511f6c628 a1df37a566 61b893e2e0 5fadf744e0 cbf3cf2e1f 4a29fc2b4d 375e40c185 89d2673b20 54bb6fe9d3 15d744b483",
+}
+`;
+
+exports[`impact frame, light card true > heal 1`] = `
+{
+  "calls": 8385,
+  "steps": "2acafcf201 a77ad6cccd adcb19f2ce 2e4a22664c 550cb04ba8 be2732e392 d506f1aff7 4ffbd853f5 621d0225fb 9d33cae570 637923f8fc 8a49c34c3e",
+}
+`;
+
+exports[`impact frame, light card true > lightning 1`] = `
+{
+  "calls": 18306,
+  "steps": "5d1403abe0 2d71f756b8 644172f3af 20ca8a3f54 215bd97bbc 6f3436d37b 6ba06630a1 67c4cebfac d88673a6a4",
+}
+`;
+
+exports[`impact frame, light card true > nature 1`] = `
+{
+  "calls": 34840,
+  "steps": "77e4ba5107 f13f4cd907 add1bd3b13 00e189bdde 74513ecfa9 5eda5a29d8 fd43004cf2 80c77561b1 0c81d74d3c ce5c9ce649 b83fda08b2 67d099ee8e",
+}
+`;
+
+exports[`impact frame, light card true > necrotic 1`] = `
+{
+  "calls": 30996,
+  "steps": "907b355e8e a5d615c0de 62445fc5be ece53d9f58 221bcf18cb e70471c616 5404de5261 3d1a517715 fd8dac7c4a 9e831c4072 9b37536a5e adc6e66148 9e7fe93617 2f262af732",
+}
+`;
+
+exports[`impact frame, light card true > physical-melee 1`] = `
+{
+  "calls": 19134,
+  "steps": "b7f7ebee22 a028cc5ef8 81ca066f99 852a81f053 a686baff3f cb70f01664",
+}
+`;
+
+exports[`impact frame, light card true > physical-ranged 1`] = `
+{
+  "calls": 16920,
+  "steps": "cd5943ee86 ef34e97151 b9b0152bd3 e0da22586d 9d16ad9028 a1bcd93fd4 92d8f0ad83 4c53f8bb6a 97ae4ce7fa",
+}
+`;
+
+exports[`impact frame, light card true > poison 1`] = `
+{
+  "calls": 48280,
+  "steps": "155c299116 0d0b044535 161a717c15 f47ecab56d 23f2f539a6 035c54c462 5961f56f77 5921f76122 878b974bbc 59b6764982 8a6cec540d 60796c1d4a 202c384314 d41d8cd98f",
+}
+`;
+
+exports[`impact frame, light card true > radiant 1`] = `
+{
+  "calls": 14936,
+  "steps": "2af4ca35f2 e6bb50aea6 a5657d543f 250e34405c 34387461f9 c4a69f5e07 b05082ca0e db7737fb27 0b50918696",
+}
+`;
+
+exports[`impact frame, light card true > wind 1`] = `
+{
+  "calls": 19363,
+  "steps": "3dbe75a70f af258f23e6 abeeb15bbe 74ad8044d6 cbe0d1ea31 4a676deb1f 7df6672d2a fee6aabdcc",
+}
+`;

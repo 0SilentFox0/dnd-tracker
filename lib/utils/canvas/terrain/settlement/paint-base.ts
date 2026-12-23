@@ -1,4 +1,5 @@
-import { drawFields, drawFountain, drawYard, groundLayer } from '@/lib/utils/canvas/terrain/settlement/ground';
+import { drawFields, drawFountain, drawYard } from '@/lib/utils/canvas/terrain/settlement/ground';
+import { groundLayer } from '@/lib/utils/canvas/terrain/settlement/ground-cover';
 import { paintedCobble, paintedFields, paintedGround, paintedRuts } from '@/lib/utils/canvas/terrain/settlement/painted/ground-style';
 import { bankPass, cutWater, drawPaths, drawRoad } from '@/lib/utils/canvas/terrain/settlement/roads';
 import { hash2, hsl, type PaintCtx, polyPath, TAU } from '@/lib/utils/canvas/terrain/settlement/style';

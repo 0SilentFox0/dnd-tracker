@@ -1,22 +1,20 @@
 import type { FxAnimation } from './types';
 
 import { halfSize } from '@/components/fx/runtime/anchors';
-import {
-    type BadgeLook,
-    risingBadge,
-} from '@/components/fx/runtime/badge';
+import { type BadgeLook, risingBadge } from '@/components/fx/runtime/badge';
 import {
     clamp01,
     easeOutCubic,
     envelope,
 } from '@/components/fx/runtime/easing';
-import { rand } from '@/components/fx/runtime/geometry';
+import { type FxPoint, rand } from '@/components/fx/runtime/geometry';
 import { emit, flash, ring } from '@/components/fx/runtime/primitives';
 import { perTarget } from '@/components/fx/runtime/recipes';
 import { goldBlade } from '@/components/fx/runtime/shapes';
 import {
     animateEl,
     schedule,
+    type Stage,
     timeline,
 } from '@/components/fx/runtime/stage';
 import { streakBurst } from '@/components/fx/runtime/streaks';
@@ -29,6 +27,9 @@ const FLARE_MS = ARCHETYPE_FX.might.impactMs;
 const SWING_MS = 360;
 
 const TOTAL_MS = 2600;
+
+/** The sigil sword. */
+const LEN = 72;
 
 const GOLD_BADGE: BadgeLook = {
     top: '#fff0b0',
@@ -79,164 +80,191 @@ function wing(
     }
 }
 
+interface Sigil {
+    target: FxPoint;
+    w: number;
+    h: number;
+    sig: FxPoint;
+    halo: HTMLCanvasElement;
+    hot: HTMLCanvasElement;
+    label: string;
+}
+
+// The sword sigil: a downturned blade inside a ring of rays, flaring at FLARE_MS.
+function drawSigil(
+    g: CanvasRenderingContext2D,
+    { sig, halo, hot }: Sigil,
+    t: number
+) {
+    const appear = easeOutCubic(clamp01((t - 200) / 450));
+
+    const gone = clamp01((t - FLARE_MS - SWING_MS) / 300);
+
+    const flare = Math.max(0, 1 - Math.abs(t - FLARE_MS) / 220);
+
+    if (appear <= 0 || gone >= 1) return;
+
+    const a = appear * (1 - gone);
+
+    sprite(
+        g,
+        halo,
+        sig.x,
+        sig.y,
+        (1.3 + flare * 1.3) * appear,
+        undefined,
+        a * (0.45 + flare * 0.4)
+    );
+
+    g.save();
+    g.translate(sig.x, sig.y);
+    g.globalCompositeOperation = 'lighter';
+    g.globalAlpha = a * 0.85;
+    g.strokeStyle = '#ffe39a';
+    g.lineWidth = 1.6;
+    g.beginPath();
+    g.arc(0, 0, 30 * appear, 0, Math.PI * 2);
+    g.stroke();
+
+    for (let r = 0; r < 12; r++) {
+        const ang = (r / 12) * Math.PI * 2 + t / 900;
+
+        const out = 35 + (r % 2) * 7 + flare * 16;
+
+        g.beginPath();
+        g.moveTo(Math.cos(ang) * 33, Math.sin(ang) * 33);
+        g.lineTo(Math.cos(ang) * out, Math.sin(ang) * out);
+        g.stroke();
+    }
+
+    g.globalCompositeOperation = 'source-over';
+    g.globalAlpha = a;
+    g.rotate(Math.PI / 2);
+    g.translate(-LEN / 2, 0);
+    g.shadowColor = '#ffd86b';
+    g.shadowBlur = 10 + flare * 14;
+    goldBlade(g, LEN, '#c8901e', { half: 4 });
+    g.shadowBlur = 0;
+    g.strokeStyle = '#fff8e0';
+    g.lineWidth = 1;
+    g.stroke();
+    g.restore();
+    sprite(g, hot, sig.x, sig.y + LEN * 0.3, flare * 1.4, undefined, flare);
+}
+
+// The radiant swing: a crescent cut sweeping down and across the hero, thick at its head.
+function drawSwing(
+    g: CanvasRenderingContext2D,
+    { target, w, h }: Sigil,
+    t: number
+) {
+    const s = clamp01((t - FLARE_MS) / SWING_MS);
+
+    const tail = clamp01((t - FLARE_MS - SWING_MS) / 300);
+
+    if (s <= 0 || tail >= 1) return;
+
+    const c = { x: target.x, y: target.y - h * 0.5 };
+
+    const a0 = Math.PI * 0.92;
+
+    const head = a0 - easeOutCubic(s) * Math.PI * 0.84;
+
+    const span = Math.min(a0 - head, 1.6);
+
+    g.globalCompositeOperation = 'lighter';
+    g.lineCap = 'butt';
+
+    for (let n = 0; n < 10; n++) {
+        const from = head + (span * n) / 10;
+
+        const to = head + (span * (n + 1)) / 10;
+
+        const thin = 1 - n / 10;
+
+        g.globalAlpha = (1 - tail) * thin;
+        g.strokeStyle = '#ffcf4a';
+        g.lineWidth = 3 + 14 * thin;
+        g.beginPath();
+        g.ellipse(c.x, c.y, w * 0.95, h * 1.4, 0, from, to);
+        g.stroke();
+        g.strokeStyle = '#ffffff';
+        g.lineWidth = 1 + 4 * thin;
+        g.beginPath();
+        g.ellipse(c.x, c.y, w * 0.95, h * 1.4, 0, from, to);
+        g.stroke();
+    }
+}
+
+function drawMight(g: CanvasRenderingContext2D, s: Sigil, t: number) {
+    const { target, w, h, label } = s;
+
+    const open = easeOutCubic(clamp01((t - 250) / 700));
+
+    const wingsAlpha = envelope(clamp01((t - 250) / 1900), 0.2, 0.35);
+
+    wing(g, target.x - w * 0.35, target.y - 4, -1, open, wingsAlpha);
+    wing(g, target.x + w * 0.35, target.y - 4, 1, open, wingsAlpha);
+
+    drawSigil(g, s, t);
+
+    drawSwing(g, s, t);
+
+    g.globalAlpha = 1;
+
+    risingBadge(
+        g,
+        target.x,
+        target.y - h - 8,
+        clamp01((t - FLARE_MS - 450) / 1250),
+        label,
+        GOLD_BADGE,
+        26
+    );
+}
+
+function gatherSpark(stage: Stage, sig: FxPoint) {
+    const a = rand(0, Math.PI * 2);
+
+    const d = rand(60, 110);
+
+    emit(
+        stage,
+        {
+            x: sig.x + Math.cos(a) * d,
+            y: sig.y + Math.sin(a) * d * 0.6,
+        },
+        {
+            tints: GOLD,
+            speed: [d * 2.2, d * 2.6],
+            angle: [a + Math.PI - 0.05, a + Math.PI + 0.05],
+            life: [0.35, 0.45],
+            scale: [0.3, 0.05],
+            drag: 3,
+        }
+    );
+}
+
 export const might: FxAnimation = ({ stage, targets, labels }) =>
     perTarget(stage, targets, 0, async ({ at: target, el }) => {
         const { w, h } = halfSize(el);
 
         const sig = { x: target.x, y: Math.max(40, target.y - h - 26) };
 
-        const len = 72;
+        const s: Sigil = {
+            target,
+            w,
+            h,
+            sig,
+            halo: glow('#ffd86b'),
+            hot: glow('#ffffff'),
+            label: labels.might,
+        };
 
-        const halo = glow('#ffd86b');
+        const run = timeline(stage, TOTAL_MS, (g, t) => drawMight(g, s, t));
 
-        const hot = glow('#ffffff');
-
-        const run = timeline(stage, TOTAL_MS, (g, t) => {
-            const open = easeOutCubic(clamp01((t - 250) / 700));
-
-            const wingsAlpha = envelope(clamp01((t - 250) / 1900), 0.2, 0.35);
-
-            wing(g, target.x - w * 0.35, target.y - 4, -1, open, wingsAlpha);
-            wing(g, target.x + w * 0.35, target.y - 4, 1, open, wingsAlpha);
-
-            // The sword sigil: a downturned blade inside a ring of rays, flaring at FLARE_MS.
-            const appear = easeOutCubic(clamp01((t - 200) / 450));
-
-            const gone = clamp01((t - FLARE_MS - SWING_MS) / 300);
-
-            const flare = Math.max(0, 1 - Math.abs(t - FLARE_MS) / 220);
-
-            if (appear > 0 && gone < 1) {
-                const a = appear * (1 - gone);
-
-                sprite(
-                    g,
-                    halo,
-                    sig.x,
-                    sig.y,
-                    (1.3 + flare * 1.3) * appear,
-                    undefined,
-                    a * (0.45 + flare * 0.4)
-                );
-
-                g.save();
-                g.translate(sig.x, sig.y);
-                g.globalCompositeOperation = 'lighter';
-                g.globalAlpha = a * 0.85;
-                g.strokeStyle = '#ffe39a';
-                g.lineWidth = 1.6;
-                g.beginPath();
-                g.arc(0, 0, 30 * appear, 0, Math.PI * 2);
-                g.stroke();
-
-                for (let r = 0; r < 12; r++) {
-                    const ang = (r / 12) * Math.PI * 2 + t / 900;
-
-                    const out = 35 + (r % 2) * 7 + flare * 16;
-
-                    g.beginPath();
-                    g.moveTo(Math.cos(ang) * 33, Math.sin(ang) * 33);
-                    g.lineTo(Math.cos(ang) * out, Math.sin(ang) * out);
-                    g.stroke();
-                }
-
-                g.globalCompositeOperation = 'source-over';
-                g.globalAlpha = a;
-                g.rotate(Math.PI / 2);
-                g.translate(-len / 2, 0);
-                g.shadowColor = '#ffd86b';
-                g.shadowBlur = 10 + flare * 14;
-                goldBlade(g, len, '#c8901e', { half: 4 });
-                g.shadowBlur = 0;
-                g.strokeStyle = '#fff8e0';
-                g.lineWidth = 1;
-                g.stroke();
-                g.restore();
-                sprite(
-                    g,
-                    hot,
-                    sig.x,
-                    sig.y + len * 0.3,
-                    flare * 1.4,
-                    undefined,
-                    flare
-                );
-            }
-
-            // The radiant swing: a crescent cut sweeping down and across the hero, thick at its head.
-            const s = clamp01((t - FLARE_MS) / SWING_MS);
-
-            const tail = clamp01((t - FLARE_MS - SWING_MS) / 300);
-
-            if (s > 0 && tail < 1) {
-                const c = { x: target.x, y: target.y - h * 0.5 };
-
-                const a0 = Math.PI * 0.92;
-
-                const head = a0 - easeOutCubic(s) * Math.PI * 0.84;
-
-                const span = Math.min(a0 - head, 1.6);
-
-                g.globalCompositeOperation = 'lighter';
-                g.lineCap = 'butt';
-
-                for (let n = 0; n < 10; n++) {
-                    const from = head + (span * n) / 10;
-
-                    const to = head + (span * (n + 1)) / 10;
-
-                    const thin = 1 - n / 10;
-
-                    g.globalAlpha = (1 - tail) * thin;
-                    g.strokeStyle = '#ffcf4a';
-                    g.lineWidth = 3 + 14 * thin;
-                    g.beginPath();
-                    g.ellipse(c.x, c.y, w * 0.95, h * 1.4, 0, from, to);
-                    g.stroke();
-                    g.strokeStyle = '#ffffff';
-                    g.lineWidth = 1 + 4 * thin;
-                    g.beginPath();
-                    g.ellipse(c.x, c.y, w * 0.95, h * 1.4, 0, from, to);
-                    g.stroke();
-                }
-            }
-
-            g.globalAlpha = 1;
-
-            risingBadge(
-                g,
-                target.x,
-                target.y - h - 8,
-                clamp01((t - FLARE_MS - 450) / 1250),
-                labels.might,
-                GOLD_BADGE,
-                26
-            );
-        });
-
-        for (let n = 0; n < 26; n++) {
-            schedule(stage, n * 9, () => {
-                const a = rand(0, Math.PI * 2);
-
-                const d = rand(60, 110);
-
-                emit(
-                    stage,
-                    {
-                        x: sig.x + Math.cos(a) * d,
-                        y: sig.y + Math.sin(a) * d * 0.6,
-                    },
-                    {
-                        tints: GOLD,
-                        speed: [d * 2.2, d * 2.6],
-                        angle: [a + Math.PI - 0.05, a + Math.PI + 0.05],
-                        life: [0.35, 0.45],
-                        scale: [0.3, 0.05],
-                        drag: 3,
-                    }
-                );
-            });
-        }
+        for (let n = 0; n < 26; n++)
+            schedule(stage, n * 9, () => gatherSpark(stage, sig));
 
         schedule(stage, FLARE_MS, () => {
             void flash(stage, sig, '#fff1b8', 120, 380);

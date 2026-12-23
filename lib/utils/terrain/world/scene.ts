@@ -5,7 +5,7 @@ import {
     WORLD_MASK_COUNT,
     WORLD_SYMBOLS,
 } from '@/lib/constants/terrain/world-channels';
-import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
+import { createMaskSet, growMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { emptyScene } from '@/lib/utils/terrain/scene';
 import { worldMaskSize } from '@/lib/utils/terrain/world-size';
 import type { TerrainScene, TerrainStyle } from '@/types/terrain';
@@ -43,9 +43,7 @@ export const keepsWorldMasks = (scene: TerrainScene): boolean =>
     isWorldChannelScene(scene) || isLegacyWorldScene(scene);
 
 export function padWorldMasks(set: MaskSet): MaskSet {
-    while (set.data.length < WORLD_MASK_COUNT) {
-        set.data.push(new Uint8ClampedArray(set.w * set.h * 4));
-    }
+    growMaskSet(set, WORLD_MASK_COUNT);
 
     return set;
 }

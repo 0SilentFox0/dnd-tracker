@@ -1,5 +1,6 @@
 import { ATLAS_CARPET } from '@/lib/constants/terrain/atlas';
 import { clamp } from '@/lib/utils/common/clamp';
+import { smoothstep } from '@/lib/utils/common/easing';
 import { mulberry32 } from '@/lib/utils/common/rng';
 
 export interface CarpetLayer {
@@ -25,13 +26,7 @@ export interface CarpetPoint {
 
 type Scene = { w: number; h: number };
 
-const smooth = (lo: number, hi: number, v: number) => {
-    if (hi <= lo) return v >= hi ? 1 : 0;
-
-    const t = clamp((v - lo) / (hi - lo), 0, 1);
-
-    return t * t * (3 - 2 * t);
-};
+const smooth = (lo: number, hi: number, v: number) => (hi <= lo ? Number(v >= hi) : smoothstep(lo, hi, v));
 
 const hash = (a: number, b: number, c: number, d: number) =>
     (Math.imul(a, 73856093) ^ Math.imul(b, 19349663) ^ Math.imul(c, 83492791) ^ Math.imul(d, 2654435761)) >>> 0;

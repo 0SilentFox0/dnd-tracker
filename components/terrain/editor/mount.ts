@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 
-import type { CoreTerrainTool, TerrainEditorApi, TerrainSaveMount, TerrainToolDef } from '@/lib/hooks/terrain';
-
+import type { CoreTerrainTool, TerrainEditorApi, TerrainToolMount } from '@/lib/hooks/terrain';
 
 export type WithEditorApi = ReactNode | ((api: TerrainEditorApi) => ReactNode);
 
@@ -25,7 +24,7 @@ export type WithEditorApi = ReactNode | ((api: TerrainEditorApi) => ReactNode);
  * - From the Save click to the end of the bake the editor is locked: no `onPointer`, `onHover` or `onKey` calls,
  *   and the panels and the ribbon are inert.
  */
-export interface TerrainEditorMount extends TerrainSaveMount {
+export interface TerrainEditorMount extends TerrainToolMount {
     /** Map name for the header; falls back to the generic editor title. */
     mapName?: string;
     toolbarExtras?: WithEditorApi;
@@ -38,8 +37,4 @@ export interface TerrainEditorMount extends TerrainSaveMount {
     onKey?: (e: KeyboardEvent, api: TerrainEditorApi) => boolean;
     /** Overrides the default hotkeys of the core tools. */
     coreHotkeys?: Partial<Record<CoreTerrainTool, string>>;
-    extraTools?: TerrainToolDef[];
-    coreTools?: CoreTerrainTool[];
-    initialTool?: string;
-    stampTypes?: readonly string[];
 }

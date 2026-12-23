@@ -11,7 +11,7 @@ import {
 } from '@/components/fx/runtime/geometry';
 import { emit, flash, ring } from '@/components/fx/runtime/primitives';
 import { perTarget } from '@/components/fx/runtime/recipes';
-import { show, tween, wait } from '@/components/fx/runtime/stage';
+import { show, type Stage, tween, wait } from '@/components/fx/runtime/stage';
 import { streakBurst } from '@/components/fx/runtime/streaks';
 import { glow, sprite } from '@/components/fx/runtime/texture';
 import { ARCHETYPE_FX } from '@/lib/utils/battle/fx';
@@ -107,6 +107,85 @@ function drawArrow(
     g.restore();
 }
 
+function emitWake(stage: Stage, back: FxPoint, angle: number, dt: number) {
+    perTick(1, dt, () =>
+        emit(stage, back, {
+            tints: VIOLET,
+            speed: [10, 40],
+            angle: [angle + Math.PI - 0.5, angle + Math.PI + 0.5],
+            life: [0.2, 0.4],
+            scale: [0.45, 0.05],
+            spread: 3,
+        })
+    );
+
+    perTick(3, dt, () =>
+        emit(stage, back, {
+            tints: SULFUR,
+            speed: [20, 90],
+            life: [0.4, 0.8],
+            scale: [0.26, 0.04],
+            spread: 7,
+            gravity: 140,
+            drag: 1.5,
+        })
+    );
+
+    if (chance(0.35, dt))
+        emit(stage, back, {
+            tints: SMOKE,
+            speed: [4, 14],
+            life: [0.6, 1],
+            scale: [0.4, 0.9],
+            spread: 3,
+            additive: false,
+            alpha: 0.35,
+            gravity: -12,
+        });
+}
+
+function explode(stage: Stage, pos: FxPoint, angle: number, critical: boolean) {
+    const big = critical ? 1.4 : 1;
+
+    return Promise.all([
+        flash(stage, pos, '#b45cff', 150 * big, 420),
+        flash(stage, pos, '#ffffff', 50 * big, 200),
+        ring(stage, pos, '#c77dff', 480, 52 * big, 4),
+        streakBurst(stage, pos, {
+            colors: ['#ffffff', '#e3c6ff', '#c77dff', '#9b3dff'],
+            count: Math.round(48 * big),
+            angle,
+            cone: 0.7,
+            speed: [260, 680],
+            life: [0.35, 0.75],
+            width: [1.6, 3],
+            gravity: 90,
+            drag: 2,
+            tail: 0.05,
+        }),
+        streakBurst(stage, pos, {
+            colors: ['#fff7b0', '#f2e24a', '#ffd25a'],
+            count: Math.round(34 * big),
+            angle: angle + rand(-0.1, 0.1),
+            cone: 1,
+            speed: [200, 520],
+            life: [0.4, 0.9],
+            width: [1.2, 2.2],
+            gravity: 160,
+            drag: 2,
+            tail: 0.045,
+        }),
+        streakBurst(stage, pos, {
+            colors: ['#c77dff', '#f2e24a', '#ffffff'],
+            count: 22,
+            speed: [120, 300],
+            life: [0.25, 0.5],
+            width: [1.2, 2],
+        }),
+        wait(stage, 500),
+    ]);
+}
+
 export const eldritch: FxAnimation = ({ stage, from, targets, spec }) => {
     const head = glow('#a040ff');
 
@@ -143,40 +222,7 @@ export const eldritch: FxAnimation = ({ stage, from, targets, spec }) => {
                 y: pos.y - Math.sin(angle) * length * 0.55,
             };
 
-            perTick(1, dt, () =>
-                emit(stage, back, {
-                    tints: VIOLET,
-                    speed: [10, 40],
-                    angle: [angle + Math.PI - 0.5, angle + Math.PI + 0.5],
-                    life: [0.2, 0.4],
-                    scale: [0.45, 0.05],
-                    spread: 3,
-                })
-            );
-
-            perTick(3, dt, () =>
-                emit(stage, back, {
-                    tints: SULFUR,
-                    speed: [20, 90],
-                    life: [0.4, 0.8],
-                    scale: [0.26, 0.04],
-                    spread: 7,
-                    gravity: 140,
-                    drag: 1.5,
-                })
-            );
-
-            if (chance(0.35, dt))
-                emit(stage, back, {
-                    tints: SMOKE,
-                    speed: [4, 14],
-                    life: [0.6, 1],
-                    scale: [0.4, 0.9],
-                    spread: 3,
-                    additive: false,
-                    alpha: 0.35,
-                    gravity: -12,
-                });
+            emitWake(stage, back, angle, dt);
         });
 
         const dir = { x: Math.cos(angle), y: Math.sin(angle) };
@@ -194,44 +240,6 @@ export const eldritch: FxAnimation = ({ stage, from, targets, spec }) => {
         });
         hide();
 
-        const big = spec.critical ? 1.4 : 1;
-
-        await Promise.all([
-            flash(stage, pos, '#b45cff', 150 * big, 420),
-            flash(stage, pos, '#ffffff', 50 * big, 200),
-            ring(stage, pos, '#c77dff', 480, 52 * big, 4),
-            streakBurst(stage, pos, {
-                colors: ['#ffffff', '#e3c6ff', '#c77dff', '#9b3dff'],
-                count: Math.round(48 * big),
-                angle,
-                cone: 0.7,
-                speed: [260, 680],
-                life: [0.35, 0.75],
-                width: [1.6, 3],
-                gravity: 90,
-                drag: 2,
-                tail: 0.05,
-            }),
-            streakBurst(stage, pos, {
-                colors: ['#fff7b0', '#f2e24a', '#ffd25a'],
-                count: Math.round(34 * big),
-                angle: angle + rand(-0.1, 0.1),
-                cone: 1,
-                speed: [200, 520],
-                life: [0.4, 0.9],
-                width: [1.2, 2.2],
-                gravity: 160,
-                drag: 2,
-                tail: 0.045,
-            }),
-            streakBurst(stage, pos, {
-                colors: ['#c77dff', '#f2e24a', '#ffffff'],
-                count: 22,
-                speed: [120, 300],
-                life: [0.25, 0.5],
-                width: [1.2, 2],
-            }),
-            wait(stage, 500),
-        ]);
+        await explode(stage, pos, angle, spec.critical);
     });
 };

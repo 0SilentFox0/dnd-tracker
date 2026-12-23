@@ -1,4 +1,4 @@
-import { clamp } from '@/lib/utils/common/clamp';
+import { nearestOnSegment } from '@/lib/utils/common/segment';
 import { bbox, closed, distPoly, pip } from '@/lib/utils/terrain/settlement/geometry';
 import { type CoastFns, coastFns } from '@/lib/utils/terrain/settlement/scene';
 import type { Pt, Settlement, SettlementCoast,SRoad } from '@/types/terrain';
@@ -122,9 +122,7 @@ export function nearRoad(s: Settlement, x: number, y: number, maxD: number): Nea
 
             const dy = q[1] - a[1];
 
-            const l2 = dx * dx + dy * dy || 1;
-
-            const t = clamp(((x - a[0]) * dx + (y - a[1]) * dy) / l2, 0, 1);
+            const t = nearestOnSegment(x, y, a[0], a[1], q[0], q[1]);
 
             const px = a[0] + dx * t;
 

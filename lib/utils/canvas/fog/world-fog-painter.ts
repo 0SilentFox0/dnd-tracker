@@ -84,6 +84,19 @@ function drawCloud(layer: CloudLayer) {
     ctx.restore();
 }
 
+/** The moving clouds, or a still picture of them while they cannot be rendered. */
+function createCloudSource(motion: CloudMotion | null, still: boolean) {
+    let texture: HTMLCanvasElement | null | undefined;
+
+    return (now: number): HTMLCanvasElement | null => {
+        if (motion?.render(still ? 0 : now / 1000)) return motion.canvas;
+
+        if (texture === undefined) texture = cloudTexture();
+
+        return texture;
+    };
+}
+
 export function createWorldFogPainter(p: WorldFogPainterParams): FogPainter {
     const { ctx, shapes, radius, box, crop, cropped, paint, pixels, still } = p;
 
@@ -102,7 +115,7 @@ export function createWorldFogPainter(p: WorldFogPainterParams): FogPainter {
           })
         : null;
 
-    let texture: HTMLCanvasElement | null | undefined;
+    const cloudAt = createCloudSource(p.motion, still);
 
     const paintCloud = (
         progress: number,
@@ -110,16 +123,7 @@ export function createWorldFogPainter(p: WorldFogPainterParams): FogPainter {
         geometry: { z: number; o: { x: number; y: number }; r: number },
         art: CloudLayer['art']
     ) => {
-        const { motion } = p;
-
-        let cloud: HTMLCanvasElement | null = null;
-
-        if (motion?.render(still ? 0 : now / 1000)) cloud = motion.canvas;
-        else {
-            if (texture === undefined) texture = cloudTexture();
-
-            cloud = texture;
-        }
+        const cloud = cloudAt(now);
 
         const current: RevealMask | null =
             cloud && p.masks && cache
@@ -131,7 +135,7 @@ export function createWorldFogPainter(p: WorldFogPainterParams): FogPainter {
         drawCloud({
             ctx,
             cloud,
-            living: cloud === motion?.canvas,
+            living: cloud === p.motion?.canvas,
             still,
             now,
             paint,

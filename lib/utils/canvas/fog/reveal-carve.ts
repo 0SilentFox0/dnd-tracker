@@ -1,3 +1,4 @@
+import { smoothUnit } from '@/lib/utils/common/easing';
 import type { RevealShape } from '@/types/world';
 
 const SOFT_EDGE = 0.25;
@@ -108,7 +109,7 @@ export function drawReveal(
 
     if (radius <= 0) return;
 
-    const easing = smooth ? progress * progress * (3 - 2 * progress) : progress;
+    const easing = smooth ? smoothUnit(progress) : progress;
 
     shapes.forEach((shape, i) =>
         drawShape(target, shape, radius, at, i < fresh ? 1 : easing)

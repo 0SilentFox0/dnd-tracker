@@ -9,7 +9,7 @@ import { useTerrainSave } from './useTerrainSave';
 import { useSingleFlight } from '@/lib/hooks/common';
 import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
 import type { TerrainRenderer } from '@/lib/utils/canvas/terrain/renderer';
-import { cellCoverage } from '@/lib/utils/terrain/mask/coverage';
+import { battleCoverage } from '@/lib/utils/terrain/mask/coverage';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type { TerrainArtRecord, TerrainOwnerRef, TerrainScene } from '@/types/terrain';
 
@@ -110,17 +110,7 @@ export function useTerrainSession({ owner, editor, renderer, mount, on }: Args) 
 
         const resolved = await resolveOwner();
 
-        const { battle } = scene;
-
-        const coverage = battle
-            ? cellCoverage(
-                  masks,
-                  scene.materials.length,
-                  battle.cols,
-                  battle.rows,
-                  Math.max(1, Math.round(masks.w / battle.cols))
-              )
-            : null;
+        const coverage = battleCoverage(scene, masks);
 
         const battleSave = await mount?.battleSave?.({ scene, masks, coverage });
 
