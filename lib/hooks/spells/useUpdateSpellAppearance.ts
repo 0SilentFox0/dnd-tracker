@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { spellKeys } from './keys';
+import { usePutSpell } from './cache';
 
 import { updateSpellAppearance } from '@/lib/api/spells';
 import { useCrudMutation } from '@/lib/hooks/common';
@@ -20,10 +20,7 @@ export function useUpdateSpellAppearance(
     const mutation = useCrudMutation({
         mutationFn: (value: string) =>
             updateSpellAppearance(campaignId, spellId, value || null),
-        invalidateKeys: [
-            spellKeys.list(campaignId),
-            spellKeys.detail(campaignId, spellId),
-        ],
+        onSuccess: usePutSpell(campaignId),
         errorText: t('appearance.saveFailed'),
     });
 

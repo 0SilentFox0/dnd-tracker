@@ -48,10 +48,21 @@ describe('мутації юнітів інвалідують баланс бою
         await act(() => result.current(vars));
 
         expect(invalidate).toHaveBeenCalledWith(
-            expect.objectContaining({ queryKey: ['units', 'c'] })
-        );
-        expect(invalidate).toHaveBeenCalledWith(
             expect.objectContaining({ queryKey: ['battle-balance', 'c'] })
+        );
+    });
+
+    it('a delete also loads the lists again', async () => {
+        const { invalidate, wrapper } = setup();
+
+        const { result } = renderHook(() => run(useDeleteUnit('c')), {
+            wrapper,
+        });
+
+        await act(() => result.current('u1'));
+
+        expect(invalidate).toHaveBeenCalledWith(
+            expect.objectContaining({ queryKey: ['units', 'c'] })
         );
     });
 });

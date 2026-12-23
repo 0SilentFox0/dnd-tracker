@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { putUnit } from './cache';
 import { unitKeys, unitWriteKeys } from './keys';
 
 import {
@@ -11,6 +12,7 @@ import {
     getUnitsCompact,
     updateUnit,
 } from '@/lib/api/units';
+import { battleKeys } from '@/lib/hooks/battles/keys';
 import { invalidateCampaignRules } from '@/lib/hooks/campaigns/invalidate';
 import { useCrudMutation } from '@/lib/hooks/common';
 import { REFERENCE_STALE_MS } from '@/lib/providers/query-provider';
@@ -57,8 +59,11 @@ export function useCreateUnit(campaignId: string) {
 
     return useCrudMutation({
         mutationFn: (data: Partial<Unit>) => createUnit(campaignId, data),
-        invalidateKeys: unitWriteKeys(campaignId),
-        onSuccess: () => invalidateCampaignRules(queryClient, campaignId),
+        invalidateKeys: [battleKeys.balance(campaignId)],
+        onSuccess: (unit) => {
+            putUnit(queryClient, campaignId, unit);
+            invalidateCampaignRules(queryClient, campaignId);
+        },
     });
 }
 
@@ -77,6 +82,8 @@ export function useDeleteUnit(campaignId: string) {
 }
 
 export function useUpdateUnit(campaignId: string) {
+    const queryClient = useQueryClient();
+
     return useCrudMutation({
         mutationFn: ({
             unitId,
@@ -85,9 +92,7 @@ export function useUpdateUnit(campaignId: string) {
             unitId: string;
             data: Partial<Unit>;
         }) => updateUnit(campaignId, unitId, data),
-        invalidateKeys: (_, { unitId }) => [
-            ...unitWriteKeys(campaignId),
-            unitKeys.detail(campaignId, unitId),
-        ],
+        invalidateKeys: [battleKeys.balance(campaignId)],
+        onSuccess: (unit) => putUnit(queryClient, campaignId, unit),
     });
 }

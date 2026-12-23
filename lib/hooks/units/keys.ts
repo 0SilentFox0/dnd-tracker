@@ -3,8 +3,10 @@ import { battleKeys } from '@/lib/hooks/battles/keys';
 export const unitKeys = {
     list: (campaignId: string) => ['units', campaignId] as const,
     compact: (campaignId: string) => ['units', campaignId, 'compact'] as const,
+    knowingAll: (campaignId: string) =>
+        ['units', campaignId, 'knows'] as const,
     knowing: (campaignId: string, spellId: string) =>
-        ['units', campaignId, 'knows', spellId] as const,
+        [...unitKeys.knowingAll(campaignId), spellId] as const,
     detail: (campaignId: string, unitId: string) =>
         ['unit', campaignId, unitId] as const,
     // own root, so unit detail invalidation does not refetch the profile

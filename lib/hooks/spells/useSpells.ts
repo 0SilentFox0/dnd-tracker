@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 
+import { usePutSpell } from './cache';
 import { spellKeys } from './keys';
 
 import {
@@ -95,7 +96,7 @@ export function useRemoveSpellFromGroup(campaignId: string) {
     return useCrudMutation({
         mutationFn: (spellId: string) =>
             removeSpellFromGroup(campaignId, spellId),
-        invalidateKeys: [spellKeys.list(campaignId)],
+        onSuccess: usePutSpell(campaignId),
     });
 }
 
@@ -103,10 +104,7 @@ export function useMoveSpellToGroup(campaignId: string) {
     return useCrudMutation({
         mutationFn: (data: { spellId: string; groupId: string | null }) =>
             moveSpellToGroup(campaignId, data.spellId, data.groupId),
-        invalidateKeys: (_, { spellId }) => [
-            spellKeys.list(campaignId),
-            spellKeys.detail(campaignId, spellId),
-        ],
+        onSuccess: usePutSpell(campaignId),
     });
 }
 
@@ -130,7 +128,7 @@ export function useSpell(campaignId: string, spellId: string) {
 export function useCreateSpell(campaignId: string) {
     return useCrudMutation({
         mutationFn: (data: CreateSpellInput) => createSpell(campaignId, data),
-        invalidateKeys: [spellKeys.list(campaignId)],
+        onSuccess: usePutSpell(campaignId),
     });
 }
 
@@ -138,10 +136,7 @@ export function useUpdateSpell(campaignId: string, spellId: string) {
     return useCrudMutation({
         mutationFn: (data: UpdateSpellInput) =>
             updateSpell(campaignId, spellId, data),
-        invalidateKeys: [
-            spellKeys.detail(campaignId, spellId),
-            spellKeys.list(campaignId),
-        ],
+        onSuccess: usePutSpell(campaignId),
     });
 }
 
