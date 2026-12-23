@@ -1,4 +1,5 @@
 export {
+    CORE_TOOLS,
     type CoreTerrainTool,
     type MaskEdit,
     MAX_TERRAIN_MATERIALS,
@@ -14,16 +15,15 @@ export { terrainKeys } from './keys';
 export { type AnimMaskImages, maskToAlpha, useAnimMask } from './useAnimMask';
 export { type BattleTerrainInitial, useBattleTerrainInitial } from './useBattleTerrainInitial';
 export { useBattleTerrainOwned } from './useBattleTerrainOwned';
-export { useEditorKeys } from './useEditorKeys';
+export { useGeneratedPreview } from './useGeneratedPreview';
 export { type EditorLayout, useMapEditorUi } from './useMapEditorUi';
 export { useMaterialSwatches } from './useMaterialSwatches';
 export { usePaletteGroups } from './usePaletteGroups';
 export { useTerrainAnim } from './useTerrainAnim';
 export { useTerrainEditor } from './useTerrainEditor';
-export { useTerrainExit } from './useTerrainExit';
-export { useTerrainRender } from './useTerrainRender';
-export { type TerrainSaveMount, useTerrainSession } from './useTerrainSession';
-export { type TerrainViewport, useTerrainViewport } from './useTerrainViewport';
+export { useTerrainHotkeys } from './useTerrainHotkeys';
+export type { TerrainViewport } from './useTerrainViewport';
+export { type TerrainToolMount, type TerrainWorkbench, useTerrainWorkbench } from './useTerrainWorkbench';
 export { useWebglContext } from './useWebglContext';
 export { useWorldAnimMask, type WorldAnimMask } from './useWorldAnimMask';
 export { type PathKind, type RoadStyle, useWorldPaths } from './useWorldPaths';

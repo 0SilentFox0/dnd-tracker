@@ -1,6 +1,6 @@
 'use client';
 
-import { type ComponentType, useEffect, useRef, useState } from 'react';
+import { type ComponentType, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Dices, RefreshCw } from 'lucide-react';
 
@@ -8,8 +8,7 @@ import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { Button } from '@/components/ui/button';
 import { LabeledInput } from '@/components/ui/labeled-input';
 import { SelectField } from '@/components/ui/select-field';
-import { renderTerrainPreview } from '@/lib/utils/canvas/terrain/preview';
-import { whenIdle } from '@/lib/utils/common/idle';
+import { useGeneratedPreview } from '@/lib/hooks/terrain';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type { TerrainGenerator, TerrainScene, TerrainStyle } from '@/types/terrain';
 
@@ -66,69 +65,23 @@ function GenerateTerrainForm<P>({
 
     const ts = useTranslations('common.states');
 
-    const north = useTranslations('terrain.location')('compassNorth');
-
     const [seed, setSeed] = useState(() => dialog.initialSeed());
 
     const [style, setStyle] = useState<TerrainStyle>('color');
 
     const [param, setParam] = useState<P>(params?.initial as P);
 
-    const [rendering, setRendering] = useState(true);
-
-    const canvasRef = useRef<HTMLCanvasElement>(null);
-
     const { open, generate } = dialog;
 
     const extra = params?.extra(param);
 
-    useEffect(() => {
-        if (!open) return;
-
-        let cancelled = false;
-
-        const cancelIdle = whenIdle(async () => {
-            setRendering(true);
-
-            const k = Math.min(1, preview.edge / Math.max(size.w, size.h));
-
-            const result = await generate({
-                seed,
-                style,
-                size: { w: Math.max(1, Math.round(size.w * k)), h: Math.max(1, Math.round(size.h * k)) },
-                ...(params && { extra: params.extra(param) }),
-            });
-
-            if (cancelled) return;
-
-            const image = await renderTerrainPreview(
-                result.scene,
-                result.masks,
-                preview.fallback,
-                () => cancelled,
-                { north }
-            );
-
-            if (cancelled) return;
-
-            setRendering(false);
-
-            const canvas = canvasRef.current;
-
-            const ctx = canvas?.getContext('2d');
-
-            if (!canvas || !ctx) return;
-
-            canvas.width = image.width;
-            canvas.height = image.height;
-            ctx.putImageData(image, 0, 0);
-        });
-
-        return () => {
-            cancelled = true;
-            cancelIdle();
-        };
-    }, [open, generate, seed, style, params, param, preview, size.w, size.h, north]);
+    const { canvasRef, rendering } = useGeneratedPreview({
+        open,
+        generate,
+        request: { seed, style, params, param },
+        size,
+        preview,
+    });
 
     const another = () => setSeed(dialog.initialSeed());
 

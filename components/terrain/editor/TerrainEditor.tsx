@@ -1,48 +1,25 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
-import { Palette, Save, X } from 'lucide-react';
 
-import { BrushOptions } from './BrushOptions';
+import { CoreToolOptions } from './CoreToolOptions';
+import { EditorActions } from './EditorActions';
 import { EditorAlert } from './EditorAlert';
-import { HotkeyPopover } from './HotkeyPopover';
 import { MapEditorShell } from './MapEditorShell';
-import { MaterialPalette } from './MaterialPalette';
 import type { TerrainEditorMount, WithEditorApi } from './mount';
 import { NoWebgl } from './NoWebgl';
-import { PaintEraseSwitch } from './PaintEraseSwitch';
 import { TerrainCanvas } from './TerrainCanvas';
-import { CORE_TOOL_GROUPS, CORE_TOOL_ICONS, TerrainToolbar, type ToolbarTool } from './TerrainToolbar';
+import { TerrainToolbar } from './TerrainToolbar';
+import { useToolList } from './useToolList';
 
-import { Button } from '@/components/ui/button';
 import { FullscreenOverlay } from '@/components/ui/fullscreen-overlay';
-import {
-    type CoreTerrainTool,
-    MAX_TERRAIN_MATERIALS,
-    type TerrainPoint,
-    useEditorKeys,
-    useMapEditorUi,
-    useTerrainEditor,
-    useTerrainExit,
-    useTerrainRender,
-    useTerrainSession,
-    useTerrainViewport,
-} from '@/lib/hooks/terrain';
-import { useTranslator } from '@/lib/i18n/use-translator';
-import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
+import { CORE_TOOLS, useMapEditorUi, useTerrainHotkeys, useTerrainWorkbench } from '@/lib/hooks/terrain';
+import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type { TerrainMode, TerrainOwnerRef, TerrainScene } from '@/types/terrain';
 
 export type { TerrainEditorMount } from './mount';
-
-const MASK_LONGEST_EDGE = 1024;
-
-const SIZE_STEP = 1.2;
-
-const CORE_TOOLS: readonly CoreTerrainTool[] = ['material', 'stamp', 'eraser'];
-
-const HOTKEYS: Record<CoreTerrainTool, string> = { material: 'B', stamp: 'S', eraser: 'E' };
 
 interface TerrainEditorProps {
     owner?: TerrainOwnerRef;
@@ -53,261 +30,56 @@ interface TerrainEditorProps {
     onClose(): void;
 }
 
-export function defaultMaskSize(mode: TerrainMode, size: { w: number; h: number }) {
-    if (mode === 'battle') return { w: size.w, h: size.h };
-
-    const k = Math.min(1, MASK_LONGEST_EDGE / Math.max(size.w, size.h));
-
-    return { w: Math.max(1, Math.round(size.w * k)), h: Math.max(1, Math.round(size.h * k)) };
-}
-
-export function TerrainEditor({
-    owner,
-    mode,
-    initialScene,
-    initialMasks,
-    mount,
-    onClose,
-}: TerrainEditorProps) {
-    const t = useTranslations('terrain');
-
-    const tDynamic = useTranslator('terrain');
+export function TerrainEditor({ mount, ...props }: TerrainEditorProps) {
+    const t = useTranslations('terrain.editor');
 
     const rootRef = useRef<HTMLDivElement>(null);
-
-    const canvasRef = useRef<HTMLCanvasElement>(null);
-
-    /** Last point of the active stroke. */
-    const drawing = useRef<TerrainPoint | null>(null);
-
-    const coreTools = mount?.coreTools ?? CORE_TOOLS;
-
-    const hotkeys = { ...HOTKEYS, ...mount?.coreHotkeys };
 
     const [hotkeysOpen, setHotkeysOpen] = useState(false);
 
     const ui = useMapEditorUi();
 
-    const [masks] = useState(() => {
-        if (initialMasks) return initialMasks;
+    const tools = useToolList(mount);
 
-        const { w, h } = defaultMaskSize(mode, initialScene.size);
+    const workbench = useTerrainWorkbench({ ...props, mount });
 
-        return createMaskSet(w, h, Math.max(1, Math.ceil(initialScene.materials.length / 4)));
-    });
+    const { editor, viewport, session, history, noWebgl, contextLost, requestClose } = workbench;
 
-    const { renderer, noWebgl, contextLost, drawView, redraw, settle, syncScene } = useTerrainRender(
-        canvasRef,
-        masks
-    );
-
-    const editor = useTerrainEditor({
-        scene: initialScene,
-        masks,
-        mode,
-        extraTools: mount?.extraTools,
-        initialTool:
-            mount?.initialTool ??
-            (coreTools.includes('material') ? 'material' : (coreTools[0] ?? mount?.extraTools?.[0]?.id)),
-        stampTypes: mount?.stampTypes,
-        onMasksChanged: (dirty, touched) => redraw(initialScene, dirty, false, false, touched),
-        groundOf: (p) => renderer?.groundPoint(p) ?? p,
-    });
-
-    const { sceneDraft } = editor;
-
-    const viewport = useTerrainViewport({
-        canvasRef,
-        scene: sceneDraft.size,
-        onChange: drawView,
-        strokeActive: () => drawing.current !== null,
-    });
-
-    const finishStroke = () => {
-        const at = drawing.current;
-
-        if (!at) return;
-
-        drawing.current = null;
-        editor.pointer.up(at);
-        settle();
-    };
-
-    const session = useTerrainSession({
-        owner: owner ?? null,
-        editor,
-        renderer,
-        mount,
-        on: {
-            start: () => {
-                finishStroke();
-                editor.pointer.hover(null);
-            },
-            baked: viewport.refresh,
-            close: onClose,
-        },
-    });
-
-    const { busy, unsaved, phase, conflict, saveError } = session;
-
-    const pointer = {
-        down: (p: TerrainPoint) => {
-            if (busy || contextLost) return;
-
-            drawing.current = p;
-            editor.pointer.down(p);
-        },
-        move: (p: TerrainPoint) => {
-            if (!drawing.current) return;
-
-            drawing.current = p;
-            editor.pointer.move(p);
-        },
-        up: (p: TerrainPoint) => {
-            if (drawing.current) drawing.current = p;
-
-            finishStroke();
-        },
-        hover: (p: TerrainPoint | null) => {
-            if (!busy) editor.pointer.hover(p);
-        },
-    };
-
-    const history = {
-        canUndo: editor.canUndo,
-        canRedo: editor.canRedo,
-        undo: () => {
-            editor.undo();
-            settle();
-        },
-        redo: () => {
-            editor.redo();
-            settle();
-        },
-    };
-
-    useEffect(() => syncScene(sceneDraft), [sceneDraft, syncScene]);
-
-    const { tool, setTool, brush, setBrush } = editor;
-
-    const requestClose = useTerrainExit({
-        dirty: editor.dirty,
-        unsaved: unsaved && !noWebgl,
-        busy,
-        close: onClose,
-    });
-
-    useEditorKeys({
+    useTerrainHotkeys({
         rootRef,
-        handle: (e) => {
-            const key = e.key.toLowerCase();
-
-            if (busy) {
-                if (e.metaKey || e.ctrlKey || e.altKey) return false;
-
-                if (key === '0') viewport.fit();
-                else if (key === '1') viewport.actual();
-                else return key === 'escape';
-
-                return true;
-            }
-
-            if (mount?.onKey?.(e, editor.api)) return true;
-
-            if (key === 'escape') {
-                void requestClose();
-
-                return true;
-            }
-
-            if ((e.metaKey || e.ctrlKey) && key === 'z') {
-                e.preventDefault();
-
-                if (e.shiftKey) history.redo();
-                else history.undo();
-
-                return true;
-            }
-
-            if (e.metaKey || e.ctrlKey || e.altKey) return false;
-
-            const core = coreTools.find((id) => hotkeys[id].toLowerCase() === key);
-
-            const custom = mount?.extraTools?.find((def) => def.hotkey.toLowerCase() === key);
-
-            const next = core ?? custom?.id;
-
-            if (next) {
-                setTool(next);
-
-                return true;
-            }
-
-            if (key === 'y' && mount?.stylePanel) ui.toggleStyle();
-            else if (key === '?') setHotkeysOpen((v) => !v);
-            else if (key === '0') viewport.fit();
-            else if (key === '1') viewport.actual();
-            else if (key === '[') setBrush({ size: brush.size / SIZE_STEP });
-            else if (key === ']') setBrush({ size: brush.size * SIZE_STEP });
-            else return false;
-
-            return true;
+        workbench,
+        tools,
+        onKey: mount?.onKey,
+        on: {
+            help: () => setHotkeysOpen((v) => !v),
+            style: mount?.stylePanel ? ui.toggleStyle : undefined,
         },
     });
 
-    if (noWebgl) return <NoWebgl onClose={onClose} />;
+    if (noWebgl) return <NoWebgl onClose={props.onClose} />;
 
-    const withApi = (node: WithEditorApi) =>
-        typeof node === 'function' ? node(editor.api) : node;
+    const { busy, conflict, saveError } = session;
 
-    const tools: ToolbarTool[] = [
-        ...coreTools.map((id) => ({
-            id,
-            icon: CORE_TOOL_ICONS[id],
-            hotkey: hotkeys[id],
-            name: t(`tools.${id}.name`),
-            hint: t(`tools.${id}.hint`),
-            group: CORE_TOOL_GROUPS[id],
-        })),
-        ...(mount?.extraTools ?? []).map((def) => ({
-            id: def.id,
-            icon: def.icon,
-            hotkey: def.hotkey,
-            name: tDynamic(def.labelKey),
-            hint: def.hintKey ? tDynamic(def.hintKey) : undefined,
-            group: def.group,
-        })),
-    ];
+    const { tool, brush } = editor;
+
+    const { size } = editor.sceneDraft;
+
+    const withApi = (node: WithEditorApi) => (typeof node === 'function' ? node(editor.api) : node);
+
+    const close = () => void requestClose();
 
     const activeTool = tools.find((entry) => entry.id === tool);
 
-    const status = !busy
-        ? null
-        : phase === 'baking'
-          ? t('editor.baking')
-          : phase === 'uploading'
-            ? t('editor.uploading')
-            : t('editor.saving');
+    const coreActive = (mount?.coreTools ?? CORE_TOOLS).some((id) => id === tool);
 
-    const { size } = sceneDraft;
+    const bakeFailed = session.phase === 'error';
 
-    const coreActive = coreTools.some((id) => id === tool);
-
-    const hotkeyEntries = {
-        tools: tools.map(({ hotkey, name }) => ({ keys: hotkey, label: name })),
-        core: [
-            { keys: 'Ctrl+Z', label: t('editor.undo') },
-            { keys: 'Shift+Ctrl+Z', label: t('editor.redo') },
-            ...(mount?.stylePanel ? [{ keys: 'Y', label: t('editor.style.button') }] : []),
-            { keys: '[ ]', label: t('editor.hotkeys.size') },
-            { keys: '0', label: t('editor.zoom.fit') },
-            { keys: '1', label: t('editor.zoom.actual') },
-            { keys: 'Esc', label: t('editor.cancel') },
-        ],
-    };
+    const cursor = coreActive
+        ? { size: brush.size, dashed: tool === 'eraser' || (tool === 'material' && editor.materialErase) }
+        : (mount?.extraTools?.find((def) => def.id === tool)?.cursor?.(editor.api) ?? null);
 
     return createPortal(
-        <FullscreenOverlay rootRef={rootRef} label={t('editor.title')} modal className="z-50 flex flex-col bg-hud-page">
+        <FullscreenOverlay rootRef={rootRef} label={t('title')} modal className="z-50 flex flex-col bg-hud-page">
             <MapEditorShell
                 layout={ui.layout}
                 tools={{
@@ -315,126 +87,65 @@ export function TerrainEditor({
                     locked: busy,
                     onOpenChange: ui.setToolsOpen,
                     labels: {
-                        open: t('editor.toolsPanel.open'),
-                        close: t('editor.close'),
-                        expand: t('editor.toolsPanel.expand'),
-                        collapse: t('editor.toolsPanel.collapse'),
+                        open: t('toolsPanel.open'),
+                        close: t('close'),
+                        expand: t('toolsPanel.expand'),
+                        collapse: t('toolsPanel.collapse'),
                     },
                 }}
                 header={{
-                    title: mount?.mapName ?? t('editor.title'),
-                    modeLabel: t(`editor.modes.${mode}`),
-                    closeLabel: t('editor.close'),
-                    onClose: () => void requestClose(),
+                    title: mount?.mapName ?? t('title'),
+                    modeLabel: t(`modes.${props.mode}`),
+                    closeLabel: t('close'),
+                    onClose: close,
                     ribbon: (
                         <TerrainToolbar
                             tools={tools}
                             tool={tool}
-                            onTool={setTool}
+                            onTool={editor.setTool}
                             history={history}
                             extras={withApi(mount?.toolbarExtras)}
                         />
                     ),
                     actions: (
-                        <>
-                            {status && <span className="max-w-24 truncate text-sm text-hud-muted">{status}</span>}
-                            <HotkeyPopover
-                                title={t('editor.hotkeys.title')}
-                                open={hotkeysOpen}
-                                onOpenChange={setHotkeysOpen}
-                                {...hotkeyEntries}
-                            />
-                            {mount?.stylePanel && (
-                                <Button
-                                    variant="outline"
-                                    size={ui.layout === 'phone' ? 'icon' : 'default'}
-                                    aria-label={t('editor.style.button')}
-                                    title={t('editor.style.button')}
-                                    aria-expanded={ui.styleOpen}
-                                    onClick={ui.toggleStyle}
-                                >
-                                    <Palette aria-hidden />
-                                    {ui.layout !== 'phone' && (
-                                        <>
-                                            {t('editor.style.button')}
-                                            <kbd className="rounded-sm border border-hud-faint-deco px-1 text-xs">Y</kbd>
-                                        </>
-                                    )}
-                                </Button>
-                            )}
-                            <Button
-                                variant="outline"
-                                size={ui.layout === 'phone' ? 'icon' : 'default'}
-                                aria-label={t('editor.cancel')}
-                                title={t('editor.cancel')}
-                                onClick={() => void requestClose()}
-                                disabled={busy}
-                            >
-                                {ui.layout === 'phone' ? <X aria-hidden /> : t('editor.cancel')}
-                            </Button>
-                            <Button onClick={session.save} disabled={busy || !unsaved}>
-                                <Save aria-hidden />
-                                {t('editor.save')}
-                            </Button>
-                        </>
+                        <EditorActions
+                            session={session}
+                            compact={ui.layout === 'phone'}
+                            hotkeys={{ tools, open: hotkeysOpen, onOpenChange: setHotkeysOpen }}
+                            style={mount?.stylePanel ? { open: ui.styleOpen, onToggle: ui.toggleStyle } : undefined}
+                            onCancel={close}
+                        />
                     ),
                 }}
                 alert={
-                    !busy && (conflict || saveError || phase === 'error') && (
+                    !busy && (conflict || saveError || bakeFailed) && (
                         <EditorAlert
                             conflict={conflict}
-                            bakeFailed={phase === 'error' && !saveError}
+                            bakeFailed={bakeFailed && !saveError}
                             onOverwrite={session.overwrite}
                             onRetryBake={session.retryBake}
                         />
                     )
                 }
                 toolPanel={{
-                    header: activeTool
-                        ? { icon: activeTool.icon, name: activeTool.name, hotkey: activeTool.hotkey, hint: activeTool.hint }
-                        : null,
+                    header: activeTool ?? null,
                     body: (
-                        <>
-                            {tool === 'material' && coreTools.includes('material') && (
-                                <PaintEraseSwitch erasing={editor.materialErase} onChange={editor.setMaterialErase} />
-                            )}
-                            {tool === 'material' && coreTools.includes('material') && (
-                                <MaterialPalette
-                                    mode={mode}
-                                    style={sceneDraft.style}
-                                    value={editor.material}
-                                    used={sceneDraft.materials}
-                                    limit={MAX_TERRAIN_MATERIALS - sceneDraft.fx.length}
-                                    onChange={editor.setMaterial}
-                                />
-                            )}
+                        <CoreToolOptions
+                            editor={editor}
+                            mode={props.mode}
+                            core={coreActive}
+                            stampTypes={mount?.stampTypes}
+                        >
                             {withApi(mount?.toolPanel)}
-                            {coreActive && (
-                                <BrushOptions
-                                    brush={brush}
-                                    maxSize={size.w}
-                                    onChange={setBrush}
-                                    stamp={
-                                        tool === 'stamp'
-                                            ? {
-                                                  style: sceneDraft.style,
-                                                  type: editor.stampType,
-                                                  types: mount?.stampTypes,
-                                                  onType: editor.setStampType,
-                                              }
-                                            : undefined
-                                    }
-                                />
-                            )}
-                        </>
+                        </CoreToolOptions>
                     ),
                 }}
                 style={
                     mount?.stylePanel
                         ? {
-                              title: t('editor.style.button'),
-                              subtitle: t('editor.style.subtitle'),
-                              closeLabel: t('editor.close'),
+                              title: t('style.button'),
+                              subtitle: t('style.subtitle'),
+                              closeLabel: t('close'),
                               open: ui.styleOpen,
                               inFlow: ui.wide,
                               onOpenChange: ui.setStyleOpen,
@@ -444,18 +155,12 @@ export function TerrainEditor({
                 }
             >
                 <TerrainCanvas
-                    canvasRef={canvasRef}
+                    canvasRef={workbench.canvasRef}
                     size={size}
-                    pointer={pointer}
+                    pointer={workbench.pointer}
                     viewport={viewport}
                     contextLost={contextLost}
-                    cursor={
-                        busy
-                            ? null
-                            : coreActive
-                            ? { size: brush.size, dashed: tool === 'eraser' || (tool === 'material' && editor.materialErase) }
-                            : (mount?.extraTools?.find((def) => def.id === tool)?.cursor?.(editor.api) ?? null)
-                    }
+                    cursor={busy ? null : cursor}
                     overlay={mount?.overlay?.(editor.api, { size, scale: viewport.cssScale })}
                 />
             </MapEditorShell>
