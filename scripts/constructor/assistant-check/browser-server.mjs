@@ -62,6 +62,15 @@ try {
             {
                 name: 'next-browser-stubs',
                 setup(build) {
+                    // reached through the battle barrel, never called in the browser
+                    build.onResolve({ filter: /^node:crypto$/ }, (args) => ({
+                        path: args.path,
+                        namespace: 'node-stub',
+                    }));
+                    build.onLoad({ filter: /.*/, namespace: 'node-stub' }, () => ({
+                        contents: `export const createHash=()=>{throw Error('node:crypto is not available in the browser')};`,
+                        loader: 'js',
+                    }));
                     build.onResolve(
                         { filter: /^next\/(link|image|navigation)$/ },
                         (args) => ({ path: args.path, namespace: 'next-stub' })
@@ -71,7 +80,7 @@ try {
                         (args) => ({
                             contents:
                                 args.path === 'next/navigation'
-                                    ? `export const useRouter=()=>({push:()=>{},refresh:()=>{}});export const usePathname=()=>'/';export const useSearchParams=()=>new URLSearchParams(location.search);`
+                                    ? `export const useRouter=()=>({push:()=>{},refresh:()=>{}});export const usePathname=()=>'/';export const useSearchParams=()=>new URLSearchParams(location.search);export const useParams=()=>({});export const notFound=()=>{throw Error('notFound')};`
                                     : `import React from 'react'; export default function Link({children,href,...props}){return React.createElement('a',{href,...props},children);}`,
                             loader: 'js',
                             resolveDir: process.cwd(),
