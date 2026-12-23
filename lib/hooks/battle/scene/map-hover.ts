@@ -30,6 +30,9 @@ export interface MapHoverSource {
     subscribe: CellStore['subscribe'];
 }
 
+/** `hover`: what the pointer adds to the static view; only the overlay layers read it. */
+export type BattleMapLiveView = BattleMapView & { hover?: MapHoverSource };
+
 const NOTHING: MapHoverView = {
     preview: null,
     trajectory: null,

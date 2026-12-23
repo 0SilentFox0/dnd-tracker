@@ -5,6 +5,7 @@ import {
     isSystemActionPending,
     useBattleSceneActions,
     useBattleSceneData,
+    useBattleSceneStatus,
 } from '@/lib/hooks/battle';
 import { critRulesOf } from '@/lib/utils/battle/attack/crit-rules';
 import { enabledCritEffects } from '@/lib/utils/battle/crit-choice/catalog';
@@ -24,6 +25,8 @@ export function useCritChoiceDialog() {
     const { battle, viewer } = useBattleSceneData();
 
     const { actions } = useBattleSceneActions();
+
+    const status = useBattleSceneStatus();
 
     const { rows: riderRows } = useRiderRows();
 
@@ -60,6 +63,6 @@ export function useCritChoiceDialog() {
                 })
             ),
         cancel: () => actions.system.mutate(critChoiceOp({ cancel: true })),
-        isSubmitting: isSystemActionPending(actions.system, 'crit-choice'),
+        isSubmitting: isSystemActionPending(status, 'crit-choice'),
     };
 }

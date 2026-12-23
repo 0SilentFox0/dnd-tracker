@@ -4,6 +4,7 @@ import {
     isSystemActionPending,
     useBattleSceneActions,
     useBattleSceneData,
+    useBattleSceneStatus,
 } from '@/lib/hooks/battle';
 import { findFlags } from '@/lib/utils/battle/kit';
 import {
@@ -46,6 +47,8 @@ export function useInitiativeSwap(hero: BattleParticipant) {
 
     const { actions } = useBattleSceneActions();
 
+    const status = useBattleSceneStatus();
+
     const heroId = hero.basicInfo.id;
 
     const allies = order.filter(
@@ -72,7 +75,7 @@ export function useInitiativeSwap(hero: BattleParticipant) {
                 initiativeSwapOp({ actorId: heroId, allyId })
             ),
         isSubmitting: isSystemActionPending(
-            actions.system,
+            status,
             'initiative-swap'
         ),
     };
@@ -82,6 +85,8 @@ export function useInitiativeSwapPrompt() {
     const { order, requests, input, viewer } = useSwapTable();
 
     const { actions } = useBattleSceneActions();
+
+    const status = useBattleSceneStatus();
 
     const byId = (id: string) => order.find((p) => p.basicInfo.id === id);
 
@@ -106,7 +111,7 @@ export function useInitiativeSwapPrompt() {
         accept: () => respond(true),
         decline: () => respond(false),
         isSubmitting: isSystemActionPending(
-            actions.system,
+            status,
             'initiative-swap-respond'
         ),
     };

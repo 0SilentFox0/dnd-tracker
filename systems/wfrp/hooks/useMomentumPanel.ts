@@ -5,6 +5,7 @@ import {
     isSystemActionPending,
     useBattleSceneActions,
     useBattleSceneData,
+    useBattleSceneStatus,
 } from '@/lib/hooks/battle';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
@@ -169,6 +170,8 @@ export function useMomentumPanel(
 
     const { actions } = useBattleSceneActions();
 
+    const status = useBattleSceneStatus();
+
     if (
         editionOf(battle.rules).momentumModel !== 'participant' ||
         turn.current?.basicInfo.id !== hero.basicInfo.id
@@ -284,7 +287,7 @@ export function useMomentumPanel(
             'grapple',
             'movement',
             'talent-action',
-        ].some((kind) => isSystemActionPending(actions.system, kind)),
+        ].some((kind) => isSystemActionPending(status, kind)),
         can: {
             disengage: canDisengage,
             run: freeMove,

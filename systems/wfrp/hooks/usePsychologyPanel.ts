@@ -4,6 +4,7 @@ import {
     isSystemActionPending,
     useBattleSceneActions,
     useBattleSceneData,
+    useBattleSceneStatus,
 } from '@/lib/hooks/battle';
 import { inPlay } from '@/lib/utils/abilities/engine/core/participants';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
@@ -37,6 +38,8 @@ export function usePsychologyPanel(
     const { battle, turn, viewer } = useBattleSceneData();
 
     const { actions } = useBattleSceneActions();
+
+    const status = useBattleSceneStatus();
 
     const participantId = hero.basicInfo.id;
 
@@ -104,8 +107,8 @@ export function usePsychologyPanel(
                 intimidateOp({ participantId, targetId, serverRoll: true })
             ),
         isPending:
-            isSystemActionPending(actions.system, 'frenzy') ||
-            isSystemActionPending(actions.system, 'passion') ||
-            isSystemActionPending(actions.system, 'intimidate'),
+            isSystemActionPending(status, 'frenzy') ||
+            isSystemActionPending(status, 'passion') ||
+            isSystemActionPending(status, 'intimidate'),
     };
 }

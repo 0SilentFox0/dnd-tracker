@@ -4,6 +4,7 @@ import {
     isSystemActionPending,
     useBattleSceneActions,
     useBattleSceneData,
+    useBattleSceneStatus,
 } from '@/lib/hooks/battle';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -35,6 +36,8 @@ export function useDispelPanel(hero: BattleParticipant): DispelPanel | null {
     const { battle, turn } = useBattleSceneData();
 
     const { actions } = useBattleSceneActions();
+
+    const status = useBattleSceneStatus();
 
     if (
         editionOf(battle.rules).magicModel !== 'canon5e' ||
@@ -79,6 +82,6 @@ export function useDispelPanel(hero: BattleParticipant): DispelPanel | null {
                     serverRoll: true,
                 })
             ),
-        isPending: isSystemActionPending(actions.system, 'dispel'),
+        isPending: isSystemActionPending(status, 'dispel'),
     };
 }

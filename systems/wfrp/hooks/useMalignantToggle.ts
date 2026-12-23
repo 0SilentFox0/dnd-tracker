@@ -4,6 +4,7 @@ import {
     isSystemActionPending,
     useBattleSceneActions,
     useBattleSceneData,
+    useBattleSceneStatus,
 } from '@/lib/hooks/battle';
 import { malignantOp } from '@/systems/wfrp/api/battle';
 import { editionOf } from '@/systems/wfrp/rules/edition';
@@ -15,12 +16,14 @@ export function useMalignantToggle(participant: BattleParticipant) {
 
     const { actions } = useBattleSceneActions();
 
+    const status = useBattleSceneStatus();
+
     const on = wfrpState(participant).malignant === true;
 
     return {
         available: editionOf(battle.rules).magicModel === 'canon5e',
         on,
-        isPending: isSystemActionPending(actions.system, 'malignant'),
+        isPending: isSystemActionPending(status, 'malignant'),
         toggle: () =>
             actions.system.mutate(malignantOp(participant.basicInfo.id, !on)),
     };

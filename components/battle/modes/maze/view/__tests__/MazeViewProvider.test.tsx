@@ -12,7 +12,6 @@ import '@/components/systems/registry';
 import { ParticipantList } from '@/components/battle/participants/ParticipantList';
 import { ParticipantSide } from '@/lib/constants/battle';
 import {
-    BattleSceneContext,
     BattleSceneDataContext,
     ModeViewContext,
     useModeView,
@@ -21,6 +20,7 @@ import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { useAttackWizard } from '@/lib/hooks/battle/attack/useAttackWizard';
 import { useMazeView } from '@/lib/hooks/battle/modes/maze';
 import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
+import type { BattleSceneData } from '@/lib/hooks/battle/types';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
@@ -226,11 +226,6 @@ describe('маска лабіринту для гравця під MazeViewProvi
     });
 
     it('неактивний провайдер віддає контексти сцени без копій, активний для гравця — маскує, не чіпаючи зовнішні', () => {
-        const useSceneContexts = () => ({
-            data: useContext(BattleSceneDataContext),
-            value: useContext(BattleSceneContext),
-        });
-
         const ids = (list: { basicInfo: { id: string } }[] | undefined) =>
             list?.map((p) => p.basicInfo.id);
 
@@ -238,10 +233,10 @@ describe('маска лабіринту для гравця під MazeViewProvi
             const s = mazeScene({ maze });
 
             const captureOuter =
-                vi.fn<(ctx: ReturnType<typeof useSceneContexts>) => void>();
+                vi.fn<(data: BattleSceneData | null) => void>();
 
             const Outer = ({ children }: { children: ReactNode }) => {
-                captureOuter(useSceneContexts());
+                captureOuter(useContext(BattleSceneDataContext));
 
                 return <>{children}</>;
             };
@@ -254,24 +249,20 @@ describe('маска лабіринту для гравця під MazeViewProvi
                 </s.wrapper>
             );
 
-            const { result } = renderHook(useSceneContexts, {
+            const { result } = renderHook(() => useBattleSceneData(), {
                 wrapper: Wrapper,
             });
 
             const [outer] = captureOuter.mock.lastCall ?? [];
 
             if (!maze) {
-                expect(result.current.data).toBe(outer?.data);
-                expect(result.current.value).toBe(outer?.value);
+                expect(result.current).toBe(outer);
                 continue;
             }
 
-            expect(result.current.data).not.toBe(outer?.data);
-            expect(ids(result.current.data?.roster.enemies)).toEqual([]);
-            expect(result.current.value?.battle).toBe(
-                result.current.data?.battle
-            );
-            expect(ids(outer?.data?.roster.enemies)).toEqual(['gob']);
+            expect(result.current).not.toBe(outer);
+            expect(ids(result.current.roster.enemies)).toEqual([]);
+            expect(ids(outer?.roster.enemies)).toEqual(['gob']);
         }
     });
 });
@@ -280,15 +271,11 @@ describe('readBattle під MazeViewProvider з ілюзією', () => {
     it('віддає замасковану битву, як і battle', () => {
         const { Wrapper } = mazeScene({ illusion: true });
 
-        const { result } = renderHook(
-            () => ({
-                data: useBattleSceneData(),
-                value: useContext(BattleSceneContext),
-            }),
-            { wrapper: Wrapper }
-        );
+        const { result } = renderHook(() => useBattleSceneData(), {
+            wrapper: Wrapper,
+        });
 
-        const { data, value } = result.current;
+        const data = result.current;
 
         expect(data.viewer.isDM).toBe(false);
 
@@ -296,7 +283,6 @@ describe('readBattle під MazeViewProvider з ілюзією', () => {
             b?.initiativeOrder?.map((p) => p.basicInfo.name);
 
         expect(names(data.readBattle())).toEqual(names(data.battle));
-        expect(names(value?.readBattle())).toEqual(names(data.battle));
         expect(names(data.battle)).toContain('Vampire');
     });
 });

@@ -4,6 +4,7 @@ import {
     isSystemActionPending,
     useBattleSceneActions,
     useBattleSceneData,
+    useBattleSceneStatus,
 } from '@/lib/hooks/battle';
 import { dynamicTextRef } from '@/lib/i18n/text-ref';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -38,6 +39,8 @@ export function useConditionTestPanel(
     const { battle, turn } = useBattleSceneData();
 
     const { actions } = useBattleSceneActions();
+
+    const status = useBattleSceneStatus();
 
     const conditions = ruleSystemOf(battle.rules).conditions;
 
@@ -94,7 +97,7 @@ export function useConditionTestPanel(
             actions.system.mutate(fortuneConditionOp(hero.basicInfo.id, key)),
         canRemoveWithFortune,
         isPending:
-            isSystemActionPending(actions.system, 'condition-test') ||
-            isSystemActionPending(actions.system, 'fortune-condition'),
+            isSystemActionPending(status, 'condition-test') ||
+            isSystemActionPending(status, 'fortune-condition'),
     };
 }

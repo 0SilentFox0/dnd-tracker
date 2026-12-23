@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import {
     BattleSceneDataContext,
-    useBattleScene,
+    useBattleSceneChrome,
     useBattleSceneData,
 } from '@/lib/hooks/battle';
 import { useMazeView } from '@/lib/hooks/battle/modes/maze';
@@ -29,7 +29,7 @@ function Switch() {
 
     const { battle } = useBattleSceneData();
 
-    const { playerView } = useBattleScene();
+    const { playerView } = useBattleSceneChrome();
 
     const { view, asHero } = useMazeView();
 

@@ -10,7 +10,6 @@ const turn = vi.hoisted(() => ({ isMyTurn: false }));
 
 vi.mock('@/lib/hooks/battle', () => ({
     ...((fn) => ({
-        useBattleScene: fn,
         useBattleSceneData: fn,
         useBattleSceneActions: fn,
         useBattleSceneStatus: fn,

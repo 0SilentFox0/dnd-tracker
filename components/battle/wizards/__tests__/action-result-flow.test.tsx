@@ -34,7 +34,6 @@ import { ActionResultCard } from '@/components/battle/overlays/ActionResultCard'
 import { AttackWizard } from '@/components/battle/wizards/AttackWizard';
 import { SpellBook } from '@/components/battle/wizards/SpellBook';
 import {
-    BattleSceneContext,
     useAttackWizard,
     useBattleSceneChrome,
     useSpellBook,
@@ -50,13 +49,7 @@ enableRealIntl();
 
 type ResultApi = BattleSceneValue['result'];
 
-function Stage({
-    value,
-    children,
-}: {
-    value: BattleSceneValue;
-    children: React.ReactNode;
-}) {
+function Stage({ children }: { children: React.ReactNode }) {
     const [fx, show] = useState<ResultApi['fx']>(null);
 
     const chrome = useBattleSceneChrome();
@@ -65,12 +58,8 @@ function Stage({
         <BattleSceneChromeContext.Provider
             value={{ ...chrome, result: { fx, show } }}
         >
-            <BattleSceneContext.Provider
-                value={{ ...value, result: { fx, show } }}
-            >
-                {children}
-                <ActionResultCard />
-            </BattleSceneContext.Provider>
+            {children}
+            <ActionResultCard />
         </BattleSceneChromeContext.Provider>
     );
 }
@@ -144,7 +133,7 @@ describe('результат дії не закриває карту', () => {
         const onDone = vi.fn();
 
         render(
-            <Stage value={scene.value}>
+            <Stage>
                 <Attack attacker={scene.me} onDone={onDone} />
             </Stage>,
             { wrapper: scene.wrapper }
@@ -168,7 +157,7 @@ describe('результат дії не закриває карту', () => {
         scene.mutateAsync.mockRejectedValue(new Error('Стан бою змінився'));
 
         render(
-            <Stage value={scene.value}>
+            <Stage>
                 <Attack attacker={scene.me} onDone={vi.fn()} />
             </Stage>,
             { wrapper: scene.wrapper }
@@ -202,7 +191,7 @@ describe('результат дії не закриває карту', () => {
         });
 
         render(
-            <Stage value={scene.value}>
+            <Stage>
                 <Book caster={scene.caster} />
             </Stage>,
             { wrapper: scene.wrapper }

@@ -4,6 +4,7 @@ import {
     isSystemActionPending,
     useBattleSceneActions,
     useBattleSceneData,
+    useBattleSceneStatus,
 } from '@/lib/hooks/battle';
 import { asShownCrit } from '@/lib/utils/battle/crit-choice/pending';
 import { fateReactionOp } from '@/systems/wfrp/api/battle';
@@ -22,6 +23,8 @@ export function useFateReaction() {
     const { battle, viewer } = useBattleSceneData();
 
     const { actions } = useBattleSceneActions();
+
+    const status = useBattleSceneStatus();
 
     const pending = asShownCrit(battle.pendingChoice);
 
@@ -58,6 +61,6 @@ export function useFateReaction() {
         rows,
         answer: (answers: Record<string, boolean>) =>
             actions.system.mutate(fateReactionOp(answers)),
-        isSubmitting: isSystemActionPending(actions.system, 'fate-reaction'),
+        isSubmitting: isSystemActionPending(status, 'fate-reaction'),
     };
 }

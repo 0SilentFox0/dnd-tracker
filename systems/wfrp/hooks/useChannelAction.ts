@@ -6,6 +6,7 @@ import {
     isSystemActionPending,
     useBattleSceneActions,
     useBattleSceneData,
+    useBattleSceneStatus,
 } from '@/lib/hooks/battle';
 import { castPreviewOf } from '@/systems/wfrp/rules/magic/cast-preview';
 import type { BattleParticipant } from '@/types/battle';
@@ -19,6 +20,8 @@ export function useChannelAction(
     const {
         actions: { system: channel },
     } = useBattleSceneActions();
+
+    const status = useBattleSceneStatus();
 
     const [error, setError] = useState<string>();
 
@@ -50,7 +53,7 @@ export function useChannelAction(
     };
 
     const view = {
-        pending: isSystemActionPending(channel, 'channel'),
+        pending: isSystemActionPending(status, 'channel'),
         error,
         target: preview?.channelTarget ?? 0,
         banked: preview?.channelled ?? 0,

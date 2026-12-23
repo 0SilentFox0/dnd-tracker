@@ -6,7 +6,7 @@ import { CritChoiceDialog } from '../CritChoiceDialog';
 import { CritChoiceWaitingBanner } from '../CritChoiceWaitingBanner';
 
 import '@/components/ui/__tests__/match-media';
-import { useBattleScene } from '@/lib/hooks/battle';
+import { useBattleSceneData } from '@/lib/hooks/battle';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { critEffectsFor } from '@/lib/utils/battle/crit-choice/catalog';
@@ -21,7 +21,6 @@ vi.mock('@/lib/hooks/battle', () => ({
         const fn = vi.fn();
 
         return {
-            useBattleScene: fn,
             useBattleSceneData: fn,
             useBattleSceneActions: fn,
         };
@@ -153,14 +152,14 @@ describe('CritChoiceWaitingBanner', () => {
         ({
             battle: { pendingChoice },
             viewer: { isDM },
-        }) as unknown as ReturnType<typeof useBattleScene>;
+        }) as unknown as ReturnType<typeof useBattleSceneData>;
 
     it.each([
         ['a player while the DM is choosing', false, { triggers: [] }, true],
         ['the DM', true, { triggers: [] }, false],
         ['a player with nothing pending', false, null, false],
     ])('%s', (_n, isDM, pending, shown) => {
-        vi.mocked(useBattleScene).mockReturnValue(scene(isDM, pending));
+        vi.mocked(useBattleSceneData).mockReturnValue(scene(isDM, pending));
         render(<CritChoiceWaitingBanner />);
         expect(screen.queryByRole('status') !== null).toBe(shown);
 

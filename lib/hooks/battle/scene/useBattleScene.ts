@@ -32,11 +32,9 @@ import type { BattleLogState, DmControl, ResultFx } from '@/types/battle-scene';
 export {
     BattleSceneActionsContext,
     BattleSceneChromeContext,
-    BattleSceneContext,
     BattleSceneDataContext,
     BattleSceneIntentsContext,
     BattleSceneStatusContext,
-    useBattleScene,
     useBattleSceneActions,
     useBattleSceneChrome,
     useBattleSceneData,

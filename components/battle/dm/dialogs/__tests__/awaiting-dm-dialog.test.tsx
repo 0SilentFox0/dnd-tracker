@@ -7,7 +7,6 @@ import { ParticipantSide } from '@/lib/constants/battle';
 import {
     BattleSceneActionsContext,
     BattleSceneChromeContext,
-    BattleSceneContext,
     BattleSceneDataContext,
     BattleSceneStatusContext,
 } from '@/lib/hooks/battle';
@@ -26,6 +25,7 @@ const IDLE = {
     anyPending: false,
     pending: new Set<never>(),
     failed: new Set<never>(),
+    systemAction: null,
 };
 
 const reserved = (id: string, name: string, side: ParticipantSide) => ({
@@ -66,9 +66,7 @@ function renderDialog(over: Partial<BattleSceneValue> = {}) {
                     <BattleSceneChromeContext.Provider
                         value={value as unknown as BattleSceneChrome}
                     >
-                        <BattleSceneContext.Provider value={value}>
-                            <AwaitingDmDialog />
-                        </BattleSceneContext.Provider>
+                        <AwaitingDmDialog />
                     </BattleSceneChromeContext.Provider>
                 </BattleSceneStatusContext.Provider>
             </BattleSceneActionsContext.Provider>

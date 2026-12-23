@@ -6,7 +6,11 @@ import { InitiativeSwapPanel } from '../InitiativeSwapPanel';
 import { InitiativeSwapPrompt } from '../InitiativeSwapPrompt';
 
 import '@/components/ui/__tests__/match-media';
-import { useBattleSceneActions, useBattleSceneData } from '@/lib/hooks/battle';
+import {
+    useBattleSceneActions,
+    useBattleSceneData,
+    useBattleSceneStatus,
+} from '@/lib/hooks/battle';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import {
@@ -26,7 +30,11 @@ const mutate = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/hooks/battle', () => ({
     useBattleSceneData: vi.fn(),
     useBattleSceneActions: vi.fn(),
-    isSystemActionPending: () => false,
+    useBattleSceneStatus: vi.fn(() => ({ systemAction: null })),
+    isSystemActionPending: (
+        status: { systemAction: string | null },
+        action: string
+    ) => status.systemAction === action,
 }));
 
 const alert = resolved({
@@ -145,6 +153,28 @@ describe('InitiativeSwapPrompt', () => {
             action: 'initiative-swap-respond',
             body: { actorId: 'a', allyId: 'b', accept: false },
         });
+    });
+
+    it('an answer on its way disables both buttons, so a second press sends nothing', () => {
+        scene({ userId: 'u-b', system: request });
+
+        const { rerender } = render(<InitiativeSwapPrompt />);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Обмінятися' }));
+
+        vi.mocked(useBattleSceneStatus).mockReturnValueOnce({
+            systemAction: 'initiative-swap-respond',
+        } as never);
+        rerender(<InitiativeSwapPrompt />);
+
+        for (const name of ['Обмінятися', 'Відхилити']) {
+            const button = screen.getByRole('button', { name });
+
+            expect(button).toBeDisabled();
+            fireEvent.click(button);
+        }
+
+        expect(mutate).toHaveBeenCalledTimes(1);
     });
 
     it('stays hidden for the requester, other players and a lapsed round', () => {

@@ -5,7 +5,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AwaitingDmBanner } from '@/components/battle/scene/banners/AwaitingDmBanner';
 import {
     BattleSceneChromeContext,
-    BattleSceneContext,
     BattleSceneDataContext,
 } from '@/lib/hooks/battle';
 import type { BattleSceneChrome, BattleSceneValue } from '@/lib/hooks/battle/types';
@@ -29,9 +28,7 @@ function renderBanner(isDM: boolean, open: boolean) {
             <BattleSceneChromeContext.Provider
                 value={value as unknown as BattleSceneChrome}
             >
-                <BattleSceneContext.Provider value={value}>
-                    <AwaitingDmBanner />
-                </BattleSceneContext.Provider>
+                <AwaitingDmBanner />
             </BattleSceneChromeContext.Provider>
         </BattleSceneDataContext.Provider>
     );

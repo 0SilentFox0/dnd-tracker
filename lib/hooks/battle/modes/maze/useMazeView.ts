@@ -4,14 +4,8 @@ import { createContext, useContext, useMemo, useState } from 'react';
 
 import type { ModeViewValue } from '../useModeView';
 
-import {
-    useBattleScene,
-    useBattleSceneData,
-} from '@/lib/hooks/battle/scene/useBattleScene';
-import type {
-    BattleSceneData,
-    BattleSceneValue,
-} from '@/lib/hooks/battle/types';
+import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
+import type { BattleSceneData } from '@/lib/hooks/battle/types';
 import { modeFxVisible } from '@/lib/utils/battle/modes/client';
 import {
     deriveMazeView,
@@ -123,12 +117,9 @@ export interface MazeMaskValue {
     state: MazeViewState;
     modeView: ModeViewValue;
     data: BattleSceneData;
-    value: BattleSceneValue;
 }
 
 export function useMazeMaskValue(): MazeMaskValue {
-    const value = useBattleScene();
-
     const data = useBattleSceneData();
 
     const asHero = useContext(MazeAsHeroContext) ?? NO_HERO;
@@ -183,21 +174,7 @@ export function useMazeMaskValue(): MazeMaskValue {
             : { ...masked, readBattle: maskedRead };
     }, [data, view, maskedRead, readBattle]);
 
-    const maskedValue = useMemo(
-        () =>
-            maskedData === data
-                ? value
-                : {
-                      ...value,
-                      battle: maskedData.battle,
-                      turn: maskedData.turn,
-                      roster: maskedData.roster,
-                      readBattle: maskedData.readBattle,
-                  },
-        [maskedData, data, value]
-    );
-
-    return { state, modeView, data: maskedData, value: maskedValue };
+    return { state, modeView, data: maskedData };
 }
 
 export function useMazeView(): { view: MazeView | null; asHero: MazeAsHero } {

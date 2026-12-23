@@ -7,25 +7,11 @@ import type {
     BattleSceneIntentsSlice,
     BattleSceneStatusSlice,
 } from '@/lib/hooks/battle/scene/useBattleSceneSlices';
-import type {
-    BattleSceneChrome,
-    BattleSceneData,
-    BattleSceneValue,
-} from '@/lib/hooks/battle/types';
-
-export const BattleSceneContext = createContext<BattleSceneValue | null>(null);
+import type { BattleSceneChrome, BattleSceneData } from '@/lib/hooks/battle/types';
 
 export const BattleSceneDataContext = createContext<BattleSceneData | null>(
     null
 );
-
-export function useBattleScene(): BattleSceneValue {
-    const value = useContext(BattleSceneContext);
-
-    if (!value) throw new Error('useBattleScene requires BattleSceneProvider');
-
-    return value;
-}
 
 export const BattleSceneIntentsContext =
     createContext<BattleSceneIntentsSlice | null>(null);

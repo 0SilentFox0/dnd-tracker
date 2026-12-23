@@ -3,7 +3,6 @@
 import { type ReactNode, useContext } from 'react';
 
 import {
-    BattleSceneContext,
     BattleSceneDataContext,
     ModeViewContext,
     ParticipantFacesContext,
@@ -22,7 +21,7 @@ import type { BattleParticipant } from '@/types/battle';
 const NO_ORDER: BattleParticipant[] = [];
 
 function MazeMask({ children }: { children: ReactNode }) {
-    const { state, modeView, data, value } = useMazeMaskValue();
+    const { state, modeView, data } = useMazeMaskValue();
 
     const parentView = useContext(ModeViewContext);
 
@@ -31,7 +30,7 @@ function MazeMask({ children }: { children: ReactNode }) {
     const parentFaces = useContext(ParticipantFacesContext);
 
     const maskedFaces = useParticipantFacesValue(
-        value.battle.initiativeOrder ?? NO_ORDER
+        data.battle.initiativeOrder ?? NO_ORDER
     );
 
     const faces = state.view?.disguiseOf ? maskedFaces : parentFaces;
@@ -41,9 +40,7 @@ function MazeMask({ children }: { children: ReactNode }) {
             <ModeViewContext.Provider value={ownView}>
                 <BattleSceneDataContext.Provider value={data}>
                     <ParticipantFacesContext.Provider value={faces}>
-                        <BattleSceneContext.Provider value={value}>
-                            {children}
-                        </BattleSceneContext.Provider>
+                        {children}
                     </ParticipantFacesContext.Provider>
                 </BattleSceneDataContext.Provider>
             </ModeViewContext.Provider>

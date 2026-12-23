@@ -50,11 +50,11 @@ export type BattleSceneActions = {
 };
 
 export type BattleSceneRun = {
-    [K in Exclude<keyof typeof battleOps, 'system'>]: Pick<
+    [K in keyof typeof battleOps]: Pick<
         BattleOpMutation<K>,
         'mutate' | 'mutateAsync'
     >;
-} & { system: BattleOpMutation<'system'> };
+};
 
 export interface BattleSceneData {
     campaignId: string;

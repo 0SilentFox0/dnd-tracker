@@ -7,7 +7,6 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { BattleSceneContexts } from '@/lib/hooks/battle/scene/BattleSceneContexts';
 import { useBattleLogHistory } from '@/lib/hooks/battle/scene/useBattleLogHistory';
 import {
-    useBattleScene,
     useBattleSceneActions,
     useBattleSceneChrome,
     useBattleSceneData,
@@ -27,7 +26,6 @@ const renders = {
     status: 0,
     intents: 0,
     chrome: 0,
-    full: 0,
 };
 
 const seen: {
@@ -79,15 +77,6 @@ const Intents = memo(function Intents() {
     useBattleSceneIntents();
     useEffect(() => {
         renders.intents++;
-    });
-
-    return null;
-});
-
-const Full = memo(function Full() {
-    useBattleScene();
-    useEffect(() => {
-        renders.full++;
     });
 
     return null;
@@ -181,7 +170,6 @@ function tree(value: BattleSceneValue) {
             <Status />
             <Intents />
             <Chrome />
-            <Full />
         </BattleSceneContexts>
     );
 }
@@ -209,7 +197,6 @@ describe('BattleSceneContexts slices', () => {
             status: 0,
             intents: 0,
             chrome: 1,
-            full: 1,
         });
 
         reset();
@@ -223,7 +210,6 @@ describe('BattleSceneContexts slices', () => {
             status: 0,
             intents: 1,
             chrome: 0,
-            full: 1,
         });
 
         reset();
@@ -245,7 +231,6 @@ describe('BattleSceneContexts slices', () => {
             status: 1,
             intents: 0,
             chrome: 0,
-            full: 1,
         });
     });
 
@@ -261,7 +246,6 @@ describe('BattleSceneContexts slices', () => {
             status: 0,
             intents: 0,
             chrome: 1,
-            full: 1,
         });
 
         resetRenders();
@@ -346,19 +330,24 @@ describe('BattleSceneContexts slices', () => {
         expect(renders.status).toBe(0);
     });
 
-    it('the system mutation keeps its pending state in the actions slice for the modules', () => {
+    it('names the module action in flight without touching the launchers', () => {
         const { rerender } = render(tree(scene()));
 
+        const launchers = seen.actions.at(-1);
+
         const variables = { action: 'crit-choice' };
+
+        expect(seen.status.at(-1)?.systemAction).toBeNull();
 
         act(() =>
             rerender(
                 tree(scene({ systemFields: { isPending: true, variables } }))
             )
         );
-        expect(seen.actions.at(-1)?.actions.system).toMatchObject({
-            isPending: true,
-            variables,
-        });
+        expect(seen.status.at(-1)?.systemAction).toBe('crit-choice');
+        expect(seen.actions.at(-1)).toBe(launchers);
+
+        act(() => rerender(tree(scene({ systemFields: { variables } }))));
+        expect(seen.status.at(-1)?.systemAction).toBeNull();
     });
 });

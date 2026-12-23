@@ -1,6 +1,6 @@
-import type { BattleOpMutation } from '@/lib/hooks/battles';
+import type { BattleSceneStatusSlice } from '@/lib/hooks/battle/scene/useBattleSceneSlices';
 
 export const isSystemActionPending = (
-    mutation: Pick<BattleOpMutation<'system'>, 'isPending' | 'variables'>,
+    status: Pick<BattleSceneStatusSlice, 'systemAction'>,
     action: string
-): boolean => mutation.isPending && mutation.variables?.action === action;
+): boolean => status.systemAction === action;

@@ -3,7 +3,6 @@ import type { ReactNode } from 'react';
 import {
     BattleSceneActionsContext,
     BattleSceneChromeContext,
-    BattleSceneContext,
     BattleSceneDataContext,
     BattleSceneIntentsContext,
     BattleSceneStatusContext,
@@ -40,9 +39,7 @@ export function BattleSceneContexts({
                 <BattleSceneActionsContext.Provider value={actions}>
                     <BattleSceneStatusContext.Provider value={status}>
                         <BattleSceneChromeContext.Provider value={chrome}>
-                            <BattleSceneContext.Provider value={value}>
-                                {children}
-                            </BattleSceneContext.Provider>
+                            {children}
                         </BattleSceneChromeContext.Provider>
                     </BattleSceneStatusContext.Provider>
                 </BattleSceneActionsContext.Provider>

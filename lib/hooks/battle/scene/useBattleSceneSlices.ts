@@ -11,7 +11,7 @@ export interface BattleSceneIntentsSlice {
     intents: BattleSceneIntents;
 }
 
-/** Launchers only, stable for the whole battle; pending and failed flags are in `BattleSceneStatusSlice`. */
+/** Launchers only, stable for the whole battle; the state of the operations is in `BattleSceneStatusSlice`. */
 export interface BattleSceneActionsSlice {
     actions: BattleSceneRun;
 }
@@ -22,13 +22,13 @@ export interface BattleSceneStatusSlice {
     anyPending: boolean;
     pending: ReadonlySet<BattleSceneOp>;
     failed: ReadonlySet<BattleSceneOp>;
+    /** The module action in flight: all of them share the one `system` operation. */
+    systemAction: string | null;
 }
 
 export function useBattleSceneActionsValue({
     actions,
 }: Pick<BattleSceneValue, 'actions'>): BattleSceneActionsSlice {
-    const { system } = actions;
-
     const launchers = Object.values(actions).flatMap((m) => [
         m.mutate,
         m.mutateAsync,
@@ -36,21 +36,15 @@ export function useBattleSceneActionsValue({
 
     return useMemo(
         () => ({
-            actions: {
-                ...Object.fromEntries(
-                    Object.entries(actions).map(
-                        ([op, { mutate, mutateAsync }]) => [
-                            op,
-                            { mutate, mutateAsync },
-                        ]
-                    )
-                ),
-                // module hooks read `isSystemActionPending(actions.system, …)`
-                system,
-            } as BattleSceneRun,
+            actions: Object.fromEntries(
+                Object.entries(actions).map(([op, { mutate, mutateAsync }]) => [
+                    op,
+                    { mutate, mutateAsync },
+                ])
+            ) as BattleSceneRun,
         }),
         // eslint-disable-next-line react-hooks/exhaustive-deps -- useMutation returns a fresh object each render, its launchers are stable; the mutation set is fixed, so the deps length is constant
-        [...launchers, system?.isPending, system?.variables]
+        launchers
     );
 }
 
@@ -74,13 +68,18 @@ export function useBattleSceneStatusValue({
 
     const failedOps = opsWhere(actions, 'isError');
 
+    const systemAction = actions.system?.isPending
+        ? (actions.system.variables?.action ?? null)
+        : null;
+
     return useMemo(
         () => ({
             anyPending,
             pending: opSet(pendingOps),
             failed: opSet(failedOps),
+            systemAction,
         }),
-        [anyPending, pendingOps, failedOps]
+        [anyPending, pendingOps, failedOps, systemAction]
     );
 }
 

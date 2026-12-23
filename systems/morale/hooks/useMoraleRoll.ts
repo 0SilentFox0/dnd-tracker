@@ -3,10 +3,12 @@
 import { useTranslations } from 'next-intl';
 
 import {
+    isSystemActionPending,
     type TurnGateControls,
     useBattleSceneActions,
     useBattleSceneChrome,
     useBattleSceneData,
+    useBattleSceneStatus,
     useFxEnabled,
 } from '@/lib/hooks/battle';
 import { usePageHidden } from '@/lib/hooks/common';
@@ -30,6 +32,11 @@ export function useMoraleRoll(
 
     const { actions } = useBattleSceneActions();
 
+    const rolling = isSystemActionPending(
+        useBattleSceneStatus(),
+        'morale-check'
+    );
+
     const { result: resultFx, toast } = useBattleSceneChrome();
 
     const fx = useFxEnabled();
@@ -39,6 +46,8 @@ export function useMoraleRoll(
     const fxActive = fx.enabled && !hidden;
 
     const roll = async (d10: number) => {
+        if (rolling) return;
+
         let res;
 
         try {

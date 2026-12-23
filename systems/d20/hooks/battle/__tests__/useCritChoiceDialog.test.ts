@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useCritChoiceDialog } from '../useCritChoiceDialog';
 
-import { useBattleScene } from '@/lib/hooks/battle';
+import { useBattleSceneData } from '@/lib/hooks/battle';
 import { critEffectsFor } from '@/lib/utils/battle/crit-choice/catalog';
 
 const mutate = vi.hoisted(() => vi.fn());
@@ -21,9 +21,9 @@ vi.mock('@/lib/hooks/battle', () => ({
         const fn = vi.fn();
 
         return {
-            useBattleScene: fn,
             useBattleSceneData: fn,
             useBattleSceneActions: fn,
+            useBattleSceneStatus: fn,
         };
     })(),
     isSystemActionPending: (_a: unknown, key: string) => key === 'crit-choice',
@@ -44,7 +44,7 @@ const scene = (isDM: boolean, pendingChoice: unknown) =>
         },
         viewer: { isDM },
         actions: { system: { mutate } },
-    }) as unknown as ReturnType<typeof useBattleScene>;
+    }) as unknown as ReturnType<typeof useBattleSceneData>;
 
 const trigger = {
     key: 't1',
@@ -61,12 +61,12 @@ describe('useCritChoiceDialog', () => {
     });
 
     it('is closed for the DM without a pending choice and for players with one', () => {
-        vi.mocked(useBattleScene).mockReturnValue(scene(true, null));
+        vi.mocked(useBattleSceneData).mockReturnValue(scene(true, null));
         expect(
             renderHook(() => useCritChoiceDialog()).result.current.open
         ).toBe(false);
 
-        vi.mocked(useBattleScene).mockReturnValue(
+        vi.mocked(useBattleSceneData).mockReturnValue(
             scene(false, { triggers: [trigger] })
         );
         expect(
@@ -75,7 +75,7 @@ describe('useCritChoiceDialog', () => {
     });
 
     it('opens for the DM and resolves participant names and options per trigger', () => {
-        vi.mocked(useBattleScene).mockReturnValue(
+        vi.mocked(useBattleSceneData).mockReturnValue(
             scene(true, {
                 triggers: [
                     trigger,
@@ -103,7 +103,7 @@ describe('useCritChoiceDialog', () => {
             disabledSuccess: [String(all[0].id)],
             disabledFail: [],
         });
-        vi.mocked(useBattleScene).mockReturnValue(
+        vi.mocked(useBattleSceneData).mockReturnValue(
             scene(true, { triggers: [trigger] })
         );
 
@@ -114,7 +114,7 @@ describe('useCritChoiceDialog', () => {
     });
 
     it('submit and cancel send crit-choice system ops', () => {
-        vi.mocked(useBattleScene).mockReturnValue(
+        vi.mocked(useBattleSceneData).mockReturnValue(
             scene(true, { triggers: [trigger] })
         );
 
@@ -145,7 +145,7 @@ describe('useCritChoiceDialog', () => {
             total: 9,
         };
 
-        vi.mocked(useBattleScene).mockReturnValue(
+        vi.mocked(useBattleSceneData).mockReturnValue(
             scene(true, { triggers: [trigger], riders: [offer] })
         );
 

@@ -4,6 +4,7 @@ import {
     isSystemActionPending,
     useBattleSceneActions,
     useBattleSceneData,
+    useBattleSceneStatus,
 } from '@/lib/hooks/battle';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import { mountedOp } from '@/systems/wfrp/api/battle';
@@ -16,6 +17,8 @@ export function useMountedSwitch(participant: BattleParticipant) {
 
     const { actions } = useBattleSceneActions();
 
+    const status = useBattleSceneStatus();
+
     const id = participant.basicInfo.id;
 
     return {
@@ -24,7 +27,7 @@ export function useMountedSwitch(participant: BattleParticipant) {
         mounts: battle.initiativeOrder
             .filter((p) => p.basicInfo.id !== id && isActive(p))
             .map((p) => ({ id: p.basicInfo.id, name: p.basicInfo.name })),
-        isPending: isSystemActionPending(actions.system, 'mounted'),
+        isPending: isSystemActionPending(status, 'mounted'),
         set: (mountId?: string) =>
             actions.system.mutate(mountedOp(id, mountId)),
     };

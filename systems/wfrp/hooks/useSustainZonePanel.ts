@@ -4,6 +4,7 @@ import {
     isSystemActionPending,
     useBattleSceneActions,
     useBattleSceneData,
+    useBattleSceneStatus,
 } from '@/lib/hooks/battle';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import { sustainZoneOp } from '@/systems/wfrp/api/battle';
@@ -27,6 +28,8 @@ export function useSustainZonePanel(
     const { battle, turn } = useBattleSceneData();
 
     const { actions } = useBattleSceneActions();
+
+    const status = useBattleSceneStatus();
 
     const ownTurn = turn.current?.basicInfo.id === hero.basicInfo.id;
 
@@ -52,6 +55,6 @@ export function useSustainZonePanel(
                     serverRoll: true,
                 })
             ),
-        isPending: isSystemActionPending(actions.system, 'sustain-zone'),
+        isPending: isSystemActionPending(status, 'sustain-zone'),
     };
 }

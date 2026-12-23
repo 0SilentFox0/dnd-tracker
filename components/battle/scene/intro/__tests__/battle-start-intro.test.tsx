@@ -18,7 +18,6 @@ const hold = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/hooks/battle', () => ({
     holdFxQueue: hold,
     ...((fn) => ({
-        useBattleScene: fn,
         useBattleSceneData: fn,
         useBattleSceneActions: fn,
         useBattleSceneStatus: fn,

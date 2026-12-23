@@ -13,7 +13,6 @@ const state = vi.hoisted(() => ({
 
 vi.mock('@/lib/hooks/battle/scene/useBattleScene', () => ({
     ...((fn) => ({
-        useBattleScene: fn,
         useBattleSceneData: fn,
         useBattleSceneActions: fn,
         useBattleSceneStatus: fn,

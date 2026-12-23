@@ -22,7 +22,6 @@ vi.mock('@/lib/hooks/battle', () => ({
         hpLabel: { logChange: { message: 'battleLog.details.hpChange' } },
     }),
     ...((fn) => ({
-        useBattleScene: fn,
         useBattleSceneData: fn,
         useBattleSceneActions: fn,
         useBattleSceneStatus: fn,

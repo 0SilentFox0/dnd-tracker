@@ -30,12 +30,9 @@ vi.mock('@/components/fx/BattleFxLayer', () => ({
 import '@/components/systems/registry';
 import { DialogBoundary } from '@/components/battle/scene/BattleBoundaries';
 import { BattleScreen } from '@/components/battle/scene/BattleScreen';
-import {
-    BattleSceneContexts,
-    useBattleScene,
-    useBattleSceneIntents,
-} from '@/lib/hooks/battle';
+import { BattleSceneContexts, useBattleSceneIntents } from '@/lib/hooks/battle';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
+import type { BattleSceneValue } from '@/lib/hooks/battle/types';
 import { render } from '@/lib/i18n/test/render-uk';
 
 enableRealIntl();
@@ -60,9 +57,13 @@ const crashes = () =>
 const nextVersion = () => fireEvent.click(screen.getByText('next version'));
 
 /** Republishes the fake scene with the next battle version. */
-function Versioned({ children }: { children: React.ReactNode }) {
-    const scene = useBattleScene();
-
+function Versioned({
+    scene,
+    children,
+}: {
+    scene: BattleSceneValue;
+    children: React.ReactNode;
+}) {
     const [version, setVersion] = useState(5);
 
     return (
@@ -83,7 +84,9 @@ const mount = (
 ) => {
     const scene = fakeScene({ isMyTurn: false, map: MAP, ...opts });
 
-    render(<Versioned>{children}</Versioned>, { wrapper: scene.wrapper });
+    render(<Versioned scene={scene.value}>{children}</Versioned>, {
+        wrapper: scene.wrapper,
+    });
 
     return scene;
 };

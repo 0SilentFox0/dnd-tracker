@@ -4,6 +4,7 @@ import {
     isSystemActionPending,
     useBattleSceneActions,
     useBattleSceneData,
+    useBattleSceneStatus,
 } from '@/lib/hooks/battle';
 import { asShownCrit } from '@/lib/utils/battle/crit-choice/pending';
 import type { RiderOffer } from '@/lib/utils/battle/crit-choice/types';
@@ -35,6 +36,8 @@ export function useRiderChoiceDialog() {
 
     const { actions } = useBattleSceneActions();
 
+    const status = useBattleSceneStatus();
+
     const pending = asShownCrit(battle.pendingChoice);
 
     const { offers, rows, holder } = useRiderRows();
@@ -51,6 +54,6 @@ export function useRiderChoiceDialog() {
         rows,
         submit: (riders: Record<string, boolean>) =>
             actions.system.mutate(critChoiceOp({ choices: {}, riders })),
-        isSubmitting: isSystemActionPending(actions.system, 'crit-choice'),
+        isSubmitting: isSystemActionPending(status, 'crit-choice'),
     };
 }

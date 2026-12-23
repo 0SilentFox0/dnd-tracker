@@ -30,7 +30,6 @@ import {
     BattleSceneDataContext,
     BattleSceneIntentsContext,
     BattleSceneStatusContext,
-    useBattleScene,
     useBattleSceneValue,
 } from '@/lib/hooks/battle';
 import type { BattleSceneValue } from '@/lib/hooks/battle/types';
@@ -161,23 +160,16 @@ vi.stubGlobal(
 
 const probe: { scene: BattleSceneValue | null } = { scene: null };
 
-function Probe() {
-    const value = useBattleScene();
+function Page() {
+    const { value } = useBattleSceneValue('c1', 'b1', USER);
 
     useEffect(() => {
         probe.scene = value;
     });
 
-    return null;
-}
-
-function Page() {
-    const { value } = useBattleSceneValue('c1', 'b1', USER);
-
     return value ? (
         <BattleSceneProvider value={value}>
             <BattleScreen />
-            <Probe />
         </BattleSceneProvider>
     ) : null;
 }

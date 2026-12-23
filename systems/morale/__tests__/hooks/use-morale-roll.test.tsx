@@ -103,4 +103,33 @@ describe('useMoraleRoll', () => {
 
         expect(gate.resolve).not.toHaveBeenCalled();
     });
+
+    it('a second press while the check is on its way sends nothing', async () => {
+        const scene = fakeScene({ morale: 2 });
+
+        const gate = { resolve: vi.fn(), skipTurn: vi.fn() };
+
+        const { result, rerender } = renderHook(
+            () => useMoraleRoll(scene.me, gate),
+            { wrapper: scene.wrapper }
+        );
+
+        const { system } = scene.value.actions;
+
+        Object.assign(system, {
+            isPending: true,
+            variables: { action: 'morale-check', body: {} },
+        });
+        rerender();
+        await act(async () => result.current.roll(4));
+
+        expect(scene.moraleCheck).not.toHaveBeenCalled();
+        expect(gate.resolve).not.toHaveBeenCalled();
+
+        Object.assign(system, { isPending: false });
+        rerender();
+        await act(async () => result.current.roll(4));
+
+        expect(scene.moraleCheck).toHaveBeenCalledTimes(1);
+    });
 });

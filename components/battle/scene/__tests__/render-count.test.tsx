@@ -94,7 +94,7 @@ import { BattleSceneProvider } from '@/components/battle/scene/BattleSceneProvid
 import { BattleScreen } from '@/components/battle/scene/BattleScreen';
 import { campaignPost } from '@/lib/api/client';
 import { ParticipantSide } from '@/lib/constants/battle';
-import { useBattleScene, useBattleSceneValue } from '@/lib/hooks/battle';
+import { useBattleSceneValue } from '@/lib/hooks/battle';
 import type { BattleSceneValue } from '@/lib/hooks/battle/types';
 import { battleQueryKey } from '@/lib/hooks/battles';
 import { ConfirmContext } from '@/lib/hooks/common';
@@ -198,23 +198,16 @@ const settle = () => new Promise((resolve) => setTimeout(resolve, 10));
 
 const probe: { scene: BattleSceneValue | null } = { scene: null };
 
-function Probe() {
-    const value = useBattleScene();
+function Page() {
+    const { value } = useBattleSceneValue('c1', 'b1', USER);
 
     useEffect(() => {
         probe.scene = value;
     });
 
-    return null;
-}
-
-function Page() {
-    const { value } = useBattleSceneValue('c1', 'b1', USER);
-
     return value ? (
         <BattleSceneProvider value={value}>
             <BattleScreen />
-            <Probe />
         </BattleSceneProvider>
     ) : null;
 }
