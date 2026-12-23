@@ -1,10 +1,38 @@
 // @vitest-environment happy-dom
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { HudPill, HudStatChip } from '@/components/hud/page';
+import { stubStripLayout } from '@/components/hud/__tests__/strip-layout';
+import { HudChipTabs, HudPill, HudStatChip } from '@/components/hud/page';
 
 afterEach(cleanup);
+
+describe('HudChipTabs', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    it('centres the active chip in its strip and never scrolls the page', () => {
+        stubStripLayout((el) => el.getAttribute('aria-pressed') === 'true');
+
+        const page = vi
+            .spyOn(Element.prototype, 'scrollIntoView')
+            .mockReturnValue(undefined);
+
+        render(
+            <HudChipTabs
+                ariaLabel="Розділ"
+                items={[
+                    { key: 'a', label: 'Перший', active: false },
+                    { key: 'b', label: 'Другий', active: true },
+                ]}
+            />
+        );
+
+        expect(
+            screen.getByRole('navigation', { name: 'Розділ' }).scrollLeft
+        ).toBe(350);
+        expect(page).not.toHaveBeenCalled();
+    });
+});
 
 describe('HudStatChip', () => {
     it('shows the value and the short caption, with an optional accessible label', () => {

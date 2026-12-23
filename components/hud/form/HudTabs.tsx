@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { PanelTabList } from './PanelTabList';
 import { SheetTabList } from './SheetTabList';
 
+import { revealInStrip } from '@/components/hud/reveal-in-strip';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
     useMediaQuery,
@@ -102,24 +103,10 @@ export function HudTabs<T extends string>({
     const list = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-        const el = list.current;
-
-        const active = el?.querySelector<HTMLElement>('[data-state="active"]');
-
-        if (!el || !active || el.scrollWidth <= el.clientWidth) return;
-
-        const pad = 24;
-
-        const over =
-            active.offsetLeft +
-            active.offsetWidth +
-            pad -
-            (el.scrollLeft + el.clientWidth);
-
-        const under = el.scrollLeft - (active.offsetLeft - pad);
-
-        if (over > 0) el.scrollLeft += over;
-        else if (under > 0) el.scrollLeft -= under;
+        revealInStrip(
+            list.current,
+            list.current?.querySelector<HTMLElement>('[data-state="active"]')
+        );
     }, [value]);
 
     useSmoothHeight(panels, sheet ? value : '');

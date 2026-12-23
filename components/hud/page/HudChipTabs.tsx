@@ -7,6 +7,7 @@ import {
     HUD_CHIP_ACTIVE_CLASS,
     HUD_CHIP_CLASS,
 } from '@/components/hud/page/chip-class';
+import { revealInStrip } from '@/components/hud/reveal-in-strip';
 import { cn } from '@/lib/utils';
 
 interface ChipItem {
@@ -17,8 +18,8 @@ interface ChipItem {
     onSelect?: () => void;
 }
 
-const scrollActiveIntoView = (el: HTMLElement | null) =>
-    el?.scrollIntoView?.({ inline: 'center', block: 'nearest' });
+const revealActive = (el: HTMLElement | null) =>
+    revealInStrip(el?.parentElement, el, { align: 'center' });
 
 export function HudChipTabs({
     items,
@@ -44,7 +45,7 @@ export function HudChipTabs({
                     <Link
                         key={it.key}
                         href={it.href}
-                        ref={it.active ? scrollActiveIntoView : undefined}
+                        ref={it.active ? revealActive : undefined}
                         aria-current={it.active ? 'page' : undefined}
                         className={cn(chip, it.active && HUD_CHIP_ACTIVE_CLASS)}
                     >
@@ -54,7 +55,7 @@ export function HudChipTabs({
                     <button
                         key={it.key}
                         type="button"
-                        ref={it.active ? scrollActiveIntoView : undefined}
+                        ref={it.active ? revealActive : undefined}
                         aria-pressed={it.active}
                         onClick={it.onSelect}
                         className={cn(chip, it.active && HUD_CHIP_ACTIVE_CLASS)}

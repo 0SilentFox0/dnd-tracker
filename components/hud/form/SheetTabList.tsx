@@ -3,8 +3,9 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
+import { revealInStrip } from '@/components/hud/reveal-in-strip';
 import { TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useIndicatorFlip } from '@/lib/hooks/common';
+import { useIndicatorFlip, useScrollIntoViewOnChange } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
 
 interface SheetTabItem {
@@ -33,6 +34,8 @@ export function SheetTabList({
 
     useIndicatorFlip(indicator, activeTab, value);
 
+    const strip = useScrollIntoViewOnChange(value);
+
     const [atEnd, setAtEnd] = useState(false);
 
     const [atStart, setAtStart] = useState(true);
@@ -47,17 +50,12 @@ export function SheetTabList({
     };
 
     useEffect(() => {
-        activeTab.current?.scrollIntoView?.({
-            inline: 'nearest',
-            block: 'nearest',
-            behavior: 'smooth',
-        });
-
+        revealInStrip(list.current, activeTab.current, { behavior: 'smooth' });
         syncEdge();
     }, [value]);
 
     return (
-        <div className="relative">
+        <div ref={strip} className="relative">
             <TabsList
                 ref={list}
                 onScroll={syncEdge}
