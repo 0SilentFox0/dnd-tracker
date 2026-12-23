@@ -59,7 +59,10 @@ export function ChoicePicker({
     };
 
     const header = (
-        <div className="flex items-baseline justify-between gap-2">
+        <div
+            data-slot="choice-head"
+            className="flex items-baseline justify-between gap-2"
+        >
             <span className="hud-sc text-sm text-hud-ink">
                 {choice.id === MULTICLASS_SKILLS_ID
                     ? t('picker.multiclassSkills')
@@ -92,7 +95,7 @@ export function ChoicePicker({
                 />
             )}
             {(choice.kind === 'skill' || choice.kind === 'expertise') && (
-                <div className="flex flex-wrap gap-2">
+                <div data-slot="choice-skills" className="flex flex-wrap gap-2">
                     {(choice.skills?.length ? choice.skills : DND_SKILLS).map(
                         (s) => (
                             <Card

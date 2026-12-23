@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { QuizQuestion } from '@/components/quiz/QuizQuestion';
@@ -24,10 +24,8 @@ export function QuizQuestionList<V>({
 }: QuizQuestionListProps<V>) {
     const t = useTranslations('characterQuiz');
 
-    const stepQuestions = quiz.questions.filter((q) => renderers[q.id]);
-
-    const questions = stepQuestions.filter((q) =>
-        quiz.screen.questions.some((sq) => sq.id === q.id)
+    const questions = quiz.questions.filter(
+        (q) => renderers[q.id] && !q.extra
     );
 
     return (
@@ -36,13 +34,25 @@ export function QuizQuestionList<V>({
                 const invalid =
                     revealed && quiz.missing.some((m) => m.questionId === q.id);
 
+                if (q.kind === 'board')
+                    return (
+                        <Fragment key={q.id}>
+                            {renderers[q.id]({ invalid })}
+                        </Fragment>
+                    );
+
                 return (
                     <QuizQuestion
                         key={q.id}
-                        index={stepQuestions.indexOf(q) + 1}
+                        index={questions.indexOf(q) + 1}
                         title={t(`q.${q.id}.title` as Parameters<typeof t>[0])}
-                        hint={t(`q.${q.id}.hint` as Parameters<typeof t>[0])}
+                        hint={t(
+                            `q.${q.hintKey ?? `${q.id}.hint`}` as Parameters<
+                                typeof t
+                            >[0]
+                        )}
                         invalid={invalid}
+                        half={q.half}
                     >
                         {renderers[q.id]({ invalid })}
                     </QuizQuestion>

@@ -8,7 +8,8 @@ export type QuizKind =
     | 'select'
     | 'abilities'
     | 'skills'
-    | 'choices'
+    /** draws its own numbered sections, no question frame around it */
+    | 'board'
     | 'custom';
 
 export interface QuizContext<V> {
@@ -19,30 +20,32 @@ export interface QuizContext<V> {
 
 export interface QuizQuestion<V> {
     id: string;
-    titleKey: string;
     hintKey?: string;
     kind: QuizKind;
-    screen?: string;
     advanced?: boolean;
     dmOnly?: boolean;
+    /** opened from the "More options" dialog, not shown on the screen itself */
+    extra?: boolean;
+    half?: boolean;
     required?: boolean;
     isFilled?: (values: V) => boolean;
     visible?: (ctx: QuizContext<V>) => boolean;
 }
 
-export interface QuizScreen<V> {
-    id: string;
-    questions: QuizQuestion<V>[];
-}
-
 export interface QuizStep<V> {
     id: string;
-    titleKey: string;
     questions: QuizQuestion<V>[];
 }
 
 export interface QuizDef<V> {
     steps: QuizStep<V>[];
+}
+
+export interface HeroFeature {
+    id: string;
+    title: string;
+    text: string;
+    source: 'race' | 'class' | 'background';
 }
 
 export interface HeroPreview {

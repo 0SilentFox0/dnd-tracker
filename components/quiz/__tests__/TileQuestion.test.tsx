@@ -79,20 +79,31 @@ describe('TileQuestion', () => {
         expect(screen.queryByRole('radio')).toBeNull();
     });
 
-    it('shows the more tile only with a handler', () => {
-        const onMore = vi.fn();
+    it('arrows step over disabled tiles', () => {
+        const onPick = vi.fn();
 
         render(
             <TileQuestion
-                tiles={tiles}
+                tiles={['a', 'b', 'c'].map((id) => ({
+                    id,
+                    label: id.toUpperCase(),
+                    disabled: id !== 'c',
+                }))}
                 value={null}
-                onPick={vi.fn()}
-                labels={{ empty: 'none', more: 'More' }}
-                onMore={onMore}
+                onPick={onPick}
+                labels={{ empty: 'none' }}
             />
         );
-        fireEvent.click(screen.getByRole('button', { name: /More/ }));
-        expect(onMore).toHaveBeenCalled();
+
+        const [a, , c] = screen.getAllByRole('radio');
+
+        expect([a, c].map((el) => el.tabIndex)).toEqual([-1, 0]);
+
+        fireEvent.keyDown(c, { key: 'ArrowRight' });
+        expect(onPick).not.toHaveBeenCalled();
+
+        fireEvent.keyDown(a, { key: 'ArrowRight' });
+        expect(onPick).toHaveBeenCalledWith('c');
     });
 
     describe('with several pages', () => {

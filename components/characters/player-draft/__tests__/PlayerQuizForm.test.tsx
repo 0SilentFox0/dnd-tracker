@@ -29,7 +29,11 @@ vi.mock('@/lib/hooks/characters/usePlayerDraftForm', () => ({
             setArchetype: vi.fn(),
             classes: state.classes,
         },
-        choices: { enabled: !!state.classes, data: {}, set: vi.fn() },
+        choices: {
+            enabled: !!state.classes,
+            data: { raceChoices: {}, feats: [], classes: [] },
+            set: vi.fn(),
+        },
         generate: {},
         ai: { available: false, avatar: { available: false } },
         submit: {
@@ -49,7 +53,15 @@ vi.mock('@/lib/hooks/characters/usePlayerDraftForm', () => ({
     }),
 }));
 vi.mock('@/lib/hooks/characters/useChoiceRefs', () => ({
-    useChoiceRefs: () => ({ ready: false }),
+    useChoiceRefs: () => ({
+        ready: false,
+        race: null,
+        classesById: {},
+        featsById: {},
+        spellsById: {},
+        feats: [],
+        spells: [],
+    }),
 }));
 vi.mock('@/lib/hooks/characters/useSkillLedger', () => ({
     useSkillLedger: () => ({ view: null }),
@@ -69,8 +81,11 @@ vi.mock('next/navigation', () => ({
 vi.mock('@/components/onboarding/OnboardingHint', () => ({
     OnboardingHint: () => null,
 }));
-vi.mock('@/components/choices/editor/ChoicesEditor', () => ({
-    ChoicesEditor: () => null,
+vi.mock('@/components/characters/quiz/board/QuizCombatBoard', () => ({
+    QuizCombatBoard: () => <p>combat board</p>,
+}));
+vi.mock('@/components/characters/quiz/board/QuizChoiceBoard', () => ({
+    QuizChoiceBoard: () => <p>choice board</p>,
 }));
 vi.mock('@/components/common/fields/ImageUpload', () => ({
     ImageUpload: () => null,
@@ -85,9 +100,9 @@ const submit = () =>
         name: 'characters.draft.submit',
     });
 
-const next = () =>
+const openExtras = () =>
     fireEvent.click(
-        screen.getByRole('button', { name: 'characterQuiz.continue' })
+        screen.getByRole('button', { name: /characterQuiz\.extras\.open/ })
     );
 
 const mageMode = () => ({ list: [{ id: 'mage', name: 'Mage' }], set: vi.fn() });
@@ -152,7 +167,9 @@ describe('PlayerQuizForm', () => {
 
         expect(state.run).not.toHaveBeenCalled();
         expect(screen.getByRole('radio', { name: 'Mage' })).toBeTruthy();
-        expect(screen.getByText('characterQuiz.missing.class')).toBeTruthy();
+        expect(
+            screen.getByText(/characterQuiz\.missing\.class/)
+        ).toBeTruthy();
     });
 
     it('locks the questions while rolling and skips on Escape', () => {
@@ -214,9 +231,9 @@ describe('PlayerQuizForm', () => {
     ])('archetype question in %s: %s %s', (key, modules, shown) => {
         state.system = ruleSystemOf(parseRules({ system: { key, modules } }));
         show();
-        next();
 
         expect(screen.getByText('characterQuiz.q.class.title')).toBeTruthy();
+        openExtras();
         expect(
             screen.queryAllByText('characterQuiz.q.archetype.title').length > 0
         ).toBe(shown);
@@ -226,11 +243,37 @@ describe('PlayerQuizForm', () => {
         state.system = ruleSystemOf(parseRules({ system: { key: 'homm' } }));
         state.classes = mageMode();
         show();
-        next();
 
         expect(screen.getByRole('radio', { name: 'Mage' })).toBeTruthy();
+        openExtras();
         expect(
             screen.queryByText('characterQuiz.q.archetype.title')
+        ).toBeNull();
+    });
+
+    it('walks all six steps with Continue and explains the empty skills step', () => {
+        show();
+
+        const next = () =>
+            fireEvent.click(
+                screen.getByRole('button', { name: /characterQuiz\.continue/ })
+            );
+
+        next();
+        expect(screen.getByText('combat board')).toBeTruthy();
+        next();
+        next();
+        expect(
+            screen.getByText('characterQuiz.board.noSkills.title')
+        ).toBeTruthy();
+        next();
+        expect(screen.getByText('choice board')).toBeTruthy();
+        next();
+        expect(
+            screen.getByText('characterQuiz.q.biography.title')
+        ).toBeTruthy();
+        expect(
+            screen.queryByRole('button', { name: /characterQuiz\.continue/ })
         ).toBeNull();
     });
 });

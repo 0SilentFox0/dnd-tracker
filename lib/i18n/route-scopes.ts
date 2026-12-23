@@ -330,7 +330,17 @@ const HERO_CARD_DROP = (PACKS.characterSheet as readonly Namespace[]).filter(
     (ns) => !HERO_CARD_KEEP.includes(ns)
 );
 
+const CONTENT_TRANSFER_DROP = [
+    'contentImport',
+    'contentCopy',
+] as const satisfies readonly Namespace[];
+
 const ROUTE_CORE_DROP: Partial<Record<RouteKey, readonly Namespace[]>> = {
+    '[id]/character/draft': CONTENT_TRANSFER_DROP,
+    '[id]/character/new': CONTENT_TRANSFER_DROP,
+    '[id]/character/edit': CONTENT_TRANSFER_DROP,
+    '[id]/dm/characters': CONTENT_TRANSFER_DROP,
+    '[id]/dm/characters/[characterId]': CONTENT_TRANSFER_DROP,
     '[id]/dm/spells': SPELL_LIST_DROP,
     '[id]/dm/spells/[spellId]': SPELL_VIEW_DROP,
     '[id]/dm/spell-groups/[groupId]': SPELL_GROUP_EDIT_DROP,

@@ -2,10 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import { buildDefaultQuiz } from '../default-quiz';
 import {
-    MAX_QUESTIONS_PER_SCREEN,
     missingRequired,
+    visibleExtras,
     visibleQuestions,
-    visibleScreens,
     visibleSteps,
 } from '../steps';
 
@@ -113,7 +112,7 @@ describe('buildDefaultQuiz', () => {
         ).toEqual(['name', 'race', 'class']);
     });
 
-    it('never puts more than the cap on one screen, in any mode and role', () => {
+    it('keeps the same steps in quick mode, with skills added in detailed', () => {
         const def = buildDefaultQuiz({
             lineage: true,
             classes: true,
@@ -121,78 +120,54 @@ describe('buildDefaultQuiz', () => {
             alignments: true,
         });
 
-        const playerValues = {
-            basicInfo: { ...values.basicInfo, type: 'player' },
-        } as CharacterFormData;
+        const ids = (mode: QuizMode) =>
+            visibleSteps(def, { mode, role: 'dm', values }).map((s) => s.id);
 
-        for (const mode of ['quick', 'advanced'] as QuizMode[])
-            for (const role of ['dm', 'player'] as QuizRole[])
-                for (const v of [values, playerValues])
-                    for (const s of visibleSteps(def, {
-                        mode,
-                        role,
-                        values: v,
-                    }))
-                        for (const screen of visibleScreens(s, {
-                            mode,
-                            role,
-                            values: v,
-                        }))
-                            expect(screen.questions.length).toBeLessThanOrEqual(
-                                MAX_QUESTIONS_PER_SCREEN
-                            );
+        expect(ids('quick')).toEqual([
+            'basics',
+            'combat',
+            'abilities',
+            'choices',
+        ]);
+        expect(ids('advanced')).toEqual([
+            'basics',
+            'combat',
+            'abilities',
+            'skills',
+            'choices',
+        ]);
     });
 
-    it('keeps quick mode compact: 2 screens for basics, 1 elsewhere', () => {
+    it('keeps basics compact in detailed mode, rare fields go to extras', () => {
         const def = buildDefaultQuiz({
             lineage: true,
             classes: true,
             archetype: true,
             alignments: true,
-        });
-
-        const ctx = {
-            mode: 'quick' as QuizMode,
-            role: 'dm' as QuizRole,
-            values,
-        };
-
-        const counts = Object.fromEntries(
-            visibleSteps(def, ctx).map((s) => [
-                s.id,
-                visibleScreens(s, ctx).length,
-            ])
-        );
-
-        expect(counts).toEqual({
-            basics: 2,
-            combat: 1,
-            abilities: 1,
-            choices: 1,
-        });
-    });
-
-    it('gives heavy custom sections their own screens', () => {
-        const def = buildDefaultQuiz({
-            lineage: true,
-            classes: true,
-            archetype: false,
-            alignments: true,
+            backgrounds: true,
+            subrace: true,
         });
 
         const ctx = {
             mode: 'advanced' as QuizMode,
             role: 'dm' as QuizRole,
-            values,
+            values: {
+                basicInfo: { ...values.basicInfo, type: 'player' },
+            } as CharacterFormData,
         };
 
-        const screensOf = (stepId: string) =>
-            visibleScreens(
-                def.steps.filter((st) => st.id === stepId)[0],
-                ctx
-            ).map((sc) => sc.id);
+        const [basics] = def.steps;
 
-        expect(screensOf('combat')).toEqual(['core', 'combat']);
-        expect(screensOf('abilities')).toEqual(['scores', 'saves', 'skills']);
+        expect(
+            visibleQuestions(basics, ctx)
+                .filter((x) => !x.extra)
+                .map((x) => x.id)
+        ).toEqual(['name', 'race', 'class', 'background', 'controller']);
+        expect(visibleExtras(basics, ctx).map((x) => x.question.id)).toEqual([
+            'subrace',
+            'archetype',
+            'alignment',
+            'details',
+        ]);
     });
 });

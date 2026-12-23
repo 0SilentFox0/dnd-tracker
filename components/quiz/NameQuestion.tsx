@@ -9,7 +9,7 @@ interface NameQuestionProps {
     onGenerate?: () => void;
     invalid?: boolean;
     maxLength?: number;
-    labels: { placeholder: string; generate: string };
+    labels: { placeholder: string; generate: string; or?: string; hint?: string };
 }
 
 export function NameQuestion({
@@ -25,14 +25,17 @@ export function NameQuestion({
             <Input
                 value={value}
                 maxLength={maxLength}
-                placeholder={labels.placeholder}
+                placeholder={labels.hint ?? labels.placeholder}
                 aria-label={labels.placeholder}
                 aria-invalid={invalid || undefined}
                 onChange={(e) => onChange(e.target.value)}
             />
+            {onGenerate && labels.or && (
+                <span className="quiz-or">{labels.or}</span>
+            )}
             {onGenerate && (
                 <HudButton
-                    className="inline-flex h-10 items-center gap-2 rounded-lg px-4 text-hud-accent-fg shadow-[inset_0_0_0_1px_var(--hud-line)]"
+                    className="quiz-btn"
                     onClick={onGenerate}
                 >
                     <Dices className="size-5" aria-hidden />

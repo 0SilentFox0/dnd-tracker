@@ -10,13 +10,15 @@
     "basics": "Basics",
     "combat": "Combat",
     "abilities": "Abilities",
+    "skills": "Skills",
     "choices": "Choices",
     "story": "Story"
   },
   "q": {
     "name": {
       "title": "What is the hero called?",
-      "hint": "You can change it later"
+      "hint": "You can change it later",
+      "placeholder": "Enter a name…"
     },
     "race": {
       "title": "Where does your hero come from?",
@@ -27,56 +29,40 @@
       "hint": "Class defines the play style"
     },
     "archetype": {
-      "title": "What is their archetype?",
-      "hint": "Optional"
+      "title": "What is their archetype?"
     },
     "alignment": {
-      "title": "What is their alignment?",
-      "hint": "Optional"
+      "title": "What is their alignment?"
     },
     "details": {
-      "title": "Hero details",
-      "hint": "Appearance, personality, story"
-    },
-    "dmDetails": {
-      "title": "DM notes",
-      "hint": "Visible to the DM only"
+      "title": "Level and role"
     },
     "combatScores": {
       "title": "Core stats",
       "hint": "Scores, characteristics"
     },
     "combatFields": {
-      "title": "Combat and details",
-      "hint": "Armor class, initiative, speed"
+      "title": "Combat and details"
     },
     "personalAbility": {
-      "title": "Personal ability",
-      "hint": "Pick the hero's personal ability"
-    },
-    "saves": {
-      "title": "Saving throws",
-      "hint": "Mark the hero's proficient saves"
+      "title": "Personal ability"
     },
     "skills": {
-      "title": "Skills",
-      "hint": "Mark the hero's skills"
-    },
-    "choices": {
-      "title": "Hero choices",
-      "hint": "Remaining choices for your class and origin"
+      "title": "What can your hero do?",
+      "hint": "Mark the hero's skills and saving throws",
+      "viewHint": "Skills come from the class, origin and background; pick them on the Choices step"
     },
     "controller": {
       "title": "Who controls the hero?",
-      "hint": "The player who plays this hero"
+      "hint": "The player who plays this hero",
+      "placeholder": "Choose a player…"
     },
     "scores": {
       "title": "How strong is your hero?",
       "hint": "Pick a method and spread the scores"
     },
     "portrait": {
-      "title": "What does your hero look like?",
-      "hint": "Optional: pick, upload or generate a portrait"
+      "title": "What does your hero look like?"
     },
     "biography": {
       "title": "What is their story?",
@@ -85,15 +71,25 @@
     "goals": {
       "title": "Hero goals",
       "hint": "Goals suggested with the backstory"
+    },
+    "background": {
+      "create": "Create your own background",
+      "title": "What is their background?",
+      "hint": "A background grants skills and a feat",
+      "none": "No background",
+      "placeholder": "Choose a background…"
+    },
+    "subrace": {
+      "title": "Lineage"
     }
   },
   "generateName": "Generate name",
   "more": "More",
-  "screenProgress": "Screen {current} of {total}",
   "back": "Back",
   "continue": "Continue",
   "create": "Create hero",
   "missing": {
+    "combat": "Make your combat choices",
     "race": "Choose an origin",
     "class": "Choose a class",
     "name": "Enter a name",
@@ -102,8 +98,11 @@
     "choices": "Make all the required choices"
   },
   "preview": {
-    "empty": "Your hero will appear here",
-    "edit": "Edit"
+    "edit": "Change the hero photo",
+    "scores": "Core stats",
+    "features": "Key features",
+    "noFeatures": "Pick a race and a class to see features",
+    "unnamed": "Unnamed hero"
   },
   "stepper": {
     "label": "Steps",
@@ -119,5 +118,61 @@
     "title": "Hero sent to the DM",
     "body": "The DM will review your draft. Until then you can edit or withdraw it on your hero page.",
     "toHero": "Go to my hero"
+  },
+  "or": "or",
+  "extras": {
+    "open": "More options",
+    "hint": "Optional hero details",
+    "filled": "filled: {count}",
+    "done": "Done"
+  },
+  "level": {
+    "down": "Lower the level",
+    "up": "Raise the level",
+    "subclassFrom": "Subclass from level {level}"
+  },
+  "board": {
+    "loading": "Loading choices…",
+    "optional": "optional",
+    "choose": "{count, plural, one {Choose #} other {Choose #}}",
+    "categories": "Choice categories",
+    "noOptions": "No options",
+    "pickWeapon": "Pick a weapon",
+    "fromKit": "From your kit",
+    "otherWeapons": "Other weapons",
+    "gold": "{count} gp",
+    "kitFull": "Full contents: {text}. Weapons, armor, shields and gold go to the inventory.",
+    "kitMissing": "Dimmed items do not exist in this campaign, so the hero will not get them.",
+    "kitHint": "Point at a package to see what is inside. The hero gets the items and gold once created or approved by the DM.",
+    "styleHint": "Point at a style to read what it gives the hero.",
+    "masteryHint": "{count, plural, one {Choose # kind of weapon} other {Choose # kinds of weapons}} whose mastery property the hero can use.",
+    "skills": {
+      "save": "Save {bonus}",
+      "saveLabel": "Save {bonus}, {ability}",
+      "none": "No skills"
+    },
+    "noSkills": {
+      "title": "No skills here",
+      "text": "This hero does not pick skills in the draft. The DM can set them on the hero page."
+    },
+    "noCombat": {
+      "title": "Nothing to choose here yet",
+      "text": "In this campaign the class has no equipment packages or combat choices. You can hand out weapons later on the hero page."
+    },
+    "noChoices": {
+      "title": "Everything is settled",
+      "text": "The race, background and class of this hero need no further choices."
+    },
+    "from": {
+      "race": "Origin: {name}",
+      "background": "Background: {name}",
+      "backgroundFeat": "Feat: {name}",
+      "class": "Class: {name}",
+      "feat": "Without a background"
+    }
+  },
+  "photo": {
+    "link": "Image link",
+    "remove": "Remove photo"
   }
 }

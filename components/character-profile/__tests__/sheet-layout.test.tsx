@@ -38,6 +38,7 @@ vi.mock('@/systems/skilltrees/ui/progression', () => ({
 }));
 vi.mock('@/lib/hooks/campaigns', async (orig) => ({
     ...(await orig<object>()),
+    useCampaignSystemSelection: () => undefined,
     useCampaignRules: () => ({ data: undefined }),
 }));
 vi.mock('@/systems/skilltrees/hooks', async (orig) => ({

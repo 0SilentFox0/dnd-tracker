@@ -13,7 +13,7 @@ vi.mock('@/lib/hooks/campaigns', () => ({
 import type { ChoiceRefsView } from '../useChoiceRefs';
 import { useSkillLedger } from '../useSkillLedger';
 
-import type { SkillLevel } from '@/lib/utils/characters/skills';
+import { CREATION_SKILL_LEVELS, type SkillLevel } from '@/lib/utils/characters/skills';
 import type { BackgroundData } from '@/types/backgrounds';
 
 const refs = {
@@ -121,6 +121,30 @@ describe('useSkillLedger', () => {
 
         act(() => result.current.ledger.cycle!('perception'));
         expect(perception(result.current.ledger.view).level).toBe(2);
+    });
+
+    it('walks only the given levels', () => {
+        const setSkillLevel = vi.fn();
+
+        const next = (manual: Record<string, SkillLevel>) => {
+            const { result } = renderHook(() =>
+                useSkillLedger({
+                    ...base,
+                    scores,
+                    manual,
+                    setSkillLevel,
+                    levels: CREATION_SKILL_LEVELS,
+                })
+            );
+
+            act(() => result.current.cycle!('stealth'));
+
+            return setSkillLevel.mock.calls.at(-1)?.[1];
+        };
+
+        expect(next({})).toBe(1);
+        expect(next({ stealth: 1 })).toBe(2);
+        expect(next({ stealth: 2 })).toBe(0);
     });
 
     it('has no cycle for a read-only form', () => {

@@ -50,6 +50,7 @@ export { type ItemSection, useGroupedItems } from './useGroupedItems';
 export { useGroupOpen } from './useGroupOpen';
 export { useHydrated } from './useHydrated';
 export { useIdle } from './useIdle';
+export { useImageFile } from './useImageFile';
 export { useImageSize } from './useImageSize';
 export { flipDelta, useIndicatorFlip } from './useIndicatorFlip';
 export { useInView } from './useInView';

@@ -164,9 +164,8 @@
     "aiBackstoryPending": "Working...",
     "noRaces": "The campaign has no races yet - ask the DM to create one.",
     "classExample": "For example: Paladin",
-    "avatar": "Character portrait",
-    "otherPortrait": "🎲 Another portrait",
-    "aiAvatar": "🎨 Generate avatar (AI)",
+    "otherPortrait": "Another portrait",
+    "aiAvatar": "Generate avatar (AI)",
     "aiAvatarPending": "Drawing...",
     "biography": "Biography",
     "biographyPlaceholder": "Tell us who your hero is",
@@ -177,6 +176,11 @@
     "backstoryFailed": "Could not generate the backstory",
     "avatarFailed": "Could not generate the avatar",
     "scores": {
+      "hint": {
+        "standard": "Fixed set: 15, 14, 13, 12, 10, 8",
+        "pointBuy": "Raise scores from 8 to 15",
+        "rolled": "Best three dice of four"
+      },
       "method": "Distribution method",
       "standard": "Standard array",
       "pointBuy": "Point-buy ({budget})",

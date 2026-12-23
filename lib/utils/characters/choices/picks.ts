@@ -207,3 +207,16 @@ export function storedDraftChoices(
         ...(classChoices && { classChoices }),
     };
 }
+
+export const withChoicesState = (
+    form: CharacterFormData,
+    next: ChoicesState
+): CharacterFormData => ({
+    ...form,
+    choices: {
+        ...backgroundFields(next),
+        raceChoices: next.raceChoices,
+        feats: next.feats,
+    },
+    basicInfo: { ...form.basicInfo, classes: next.classes },
+});

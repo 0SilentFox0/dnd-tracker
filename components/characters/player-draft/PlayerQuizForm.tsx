@@ -1,32 +1,38 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { Dices, Sparkles } from 'lucide-react';
 
 import { AbilityScoresPicker } from './AbilityScoresPicker';
 import { DraftBiographyQuestion } from './DraftBiographyQuestion';
 import { DraftGoalsQuestion } from './DraftGoalsQuestion';
-import { DraftPortraitQuestion } from './DraftPortraitQuestion';
 import { DraftRegenerateBar } from './DraftRegenerateBar';
 import { DraftSubmittedScreen } from './DraftSubmittedScreen';
 
 import { AlignmentGrid } from '@/components/characters/basic/AlignmentGrid';
+import { BoardEmpty } from '@/components/characters/quiz/board/BoardEmpty';
+import { QuizChoiceBoard } from '@/components/characters/quiz/board/QuizChoiceBoard';
+import { QuizCombatBoard } from '@/components/characters/quiz/board/QuizCombatBoard';
 import { CharacterQuizBody } from '@/components/characters/quiz/CharacterQuizBody';
+import { QuizExtras } from '@/components/characters/quiz/extras/QuizExtras';
+import { QuizBackgroundQuestion } from '@/components/characters/quiz/QuizBackgroundQuestion';
 import { QuizFooter } from '@/components/characters/quiz/QuizFooter';
 import { QuizHeader } from '@/components/characters/quiz/QuizHeader';
+import { QuizHeroPreview } from '@/components/characters/quiz/QuizHeroPreview';
 import {
     QuizClassTiles,
     QuizNameField,
     QuizRaceTiles,
 } from '@/components/characters/quiz/QuizIdentityTiles';
+import type { PortraitAction } from '@/components/characters/quiz/QuizPortraitDialog';
 import type { QuizRenderers } from '@/components/characters/quiz/QuizQuestionList';
-import { SkillsLedger } from '@/components/characters/skills/SkillsLedger';
-import { ChoicesEditor } from '@/components/choices/editor/ChoicesEditor';
+import { QuizSkillsBoard } from '@/components/characters/quiz/QuizSkillsBoard';
+import { ChecklistIcon } from '@/components/hud/icons/battle/game';
 import { HudPage } from '@/components/hud/page';
 import { OnboardingHint } from '@/components/onboarding/OnboardingHint';
-import { HeroPreviewCard } from '@/components/quiz/HeroPreviewCard';
 import { SelectQuestion } from '@/components/quiz/SelectQuestion';
 import { Input } from '@/components/ui/input';
-import { scoresOf, usePlayerQuiz } from '@/lib/hooks/characters';
+import { usePlayerQuiz } from '@/lib/hooks/characters';
 import type { DraftInput } from '@/types/characters';
 
 interface PlayerQuizFormProps {
@@ -44,14 +50,13 @@ export function PlayerQuizForm({
 
     const tDraft = useTranslations('characters.draft');
 
-    const tAbility = useTranslations('gameTerms.abilities');
-
     const {
         draft,
         quiz,
-        refs,
-        skillView,
+        board,
+        skills,
         options,
+        background,
         revealed,
         blockedReason,
         footer,
@@ -59,7 +64,7 @@ export function PlayerQuizForm({
         onSubmit,
     } = usePlayerQuiz({ campaignId, characterId, initial });
 
-    const { form, choices, generate, submit, scoreStatus, reveal } = draft;
+    const { form, generate, submit, scoreStatus, reveal, ai } = draft;
 
     const { values } = form;
 
@@ -96,6 +101,7 @@ export function PlayerQuizForm({
                     onChange={(e) => form.set('class', e.target.value)}
                 />
             ),
+        background: () => <QuizBackgroundQuestion background={background} />,
         archetype: () => (
             <SelectQuestion
                 options={options.archetypes.map((o) => ({
@@ -117,6 +123,9 @@ export function PlayerQuizForm({
                 allowNone
             />
         ),
+        combat: () => (
+            <QuizCombatBoard campaignId={campaignId} board={board} />
+        ),
         scores: () => (
             <AbilityScoresPicker
                 form={form}
@@ -125,28 +134,43 @@ export function PlayerQuizForm({
             />
         ),
         skills: () =>
-            skillView && (
-                <SkillsLedger view={skillView} hideBudget={['class']} bare />
-            ),
-        choices: () => (
-            <div className="quiz-paged-body">
-                <ChoicesEditor
-                    state={choices}
-                    refs={refs}
-                    check={{ issues: submit.choiceIssues }}
-                    hero={{
-                        level: 1,
-                        scores: scoresOf(values),
-                        skills: {},
-                        classMode: choices.enabled && !!values.classId,
-                    }}
+            skills ? (
+                <QuizSkillsBoard {...skills} />
+            ) : (
+                <BoardEmpty
+                    icon={ChecklistIcon}
+                    title={t('board.noSkills.title')}
+                    text={t('board.noSkills.text')}
                 />
-            </div>
-        ),
-        portrait: () => <DraftPortraitQuestion draft={draft} />,
+            ),
+        choices: () => <QuizChoiceBoard board={board} />,
         biography: () => <DraftBiographyQuestion draft={draft} />,
         goals: () => <DraftGoalsQuestion form={form} />,
     };
+
+    const portraitActions: PortraitAction[] = [
+        {
+            id: 'random',
+            label: tDraft('otherPortrait'),
+            icon: Dices,
+            disabled: !generate.canPortrait,
+            onClick: generate.portrait,
+        },
+        ...(ai.avatar.available
+            ? [
+                  {
+                      id: 'ai',
+                      label: tDraft(
+                          ai.avatar.isPending ? 'aiAvatarPending' : 'aiAvatar'
+                      ),
+                      icon: Sparkles,
+                      disabled:
+                          ai.avatar.isPending || !values.name || !values.race,
+                      onClick: ai.avatar.run,
+                  },
+              ]
+            : []),
+    ];
 
     if (submit.isSuccess)
         return (
@@ -181,18 +205,15 @@ export function PlayerQuizForm({
                             </QuizHeader>
                         ),
                         preview: (
-                            <HeroPreviewCard
-                                preview={preview.card}
-                                portrait={preview.portrait}
-                                portraitRolling={preview.portraitRolling}
-                                facts={preview.facts}
-                                placeholders={{
-                                    name: t('q.name.title'),
-                                    empty: t('preview.empty'),
-                                    edit: t('preview.edit'),
+                            <QuizHeroPreview
+                                hero={preview}
+                                portrait={{
+                                    src: preview.portrait,
+                                    rolling: preview.portraitRolling,
+                                    own: values.avatar ?? '',
+                                    onChange: (v) => form.set('avatar', v),
+                                    actions: portraitActions,
                                 }}
-                                onEdit={() => quiz.goTo('story')}
-                                abilityLabel={(key) => tAbility(`${key}.short`)}
                             />
                         ),
                         footer: (
@@ -207,6 +228,13 @@ export function PlayerQuizForm({
                                     disabled: !!blockedReason,
                                 }}
                                 cancelHref={`/campaigns/${campaignId}/character`}
+                                extras={
+                                    <QuizExtras
+                                        quiz={quiz}
+                                        renderers={renderers}
+                                        disabled={reveal.rolling}
+                                    />
+                                }
                             />
                         ),
                     }}

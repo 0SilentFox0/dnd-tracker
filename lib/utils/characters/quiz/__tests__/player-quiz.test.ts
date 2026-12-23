@@ -5,7 +5,12 @@ import {
     type PlayerQuizStatus,
     type PlayerQuizValues,
 } from '../player-quiz';
-import { missingRequired, visibleScreens, visibleSteps } from '../steps';
+import {
+    missingRequired,
+    visibleExtras,
+    visibleQuestions,
+    visibleSteps,
+} from '../steps';
 
 import type { DraftInput } from '@/types/characters';
 import type { QuizContext, QuizMode } from '@/types/quiz';
@@ -34,10 +39,10 @@ const vals = (
     status: {
         classBased: true,
         hasArchetype: true,
+        hasBackgrounds: true,
         scoresValid: true,
-        choiceIssues: 0,
-        showChoices: true,
-        showSkills: true,
+        combatReady: true,
+        choicesReady: true,
         ...status,
     },
 });
@@ -48,38 +53,29 @@ const ctx = (
 ): QuizContext<PlayerQuizValues> => ({ mode, role: 'player', values });
 
 describe('buildPlayerQuiz', () => {
-    it('lists all steps, dropping choices when unavailable', () => {
-        expect(visibleSteps(def, ctx(vals())).map((s) => s.id)).toEqual([
+    it('keeps the same six steps whatever the race or class', () => {
+        const ids = (v: PlayerQuizValues) =>
+            visibleSteps(def, ctx(v)).map((s) => s.id);
+
+        const all = [
             'basics',
+            'combat',
             'abilities',
+            'skills',
             'choices',
             'story',
-        ]);
+        ];
+
+        expect(ids(vals())).toEqual(all);
         expect(
-            visibleSteps(def, ctx(vals({}, { showChoices: false }))).map(
-                (s) => s.id
-            )
-        ).toEqual(['basics', 'abilities', 'story']);
+            ids(vals({ race: '', classId: undefined }, { classBased: false }))
+        ).toEqual(all);
     });
 
-    it('gives the same screens in quick and advanced modes', () => {
-        const screens = (mode: QuizMode) => {
-            const c = ctx(vals(), mode);
-
-            const by = (id: string) =>
-                visibleScreens(
-                    def.steps.find((s) => s.id === id) ?? def.steps[0],
-                    c
-                ).map((s) => s.id);
-
-            return [by('basics'), by('story')];
-        };
-
-        expect(screens('quick')).toEqual([
-            ['who', 'path', 'alignment'],
-            ['portrait', 'story'],
-        ]);
-        expect(screens('advanced')).toEqual(screens('quick'));
+    it('asks only biography on the story step, with no portrait question', () => {
+        expect(
+            visibleQuestions(def.steps[5], ctx(vals())).map((x) => x.id)
+        ).toEqual(['biography']);
     });
 
     it('has nothing missing for a filled draft, and story is never required', () => {
@@ -93,9 +89,7 @@ describe('buildPlayerQuiz', () => {
     });
 
     it('requires a class in class mode and free text otherwise', () => {
-        const expected = [
-            { stepId: 'basics', screenId: 'path', questionId: 'class' },
-        ];
+        const expected = [{ stepId: 'basics', questionId: 'class' }];
 
         expect(
             missingRequired(def, ctx(vals({ classId: undefined })))
@@ -110,9 +104,7 @@ describe('buildPlayerQuiz', () => {
 
     it('hides archetype in class mode or without the column', () => {
         const ids = (v: PlayerQuizValues) =>
-            visibleScreens(def.steps[0], ctx(v))
-                .flatMap((s) => s.questions)
-                .map((x) => x.id);
+            visibleExtras(def.steps[0], ctx(v)).map((x) => x.question.id);
 
         expect(ids(vals())).not.toContain('archetype');
         expect(ids(vals({}, { classBased: false }))).toContain('archetype');
@@ -121,24 +113,24 @@ describe('buildPlayerQuiz', () => {
         ).not.toContain('archetype');
     });
 
-    it('flags invalid scores and choice issues', () => {
+    it('flags invalid scores and unfinished boards', () => {
         expect(
             missingRequired(def, ctx(vals({}, { scoresValid: false })))
-        ).toEqual([
-            { stepId: 'abilities', screenId: 'scores', questionId: 'scores' },
-        ]);
+        ).toEqual([{ stepId: 'abilities', questionId: 'scores' }]);
         expect(
-            missingRequired(def, ctx(vals({}, { choiceIssues: 2 })))
+            missingRequired(
+                def,
+                ctx(vals({}, { combatReady: false, choicesReady: false }))
+            )
         ).toEqual([
-            { stepId: 'choices', screenId: 'main', questionId: 'choices' },
+            { stepId: 'combat', questionId: 'combat' },
+            { stepId: 'choices', questionId: 'choices' },
         ]);
     });
 
     it('shows goals only when the draft has some', () => {
         const ids = (v: PlayerQuizValues) =>
-            visibleScreens(def.steps[3], ctx(v))
-                .flatMap((s) => s.questions)
-                .map((x) => x.id);
+            visibleQuestions(def.steps[5], ctx(v)).map((x) => x.id);
 
         expect(ids(vals())).not.toContain('goals');
         expect(

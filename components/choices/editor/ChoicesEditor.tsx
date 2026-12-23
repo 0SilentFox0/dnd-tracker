@@ -1,12 +1,5 @@
 'use client';
 
-import {
-    Fragment,
-    type ReactNode,
-    useEffect,
-    useEffectEvent,
-    useState,
-} from 'react';
 import { useTranslations } from 'next-intl';
 
 import { ChoicePicker, type PickerContext } from '../picker/ChoicePicker';
@@ -16,16 +9,13 @@ import {
     pickerBase,
 } from '../picker/picker-context';
 import { BackgroundField } from './BackgroundField';
-import { KitSection } from './KitSection';
 
 import { HudButton } from '@/components/hud';
 import { HudSection } from '@/components/hud/form';
 import type { ChoiceRefsView } from '@/lib/hooks/characters';
 import { useTranslator } from '@/lib/i18n/use-translator';
-import { mergeBackground } from '@/lib/utils/backgrounds/selection';
 import { classChoiceDefs } from '@/lib/utils/characters/choices/class-choices';
 import { isChoiceOpen } from '@/lib/utils/characters/choices/count';
-import type { BackgroundData } from '@/types/backgrounds';
 import type {
     Choice,
     ChoiceHero,
@@ -41,8 +31,6 @@ interface ChoicesEditorProps {
     hero: ChoiceHero;
     check?: { issues?: ChoiceIssue[]; saved?: ChoicesState };
     only?: { classId: string; level: number; multiclass?: boolean };
-    creation?: boolean | { createBackground?: { campaignId: string } };
-    paged?: { page: number; onPages: (count: number) => void };
 }
 
 export function ChoicesEditor({
@@ -51,59 +39,12 @@ export function ChoicesEditor({
     hero,
     check: { issues, saved } = {},
     only,
-    creation = false,
-    paged,
 }: ChoicesEditorProps) {
-    const createBackground =
-        typeof creation === 'object' ? creation.createBackground : undefined;
-
     const t = useTranslations('choices');
-
-    // Radix's native select emits onValueChange('') for a value whose option is not rendered yet, so the option goes in one commit and the selection in the next
-    const [created, setCreated] = useState<BackgroundData | null>(null);
-
-    const selectCreated = useEffectEvent((b: BackgroundData) =>
-        set({ ...data, ...mergeBackground(data, { backgroundId: b.id }) })
-    );
-
-    useEffect(() => {
-        if (created) selectCreated(created);
-    }, [created]);
-
-    const backgroundsById = created
-        ? { [created.id]: created, ...refs.backgroundsById }
-        : refs.backgroundsById;
 
     const tg = useTranslator('gameTerms');
 
     const base = pickerBase(data, refs, hero, saved);
-
-    let pageCount = 0;
-
-    const page = (node: ReactNode) => {
-        if (!paged) return node;
-
-        const index = pageCount++;
-
-        return (
-            <div key={index} hidden={index !== paged.page} className="contents">
-                {node}
-            </div>
-        );
-    };
-
-    const section = (
-        title: ReactNode,
-        items: ReactNode[],
-        body: ReactNode = items
-    ) =>
-        paged ? (
-            items.map((item) =>
-                page(<HudSection title={title}>{item}</HudSection>)
-            )
-        ) : (
-            <HudSection title={title}>{body}</HudSection>
-        );
 
     const pickers = (
         defs: readonly Choice[],
@@ -131,7 +72,7 @@ export function ChoicesEditor({
     const raceDefs = refs.race?.choices ?? [];
 
     const background = data.backgroundId
-        ? backgroundsById?.[data.backgroundId]
+        ? refs.backgroundsById?.[data.backgroundId]
         : null;
 
     const backgroundFeat = background?.originFeatId
@@ -184,13 +125,7 @@ export function ChoicesEditor({
     const backgroundSelect = (
         <BackgroundField
             state={{ data, set }}
-            backgrounds={Object.values(backgroundsById ?? {})}
-            create={
-                createBackground && {
-                    campaignId: createBackground.campaignId,
-                    onCreated: setCreated,
-                }
-            }
+            backgrounds={Object.values(refs.backgroundsById ?? {})}
         />
     );
 
@@ -238,31 +173,11 @@ export function ChoicesEditor({
         <p role="alert">{issueFor(issues, 'backgroundId')}</p>
     );
 
-    const backgroundItems: ReactNode[] = [
-        <Fragment key="select">
-            {backgroundSelect}
-            {backgroundDetails && (
-                <div className="space-y-3">{backgroundDetails}</div>
-            )}
-            {backgroundIssue}
-        </Fragment>,
-        ...bgPickers,
-        ...featPickers.map((picker, i) => (
-            <div key={`feat-${i}`} className="space-y-3">
-                {i === 0 && featHeading}
-                {picker}
-            </div>
-        )),
-    ];
-
-    const content = (
+    return (
         <div className="ds-sections">
             {!only &&
-                hero.classMode &&
-                section(
-                    t('editor.background'),
-                    backgroundItems,
-                    <>
+                hero.classMode && (
+                    <HudSection title={t('editor.background')}>
                         {backgroundSelect}
                         {background && (
                             <div className="space-y-3">
@@ -277,21 +192,21 @@ export function ChoicesEditor({
                             </div>
                         )}
                         {backgroundIssue}
-                    </>
+                    </HudSection>
                 )}
             {!only &&
-                raceDefs.length > 0 &&
-                section(
-                    t('editor.race', { name: refs.race?.name ?? '' }),
-                    racePickers,
-                    <div className="space-y-4">{racePickers}</div>
+                raceDefs.length > 0 && (
+                    <HudSection
+                        title={t('editor.race', { name: refs.race?.name ?? '' })}
+                    >
+                        <div className="space-y-4">{racePickers}</div>
+                    </HudSection>
                 )}
 
             {!only &&
                 !background &&
                 hero.classMode &&
-                originFeats.length > 0 &&
-                page(
+                originFeats.length > 0 && (
                     <HudSection title={t('editor.originFeat')}>
                         <ChoicePicker
                             choice={{
@@ -389,45 +304,17 @@ export function ChoicesEditor({
                             filter
                         );
 
-                        const kitChoice =
-                            !!creation && !only && data.classes[0] === entry
-                                ? defs.find((c) => c.atCreation)
-                                : undefined;
-
                         return (
-                            <Fragment key={entry.classId}>
-                                {kitChoice &&
-                                    page(
-                                        <KitSection
-                                            choice={kitChoice}
-                                            picks={entry.choices ?? {}}
-                                            ctx={ctx}
-                                            error={issueFor(
-                                                issues,
-                                                `classes.${entry.classId}.${kitChoice.id}`
-                                            )}
-                                            onPicks={setPicks}
-                                        />
-                                    )}
-                                {list.length > 0 &&
-                                    section(
-                                        `${cls.name} ${entry.level}`,
-                                        list,
-                                        <div className="space-y-4">{list}</div>
-                                    )}
-                            </Fragment>
+                            list.length > 0 && (
+                                <HudSection
+                                    key={entry.classId}
+                                    title={`${cls.name} ${entry.level}`}
+                                >
+                                    <div className="space-y-4">{list}</div>
+                                </HudSection>
+                            )
                         );
                     })}
         </div>
     );
-
-    const total = pageCount;
-
-    const onPages = paged?.onPages;
-
-    useEffect(() => {
-        onPages?.(total);
-    }, [onPages, total]);
-
-    return content;
 }

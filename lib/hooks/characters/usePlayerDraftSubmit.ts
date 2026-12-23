@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+import { choiceIssuesOf } from './choice-issues';
 import { scoresOf } from './draft-form-helpers';
 import { characterKeys } from './keys';
 
 import { createDraft, updateDraft } from '@/lib/api/characters';
-import { ApiError } from '@/lib/api/client';
 import { pendingIssues } from '@/lib/utils/characters/choices/pending';
 import {
     draftChoicesState,
@@ -18,13 +18,8 @@ import {
     countFeats,
     visitPicks,
 } from '@/lib/utils/characters/choices/walk';
-import { isRecord } from '@/lib/utils/common/is-record';
 import type { DraftInput } from '@/types/characters';
 import type { ChoiceIssue } from '@/types/choices';
-
-// the 400 body may carry plain Zod issues (path is an array), not only ChoiceIssue
-const isChoiceIssue = (i: unknown): i is ChoiceIssue =>
-    isRecord(i) && typeof i.path === 'string' && typeof i.message === 'string';
 
 export interface PlayerDraftSubmitOptions {
     campaignId: string;
@@ -78,20 +73,12 @@ export function usePlayerDraftSubmit({
                 : createDraft(campaignId, body);
         },
         onError: (e) => {
-            const issues = (e instanceof ApiError ? e.body : undefined) as
-                | { issues?: unknown }
-                | undefined;
-
             setChoiceIssues(
-                Array.isArray(issues?.issues)
-                    ? issues.issues
-                          .filter(isChoiceIssue)
-                          .map((i) =>
-                              i.code === 'CHOICE_INCOMPLETE'
-                                  ? { ...i, message: incompleteText(i) }
-                                  : i
-                          )
-                    : []
+                choiceIssuesOf(e).map((i) =>
+                    i.code === 'CHOICE_INCOMPLETE'
+                        ? { ...i, message: incompleteText(i) }
+                        : i
+                )
             );
         },
         onSuccess: async () => {
@@ -105,7 +92,8 @@ export function usePlayerDraftSubmit({
 
     const [choiceIssues, setChoiceIssues] = useState<ChoiceIssue[]>([]);
 
-    const run = (refs?: ChoiceRefs) => {
+    /** an incomplete quiz only gets its open choices marked, nothing is sent */
+    const run = (refs?: ChoiceRefs, complete = true) => {
         if (!values.race) {
             setValidationError(t('raceRequired'));
 
@@ -140,7 +128,7 @@ export function usePlayerDraftSubmit({
             }))
         );
 
-        if (issues.length > 0) {
+        if (issues.length > 0 || !complete) {
             setValidationError(t('choicesIncomplete'));
 
             return;

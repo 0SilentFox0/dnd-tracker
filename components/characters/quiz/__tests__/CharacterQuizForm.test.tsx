@@ -38,45 +38,18 @@ const klass = (id: string, name: string, saves: string[], spell?: string) => ({
     subclasses: [],
 });
 
+vi.mock('@/lib/hooks/artifacts', () => ({
+    useArtifactRefs: () => ({ data: [] }),
+}));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
-vi.mock('@/components/character-profile/sheet/PortraitDialog', () => ({
-    PortraitDialog: () => null,
+vi.mock('../QuizBackgroundCreate', () => ({
+    QuizBackgroundCreate: () => null,
 }));
 
-vi.mock('@/components/characters/basic/CharacterBasicInfo', () => ({
-    CharacterBasicInfo: ({
-        basicInfo,
-        classMode,
-    }: {
-        basicInfo: {
-            set: (k: string, v: unknown) => void;
-            data: { classes?: { classId: string }[] };
-        };
-        classMode?: unknown;
-    }) =>
-        classMode ? (
-            <button
-                type="button"
-                onClick={() =>
-                    basicInfo.set('classes', [
-                        {
-                            ...basicInfo.data.classes?.[0],
-                            level: 3,
-                            subclass: 'Champion',
-                        },
-                    ])
-                }
-            >
-                set-level-3
-            </button>
-        ) : (
-            <div>basic-info</div>
-        ),
-}));
-
-vi.mock('@/components/characters/skills/CharacterSkillsSection', () => ({
-    CharacterSkillsSection: () => null,
+vi.mock('../QuizPortraitDialog', () => ({
+    QuizPortraitDialog: ({ open }: { open: boolean }) =>
+        open ? <div>portrait-dialog</div> : null,
 }));
 
 vi.mock('@/components/characters/abilities/CharacterAbilitiesSection', () => ({
@@ -85,10 +58,6 @@ vi.mock('@/components/characters/abilities/CharacterAbilitiesSection', () => ({
 
 vi.mock('@/components/characters/stats/SystemFormFields', () => ({
     SystemFormFields: () => null,
-}));
-
-vi.mock('@/components/choices/character/CharacterChoicesTab', () => ({
-    CharacterChoicesTab: () => null,
 }));
 
 vi.mock('@/components/systems', () => ({
@@ -118,6 +87,7 @@ vi.mock('@/components/systems', () => ({
 
 vi.mock('@/lib/hooks/campaigns', () => ({
     useCampaignMembers: () => ({ members: [], isLoading: false }),
+    useCampaignRules: () => ({ data: undefined }),
 }));
 
 vi.mock('@/lib/hooks/races', () => ({
@@ -151,7 +121,15 @@ vi.mock('@/lib/utils/rules/systems/stats', () => ({
 vi.mock('@/lib/hooks/characters', async (importActual) => ({
     ...(await importActual<object>()),
     useCreateCharacter: () => ({ mutateAsync: state.mutate }),
-    useChoiceRefs: () => ({ ready: false }),
+    useChoiceRefs: () => ({
+        ready: false,
+        race: null,
+        classesById: {},
+        featsById: {},
+        spellsById: {},
+        feats: [],
+        spells: [],
+    }),
     useOpenSpellPicks: () => 0,
     useSkillLedger: () => ({ view: null }),
 }));
@@ -160,8 +138,8 @@ beforeEach(() => {
     localStorage.clear();
     state.races = [{ id: 'r1', name: 'Elf', icon: null }];
     state.classes = [
-        klass('fighter', 'Fighter', ['str', 'con']),
-        klass('wizard', 'Wizard', ['int', 'wis'], 'int'),
+        klass('fighter', 'Fighter', ['strength', 'constitution']),
+        klass('wizard', 'Wizard', ['intelligence', 'wisdom'], 'intelligence'),
     ];
     state.lineage = true;
     state.columns = new Set(['classes']);
@@ -196,8 +174,15 @@ const next = () =>
         screen.getByRole('button', { name: 'characterQuiz.continue' })
     );
 
-const back = () =>
-    fireEvent.click(screen.getByRole('button', { name: 'characterQuiz.back' }));
+const extrasButton = () =>
+    screen.queryByRole('button', { name: /characterQuiz\.extras\.open/ });
+
+const openExtras = () => fireEvent.click(extrasButton()!);
+
+const closeExtras = () =>
+    fireEvent.keyDown(document.activeElement ?? document.body, {
+        key: 'Escape',
+    });
 
 const create = () =>
     fireEvent.click(screen.getByRole('button', { name: 'characterQuiz.create' }));
@@ -208,14 +193,30 @@ const scores = () =>
 describe('CharacterQuizForm', () => {
     it('creates a hero once name, race and class are filled', async () => {
         renderForm();
+
+        const button = () =>
+            screen.getByRole('button', { name: 'characterQuiz.create' });
+
+        expect(button()).toHaveAttribute('aria-disabled', 'true');
+        expect(button()).toHaveAttribute('title', 'characterQuiz.missing.name');
+
         typeName();
         pick(/Elf/);
-        next();
         pick(/Fighter/);
+        expect(button()).not.toHaveAttribute('aria-disabled');
         create();
 
         await waitFor(() => expect(state.mutate).toHaveBeenCalledTimes(1));
         expect(state.mutate.mock.calls[0][0].basicInfo.name).toBe('Aria');
+    });
+
+    it('starts with the first race and class, so every step is there from the start', () => {
+        renderForm();
+        expect(screen.getByRole('radio', { name: /Elf/ })).toBeChecked();
+        expect(screen.getByRole('radio', { name: /Fighter/ })).toBeChecked();
+        expect(
+            screen.getByRole('button', { name: /characterQuiz\.step\.choices/ })
+        ).toBeTruthy();
     });
 
     it('sends the user to the basics step and flags the empty name', () => {
@@ -249,7 +250,6 @@ describe('CharacterQuizForm', () => {
         typeName();
 
         expect(screen.getByText('characterQuiz.missing.race')).toBeTruthy();
-        next();
         pick(/Fighter/);
         create();
         expect(state.mutate).not.toHaveBeenCalled();
@@ -259,21 +259,21 @@ describe('CharacterQuizForm', () => {
         renderForm();
         fireEvent.click(screen.getByRole('radio', { name: 'characterQuiz.mode.advanced' }));
 
-        const before = scores();
+        const byFirstClass = scores();
 
-        next();
-        pick(/Fighter/);
-        expect(scores()).not.toEqual(before);
+        pick(/Wizard/);
+        expect(scores()).not.toEqual(byFirstClass);
 
         fireEvent.click(
-            screen.getByRole('button', { name: /characterQuiz\.step\.combat/ })
+            screen.getByRole('button', {
+                name: /characterQuiz\.step\.abilities/,
+            })
         );
         fireEvent.click(screen.getByRole('button', { name: 'set-str' }));
         fireEvent.click(
             screen.getByRole('button', { name: /characterQuiz\.step\.basics/ })
         );
-        next();
-        pick(/Wizard/);
+        pick(/Fighter/);
 
         expect(within(screen.getAllByTestId('quiz-score')[0]).getByText('18')).toBeTruthy();
     });
@@ -304,7 +304,6 @@ describe('CharacterQuizForm', () => {
         renderForm();
         typeName();
         pick(/Elf/);
-        next();
 
         expect(screen.getByText('characterQuiz.missing.class')).toBeTruthy();
 
@@ -316,16 +315,36 @@ describe('CharacterQuizForm', () => {
     });
 
     it('keeps the level and subclass set in Details in class mode', async () => {
+        state.classes = [
+            {
+                ...klass('fighter', 'Fighter', ['strength', 'constitution']),
+                subclassLevel: 3,
+                subclasses: [{ id: 'champion', name: 'Champion', features: [] }],
+            },
+        ];
         renderForm();
         fireEvent.click(
             screen.getByRole('radio', { name: 'characterQuiz.mode.advanced' })
         );
         typeName();
         pick(/Elf/);
-        next();
         pick(/Fighter/);
-        next();
-        fireEvent.click(screen.getByRole('button', { name: 'set-level-3' }));
+        openExtras();
+
+        const subclass = () =>
+            screen.getByRole('combobox', {
+                name: 'characters.form.classes.subclass',
+            });
+
+        expect(subclass()).toBeDisabled();
+
+        const up = screen.getByRole('button', { name: 'characterQuiz.level.up' });
+
+        fireEvent.click(up);
+        fireEvent.click(up);
+        fireEvent.keyDown(subclass(), { key: 'ArrowDown' });
+        fireEvent.click(screen.getByRole('option', { name: 'Champion' }));
+        closeExtras();
         create();
 
         await waitFor(() => expect(state.mutate).toHaveBeenCalledTimes(1));
@@ -335,14 +354,25 @@ describe('CharacterQuizForm', () => {
         expect(entry).toMatchObject({
             classId: 'fighter',
             level: 3,
-            subclass: 'Champion',
+            subclassId: 'champion',
         });
+    });
+
+    it('opens the portrait dialog from the portrait itself', () => {
+        renderForm();
+        expect(screen.queryByText('portrait-dialog')).toBeNull();
+        fireEvent.click(
+            screen.getByRole('button', { name: 'characterQuiz.preview.edit' })
+        );
+        expect(screen.getByText('portrait-dialog')).toBeTruthy();
     });
 
     it('lets quick mode set the core scores', () => {
         renderForm();
         fireEvent.click(
-            screen.getByRole('button', { name: /characterQuiz\.step\.combat/ })
+            screen.getByRole('button', {
+                name: /characterQuiz\.step\.abilities/,
+            })
         );
         fireEvent.click(screen.getByRole('button', { name: 'set-str' }));
 
@@ -355,7 +385,6 @@ describe('CharacterQuizForm', () => {
         state.races = [];
         renderForm();
         typeName();
-        next();
         pick(/Fighter/);
         create();
 
@@ -382,26 +411,22 @@ describe('CharacterQuizForm', () => {
                 screen.getByRole('radio', { name: 'characterQuiz.mode.quick' })
             );
 
-        next();
-        next();
-        expect(screen.queryByText('characterQuiz.q.details.title')).toBeNull();
-        back();
-        back();
+        expect(extrasButton()).toBeNull();
 
         fireEvent.click(
             screen.getByRole('radio', { name: 'characterQuiz.mode.advanced' })
         );
-        next();
-        next();
+        openExtras();
         expect(screen.getByText('characterQuiz.q.details.title')).toBeTruthy();
+        closeExtras();
 
         toQuick();
-        expect(screen.queryByText('characterQuiz.q.details.title')).toBeNull();
+        expect(extrasButton()).toBeNull();
         expect(nameValue()).toBe('Bran');
     });
 
     it.each(['quick', 'advanced'] as const)(
-        'renders at most 3 questions on every %s screen and walks them with Continue',
+        'Continue always opens the next %s stepper item',
         (mode) => {
             state.classes = [klass('fighter', 'Fighter', ['str'])];
             renderForm();
@@ -413,25 +438,30 @@ describe('CharacterQuizForm', () => {
                     })
                 );
 
-            let screens = 0;
+            const items = () =>
+                Array.from(
+                    screen
+                        .getByRole('navigation', {
+                            name: 'characterQuiz.stepper.label',
+                        })
+                        .querySelectorAll('button')
+                );
 
-            while (screens < 20) {
-                screens += 1;
-                expect(
-                    document.querySelectorAll('.quiz-q').length
-                ).toBeGreaterThan(0);
-                expect(
-                    document.querySelectorAll('.quiz-q').length
-                ).toBeLessThanOrEqual(3);
+            const current = () =>
+                items().findIndex(
+                    (b) => b.getAttribute('aria-current') === 'step'
+                );
 
-                if (!screen.queryByRole('button', { name: 'characterQuiz.continue' }))
-                    break;
-
+            for (let i = 1; i < items().length; i += 1) {
                 next();
+                expect(current()).toBe(i);
             }
 
-            expect(screens).toBeLessThan(20);
-            expect(screens).toBeGreaterThan(mode === 'quick' ? 2 : 4);
+            expect(
+                screen.queryByRole('button', {
+                    name: 'characterQuiz.continue',
+                })
+            ).toBeNull();
         }
     );
 });

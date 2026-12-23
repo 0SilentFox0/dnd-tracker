@@ -10,8 +10,8 @@ describe('HeroPreviewCard portrait size', () => {
 
     it.each([
         [true, '64'],
-        [false, '320'],
-    ])('rolling=%s asks for a %spx portrait', (portraitRolling, width) => {
+        [false, '512'],
+    ])('rolling=%s asks for a %spx portrait', (rolling, width) => {
         const { container } = render(
             <HeroPreviewCard
                 preview={{
@@ -21,8 +21,7 @@ describe('HeroPreviewCard portrait size', () => {
                     background: '',
                     scores: [],
                 }}
-                portrait="https://x/a.webp"
-                portraitRolling={portraitRolling}
+                portrait={{ src: 'https://x/a.webp', rolling }}
                 placeholders={{ name: 'n', empty: 'e' }}
                 facts={[]}
                 abilityLabel={(k) => k}

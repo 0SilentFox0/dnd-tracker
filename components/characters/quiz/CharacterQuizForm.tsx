@@ -1,31 +1,30 @@
 'use client';
 
-import {
-    type FormEvent,
-    useEffect,
-    useMemo,
-    useRef,
-    useState,
-} from 'react';
+import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 
+import { QuizChoiceBoard } from './board/QuizChoiceBoard';
+import { QuizCombatBoard } from './board/QuizCombatBoard';
+import { QuizExtras } from './extras/QuizExtras';
+import { QuizRoleFields } from './extras/QuizRoleFields';
+import { QuizSubraceField } from './extras/QuizSubraceField';
 import { CharacterQuizBody } from './CharacterQuizBody';
-import { QuizChoicesQuestion } from './QuizChoicesQuestion';
+import { QuizBackgroundCreate } from './QuizBackgroundCreate';
+import { QuizBackgroundQuestion } from './QuizBackgroundQuestion';
 import { QuizFooter } from './QuizFooter';
 import { QuizHeader } from './QuizHeader';
+import { QuizHeroPreview } from './QuizHeroPreview';
 import { QuizClassQuestion, QuizRaceQuestion } from './QuizIdentityQuestions';
 import { QuizNameField } from './QuizIdentityTiles';
 import { QuizModeToggle } from './QuizModeToggle';
 import type { QuizRenderers } from './QuizQuestionList';
+import { QuizSkillsBoard } from './QuizSkillsBoard';
 
-import { PortraitDialog } from '@/components/character-profile/sheet/PortraitDialog';
 import { CharacterAbilitiesSection } from '@/components/characters/abilities/CharacterAbilitiesSection';
 import { AlignmentGrid } from '@/components/characters/basic/AlignmentGrid';
-import { CharacterBasicInfo } from '@/components/characters/basic/CharacterBasicInfo';
-import { CharacterSkillsSection } from '@/components/characters/skills/CharacterSkillsSection';
+import { subraceOptions } from '@/components/characters/basic/SubraceField';
 import { SystemFormFields } from '@/components/characters/stats/SystemFormFields';
 import { HudPage } from '@/components/hud/page';
-import { HeroPreviewCard } from '@/components/quiz/HeroPreviewCard';
 import { SelectQuestion } from '@/components/quiz/SelectQuestion';
 import { systemUiOf } from '@/components/systems';
 import { SelectField } from '@/components/ui/select-field';
@@ -37,21 +36,28 @@ import {
     useCharacterForm,
     useCharacterQuiz,
     useChoiceRefs,
+    useClassEntriesField,
     useCreateCharacter,
+    useDmQuizChoices,
+    useFirstOption,
     useOpenSpellPicks,
     useQuizCreate,
-    useSkillLedger,
 } from '@/lib/hooks/characters';
 import { useClassMode } from '@/lib/hooks/classes';
 import { useRaces } from '@/lib/hooks/races';
 import { useCampaignSystem } from '@/lib/hooks/systems';
 import type { Locale } from '@/lib/i18n/config';
-import { formChoicesState } from '@/lib/utils/characters/choices/picks';
 import { createRng, generateName } from '@/lib/utils/characters/generate';
+import { issueStep } from '@/lib/utils/characters/quiz/board';
 import { buildDefaultQuiz } from '@/lib/utils/characters/quiz/default-quiz';
-import { buildHeroPreview } from '@/lib/utils/characters/quiz/preview';
-import { clamp } from '@/lib/utils/common/clamp';
+import { heroFeatures } from '@/lib/utils/characters/quiz/features';
+import {
+    buildHeroPreview,
+    heroPortrait,
+} from '@/lib/utils/characters/quiz/preview';
+import { skillCards } from '@/lib/utils/characters/skills/cards';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
+import type { HeroFeature } from '@/types/quiz';
 
 const FORM_ID = 'character-quiz-form';
 
@@ -67,8 +73,6 @@ export function CharacterQuizForm({
     systemKey,
 }: CharacterQuizFormProps) {
     const t = useTranslations('characterQuiz');
-
-    const tAbility = useTranslations('gameTerms.abilities');
 
     const tc = useTranslations('common');
 
@@ -94,7 +98,7 @@ export function CharacterQuizForm({
 
     const create = useCreateCharacter(id);
 
-    const submitQuiz = useQuizCreate(id, {
+    const { submit, issues, clearIssues } = useQuizCreate(id, {
         refs: refsRef,
         openSpells: openSpellsRef,
         create: create.mutateAsync,
@@ -115,7 +119,7 @@ export function CharacterQuizForm({
         seedCharacteristics: system.characteristics.defaults,
         recommendScores: classMode.byId,
         classesById: classMode.byId,
-        onSubmit: submitQuiz,
+        onSubmit: submit,
     });
 
     const refs = useChoiceRefs(id, basicInfo.data.race);
@@ -126,60 +130,45 @@ export function CharacterQuizForm({
 
     const openSpells = useOpenSpellPicks(refs, formData, heroClassMode);
 
-    const { choices: formChoices } = formData;
-
-    const { classes: formClasses } = formData.basicInfo;
-
-    const choicesState = useMemo(
-        () =>
-            formChoicesState({
-                choices: formChoices,
-                basicInfo: { classes: formClasses },
-            }),
-        [formChoices, formClasses]
-    );
-
-    const ledger = useSkillLedger({
+    const { board, ledger, background } = useDmQuizChoices({
         campaignId: id,
         refs,
-        state: choicesState,
-        classMode: heroClassMode,
-        level: basicInfo.data.level,
-        scores: formData.abilityScores,
-        manual: formData.skills.skills,
-        setSkillLevel: skills.handlers.setSkillLevel,
+        form: {
+            data: formData,
+            set: setFormData,
+            setSkillLevel: skills.handlers.setSkillLevel,
+        },
+        classMode: { enabled: classMode.enabled, hero: heroClassMode },
+        issues: { list: issues, clear: clearIssues },
     });
-
-    const backgroundId = formData.choices?.backgroundId ?? '';
-
-    const backgroundName = backgroundId
-        ? refs.backgroundsById?.[backgroundId]?.name
-        : '';
-
-    useEffect(() => {
-        if (!classMode.enabled || backgroundName === undefined) return;
-
-        setFormData((prev) =>
-            prev.basicInfo.background === backgroundName
-                ? prev
-                : {
-                      ...prev,
-                      basicInfo: {
-                          ...prev.basicInfo,
-                          background: backgroundName,
-                      },
-                  }
-        );
-    }, [classMode.enabled, backgroundName, setFormData]);
 
     useEffect(() => {
         refsRef.current = refs;
         openSpellsRef.current = openSpells;
     }, [refs, openSpells]);
 
+    const setClasses = useClassEntriesField(basicInfo, classMode.byId);
+
+    useFirstOption(
+        basicInfo.data.race,
+        system.lineage ? races[0]?.name : undefined,
+        (name) => basicInfo.set('race', name)
+    );
+
+    useFirstOption(
+        basicInfo.data.classes?.[0]?.classId,
+        classMode.enabled ? classMode.classes[0]?.id : undefined,
+        (classId) => setClasses([{ classId, level: basicInfo.data.level || 1 }])
+    );
+
     const race = races.find((r) => r.name === basicInfo.data.race);
 
-    const raceHasChoices = (race?.choices?.length ?? 0) > 0;
+    const subraces = subraceOptions(race);
+
+    const hasSubraces = subraces.length > 0;
+
+    // any race, not the picked one: the set of steps must not jump
+    const racesHaveChoices = races.filter((r) => r.choices?.length).length > 0;
 
     const showSkills = !!Ui && !Ui.hideProgression;
 
@@ -191,11 +180,12 @@ export function CharacterQuizForm({
                 archetype:
                     statColumnsOf(system).has('archetype') &&
                     !classMode.enabled,
+                backgrounds: classMode.enabled,
+                subrace: hasSubraces,
                 alignments: !!system.identity.alignments,
                 combat: !!Ui,
                 skills: showSkills,
-                choices: raceHasChoices || heroClassMode,
-                dmDetails: false,
+                choices: racesHaveChoices || classMode.enabled,
             }),
         [
             system,
@@ -203,8 +193,8 @@ export function CharacterQuizForm({
             classMode.enabled,
             Ui,
             showSkills,
-            raceHasChoices,
-            heroClassMode,
+            racesHaveChoices,
+            hasSubraces,
         ]
     );
 
@@ -215,22 +205,31 @@ export function CharacterQuizForm({
         storageKey: `character-quiz:${id}`,
     });
 
-    const [choicesPage, setChoicesPage] = useState(0);
-
-    const [choicesPages, setChoicesPages] = useState(0);
-
-    const choicesCurrent = clamp(choicesPage, 0, Math.max(0, choicesPages - 1));
-
     const [revealed, setRevealed] = useState(false);
 
-    const [portraitOpen, setPortraitOpen] = useState(false);
+    const [seenIssues, setSeenIssues] = useState(issues);
+
+    if (seenIssues !== issues) {
+        setSeenIssues(issues);
+
+        if (issues.length > 0) {
+            setRevealed(true);
+            quiz.goTo(issueStep(board.combat, issues));
+        }
+    }
 
     const classNames = useMemo(
         () => Object.fromEntries(classMode.classes.map((c) => [c.id, c.name])),
         [classMode.classes]
     );
 
-    const preview = buildHeroPreview(formData, { classNames });
+    const preview = buildHeroPreview(
+        {
+            ...formData,
+            abilityScores: { ...formData.abilityScores, ...board.finalScores },
+        },
+        { classNames }
+    );
 
     const detailsClassMode =
         classMode.enabled && Ui && !Ui.hideProgression ? classMode : undefined;
@@ -292,7 +291,8 @@ export function CharacterQuizForm({
                 id="controlledBy"
                 value={basicInfo.data.controlledBy}
                 onValueChange={(v) => basicInfo.set('controlledBy', v)}
-                placeholder={t('q.controller.title')}
+                aria-label={t('q.controller.title')}
+                placeholder={t('q.controller.placeholder')}
                 options={members.map((m) => ({
                     value: m.id,
                     label: m.email
@@ -305,6 +305,24 @@ export function CharacterQuizForm({
         race: () => <QuizRaceQuestion races={races} basicInfo={basicInfo} />,
         class: () => (
             <QuizClassQuestion basicInfo={basicInfo} classMode={classMode} />
+        ),
+        background: () => (
+            <QuizBackgroundQuestion
+                background={background}
+                action={
+                    <QuizBackgroundCreate
+                        campaignId={id}
+                        onCreated={background.pick}
+                    />
+                }
+            />
+        ),
+        subrace: () => (
+            <QuizSubraceField
+                options={subraces}
+                value={basicInfo.data.subrace || ''}
+                onChange={(v) => basicInfo.set('subrace', v)}
+            />
         ),
         archetype: () => (
             <SelectQuestion
@@ -326,57 +344,55 @@ export function CharacterQuizForm({
             />
         ),
         details: () => (
-            <CharacterBasicInfo
+            <QuizRoleFields
                 basicInfo={basicInfo}
-                campaignMembers={members}
-                races={races}
-                hide={{
-                    name: true,
-                    lineage: true,
-                    class: !hasClasses,
-                    className: true,
-                    archetype: true,
-                    alignment: true,
-                    progression: !!Ui?.hideProgression,
-                }}
                 classMode={detailsClassMode}
+                progression={!Ui?.hideProgression}
+                freeSubclass={hasClasses}
             />
         ),
+        combat: () => <QuizCombatBoard campaignId={id} board={board} />,
         combatScores: () => combatPart('first'),
         combatFields: () => combatPart('second'),
         personalAbility: () => (
             <CharacterAbilitiesSection campaignId={id} abilities={abilities} />
         ),
-        saves: () => (
-            <CharacterSkillsSection skills={skills} part="saves" bare />
-        ),
         skills: () => (
-            <CharacterSkillsSection
-                skills={skills}
-                ledger={ledger}
-                part="skills"
-                bare
-            />
-        ),
-        choices: () => (
-            <QuizChoicesQuestion
-                campaignId={id}
-                form={{ data: formData, set: setFormData }}
-                classesEnabled={classMode.enabled}
-                paging={{
-                    page: choicesCurrent,
-                    pages: choicesPages,
-                    onPage: setChoicesPage,
-                    onPages: setChoicesPages,
+            <QuizSkillsBoard
+                cards={skillCards({
+                    view: ledger.view,
+                    scores: board.finalScores,
+                    manual: skills.data.skills,
+                    saves: {
+                        manual: skills.data.savingThrows,
+                        fromClass: skills.classSaves,
+                    },
+                })}
+                budget={ledger.view?.budget}
+                actions={{
+                    cycleSkill: ledger.cycle ?? skills.handlers.toggleSkill,
+                    toggleSave: skills.handlers.toggleSavingThrow,
                 }}
             />
         ),
+        choices: () => <QuizChoiceBoard board={board} />,
     };
 
     const archetype = basicInfo.data.archetype;
 
     const archetypeLabel =
         archetypeOptions.find((o) => o.value === archetype)?.label ?? archetype;
+
+    const facts = (
+        [
+            ['race', system.lineage && preview.race],
+            ['class', hasClasses && preview.className],
+            ['class', !hasClasses && archetypeLabel],
+            ['background', classMode.enabled && preview.background],
+        ] satisfies [HeroFeature['source'], string | false | undefined][]
+    ).flatMap(([kind, text]) =>
+        text === false || text === undefined ? [] : [{ kind, text }]
+    );
 
     return (
         <HudPage width="wide" className="md:py-3">
@@ -395,25 +411,27 @@ export function CharacterQuizForm({
                             </QuizHeader>
                         ),
                         preview: (
-                            <HeroPreviewCard
-                                preview={preview}
-                                facts={[
-                                    system.lineage && preview.race,
-                                    hasClasses && preview.className,
-                                    !hasClasses && archetypeLabel,
-                                    classMode.enabled && preview.background,
-                                ].filter(
-                                    (f): f is string =>
-                                        f !== false && f !== undefined
-                                )}
-                                portrait={basicInfo.data.avatar || undefined}
-                                placeholders={{
-                                    name: t('q.name.title'),
-                                    empty: t('preview.empty'),
-                                    edit: t('preview.edit'),
+                            <QuizHeroPreview
+                                hero={{
+                                    card: preview,
+                                    facts,
+                                    features: heroFeatures({
+                                        race,
+                                        cls: classMode.byId[
+                                            basicInfo.data.classes?.[0]
+                                                ?.classId ?? ''
+                                        ],
+                                        feat: background.feat,
+                                    }),
                                 }}
-                                onEdit={() => setPortraitOpen(true)}
-                                abilityLabel={(key) => tAbility(`${key}.short`)}
+                                portrait={{
+                                    src: heroPortrait(
+                                        basicInfo.data.avatar,
+                                        race?.icon
+                                    ),
+                                    own: basicInfo.data.avatar || '',
+                                    onChange: (v) => basicInfo.set('avatar', v),
+                                }}
                             />
                         ),
                         footer: (
@@ -428,18 +446,17 @@ export function CharacterQuizForm({
                                     disabled: membersLoading,
                                 }}
                                 cancelHref={`/campaigns/${id}/dm/characters`}
+                                extras={
+                                    <QuizExtras
+                                        quiz={quiz}
+                                        renderers={renderers}
+                                    />
+                                }
                             />
                         ),
                     }}
                 />
             </form>
-            <PortraitDialog
-                open={portraitOpen}
-                onOpenChange={setPortraitOpen}
-                value={basicInfo.data.avatar || ''}
-                onChange={(v) => basicInfo.set('avatar', v)}
-                name={basicInfo.data.name}
-            />
         </HudPage>
     );
 }

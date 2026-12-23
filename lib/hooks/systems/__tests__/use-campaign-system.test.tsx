@@ -14,30 +14,54 @@ vi.mock('@/lib/api/rules', () => ({
     updateCampaignRules: vi.fn(),
 }));
 
+import { campaignKeys } from '@/lib/hooks/campaigns';
 import { useCampaignSystem } from '@/lib/hooks/systems';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
 
-const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider
-        client={
-            new QueryClient({ defaultOptions: { queries: { retry: false } } })
-        }
-    >
-        {children}
-    </QueryClientProvider>
-);
+const withClient = (client: QueryClient) =>
+    function Wrapper({ children }: { children: ReactNode }) {
+        return (
+            <QueryClientProvider client={client}>
+                {children}
+            </QueryClientProvider>
+        );
+    };
+
+const newClient = () =>
+    new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
 describe('useCampaignSystem', () => {
     it('falls back to the sheet key until the rules load', () => {
         getCampaignRules.mockReturnValue(new Promise(() => {}));
 
         const { result } = renderHook(() => useCampaignSystem('c', 'dnd5e'), {
-            wrapper,
+            wrapper: withClient(newClient()),
         });
 
         expect(result.current.ready).toBe(false);
         expect(result.current.system).toEqual({ key: 'dnd5e' });
         expect(result.current.def.key).toBe('dnd5e');
+    });
+
+    it('uses the seeded composition until the rules load', () => {
+        getCampaignRules.mockReturnValue(new Promise(() => {}));
+
+        const client = newClient();
+
+        client.setQueryData(campaignKeys.system('c'), {
+            key: 'dnd5e',
+            modules: ['skilltrees'],
+        });
+
+        const { result } = renderHook(() => useCampaignSystem('c', 'dnd5e'), {
+            wrapper: withClient(client),
+        });
+
+        expect(result.current.ready).toBe(false);
+        expect(result.current.system.modules).toEqual(['skilltrees']);
+        expect(statColumnsOf(result.current.def).has('personalSkillId')).toBe(
+            true
+        );
     });
 
     it('composes the modules of the campaign', async () => {
@@ -46,7 +70,7 @@ describe('useCampaignSystem', () => {
         });
 
         const { result } = renderHook(() => useCampaignSystem('c', 'dnd5e'), {
-            wrapper,
+            wrapper: withClient(newClient()),
         });
 
         await waitFor(() => expect(result.current.ready).toBe(true));
@@ -61,7 +85,7 @@ describe('useCampaignSystem', () => {
         getCampaignRules.mockResolvedValue({ system: { key: 'homm' } });
 
         const { result } = renderHook(() => useCampaignSystem('c', 'homm'), {
-            wrapper,
+            wrapper: withClient(newClient()),
         });
 
         await waitFor(() => expect(result.current.ready).toBe(true));

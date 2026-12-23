@@ -13,7 +13,7 @@ import { formatBytes } from '@/lib/utils/common/format';
 type Primary = { label: string; disabled: boolean; run: () => void };
 
 function primaryAction(
-    t: ReturnType<typeof useTranslations>,
+    t: ReturnType<typeof useTranslations<'compendium'>>,
     wizard: CompendiumImportController,
     view: WizardView,
     expired: boolean

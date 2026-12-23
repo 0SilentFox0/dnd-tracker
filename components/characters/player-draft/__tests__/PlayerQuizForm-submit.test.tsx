@@ -80,8 +80,11 @@ vi.mock('@/lib/hooks/characters/useSkillLedger', () => ({
 vi.mock('@/components/onboarding/OnboardingHint', () => ({
     OnboardingHint: () => null,
 }));
-vi.mock('@/components/choices/editor/ChoicesEditor', () => ({
-    ChoicesEditor: () => <div data-testid="choices" />,
+vi.mock('@/components/characters/quiz/board/QuizChoiceBoard', () => ({
+    QuizChoiceBoard: () => <div data-testid="choices" />,
+}));
+vi.mock('@/components/characters/quiz/board/QuizCombatBoard', () => ({
+    QuizCombatBoard: () => null,
 }));
 
 const draft: DraftInput = {
@@ -133,7 +136,6 @@ describe('PlayerQuizForm with the real draft form', () => {
         expect(screen.getByRole('radio', { name: 'Elf' })).toBeChecked();
 
         step('story');
-        click('characterQuiz.continue');
 
         expect(
             screen.getByRole('textbox', { name: 'characters.draft.biography' })

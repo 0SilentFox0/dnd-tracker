@@ -44,8 +44,10 @@ export {
     useDmCharacterEditor,
 } from './useDmCharacterEditor';
 export { useDmCharactersPage } from './useDmCharactersPage';
+export { useDmQuizChoices } from './useDmQuizChoices';
 export { draftPortraitsQuery, useDraftPortraits } from './useDraftPortraits';
 export { useEquipArtifact } from './useEquipArtifact';
+export { useFirstOption } from './useFirstOption';
 export {
     clampGrantQuantity,
     useGrantArtifactForm,
@@ -75,7 +77,10 @@ export {
 } from './usePlayerDraftForm';
 export { type PlayerQuizView, usePlayerQuiz } from './usePlayerQuiz';
 export { useProfileEditor } from './useProfileEditor';
+export { type QuizBackgroundView, useQuizBackground } from './useQuizBackground';
+export { type QuizBoardView, useQuizBoard } from './useQuizBoard';
 export { useQuizCreate } from './useQuizCreate';
+export { type QuizItemArt, useQuizItemArt } from './useQuizItemArt';
 export { useReviewCharacter } from './useReviewCharacter';
 export { useRollReveal } from './useRollReveal';
 export { useSkillLedger } from './useSkillLedger';

@@ -26,22 +26,26 @@ const placeholders = { name: 'Unnamed', empty: 'Not chosen' };
 
 describe('HeroPreviewCard', () => {
     it('shows the name placeholder for an empty name', () => {
-        render(<HeroPreviewCard
+        render(
+            <HeroPreviewCard
                 preview={preview}
                 placeholders={placeholders}
-                facts={['Human', '', '']}
+                facts={[{ text: 'Human' }, { text: '' }, { text: '' }]}
                 abilityLabel={(k) => k.slice(0, 3)}
-            />);
+            />
+        );
         expect(screen.getByText('Unnamed')).toBeInTheDocument();
     });
 
     it('shows the empty label for unset facts', () => {
-        render(<HeroPreviewCard
+        render(
+            <HeroPreviewCard
                 preview={preview}
                 placeholders={placeholders}
-                facts={['Human', '', '']}
+                facts={[{ text: 'Human' }, { text: '' }, { text: '' }]}
                 abilityLabel={(k) => k.slice(0, 3)}
-            />);
+            />
+        );
         expect(screen.getAllByText('Not chosen')).toHaveLength(2);
     });
 
@@ -50,7 +54,7 @@ describe('HeroPreviewCard', () => {
             <HeroPreviewCard
                 preview={preview}
                 placeholders={placeholders}
-                facts={['Knight']}
+                facts={[{ text: 'Knight' }]}
                 abilityLabel={(k) => k}
             />
         );
@@ -59,12 +63,14 @@ describe('HeroPreviewCard', () => {
     });
 
     it('renders six scores with signed modifiers', () => {
-        render(<HeroPreviewCard
+        render(
+            <HeroPreviewCard
                 preview={preview}
                 placeholders={placeholders}
-                facts={['Human', '', '']}
+                facts={[{ text: 'Human' }, { text: '' }, { text: '' }]}
                 abilityLabel={(k) => k.slice(0, 3)}
-            />);
+            />
+        );
         expect(screen.getAllByTestId('quiz-score')).toHaveLength(6);
         expect(screen.getByText('+3')).toBeInTheDocument();
         expect(screen.getByText('-1')).toBeInTheDocument();

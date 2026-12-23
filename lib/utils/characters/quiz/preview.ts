@@ -1,7 +1,15 @@
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
+import { isImageSrc } from '@/lib/utils/common/image-url';
 import type { CharacterFormData, DraftInput } from '@/types/characters';
 import type { HeroPreview } from '@/types/quiz';
+
+/** The hero's own photo, or the race art while there is none */
+export const heroPortrait = (
+    own: string | undefined,
+    raceArt: string | null | undefined
+): string | undefined =>
+    own && isImageSrc(own) ? own : (raceArt ?? undefined);
 
 export const buildHeroPreview = (
     data: CharacterFormData,

@@ -1,8 +1,8 @@
 'use client';
 
-import type { KeyboardEvent } from 'react';
+import type { CSSProperties, KeyboardEvent, ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { Check, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 
 import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
 import { HudButton } from '@/components/hud';
@@ -11,8 +11,9 @@ export interface Tile {
     id: string;
     label: string;
     image?: string;
-    icon?: string;
-    summary?: string;
+    /** replaces the picture, e.g. a collage */
+    art?: ReactNode;
+    disabled?: boolean;
 }
 
 interface TileQuestionProps {
@@ -20,8 +21,10 @@ interface TileQuestionProps {
     value: string | null;
     onPick(id: string): void;
     labels: { group?: string; empty: string; more?: string };
-    onMore?: () => void;
     pageSize?: number;
+    /** every tile at once in this many columns, no "More" tile */
+    columns?: number;
+    onPreview?: (id: string | null) => void;
 }
 
 const DEFAULT_PAGE_SIZE = 8;
@@ -38,8 +41,9 @@ export function TileQuestion({
     value,
     onPick,
     labels,
-    onMore,
     pageSize = DEFAULT_PAGE_SIZE,
+    columns,
+    onPreview,
 }: TileQuestionProps) {
     const refs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -48,7 +52,7 @@ export function TileQuestion({
 
     if (manual.value !== value) setManual({ value, page: null });
 
-    const paged = tiles.length > pageSize;
+    const paged = !columns && tiles.length > pageSize;
 
     const perPage = paged ? pageSize - 1 : Math.max(1, tiles.length);
 
@@ -81,7 +85,7 @@ export function TileQuestion({
 
     const stop = visible.some((t) => t.id === value)
         ? value
-        : (visible[0]?.id ?? null);
+        : (visible.find((t) => !t.disabled)?.id ?? null);
 
     const onKeyDown = (e: KeyboardEvent, i: number, id: string) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -97,7 +101,13 @@ export function TileQuestion({
 
         e.preventDefault();
 
-        const next = (start + i + step + tiles.length) % tiles.length;
+        const from = start + i;
+
+        const next = tiles
+            .map((_, n) => (from + step * n + tiles.length) % tiles.length)
+            .find((n) => n !== from && !tiles[n].disabled);
+
+        if (next === undefined) return;
 
         onPick(tiles[next].id);
 
@@ -112,11 +122,18 @@ export function TileQuestion({
     };
 
     return (
-        <div role="radiogroup" aria-label={labels.group} className="quiz-tiles">
+        <div
+            role="radiogroup"
+            aria-label={labels.group}
+            className="quiz-tiles"
+            data-fit={columns ? 'true' : undefined}
+            style={
+                columns ? ({ '--tiles': columns } as CSSProperties) : undefined
+            }
+            onMouseLeave={() => onPreview?.(null)}
+        >
             {visible.map((tile, i) => {
                 const checked = tile.id === value;
-
-                const art = tile.image ?? tile.icon;
 
                 return (
                     <HudButton
@@ -128,49 +145,40 @@ export function TileQuestion({
                         aria-checked={checked}
                         tabIndex={tile.id === stop ? 0 : -1}
                         className="quiz-tile"
+                        disabled={tile.disabled}
+                        onMouseEnter={() => onPreview?.(tile.id)}
+                        onFocus={() => onPreview?.(tile.id)}
+                        onBlur={() => onPreview?.(null)}
                         onClick={() => onPick(tile.id)}
                         onKeyDown={(e) => onKeyDown(e, i, tile.id)}
                     >
-                        {art && (
-                            <span
-                                className="quiz-tile-art"
-                                data-kind={tile.image ? 'image' : 'icon'}
-                            >
-                                <OptimizedImage
-                                    src={art}
-                                    alt=""
-                                    width={tile.image ? 208 : 96}
-                                    height={tile.image ? 208 : 96}
-                                />
-                                {checked && (
-                                    <span className="quiz-tile-check">
-                                        <Check
-                                            className="size-3.5"
-                                            aria-hidden
-                                        />
+                        <span className="quiz-tile-art">
+                            {tile.art ??
+                                (tile.image ? (
+                                    <OptimizedImage
+                                        src={tile.image}
+                                        alt=""
+                                        width={256}
+                                        height={256}
+                                    />
+                                ) : (
+                                    <span aria-hidden>
+                                        {tile.label.charAt(0)}
                                     </span>
-                                )}
-                            </span>
-                        )}
+                                ))}
+                        </span>
                         <span className="quiz-tile-label hud-sc">
                             {tile.label}
                         </span>
-                        {tile.summary && (
-                            <span className="quiz-tile-summary">
-                                {tile.summary}
-                            </span>
-                        )}
                     </HudButton>
                 );
             })}
-            {(paged || onMore) && (
+            {paged && (
                 <HudButton
                     className="quiz-tile"
                     data-more
                     onClick={() =>
-                        onMore
-                            ? onMore()
-                            : setManual({ value, page: (current + 1) % pages })
+                        setManual({ value, page: (current + 1) % pages })
                     }
                 >
                     <Plus className="size-6" aria-hidden />

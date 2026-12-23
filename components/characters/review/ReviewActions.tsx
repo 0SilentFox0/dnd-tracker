@@ -26,6 +26,8 @@ export function ReviewActions({
 
     const tc = useTranslations('common.actions');
 
+    const tk = useTranslations('choices.kit');
+
     const review = useReviewCharacter(campaignId, characterId);
 
     const confirm = useConfirm();
@@ -42,8 +44,13 @@ export function ReviewActions({
             description: t('approveDescription', { name }),
             confirmLabel: t('approve'),
             onConfirm: async () => {
-                await review.approve();
-                void notify(t('approved'));
+                const { kitSkipped } = await review.approve();
+
+                void notify(
+                    kitSkipped?.length
+                        ? `${t('approved')}\n${tk('skipped', { names: kitSkipped.join(', ') })}`
+                        : t('approved')
+                );
             },
         });
 

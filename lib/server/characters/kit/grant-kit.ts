@@ -8,6 +8,7 @@ import {
     purseColumns,
 } from '@/lib/server/characters/core/stash-state';
 import { writeInventoryLog } from '@/lib/server/inventory/log';
+import { kitItemLabel } from '@/lib/utils/characters/choices/kit';
 import { toInputJson } from '@/lib/utils/common/json';
 import {
     applyStashAction,
@@ -20,9 +21,6 @@ import type { StartingKit } from '@/types/choices';
 const EQUIP_SLOTS = ['weapon', 'range_weapon', 'armor', 'shield'] as const;
 
 const KIT_NOTE = 'starting equipment';
-
-const readable = (slug: string) =>
-    slug.replace(/^[^_]*_/, '').replace(/-/g, ' ');
 
 /** Gear is granted once per artifact (the stash holds one ref each); quantities live in the package text. */
 export async function grantStartingKit(
@@ -93,7 +91,7 @@ export async function grantStartingKit(
                 { grant: planned.plan }
             )
         ) {
-            skipped.push(readable(artifact));
+            skipped.push(kitItemLabel(artifact));
             continue;
         }
 

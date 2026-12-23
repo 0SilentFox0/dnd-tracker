@@ -1,15 +1,20 @@
-import { Check } from 'lucide-react';
+import type { ReactNode } from 'react';
 
 import { HudButton } from '@/components/hud';
 
 interface QuizStepperProps {
-    steps: { id: string; label: string; done: boolean }[];
+    steps: { id: string; label: string; done: boolean; icon?: ReactNode }[];
     currentId: string;
     onSelect(id: string): void;
     labels?: { nav: string; done: string };
 }
 
-export function QuizStepper({ steps, currentId, onSelect, labels }: QuizStepperProps) {
+export function QuizStepper({
+    steps,
+    currentId,
+    onSelect,
+    labels,
+}: QuizStepperProps) {
     return (
         <nav className="quiz-stepper" aria-label={labels?.nav}>
             {steps.map((step, i) => (
@@ -21,19 +26,13 @@ export function QuizStepper({ steps, currentId, onSelect, labels }: QuizStepperP
                     onClick={() => onSelect(step.id)}
                 >
                     <span className="quiz-step-dot">
-                        {step.done ? (
-                            <Check
-                                className="size-5"
-                                aria-hidden
-                                data-testid="quiz-step-done"
-                            />
-                        ) : (
-                            i + 1
-                        )}
+                        {step.icon ?? i + 1}
                     </span>
                     <span className="quiz-step-label hud-sc">{step.label}</span>
-                    {step.done && labels && (
-                        <span className="sr-only">{labels.done}</span>
+                    {step.done && (
+                        <span className="sr-only" data-testid="quiz-step-done">
+                            {labels?.done}
+                        </span>
                     )}
                 </HudButton>
             ))}

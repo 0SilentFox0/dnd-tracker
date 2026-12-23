@@ -13,15 +13,11 @@ import type { SkillLedgerView } from '@/lib/utils/characters/skills/view';
 interface CharacterSkillsSectionProps {
     skills: CharacterFormBindings['skills'];
     ledger?: { view: SkillLedgerView | null; cycle?: (skill: string) => void };
-    part?: 'saves' | 'skills';
-    bare?: boolean;
 }
 
 export function CharacterSkillsSection({
     skills: skillsGroup,
     ledger,
-    part,
-    bare,
 }: CharacterSkillsSectionProps) {
     const t = useTranslations('characters.form.sections');
 
@@ -35,59 +31,53 @@ export function CharacterSkillsSection({
 
     return (
         <div className="w-full space-y-5">
-            {part !== 'skills' && (
-                <HudSection panel title={bare ? undefined : t('savingThrows')}>
-                    <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
-                        {DND_SAVING_THROWS.map((ability) => {
-                            const fromClass = classSaves.includes(ability);
+            <HudSection panel title={t('savingThrows')}>
+                <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+                    {DND_SAVING_THROWS.map((ability) => {
+                        const fromClass = classSaves.includes(ability);
 
-                            return (
-                                <Label
-                                    variant="plain"
-                                    key={ability}
-                                    className="flex h-[var(--row-h,2.75rem)] cursor-pointer items-center gap-3 border-b border-hud-line/60"
-                                >
-                                    <Checkbox
-                                        checked={
-                                            fromClass ||
-                                            savingThrows[ability] ||
-                                            false
-                                        }
-                                        disabled={fromClass}
-                                        onCheckedChange={() =>
-                                            handlers.toggleSavingThrow(ability)
-                                        }
-                                        className="rounded-sm"
-                                    />
-                                    <span className="text-sm">
-                                        {tg(`abilities.${ability}.label`)}
+                        return (
+                            <Label
+                                variant="plain"
+                                key={ability}
+                                className="flex h-11 cursor-pointer items-center gap-3 border-b border-hud-line/60"
+                            >
+                                <Checkbox
+                                    checked={
+                                        fromClass ||
+                                        savingThrows[ability] ||
+                                        false
+                                    }
+                                    disabled={fromClass}
+                                    onCheckedChange={() =>
+                                        handlers.toggleSavingThrow(ability)
+                                    }
+                                    className="rounded-sm"
+                                />
+                                <span className="text-sm">
+                                    {tg(`abilities.${ability}.label`)}
+                                </span>
+                                {fromClass && (
+                                    <span className="text-xs text-muted-foreground">
+                                        {t('fromClass')}
                                     </span>
-                                    {fromClass && (
-                                        <span className="text-xs text-muted-foreground">
-                                            {t('fromClass')}
-                                        </span>
-                                    )}
-                                </Label>
-                            );
-                        })}
-                    </div>
-                </HudSection>
-            )}
+                                )}
+                            </Label>
+                        );
+                    })}
+                </div>
+            </HudSection>
 
-            {part === 'saves' ? null : ledger?.view ? (
-                <SkillsLedger
-                    view={ledger.view}
-                    onCycle={ledger.cycle}
-                    bare={bare}
-                />
+            {ledger?.view ? (
+                <SkillsLedger view={ledger.view} onCycle={ledger.cycle} />
             ) : (
-                <HudSection panel title={bare ? undefined : t('skills')}>
+                <HudSection panel title={t('skills')}>
                     <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
                         {DND_SKILLS.map((skill) => (
                             <Label
                                 variant="plain"
                                 key={skill}
-                                className="flex h-[var(--row-h,2.75rem)] cursor-pointer items-center gap-3 border-b border-hud-line/60"
+                                className="flex h-11 cursor-pointer items-center gap-3 border-b border-hud-line/60"
                             >
                                 <Checkbox
                                     checked={!!skillLevelOf(skills[skill])}

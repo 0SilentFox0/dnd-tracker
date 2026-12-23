@@ -1,6 +1,7 @@
 export { artifactKeys } from './keys';
 export { useArtifactForm } from './useArtifactForm';
 export {
+    useArtifactRefs,
     useArtifactsList,
     useCreateArtifact,
     useDeleteAllArtifacts,

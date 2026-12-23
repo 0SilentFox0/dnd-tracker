@@ -7,6 +7,9 @@ import { TileQuestion } from '@/components/quiz/TileQuestion';
 
 const NAME_MAX = 100;
 
+// one desktop row, the last cell is "More"
+const TILES_IN_ROW = 6;
+
 interface QuizNameFieldProps {
     value: string;
     onChange(v: string): void;
@@ -24,6 +27,8 @@ export function QuizNameField(props: QuizNameFieldProps) {
             labels={{
                 placeholder: t('q.name.title'),
                 generate: t('generateName'),
+                or: t('or'),
+                hint: t('q.name.placeholder'),
             }}
         />
     );
@@ -53,6 +58,7 @@ export function QuizRaceTiles({
             }))}
             value={value || null}
             onPick={onPick}
+            pageSize={TILES_IN_ROW}
             labels={{ group: t('q.race.title'), empty, more: t('more') }}
         />
     );
@@ -76,10 +82,12 @@ export function QuizClassTiles({
             tiles={classes.map((c) => ({
                 id: c.id,
                 label: c.name,
-                icon: c.icon ?? undefined,
+                image: c.icon ?? undefined,
             }))}
             value={value ?? null}
-            onPick={onPick}
+            // picking a class resets its choices, a click on the same one must not
+            onPick={(id) => id !== value && onPick(id)}
+            pageSize={TILES_IN_ROW}
             labels={{
                 group: t('q.class.title'),
                 empty: t('missing.class'),

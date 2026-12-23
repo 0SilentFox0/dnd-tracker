@@ -27,8 +27,9 @@ export function DraftBiographyQuestion({
         'background' in reveal.display;
 
     return (
-        <div className="flex flex-col gap-2">
+        <div data-slot="biography" className="flex flex-col gap-2">
             <div
+                data-slot="biography-text"
                 data-settled={reveal.settled.has('background')}
                 className="hud-roll-fade"
                 style={spinning ? { opacity: 0 } : undefined}

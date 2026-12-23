@@ -5,6 +5,7 @@ interface QuizQuestionProps {
     title: string;
     hint?: string;
     invalid?: boolean;
+    half?: boolean;
     children: ReactNode;
 }
 
@@ -13,18 +14,25 @@ export function QuizQuestion({
     title,
     hint,
     invalid,
+    half,
     children,
 }: QuizQuestionProps) {
     const headingId = useId();
 
     return (
-        <section className="quiz-q" data-invalid={invalid ? 'true' : undefined}>
+        <section
+            className="quiz-q"
+            data-invalid={invalid ? 'true' : undefined}
+            data-half={half ? 'true' : undefined}
+        >
             <div className="quiz-q-head">
                 <span className="quiz-q-index" aria-hidden>
                     {index}
                 </span>
                 <div className="min-w-0">
-                    <h3 id={headingId} className="hud-sc text-lg text-hud-ink">{title}</h3>
+                    <h3 id={headingId} className="hud-sc text-lg text-hud-ink">
+                        {title}
+                    </h3>
                     {hint && (
                         <p className="quiz-q-hint text-sm text-hud-muted">
                             {hint}
@@ -32,7 +40,13 @@ export function QuizQuestion({
                     )}
                 </div>
             </div>
-            <div className="quiz-q-body" role="group" aria-labelledby={headingId}>{children}</div>
+            <div
+                className="quiz-q-body"
+                role="group"
+                aria-labelledby={headingId}
+            >
+                {children}
+            </div>
         </section>
     );
 }

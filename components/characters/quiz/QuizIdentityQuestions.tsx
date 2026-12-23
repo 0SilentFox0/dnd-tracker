@@ -4,10 +4,6 @@ import { useTranslations } from 'next-intl';
 
 import { QuizClassTiles, QuizRaceTiles } from './QuizIdentityTiles';
 
-import {
-    SubraceField,
-    subraceOptions,
-} from '@/components/characters/basic/SubraceField';
 import { Input } from '@/components/ui/input';
 import { type useCharacterForm, useClassEntriesField } from '@/lib/hooks/characters';
 import type { useClassMode } from '@/lib/hooks/classes';
@@ -24,27 +20,16 @@ export function QuizRaceQuestion({
 }) {
     const t = useTranslations('characterQuiz');
 
-    const race = races.find((r) => r.name === basicInfo.data.race);
-
     return (
-        <>
-            <QuizRaceTiles
-                races={races}
-                value={basicInfo.data.race}
-                onPick={(name) => {
-                    basicInfo.set('race', name);
-                    basicInfo.set('subrace', '');
-                }}
-                empty={t('missing.race')}
-            />
-            {subraceOptions(race).length > 0 && (
-                <SubraceField
-                    race={race}
-                    value={basicInfo.data.subrace || ''}
-                    onChange={(v) => basicInfo.set('subrace', v)}
-                />
-            )}
-        </>
+        <QuizRaceTiles
+            races={races}
+            value={basicInfo.data.race}
+            onPick={(name) => {
+                basicInfo.set('race', name);
+                basicInfo.set('subrace', '');
+            }}
+            empty={t('missing.race')}
+        />
     );
 }
 

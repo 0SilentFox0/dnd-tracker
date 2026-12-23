@@ -1,61 +1,89 @@
-import { Pencil, User } from 'lucide-react';
+import type { ComponentType } from 'react';
+import { Camera } from 'lucide-react';
 
-import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
+import { HeroPhoto, type HeroPhotoProps } from './HeroPhoto';
+import { CrestIcon, HeroIcon } from './QuizIcons';
+
 import { HudButton } from '@/components/hud';
+import { CrossedSwordsIcon } from '@/components/hud/icons/battle/game';
+import type { GameIconProps } from '@/components/hud/icons/battle/game/types';
 import type { AbilityKey } from '@/lib/constants/abilities';
 import { signed } from '@/lib/utils/common/format';
-import type { HeroPreview } from '@/types/quiz';
+import type { HeroFeature, HeroPreview } from '@/types/quiz';
+
+const SOURCE_ICON: Record<
+    HeroFeature['source'],
+    ComponentType<GameIconProps>
+> = {
+    race: HeroIcon,
+    class: CrossedSwordsIcon,
+    background: CrestIcon,
+};
 
 interface HeroPreviewCardProps {
     preview: HeroPreview;
-    portrait?: string;
-    portraitRolling?: boolean;
-    placeholders: { name: string; empty: string; edit?: string };
-    onEdit?: () => void;
-    facts: string[];
+    portrait?: HeroPhotoProps & {
+        edit?: { label: string; onClick: () => void };
+    };
+    placeholders: { name: string; empty: string };
+    facts: { text: string; kind?: HeroFeature['source'] }[];
+    features?: { title: string; empty: string; items: HeroFeature[] };
+    scoresTitle?: string;
     abilityLabel: (key: AbilityKey) => string;
 }
 
-const PORTRAIT = { width: 320, height: 427 };
-
-// a roll flips through many portraits, so it asks for the smallest variants
-const ROLLING_PORTRAIT = { width: 64, height: 85 };
-
 export function HeroPreviewCard({
     preview,
-    portrait,
-    portraitRolling = false,
+    portrait: { edit, ...image } = {},
     placeholders,
-    onEdit,
     facts,
+    features,
+    scoresTitle,
     abilityLabel,
 }: HeroPreviewCardProps) {
+    const photo = <HeroPhoto {...image} />;
+
     return (
         <div className="quiz-frame quiz-preview">
             <div className="quiz-preview-portrait">
-                {portrait ? (
-                    <OptimizedImage
-                        src={portrait}
-                        alt=""
-                        {...(portraitRolling ? ROLLING_PORTRAIT : PORTRAIT)}
-                    />
+                {edit ? (
+                    <HudButton
+                        className="quiz-preview-photo"
+                        data-empty={!image.src}
+                        aria-label={edit.label}
+                        title={edit.label}
+                        onClick={edit.onClick}
+                    >
+                        {photo}
+                        <span className="quiz-preview-hint">
+                            <Camera aria-hidden />
+                        </span>
+                    </HudButton>
                 ) : (
-                    <User className="size-1/3" aria-hidden />
+                    <div className="quiz-preview-photo">{photo}</div>
                 )}
+                <h3
+                    className="quiz-preview-name hud-sc text-2xl"
+                    data-empty={!preview.name}
+                >
+                    {preview.name || placeholders.name}
+                </h3>
             </div>
-            <h3
-                className="quiz-preview-name hud-sc text-2xl"
-                data-empty={!preview.name}
-            >
-                {preview.name || placeholders.name}
-            </h3>
             <div className="quiz-preview-facts">
-                {facts.map((fact, i) => (
-                    <span key={i} data-empty={!fact}>
-                        {fact || placeholders.empty}
-                    </span>
-                ))}
+                {facts.map(({ text, kind }, i) => {
+                    const Icon = kind && SOURCE_ICON[kind];
+
+                    return (
+                        <span key={i} data-empty={!text}>
+                            {Icon && <Icon aria-hidden />}
+                            {text || placeholders.empty}
+                        </span>
+                    );
+                })}
             </div>
+            {scoresTitle && (
+                <h4 className="quiz-preview-heading">{scoresTitle}</h4>
+            )}
             <div className="quiz-scores">
                 {preview.scores.map((s) => (
                     <div
@@ -71,15 +99,38 @@ export function HeroPreviewCard({
                     </div>
                 ))}
             </div>
-            {onEdit && (
-                <HudButton
-                    className="quiz-preview-edit inline-flex h-10 items-center justify-center gap-2 rounded-lg text-hud-accent-fg shadow-[inset_0_0_0_1px_var(--hud-line)]"
-                    aria-label={placeholders.edit}
-                    onClick={onEdit}
-                >
-                    <Pencil className="size-4" aria-hidden />
-                    {placeholders.edit}
-                </HudButton>
+            {features && (
+                <>
+                    <h4 className="quiz-preview-heading">{features.title}</h4>
+                    {features.items.length === 0 && (
+                        <p className="quiz-features quiz-features-empty">
+                            {features.empty}
+                        </p>
+                    )}
+                    {features.items.length > 0 && (
+                        <ul className="quiz-features">
+                            {features.items.map((f) => {
+                                const Icon = SOURCE_ICON[f.source];
+
+                                return (
+                                    <li key={f.id} className="quiz-feature">
+                                        <span className="quiz-feature-icon">
+                                            <Icon aria-hidden />
+                                        </span>
+                                        <span className="min-w-0">
+                                            <span className="quiz-feature-title">
+                                                {f.title}
+                                            </span>
+                                            <span className="quiz-feature-text">
+                                                {f.text}
+                                            </span>
+                                        </span>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    )}
+                </>
             )}
         </div>
     );

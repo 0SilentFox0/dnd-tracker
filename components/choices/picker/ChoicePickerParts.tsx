@@ -7,6 +7,7 @@ import {
     ChoiceCard,
     DetailsButton,
 } from '@/components/choices/editor/ChoiceCard';
+import { EntityIcon } from '@/components/common/entity/EntityIcon';
 import { HudButton } from '@/components/hud';
 import { OptionButton } from '@/components/hud/OptionButton';
 import {
@@ -45,6 +46,7 @@ export function Card({
     onClick,
     title,
     note,
+    icon,
 }: {
     role: 'checkbox' | 'radio';
     checked: boolean;
@@ -52,6 +54,7 @@ export function Card({
     onClick: () => void;
     title: string;
     note?: string;
+    icon?: ReactNode;
 }) {
     return (
         <OptionButton
@@ -60,7 +63,7 @@ export function Card({
             checked={checked}
             disabled={disabled}
             onClick={onClick}
-            text={{ title: title, note: note }}
+            text={{ title, note, icon }}
         />
     );
 }
@@ -309,7 +312,18 @@ export function SpellList({
                     checked={ids.includes(s.id)}
                     onClick={() => onToggle(s.id)}
                     title={s.name}
-                    note={tg(`spellLevels.${s.level}`)}
+                    note={
+                        rule.minLevel === max
+                            ? undefined
+                            : tg(`spellLevels.${s.level}`)
+                    }
+                    icon={
+                        <EntityIcon
+                            src={s.icon}
+                            name={s.name}
+                            className="size-7 text-xs"
+                        />
+                    }
                 />
             ))}
             {shown.length === 0 && (

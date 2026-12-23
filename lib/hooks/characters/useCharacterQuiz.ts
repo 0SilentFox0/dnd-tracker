@@ -10,8 +10,8 @@ import {
 import {
     missingRequired,
     stepProgress,
+    visibleExtras,
     visibleQuestions,
-    visibleScreens,
     visibleSteps,
 } from '@/lib/utils/characters/quiz/steps';
 import type { QuizDef, QuizMode, QuizRole, QuizStep } from '@/types/quiz';
@@ -58,12 +58,7 @@ export function useCharacterQuiz<V>({
         [steps, ctx]
     );
 
-    const [position, setPosition] = useState<{
-        stepId: string;
-        screenId: string | null;
-    }>({ stepId: def.steps[0]?.id ?? '', screenId: null });
-
-    const currentId = position.stepId;
+    const [currentId, setCurrentId] = useState(def.steps[0]?.id ?? '');
 
     const stepIndex = useMemo(() => {
         const direct = steps.findIndex((s) => s.id === currentId);
@@ -81,74 +76,32 @@ export function useCharacterQuiz<V>({
 
     const step: QuizStep<V> = steps[stepIndex];
 
-    const screensByStep = useMemo(
-        () => steps.map((s) => visibleScreens(s, ctx)),
-        [steps, ctx]
-    );
-
-    const screens = useMemo(
-        () => screensByStep[stepIndex] ?? [],
-        [screensByStep, stepIndex]
-    );
-
-    const screenIndex = useMemo(() => {
-        const found = screens.findIndex((s) => s.id === position.screenId);
-
-        return found >= 0 ? found : 0;
-    }, [screens, position.screenId]);
-
-    const screen = screens[screenIndex];
-
     const questions = useMemo(
         () => (step ? visibleQuestions(step, ctx) : []),
         [step, ctx]
     );
 
-    const goTo = useCallback(
-        (id: string) => setPosition({ stepId: id, screenId: null }),
-        []
+    const extras = useMemo(
+        () => (step ? visibleExtras(step, ctx) : []),
+        [step, ctx]
     );
 
+    const goTo = useCallback((id: string) => setCurrentId(id), []);
+
     const next = useCallback(() => {
-        if (screenIndex < screens.length - 1) {
-            setPosition({
-                stepId: step.id,
-                screenId: screens[screenIndex + 1].id,
-            });
-
-            return;
-        }
-
         const target = steps[stepIndex + 1];
 
-        if (target) setPosition({ stepId: target.id, screenId: null });
-    }, [steps, step, stepIndex, screens, screenIndex]);
+        if (target) setCurrentId(target.id);
+    }, [steps, stepIndex]);
 
     const back = useCallback(() => {
-        if (screenIndex > 0) {
-            setPosition({
-                stepId: step.id,
-                screenId: screens[screenIndex - 1].id,
-            });
-
-            return;
-        }
-
         const target = steps[stepIndex - 1];
 
-        if (!target) return;
-
-        const prev = screensByStep[stepIndex - 1];
-
-        setPosition({ stepId: target.id, screenId: prev[prev.length - 1].id });
-    }, [steps, step, stepIndex, screens, screenIndex, screensByStep]);
+        if (target) setCurrentId(target.id);
+    }, [steps, stepIndex]);
 
     const goToFirstMissing = useCallback(() => {
-        if (missing[0])
-            setPosition({
-                stepId: missing[0].stepId,
-                screenId: missing[0].screenId,
-            });
+        if (missing[0]) setCurrentId(missing[0].stepId);
     }, [missing]);
 
     return {
@@ -157,16 +110,13 @@ export function useCharacterQuiz<V>({
         steps,
         stepIndex,
         step,
-        screens,
-        screenIndex,
-        screen,
         questions,
+        extras,
         goTo,
         next,
         back,
-        isFirst: stepIndex <= 0 && screenIndex <= 0,
-        isLast:
-            stepIndex >= steps.length - 1 && screenIndex >= screens.length - 1,
+        isFirst: stepIndex <= 0,
+        isLast: stepIndex >= steps.length - 1,
         missing,
         canCreate: missing.length === 0,
         progress,
