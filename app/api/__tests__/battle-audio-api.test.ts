@@ -248,7 +248,6 @@ describe('battle audio API', () => {
             userId: 'dm',
             scope: 'audio',
             battleId: 'b1',
-            failClosed: true,
             limit: 20,
             windowSeconds: 10,
         });
