@@ -73,6 +73,7 @@ export {
     type RollKey,
     usePlayerDraftForm,
 } from './usePlayerDraftForm';
+export { type PlayerQuizView, usePlayerQuiz } from './usePlayerQuiz';
 export { useProfileEditor } from './useProfileEditor';
 export { useQuizCreate } from './useQuizCreate';
 export { useReviewCharacter } from './useReviewCharacter';

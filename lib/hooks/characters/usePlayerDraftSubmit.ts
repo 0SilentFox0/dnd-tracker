@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
@@ -43,8 +42,6 @@ export function usePlayerDraftSubmit({
     const t = useTranslations('characters.draft');
 
     const tc = useTranslations('choices');
-
-    const router = useRouter();
 
     const queryClient = useQueryClient();
 
@@ -101,7 +98,6 @@ export function usePlayerDraftSubmit({
             await queryClient.invalidateQueries({
                 queryKey: characterKeys.sheet(campaignId),
             });
-            router.push(`/campaigns/${campaignId}/character`);
         },
     });
 
@@ -164,6 +160,7 @@ export function usePlayerDraftSubmit({
         clearIssues,
         choiceIssues,
         isPending: submitMutation.isPending,
+        isSuccess: submitMutation.isSuccess,
         error:
             validationError ??
             (submitMutation.error instanceof Error

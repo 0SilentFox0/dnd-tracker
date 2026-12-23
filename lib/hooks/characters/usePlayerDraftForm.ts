@@ -199,6 +199,7 @@ export function usePlayerDraftForm({
             run: submit.run,
             choiceIssues: submit.choiceIssues,
             isPending: submit.isPending,
+            isSuccess: submit.isSuccess,
             error: submit.error,
         },
         scoreStatus: abilityMethod.status,
