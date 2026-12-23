@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SlideFace, type SlideFaceLive } from '../SlideFace';
 
@@ -32,13 +32,15 @@ vi.mock('next/image', () => ({
 
 const reducedMotion = vi.hoisted(() => ({ value: false }));
 
+const measured = vi.hoisted(() => ({
+    ref: { current: null },
+    size: { width: 1000, height: 1000 },
+}));
+
 vi.mock('@/lib/hooks/common', async (orig) => ({
     ...(await orig<typeof import('@/lib/hooks/common')>()),
     useReducedMotion: () => reducedMotion.value,
-    useElementSize: () => ({
-        ref: { current: null },
-        size: { width: 1000, height: 1000 },
-    }),
+    useElementSize: () => measured,
 }));
 
 afterEach(() => {
@@ -423,5 +425,108 @@ describe('SlideFace live', () => {
         );
 
         expect(b.container.querySelector('.show-fx-flash')).toBeNull();
+    });
+});
+
+describe('SlideFace leaves nothing running', () => {
+    const overlay = {
+        id: 'o1',
+        type: 'image' as const,
+        start: 'manual' as const,
+        src: { kind: 'upload' as const, url: '/o.png' },
+        box: { x: 0, y: 0, w: 0.5, h: 0.5 },
+        appear: 'fade' as const,
+    };
+
+    const storm = {
+        id: 'l1',
+        type: 'effect' as const,
+        start: 'auto' as const,
+        kind: 'lightning' as const,
+        intensity: 3 as const,
+    };
+
+    const load = (c: HTMLElement) => {
+        const img = c.querySelector('img');
+
+        if (img) fireEvent.load(img);
+    };
+
+    const face = (slide: typeof image & { layers?: unknown }, live?: SlideFaceLive) => (
+        <SlideFace slide={slide as never} variant="stage" live={live} />
+    );
+
+    beforeEach(() => void vi.useFakeTimers());
+
+    afterEach(() => void vi.useRealTimers());
+
+    /** The lightning is on screen, one overlay is fading out and a strike has just hit. */
+    const playing = () => {
+        const live: SlideFaceLive = {
+            stored: [],
+            ink: createEphemeralInkStore(),
+            strike: { n: 1, intensity: 2 },
+        };
+
+        const r = render(face({ ...image, layers: [storm, overlay] }));
+
+        load(r.container);
+        act(() => void vi.advanceTimersByTime(16000));
+        r.rerender(face({ ...image, layers: [storm] }, live));
+
+        const has = (sel: string) => !!r.container.querySelector(sel);
+
+        expect([has('.motion-lightning'), has('[data-layer-id="o1"]'), has('.show-fx-flash')]).toEqual([true, true, true]);
+
+        return { ...r, has };
+    };
+
+    it('another slide drops the frame, the fading layer, the flashes and their timers', () => {
+        const { rerender, container, has } = playing();
+
+        rerender(face({ ...image, id: 's9', imageUrl: '/b.png' }));
+        expect([has('[data-image-frame]'), has('.motion-lightning'), has('.show-fx-flash')]).toEqual([false, false, false]);
+        expect(vi.getTimerCount()).toBe(0);
+
+        load(container);
+        expect(has('[data-image-frame]')).toBe(true);
+        expect(has('[data-layer-id="o1"]')).toBe(false);
+    });
+
+    it('a text slide stops everything, and the image it returns to is still measured', () => {
+        const { rerender, has } = playing();
+
+        rerender(<SlideFace slide={text} variant="stage" />);
+        expect(vi.getTimerCount()).toBe(0);
+
+        rerender(face(image));
+        expect(has('[data-image-frame]')).toBe(true);
+    });
+
+    it('unmount clears the timers', () => {
+        const { unmount } = playing();
+
+        expect(vi.getTimerCount()).toBeGreaterThan(0);
+        unmount();
+        expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it('the editor hears about every frame, and about its loss', () => {
+        const onFrame = vi.fn();
+
+        const edit = { hidden: new Set<string>(), preview: null, animate: false, surface: null, onFrame };
+
+        const { container, rerender } = render(<SlideFace slide={image} variant="canvas" edit={edit} />);
+
+        expect(onFrame.mock.calls).toEqual([[null, null]]);
+        load(container);
+        expect(onFrame).toHaveBeenLastCalledWith(
+            { left: 0, top: 218.75, width: 1000, height: 562.5 },
+            { width: 1600, height: 900 }
+        );
+        rerender(<SlideFace slide={{ ...image, title: 'New' }} variant="canvas" edit={edit} />);
+        expect(onFrame).toHaveBeenCalledTimes(2);
+        rerender(<SlideFace slide={{ ...image, imageUrl: '/b.png' }} variant="canvas" edit={edit} />);
+        expect(onFrame).toHaveBeenLastCalledWith(null, null);
     });
 });
