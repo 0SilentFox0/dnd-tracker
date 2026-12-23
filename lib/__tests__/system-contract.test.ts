@@ -185,9 +185,15 @@ describe('fixture system d6pool', () => {
         ));
 
     it('the fixture imports only the contract and core types', () => {
-        for (const file of ['meta', 'definition', 'ui', 'server']) {
+        for (const file of [
+            'meta.ts',
+            'definition.ts',
+            'contract.ts',
+            'ui.tsx',
+            'server.ts',
+        ]) {
             const text = fs.readFileSync(
-                path.join(__dirname, `fixtures/d6pool/${file}.ts`),
+                path.join(__dirname, `fixtures/d6pool/${file}`),
                 'utf8'
             );
 

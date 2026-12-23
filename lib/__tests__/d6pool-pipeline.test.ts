@@ -60,23 +60,14 @@ beforeAll(async () => {
         '@/lib/server/battles/participant/from-character'
     ));
     ({ placed } = await import('@/lib/utils/battle/__tests__/fixtures/placed'));
-});
+}, 60_000);
 
 vi.mock('@/lib/utils/rules/systems/meta', async (importOriginal) => {
-    const orig =
-        await importOriginal<typeof import('@/lib/utils/rules/systems/meta')>();
-
-    const { D6POOL_META } = await import(
+    const { withD6poolMeta } = await import(
         '@/lib/__tests__/fixtures/d6pool/meta'
     );
 
-    const SYSTEM_META = [...orig.SYSTEM_META, D6POOL_META];
-
-    return {
-        ...orig,
-        SYSTEM_META,
-        RULE_SYSTEM_KEYS: SYSTEM_META.flatMap((m) => m.keys),
-    };
+    return withD6poolMeta(await importOriginal());
 });
 
 const RULES = { ...DEFAULT_RULES, system: { key: 'd6pool' } } as never;

@@ -11,3 +11,18 @@ export const D6POOL_META = {
         pages: { draft: ['d6poolCreation'] },
     },
 } as const satisfies SystemMeta;
+
+/** Body of a `vi.mock` of the meta root: the shipped systems plus this base */
+export const withD6poolMeta = <
+    T extends typeof import('@/lib/utils/rules/systems/meta'),
+>(
+    original: T
+) => {
+    const SYSTEM_META = [...original.SYSTEM_META, D6POOL_META];
+
+    return {
+        ...original,
+        SYSTEM_META,
+        RULE_SYSTEM_KEYS: SYSTEM_META.flatMap((m) => m.keys),
+    };
+};

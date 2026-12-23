@@ -1,5 +1,4 @@
 import { textRef } from '@/lib/i18n/text-ref';
-import { noProficiency, noSaves } from '@/lib/utils/battle/saves/none';
 import { noMagic } from '@/lib/utils/battle/spell/none';
 import { rollDie } from '@/lib/utils/common/dice';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems';
@@ -20,6 +19,12 @@ export const D6POOL_SLOT = defineSlot<D6PoolData>('d6pool', (raw) =>
         ? (raw as D6PoolData)
         : undefined
 );
+
+/** Pool points a hero spends between game sessions */
+export const EDGE_MAX = 3;
+
+const poolOf = (characteristics: unknown): D6PoolData | undefined =>
+    D6POOL_SLOT.read({ key: 'd6pool', data: characteristics });
 
 const d6Roll = (ctx: ResolveAttackCtx): number =>
     ctx.manualRoll ?? rollDie(6, ctx.rng);
@@ -76,7 +81,8 @@ export const D6POOL_SYSTEM: RuleSystemDefinition = {
                     armorClass: 10,
                     class: '',
                     classes: [],
-                    initiative: 0,
+                    // the core rejects a hero outside its default initiative range
+                    initiative: 10,
                     speed: 30,
                 }),
             },
@@ -88,21 +94,48 @@ export const D6POOL_SYSTEM: RuleSystemDefinition = {
         isEmpty: (value) =>
             value == null ||
             (typeof value === 'object' && Object.keys(value).length === 0),
-        sheetBlock: (input) =>
-            D6POOL_SLOT.read({ key: 'd6pool', data: input.characteristics })
-                ? D6POOL_SLOT.write({ pool: 3 })
-                : undefined,
+        sheetBlock: ({ characteristics }) => {
+            const data = poolOf(characteristics);
+
+            return data && D6POOL_SLOT.write(data);
+        },
+    },
+    resources: {
+        seed: () => ({ edge: EDGE_MAX }),
+        pools: [
+            {
+                key: 'edge',
+                label: textRef('battle.hud.wounds'),
+                bound: EDGE_MAX,
+                max: () => EDGE_MAX,
+                editableBy: 'owner',
+                onReset: 'max',
+                keepOnRest: true,
+            },
+        ],
     },
     sheetTest: {
         accepts: (body) => body.kind === 'test',
-        roll: () => ({ kind: 'test' }) as never,
+        roll: ({ character, rng }) => {
+            const dice = Array.from(
+                { length: poolOf(character.characteristics)?.pool ?? 0 },
+                () => rollDie(6, rng)
+            );
+
+            const data = { dice, hits: dice.filter((d) => d >= 4).length };
+
+            return { kind: 'system', data, logData: data };
+        },
     },
-    rest: { kinds: false },
+    rest: {
+        kinds: false,
+        onSession: (resources) => ({ ...resources, edge: EDGE_MAX }),
+    },
     combat: {
         judge: 'client',
         dice: 6,
-        saves: noSaves,
-        proficiency: noProficiency,
+        participantFields: ({ characteristics }) =>
+            D6POOL_SLOT.write(poolOf(characteristics) ?? { pool: 1 }),
         resolveAttack: d6Attack,
         damage: () => ({ doubleDice: false }),
         onZeroHp: (ctx) => ({
