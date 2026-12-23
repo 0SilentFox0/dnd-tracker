@@ -1,30 +1,31 @@
 import { describe, expect, it } from 'vitest';
 
-import { xpProgress } from '@/lib/utils/characters/xp';
+import '@/lib/test/install-systems';
+import { levelUpAvailable } from '@/lib/utils/characters/xp';
+import { RULE_SYSTEM_REGISTRY } from '@/lib/utils/rules/systems';
 
-describe('xpProgress', () => {
-    it('level 1 band', () => {
-        expect(xpProgress(150, 1)).toEqual({
-            current: 150,
-            next: 300,
-            ratio: 0.5,
-        });
-    });
+const { dnd5e, homm, wfrp } = RULE_SYSTEM_REGISTRY;
 
-    it('band between thresholds', () => {
-        expect(xpProgress(600, 2).ratio).toBe(0.5);
-    });
+describe('levelUpAvailable', () => {
+    it.each([dnd5e, homm])(
+        '$key respects the threshold and the campaign max level',
+        ({ progression }) => {
+            const ready = (level: number, experience: number, max: number) =>
+                levelUpAvailable(progression, { level, experience }, max);
 
-    it('clamps ratio to 0..1', () => {
-        expect(xpProgress(5000, 2).ratio).toBe(1);
-        expect(xpProgress(0, 2).ratio).toBe(0);
-    });
+            expect(ready(1, 300, 20)).toBe(true);
+            expect(ready(1, 299, 20)).toBe(false);
+            expect(ready(5, 999999, 5)).toBe(false);
+            expect(ready(20, 999999, 30)).toBe(false);
+        }
+    );
 
-    it('next is null at max level', () => {
-        expect(xpProgress(400000, 20)).toEqual({
-            current: 400000,
-            next: null,
-            ratio: 1,
-        });
-    });
+    it('a system without an XP track never offers a level', () =>
+        expect(
+            levelUpAvailable(
+                wfrp.progression,
+                { level: 1, experience: 999999 },
+                20
+            )
+        ).toBe(false));
 });

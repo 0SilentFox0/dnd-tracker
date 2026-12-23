@@ -23,6 +23,7 @@ vi.mock('@/lib/hooks/characters', async (orig) => ({
     useSpendHitDie: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 
+import { IdentityDraftProvider } from '@/components/character-profile/IdentityDraft';
 import { ProfileContext } from '@/components/character-profile/ProfileContext';
 import { SheetHud } from '@/components/character-profile/sheet/SheetHud';
 import { SheetIdentityPanel } from '@/components/character-profile/sheet/SheetIdentityPanel';
@@ -170,7 +171,10 @@ describe('SheetIdentityPanel', () => {
             withXp,
             <>
                 <SheetIdentityPanel />
-                <SheetLevelCell level={2} xp={{ value: 400, levelUp: false }} />
+                <SheetLevelCell
+                    level={2}
+                    xp={{ value: 400, next: 900, levelUp: false }}
+                />
             </>
         );
 
@@ -205,5 +209,35 @@ describe('SheetIdentityPanel', () => {
         );
 
         expect(screen.getByText('Ready to level up')).toBeInTheDocument();
+    });
+
+    it('the XP scale follows the drafted level', async () => {
+        await inProfile(
+            withSheet({
+                system: 'dnd5e',
+                identity: { ...sheetFixture.identity, level: 2 },
+                rest: rest({ xp: { value: 400, next: 900, levelUp: false } }),
+            }),
+            <IdentityDraftProvider value={{ level: 3 }}>
+                <SheetHud />
+            </IdentityDraftProvider>
+        );
+
+        expect(screen.getByLabelText('XP 400 / 2,700')).toBeInTheDocument();
+    });
+
+    it('a system without levels shows neither the level nor the XP scale', async () => {
+        await inProfile(
+            withSheet({
+                system: 'wfrp',
+                rest: rest({
+                    xp: { value: 999999, next: null, levelUp: false },
+                }),
+            }),
+            <SheetHud />
+        );
+
+        expect(screen.queryByText('Level')).toBeNull();
+        expect(screen.queryByRole('progressbar', { name: /^XP/ })).toBeNull();
     });
 });

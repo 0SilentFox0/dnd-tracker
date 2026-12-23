@@ -8,7 +8,6 @@ import { ActionsMenu } from '@/components/common/entity/ActionsMenu';
 import { HudCard, HudPill, HudStatChip } from '@/components/hud/page';
 import { systemUiOf } from '@/components/systems';
 import { CharacterType } from '@/lib/constants/characters';
-import { levelUpAvailable } from '@/lib/constants/experience';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useClassMode } from '@/lib/hooks/classes';
 import { useRuleSystem } from '@/lib/hooks/systems';
@@ -16,6 +15,7 @@ import { useText } from '@/lib/i18n/use-text';
 import { cn } from '@/lib/utils';
 import { characterBaseHp } from '@/lib/utils/characters/hero-hp';
 import { currentHp } from '@/lib/utils/characters/resources/hp';
+import { levelUpAvailable } from '@/lib/utils/characters/xp';
 import { rerollTokenOn } from '@/lib/utils/rules/reroll-token-on';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
 import { resolveClassEntries } from '@/lib/utils/spells/class-slots';
@@ -96,8 +96,10 @@ export function DmCharacterCard({
 
     const levelReady =
         !hideProgression &&
+        !!system &&
         !!ooc?.xp &&
         levelUpAvailable(
+            system.progression,
             { level: character.level, experience: character.experience ?? 0 },
             maxLevel
         );

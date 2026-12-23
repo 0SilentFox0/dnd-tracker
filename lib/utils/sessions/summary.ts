@@ -1,5 +1,5 @@
-import { xpForLevel } from '@/lib/constants/experience';
 import { SESSION_SUMMARY_LIST_CAP } from '@/lib/constants/sessions';
+import type { XpTrack } from '@/lib/utils/characters/xp';
 import type {
     Capped,
     LogLine,
@@ -76,8 +76,6 @@ export type SessionSources = {
 
 type Window = { start: Date; end: Date };
 
-export type SummaryOptions = { levels: boolean };
-
 type Describe = (log: {
     kind: string;
     data: Record<string, unknown>;
@@ -92,7 +90,10 @@ function capped<T>(all: T[]): Capped<T> {
     };
 }
 
-function levelsCrossed(data: Record<string, unknown>): number {
+function levelsCrossed(
+    data: Record<string, unknown>,
+    { xpFor }: XpTrack
+): number {
     const { amount, total } = data;
 
     if (typeof amount !== 'number' || typeof total !== 'number' || amount <= 0)
@@ -100,13 +101,13 @@ function levelsCrossed(data: Record<string, unknown>): number {
 
     let crossed = 0;
 
-    for (let level = 2; level <= 20; level++) {
-        const need = xpForLevel(level);
+    for (let level = 2; ; level++) {
+        const need = xpFor(level);
 
-        if (need !== null && total - amount < need && total >= need) crossed++;
+        if (need === null || need > total) return crossed;
+
+        if (total - amount < need) crossed++;
     }
-
-    return crossed;
 }
 
 function buildBattles(src: SessionSources, w: Window) {
@@ -145,7 +146,7 @@ function buildHeroes(
     src: SessionSources,
     w: Window,
     describe: Describe,
-    options: SummaryOptions
+    progression: XpTrack
 ) {
     const heroes = new Map<
         string,
@@ -176,7 +177,7 @@ function buildHeroes(
     for (const l of logs) {
         const h = hero(l.characterId, l.characterName);
 
-        if (l.kind === 'xp' && options.levels) h.levelUps += levelsCrossed(l.data);
+        if (l.kind === 'xp') h.levelUps += levelsCrossed(l.data, progression);
 
         const line = describe(l);
 
@@ -266,11 +267,11 @@ export function buildSessionSummary(
     src: SessionSources,
     window: Window,
     describe: Describe,
-    options: SummaryOptions = { levels: true }
+    progression: XpTrack
 ): SessionSummary {
     const battles = buildBattles(src, window);
 
-    const heroes = buildHeroes(src, window, describe, options);
+    const heroes = buildHeroes(src, window, describe, progression);
 
     const quests = buildQuests(src);
 

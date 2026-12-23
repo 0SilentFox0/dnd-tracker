@@ -49,6 +49,7 @@ export const D6POOL_SYSTEM: RuleSystemDefinition = {
     key: 'd6pool',
     progression: {
         levels: false,
+        xpFor: () => null,
         hpLabel: {
             prefix: textRef('battle.hud.wounds'),
             chip: textRef('characters.card.wounds'),

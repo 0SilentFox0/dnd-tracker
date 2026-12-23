@@ -193,6 +193,39 @@ describe('DmCharacterCard class line', () => {
     });
 });
 
+describe('DmCharacterCard XP', () => {
+    afterEach(cleanup);
+
+    const setup = (key: 'dnd5e' | 'wfrp') => {
+        const rules = defaultRulesFor({ key });
+
+        mocks.rules.mockReturnValue({
+            data: { ...rules, outOfCombat: { ...rules.outOfCombat, xp: true } },
+        });
+        mocks.classMode.mockReturnValue({ enabled: false, byId: {} });
+        mocks.system.mockReturnValue({
+            key,
+            system: RULE_SYSTEM_REGISTRY[key],
+            ready: true,
+        });
+        renderCard({ ...character, experience: 999999 });
+    };
+
+    it('d20 marks a hero with enough XP', () => {
+        setup('dnd5e');
+
+        expect(screen.getByText('characters.card.levelReady')).toBeTruthy();
+        expect(screen.getByText('characters.card.statLevel')).toBeTruthy();
+    });
+
+    it('wfrp shows no level, however much XP the hero has', () => {
+        setup('wfrp');
+
+        expect(screen.queryByText('characters.card.levelReady')).toBeNull();
+        expect(screen.queryByText('characters.card.statLevel')).toBeNull();
+    });
+});
+
 describe('DmCharacterCard level-up menu', () => {
     beforeEach(() => {
         mocks.rules.mockReturnValue({ data: undefined });

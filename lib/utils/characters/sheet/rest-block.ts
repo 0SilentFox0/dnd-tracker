@@ -1,8 +1,8 @@
-import { levelUpAvailable, xpForLevel } from '@/lib/constants/experience';
 import { restUses } from '@/lib/utils/abilities/engine/core/usage';
 import { arcaneRecoveryOffer } from '@/lib/utils/characters/resources/arcane-recovery';
 import { hitDicePool } from '@/lib/utils/characters/resources/hit-dice';
 import { readResources } from '@/lib/utils/characters/resources/schema';
+import { levelUpAvailable } from '@/lib/utils/characters/xp';
 import { isConsumablePool } from '@/lib/utils/items/pools';
 import type { Ruleset } from '@/lib/utils/rules';
 import { rerollTokenOn, storedInspiration } from '@/lib/utils/rules/reroll-token-on';
@@ -24,19 +24,19 @@ export function buildRestBlock(input: {
     rules?: Ruleset;
     maxLevel: number;
 }): SheetRest | null {
-    const ooc = input.rules?.outOfCombat;
+    const { participant: p, character: c, rules } = input;
 
-    const inspiration = !!input.rules && rerollTokenOn(input.rules);
+    if (!rules) return null;
 
-    if (!ooc || (!ooc.persistResources && !ooc.xp && !inspiration)) return null;
+    const ooc = rules.outOfCombat;
 
-    const { participant: p, character: c } = input;
+    const inspiration = rerollTokenOn(rules);
+
+    if (!ooc.persistResources && !ooc.xp && !inspiration) return null;
+
+    const { progression } = ruleSystemOf(rules);
 
     const persist = ooc.persistResources;
-
-    const levels = input.rules
-        ? ruleSystemOf(input.rules).progression.levels
-        : true;
 
     const r = persist ? readResources(c.resources) : {};
 
@@ -99,20 +99,16 @@ export function buildRestBlock(input: {
             used: offer.used,
             slots: offer.slots,
         },
-        inspiration:
-            input.rules && inspiration
-                ? storedInspiration(input.rules, c)
-                : null,
+        inspiration: inspiration ? storedInspiration(rules, c) : null,
         xp: ooc.xp
             ? {
                   value: experience,
-                  next: levels ? xpForLevel(c.level + 1) : null,
-                  levelUp:
-                      levels &&
-                      levelUpAvailable(
-                          { level: c.level, experience },
-                          input.maxLevel
-                      ),
+                  next: progression.xpFor(c.level + 1),
+                  levelUp: levelUpAvailable(
+                      progression,
+                      { level: c.level, experience },
+                      input.maxLevel
+                  ),
               }
             : null,
     };

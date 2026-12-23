@@ -6,6 +6,11 @@ import {
     SUMMARY_LIST_CAP,
 } from '../summary';
 
+import '@/lib/test/install-systems';
+import { RULE_SYSTEM_REGISTRY } from '@/lib/utils/rules/systems';
+
+const { dnd5e, wfrp } = RULE_SYSTEM_REGISTRY;
+
 const T = (min: number) => new Date(Date.UTC(2026, 0, 1, 12, min));
 
 const window = { start: T(0), end: T(120) };
@@ -25,7 +30,7 @@ const empty = (over: Partial<SessionSources> = {}): SessionSources => ({
 const describeAll = (l: { kind: string }) => ({ key: `log.${l.kind}` });
 
 const build = (src: SessionSources) =>
-    buildSessionSummary(src, window, describeAll);
+    buildSessionSummary(src, window, describeAll, dnd5e.progression);
 
 const battle = (over: Partial<SessionSources['battles'][number]> = {}) => ({
     id: 'b1',
@@ -434,7 +439,10 @@ describe('buildSessionSummary', () => {
         expect(s.scenes.items[0].chapters).toHaveLength(SUMMARY_LIST_CAP);
     });
 
-    it('skips level-ups when the system has no levels', () => {
+    it.each([
+        [dnd5e, 2],
+        [wfrp, 0],
+    ])('counts the levels one award crosses: $0.key gives $1', (system, n) => {
         const s = buildSessionSummary(
             empty({
                 characterLogs: [
@@ -442,16 +450,16 @@ describe('buildSessionSummary', () => {
                         characterId: 'c1',
                         characterName: 'Ayla',
                         kind: 'xp',
-                        data: { amount: 400, total: 350 },
+                        data: { amount: 900, total: 1000 },
                         createdAt: T(5),
                     },
                 ],
             }),
             window,
             describeAll,
-            { levels: false }
+            system.progression
         );
 
-        expect(s.headline.levelUps).toBe(0);
+        expect(s.headline.levelUps).toBe(n);
     });
 });

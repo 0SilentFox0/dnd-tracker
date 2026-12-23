@@ -19,6 +19,7 @@ import { d20UnitSpellDc } from './rules/participant/unit-spell-dc';
 import { d20UnitCr, isStatblockUnit } from './rules/participant/unit-statblock';
 import { proficiencyForLevel } from './rules/proficiency/level';
 import { d20MaxHp } from './rules/progression/max-hp';
+import { d20XpFor } from './rules/progression/xp';
 import { D20_REACTIONS } from './rules/reactions';
 import { D20_PROFICIENCY, D20_SAVES } from './rules/saves';
 import { d20SheetBlock } from './rules/sheet/block';
@@ -40,6 +41,7 @@ export const D20_MODULE: RuleSystemDefinition = {
     key: 'd20',
     progression: {
         levels: true,
+        xpFor: d20XpFor,
         hpLabel: {
             prefix: null,
             chip: 'HP',

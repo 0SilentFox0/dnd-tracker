@@ -74,6 +74,7 @@ export const WFRP_MODULE: RuleSystemDefinition = {
     },
     progression: {
         levels: false,
+        xpFor: () => null,
         hpLabel: {
             prefix: textRef('battle.hud.wounds'),
             chip: textRef('characters.card.wounds'),

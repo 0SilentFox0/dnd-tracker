@@ -5,14 +5,16 @@ import { ScaleFill } from './SheetBar';
 import { LABEL } from './SheetVitals';
 
 import { cn } from '@/lib/utils';
-import { xpProgress } from '@/lib/utils/characters/xp';
+import type { SheetRest } from '@/types/characters';
+
+type SheetXp = NonNullable<SheetRest['xp']>;
 
 export function SheetLevelCell({
     level,
     xp,
 }: {
     level: number;
-    xp: { value: number; levelUp: boolean } | null;
+    xp?: SheetXp | null;
 }) {
     const t = useTranslations('characterProfile.hero');
 
@@ -26,45 +28,30 @@ export function SheetLevelCell({
                 <b className="hud-num text-3xl leading-none text-hud-ink lg:text-5xl">
                     {level}
                 </b>
-                {xp && (
-                    <SheetXpBar
-                        level={level}
-                        xp={xp.value}
-                        ready={xp.levelUp}
-                    />
-                )}
+                {xp && <SheetXpBar xp={xp} />}
             </div>
         </div>
     );
 }
 
-export function SheetXpBar({
-    level,
-    xp,
-    ready,
-}: {
-    level: number;
-    xp: number;
-    ready: boolean;
-}) {
+export function SheetXpBar({ xp }: { xp: SheetXp }) {
     const t = useTranslations('characterProfile.hero');
 
-    const progress = xpProgress(xp, level);
+    const { next, levelUp } = xp;
 
-    const fill =
-        progress.next === null
-            ? 1
-            : Math.min(1, progress.current / progress.next);
+    const current = Math.max(0, xp.value);
+
+    const fill = next === null ? 1 : Math.min(1, current / next);
 
     const value =
-        progress.next === null
-            ? t('xpMax', { value: progress.current })
-            : t('xp', { value: progress.current, next: progress.next });
+        next === null
+            ? t('xpMax', { value: current })
+            : t('xp', { value: current, next });
 
-    const note = ready
+    const note = levelUp
         ? t('xpReady')
-        : progress.next !== null
-          ? t('xpToNext', { left: progress.next - progress.current })
+        : next !== null
+          ? t('xpToNext', { left: next - current })
           : null;
 
     return (
@@ -77,7 +64,7 @@ export function SheetXpBar({
                     <span
                         className={cn(
                             'text-sm tabular-nums',
-                            ready
+                            levelUp
                                 ? 'font-bold text-hud-accent-fg'
                                 : 'text-hud-muted'
                         )}

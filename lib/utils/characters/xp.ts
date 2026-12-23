@@ -1,19 +1,13 @@
-import { xpForLevel } from '@/lib/constants/experience';
-import { clamp } from '@/lib/utils/common/clamp';
+import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 
-export function xpProgress(
-    experience: number,
-    level: number
-): { current: number; next: number | null; ratio: number } {
-    const current = Math.max(0, experience);
+export type XpTrack = Pick<RuleSystemDefinition['progression'], 'xpFor'>;
 
-    const next = xpForLevel(level + 1);
+export function levelUpAvailable(
+    { xpFor }: XpTrack,
+    hero: { level: number; experience: number },
+    maxLevel: number
+): boolean {
+    const next = xpFor(hero.level + 1);
 
-    if (next === null) return { current, next: null, ratio: 1 };
-
-    const floor = xpForLevel(level) ?? 0;
-
-    const ratio = clamp((current - floor) / Math.max(1, next - floor), 0, 1);
-
-    return { current, next, ratio };
+    return hero.level < maxLevel && next !== null && hero.experience >= next;
 }

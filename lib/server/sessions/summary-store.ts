@@ -53,7 +53,7 @@ export async function buildAndStoreSummary(
 
             return { key, ...(params && { params }) };
         },
-        { levels: ruleSystemOf(rules).progression.levels }
+        ruleSystemOf(rules).progression
     );
 
     const stored: Prisma.InputJsonObject = summary;
