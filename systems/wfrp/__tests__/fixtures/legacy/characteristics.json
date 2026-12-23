@@ -1,0 +1,996 @@
+[
+    {
+        "name": "canon arcanist: career rise, every ledger kind",
+        "characteristics": {
+            "base": {
+                "ws": 30,
+                "bs": 30,
+                "s": 30,
+                "t": 30,
+                "i": 35,
+                "ag": 30,
+                "dex": 30,
+                "int": 41,
+                "wp": 38,
+                "fel": 30
+            },
+            "advances": {
+                "ws": 0,
+                "bs": 0,
+                "s": 0,
+                "t": 0,
+                "i": 0,
+                "ag": 5,
+                "dex": 0,
+                "int": 5,
+                "wp": 5,
+                "fel": 0
+            },
+            "move": 4,
+            "skillAdvances": {
+                "channelling:magic": 10,
+                "language:rune-script": 5,
+                "research": 5
+            },
+            "fate": 2,
+            "extraWounds": 0,
+            "talents": {
+                "Minor Gift": 1,
+                "Weave Seer": 1
+            },
+            "ledger": [
+                {
+                    "id": "adv-1",
+                    "at": "2026-12-01T18:30:00.000Z",
+                    "kind": "characteristic",
+                    "key": "int",
+                    "from": 0,
+                    "to": 5,
+                    "cost": 125,
+                    "tick": "characteristic:int"
+                },
+                {
+                    "id": "adv-2",
+                    "at": "2026-12-01T18:30:00.000Z",
+                    "kind": "characteristic",
+                    "key": "wp",
+                    "from": 0,
+                    "to": 5,
+                    "cost": 125,
+                    "tick": "characteristic:wp"
+                },
+                {
+                    "id": "adv-3",
+                    "at": "2026-12-02T18:30:00.000Z",
+                    "kind": "skill",
+                    "key": "channelling:magic",
+                    "from": 5,
+                    "to": 10,
+                    "cost": 75,
+                    "tick": "skill:channelling:magic"
+                },
+                {
+                    "id": "adv-4",
+                    "at": "2026-12-02T18:30:00.000Z",
+                    "kind": "skill",
+                    "key": "research",
+                    "from": 0,
+                    "to": 5,
+                    "cost": 50,
+                    "tick": "skill:research"
+                },
+                {
+                    "id": "adv-5",
+                    "at": "2026-12-03T18:30:00.000Z",
+                    "kind": "talent",
+                    "key": "Weave Seer",
+                    "from": 0,
+                    "to": 1,
+                    "cost": 100,
+                    "tick": "talent:Weave Seer"
+                },
+                {
+                    "id": "adv-6",
+                    "at": "2026-12-04T18:30:00.000Z",
+                    "kind": "characteristic",
+                    "key": "ag",
+                    "from": 0,
+                    "to": 5,
+                    "cost": 250
+                },
+                {
+                    "id": "adv-7",
+                    "at": "2026-12-05T18:30:00.000Z",
+                    "kind": "spell",
+                    "key": "spell-spark-flick",
+                    "from": 4,
+                    "to": 5,
+                    "cost": 250
+                }
+            ],
+            "spentArchived": 0,
+            "fortune": 3,
+            "career": {
+                "careerId": "career-arcanist",
+                "tier": 2,
+                "ticks": []
+            }
+        }
+    },
+    {
+        "name": "canon sellsword: period closed, training spent, new endeavour planned",
+        "characteristics": {
+            "base": {
+                "ws": 44,
+                "bs": 30,
+                "s": 39,
+                "t": 36,
+                "i": 30,
+                "ag": 30,
+                "dex": 30,
+                "int": 37,
+                "wp": 31,
+                "fel": 34
+            },
+            "advances": {
+                "ws": 5,
+                "bs": 0,
+                "s": 0,
+                "t": 0,
+                "i": 0,
+                "ag": 0,
+                "dex": 0,
+                "int": 0,
+                "wp": 0,
+                "fel": 0
+            },
+            "move": 4,
+            "skillAdvances": {
+                "charm": 10,
+                "trade:smith": 10,
+                "heal": 10,
+                "endurance": 5,
+                "research": 15,
+                "melee:basic": 5
+            },
+            "fate": 1,
+            "extraWounds": 0,
+            "talents": {},
+            "ledger": [
+                {
+                    "id": "adv-8",
+                    "at": "2026-12-01T18:30:00.000Z",
+                    "kind": "characteristic",
+                    "key": "ws",
+                    "from": 0,
+                    "to": 5,
+                    "cost": 125,
+                    "tick": "characteristic:ws"
+                },
+                {
+                    "id": "adv-9",
+                    "at": "2026-12-14T18:30:00.000Z",
+                    "kind": "skill",
+                    "key": "melee:basic",
+                    "from": 0,
+                    "to": 5,
+                    "cost": 30,
+                    "tick": "skill:melee:basic",
+                    "discount": 20
+                }
+            ],
+            "spentArchived": 0,
+            "fortune": 2,
+            "career": {
+                "careerId": "career-sellsword",
+                "tier": 1,
+                "ticks": [
+                    "characteristic:ws",
+                    "skill:melee:basic"
+                ],
+                "standingLoss": 1
+            },
+            "downtime": {
+                "ailments": [
+                    {
+                        "id": "ail-1",
+                        "kind": "disease",
+                        "daysLeft": 5,
+                        "label": "Marsh Fever"
+                    },
+                    {
+                        "id": "ail-2",
+                        "kind": "festering",
+                        "daysLeft": 7,
+                        "label": "Festering Wound"
+                    },
+                    {
+                        "id": "ail-3",
+                        "kind": "injury",
+                        "daysLeft": 23,
+                        "label": "Broken Arm"
+                    }
+                ],
+                "endeavours": [
+                    {
+                        "kind": "tend",
+                        "params": {
+                            "patientId": "hero-c"
+                        }
+                    }
+                ],
+                "lastPeriod": {
+                    "id": "period-1",
+                    "at": "2026-12-12T18:30:00.000Z",
+                    "days": 7,
+                    "before": {
+                        "hp": 7,
+                        "ailments": [
+                            {
+                                "id": "ail-1",
+                                "kind": "disease",
+                                "daysLeft": 12,
+                                "label": "Marsh Fever"
+                            },
+                            {
+                                "id": "ail-2",
+                                "kind": "festering",
+                                "daysLeft": 9,
+                                "label": "Festering Wound"
+                            },
+                            {
+                                "id": "ail-3",
+                                "kind": "injury",
+                                "daysLeft": 30,
+                                "label": "Broken Arm"
+                            }
+                        ]
+                    },
+                    "after": {
+                        "ailmentIds": [
+                            "ail-1",
+                            "ail-2",
+                            "ail-3"
+                        ],
+                        "training": {
+                            "kind": "skill",
+                            "key": "melee:basic",
+                            "discount": 20
+                        }
+                    },
+                    "coins": {
+                        "coin": "cp",
+                        "amount": 12
+                    },
+                    "summary": {
+                        "healed": 7,
+                        "recovered": 2,
+                        "endeavour": {
+                            "kind": "earn",
+                            "test": {
+                                "roll": 11,
+                                "target": 40,
+                                "sl": 5,
+                                "outcome": "success"
+                            },
+                            "coins": {
+                                "coin": "cp",
+                                "amount": 12
+                            }
+                        },
+                        "endeavours": [
+                            {
+                                "kind": "earn",
+                                "test": {
+                                    "roll": 11,
+                                    "target": 40,
+                                    "sl": 5,
+                                    "outcome": "success"
+                                },
+                                "coins": {
+                                    "coin": "cp",
+                                    "amount": 12
+                                }
+                            },
+                            {
+                                "kind": "train",
+                                "test": {
+                                    "roll": 29,
+                                    "target": 52,
+                                    "sl": 3,
+                                    "outcome": "success"
+                                },
+                                "discount": 20
+                            },
+                            {
+                                "kind": "rest"
+                            }
+                        ],
+                        "ailments": [
+                            {
+                                "id": "ail-1",
+                                "label": "Marsh Fever",
+                                "kind": "disease",
+                                "daysLeft": 5
+                            },
+                            {
+                                "id": "ail-2",
+                                "label": "Festering Wound",
+                                "kind": "festering",
+                                "daysLeft": 7,
+                                "test": {
+                                    "roll": 50,
+                                    "target": 41,
+                                    "sl": -1,
+                                    "outcome": "failure"
+                                },
+                                "wounds": 2
+                            },
+                            {
+                                "id": "ail-3",
+                                "label": "Broken Arm",
+                                "kind": "injury",
+                                "daysLeft": 23
+                            }
+                        ],
+                        "event": {
+                            "roll": 20,
+                            "index": 1,
+                            "text": {
+                                "message": "wfrpDowntime.events.2"
+                            },
+                            "conditions": []
+                        }
+                    }
+                },
+                "training": {
+                    "kind": "characteristic",
+                    "key": "s",
+                    "discount": 30
+                }
+            }
+        }
+    },
+    {
+        "name": "canon healer: mutations of both kinds, lost soul, paid career change",
+        "characteristics": {
+            "base": {
+                "ws": 30,
+                "bs": 30,
+                "s": 30,
+                "t": 24,
+                "i": 30,
+                "ag": 30,
+                "dex": 30,
+                "int": 40,
+                "wp": 30,
+                "fel": 36
+            },
+            "advances": {
+                "ws": 0,
+                "bs": 0,
+                "s": 0,
+                "t": 0,
+                "i": 0,
+                "ag": 0,
+                "dex": 0,
+                "int": 0,
+                "wp": 0,
+                "fel": 0
+            },
+            "move": 4,
+            "skillAdvances": {
+                "heal": 25,
+                "charm": 5
+            },
+            "fate": 3,
+            "extraWounds": 0,
+            "talents": {},
+            "ledger": [
+                {
+                    "id": "adv-10",
+                    "at": "2026-12-16T18:30:00.000Z",
+                    "kind": "skill",
+                    "key": "heal",
+                    "from": 20,
+                    "to": 25,
+                    "cost": 250,
+                    "tick": "skill:heal"
+                }
+            ],
+            "spentArchived": 100,
+            "fortune": 1,
+            "downtime": {
+                "ailments": [],
+                "endeavours": [
+                    {
+                        "kind": "tend",
+                        "params": {
+                            "patientId": "hero-b"
+                        }
+                    },
+                    {
+                        "kind": "earn",
+                        "params": {
+                            "skill": "charm",
+                            "criminal": true
+                        }
+                    },
+                    {
+                        "kind": "custom",
+                        "params": {
+                            "text": "Copies the shrine ledger for the prior"
+                        }
+                    }
+                ],
+                "lastPeriod": {
+                    "id": "period-1",
+                    "at": "2026-12-12T18:30:00.000Z",
+                    "days": 7,
+                    "before": {
+                        "ailments": []
+                    },
+                    "after": {
+                        "ailmentIds": []
+                    },
+                    "coins": {
+                        "coin": "cp",
+                        "amount": 16
+                    },
+                    "summary": {
+                        "healed": 0,
+                        "endeavour": {
+                            "kind": "tend",
+                            "test": {
+                                "roll": 14,
+                                "target": 60,
+                                "sl": 5,
+                                "outcome": "success"
+                            },
+                            "patientId": "hero-b"
+                        },
+                        "endeavours": [
+                            {
+                                "kind": "tend",
+                                "test": {
+                                    "roll": 14,
+                                    "target": 60,
+                                    "sl": 5,
+                                    "outcome": "success"
+                                },
+                                "patientId": "hero-b"
+                            },
+                            {
+                                "kind": "earn",
+                                "test": {
+                                    "roll": 54,
+                                    "target": 41,
+                                    "sl": 1,
+                                    "outcome": "success"
+                                },
+                                "coins": {
+                                    "coin": "cp",
+                                    "amount": 16
+                                }
+                            },
+                            {
+                                "kind": "custom"
+                            }
+                        ],
+                        "ailments": [],
+                        "event": {
+                            "roll": 45,
+                            "index": 4,
+                            "text": {
+                                "message": "wfrpDowntime.events.5"
+                            },
+                            "conditions": []
+                        }
+                    }
+                }
+            },
+            "corruption": {
+                "points": 16,
+                "mutations": [
+                    {
+                        "id": "mut-1",
+                        "at": "2026-12-13T18:30:00.000Z",
+                        "kind": "physical",
+                        "roll": 34,
+                        "text": {
+                            "message": "wfrpCorruption.mutations.physical.3"
+                        },
+                        "effects": [
+                            {
+                                "type": "move",
+                                "amount": -1
+                            }
+                        ]
+                    },
+                    {
+                        "id": "mut-2",
+                        "at": "2026-12-15T18:30:00.000Z",
+                        "kind": "mental",
+                        "roll": 61,
+                        "text": {
+                            "message": "wfrpCorruption.mutations.mental.4"
+                        },
+                        "effects": [
+                            {
+                                "type": "characteristic",
+                                "key": "i",
+                                "amount": -10
+                            }
+                        ]
+                    },
+                    {
+                        "id": "mut-3",
+                        "at": "2026-12-15T18:30:00.000Z",
+                        "kind": "physical",
+                        "roll": 70,
+                        "text": {
+                            "message": "wfrpCorruption.mutations.physical.5"
+                        },
+                        "effects": [
+                            {
+                                "type": "maxWounds",
+                                "amount": 2
+                            },
+                            {
+                                "type": "characteristic",
+                                "key": "fel",
+                                "amount": -5
+                            }
+                        ]
+                    },
+                    {
+                        "id": "mut-4",
+                        "at": "2026-12-15T18:30:00.000Z",
+                        "kind": "physical",
+                        "roll": 5,
+                        "text": {
+                            "message": "wfrpCorruption.mutations.physical.1"
+                        },
+                        "effects": [
+                            {
+                                "type": "characteristic",
+                                "key": "ag",
+                                "amount": -5
+                            }
+                        ]
+                    }
+                ],
+                "soulLost": "physical",
+                "last": {
+                    "id": "mut-4",
+                    "at": "2026-12-15T18:30:00.000Z",
+                    "reason": "Wore the drowned crown",
+                    "before": {
+                        "points": 14
+                    },
+                    "after": {
+                        "points": 16,
+                        "mutationId": "mut-4"
+                    },
+                    "summary": {
+                        "points": 5,
+                        "total": 19,
+                        "threshold": 5,
+                        "test": {
+                            "roll": 94,
+                            "target": 24,
+                            "sl": -7,
+                            "outcome": "failure"
+                        },
+                        "mutation": {
+                            "kind": "physical",
+                            "typeRoll": 8,
+                            "roll": 5,
+                            "text": {
+                                "message": "wfrpCorruption.mutations.physical.1"
+                            },
+                            "effects": [
+                                {
+                                    "type": "characteristic",
+                                    "key": "ag",
+                                    "amount": -5
+                                }
+                            ]
+                        },
+                        "pointsLost": 3,
+                        "soulLost": "physical"
+                    }
+                }
+            },
+            "career": {
+                "careerId": "career-shrine-minister",
+                "tier": 1,
+                "ticks": [],
+                "lastChange": {
+                    "from": {
+                        "careerId": "career-bonesetter",
+                        "tier": 1,
+                        "ticks": [
+                            "skill:heal"
+                        ]
+                    },
+                    "cost": 100,
+                    "ledgerTop": "adv-10"
+                }
+            }
+        }
+    },
+    {
+        "name": "hero moved to 5e steps by the W6 migration",
+        "characteristics": {
+            "base": {
+                "ws": 30,
+                "bs": 30,
+                "s": 30,
+                "t": 30,
+                "i": 30,
+                "ag": 30,
+                "dex": 30,
+                "int": 30,
+                "wp": 30,
+                "fel": 30
+            },
+            "advances": {
+                "ws": 5,
+                "bs": 0,
+                "s": 0,
+                "t": 5,
+                "i": 0,
+                "ag": 0,
+                "dex": 0,
+                "int": 0,
+                "wp": 0,
+                "fel": 0
+            },
+            "move": 4,
+            "skillAdvances": {
+                "dodge": 5
+            },
+            "fate": 3,
+            "extraWounds": 0,
+            "talents": {
+                "Hard Head": 1
+            },
+            "ledger": [
+                {
+                    "id": "w6-1",
+                    "at": "2026-10-01T17:00:00.000Z",
+                    "kind": "characteristic",
+                    "key": "ws",
+                    "from": 0,
+                    "to": 5,
+                    "cost": 125
+                },
+                {
+                    "id": "w6-2",
+                    "at": "2026-10-10T17:00:00.000Z",
+                    "kind": "characteristic",
+                    "key": "t",
+                    "from": 0,
+                    "to": 5,
+                    "cost": 125
+                },
+                {
+                    "id": "w6-3",
+                    "at": "2026-10-20T17:00:00.000Z",
+                    "kind": "skill",
+                    "key": "dodge",
+                    "from": 0,
+                    "to": 5,
+                    "cost": 50
+                },
+                {
+                    "id": "old-talent-0",
+                    "at": "2026-10-26T17:00:00.000Z",
+                    "kind": "talent",
+                    "key": "Hard Head",
+                    "from": 0,
+                    "to": 1,
+                    "cost": 100
+                }
+            ],
+            "spentArchived": 0
+        }
+    },
+    {
+        "name": "legacy hero: one-point steps, single endeavour, text mutation",
+        "characteristics": {
+            "base": {
+                "ws": 30,
+                "bs": 30,
+                "s": 30,
+                "t": 30,
+                "i": 30,
+                "ag": 30,
+                "dex": 30,
+                "int": 30,
+                "wp": 30,
+                "fel": 30
+            },
+            "advances": {
+                "ws": 5,
+                "bs": 0,
+                "s": 0,
+                "t": 5,
+                "i": 0,
+                "ag": 0,
+                "dex": 0,
+                "int": 0,
+                "wp": 0,
+                "fel": 0
+            },
+            "move": 4,
+            "skillAdvances": {
+                "dodge": 5
+            },
+            "fate": 3,
+            "extraWounds": 0,
+            "talents": {
+                "Hard Head": 1
+            },
+            "ledger": [
+                {
+                    "id": "old-ws-0",
+                    "at": "2026-10-01T17:00:00.000Z",
+                    "kind": "characteristic",
+                    "key": "ws",
+                    "from": 0,
+                    "to": 1,
+                    "cost": 25
+                },
+                {
+                    "id": "old-ws-1",
+                    "at": "2026-10-02T17:00:00.000Z",
+                    "kind": "characteristic",
+                    "key": "ws",
+                    "from": 1,
+                    "to": 2,
+                    "cost": 25
+                },
+                {
+                    "id": "old-ws-2",
+                    "at": "2026-10-03T17:00:00.000Z",
+                    "kind": "characteristic",
+                    "key": "ws",
+                    "from": 2,
+                    "to": 3,
+                    "cost": 25
+                },
+                {
+                    "id": "old-ws-3",
+                    "at": "2026-10-04T17:00:00.000Z",
+                    "kind": "characteristic",
+                    "key": "ws",
+                    "from": 3,
+                    "to": 4,
+                    "cost": 25
+                },
+                {
+                    "id": "old-ws-4",
+                    "at": "2026-10-05T17:00:00.000Z",
+                    "kind": "characteristic",
+                    "key": "ws",
+                    "from": 4,
+                    "to": 5,
+                    "cost": 25
+                },
+                {
+                    "id": "old-t-0",
+                    "at": "2026-10-10T17:00:00.000Z",
+                    "kind": "characteristic",
+                    "key": "t",
+                    "from": 0,
+                    "to": 1,
+                    "cost": 25
+                },
+                {
+                    "id": "old-t-1",
+                    "at": "2026-10-11T17:00:00.000Z",
+                    "kind": "characteristic",
+                    "key": "t",
+                    "from": 1,
+                    "to": 2,
+                    "cost": 25
+                },
+                {
+                    "id": "old-t-2",
+                    "at": "2026-10-12T17:00:00.000Z",
+                    "kind": "characteristic",
+                    "key": "t",
+                    "from": 2,
+                    "to": 3,
+                    "cost": 25
+                },
+                {
+                    "id": "old-t-3",
+                    "at": "2026-10-13T17:00:00.000Z",
+                    "kind": "characteristic",
+                    "key": "t",
+                    "from": 3,
+                    "to": 4,
+                    "cost": 25
+                },
+                {
+                    "id": "old-t-4",
+                    "at": "2026-10-14T17:00:00.000Z",
+                    "kind": "characteristic",
+                    "key": "t",
+                    "from": 4,
+                    "to": 5,
+                    "cost": 25
+                },
+                {
+                    "id": "old-dodge-0",
+                    "at": "2026-10-20T17:00:00.000Z",
+                    "kind": "skill",
+                    "key": "dodge",
+                    "from": 0,
+                    "to": 1,
+                    "cost": 10
+                },
+                {
+                    "id": "old-dodge-1",
+                    "at": "2026-10-21T17:00:00.000Z",
+                    "kind": "skill",
+                    "key": "dodge",
+                    "from": 1,
+                    "to": 2,
+                    "cost": 10
+                },
+                {
+                    "id": "old-dodge-2",
+                    "at": "2026-10-22T17:00:00.000Z",
+                    "kind": "skill",
+                    "key": "dodge",
+                    "from": 2,
+                    "to": 3,
+                    "cost": 10
+                },
+                {
+                    "id": "old-dodge-3",
+                    "at": "2026-10-23T17:00:00.000Z",
+                    "kind": "skill",
+                    "key": "dodge",
+                    "from": 3,
+                    "to": 4,
+                    "cost": 10
+                },
+                {
+                    "id": "old-dodge-4",
+                    "at": "2026-10-24T17:00:00.000Z",
+                    "kind": "skill",
+                    "key": "dodge",
+                    "from": 4,
+                    "to": 5,
+                    "cost": 10
+                },
+                {
+                    "id": "old-talent-0",
+                    "at": "2026-10-26T17:00:00.000Z",
+                    "kind": "talent",
+                    "key": "Hard Head",
+                    "from": 0,
+                    "to": 1,
+                    "cost": 100
+                }
+            ],
+            "spentArchived": 175,
+            "career": {
+                "careerId": "career-vermin-warden",
+                "tier": 2,
+                "ticks": [
+                    "characteristic:ws",
+                    "skill:dodge",
+                    "talent:Hard Head"
+                ]
+            },
+            "downtime": {
+                "ailments": [
+                    {
+                        "id": "ail-9",
+                        "kind": "injury",
+                        "daysLeft": 4,
+                        "label": "Cracked Rib"
+                    }
+                ],
+                "endeavour": {
+                    "kind": "train",
+                    "params": {
+                        "kind": "characteristic",
+                        "key": "ws"
+                    }
+                }
+            },
+            "corruption": {
+                "points": 3,
+                "mutations": [
+                    {
+                        "id": "mut-old-1",
+                        "at": "2026-11-03T19:20:00.000Z",
+                        "kind": "physical",
+                        "roll": 42,
+                        "text": "Scaled forearms",
+                        "effects": [
+                            {
+                                "type": "characteristic",
+                                "key": "t",
+                                "amount": 5
+                            },
+                            {
+                                "type": "move",
+                                "amount": -1
+                            },
+                            {
+                                "type": "maxWounds",
+                                "amount": 2
+                            }
+                        ]
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "name": "legacy hero: corruption points before mutations existed",
+        "characteristics": {
+            "base": {
+                "ws": 30,
+                "bs": 30,
+                "s": 30,
+                "t": 30,
+                "i": 30,
+                "ag": 30,
+                "dex": 30,
+                "int": 30,
+                "wp": 30,
+                "fel": 30
+            },
+            "advances": {
+                "ws": 2,
+                "bs": 0,
+                "s": 0,
+                "t": 0,
+                "i": 0,
+                "ag": 0,
+                "dex": 0,
+                "int": 0,
+                "wp": 0,
+                "fel": 0
+            },
+            "move": 4,
+            "skillAdvances": {},
+            "fate": 3,
+            "extraWounds": 0,
+            "talents": {},
+            "ledger": [
+                {
+                    "id": "old-ws-0",
+                    "at": "2026-10-01T17:00:00.000Z",
+                    "kind": "characteristic",
+                    "key": "ws",
+                    "from": 0,
+                    "to": 1,
+                    "cost": 25
+                },
+                {
+                    "id": "old-ws-1",
+                    "at": "2026-10-02T17:00:00.000Z",
+                    "kind": "characteristic",
+                    "key": "ws",
+                    "from": 1,
+                    "to": 2,
+                    "cost": 25
+                }
+            ],
+            "spentArchived": 0,
+            "corruption": {
+                "points": 4
+            }
+        }
+    }
+]
