@@ -1,6 +1,6 @@
 import type { FrameAnimation } from './types';
 
-import { edgeGlow, roundRect } from '@/components/fx/frames/kit';
+import { edgeGlow, type FrameBox, roundRect } from '@/components/fx/frames/kit';
 import { rand } from '@/components/fx/runtime/geometry';
 import { emit } from '@/components/fx/runtime/primitives';
 import { starPath } from '@/components/fx/runtime/shapes';
@@ -19,6 +19,75 @@ const GOLD = ['#fff6c8', '#ffe07a', '#ffc93c'];
 const BURST_MS = 1300;
 
 const RAYS = 12;
+
+interface Halo {
+    cx: number;
+    cy: number;
+    reach: number;
+    spin: number;
+    fill: CanvasGradient;
+    rays: CanvasGradient;
+}
+
+// The row filled with light and the rays wheeling inside it.
+function drawRays(
+    g: CanvasRenderingContext2D,
+    box: FrameBox,
+    { cx, cy, reach, spin, fill, rays }: Halo,
+    k: number,
+    burst: number
+) {
+    g.save();
+    roundRect(g, box);
+    g.clip();
+    g.globalAlpha = burst;
+    g.fillStyle = fill;
+    g.fillRect(box.x, box.y, box.w, box.h);
+    g.fillStyle = rays;
+
+    for (let i = 0; i < RAYS; i++) {
+        const a = spin + k * 0.5 + (i * Math.PI * 2) / RAYS;
+
+        const w = i % 2 ? 0.07 : 0.12;
+
+        g.beginPath();
+        g.moveTo(cx, cy);
+        g.lineTo(
+            cx + Math.cos(a - w) * reach * 1.2,
+            cy + Math.sin(a - w) * reach * 1.2
+        );
+        g.lineTo(
+            cx + Math.cos(a + w) * reach * 1.2,
+            cy + Math.sin(a + w) * reach * 1.2
+        );
+        g.closePath();
+        g.fill();
+    }
+
+    g.restore();
+}
+
+function drawTwinkles(
+    g: CanvasRenderingContext2D,
+    twinkles: Twinkle[],
+    k: number
+) {
+    g.shadowBlur = 8;
+    g.fillStyle = '#fffbe6';
+
+    for (const t of twinkles) {
+        const p = (k - t.at) / 0.3;
+
+        if (p <= 0 || p >= 1) continue;
+
+        g.globalAlpha = Math.sin(p * Math.PI);
+
+        const r = t.size * Math.sin(p * Math.PI);
+
+        starPath(g, t.x, t.y, r, r * 0.22, 4, 0);
+        g.fill();
+    }
+}
 
 export const radiantFrame: FrameAnimation = async (s, box) => {
     const cx = box.x + box.w / 2;
@@ -48,6 +117,8 @@ export const radiantFrame: FrameAnimation = async (s, box) => {
     rays.addColorStop(0, 'rgba(255,225,130,0.55)');
     rays.addColorStop(1, 'rgba(255,185,50,0)');
 
+    const halo: Halo = { cx, cy, reach, spin, fill, rays };
+
     for (let i = 0; i < 26; i++)
         emit(
             s,
@@ -67,34 +138,7 @@ export const radiantFrame: FrameAnimation = async (s, box) => {
 
         g.save();
         g.globalCompositeOperation = 'lighter';
-        g.save();
-        roundRect(g, box);
-        g.clip();
-        g.globalAlpha = burst;
-        g.fillStyle = fill;
-        g.fillRect(box.x, box.y, box.w, box.h);
-        g.fillStyle = rays;
-
-        for (let i = 0; i < RAYS; i++) {
-            const a = spin + k * 0.5 + (i * Math.PI * 2) / RAYS;
-
-            const w = i % 2 ? 0.07 : 0.12;
-
-            g.beginPath();
-            g.moveTo(cx, cy);
-            g.lineTo(
-                cx + Math.cos(a - w) * reach * 1.2,
-                cy + Math.sin(a - w) * reach * 1.2
-            );
-            g.lineTo(
-                cx + Math.cos(a + w) * reach * 1.2,
-                cy + Math.sin(a + w) * reach * 1.2
-            );
-            g.closePath();
-            g.fill();
-        }
-
-        g.restore();
+        drawRays(g, box, halo, k, burst);
         spritePx(
             g,
             core,
@@ -124,21 +168,7 @@ export const radiantFrame: FrameAnimation = async (s, box) => {
                 radius: 6 + rim,
             }
         );
-        g.shadowBlur = 8;
-        g.fillStyle = '#fffbe6';
-
-        for (const t of twinkles) {
-            const p = (k - t.at) / 0.3;
-
-            if (p <= 0 || p >= 1) continue;
-
-            g.globalAlpha = Math.sin(p * Math.PI);
-
-            const r = t.size * Math.sin(p * Math.PI);
-
-            starPath(g, t.x, t.y, r, r * 0.22, 4, 0);
-            g.fill();
-        }
+        drawTwinkles(g, twinkles, k);
 
         g.restore();
     });
