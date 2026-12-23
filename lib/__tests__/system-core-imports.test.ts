@@ -8,7 +8,10 @@ import {
 import { readCoreImportsExempt } from '@/scripts/shared/system-ratchet';
 
 describe('system core-imports ratchet', () => {
-    const exempt = Object.assign({}, ...Object.values(readCoreImportsExempt()));
+    const exempt: Record<string, number> = Object.assign(
+        {},
+        ...Object.values(readCoreImportsExempt())
+    );
 
     it('counts match the recorded numbers exactly', () => {
         const byLayer = countCoreImports();
