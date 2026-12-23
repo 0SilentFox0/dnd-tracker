@@ -200,4 +200,34 @@ describe('useShowLiveDesk', () => {
 
         expect(result.current.stage?.strike).toEqual({ n: 2, intensity: 2 });
     });
+
+    it('a render with nothing new keeps the stage, rows and keys', () => {
+        const { result, rerender } = setup(true);
+
+        act(() => result.current.onEphemeral({ type: 'strike', slideId: 'sl1', layerId: 'l3' }));
+
+        const before = result.current;
+
+        expect(before.stage).toMatchObject({ strike: { intensity: 3 } });
+        rerender();
+
+        expect(result.current.stage).toBe(before.stage);
+        expect(result.current.keys).toBe(before.keys);
+        expect(result.current.panel?.rows).toBe(before.panel?.rows);
+        expect(result.current.ink).toBe(before.ink);
+        expect(result.current.onEphemeral).toBe(before.onEphemeral);
+    });
+
+    it('the ink bar changes the mode and the colour', () => {
+        const { result } = setup(true);
+
+        act(() => result.current.bar?.setMode('marker'));
+        act(() => result.current.bar?.setColor('azure'));
+
+        expect(result.current.bar).toMatchObject({ mode: 'marker', color: 'azure', available: true, hasInk: false });
+        expect(result.current.surface).not.toBeNull();
+
+        act(() => result.current.keys.KeyM());
+        expect(result.current.surface).toBeNull();
+    });
 });

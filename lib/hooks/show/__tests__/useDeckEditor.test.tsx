@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, renderHook, waitFor } from '@testing-library/react';
+import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { showKeys } from '../keys';
@@ -65,7 +65,10 @@ function setup(initial = deck(T1), answer = true) {
     };
 }
 
-afterEach(() => vi.clearAllMocks());
+afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+});
 
 describe('useDeckEditor', () => {
     it('зберігає з expectedUpdatedAt, а наступне збереження бере новий updatedAt', async () => {
@@ -272,6 +275,78 @@ describe('useDeckEditor', () => {
             slides: [slide(2)],
         });
         expect(result.current.dirty).toBe(false);
+    });
+});
+
+describe('useDeckEditor saving', () => {
+    it('a save refreshes the cached deck and the list, and reports saving meanwhile', async () => {
+        let resolve: (d: SlideDeck) => void = () => undefined;
+
+        vi.mocked(saveDeck).mockReturnValueOnce(new Promise((r) => (resolve = r)));
+
+        const { result, client } = setup();
+
+        const invalidate = vi.spyOn(client, 'invalidateQueries');
+
+        act(() => result.current.dispatch({ type: 'rename', title: 'New' }));
+
+        let pending: Promise<boolean> = Promise.resolve(false);
+
+        act(() => void (pending = result.current.save()));
+        await waitFor(() => expect(result.current.saving).toBe(true));
+
+        const fresh = { ...deck(T2), title: 'New' };
+
+        await act(async () => {
+            resolve(fresh);
+            await pending;
+        });
+        await waitFor(() => expect(result.current.saving).toBe(false));
+        expect(client.getQueryData(showKeys.deck('c1', 'd1'))).toEqual(fresh);
+        expect(invalidate).toHaveBeenCalledWith({ queryKey: showKeys.decks('c1') });
+    });
+
+    it('after a failed retry the next save starts from the fresh version', async () => {
+        vi.mocked(saveDeck).mockRejectedValueOnce(conflict()).mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({ ...deck(T3), title: 'Mine' });
+        vi.mocked(getDeck).mockResolvedValueOnce(deck(T2, [slide(2)]));
+
+        const { result, notify } = setup();
+
+        act(() => result.current.dispatch({ type: 'rename', title: 'Mine' }));
+
+        let ok = true;
+
+        await act(async () => void (ok = await result.current.save()));
+        expect(ok).toBe(false);
+        expect(notify).toHaveBeenCalledTimes(2);
+        expect(result.current.draft.title).toBe('Mine');
+        expect(result.current.dirty).toBe(true);
+        expect(result.current.epoch).toBe(0);
+
+        await act(async () => void (ok = await result.current.save()));
+        expect(ok).toBe(true);
+        expect(vi.mocked(saveDeck).mock.calls[2][2]).toMatchObject({ title: 'Mine', expectedUpdatedAt: T2 });
+        expect(result.current.dirty).toBe(false);
+    });
+
+    it('the page asks before it is left only while there are unsaved changes', () => {
+        const { result, unmount } = setup();
+
+        const leaving = () => {
+            const e = new Event('beforeunload', { cancelable: true });
+
+            window.dispatchEvent(e);
+
+            return e.defaultPrevented;
+        };
+
+        expect(leaving()).toBe(false);
+
+        act(() => result.current.dispatch({ type: 'rename', title: 'New' }));
+        expect(leaving()).toBe(true);
+
+        unmount();
+        expect(leaving()).toBe(false);
     });
 });
 

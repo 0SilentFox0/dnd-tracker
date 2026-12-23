@@ -136,7 +136,7 @@ export type Harness = ReturnType<typeof setup>;
 
 type Extra = { shift?: boolean; id?: number; handle?: string; captured?: boolean };
 
-const ptr = ([x, y]: XY, { shift = false, id = 1, handle, captured = true }: Extra = {}) => {
+export const ptr = ([x, y]: XY, { shift = false, id = 1, handle, captured = true }: Extra = {}) => {
     const target = document.createElement('div');
 
     if (handle) target.setAttribute('data-handle', handle);
