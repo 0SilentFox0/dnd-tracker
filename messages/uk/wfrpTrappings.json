@@ -1,0 +1,36 @@
+{
+  "classes": {
+    "academic": "Учений",
+    "burgher": "Городянин",
+    "courtier": "Придворний",
+    "peasant": "Селянин",
+    "ranger": "Мисливець",
+    "riverfolk": "Річковик",
+    "rogue": "Волоцюга",
+    "warrior": "Воїн"
+  },
+  "items": {
+    "clothing": "Одяг",
+    "dagger": "Кинджал",
+    "pouch": "Гаманець",
+    "slingBag": "Торба через плече",
+    "writingKit": "Набір для письма",
+    "parchment": "Аркуш пергаменту",
+    "cloak": "Плащ",
+    "hat": "Капелюх",
+    "lunch": "Обід",
+    "fineClothing": "Вишуканий одяг",
+    "tweezers": "Пінцет",
+    "earPick": "Вушна ложечка",
+    "comb": "Гребінь",
+    "rations": "Похідний пайок (день)",
+    "backpack": "Наплічник",
+    "tinderbox": "Кресало з трутом",
+    "blanket": "Ковдра",
+    "flaskOfSpirits": "Фляга міцного",
+    "candle": "Свічка",
+    "matches": "Сірник",
+    "hoodOrMask": "Каптур або маска",
+    "handWeapon": "Ручна зброя"
+  }
+}

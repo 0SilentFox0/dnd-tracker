@@ -7,11 +7,15 @@ import { lockPlayerDrafts } from '@/lib/server/characters/draft-lock';
 import { SECTION_DEFAULTS } from '@/lib/utils/rules/defaults';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { planDraft } from '@/systems/wfrp/rules/creation';
+import { parseProfile as realProfile } from '@/systems/wfrp/rules/creation/schema';
 import { createWfrpDraft } from '@/systems/wfrp/server/draft/create-wfrp-draft';
+import { parseProfile } from '@/systems/wfrp/server/schemas';
 
+vi.unmock('@/lib/i18n/translator');
 vi.mock('@/lib/db', () => ({
     prisma: {
         $transaction: vi.fn(),
+        campaign: { findUnique: vi.fn() },
         character: { count: vi.fn(), create: vi.fn() },
         characterInventory: { create: vi.fn() },
         race: { findFirst: vi.fn() },
@@ -32,7 +36,10 @@ vi.mock('@/lib/supabase/avatar-storage', () => ({
     })),
 }));
 vi.mock('@/lib/utils/rules/systems', () => ({ ruleSystemOf: vi.fn() }));
-vi.mock('@/systems/wfrp/rules/creation', () => ({
+vi.mock('@/systems/wfrp/rules/creation', async (importOriginal) => ({
+    ...(await importOriginal<
+        typeof import('@/systems/wfrp/rules/creation')
+    >()),
     planDraft: vi.fn(),
     isUsableProfile: vi.fn(() => true),
 }));
@@ -41,7 +48,7 @@ vi.mock('@/systems/wfrp/server/talent-stats', () => ({
     withStoredTalentStats: async (_db: unknown, _campaignId: string, c: unknown) => c,
 }));
 vi.mock('@/systems/wfrp/server/careers/row', () => ({
-    toCareerData: vi.fn((c: { tiers: unknown[] }) => ({ tiers: c.tiers })),
+    toCareerData: vi.fn((c: { tiers: unknown[] }) => c),
 }));
 
 const db = vi.mocked(prisma, true);
@@ -72,8 +79,8 @@ const okPlan = {
     characteristics: { ws: 30 },
     experience: 0,
     wealth: undefined,
-    items: [],
-    trappings: ['Rope'],
+    kit: [],
+    items: [{ name: 'Rope', quantity: 1 }],
 };
 
 const tx = {
@@ -97,6 +104,7 @@ beforeEach(() => {
     vi.mocked(planDraft).mockReturnValue(okPlan as never);
     tx.character.count.mockResolvedValue(0);
     tx.character.create.mockResolvedValue({ id: 'new1' });
+    tx.characterInventory.create.mockResolvedValue({});
     db.$transaction.mockImplementation((async (fn: (t: typeof tx) => unknown) =>
         fn(tx)) as never);
 });
@@ -127,7 +135,7 @@ describe('createWfrpDraft', () => {
         const res = await createWfrpDraft(body(), campaign, access);
 
         expect(res.status).toBe(404);
-        expect((await res.json()).error).toBe(API_ERRORS.RACE_NOT_FOUND);
+        expect((await res.json()).errorKey).toBe(API_ERRORS.RACE_NOT_FOUND);
     });
 
     it('passes the chosen career to the plan and rejects an invalid plan with 400', async () => {
@@ -155,7 +163,9 @@ describe('createWfrpDraft', () => {
         const res = await createWfrpDraft(body(), campaign, access);
 
         expect(res.status).toBe(400);
-        expect((await res.json()).error).toBe(API_ERRORS.DRAFT_ALREADY_EXISTS);
+        expect((await res.json()).errorKey).toBe(
+            API_ERRORS.DRAFT_ALREADY_EXISTS
+        );
     });
 
     it('rolls back on a concurrent draft found inside the transaction', async () => {
@@ -176,4 +186,100 @@ describe('createWfrpDraft', () => {
             'db down'
         );
     });
+});
+
+describe('starting kit', () => {
+    const canon = {
+        speciesSkills: [],
+        careerSkills: {},
+        careerTrappings: ['Lens'],
+    };
+
+    const tier = (trappings: string[]) => ({
+        characteristics: ['int'],
+        skills: [],
+        talents: [],
+        trappings,
+        status: 'Silver 1',
+    });
+
+    const inventory = async (locale: string | null, cls: string | null) => {
+        db.campaign.findUnique.mockResolvedValue({ locale } as never);
+        db.career.findMany.mockResolvedValue([
+            { id: 'c1', class: cls, tiers: [tier(['Rope']), tier(['Lens'])] },
+        ] as never);
+
+        const res = await createWfrpDraft(
+            body({ stats: { mode: 'rolled', rolls: Array(10).fill(9) }, canon }),
+            {
+                ...(campaign as object),
+                rules: { advancement: {}, edition: { preset: 'canon5e' } },
+            } as never,
+            access
+        );
+
+        expect(res.status).toBe(200);
+
+        return tx.characterInventory.create.mock.calls[0][0].data.items;
+    };
+
+    const rows = (...names: string[]) =>
+        names.map((name) => ({ name, quantity: 1 }));
+
+    beforeEach(async () => {
+        const { planDraft: real } = await vi.importActual<
+            typeof import('@/systems/wfrp/rules/creation')
+        >('@/systems/wfrp/rules/creation');
+
+        vi.mocked(planDraft).mockImplementation(real);
+        vi.mocked(parseProfile).mockReturnValue(
+            realProfile({
+                move: 4,
+                fate: 2,
+                careerTable: [{ max: 100, careerId: 'c1' }],
+            })
+        );
+        vi.spyOn(Math, 'random').mockReturnValue(0.5);
+    });
+
+    it('is complete and Ukrainian in a Ukrainian campaign', async () => {
+        expect(await inventory('uk', 'Учений')).toEqual([
+            ...rows(
+                'Одяг',
+                'Кинджал',
+                'Гаманець',
+                'Торба через плече',
+                'Набір для письма'
+            ),
+            { name: 'Аркуш пергаменту', quantity: 6 },
+            ...rows('Rope', 'Lens'),
+        ]);
+    });
+
+    it.each([
+        ['en', 'Academic'],
+        ['en', 'Academics'],
+        [null, 'Учений'],
+    ])('is English when the campaign says %s, class %s', async (locale, cls) => {
+        expect(await inventory(locale, cls)).toEqual([
+            ...rows(
+                'Clothing',
+                'Dagger',
+                'Pouch',
+                'Sling Bag',
+                'Writing Kit'
+            ),
+            { name: 'Parchment', quantity: 6 },
+            ...rows('Rope', 'Lens'),
+        ]);
+    });
+
+    it.each([null, 'Мандрівник'])(
+        'of the class %s is only what everyone has',
+        async (cls) => {
+            expect(await inventory('uk', cls)).toEqual(
+                rows('Одяг', 'Кинджал', 'Гаманець', 'Rope', 'Lens')
+            );
+        }
+    );
 });

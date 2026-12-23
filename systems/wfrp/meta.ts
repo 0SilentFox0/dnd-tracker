@@ -39,7 +39,7 @@ export const WFRP_META = {
         ],
     },
     i18n: {
-        server: ['wfrpErrors'],
+        server: ['wfrpErrors', 'wfrpTrappings'],
         merge: { wfrpRegistry: 'abilityRegistry' },
         packs: {
             abilityDisplay: ['wfrpRegistry'],

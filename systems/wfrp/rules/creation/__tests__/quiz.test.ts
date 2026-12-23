@@ -169,7 +169,7 @@ describe('wfrpFilled', () => {
             ok: true,
             characteristics: {} as never,
             experience: 0,
-            trappings: [],
+            kit: [],
             items: [],
         },
         story: true,

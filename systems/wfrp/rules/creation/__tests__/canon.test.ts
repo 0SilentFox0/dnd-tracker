@@ -69,12 +69,14 @@ describe('planDraft canon5e', () => {
         if (!r.ok) throw new Error(r.errors.join());
 
         expect(r.experience).toBe(0);
-        expect(r.trappings).toEqual([
-            'Clothing',
-            'Dagger',
-            'Pouch',
-            'Rope',
-            'Lantern',
+        expect(r.items).toEqual([
+            { name: 'Rope', quantity: 1 },
+            { name: 'Lantern', quantity: 1 },
+        ]);
+        expect(r.kit).toEqual([
+            { key: 'clothing', quantity: 1 },
+            { key: 'dagger', quantity: 1 },
+            { key: 'pouch', quantity: 1 },
         ]);
     });
 
@@ -241,7 +243,8 @@ describe('planDraft canon5e', () => {
         if (!r.ok) throw new Error(r.errors.join());
 
         expect(r.experience).toBe(100);
-        expect(r.trappings).toEqual([]);
+        expect(r.items).toEqual([]);
+        expect(r.kit).toEqual([]);
         expect(r.characteristics.skillAdvances).toEqual({});
     });
 

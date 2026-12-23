@@ -15,7 +15,9 @@ export { isUsableProfile, type SpeciesProfile, STAT_FLOOR } from './profile';
 export { CAREER_ROLLS, type CreationRolls, rollCreation } from './roll';
 export {
     beginningTrappings,
-    EVERYONE_TRAPPINGS,
+    CAREER_CLASSES,
+    type CareerClass,
     type StartingItem,
+    type StartingTrapping,
     startingWealth,
 } from './trappings';

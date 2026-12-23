@@ -8,6 +8,7 @@ import {
     BONUS_TRAPPINGS,
     CANON_FREE_POINT_MAX,
     CAREER_SKILL_PURCHASES,
+    type CareerClass,
     type CreationCtx,
     DISTRIBUTION_CAP,
     planDraft,
@@ -159,18 +160,18 @@ describe('canon: character creation', () => {
         39,
         'everyone begins with Clothing, a Dagger and a Pouch plus the class kit',
         () => {
-            const names = (cls: string) =>
-                beginningTrappings(cls, () => 0.5).map((i) => i.name);
+            const kit = (cls?: CareerClass) =>
+                beginningTrappings(cls, () => 0.5).map((i) => i.key);
 
-            expect(names('Warriors')).toEqual([
-                'Clothing',
-                'Dagger',
-                'Pouch',
-                'Hand Weapon',
+            expect(kit('warrior')).toEqual([
+                'clothing',
+                'dagger',
+                'pouch',
+                'handWeapon',
             ]);
-            expect(names('Rangers')).toContain('Backpack');
-            expect(names('Riverfolk')).toContain('Flask of Spirits');
-            expect(names('Nobody')).toEqual(['Clothing', 'Dagger', 'Pouch']);
+            expect(kit('ranger')).toContain('backpack');
+            expect(kit('riverfolk')).toContain('flaskOfSpirits');
+            expect(kit()).toEqual(['clothing', 'dagger', 'pouch']);
         }
     );
 
@@ -178,8 +179,8 @@ describe('canon: character creation', () => {
         39,
         'class kit dice: Academics get 1d10 sheets of Parchment',
         () => {
-            const parchment = beginningTrappings('Academics', () => 0.99).find(
-                (i) => i.name === 'Parchment'
+            const parchment = beginningTrappings('academic', () => 0.99).find(
+                (i) => i.key === 'parchment'
             );
 
             expect(parchment?.quantity).toBe(10);
@@ -226,7 +227,7 @@ describe('canon: character creation', () => {
                         tier1: {
                             c: {
                                 ...ctx.canon!.tier1.c,
-                                class: 'Warriors',
+                                classKey: 'warrior',
                                 status: 'Silver 2',
                                 trappings: ['Leather Jack'],
                             },
@@ -237,13 +238,13 @@ describe('canon: character creation', () => {
 
             if (!r.ok) throw new Error(r.errors.join());
 
-            expect(r.items.map((i) => i.name)).toEqual([
-                'Clothing',
-                'Dagger',
-                'Pouch',
-                'Hand Weapon',
-                'Leather Jack',
+            expect(r.kit.map((i) => i.key)).toEqual([
+                'clothing',
+                'dagger',
+                'pouch',
+                'handWeapon',
             ]);
+            expect(r.items).toEqual([{ name: 'Leather Jack', quantity: 1 }]);
             expect(r.wealth).toEqual({ coin: 'sp', amount: 30 });
         }
     );
