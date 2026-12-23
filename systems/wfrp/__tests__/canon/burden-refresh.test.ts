@@ -103,6 +103,36 @@ describe('burden refresh after consumables are spent (p299)', () => {
         expect(value(slot.characteristics, 'ag')).toBe(40);
     });
 
+    it('keeps the slot keys the base does not know', () => {
+        const p = hero(2);
+
+        const zzz = { rations: 2 };
+
+        const { key, data } = p.abilities.system;
+
+        const out = wfrpBurdenRefresh({
+            participants: [
+                {
+                    ...p,
+                    abilities: {
+                        ...p.abilities,
+                        system: { key, data: { ...(data as object), zzz } },
+                    },
+                },
+            ],
+            id: 'h',
+            round: 1,
+            rng: () => 0.5,
+            rules: {} as never,
+            applyDamage: undefined as never,
+        });
+
+        const slot = PARTICIPANT_SLOT.read(out.participants[0].abilities.system);
+
+        expect(slot?.stats.burden).toBeUndefined();
+        expect(slot).toMatchObject({ zzz });
+    });
+
     it('recomputes the walking speed with the new tier', () => {
         const out = wfrpBurdenRefresh({
             participants: [

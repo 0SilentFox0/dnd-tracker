@@ -189,6 +189,16 @@ describe('wfrp scene momentum in the attack phase', () => {
         expect(used(r)[0]).toBe(true);
     });
 
+    it('keeps the scene keys the base does not know when the momentum moves', () => {
+        const storm = { rounds: 2 };
+
+        const held = { ally: true, storm } as SceneMomentum;
+
+        const r = run(['t'], [80], byCall(HIT, HIT, MISS), held);
+
+        expect(r.sceneState?.data).toEqual({ enemy: true, storm });
+    });
+
     it('wfrp has no retaliation: the target does not answer a strike', () => {
         const r = run(['t'], [30], byCall(MISS, HIT, MISS));
 

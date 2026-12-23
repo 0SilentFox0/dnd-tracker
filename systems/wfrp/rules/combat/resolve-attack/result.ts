@@ -32,7 +32,7 @@ import {
     ACTION_SLOT,
     SCENE_SLOT,
 } from '@/systems/wfrp/rules/slots';
-import { withWfrpState } from '@/systems/wfrp/rules/state';
+import { wfrpSceneSlot, withWfrpState } from '@/systems/wfrp/rules/state';
 import { isAfraid } from '@/systems/wfrp/rules/traits/fear';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
@@ -127,7 +127,7 @@ export function toResult(
 
     return {
         isHit,
-        ...(side && { scene: SCENE_SLOT.write(side.next, ctx.sceneState) }),
+        ...(side && { scene: wfrpSceneSlot(side.next, ctx.sceneState) }),
         ...(own?.attackerUpdate && { attackerUpdate: own.attackerUpdate }),
         ...(own?.targetUpdate && { targetUpdate: own.targetUpdate }),
         defenseValue: details.defender?.target ?? 0,

@@ -44,6 +44,7 @@ export const wfrpBurdenRefresh: TurnHook<TurnStartCtx> = (ctx) => {
                 ...p.abilities,
                 system: PARTICIPANT_SLOT.write(
                     {
+                        ...slot,
                         characteristics,
                         stats: {
                             ...stats,
