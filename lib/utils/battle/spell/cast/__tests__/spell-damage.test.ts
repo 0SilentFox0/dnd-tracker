@@ -291,6 +291,23 @@ describe('spell damage at 0 HP', () => {
             expect(downed(3).combatStats.status).toBe(CombatStatus.DEAD);
         });
 
+        it.each([
+            ['a natural 20 from afar fails two death saves', 60, 20, true],
+            ['an ordinary hit from afar fails one', 60, 19, false],
+            ['a touch spell crits a hero who is down', 5, 19, true],
+        ])('%s', (_name, range, roll, crit) => {
+            const r = cast(
+                attackSpell({
+                    targeting: { ...area.definition.targeting, range },
+                }),
+                [downed(0)],
+                roll
+            );
+
+            expect(r.attacks?.[0].crit).toBe(crit);
+            expect(deathSavesOf(r.find('e'))?.failures).toBe(crit ? 2 : 1);
+        });
+
         it('damage reduced to nothing costs no death save', () => {
             const r = cast(area, [resisting(100, downed(1))], FAIL);
 

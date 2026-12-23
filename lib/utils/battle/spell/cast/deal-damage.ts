@@ -207,7 +207,8 @@ function commitSpellDamage(
         ReturnType<typeof applyResistance>,
         'finalDamage' | 'steps' | 'immunityApplied' | 'perTurnSpent'
     >,
-    soak: ReturnType<typeof soakSpellHit>
+    soak: ReturnType<typeof soakSpellHit>,
+    crit: boolean
 ): void {
     const { flow } = state;
 
@@ -223,7 +224,7 @@ function commitSpellDamage(
         flow,
         target,
         resisted.finalDamage,
-        undefined,
+        crit,
         undefined,
         effect.damageType ?? 'magic',
         casterIdOf(state)
@@ -249,7 +250,8 @@ export function dealSpellDamage(
     effect: Extract<Effect, { kind: 'dealDamage' }>,
     id: string,
     roll: number,
-    index: number
+    index: number,
+    crit = false
 ): void {
     const { flow, spell } = state;
 
@@ -314,7 +316,7 @@ export function dealSpellDamage(
               }
           );
 
-    commitSpellDamage(state, effect, victim, resisted, soak);
+    commitSpellDamage(state, effect, victim, resisted, soak, crit);
 }
 
 const DICE_COUNT = /^(\d+)d(\d+)$/;

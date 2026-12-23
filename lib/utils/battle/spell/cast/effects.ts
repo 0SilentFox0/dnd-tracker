@@ -291,6 +291,13 @@ export function applyWithOutcome(
     );
 
     if (effect.kind === 'dealDamage')
-        dealSpellDamage(state, effect, id, roll, index);
+        dealSpellDamage(
+            state,
+            effect,
+            id,
+            roll,
+            index,
+            !!outcome.attack?.crit
+        );
     else runEffect(state, effect, effectIndex, [id], roll);
 }
