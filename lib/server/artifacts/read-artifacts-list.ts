@@ -1,10 +1,9 @@
 import 'server-only';
 import { prisma } from '@/lib/db';
 import { embedRows } from '@/lib/server/content/embeds';
-import { artifactAbilities } from '@/lib/utils/abilities/read';
-import { sheetStatBonuses } from '@/lib/utils/abilities/sheet-bonuses';
 import { abilitySummary } from '@/lib/utils/abilities/summary';
 import { itemStatsFromRow } from '@/lib/utils/items/item-row';
+import type { ArtifactListItem } from '@/types/artifacts';
 
 function itemKindBadge(row: { modifiers?: unknown }) {
     const stats = itemStatsFromRow(row);
@@ -14,20 +13,31 @@ function itemKindBadge(row: { modifiers?: unknown }) {
     return stats?.unique === false ? { itemKind: 'gear' as const } : {};
 }
 
-export async function readArtifactsList(campaignId: string) {
+/** `abilities` and `modifiers` are read for the summary and the badge only; the whole record is `GET …/artifacts/[id]`. */
+export async function readArtifactsList(
+    campaignId: string
+): Promise<ArtifactListItem[]> {
     const rows = await prisma.artifact.findMany({
         where: { campaignId },
+        select: {
+            id: true,
+            name: true,
+            slot: true,
+            icon: true,
+            setId: true,
+            rarity: true,
+            description: true,
+            abilities: true,
+            modifiers: true,
+        },
         orderBy: { createdAt: 'desc' },
     });
 
     const embedded = await embedRows('artifacts', campaignId, rows, true);
 
-    return embedded.map(({ abilities, ...row }) => ({
+    return embedded.map(({ abilities, modifiers, ...row }) => ({
         ...row,
-        ...itemKindBadge(row),
-        sheetBonuses: sheetStatBonuses(
-            artifactAbilities({ ...row, abilities })
-        ),
-        abilitySummary: abilitySummary('artifact', { ...row, abilities }),
+        ...itemKindBadge({ modifiers }),
+        abilitySummary: abilitySummary('artifact', { id: row.id, abilities }),
     }));
 }

@@ -15,8 +15,6 @@ export interface ArtifactListItem {
     abilitySummary?: AbilityFlowSummary[];
     artifactSet?: { id: string; name: string } | null;
     itemKind?: 'property' | 'gear';
-    systemStats?: unknown | null;
-    [key: string]: unknown;
 }
 
 export interface ArtifactCardData {
