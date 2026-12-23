@@ -1,7 +1,8 @@
 #!/usr/bin/env tsx
 import { writeFile } from 'node:fs/promises';
 
-import { assertSeedTarget } from '@/scripts/seed/seed-library-lib';
+import '@/lib/utils/rules/systems/registry';
+import { assertSeedTarget } from '@/scripts/shared/seed-target';
 
 async function main() {
     const args = process.argv.slice(2);

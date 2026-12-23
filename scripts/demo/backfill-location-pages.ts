@@ -1,6 +1,7 @@
 #!/usr/bin/env tsx
-import { assertSeedTarget } from '../seed/seed-library-lib';
+import { assertSeedTarget } from '../shared/seed-target';
 
+import '@/lib/utils/rules/systems/registry';
 import { scopedId } from '@/data/example-demo-content';
 import {
     DEMO_LOCATION_KEYS,

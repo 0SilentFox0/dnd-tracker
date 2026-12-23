@@ -1,5 +1,5 @@
 #!/usr/bin/env tsx
-import { assertSeedTarget } from './seed-library-lib';
+import { assertSeedTarget } from '../shared/seed-target';
 
 import '@/lib/server/systems/registry';
 import '@/lib/utils/rules/systems/registry';

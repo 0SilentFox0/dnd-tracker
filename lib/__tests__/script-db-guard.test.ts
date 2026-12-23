@@ -207,7 +207,7 @@ describe('detector', () => {
         ).toMatchObject({ ownClient: true, writes: ['PrismaClient'] });
     });
 
-    const IMPORT_GUARD = `import { ${GUARD} } from '@/scripts/seed/seed-library-lib';\n`;
+    const IMPORT_GUARD = `import { ${GUARD} } from '@/scripts/shared/seed-target';\n`;
 
     const guard = `${GUARD}(url, false);\n`;
 
@@ -449,12 +449,12 @@ describe('detector', () => {
         it('knows the guard by import() and under another name', () => {
             expect(
                 caught(
-                    `async function main() { const [{ ${GUARD} }, { prisma }] = await Promise.all([import('./seed/seed-library-lib'), import('@/lib/db')]); ${guard} await prisma.unit.deleteMany(); }\nmain();`
+                    `async function main() { const [{ ${GUARD} }, { prisma }] = await Promise.all([import('./shared/seed-target'), import('@/lib/db')]); ${guard} await prisma.unit.deleteMany(); }\nmain();`
                 )
             ).toBe(false);
             expect(
                 caught(
-                    `${DB}import { ${GUARD} as guard } from './seed/seed-library-lib';\nguard(url, false);\nprisma.unit.deleteMany();`
+                    `${DB}import { ${GUARD} as guard } from './shared/seed-target';\nguard(url, false);\nprisma.unit.deleteMany();`
                 )
             ).toBe(false);
         });

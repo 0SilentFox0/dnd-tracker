@@ -15,7 +15,7 @@ export const GUARD = 'assertSeedTarget';
 
 /** Guards by `module#name`, with the number of arguments each needs */
 const GUARDS = new Map([
-    [`scripts/seed/seed-library-lib#${GUARD}`, 2],
+    [`scripts/shared/seed-target#${GUARD}`, 2],
     ['scripts/shared/local-target#assertLocalTarget', 1],
 ]);
 

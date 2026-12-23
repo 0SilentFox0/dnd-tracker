@@ -1,5 +1,6 @@
 #!/usr/bin/env tsx
-import { assertSeedTarget, findByName, parseArgs } from './seed-library-lib';
+import { assertSeedTarget } from '../shared/seed-target';
+import { findByName, parseArgs } from './seed-library-lib';
 
 import '@/lib/utils/rules/systems/registry';
 import { LIBRARY_SOURCE } from '@/data/library/build';

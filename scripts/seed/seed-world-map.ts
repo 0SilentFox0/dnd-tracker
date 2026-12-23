@@ -1,7 +1,7 @@
 #!/usr/bin/env tsx
 import sharp from 'sharp';
 
-import { assertSeedTarget } from './seed-library-lib';
+import { assertSeedTarget } from '../shared/seed-target';
 import {
     ASHAN_CITIES,
     ASHAN_IMAGE_URL,

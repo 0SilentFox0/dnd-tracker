@@ -9,6 +9,7 @@ import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import '@/lib/utils/rules/systems/registry';
 import { WORLD_MAPS_BUCKET } from '@/lib/constants/world';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { assertLocalTarget } from '@/scripts/shared/local-target';

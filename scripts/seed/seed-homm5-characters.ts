@@ -6,7 +6,7 @@ import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { assertSeedTarget } from './seed-library-lib';
+import { assertSeedTarget } from '../shared/seed-target';
 
 import '@/lib/utils/rules/systems/registry';
 import {

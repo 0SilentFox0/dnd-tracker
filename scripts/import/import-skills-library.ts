@@ -10,8 +10,8 @@ import type {
 
 import '@/lib/utils/rules/systems/registry';
 import { prisma } from '@/lib/db';
-import { assertSeedTarget } from '@/scripts/seed/seed-library-lib';
 import { DEFAULT_CAMPAIGN_ID } from '@/scripts/shared/default-campaign';
+import { assertSeedTarget } from '@/scripts/shared/seed-target';
 
 export {
     loadSkillsFromDoc,

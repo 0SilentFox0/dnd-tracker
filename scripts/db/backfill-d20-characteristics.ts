@@ -30,7 +30,7 @@ import {
     writeSnapshotAtomically,
 } from '@/scripts/db/lib/backfill-d20-characteristics-snapshot';
 import type { RawDb } from '@/scripts/db/lib/raw-db';
-import { assertSeedTarget } from '@/scripts/seed/seed-library-lib';
+import { assertSeedTarget } from '@/scripts/shared/seed-target';
 
 async function load(db: RawDb) {
     const { loadCampaignFacts, loadStatRows } = await import(

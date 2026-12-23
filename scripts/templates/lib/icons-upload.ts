@@ -7,7 +7,7 @@ import { toWebp } from '../../assets/tokens-5e/convert';
 import {
     assertSeedTarget,
     assertStorageTarget,
-} from '../../seed/seed-library-lib';
+} from '../../shared/seed-target';
 import { readIcons, writeIcons } from './icons-file';
 import { type Pack, readPack, TEMPLATES_DIR } from './pack';
 import { makeTemplateStore } from './store';

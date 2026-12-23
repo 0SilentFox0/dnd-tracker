@@ -2,7 +2,7 @@
 // pnpm constructor:backfill <campaignId|--all> [--dry-run] [--allow-remote]
 import type { Prisma } from '@prisma/client';
 
-import { assertSeedTarget } from '../seed/seed-library-lib';
+import { assertSeedTarget } from '../shared/seed-target';
 import { type CampaignRows, type Change, planBackfill } from './backfill/plan';
 
 import '@/lib/utils/rules/systems/registry';

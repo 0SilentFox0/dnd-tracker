@@ -3,8 +3,9 @@ import '@/lib/utils/rules/systems/registry';
 import { buildLibrary } from '@/data/library/build';
 import { prisma } from '@/lib/db';
 import { withStoredColumns } from '@/lib/utils/rules/systems/column-view';
-import { assertSeedTarget, parseArgs } from '@/scripts/seed/seed-library-lib';
+import { parseArgs } from '@/scripts/seed/seed-library-lib';
 import { d20RowData } from '@/scripts/shared/d20-row-data';
+import { assertSeedTarget } from '@/scripts/shared/seed-target';
 
 async function main() {
     const { campaignId, dryRun, allowRemote } = parseArgs(

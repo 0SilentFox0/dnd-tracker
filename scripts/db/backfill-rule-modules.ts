@@ -17,7 +17,7 @@ import {
     snapshotKey,
 } from '@/scripts/db/lib/backfill-rule-modules-snapshot';
 import type { RawDb } from '@/scripts/db/lib/raw-db';
-import { assertSeedTarget } from '@/scripts/seed/seed-library-lib';
+import { assertSeedTarget } from '@/scripts/shared/seed-target';
 
 type Db = RawDb;
 

@@ -30,7 +30,7 @@ import {
     restorePlan,
     type TerrainArtRow,
 } from '@/scripts/maps/lib/terrain-backup-plan';
-import { assertSeedTarget } from '@/scripts/seed/seed-library-lib';
+import { assertSeedTarget } from '@/scripts/shared/seed-target';
 
 const BACKUP_ROOT = join(homedir(), 'Work/terrain-src/backup');
 

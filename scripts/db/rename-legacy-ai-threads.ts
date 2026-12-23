@@ -2,7 +2,7 @@
 import '@/lib/utils/rules/systems/registry';
 import { LEGACY_THREAD_TITLE } from '@/lib/constants/ai';
 import { prisma } from '@/lib/db';
-import { assertSeedTarget } from '@/scripts/seed/seed-library-lib';
+import { assertSeedTarget } from '@/scripts/shared/seed-target';
 
 async function main() {
     const args = process.argv.slice(2);

@@ -8,8 +8,8 @@ import { loadRules } from '@/lib/server/campaigns/rules';
 import { parseTable } from '@/lib/utils/content/import/table';
 import { importUnitsIntoCampaign } from '@/lib/utils/units/import-units';
 import { convertCSVRowToUnit } from '@/lib/utils/units/unit-parsing';
-import { assertSeedTarget } from '@/scripts/seed/seed-library-lib';
 import { DEFAULT_CAMPAIGN_ID } from '@/scripts/shared/default-campaign';
+import { assertSeedTarget } from '@/scripts/shared/seed-target';
 import type { CSVUnitRow } from '@/types/import';
 
 async function main() {

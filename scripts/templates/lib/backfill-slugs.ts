@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
-import { assertSeedTarget } from '../../seed/seed-library-lib';
+import { assertSeedTarget } from '../../shared/seed-target';
 import { delegateFor, labelSelect, rowLabel } from './kind-delegate';
 import { readManifest, TEMPLATES_DIR } from './pack';
 import { makeTemplateStore } from './store';

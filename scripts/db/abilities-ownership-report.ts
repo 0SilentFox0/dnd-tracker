@@ -13,7 +13,7 @@ import {
 } from '@/lib/utils/abilities/ownership-report';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { composition } from '@/lib/utils/rules/systems/catalog';
-import { assertSeedTarget } from '@/scripts/seed/seed-library-lib';
+import { assertSeedTarget } from '@/scripts/shared/seed-target';
 
 const flags = new Set(process.argv.slice(2));
 

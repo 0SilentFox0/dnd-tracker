@@ -23,7 +23,7 @@ async function backfillKeys(args: string[]) {
         { CampaignKind, CampaignVisibility },
         { planKeyBackfill },
     ] = await Promise.all([
-        import('../seed/seed-library-lib'),
+        import('../shared/seed-target'),
         import('@/lib/db'),
         import('@/lib/constants/campaigns'),
         import('./lib/store'),

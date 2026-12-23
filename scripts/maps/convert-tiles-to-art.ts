@@ -23,7 +23,7 @@ import {
     type ObjectsReport,
 } from '@/scripts/maps/lib/convert-map';
 import { countFloorCells } from '@/scripts/maps/lib/tiles-to-scene';
-import { assertSeedTarget } from '@/scripts/seed/seed-library-lib';
+import { assertSeedTarget } from '@/scripts/shared/seed-target';
 
 const objectsLine = (o: ObjectsReport) =>
     `objects ${o.total} → stamps ${o.stamps.length} · unknown ${o.unknown} · outside ${o.outside} · new blocked ${o.newBlocked}`;

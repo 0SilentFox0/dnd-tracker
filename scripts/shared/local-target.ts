@@ -1,7 +1,4 @@
-import {
-    assertSeedTarget,
-    databaseHost,
-} from '@/scripts/seed/seed-library-lib';
+import { assertSeedTarget, databaseHost } from '@/scripts/shared/seed-target';
 
 /** `assertSeedTarget` for a script without `--allow-remote`: a remote host is refused without advising that flag */
 export function assertLocalTarget(url: string | undefined): string {

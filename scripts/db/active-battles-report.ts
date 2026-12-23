@@ -16,7 +16,7 @@ import {
     parseReportArgs,
     summarizeReports,
 } from '@/scripts/db/lib/battle-state-plan';
-import { assertSeedTarget } from '@/scripts/seed/seed-library-lib';
+import { assertSeedTarget } from '@/scripts/shared/seed-target';
 
 async function main() {
     const args = parseReportArgs(process.argv.slice(2));

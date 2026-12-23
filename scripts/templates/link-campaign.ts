@@ -4,7 +4,7 @@
 //   rollback is only safe before any sync ran after linking (it restores the saved baseline)
 import { readFileSync } from 'node:fs';
 
-import { assertSeedTarget } from '../seed/seed-library-lib';
+import { assertSeedTarget } from '../shared/seed-target';
 import {
     applyLink,
     blockers,

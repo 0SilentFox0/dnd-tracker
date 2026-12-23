@@ -13,7 +13,7 @@ import {
     buildReport,
     summarizeReports,
 } from '@/scripts/db/lib/battle-state-plan';
-import { assertSeedTarget } from '@/scripts/seed/seed-library-lib';
+import { assertSeedTarget } from '@/scripts/shared/seed-target';
 
 const flags = new Set(process.argv.slice(2));
 

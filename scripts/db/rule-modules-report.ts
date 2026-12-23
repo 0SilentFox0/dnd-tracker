@@ -1,6 +1,6 @@
 #!/usr/bin/env tsx
 import '@/lib/utils/rules/systems/registry';
-import { assertSeedTarget } from '@/scripts/seed/seed-library-lib';
+import { assertSeedTarget } from '@/scripts/shared/seed-target';
 
 const flags = new Set(process.argv.slice(2));
 

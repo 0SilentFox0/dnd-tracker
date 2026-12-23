@@ -8,7 +8,7 @@ import * as path from 'path';
 import {
     assertSeedTarget,
     assertStorageTarget,
-} from '../../seed/seed-library-lib';
+} from '../../shared/seed-target';
 import { readSrdData } from '../../srd/lib/data-files';
 import { readIcons, writeIcons } from '../../templates/lib/icons-file';
 import { toWebp } from './convert';

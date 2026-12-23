@@ -32,7 +32,7 @@ import {
     snapshotFileName,
     summarize,
 } from '@/scripts/archive/db/lib/end-battles-plan';
-import { assertSeedTarget } from '@/scripts/seed/seed-library-lib';
+import { assertSeedTarget } from '@/scripts/shared/seed-target';
 
 async function loadActive(): Promise<ActiveSceneRow[]> {
     const rows = await prisma.battleScene.findMany({

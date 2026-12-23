@@ -15,7 +15,7 @@ import { isRecord } from '@/lib/utils/common/is-record';
 import { PRESETS } from '@/lib/utils/rules/systems/catalog';
 import { EXT_TX_OPTIONS } from '@/scripts/db/lib/backfill-ext-db';
 import type { RawDb } from '@/scripts/db/lib/raw-db';
-import { assertSeedTarget } from '@/scripts/seed/seed-library-lib';
+import { assertSeedTarget } from '@/scripts/shared/seed-target';
 
 const WFRP_BASE = 'wfrp';
 

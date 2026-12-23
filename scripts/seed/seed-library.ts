@@ -1,9 +1,9 @@
 #!/usr/bin/env tsx
 import type { Prisma } from '@prisma/client';
 
+import { assertSeedTarget } from '../shared/seed-target';
 import {
     artifactRows,
-    assertSeedTarget,
     emptyTally,
     findByNames,
     formatSummary,

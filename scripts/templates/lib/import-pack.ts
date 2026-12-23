@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from 'node:util';
 
-import { assertSeedTarget } from '../../seed/seed-library-lib';
+import { assertSeedTarget } from '../../shared/seed-target';
 import { PACK_HOOKS, type PackHooks, type PrepareCtx } from '../systems';
 import { catalogOfPack } from './i18n-convert';
 import { readTranslations } from './i18n-store';

@@ -4,7 +4,7 @@ import { prisma } from '@/lib/db';
 import { scenarioContentSchema } from '@/lib/schemas/scenario';
 import { buildSearchText } from '@/lib/utils/scenario/search-text';
 import { emptyContent } from '@/lib/utils/scenario/structure';
-import { assertSeedTarget } from '@/scripts/seed/seed-library-lib';
+import { assertSeedTarget } from '@/scripts/shared/seed-target';
 
 const BATCH = 50;
 

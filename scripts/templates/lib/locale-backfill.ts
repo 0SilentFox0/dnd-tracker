@@ -1,4 +1,4 @@
-import { assertSeedTarget } from '../../seed/seed-library-lib';
+import { assertSeedTarget } from '../../shared/seed-target';
 import { readManifest, TEMPLATES_DIR } from './pack';
 import { makeTemplateStore } from './store';
 

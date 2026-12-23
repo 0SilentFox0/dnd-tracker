@@ -7,7 +7,7 @@ import { prisma } from '@/lib/db';
 import { scenarioContentSchema } from '@/lib/schemas/scenario';
 import { contentWrite } from '@/lib/server/scenario/content-write';
 import { pruneVersions, snapshotIfDue } from '@/lib/server/scenario/versions';
-import { assertSeedTarget } from '@/scripts/seed/seed-library-lib';
+import { assertSeedTarget } from '@/scripts/shared/seed-target';
 import type { ScenarioPageKind, ScenarioPageStatus } from '@/types/scenario';
 
 type Entry = {
