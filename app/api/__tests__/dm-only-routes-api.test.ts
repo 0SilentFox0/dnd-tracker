@@ -51,6 +51,7 @@ import * as scenarioPage from '@/app/api/campaigns/[id]/scenario/[pageId]/route'
 import * as scenarioSection from '@/app/api/campaigns/[id]/scenario/[pageId]/sections/[sectionId]/route';
 import * as scenarioVersions from '@/app/api/campaigns/[id]/scenario/[pageId]/versions/route';
 import * as scenarioMentions from '@/app/api/campaigns/[id]/scenario/mentions/route';
+import * as scenarioReorder from '@/app/api/campaigns/[id]/scenario/reorder/route';
 import * as scenario from '@/app/api/campaigns/[id]/scenario/route';
 import * as scenarioSearch from '@/app/api/campaigns/[id]/scenario/search/route';
 import * as spellOne from '@/app/api/campaigns/[id]/spells/[spellId]/route';
@@ -135,6 +136,7 @@ const cases: Array<[string, Handler]> = [
     ['PATCH scenario/:pageId/sections/:sectionId', scenarioSection.PATCH],
     ['GET scenario/search', scenarioSearch.GET],
     ['GET scenario/mentions', scenarioMentions.GET],
+    ['PUT scenario/reorder', scenarioReorder.PUT],
 ];
 
 const asRole = (role: string | null) => {

@@ -12,6 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LocationPagePanel } from '../LocationPagePanel';
 
 import { getLocationPage } from '@/lib/api/world';
+import { ConfirmContext } from '@/lib/hooks/common/confirm-context';
 import type { WorldMarker } from '@/types/world';
 import type {
     LocationCollected,
@@ -27,7 +28,10 @@ vi.mock('@/lib/api/world', () => ({
 vi.mock('@/components/rich-page/RichPageEditor', () => ({
     RichPageEditor: () => <div data-testid="editor" />,
 }));
-vi.mock('next/navigation', () => ({ usePathname: () => '/campaigns/c1/world' }));
+vi.mock('next/navigation', () => ({
+    usePathname: () => '/campaigns/c1/world',
+    useRouter: () => ({ push: vi.fn() }),
+}));
 vi.mock('@/components/ui/select-field', () =>
     import('@/components/ui/__tests__/select-field-mock')
 );
@@ -74,12 +78,14 @@ const marker = { id: 'k1', name: 'Town', icon: 'city' } as WorldMarker;
 const open = () =>
     render(
         <QueryClientProvider client={new QueryClient()}>
-            <LocationPagePanel
-                campaignId="c1"
-                marker={marker}
-                open
-                onOpenChange={vi.fn()}
-            />
+            <ConfirmContext.Provider value={async () => false}>
+                <LocationPagePanel
+                    campaignId="c1"
+                    marker={marker}
+                    open
+                    onOpenChange={vi.fn()}
+                />
+            </ConfirmContext.Provider>
         </QueryClientProvider>
     );
 

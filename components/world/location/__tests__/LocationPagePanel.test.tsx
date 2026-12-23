@@ -14,9 +14,11 @@ import { LocationPagePanel } from '../LocationPagePanel';
 
 import { PlayerMarkerBubble } from '@/components/world/play/PlayerMarkerBubble';
 import { getLocationPage } from '@/lib/api/world';
+import { ConfirmContext } from '@/lib/hooks/common/confirm-context';
 import type { WorldMarker } from '@/types/world';
 import type { LocationPageResponse } from '@/types/world-location';
 
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@/lib/api/world', () => ({
     getLocationPage: vi.fn(),
     saveLocationPage: vi.fn(),
@@ -56,7 +58,11 @@ const response = (canEdit: boolean, lore = doc('Founded by dwarves')) =>
 const marker = { id: 'k1', name: 'Town', icon: 'city' } as WorldMarker;
 
 const wrap = (ui: ReactNode) => (
-    <QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>
+    <QueryClientProvider client={new QueryClient()}>
+        <ConfirmContext.Provider value={async () => false}>
+            {ui}
+        </ConfirmContext.Provider>
+    </QueryClientProvider>
 );
 
 beforeEach(() => {
