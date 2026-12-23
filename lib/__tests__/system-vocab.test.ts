@@ -4,13 +4,25 @@ import {
     countVocab,
     readVocabExempt,
     scanVocab,
-    vocabTokens,
+    staleHomonyms,
+    vocabTokensOf,
 } from '@/scripts/shared/system-ratchet';
 
-describe('system vocab ratchet', () => {
-    const exempt = readVocabExempt();
+const flat = (byModule: Record<string, Record<string, number>>) =>
+    Object.fromEntries(
+        Object.entries(byModule).flatMap(([module, files]) =>
+            Object.entries(files).map(([file, n]) => [`${module}: ${file}`, n])
+        )
+    );
 
-    const found = scanVocab();
+describe('system vocab ratchet', () => {
+    const recorded = readVocabExempt();
+
+    const scanned = scanVocab();
+
+    const exempt = flat(recorded);
+
+    const found = flat(scanned);
 
     it('counts match the recorded numbers exactly', () => {
         const problems = [
@@ -31,8 +43,22 @@ describe('system vocab ratchet', () => {
         expect(problems).toEqual([]);
     });
 
-    it('reads tokens from the registered systems', () =>
-        expect(vocabTokens()).toContain('fortune'));
+    it('reads the tokens of each registered system', () => {
+        expect(vocabTokensOf().wfrp).toContain('fortune');
+        expect(vocabTokensOf().d20).toContain('spell slot');
+    });
+
+    it('counts each system on its own', () => {
+        expect(Object.keys(scanned).sort()).toEqual(
+            Object.keys(vocabTokensOf()).sort()
+        );
+        expect(Object.keys(recorded).sort()).toEqual(
+            Object.keys(scanned).sort()
+        );
+    });
+
+    it('every homonym file still has its word (drop the entry)', () =>
+        expect(staleHomonyms()).toEqual([]));
 
     describe('countVocab', () => {
         const tokens = ['fortune', 'fate', 'career', 'channel'];
@@ -54,5 +80,41 @@ describe('system vocab ratchet', () => {
 
         it('counts string literals', () =>
             expect(countVocab("const k = 'channel'", tokens)).toBe(1));
+    });
+
+    describe('countVocab, words of several parts', () => {
+        it.each([
+            'const spellSlot = 1',
+            'const spell_slot = 1',
+            "const k = 'spell-slot'",
+            "const k = 'spell slot'",
+            'const SPELL_SLOT = 1',
+            'type X = SpellSlots',
+            'const spellslots = 1',
+            'const restoreSpellSlotsNow = 1',
+        ])('finds the phrase in %s', (src) =>
+            expect(countVocab(src, ['spell slot'])).toBe(1)
+        );
+
+        it.each([
+            'const spell = slot',
+            'const spellSlotted = 1',
+            'const misspellSlot = 1',
+            'slotSpell(1)',
+        ])('does not find it in %s', (src) =>
+            expect(countVocab(src, ['spell slot'])).toBe(0)
+        );
+    });
+
+    describe('countVocab, irregular plurals', () => {
+        it.each([
+            ['subclass', 'const subclasses = [], subclass = 1', 2],
+            ['proficiency', 'skillProficiencies + proficiency', 2],
+            ['challenge rating', 'const CHALLENGE_RATINGS = 1', 1],
+            ['subclass', 'const subclassy = 1', 0],
+            ['proficiency', 'const proficient = 1', 0],
+        ])('%s in %s', (token, src, n) =>
+            expect(countVocab(src, [token])).toBe(n)
+        );
     });
 });

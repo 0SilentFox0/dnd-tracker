@@ -6,6 +6,16 @@ export const D20_META = {
     previewSandbox: true,
     keys: ['d20'],
     tokens: ['dnd5e'],
+    vocabTokens: [
+        'subclass',
+        'multiclass',
+        'spell slot',
+        'proficiency',
+        'concentration',
+        'legendary',
+        'exhaustion',
+        'challenge rating',
+    ],
     distance: { unit: 'ft', perCell: 5 },
     i18n: {
         packs: { battle: ['battleD20'] },

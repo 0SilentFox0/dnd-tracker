@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { enforceNoGrowth } from './ratchet-growth';
+import { type Counts, growthOf, growthVerdict } from './ratchet-growth';
 import { countCoreImports } from './system-core-imports';
 import { readSource, ROOT } from './system-ratchet-files';
 import { scanImporters } from './system-ratchet-imports';
@@ -12,7 +12,7 @@ import {
     scanSchemaColumns,
     type SurfaceExempt,
 } from './system-ratchet-surface';
-import { scanVocab } from './system-ratchet-vocab';
+import { type CountsByModule, scanVocab } from './system-ratchet-vocab';
 
 export * from './system-ratchet-files';
 export * from './system-ratchet-imports';
@@ -30,12 +30,14 @@ export const VOCAB_FILE = 'ratchets/system-vocab-exempt.json';
 
 export const CORE_IMPORTS_FILE = 'ratchets/system-core-imports-exempt.json';
 
+const SUMMARY_TOP = 25;
+
 export interface ImportEntry {
     file: string;
     reason: string;
 }
 
-export const readVocabExempt = (): Record<string, number> =>
+export const readVocabExempt = (): CountsByModule =>
     JSON.parse(readSource(VOCAB_FILE));
 
 export const readSurfaceExempt = (): SurfaceExempt =>
@@ -50,119 +52,143 @@ export const readLiteralsExempt = (): Record<string, number> =>
 export const readCoreImportsExempt = (): Record<string, number> =>
     JSON.parse(readSource(CORE_IMPORTS_FILE));
 
-const sortedObject = (o: Record<string, number>) =>
+const sortedObject = (o: Counts): Counts =>
     Object.fromEntries(
         Object.entries(o).sort(([a], [b]) => a.localeCompare(b))
     );
 
-const flatSnapshots = (
-    imports: string[],
-    surface: SurfaceExempt,
-    literals: Record<string, number>,
-    vocab: Record<string, number> = {},
-    coreImports: Record<string, number> = {}
-): Record<string, number> => ({
-    ...Object.fromEntries(imports.map((f) => [`imports:${f}`, 1])),
-    ...Object.fromEntries(
-        Object.entries(surface.code).map(([f, n]) => [`surface.code:${f}`, n])
-    ),
-    ...Object.fromEntries(
-        surface.schema.map((s) => [`surface.schema:${s}`, 1])
-    ),
-    ...Object.fromEntries(
-        surface.messages.map((s) => [`surface.messages:${s}`, 1])
-    ),
-    ...Object.fromEntries(
-        Object.entries(literals).map(([f, n]) => [`literals:${f}`, n])
-    ),
-    ...Object.fromEntries(
-        Object.entries(vocab).map(([f, n]) => [`vocab:${f}`, n])
-    ),
-    ...Object.fromEntries(
-        Object.entries(coreImports).map(([f, n]) => [`core-imports:${f}`, n])
-    ),
+const sortedGroups = (groups: CountsByModule): CountsByModule =>
+    Object.fromEntries(
+        Object.entries(groups).map(([k, counts]) => [k, sortedObject(counts)])
+    );
+
+const ones = (keys: readonly string[]): Counts =>
+    Object.fromEntries(keys.map((k) => [k, 1]));
+
+interface Snapshot {
+    imports: ImportEntry[];
+    surface: SurfaceExempt;
+    literals: Counts;
+    vocab: CountsByModule;
+    coreImports: Counts;
+}
+
+/** Each inner entry may only shrink on its own: fewer wfrp words do not pay for new d20 words */
+const sectionsOf = (s: Snapshot): Record<string, CountsByModule> => ({
+    [IMPORTS_FILE]: { imports: ones(s.imports.map((e) => e.file)) },
+    [SURFACE_FILE]: {
+        code: s.surface.code,
+        schema: ones(s.surface.schema),
+        messages: ones(s.surface.messages),
+    },
+    [LITERALS_FILE]: { literals: s.literals },
+    [VOCAB_FILE]: s.vocab,
+    [CORE_IMPORTS_FILE]: { coreImports: s.coreImports },
 });
 
-const existingSnapshots = (): Record<string, number> => {
-    const exists = (f: string) => fs.existsSync(path.join(ROOT, f));
+const recordedSnapshot = (): Snapshot => ({
+    imports: readImportsExempt(),
+    surface: readSurfaceExempt(),
+    literals: readLiteralsExempt(),
+    vocab: readVocabExempt(),
+    coreImports: readCoreImportsExempt(),
+});
 
-    return flatSnapshots(
-        exists(IMPORTS_FILE) ? readImportsExempt().map((e) => e.file) : [],
-        exists(SURFACE_FILE)
-            ? readSurfaceExempt()
-            : { code: {}, schema: [], messages: [] },
-        exists(LITERALS_FILE) ? readLiteralsExempt() : {},
-        exists(VOCAB_FILE) ? readVocabExempt() : {},
-        exists(CORE_IMPORTS_FILE) ? readCoreImportsExempt() : {}
-    );
+const scannedSnapshot = (): Snapshot => {
+    const known = new Map(readImportsExempt().map((e) => [e.file, e.reason]));
+
+    return {
+        imports: scanImporters().map((file) => ({
+            file,
+            reason: known.get(file) ?? 'e1:unassigned',
+        })),
+        surface: {
+            code: sortedObject(scanModuleSurface()),
+            schema: scanSchemaColumns(),
+            messages: scanCoreMessageKeys(),
+        },
+        literals: sortedObject(scanLiterals()),
+        vocab: sortedGroups(scanVocab()),
+        coreImports: sortedObject(countCoreImports()),
+    };
 };
 
 export const writeSnapshots = (argv: string[] = process.argv): void => {
-    const known = fs.existsSync(path.join(ROOT, IMPORTS_FILE))
-        ? new Map(readImportsExempt().map((e) => [e.file, e.reason]))
-        : new Map<string, string>();
+    const next = scannedSnapshot();
 
-    const imports = scanImporters().map((file) => ({
-        file,
-        reason: known.get(file) ?? 'e1:unassigned',
-    }));
+    const sections = sectionsOf(next);
 
-    const surface: SurfaceExempt = {
-        code: sortedObject(scanModuleSurface()),
-        schema: scanSchemaColumns(),
-        messages: scanCoreMessageKeys(),
-    };
+    const recorded = sectionsOf(recordedSnapshot());
 
-    const literals = sortedObject(scanLiterals());
-
-    const vocab = sortedObject(scanVocab());
-
-    const coreImports = sortedObject(countCoreImports());
-
-    enforceNoGrowth(
-        'ratchets/system-*.json',
-        flatSnapshots(
-            imports.map((e) => e.file),
-            surface,
-            literals,
-            vocab,
-            coreImports
-        ),
-        existingSnapshots(),
-        argv
+    const verdicts = Object.entries(sections).map(([file, groups]) =>
+        growthVerdict(
+            file,
+            Object.entries(groups).flatMap(([group, counts]) =>
+                growthOf(counts, recorded[file][group] ?? {}).map(
+                    (line) => `${group} ${line}`
+                )
+            ),
+            argv
+        )
     );
 
-    fs.writeFileSync(
-        path.join(ROOT, IMPORTS_FILE),
-        `${JSON.stringify(imports, null, 2)}\n`
-    );
+    for (const v of verdicts)
+        if (v.message) (v.ok ? console.info : console.error)(v.message);
 
-    fs.writeFileSync(
-        path.join(ROOT, SURFACE_FILE),
-        `${JSON.stringify(surface, null, 2)}\n`
-    );
-    fs.writeFileSync(
-        path.join(ROOT, LITERALS_FILE),
-        `${JSON.stringify(literals, null, 2)}\n`
-    );
-    fs.writeFileSync(
-        path.join(ROOT, VOCAB_FILE),
-        `${JSON.stringify(vocab, null, 2)}\n`
-    );
-    fs.writeFileSync(
-        path.join(ROOT, CORE_IMPORTS_FILE),
-        `${JSON.stringify(coreImports, null, 2)}\n`
-    );
+    if (verdicts.some((v) => !v.ok)) process.exit(1);
+
+    const write = (file: string, value: unknown) =>
+        fs.writeFileSync(
+            path.join(ROOT, file),
+            `${JSON.stringify(value, null, 2)}\n`
+        );
+
+    write(IMPORTS_FILE, next.imports);
+    write(SURFACE_FILE, next.surface);
+    write(LITERALS_FILE, next.literals);
+    write(VOCAB_FILE, next.vocab);
+    write(CORE_IMPORTS_FILE, next.coreImports);
 };
 
-if (require.main === module && process.argv.includes('--write')) {
-    writeSnapshots();
+const totals = (counts: Counts): string =>
+    `${Object.values(counts).reduce((a, b) => a + b, 0)} hits in ${Object.keys(counts).length} files`;
 
-    const lit = readLiteralsExempt();
+/** What wave-by-wave work is measured by: the rule words each system still has in core, by folder and by file */
+const printVocabSummary = (): void => {
+    for (const [module, counts] of Object.entries(scanVocab())) {
+        const byDir: Counts = {};
 
-    const voc = readVocabExempt();
+        for (const [file, n] of Object.entries(counts)) {
+            const dir = file.split('/')[0];
 
-    console.info(
-        `imports: ${readImportsExempt().length} files; literals: ${Object.keys(lit).length} files / ${Object.values(lit).reduce((a, b) => a + b, 0)} hits; vocab: ${Object.keys(voc).length} files / ${Object.values(voc).reduce((a, b) => a + b, 0)} hits`
-    );
+            byDir[dir] = (byDir[dir] ?? 0) + n;
+        }
+
+        console.info(
+            `\n${module}: ${totals(counts)} (${Object.entries(byDir)
+                .sort(([, a], [, b]) => b - a)
+                .map(([dir, n]) => `${dir} ${n}`)
+                .join(', ')})`
+        );
+
+        for (const [file, n] of Object.entries(counts)
+            .sort(([, a], [, b]) => b - a)
+            .slice(0, SUMMARY_TOP))
+            console.info(`  ${String(n).padStart(4)}  ${file}`);
+    }
+};
+
+if (require.main === module) {
+    if (process.argv.includes('--write')) {
+        writeSnapshots();
+
+        console.info(
+            `imports: ${readImportsExempt().length} files; literals: ${totals(readLiteralsExempt())}`
+        );
+
+        for (const [module, counts] of Object.entries(readVocabExempt()))
+            console.info(`vocab ${module}: ${totals(counts)}`);
+    }
+
+    if (process.argv.includes('--summary')) printVocabSummary();
 }

@@ -53,6 +53,10 @@ export function assertSystemContract(
     if (meta.kind === undefined || meta.kind === 'base') {
         expect(['ft', 'yd']).toContain(meta.distance?.unit);
         expect(meta.distance?.perCell).toBeGreaterThan(0);
+        expect(
+            meta.vocabTokens?.filter((t) => t.trim()).length,
+            `${meta.module}.vocabTokens`
+        ).toBeGreaterThan(0);
     }
 
     expect(typeof definition.progression.levels).toBe('boolean');
