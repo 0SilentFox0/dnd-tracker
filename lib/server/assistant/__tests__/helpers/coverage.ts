@@ -1507,6 +1507,13 @@ export const ASSISTANT_ROUTE_COVERAGE: readonly RouteCoverage[] = [
         state: 'active',
     },
     {
+        route: 'campaigns/[id]/scenario/reorder',
+        methods: ['PUT'],
+        task: 6,
+        adapter: 'scenario (scenario.meta sortOrder)',
+        state: 'active',
+    },
+    {
         route: 'campaigns/[id]/scenario/search',
         methods: ['GET'],
         task: 6,
