@@ -19,6 +19,8 @@ const CAP_MARGIN = 0.9;
 
 const HILL_RING = { lo: 0.15, hi: 0.35, soft: 0.05, mountMax: 0.2 } as const;
 
+type CarpetTable = ReturnType<typeof atlasTable<'carpet'>>;
+
 interface Spec {
     kind: CarpetKind;
     field: Float32Array;
@@ -36,6 +38,59 @@ const combine = (n: number, f: (i: number) => number) => {
 
     return out;
 };
+
+type OwnField = (channel: Exclude<keyof typeof WORLD_BLUR, 'land'>) => Float32Array;
+
+/** Where each kind of carpet grows and how big its stamps are. */
+function carpetSpecs(carpet: CarpetTable, n: number, own: OwnField, hills: Float32Array): Spec[] {
+    const snow = own('snow');
+
+    const desert = own('desert');
+
+    const forest = own('forest');
+
+    const mount = own('mount');
+
+    const necrotic = own('necrotic');
+
+    const cave = own('cave');
+
+    const open = (i: number) => Math.max(forest[i], mount[i]);
+
+    const bg = (f: Float32Array) => {
+        return combine(n, (i) => Math.max(0, f[i] - open(i)));
+    };
+
+    const ring = (m: number) => clamp(Math.min((m - HILL_RING.lo) / HILL_RING.soft, (HILL_RING.hi - m) / HILL_RING.soft), 0, 1);
+
+    const hillFringe = combine(n, (i) => {
+        const hill = hills[i] * (1 - clamp((mount[i] - HILL_RING.mountMax) / HILL_RING.soft, 0, 1));
+
+        return Math.max(hill, ring(mount[i]));
+    });
+
+    const { forest: fr, mount: mt } = carpet;
+
+    return [
+        { kind: 'forest', field: forest, ref: 'tree', ...fr, size: carpet.treeSize, cluster: carpet.clusterK },
+        { kind: 'mount', field: mount, ref: 'mountain', ...mt, size: carpet.mountSize, cluster: carpet.clusterK },
+        { kind: 'hills', field: hillFringe, ref: 'hill', ...mt, size: carpet.hillSize, cluster: 0 },
+        { kind: 'snow', field: bg(snow), ref: 'pine', ...fr, size: carpet.treeSize, cluster: 0 },
+        { kind: 'desert', field: bg(desert), ref: 'tree', ...fr, size: carpet.treeSize, cluster: 0 },
+        { kind: 'badlands', field: bg(own('badlands')), ref: 'tree', ...fr, size: carpet.treeSize, cluster: 0 },
+        { kind: 'crystal', field: bg(own('crystal')), ref: 'tree', ...fr, size: carpet.treeSize, cluster: 0 },
+        { kind: 'necrotic', field: bg(necrotic), ref: 'tree', ...fr, size: carpet.treeSize, cluster: 0 },
+        { kind: 'cave', field: bg(cave), ref: 'tree', ...fr, size: carpet.treeSize, cluster: 0 },
+        {
+            kind: 'grass',
+            field: combine(n, (i) => Math.max(0, 1 - Math.max(open(i), snow[i], desert[i], necrotic[i], cave[i]))),
+            ref: 'tree',
+            ...fr,
+            size: carpet.treeSize,
+            cluster: 0,
+        },
+    ];
+}
 
 // Painted worlds shrink carpet stamps by sqrt(worldScale) only, so a bigger world gets more but not tiny stamps.
 export function scatterCarpets(
@@ -55,59 +110,15 @@ export function scatterCarpets(
 
     const blurred = createBlurMemo(set);
 
-    const own = (c: Exclude<keyof typeof WORLD_BLUR, 'land'>) => blurred(c, maskSigma(WORLD_BLUR[c], set));
-
     const land = blurred('land', landSigma(WORLD_BLUR.land[1], set, worldScale));
+
+    const own: OwnField = (c) => blurred(c, maskSigma(WORLD_BLUR[c], set));
 
     const snow = own('snow');
 
     const desert = own('desert');
 
-    const forest = own('forest');
-
-    const mount = own('mount');
-
-    const necrotic = own('necrotic');
-
-    const cave = own('cave');
-
-    const hills = blurred('hills', maskSigma(6, set));
-
-    const open = (i: number) => Math.max(forest[i], mount[i]);
-
-    const bg = (f: Float32Array) => {
-        return combine(n, (i) => Math.max(0, f[i] - open(i)));
-    };
-
-    const ring = (m: number) => clamp(Math.min((m - HILL_RING.lo) / HILL_RING.soft, (HILL_RING.hi - m) / HILL_RING.soft), 0, 1);
-
-    const hillFringe = combine(n, (i) => {
-        const hill = hills[i] * (1 - clamp((mount[i] - HILL_RING.mountMax) / HILL_RING.soft, 0, 1));
-
-        return Math.max(hill, ring(mount[i]));
-    });
-
-    const { forest: fr, mount: mt } = carpet;
-
-    const specs: Spec[] = [
-        { kind: 'forest', field: forest, ref: 'tree', ...fr, size: carpet.treeSize, cluster: carpet.clusterK },
-        { kind: 'mount', field: mount, ref: 'mountain', ...mt, size: carpet.mountSize, cluster: carpet.clusterK },
-        { kind: 'hills', field: hillFringe, ref: 'hill', ...mt, size: carpet.hillSize, cluster: 0 },
-        { kind: 'snow', field: bg(snow), ref: 'pine', ...fr, size: carpet.treeSize, cluster: 0 },
-        { kind: 'desert', field: bg(desert), ref: 'tree', ...fr, size: carpet.treeSize, cluster: 0 },
-        { kind: 'badlands', field: bg(own('badlands')), ref: 'tree', ...fr, size: carpet.treeSize, cluster: 0 },
-        { kind: 'crystal', field: bg(own('crystal')), ref: 'tree', ...fr, size: carpet.treeSize, cluster: 0 },
-        { kind: 'necrotic', field: bg(necrotic), ref: 'tree', ...fr, size: carpet.treeSize, cluster: 0 },
-        { kind: 'cave', field: bg(cave), ref: 'tree', ...fr, size: carpet.treeSize, cluster: 0 },
-        {
-            kind: 'grass',
-            field: combine(n, (i) => Math.max(0, 1 - Math.max(open(i), snow[i], desert[i], necrotic[i], cave[i]))),
-            ref: 'tree',
-            ...fr,
-            size: carpet.treeSize,
-            cluster: 0,
-        },
-    ];
+    const specs = carpetSpecs(carpet, n, own, blurred('hills', maskSigma(6, set)));
 
     const sample = createBiomeSampler(set, blurred);
 

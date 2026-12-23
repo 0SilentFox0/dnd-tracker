@@ -63,6 +63,55 @@ function landFraction(masks: MaskSet): number {
     return n / (masks.w * masks.h);
 }
 
+/** Dry land below the snow and the mountains, off the rivers. */
+function lowland({ grid, rivers, size, masks }: Input) {
+    const riverAt = (x: number, y: number): boolean => {
+        const gx = clamp(Math.floor((x / size.w) * grid.w), 0, grid.w - 1);
+
+        const gy = clamp(Math.floor((y / size.h) * grid.h), 0, grid.h - 1);
+
+        return rivers[gy * grid.w + gx] > 0;
+    };
+
+    return (x: number, y: number): boolean =>
+        rawLandAt(masks, size, { x, y }) >= LAND_MIN &&
+        channelAt(masks, size, 'mount', x, y) < HIGH_GROUND &&
+        channelAt(masks, size, 'snow', x, y) < HIGH_GROUND &&
+        !riverAt(x, y);
+}
+
+/** Points on a grid of `cell`; a radius of up to `cell` needs only the neighbouring squares. */
+function createSpacing(width: number, cell: number) {
+    const cols = Math.ceil(width / cell) + 1;
+
+    const buckets = new Map<number, Array<{ x: number; y: number }>>();
+
+    return {
+        near: (x: number, y: number, radius: number): boolean => {
+            const cx = Math.floor(x / cell);
+
+            const cy = Math.floor(y / cell);
+
+            for (let gy = cy - 1; gy <= cy + 1; gy++) {
+                for (let gx = cx - 1; gx <= cx + 1; gx++) {
+                    for (const p of buckets.get(gy * cols + gx) ?? []) if (Math.hypot(p.x - x, p.y - y) < radius) return true;
+                }
+            }
+
+            return false;
+        },
+        add: (x: number, y: number) => {
+            const key = Math.floor(y / cell) * cols + Math.floor(x / cell);
+
+            const bucket = buckets.get(key) ?? [];
+
+            bucket.push({ x, y });
+
+            buckets.set(key, bucket);
+        },
+    };
+}
+
 /** Settlement clusters (a centre plus 0-2 satellite villages) on lowland; main symbols keep s = 1, satellites are smaller. */
 export function placeSettlements(input: Input): TerrainStamp[] {
     const { size, style, masks } = input;
@@ -100,51 +149,11 @@ export function placeSettlements(input: Input): TerrainStamp[] {
     // explicit stamps take the catalog scale (defined at x1) and do not shrink with worldScale by themselves
     const sizeOf = (type: string): number => (STAMP_CATALOG[style][type]?.baseScale ?? 1) / input.worldScale;
 
-    const cell = minDist;
+    const taken = createSpacing(size.w, minDist);
 
-    const cols = Math.ceil(size.w / cell) + 1;
+    for (const e of input.existing ?? []) taken.add(e.x, e.y);
 
-    const buckets = new Map<number, Array<{ x: number; y: number }>>();
-
-    const crowded = (x: number, y: number, radius: number): boolean => {
-        const cx = Math.floor(x / cell);
-
-        const cy = Math.floor(y / cell);
-
-        for (let gy = cy - 1; gy <= cy + 1; gy++) {
-            for (let gx = cx - 1; gx <= cx + 1; gx++) {
-                for (const p of buckets.get(gy * cols + gx) ?? []) if (Math.hypot(p.x - x, p.y - y) < radius) return true;
-            }
-        }
-
-        return false;
-    };
-
-    const occupy = (x: number, y: number) => {
-        const key = Math.floor(y / cell) * cols + Math.floor(x / cell);
-
-        const bucket = buckets.get(key) ?? [];
-
-        bucket.push({ x, y });
-
-        buckets.set(key, bucket);
-    };
-
-    for (const e of input.existing ?? []) occupy(e.x, e.y);
-
-    const riverAt = (x: number, y: number): boolean => {
-        const gx = clamp(Math.floor((x / size.w) * input.grid.w), 0, input.grid.w - 1);
-
-        const gy = clamp(Math.floor((y / size.h) * input.grid.h), 0, input.grid.h - 1);
-
-        return input.rivers[gy * input.grid.w + gx] > 0;
-    };
-
-    const usable = (x: number, y: number): boolean =>
-        rawLandAt(masks, size, { x, y }) >= LAND_MIN &&
-        channelAt(masks, size, 'mount', x, y) < HIGH_GROUND &&
-        channelAt(masks, size, 'snow', x, y) < HIGH_GROUND &&
-        !riverAt(x, y);
+    const usable = lowland(input);
 
     const variantOf = (type: string): number => Math.floor(rnd() * stampVariants(style, type).length);
 
@@ -159,9 +168,9 @@ export function placeSettlements(input: Input): TerrainStamp[] {
 
         const type = pickKind();
 
-        if (!usable(x, y) || crowded(x, y, minDist)) continue;
+        if (!usable(x, y) || taken.near(x, y, minDist)) continue;
 
-        occupy(x, y);
+        taken.add(x, y);
 
         mains++;
 
@@ -184,9 +193,9 @@ export function placeSettlements(input: Input): TerrainStamp[] {
 
             const sy = y + Math.sin(angle) * dist;
 
-            if (!usable(sx, sy) || crowded(sx, sy, minDist * SETTLEMENTS.satelliteScale)) continue;
+            if (!usable(sx, sy) || taken.near(sx, sy, minDist * SETTLEMENTS.satelliteScale)) continue;
 
-            occupy(sx, sy);
+            taken.add(sx, sy);
 
             out.push({ t: satType, v: variantOf(satType), x: sx, y: sy, s: SETTLEMENTS.satelliteScale * sizeOf(satType), r: 0 });
         }
