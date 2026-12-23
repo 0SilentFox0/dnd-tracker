@@ -22,6 +22,7 @@ import { MazeViewerMenu } from './MazeViewerMenu';
 
 import { LookPanel } from '@/components/battle/map/look/LookPanel';
 import { HudButton, HudIconButton } from '@/components/hud';
+import { Presence } from '@/components/ui/presence';
 import { MAZE_LIMITS } from '@/lib/constants/battle';
 import { useBattleSceneData } from '@/lib/hooks/battle';
 import { type MazeTool, type MazeTools } from '@/lib/hooks/battle/modes/maze';
@@ -193,34 +194,40 @@ export function MazeToolbar({ tools }: { tools: MazeTools; tall?: boolean }) {
             )}
             <Divider />
             <MazeViewerMenu asHero={asHero} heroes={heroes} />
-            {dialog === 'generate' && (
-                <MazeGenerateDialog
-                    open
-                    onOpenChange={close}
-                    difficulty={battle.map?.maze?.difficulty ?? 'medium'}
-                    shape={battle.map?.maze?.shape ?? 'square'}
-                    size={battle.map?.cols ?? MAZE_LIMITS.minSide}
-                    onSubmit={actions.generate}
-                />
-            )}
-            {dialog === 'reshuffle' && (
-                <MazeReshuffleDialog
-                    open
-                    onOpenChange={close}
-                    onSubmit={actions.reshuffle}
-                />
-            )}
-            {dialog === 'illusion' && (
-                <MazeIllusionDialog
-                    open
-                    onOpenChange={close}
-                    campaignId={battle.campaignId}
-                    heroes={heroes}
-                    groups={illusion.groups}
-                    onApply={illusion.set}
-                    onClear={illusion.clear}
-                />
-            )}
+            <Presence show={dialog === 'generate'}>
+                {(open) => (
+                    <MazeGenerateDialog
+                        open={open}
+                        onOpenChange={close}
+                        difficulty={battle.map?.maze?.difficulty ?? 'medium'}
+                        shape={battle.map?.maze?.shape ?? 'square'}
+                        size={battle.map?.cols ?? MAZE_LIMITS.minSide}
+                        onSubmit={actions.generate}
+                    />
+                )}
+            </Presence>
+            <Presence show={dialog === 'reshuffle'}>
+                {(open) => (
+                    <MazeReshuffleDialog
+                        open={open}
+                        onOpenChange={close}
+                        onSubmit={actions.reshuffle}
+                    />
+                )}
+            </Presence>
+            <Presence show={dialog === 'illusion'}>
+                {(open) => (
+                    <MazeIllusionDialog
+                        open={open}
+                        onOpenChange={close}
+                        campaignId={battle.campaignId}
+                        heroes={heroes}
+                        groups={illusion.groups}
+                        onApply={illusion.set}
+                        onClear={illusion.clear}
+                    />
+                )}
+            </Presence>
         </>
     );
 }

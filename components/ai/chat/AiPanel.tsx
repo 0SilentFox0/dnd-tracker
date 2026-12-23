@@ -46,19 +46,21 @@ interface AiPanelProps {
         review?: ReactNode;
     };
     campaignName?: string;
-    embedded?: boolean;
+    view?: { embedded?: boolean; open?: boolean };
     actions: { onClose: () => void };
 }
 
 export function AiPanel({
     campaignId,
     campaignName,
-    embedded = false,
+    view,
     mode,
     focus,
     proposals,
     actions,
 }: AiPanelProps) {
+    const { embedded = false, open = true } = view ?? {};
+
     const t = useTranslations('ai');
 
     const tr = useTranslator('ai');
@@ -231,7 +233,7 @@ export function AiPanel({
     if (!desktop) {
         return (
             <ResponsiveDialog
-                open
+                open={open}
                 onOpenChange={(open) => !open && actions.onClose()}
                 title={t(`modes.${mode}`)}
                 hud
@@ -244,6 +246,9 @@ export function AiPanel({
     return (
         <aside
             data-slot="ai-panel"
+            data-side="right"
+            data-state={open ? 'open' : 'closed'}
+            inert={!open}
             aria-label={t('panel.ariaLabel')}
             style={
                 {

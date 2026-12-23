@@ -7,9 +7,10 @@ import { SlideThumb } from '@/components/show/SlideThumb';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
+import { Presence } from '@/components/ui/presence';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { SelectField } from '@/components/ui/select-field';
-import { useNotify } from '@/lib/hooks/common';
+import { useLastDefined, useNotify } from '@/lib/hooks/common';
 import { useCopySlides, useDecks } from '@/lib/hooks/show';
 import type { Slide } from '@/types/show';
 
@@ -22,11 +23,13 @@ interface CopySource {
 function CopyForm({
     campaignId,
     source,
+    open,
     onClose,
     beforeCopy,
 }: {
     campaignId: string;
     source: CopySource;
+    open: boolean;
     onClose(): void;
     beforeCopy?: () => Promise<boolean>;
 }) {
@@ -63,8 +66,8 @@ function CopyForm({
     return (
         <ResponsiveDialog
             hud
-            open
-            onOpenChange={(open) => !open && onClose()}
+            open={open}
+            onOpenChange={(o) => !o && onClose()}
             title={te('copySlides.title')}
             footer={
                 <Button
@@ -138,15 +141,22 @@ export function CopySlidesDialog({
     onClose(): void;
     beforeCopy?: () => Promise<boolean>;
 }) {
-    if (!source) return null;
+    const shown = useLastDefined(source);
 
     return (
-        <CopyForm
-            key={source.slideId}
-            campaignId={campaignId}
-            source={source}
-            onClose={onClose}
-            beforeCopy={beforeCopy}
-        />
+        <Presence show={!!source}>
+            {(open) =>
+                shown && (
+                    <CopyForm
+                        key={shown.slideId}
+                        campaignId={campaignId}
+                        source={shown}
+                        open={open}
+                        onClose={onClose}
+                        beforeCopy={beforeCopy}
+                    />
+                )
+            }
+        </Presence>
     );
 }

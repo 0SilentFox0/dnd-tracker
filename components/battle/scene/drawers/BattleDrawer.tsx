@@ -7,7 +7,12 @@ import { X } from 'lucide-react';
 import { HUD_FRAME_PANEL, HUD_SURFACE, HudIconButton } from '@/components/hud';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import type { SceneDrawerKey } from '@/lib/hooks/battle';
-import { DESKTOP_QUERY, useEscape, useMediaQuery } from '@/lib/hooks/common';
+import {
+    DESKTOP_QUERY,
+    useEscape,
+    useMediaQuery,
+    usePresence,
+} from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
 
 export function BattleDrawer({
@@ -74,17 +79,22 @@ function SideSheet({
 
     useEscape(open, () => onOpenChange(false));
 
-    if (!open && !keepMounted) return null;
+    const { present, state } = usePresence(open);
+
+    if (!present && !keepMounted) return null;
 
     return (
         <section
             data-slot="side-sheet"
+            data-side="right"
+            data-state={state}
             data-drawer={drawer}
             aria-label={typeof title === 'string' ? title : undefined}
-            hidden={!open}
+            inert={!open}
             className={cn(
                 HUD_FRAME_PANEL,
-                'absolute top-14 right-3 bottom-3 z-40 flex w-[min(340px,calc(100%-1.5rem))] flex-col p-[11px]'
+                'absolute top-14 right-3 bottom-3 z-40 flex w-[min(340px,calc(100%-1.5rem))] flex-col p-[11px]',
+                !present && 'invisible'
             )}
         >
             <header className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-hud-rule pr-1 pl-3">

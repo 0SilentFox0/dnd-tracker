@@ -1,11 +1,20 @@
 'use client';
 
-import { type ReactNode, useRef } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { XIcon } from 'lucide-react';
 
 import { useHudPortalClass } from '@/components/ui/portal-class';
 import { cn } from '@/lib/utils';
+
+export type SheetSide = 'left' | 'right' | 'top' | 'bottom';
+
+const SIDE_CLASS: Record<SheetSide, string> = {
+    left: 'inset-y-0 left-0 border-r shadow-[12px_0_40px_rgba(0,0,0,.6)]',
+    right: 'inset-y-0 right-0 border-l shadow-[-12px_0_40px_rgba(0,0,0,.6)]',
+    top: 'inset-x-0 top-0 border-b shadow-[0_12px_40px_rgba(0,0,0,.6)]',
+    bottom: 'inset-x-0 bottom-0 border-t shadow-[0_-12px_40px_rgba(0,0,0,.6)]',
+};
 
 export function SideSheet({
     open,
@@ -26,13 +35,19 @@ export function SideSheet({
     keepMounted?: boolean;
     closeLabel?: string;
     className?: string;
-    side?: 'left' | 'right';
+    side?: SheetSide;
     container?: HTMLElement | null;
     children?: ReactNode;
 }) {
     const hudClass = useHudPortalClass();
 
     const contentRef = useRef<HTMLDivElement>(null);
+
+    const [everOpened, setEverOpened] = useState(open);
+
+    if (open && !everOpened) setEverOpened(true);
+
+    const parked = keepMounted && !open && !everOpened;
 
     return (
         <DialogPrimitive.Root
@@ -47,6 +62,7 @@ export function SideSheet({
                 <DialogPrimitive.Content
                     ref={contentRef}
                     data-slot="side-sheet"
+                    data-side={side}
                     forceMount={keepMounted || undefined}
                     aria-describedby={undefined}
                     onInteractOutside={onInteractOutside}
@@ -55,11 +71,9 @@ export function SideSheet({
                         contentRef.current?.focus();
                     }}
                     className={cn(
-                        'fixed inset-y-0 z-40 flex flex-col border-hud-line bg-hud-panel outline-none',
-                        side === 'left'
-                            ? 'left-0 border-r shadow-[12px_0_40px_rgba(0,0,0,.6)]'
-                            : 'right-0 border-l shadow-[-12px_0_40px_rgba(0,0,0,.6)]',
-                        keepMounted && 'data-[state=closed]:hidden',
+                        'fixed z-40 flex flex-col border-hud-line bg-hud-panel outline-none',
+                        SIDE_CLASS[side],
+                        parked && 'invisible',
                         hudClass,
                         className
                     )}

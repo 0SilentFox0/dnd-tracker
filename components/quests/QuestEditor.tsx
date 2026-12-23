@@ -18,10 +18,12 @@ import type { QuestInput, QuestView } from '@/types/quests';
 export function QuestEditor({
     campaignId,
     quest,
+    open = true,
     onClose,
 }: {
     campaignId: string;
     quest?: QuestView;
+    open?: boolean;
     onClose(): void;
 }) {
     const t = useTranslations('quests');
@@ -75,9 +77,9 @@ export function QuestEditor({
     return (
         <>
             <ResponsiveDialog
-                open
-                onOpenChange={(open) => {
-                    if (!open && !pending) onClose();
+                open={open}
+                onOpenChange={(o) => {
+                    if (!o && !pending) onClose();
                 }}
                 title={t(quest ? 'edit' : 'new')}
                 hud
@@ -235,7 +237,9 @@ export function QuestEditor({
                                     onCheckedChange={(completed) =>
                                         objective(index, {
                                             completed,
-                                            failed: completed ? false : o.failed,
+                                            failed: completed
+                                                ? false
+                                                : o.failed,
                                         })
                                     }
                                 />

@@ -8,6 +8,7 @@ import { RestDialog } from './RestDialog';
 
 import { systemUiOf } from '@/components/systems';
 import { Button } from '@/components/ui/button';
+import { Presence } from '@/components/ui/presence';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useRest } from '@/lib/hooks/characters';
 import { useConfirm } from '@/lib/hooks/common';
@@ -108,22 +109,26 @@ export function PartyRestActions({
                     {t('xp')}
                 </Button>
             )}
-            {open === 'rest' && system?.rest.kinds && (
-                <RestDialog
-                    campaignId={campaignId}
-                    characters={characters}
-                    open
-                    onOpenChange={(o) => !o && setOpen(null)}
-                />
-            )}
-            {open === 'xp' && (
-                <ExperienceDialog
-                    campaignId={campaignId}
-                    characters={characters}
-                    open
-                    onOpenChange={(o) => !o && setOpen(null)}
-                />
-            )}
+            <Presence show={open === 'rest' && !!system?.rest.kinds}>
+                {(v) => (
+                    <RestDialog
+                        campaignId={campaignId}
+                        characters={characters}
+                        open={v}
+                        onOpenChange={(o) => !o && setOpen(null)}
+                    />
+                )}
+            </Presence>
+            <Presence show={open === 'xp'}>
+                {(v) => (
+                    <ExperienceDialog
+                        campaignId={campaignId}
+                        characters={characters}
+                        open={v}
+                        onOpenChange={(o) => !o && setOpen(null)}
+                    />
+                )}
+            </Presence>
         </>
     );
 }

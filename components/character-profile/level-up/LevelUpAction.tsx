@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { ClassLevelUpDialog } from './ClassLevelUpDialog';
 
 import { Button } from '@/components/ui/button';
+import { Presence } from '@/components/ui/presence';
 import type { Character } from '@/types/characters';
 
 export type ClassLevelUpProps = {
@@ -40,12 +41,16 @@ export function LevelUpAction({
             >
                 {t('action')}
             </Button>
-            {classLevelUp && open && (
-                <ClassLevelUpDialog
-                    open
-                    onOpenChange={setOpen}
-                    {...classLevelUp}
-                />
+            {classLevelUp && (
+                <Presence show={open}>
+                    {(o) => (
+                        <ClassLevelUpDialog
+                            open={o}
+                            onOpenChange={setOpen}
+                            {...classLevelUp}
+                        />
+                    )}
+                </Presence>
             )}
         </>
     );

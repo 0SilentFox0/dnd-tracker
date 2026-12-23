@@ -12,7 +12,7 @@ describe('transitions and hover', () => {
     it('defines page and tab keyframes', () => {
         const globals = read('app/globals.css');
 
-        expect(globals).toContain('@keyframes page-fade');
+        expect(globals).toContain('@keyframes page-vt-in');
         expect(globals).toContain('@keyframes tab-panel-in');
     });
 

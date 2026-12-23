@@ -9,6 +9,7 @@ import { Download, FileJson, Upload } from 'lucide-react';
 import { ActionLabel, ICON_ONLY } from '@/components/common/entity/ActionLabel';
 import { ContentCopyButton } from '@/components/content-copy/ContentCopyButton';
 import { Button } from '@/components/ui/button';
+import { Presence } from '@/components/ui/presence';
 import { useContentTransferUrls } from '@/lib/hooks/content-import';
 import { cn } from '@/lib/utils';
 import type { ImportKind } from '@/types/content-import';
@@ -68,14 +69,16 @@ export function ContentTransferButtons({
                 </Link>
             </Button>
             <ContentCopyButton campaignId={campaignId} kind={kind} iconOnly={iconOnly} />
-            {open && (
-                <ContentImportWizard
-                    campaignId={campaignId}
-                    kind={kind}
-                    open={open}
-                    onOpenChange={setOpen}
-                />
-            )}
+            <Presence show={open}>
+                {(o) => (
+                    <ContentImportWizard
+                        campaignId={campaignId}
+                        kind={kind}
+                        open={o}
+                        onOpenChange={setOpen}
+                    />
+                )}
+            </Presence>
         </>
     );
 }

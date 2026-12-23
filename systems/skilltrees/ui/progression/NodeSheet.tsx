@@ -2,8 +2,10 @@ import { useTranslations } from 'next-intl';
 
 import { HUD_SURFACE } from '@/components/hud';
 import { Button } from '@/components/ui/button';
+import { Presence } from '@/components/ui/presence';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { useAbilityText } from '@/lib/hooks/abilities';
+import { useLastDefined } from '@/lib/hooks/common';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { BRANCH_MIN_LEVEL } from '@/lib/utils/skills/progression';
 import type { SheetTarget } from '@/systems/skilltrees/hooks';
@@ -32,9 +34,11 @@ export function NodeSheet({
 
     const abilityText = useAbilityText();
 
-    if (!target) return null;
+    const shown = useLastDefined(target);
 
-    const { node, state, reason } = target;
+    if (!shown) return null;
+
+    const { node, state, reason } = shown;
 
     const { title, tag, skillName } = nodeLabel(node, dto, tr);
 
@@ -61,40 +65,45 @@ export function NodeSheet({
         ) : undefined;
 
     return (
-        <ResponsiveDialog
-            open
-            onOpenChange={(open) => !open && actions.onClose()}
-            title={title}
-            description={tag}
-            footer={footer}
-            className={HUD_SURFACE}
-        >
-            {skill ? (
-                <div className="space-y-2 text-sm">
-                    {skill.summary.length > 0 && (
-                        <p className="text-hud-ink">
-                            {abilityText.flowsText(skill.summary)}
+        <Presence show={!!target}>
+            {(open) => (
+                <ResponsiveDialog
+                    open={open}
+                    onOpenChange={(o) => !o && actions.onClose()}
+                    title={title}
+                    description={tag}
+                    footer={footer}
+                    className={HUD_SURFACE}
+                >
+                    {skill ? (
+                        <div className="space-y-2 text-sm">
+                            {skill.summary.length > 0 && (
+                                <p className="text-hud-ink">
+                                    {abilityText.flowsText(skill.summary)}
+                                </p>
+                            )}
+                            {skill.description && (
+                                <p className="whitespace-pre-line">
+                                    {skill.description}
+                                </p>
+                            )}
+                        </div>
+                    ) : (
+                        !skillName &&
+                        (node.kind === 'branchLevel' ||
+                            node.kind === 'racial') && (
+                            <p className="text-sm italic">{t('unassigned')}</p>
+                        )
+                    )}
+                    {state === 'locked' && reason && (
+                        <p className="mt-3 text-sm text-hud-danger">
+                            {tr(`reasons.${reason}`, {
+                                level: BRANCH_MIN_LEVEL.expert,
+                            })}
                         </p>
                     )}
-                    {skill.description && (
-                        <p className="whitespace-pre-line">
-                            {skill.description}
-                        </p>
-                    )}
-                </div>
-            ) : (
-                !skillName &&
-                (node.kind === 'branchLevel' || node.kind === 'racial') && (
-                    <p className="text-sm italic">{t('unassigned')}</p>
-                )
+                </ResponsiveDialog>
             )}
-            {state === 'locked' && reason && (
-                <p className="mt-3 text-sm text-hud-danger">
-                    {tr(`reasons.${reason}`, {
-                        level: BRANCH_MIN_LEVEL.expert,
-                    })}
-                </p>
-            )}
-        </ResponsiveDialog>
+        </Presence>
     );
 }

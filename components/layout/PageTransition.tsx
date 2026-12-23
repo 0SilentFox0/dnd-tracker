@@ -1,7 +1,18 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import { usePathname } from 'next/navigation';
+import {
+    type ExoticComponent,
+    Fragment,
+    type ReactNode,
+    useEffect,
+    useRef,
+    ViewTransition,
+} from 'react';
+
+// stable React (tests) has no ViewTransition; Next's bundled canary does
+const Transition: ExoticComponent<{ default?: string; children?: ReactNode }> =
+    ViewTransition ?? Fragment;
+
 
 interface PageTransitionProps {
     children: React.ReactNode;
@@ -9,11 +20,7 @@ interface PageTransitionProps {
 
 /** Radix Select's hideOthers() sets aria-hidden on this div; with focus still inside, the browser blocks the dropdown, so we strip it while focus is within. */
 export function PageTransition({ children }: PageTransitionProps) {
-    const pathname = usePathname();
-
     const ref = useRef<HTMLDivElement>(null);
-
-    const lastPathname = useRef(pathname);
 
     useEffect(() => {
         const el = ref.current;
@@ -41,20 +48,11 @@ export function PageTransition({ children }: PageTransitionProps) {
         return () => observer.disconnect();
     }, []);
 
-    useEffect(() => {
-        const el = ref.current;
-
-        if (!el || lastPathname.current === pathname) return;
-
-        lastPathname.current = pathname;
-        el.style.animation = 'none';
-        void el.offsetWidth;
-        el.style.animation = '';
-    }, [pathname]);
-
     return (
-        <div ref={ref} className="page-transition">
-            {children}
-        </div>
+        <Transition default="page-vt">
+            <div ref={ref} className="page-transition">
+                {children}
+            </div>
+        </Transition>
     );
 }
