@@ -4,7 +4,7 @@
  * Inserts missing `skill_tree_progress` rows from the legacy `characters.skillTreeProgress` column (version 1, ON CONFLICT DO NOTHING). Existing rows are never touched; diverging ones are listed.
  * Dry run by default; --apply saves a snapshot of the inserted ids; --revert deletes exactly those rows while they are still at version 1 with the inserted bytes (--force skips the check).
  *
- *   pnpm exec tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/db/backfill-skill-tree-progress.ts [--apply | --revert <file> | --report [--expect-zero]] [--allow-remote] [--json] [--snapshot-dir <dir>] [--force]
+ *   pnpm exec tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/archive/db/backfill-skill-tree-progress.ts [--apply | --revert <file> | --report [--expect-zero]] [--allow-remote] [--json] [--snapshot-dir <dir>] [--force]
  */
 import { Prisma } from '@prisma/client';
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
@@ -28,7 +28,7 @@ import {
     type ProgressSourceRow,
     type ProgressTableRow,
     summarizeProgress,
-} from '@/scripts/db/lib/backfill-skill-tree-progress-plan';
+} from '@/scripts/archive/db/lib/backfill-skill-tree-progress-plan';
 import type { RawDb } from '@/scripts/db/lib/raw-db';
 import { assertSeedTarget } from '@/scripts/seed/seed-library-lib';
 

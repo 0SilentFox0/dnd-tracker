@@ -11,7 +11,7 @@ import {
     planInspiration,
     planInspirationRow,
     summarizeInspiration,
-} from '@/scripts/db/lib/backfill-inspiration-ext-plan';
+} from '@/scripts/archive/db/lib/backfill-inspiration-ext-plan';
 
 const row = (
     over: Partial<InspirationBackfillRow> = {}

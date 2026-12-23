@@ -271,10 +271,10 @@ describe('module queries', () => {
 
     // the ext backfill scripts name their slots; they go away with the backfills (P16)
     const BACKFILL_SCRIPTS: Record<string, number> = {
-        'scripts/db/backfill-inspiration-ext.ts': 1,
-        'scripts/db/backfill-morale-ext.ts': 2,
-        'scripts/db/lib/backfill-inspiration-ext-plan.ts': 4,
-        'scripts/db/lib/backfill-morale-ext-plan.ts': 4,
+        'scripts/archive/db/backfill-inspiration-ext.ts': 1,
+        'scripts/archive/db/backfill-morale-ext.ts': 2,
+        'scripts/archive/db/lib/backfill-inspiration-ext-plan.ts': 4,
+        'scripts/archive/db/lib/backfill-morale-ext-plan.ts': 4,
     };
 
     it('finds none in core beyond the ext backfill scripts', () => {

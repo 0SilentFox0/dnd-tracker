@@ -4,7 +4,7 @@
  * Copies `characters.inspiration = true` into `characteristics.ext.inspiration.available` for rows that lack it. The column is never touched.
  * Dry run by default; --apply writes in batches (one transaction each) with a compare-and-swap on `updatedAt` + stored text and a byte-exact snapshot for --revert.
  *
- *   pnpm exec tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/db/backfill-inspiration-ext.ts [--apply | --revert <file> | --report [--expect-zero]] [--allow-remote] [--json] [--snapshot-dir <dir>] [--force]
+ *   pnpm exec tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/archive/db/backfill-inspiration-ext.ts [--apply | --revert <file> | --report [--expect-zero]] [--allow-remote] [--json] [--snapshot-dir <dir>] [--force]
  */
 import { Prisma } from '@prisma/client';
 import { mkdirSync, readFileSync } from 'node:fs';
@@ -31,7 +31,7 @@ import {
     type InspirationBackfillRow,
     planInspiration,
     summarizeInspiration,
-} from '@/scripts/db/lib/backfill-inspiration-ext-plan';
+} from '@/scripts/archive/db/lib/backfill-inspiration-ext-plan';
 import type { RawDb } from '@/scripts/db/lib/raw-db';
 import { assertSeedTarget } from '@/scripts/seed/seed-library-lib';
 

@@ -15,7 +15,7 @@ import {
     planMorale,
     planMoraleRow,
     summarizeMorale,
-} from '@/scripts/db/lib/backfill-morale-ext-plan';
+} from '@/scripts/archive/db/lib/backfill-morale-ext-plan';
 
 const row = (over: Partial<MoraleBackfillRow> = {}): MoraleBackfillRow => ({
     table: 'characters',

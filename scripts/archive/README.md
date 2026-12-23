@@ -7,6 +7,9 @@ A script moves here only with evidence that it ran where it had to (docs, git lo
 | Script | What it did | When |
 |---|---|---|
 | `db/expand-ai-token-scopes.ts` | Gave API tokens with the `ai` scope every `*:read` scope | Production, 2026-11-19 |
+| `db/backfill-inspiration-ext.ts` | Copied the inspiration column into the `ext` slot of the character; the column is dropped since | Production, 2026-11-19 (no rows to write) |
+| `db/backfill-morale-ext.ts` | Copied the morale columns of units and templates into `ext`; the columns are dropped since | Production, 2026-11-19 (612 units, 153 template units) |
+| `db/backfill-skill-tree-progress.ts` | Copied skill tree progress from the character column into its own table; the column is dropped since | Production, 2026-11-19 (8 rows) |
 | `db/backfill-morale-cap-ext.ts` | Copied the morale cap of participants in active battles from the snapshot into the module's `ext` entry | Production, 2026-12-03 (23 of 23 rows) |
 | `db/end-active-battles.ts` | Completed battles that were still active, the same way as the DM's button | Production, 2026-11-19 |
 | `demo/retire-shared-demo.ts` | Removed the old shared demo campaign; accounts have personal copies instead | Production, 2026-12-06 |

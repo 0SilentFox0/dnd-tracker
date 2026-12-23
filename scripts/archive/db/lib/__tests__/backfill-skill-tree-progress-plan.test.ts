@@ -6,7 +6,7 @@ import {
     type ProgressSnapshot,
     type ProgressTableRow,
     summarizeProgress,
-} from '@/scripts/db/lib/backfill-skill-tree-progress-plan';
+} from '@/scripts/archive/db/lib/backfill-skill-tree-progress-plan';
 
 const sources = [
     { characterId: 'a', columnText: '{"t1": ["s1"]}' },

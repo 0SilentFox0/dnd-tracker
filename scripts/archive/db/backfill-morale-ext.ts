@@ -5,8 +5,8 @@
  * HASH GUARD (--expect-same-hashes, on by default): contentRowHash legacy == migrated for every row, otherwise nothing is written.
  * Dry run by default; --apply refuses while any affected campaign has an active battle, writes with a compare-and-swap on the stored text + column value, and saves a byte-exact snapshot for --revert.
  *
- *   pnpm exec tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/db/backfill-morale-ext.ts --table <t> [--apply | --report [--expect-zero]] [--allow-remote] [--json] [--snapshot-dir <dir>] [--no-expect-same-hashes]
- *   pnpm exec tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/db/backfill-morale-ext.ts --revert <file> [--force] [--allow-remote]
+ *   pnpm exec tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/archive/db/backfill-morale-ext.ts --table <t> [--apply | --report [--expect-zero]] [--allow-remote] [--json] [--snapshot-dir <dir>] [--no-expect-same-hashes]
+ *   pnpm exec tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/archive/db/backfill-morale-ext.ts --revert <file> [--force] [--allow-remote]
  */
 import { Prisma } from '@prisma/client';
 import { mkdirSync, readFileSync } from 'node:fs';
@@ -40,7 +40,7 @@ import {
     pendingMorale,
     planMorale,
     summarizeMorale,
-} from '@/scripts/db/lib/backfill-morale-ext-plan';
+} from '@/scripts/archive/db/lib/backfill-morale-ext-plan';
 import type { RawDb } from '@/scripts/db/lib/raw-db';
 import { assertSeedTarget } from '@/scripts/seed/seed-library-lib';
 
