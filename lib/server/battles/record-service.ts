@@ -36,6 +36,7 @@ import {
     type BattleRecordPatch,
     recordChanges,
 } from '@/lib/server/battles/record-patch';
+import { keepTerrainInLastSnapshot } from '@/lib/server/battles/store/write-snapshot';
 import { ContentError, parseInput } from '@/lib/server/content/errors';
 import { afterContentCommit } from '@/lib/server/content/write-context';
 import { clearShowBattle } from '@/lib/server/show/show-store';
@@ -297,7 +298,11 @@ async function patchBattleRecord(
 
     const header = source ? headerWithZones(source, startZones) : source;
 
-    const { changed, mapChanged } = recordChanges(row, rest, header);
+    const { changed, mapChanged, terrainBefore } = recordChanges(
+        row,
+        rest,
+        header
+    );
 
     const save = (
         db: Pick<Prisma.TransactionClient, 'battleScene' | 'battleMapState'>,
@@ -326,7 +331,12 @@ async function patchBattleRecord(
             select: { id: true },
         });
 
-    if (relinkId === undefined) await save(prisma);
+    if (terrainBefore !== undefined)
+        await prisma.$transaction(async (tx) => {
+            await save(tx);
+            await keepTerrainInLastSnapshot(tx, row.id, terrainBefore);
+        });
+    else if (relinkId === undefined) await save(prisma);
     else
         await prisma.$transaction(async (tx) => {
             if (relinkId) await lockMapRow(tx, relinkId, 'share');

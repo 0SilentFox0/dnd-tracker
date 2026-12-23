@@ -34,12 +34,20 @@ const splitZones = (map: unknown) => {
     return { startZones, rest };
 };
 
-/** What a PATCH changes in a stored battle. `mapChanged` means more than the start zones: the client cannot compose that map itself. */
+interface RecordChanges {
+    changed: BattleRecordPatch['changed'];
+    /** More than the start zones: the client cannot compose that map itself. */
+    mapChanged: boolean;
+    /** The terrain a started battle loses to this PATCH: its history must remember it for a rollback. */
+    terrainBefore?: BattleMapConfig['terrain'] | null;
+}
+
+/** What a PATCH changes in a stored battle. */
 export function recordChanges(
     row: Pick<BattleRow, PlainField | 'status' | 'map'>,
     fields: Partial<Record<PlainField, unknown>>,
     map: Prisma.InputJsonValue | null | undefined
-): { changed: BattleRecordPatch['changed']; mapChanged: boolean } {
+): RecordChanges {
     const changed = Object.fromEntries(
         PLAIN_FIELDS.filter(
             (key) =>
@@ -59,8 +67,14 @@ export function recordChanges(
     if (!jsonEqual(before.startZones, after.startZones))
         changed.startZones = after.startZones ?? null;
 
+    const terrainBefore = before.rest.terrain ?? null;
+
     return {
         changed,
         mapChanged: !row.map !== !map || !jsonEqual(before.rest, after.rest),
+        ...(row.status !== BattleStatus.PREPARED &&
+            !jsonEqual(terrainBefore, after.rest.terrain ?? null) && {
+                terrainBefore,
+            }),
     };
 }

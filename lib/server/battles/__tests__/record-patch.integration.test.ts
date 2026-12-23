@@ -2,7 +2,7 @@ import { QueryClient } from '@tanstack/react-query';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { battleCalls } from './support/battle-calls';
-import { battleWorld, worldMap } from './support/battle-world';
+import { battleWorld, worldMap, worldTerrain } from './support/battle-world';
 
 import { BATTLE_CHANGED_ONLY_PARAM } from '@/lib/constants/battle-record';
 import { prisma } from '@/lib/db';
@@ -17,10 +17,16 @@ const world = battleWorld('record-patch');
 
 const { ids } = world;
 
-const { get } = battleCalls(world);
+const { get, run, misses } = battleCalls(world);
 
 vi.mock('@/lib/utils/api/api-auth', () => ({
     requireDM: async () => ({ userId: 'record-patch-dm' }),
+}));
+
+// a PATCH that changes the map answers with the whole scene, read for the session
+vi.mock('@/lib/auth', async (original) => ({
+    ...(await original<typeof import('@/lib/auth')>()),
+    getSessionUserId: async () => 'record-patch-dm',
 }));
 
 const setup = Array.from({ length: 11 }, (_, i) => ({
@@ -105,5 +111,31 @@ describe.skipIf(!isLocalDevDatabaseEnv())('battle PATCH (S3-8)', () => {
         );
         // measured on 2026-12-23: 66-139 bytes; the scene was 21 KB before the start and 152 KB in a running battle
         expect(text.length).toBeLessThan(500);
+    });
+
+    it.each([
+        ['another terrain', { '1:1': { kind: 'difficult', difficult: true } }],
+        ['no terrain', undefined],
+    ])('running: a rollback to before a PATCH with %s returns the old one', async (_name, terrain) => {
+        const stored = async () => (await world.current()).meta.map?.terrain;
+
+        await misses(2);
+        await patch({ map: { ...worldMap(), terrain } });
+        expect(await stored()).toEqual(terrain);
+        await misses(1);
+
+        const history = await prisma.battleSnapshot.findMany({
+            where: { battleId: ids.battle },
+            orderBy: { seq: 'asc' },
+            select: { seq: true },
+        });
+
+        expect(history).toHaveLength(3);
+
+        await run('rollback', { actionIndex: history[2].seq });
+        expect(await stored()).toEqual(terrain);
+
+        await run('rollback', { actionIndex: history[1].seq });
+        expect(await stored()).toEqual(worldTerrain());
     });
 });
