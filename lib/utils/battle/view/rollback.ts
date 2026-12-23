@@ -7,7 +7,7 @@ const MAP_UPDATED = 'battleLog.dm.mapUpdated';
 const isMapUpdate = (entry: BattleAction) =>
     !!entry.log?.some((line) => typeof line !== 'string' && line.message === MAP_UPDATED);
 
-/** An action stores one state for all its lines, so counting lines (cancelled ones took a place too) never offers a dropped state. */
+/** Counts lines, not states: an action has one state for all its lines. States lost before a rollback are unknown here, the server refuses those. */
 export function canRollbackEntry(
     battle: Pick<BattleScene, 'status' | 'battleLog' | 'mapRef'>,
     entry: BattleAction
