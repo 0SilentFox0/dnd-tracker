@@ -17,7 +17,12 @@ import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rule
 
 const h = vi.hoisted(() => ({
     campaign: { findUnique: vi.fn() },
-    character: { findUnique: vi.fn(), findMany: vi.fn(), update: vi.fn() },
+    character: {
+        findUnique: vi.fn(),
+        findMany: vi.fn(),
+        update: vi.fn(),
+        updateMany: vi.fn(async () => ({ count: 1 })),
+    },
     characterLog: { createMany: vi.fn() },
     battleParticipant: { findFirst: vi.fn() },
     $queryRaw: vi.fn(),
