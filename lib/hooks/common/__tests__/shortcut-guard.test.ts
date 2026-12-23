@@ -40,6 +40,17 @@ describe('shortcut guard', () => {
         expect(shortcutBlocked(key())).toBe(true);
     });
 
+    it('typeahead in a select blocks single keys, not chords', () => {
+        const trigger = open('combobox');
+
+        const event = new KeyboardEvent('keydown', { bubbles: true });
+
+        trigger.dispatchEvent(event);
+
+        expect(shortcutBlocked(event)).toBe(true);
+        expect(chordBlocked(event)).toBe(false);
+    });
+
     it('typing inside a workbench panel still blocks', () => {
         const input = open('dialog', true).appendChild(
             document.createElement('input')

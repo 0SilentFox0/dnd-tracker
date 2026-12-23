@@ -161,6 +161,7 @@ vi.mock('@/lib/hooks/scenario', async (importOriginal) => ({
     useScenarioPageActions: () => ({ isPending: false, updateMeta: vi.fn() }),
     useDeskLayout: () => ({
         ref: () => {},
+        measured: true,
         scenesInDrawer: mocks.drawer,
         contextInDrawer: mocks.drawer,
     }),

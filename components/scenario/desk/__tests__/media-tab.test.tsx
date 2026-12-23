@@ -169,7 +169,7 @@ describe('MediaTab', () => {
         tab();
 
         expect(screen.getByTestId('transport')).toBeTruthy();
-        expect(screen.getByText('ДМ ще не почав показ')).toBeTruthy();
+        expect(screen.getByText('Показ не почато')).toBeTruthy();
     });
 
     const onScreen = (state: object) =>

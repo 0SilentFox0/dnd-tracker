@@ -4,7 +4,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ScenarioDesk } from '../ScenarioDesk';
 
-const layout = { ref: () => {}, scenesInDrawer: false, contextInDrawer: false };
+const layout = {
+    ref: () => {},
+    measured: true,
+    scenesInDrawer: false,
+    contextInDrawer: false,
+};
 
 vi.mock('next-intl', () => ({ useTranslations: () => (k: string) => k }));
 
@@ -48,6 +53,19 @@ describe('ScenarioDesk', () => {
 
         expect(container.querySelector('.sd-grid')?.getAttribute('data-ctx')).toBe('none');
         expect(container.querySelector('.sd-zone-context')).toBeNull();
+    });
+
+    it('mounts the context content only once the width is known', () => {
+        layout.measured = false;
+
+        const { container } = render(
+            <ScenarioDesk layout={layout} zones={zones} focus={false}><p>BODY</p></ScenarioDesk>
+        );
+
+        expect(container.querySelector('.sd-zone-context')).toBeTruthy();
+        expect(screen.queryByText('CONTEXT')).toBeNull();
+
+        layout.measured = true;
     });
 
     it('drawer mode moves zones into side sheets, only when open', () => {

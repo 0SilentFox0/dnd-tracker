@@ -137,7 +137,11 @@ vi.mock('@/lib/hooks/scenario', async (importOriginal) => ({
     }),
     useScenarioPages: () => ({ data: [] }),
     useScenarioPageActions: () => ({ isPending: false, updateMeta: vi.fn() }),
-    useDeskLayout: () => ({ scenesInDrawer: false, contextInDrawer: false }),
+    useDeskLayout: () => ({
+        measured: true,
+        scenesInDrawer: false,
+        contextInDrawer: false,
+    }),
     useScenarioPlay: () => ({}),
     useSceneNeighbours: () => ({}),
     useSectionCollapse: () => ({

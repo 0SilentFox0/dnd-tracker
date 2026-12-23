@@ -97,7 +97,7 @@ function OnScreen({
                 <span>
                     {show?.deckId
                         ? t('deckStrip.cover')
-                        : t('waiting.notStarted')}
+                        : tp('idle')}
                 </span>
             </>
         );

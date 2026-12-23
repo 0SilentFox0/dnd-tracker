@@ -21,6 +21,7 @@ export function SideSheet({
     onOpenChange,
     title,
     onInteractOutside,
+    onEscapeKeyDown,
     keepMounted,
     closeLabel,
     className,
@@ -34,6 +35,7 @@ export function SideSheet({
     onOpenChange: (open: boolean) => void;
     title: ReactNode;
     onInteractOutside?: (e: Event) => void;
+    onEscapeKeyDown?: (e: KeyboardEvent) => void;
     keepMounted?: boolean;
     closeLabel?: string;
     className?: string;
@@ -73,6 +75,7 @@ export function SideSheet({
                     forceMount={keepMounted || undefined}
                     aria-describedby={undefined}
                     onInteractOutside={onInteractOutside}
+                    onEscapeKeyDown={onEscapeKeyDown}
                     onOpenAutoFocus={(e) => {
                         e.preventDefault();
                         contentRef.current?.focus();

@@ -44,7 +44,8 @@ html.dark .scenario-book:not([data-theme]) {
 .scenario-book .legend i { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
 
 .scenario-book main, .scenario-book .sd-center { max-width: 1180px; margin: 0 auto; padding: 0 24px 120px; }
-.scenario-book section { margin-top: 56px; scroll-margin-top: calc(var(--app-header-h, 89px) + var(--sb-bar-h, 49px) + var(--sb-toolbar-h, 0px) + 16px); }
+/* the context panel and sheets live inside the book but are not its text */
+.scenario-book section:where(:not(.sd-ctx *, [data-slot="side-sheet"] *)) { margin-top: 56px; scroll-margin-top: calc(var(--app-header-h, 89px) + var(--sb-bar-h, 49px) + var(--sb-toolbar-h, 0px) + 16px); }
 @media (prefers-reduced-motion: no-preference) {
   html:has(.scenario-book) { scroll-behavior: smooth; }
 }
@@ -67,7 +68,7 @@ html.dark .scenario-book:not([data-theme]) {
   .scenario-book section.is-collapsed .sb-sec-head { display: block; }
   .scenario-book .sb-rows[hidden] { display: block !important; }
 }
-.scenario-book h3 { font-size: 21px; font-weight: 700; margin: 0 0 8px; }
+.scenario-book h3:where(:not(.sd-ctx *, [data-slot="side-sheet"] *)) { font-size: 21px; font-weight: 700; margin: 0 0 8px; }
 .scenario-book .row { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 40px; padding: 22px 0; border-bottom: 1px solid var(--rule); }
 .scenario-book .row:last-child { border-bottom: none; }
 .scenario-book .story { max-width: 68ch; }

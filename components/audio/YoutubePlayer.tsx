@@ -16,7 +16,12 @@ export function YoutubePlayer({
 }) {
     const t = useTranslations('music');
 
-    const { state, clockOffsetMs, prefs } = usePlayerAudio();
+    const {
+        state,
+        clockOffsetMs,
+        prefs,
+        youtube: { report },
+    } = usePlayerAudio();
 
     const { ref, needsTap, failed } = useYoutubeSync({
         videoId,
@@ -29,6 +34,13 @@ export function YoutubePlayer({
     useEffect(() => {
         if (needsTap) onNeedsTap();
     }, [needsTap, onNeedsTap]);
+
+    useEffect(() => report({ needsTap, failed }), [needsTap, failed, report]);
+
+    useEffect(
+        () => () => report({ needsTap: false, failed: false }),
+        [report]
+    );
 
     const shown = prefs.video.shown;
 

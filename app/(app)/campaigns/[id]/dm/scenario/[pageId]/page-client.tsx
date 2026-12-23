@@ -467,6 +467,7 @@ function ScenarioPageBody({
                     campaignId={campaignId}
                     play={play}
                     playing={isScene}
+                    library={zones.context.shown}
                 >
                     {body}
                 </SceneLive>

@@ -94,6 +94,13 @@ export function ScenarioAiPanel({
             open={open}
             onOpenChange={(o) => !o && onClose()}
             onInteractOutside={(e) => e.preventDefault()}
+            // closing drops the unsent prompt: only Escape from inside counts
+            onEscapeKeyDown={(e) => {
+                const from = e.target as Partial<Element> | null;
+
+                if (!from?.closest?.('[data-slot="side-sheet"][data-side="right"]'))
+                    e.preventDefault();
+            }}
             title={t(`modes.${mode}`)}
             style={
                 {

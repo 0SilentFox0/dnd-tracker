@@ -6,6 +6,7 @@ import { Swords } from 'lucide-react';
 
 import type { SceneTabProps } from './types';
 
+import { ErrorState, LoadingState } from '@/components/common/states';
 import { HudButton } from '@/components/hud';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { battleStatusLabel } from '@/lib/utils/scenario/battle-status';
@@ -40,21 +41,23 @@ function BattleCard({
 
     const action = battleAction(state);
 
-    if (state.kind === 'loading' || state.kind === 'none') return null;
+    if (state.kind === 'none') return null;
 
     const battle = state.kind === 'ready' ? state.battle : null;
 
     return (
         <section className="sd-panel">
-            <h3 className="sd-cph">
-                <Swords className="size-4" aria-hidden />
-                <span>{battle?.name ?? t('battleMissing')}</span>
-                {battle && (
-                    <span className="sd-cph-r">
-                        {battleStatusLabel(tAll, battle.status)}
-                    </span>
-                )}
-            </h3>
+            {state.kind !== 'loading' && (
+                <h3 className="sd-cph">
+                    <Swords className="size-4" aria-hidden />
+                    <span>{battle?.name ?? t('battleMissing')}</span>
+                    {battle && (
+                        <span className="sd-cph-r">
+                            {battleStatusLabel(tAll, battle.status)}
+                        </span>
+                    )}
+                </h3>
+            )}
             <div className="sd-cbody">
                 {state.kind === 'ready' && action !== 'none' && (
                     <HudButton
@@ -84,8 +87,14 @@ export function BattleTab({ campaignId, page, play }: SceneTabProps) {
 
     const rows = battleRows(page.content);
 
+    const pending = rows.length > 0 && !play.lookup.battles;
+
     return (
         <div className="sd-pane" data-pane="battle">
+            {pending && play.briefs.loading && <LoadingState count={1} />}
+            {pending && play.briefs.failed && (
+                <ErrorState error={null} onRetry={play.briefs.retry} />
+            )}
             {rows.length === 0 && (
                 <section className="sd-panel">
                     <p className="sd-empty sd-cph">{t('noBattles')}</p>

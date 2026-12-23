@@ -52,6 +52,20 @@ export function DiceRoller({
 
     const { sides, count } = pick.data;
 
+    const root = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        if (!open) return;
+
+        const onDown = (e: PointerEvent) => {
+            if (!root.current?.contains(e.target as Node)) setOpen(false);
+        };
+
+        document.addEventListener('pointerdown', onDown, true);
+
+        return () => document.removeEventListener('pointerdown', onDown, true);
+    }, [open]);
+
     const active = open || isRolling;
 
     useEffect(() => {
@@ -60,6 +74,7 @@ export function DiceRoller({
 
     return (
         <div
+            ref={root}
             className="relative"
             onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
         >
@@ -80,6 +95,7 @@ export function DiceRoller({
             {open && (
                 <div
                     role="dialog"
+                    data-workbench
                     aria-label={t('dialog')}
                     className="absolute top-11 right-0 w-64 space-y-3 rounded-lg border border-hud-rule bg-hud-panel p-3 text-hud-bone shadow-2xl"
                 >

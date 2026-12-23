@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useLayoutEffect, useState } from 'react';
 
 // must match the `@container desk` breakpoints in scenario-desk.css
 export const SCENES_DRAWER_MAX = 800;
@@ -8,6 +8,7 @@ export const CONTEXT_DRAWER_MAX = 1040;
 
 export type DeskLayout = {
     ref: (el: HTMLElement | null) => void;
+    measured: boolean;
     scenesInDrawer: boolean;
     contextInDrawer: boolean;
 };
@@ -19,7 +20,8 @@ export function useDeskLayout(): DeskLayout {
 
     const ref = useCallback((node: HTMLElement | null) => setEl(node), []);
 
-    useEffect(() => {
+    // before paint, so the context zone is not seen empty on desktop
+    useLayoutEffect(() => {
         if (!el) return;
 
         const measure = () => setWidth(el.getBoundingClientRect().width);
@@ -37,6 +39,7 @@ export function useDeskLayout(): DeskLayout {
 
     return {
         ref,
+        measured: width !== null,
         scenesInDrawer: width !== null && width <= SCENES_DRAWER_MAX,
         contextInDrawer: width !== null && width <= CONTEXT_DRAWER_MAX,
     };

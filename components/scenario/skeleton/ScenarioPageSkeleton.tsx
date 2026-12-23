@@ -52,7 +52,7 @@ export function ScenarioPageSkeleton() {
                             ))}
                         </div>
                     </aside>
-                    <main className="sd-center sd-panel">
+                    <div className="sd-center sd-panel">
                         <Bone className="h-[280px] w-full rounded-none max-sm:h-[190px]" />
                         <div className="flex flex-col items-center gap-3 px-7 py-5">
                             <Bone className="h-9 w-40" />
@@ -72,7 +72,7 @@ export function ScenarioPageSkeleton() {
                                 </section>
                             ))}
                         </div>
-                    </main>
+                    </div>
                     <aside className="sd-zone sd-zone-context">
                         {Array.from({ length: CONTEXT }, (_, i) => (
                             <div

@@ -30,7 +30,11 @@ export interface PlayerAudioValue {
     sound: { unlocked: boolean; unlock(): void; failed: boolean };
     prefs: AudioPrefs;
     dm: PlayerAudioDm | null;
+    // reported by the one mounted YouTube player, for docks that do not own it
+    youtube: YoutubeStatus & { report(status: YoutubeStatus): void };
 }
+
+export type YoutubeStatus = { needsTap: boolean; failed: boolean };
 
 export const AudioPlayerContext = createContext<PlayerAudioValue | null>(null);
 
@@ -96,6 +100,21 @@ export function usePlayerAudioValue(host: AudioHost): {
         [control, library, campaignId, readOnly]
     );
 
+    const [status, setStatus] = useState<YoutubeStatus>({
+        needsTap: false,
+        failed: false,
+    });
+
+    const report = useCallback(
+        (next: YoutubeStatus) =>
+            setStatus((prev) =>
+                prev.needsTap === next.needsTap && prev.failed === next.failed
+                    ? prev
+                    : next
+            ),
+        []
+    );
+
     const value = useMemo(
         () => ({
             state: audio,
@@ -103,8 +122,9 @@ export function usePlayerAudioValue(host: AudioHost): {
             sound: { unlocked, unlock, failed },
             prefs,
             dm,
+            youtube: { ...status, report },
         }),
-        [audio, clockOffsetMs, unlocked, unlock, failed, prefs, dm]
+        [audio, clockOffsetMs, unlocked, unlock, failed, prefs, dm, status, report]
     );
 
     return { value, audioRef: media.ref };

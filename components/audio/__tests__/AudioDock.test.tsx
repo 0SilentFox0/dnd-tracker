@@ -33,7 +33,11 @@ vi.mock('@/lib/api/tracks', () => ({
     updateTrack: vi.fn(async () => ({})),
 }));
 
-const yt = vi.hoisted(() => ({ needsTap: false, crash: false }));
+const yt = vi.hoisted(() => ({
+    needsTap: false,
+    failed: false,
+    crash: false,
+}));
 
 vi.mock('@/lib/hooks/audio/useYoutubeSync', async () => {
     const { useEffect } = await import('react');
@@ -50,7 +54,7 @@ vi.mock('@/lib/hooks/audio/useYoutubeSync', async () => {
             return {
                 ref: () => undefined,
                 needsTap: yt.needsTap,
-                failed: false,
+                failed: yt.failed,
             };
         },
     };
@@ -115,6 +119,7 @@ beforeEach(() => {
     localStorage.clear();
     vi.clearAllMocks();
     yt.needsTap = false;
+    yt.failed = false;
     yt.crash = false;
     stubMediaElement();
     vi.mocked(getTracks).mockResolvedValue([
@@ -126,6 +131,71 @@ beforeEach(() => {
 afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
+});
+
+describe('AudioDock standby host with an inline dock', () => {
+    const Page = () => (
+        <BattleAudioProvider>
+            <AudioDock placement="standby" />
+            <AudioDock placement="inline" video={false} />
+        </BattleAudioProvider>
+    );
+
+    const mount = () =>
+        render(<Page />, {
+            wrapper: fakeScene({ isDM: false, audio: ytState }).wrapper,
+        });
+
+    const unlock = (view: ReturnType<typeof mount>) =>
+        fireEvent.click(
+            view.getByRole('button', { name: 'music.player.unlock' })
+        );
+
+    const host = (view: ReturnType<typeof mount>) =>
+        view.container.querySelector('[data-youtube-player]')?.closest(
+            '[data-battle-audio]'
+        );
+
+    it('stays hidden, then surfaces the same player while a tap is needed', () => {
+        const view = mount();
+
+        unlock(view);
+
+        const player = view.container.querySelector('[data-youtube-player]');
+
+        expect(host(view)?.className).toBe('sr-only');
+
+        yt.needsTap = true;
+        view.rerender(<Page />);
+
+        expect(host(view)?.getAttribute('data-battle-audio')).toBe('standby');
+        expect(host(view)?.hasAttribute('inert')).toBe(false);
+        expect(
+            view.container.querySelectorAll('[data-youtube-player]')
+        ).toHaveLength(1);
+        expect(view.container.querySelector('[data-youtube-player]')).toBe(
+            player
+        );
+        expect(
+            view.getByRole('region', { name: 'music.player.label' }).textContent
+        ).toContain('music.player.tapPlayer');
+
+        yt.needsTap = false;
+        view.rerender(<Page />);
+        expect(host(view)?.className).toBe('sr-only');
+    });
+
+    it('reports an unavailable video in the inline dock', () => {
+        yt.failed = true;
+
+        const view = mount();
+
+        unlock(view);
+
+        expect(
+            view.getByRole('region', { name: 'music.player.label' }).textContent
+        ).toContain('music.player.videoUnavailable');
+    });
 });
 
 describe('AudioDock — гравець', () => {

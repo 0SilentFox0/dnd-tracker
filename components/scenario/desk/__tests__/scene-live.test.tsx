@@ -32,9 +32,12 @@ vi.mock('@/lib/hooks/audio', () => ({
     }),
 }));
 vi.mock('@/lib/hooks/common', () => ({ useNotify: () => vi.fn() }));
+
+const host = vi.hoisted(() => vi.fn(() => ({})));
+
 vi.mock('@/lib/hooks/show', async () => ({
     useShowKeys: (await import('@/lib/hooks/show/useShowKeys')).useShowKeys,
-    useShowAudioHost: () => ({}),
+    useShowAudioHost: host,
     usePusherShowSync: sync,
 }));
 vi.mock('@/lib/hooks/scenario', async () => {
@@ -77,7 +80,7 @@ const addRow = () => {
 };
 
 const live = (play: ScenarioPlay, playing = true, extra?: React.ReactNode) => (
-    <SceneLive campaignId="c" play={play} playing={playing}>
+    <SceneLive campaignId="c" play={play} playing={playing} library={false}>
         {extra}
     </SceneLive>
 );
@@ -119,7 +122,10 @@ describe('SceneLive', () => {
     it('is the only YouTube host and takes the subscription while not playing', () => {
         const view = render(live(playStub()));
 
-        expect(view.getByTestId('dock-hidden')).toBeTruthy();
+        expect(view.getByTestId('dock-standby')).toBeTruthy();
+        expect(host).toHaveBeenLastCalledWith(
+            expect.objectContaining({ readLibrary: false })
+        );
         expect(sync).toHaveBeenLastCalledWith('c', false);
 
         view.rerender(live(playStub(), false));

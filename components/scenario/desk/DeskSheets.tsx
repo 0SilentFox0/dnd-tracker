@@ -5,7 +5,6 @@ import { useTranslations } from 'next-intl';
 
 import { SceneEntities } from './SceneEntities';
 
-import { OnboardingHint } from '@/components/onboarding/OnboardingHint';
 import { ScenarioSummaryPanel } from '@/components/scenario/page/ScenarioSummaryPanel';
 import { Presence } from '@/components/ui/presence';
 import { SideSheet } from '@/components/ui/side-sheet';
@@ -55,13 +54,7 @@ export function DeskSheets({ campaignId, pageId, sheets }: Props) {
                 <SceneEntities campaignId={campaignId} pageId={pageId} />
             ))}
             {sheet('summary', ts('title'), () => (
-                <>
-                    <OnboardingHint id="dm.summaries" className="mb-3 text-left" />
-                    <ScenarioSummaryPanel
-                        campaignId={campaignId}
-                        pageId={pageId}
-                    />
-                </>
+                <ScenarioSummaryPanel campaignId={campaignId} pageId={pageId} />
             ))}
         </>
     );

@@ -36,7 +36,12 @@ export function ScenarioDesk({
     // sheets portal into the book so they inherit its themed tokens
     const [book, setBook] = useState<HTMLElement | null>(null);
 
-    const { ref: measureRef, scenesInDrawer, contextInDrawer } = layout;
+    const {
+        ref: measureRef,
+        measured,
+        scenesInDrawer,
+        contextInDrawer,
+    } = layout;
 
     const deskRef = useCallback(
         (el: HTMLElement | null) => {
@@ -78,7 +83,8 @@ export function ScenarioDesk({
                         className="sd-zone sd-zone-context"
                         aria-label={t('panel.title')}
                     >
-                        {zones.context}
+                        {/* its effects fetch: wait to know it is not a drawer */}
+                        {measured && zones.context}
                     </aside>
                 )}
             </div>

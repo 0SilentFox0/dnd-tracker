@@ -44,6 +44,8 @@ export interface ScenarioPlay {
     runBattle(row: ScenarioRow): void;
     pending: boolean;
     control: ShowControl;
+    // why `lookup.battles` is still null
+    briefs: { loading: boolean; failed: boolean; retry(): void };
 }
 
 export function useScenarioPlay(
@@ -61,9 +63,11 @@ export function useScenarioPlay(
 
     const control = useShowControl(campaignId, notify);
 
-    const { data: briefs } = useBattleBriefs(campaignId, {
+    const briefsQuery = useBattleBriefs(campaignId, {
         enabled: enabled && hasBattleBindings(content),
     });
+
+    const { data: briefs } = briefsQuery;
 
     const deckIds = boundDeckIds(content);
 
@@ -155,5 +159,10 @@ export function useScenarioPlay(
         },
         pending: control.pending || battleRun.pending,
         control,
+        briefs: {
+            loading: briefsQuery.isLoading,
+            failed: briefsQuery.isError,
+            retry: () => void briefsQuery.refetch(),
+        },
     };
 }

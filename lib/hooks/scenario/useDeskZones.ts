@@ -36,6 +36,8 @@ export function useDeskZones(
 
     const sheetOpen = usable && drawer && right === 'context';
 
+    const mounted = hasContext && (drawer || !railHidden);
+
     return {
         focus,
         toggleFocus: () => {
@@ -56,7 +58,9 @@ export function useDeskZones(
                     : undefined,
         },
         context: {
-            mounted: hasContext && (drawer || !railHidden),
+            mounted,
+            // the panel is really on screen, so its data may be requested
+            shown: layout.measured && !focus && mounted && (!drawer || sheetOpen),
             sheet: {
                 open: sheetOpen,
                 onOpenChange: (open: boolean) =>

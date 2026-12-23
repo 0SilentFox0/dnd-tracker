@@ -29,7 +29,7 @@ export function AudioPlayerPanel({
 }) {
     const t = useTranslations('music');
 
-    const { state, sound, prefs, dm } = usePlayerAudio();
+    const { state, sound, prefs, dm, youtube } = usePlayerAudio();
 
     return (
         <section
@@ -123,6 +123,14 @@ export function AudioPlayerPanel({
             {sound.failed && (
                 <p role="alert" className="mt-1 text-[var(--enemy)]">
                     {t('player.trackUnavailable')}
+                </p>
+            )}
+            {view.noVideo && youtube.needsTap && (
+                <p className="mt-1 text-hud-muted">{t('player.tapPlayer')}</p>
+            )}
+            {view.noVideo && youtube.failed && (
+                <p role="alert" className="mt-1 text-[var(--enemy)]">
+                    {t('player.videoUnavailable')}
                 </p>
             )}
             {children}

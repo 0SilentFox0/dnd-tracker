@@ -22,8 +22,9 @@ export function AudioDock({
     video = true,
     unlock = true,
 }: {
-    // bar: a chip inside a framed strip, the panel drops below; hidden: the YouTube host only
-    placement: 'corner' | 'strip' | 'inline' | 'bar' | 'hidden';
+    // bar: a chip inside a framed strip, the panel drops below; hidden: the YouTube host only;
+    // standby: hidden until the player needs a tap
+    placement: 'corner' | 'strip' | 'inline' | 'bar' | 'hidden' | 'standby';
     collapseOn?: string | null;
     collapseTick?: number;
     defaultExpanded?: boolean;
@@ -32,7 +33,13 @@ export function AudioDock({
 }) {
     const t = useTranslations('music');
 
-    const { state, sound, dm, prefs } = usePlayerAudio();
+    const {
+        state,
+        sound,
+        dm,
+        prefs,
+        youtube: { needsTap },
+    } = usePlayerAudio();
 
     const wide = useMediaQuery(DESKTOP_QUERY);
 
@@ -83,12 +90,25 @@ export function AudioDock({
         </PlayerErrorBoundary>
     );
 
-    if (placement === 'hidden')
+    if (placement === 'hidden' || placement === 'standby') {
+        const surfaced = placement === 'standby' && needsTap;
+
+        // only attributes change: moving the node would reload the iframe
         return youtube ? (
-            <div data-battle-audio="hidden" className="sr-only" aria-hidden inert>
+            <div
+                data-battle-audio={surfaced ? 'standby' : 'hidden'}
+                className={
+                    surfaced
+                        ? 'fixed right-4 bottom-[calc(var(--rail-bottom-h,0px)+1rem)] z-50 rounded-xl border border-hud-rule bg-hud-panel p-3 text-sm text-hud-bone shadow-2xl'
+                        : 'sr-only'
+                }
+                aria-hidden={!surfaced || undefined}
+                inert={!surfaced}
+            >
                 {youtube}
             </div>
         ) : null;
+    }
 
     if (placement === 'bar')
         return (

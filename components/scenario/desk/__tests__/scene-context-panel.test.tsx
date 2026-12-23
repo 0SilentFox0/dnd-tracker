@@ -130,7 +130,7 @@ describe('SceneContextPanel', () => {
         const stub = play();
 
         render(panel(stub, { activeId: 's1' }));
-        fireEvent.click(screen.getByRole('button', { name: 'Почати бій' }));
+        fireEvent.click(screen.getByRole('button', { name: /^Почати бій/ }));
 
         expect(stub.runBattle).toHaveBeenCalledWith(
             expect.objectContaining({ id: 'r' })
@@ -141,13 +141,13 @@ describe('SceneContextPanel', () => {
         const view = render(panel(play('active'), { activeId: 's1' }));
 
         expect(
-            screen.getByRole('button', { name: 'Покликати в бій' })
+            screen.getByRole('button', { name: /^Покликати в бій/ })
         ).toBeTruthy();
 
         view.rerender(panel(play('completed'), { activeId: 's1' }));
         expect(
             screen
-                .getByRole('button', { name: 'Почати бій' })
+                .getByRole('button', { name: /^Почати бій/ })
                 .hasAttribute('disabled')
         ).toBe(true);
     });
@@ -179,5 +179,33 @@ describe('SceneContextPanel', () => {
         expect(
             container.querySelector('[data-tour="scenario.dock"]')
         ).toBeTruthy();
+    });
+
+    it('names the battle and prefers the active section over the slide on screen', () => {
+        const stub = play();
+
+        (stub.lookup.battles as Map<string, object>).set('b2', {
+            id: 'b2',
+            name: 'Міст',
+            status: 'prepared',
+        });
+        stub.currentRow = { id: 'elsewhere', battleId: 'b2' } as never;
+        (stub.lookup.battles as Map<string, object>).set('b1', {
+            id: 'b1',
+            name: 'Узлісся',
+            status: 'prepared',
+        });
+
+        render(panel(stub, { activeId: 's1' }));
+
+        const button = screen.getByRole('button', {
+            name: 'Почати бій: Узлісся',
+        });
+
+        expect(button.title).toBe('Почати бій: Узлісся');
+        fireEvent.click(button);
+        expect(stub.runBattle).toHaveBeenCalledWith(
+            expect.objectContaining({ id: 'r' })
+        );
     });
 });

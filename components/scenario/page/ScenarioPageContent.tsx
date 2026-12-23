@@ -1,5 +1,6 @@
 'use client';
 
+import { OnboardingHint } from '@/components/onboarding/OnboardingHint';
 import { ScenarioPageView } from '@/components/scenario';
 import type {
     ScenarioPlay,
@@ -31,7 +32,8 @@ export function ScenarioPageContent({
     const { progress, played, collapse } = reading;
 
     return (
-        <ScenarioPageView
+        <>
+            <ScenarioPageView
                 page={page}
                 campaignId={campaignId}
                 play={play}
@@ -49,6 +51,10 @@ export function ScenarioPageContent({
                 }}
                 collapse={collapse}
                 sceneOrder={sceneOrder}
-        />
+            />
+            {page.kind === 'scene' && (
+                <OnboardingHint id="dm.summaries" className="mx-6 mt-4" />
+            )}
+        </>
     );
 }

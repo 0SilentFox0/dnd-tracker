@@ -63,6 +63,7 @@
             "battle": "Battle",
             "location": "Location"
         },
+        "idle": "Nothing shown yet",
         "slides": "Slides",
         "locate": "Go to the slide's row",
         "sound": "Sound for players",

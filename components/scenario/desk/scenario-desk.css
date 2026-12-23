@@ -280,7 +280,7 @@ a.sd-scene:hover { border-color: var(--sd-line); background: var(--sd-gold-tint)
 }
 
 /* .scenario-book main (auto margins, 1180px cap) must not turn the grid item into fit-content */
-.scenario-book div.sd-center { margin-inline: 0; max-width: 100%; }
+.scenario-book div.sd-center { margin-inline: 0; max-width: 100%; padding-bottom: 16px; }
 .sd-meta { display: flex; justify-content: center; margin-top: 14px; }
 .sd-mchip { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--sd-line); background: transparent; color: var(--sd-text); font: 500 13px var(--font-scenario-sans), system-ui, sans-serif; cursor: pointer; }
 .sd-mchip svg { color: var(--sd-gold); }

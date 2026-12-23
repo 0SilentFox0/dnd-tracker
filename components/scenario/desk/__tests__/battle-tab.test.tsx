@@ -7,6 +7,7 @@ import { BattleTab } from '../context/BattleTab';
 
 import type { ScenarioPlay } from '@/lib/hooks/scenario';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
+import common from '@/messages/uk/common.json';
 import dashboard from '@/messages/uk/dashboard.json';
 import scenario from '@/messages/uk/scenario.json';
 import scenarioDesk from '@/messages/uk/scenarioDesk.json';
@@ -41,7 +42,7 @@ const tab = (page: ScenarioPage, stub = play()) =>
     render(
         <NextIntlClientProvider
             locale="uk"
-            messages={{ dashboard, scenario, scenarioDesk }}
+            messages={{ common, dashboard, scenario, scenarioDesk }}
         >
             <BattleTab campaignId="c" page={page} play={stub} />
         </NextIntlClientProvider>
@@ -75,6 +76,28 @@ describe('BattleTab', () => {
             '/campaigns/c/battles/b2',
         ]);
         expect(links[0].getAttribute('target')).toBe('_blank');
+    });
+
+    it('shows loading, then a retryable error, keeping the battle link', () => {
+        const retry = vi.fn();
+
+        const stub = (state: object) =>
+            ({
+                lookup: { battles: null, show: null },
+                briefs: { loading: false, failed: false, retry, ...state },
+                pending: false,
+            }) as unknown as ScenarioPlay;
+
+        tab(pageOf(row('r', 'b1')), stub({ loading: true }));
+        expect(screen.getByRole('status')).toBeTruthy();
+        expect(screen.getByRole('link')).toBeTruthy();
+
+        cleanup();
+        tab(pageOf(row('r', 'b1')), stub({ failed: true }));
+        fireEvent.click(screen.getByRole('button'));
+        expect(screen.getByRole('alert')).toBeTruthy();
+        expect(retry).toHaveBeenCalledOnce();
+        expect(screen.getByRole('link')).toBeTruthy();
     });
 
     it('marks a deleted battle', () => {

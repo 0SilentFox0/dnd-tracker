@@ -115,7 +115,25 @@ describe('useShowKeys and focused widgets', () => {
         return el.appendChild(document.createElement('button'));
     };
 
-    it.each(['tablist', 'slider', 'menu', 'listbox', 'radiogroup'])(
+    it.each(['menu', 'listbox', 'combobox'])(
+        'letters typed in a %s reach neither the show nor extra keys',
+        (role) => {
+            const onKey = vi.fn();
+
+            const { send } = setup(false, { KeyN: onKey, KeyM: onKey });
+
+            const target = widget(role);
+
+            press({ key: 'b', code: 'KeyB' }, target);
+            press({ key: 'n', code: 'KeyN' }, target);
+            press({ key: 'm', code: 'KeyM' }, target);
+
+            expect(send).not.toHaveBeenCalled();
+            expect(onKey).not.toHaveBeenCalled();
+        }
+    );
+
+    it.each(['tablist', 'slider', 'radiogroup'])(
         'arrows inside %s stay with the widget, letters still work',
         (role) => {
             const { send, finish } = setup();

@@ -41,13 +41,16 @@ export function SceneLive({
     campaignId,
     play,
     playing,
+    library,
     children,
-}: Live & { campaignId: string; children: ReactNode }) {
+}: Live & { campaignId: string; library: boolean; children: ReactNode }) {
     const notify = useNotify();
 
     const host = useShowAudioHost({
         campaignId,
         isDM: true,
+        // the track list is only read by the context panel's playlist
+        readLibrary: library,
         onFailure: notify,
     });
 
@@ -57,7 +60,7 @@ export function SceneLive({
     return (
         <AudioPlayerProvider host={host}>
             <SceneKeys play={play} playing={playing} />
-            <AudioDock placement="hidden" />
+            <AudioDock placement="standby" />
             {children}
         </AudioPlayerProvider>
     );

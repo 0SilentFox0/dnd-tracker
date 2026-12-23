@@ -23,18 +23,26 @@ function battleTarget(
     const section =
         content.sections.find((s) => s.id === activeId) ?? content.sections[0];
 
-    for (const row of [play.currentRow, ...(section?.rows ?? [])]) {
+    const rows = section?.rows ?? [];
+
+    // the slide on screen wins only inside the section being read
+    const onScreen = rows.some((r) => r.id === play.currentRow?.id)
+        ? play.currentRow
+        : null;
+
+    for (const row of [onScreen, ...rows, play.currentRow]) {
         if (!row) continue;
 
         const state = rowBattleState(row, play.lookup);
 
         const action = battleAction(state);
 
-        if (action !== 'none')
+        if (state.kind === 'ready' && action !== 'none')
             return {
                 row,
                 action,
-                called: state.kind === 'ready' && state.called,
+                called: state.called,
+                name: state.battle.name,
             };
     }
 
@@ -58,6 +66,8 @@ export function QuickActions({
         battleActionKey(target?.action ?? 'start', !!target?.called)
     );
 
+    const battleTitle = target ? `${battleLabel}: ${target.name}` : battleLabel;
+
     return (
         <div className="sd-qa2">
             <HudButton
@@ -73,7 +83,8 @@ export function QuickActions({
             <HudButton
                 type="button"
                 className="sd-qa"
-                title={battleLabel}
+                title={battleTitle}
+                aria-label={battleTitle}
                 disabled={!target || play.pending}
                 onClick={() => target && play.runBattle(target.row)}
             >
