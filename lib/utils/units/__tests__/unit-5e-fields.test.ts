@@ -4,7 +4,6 @@ import { importUnitSchema } from '@/lib/schemas/units';
 import { toUnitCreateData } from '@/lib/utils/units/import-units';
 import { toUnit } from '@/lib/utils/units/to-unit';
 import {
-    applyChallenge,
     buildUnitFormData,
     emptyUnitFormDefaults,
 } from '@/lib/utils/units/unit-form';
@@ -53,11 +52,6 @@ describe('unit 5e fields through form, toUnit, import', () => {
                 attacks: [],
             } as unknown as Unit)
         ).toMatchObject({ cr: null, multiattack: 1, saveProficiencies: [] });
-    });
-
-    it('applyChallenge підставляє майстерність з CR; зняття CR майстерність не чіпає', () => {
-        expect(applyChallenge(9)).toEqual({ cr: 9, proficiencyBonus: 4 });
-        expect(applyChallenge(null)).toEqual({ cr: null });
     });
 
     it('імпорт переносить поля 5e у рядок', () => {

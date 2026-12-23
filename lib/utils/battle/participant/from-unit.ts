@@ -329,13 +329,15 @@ export async function createBattleParticipantFromUnit(
     racesById: Record<string, Prisma.RaceGetPayload<object> | null> | undefined,
     rules: Ruleset
 ): Promise<BattleParticipant> {
-    const unit = withColumnView(row, ruleSystemOf(rules));
+    const system = ruleSystemOf(rules);
+
+    const unit = withColumnView(row, system);
 
     const race: UnitRace = racesById?.[unit.raceId ?? ''] ?? null;
 
     const monster = isStatblockUnit(rules, unit);
 
-    const xp = unitXp(unit);
+    const xp = unitXp(unit, system);
 
     const statblock = monster ? ((unit.statblock ?? {}) as UnitStatblock) : {};
 
@@ -354,7 +356,7 @@ export async function createBattleParticipantFromUnit(
         }),
     ];
 
-    const traits = ruleSystemOf(rules).traits?.unitBuild(
+    const traits = system.traits?.unitBuild(
         unit,
         resolvedAbilities,
         rules
@@ -404,7 +406,7 @@ export async function createBattleParticipantFromUnit(
     return resolveLimitFormulas(
         bakePassives(
             runParticipantParts(
-                ruleSystemOf(rules).participant?.fromUnit,
+                system.participant?.fromUnit,
                 participant,
                 { row: unit, rules, refs: {} }
             )

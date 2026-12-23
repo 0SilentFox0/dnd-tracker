@@ -65,10 +65,15 @@ describe('getUnitStats: 5e', () => {
     });
 
     it('монстр: мультиатака множить DPR зброї; CR і XP у статах', () => {
-        const s = getUnitStats({ ...base, cr: 2, statblock: true, multiattack: 2 });
+        const s = getUnitStats({
+            ...base,
+            cr: 2,
+            xp: 450,
+            statblock: true,
+            multiattack: 2,
+        });
 
         expect(s.dpr).toBe(9);
         expect(s).toMatchObject({ cr: 2, xp: 450 });
-        expect(getUnitStats({ ...base, cr: 2, xp: 500 }).xp).toBe(500);
     });
 });

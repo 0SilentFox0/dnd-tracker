@@ -1,4 +1,3 @@
-import { proficiencyForChallenge } from '@/lib/constants/challenge';
 import type { Unit } from '@/types/units';
 
 export function buildUnitFormData(unit: Unit): Partial<Unit> {
@@ -72,12 +71,6 @@ export function emptyUnitFormDefaults(): Partial<Unit> {
         statblock: {},
         spellcasting: { spells: [] },
     };
-}
-
-export function applyChallenge(cr: number | null): Partial<Unit> {
-    return cr === null
-        ? { cr: null }
-        : { cr, proficiencyBonus: proficiencyForChallenge(cr) };
 }
 
 const cleanAvatar = (avatar: string | null | undefined) =>

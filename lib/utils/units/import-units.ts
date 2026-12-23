@@ -93,7 +93,7 @@ export function toUnitCreateData(
         ...columns,
         gridSize: unit.gridSize,
         maxHp: unit.maxHp,
-        proficiencyBonus: resolveUnitProficiency(unit),
+        proficiencyBonus: resolveUnitProficiency(unit, system),
         attacks: unit.attacks as Prisma.InputJsonValue,
         abilities: abilitiesJson(importedAbilities(unit)),
         knownSpells: unit.knownSpells,

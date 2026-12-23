@@ -40,6 +40,30 @@ const FROZEN: Record<VocabKind, string[]> = {
         'corruption',
     ],
     unitImportFields: ['morale'],
+    skills: [
+        'acrobatics',
+        'animalHandling',
+        'arcana',
+        'athletics',
+        'deception',
+        'history',
+        'insight',
+        'intimidation',
+        'investigation',
+        'medicine',
+        'nature',
+        'perception',
+        'performance',
+        'persuasion',
+        'religion',
+        'sleightOfHand',
+        'stealth',
+        'survival',
+    ],
+    unitRatings: [
+        ...['0', '1/8', '1/4', '1/2'],
+        ...Array.from({ length: 30 }, (_, i) => String(i + 1)),
+    ],
 };
 
 const ids = (kind: VocabKind) => moduleVocab(kind).map((e) => e.id);

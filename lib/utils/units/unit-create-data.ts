@@ -58,7 +58,7 @@ export function unitCreateData(
         ...columnsOf(data),
         gridSize: data.gridSize,
         maxHp: data.maxHp,
-        proficiencyBonus: resolveUnitProficiency(data),
+        proficiencyBonus: resolveUnitProficiency(data, system),
         minTargets: data.minTargets,
         maxTargets: data.maxTargets,
         attacks: data.attacks as Prisma.InputJsonValue,

@@ -17,6 +17,7 @@ import type { UnitFromPrisma } from '@/lib/utils/battle/types/participant';
 import { type Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { withColumnView } from '@/lib/utils/rules/systems/column-view';
+import { unitXp } from '@/lib/utils/units/monster';
 import type { BattleParticipant } from '@/types/battle';
 import type { RaceRow } from '@/types/races';
 
@@ -166,7 +167,7 @@ export async function loadUnitLibraryStats(
         const built = builtById.get(u.id);
 
         const base = unitRowStats(
-            u,
+            { ...u, xp: unitXp(u, system) },
             spellsById,
             built && unitResistances(built),
             saveDcBaseOf(rules),

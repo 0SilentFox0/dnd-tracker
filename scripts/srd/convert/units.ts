@@ -1,3 +1,5 @@
+import '@/lib/utils/rules/systems/registry';
+
 import { coreAbility, noteAbility, uniqueId } from '../lib/abilities';
 import {
     type Fixture,
@@ -7,6 +9,7 @@ import {
     type Open5eData,
     slugTail,
 } from '../lib/open5e';
+import { SRD_RULES } from '../lib/rules-preset';
 import { bySlug, clamp, titleCase } from '../lib/text';
 import type { UnitAttackRow, UnitRow } from '../lib/types';
 import {
@@ -22,12 +25,12 @@ import {
 } from './monster-actions';
 
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
-import { proficiencyForChallenge } from '@/lib/constants/challenge';
 import type { WeaponTrait } from '@/lib/constants/weapon-traits';
 import type { Ability, Effect } from '@/lib/utils/abilities/schema';
 import { STATBLOCK_NOTE } from '@/lib/utils/abilities/statblock-note';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
 import { groupBy } from '@/lib/utils/common/collections';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import {
     engineAttackMod,
     multiattackCount,
@@ -37,6 +40,11 @@ import { battleSpeed, coreTrait } from '@/lib/utils/units/monster-core-traits';
 import type { UnitSpellcasting, UnitStatblock } from '@/types/units';
 
 export { multiattackCount };
+
+const ratingProficiency = (c: O5Creature): number =>
+    ruleSystemOf(SRD_RULES).progression.unitRating!.proficiency(
+        Number(c.challenge_rating)
+    );
 
 const SIZE_CELLS: Record<string, UnitRow['gridSize']> = {
     tiny: 1,
@@ -114,7 +122,7 @@ function attackFromRecord(
         attackBonus:
             a.to_hit_mod -
             mod -
-            proficiencyForChallenge(Number(c.challenge_rating)),
+            ratingProficiency(c),
         damageDice: dice
             ? withFlat(dice, (a.damage_bonus ?? 0) - mod)
             : String(Math.max(1, a.damage_bonus ?? 1)),
@@ -182,7 +190,7 @@ export function parseTextAttack(
         attackBonus: c
             ? Number(bonus) -
               mod -
-              proficiencyForChallenge(Number(c.challenge_rating))
+              ratingProficiency(c)
             : Number(bonus),
         damageDice: count
             ? withFlat(`${count}d${sides}`, c ? statDamage - mod : 0)

@@ -1,19 +1,33 @@
 import { describe, expect, it } from 'vitest';
 
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import {
     bestMentalAbility,
     monsterSaveDc,
     multiattackAbilities,
     readSaveProficiencies,
+    resolveUnitProficiency,
     unitXp,
 } from '@/lib/utils/units/monster';
 
 describe('monster helpers', () => {
-    it('unitXp: ручне XP має пріоритет; без CR і XP — null', () => {
-        expect(unitXp({ cr: 5 })).toBe(1800);
-        expect(unitXp({ cr: 5, xp: 2000 })).toBe(2000);
-        expect(unitXp({ cr: null, xp: 300 })).toBe(300);
-        expect(unitXp({ cr: null, xp: null })).toBeNull();
+    const rated = ruleSystemOf(DEFAULT_RULES);
+
+    const unrated = { progression: { ...rated.progression, unitRating: undefined } };
+
+    it('unitXp: a manual XP wins; no CR and no XP give null', () => {
+        expect(unitXp({ cr: 5 }, rated)).toBe(1800);
+        expect(unitXp({ cr: 5, xp: 2000 }, rated)).toBe(2000);
+        expect(unitXp({ cr: null, xp: 300 }, rated)).toBe(300);
+        expect(unitXp({ cr: null, xp: null }, rated)).toBeNull();
+    });
+
+    it('a system without ratings reads neither XP nor proficiency from the CR', () => {
+        expect(unitXp({ cr: 5 }, unrated)).toBeNull();
+        expect(unitXp({ cr: 5, xp: 2000 }, unrated)).toBe(2000);
+        expect(resolveUnitProficiency({ cr: 9, level: 1 }, rated)).toBe(4);
+        expect(resolveUnitProficiency({ cr: 9, level: 1 }, unrated)).toBe(2);
     });
 
     it('СК = база + майстерність + найкращий мод. Інт/Мдр/Хар; нічия — Інт', () => {

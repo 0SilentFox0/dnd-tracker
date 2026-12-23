@@ -29,7 +29,7 @@ import {
     spellTargeting,
 } from '@/lib/utils/spells/model/read';
 import type { SpellTargeting } from '@/lib/utils/spells/model/schema';
-import { monsterSaveDc, unitXp } from '@/lib/utils/units/monster';
+import { monsterSaveDc } from '@/lib/utils/units/monster';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type {
     CharacterDprBreakdown,
@@ -250,7 +250,7 @@ export function getUnitStats(unit: UnitStatsInput): UnitStats {
         ? monsterSaveDc(saveDcBase, unit.proficiencyBonus ?? 0, mental)
         : saveDcBase + (unit.proficiencyBonus ?? 0);
 
-    const xp = unitXp(unit);
+    const xp = unit.xp ?? null;
 
     const spell = bestSpell(unit.spells ?? [], unit, saveDc);
 

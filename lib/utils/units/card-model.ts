@@ -1,6 +1,5 @@
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import { AttackType } from '@/lib/constants/battle';
-import { challengeLabel } from '@/lib/constants/challenge';
 import type { AbilityFlowSummary } from '@/lib/utils/abilities/segments';
 import {
     getAbilityModifier,
@@ -8,6 +7,7 @@ import {
 } from '@/lib/utils/common/calculations';
 import { signed } from '@/lib/utils/common/format';
 import { getUnitImmunities } from '@/lib/utils/races/race-effects';
+import { ratingLabel } from '@/lib/utils/units/rating';
 import type { Unit, UnitStatblock } from '@/types/units';
 
 const HIGH_SCORE = 14;
@@ -80,7 +80,7 @@ export function unitCardModel(unit: Unit): UnitCardModel {
         stats: {
             initiative: unit.initiative,
             speed: unit.speed,
-            cr: unit.cr == null ? null : challengeLabel(unit.cr),
+            cr: unit.cr == null ? null : ratingLabel(unit.cr),
             xp: unit.xp ?? null,
             passivePerception:
                 unit.statblock?.senses?.passivePerception ?? null,

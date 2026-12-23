@@ -33,8 +33,10 @@ import { d20OnZeroHp } from './rules/zero-hp';
 
 import { textRef } from '@/lib/i18n/text-ref';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
+import { D20_SKILLS } from '@/systems/d20/constants/skills';
 import { D20_DAMAGE_MODEL } from '@/systems/d20/rules/damage-model';
 import { d20ZoneAttack } from '@/systems/d20/rules/magic/spell-roll';
+import { D20_UNIT_RATING } from '@/systems/d20/rules/progression/unit-rating';
 import { D20_HELD_DIE } from '@/systems/d20/rules/rider/held';
 import type { SheetRollSubject } from '@/types/characters';
 
@@ -56,6 +58,7 @@ export const D20_MODULE: RuleSystemDefinition = {
         proficiency: (level, rules) =>
             proficiencyForLevel(level, rules.formulas),
         classes: (rules) => rules.classes.enabled,
+        unitRating: D20_UNIT_RATING,
         encounterBudget: d20EncounterBudget,
         initiativeRange: (rules) => ({
             min: rules.initiative.heroMin,
@@ -65,6 +68,7 @@ export const D20_MODULE: RuleSystemDefinition = {
     stats: { columns: [{ owns: D20_STAT_COLUMNS }] },
     sheet: {
         blocks: [d20SheetBlock],
+        skills: D20_SKILLS,
         halfProficiency: d20HalfProficiency,
     },
     characteristics: {

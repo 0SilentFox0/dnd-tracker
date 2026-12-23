@@ -1,3 +1,4 @@
+import type { SystemSkill } from './skill-keys';
 import type { SystemData, SystemSlot } from './slot';
 import type { RuleSystemCombat } from './types-combat';
 import type {
@@ -126,6 +127,11 @@ export interface RuleSystemDefinition {
         hpLabel: HpLabel;
         /** Proficiency bonus of a level; none means the system has no such bonus */
         proficiency?(level: number, rules: Ruleset): number;
+        /** What the `cr` of a unit means; absent means the rating changes nothing */
+        unitRating?: {
+            xp(rating: number): number;
+            proficiency(rating: number): number;
+        };
         /** Fights by monster XP (`encounters.balance: 'xp'`); absent means the setup offers fair scaling only */
         encounterBudget?(rules: Ruleset): EncounterBudget;
         /** Columns a level change resets; parts of the composition are merged */
@@ -138,6 +144,8 @@ export interface RuleSystemDefinition {
     stats?: { columns: readonly StatColumnsPart[] };
     sheet?: {
         blocks: readonly SheetBlock[];
+        /** Skills a hero is trained in and rolls, in the order of the sheet; absent means the sheet has no skill section */
+        skills?: readonly SystemSkill[];
         /** Whether the classes halve the proficiency bonus on unproficient checks */
         halfProficiency?(classes: readonly ResolvedClassEntry[]): boolean;
     };

@@ -1,5 +1,10 @@
 import type { SystemMeta } from '@/lib/utils/rules/systems/meta';
 
+const WHOLE_CHALLENGE_RATINGS = Array.from({ length: 30 }, (_, i) => ({
+    id: String(i + 1),
+    value: i + 1,
+}));
+
 export const D20_META = {
     module: 'd20',
     kind: 'base',
@@ -53,6 +58,35 @@ export const D20_META = {
             order: 5,
         },
     ],
+    vocab: {
+        skills: [
+            { id: 'acrobatics', ability: 'dexterity' },
+            { id: 'animalHandling', ability: 'wisdom' },
+            { id: 'arcana', ability: 'intelligence' },
+            { id: 'athletics', ability: 'strength' },
+            { id: 'deception', ability: 'charisma' },
+            { id: 'history', ability: 'intelligence' },
+            { id: 'insight', ability: 'wisdom' },
+            { id: 'intimidation', ability: 'charisma' },
+            { id: 'investigation', ability: 'intelligence' },
+            { id: 'medicine', ability: 'wisdom' },
+            { id: 'nature', ability: 'intelligence' },
+            { id: 'perception', ability: 'wisdom' },
+            { id: 'performance', ability: 'charisma' },
+            { id: 'persuasion', ability: 'charisma' },
+            { id: 'religion', ability: 'intelligence' },
+            { id: 'sleightOfHand', ability: 'dexterity' },
+            { id: 'stealth', ability: 'dexterity' },
+            { id: 'survival', ability: 'wisdom' },
+        ],
+        unitRatings: [
+            { id: '0', value: 0 },
+            { id: '1/8', value: 0.125 },
+            { id: '1/4', value: 0.25 },
+            { id: '1/2', value: 0.5 },
+            ...WHOLE_CHALLENGE_RATINGS,
+        ],
+    },
     characteristicsColumns: [
         'strength',
         'dexterity',

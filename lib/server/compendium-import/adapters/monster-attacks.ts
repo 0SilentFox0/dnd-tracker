@@ -2,8 +2,8 @@ import { renderEntries } from '../entries';
 import { array, str } from './shared';
 
 import { type AbilityKey } from '@/lib/constants/abilities';
-import { proficiencyForChallenge } from '@/lib/constants/challenge';
 import type { WeaponTrait } from '@/lib/constants/weapon-traits';
+import { getProficiencyBonus } from '@/lib/utils/common/calculations';
 import { parseDice } from '@/lib/utils/common/dice';
 import {
     engineAttackMod,
@@ -123,13 +123,15 @@ export function parseAttack(
 
     const adjust = cr !== null && scores !== null;
 
+    const proficiency = getProficiencyBonus(Math.max(1, Math.ceil(cr ?? 0)));
+
     const finesse =
         adjust &&
         melee &&
         !tag?.includes('s') &&
         engineAttackMod(scores, 'melee', true) >
             engineAttackMod(scores, 'melee', false) &&
-        Number(hit) - proficiencyForChallenge(cr) ===
+        Number(hit) - proficiency ===
             engineAttackMod(scores, 'melee', true);
 
     const kind = melee ? 'melee' : 'ranged';
@@ -175,7 +177,7 @@ export function parseAttack(
         name: plainName(action.name),
         type: kind,
         attackBonus: adjust
-            ? residualAttackBonus(Number(hit), mod, cr)
+            ? residualAttackBonus(Number(hit), mod, proficiency)
             : Number(hit),
         damageDice: dice ? withFlat(dice, residual) : String(residual),
         damageType: types[0],

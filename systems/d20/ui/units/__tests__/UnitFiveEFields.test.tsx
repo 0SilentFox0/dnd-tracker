@@ -5,12 +5,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { UnitFiveEFields } from '../UnitFiveEFields';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
+import { render } from '@/lib/i18n/test/render-uk';
 import {
     proficiencyForChallenge,
     xpForChallenge,
-} from '@/lib/constants/challenge';
-import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
-import { render } from '@/lib/i18n/test/render-uk';
+} from '@/systems/d20/constants/challenge';
 
 enableRealIntl();
 vi.mock('@/components/ui/select-field', async () => ({

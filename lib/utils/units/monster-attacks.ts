@@ -1,5 +1,4 @@
 import { type AbilityKey } from '@/lib/constants/abilities';
-import { proficiencyForChallenge } from '@/lib/constants/challenge';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
 import { clamp } from '@/lib/utils/common/clamp';
 
@@ -49,12 +48,12 @@ export function engineAttackMod(
     return type === 'ranged' ? dex : str;
 }
 
-/** Statblock to-hit minus what the engine adds on its own (ability modifier + CR proficiency). */
+/** Statblock to-hit minus what the engine adds on its own (ability modifier + proficiency). */
 export const residualAttackBonus = (
     toHit: number,
     mod: number,
-    cr: number
-): number => toHit - mod - proficiencyForChallenge(cr);
+    proficiency: number
+): number => toHit - mod - proficiency;
 
 export function withFlat(dice: string, flat: number): string {
     return flat === 0 ? dice : `${dice}${flat > 0 ? '+' : ''}${flat}`;

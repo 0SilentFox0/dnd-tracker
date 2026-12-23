@@ -7,8 +7,11 @@ import { Label } from '@/components/ui/label';
 import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
-import { CHALLENGE_OPTIONS, xpForChallenge } from '@/lib/constants/challenge';
-import { applyChallenge } from '@/lib/utils/units/unit-form';
+import {
+    CHALLENGE_OPTIONS,
+    xpForChallenge,
+} from '@/systems/d20/constants/challenge';
+import { applyChallenge } from '@/systems/d20/rules/progression/unit-rating';
 import type { Unit } from '@/types/units';
 
 type CountKey = 'multiattack' | 'legendaryActions' | 'legendaryResistances';

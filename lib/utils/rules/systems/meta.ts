@@ -1,3 +1,4 @@
+import type { AbilityKey } from '@/lib/constants/abilities';
 import type { WhatsNewEntry } from '@/lib/onboarding/types';
 import { i18nNamespaces } from '@/lib/utils/rules/systems/i18n-namespaces';
 // <systems:generated>
@@ -117,6 +118,10 @@ export interface ColumnRefMeta {
 }
 
 export interface VocabShapes {
+    /** Skill keys stored in heroes, classes, backgrounds and choices, in the order the sheet lists them */
+    skills: { id: string; ability: AbilityKey };
+    /** Values the `cr` column may hold; `id` is how the rating is written */
+    unitRatings: { id: string; value: number };
     abilitySources: { id: string; itemLike?: true; table?: string };
     abilityStats: {
         id: string;

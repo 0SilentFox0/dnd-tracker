@@ -1,19 +1,21 @@
 import { describe, expect, it } from 'vitest';
 
+import { isUnitRating, ratingLabel } from '@/lib/utils/units/rating';
 import {
     CHALLENGE_OPTIONS,
-    CHALLENGE_RATINGS,
-    challengeLabel,
-    isChallengeRating,
     proficiencyForChallenge,
     xpForChallenge,
-} from '@/lib/constants/challenge';
+} from '@/systems/d20/constants/challenge';
+import { applyChallenge } from '@/systems/d20/rules/progression/unit-rating';
+
+const RATINGS = CHALLENGE_OPTIONS.map((o) => Number(o.value));
 
 describe('CR tables', () => {
-    it('34 значення: 0, дроби, 1–30', () => {
-        expect(CHALLENGE_RATINGS).toHaveLength(34);
-        expect(CHALLENGE_RATINGS.slice(0, 5)).toEqual([0, 0.125, 0.25, 0.5, 1]);
-        expect(CHALLENGE_RATINGS.at(-1)).toBe(30);
+    it('34 values: 0, the fractions, 1-30, each worth XP', () => {
+        expect(RATINGS).toHaveLength(34);
+        expect(RATINGS.slice(0, 5)).toEqual([0, 0.125, 0.25, 0.5, 1]);
+        expect(RATINGS.at(-1)).toBe(30);
+        expect(RATINGS.filter((cr) => xpForChallenge(cr) === 0)).toEqual([]);
     });
 
     it('XP за CR (SRD)', () => {
@@ -85,17 +87,22 @@ describe('CR tables', () => {
             expect(proficiencyForChallenge(cr)).toBe(prof);
     });
 
-    it('підписи й валідація', () => {
-        expect([0, 0.125, 0.25, 0.5, 7].map(challengeLabel)).toEqual([
+    it('labels and valid values', () => {
+        expect([0, 0.125, 0.25, 0.5, 7].map(ratingLabel)).toEqual([
             '0',
             '1/8',
             '1/4',
             '1/2',
             '7',
         ]);
-        expect(isChallengeRating(0.25)).toBe(true);
-        expect(isChallengeRating(0.3)).toBe(false);
-        expect(isChallengeRating(31)).toBe(false);
+        expect(isUnitRating(0.25)).toBe(true);
+        expect(isUnitRating(0.3)).toBe(false);
+        expect(isUnitRating(31)).toBe(false);
         expect(CHALLENGE_OPTIONS[1]).toEqual({ value: '0.125', label: '1/8' });
+    });
+
+    it('picking a rating sets the proficiency; clearing it leaves the proficiency alone', () => {
+        expect(applyChallenge(9)).toEqual({ cr: 9, proficiencyBonus: 4 });
+        expect(applyChallenge(null)).toEqual({ cr: null });
     });
 });

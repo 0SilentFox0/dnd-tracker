@@ -1,4 +1,3 @@
-import { isChallengeRating } from '@/lib/constants/challenge';
 import {
     BOOLEAN_WORDS,
     FALSE_WORDS,
@@ -6,6 +5,7 @@ import {
 } from '@/lib/constants/import-aliases';
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/config';
 import { normalizeDiceText } from '@/lib/utils/common/dice';
+import { isUnitRating } from '@/lib/utils/units/rating';
 import { specialAbilitiesToAbilities } from '@/lib/utils/units/special-abilities';
 import {
     parseAttacksDetailed,
@@ -220,7 +220,7 @@ function parseCr(raw: unknown): ParsedValue {
               : Number(m[0].replace(/^\s*cr\s*/i, '').replace(',', '.'));
     }
 
-    return Number.isFinite(n) && isChallengeRating(n)
+    return Number.isFinite(n) && isUnitRating(n)
         ? { value: n }
         : { issue: detail('crExpected', { got: String(raw) }) };
 }

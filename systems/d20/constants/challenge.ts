@@ -1,4 +1,5 @@
 import { getProficiencyBonus } from '@/lib/utils/common/calculations';
+import { D20_META } from '@/systems/d20/meta';
 
 const XP_BY_CR: ReadonlyArray<readonly [number, number]> = [
     [0, 10],
@@ -39,29 +40,11 @@ const XP_BY_CR: ReadonlyArray<readonly [number, number]> = [
 
 const XP_MAP = new Map(XP_BY_CR);
 
-const FRACTIONS: Record<string, string> = {
-    '0.125': '1/8',
-    '0.25': '1/4',
-    '0.5': '1/2',
-};
+export const xpForChallenge = (cr: number): number => XP_MAP.get(cr) ?? 0;
 
-export const CHALLENGE_RATINGS: readonly number[] = XP_BY_CR.map(([cr]) => cr);
+export const proficiencyForChallenge = (cr: number): number =>
+    getProficiencyBonus(Math.max(1, Math.ceil(cr)));
 
-export const isChallengeRating = (v: number): boolean => XP_MAP.has(v);
-
-export function xpForChallenge(cr: number): number {
-    return XP_MAP.get(cr) ?? 0;
-}
-
-export function proficiencyForChallenge(cr: number): number {
-    return getProficiencyBonus(Math.max(1, Math.ceil(cr)));
-}
-
-export function challengeLabel(cr: number): string {
-    return FRACTIONS[String(cr)] ?? String(cr);
-}
-
-export const CHALLENGE_OPTIONS = CHALLENGE_RATINGS.map((cr) => ({
-    value: String(cr),
-    label: challengeLabel(cr),
-}));
+export const CHALLENGE_OPTIONS = D20_META.vocab.unitRatings.map(
+    ({ id, value }) => ({ value: String(value), label: id })
+);

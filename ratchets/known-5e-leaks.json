@@ -107,7 +107,7 @@
         "level": "lib/utils/units/unit-create-data.ts#level: data.level",
         "levelScaling": "prisma/schema/core.prisma#levelScaling ",
         "multiattack": "lib/utils/units/unit-create-data.ts#multiattack: data.multiattack",
-        "proficiencyBonus": "lib/utils/units/unit-create-data.ts#resolveUnitProficiency(data)",
+        "proficiencyBonus": "lib/utils/units/unit-create-data.ts#resolveUnitProficiency(data, system)",
         "saveProficiencies": "lib/utils/units/unit-create-data.ts#saveProficiencies: data.saveProficiencies",
         "spellcasting": "lib/utils/units/unit-create-data.ts#spellcasting: data.spellcasting",
         "statblock": "lib/utils/units/unit-create-data.ts#statblock: data.statblock",

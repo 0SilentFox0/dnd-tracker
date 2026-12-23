@@ -2,10 +2,10 @@ import { z } from 'zod';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { AttackType, RECHARGE_THRESHOLDS } from '@/lib/constants/battle';
-import { isChallengeRating } from '@/lib/constants/challenge';
 import { WEAPON_TRAITS } from '@/lib/constants/weapon-traits';
 import { SystemDataSchema } from '@/lib/schemas/common';
 import { AbilitiesSchema } from '@/lib/utils/abilities/schema';
+import { isUnitRating } from '@/lib/utils/units/rating';
 
 export const unitAttackSchema = z.object({
     name: z.string(),
@@ -39,7 +39,7 @@ export const unitAvatarSchema = z.preprocess(
 
 const challengeSchema = z
     .number()
-    .refine(isChallengeRating, 'units.validation.challengeRating')
+    .refine(isUnitRating, 'units.validation.challengeRating')
     .describe('5e challenge rating (0.125 = 1/8); null for a unit without one');
 
 const monsterFields = {

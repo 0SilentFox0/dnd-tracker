@@ -4,10 +4,6 @@ import {
     SPELLCASTING_ABILITIES,
     type SpellcastingAbility,
 } from '@/lib/constants/abilities';
-import {
-    proficiencyForChallenge,
-    xpForChallenge,
-} from '@/lib/constants/challenge';
 import { MONSTER_SENSE_KEYS } from '@/lib/constants/monster';
 import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
 import { resolveAbilities } from '@/lib/utils/abilities/build/resolve';
@@ -15,6 +11,7 @@ import {
     getAbilityModifier,
     getProficiencyBonus,
 } from '@/lib/utils/common/calculations';
+import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { UnitStatblock } from '@/types/units';
 
@@ -24,13 +21,15 @@ function hasChallenge<T extends { cr?: number | null }>(
     return u.cr !== null && u.cr !== undefined;
 }
 
-export function unitXp(u: {
-    cr?: number | null;
-    xp?: number | null;
-}): number | null {
+type RatingRules = Pick<RuleSystemDefinition, 'progression'>;
+
+export function unitXp(
+    u: { cr?: number | null; xp?: number | null },
+    { progression }: RatingRules
+): number | null {
     if (u.xp !== null && u.xp !== undefined) return u.xp;
 
-    return hasChallenge(u) ? xpForChallenge(u.cr) : null;
+    return hasChallenge(u) ? (progression.unitRating?.xp(u.cr) ?? null) : null;
 }
 
 export function bestMentalAbility(
@@ -117,14 +116,15 @@ export function monsterSenseAbilities(
     );
 }
 
-export function resolveUnitProficiency(u: {
-    proficiencyBonus?: number | null;
-    cr?: number | null;
-    level: number;
-}): number {
+export function resolveUnitProficiency(
+    u: { proficiencyBonus?: number | null; cr?: number | null; level: number },
+    system?: RatingRules
+): number {
     if (u.proficiencyBonus) return u.proficiencyBonus;
 
-    if (hasChallenge(u)) return proficiencyForChallenge(u.cr);
+    const rating = system?.progression.unitRating;
+
+    if (hasChallenge(u) && rating) return rating.proficiency(u.cr);
 
     return u.proficiencyBonus === 0 ? getProficiencyBonus(u.level) : 2;
 }
