@@ -69,9 +69,25 @@
 - кампанії: `campaigns/campaign-limit.ts` (також імпорт і копіювання контенту); ліміт перевіряється повторно в транзакції створення під `pg_advisory_xact_lock` на користувача (`assertCampaignQuotaLocked`, `enforceCampaignLimit`); світові мапи так само під локом кампанії; гравці: `campaigns/join-campaign.ts`;
 - кубики: `users/dice-style.ts` (`isStandardDiceStyle` — стиль стандартний, лише якщо збігається з пресетом точно; у кампанії власні стилі користувачів без функції показуються стандартними);
 - завантаження: світові мапи (`world/map-handlers.ts`, асистент `writers-maps.ts`), бойові мапи (`battle-maps/library-service/create.ts`), музика (`audio/track-store.ts`, ресурс `tracks`), колоди (`show/deck-operations.ts`, `slide-ops.ts`), звуки (`soundboard/library-store.ts`), копіювання контенту (`content/copy/*`);
-- функції: AI (`ai-handlers/guard.ts`, `images.ts`), MCP-токени й `/api/mcp`, публікація шаблонів (`templates/publish-service.ts`, `action-service/template.ts`).
+- функції: AI і API-токени (таблиця нижче), публікація шаблонів (`templates/publish-service.ts`, `action-service/template.ts`).
 
 - дзвінок: `callVoice` (усі плани, з 2026-12-20 і Free) і `callVideo` (Legend) за планом **DM** кампанії: токен-маршрут `call/token` (`assertFeature(callVoice)`, `video` у токені від `callVideo`, `canPublishSources` без камери на Hero) і `callAvailability` для UI ([call.md](call.md)).
+
+### Роут → функція плану → ліміт запитів
+
+План — завжди **ДМ кампанії**. Усі scope-и таблиці fail-closed без Redis ([platform.md](platform.md)). Рядки AI і MCP стереже `lib/__tests__/ai-route-guards.test.ts`: він сам знаходить роути, чий граф імпортів доходить до виклику моделі, тож новий без рядка, функції плану чи ліміту падає.
+
+| Роут (`/api/campaigns/[id]/…`) | Функція | Scope | Ліміт |
+|---|---|---|---|
+| `POST ai/threads/[threadId]/chat` | `aiAssistant` | `assistant-chat` | 20 / 60 с |
+| `POST scenario/[pageId]/summary` | `aiAssistant` | `scenario-summary` | 10 / 10 хв |
+| `POST sessions/[sessionId]/retell` | `aiAssistant` | `session-retell` | 10 / 10 хв |
+| `POST content-import/[kind]/ai-map` | `aiAssistant` | `content-import-ai-map` | 10 / 10 хв |
+| `POST characters/draft/backstory` | `aiAssistant` | `draft-backstory` | 10 / 10 хв |
+| `POST characters/draft/avatar` | `aiAssistant` + `aiImages` | `draft-avatar` | 10 / 10 хв |
+| `POST decks/generate-image` | `aiAssistant` + `aiImages` | `ai-slide-image` | 20 / 10 хв |
+| `POST assistant/intents/[intentId]/confirm` | `aiImages`, лише дія `show.generate` | `assistant-confirm` | 20 / 60 с |
+| `POST /api/mcp` і кожен REST-запит з API-токеном | `mcpTokens` | `mcp` (токен) + `mcp-campaign` (кампанія) | 120 / 60 с + 600 / 60 с |
 
 Пониження тарифу нічого не видаляє: понад ліміт блокується лише створення нового.
 
