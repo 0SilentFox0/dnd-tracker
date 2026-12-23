@@ -302,6 +302,95 @@ it('lateOlderCacheSnapshotCannotRollBackSavedEditor', async () => {
     expect(result.current.state).toBe('saved');
 });
 
+describe('a newer version from outside', () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => {
+        vi.useRealTimers();
+        vi.clearAllMocks();
+    });
+
+    const key = scenarioKeys.page('c', 'p1');
+
+    const mount = () => {
+        const client = new QueryClient();
+
+        client.setQueryData(key, page);
+
+        const { result } = renderHook(() => useScenarioDraft('c', page), {
+            wrapper: ({ children }: { children: ReactNode }) => (
+                <QueryClientProvider client={client}>
+                    {children}
+                </QueryClientProvider>
+            ),
+        });
+
+        const arrive = (version: number, title: string) =>
+            act(async () => {
+                client.setQueryData(key, {
+                    ...page,
+                    version,
+                    content: rename(title)(page.content),
+                });
+                await vi.advanceTimersByTimeAsync(0);
+            });
+
+        return { client, result, arrive };
+    };
+
+    const startSave = async (
+        result: ReturnType<typeof mount>['result'],
+        title: string
+    ) => {
+        let resolve: (v: { version: number }) => void = () => {};
+
+        vi.mocked(api.saveScenarioContent).mockImplementationOnce(
+            () =>
+                new Promise((r) => {
+                    resolve = r;
+                })
+        );
+        act(() => result.current.setContent(rename(title)));
+        await act(async () => vi.advanceTimersByTimeAsync(1500));
+        expect(result.current.state).toBe('saving');
+
+        return (version: number) => act(async () => resolve({ version }));
+    };
+
+    it('replaces a clean draft', async () => {
+        const { result, arrive } = mount();
+
+        await arrive(2, 'theirs');
+
+        expect(result.current.state).toBe('saved');
+        expect(result.current.content.legend[0].label).toBe('theirs');
+    });
+
+    it('is a conflict with local edits, and nothing is sent', async () => {
+        const { result, arrive } = mount();
+
+        act(() => result.current.setContent(rename('mine')));
+        await arrive(2, 'theirs');
+        await act(async () => vi.advanceTimersByTimeAsync(3000));
+
+        expect(result.current.state).toBe('conflict');
+        expect(result.current.content.legend[0].label).toBe('mine');
+        expect(api.saveScenarioContent).not.toHaveBeenCalled();
+    });
+
+    it('is a conflict when it is newer than the save under way', async () => {
+        const { client, result, arrive } = mount();
+
+        const finish = await startSave(result, 'mine');
+
+        await arrive(3, 'theirs');
+        await finish(2);
+
+        expect(result.current.state).toBe('conflict');
+        expect(result.current.content.legend[0].label).toBe('mine');
+        expect(client.getQueryData(key)).toMatchObject({ version: 3 });
+    });
+});
+
 describe('a meta save that marks the scene played', () => {
     beforeEach(() => {
         vi.useFakeTimers();

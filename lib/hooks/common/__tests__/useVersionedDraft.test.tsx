@@ -149,6 +149,27 @@ describe('useVersionedDraft', () => {
         expect(result.current.status.error).toBe('not saved');
     });
 
+    it('a failed patch is sent again together with the newer one', async () => {
+        const write = vi
+            .fn()
+            .mockRejectedValueOnce(new ApiError('x', 500, '/x'))
+            .mockResolvedValueOnce(res(2));
+
+        const { result } = setup({ write });
+
+        act(() => result.current.edit({ a: 'x' }));
+        await act(() => vi.advanceTimersByTimeAsync(MS));
+        act(() => result.current.edit({ b: 'y' }));
+        await act(() => vi.advanceTimersByTimeAsync(MS));
+
+        expect(write).toHaveBeenLastCalledWith({
+            expectedVersion: 1,
+            a: 'x',
+            b: 'y',
+        });
+        expect(result.current.status.state).toBe('saved');
+    });
+
     it('ignores edits when read-only', async () => {
         const { result, write } = setup({ readOnly: true });
 
