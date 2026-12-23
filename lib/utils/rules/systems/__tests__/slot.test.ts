@@ -104,6 +104,36 @@ describe('SlotCodec.extend', () => {
         ).toBeUndefined();
     });
 
+    it('a scene part keeps its stored shape, null and empty values included', () => {
+        const scene = defineSlot<Record<string, unknown>>(
+            'd20',
+            (raw) => raw as Record<string, unknown>
+        );
+
+        const pending = scene.extend<{ pending?: unknown }>(
+            'morale',
+            (raw) => raw as { pending?: unknown }
+        );
+
+        const prev = {
+            key: 'd20',
+            data: { n: 1, ext: { morale: { pending: { id: 'p' } }, other: 1 } },
+        };
+
+        expect(pending.write({ pending: null }, prev)).toStrictEqual({
+            key: 'd20',
+            data: { n: 1, ext: { morale: { pending: null }, other: 1 } },
+        });
+        expect(pending.write({}, prev)).toStrictEqual({
+            key: 'd20',
+            data: { n: 1, ext: { morale: {}, other: 1 } },
+        });
+        expect(pending.write({})).toStrictEqual({
+            key: 'd20',
+            data: { ext: { morale: {} } },
+        });
+    });
+
     it('ignores prev of another key', () => {
         expect(
             retaliation.write({ left: 1 }, { key: 'wfrp', data: { x: 1 } })

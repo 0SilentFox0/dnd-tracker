@@ -1,4 +1,7 @@
+import { defineModuleExt, withExtEntry } from './module-ext';
+
 import { isRecord } from '@/lib/utils/common/is-record';
+
 export type SystemData = Record<string, unknown>;
 
 export interface SystemSlot {
@@ -44,34 +47,15 @@ export const defineSlot = <T>(
         extend: <E>(
             module: string,
             parseExt: (raw: unknown) => E | undefined
-        ): SlotCodec<E> => {
-            const sub: SlotCodec<E> = {
+        ): SlotCodec<E> => ({
+            key,
+            read: defineModuleExt(codec, module, { parse: parseExt }).read,
+            write: (data, prev) => ({
                 key,
-                read: (slot) => {
-                    if (
-                        slot?.key !== key ||
-                        !isRecord(slot.data) ||
-                        !isRecord(slot.data.ext)
-                    )
-                        return undefined;
-
-                    return parseExt(slot.data.ext[module]);
-                },
-                write: (data, prev) => {
-                    const base = prevData(key, prev);
-
-                    const ext = isRecord(base.ext) ? base.ext : {};
-
-                    return {
-                        key,
-                        data: { ...base, ext: { ...ext, [module]: data } },
-                    };
-                },
-                extend: codec.extend,
-            };
-
-            return sub;
-        },
+                data: withExtEntry(prevData(key, prev), module, data),
+            }),
+            extend: codec.extend,
+        }),
     };
 
     return codec;
