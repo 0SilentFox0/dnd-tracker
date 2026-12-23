@@ -11,6 +11,16 @@ vi.mock('@/lib/server/billing/entitlements', async () =>
     (await import('@/lib/test/mock-entitlements')).entitlementsStub()
 );
 
+vi.mock('@/lib/supabase/server', () => ({
+    createClient: async () => ({
+        auth: {
+            getUser: async () => ({
+                data: { user: { id: 'dm' } },
+                error: null,
+            }),
+        },
+    }),
+}));
 fakeModule('@/lib/utils/api/api-auth', () => ({ requireDM: vi.fn() }));
 fakeModule('@/lib/db', () => {
     const prisma: Record<string, unknown> = {

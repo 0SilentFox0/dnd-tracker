@@ -7,6 +7,16 @@ import { prisma } from '@/lib/db';
 vi.mock('@/lib/server/billing/entitlements', async () =>
     (await import('@/lib/test/mock-entitlements')).entitlementsStub()
 );
+vi.mock('@/lib/supabase/server', () => ({
+    createClient: async () => ({
+        auth: {
+            getUser: async () => ({
+                data: { user: { id: 'dm' } },
+                error: null,
+            }),
+        },
+    }),
+}));
 vi.mock('@/lib/utils/api/api-auth', () => ({ requireDM: vi.fn() }));
 vi.mock('@/lib/cache/tags', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@/lib/cache/tags')>()),

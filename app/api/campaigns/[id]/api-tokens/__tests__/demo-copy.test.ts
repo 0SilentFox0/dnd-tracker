@@ -13,6 +13,16 @@ const hoisted = vi.hoisted(() => ({
 vi.mock('@/lib/server/billing/entitlements', async () =>
     (await import('@/lib/test/mock-entitlements')).entitlementsStub()
 );
+vi.mock('@/lib/supabase/server', () => ({
+    createClient: async () => ({
+        auth: {
+            getUser: async () => ({
+                data: { user: { id: 'u1' } },
+                error: null,
+            }),
+        },
+    }),
+}));
 vi.mock('@/lib/auth', () => ({ getSessionUserId: hoisted.session }));
 vi.mock('@/lib/db', () => ({
     prisma: { campaign: { findUnique: hoisted.findCampaign } },

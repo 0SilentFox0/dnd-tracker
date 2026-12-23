@@ -14,7 +14,7 @@ import { assertFeature, getCampaignPlan } from '@/lib/server/billing/entitlement
 import { requireDM } from '@/lib/utils/api/api-auth';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { parseBody } from '@/lib/utils/api/parse-body';
-import { requireNonDemoDM } from '@/lib/utils/api/require-non-demo-dm';
+import { requireLiveNonDemoDM } from '@/lib/utils/api/require-live-dm';
 
 export const listApiTokensHandler = (campaignId: string) =>
     guarded(
@@ -27,7 +27,7 @@ export const listApiTokensHandler = (campaignId: string) =>
 export const createApiTokenHandler = (req: Request, campaignId: string) =>
     guarded(
         'create api token',
-        () => requireNonDemoDM(campaignId),
+        () => requireLiveNonDemoDM(campaignId),
         async (access) => {
             assertFeature(await getCampaignPlan(campaignId), 'mcpTokens');
 
@@ -61,7 +61,7 @@ export const revokeApiTokenHandler = (campaignId: string, tokenId: string) =>
 export const rotateApiTokenHandler = (campaignId: string, tokenId: string) =>
     guarded(
         'rotate api token',
-        () => requireNonDemoDM(campaignId),
+        () => requireLiveNonDemoDM(campaignId),
         async (access) => {
             assertFeature(await getCampaignPlan(campaignId), 'mcpTokens');
 
