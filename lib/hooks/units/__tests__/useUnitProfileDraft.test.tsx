@@ -11,6 +11,9 @@ import { saveUnitProfile } from '@/lib/api/unit-profile';
 import { LOCATION_AUTOSAVE_MS } from '@/lib/constants/world';
 import type { UnitProfileResponse } from '@/types/unit-profile';
 
+vi.mock('@/lib/hooks/common/useUnsavedChangesGuard', () => ({
+    useUnsavedChangesGuard: vi.fn(),
+}));
 vi.mock('@/lib/api/unit-profile', () => ({
     getUnitProfile: vi.fn(),
     saveUnitProfile: vi.fn(),

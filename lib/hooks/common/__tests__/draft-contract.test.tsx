@@ -141,6 +141,20 @@ const closesTab = () => {
 
 const conflict = () => new ApiError('conflict', 409, '/x');
 
+/** True when the click on a link to another page was held back by a question. */
+const asksOnLink = () => {
+    const link = document.body.appendChild(document.createElement('a'));
+
+    link.setAttribute('href', '/campaigns/x');
+    // happy-dom would follow it and move the test to that page
+    link.addEventListener('click', (e) => e.preventDefault());
+    confirm.mockClear();
+    link.click();
+    link.remove();
+
+    return confirm.mock.calls.length > 0;
+};
+
 describe.each([
     ['useScenarioDraft', useScenarioRig],
     ['useVersionedDraft', useVersionedRig],
@@ -343,5 +357,24 @@ describe.each([
 
         expect(result.current.state).toBe(state);
         expect(closesTab()).toBe(false);
+    });
+
+    it.each([
+        ['error', () => new ApiError('x', 500, '/x')],
+        ['conflict', conflict],
+    ])('a link asks in the %s state', async (state, failure) => {
+        server.write.mockRejectedValueOnce(failure());
+
+        const { result } = mount(useRig);
+
+        act(() => result.current.edit('a'));
+        expect(asksOnLink()).toBe(false);
+
+        await wait();
+        expect(result.current.state).toBe(state);
+        expect(asksOnLink()).toBe(true);
+
+        await act(() => result.current.reload());
+        expect(asksOnLink()).toBe(false);
     });
 });

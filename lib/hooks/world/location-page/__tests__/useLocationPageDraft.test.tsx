@@ -19,6 +19,9 @@ import type {
     LocationPageResponse,
 } from '@/types/world-location';
 
+vi.mock('@/lib/hooks/common/useUnsavedChangesGuard', () => ({
+    useUnsavedChangesGuard: vi.fn(),
+}));
 vi.mock('@/lib/api/world', () => ({
     getLocationPage: vi.fn(),
     saveLocationPage: vi.fn(),

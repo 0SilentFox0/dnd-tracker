@@ -10,6 +10,9 @@ import { scenarioKeys, useScenarioDraft } from '@/lib/hooks/scenario';
 import { locationPageKeys } from '@/lib/hooks/world';
 import type { ScenarioPage } from '@/types/scenario';
 
+vi.mock('@/lib/hooks/common/useUnsavedChangesGuard', () => ({
+    useUnsavedChangesGuard: vi.fn(),
+}));
 vi.mock('@/lib/api/scenario', () => ({
     saveScenarioContent: vi.fn(),
     getScenarioPage: vi.fn(),

@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { useUnsavedChangesGuard } from './useUnsavedChangesGuard';
+
 import { ApiError } from '@/lib/api/client';
 
 export type DraftState = 'saved' | 'dirty' | 'saving' | 'error' | 'conflict';
@@ -170,6 +172,9 @@ export function useVersionedDraft<V extends object, R>({
             setError(textRef.current.reloadFailed);
         }
     }, []);
+
+    // dirty and saving need no question: leaving flushes them
+    useUnsavedChangesGuard(state === 'error' || state === 'conflict');
 
     useEffect(() => {
         const warn = (e: BeforeUnloadEvent) => {

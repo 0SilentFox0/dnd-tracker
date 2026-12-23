@@ -6,6 +6,10 @@ import { useVersionedDraft } from '../useVersionedDraft';
 
 import { ApiError } from '@/lib/api/client';
 
+vi.mock('@/lib/hooks/common/useUnsavedChangesGuard', () => ({
+    useUnsavedChangesGuard: vi.fn(),
+}));
+
 type V = { a: string; b: string };
 
 type R = { values: V; version: number };

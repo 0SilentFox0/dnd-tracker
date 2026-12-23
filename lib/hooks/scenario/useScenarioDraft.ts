@@ -10,7 +10,10 @@ import { ApiError } from '@/lib/api/client';
 import { getScenarioPage, saveScenarioContent } from '@/lib/api/scenario';
 import { SCENARIO_AUTOSAVE_MS } from '@/lib/constants/scenario';
 import { registerAssistantBeforeApply } from '@/lib/hooks/ai/useAssistantEffects';
-import { useOptionalNotify } from '@/lib/hooks/common';
+import {
+    useOptionalNotify,
+    useUnsavedChangesGuard,
+} from '@/lib/hooks/common';
 import { locationPageKeys } from '@/lib/hooks/world';
 import type { ScenarioContent, ScenarioPage } from '@/types/scenario';
 
@@ -291,6 +294,9 @@ export function useScenarioDraft(campaignId: string, page: ScenarioPage) {
             if (event.query.queryHash === pageHash) sync();
         });
     }, [campaignId, page.id, queryClient]);
+
+    // dirty and saving need no question: leaving flushes them
+    useUnsavedChangesGuard(state === 'error' || state === 'conflict');
 
     useEffect(() => {
         const warn = (e: BeforeUnloadEvent) => {

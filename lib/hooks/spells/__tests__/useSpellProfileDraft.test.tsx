@@ -11,6 +11,9 @@ import { saveSpellProfile } from '@/lib/api/spell-profile';
 import { LOCATION_AUTOSAVE_MS } from '@/lib/constants/world';
 import type { SpellProfileResponse } from '@/types/spell-profile';
 
+vi.mock('@/lib/hooks/common/useUnsavedChangesGuard', () => ({
+    useUnsavedChangesGuard: vi.fn(),
+}));
 vi.mock('@/lib/api/spell-profile', () => ({
     getSpellProfile: vi.fn(),
     saveSpellProfile: vi.fn(),
