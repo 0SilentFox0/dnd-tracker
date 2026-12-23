@@ -72,6 +72,10 @@ Initiative functions (`scoreInitiative`, `calculateInitiative`, `compareInitiati
 
 `applyBattleDelta` (`lib/utils/battle/client`) patches the cached `BattleScene` (old version ignored, gap or patch for an unknown id → one GET). After a Pusher gap or a tab hidden > 15 s, `usePusherBattleSync` asks for the version and refetches only when it is newer. `useBattleAction` sends `expectedVersion`; 409 → refetch + battle toast. `actionIndex` in the client log is the event `seq` (rollback target).
 
+A `redacted` public delta is applied when all participants of the viewer are allies before and after it; otherwise `useSceneRefetch` defers one GET by 400 ms and skips it if the own answer already brought that version (see [participant-privacy-scope.md](participant-privacy-scope.md), «Коли `redacted` дельта потребує GET»). Without Pusher, `useBattle` polls `versionOnly` and reads the full scene only for a newer version; an invalidated scene is read at once. The summary key includes `completedAt`.
+
+**Record PATCH (S3-8).** `PATCH /battles/[battleId]` (the DM's setup form) answers `{ id, version, changed }`: only the fields that got a new value (`recordChanges`, `lib/server/battles/record-patch.ts`), `null` removes one, start zones come alone as `changed.startZones`. `writeBattlePatch` (`lib/hooks/battles/write-battle-delta.ts`) merges it under the version rules of a delta: an older version is ignored, a gap is one GET. The full scene is still the answer when the map itself changes (own map edited or removed, library map linked, pinned again or unlinked): the server composes that map with the edges and tile cells of its library version. The assistant takes only the version.
+
 ## Player UI logic
 
 Wizards (attack, spellbook, player turn) are reducers in `lib/utils/battle/flows` driven by hooks in `lib/hooks/battle`. What a player may see (health states instead of enemy HP, AC known from attacks, observed traits from `actionDetails.damageSteps`, turn queue with morale extra turns) is `lib/utils/battle/view`. Hiding is client-side, except the reserve: `reserveStub` (`lib/utils/battle/participant/reserve.ts`) gives players only `{ basicInfo: { id, side }, battleData: { reserved: true } }` on the server — in GET/SSR, mutation responses and the public Pusher delta (`stubReserve`, `battle-response.ts`); a `PREPARED` battle is hidden from players completely (`prepared-view.ts`: a stub scene, bare version steps, a refetch signal on start and reset). Everything else (enemy stats, `battleData.system`, `battleData.dying`, `ext.morale.cap`, `scene.system`) is visible to the player in the network; see [participant-privacy-scope.md](participant-privacy-scope.md). Participant sources (`character`/`unit` ids in setup, join and record updates) are checked for the campaign by `assertParticipantSources` (`lib/server/battles/participant-sources.ts`; foreign id → `ContentError`), shared by `action-service` and `record-service`.
@@ -526,6 +530,14 @@ Spell reducer/payload facade — `flows/spell-flow.ts` (guards — `spell-flow-g
   - **Рух ДМ:** звичайна дальність (`remainingMovement` у `grid/path.ts`), без окремої стелі (`dmMoveCap` прибрано); параметри `map`/`dmUserId` у `moveBudget` лишились лише через сервер-виклики.
   - **Контраст:** текст HUD у світлих палітрах фіксований `#e6dccb` (на темній мапі), не `text-hud-bone`.
 
+
+## Targets hidden by fog
+
+A player cannot pick an enemy the fog hides: `unseenTargetIds` (`lib/utils/battle/validation/unseen-targets.ts`) takes `fogHiddenForPlayers`, the same union of all players and allies the scene is redacted with, and keeps the enemies of the caster. Such an id is looked up as if it were not in the battle, so the 422 is the one of an unknown id (`targetMissing` for a spell, `NOT_FOUND` for an ability) and nothing is spent. It covers every id a player sends as a chosen target: `resolveCastTargets` (one or several targets, the centre of an area picked by id; spells of items and grants, previews) and `runAbilityUse` (abilities on an action or bonus action).
+
+- Not affected: the DM, a battle without a map, with the fog off or in a map mode, allies, the caster, a fallen enemy lying in sight. Off-map creatures keep the answer of `canInteract`.
+- Whoever the server finds itself is still hit in the fog: a template aimed at a cell (the sent ids are ignored), all enemies, jumps of a chain. The target of a counterspell is named by the server (`serverTargets`), and a cast resumed after a pause is not checked again.
+- Weapon attacks and wfrp operations with a `targetId` have no such check.
 
 ## Map reach look, path preview and fog visuals (game UI ch7)
 
