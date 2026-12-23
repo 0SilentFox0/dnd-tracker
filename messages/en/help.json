@@ -21,7 +21,7 @@
       },
       "s2": {
         "heading": "How to invite players",
-        "b0": "The invite code is in the \"Campaign settings\" block on the campaign page. A player enters it on the campaigns page via \"Join a campaign\"."
+        "b0": "The invite code is in the \"Campaign settings\" block on the campaign page. A player enters it on the campaigns page via \"Join a campaign\". The \"New code\" button next to the code creates a new one: the old code and the links you have sent stop working. When you remove a player, the code changes by itself."
       },
       "s3": {
         "heading": "Hero drafts",

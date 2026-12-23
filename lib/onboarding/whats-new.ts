@@ -6,6 +6,12 @@ export const WHATS_NEW_BUNDLED = 15;
 
 const CORE_WHATS_NEW: WhatsNewEntry[] = [
     {
+        id: '2026-12-23-invite-code',
+        date: '2026-12-23',
+        audience: 'dm',
+        href: '/help/dm-quickstart',
+    },
+    {
         id: '2026-12-23-scenario-desk',
         date: '2026-12-23',
         audience: 'dm',

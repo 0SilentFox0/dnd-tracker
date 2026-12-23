@@ -1,4 +1,8 @@
 {
+  "2026-12-23-invite-code": {
+    "title": "A new invite code in one click",
+    "body": "The invite code on the campaign page now has a \"New code\" button: the old code and the links you have sent stop working, and current members stay. When you remove a player, the code changes by itself."
+  },
   "2026-12-23-scenario-desk": {
     "title": "A new scene page",
     "body": "A scene now has three zones: sections on the left, text in the middle, and the show, music and battle on the right, beside the text. The editor has a section inspector and drag and drop for sections. A scene can have its own banner, and the page can be printed."
