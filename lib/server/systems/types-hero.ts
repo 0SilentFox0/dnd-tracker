@@ -10,7 +10,10 @@ import type {
 } from '@/lib/utils/battle/types/participant';
 import type { ChoiceRefs } from '@/lib/utils/characters/choices/walk';
 import type { Ruleset } from '@/lib/utils/rules/schema';
-import type { HeroBuildRefs } from '@/lib/utils/rules/systems/types-hero';
+import type {
+    HeroBuildRefs,
+    HeroRaceRow,
+} from '@/lib/utils/rules/systems/types-hero';
 import type { ChoicesState, StartingKit } from '@/types/choices';
 
 /** Scalar columns of the hero row the build decides; the core writes them over the fields of the body */
@@ -31,8 +34,8 @@ export interface HeroCreateInput extends HeroWriteCtx {
 
 export interface HeroPatchInput extends HeroWriteCtx {
     data: z.infer<typeof updateCharacterSchema>;
-    /** Fresh row with the column view applied */
-    current: CharacterFromPrisma;
+    /** Stored row with the column view applied */
+    current: Omit<CharacterFromPrisma, 'inventory'>;
     rng?: () => number;
 }
 
@@ -55,10 +58,11 @@ export interface SystemHeroServer {
     /** Rows of `heroBuild.resolve`; what the battle context already holds is not read again */
     loadBuildRefs(input: {
         character: CharacterFromPrisma;
+        race: HeroRaceRow | null;
         rules: Ruleset;
         context?: CampaignSpellContext;
     }): Promise<HeroBuildRefs>;
     onCreate(input: HeroCreateInput): Promise<HeroCreateResult>;
-    /** `level` in the result = the build decides it itself: the level of the body is ignored and no level resets run */
+    /** `level` in the result = the build decides it itself: the level of the body is ignored and no level resets run. Seen level, level limits and resets of a plain level stay with the core */
     onPatch(input: HeroPatchInput): Promise<HeroColumns>;
 }

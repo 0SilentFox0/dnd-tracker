@@ -14,6 +14,7 @@ import { D20_CONDITION_SET } from './rules/conditions';
 import { d20CritCatalog } from './rules/crit/catalog';
 import { d20Damage } from './rules/damage';
 import { d20CombineResistance } from './rules/damage/resistance';
+import { D20_HERO_BUILD } from './rules/hero/build';
 import { d20Initiative, d20TieBreak } from './rules/initiative';
 import { D20_MAGIC } from './rules/magic';
 import { d20UnitSpellDc } from './rules/participant/unit-spell-dc';
@@ -118,6 +119,7 @@ export const D20_MODULE: RuleSystemDefinition = {
     },
     conditionSet: D20_CONDITION_SET,
     magic: D20_MAGIC,
+    heroBuild: D20_HERO_BUILD,
     identity: { alignments: true },
     lineage: true,
     attacks: true,

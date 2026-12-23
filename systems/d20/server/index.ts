@@ -4,6 +4,7 @@ import type { CoreActionBody } from '../rules/actions/schema';
 import { backgroundsResource } from './content/backgrounds';
 import { classesResource } from './content/classes';
 import { D20_BALANCE } from './balance';
+import { D20_HERO_SERVER } from './hero';
 import { D20_OPERATIONS } from './operations';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
@@ -17,6 +18,7 @@ export const D20_MODULE_SERVER: SystemServer = {
     schemas: {},
     balance: D20_BALANCE,
     operations: D20_OPERATIONS,
+    hero: D20_HERO_SERVER,
     contentKinds: {
         classes: { resource: classesResource },
         backgrounds: { resource: backgroundsResource },
