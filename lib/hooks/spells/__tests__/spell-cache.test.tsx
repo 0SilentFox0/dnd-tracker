@@ -88,6 +88,7 @@ async function open() {
     [...full, api.getSpellsByIds].forEach((get) => get.mockClear());
 
     return {
+        client,
         result,
         expectOnlyItsBook: async () => {
             await waitFor(() =>
@@ -169,6 +170,27 @@ describe('a saved spell goes into the cache', () => {
         expect(api.getSpells).not.toHaveBeenCalled();
         expect(api.getSpellRefs).not.toHaveBeenCalled();
         expect(api.getSpellsByIds).not.toHaveBeenCalled();
+    });
+
+    it('two writes answered in reverse order leave the newer row', async () => {
+        const { client, result } = await open();
+
+        const older = Promise.withResolvers<Spell>();
+
+        api.moveSpellToGroup.mockReturnValueOnce(older.promise);
+        api.removeSpellFromGroup.mockResolvedValueOnce(BOLT);
+
+        await act(async () => {
+            result.current.move.mutate({ spellId: 'bolt', groupId: 'g1' });
+            result.current.leave.mutate('bolt');
+            await new Promise((resolve) => setTimeout(resolve, 10));
+            older.resolve({ ...BOLT, groupId: 'g1', spellGroup: FIRE });
+        });
+
+        await waitFor(() => expect(client.isMutating()).toBe(0));
+        expect(result.current.list.data?.[1].spellGroup).toBeNull();
+        expect(result.current.refs.data?.[1]).not.toHaveProperty('spellGroup');
+        expect(result.current.detail.data?.spellGroup).toBeNull();
     });
 
     it('group moves and the appearance text use the answer too', async () => {

@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { putUnit } from './cache';
-import { unitKeys, unitWriteKeys } from './keys';
+import { unitKeys, unitWriteKeys, unitWriteScope } from './keys';
 
 import {
     createUnit,
@@ -58,6 +58,7 @@ export function useCreateUnit(campaignId: string) {
     const queryClient = useQueryClient();
 
     return useCrudMutation({
+        scope: unitWriteScope(campaignId),
         mutationFn: (data: Partial<Unit>) => createUnit(campaignId, data),
         invalidateKeys: [battleKeys.balance(campaignId)],
         onSuccess: (unit) => {
@@ -69,6 +70,7 @@ export function useCreateUnit(campaignId: string) {
 
 export function useDeleteAllUnits(campaignId: string) {
     return useCrudMutation({
+        scope: unitWriteScope(campaignId),
         mutationFn: () => deleteAllUnits(campaignId),
         invalidateKeys: unitWriteKeys(campaignId),
     });
@@ -76,6 +78,7 @@ export function useDeleteAllUnits(campaignId: string) {
 
 export function useDeleteUnit(campaignId: string) {
     return useCrudMutation({
+        scope: unitWriteScope(campaignId),
         mutationFn: (unitId: string) => deleteUnit(campaignId, unitId),
         invalidateKeys: unitWriteKeys(campaignId),
     });
@@ -85,6 +88,7 @@ export function useUpdateUnit(campaignId: string) {
     const queryClient = useQueryClient();
 
     return useCrudMutation({
+        scope: unitWriteScope(campaignId),
         mutationFn: ({
             unitId,
             data,

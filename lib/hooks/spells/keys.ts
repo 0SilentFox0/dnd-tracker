@@ -12,3 +12,8 @@ export const spellKeys = {
         ['spell-profile', campaignId, spellId] as const,
     groups: (campaignId: string) => ['spell-groups', campaignId] as const,
 };
+
+/** Writes put their answers into the lists, so an older answer must not come after a newer one */
+export const spellWriteScope = (campaignId: string) => ({
+    id: `spells:${campaignId}`,
+});

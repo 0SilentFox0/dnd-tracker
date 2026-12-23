@@ -32,6 +32,8 @@ export function useCrudMutation<
     errorText?: string;
     /** mutateAsync resolves only after the invalidated queries refetched */
     awaitInvalidation?: boolean;
+    /** mutations with the same scope id run one after another, so their answers arrive in order */
+    scope?: Options<TData, TError, TVariables, TContext>['scope'];
     onMutate?: Options<TData, TError, TVariables, TContext>['onMutate'];
     onSuccess?: Options<TData, TError, TVariables, TContext>['onSuccess'];
     onError?: Options<TData, TError, TVariables, TContext>['onError'];
@@ -46,6 +48,7 @@ export function useCrudMutation<
         invalidateKeys = [],
         errorText,
         awaitInvalidation = false,
+        scope,
         onMutate,
         onSuccess,
         onError,
@@ -54,6 +57,7 @@ export function useCrudMutation<
 
     const mutation = useMutation<TData, TError, TVariables, TContext>({
         mutationFn,
+        scope,
         onMutate,
         onSuccess: async (data, variables, onMutateResult, context) => {
             const keys =

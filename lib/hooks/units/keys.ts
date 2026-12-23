@@ -14,6 +14,11 @@ export const unitKeys = {
         ['unit-profile', campaignId, unitId] as const,
 };
 
+/** Writes put their answers into the lists, so an older answer must not come after a newer one */
+export const unitWriteScope = (campaignId: string) => ({
+    id: `units:${campaignId}`,
+});
+
 /** Unit writes change enemy power in battle balance (its query includes unit stats). */
 export const unitWriteKeys = (campaignId: string) => [
     unitKeys.list(campaignId),

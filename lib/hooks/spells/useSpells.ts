@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { usePutSpell } from './cache';
-import { spellKeys } from './keys';
+import { spellKeys, spellWriteScope } from './keys';
 
 import {
     createSpell,
@@ -56,6 +56,7 @@ export function useCreateSpellGroup(campaignId: string) {
 
 export function useRenameSpellGroup(campaignId: string) {
     return useCrudMutation({
+        scope: spellWriteScope(campaignId),
         mutationFn: (data: { groupId: string; name: string }) =>
             renameSpellGroup(campaignId, data.groupId, data.name),
         invalidateKeys: [
@@ -67,6 +68,7 @@ export function useRenameSpellGroup(campaignId: string) {
 
 export function useUpdateSpellGroup(campaignId: string) {
     return useCrudMutation({
+        scope: spellWriteScope(campaignId),
         mutationFn: (data: {
             groupId: string;
             name?: string;
@@ -86,6 +88,7 @@ export function useUpdateSpellGroup(campaignId: string) {
 
 export function useRemoveAllSpellsFromGroup(campaignId: string) {
     return useCrudMutation({
+        scope: spellWriteScope(campaignId),
         mutationFn: (groupId: string) =>
             removeAllSpellsFromGroup(campaignId, groupId),
         invalidateKeys: [spellKeys.list(campaignId)],
@@ -94,6 +97,7 @@ export function useRemoveAllSpellsFromGroup(campaignId: string) {
 
 export function useRemoveSpellFromGroup(campaignId: string) {
     return useCrudMutation({
+        scope: spellWriteScope(campaignId),
         mutationFn: (spellId: string) =>
             removeSpellFromGroup(campaignId, spellId),
         onSuccess: usePutSpell(campaignId),
@@ -102,6 +106,7 @@ export function useRemoveSpellFromGroup(campaignId: string) {
 
 export function useMoveSpellToGroup(campaignId: string) {
     return useCrudMutation({
+        scope: spellWriteScope(campaignId),
         mutationFn: (data: { spellId: string; groupId: string | null }) =>
             moveSpellToGroup(campaignId, data.spellId, data.groupId),
         onSuccess: usePutSpell(campaignId),
@@ -110,6 +115,7 @@ export function useMoveSpellToGroup(campaignId: string) {
 
 export function useDeleteAllSpells(campaignId: string) {
     return useCrudMutation({
+        scope: spellWriteScope(campaignId),
         mutationFn: () => deleteAllSpells(campaignId),
         invalidateKeys: [
             spellKeys.list(campaignId),
@@ -127,6 +133,7 @@ export function useSpell(campaignId: string, spellId: string) {
 
 export function useCreateSpell(campaignId: string) {
     return useCrudMutation({
+        scope: spellWriteScope(campaignId),
         mutationFn: (data: CreateSpellInput) => createSpell(campaignId, data),
         onSuccess: usePutSpell(campaignId),
     });
@@ -134,6 +141,7 @@ export function useCreateSpell(campaignId: string) {
 
 export function useUpdateSpell(campaignId: string, spellId: string) {
     return useCrudMutation({
+        scope: spellWriteScope(campaignId),
         mutationFn: (data: UpdateSpellInput) =>
             updateSpell(campaignId, spellId, data),
         onSuccess: usePutSpell(campaignId),
@@ -142,6 +150,7 @@ export function useUpdateSpell(campaignId: string, spellId: string) {
 
 export function useDeleteSpell(campaignId: string, spellId: string) {
     return useCrudMutation({
+        scope: spellWriteScope(campaignId),
         mutationFn: () => deleteSpell(campaignId, spellId),
         invalidateKeys: [spellKeys.list(campaignId)],
     });
@@ -149,6 +158,7 @@ export function useDeleteSpell(campaignId: string, spellId: string) {
 
 export function useDeleteSpellsByLevel(campaignId: string) {
     return useCrudMutation({
+        scope: spellWriteScope(campaignId),
         mutationFn: (level: number) => deleteSpellsByLevel(campaignId, level),
         invalidateKeys: [spellKeys.list(campaignId)],
     });

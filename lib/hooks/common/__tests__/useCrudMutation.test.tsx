@@ -86,4 +86,75 @@ describe('useCrudMutation', () => {
         });
         expect(client.getQueryData(KEY)).toBe('old');
     });
+
+    it.each([
+        ['one scope: the next mutation starts after the answer', 'units:c', 1],
+        ['no scope: both start at once', undefined, 2],
+    ])('%s', async (_, id, startedAtOnce) => {
+        const started: string[] = [];
+
+        const first = Promise.withResolvers<void>();
+
+        const wrapper = ({ children }: { children: ReactNode }) => (
+            <QueryClientProvider client={new QueryClient()}>
+                {children}
+            </QueryClientProvider>
+        );
+
+        const { result } = renderHook(
+            () =>
+                useCrudMutation({
+                    mutationFn: async (name: string) => {
+                        started.push(name);
+
+                        if (name === 'a') await first.promise;
+                    },
+                    ...(id && { scope: { id } }),
+                }),
+            { wrapper }
+        );
+
+        await act(async () => {
+            const both = [
+                result.current.mutateOk('a'),
+                result.current.mutateOk('b'),
+            ];
+
+            await new Promise((r) => setTimeout(r, 10));
+            expect(started).toHaveLength(startedAtOnce);
+            first.resolve();
+            await Promise.all(both);
+        });
+        expect(started).toEqual(['a', 'b']);
+    });
+
+    it('a failed mutation does not hold the ones behind it', async () => {
+        const client = new QueryClient();
+
+        const { result } = renderHook(
+            () =>
+                useCrudMutation({
+                    mutationFn: async (ok: boolean) => {
+                        if (!ok) throw new Error('offline');
+                    },
+                    scope: { id: 'units:c' },
+                }),
+            {
+                wrapper: ({ children }: { children: ReactNode }) => (
+                    <QueryClientProvider client={client}>
+                        {children}
+                    </QueryClientProvider>
+                ),
+            }
+        );
+
+        await act(async () => {
+            expect(
+                await Promise.all([
+                    result.current.mutateOk(false),
+                    result.current.mutateOk(true),
+                ])
+            ).toEqual([false, true]);
+        });
+    });
 });

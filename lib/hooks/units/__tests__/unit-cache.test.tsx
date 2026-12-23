@@ -13,6 +13,7 @@ const api = vi.hoisted(() => ({
     getUnit: vi.fn(),
     createUnit: vi.fn(),
     updateUnit: vi.fn(),
+    deleteUnit: vi.fn(),
 }));
 
 vi.mock('@/lib/api/units', () => api);
@@ -24,7 +25,11 @@ import {
     useUnitsCompact,
     useUnitsKnowingSpell,
 } from '@/lib/hooks/units';
-import { useCreateUnit, useUpdateUnit } from '@/lib/hooks/units/useUnits';
+import {
+    useCreateUnit,
+    useDeleteUnit,
+    useUpdateUnit,
+} from '@/lib/hooks/units/useUnits';
 import { unitCompact, unitKnowsSpell } from '@/lib/utils/units/compact';
 
 const unit = (over: Partial<Unit>) =>
@@ -47,6 +52,8 @@ const rows = [RAT, WOLF, DRAGON];
 
 const saved = (over: Partial<Unit>) =>
     ({ ...WOLF, abilities: [{ id: 'a' }], abilityIssues: [], ...over }) as Unit;
+
+const tick = () => new Promise((resolve) => setTimeout(resolve, 10));
 
 function setup() {
     const client = new QueryClient({
@@ -71,7 +78,9 @@ async function open() {
             s2: useUnitsKnowingSpell('c', 's2'),
             detail: useUnit('c', 'wolf'),
             update: useUpdateUnit('c'),
+            form: useUpdateUnit('c'),
             create: useCreateUnit('c'),
+            remove: useDeleteUnit('c'),
         }),
         { wrapper }
     );
@@ -213,6 +222,55 @@ describe('a saved unit goes into the cache', () => {
         expect(requests()).toBe(0);
     });
 
+    it('two saves answered in reverse order leave the newer row', async () => {
+        const { client, result, names } = await open();
+
+        const older = Promise.withResolvers<Unit>();
+
+        api.updateUnit
+            .mockReturnValueOnce(older.promise)
+            .mockResolvedValueOnce(saved({ name: 'Newer' }));
+
+        await act(async () => {
+            result.current.update.mutate({ unitId: 'wolf', data: {} });
+            result.current.form.mutate({ unitId: 'wolf', data: {} });
+            await tick();
+            older.resolve(saved({ name: 'Older' }));
+        });
+
+        await waitFor(() => expect(client.isMutating()).toBe(0));
+        expect(names('list')).toEqual(['Rat', 'Newer', 'Dragon']);
+        expect(names('compact')).toEqual(['Rat', 'Newer', 'Dragon']);
+        expect(result.current.detail.data?.name).toBe('Newer');
+    });
+
+    it('a late answer of a save does not bring a deleted unit back', async () => {
+        const { client, result, names } = await open();
+
+        const late = Promise.withResolvers<Unit>();
+
+        api.updateUnit.mockReturnValueOnce(late.promise);
+        api.deleteUnit.mockImplementation(async () => {
+            api.getUnits.mockResolvedValue([RAT, DRAGON]);
+            api.getUnitsCompact.mockResolvedValue(
+                [RAT, DRAGON].map(unitCompact)
+            );
+        });
+
+        await act(async () => {
+            result.current.update.mutate({ unitId: 'wolf', data: {} });
+            result.current.remove.mutate('wolf');
+            await tick();
+            late.resolve(saved({}));
+        });
+
+        await waitFor(() => {
+            expect(client.isMutating() + client.isFetching()).toBe(0);
+            expect(names('list')).toEqual(['Rat', 'Dragon']);
+        });
+        expect(names('compact')).toEqual(['Rat', 'Dragon']);
+    });
+
     it('the list keeps its age, so changes of other clients still arrive on time', async () => {
         const { client, result } = await open();
 
@@ -220,7 +278,7 @@ describe('a saved unit goes into the cache', () => {
 
         const age = client.getQueryState(key)?.dataUpdatedAt;
 
-        await new Promise((resolve) => setTimeout(resolve, 5));
+        await tick();
         api.updateUnit.mockResolvedValue(saved({ armorClass: 20 }));
         await act(() =>
             result.current.update.mutateAsync({ unitId: 'wolf', data: {} })
