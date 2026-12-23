@@ -30,6 +30,7 @@ import { renderWithConfirm } from '@/components/ui/__tests__/uk-intl';
 import { SideSheet } from '@/components/ui/side-sheet';
 import * as api from '@/lib/api/scenario';
 import { NO_EDITOR_SLOTS, useEditorSlots } from '@/lib/hooks/scenario';
+import { releaseSectionPin } from '@/lib/utils/scenario/section-pin';
 import type { ScenarioPage } from '@/types/scenario';
 
 const section = (id: string, title: string) => ({
@@ -125,6 +126,7 @@ const add = () =>
 
 afterEach(async () => {
     cleanup();
+    releaseSectionPin();
     // closing dialogs hand focus back on a timer; let it run before the next mount
     await new Promise((r) => setTimeout(r, 0));
     vi.clearAllMocks();
@@ -142,6 +144,27 @@ describe('ScenarioEditor desk slots', () => {
         );
         expect(item('s1').getAttribute('aria-current')).toBeNull();
         expect(onPick).toHaveBeenCalledWith(inspected());
+    });
+
+    it('does not steal focus back to the new title on later edits', () => {
+        mount();
+        add();
+
+        const added = document.activeElement as HTMLInputElement;
+
+        const other = screen.getByDisplayValue('Брама') as HTMLInputElement;
+
+        act(() => other.focus());
+        fireEvent.change(other, { target: { value: 'Ворота' } });
+
+        expect(document.activeElement).toBe(other);
+        expect(added.isConnected).toBe(true);
+    });
+
+    it('rows can be scrolled to by id', () => {
+        mount();
+
+        expect(document.getElementById('row-r-s1')?.className).toBe('row');
     });
 
     it('Alt+Down reorders and keeps focus on the moved item', () => {

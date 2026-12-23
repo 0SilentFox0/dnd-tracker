@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
+import { watchSectionPin } from '@/lib/utils/scenario/section-pin';
 import { currentSectionId } from '@/lib/utils/scenario/section-scroll';
 
 export function useActiveSection(ids: string[]): string | null {
@@ -25,10 +26,14 @@ export function useActiveSection(ids: string[]): string | null {
         };
 
         update();
+
+        const unwatch = watchSectionPin(update);
+
         window.addEventListener('scroll', onScroll, { passive: true });
         window.addEventListener('resize', onScroll);
 
         return () => {
+            unwatch();
             cancelAnimationFrame(frame);
             window.removeEventListener('scroll', onScroll);
             window.removeEventListener('resize', onScroll);

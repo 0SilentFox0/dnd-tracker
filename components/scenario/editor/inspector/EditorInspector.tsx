@@ -1,33 +1,62 @@
 'use client';
 
-import type { ScenarioContent, ScenarioSection } from '@/types/scenario';
+import { useTranslations } from 'next-intl';
+
+import { PagePanel } from './PagePanel';
+import { SectionPanel } from './SectionPanel';
+
+import type {
+    ScenarioContent,
+    ScenarioPage,
+    ScenarioSection,
+} from '@/types/scenario';
+
+export type InspectorDraft = {
+    content: ScenarioContent;
+    setContent: (fn: (c: ScenarioContent) => ScenarioContent) => void;
+    flush: () => Promise<boolean>;
+};
 
 export type InspectorProps = {
     campaignId: string;
+    page: ScenarioPage;
     /** The inspected section, `null` on a page without sections. */
     section: ScenarioSection | null;
+    number: string;
     /** The focused row, only while it belongs to the inspected section. */
     rowId: string | null;
-    draft: {
-        content: ScenarioContent;
-        setContent: (fn: (c: ScenarioContent) => ScenarioContent) => void;
-    };
+    draft: InspectorDraft;
 };
 
-// placeholder until the inspector panels land
-export function EditorInspector({ section, rowId }: InspectorProps) {
+export function EditorInspector({
+    campaignId,
+    page,
+    section,
+    number,
+    rowId,
+    draft,
+}: InspectorProps) {
+    const t = useTranslations('scenarioDesk.inspector');
+
     return (
         <div
-            className="sd-panel"
+            className="sd-ctx"
             data-testid="scenario-inspector"
             data-section={section?.id}
             data-row={rowId ?? undefined}
         >
-            {section && (
-                <div className="sd-ph">
-                    <h2>{section.title}</h2>
-                </div>
+            {section ? (
+                <SectionPanel
+                    key={section.id}
+                    campaignId={campaignId}
+                    page={{ id: page.id, kind: page.kind }}
+                    target={{ section, number, rowId }}
+                    setContent={draft.setContent}
+                />
+            ) : (
+                <p className="sd-panel sd-field-empty">{t('empty')}</p>
             )}
+            <PagePanel campaignId={campaignId} page={page} draft={draft} />
         </div>
     );
 }

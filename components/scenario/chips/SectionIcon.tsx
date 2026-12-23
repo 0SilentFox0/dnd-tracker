@@ -13,7 +13,7 @@ import {
 
 import type { SectionIconKey } from '@/types/scenario';
 
-const SECTION_ICON_COMPONENTS: Record<SectionIconKey, LucideIcon> = {
+export const SECTION_ICON_COMPONENTS: Record<SectionIconKey, LucideIcon> = {
     scene: ScrollText,
     battle: Swords,
     secret: KeyRound,

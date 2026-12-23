@@ -4,7 +4,6 @@ import { useTranslations } from 'next-intl';
 
 import { OrderButtons } from '../chrome/OrderButtons';
 import { SectionHeaderEditor } from '../chrome/SectionHeaderEditor';
-import { RevealSettings } from './RevealSettings';
 import { RowBindings } from './RowBindings';
 import type { CellColumn } from './ScenarioCell';
 
@@ -18,12 +17,9 @@ import {
     setRowBattle,
     setRowMarker,
     setRowSlide,
-    setSectionMarker,
-    setSectionTrack,
     updateSection,
 } from '@/lib/utils/scenario/structure';
 import type {
-    RevealRule,
     RichDoc,
     ScenarioContent,
     ScenarioSection,
@@ -38,40 +34,33 @@ export interface SectionEditOps {
         column: CellColumn,
         doc: RichDoc
     ) => React.ReactNode;
-    setReveal: (sectionId: string, rule: RevealRule) => void;
 }
 
 export function ScenarioEditorSection({
     campaignId,
     pageId,
     section: s,
-    isHero,
+    number,
     ops,
 }: {
     campaignId: string;
     pageId: string;
     section: ScenarioSection;
-    isHero: boolean;
+    number: string | null;
     ops: SectionEditOps;
 }) {
     const t = useTranslations('scenario.editor');
 
-    const { setContent, confirmRemove, renderCell, setReveal } = ops;
+    const { setContent, confirmRemove, renderCell } = ops;
 
     return (
         <section id={`sec-${s.id}`}>
             <SectionHeaderEditor
-                campaignId={campaignId}
                 section={s}
+                number={number}
                 actions={{
                     onTitle: (title) =>
                         setContent((c) => updateSection(c, s.id, { title })),
-                    onIcon: (icon) =>
-                        setContent((c) => updateSection(c, s.id, { icon })),
-                    onMarker: (marker) =>
-                        setContent((c) => setSectionMarker(c, s.id, marker)),
-                    onTrack: (trackId) =>
-                        setContent((c) => setSectionTrack(c, s.id, trackId)),
                     onMove: (dir) =>
                         setContent((c) => moveSection(c, s.id, dir)),
                     onRemove: () =>
@@ -83,26 +72,8 @@ export function ScenarioEditorSection({
                         ),
                 }}
             />
-            {isHero && (
-                <RevealSettings
-                    key={JSON.stringify(s.reveal ?? null)}
-                    campaignId={campaignId}
-                    rule={s.reveal}
-                    revealed={!!s.revealedAt}
-                    onChange={(rule) => setReveal(s.id, rule)}
-                    onToggleRevealed={() =>
-                        setContent((c) =>
-                            updateSection(c, s.id, {
-                                revealedAt: s.revealedAt
-                                    ? null
-                                    : new Date().toISOString(),
-                            })
-                        )
-                    }
-                />
-            )}
             {s.rows.map((r) => (
-                <div key={r.id} className="row">
+                <div key={r.id} id={`row-${r.id}`} className="row">
                     <div className="story">
                         {renderCell(s.id, r.id, 'story', r.story)}
                     </div>

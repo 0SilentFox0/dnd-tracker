@@ -180,6 +180,24 @@ a.sd-scene:hover { border-color: var(--sd-line); background: var(--sd-gold-tint)
 .sd-secs li[data-dragging] .sd-sec { border-color: var(--sd-gold); background: var(--sd-panel); cursor: grabbing; }
 .sd-sections-slot :where(.sd-sec) { width: 100%; background: none; text-align: left; cursor: pointer; touch-action: manipulation; }
 .sd-banner-slot { position: absolute; left: 14px; top: 14px; z-index: 3; }
+.sd-cover { display: flex; gap: 8px; }
+.sd-cover > button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 42px; min-width: 42px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--sd-line-hi); background: var(--sd-glass); color: #f4e9d5; backdrop-filter: blur(6px); font: 500 14px var(--font-scenario-sans), system-ui, sans-serif; cursor: pointer; }
+.sd-cover > button:hover { background: color-mix(in srgb, var(--sd-glass) 70%, var(--sd-gold)); }
+
+/* ---------- editor inspector ---------- */
+.sd-field { display: flex; flex-direction: column; align-items: stretch; gap: 6px; margin: 0 14px 12px; min-width: 0; }
+.sd-field-label { font-size: 12px; font-weight: 600; color: var(--sd-muted); }
+.sd-field .sd-field-add { width: 100%; margin: 0; }
+.sd-field-empty { padding: 14px; color: var(--sd-muted); }
+.sd-iconpick { display: flex; flex-wrap: wrap; gap: 6px; }
+.sd-attached { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.sd-attached-item { display: grid; place-items: center; overflow: hidden; aspect-ratio: 16 / 10; padding: 0; border-radius: 6px; border: 1px solid var(--sd-line); background: var(--sd-inset); color: var(--sd-muted); cursor: pointer; }
+.sd-attached-item:hover:not(:disabled) { border-color: var(--sd-gold); }
+.sd-attached-add { border-style: dashed; border-color: var(--sd-line-hi); }
+.sd-attached-add:disabled { opacity: .5; cursor: default; }
+.sd-page-toggle { padding: 10px 14px; font: 500 18px var(--font-scenario-serif), Georgia, serif; color: var(--sd-ink); }
+.sd-page-form { padding: 0 14px 14px; }
+.sd-sec-num { flex: none; color: var(--sd-gold); font-variant-numeric: tabular-nums; }
 
 /* ---------- wiring: centre panel, tools, keys, section nav ---------- */
 .sd-center { overflow: clip; }

@@ -5,79 +5,45 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SectionHeaderEditor } from '@/components/scenario/editor/chrome/SectionHeaderEditor';
 import { render } from '@/components/ui/__tests__/uk-intl';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
-import type { ScenarioSection } from '@/types/scenario';
 
 afterEach(cleanup);
 
 enableRealIntl();
 
-const section: ScenarioSection = {
-    id: 's1',
-    title: '2.3 Орлине Гніздо',
-    played: false,
-    rows: [
-        {
-            id: 'r',
-            story: { type: 'doc', content: [] },
-            notes: { type: 'doc', content: [] },
-            battleId: 'b',
-        },
-    ],
-};
-
-const open = () => {
-    const trigger = screen.getByRole('button', { name: /Іконка розділу/ });
-
-    fireEvent.pointerDown(trigger, {
-        button: 0,
-        ctrlKey: false,
-        pointerType: 'mouse',
-    });
-};
-
 describe('SectionHeaderEditor', () => {
-    it('показує автоматичну іконку і дозволяє обрати іншу або повернути авто', async () => {
-        const onIcon = vi.fn();
-
+    it('shows the number, a display-only icon, the title input and the order buttons', () => {
         const actions = {
             onTitle: vi.fn(),
             onMove: vi.fn(),
             onRemove: vi.fn(),
-            onIcon,
-            onMarker: vi.fn(),
-            onTrack: vi.fn(),
         };
 
-        const { container, rerender } = render(
+        const { container } = render(
             <SectionHeaderEditor
-                campaignId="c"
-                section={section}
+                section={{
+                    id: 's1',
+                    title: 'Орлине Гніздо',
+                    played: false,
+                    icon: 'rest',
+                    trackId: 't1',
+                    rows: [],
+                }}
+                number="2.3"
                 actions={actions}
             />
         );
 
+        expect(screen.getByText('2.3')).toBeTruthy();
         expect(
             container
                 .querySelector('[data-section-icon]')
                 ?.getAttribute('data-section-icon')
-        ).toBe('battle');
-        open();
-        fireEvent.click(
-            await screen.findByRole('menuitem', { name: /Відпочинок/ })
-        );
-        expect(onIcon).toHaveBeenCalledWith('rest');
+        ).toBe('rest');
+        expect(screen.getAllByRole('button')).toHaveLength(3);
 
-        rerender(
-            <SectionHeaderEditor
-                campaignId="c"
-                section={{ ...section, icon: 'rest' }}
-                actions={actions}
-            />
-        );
-        open();
-        fireEvent.click(
-            await screen.findByRole('menuitem', { name: /Автоматично/ })
-        );
-        expect(onIcon).toHaveBeenLastCalledWith(undefined);
+        fireEvent.change(screen.getByLabelText('Назва розділу'), {
+            target: { value: 'Гніздо' },
+        });
+        expect(actions.onTitle).toHaveBeenCalledWith('Гніздо');
     });
 });

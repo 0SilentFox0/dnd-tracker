@@ -1,4 +1,8 @@
 import { pickActiveSection } from '@/lib/utils/scenario/active-section';
+import {
+    pinnedSection,
+    pinSection,
+} from '@/lib/utils/scenario/section-pin';
 
 const SLACK = 48;
 
@@ -19,6 +23,10 @@ export function currentSectionId(ids: string[]): string | null {
 
     if (!tops.length) return null;
 
+    const pinned = pinnedSection();
+
+    if (tops.some((t) => t.id === pinned)) return pinned;
+
     const atBottom =
         window.scrollY > 0 &&
         window.scrollY + window.innerHeight >=
@@ -32,13 +40,15 @@ export function currentSectionId(ids: string[]): string | null {
 export const sectionTitleInput = (id: string) =>
     sectionEl(id)?.querySelector<HTMLInputElement>('.sb-sec-title-input');
 
-export const scrollToSection = (id: string) =>
+export const scrollToSection = (id: string) => {
+    pinSection(id);
     requestAnimationFrame(() =>
         requestAnimationFrame(() => {
             sectionEl(id)?.scrollIntoView?.({ block: 'start' });
             history.replaceState(null, '', `#sec-${id}`);
         })
     );
+};
 
 // two frames: a collapsed section has to be expanded and laid out first
 export const scrollToRow = (rowId: string) =>

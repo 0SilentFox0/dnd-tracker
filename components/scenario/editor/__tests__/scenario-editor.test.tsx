@@ -32,9 +32,7 @@ vi.mock('@/lib/hooks/scenario', async () => ({
         typeof import('@/lib/hooks/scenario/useEditorSections')
     >('@/lib/hooks/scenario/useEditorSections')).useEditorSections,
     NO_EDITOR_SLOTS: {},
-    useScenarioPages: () => ({ data: [] }),
     useScenarioPage: () => ({ data: undefined }),
-    useScenarioPageActions: () => ({ updateMeta: vi.fn(), isPending: false }),
     useScenarioVersions: () => ({
         versions: [],
         isLoading: false,
@@ -105,7 +103,6 @@ const apply = () => {
 
     return fn(page().content);
 };
-
 
 describe('ScenarioEditor', () => {
     it('Mod+S saves from anywhere on the page without the browser dialog', () => {
@@ -206,19 +203,6 @@ describe('ScenarioEditor', () => {
         );
         expect(await screen.findByText(/Видалити розділ «Собор»/)).toBeTruthy();
         expect(draft.setContent).not.toHaveBeenCalled();
-    });
-
-    it('на героєві є налаштування відкриття глави', () => {
-        renderWithConfirm(
-            <ScenarioEditor
-                campaignId="c"
-                page={page('hero')}
-                onExit={vi.fn()}
-            />
-        );
-        expect(
-            screen.getByRole('button', { name: 'Відкрити гравцеві зараз' })
-        ).toBeTruthy();
     });
 
     it('«Готово» виходить після успішного збереження', async () => {

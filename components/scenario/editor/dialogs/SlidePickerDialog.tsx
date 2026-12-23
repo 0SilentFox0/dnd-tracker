@@ -18,6 +18,7 @@ type Props = {
     open: boolean;
     onOpenChange(open: boolean): void;
     onPick(v: ScenarioRowSlide): void;
+    title?: string;
 };
 
 export function SlidePickerDialog({
@@ -26,6 +27,7 @@ export function SlidePickerDialog({
     open,
     onOpenChange,
     onPick,
+    title,
 }: Props) {
     const t = useTranslations('scenario.slidePicker');
 
@@ -63,7 +65,7 @@ export function SlidePickerDialog({
             hud
             open={open}
             onOpenChange={onOpenChange}
-            title={t('title')}
+            title={title ?? t('title')}
         >
             {isLoading ? (
                 <LoadingState />

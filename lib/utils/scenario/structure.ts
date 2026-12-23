@@ -219,3 +219,18 @@ export const setSectionTrack = (
     mapSection(c, sectionId, (s) =>
         trackId ? { ...s, trackId } : without(s, 'trackId')
     );
+
+export const setCover = (
+    c: ScenarioContent,
+    cover: ScenarioContent['cover']
+): ScenarioContent => (cover ? { ...c, cover } : without(c, 'cover'));
+
+/** The row a section-level "add slide" binds to: the focused one if free, else the first free one. */
+export const slideTargetRow = (
+    s: ScenarioSection,
+    focusedRowId: string | null
+): string | undefined => {
+    const free = s.rows.filter((r) => !r.slide);
+
+    return (free.find((r) => r.id === focusedRowId) ?? free[0])?.id;
+};

@@ -103,5 +103,14 @@
         "readAloud": "a block for players",
         "say": "a character speaks",
         "acquaintance": "who knows what"
+    },
+    "inspector": {
+        "section": "Section {n}",
+        "empty": "No section to set up",
+        "slides": "Section slides"
+    },
+    "cover": {
+        "reset": "Restore the default banner",
+        "title": "Scene banner"
     }
 }

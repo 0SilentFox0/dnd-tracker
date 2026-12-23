@@ -1,10 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { type FormEvent, useId, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
-import { FormDialog } from '@/components/common/dialogs/FormDialog';
+import type { InspectorDraft } from './EditorInspector';
+
 import { CharacterSelect } from '@/components/scenario/chips/CharacterSelect';
 import { LegendColorPicker } from '@/components/scenario/editor/chrome/LegendColorPicker';
 import { Button } from '@/components/ui/button';
@@ -20,20 +21,22 @@ import type {
     ScenarioPageStatus,
 } from '@/types/scenario';
 
-export function PagePropertiesDialog({
+const valuesOf = (page: ScenarioPage) => ({
+    title: page.title,
+    subtitle: page.subtitle ?? '',
+    arc: page.arc ?? '',
+    status: page.status,
+    characterId: page.characterId ?? '',
+});
+
+export function PagePropertiesForm({
     campaignId,
     page,
-    legend,
-    onLegend,
-    onClose,
-    open = true,
+    draft,
 }: {
     campaignId: string;
     page: ScenarioPage;
-    legend: LegendEntry[];
-    onLegend: (legend: LegendEntry[]) => void;
-    onClose: () => void;
-    open?: boolean;
+    draft: InspectorDraft;
 }) {
     const tf = useTranslations('common.form');
 
@@ -52,15 +55,26 @@ export function PagePropertiesDialog({
 
     const actions = useScenarioPageActions(campaignId);
 
-    const [form, setForm] = useState({
-        title: page.title,
-        subtitle: page.subtitle ?? '',
-        arc: page.arc ?? '',
-        status: page.status,
-        characterId: page.characterId ?? '',
-    });
+    const { legend } = draft.content;
+
+    const [form, setForm] = useState(() => valuesOf(page));
 
     const [items, setItems] = useState<LegendEntry[]>(legend);
+
+    // a restored version or an applied proposal must not be overwritten by stale fields
+    const source = JSON.stringify([valuesOf(page), legend]);
+
+    const [seen, setSeen] = useState(source);
+
+    if (source !== seen) {
+        setSeen(source);
+        setForm(valuesOf(page));
+        setItems(legend);
+    }
+
+    const hintId = useId();
+
+    const titleMissing = !form.title.trim();
 
     const set = <K extends keyof typeof form>(
         key: K,
@@ -92,7 +106,12 @@ export function PagePropertiesDialog({
         }
     };
 
-    const submit = async () => {
+    const submit = async (e: FormEvent) => {
+        e.preventDefault();
+
+        // a status change can bump the page version: an unsaved draft would then conflict
+        if (titleMissing || !(await draft.flush())) return;
+
         try {
             await actions.updateMeta(page.id, {
                 title: form.title.trim(),
@@ -103,41 +122,18 @@ export function PagePropertiesDialog({
                     characterId: form.characterId || null,
                 }),
             });
-            onLegend(items.filter((i) => i.label.trim()));
-            onClose();
+
+            const next = items.filter((i) => i.label.trim());
+
+            if (JSON.stringify(next) !== JSON.stringify(legend))
+                draft.setContent((c) => ({ ...c, legend: next }));
         } catch {
             // the mutation already shows the error toast
         }
     };
 
     return (
-        <FormDialog
-            dialog={{
-                open,
-                onOpenChange: (o) => !o && onClose(),
-                title: t('title'),
-            }}
-            submit={{
-                label: tActions('save'),
-                canSubmit: !!form.title.trim(),
-                hint: tf('titleRequired'),
-                pending: actions.isPending,
-            }}
-            form={{ id: 'scenario-props-form', className: 'space-y-4' }}
-            slots={{
-                footer: (
-                    <Button
-                        type="button"
-                        variant="destructive"
-                        disabled={actions.isPending}
-                        onClick={() => void removePage()}
-                    >
-                        {t('deletePage')}
-                    </Button>
-                ),
-            }}
-            onSubmit={submit}
-        >
+        <form className="sd-page-form space-y-4" onSubmit={(e) => void submit(e)}>
             <div className="space-y-1.5">
                 <Label htmlFor="sp-title">{t('name')}</Label>
                 <Input
@@ -236,6 +232,28 @@ export function PagePropertiesDialog({
                     </Button>
                 )}
             </div>
-        </FormDialog>
+            {titleMissing && (
+                <p id={hintId} className="text-sm text-hud-muted">
+                    {tf('titleRequired')}
+                </p>
+            )}
+            <div className="flex flex-wrap justify-between gap-2">
+                <Button
+                    type="button"
+                    variant="destructive"
+                    disabled={actions.isPending}
+                    onClick={() => void removePage()}
+                >
+                    {t('deletePage')}
+                </Button>
+                <Button
+                    type="submit"
+                    aria-describedby={titleMissing ? hintId : undefined}
+                    disabled={titleMissing || actions.isPending}
+                >
+                    {tActions('save')}
+                </Button>
+            </div>
+        </form>
     );
 }

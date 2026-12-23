@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useActiveSection } from './useActiveSection';
 
@@ -61,19 +61,21 @@ export function useEditorSections(draft: {
         useActiveSection(ids)
     );
 
-    const [added, setAdded] = useState<string | null>(null);
+    const added = useRef<string | null>(null);
 
+    // focuses a new section's title once; later edits must not steal focus back
     useEffect(() => {
-        if (!added) return;
+        if (!added.current) return;
 
-        const input = sectionTitleInput(added);
+        const input = sectionTitleInput(added.current);
 
         if (!input) return;
 
         input.focus({ preventScroll: true });
         input.select();
-        scrollToSection(added);
-    }, [added, content.sections]);
+        scrollToSection(added.current);
+        added.current = null;
+    }, [content.sections]);
 
     return {
         activeId,
@@ -91,7 +93,7 @@ export function useEditorSections(draft: {
 
             if (!id) return;
 
-            setAdded(id);
+            added.current = id;
             pick(id);
 
             return id;

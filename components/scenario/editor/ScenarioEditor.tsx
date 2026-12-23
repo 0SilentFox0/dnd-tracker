@@ -17,9 +17,9 @@ import {
     acquaintanceToolEnabled,
 } from './acquaintance/acquaintance-target';
 import { AcquaintanceDialog } from './acquaintance/AcquaintanceDialog';
+import { CoverPicker } from './chrome/CoverPicker';
 import { SaveStatus } from './chrome/SaveStatus';
 import { ScenarioToolbar } from './chrome/ScenarioToolbar';
-import { PagePropertiesDialog } from './dialogs/PagePropertiesDialog';
 import { EditorInspector } from './inspector/EditorInspector';
 import { type CellColumn, ScenarioCell } from './rows/ScenarioCell';
 import { ScenarioEditorSection } from './rows/ScenarioEditorSection';
@@ -46,12 +46,14 @@ import {
     useScenarioPage,
 } from '@/lib/hooks/scenario';
 import { autoTagContent } from '@/lib/utils/scenario/auto-mentions';
+import { sectionNumber } from '@/lib/utils/scenario/numbering';
 import { scrollToSection } from '@/lib/utils/scenario/section-scroll';
-import {
-    updateRow,
-    updateSection,
-} from '@/lib/utils/scenario/structure';
-import type { RevealRule, RichDoc, ScenarioPage } from '@/types/scenario';
+import { setCover, updateRow } from '@/lib/utils/scenario/structure';
+import type {
+    RichDoc,
+    ScenarioContent,
+    ScenarioPage,
+} from '@/types/scenario';
 
 type ActiveCell = {
     rowId: string;
@@ -124,8 +126,6 @@ export function ScenarioEditor({
 
     const { data: live = page } = useScenarioPage(campaignId, page.id);
 
-    const [propsOpen, setPropsOpen] = useState(false);
-
     const [active, setActive] = useState<ActiveCell>(null);
 
     const [editor, setEditor] = useState<Editor | null>(null);
@@ -136,6 +136,15 @@ export function ScenarioEditor({
     const shownAcquaintance = useLastDefined(acquaintance);
 
     const isHero = page.kind === 'hero';
+
+    // flushed at once: the banner reads the saved page, not the draft
+    const changeCover = (cover: ScenarioContent['cover']) => {
+        draft.setContent((c) => setCover(c, cover));
+        void draft.flush();
+    };
+
+    const numberOf = (index: number) =>
+        desk?.sceneOrder ? sectionNumber(desk.sceneOrder, index) : null;
 
     const onReady = useCallback((e: Editor | null) => setEditor(e), []);
 
@@ -153,9 +162,6 @@ export function ScenarioEditor({
         )
             apply();
     };
-
-    const setReveal = (sectionId: string, rule: RevealRule) =>
-        draft.setContent((c) => updateSection(c, sectionId, { reveal: rule }));
 
     const tagMatches = () => {
         if (!autoMentionIndex) return;
@@ -273,7 +279,6 @@ export function ScenarioEditor({
         setContent: draft.setContent,
         confirmRemove: removeWithConfirm,
         renderCell,
-        setReveal,
     };
 
     const addSection = () =>
@@ -335,7 +340,11 @@ export function ScenarioEditor({
                 createPortal(
                     <EditorInspector
                         campaignId={campaignId}
+                        page={live}
                         section={inspected}
+                        number={
+                            numberOf(activeIndex) ?? String(activeIndex + 1)
+                        }
                         rowId={
                             active && active.sectionId === inspected?.id
                                 ? active.rowId
@@ -344,9 +353,20 @@ export function ScenarioEditor({
                         draft={{
                             content: draft.content,
                             setContent: draft.setContent,
+                            flush: draft.flush,
                         }}
                     />,
                     slots.inspector
+                )}
+            {slots.banner &&
+                createPortal(
+                    <CoverPicker
+                        campaignId={campaignId}
+                        pageId={page.id}
+                        cover={draft.content.cover}
+                        onChange={changeCover}
+                    />,
+                    slots.banner
                 )}
             <div ref={toolbarRef} className="sb-toolbar-wrap">
                 <ScenarioToolbar
@@ -368,13 +388,6 @@ export function ScenarioEditor({
                     >
                         {t('autoTag')}
                     </HudButton>
-                    <HudButton
-                        type="button"
-                        className="toggle"
-                        onClick={() => setPropsOpen(true)}
-                    >
-                        {t('properties')}
-                    </HudButton>
                     {toolbarActions}
                 </div>
             </div>
@@ -391,13 +404,13 @@ export function ScenarioEditor({
                         if (id) sections.pick(id);
                     }}
                 >
-                    {draft.content.sections.map((s) => (
+                    {draft.content.sections.map((s, i) => (
                         <ScenarioEditorSection
                             key={s.id}
                             campaignId={campaignId}
                             pageId={page.id}
                             section={s}
-                            isHero={isHero}
+                            number={numberOf(i)}
                             ops={sectionOps}
                         />
                     ))}
@@ -430,20 +443,6 @@ export function ScenarioEditor({
                 }
             </Presence>
             <ToastHost toasts={toasts.toasts} onDismiss={toasts.dismiss} />
-            <Presence show={propsOpen}>
-                {(o) => (
-                    <PagePropertiesDialog
-                        open={o}
-                        campaignId={campaignId}
-                        page={live}
-                        legend={draft.content.legend}
-                        onLegend={(legend) =>
-                            draft.setContent((c) => ({ ...c, legend }))
-                        }
-                        onClose={() => setPropsOpen(false)}
-                    />
-                )}
-            </Presence>
         </>
     );
 }
