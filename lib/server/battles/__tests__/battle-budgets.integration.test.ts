@@ -1,13 +1,17 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { battleCalls } from './support/battle-calls';
 import { battleWorld } from './support/battle-world';
-import { countQueries } from './support/query-counter';
 
 import { prisma } from '@/lib/db';
 import { isLocalDevDatabaseEnv } from '@/lib/server/test-support/local-db';
 import { clearSnapshotCache } from '@/lib/utils/battle/store/snapshot-cache';
 import type { BattleScene } from '@/types/api';
+
+// hoisted above every import: the counter has to be there before lib/db
+const { countQueries } = await vi.hoisted(
+    () => import('./support/query-counter')
+);
 
 const world = battleWorld('budgets');
 
@@ -16,6 +20,12 @@ const { ids } = world;
 const { run, attack, spell, misses, get, holdLock } = battleCalls(world);
 
 const bytes = (value: unknown) => Buffer.byteLength(JSON.stringify(value));
+
+// a counter that hears nothing must fail, not fit every limit
+function expectStatements(queries: string[], limit: number) {
+    expect(queries.length, 'no statements counted').toBeGreaterThan(0);
+    expect(queries.length, queries.join('\n')).toBeLessThanOrEqual(limit);
+}
 
 describe.skipIf(!isLocalDevDatabaseEnv())('battle server budgets', () => {
     beforeAll(world.setup);
@@ -46,9 +56,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())('battle server budgets', () => {
 
             const { queries } = await countQueries(action);
 
-            expect(queries.length, queries.join('\n')).toBeLessThanOrEqual(
-                measured + 1
-            );
+            expectStatements(queries, measured + 1);
         });
 
         it.each<[string, number, () => string, boolean]>([
@@ -64,9 +72,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())('battle server budgets', () => {
             const { queries, value } = await countQueries(() => get(userId()));
 
             expect(value.status).toBe(200);
-            expect(queries.length, queries.join('\n')).toBeLessThanOrEqual(
-                measured + 1
-            );
+            expectStatements(queries, measured + 1);
             expect(queries.join('\n')).not.toMatch(/BEGIN|FOR (NO KEY )?UPDATE/);
         });
 
@@ -78,7 +84,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())('battle server budgets', () => {
             );
 
             expect(value.status).toBe(304);
-            expect(queries.length).toBeLessThanOrEqual(3);
+            expectStatements(queries, 3);
         });
     });
 

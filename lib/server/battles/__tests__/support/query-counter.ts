@@ -6,8 +6,11 @@ type QueryEvent = { query: string; duration: number };
 
 const listeners = new Set<(event: QueryEvent) => void>();
 
-// `lib/db` takes a client left here, so this file must be imported before it
+// `lib/db` takes a client left here, so load this file before it: `await vi.hoisted(() => import(...))`
 if (isLocalDevDatabaseEnv()) {
+    if ('prisma' in globalThis)
+        throw new Error('query-counter must be loaded before lib/db');
+
     const client = new PrismaClient({
         log: [{ emit: 'event', level: 'query' }],
     });
