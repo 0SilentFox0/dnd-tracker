@@ -11,6 +11,7 @@ import { languageName } from '@/lib/i18n/language-name';
 import { getRequestLocale } from '@/lib/i18n/request-locale';
 import { getTranslator, type Translator } from '@/lib/i18n/translator';
 import type { AiMapRequest } from '@/lib/schemas/content-import';
+import { assertFeature, getCampaignPlan } from '@/lib/server/billing/entitlements';
 import type { Actor } from '@/lib/utils/api/actor';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import {
@@ -18,6 +19,7 @@ import {
     checkRateLimit,
     rateLimitResponse,
 } from '@/lib/utils/api/rate-limit';
+import { hasFeature } from '@/lib/utils/billing/plan';
 import { IMPORT_SPECS } from '@/lib/utils/content/import/fields';
 import { IMPORT_LIMITS } from '@/lib/utils/content/import/kinds';
 import type {
@@ -79,7 +81,10 @@ export function aiMapPrompt(
 }
 
 export async function aiMapAvailable(actor: Actor): Promise<boolean> {
-    return (await readDmAiAvailability(actor.campaignId)).text;
+    return (
+        hasFeature(await getCampaignPlan(actor.campaignId), 'aiAssistant') &&
+        (await readDmAiAvailability(actor.campaignId)).text
+    );
 }
 
 export async function aiMapResponse(
@@ -87,6 +92,8 @@ export async function aiMapResponse(
     kind: ImportKind,
     body: AiMapRequest
 ): Promise<NextResponse> {
+    assertFeature(await getCampaignPlan(actor.campaignId), 'aiAssistant');
+
     const limit = await checkRateLimit({
         userId: actor.userId,
         scope: 'content-import-ai-map',

@@ -18,6 +18,9 @@ vi.mock('ai', () => ({
     APICallError: { isInstance: () => false },
     RetryError: { isInstance: () => false },
 }));
+vi.mock('@/lib/server/billing/entitlements', async () =>
+    (await import('@/lib/test/mock-entitlements')).entitlementsStub('hero')
+);
 vi.mock('@/lib/server/campaigns/demo-guard', () => ({
     assertNotDemoCopy: vi.fn(async () => undefined),
     isDemoCopyCampaign: vi.fn(async () => false),
@@ -36,6 +39,7 @@ import {
     POST,
 } from '@/app/api/campaigns/[id]/content-import/[kind]/ai-map/route';
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { getCampaignPlan } from '@/lib/server/billing/entitlements';
 import { resolveActor } from '@/lib/utils/api/actor';
 
 const actor = {
@@ -84,6 +88,31 @@ describe('AI-мапінг імпорту', () => {
             scope: 'content:write',
             sessionOnly: true,
         });
+    });
+
+    it('a plan without aiAssistant: GET hides the button, POST is 403 before the limit and the key', async () => {
+        vi.mocked(getCampaignPlan).mockResolvedValueOnce('free');
+
+        const availability = (await GET(
+            new Request('http://x'),
+            ctx()
+        )) as NextResponse;
+
+        expect(await getResponseJson(availability)).toEqual({
+            available: false,
+        });
+
+        vi.mocked(getCampaignPlan).mockResolvedValueOnce('free');
+
+        const res = await post(BODY);
+
+        expect(res.status).toBe(403);
+        expect(await getResponseJson(res)).toMatchObject({
+            errorKey: API_ERRORS.PLAN_FEATURE,
+        });
+        expect(checkRateLimit).not.toHaveBeenCalled();
+        expect(pickDmTextModel).not.toHaveBeenCalled();
+        expect(generateObject).not.toHaveBeenCalled();
     });
 
     it('POST без ключа — 409, модель не кличеться', async () => {
