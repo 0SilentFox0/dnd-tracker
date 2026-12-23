@@ -1,0 +1,3622 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`settlement tools: golden scripts > a scene without a settlement 1`] = `
+[
+  [
+    [
+      "ghost",
+      null,
+      undefined,
+    ],
+  ],
+  null,
+]
+`;
+
+exports[`settlement tools: golden scripts > brush castle 1`] = `
+[
+  [
+    2,
+    "fdb4e41c84a52d26",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "4c35affd676290d7",
+    "9746355a74679107",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "9746355a74679107",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "9746355a74679107",
+  ],
+  [
+    2,
+    "bd5d4e393fff266f",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "e39888a7c932c2ae",
+    "934123fb1b788998",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "934123fb1b788998",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "934123fb1b788998",
+  ],
+  [
+    2,
+    "5177d0e91214bd3c",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "96fa9ceaba4fd2fc",
+    "1d5d5f7bcc1e77cc",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "1d5d5f7bcc1e77cc",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "1d5d5f7bcc1e77cc",
+  ],
+  [
+    2,
+    "fdb4e41c84a52d26",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "4c35affd676290d7",
+    "9746355a74679107",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "9746355a74679107",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "9746355a74679107",
+  ],
+  [
+    2,
+    "bd5d4e393fff266f",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "e39888a7c932c2ae",
+    "934123fb1b788998",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "934123fb1b788998",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "934123fb1b788998",
+  ],
+  [
+    2,
+    "5177d0e91214bd3c",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "96fa9ceaba4fd2fc",
+    "1d5d5f7bcc1e77cc",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "1d5d5f7bcc1e77cc",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "1d5d5f7bcc1e77cc",
+  ],
+]
+`;
+
+exports[`settlement tools: golden scripts > brush cathedral 1`] = `
+[
+  [
+    2,
+    "3838f8e447652b01",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "68cecddb8c617aba",
+    "c89a3ed31b0daeb2",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "c89a3ed31b0daeb2",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "c89a3ed31b0daeb2",
+  ],
+  [
+    2,
+    "b53f8f14ea2e9815",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "2ae2c3a9bc4d273e",
+    "c2d8e72acefcd71d",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "c2d8e72acefcd71d",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "c2d8e72acefcd71d",
+  ],
+  [
+    2,
+    "f896835c9cbe89f2",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "b3abd6cbf0f37c9b",
+    "d2a525fcf682c136",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "d2a525fcf682c136",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "d2a525fcf682c136",
+  ],
+  [
+    2,
+    "3838f8e447652b01",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "68cecddb8c617aba",
+    "c89a3ed31b0daeb2",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "c89a3ed31b0daeb2",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "c89a3ed31b0daeb2",
+  ],
+  [
+    2,
+    "b53f8f14ea2e9815",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "2ae2c3a9bc4d273e",
+    "c2d8e72acefcd71d",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "c2d8e72acefcd71d",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "c2d8e72acefcd71d",
+  ],
+  [
+    2,
+    "f896835c9cbe89f2",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "b3abd6cbf0f37c9b",
+    "d2a525fcf682c136",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "d2a525fcf682c136",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "d2a525fcf682c136",
+  ],
+]
+`;
+
+exports[`settlement tools: golden scripts > brush church 1`] = `
+[
+  [
+    2,
+    "c7727f3d7ea4fec7",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "3f3bc795d4dee6ee",
+    "3fd35b3c025c9202",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "3fd35b3c025c9202",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "3fd35b3c025c9202",
+  ],
+  [
+    2,
+    "69dc1c085982cf37",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "a0194b0732b9e3cd",
+    "78c232cb1d42246c",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "78c232cb1d42246c",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "78c232cb1d42246c",
+  ],
+  [
+    2,
+    "693b7c6f4488f410",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "985e48f0e6346d21",
+    "08e3cd58daa3730d",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "08e3cd58daa3730d",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "08e3cd58daa3730d",
+  ],
+  [
+    2,
+    "c7727f3d7ea4fec7",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "3f3bc795d4dee6ee",
+    "3fd35b3c025c9202",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "3fd35b3c025c9202",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "3fd35b3c025c9202",
+  ],
+  [
+    2,
+    "69dc1c085982cf37",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "a0194b0732b9e3cd",
+    "78c232cb1d42246c",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "78c232cb1d42246c",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "78c232cb1d42246c",
+  ],
+  [
+    2,
+    "693b7c6f4488f410",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "985e48f0e6346d21",
+    "08e3cd58daa3730d",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "08e3cd58daa3730d",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "08e3cd58daa3730d",
+  ],
+]
+`;
+
+exports[`settlement tools: golden scripts > brush dock 1`] = `
+[
+  [
+    2,
+    "1139d043dc62417b",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "3b47ca072d309f22",
+    "1a2b874f65a6a2d7",
+  ],
+  [
+    14,
+    "fbeb60b46a3e9f40",
+    "1a2b874f65a6a2d7",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    3,
+    "4772b9d65ddfb0f2",
+    "9362a2f8344bd024",
+  ],
+  [
+    2,
+    "19c8956365075f19",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "40df7fdcfbaac3d8",
+    "2e75fc3bafbe4818",
+  ],
+  [
+    14,
+    "9e51d29f8ad3e0e1",
+    "2e75fc3bafbe4818",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    3,
+    "6f037185f3e5ca23",
+    "fc2c76f0fcdddfc6",
+  ],
+  [
+    2,
+    "319b7e855f420b3a",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "2a68e1673f789534",
+    "c21f58d26e56540a",
+  ],
+  [
+    14,
+    "cd894d93cfc2c5b7",
+    "c21f58d26e56540a",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    3,
+    "acd878e7ae0a89eb",
+    "3d7572956de917b1",
+  ],
+  [
+    2,
+    "1139d043dc62417b",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "3b47ca072d309f22",
+    "1a2b874f65a6a2d7",
+  ],
+  [
+    14,
+    "fbeb60b46a3e9f40",
+    "1a2b874f65a6a2d7",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    3,
+    "4772b9d65ddfb0f2",
+    "9362a2f8344bd024",
+  ],
+  [
+    2,
+    "19c8956365075f19",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "40df7fdcfbaac3d8",
+    "2e75fc3bafbe4818",
+  ],
+  [
+    14,
+    "9e51d29f8ad3e0e1",
+    "2e75fc3bafbe4818",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    3,
+    "6f037185f3e5ca23",
+    "fc2c76f0fcdddfc6",
+  ],
+  [
+    2,
+    "319b7e855f420b3a",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "2a68e1673f789534",
+    "c21f58d26e56540a",
+  ],
+  [
+    14,
+    "cd894d93cfc2c5b7",
+    "c21f58d26e56540a",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    3,
+    "acd878e7ae0a89eb",
+    "3d7572956de917b1",
+  ],
+]
+`;
+
+exports[`settlement tools: golden scripts > brush farm 1`] = `
+[
+  [
+    2,
+    "ceb30d96dd135258",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "300483cb4fccdec8",
+    "cbec71c3c496bdd0",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "cbec71c3c496bdd0",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "cbec71c3c496bdd0",
+  ],
+  [
+    2,
+    "71af478deaf1d31f",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "759a8f9ab7f1e77e",
+    "ae329ee2909ce44e",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "ae329ee2909ce44e",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "ae329ee2909ce44e",
+  ],
+  [
+    2,
+    "109a21714b2aa9db",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "f0a5928f42e70398",
+    "0e13653475109698",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "0e13653475109698",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "0e13653475109698",
+  ],
+  [
+    2,
+    "7875fb41fb9b3457",
+    "6f1fb665b243dac3",
+  ],
+  [
+    8,
+    "fb64169a294d90c5",
+    "e606d32805ffa8bf",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "e606d32805ffa8bf",
+  ],
+  {
+    "dashed": false,
+    "size": 140,
+  },
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "e606d32805ffa8bf",
+  ],
+  [
+    2,
+    "7875fb41fb9b3457",
+    "6f1fb665b243dac3",
+  ],
+  [
+    8,
+    "fff877866cd833ef",
+    "df3f04c6313c731d",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "df3f04c6313c731d",
+  ],
+  {
+    "dashed": false,
+    "size": 140,
+  },
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "df3f04c6313c731d",
+  ],
+  [
+    2,
+    "7875fb41fb9b3457",
+    "6f1fb665b243dac3",
+  ],
+  [
+    8,
+    "8798478e299d121d",
+    "8941c3ff251f881b",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "8941c3ff251f881b",
+  ],
+  {
+    "dashed": false,
+    "size": 140,
+  },
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "8941c3ff251f881b",
+  ],
+]
+`;
+
+exports[`settlement tools: golden scripts > brush hL 1`] = `
+[
+  [
+    2,
+    "470eb05a2e6faa2f",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "8321f62c4cbd3e5c",
+    "1bfcee3a79f67fed",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "1bfcee3a79f67fed",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "1bfcee3a79f67fed",
+  ],
+  [
+    2,
+    "c316c263013caa6a",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "eb9304b05a4dadff",
+    "08e4694137c6b2e7",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "08e4694137c6b2e7",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "08e4694137c6b2e7",
+  ],
+  [
+    2,
+    "ab9ead6229941e0a",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "2cc84f4ac0f4cc58",
+    "3f74c6777aec9929",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "3f74c6777aec9929",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "3f74c6777aec9929",
+  ],
+  [
+    2,
+    "7875fb41fb9b3457",
+    "6f1fb665b243dac3",
+  ],
+  [
+    10,
+    "8411b6d41dc7530d",
+    "0f230fb80f457c2e",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "0f230fb80f457c2e",
+  ],
+  {
+    "dashed": false,
+    "size": 140,
+  },
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "0f230fb80f457c2e",
+  ],
+  [
+    2,
+    "7875fb41fb9b3457",
+    "6f1fb665b243dac3",
+  ],
+  [
+    12,
+    "a5d3c5cddb2d8098",
+    "a4d0da97bec3fd3b",
+  ],
+  [
+    2,
+    "acc9a72497d48b0b",
+    "2027918a2a5963cb",
+  ],
+  {
+    "dashed": false,
+    "size": 140,
+  },
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    3,
+    "c034d6921d378957",
+    "2027918a2a5963cb",
+  ],
+  [
+    2,
+    "7875fb41fb9b3457",
+    "6f1fb665b243dac3",
+  ],
+  [
+    12,
+    "777ab049d13b11ca",
+    "3f67dd7a4498a1f8",
+  ],
+  [
+    2,
+    "601224d0c0e940e6",
+    "5bf6aa218bfea621",
+  ],
+  {
+    "dashed": false,
+    "size": 140,
+  },
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    3,
+    "269c243c1ef0d58d",
+    "5bf6aa218bfea621",
+  ],
+]
+`;
+
+exports[`settlement tools: golden scripts > brush hall 1`] = `
+[
+  [
+    2,
+    "7f17a380a7e87d54",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "794726b8b308fb6e",
+    "17f585827000505b",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "17f585827000505b",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "17f585827000505b",
+  ],
+  [
+    2,
+    "58395a94649a6143",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "034c017ddac921b7",
+    "93938c83d8793a0b",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "93938c83d8793a0b",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "93938c83d8793a0b",
+  ],
+  [
+    2,
+    "0ed0b8d01ed5bd0a",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "b955100a65d044ed",
+    "55d7d488a64a8790",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "55d7d488a64a8790",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "55d7d488a64a8790",
+  ],
+  [
+    2,
+    "7f17a380a7e87d54",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "794726b8b308fb6e",
+    "17f585827000505b",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "17f585827000505b",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "17f585827000505b",
+  ],
+  [
+    2,
+    "58395a94649a6143",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "034c017ddac921b7",
+    "93938c83d8793a0b",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "93938c83d8793a0b",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "93938c83d8793a0b",
+  ],
+  [
+    2,
+    "0ed0b8d01ed5bd0a",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "b955100a65d044ed",
+    "55d7d488a64a8790",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "55d7d488a64a8790",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "55d7d488a64a8790",
+  ],
+]
+`;
+
+exports[`settlement tools: golden scripts > brush hl 1`] = `
+[
+  [
+    2,
+    "def55ed86ee0ace7",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "b91adb1c305dceb1",
+    "4d84ded42eca9fc3",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "4d84ded42eca9fc3",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "4d84ded42eca9fc3",
+  ],
+  [
+    2,
+    "4a700b588f70c3de",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "1472535f6d6aac51",
+    "4547b36bb2fad942",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "4547b36bb2fad942",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "4547b36bb2fad942",
+  ],
+  [
+    2,
+    "dfb46556e0237fd6",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "46e34c2f2f97a4fc",
+    "9699b40bb039d11c",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "9699b40bb039d11c",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "9699b40bb039d11c",
+  ],
+  [
+    2,
+    "7875fb41fb9b3457",
+    "6f1fb665b243dac3",
+  ],
+  [
+    12,
+    "3228546b8b4103d2",
+    "d3c61e161333ab53",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "d3c61e161333ab53",
+  ],
+  {
+    "dashed": false,
+    "size": 140,
+  },
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "d3c61e161333ab53",
+  ],
+  [
+    2,
+    "7875fb41fb9b3457",
+    "6f1fb665b243dac3",
+  ],
+  [
+    12,
+    "41ec5fce0677a1ad",
+    "b540931972e5016a",
+  ],
+  [
+    2,
+    "f27caa3e9e90bbf1",
+    "c332700b3aa9bf16",
+  ],
+  {
+    "dashed": false,
+    "size": 140,
+  },
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    3,
+    "2091b3c8ed54a529",
+    "c332700b3aa9bf16",
+  ],
+  [
+    2,
+    "7875fb41fb9b3457",
+    "6f1fb665b243dac3",
+  ],
+  [
+    10,
+    "8ef9daecfcc4ca05",
+    "f0cb102a49a83a17",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "f0cb102a49a83a17",
+  ],
+  {
+    "dashed": false,
+    "size": 140,
+  },
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "f0cb102a49a83a17",
+  ],
+]
+`;
+
+exports[`settlement tools: golden scripts > brush hs 1`] = `
+[
+  [
+    2,
+    "440cf768a17f8377",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "eb15864dd199aca1",
+    "519f826bee7241a8",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "519f826bee7241a8",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "519f826bee7241a8",
+  ],
+  [
+    2,
+    "abdf06e51618c0ed",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "2c10359d5559edf9",
+    "99046259f697c923",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "99046259f697c923",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "99046259f697c923",
+  ],
+  [
+    2,
+    "0e2cf5518d4fef42",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "165567c4849ce023",
+    "25d9f4fe7fe7754c",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "25d9f4fe7fe7754c",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "25d9f4fe7fe7754c",
+  ],
+  [
+    2,
+    "7875fb41fb9b3457",
+    "6f1fb665b243dac3",
+  ],
+  [
+    12,
+    "56fe422f71b44e80",
+    "ffed1103cea536c3",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "ffed1103cea536c3",
+  ],
+  {
+    "dashed": false,
+    "size": 140,
+  },
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "ffed1103cea536c3",
+  ],
+  [
+    2,
+    "7875fb41fb9b3457",
+    "6f1fb665b243dac3",
+  ],
+  [
+    12,
+    "e839d9f68bdad79d",
+    "8bc2bb7b0478607d",
+  ],
+  [
+    2,
+    "9626916a6ed3cf3d",
+    "3dabeaf5c6744eb2",
+  ],
+  {
+    "dashed": false,
+    "size": 140,
+  },
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    3,
+    "b6ab122f6f9501fc",
+    "3dabeaf5c6744eb2",
+  ],
+  [
+    2,
+    "7875fb41fb9b3457",
+    "6f1fb665b243dac3",
+  ],
+  [
+    12,
+    "b6ebe672752766df",
+    "1e2255c023679185",
+  ],
+  [
+    2,
+    "f2fd5c1c4bad0cb8",
+    "0f39d54e5f276eed",
+  ],
+  {
+    "dashed": false,
+    "size": 140,
+  },
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    3,
+    "87ef8eebaf7b9b24",
+    "0f39d54e5f276eed",
+  ],
+]
+`;
+
+exports[`settlement tools: golden scripts > brush mix 1`] = `
+[
+  [
+    2,
+    "f004fac314bb9bf5",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "c943aceab867f59d",
+    "92d2ef3b3a086f3e",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "92d2ef3b3a086f3e",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "92d2ef3b3a086f3e",
+  ],
+  [
+    2,
+    "9b3ba541b03ac409",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "51709f1031089852",
+    "2aa39b7f3a0f27ea",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "2aa39b7f3a0f27ea",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "2aa39b7f3a0f27ea",
+  ],
+  [
+    2,
+    "48e1c34d41c30322",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "9ec5a4276249a08b",
+    "9d9352b98ab0b2cc",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "9d9352b98ab0b2cc",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "9d9352b98ab0b2cc",
+  ],
+  [
+    2,
+    "7875fb41fb9b3457",
+    "6f1fb665b243dac3",
+  ],
+  [
+    10,
+    "672a15362800ba98",
+    "80a621515509c686",
+  ],
+  [
+    2,
+    "0b6f4ad30c1e7b40",
+    "ddb7952eec5e6555",
+  ],
+  {
+    "dashed": false,
+    "size": 140,
+  },
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    3,
+    "77234f009b99319f",
+    "ddb7952eec5e6555",
+  ],
+  [
+    2,
+    "7875fb41fb9b3457",
+    "6f1fb665b243dac3",
+  ],
+  [
+    12,
+    "866b6d8990d7aa9f",
+    "6ef4721987b2dcd4",
+  ],
+  [
+    2,
+    "d84cf2be18ed4275",
+    "4b760e29f66001f3",
+  ],
+  {
+    "dashed": false,
+    "size": 140,
+  },
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    3,
+    "21fcc96ec45cae70",
+    "4b760e29f66001f3",
+  ],
+  [
+    2,
+    "7875fb41fb9b3457",
+    "6f1fb665b243dac3",
+  ],
+  [
+    12,
+    "5e5dd0bb399b4e25",
+    "9ddc6bf132845ad9",
+  ],
+  [
+    3,
+    "fa885db809d94097",
+    "4f751a8ca0d5478e",
+  ],
+  {
+    "dashed": false,
+    "size": 140,
+  },
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    3,
+    "0a0c8ce593f6cfe6",
+    "4f751a8ca0d5478e",
+  ],
+]
+`;
+
+exports[`settlement tools: golden scripts > brush road 1`] = `
+[
+  [
+    2,
+    "7875fb41fb9b3457",
+    "6f1fb665b243dac3",
+  ],
+  [
+    6,
+    "345d07cbf06fe0ce",
+    "6f1fb665b243dac3",
+  ],
+  [
+    14,
+    "d0a6b6f01906cf62",
+    "6f1fb665b243dac3",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    3,
+    "0e518fca9ce27a9c",
+    "07391c3316ca0a81",
+  ],
+  [
+    2,
+    "7875fb41fb9b3457",
+    "6f1fb665b243dac3",
+  ],
+  [
+    6,
+    "345d07cbf06fe0ce",
+    "6f1fb665b243dac3",
+  ],
+  [
+    14,
+    "c1e5bb30523a46e4",
+    "6f1fb665b243dac3",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    3,
+    "93b4ff9817cd93ea",
+    "bb659cf19b198390",
+  ],
+  [
+    2,
+    "7875fb41fb9b3457",
+    "6f1fb665b243dac3",
+  ],
+  [
+    6,
+    "345d07cbf06fe0ce",
+    "6f1fb665b243dac3",
+  ],
+  [
+    14,
+    "1914c955d3b5ec58",
+    "6f1fb665b243dac3",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    3,
+    "2d727a765a692d6f",
+    "c942015341c5add7",
+  ],
+  [
+    2,
+    "7875fb41fb9b3457",
+    "6f1fb665b243dac3",
+  ],
+  [
+    6,
+    "345d07cbf06fe0ce",
+    "6f1fb665b243dac3",
+  ],
+  [
+    14,
+    "d0a6b6f01906cf62",
+    "6f1fb665b243dac3",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    3,
+    "0e518fca9ce27a9c",
+    "07391c3316ca0a81",
+  ],
+  [
+    2,
+    "7875fb41fb9b3457",
+    "6f1fb665b243dac3",
+  ],
+  [
+    6,
+    "345d07cbf06fe0ce",
+    "6f1fb665b243dac3",
+  ],
+  [
+    14,
+    "c1e5bb30523a46e4",
+    "6f1fb665b243dac3",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    3,
+    "93b4ff9817cd93ea",
+    "bb659cf19b198390",
+  ],
+  [
+    2,
+    "7875fb41fb9b3457",
+    "6f1fb665b243dac3",
+  ],
+  [
+    6,
+    "345d07cbf06fe0ce",
+    "6f1fb665b243dac3",
+  ],
+  [
+    14,
+    "1914c955d3b5ec58",
+    "6f1fb665b243dac3",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    3,
+    "2d727a765a692d6f",
+    "c942015341c5add7",
+  ],
+]
+`;
+
+exports[`settlement tools: golden scripts > brush shops 1`] = `
+[
+  [
+    2,
+    "a93131ddaedacdb4",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "1ebd126f1deada6b",
+    "5183605d28e371e5",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "5183605d28e371e5",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "5183605d28e371e5",
+  ],
+  [
+    2,
+    "a3b5d6a3e0dc4164",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "b683cf8cc6f189c5",
+    "07f5742ff2af274e",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "07f5742ff2af274e",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "07f5742ff2af274e",
+  ],
+  [
+    2,
+    "1555ce9b366f3b0b",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "2e0e5982fe3a148b",
+    "bde4e9432e23838d",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "bde4e9432e23838d",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "bde4e9432e23838d",
+  ],
+  [
+    2,
+    "a93131ddaedacdb4",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "1ebd126f1deada6b",
+    "5183605d28e371e5",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "5183605d28e371e5",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "5183605d28e371e5",
+  ],
+  [
+    2,
+    "a3b5d6a3e0dc4164",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "b683cf8cc6f189c5",
+    "07f5742ff2af274e",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "07f5742ff2af274e",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "07f5742ff2af274e",
+  ],
+  [
+    2,
+    "1555ce9b366f3b0b",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "2e0e5982fe3a148b",
+    "bde4e9432e23838d",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "bde4e9432e23838d",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "bde4e9432e23838d",
+  ],
+]
+`;
+
+exports[`settlement tools: golden scripts > brush smith 1`] = `
+[
+  [
+    2,
+    "01d786d50d9f0d7a",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "197d5c3a0c3bcf89",
+    "c61d9166de70ed02",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "c61d9166de70ed02",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "c61d9166de70ed02",
+  ],
+  [
+    2,
+    "d8b020297c22d896",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "ce3ce029a9b4d59e",
+    "91b478ec753e4e44",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "91b478ec753e4e44",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "91b478ec753e4e44",
+  ],
+  [
+    2,
+    "63964da4477e15b4",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "99e435a518ffe676",
+    "839e446408929323",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "839e446408929323",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "839e446408929323",
+  ],
+  [
+    2,
+    "01d786d50d9f0d7a",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "197d5c3a0c3bcf89",
+    "c61d9166de70ed02",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "c61d9166de70ed02",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "c61d9166de70ed02",
+  ],
+  [
+    2,
+    "d8b020297c22d896",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "ce3ce029a9b4d59e",
+    "91b478ec753e4e44",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "91b478ec753e4e44",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "91b478ec753e4e44",
+  ],
+  [
+    2,
+    "63964da4477e15b4",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "99e435a518ffe676",
+    "839e446408929323",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "839e446408929323",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "839e446408929323",
+  ],
+]
+`;
+
+exports[`settlement tools: golden scripts > brush tavern 1`] = `
+[
+  [
+    2,
+    "b875c42ecad87b09",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "ab73c5f8500567e7",
+    "45cfb641eee64b53",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "45cfb641eee64b53",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "45cfb641eee64b53",
+  ],
+  [
+    2,
+    "51b094a5985f6f8a",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "e9b69a1cdfc22151",
+    "acb29a1ea630c271",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "acb29a1ea630c271",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "acb29a1ea630c271",
+  ],
+  [
+    2,
+    "fd720134302456b5",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "c94eb7b0cb15b335",
+    "f59777632f09ca9b",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "f59777632f09ca9b",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "f59777632f09ca9b",
+  ],
+  [
+    2,
+    "b875c42ecad87b09",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "ab73c5f8500567e7",
+    "45cfb641eee64b53",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "45cfb641eee64b53",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "45cfb641eee64b53",
+  ],
+  [
+    2,
+    "51b094a5985f6f8a",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "e9b69a1cdfc22151",
+    "acb29a1ea630c271",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "acb29a1ea630c271",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "acb29a1ea630c271",
+  ],
+  [
+    2,
+    "fd720134302456b5",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "c94eb7b0cb15b335",
+    "f59777632f09ca9b",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "f59777632f09ca9b",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "f59777632f09ca9b",
+  ],
+]
+`;
+
+exports[`settlement tools: golden scripts > brush temple 1`] = `
+[
+  [
+    2,
+    "e54cf6781a6b4ed2",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "428f4b736b6959ef",
+    "7f0d901ba9854878",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "7f0d901ba9854878",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "7f0d901ba9854878",
+  ],
+  [
+    2,
+    "333b15e053b8acd0",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "fa1bf81a72c69496",
+    "1deb251e69d474a3",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "1deb251e69d474a3",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "1deb251e69d474a3",
+  ],
+  [
+    2,
+    "fe993102534087c7",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "f407cfc25444200c",
+    "41cfc785d97eb88a",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "41cfc785d97eb88a",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "41cfc785d97eb88a",
+  ],
+  [
+    2,
+    "e54cf6781a6b4ed2",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "428f4b736b6959ef",
+    "7f0d901ba9854878",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "7f0d901ba9854878",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "7f0d901ba9854878",
+  ],
+  [
+    2,
+    "333b15e053b8acd0",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "fa1bf81a72c69496",
+    "1deb251e69d474a3",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "1deb251e69d474a3",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "1deb251e69d474a3",
+  ],
+  [
+    2,
+    "fe993102534087c7",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "f407cfc25444200c",
+    "41cfc785d97eb88a",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "41cfc785d97eb88a",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "41cfc785d97eb88a",
+  ],
+]
+`;
+
+exports[`settlement tools: golden scripts > brush tower 1`] = `
+[
+  [
+    2,
+    "e15121bcce066f23",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "f83b601f57393d63",
+    "e23ed11204b27fa7",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "e23ed11204b27fa7",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "e23ed11204b27fa7",
+  ],
+  [
+    2,
+    "65759627d276e79c",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "4db007b82afd88f6",
+    "94a619cfee60b6df",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "94a619cfee60b6df",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "94a619cfee60b6df",
+  ],
+  [
+    2,
+    "d45eb03eaf2be0eb",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "ddee3e6a2fdbcb48",
+    "26612dbda4a05133",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "26612dbda4a05133",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "26612dbda4a05133",
+  ],
+  [
+    2,
+    "e15121bcce066f23",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "f83b601f57393d63",
+    "e23ed11204b27fa7",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "e23ed11204b27fa7",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "e23ed11204b27fa7",
+  ],
+  [
+    2,
+    "65759627d276e79c",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "4db007b82afd88f6",
+    "94a619cfee60b6df",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "94a619cfee60b6df",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "94a619cfee60b6df",
+  ],
+  [
+    2,
+    "d45eb03eaf2be0eb",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "ddee3e6a2fdbcb48",
+    "26612dbda4a05133",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "26612dbda4a05133",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "26612dbda4a05133",
+  ],
+]
+`;
+
+exports[`settlement tools: golden scripts > brush tree 1`] = `
+[
+  [
+    2,
+    "ec52c9e1235152f1",
+    "6f1fb665b243dac3",
+  ],
+  [
+    15,
+    "8f393cf2b58e1dae",
+    "22712780c84ff8b4",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "22712780c84ff8b4",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "22712780c84ff8b4",
+  ],
+  [
+    2,
+    "ba85d7fc8d9e2869",
+    "6f1fb665b243dac3",
+  ],
+  [
+    15,
+    "57c6db7ce42c9da8",
+    "ae956a58f236f688",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "ae956a58f236f688",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "ae956a58f236f688",
+  ],
+  [
+    2,
+    "8b125e86e19ad8aa",
+    "6f1fb665b243dac3",
+  ],
+  [
+    15,
+    "2bfc6ddb0c076227",
+    "ccf5e00463f435c8",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "ccf5e00463f435c8",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "ccf5e00463f435c8",
+  ],
+  [
+    2,
+    "7875fb41fb9b3457",
+    "6f1fb665b243dac3",
+  ],
+  [
+    12,
+    "e2b5027831efd8ac",
+    "8bf9773393a4ec55",
+  ],
+  [
+    4,
+    "e2b818745d2ac600",
+    "2f20ffca8f7a8433",
+  ],
+  {
+    "dashed": false,
+    "size": 140,
+  },
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    3,
+    "3793f417452a1325",
+    "2f20ffca8f7a8433",
+  ],
+  [
+    2,
+    "7875fb41fb9b3457",
+    "6f1fb665b243dac3",
+  ],
+  [
+    12,
+    "ed3ae92107d3b2c7",
+    "6d995dd0c43ba38e",
+  ],
+  [
+    5,
+    "e86932f7840dc92a",
+    "1f181661f5ca7596",
+  ],
+  {
+    "dashed": false,
+    "size": 140,
+  },
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    3,
+    "6ba7502aa472a0a3",
+    "1f181661f5ca7596",
+  ],
+  [
+    2,
+    "7875fb41fb9b3457",
+    "6f1fb665b243dac3",
+  ],
+  [
+    12,
+    "2c8aaf582ee4d4ce",
+    "9dc57b856d44021f",
+  ],
+  [
+    7,
+    "597b03d67a539740",
+    "853eeea1741cb900",
+  ],
+  {
+    "dashed": false,
+    "size": 140,
+  },
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    3,
+    "d5b9a581c5d72edd",
+    "853eeea1741cb900",
+  ],
+]
+`;
+
+exports[`settlement tools: golden scripts > brush wall 1`] = `
+[
+  [
+    2,
+    "7875fb41fb9b3457",
+    "6f1fb665b243dac3",
+  ],
+  [
+    6,
+    "345d07cbf06fe0ce",
+    "6f1fb665b243dac3",
+  ],
+  [
+    14,
+    "501ca735862cd15e",
+    "6f1fb665b243dac3",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    3,
+    "f5c5737df561e9cf",
+    "ae51f74e891202e5",
+  ],
+  [
+    2,
+    "7875fb41fb9b3457",
+    "6f1fb665b243dac3",
+  ],
+  [
+    6,
+    "345d07cbf06fe0ce",
+    "6f1fb665b243dac3",
+  ],
+  [
+    14,
+    "b9cdc72fe21b36e6",
+    "6f1fb665b243dac3",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    3,
+    "f5c5737df561e9cf",
+    "ae51f74e891202e5",
+  ],
+  [
+    2,
+    "7875fb41fb9b3457",
+    "6f1fb665b243dac3",
+  ],
+  [
+    6,
+    "345d07cbf06fe0ce",
+    "6f1fb665b243dac3",
+  ],
+  [
+    14,
+    "9137ce9e8216a270",
+    "6f1fb665b243dac3",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    3,
+    "f5c5737df561e9cf",
+    "ae51f74e891202e5",
+  ],
+  [
+    2,
+    "7875fb41fb9b3457",
+    "6f1fb665b243dac3",
+  ],
+  [
+    6,
+    "345d07cbf06fe0ce",
+    "6f1fb665b243dac3",
+  ],
+  [
+    14,
+    "501ca735862cd15e",
+    "6f1fb665b243dac3",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    3,
+    "f5c5737df561e9cf",
+    "ae51f74e891202e5",
+  ],
+  [
+    2,
+    "7875fb41fb9b3457",
+    "6f1fb665b243dac3",
+  ],
+  [
+    6,
+    "345d07cbf06fe0ce",
+    "6f1fb665b243dac3",
+  ],
+  [
+    14,
+    "b9cdc72fe21b36e6",
+    "6f1fb665b243dac3",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    3,
+    "f5c5737df561e9cf",
+    "ae51f74e891202e5",
+  ],
+  [
+    2,
+    "7875fb41fb9b3457",
+    "6f1fb665b243dac3",
+  ],
+  [
+    6,
+    "345d07cbf06fe0ce",
+    "6f1fb665b243dac3",
+  ],
+  [
+    14,
+    "9137ce9e8216a270",
+    "6f1fb665b243dac3",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    3,
+    "f5c5737df561e9cf",
+    "ae51f74e891202e5",
+  ],
+]
+`;
+
+exports[`settlement tools: golden scripts > brush watermill 1`] = `
+[
+  [
+    2,
+    "ebba7e6390c9f9f2",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "b71eb947f2022ba0",
+    "aeb67a2842be6fb8",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "aeb67a2842be6fb8",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "aeb67a2842be6fb8",
+  ],
+  [
+    2,
+    "19c8956365075f19",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "5a2d64c5bed59ecc",
+    "0c1c65039b07bc99",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "0c1c65039b07bc99",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "0c1c65039b07bc99",
+  ],
+  [
+    2,
+    "319b7e855f420b3a",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "4dcfcdf7e00ea734",
+    "cda2cd136a86c9d3",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "cda2cd136a86c9d3",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "cda2cd136a86c9d3",
+  ],
+  [
+    2,
+    "ebba7e6390c9f9f2",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "b71eb947f2022ba0",
+    "aeb67a2842be6fb8",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "aeb67a2842be6fb8",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "aeb67a2842be6fb8",
+  ],
+  [
+    2,
+    "19c8956365075f19",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "5a2d64c5bed59ecc",
+    "0c1c65039b07bc99",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "0c1c65039b07bc99",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "0c1c65039b07bc99",
+  ],
+  [
+    2,
+    "319b7e855f420b3a",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "4dcfcdf7e00ea734",
+    "cda2cd136a86c9d3",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "cda2cd136a86c9d3",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "cda2cd136a86c9d3",
+  ],
+]
+`;
+
+exports[`settlement tools: golden scripts > brush well 1`] = `
+[
+  [
+    2,
+    "07fbf242c472ee92",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "8ee0a908d0c54905",
+    "04c4292d6b649e1a",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "04c4292d6b649e1a",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "04c4292d6b649e1a",
+  ],
+  [
+    2,
+    "84ef662a896bdaaa",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "66c4929050de259f",
+    "04c4292d6b649e1a",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "04c4292d6b649e1a",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "04c4292d6b649e1a",
+  ],
+  [
+    2,
+    "1a84b98dd7dd723d",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "6b6d2ae31e34f275",
+    "04c4292d6b649e1a",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "04c4292d6b649e1a",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "04c4292d6b649e1a",
+  ],
+  [
+    2,
+    "07fbf242c472ee92",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "8ee0a908d0c54905",
+    "04c4292d6b649e1a",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "04c4292d6b649e1a",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "04c4292d6b649e1a",
+  ],
+  [
+    2,
+    "84ef662a896bdaaa",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "66c4929050de259f",
+    "04c4292d6b649e1a",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "04c4292d6b649e1a",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "04c4292d6b649e1a",
+  ],
+  [
+    2,
+    "1a84b98dd7dd723d",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "6b6d2ae31e34f275",
+    "04c4292d6b649e1a",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "04c4292d6b649e1a",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "04c4292d6b649e1a",
+  ],
+]
+`;
+
+exports[`settlement tools: golden scripts > brush windmill 1`] = `
+[
+  [
+    2,
+    "5fb5379a6b87de3b",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "b9ebb65629f50791",
+    "454f1afd4061d848",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "454f1afd4061d848",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "454f1afd4061d848",
+  ],
+  [
+    2,
+    "895f9512fcca11db",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "9c7f90bb1c880bf9",
+    "679a2858ab20884b",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "679a2858ab20884b",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "679a2858ab20884b",
+  ],
+  [
+    2,
+    "74faa38f0d3d2f44",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "5513556b7ae5ce00",
+    "ac013a71dbd46bd7",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "ac013a71dbd46bd7",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "ac013a71dbd46bd7",
+  ],
+  [
+    2,
+    "5fb5379a6b87de3b",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "b9ebb65629f50791",
+    "454f1afd4061d848",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "454f1afd4061d848",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "454f1afd4061d848",
+  ],
+  [
+    2,
+    "895f9512fcca11db",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "9c7f90bb1c880bf9",
+    "679a2858ab20884b",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "679a2858ab20884b",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "679a2858ab20884b",
+  ],
+  [
+    2,
+    "74faa38f0d3d2f44",
+    "6f1fb665b243dac3",
+  ],
+  [
+    13,
+    "5513556b7ae5ce00",
+    "ac013a71dbd46bd7",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "ac013a71dbd46bd7",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    2,
+    "7875fb41fb9b3457",
+    "ac013a71dbd46bd7",
+  ],
+]
+`;
+
+exports[`settlement tools: golden scripts > eraser, painted 1`] = `
+[
+  [
+    3,
+    "e83b0d12b4edcb23",
+    "d59b05dd5aacc6fd",
+  ],
+  [
+    2,
+    "33c7b45a00a6d7c4",
+    "0bb7c1bc7cce861b",
+  ],
+  [
+    0,
+    "39e2a74964786587",
+    "0bb7c1bc7cce861b",
+  ],
+  [
+    3,
+    "58801cf2648010b5",
+    "08fc522e0870cdb0",
+  ],
+  [
+    3,
+    "d1fa10d9960144f0",
+    "40616b67591243cd",
+  ],
+  [
+    0,
+    "39e2a74964786587",
+    "40616b67591243cd",
+  ],
+  [
+    0,
+    "39e2a74964786587",
+    "40616b67591243cd",
+  ],
+  [
+    0,
+    "39e2a74964786587",
+    "40616b67591243cd",
+  ],
+  [
+    0,
+    "39e2a74964786587",
+    "40616b67591243cd",
+  ],
+]
+`;
+
+exports[`settlement tools: golden scripts > eraser, schematic 1`] = `
+[
+  [
+    3,
+    "8a19310d6bb33492",
+    "8fef32d12b64ffd5",
+  ],
+  [
+    2,
+    "bf5fcf8eb0e18863",
+    "5cbd5027f27906a3",
+  ],
+  [
+    0,
+    "39e2a74964786587",
+    "5cbd5027f27906a3",
+  ],
+  [
+    3,
+    "a389da96664265ef",
+    "08fc522e0870cdb0",
+  ],
+  [
+    3,
+    "d1fa10d9960144f0",
+    "40616b67591243cd",
+  ],
+  [
+    0,
+    "39e2a74964786587",
+    "40616b67591243cd",
+  ],
+  [
+    0,
+    "39e2a74964786587",
+    "40616b67591243cd",
+  ],
+  [
+    0,
+    "39e2a74964786587",
+    "40616b67591243cd",
+  ],
+  [
+    0,
+    "39e2a74964786587",
+    "40616b67591243cd",
+  ],
+]
+`;
+
+exports[`settlement tools: golden scripts > keys during a drag 1`] = `
+[
+  [
+    "hover",
+    null,
+    [
+      [
+        "ghost",
+        "be47ca657a1314ca",
+        "water",
+      ],
+    ],
+  ],
+  [
+    "r",
+    [
+      true,
+      false,
+    ],
+    [
+      [
+        "set",
+        {
+          "rot": 1.5707963267948966,
+        },
+      ],
+      [
+        "ghost",
+        "5c0ebda20d3c0932",
+        "water",
+      ],
+    ],
+  ],
+  [
+    "R",
+    [
+      true,
+      false,
+    ],
+    [
+      [
+        "set",
+        {
+          "rot": 1.832595714594046,
+        },
+      ],
+      [
+        "ghost",
+        "211d8bb4e3a758ba",
+        "water",
+      ],
+    ],
+  ],
+  [
+    "v",
+    [
+      true,
+      false,
+    ],
+    [
+      [
+        "set",
+        {
+          "vseed": 2,
+        },
+      ],
+      [
+        "ghost",
+        "74d152217de13911",
+        "water",
+      ],
+    ],
+  ],
+  [
+    "q",
+    [
+      true,
+      false,
+    ],
+    [
+      [
+        "set",
+        {
+          "mode": "group",
+        },
+      ],
+      [
+        "ghost",
+        null,
+        undefined,
+      ],
+    ],
+  ],
+  [
+    "q",
+    [
+      true,
+      false,
+    ],
+    [
+      [
+        "set",
+        {
+          "mode": "click",
+        },
+      ],
+      [
+        "ghost",
+        "74d152217de13911",
+        "water",
+      ],
+    ],
+  ],
+  [
+    "x",
+    [
+      false,
+      false,
+    ],
+    [],
+  ],
+  [
+    "Escape",
+    [
+      false,
+      false,
+    ],
+    [],
+  ],
+  [
+    "wall started",
+    null,
+    [
+      [
+        "ghost",
+        null,
+        undefined,
+      ],
+      [
+        "ghost",
+        "0547f466e06ce707",
+        null,
+      ],
+    ],
+  ],
+  [
+    "Escape in a line",
+    true,
+    [
+      [
+        "ghost",
+        null,
+        undefined,
+      ],
+    ],
+  ],
+  [
+    "cancelled",
+    null,
+    [],
+  ],
+]
+`;
+
+exports[`settlement tools: golden scripts > random pointers over both tools 1`] = `
+[
+  "d7f7287875d86b5e",
+  "ecae2f9ed52fddef",
+  "3361ae9c5bfe20d6",
+  "f08365bade524ffc",
+  "039dfaa898178eae",
+  "1ca822e801974db7",
+  "87b9508399e413f7",
+  "94f0e4afa8105ec5",
+  "622ee1c742343b66",
+  "7312c82cbc6c6831",
+  "52e118f2a0ddb556",
+  "ef02a40257bfee8f",
+  "0c75e98eb32befed",
+  "444f8ab7262b2e04",
+  "8e47c7ed00655c3c",
+  "d6559f6132f0fc69",
+  "f3de77de093830c6",
+  "9af9449f61d5ab98",
+  "3ed209f973df3cba",
+  "e22536508a269cc4",
+  "7e962177e6da801c",
+  "9d4399ae965a98b1",
+  "61e4722a54fb7905",
+  "0769ed1018073ef8",
+  "765a18511f8c46af",
+  "68cdc112e9f2f124",
+  "7bc46a8760e24af9",
+  "a2f2aa8c410cf608",
+  "66a1b991546fc183",
+  "e5bc1b8a57274102",
+]
+`;

@@ -1,0 +1,392 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`fog: golden calls > hero fog, live 1`] = `
+{
+  "a pointer outside is ignored": {
+    "calls": 48,
+    "digest": "0101c4b2b76e2f43",
+    "waiting": 1,
+  },
+  "create": {
+    "calls": 67,
+    "digest": "a6806453ab51a92f",
+  },
+  "first frames, the torch wanders": {
+    "calls": 72,
+    "digest": "7b6bf99f992d63c6",
+    "waiting": 1,
+  },
+  "idle again": {
+    "calls": 48,
+    "digest": "d7a996aa8fc73f7b",
+    "waiting": 1,
+  },
+  "off screen": {
+    "calls": 0,
+    "digest": "1aee8d83c14d9671",
+    "waiting": 0,
+  },
+  "on screen again": {
+    "calls": 48,
+    "digest": "82e3877eaf18ca2d",
+    "waiting": 1,
+  },
+  "ready": "",
+  "resized": {
+    "calls": 48,
+    "digest": "dba6f24728c70e27",
+    "waiting": 1,
+  },
+  "scrolled": {
+    "calls": 48,
+    "digest": "bc74693745f89258",
+    "waiting": 1,
+  },
+  "size": [
+    1013,
+    563,
+    undefined,
+  ],
+  "stopped": {
+    "calls": 2,
+    "digest": "de89f9f7ebe6faa0",
+    "waiting": 0,
+  },
+  "the pointer moves": {
+    "calls": 72,
+    "digest": "bb23309145dcb28c",
+    "waiting": 1,
+  },
+}
+`;
+
+exports[`fog: golden calls > hero fog, still 1`] = `
+{
+  "ready": "",
+  "still": {
+    "calls": 91,
+    "digest": "eee82c961d9225b7",
+  },
+  "waiting": 0,
+}
+`;
+
+exports[`fog: golden calls > world fog: cropped, clouds not ready 1`] = `
+[
+  [
+    "created",
+    true,
+    "a414bc732202fc5f",
+  ],
+  [
+    1100,
+    true,
+    "fd35241ce2bed624",
+    0,
+  ],
+  [
+    1200,
+    true,
+    "749fb08563a7d4aa",
+    0,
+  ],
+  [
+    1300,
+    true,
+    "541489ca21e9602b",
+    0,
+  ],
+  [
+    1400,
+    true,
+    "689b339e15beb291",
+    1,
+  ],
+  [
+    1500,
+    true,
+    "14b7c7cc3d8bcbbd",
+    2,
+  ],
+]
+`;
+
+exports[`fog: golden calls > world fog: cropped, drifting texture 1`] = `
+[
+  [
+    "created",
+    true,
+    "a414bc732202fc5f",
+  ],
+  [
+    1100,
+    true,
+    "fd35241ce2bed624",
+    0,
+  ],
+  [
+    1200,
+    true,
+    "749fb08563a7d4aa",
+    0,
+  ],
+  [
+    1300,
+    true,
+    "541489ca21e9602b",
+    0,
+  ],
+  [
+    1400,
+    true,
+    "689b339e15beb291",
+    1,
+  ],
+  [
+    1500,
+    true,
+    "14b7c7cc3d8bcbbd",
+    2,
+  ],
+]
+`;
+
+exports[`fog: golden calls > world fog: cropped, living clouds 1`] = `
+[
+  [
+    "created",
+    true,
+    "7481649d743dd4b7",
+  ],
+  [
+    1100,
+    true,
+    "8f47458729837a62",
+    0,
+  ],
+  [
+    1200,
+    true,
+    "803f3161f4e4a136",
+    0,
+  ],
+  [
+    1300,
+    true,
+    "62198d30c1736b25",
+    0,
+  ],
+  [
+    1400,
+    true,
+    "fd7430a788fbd3ec",
+    1,
+  ],
+  [
+    1500,
+    true,
+    "874877529dc2d0a1",
+    2,
+  ],
+]
+`;
+
+exports[`fog: golden calls > world fog: cropped, living clouds, still 1`] = `
+[
+  [
+    "created",
+    true,
+    "7481649d743dd4b7",
+  ],
+  [
+    1100,
+    true,
+    "8f47458729837a62",
+    0,
+  ],
+  [
+    1200,
+    true,
+    "803f3161f4e4a136",
+    0,
+  ],
+  [
+    1300,
+    true,
+    "62198d30c1736b25",
+    0,
+  ],
+  [
+    1400,
+    false,
+    "fd7430a788fbd3ec",
+    1,
+  ],
+  [
+    1500,
+    false,
+    "874877529dc2d0a1",
+    2,
+  ],
+]
+`;
+
+exports[`fog: golden calls > world fog: cropped, no masks 1`] = `
+[
+  [
+    "created",
+    true,
+    "3d884074c3785c9f",
+  ],
+  [
+    1100,
+    true,
+    "1daf4e415fbd4c55",
+    0,
+  ],
+  [
+    1200,
+    true,
+    "1e14b3580c5d1239",
+    0,
+  ],
+  [
+    1300,
+    true,
+    "7c4a5e9529fa5449",
+    0,
+  ],
+  [
+    1400,
+    false,
+    "d4f029e491263687",
+    1,
+  ],
+  [
+    1500,
+    false,
+    "fe65522882fb2892",
+    2,
+  ],
+]
+`;
+
+exports[`fog: golden calls > world fog: cropped, nothing fades 1`] = `
+[
+  [
+    "created",
+    true,
+    "a624779d68e03515",
+  ],
+  [
+    1100,
+    true,
+    "f06298dfd4edca20",
+    1,
+  ],
+  [
+    1200,
+    true,
+    "bf684b2812ba8ee4",
+    2,
+  ],
+  [
+    1300,
+    true,
+    "e7007411a43d8b16",
+    3,
+  ],
+  [
+    1400,
+    true,
+    "2c69033d0b8d2750",
+    4,
+  ],
+  [
+    1500,
+    true,
+    "aa0e862a81d0d618",
+    5,
+  ],
+]
+`;
+
+exports[`fog: golden calls > world fog: cropped, still 1`] = `
+[
+  [
+    "created",
+    true,
+    "7856ea31670110e0",
+  ],
+  [
+    1100,
+    true,
+    "d22721e5d70b0d9e",
+    0,
+  ],
+  [
+    1200,
+    true,
+    "3c190d058179f235",
+    0,
+  ],
+  [
+    1300,
+    true,
+    "1a67dfbc6ea670ab",
+    0,
+  ],
+  [
+    1400,
+    false,
+    "3a3ed5ecfb49ef61",
+    1,
+  ],
+  [
+    1500,
+    false,
+    "8e8daa41e6d3869f",
+    2,
+  ],
+]
+`;
+
+exports[`fog: golden calls > world fog: whole map, no clouds 1`] = `
+[
+  [
+    "created",
+    true,
+    "8091e34ce7ea6155",
+  ],
+  [
+    1100,
+    true,
+    "930727b7995eb73a",
+    0,
+  ],
+  [
+    1200,
+    true,
+    "f0342b5db1850992",
+    0,
+  ],
+  [
+    1300,
+    true,
+    "64171f51eb5b0a2e",
+    0,
+  ],
+  [
+    1400,
+    false,
+    "a8f07c71b04d6120",
+    1,
+  ],
+  [
+    1500,
+    false,
+    "b3e514d6f1bd63f3",
+    2,
+  ],
+]
+`;

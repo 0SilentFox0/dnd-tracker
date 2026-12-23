@@ -1,0 +1,2269 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`useTerrainEditor: golden script > all sixteen slots 1`] = `
+{
+  "slots": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    -1,
+    -1,
+  ],
+  "state": {
+    "dirtyMasks": [],
+    "flags": [
+      false,
+      false,
+      false,
+    ],
+    "log": [
+      0,
+      "39e2a74964786587",
+    ],
+    "masks": [
+      "733f0893ea06e86d",
+      "733f0893ea06e86d",
+      "733f0893ea06e86d",
+      "733f0893ea06e86d",
+    ],
+    "materials": "m0,m1,m2,m3,m4,m5,m6,m7,m8,m9,m10,m11,m12,m13,m14,m15",
+    "revision": 16,
+    "same": true,
+    "scene": "3ceed08acdebfc84",
+    "stamps": 0,
+    "tool": [
+      "material",
+      "dirt",
+      false,
+      "barrel",
+      {
+        "density": 0.5,
+        "size": 10,
+        "softness": 0.5,
+      },
+    ],
+  },
+}
+`;
+
+exports[`useTerrainEditor: golden script > battle, ink 1`] = `
+{
+  "alt erases": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      false,
+    ],
+    "log": [
+      2,
+      "2b2ac0dc1c078a30",
+    ],
+    "masks": [
+      "6f85dd588cc74699",
+      "ccb6f8276c3280b2",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 437,
+    "same": true,
+    "scene": "80960285262e5618",
+    "stamps": 0,
+    "tool": [
+      "material",
+      "grass",
+      false,
+      "barrel",
+      {
+        "density": 0.5,
+        "size": 45,
+        "softness": 0.875,
+      },
+    ],
+  },
+  "erase switch": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      false,
+    ],
+    "log": [
+      0,
+      "39e2a74964786587",
+    ],
+    "masks": [
+      "6f85dd588cc74699",
+      "ccb6f8276c3280b2",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 437,
+    "same": true,
+    "scene": "80960285262e5618",
+    "stamps": 0,
+    "tool": [
+      "material",
+      "grass",
+      true,
+      "barrel",
+      {
+        "density": 0.5,
+        "size": 45,
+        "softness": 0.875,
+      },
+    ],
+  },
+  "erased": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      false,
+    ],
+    "log": [
+      2,
+      "934c699f2395f444",
+    ],
+    "masks": [
+      "0ea52457ba3453b3",
+      "c87577211b34ae22",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 861,
+    "same": true,
+    "scene": "80960285262e5618",
+    "stamps": 0,
+    "tool": [
+      "eraser",
+      "grass",
+      false,
+      "barrel",
+      {
+        "density": 0.5,
+        "size": 45,
+        "softness": 0.875,
+      },
+    ],
+  },
+  "eraser": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      false,
+    ],
+    "log": [
+      0,
+      "39e2a74964786587",
+    ],
+    "masks": [
+      "d661b5df04ff8f7d",
+      "59b655f1cb13725d",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 653,
+    "same": true,
+    "scene": "80960285262e5618",
+    "stamps": 0,
+    "tool": [
+      "eraser",
+      "grass",
+      false,
+      "barrel",
+      {
+        "density": 0.5,
+        "size": 45,
+        "softness": 0.875,
+      },
+    ],
+  },
+  "first material": {
+    "dirtyMasks": [
+      0,
+    ],
+    "flags": [
+      true,
+      true,
+      false,
+    ],
+    "log": [
+      3,
+      "433d95cb760c482d",
+    ],
+    "masks": [
+      "2f33734e29c8a823",
+    ],
+    "materials": "dirt",
+    "revision": 70,
+    "same": true,
+    "scene": "a817eb7e70232f7c",
+    "stamps": 0,
+    "tool": [
+      "material",
+      "dirt",
+      false,
+      "barrel",
+      {
+        "density": 0.5,
+        "size": 10,
+        "softness": 0.5,
+      },
+    ],
+  },
+  "hovered": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      true,
+    ],
+    "log": [
+      2,
+      "54b23a7adecb2b57",
+    ],
+    "masks": [
+      "d661b5df04ff8f7d",
+      "59b655f1cb13725d",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 885,
+    "same": true,
+    "scene": "80960285262e5618",
+    "stamps": 0,
+    "tool": [
+      "mode",
+      "grass",
+      false,
+      "barrel",
+      {
+        "density": 0.7,
+        "size": 40,
+        "softness": 0,
+      },
+    ],
+  },
+  "material deep-water": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      false,
+    ],
+    "log": [
+      2,
+      "f04f1885d4c3ce62",
+    ],
+    "masks": [
+      "7f26b5c1a44ffcc0",
+      "dbebe2c65252b791",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water",
+    "revision": 316,
+    "same": true,
+    "scene": "7c18599ccf4b0e91",
+    "stamps": 0,
+    "tool": [
+      "material",
+      "deep-water",
+      false,
+      "barrel",
+      {
+        "density": 0.5,
+        "size": 40,
+        "softness": 0.75,
+      },
+    ],
+  },
+  "material dirt": {
+    "dirtyMasks": [
+      0,
+    ],
+    "flags": [
+      true,
+      true,
+      false,
+    ],
+    "log": [
+      2,
+      "3faef8fc86235082",
+    ],
+    "masks": [
+      "0467f2995504b8d4",
+    ],
+    "materials": "dirt",
+    "revision": 139,
+    "same": true,
+    "scene": "a817eb7e70232f7c",
+    "stamps": 0,
+    "tool": [
+      "material",
+      "dirt",
+      false,
+      "barrel",
+      {
+        "density": 0.5,
+        "size": 10,
+        "softness": 0,
+      },
+    ],
+  },
+  "material erase": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      false,
+    ],
+    "log": [
+      2,
+      "be41e95e460ee97d",
+    ],
+    "masks": [
+      "d661b5df04ff8f7d",
+      "59b655f1cb13725d",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 653,
+    "same": true,
+    "scene": "80960285262e5618",
+    "stamps": 0,
+    "tool": [
+      "material",
+      "grass",
+      true,
+      "barrel",
+      {
+        "density": 0.5,
+        "size": 45,
+        "softness": 0.875,
+      },
+    ],
+  },
+  "material grass": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      false,
+    ],
+    "log": [
+      2,
+      "bef27052f53f7fd1",
+    ],
+    "masks": [
+      "7f26b5c1a44ffcc0",
+      "cbba83aad8cc6a28",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 333,
+    "same": true,
+    "scene": "80960285262e5618",
+    "stamps": 0,
+    "tool": [
+      "material",
+      "grass",
+      false,
+      "barrel",
+      {
+        "density": 0.5,
+        "size": 45,
+        "softness": 0.875,
+      },
+    ],
+  },
+  "material snow": {
+    "dirtyMasks": [
+      0,
+    ],
+    "flags": [
+      true,
+      true,
+      false,
+    ],
+    "log": [
+      2,
+      "5060319359702118",
+    ],
+    "masks": [
+      "7f26b5c1a44ffcc0",
+    ],
+    "materials": "dirt,stone,water,snow",
+    "revision": 251,
+    "same": true,
+    "scene": "9474a1c69f608ded",
+    "stamps": 0,
+    "tool": [
+      "material",
+      "snow",
+      false,
+      "barrel",
+      {
+        "density": 0.5,
+        "size": 25,
+        "softness": 0.375,
+      },
+    ],
+  },
+  "material stone": {
+    "dirtyMasks": [
+      0,
+    ],
+    "flags": [
+      true,
+      true,
+      false,
+    ],
+    "log": [
+      2,
+      "80dc0ce75f65aa61",
+    ],
+    "masks": [
+      "c2a230fbcafbe420",
+    ],
+    "materials": "dirt,stone",
+    "revision": 186,
+    "same": true,
+    "scene": "654cc96d69332a9a",
+    "stamps": 0,
+    "tool": [
+      "material",
+      "stone",
+      false,
+      "barrel",
+      {
+        "density": 0.5,
+        "size": 15,
+        "softness": 0.125,
+      },
+    ],
+  },
+  "material swamp": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      false,
+    ],
+    "log": [
+      2,
+      "f9c4d252f16a130e",
+    ],
+    "masks": [
+      "7f26b5c1a44ffcc0",
+      "2e37e7cba97696a9",
+    ],
+    "materials": "dirt,stone,water,snow,swamp",
+    "revision": 276,
+    "same": true,
+    "scene": "3815a532996c17e9",
+    "stamps": 0,
+    "tool": [
+      "material",
+      "swamp",
+      false,
+      "barrel",
+      {
+        "density": 0.5,
+        "size": 30,
+        "softness": 0.5,
+      },
+    ],
+  },
+  "material tundra": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      false,
+    ],
+    "log": [
+      2,
+      "a028f3258b170b1e",
+    ],
+    "masks": [
+      "7f26b5c1a44ffcc0",
+      "3dbd84b09301536c",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra",
+    "revision": 297,
+    "same": true,
+    "scene": "4f1ef5f18f2ecfc6",
+    "stamps": 0,
+    "tool": [
+      "material",
+      "tundra",
+      false,
+      "barrel",
+      {
+        "density": 0.5,
+        "size": 35,
+        "softness": 0.625,
+      },
+    ],
+  },
+  "material water": {
+    "dirtyMasks": [
+      0,
+    ],
+    "flags": [
+      true,
+      true,
+      false,
+    ],
+    "log": [
+      2,
+      "e6e81cf711d2e478",
+    ],
+    "masks": [
+      "96833c0144d93a29",
+    ],
+    "materials": "dirt,stone,water",
+    "revision": 222,
+    "same": true,
+    "scene": "978d19dca7985e4f",
+    "stamps": 0,
+    "tool": [
+      "material",
+      "water",
+      false,
+      "barrel",
+      {
+        "density": 0.5,
+        "size": 20,
+        "softness": 0.25,
+      },
+    ],
+  },
+  "mode stroke": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      false,
+    ],
+    "log": [
+      5,
+      "fc0caa0bba0d5980",
+    ],
+    "masks": [
+      "e7269da9b153aa35",
+      "59b655f1cb13725d",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 892,
+    "same": true,
+    "scene": "b4ef7e88560f1c1a",
+    "stamps": 0,
+    "tool": [
+      "mode",
+      "grass",
+      false,
+      "barrel",
+      {
+        "density": 0.7,
+        "size": 40,
+        "softness": 0,
+      },
+    ],
+  },
+  "mode tool": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      true,
+    ],
+    "log": [
+      0,
+      "39e2a74964786587",
+    ],
+    "masks": [
+      "d661b5df04ff8f7d",
+      "59b655f1cb13725d",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 885,
+    "same": true,
+    "scene": "80960285262e5618",
+    "stamps": 0,
+    "tool": [
+      "mode",
+      "grass",
+      false,
+      "barrel",
+      {
+        "density": 0.7,
+        "size": 40,
+        "softness": 0,
+      },
+    ],
+  },
+  "move without a stroke": {
+    "dirtyMasks": [],
+    "flags": [
+      false,
+      false,
+      false,
+    ],
+    "log": [
+      0,
+      "39e2a74964786587",
+    ],
+    "masks": [
+      "733f0893ea06e86d",
+    ],
+    "materials": "",
+    "revision": 0,
+    "same": true,
+    "scene": "1e2ed0a042cbdf2a",
+    "stamps": 0,
+    "tool": [
+      "material",
+      "dirt",
+      false,
+      "barrel",
+      {
+        "density": 0.5,
+        "size": 10,
+        "softness": 0.5,
+      },
+    ],
+  },
+  "opened": {
+    "dirtyMasks": [],
+    "flags": [
+      false,
+      false,
+      false,
+    ],
+    "log": [
+      0,
+      "39e2a74964786587",
+    ],
+    "masks": [
+      "733f0893ea06e86d",
+    ],
+    "materials": "",
+    "revision": 0,
+    "same": true,
+    "scene": "1e2ed0a042cbdf2a",
+    "stamps": 0,
+    "tool": [
+      "material",
+      "dirt",
+      false,
+      "barrel",
+      {
+        "density": 0.5,
+        "size": 10,
+        "softness": 0.5,
+      },
+    ],
+  },
+  "redo": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      true,
+    ],
+    "log": [
+      1,
+      "8ff398b587021884",
+    ],
+    "masks": [
+      "d661b5df04ff8f7d",
+      "59b655f1cb13725d",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 881,
+    "same": true,
+    "scene": "80960285262e5618",
+    "stamps": 0,
+    "tool": [
+      "eraser",
+      "grass",
+      false,
+      "barrel",
+      {
+        "density": 0.5,
+        "size": 45,
+        "softness": 0.875,
+      },
+    ],
+  },
+  "redo some": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      true,
+    ],
+    "log": [
+      6,
+      "2d156092e5840270",
+    ],
+    "masks": [
+      "7f26b5c1a44ffcc0",
+      "2e37e7cba97696a9",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 944,
+    "same": true,
+    "scene": "b4ef7e88560f1c1a",
+    "stamps": 0,
+    "tool": [
+      "mode",
+      "grass",
+      false,
+      "barrel",
+      {
+        "density": 0.7,
+        "size": 40,
+        "softness": 0,
+      },
+    ],
+  },
+  "saved": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      false,
+      true,
+      true,
+    ],
+    "log": [
+      0,
+      "39e2a74964786587",
+    ],
+    "masks": [
+      "7f26b5c1a44ffcc0",
+      "2e37e7cba97696a9",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 944,
+    "same": true,
+    "scene": "b4ef7e88560f1c1a",
+    "stamps": 0,
+    "tool": [
+      "mode",
+      "grass",
+      false,
+      "barrel",
+      {
+        "density": 0.7,
+        "size": 40,
+        "softness": 0,
+      },
+    ],
+  },
+  "saved an older revision": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      true,
+    ],
+    "log": [
+      0,
+      "39e2a74964786587",
+    ],
+    "masks": [
+      "7f26b5c1a44ffcc0",
+      "2e37e7cba97696a9",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 944,
+    "same": true,
+    "scene": "b4ef7e88560f1c1a",
+    "stamps": 0,
+    "tool": [
+      "mode",
+      "grass",
+      false,
+      "barrel",
+      {
+        "density": 0.7,
+        "size": 40,
+        "softness": 0,
+      },
+    ],
+  },
+  "silent update": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      true,
+    ],
+    "log": [
+      0,
+      "39e2a74964786587",
+    ],
+    "masks": [
+      "7f26b5c1a44ffcc0",
+      "2e37e7cba97696a9",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 945,
+    "same": true,
+    "scene": "0218aa443c8873e1",
+    "stamps": 0,
+    "tool": [
+      "mode",
+      "grass",
+      false,
+      "barrel",
+      {
+        "density": 0.7,
+        "size": 40,
+        "softness": 0,
+      },
+    ],
+  },
+  "stamp brush": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      true,
+    ],
+    "log": [
+      0,
+      "39e2a74964786587",
+    ],
+    "masks": [
+      "d661b5df04ff8f7d",
+      "59b655f1cb13725d",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 881,
+    "same": true,
+    "scene": "80960285262e5618",
+    "stamps": 0,
+    "tool": [
+      "stamp",
+      "grass",
+      false,
+      "barrel",
+      {
+        "density": 0.7,
+        "size": 40,
+        "softness": 0,
+      },
+    ],
+  },
+  "stamped": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      false,
+    ],
+    "log": [
+      0,
+      "39e2a74964786587",
+    ],
+    "masks": [
+      "d661b5df04ff8f7d",
+      "59b655f1cb13725d",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 884,
+    "same": true,
+    "scene": "c0e0120e3b5bcb55",
+    "stamps": 32,
+    "tool": [
+      "stamp",
+      "grass",
+      false,
+      "barrel",
+      {
+        "density": 0.7,
+        "size": 40,
+        "softness": 0,
+      },
+    ],
+  },
+  "stamps": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      true,
+    ],
+    "log": [
+      0,
+      "39e2a74964786587",
+    ],
+    "masks": [
+      "d661b5df04ff8f7d",
+      "59b655f1cb13725d",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 881,
+    "same": true,
+    "scene": "80960285262e5618",
+    "stamps": 0,
+    "tool": [
+      "stamp",
+      "grass",
+      false,
+      "barrel",
+      {
+        "density": 1,
+        "size": 400,
+        "softness": 0,
+      },
+    ],
+  },
+  "stamps undone": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      true,
+    ],
+    "log": [
+      0,
+      "39e2a74964786587",
+    ],
+    "masks": [
+      "d661b5df04ff8f7d",
+      "59b655f1cb13725d",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 885,
+    "same": true,
+    "scene": "80960285262e5618",
+    "stamps": 0,
+    "tool": [
+      "stamp",
+      "grass",
+      false,
+      "barrel",
+      {
+        "density": 0.7,
+        "size": 40,
+        "softness": 0,
+      },
+    ],
+  },
+  "undo all": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      false,
+      true,
+    ],
+    "log": [
+      11,
+      "7bcca757b3f5ed15",
+    ],
+    "masks": [
+      "733f0893ea06e86d",
+      "733f0893ea06e86d",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 929,
+    "same": true,
+    "scene": "b4ef7e88560f1c1a",
+    "stamps": 0,
+    "tool": [
+      "mode",
+      "grass",
+      false,
+      "barrel",
+      {
+        "density": 0.7,
+        "size": 40,
+        "softness": 0,
+      },
+    ],
+  },
+  "undo twice": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      true,
+    ],
+    "log": [
+      2,
+      "148ccaab5fb45d95",
+    ],
+    "masks": [
+      "6f85dd588cc74699",
+      "ccb6f8276c3280b2",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 873,
+    "same": true,
+    "scene": "80960285262e5618",
+    "stamps": 0,
+    "tool": [
+      "eraser",
+      "grass",
+      false,
+      "barrel",
+      {
+        "density": 0.5,
+        "size": 45,
+        "softness": 0.875,
+      },
+    ],
+  },
+  "update from outside": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      false,
+    ],
+    "log": [
+      0,
+      "39e2a74964786587",
+    ],
+    "masks": [
+      "7f26b5c1a44ffcc0",
+      "2e37e7cba97696a9",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 946,
+    "same": true,
+    "scene": "279bcaf079881024",
+    "stamps": 0,
+    "tool": [
+      "mode",
+      "grass",
+      false,
+      "barrel",
+      {
+        "density": 0.7,
+        "size": 40,
+        "softness": 0,
+      },
+    ],
+  },
+}
+`;
+
+exports[`useTerrainEditor: golden script > random strokes, undo and redo 1`] = `
+[
+  "8b5e97125fe89a49",
+  "fdd0f52a71f3d627",
+  "09d1d04098b5c657",
+  "6e5d3429a784e7c5",
+  "b9e2e2512129489a",
+  "9b0b6b7c9c35cff3",
+  "a1b0d40d5a7054fe",
+  "71155e4377c6c12d",
+  "4957ae57bf9d419a",
+  "772b7e3b76b09b03",
+  "5648e9250fe02f70",
+  "214e99bc220fdd49",
+  "214e99bc220fdd49",
+  "c7a4e1600794f08c",
+  "4e1f788f78ef6961",
+  "4e1f788f78ef6961",
+  "5ee6191047da24f7",
+  "7b9a1a983cd9f2f8",
+  "690b3fbca4274ebb",
+  "3e1a20bf3f1b6a1d",
+  "92aeb2ce11d6da60",
+  "111cdb9ea0df97aa",
+  "111cdb9ea0df97aa",
+  "111cdb9ea0df97aa",
+  "111cdb9ea0df97aa",
+  "892894430f34982c",
+  "6ccfdd9ebf2866ca",
+  "a4791788398c163b",
+  "d830248fa821d11b",
+  "d830248fa821d11b",
+  "aaa2497964f29ae8",
+  "aaa2497964f29ae8",
+  "10ff786799bf9841",
+  "1b7ce8af707b3370",
+  "7d80bd10012b69b1",
+  "da30efcc2e889437",
+  "f55c37b78f2ab9e4",
+  "ae55eed2506c6cda",
+  "c295863d17777be0",
+  "c295863d17777be0",
+  "24dd61cf47d0692c",
+  "e49ccf87fb5b861c",
+  "ea5087112a428e19",
+  "2114413d9ec14498",
+  "aeace542fe5a17be",
+  "63ff9b138a680814",
+  "5b589c3a3bfd2f58",
+  "86a0a9e3b7ac9afe",
+  "ef1d8bd8b14c0821",
+  "a29a2d68601799dc",
+  "e5741a310ae11b86",
+  "573a41bbdeb07d54",
+  "6017cfcc081f3138",
+  "f150116f0ba3ad00",
+  "762e1d18133bad9f",
+  "42fa0c0b3ffbd36c",
+  "b8a2159bb45f8e45",
+  "325e7ba718af2fa3",
+  "633a5ac089296f38",
+  "633a5ac089296f38",
+]
+`;
+
+exports[`useTerrainEditor: golden script > world, color 1`] = `
+{
+  "alt erases": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      false,
+    ],
+    "log": [
+      2,
+      "2b2ac0dc1c078a30",
+    ],
+    "masks": [
+      "6f85dd588cc74699",
+      "ccb6f8276c3280b2",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 437,
+    "same": true,
+    "scene": "7fe9357a715efe51",
+    "stamps": 0,
+    "tool": [
+      "material",
+      "grass",
+      false,
+      "barrel",
+      {
+        "density": 0.5,
+        "size": 45,
+        "softness": 0.875,
+      },
+    ],
+  },
+  "erase switch": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      false,
+    ],
+    "log": [
+      0,
+      "39e2a74964786587",
+    ],
+    "masks": [
+      "6f85dd588cc74699",
+      "ccb6f8276c3280b2",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 437,
+    "same": true,
+    "scene": "7fe9357a715efe51",
+    "stamps": 0,
+    "tool": [
+      "material",
+      "grass",
+      true,
+      "barrel",
+      {
+        "density": 0.5,
+        "size": 45,
+        "softness": 0.875,
+      },
+    ],
+  },
+  "erased": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      false,
+    ],
+    "log": [
+      2,
+      "934c699f2395f444",
+    ],
+    "masks": [
+      "0ea52457ba3453b3",
+      "c87577211b34ae22",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 861,
+    "same": true,
+    "scene": "7fe9357a715efe51",
+    "stamps": 0,
+    "tool": [
+      "eraser",
+      "grass",
+      false,
+      "barrel",
+      {
+        "density": 0.5,
+        "size": 45,
+        "softness": 0.875,
+      },
+    ],
+  },
+  "eraser": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      false,
+    ],
+    "log": [
+      0,
+      "39e2a74964786587",
+    ],
+    "masks": [
+      "d661b5df04ff8f7d",
+      "59b655f1cb13725d",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 653,
+    "same": true,
+    "scene": "7fe9357a715efe51",
+    "stamps": 0,
+    "tool": [
+      "eraser",
+      "grass",
+      false,
+      "barrel",
+      {
+        "density": 0.5,
+        "size": 45,
+        "softness": 0.875,
+      },
+    ],
+  },
+  "first material": {
+    "dirtyMasks": [
+      0,
+    ],
+    "flags": [
+      true,
+      true,
+      false,
+    ],
+    "log": [
+      3,
+      "433d95cb760c482d",
+    ],
+    "masks": [
+      "2f33734e29c8a823",
+    ],
+    "materials": "dirt",
+    "revision": 70,
+    "same": true,
+    "scene": "0fd4e07d5b616d02",
+    "stamps": 0,
+    "tool": [
+      "material",
+      "dirt",
+      false,
+      "barrel",
+      {
+        "density": 0.5,
+        "size": 10,
+        "softness": 0.5,
+      },
+    ],
+  },
+  "hovered": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      true,
+    ],
+    "log": [
+      2,
+      "54b23a7adecb2b57",
+    ],
+    "masks": [
+      "d661b5df04ff8f7d",
+      "59b655f1cb13725d",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 885,
+    "same": true,
+    "scene": "7fe9357a715efe51",
+    "stamps": 0,
+    "tool": [
+      "mode",
+      "grass",
+      false,
+      "barrel",
+      {
+        "density": 0.7,
+        "size": 40,
+        "softness": 0,
+      },
+    ],
+  },
+  "material deep-water": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      false,
+    ],
+    "log": [
+      2,
+      "f04f1885d4c3ce62",
+    ],
+    "masks": [
+      "7f26b5c1a44ffcc0",
+      "dbebe2c65252b791",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water",
+    "revision": 316,
+    "same": true,
+    "scene": "dee3a9ce39f2c1b0",
+    "stamps": 0,
+    "tool": [
+      "material",
+      "deep-water",
+      false,
+      "barrel",
+      {
+        "density": 0.5,
+        "size": 40,
+        "softness": 0.75,
+      },
+    ],
+  },
+  "material dirt": {
+    "dirtyMasks": [
+      0,
+    ],
+    "flags": [
+      true,
+      true,
+      false,
+    ],
+    "log": [
+      2,
+      "3faef8fc86235082",
+    ],
+    "masks": [
+      "0467f2995504b8d4",
+    ],
+    "materials": "dirt",
+    "revision": 139,
+    "same": true,
+    "scene": "0fd4e07d5b616d02",
+    "stamps": 0,
+    "tool": [
+      "material",
+      "dirt",
+      false,
+      "barrel",
+      {
+        "density": 0.5,
+        "size": 10,
+        "softness": 0,
+      },
+    ],
+  },
+  "material erase": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      false,
+    ],
+    "log": [
+      2,
+      "be41e95e460ee97d",
+    ],
+    "masks": [
+      "d661b5df04ff8f7d",
+      "59b655f1cb13725d",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 653,
+    "same": true,
+    "scene": "7fe9357a715efe51",
+    "stamps": 0,
+    "tool": [
+      "material",
+      "grass",
+      true,
+      "barrel",
+      {
+        "density": 0.5,
+        "size": 45,
+        "softness": 0.875,
+      },
+    ],
+  },
+  "material grass": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      false,
+    ],
+    "log": [
+      2,
+      "bef27052f53f7fd1",
+    ],
+    "masks": [
+      "7f26b5c1a44ffcc0",
+      "cbba83aad8cc6a28",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 333,
+    "same": true,
+    "scene": "7fe9357a715efe51",
+    "stamps": 0,
+    "tool": [
+      "material",
+      "grass",
+      false,
+      "barrel",
+      {
+        "density": 0.5,
+        "size": 45,
+        "softness": 0.875,
+      },
+    ],
+  },
+  "material snow": {
+    "dirtyMasks": [
+      0,
+    ],
+    "flags": [
+      true,
+      true,
+      false,
+    ],
+    "log": [
+      2,
+      "5060319359702118",
+    ],
+    "masks": [
+      "7f26b5c1a44ffcc0",
+    ],
+    "materials": "dirt,stone,water,snow",
+    "revision": 251,
+    "same": true,
+    "scene": "4dd4e2975cf5704d",
+    "stamps": 0,
+    "tool": [
+      "material",
+      "snow",
+      false,
+      "barrel",
+      {
+        "density": 0.5,
+        "size": 25,
+        "softness": 0.375,
+      },
+    ],
+  },
+  "material stone": {
+    "dirtyMasks": [
+      0,
+    ],
+    "flags": [
+      true,
+      true,
+      false,
+    ],
+    "log": [
+      2,
+      "80dc0ce75f65aa61",
+    ],
+    "masks": [
+      "c2a230fbcafbe420",
+    ],
+    "materials": "dirt,stone",
+    "revision": 186,
+    "same": true,
+    "scene": "1c73695db6ad6ffb",
+    "stamps": 0,
+    "tool": [
+      "material",
+      "stone",
+      false,
+      "barrel",
+      {
+        "density": 0.5,
+        "size": 15,
+        "softness": 0.125,
+      },
+    ],
+  },
+  "material swamp": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      false,
+    ],
+    "log": [
+      2,
+      "f9c4d252f16a130e",
+    ],
+    "masks": [
+      "7f26b5c1a44ffcc0",
+      "2e37e7cba97696a9",
+    ],
+    "materials": "dirt,stone,water,snow,swamp",
+    "revision": 276,
+    "same": true,
+    "scene": "dfae7ef0dbcf9def",
+    "stamps": 0,
+    "tool": [
+      "material",
+      "swamp",
+      false,
+      "barrel",
+      {
+        "density": 0.5,
+        "size": 30,
+        "softness": 0.5,
+      },
+    ],
+  },
+  "material tundra": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      false,
+    ],
+    "log": [
+      2,
+      "a028f3258b170b1e",
+    ],
+    "masks": [
+      "7f26b5c1a44ffcc0",
+      "3dbd84b09301536c",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra",
+    "revision": 297,
+    "same": true,
+    "scene": "4b0c2b517e6c46a5",
+    "stamps": 0,
+    "tool": [
+      "material",
+      "tundra",
+      false,
+      "barrel",
+      {
+        "density": 0.5,
+        "size": 35,
+        "softness": 0.625,
+      },
+    ],
+  },
+  "material water": {
+    "dirtyMasks": [
+      0,
+    ],
+    "flags": [
+      true,
+      true,
+      false,
+    ],
+    "log": [
+      2,
+      "e6e81cf711d2e478",
+    ],
+    "masks": [
+      "96833c0144d93a29",
+    ],
+    "materials": "dirt,stone,water",
+    "revision": 222,
+    "same": true,
+    "scene": "5f06b7a5293d6468",
+    "stamps": 0,
+    "tool": [
+      "material",
+      "water",
+      false,
+      "barrel",
+      {
+        "density": 0.5,
+        "size": 20,
+        "softness": 0.25,
+      },
+    ],
+  },
+  "mode stroke": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      false,
+    ],
+    "log": [
+      5,
+      "fc0caa0bba0d5980",
+    ],
+    "masks": [
+      "e7269da9b153aa35",
+      "59b655f1cb13725d",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 892,
+    "same": true,
+    "scene": "a88a0a0facb6c01f",
+    "stamps": 0,
+    "tool": [
+      "mode",
+      "grass",
+      false,
+      "barrel",
+      {
+        "density": 0.7,
+        "size": 40,
+        "softness": 0,
+      },
+    ],
+  },
+  "mode tool": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      true,
+    ],
+    "log": [
+      0,
+      "39e2a74964786587",
+    ],
+    "masks": [
+      "d661b5df04ff8f7d",
+      "59b655f1cb13725d",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 885,
+    "same": true,
+    "scene": "7fe9357a715efe51",
+    "stamps": 0,
+    "tool": [
+      "mode",
+      "grass",
+      false,
+      "barrel",
+      {
+        "density": 0.7,
+        "size": 40,
+        "softness": 0,
+      },
+    ],
+  },
+  "move without a stroke": {
+    "dirtyMasks": [],
+    "flags": [
+      false,
+      false,
+      false,
+    ],
+    "log": [
+      0,
+      "39e2a74964786587",
+    ],
+    "masks": [
+      "733f0893ea06e86d",
+    ],
+    "materials": "",
+    "revision": 0,
+    "same": true,
+    "scene": "768561f25ce4ceba",
+    "stamps": 0,
+    "tool": [
+      "material",
+      "dirt",
+      false,
+      "barrel",
+      {
+        "density": 0.5,
+        "size": 10,
+        "softness": 0.5,
+      },
+    ],
+  },
+  "opened": {
+    "dirtyMasks": [],
+    "flags": [
+      false,
+      false,
+      false,
+    ],
+    "log": [
+      0,
+      "39e2a74964786587",
+    ],
+    "masks": [
+      "733f0893ea06e86d",
+    ],
+    "materials": "",
+    "revision": 0,
+    "same": true,
+    "scene": "768561f25ce4ceba",
+    "stamps": 0,
+    "tool": [
+      "material",
+      "dirt",
+      false,
+      "barrel",
+      {
+        "density": 0.5,
+        "size": 10,
+        "softness": 0.5,
+      },
+    ],
+  },
+  "redo": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      true,
+    ],
+    "log": [
+      1,
+      "8ff398b587021884",
+    ],
+    "masks": [
+      "d661b5df04ff8f7d",
+      "59b655f1cb13725d",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 881,
+    "same": true,
+    "scene": "7fe9357a715efe51",
+    "stamps": 0,
+    "tool": [
+      "eraser",
+      "grass",
+      false,
+      "barrel",
+      {
+        "density": 0.5,
+        "size": 45,
+        "softness": 0.875,
+      },
+    ],
+  },
+  "redo some": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      true,
+    ],
+    "log": [
+      6,
+      "2d156092e5840270",
+    ],
+    "masks": [
+      "7f26b5c1a44ffcc0",
+      "2e37e7cba97696a9",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 944,
+    "same": true,
+    "scene": "a88a0a0facb6c01f",
+    "stamps": 0,
+    "tool": [
+      "mode",
+      "grass",
+      false,
+      "barrel",
+      {
+        "density": 0.7,
+        "size": 40,
+        "softness": 0,
+      },
+    ],
+  },
+  "saved": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      false,
+      true,
+      true,
+    ],
+    "log": [
+      0,
+      "39e2a74964786587",
+    ],
+    "masks": [
+      "7f26b5c1a44ffcc0",
+      "2e37e7cba97696a9",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 944,
+    "same": true,
+    "scene": "a88a0a0facb6c01f",
+    "stamps": 0,
+    "tool": [
+      "mode",
+      "grass",
+      false,
+      "barrel",
+      {
+        "density": 0.7,
+        "size": 40,
+        "softness": 0,
+      },
+    ],
+  },
+  "saved an older revision": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      true,
+    ],
+    "log": [
+      0,
+      "39e2a74964786587",
+    ],
+    "masks": [
+      "7f26b5c1a44ffcc0",
+      "2e37e7cba97696a9",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 944,
+    "same": true,
+    "scene": "a88a0a0facb6c01f",
+    "stamps": 0,
+    "tool": [
+      "mode",
+      "grass",
+      false,
+      "barrel",
+      {
+        "density": 0.7,
+        "size": 40,
+        "softness": 0,
+      },
+    ],
+  },
+  "silent update": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      true,
+    ],
+    "log": [
+      0,
+      "39e2a74964786587",
+    ],
+    "masks": [
+      "7f26b5c1a44ffcc0",
+      "2e37e7cba97696a9",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 945,
+    "same": true,
+    "scene": "7372915264b7456a",
+    "stamps": 0,
+    "tool": [
+      "mode",
+      "grass",
+      false,
+      "barrel",
+      {
+        "density": 0.7,
+        "size": 40,
+        "softness": 0,
+      },
+    ],
+  },
+  "stamp brush": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      true,
+    ],
+    "log": [
+      0,
+      "39e2a74964786587",
+    ],
+    "masks": [
+      "d661b5df04ff8f7d",
+      "59b655f1cb13725d",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 881,
+    "same": true,
+    "scene": "7fe9357a715efe51",
+    "stamps": 0,
+    "tool": [
+      "stamp",
+      "grass",
+      false,
+      "barrel",
+      {
+        "density": 0.7,
+        "size": 40,
+        "softness": 0,
+      },
+    ],
+  },
+  "stamped": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      false,
+    ],
+    "log": [
+      0,
+      "39e2a74964786587",
+    ],
+    "masks": [
+      "d661b5df04ff8f7d",
+      "59b655f1cb13725d",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 884,
+    "same": true,
+    "scene": "eb0920a80e011e0d",
+    "stamps": 32,
+    "tool": [
+      "stamp",
+      "grass",
+      false,
+      "barrel",
+      {
+        "density": 0.7,
+        "size": 40,
+        "softness": 0,
+      },
+    ],
+  },
+  "stamps": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      true,
+    ],
+    "log": [
+      0,
+      "39e2a74964786587",
+    ],
+    "masks": [
+      "d661b5df04ff8f7d",
+      "59b655f1cb13725d",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 881,
+    "same": true,
+    "scene": "7fe9357a715efe51",
+    "stamps": 0,
+    "tool": [
+      "stamp",
+      "grass",
+      false,
+      "barrel",
+      {
+        "density": 1,
+        "size": 400,
+        "softness": 0,
+      },
+    ],
+  },
+  "stamps undone": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      true,
+    ],
+    "log": [
+      0,
+      "39e2a74964786587",
+    ],
+    "masks": [
+      "d661b5df04ff8f7d",
+      "59b655f1cb13725d",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 885,
+    "same": true,
+    "scene": "7fe9357a715efe51",
+    "stamps": 0,
+    "tool": [
+      "stamp",
+      "grass",
+      false,
+      "barrel",
+      {
+        "density": 0.7,
+        "size": 40,
+        "softness": 0,
+      },
+    ],
+  },
+  "undo all": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      false,
+      true,
+    ],
+    "log": [
+      11,
+      "7bcca757b3f5ed15",
+    ],
+    "masks": [
+      "733f0893ea06e86d",
+      "733f0893ea06e86d",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 929,
+    "same": true,
+    "scene": "a88a0a0facb6c01f",
+    "stamps": 0,
+    "tool": [
+      "mode",
+      "grass",
+      false,
+      "barrel",
+      {
+        "density": 0.7,
+        "size": 40,
+        "softness": 0,
+      },
+    ],
+  },
+  "undo twice": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      true,
+    ],
+    "log": [
+      2,
+      "148ccaab5fb45d95",
+    ],
+    "masks": [
+      "6f85dd588cc74699",
+      "ccb6f8276c3280b2",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 873,
+    "same": true,
+    "scene": "7fe9357a715efe51",
+    "stamps": 0,
+    "tool": [
+      "eraser",
+      "grass",
+      false,
+      "barrel",
+      {
+        "density": 0.5,
+        "size": 45,
+        "softness": 0.875,
+      },
+    ],
+  },
+  "update from outside": {
+    "dirtyMasks": [
+      0,
+      1,
+    ],
+    "flags": [
+      true,
+      true,
+      false,
+    ],
+    "log": [
+      0,
+      "39e2a74964786587",
+    ],
+    "masks": [
+      "7f26b5c1a44ffcc0",
+      "2e37e7cba97696a9",
+    ],
+    "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
+    "revision": 946,
+    "same": true,
+    "scene": "8ad8f5753ef68d3e",
+    "stamps": 0,
+    "tool": [
+      "mode",
+      "grass",
+      false,
+      "barrel",
+      {
+        "density": 0.7,
+        "size": 40,
+        "softness": 0,
+      },
+    ],
+  },
+}
+`;

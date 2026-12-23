@@ -1,0 +1,705 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`settlement painters: golden calls > ground, c 1`] = `
+{
+  "jungle-floor-2": {
+    "calls": 3398,
+    "digest": "fb07f6f3d9c08b43",
+    "made": [
+      "115x80",
+    ],
+    "next": 0.5925710040610284,
+  },
+  "savanna-grass-1": {
+    "calls": 3430,
+    "digest": "793d34997d5d6c43",
+    "made": [
+      "115x80",
+    ],
+    "next": 0.5925710040610284,
+  },
+}
+`;
+
+exports[`settlement painters: golden calls > ground, p 1`] = `
+{
+  "jungle-floor-2": {
+    "calls": 2257,
+    "digest": "35daee9297c953bd",
+    "made": [
+      "115x80",
+    ],
+    "next": 0.10380892385728657,
+  },
+  "savanna-grass-1": {
+    "calls": 2257,
+    "digest": "35daee9297c953bd",
+    "made": [
+      "115x80",
+    ],
+    "next": 0.10380892385728657,
+  },
+}
+`;
+
+exports[`settlement painters: golden calls > roofs and a dome, c, plain 1`] = `
+{
+  "big dome": {
+    "calls": 649,
+    "digest": "fd4ff49a4fb4fcec",
+  },
+  "dome": {
+    "calls": 649,
+    "digest": "c21dcdfe4411a7b6",
+  },
+  "moss, hipped": {
+    "calls": 190,
+    "digest": "845812d96b0a2853",
+  },
+  "moss, plain": {
+    "calls": 98,
+    "digest": "e2419454db9a28ee",
+  },
+  "moss, tiny": {
+    "calls": 95,
+    "digest": "9a2f0b9a81bbafe0",
+  },
+  "moss, tower, lifted": {
+    "calls": 98,
+    "digest": "e05339755e87ada3",
+  },
+  "moss, worn": {
+    "calls": 104,
+    "digest": "bc3597e11b7ea769",
+  },
+  "shingle, hipped": {
+    "calls": 190,
+    "digest": "2e94fb79047a1928",
+  },
+  "shingle, plain": {
+    "calls": 98,
+    "digest": "e1ba5d9322400b6e",
+  },
+  "shingle, tiny": {
+    "calls": 95,
+    "digest": "223f256bc2e798c5",
+  },
+  "shingle, tower, lifted": {
+    "calls": 98,
+    "digest": "9d4ff77d7b990cf7",
+  },
+  "shingle, worn": {
+    "calls": 104,
+    "digest": "ff782256b358b406",
+  },
+  "slate, hipped": {
+    "calls": 198,
+    "digest": "e232ed51bb56d2e5",
+  },
+  "slate, plain": {
+    "calls": 106,
+    "digest": "d7be534d50d0882c",
+  },
+  "slate, tiny": {
+    "calls": 103,
+    "digest": "b10b70edbf650e2d",
+  },
+  "slate, tower, lifted": {
+    "calls": 106,
+    "digest": "84da902bea709e2a",
+  },
+  "slate, worn": {
+    "calls": 112,
+    "digest": "826a69c875fb1c76",
+  },
+  "stone, hipped": {
+    "calls": 190,
+    "digest": "6e5643f8fb3534c5",
+  },
+  "stone, plain": {
+    "calls": 98,
+    "digest": "80322755918df13f",
+  },
+  "stone, tiny": {
+    "calls": 95,
+    "digest": "d5fbccb12463d528",
+  },
+  "stone, tower, lifted": {
+    "calls": 98,
+    "digest": "95704bf2b23199fd",
+  },
+  "stone, worn": {
+    "calls": 104,
+    "digest": "b221df35b8ddf8a7",
+  },
+  "terracotta, hipped": {
+    "calls": 198,
+    "digest": "5a660a2479eef2bd",
+  },
+  "terracotta, plain": {
+    "calls": 106,
+    "digest": "e979a59d930ae99b",
+  },
+  "terracotta, tiny": {
+    "calls": 103,
+    "digest": "281f21c38f1079e1",
+  },
+  "terracotta, tower, lifted": {
+    "calls": 106,
+    "digest": "9db53ee25e99ade1",
+  },
+  "terracotta, worn": {
+    "calls": 112,
+    "digest": "80e873d6701cdcbb",
+  },
+  "thatch, hipped": {
+    "calls": 190,
+    "digest": "51343404d8766788",
+  },
+  "thatch, plain": {
+    "calls": 98,
+    "digest": "69e954760802e4ac",
+  },
+  "thatch, tiny": {
+    "calls": 95,
+    "digest": "729a58e599939d45",
+  },
+  "thatch, tower, lifted": {
+    "calls": 98,
+    "digest": "d8cf0f2ce1cb79df",
+  },
+  "thatch, worn": {
+    "calls": 104,
+    "digest": "eee14d40c781bb6d",
+  },
+}
+`;
+
+exports[`settlement painters: golden calls > roofs and a dome, c, textured 1`] = `
+{
+  "big dome": {
+    "calls": 650,
+    "digest": "03736b72450b8476",
+  },
+  "dome": {
+    "calls": 650,
+    "digest": "e2fe1b05d58fde9b",
+  },
+  "moss, hipped": {
+    "calls": 194,
+    "digest": "987cafd346dbea7a",
+  },
+  "moss, plain": {
+    "calls": 100,
+    "digest": "023f51c7e5941ac2",
+  },
+  "moss, tiny": {
+    "calls": 97,
+    "digest": "c86abb3f40da9ff7",
+  },
+  "moss, tower, lifted": {
+    "calls": 100,
+    "digest": "ad929b400bbd6dcc",
+  },
+  "moss, worn": {
+    "calls": 106,
+    "digest": "043a503287c0b612",
+  },
+  "shingle, hipped": {
+    "calls": 194,
+    "digest": "bcf508ecbc800069",
+  },
+  "shingle, plain": {
+    "calls": 100,
+    "digest": "b000a99c44ebf656",
+  },
+  "shingle, tiny": {
+    "calls": 97,
+    "digest": "31fc6eac6e78059a",
+  },
+  "shingle, tower, lifted": {
+    "calls": 100,
+    "digest": "58d1cac8a80f98e0",
+  },
+  "shingle, worn": {
+    "calls": 106,
+    "digest": "a8353ebcba8cab97",
+  },
+  "slate, hipped": {
+    "calls": 202,
+    "digest": "53ec8b1dab4c8bd2",
+  },
+  "slate, plain": {
+    "calls": 108,
+    "digest": "d38ba3f4da7fc060",
+  },
+  "slate, tiny": {
+    "calls": 105,
+    "digest": "743cb6ca4b3c2406",
+  },
+  "slate, tower, lifted": {
+    "calls": 108,
+    "digest": "db3460712a4ad5de",
+  },
+  "slate, worn": {
+    "calls": 114,
+    "digest": "00c1009e7a71ace3",
+  },
+  "stone, hipped": {
+    "calls": 194,
+    "digest": "ca57d9fc20378229",
+  },
+  "stone, plain": {
+    "calls": 100,
+    "digest": "53e8f07187909cab",
+  },
+  "stone, tiny": {
+    "calls": 97,
+    "digest": "5d10a63990f0a648",
+  },
+  "stone, tower, lifted": {
+    "calls": 100,
+    "digest": "078b79acd0f08813",
+  },
+  "stone, worn": {
+    "calls": 106,
+    "digest": "9297a018351ed828",
+  },
+  "terracotta, hipped": {
+    "calls": 202,
+    "digest": "2b554e48eea05b08",
+  },
+  "terracotta, plain": {
+    "calls": 108,
+    "digest": "f9af70e0808ab7de",
+  },
+  "terracotta, tiny": {
+    "calls": 105,
+    "digest": "d59d7434783f4109",
+  },
+  "terracotta, tower, lifted": {
+    "calls": 108,
+    "digest": "42404905ac30e031",
+  },
+  "terracotta, worn": {
+    "calls": 114,
+    "digest": "8e2f0715ed79ecda",
+  },
+  "thatch, hipped": {
+    "calls": 194,
+    "digest": "aa4630b78e378dee",
+  },
+  "thatch, plain": {
+    "calls": 100,
+    "digest": "e325906bf2116e44",
+  },
+  "thatch, tiny": {
+    "calls": 97,
+    "digest": "723bb090fc0e7c85",
+  },
+  "thatch, tower, lifted": {
+    "calls": 100,
+    "digest": "f890f0035dbe8c79",
+  },
+  "thatch, worn": {
+    "calls": 106,
+    "digest": "b49dcdc74ae7c12c",
+  },
+}
+`;
+
+exports[`settlement painters: golden calls > roofs and a dome, p, plain 1`] = `
+{
+  "big dome": {
+    "calls": 94,
+    "digest": "38c8789013e0663a",
+  },
+  "dome": {
+    "calls": 94,
+    "digest": "0448424584400008",
+  },
+  "moss, hipped": {
+    "calls": 304,
+    "digest": "6483d6cf4ac59964",
+  },
+  "moss, plain": {
+    "calls": 185,
+    "digest": "909175b9c621ed15",
+  },
+  "moss, tiny": {
+    "calls": 111,
+    "digest": "b1dcbcd0ec0619a1",
+  },
+  "moss, tower, lifted": {
+    "calls": 143,
+    "digest": "dc7929bd706a56e4",
+  },
+  "moss, worn": {
+    "calls": 191,
+    "digest": "1077c148a2d00866",
+  },
+  "shingle, hipped": {
+    "calls": 304,
+    "digest": "6483d6cf4ac59964",
+  },
+  "shingle, plain": {
+    "calls": 185,
+    "digest": "909175b9c621ed15",
+  },
+  "shingle, tiny": {
+    "calls": 111,
+    "digest": "b1dcbcd0ec0619a1",
+  },
+  "shingle, tower, lifted": {
+    "calls": 143,
+    "digest": "dc7929bd706a56e4",
+  },
+  "shingle, worn": {
+    "calls": 191,
+    "digest": "1077c148a2d00866",
+  },
+  "slate, hipped": {
+    "calls": 304,
+    "digest": "6483d6cf4ac59964",
+  },
+  "slate, plain": {
+    "calls": 185,
+    "digest": "909175b9c621ed15",
+  },
+  "slate, tiny": {
+    "calls": 111,
+    "digest": "b1dcbcd0ec0619a1",
+  },
+  "slate, tower, lifted": {
+    "calls": 143,
+    "digest": "dc7929bd706a56e4",
+  },
+  "slate, worn": {
+    "calls": 191,
+    "digest": "1077c148a2d00866",
+  },
+  "stone, hipped": {
+    "calls": 304,
+    "digest": "6483d6cf4ac59964",
+  },
+  "stone, plain": {
+    "calls": 185,
+    "digest": "909175b9c621ed15",
+  },
+  "stone, tiny": {
+    "calls": 111,
+    "digest": "b1dcbcd0ec0619a1",
+  },
+  "stone, tower, lifted": {
+    "calls": 143,
+    "digest": "dc7929bd706a56e4",
+  },
+  "stone, worn": {
+    "calls": 191,
+    "digest": "1077c148a2d00866",
+  },
+  "terracotta, hipped": {
+    "calls": 304,
+    "digest": "6483d6cf4ac59964",
+  },
+  "terracotta, plain": {
+    "calls": 185,
+    "digest": "909175b9c621ed15",
+  },
+  "terracotta, tiny": {
+    "calls": 111,
+    "digest": "b1dcbcd0ec0619a1",
+  },
+  "terracotta, tower, lifted": {
+    "calls": 143,
+    "digest": "dc7929bd706a56e4",
+  },
+  "terracotta, worn": {
+    "calls": 191,
+    "digest": "1077c148a2d00866",
+  },
+  "thatch, hipped": {
+    "calls": 332,
+    "digest": "6558bcbca567442a",
+  },
+  "thatch, plain": {
+    "calls": 201,
+    "digest": "4f7da54f680da3c8",
+  },
+  "thatch, tiny": {
+    "calls": 111,
+    "digest": "c0b08e711a9104db",
+  },
+  "thatch, tower, lifted": {
+    "calls": 151,
+    "digest": "327290489736a08b",
+  },
+  "thatch, worn": {
+    "calls": 207,
+    "digest": "c25b3e1ca1257493",
+  },
+}
+`;
+
+exports[`settlement painters: golden calls > roofs and a dome, p, textured 1`] = `
+{
+  "big dome": {
+    "calls": 94,
+    "digest": "38c8789013e0663a",
+  },
+  "dome": {
+    "calls": 94,
+    "digest": "0448424584400008",
+  },
+  "moss, hipped": {
+    "calls": 304,
+    "digest": "6483d6cf4ac59964",
+  },
+  "moss, plain": {
+    "calls": 185,
+    "digest": "909175b9c621ed15",
+  },
+  "moss, tiny": {
+    "calls": 111,
+    "digest": "b1dcbcd0ec0619a1",
+  },
+  "moss, tower, lifted": {
+    "calls": 143,
+    "digest": "dc7929bd706a56e4",
+  },
+  "moss, worn": {
+    "calls": 191,
+    "digest": "1077c148a2d00866",
+  },
+  "shingle, hipped": {
+    "calls": 304,
+    "digest": "6483d6cf4ac59964",
+  },
+  "shingle, plain": {
+    "calls": 185,
+    "digest": "909175b9c621ed15",
+  },
+  "shingle, tiny": {
+    "calls": 111,
+    "digest": "b1dcbcd0ec0619a1",
+  },
+  "shingle, tower, lifted": {
+    "calls": 143,
+    "digest": "dc7929bd706a56e4",
+  },
+  "shingle, worn": {
+    "calls": 191,
+    "digest": "1077c148a2d00866",
+  },
+  "slate, hipped": {
+    "calls": 304,
+    "digest": "6483d6cf4ac59964",
+  },
+  "slate, plain": {
+    "calls": 185,
+    "digest": "909175b9c621ed15",
+  },
+  "slate, tiny": {
+    "calls": 111,
+    "digest": "b1dcbcd0ec0619a1",
+  },
+  "slate, tower, lifted": {
+    "calls": 143,
+    "digest": "dc7929bd706a56e4",
+  },
+  "slate, worn": {
+    "calls": 191,
+    "digest": "1077c148a2d00866",
+  },
+  "stone, hipped": {
+    "calls": 304,
+    "digest": "6483d6cf4ac59964",
+  },
+  "stone, plain": {
+    "calls": 185,
+    "digest": "909175b9c621ed15",
+  },
+  "stone, tiny": {
+    "calls": 111,
+    "digest": "b1dcbcd0ec0619a1",
+  },
+  "stone, tower, lifted": {
+    "calls": 143,
+    "digest": "dc7929bd706a56e4",
+  },
+  "stone, worn": {
+    "calls": 191,
+    "digest": "1077c148a2d00866",
+  },
+  "terracotta, hipped": {
+    "calls": 304,
+    "digest": "6483d6cf4ac59964",
+  },
+  "terracotta, plain": {
+    "calls": 185,
+    "digest": "909175b9c621ed15",
+  },
+  "terracotta, tiny": {
+    "calls": 111,
+    "digest": "b1dcbcd0ec0619a1",
+  },
+  "terracotta, tower, lifted": {
+    "calls": 143,
+    "digest": "dc7929bd706a56e4",
+  },
+  "terracotta, worn": {
+    "calls": 191,
+    "digest": "1077c148a2d00866",
+  },
+  "thatch, hipped": {
+    "calls": 332,
+    "digest": "6558bcbca567442a",
+  },
+  "thatch, plain": {
+    "calls": 201,
+    "digest": "4f7da54f680da3c8",
+  },
+  "thatch, tiny": {
+    "calls": 111,
+    "digest": "c0b08e711a9104db",
+  },
+  "thatch, tower, lifted": {
+    "calls": 151,
+    "digest": "327290489736a08b",
+  },
+  "thatch, worn": {
+    "calls": 207,
+    "digest": "c25b3e1ca1257493",
+  },
+}
+`;
+
+exports[`settlement painters: golden calls > trees, c 1`] = `
+{
+  "birch 0.2": {
+    "calls": 83,
+    "digest": "4680cb01dfe41e63",
+  },
+  "birch 0.9": {
+    "calls": 83,
+    "digest": "161c0e43885b9106",
+  },
+  "bush 0.2": {
+    "calls": 64,
+    "digest": "670353180f99395b",
+  },
+  "bush 0.9": {
+    "calls": 80,
+    "digest": "453074de6bd296ed",
+  },
+  "fruit 0.2": {
+    "calls": 95,
+    "digest": "0ba336246c1f2bd3",
+  },
+  "fruit 0.9": {
+    "calls": 95,
+    "digest": "0f3f8354c12f3db7",
+  },
+  "no species": {
+    "calls": 94,
+    "digest": "f04c00578970bea4",
+  },
+  "oak 0.2": {
+    "calls": 94,
+    "digest": "1c0ccd5c69231dce",
+  },
+  "oak 0.9": {
+    "calls": 94,
+    "digest": "d63fa77aac31a71e",
+  },
+  "pine 0.2": {
+    "calls": 103,
+    "digest": "9e403c956ac7e944",
+  },
+  "pine 0.9": {
+    "calls": 103,
+    "digest": "2fb09fd5a0fecfbc",
+  },
+  "poplar 0.2": {
+    "calls": 79,
+    "digest": "c9b151bdcb9b6689",
+  },
+  "poplar 0.9": {
+    "calls": 79,
+    "digest": "f163c7b15757eabd",
+  },
+  "willow 0.2": {
+    "calls": 168,
+    "digest": "323b34d5e8c06389",
+  },
+  "willow 0.9": {
+    "calls": 168,
+    "digest": "86c5cb8f23f44530",
+  },
+}
+`;
+
+exports[`settlement painters: golden calls > trees, p 1`] = `
+{
+  "birch 0.2": {
+    "calls": 83,
+    "digest": "ab50115c0ad866ea",
+  },
+  "birch 0.9": {
+    "calls": 83,
+    "digest": "ab50115c0ad866ea",
+  },
+  "bush 0.2": {
+    "calls": 50,
+    "digest": "a5641b274d1a334f",
+  },
+  "bush 0.9": {
+    "calls": 50,
+    "digest": "a5641b274d1a334f",
+  },
+  "fruit 0.2": {
+    "calls": 74,
+    "digest": "aadd5daed481220d",
+  },
+  "fruit 0.9": {
+    "calls": 74,
+    "digest": "aadd5daed481220d",
+  },
+  "no species": {
+    "calls": 83,
+    "digest": "34f090820bda1cc2",
+  },
+  "oak 0.2": {
+    "calls": 83,
+    "digest": "ab50115c0ad866ea",
+  },
+  "oak 0.9": {
+    "calls": 83,
+    "digest": "ab50115c0ad866ea",
+  },
+  "pine 0.2": {
+    "calls": 62,
+    "digest": "e01fb5adac4df818",
+  },
+  "pine 0.9": {
+    "calls": 62,
+    "digest": "e01fb5adac4df818",
+  },
+  "poplar 0.2": {
+    "calls": 64,
+    "digest": "0a6ff0e4bdf8b64b",
+  },
+  "poplar 0.9": {
+    "calls": 64,
+    "digest": "0a6ff0e4bdf8b64b",
+  },
+  "willow 0.2": {
+    "calls": 78,
+    "digest": "c7e310dfdf421355",
+  },
+  "willow 0.9": {
+    "calls": 78,
+    "digest": "c7e310dfdf421355",
+  },
+}
+`;

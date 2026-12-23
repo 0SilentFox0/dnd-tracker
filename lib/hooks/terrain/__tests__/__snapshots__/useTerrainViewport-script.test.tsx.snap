@@ -1,0 +1,499 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`useTerrainViewport: the whole life of the view > keeps the script of views 1`] = `
+{
+  "a canvas without a box": {
+    "backing": [
+      2400,
+      1800,
+    ],
+    "css": 1.92,
+    "point": [
+      243.75,
+      178.472222,
+      true,
+    ],
+    "returned": null,
+    "space": false,
+    "views": [
+      [
+        -16.666667,
+        -12.5,
+        2.88,
+      ],
+      [
+        191.666667,
+        143.75,
+        5.76,
+      ],
+    ],
+  },
+  "a huge screen is capped": {
+    "backing": [
+      3072,
+      1536,
+    ],
+    "css": 3.2,
+    "point": [
+      -134.375,
+      43.75,
+      true,
+    ],
+    "returned": null,
+    "space": false,
+    "views": [
+      [
+        -225,
+        -12.5,
+        2.4576,
+      ],
+    ],
+  },
+  "actual size": {
+    "backing": [
+      1200,
+      800,
+    ],
+    "css": 1,
+    "point": [
+      315,
+      230,
+      true,
+    ],
+    "returned": null,
+    "space": false,
+    "views": [
+      [
+        25,
+        50,
+        2,
+      ],
+    ],
+  },
+  "another density": {
+    "backing": [
+      1800,
+      1200,
+    ],
+    "css": 0.64,
+    "point": [
+      384.375,
+      268.75,
+      true,
+    ],
+    "returned": [
+      "(resolution: 2dppx)",
+      "(resolution: 3dppx)",
+    ],
+    "space": false,
+    "views": [
+      [
+        -68.75,
+        -12.5,
+        1.92,
+      ],
+    ],
+  },
+  "another scene fits again": {
+    "backing": [
+      900,
+      2700,
+    ],
+    "css": 0.96,
+    "point": [
+      97.916667,
+      50.694444,
+      true,
+    ],
+    "returned": null,
+    "space": false,
+    "views": [
+      [
+        -6.25,
+        -18.75,
+        2.88,
+      ],
+    ],
+  },
+  "dragged far away": {
+    "backing": [
+      1200,
+      800,
+    ],
+    "css": 4,
+    "point": [
+      322.5,
+      245,
+      true,
+    ],
+    "returned": null,
+    "space": false,
+    "views": [
+      [
+        250,
+        200,
+        8,
+      ],
+    ],
+  },
+  "during a stroke": {
+    "backing": [
+      1200,
+      800,
+    ],
+    "css": 4,
+    "point": [
+      325.293795,
+      245,
+      true,
+    ],
+    "returned": [
+      false,
+      false,
+    ],
+    "space": false,
+    "views": [],
+  },
+  "fit": {
+    "backing": [
+      1200,
+      800,
+    ],
+    "css": 0.64,
+    "point": [
+      384.375,
+      268.75,
+      true,
+    ],
+    "returned": null,
+    "space": false,
+    "views": [
+      [
+        -68.75,
+        -12.5,
+        1.28,
+      ],
+    ],
+  },
+  "left button does not pan": {
+    "backing": [
+      1200,
+      800,
+    ],
+    "css": 4,
+    "point": [
+      336.543795,
+      207.5,
+      true,
+    ],
+    "returned": false,
+    "space": false,
+    "views": [],
+  },
+  "move without a pan": {
+    "backing": [
+      1200,
+      800,
+    ],
+    "css": 4,
+    "point": [
+      336.543795,
+      207.5,
+      true,
+    ],
+    "returned": false,
+    "space": false,
+    "views": [],
+  },
+  "opened": {
+    "backing": [
+      2000,
+      1000,
+    ],
+    "css": 0.8,
+    "point": [
+      137.5,
+      212.5,
+      true,
+    ],
+    "returned": null,
+    "space": false,
+    "views": [
+      [
+        -225,
+        -12.5,
+        1.6,
+      ],
+      [
+        -225,
+        -12.5,
+        1.6,
+      ],
+    ],
+  },
+  "pan with space": {
+    "backing": [
+      1200,
+      800,
+    ],
+    "css": 4,
+    "point": [
+      325.293795,
+      245,
+      true,
+    ],
+    "returned": [
+      true,
+      true,
+      true,
+      true,
+      false,
+    ],
+    "space": true,
+    "views": [
+      [
+        254.043795,
+        200,
+        8,
+      ],
+      [
+        252.793795,
+        200,
+        8,
+      ],
+    ],
+  },
+  "resized after a zoom keeps the centre": {
+    "backing": [
+      1200,
+      800,
+    ],
+    "css": 4,
+    "point": [
+      336.543795,
+      207.5,
+      true,
+    ],
+    "returned": null,
+    "space": false,
+    "views": [
+      [
+        264.043795,
+        162.5,
+        8,
+      ],
+    ],
+  },
+  "resized before any zoom": {
+    "backing": [
+      1800,
+      1400,
+    ],
+    "css": 1.08,
+    "point": [
+      251.851852,
+      142.592593,
+      true,
+    ],
+    "returned": null,
+    "space": false,
+    "views": [
+      [
+        -16.666667,
+        -24.074074,
+        2.16,
+      ],
+    ],
+  },
+  "space held": {
+    "backing": [
+      1200,
+      800,
+    ],
+    "css": 4,
+    "point": [
+      336.543795,
+      207.5,
+      true,
+    ],
+    "returned": true,
+    "space": true,
+    "views": [],
+  },
+  "space released": {
+    "backing": [
+      1200,
+      800,
+    ],
+    "css": 4,
+    "point": [
+      325.293795,
+      245,
+      true,
+    ],
+    "returned": false,
+    "space": false,
+    "views": [],
+  },
+  "space while typing": {
+    "backing": [
+      1200,
+      800,
+    ],
+    "css": 4,
+    "point": [
+      325.293795,
+      245,
+      true,
+    ],
+    "returned": false,
+    "space": false,
+    "views": [],
+  },
+  "unmounted": [
+    0,
+    null,
+    false,
+    false,
+  ],
+  "wheel in": {
+    "backing": [
+      1800,
+      1400,
+    ],
+    "css": 1.275472,
+    "point": [
+      266.042101,
+      145.430642,
+      true,
+    ],
+    "returned": true,
+    "space": false,
+    "views": [
+      [
+        38.675304,
+        4.306424,
+        2.550944,
+      ],
+    ],
+  },
+  "wheel out": {
+    "backing": [
+      1800,
+      1400,
+    ],
+    "css": 1.173674,
+    "point": [
+      238.841235,
+      118.229776,
+      true,
+    ],
+    "returned": true,
+    "space": false,
+    "views": [
+      [
+        -8.24619,
+        -35.134832,
+        2.347347,
+      ],
+    ],
+  },
+  "wheel to the limit": {
+    "backing": [
+      1800,
+      1400,
+    ],
+    "css": 4,
+    "point": [
+      299.043795,
+      170,
+      true,
+    ],
+    "returned": null,
+    "space": false,
+    "views": [
+      [
+        34.768561,
+        -13.075985,
+        2.696394,
+      ],
+      [
+        72.215077,
+        6.127356,
+        3.097343,
+      ],
+      [
+        104.814163,
+        22.844836,
+        3.557913,
+      ],
+      [
+        133.193315,
+        37.398248,
+        4.086969,
+      ],
+      [
+        157.898802,
+        50.067728,
+        4.694695,
+      ],
+      [
+        179.406178,
+        61.097152,
+        5.392788,
+      ],
+      [
+        198.129436,
+        73.999869,
+        6.194687,
+      ],
+      [
+        214.428979,
+        103.255459,
+        7.115826,
+      ],
+      [
+        226.543795,
+        125,
+        8,
+      ],
+      [
+        226.543795,
+        125,
+        8,
+      ],
+      [
+        226.543795,
+        125,
+        8,
+      ],
+      [
+        226.543795,
+        125,
+        8,
+      ],
+    ],
+  },
+  "zoom button": {
+    "backing": [
+      1200,
+      800,
+    ],
+    "css": 2,
+    "point": [
+      320,
+      240,
+      true,
+    ],
+    "returned": null,
+    "space": false,
+    "views": [
+      [
+        175,
+        150,
+        4,
+      ],
+    ],
+  },
+}
+`;

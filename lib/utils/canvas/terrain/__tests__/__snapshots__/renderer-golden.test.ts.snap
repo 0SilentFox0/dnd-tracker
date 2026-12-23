@@ -1,0 +1,687 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`terrain renderer: golden calls > battle, color 1`] = `
+{
+  "create": {
+    "calls": 101,
+    "digest": "c8c3cbdcf74ab9c0",
+  },
+  "dispose": {
+    "calls": 16,
+    "digest": "5b19ccbd1278821f",
+  },
+  "draw without masks": {
+    "calls": 51,
+    "digest": "64713e378c5db364",
+  },
+  "masks": {
+    "calls": 111,
+    "digest": "1123b1f8c5a0f0ae",
+  },
+  "one mask": {
+    "calls": 116,
+    "digest": "61a0969d3cb8ead9",
+  },
+  "pixels": {
+    "calls": 138,
+    "digest": "aaed408336c813eb",
+  },
+  "scene": {
+    "calls": 24,
+    "digest": "107f913fa3131575",
+  },
+  "stamps": {
+    "calls": 130,
+    "digest": "5b92cd5e91aa7fb4",
+  },
+}
+`;
+
+exports[`terrain renderer: golden calls > battle, ink 1`] = `
+{
+  "create": {
+    "calls": 101,
+    "digest": "c8c3cbdcf74ab9c0",
+  },
+  "dispose": {
+    "calls": 16,
+    "digest": "5b19ccbd1278821f",
+  },
+  "draw without masks": {
+    "calls": 51,
+    "digest": "d9da17ce823e2da6",
+  },
+  "masks": {
+    "calls": 111,
+    "digest": "768eee0c71d94a2b",
+  },
+  "one mask": {
+    "calls": 116,
+    "digest": "5ae54cee6deed1fa",
+  },
+  "pixels": {
+    "calls": 138,
+    "digest": "d901856a0aced217",
+  },
+  "scene": {
+    "calls": 24,
+    "digest": "e7ef18d924123a5a",
+  },
+  "stamps": {
+    "calls": 130,
+    "digest": "1d1277b0b4f6d921",
+  },
+}
+`;
+
+exports[`terrain renderer: golden calls > location, painted village 1`] = `
+{
+  "create": {
+    "calls": 101,
+    "digest": "c8c3cbdcf74ab9c0",
+  },
+  "dispose": {
+    "calls": 18,
+    "digest": "8ecf6abb2235dcc9",
+  },
+  "fewer houses": {
+    "calls": 88,
+    "digest": "8bc12fc0d2ad956c",
+  },
+  "first frame": {
+    "calls": 69,
+    "digest": "babdb5172d1c18e8",
+  },
+  "masks": {
+    "calls": 0,
+    "digest": "1aee8d83c14d9671",
+  },
+  "moved before it got sharp": {
+    "calls": 40,
+    "digest": "953133d7bbba78ce",
+  },
+  "new label": {
+    "calls": 44,
+    "digest": "359994b33937c329",
+  },
+  "no roads": {
+    "calls": 44,
+    "digest": "f4423bf5420f58b7",
+  },
+  "painted ground": {
+    "calls": 48,
+    "digest": "50589d2a7e038d81",
+  },
+  "painted ground settled": {
+    "calls": 48,
+    "digest": "7636ea526205aa5e",
+  },
+  "pixels": {
+    "calls": 74,
+    "digest": "3f47881bf881ce60",
+  },
+  "same frame later": {
+    "calls": 40,
+    "digest": "34f35c60be84e728",
+  },
+  "scene": {
+    "calls": 60,
+    "digest": "28ef6206aa6fcb55",
+  },
+  "sharp frame": {
+    "calls": 40,
+    "digest": "f76155c9e0e8a477",
+  },
+  "sharp window": {
+    "calls": 44,
+    "digest": "7d206c315dae0a5a",
+  },
+  "topAlpha": {
+    "calls": 0,
+    "digest": "a4f534acb2c79bb1",
+  },
+  "without a settlement": {
+    "calls": 27,
+    "digest": "0e67238cc515fa34",
+  },
+  "zoomed frame": {
+    "calls": 40,
+    "digest": "ff94e90d6793dde1",
+  },
+}
+`;
+
+exports[`terrain renderer: golden calls > location, parchment town 1`] = `
+{
+  "create": {
+    "calls": 101,
+    "digest": "c8c3cbdcf74ab9c0",
+  },
+  "dispose": {
+    "calls": 18,
+    "digest": "8ecf6abb2235dcc9",
+  },
+  "fewer houses": {
+    "calls": 88,
+    "digest": "9cadc55f73689366",
+  },
+  "first frame": {
+    "calls": 69,
+    "digest": "b6624225b5cd3216",
+  },
+  "masks": {
+    "calls": 0,
+    "digest": "1aee8d83c14d9671",
+  },
+  "moved before it got sharp": {
+    "calls": 40,
+    "digest": "c132723493a121da",
+  },
+  "new label": {
+    "calls": 44,
+    "digest": "0190d1b2454485ff",
+  },
+  "no roads": {
+    "calls": 44,
+    "digest": "9874dfb0dab848b9",
+  },
+  "painted ground": {
+    "calls": 48,
+    "digest": "f747b86fd4f85e31",
+  },
+  "painted ground settled": {
+    "calls": 48,
+    "digest": "2c2c38b8e7ec45b1",
+  },
+  "pixels": {
+    "calls": 74,
+    "digest": "8a964efd3496b169",
+  },
+  "same frame later": {
+    "calls": 40,
+    "digest": "9d0af1564217363d",
+  },
+  "scene": {
+    "calls": 60,
+    "digest": "28ef6206aa6fcb55",
+  },
+  "sharp frame": {
+    "calls": 40,
+    "digest": "08a5ded1d326c1a8",
+  },
+  "sharp window": {
+    "calls": 44,
+    "digest": "f38b0cb78067e0ba",
+  },
+  "topAlpha": {
+    "calls": 0,
+    "digest": "a4f534acb2c79bb1",
+  },
+  "without a settlement": {
+    "calls": 27,
+    "digest": "4857151fda01975e",
+  },
+  "zoomed frame": {
+    "calls": 40,
+    "digest": "22bc7dd91477cc59",
+  },
+}
+`;
+
+exports[`terrain renderer: golden calls > location, schematic city by the sea 1`] = `
+{
+  "create": {
+    "calls": 101,
+    "digest": "c8c3cbdcf74ab9c0",
+  },
+  "dispose": {
+    "calls": 18,
+    "digest": "8ecf6abb2235dcc9",
+  },
+  "fewer houses": {
+    "calls": 88,
+    "digest": "56bcdf3ab830e482",
+  },
+  "first frame": {
+    "calls": 69,
+    "digest": "ef072485bb2d30ef",
+  },
+  "masks": {
+    "calls": 0,
+    "digest": "1aee8d83c14d9671",
+  },
+  "moved before it got sharp": {
+    "calls": 40,
+    "digest": "953133d7bbba78ce",
+  },
+  "new label": {
+    "calls": 44,
+    "digest": "09db6e4aef691244",
+  },
+  "no roads": {
+    "calls": 44,
+    "digest": "ada431647144d6b1",
+  },
+  "painted ground": {
+    "calls": 48,
+    "digest": "28bccdde701d3d4b",
+  },
+  "painted ground settled": {
+    "calls": 48,
+    "digest": "74301e3ffd8cc14e",
+  },
+  "pixels": {
+    "calls": 74,
+    "digest": "415049c1972ceecd",
+  },
+  "same frame later": {
+    "calls": 40,
+    "digest": "34f35c60be84e728",
+  },
+  "scene": {
+    "calls": 60,
+    "digest": "28ef6206aa6fcb55",
+  },
+  "sharp frame": {
+    "calls": 40,
+    "digest": "f76155c9e0e8a477",
+  },
+  "sharp window": {
+    "calls": 44,
+    "digest": "3766894cac4ed3b2",
+  },
+  "topAlpha": {
+    "calls": 0,
+    "digest": "a4f534acb2c79bb1",
+  },
+  "without a settlement": {
+    "calls": 27,
+    "digest": "3e79569c9bebe755",
+  },
+  "zoomed frame": {
+    "calls": 40,
+    "digest": "ff94e90d6793dde1",
+  },
+}
+`;
+
+exports[`terrain renderer: golden calls > world, bright 1`] = `
+{
+  "create": {
+    "calls": 101,
+    "digest": "c8c3cbdcf74ab9c0",
+  },
+  "dispose": {
+    "calls": 58,
+    "digest": "83c1e9648a102c00",
+  },
+  "draw before a scene": {
+    "calls": 1,
+    "digest": "e87860faf5657983",
+  },
+  "draw without masks": {
+    "calls": 64,
+    "digest": "094cb98d9f2e8403",
+  },
+  "first frame": {
+    "calls": 1240,
+    "digest": "49fcd23cfb48e29e",
+  },
+  "ground": {
+    "calls": 0,
+    "digest": "1aee8d83c14d9671",
+  },
+  "groundPoint": {
+    "calls": 0,
+    "digest": "2d07ff56ea2c64e1",
+  },
+  "masks": {
+    "calls": 0,
+    "digest": "1aee8d83c14d9671",
+  },
+  "new paths": {
+    "calls": 156,
+    "digest": "7ed6338d26156eb4",
+  },
+  "new stamps": {
+    "calls": 177,
+    "digest": "abdd7b7edcbb0cc1",
+  },
+  "other style": {
+    "calls": 958,
+    "digest": "6c0bf5c2e7927db5",
+  },
+  "other tone": {
+    "calls": 1067,
+    "digest": "dc2f9409959cc322",
+  },
+  "pixels": {
+    "calls": 144,
+    "digest": "673492c95b98f8a2",
+  },
+  "same frame again": {
+    "calls": 170,
+    "digest": "95be2bac63f04922",
+  },
+  "scene": {
+    "calls": 363,
+    "digest": "1b518352b353dab8",
+  },
+  "settle": {
+    "calls": 0,
+    "digest": "1aee8d83c14d9671",
+  },
+  "settled frame": {
+    "calls": 177,
+    "digest": "13942b7418ed4562",
+  },
+  "stamps": {
+    "calls": 0,
+    "digest": "1aee8d83c14d9671",
+  },
+  "stroke": {
+    "calls": 0,
+    "digest": "1aee8d83c14d9671",
+  },
+  "stroke frame": {
+    "calls": 1017,
+    "digest": "776a978a0490eef5",
+  },
+  "stroke settled": {
+    "calls": 212,
+    "digest": "459a696463813e51",
+  },
+}
+`;
+
+exports[`terrain renderer: golden calls > world, painted 1`] = `
+{
+  "create": {
+    "calls": 101,
+    "digest": "c8c3cbdcf74ab9c0",
+  },
+  "dispose": {
+    "calls": 58,
+    "digest": "83c1e9648a102c00",
+  },
+  "draw before a scene": {
+    "calls": 1,
+    "digest": "e87860faf5657983",
+  },
+  "draw without masks": {
+    "calls": 64,
+    "digest": "633f91ab47daa3f0",
+  },
+  "first frame": {
+    "calls": 1240,
+    "digest": "f93ca842a7ef1412",
+  },
+  "ground": {
+    "calls": 0,
+    "digest": "1aee8d83c14d9671",
+  },
+  "groundPoint": {
+    "calls": 0,
+    "digest": "2d07ff56ea2c64e1",
+  },
+  "masks": {
+    "calls": 0,
+    "digest": "1aee8d83c14d9671",
+  },
+  "new paths": {
+    "calls": 156,
+    "digest": "1e840249954f3fee",
+  },
+  "new stamps": {
+    "calls": 177,
+    "digest": "3e131c258571ed5c",
+  },
+  "other style": {
+    "calls": 982,
+    "digest": "b8d1aa26fb8c9521",
+  },
+  "other tone": {
+    "calls": 1157,
+    "digest": "38b10cb2d49657ab",
+  },
+  "pixels": {
+    "calls": 144,
+    "digest": "d53543102070b06c",
+  },
+  "same frame again": {
+    "calls": 170,
+    "digest": "68571dce1d5e3c10",
+  },
+  "scene": {
+    "calls": 241,
+    "digest": "69603006ca62006f",
+  },
+  "settle": {
+    "calls": 0,
+    "digest": "1aee8d83c14d9671",
+  },
+  "settled frame": {
+    "calls": 177,
+    "digest": "c0c2bab4a03f19d3",
+  },
+  "stamps": {
+    "calls": 0,
+    "digest": "1aee8d83c14d9671",
+  },
+  "stroke": {
+    "calls": 0,
+    "digest": "1aee8d83c14d9671",
+  },
+  "stroke frame": {
+    "calls": 1017,
+    "digest": "598be9bd7d3a99df",
+  },
+  "stroke settled": {
+    "calls": 212,
+    "digest": "df91d675d5966361",
+  },
+}
+`;
+
+exports[`terrain renderer: golden calls > world, parchment 1`] = `
+{
+  "create": {
+    "calls": 101,
+    "digest": "c8c3cbdcf74ab9c0",
+  },
+  "dispose": {
+    "calls": 52,
+    "digest": "0239afb0120e2563",
+  },
+  "draw before a scene": {
+    "calls": 1,
+    "digest": "e87860faf5657983",
+  },
+  "draw without masks": {
+    "calls": 16,
+    "digest": "1b0c87418d402a0b",
+  },
+  "first frame": {
+    "calls": 1194,
+    "digest": "7bd43ccfe0b0925d",
+  },
+  "ground": {
+    "calls": 0,
+    "digest": "1aee8d83c14d9671",
+  },
+  "groundPoint": {
+    "calls": 0,
+    "digest": "2d07ff56ea2c64e1",
+  },
+  "masks": {
+    "calls": 0,
+    "digest": "1aee8d83c14d9671",
+  },
+  "new paths": {
+    "calls": 139,
+    "digest": "64d20aba925fa743",
+  },
+  "new stamps": {
+    "calls": 136,
+    "digest": "7878929b979d2586",
+  },
+  "other style": {
+    "calls": 1013,
+    "digest": "b4a4e79f86dc743a",
+  },
+  "other tone": {
+    "calls": 139,
+    "digest": "f8ec0bd435ac3d8d",
+  },
+  "pixels": {
+    "calls": 185,
+    "digest": "91a663758ca39d3e",
+  },
+  "same frame again": {
+    "calls": 129,
+    "digest": "1b465acb52a0f269",
+  },
+  "scene": {
+    "calls": 241,
+    "digest": "d9804a26b32794b5",
+  },
+  "settle": {
+    "calls": 0,
+    "digest": "1aee8d83c14d9671",
+  },
+  "settled frame": {
+    "calls": 136,
+    "digest": "365add0930de8b7b",
+  },
+  "stamps": {
+    "calls": 0,
+    "digest": "1aee8d83c14d9671",
+  },
+  "stroke": {
+    "calls": 0,
+    "digest": "1aee8d83c14d9671",
+  },
+  "stroke frame": {
+    "calls": 976,
+    "digest": "01ce587898e9a3db",
+  },
+  "stroke settled": {
+    "calls": 171,
+    "digest": "017fa27e4bac255e",
+  },
+}
+`;
+
+exports[`terrain renderer: golden calls > world, schematic, scale 4 1`] = `
+{
+  "create": {
+    "calls": 101,
+    "digest": "c8c3cbdcf74ab9c0",
+  },
+  "dispose": {
+    "calls": 52,
+    "digest": "0239afb0120e2563",
+  },
+  "draw before a scene": {
+    "calls": 1,
+    "digest": "e87860faf5657983",
+  },
+  "draw without masks": {
+    "calls": 34,
+    "digest": "94d5672a11979f61",
+  },
+  "first frame": {
+    "calls": 1210,
+    "digest": "833689cae527de92",
+  },
+  "ground": {
+    "calls": 0,
+    "digest": "1aee8d83c14d9671",
+  },
+  "groundPoint": {
+    "calls": 0,
+    "digest": "2d07ff56ea2c64e1",
+  },
+  "masks": {
+    "calls": 0,
+    "digest": "1aee8d83c14d9671",
+  },
+  "new paths": {
+    "calls": 154,
+    "digest": "951556cf480e8209",
+  },
+  "new stamps": {
+    "calls": 151,
+    "digest": "c0c4b2a653980623",
+  },
+  "other style": {
+    "calls": 970,
+    "digest": "d67309ded91d1f5f",
+  },
+  "other tone": {
+    "calls": 154,
+    "digest": "c16ecfccbe72daa3",
+  },
+  "pixels": {
+    "calls": 161,
+    "digest": "012e825681f420a1",
+  },
+  "same frame again": {
+    "calls": 144,
+    "digest": "aca3bd23ecd52310",
+  },
+  "scene": {
+    "calls": 241,
+    "digest": "d9098176aaffdabd",
+  },
+  "settle": {
+    "calls": 0,
+    "digest": "1aee8d83c14d9671",
+  },
+  "settled frame": {
+    "calls": 151,
+    "digest": "74a6c24de8f55652",
+  },
+  "stamps": {
+    "calls": 0,
+    "digest": "1aee8d83c14d9671",
+  },
+  "stroke": {
+    "calls": 0,
+    "digest": "1aee8d83c14d9671",
+  },
+  "stroke frame": {
+    "calls": 989,
+    "digest": "0c27d89257c4c76b",
+  },
+  "stroke settled": {
+    "calls": 186,
+    "digest": "6543cb178a98be6e",
+  },
+}
+`;
+
+exports[`terrain renderer: golden calls > world: a bake derives everything anew 1`] = `
+{
+  "baked": {
+    "calls": 1055,
+    "digest": "be325dca3ecb762c",
+  },
+  "baked again": {
+    "calls": 1051,
+    "digest": "e39f81931f64c8ba",
+  },
+  "opened": {
+    "calls": 1601,
+    "digest": "8204a5e65d597c8d",
+  },
+  "prepared": {
+    "calls": 0,
+    "digest": "1aee8d83c14d9671",
+  },
+  "prepared with another mask set": {
+    "calls": 0,
+    "digest": "1aee8d83c14d9671",
+  },
+}
+`;
