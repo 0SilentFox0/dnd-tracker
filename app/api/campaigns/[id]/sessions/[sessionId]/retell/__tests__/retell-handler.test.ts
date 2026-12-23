@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { retellHandler } from '../retell-handler';
 
+import { RETELL_MAX_CHARS } from '@/lib/ai/prompts/session-retell';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import * as apiAuth from '@/lib/utils/api/require-non-demo-dm';
@@ -139,6 +140,41 @@ describe('retellHandler', () => {
             .data as { summary: { ai: { text: string; model: string } } };
 
         expect(data.summary.ai).toMatchObject({ text: 'A tale.', model: 'm1' });
+    });
+
+    it('writes back the whole recap of this session with a capped text', async () => {
+        h.generate.mockResolvedValue({ text: 'a'.repeat(5000) });
+
+        await post();
+
+        const { ai: _old, ...recap } = summary;
+
+        expect(prisma.worldSession.updateMany).toHaveBeenCalledExactlyOnceWith({
+            where: { id: 's1', campaignId: 'c1' },
+            data: {
+                summary: {
+                    ...recap,
+                    ai: {
+                        text: 'a'.repeat(RETELL_MAX_CHARS),
+                        model: 'm1',
+                        at: expect.any(String),
+                    },
+                },
+            },
+        });
+    });
+
+    it('404 when the session was deleted while the model was writing', async () => {
+        vi.mocked(prisma.worldSession.updateMany).mockResolvedValue({
+            count: 0,
+        } as never);
+
+        const res = await post();
+
+        expect(res.status).toBe(404);
+        expect((await res.json()).error).toBe(
+            API_ERRORS.WORLD_SESSION_NOT_FOUND
+        );
     });
 
     it('provider failure never leaks the key', async () => {
