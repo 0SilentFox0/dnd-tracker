@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { getBattleEvents } from '@/lib/api/battles';
@@ -44,11 +44,14 @@ export function useBattleLogHistory(
         oldest > FIRST_EVENT_SEQ &&
         exhaustedAt !== oldest;
 
-    return {
-        canLoadEarlier,
-        isLoading: mutation.isPending,
-        loadEarlier: () => {
-            if (oldest !== undefined) mutation.mutate(oldest);
-        },
-    };
+    const { mutate, isPending: isLoading } = mutation;
+
+    const loadEarlier = useCallback(() => {
+        if (oldest !== undefined) mutate(oldest);
+    }, [oldest, mutate]);
+
+    return useMemo(
+        () => ({ canLoadEarlier, isLoading, loadEarlier }),
+        [canLoadEarlier, isLoading, loadEarlier]
+    );
 }
