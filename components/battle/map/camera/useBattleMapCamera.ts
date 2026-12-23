@@ -1,4 +1,4 @@
-import { type RefObject, useMemo } from 'react';
+import { type RefObject, useCallback, useMemo } from 'react';
 
 import { type ModeTools, useMapCamera } from '@/lib/hooks/battle';
 import {
@@ -9,6 +9,8 @@ import {
 } from '@/lib/utils/battle/camera';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapView, GridKind } from '@/types/battle-grid';
+
+const ZOOM_STEP = 1.2;
 
 interface Params {
     frame: Frame | null;
@@ -109,5 +111,11 @@ export function useBattleMapCamera({
         },
     });
 
-    return { camera, cameraTarget, selfTarget };
+    const { zoomBy } = camera;
+
+    const zoomIn = useCallback(() => zoomBy(ZOOM_STEP), [zoomBy]);
+
+    const zoomOut = useCallback(() => zoomBy(1 / ZOOM_STEP), [zoomBy]);
+
+    return { camera, zoomIn, zoomOut, cameraTarget, selfTarget };
 }

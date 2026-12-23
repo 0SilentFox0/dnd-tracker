@@ -47,8 +47,6 @@ const NO_EDITING: BattleMapEditing = {};
 
 const NO_LOOK: BattleMapLook = {};
 
-const ZOOM_STEP = 1.2;
-
 export function BattleMap({
     map,
     participants,
@@ -143,32 +141,29 @@ export function BattleMap({
 
     const containerRef = useRef<HTMLDivElement>(null);
 
-    const { camera, cameraTarget, selfTarget } = useBattleMapCamera({
-        frame,
-        cameraMode,
-        scrolls,
-        drawing,
-        modeTools,
-        containerRef,
-        view,
-        participants,
-        win,
-        pxPerUnit,
-        grid,
-        phone,
-        rotated: renderedFit.rotated,
-        locked,
-    });
+    const { camera, zoomIn, zoomOut, cameraTarget, selfTarget } =
+        useBattleMapCamera({
+            frame,
+            cameraMode,
+            scrolls,
+            drawing,
+            modeTools,
+            containerRef,
+            view,
+            participants,
+            win,
+            pxPerUnit,
+            grid,
+            phone,
+            rotated: renderedFit.rotated,
+            locked,
+        });
 
     const { zoom, x, y } = camera.camera;
 
     const offset = useMemo(() => ({ x, y }), [x, y]);
 
-    const { bind, wasDragged, zoomBy } = camera;
-
-    const zoomIn = useCallback(() => zoomBy(ZOOM_STEP), [zoomBy]);
-
-    const zoomOut = useCallback(() => zoomBy(1 / ZOOM_STEP), [zoomBy]);
+    const { bind, wasDragged } = camera;
 
     const modeView = view?.mode;
 
