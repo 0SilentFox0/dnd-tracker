@@ -1,4 +1,5 @@
 import { assertWriteScope, requireDmMember } from './guards';
+import { defaultPipelineDeps } from './pipeline-deps';
 
 import { prisma } from '@/lib/db';
 import type { ActionExecutionContext } from '@/lib/server/assistant/types';
@@ -7,6 +8,30 @@ import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
 import { runContentWriteContext } from '@/lib/server/content/write-context';
 import type { Actor } from '@/lib/utils/api/actor';
 import { needFailure } from '@/lib/utils/api/need';
+import type { BattleRateLimitScope } from '@/lib/utils/api/rate-limit';
+import { admitBattleRequest } from '@/lib/utils/battle/pipeline/run-battle-mutation';
+
+export const recordRateLimitScope = (
+    operation: string
+): BattleRateLimitScope | undefined =>
+    operation === 'audio' ? 'audio' : undefined;
+
+/** Outside the write scope, like `admitBattleRequest` of a pipeline operation. */
+export async function admitBattleRecord(
+    actor: Actor,
+    operation: string,
+    battleId: string | undefined
+): Promise<void> {
+    const rateLimitScope = recordRateLimitScope(operation);
+
+    if (!battleId || !rateLimitScope) return;
+
+    await admitBattleRequest(
+        actor.userId,
+        { params: { id: actor.campaignId, battleId }, rateLimitScope },
+        { rateLimit: defaultPipelineDeps.rateLimit }
+    );
+}
 
 /** Record commands (create/delete/audio) share T10's transaction and live access boundary.
  * They cannot use saveBattle: creation has no scene, deletion removes it, audio has its own seq.

@@ -2,6 +2,7 @@ import { battleActionInput } from '@/lib/server/assistant/actions/battle-actions
 import { throwAsContentError } from '@/lib/server/battles/execute-battle-operation';
 import { battleOperationScope } from '@/lib/server/battles/operations';
 import { defaultPipelineDeps } from '@/lib/server/battles/pipeline-deps';
+import { recordRateLimitScope } from '@/lib/server/battles/record-operation';
 import { parseInput } from '@/lib/server/content/errors';
 import type { Actor } from '@/lib/utils/api/actor';
 import { admitBattleRequest } from '@/lib/utils/battle/pipeline/run-battle-mutation';
@@ -14,7 +15,8 @@ export async function admitBattleAction(
 ): Promise<void> {
     const { battleId } = parseInput(battleActionInput, raw);
 
-    const rateLimitScope = battleOperationScope(operation);
+    const rateLimitScope =
+        recordRateLimitScope(operation) ?? battleOperationScope(operation);
 
     if (!battleId || !rateLimitScope) return;
 

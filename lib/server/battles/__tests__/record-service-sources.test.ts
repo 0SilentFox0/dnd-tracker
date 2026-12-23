@@ -50,7 +50,6 @@ describe('writeBattleRecord: джерела учасників', () => {
         await expect(
             writeBattleRecord(
                 'c1',
-                'u1',
                 'create',
                 undefined,
                 { name: 'B', participants },
@@ -69,7 +68,6 @@ describe('writeBattleRecord: джерела учасників', () => {
         await expect(
             writeBattleRecord(
                 'c1',
-                'u1',
                 'patch',
                 'b1',
                 { participants },
@@ -88,7 +86,6 @@ describe('writeBattleRecord: джерела учасників', () => {
     it('patch зі старим id проходить', async () => {
         await writeBattleRecord(
             'c1',
-            'u1',
             'patch',
             'b1',
             { participants: [{ ...participants[0], id: 'old' }] },

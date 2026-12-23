@@ -4,7 +4,10 @@ import { schemaDiceInput, withServerBattleDice } from './dice';
 import { assertWriteScope } from './guards';
 import { getBattleOperation } from './operations';
 import { defaultPipelineDeps, scopedPipelineDeps } from './pipeline-deps';
-import { runGuardedBattleRecordOperation } from './record-operation';
+import {
+    admitBattleRecord,
+    runGuardedBattleRecordOperation,
+} from './record-operation';
 import {
     battleRecord,
     type RecordOperation,
@@ -78,7 +81,6 @@ function runRecordOperation(
 
             const data = await writeBattleRecord(
                 actor.campaignId,
-                actor.userId,
                 command.operation as RecordOperation,
                 command.battleId,
                 input,
@@ -187,8 +189,19 @@ export async function executeBattleOperation(
             ? (command.input as Record<string, unknown>)
             : {};
 
-    if (RECORD_OPERATIONS.includes(command.operation))
+    // An open write scope means its owner admitted the request before taking the lock
+    const admitted = !!currentContentWrite();
+
+    if (RECORD_OPERATIONS.includes(command.operation)) {
+        if (!admitted)
+            await admitBattleRecord(
+                actor,
+                command.operation,
+                command.battleId
+            ).catch(throwAsContentError);
+
         return runRecordOperation(actor, command, input, locale, execution);
+    }
 
     const params = {
         id: actor.campaignId,
@@ -212,8 +225,7 @@ export async function executeBattleOperation(
 
     const deps = pipelineDepsFor(execution, injectedDeps);
 
-    // An open write scope means its owner admitted the request before taking the lock
-    if (!currentContentWrite())
+    if (!admitted)
         await admitBattleRequest(actor.userId, options, deps).catch(
             throwAsContentError
         );

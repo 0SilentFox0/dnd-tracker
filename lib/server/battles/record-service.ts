@@ -36,11 +36,6 @@ import { ContentError, parseInput } from '@/lib/server/content/errors';
 import { afterContentCommit } from '@/lib/server/content/write-context';
 import { clearShowBattle } from '@/lib/server/show/show-store';
 import {
-    BATTLE_RATE_LIMITS,
-    checkRateLimit,
-    type RateLimitResult,
-} from '@/lib/utils/api/rate-limit';
-import {
     applyAudioCommand,
     commandNeedsLibrary,
 } from '@/lib/utils/audio/audio-command';
@@ -49,12 +44,6 @@ import { withoutEdges } from '@/lib/utils/battle/map-storage/persisted-map';
 import { toInputJson } from '@/lib/utils/common/json';
 import type { BattleAudioCommand, BattleAudioState } from '@/types/audio';
 import type { BattleMapConfig } from '@/types/battle-grid';
-
-export class BattleAudioRateLimitError extends ContentError {
-    constructor(readonly rate: RateLimitResult) {
-        super(API_ERRORS.TOO_MANY_REQUESTS, 429);
-    }
-}
 
 export const patchBattleSchema = z
     .object({
@@ -152,7 +141,6 @@ type RecordRow = NonNullable<Awaited<ReturnType<typeof battleRecord>>>;
 
 type Scope = {
     campaignId: string;
-    userId: string;
     execution?: ActionExecutionContext;
     preparedMap: boolean;
 };
@@ -433,20 +421,10 @@ async function applyBattleAudio(
 }
 
 async function audioBattleRecord(
-    { campaignId, userId, execution }: Scope,
+    { campaignId, execution }: Scope,
     row: RecordRow,
     input: unknown
 ) {
-    const rate = await checkRateLimit({
-        userId,
-        scope: 'audio',
-        battleId: row.id,
-        failClosed: true,
-        ...BATTLE_RATE_LIMITS.audio,
-    });
-
-    if (!rate.allowed) throw new BattleAudioRateLimitError(rate);
-
     const audio = await applyBattleAudio(
         { campaignId, execution },
         row,
@@ -459,7 +437,6 @@ async function audioBattleRecord(
 /** Called only inside runGuardedBattleRecordOperation, by HTTP and assistant alike. */
 export async function writeBattleRecord(
     campaignId: string,
-    userId: string,
     operation: RecordOperation,
     battleId: string | undefined,
     raw: unknown,
@@ -468,7 +445,7 @@ export async function writeBattleRecord(
 ) {
     const input = parseInput(recordSchemas[operation] as z.ZodType, raw);
 
-    const scope: Scope = { campaignId, userId, execution, preparedMap };
+    const scope: Scope = { campaignId, execution, preparedMap };
 
     if (operation === 'create') return createBattleRecord(scope, input);
 

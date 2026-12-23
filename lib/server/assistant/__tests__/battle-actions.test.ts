@@ -17,6 +17,8 @@ import {
     prepareBattleAction,
     runBattleAction,
 } from '@/lib/server/battles/action-service';
+import { executeBattleOperation } from '@/lib/server/battles/execute-battle-operation';
+import { runContentWriteContext } from '@/lib/server/content/write-context';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
@@ -288,7 +290,7 @@ describe('T11 battle adapters', () => {
         expect(preview.changes[0].after).toMatchObject({ dice: 'server' });
         expect(preview.preconditions).toHaveProperty('version', 3);
     });
-    it('admission counts the scope of the operation; records and battle-less input have none', async () => {
+    it('admission counts the scope of the operation; other records and battle-less input have none', async () => {
         await action('attack').admit?.(caller, input);
         expect(fixture.rates).toEqual([
             { userId: 'u', scope: 'attack', battleId: 'b' },
@@ -302,6 +304,35 @@ describe('T11 battle adapters', () => {
         await expect(
             action('attack').admit?.(caller, input)
         ).rejects.toMatchObject({ name: 'ContentError', status: 429 });
+    });
+    it('the audio record is admitted under its own scope', async () => {
+        await action('audio').admit?.(caller, input);
+        expect(fixture.rates).toEqual([
+            { userId: 'u', scope: 'audio', battleId: 'b' },
+        ]);
+
+        fixture.rateAllowed = false;
+        await expect(
+            action('audio').admit?.(caller, input)
+        ).rejects.toMatchObject({ name: 'ContentError', status: 429 });
+    });
+    it('an audio command counts the limit only outside an open write scope', async () => {
+        const run = () =>
+            executeBattleOperation(caller.actor, {
+                operation: 'audio',
+                battleId: 'b',
+                input: {},
+                expectedVersion: 3,
+            });
+
+        fixture.rateAllowed = false;
+        await expect(run()).rejects.toMatchObject({ status: 429 });
+        expect(fixture.rates).toHaveLength(1);
+
+        await expect(
+            runContentWriteContext('c', {}, run)
+        ).rejects.toMatchObject({ status: 400 });
+        expect(fixture.rates).toHaveLength(1);
     });
     it('a preview itself never counts the limit: the executor admits the request', async () => {
         await prepareBattleAction(caller, 'next-turn', input);

@@ -52,7 +52,6 @@ const size = { cols: 20, rows: 10 };
 const create = (mapId: string) =>
     writeBattleRecord(
         'c1',
-        'u1',
         'create',
         undefined,
         { name: 'B', participants: [], mapId },
@@ -147,7 +146,6 @@ describe('writeBattleRecord: create з map і mapId разом', () => {
         await expect(
             writeBattleRecord(
                 'c1',
-                'u1',
                 'create',
                 undefined,
                 {
@@ -166,7 +164,7 @@ describe('writeBattleRecord: create з map і mapId разом', () => {
 
 describe('writeBattleRecord: patch linked-бою', () => {
     const patch = (map: unknown) =>
-        writeBattleRecord('c1', 'u1', 'patch', 'b1', { map }, undefined, true);
+        writeBattleRecord('c1', 'patch', 'b1', { map }, undefined, true);
 
     const row = {
         id: 'b1',
@@ -222,7 +220,7 @@ describe('writeBattleRecord: patch linked-бою', () => {
 
 describe('writeBattleRecord: patch mapId (перепривʼязка)', () => {
     const patch = (body: unknown) =>
-        writeBattleRecord('c1', 'u1', 'patch', 'b1', body, undefined, true);
+        writeBattleRecord('c1', 'patch', 'b1', body, undefined, true);
 
     const row = (over: Record<string, unknown> = {}) => ({
         id: 'b1',
@@ -455,7 +453,6 @@ describe('writeBattleRecord: startZones з бібліотечною картою
     it('create: зони йдуть у шапку бою (обрізані), бібліотечна шапка без них', async () => {
         await writeBattleRecord(
             'c1',
-            'u1',
             'create',
             undefined,
             { name: 'B', participants: [], mapId: 'm1', startZones: zones },
@@ -481,7 +478,7 @@ describe('writeBattleRecord: startZones з бібліотечною картою
 
     describe('patch', () => {
         const patch = (body: unknown) =>
-            writeBattleRecord('c1', 'u1', 'patch', 'b1', body, undefined, true);
+            writeBattleRecord('c1', 'patch', 'b1', body, undefined, true);
 
         const row = (over: Record<string, unknown> = {}) => ({
             id: 'b1',

@@ -1,8 +1,10 @@
 import { NextResponse } from 'next/server';
 
-import { runGuardedBattleRecordOperation } from './record-operation';
 import {
-    BattleAudioRateLimitError,
+    admitBattleRecord,
+    runGuardedBattleRecordOperation,
+} from './record-operation';
+import {
     prepareHttpBattleRecord,
     type RecordOperation,
     requireBattleId,
@@ -16,6 +18,7 @@ import { sessionDmActor } from '@/lib/utils/api/actor';
 import { requireDM } from '@/lib/utils/api/api-auth';
 import { handleApiError } from '@/lib/utils/api/error-handler';
 import { rateLimitResponse } from '@/lib/utils/api/rate-limit';
+import { BattleOperationError } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 
 export async function battleRecordHttp(
     req: Request,
@@ -30,6 +33,10 @@ export async function battleRecordHttp(
                 : await requireDM(campaignId);
 
         if (access instanceof NextResponse) return access;
+
+        const actor = sessionDmActor(campaignId, access.userId);
+
+        await admitBattleRecord(actor, operation, battleId);
 
         const raw = ['delete', 'clear-history'].includes(operation)
             ? {}
@@ -47,14 +54,11 @@ export async function battleRecordHttp(
             raw
         );
 
-        const actor = sessionDmActor(campaignId, access.userId);
-
         const data = await runGuardedBattleRecordOperation(
             actor,
             () =>
                 writeBattleRecord(
                     campaignId,
-                    access.userId,
                     operation,
                     battleId,
                     prepared,
@@ -71,7 +75,7 @@ export async function battleRecordHttp(
               })
             : NextResponse.json(data);
     } catch (error) {
-        if (error instanceof BattleAudioRateLimitError)
+        if (error instanceof BattleOperationError && error.rate)
             return rateLimitResponse(error.rate);
 
         return handleApiError(error, { action: `battle ${operation}` });

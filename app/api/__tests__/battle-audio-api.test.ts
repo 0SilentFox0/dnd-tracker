@@ -12,6 +12,8 @@ const trigger = vi.hoisted(() => vi.fn(async () => undefined));
 
 const afterCallbacks = vi.hoisted(() => [] as Array<() => unknown>);
 
+const order = vi.hoisted(() => [] as string[]);
+
 vi.mock('next/server', async (orig) => ({
     ...(await orig<typeof import('next/server')>()),
     after: (cb: () => unknown) => afterCallbacks.push(cb),
@@ -36,8 +38,11 @@ vi.mock('@/lib/utils/api/api-auth', () => {
 });
 vi.mock('@/lib/db', () => ({
     prisma: {
-        $transaction: async (callback: (tx: unknown) => unknown) =>
-            callback({ $queryRaw: async () => [{ id: 'c1' }] }),
+        $transaction: async (callback: (tx: unknown) => unknown) => {
+            order.push('transaction');
+
+            return callback({ $queryRaw: async () => [{ id: 'c1' }] });
+        },
         campaignMember: { findUnique: async () => ({ role: 'dm' }) },
 
         battleScene: {
@@ -89,6 +94,7 @@ describe('battle audio API', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         afterCallbacks.length = 0;
+        order.length = 0;
         vi.useFakeTimers({ now: 21_000, toFake: ['Date'] });
         vi.mocked(apiAuth.requireDM).mockResolvedValue(access(true));
         vi.mocked(apiAuth.requireCampaignAccess).mockResolvedValue(
@@ -218,6 +224,34 @@ describe('battle audio API', () => {
         expect(response.status).toBe(429);
         expect(response.headers.get('Retry-After')).toBe('17');
         expect(prisma.battleScene.updateMany).not.toHaveBeenCalled();
+        expect(order).toEqual([]);
+    });
+
+    it('counts the limit once, before the transaction', async () => {
+        vi.mocked(checkRateLimit).mockImplementationOnce(async () => {
+            order.push('rate');
+
+            return {
+                allowed: true,
+                count: 1,
+                limit: 20,
+                retryAfterSeconds: 10,
+            };
+        });
+
+        expect((await post({ action: 'play', trackId: 't2' })).status).toBe(
+            200
+        );
+        expect(order).toEqual(['rate', 'transaction']);
+        expect(checkRateLimit).toHaveBeenCalledTimes(1);
+        expect(checkRateLimit).toHaveBeenCalledWith({
+            userId: 'dm',
+            scope: 'audio',
+            battleId: 'b1',
+            failClosed: true,
+            limit: 20,
+            windowSeconds: 10,
+        });
     });
 
     it('GET для учасника: поточний стан без кешу', async () => {
