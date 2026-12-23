@@ -1,11 +1,15 @@
 import type { Prisma } from '@prisma/client';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { prisma } from '@/lib/db';
 import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
 import { storedRecord } from '@/lib/schemas/stored-json';
 import { assembleGeometry } from '@/lib/server/battle-maps/assemble';
 import { removeUnreferencedBackgrounds } from '@/lib/server/battle-maps/background-cleanup';
-import { removeBattleMapBackgroundFiles } from '@/lib/server/battle-maps/background-upload';
+import {
+    ownedBattleMapBackgroundPath,
+    removeBattleMapBackgroundFiles,
+} from '@/lib/server/battle-maps/background-upload';
 import {
     lockMapRow,
     saveMapTx,
@@ -13,6 +17,7 @@ import {
 import type { Header } from '@/lib/server/battle-maps/library-service/shared';
 import { ContentError } from '@/lib/server/content/errors';
 import type { TerrainBinding } from '@/lib/server/terrain/binding';
+import { BATTLE_MAPS_BUCKET } from '@/lib/supabase/battle-map-storage';
 
 function withAnim(header: Header, animUrl: string | undefined): Header {
     const { terrainAnimUrl: _stale, ...rest } = header;
@@ -21,6 +26,25 @@ function withAnim(header: Header, animUrl: string | undefined): Header {
 }
 
 export const battleBinding: TerrainBinding = {
+    bucket: BATTLE_MAPS_BUCKET,
+
+    maskPath: ownedBattleMapBackgroundPath,
+
+    async showsAny(campaignId, urls) {
+        const map = await prisma.battleMap.findFirst({
+            where: {
+                campaignId,
+                OR: urls.flatMap((equals) => [
+                    { header: { path: ['background'], equals } },
+                    { header: { path: ['terrainAnimUrl'], equals } },
+                ]),
+            },
+            select: { id: true },
+        });
+
+        return !!map;
+    },
+
     async lock(tx: Prisma.TransactionClient, mapId) {
         await lockMapRow(tx, mapId, 'update');
 

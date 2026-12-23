@@ -6,16 +6,20 @@ import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
 import { removeUnreferencedBackgrounds } from '@/lib/server/battle-maps/background-cleanup';
 import { saveMapTx } from '@/lib/server/battle-maps/library-service';
 import { ContentError } from '@/lib/server/content/errors';
-import { battleBinding } from '@/lib/server/terrain/battle';
-import type {
-    TerrainBakeInput,
-    TerrainBinding,
-} from '@/lib/server/terrain/binding';
-import { worldBinding } from '@/lib/server/terrain/world';
+import type { TerrainBakeInput } from '@/lib/server/terrain/binding';
+import {
+    assertKnownMasks,
+    maskUnknown,
+    terrainConflict,
+} from '@/lib/server/terrain/mask-guard';
+import {
+    bindingOf,
+    keyOf,
+    mapIdOf,
+    type TerrainOwner,
+} from '@/lib/server/terrain/owner';
 import { toInputJsonObject } from '@/lib/utils/common/json';
 import type { TerrainArtRecord, TerrainScene } from '@/types/terrain';
-
-export type TerrainOwner = { worldMapId: string } | { battleMapId: string };
 
 const EMPTY: TerrainArtRecord = {
     scene: null,
@@ -24,22 +28,6 @@ const EMPTY: TerrainArtRecord = {
     bakedSceneVersion: null,
     animUrl: null,
 };
-
-const conflict = () => new ContentError(API_ERRORS.TERRAIN_CONFLICT, 409);
-
-const isWorld = (o: TerrainOwner): o is { worldMapId: string } =>
-    'worldMapId' in o;
-
-const bindingOf = (o: TerrainOwner): TerrainBinding =>
-    isWorld(o) ? worldBinding : battleBinding;
-
-const mapIdOf = (o: TerrainOwner) =>
-    isWorld(o) ? o.worldMapId : o.battleMapId;
-
-const keyOf = (o: TerrainOwner) =>
-    isWorld(o)
-        ? { worldMapId: o.worldMapId }
-        : { battleMapId: o.battleMapId };
 
 const toRecord = (row: {
     scene: unknown;
@@ -66,7 +54,7 @@ interface SaveInput {
     expectedSceneVersion: number;
 }
 
-export interface SavedTerrain {
+interface SavedTerrain {
     record: TerrainArtRecord;
     campaignId: string;
     releasedMasks: string[];
@@ -80,7 +68,7 @@ async function lockOwner(tx: Prisma.TransactionClient, owner: TerrainOwner) {
     return campaignId;
 }
 
-export async function saveTerrainTx(
+async function saveTerrainTx(
     tx: Prisma.TransactionClient,
     owner: TerrainOwner,
     { scene, expectedSceneVersion }: SaveInput
@@ -89,7 +77,7 @@ export async function saveTerrainTx(
 
     const old = await tx.terrainArt.findFirst({ where: keyOf(owner) });
 
-    if (expectedSceneVersion !== (old?.sceneVersion ?? 0)) throw conflict();
+    if (expectedSceneVersion !== (old?.sceneVersion ?? 0)) throw terrainConflict();
 
     const sceneJson = toInputJsonObject(scene);
 
@@ -122,10 +110,9 @@ async function cleanupMasks(owner: TerrainOwner, saved: SavedTerrain) {
 
 export async function saveTerrain(
     owner: TerrainOwner,
-    input: SaveInput,
-    tx?: Prisma.TransactionClient
+    input: SaveInput
 ): Promise<TerrainArtRecord> {
-    if (tx) return (await saveTerrainTx(tx, owner, input)).record;
+    await assertKnownMasks(owner, input);
 
     const saved = await prisma.$transaction((t) =>
         saveTerrainTx(t, owner, input)
@@ -141,6 +128,8 @@ export async function saveBattleTerrain(
     input: SaveInput & { save: BattleMapSaveInput }
 ) {
     const owner = { battleMapId: mapId };
+
+    await assertKnownMasks(owner, input);
 
     const { saved, brief, released } = await prisma.$transaction(async (tx) => {
         const saved = await saveTerrainTx(tx, owner, input);
@@ -167,7 +156,13 @@ export async function bakeTerrain(
 
         const row = await tx.terrainArt.findFirst({ where: keyOf(owner) });
 
-        if (!row || input.sceneVersion > row.sceneVersion) throw conflict();
+        if (!row || input.sceneVersion > row.sceneVersion) throw terrainConflict();
+
+        // baked files are served to players, masks never are
+        const { scene } = toRecord(row);
+
+        if (scene?.masks.some((m) => m === input.bakedUrl || m === input.animUrl))
+            throw maskUnknown();
 
         if (input.sceneVersion < row.sceneVersion)
             return {

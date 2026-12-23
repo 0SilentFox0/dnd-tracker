@@ -9,6 +9,11 @@ export interface TerrainBakeInput {
 }
 
 export interface TerrainBinding {
+    bucket: string;
+    /** Storage path of a mask URL inside this campaign's folder; null for any other URL. */
+    maskPath(campaignId: string, url: string): string | null;
+    /** True when a map of the campaign shows one of these files as its picture. */
+    showsAny(campaignId: string, urls: string[]): Promise<boolean>;
     /** Row-locks the owning map; null when it does not exist. */
     lock(tx: Prisma.TransactionClient, mapId: string): Promise<string | null>;
     /** Applies the baked image to the map in the same transaction; returns image URLs it released. */

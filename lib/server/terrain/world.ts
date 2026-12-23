@@ -1,6 +1,7 @@
 import { after } from 'next/server';
 import type { Prisma } from '@prisma/client';
 
+import { WORLD_MAPS_BUCKET } from '@/lib/constants/world';
 import type { TerrainBinding } from '@/lib/server/terrain/binding';
 import { worldImageInUse } from '@/lib/server/world/map-store';
 import { publishWorldChanged } from '@/lib/server/world/world-events';
@@ -11,6 +12,13 @@ import {
 } from '@/lib/supabase/world-map-storage';
 
 export const worldBinding: TerrainBinding = {
+    bucket: WORLD_MAPS_BUCKET,
+
+    maskPath: ownedTerrainMaskPath,
+
+    // map pictures live in another folder than masks
+    showsAny: async () => false,
+
     async lock(tx: Prisma.TransactionClient, mapId) {
         const rows = await tx.$queryRaw<{ campaignId: string }[]>`
             SELECT "campaignId" FROM world_maps WHERE id = ${mapId} FOR UPDATE`;

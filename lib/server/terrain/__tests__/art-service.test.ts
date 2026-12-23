@@ -4,6 +4,10 @@ const h = vi.hoisted(() => {
     const state = {
         art: null as Record<string, unknown> | null,
         world: { imageUrl: 'https://cdn/old.webp', width: 1024, height: 768 },
+        /** Mask paths missing from storage. */
+        missing: new Set<string>(),
+        /** What the "used by another map" query finds. */
+        otherArt: null as { id: string } | null,
     };
 
     const tx = {
@@ -44,14 +48,22 @@ const h = vi.hoisted(() => {
         removeTerrainMaskFiles: vi.fn(),
         worldImageInUse: vi.fn(async () => false),
         publishWorldChanged: vi.fn(),
+        exists: vi.fn(async (path: string) => ({ data: !state.missing.has(path) })),
         prisma: {
-            terrainArt: { findFirst: vi.fn(async () => h0.state.art) },
+            $queryRaw: vi.fn(async () => [
+                {
+                    campaignId: 'c1',
+                    sceneVersion: state.art?.sceneVersion ?? 0,
+                    masks: (state.art?.scene as { masks?: string[] } | undefined)?.masks ?? [],
+                },
+            ]),
+            terrainArt: {
+                findFirst: vi.fn(async (args: { select?: object }) => (args.select ? state.otherArt : state.art)),
+            },
             $transaction: vi.fn(async (fn: (t: typeof tx) => unknown) => fn(tx)),
         },
     };
 });
-
-const h0 = h;
 
 vi.mock('@/lib/db', () => ({ prisma: h.prisma }));
 vi.mock('next/server', () => ({ after: (fn: () => void) => fn() }));
@@ -76,7 +88,12 @@ vi.mock('@/lib/server/battle-maps/background-cleanup', () => ({
     removeUnreferencedBackgrounds: vi.fn(),
 }));
 vi.mock('@/lib/server/battle-maps/background-upload', () => ({
+    ownedBattleMapBackgroundPath: vi.fn(),
     removeBattleMapBackgroundFiles: vi.fn(),
+}));
+vi.mock('@/lib/supabase/battle-map-storage', () => ({ BATTLE_MAPS_BUCKET: 'battle-maps' }));
+vi.mock('@/lib/supabase/admin', () => ({
+    createAdminClient: () => ({ storage: { from: () => ({ exists: h.exists }) } }),
 }));
 
 import { bakeTerrain, getTerrain, saveTerrain } from '../art-service';
@@ -91,6 +108,8 @@ const scene = (masks: string[] = []) => ({
     masks,
 });
 
+const mask = (name: string) => `https://cdn/terrain/${name}.png`;
+
 const bakeInput = (sceneVersion: number) => ({
     sceneVersion,
     bakedUrl: 'https://cdn/new.webp',
@@ -101,6 +120,8 @@ const bakeInput = (sceneVersion: number) => ({
 beforeEach(() => {
     vi.clearAllMocks();
     h.state.art = null;
+    h.state.otherArt = null;
+    h.state.missing.clear();
     h.state.world = { imageUrl: 'https://cdn/old.webp', width: 1024, height: 768 };
 });
 
@@ -140,17 +161,17 @@ describe('terrain art service', () => {
 
     it('increments the version and removes masks absent from the new scene', async () => {
         await saveTerrain(owner, {
-            scene: scene(['m1', 'm2']),
+            scene: scene([mask('m1'), mask('m2')]),
             expectedSceneVersion: 0,
         });
 
         const record = await saveTerrain(owner, {
-            scene: scene(['m2']),
+            scene: scene([mask('m2')]),
             expectedSceneVersion: 1,
         });
 
         expect(record.sceneVersion).toBe(2);
-        expect(h.removeTerrainMaskFiles).toHaveBeenCalledWith('c1', ['m1']);
+        expect(h.removeTerrainMaskFiles).toHaveBeenCalledWith('c1', [mask('m1')]);
     });
 
     it('bake with the current version updates the world map image', async () => {
@@ -241,6 +262,57 @@ describe('terrain art service', () => {
 
         expect(h.removeTerrainMaskFiles).toHaveBeenCalledWith('c1', ['https://cdn/terrain/stale-anim.png']);
         expect(h.removeWorldMapFiles).toHaveBeenCalledWith('c1', ['https://cdn/new.webp']);
+    });
+
+    describe('mask urls', () => {
+        const save = (masks: string[], expectedSceneVersion: number) =>
+            saveTerrain(owner, { scene: scene(masks), expectedSceneVersion });
+
+        const refused = { status: 422, message: 'errors.terrainMaskUnknown' };
+
+        it('asks storage only about the masks the stored scene does not hold', async () => {
+            await save([mask('m1'), mask('m1')], 0);
+            await save([mask('m1'), mask('m2')], 1);
+
+            expect(h.exists.mock.calls).toEqual([[mask('m1')], [mask('m2')]]);
+        });
+
+        it('refuses a mask that another save already deleted and writes nothing', async () => {
+            await save([mask('m1'), mask('m2')], 0);
+            await save([mask('m3'), mask('m2')], 1);
+
+            h.state.missing.add(mask('m1'));
+            h.tx.terrainArt.update.mockClear();
+
+            await expect(save([mask('m1'), mask('m2')], 2)).rejects.toMatchObject(refused);
+            expect(h.tx.terrainArt.update).not.toHaveBeenCalled();
+        });
+
+        it('refuses a mask another map uses', async () => {
+            h.state.otherArt = { id: 't2' };
+
+            await expect(save([mask('m1')], 0)).rejects.toMatchObject(refused);
+            expect(h.state.art).toBeNull();
+        });
+
+        it('refuses a url outside the mask folder of the campaign', async () => {
+            await expect(save(['https://cdn/map.png'], 0)).rejects.toMatchObject(refused);
+        });
+
+        it('answers 409 before it looks at the masks', async () => {
+            await save([], 0);
+            h.state.missing.add(mask('m1'));
+
+            await expect(save([mask('m1')], 0)).rejects.toMatchObject({ status: 409 });
+            expect(h.exists).not.toHaveBeenCalled();
+        });
+
+        it('never bakes a mask into a file players see', async () => {
+            await save([mask('m1')], 0);
+
+            await expect(bakeTerrain(owner, { ...bakeInput(1), animUrl: mask('m1') })).rejects.toMatchObject(refused);
+            expect(h.tx.worldMap.update).not.toHaveBeenCalled();
+        });
     });
 
     it('bake without a scene row conflicts', async () => {

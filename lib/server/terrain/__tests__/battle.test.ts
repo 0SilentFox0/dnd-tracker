@@ -12,6 +12,7 @@ vi.mock('@/lib/server/battle-maps/background-cleanup', () => ({
     removeUnreferencedBackgrounds: vi.fn(),
 }));
 vi.mock('@/lib/server/battle-maps/background-upload', () => ({
+    ownedBattleMapBackgroundPath: vi.fn(),
     removeBattleMapBackgroundFiles: vi.fn(),
 }));
 
