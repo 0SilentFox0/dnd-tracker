@@ -7,6 +7,7 @@ import {
     countLines,
     fileSizeProblems,
 } from './helpers/file-size';
+import { listSourceFiles } from './helpers/type-escapes';
 
 const exempt: Record<string, number> = JSON.parse(
     fs.readFileSync(
@@ -19,6 +20,12 @@ describe('file-size', () => {
     it('no file passes 500 lines unless exempt, none grows, no entry is stale', () => {
         expect(fileSizeProblems(collectOversize(), exempt)).toEqual([]);
     });
+
+    it.each([
+        'types/battle.ts',
+        'scripts/sim/battle-sweep.ts',
+        'data/example-demo-content.ts',
+    ])('scans %s', (file) => expect(listSourceFiles()).toContain(file));
 
     it('counts lines, ignoring a trailing newline', () => {
         expect(countLines('a\nb\n')).toBe(2);

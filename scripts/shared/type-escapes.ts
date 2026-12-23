@@ -1,4 +1,4 @@
-// pnpm ratchet:type-escapes [--write] [--allow-growth "<reason>"]: ratchets/type-escapes-exempt.json = { "<file>#<kind>": count } of `as never`, `as unknown as`, eslint-disable (only shrinks)
+// pnpm ratchet:type-escapes [--write] [--allow-growth "<reason>"]: ratchets/type-escapes-exempt.json = { "<file>#<kind>": count } of the ESCAPE_KINDS (only shrinks)
 import fs from 'node:fs';
 import path from 'node:path';
 

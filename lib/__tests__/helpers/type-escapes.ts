@@ -3,7 +3,15 @@ import path from 'node:path';
 
 const ROOT = path.resolve(__dirname, '../../..');
 
-export const SCAN_DIRS = ['lib', 'components', 'app', 'systems'] as const;
+export const SCAN_DIRS = [
+    'lib',
+    'components',
+    'app',
+    'systems',
+    'types',
+    'scripts',
+    'data',
+] as const;
 
 const SKIP_DIRS = new Set(['node_modules', '.next', '__tests__']);
 
