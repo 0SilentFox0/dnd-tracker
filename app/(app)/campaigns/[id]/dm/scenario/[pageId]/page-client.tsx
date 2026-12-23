@@ -54,7 +54,10 @@ import { useAppDark } from '@/lib/hooks/theme';
 import { sceneCover } from '@/lib/utils/scenario/cover';
 import { sceneOrderOf } from '@/lib/utils/scenario/numbering';
 import { playedLookup } from '@/lib/utils/scenario/reveal';
-import { scrollToSection } from '@/lib/utils/scenario/section-scroll';
+import {
+    currentSectionId,
+    scrollToSection,
+} from '@/lib/utils/scenario/section-scroll';
 import type { ScenarioPage } from '@/types/scenario';
 
 const ScenarioAiPanel = dynamic(
@@ -195,7 +198,10 @@ function ScenarioPageBody({
 
     const goSection = (delta: number) => {
         const id =
-            sectionIds[Math.max(sectionIds.indexOf(activeSection ?? ''), 0) + delta];
+            sectionIds[
+                Math.max(sectionIds.indexOf(currentSectionId(sectionIds) ?? ''), 0) +
+                    delta
+            ];
 
         if (!id) return;
 
@@ -217,7 +223,9 @@ function ScenarioPageBody({
                 ? () => setContextOpen((o) => !o)
                 : undefined,
         focus: () => setFocus((f) => !f),
-        edit: edit.base ? undefined : () => edit.start(page),
+        edit: edit.base
+            ? () => void edit.flush().then((ok) => ok && edit.stop())
+            : () => edit.start(page),
         help: () => setKeysOpen(true),
     });
 

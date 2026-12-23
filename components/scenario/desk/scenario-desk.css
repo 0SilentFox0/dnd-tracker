@@ -264,3 +264,32 @@ a.sd-scene:hover { border-color: var(--sd-line); background: var(--sd-gold-tint)
 /* section nav: head variant on tablets, bar variant on phones */
 .sd-secnav--bar { display: none; position: static; margin: 0; }
 @media (max-width: 640px) { .sd-secnav--head { display: none !important; } .sd-secnav--bar { display: inline-flex; } }
+
+/* ---------- fix round 2 ---------- */
+/* sheets sit between the app bottom nav (z-40) and the app header / dropdown portals (z-50) */
+.scenario-book [data-slot="side-sheet"] { z-index: 45; top: var(--app-header-h, 0px); }
+@media (max-width: 767.98px) { .scenario-book [data-slot="side-sheet"] { bottom: var(--rail-bottom-h, 0px); } }
+
+/* shared ds-panel (sound widget) reads --palette-*, so re-point those inside the themed dock and sheets */
+.scenario-book .sb-show-dock[data-placement="rail"], .scenario-book [data-slot="side-sheet"] {
+  --palette-panel: var(--sd-panel); --palette-panel-2: color-mix(in srgb, var(--sd-panel) 90%, var(--sd-ink)); --palette-inset: var(--sd-inset); --palette-page: var(--sd-bg);
+  --hud-sh: none; --hud-sh-btn: none;
+}
+.scenario-book .sb-show-dock[data-placement="rail"] .ds-panel, .scenario-book [data-slot="side-sheet"] .ds-panel { border: 1px solid var(--sd-line); color: var(--sd-text); }
+
+/* light book: silhouettes follow the book theme, not the dark app wallpaper */
+.scenario-book { --sd-silhouette: #b9a988; --sd-sil-op: .45; }
+.scenario-book[data-theme="dark"], html.dark .scenario-book:not([data-theme]) { --sd-silhouette: #16110d; --sd-sil-op: .85; }
+.sd-center.sd-panel { overflow: clip; border-radius: 14px; background: var(--sd-fade); }
+@container desk (max-width: 580px) { .sd-center.sd-panel { border-radius: 0; } }
+
+/* grid/flex children must be able to shrink below their content */
+.sd-grid > * { min-width: 0; }
+@container desk (max-width: 800px) { .sd-center { contain: inline-size; width: 100%; } }
+.sd-center .sb-toolbar-wrap { min-width: 0; max-width: 100%; }
+.scenario-book .row > *, .scenario-book .notes, .scenario-book .sb-sec-edit > *, .scenario-book .sb-sec-edit { min-width: 0; }
+.scenario-book .sb-sec-edit { max-width: 100%; }
+.sd-center .legend { flex-wrap: wrap; max-width: 100%; }
+@container desk (max-width: 1040px) {
+  .scenario-book.is-editing .row { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}

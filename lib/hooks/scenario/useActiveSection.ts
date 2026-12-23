@@ -2,28 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-export function pickActiveSection(
-    tops: { id: string; top: number }[],
-    line: number
-): string | null {
-    if (!tops.length) return null;
-
-    let active = tops[0].id;
-
-    for (const t of tops) if (t.top <= line) active = t.id;
-
-    return active;
-}
-
-const stickyLine = () => {
-    const style = getComputedStyle(
-        document.querySelector('.scenario-book') ?? document.documentElement
-    );
-
-    const px = (name: string) => parseFloat(style.getPropertyValue(name)) || 0;
-
-    return px('--app-header-h') + px('--sb-bar-h') + px('--sb-toolbar-h') + 24;
-};
+import { currentSectionId } from '@/lib/utils/scenario/section-scroll';
 
 export function useActiveSection(ids: string[]): string | null {
     const [active, setActive] = useState<string | null>(null);
@@ -38,13 +17,7 @@ export function useActiveSection(ids: string[]): string | null {
         const update = () => {
             frame = 0;
 
-            const tops = list.flatMap((id) => {
-                const el = document.getElementById(`sec-${id}`);
-
-                return el ? [{ id, top: el.getBoundingClientRect().top }] : [];
-            });
-
-            setActive(pickActiveSection(tops, stickyLine()));
+            setActive(currentSectionId(list));
         };
 
         const onScroll = () => {

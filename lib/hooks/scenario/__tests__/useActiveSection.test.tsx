@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest';
 
-import { pickActiveSection } from '@/lib/hooks/scenario/useActiveSection';
+import { pickActiveSection } from '@/lib/utils/scenario/active-section';
 
 describe('pickActiveSection', () => {
     it('останній розділ, що пройшов лінію під шапкою', () => {

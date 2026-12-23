@@ -92,7 +92,7 @@ export function ScenarioDesk({
                     onOpenChange={onContextOpenChange}
                     title={t('panel.title')}
                     closeLabel={t('sheet.close')}
-                    className="w-[min(360px,100vw)]"
+                    className="right-0 w-[min(360px,100vw)]"
                 >
                     <div className="sd-sheet-body">{zones.context}</div>
                 </SideSheet>

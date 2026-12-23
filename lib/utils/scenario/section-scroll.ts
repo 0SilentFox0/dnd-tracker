@@ -1,9 +1,29 @@
+import { pickActiveSection } from '@/lib/utils/scenario/active-section';
+
+const SLACK = 48;
+
+const sectionEl = (id: string) => document.getElementById(`sec-${id}`);
+
+// scrollIntoView parks a section at its scroll-margin-top, so the activation line is measured from the same value
+const activationLine = (el: HTMLElement) =>
+    (parseFloat(getComputedStyle(el).scrollMarginTop) || 0) + SLACK;
+
+export function currentSectionId(ids: string[]): string | null {
+    const tops = ids.flatMap((id) => {
+        const el = sectionEl(id);
+
+        return el ? [{ id, top: el.getBoundingClientRect().top, el }] : [];
+    });
+
+    if (!tops.length) return null;
+
+    return pickActiveSection(tops, activationLine(tops[0].el));
+}
+
 export const scrollToSection = (id: string) =>
     requestAnimationFrame(() =>
         requestAnimationFrame(() => {
-            document
-                .getElementById(`sec-${id}`)
-                ?.scrollIntoView?.({ block: 'start' });
+            sectionEl(id)?.scrollIntoView?.({ block: 'start' });
             history.replaceState(null, '', `#sec-${id}`);
         })
     );
