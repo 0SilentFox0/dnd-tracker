@@ -183,22 +183,64 @@
     "sections": {
       "s0": {
         "heading": "Manuscript",
-        "b0": "The scenario is pages with sections: scenes, DM notes, hero biographies. The table of contents is on the left; played scenes collapse."
+        "b0": "The scenario is pages with sections: scenes, DM notes, hero biographies. A scene page has three zones: the scenes and the current scene's sections on the left, the banner and text in the middle, the play panel on the right. Notes and biographies have no play panel.",
+        "b1": {
+          "i0": "DM notes sit next to the text, or under it when space is tight. On a narrow screen the \"DM notes\" button by the paragraph collapses them.",
+          "i1": "The \"Aa\" button on the banner: text size, showing DM notes and theme. Next to it, \"Full screen\" hides the side zones.",
+          "i2": "Played sections collapse; to open them all use \"⋯\" → \"Expand played\".",
+          "i3": "On a narrow screen the scenes and the panel become drawers: use the buttons in the top bar.",
+          "i4": "\"⋯\" → \"Scene entities\" lists everything mentioned on the page with @.",
+          "i5": "Printing (Ctrl/Cmd+P): one column with all sections and DM notes, without the banner, side zones and buttons. To print without notes, hide them with \"Aa\" first."
+        }
       },
       "s1": {
         "heading": "Links to slides and battles",
-        "b0": "A scenario row can be linked to a show slide or a battle. The link sits above the row text: the slide is shown with a button or a double click, and the battle opens from the same place."
+        "b0": "A scenario row can be linked to a show slide, a battle or a place on the map: in the editor, use the buttons under the row's notes. While reading, the link sits above the text: the slide is shown with a button or a double click, and the battle starts and opens from the same place."
       },
       "s2": {
-        "heading": "Show and curtain",
-        "b0": "\"Scene show\" is a set of slides with music. You switch slides and players see them in sync.",
+        "heading": "Show and play panel",
+        "b0": "\"Scene show\" is a set of slides with music. You switch slides and players see them in sync. You can run the show right from the scene page: the panel on the right shows whether a session is live, has the quick actions \"Next\" (next section), battle and dice, and three tabs below.",
         "b1": {
-          "i0": "←/→ for the previous/next slide.",
-          "i1": "B for the curtain: players see the chosen curtain slide, and position and music are not reset.",
-          "i2": "N (in the scenario) for the next row, M to pause or resume the music for everyone. The same actions are in the panel to the right of the scene."
+          "i0": "\"Media\": what players see now, slide switching, the curtain, deck thumbnails, \"Sound for players\" (pauses the music for everyone), the player and sounds.",
+          "i1": "\"Battle\": battles linked to the scene's rows — start, call the players or open.",
+          "i2": "\"Location\": places linked in the scene and showing the map to players."
         }
       },
       "s3": {
+        "heading": "Scene page hotkeys",
+        "b0": "Keys do nothing while you are typing. Press \"?\" for the list.",
+        "b1": {
+          "i0": "J / K for the next and previous section (while reading).",
+          "i1": "] / [ for the next and previous scene (while reading).",
+          "i2": "T for the scenes panel on a narrow screen; H to hide or show the side panel; F for full screen.",
+          "i3": "E to edit or leave the editor.",
+          "i4": "N for the next slide in the text; ←/→ for the previous and next slide of the deck.",
+          "i5": "B for the curtain: players see the chosen curtain slide, and position and music are not reset.",
+          "i6": "M to pause or resume the music for everyone."
+        }
+      },
+      "s4": {
+        "heading": "Editing",
+        "b0": "Turn the editor on with the pencil button or the E key. Changes save by themselves; leave with \"Done\".",
+        "b1": {
+          "i0": "On the left, the sections: drag them with a mouse or finger, or move them with Alt+↑/↓; \"Section\" adds one.",
+          "i1": "On the right, the inspector of the current section: icon, music, slides, place on the map; in biographies, when to reveal it to the player.",
+          "i2": "The \"Page properties\" block in the inspector: name, subtitle, arc, status, legend and deletion. Here changes apply with the \"Save\" button.",
+          "i3": "\"Change banner\" on the banner uses a slide from your decks as the cover; the button next to it restores the default banner.",
+          "i4": "\"⋯\" → \"Versions\" for earlier states of the page. After a restore the current state is kept as a separate version."
+        }
+      },
+      "s5": {
+        "heading": "Editor hotkeys",
+        "b0": "The same actions are on the toolbar above the text: hover an icon to see its name.",
+        "b1": {
+          "i0": "Ctrl/Cmd+Shift+X for a secret the player does not see.",
+          "i1": "Ctrl/Cmd+Alt+R for a \"Read aloud\" block.",
+          "i2": "Ctrl/Cmd+Alt+Q for a line of speech (on macOS Ctrl+Option+Q).",
+          "i3": "Ctrl/Cmd+S to save now."
+        }
+      },
+      "s6": {
         "heading": "Scenario graph",
         "b0": "The graph draws scenario pages and everything mentioned in them with @: units, artifacts, spells, heroes. A line between nodes means a mention.",
         "b1": {
@@ -207,9 +249,9 @@
           "i2": "Secret links are marked separately."
         }
       },
-      "s4": {
+      "s7": {
         "heading": "Scene summaries",
-        "b0": "A scene summary is an overview, key events and a hidden layer (DM-only secrets). It is on the scene page (a collapsed block) and in the graph node panel.",
+        "b0": "A scene summary is an overview, key events and a hidden layer (DM-only secrets). On the scene page open \"⋯\" → \"Scene summary\"; it is also in the graph node panel.",
         "b1": {
           "i0": "\"Generate\" calls the AI with your key; a summary is generated once per page version, and \"Refresh\" on an up-to-date summary regenerates it and uses tokens.",
           "i1": "After the page is edited the summary is marked \"Outdated\": press \"Refresh\".",

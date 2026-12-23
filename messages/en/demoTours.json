@@ -90,11 +90,11 @@
       },
       "bar": {
         "title": "Page bar",
-        "description": "Scene title, a button to hide DM notes and a menu: theme, collapse played sections, back to the list."
+        "description": "Breadcrumbs and buttons: edit, show screen, map. The \"⋯\" menu has the summary, scene entities, versions and played sections."
       },
       "scenes": {
         "title": "Scenes",
-        "description": "The campaign's scenes by chapter. The current one is highlighted, click opens a scene."
+        "description": "The campaign's scenes in order. The current one is highlighted, with its sections under it. Click opens a scene."
       },
       "section": {
         "title": "Section",
@@ -106,7 +106,7 @@
       },
       "notes": {
         "title": "DM notes",
-        "description": "Margin notes are visible only to the DM. Hide them with the button in the page bar."
+        "description": "The notes next to the text are visible to the DM only. You can hide them in the \"Aa\" reading settings on the banner."
       },
       "dock": {
         "title": "Scene panel",

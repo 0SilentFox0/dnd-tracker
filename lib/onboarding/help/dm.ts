@@ -77,9 +77,12 @@ export const DM_ARTICLES: HelpArticleDef[] = [
         slug: 'dm-scenario-show',
         audience: 'dm',
         sections: [
-            { blocks: [{ kind: 'p' }] },
+            { blocks: [{ kind: 'p' }, { kind: 'list', count: 6 }] },
             { blocks: [{ kind: 'p' }] },
             { blocks: [{ kind: 'p' }, { kind: 'list', count: 3 }] },
+            { blocks: [{ kind: 'p' }, { kind: 'list', count: 7 }] },
+            { blocks: [{ kind: 'p' }, { kind: 'list', count: 5 }] },
+            { blocks: [{ kind: 'p' }, { kind: 'list', count: 4 }] },
             { blocks: [{ kind: 'p' }, { kind: 'list', count: 3 }] },
             { blocks: [{ kind: 'p' }, { kind: 'list', count: 3 }] },
         ],

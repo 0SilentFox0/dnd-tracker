@@ -92,7 +92,7 @@ export const DEMO_TOURS: readonly DemoTourDefinition[] = [
         step('scenario', 'search', { route: '/dm/scenario' }),
         step('scenario', 'list'),
         step('scenario', 'bar', { routeFromTarget: 'scenario.open' }),
-        step('scenario', 'scenes', { placement: 'right' }),
+        step('scenario', 'scenes', { placement: 'right', optional: true }),
         step('scenario', 'section'),
         step('scenario', 'bindings'),
         step('scenario', 'notes', { placement: 'left' }),

@@ -1,4 +1,8 @@
 {
+  "2026-12-23-scenario-desk": {
+    "title": "A new scene page",
+    "body": "A scene now has three zones: sections on the left, text in the middle, and the show, music and battle on the right, beside the text. The editor has a section inspector and drag and drop for sections. A scene can have its own banner, and the page can be printed."
+  },
   "2026-12-20-nested-region-map": {
     "title": "A nested map can be a region",
     "body": "A map attached to a marker is no longer only a settlement: pick Region or Settlement above Paint and Generate. A region is painted and generated like the world map, and you can place a city marker on it with a settlement one level deeper."
