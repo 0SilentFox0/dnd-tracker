@@ -19,10 +19,8 @@ interface TileQuestionProps {
     tiles: Tile[];
     value: string | null;
     onPick(id: string): void;
-    moreLabel?: string;
+    labels: { group?: string; empty: string; more?: string };
     onMore?: () => void;
-    emptyLabel: string;
-    label?: string;
     pageSize?: number;
 }
 
@@ -39,10 +37,8 @@ export function TileQuestion({
     tiles,
     value,
     onPick,
-    moreLabel,
+    labels,
     onMore,
-    emptyLabel,
-    label,
     pageSize = DEFAULT_PAGE_SIZE,
 }: TileQuestionProps) {
     const refs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -58,7 +54,7 @@ export function TileQuestion({
         pendingFocus.current = null;
     }, [page]);
 
-    if (tiles.length === 0) return <p className="quiz-empty">{emptyLabel}</p>;
+    if (tiles.length === 0) return <p className="quiz-empty">{labels.empty}</p>;
 
     const paged = tiles.length > pageSize;
 
@@ -105,7 +101,7 @@ export function TileQuestion({
     };
 
     return (
-        <div role="radiogroup" aria-label={label} className="quiz-tiles">
+        <div role="radiogroup" aria-label={labels.group} className="quiz-tiles">
             {visible.map((tile, i) => {
                 const checked = tile.id === value;
 
@@ -137,7 +133,10 @@ export function TileQuestion({
                                 />
                                 {checked && (
                                     <span className="quiz-tile-check">
-                                        <Check className="size-3.5" aria-hidden />
+                                        <Check
+                                            className="size-3.5"
+                                            aria-hidden
+                                        />
                                     </span>
                                 )}
                             </span>
@@ -162,7 +161,7 @@ export function TileQuestion({
                     }
                 >
                     <Plus className="size-6" aria-hidden />
-                    <span className="quiz-tile-label">{moreLabel}</span>
+                    <span className="quiz-tile-label">{labels.more}</span>
                 </HudButton>
             )}
         </div>

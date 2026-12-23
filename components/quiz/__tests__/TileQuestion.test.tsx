@@ -18,7 +18,7 @@ describe('TileQuestion', () => {
                 tiles={tiles}
                 value="b"
                 onPick={vi.fn()}
-                emptyLabel="none"
+                labels={{ empty: 'none' }}
             />
         );
         expect(screen.getByRole('radio', { name: /Elf/ })).toHaveAttribute(
@@ -39,7 +39,7 @@ describe('TileQuestion', () => {
                 tiles={tiles}
                 value={null}
                 onPick={onPick}
-                emptyLabel="none"
+                labels={{ empty: 'none' }}
             />
         );
         fireEvent.click(screen.getByRole('radio', { name: /Human/ }));
@@ -57,7 +57,7 @@ describe('TileQuestion', () => {
                 tiles={tiles}
                 value="a"
                 onPick={onPick}
-                emptyLabel="none"
+                labels={{ empty: 'none' }}
             />
         );
         fireEvent.keyDown(screen.getByRole('radio', { name: /Human/ }), {
@@ -72,7 +72,7 @@ describe('TileQuestion', () => {
                 tiles={[]}
                 value={null}
                 onPick={vi.fn()}
-                emptyLabel="Nothing here"
+                labels={{ empty: 'Nothing here' }}
             />
         );
         expect(screen.getByText('Nothing here')).toBeInTheDocument();
@@ -87,8 +87,7 @@ describe('TileQuestion', () => {
                 tiles={tiles}
                 value={null}
                 onPick={vi.fn()}
-                emptyLabel="none"
-                moreLabel="More"
+                labels={{ empty: 'none', more: 'More' }}
                 onMore={onMore}
             />
         );

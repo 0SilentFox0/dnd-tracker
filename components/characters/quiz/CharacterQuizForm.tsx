@@ -195,7 +195,8 @@ export function CharacterQuizForm({
                 lineage: system.lineage,
                 classes: hasClasses,
                 archetype:
-                    statColumnsOf(system).has('archetype') && !classMode.enabled,
+                    statColumnsOf(system).has('archetype') &&
+                    !classMode.enabled,
                 alignments: !!system.identity.alignments,
                 combat: !!Ui,
                 skills: showSkills,
@@ -329,9 +330,11 @@ export function CharacterQuizForm({
                         basicInfo.set('race', name);
                         basicInfo.set('subrace', '');
                     }}
-                    label={t('q.race.title')}
-                    emptyLabel={t('missing.race')}
-                    moreLabel={t('more')}
+                    labels={{
+                        group: t('q.race.title'),
+                        empty: t('missing.race'),
+                        more: t('more'),
+                    }}
                 />
                 {subraceOptions(race).length > 0 && (
                     <SubraceField
@@ -356,9 +359,11 @@ export function CharacterQuizForm({
                             { classId, level: basicInfo.data.level || 1 },
                         ])
                     }
-                    label={t('q.class.title')}
-                    emptyLabel={t('missing.class')}
-                    moreLabel={t('more')}
+                    labels={{
+                        group: t('q.class.title'),
+                        empty: t('missing.class'),
+                        more: t('more'),
+                    }}
                 />
             ) : (
                 <Input
@@ -447,7 +452,10 @@ export function CharacterQuizForm({
                     revealed={revealed}
                     slots={{
                         header: (
-                            <QuizHeader title={t('title')} subtitle={t('subtitle')}>
+                            <QuizHeader
+                                title={t('title')}
+                                subtitle={t('subtitle')}
+                            >
                                 <QuizModeToggle quiz={quiz} />
                             </QuizHeader>
                         ),
@@ -459,7 +467,10 @@ export function CharacterQuizForm({
                                     hasClasses && preview.className,
                                     !hasClasses && archetypeLabel,
                                     classMode.enabled && preview.background,
-                                ].filter((f): f is string => f !== false && f !== undefined)}
+                                ].filter(
+                                    (f): f is string =>
+                                        f !== false && f !== undefined
+                                )}
                                 portrait={basicInfo.data.avatar || undefined}
                                 placeholders={{
                                     name: t('q.name.title'),
