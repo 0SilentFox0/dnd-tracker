@@ -5,6 +5,7 @@ import { safeSettings } from './shared';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import { ContentError } from '@/lib/server/content/errors';
+import { BUNDLE_TABLES, delegateOf } from '@/lib/server/templates/bundle';
 import {
     prepareCampaignSource,
     type PreparedCampaignSource,
@@ -28,12 +29,6 @@ const DELETE_DEPENDENCIES = {
     tracks: { select: { id: true }, orderBy: { id: 'asc' } },
     slideDecks: { select: { id: true }, orderBy: { id: 'asc' } },
     units: { select: { id: true }, orderBy: { id: 'asc' } },
-    ...Object.fromEntries(
-        MODULE_CONTENT_TABLES.map((table) => [
-            table.key,
-            { select: { id: true }, orderBy: { id: 'asc' } },
-        ])
-    ),
     aiThreads: { select: { id: true }, orderBy: { id: 'asc' } },
     aiProposals: { select: { id: true }, orderBy: { id: 'asc' } },
     apiTokens: { select: { id: true }, orderBy: { id: 'asc' } },
@@ -43,6 +38,24 @@ const DELETE_DEPENDENCIES = {
     inventoryLog: { select: { id: true }, orderBy: { id: 'asc' } },
     characterLog: { select: { id: true }, orderBy: { id: 'asc' } },
 } as const;
+
+/** Separate queries: not every module table declares a relation to Campaign. */
+async function moduleDependencies(campaignId: string) {
+    const rows: Record<string, unknown> = {};
+
+    for (const { key } of MODULE_CONTENT_TABLES) {
+        const table = BUNDLE_TABLES.find((t) => t.key === key);
+
+        if (table)
+            rows[key] = await delegateOf(prisma, table).findMany({
+                where: { campaignId },
+                select: { id: true },
+                orderBy: { id: 'asc' },
+            });
+    }
+
+    return rows;
+}
 
 type PreparedSource = PreparedCampaignSource;
 
@@ -123,12 +136,15 @@ export async function loadCampaignState(
         sourceHash,
         dependencies:
             operation === 'delete'
-                ? Object.fromEntries(
-                      Object.keys(DELETE_DEPENDENCIES).map((key) => [
-                          key,
-                          asRecord(row)[key] ?? [],
-                      ])
-                  )
+                ? {
+                      ...Object.fromEntries(
+                          Object.keys(DELETE_DEPENDENCIES).map((key) => [
+                              key,
+                              asRecord(row)[key] ?? [],
+                          ])
+                      ),
+                      ...(await moduleDependencies(actor.campaignId)),
+                  }
                 : null,
     };
 

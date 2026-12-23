@@ -19,6 +19,16 @@ const h = vi.hoisted(() => ({
         findMany: vi.fn(async () => []),
         deleteMany: vi.fn(),
     },
+    ...Object.fromEntries(
+        [
+            'background',
+            'artifactSet',
+            'career',
+            'mainSkill',
+            'skill',
+            'skillTree',
+        ].map((delegate) => [delegate, { findMany: vi.fn(async () => []) }])
+    ),
     apiToken: { update: vi.fn(), create: vi.fn() },
     aiThread: { update: vi.fn() },
     $queryRaw: vi.fn(async () => [{ id: 'c' }]),

@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CAMPAIGN_ACTIONS } from '@/lib/server/assistant/actions/campaign';
@@ -27,6 +28,16 @@ const h = vi.hoisted(() => ({
         findMany: vi.fn(async () => []),
         deleteMany: vi.fn(),
     },
+    ...Object.fromEntries(
+        [
+            'background',
+            'artifactSet',
+            'career',
+            'mainSkill',
+            'skill',
+        ].map((delegate) => [delegate, { findMany: vi.fn(async () => []) }])
+    ),
+    skillTree: { findMany: vi.fn(async (): Promise<unknown[]> => []) },
     apiToken: { update: vi.fn(), create: vi.fn() },
     aiThread: { update: vi.fn() },
     $queryRaw: vi.fn<
@@ -185,6 +196,25 @@ describe('campaign action guards', () => {
         expect(
             h.campaignContentHide.deleteMany.mock.invocationCallOrder[0]
         ).toBeLessThan(h.campaign.delete.mock.invocationCallOrder[0]);
+    });
+    it('delete selects only fields the Campaign model has', async () => {
+        await campaignState(actor, 'delete', {});
+
+        const { select } = h.campaign.findUnique.mock.lastCall?.[0] ?? {};
+
+        const fields = Prisma.dmmf.datamodel.models
+            .find((m) => m.name === 'Campaign')
+            ?.fields.map((f) => f.name);
+
+        expect(Object.keys(select)).toContain('spells');
+        expect(fields).toEqual(expect.arrayContaining(Object.keys(select)));
+    });
+    it('a new row in a module table makes a prepared delete stale', async () => {
+        const before = await campaignState(actor, 'delete', {});
+
+        h.skillTree.findMany.mockResolvedValueOnce([{ id: 'tree' }]);
+
+        expect(await campaignState(actor, 'delete', {})).not.toEqual(before);
     });
     it.each(['prepare', 'execute'])(
         'a co-DM cannot delete the campaign: %s',
