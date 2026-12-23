@@ -1,0 +1,184 @@
+// Edition, errors and guards
+export { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+export type { EditionProfile } from '@/systems/wfrp/rules/edition/profiles';
+export { editionOf } from '@/systems/wfrp/rules/edition/read';
+export { isInt, isStr } from '@/systems/wfrp/rules/guards';
+
+// Slots and the participant state
+export {
+    ACTION_SLOT,
+    PARTICIPANT_STATE,
+    SHEET_SLOT,
+} from '@/systems/wfrp/rules/slots';
+export { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
+
+// Characteristics and skills
+export {
+    bonus,
+    moveOf,
+    skillTarget,
+    value,
+} from '@/systems/wfrp/rules/characteristics/derive';
+export { keepForeign } from '@/systems/wfrp/rules/characteristics/foreign';
+export {
+    type CareerState,
+    CHARACTERISTIC_KEYS,
+    type CharacteristicKey,
+    type Characteristics,
+    DEFAULT_CHARACTERISTICS,
+    type LedgerEntry,
+    readCharacteristics,
+    SKILL_ADVANCE_KEY_RE,
+    SPEC_RE,
+} from '@/systems/wfrp/rules/characteristics/keys';
+export type { SheetWfrpBlock } from '@/systems/wfrp/rules/characteristics/sheet-block';
+export {
+    parseSkillAdvanceKey,
+    SKILL_CATALOG,
+    skillAdvanceKey,
+    skillDef,
+} from '@/systems/wfrp/rules/skills/catalog';
+
+// Careers and downtime, open while the first modules leave the base
+export { WFRP_ADVANCEMENT } from '@/systems/wfrp/rules/advancement';
+export { type Ailment,AILMENTS_MAX } from '@/systems/wfrp/rules/downtime/types';
+export type { WfrpPending } from '@/systems/wfrp/rules/magic/spell-state';
+
+// Percentile tests and tables
+export { resolveModeSources } from '@/systems/wfrp/rules/percentile/advantage';
+export {
+    DIFFICULTY_KEYS,
+    DIFFICULTY_SL,
+    type DifficultyKey,
+} from '@/systems/wfrp/rules/percentile/difficulty';
+export {
+    applyFortune,
+    forcedOf,
+    FORTUNE_INPUT,
+    type FortuneInput,
+    spentFor,
+} from '@/systems/wfrp/rules/percentile/fortune';
+export {
+    freeRerollOf,
+    withoutFreeReroll,
+} from '@/systems/wfrp/rules/percentile/free-reroll';
+export {
+    type PercentileOutcome,
+    type PercentileTestResult,
+    resolvePercentileTest,
+    type SlModel,
+    type TestMode,
+} from '@/systems/wfrp/rules/percentile/resolve';
+export {
+    COOL_REF,
+    difficultyStepSl,
+    FEAR_REF,
+    testKeyMatches,
+    wfrpTestBonus,
+    type WfrpTestRef,
+} from '@/systems/wfrp/rules/percentile/test-bonus';
+export {
+    situationMatches,
+    WFRP_TEST_GROUPS,
+} from '@/systems/wfrp/rules/percentile/test-groups';
+export { unitsSlOf } from '@/systems/wfrp/rules/percentile/units-sl';
+export { rollSlot, rowText } from '@/systems/wfrp/rules/tables/resolve';
+export { rollTable } from '@/systems/wfrp/rules/tables/roll-table';
+
+// Conditions
+export {
+    WFRP_CONDITION_KEYS,
+    type WfrpConditionKey,
+} from '@/systems/wfrp/constants/conditions';
+export {
+    applyWfrpCondition,
+    applyWfrpConditionTo,
+    reduceWfrpCondition,
+} from '@/systems/wfrp/rules/conditions/apply';
+export { isWfrpConditionKey } from '@/systems/wfrp/rules/conditions/catalog';
+export { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
+export {
+    selfModes,
+    selfSlMod,
+    selfTestMod,
+} from '@/systems/wfrp/rules/conditions/test-mod';
+export {
+    conditionLocked,
+    withConditionRule,
+} from '@/systems/wfrp/rules/magic/condition-rules';
+export {
+    applyDisarmMarker,
+    DISARM_CONDITION,
+} from '@/systems/wfrp/rules/magic/disarm-marker';
+export { wfrpResistTest } from '@/systems/wfrp/rules/magic/resist-test';
+
+// Creature traits and talents
+export type {
+    PassionKind,
+    PsychologyKind,
+} from '@/systems/wfrp/rules/trait-kinds';
+export { PSYCHOLOGY_PASS_SL } from '@/systems/wfrp/rules/traits/constants';
+export {
+    hasCreatureTrait,
+    isSwarm,
+    isUndead,
+    targetHasTag,
+} from '@/systems/wfrp/rules/traits/creature';
+export { grantedApAt } from '@/systems/wfrp/rules/traits/granted-armour';
+export {
+    coolTarget,
+    fearTestBase,
+    isSuccess,
+    selfTest,
+    willTarget,
+} from '@/systems/wfrp/rules/traits/psych-test';
+export {
+    type CanonSize,
+    frightensUndead,
+    psychologyOf,
+    traitEffects,
+} from '@/systems/wfrp/rules/traits/read';
+export { withFireWounds } from '@/systems/wfrp/rules/traits/regeneration';
+export {
+    canonSizeOfParticipant,
+    wardRoll,
+} from '@/systems/wfrp/rules/traits/size';
+export {
+    hasTalent,
+    hasTalentIn,
+    talentCount,
+} from '@/systems/wfrp/rules/traits/talents';
+
+// Combat
+export { LOCATIONS } from '@/systems/wfrp/rules/combat/constants';
+export { applyWfrpCrit } from '@/systems/wfrp/rules/combat/crit-effect';
+export { rollCrit } from '@/systems/wfrp/rules/combat/crit-table';
+export { healCritWounds } from '@/systems/wfrp/rules/combat/critical';
+export { computeWfrpDamage } from '@/systems/wfrp/rules/combat/damage';
+export {
+    DEFENSIVE_SL,
+    defensiveSkillOf,
+} from '@/systems/wfrp/rules/combat/defensive';
+export { loseWounds } from '@/systems/wfrp/rules/combat/direct-damage';
+export { fateLeftOf, fateSpendsOn } from '@/systems/wfrp/rules/combat/fate';
+export {
+    asLocation,
+    hitLocation,
+    sideOf,
+} from '@/systems/wfrp/rules/combat/location';
+export { martyrRedirect } from '@/systems/wfrp/rules/combat/martyr';
+export { loseMomentum } from '@/systems/wfrp/rules/combat/momentum';
+export {
+    apAt,
+    armourPenaltyFor,
+    nonMetalApAt,
+    participantChars,
+    participantStats,
+    withArmourWear,
+} from '@/systems/wfrp/rules/combat/participant';
+export { warWizardWaiver } from '@/systems/wfrp/rules/combat/war-wizard';
+export {
+    isInvisible,
+    wfrpTargetable,
+    withoutInvisibility,
+} from '@/systems/wfrp/rules/magic/targetable';
