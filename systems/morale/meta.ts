@@ -8,6 +8,9 @@ export const MORALE_META = {
     characteristicsColumns: [
         { column: 'morale', path: ['ext', 'morale', 'value'] },
     ],
+    participantColumns: [
+        { column: 'morale', sqlType: 'int', path: ['ext', 'morale', 'value'] },
+    ],
     i18n: {
         packs: { battle: ['battleMorale'], characterSheet: ['rulesMorale'] },
         rules: ['rulesMorale'],

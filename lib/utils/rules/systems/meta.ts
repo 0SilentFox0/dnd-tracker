@@ -222,6 +222,12 @@ export interface SystemMeta {
         | string
         | { column: string; path: readonly string[] }
     )[];
+    /** `battle_participants` columns that mirror a value of the participant slot; `path` starts inside `slot.data` */
+    participantColumns?: readonly {
+        column: string;
+        sqlType: 'int';
+        path: readonly string[];
+    }[];
 }
 
 export const SYSTEM_META = [
