@@ -311,7 +311,6 @@ async function patchBattleRecord(
     ) =>
         db.battleScene.update({
             where: { id: row.id, version: row.version },
-            select: { id: true },
             data: {
                 ...rest,
                 ...(rest.participants && {

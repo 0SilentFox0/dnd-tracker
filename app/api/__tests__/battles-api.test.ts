@@ -313,6 +313,7 @@ describe('POST /api/campaigns/[id]/battles — map background', () => {
                     background: 'https://s/battle-maps/c1/x.webp',
                 }),
             }),
+            omit: { settlement: true },
         });
     });
 
