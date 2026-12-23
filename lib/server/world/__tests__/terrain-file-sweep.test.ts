@@ -57,6 +57,6 @@ describe('sweepOrphanTerrainFiles', () => {
         ]);
         m.art.mockResolvedValue([]);
 
-        expect(await sweepAllOrphanTerrainFiles()).toEqual({ terrainFilesDeleted: 1 });
+        expect(await sweepAllOrphanTerrainFiles()).toEqual({ deleted: 1, failed: 1 });
     });
 });

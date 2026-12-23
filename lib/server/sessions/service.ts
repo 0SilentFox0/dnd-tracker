@@ -152,7 +152,9 @@ export async function getActiveSession(
 }
 
 // uses after() through endGameSession: call only from a request scope
-export async function endIdleSessions(now: Date = new Date()): Promise<number> {
+export async function endIdleSessions(
+    now: Date = new Date()
+): Promise<{ ended: number; failed: number }> {
     const stale = await prisma.worldSession.findMany({
         where: {
             endedAt: null,
@@ -166,17 +168,19 @@ export async function endIdleSessions(now: Date = new Date()): Promise<number> {
         take: IDLE_BATCH,
     });
 
-    let ended = 0;
+    const total = { ended: 0, failed: 0 };
 
     for (const session of stale) {
         try {
-            if ((await endIfIdle(session.campaignId, session, now)).ended) ended++;
+            if ((await endIfIdle(session.campaignId, session, now)).ended)
+                total.ended += 1;
         } catch (err) {
+            total.failed += 1;
             logger.warn('[sessions] idle end failed', { sessionId: session.id }, err);
         }
     }
 
-    return ended;
+    return total;
 }
 
 export async function getSessionDetail(

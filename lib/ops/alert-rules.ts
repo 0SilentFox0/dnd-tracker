@@ -176,6 +176,17 @@ export const ALERT_RULES: AlertRule[] = [
         cooldownMinutes: COOLDOWN,
         severityNote: 'Rate limiter running in degraded mode',
     },
+    {
+        id: 'cron.step_failed',
+        metric: 'cron.step_failed',
+        window: '24h',
+        agg: 'sum',
+        warn: 1,
+        forMinutes: 0,
+        cooldownMinutes: 1440,
+        severityNote:
+            'Nightly cleanup steps that failed or were skipped; see the [cron] log lines',
+    },
     ...providerRules,
     {
         id: 'collector.silent',

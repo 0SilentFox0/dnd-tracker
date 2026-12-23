@@ -49,15 +49,39 @@ describe('sweepOrphanFeedbackImages', () => {
         const result = await sweepOrphanFeedbackImages(NOW);
 
         expect(m.remove).toHaveBeenCalledWith(['u1/orphan.png']);
-        expect(result).toEqual({ feedbackImagesDeleted: 1 });
+        expect(result).toEqual({ deleted: 1, failed: 0 });
     });
 
-    it('does nothing when the bucket cannot be listed', async () => {
-        m.list.mockResolvedValue({ data: null, error: new Error('no bucket') });
+    it('does nothing before the first upload creates the bucket', async () => {
+        m.list.mockResolvedValue({
+            data: null,
+            error: new Error('Bucket not found'),
+        });
 
         expect(await sweepOrphanFeedbackImages(NOW)).toEqual({
-            feedbackImagesDeleted: 0,
+            deleted: 0,
+            failed: 0,
         });
         expect(m.remove).not.toHaveBeenCalled();
+    });
+
+    it('rejects when Storage does not answer or does not delete', async () => {
+        m.list.mockResolvedValueOnce({ data: null, error: new Error('503') });
+        await expect(sweepOrphanFeedbackImages(NOW)).rejects.toThrow('503');
+
+        m.findMany.mockResolvedValue([]);
+        m.remove.mockResolvedValue({ error: new Error('denied') });
+        await expect(sweepOrphanFeedbackImages(NOW)).rejects.toThrow('denied');
+    });
+
+    it('counts a folder it could not list', async () => {
+        m.list
+            .mockResolvedValueOnce({ data: [{ name: 'u1' }], error: null })
+            .mockResolvedValueOnce({ data: null, error: new Error('503') });
+
+        expect(await sweepOrphanFeedbackImages(NOW)).toEqual({
+            deleted: 0,
+            failed: 1,
+        });
     });
 });

@@ -1,54 +1,51 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const {
-    cleanupAssistantData,
-    cleanupReadNotifications,
-    cleanupBattleSnapshots,
-    rollupAndPrune,
-    endIdleSessions,
-} = vi.hoisted(() => ({
-    endIdleSessions: vi.fn(),
-    cleanupAssistantData: vi.fn(),
-    cleanupReadNotifications: vi.fn(),
-    cleanupBattleSnapshots: vi.fn(),
-    rollupAndPrune: vi.fn(),
+const m = vi.hoisted(() => ({
+    assistant: vi.fn(),
+    notifications: vi.fn(),
+    snapshots: vi.fn(),
+    demo: vi.fn(),
+    sessions: vi.fn(),
+    rollup: vi.fn(),
+    locations: vi.fn(),
+    terrain: vi.fn(),
+    units: vi.fn(),
+    spells: vi.fn(),
+    feedback: vi.fn(),
 }));
 
-vi.mock('@/lib/server/assistant/cleanup', () => ({ cleanupAssistantData }));
+vi.mock('@/lib/ops/metrics', () => ({ incr: vi.fn(), flushMetrics: vi.fn() }));
+vi.mock('@/lib/server/assistant/cleanup', () => ({
+    cleanupAssistantData: m.assistant,
+}));
 vi.mock('@/lib/server/notifications/cleanup', () => ({
-    cleanupReadNotifications,
+    cleanupReadNotifications: m.notifications,
 }));
-vi.mock('@/lib/server/battles/cleanup', () => ({ cleanupBattleSnapshots }));
-vi.mock('@/lib/server/ops/rollup', () => ({ rollupAndPrune }));
-vi.mock('@/lib/server/sessions/service', () => ({ endIdleSessions }));
-vi.mock('@/lib/server/spells/profile-file-sweep', () => ({
-    sweepAllOrphanSpellProfileFiles: vi
-        .fn()
-        .mockResolvedValue({ spellProfileFilesDeleted: 3 }),
+vi.mock('@/lib/server/battles/cleanup', () => ({
+    cleanupBattleSnapshots: m.snapshots,
 }));
-vi.mock('@/lib/server/units/profile-file-sweep', () => ({
-    sweepAllOrphanUnitProfileFiles: vi
-        .fn()
-        .mockResolvedValue({ unitProfileFilesDeleted: 4 }),
+vi.mock('@/lib/server/demo', () => ({ cleanupStaleDemoCopies: m.demo }));
+vi.mock('@/lib/server/sessions/service', () => ({
+    endIdleSessions: m.sessions,
+}));
+vi.mock('@/lib/server/ops/rollup', () => ({ rollupAndPrune: m.rollup }));
+vi.mock('@/lib/server/world/location-file-sweep', () => ({
+    sweepAllOrphanLocationFiles: m.locations,
 }));
 vi.mock('@/lib/server/world/terrain-file-sweep', () => ({
-    sweepAllOrphanTerrainFiles: vi.fn().mockResolvedValue({ terrainFilesDeleted: 2 }),
+    sweepAllOrphanTerrainFiles: m.terrain,
 }));
-vi.mock('@/lib/server/world/location-file-sweep', () => ({
-    sweepAllOrphanLocationFiles: vi
-        .fn()
-        .mockResolvedValue({ locationFilesDeleted: 6 }),
+vi.mock('@/lib/server/units/profile-file-sweep', () => ({
+    sweepAllOrphanUnitProfileFiles: m.units,
+}));
+vi.mock('@/lib/server/spells/profile-file-sweep', () => ({
+    sweepAllOrphanSpellProfileFiles: m.spells,
 }));
 vi.mock('@/lib/server/feedback/sweep', () => ({
-    sweepOrphanFeedbackImages: vi
-        .fn()
-        .mockResolvedValue({ feedbackImagesDeleted: 2 }),
-}));
-vi.mock('@/lib/server/demo', () => ({
-    cleanupStaleDemoCopies: vi.fn().mockResolvedValue({ deleted: 5 }),
+    sweepOrphanFeedbackImages: m.feedback,
 }));
 
-import { GET } from '../route';
+import { GET, maxDuration } from '../route';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 
@@ -59,79 +56,76 @@ const call = (token?: string) =>
         })
     );
 
+const errors = vi.spyOn(console, 'error');
+
 describe('GET /api/cron/assistant-cleanup', () => {
     beforeEach(() => {
-        vi.clearAllMocks();
+        errors.mockReset().mockImplementation(() => {});
         vi.stubEnv('CRON_SECRET', 's3cret');
-        cleanupAssistantData.mockResolvedValue({ assistant: 1 });
-        cleanupReadNotifications.mockResolvedValue({ notifications: 2 });
-        cleanupBattleSnapshots.mockResolvedValue({ snapshots: 4 });
-        rollupAndPrune.mockResolvedValue(undefined);
-        endIdleSessions.mockResolvedValue(2);
+
+        for (const step of Object.values(m))
+            step.mockReset().mockResolvedValue({ deleted: 1, failed: 0 });
+        m.rollup.mockResolvedValue(undefined);
     });
 
-    it('returns an error key when the secret is not configured', async () => {
+    it('fails closed when the secret is not configured', async () => {
         vi.stubEnv('CRON_SECRET', '');
 
-        const res = await call();
+        const res = await call('s3cret');
 
         expect(res.status).toBe(503);
         expect((await res.json()).error).toBe(API_ERRORS.CRON_NOT_CONFIGURED);
+        expect(m.assistant).not.toHaveBeenCalled();
     });
 
-    it('rejects a wrong token with the unauthorized key', async () => {
+    it('rejects a wrong token without running anything', async () => {
         const res = await call('nope');
 
         expect(res.status).toBe(401);
         expect((await res.json()).error).toBe(API_ERRORS.UNAUTHORIZED);
+        expect(m.assistant).not.toHaveBeenCalled();
     });
 
-    it('runs both cleanups', async () => {
+    it('runs every step and reports each one', async () => {
         const res = await call('s3cret');
 
-        expect(await res.json()).toEqual({
-            ok: true,
-            assistant: 1,
-            notifications: 2,
-            battleSnapshotsDeleted: 4,
-            demoCopiesDeleted: 5,
-            locationFilesDeleted: 6,
-            terrainFilesDeleted: 2,
-            unitProfileFilesDeleted: 4,
-            spellProfileFilesDeleted: 3,
-            feedbackImagesDeleted: 2,
-            idleSessionsEnded: 2,
+        const body = await res.json();
+
+        expect(res.status).toBe(200);
+        expect(body.ok).toBe(true);
+        expect(Object.keys(body.steps)).toHaveLength(Object.keys(m).length);
+        expect(body.steps['location-files']).toEqual({
+            status: 'ok',
+            result: { deleted: 1, failed: 0 },
         });
-        expect(endIdleSessions).toHaveBeenCalledOnce();
-        expect(rollupAndPrune).toHaveBeenCalledWith(expect.any(Date), {
+        expect(m.rollup).toHaveBeenCalledWith(expect.any(Date), {
             lookbackHours: 47,
         });
     });
 
-    it('still succeeds when the ops rollup safety net fails', async () => {
-        rollupAndPrune.mockRejectedValue(new Error('rollup down'));
+    it.each(Object.keys(m) as (keyof typeof m)[])(
+        'a failing %s step answers 500 and stops nothing else',
+        async (name) => {
+            m[name].mockRejectedValue(new Error('db down'));
 
-        const res = await call('s3cret');
+            const res = await call('s3cret');
 
-        expect(res.status).toBe(200);
-        expect((await res.json()).ok).toBe(true);
-    });
+            const body = await res.json();
 
-    it('still succeeds when the idle session sweep fails', async () => {
-        endIdleSessions.mockRejectedValue(new Error('boom'));
+            expect(res.status).toBe(500);
+            expect(body.ok).toBe(false);
+            expect(
+                Object.values(body.steps).filter(
+                    (s) => (s as { status: string }).status === 'failed'
+                )
+            ).toHaveLength(1);
+            for (const step of Object.values(m))
+                expect(step).toHaveBeenCalledOnce();
+            expect(JSON.stringify(body)).not.toContain('db down');
+        }
+    );
 
-        const res = await call('s3cret');
-
-        expect(res.status).toBe(200);
-        expect((await res.json()).idleSessionsEnded).toBe(0);
-    });
-
-    it('maps a failure to the generic internal error', async () => {
-        cleanupAssistantData.mockRejectedValue(new Error('db down'));
-
-        const res = await call('s3cret');
-
-        expect(res.status).toBe(500);
-        expect((await res.json()).error).toBe(API_ERRORS.INTERNAL);
+    it('has a time limit of its own', () => {
+        expect(maxDuration).toBe(300);
     });
 });

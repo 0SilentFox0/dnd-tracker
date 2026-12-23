@@ -43,6 +43,8 @@ Rules: `lib/ops/alert-rules.ts` (`ALERT_RULES`). A rule reads one value per eval
 - `fanout`: multiply by `OPS_PUSHER_FANOUT` (default 6), because `pusher.trigger` counts calls, not recipients.
 - `direction: 'below'` inverts the comparison (expiry). `warn`/`crit` thresholds, `forMinutes` (how long a breach must hold before the status rises), `cooldownMinutes` (re-notify interval for crit).
 
+`cron.step_failed` (24 h, warn from 1) is what makes a partly failed nightly cleanup visible: a single 500 a night never reaches the `api.5xx` threshold.
+
 A missing value (no data) is treated as `ok`. State machine (`lib/utils/ops/alert-state.ts`, pure): the target status is `crit`/`warn`/`ok` from the thresholds; a drop applies immediately, a rise only after `forMinutes` of continuous breach (`breachSince`). The notification decision compares the status with `lastNotifiedStatus`: a change gives `up`, `down` or `resolved`; staying `crit` past the cooldown gives `renotify`; `warn` is not repeated. `silencedUntil` suppresses notifications, but nothing writes it yet (set it by hand in the table; a UI is planned). `evaluateAlerts` sends through `sendAlert`; `lastNotified*` are stored only if a channel delivered. Every status change is appended to `ops_alert_events`.
 
 ## Watchdog

@@ -193,7 +193,7 @@ export async function touchDemoCopy(campaignId: string): Promise<void> {
 export async function cleanupStaleDemoCopies(
     now: Date = new Date(),
     maxIdleDays: number = DEFAULT_MAX_IDLE_DAYS
-): Promise<{ deleted: number }> {
+): Promise<{ deleted: number; failed: number }> {
     const cutoff = new Date(now.getTime() - maxIdleDays * DAY_MS);
 
     const stale = await prisma.campaign.findMany({
@@ -223,5 +223,8 @@ export async function cleanupStaleDemoCopies(
         await invalidateCampaignLists(deletedOwners);
     }
 
-    return { deleted: deletedOwners.length };
+    return {
+        deleted: deletedOwners.length,
+        failed: stale.length - deletedOwners.length,
+    };
 }

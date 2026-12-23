@@ -2,6 +2,8 @@ import { FEEDBACK_BUCKET } from '@/lib/constants/feedback';
 import { DAY_MS } from '@/lib/constants/time';
 import { prisma } from '@/lib/db';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { isMissingBucket } from '@/lib/supabase/buckets';
+import { logger } from '@/lib/utils/common/logger';
 
 const FOLDER_LIMIT = 1000;
 
@@ -9,23 +11,35 @@ const CHUNK = 50;
 
 export async function sweepOrphanFeedbackImages(
     now = new Date()
-): Promise<{ feedbackImagesDeleted: number }> {
+): Promise<{ deleted: number; failed: number }> {
     const bucket = createAdminClient().storage.from(FEEDBACK_BUCKET);
 
     const { data: folders, error } = await bucket.list('', {
         limit: FOLDER_LIMIT,
     });
 
-    if (error || !folders) return { feedbackImagesDeleted: 0 };
+    if (error) {
+        if (isMissingBucket(error)) return { deleted: 0, failed: 0 };
+
+        throw error;
+    }
+
+    let failed = 0;
 
     const cutoff = now.getTime() - DAY_MS;
 
     const stale: string[] = [];
 
     for (const folder of folders) {
-        const { data: files } = await bucket.list(folder.name, {
-            limit: FOLDER_LIMIT,
-        });
+        const { data: files, error: listError } = await bucket.list(
+            folder.name,
+            { limit: FOLDER_LIMIT }
+        );
+
+        if (listError) {
+            failed += 1;
+            logger.warn('[feedback] folder list failed', {}, listError);
+        }
 
         for (const file of files ?? []) {
             const created = file.created_at ? Date.parse(file.created_at) : NaN;
@@ -57,9 +71,11 @@ export async function sweepOrphanFeedbackImages(
         orphans.push(...chunk.filter((path) => !usedPaths.has(path)));
     }
 
-    if (orphans.length === 0) return { feedbackImagesDeleted: 0 };
+    if (orphans.length === 0) return { deleted: 0, failed };
 
     const { error: removeError } = await bucket.remove(orphans);
 
-    return { feedbackImagesDeleted: removeError ? 0 : orphans.length };
+    if (removeError) throw removeError;
+
+    return { deleted: orphans.length, failed };
 }

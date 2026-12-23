@@ -1,11 +1,11 @@
 import { LOCATION_ORPHAN_MIN_AGE_MS } from '@/lib/constants/world';
 import { prisma } from '@/lib/db';
+import { sweepEach } from '@/lib/server/cron/sweep-each';
 import { campaignLocationPagesFrom } from '@/lib/server/world/location-file-discard';
 import {
     listLocationFiles,
     removeLocationObjects,
 } from '@/lib/supabase/world-map-storage';
-import { logger } from '@/lib/utils/common/logger';
 
 const OBJECT_NAME = /[a-f0-9]{32}\.[a-z]+/g;
 
@@ -61,31 +61,15 @@ export async function sweepOrphanLocationFiles(
     return { deleted: orphans.length };
 }
 
-export async function sweepAllOrphanLocationFiles(): Promise<{
-    locationFilesDeleted: number;
-}> {
+export async function sweepAllOrphanLocationFiles() {
     const maps = await prisma.worldMap.findMany({
         select: { campaignId: true },
         distinct: ['campaignId'],
     });
 
-    let locationFilesDeleted = 0;
-
-    for (const { campaignId } of maps) {
-        const { deleted } = await sweepOrphanLocationFiles(campaignId).catch(
-            (err) => {
-                logger.warn(
-                    '[world] location file sweep failed',
-                    { campaignId },
-                    err
-                );
-
-                return { deleted: 0 };
-            }
-        );
-
-        locationFilesDeleted += deleted;
-    }
-
-    return { locationFilesDeleted };
+    return sweepEach(
+        maps.map((m) => m.campaignId),
+        sweepOrphanLocationFiles,
+        '[world] location file'
+    );
 }

@@ -6,6 +6,10 @@ type BucketOptions = Parameters<Admin['storage']['createBucket']>[1];
 
 const ensured = new Set<string>();
 
+/** Buckets are created on the first upload, so a missing one is empty, not broken. */
+export const isMissingBucket = (error: { message: string }): boolean =>
+    /bucket not found/i.test(error.message);
+
 export async function ensureBucket(
     supabase: Admin,
     bucket: string,

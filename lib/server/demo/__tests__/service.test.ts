@@ -301,6 +301,7 @@ describe('demo copy service', () => {
 
             await expect(cleanupStaleDemoCopies(NOW)).resolves.toEqual({
                 deleted: 2,
+                failed: 0,
             });
 
             const where = h.db.campaign.findMany.mock.calls[0][0].where;
@@ -328,6 +329,7 @@ describe('demo copy service', () => {
 
             await expect(cleanupStaleDemoCopies(NOW)).resolves.toEqual({
                 deleted: 1,
+                failed: 1,
             });
 
             expect(h.deleteRows).toHaveBeenCalledTimes(2);

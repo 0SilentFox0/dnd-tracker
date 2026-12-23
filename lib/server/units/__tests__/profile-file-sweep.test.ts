@@ -91,7 +91,8 @@ describe('sweepAllOrphanUnitProfileFiles', () => {
         m.referenced.mockResolvedValue([]);
 
         expect(await sweepAllOrphanUnitProfileFiles()).toEqual({
-            unitProfileFilesDeleted: 2,
+            deleted: 2,
+            failed: 1,
         });
         expect(m.list).toHaveBeenCalledTimes(3);
     });

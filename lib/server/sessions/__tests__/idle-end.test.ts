@@ -165,7 +165,10 @@ describe('endIfIdle with a call', () => {
         m.lastActivity.mockResolvedValue(startedAt);
         m.presence.mockResolvedValue('present');
 
-        expect(await endIdleSessions(at(120))).toBe(0);
+        expect(await endIdleSessions(at(120))).toEqual({
+            ended: 0,
+            failed: 0,
+        });
         expect(m.updateMany).not.toHaveBeenCalled();
     });
 });
@@ -236,9 +239,10 @@ describe('endIdleSessions', () => {
             .mockRejectedValueOnce(new Error('db'))
             .mockResolvedValue(startedAt);
 
-        const n = await endIdleSessions(at(120));
-
-        expect(n).toBe(2);
+        expect(await endIdleSessions(at(120))).toEqual({
+            ended: 2,
+            failed: 1,
+        });
         expect(m.findMany.mock.calls[0][0].take).toBe(200);
         expect(m.findMany.mock.calls[0][0].where).toEqual({
             endedAt: null,

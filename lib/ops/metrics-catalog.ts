@@ -32,6 +32,7 @@ export const METRICS = {
         kind: 'counter',
         labels: { mode: ['open', 'closed'] },
     },
+    'cron.step_failed': { kind: 'counter', labels: { step: SAFE_VALUE } },
     'db.connections': {
         kind: 'gauge',
         labels: { state: ['active', 'idle', 'idle_in_tx', 'total'] },

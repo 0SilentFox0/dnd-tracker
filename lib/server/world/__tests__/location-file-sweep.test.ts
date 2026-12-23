@@ -94,7 +94,8 @@ describe('sweepAllOrphanLocationFiles', () => {
         m.referenced.mockResolvedValue([]);
 
         expect(await sweepAllOrphanLocationFiles()).toEqual({
-            locationFilesDeleted: 1,
+            deleted: 1,
+            failed: 1,
         });
     });
 });

@@ -1,8 +1,8 @@
 import { LOCATION_ORPHAN_MIN_AGE_MS } from '@/lib/constants/world';
 import { prisma } from '@/lib/db';
+import { sweepEach } from '@/lib/server/cron/sweep-each';
 import { pickOrphanLocationFiles } from '@/lib/server/world/location-file-sweep';
 import { listTerrainFiles, removeTerrainObjects } from '@/lib/supabase/world-map-storage';
-import { logger } from '@/lib/utils/common/logger';
 
 /** Removes terrain mask and anim uploads that no terrain_art row references and that are old enough to be safe from open editors. */
 export async function sweepOrphanTerrainFiles(
@@ -27,23 +27,15 @@ export async function sweepOrphanTerrainFiles(
     return { deleted: orphans.length };
 }
 
-export async function sweepAllOrphanTerrainFiles(): Promise<{ terrainFilesDeleted: number }> {
+export async function sweepAllOrphanTerrainFiles() {
     const maps = await prisma.worldMap.findMany({
         select: { campaignId: true },
         distinct: ['campaignId'],
     });
 
-    let terrainFilesDeleted = 0;
-
-    for (const { campaignId } of maps) {
-        const { deleted } = await sweepOrphanTerrainFiles(campaignId).catch((err) => {
-            logger.warn('[world] terrain file sweep failed', { campaignId }, err);
-
-            return { deleted: 0 };
-        });
-
-        terrainFilesDeleted += deleted;
-    }
-
-    return { terrainFilesDeleted };
+    return sweepEach(
+        maps.map((m) => m.campaignId),
+        sweepOrphanTerrainFiles,
+        '[world] terrain file'
+    );
 }

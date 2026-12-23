@@ -1,11 +1,11 @@
 import { LOCATION_ORPHAN_MIN_AGE_MS } from '@/lib/constants/world';
 import { prisma } from '@/lib/db';
+import { sweepEach } from '@/lib/server/cron/sweep-each';
 import { pickOrphanLocationFiles } from '@/lib/server/world/location-file-sweep';
 import {
     listUnitProfileFiles,
     removeUnitProfileObjects,
 } from '@/lib/supabase/world-map-storage';
-import { logger } from '@/lib/utils/common/logger';
 
 /** Removes unit profile uploads that no profile references; copies and published templates point at the source campaign's storage, so references are searched across all campaigns. */
 export async function sweepOrphanUnitProfileFiles(
@@ -43,9 +43,7 @@ export async function sweepOrphanUnitProfileFiles(
     return { deleted: orphans.length };
 }
 
-export async function sweepAllOrphanUnitProfileFiles(): Promise<{
-    unitProfileFilesDeleted: number;
-}> {
+export async function sweepAllOrphanUnitProfileFiles() {
     const [units, profiles, released] = await Promise.all([
         prisma.unit.findMany({
             select: { campaignId: true },
@@ -67,23 +65,9 @@ export async function sweepAllOrphanUnitProfileFiles(): Promise<{
         ...released.map((r) => r.sourceCampaignId),
     ]);
 
-    let unitProfileFilesDeleted = 0;
-
-    for (const campaignId of campaignIds) {
-        const { deleted } = await sweepOrphanUnitProfileFiles(campaignId).catch(
-            (err) => {
-                logger.warn(
-                    '[units] profile file sweep failed',
-                    { campaignId },
-                    err
-                );
-
-                return { deleted: 0 };
-            }
-        );
-
-        unitProfileFilesDeleted += deleted;
-    }
-
-    return { unitProfileFilesDeleted };
+    return sweepEach(
+        campaignIds,
+        sweepOrphanUnitProfileFiles,
+        '[units] profile file'
+    );
 }

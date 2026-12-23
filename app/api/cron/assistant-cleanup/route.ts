@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { cleanupAssistantData } from '@/lib/server/assistant/cleanup';
 import { cleanupBattleSnapshots } from '@/lib/server/battles/cleanup';
+import { type CronStep, runCronSteps } from '@/lib/server/cron/run-steps';
 import { cleanupStaleDemoCopies } from '@/lib/server/demo';
 import { sweepOrphanFeedbackImages } from '@/lib/server/feedback/sweep';
 import { cleanupReadNotifications } from '@/lib/server/notifications/cleanup';
@@ -14,92 +15,44 @@ import { sweepAllOrphanLocationFiles } from '@/lib/server/world/location-file-sw
 import { sweepAllOrphanTerrainFiles } from '@/lib/server/world/terrain-file-sweep';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { bearerToken } from '@/lib/utils/api/bearer';
-import { handleApiError } from '@/lib/utils/api/error-handler';
 import { safeEqual } from '@/lib/utils/api/safe-equal';
-import { logger } from '@/lib/utils/common/logger';
 
 export const dynamic = 'force-dynamic';
+
+export const maxDuration = 300;
+
+// leaves a minute for the step that is running when the budget ends
+const STEP_BUDGET_MS = 240_000;
+
+const STEPS: CronStep[] = [
+    { name: 'assistant-data', run: () => cleanupAssistantData() },
+    { name: 'read-notifications', run: () => cleanupReadNotifications() },
+    { name: 'battle-snapshots', run: () => cleanupBattleSnapshots() },
+    { name: 'demo-copies', run: () => cleanupStaleDemoCopies() },
+    { name: 'idle-sessions', run: () => endIdleSessions() },
+    {
+        name: 'ops-rollup',
+        run: () => rollupAndPrune(new Date(), { lookbackHours: 47 }),
+    },
+    { name: 'location-files', run: () => sweepAllOrphanLocationFiles() },
+    { name: 'terrain-files', run: () => sweepAllOrphanTerrainFiles() },
+    { name: 'unit-profile-files', run: () => sweepAllOrphanUnitProfileFiles() },
+    {
+        name: 'spell-profile-files',
+        run: () => sweepAllOrphanSpellProfileFiles(),
+    },
+    { name: 'feedback-images', run: () => sweepOrphanFeedbackImages() },
+];
 
 export async function GET(request: Request) {
     const secret = process.env.CRON_SECRET;
 
     if (!secret) return errorResponse(API_ERRORS.CRON_NOT_CONFIGURED, 503);
 
-    if (!safeEqual(bearerToken(request) ?? '', secret)) {
+    if (!safeEqual(bearerToken(request) ?? '', secret))
         return errorResponse(API_ERRORS.UNAUTHORIZED, 401);
-    }
 
-    try {
-        const result = await cleanupAssistantData();
+    const report = await runCronSteps(STEPS, { budgetMs: STEP_BUDGET_MS });
 
-        const notifications = await cleanupReadNotifications();
-
-        const battleSnapshots = await cleanupBattleSnapshots();
-
-        const demoCopies = await cleanupStaleDemoCopies();
-
-        const locationFiles = await sweepAllOrphanLocationFiles().catch(
-            (err) => {
-                logger.warn('[world] location sweep failed', {}, err);
-
-                return { locationFilesDeleted: 0 };
-            }
-        );
-
-        const terrainFiles = await sweepAllOrphanTerrainFiles().catch((err) => {
-            logger.warn('[world] terrain sweep failed', {}, err);
-
-            return { terrainFilesDeleted: 0 };
-        });
-
-        const unitProfileFiles = await sweepAllOrphanUnitProfileFiles().catch(
-            (err) => {
-                logger.warn('[units] profile file sweep failed', {}, err);
-
-                return { unitProfileFilesDeleted: 0 };
-            }
-        );
-
-        const spellProfileFiles = await sweepAllOrphanSpellProfileFiles().catch(
-            (err) => {
-                logger.warn('[spells] profile file sweep failed', {}, err);
-
-                return { spellProfileFilesDeleted: 0 };
-            }
-        );
-
-        const feedbackImages = await sweepOrphanFeedbackImages().catch(
-            (err) => {
-                logger.warn('[feedback] image sweep failed', {}, err);
-
-                return { feedbackImagesDeleted: 0 };
-            }
-        );
-
-        const idleSessionsEnded = await endIdleSessions().catch((err) => {
-            logger.warn('[sessions] idle sweep failed', {}, err);
-
-            return 0;
-        });
-
-        await rollupAndPrune(new Date(), { lookbackHours: 47 }).catch((err) =>
-            logger.warn('[ops] rollup safety net failed', {}, err)
-        );
-
-        return NextResponse.json({
-            ok: true,
-            ...result,
-            ...notifications,
-            battleSnapshotsDeleted: battleSnapshots.snapshots,
-            demoCopiesDeleted: demoCopies.deleted,
-            ...locationFiles,
-            ...terrainFiles,
-            ...unitProfileFiles,
-            ...spellProfileFiles,
-            ...feedbackImages,
-            idleSessionsEnded,
-        });
-    } catch (error) {
-        return handleApiError(error, { action: 'assistant cleanup' });
-    }
+    return NextResponse.json(report, { status: report.ok ? 200 : 500 });
 }

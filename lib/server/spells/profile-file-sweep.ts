@@ -1,11 +1,11 @@
 import { LOCATION_ORPHAN_MIN_AGE_MS } from '@/lib/constants/world';
 import { prisma } from '@/lib/db';
+import { sweepEach } from '@/lib/server/cron/sweep-each';
 import { pickOrphanLocationFiles } from '@/lib/server/world/location-file-sweep';
 import {
     listSpellProfileFiles,
     removeSpellProfileObjects,
 } from '@/lib/supabase/world-map-storage';
-import { logger } from '@/lib/utils/common/logger';
 
 /** Removes spell profile uploads that no profile references; copies and published templates point at the source campaign's storage, so references are searched across all campaigns. */
 export async function sweepOrphanSpellProfileFiles(
@@ -43,9 +43,7 @@ export async function sweepOrphanSpellProfileFiles(
     return { deleted: orphans.length };
 }
 
-export async function sweepAllOrphanSpellProfileFiles(): Promise<{
-    spellProfileFilesDeleted: number;
-}> {
+export async function sweepAllOrphanSpellProfileFiles() {
     const [spells, profiles, released] = await Promise.all([
         prisma.spell.findMany({
             select: { campaignId: true },
@@ -67,23 +65,9 @@ export async function sweepAllOrphanSpellProfileFiles(): Promise<{
         ...released.map((r) => r.sourceCampaignId),
     ]);
 
-    let spellProfileFilesDeleted = 0;
-
-    for (const campaignId of campaignIds) {
-        const { deleted } = await sweepOrphanSpellProfileFiles(campaignId).catch(
-            (err) => {
-                logger.warn(
-                    '[spells] profile file sweep failed',
-                    { campaignId },
-                    err
-                );
-
-                return { deleted: 0 };
-            }
-        );
-
-        spellProfileFilesDeleted += deleted;
-    }
-
-    return { spellProfileFilesDeleted };
+    return sweepEach(
+        campaignIds,
+        sweepOrphanSpellProfileFiles,
+        '[spells] profile file'
+    );
 }

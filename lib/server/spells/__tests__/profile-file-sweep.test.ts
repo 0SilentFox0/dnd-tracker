@@ -91,7 +91,8 @@ describe('sweepAllOrphanSpellProfileFiles', () => {
         m.referenced.mockResolvedValue([]);
 
         expect(await sweepAllOrphanSpellProfileFiles()).toEqual({
-            spellProfileFilesDeleted: 2,
+            deleted: 2,
+            failed: 1,
         });
         expect(m.list).toHaveBeenCalledTimes(3);
     });
