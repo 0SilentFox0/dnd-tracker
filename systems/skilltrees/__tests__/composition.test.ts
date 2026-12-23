@@ -9,6 +9,7 @@ import { type Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { validateComposition } from '@/lib/utils/rules/systems/compose';
+import { lvl, RAW } from '@/lib/utils/skills/progression/__tests__/fixtures';
 
 const MODULE = 'skilltrees';
 
@@ -58,8 +59,20 @@ describe('skilltrees module composition', () => {
         const ctx = {
             ext: {
                 skilltrees: {
-                    treeByRace: {},
-                    mainSkills: [{ id: 'm1', role: 'magic' }],
+                    treeByRace: {
+                        elf: { id: 'row-tree', race: 'elf', skills: RAW },
+                    },
+                    mainSkills: [{ id: 'light', role: 'magic' }],
+                    progress: {
+                        h1: {
+                            'row-tree': {
+                                unlockedSkills: [
+                                    lvl('attack', 'basic'),
+                                    lvl('light', 'basic'),
+                                ],
+                            },
+                        },
+                    },
                 },
             },
         };
@@ -72,7 +85,12 @@ describe('skilltrees module composition', () => {
                 campaignContext: ctx as never,
             });
 
-        expect(power([MODULE]).levels).toEqual({});
-        expect(power([MODULE]).stats).toEqual(power([]).stats);
+        const extra = ({ stats }: ReturnType<typeof power>) => ({
+            spell: stats.spellDpr > 0,
+            weapon: stats.dprBreakdown.nonMagicDpr > 0,
+        });
+
+        expect(extra(power([MODULE]))).toEqual({ spell: true, weapon: true });
+        expect(extra(power([]))).toEqual({ spell: false, weapon: false });
     });
 });
