@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 
 import { LogFilterBar } from './LogFilterBar';
+import { LogRollbackButton } from './LogRollbackButton';
 import { LogTimeline } from './LogTimeline';
 
 import { BattleLogLoadEarlier } from '@/components/battle/log/BattleLogLoadEarlier';
@@ -12,6 +13,7 @@ import {
     useBattleSceneData,
 } from '@/lib/hooks/battle';
 import {
+    canRollbackEntry,
     filterLog,
     type LogFilter,
     sanitizeLogEntry,
@@ -49,6 +51,16 @@ export function BattleLog() {
                 participants={initiativeOrder}
                 focus={log.focus}
                 hpChange={hpLabel.logChange}
+                renderActions={
+                    viewer.isDM
+                        ? (entry) =>
+                              canRollbackEntry(battle, entry) && (
+                                  <LogRollbackButton
+                                      actionIndex={entry.actionIndex}
+                                  />
+                              )
+                        : undefined
+                }
             />
             <BattleLogLoadEarlier />
         </>

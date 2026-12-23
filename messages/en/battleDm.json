@@ -72,9 +72,6 @@
     "victory": "Victory"
   },
   "log": {
-    "title": "Battle log",
-    "close": "Close",
-    "empty": "No entries yet.",
     "rollback": "Undo the action (roll back to the state before it)",
     "rollbackConfirm": "Roll the battle back to the state before this action? This and all following actions will be deleted.",
     "confirm": "Confirm"
