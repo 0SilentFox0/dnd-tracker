@@ -1,9 +1,10 @@
 import type {
-    TerrainJob,
     TerrainJobKind,
+    TerrainJobOf,
     TerrainJobResults,
     TerrainMessage,
     TerrainReply,
+    TerrainResult,
 } from '@/lib/workers/terrain-jobs';
 
 /** Far above the slowest job: without it a worker that died silently would lock the editor in "saving". */
@@ -12,7 +13,7 @@ const JOB_TIMEOUT_MS = 60_000;
 const IDLE_MS = 30_000;
 
 export interface TerrainPost<K extends TerrainJobKind> {
-    job: Extract<TerrainJob, { kind: K }>;
+    job: TerrainJobOf<K>;
     /** Buffers made for this message only: the sender loses them. */
     transfer?: Transferable[];
 }
@@ -33,9 +34,12 @@ export interface TerrainWorker {
 
 interface Pending {
     send(target: Worker, id: number): void;
-    resolve(value: never): void;
+    resolve(result: TerrainResult): void;
     reject(error: Error): void;
 }
+
+const isResultOf = <K extends TerrainJobKind>(kind: K | null, result: TerrainResult): result is TerrainResult<K> =>
+    result.kind === kind;
 
 /** A worker started by its first job; with `idleMs` it stops after that long without one and starts again on demand. */
 export function createTerrainWorker({ idleMs }: { idleMs?: number } = {}): TerrainWorker {
@@ -88,7 +92,7 @@ export function createTerrainWorker({ idleMs }: { idleMs?: number } = {}): Terra
                 crashes = 0;
                 watch();
 
-                if (e.data.ok) return job?.resolve(e.data.value as never);
+                if (e.data.ok) return job?.resolve(e.data);
 
                 host.holder = null;
                 job?.reject(new Error(e.data.error));
@@ -134,21 +138,27 @@ export function createTerrainWorker({ idleMs }: { idleMs?: number } = {}): Terra
         get broken() {
             return crashes > 1;
         },
-        run(build) {
+        run<K extends TerrainJobKind>(build: () => TerrainPost<K>) {
             const target = start();
 
             if (!target) return null;
 
-            return new Promise((resolve, reject) => {
+            return new Promise<TerrainJobResults[K]>((resolve, reject) => {
                 const id = nextId++;
+
+                let kind: K | null = null;
 
                 const job: Pending = {
                     send(to, as) {
                         const { job: body, transfer = [] } = build();
 
-                        to.postMessage({ id: as, job: body } satisfies TerrainMessage, transfer);
+                        kind = body.kind;
+                        to.postMessage({ id: as, job: body } satisfies TerrainMessage<TerrainJobOf<K>>, transfer);
                     },
-                    resolve,
+                    resolve(result) {
+                        if (isResultOf(kind, result)) resolve(result.value);
+                        else reject(new Error('terrain worker: an answer to another job'));
+                    },
                     reject,
                 };
 
@@ -180,7 +190,7 @@ export function sharedTerrainWorker(): TerrainWorker {
 
 /** Runs a job off the main thread; null when workers are unavailable so the caller can fall back. */
 export function runTerrainJob<K extends TerrainJobKind>(
-    job: Extract<TerrainJob, { kind: K }>
+    job: TerrainJobOf<K>
 ): Promise<TerrainJobResults[K]> | null {
     return sharedTerrainWorker().run<K>(() => ({ job }));
 }

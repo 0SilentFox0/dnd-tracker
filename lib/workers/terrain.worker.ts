@@ -10,7 +10,7 @@ self.addEventListener('message', async (e: MessageEvent<TerrainMessage>) => {
     const { id, job } = e.data;
 
     try {
-        reply({ id, ok: true, value: await runner.run(job) });
+        reply({ id, ok: true, kind: job.kind, value: await runner.run(job) });
     } catch (error) {
         reply({ id, ok: false, error: error instanceof Error ? error.message : String(error) });
     }

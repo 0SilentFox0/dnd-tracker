@@ -102,6 +102,14 @@ describe('terrain worker client', () => {
         expect(FakeTerrainWorker.all).toHaveLength(2);
     });
 
+    it('rejects an answer that belongs to another kind of job', async () => {
+        const job = createTerrainWorker().run(scatter);
+
+        await FakeTerrainWorker.last.answer({ kind: 'encode' });
+
+        await expect(job).rejects.toThrow('another job');
+    });
+
     it('a failed job rejects without a restart, and the masks of the worker are not trusted any more', async () => {
         const worker = createTerrainWorker();
 

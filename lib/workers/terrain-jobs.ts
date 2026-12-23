@@ -29,13 +29,18 @@ export interface TerrainJobResults {
 
 export type TerrainJobKind = keyof TerrainJobs;
 
-export type TerrainJob = { [K in TerrainJobKind]: { kind: K } & TerrainJobs[K] }[TerrainJobKind];
+export type TerrainJobOf<K extends TerrainJobKind> = { kind: K } & TerrainJobs[K];
 
-export interface TerrainMessage {
+export type TerrainJob = { [K in TerrainJobKind]: TerrainJobOf<K> }[TerrainJobKind];
+
+export interface TerrainMessage<Job = TerrainJob> {
     id: number;
-    job: TerrainJob;
+    job: Job;
 }
 
-export type TerrainReply =
-    | { id: number; ok: true; value: TerrainJobResults[TerrainJobKind] }
-    | { id: number; ok: false; error: string };
+export interface TerrainResult<K extends TerrainJobKind = TerrainJobKind> {
+    kind: K;
+    value: TerrainJobResults[K];
+}
+
+export type TerrainReply = ({ id: number; ok: true } & TerrainResult) | { id: number; ok: false; error: string };

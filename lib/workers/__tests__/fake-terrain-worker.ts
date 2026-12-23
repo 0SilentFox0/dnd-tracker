@@ -66,7 +66,7 @@ export class FakeTerrainWorker {
 
         const value = reply?.ok === false ? null : await this.runner.run(message.job);
 
-        this.onmessage?.({ data: { id: message.id, ok: true, value, ...reply } as TerrainReply });
+        this.onmessage?.({ data: { id: message.id, ok: true, kind: message.job.kind, value, ...reply } as TerrainReply });
         await Promise.resolve();
 
         return true;
