@@ -2,7 +2,7 @@ import { DEFAULT_ART } from '@/lib/constants/map-art/materials';
 import { edgeCellsOf, edgeSegment, edgesOfCell } from '@/lib/utils/battle/grid/edge-keys';
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
 import { cellAtUnitPoint, cellCenter, mapSize, UNIT } from '@/lib/utils/battle/grid/layout';
-import { clamp } from '@/lib/utils/common/clamp';
+import { distToSegment } from '@/lib/utils/common/segment';
 import type { GridKind, GridPoint } from '@/types/battle-grid';
 import type { MaterialId, TerrainBattle, TerrainScene } from '@/types/terrain';
 
@@ -40,16 +40,6 @@ export function cellAtPoint(g: BattleGeometry, p: Pt): GridPoint | null {
     return inBounds(g, cell) ? cell : null;
 }
 
-function distToSegment(p: Pt, [a, b]: [Pt, Pt]): number {
-    const dx = b.x - a.x;
-
-    const dy = b.y - a.y;
-
-    const t = clamp(((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1), 0, 1);
-
-    return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
-}
-
 export function edgeAtPoint(g: BattleGeometry, p: Pt): string | null {
     const u = toUnit(g, p);
 
@@ -60,7 +50,9 @@ export function edgeAtPoint(g: BattleGeometry, p: Pt): string | null {
     for (const key of edgesOfCell(g.grid, cell)) {
         if (!edgeCellsOf(g.grid, key).some((c) => inBounds(g, c))) continue;
 
-        const d = distToSegment(u, edgeSegment(g.grid, key));
+        const [a, b] = edgeSegment(g.grid, key);
+
+        const d = distToSegment(u.x, u.y, a.x, a.y, b.x, b.y);
 
         if (!best || d < best.d) best = { key, d };
     }

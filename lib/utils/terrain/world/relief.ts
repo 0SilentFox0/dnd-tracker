@@ -1,5 +1,6 @@
 import { RELIEF } from '@/lib/constants/terrain/atlas';
 import { clamp } from '@/lib/utils/common/clamp';
+import { smoothstep } from '@/lib/utils/common/easing';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { gaussBlur, landSigma, maskSigma, readChannel } from '@/lib/utils/terrain/world/blur';
 
@@ -12,12 +13,6 @@ export interface ReliefField {
 
 // Wide blur centres a ridge on its stroke axis so peaks do not tie across a flat plateau.
 const SPINE_SHARE = 0.25;
-
-const smooth = (a: number, b: number, x: number): number => {
-    const t = clamp((x - a) / (b - a), 0, 1);
-
-    return t * t * (3 - 2 * t);
-};
 
 export function reliefLow(set: MaskSet, worldScale = 1): ReliefField {
     const { w, h } = set;
@@ -44,7 +39,7 @@ export function reliefLow(set: MaskSet, worldScale = 1): ReliefField {
         if (coast[i] < 0.5) continue;
 
         const v =
-            RELIEF.base * smooth(0.5, 1, baseBlur[i]) +
+            RELIEF.base * smoothstep(0.5, 1, baseBlur[i]) +
             RELIEF.hills * hills[i] +
             RELIEF.mount * Math.pow(mount[i], RELIEF.spinePow) * (1 - SPINE_SHARE + SPINE_SHARE * spine[i]);
 

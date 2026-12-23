@@ -1,6 +1,6 @@
 import { getMaterial } from '@/lib/constants/terrain';
 import { patMatrix } from '@/lib/utils/canvas/terrain/settlement/style';
-import { clamp } from '@/lib/utils/common/clamp';
+import { smoothstep } from '@/lib/utils/common/easing';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { hashSeed, makeNoise, mulberry32, type ProtoNoise } from '@/lib/utils/terrain/settlement/rng';
 import type { TerrainScene, TerrainStyle } from '@/types/terrain';
@@ -10,12 +10,6 @@ export const SETTLEMENT_WATER_MATERIALS = ['river', 'harbor-water'] as const;
 const TEXTURE_SU_PER_PX = 0.45;
 
 const EDGE_NOISE = 0.3;
-
-const smooth = (a: number, b: number, v: number) => {
-    const t = clamp((v - a) / (b - a), 0, 1);
-
-    return t * t * (3 - 2 * t);
-};
 
 /** Soft, noisy-edged coverage of one mask channel. */
 export function groundAlpha(mask: Uint8Array | Uint8ClampedArray, w: number, h: number, channel: number, noise: ProtoNoise): Uint8ClampedArray {
@@ -27,7 +21,7 @@ export function groundAlpha(mask: Uint8Array | Uint8ClampedArray, w: number, h: 
 
             if (m <= 0) continue;
 
-            out[y * w + x] = Math.round(smooth(0.35, 0.65, m + (noise.fbm(x / 9, y / 9, 3) - 0.5) * EDGE_NOISE) * 255);
+            out[y * w + x] = Math.round(smoothstep(0.35, 0.65, m + (noise.fbm(x / 9, y / 9, 3) - 0.5) * EDGE_NOISE) * 255);
         }
     }
 

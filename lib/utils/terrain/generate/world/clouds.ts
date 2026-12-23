@@ -1,5 +1,5 @@
 import { worldSlot } from '@/lib/constants/terrain/world-channels';
-import { clamp } from '@/lib/utils/common/clamp';
+import { smoothstep } from '@/lib/utils/common/easing';
 import { fbm, valueNoise } from '@/lib/utils/terrain/generate/world/heightmap';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { reliefAt, type ReliefField, ridgePeaks } from '@/lib/utils/terrain/world/relief';
@@ -13,12 +13,6 @@ const PEAK_HEIGHT = 0.9;
 const PEAK_CELL = 12;
 
 const PUFF_RADIUS = 0.03;
-
-const smooth = (a: number, b: number, x: number): number => {
-    const t = clamp((x - a) / (b - a), 0, 1);
-
-    return t * t * (3 - 2 * t);
-};
 
 export function autoClouds(set: MaskSet, relief: ReliefField, seed: number): void {
     const { mask, channel } = worldSlot('cloud');
@@ -37,7 +31,7 @@ export function autoClouds(set: MaskSet, relief: ReliefField, seed: number): voi
 
             const edge = BAND_MIN + (BAND_MAX - BAND_MIN) * fbm(noise, u * 7, 0.5, 3, 0.55);
 
-            const body = smooth(edge, edge * 0.3, v) * (0.6 + 0.4 * fbm(raggedness, u * 18, v * 18, 3, 0.55));
+            const body = smoothstep(edge, edge * 0.3, v) * (0.6 + 0.4 * fbm(raggedness, u * 18, v * 18, 3, 0.55));
 
             data[(y * set.w + x) * 4 + channel] = Math.round(255 * body);
         }

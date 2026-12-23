@@ -1,4 +1,4 @@
-import { clamp } from '@/lib/utils/common/clamp';
+import { smoothstep, smoothUnit } from '@/lib/utils/common/easing';
 
 const TEXTURE_WIDTH = 224;
 
@@ -7,14 +7,6 @@ const TEXTURE_HEIGHT = 144;
 const textures = new Map<string, HTMLCanvasElement>();
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-
-function ease(value: number) {
-    return value * value * (3 - 2 * value);
-}
-
-function smoothStep(from: number, to: number, value: number) {
-    return ease(clamp((value - from) / (to - from), 0, 1));
-}
 
 function grain(x: number, y: number, seed: number) {
     const value = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453;
@@ -27,9 +19,9 @@ function noise(x: number, y: number, seed: number) {
 
     const iy = Math.floor(y);
 
-    const u = ease(x - ix);
+    const u = smoothUnit(x - ix);
 
-    const v = ease(y - iy);
+    const v = smoothUnit(y - iy);
 
     return mix(
         mix(grain(ix, iy, seed), grain(ix + 1, iy, seed), u),
@@ -93,11 +85,11 @@ export function cloudTexture(palette?: FogPalette) {
                 noise(px * 13, py * 13, 31) * 0.17 +
                 noise(px * 24, py * 24, 47) * 0.08;
 
-            const shade = smoothStep(0.25, 0.71, cloud);
+            const shade = smoothstep(0.25, 0.71, cloud);
 
-            const moon = 1 - smoothStep(0.05, 1, u * 0.68 + v * 0.58);
+            const moon = 1 - smoothstep(0.05, 1, u * 0.68 + v * 0.58);
 
-            const depth = smoothStep(0.36, 0.96, v);
+            const depth = smoothstep(0.36, 0.96, v);
 
             const i = (y * canvas.width + x) * 4;
 

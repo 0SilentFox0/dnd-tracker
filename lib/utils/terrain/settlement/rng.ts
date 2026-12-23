@@ -1,3 +1,4 @@
+import { smoothUnit } from '@/lib/utils/common/easing';
 import { mulberry32 } from '@/lib/utils/common/rng';
 
 export { mulberry32 };
@@ -25,16 +26,14 @@ export function makeNoise(r: () => number): ProtoNoise {
 
     for (let i = 0; i < 4096; i++) P[i] = r();
 
-    const sm = (t: number) => t * t * (3 - 2 * t);
-
     const n = ((x: number, y: number) => {
         const xi = Math.floor(x);
 
         const yi = Math.floor(y);
 
-        const fx = sm(x - xi);
+        const fx = smoothUnit(x - xi);
 
-        const fy = sm(y - yi);
+        const fy = smoothUnit(y - yi);
 
         const g = (a: number, b: number) => P[((b & 63) << 6) | (a & 63)];
 

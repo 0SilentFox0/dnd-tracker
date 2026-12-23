@@ -1,17 +1,5 @@
-import { clamp } from '@/lib/utils/common/clamp';
+import { distToSegment } from '@/lib/utils/common/segment';
 import { catmullRom, type Pt } from '@/lib/utils/terrain/paths/spline';
-
-function distToSegment(p: Pt, a: Pt, b: Pt): number {
-    const dx = b[0] - a[0];
-
-    const dy = b[1] - a[1];
-
-    const len2 = dx * dx + dy * dy;
-
-    const t = len2 === 0 ? 0 : clamp(((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / len2, 0, 1);
-
-    return Math.hypot(p[0] - (a[0] + t * dx), p[1] - (a[1] + t * dy));
-}
 
 export function simplify(pts: readonly Pt[], epsilon: number): Pt[] {
     if (pts.length < 3) return pts.map((p) => [p[0], p[1]]);
@@ -31,7 +19,7 @@ export function simplify(pts: readonly Pt[], epsilon: number): Pt[] {
         let index = -1;
 
         for (let i = lo + 1; i < hi; i++) {
-            const d = distToSegment(pts[i], pts[lo], pts[hi]);
+            const d = distToSegment(...pts[i], ...pts[lo], ...pts[hi]);
 
             if (d > worst) {
                 worst = d;
@@ -128,7 +116,7 @@ export function pathAt(
         const reach = Math.max(path.w, 6);
 
         for (let i = 1; i < path.pts.length; i++) {
-            const d = distToSegment([point.x, point.y], path.pts[i - 1], path.pts[i]);
+            const d = distToSegment(point.x, point.y, ...path.pts[i - 1], ...path.pts[i]);
 
             if (d <= reach && d < bestDist) {
                 bestDist = d;
