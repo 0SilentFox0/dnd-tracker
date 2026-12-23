@@ -153,7 +153,11 @@ export const listOperation = defineCharacterOperation({
             status: pending ? CharacterStatus.PENDING : CharacterStatus.ACTIVE,
         };
 
-        if (type === CharacterType.PLAYER || type === CharacterType.NPC_HERO)
+        if (!access.isDM) where.type = CharacterType.PLAYER;
+        else if (
+            type === CharacterType.PLAYER ||
+            type === CharacterType.NPC_HERO
+        )
             where.type = type;
 
         const orderBy = { createdAt: 'desc' } as const;

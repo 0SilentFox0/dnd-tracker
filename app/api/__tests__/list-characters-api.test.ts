@@ -115,3 +115,47 @@ describe('listCharacters baked maxHp', () => {
         ).toBeUndefined();
     });
 });
+
+describe('listCharacters type scope', () => {
+    const whereFor = async (isDM: boolean, qs: string) => {
+        vi.mocked(apiAuth.requireCampaignAccess).mockResolvedValue({
+            userId: 'u',
+            isDM,
+            campaign: { rules: DEFAULT_RULES },
+        } as never);
+
+        expect((await list(qs)).status).toBe(200);
+
+        return vi.mocked(prisma.character.findMany).mock.calls[0][0]?.where;
+    };
+
+    beforeEach(() => {
+        vi.clearAllMocks();
+        vi.mocked(prisma.character.findMany).mockResolvedValue([] as never);
+    });
+
+    it.each([
+        '',
+        '?compact=1',
+        '?type=npc_hero',
+        '?type=npc_hero&compact=1',
+        '?type=bogus',
+        '?type=player',
+    ])('a player only gets player characters: "%s"', async (qs) => {
+        expect(await whereFor(false, qs)).toEqual({
+            campaignId: 'camp',
+            status: 'active',
+            type: 'player',
+        });
+    });
+
+    it.each([
+        ['', undefined],
+        ['?compact=1', undefined],
+        ['?type=npc_hero', 'npc_hero'],
+        ['?type=npc_hero&compact=1', 'npc_hero'],
+        ['?type=player', 'player'],
+    ])('the DM filter is unchanged: "%s" -> %s', async (qs, type) => {
+        expect((await whereFor(true, qs))?.type).toBe(type);
+    });
+});
