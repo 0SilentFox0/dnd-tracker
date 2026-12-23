@@ -39,6 +39,7 @@ import {
 } from '@/lib/hooks/common';
 import {
     type EditorSlots,
+    type FormCarry,
     NO_EDITOR_SLOTS,
     useAutoMentionIndex,
     useEditorSections,
@@ -74,6 +75,7 @@ export type EditorDesk = {
     sceneOrder?: number | null;
     onPickSection?: (id: string) => void;
     onActiveIndex?: (index: number) => void;
+    formCarry?: FormCarry;
 };
 
 export function ScenarioEditor({
@@ -128,7 +130,11 @@ export function ScenarioEditor({
 
     const { data: live = page } = useScenarioPage(campaignId, page.id);
 
-    const pageForm = usePageForm(live, draft.content.legend);
+    const pageForm = usePageForm(
+        live,
+        draft.content.legend,
+        desk?.formCarry
+    );
 
     useUnsavedChangesGuard(pageForm.dirty);
 
@@ -360,6 +366,7 @@ export function ScenarioEditor({
                             content: draft.content,
                             setContent: draft.setContent,
                             flush: draft.flush,
+                            hold: draft.hold,
                         }}
                         pageForm={pageForm}
                     />,

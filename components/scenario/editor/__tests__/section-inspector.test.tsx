@@ -111,7 +111,7 @@ function Harness({
             section={content.sections[0] ?? null}
             number="3.1"
             rowId={rowId}
-            draft={{ content, setContent, flush: async () => true }}
+            draft={{ content, setContent, flush: async () => true, hold: (_, task) => task() }}
             // the page block stays closed here
             pageForm={{} as PageForm}
         />

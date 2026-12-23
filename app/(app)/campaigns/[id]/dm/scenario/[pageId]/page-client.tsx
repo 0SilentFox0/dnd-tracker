@@ -220,6 +220,7 @@ function ScenarioPageBody({
 
     const zones = useDeskZones(layout, {
         hasContext: playEnabled || !!edit.base,
+        editing: !!edit.base,
         ai: { close: ai.close, openPanel: ai.openPanel },
     });
 
@@ -233,6 +234,7 @@ function ScenarioPageBody({
         scenes: zones.scenes.toggle,
         panel: zones.context.toggle,
         focus: toggleFocus,
+        exitFocus: focus ? toggleFocus : undefined,
         edit: edit.base ? () => void edit.finish() : () => edit.start(page),
         help: () => setKeysOpen(true),
     });
@@ -393,6 +395,7 @@ function ScenarioPageBody({
                             sceneOrder,
                             onPickSection: pickSection,
                             onActiveIndex: setDraftIndex,
+                            formCarry: edit.formCarry,
                         }}
                         onDraftReady={edit.onDraftReady}
                     />
@@ -404,6 +407,7 @@ function ScenarioPageBody({
                         reading={{ progress, played, collapse }}
                         sceneOrder={sceneOrder}
                         activeSection={activeSection}
+                        onEdit={() => edit.start(page)}
                     />
                 )}
             </ScenarioDesk>

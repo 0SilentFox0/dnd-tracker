@@ -13,7 +13,11 @@ export {
 export { useGenerateScenarioSummary } from './useGenerateScenarioSummary';
 export { useGraphViewport } from './useGraphViewport';
 export { useMentionSearch } from './useMentionSearch';
-export { type PageForm, usePageForm } from './usePageForm';
+export {
+    type FormCarry,
+    type PageForm,
+    usePageForm,
+} from './usePageForm';
 export { READER_SIZES, useReaderPrefs } from './useReaderPrefs';
 export {
     type DraftError,

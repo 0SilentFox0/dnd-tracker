@@ -311,7 +311,8 @@ a.sd-scene:hover { border-color: var(--sd-line); background: var(--sd-gold-tint)
 .sd-mchip svg { color: var(--sd-gold); }
 .sd-mchip:hover:not(:disabled) { border-color: var(--sd-line-hi); color: var(--sd-ink); }
 .sd-mchip[aria-pressed="true"], .sd-mchip[aria-pressed="true"] svg { border-color: var(--sd-verd); color: var(--sd-verd); }
-html:has(.scenario-book) { scroll-padding-top: 0; }
+/* desk pages only: inline books elsewhere keep the global header padding */
+html:has(.sd-desk) { scroll-padding-top: 0; }
 
 /* ---------- context zone ---------- */
 .sd-ctx { display: flex; flex-direction: column; gap: 14px; min-width: 0; font-family: var(--font-scenario-sans), system-ui, sans-serif; color: var(--sd-text); }

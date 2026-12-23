@@ -16,6 +16,10 @@ export type InspectorDraft = {
     content: ScenarioContent;
     setContent: (fn: (c: ScenarioContent) => ScenarioContent) => void;
     flush: () => Promise<boolean>;
+    hold: <T extends { version: number }>(
+        completesScene: boolean,
+        task: () => Promise<T>
+    ) => Promise<T>;
 };
 
 export type InspectorProps = {

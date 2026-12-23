@@ -2,6 +2,8 @@
 
 import { useCallback, useRef, useState } from 'react';
 
+import { createFormCarry } from './usePageForm';
+
 import type { ScenarioPage } from '@/types/scenario';
 
 type Draft = {
@@ -16,6 +18,8 @@ export function useScenarioEditSession() {
 
     const draftRef = useRef<Draft | null>(null);
 
+    const [formCarry] = useState(createFormCarry);
+
     const onDraftReady = useCallback((d: Draft) => {
         draftRef.current = d;
     }, []);
@@ -27,8 +31,9 @@ export function useScenarioEditSession() {
 
     const stop = useCallback(() => {
         draftRef.current = null;
+        formCarry.set(null);
         setBase(null);
-    }, []);
+    }, [formCarry]);
 
     // the only way out of edit mode from the UI
     const finish = useCallback(async () => {
@@ -47,6 +52,7 @@ export function useScenarioEditSession() {
     return {
         base,
         start: setBase,
+        formCarry,
         stop,
         onDraftReady,
         flush,

@@ -301,3 +301,99 @@ it('lateOlderCacheSnapshotCannotRollBackSavedEditor', async () => {
     );
     expect(result.current.state).toBe('saved');
 });
+
+describe('a meta save that marks the scene played', () => {
+    beforeEach(() => {
+        vi.useFakeTimers();
+        vi.clearAllMocks();
+    });
+    afterEach(() => {
+        vi.useRealTimers();
+        vi.clearAllMocks();
+    });
+
+    const scene: ScenarioPage = {
+        ...page,
+        content: {
+            legend: [],
+            sections: [
+                { id: 's1', title: 'a', played: false, rows: [] },
+            ],
+        },
+    };
+
+    async function run(replyVersion: number) {
+        vi.mocked(api.saveScenarioContent).mockResolvedValue({
+            version: replyVersion + 1,
+        });
+
+        const client = new QueryClient();
+
+        const key = scenarioKeys.page('c', 'p1');
+
+        client.setQueryData(key, scene);
+
+        const { result } = renderHook(
+            () => useScenarioDraft('c', scene),
+            {
+                wrapper: ({ children }: { children: ReactNode }) => (
+                    <QueryClientProvider client={client}>
+                        {children}
+                    </QueryClientProvider>
+                ),
+            }
+        );
+
+        let reply = () => {};
+
+        let held: Promise<unknown> = Promise.resolve();
+
+        await act(async () => {
+            held = result.current.hold(true, async () => {
+                await new Promise<void>((resolve) => {
+                    reply = resolve;
+                });
+                client.setQueryData(key, {
+                    ...scene,
+                    version: replyVersion,
+                });
+
+                return { version: replyVersion };
+            });
+        });
+
+        act(() => result.current.setContent(rename('typed')));
+        await act(async () => vi.advanceTimersByTimeAsync(1500));
+        expect(api.saveScenarioContent).not.toHaveBeenCalled();
+
+        await act(async () => {
+            reply();
+            await held;
+            await vi.advanceTimersByTimeAsync(0);
+        });
+
+        return result;
+    }
+
+    it('autosave waits, takes the new version and keeps the played marks', async () => {
+        const result = await run(2);
+
+        expect(result.current.state).toBe('saved');
+        expect(api.saveScenarioContent).toHaveBeenCalledWith('c', 'p1', {
+            expectedVersion: 2,
+            content: {
+                legend: [{ kind: 'read', label: 'typed' }],
+                sections: [
+                    { id: 's1', title: 'a', played: true, rows: [] },
+                ],
+            },
+        });
+    });
+
+    it('a bigger version step is someone else: still a conflict', async () => {
+        const result = await run(3);
+
+        expect(result.current.state).toBe('conflict');
+        expect(api.saveScenarioContent).not.toHaveBeenCalled();
+    });
+});

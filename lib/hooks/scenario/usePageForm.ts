@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import type { LegendEntry, ScenarioPage } from '@/types/scenario';
 
@@ -26,27 +26,79 @@ const fingerprint = (values: Values, legend: LegendEntry[]) =>
         legend.filter((i) => i.label.trim()),
     ]);
 
+type Snapshot = { values: Values; legend: LegendEntry[] };
+
+type FormState = Snapshot & { base: Snapshot };
+
+/** Unsaved fields, kept by the edit session across an editor remount. */
+export type FormCarry = {
+    get: () => FormState | null;
+    set: (form: FormState | null) => void;
+};
+
+export function createFormCarry(): FormCarry {
+    let kept: FormState | null = null;
+
+    return {
+        get: () => kept,
+        set: (form) => {
+            kept = form;
+        },
+    };
+}
+
+const same = (a: unknown, b: unknown) =>
+    JSON.stringify(a) === JSON.stringify(b);
+
+// a field follows the server only when the server changed it
+function follow(form: FormState, server: Snapshot): FormState {
+    const values = Object.fromEntries(
+        (Object.keys(server.values) as (keyof Values)[]).map((key) => [
+            key,
+            same(server.values[key], form.base.values[key])
+                ? form.values[key]
+                : server.values[key],
+        ])
+    ) as Values;
+
+    return {
+        base: server,
+        values,
+        legend: same(server.legend, form.base.legend)
+            ? form.legend
+            : server.legend,
+    };
+}
+
 /** Held by the editor: the inspector unmounts with its drawer. */
-export function usePageForm(page: ScenarioPage, legend: LegendEntry[]) {
-    const [values, setValues] = useState(() => valuesOf(page));
+export function usePageForm(
+    page: ScenarioPage,
+    legend: LegendEntry[],
+    carry?: FormCarry
+) {
+    const server: Snapshot = { values: valuesOf(page), legend };
 
-    const [items, setItems] = useState<LegendEntry[]>(legend);
+    const [form, setForm] = useState<FormState>(() => {
+        const kept = carry?.get();
 
-    // a restored version or an applied proposal must not be overwritten by stale fields
-    const source = JSON.stringify([valuesOf(page), legend]);
+        return kept ? follow(kept, server) : { base: server, ...server };
+    });
 
-    const [seen, setSeen] = useState(source);
+    if (!same(server, form.base)) setForm(follow(form, server));
 
-    if (source !== seen) {
-        setSeen(source);
-        setValues(valuesOf(page));
-        setItems(legend);
-    }
+    useEffect(() => {
+        carry?.set(form);
+    }, [carry, form]);
+
+    const { values, legend: items } = form;
+
+    const setItems = (next: (items: LegendEntry[]) => LegendEntry[]) =>
+        setForm((f) => ({ ...f, legend: next(f.legend) }));
 
     return {
         values,
         set: <K extends keyof Values>(key: K, value: Values[K]) =>
-            setValues((f) => ({ ...f, [key]: value })),
+            setForm((f) => ({ ...f, values: { ...f.values, [key]: value } })),
         legend: {
             items,
             add: (entry: LegendEntry) => setItems((l) => [...l, entry]),

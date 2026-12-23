@@ -82,4 +82,31 @@ describe('useDeskKeys', () => {
         expect(first).not.toHaveBeenCalled();
         expect(second).toHaveBeenCalledTimes(1);
     });
+
+    it('Escape leaves focus mode unless something else owns it', () => {
+        const exitFocus = vi.fn();
+
+        renderHook(() => useDeskKeys({ exitFocus }));
+        document.body.innerHTML =
+            '<input /><div role="menu"><button id="m"></button></div><div role="dialog" data-workbench><button id="s"></button></div>';
+
+        for (const target of ['input', '#m', '#s'])
+            press({ key: 'Escape' }, document.querySelector(target) as Element);
+
+        const handled = new KeyboardEvent('keydown', {
+            key: 'Escape',
+            cancelable: true,
+        });
+
+        handled.preventDefault();
+        window.dispatchEvent(handled);
+        expect(exitFocus).not.toHaveBeenCalled();
+
+        press({ key: 'Escape' });
+        expect(exitFocus).toHaveBeenCalledTimes(1);
+
+        document.body.innerHTML = '<div role="alertdialog"></div>';
+        press({ key: 'Escape' });
+        expect(exitFocus).toHaveBeenCalledTimes(1);
+    });
 });

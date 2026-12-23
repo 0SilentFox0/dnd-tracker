@@ -212,7 +212,7 @@
         "b1": {
           "i0": "J / K for the next and previous section (while reading).",
           "i1": "] / [ for the next and previous scene (while reading).",
-          "i2": "T for the scenes panel on a narrow screen; H to hide or show the side panel; F for full screen.",
+          "i2": "T for the scenes panel on a narrow screen; H to hide or show the side panel; F for full screen (F or Esc to leave it).",
           "i3": "E to edit or leave the editor.",
           "i4": "N for the next slide in the text; ←/→ for the previous and next slide of the deck.",
           "i5": "B for the curtain: players see the chosen curtain slide, and position and music are not reset.",

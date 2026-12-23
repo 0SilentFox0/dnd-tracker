@@ -203,4 +203,31 @@ describe('page block of the inspector', () => {
         expect(legend).toEqual(['Читати']);
         expect(state).not.toBe('conflict');
     });
+
+    it('typing while "played" is being saved is not a conflict', async () => {
+        let reply = () => {};
+
+        vi.mocked(api.updateScenarioMeta).mockImplementationOnce(
+            () =>
+                new Promise((resolve) => {
+                    reply = () =>
+                        resolve({
+                            id: 'p1',
+                            status: 'played',
+                            version: 2,
+                        } as never);
+                })
+        );
+        renderWithConfirm(<Harness />);
+        open();
+        fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Enter' });
+        fireEvent.click(screen.getByRole('option', { name: 'Зіграно' }));
+        await act(async () => press('Зберегти'));
+
+        press('dirty');
+        await act(async () => reply());
+
+        expect(api.updateScenarioMeta).toHaveBeenCalledTimes(1);
+        expect(report.mock.calls.at(-1)?.[0]).toBe('dirty');
+    });
 });

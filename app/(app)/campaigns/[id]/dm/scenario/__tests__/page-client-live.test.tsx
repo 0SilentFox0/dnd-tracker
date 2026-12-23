@@ -77,14 +77,16 @@ vi.mock('@/components/scenario', () => ({
 vi.mock('@/components/scenario/editor', () => ({
     default: function Editor({
         onDraftReady,
+        desk,
     }: {
         onDraftReady: (d: object) => void;
+        desk: { formCarry?: object };
     }) {
         useEffect(() => {
             onDraftReady({ flush: mocks.flush, finish: mocks.finish });
         }, [onDraftReady]);
 
-        return <div data-testid="editor" />;
+        return <div data-testid="editor" data-carry={!!desk.formCarry} />;
     },
 }));
 vi.mock('@/components/scenario/desk/SceneBanner', () => ({
@@ -311,6 +313,15 @@ describe('ScenarioPageClient live layer', () => {
 
         nextSlideWorks();
         hostNeverRemounted();
+    });
+
+    it('hands the editor a place to keep unsaved page fields over a remount', async () => {
+        mount();
+        click('scenario.pageBody.edit');
+
+        const editor = await screen.findByTestId('editor');
+
+        expect(editor.getAttribute('data-carry')).toBe('true');
     });
 
     it('leaves edit mode with E through the draft, not around it', async () => {

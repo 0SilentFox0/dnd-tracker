@@ -6,7 +6,7 @@ import {
     type Announcements,
     type DragEndEvent,
     KeyboardSensor,
-    PointerSensor,
+    MouseSensor,
     TouchSensor,
     useSensor,
     useSensors,
@@ -20,7 +20,8 @@ export function useSectionSort(
     const t = useTranslations('scenarioDesk.sections.sort');
 
     const sensors = useSensors(
-        useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+        // not PointerSensor: it takes the touch first, and the browser's pan cancels it
+        useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
         useSensor(TouchSensor, {
             activationConstraint: { delay: 200, tolerance: 5 },
         }),

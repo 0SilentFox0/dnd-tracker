@@ -6,6 +6,7 @@ import {
     chordBlocked,
     shortcutBlocked,
 } from '@/lib/hooks/common/shortcut-guard';
+import { useEscape } from '@/lib/hooks/common/useEscape';
 
 export type DeskKeyAction =
     | 'nextSection'
@@ -15,6 +16,7 @@ export type DeskKeyAction =
     | 'scenes'
     | 'panel'
     | 'focus'
+    | 'exitFocus'
     | 'edit'
     | 'help';
 
@@ -37,6 +39,22 @@ export function useDeskKeys(handlers: DeskKeyHandlers): void {
     useEffect(() => {
         latest.current = handlers;
     });
+
+    // a dialog, menu, sheet or text field that owns Escape keeps it
+    useEscape(
+        !!handlers.exitFocus,
+        (e) => {
+            const target = e.target as Partial<Element> | null;
+
+            if (e.repeat || shortcutBlocked(e)) return;
+
+            if (target?.closest?.('[role="dialog"]')) return;
+
+            e.preventDefault();
+            latest.current.exitFocus?.();
+        },
+        { target: 'window', preventDefault: false }
+    );
 
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {

@@ -24,6 +24,8 @@ type DraftRef = {
     dirty: boolean;
     conflict: boolean;
     inFlight: Promise<void> | null;
+    /** A meta save is running: its cache write is ours, judged when it ends. */
+    holding: boolean;
     timer: ReturnType<typeof setTimeout> | null;
 };
 
@@ -52,8 +54,11 @@ export function useScenarioDraft(campaignId: string, page: ScenarioPage) {
         dirty: false,
         conflict: false,
         inFlight: null,
+        holding: false,
         timer: null,
     });
+
+    const syncRef = useRef(() => {});
 
     const save = useCallback(async () => {
         const r = ref.current;
@@ -134,6 +139,53 @@ export function useScenarioDraft(campaignId: string, page: ScenarioPage) {
         return !r.dirty && !r.conflict;
     }, [save]);
 
+    // a meta save that marks the scene played bumps the version: autosave waits and takes it over
+    const hold = useCallback(
+        async <T extends { version: number }>(
+            completesScene: boolean,
+            task: () => Promise<T>
+        ): Promise<T> => {
+            const r = ref.current;
+
+            while (r.inFlight) await r.inFlight;
+
+            const before = r.version;
+
+            const played = new Set(r.content.sections.map((s) => s.id));
+
+            let release = () => {};
+
+            r.inFlight = new Promise<void>((resolve) => {
+                release = resolve;
+            });
+            r.holding = true;
+
+            try {
+                const result = await task();
+
+                // any other step means someone else wrote too: left to the conflict check
+                if (completesScene && result.version === before + 1) {
+                    r.version = result.version;
+                    r.content = {
+                        ...r.content,
+                        sections: r.content.sections.map((s) =>
+                            played.has(s.id) ? { ...s, played: true } : s
+                        ),
+                    };
+                    setLocal(r.content);
+                }
+
+                return result;
+            } finally {
+                r.holding = false;
+                r.inFlight = null;
+                release();
+                syncRef.current();
+            }
+        },
+        []
+    );
+
     const setContent = useCallback(
         (fn: (c: ScenarioContent) => ScenarioContent) => {
             const r = ref.current;
@@ -213,7 +265,7 @@ export function useScenarioDraft(campaignId: string, page: ScenarioPage) {
 
             const r = ref.current;
 
-            if (!fresh || fresh.version <= r.version) return;
+            if (!fresh || r.holding || fresh.version <= r.version) return;
 
             if (r.dirty || r.inFlight || r.conflict) {
                 r.conflict = true;
@@ -230,6 +282,7 @@ export function useScenarioDraft(campaignId: string, page: ScenarioPage) {
             }
         };
 
+        syncRef.current = sync;
         sync();
 
         const pageHash = hashKey(scenarioKeys.page(campaignId, page.id));
@@ -258,6 +311,7 @@ export function useScenarioDraft(campaignId: string, page: ScenarioPage) {
         state,
         error,
         flush,
+        hold,
         reload,
         retainLocal,
         hasUnsavedChanges,

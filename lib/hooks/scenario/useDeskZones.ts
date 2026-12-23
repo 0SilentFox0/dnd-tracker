@@ -12,7 +12,11 @@ type Ai = { close: () => void; openPanel: (showPending: boolean) => void };
 /** Which side zones and sheets are up; at most one right sheet (the AI panel included). */
 export function useDeskZones(
     layout: DeskLayout,
-    { hasContext, ai }: { hasContext: boolean; ai: Ai }
+    {
+        hasContext,
+        editing,
+        ai,
+    }: { hasContext: boolean; editing: boolean; ai: Ai }
 ) {
     const [focus, setFocus] = useState(false);
 
@@ -21,6 +25,10 @@ export function useDeskZones(
     const [right, setRight] = useState<RightSheet | null>(null);
 
     const [railHidden, setRailHidden] = useContextRail();
+
+    // read-mode sheets: masked while editing, they would come back afterwards
+    if (editing && (right === 'entities' || right === 'summary'))
+        setRight(null);
 
     const drawer = layout.contextInDrawer;
 

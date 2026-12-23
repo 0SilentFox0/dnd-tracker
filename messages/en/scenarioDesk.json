@@ -22,6 +22,7 @@
         "light": "Light",
         "dark": "Dark"
     },
+    "emptyScene": "This scene is empty",
     "readAloud": "Read aloud",
     "secret": {
         "hint": "Secret: players do not see this"

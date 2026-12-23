@@ -12,7 +12,7 @@ const ROWS = [
     ['] / [', 'scenes'],
     ['T', 'drawer'],
     ['H', 'panel'],
-    ['F', 'focus'],
+    ['F / Esc', 'focus'],
     ['E', 'edit'],
     ['?', 'help'],
     ['N', 'nextRow'],

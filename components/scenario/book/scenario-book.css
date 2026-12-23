@@ -226,7 +226,13 @@ html.dark .scenario-book:not([data-theme]) {
 .scenario-book .sb-bar .toggle[aria-pressed="true"] { border-color: var(--verdigris); color: var(--verdigris); }
 @media (max-width: 640px) {
   .scenario-book .sb-bar-in { min-height: 48px; padding: 4px 10px; gap: 6px; }
-  .scenario-book .sb-bar-slot .sb-saved { display: none; }
+  /* only the quiet states hide: a failure needs its text and buttons, on a row of their own */
+  .scenario-book .sb-bar-slot .sb-saved:not([data-state="error"], [data-state="conflict"]) { display: none; }
+  .scenario-book .sb-bar-in:has(.sb-saved[data-state="error"], .sb-saved[data-state="conflict"]) { flex-wrap: wrap; }
+  .scenario-book .sb-bar-btns:has(.sb-saved[data-state="error"], .sb-saved[data-state="conflict"]) { flex: 1 1 100%; flex-wrap: wrap; justify-content: flex-end; overflow: visible; }
+  .scenario-book .sb-bar-btns > .sb-bar-slot:has(.sb-saved[data-state="error"], .sb-saved[data-state="conflict"]) { display: contents; }
+  .scenario-book .sb-bar-slot .sb-saved:is([data-state="error"], [data-state="conflict"]) { flex: 1 1 100%; flex-wrap: wrap; min-width: 0; white-space: normal; }
+  .scenario-book .sb-bar-slot .sb-saved .toggle { max-width: 100%; height: auto; white-space: normal; }
 }
 
 /* per-section "played" chip */

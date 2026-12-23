@@ -86,16 +86,25 @@ export function PagePropertiesForm({
         // a status change can bump the page version: an unsaved draft would then conflict
         if (titleMissing || !(await draft.flush())) return;
 
+        const completesScene =
+            page.kind === 'scene' &&
+            form.status === 'played' &&
+            page.status !== 'played';
+
         try {
-            await actions.updateMeta(page.id, {
-                title: form.title.trim(),
-                subtitle: form.subtitle.trim() || null,
-                status: form.status,
-                ...(page.kind === 'scene' && { arc: form.arc.trim() || null }),
-                ...(page.kind === 'hero' && {
-                    characterId: form.characterId || null,
-                }),
-            });
+            await draft.hold(completesScene, () =>
+                actions.updateMeta(page.id, {
+                    title: form.title.trim(),
+                    subtitle: form.subtitle.trim() || null,
+                    status: form.status,
+                    ...(page.kind === 'scene' && {
+                        arc: form.arc.trim() || null,
+                    }),
+                    ...(page.kind === 'hero' && {
+                        characterId: form.characterId || null,
+                    }),
+                })
+            );
 
             const next = items.filter((i) => i.label.trim());
 
