@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
     countTreeSkills,
     raceRacialSkills,
-} from '@/lib/utils/races/racial-skills';
+} from '@/systems/skilltrees/rules/racial-skills';
 
 const grouped = (id: string, name: string) => ({
     id,

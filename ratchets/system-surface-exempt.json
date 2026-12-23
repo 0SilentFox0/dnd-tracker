@@ -210,7 +210,6 @@
     "lib/utils/content/row-hash.ts": 2,
     "lib/utils/inventory/stash-actions.ts": 3,
     "lib/utils/races/race-summary.ts": 14,
-    "lib/utils/races/racial-skills.ts": 10,
     "lib/utils/rules/registry.ts": 3,
     "lib/utils/rules/reroll-token-on.ts": 3,
     "lib/utils/rules/systems/types-combat.ts": 7,

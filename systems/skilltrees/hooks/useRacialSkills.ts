@@ -6,7 +6,7 @@ import { useSkills } from '@/lib/hooks/skills';
 import {
     type RaceRacialSkills,
     raceRacialSkills,
-} from '@/lib/utils/races/racial-skills';
+} from '@/systems/skilltrees/rules/racial-skills';
 
 export function useRacialSkills(
     campaignId: string,

@@ -1,20 +1,19 @@
-import { branchLevelNodeId, racialNodeId } from '@/lib/utils/skills/progression/ids';
 import {
+    BRANCH_LEVELS,
+    type BranchGrid,
+    type BranchLevel,
+    branchLevelNodeId,
+    canLearn,
+    CIRCLES,
+    type LearnBlockReason,
     learnedInTree,
+    type ProgressionNode,
+    racialNodeId,
     skillPoints,
-} from '@/lib/utils/skills/progression/progress';
-import { canLearn } from '@/lib/utils/skills/progression/rules';
-import type {
-    BranchGrid,
-    BranchLevel,
-    LearnBlockReason,
-    ProgressionNode,
-    TreeNodes,
-} from '@/lib/utils/skills/progression/types';
+    type TreeNodes,
+} from '@/lib/utils/skills/progression';
 
 const NO_CELLS: BranchGrid = { outer: [], middle: [], inner: [] };
-
-import { BRANCH_LEVELS, CIRCLES } from '@/lib/utils/skills/progression/types';
 
 export interface NodeState {
     nodeId: string | null;

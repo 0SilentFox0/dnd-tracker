@@ -1,14 +1,17 @@
-import { realSkillId } from '@/lib/utils/skills/progression/ids';
-import type { RawBranch, RawSlot, RawTree } from '@/lib/utils/skills/progression/tree-json';
-import { CIRCLE_KEY } from '@/lib/utils/skills/progression/tree-json';
-import type { BranchLevel, Circle } from '@/lib/utils/skills/progression/types';
 import {
     BRANCH_LEVELS,
+    type BranchLevel,
+    type Circle,
+    CIRCLE_KEY,
     CIRCLE_SIZE,
     CIRCLES,
     RACIAL_BRANCH_ID,
     RACIAL_BRANCH_NAME,
-} from '@/lib/utils/skills/progression/types';
+    type RawBranch,
+    type RawSlot,
+    type RawTree,
+    realSkillId,
+} from '@/lib/utils/skills/progression';
 
 export type CellRef =
     | { kind: 'level'; branchId: string; level: BranchLevel }

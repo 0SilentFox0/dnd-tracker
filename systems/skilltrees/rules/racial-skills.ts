@@ -1,11 +1,11 @@
-import { realSkillId } from '@/lib/utils/skills/progression/ids';
-import { normalizeTree } from '@/lib/utils/skills/progression/normalize';
-import { readTreeJson } from '@/lib/utils/skills/progression/tree-json';
 import {
     BRANCH_LEVELS,
     type BranchLevel,
+    normalizeTree,
     RACIAL_BRANCH_ID,
-} from '@/lib/utils/skills/progression/types';
+    readTreeJson,
+    realSkillId,
+} from '@/lib/utils/skills/progression';
 
 export interface RacialSkillView {
     id: string;
