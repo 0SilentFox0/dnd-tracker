@@ -65,6 +65,8 @@ html.dark .scenario-book:not([data-theme]) {
 .scenario-book .sb-sec-expand .sb-sec-icon { width: 18px; height: 18px; color: var(--gold); }
 .scenario-book section.is-collapsed { margin-top: 20px; }
 .scenario-book section.is-collapsed .sb-sec-head { display: none; }
+/* the desk's accent follows the book's */
+.scenario-book { --sd-gold: var(--gold); }
 .scenario-book .sb-rows[data-collapsed] { display: none; }
 .scenario-book h3:where(:not(.sd-ctx *, [data-slot="side-sheet"] *)) { font-size: 21px; font-weight: 700; margin: 0 0 8px; }
 .scenario-book .row { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 40px; padding: 22px 0; border-bottom: 1px solid var(--rule); }

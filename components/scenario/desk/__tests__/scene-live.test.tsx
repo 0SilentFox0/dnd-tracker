@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SceneLive } from '../SceneLive';
 
 import { SideSheet } from '@/components/ui/side-sheet';
+import { singleKeysSuppressed } from '@/lib/hooks/common';
 import type { ScenarioPlay } from '@/lib/hooks/scenario';
 
 const audio = vi.hoisted(() => ({
@@ -31,7 +32,10 @@ vi.mock('@/lib/hooks/audio', () => ({
         dm: { control: { send: audio.send } },
     }),
 }));
-vi.mock('@/lib/hooks/common', () => ({ useNotify: () => vi.fn() }));
+vi.mock('@/lib/hooks/common', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('@/lib/hooks/common')>()),
+    useNotify: () => vi.fn(),
+}));
 
 const deck = vi.hoisted(() => ({
     data: undefined as undefined | { slides: { id: string }[] },
@@ -110,6 +114,19 @@ describe('SceneLive', () => {
         rerender(live(playStub()));
         press('KeyM');
         expect(audio.send).toHaveBeenLastCalledWith({ action: 'resume' });
+    });
+
+    it('M stays with the scene during a call, and is given back on leaving', () => {
+        const { rerender, unmount } = render(live(playStub()));
+
+        expect(singleKeysSuppressed()).toBe(true);
+
+        rerender(live(playStub(), false));
+        expect(singleKeysSuppressed()).toBe(false);
+
+        rerender(live(playStub()));
+        unmount();
+        expect(singleKeysSuppressed()).toBe(false);
     });
 
     it('M does nothing without a track', () => {

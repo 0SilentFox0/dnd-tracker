@@ -10,6 +10,7 @@ const KEY_M = /\bKeyM\b/;
 
 // file binding the physical M key -> file that calls useSuppressSingleKeys for it
 const ALLOWED: Record<string, string> = {
+    'components/scenario/desk/SceneLive.tsx': 'components/scenario/desk/SceneLive.tsx',
     'lib/hooks/world/useMapDrawing.ts': 'lib/hooks/world/useMapDrawing.ts',
     'lib/hooks/show/live/useShowLiveDesk.ts': 'lib/hooks/show/live/useShowLiveDesk.ts',
     'lib/utils/show/layers/tools.ts': 'components/show/editor/canvas/CanvasEditor.tsx',

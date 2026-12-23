@@ -93,7 +93,7 @@ html[data-palette="parchment"] .sd-banner::before { background: linear-gradient(
 /* inside the book the palette follows the book's own light/dark theme, not the app palette */
 .scenario-book {
   --sd-bg: var(--page); --sd-fade: var(--page); --sd-badge-fill: var(--page);
-  --sd-gold: var(--gold); --sd-gold-hi: #6b4f12; --sd-ink: var(--ink); --sd-text: var(--ink); --sd-muted: var(--ink-soft);
+  --sd-gold-hi: #6b4f12; --sd-ink: var(--ink); --sd-text: var(--ink); --sd-muted: var(--ink-soft);
   --sd-rust: var(--rust); --sd-blue: var(--night); --sd-verd: var(--verdigris); --sd-shade: var(--shade);
   --sd-cap-ink: #6b4f12; --sd-label: #6b4f12;
   --sd-panel: color-mix(in srgb, var(--page) 93%, var(--ink));
@@ -103,10 +103,10 @@ html[data-palette="parchment"] .sd-banner::before { background: linear-gradient(
   --sd-glow: none;
 }
 .scenario-book[data-theme="dark"], html.dark .scenario-book:not([data-theme]) {
-  --sd-gold-hi: #f0cf85; --sd-cap-ink: #f0cf85; --sd-label: var(--gold);
+  --sd-gold-hi: #f0cf85; --sd-cap-ink: #f0cf85; --sd-label: var(--sd-gold);
   --sd-glow: radial-gradient(120% 80% at 50% 0%, rgba(120, 70, 30, .18), transparent 60%), radial-gradient(80% 60% at 0% 100%, rgba(40, 60, 30, .18), transparent 70%);
 }
-.scenario-book .sd-cap { color: var(--sd-cap-ink); background: radial-gradient(circle, color-mix(in srgb, var(--gold) 14%, var(--page)), var(--page)); }
+.scenario-book .sd-cap { color: var(--sd-cap-ink); background: radial-gradient(circle, color-mix(in srgb, var(--sd-gold) 14%, var(--page)), var(--page)); }
 .scenario-book .sd-cap > span { color: var(--sd-cap-ink); }
 .scenario-book .sd-read-label { color: var(--sd-label); }
 .scenario-book .sd-title { text-shadow: none; }
