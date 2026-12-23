@@ -4,7 +4,7 @@
  * (same guards, result, log, XP, snapshots as the DM's button), one campaign-locked transaction per scene.
  * "prepared" scenes are never touched. Pusher is not published to; only the show pointer is cleared.
  *
- *   pnpm exec tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/db/end-active-battles.ts [--apply] [--allow-remote] [--scene <id,…>] [--campaign <id|name,…>]
+ *   pnpm exec tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/archive/db/end-active-battles.ts [--apply] [--allow-remote] [--scene <id,…>] [--campaign <id|name,…>]
  *   Without --apply it only reports (dry-run). Apply first writes a JSON state snapshot to .migration-backup/end-battles/.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -31,7 +31,7 @@ import {
     selectScenes,
     snapshotFileName,
     summarize,
-} from '@/scripts/db/lib/end-battles-plan';
+} from '@/scripts/archive/db/lib/end-battles-plan';
 import { assertSeedTarget } from '@/scripts/seed/seed-library-lib';
 
 async function loadActive(): Promise<ActiveSceneRow[]> {

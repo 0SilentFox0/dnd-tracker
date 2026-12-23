@@ -4,7 +4,7 @@ import { hashJson } from '@/lib/utils/battle/store/stable-json';
 import {
     type CapRow,
     planCapExt,
-} from '@/scripts/db/lib/backfill-cap-ext-plan';
+} from '@/scripts/archive/db/lib/backfill-cap-ext-plan';
 
 const legacy = (over: Partial<CapRow> = {}): CapRow => ({
     id: 'a',

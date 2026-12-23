@@ -1,4 +1,4 @@
-import { SPELL_POWER } from './spell-damage';
+import { SPELL_POWER } from '../spell-damage';
 
 import { jsonEqual } from '@/lib/utils/battle/store/stable-json';
 

@@ -319,7 +319,7 @@ export function countVocab(src: string, tokens: readonly string[]): number {
 ### Task 4.3: Бекфіл `moraleCap` (a58b01654)
 
 **Files:**
-- Create: `scripts/db/backfill-morale-cap-ext.ts`, `scripts/db/lib/backfill-morale-cap-ext-plan.ts` (зразок — `backfill-d20-ext-state.ts` + `-plan.ts`: dry-run типово, `--apply`, друк лічильників до/після, лише `state`)
+- Create: `scripts/archive/db/backfill-morale-cap-ext.ts`, `scripts/db/lib/backfill-morale-cap-ext-plan.ts` (зразок — `backfill-d20-ext-state.ts` + `-plan.ts`: dry-run типово, `--apply`, друк лічильників до/після, лише `state`)
 - Test: `scripts/db/__tests__/backfill-morale-cap-ext-plan.test.ts` (план: легасі → ext; вже ext → без змін; ідемпотентність — другий прогін 0 змін; `snapshot`/`snapshotHash` не в наборі оновлень)
 
 - [x] Тести → реалізація → коміт. Запуск на проді — **не в цій задачі** (крок деплою, окреме «так»).
@@ -412,7 +412,7 @@ export function countVocab(src: string, tokens: readonly string[]): number {
 
 **Деплой (після push, кожен крок за «так»):**
 1. Деплой (без DDL).
-2. `pnpm exec tsx scripts/db/backfill-morale-cap-ext.ts` на проді — dry-run, потім `--apply`.
+2. `pnpm exec tsx scripts/archive/db/backfill-morale-cap-ext.ts` на проді — dry-run, потім `--apply`.
 3. `pnpm exec tsx scripts/db/active-battles-report.ts` на проді.
 4. Якщо `legacyBattleData.lair = 0`, `legacyMoraleCap = 0`, `legacyResistSpent = 0` і Task 4.2 не знайшла читачів поза активним боєм — коміт «видалити legacy-читання lair/moraleCap» (`systems/lair/rules/state.ts` legacyLair, легасі-гілка `moraleCapOf` у `systems/morale/rules/cap.ts` і крок `upgrade` у `legacyShapes`), окремий push. Інакше — умова в STATUS.
 
@@ -469,7 +469,7 @@ export function countVocab(src: string, tokens: readonly string[]): number {
 - Задача 4.2: `ext.lair` не містить `resistSpent` (кодек `LairState`: active/usedRound/lastKey/baseResistances), тож `resistSpentOf` = `legendary.resistSpent ?? battleData.lair.resistSpent ?? 0` без змін; `lairStateOf` і `resistSpentOf` читають легасі `battleData.lair` зі snapshot (там воно й лежить; `state` його не містить, тому `upgradeLairState` у бекфілі `state` — no-op, але зареєстрований у `participant.upgradeState` за брифом).
 - Задача 4.2: читачі `lairStateOf`/`resistSpentOf` — лише `systems/lair/rules/{lair,round-start}.ts` (через `lairOf`: хід, касти, `patch-participant`, `resolve-source`, `view/hero`, HUD). Завершені бої, результат і журнал лігво не читають; fallback лишається в `systems/lair` (snapshot не переписується).
 - Задача 4.2: ratchet `system-surface-exempt` не дозволяє зростання, а нові лічильники називали б `moraleCap`/`lair` у `scripts/db/lib/battle-state-plan.ts`. Тому лічильники легасі-форм винесено в модулі: новий хук `participant.legacyShapes` (`{ id, present({ snapshot, slot }) }`), морально `moraleCap` (`systems/morale/rules/cap.ts`) і `resistSpent` (`systems/lair/rules/state.ts`); звіт друкує їх за `id` (`легасі форми moraleCap N, resistSpent N`, нулі показані). Поле `SceneReport.legacyMoraleCap` замінено на `legacyShapes: Record<string, number>` (ratchet surface: `battle-state-plan.ts` 14→4, `active-battles-report.ts` 2→0). `legacyMoraleCap` рахує `snapshot.combatStats|abilities.moraleCap` без `ext.morale` у `state` і важкі знімки (`changedSnapshots`/`removed`) у `battle_snapshots` вибраних боїв; бекфіл `state` їх не обнулить (history не переписується), тож для видалення fallback потрібні завершені/очищені бої.
-- Задача 4.3: lib-файл плану названо `scripts/db/lib/backfill-cap-ext-plan.ts` (не `backfill-morale-cap-ext-plan.ts`), бо шлях імпорту з `morale` додає surface-хіт, а ratchet не дозволяє зростання; сам скрипт `scripts/db/backfill-morale-cap-ext.ts` і тест `backfill-morale-cap-ext-plan.test.ts` — за брифом. План бере перший запис `legacyShapes` з кроком `upgrade` (без імен модулів). Список хуків — `scripts/db/lib/legacy-shapes.ts` (fallback-пресет + усі прийнятні аддони).
+- Задача 4.3: lib-файл плану названо `scripts/archive/db/lib/backfill-cap-ext-plan.ts` (не `backfill-morale-cap-ext-plan.ts`), бо шлях імпорту з `morale` додає surface-хіт, а ratchet не дозволяє зростання; сам скрипт `scripts/archive/db/backfill-morale-cap-ext.ts` і тест `backfill-morale-cap-ext-plan.test.ts` — за брифом. План бере перший запис `legacyShapes` з кроком `upgrade` (без імен модулів). Список хуків — `scripts/db/lib/legacy-shapes.ts` (fallback-пресет + усі прийнятні аддони).
 - Задача 4.3: `upgradeLegacyCap` не чіпає чужий слот (`system.key !== d20`): у знімках wfrp лежить `combatStats.moraleCap: 0` від ядрового писаря, і без цієї перевірки бекфіл перезаписав би слот wfrp слотом d20. `D20_STATE` додано до `systems/d20/rules/public.ts`.
 - Задача 4.3: бекфіл читає лише `battle_participants` боїв зі статусом `active` (як `loadScenes({status:'active'})`; призупинені — теж `active` з відкладеним рішенням). Прод-запуск не виконувався.
 - Задача 4.5: `slBonus` / `overcast` лишаються збереженими ключами схеми заклинання (`SpellMagicSchema`); у `lib/utils/battle/spell` `slBonus` читається через `degreeBonusOf` у schema.ts. `CastTestResult.overcastSteps/overcastDamage` і вхід `computeSpellPower.overcastDamage` не перейменовано (типи ядра, поза списком файлів). `CastState.extensionDamage` не серіалізується, тож кодек не потрібен.

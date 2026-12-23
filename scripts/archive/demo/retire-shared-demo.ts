@@ -1,5 +1,5 @@
 #!/usr/bin/env tsx
-import { assertSeedTarget } from '../seed/seed-library-lib';
+import { assertSeedTarget } from '@/scripts/seed/seed-library-lib';
 
 import { prisma } from '@/lib/db';
 

@@ -3,11 +3,11 @@
  * Copies the pre-ext morale cap (snapshot.combatStats / snapshot.abilities) of participants in active battles into the module's `ext` entry of `battle_participants.state`.
  * Expand-only: reads already fall back to the snapshot; `snapshot`/`snapshotHash` and `battle_snapshots` (history) are never written. Dry run by default; --apply writes with a compare-and-set on the old state text. Prints the report's legacy-shape counters before and after.
  *
- *   pnpm exec tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/db/backfill-morale-cap-ext.ts [--apply] [--allow-remote]
+ *   pnpm exec tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/archive/db/backfill-morale-cap-ext.ts [--apply] [--allow-remote]
  */
 import { Prisma } from '@prisma/client';
 
-import { planCapExt } from '@/scripts/db/lib/backfill-cap-ext-plan';
+import { planCapExt } from '@/scripts/archive/db/lib/backfill-cap-ext-plan';
 import type { RawDb } from '@/scripts/db/lib/battle-state-db';
 import {
     buildReport,

@@ -4,8 +4,8 @@
  * Only campaigns whose rule base is wfrp. A spell is rewritten only while it still equals its pre-power template row; edited rows are reported, never overwritten. sourceHash is not touched.
  * Dry run by default; --apply refuses while an affected campaign has an active battle, writes with a compare-and-swap on the six columns and saves a snapshot for --revert.
  *
- *   pnpm exec tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/templates/systems/wfrp/backfill-spell-missile.ts [--apply] [--allow-remote] [--snapshot-dir <dir>]
- *   pnpm exec tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/templates/systems/wfrp/backfill-spell-missile.ts --revert <file> [--force] [--allow-remote]
+ *   pnpm exec tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/templates/systems/wfrp/archive/backfill-spell-missile.ts [--apply] [--allow-remote] [--snapshot-dir <dir>]
+ *   pnpm exec tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/templates/systems/wfrp/archive/backfill-spell-missile.ts --revert <file> [--force] [--allow-remote]
  */
 import { Prisma } from '@prisma/client';
 import { mkdirSync, readFileSync } from 'node:fs';
@@ -43,7 +43,7 @@ import { assertSeedTarget } from '@/scripts/seed/seed-library-lib';
 const WFRP_BASE = 'wfrp';
 
 const TEMPLATE = fileURLToPath(
-    new URL('../../../../data/templates/grim-d100/spells.json', import.meta.url)
+    new URL('../../../../../data/templates/grim-d100/spells.json', import.meta.url)
 );
 
 function flag(argv: readonly string[], name: string): string | undefined {

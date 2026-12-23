@@ -7,7 +7,7 @@
     "scripts/constructor/{assistant-benchmark,assistant-check,source-sync-check}.ts",
     "scripts/constructor/assistant-check/{browser-app.tsx,browser-check.mjs,browser-server.mjs,__tests__/helpers/crash-worker.ts}",
     "scripts/content/profiles/{build-pack,check-batch,list-names,load}.ts",
-    "scripts/db/{backfill-*,*-report,end-active-battles,rename-legacy-ai-threads,sync-unit-initiative}.ts",
+    "scripts/db/{backfill-*,*-report,rename-legacy-ai-threads,sync-unit-initiative}.ts",
     "scripts/demo/backfill-world-fog.ts",
     "scripts/loadtest/seed.ts",
     "scripts/map-gen-preview.ts",
@@ -20,7 +20,7 @@
     "scripts/srd/{build-coverage-verdicts,extract-fixture}.ts",
     "scripts/templates/link-campaign.ts",
     "scripts/templates/*/build.ts",
-    "scripts/templates/systems/wfrp/{backfill-lore-picks,backfill-spell-missile,backfill-talent-stats,migrate-w6-advancement}.ts",
+    "scripts/templates/systems/wfrp/{migrate-w6-advancement,archive/backfill-lore-picks,archive/backfill-spell-missile,archive/backfill-talent-stats}.ts",
     "scripts/vercel-ignore.mjs",
     "systems/*/index.ts",
     "lib/i18n/request.ts"

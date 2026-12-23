@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { planLorePicks } from '@/scripts/templates/systems/wfrp/backfill-lore-picks-plan';
+import { planLorePicks } from '@/scripts/templates/systems/wfrp/archive/backfill-lore-picks-plan';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 
 const feat = (spellLists: string[], xp: string | undefined = 'arcane') => ({

@@ -8,7 +8,7 @@ import {
     parseArgs,
     selectScenes,
     summarize,
-} from '@/scripts/db/lib/end-battles-plan';
+} from '@/scripts/archive/db/lib/end-battles-plan';
 
 const scene = (
     id: string,

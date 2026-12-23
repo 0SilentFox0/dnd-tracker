@@ -122,7 +122,7 @@
   - Збережена мораль `battle_participants.morale` лишається колонкою (D6, питання 2).
 - **Легасі moraleCap.** `upgradeD20State` (`state.ts:96`) отримує legacy-читання. Якщо `ext.morale` відсутній, а знімок має `combatStats.moraleCap` або `abilities.moraleCap`, ext заповнюється з нього. Так легасі-читання переходить із `split-participant.ts:161-167` (ядро) у `systems/morale`, де живе до contract-кроку.
 
-  Бекфіл-скрипт `scripts/db/backfill-morale-cap-ext.ts` (dry-run типово, `--apply`) переносить значення в `state` активних і призупинених боїв. Він іде за зразком `backfill-d20-ext-state`, пише лише `state`, `snapshot`/`snapshotHash` не чіпає.
+  Бекфіл-скрипт `scripts/archive/db/backfill-morale-cap-ext.ts` (dry-run типово, `--apply`) переносить значення в `state` активних і призупинених боїв. Він іде за зразком `backfill-d20-ext-state`, пише лише `state`, `snapshot`/`snapshotHash` не чіпає.
 
   `active-battles-report` рахує `legacyMoraleCap` і в `state`, і в `battle_snapshots` незавершених боїв: відкат повертає стару форму.
 - **Лігво.** `upgradeLairState` реєструється в тому самому `upgradeState`. `resistSpentOf` читає `legendary.resistSpent ?? ext.lair.resistSpent ?? 0`; чи живе `resistSpent` у `ext.lair`, перевіряє перша задача.
@@ -176,7 +176,7 @@
 **Деплой.** Схема не змінюється, тому деплой звичайний, без `migrate deploy`-кроку. Порядок після мерджу:
 
 1. Push і деплой. Читання легасі-форми (upgrade-on-read у `systems/morale` і `systems/lair`) працює одразу.
-2. `pnpm exec tsx scripts/db/backfill-morale-cap-ext.ts` на проді: спершу dry-run, `--apply` лише після «так».
+2. `pnpm exec tsx scripts/archive/db/backfill-morale-cap-ext.ts` на проді: спершу dry-run, `--apply` лише після «так».
 3. `active-battles-report` на проді.
 4. Якщо всі три лічильники = 0, окремий коміт видаляє legacy-читання (частина 4, остання задача). Якщо ні, читання лишаються в системах, а в STATUS записується умова.
 

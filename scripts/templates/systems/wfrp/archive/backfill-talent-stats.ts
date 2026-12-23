@@ -1,14 +1,13 @@
 #!/usr/bin/env tsx
 /**
- * Lore Casting and Dark Weave moved from `wfrpSpellList` (the loader granted the whole list in battle) to `wfrpSpellPick` (one free spell, the rest for XP).
- * This writes the spells the hero used to get into `knownSpells` so nothing is lost. Additive: only appends missing ids, a second run writes nothing.
- * Dry run by default (--dry-run is accepted too); --apply writes with a compare-and-swap on `knownSpells`. Run it after the new feats reach the campaigns.
+ * Fills the `talentStats` cache (passive `modifyStat wfrpX flat` talents) on existing wfrp heroes. Additive: only that key is touched; a second run writes nothing.
+ * Dry run by default (--dry-run is accepted too); --apply writes with a compare-and-swap on the stored characteristics.
  *
- *   pnpm exec tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/templates/systems/wfrp/backfill-lore-picks.ts [--dry-run | --apply] [--allow-remote]
+ *   pnpm exec tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/templates/systems/wfrp/archive/backfill-talent-stats.ts [--dry-run | --apply] [--allow-remote]
  */
 import { Prisma } from '@prisma/client';
 
-import { planLorePicks } from './backfill-lore-picks-plan';
+import { planTalentStats } from './backfill-talent-stats-plan';
 
 import '@/lib/utils/rules/systems/registry';
 import { isRecord } from '@/lib/utils/common/is-record';
@@ -18,14 +17,6 @@ import type { RawDb } from '@/scripts/db/lib/raw-db';
 import { assertSeedTarget } from '@/scripts/seed/seed-library-lib';
 
 const WFRP_BASE = 'wfrp';
-
-function groupBy<T extends { campaignId: string }>(rows: T[]) {
-    const out = new Map<string, T[]>();
-
-    for (const r of rows) out.set(r.campaignId, [...(out.get(r.campaignId) ?? []), r]);
-
-    return out;
-}
 
 async function main() {
     const argv = process.argv.slice(2);
@@ -62,35 +53,32 @@ async function main() {
             })
             .map((c) => c.id);
 
-        const [heroes, feats, spells] = await Promise.all([
+        const [characters, feats] = await Promise.all([
             prisma.character.findMany({
                 where: { campaignId: { in: ids } },
-                select: {
-                    id: true,
-                    campaignId: true,
-                    characteristics: true,
-                    knownSpells: true,
-                },
+                select: { id: true, campaignId: true, characteristics: true },
             }),
             prisma.feat.findMany({
                 where: { campaignId: { in: ids } },
                 select: { id: true, campaignId: true, abilities: true },
             }),
-            prisma.spell.findMany({
-                where: { campaignId: { in: ids } },
-                select: { id: true, campaignId: true, lists: true },
-            }),
         ]);
 
-        const featsBy = groupBy(feats);
+        const byCampaign = new Map<
+            string,
+            Map<string, { abilities: unknown }>
+        >();
 
-        const spellsBy = groupBy(spells);
+        for (const f of feats) {
+            const m = byCampaign.get(f.campaignId) ?? new Map();
 
-        const plans = planLorePicks(
-            heroes,
-            (campaignId) =>
-                new Map((featsBy.get(campaignId) ?? []).map((f) => [f.id, f])),
-            (campaignId) => spellsBy.get(campaignId) ?? []
+            m.set(f.id, f);
+            byCampaign.set(f.campaignId, m);
+        }
+
+        const plans = planTalentStats(
+            characters,
+            (campaignId) => byCampaign.get(campaignId) ?? new Map()
         );
 
         const writes = plans.filter((p) => p.action === 'write');
@@ -101,7 +89,7 @@ async function main() {
 
         for (const p of writes)
             console.log(
-                `write ${p.id}: +${p.after.length - p.before.length} spells`
+                `write ${p.id}: talentStats ${JSON.stringify(p.after?.talentStats ?? null)}`
             );
 
         if (!apply || writes.length === 0) return;
@@ -109,7 +97,7 @@ async function main() {
         await db.$transaction(async (tx) => {
             for (const p of writes) {
                 const rows = await tx.$queryRaw<{ id: string }[]>(
-                    Prisma.sql`UPDATE characters SET "knownSpells" = ${JSON.stringify(p.after)}::jsonb WHERE id = ${p.id} AND "knownSpells" = ${JSON.stringify(p.before)}::jsonb RETURNING id`
+                    Prisma.sql`UPDATE characters SET characteristics = ${JSON.stringify(p.after)}::jsonb WHERE id = ${p.id} AND characteristics = ${JSON.stringify(p.before)}::jsonb RETURNING id`
                 );
 
                 if (rows.length !== 1)
