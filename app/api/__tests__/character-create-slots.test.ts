@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { packSpellSlots } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { createCharacter } from '@/app/api/campaigns/[id]/characters/create-character';
 import { prisma } from '@/lib/db';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { packSpellSlots } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 
 vi.mock('@/lib/utils/api/api-auth', () => ({
     requireAuth: vi.fn(),

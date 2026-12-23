@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { HEROES, packAbilities, packSpell } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { ParticipantSide } from '@/lib/constants/battle';
 import {
     makeParticipant,
@@ -16,6 +15,7 @@ import { countMarks, markKey } from '@/lib/utils/abilities/engine/effects/marks'
 import { castSpell } from '@/lib/utils/battle/spell';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { spellDice } from '@/lib/utils/spells/model/dice';
+import { HEROES, packAbilities, packSpell } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import type { BattleParticipant } from '@/types/battle';
 
 const LEVELS = ['basic', 'advanced', 'expert'].map(

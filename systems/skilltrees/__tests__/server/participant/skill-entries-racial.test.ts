@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { HEROES } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { fakeModule } from '@/lib/test/fake-modules';
 import { collectCharacterAbilities } from '@/lib/utils/abilities/build/collect';
 import { composition } from '@/lib/utils/rules/systems/catalog';
 import { buildTreeJson, racialNodeId } from '@/lib/utils/skills/progression';
+import { HEROES } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { resolveCharacterSkillEntries } from '@/systems/skilltrees/server/participant/skill-entries';
 
 const stored = new Map<string, unknown>();

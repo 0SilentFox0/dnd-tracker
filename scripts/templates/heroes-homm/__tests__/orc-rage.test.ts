@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { packAbilities } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { ParticipantSide } from '@/lib/constants/battle';
 import {
     makeParticipant,
@@ -11,6 +10,7 @@ import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
 import { countMarks } from '@/lib/utils/abilities/engine/effects/marks';
 import { AbilitySchema } from '@/lib/utils/abilities/schema';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { packAbilities } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import type { AbilityEvent } from '@/types/abilities';
 
 const EXPERT = 'racial-orcs-expert';

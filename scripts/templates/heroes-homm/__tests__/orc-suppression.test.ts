@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { HEROES, packAbilities, packSpell } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { ParticipantSide } from '@/lib/constants/battle';
 import {
     makeParticipant,
@@ -14,6 +13,7 @@ import { castSpell } from '@/lib/utils/battle/spell';
 import { computeSpellPower } from '@/lib/utils/battle/spell/power';
 import { weakenedAmount } from '@/lib/utils/battle/spell/weaken';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { HEROES, packAbilities, packSpell } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import type { AbilitySource, ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';

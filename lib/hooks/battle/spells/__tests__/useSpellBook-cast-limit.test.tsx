@@ -4,10 +4,10 @@ import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
-import { packAbilities } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { useSpellBook } from '@/lib/hooks/battle/spells/useSpellBook';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
+import { packAbilities } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import type { BookSpell } from '@/types/spells';
 
 const book = (id: string, level: number) =>

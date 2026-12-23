@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import { retaliate, retaliateTimes, swordUnit } from './helpers';
 
-import { packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
+import { packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { retaliationsUsedOf } from '@/systems/retaliation/rules/state';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';

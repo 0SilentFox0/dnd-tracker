@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import {
     AttackType,
     ParticipantSide,
@@ -14,6 +13,7 @@ import {
 import type { FlagKey } from '@/lib/utils/abilities/schema';
 import { resolveRetaliation } from '@/lib/utils/battle/attack/__tests__/helpers';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 const sword: BattleAttack = {

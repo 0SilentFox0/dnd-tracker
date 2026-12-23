@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import '@/lib/server/systems/registry';
-import { HEROES, packAbilities } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { createBattleParticipantFromCharacter } from '@/lib/server/battles/participant/from-character';
 import { seq } from '@/lib/utils/abilities/__tests__/fixtures';
@@ -12,6 +11,7 @@ import {
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
 import { applyResistance, hasImmunity } from '@/lib/utils/battle/resistance';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { HEROES, packAbilities } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { effectiveMorale } from '@/systems/morale/rules/effective-morale';
 import type { BattleParticipant } from '@/types/battle';
 

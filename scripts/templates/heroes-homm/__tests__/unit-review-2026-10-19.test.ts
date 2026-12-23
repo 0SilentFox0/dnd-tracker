@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { HEROES, packAbilities } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { AbilitySchema } from '@/lib/utils/abilities/schema';
+import { HEROES, packAbilities } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 
 const unit = (slug: string) => HEROES.bySlug('units', slug);
 

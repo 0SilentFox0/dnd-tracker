@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import {
     makeParticipant,
     resolved,
@@ -9,6 +8,7 @@ import {
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 
 describe('Вишкіл війська', () => {
     it('дає +1 до моралі раз на сторону, а не на кожного юніта раси', () => {

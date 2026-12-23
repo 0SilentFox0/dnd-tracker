@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { HEROES, packAbilities } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import {
     makeParticipant,
@@ -23,6 +22,7 @@ import { runAttackPhase } from '@/lib/utils/battle/attack-phase/run-attack-phase
 import { participantImmuneToSpell } from '@/lib/utils/battle/spell/spell-immunity';
 import { spellTargetingFor } from '@/lib/utils/battle/spell/spell-targeting';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { HEROES, packAbilities } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import type { AbilityEvent } from '@/types/abilities';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 

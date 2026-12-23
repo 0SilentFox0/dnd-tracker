@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import { resolveSpellSlotsFromCharacter } from '../from-character-spell-slots';
 
-import { packSpellSlots } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import type {
     CampaignSpellContext,
     CharacterFromPrisma,
 } from '@/lib/utils/battle/types/participant';
 import { heroSlotViews } from '@/lib/utils/battle/view';
+import { packSpellSlots } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 
 const slotsOf = (race: string, level: number) =>
     resolveSpellSlotsFromCharacter(

@@ -1,13 +1,13 @@
 import { NextResponse } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { packSpellSlots } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import * as mod from '@/app/api/campaigns/[id]/characters/[characterId]/route';
 import { prisma } from '@/lib/db';
 import { lockCharacters } from '@/lib/server/characters/lock';
 import { notifyCharacterOwners } from '@/lib/server/notifications/notify';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { packSpellSlots } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 
 vi.mock('@/lib/server/notifications/notify', () => ({
     notifyCharacterOwners: vi.fn().mockResolvedValue(0),

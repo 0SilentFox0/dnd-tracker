@@ -1,4 +1,3 @@
-import { packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { resolveAmount } from '@/lib/utils/abilities/engine/core/amount';
@@ -12,6 +11,7 @@ import {
     testMap,
 } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 

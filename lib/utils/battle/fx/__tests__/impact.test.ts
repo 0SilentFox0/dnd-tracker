@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import { action } from './action-fixture';
 
-import { packSpellFx } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import {
     ARCHETYPE_FX,
     FX_ARCHETYPES,
     impactFor as impactForSpec,
     mapAction,
 } from '@/lib/utils/battle/fx';
+import { packSpellFx } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import type { BattleAction } from '@/types/battle-actions';
 
 const impactFor = (action: BattleAction | undefined, id: string) =>

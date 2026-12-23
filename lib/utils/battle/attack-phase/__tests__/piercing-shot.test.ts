@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 
 import { runAttackPhase } from '../run-attack-phase';
 
-import { packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { resolved, seq } from '@/lib/utils/abilities/__tests__/fixtures';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 

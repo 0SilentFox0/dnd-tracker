@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { packSpellFx } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { auraOf, aurasOf, MAX_AURAS } from '@/lib/utils/battle/fx/aura';
+import { packSpellFx } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import type { ActiveEffect } from '@/types/battle';
 import { ParticipantSide } from '@/types/battle';
 

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { packAbilities } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import {
     makeParticipant,
     resolved,
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import { bakePassives } from '@/lib/utils/abilities/build/bake';
+import { packAbilities } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 
 const zehir = (level: number) => {
     const abilities = packAbilities('skills', 'personal-zehir').map((a) =>

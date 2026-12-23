@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import '@/lib/server/systems/registry';
-import { HEROES, packAbilities } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { attackBodySchema } from '@/lib/schemas/battles';
 import { context } from '@/lib/server/battles/__tests__/mutations/fixtures';
@@ -26,15 +25,16 @@ import {
     applyAuraZone,
     areaAuras,
 } from '@/lib/utils/abilities/engine/effects/area-aura';
-import { hasCondition } from '@/lib/utils/battle/conditions/query';
 import { AbilitySchema } from '@/lib/utils/abilities/schema';
-import { getAttackAbilityModifier } from '@/lib/utils/common/calculations';
+import { hasCondition } from '@/lib/utils/battle/conditions/query';
 import { averageAttackDamage } from '@/lib/utils/battle/damage/average';
 import { reactionOffers } from '@/lib/utils/battle/reaction/offers';
 import { applyResistance } from '@/lib/utils/battle/resistance';
 import { countDownRoundEffects } from '@/lib/utils/battle/turn/effects';
 import { bonusTargetCandidates } from '@/lib/utils/battle/view';
+import { getAttackAbilityModifier } from '@/lib/utils/common/calculations';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { HEROES, packAbilities } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { coreActionCost } from '@/systems/d20/rules/actions/availability';
 import { saveRollMode } from '@/systems/d20/rules/saves/roll-save';
 import { effectiveMorale } from '@/systems/morale/rules/effective-morale';

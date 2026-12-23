@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 
 import { context, goblin, participant } from './fixtures';
 
-import { packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { abilityActionMutation } from '@/lib/server/battles/mutations/ability-action/ability-action-mutation';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { REJECT } from '@/lib/utils/battle/store/reject';
+import { packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { pendingSlot } from '@/systems/morale/__tests__/pending';
 import type { BattleParticipant } from '@/types/battle';
 

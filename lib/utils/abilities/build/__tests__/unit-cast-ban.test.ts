@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { collectCharacterAbilities, collectUnitAbilities } from '../collect';
 
-import { packAbilities } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { composition } from '@/lib/utils/rules/systems/catalog';
+import { packAbilities } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 
 const orcs = {
     id: 'orcs',

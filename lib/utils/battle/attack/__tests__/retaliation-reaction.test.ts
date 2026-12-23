@@ -8,9 +8,7 @@ import {
     swordUnit,
 } from './helpers';
 
-import { packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { ParticipantSide } from '@/lib/constants/battle';
-import { CRITICAL_FAIL_EFFECTS } from '@/systems/d20/rules/crit/attack-table';
 import {
     makeEffect,
     resolved,
@@ -22,6 +20,8 @@ import { applyCriticalEffect } from '@/lib/utils/battle/attack';
 import { processStartOfTurn } from '@/lib/utils/battle/turn/start-end';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { parseRules } from '@/lib/utils/rules/schema';
+import { packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
+import { CRITICAL_FAIL_EFFECTS } from '@/systems/d20/rules/crit/attack-table';
 import { retaliationsUsedOf } from '@/systems/retaliation/rules/state';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';

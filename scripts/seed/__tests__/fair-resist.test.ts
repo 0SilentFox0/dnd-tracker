@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { HEROES } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { immunityAbilities } from '@/lib/utils/abilities/build/immunities';
 import { buildPartyPower, pickEnemyRoster } from '@/lib/utils/battle/balance';
@@ -13,6 +12,7 @@ import {
 import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/from-unit';
 import type { UnitFromPrisma } from '@/lib/utils/battle/types/participant';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { HEROES } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { d20RowData } from '@/scripts/shared/d20-row-data';
 
 async function packUnit(key: string) {

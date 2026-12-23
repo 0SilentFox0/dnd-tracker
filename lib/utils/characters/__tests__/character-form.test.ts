@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { packSpellSlots } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import {
     characterToFormData,
     formDataToCharacter,
     mergeLevelUpIntoForm,
 } from '@/lib/utils/characters/character-form';
+import { packSpellSlots } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import type { Character } from '@/types/characters';
 
 describe('mergeLevelUpIntoForm', () => {

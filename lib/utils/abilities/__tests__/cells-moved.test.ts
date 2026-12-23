@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { makeParticipant, resolved } from './fixtures';
 
-import { packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
+import { packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import type { BattleParticipant } from '@/types/battle';
 
 const dancer = (movementUsed?: number): BattleParticipant => {

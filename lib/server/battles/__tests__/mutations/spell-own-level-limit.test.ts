@@ -4,9 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { context, goblin, participant } from './fixtures';
 
 import '@/lib/server/systems/registry';
-import { packAbilities } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
+import { packAbilities } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import type { BattleParticipant, SpellGrant } from '@/types/battle';
 
 const spell = (id: string, level: number) =>

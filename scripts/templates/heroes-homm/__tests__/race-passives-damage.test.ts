@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { AbilitySchema } from '@/lib/utils/abilities/schema';
+import { packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 
 const EXPECTED: Record<string, Record<string, number>> = {
     humans: { melee: 10 },

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { packAbilities, packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import {
     makeParticipant,
     resolved,
@@ -11,6 +10,7 @@ import { AbilitySchema } from '@/lib/utils/abilities/schema';
 import { armEffects } from '@/lib/utils/battle/turn/effects';
 import { finishTurnEffects } from '@/lib/utils/battle/turn/end-turn-cleanup';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { packAbilities, packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 
 const LEVELS = ['basic', 'advanced', 'expert'].map(
     (level) => `racial-dark-elves-${level}`

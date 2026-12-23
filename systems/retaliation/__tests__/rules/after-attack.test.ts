@@ -1,8 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { ParticipantSide } from '@/lib/constants/battle';
-import type { CriticalEffect } from '@/types/battle-crits';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { swordUnit } from '@/lib/utils/battle/attack/__tests__/helpers';
@@ -11,6 +9,7 @@ import { type Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { AfterAttackCtx } from '@/lib/utils/rules/systems/types';
+import { packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { d20ProvokedOpportunity } from '@/systems/opportunity/rules/provoked';
 import { retaliationAfterAttack } from '@/systems/retaliation/rules/after-attack';
 import {
@@ -18,6 +17,7 @@ import {
     retaliationsUsedOf,
 } from '@/systems/retaliation/rules/state';
 import type { BattleParticipant } from '@/types/battle';
+import type { CriticalEffect } from '@/types/battle-crits';
 
 const rulesOf = (system: Ruleset['system']): Ruleset => ({
     ...DEFAULT_RULES,

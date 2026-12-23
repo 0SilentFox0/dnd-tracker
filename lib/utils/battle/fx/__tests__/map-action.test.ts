@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { action } from './action-fixture';
 
-import { packSpellFx } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { mapAction } from '@/lib/utils/battle/fx';
+import { packSpellFx } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 
 describe('mapAction', () => {
     it('melee hit with slashing → melee/physical', () => {

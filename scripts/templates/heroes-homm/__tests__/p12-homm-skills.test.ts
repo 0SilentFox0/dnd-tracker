@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { HEROES, packAbilities, packSpell } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { EffectSchema } from '@/lib/utils/abilities/schema';
 import { SpellDefinitionSchema } from '@/lib/utils/spells/model/schema';
+import { HEROES, packAbilities, packSpell } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 
 const firstEffect = (skill: string) =>
     packAbilities('skills', skill)[0].effects[0];
