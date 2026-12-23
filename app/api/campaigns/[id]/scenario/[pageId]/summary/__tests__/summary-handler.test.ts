@@ -117,6 +117,13 @@ const post = (body?: unknown) =>
         'p1'
     );
 
+const playSystem = (key: string) =>
+    vi.mocked(apiAuth.requireDM).mockResolvedValue({
+        userId: 'u1',
+        isDM: true,
+        campaign: { rules: { system: { key } } },
+    } as never);
+
 describe('generateSummaryHandler', () => {
     beforeEach(() => {
         vi.clearAllMocks();
@@ -132,10 +139,7 @@ describe('generateSummaryHandler', () => {
             object: generated,
             usage: { inputTokens: 10, outputTokens: 5 },
         });
-        vi.mocked(apiAuth.requireDM).mockResolvedValue({
-            userId: 'u1',
-            isDM: true,
-        } as never);
+        playSystem('homm');
         vi.mocked(prisma.scenarioPage.findUnique).mockResolvedValue(
             page() as never
         );
@@ -148,6 +152,22 @@ describe('generateSummaryHandler', () => {
 
         expect((await post()).status).toBe(403);
         expect(h.generate).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        ['homm', 'a D&D campaign set in the world of Heroes of Might and Magic V'],
+        ['dnd5e', 'a D&D 5e campaign in a classic heroic fantasy world'],
+        [
+            'wfrp',
+            'a grim dark fantasy tabletop campaign, set in a muddy late-medieval world of plague, superstition, hidden cults and ordinary people in over their heads',
+        ],
+    ])('the prompt names the world of the %s campaign', async (key, world) => {
+        playSystem(key);
+        await post();
+
+        expect(h.generate.mock.calls[0][0].prompt.split('\n')[0]).toBe(
+            `You summarize one scenario page for the dungeon master of ${world}.`
+        );
     });
 
     it('page of another campaign gets 403', async () => {

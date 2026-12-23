@@ -78,7 +78,7 @@ export type SystemKind = 'base' | 'addon' | 'preset';
 
 /** English prompt fragments that name the game world to a generator; see `aiSettingOf` */
 export interface AiSetting {
-    /** Follows "a player of" */
+    /** Follows "a player of" or "the dungeon master of" */
     campaign: string;
     /** Opens an image prompt, before the hero's name */
     portrait: string;

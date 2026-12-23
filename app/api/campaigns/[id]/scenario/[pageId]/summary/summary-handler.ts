@@ -5,6 +5,7 @@ import { aiGuard } from '@/app/api/campaigns/[id]/ai/ai-handlers/guard';
 import { pickDmSmartTextModel } from '@/lib/ai/dm-model';
 import { aiErrorMessage } from '@/lib/ai/errors';
 import { guarded } from '@/lib/ai/guarded';
+import { aiSettingOf } from '@/lib/ai/setting';
 import { AI_BODY_LIMITS, AI_LIMITS, AI_RATE_LIMITS } from '@/lib/constants/ai';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { languageName } from '@/lib/i18n/language-name';
@@ -33,9 +34,9 @@ import {
     filterSummaryEntities,
 } from '@/lib/utils/scenario/summary/input';
 
-const instruction = (language: string) =>
+const instruction = (language: string, campaign: string) =>
     [
-        'You summarize one page of a D&D campaign scenario for the dungeon master.',
+        `You summarize one scenario page for the dungeon master of ${campaign}.`,
         `Write in ${language}.`,
         'overview and events are for the DM: what the page is about and the key beats in order.',
         'secrets are the hidden layer: facts that players must not learn (the ||double bars|| text and DM notes); overview, events and digest must not reveal them.',
@@ -133,13 +134,15 @@ export const generateSummaryHandler = (
 
             if (!choice) return errorResponse(API_ERRORS.AI_KEY_MISSING, 400);
 
+            const { campaign } = aiSettingOf(access.campaign.rules);
+
             let result;
 
             try {
                 result = await generateObject({
                     model: choice.model,
                     schema: lenientSummarySchema,
-                    prompt: `${instruction(languageName(locale))}\n\n${input.prompt}`,
+                    prompt: `${instruction(languageName(locale), campaign)}\n\n${input.prompt}`,
                     abortSignal: req.signal,
                 });
             } catch (error) {
