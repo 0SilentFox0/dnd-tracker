@@ -301,6 +301,130 @@ describe('copyMaps', () => {
         );
     });
 
+    describe('painted terrain', () => {
+        const url = (name: string) =>
+            `https://x.test/storage/battle-maps/src/${name}.png`;
+
+        const painted = () =>
+            source({
+                header: {
+                    cols: 10,
+                    rows: 8,
+                    background: BG,
+                    artBaked: true,
+                    terrainBaked: true,
+                    terrainAnimUrl: url('anim'),
+                },
+                terrain: {
+                    id: 't1',
+                    battleMapId: 'm1',
+                    worldMapId: null,
+                    scene: { v: 1, stamps: [], masks: [url('m0'), url('m1')] },
+                    sceneVersion: 7,
+                    bakedUrl: BG,
+                    bakedSceneVersion: 6,
+                    animUrl: url('anim'),
+                },
+            });
+
+        it('copies the scene with its own mask and animation files', async () => {
+            setup([painted()]);
+
+            expect((await run()).skipped).toEqual([]);
+
+            const moved = new Map(
+                h.copyObject.mock.calls.map(([, from, to]) => [
+                    `https://x.test/storage/battle-maps/${from}`,
+                    `https://x.test/storage/battle-maps/${to}`,
+                ])
+            );
+
+            expect([...moved.keys()].toSorted()).toEqual(
+                [BG, url('anim'), url('m0'), url('m1')].toSorted()
+            );
+
+            const { header, terrain } = h.create.mock.calls[0][0].data;
+
+            expect(header).toMatchObject({
+                background: moved.get(BG),
+                terrainAnimUrl: moved.get(url('anim')),
+                terrainBaked: true,
+            });
+            expect(terrain.create).toEqual({
+                scene: {
+                    v: 1,
+                    stamps: [],
+                    masks: [moved.get(url('m0')), moved.get(url('m1'))],
+                },
+                sceneVersion: 7,
+                bakedUrl: moved.get(BG),
+                bakedSceneVersion: 6,
+                animUrl: moved.get(url('anim')),
+            });
+            expect(
+                JSON.stringify(h.create.mock.calls[0][0].data)
+            ).not.toContain('/src/');
+        });
+
+        it('one failed mask fails the map and removes the files already copied', async () => {
+            vi.spyOn(console, 'warn').mockImplementation(() => {});
+            h.copyObject.mockImplementation(
+                async (_b: string, from: string, to: string) =>
+                    from.includes('m1')
+                        ? { ok: false, message: 'gone' }
+                        : { ok: true, url: `https://x.test/${to}` }
+            );
+            setup([painted()]);
+
+            expect((await run()).skipped).toEqual([
+                { name: 'Cave', reason: 'file-failed' },
+            ]);
+            expect(h.create).not.toHaveBeenCalled();
+
+            const copied = h.copyObject.mock.calls
+                .filter(([, from]) => !from.includes('m1'))
+                .map(([, , to]) => `https://x.test/${to}`);
+
+            expect(copied).toHaveLength(3);
+            expect(h.removeFiles).toHaveBeenCalledExactlyOnceWith(
+                'tgt',
+                expect.arrayContaining(copied)
+            );
+        });
+
+        it('a row failure removes every copied file', async () => {
+            vi.spyOn(console, 'error').mockImplementation(() => {});
+            h.create.mockRejectedValue(new Error('db'));
+            setup([painted()]);
+
+            expect((await run()).skipped[0].reason).toBe('error');
+            expect(h.removeFiles.mock.calls[0][1]).toHaveLength(4);
+        });
+
+        it('keeps an animation file that is not of the source campaign as it is', async () => {
+            const foreign = 'https://x.test/storage/battle-maps/other/a.png';
+
+            setup([
+                source({
+                    header: {
+                        cols: 10,
+                        rows: 8,
+                        background: BG,
+                        terrainAnimUrl: foreign,
+                    },
+                }),
+            ]);
+
+            await run();
+
+            const { header, terrain } = h.create.mock.calls[0][0].data;
+
+            expect(header.terrainAnimUrl).toBe(foreign);
+            expect(terrain).toBeUndefined();
+            expect(h.copyObject).toHaveBeenCalledOnce();
+        });
+    });
+
     it('drops bakedUrl when it no longer matches the background', async () => {
         setup([
             source({

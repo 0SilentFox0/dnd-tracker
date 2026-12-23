@@ -117,4 +117,7 @@ export const conflict = () => new ContentError(API_ERRORS.BATTLE_MAP_CONFLICT, 4
 
 export const plain = (v: unknown) => JSON.parse(JSON.stringify(v)) as unknown;
 
-export type Released = { campaignId: string; urls: (string | null)[] };
+export type Released = {
+    campaignId: string;
+    urls: (string | null | undefined)[];
+};

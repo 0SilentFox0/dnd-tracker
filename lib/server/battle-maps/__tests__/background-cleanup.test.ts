@@ -4,6 +4,8 @@ const h = vi.hoisted(() => ({
     map: vi.fn(),
     version: vi.fn(),
     scene: vi.fn(),
+    terrain: vi.fn(),
+    art: vi.fn(),
     remove: vi.fn(),
     raw: vi.fn(),
 }));
@@ -15,6 +17,8 @@ vi.mock('@/lib/db', () => {
         battleMap: { findFirst: h.map },
         battleMapVersion: { findFirst: h.version },
         battleScene: { findFirst: h.scene },
+        terrainArt: { findFirst: h.terrain },
+        battleMapArt: { findFirst: h.art },
     };
 
     return {
@@ -34,6 +38,8 @@ describe('removeUnreferencedBackgrounds', () => {
         h.map.mockResolvedValue(null);
         h.version.mockResolvedValue(null);
         h.scene.mockResolvedValue(null);
+        h.terrain.mockResolvedValue(null);
+        h.art.mockResolvedValue(null);
         h.raw.mockResolvedValue([]);
     });
 
@@ -65,6 +71,18 @@ describe('removeUnreferencedBackgrounds', () => {
         await removeUnreferencedBackgrounds('c1', ['https://s/anim.png']);
 
         expect(JSON.stringify(query.mock.calls[0][0].where)).toContain('terrainAnimUrl');
+        expect(h.remove).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        ['the painted terrain of a map', h.terrain],
+        ['the drawn art of a map', h.art],
+    ])('keeps a file still referenced by %s', async (_name, query) => {
+        query.mockResolvedValue({ id: 'x' });
+
+        await removeUnreferencedBackgrounds('c1', ['https://s/x.png']);
+
+        expect(JSON.stringify(query.mock.calls[0][0].where)).toContain('https://s/x.png');
         expect(h.remove).not.toHaveBeenCalled();
     });
 

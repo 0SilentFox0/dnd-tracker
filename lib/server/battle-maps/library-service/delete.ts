@@ -1,10 +1,13 @@
 import type { Prisma } from '@prisma/client';
 
+import type { Released } from './shared';
+
 import { prisma } from '@/lib/db';
 import {
     backgroundOf,
     removeUnreferencedBackgrounds,
 } from '@/lib/server/battle-maps/background-cleanup';
+import { terrainFilesOf } from '@/lib/server/battle-maps/map-files';
 
 /** Row lock serializes against battle creation, which share-locks the map before pinning it. */
 export async function lockMapRow(
@@ -18,7 +21,7 @@ export async function lockMapRow(
 }
 
 export async function deleteMap(mapId: string): Promise<'ok' | 'in-use'> {
-    let released: { campaignId: string; urls: (string | null)[] } | undefined;
+    let released: Released | undefined;
 
     const result = await prisma.$transaction(async (tx) => {
         await lockMapRow(tx, mapId, 'update');
@@ -28,7 +31,14 @@ export async function deleteMap(mapId: string): Promise<'ok' | 'in-use'> {
 
         const row = await tx.battleMap.findUnique({
             where: { id: mapId },
-            select: { campaignId: true, header: true },
+            select: {
+                campaignId: true,
+                header: true,
+                art: { select: { bakedUrl: true } },
+                terrain: {
+                    select: { scene: true, bakedUrl: true, animUrl: true },
+                },
+            },
         });
 
         const versions = await tx.battleMapVersion.findMany({
@@ -42,9 +52,14 @@ export async function deleteMap(mapId: string): Promise<'ok' | 'in-use'> {
             campaignId: row?.campaignId ?? '',
             urls: [
                 backgroundOf(row?.header),
-                ...versions.map((v) =>
-                    backgroundOf((v.payload as { header?: unknown }).header)
-                ),
+                row?.art?.bakedUrl,
+                row?.terrain?.bakedUrl,
+                ...terrainFilesOf(row?.header, row?.terrain),
+                ...versions.flatMap((v) => {
+                    const { header } = v.payload as { header?: unknown };
+
+                    return [backgroundOf(header), ...terrainFilesOf(header)];
+                }),
             ],
         };
 

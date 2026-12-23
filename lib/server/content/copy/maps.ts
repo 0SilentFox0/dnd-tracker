@@ -1,19 +1,19 @@
 import { type Prisma } from '@prisma/client';
 
 import 'server-only';
-import {
-    BATTLE_MAP_BACKGROUND_FORMATS,
-} from '@/lib/constants/map-limits';
 import { prisma } from '@/lib/db';
-import {
-    ownedBattleMapBackgroundPath,
-    removeBattleMapBackgroundFiles,
-} from '@/lib/server/battle-maps/background-upload';
+import { backgroundOf } from '@/lib/server/battle-maps/background-cleanup';
 import { campaignMapMaxSide } from '@/lib/server/battle-maps/campaign-limits';
+import {
+    copiedHeader,
+    type CopiedMapFiles,
+    copiedTerrain,
+    copyMapFiles,
+    terrainFilesOf,
+} from '@/lib/server/battle-maps/map-files';
 import { getCampaignPlan } from '@/lib/server/billing/entitlements';
-import { BATTLE_MAPS_BUCKET } from '@/lib/supabase/battle-map-storage';
-import { copyStorageObject } from '@/lib/supabase/copy-object';
 import { limitsOf } from '@/lib/utils/billing/plan';
+import { asRecord } from '@/lib/utils/common/json';
 
 export type MapCopySkipReason =
     | 'exists'
@@ -29,55 +29,76 @@ export interface CopyMapsResult {
 
 const normalized = (name: string) => name.trim().toLowerCase();
 
-const withBackground = (header: unknown, background: string) => ({
-    ...(header as Record<string, unknown>),
-    background,
-});
+type SourceMap = Prisma.BattleMapGetPayload<{
+    include: { chunks: true; art: true; terrain: true };
+}>;
 
-const backgroundOf = (header: unknown) => {
-    const value = (header as { background?: unknown } | null)?.background;
+/** Null when the target reached its map limit meanwhile. */
+const createCopy = (
+    map: SourceMap,
+    files: CopiedMapFiles,
+    target: { campaignId: string; mapLimit: number }
+) =>
+    prisma.$transaction(async (tx) => {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`battle-map-create:${target.campaignId}`}))`;
 
-    return typeof value === 'string' ? value : null;
-};
+        const count = await tx.battleMap.count({
+            where: { campaignId: target.campaignId },
+        });
 
-async function removeQuietly(campaignId: string, url: string) {
-    try {
-        await removeBattleMapBackgroundFiles(campaignId, [url]);
-    } catch (error) {
-        console.warn('[content-copy] map background cleanup failed', error);
-    }
-}
+        if (count >= target.mapLimit) return null;
 
-async function copyBackground(
-    sourceCampaignId: string,
-    targetCampaignId: string,
-    url: string | null
-): Promise<{ ok: true; url: string | null } | { ok: false }> {
-    const from = url && ownedBattleMapBackgroundPath(sourceCampaignId, url);
+        const background = backgroundOf(map.header);
 
-    if (!url || !from) return { ok: true, url };
+        const bakedUrl =
+            background && map.art?.bakedUrl === background
+                ? files.urlOf(background)
+                : null;
 
-    const ext = (Object.values(BATTLE_MAP_BACKGROUND_FORMATS) as string[]).find(
-        (e) => from.endsWith(`.${e}`)
-    );
-
-    if (!ext) return { ok: false };
-
-    const to = `${targetCampaignId}/${crypto.randomUUID().replace(/-/g, '')}.${ext}`;
-
-    const copied = await copyStorageObject(BATTLE_MAPS_BUCKET, from, to);
-
-    if (!copied.ok) {
-        console.warn(
-            '[content-copy] map background copy failed',
-            copied.message
-        );
-
-        return { ok: false };
-    }
-
-    return { ok: true, url: copied.url };
-}
+        return tx.battleMap.create({
+            data: {
+                campaignId: target.campaignId,
+                name: map.name,
+                cols: map.cols,
+                rows: map.rows,
+                header: copiedHeader(
+                    asRecord(map.header),
+                    files
+                ) as Prisma.InputJsonObject,
+                mapVersion: 1,
+                ...(map.art && {
+                    art: {
+                        create: {
+                            scene: map.art.scene as Prisma.InputJsonValue,
+                            sceneVersion: 1,
+                            bakedUrl,
+                            bakedAt: bakedUrl ? new Date() : null,
+                            bakedSceneVersion: bakedUrl ? 1 : null,
+                        },
+                    },
+                }),
+                ...(map.terrain && {
+                    terrain: {
+                        create: copiedTerrain(map.terrain, background, files),
+                    },
+                }),
+                chunks: {
+                    create: map.chunks.map((c) => ({
+                        cx: c.cx,
+                        cy: c.cy,
+                        data: c.data,
+                        ...(c.tileLayers === null
+                            ? {}
+                            : {
+                                  tileLayers:
+                                      c.tileLayers as Prisma.InputJsonValue,
+                              }),
+                    })),
+                },
+            },
+            select: { id: true },
+        });
+    });
 
 export async function copyMaps(args: {
     sourceCampaignId: string;
@@ -91,7 +112,7 @@ export async function copyMaps(args: {
 
     const sources = await prisma.battleMap.findMany({
         where: { campaignId: sourceCampaignId, id: { in: args.ids } },
-        include: { chunks: true, art: true },
+        include: { chunks: true, art: true, terrain: true },
         orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     });
 
@@ -148,83 +169,25 @@ export async function copyMaps(args: {
             continue;
         }
 
-        const background = await copyBackground(
-            sourceCampaignId,
-            targetCampaignId,
-            backgroundOf(map.header)
-        );
+        const files = await copyMapFiles(sourceCampaignId, targetCampaignId, [
+            backgroundOf(map.header),
+            ...terrainFilesOf(map.header, map.terrain),
+        ]);
 
-        if (!background.ok) {
+        if (!files) {
             skip('file-failed');
 
             continue;
         }
 
-        const copiedFile =
-            background.url !== backgroundOf(map.header) ? background.url : null;
-
         try {
-            const created = await prisma.$transaction(async (tx) => {
-                await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`battle-map-create:${targetCampaignId}`}))`;
-
-                if (
-                    (await tx.battleMap.count({
-                        where: { campaignId: targetCampaignId },
-                    })) >= mapLimit
-                )
-                    return null;
-
-                const sourceBackground = backgroundOf(map.header);
-
-                const bakedUrl =
-                    map.art?.bakedUrl &&
-                    map.art.bakedUrl === sourceBackground
-                        ? background.url
-                        : null;
-
-                return tx.battleMap.create({
-                    data: {
-                        campaignId: targetCampaignId,
-                        name: map.name,
-                        cols: map.cols,
-                        rows: map.rows,
-                        header: (background.url
-                            ? withBackground(map.header, background.url)
-                            : map.header) as Prisma.InputJsonObject,
-                        mapVersion: 1,
-                        ...(map.art && {
-                            art: {
-                                create: {
-                                    scene: map.art.scene as Prisma.InputJsonValue,
-                                    sceneVersion: 1,
-                                    bakedUrl,
-                                    bakedAt: bakedUrl ? new Date() : null,
-                                    bakedSceneVersion: bakedUrl ? 1 : null,
-                                },
-                            },
-                        }),
-                        chunks: {
-                            create: map.chunks.map((c) => ({
-                                cx: c.cx,
-                                cy: c.cy,
-                                data: c.data,
-                                ...(c.tileLayers === null
-                                    ? {}
-                                    : {
-                                          tileLayers:
-                                              c.tileLayers as Prisma.InputJsonValue,
-                                      }),
-                            })),
-                        },
-                    },
-                    select: { id: true },
-                });
+            const created = await createCopy(map, files, {
+                campaignId: targetCampaignId,
+                mapLimit,
             });
 
             if (!created) {
-                if (copiedFile)
-                    await removeQuietly(targetCampaignId, copiedFile);
-
+                await files.discard();
                 skip('limit');
 
                 continue;
@@ -236,7 +199,7 @@ export async function copyMaps(args: {
 
             result.created.push({ id: created.id, name: map.name });
         } catch (error) {
-            if (copiedFile) await removeQuietly(targetCampaignId, copiedFile);
+            await files.discard();
 
             console.error('copyMaps row failed', map.id, error);
 

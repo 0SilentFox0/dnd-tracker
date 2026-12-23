@@ -26,7 +26,12 @@ const isInPlan = async (
 const isReferenced = async (
     tx: Pick<
         typeof prisma,
-        'battleMap' | 'battleMapVersion' | 'battleScene' | '$queryRaw'
+        | 'battleMap'
+        | 'battleMapVersion'
+        | 'battleMapArt'
+        | 'terrainArt'
+        | 'battleScene'
+        | '$queryRaw'
     >,
     campaignId: string,
     url: string
@@ -50,6 +55,21 @@ const isReferenced = async (
                     { payload: { path: ['header', 'terrainAnimUrl'], equals: url } },
                 ],
             },
+            select: { mapId: true },
+        })) ||
+        (await tx.terrainArt.findFirst({
+            where: {
+                battleMap: { campaignId },
+                OR: [
+                    { bakedUrl: url },
+                    { animUrl: url },
+                    { scene: { path: ['masks'], array_contains: [url] } },
+                ],
+            },
+            select: { id: true },
+        })) ||
+        (await tx.battleMapArt.findFirst({
+            where: { map: { campaignId }, bakedUrl: url },
             select: { mapId: true },
         })) ||
         // a battle detached from its library map keeps the map inline

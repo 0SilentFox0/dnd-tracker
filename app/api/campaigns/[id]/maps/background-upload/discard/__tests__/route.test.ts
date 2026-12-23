@@ -5,6 +5,8 @@ const db = vi.hoisted(() => {
         battleMap: { findFirst: vi.fn() },
         battleMapVersion: { findFirst: vi.fn() },
         battleScene: { findFirst: vi.fn() },
+        terrainArt: { findFirst: vi.fn() },
+        battleMapArt: { findFirst: vi.fn() },
         $executeRaw: vi.fn(async () => 1),
         $queryRaw: vi.fn(async (): Promise<unknown[]> => []),
         $transaction: vi.fn(),

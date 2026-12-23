@@ -16,7 +16,13 @@ export async function createMap(
     campaignId: string,
     input: BattleMapInput,
     tileLayers: TileSnapshot = {},
-    art?: Prisma.BattleMapArtUncheckedCreateWithoutMapInput
+    {
+        art,
+        terrain,
+    }: {
+        art?: Prisma.BattleMapArtUncheckedCreateWithoutMapInput;
+        terrain?: Prisma.TerrainArtUncheckedCreateWithoutBattleMapInput;
+    } = {}
 ): Promise<BattleMapBrief> {
     const { header, chunks, headerJson, payloadJson } = payloadOf(input);
 
@@ -54,6 +60,11 @@ export async function createMap(
         if (art)
             await tx.battleMapArt.create({
                 data: { ...art, mapId: created.id },
+            });
+
+        if (terrain)
+            await tx.terrainArt.create({
+                data: { ...terrain, battleMapId: created.id },
             });
 
         return created;

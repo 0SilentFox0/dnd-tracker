@@ -33,6 +33,8 @@ const db = vi.hoisted(() => {
 
     const arts = new Map<string, Record<string, unknown>>();
 
+    const terrains = new Map<string, Record<string, unknown>>();
+
     let seq = 0;
 
     const api = {
@@ -185,6 +187,19 @@ const db = vi.hoisted(() => {
                 arts.has(where.mapId) ? 1 : 0
             ),
         },
+        terrainArt: {
+            findUnique: vi.fn(
+                async ({ where }: { where: { battleMapId: string } }) =>
+                    terrains.get(where.battleMapId) ?? null
+            ),
+            create: vi.fn(
+                async ({ data }: { data: { battleMapId: string } }) => {
+                    terrains.set(data.battleMapId, data);
+
+                    return data;
+                }
+            ),
+        },
         battleScene: {
             findMany: vi.fn(async ({ where }: { where: { mapId: string } }) =>
                 scenes.filter((s) => s.mapId === where.mapId)
@@ -210,8 +225,10 @@ const db = vi.hoisted(() => {
         versions,
         scenes,
         arts,
+        terrains,
         reset: () => {
             arts.clear();
+            terrains.clear();
             maps.clear();
             chunks.length = 0;
             versions.length = 0;
@@ -238,7 +255,28 @@ const storage = vi.hoisted(() => ({
 }));
 
 vi.mock('@/lib/supabase/battle-map-storage', () => ({
+    BATTLE_MAPS_BUCKET: 'battle-maps',
     resolveMapBackgroundForPersistence: storage.resolve,
+}));
+
+const files = vi.hoisted(() => ({
+    copy: vi.fn(),
+    remove: vi.fn(),
+    removeUnreferenced: vi.fn(),
+}));
+
+vi.mock('@/lib/supabase/copy-object', () => ({ copyStorageObject: files.copy }));
+vi.mock('@/lib/server/battle-maps/background-upload', () => ({
+    ownedBattleMapBackgroundPath: (campaignId: string, url: string) =>
+        url.startsWith(`https://files.test/${campaignId}/`)
+            ? url.slice('https://files.test/'.length)
+            : null,
+    removeBattleMapBackgroundFiles: files.remove,
+    verifyBattleMapBackground: vi.fn(async () => 'valid'),
+}));
+vi.mock('@/lib/server/battle-maps/background-cleanup', async (original) => ({
+    ...(await original<object>()),
+    removeUnreferencedBackgrounds: files.removeUnreferenced,
 }));
 
 import { clearGeometryCache } from '../assemble';
@@ -941,5 +979,156 @@ describe('battle map library service', () => {
         await cloneMap(source, undefined);
 
         expect(seen).toEqual([true]);
+    });
+
+    describe('painted terrain', () => {
+        const file = (name: string) => `https://files.test/c1/${name}.png`;
+
+        const paintedMap = async () => {
+            const { id } = await createMap(
+                'c1',
+                input({
+                    map: {
+                        cols: 20,
+                        rows: 20,
+                        background: file('bg'),
+                        opacity: 0.5,
+                        artBaked: true,
+                        terrainBaked: true,
+                        terrainAnimUrl: file('anim'),
+                    } as BattleMapInput['map'],
+                })
+            );
+
+            const terrain = {
+                id: 't1',
+                battleMapId: id,
+                scene: { v: 1, stamps: [], masks: [file('m0'), file('m1')] },
+                sceneVersion: 7,
+                bakedUrl: file('bg'),
+                bakedSceneVersion: 6,
+                animUrl: file('anim'),
+            };
+
+            db.terrains.set(id, terrain);
+
+            const source = await getMap(id);
+
+            if (!source) throw new Error('expected source map');
+
+            return { id, source, terrain };
+        };
+
+        beforeEach(() => {
+            files.copy.mockImplementation(
+                async (_b: string, _from: string, to: string) => ({
+                    ok: true,
+                    url: `https://files.test/${to}`,
+                })
+            );
+        });
+
+        it('clone gets the scene with its own masks and animation file and shares the background', async () => {
+            const { source } = await paintedMap();
+
+            const copy = await cloneMap(source, undefined);
+
+            const moved = new Map(
+                files.copy.mock.calls.map(([, from, to]) => [
+                    `https://files.test/${from}`,
+                    `https://files.test/${to}`,
+                ])
+            );
+
+            expect([...moved.keys()].toSorted()).toEqual(
+                [file('anim'), file('m0'), file('m1')].toSorted()
+            );
+            expect(db.terrains.get(copy.id)).toEqual({
+                battleMapId: copy.id,
+                scene: {
+                    v: 1,
+                    stamps: [],
+                    masks: [moved.get(file('m0')), moved.get(file('m1'))],
+                },
+                sceneVersion: 7,
+                bakedUrl: file('bg'),
+                bakedSceneVersion: 6,
+                animUrl: moved.get(file('anim')),
+            });
+
+            const header = { terrainAnimUrl: moved.get(file('anim')) };
+
+            expect(db.maps.get(copy.id)?.header).toMatchObject({
+                ...header,
+                background: file('bg'),
+                terrainBaked: true,
+            });
+            expect(
+                db.versions.find((v) => v.mapId === copy.id)?.payload
+            ).toMatchObject({ header });
+        });
+
+        it('clone fails as a whole when a mask cannot be copied', async () => {
+            vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+            const { source } = await paintedMap();
+
+            files.copy.mockImplementation(
+                async (_b: string, from: string, to: string) =>
+                    from.includes('m1')
+                        ? { ok: false, message: 'gone' }
+                        : { ok: true, url: `https://files.test/${to}` }
+            );
+
+            await expect(cloneMap(source, undefined)).rejects.toMatchObject({
+                status: 503,
+            });
+            expect(db.maps.size).toBe(1);
+            expect(files.remove.mock.calls[0][0]).toBe('c1');
+            expect(files.remove.mock.calls[0][1]).toHaveLength(2);
+        });
+
+        it('clone removes the copied files when the map is not created', async () => {
+            const { source } = await paintedMap();
+
+            db.api.battleMap.create.mockRejectedValueOnce(new Error('db'));
+
+            await expect(cloneMap(source, undefined)).rejects.toThrow('db');
+            expect(files.remove.mock.calls[0][1]).toEqual(
+                files.copy.mock.calls.map(
+                    ([, , to]) => `https://files.test/${to}`
+                )
+            );
+        });
+
+        it('delete releases the masks and the animation files of the map and its versions', async () => {
+            const { id, terrain } = await paintedMap();
+
+            const row = db.maps.get(id);
+
+            if (row) row.terrain = terrain;
+
+            db.versions.push({
+                mapId: id,
+                version: 0,
+                payload: {
+                    header: {
+                        background: file('old-bg'),
+                        terrainAnimUrl: file('old-anim'),
+                    },
+                },
+            });
+
+            await deleteMap(id);
+
+            const [campaignId, urls] = files.removeUnreferenced.mock.calls[0];
+
+            expect(campaignId).toBe('c1');
+            expect(new Set(urls.filter(Boolean))).toEqual(
+                new Set(
+                    ['bg', 'anim', 'm0', 'm1', 'old-bg', 'old-anim'].map(file)
+                )
+            );
+        });
     });
 });
