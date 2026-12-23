@@ -1,4 +1,3 @@
-import { getNonMagicBranchDpr, getSpellDprFromBranchLevels } from './dpr';
 import { damageKey, spellResistances } from './resist';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
@@ -22,7 +21,6 @@ import {
     parseDiceLenient,
 } from '@/lib/utils/common/dice';
 import type { Ruleset } from '@/lib/utils/rules/schema';
-import type { BranchLevel } from '@/lib/utils/skills/progression';
 import { spellDice } from '@/lib/utils/spells/model/dice';
 import {
     readSpellDefinition,
@@ -59,11 +57,16 @@ export interface UnitStats {
     xp?: number;
 }
 
+/** Average damage per turn a module adds to a hero, before the hero's own multipliers */
+export interface ExtraDpr {
+    weapon: number;
+    spell: number;
+}
+
 export interface GetCharacterStatsParams {
     participant: BattleParticipant;
     rules: Ruleset;
-    branchLevels?: Record<string, BranchLevel> | null;
-    magicMainSkillIds?: Set<string> | null;
+    extraDpr?: ExtraDpr;
 }
 
 export interface UnitSpellInput {
@@ -327,8 +330,7 @@ function bestAttack(
 export function getCharacterStats({
     participant,
     rules,
-    branchLevels,
-    magicMainSkillIds,
+    extraDpr,
 }: GetCharacterStatsParams): {
     dpr: number;
     hp: number;
@@ -357,10 +359,6 @@ export function getCharacterStats({
 
     const toHit = calculateAttackBonus(participant, best, rules, [participant]);
 
-    const levels = branchLevels ?? {};
-
-    const magicIds = magicMainSkillIds ?? new Set<string>();
-
     const racialMagicPercent = collectModifiers(
         [participant],
         participant.basicInfo.id,
@@ -368,7 +366,7 @@ export function getCharacterStats({
     ).percent;
 
     const spellDpr =
-        getSpellDprFromBranchLevels(levels, magicIds) *
+        (extraDpr?.spell ?? 0) *
         heroMagicMultiplier(participant) *
         (1 + racialMagicPercent / 100);
 
@@ -378,8 +376,7 @@ export function getCharacterStats({
         1
     ).multiplier;
 
-    const nonMagicDpr =
-        getNonMagicBranchDpr(levels, magicIds) * bestKindMultiplier;
+    const nonMagicDpr = (extraDpr?.weapon ?? 0) * bestKindMultiplier;
 
     const dpr = physicalDpr + spellDpr + nonMagicDpr;
 

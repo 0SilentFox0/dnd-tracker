@@ -1,4 +1,4 @@
-import type { BranchLevel } from '@/lib/utils/skills/progression';
+import type { ExtraDpr } from '@/lib/utils/battle/kit';
 
 export { D20_REACH } from '@/systems/d20/rules/attack/ability';
 export { nickFree } from '@/systems/d20/rules/attack/mastery';
@@ -24,7 +24,6 @@ export {
 
 declare module '@/lib/server/systems/types' {
     interface HeroProgress {
-        levels?: Record<string, BranchLevel>;
-        magicMainSkillIds?: Set<string>;
+        extraDpr?: ExtraDpr;
     }
 }

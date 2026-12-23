@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { MIN_UNIT_STAT, TYPICAL_TARGETS } from '@/lib/constants/battle-balance';
-import { DPR_BY_LEVEL_NON_MAGIC } from '@/lib/constants/dpr-by-main-skill';
 import {
     makeParticipant,
     resolved,
@@ -14,7 +13,6 @@ import { averageAttackDamage } from '@/lib/utils/battle/damage/average';
 import { getEffectiveArmorClass } from '@/lib/utils/battle/participant/helpers';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
-import { SkillLevel } from '@/types/skill-tree';
 
 const sword = {
     id: 's',
@@ -84,13 +82,12 @@ describe('getCharacterStats з учасника бою', () => {
         );
     });
 
-    it('влучання — рушій для кращої атаки, КД — ефективний, шкода зброєю без гілок шкіл магії', () => {
+    it('влучання — рушій для кращої атаки, КД — ефективний, шкода зброєю без шкоди заклять', () => {
         const p = hero([sword, bow]);
 
         const s = stats({
             participant: p,
-            branchLevels: { attack: SkillLevel.BASIC, chaos: SkillLevel.BASIC },
-            magicMainSkillIds: new Set(['chaos']),
+            extraDpr: { weapon: 15, spell: 25 },
         });
 
         const best =
@@ -99,8 +96,7 @@ describe('getCharacterStats з учасника бою', () => {
         expect(s.toHit).toBe(calculateAttackBonus(p, best, DEFAULT_RULES, [p]));
         expect(s.ac).toBe(getEffectiveArmorClass(p));
         expect(s.weaponDpr).toBe(
-            s.dprBreakdown.physicalDpr +
-                DPR_BY_LEVEL_NON_MAGIC[SkillLevel.BASIC]
+            s.dprBreakdown.physicalDpr + 15
         );
     });
 
@@ -136,39 +132,34 @@ describe('getCharacterStats: архетип і раса в оцінці сили
         },
     });
 
-    it('школа із spellGroupId рахується магією, навіть без збігу назви', () => {
-        const levels = { chaos: SkillLevel.BASIC };
-
-        const plain = stats({
+    it('шкода модуля йде у свою частину: зброя окремо, закляття окремо', () => {
+        const weapon = stats({
             participant: hero([sword]),
-            branchLevels: levels,
+            extraDpr: { weapon: 15, spell: 0 },
         });
 
-        const school = stats({
+        const spell = stats({
             participant: hero([sword]),
-            branchLevels: levels,
-            magicMainSkillIds: new Set(['chaos']),
+            extraDpr: { weapon: 0, spell: 25 },
         });
 
-        expect(plain.spellDpr).toBe(0);
-        expect(plain.dprBreakdown.nonMagicDpr).toBe(
-            DPR_BY_LEVEL_NON_MAGIC[SkillLevel.BASIC]
-        );
-        expect(school.spellDpr).toBeGreaterThan(0);
-        expect(school.dprBreakdown.nonMagicDpr).toBe(0);
+        expect(weapon.spellDpr).toBe(0);
+        expect(weapon.dprBreakdown.nonMagicDpr).toBe(15);
+        expect(spell.spellDpr).toBe(25);
+        expect(spell.dprBreakdown.nonMagicDpr).toBe(0);
     });
 
-    it('множник архетипу найкращої зброї множить і табличний немагічний DPR', () => {
-        const levels = { attack: SkillLevel.BASIC };
+    it('множник архетипу найкращої зброї множить і додану модулем шкоду зброї', () => {
+        const extraDpr = { weapon: 15, spell: 0 };
 
         const base = stats({
             participant: asCharacter(hero([sword]), { meleeMultiplier: 1 }),
-            branchLevels: levels,
+            extraDpr,
         });
 
         const boosted = stats({
             participant: asCharacter(hero([sword]), { meleeMultiplier: 1.5 }),
-            branchLevels: levels,
+            extraDpr,
         });
 
         expect(boosted.dprBreakdown.nonMagicDpr).toBeCloseTo(
@@ -180,10 +171,7 @@ describe('getCharacterStats: архетип і раса в оцінці сили
     });
 
     it('spell DPR множиться на magicMultiplier архетипу й на расовий % шкоди магії', () => {
-        const params = {
-            branchLevels: { chaos: SkillLevel.BASIC },
-            magicMainSkillIds: new Set(['chaos']),
-        };
+        const params = { extraDpr: { weapon: 0, spell: 25 } };
 
         const base = stats({
             participant: asCharacter(hero([sword]), { magicMultiplier: 1 }),

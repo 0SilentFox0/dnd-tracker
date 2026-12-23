@@ -1,12 +1,16 @@
 import { skillTreeContext } from './context';
 
 import type { HeroProgressReader } from '@/lib/server/systems/types';
-import { magicMainSkillIds } from '@/lib/utils/battle/kit';
 import {
     branchLevels,
     normalizeTree,
     resolveLearned,
 } from '@/lib/utils/skills/progression';
+import {
+    getNonMagicBranchDpr,
+    getSpellDprFromBranchLevels,
+} from '@/systems/skilltrees/rules/balance/branch-dpr';
+import { magicMainSkillIds } from '@/systems/skilltrees/rules/balance/magic-school';
 
 export const skillTreeHeroProgress: HeroProgressReader = ({
     character,
@@ -18,12 +22,21 @@ export const skillTreeHeroProgress: HeroProgressReader = ({
 
     const treeRow = ctx?.treeByRace[character.race];
 
-    const progress = id ? ctx?.progress?.[id] : undefined;
+    if (!treeRow) return undefined;
+
+    const levels = branchLevels(
+        resolveLearned(
+            normalizeTree(treeRow),
+            id ? ctx.progress?.[id] : undefined
+        )
+    );
+
+    const magicIds = magicMainSkillIds(ctx.mainSkills);
 
     return {
-        levels: treeRow
-            ? branchLevels(resolveLearned(normalizeTree(treeRow), progress))
-            : {},
-        magicMainSkillIds: magicMainSkillIds(ctx?.mainSkills ?? []),
+        extraDpr: {
+            weapon: getNonMagicBranchDpr(levels, magicIds),
+            spell: getSpellDprFromBranchLevels(levels, magicIds),
+        },
     };
 };

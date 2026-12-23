@@ -7,7 +7,7 @@ import {
 import {
     getNonMagicBranchDpr,
     getSpellDprFromBranchLevels,
-} from '@/lib/utils/battle/balance/dpr';
+} from '@/systems/skilltrees/rules/balance/branch-dpr';
 
 describe('DPR з рівнів гілок', () => {
     const magic = new Set(['light']);

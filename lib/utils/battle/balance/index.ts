@@ -1,4 +1,3 @@
-export { getNonMagicBranchDpr, getSpellDprFromBranchLevels } from './dpr';
 export type {
     BalanceHint,
     BalanceHintChange,
@@ -27,8 +26,7 @@ export {
 } from './hit-model';
 export type { LiveScaleDirection } from './live-scale';
 export { isLiveScalable, liveScaleEnemyUnits } from './live-scale';
-export { magicMainSkillIds } from './magic-school';
 export type { PickedEnemy, PickResult } from './pick';
 export { pickEnemyRoster } from './pick';
-export type { GetCharacterStatsParams, UnitStats } from './stats';
+export type { ExtraDpr, GetCharacterStatsParams, UnitStats } from './stats';
 export { getCharacterStats, getUnitStats } from './stats';

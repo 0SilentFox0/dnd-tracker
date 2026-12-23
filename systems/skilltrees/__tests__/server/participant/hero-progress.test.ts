@@ -1,50 +1,67 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-vi.mock('@/lib/utils/skills/progression', () => ({
-    normalizeTree: vi.fn((row: unknown) => ({ tree: row })),
-    resolveLearned: vi.fn((_t: unknown, progress: unknown) => ({ progress })),
-    branchLevels: vi.fn(() => ({ fire: 3 })),
-}));
-
+import { lvl, RAW } from '@/lib/utils/skills/progression/__tests__/fixtures';
 import { skillTreeHeroProgress } from '@/systems/skilltrees/server/participant/hero-progress';
 
-const run = (ext: unknown, race = 'elf') =>
+const LEARNED = {
+    h1: {
+        'row-tree': {
+            unlockedSkills: [
+                lvl('attack', 'basic'),
+                lvl('attack', 'advanced'),
+                lvl('defense', 'basic'),
+                lvl('light', 'basic'),
+                lvl('light', 'advanced'),
+                lvl('chaos', 'basic'),
+            ],
+        },
+    },
+};
+
+const run = (ext: unknown, race = 'elf', id = 'h1') =>
     skillTreeHeroProgress({
-        character: { race, row: { id: 'h1' } },
+        character: { race, row: { id } },
         campaignContext: { ext: { skilltrees: ext } } as never,
     });
 
-describe('skillTreeHeroProgress', () => {
-    it('reads levels from the race tree and flags magic main skills', () => {
-        const out = run({
-            treeByRace: { elf: { nodes: [] } },
-            mainSkills: [
-                { id: 'm1', role: 'magic' },
-                { id: 'm2', role: 'martial' },
-            ],
-        });
+const ctx = (over: object = {}) => ({
+    treeByRace: { elf: { id: 'row-tree', race: 'elf', skills: RAW } },
+    mainSkills: [
+        { id: 'attack', role: 'attack' },
+        { id: 'light', role: null, spellGroupId: 'sg' },
+        { id: 'chaos', role: 'magic' },
+    ],
+    progress: LEARNED,
+    ...over,
+});
 
-        expect(out).toEqual({
-            levels: { fire: 3 },
-            magicMainSkillIds: new Set(['m1']),
+describe('skillTreeHeroProgress', () => {
+    it('sums the other branches into weapon damage and takes the best magic school as spell damage', () => {
+        expect(run(ctx())).toEqual({ extraDpr: { weapon: 40, spell: 50 } });
+    });
+
+    it('a branch without a magic role or spell group counts as weapon damage', () => {
+        expect(run(ctx({ mainSkills: [] }))).toEqual({
+            extraDpr: { weapon: 80, spell: 0 },
+        });
+    });
+
+    it('a hero without learned nodes adds nothing', () => {
+        expect(run(ctx(), 'elf', 'h2')).toEqual({
+            extraDpr: { weapon: 0, spell: 0 },
         });
     });
 
     it('ignores a tree of another race', () => {
-        const out = run({
-            treeByRace: { dwarf: { nodes: [] } },
-            mainSkills: [],
-        });
-
-        expect(out?.levels).toEqual({});
+        expect(run(ctx(), 'dwarf')).toBeUndefined();
     });
 
-    it('without a context slice reports empty progress', () => {
-        const out = skillTreeHeroProgress({
-            character: { race: 'elf', row: {} },
-            campaignContext: undefined,
-        });
-
-        expect(out).toEqual({ levels: {}, magicMainSkillIds: new Set() });
+    it('reports nothing without a context slice', () => {
+        expect(
+            skillTreeHeroProgress({
+                character: { race: 'elf', row: {} },
+                campaignContext: undefined,
+            })
+        ).toBeUndefined();
     });
 });

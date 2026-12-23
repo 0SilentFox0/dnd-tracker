@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { magicMainSkillIds } from '@/lib/utils/battle/balance/magic-school';
+import { magicMainSkillIds } from '@/systems/skilltrees/rules/balance/magic-school';
 
 describe('magicMainSkillIds', () => {
     it('role magic or a linked spell group counts as magic; the name does not', () => {

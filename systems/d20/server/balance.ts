@@ -9,15 +9,12 @@ export const D20_BALANCE: SystemBalance = {
             new Set([built.basicInfo.id])
         );
 
-        const levels = progress?.levels ?? {};
-
         return {
-            levels,
+            levels: {},
             stats: getCharacterStats({
                 participant,
                 rules,
-                branchLevels: levels,
-                magicMainSkillIds: progress?.magicMainSkillIds ?? new Set(),
+                extraDpr: progress?.extraDpr,
             }),
         };
     },

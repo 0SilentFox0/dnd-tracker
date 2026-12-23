@@ -39,31 +39,20 @@ describe('D20_BALANCE', () => {
         expect(D20_BALANCE.unitStats(base, createMockParticipant())).toBe(base);
     });
 
-    it('heroPower without a campaign context has no branch levels', () => {
+    it('heroPower without a reported progress adds no damage', () => {
         const out = D20_BALANCE.heroPower(input() as never);
 
-        expect(out.levels).toEqual({});
         expect(out.stats).toEqual({ dpr: 7, hp: 30 });
         expect(getCharacterStats.mock.calls[0][0]).toMatchObject({
-            branchLevels: {},
-            magicMainSkillIds: new Set(),
+            extraDpr: undefined,
         });
     });
 
-    it('heroPower takes levels and magic ids from the reported progress', () => {
-        const out = D20_BALANCE.heroPower(
-            input({
-                progress: {
-                    levels: { fire: 3 },
-                    magicMainSkillIds: new Set(['m1']),
-                },
-            }) as never
-        );
+    it('heroPower takes the extra damage from the reported progress', () => {
+        const extraDpr = { weapon: 15, spell: 25 };
 
-        expect(out.levels).toEqual({ fire: 3 });
-        expect(getCharacterStats.mock.calls[0][0]).toMatchObject({
-            branchLevels: { fire: 3 },
-            magicMainSkillIds: new Set(['m1']),
-        });
+        D20_BALANCE.heroPower(input({ progress: { extraDpr } }) as never);
+
+        expect(getCharacterStats.mock.calls[0][0]).toMatchObject({ extraDpr });
     });
 });

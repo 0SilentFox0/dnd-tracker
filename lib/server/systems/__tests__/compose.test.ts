@@ -156,10 +156,7 @@ describe('composeServer heroProgress', () => {
     it('feeds the first defined module progress into the base heroPower', () => {
         heroPower.mockClear();
 
-        const progress = {
-            levels: {},
-            magicMainSkillIds: new Set(['a']),
-        };
+        const progress = { extraDpr: { weapon: 1, spell: 2 } };
 
         const out = composeServer(withBalance, [
             { id: 'm1', build: () => ({ heroProgress: [() => undefined] }) },
