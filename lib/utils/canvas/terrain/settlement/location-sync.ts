@@ -34,7 +34,7 @@ export function createLocationSync(gl: WebGL2RenderingContext, triVao: WebGLVert
 
     let sig = '';
 
-    let lastAt = 0;
+    let lastAt = -Infinity;
 
     function refresh(settled: boolean): void {
         if (!pass || !scene || !masks) return;

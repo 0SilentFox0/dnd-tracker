@@ -47,6 +47,18 @@ describe('createLocationSync', () => {
         expect(pass.setGround).toHaveBeenLastCalledWith(expect.any(Function), undefined, expect.objectContaining({ settled: true }));
     });
 
+    it('shows the first masks at once, however early they come', () => {
+        const now = vi.spyOn(performance, 'now').mockReturnValue(5);
+
+        const sync = make();
+
+        sync.setScene(scene, new Map());
+        sync.uploadMasks(createMaskSet(8, 8, 1));
+        now.mockRestore();
+
+        expect(pass.setGround).toHaveBeenCalledTimes(1);
+    });
+
     it('refreshes the ground when the materials change', () => {
         const sync = make();
 
