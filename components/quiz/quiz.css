@@ -256,7 +256,8 @@
 @media (min-width: 768px) {
   .quiz-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   .quiz-tile { padding: 6px; gap: 4px; }
-  .quiz-tile-art { aspect-ratio: auto; height: clamp(36px, 7cqh, 96px); }
+  .quiz-tile-art { aspect-ratio: auto; grid-template-rows: 100%; height: clamp(36px, 13cqh, 120px); }
+  .quiz-tile-art img { object-position: 50% 20%; }
   .quiz-tile[data-more] { min-height: 0; }
 }
 

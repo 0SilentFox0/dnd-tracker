@@ -126,7 +126,7 @@ export function AbilityMethodPicker({
             )}
 
             {showCells && (
-                <div className="grid grid-cols-1 gap-2 min-[400px]:grid-cols-2 sm:grid-cols-3">
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))] gap-2">
                     {ABILITY_KEYS.map((key) => {
                         const spinning =
                             reveal.rolling &&

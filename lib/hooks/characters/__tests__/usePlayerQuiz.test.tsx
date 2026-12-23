@@ -127,6 +127,20 @@ describe('usePlayerQuiz', () => {
         expect(result.current.quiz.screen.id).toBe('path');
     });
 
+    it('hides the default class text until a class is picked in class mode', () => {
+        state.classBased = true;
+        state.values = { ...baseValues(), classId: undefined };
+
+        const { result, rerender } = render();
+
+        expect(result.current.preview.card.className).toBe('');
+        expect(result.current.preview.facts).toEqual(['Elf']);
+
+        state.values = baseValues();
+        rerender();
+        expect(result.current.preview.card.className).toBe('Mage');
+    });
+
     it('jumps once on a new submit error, not on later edits', () => {
         const { result, rerender } = render();
 

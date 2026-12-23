@@ -148,7 +148,13 @@ export function usePlayerQuiz(o: PlayerDraftFormOptions) {
 
     const display = reveal.rolling ? reveal.display : undefined;
 
-    const card = buildDraftPreview(values, display);
+    // a new draft carries a default class text that is not a pick in class mode
+    const classUnpicked = classBased && !values.classId;
+
+    const card = buildDraftPreview(
+        classUnpicked ? { ...values, class: '' } : values,
+        display
+    );
 
     const avatar = display?.avatar;
 

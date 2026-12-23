@@ -139,8 +139,8 @@ export function TileQuestion({
                                 <OptimizedImage
                                     src={art}
                                     alt=""
-                                    width={96}
-                                    height={96}
+                                    width={tile.image ? 208 : 96}
+                                    height={tile.image ? 208 : 96}
                                 />
                                 {checked && (
                                     <span className="quiz-tile-check">
