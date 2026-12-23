@@ -14,18 +14,14 @@ import {
 } from 'lucide-react';
 
 import { HpInline } from './HpInline';
+import { ModuleTools, useModuleTools } from './ModuleTools';
 import { ToolTile } from './ToolTile';
 
 import { HealthBar, Portrait } from '@/components/battle/hud';
 import { ParticipantModeMark } from '@/components/battle/modes';
-import { useSystemBattleUi } from '@/components/battle/use-system-battle-ui';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
-import {
-    BattleStatus,
-    CombatStatus,
-    ParticipantSourceType,
-} from '@/lib/constants/battle';
+import { CombatStatus, ParticipantSourceType } from '@/lib/constants/battle';
 import {
     type DmParticipantActions,
     useBattleRules,
@@ -106,13 +102,13 @@ export function ParticipantActions({
 
     const confirm = useConfirm();
 
-    const { battle, dmControl } = useBattleSceneData();
+    const { dmControl } = useBattleSceneData();
 
     const { pending } = useBattleSceneStatus();
 
     const { hpLabel } = useBattleRules();
 
-    const { participantTools } = useSystemBattleUi();
+    const moduleTools = useModuleTools(participant);
 
     const text = useText();
 
@@ -133,13 +129,6 @@ export function ParticipantActions({
     const name = participant.basicInfo.name;
 
     const { currentHp, maxHp } = participant.combatStats;
-
-    const moduleTools =
-        battle.status === BattleStatus.ACTIVE
-            ? (participantTools ?? []).filter((tool) =>
-                  tool.visible(participant)
-              )
-            : [];
 
     const canLegendary =
         !!onLegendary &&
@@ -200,16 +189,11 @@ export function ParticipantActions({
                 () => onTakeControl(controlled ? null : participant),
                 { active: controlled }
             )}
-            {moduleTools.map((tool) => (
-                <ToolTile
-                    key={tool.id}
-                    tool={tool.id}
-                    icon={tool.icon}
-                    compact
-                    active={tool.active?.(participant)}
-                    onClick={() => tool.onClick(participant, handlers)}
-                />
-            ))}
+            <ModuleTools
+                tools={moduleTools}
+                participant={participant}
+                handlers={handlers}
+            />
             {canLegendary &&
                 tile('pLegendary', Crown, () => onLegendary(participant))}
             {!!onConditions &&

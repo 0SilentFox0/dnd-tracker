@@ -254,7 +254,7 @@ export interface ParticipantTool {
     visible(p: BattleParticipant): boolean;
     active?(p: BattleParticipant): boolean;
     onClick(p: BattleParticipant, handlers: DmParticipantActions): void;
-    /** Core tile the participant needs along with this one */
+    /** Core tile shown along with this one; the core reads it for the legendary tile only */
     needs?: DmToolId;
 }
 
