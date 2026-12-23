@@ -3,10 +3,9 @@
 import { useSyncExternalStore } from 'react';
 import { NextIntlClientProvider } from 'next-intl';
 
-import { readLocaleCookie } from './client-cookie';
+import { readBrowserLocale } from './browser-locale';
 import { DEFAULT_LOCALE, type Locale, LOCALE_CHANGE_EVENT } from './config';
 import { HtmlLang } from './html-lang';
-import { resolveLocale } from './resolve-locale';
 import {
     useBrowserTimeZone,
     useSyncTimeZoneCookie,
@@ -20,14 +19,6 @@ function subscribe(onChange: () => void) {
     return () => window.removeEventListener(LOCALE_CHANGE_EVENT, onChange);
 }
 
-// mirrors the server: cookie, then the browser languages (the Accept-Language source), then the default
-function readLocale(): Locale {
-    return resolveLocale({
-        cookie: readLocaleCookie(),
-        acceptLanguage: navigator.languages.join(','),
-    });
-}
-
 export function ClientLocaleProvider({
     messages,
     children,
@@ -37,7 +28,7 @@ export function ClientLocaleProvider({
 }) {
     const locale = useSyncExternalStore(
         subscribe,
-        readLocale,
+        readBrowserLocale,
         () => DEFAULT_LOCALE
     );
 

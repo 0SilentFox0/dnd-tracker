@@ -8,9 +8,8 @@ import {
     type CrashTexts,
 } from '@/components/common/states/CrashState';
 import { Button } from '@/components/ui/button';
-import { readLocaleCookie } from '@/lib/i18n/client-cookie';
+import { readBrowserLocale } from '@/lib/i18n/browser-locale';
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/config';
-import { resolveLocale } from '@/lib/i18n/resolve-locale';
 
 type GlobalCrashTexts = CrashTexts & { campaigns: string };
 
@@ -34,12 +33,6 @@ const LOADERS: Partial<Record<Locale, () => Promise<GlobalCrashTexts>>> = {
 
 const NO_UPDATES = () => () => undefined;
 
-const readLocale = () =>
-    resolveLocale({
-        cookie: readLocaleCookie(),
-        acceptLanguage: navigator.languages.join(','),
-    });
-
 export default function GlobalError({
     error,
 }: {
@@ -47,7 +40,7 @@ export default function GlobalError({
 }) {
     const locale = useSyncExternalStore(
         NO_UPDATES,
-        readLocale,
+        readBrowserLocale,
         () => DEFAULT_LOCALE
     );
 
