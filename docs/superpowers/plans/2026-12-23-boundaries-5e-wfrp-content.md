@@ -138,7 +138,7 @@ pnpm battle-sweep …                               # srd-5.2, heroes-homm, grim
 
 **3.1.** Типи — С5.1. d20 реалізує `heroBuild`, поки що викликаючи функції ядра (ESLint дозволяє d20 → ядро), тож поведінка та сама. Еталон `hero-build.json` × (`saves`, `slots`, `pools`, `abilityGroups`, `spellGrants`, броня, HP) для семи героїв С3.4. `d6pool` не має `heroBuild`: створення, лист, бій і відпочинок проходять.
 
-**3.2.** `combat.critCatalog?(rules): { effects(source, kind): readonly CriticalEffect[] }`; без нього випадкового ефекту немає. `sheet.skills` дає список навичок замість `DND_SKILLS` (54 імпортери: ті, що справді d20, переходять у d20; решта питає систему). Id критів і ключі навичок не змінюються.
+**3.2.** `combat.critCatalog?(rules): { effects(source, kind): readonly CriticalEffect[] }`; без нього випадкового ефекту немає. `sheet.skills` дає список навичок замість `DND_SKILLS` (54 імпортери: ті, що справді d20, переходять у d20; решта питає систему). Id критів і ключі навичок не змінюються. Сюди ж таблиці бюджету бою (`THRESHOLDS_2014`, `BUDGET_2024`, `ENCOUNTER_MULTIPLIERS` у `lib/constants/experience.ts`, читач `lib/utils/battle/balance/xp-budget.ts`): слот `progression.encounterBudget?`, без нього картка бюджету не показується.
 Тести: `save-battle-crit`, вимкнені ефекти `disabledSuccess/Fail` зі старих правил діють; `d6pool` без каталогу.
 
 **3.3.** `createBattleParticipantFromCharacter` бере `HeroBuild` замість прямих викликів `classSaves`, `classSpellSlots`, `choiceSelections`, `applyClassArmor`. `from-character-spell-slots.ts` іде в d20.
