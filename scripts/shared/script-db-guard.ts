@@ -1,253 +1,233 @@
-import path from 'node:path';
 import ts from 'typescript';
 
-export const GUARD = 'assertSeedTarget';
+import {
+    type Binding,
+    DB_MODULE,
+    moduleKey,
+    PACKAGE,
+} from './script-db-names';
+import {
+    CLIENT_PACKAGES,
+    isValueUse,
+    type IsWriter,
+    Script,
+} from './script-db-script';
 
-const DB_MODULE = /(^|\/)lib\/db$/;
+export { GUARD } from './script-db-script';
 
-const READS = new Set([
-    'aggregate',
-    'count',
-    'findFirst',
-    'findFirstOrThrow',
-    'findMany',
-    'findUnique',
-    'findUniqueOrThrow',
-    'groupBy',
-]);
+/**
+ * Follows a script in the order it runs, roughly: branches count as taken, a function runs where its
+ * name is first used, scopes are ignored. Collects what can write before the guard was called.
+ */
+class Walk {
+    guarded = false;
 
-const NEUTRAL = new Set(['$connect', '$disconnect', '$on']);
+    readonly writes = new Set<string>();
 
-const WRITE_SQL =
-    /\b(insert|update|delete|truncate|alter|drop|create|merge|call)\b/i;
+    private readonly entered = new Set<ts.Node>();
 
-export interface ScriptDbUse {
-    ownClient: boolean;
-    guarded: boolean;
-    /** The client is used for more than plain reads, or handed to other code. */
-    writes: boolean;
-    /** Modules outside `scripts/` whose imported functions are called here. */
-    calls: string[];
-    /** Other scripts this one imports, statically or with `import()`. */
-    scripts: string[];
-}
+    constructor(
+        private readonly script: Script,
+        private readonly isWriter: IsWriter,
+        private readonly reached: Set<ts.Node>
+    ) {}
 
-const specOf = (node: ts.Node | undefined) =>
-    node && ts.isStringLiteralLike(node) ? node.text : null;
-
-function dynamicSpecs(node: ts.Node): string[] {
-    const own =
-        ts.isCallExpression(node) &&
-        node.expression.kind === ts.SyntaxKind.ImportKeyword
-            ? specOf(node.arguments[0])
-            : null;
-
-    const nested: string[] = [];
-
-    ts.forEachChild(node, (child) => {
-        nested.push(...dynamicSpecs(child));
-    });
-
-    return own ? [own, ...nested] : nested;
-}
-
-/** Local name -> module, for value imports and for names destructured from `import()`. */
-function bindings(source: ts.SourceFile): Map<string, string> {
-    const found = new Map<string, string>();
-
-    const bindPattern = (name: ts.BindingName, init: ts.Expression) => {
-        const specs = dynamicSpecs(init);
-
-        const take = (pattern: ts.BindingName, spec: string | undefined) => {
-            if (spec && ts.isIdentifier(pattern)) found.set(pattern.text, spec);
-            else if (spec && ts.isObjectBindingPattern(pattern))
-                pattern.elements.forEach((el) => take(el.name, spec));
-        };
-
-        if (ts.isArrayBindingPattern(name))
-            name.elements.forEach((el, i) => {
-                if (ts.isBindingElement(el)) take(el.name, specs[i]);
-            });
-        else take(name, specs[0]);
+    readonly visit = (node: ts.Node): void => {
+        if (!this.script.later.has(node) && !ts.isExportAssignment(node))
+            this.enter(node);
     };
 
-    const visit = (node: ts.Node) => {
-        if (ts.isImportDeclaration(node) && !node.importClause?.isTypeOnly) {
-            const spec = specOf(node.moduleSpecifier);
+    private enter(node: ts.Node) {
+        const write = this.script.writeAt(node, this.isWriter);
 
-            const clause = node.importClause;
+        if (write) {
+            this.reached.add(node);
 
-            const named = clause?.namedBindings;
-
-            if (spec && clause?.name) found.set(clause.name.text, spec);
-
-            if (spec && named && ts.isNamespaceImport(named))
-                found.set(named.name.text, spec);
-
-            if (spec && named && ts.isNamedImports(named))
-                named.elements
-                    .filter((el) => !el.isTypeOnly)
-                    .forEach((el) => found.set(el.name.text, spec));
+            if (!this.guarded) this.writes.add(write);
         }
 
-        if (ts.isVariableDeclaration(node) && node.initializer)
-            bindPattern(node.name, node.initializer);
+        ts.forEachChild(node, this.visit);
+
+        if (ts.isIdentifier(node) && isValueUse(node)) this.run(node.text);
+
+        if (this.script.isGuardCall(node)) this.guarded = true;
+    }
+
+    run(name: string) {
+        for (const fn of this.script.declared.get(name) ?? []) {
+            if (this.entered.has(fn)) continue;
+
+            this.entered.add(fn);
+            this.enter(fn);
+        }
+    }
+}
+
+function writeNodes(script: Script, isWriter: IsWriter): ts.Node[] {
+    const found: ts.Node[] = [];
+
+    const visit = (node: ts.Node): void => {
+        if (script.writeAt(node, isWriter)) found.push(node);
 
         ts.forEachChild(node, visit);
     };
 
-    visit(source);
+    visit(script.source);
 
     return found;
 }
 
-const isDeclarationName = (node: ts.Identifier) =>
-    ts.isImportSpecifier(node.parent) ||
-    ts.isImportClause(node.parent) ||
-    ts.isTypeQueryNode(node.parent) ||
-    ((ts.isBindingElement(node.parent) ||
-        ts.isVariableDeclaration(node.parent)) &&
-        node.parent.name === node) ||
-    (ts.isPropertyAccessExpression(node.parent) && node.parent.name === node) ||
-    (ts.isPropertyAssignment(node.parent) && node.parent.name === node);
-
-function isPlainRead(client: ts.Identifier): boolean {
-    const access = client.parent;
-
-    if (!ts.isPropertyAccessExpression(access)) return false;
-
-    if (NEUTRAL.has(access.name.text)) return true;
-
-    const use = access.parent;
-
-    if (access.name.text === '$queryRaw')
-        return (
-            ts.isTaggedTemplateExpression(use) &&
-            !WRITE_SQL.test(use.template.getText())
-        );
-
-    return (
-        ts.isPropertyAccessExpression(use) &&
-        use.expression === access &&
-        READS.has(use.name.text)
-    );
+export interface ScriptDbUse {
+    ownClient: boolean;
+    /** What the file can write with: names, client commands */
+    writes: string[];
 }
 
-export function scriptDbUse(file: string, text: string): ScriptDbUse {
-    const source = ts.createSourceFile(
-        file,
-        text,
-        ts.ScriptTarget.Latest,
-        true
-    );
+export function scriptDbUse(
+    file: string,
+    text: string,
+    isWriter: IsWriter = ({ module }) => CLIENT_PACKAGES.has(module)
+): ScriptDbUse {
+    const script = new Script(file, text);
 
-    const bound = bindings(source);
-
-    const clients = new Set(
-        [...bound.keys()].filter((n) => DB_MODULE.test(bound.get(n) ?? ''))
-    );
-
-    const use = { ownClient: false, guarded: false, writes: false };
-
-    const called = new Set<string>();
-
-    const visit = (node: ts.Node) => {
-        if (
-            ts.isNewExpression(node) &&
-            node.expression.getText() === 'PrismaClient'
-        )
-            use.ownClient = true;
-
-        if (ts.isCallExpression(node) && ts.isIdentifier(node.expression)) {
-            const name = node.expression.text;
-
-            const spec = bound.get(name);
-
-            if (name === GUARD) use.guarded = true;
-            else if (spec) called.add(spec);
-        }
-
-        if (
-            ts.isIdentifier(node) &&
-            clients.has(node.text) &&
-            !isDeclarationName(node) &&
-            !isPlainRead(node)
-        )
-            use.writes = true;
-
-        ts.forEachChild(node, visit);
-    };
-
-    visit(source);
-
-    const local = (spec: string) =>
-        spec.startsWith('@/')
-            ? spec.slice(2)
-            : spec.startsWith('.')
-              ? path.posix.join(path.posix.dirname(file), spec)
-              : null;
-
-    const isScript = (target: string) => target.startsWith('scripts/');
-
-    const locals = (specs: Iterable<string>) =>
-        [...specs].map(local).filter((t): t is string => !!t);
+    const nodes = writeNodes(script, isWriter);
 
     return {
-        ...use,
-        writes: use.writes || use.ownClient,
-        calls: locals(called).filter((t) => !isScript(t)),
-        scripts: [
-            ...new Set(
-                locals([
-                    ...source.statements
-                        .filter(ts.isImportDeclaration)
-                        .filter((s) => !s.importClause?.isTypeOnly)
-                        .map((s) => specOf(s.moduleSpecifier) ?? ''),
-                    ...dynamicSpecs(source),
-                ]).filter(isScript)
-            ),
-        ],
+        ownClient: nodes.some(
+            (n) => ts.isNewExpression(n) && script.isOwnClient(n)
+        ),
+        writes: [
+            ...new Set(nodes.map((n) => script.writeAt(n, isWriter) ?? '')),
+        ].sort(),
     };
 }
 
-const moduleKey = (file: string) =>
-    file.replace(/\.(tsx?|mts|mjs|js)$/, '').replace(/\/index$/, '');
+interface Report {
+    /** The file itself can write before the guard */
+    unguarded: boolean;
+    /** Exported names that can write and do not call the guard first; `*` for a whole module */
+    exposed: Set<string>;
+    guarded: boolean;
+}
 
-/** Scripts that can write to the database while neither they nor every script importing them call the guard (or are in `trusted`). */
+function reportOf(script: Script, isWriter: IsWriter): Report {
+    const reached = new Set<ts.Node>();
+
+    const entry = new Walk(script, isWriter, reached);
+
+    entry.visit(script.source);
+
+    const exposed = new Set<string>();
+
+    const canWrite = (binding: Binding) =>
+        binding.module === DB_MODULE || isWriter(binding);
+
+    for (const [name, what] of script.exports()) {
+        const walk = new Walk(script, isWriter, reached);
+
+        if (typeof what === 'string') walk.run(what);
+        else if ('kind' in what) walk.visit(what);
+
+        const binding =
+            typeof what === 'string' ? script.names.bound.get(what) : what;
+
+        if (
+            walk.writes.size > 0 ||
+            (binding && 'module' in binding && canWrite(binding))
+        )
+            exposed.add(name);
+    }
+
+    const unseen = writeNodes(script, isWriter).some((n) => !reached.has(n));
+
+    return {
+        unguarded: entry.writes.size > 0 || (unseen && !entry.guarded),
+        exposed,
+        guarded: entry.guarded,
+    };
+}
+
+const parsed = new WeakMap<object, Map<string, Script>>();
+
+function scriptsOf(sources: Record<string, string>): Map<string, Script> {
+    const known = parsed.get(sources);
+
+    if (known) return known;
+
+    const scripts = new Map(
+        Object.entries(sources).map(([file, text]) => [
+            moduleKey(file),
+            new Script(file, text),
+        ])
+    );
+
+    parsed.set(sources, scripts);
+
+    return scripts;
+}
+
+/** Scripts that can write to the database before the guard ran, those in `trusted` left out. `holdsClient` answers for modules outside `scripts/`. */
 export function unguardedScripts(
     sources: Record<string, string>,
     holdsClient: (module: string) => boolean,
     trusted: ReadonlySet<string> = new Set()
 ): string[] {
-    const uses = Object.entries(sources).map(([file, text]) => ({
-        file,
-        ...scriptDbUse(file, text),
-    }));
+    const scripts = scriptsOf(sources);
 
-    const guarded = new Set([
-        ...trusted,
-        ...uses.filter((u) => u.guarded).map((u) => u.file),
-    ]);
+    const reports = new Map<string, Report>();
 
-    const importers = new Map<string, string[]>();
+    const reportFor = (module: string, script: Script): Report => {
+        const known = reports.get(module);
 
-    for (const { file, scripts } of uses)
-        for (const target of scripts.map(moduleKey))
-            importers.set(target, [...(importers.get(target) ?? []), file]);
+        if (known) return known;
 
-    const covered = (file: string, seen: string[]): boolean => {
-        if (guarded.has(file)) return true;
+        // stands in while a cycle of imports is resolved
+        reports.set(module, {
+            unguarded: false,
+            exposed: new Set(),
+            guarded: false,
+        });
 
-        const next = (importers.get(moduleKey(file)) ?? []).filter(
-            (f) => !seen.includes(f)
-        );
+        const report = reportOf(script, isWriter);
 
-        return next.length > 0 && next.every((f) => covered(f, [...seen, f]));
+        reports.set(module, report);
+
+        return report;
     };
 
-    return uses
-        .filter((u) => u.writes || u.calls.some(holdsClient))
-        .map((u) => u.file)
-        .filter((file) => !covered(file, [file]))
+    const isWriter: IsWriter = ({ module, name }) => {
+        if (module.startsWith(PACKAGE)) return CLIENT_PACKAGES.has(module);
+
+        const script = scripts.get(module);
+
+        if (!script) return holdsClient(module);
+
+        if (trusted.has(script.file)) return false;
+
+        const { exposed } = reportFor(module, script);
+
+        return (
+            exposed.has(name) ||
+            exposed.has('*') ||
+            (name === '*' && exposed.size > 0)
+        );
+    };
+
+    const imported = new Set(
+        [...scripts.values()].flatMap((s) => [...s.names.modules])
+    );
+
+    return [...scripts]
+        .filter(([module, script]) => {
+            if (trusted.has(script.file)) return false;
+
+            const { unguarded, exposed, guarded } = reportFor(module, script);
+
+            return (
+                unguarded ||
+                (exposed.size > 0 && !guarded && !imported.has(module))
+            );
+        })
+        .map(([, { file }]) => file)
         .sort();
 }
