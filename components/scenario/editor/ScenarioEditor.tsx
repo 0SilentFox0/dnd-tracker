@@ -33,6 +33,7 @@ import {
     useConfirm,
     useCssVarHeight,
     useLastDefined,
+    useSaveHotkey,
     useToasts,
 } from '@/lib/hooks/common';
 import {
@@ -104,6 +105,8 @@ export function ScenarioEditor({
     const toasts = useToasts();
 
     const confirm = useConfirm();
+
+    useSaveHotkey(() => void draft.flush());
 
     const sections = useEditorSections(draft);
 

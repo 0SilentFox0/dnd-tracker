@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import type { MouseEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import type { Editor } from '@tiptap/core';
 import { useEditorState } from '@tiptap/react';
@@ -19,40 +19,39 @@ import {
     VenetianMask,
 } from 'lucide-react';
 
-import { HudButton } from '@/components/hud';
+import {
+    toggleReadAloud,
+    toggleSay,
+    toggleSecret,
+} from '../rich-text/block-commands';
+
+import { HudToolTile } from '@/components/hud';
+import type { GameIconProps } from '@/components/hud/icons/battle/game/types';
 import { Input } from '@/components/ui/input';
 import { SelectField } from '@/components/ui/select-field';
+import { EDITOR_HOTKEYS, SAY_HOTKEY_MAC } from '@/lib/constants/editor-hotkeys';
 import { CALLOUT_KINDS } from '@/lib/constants/scenario';
+import { useIsMac } from '@/lib/hooks/common';
+import { hotkeyLabel } from '@/lib/utils/common/hotkey';
 import type { CalloutKind } from '@/types/scenario';
 
-function Tool({
-    label,
-    active = false,
-    disabled = false,
-    onClick,
-    children,
-}: {
-    label: string;
-    active?: boolean;
-    disabled?: boolean;
-    onClick: () => void;
-    children: ReactNode;
-}) {
-    return (
-        <HudButton
-            type="button"
-            className="toggle"
-            title={label}
-            aria-label={label}
-            aria-pressed={active}
-            disabled={disabled}
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={onClick}
-        >
-            {children}
-        </HudButton>
-    );
-}
+const GreenToken = (props: GameIconProps) => (
+    <span aria-hidden={props['aria-hidden']} className="g" />
+);
+
+const RedToken = (props: GameIconProps) => (
+    <span aria-hidden={props['aria-hidden']} className="r" />
+);
+
+const Separator = () => (
+    <span role="separator" aria-orientation="vertical" className="sb-vsep" />
+);
+
+// keeps the caret and the selection in the cell, disabled tiles included
+const keepSelection = (e: MouseEvent) => {
+    if ((e.target as Element).closest('.hud-tool-cell, span[tabindex]'))
+        e.preventDefault();
+};
 
 export function ScenarioToolbar({
     editor,
@@ -64,6 +63,10 @@ export function ScenarioToolbar({
     const t = useTranslations('scenario.toolbar');
 
     const tCallouts = useTranslations('scenario.calloutKinds');
+
+    const tHints = useTranslations('scenarioDesk.tools');
+
+    const mac = useIsMac();
 
     const state = useEditorState({
         editor,
@@ -92,72 +95,95 @@ export function ScenarioToolbar({
 
     const off = !editor || !state;
 
+    const key = (chord: string) => hotkeyLabel(chord, mac);
+
+    const insertToken = (color: 'green' | 'red') =>
+        run((e) =>
+            e
+                .chain()
+                .focus()
+                .insertContent({ type: 'token', attrs: { color } })
+                .run()
+        );
+
     return (
-        <div className="sb-toolbar" role="toolbar" aria-label={t('formatting')}>
-            <Tool
-                label={t('bold')}
-                active={state?.bold}
-                disabled={off}
+        <div
+            className="sb-toolbar sb-etool"
+            role="toolbar"
+            aria-label={t('formatting')}
+            onMouseDown={keepSelection}
+        >
+            <HudToolTile
+                variant="compact"
+                label={{ name: t('bold'), hotkey: key('Mod-b') }}
+                icon={Bold}
+                state={{ active: !!state?.bold, disabled: off }}
                 onClick={() => run((e) => e.chain().focus().toggleBold().run())}
-            >
-                <Bold className="size-4" />
-            </Tool>
-            <Tool
-                label={t('italic')}
-                active={state?.italic}
-                disabled={off}
+            />
+            <HudToolTile
+                variant="compact"
+                label={{ name: t('italic'), hotkey: key('Mod-i') }}
+                icon={Italic}
+                state={{ active: !!state?.italic, disabled: off }}
                 onClick={() =>
                     run((e) => e.chain().focus().toggleItalic().run())
                 }
-            >
-                <Italic className="size-4" />
-            </Tool>
-            <Tool
-                label={t('subheading')}
-                active={state?.h3}
-                disabled={off}
+            />
+            <Separator />
+            <HudToolTile
+                variant="compact"
+                label={{ name: t('subheading'), hotkey: key('Mod-Alt-3') }}
+                icon={Heading3}
+                state={{ active: !!state?.h3, disabled: off }}
                 onClick={() =>
                     run((e) =>
                         e.chain().focus().toggleHeading({ level: 3 }).run()
                     )
                 }
-            >
-                <Heading3 className="size-4" />
-            </Tool>
-            <Tool
-                label={t('list')}
-                active={state?.list}
-                disabled={off}
+            />
+            <HudToolTile
+                variant="compact"
+                label={{ name: t('list'), hotkey: key('Mod-Shift-8') }}
+                icon={List}
+                state={{ active: !!state?.list, disabled: off }}
                 onClick={() =>
                     run((e) => e.chain().focus().toggleBulletList().run())
                 }
-            >
-                <List className="size-4" />
-            </Tool>
-            <Tool
-                label={t('readAloud')}
-                active={state?.read}
-                disabled={off}
-                onClick={() =>
-                    run((e) => e.chain().focus().toggleWrap('readAloud').run())
-                }
-            >
-                <Megaphone className="size-4" />
-            </Tool>
-            <Tool
-                label={t('say')}
-                active={state?.say}
-                disabled={off}
-                onClick={() =>
-                    run((e) =>
-                        e.isActive('say')
-                            ? e.chain().focus().setParagraph().run()
-                            : e.chain().focus().setNode('say').run()
-                    )
-                }
-            >
-                <MessageSquareQuote className="size-4" />
-            </Tool>
+            />
+            <Separator />
+            <HudToolTile
+                variant="compact"
+                label={{
+                    name: t('secret'),
+                    hotkey: key(EDITOR_HOTKEYS.secret),
+                }}
+                icon={VenetianMask}
+                state={{ active: !!state?.secret, disabled: off }}
+                onClick={() => run(toggleSecret)}
+            />
+            <Separator />
+            <HudToolTile
+                variant="compact"
+                label={{
+                    name: t('readAloud'),
+                    hint: tHints('readAloud'),
+                    hotkey: key(EDITOR_HOTKEYS.readAloud),
+                }}
+                icon={Megaphone}
+                state={{ active: !!state?.read, disabled: off }}
+                onClick={() => run(toggleReadAloud)}
+            />
+            <HudToolTile
+                variant="compact"
+                label={{
+                    name: t('say'),
+                    hint: tHints('say'),
+                    hotkey: key(mac ? SAY_HOTKEY_MAC : EDITOR_HOTKEYS.say),
+                }}
+                icon={MessageSquareQuote}
+                state={{ active: !!state?.say, disabled: off }}
+                onClick={() => run(toggleSay)}
+            />
             <SelectField
                 aria-label={t('callout')}
                 disabled={off}
@@ -210,63 +236,27 @@ export function ScenarioToolbar({
                     }
                 />
             )}
-            <Tool
-                label={t('greenToken')}
-                disabled={off}
-                onClick={() =>
-                    run((e) =>
-                        e
-                            .chain()
-                            .focus()
-                            .insertContent({
-                                type: 'token',
-                                attrs: { color: 'green' },
-                            })
-                            .run()
-                    )
-                }
-            >
-                <span className="g" />
-            </Tool>
-            <Tool
-                label={t('redToken')}
-                disabled={off}
-                onClick={() =>
-                    run((e) =>
-                        e
-                            .chain()
-                            .focus()
-                            .insertContent({
-                                type: 'token',
-                                attrs: { color: 'red' },
-                            })
-                            .run()
-                    )
-                }
-            >
-                <span className="r" />
-            </Tool>
-            <Tool
-                label={t('secret')}
-                active={state?.secret}
-                disabled={off}
-                onClick={() =>
-                    run((e) => e.chain().focus().toggleMark('secret').run())
-                }
-            >
-                <VenetianMask className="size-4" />
-            </Tool>
-            <Tool
-                label={t('acquaintance')}
-                active={state?.acquaintance}
-                disabled={off || !onAcquaintance}
-                onClick={() => onAcquaintance?.()}
-            >
-                <Contact className="size-4" />
-            </Tool>
-            <Tool
-                label={t('table')}
-                disabled={off}
+            <Separator />
+            <HudToolTile
+                variant="compact"
+                label={{ name: t('greenToken') }}
+                icon={GreenToken}
+                state={{ disabled: off }}
+                onClick={() => insertToken('green')}
+            />
+            <HudToolTile
+                variant="compact"
+                label={{ name: t('redToken') }}
+                icon={RedToken}
+                state={{ disabled: off }}
+                onClick={() => insertToken('red')}
+            />
+            <Separator />
+            <HudToolTile
+                variant="compact"
+                label={{ name: t('table') }}
+                icon={Table}
+                state={{ disabled: off }}
                 onClick={() =>
                     run((e) =>
                         e
@@ -280,32 +270,44 @@ export function ScenarioToolbar({
                             .run()
                     )
                 }
-            >
-                <Table className="size-4" />
-            </Tool>
-            <Tool
-                label={t('mention')}
-                disabled={off}
+            />
+            <HudToolTile
+                variant="compact"
+                label={{ name: t('mention'), hotkey: '@' }}
+                icon={AtSign}
+                state={{ disabled: off }}
                 onClick={() =>
                     run((e) => e.chain().focus().insertContent('@').run())
                 }
-            >
-                <AtSign className="size-4" />
-            </Tool>
-            <Tool
-                label={t('undo')}
-                disabled={off || !state?.canUndo}
+            />
+            <HudToolTile
+                variant="compact"
+                label={{
+                    name: t('acquaintance'),
+                    hint: tHints('acquaintance'),
+                }}
+                icon={Contact}
+                state={{
+                    active: !!state?.acquaintance,
+                    disabled: off || !onAcquaintance,
+                }}
+                onClick={() => onAcquaintance?.()}
+            />
+            <Separator />
+            <HudToolTile
+                variant="compact"
+                label={{ name: t('undo'), hotkey: key('Mod-z') }}
+                icon={Undo2}
+                state={{ disabled: off || !state?.canUndo }}
                 onClick={() => run((e) => e.chain().focus().undo().run())}
-            >
-                <Undo2 className="size-4" />
-            </Tool>
-            <Tool
-                label={t('redo')}
-                disabled={off || !state?.canRedo}
+            />
+            <HudToolTile
+                variant="compact"
+                label={{ name: t('redo'), hotkey: key('Mod-Shift-z') }}
+                icon={Redo2}
+                state={{ disabled: off || !state?.canRedo }}
                 onClick={() => run((e) => e.chain().focus().redo().run())}
-            >
-                <Redo2 className="size-4" />
-            </Tool>
+            />
         </div>
     );
 }

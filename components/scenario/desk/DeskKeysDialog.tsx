@@ -3,6 +3,9 @@
 import { useTranslations } from 'next-intl';
 
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
+import { EDITOR_HOTKEYS, SAY_HOTKEY_MAC } from '@/lib/constants/editor-hotkeys';
+import { useIsMac } from '@/lib/hooks/common';
+import { hotkeyLabel } from '@/lib/utils/common/hotkey';
 
 const ROWS = [
     ['J / K', 'sections'],
@@ -25,6 +28,22 @@ export function DeskKeysDialog({
 }) {
     const t = useTranslations('scenarioDesk.keys');
 
+    const tTools = useTranslations('scenario.toolbar');
+
+    const mac = useIsMac();
+
+    const rows = [
+        ...ROWS.map(([keys, label]) => [keys, t(label)]),
+        ...(
+            [
+                [EDITOR_HOTKEYS.secret, tTools('secret')],
+                [EDITOR_HOTKEYS.readAloud, tTools('readAloud')],
+                [mac ? SAY_HOTKEY_MAC : EDITOR_HOTKEYS.say, tTools('say')],
+                [EDITOR_HOTKEYS.save, t('save')],
+            ] as const
+        ).map(([chord, label]) => [hotkeyLabel(chord, mac), label]),
+    ];
+
     return (
         <ResponsiveDialog
             hud
@@ -34,9 +53,9 @@ export function DeskKeysDialog({
             title={t('title')}
         >
             <dl className="sd-keys">
-                {ROWS.map(([keys, label]) => (
-                    <div key={label}>
-                        <dt>{t(label)}</dt>
+                {rows.map(([keys, label]) => (
+                    <div key={keys}>
+                        <dt>{label}</dt>
                         <dd>
                             <kbd>{keys}</kbd>
                         </dd>

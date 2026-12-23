@@ -108,6 +108,18 @@ const apply = () => {
 
 
 describe('ScenarioEditor', () => {
+    it('Mod+S saves from anywhere on the page without the browser dialog', () => {
+        renderWithConfirm(
+            <ScenarioEditor campaignId="c1" page={page()} onExit={() => {}} />
+        );
+
+        const chord = { key: 'і', code: 'KeyS', ctrlKey: true };
+
+        // false = default prevented
+        expect(fireEvent.keyDown(document.body, chord)).toBe(false);
+        expect(draft.flush).toHaveBeenCalledTimes(1);
+    });
+
     it('«Тегнути збіги» перетворює назви на сторінці на згадки', async () => {
         mocks.autoIndex = buildAutoMentionIndex([
             { type: 'character', id: 'c1', label: 'Дзвони' },

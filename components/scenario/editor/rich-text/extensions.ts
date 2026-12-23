@@ -10,6 +10,7 @@ import { TableKit } from '@tiptap/extension-table';
 import StarterKit from '@tiptap/starter-kit';
 
 import { AutoMention } from './auto-mention';
+import { BlockHotkeys } from './block-hotkeys';
 import { mentionSuggestion } from './mention-suggestion';
 
 import type { MentionOption } from '@/types/scenario';
@@ -160,5 +161,6 @@ export function buildExtensions(
             suggestion: mentionSuggestion(searchMentions),
         }),
         AutoMention,
+        BlockHotkeys,
     ];
 }

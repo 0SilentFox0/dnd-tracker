@@ -53,6 +53,7 @@ export { useIdle } from './useIdle';
 export { useImageSize } from './useImageSize';
 export { flipDelta, useIndicatorFlip } from './useIndicatorFlip';
 export { useInView } from './useInView';
+export { useIsMac } from './useIsMac';
 export { DESKTOP_QUERY, useIsCompact, useIsMobile } from './useIsMobile';
 export { useLastDefined } from './useLastDefined';
 export { useLeavingIds, whileLeaving } from './useLeavingIds';
@@ -93,6 +94,7 @@ export { type RailGroup, useRailGroups } from './useRailGroups';
 export { useReducedMotion } from './useReducedMotion';
 export { useRovingIndex } from './useRovingIndex';
 export { useRowKeys } from './useRowKeys';
+export { useSaveHotkey } from './useSaveHotkey';
 export {
     type SaveStatus,
     usePendingSaveStatus,

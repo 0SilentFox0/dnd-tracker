@@ -11,13 +11,15 @@ vi.mock('next-intl', () => ({ useTranslations: () => (k: string) => k }));
 
 const KEYS = ['sections', 'scenes', 'drawer', 'panel', 'focus', 'edit', 'help', 'nextRow', 'sound'];
 
+const EDITOR = ['secret', 'readAloud', 'say', 'save'];
+
 afterEach(cleanup);
 
 describe('DeskKeysDialog', () => {
-    it('lists nine shortcuts when open', () => {
+    it('lists the desk and editor shortcuts when open', () => {
         render(<DeskKeysDialog open onOpenChange={vi.fn()} />);
 
-        expect(document.querySelectorAll('kbd')).toHaveLength(9);
+        expect(document.querySelectorAll('kbd')).toHaveLength(13);
         expect(screen.getByText('focus')).toBeTruthy();
     });
 
@@ -26,10 +28,10 @@ describe('DeskKeysDialog', () => {
 
         const labels = [...document.querySelectorAll('dt')].map((d) => d.textContent);
 
-        expect(labels).toEqual(KEYS);
+        expect(labels).toEqual([...KEYS, ...EDITOR]);
 
         for (const locale of [uk, en])
-            for (const k of KEYS)
+            for (const k of [...KEYS, 'save'])
                 expect((locale.keys as Record<string, string>)[k]).toBeTruthy();
     });
 
