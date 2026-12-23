@@ -67,10 +67,12 @@ export default function GlobalError({
                         digest={error.digest}
                         onRetry={() => window.location.reload()}
                     >
-                        <Button asChild variant="outline">
-                            {/* the router may be what failed, so this is a full navigation */}
-                            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-                            <a href="/campaigns">{texts.campaigns}</a>
+                        {/* the router may be what failed, so this is a full navigation */}
+                        <Button
+                            variant="outline"
+                            onClick={() => window.location.assign('/campaigns')}
+                        >
+                            {texts.campaigns}
                         </Button>
                     </CrashState>
                 </main>

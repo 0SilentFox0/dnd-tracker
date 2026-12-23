@@ -56,9 +56,19 @@ describe('global error page', () => {
 
         expect(await screen.findByText(uk.states.error)).toBeTruthy();
         expect(document.documentElement.lang).toBe('uk');
-        expect(
-            screen.getByRole('link', { name: uk.notFound.campaigns })
-        ).toBeTruthy();
+        expect(screen.getByText(uk.notFound.campaigns)).toBeTruthy();
+    });
+
+    it('leaves for the campaigns with a full page load', async () => {
+        const assign = vi
+            .spyOn(window.location, 'assign')
+            .mockImplementation(() => undefined);
+
+        await open('en');
+        screen.getByRole('button', { name: en.notFound.campaigns }).click();
+
+        expect(assign).toHaveBeenCalledWith('/campaigns');
+        assign.mockRestore();
     });
 
     it('stays readable when the translations do not load', async () => {
