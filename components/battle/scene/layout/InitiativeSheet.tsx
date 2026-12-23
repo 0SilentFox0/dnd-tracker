@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { ListOrdered } from 'lucide-react';
 
+import { DialogBoundary } from '../BattleBoundaries';
+
 import { InitiativeTrack } from '@/components/battle/participants/InitiativeTrack';
 import { HUD_TOP_TILE, HudIconButton } from '@/components/hud';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
@@ -37,9 +39,11 @@ export function InitiativeSheet({
                 onOpenChange={setOpen}
                 title={t('title')}
             >
-                <div className="max-h-[60vh] overflow-y-auto">
-                    <InitiativeTrack wrap onReorder={onReorder} />
-                </div>
+                <DialogBoundary open={open} onClose={() => setOpen(false)}>
+                    <div className="max-h-[60vh] overflow-y-auto">
+                        <InitiativeTrack wrap onReorder={onReorder} />
+                    </div>
+                </DialogBoundary>
             </ResponsiveDialog>
         </>
     );

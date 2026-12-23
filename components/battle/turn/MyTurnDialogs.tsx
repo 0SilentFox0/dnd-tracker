@@ -2,6 +2,7 @@
 
 import dynamic from 'next/dynamic';
 
+import { DialogBoundary } from '@/components/battle/scene/BattleBoundaries';
 import { useSystemBattleUi } from '@/components/battle/use-system-battle-ui';
 import type { useMyTurn } from '@/lib/hooks/battle';
 import type { BattleParticipant } from '@/types/battle';
@@ -63,52 +64,87 @@ export function MyTurnDialogs({
 
     return (
         <>
-            <AttackWizard wizard={attack} />
-            <SpellBook book={book} />
+            <DialogBoundary
+                open={attack.state.step !== 'closed'}
+                onClose={attack.actions.close}
+            >
+                <AttackWizard wizard={attack} />
+            </DialogBoundary>
+            <DialogBoundary
+                open={book.state.step !== 'closed'}
+                onClose={book.actions.close}
+            >
+                <SpellBook book={book} />
+            </DialogBoundary>
             {gates.channel && systemUi.ChannelDialog && (
-                <systemUi.ChannelDialog
-                    hero={hero}
+                <DialogBoundary
                     open={dialogs.channel.open}
                     onClose={() => dialogs.channel.set(false)}
-                    onDone={onDone}
-                />
+                >
+                    <systemUi.ChannelDialog
+                        hero={hero}
+                        open={dialogs.channel.open}
+                        onClose={() => dialogs.channel.set(false)}
+                        onDone={onDone}
+                    />
+                </DialogBoundary>
             )}
             {gates.core && (
-                <CoreActionsDialog
-                    participant={hero}
+                <DialogBoundary
                     open={dialogs.core.open}
-                    onOpenChange={dialogs.core.set}
-                    onDone={onDone}
-                />
+                    onClose={() => dialogs.core.set(false)}
+                >
+                    <CoreActionsDialog
+                        participant={hero}
+                        open={dialogs.core.open}
+                        onOpenChange={dialogs.core.set}
+                        onDone={onDone}
+                    />
+                </DialogBoundary>
             )}
             {gates.gear && (
-                <GearDialog
-                    participant={hero}
+                <DialogBoundary
                     open={dialogs.gear.open}
-                    onOpenChange={dialogs.gear.set}
-                    onDone={onDone}
-                />
+                    onClose={() => dialogs.gear.set(false)}
+                >
+                    <GearDialog
+                        participant={hero}
+                        open={dialogs.gear.open}
+                        onOpenChange={dialogs.gear.set}
+                        onDone={onDone}
+                    />
+                </DialogBoundary>
             )}
             {gates.bonus && (
+                <DialogBoundary
+                    open={dialogs.bonus.open}
+                    onClose={() => dialogs.bonus.set(false)}
+                >
+                    <BonusActionPicker
+                        participant={hero}
+                        open={dialogs.bonus.open}
+                        onOpenChange={dialogs.bonus.set}
+                        onDone={onDone}
+                        onOffHand={() =>
+                            attack.actions.open(undefined, undefined, {
+                                offHand: true,
+                            })
+                        }
+                    />
+                </DialogBoundary>
+            )}
+            <DialogBoundary
+                open={dialogs.ability.open}
+                onClose={() => dialogs.ability.set(false)}
+            >
                 <BonusActionPicker
                     participant={hero}
-                    open={dialogs.bonus.open}
-                    onOpenChange={dialogs.bonus.set}
+                    trigger="action"
+                    open={dialogs.ability.open}
+                    onOpenChange={dialogs.ability.set}
                     onDone={onDone}
-                    onOffHand={() =>
-                        attack.actions.open(undefined, undefined, {
-                            offHand: true,
-                        })
-                    }
                 />
-            )}
-            <BonusActionPicker
-                participant={hero}
-                trigger="action"
-                open={dialogs.ability.open}
-                onOpenChange={dialogs.ability.set}
-                onDone={onDone}
-            />
+            </DialogBoundary>
         </>
     );
 }

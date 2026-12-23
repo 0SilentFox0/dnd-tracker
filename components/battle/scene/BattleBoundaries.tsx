@@ -1,0 +1,112 @@
+'use client';
+
+import type { ReactNode } from 'react';
+import { useTranslations } from 'next-intl';
+
+import { ErrorBoundary } from '@/components/common/ErrorBoundary';
+import { Button } from '@/components/ui/button';
+import {
+    useBattleSceneChrome,
+    useBattleSceneData,
+    useBattleSceneIntents,
+} from '@/lib/hooks/battle';
+
+function MapFailed({
+    onRetry,
+    onShowList,
+}: {
+    onRetry: () => void;
+    onShowList: () => void;
+}) {
+    const t = useTranslations('battle.scene');
+
+    const tc = useTranslations('common.states');
+
+    const { intents } = useBattleSceneIntents();
+
+    const showList = () => {
+        // aiming keeps the map view open
+        intents.setMapAim(null);
+        intents.setMapPick(null);
+        onShowList();
+    };
+
+    return (
+        <div
+            role="alert"
+            data-map-failed
+            className="flex h-full flex-col items-center justify-center gap-4 p-6 text-center text-hud-ink"
+        >
+            <p>{t('mapFailed')}</p>
+            <div className="flex flex-wrap justify-center gap-2">
+                <Button onClick={showList}>{t('showList')}</Button>
+                <Button variant="outline" onClick={onRetry}>
+                    {tc('retry')}
+                </Button>
+            </div>
+        </div>
+    );
+}
+
+export function MapBoundary({
+    onShowList,
+    children,
+}: {
+    onShowList: () => void;
+    children: ReactNode;
+}) {
+    const { battle } = useBattleSceneData();
+
+    return (
+        <ErrorBoundary
+            resetKey={`${battle.version}`}
+            fallback={(retry) => (
+                <MapFailed onRetry={retry} onShowList={onShowList} />
+            )}
+        >
+            {children}
+        </ErrorBoundary>
+    );
+}
+
+/** A crashed effect layer means a battle without effects until the next version. */
+export function FxBoundary({ children }: { children: ReactNode }) {
+    const { battle } = useBattleSceneData();
+
+    return (
+        <ErrorBoundary resetKey={`${battle.version}`}>{children}</ErrorBoundary>
+    );
+}
+
+/** `open` names what is open (an id or a flag): a crash closes it, the next opening starts afresh. */
+export function DialogBoundary({
+    open,
+    onClose,
+    children,
+}: {
+    open: string | boolean | null | undefined;
+    onClose?: () => void;
+    children: ReactNode;
+}) {
+    const t = useTranslations('battle.scene');
+
+    const { battle } = useBattleSceneData();
+
+    const { toast } = useBattleSceneChrome();
+
+    const onError = () => {
+        if (!open) return;
+
+        onClose?.();
+        toast.show(t('dialogFailed'));
+    };
+
+    return (
+        <ErrorBoundary
+            resetKey={`${battle.version}:${open || ''}`}
+            onError={onError}
+        >
+            {children}
+        </ErrorBoundary>
+    );
+}

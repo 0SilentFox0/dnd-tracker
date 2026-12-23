@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 
+import { DialogBoundary } from '@/components/battle/scene/BattleBoundaries';
 import { HudButton } from '@/components/hud';
 import {
     useBattleSceneData,
@@ -45,7 +46,12 @@ export function ReactionSpellButton({
             >
                 {t('reactionSpell')}
             </HudButton>
-            <SpellBook book={book} />
+            <DialogBoundary
+                open={book.state.step !== 'closed'}
+                onClose={book.actions.close}
+            >
+                <SpellBook book={book} />
+            </DialogBoundary>
         </>
     );
 }

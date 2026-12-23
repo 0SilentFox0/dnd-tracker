@@ -107,7 +107,10 @@
     "viewColumns": "Columns",
     "participant": "Participant",
     "log": "Log",
-    "yourTurn": "Your turn"
+    "yourTurn": "Your turn",
+    "mapFailed": "The map could not be shown",
+    "showList": "Show participants as a list",
+    "dialogFailed": "The window failed and was closed"
   },
   "topBar": {
     "fxDisabledHint": "Animations are off: “Reduce motion” is enabled in the system",

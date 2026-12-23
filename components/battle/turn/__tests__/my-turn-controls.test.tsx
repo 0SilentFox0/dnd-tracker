@@ -104,6 +104,8 @@ vi.mock('@/lib/hooks/battle/scene/useBattleScene', () => ({
         useBattleScene: fn,
         useBattleSceneData: fn,
         useBattleSceneActions: fn,
+        useBattleSceneStatus: fn,
+        useBattleSceneChrome: fn,
         useBattleSceneIntents: fn,
     }))(() => ({
         anyPending: false,

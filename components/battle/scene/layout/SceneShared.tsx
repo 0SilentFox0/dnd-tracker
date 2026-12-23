@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import { AwaitingDmBanner } from '../banners/AwaitingDmBanner';
 import { BattleOverBanner } from '../banners/BattleOverBanner';
+import { DialogBoundary } from '../BattleBoundaries';
 import { BattleDrawer } from '../drawers/BattleDrawer';
 import { BattleDmViewTile } from '../top/BattleDmViewTile';
 import { BattleLogButton } from '../top/BattleLogButton';
@@ -117,7 +118,9 @@ export function SceneDrawers({
                 onOpenChange={(o) => !o && log.close()}
                 title={t('log')}
             >
-                <BattleLog key={log.focus ?? 'latest'} />
+                <DialogBoundary open={log.open} onClose={log.close}>
+                    <BattleLog key={log.focus ?? 'latest'} />
+                </DialogBoundary>
             </BattleDrawer>
             {battle.map && (
                 <BattleDrawer
@@ -126,7 +129,12 @@ export function SceneDrawers({
                     onOpenChange={drawers.onOpenChange('reserve')}
                     title={t('reserve')}
                 >
-                    <ReserveGroup />
+                    <DialogBoundary
+                        open={drawers.drawer}
+                        onClose={() => drawers.onOpenChange('reserve')(false)}
+                    >
+                        <ReserveGroup />
+                    </DialogBoundary>
                 </BattleDrawer>
             )}
         </>
