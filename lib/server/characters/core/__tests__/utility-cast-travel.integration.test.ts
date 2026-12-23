@@ -1,0 +1,160 @@
+/** Writes to the DB: local dev Postgres only; skipped on any other host. */
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const m = vi.hoisted(() => ({
+    userId: '',
+    trigger: vi.fn(async () => undefined),
+}));
+
+vi.mock('next/server', async (orig) => ({
+    ...(await orig<object>()),
+    after: (cb: () => unknown) => void cb(),
+}));
+vi.mock('@/lib/auth', () => ({ getSessionUserId: async () => m.userId }));
+vi.mock('@/lib/pusher/server', () => ({
+    pusherServer: { trigger: m.trigger },
+}));
+
+import '@/lib/server/systems/registry';
+import { prisma } from '@/lib/db';
+import {
+    type CharacterGate,
+    requireCharacterAccess,
+} from '@/lib/server/characters/access';
+import { castUtilityFor } from '@/lib/server/characters/core/utility-cast-handler';
+import { POST } from '@/lib/server/characters/operations/cast';
+import { isLocalDevDatabaseEnv } from '@/lib/server/test-support/local-db';
+import {
+    breakTravelLog,
+    dropWorldCampaign,
+    journeyState,
+    mendTravelLog,
+    resetWorld,
+    seedWorldCampaign,
+    W,
+    wid,
+} from '@/lib/server/world/__tests__/fixtures/world-campaign';
+
+const spellId = wid('teleport');
+
+const body = {
+    spellId,
+    travel: { markerId: W.gate, companionIds: [W.bobHero] },
+};
+
+const viaRoute = () =>
+    POST(
+        new Request('http://x', {
+            method: 'POST',
+            body: JSON.stringify(body),
+            headers: { 'content-type': 'application/json' },
+        }),
+        { params: Promise.resolve({ id: W.campaign, characterId: W.annHero }) }
+    );
+
+/** The bare core, without the campaign lock of the route: the window a parallel edit could fall into. */
+const viaCore = async () => {
+    const gate = await requireCharacterAccess(W.campaign, W.annHero);
+
+    return castUtilityFor(gate as CharacterGate, body);
+};
+
+const sleeping = async () => {
+    const [{ n }] = await prisma.$queryRaw<Array<{ n: number }>>`
+        SELECT count(*)::int AS n FROM pg_stat_activity
+        WHERE datname = current_database() AND wait_event = 'PgSleep'`;
+
+    return n;
+};
+
+describe.skipIf(!isLocalDevDatabaseEnv())('a travel spell', () => {
+    beforeAll(async () => {
+        await seedWorldCampaign();
+        await prisma.spell.create({
+            data: {
+                id: spellId,
+                campaignId: W.campaign,
+                name: 'Teleport',
+                level: 1,
+                type: 'utility',
+                damageType: 'none',
+                spellEffects: [{ kind: 'worldTravel', companions: 1 }],
+            },
+        });
+        await prisma.character.update({
+            where: { id: W.annHero },
+            data: {
+                knownSpells: [spellId],
+                spellSlots: { '1': { max: 3, current: 3 } },
+            },
+        });
+    });
+
+    beforeEach(async () => {
+        await mendTravelLog();
+        await resetWorld();
+        m.userId = W.dm;
+        m.trigger.mockClear();
+    });
+
+    afterAll(async () => {
+        await mendTravelLog();
+        await dropWorldCampaign();
+    });
+
+    it('spends the slot, moves the party and logs both', async () => {
+        const res = await viaRoute();
+
+        expect(res.status).toBe(200);
+
+        const after = await journeyState();
+
+        expect(after.heroes[0].resources).toMatchObject({
+            slotsSpent: { '1': 3 },
+        });
+        expect(after.positions.map((p) => [p.x, p.y])).toEqual([
+            [0.5, 0.5],
+            [0.5, 0.5],
+        ]);
+        expect(after).toMatchObject({ log: 1, characterLog: 1 });
+        expect(m.trigger).toHaveBeenCalled();
+    });
+
+    it.each([
+        ['the route', viaRoute],
+        ['the core', viaCore],
+    ])('%s: a failed arrival leaves nothing of the cast', async (_name, cast) => {
+        const before = await journeyState();
+
+        await breakTravelLog();
+
+        const outcome = await cast().then(
+            (r) => (r instanceof Response ? r.status : r),
+            () => 500
+        );
+
+        expect(outcome).toBe(500);
+        expect(await journeyState()).toEqual(before);
+        expect(m.trigger).not.toHaveBeenCalled();
+    });
+
+    it('a parallel edit of the resources survives a failed arrival', async () => {
+        await breakTravelLog(0.4);
+
+        const cast = viaCore().catch(() => 'failed');
+
+        await vi.waitFor(async () => expect(await sleeping()).toBe(1), {
+            timeout: 5_000,
+        });
+        await prisma.character.update({
+            where: { id: W.annHero },
+            data: { resources: { slotsSpent: { '1': 1 }, tempHp: 7 } },
+        });
+
+        expect(await cast).toBe('failed');
+        expect((await journeyState()).heroes[0].resources).toEqual({
+            slotsSpent: { '1': 1 },
+            tempHp: 7,
+        });
+    });
+});

@@ -1,8 +1,11 @@
+import type { Prisma } from '@prisma/client';
+
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import type { UtilityCastInput } from '@/lib/schemas/out-of-combat';
 import type { CharacterGate } from '@/lib/server/characters/access';
 import { assertNotInActiveBattle } from '@/lib/server/characters/battle-lock';
 import { ContentError } from '@/lib/server/content/errors';
+import { afterContentCommit } from '@/lib/server/content/write-context';
 import { knownDestination } from '@/lib/server/world/travel-destinations';
 import {
     activePlayerHeroes,
@@ -81,22 +84,24 @@ export const travelLogOf = ({ dest, marker, ids }: PreparedTravel) => ({
     companions: ids.length - 1,
 });
 
-export async function commitSpellTravel(
-    prepared: PreparedTravel,
-    userId: string
-) {
-    const { campaignId, ids, positions, dest, marker } = prepared;
+export const commitSpellTravel = (
+    { campaignId, ids, positions, dest, marker }: PreparedTravel,
+    userId: string,
+    tx: Prisma.TransactionClient
+) =>
+    commitTravel(
+        {
+            campaignId,
+            userId,
+            dest,
+            plan: planArrival(ids, { x: marker.x, y: marker.y }),
+            positions,
+            rest: 'none',
+            toMarkerId: marker.id,
+            kind: 'teleport',
+        },
+        tx
+    );
 
-    await commitTravel({
-        campaignId,
-        userId,
-        dest,
-        plan: planArrival(ids, { x: marker.x, y: marker.y }),
-        positions,
-        rest: 'none',
-        toMarkerId: marker.id,
-        kind: 'teleport',
-    });
-
-    publishWorldChanged(campaignId, dest.id);
-}
+export const announceSpellTravel = ({ campaignId, dest }: PreparedTravel) =>
+    afterContentCommit(() => publishWorldChanged(campaignId, dest.id));

@@ -19,7 +19,6 @@ const concentratingFindMany = vi.fn();
 const tx = {
     character: { update: vi.fn(), findMany: concentratingFindMany },
     campaign: { findUniqueOrThrow: vi.fn() },
-    characterLog: { deleteMany: vi.fn() },
 };
 
 const notifyPlayers = vi.fn();
@@ -60,9 +59,12 @@ const prepareSpellTravel = vi.fn();
 
 const commitSpellTravel = vi.fn();
 
+const announceSpellTravel = vi.fn();
+
 vi.mock('@/lib/server/characters/core/utility-cast-travel', () => ({
     prepareSpellTravel: (...a: unknown[]) => prepareSpellTravel(...a),
     commitSpellTravel: (...a: unknown[]) => commitSpellTravel(...a),
+    announceSpellTravel: (...a: unknown[]) => announceSpellTravel(...a),
     travelLogOf: () => ({ markerName: 'Keep', companions: 1 }),
 }));
 
@@ -450,10 +452,15 @@ describe('castUtilityFor', () => {
                 markerName: 'Keep',
                 companions: 1,
             });
-            expect(commitSpellTravel).toHaveBeenCalledWith({ ids: ['c'] }, 'u');
+            expect(commitSpellTravel).toHaveBeenCalledWith(
+                { ids: ['c'] },
+                'u',
+                tx
+            );
+            expect(announceSpellTravel).toHaveBeenCalledWith({ ids: ['c'] });
         });
 
-        it('a failed commit restores the spend and removes the log', async () => {
+        it('a failed arrival rejects inside the cast transaction and writes nothing back', async () => {
             spellFindFirst.mockResolvedValue(travelRow({ level: 1 }));
             commitSpellTravel.mockRejectedValueOnce(new Error('boom'));
 
@@ -461,17 +468,20 @@ describe('castUtilityFor', () => {
                 castUtilityFor(gate(), { spellId: 's1', travel })
             ).rejects.toThrow('boom');
 
-            const logId = writeCharacterLog.mock.calls[0][1][0].id;
+            expect(tx.character.update).toHaveBeenCalledTimes(1);
+            expect(
+                tx.character.update.mock.calls[0][0].data.resources.slotsSpent
+            ).toEqual({ '1': 2 });
+            expect(announceSpellTravel).not.toHaveBeenCalled();
+        });
 
-            const calls = tx.character.update.mock.calls;
+        it('locks the companions together with the caster', async () => {
+            spellFindFirst.mockResolvedValue(travelRow());
+            prepareSpellTravel.mockResolvedValue({ ids: ['c', 'a'] });
 
-            expect(calls[0][0].data.resources.slotsSpent).toEqual({ '1': 2 });
-            expect(calls[calls.length - 1][0].data.resources).toEqual({
-                slotsSpent: { '1': 1 },
-            });
-            expect(tx.characterLog.deleteMany).toHaveBeenCalledWith({
-                where: { id: logId },
-            });
+            await castUtilityFor(gate(), { spellId: 's1', travel });
+
+            expect(lockCharacters).toHaveBeenCalledWith(tx, ['c', 'a']);
         });
 
         it('a failed cast test logs but does not travel', async () => {

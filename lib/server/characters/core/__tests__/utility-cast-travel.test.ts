@@ -1,8 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { commitSpellTravel, prepareSpellTravel } from '../utility-cast-travel';
+import {
+    announceSpellTravel,
+    commitSpellTravel,
+    prepareSpellTravel,
+} from '../utility-cast-travel';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import {
+    runContentEffects,
+    runContentWriteContext,
+} from '@/lib/server/content/write-context';
 
 const knownDestination = vi.fn();
 
@@ -159,21 +167,23 @@ describe('prepareSpellTravel', () => {
 });
 
 describe('commitSpellTravel', () => {
-    it('teleports the party to the marker without a clock tick', async () => {
-        const positions = new Map();
+    const prepared = {
+        campaignId: 'camp',
+        ids: ['c', 'a'],
+        positions: new Map(),
+        ...target,
+    } as never;
 
-        await commitSpellTravel(
-            {
-                campaignId: 'camp',
-                ids: ['c', 'a'],
-                positions,
-                ...target,
-            } as never,
-            'u'
-        );
+    beforeEach(() => vi.clearAllMocks());
 
-        const call = commitTravel.mock.calls[0][0];
+    it('teleports the party to the marker in the given transaction', async () => {
+        const tx = {} as never;
 
+        await commitSpellTravel(prepared, 'u', tx);
+
+        const [call, usedTx] = commitTravel.mock.calls[0];
+
+        expect(usedTx).toBe(tx);
         expect(call).toMatchObject({
             kind: 'teleport',
             toMarkerId: 'm1',
@@ -188,6 +198,23 @@ describe('commitSpellTravel', () => {
             { characterId: 'c', shape: { t: 'p', x: 0.4, y: 0.6 } },
             { characterId: 'a', shape: { t: 'p', x: 0.4, y: 0.6 } },
         ]);
+        expect(publishWorldChanged).not.toHaveBeenCalled();
+    });
+
+    it('is announced only after the surrounding write has committed', async () => {
+        const effects: (() => void | Promise<void>)[] = [];
+
+        await runContentWriteContext(
+            'camp',
+            {},
+            async () => announceSpellTravel(prepared),
+            effects
+        );
+
+        expect(publishWorldChanged).not.toHaveBeenCalled();
+
+        await runContentEffects(effects);
+
         expect(publishWorldChanged).toHaveBeenCalledWith('camp', 'map2');
     });
 });

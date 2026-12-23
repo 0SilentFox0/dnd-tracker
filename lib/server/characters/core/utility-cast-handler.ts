@@ -16,6 +16,7 @@ import {
     resolveCastTargets,
 } from '@/lib/server/characters/core/utility-cast-targets';
 import {
+    announceSpellTravel,
     commitSpellTravel,
     prepareSpellTravel,
     travelLogOf,
@@ -181,11 +182,11 @@ export async function castUtilityFor(
 
     const applySheet = !!sheet && (!test || test.success);
 
-    const applyTravel = !!travel && (!test || test.success);
+    const arrival = !test || test.success ? travel : undefined;
 
     const logId = requestId ?? randomUUID();
 
-    const committed = await prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx) => {
         const concentrating =
             applySheet && spell.definition.concentration
                 ? await tx.character.findMany({
@@ -212,7 +213,9 @@ export async function castUtilityFor(
             ]),
         ];
 
-        const locked = await lockCharacters(tx, lockIds);
+        const locked = await lockCharacters(tx, [
+            ...new Set([...lockIds, ...(arrival?.ids ?? [])]),
+        ]);
 
         const current =
             locked.get(character.id)?.resources ??
@@ -338,7 +341,7 @@ export async function castUtilityFor(
             ...(body.ritual && { ritual: true }),
             ...(persist && { spent: spentKey }),
             ...(test && { test }),
-            ...(applyTravel && travel && { travel: travelLogOf(travel) }),
+            ...(arrival && { travel: travelLogOf(arrival) }),
             ...(requestId && body.question && { question: body.question }),
         };
 
@@ -404,28 +407,12 @@ export async function castUtilityFor(
             },
         ]);
 
-        return { resources, log: data, previous: current };
+        if (arrival) await commitSpellTravel(arrival, access.userId, tx);
+
+        return { resources, log: data };
     });
 
-    const { previous, ...result } = committed;
-
-    if (applyTravel && travel) {
-        try {
-            await commitSpellTravel(travel, access.userId);
-        } catch (err) {
-            await prisma.$transaction(async (tx) => {
-                if (result.resources !== previous)
-                    await tx.character.update({
-                        where: { id: character.id },
-                        data: { resources: previous as Prisma.InputJsonValue },
-                    });
-
-                await tx.characterLog.deleteMany({ where: { id: logId } });
-            });
-
-            throw err;
-        }
-    }
+    if (arrival) announceSpellTravel(arrival);
 
     if (requestId) {
         const userIds = access.campaign.members
