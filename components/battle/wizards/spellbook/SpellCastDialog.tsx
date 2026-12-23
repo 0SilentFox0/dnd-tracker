@@ -26,6 +26,7 @@ import {
     optionMissing,
     rollsComplete,
 } from '@/lib/utils/battle/flows';
+import type { BattleParticipant } from '@/types/battle';
 
 type Book = ReturnType<typeof useSpellBook>;
 
@@ -60,6 +61,12 @@ function BackCancel({ book, disabled }: { book: Book; disabled?: boolean }) {
     );
 }
 
+function blockReason(view: Book['view'], t: BattleParticipant) {
+    if (view.filteredOut(t)) return 'notSuitable';
+
+    return view.inFog(t) ? 'inFog' : 'outOfRange';
+}
+
 function TargetsStep({ book }: { book: Book }) {
     const tw = useTranslations('battleWizards.spell.cast');
 
@@ -82,9 +89,7 @@ function TargetsStep({ book }: { book: Book }) {
                             trailing={
                                 !reachable && (
                                     <span className="ml-auto text-sm italic">
-                                        {view.filteredOut(t)
-                                            ? tw('notSuitable')
-                                            : tw('outOfRange')}
+                                        {tw(blockReason(view, t))}
                                     </span>
                                 )
                             }

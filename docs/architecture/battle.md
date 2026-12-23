@@ -546,6 +546,7 @@ A player cannot aim a spell at an enemy the fog hides: `unseenTargetIds` (`lib/u
 
 - Not affected: the DM, a battle without a map, with the fog off or in a map mode, allies, the caster, a fallen enemy lying in sight. Off-map creatures keep the answer of `canInteract`.
 - Whoever the server finds itself is still hit in the fog: a template aimed at a cell (the sent ids are ignored), all enemies, jumps of a chain. The target of a counterspell is named by the server (`serverTargets`), and a cast resumed after a pause is not checked again.
+- The spell picker blocks the same enemies (`hiddenByFog`, `lib/utils/battle/validation/hidden-by-fog.ts`; `inFog` of `useSpellBookTargets`): the target list says "in the fog", the map offers only tokens with a cell. The player's scene has no mark for a hidden enemy, so the sign is an enemy without a position while the caster has one: every saved mutation places all fighters at once.
 - Spells only (owner's decision): abilities that are not cast through the spell path, weapon attacks and wfrp operations with a `targetId` have no such check. For abilities it is one line: pass `unseen: unseenTargetIds(...)` to `assertAbilityTargets` in `runAbilityUse`.
 
 ## Map reach look, path preview and fog visuals (game UI ch7)

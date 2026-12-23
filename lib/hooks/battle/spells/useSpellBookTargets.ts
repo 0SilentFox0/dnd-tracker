@@ -25,6 +25,7 @@ import {
     spellChain,
 } from '@/lib/utils/battle/spell/spell-targeting';
 import { matchesTargetFilter } from '@/lib/utils/battle/spell/target-filter';
+import { hiddenByFog } from '@/lib/utils/battle/validation/hidden-by-fog';
 import type { BattleParticipant } from '@/types/battle';
 import type { GridPoint } from '@/types/battle-grid';
 
@@ -66,6 +67,18 @@ export function useSpellBookTargets(
             { caster: caster ?? undefined, map }
         );
 
+    const inFog = (t: BattleParticipant) =>
+        !!caster &&
+        hiddenByFog(
+            {
+                map,
+                mapState: scene.battle.mapState,
+                isDM: scene.viewer.isDM,
+            },
+            caster,
+            t
+        );
+
     const inRange = (t: BattleParticipant) =>
         spellTargetInRange(
             map,
@@ -74,7 +87,9 @@ export function useSpellBookTargets(
             flow.pick?.range,
             scene.battle.rules,
             order
-        ) && !filteredOut(t);
+        ) &&
+        !filteredOut(t) &&
+        !inFog(t);
 
     const aimPick =
         flow.pick?.targetMode === 'template' ? flow.pick : undefined;
@@ -172,6 +187,7 @@ export function useSpellBookTargets(
         onMap,
         inRange,
         filteredOut,
+        inFog,
         hover,
         aimPreviewAt,
         mapTargeting,
