@@ -135,7 +135,7 @@
         "progression.xpFor": "lib/utils/rules/systems/types.ts#xpFor(level: number)",
         "rest.kinds": "lib/utils/rules/systems/types.ts#kinds: boolean",
         "server.balance": "lib/server/systems/types.ts#balance: SystemBalance",
-        "system.identity": "lib/utils/rules/systems/types.ts#identity: { alignments: boolean }",
+        "system.identity": "lib/utils/rules/systems/types.ts#identity: { alignments: boolean",
         "system.lineage": "lib/utils/rules/systems/types.ts#lineage: boolean",
         "system.magic": "lib/utils/rules/systems/types.ts#magic: RuleSystemMagic",
         "system.spells": "lib/utils/rules/systems/types.ts#spells: boolean",
