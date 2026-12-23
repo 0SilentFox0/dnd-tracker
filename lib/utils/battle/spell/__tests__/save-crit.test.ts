@@ -1,10 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
-import {
-    SAVE_FAIL_EFFECTS,
-    SAVE_SUCCESS_EFFECTS,
-} from '@/systems/d20/rules/crit/save-table';
 import { makeParticipant, seq } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { createCritGate } from '@/lib/utils/battle/crit-choice/gate';
@@ -15,6 +11,10 @@ import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { d20CritCatalog } from '@/systems/d20/rules/crit/catalog';
+import {
+    SAVE_FAIL_EFFECTS,
+    SAVE_SUCCESS_EFFECTS,
+} from '@/systems/d20/rules/crit/save-table';
 import type { BattleParticipant } from '@/types/battle';
 
 const fire: Effect = {

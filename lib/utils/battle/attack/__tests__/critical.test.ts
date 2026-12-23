@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import { applyCriticalEffect, critFlavorIndex } from '../critical';
 
-import { CRITICAL_SUCCESS_EFFECTS } from '@/systems/d20/rules/crit/attack-table';
-import type { CriticalEffect, CriticalEffectType } from '@/types/battle-crits';
 import { textOf } from '@/lib/i18n/test/text';
 import { dynamicTextRef } from '@/lib/i18n/text-ref';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { effectName } from '@/lib/utils/battle/common/terms';
+import { CRITICAL_SUCCESS_EFFECTS } from '@/systems/d20/rules/crit/attack-table';
+import type { CriticalEffect, CriticalEffectType } from '@/types/battle-crits';
 
 const crit = (
     type: CriticalEffectType,

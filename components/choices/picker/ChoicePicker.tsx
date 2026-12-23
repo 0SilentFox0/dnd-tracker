@@ -13,7 +13,6 @@ import {
     type PickerContext,
     SpellList,
 } from '@/components/choices/picker/ChoicePickerParts';
-import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { MULTICLASS_SKILLS_ID } from '@/lib/utils/characters/choices/class-choices';
 import { resolveChoiceCount } from '@/lib/utils/characters/choices/count';
@@ -23,6 +22,7 @@ import {
     requirementsOf,
 } from '@/lib/utils/characters/choices/requirements';
 import { summarize } from '@/lib/utils/characters/classes';
+import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import type { Choice, ChoicePick, Picks } from '@/types/choices';
 
 export type { PickerContext };

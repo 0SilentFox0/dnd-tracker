@@ -15,13 +15,13 @@ import {
     ABILITY_SCORE_CAP,
     type AbilityKey,
 } from '@/lib/constants/abilities';
-import { type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import {
     isUnmet,
     requirementsOf,
 } from '@/lib/utils/characters/choices/requirements';
 import { summarize } from '@/lib/utils/characters/classes';
+import { type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { Choice, ChoicePick, FeatData, SpellRef } from '@/types/choices';
 import type { ClassColumn } from '@/types/classes';
 

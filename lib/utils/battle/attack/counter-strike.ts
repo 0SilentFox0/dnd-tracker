@@ -2,7 +2,6 @@ import { getDisabledAttackKinds } from './disabled-attacks';
 import { resolveServerAttack } from './server-attack';
 
 import { AttackType, EffectMarker } from '@/lib/constants/battle';
-import type { CriticalEffect } from '@/types/battle-crits';
 import { findFlags } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import {
     findParticipant,
@@ -22,6 +21,7 @@ import type { Ruleset } from '@/lib/utils/rules';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle-actions';
+import type { CriticalEffect } from '@/types/battle-crits';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
 type Kind = AttackType;

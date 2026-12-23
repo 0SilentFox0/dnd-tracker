@@ -16,7 +16,6 @@ import { useQuizBackground } from './useQuizBackground';
 import { useQuizBoard } from './useQuizBoard';
 import { useSkillLedger } from './useSkillLedger';
 
-import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { useEscape } from '@/lib/hooks/common';
 import { useRaces } from '@/lib/hooks/races';
 import { useRuleSystem } from '@/lib/hooks/systems';
@@ -33,6 +32,7 @@ import {
     heroPortrait,
 } from '@/lib/utils/characters/quiz/preview';
 import { skillCards } from '@/lib/utils/characters/skills/cards';
+import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
 import type { HeroFeature } from '@/types/quiz';
 

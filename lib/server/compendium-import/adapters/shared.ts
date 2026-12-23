@@ -7,9 +7,9 @@ import {
     issue,
 } from '../types';
 
-import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import { asRecord } from '@/lib/utils/common/json';
 import type { JsonRecord } from '@/lib/utils/compendium-import/parse';
+import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 
 export const effectiveEdition = (value: unknown, fallback: unknown): Edition =>
     value === 'classic' || value === 'one'

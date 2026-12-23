@@ -3,7 +3,6 @@ import { useTranslations } from 'next-intl';
 
 import { HudButton } from '@/components/hud';
 import type { AbilityKey } from '@/lib/constants/abilities';
-import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { ClassSkillChoice } from '@/lib/utils/characters/choices/class-skills';
 import type { SkillCard } from '@/lib/utils/characters/skills/cards';
 import type {
@@ -11,6 +10,7 @@ import type {
     SkillRow,
 } from '@/lib/utils/characters/skills/ledger';
 import { signed } from '@/lib/utils/common/format';
+import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 
 const LEVEL_KEY = { 0: '0', 0.5: 'half', 1: '1', 2: '2' } as const;
 

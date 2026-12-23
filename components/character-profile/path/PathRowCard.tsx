@@ -8,7 +8,6 @@ import { EntityIcon } from '@/components/common/entity/EntityIcon';
 import { HudButton } from '@/components/hud';
 import { HudPill } from '@/components/hud/page';
 import { Disclosure } from '@/components/ui/disclosure';
-import { isSkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { cn } from '@/lib/utils';
 import {
     hasSubclassOnly,
@@ -16,6 +15,7 @@ import {
     rowItems,
     subclassPreview,
 } from '@/lib/utils/characters/classes';
+import { isSkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type {
     ClassProgression,
     ProgressionItem,

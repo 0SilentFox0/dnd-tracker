@@ -5,8 +5,6 @@ import {
     ParticipantSide,
     ParticipantSourceType,
 } from '@/lib/constants/battle';
-import { CRITICAL_FAIL_EFFECTS, CRITICAL_SUCCESS_EFFECTS } from '@/systems/d20/rules/crit/attack-table';
-import type { CriticalEffect } from '@/types/battle-crits';
 import { textRef } from '@/lib/i18n/text-ref';
 import {
     makeEffect,
@@ -20,8 +18,10 @@ import {
 } from '@/lib/utils/battle/attack/__tests__/helpers';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { CRITICAL_FAIL_EFFECTS, CRITICAL_SUCCESS_EFFECTS } from '@/systems/d20/rules/crit/attack-table';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
+import type { CriticalEffect } from '@/types/battle-crits';
 
 const sword: BattleAttack = {
     id: 'sw',

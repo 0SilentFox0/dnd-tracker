@@ -4,8 +4,8 @@ import { endsOnOwnAction, repeatSaveOnDamage } from './grants';
 import { SPELL_RIDER_OVERRIDES } from './spells-riders';
 import { UTILITY_SPELL_OVERRIDES } from './spells-utility';
 
-import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { NonRandomEffect } from '@/lib/utils/abilities/schema';
+import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type {
     ChooseOneOption,
     InlineCast,

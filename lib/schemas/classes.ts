@@ -8,7 +8,6 @@ import {
     MAX_CLASS_COLUMNS,
     MAX_CLASS_LEVEL,
 } from '@/lib/constants/classes';
-import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import { ClassChoicesSchema, PicksSchema } from '@/lib/schemas/choices';
 import { hexColorSchema } from '@/lib/schemas/common';
 import { columnRefIssues } from '@/lib/utils/abilities/class-columns';
@@ -18,6 +17,7 @@ import {
     classChoiceIdIssues,
 } from '@/lib/utils/characters/choices/columns';
 import { classColumnIssues } from '@/lib/utils/characters/classes/columns';
+import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 
 const classIconSchema = z.preprocess(
     (v) => (v === '' ? null : v),

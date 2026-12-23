@@ -5,11 +5,11 @@ import { runWithCritChoice } from '../run-with-crit-choice';
 import type { CritPicker, CritTriggerInfo } from '../types';
 
 import { context } from '@/lib/server/battles/__tests__/mutations/fixtures';
-import { critEffectsFor } from '@/systems/d20/rules/crit/catalog';
 import { publicPending } from '@/lib/utils/battle/pipeline/public-pending';
 import type { MutationResult } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import type { RewindableRng } from '@/lib/utils/common/rng';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { critEffectsFor } from '@/systems/d20/rules/crit/catalog';
 
 const info: CritTriggerInfo = {
     source: 'attack',

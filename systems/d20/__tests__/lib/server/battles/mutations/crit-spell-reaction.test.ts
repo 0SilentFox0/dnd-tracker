@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from 'vitest';
 
 import '@/lib/server/systems/registry';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
-import { CRITICAL_SUCCESS_EFFECTS } from '@/systems/d20/rules/crit/attack-table';
 import { attackBodySchema } from '@/lib/schemas/battles';
 import {
     context,
@@ -14,6 +13,7 @@ import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/moc
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { mulberry32 } from '@/lib/utils/common/rng';
+import { CRITICAL_SUCCESS_EFFECTS } from '@/systems/d20/rules/crit/attack-table';
 import { createCritChoiceMutation } from '@/systems/d20/server/battle/crit-choice-mutation';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';

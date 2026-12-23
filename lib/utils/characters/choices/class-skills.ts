@@ -1,15 +1,15 @@
 import { readSkillLevels, type SkillLevel } from '@/lib/constants/skill-levels';
-import {
-    SKILL_KEYS,
-    type SkillKey,
-    isSkillKey,
-} from '@/lib/utils/rules/systems/skill-keys';
 import { choiceIssue } from '@/lib/utils/characters/choices/validate';
 import {
     grantedSkills,
     visitPicks,
     type WalkRefs,
 } from '@/lib/utils/characters/choices/walk';
+import {
+    isSkillKey,
+    SKILL_KEYS,
+    type SkillKey,
+} from '@/lib/utils/rules/systems/skill-keys';
 import type { ChoiceIssue, ChoicesState, Picks } from '@/types/choices';
 import type { GameClassData } from '@/types/classes';
 

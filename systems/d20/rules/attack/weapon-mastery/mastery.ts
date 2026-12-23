@@ -1,8 +1,8 @@
+import { resolvedAbilitiesOf } from '@/lib/utils/battle/kit';
 import {
     WEAPON_MASTERY_RE,
     type WeaponMastery,
 } from '@/systems/d20/constants/weapon-mastery';
-import { resolvedAbilitiesOf } from '@/lib/utils/battle/kit';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 const slugOf = (name: string) =>

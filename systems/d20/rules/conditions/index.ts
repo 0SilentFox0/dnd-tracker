@@ -2,8 +2,8 @@ import { applyCondition5e } from './apply';
 import { CONDITION_5E_KEYS } from './keys';
 import { conditionEffectInput } from './registry';
 
-import { MAX_EXHAUSTION } from '@/systems/d20/constants/exhaustion';
 import type { RuleSystemConditionSet } from '@/lib/utils/rules/systems/types';
+import { MAX_EXHAUSTION } from '@/systems/d20/constants/exhaustion';
 
 export const D20_CONDITION_SET: RuleSystemConditionSet = {
     keys: CONDITION_5E_KEYS,

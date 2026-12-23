@@ -1,6 +1,5 @@
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { SKILL_KEYS, type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import {
     isChoiceOpen,
     resolveChoiceCount,
@@ -9,6 +8,7 @@ import {
     isUnmet,
     requirementsOf,
 } from '@/lib/utils/characters/choices/requirements';
+import { SKILL_KEYS, type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type {
     Choice,
     ChoiceErrorCode,

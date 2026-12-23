@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
-import type { CriticalEffectType } from '@/types/battle-crits';
 import { textOf } from '@/lib/i18n/test/text';
 import {
     makeParticipant,
@@ -19,6 +18,7 @@ import { castSpell } from '@/lib/utils/battle/spell';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
+import type { CriticalEffectType } from '@/types/battle-crits';
 
 const club: BattleAttack = {
     id: 'c',

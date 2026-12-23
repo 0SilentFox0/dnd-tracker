@@ -3,13 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { featsById, scores, sorcerer, spellsById } from './fixtures';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { classChoiceDefs } from '@/lib/utils/characters/choices/class-choices';
 import { resolveChoiceCount } from '@/lib/utils/characters/choices/count';
 import {
     type PickContext,
     validatePicks,
 } from '@/lib/utils/characters/choices/validate';
+import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { Choice, Picks } from '@/types/choices';
 
 const defs = classChoiceDefs(sorcerer, null);

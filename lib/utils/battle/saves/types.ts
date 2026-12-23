@@ -1,10 +1,10 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
-import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { BonusDieRoll } from '@/lib/utils/abilities/engine/core/dice-bonus';
 import type { RollModUse } from '@/lib/utils/abilities/engine/core/usage';
 import type { SaveSourceTag } from '@/lib/utils/abilities/schema/kinds';
 import type { RiderPicker } from '@/lib/utils/battle/crit-choice/types';
 import type { Ruleset } from '@/lib/utils/rules/schema';
+import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { GameClassData } from '@/types/classes';

@@ -1,8 +1,8 @@
 import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
 import type { RulesEdition } from '@/lib/constants/rules';
 import type { Ruleset } from '@/lib/utils/battle/kit';
-import type { EncounterBudget } from '@/lib/utils/rules/systems/types';
 import { clamp } from '@/lib/utils/common/clamp';
+import type { EncounterBudget } from '@/lib/utils/rules/systems/types';
 import {
     BUDGET_2024,
     ENCOUNTER_MULTIPLIERS,

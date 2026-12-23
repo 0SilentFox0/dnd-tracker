@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { type SkillLevel, skillLevelOf } from '@/lib/constants/skill-levels';
-import { type SkillKey, isSkillKey } from '@/lib/utils/rules/systems/skill-keys';
+import { isSkillKey,type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 
 export const skillLevelsInput = z
     .record(

@@ -8,12 +8,12 @@ import { readSkillLevels } from './level';
 import { skillPicksBySource } from './picked';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
-import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { classSkillPool } from '@/lib/utils/characters/choices/class-skills';
 import { visitPicks, type WalkRefs } from '@/lib/utils/characters/choices/walk';
 import { halfProficiencyOf } from '@/lib/utils/characters/skills/half';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { resolveClassEntries } from '@/lib/utils/spells/class-slots';
 import type { ChoicesState } from '@/types/choices';
 

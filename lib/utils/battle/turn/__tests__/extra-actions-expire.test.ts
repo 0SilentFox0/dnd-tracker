@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
-import { SAVE_SUCCESS_EFFECTS } from '@/systems/d20/rules/crit/save-table';
 import {
     makeParticipant,
     resolved,
@@ -12,6 +11,7 @@ import type { BattleSceneState } from '@/lib/utils/battle/store';
 import { advanceTurn } from '@/lib/utils/battle/turn';
 import { processStartOfTurn } from '@/lib/utils/battle/turn/start-end';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { SAVE_SUCCESS_EFFECTS } from '@/systems/d20/rules/crit/save-table';
 import type { BattleParticipant } from '@/types/battle';
 
 const scene: BattleSceneState = {

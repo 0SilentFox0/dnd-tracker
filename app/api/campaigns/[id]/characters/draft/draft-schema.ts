@@ -3,8 +3,8 @@ import { z } from 'zod';
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { GoalKind } from '@/lib/constants/characters';
 import { HERO_ARCHETYPE_KEYS } from '@/lib/constants/hero-archetypes';
-import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import { DraftChoicesSchema } from '@/lib/schemas/choices';
+import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import type { DraftInput } from '@/types/characters';
 
 const score = z.number().int();

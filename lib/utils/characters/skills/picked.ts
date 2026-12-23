@@ -1,5 +1,5 @@
-import { type SkillKey, isSkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { PickVisit } from '@/lib/utils/characters/choices/walk';
+import { isSkillKey,type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 
 export interface SkillPicks {
     race: SkillKey[];

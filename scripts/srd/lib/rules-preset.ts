@@ -2,7 +2,6 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 import '@/lib/utils/rules/systems/registry';
-
 import { type Ruleset, RulesetSchema } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 

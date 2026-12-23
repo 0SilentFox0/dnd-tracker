@@ -2,7 +2,6 @@ import type { FieldMeta } from '../fields';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { PROFICIENCY_KINDS } from '@/lib/constants/artifacts';
-import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import type { FlagEffect, FlagKey } from '@/lib/utils/abilities/schema';
 import { SAVE_SOURCE_TAGS } from '@/lib/utils/abilities/schema/kinds';
 import {
@@ -10,6 +9,7 @@ import {
     type Segment,
     type SegmentParam,
 } from '@/lib/utils/abilities/segments';
+import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 
 export type FlagOf<K extends FlagKey> = Extract<FlagEffect, { flag: K }>;
 

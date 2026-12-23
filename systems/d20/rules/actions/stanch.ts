@@ -1,6 +1,5 @@
 import { selfOrAllyWith } from './self-or-ally';
 
-import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { Ruleset } from '@/lib/utils/battle/kit';
 import {
     applyRollUses,
@@ -9,6 +8,7 @@ import {
     replaceParticipant,
     textRef,
 } from '@/lib/utils/battle/kit';
+import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { rollCheck } from '@/systems/d20/rules/checks/roll-check';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';

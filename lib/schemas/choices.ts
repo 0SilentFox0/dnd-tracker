@@ -8,9 +8,9 @@ import {
     FEAT_TYPES,
 } from '@/lib/constants/choices';
 import { CLASS_COLUMN_KEY_RE, MAX_CLASS_LEVEL } from '@/lib/constants/classes';
-import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import { MAX_SPELL_LEVEL } from '@/lib/constants/spells';
 import { AbilitiesSchema } from '@/lib/utils/abilities/schema';
+import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import type { Choice, ChoiceOwner } from '@/types/choices';
 
 const choiceId = z.string().regex(CHOICE_ID_RE, 'choices.validation.idFormat');

@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
+import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
+import { critCatalogOf } from '@/lib/utils/battle/attack/crit-rules';
+import { applyCriticalEffect } from '@/lib/utils/battle/attack/critical';
+import { parseRules } from '@/lib/utils/rules/schema';
 import { CRITICAL_FAIL_EFFECTS, CRITICAL_SUCCESS_EFFECTS } from '@/systems/d20/rules/crit/attack-table';
+import { critEffectsFor, d20CritCatalog } from '@/systems/d20/rules/crit/catalog';
 import {
     SAVE_FAIL_EFFECTS,
     SAVE_SUCCESS_EFFECTS,
 } from '@/systems/d20/rules/crit/save-table';
 import type { CriticalEffect } from '@/types/battle-crits';
-import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
-import { critCatalogOf } from '@/lib/utils/battle/attack/crit-rules';
-import { applyCriticalEffect } from '@/lib/utils/battle/attack/critical';
-import { parseRules } from '@/lib/utils/rules/schema';
-import { critEffectsFor, d20CritCatalog } from '@/systems/d20/rules/crit/catalog';
 
 const HANDLED_IN_SPELL = ['negate_damage', 'negate_effects', 'double_damage'];
 

@@ -11,11 +11,9 @@ import {
     ParticipantSide,
     type ParticipantSourceTypeValue,
 } from '@/lib/constants/battle';
-import type { CriticalEffect } from '@/types/battle-crits';
 import type { HeroArchetypeKey } from '@/lib/constants/hero-archetypes';
 import type { CreatureSize } from '@/lib/constants/monster';
 import type { RulesEdition } from '@/lib/constants/rules';
-import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { WeaponTrait } from '@/lib/constants/weapon-traits';
 import type {
     ForcedActionKind,
@@ -25,6 +23,7 @@ import type {
 } from '@/lib/utils/abilities/schema';
 import type { SystemEffect } from '@/lib/utils/abilities/schema/system-effects';
 import type { FxAuraKind } from '@/lib/utils/battle/fx';
+import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { ModuleVocabId } from '@/lib/utils/rules/systems/vocab';
 import type {
@@ -33,6 +32,7 @@ import type {
     SpellResolution,
 } from '@/lib/utils/spells/model/schema';
 import type { StoredSpellSlots } from '@/lib/utils/spells/slot-keys';
+import type { CriticalEffect } from '@/types/battle-crits';
 import type {
     AnchoredZoneState,
     Direction8,

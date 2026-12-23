@@ -1,7 +1,6 @@
 import type { AttackRollResult } from './attack';
 import type { CastableSpell } from './spell-process';
 
-import type { CriticalEffect } from '@/types/battle-crits';
 import type { SummonRequest } from '@/lib/utils/abilities/engine/core/types';
 import type { StrikeRiderEffect } from '@/lib/utils/abilities/schema';
 import type { CritPicker } from '@/lib/utils/battle/crit-choice/types';
@@ -9,6 +8,7 @@ import type { Ruleset } from '@/lib/utils/rules';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { BattleAction, DamageRow } from '@/types/battle-actions';
+import type { CriticalEffect } from '@/types/battle-crits';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
 

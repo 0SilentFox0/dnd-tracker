@@ -1,7 +1,7 @@
 import type { Background } from '@prisma/client';
 
-import { type SkillKey, isSkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { readChoices } from '@/lib/utils/characters/choices/read';
+import { isSkillKey,type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { BackgroundData } from '@/types/backgrounds';
 
 export function toBackgroundData(row: Background): BackgroundData {

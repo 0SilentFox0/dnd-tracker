@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
-import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
 import {
     createMockParticipant,
     grantPassive,
 } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import type { SheetBlockCtx } from '@/lib/utils/rules/systems/types-sheet';
 import { d20SheetBlock } from '@/systems/d20/rules/sheet/block';
 import {

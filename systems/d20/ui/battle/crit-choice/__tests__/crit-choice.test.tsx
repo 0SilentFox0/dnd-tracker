@@ -9,8 +9,8 @@ import '@/components/ui/__tests__/match-media';
 import { useBattleSceneData } from '@/lib/hooks/battle';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
-import { critEffectsFor } from '@/systems/d20/rules/crit/catalog';
 import { useCritChoiceDialog } from '@/systems/d20/hooks/battle/useCritChoiceDialog';
+import { critEffectsFor } from '@/systems/d20/rules/crit/catalog';
 
 enableRealIntl();
 vi.mock('@/systems/d20/hooks/battle/useCritChoiceDialog', () => ({

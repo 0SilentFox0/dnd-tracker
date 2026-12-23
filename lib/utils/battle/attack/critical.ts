@@ -1,8 +1,4 @@
 import { EffectMarker } from '@/lib/constants/battle';
-import type {
-    CriticalEffect,
-    CriticalEffectType,
-} from '@/types/battle-crits';
 import { dynamicTextRef } from '@/lib/i18n/text-ref';
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
 import {
@@ -13,6 +9,10 @@ import {
 import { grantExtraActions } from '@/lib/utils/battle/participant/helpers';
 import { addActiveEffect } from '@/lib/utils/battle/turn/effects';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
+import type {
+    CriticalEffect,
+    CriticalEffectType,
+} from '@/types/battle-crits';
 import type { TextRef } from '@/types/text';
 
 type EffectSpec = {

@@ -4,9 +4,9 @@ import { AbilityCard, Mark, type RollProps, SkillRow } from './StatsCards';
 
 import { useProfile } from '@/components/character-profile/ProfileContext';
 import { HudSheetHeading } from '@/components/hud/page';
-import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { cn } from '@/lib/utils';
 import { stagger } from '@/lib/utils/common/motion';
+import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 
 const PANEL =
     'overflow-hidden rounded-sm border border-hud-line bg-hud-panel shadow-sm';

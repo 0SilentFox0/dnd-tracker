@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { PROFICIENCY_KINDS } from '@/lib/constants/artifacts';
-import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import { buildRecipe } from '@/lib/utils/abilities/templates';
 import type { RecipeContext } from '@/lib/utils/abilities/templates/types';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { RulesMergeError } from '@/lib/utils/rules/sections';
+import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import { D20_FLAG_ROWS } from '@/systems/d20/rules/ability-flag-rows';
 import { D20_FLAG_SCHEMAS } from '@/systems/d20/rules/ability-flags';
 import { D20_ABILITY_RECIPES } from '@/systems/d20/rules/ability-recipes';

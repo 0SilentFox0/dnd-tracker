@@ -7,9 +7,9 @@ import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Textarea } from '@/components/ui/textarea';
 import { CORE_ABILITY_SCORES } from '@/lib/constants/abilities';
-import { skillAbility, SKILL_KEYS, type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { cn } from '@/lib/utils';
 import { toggleItem } from '@/lib/utils/common/collections';
+import { SKILL_KEYS, skillAbility, type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { BackgroundFormData } from '@/types/backgrounds';
 
 interface FieldProps {

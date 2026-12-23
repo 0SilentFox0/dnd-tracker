@@ -1,5 +1,4 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
-import { skillAbility, type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import {
     collectModifiers,
     exhaustionLevel,
@@ -18,6 +17,7 @@ import type {
     CheckSubject,
     D20Mode,
 } from '@/lib/utils/battle/saves/types';
+import { skillAbility, type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { rollD20WithMode } from '@/systems/d20/rules/dice/roll-d20';
 import {
     applyD20RollMods,

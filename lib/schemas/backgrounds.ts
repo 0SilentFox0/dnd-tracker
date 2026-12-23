@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
-import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import { choicesSchemaFor } from '@/lib/schemas/choices';
+import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 
 const fields = {
     name: z.string().trim().min(1).max(100),

@@ -1,5 +1,4 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
-import { type SkillKey, isSkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { textRef } from '@/lib/i18n/text-ref';
 import type { ScaleContext } from '@/lib/utils/abilities/class-columns';
 import {
@@ -11,6 +10,7 @@ import { describeFeatPicks } from '@/lib/utils/characters/choices/describe';
 import { grantKey } from '@/lib/utils/characters/choices/grant-key';
 import { hasPicks } from '@/lib/utils/characters/choices/read';
 import { forEachChoiceOwner } from '@/lib/utils/characters/choices/walk';
+import { isSkillKey,type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { Ability, AbilitySource, DerivedAbility } from '@/types/abilities';
 import type { BackgroundData } from '@/types/backgrounds';
 import type {

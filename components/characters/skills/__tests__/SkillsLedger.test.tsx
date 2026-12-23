@@ -4,8 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SkillsLedger } from '../SkillsLedger';
 
-import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import type { SkillLedgerView } from '@/lib/utils/characters/skills/view';
+import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 
 afterEach(cleanup);
 

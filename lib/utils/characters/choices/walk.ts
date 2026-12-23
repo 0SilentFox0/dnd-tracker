@@ -1,4 +1,3 @@
-import { SKILL_KEYS, type SkillKey, isSkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { classChoiceDefs } from '@/lib/utils/characters/choices/class-choices';
 import {
     isChoiceOpen,
@@ -6,6 +5,7 @@ import {
 } from '@/lib/utils/characters/choices/count';
 import { proficientSkills } from '@/lib/utils/characters/skills';
 import { isRecord } from '@/lib/utils/common/is-record';
+import { isSkillKey,SKILL_KEYS, type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { maxSlotLevelFor } from '@/lib/utils/spells/class-slots';
 import type { BackgroundData } from '@/types/backgrounds';
 import type {

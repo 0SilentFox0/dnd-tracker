@@ -2,12 +2,12 @@ import { attackDamageParts } from '../../damage/attack-parts';
 import { applyWeaponFlat } from '../../damage/weapon-flat';
 
 import { ParticipantSourceType } from '@/lib/constants/battle';
-import type { CriticalEffect } from '@/types/battle-crits';
 import { critNameRef } from '@/lib/utils/battle/attack/critical';
 import { maxOf, parseDice, parseDiceLenient, rollGroups } from '@/lib/utils/common/dice';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { DamageRow, DamageStep } from '@/types/battle-actions';
+import type { CriticalEffect } from '@/types/battle-crits';
 
 export interface PhysicalState {
     damage: number;

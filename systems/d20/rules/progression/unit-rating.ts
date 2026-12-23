@@ -1,9 +1,9 @@
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
-import type { Unit } from '@/types/units';
 import {
     proficiencyForChallenge,
     xpForChallenge,
 } from '@/systems/d20/constants/challenge';
+import type { Unit } from '@/types/units';
 
 export const D20_UNIT_RATING: NonNullable<
     RuleSystemDefinition['progression']['unitRating']

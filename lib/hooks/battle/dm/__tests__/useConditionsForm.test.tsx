@@ -4,11 +4,11 @@ import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
-import { MAX_EXHAUSTION } from '@/systems/d20/constants/exhaustion';
 import { useConditionsForm } from '@/lib/hooks/battle/dm/useConditionsForm';
 import { hero } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import { MAX_EXHAUSTION } from '@/systems/d20/constants/exhaustion';
 
 const vocab = ruleSystemOf(DEFAULT_RULES).conditionSet.form;
 

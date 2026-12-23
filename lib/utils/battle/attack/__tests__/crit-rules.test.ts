@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import { SWORD } from './helpers';
 
-import { CRITICAL_FAIL_EFFECTS, CRITICAL_SUCCESS_EFFECTS } from '@/systems/d20/rules/crit/attack-table';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
@@ -11,6 +10,7 @@ import { resolveAttackRoll } from '@/lib/utils/battle/common/attack-roll-helpers
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { calculateAttackRoll } from '@/systems/d20/rules/attack/roll';
+import { CRITICAL_FAIL_EFFECTS, CRITICAL_SUCCESS_EFFECTS } from '@/systems/d20/rules/crit/attack-table';
 
 const attacker = createMockParticipant();
 

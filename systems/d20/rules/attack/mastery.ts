@@ -1,7 +1,6 @@
 import { d20AttackAbility } from './ability';
 
 import { AttackType } from '@/lib/constants/battle';
-import type { WeaponMastery } from '@/systems/d20/constants/weapon-mastery';
 import { applyRawDamage } from '@/lib/utils/abilities/engine/effects/hp';
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
 import { sizeOf } from '@/lib/utils/battle/grid/occupancy';
@@ -25,6 +24,7 @@ import type {
     MasteryHooks,
     MasteryStrikeCtx,
 } from '@/lib/utils/rules/systems/types';
+import type { WeaponMastery } from '@/systems/d20/constants/weapon-mastery';
 import { activeMastery } from '@/systems/d20/rules/attack/weapon-mastery/mastery';
 import {
     markUsedThisTurn,

@@ -8,7 +8,6 @@ import { usePlayerDraftGenerate } from './usePlayerDraftGenerate';
 import { usePlayerDraftSubmit } from './usePlayerDraftSubmit';
 import { useRollReveal } from './useRollReveal';
 
-import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { useClassMode } from '@/lib/hooks/classes';
 import { useRaces } from '@/lib/hooks/races';
 import type { Locale } from '@/lib/i18n/config';
@@ -21,6 +20,7 @@ import {
     recommendedPriority,
     rerecommendScores,
 } from '@/lib/utils/characters/generate';
+import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { DraftInput } from '@/types/characters';
 import type { ChoicesState } from '@/types/choices';
 

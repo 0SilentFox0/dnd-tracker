@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
-import { CRITICAL_SUCCESS_EFFECTS } from '@/systems/d20/rules/crit/attack-table';
-import type { CriticalEffect } from '@/types/battle-crits';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { computeHitDamage } from '@/lib/utils/battle/attack/process/compute';
 import { attackDamageParts } from '@/lib/utils/battle/damage/attack-parts';
 import { getAttackAbilityModifier } from '@/lib/utils/common/calculations';
 import { diceMax } from '@/lib/utils/common/dice';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { CRITICAL_SUCCESS_EFFECTS } from '@/systems/d20/rules/crit/attack-table';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
+import type { CriticalEffect } from '@/types/battle-crits';
 
 const maxCrit = CRITICAL_SUCCESS_EFFECTS.find(
     (e) => e.effect.type === 'max_damage'

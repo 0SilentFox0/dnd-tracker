@@ -19,8 +19,8 @@ import {
     pickXpRoster,
     resolveDifficulty,
 } from '@/lib/utils/battle/balance/xp-budget';
-import type { EncounterBudget } from '@/lib/utils/rules/systems/types';
 import { type Ruleset } from '@/lib/utils/rules';
+import type { EncounterBudget } from '@/lib/utils/rules/systems/types';
 import type { AllyStats, SuggestedEnemy } from '@/types/battle-setup';
 
 type BalancePostData = z.infer<typeof balanceSchema>;

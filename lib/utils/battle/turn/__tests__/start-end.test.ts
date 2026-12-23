@@ -2,10 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
 import { ParticipantSide } from '@/lib/constants/battle';
-import type {
-    CriticalEffect,
-    CriticalEffectType,
-} from '@/types/battle-crits';
 import { textOf } from '@/lib/i18n/test/text';
 import { makeEffect, resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import {
@@ -27,6 +23,10 @@ import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { wfrpState } from '@/systems/wfrp/rules/state';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
+import type {
+    CriticalEffect,
+    CriticalEffectType,
+} from '@/types/battle-crits';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
 const debuff = (type: string, duration: number): ActiveEffect =>

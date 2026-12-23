@@ -16,10 +16,10 @@ import {
     type TOKEN_COLORS,
 } from '@/lib/constants/characters';
 import type { HeroArchetypeKey } from '@/lib/constants/hero-archetypes';
-import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { AbilityFlowSummary } from '@/lib/utils/abilities/segments';
 import type { SheetEffectEntry } from '@/lib/utils/characters/sheet-effects/schema';
 import type { SkillLevel } from '@/lib/utils/characters/skills';
+import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { SystemData, SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { ModuleVocabId } from '@/lib/utils/rules/systems/vocab';
 import type { BackgroundSelection } from '@/types/backgrounds';

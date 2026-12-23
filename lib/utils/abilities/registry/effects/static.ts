@@ -11,7 +11,6 @@ import type { EffectApplyInput, EffectApplyResult } from './types';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { AttackType } from '@/lib/constants/battle';
-import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import { lineKey, textRef } from '@/lib/i18n/text-ref';
 import { durationRounds } from '@/lib/utils/abilities/engine/core/duration';
 import {
@@ -32,6 +31,7 @@ import {
 import { seg, type Segment } from '@/lib/utils/abilities/segments';
 import { effectName } from '@/lib/utils/battle/common/terms';
 import { durationRef } from '@/lib/utils/duration/format';
+import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import type { LogLine } from '@/types/text';
 
 function stripTiming(effect: StaticEffect): StaticEffect {

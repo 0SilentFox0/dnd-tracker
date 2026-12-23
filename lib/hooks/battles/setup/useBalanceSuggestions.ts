@@ -9,8 +9,8 @@ import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
 import {
     resolveDifficulty,
 } from '@/lib/utils/battle/balance/xp-budget';
-import type { EncounterBudget } from '@/lib/utils/rules/systems/types';
 import { trimStarts } from '@/lib/utils/battle/placement';
+import type { EncounterBudget } from '@/lib/utils/rules/systems/types';
 import type { BattlePreparationParticipant } from '@/types/battle';
 import type { SuggestedEnemy } from '@/types/battle-setup';
 

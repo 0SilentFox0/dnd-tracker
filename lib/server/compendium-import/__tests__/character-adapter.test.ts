@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 
 import { adaptCompendium } from '../adapt';
 
-import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import { createBackgroundSchema } from '@/lib/schemas/backgrounds';
 import { createClassSchema } from '@/lib/schemas/classes';
 import { createFeatSchema } from '@/lib/schemas/feats';
 import { createRaceSchema } from '@/lib/schemas/races';
+import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 
 const base = {
     name: 'Synthetic',

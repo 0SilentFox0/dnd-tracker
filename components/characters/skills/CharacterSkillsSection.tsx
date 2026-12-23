@@ -6,10 +6,10 @@ import { HudSection } from '@/components/hud/form';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
-import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import type { CharacterFormBindings } from '@/lib/utils/characters/form/bindings';
 import { skillLevelOf } from '@/lib/utils/characters/skills';
 import type { SkillLedgerView } from '@/lib/utils/characters/skills/view';
+import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 
 interface CharacterSkillsSectionProps {
     skills: CharacterFormBindings['skills'];

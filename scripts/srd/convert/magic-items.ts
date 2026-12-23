@@ -17,10 +17,10 @@ import {
     WONDROUS_SLOTS,
 } from '../overrides/magic-items';
 
-import { SKILL_KEYS, type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { Ability, Effect } from '@/lib/utils/abilities/schema';
 import { composedName } from '@/lib/utils/items/compose';
 import type { ItemKind, ItemStats } from '@/lib/utils/items/item-stats';
+import { SKILL_KEYS, type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 
 export const RARITY: Record<string, ArtifactRow['rarity']> = {
     common: 'common',

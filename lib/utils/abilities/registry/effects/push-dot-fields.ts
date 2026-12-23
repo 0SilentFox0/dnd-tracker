@@ -1,7 +1,7 @@
 import { DURATION_FIELD, type FieldMeta, TARGET_FIELD } from '../fields';
 
-import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import { DOT_TICKS } from '@/lib/utils/abilities/schema/kinds';
+import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 
 export const PUSH_FIELDS: FieldMeta[] = [
     { name: 'feet', input: 'number' },

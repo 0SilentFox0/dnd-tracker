@@ -1,4 +1,4 @@
-import { SKILL_KEYS, type SkillKey, isSkillKey } from '@/lib/utils/rules/systems/skill-keys';
+import { isSkillKey,SKILL_KEYS, type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { Choice } from '@/types/choices';
 import type { GameClassData, Subclass } from '@/types/classes';
 

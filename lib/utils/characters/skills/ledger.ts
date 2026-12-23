@@ -1,11 +1,11 @@
 import { readSkillLevels, type SkillLevel } from './level';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
+import { getAbilityModifier } from '@/lib/utils/common/calculations';
 import type {
     SkillKey,
     SystemSkill,
 } from '@/lib/utils/rules/systems/skill-keys';
-import { getAbilityModifier } from '@/lib/utils/common/calculations';
 
 export type SkillSourceKind =
     | 'background'

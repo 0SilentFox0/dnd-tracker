@@ -1,12 +1,12 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
 import type { ClassCaster } from '@/lib/constants/classes';
-import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { SpellGroupIconKey } from '@/lib/constants/spell-groups';
 import type { WeaponTrait } from '@/lib/constants/weapon-traits';
 import type { Ability } from '@/lib/utils/abilities/schema';
 import type { ArmorStats } from '@/lib/utils/artifacts/armor-stats';
 import type { WeaponStats } from '@/lib/utils/artifacts/weapon-stats';
 import type { ItemStats } from '@/lib/utils/items/item-stats';
+import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type {
     ComponentFlags,
     SpellIngredient,

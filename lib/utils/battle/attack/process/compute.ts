@@ -19,7 +19,6 @@ import {
 } from './physical-steps';
 
 import { AttackType } from '@/lib/constants/battle';
-import type { CriticalEffect } from '@/types/battle-crits';
 import { textRef } from '@/lib/i18n/text-ref';
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
 import {
@@ -37,6 +36,7 @@ import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { MitigateResult } from '@/lib/utils/rules/systems/types';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { DamageRow, DamageStep } from '@/types/battle-actions';
+import type { CriticalEffect } from '@/types/battle-crits';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
 

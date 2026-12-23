@@ -3,9 +3,9 @@ import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
-import { critEffectsFor } from '@/systems/d20/rules/crit/catalog';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { useCritChoiceDialog } from '@/systems/d20/hooks/battle/useCritChoiceDialog';
+import { critEffectsFor } from '@/systems/d20/rules/crit/catalog';
 
 const pending = {
     action: 'attack' as const,

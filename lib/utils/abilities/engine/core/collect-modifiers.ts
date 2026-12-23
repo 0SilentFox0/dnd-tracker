@@ -9,7 +9,6 @@ import {
 } from './participants';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
-import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { textRef } from '@/lib/i18n/text-ref';
 import { abilityLabel } from '@/lib/utils/abilities/build/resolve';
 import { legacyActiveEffectModifiers } from '@/lib/utils/abilities/engine/effects/legacy-active-effects';
@@ -30,6 +29,7 @@ import type {
 } from '@/lib/utils/abilities/schema';
 import { isBakedStat } from '@/lib/utils/abilities/schema/kinds';
 import { effectName } from '@/lib/utils/battle/common/terms';
+import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type {
     AbilityEvent,
     AbilitySource,
