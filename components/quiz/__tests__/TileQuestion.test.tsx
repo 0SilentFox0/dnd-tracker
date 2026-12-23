@@ -94,4 +94,46 @@ describe('TileQuestion', () => {
         fireEvent.click(screen.getByRole('button', { name: /More/ }));
         expect(onMore).toHaveBeenCalled();
     });
+
+    describe('with several pages', () => {
+        const many = Array.from({ length: 10 }, (_, i) => ({
+            id: `t${i}`,
+            label: `Tile ${i}`,
+        }));
+
+        const ui = (value: string | null) => (
+            <TileQuestion
+                tiles={many}
+                value={value}
+                onPick={vi.fn()}
+                labels={{ empty: 'none', more: 'More' }}
+            />
+        );
+
+        const tile = (name: string) => screen.queryByRole('radio', { name });
+
+        const more = () =>
+            fireEvent.click(screen.getByRole('button', { name: /More/ }));
+
+        it('opens on the page that holds the value', () => {
+            render(ui('t8'));
+
+            expect(tile('Tile 8')).toBeChecked();
+            expect(tile('Tile 0')).toBeNull();
+        });
+
+        it('keeps the page chosen by hand until the value changes', () => {
+            const { rerender } = render(ui('t8'));
+
+            more();
+            rerender(ui('t8'));
+            expect(tile('Tile 0')).not.toBeNull();
+
+            rerender(ui('t9'));
+            expect(tile('Tile 9')).toBeChecked();
+
+            rerender(ui('t1'));
+            expect(tile('Tile 1')).toBeChecked();
+        });
+    });
 });

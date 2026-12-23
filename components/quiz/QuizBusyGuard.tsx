@@ -10,7 +10,11 @@ interface QuizBusyGuardProps {
 
 export function QuizBusyGuard({ busy, onSkip, children }: QuizBusyGuardProps) {
     return (
-        <fieldset disabled={busy} className="quiz-busy">
+        <fieldset
+            disabled={busy}
+            aria-busy={busy || undefined}
+            className="quiz-busy"
+        >
             {children}
             {busy && (
                 <div

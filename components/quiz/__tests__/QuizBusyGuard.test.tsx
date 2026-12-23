@@ -17,6 +17,10 @@ describe('QuizBusyGuard', () => {
         );
 
         expect(container.querySelector('fieldset')).toBeDisabled();
+        expect(container.querySelector('fieldset')).toHaveAttribute(
+            'aria-busy',
+            'true'
+        );
         fireEvent.click(screen.getByTestId('quiz-busy-overlay'));
         expect(onSkip).toHaveBeenCalledTimes(1);
     });
@@ -29,6 +33,9 @@ describe('QuizBusyGuard', () => {
         );
 
         expect(container.querySelector('fieldset')).not.toBeDisabled();
+        expect(container.querySelector('fieldset')).not.toHaveAttribute(
+            'aria-busy'
+        );
         expect(screen.queryByTestId('quiz-busy-overlay')).toBeNull();
     });
 });

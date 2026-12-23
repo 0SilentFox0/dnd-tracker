@@ -43,7 +43,26 @@ export function TileQuestion({
 }: TileQuestionProps) {
     const refs = useRef<(HTMLButtonElement | null)[]>([]);
 
-    const [page, setPage] = useState(0);
+    // a page chosen by hand holds only until the value changes
+    const [manual, setManual] = useState({ value, page: null as number | null });
+
+    if (manual.value !== value) setManual({ value, page: null });
+
+    const paged = tiles.length > pageSize;
+
+    const perPage = paged ? pageSize - 1 : Math.max(1, tiles.length);
+
+    const pages = Math.ceil(tiles.length / perPage);
+
+    const valueIndex = Math.max(
+        0,
+        tiles.findIndex((t) => t.id === value)
+    );
+
+    const current = Math.min(
+        manual.page ?? Math.floor(valueIndex / perPage),
+        pages - 1
+    );
 
     const pendingFocus = useRef<number | null>(null);
 
@@ -52,17 +71,9 @@ export function TileQuestion({
 
         refs.current[pendingFocus.current]?.focus();
         pendingFocus.current = null;
-    }, [page]);
+    }, [current]);
 
     if (tiles.length === 0) return <p className="quiz-empty">{labels.empty}</p>;
-
-    const paged = tiles.length > pageSize;
-
-    const perPage = paged ? pageSize - 1 : tiles.length;
-
-    const pages = Math.ceil(tiles.length / perPage);
-
-    const current = Math.min(page, pages - 1);
 
     const start = current * perPage;
 
@@ -97,7 +108,7 @@ export function TileQuestion({
         if (nextPage === current) {
             refs.current[pendingFocus.current]?.focus();
             pendingFocus.current = null;
-        } else setPage(nextPage);
+        } else setManual({ value, page: nextPage });
     };
 
     return (
@@ -157,7 +168,9 @@ export function TileQuestion({
                     className="quiz-tile"
                     data-more
                     onClick={() =>
-                        onMore ? onMore() : setPage((current + 1) % pages)
+                        onMore
+                            ? onMore()
+                            : setManual({ value, page: (current + 1) % pages })
                     }
                 >
                     <Plus className="size-6" aria-hidden />

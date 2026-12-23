@@ -1,6 +1,11 @@
 'use client';
 
-import { type ReactNode, useLayoutEffect, useRef } from 'react';
+import {
+    type KeyboardEvent,
+    type ReactNode,
+    useLayoutEffect,
+    useRef,
+} from 'react';
 
 import './quiz.css';
 
@@ -11,6 +16,21 @@ interface QuizShellProps {
     footer: ReactNode;
     children: ReactNode;
 }
+
+const ENTER_ACTIVATES = new Set(['submit', 'button', 'reset', 'image', 'file']);
+
+const blockEnterSubmit = (e: KeyboardEvent<HTMLElement>) => {
+    const el = e.target;
+
+    if (
+        e.key === 'Enter' &&
+        el instanceof HTMLInputElement &&
+        !ENTER_ACTIVATES.has(el.type) &&
+        // React bubbles keys from portaled dialogs, which submit their own forms
+        e.currentTarget.contains(el)
+    )
+        e.preventDefault();
+};
 
 export function QuizShell({
     header,
@@ -65,7 +85,7 @@ export function QuizShell({
     }, []);
 
     return (
-        <div ref={ref} className="quiz-shell">
+        <div ref={ref} className="quiz-shell" onKeyDown={blockEnterSubmit}>
             <section className="quiz-frame quiz-main">
                 {header}
                 {stepper}

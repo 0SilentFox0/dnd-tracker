@@ -8,6 +8,7 @@ interface NameQuestionProps {
     onChange(v: string): void;
     onGenerate?: () => void;
     invalid?: boolean;
+    maxLength?: number;
     labels: { placeholder: string; generate: string };
 }
 
@@ -16,12 +17,14 @@ export function NameQuestion({
     onChange,
     onGenerate,
     invalid,
+    maxLength,
     labels,
 }: NameQuestionProps) {
     return (
         <div className="quiz-name-row">
             <Input
                 value={value}
+                maxLength={maxLength}
                 placeholder={labels.placeholder}
                 aria-label={labels.placeholder}
                 aria-invalid={invalid || undefined}

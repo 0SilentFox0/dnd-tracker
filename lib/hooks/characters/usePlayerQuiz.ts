@@ -113,18 +113,23 @@ export function usePlayerQuiz(o: PlayerDraftFormOptions) {
 
     const noRaces = racesLoaded && races.length === 0;
 
-    const blockedReason = reveal.rolling
-        ? t('waitAnimation')
-        : noRaces
-          ? t('noRaces')
-          : null;
+    const notice = reveal.rolling ? t('waitAnimation') : null;
+
+    const blocker = noRaces ? t('noRaces') : null;
+
+    const blockedReason = notice ?? blocker;
+
+    const choicesListed =
+        submit.choiceIssues.length > 0 &&
+        quiz.missing.some((m) => m.questionId === 'choices');
 
     const onSubmit = (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
 
         if (blockedReason) return;
 
-        if (!quiz.canCreate) {
+        // choice issues may be stale, only submit.run recomputes them
+        if (quiz.missing.some((m) => m.questionId !== 'choices')) {
             setRevealed(true);
             quiz.goToFirstMissing();
 
@@ -149,8 +154,14 @@ export function usePlayerQuiz(o: PlayerDraftFormOptions) {
         status,
         revealed,
         blockedReason,
+        footer: {
+            error: (choicesListed ? null : submit.error) ?? blocker,
+            notice,
+        },
         preview: {
             card,
+            portraitRolling:
+                avatar !== undefined && !reveal.settled.has('avatar'),
             portrait:
                 (avatar !== undefined ? String(avatar) : values.avatar) ||
                 undefined,

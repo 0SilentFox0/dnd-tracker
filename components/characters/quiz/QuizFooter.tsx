@@ -18,6 +18,7 @@ interface QuizFooterProps<V> {
     quiz: CharacterQuizView<V>;
     revealed: boolean;
     error?: string | null;
+    notice?: string | null;
     action: QuizFooterAction;
     cancelHref: string;
 }
@@ -26,6 +27,7 @@ export function QuizFooter<V>({
     quiz,
     revealed,
     error,
+    notice,
     action,
     cancelHref,
 }: QuizFooterProps<V>) {
@@ -63,6 +65,11 @@ export function QuizFooter<V>({
                     className="text-sm text-hud-danger"
                 >
                     {error}
+                </p>
+            )}
+            {notice && (
+                <p role="status" className="text-sm text-hud-muted">
+                    {notice}
                 </p>
             )}
             <div className="flex flex-wrap items-center justify-between gap-2">

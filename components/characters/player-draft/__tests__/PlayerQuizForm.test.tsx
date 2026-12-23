@@ -125,6 +125,11 @@ describe('PlayerQuizForm', () => {
             screen.getByRole('textbox', { name: 'characterQuiz.q.name.title' })
         ).toBeTruthy();
         expect(screen.getByRole('radio', { name: 'Elf' })).toBeTruthy();
+        expect(
+            screen
+                .getByRole('textbox', { name: 'characterQuiz.q.name.title' })
+                .getAttribute('maxlength')
+        ).toBe('100');
         expect(screen.queryByText('characterQuiz.mode.quick')).toBeNull();
         expect(screen.queryByText('characterQuiz.mode.advanced')).toBeNull();
     });
@@ -161,6 +166,11 @@ describe('PlayerQuizForm', () => {
                 .closest('fieldset')?.disabled
         ).toBe(true);
 
+        expect(screen.getByRole('status').textContent).toBe(
+            'characters.draft.waitAnimation'
+        );
+        expect(screen.queryByRole('alert')).toBeNull();
+
         fireEvent.keyDown(window, { key: 'Escape' });
 
         expect(state.skip).toHaveBeenCalled();
@@ -185,6 +195,11 @@ describe('PlayerQuizForm', () => {
                 .getAttribute('href')
         ).toBe('/campaigns/c1/character');
         expect(document.getElementById('player-quiz-form')).toBeNull();
+        expect(document.activeElement).toBe(
+            screen.getByRole('heading', {
+                name: 'characterQuiz.submitted.title',
+            })
+        );
     });
 
     it('titles an existing draft as an edit', () => {

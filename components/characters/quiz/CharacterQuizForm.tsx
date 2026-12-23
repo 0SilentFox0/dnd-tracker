@@ -273,6 +273,7 @@ export function CharacterQuizForm({
         name: () => (
             <NameQuestion
                 value={basicInfo.data.name}
+                maxLength={100}
                 onChange={(v) => basicInfo.set('name', v)}
                 onGenerate={() =>
                     basicInfo.set(

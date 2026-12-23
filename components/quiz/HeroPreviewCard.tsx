@@ -9,15 +9,22 @@ import type { HeroPreview } from '@/types/quiz';
 interface HeroPreviewCardProps {
     preview: HeroPreview;
     portrait?: string;
+    portraitRolling?: boolean;
     placeholders: { name: string; empty: string; edit?: string };
     onEdit?: () => void;
     facts: string[];
     abilityLabel: (key: AbilityKey) => string;
 }
 
+const PORTRAIT = { width: 320, height: 427 };
+
+// a roll flips through many portraits, so it asks for the smallest variants
+const ROLLING_PORTRAIT = { width: 64, height: 85 };
+
 export function HeroPreviewCard({
     preview,
     portrait,
+    portraitRolling = false,
     placeholders,
     onEdit,
     facts,
@@ -30,8 +37,7 @@ export function HeroPreviewCard({
                     <OptimizedImage
                         src={portrait}
                         alt=""
-                        width={320}
-                        height={427}
+                        {...(portraitRolling ? ROLLING_PORTRAIT : PORTRAIT)}
                     />
                 ) : (
                     <User className="size-1/3" aria-hidden />

@@ -5,6 +5,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { usePlayerQuiz } from '../usePlayerQuiz';
 
 import '@/lib/test/install-systems';
+import { parseRules } from '@/lib/utils/rules/schema';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 
 const state = vi.hoisted(() => ({
     refs: { ready: false, race: undefined as unknown },
@@ -13,10 +15,12 @@ const state = vi.hoisted(() => ({
     scoresValid: true,
     rolling: false,
     display: {} as Record<string, string | number>,
+    settled: new Set<string>(),
     classBased: false,
     races: [{ name: 'Elf' }] as unknown[],
     racesLoaded: true,
     values: {} as Record<string, unknown>,
+    system: undefined as unknown,
     run: vi.fn(),
     skip: vi.fn(),
 }));
@@ -56,7 +60,7 @@ vi.mock('../usePlayerDraftForm', () => ({
             rolling: state.rolling,
             display: state.display,
             skip: state.skip,
-            settled: new Set(),
+            settled: state.settled,
         },
     }),
 }));
@@ -71,7 +75,7 @@ vi.mock('@/lib/hooks/races', () => ({
     useRaces: () => ({ data: state.races, isSuccess: state.racesLoaded }),
 }));
 vi.mock('@/lib/hooks/systems', () => ({
-    useRuleSystem: () => ({ system: undefined }),
+    useRuleSystem: () => ({ system: state.system }),
 }));
 
 const submitEvent = () =>
@@ -88,9 +92,11 @@ describe('usePlayerQuiz', () => {
         state.scoresValid = true;
         state.rolling = false;
         state.display = {};
+        state.settled = new Set();
         state.classBased = false;
         state.races = [{ name: 'Elf' }];
         state.racesLoaded = true;
+        state.system = undefined;
         state.values = baseValues();
         state.run.mockClear();
     });
@@ -162,14 +168,61 @@ describe('usePlayerQuiz', () => {
         expect(result.current.blockedReason).toBe('characters.draft.noRaces');
     });
 
-    it('archetype is absent in class mode and without the column', () => {
-        state.classBased = true;
+    it.each([
+        ['homm', undefined, false, true],
+        ['homm', undefined, true, false],
+        ['dnd5e', [] as string[], false, false],
+    ])(
+        'archetype question in %s (modules %s, class mode %s): %s',
+        (key, modules, classBased, shown) => {
+            state.system = ruleSystemOf(
+                parseRules({ system: { key, modules } })
+            );
+            state.classBased = classBased;
+
+            const { result } = render();
+
+            expect(
+                result.current.quiz.questions.some((q) => q.id === 'archetype')
+            ).toBe(shown);
+        }
+    );
+
+    it('submits again when choices are the only missing answer', () => {
+        state.issues = [{ path: 'a' }];
+        state.refs = { ready: true, race: { choices: [{}] } };
 
         const { result } = render();
 
-        expect(result.current.status.hasArchetype).toBe(false);
-        expect(
-            result.current.quiz.questions.map((q) => q.id)
-        ).not.toContain('archetype');
+        act(() => result.current.onSubmit(submitEvent()));
+
+        expect(state.run).toHaveBeenCalledWith(state.refs);
+    });
+
+    it('another missing answer still blocks next to open choices', () => {
+        state.issues = [{ path: 'a' }];
+        state.refs = { ready: true, race: { choices: [{}] } };
+        state.values = { ...baseValues(), name: '' };
+
+        const { result } = render();
+
+        act(() => result.current.quiz.goTo('story'));
+        act(() => result.current.onSubmit(submitEvent()));
+
+        expect(state.run).not.toHaveBeenCalled();
+        expect(result.current.quiz.step.id).toBe('basics');
+    });
+
+    it('marks the portrait as rolling only until it settles', () => {
+        state.rolling = true;
+        state.display = { avatar: 'https://x/a.webp' };
+
+        const { result, rerender } = render();
+
+        expect(result.current.preview.portraitRolling).toBe(true);
+
+        state.settled = new Set(['avatar']);
+        rerender();
+        expect(result.current.preview.portraitRolling).toBe(false);
     });
 });

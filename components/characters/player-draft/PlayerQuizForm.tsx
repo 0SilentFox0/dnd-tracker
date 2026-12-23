@@ -51,6 +51,7 @@ export function PlayerQuizForm({
         options,
         revealed,
         blockedReason,
+        footer,
         preview,
         onSubmit,
     } = usePlayerQuiz({ campaignId, characterId, initial });
@@ -65,6 +66,7 @@ export function PlayerQuizForm({
                 value={values.name}
                 onChange={(v) => form.set('name', v)}
                 onGenerate={generate.name}
+                maxLength={100}
                 invalid={
                     revealed &&
                     quiz.missing.some((m) => m.questionId === 'name')
@@ -146,27 +148,29 @@ export function PlayerQuizForm({
         ),
         skills: () =>
             skillView && (
-                <SkillsLedger view={skillView} hideBudget={['class']} />
+                <SkillsLedger view={skillView} hideBudget={['class']} bare />
             ),
         choices: () => (
-            <ChoicesEditor
-                state={choices}
-                refs={refs}
-                check={{ issues: submit.choiceIssues }}
-                hero={{
-                    level: 1,
-                    scores: {
-                        strength: values.strength,
-                        dexterity: values.dexterity,
-                        constitution: values.constitution,
-                        intelligence: values.intelligence,
-                        wisdom: values.wisdom,
-                        charisma: values.charisma,
-                    },
-                    skills: {},
-                    classMode: choices.enabled && !!values.classId,
-                }}
-            />
+            <div className="quiz-paged-body">
+                <ChoicesEditor
+                    state={choices}
+                    refs={refs}
+                    check={{ issues: submit.choiceIssues }}
+                    hero={{
+                        level: 1,
+                        scores: {
+                            strength: values.strength,
+                            dexterity: values.dexterity,
+                            constitution: values.constitution,
+                            intelligence: values.intelligence,
+                            wisdom: values.wisdom,
+                            charisma: values.charisma,
+                        },
+                        skills: {},
+                        classMode: choices.enabled && !!values.classId,
+                    }}
+                />
+            </div>
         ),
         portrait: () => <DraftPortraitQuestion draft={draft} />,
         biography: () => <DraftBiographyQuestion draft={draft} />,
@@ -209,6 +213,7 @@ export function PlayerQuizForm({
                             <HeroPreviewCard
                                 preview={preview.card}
                                 portrait={preview.portrait}
+                                portraitRolling={preview.portraitRolling}
                                 facts={preview.facts}
                                 placeholders={{
                                     name: t('q.name.title'),
@@ -223,7 +228,7 @@ export function PlayerQuizForm({
                             <QuizFooter
                                 quiz={quiz}
                                 revealed={revealed}
-                                error={submit.error ?? blockedReason}
+                                {...footer}
                                 action={{
                                     label: tDraft('submit'),
                                     pendingLabel: tDraft('submitting'),
