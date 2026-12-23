@@ -20,6 +20,8 @@
 
 - `travel-handlers.ts`: переміщення героїв (відрізок відкриває туман уздовж шляху), `enter` (на вкладену карту в точку входу) і `exit`; кожен крок пишеться в `world_travel_log` з `kind` (`travel` | `enter` | `rest` | `exit`, за замовчуванням `travel`); журнал показує бейджі «Подорож/Зайшли/Відпочинок/Вийшли».
 - **Відпочинок:** `POST /world/rest` (`restWorldSchema`: `mapId`, `characterIds`, `kind: short|long`) викликає `applyWorldRest` — відновлення ресурсів героїв за правилами кампанії; при вимкненому `outOfCombat.persistResources` відновлення немає (`applied: false`), а панель подорожі блокує кнопку «Відпочити». Запис у журналі має `kind: "rest"` (бейдж «Відпочинок»); відпочинок разом із подорожжю (`rest` у travel/enter/exit) теж відновлює ресурси.
+- **Подорож — одна транзакція:** `runJourney` (`travel-store.ts`, поверх `withCampaignRuntimeWrite`) охоплює відпочинок, годинник, позиції, туман і журнал; усе, що всередині викликає `prisma`, іде в неї. Збій будь-де не лишає слідів, `world-changed` шлеться лише після успіху. Закляття-телепорт пише подорож у транзакції касту (`commitSpellTravel(…, tx)`), компенсацій нема.
+- **Порядок блокувань** (`lock.ts`): рядок кампанії → герої (за id) → карта → маркер прибуття (`lockJourney`, `FOR KEY SHARE`) → активна сесія (`lockActiveSession`). Позиції перечитуються вже всередині транзакції. Новий запис у світ бере їх у тому ж порядку.
 - Редактор і діалог подорожі після «Зайти/Вийти» слідують за загоном (`TravelMoved`, `onMoved`).
 
 ## Показ
@@ -32,7 +34,15 @@
 
 ## Подія `world-changed`
 
-Сигнал `{ campaignId, mapId, seq }` у канал показу (`publishWorldChanged`, `safePusherTrigger` в `after()`) — без назв, координат, нотаток. Обробник — в `usePusherShowSync` (одна підписка на канал): тротлінг (trailing, 1 с від першої події) та інвалідація `worldKeys`; `onSubscribed` інвалідує і show, і world. Публікується при переміщеннях, змінах маркерів/карт і публічних нотаток.
+Кожен учасник отримує подію у **свій** приватний канал (`private-notify-<userId>`) і лише про те, що змінилося в його власному `WorldView`. Сервер (`triggerWorldChanged` в `after()`) збирає вигляд гравця до і після зміни тим самим `buildWorldView` і шле різницю:
+
+- `{ campaignId, seq, view?: { mapId, patch? }, journal? }` (`lib/schemas/world-events.ts`). `patch` — нові й змінені маркери, герої, нотатки, id зниклих, доданий туман; без `patch` — «перечитай цю карту» (змінилися сама карта, шари чи туман, або подія більша за 9 КБ); `mapId: null` — «перечитай усе»; `journal` — новий запис журналу (лише власнику героя) чи зміна сесій.
+- **Вигляд не змінився — події нема.** Рух прихованого маркера, шару чи нотатки до нього гравець не помітить навіть за фактом події. ДМ отримує лише `mapId` і перечитує.
+- Обробник світу передає в `publishWorldChanged` третім аргументом `WorldChange` (`world-change.ts`): `rowChange` (створено, змінено, видалено рядок), `layerRemoval`, результат `commitTravel`, `treeChange` (береться **до** зміни дерева карт), `log`, `session`. Без нього всі учасники перечитують усе: так роблять лише виклики поза `lib/server/world` (асистент, сесії, малювання місцевості).
+- Клієнт — `useWorldSync` (підписує `usePusherShowSync`): `patch` лягає в кеш без запиту; якщо `seq` не новіший, запит у польоті чи вигляд уже застарів — карта перечитується (trailing, 1 с). Після (пере)підписки вигляди перечитуються.
+- У канал показу йде ще й старий сигнал із `targeted: true` і без карти — для вкладок, відкритих до релізу; прибрати наступним релізом.
+
+`GET /world/view` віддає `ETag`: незмінений вигляд — 304 без тіла.
 
 ## Прив'язки й згадки в сценарії
 
@@ -66,9 +76,9 @@
 ## Сесії й слід героїв (2026-11-20, підпроєкт 2)
 
 - **Сесії:** тепер це ігрові сесії зі підсумком, `endReason` і авто-завершенням — див. [sessions.md](sessions.md); панель світу йде через `lib/server/sessions/service.ts`. `world_sessions` (`name`, `description`, `color`, `startedAt`, `endedAt`). Активна — `endedAt IS NULL`, одна на кампанію: старт нової в транзакції закриває активну; гонку двох стартів ловить частковий унікальний індекс `(campaignId) WHERE endedAt IS NULL` (лише в SQL міграції, Prisma його не описує — коментар у схемі) і P2002 → 409 `WORLD_SESSION_CONFLICT`. Видалення сесії обнуляє `world_travel_log.sessionId` (`SetNull`), записи лишаються. Логіка — `lib/server/world/session-{handlers,store}.ts`, роути `world/sessions/`, усе через `withDM`.
-- **Штамп сесії:** `commitTravel` і `writeRestLog` (`travel-store.ts`) ставлять `sessionId` активної сесії на момент запису; без неї — `null` (бекфілу старих записів нема). Сесію могли видалити між читанням і вставкою → FK-помилка `P2003`: `withSessionRetry` повторює запис з `sessionId = null`, а не падає.
+- **Штамп сесії:** `commitTravel` і `writeRestLog` (`travel-store.ts`) ставлять `sessionId` активної сесії на момент запису; без неї — `null` (бекфілу старих записів нема). Рядок сесії блокується (`FOR KEY SHARE`) до кінця запису, тож видалити її посередині не можна.
 - **Слід:** `GET /world/trail?mapId=` → `{ sessions, entries }` лише для цієї карти (`trail-handlers.ts`, джерело — `readTravelLog`). ДМ бачить усе. Гравець — лише записи **своїх** героїв: якщо в записі беруть участь тільки його герої — вузол і відрізок; змішані (є чужий герой) дають лише вузол `to` без `from` (чужу позицію не розкриваємо). Гравцю віддаються тільки сесії з видимими йому записами, без нотаток ДМ.
-- **Чиста логіка й шар:** `lib/utils/world/trail.ts` (`buildTrails`: відрізок лише для `travel` на одній карті, `enter`/`exit`/`rest` дають вузол, злиття сусідніх вузлів). `WorldTrails` (SVG під піном героя, `non-scaling-stroke`, `interactive` лише в `select`/`move`, інакше не перехоплює кліки), `TrailBubble` (бульбашка по кліку, `useMarkerBubblePosition`), `TrailLegend` (чипи сесій з локальним перемикачем показу; ДМ додатково «Без сесії»). Хуки `useWorldTrail`, `useTrailView`, `useWorldSessions`; `worldKeys.trail` інвалідується в `worldKeysFor` і в обробнику `world-changed`.
+- **Чиста логіка й шар:** `lib/utils/world/trail.ts` (`buildTrails`: відрізок лише для `travel` на одній карті, `enter`/`exit`/`rest` дають вузол, злиття сусідніх вузлів). `WorldTrails` (SVG під піном героя, `non-scaling-stroke`, `interactive` лише в `select`/`move`, інакше не перехоплює кліки), `TrailBubble` (бульбашка по кліку, `useMarkerBubblePosition`), `TrailLegend` (чипи сесій з локальним перемикачем показу; ДМ додатково «Без сесії»). Хуки `useWorldTrail`, `useTrailView`, `useWorldSessions`; `worldKeys.trail` інвалідується в `worldKeysFor` і подією `world-changed` з `journal`.
 - **Drag героя (ДМ, «Грати»):** `useHeroDrag` + `lib/utils/world/hero-drag.ts`. Поріг `HERO_DRAG_THRESHOLD_PX` (6 px) відрізняє drag від кліку; Escape (capture-фаза) скасовує; група — `dragGroup`: потягнутий у вибрані (`useHeroSelection`, спільний із `useTravelPanel`) рухається з усіма вибраними, інакше сам (кластер — цілком). Drop викликає наявну подорож `travel` з `rest: 'none'` (туман, журнал із сесією, `world-changed`) — нової мутації руху нема; drop на ту саму точку (`dropIsNoop`) чи поки подорож у польоті — нічого.
 - **Піни ворогів (лише ДМ):** окрема таблиця `world_enemy_pins` (`mapId` cascade, `name`, `icon`, `color`, `dmNote`, `x`, `y`), а не новий `kind` у `world_markers`: `buildWorldView`, показ і посилання сценарію читають усі маркери, і кожен новий фільтр — ризик витоку; таблицю, яку не читає жоден гравецький шлях, приховано за конструкцією. `enemies` є лише у відповіді `GET map` для ДМ (`WorldMapDetail`); `WorldView`, `buildWorldView`, `readViewerScope`, `ShowState.world`, Pusher-сигнал їх не містять (тест `enemy-privacy.test.ts`). CRUD — `world/maps/[mapId]/enemies/`, `enemy-handlers.ts`, ліміт `MAX_WORLD_ENEMY_PINS`; пін тягнеться (PATCH `x`/`y`, без журналу й туману), слід ворогів не ведеться.
 
@@ -115,7 +125,7 @@
 - Перетягування героїв і пінів іде через `usePointerDrag` (`lib/hooks/common`) з `threshold: HERO_DRAG_THRESHOLD_PX`; ручний `setPointerCapture` не писати.
 - Нативний `dragstart` на піні (картинка/посилання) перебиває pointer-жест: `HeroCluster` ставить `onDragStart: noNativeDrag` (`preventDefault`) і `touch-action: none`; нові перетягувані піни роблять так само.
 - Шар сліду має лежати під пінами (інакше перехоплює клік по героях/маркерах) і бути `interactive` лише в `select`/`move`.
-- `P2003` на вставці запису журналу = сесію видалено між читанням і записом; повторювати з `null`, не 500.
+- FK-помилка всередині транзакції обриває її всю: повторити запис «без сесії» не можна, тому сесія, карта й маркер спершу блокуються.
 - Моки Prisma в API-тестах світу потребують `worldEnemyPin` (деталі карти читають ворогів) і `worldSession.findFirst` (штамп сесії).
 - Частковий унікальний індекс сесій Prisma не знає: після `migrate dev` перевірити, що він не потрапив у drop.
 
@@ -144,7 +154,7 @@
 
 ## Телепорт закляттям (Ч10c)
 
-`TRAVEL_KINDS` має `teleport` (бейдж «Телепорт» у `TravelLog`): стрибок без сліду, `planArrival` у координати маркера, туман відкривається лише в точці прибуття, годинник не рухається. Викликається з каста поза боєм (`worldTravel`, див. [abilities.md](abilities.md#мап-ефекти-закляттів-ч10c-покриття-здібностей)); список призначень — `travelDestinationsFor` з тим самим фільтром видимості, що в гравця (`visibleMarkerIds`).
+`TRAVEL_KINDS` має `teleport` (бейдж «Телепорт» у `TravelLog`): стрибок без сліду, `planArrival` у координати маркера, туман відкривається лише в точці прибуття, годинник не рухається. Викликається з каста поза боєм (`worldTravel`, див. [abilities.md](abilities.md#мап-ефекти-закляттів-ч10c-покриття-здібностей)); список призначень — `travelDestinationsFor` з тим самим фільтром видимості, що в гравця (`visibleMarkerIds`); карти, маркери й шари читаються одним запитом на таблицю (`readWorldMapDetails`, `listLayerInputsOf`), окреме місце (`knownDestination`) — лише зі своєю картою.
 
 ## Сторінка місця (етапи 1–2, 2026-12-05)
 
