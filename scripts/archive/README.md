@@ -9,3 +9,5 @@ A script moves here only with evidence that it ran where it had to (docs, git lo
 | `db/expand-ai-token-scopes.ts` | Gave API tokens with the `ai` scope every `*:read` scope | Production, 2026-11-19 |
 | `i18n/api-errors-to-keys.ts` | Turned the texts of `API_ERRORS` into `errors.*` keys | Codemod, 2026-10-28 (363c90213) |
 | `codemods/gold-to-ds.ts` | Rewrote unambiguous `hud-gold` classes to design-system classes | Codemod, 2026-11-25 (5f38ed615) |
+| `spikes/grid-detect-spike.mts` | Tried to detect the grid of a map image; the idea was put off (`docs/superpowers/research/2026-11-14-grid-autodetect-spike.md`) | Research, 2026-11-14 |
+| `spikes/map-grid-render/` | Measured how the battle map grid renders at different sizes (`docs/superpowers/research/2026-11-14-map-grid-render-spike2.md`) | Research, 2026-11-14 |

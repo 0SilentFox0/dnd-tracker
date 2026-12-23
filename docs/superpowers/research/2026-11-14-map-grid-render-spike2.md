@@ -8,14 +8,14 @@
 
 - **DOM/рендер** — `<BattleMap>` у happy-dom (vitest), той самий компонент, що в бою: кількість елементів, монтування, перерендер при появі зони руху ДМ і при «наведенні» (нова `Map` позначок з тим самим вмістом, як робить `composeMapView`), `renderToString` (SSR) і розмір HTML.
 - **CPU алгоритмів** — node, медіана 7 запусків після прогріву.
-- **Синтетичні дані** (`scripts/spikes/map-grid-render/scenario.ts`, детерміновано): карта n×n без фону, рамка `blocked` 2 клітинки, ~5% terrain (стіна/складна/hazard зі шкодою/зона-туман; ліміт `maxTerrainCells = 3600`), ~2n ребер-стін, 8 героїв + 8 ворогів ДМ у центрі; «мувер ДМ» — ворог (`moveBudget` = `cols*rows`).
+- **Синтетичні дані** (`scripts/archive/spikes/map-grid-render/scenario.ts`, детерміновано): карта n×n без фону, рамка `blocked` 2 клітинки, ~5% terrain (стіна/складна/hazard зі шкодою/зона-туман; ліміт `maxTerrainCells = 3600`), ~2n ребер-стін, 8 героїв + 8 ворогів ДМ у центрі; «мувер ДМ» — ворог (`moveBudget` = `cols*rows`).
 
 Скрипти (окремий vitest-конфіг, у звичайний набір тестів не потрапляють):
 
 ```bash
-SPIKE_OUT=/tmp/spike pnpm exec vitest run -c scripts/spikes/map-grid-render/vitest.config.mts scripts/spikes/map-grid-render/algorithms.spike.ts
+SPIKE_OUT=/tmp/spike pnpm exec vitest run -c scripts/archive/spikes/map-grid-render/vitest.config.mts scripts/archive/spikes/map-grid-render/algorithms.spike.ts
 # рендер — по одному розміру на процес (happy-dom на 200×200 падає з OOM за стандартного heap ~4 ГБ)
-NODE_OPTIONS=--max-old-space-size=12288 SPIKE_SIDES=60  SPIKE_OUT=/tmp/spike pnpm exec vitest run -c scripts/spikes/map-grid-render/vitest.config.mts scripts/spikes/map-grid-render/render.spike.tsx
+NODE_OPTIONS=--max-old-space-size=12288 SPIKE_SIDES=60  SPIKE_OUT=/tmp/spike pnpm exec vitest run -c scripts/archive/spikes/map-grid-render/vitest.config.mts scripts/archive/spikes/map-grid-render/render.spike.tsx
 NODE_OPTIONS=--max-old-space-size=12288 SPIKE_SIDES=100 SPIKE_OUT=/tmp/spike pnpm exec vitest run -c …  render.spike.tsx
 NODE_OPTIONS=--max-old-space-size=12288 SPIKE_SIDES=200 SPIKE_RENDER_RUNS=1 SPIKE_OUT=/tmp/spike pnpm exec vitest run -c … render.spike.tsx
 ```

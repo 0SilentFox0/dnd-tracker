@@ -1,6 +1,7 @@
 {
   "entry": [
-    "scripts/archive/*/*.{ts,mjs}",
+    "scripts/archive/*/*.{ts,mts,mjs}",
+    "scripts/archive/spikes/map-grid-render/{*.spike.ts,*.spike.tsx,vitest.config.mts}",
     "scripts/assets/{generate-hud-frames.mjs,grim-icons/inventory.ts,stamps/batch-c.ts,textures/run.ts}",
     "scripts/billing/{purge-sandbox-billing,setup-stripe}.ts",
     "scripts/constructor/{assistant-benchmark,assistant-check,source-sync-check}.ts",
