@@ -60,9 +60,7 @@ function storageImagePatterns() {
 const nextConfig: NextConfig = {
     // separate output lets a production build run beside `next dev`
     distDir: process.env.NEXT_DIST_DIR || '.next',
-    // CSS goes into the HTML instead of render-blocking requests (mobile LCP)
     experimental: {
-        inlineCss: true,
         viewTransition: true,
         optimizePackageImports: ['@tiptap/react', '@tiptap/core', 'recharts'],
         // the 8 GB build machine runs out of memory with server source maps and three page-data workers
