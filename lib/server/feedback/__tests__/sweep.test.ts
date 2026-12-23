@@ -84,4 +84,19 @@ describe('sweepOrphanFeedbackImages', () => {
             failed: 1,
         });
     });
+
+    it('removes nothing once the run gave up on it', async () => {
+        const abort = new AbortController();
+
+        m.findMany.mockImplementation(async () => {
+            abort.abort();
+
+            return [];
+        });
+
+        await expect(
+            sweepOrphanFeedbackImages(NOW, abort.signal)
+        ).rejects.toThrow();
+        expect(m.remove).not.toHaveBeenCalled();
+    });
 });

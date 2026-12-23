@@ -10,7 +10,10 @@ import {
 /** Removes unit profile uploads that no profile references; copies and published templates point at the source campaign's storage, so references are searched across all campaigns. */
 export async function sweepOrphanUnitProfileFiles(
     campaignId: string,
-    { olderThanMs = LOCATION_ORPHAN_MIN_AGE_MS } = {}
+    {
+        olderThanMs = LOCATION_ORPHAN_MIN_AGE_MS,
+        signal,
+    }: { olderThanMs?: number; signal?: AbortSignal } = {}
 ): Promise<{ deleted: number }> {
     const files = await listUnitProfileFiles(campaignId);
 
@@ -38,12 +41,13 @@ export async function sweepOrphanUnitProfileFiles(
         olderThanMs
     );
 
+    signal?.throwIfAborted();
     await removeUnitProfileObjects(campaignId, orphans);
 
     return { deleted: orphans.length };
 }
 
-export async function sweepAllOrphanUnitProfileFiles() {
+export async function sweepAllOrphanUnitProfileFiles(signal?: AbortSignal) {
     const [units, profiles, released] = await Promise.all([
         prisma.unit.findMany({
             select: { campaignId: true },
@@ -68,6 +72,7 @@ export async function sweepAllOrphanUnitProfileFiles() {
     return sweepEach(
         campaignIds,
         sweepOrphanUnitProfileFiles,
-        '[units] profile file'
+        '[units] profile file',
+        signal
     );
 }

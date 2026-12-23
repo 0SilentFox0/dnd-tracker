@@ -11,10 +11,7 @@ import { rollupAndPrune } from '@/lib/server/ops/rollup';
 import { endIdleSessions } from '@/lib/server/sessions/service';
 import { sweepAllOrphanSpellProfileFiles } from '@/lib/server/spells/profile-file-sweep';
 import { sweepAllOrphanUnitProfileFiles } from '@/lib/server/units/profile-file-sweep';
-import {
-    sweepOrphanUploads,
-    SWEPT_BUCKETS,
-} from '@/lib/server/uploads/orphan-sweep';
+import { sweepOrphanUploads } from '@/lib/server/uploads/orphan-sweep';
 import { sweepAllOrphanLocationFiles } from '@/lib/server/world/location-file-sweep';
 import { sweepAllOrphanTerrainFiles } from '@/lib/server/world/terrain-file-sweep';
 import { errorResponse } from '@/lib/utils/api/api-response';
@@ -25,31 +22,28 @@ export const dynamic = 'force-dynamic';
 
 export const maxDuration = 300;
 
-// leaves a minute for the step that is running when the budget ends
-const STEP_BUDGET_MS = 240_000;
+// together they leave 10 s of maxDuration for the metrics and the answer
+const LIMITS = { budgetMs: 240_000, stepTimeoutMs: 50_000 };
 
 const STEPS: CronStep[] = [
     { name: 'assistant-data', run: () => cleanupAssistantData() },
     { name: 'read-notifications', run: () => cleanupReadNotifications() },
     { name: 'battle-snapshots', run: () => cleanupBattleSnapshots() },
-    { name: 'demo-copies', run: () => cleanupStaleDemoCopies() },
+    { name: 'demo-copies', run: (signal) => cleanupStaleDemoCopies(undefined, undefined, signal) },
     { name: 'idle-sessions', run: () => endIdleSessions() },
     {
         name: 'ops-rollup',
         run: () => rollupAndPrune(new Date(), { lookbackHours: 47 }),
     },
-    { name: 'location-files', run: () => sweepAllOrphanLocationFiles() },
-    { name: 'terrain-files', run: () => sweepAllOrphanTerrainFiles() },
-    { name: 'unit-profile-files', run: () => sweepAllOrphanUnitProfileFiles() },
+    { name: 'location-files', run: sweepAllOrphanLocationFiles },
+    { name: 'terrain-files', run: sweepAllOrphanTerrainFiles },
+    { name: 'unit-profile-files', run: sweepAllOrphanUnitProfileFiles },
+    { name: 'spell-profile-files', run: sweepAllOrphanSpellProfileFiles },
     {
-        name: 'spell-profile-files',
-        run: () => sweepAllOrphanSpellProfileFiles(),
+        name: 'feedback-images',
+        run: (signal) => sweepOrphanFeedbackImages(undefined, signal),
     },
-    { name: 'feedback-images', run: () => sweepOrphanFeedbackImages() },
-    ...SWEPT_BUCKETS.map((bucket) => ({
-        name: `uploads-${bucket}`,
-        run: () => sweepOrphanUploads(bucket),
-    })),
+    { name: 'uploads', run: (signal) => sweepOrphanUploads({ signal }) },
 ];
 
 export async function GET(request: Request) {
@@ -60,7 +54,7 @@ export async function GET(request: Request) {
     if (!safeEqual(bearerToken(request) ?? '', secret))
         return errorResponse(API_ERRORS.UNAUTHORIZED, 401);
 
-    const report = await runCronSteps(STEPS, { budgetMs: STEP_BUDGET_MS });
+    const report = await runCronSteps(STEPS, LIMITS);
 
     return NextResponse.json(report, { status: report.ok ? 200 : 500 });
 }

@@ -7,7 +7,10 @@ import { listTerrainFiles, removeTerrainObjects } from '@/lib/supabase/world-map
 /** Removes terrain mask and anim uploads that no terrain_art row references and that are old enough to be safe from open editors. */
 export async function sweepOrphanTerrainFiles(
     campaignId: string,
-    { olderThanMs = LOCATION_ORPHAN_MIN_AGE_MS } = {}
+    {
+        olderThanMs = LOCATION_ORPHAN_MIN_AGE_MS,
+        signal,
+    }: { olderThanMs?: number; signal?: AbortSignal } = {}
 ): Promise<{ deleted: number }> {
     const files = await listTerrainFiles(campaignId);
 
@@ -22,12 +25,14 @@ export async function sweepOrphanTerrainFiles(
 
     const orphans = pickOrphanLocationFiles(files, referenced, Date.now(), olderThanMs);
 
+    signal?.throwIfAborted();
+
     if (orphans.length) await removeTerrainObjects(campaignId, orphans);
 
     return { deleted: orphans.length };
 }
 
-export async function sweepAllOrphanTerrainFiles() {
+export async function sweepAllOrphanTerrainFiles(signal?: AbortSignal) {
     const maps = await prisma.worldMap.findMany({
         select: { campaignId: true },
         distinct: ['campaignId'],
@@ -36,6 +41,7 @@ export async function sweepAllOrphanTerrainFiles() {
     return sweepEach(
         maps.map((m) => m.campaignId),
         sweepOrphanTerrainFiles,
-        '[world] terrain file'
+        '[world] terrain file',
+        signal
     );
 }

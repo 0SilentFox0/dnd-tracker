@@ -24,9 +24,9 @@ const OWNER_KIND = {
     [USER_DICE_IMAGES_BUCKET]: 'user',
 } as const;
 
-export type SweptBucket = keyof typeof OWNER_KIND;
+type SweptBucket = keyof typeof OWNER_KIND;
 
-export const SWEPT_BUCKETS = Object.keys(OWNER_KIND) as SweptBucket[];
+const SWEPT_BUCKETS = Object.keys(OWNER_KIND) as SweptBucket[];
 
 const UPLOAD_NAME = /^[a-f0-9]{32}\.[a-z0-9]+$/;
 
@@ -66,64 +66,113 @@ const lastChange = (f: Upload) =>
 // Storage is shared with local databases, whose rows this search cannot see
 const deletionEnabled = () => process.env.UPLOAD_SWEEP_DELETE === 'true';
 
-/** Finds signed uploads that are old enough and that no row of the database mentions; removes them only with UPLOAD_SWEEP_DELETE=true, otherwise logs the list. Only folders of owners in this database are opened. */
-export async function sweepOrphanUploads(
+type StaleUpload = { bucket: SweptBucket; path: string; name: string };
+
+const storageOf = (bucket: SweptBucket) =>
+    createAdminClient().storage.from(bucket);
+
+/** Uploads of one bucket old enough to be orphans; only folders of owners in this database are opened. */
+async function staleUploads(
     bucket: SweptBucket,
-    now = Date.now()
-): Promise<{ orphans: number; deleted: number; failed: number }> {
-    const storage = createAdminClient().storage.from(bucket);
-
-    const owners = await knownOwners(
-        OWNER_KIND[bucket],
-        await ownerFolders(storage)
-    );
-
-    const stale: { path: string; name: string }[] = [];
+    now: number
+): Promise<{ stale: StaleUpload[]; failed: number }> {
+    const stale: StaleUpload[] = [];
 
     let failed = 0;
 
-    for (const owner of owners) {
-        try {
-            for (const f of await listEntries(storage, owner))
-                if (
-                    UPLOAD_NAME.test(f.name) &&
-                    now - lastChange(f) >= UPLOAD_ORPHAN_MIN_AGE_MS
-                )
-                    stale.push({ path: `${owner}/${f.name}`, name: f.name });
-        } catch (error) {
-            failed += 1;
-            logger.warn('[uploads] list failed', { bucket, owner }, error);
+    try {
+        const storage = storageOf(bucket);
+
+        const owners = await knownOwners(
+            OWNER_KIND[bucket],
+            await ownerFolders(storage)
+        );
+
+        for (const owner of owners) {
+            try {
+                for (const f of await listEntries(storage, owner))
+                    if (
+                        UPLOAD_NAME.test(f.name) &&
+                        now - lastChange(f) >= UPLOAD_ORPHAN_MIN_AGE_MS
+                    )
+                        stale.push({
+                            bucket,
+                            path: `${owner}/${f.name}`,
+                            name: f.name,
+                        });
+            } catch (error) {
+                failed += 1;
+                logger.warn('[uploads] list failed', { bucket, owner }, error);
+            }
         }
+    } catch (error) {
+        failed += 1;
+        logger.warn('[uploads] bucket failed', { bucket }, error);
     }
 
-    if (stale.length === 0) return { orphans: 0, deleted: 0, failed };
+    return { stale, failed };
+}
 
-    const referenced = await referencedObjectNames(stale.map((f) => f.name));
+/** Finds signed uploads that are old enough and that no row of the database mentions; removes them only with UPLOAD_SWEEP_DELETE=true, otherwise logs the list. */
+export async function sweepOrphanUploads({
+    now = Date.now(),
+    signal,
+}: { now?: number; signal?: AbortSignal } = {}): Promise<{
+    orphans: number;
+    deleted: number;
+    failed: number;
+}> {
+    const found = await Promise.all(
+        SWEPT_BUCKETS.map((bucket) => staleUploads(bucket, now))
+    );
 
-    const orphans = stale
-        .filter((f) => !referenced.has(f.name))
-        .map((f) => f.path);
+    const stale = found.flatMap((f) => f.stale);
+
+    const total = {
+        orphans: 0,
+        deleted: 0,
+        failed: found.reduce((sum, f) => sum + f.failed, 0),
+    };
+
+    if (stale.length === 0) return total;
+
+    const referenced = await referencedObjectNames(
+        stale.map((f) => f.name),
+        signal
+    );
 
     const remove = deletionEnabled();
 
-    for (let i = 0; i < orphans.length; i += REMOVE_CHUNK) {
-        const paths = orphans.slice(i, i + REMOVE_CHUNK);
+    for (const bucket of SWEPT_BUCKETS) {
+        const orphans = stale
+            .filter((f) => f.bucket === bucket && !referenced.has(f.name))
+            .map((f) => f.path);
 
-        if (remove) {
-            const { error } = await storage.remove(paths);
+        total.orphans += orphans.length;
 
-            if (error) throw error;
+        for (let i = 0; i < orphans.length; i += REMOVE_CHUNK) {
+            const paths = orphans.slice(i, i + REMOVE_CHUNK);
+
+            signal?.throwIfAborted();
+
+            if (remove) {
+                const { error } = await storageOf(bucket).remove(paths);
+
+                if (error) {
+                    total.failed += paths.length;
+                    logger.warn('[uploads] remove failed', { bucket }, error);
+                    continue;
+                }
+
+                total.deleted += paths.length;
+            }
+
+            logger.info(`[uploads] orphans ${remove ? 'removed' : 'found'}`, {
+                bucket,
+                paths,
+            });
         }
-
-        logger.info(`[uploads] orphans ${remove ? 'removed' : 'found'}`, {
-            bucket,
-            paths,
-        });
     }
 
-    return {
-        orphans: orphans.length,
-        deleted: remove ? orphans.length : 0,
-        failed,
-    };
+    return total;
 }

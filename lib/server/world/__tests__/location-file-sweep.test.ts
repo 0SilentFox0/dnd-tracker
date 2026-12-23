@@ -83,6 +83,22 @@ describe('sweepOrphanLocationFiles', () => {
         expect(await sweepOrphanLocationFiles('c1')).toEqual({ deleted: 0 });
         expect(m.referenced).not.toHaveBeenCalled();
     });
+
+    it('removes nothing once the run gave up on it', async () => {
+        const abort = new AbortController();
+
+        m.list.mockResolvedValue([{ name: `${id('a')}.webp`, createdAt: 0 }]);
+        m.referenced.mockImplementation(async () => {
+            abort.abort();
+
+            return [];
+        });
+
+        await expect(
+            sweepOrphanLocationFiles('c1', { signal: abort.signal })
+        ).rejects.toThrow();
+        expect(m.remove).not.toHaveBeenCalled();
+    });
 });
 
 describe('sweepAllOrphanLocationFiles', () => {

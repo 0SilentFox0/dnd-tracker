@@ -10,7 +10,8 @@ const FOLDER_LIMIT = 1000;
 const CHUNK = 50;
 
 export async function sweepOrphanFeedbackImages(
-    now = new Date()
+    now = new Date(),
+    signal?: AbortSignal
 ): Promise<{ deleted: number; failed: number }> {
     const bucket = createAdminClient().storage.from(FEEDBACK_BUCKET);
 
@@ -72,6 +73,8 @@ export async function sweepOrphanFeedbackImages(
     }
 
     if (orphans.length === 0) return { deleted: 0, failed };
+
+    signal?.throwIfAborted();
 
     const { error: removeError } = await bucket.remove(orphans);
 

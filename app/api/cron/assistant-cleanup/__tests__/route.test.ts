@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const m = vi.hoisted(() => ({
     assistant: vi.fn(),
@@ -46,7 +46,6 @@ vi.mock('@/lib/server/feedback/sweep', () => ({
     sweepOrphanFeedbackImages: m.feedback,
 }));
 vi.mock('@/lib/server/uploads/orphan-sweep', () => ({
-    SWEPT_BUCKETS: ['battle-music'],
     sweepOrphanUploads: m.uploads,
 }));
 
@@ -64,6 +63,10 @@ const call = (token?: string) =>
 const errors = vi.spyOn(console, 'error');
 
 describe('GET /api/cron/assistant-cleanup', () => {
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
     beforeEach(() => {
         errors.mockReset().mockImplementation(() => {});
         vi.stubEnv('CRON_SECRET', 's3cret');
@@ -103,8 +106,7 @@ describe('GET /api/cron/assistant-cleanup', () => {
             status: 'ok',
             result: { deleted: 1, failed: 0 },
         });
-        expect(body.steps['uploads-battle-music'].status).toBe('ok');
-        expect(m.uploads).toHaveBeenCalledWith('battle-music');
+        expect(body.steps.uploads.status).toBe('ok');
         expect(m.rollup).toHaveBeenCalledWith(expect.any(Date), {
             lookbackHours: 47,
         });
@@ -132,7 +134,69 @@ describe('GET /api/cron/assistant-cleanup', () => {
         }
     );
 
-    it('has a time limit of its own', () => {
-        expect(maxDuration).toBe(300);
+    it.each(['demo', 'locations', 'terrain', 'units', 'spells', 'feedback'] as const)(
+        'the %s step gets the signal that stops it',
+        async (name) => {
+            await call('s3cret');
+
+            expect(m[name].mock.calls[0]).toContainEqual(expect.any(AbortSignal));
+        }
+    );
+
+    it('the uploads step gets the signal that stops it', async () => {
+        await call('s3cret');
+
+        expect(m.uploads).toHaveBeenCalledWith({
+            signal: expect.any(AbortSignal),
+        });
+    });
+
+    it('answers within its time limit even when every step hangs', async () => {
+        vi.useFakeTimers();
+
+        for (const step of Object.values(m))
+            step.mockReturnValue(new Promise(() => {}));
+
+        const startedAt = Date.now();
+
+        const answered = call('s3cret').then(async (res) => ({
+            status: res.status,
+            body: await res.json(),
+            tookMs: Date.now() - startedAt,
+        }));
+
+        await vi.advanceTimersByTimeAsync(maxDuration * 1000);
+
+        const { status, body, tookMs } = await answered;
+
+        expect(status).toBe(500);
+        expect(body.steps['assistant-data'].status).toBe('failed');
+        expect(body.steps.uploads.status).toBe('skipped');
+        expect(tookMs).toBeLessThan((maxDuration - 5) * 1000);
+    });
+
+    it('a step that starts at the end of the budget still fits the time limit', async () => {
+        vi.useFakeTimers();
+
+        const wait = (ms: number) =>
+            new Promise((resolve) => setTimeout(() => resolve({ deleted: 0 }), ms));
+
+        for (const step of Object.values(m))
+            step.mockImplementation(() => wait(21_700));
+        m.uploads.mockReturnValue(new Promise(() => {}));
+
+        const startedAt = Date.now();
+
+        const answered = call('s3cret').then(async (res) => ({
+            body: await res.json(),
+            tookMs: Date.now() - startedAt,
+        }));
+
+        await vi.advanceTimersByTimeAsync(maxDuration * 1000);
+
+        const { body, tookMs } = await answered;
+
+        expect(body.steps.uploads).toEqual({ status: 'failed' });
+        expect(tookMs).toBeLessThan((maxDuration - 5) * 1000);
     });
 });

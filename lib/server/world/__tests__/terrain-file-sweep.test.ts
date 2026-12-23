@@ -50,6 +50,22 @@ describe('sweepOrphanTerrainFiles', () => {
         expect(m.art).not.toHaveBeenCalled();
     });
 
+    it('removes nothing once the run gave up on it', async () => {
+        const abort = new AbortController();
+
+        m.list.mockResolvedValue([{ name: `${id('a')}.png`, createdAt: 0 }]);
+        m.art.mockImplementation(async () => {
+            abort.abort();
+
+            return [];
+        });
+
+        await expect(
+            sweepOrphanTerrainFiles('c1', { signal: abort.signal })
+        ).rejects.toThrow();
+        expect(m.remove).not.toHaveBeenCalled();
+    });
+
     it('sweeps every campaign and survives one failing', async () => {
         m.maps.mockResolvedValue([{ campaignId: 'c1' }, { campaignId: 'c2' }]);
         m.list.mockRejectedValueOnce(new Error('x')).mockResolvedValueOnce([

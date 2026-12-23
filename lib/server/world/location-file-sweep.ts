@@ -31,7 +31,10 @@ export function pickOrphanLocationFiles(
 /** Removes campaign location uploads that no page references and that are old enough to be safe from undo and open drafts. */
 export async function sweepOrphanLocationFiles(
     campaignId: string,
-    { olderThanMs = LOCATION_ORPHAN_MIN_AGE_MS } = {}
+    {
+        olderThanMs = LOCATION_ORPHAN_MIN_AGE_MS,
+        signal,
+    }: { olderThanMs?: number; signal?: AbortSignal } = {}
 ): Promise<{ deleted: number }> {
     const files = await listLocationFiles(campaignId);
 
@@ -56,12 +59,13 @@ export async function sweepOrphanLocationFiles(
         olderThanMs
     );
 
+    signal?.throwIfAborted();
     await removeLocationObjects(campaignId, orphans);
 
     return { deleted: orphans.length };
 }
 
-export async function sweepAllOrphanLocationFiles() {
+export async function sweepAllOrphanLocationFiles(signal?: AbortSignal) {
     const maps = await prisma.worldMap.findMany({
         select: { campaignId: true },
         distinct: ['campaignId'],
@@ -70,6 +74,7 @@ export async function sweepAllOrphanLocationFiles() {
     return sweepEach(
         maps.map((m) => m.campaignId),
         sweepOrphanLocationFiles,
-        '[world] location file'
+        '[world] location file',
+        signal
     );
 }

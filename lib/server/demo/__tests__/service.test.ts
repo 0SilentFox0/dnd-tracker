@@ -337,6 +337,23 @@ describe('demo copy service', () => {
             expect(h.db.campaign.findMany.mock.calls[0][0].take).toBe(50);
         });
 
+        it('stops between copies once the run gave up on it, and still invalidates', async () => {
+            const abort = new AbortController();
+
+            h.db.campaign.findMany.mockResolvedValue([
+                { id: 'a', dmUserId: 'u1' },
+                { id: 'b', dmUserId: 'u2' },
+            ]);
+            h.deleteRows.mockImplementationOnce(async () => abort.abort());
+
+            await expect(
+                cleanupStaleDemoCopies(NOW, undefined, abort.signal)
+            ).rejects.toThrow();
+
+            expect(h.deleteRows).toHaveBeenCalledOnce();
+            expect(h.invalidate).toHaveBeenCalledWith(['u1']);
+        });
+
         it('honours maxIdleDays', async () => {
             h.db.campaign.findMany.mockResolvedValue([]);
 

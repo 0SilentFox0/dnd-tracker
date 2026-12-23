@@ -15,6 +15,7 @@ import { bearerToken } from '@/lib/utils/api/bearer';
 import { handleApiError } from '@/lib/utils/api/error-handler';
 import { safeEqual } from '@/lib/utils/api/safe-equal';
 import { logger } from '@/lib/utils/common/logger';
+import { withTimeout } from '@/lib/utils/common/with-timeout';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,16 +25,6 @@ export const maxDuration = 60;
 const ADAPTER_TIMEOUT_MS = 3_000;
 
 type AdapterStatus = 'ok' | 'unavailable' | 'error';
-
-function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
-    let timer: ReturnType<typeof setTimeout>;
-
-    const timeout = new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(new Error('timeout')), ms);
-    });
-
-    return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
-}
 
 async function runAdapter(
     adapter: ProviderAdapter

@@ -10,7 +10,10 @@ import {
 /** Removes spell profile uploads that no profile references; copies and published templates point at the source campaign's storage, so references are searched across all campaigns. */
 export async function sweepOrphanSpellProfileFiles(
     campaignId: string,
-    { olderThanMs = LOCATION_ORPHAN_MIN_AGE_MS } = {}
+    {
+        olderThanMs = LOCATION_ORPHAN_MIN_AGE_MS,
+        signal,
+    }: { olderThanMs?: number; signal?: AbortSignal } = {}
 ): Promise<{ deleted: number }> {
     const files = await listSpellProfileFiles(campaignId);
 
@@ -38,12 +41,13 @@ export async function sweepOrphanSpellProfileFiles(
         olderThanMs
     );
 
+    signal?.throwIfAborted();
     await removeSpellProfileObjects(campaignId, orphans);
 
     return { deleted: orphans.length };
 }
 
-export async function sweepAllOrphanSpellProfileFiles() {
+export async function sweepAllOrphanSpellProfileFiles(signal?: AbortSignal) {
     const [spells, profiles, released] = await Promise.all([
         prisma.spell.findMany({
             select: { campaignId: true },
@@ -68,6 +72,7 @@ export async function sweepAllOrphanSpellProfileFiles() {
     return sweepEach(
         campaignIds,
         sweepOrphanSpellProfileFiles,
-        '[spells] profile file'
+        '[spells] profile file',
+        signal
     );
 }

@@ -192,7 +192,8 @@ export async function touchDemoCopy(campaignId: string): Promise<void> {
 
 export async function cleanupStaleDemoCopies(
     now: Date = new Date(),
-    maxIdleDays: number = DEFAULT_MAX_IDLE_DAYS
+    maxIdleDays: number = DEFAULT_MAX_IDLE_DAYS,
+    signal?: AbortSignal
 ): Promise<{ deleted: number; failed: number }> {
     const cutoff = new Date(now.getTime() - maxIdleDays * DAY_MS);
 
@@ -212,6 +213,8 @@ export async function cleanupStaleDemoCopies(
 
     try {
         for (const { id, dmUserId } of stale) {
+            signal?.throwIfAborted();
+
             try {
                 await deleteCampaignRows(prisma, id);
                 deletedOwners.push(dmUserId);

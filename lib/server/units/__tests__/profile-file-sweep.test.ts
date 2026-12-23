@@ -76,6 +76,22 @@ describe('sweepOrphanUnitProfileFiles', () => {
         });
         expect(m.referenced).not.toHaveBeenCalled();
     });
+
+    it('removes nothing once the run gave up on it', async () => {
+        const abort = new AbortController();
+
+        m.list.mockResolvedValue([f('a', 0)]);
+        m.referenced.mockImplementation(async () => {
+            abort.abort();
+
+            return [];
+        });
+
+        await expect(
+            sweepOrphanUnitProfileFiles('c1', { signal: abort.signal })
+        ).rejects.toThrow();
+        expect(m.remove).not.toHaveBeenCalled();
+    });
 });
 
 describe('sweepAllOrphanUnitProfileFiles', () => {

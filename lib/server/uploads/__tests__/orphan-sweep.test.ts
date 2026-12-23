@@ -47,42 +47,70 @@ const file = (n: string, created_at = old, updated_at = created_at) => ({
 
 const folder = (n: string) => ({ id: null, name: n });
 
-const storage = (tree: Record<string, unknown[]>) =>
-    m.list.mockImplementation(async (_bucket: string, prefix: string) => ({
-        data: tree[prefix] ?? [],
+type Tree = Record<string, unknown[]>;
+
+const storage = (buckets: Record<string, Tree>) =>
+    m.list.mockImplementation(async (bucket: string, prefix: string) => ({
+        data: buckets[bucket]?.[prefix] ?? [],
         error: null,
     }));
+
+const sweep = (signal?: AbortSignal) => sweepOrphanUploads({ now: NOW, signal });
 
 beforeEach(() => {
     vi.resetAllMocks();
     vi.stubEnv('UPLOAD_SWEEP_DELETE', 'true');
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
     m.remove.mockResolvedValue({ error: null });
     m.referenced.mockResolvedValue(new Set());
     m.campaigns.mockImplementation(async ({ where }) =>
-        where.id.in.filter((id: string) => id !== 'gone').map((id: string) => ({ id }))
+        where.id.in
+            .filter((id: string) => id !== 'gone')
+            .map((id: string) => ({ id }))
     );
+    m.users.mockResolvedValue([]);
 });
 
 describe('sweepOrphanUploads', () => {
     it('removes only old files that nothing references', async () => {
         storage({
-            '': [folder('c1')],
-            c1: [
-                file(name('a')),
-                file(name('b')),
-                file(name('c'), iso(UPLOAD_ORPHAN_MIN_AGE_MS - 1000)),
-            ],
+            'battle-music': {
+                '': [folder('c1')],
+                c1: [
+                    file(name('a')),
+                    file(name('b')),
+                    file(name('c'), iso(UPLOAD_ORPHAN_MIN_AGE_MS - 1000)),
+                ],
+            },
         });
         m.referenced.mockResolvedValue(new Set([name('b')]));
 
-        expect(await sweepOrphanUploads('battle-music', NOW)).toEqual({
-            orphans: 1,
-            deleted: 1,
-            failed: 0,
-        });
-        expect(m.referenced).toHaveBeenCalledWith([name('a'), name('b')]);
+        expect(await sweep()).toEqual({ orphans: 1, deleted: 1, failed: 0 });
         expect(m.remove).toHaveBeenCalledExactlyOnceWith('battle-music', [
             `c1/${name('a')}`,
+        ]);
+    });
+
+    it('searches the database once for the files of all buckets', async () => {
+        storage({
+            'battle-music': { '': [folder('c1')], c1: [file(name('a'))] },
+            'world-maps': { '': [folder('c1')], c1: [file(name('b', 'webp'))] },
+            soundboard: { '': [folder('u1')], u1: [file(name('c'))] },
+        });
+        m.users.mockResolvedValue([{ id: 'u1' }]);
+        m.referenced.mockResolvedValue(new Set([name('b', 'webp')]));
+
+        expect(await sweep()).toEqual({ orphans: 2, deleted: 2, failed: 0 });
+        expect(m.referenced).toHaveBeenCalledOnce();
+        expect(m.referenced.mock.calls[0][0].toSorted()).toEqual([
+            name('a'),
+            name('b', 'webp'),
+            name('c'),
+        ]);
+        expect(m.remove.mock.calls.toSorted()).toEqual([
+            ['battle-music', [`c1/${name('a')}`]],
+            ['soundboard', [`u1/${name('c')}`]],
         ]);
     });
 
@@ -90,9 +118,11 @@ describe('sweepOrphanUploads', () => {
         'only reports while deletion is not switched on (%j)',
         async (value) => {
             vi.stubEnv('UPLOAD_SWEEP_DELETE', value);
-            storage({ '': [folder('c1')], c1: [file(name('a'))] });
+            storage({
+                'world-maps': { '': [folder('c1')], c1: [file(name('a'))] },
+            });
 
-            expect(await sweepOrphanUploads('world-maps', NOW)).toEqual({
+            expect(await sweep()).toEqual({
                 orphans: 1,
                 deleted: 0,
                 failed: 0,
@@ -103,53 +133,55 @@ describe('sweepOrphanUploads', () => {
 
     it('leaves alone files with other names, nested folders, recent changes and files without a date', async () => {
         storage({
-            '': [folder('c1')],
-            c1: [
-                folder('terrain'),
-                file('cover.webp'),
-                file(name('a', 'webp'), old, iso(0)),
-                { id: 'x', name: name('b', 'webp') },
-            ],
+            'world-maps': {
+                '': [folder('c1')],
+                c1: [
+                    folder('terrain'),
+                    file('cover.webp'),
+                    file(name('a', 'webp'), old, iso(0)),
+                    { id: 'x', name: name('b', 'webp') },
+                ],
+            },
         });
 
-        expect(await sweepOrphanUploads('world-maps', NOW)).toEqual({
-            orphans: 0,
-            deleted: 0,
-            failed: 0,
-        });
+        expect(await sweep()).toEqual({ orphans: 0, deleted: 0, failed: 0 });
         expect(m.referenced).not.toHaveBeenCalled();
         expect(m.remove).not.toHaveBeenCalled();
     });
 
     it('does not open folders of owners this database does not know', async () => {
         storage({
-            '': [folder('gone'), folder('c1'), file('loose.txt')],
-            gone: [file(name('a'))],
+            'scene-slides': {
+                '': [folder('gone'), folder('c1'), file('loose.txt')],
+                gone: [file(name('a'))],
+            },
         });
 
-        await sweepOrphanUploads('scene-slides', NOW);
+        await sweep();
 
-        expect(m.list.mock.calls.map(([, prefix]) => prefix)).toEqual([
-            '',
-            'c1',
-        ]);
+        expect(
+            m.list.mock.calls.filter(([, prefix]) => prefix !== '')
+        ).toEqual([['scene-slides', 'c1']]);
         expect(m.remove).not.toHaveBeenCalled();
     });
 
     it('looks owners of personal buckets up among users', async () => {
-        storage({ '': [folder('u1')], u1: [file(name('a'))] });
+        storage({ soundboard: { '': [folder('u1')], u1: [file(name('a'))] } });
         m.users.mockResolvedValue([{ id: 'u1' }]);
 
-        expect(await sweepOrphanUploads('soundboard', NOW)).toEqual({
-            orphans: 1,
-            deleted: 1,
-            failed: 0,
-        });
-        expect(m.campaigns).not.toHaveBeenCalled();
+        expect(await sweep()).toEqual({ orphans: 1, deleted: 1, failed: 0 });
+        expect(
+            m.campaigns.mock.calls.flatMap(([q]) => q.where.id.in)
+        ).toEqual([]);
     });
 
-    it('counts an owner it could not list and sweeps the others', async () => {
-        m.list.mockImplementation(async (_b: string, prefix: string) => {
+    it('counts an owner or a bucket it could not list and sweeps the others', async () => {
+        m.list.mockImplementation(async (bucket: string, prefix: string) => {
+            if (bucket === 'scene-slides')
+                return { data: null, error: new Error('503') };
+
+            if (bucket !== 'battle-maps') return { data: [], error: null };
+
             if (prefix === '')
                 return { data: [folder('c1'), folder('c2')], error: null };
 
@@ -158,30 +190,62 @@ describe('sweepOrphanUploads', () => {
                 : { data: [file(name('a'))], error: null };
         });
 
-        expect(await sweepOrphanUploads('battle-maps', NOW)).toEqual({
-            orphans: 1,
-            deleted: 1,
-            failed: 1,
-        });
+        expect(await sweep()).toEqual({ orphans: 1, deleted: 1, failed: 2 });
     });
 
     it('deletes nothing when the reference search fails', async () => {
-        storage({ '': [folder('c1')], c1: [file(name('a'))] });
+        storage({
+            'battle-music': { '': [folder('c1')], c1: [file(name('a'))] },
+        });
         m.referenced.mockRejectedValue(new Error('db down'));
 
-        await expect(sweepOrphanUploads('battle-music', NOW)).rejects.toThrow(
-            'db down'
-        );
+        await expect(sweep()).rejects.toThrow('db down');
         expect(m.remove).not.toHaveBeenCalled();
     });
 
-    it('rejects when Storage refuses to delete', async () => {
-        storage({ '': [folder('c1')], c1: [file(name('a'))] });
-        m.remove.mockResolvedValue({ error: new Error('denied') });
+    it('counts files Storage refuses to delete and goes on with the other buckets', async () => {
+        storage({
+            'battle-music': { '': [folder('c1')], c1: [file(name('a'))] },
+            'world-maps': { '': [folder('c1')], c1: [file(name('b'))] },
+        });
+        m.remove.mockImplementation(async (bucket: string) => ({
+            error: bucket === 'battle-music' ? new Error('denied') : null,
+        }));
 
-        await expect(sweepOrphanUploads('battle-music', NOW)).rejects.toThrow(
-            'denied'
-        );
+        expect(await sweep()).toEqual({ orphans: 2, deleted: 1, failed: 1 });
+    });
+
+    it('removes nothing when the run gave up on it during the search', async () => {
+        const abort = new AbortController();
+
+        storage({
+            'battle-music': { '': [folder('c1')], c1: [file(name('a'))] },
+        });
+        m.referenced.mockImplementation(async () => {
+            abort.abort();
+
+            return new Set();
+        });
+
+        await expect(sweep(abort.signal)).rejects.toThrow();
+        expect(m.remove).not.toHaveBeenCalled();
+    });
+
+    it('stops between chunks when the run gives up on it', async () => {
+        const abort = new AbortController();
+
+        storage({
+            'battle-music': { '': [folder('c1')], c1: [file(name('a'))] },
+            'world-maps': { '': [folder('c1')], c1: [file(name('b'))] },
+        });
+        m.remove.mockImplementation(async () => {
+            abort.abort();
+
+            return { error: null };
+        });
+
+        await expect(sweep(abort.signal)).rejects.toThrow();
+        expect(m.remove).toHaveBeenCalledOnce();
     });
 
     it('treats a bucket that was never created as empty', async () => {
@@ -190,10 +254,6 @@ describe('sweepOrphanUploads', () => {
             error: new Error('Bucket not found'),
         });
 
-        expect(await sweepOrphanUploads('battle-music', NOW)).toEqual({
-            orphans: 0,
-            deleted: 0,
-            failed: 0,
-        });
+        expect(await sweep()).toEqual({ orphans: 0, deleted: 0, failed: 0 });
     });
 });

@@ -1,6 +1,7 @@
 import 'server-only';
 import { flushMetrics, incr } from '@/lib/ops/metrics';
 import { logger } from '@/lib/utils/common/logger';
+import { withTimeout } from '@/lib/utils/common/with-timeout';
 
 /** Counts of what a step did; `failed` counts the items it had to leave out. */
 export type CronCounts = Record<string, number>;
@@ -8,7 +9,8 @@ export type CronCounts = Record<string, number>;
 export interface CronStep {
     /** Kebab-case: it is also the metric label. */
     name: string;
-    run: () => Promise<CronCounts | void>;
+    /** The signal aborts when the run gives up on the step: a step that deletes by an earlier search checks it right before each deletion. */
+    run: (signal: AbortSignal) => Promise<CronCounts | void>;
 }
 
 export interface CronStepReport {
@@ -21,9 +23,16 @@ export interface CronReport {
     steps: Record<string, CronStepReport>;
 }
 
-async function runStep({ name, run }: CronStep): Promise<CronStepReport> {
+const FLUSH_TIMEOUT_MS = 5_000;
+
+async function runStep(
+    { name, run }: CronStep,
+    timeoutMs: number
+): Promise<CronStepReport> {
+    const abort = new AbortController();
+
     try {
-        const result = await run();
+        const result = await withTimeout(run(abort.signal), timeoutMs);
 
         if (!result) return { status: 'ok' };
 
@@ -32,16 +41,25 @@ async function runStep({ name, run }: CronStep): Promise<CronStepReport> {
 
         return { status: result.failed ? 'failed' : 'ok', result };
     } catch (error) {
+        abort.abort();
         logger.error(`[cron] ${name} failed`, {}, error);
 
         return { status: 'failed' };
     }
 }
 
-/** Runs the steps one by one; a failed step never stops the next. Past the budget the rest is skipped: a killed function would report nothing. */
+interface CronLimits {
+    /** No step starts later than this. */
+    budgetMs: number;
+    /** A step running longer is reported as failed and told to stop. */
+    stepTimeoutMs: number;
+    clock?: () => number;
+}
+
+/** Runs the steps one by one; a failed step never stops the next. The function must outlive `budgetMs + stepTimeoutMs`: a killed one would report nothing. */
 export async function runCronSteps(
     steps: CronStep[],
-    { budgetMs = Infinity, clock = Date.now } = {}
+    { budgetMs, stepTimeoutMs, clock = Date.now }: CronLimits
 ): Promise<CronReport> {
     const startedAt = clock();
 
@@ -51,7 +69,7 @@ export async function runCronSteps(
         const outcome: CronStepReport =
             clock() - startedAt >= budgetMs
                 ? { status: 'skipped' }
-                : await runStep(step);
+                : await runStep(step, stepTimeoutMs);
 
         report.steps[step.name] = outcome;
 
@@ -61,7 +79,9 @@ export async function runCronSteps(
         incr('cron.step_failed', 1, { step: step.name });
     }
 
-    await flushMetrics();
+    await withTimeout(flushMetrics(), FLUSH_TIMEOUT_MS).catch((error) =>
+        logger.error('[cron] metrics flush failed', {}, error)
+    );
 
     return report;
 }
