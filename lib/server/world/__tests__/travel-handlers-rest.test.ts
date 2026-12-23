@@ -46,6 +46,7 @@ vi.mock('@/lib/server/world/travel-store', () => ({
     commitTravel: m.commitTravel,
     readPositions: m.readPositions,
     readTravelLog: m.readTravelLog,
+    runJourney: (_id: string, run: () => unknown) => run(),
     toDmHeroes: vi.fn(() => []),
     writeRestLog: m.writeRestLog,
 }));

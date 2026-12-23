@@ -1,7 +1,12 @@
+import type { Prisma } from '@prisma/client';
+
+import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterStatus, CharacterType } from '@/lib/constants/characters';
 import { prisma } from '@/lib/db';
+import { ContentError } from '@/lib/server/content/errors';
+import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
+import { lockActiveSession, lockJourney } from '@/lib/server/world/lock';
 import { listWorldMaps } from '@/lib/server/world/map-store';
-import { activeSessionId } from '@/lib/server/world/session-store';
 import {
     dedupePoint,
     type HeroPos,
@@ -15,6 +20,8 @@ import {
     type WorldHero,
     type WorldTravelEntry,
 } from '@/types/world';
+
+type Tx = Prisma.TransactionClient;
 
 type HeroRow = { id: string; name: string; avatar: string | null };
 
@@ -95,21 +102,7 @@ export type DestMap = {
     height: number;
 };
 
-// the session may be deleted between the read and the insert (FK violation)
-async function withSessionRetry(
-    sessionId: Promise<string | null>,
-    write: (sessionId: string | null) => PromiseLike<unknown>
-): Promise<void> {
-    try {
-        await write(await sessionId);
-    } catch (e) {
-        if ((e as { code?: string }).code !== 'P2003') throw e;
-
-        await write(null);
-    }
-}
-
-export async function commitTravel(args: {
+type JourneyArgs = {
     campaignId: string;
     userId: string;
     dest: DestMap;
@@ -118,14 +111,23 @@ export async function commitTravel(args: {
     rest: TravelRest;
     toMarkerId: string | null;
     kind: TravelKind;
-}): Promise<void> {
+};
+
+async function writeTravel(tx: Tx, args: JourneyArgs): Promise<void> {
     const { campaignId, dest, plan } = args;
 
-    const existing = await prisma.worldReveal.findMany({
-        where: {
-            mapId: dest.id,
-            characterId: { in: plan.moves.map((m) => m.characterId) },
-        },
+    const characterIds = plan.moves.map((m) => m.characterId);
+
+    const held = await lockJourney(tx, {
+        characterIds,
+        mapId: dest.id,
+        markerId: args.toMarkerId,
+    });
+
+    if (!held.map) throw new ContentError(API_ERRORS.WORLD_MAP_NOT_FOUND, 404);
+
+    const existing = await tx.worldReveal.findMany({
+        where: { mapId: dest.id, characterId: { in: characterIds } },
         select: { characterId: true, shape: true },
     });
 
@@ -150,48 +152,52 @@ export async function commitTravel(args: {
 
     const from = first ? args.positions.get(first.characterId) : null;
 
-    const write = (sessionId: string | null) =>
-        prisma.$transaction([
-            ...plan.moves.map((m) =>
-                prisma.worldPosition.upsert({
-                    where: { characterId: m.characterId },
-                    create: {
-                        characterId: m.characterId,
-                        campaignId,
-                        mapId: dest.id,
-                        x: m.to.x,
-                        y: m.to.y,
-                    },
-                    update: { mapId: dest.id, x: m.to.x, y: m.to.y },
-                })
-            ),
-            prisma.worldReveal.createMany({
-                data: reveals.map((r) => ({
-                    mapId: dest.id,
-                    characterId: r.characterId,
-                    shape: r.shape,
-                })),
-            }),
-            prisma.worldTravelLog.create({
-                data: {
-                    campaignId,
-                    mapId: dest.id,
-                    characterIds: plan.moves.map((m) => m.characterId),
-                    from: from
-                        ? { mapId: from.mapId, x: from.x, y: from.y }
-                        : undefined,
-                    to: { mapId: dest.id, x: first.to.x, y: first.to.y },
-                    toMarkerId: args.toMarkerId,
-                    rest: args.rest,
-                    kind: args.kind,
-                    byUserId: args.userId,
-                    sessionId,
-                },
-            }),
-        ]);
+    for (const { characterId, to } of plan.moves)
+        await tx.worldPosition.upsert({
+            where: { characterId },
+            create: { characterId, campaignId, mapId: dest.id, ...to },
+            update: { mapId: dest.id, ...to },
+        });
 
-    await withSessionRetry(activeSessionId(campaignId), write);
+    await tx.worldReveal.createMany({
+        data: reveals.map((r) => ({
+            mapId: dest.id,
+            characterId: r.characterId,
+            shape: r.shape,
+        })),
+    });
+
+    await tx.worldTravelLog.create({
+        data: {
+            campaignId,
+            mapId: dest.id,
+            characterIds,
+            from: from
+                ? { mapId: from.mapId, x: from.x, y: from.y }
+                : undefined,
+            to: { mapId: dest.id, x: first.to.x, y: first.to.y },
+            toMarkerId: held.marker ? args.toMarkerId : null,
+            rest: args.rest,
+            kind: args.kind,
+            byUserId: args.userId,
+            sessionId: await lockActiveSession(tx, campaignId),
+        },
+    });
 }
+
+const JOURNEY_LOCK = { lock: 'no-key-update' } as const;
+
+/** The transaction of a journey: everything `run` does through `prisma` commits or rolls back together. */
+export const runJourney = <T>(
+    campaignId: string,
+    run: (tx: Tx) => Promise<T>
+): Promise<T> => withCampaignRuntimeWrite(campaignId, run, JOURNEY_LOCK);
+
+/** `tx` is for a caller that holds its own transaction outside `runJourney`. */
+export const commitTravel = (args: JourneyArgs, tx?: Tx): Promise<void> =>
+    tx
+        ? writeTravel(tx, args)
+        : runJourney(args.campaignId, (own) => writeTravel(own, args));
 
 export async function writeRestLog(args: {
     campaignId: string;
@@ -201,12 +207,12 @@ export async function writeRestLog(args: {
     characterIds: string[];
     at: { x: number; y: number };
 }): Promise<void> {
-    const { mapId, at } = args;
+    const { campaignId, mapId, at } = args;
 
-    await withSessionRetry(activeSessionId(args.campaignId), (sessionId) =>
-        prisma.worldTravelLog.create({
+    await runJourney(campaignId, async (tx) => {
+        await tx.worldTravelLog.create({
             data: {
-                campaignId: args.campaignId,
+                campaignId,
                 mapId,
                 characterIds: args.characterIds,
                 from: { mapId, ...at },
@@ -215,10 +221,10 @@ export async function writeRestLog(args: {
                 rest: args.kind,
                 kind: 'rest',
                 byUserId: args.userId,
-                sessionId,
+                sessionId: await lockActiveSession(tx, campaignId),
             },
-        })
-    );
+        });
+    });
 }
 
 export async function readTravelLog(

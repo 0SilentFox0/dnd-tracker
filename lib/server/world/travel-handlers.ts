@@ -11,6 +11,7 @@ import {
     travelSchema,
 } from '@/lib/schemas/world';
 import { tickGameClock } from '@/lib/server/campaigns/game-clock';
+import { ContentError } from '@/lib/server/content/errors';
 import { ownedMap, ownedMarker } from '@/lib/server/world/map-handlers';
 import { applyWorldRest } from '@/lib/server/world/rest';
 import {
@@ -18,18 +19,22 @@ import {
     commitTravel,
     readPositions,
     readTravelLog,
+    runJourney,
     toDmHeroes,
     writeRestLog,
 } from '@/lib/server/world/travel-store';
 import { travelToPoint } from '@/lib/server/world/travel-to-point';
 import { publishWorldChanged } from '@/lib/server/world/world-events';
-import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
+import {
+    type CampaignAccessResult,
+    requireCampaignAccess,
+} from '@/lib/utils/api/api-auth';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { withDM } from '@/lib/utils/api/as-dm';
 import { handleApiError } from '@/lib/utils/api/error-handler';
 import { parseBody } from '@/lib/utils/api/parse-body';
 import { planEnter, planExit, type TravelPlan } from '@/lib/utils/world/travel';
-import type { WorldHero } from '@/types/world';
+import type { TravelRest, WorldHero } from '@/types/world';
 
 type Heroes = { id: string; name: string; avatar: string | null }[];
 
@@ -42,6 +47,25 @@ async function validHeroes(
     return heroes.length === ids.length
         ? heroes
         : errorResponse(API_ERRORS.WORLD_HERO_INVALID, 400);
+}
+
+/** Read inside the journey: a parallel one may have moved the heroes since the request was checked. */
+async function positionsOn(mapId: string, characterIds: string[]) {
+    const positions = await readPositions(characterIds);
+
+    if (characterIds.some((id) => positions.get(id)?.mapId !== mapId))
+        throw new ContentError(API_ERRORS.WORLD_HERO_INVALID, 400);
+
+    return positions;
+}
+
+async function payForJourney(
+    access: CampaignAccessResult,
+    cost: { rest: TravelRest; minutes?: number; characterIds: string[] }
+) {
+    await applyWorldRest(access, cost.rest, cost.characterIds);
+
+    if (cost.minutes) await tickGameClock(access.campaign.id, cost.minutes);
 }
 
 function respond(
@@ -72,19 +96,17 @@ export function travelHandler(req: Request, campaignId: string) {
 
         if (heroes instanceof NextResponse) return heroes;
 
-        await applyWorldRest(access, body.rest, body.characterIds);
+        const plan = await runJourney(campaignId, async () => {
+            await payForJourney(access, body);
 
-        if (body.minutes) await tickGameClock(campaignId, body.minutes);
-
-        const positions = await readPositions(body.characterIds);
-
-        const plan = await travelToPoint({
-            campaignId,
-            userId: access.userId,
-            map,
-            body,
-            characterIds: body.characterIds,
-            positions,
+            return travelToPoint({
+                campaignId,
+                userId: access.userId,
+                map,
+                body,
+                characterIds: body.characterIds,
+                positions: await readPositions(body.characterIds),
+            });
         });
 
         publishWorldChanged(campaignId, map.id);
@@ -107,36 +129,31 @@ export function restHandler(req: Request, campaignId: string) {
 
         if (heroes instanceof NextResponse) return heroes;
 
-        const positions = await readPositions(body.characterIds);
+        const applied = await runJourney(campaignId, async () => {
+            const positions = await positionsOn(map.id, body.characterIds);
 
-        const first = positions.get(body.characterIds[0]);
+            const rest = await applyWorldRest(
+                access,
+                body.kind,
+                body.characterIds
+            );
 
-        if (
-            body.characterIds.some(
-                (id) => positions.get(id)?.mapId !== map.id
-            ) ||
-            !first
-        )
-            return errorResponse(API_ERRORS.WORLD_HERO_INVALID, 400);
+            const first = positions.get(body.characterIds[0]);
 
-        const { applied } = await applyWorldRest(
-            access,
-            body.kind,
-            body.characterIds
-        );
+            if (rest.applied && first)
+                await writeRestLog({
+                    campaignId,
+                    userId: access.userId,
+                    mapId: map.id,
+                    kind: body.kind,
+                    characterIds: body.characterIds,
+                    at: { x: first.x, y: first.y },
+                });
 
-        if (applied) {
-            await writeRestLog({
-                campaignId,
-                userId: access.userId,
-                mapId: map.id,
-                kind: body.kind,
-                characterIds: body.characterIds,
-                at: { x: first.x, y: first.y },
-            });
+            return rest.applied;
+        });
 
-            publishWorldChanged(campaignId, map.id);
-        }
+        if (applied) publishWorldChanged(campaignId, map.id);
 
         return NextResponse.json({ ok: true, applied });
     });
@@ -164,27 +181,25 @@ export function enterHandler(req: Request, campaignId: string) {
 
         if (heroes instanceof NextResponse) return heroes;
 
-        await applyWorldRest(access, body.rest, body.characterIds);
-
-        if (body.minutes) await tickGameClock(campaignId, body.minutes);
-
-        const positions = await readPositions(body.characterIds);
-
         const plan = planEnter({
             marker,
             childMap: child,
             characterIds: body.characterIds,
         });
 
-        await commitTravel({
-            campaignId,
-            userId: access.userId,
-            dest: child,
-            plan,
-            positions,
-            rest: body.rest,
-            toMarkerId: null,
-            kind: 'enter',
+        await runJourney(campaignId, async () => {
+            await payForJourney(access, body);
+
+            await commitTravel({
+                campaignId,
+                userId: access.userId,
+                dest: child,
+                plan,
+                positions: await readPositions(body.characterIds),
+                rest: body.rest,
+                toMarkerId: null,
+                kind: 'enter',
+            });
         });
 
         publishWorldChanged(campaignId, child.id);
@@ -217,11 +232,6 @@ export function exitHandler(req: Request, campaignId: string) {
 
         if (heroes instanceof NextResponse) return heroes;
 
-        const positions = await readPositions(body.characterIds);
-
-        if (body.characterIds.some((id) => positions.get(id)?.mapId !== map.id))
-            return errorResponse(API_ERRORS.WORLD_HERO_INVALID, 400);
-
         const dest = await prisma.worldMap.findUnique({
             where: { id: parentMarker.mapId },
         });
@@ -233,19 +243,21 @@ export function exitHandler(req: Request, campaignId: string) {
             characterIds: body.characterIds,
         });
 
-        await applyWorldRest(access, body.rest, body.characterIds);
+        await runJourney(campaignId, async () => {
+            const positions = await positionsOn(map.id, body.characterIds);
 
-        if (body.minutes) await tickGameClock(campaignId, body.minutes);
+            await payForJourney(access, body);
 
-        await commitTravel({
-            campaignId,
-            userId: access.userId,
-            dest,
-            plan,
-            positions,
-            rest: body.rest,
-            toMarkerId: parentMarker.id,
-            kind: 'exit',
+            await commitTravel({
+                campaignId,
+                userId: access.userId,
+                dest,
+                plan,
+                positions,
+                rest: body.rest,
+                toMarkerId: parentMarker.id,
+                kind: 'exit',
+            });
         });
 
         publishWorldChanged(campaignId, dest.id);
