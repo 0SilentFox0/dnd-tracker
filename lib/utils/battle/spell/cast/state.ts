@@ -10,6 +10,7 @@ import { nestedEffects } from '@/lib/utils/abilities/schema/nested-effects';
 import type { ActionFlow } from '@/lib/utils/battle/common/action-flow';
 import { newBattleAction } from '@/lib/utils/battle/common/new-action';
 import { logFields } from '@/lib/utils/battle/log/lines';
+import type { OpenSpellHit } from '@/lib/utils/battle/spell/cast/spell-hit';
 import type { SpellPower } from '@/lib/utils/battle/spell/power';
 import type { TransformRequest } from '@/lib/utils/battle/transform/types';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
@@ -102,6 +103,8 @@ export interface SpellCastState {
     transforms: TransformRequest[];
     dealt: number;
     dealtTo?: Record<string, number>;
+    /** By victim; only while the parts of one hit are being applied */
+    openHits?: Map<string, OpenSpellHit>;
 }
 
 function amountOf(e: Effect): Amount | undefined {
@@ -130,6 +133,12 @@ export const usesRoll = (e: Effect) => {
 
 export const isDamageEffect = (e: Effect) =>
     e.kind === 'dealDamage' || e.kind === 'dot';
+
+/** Can add a part to the hit; a plain `randomOf` settles its own damage in the ability engine */
+export const canDealDamage = (e: Effect): boolean =>
+    e.kind === 'dealDamage' ||
+    ((e.kind === 'when' || (e.kind === 'randomOf' && !!e.perTarget)) &&
+        !!nestedEffects(e)?.some(canDealDamage));
 
 export const NO_TARGET_KINDS = new Set<Effect['kind']>(['note', 'summon']);
 

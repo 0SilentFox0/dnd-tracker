@@ -14,7 +14,9 @@ import {
 import { baseFor, casterIdOf, dealSpellDamage } from '@/lib/utils/battle/spell/cast/deal-damage';
 import { freezeCasterFormulas } from '@/lib/utils/battle/spell/cast/freeze-caster-formulas';
 import { outcomeFor } from '@/lib/utils/battle/spell/cast/outcome';
+import { settleSpellHits } from '@/lib/utils/battle/spell/cast/spell-hit';
 import {
+    canDealDamage,
     isDamageEffect,
     NO_TARGET_KINDS,
     type Outcome,
@@ -198,6 +200,15 @@ export function applyPoolHeal(
         runEffect(state, effect, effectIndex, open, baseFor(state, effect, open[0]));
 }
 
+interface EffectAt {
+    effectIndex: number;
+    id: string;
+    index: number;
+    forced?: Outcome;
+    /** Damage of the same hit may still follow: its consequences wait */
+    more?: boolean;
+}
+
 export function applyTo(
     state: SpellCastState,
     effect: Effect,
@@ -205,17 +216,43 @@ export function applyTo(
     id: string,
     index: number
 ): void {
-    applyWithOutcome(state, effect, effectIndex, id, index, undefined);
+    applyWithOutcome(state, effect, { effectIndex, id, index });
+}
+
+/** One hit of the spell on one target: all its damage parts are one blow */
+export function applyHit(
+    state: SpellCastState,
+    id: string,
+    index: number,
+    accepts: (effect: Effect) => boolean
+): void {
+    state.spell.definition.effects
+        .flatMap((effect, effectIndex) =>
+            accepts(effect) ? [{ effect, effectIndex }] : []
+        )
+        .forEach(({ effect, effectIndex }, i, all) =>
+            applyWithOutcome(state, effect, {
+                effectIndex,
+                id,
+                index,
+                more: all.slice(i + 1).some((e) => canDealDamage(e.effect)),
+            })
+        );
 }
 
 export function applyWithOutcome(
     state: SpellCastState,
     effect: Effect,
-    effectIndex: number,
-    id: string,
-    index: number,
-    forced: Outcome | undefined
+    at: EffectAt
 ): void {
+    applyOne(state, effect, at);
+
+    if (!at.more) settleSpellHits(state);
+}
+
+function applyOne(state: SpellCastState, effect: Effect, at: EffectAt): void {
+    const { effectIndex, id, index, forced, more } = at;
+
     state.touchedIds.add(id);
 
     if (effect.kind === 'when') {
@@ -242,8 +279,13 @@ export function applyWithOutcome(
                   }
                 : undefined;
 
-        for (const b of branch)
-            applyWithOutcome(state, b, effectIndex, id, index, ungated);
+        branch.forEach((b, i) =>
+            applyWithOutcome(state, b, {
+                ...at,
+                forced: ungated,
+                more: more || branch.slice(i + 1).some(canDealDamage),
+            })
+        );
 
         return;
     }
@@ -255,7 +297,7 @@ export function applyWithOutcome(
             state.flow.ctx.rng
         );
 
-        return applyWithOutcome(state, option, effectIndex, id, index, forced);
+        return applyWithOutcome(state, option, at);
     }
 
     if (NO_TARGET_KINDS.has(effect.kind))

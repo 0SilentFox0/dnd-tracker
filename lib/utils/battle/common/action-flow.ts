@@ -18,6 +18,7 @@ import {
     hpPool,
 } from '@/lib/utils/battle/common/emit-events';
 import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
+import { markGuardedDamage } from '@/lib/utils/battle/damage/regen-guard';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { AbilityEvent } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
@@ -65,16 +66,25 @@ export function fireNested(flow: ActionFlow, event: AbilityEvent | null): void {
     flow.summons.push(...r.summons);
 }
 
+/** Several damage types = one mixed hit: `amount` is its total */
 export function applyFlowDamage(
     flow: ActionFlow,
     before: BattleParticipant,
     amount: number,
     crit?: boolean,
     location?: string,
-    damageType?: string,
+    damageTypes?: string | readonly string[],
     actorId: string | null = null
 ): void {
     if (amount <= 0) return;
+
+    const types =
+        typeof damageTypes === 'string' ? [damageTypes] : (damageTypes ?? []);
+
+    const [damageType, ...others] = types;
+
+    for (const type of others)
+        put(flow, markGuardedDamage(getP(flow, before.basicInfo.id), type));
 
     const after = getP(flow, before.basicInfo.id);
 
@@ -105,6 +115,7 @@ export function applyFlowDamage(
             targetId: before.basicInfo.id,
             amount: dealt,
             damageType,
+            ...(others.length > 0 && { damageTypes: types }),
         })
     );
 

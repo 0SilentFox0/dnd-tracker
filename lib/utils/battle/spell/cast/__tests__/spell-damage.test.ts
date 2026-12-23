@@ -264,15 +264,16 @@ describe('spell damage at 0 HP', () => {
     });
 
     describe('a hero who is already dying', () => {
-        const area = saveSpell({
-            targeting: {
-                kind: 'template',
-                shape: 'circle',
-                size: 10,
-                side: 'all',
-                maxTargets: 20,
-            },
+        const circle = (range?: number): Definition['targeting'] => ({
+            kind: 'template',
+            shape: 'circle',
+            size: 10,
+            side: 'all',
+            maxTargets: 20,
+            range,
         });
+
+        const area = saveSpell({ targeting: circle() });
 
         const downed = (hits: number) => {
             let p = cast(saveSpell(), [foe('e', { currentHp: 1 })], FAIL).find(
@@ -297,9 +298,7 @@ describe('spell damage at 0 HP', () => {
             ['a touch spell crits a hero who is down', 5, 19, true],
         ])('%s', (_name, range, roll, crit) => {
             const r = cast(
-                attackSpell({
-                    targeting: { ...area.definition.targeting, range },
-                }),
+                attackSpell({ targeting: circle(range) }),
                 [downed(0)],
                 roll
             );

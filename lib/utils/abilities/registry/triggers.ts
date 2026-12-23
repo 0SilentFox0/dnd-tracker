@@ -178,7 +178,9 @@ export const TRIGGER_REGISTRY: { [E in TriggerEvent]: TriggerDefinition<E> } = {
             e.type === 'damageTaken' &&
             e.amount >= (t.minAmount ?? 1) &&
             (!t.damageKinds ||
-                (!!e.damageType && t.damageKinds.includes(e.damageType))) &&
+                (e.damageTypes ?? [e.damageType]).some(
+                    (type) => !!type && t.damageKinds?.includes(type)
+                )) &&
             (t.role === 'target' ? e.targetId : e.actorId) === id(o),
         describe: (t) => [
             ...(t.damageKinds

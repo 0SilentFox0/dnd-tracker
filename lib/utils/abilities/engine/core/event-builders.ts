@@ -10,6 +10,7 @@ export function damageTakenEvent(a: {
     targetId: string;
     amount: number;
     damageType?: string;
+    damageTypes?: readonly string[];
 }): AbilityEvent | null {
     if (a.amount <= 0) return null;
 
@@ -19,6 +20,7 @@ export function damageTakenEvent(a: {
         targetId: a.targetId,
         amount: a.amount,
         ...(a.damageType && { damageType: a.damageType }),
+        ...(a.damageTypes && { damageTypes: a.damageTypes }),
     };
 }
 

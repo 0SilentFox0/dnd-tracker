@@ -8,6 +8,7 @@ import type { SustainTag } from '@/lib/utils/battle/spell/cast/begin-sustain';
 import { applyBursts } from '@/lib/utils/battle/spell/cast/burst';
 import { applyDepartCondition } from '@/lib/utils/battle/spell/cast/depart-condition';
 import {
+    applyHit,
     applyPoolHeal,
     applyTo,
     fireSpellHit,
@@ -89,17 +90,17 @@ function applyMainEffects({ state, params, source }: ResolveEffectsInput): void 
         for (const id of targetIds)
             state.outcomes.set(id, resolveOutcome(state, id, true));
 
-        for (const [index, id] of targetIds.entries()) {
-            def.effects.forEach((effect, effectIndex) => {
-                if (
+        for (const [index, id] of targetIds.entries())
+            applyHit(
+                state,
+                id,
+                index,
+                (effect) =>
                     isPerTarget(effect) &&
                     !readsEventDamage(effect) &&
                     !isPoolHeal(effect) &&
                     !isGrantLinkedDot(effect, source.definition.effects)
-                )
-                    applyTo(state, effect, effectIndex, id, index);
-            });
-        }
+            );
 
         def.effects.forEach((effect, effectIndex) => {
             if (isPoolHeal(effect) && isPerTarget(effect))

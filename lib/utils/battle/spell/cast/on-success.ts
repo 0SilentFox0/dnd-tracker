@@ -18,7 +18,12 @@ export function applyOnSuccessEffects(
         if (!state.outcomes.get(id)?.save?.success) continue;
 
         resolution.onSuccessEffects.forEach((effect, i) =>
-            applyWithOutcome(state, effect, offset + i, id, index, UNGATED)
+            applyWithOutcome(state, effect, {
+                effectIndex: offset + i,
+                id,
+                index,
+                forced: UNGATED,
+            })
         );
     }
 }

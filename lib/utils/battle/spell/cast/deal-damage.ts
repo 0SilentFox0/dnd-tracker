@@ -1,35 +1,21 @@
 import { textRef } from '@/lib/i18n/text-ref';
 import { resolveAmount } from '@/lib/utils/abilities/engine/core/amount';
-import { findFlags } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { healFlagsOf } from '@/lib/utils/abilities/engine/core/heal-flags';
 import { fallDamageNegated } from '@/lib/utils/abilities/engine/effects/fall-damage';
-import {
-    applyRawDamage,
-    applyRawHeal,
-} from '@/lib/utils/abilities/engine/effects/hp';
 import type { Effect } from '@/lib/utils/abilities/schema';
-import {
-    applyFlowDamage,
-    fireNested,
-    getP,
-    put,
-} from '@/lib/utils/battle/common/action-flow';
-import { healedEvent } from '@/lib/utils/battle/common/emit-events';
+import { getP, put } from '@/lib/utils/battle/common/action-flow';
 import { applyBalanceDamageMultiplier } from '@/lib/utils/battle/damage/balance-multiplier';
 import { isLethal, lethalAmount } from '@/lib/utils/battle/damage/lethal';
 import { bothOnMap, cellsOf, footprintDistance } from '@/lib/utils/battle/grid';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import { dealsNoDamage } from '@/lib/utils/battle/participant/state';
+import { applyResistance, immunityNote } from '@/lib/utils/battle/resistance';
+import { soakSpellHit } from '@/lib/utils/battle/spell/cast/soak';
 import {
-    applyResistance,
-    immunityNote,
-    markPerTurnSpent,
-} from '@/lib/utils/battle/resistance';
-import {
-    applySoakAfterHit,
-    soakSpellHit,
-} from '@/lib/utils/battle/spell/cast/soak';
+    addSpellHitPart,
+    reductionSpentThisHit,
+} from '@/lib/utils/battle/spell/cast/spell-hit';
 import {
     isDamageEffect,
     type SpellCastState,
@@ -42,52 +28,6 @@ import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
 
 export const casterIdOf = (state: SpellCastState) => state.caster.basicInfo.id;
-
-function absorbSpellDamage(
-    state: SpellCastState,
-    id: string,
-    damage: number
-): void {
-    const { flow, spell } = state;
-
-    if (damage <= 0 || !spell.groupId) return;
-
-    for (const f of findFlags(
-        flow.ps,
-        id,
-        'spellAbsorb',
-        state.actionModifiers[id]
-    ).filter((x) => x.school === spell.groupId)) {
-        const target = getP(flow, id);
-
-        if (target.combatStats.currentHp <= 0) continue;
-
-        const { participant, healed } = applyRawHeal(
-            target,
-            Math.floor((damage * f.percent) / 100),
-            ruleSystemOf(flow.ctx.rules).combat.onRevived
-        );
-
-        if (healed <= 0) continue;
-
-        put(flow, participant);
-        flow.messages.push(
-            textRef('battleActions.spell.absorb', {
-                target: target.basicInfo.name,
-                healed,
-                spell: spell.name,
-            })
-        );
-        fireNested(
-            flow,
-            healedEvent({
-                actorId: target.basicInfo.id,
-                targetId: id,
-                amount: healed,
-            })
-        );
-    }
-}
 
 function scheduleHit(
     state: SpellCastState,
@@ -199,52 +139,7 @@ function plannedDamage(
     return { lethal, planned };
 }
 
-function commitSpellDamage(
-    state: SpellCastState,
-    effect: Extract<Effect, { kind: 'dealDamage' }>,
-    target: BattleParticipant,
-    resisted: Pick<
-        ReturnType<typeof applyResistance>,
-        'finalDamage' | 'steps' | 'immunityApplied' | 'perTurnSpent'
-    >,
-    soak: ReturnType<typeof soakSpellHit>,
-    crit: boolean
-): void {
-    const { flow } = state;
-
-    const id = target.basicInfo.id;
-
-    put(flow, applyRawDamage(target, resisted.finalDamage));
-    state.dealt += resisted.finalDamage;
-    state.dealtTo = {
-        ...state.dealtTo,
-        [id]: (state.dealtTo?.[id] ?? 0) + resisted.finalDamage,
-    };
-    applyFlowDamage(
-        flow,
-        target,
-        resisted.finalDamage,
-        crit,
-        undefined,
-        effect.damageType ?? 'magic',
-        casterIdOf(state)
-    );
-
-    if (resisted.perTurnSpent)
-        put(flow, markPerTurnSpent(getP(flow, id)));
-
-    applySoakAfterHit(state, id, soak);
-    absorbSpellDamage(state, id, resisted.finalDamage);
-    state.damageSteps[id] = [
-        ...(state.damageSteps[id] ?? []),
-        ...(soak?.steps ?? []),
-        ...resisted.steps,
-    ];
-
-    if (resisted.finalDamage === 0 && resisted.immunityApplied)
-        flow.messages.push(immunityNote(target.basicInfo.name, resisted.steps));
-}
-
+/** Adds one part to the open hit; `settleSpellHits` runs its consequences */
 export function dealSpellDamage(
     state: SpellCastState,
     effect: Extract<Effect, { kind: 'dealDamage' }>,
@@ -294,6 +189,10 @@ export function dealSpellDamage(
 
     const victim = soak?.redirectTo ? getP(flow, soak.redirectTo) : target;
 
+    const victimId = victim.basicInfo.id;
+
+    const damageType = effect.damageType ?? 'magic';
+
     const resisted = lethal
         ? {
               finalDamage: planned,
@@ -304,7 +203,7 @@ export function dealSpellDamage(
         : applyResistance(
               victim,
               soak?.amount ?? planned,
-              effect.damageType ?? 'magic',
+              damageType,
               {
                   participants: flow.ps,
                   fromSpell: true,
@@ -313,10 +212,38 @@ export function dealSpellDamage(
                   rules: flow.ctx.rules,
                   rng: state.rng,
                   attacker: getP(flow, casterIdOf(state)),
+                  perTurnSpent: reductionSpentThisHit(state, victimId),
               }
           );
 
-    commitSpellDamage(state, effect, victim, resisted, soak, crit);
+    const { finalDamage, steps, immunityApplied, perTurnSpent } = resisted;
+
+    addSpellHitPart(
+        state,
+        victim,
+        {
+            damage: finalDamage,
+            damageType,
+            perTurnSpent,
+            soak,
+            ...(finalDamage === 0 &&
+                immunityApplied && {
+                    note: immunityNote(victim.basicInfo.name, steps),
+                }),
+        },
+        crit
+    );
+
+    state.dealt += finalDamage;
+    state.dealtTo = {
+        ...state.dealtTo,
+        [victimId]: (state.dealtTo?.[victimId] ?? 0) + finalDamage,
+    };
+    state.damageSteps[victimId] = [
+        ...(state.damageSteps[victimId] ?? []),
+        ...(soak?.steps ?? []),
+        ...steps,
+    ];
 }
 
 const DICE_COUNT = /^(\d+)d(\d+)$/;

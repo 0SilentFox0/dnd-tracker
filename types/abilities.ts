@@ -101,6 +101,8 @@ export type AbilityEvent =
           targetId: string;
           amount: number;
           damageType?: string;
+          /** Every type of a mixed hit; `damageType` is the first of them */
+          damageTypes?: readonly string[];
       }
     | {
           type: 'healed';
