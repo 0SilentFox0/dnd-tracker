@@ -42,6 +42,11 @@ const isEmpty = (v: unknown) =>
         !Array.isArray(v) &&
         Object.keys(v).length === 0);
 
+/** Column defaults the packs leave out. */
+const OMITTED_DEFAULTS: Partial<Record<ImportKind, Record<string, unknown>>> = {
+    spells: { executionMode: 'native' },
+};
+
 const compareText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
@@ -202,10 +207,13 @@ export function bundleToPack(
 
                 const record: Record<string, unknown> = {};
 
+                const omitted = OMITTED_DEFAULTS[kind];
+
                 for (const field of IMPORT_SPECS[kind].fields) {
                     let value = full[field.key];
 
-                    if (isEmpty(value)) continue;
+                    if (isEmpty(value) || value === omitted?.[field.key])
+                        continue;
 
                     const { ref, nestedRef } = field;
 
