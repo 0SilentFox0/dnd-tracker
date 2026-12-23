@@ -7,7 +7,7 @@ import {
     type SetupBalanceStats,
     setupXpBudget,
 } from '@/lib/utils/battle/balance/setup';
-import type { EncounterBudget } from '@/lib/utils/battle/balance/xp-budget';
+import type { EncounterBudget } from '@/lib/utils/rules/systems/types';
 
 export function useXpBalance(
     participants: SetupBalanceParticipant[],

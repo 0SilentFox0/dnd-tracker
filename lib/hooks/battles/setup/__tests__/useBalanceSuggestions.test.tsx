@@ -3,7 +3,7 @@ import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
-import type { EncounterBudget } from '@/lib/utils/battle/balance/xp-budget';
+import type { EncounterBudget } from '@/lib/utils/rules/systems/types';
 import type { BattlePreparationParticipant } from '@/types/battle';
 
 const sent = vi.hoisted(() => vi.fn());

@@ -48,13 +48,6 @@ export function engineAttackMod(
     return type === 'ranged' ? dex : str;
 }
 
-/** Statblock to-hit minus what the engine adds on its own (ability modifier + proficiency). */
-export const residualAttackBonus = (
-    toHit: number,
-    mod: number,
-    proficiency: number
-): number => toHit - mod - proficiency;
-
 export function withFlat(dice: string, flat: number): string {
     return flat === 0 ? dice : `${dice}${flat > 0 ? '+' : ''}${flat}`;
 }

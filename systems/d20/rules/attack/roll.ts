@@ -9,10 +9,6 @@ import {
     type RollMode,
     rollModeReasonsOf,
 } from '@/lib/utils/battle/attack/bonus-math';
-import {
-    critCatalogOf,
-    randomCritEffect,
-} from '@/lib/utils/battle/attack/crit-rules';
 import { critThresholdOf } from '@/lib/utils/battle/attack/crit-threshold';
 import type { CritPicker } from '@/lib/utils/battle/crit-choice/types';
 import {
@@ -24,6 +20,8 @@ import {
 } from '@/lib/utils/battle/kit';
 import type { AttackRollResult } from '@/lib/utils/battle/types/attack';
 import { rollDie } from '@/lib/utils/common/dice';
+import { pick, rngOf } from '@/lib/utils/common/rng';
+import { d20CritCatalog } from '@/systems/d20/rules/crit/catalog';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { CriticalEffect, CritKind } from '@/types/battle-crits';
 import type { BattleMapConfig } from '@/types/battle-grid';
@@ -141,9 +139,10 @@ export function calculateAttackRoll(
                 targetId: opts.targetId ?? '',
             });
 
-        const options = critCatalogOf(opts.rules)?.effects('attack', kind);
-
-        return options && randomCritEffect(options, opts.rng ?? Math.random);
+        return pick(
+            rngOf(opts),
+            d20CritCatalog(opts.rules).effects('attack', kind)
+        );
     };
 
     const criticalEffect =

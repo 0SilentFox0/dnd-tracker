@@ -1,16 +1,6 @@
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-
-/** What the system calls an easy or a hard fight, by the XP of the monsters */
-export interface EncounterBudget {
-    /** Keys of `battleTerms.encounterDifficulty`, the easiest first */
-    difficulties: readonly string[];
-    defaultDifficulty: string;
-    /** XP of the whole party per difficulty, in the order of `difficulties` */
-    thresholds(heroLevels: readonly number[]): readonly number[];
-    /** Factor on the monsters' XP for fighting several at once */
-    multiplier(monsters: number, partySize: number): number;
-}
+import type { EncounterBudget } from '@/lib/utils/rules/systems/types';
 
 /** Undefined when the campaign scales enemies instead or its system has no XP budget */
 export const encounterBudgetOf = (

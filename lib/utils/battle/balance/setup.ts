@@ -11,11 +11,11 @@ import type { HitModel } from './hit-model';
 import type { UnitStats } from './stats';
 import {
     computeXpBudget,
-    type EncounterBudget,
     type XpBudgetResult,
 } from './xp-budget';
 
 import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
+import type { EncounterBudget } from '@/lib/utils/rules/systems/types';
 
 export interface SetupBalanceParticipant {
     id: string;

@@ -271,10 +271,7 @@ export interface InspirationRules {
     spend(p: BattleParticipant): BattleParticipant;
 }
 
-export type CritRules = Pick<
-    Ruleset['criticals'],
-    'critOn' | 'fumbleOn' | 'effects'
->;
+export type CritRules = Pick<Ruleset['criticals'], 'critOn' | 'fumbleOn' | 'effects'>;
 
 export interface AttackRiderOffer {
     options: { effect: string; dice: number; label: TextRef }[];

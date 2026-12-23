@@ -8,7 +8,6 @@ import { parseDice } from '@/lib/utils/common/dice';
 import {
     engineAttackMod,
     multiattackCount,
-    residualAttackBonus,
     withFlat,
 } from '@/lib/utils/units/monster-attacks';
 
@@ -123,7 +122,9 @@ export function parseAttack(
 
     const adjust = cr !== null && scores !== null;
 
-    const proficiency = getProficiencyBonus(Math.max(1, Math.ceil(cr ?? 0)));
+    // the engine adds the proficiency of the CR and the ability modifier by itself
+    const ownBonus =
+        Number(hit) - getProficiencyBonus(Math.max(1, Math.ceil(cr ?? 0)));
 
     const finesse =
         adjust &&
@@ -131,8 +132,7 @@ export function parseAttack(
         !tag?.includes('s') &&
         engineAttackMod(scores, 'melee', true) >
             engineAttackMod(scores, 'melee', false) &&
-        Number(hit) - proficiency ===
-            engineAttackMod(scores, 'melee', true);
+        ownBonus === engineAttackMod(scores, 'melee', true);
 
     const kind = melee ? 'melee' : 'ranged';
 
@@ -176,9 +176,7 @@ export function parseAttack(
     const row: Record<string, unknown> = {
         name: plainName(action.name),
         type: kind,
-        attackBonus: adjust
-            ? residualAttackBonus(Number(hit), mod, proficiency)
-            : Number(hit),
+        attackBonus: adjust ? ownBonus - mod : Number(hit),
         damageDice: dice ? withFlat(dice, residual) : String(residual),
         damageType: types[0],
         ...(range && {

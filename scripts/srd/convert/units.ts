@@ -1,5 +1,3 @@
-import '@/lib/utils/rules/systems/registry';
-
 import { coreAbility, noteAbility, uniqueId } from '../lib/abilities';
 import {
     type Fixture,
@@ -9,7 +7,7 @@ import {
     type Open5eData,
     slugTail,
 } from '../lib/open5e';
-import { SRD_RULES } from '../lib/rules-preset';
+import { ratingBonus } from '../lib/rules-preset';
 import { bySlug, clamp, titleCase } from '../lib/text';
 import type { UnitAttackRow, UnitRow } from '../lib/types';
 import {
@@ -30,7 +28,6 @@ import type { Ability, Effect } from '@/lib/utils/abilities/schema';
 import { STATBLOCK_NOTE } from '@/lib/utils/abilities/statblock-note';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
 import { groupBy } from '@/lib/utils/common/collections';
-import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import {
     engineAttackMod,
     multiattackCount,
@@ -40,11 +37,6 @@ import { battleSpeed, coreTrait } from '@/lib/utils/units/monster-core-traits';
 import type { UnitSpellcasting, UnitStatblock } from '@/types/units';
 
 export { multiattackCount };
-
-const ratingProficiency = (c: O5Creature): number =>
-    ruleSystemOf(SRD_RULES).progression.unitRating!.proficiency(
-        Number(c.challenge_rating)
-    );
 
 const SIZE_CELLS: Record<string, UnitRow['gridSize']> = {
     tiny: 1,
@@ -119,10 +111,7 @@ function attackFromRecord(
     const row: UnitAttackRow = {
         name: action.fields.name,
         type,
-        attackBonus:
-            a.to_hit_mod -
-            mod -
-            ratingProficiency(c),
+        attackBonus: a.to_hit_mod - mod - ratingBonus(c.challenge_rating),
         damageDice: dice
             ? withFlat(dice, (a.damage_bonus ?? 0) - mod)
             : String(Math.max(1, a.damage_bonus ?? 1)),
@@ -188,9 +177,7 @@ export function parseTextAttack(
         name,
         type: attackType,
         attackBonus: c
-            ? Number(bonus) -
-              mod -
-              ratingProficiency(c)
+            ? Number(bonus) - mod - ratingBonus(c.challenge_rating)
             : Number(bonus),
         damageDice: count
             ? withFlat(`${count}d${sides}`, c ? statDamage - mod : 0)

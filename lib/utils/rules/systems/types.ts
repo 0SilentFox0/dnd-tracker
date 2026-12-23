@@ -17,7 +17,6 @@ import type {
 import type { Coin } from '@/lib/constants/inventory';
 import type { Translator } from '@/lib/i18n/translator';
 import type { Recipe } from '@/lib/utils/abilities/templates/types';
-import type { EncounterBudget } from '@/lib/utils/battle/balance/xp-budget';
 import type { ExtractedAttack } from '@/lib/utils/battle/types/participant';
 import type { ChoiceGroup } from '@/lib/utils/characters/choices/selections';
 import type { HpBreakdownLine } from '@/lib/utils/characters/hero-hp';
@@ -110,6 +109,17 @@ export interface HpLabel {
     revive: TextRef;
 }
 
+/** What the system calls an easy or a hard fight, by the XP of the monsters */
+export interface EncounterBudget {
+    /** Keys of `battleTerms.encounterDifficulty`, the easiest first */
+    difficulties: readonly string[];
+    defaultDifficulty: string;
+    /** XP of the whole party per difficulty, in the order of `difficulties` */
+    thresholds(heroLevels: readonly number[]): readonly number[];
+    /** Factor on the monsters' XP for fighting several at once */
+    multiplier(monsters: number, partySize: number): number;
+}
+
 export interface RuleSystemDefinition {
     key: string;
     participant?: RuleSystemParticipant;
@@ -130,7 +140,8 @@ export interface RuleSystemDefinition {
         /** What the `cr` of a unit means; absent means the rating changes nothing */
         unitRating?: {
             xp(rating: number): number;
-            proficiency(rating: number): number;
+            /** What a unit of this rating adds to the rolls it is trained in */
+            bonus(rating: number): number;
         };
         /** Fights by monster XP (`encounters.balance: 'xp'`); absent means the setup offers fair scaling only */
         encounterBudget?(rules: Ruleset): EncounterBudget;

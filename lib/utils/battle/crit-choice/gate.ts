@@ -7,9 +7,8 @@ import type {
     RiderPicker,
 } from './types';
 
-import { randomCritEffect } from '@/lib/utils/battle/attack/crit-rules';
 import { rollDie } from '@/lib/utils/common/dice';
-import type { Rng } from '@/lib/utils/common/rng';
+import { pick as pickRandom, type Rng } from '@/lib/utils/common/rng';
 import type { HeldDieRules } from '@/lib/utils/rules/systems/types-combat';
 import type { CritCatalog } from '@/types/battle-crits';
 
@@ -97,7 +96,8 @@ export function createCritGate(opts: {
 
         if (!options) return undefined;
 
-        const random = randomCritEffect(options, opts.rng);
+        // spends one roll even when the choice is known or nothing is left to pick: replays stay aligned
+        const random = pickRandom(opts.rng, options);
 
         const base = `${info.source}:${info.actorId}:${info.targetId}`;
 

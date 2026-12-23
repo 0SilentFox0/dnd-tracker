@@ -9,7 +9,7 @@ export const D20_UNIT_RATING: NonNullable<
     RuleSystemDefinition['progression']['unitRating']
 > = {
     xp: xpForChallenge,
-    proficiency: proficiencyForChallenge,
+    bonus: proficiencyForChallenge,
 };
 
 /** What the unit form writes when the DM picks a rating */

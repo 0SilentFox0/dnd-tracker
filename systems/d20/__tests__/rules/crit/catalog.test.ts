@@ -7,10 +7,7 @@ import {
 } from '@/systems/d20/rules/crit/save-table';
 import type { CriticalEffect } from '@/types/battle-crits';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
-import {
-    critCatalogOf,
-    randomCritEffect,
-} from '@/lib/utils/battle/attack/crit-rules';
+import { critCatalogOf } from '@/lib/utils/battle/attack/crit-rules';
 import { applyCriticalEffect } from '@/lib/utils/battle/attack/critical';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { critEffectsFor, d20CritCatalog } from '@/systems/d20/rules/crit/catalog';
@@ -99,32 +96,6 @@ describe('catalog', () => {
             critCatalogOf(parseRules({ system: { key: 'wfrp' } }))
         ).toBeUndefined();
     });
-
-    it.each([
-        ['attack', 'success'],
-        ['attack', 'fail'],
-        ['save', 'success'],
-        ['save', 'fail'],
-    ] as const)(
-        'randomCritEffect(%s, %s) споживає рівно один rng()',
-        (source, kind) => {
-            let calls = 0;
-
-            const rng = () => {
-                calls++;
-
-                return 0.99;
-            };
-
-            const table = critEffectsFor(source, kind);
-
-            const effect = randomCritEffect(table, rng);
-
-            expect(calls).toBe(1);
-            expect(effect).toBe(table.at(-1));
-            expect(randomCritEffect(table, () => 0)).toBe(table[0]);
-        }
-    );
 
     it('кожен не-спелівський тип змінює учасника в applyCriticalEffect', () => {
         const target = createMockParticipant();

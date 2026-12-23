@@ -15,11 +15,11 @@ import {
     unitMember,
 } from '@/lib/utils/battle/balance';
 import {
-    type EncounterBudget,
     encounterBudgetOf,
     pickXpRoster,
     resolveDifficulty,
 } from '@/lib/utils/battle/balance/xp-budget';
+import type { EncounterBudget } from '@/lib/utils/rules/systems/types';
 import { type Ruleset } from '@/lib/utils/rules';
 import type { AllyStats, SuggestedEnemy } from '@/types/battle-setup';
 

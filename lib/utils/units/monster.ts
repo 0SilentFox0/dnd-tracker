@@ -124,7 +124,7 @@ export function resolveUnitProficiency(
 
     const rating = system?.progression.unitRating;
 
-    if (hasChallenge(u) && rating) return rating.proficiency(u.cr);
+    if (hasChallenge(u) && rating) return rating.bonus(u.cr);
 
     return u.proficiencyBonus === 0 ? getProficiencyBonus(u.level) : 2;
 }

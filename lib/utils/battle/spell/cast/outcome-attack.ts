@@ -13,7 +13,6 @@ import { cancelCritIfImmune } from '@/lib/utils/battle/attack/crit-immunity';
 import {
     critCatalogOf,
     critRulesOf,
-    randomCritEffect,
 } from '@/lib/utils/battle/attack/crit-rules';
 import { critThresholdOf } from '@/lib/utils/battle/attack/crit-threshold';
 import {
@@ -38,6 +37,7 @@ import type {
 import { spellAttackBonus } from '@/lib/utils/battle/spell/power';
 import { castingAbilityOf } from '@/lib/utils/battle/spell/save-dc';
 import { rollGroups } from '@/lib/utils/common/dice';
+import { pick } from '@/lib/utils/common/rng';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { CriticalEffect, CritKind } from '@/types/battle-crits';
@@ -66,7 +66,7 @@ function pickAttackCrit(
 
     const options = critCatalogOf(flow.ctx.rules)?.effects('attack', kind);
 
-    return options && randomCritEffect(options, state.rng);
+    return options && pick(state.rng, options);
 }
 
 function buildPseudoAttack(state: SpellCastState): BattleAttack {
