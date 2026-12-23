@@ -9,11 +9,18 @@ import {
     DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { groupDisplayName } from '@/lib/constants/ungrouped';
-import { getSpellGroupIcon } from '@/lib/utils/spells/spell-icons';
+import {
+    getSpellGroupIcon,
+    type SpellGroupLook,
+} from '@/lib/utils/spells/spell-icons';
 import type { Spell } from '@/types/spells';
 
+type DropdownSpell = Pick<Spell, 'id' | 'name' | 'level'> & {
+    spellGroup?: SpellGroupLook | null;
+};
+
 interface SpellDropdownContentProps {
-    groupedSpells: [string, Spell[]][];
+    groupedSpells: [string, DropdownSpell[]][];
     selectedSpellIds: string[];
     isLoading: boolean;
     onToggleSpell: (spellId: string) => void;

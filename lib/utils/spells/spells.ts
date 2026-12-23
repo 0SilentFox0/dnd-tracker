@@ -2,7 +2,11 @@ import { UNGROUPED_KEY } from '@/lib/constants/ungrouped';
 import { groupBy } from '@/lib/utils/common/collections';
 import type { Spell } from '@/types/spells';
 
-export function groupSpellsByGroup(spells: Spell[]): Map<string, Spell[]> {
+export function groupSpellsByGroup<
+    S extends Pick<Spell, 'name' | 'level'> & {
+        spellGroup?: { name: string } | null;
+    } = Spell,
+>(spells: S[]): Map<string, S[]> {
     const grouped = groupBy(
         spells,
         (spell) => spell.spellGroup?.name || UNGROUPED_KEY
@@ -63,10 +67,10 @@ export function convertGroupedSpellsToArray(
     );
 }
 
-export function filterSelectedSpells(
-    spells: Spell[],
+export function filterSelectedSpells<S extends { id: string } = Spell>(
+    spells: S[],
     selectedSpellIds: string[]
-): Spell[] {
+): S[] {
     return spells.filter((spell) => selectedSpellIds.includes(spell.id));
 }
 

@@ -1,13 +1,13 @@
 import { useCallback, useMemo, useState } from 'react';
 
+import type { SpellListRef } from '@/lib/utils/spells/refs';
 import {
     filterSelectedSpells,
     groupSpellsByGroup,
 } from '@/lib/utils/spells/spells';
-import type { Spell } from '@/types/spells';
 
 interface UseSpellSelectionProps {
-    spells: Spell[];
+    spells: SpellListRef[];
     selectedSpellIds: string[];
     onSelectionChange: (spellIds: string[]) => void;
 }

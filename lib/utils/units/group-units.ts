@@ -12,12 +12,21 @@ const TYPE_PREFIX = 'type:';
 
 export type UnitGroupRace = Pick<Race, 'id' | 'name' | 'color' | 'icon'>;
 
-export interface UnitTier {
+/** What grouping reads; a full unit and a compact list row both fit */
+export type GroupedUnit = Pick<
+    Unit,
+    'id' | 'name' | 'avatar' | 'level' | 'raceId'
+> & { statblock?: { creatureType?: string } };
+
+export interface UnitTier<U extends GroupedUnit = Unit> {
     level: number;
-    units: Unit[];
+    units: U[];
 }
 
-export interface UnitRaceGroup<R extends UnitGroupRace = UnitGroupRace> {
+export interface UnitRaceGroup<
+    R extends UnitGroupRace = UnitGroupRace,
+    U extends GroupedUnit = Unit,
+> {
     key: string;
     label: string;
     race: R | null;
@@ -26,7 +35,7 @@ export interface UnitRaceGroup<R extends UnitGroupRace = UnitGroupRace> {
     customName?: string;
     customIcon?: string | null;
     total: number;
-    tiers: UnitTier[];
+    tiers: UnitTier<U>[];
 }
 
 export interface UnitRaceChip {
@@ -36,30 +45,33 @@ export interface UnitRaceChip {
     count: number;
 }
 
-function toTiers(units: Unit[]): UnitTier[] {
+function toTiers<U extends GroupedUnit>(units: U[]): UnitTier<U>[] {
     return [...groupBy(units, (unit) => unit.level).entries()]
         .sort(([a], [b]) => a - b)
         .map(([level, list]) => ({ level, units: list.sort(byName) }));
 }
 
-export function groupUnitsByRace<R extends UnitGroupRace>(
-    units: Unit[],
+export function groupUnitsByRace<
+    R extends UnitGroupRace,
+    U extends GroupedUnit = Unit,
+>(
+    units: U[],
     races: R[],
     query = '',
     appearances: Record<string, UnitGroupAppearance> = {}
-): UnitRaceGroup<R>[] {
+): UnitRaceGroup<R, U>[] {
     const q = query.trim();
 
-    const matches = (unit: Unit) => matchesQuery([unit.name], q);
+    const matches = (unit: U) => matchesQuery([unit.name], q);
 
     const known = new Set(races.map((r) => r.id));
 
     const group = (
         key: string,
         race: R | null,
-        own: Unit[],
+        own: U[],
         label = race?.name ?? ''
-    ): UnitRaceGroup<R> => {
+    ): UnitRaceGroup<R, U> => {
         const tiers = toTiers(own);
 
         const appearance = appearances[key];

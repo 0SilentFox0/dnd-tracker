@@ -1,5 +1,6 @@
 'use client';
 
+import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { ChevronDown } from 'lucide-react';
 
@@ -10,7 +11,11 @@ import {
     DropdownMenu,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useSpells, useSpellSelection } from '@/lib/hooks/spells';
+import {
+    useSpellRefs,
+    useSpellsByIds,
+    useSpellSelection,
+} from '@/lib/hooks/spells';
 
 interface SpellMultiSelectProps {
     campaignId: string;
@@ -29,7 +34,13 @@ export function SpellMultiSelect({
         data: spells = [],
         isLoading: spellsLoading,
         error: spellsError,
-    } = useSpells(campaignId);
+    } = useSpellRefs(campaignId);
+
+    const { data: details, error: detailsError } = useSpellsByIds(
+        campaignId,
+        selectedSpellIds,
+        { keepPrevious: true }
+    );
 
     const {
         open,
@@ -44,18 +55,22 @@ export function SpellMultiSelect({
         onSelectionChange,
     });
 
-    if (spellsError) {
-        return (
-            <div className="text-sm text-destructive">
-                {t('loadError', {
-                    message:
-                        spellsError instanceof Error
-                            ? spellsError.message
-                            : t('unknownError'),
-                })}
-            </div>
-        );
-    }
+    const cards = useMemo(() => {
+        const byId = new Map(details?.map((spell) => [spell.id, spell]));
+
+        return selectedSpells.flatMap(({ id }) => byId.get(id) ?? []);
+    }, [selectedSpells, details]);
+
+    const loadError = (error: unknown) => (
+        <div className="text-sm text-destructive">
+            {t('loadError', {
+                message:
+                    error instanceof Error ? error.message : t('unknownError'),
+            })}
+        </div>
+    );
+
+    if (spellsError) return loadError(spellsError);
 
     return (
         <div className="space-y-4">
@@ -87,10 +102,13 @@ export function SpellMultiSelect({
                 />
             </DropdownMenu>
 
-            <SelectedSpellsList
-                selectedSpells={selectedSpells}
-                onRemoveSpell={removeSpell}
-            />
+            {detailsError && loadError(detailsError)}
+            {(cards.length > 0 || selectedSpells.length === 0) && (
+                <SelectedSpellsList
+                    selectedSpells={cards}
+                    onRemoveSpell={removeSpell}
+                />
+            )}
         </div>
     );
 }

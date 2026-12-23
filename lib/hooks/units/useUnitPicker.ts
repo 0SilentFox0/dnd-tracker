@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 
 import { useGroupLabel } from './useGroupLabel';
-import { useUnits } from './useUnits';
+import { useUnitsCompact } from './useUnits';
 
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useRaces } from '@/lib/hooks/races';
@@ -12,7 +12,7 @@ import { groupUnitsByRace } from '@/lib/utils/units/group-units';
 export function useUnitPicker(campaignId: string, enabled: boolean) {
     const groupLabel = useGroupLabel();
 
-    const { data: units = [] } = useUnits(campaignId, undefined, { enabled });
+    const { data: units = [] } = useUnitsCompact(campaignId, { enabled });
 
     const { data: races = [] } = useRaces(campaignId, { enabled });
 

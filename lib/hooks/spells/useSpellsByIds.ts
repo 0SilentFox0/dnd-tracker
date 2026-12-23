@@ -1,7 +1,12 @@
 'use client';
 
 import { useEffect } from 'react';
-import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+    keepPreviousData,
+    queryOptions,
+    useQuery,
+    useQueryClient,
+} from '@tanstack/react-query';
 
 import { spellKeys } from './keys';
 
@@ -23,13 +28,14 @@ const spellsByIdsQuery = (campaignId: string, key: string) =>
 export function useSpellsByIds(
     campaignId: string,
     ids: string[],
-    opts?: { enabled?: boolean }
+    opts?: { enabled?: boolean; keepPrevious?: boolean }
 ) {
     const key = idsKey(ids);
 
     return useQuery({
         ...spellsByIdsQuery(campaignId, key),
         enabled: !!campaignId && !!key && (opts?.enabled ?? true),
+        ...(opts?.keepPrevious && { placeholderData: keepPreviousData }),
     });
 }
 

@@ -7,12 +7,23 @@ import { HudCard } from '@/components/hud/page';
 import { HudPill } from '@/components/hud/page';
 import { SpellIcon } from '@/components/spells/SpellIcon';
 import { Button } from '@/components/ui/button';
-import { useSpellMechanics } from '@/lib/hooks/spells/useSpellMechanics';
+import {
+    type SpellMechanicsSource,
+    useSpellMechanics,
+} from '@/lib/hooks/spells/useSpellMechanics';
 import { useTranslator } from '@/lib/i18n/use-translator';
+import type { SpellGroupLook } from '@/lib/utils/spells/spell-icons';
 import type { Spell } from '@/types/spells';
 
+/** What a card shows; a full spell and a by-ids book row both fit */
+type SelectedSpell = SpellMechanicsSource &
+    Pick<Spell, 'name' | 'level'> & {
+        icon?: string | null;
+        spellGroup?: SpellGroupLook | null;
+    };
+
 interface SelectedSpellsListProps {
-    selectedSpells: Spell[];
+    selectedSpells: SelectedSpell[];
     onRemoveSpell: (spellId: string) => void;
 }
 

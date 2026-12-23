@@ -8,6 +8,14 @@ import { useTranslator } from '@/lib/i18n/use-translator';
 import { readSpellDefinition } from '@/lib/utils/spells/model/read';
 import type { Spell } from '@/types/spells';
 
+export type SpellMechanicsSource = Pick<Spell, 'id'> &
+    Partial<
+        Pick<
+            Spell,
+            'dice' | 'cost' | 'targeting' | 'resolution' | 'spellEffects'
+        >
+    > & { raceModifiers?: unknown };
+
 // outside the barrel: pulls in zod, and the barrel lands in battle and player-profile entry chunks
 export function useSpellMechanics() {
     const t = useTranslator();
@@ -15,7 +23,7 @@ export function useSpellMechanics() {
     const { targeting, resolution, cost } = useSpellLabels();
 
     const mechanics = useCallback(
-        (spell: Spell): string[] => {
+        (spell: SpellMechanicsSource): string[] => {
             const def = readSpellDefinition({
                 id: spell.id,
                 dice: spell.dice,
