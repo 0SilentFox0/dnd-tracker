@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import { collectCharacterAbilities, collectUnitAbilities } from '../collect';
 
-import { RACE_PASSIVES } from '@/data/library/race-passives';
+import { packAbilities } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { composition } from '@/lib/utils/rules/systems/catalog';
 
 const orcs = {
     id: 'orcs',
     name: 'Orcs',
-    abilities: RACE_PASSIVES.orcs.trait,
+    abilities: packAbilities('races', 'orcs'),
 };
 
 const flagsOf = (abilities: { effects: { kind: string; flag?: string }[] }[]) =>
@@ -28,7 +28,7 @@ describe('race casting ban', () => {
 
     it('the orc race limits its heroes to own level-0 spells', () => {
         expect(
-            RACE_PASSIVES.orcs.trait.flatMap((a) => a.effects)
+            packAbilities('races', 'orcs').flatMap((a) => a.effects)
         ).toContainEqual({
             kind: 'flag',
             flag: 'noSpellcasting',

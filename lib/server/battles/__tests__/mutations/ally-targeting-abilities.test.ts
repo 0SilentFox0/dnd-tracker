@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { context, participant } from './fixtures';
 
-import { RACES } from '@/data/library/races';
+import { packAbilities } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { bonusActionMutation } from '@/lib/server/battles/mutations/bonus-action/bonus-action-mutation';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
@@ -11,14 +11,12 @@ import { type Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
 
-const expert = RACES.find((r) => r.key === 'dark-elves')?.levels[2];
+const [expert] = packAbilities('skills', 'racial-dark-elves-expert');
 
-const [sacrifice] = (expert?.abilities ?? []).map((a) =>
-    resolved(a, { id: 'racial-dark-elves-expert' })
-);
+const sacrifice = resolved(expert, { id: 'racial-dark-elves-expert' });
 
 const allyOnly = resolved(
-    { ...expert?.abilities[0], id: 'ally-only', targetSide: 'ally' } as never,
+    { ...expert, id: 'ally-only', targetSide: 'ally' } as never,
     { id: 'test' }
 );
 

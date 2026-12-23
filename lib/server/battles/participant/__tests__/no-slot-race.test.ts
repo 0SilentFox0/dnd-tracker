@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { resolveSpellSlotsFromCharacter } from '../from-character-spell-slots';
 
-import { RACES } from '@/data/library/races';
+import { packSpellSlots } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import type {
     CampaignSpellContext,
@@ -10,16 +10,13 @@ import type {
 } from '@/lib/utils/battle/types/participant';
 import { heroSlotViews } from '@/lib/utils/battle/view';
 
-const progressionOf = (key: string) =>
-    RACES.find((r) => r.key === key)?.spellSlotProgression;
-
 const slotsOf = (race: string, level: number) =>
     resolveSpellSlotsFromCharacter(
         { race, level, spellSlots: {}, campaignId: 'c1' } as unknown as CharacterFromPrisma,
         {
             racesByName: {
-                Orcs: { spellSlotProgression: progressionOf('orcs') },
-                Humans: { spellSlotProgression: progressionOf('humans') },
+                Orcs: { spellSlotProgression: packSpellSlots('orcs') },
+                Humans: { spellSlotProgression: packSpellSlots('humans') },
             },
             campaign: { maxLevel: 20 },
         } as unknown as CampaignSpellContext

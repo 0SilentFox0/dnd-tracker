@@ -2,16 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import { type AttackPhaseInput, runAttackPhase } from '../run-attack-phase';
 
-import { BRANCHES } from '@/data/library/branches';
-import { branchSkills } from '@/data/library/build';
-import { doubleStrike as unitDoubleStrike } from '@/data/library/unit-abilities';
+import { packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import {
     makeParticipant,
     resolved,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
-import type { Ability } from '@/lib/utils/abilities/schema';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
@@ -33,11 +30,7 @@ const bow: BattleAttack = {
     damageType: 'piercing',
 };
 
-const rewardAbility = BRANCHES.flatMap(branchSkills)
-    .flatMap((s) => s.abilities)
-    .find((a) => a.id === 'reward');
-
-const reward = resolved(rewardAbility as Ability);
+const reward = resolved(packAbility('skills', 'reward', 'reward'));
 
 const hero = (
     opts: {
@@ -130,7 +123,16 @@ describe('«Нагорода»: kill refreshes the main action', () => {
 });
 
 describe('extra-action grants during an attack are counted once', () => {
-    const doubleStrike = resolved(unitDoubleStrike('Подвійний удар', 100));
+    const base = packAbility(
+        'units',
+        'dark-elves-minotaur-guard',
+        'unit-double-strike'
+    );
+
+    const doubleStrike = resolved({
+        ...base,
+        limits: { ...base.limits, chance: 100 },
+    });
 
     it('unit «double strike» (+1 action after an attack) gives exactly one more attack', () => {
         const first = attack([hero({ abilities: [doubleStrike] }), foe('t')], {

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { runBerserkTurn } from '../berserk';
 
-import { fireWave } from '@/data/library/unit-abilities';
+import { packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import {
     makeEffect,
@@ -49,7 +49,7 @@ describe('berserk turn end', () => {
 });
 
 describe('berserk with fire wave on a map', () => {
-    const wave = resolved(fireWave());
+    const wave = resolved(packAbility('units', 'dwarves-jarl', 'unit-fire-wave'));
 
     const at = (
         id: string,

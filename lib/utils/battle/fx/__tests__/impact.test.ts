@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { action } from './action-fixture';
 
-import { SPELL_FX_BY_NAME } from '@/data/library/spell-fx-by-name';
+import { packSpellFx } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import {
     ARCHETYPE_FX,
     FX_ARCHETYPES,
@@ -151,7 +151,7 @@ describe('impactFor', () => {
                     actionType: 'spell',
                     actionDetails: {
                         spellName,
-                        spellFx: SPELL_FX_BY_NAME[spellName],
+                        spellFx: packSpellFx(spellName),
                         ...actionDetails,
                     },
                 }),
@@ -188,7 +188,7 @@ describe('impactFor', () => {
                     actionType: 'spell',
                     actionDetails: {
                         spellName,
-                        spellFx: SPELL_FX_BY_NAME[spellName],
+                        spellFx: packSpellFx(spellName),
                         ...actionDetails,
                     },
                 }),
@@ -239,7 +239,7 @@ describe('impactFor', () => {
                     actionType: 'spell',
                     actionDetails: {
                         spellName,
-                        spellFx: SPELL_FX_BY_NAME[spellName],
+                        spellFx: packSpellFx(spellName),
                         ...actionDetails,
                     },
                 }),
@@ -296,7 +296,7 @@ describe('impactFor', () => {
                     actionType: 'spell',
                     actionDetails: {
                         spellName,
-                        spellFx: SPELL_FX_BY_NAME[spellName],
+                        spellFx: packSpellFx(spellName),
                         spellEffectKinds: ['summon'],
                     },
                 }),
@@ -325,7 +325,7 @@ describe('impactFor', () => {
                     actionType: 'spell',
                     actionDetails: {
                         spellName,
-                        spellFx: SPELL_FX_BY_NAME[spellName],
+                        spellFx: packSpellFx(spellName),
                         ...actionDetails,
                     },
                 }),
@@ -343,7 +343,7 @@ describe('impactFor', () => {
             kind: 'heal',
             delayMs: ARCHETYPE_FX.healwave.impactMs,
         });
-        expect(cast('Підняття мертвих', healing)).toMatchObject({
+        expect(cast('Лісове відродження', healing)).toMatchObject({
             kind: 'heal',
             delayMs: ARCHETYPE_FX.rebirth.impactMs,
         });
@@ -379,8 +379,8 @@ describe('impactFor', () => {
                     actionType: 'spell',
                     actionDetails: {
                         spellName: 'Телепортація',
-                        spellFx: SPELL_FX_BY_NAME['Телепортація'],
-                        spellEffectKinds: ['note'],
+                        spellFx: packSpellFx('Телепортація'),
+                        spellEffectKinds: ['push'],
                     },
                 }),
                 't'
@@ -392,7 +392,7 @@ describe('impactFor', () => {
                     actionType: 'spell',
                     actionDetails: {
                         spellName: 'Корені',
-                        spellFx: SPELL_FX_BY_NAME['Корені'],
+                        spellFx: packSpellFx('Корені'),
                         spellEffectKinds: ['applyCondition'],
                     },
                 }),

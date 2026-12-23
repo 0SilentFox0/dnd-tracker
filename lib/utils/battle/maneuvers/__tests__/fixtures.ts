@@ -1,4 +1,4 @@
-import { dive, fireBurst, squall } from '@/data/library/unit-abilities';
+import { packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { resolveAmount } from '@/lib/utils/abilities/engine/core/amount';
@@ -18,9 +18,18 @@ import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 export const MAP: BattleMapConfig = testMap(20);
 
 export const ABILITIES = {
-    dive: resolved(dive(), { type: 'unit', id: 'g' }),
-    squall: resolved(squall(), { type: 'unit', id: 'g' }),
-    fireBurst: resolved(fireBurst(), { type: 'unit', id: 'g' }),
+    dive: resolved(packAbility('units', 'humans-royal-griffin', 'unit-dive'), {
+        type: 'unit',
+        id: 'g',
+    }),
+    squall: resolved(
+        packAbility('units', 'humans-battle-griffin', 'unit-squall'),
+        { type: 'unit', id: 'g' }
+    ),
+    fireBurst: resolved(
+        packAbility('units', 'demons-fire-demon', 'unit-fire-burst'),
+        { type: 'unit', id: 'g' }
+    ),
 };
 
 export const unit = placed;

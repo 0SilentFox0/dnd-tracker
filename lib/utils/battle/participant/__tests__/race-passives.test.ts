@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import '@/lib/server/systems/registry';
-import { RACES } from '@/data/library/races';
+import { HEROES, packAbilities } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { createBattleParticipantFromCharacter } from '@/lib/server/battles/participant/from-character';
 import { seq } from '@/lib/utils/abilities/__tests__/fixtures';
@@ -12,7 +12,6 @@ import {
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
 import { applyResistance, hasImmunity } from '@/lib/utils/battle/resistance';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { racePassiveData } from '@/scripts/seed/seed-library-lib';
 import { effectiveMorale } from '@/systems/morale/rules/effective-morale';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -25,23 +24,34 @@ const ABILITY_KEYS = [
     'charisma',
 ] as const;
 
-function raceRow(key: string | null) {
-    const race = RACES.find((r) => r.key === key);
+const RACE_STATS: Record<
+    string,
+    Partial<Record<(typeof ABILITY_KEYS)[number], number>>
+> = {
+    humans: { strength: 2, charisma: 1 },
+    demons: { strength: 2, charisma: 1 },
+    elves: { dexterity: 2, wisdom: 1 },
+    necromancers: { intelligence: 2, constitution: 1 },
+    mages: { intelligence: 2, wisdom: 1 },
+    'dark-elves': { dexterity: 2, charisma: 1 },
+    dwarves: { constitution: 2, strength: 1 },
+    orcs: { strength: 2, constitution: 1 },
+};
 
-    const data = race
-        ? racePassiveData(race)
-        : { passiveAbility: null, abilities: [] };
+function raceRow(key: string | null) {
+    const race = key === null ? null : HEROES.bySlug('races', key);
 
     return {
         id: `race-${key}`,
         campaignId: 'c1',
-        name: race?.name ?? 'Без раси',
+        name: String(race?.name ?? 'Без раси'),
         icon: null,
         color: null,
         availableSkills: [],
         disabledSkills: [],
         spellSlotProgression: [],
-        ...data,
+        passiveAbility: race?.passiveAbility ?? null,
+        abilities: key === null ? [] : packAbilities('races', key),
     };
 }
 
@@ -122,23 +132,23 @@ describe('race innate passives reach the battle participant', () => {
     });
 
     it('stat bonuses are baked into the participant abilities', async () => {
-        for (const race of RACES) {
+        for (const { slug } of HEROES.rows('races')) {
             const base = await build(null);
 
-            const p = await build(race.key);
+            const p = await build(slug);
 
             for (const key of ABILITY_KEYS) {
                 expect(
                     p.abilities[key] - base.abilities[key],
-                    `${race.key} ${key}`
-                ).toBe(race.passive.stats[key] ?? 0);
+                    `${slug} ${key}`
+                ).toBe(RACE_STATS[slug][key] ?? 0);
             }
 
             expect(
                 p.battleData.resolvedAbilities?.some(
-                    (a) => a.id === `${race.key}-stats`
+                    (a) => a.id === `${slug}-stats`
                 ),
-                race.key
+                slug
             ).toBe(true);
         }
     });

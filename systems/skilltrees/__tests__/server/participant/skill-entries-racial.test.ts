@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { RACES } from '@/data/library/races';
+import { HEROES } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { fakeModule } from '@/lib/test/fake-modules';
 import { collectCharacterAbilities } from '@/lib/utils/abilities/build/collect';
 import { composition } from '@/lib/utils/rules/systems/catalog';
@@ -38,32 +38,32 @@ async function learnedRacial(
     raceKey: string,
     levels: Array<'basic' | 'advanced' | 'expert'>
 ) {
-    const race = RACES.find((r) => r.key === raceKey);
+    const race = String(HEROES.bySlug('races', raceKey).name);
 
-    if (!race) throw new Error(raceKey);
+    const [basic, advanced, expert, ultimate] = [
+        'basic',
+        'advanced',
+        'expert',
+        'ultimate',
+    ].map((level) => HEROES.bySlug('skills', `racial-${raceKey}-${level}`).id);
 
     const rows = Object.fromEntries(
-        [...race.levels, race.ultimate].map((s) => [
-            s.key,
-            { id: s.key, name: s.name, abilities: s.abilities },
-        ])
-    );
+        [basic, advanced, expert, ultimate].map((id) => {
+            const { name, abilities } = HEROES.bySlug('skills', id);
 
-    const [basic, advanced, expert] = race.levels;
+            return [id, { id, name, abilities }];
+        })
+    );
 
     const tree = {
         id: 't1',
-        race: race.name,
+        race,
         skills: buildTreeJson({
             id: 't1',
-            race: race.name,
+            race,
             branches: [],
-            racial: {
-                basic: basic.key,
-                advanced: advanced.key,
-                expert: expert.key,
-            },
-            ultimate: race.ultimate.key,
+            racial: { basic, advanced, expert },
+            ultimate,
         }),
     };
 
@@ -71,7 +71,7 @@ async function learnedRacial(
 
     const character = {
         id: 'c',
-        race: race.name,
+        race,
         personalSkillId: null,
     };
 

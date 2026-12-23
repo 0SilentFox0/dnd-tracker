@@ -10,7 +10,7 @@ import {
     NO_SPELL_SLOTS,
 } from '../spell-slots';
 
-import { RACES } from '@/data/library/races';
+import { HEROES, packSpellSlots } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import type { SpellSlotProgression } from '@/types/races';
 
 describe('calculateCharacterSpellSlots', () => {
@@ -83,29 +83,28 @@ describe('calculateSpellSlotsForLevel', () => {
     });
 });
 
-describe('бібліотечна програмація рас 4/3/3/2/1', () => {
+const PROGRESSION = packSpellSlots('humans');
+
+describe('програмація рас шаблону 4/3/3/2/1', () => {
     const slotsAt = (level: number) =>
         Object.fromEntries(
             Object.entries(
                 calculateSpellSlotsForLevel(
                     level,
                     20,
-                    RACES[0].spellSlotProgression
+                    PROGRESSION
                 )
             ).map(([k, v]) => [k, v.max])
         );
 
-    it('кожна раса бібліотеки має однакову програмацію', () => {
-        for (const race of RACES.filter((r) => r.key !== 'orcs'))
-            expect(race.spellSlotProgression).toEqual(
-                RACES[0].spellSlotProgression
-            );
+    it('кожна раса шаблону має однакову програмацію', () => {
+        for (const { slug } of HEROES.rows('races'))
+            if (slug !== 'orcs')
+                expect(packSpellSlots(slug), slug).toEqual(PROGRESSION);
     });
 
     it('орки явно позначені як раса без комірок закляттів', () => {
-        expect(
-            RACES.find((r) => r.key === 'orcs')?.spellSlotProgression
-        ).toEqual(NO_SPELL_SLOTS);
+        expect(packSpellSlots('orcs')).toEqual(NO_SPELL_SLOTS);
     });
 
     it.each([
@@ -121,10 +120,8 @@ describe('бібліотечна програмація рас 4/3/3/2/1', () =>
 
 describe('calculateSpellSlotsForLevel: крайні випадки', () => {
     it('рівень нижче 1 — порожні слоти і з програмацією, і без', () => {
-        const progression = RACES[0].spellSlotProgression;
-
         for (const level of [0, -1]) {
-            for (const p of [progression, []]) {
+            for (const p of [PROGRESSION, []]) {
                 expect(
                     Object.values(
                         calculateSpellSlotsForLevel(level, 20, p)
@@ -141,13 +138,13 @@ describe('calculateSpellSlotsForLevel: крайні випадки', () => {
             calculateSpellSlotsForLevel(9, 20, [])
         );
         expect(hasSpellSlotProgression(zeros)).toBe(false);
-        expect(hasSpellSlotProgression(RACES[0].spellSlotProgression)).toBe(
+        expect(hasSpellSlotProgression(PROGRESSION)).toBe(
             true
         );
     });
 
     it('fullSpellSlots: без нульових рівнів, current = max', () => {
-        expect(fullSpellSlots(5, RACES[0].spellSlotProgression)).toEqual({
+        expect(fullSpellSlots(5, PROGRESSION)).toEqual({
             '1': { max: 4, current: 4 },
             '2': { max: 3, current: 3 },
             '3': { max: 2, current: 2 },

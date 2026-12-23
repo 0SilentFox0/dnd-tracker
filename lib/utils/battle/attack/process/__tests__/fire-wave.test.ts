@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { fireWaveVictims } from '../fire-wave';
 import { resolveHit } from '../hit';
 
-import { fireWave } from '@/data/library/unit-abilities';
+import { packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
@@ -24,7 +24,7 @@ const SWORD: BattleAttack = {
     damageType: 'bludgeoning',
 };
 
-const wave = resolved(fireWave());
+const wave = resolved(packAbility('units', 'dwarves-jarl', 'unit-fire-wave'));
 
 const fireProof = resolved({
     trigger: { event: 'passive' },

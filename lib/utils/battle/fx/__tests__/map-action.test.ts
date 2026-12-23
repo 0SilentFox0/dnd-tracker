@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { action } from './action-fixture';
 
-import { SPELL_FX_BY_NAME } from '@/data/library/spell-fx-by-name';
+import { packSpellFx } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { mapAction } from '@/lib/utils/battle/fx';
 
 describe('mapAction', () => {
@@ -313,7 +313,7 @@ describe('mapAction', () => {
                     actionType: 'spell',
                     actionDetails: {
                         spellName: 'Рій ос',
-                        spellFx: SPELL_FX_BY_NAME['Рій ос'],
+                        spellFx: packSpellFx('Рій ос'),
                         spellDamageType: 'piercing',
                         spellTargeting: 'area',
                         spellEffectKinds: ['dealDamage'],
@@ -331,7 +331,7 @@ describe('mapAction', () => {
                     actionType: 'spell',
                     actionDetails: {
                         spellName: 'Землетрус',
-                        spellFx: SPELL_FX_BY_NAME['Землетрус'],
+                        spellFx: packSpellFx('Землетрус'),
                         spellDamageType: 'bludgeoning',
                         spellTargeting: 'area',
                         spellEffectKinds: ['dealDamage'],
@@ -342,16 +342,16 @@ describe('mapAction', () => {
         ).toMatchObject({ archetype: 'quake', element: 'earth' });
     });
 
-    it('«Телепортація» (note only) → teleport/arcane', () => {
+    it('«Телепортація» → teleport/arcane', () => {
         expect(
             mapAction(
                 action({
                     actionType: 'spell',
                     actionDetails: {
                         spellName: 'Телепортація',
-                        spellFx: SPELL_FX_BY_NAME['Телепортація'],
+                        spellFx: packSpellFx('Телепортація'),
                         spellTargeting: 'ally',
-                        spellEffectKinds: ['note'],
+                        spellEffectKinds: ['push'],
                     },
                 })
             )[0]
@@ -365,7 +365,7 @@ describe('mapAction', () => {
                     actionType: 'spell',
                     actionDetails: {
                         spellName: 'Глибока заморозка',
-                        spellFx: SPELL_FX_BY_NAME['Глибока заморозка'],
+                        spellFx: packSpellFx('Глибока заморозка'),
                         spellDamageType: 'cold',
                         spellTargeting: 'enemy',
                         spellEffectKinds: ['dealDamage', 'applyCondition'],
@@ -385,7 +385,7 @@ describe('mapAction', () => {
                 actionType: 'spell',
                 actionDetails: {
                     spellName,
-                    spellFx: SPELL_FX_BY_NAME[spellName],
+                    spellFx: packSpellFx(spellName),
                     ...actionDetails,
                 },
             })
@@ -449,7 +449,7 @@ describe('mapAction', () => {
             })
         ).toMatchObject({ archetype: 'healwave', element: 'nature' });
         expect(
-            spell('Підняття мертвих', {
+            spell('Лісове відродження', {
                 spellTargeting: 'allAlliesDead',
                 spellEffectKinds: ['heal'],
                 totalHealing: 9,
@@ -788,7 +788,7 @@ describe('signature 2D strikes', () => {
                     actionType: 'spell',
                     actionDetails: {
                         spellName,
-                        spellFx: SPELL_FX_BY_NAME[spellName],
+                        spellFx: packSpellFx(spellName),
                         totalDamage: 12,
                     },
                 })

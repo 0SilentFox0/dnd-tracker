@@ -4,7 +4,7 @@ import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
-import { RACE_PASSIVES } from '@/data/library/race-passives';
+import { packAbilities } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { useSpellBook } from '@/lib/hooks/battle/spells/useSpellBook';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
@@ -41,7 +41,7 @@ const spellIds = (limited: boolean) => {
         battleData: {
             ...me.battleData,
             resolvedAbilities: limited
-                ? RACE_PASSIVES.orcs.trait.map((a) =>
+                ? packAbilities('races', 'orcs').map((a) =>
                       resolved(a, { id: 'orcs' })
                   )
                 : [],

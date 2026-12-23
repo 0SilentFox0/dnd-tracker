@@ -2,14 +2,17 @@ import { describe, expect, it } from 'vitest';
 
 import { makeParticipant, resolved, seq } from './fixtures';
 
-import { onslaught } from '@/data/library/units/mages';
+import { packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
 import { withinLimits } from '@/lib/utils/abilities/engine/core/usage';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
 describe('Натиск', () => {
-    const ability = resolved(onslaught, { type: 'unit', id: 'kshatriya' });
+    const ability = resolved(
+        packAbility('units', 'mages-rakshasa-kshatriya', 'unit-onslaught'),
+        { type: 'unit', id: 'kshatriya' }
+    );
 
     const fire = (
         round: number,

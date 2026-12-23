@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { packSpellSlots } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { createCharacter } from '@/app/api/campaigns/[id]/characters/create-character';
-import { RACES } from '@/data/library/races';
 import { prisma } from '@/lib/db';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
@@ -65,7 +65,7 @@ describe('створення персонажа: слоти за прогрес�
 
     it('рівень 9 раси бібліотеки: 4/3/3/2/1', async () => {
         vi.mocked(prisma.race.findFirst).mockResolvedValue({
-            spellSlotProgression: RACES[0].spellSlotProgression,
+            spellSlotProgression: packSpellSlots('humans'),
         } as never);
 
         await create(9);

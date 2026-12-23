@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { RACES } from '@/data/library/races';
+import { packSpellSlots } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import {
     characterToFormData,
     formDataToCharacter,
@@ -62,7 +62,7 @@ describe('characterToFormData: слоти за прогресією раси', (
     it('порожня таблиця слотів добудовується з прогресії раси, а не з таблиці персонажів', () => {
         const form = characterToFormData(
             { level: 9, spellSlots: {} },
-            RACES[0].spellSlotProgression
+            packSpellSlots('humans')
         );
 
         expect(

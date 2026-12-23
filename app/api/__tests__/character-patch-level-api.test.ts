@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { packSpellSlots } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import * as mod from '@/app/api/campaigns/[id]/characters/[characterId]/route';
-import { RACES } from '@/data/library/races';
 import { prisma } from '@/lib/db';
 import { lockCharacters } from '@/lib/server/characters/lock';
 import { notifyCharacterOwners } from '@/lib/server/notifications/notify';
@@ -310,7 +310,7 @@ describe('PATCH персонажа: рівень і слоти', () => {
             },
         } as never);
         vi.mocked(prisma.race.findFirst).mockResolvedValue({
-            spellSlotProgression: RACES[0].spellSlotProgression,
+            spellSlotProgression: packSpellSlots('humans'),
         } as never);
 
         await patch({ level: 5 });

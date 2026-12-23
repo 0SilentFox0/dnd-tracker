@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { rangedRetaliation } from '@/data/library/unit-abilities';
+import { packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import {
     AttackType,
     ParticipantSide,
@@ -141,7 +141,13 @@ describe('прапори відсічі', () => {
         expect(
             shoot(
                 shooter('d', ParticipantSide.ENEMY, [
-                    resolved(rangedRetaliation('Відповідний постріл')),
+                    resolved(
+                        packAbility(
+                            'units',
+                            'demons-succubus',
+                            'unit-ranged-retaliation'
+                        )
+                    ),
                 ])
             )
         ).not.toBeNull();

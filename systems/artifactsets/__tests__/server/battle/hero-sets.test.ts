@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { LIBRARY_ARTIFACT_SETS } from '@/data/library/artifacts';
+import { HEROES, packAbilities } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import {
     makeParticipant,
@@ -30,15 +30,13 @@ function abilitiesOf(setKey: string): {
     pieces: Record<string, Ability[]>;
     set: Ability[];
 } {
-    const found = LIBRARY_ARTIFACT_SETS.find((s) => s.key === setKey);
-
-    if (!found) throw new Error(`unknown set ${setKey}`);
-
     return {
         pieces: Object.fromEntries(
-            found.artifacts.map((a) => [a.key, a.abilities ?? []])
+            HEROES.rows('artifacts')
+                .filter((a) => a.setId === setKey)
+                .map(({ slug }) => [slug, packAbilities('artifacts', slug)])
         ),
-        set: found.abilities,
+        set: packAbilities('artifact-sets', setKey),
     };
 }
 

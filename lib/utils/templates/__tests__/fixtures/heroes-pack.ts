@@ -21,9 +21,13 @@ export function packSpell(slug: string): CastableSpell {
     };
 }
 
-/** `fx` column of a spell, by its name. */
+const FX_BY_NAME = new Map(
+    HEROES.rows('spells').map(({ name, fx }) => [name, fx as SpellFx])
+);
+
+/** `fx` column of a spell by its name; a name the pack does not have gives nothing, like a homebrew spell. */
 export const packSpellFx = (name: string): SpellFx | undefined =>
-    HEROES.byName('spells', name).fx as SpellFx | undefined;
+    FX_BY_NAME.get(name);
 
 export const packAbilities = (kind: PackKind, slug: string): Ability[] =>
     (HEROES.bySlug(kind, slug).abilities ?? []) as Ability[];

@@ -8,7 +8,7 @@ import {
     swordUnit,
 } from './helpers';
 
-import { extraRetaliations, fireWave } from '@/data/library/unit-abilities';
+import { packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { CRITICAL_FAIL_EFFECTS } from '@/systems/d20/rules/crit/attack-table';
 import {
@@ -164,7 +164,7 @@ describe('відсіч і втрачена реакція', () => {
             retaliateTimes(
                 [
                     attacker(),
-                    startTurn(defender([resolved(extraRetaliations(1))])),
+                    startTurn(defender([resolved(packAbility('units', 'humans-defender-of-faith', 'unit-extra-retaliations'))])),
                 ],
                 3
             )
@@ -173,7 +173,7 @@ describe('відсіч і втрачена реакція', () => {
 });
 
 describe('Вогняна хвиля у відсічі на карті', () => {
-    const wave = resolved(fireWave());
+    const wave = resolved(packAbility('units', 'dwarves-jarl', 'unit-fire-wave'));
 
     const place = (p: BattleParticipant, x: number, y: number) => ({
         ...p,

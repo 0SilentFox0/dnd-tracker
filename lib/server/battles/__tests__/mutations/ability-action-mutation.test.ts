@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { context, goblin, participant } from './fixtures';
 
-import { dive, fireBurst } from '@/data/library/unit-abilities';
+import { packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { abilityActionMutation } from '@/lib/server/battles/mutations/ability-action/ability-action-mutation';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
@@ -325,7 +325,10 @@ describe('abilityActionMutation', () => {
         };
 
         it('вогняний вибух на карті не потребує цілі', async () => {
-            const burst = resolved(fireBurst(), { type: 'unit', id: 'u' });
+            const burst = resolved(
+                packAbility('units', 'demons-fire-demon', 'unit-fire-burst'),
+                { type: 'unit', id: 'u' }
+            );
 
             const out = await abilityActionMutation(
                 onMap([unit([burst]), goblin]),
@@ -340,7 +343,10 @@ describe('abilityActionMutation', () => {
         });
 
         it('пікірування на карті — потрібна клітинка; без карти — ціль', async () => {
-            const d = resolved(dive(), { type: 'unit', id: 'u' });
+            const d = resolved(
+                packAbility('units', 'humans-royal-griffin', 'unit-dive'),
+                { type: 'unit', id: 'u' }
+            );
 
             await expect(
                 abilityActionMutation(onMap([unit([d]), goblin]), {

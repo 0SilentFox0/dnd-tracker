@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { SPELL_FX_BY_NAME } from '@/data/library/spell-fx-by-name';
+import { packSpellFx } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { auraOf, aurasOf, MAX_AURAS } from '@/lib/utils/battle/fx/aura';
 import type { ActiveEffect } from '@/types/battle';
 import { ParticipantSide } from '@/types/battle';
@@ -18,7 +18,7 @@ const fx = (over: Partial<ActiveEffect>): ActiveEffect => ({
 const fxn = (over: Partial<ActiveEffect>): ActiveEffect => {
     const e = fx(over);
 
-    const aura = SPELL_FX_BY_NAME[e.name]?.aura;
+    const aura = packSpellFx(e.name)?.aura;
 
     return aura ? { ...e, fxAura: aura } : e;
 };

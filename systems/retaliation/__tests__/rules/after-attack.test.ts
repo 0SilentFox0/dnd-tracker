@@ -1,9 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import {
-    extraRetaliations,
-    unlimitedRetaliation,
-} from '@/data/library/unit-abilities';
+import { packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { ParticipantSide } from '@/lib/constants/battle';
 import type { CriticalEffect } from '@/types/battle-crits';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
@@ -183,7 +180,7 @@ describe('retaliationAfterAttack', () => {
     });
 
     it('extra retaliations raise the limit and keep the reaction until used up', () => {
-        const d = defender([resolved(extraRetaliations(1))]);
+        const d = defender([resolved(packAbility('units', 'humans-defender-of-faith', 'unit-extra-retaliations'))]);
 
         const first = ctxOf(d);
 
@@ -216,7 +213,7 @@ describe('retaliationAfterAttack', () => {
     });
 
     it('unlimited retaliations are not counted', () => {
-        const d = defender([resolved(unlimitedRetaliation())]);
+        const d = defender([resolved(packAbility('units', 'humans-griffin', 'unit-unlimited-retaliation'))]);
 
         const ctx = ctxOf({
             ...d,

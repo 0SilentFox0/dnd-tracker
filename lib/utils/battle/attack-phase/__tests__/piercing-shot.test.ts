@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { runAttackPhase } from '../run-attack-phase';
 
-import { piercingShot } from '@/data/library/unit-abilities';
+import { packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { resolved, seq } from '@/lib/utils/abilities/__tests__/fixtures';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
@@ -21,7 +21,9 @@ const bow: BattleAttack = {
     damageType: 'lightning',
 };
 
-const piercing = resolved(piercingShot());
+const piercing = resolved(
+    packAbility('units', 'mages-battle-mage', 'unit-piercing-shot')
+);
 
 const at = (
     id: string,

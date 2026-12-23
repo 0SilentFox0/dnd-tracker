@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { UNITS } from '@/data/library/units';
+import { HEROES } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { immunityAbilities } from '@/lib/utils/abilities/build/immunities';
 import { buildPartyPower, pickEnemyRoster } from '@/lib/utils/battle/balance';
@@ -13,21 +13,11 @@ import {
 import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/from-unit';
 import type { UnitFromPrisma } from '@/lib/utils/battle/types/participant';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { unitRow } from '@/scripts/seed/seed-library-lib';
+import { d20RowData } from '@/scripts/shared/d20-row-data';
 
-const maps = {
-    groups: new Map<string, string>(),
-    spells: new Map<string, string>(),
-};
-
-async function libraryUnit(key: string) {
-    const unit = UNITS.find((u) => u.key === key);
-
-    if (!unit) throw new Error(key);
-
+async function packUnit(key: string) {
     const row = {
-        ...unitRow({ ...unit, raceKey: null }, maps, new Map()),
-        id: key,
+        ...d20RowData({ ...HEROES.bySlug('units', key), raceId: null }),
         campaignId: 'c',
         immunities: [],
     } as unknown as UnitFromPrisma;
@@ -71,7 +61,7 @@ const size = (roster: Array<{ quantity: number }> | undefined) =>
 
 describe('опори в чесному балансі', () => {
     it('Скелет-воїн: опори читаються з учасника бою (Великий щит)', async () => {
-        const { resist } = await libraryUnit('necromancers-skeleton-warrior');
+        const { resist } = await packUnit('necromancers-skeleton-warrior');
 
         expect(resist['ranged:piercing']).toBe(30);
         expect(resist['melee:piercing'] ?? 0).toBe(0);
@@ -79,7 +69,7 @@ describe('опори в чесному балансі', () => {
     });
 
     it('Скелет-воїн проти лучників — не більший склад, ніж проти булав', async () => {
-        const { stats } = await libraryUnit('necromancers-skeleton-warrior');
+        const { stats } = await packUnit('necromancers-skeleton-warrior');
 
         const bows = pickEnemyRoster(heroes('ranged:piercing'), [stats]);
 
@@ -89,7 +79,7 @@ describe('опори в чесному балансі', () => {
     });
 
     it('імунітет до магії з поля immunities доходить до опору `spell`', async () => {
-        const { participant } = await libraryUnit(
+        const { participant } = await packUnit(
             'necromancers-skeleton-warrior'
         );
 

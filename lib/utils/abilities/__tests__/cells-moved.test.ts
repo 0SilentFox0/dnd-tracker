@@ -2,16 +2,12 @@ import { describe, expect, it } from 'vitest';
 
 import { makeParticipant, resolved } from './fixtures';
 
-import { ELF_UNITS } from '@/data/library/units/elves';
+import { packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import type { BattleParticipant } from '@/types/battle';
 
 const dancer = (movementUsed?: number): BattleParticipant => {
-    const step = ELF_UNITS.find(
-        (u) => u.key === 'elves-wind-dancer'
-    )?.abilities.find((a) => a.id === 'unit-wind-step');
-
-    if (!step) throw new Error('unit-wind-step');
+    const step = packAbility('units', 'elves-wind-dancer', 'unit-wind-step');
 
     const p = makeParticipant({
         id: 'd',

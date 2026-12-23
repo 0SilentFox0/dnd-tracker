@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { RACE_PASSIVES } from '@/data/library/race-passives';
+import { packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import {
     makeParticipant,
     resolved,
@@ -8,12 +8,11 @@ import {
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
-import type { Ability } from '@/lib/utils/abilities/schema';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
 describe('Вишкіл війська', () => {
     it('дає +1 до моралі раз на сторону, а не на кожного юніта раси', () => {
-        const drill = RACE_PASSIVES.humans.trait[0] as Ability;
+        const drill = packAbility('races', 'humans', 'humans-army-drill');
 
         const ps = ['a', 'b', 'c'].map((id) =>
             makeParticipant({
