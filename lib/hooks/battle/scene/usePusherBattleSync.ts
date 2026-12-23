@@ -7,7 +7,8 @@ import { SOUNDBOARD_PLAY_EVENT } from '@/lib/constants/soundboard';
 import { writeAudioSnapshot } from '@/lib/hooks/audio';
 import { useBattleResync } from '@/lib/hooks/battle/scene/useBattleResync';
 import { battleKeys } from '@/lib/hooks/battles/keys';
-import { writeBattleDelta } from '@/lib/hooks/battles/write-battle-delta';
+import { useSceneRefetch } from '@/lib/hooks/battles/useSceneRefetch';
+import { mergeBattleDelta } from '@/lib/hooks/battles/write-battle-delta';
 import { usePusherChannel, usePusherConnection } from '@/lib/hooks/common';
 import { armUnlock, handleSoundPlayEvent } from '@/lib/hooks/soundboard';
 import {
@@ -16,11 +17,7 @@ import {
     battleDmChannelName,
     userChannelName,
 } from '@/lib/pusher/channels';
-import {
-    alwaysSeesEnemyStats,
-    controlsNonAlly,
-    deltaTouchesOwned,
-} from '@/lib/utils/battle/view';
+import { missingInPublicDelta } from '@/lib/utils/battle/view';
 import type {
     BattleRefetchSignal,
     BattleScene,
@@ -34,9 +31,6 @@ export type PusherConnectionState =
     | 'connecting'
     | 'unavailable'
     | null;
-
-/** One scene GET per burst of projected deltas (one turn is several actions). */
-export const PROJECTED_REFETCH_DEBOUNCE_MS = 400;
 
 const CONNECTION_STATES = new Set([
     'connected',
@@ -80,32 +74,7 @@ export function usePusherBattleSync(
 
     useEffect(armUnlock, []);
 
-    const refetchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-    useEffect(
-        () => () => {
-            if (refetchTimerRef.current) clearTimeout(refetchTimerRef.current);
-        },
-        []
-    );
-
-    const refetchBattleRef = useRef(battleId);
-
-    const invalidateCoalesced = (key: readonly unknown[]) => {
-        if (refetchBattleRef.current !== battleId) {
-            if (refetchTimerRef.current) clearTimeout(refetchTimerRef.current);
-
-            refetchTimerRef.current = null;
-            refetchBattleRef.current = battleId;
-        }
-
-        if (refetchTimerRef.current) return;
-
-        refetchTimerRef.current = setTimeout(() => {
-            refetchTimerRef.current = null;
-            void queryClient.invalidateQueries({ queryKey: key });
-        }, PROJECTED_REFETCH_DEBOUNCE_MS);
-    };
+    const refetch = useSceneRefetch(campaignId, battleId);
 
     const applyDelta = (data: unknown) => {
         const key = battleKeys.scene(campaignId, battleId);
@@ -118,45 +87,33 @@ export function usePusherBattleSync(
 
         const signal = data as ClientBattleDelta | BattleRefetchSignal;
 
+        const projected = signal.redacted === true;
+
         // the DM takes the full delta from the dm channel of the same version, only while that channel is subscribed
-        if (dmReady && 'redacted' in signal && signal.redacted) return;
+        if (dmReady && projected) return;
 
         const cached = queryClient.getQueryData<BattleScene>(key);
 
-        const cachedVersion = cached?.version;
-
-        if (cachedVersion !== undefined && signal.version <= cachedVersion)
+        if (cached?.version !== undefined && signal.version <= cached.version)
             return;
 
-        // the shared channel carries projected enemy stats: a GM without the dm channel, or a viewer who sees exact stats, reads them from the scene
-        const projected = 'redacted' in signal && signal.redacted;
+        const next = mergeBattleDelta(cached, signal);
 
-        if (
-            projected &&
-            (isDM ||
-                (currentUserId &&
-                    cached &&
-                    (alwaysSeesEnemyStats(
-                        cached.initiativeOrder,
-                        currentUserId
-                    ) ||
-                        controlsNonAlly(
-                            cached.initiativeOrder,
-                            currentUserId
-                        ) ||
-                        ('upserted' in signal &&
-                            deltaTouchesOwned(
-                                signal,
-                                cached.initiativeOrder,
-                                currentUserId
-                            )))))
-        ) {
-            invalidateCoalesced(key);
+        const missing =
+            projected && !isDM && currentUserId && cached
+                ? missingInPublicDelta(
+                      cached,
+                      next === 'refetch' ? cached : next,
+                      currentUserId
+                  )
+                : null;
 
-            return;
-        }
-
-        void writeBattleDelta(queryClient, key, signal);
+        // stats this very delta opens or closes come only from a GET, whatever version the own answer brings
+        if (missing === 'everyone') refetch.defer(Infinity);
+        else if (missing === 'own' || (projected && isDM))
+            refetch.defer(signal.version);
+        else if (next === 'refetch') refetch.lost(signal.version);
+        else queryClient.setQueryData(key, next);
     };
 
     const applyAudio = (data: unknown) => {

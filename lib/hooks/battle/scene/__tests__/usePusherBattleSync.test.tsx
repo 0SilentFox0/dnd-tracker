@@ -7,10 +7,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getBattleVersion } from '@/lib/api/battles';
 import { RESYNC_AFTER_HIDDEN_MS } from '@/lib/hooks/battle/scene/useBattleResync';
-import {
-    PROJECTED_REFETCH_DEBOUNCE_MS,
-    usePusherBattleSync,
-} from '@/lib/hooks/battle/scene/usePusherBattleSync';
+import { usePusherBattleSync } from '@/lib/hooks/battle/scene/usePusherBattleSync';
+import { PROJECTED_REFETCH_DEBOUNCE_MS } from '@/lib/hooks/battles/useSceneRefetch';
 import { audioState } from '@/lib/utils/audio/__tests__/fixtures';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleScene } from '@/types/api';

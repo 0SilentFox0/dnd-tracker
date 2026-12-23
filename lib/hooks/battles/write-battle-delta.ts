@@ -7,17 +7,21 @@ import type {
     ClientBattleDelta,
 } from '@/types/api';
 
+export const mergeBattleDelta = (
+    cached: BattleScene | undefined,
+    delta: ClientBattleDelta | BattleRefetchSignal
+): BattleScene | 'refetch' =>
+    !cached || 'refetch' in delta ? 'refetch' : applyBattleDelta(cached, delta);
+
 export function writeBattleDelta(
     queryClient: QueryClient,
     key: QueryKey,
     delta: ClientBattleDelta | BattleRefetchSignal
 ): Promise<void> {
-    const cached = queryClient.getQueryData<BattleScene>(key);
-
-    const next =
-        !cached || 'refetch' in delta
-            ? 'refetch'
-            : applyBattleDelta(cached, delta);
+    const next = mergeBattleDelta(
+        queryClient.getQueryData<BattleScene>(key),
+        delta
+    );
 
     if (next === 'refetch')
         return queryClient.invalidateQueries({ queryKey: key });

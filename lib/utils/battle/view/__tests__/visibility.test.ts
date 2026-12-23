@@ -7,8 +7,8 @@ import {
     canSeeEnemyHp,
     canSeeExactStats,
     controlsNonAlly,
-    deltaTouchesOwned,
     hiddenTargetSteps,
+    missingInPublicDelta,
     PLAYER_VIEWER,
     redactLogForPlayers,
     redactParticipantsForViewer,
@@ -990,41 +990,51 @@ describe('controlsNonAlly', () => {
     });
 });
 
-describe('deltaTouchesOwned', () => {
-    const mk = (id: string, by: string, side = ParticipantSide.ALLY) => {
-        const p = createMockParticipant();
-
-        return {
-            ...p,
-            basicInfo: { ...p.basicInfo, id, side, controlledBy: by },
-        };
-    };
-
-    const order = [mk('mine', 'u1'), mk('other', 'u2')];
-
-    it('upsert власного героя — так', () => {
-        expect(
-            deltaTouchesOwned({ upserted: [mk('mine', 'u1')] }, order, 'u1')
-        ).toBe(true);
+describe('missingInPublicDelta', () => {
+    const sided = (p: BattleParticipant, s: ParticipantSide) => ({
+        ...p,
+        basicInfo: { ...p.basicInfo, side: s },
     });
 
-    it('патч власного героя або зміна side/controlledBy — так', () => {
-        expect(
-            deltaTouchesOwned({ upserted: [], patched: [{ id: 'mine' }] }, order, 'u1')
-        ).toBe(true);
-        expect(
-            deltaTouchesOwned(
-                { upserted: [], patched: [{ id: 'other', basicInfo: { side: ParticipantSide.ENEMY } }] },
-                order,
-                'u1'
-            )
-        ).toBe(true);
+    const mine = owned('mine', 'u1');
+
+    const mineOff = sided(mine, ParticipantSide.ENEMY);
+
+    const seer = owned('mine', 'u1', seeHp);
+
+    const foe = sided(owned('foe', 'dm'), ParticipantSide.ENEMY);
+
+    const of = (...initiativeOrder: BattleParticipant[]) => ({
+        initiativeOrder,
+        redacted: true as const,
     });
 
-    it('чужий герой без зміни сторони — ні', () => {
-        expect(
-            deltaTouchesOwned({ upserted: [mk('other', 'u2')], patched: [{ id: 'other' }] }, order, 'u1')
-        ).toBe(false);
+    const whole = (...initiativeOrder: BattleParticipant[]) => ({
+        initiativeOrder,
+    });
+
+    it.each([
+        ['an own ally before and after', of(mine, foe), of(mine, foe), null],
+        ['nobody of the viewer', of(foe), of(foe), null],
+        ['the own ally turns', of(mine), of(mineOff), 'own'],
+        ['the own ally comes back', of(mineOff), of(mine), 'own'],
+        [
+            'an own summon off the ally side waits',
+            of(mine),
+            { ...of(mine), pendingSummons: [mineOff] },
+            'own',
+        ],
+        ['enemy stats stay open', whole(seer, foe), whole(seer, foe), 'own'],
+        ['enemy stats open', of(mine, foe), of(seer, foe), 'everyone'],
+        ['enemy stats close', whole(seer, foe), whole(mine, foe), 'everyone'],
+        [
+            'stats opened earlier, the scene is still projected',
+            of(seer, foe),
+            of(seer, foe),
+            'everyone',
+        ],
+    ])('%s', (_name, before, after, expected) => {
+        expect(missingInPublicDelta(before, after, 'u1')).toBe(expected);
     });
 });
 
