@@ -114,25 +114,29 @@
   }
 }
 
-.page-transition {
-  /* not `both`: a held transform end state makes this the containing block of position:fixed descendants */
-  animation: page-fade var(--motion-base, 200ms) var(--ease-out, ease-out) backwards;
+::view-transition-group(.page-vt) {
+  animation-duration: var(--motion-slow, 320ms);
+  animation-timing-function: var(--ease-out, ease-out);
+}
+::view-transition-old(.page-vt) {
+  animation: page-vt-out var(--motion-fast, 120ms) var(--ease-in-out, ease-in-out) both;
+}
+::view-transition-new(.page-vt) {
+  animation: page-vt-in var(--motion-slow, 320ms) var(--ease-out, ease-out) both;
 }
 
-@keyframes page-fade {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+@keyframes page-vt-out {
+  to { opacity: 0; transform: translateY(-4px); }
+}
+@keyframes page-vt-in {
+  from { opacity: 0; transform: translateY(10px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .page-transition {
-    animation: none;
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.01ms !important;
   }
 }
 

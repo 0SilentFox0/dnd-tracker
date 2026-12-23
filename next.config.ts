@@ -63,6 +63,7 @@ const nextConfig: NextConfig = {
     // CSS goes into the HTML instead of render-blocking requests (mobile LCP)
     experimental: {
         inlineCss: true,
+        viewTransition: true,
         optimizePackageImports: ['@tiptap/react', '@tiptap/core', 'recharts'],
     },
     // tsc runs in CI and the pre-push hook; on Vercel it cost ~8.7 of ~10 build minutes

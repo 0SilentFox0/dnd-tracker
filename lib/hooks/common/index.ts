@@ -82,6 +82,7 @@ export {
     type PointerDragOptions,
     usePointerDrag,
 } from './usePointerDrag';
+export { PRESENCE_MS, usePresence } from './usePresence';
 export {
     type PusherHandlers,
     usePusherChannel,

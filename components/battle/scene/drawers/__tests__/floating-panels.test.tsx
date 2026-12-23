@@ -95,6 +95,9 @@ describe('floating panels', () => {
             </BattleDrawer>
         );
 
-        expect(screen.getByText('body').closest('section')?.hidden).toBe(true);
+        const panel = screen.getByText('body').closest('section');
+
+        expect(panel?.dataset.state).toBe('closed');
+        expect(panel?.inert).toBe(true);
     });
 });
