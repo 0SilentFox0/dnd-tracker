@@ -1,3 +1,4 @@
+import { importSpecs } from './import-specs';
 import {
     escapeRe,
     readSource,
@@ -45,10 +46,8 @@ export const scanOwnedNamespaceUses = (
         .sort();
 };
 
-const SYSTEM_IMPORT = /(?:from|import)\s*\(?\s*["']@\/systems\//;
-
-export const importsSystem = (text: string): boolean =>
-    SYSTEM_IMPORT.test(text);
+export const importsSystem = (file: string, text: string): boolean =>
+    importSpecs(file, text).some((spec) => spec.startsWith('@/systems/'));
 
 export const isImportAllowed = (file: string): boolean =>
     SYSTEM_ROOTS.includes(file) ||
@@ -58,5 +57,5 @@ export const scanImporters = (): string[] =>
     sourceFiles().filter(
         (file) =>
             !isImportAllowed(file) &&
-            importsSystem(readSource(file))
+            importsSystem(file, readSource(file))
     );

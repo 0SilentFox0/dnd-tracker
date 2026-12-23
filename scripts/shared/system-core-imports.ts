@@ -1,20 +1,18 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { importSpecs } from './import-specs';
+import { SYSTEM_UI_KIT } from './ui-layers.mjs';
+
 const ROOT = path.resolve(__dirname, '../..');
 
 const SYSTEMS_DIR = 'systems';
-
-const LAYERS = ['rules', 'server'];
 
 const SKIP_DIRS = new Set(['node_modules', '__tests__']);
 
 const SOURCE_FILE = /\.tsx?$/;
 
 const TEST_FILE = /\.test\.tsx?$/;
-
-const IMPORT_RE =
-    /(?:\bfrom\s+|\bimport\s*\(\s*|\bimport\s+)(['"])(@\/[^'"]+)\1/g;
 
 const ALLOWED_ROOTS = [
     '@/lib/utils/battle/kit',
@@ -26,9 +24,27 @@ const ALLOWED_ROOTS = [
     '@/lib/constants',
 ];
 
-export const isAllowedCorePath = (spec: string): boolean =>
+/** What `ui-layers/zone` gives to system UI: the kits and the domain-free bottom of core */
+const UI_ALLOWED_ROOTS = [
+    '@/components/ui',
+    '@/components/hud',
+    '@/components/common',
+    '@/components/systems/types',
+    '@/lib/hooks/common',
+];
+
+const UI_ALLOWED_EXACT: readonly string[] = ['@/lib/utils', ...SYSTEM_UI_KIT];
+
+const UI_LAYERS = ['ui', 'hooks'];
+
+const under = (roots: readonly string[], spec: string): boolean =>
+    roots.some((root) => spec === root || spec.startsWith(`${root}/`));
+
+export const isAllowedCorePath = (spec: string, layer = 'rules'): boolean =>
     spec.startsWith('@/systems/') ||
-    ALLOWED_ROOTS.some((root) => spec === root || spec.startsWith(`${root}/`));
+    under(ALLOWED_ROOTS, spec) ||
+    (UI_LAYERS.includes(layer) &&
+        (under(UI_ALLOWED_ROOTS, spec) || UI_ALLOWED_EXACT.includes(spec)));
 
 const walk = (rel: string): string[] =>
     fs
@@ -43,21 +59,27 @@ const walk = (rel: string): string[] =>
                 : [];
         });
 
-export const systemSourceFiles = (): string[] =>
-    fs
-        .readdirSync(path.join(ROOT, SYSTEMS_DIR), { withFileTypes: true })
-        .filter((e) => e.isDirectory())
-        .flatMap((sys) =>
-            LAYERS.map((layer) => `${SYSTEMS_DIR}/${sys.name}/${layer}`)
-                .filter((dir) => fs.existsSync(path.join(ROOT, dir)))
-                .flatMap(walk)
-        )
-        .sort();
+export const systemSourceFiles = (): string[] => walk(SYSTEMS_DIR).sort();
 
-export const coreImportsOf = (source: string): string[] =>
-    [...source.matchAll(IMPORT_RE)]
-        .map((m) => m[2])
-        .filter((spec) => !isAllowedCorePath(spec));
+/** `systems/<id>/<layer>/...`; files next to `index.ts` are the layer `root` */
+export const layerOfFile = (file: string): string => {
+    const parts = file.split('/');
+
+    return parts.length > 3 ? parts[2] : 'root';
+};
+
+/** `rules` and `server` stay one counter, so its numbers compare with the ones before the other layers were counted */
+export const counterOfFile = (file: string): string => {
+    const layer = layerOfFile(file);
+
+    return layer === 'rules' || layer === 'server' ? 'rules+server' : layer;
+};
+
+export const coreImportsOf = (file: string, source: string): string[] =>
+    importSpecs(file, source).filter(
+        (spec) =>
+            spec.startsWith('@/') && !isAllowedCorePath(spec, layerOfFile(file))
+    );
 
 export const systemOfFile = (file: string): string => file.split('/')[1];
 
@@ -72,15 +94,20 @@ export const scanCoreImports = (
         fs.readFileSync(path.join(ROOT, f), 'utf8')
 ): CoreImportRecord[] =>
     files.flatMap((file) =>
-        coreImportsOf(read(file)).map((spec) => ({ file, spec }))
+        coreImportsOf(file, read(file)).map((spec) => ({ file, spec }))
     );
 
+/** `{ counter: { file: imports } }` */
 export const countCoreImports = (
     records: readonly CoreImportRecord[] = scanCoreImports()
-): Record<string, number> => {
-    const counts: Record<string, number> = {};
+): Record<string, Record<string, number>> => {
+    const counts: Record<string, Record<string, number>> = {};
 
-    for (const { file } of records) counts[file] = (counts[file] ?? 0) + 1;
+    for (const { file } of records) {
+        const counter = (counts[counterOfFile(file)] ??= {});
+
+        counter[file] = (counter[file] ?? 0) + 1;
+    }
 
     return counts;
 };
@@ -123,12 +150,14 @@ if (require.main === module) {
 
     const usage = pathUsage(records);
 
-    const total = Object.values(countCoreImports(records)).reduce(
-        (s, n) => s + n,
-        0
-    );
+    for (const [counter, files] of Object.entries(countCoreImports(records)))
+        console.log(
+            `${counter}: ${Object.values(files).reduce((s, n) => s + n, 0)} imports in ${Object.keys(files).length} files`
+        );
 
-    console.log(`total imports: ${total}, distinct paths: ${usage.length}`);
+    console.log(
+        `total imports: ${records.length}, distinct paths: ${usage.length}`
+    );
 
     for (const u of usage.slice(0, Number(process.argv[2] ?? 60)))
         console.log(

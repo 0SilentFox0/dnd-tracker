@@ -4,7 +4,7 @@ export const HEROSCALING_META = {
     module: 'heroscaling',
     kind: 'addon',
     keys: [],
-    aliases: ['heroScaling'],
+    aliases: ['heroScaling', 'heroArchetype', 'heroDmMultiplier'],
     requires: ['d20'],
     claims: ['progression.maxHp'],
     toggle: 'setup',

@@ -8,10 +8,19 @@ import {
 import { readCoreImportsExempt } from '@/scripts/shared/system-ratchet';
 
 describe('system core-imports ratchet', () => {
-    const exempt = readCoreImportsExempt();
+    const exempt = Object.assign({}, ...Object.values(readCoreImportsExempt()));
 
     it('counts match the recorded numbers exactly', () => {
-        const found = countCoreImports();
+        const byLayer = countCoreImports();
+
+        expect(Object.keys(readCoreImportsExempt()).sort()).toEqual(
+            Object.keys(byLayer).sort()
+        );
+
+        const found: Record<string, number> = Object.assign(
+            {},
+            ...Object.values(byLayer)
+        );
 
         const problems = [
             ...Object.entries(found)
@@ -40,15 +49,15 @@ describe('system core-imports ratchet', () => {
                 "import { x } from '@/lib/utils/battle/some-deep-path';\nimport { y } from '@/lib/utils/battle/kit';"
         );
 
-        const found = countCoreImports(records);
-
-        expect(found[file]).toBe(1);
-        expect(found[file]).toBeGreaterThan(exempt[file] ?? 0);
+        expect(countCoreImports(records)).toEqual({
+            'rules+server': { [file]: 1 },
+        });
     });
 
     it('allows kit, shared roots and system-internal paths', () =>
         expect(
             coreImportsOf(
+                'systems/fake/rules/new.ts',
                 [
                     "import a from '@/lib/utils/battle/kit';",
                     "import b from '@/lib/server/systems/kit';",
@@ -58,4 +67,46 @@ describe('system core-imports ratchet', () => {
                 ].join('\n')
             )
         ).toEqual([]));
+
+    it('a relative path out of the system is the same import', () =>
+        expect(
+            coreImportsOf(
+                'systems/fake/rules/new.ts',
+                [
+                    "import a from '../../../lib/utils/battle/some-deep-path';",
+                    "import b from '../server/x';",
+                    "import c from './y';",
+                    "import d from '../../wfrp/rules/x';",
+                    "import e from 'zod';",
+                ].join('\n')
+            )
+        ).toEqual(['@/lib/utils/battle/some-deep-path']));
+
+    it('counts every layer and the root files on their own', () => {
+        const source = "import { x } from '@/lib/utils/battle/deep';";
+
+        const files = ['ui/X.tsx', 'hooks/useX.ts', 'api/x.ts', 'index.ts'].map(
+            (f) => `systems/fake/${f}`
+        );
+
+        expect(countCoreImports(scanCoreImports(files, () => source))).toEqual({
+            ui: { 'systems/fake/ui/X.tsx': 1 },
+            hooks: { 'systems/fake/hooks/useX.ts': 1 },
+            api: { 'systems/fake/api/x.ts': 1 },
+            root: { 'systems/fake/index.ts': 1 },
+        });
+    });
+
+    it('the UI kits are free for ui and hooks only', () => {
+        const source = [
+            "import { Button } from '@/components/ui/button';",
+            "import { cn } from '@/lib/utils';",
+            "import { CombatRow } from '@/components/character-profile/combat/CombatRow';",
+        ].join('\n');
+
+        expect(coreImportsOf('systems/fake/ui/X.tsx', source)).toEqual([]);
+        expect(coreImportsOf('systems/fake/rules/x.ts', source)).toHaveLength(
+            3
+        );
+    });
 });

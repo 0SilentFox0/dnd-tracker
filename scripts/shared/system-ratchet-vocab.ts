@@ -10,13 +10,21 @@ import { SYSTEM_META, type SystemMeta } from '@/lib/utils/rules/systems/meta';
 
 export type CountsByModule = Record<string, Record<string, number>>;
 
-/** Files where a token names something else; `legendary` there is the item rarity every system shares */
-const HOMONYMS: Record<string, readonly string[]> = {
-    legendary: [
-        'lib/constants/artifacts.ts',
-        'lib/constants/import-aliases/index.ts',
-        'lib/server/compendium-import/adapters/content/item.ts',
-    ],
+/** `{ token: { file: what the word means there } }`: uses that are not the rule of the system */
+const HOMONYMS: Record<string, Record<string, string>> = {
+    legendary: {
+        'lib/constants/artifacts.ts': 'item rarity',
+        'lib/constants/import-aliases/index.ts': 'item rarity',
+        'lib/server/compendium-import/adapters/content/item.ts': 'item rarity',
+    },
+    fate: {
+        'lib/utils/characters/generate/backstory.en.ts': 'plain word of a story',
+    },
+    wound: {
+        'components/fx/animations/sunbeam.ts': 'burn marks of the animation',
+        'lib/constants/import-aliases/kinds/spells.ts': 'Cure Wounds spell',
+        'lib/server/demo/seed/heroes.ts': 'Cure Wounds spell',
+    },
 };
 
 // Split camelCase before matching so 'fateMax' yields 'fate max'; the word bounds then reject 'fatal'.
@@ -60,7 +68,7 @@ export const vocabTokensOf = (): Record<string, readonly string[]> =>
     );
 
 const tokensIn = (file: string, tokens: readonly string[]) =>
-    tokens.filter((t) => !HOMONYMS[t]?.includes(file));
+    tokens.filter((t) => !HOMONYMS[t]?.[file]);
 
 /** `{ module: { file: hits } }` of the rule words of each system in core code */
 export const scanVocab = (): CountsByModule => {
@@ -88,13 +96,16 @@ export const scanVocab = (): CountsByModule => {
     );
 };
 
-export const staleHomonyms = (): string[] =>
-    Object.entries(HOMONYMS).flatMap(([token, files]) =>
-        files
+export const staleHomonyms = (): string[] => {
+    const scanned = new Set(sourceFiles());
+
+    return Object.entries(HOMONYMS).flatMap(([token, files]) =>
+        Object.keys(files)
             .filter(
                 (file) =>
-                    !sourceFiles().includes(file) ||
+                    !scanned.has(file) ||
                     countVocab(readSource(file), [token]) === 0
             )
             .map((file) => `${token}: ${file}`)
     );
+};

@@ -49,7 +49,7 @@ export const readImportsExempt = (): ImportEntry[] =>
 export const readLiteralsExempt = (): Record<string, number> =>
     JSON.parse(readSource(LITERALS_FILE));
 
-export const readCoreImportsExempt = (): Record<string, number> =>
+export const readCoreImportsExempt = (): CountsByModule =>
     JSON.parse(readSource(CORE_IMPORTS_FILE));
 
 const sortedObject = (o: Counts): Counts =>
@@ -70,7 +70,7 @@ interface Snapshot {
     surface: SurfaceExempt;
     literals: Counts;
     vocab: CountsByModule;
-    coreImports: Counts;
+    coreImports: CountsByModule;
 }
 
 /** Each inner entry may only shrink on its own: fewer wfrp words do not pay for new d20 words */
@@ -83,7 +83,7 @@ const sectionsOf = (s: Snapshot): Record<string, CountsByModule> => ({
     },
     [LITERALS_FILE]: { literals: s.literals },
     [VOCAB_FILE]: s.vocab,
-    [CORE_IMPORTS_FILE]: { coreImports: s.coreImports },
+    [CORE_IMPORTS_FILE]: s.coreImports,
 });
 
 const recordedSnapshot = (): Snapshot => ({
@@ -109,7 +109,7 @@ const scannedSnapshot = (): Snapshot => {
         },
         literals: sortedObject(scanLiterals()),
         vocab: sortedGroups(scanVocab()),
-        coreImports: sortedObject(countCoreImports()),
+        coreImports: sortedGroups(countCoreImports()),
     };
 };
 
@@ -188,6 +188,9 @@ if (require.main === module) {
 
         for (const [module, counts] of Object.entries(readVocabExempt()))
             console.info(`vocab ${module}: ${totals(counts)}`);
+
+        for (const [layer, counts] of Object.entries(readCoreImportsExempt()))
+            console.info(`core imports of ${layer}: ${totals(counts)}`);
     }
 
     if (process.argv.includes('--summary')) printVocabSummary();

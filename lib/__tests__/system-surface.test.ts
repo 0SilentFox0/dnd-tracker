@@ -1,14 +1,19 @@
 import { describe, expect, it } from 'vitest';
 
+import { SYSTEM_META, type SystemMeta } from '@/lib/utils/rules/systems/meta';
 import {
     countModuleModelAccess,
     countModuleSurface,
+    moduleModels,
     readSurfaceExempt,
     scanCoreMessageKeys,
     scanModuleSchemaFiles,
     scanModuleSurface,
     scanSchemaColumns,
 } from '@/scripts/shared/system-ratchet';
+
+/** Content kinds a system owns whose Prisma model is not in its `contentTables`, so model access is not counted; only shrinks */
+const KINDS_WITHOUT_TABLE = ['d20: classes'];
 
 const ids = [
     'morale',
@@ -72,6 +77,49 @@ describe('module surface ratchet', () => {
     ])('model access %s in %s is %i', (text, file, n) =>
         expect(countModuleModelAccess(text, file)).toBe(n)
     );
+
+    it('a model is seen as soon as its system lists it in contentTables', () => {
+        const source = 'await prisma.gameClass.findMany()';
+
+        const table = {
+            key: 'classes',
+            model: 'GameClass',
+            delegate: 'gameClass',
+            order: 4,
+        };
+
+        const meta: SystemMeta = {
+            module: 'd20',
+            keys: ['d20'],
+            i18n: {},
+            contentTables: [table],
+        };
+
+        expect(
+            countModuleModelAccess(source, 'lib/a.ts', moduleModels([meta]))
+        ).toBe(1);
+        expect(
+            countModuleModelAccess(
+                source,
+                'systems/d20/a.ts',
+                moduleModels([meta])
+            )
+        ).toBe(0);
+    });
+
+    it('every content kind of a system has its table, except the known ones', () => {
+        const missing = (SYSTEM_META as readonly SystemMeta[]).flatMap((m) => {
+            const tables = new Set(
+                (m.contentTables ?? []).map((t) => t.kind ?? t.key)
+            );
+
+            return (m.contentKinds ?? [])
+                .filter((kind) => !tables.has(kind))
+                .map((kind) => `${m.module}: ${kind}`);
+        });
+
+        expect(missing).toEqual(KINDS_WITHOUT_TABLE);
+    });
 
     it('finds module columns in a schema', () =>
         expect(

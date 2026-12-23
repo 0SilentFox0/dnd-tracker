@@ -115,23 +115,26 @@ export const countModuleSurface = (
     names: readonly string[]
 ): number => fragmentHits(stripComments(text), fragmentRe(names));
 
-/** Prisma models that belong to a system, keyed by the delegate name */
-export const MODULE_MODELS: Record<string, string> = Object.fromEntries(
-    (SYSTEM_META as readonly SystemMeta[]).flatMap((m) => [
-        ...(m.contentTables ?? []).flatMap((t) => [
-            [t.delegate, m.module],
-            [`${t.delegate}Base`, m.module],
-        ]),
-        ...(m.detachRefs ?? [])
-            .filter((r) => r.viaCharacter)
-            .map((r) => [r.model, m.module]),
-    ])
-);
+/** Prisma models that belong to a system, keyed by the delegate name; a model is seen once its system lists it in `contentTables` */
+export const moduleModels = (
+    metas: readonly SystemMeta[] = SYSTEM_META
+): Record<string, string> =>
+    Object.fromEntries(
+        metas.flatMap((m) => [
+            ...(m.contentTables ?? []).flatMap((t) => [
+                [t.delegate, m.module],
+                [`${t.delegate}Base`, m.module],
+            ]),
+            ...(m.detachRefs ?? [])
+                .filter((r) => r.viaCharacter)
+                .map((r) => [r.model, m.module]),
+        ])
+    );
 
 export const countModuleModelAccess = (
     text: string,
     file = '',
-    models: Record<string, string> = MODULE_MODELS
+    models: Record<string, string> = moduleModels()
 ): number => {
     const own = (model: string) => file.startsWith(`systems/${models[model]}/`);
 
@@ -151,6 +154,8 @@ export const scanModuleSurface = (): Record<string, number> => {
 
     const names = allModuleNames();
 
+    const models = moduleModels();
+
     const out: Record<string, number> = {};
 
     for (const file of sourceFiles()) {
@@ -160,7 +165,7 @@ export const scanModuleSurface = (): Record<string, number> => {
 
         const count =
             countModuleSurface(text, names) +
-            countModuleModelAccess(text, file);
+            countModuleModelAccess(text, file, models);
 
         if (count > 0) out[file] = count;
     }

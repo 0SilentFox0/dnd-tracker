@@ -16,6 +16,9 @@ export const WFRP_META = {
         'channelling',
         'overcast',
         'percentile',
+        'talent',
+        'psychology',
+        'wound',
     ],
     distance: { unit: 'yd', perCell: 2 },
     vocab: {

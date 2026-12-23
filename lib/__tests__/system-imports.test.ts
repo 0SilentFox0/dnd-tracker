@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+import { importSpecs } from '@/scripts/shared/import-specs';
 import {
     importsSystem,
     isImportAllowed,
@@ -38,6 +39,7 @@ describe('system imports ratchet', () => {
             (e) =>
                 !fs.existsSync(path.join(ROOT, e.file)) ||
                 !importsSystem(
+                    e.file,
                     fs.readFileSync(path.join(ROOT, e.file), 'utf8')
                 ) ||
                 isImportAllowed(e.file)
@@ -52,11 +54,30 @@ describe('system imports ratchet', () => {
         expect(scanImporters().filter((file) => !listed.has(file))).toEqual([]);
     });
 
+    it.each([
+        "import { x } from '@/systems/wfrp/rules';",
+        "import { x } from '../../systems/wfrp/rules';",
+        "export * from '../../systems/wfrp/rules';",
+        "const m = await import('../../systems/wfrp/rules');",
+        'const m = await import(`@/systems/${id}/rules`);',
+        "import '../../systems/wfrp/rules';",
+    ])('sees %s', (source) =>
+        expect(importsSystem('lib/utils/new.ts', source)).toBe(true)
+    );
+
+    it.each([
+        "import { x } from '@/lib/utils/rules/systems/lookup';",
+        "import { x } from './systems/lookup';",
+        "import { x } from '../rules/systems/lookup';",
+    ])('does not take %s for a system', (source) =>
+        expect(importsSystem('lib/utils/new.ts', source)).toBe(false)
+    );
+
     it('the rules barrel does not grow its @/systems/ re-exports (D69)', () => {
-        const lines = fs
-            .readFileSync(path.join(ROOT, BARREL), 'utf8')
-            .split('\n')
-            .filter((l) => l.includes('from "@/systems/')).length;
+        const lines = importSpecs(
+            BARREL,
+            fs.readFileSync(path.join(ROOT, BARREL), 'utf8')
+        ).filter((spec) => spec.startsWith('@/systems/')).length;
 
         expect(lines).toBeLessThanOrEqual(BARREL_MAX_SYSTEM_IMPORT_LINES);
     });
