@@ -17,6 +17,7 @@ import { outcomeFor } from '@/lib/utils/battle/spell/cast/outcome';
 import { settleSpellHits } from '@/lib/utils/battle/spell/cast/spell-hit';
 import {
     canDealDamage,
+    hasOwnDamage,
     isDamageEffect,
     NO_TARGET_KINDS,
     type Outcome,
@@ -318,7 +319,10 @@ function applyOne(state: SpellCastState, effect: Effect, at: EffectAt): void {
     )
         return;
 
-    if (outcome.skip || (outcome.factor < 1 && !usesRoll(effect))) return;
+    const own = hasOwnDamage(effect);
+
+    if (outcome.skip || (outcome.factor < 1 && !usesRoll(effect) && !own))
+        return;
 
     if (outcome.halfMiss && effect.kind !== 'dealDamage') return;
 
@@ -333,13 +337,12 @@ function applyOne(state: SpellCastState, effect: Effect, at: EffectAt): void {
     );
 
     if (effect.kind === 'dealDamage')
-        dealSpellDamage(
-            state,
-            effect,
+        dealSpellDamage(state, effect, {
             id,
-            roll,
             index,
-            !!outcome.attack?.crit
-        );
+            roll,
+            crit: !!outcome.attack?.crit,
+            ownShare: own ? outcome.factor * (outcome.halfMiss ? 0.5 : 1) : 1,
+        });
     else runEffect(state, effect, effectIndex, [id], roll);
 }

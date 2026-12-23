@@ -159,6 +159,10 @@ export const readsEventDamage = (e: Effect) =>
     'percentOf' in e.amount &&
     e.amount.percentOf === 'eventDamage';
 
+/** Damage with its own dice, number or formula: a made save or a half miss scales it apart from the spell roll */
+export const hasOwnDamage = (e: Effect) =>
+    e.kind === 'dealDamage' && !usesRoll(e) && !readsEventDamage(e);
+
 type ChooseOneSpellOnlyKind = Extract<
     ChooseOneOption,
     {

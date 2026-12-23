@@ -24,6 +24,8 @@ const rules = parseRules(initialRules({ key: 'dnd5e' }));
 
 const FAIL = 2;
 
+const SAVE = 19;
+
 type Definition = CastableSpell['definition'];
 
 const part = (
@@ -301,6 +303,78 @@ describe('abilities that answer to damage', () => {
         const r = cast(strike, guarded(trigger));
 
         expect(r.stats).toMatchObject({ currentHp: 60 - 14, tempHp });
+    });
+});
+
+describe('a part with its own dice', () => {
+    const cold = part('cold', '2d6');
+
+    // rng 0.5 rolls 4 on each d6
+    const COLD = 8;
+
+    const storm = (over: Partial<Definition> = {}) =>
+        spellOf([fire, cold], over);
+
+    const resolution = (onSuccess: 'half' | 'none') => ({
+        resolution: { kind: 'save' as const, ability: 'dexterity' as const, onSuccess },
+    });
+
+    it.each([
+        ['failed save: full', FAIL, resolution('half'), 7 + COLD],
+        ['made save: half of each part', SAVE, resolution('half'), 3 + COLD / 2],
+        ['made save for nothing', SAVE, resolution('none'), undefined],
+    ])('%s', (_name, d20, over, change) => {
+        expect(cast(storm(over), foe(), { d20 }).change).toBe(change);
+    });
+
+    it.each([
+        ['a flat number', 5, 2],
+        ['a formula', { formula: '3 + 4' }, 3],
+    ])('made save halves %s', (_name, amount, half) => {
+        const r = cast(spellOf([part('cold', amount)]), foe(), { d20: SAVE });
+
+        expect(r.change).toBe(half);
+    });
+
+    it('evasion: half on a failed save, nothing on a made one', () => {
+        const rogue = grantPassive(foe(), [{ kind: 'flag', flag: 'evasion' }]);
+
+        expect(cast(storm(), rogue).change).toBe(3 + COLD / 2);
+        expect(cast(storm(), rogue, { d20: SAVE }).change).toBeUndefined();
+    });
+
+    it('half on a miss halves it too', () => {
+        const orb = storm({
+            resolution: { kind: 'attack', halfOnMiss: true },
+        });
+
+        expect(cast(orb, foe(), { d20: 3 }).change).toBe(3 + COLD / 2);
+    });
+
+    it('a made save still avoids conditions and damage over time', () => {
+        const burn: Effect = {
+            kind: 'dot',
+            damagePerRound: '5d4',
+            damageType: 'acid',
+            duration: { rounds: 1 },
+        };
+
+        const spell = spellOf([fire, cold, poison, burn]);
+
+        const effectsAfter = (d20: number) =>
+            cast(spell, foe(), { d20 }).after.battleData.activeEffects;
+
+        expect(effectsAfter(FAIL)).toHaveLength(2);
+        expect(effectsAfter(SAVE)).toEqual([]);
+    });
+
+    it('a made save spares the target from a kill threshold', () => {
+        const word = spellOf([
+            { ...part('radiant', 0), killIfHpAtMost: 20 } as Effect,
+        ]);
+
+        expect(cast(word, foe()).stats.currentHp).toBe(0);
+        expect(cast(word, foe(), { d20: SAVE }).stats.currentHp).toBe(20);
     });
 });
 

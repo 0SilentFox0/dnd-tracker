@@ -88,12 +88,20 @@ function scheduleHit(
     return true;
 }
 
+interface SpellDamageAt {
+    id: string;
+    index: number;
+    roll: number;
+    crit: boolean;
+    /** Share of the effect's own dice the target takes; the spell roll comes in already scaled */
+    ownShare: number;
+}
+
 function plannedDamage(
     state: SpellCastState,
     effect: Extract<Effect, { kind: 'dealDamage' }>,
     target: BattleParticipant,
-    roll: number,
-    index: number
+    { roll, index, ownShare }: SpellDamageAt
 ) {
     const { flow, spell } = state;
 
@@ -109,7 +117,7 @@ function plannedDamage(
           ).length
         : 1;
 
-    const raw = Array.from({ length: rolls }).reduce<number>(
+    const rolled = Array.from({ length: rolls }).reduce<number>(
         (sum) =>
             sum +
             resolveAmount(effect.amount, {
@@ -123,11 +131,14 @@ function plannedDamage(
         0
     );
 
+    const raw = Math.floor(rolled * ownShare);
+
     const share = effect.falloff
         ? effect.falloff[Math.min(index, effect.falloff.length - 1)]
         : 100;
 
-    const lethal = isLethal(target, effect.killIfHpAtMost);
+    const lethal =
+        ownShare === 1 && isLethal(target, effect.killIfHpAtMost);
 
     const planned = lethal
         ? lethalAmount(target)
@@ -143,22 +154,15 @@ function plannedDamage(
 export function dealSpellDamage(
     state: SpellCastState,
     effect: Extract<Effect, { kind: 'dealDamage' }>,
-    id: string,
-    roll: number,
-    index: number,
-    crit = false
+    at: SpellDamageAt
 ): void {
     const { flow, spell } = state;
 
+    const { id } = at;
+
     const target = getP(flow, id);
 
-    const { lethal, planned } = plannedDamage(
-        state,
-        effect,
-        target,
-        roll,
-        index
-    );
+    const { lethal, planned } = plannedDamage(state, effect, target, at);
 
     if (planned <= 0 || fallDamageNegated(flow.ps, id, effect)) return;
 
@@ -231,7 +235,7 @@ export function dealSpellDamage(
                     note: immunityNote(victim.basicInfo.name, steps),
                 }),
         },
-        crit
+        at.crit
     );
 
     state.dealt += finalDamage;
