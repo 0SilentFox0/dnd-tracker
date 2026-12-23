@@ -1,4 +1,5 @@
 /** Writes to the DB: local Docker DB only (pnpm db:local); skipped on any other host. */
+import type { Prisma } from '@prisma/client';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/server/systems/registry';
@@ -205,6 +206,17 @@ const scene = () =>
         select: { status: true, settlement: true },
     });
 
+const createForeignHero = () =>
+    prisma.campaign.create({
+        data: {
+            id: ids.foreignCampaign,
+            name: 'Foreign',
+            inviteCode: 'settle-foreign-code',
+            dmUserId: ids.dm,
+            characters: { create: heroRow(ids.foreignHero) },
+        },
+    });
+
 async function cleanup() {
     await prisma.campaign.deleteMany({ where: { id: { in: campaignIds } } });
     await prisma.user.deleteMany({ where: { id: ids.dm } });
@@ -336,15 +348,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())('battle settlement (local DB)', () => 
     });
 
     it('a fighter whose hero belongs to another campaign leaves its sheet, inventory and logs alone', async () => {
-        await prisma.campaign.create({
-            data: {
-                id: ids.foreignCampaign,
-                name: 'Foreign',
-                inviteCode: 'settle-foreign-code',
-                dmUserId: ids.dm,
-                characters: { create: heroRow(ids.foreignHero) },
-            },
-        });
+        await createForeignHero();
 
         const battle = await loadBattle(prisma, {
             battleId: ids.battle,
@@ -386,6 +390,46 @@ describe.skipIf(!isLocalDevDatabaseEnv())('battle settlement (local DB)', () => 
         expect((await scene()).settlement).not.toHaveProperty([
             ids.foreignHero,
         ]);
+
+        const where = { characterId: ids.foreignHero };
+
+        expect(await prisma.characterLog.count({ where })).toBe(0);
+        expect(await prisma.inventoryLog.count({ where })).toBe(0);
+    });
+
+    it('a rollback returns nothing to a hero of another campaign named in the settlement', async () => {
+        await createForeignHero();
+
+        const own = await sheet();
+
+        const foreign = await sheet(ids.foreignHero);
+
+        await run('complete', { result: 'victory' });
+
+        const { settlement } = await scene();
+
+        const { [ids.hero]: entry } = settlement as Prisma.JsonObject;
+
+        expect(entry).toMatchObject({
+            xp: expect.any(Number),
+            items: expect.any(Array),
+            coins: expect.anything(),
+        });
+
+        await prisma.battleScene.update({
+            where: { id: ids.battle },
+            data: {
+                settlement: {
+                    [ids.hero]: entry,
+                    [ids.foreignHero]: entry,
+                } as Prisma.InputJsonObject,
+            },
+        });
+
+        await rollbackLast();
+
+        expect((await sheet()).inventory).toEqual(own.inventory);
+        expect(await sheet(ids.foreignHero)).toEqual(foreign);
 
         const where = { characterId: ids.foreignHero };
 

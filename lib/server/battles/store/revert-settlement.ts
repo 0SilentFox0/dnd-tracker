@@ -257,7 +257,8 @@ export async function revertSettlement(
             tx,
             Object.entries(settlement).flatMap(([id, s]) =>
                 s.xp || s.system ? [id] : []
-            )
+            ),
+            battle.campaignId
         );
 
         left = await takeBackAdditions(tx, battle, settlement, locked);
