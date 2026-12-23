@@ -25,6 +25,15 @@ export function SceneContextPanel({
 
     const [tab, setTab] = useState<Tab>('media');
 
+    // tabs are keepMounted, but the world controls fetch maps: mount them on first visit
+    const [seenLocation, setSeenLocation] = useState(false);
+
+    const selectTab = (next: Tab) => {
+        setTab(next);
+
+        if (next === 'location') setSeenLocation(true);
+    };
+
     return (
         <div className="sd-ctx" data-layout={layout}>
             <div className="sd-panel sd-ctx-head" data-tour="scenario.dock">
@@ -37,7 +46,7 @@ export function SceneContextPanel({
             </div>
             <HudTabs<Tab>
                 value={tab}
-                onValueChange={setTab}
+                onValueChange={selectTab}
                 keepMounted
                 styles={{ variant: 'line', trigger: 'sd-tab' }}
                 tabs={[
@@ -57,7 +66,7 @@ export function SceneContextPanel({
                         id: 'location',
                         label: t('location'),
                         icon: <MapPin />,
-                        content: <LocationTab {...scene} />,
+                        content: seenLocation ? <LocationTab {...scene} /> : null,
                     },
                 ]}
             />

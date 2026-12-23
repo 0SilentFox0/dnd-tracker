@@ -112,6 +112,16 @@ export function battleAction(state: RowBattleState): BattleAction {
     return state.battle.status === BattleStatus.ACTIVE ? 'call' : 'none';
 }
 
+export const battleActionKey = (
+    action: Exclude<BattleAction, 'none'>,
+    called: boolean
+) =>
+    action === 'start'
+        ? 'startBattle'
+        : called
+          ? 'callAgain'
+          : 'callToBattle';
+
 const slideRows = (content: ScenarioContent) =>
     content.sections.flatMap((s) => s.rows.filter((r) => r.slide));
 

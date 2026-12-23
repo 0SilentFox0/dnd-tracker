@@ -10,8 +10,10 @@ import { SlideThumb } from '@/components/show/SlideThumb';
 import { BattleStatus } from '@/lib/constants/battle';
 import type { ScenarioPlay } from '@/lib/hooks/scenario';
 import { useTranslator } from '@/lib/i18n/use-translator';
+import { battleStatusLabel } from '@/lib/utils/scenario/battle-status';
 import {
     battleAction,
+    battleActionKey,
     markerOnScreen,
     rowBattleState,
     rowSlideState,
@@ -142,14 +144,7 @@ export function RowPlayControls({
                     <span className="sb-bind-name">
                         {battle.battle.name}{' '}
                         <small>
-                            ·{' '}
-                            {tAll.has(
-                                `dashboard.battleStatus.${battle.battle.status}`
-                            )
-                                ? tAll(
-                                      `dashboard.battleStatus.${battle.battle.status}`
-                                  )
-                                : battle.battle.status}
+                            · {battleStatusLabel(tAll, battle.battle.status)}
                         </small>
                     </span>
                     {action !== 'none' && (
@@ -159,11 +154,7 @@ export function RowPlayControls({
                             disabled={play.pending}
                             onClick={() => play.runBattle(row)}
                         >
-                            {action === 'start'
-                                ? t('startBattle')
-                                : battle.called
-                                  ? t('callAgain')
-                                  : t('callToBattle')}
+                            {t(battleActionKey(action, battle.called))}
                         </HudButton>
                     )}
                     {battle.battle.status === BattleStatus.ACTIVE && (

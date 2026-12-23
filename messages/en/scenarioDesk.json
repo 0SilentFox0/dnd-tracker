@@ -61,7 +61,13 @@
             "media": "Media",
             "battle": "Battle",
             "location": "Location"
-        }
+        },
+        "slides": "Slides",
+        "locate": "Go to the slide's row",
+        "sound": "Sound for players",
+        "soundHint": "Pauses music for everyone (M)",
+        "noBattles": "No battles in this scene",
+        "noMarkers": "No markers"
     },
     "sheet": {
         "close": "Close"

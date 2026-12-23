@@ -8,7 +8,11 @@ import type { SceneTabProps, SectionTarget } from './types';
 import { DiceRoller } from '@/components/dice/DiceRoller';
 import { HudButton } from '@/components/hud';
 import type { ScenarioPlay } from '@/lib/hooks/scenario';
-import { battleAction, rowBattleState } from '@/lib/utils/scenario/play';
+import {
+    battleAction,
+    battleActionKey,
+    rowBattleState,
+} from '@/lib/utils/scenario/play';
 import type { ScenarioContent } from '@/types/scenario';
 
 function battleTarget(
@@ -50,12 +54,9 @@ export function QuickActions({
 
     const target = battleTarget(page.content, play, section.activeId);
 
-    const battleLabel =
-        target?.action === 'call'
-            ? target.called
-                ? tp('callAgain')
-                : tp('callToBattle')
-            : tp('startBattle');
+    const battleLabel = tp(
+        battleActionKey(target?.action ?? 'start', !!target?.called)
+    );
 
     return (
         <div className="sd-qa2">

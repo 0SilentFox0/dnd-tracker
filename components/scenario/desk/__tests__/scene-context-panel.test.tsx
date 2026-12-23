@@ -26,6 +26,12 @@ vi.mock('@/components/dice/DiceRoller', () => ({
     DiceRoller: ({ label }: { label: string }) => <button>{label}</button>,
 }));
 
+vi.mock('../context/BattleTab', () => ({ BattleTab: () => null }));
+vi.mock('../context/MediaTab', () => ({ MediaTab: () => null }));
+vi.mock('../context/LocationTab', () => ({
+    LocationTab: () => <div data-testid="location" />,
+}));
+
 afterEach(() => {
     cleanup();
     active.session = null;
@@ -145,6 +151,19 @@ describe('SceneContextPanel', () => {
                 .getByRole('button', { name: 'Почати бій' })
                 .hasAttribute('disabled')
         ).toBe(true);
+    });
+
+    it('mounts the location tab only once visited and keeps it', () => {
+        render(panel(play(), { activeId: 's1' }));
+
+        expect(screen.queryByTestId('location')).toBeNull();
+
+        const tab = (name: string) =>
+            fireEvent.mouseDown(screen.getByRole('tab', { name }));
+
+        tab('Локація');
+        tab('Бій');
+        expect(screen.getByTestId('location')).toBeTruthy();
     });
 
     it('has the dice action, three tabs and the tour anchor', () => {
