@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { XpBalanceSummary } from '@/components/battle/setup/balance/XpBalanceSummary';
 import { computeXpBudget } from '@/lib/utils/battle/balance/xp-budget';
+import { D20_ENCOUNTER_BUDGETS } from '@/systems/d20/rules/balance/encounter-budget';
 
 afterEach(cleanup);
 
@@ -15,7 +16,7 @@ const units = [
 describe('XpBalanceSummary', () => {
     it('складність, XP з множником, пороги, юніти без CR', () => {
         const xp = computeXpBudget({
-            edition: '2014',
+            budget: D20_ENCOUNTER_BUDGETS['2014'],
             heroLevels: [3, 3, 3, 3],
             enemies: [
                 { unitId: 'ogre', quantity: 2, xp: 450 },
@@ -43,7 +44,7 @@ describe('XpBalanceSummary', () => {
 
     it('2024 без множника; порожній склад — підказка', () => {
         const xp = computeXpBudget({
-            edition: '2024',
+            budget: D20_ENCOUNTER_BUDGETS['2024'],
             heroLevels: [3, 3, 3, 3],
             enemies: [{ unitId: 'ogre', quantity: 2, xp: 450 }],
         });

@@ -11,6 +11,7 @@ import {
 } from '@/components/battle/setup/participants/RosterPhoneBar';
 import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
 import { computeXpBudget } from '@/lib/utils/battle/balance/xp-budget';
+import { D20_ENCOUNTER_BUDGETS } from '@/systems/d20/rules/balance/encounter-budget';
 import type { BattlePreparationParticipant } from '@/types/battle';
 
 afterEach(cleanup);
@@ -104,7 +105,7 @@ describe('RosterBoard', () => {
 describe('BalanceMeter', () => {
     it('[?] відкриває деталі балансу', () => {
         const xp = computeXpBudget({
-            edition: '2014',
+            budget: D20_ENCOUNTER_BUDGETS['2014'],
             heroLevels: [3, 3, 3, 3],
             enemies: [{ unitId: 'ogre', quantity: 2, xp: 450 }],
         });
@@ -125,7 +126,7 @@ describe('BalanceMeter', () => {
 
     it('xp-режим показує складність і бюджет', () => {
         const xp = computeXpBudget({
-            edition: '2014',
+            budget: D20_ENCOUNTER_BUDGETS['2014'],
             heroLevels: [3, 3, 3, 3],
             enemies: [{ unitId: 'ogre', quantity: 2, xp: 450 }],
         });

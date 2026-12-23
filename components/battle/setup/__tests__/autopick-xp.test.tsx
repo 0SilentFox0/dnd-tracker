@@ -26,7 +26,12 @@ const suggestions = (
     ],
     done: true,
     race: '',
-    xp: { enabled, edition: '2014', difficulty: 'medium' },
+    xp: enabled
+        ? {
+              difficulties: ['easy', 'medium', 'hard', 'deadly'],
+              difficulty: 'medium',
+          }
+        : null,
     actions: {
         setRace: vi.fn(),
         suggest: vi.fn(),

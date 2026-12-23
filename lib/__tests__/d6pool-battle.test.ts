@@ -195,6 +195,24 @@ describe('core actions of a base without them', () => {
     });
 });
 
+describe('5e tables of a base without them', () => {
+    it('has no random critical effect and no encounter budget', async () => {
+        const { critCatalogOf } =
+            await import('@/lib/utils/battle/attack/crit-rules');
+
+        const { encounterBudgetOf } =
+            await import('@/lib/utils/battle/balance/xp-budget');
+
+        expect(critCatalogOf(DEFAULT_RULES)).toBeUndefined();
+        expect(
+            encounterBudgetOf({
+                ...DEFAULT_RULES,
+                encounters: { ...DEFAULT_RULES.encounters, balance: 'xp' },
+            })
+        ).toBeUndefined();
+    });
+});
+
 describe('import graph of the d6pool battle test', () => {
     it('stops at the generated system roots and reaches no systems/*', () => {
         const graph = staticGraph(

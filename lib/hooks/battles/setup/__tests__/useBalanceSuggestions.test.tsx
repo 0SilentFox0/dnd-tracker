@@ -3,24 +3,30 @@ import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
+import type { EncounterBudget } from '@/lib/utils/battle/balance/xp-budget';
 import type { BattlePreparationParticipant } from '@/types/battle';
+
+const sent = vi.hoisted(() => vi.fn());
 
 vi.mock('../../useBattleSetupQueries', () => ({
     useBattleBalance: () => ({
         isPending: false,
-        mutate: (_vars: unknown, opts: { onSuccess: (d: unknown) => void }) =>
+        mutate: (
+            vars: unknown,
+            opts: { onSuccess: (d: unknown) => void }
+        ) => {
+            sent(vars);
             opts.onSuccess({
                 suggestedEnemies: [
                     { unitId: 'wolf', quantity: 3 },
                     { unitId: 'bat', quantity: 1 },
                 ],
-            }),
+            });
+        },
     }),
 }));
 
 import { useBalanceSuggestions } from '../useBalanceSuggestions';
-
-import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
 describe('useBalanceSuggestions', () => {
     it('прийняття пропозиції зберігає резерв ворогів (обмежений кількістю) і не чіпає союзників', () => {
@@ -58,7 +64,7 @@ describe('useBalanceSuggestions', () => {
                     exists: true,
                 },
                 setParticipants,
-                encounters: DEFAULT_RULES.encounters,
+                budget: undefined,
             })
         );
 
@@ -103,7 +109,7 @@ describe('useBalanceSuggestions', () => {
                 participants,
                 allies: { value: { characterIds: ['h1'], units: [] }, exists: true },
                 setParticipants,
-                encounters: DEFAULT_RULES.encounters,
+                budget: undefined,
             })
         );
 
@@ -116,5 +122,47 @@ describe('useBalanceSuggestions', () => {
             { x: 0, y: 0 },
             { x: 1, y: 0 },
         ]);
+    });
+
+    it('offers the difficulties of the budget and sends the picked one', () => {
+        const suggestionsOf = (budget: EncounterBudget | undefined) =>
+            renderHook(() =>
+                useBalanceSuggestions({
+                    campaignId: 'c',
+                    participants: [],
+                    allies: {
+                        value: { characterIds: ['h1'], units: [] },
+                        exists: true,
+                    },
+                    setParticipants: vi.fn(),
+                    budget,
+                })
+            ).result;
+
+        const withBudget = suggestionsOf({
+            difficulties: ['calm', 'grim'],
+            defaultDifficulty: 'calm',
+            thresholds: () => [1, 2],
+            multiplier: () => 1,
+        });
+
+        expect(withBudget.current.xp).toEqual({
+            difficulties: ['calm', 'grim'],
+            difficulty: 'calm',
+        });
+
+        act(() => withBudget.current.actions.setDifficulty('grim'));
+        act(() => withBudget.current.actions.suggest());
+
+        expect(sent).toHaveBeenLastCalledWith(
+            expect.objectContaining({ xpDifficulty: 'grim' })
+        );
+
+        const without = suggestionsOf(undefined);
+
+        act(() => without.current.actions.suggest());
+
+        expect(without.current.xp).toBeNull();
+        expect(sent.mock.lastCall![0]).not.toHaveProperty('xpDifficulty');
     });
 });

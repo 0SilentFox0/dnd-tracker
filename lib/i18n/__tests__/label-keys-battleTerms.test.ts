@@ -2,13 +2,16 @@ import { describe } from 'vitest';
 
 import { expectLabelKeys } from '../test/label-keys';
 
-import { CRITICAL_FAIL_EFFECTS, CRITICAL_SUCCESS_EFFECTS } from '@/systems/d20/rules/crit/attack-table';
-import type { CriticalEffect } from '@/types/battle-crits';
-import { XP_DIFFICULTIES } from '@/lib/constants/experience';
+import { D20_ENCOUNTER_BUDGETS } from '@/systems/d20/rules/balance/encounter-budget';
+import {
+    CRITICAL_FAIL_EFFECTS,
+    CRITICAL_SUCCESS_EFFECTS,
+} from '@/systems/d20/rules/crit/attack-table';
 import {
     SAVE_FAIL_EFFECTS,
     SAVE_SUCCESS_EFFECTS,
 } from '@/systems/d20/rules/crit/save-table';
+import type { CriticalEffect } from '@/types/battle-crits';
 
 const critKeys = (effects: CriticalEffect[]) =>
     effects.flatMap((e) => [
@@ -43,7 +46,7 @@ describe('battleTerms has translations', () => {
     );
     expectLabelKeys('battleTerms', 'encounterDifficulty', [
         'trivial',
-        ...XP_DIFFICULTIES['2014'],
-        ...XP_DIFFICULTIES['2024'],
+        ...D20_ENCOUNTER_BUDGETS['2014'].difficulties,
+        ...D20_ENCOUNTER_BUDGETS['2024'].difficulties,
     ]);
 });

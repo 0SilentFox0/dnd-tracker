@@ -3,89 +3,39 @@ import { describe, expect, it } from 'vitest';
 import { setupXpBudget } from '@/lib/utils/battle/balance/setup';
 import {
     computeXpBudget,
-    encounterMultiplier,
-    isXpDifficultyOf,
-    partyThresholds,
+    encounterBudgetOf,
     pickXpRoster,
+    resolveDifficulty,
 } from '@/lib/utils/battle/balance/xp-budget';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { D20_ENCOUNTER_BUDGETS } from '@/systems/d20/rules/balance/encounter-budget';
 
 const party = (n: number, level: number) =>
     Array.from({ length: n }, () => level);
 
-describe('пороги', () => {
-    it('2014 (DMG): легкий / середній / складний / смертельний на героя', () => {
-        expect(partyThresholds('2014', [1])).toEqual({
-            easy: 25,
-            medium: 50,
-            hard: 75,
-            deadly: 100,
-        });
-        expect(partyThresholds('2014', [5])).toEqual({
-            easy: 250,
-            medium: 500,
-            hard: 750,
-            deadly: 1100,
-        });
-        expect(partyThresholds('2014', [11])).toEqual({
-            easy: 800,
-            medium: 1600,
-            hard: 2400,
-            deadly: 3600,
-        });
-        expect(partyThresholds('2014', [20])).toEqual({
-            easy: 2800,
-            medium: 5700,
-            hard: 8500,
-            deadly: 12700,
-        });
-        expect(partyThresholds('2014', party(4, 3))).toEqual({
-            easy: 300,
-            medium: 600,
-            hard: 900,
-            deadly: 1600,
-        });
+describe('encounterBudgetOf', () => {
+    const xpRules = {
+        ...DEFAULT_RULES,
+        encounters: { ...DEFAULT_RULES.encounters, balance: 'xp' as const },
+    };
+
+    it('is the budget of the system under the xp balance only', () => {
+        expect(encounterBudgetOf(xpRules)).toBe(D20_ENCOUNTER_BUDGETS['2014']);
+        expect(encounterBudgetOf(DEFAULT_RULES)).toBeUndefined();
     });
 
-    it('2024 (DMG): низька / помірна / висока на героя; рівень обрізається до 1–20', () => {
-        expect(partyThresholds('2024', [1])).toEqual({
-            low: 50,
-            moderate: 75,
-            high: 100,
-        });
-        expect(partyThresholds('2024', [10])).toEqual({
-            low: 1600,
-            moderate: 2300,
-            high: 3100,
-        });
-        expect(partyThresholds('2024', [20])).toEqual({
-            low: 6400,
-            moderate: 13200,
-            high: 22000,
-        });
-        expect(partyThresholds('2024', [0, 25])).toEqual({
-            low: 6450,
-            moderate: 13275,
-            high: 22100,
-        });
-    });
-});
-
-describe('множник кількості 2014', () => {
-    it('група 3–5', () => {
+    it('a system without a budget gives none, whatever the rules say', () => {
         expect(
-            [1, 2, 3, 6, 7, 10, 11, 14, 15, 30].map((m) =>
-                encounterMultiplier(m, 4)
-            )
-        ).toEqual([1, 1.5, 2, 2, 2.5, 2.5, 3, 3, 4, 4]);
+            encounterBudgetOf({ ...xpRules, system: { key: 'wfrp' } })
+        ).toBeUndefined();
     });
 
-    it('група < 3 — крок вгору, ≥ 6 — крок вниз', () => {
-        expect([1, 2, 15].map((m) => encounterMultiplier(m, 2))).toEqual([
-            1.5, 2, 5,
-        ]);
-        expect([1, 2, 15].map((m) => encounterMultiplier(m, 6))).toEqual([
-            0.5, 1, 3,
-        ]);
+    it('a difficulty of another budget falls back to the default', () => {
+        const budget = D20_ENCOUNTER_BUDGETS['2014'];
+
+        expect(resolveDifficulty(budget, 'deadly')).toBe('deadly');
+        expect(resolveDifficulty(budget, 'low')).toBe('medium');
+        expect(resolveDifficulty(budget, undefined)).toBe('medium');
     });
 });
 
@@ -95,12 +45,11 @@ describe('computeXpBudget', () => {
     it('2014: XP × множник, найвищий досягнутий поріг', () => {
         expect(
             computeXpBudget({
-                edition: '2014',
+                budget: D20_ENCOUNTER_BUDGETS['2014'],
                 heroLevels: party(4, 3),
                 enemies: [ogres],
             })
         ).toEqual({
-            edition: '2014',
             enemyXp: 900,
             adjustedXp: 1350,
             multiplier: 1.5,
@@ -112,7 +61,7 @@ describe('computeXpBudget', () => {
 
     it('2024: без множника', () => {
         const r = computeXpBudget({
-            edition: '2024',
+            budget: D20_ENCOUNTER_BUDGETS['2024'],
             heroLevels: party(4, 3),
             enemies: [ogres],
         });
@@ -128,14 +77,14 @@ describe('computeXpBudget', () => {
     it('мала група підвищує складність; нижче першого порогу — дрібниця', () => {
         expect(
             computeXpBudget({
-                edition: '2014',
+                budget: D20_ENCOUNTER_BUDGETS['2014'],
                 heroLevels: party(2, 3),
                 enemies: [{ unitId: 'ogre', quantity: 1, xp: 450 }],
             }).difficulty
         ).toBe('hard');
         expect(
             computeXpBudget({
-                edition: '2014',
+                budget: D20_ENCOUNTER_BUDGETS['2014'],
                 heroLevels: party(4, 3),
                 enemies: [{ unitId: 'wolf', quantity: 1, xp: 50 }],
             }).difficulty
@@ -144,7 +93,7 @@ describe('computeXpBudget', () => {
 
     it('юніти без CR — у missingCr, не впливають на XP і множник', () => {
         const r = computeXpBudget({
-            edition: '2014',
+            budget: D20_ENCOUNTER_BUDGETS['2014'],
             heroLevels: party(4, 3),
             enemies: [
                 { unitId: 'homm', quantity: 5, xp: null },
@@ -161,18 +110,11 @@ describe('computeXpBudget', () => {
         });
         expect(
             computeXpBudget({
-                edition: '2024',
+                budget: D20_ENCOUNTER_BUDGETS['2024'],
                 heroLevels: [3],
                 enemies: [{ unitId: 'homm', quantity: 1, xp: null }],
             }).difficulty
         ).toBe('trivial');
-    });
-
-    it('складність для редакції', () => {
-        expect(isXpDifficultyOf('2014', 'deadly')).toBe(true);
-        expect(isXpDifficultyOf('2014', 'low')).toBe(false);
-        expect(isXpDifficultyOf('2024', 'moderate')).toBe(true);
-        expect(isXpDifficultyOf('2024', undefined)).toBe(false);
     });
 });
 
@@ -187,7 +129,7 @@ describe('pickXpRoster', () => {
     it('2014: точне попадання в поріг (вовки ×6 = 300 × 2 = 600)', () => {
         expect(
             pickXpRoster({
-                edition: '2014',
+                budget: D20_ENCOUNTER_BUDGETS['2014'],
                 heroLevels: party(4, 3),
                 library,
                 difficulty: 'medium',
@@ -203,7 +145,7 @@ describe('pickXpRoster', () => {
 
         expect(
             pickXpRoster({
-                edition: '2024',
+                budget: D20_ENCOUNTER_BUDGETS['2024'],
                 heroLevels: party(4, 1),
                 library: lib,
                 difficulty: 'moderate',
@@ -214,7 +156,7 @@ describe('pickXpRoster', () => {
     it('фільтр раси, без героїв — null', () => {
         expect(
             pickXpRoster({
-                edition: '2014',
+                budget: D20_ENCOUNTER_BUDGETS['2014'],
                 heroLevels: party(4, 3),
                 library,
                 difficulty: 'medium',
@@ -223,7 +165,7 @@ describe('pickXpRoster', () => {
         ).toEqual({ unitId: 'ogre', quantity: 1 });
         expect(
             pickXpRoster({
-                edition: '2014',
+                budget: D20_ENCOUNTER_BUDGETS['2014'],
                 heroLevels: [],
                 library,
                 difficulty: 'medium',
@@ -270,7 +212,7 @@ describe('setupXpBudget', () => {
                 { id: 'gob', type: 'unit', side: 'enemy', quantity: 3 },
             ],
             stats,
-            '2014'
+            D20_ENCOUNTER_BUDGETS['2014']
         );
 
         expect(r).toMatchObject({
@@ -288,14 +230,14 @@ describe('setupXpBudget', () => {
             setupXpBudget(
                 [{ id: 'ogre', type: 'unit', side: 'enemy' }],
                 stats,
-                '2014'
+                D20_ENCOUNTER_BUDGETS['2014']
             )
         ).toBeNull();
         expect(
             setupXpBudget(
                 [{ id: 'h1', type: 'character', side: 'ally' }],
                 stats,
-                '2014'
+                D20_ENCOUNTER_BUDGETS['2014']
             )
         ).toBeNull();
     });

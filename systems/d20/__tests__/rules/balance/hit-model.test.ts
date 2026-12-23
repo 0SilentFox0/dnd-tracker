@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { d20HitModel } from '../../rules/balance';
+import { d20HitModel } from '../../../rules/balance';
 
 import { hitChance } from '@/lib/utils/battle/balance/hit-chance';
 

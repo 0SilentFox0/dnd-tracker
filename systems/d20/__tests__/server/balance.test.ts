@@ -24,15 +24,6 @@ const input = (over: Record<string, unknown> = {}) => ({
 describe('D20_BALANCE', () => {
     beforeEach(() => getCharacterStats.mockClear());
 
-    it('edition comes from the encounters section', () => {
-        const rules = {
-            ...DEFAULT_RULES,
-            encounters: { ...DEFAULT_RULES.encounters, edition: '2024' },
-        };
-
-        expect(D20_BALANCE.edition!(rules as never)).toBe('2024');
-    });
-
     it('unitStats returns the d20 reading unchanged', () => {
         const base = { hp: 10, ac: 12 } as never;
 

@@ -13,6 +13,7 @@ import { textOf } from '@/lib/i18n/test/text';
 import { textRef } from '@/lib/i18n/text-ref';
 import type { FairScaling, PartyPower } from '@/lib/utils/battle/balance';
 import { computeXpBudget } from '@/lib/utils/battle/balance/xp-budget';
+import { D20_ENCOUNTER_BUDGETS } from '@/systems/d20/rules/balance/encounter-budget';
 
 enableRealIntl();
 
@@ -88,7 +89,7 @@ describe('battle setup and list on real catalogs', () => {
         ['uk', 'Складність: Складна', 'XP ворогів 900 × 1.5 = 1350'],
     ] as const)('%s: XP summary', async (locale, difficulty, xpLine) => {
         const xp = computeXpBudget({
-            edition: '2014',
+            budget: D20_ENCOUNTER_BUDGETS['2014'],
             heroLevels: [3, 3, 3, 3],
             enemies: [{ unitId: 'ogre', quantity: 2, xp: 450 }],
         });

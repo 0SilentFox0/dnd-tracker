@@ -165,7 +165,7 @@ describe('campaign aux routes (DM session)', () => {
     describe('battles/balance', () => {
         it('POST with an invalid body is 400 and does not compute', async () => {
             const res = await balance.POST(
-                json('POST', { xpDifficulty: 'impossible' }),
+                json('POST', { xpDifficulty: 7 }),
                 ctx()
             );
 
