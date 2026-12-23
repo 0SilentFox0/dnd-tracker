@@ -175,7 +175,7 @@ describe('readBattleScene', () => {
     it('sets a version ETag on the scene', async () => {
         const res = await readBattleScene(params, deps());
 
-        expect(res.headers.get('ETag')).toBe('W/"b3-p-u-player"');
+        expect(res.headers.get('ETag')).toBe('W/"b2-3-p-u-player"');
         expect(res.headers.get('Cache-Control')).toBe('private, no-cache');
     });
 
@@ -185,7 +185,7 @@ describe('readBattleScene', () => {
         const res = await readBattleScene(
             params,
             d,
-            'W/"b3-p-u-player"',
+            'W/"b2-3-p-u-player"',
             readDeps({ version: 3, isMember: true })
         );
 
@@ -197,19 +197,30 @@ describe('readBattleScene', () => {
         const stale = await readBattleScene(
             params,
             deps(),
-            'W/"b2-p-u-player"',
+            'W/"b2-2-p-u-player"',
             readDeps({ version: 3, isMember: true })
         );
 
         const otherRole = await readBattleScene(
             params,
             deps(),
-            'W/"b3-dm-u-player"',
+            'W/"b2-3-dm-u-player"',
             readDeps({ version: 3, isMember: true })
         );
 
         expect(stale.status).toBe(200);
         expect(otherRole.status).toBe(200);
+    });
+
+    it('answers the full scene to an ETag of the old payload format', async () => {
+        const res = await readBattleScene(
+            params,
+            deps(),
+            'W/"b3-p-u-player"',
+            readDeps({ version: 3, isMember: true })
+        );
+
+        expect(res.status).toBe(200);
     });
 
     it('runs the read inside the campaign write lock and passes its errors through', async () => {

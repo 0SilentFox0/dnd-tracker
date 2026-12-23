@@ -79,8 +79,9 @@ async function authorizeHistory(params: BattleParams, deps: BattleReadDeps) {
     return access;
 }
 
+/** `b2` is the payload format: raise it when the same version must be sent again. */
 const sceneEtag = (version: number, userId: string, isDM: boolean) =>
-    `W/"b${version}-${isDM ? 'dm' : 'p'}-${userId}"`;
+    `W/"b2-${version}-${isDM ? 'dm' : 'p'}-${userId}"`;
 
 const REVALIDATE_HEADERS = { 'Cache-Control': 'private, no-cache' };
 
