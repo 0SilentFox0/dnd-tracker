@@ -95,5 +95,6 @@ SIZE=$(ls -lh "$OUTPUT_FILE" | awk '{print $5}')
 echo "   ✅ Збережено: $OUTPUT_FILE ($SIZE)"
 echo ""
 echo "📋 Далі: збережи цей файл у безпечному місці перед переходом на новий акаунт."
-echo "   Відновлення: psql \"\$NEW_DATABASE_URL\" -f \"$OUTPUT_FILE\""
-echo "   (спочатку застосуй схему: DATABASE_URL=new_url pnpm prisma migrate deploy)"
+echo "   Відновлення (NEW_DATABASE_URL — нова база, порт 5432):"
+echo "   1. Схема: DATABASE_URL=\"\$NEW_DATABASE_URL\" DIRECT_URL=\"\$NEW_DATABASE_URL\" pnpm exec prisma migrate deploy"
+echo "   2. Дані:  RESTORE_DATABASE_URL=\"\$NEW_DATABASE_URL\" \"$SCRIPT_DIR/restore-backup-to-supabase.sh\" \"$OUTPUT_FILE\""
