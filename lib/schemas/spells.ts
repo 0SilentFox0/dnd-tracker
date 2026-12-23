@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { SPELL_GROUP_ICON_KEYS } from '@/lib/constants/spell-groups';
 import { SPELL_NAME_MAX } from '@/lib/constants/spells';
 import { SpellListsSchema } from '@/lib/schemas/choices';
-import { hexColorSchema } from '@/lib/schemas/common';
+import { hexColorSchema, imageLinkField } from '@/lib/schemas/common';
 import {
     ComponentFlagsSchema,
     ingredientsConflictWithFlags,
@@ -27,17 +27,12 @@ import {
     utilityOnlyKindsAllowed,
 } from '@/lib/utils/spells/model/utility-effects';
 
-const nullableString = z.preprocess(
-    (val) => (val === '' ? null : val),
-    z.string().nullable().optional()
-);
-
 const spellFields = {
     executionMode: z.enum(SPELL_EXECUTION_MODES).optional(),
     name: z.string().min(1).max(SPELL_NAME_MAX),
     level: z.number().int().min(0).max(9),
     groupId: z.string().nullable(),
-    icon: nullableString,
+    icon: imageLinkField(),
     description: z.string().nullable(),
     appearanceDescription: z.string().nullable(),
     cost: SpellCostSchema,

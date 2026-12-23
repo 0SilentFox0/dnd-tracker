@@ -174,3 +174,20 @@ export function isHttpsUrl(src: string): boolean {
         return false;
     }
 }
+
+// a browser drops tabs and line breaks and reads `\` as `/`, so such an address opens another host than it shows
+const MISLEADING_CHARS = /[\p{Cc}\\]/u;
+
+/** What an <img> may load: an http(s) link, a site path, an inline image or a local blob. */
+export function isImageSrc(src: string): boolean {
+    const value = src.trim();
+
+    return (
+        /^(https?:\/\/|\/|data:image\/|blob:)/i.test(value) &&
+        !MISLEADING_CHARS.test(value)
+    );
+}
+
+/** An image address fit for storing: an http(s) link or a site path. */
+export const isImageLink = (src: string): boolean =>
+    isImageSrc(src) && !/^(data|blob):/i.test(src.trim());

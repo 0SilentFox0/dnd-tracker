@@ -1,14 +1,20 @@
 import { z } from 'zod';
 
 import { RaceChoicesSchema } from '@/lib/schemas/choices';
-import { hexColorSchema } from '@/lib/schemas/common';
+import { hexColorSchema, imageLinkField } from '@/lib/schemas/common';
 import { AbilitiesSchema } from '@/lib/utils/abilities/schema';
+import { isImageLink } from '@/lib/utils/common/image-url';
 
 const passiveAbilitySchema = z
     .object({
         creatureType: z.string().trim().min(1).max(60).optional(),
         name: z.string().optional(),
-        icon: z.string().max(2000).optional(),
+        icon: z
+            .string()
+            .trim()
+            .max(2000)
+            .refine((v) => !v || isImageLink(v), 'races.validation.iconUrl')
+            .optional(),
         description: z.string(),
         appearanceDescription: z.string().optional(),
         statImprovements: z.string().optional(),
@@ -34,15 +40,7 @@ const spellSlotProgressionSchema = z
     )
     .optional();
 
-const raceIconSchema = z.preprocess(
-    (v) => (v === '' ? null : v),
-    z
-        .string()
-        .max(2000)
-        .refine((v) => !v.startsWith('data:'), 'races.validation.iconUrl')
-        .nullable()
-        .optional()
-);
+const raceIconSchema = imageLinkField('races.validation.iconUrl');
 
 const raceColorSchema = z.preprocess(
     (v) => (v === '' ? null : v),

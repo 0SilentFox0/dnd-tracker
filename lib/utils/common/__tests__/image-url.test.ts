@@ -4,6 +4,8 @@ import {
     isBundledStaticAsset,
     isHostedOnProjectStorage,
     isHttpUrl,
+    isImageLink,
+    isImageSrc,
     isSharedAssetUrl,
     isSupabaseStorageUrl,
     normalizeImageUrl,
@@ -247,5 +249,39 @@ describe('toMediaUrl', () => {
                 'https://evil.workers.dev/storage/v1/object/public/unit-icons/a.webp'
             )
         ).toBe(false);
+    });
+});
+
+describe('isImageSrc', () => {
+    it.each([
+        'https://a.example/x.png',
+        ' https://a.example/x y.png\n',
+        'HTTPS://a.example/x.png',
+        '/maps/a.webp',
+        'data:image/png;base64,AAAA',
+        'blob:https://a.example/1',
+    ])('accepts %j', (src) => {
+        expect(isImageSrc(src)).toBe(true);
+    });
+
+    it.each([
+        '/\t/evil.example/x y.png',
+        '/\n/evil.example/x.png',
+        '/\\evil.example/x.png',
+        'https:\\\\evil.example/x.png',
+        'https://ev\u0000il.example/x.png',
+        'javascript:alert(1)',
+        'elf.png',
+        '',
+    ])('refuses %j', (src) => {
+        expect(isImageSrc(src)).toBe(false);
+    });
+
+    it('only links and site paths are stored', () => {
+        expect(isImageLink('https://a.example/x.png')).toBe(true);
+        expect(isImageLink('/maps/a.webp')).toBe(true);
+        expect(isImageLink('data:image/png;base64,AAAA')).toBe(false);
+        expect(isImageLink('DATA:image/png;base64,AAAA')).toBe(false);
+        expect(isImageLink('blob:https://a.example/1')).toBe(false);
     });
 });

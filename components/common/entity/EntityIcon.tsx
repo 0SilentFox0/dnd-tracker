@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
 import { cn } from '@/lib/utils';
+import { isImageSrc } from '@/lib/utils/common/image-url';
 
 export interface EntityIconProps {
     src?: string | null;
@@ -12,9 +13,6 @@ export interface EntityIconProps {
     emoji?: boolean;
     alt?: string;
 }
-
-export const isImageSrc = (src: string) =>
-    /^(https?:\/\/|\/|data:image\/|blob:)/.test(src.trim());
 
 export function EntityIcon({
     src,
