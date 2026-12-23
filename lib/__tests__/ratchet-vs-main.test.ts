@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-    approvedFiles,
     chooseBase,
+    growthTrailers,
     isDeletion,
     parsePushRefs,
     ratchetGrowth,
     ratchetSize,
+    unapprovedGrowth,
 } from '@/scripts/shared/ratchet-vs-main';
 
 describe('ratchetSize', () => {
@@ -28,6 +29,9 @@ describe('ratchetSize', () => {
     it('recurses into nested objects', () => {
         expect(ratchetSize({ code: { a: 5, b: 1 }, other: { c: 2 } })).toBe(8);
     });
+
+    it('counts what a file entry of an array records', () =>
+        expect(ratchetSize([{ file: 'a', count: 3 }, { file: 'b' }])).toBe(4));
 
     it('treats empty containers as zero', () => {
         expect(ratchetSize([])).toBe(0);
@@ -55,23 +59,95 @@ describe('ratchetGrowth', () => {
     });
 });
 
-describe('approvedFiles', () => {
-    it('parses Ratchet-growth trailers', () => {
-        const log = [
-            'feat: x',
-            '',
-            'Ratchet-growth: ratchets/a.json - temporary exemption',
-            '',
-            'fix: y',
-            'Ratchet-growth: ratchets/b.json - other reason',
-            'Ratchet-growth: ratchets/c.json -',
-            'Ratchet-growth: nope',
-        ].join('\n');
+describe('ratchets of the audit', () => {
+    const lengths = 'ratchets/function-length-exempt.json';
 
-        expect([...approvedFiles(log)].sort()).toEqual([
-            'ratchets/a.json',
-            'ratchets/b.json',
+    it('covers the length list once the base has it, also by the number of long functions', () => {
+        expect(ratchetGrowth(lengths, { a: 130 }, null)).toBeNull();
+        expect(
+            ratchetGrowth(lengths, { a: 150, b: 121 }, { a: 150 })
+        ).toMatchObject({ base: 150, current: 271 });
+        expect(
+            ratchetGrowth(lengths, { b: 130, c: 130, d: 130 }, { a: 429 })
+        ).toMatchObject({ what: 'over 120 lines', base: 1, current: 3 });
+        expect(
+            ratchetGrowth(lengths, { a: 201, b: 201 }, { a: 300, b: 190 })
+        ).toMatchObject({ what: 'over 200 lines', base: 1, current: 2 });
+        expect(ratchetGrowth(lengths, { b: 429 }, { a: 429 })).toBeNull();
+    });
+
+    it('covers the list of 5e leaks once the base has it', () => {
+        const leaks = 'ratchets/known-5e-leaks.json';
+
+        const base = { heroRow: { level: 'create.ts#level' }, ui: {} };
+
+        expect(ratchetGrowth(leaks, base, null)).toBeNull();
+        expect(
+            ratchetGrowth(leaks, { ...base, ui: { cr: 'x.tsx#cr' } }, base)
+        ).toMatchObject({ base: 1, current: 2 });
+    });
+});
+
+describe('growthTrailers', () => {
+    it('reads the file, the number and the commit, the newest commit first', () => {
+        const log = [
+            'sha2\nfix: y\n\nRatchet-growth: ratchets/b.json 3 -> 7 - other reason\n',
+            'sha1\nfeat: x\n\nRatchet-growth: ratchets/a.json - temporary\n  code lib/x.ts: 7 -> 8\nRatchet-growth: ratchets/b.json -> 9 - why\nRatchet-growth: ratchets/c.json -\nRatchet-growth: ratchets/d.json 1 -> 2\nRatchet-growth: nope\n',
+        ].join('\0');
+
+        expect(growthTrailers(`${log}\0`)).toEqual([
+            { file: 'ratchets/b.json', sha: 'sha2', size: 7 },
+            { file: 'ratchets/a.json', sha: 'sha1', size: null },
+            { file: 'ratchets/b.json', sha: 'sha1', size: 9 },
         ]);
+    });
+});
+
+describe('unapprovedGrowth', () => {
+    const f = 'ratchets/a.json';
+
+    const grow = (current: number, size: number | null, atCommit: unknown) =>
+        unapprovedGrowth(f, { x: current }, { x: 10 }, { size, atCommit });
+
+    it('a trailer approves the number it names and nothing above it', () => {
+        expect(grow(14, 14, { x: 14 })).toBeNull();
+        expect(grow(12, 14, { x: 14 })).toBeNull();
+        expect(grow(15, 14, { x: 14 })).toMatchObject({
+            base: 14,
+            current: 15,
+        });
+        expect(grow(15, 14, { x: 99 })).not.toBeNull();
+    });
+
+    it('a trailer without a number approves the size in its own commit', () => {
+        expect(grow(14, null, { x: 14 })).toBeNull();
+        expect(grow(15, null, { x: 14 })).toMatchObject({
+            base: 14,
+            current: 15,
+        });
+        expect(grow(15, null, null)).toMatchObject({ base: 10, current: 15 });
+    });
+
+    it('without a trailer growth is unapproved, without growth nothing is asked', () => {
+        expect(unapprovedGrowth(f, { x: 11 }, { x: 10 }, null)).toMatchObject({
+            base: 10,
+            current: 11,
+        });
+        expect(unapprovedGrowth(f, { x: 9 }, { x: 10 }, null)).toBeNull();
+        expect(unapprovedGrowth(f, { x: 9 }, null, null)).toBeNull();
+    });
+
+    it('a number of lines does not approve more long functions', () => {
+        const lengths = 'ratchets/function-length-exempt.json';
+
+        expect(
+            unapprovedGrowth(
+                lengths,
+                { a: 130, b: 130 },
+                { a: 150 },
+                { size: 300, atCommit: { a: 300 } }
+            )
+        ).toMatchObject({ what: 'over 120 lines', base: 1, current: 2 });
     });
 });
 

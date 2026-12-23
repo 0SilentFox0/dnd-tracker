@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { BASELINE_FILE, cycleFileCounts } from './cycles';
+import { FUNCTION_LENGTH_FILE } from './function-length';
 
 const ROOT = path.resolve(__dirname, '../..');
 
@@ -29,7 +30,10 @@ export const ratchetSize = (json: unknown, name?: string): number => {
     if (Array.isArray(json))
         return json.reduce<number>(
             (sum, el) =>
-                sum + (el && typeof el === 'object' ? 1 : ratchetSize(el)),
+                sum +
+                (el && typeof el === 'object'
+                    ? (el as { count?: number }).count ?? 1
+                    : ratchetSize(el)),
             0
         );
 
@@ -42,43 +46,104 @@ export const ratchetSize = (json: unknown, name?: string): number => {
     return 0;
 };
 
-export type Growth = { name: string; base: number; current: number };
+/** `what` is set when something else than the size of the file grew */
+export type Growth = {
+    name: string;
+    base: number;
+    current: number;
+    what?: string;
+};
+
+const LONG_FUNCTION_STEPS = [120, 200];
+
+/** Three functions of 130 lines instead of one of 429 are fewer lines, but more functions to split */
+const longFunctionGrowth = (
+    name: string,
+    current: unknown,
+    base: unknown
+): Growth | null => {
+    const over = (json: unknown, lines: number): number =>
+        Object.values(json as Record<string, number>).filter((n) => n > lines)
+            .length;
+
+    for (const lines of LONG_FUNCTION_STEPS)
+        if (over(current, lines) > over(base, lines))
+            return {
+                name,
+                what: `over ${lines} lines`,
+                base: over(base, lines),
+                current: over(current, lines),
+            };
+
+    return null;
+};
 
 export const ratchetGrowth = (
     name: string,
     current: unknown,
-    base: unknown | null
+    base: unknown | null,
+    baseSize?: number | null
 ): Growth | null => {
     // a ratchet file new on this branch adds a guard, its exemptions are the starting point
     if (base === null) return null;
 
-    if (name === BASELINE_FILE && Array.isArray(current)) {
-        const withEdges = hasEdges(base) && hasEdges(current);
+    const cycles = name === BASELINE_FILE && Array.isArray(current);
 
-        const b = Array.isArray(base) ? cycleSize(base, withEdges) : 0;
+    const withEdges = hasEdges(base) && hasEdges(current);
 
-        const c = cycleSize(current, withEdges);
+    const sizeOf = (json: unknown): number => {
+        if (!cycles) return ratchetSize(json);
 
-        return c > b ? { name, base: b, current: c } : null;
-    }
+        return Array.isArray(json) ? cycleSize(json, withEdges) : 0;
+    };
 
-    const b = ratchetSize(base);
+    const b = baseSize ?? sizeOf(base);
 
-    const c = ratchetSize(current);
+    const c = sizeOf(current);
 
-    return c > b ? { name, base: b, current: c } : null;
+    if (c > b) return { name, base: b, current: c };
+
+    return name === FUNCTION_LENGTH_FILE
+        ? longFunctionGrowth(name, current, base)
+        : null;
 };
 
-export const approvedFiles = (messages: string): Set<string> => {
-    const out = new Set<string>();
+export type Trailer = {
+    file: string;
+    sha: string;
+    /** The number after `->`; older trailers name none */
+    size: number | null;
+};
 
-    for (const line of messages.split('\n')) {
-        const m = /^\s*Ratchet-growth:\s*(\S+\.json)\s+-\s+\S/.exec(line);
+const TRAILER =
+    /^\s*Ratchet-growth:\s*(\S+\.json)(?:\s+(?:\d+\s*)?->\s*(\d+))?\s+-\s+\S/;
 
-        if (m) out.add(m[1]);
-    }
+/** `log` is `git log --format=%H%n%B%x00`, the newest commit first */
+export const growthTrailers = (log: string): Trailer[] =>
+    log.split('\0').flatMap((commit) => {
+        const [sha, ...lines] = commit.trim().split('\n');
 
-    return out;
+        return lines.flatMap((line) => {
+            const m = TRAILER.exec(line);
+
+            return m
+                ? [{ file: m[1], sha, size: m[2] ? Number(m[2]) : null }]
+                : [];
+        });
+    });
+
+/** A trailer approves the number it names, one without a number the size in its own commit; everything above is new growth. */
+export const unapprovedGrowth = (
+    name: string,
+    current: unknown,
+    base: unknown | null,
+    trailer: { size: number | null; atCommit: unknown | null } | null
+): Growth | null => {
+    const growth = ratchetGrowth(name, current, base);
+
+    if (!growth || !trailer?.atCommit) return growth;
+
+    return ratchetGrowth(name, current, trailer.atCommit, trailer.size);
 };
 
 export type PushRef = {
@@ -161,14 +226,23 @@ const checkOne = ({ base, local }: Check): Growth[] => {
 
     if (hasOriginMain()) range.push('--not', 'origin/main');
 
-    const approved = approvedFiles(git(['log', '--format=%B', ...range]));
+    const trailers = growthTrailers(
+        git(['log', '--topo-order', '--format=%H%n%B%x00', ...range])
+    );
 
     return filesAt(local).flatMap((file) => {
-        const current = contentAt(local, file);
+        const trailer = trailers.find((t) => t.file === file);
 
-        const g = ratchetGrowth(file, current, contentAt(base, file));
+        const growth = unapprovedGrowth(
+            file,
+            contentAt(local, file),
+            contentAt(base, file),
+            trailer
+                ? { size: trailer.size, atCommit: contentAt(trailer.sha, file) }
+                : null
+        );
 
-        return g && !approved.has(file) ? [g] : [];
+        return growth ? [growth] : [];
     });
 };
 
@@ -229,10 +303,13 @@ function main() {
 
     console.error(
         `ratchet growth without approval:\n${grown
-            .map((g) => `  ${g.name} (vs ${g.baseShort}): ${g.base} -> ${g.current}`)
+            .map(
+                (g) =>
+                    `  ${g.name} (vs ${g.baseShort}${g.what ? `, functions ${g.what}` : ''}): ${g.base} -> ${g.current}`
+            )
             .join(
                 '\n'
-            )}\nadd a commit trailer "Ratchet-growth: <file> - <reason>" if deliberate`
+            )}\nthe first number is the base or what the newest trailer approved; if deliberate, add a commit trailer "Ratchet-growth: <file> <old> -> <new> - <reason>"`
     );
     process.exit(1);
 }
