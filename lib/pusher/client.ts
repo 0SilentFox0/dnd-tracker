@@ -1,7 +1,11 @@
 import PusherClient from 'pusher-js';
 
-import { PUSHER_AUTH_ENDPOINT } from '@/lib/pusher/channels';
+import {
+    PUSHER_AUTH_ENDPOINT,
+    PUSHER_USER_AUTH_ENDPOINT,
+} from '@/lib/pusher/channels';
 import { pusherClientOptions } from '@/lib/pusher/config';
+import { reconnectAfterTermination } from '@/lib/pusher/reconnect';
 
 let clientInstance: PusherClient | null = null;
 
@@ -20,7 +24,13 @@ export function getPusherClient(): PusherClient | null {
                 endpoint: PUSHER_AUTH_ENDPOINT,
                 transport: 'ajax',
             },
+            userAuthentication: {
+                endpoint: PUSHER_USER_AUTH_ENDPOINT,
+                transport: 'ajax',
+            },
         });
+        reconnectAfterTermination(clientInstance);
+        clientInstance.signin();
     }
 
     return clientInstance;

@@ -27,6 +27,8 @@ export const SESSION_CHANGED_EVENT = 'session-changed';
 
 export const PUSHER_AUTH_ENDPOINT = '/api/pusher/auth';
 
+export const PUSHER_USER_AUTH_ENDPOINT = '/api/pusher/user-auth';
+
 /** Separate from battle-delta: music does not bump the battle version. */
 export const BATTLE_AUDIO_EVENT = 'battle-audio';
 

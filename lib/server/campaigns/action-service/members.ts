@@ -13,6 +13,7 @@ import { assertCan } from '@/lib/server/content/access';
 import { ContentError } from '@/lib/server/content/errors';
 import { withCampaignContentWrite } from '@/lib/server/content/write';
 import { afterContentCommit, outsideWriteScope } from '@/lib/server/content/write-context';
+import { terminateUserSockets } from '@/lib/server/pusher/terminate-user';
 import type { Actor } from '@/lib/utils/api/actor';
 import { logger } from '@/lib/utils/common/logger';
 
@@ -69,6 +70,13 @@ function removeMember(actor: Actor, memberId: string) {
             outsideWriteScope(() => kickFromCall(actor.campaignId, member.userId))
         );
 
+        afterContentCommit(() =>
+            terminateUserSockets(member.userId, {
+                action: 'remove member',
+                campaignId: actor.campaignId,
+            })
+        );
+
         return { success: true };
     });
 }
@@ -96,7 +104,7 @@ export async function setCampaignMemberRole(
     return withCampaignContentWrite(actor.campaignId, async () => {
         const member = await prisma.campaignMember.findUnique({
             where: { id: memberId },
-            select: { campaignId: true, userId: true },
+            select: { campaignId: true, role: true, userId: true },
         });
 
         if (!member) throw new ContentError(API_ERRORS.NOT_FOUND, 404);
@@ -122,6 +130,14 @@ export async function setCampaignMemberRole(
             data: { role },
         });
         afterContentCommit(() => invalidateCampaignLists([member.userId]));
+
+        if (member.role === CampaignRole.DM && role === CampaignRole.PLAYER)
+            afterContentCommit(() =>
+                terminateUserSockets(member.userId, {
+                    action: 'lower member role',
+                    campaignId: actor.campaignId,
+                })
+            );
 
         return { success: true };
     });

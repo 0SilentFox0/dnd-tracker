@@ -1,9 +1,18 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { PUSHER_AUTH_ENDPOINT } from '@/lib/pusher/channels';
+import {
+    PUSHER_AUTH_ENDPOINT,
+    PUSHER_USER_AUTH_ENDPOINT,
+} from '@/lib/pusher/channels';
 
-const PusherClient = vi.hoisted(() => vi.fn());
+const signin = vi.hoisted(() => vi.fn());
+
+const PusherClient = vi.hoisted(() =>
+    vi.fn(function () {
+        return { signin, connection: { bind: vi.fn() } };
+    })
+);
 
 vi.mock('pusher-js', () => ({ default: PusherClient }));
 vi.mock('pusher', () => {
@@ -17,6 +26,7 @@ describe('getPusherClient', () => {
     beforeEach(() => {
         vi.resetModules();
         PusherClient.mockClear();
+        signin.mockClear();
         process.env.NEXT_PUBLIC_PUSHER_KEY = 'key';
     });
 
@@ -35,6 +45,24 @@ describe('getPusherClient', () => {
                 },
             })
         );
+    });
+
+    it('signs the user in, so the server can end the connection', async () => {
+        const { getPusherClient } = await import('@/lib/pusher/client');
+
+        getPusherClient();
+
+        expect(PUSHER_USER_AUTH_ENDPOINT).toBe('/api/pusher/user-auth');
+        expect(PusherClient).toHaveBeenCalledWith(
+            'key',
+            expect.objectContaining({
+                userAuthentication: {
+                    endpoint: PUSHER_USER_AUTH_ENDPOINT,
+                    transport: 'ajax',
+                },
+            })
+        );
+        expect(signin).toHaveBeenCalledTimes(1);
     });
 
     it('один інстанс на вкладку', async () => {

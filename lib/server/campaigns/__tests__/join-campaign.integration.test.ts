@@ -6,6 +6,9 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('@/lib/cache/campaign-list', () => ({
     invalidateCampaignLists: vi.fn(),
 }));
+vi.mock('@/lib/server/pusher/terminate-user', () => ({
+    terminateUserSockets: vi.fn(),
+}));
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CampaignRole } from '@/lib/constants/campaigns';

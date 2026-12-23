@@ -25,6 +25,9 @@ vi.mock('@/lib/server/billing/entitlements', async () =>
     (await import('@/lib/test/mock-entitlements')).entitlementsStub()
 );
 vi.mock('@/lib/cache/kv', () => ({ kvDel: h.kvDel }));
+vi.mock('@/lib/server/pusher/terminate-user', () => ({
+    terminateUserSockets: vi.fn(),
+}));
 vi.mock('@/lib/server/call/livekit', () => ({ removeParticipant: vi.fn() }));
 vi.mock('@/lib/utils/api/rate-limit', async (orig) => ({
     ...(await orig<object>()),

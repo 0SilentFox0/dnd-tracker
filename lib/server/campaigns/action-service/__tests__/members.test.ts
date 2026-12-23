@@ -7,6 +7,9 @@ const m = vi.hoisted(() => ({
     findSession: vi.fn(),
     remove: vi.fn(),
     warn: vi.fn(),
+    updateMany: vi.fn(),
+    findCampaign: vi.fn(),
+    terminate: vi.fn(),
 }));
 
 vi.mock('server-only', () => ({}));
@@ -15,9 +18,10 @@ vi.mock('@/lib/db', () => ({
         campaignMember: {
             findUnique: m.findMember,
             deleteMany: m.deleteMany,
+            updateMany: m.updateMany,
             findMany: m.findMembers,
         },
-        campaign: { update: vi.fn() },
+        campaign: { update: vi.fn(), findUnique: m.findCampaign },
         worldSession: { findFirst: m.findSession },
     },
 }));
@@ -35,9 +39,12 @@ vi.mock('@/lib/server/call/livekit', () => ({ removeParticipant: m.remove }));
 vi.mock('@/lib/utils/common/logger', () => ({
     logger: { warn: m.warn, error: vi.fn(), info: vi.fn() },
 }));
+vi.mock('@/lib/server/pusher/terminate-user', () => ({
+    terminateUserSockets: m.terminate,
+}));
 vi.mock('../shared', () => ({ need: () => ({}) }));
 
-import { removeCampaignMember } from '../members';
+import { removeCampaignMember, setCampaignMemberRole } from '../members';
 
 import type { Actor } from '@/lib/utils/api/actor';
 
@@ -76,5 +83,50 @@ describe('removeCampaignMember call kick', () => {
             success: true,
         });
         await vi.waitFor(() => expect(m.warn).toHaveBeenCalled());
+    });
+});
+
+describe('revoked access ends the Pusher connections', () => {
+    beforeEach(() => {
+        m.findSession.mockResolvedValue(null);
+        m.findCampaign.mockResolvedValue({ dmUserId: 'dm' });
+    });
+
+    it('after a member is removed', async () => {
+        await removeCampaignMember(actor, 'm1');
+
+        expect(m.terminate).toHaveBeenCalledExactlyOnceWith(
+            'u2',
+            expect.objectContaining({ campaignId: 'c1' })
+        );
+    });
+
+    it('not when the removal is refused', async () => {
+        m.findMember.mockResolvedValue({
+            campaignId: 'c1',
+            role: 'dm',
+            userId: 'u2',
+        });
+
+        await expect(removeCampaignMember(actor, 'm1')).rejects.toMatchObject({
+            status: 400,
+        });
+        expect(m.terminate).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        ['dm', 'player', 1],
+        ['player', 'player', 0],
+        ['player', 'dm', 0],
+    ] as const)('role %s -> %s: %i', async (from, to, times) => {
+        m.findMember.mockResolvedValue({
+            campaignId: 'c1',
+            role: from,
+            userId: 'u2',
+        });
+
+        await setCampaignMemberRole(actor, 'm1', to);
+
+        expect(m.terminate).toHaveBeenCalledTimes(times);
     });
 });

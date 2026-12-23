@@ -43,6 +43,9 @@ vi.mock('@/lib/server/billing/entitlements', async () =>
 );
 vi.mock('@/lib/db', () => ({ prisma: db }));
 vi.mock('@/lib/cache/kv', () => ({ kvDel }));
+vi.mock('@/lib/server/pusher/terminate-user', () => ({
+    terminateUserSockets: vi.fn(),
+}));
 vi.mock('@/lib/utils/api/rate-limit', async (orig) => ({
     ...(await orig<object>()),
     checkRateLimit: rate.checkRateLimit,
