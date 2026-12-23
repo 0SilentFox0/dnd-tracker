@@ -185,7 +185,10 @@ export interface SystemMeta {
     conflicts?: readonly string[];
     claims?: readonly string[];
     after?: readonly string[];
-    toggle?: 'free' | 'setup';
+    /** Cut out of the base it requires: on unless the campaign lists `-<module>` */
+    builtin?: true;
+    /** `setup`: a switch in a campaign with characters asks for confirmation; `fixed`: a builtin module without a switch */
+    toggle?: 'free' | 'setup' | 'fixed';
     /** The base whose d20 rules back the spell-preview sandbox */
     previewSandbox?: true;
     /** The preset used where no rules exist yet (previews, battle setup before the campaign loads) */

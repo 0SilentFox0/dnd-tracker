@@ -22,7 +22,7 @@ import { stripPlayerHiddenRules } from '@/lib/utils/rules/player-hidden';
 import type { Ruleset, RulesetPatch } from '@/lib/utils/rules/schema';
 import { mergeRules, parseRules } from '@/lib/utils/rules/schema';
 import { getRule } from '@/lib/utils/rules/sections';
-import { composition } from '@/lib/utils/rules/systems/catalog';
+import { composition, storedModules } from '@/lib/utils/rules/systems/catalog';
 import type { CampaignRulesView, ConditionUsage } from '@/types/campaigns';
 
 async function loadStoredRules(
@@ -119,16 +119,17 @@ export async function updateCampaignRules(
 
         const { confirm, ...rest } = patch;
 
-        const modules =
-            patch.system?.modules && [...new Set(patch.system.modules)].sort();
-
         const keyChanged =
             !!patch.system?.key && patch.system.key !== current.system.key;
 
-        if (modules || keyChanged) {
+        let modules: string[] | undefined;
+
+        if (patch.system?.modules || keyChanged) {
             const next = {
                 key: patch.system?.key ?? current.system.key,
-                ...(modules && { modules }),
+                ...(patch.system?.modules && {
+                    modules: patch.system.modules,
+                }),
             };
 
             assertValidSystem(next);
@@ -140,6 +141,8 @@ export async function updateCampaignRules(
                 next,
                 confirm === true
             );
+
+            modules = patch.system?.modules && storedModules(next);
         }
 
         const merged = mergeRules(

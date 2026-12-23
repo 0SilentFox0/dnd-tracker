@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import stored from './fixtures/stored-systems.json';
 
@@ -9,6 +9,7 @@ import {
     moduleChange,
     unknownIds,
 } from '@/lib/utils/rules/systems/catalog';
+import { SYSTEM_META, type SystemMeta } from '@/lib/utils/rules/systems/meta';
 
 const attempt = (run: () => unknown): unknown => {
     try {
@@ -33,5 +34,42 @@ describe('every stored form of rules.system', () => {
                 moduleChange(system, { key: system.key })
             ),
         }).toEqual(pinned);
+    });
+});
+
+describe('stored forms once a module is cut out of the wfrp base', () => {
+    const metas = SYSTEM_META as unknown as SystemMeta[];
+
+    const cut: SystemMeta = {
+        module: 'wfrptest',
+        kind: 'addon',
+        keys: [],
+        requires: ['wfrp'],
+        builtin: true,
+        i18n: {},
+    };
+
+    beforeAll(() => void metas.push(cut));
+
+    afterAll(() => void metas.splice(metas.indexOf(cut), 1));
+
+    it.each([
+        ['no list', undefined, true, undefined, []],
+        ['an empty list', [], true, [], []],
+        ['a negation', ['-wfrptest'], false, ['-wfrptest'], ['-wfrptest']],
+        ['a full list', ['wfrptest'], true, ['wfrptest'], []],
+    ])('%s', (_, modules, isOn, parsed, written) => {
+        const system = { key: 'wfrp', ...(modules && { modules }) };
+
+        const rules = parseRules({ system });
+
+        expect(rules.system.modules).toEqual(parsed);
+        expect(composition(rules.system).modules).toEqual(
+            isOn ? ['wfrptest'] : []
+        );
+        expect(initialRules(system).system).toEqual({
+            key: 'wfrp',
+            modules: written,
+        });
     });
 });

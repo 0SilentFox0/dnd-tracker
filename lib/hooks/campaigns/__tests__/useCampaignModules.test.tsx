@@ -10,6 +10,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { useCampaignModules } from '@/lib/hooks/campaigns';
 import { campaignKeys } from '@/lib/hooks/campaigns/keys';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { SYSTEM_META, type SystemMeta } from '@/lib/utils/rules/systems/meta';
 import type { CampaignRulesView } from '@/types/campaigns';
 
 const refresh = vi.fn();
@@ -210,5 +211,39 @@ describe('useCampaignModules', () => {
             system: { modules: [] },
             confirm: true,
         });
+    });
+
+    it('apply sends a switched-off builtin module as a negation', async () => {
+        const metas = SYSTEM_META as unknown as SystemMeta[];
+
+        metas.push({
+            module: 'dtest',
+            kind: 'addon',
+            keys: [],
+            requires: ['d20'],
+            builtin: true,
+            i18n: {},
+        });
+
+        try {
+            vi.mocked(updateCampaignRules).mockResolvedValue(
+                view({ key: 'dnd5e', modules: ['-dtest', 'morale'] })
+            );
+
+            const { result } = setup(view({ key: 'dnd5e' }));
+
+            await act(() =>
+                result.current.apply({
+                    key: 'dnd5e',
+                    modules: ['morale', '-dtest'],
+                })
+            );
+
+            expect(updateCampaignRules).toHaveBeenCalledWith('c1', {
+                system: { modules: ['-dtest', 'morale'] },
+            });
+        } finally {
+            metas.pop();
+        }
     });
 });

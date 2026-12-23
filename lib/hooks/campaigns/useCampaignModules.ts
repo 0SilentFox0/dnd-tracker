@@ -14,10 +14,10 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { useConfirm, useNotify } from '@/lib/hooks/common';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import {
-    composition,
     moduleChange,
     type ModuleToggle,
     moduleToggles,
+    storedModules,
     type SystemSelection,
 } from '@/lib/utils/rules/systems/catalog';
 
@@ -111,7 +111,7 @@ export function useCampaignModules(campaignId: string): {
 
         const { setup } = moduleChange(data.system, draft);
 
-        await save(composition(draft).modules, setup);
+        await save(storedModules(draft), setup);
     };
 
     return {

@@ -14,7 +14,10 @@ import {
 } from './sections';
 
 import { isRecord } from '@/lib/utils/common/is-record';
-import { MODULE_ID_RE, moduleCatalog } from '@/lib/utils/rules/systems/catalog';
+import {
+    listableModules,
+    MODULE_ID_RE,
+} from '@/lib/utils/rules/systems/catalog';
 import { validateComposition } from '@/lib/utils/rules/systems/compose';
 
 export type { Ruleset };
@@ -217,9 +220,7 @@ export function rulesetPatchSchemaFor(
                     .array(z.string().regex(MODULE_ID_RE))
                     .max(32)
                     .describe(
-                        `Complete list of enabled add-on module ids; allowed: ${moduleCatalog()
-                            .addons.map((a) => a.id)
-                            .join(', ')}`
+                        `Complete list of enabled add-on module ids; a module that is on by default is left out, "-id" switches it off; allowed: ${listableModules().join(', ')}`
                     )
                     .optional(),
             })

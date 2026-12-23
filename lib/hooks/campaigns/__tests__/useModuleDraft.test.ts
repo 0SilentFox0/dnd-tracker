@@ -7,6 +7,7 @@ import { useModuleDraft } from '../useModuleDraft';
 
 import '@/lib/test/install-systems';
 import '@/components/systems/registry';
+import { SYSTEM_META, type SystemMeta } from '@/lib/utils/rules/systems/meta';
 
 describe('useModuleDraft', () => {
     it('starts from the saved composition and edits only the draft', () => {
@@ -28,6 +29,39 @@ describe('useModuleDraft', () => {
         act(() => result.current.set('morale', false));
 
         expect(result.current.isChanged).toBe(false);
+    });
+
+    it('keeps a switched-off builtin module off while another one is switched', () => {
+        const metas = SYSTEM_META as unknown as SystemMeta[];
+
+        const cut: SystemMeta = {
+            module: 'dtest',
+            kind: 'addon',
+            keys: [],
+            requires: ['d20'],
+            builtin: true,
+            i18n: {},
+        };
+
+        metas.push(cut);
+
+        try {
+            const { result } = renderHook(() =>
+                useModuleDraft({ key: 'dnd5e', modules: ['-dtest'] })
+            );
+
+            expect(result.current.isChanged).toBe(false);
+
+            act(() => result.current.set('morale', true));
+
+            expect(result.current.draft.modules).toEqual(['-dtest', 'morale']);
+
+            act(() => result.current.set('dtest', true));
+
+            expect(result.current.draft.modules).toEqual(['morale']);
+        } finally {
+            metas.splice(metas.indexOf(cut), 1);
+        }
     });
 
     it('a module outside the installed composition loads before the preview resolves', async () => {

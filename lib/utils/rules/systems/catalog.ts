@@ -7,7 +7,11 @@ export const FALLBACK_SYSTEM_KEY: string = SYSTEM_META.find(
     (m) => 'fallback' in m
 )!.keys[0];
 
-export const MODULE_ID_RE = /^[a-z0-9]+$/;
+/** An entry of `rules.system.modules`: a module id, or `-id` for a builtin module that is switched off */
+export const MODULE_ID_RE = /^-?[a-z0-9]+$/;
+
+/** Ids of removed modules: campaigns, pinned battles, template versions and backups still list them, every reader skips them */
+export const RETIRED_MODULES: readonly string[] = [];
 
 export interface SystemSelection {
     key: string;
@@ -91,31 +95,94 @@ export const moduleMetaOf = (
 const sortedUnique = (ids: readonly string[]): string[] =>
     [...new Set(ids)].sort();
 
+const negationOf = (id: string): string => `-${id}`;
+
+const isRetired = (entry: string): boolean =>
+    RETIRED_MODULES.some((id) => entry === id || entry === negationOf(id));
+
+const builtinsOf = (base: string, metas: Metas): string[] =>
+    metas
+        .filter((m) => m.builtin && m.requires?.includes(base))
+        .map((m) => m.module);
+
 export function composition(
     system: SystemSelection,
     metas: Metas = ALL_META
 ): Composition {
-    const preset = Object.hasOwn(presetsOf(metas), system.key)
-        ? presetsOf(metas)[system.key]
+    const presets = presetsOf(metas);
+
+    const preset = Object.hasOwn(presets, system.key)
+        ? presets[system.key]
         : undefined;
 
     if (!preset) throw new Error(`Unknown rule system: ${system.key}`);
 
+    const listed = (system.modules ?? preset.modules).filter(
+        (entry) => !isRetired(entry)
+    );
+
+    const builtins = builtinsOf(preset.base, metas);
+
+    const negations = new Set(builtins.map(negationOf));
+
+    // an entry unknown to this base stays in: `unknownIds` reports it and resolving it throws
     return {
         base: preset.base,
-        modules: sortedUnique(system.modules ?? preset.modules),
+        modules: sortedUnique([
+            ...builtins.filter((id) => !listed.includes(negationOf(id))),
+            ...listed.filter((entry) => !negations.has(entry)),
+        ]),
     };
+}
+
+/** The list as `rules.system.modules` keeps it: optional modules by id, builtin ones only as negations; `composition().modules` written back would switch them on again */
+export function storedModules(
+    system: SystemSelection,
+    metas: Metas = ALL_META
+): string[] {
+    const { base, modules } = composition(system, metas);
+
+    const builtins = builtinsOf(base, metas);
+
+    return sortedUnique([
+        ...modules.filter((id) => !builtins.includes(id)),
+        ...builtins.filter((id) => !modules.includes(id)).map(negationOf),
+    ]);
+}
+
+/** For write requests only: a `fixed` module has no switch, but a stored list without it still reads */
+export function missingFixed(
+    system: SystemSelection,
+    metas: Metas = ALL_META
+): CompositionIssue[] {
+    const { base, modules } = composition(system, metas);
+
+    return builtinsOf(base, metas)
+        .filter(
+            (id) =>
+                !modules.includes(id) &&
+                moduleMetaOf(id, metas)?.toggle === 'fixed'
+        )
+        .map((id) => ({ code: 'missingRequires', module: base, detail: id }));
 }
 
 export function unknownIds(
     system: SystemSelection,
     metas: Metas = ALL_META
 ): CompositionIssue[] {
-    if (!Object.hasOwn(presetsOf(metas), system.key))
+    const presets = presetsOf(metas);
+
+    if (!Object.hasOwn(presets, system.key))
         return [{ code: 'unknownKey', detail: system.key }];
+
+    const negations = builtinsOf(presets[system.key].base, metas).map(
+        negationOf
+    );
 
     return (system.modules ?? [])
         .filter((id) => {
+            if (isRetired(id) || negations.includes(id)) return false;
+
             const meta = moduleMetaOf(id, metas);
 
             return !meta || kindOf(meta) !== 'addon';
@@ -128,7 +195,7 @@ export interface CatalogEntry {
     kind: SystemKind;
     requires: readonly string[];
     conflicts: readonly string[];
-    toggle: 'free' | 'setup';
+    toggle: Required<SystemMeta>['toggle'];
     nameKey: string;
     summaryKey: string;
 }
@@ -169,6 +236,12 @@ export function moduleCatalog(metas: Metas = ALL_META): ModuleCatalog {
     };
 }
 
+/** What a request may put into `rules.system.modules` */
+export const listableModules = (metas: Metas = ALL_META): string[] =>
+    metas
+        .filter((m) => kindOf(m) === 'addon' && m.toggle !== 'fixed')
+        .map((m) => (m.builtin ? negationOf(m.module) : m.module));
+
 export interface ModuleToggle {
     id: string;
     active: boolean;
@@ -177,7 +250,7 @@ export interface ModuleToggle {
         code: 'missingRequires' | 'conflict' | 'requiredBy';
         module: string;
     };
-    toggle: 'free' | 'setup';
+    toggle: Required<SystemMeta>['toggle'];
 }
 
 const isBaseMeta = (meta: SystemMeta | undefined): boolean =>
@@ -192,7 +265,7 @@ export function moduleToggles(
     const active = new Set(modules);
 
     return metas
-        .filter((m) => kindOf(m) === 'addon')
+        .filter((m) => kindOf(m) === 'addon' && m.toggle !== 'fixed')
         .filter((m) => {
             const bases = (m.requires ?? []).filter((r) =>
                 isBaseMeta(moduleMetaOf(r, metas))
@@ -245,20 +318,24 @@ export function moduleToggles(
         .sort((a, b) => a.id.localeCompare(b.id));
 }
 
-/** Always an explicit full set: `[]` is a bare base, not "preset default" */
+/** Always an explicit full list: `[]` is the base with its builtin modules, not "preset default" */
 export function withModule(
     system: SystemSelection,
     id: string,
     on: boolean,
     metas: Metas = ALL_META
 ): SystemSelection {
-    const current = composition(system, metas).modules;
+    const { base } = composition(system, metas);
+
+    const isBuiltin = builtinsOf(base, metas).includes(id);
+
+    const entry = isBuiltin ? negationOf(id) : id;
+
+    const others = storedModules(system, metas).filter((m) => m !== entry);
 
     return {
         key: system.key,
-        modules: sortedUnique(
-            on ? [...current, id] : current.filter((m) => m !== id)
-        ),
+        modules: isBuiltin === on ? others : sortedUnique([...others, entry]),
     };
 }
 

@@ -3,9 +3,9 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import {
-    composition,
     moduleChange,
     moduleToggles,
+    storedModules,
     type SystemSelection,
     withModule,
 } from '@/lib/utils/rules/systems/catalog';
@@ -30,7 +30,7 @@ function safePreview(
 export function useModuleDraft(current: SystemSelection) {
     const [draft, setDraft] = useState<SystemSelection>(() => ({
         key: current.key,
-        modules: composition(current).modules,
+        modules: storedModules(current),
     }));
 
     const [loadedDraft, setLoadedDraft] = useState<SystemSelection | null>(

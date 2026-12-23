@@ -1,6 +1,6 @@
 import { isRecord } from '@/lib/utils/common/is-record';
 import { sectionSchemas } from '@/lib/utils/rules/section-shapes';
-import { PRESETS } from '@/lib/utils/rules/systems/catalog';
+import { composition } from '@/lib/utils/rules/systems/catalog';
 import {
     FALLBACK_BASE,
     isD20Preset,
@@ -42,9 +42,9 @@ const explicitModules = (text: string) => {
 
     if (!system?.success || !system.data.modules) return null;
 
-    const { key, modules } = system.data;
+    const { base, modules } = composition(system.data);
 
-    return PRESETS[key]?.base === FALLBACK_BASE ? { key, modules } : null;
+    return base === FALLBACK_BASE ? { key: system.data.key, modules } : null;
 };
 
 export function reportRows(rows: readonly RulesRow[]): ModulesReport {

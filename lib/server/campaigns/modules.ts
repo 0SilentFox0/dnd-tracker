@@ -7,6 +7,7 @@ import { ContentError } from '@/lib/server/content/errors';
 import { systemIssues } from '@/lib/utils/rules/section-registry';
 import {
     type CompositionIssue,
+    missingFixed,
     moduleChange,
     type SystemSelection,
 } from '@/lib/utils/rules/systems/catalog';
@@ -22,7 +23,9 @@ export const compositionApiIssues = (issues: CompositionIssue[]) =>
     }));
 
 export function assertValidSystem(system: SystemSelection): void {
-    const issues = systemIssues(system);
+    const broken = systemIssues(system);
+
+    const issues = broken.length > 0 ? broken : missingFixed(system);
 
     if (issues.length > 0)
         throw new ContentError(

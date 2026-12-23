@@ -1,4 +1,12 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+    afterAll,
+    beforeAll,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest';
 
 const db = vi.hoisted(() => ({
     campaign: { findUnique: vi.fn(), update: vi.fn() },
@@ -25,6 +33,7 @@ import {
     moduleToggles,
     PRESETS,
 } from '@/lib/utils/rules/systems/catalog';
+import { SYSTEM_META, type SystemMeta } from '@/lib/utils/rules/systems/meta';
 
 let updateCampaignRules: typeof import('@/lib/server/campaigns/rules').updateCampaignRules;
 
@@ -283,5 +292,93 @@ describe('module toggle through updateCampaignRules', () => {
 
         expect(stored).not.toHaveProperty('confirm');
         expect(parseRules(stored).system.modules).toEqual(['morale']);
+    });
+});
+
+describe('builtin modules through updateCampaignRules', () => {
+    const metas = SYSTEM_META as unknown as SystemMeta[];
+
+    const cut = (
+        module: string,
+        toggle: SystemMeta['toggle']
+    ): SystemMeta => ({
+        module,
+        kind: 'addon',
+        keys: [],
+        requires: ['wfrp'],
+        builtin: true,
+        toggle,
+        i18n: {},
+    });
+
+    const added = [cut('wtest', 'free'), cut('wfixed', 'fixed')];
+
+    beforeAll(() => void metas.push(...added));
+
+    afterAll(() => void metas.splice(metas.indexOf(added[0]), added.length));
+
+    const issuesOf = (modules: string[]) =>
+        updateCampaignRules(dm, modulesPatch(modules)).then(
+            () => null,
+            (e) => ({ status: e.status, issues: e.issues })
+        );
+
+    it('stores a negation, keeps it through other patches, drops it on the way back', async () => {
+        setup({ system: { key: 'wfrp' } });
+
+        const off = await updateCampaignRules(dm, modulesPatch(['-wtest']));
+
+        expect(system()).toEqual({ key: 'wfrp', modules: ['-wtest'] });
+        expect(off.composition?.modules).toEqual(['wfixed']);
+
+        await updateCampaignRules(dm, { outOfCombat: { xp: false } });
+
+        expect(system().modules).toEqual(['-wtest']);
+
+        const on = await updateCampaignRules(dm, modulesPatch([]));
+
+        expect(system().modules).toEqual([]);
+        expect(on.composition?.modules).toEqual(['wfixed', 'wtest']);
+    });
+
+    it('a list that names builtin modules outright is stored without them', async () => {
+        setup({ system: { key: 'wfrp' } }, { battle: 1 });
+
+        await updateCampaignRules(dm, modulesPatch(['wtest', 'wfixed']));
+
+        expect(system().modules).toEqual([]);
+    });
+
+    it('422 for a negated fixed module, which a stored list may still carry', async () => {
+        setup({ system: { key: 'wfrp', modules: ['-wfixed'] } });
+
+        expect(await issuesOf(['-wfixed'])).toMatchObject({
+            status: 422,
+            issues: [
+                {
+                    message: 'rules.validation.composition.missingRequires',
+                    params: { module: 'wfrp', detail: 'wfixed' },
+                },
+            ],
+        });
+
+        await updateCampaignRules(dm, { outOfCombat: { xp: false } });
+
+        expect(system().modules).toEqual(['-wfixed']);
+    });
+
+    it('422 for a negated module that is not builtin', async () => {
+        setup({ system: { key: 'dnd5e' } });
+
+        expect(await issuesOf(['-morale'])).toMatchObject({
+            status: 422,
+            issues: [
+                {
+                    message: 'rules.validation.composition.unknownModule',
+                    params: { module: '-morale' },
+                },
+            ],
+        });
+        expect(db.campaign.update).not.toHaveBeenCalled();
     });
 });

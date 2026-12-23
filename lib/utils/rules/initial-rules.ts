@@ -2,6 +2,7 @@ import { isRecord } from '@/lib/utils/common/is-record';
 import {
     composition,
     kindOf,
+    storedModules,
     type SystemSelection,
 } from '@/lib/utils/rules/systems/catalog';
 import { SYSTEM_META } from '@/lib/utils/rules/systems/meta';
@@ -18,12 +19,12 @@ const mergeSections = (
                 : value;
 };
 
-/** Raw rules JSON of a new campaign: base preset, then the key's preset, then `extra`; `modules` is always written explicitly (`[]` = bare base) */
+/** Raw rules JSON of a new campaign: base preset, then the key's preset, then `extra`; `modules` is always written explicitly (`[]` = the base with its builtin modules) */
 export function initialRules(
     system: SystemSelection,
     extra?: Record<string, unknown>
 ): Record<string, unknown> {
-    const { base, modules } = composition(system);
+    const { base } = composition(system);
 
     const meta = SYSTEM_META.find((m) =>
         (m.keys as readonly string[]).includes(system.key)
@@ -38,5 +39,8 @@ export function initialRules(
 
     mergeSections(rules, extra);
 
-    return { ...rules, system: { key: system.key, modules } };
+    return {
+        ...rules,
+        system: { key: system.key, modules: storedModules(system) },
+    };
 }
