@@ -15,6 +15,7 @@ import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rule
 import type { SheetTestInput } from '@/lib/utils/rules/systems/types';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import { sessionUsedOf } from '@/systems/wfrp/rules/percentile/session-power';
+import { wfrpAddSessionUsed } from '@/systems/wfrp/rules/persist-added';
 import { onSession } from '@/systems/wfrp/rules/session';
 import { rollWfrpSheetTest } from '@/systems/wfrp/rules/sheet-test';
 import {
@@ -22,10 +23,7 @@ import {
     wfrpSheetSpends,
 } from '@/systems/wfrp/rules/sheet-test/extra';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
-import {
-    wfrpFromStored,
-    wfrpPersistSessionUsed,
-} from '@/systems/wfrp/rules/state-parts';
+import { wfrpFromStored } from '@/systems/wfrp/rules/state-parts';
 import type { BattleParticipant } from '@/types/battle';
 
 const characteristics = {
@@ -184,7 +182,7 @@ describe('sessionUsed lifecycle', () => {
             sessionUsed: ['b'],
         });
 
-        const out = wfrpPersistSessionUsed(
+        const out = wfrpAddSessionUsed.add(
             { participant: p } as never,
             { resources: { sessionUsed: { a: 1 } } } as never
         );

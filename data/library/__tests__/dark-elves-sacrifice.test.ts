@@ -39,13 +39,7 @@ const use = (ps: ReturnType<typeof hero>[], targetIds: string[], round = 1) =>
         { rules: DEFAULT_RULES, round, rng: () => 0 }
     ).participants;
 
-const turnStart = (p: ReturnType<typeof hero>) => ({
-    ...p,
-    battleData: {
-        ...p.battleData,
-        activeEffects: armEffects(p.battleData.activeEffects),
-    },
-});
+const turnStart = (p: ReturnType<typeof hero>) => armEffects(p);
 
 const turnEnd = (p: ReturnType<typeof hero>) =>
     finishTurnEffects(p).participant;
