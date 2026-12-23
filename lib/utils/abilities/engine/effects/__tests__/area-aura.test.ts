@@ -13,7 +13,7 @@ import {
     pendingAreaAuras,
     zoneMembers,
 } from '@/lib/utils/abilities/engine/effects/area-aura';
-import { decreaseEffectDurations } from '@/lib/utils/battle/turn/effects';
+import { countDownAtTurnEnd } from '@/lib/utils/battle/turn/effects';
 import { effectiveMorale } from '@/systems/morale/rules/effective-morale';
 import { ownTimedMoraleFlat } from '@/systems/morale/rules/effects';
 import type { BattleParticipant } from '@/types/battle';
@@ -162,7 +162,9 @@ describe('аури в області', () => {
             },
         };
 
-        expect(decreaseEffectDurations(armed).updatedEffects).toHaveLength(1);
+        expect(
+            countDownAtTurnEnd(armed).participant.battleData.activeEffects
+        ).toHaveLength(1);
     });
 
     it('мертвий власник — зона не діє; дві однакові аури не складаються', () => {

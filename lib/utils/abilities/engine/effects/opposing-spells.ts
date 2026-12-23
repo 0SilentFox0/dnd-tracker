@@ -1,5 +1,6 @@
 import { type TimedEffectInput, upsertTimedEffect } from './timed-effects';
 
+import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 
 const SPELL_KEY = 'spell:';
@@ -47,28 +48,15 @@ function dropOpposingSpellEffects(
 
     const incoming = axesOf(effects);
 
-    const kept: ActiveEffect[] = [];
+    const opposing = (e: ActiveEffect) =>
+        !!e.abilityKey?.startsWith(SPELL_KEY) &&
+        !e.abilityKey.startsWith(`${abilityKey}#`) &&
+        clash(axesOf(e.abilityEffects ?? []), incoming);
 
-    const removed: ActiveEffect[] = [];
+    const { participant, removed } = removeEffects(p, opposing);
 
-    for (const e of p.battleData.activeEffects) {
-        const opposing =
-            !!e.abilityKey?.startsWith(SPELL_KEY) &&
-            !e.abilityKey.startsWith(`${abilityKey}#`) &&
-            clash(axesOf(e.abilityEffects ?? []), incoming);
-
-        (opposing ? removed : kept).push(e);
-    }
-
-    if (!removed.length) return { participant: p, removed };
-
-    return {
-        participant: {
-            ...p,
-            battleData: { ...p.battleData, activeEffects: kept },
-        },
-        removed,
-    };
+    // the log names what was cancelled, not what went along with it
+    return { participant, removed: removed.filter(opposing) };
 }
 
 export function applySpellTimedEffect(

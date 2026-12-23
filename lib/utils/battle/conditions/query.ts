@@ -8,7 +8,6 @@ import {
     replaceParticipant,
     withActiveEffects,
 } from '@/lib/utils/abilities/engine/core/participants';
-import { restoreCharm } from '@/lib/utils/abilities/engine/effects/charm';
 import {
     type CustomConditionKey,
     isCustomConditionKey,
@@ -67,7 +66,7 @@ export function exhaustionLevel(p: BattleParticipant): number {
     return Math.min(MAX_EXHAUSTION, sum);
 }
 
-export function restoreMaxHp(
+function restoreMaxHp(
     p: BattleParticipant,
     removed: ActiveEffect[]
 ): BattleParticipant {
@@ -112,9 +111,28 @@ export function syncExhaustion(p: BattleParticipant): BattleParticipant {
     );
 }
 
+export function returnSide(
+    p: BattleParticipant,
+    origin: NonNullable<ActiveEffect['charmOrigin']>
+): BattleParticipant {
+    const { charmReturn: _returned, ...battleData } = p.battleData;
+
+    return {
+        ...p,
+        basicInfo: {
+            ...p.basicInfo,
+            side: origin.side,
+            controlledBy: origin.controlledBy,
+        },
+        battleData,
+    };
+}
+
+/** The only way an effect ends (ratchet `effect-removal`). `keep` spares effects that would go with their anchor. */
 export function removeEffects(
     p: BattleParticipant,
-    pred: (e: ActiveEffect) => boolean
+    pred: (e: ActiveEffect) => boolean,
+    keep?: (e: ActiveEffect) => boolean
 ): { participant: BattleParticipant; removed: ActiveEffect[] } {
     const direct = p.battleData.activeEffects.filter(pred);
 
@@ -123,7 +141,7 @@ export function removeEffects(
     const ids = new Set(direct.map((e) => e.id));
 
     const gone = (e: ActiveEffect) =>
-        pred(e) || (!!e.linkedTo && ids.has(e.linkedTo));
+        pred(e) || (!!e.linkedTo && ids.has(e.linkedTo) && !keep?.(e));
 
     const removed = p.battleData.activeEffects.filter(gone);
 
@@ -137,20 +155,23 @@ export function removeEffects(
         ? syncExhaustion(restored)
         : restored;
 
-    const linkedCharm = removed.find((e) => e.charmOrigin && e.linkedTo);
+    const origin = removed.find((e) => e.charmOrigin)?.charmOrigin;
 
     return {
-        participant: linkedCharm
-            ? restoreCharm({
-                  ...synced,
-                  battleData: {
-                      ...synced.battleData,
-                      charmReturn: linkedCharm.charmOrigin,
-                  },
-              })
-            : synced,
+        participant: origin ? returnSide(synced, origin) : synced,
         removed,
     };
+}
+
+/** Swaps an instance for its re-applied self: not a removal, so nothing it holds is given back. */
+export function reapplyEffect(
+    p: BattleParticipant,
+    effect: ActiveEffect
+): BattleParticipant {
+    return withActiveEffects(p, (list) => [
+        ...list.filter((e) => e.id !== effect.id),
+        effect,
+    ]);
 }
 
 const isStandardConditionEffect = (e: ActiveEffect) =>

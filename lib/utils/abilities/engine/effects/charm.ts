@@ -1,26 +1,11 @@
+import { removeEffects, returnSide } from '@/lib/utils/battle/conditions/query';
 import type { BattleParticipant } from '@/types/battle';
 
 export function restoreCharm(p: BattleParticipant): BattleParticipant {
-    const live = p.battleData.activeEffects.find((e) => e.charmOrigin);
+    const freed = removeEffects(p, (e) => !!e.charmOrigin).participant;
 
-    const origin = p.battleData.charmReturn ?? live?.charmOrigin;
+    // older snapshots carry the return apart from the charm
+    const { charmReturn } = p.battleData;
 
-    if (!origin) return p;
-
-    const { charmReturn: _returned, ...battleData } = p.battleData;
-
-    return {
-        ...p,
-        basicInfo: {
-            ...p.basicInfo,
-            side: origin.side,
-            controlledBy: origin.controlledBy,
-        },
-        battleData: {
-            ...battleData,
-            activeEffects: battleData.activeEffects.filter(
-                (e) => !e.charmOrigin
-            ),
-        },
-    };
+    return charmReturn ? returnSide(freed, charmReturn) : freed;
 }

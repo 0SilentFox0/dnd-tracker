@@ -1,4 +1,4 @@
-import { textRef, upsertLabeled } from '@/lib/utils/battle/kit';
+import { removeEffects, textRef, upsertLabeled } from '@/lib/utils/battle/kit';
 import type { BattleParticipant } from '@/types/battle';
 
 export const TRADE_MARKERS = ['beaten', 'distracted', 'inFighting'] as const;
@@ -43,12 +43,6 @@ export const withTradeMarker = (
 export const withoutMarker = (
     p: BattleParticipant,
     marker: string
-): BattleParticipant => ({
-    ...p,
-    battleData: {
-        ...p.battleData,
-        activeEffects: p.battleData.activeEffects.filter(
-            (e) => !e.effects.some((x) => x.type === marker)
-        ),
-    },
-});
+): BattleParticipant =>
+    removeEffects(p, (e) => e.effects.some((x) => x.type === marker))
+        .participant;

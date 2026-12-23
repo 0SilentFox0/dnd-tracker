@@ -15,6 +15,7 @@ import { effectSource } from '@/lib/utils/abilities/engine/effects/timed-effects
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { castLabel } from '@/lib/utils/abilities/schema/cast-value-guard';
 import { durationSeg, seg, type Segment } from '@/lib/utils/abilities/segments';
+import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import { spellAttackBonus } from '@/lib/utils/battle/spell/power';
 import { spellSaveDc } from '@/lib/utils/battle/spell/save-dc';
 import { resolveSummonScaling } from '@/lib/utils/battle/summon/scaling';
@@ -154,33 +155,36 @@ export function applyRaiseDead(
             continue;
         }
 
-        ps = updateParticipant(ps, id, (t) => ({
-            ...t,
-            basicInfo: {
-                ...t.basicInfo,
-                side: owner.basicInfo.side,
-                controlledBy: owner.basicInfo.controlledBy,
-            },
-            combatStats: {
-                ...t.combatStats,
-                status: CombatStatus.ACTIVE,
-                currentHp: Math.max(
-                    1,
-                    Math.floor((t.combatStats.maxHp * effect.hpPercent) / 100)
-                ),
-            },
-            battleData: {
-                ...t.battleData,
-                activeEffects: [],
-                summonedBy: ownerId,
-            },
-            actionFlags: {
-                hasUsedAction: false,
-                hasUsedBonusAction: false,
-                hasUsedReaction: false,
-                hasExtraTurn: false,
-            },
-        }));
+        ps = updateParticipant(ps, id, (corpse) => {
+            const t = removeEffects(corpse, () => true).participant;
+
+            return {
+                ...t,
+                basicInfo: {
+                    ...t.basicInfo,
+                    side: owner.basicInfo.side,
+                    controlledBy: owner.basicInfo.controlledBy,
+                },
+                combatStats: {
+                    ...t.combatStats,
+                    status: CombatStatus.ACTIVE,
+                    currentHp: Math.max(
+                        1,
+                        Math.floor((t.combatStats.maxHp * effect.hpPercent) / 100)
+                    ),
+                },
+                battleData: {
+                    ...t.battleData,
+                    summonedBy: ownerId,
+                },
+                actionFlags: {
+                    hasUsedAction: false,
+                    hasUsedBonusAction: false,
+                    hasUsedReaction: false,
+                    hasExtraTurn: false,
+                },
+            };
+        });
         raised.push(id);
     }
 

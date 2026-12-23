@@ -7,7 +7,6 @@ import {
     updateParticipant,
     withActiveEffects,
 } from '@/lib/utils/abilities/engine/core/participants';
-import { restoreCharm } from '@/lib/utils/abilities/engine/effects/charm';
 import { GUARD_KEY } from '@/lib/utils/abilities/engine/effects/marks';
 import {
     effectSource,
@@ -360,19 +359,7 @@ export function applyCleanse(
                 ? reduceExhaustion(stripped)
                 : stripped;
 
-            if (!removed.length && cleaned === stripped) return null;
-
-            const charm = removed.find((e) => e.charmOrigin);
-
-            return charm
-                ? restoreCharm({
-                      ...cleaned,
-                      battleData: {
-                          ...cleaned.battleData,
-                          charmReturn: charm.charmOrigin,
-                      },
-                  })
-                : cleaned;
+            return !removed.length && cleaned === stripped ? null : cleaned;
         },
         (names) =>
             textRef(

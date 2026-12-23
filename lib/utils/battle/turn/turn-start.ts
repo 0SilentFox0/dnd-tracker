@@ -29,7 +29,6 @@ import {
     emitAndSettle,
     healedEvent,
 } from '@/lib/utils/battle/common/emit-events';
-import { restoreMaxHp } from '@/lib/utils/battle/conditions/query';
 import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
 import { clearGuardedDamage } from '@/lib/utils/battle/damage/regen-guard';
 import {
@@ -367,24 +366,10 @@ function applyStartOfTurnDamage(
         };
         healMessages.push(...hotResult.healMessages);
 
-        const { kept, expired } = countDownAtTurnStart(
-            updatedParticipant.battleData.activeEffects
-        );
+        const counted = countDownAtTurnStart(updatedParticipant);
 
-        expiredEffects = expired;
-
-        updatedParticipant = restoreMaxHp(
-            {
-                ...updatedParticipant,
-                battleData: {
-                    ...updatedParticipant.battleData,
-                    activeEffects: armEffects(kept),
-                },
-            },
-            updatedParticipant.battleData.activeEffects.filter(
-                (e) => !kept.some((k) => k.id === e.id)
-            )
-        );
+        expiredEffects = counted.expired;
+        updatedParticipant = armEffects(counted.participant);
     }
 
     return {

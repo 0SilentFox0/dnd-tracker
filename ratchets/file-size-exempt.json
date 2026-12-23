@@ -16,6 +16,6 @@
     "lib/utils/battle/balance/fair.ts": 587,
     "lib/utils/battle/grid/layout.ts": 602,
     "lib/utils/battle/turn/run-advance-turn-loop.ts": 502,
-    "lib/utils/battle/turn/turn-start.ts": 584,
+    "lib/utils/battle/turn/turn-start.ts": 569,
     "lib/utils/rules/systems/types-combat.ts": 534
 }

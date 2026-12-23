@@ -1,7 +1,11 @@
 import { areaAuras, auraZoneEffect, zoneCandidates } from './area-aura';
 
 import { AURA_RADIUS_CELLS } from '@/lib/constants/battle';
-import { inPlay } from '@/lib/utils/abilities/engine/core/participants';
+import {
+    inPlay,
+    withActiveEffects,
+} from '@/lib/utils/abilities/engine/core/participants';
+import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import { footprintDistance } from '@/lib/utils/battle/grid/geometry';
 import { cellsOf, isOnMap } from '@/lib/utils/battle/grid/occupancy';
@@ -66,28 +70,19 @@ export function syncMapAuras(
 
         const have = new Set(p.battleData.activeEffects.map((e) => e.id));
 
-        const stale = p.battleData.activeEffects.some(
-            (e) => e.zone && managed.has(e.zone.ownerId) && !wantIds.has(e.id)
-        );
+        const left = removeEffects(
+            p,
+            (e) =>
+                !!e.zone && managed.has(e.zone.ownerId) && !wantIds.has(e.id)
+        ).participant;
 
         const missing = want.filter((e) => !have.has(e.id));
 
-        if (!stale && !missing.length) return p;
+        if (left === p && !missing.length) return p;
 
         changed = true;
 
-        const kept = p.battleData.activeEffects.filter(
-            (e) =>
-                !(e.zone && managed.has(e.zone.ownerId) && !wantIds.has(e.id))
-        );
-
-        return {
-            ...p,
-            battleData: {
-                ...p.battleData,
-                activeEffects: [...kept, ...missing],
-            },
-        };
+        return withActiveEffects(left, (list) => [...list, ...missing]);
     });
 
     return changed ? out : participants;

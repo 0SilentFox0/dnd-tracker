@@ -1,7 +1,8 @@
 import { textRef } from '@/lib/i18n/text-ref';
 import { healFlagsOf } from '@/lib/utils/abilities/engine/core/heal-flags';
+import { withActiveEffects } from '@/lib/utils/abilities/engine/core/participants';
 import { effectName } from '@/lib/utils/battle/common/terms';
-import { restoreMaxHp } from '@/lib/utils/battle/conditions/query';
+import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import { applyResistance } from '@/lib/utils/battle/resistance';
 import { weakenedAmount } from '@/lib/utils/battle/spell/weaken';
 import { rollDice } from '@/lib/utils/common/dice';
@@ -132,98 +133,68 @@ const isRoundCounted = (e: ActiveEffect) =>
             (s.stat === 'initiative' || s.stat === 'speed')
     );
 
-export function armEffects(effects: ActiveEffect[]): ActiveEffect[] {
-    return effects.map((e) =>
-        e.armed || e.permanent || e.countdownAtTurnStart || isRoundCounted(e)
-            ? e
-            : { ...e, armed: true }
+export function armEffects(p: BattleParticipant): BattleParticipant {
+    return withActiveEffects(p, (list) =>
+        list.map((e) =>
+            e.armed ||
+            e.permanent ||
+            e.countdownAtTurnStart ||
+            isRoundCounted(e)
+                ? e
+                : { ...e, armed: true }
+        )
     );
 }
+
+/** Ends what ran out through `removeEffects`; a tick of the rest is bookkeeping and gives nothing back. */
+function countDown(
+    p: BattleParticipant,
+    ends: (e: ActiveEffect) => boolean,
+    tick: (e: ActiveEffect) => ActiveEffect
+): { participant: BattleParticipant; expired: LogLine[] } {
+    return {
+        participant: withActiveEffects(
+            removeEffects(p, ends).participant,
+            (list) => list.map(tick)
+        ),
+        expired: p.battleData.activeEffects.filter(ends).map(effectName),
+    };
+}
+
+const ticked = (e: ActiveEffect): ActiveEffect => ({
+    ...e,
+    duration: e.duration - 1,
+});
 
 export function countDownRoundEffects(p: BattleParticipant): BattleParticipant {
     if (!p.battleData.activeEffects.some(isRoundCounted)) return p;
 
-    const activeEffects = p.battleData.activeEffects.flatMap((e) =>
-        !isRoundCounted(e)
-            ? [e]
-            : e.duration <= 1
-              ? []
-              : [{ ...e, duration: e.duration - 1 }]
-    );
-
-    const removed = p.battleData.activeEffects.filter(
-        (e) => !activeEffects.some((a) => a.id === e.id)
-    );
-
-    return restoreMaxHp(
-        { ...p, battleData: { ...p.battleData, activeEffects } },
-        removed
-    );
+    return countDown(
+        p,
+        (e) => isRoundCounted(e) && e.duration <= 1,
+        (e) => (isRoundCounted(e) ? ticked(e) : e)
+    ).participant;
 }
 
-function dropLinked(
-    kept: ActiveEffect[],
-    expired: ActiveEffect[]
-): ActiveEffect[] {
-    const gone = new Set(expired.map((e) => e.id));
+export const countDownAtTurnStart = (p: BattleParticipant) =>
+    countDown(
+        p,
+        (e) => !!e.countdownAtTurnStart && e.duration <= 1,
+        (e) => (e.countdownAtTurnStart ? ticked(e) : e)
+    );
 
-    return kept.filter((e) => !e.linkedTo || !gone.has(e.linkedTo));
-}
+export const countDownAtTurnEnd = (p: BattleParticipant) =>
+    countDown(
+        p,
+        (e) => !!e.armed && (e.duration <= 1 || !!e.expireAtTurnEnd),
+        (e) => {
+            if (!e.armed) return e;
 
-export function countDownAtTurnStart(effects: ActiveEffect[]): {
-    kept: ActiveEffect[];
-    expired: LogLine[];
-} {
-    const kept: ActiveEffect[] = [];
+            const { armed: _armed, ...rest } = ticked(e);
 
-    const expired: LogLine[] = [];
-
-    const ended: ActiveEffect[] = [];
-
-    for (const e of effects) {
-        if (!e.countdownAtTurnStart) kept.push(e);
-        else if (e.duration <= 1) {
-            expired.push(effectName(e));
-            ended.push(e);
-        } else kept.push({ ...e, duration: e.duration - 1 });
-    }
-
-    return { kept: dropLinked(kept, ended), expired };
-}
-
-export function decreaseEffectDurations(participant: BattleParticipant): {
-    updatedEffects: ActiveEffect[];
-    expiredEffects: LogLine[];
-} {
-    const updatedEffects: ActiveEffect[] = [];
-
-    const expiredEffects: LogLine[] = [];
-
-    const ended: ActiveEffect[] = [];
-
-    for (const effect of participant.battleData.activeEffects) {
-        if (!effect.armed) {
-            updatedEffects.push(effect);
-            continue;
+            return rest;
         }
-
-        const newDuration = effect.duration - 1;
-
-        if (newDuration <= 0 || effect.expireAtTurnEnd) {
-            expiredEffects.push(effectName(effect));
-            ended.push(effect);
-        } else {
-            const { armed: _armed, ...rest } = effect;
-
-            updatedEffects.push({ ...rest, duration: newDuration });
-        }
-    }
-
-    return {
-        updatedEffects: dropLinked(updatedEffects, ended),
-        expiredEffects,
-    };
-}
+    );
 
 export function addActiveEffect(
     participant: BattleParticipant,

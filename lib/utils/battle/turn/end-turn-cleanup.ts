@@ -7,14 +7,11 @@ import {
 } from '@/lib/utils/abilities/engine/core/participants';
 import type { RollModUse } from '@/lib/utils/abilities/engine/core/usage';
 import { restoreCharm } from '@/lib/utils/abilities/engine/effects/charm';
-import {
-    restoreMaxHp,
-    syncExhaustion,
-} from '@/lib/utils/battle/conditions/query';
+import { syncExhaustion } from '@/lib/utils/battle/conditions/query';
 import { setExtraActionPool } from '@/lib/utils/battle/participant/helpers';
 import { savesOf } from '@/lib/utils/battle/saves/access';
 import type { SaveEndsEntry } from '@/lib/utils/battle/saves/types';
-import { decreaseEffectDurations } from '@/lib/utils/battle/turn/effects';
+import { countDownAtTurnEnd } from '@/lib/utils/battle/turn/effects';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
@@ -81,30 +78,16 @@ export function finishTurnEffects(
         rolled.messages.push(...ended.messages);
     }
 
-    const { updatedEffects, expiredEffects } = decreaseEffectDurations(p);
+    const { participant, expired } = countDownAtTurnEnd(p);
 
-    const removed = p.battleData.activeEffects.filter(
-        (e) => !updatedEffects.some((u) => u.id === e.id)
-    );
-
-    const charmEnded = removed.find((e) => e.charmOrigin);
-
-    const charmReturn = charmEnded?.charmOrigin ?? p.battleData.charmReturn;
-
-    const next: BattleParticipant = {
-        ...p,
-        battleData: {
-            ...p.battleData,
-            activeEffects: updatedEffects,
-            ...(charmReturn && { charmReturn }),
-        },
-    };
-
-    const restored = syncExhaustion(restoreMaxHp(next, removed));
+    // a custom condition may carry exhaustion that nothing derived when it was applied
+    const derived = syncExhaustion(participant);
 
     return {
-        participant: charmReturn ? restoreCharm(restored) : restored,
-        expired: expiredEffects,
+        participant: derived.battleData.charmReturn
+            ? restoreCharm(derived)
+            : derived,
+        expired,
         messages: rolled.messages,
         saveResults: rolled.results ?? [],
         rollUses: rolled.uses ?? [],

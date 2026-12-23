@@ -12,8 +12,7 @@ import type { Effect } from '@/lib/utils/abilities/schema';
 import { effectName } from '@/lib/utils/battle/common/terms';
 import {
     exhaustionLevel,
-    restoreMaxHp,
-    syncExhaustion,
+    removeEffects,
 } from '@/lib/utils/battle/conditions';
 import { movementBudget } from '@/lib/utils/battle/grid/path';
 import { spellSaveDc } from '@/lib/utils/battle/spell/save-dc';
@@ -332,23 +331,9 @@ describe('exhaustion from total level', () => {
     const cleanseOne = (r: ReturnType<typeof apply>) => {
         const t = target(r);
 
-        const removed = t.battleData.activeEffects[1];
+        const last = t.battleData.activeEffects[1];
 
-        const ps = r.participants.map((p) =>
-            p.basicInfo.id === 't'
-                ? {
-                      ...p,
-                      battleData: {
-                          ...p.battleData,
-                          activeEffects: [t.battleData.activeEffects[0]],
-                      },
-                  }
-                : p
-        );
-
-        return syncExhaustion(
-            restoreMaxHp(target({ ...r, participants: ps }), [removed])
-        );
+        return removeEffects(t, (e) => e === last).participant;
     };
 
     it('2014: level 4 gives speed -50% once, disadvantage, halved max HP; removing a stack recomputes', () => {

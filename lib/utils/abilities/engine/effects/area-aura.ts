@@ -20,6 +20,7 @@ import {
     type AreaTarget,
     isStaticEffect,
 } from '@/lib/utils/abilities/schema/kinds';
+import { reapplyEffect, removeEffects } from '@/lib/utils/battle/conditions/query';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 
@@ -163,32 +164,21 @@ export function applyAuraZone(
 
     const effect = auraZoneEffect(owner, aura, round);
 
-    const id = effect.id;
-
     const chosen = new Set(targetIds);
 
     return ps.map((p) => {
-        const rest = p.battleData.activeEffects.filter((e) => e.id !== id);
+        const next = chosen.has(p.basicInfo.id)
+            ? reapplyEffect(p, effect)
+            : removeEffects(p, (e) => e.id === effect.id).participant;
 
-        const activeEffects = chosen.has(p.basicInfo.id)
-            ? [...rest, effect]
-            : rest;
-
-        const auraZones =
-            p.basicInfo.id === ownerId
-                ? { ...p.battleData.auraZones, [aura.id]: round }
-                : p.battleData.auraZones;
-
-        if (
-            p.basicInfo.id !== ownerId &&
-            activeEffects.length === p.battleData.activeEffects.length &&
-            !chosen.has(p.basicInfo.id)
-        )
-            return p;
+        if (p.basicInfo.id !== ownerId) return next;
 
         return {
-            ...p,
-            battleData: { ...p.battleData, activeEffects, auraZones },
+            ...next,
+            battleData: {
+                ...next.battleData,
+                auraZones: { ...next.battleData.auraZones, [aura.id]: round },
+            },
         };
     });
 }
