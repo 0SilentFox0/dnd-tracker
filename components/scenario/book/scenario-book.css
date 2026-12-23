@@ -83,6 +83,8 @@ html.dark .scenario-book:not([data-theme]) {
 
 .scenario-book .read { font-size: 21px; line-height: 1.6; font-style: italic; margin: 6px 0 18px; padding-left: 20px; border-left: 3px solid var(--gold); }
 .scenario-book .read p { margin: 0 0 10px; }
+/* a one-line text is shorter than its floating drop cap */
+.scenario-book .read:has(.sd-cap) { display: flow-root; }
 .scenario-book .say { font-style: italic; font-size: 21px; }
 
 .scenario-book :where(.story, .notes) ul { list-style: disc; margin: 0 0 12px; padding-left: 20px; }

@@ -283,13 +283,16 @@ export function ShowDeckStrip({
                                               })
                                             : t('slide', { index: i + 1 })
                                     }
-                                    onClick={() =>
+                                    onClick={(e) => {
+                                        // the second click of a double click would only 409
+                                        if (e.detail > 1) return;
+
                                         void control.send({
                                             action: 'open',
                                             deckId: deck.id,
                                             slideId: slide.id,
-                                        })
-                                    }
+                                        });
+                                    }}
                                     title={slide.title}
                                     className={cn(
                                         'block overflow-hidden p-1 transition',

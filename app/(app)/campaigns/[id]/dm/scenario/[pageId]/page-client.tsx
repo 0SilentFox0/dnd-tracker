@@ -359,13 +359,16 @@ function ScenarioPageBody({
                     campaignId={campaignId}
                     cover={sceneCover(page.content)}
                     badge={
-                        sceneOrder
-                            ? td('badge.chapter', {
-                                  scene: sceneOrder,
-                                  section:
-                                      (edit.base ? draftIndex : activeIndex) + 1,
-                              })
-                            : ''
+                        !sceneOrder
+                            ? ''
+                            : sectionIds.length === 0
+                              ? td('scenes.chapter', { n: sceneOrder })
+                              : td('badge.chapter', {
+                                    scene: sceneOrder,
+                                    section:
+                                        (edit.base ? draftIndex : activeIndex) +
+                                        1,
+                                })
                     }
                     title={page.title}
                     edit={edit.base ? { slot: attachBanner } : undefined}

@@ -101,6 +101,27 @@ describe('ShowDeckStrip hidden slides', () => {
             slideId: 'slide-0002',
         });
     });
+
+    it('a double click on a slide sends one command', () => {
+        const send = vi.fn();
+
+        render(
+            <ShowDeckStrip
+                campaignId="c1"
+                show={null}
+                control={{ send } as unknown as ShowControl}
+            />
+        );
+
+        const slide = screen.getByLabelText(/show.slide/, {
+            selector: '[aria-label*="2"]',
+        });
+
+        fireEvent.click(slide, { detail: 1 });
+        fireEvent.click(slide, { detail: 2 });
+
+        expect(send).toHaveBeenCalledTimes(1);
+    });
 });
 
 describe('ShowDeckStrip contained scroll', () => {
