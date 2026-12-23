@@ -1,3 +1,5 @@
+import type { Prisma } from '@prisma/client';
+
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterLogKind } from '@/lib/constants/character-log';
 import { CharacterStatus } from '@/lib/constants/characters';
@@ -8,6 +10,35 @@ import { lockCharacters } from '@/lib/server/characters/lock';
 import { writeCharacterLog } from '@/lib/server/characters/log';
 import { ContentError } from '@/lib/server/content/errors';
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
+
+/** The rows are locked, so the increment lands on the same values the totals were counted from. */
+async function writeExperience(
+    tx: Pick<Prisma.TransactionClient, 'character'>,
+    awarded: { id: string; experience: number }[],
+    share: number
+) {
+    const groups = [
+        { heroes: awarded.filter((u) => u.experience === 0), experience: 0 },
+        {
+            heroes: awarded.filter((u) => u.experience > 0),
+            experience: { increment: share },
+        },
+    ];
+
+    let written = 0;
+
+    for (const { heroes, experience } of groups)
+        if (heroes.length > 0)
+            written += (
+                await tx.character.updateMany({
+                    where: { id: { in: heroes.map((u) => u.id) } },
+                    data: { experience },
+                })
+            ).count;
+
+    if (written !== awarded.length)
+        throw new ContentError(API_ERRORS.XP_CHARACTERS_INVALID, 400);
+}
 
 export async function awardExperience(
     access: CampaignAccessResult,
@@ -53,11 +84,7 @@ export async function awardExperience(
             ),
         }));
 
-        for (const u of awarded)
-            await tx.character.update({
-                where: { id: u.id },
-                data: { experience: u.experience },
-            });
+        await writeExperience(tx, awarded, share);
 
         await writeCharacterLog(
             tx,
