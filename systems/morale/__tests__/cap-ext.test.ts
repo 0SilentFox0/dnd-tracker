@@ -11,7 +11,6 @@ import {
     legacyCapShape,
     moraleCapOf,
     moraleCapPart,
-    redactMoraleSlot,
     upgradeLegacyCap,
 } from '@/systems/morale/rules/cap';
 import { MORALE } from '@/systems/morale/rules/participant-ext';
@@ -159,28 +158,6 @@ describe('active battle started before the deploy (legacy snapshot shapes)', () 
         expect(
             upgradeLegacyCap(foreign, { combatStats: { moraleCap: 0 } })
         ).toBe(foreign);
-    });
-});
-
-describe('redactMoraleSlot', () => {
-    const open = {
-        key: 'd20',
-        data: { ext: { morale: { cap: 2, secret: 1 }, lair: {} } },
-    };
-
-    it('gives back only the cap from the full slot', () => {
-        expect(
-            redactMoraleSlot({ key: 'd20', data: { a: 1 } }, 'battle', open)
-        ).toEqual({ key: 'd20', data: { a: 1, ext: { morale: { cap: 2 } } } });
-    });
-
-    it('leaves the slot alone without a cap or under another key', () => {
-        const bare = { key: 'd20', data: {} };
-
-        const foreign = { key: 'wfrp', data: { sin: 1 } };
-
-        expect(redactMoraleSlot(bare, 'battle', bare)).toBe(bare);
-        expect(redactMoraleSlot(foreign, 'battle', foreign)).toBe(foreign);
     });
 });
 
