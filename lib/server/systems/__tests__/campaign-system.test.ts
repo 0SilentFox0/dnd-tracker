@@ -13,6 +13,8 @@ vi.mock('@/lib/db', () => ({
 
 import { systemOfCampaign, systemSelectionOfCampaign } from '../campaign-system';
 
+import stored from '@/lib/utils/rules/systems/__tests__/fixtures/stored-systems.json';
+
 describe('systemOfCampaign', () => {
     beforeEach(() => queryRaw.mockReset());
 
@@ -48,5 +50,13 @@ describe('systemSelectionOfCampaign', () => {
         queryRaw.mockResolvedValue([{ system }]);
 
         expect(await systemSelectionOfCampaign('c1')).toEqual(expected);
+    });
+
+    it.each(stored)('stored form: $name', async ({ system, expected }) => {
+        queryRaw.mockResolvedValue([{ system }]);
+
+        expect(await systemSelectionOfCampaign('c1')).toEqual(
+            expected.selection
+        );
     });
 });
