@@ -1,57 +1,37 @@
 import { Prisma } from '@prisma/client';
 
-type Row = Record<string, unknown>;
+import {
+    checkQuery,
+    columnOf,
+    columnsOf,
+    delegateOfType,
+    type Field,
+    matches,
+    modelOf,
+    plain,
+    type Query,
+    refuse,
+    relationOf,
+    type Row,
+    sorted,
+    uniqueKeysOf,
+} from './memory-db-query';
 
-type Query = {
-    where?: Row;
-    select?: Row;
-    include?: Row;
-    take?: number;
-    data?: Row | Row[];
-};
+/** What the column keeps of a written value */
+function stored(name: string, field: Field, value: unknown): unknown {
+    if (value === Prisma.JsonNull) return null;
 
-const lower = (name: string) => name[0].toLowerCase() + name.slice(1);
+    if (value === null || value === Prisma.DbNull) {
+        if (field.isRequired) refuse(`${name}.${field.name} cannot be null`);
 
-const MODELS = new Map(
-    Prisma.dmmf.datamodel.models.map((m) => [lower(m.name), m])
-);
+        return null;
+    }
 
-const modelOf = (name: string) => {
-    const model = MODELS.get(name);
+    if (plain(value) && field.type !== 'Json')
+        refuse(`unsupported write to ${name}.${field.name}`);
 
-    if (!model) throw new Error(`memory db: no model ${name}`);
-
-    return model;
-};
-
-const plain = (value: unknown): value is Row =>
-    typeof value === 'object' &&
-    value !== null &&
-    !Array.isArray(value) &&
-    !(value instanceof Date);
-
-const matches = (row: Row, where: Row = {}): boolean =>
-    Object.entries(where).every(([key, want]) => {
-        if (want === undefined) return true;
-
-        if (key === 'OR') return (want as Row[]).some((w) => matches(row, w));
-
-        if (plain(want)) {
-            if (Array.isArray(want.in)) return want.in.includes(row[key]);
-
-            throw new Error(`memory db: unsupported filter on ${key}`);
-        }
-
-        return row[key] === want;
-    });
-
-const stored = (value: unknown) =>
-    value instanceof Date ? value : JSON.parse(JSON.stringify(value));
-
-type Field = (typeof Prisma.dmmf.datamodel.models)[number]['fields'][number];
-
-const columnsOf = (name: string) =>
-    modelOf(name).fields.filter((f) => f.kind !== 'object');
+    return value instanceof Date ? value : JSON.parse(JSON.stringify(value));
+}
 
 function defaultOf(name: string, field: Field, id: string): unknown {
     if (field.isUpdatedAt) return new Date();
@@ -64,41 +44,45 @@ function defaultOf(name: string, field: Field, id: string): unknown {
         return field.type === 'Json' ? JSON.parse(String(value)) : value;
     }
 
-    if (field.isRequired)
-        throw new Error(`memory db: ${name}.${field.name} is required`);
+    if (field.isRequired) refuse(`${name}.${field.name} is required`);
 
     return null;
 }
 
 function newRow(name: string, data: Row, id: string): Row {
-    const columns = columnsOf(name);
-
-    const unknown = Object.keys(data).find(
-        (key) => !columns.some((f) => f.name === key)
-    );
-
-    if (unknown) throw new Error(`memory db: no column ${name}.${unknown}`);
+    Object.keys(data).forEach((key) => columnOf(name, key));
 
     return Object.fromEntries(
-        columns.map((f) => [
+        columnsOf(name).map((f) => [
             f.name,
             data[f.name] === undefined
                 ? defaultOf(name, f, id)
-                : stored(data[f.name]),
+                : stored(name, f, data[f.name]),
         ])
     );
 }
 
-function applyChange(row: Row, data: Row) {
-    for (const [key, value] of Object.entries(data)) {
-        if (value === undefined) continue;
+/** The columns that a change writes, as functions of the old row */
+const changeOf = (name: string, data: Row) =>
+    Object.entries(data).flatMap(([key, value]) => {
+        const field = columnOf(name, key);
 
-        row[key] =
-            plain(value) && typeof value.increment === 'number'
-                ? Number(row[key]) + value.increment
-                : stored(value);
-    }
-}
+        if (value === undefined) return [];
+
+        if (
+            field.type !== 'Json' &&
+            plain(value) &&
+            typeof value.increment === 'number'
+        ) {
+            const by = value.increment;
+
+            return [[key, (row: Row) => Number(row[key]) + by] as const];
+        }
+
+        const next = stored(name, field, value);
+
+        return [[key, () => next] as const];
+    });
 
 class Tables {
     private rows = new Map<string, Row[]>();
@@ -113,14 +97,38 @@ class Tables {
         return rows;
     }
 
+    /** Restores every table when the work fails */
+    async atomic<T>(work: () => T | Promise<T>): Promise<T> {
+        const before = [...this.rows].map(
+            ([name, rows]) => [name, rows.map((row) => ({ ...row }))] as const
+        );
+
+        try {
+            return await work();
+        } catch (error) {
+            this.rows = new Map(before);
+            throw error;
+        }
+    }
+
+    private assertUnique(name: string, row: Row) {
+        const taken = uniqueKeysOf(name).find((key) =>
+            this.table(name).some(
+                (other) =>
+                    other !== row &&
+                    key.every((k) => row[k] !== null && other[k] === row[k])
+            )
+        );
+
+        if (taken) refuse(`${name} (${taken.join(', ')}) is taken`);
+    }
+
     private related(name: string, row: Row, key: string, query: unknown) {
-        const field = modelOf(name).fields.find((f) => f.name === key);
+        if (key in row) return row[key];
 
-        if (!field) throw new Error(`memory db: no field ${name}.${key}`);
+        const field = relationOf(name, key);
 
-        if (field.kind !== 'object') return row[key];
-
-        const target = lower(field.type);
+        const target = delegateOfType(field.type);
 
         const owns = !!field.relationFromFields?.length;
 
@@ -136,6 +144,8 @@ class Tables {
 
         const to = String(link?.relationToFields?.[0]);
 
+        if (owns && row[from] === null) return null;
+
         const nested = plain(query) ? (query as Query) : {};
 
         const rows = this.find(target, {
@@ -149,6 +159,15 @@ class Tables {
         return field.isList ? rows : (rows[0] ?? null);
     }
 
+    private readonly parent = (name: string, row: Row, key: string) =>
+        this.related(name, row, key, true) as Row | null;
+
+    private select(name: string, where?: Row): Row[] {
+        return this.table(name).filter((row) =>
+            matches(name, row, where, this.parent)
+        );
+    }
+
     private shape(name: string, row: Row, { select, include }: Query): Row {
         const picked = Object.entries(select ?? include ?? {})
             .filter(([, on]) => on)
@@ -157,73 +176,106 @@ class Tables {
         return { ...(select ? {} : row), ...Object.fromEntries(picked) };
     }
 
-    private one(name: string, query: Query): Row {
-        const [row] = this.find(name, query);
-
-        if (!row) throw new Error(`memory db: no ${name} row`);
-
-        return row;
+    private one(name: string, where?: Row): Row {
+        return (
+            this.select(name, where)[0] ??
+            refuse(`no ${name} row`)
+        );
     }
 
     find(name: string, query: Query = {}): Row[] {
-        return this.table(name)
-            .filter((row) => matches(row, query.where))
+        checkQuery(name, query);
+
+        return sorted(this.select(name, query.where), query.orderBy)
             .slice(0, query.take)
             .map((row) => this.shape(name, row, query));
     }
 
-    insert(name: string, data: Row): Row {
+    private insert(name: string, data: Row): Row {
         const row = newRow(name, data, `${name}-${++this.ids}`);
 
+        this.assertUnique(name, row);
         this.table(name).push(row);
 
         return row;
     }
 
-    update(name: string, { where, data }: Query): number {
-        const rows = this.table(name).filter((row) => matches(row, where));
+    private change(name: string, rows: Row[], data: Row) {
+        const changes = changeOf(name, data);
 
-        for (const row of rows) applyChange(row, data as Row);
+        for (const row of rows) {
+            for (const [key, next] of changes) row[key] = next(row);
+
+            this.assertUnique(name, row);
+        }
+    }
+
+    update(name: string, query: Query): number {
+        checkQuery(name, query);
+
+        const rows = this.select(name, query.where);
+
+        this.change(name, rows, query.data as Row);
 
         return rows.length;
     }
 
-    remove(name: string, where?: Row): number {
-        const rows = this.table(name);
+    remove(name: string, query: Query): number {
+        checkQuery(name, query);
 
-        const kept = rows.filter((row) => !matches(row, where));
+        const gone = new Set(this.select(name, query.where));
 
-        this.rows.set(name, kept);
+        this.rows.set(
+            name,
+            this.table(name).filter((row) => !gone.has(row))
+        );
 
-        return rows.length - kept.length;
+        return gone.size;
     }
 
     delegate(name: string) {
         modelOf(name);
 
-        const first = async (q: Query) => this.find(name, q)[0] ?? null;
+        const first = async (q: Query = {}) => this.find(name, q)[0] ?? null;
+
+        const write = <T>(q: Query, work: () => T) =>
+            this.atomic(() => {
+                checkQuery(name, q);
+
+                return work();
+            });
 
         return {
             findFirst: first,
             findUnique: first,
-            findUniqueOrThrow: async (q: Query) => this.one(name, q),
-            findMany: async (q?: Query) => this.find(name, q),
-            create: async (q: Query) =>
-                this.shape(name, this.insert(name, q.data as Row), q),
-            createMany: async ({ data }: Query) => ({
-                count: (data as Row[]).map((row) => this.insert(name, row))
-                    .length,
-            }),
-            update: async (q: Query) => {
-                this.one(name, { where: q.where });
-                this.update(name, q);
+            findUniqueOrThrow: async (q: Query) => {
+                checkQuery(name, q);
 
-                return this.one(name, q);
+                return this.shape(name, this.one(name, q.where), q);
             },
-            updateMany: async (q: Query) => ({ count: this.update(name, q) }),
-            deleteMany: async ({ where }: Query = {}) => ({
-                count: this.remove(name, where),
-            }),
+            findMany: async (q?: Query) => this.find(name, q),
+            create: (q: Query) =>
+                write(q, () =>
+                    this.shape(name, this.insert(name, q.data as Row), q)
+                ),
+            createMany: (q: Query) =>
+                write(q, () => ({
+                    count: [q.data as Row | Row[]]
+                        .flat()
+                        .map((row) => this.insert(name, row)).length,
+                })),
+            update: (q: Query) =>
+                write(q, () => {
+                    const row = this.one(name, q.where);
+
+                    this.change(name, [row], q.data as Row);
+
+                    return this.shape(name, row, q);
+                }),
+            updateMany: (q: Query) =>
+                write(q, () => ({ count: this.update(name, q) })),
+            deleteMany: (q: Query = {}) =>
+                write(q, () => ({ count: this.remove(name, q) })),
         };
     }
 }
@@ -268,10 +320,13 @@ const rawSql =
         if (/UPDATE characters AS c\s+SET resources/.test(text))
             return writeResources(tables, params);
 
-        throw new Error(`memory db: unknown SQL ${text}`);
+        return refuse(`unknown SQL ${text}`);
     };
 
-/** Prisma over arrays: columns, defaults, required fields and relations come from the real schema; raw SQL only for the statements in `rawSql`. */
+/**
+ * Prisma over arrays. Columns, defaults, required fields, unique keys and relations come from the real schema;
+ * a query it cannot answer throws. Raw SQL only for the statements in `rawSql`, no foreign keys, no isolation.
+ */
 export function memoryDb() {
     const tables = new Tables();
 
@@ -279,7 +334,10 @@ export function memoryDb() {
 
     const db: object = new Proxy(
         {
-            $transaction: async (work: (tx: object) => unknown) => work(db),
+            $transaction: async (work: unknown) =>
+                typeof work === 'function'
+                    ? tables.atomic(() => work(db))
+                    : refuse('$transaction of a list is unsupported'),
             $queryRaw: sql,
             $executeRaw: sql,
         } as Record<string, unknown>,
