@@ -1,7 +1,9 @@
 'use client';
 
+import { memo } from 'react';
 import dynamic from 'next/dynamic';
 
+import { DialogBoundary, MapBoundary } from '../BattleBoundaries';
 import { BattleTopBar } from './BattleTopBar';
 import { HudBlock } from './HudBlock';
 import { InitiativeSheet } from './InitiativeSheet';
@@ -46,13 +48,14 @@ const DmPanel = dynamic(
     { ssr: false }
 );
 
-export function MobileBattleLayout({
+export const MobileBattleLayout = memo(function MobileBattleLayout({
     onComplete,
 }: {
     onComplete?: () => void;
 }) {
     const {
         battle,
+        select,
         viewer: { isDM, readOnly },
         turn: { isMyTurn },
         roster: { hero },
@@ -60,7 +63,7 @@ export function MobileBattleLayout({
 
     const { intents } = useBattleSceneIntents();
 
-    const { log } = useBattleSceneChrome();
+    const { log, selectedId } = useBattleSceneChrome();
 
     const onReorder = useTrackReorder();
 
@@ -100,7 +103,14 @@ export function MobileBattleLayout({
                 <div className="absolute inset-0">
                     {mapView ? (
                         <main className="absolute inset-0">
-                            <BattleMapPanel phone onBusyChange={setMapBusy} />
+                            <MapBoundary
+                                onShowList={() => setTab(ParticipantSide.ENEMY)}
+                            >
+                                <BattleMapPanel
+                                    phone
+                                    onBusyChange={setMapBusy}
+                                />
+                            </MapBoundary>
                         </main>
                     ) : (
                         <main
@@ -122,7 +132,12 @@ export function MobileBattleLayout({
                         />
                     </div>
                     <SceneNotices />
-                    <TokenBubble mapBusy={mapBusy} />
+                    <DialogBoundary
+                        open={selectedId}
+                        onClose={() => select(null)}
+                    >
+                        <TokenBubble mapBusy={mapBusy} />
+                    </DialogBoundary>
                     {!dmActive && (
                         <AudioDock placement="strip" collapseOn={turnKey} />
                     )}
@@ -175,4 +190,4 @@ export function MobileBattleLayout({
             </div>
         </SceneProviders>
     );
-}
+});

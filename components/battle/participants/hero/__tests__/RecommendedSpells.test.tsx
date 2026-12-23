@@ -13,6 +13,7 @@ vi.mock('@/lib/hooks/battle', () => ({
         useBattleScene: fn,
         useBattleSceneData: fn,
         useBattleSceneActions: fn,
+        useBattleSceneStatus: fn,
         useBattleSceneIntents: fn,
     }))(() => ({ intents: { requestSpellBook }, turn })),
 }));

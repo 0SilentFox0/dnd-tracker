@@ -16,6 +16,7 @@ vi.mock('@/lib/hooks/battle/scene/useBattleScene', () => ({
         useBattleScene: fn,
         useBattleSceneData: fn,
         useBattleSceneActions: fn,
+        useBattleSceneStatus: fn,
         useBattleSceneIntents: fn,
     }))(() => ({
         battle: {

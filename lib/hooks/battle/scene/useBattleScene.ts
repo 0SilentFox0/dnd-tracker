@@ -35,11 +35,13 @@ export {
     BattleSceneContext,
     BattleSceneDataContext,
     BattleSceneIntentsContext,
+    BattleSceneStatusContext,
     useBattleScene,
     useBattleSceneActions,
     useBattleSceneChrome,
     useBattleSceneData,
     useBattleSceneIntents,
+    useBattleSceneStatus,
 } from '@/lib/hooks/battle/scene/sceneContextHooks';
 export { useBattleSceneDataValue } from '@/lib/hooks/battle/scene/useBattleSceneDataValue';
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo } from 'react';
+import { memo, useEffect, useMemo } from 'react';
 
 import { BattleMap } from '../BattleMap';
 import { MapFogControls } from '../fog/MapFogControls';
@@ -14,7 +14,7 @@ import { useBattleMapScene } from '@/lib/hooks/battle';
 import { useBattleMapFog } from '@/lib/hooks/battle';
 import { cn } from '@/lib/utils';
 
-export function BattleMapPanel({
+export const BattleMapPanel = memo(function BattleMapPanel({
     phone = false,
     onBusyChange,
 }: {
@@ -32,7 +32,7 @@ export function BattleMapPanel({
             onBusyChange={onBusyChange}
         />
     );
-}
+});
 
 function BattleMapPanelContent({
     phone,
@@ -163,6 +163,7 @@ function BattleMapPanelContent({
                 map={scene.map}
                 participants={fog.visibleParticipants}
                 view={scene.view}
+                hover={scene.hover}
                 actions={mapActions}
                 editing={editing}
                 look={look}

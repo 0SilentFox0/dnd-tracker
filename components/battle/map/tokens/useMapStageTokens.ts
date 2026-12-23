@@ -170,12 +170,5 @@ export function useMapStageTokens({
             ? view.currentId
             : null;
 
-    const trajectory = view?.trajectory ?? null;
-
-    const from =
-        trajectory?.kind === 'ranged'
-            ? tokens.find((t) => t.p.basicInfo.id === trajectory.fromId)
-            : undefined;
-
-    return { placed, onTokenClick, onTokenHover, movingId, from };
+    return { placed, onTokenClick, onTokenHover, movingId };
 }

@@ -4,11 +4,13 @@ import { useMemo, useState } from 'react';
 
 import { useFollowTurnSetting } from '@/lib/hooks/battle/camera/useFollowTurnSetting';
 import type { BattleMapScene } from '@/lib/hooks/battle/scene/battle-map-scene';
+import { createCellStore } from '@/lib/hooks/battle/scene/cell-store';
 import {
     useBattleSceneActions,
     useBattleSceneChrome,
     useBattleSceneData,
     useBattleSceneIntents,
+    useBattleSceneStatus,
 } from '@/lib/hooks/battle/scene/useBattleScene';
 import { useMapSceneClicks } from '@/lib/hooks/battle/scene/useMapSceneClicks';
 import { useMapSceneModel } from '@/lib/hooks/battle/scene/useMapSceneModel';
@@ -19,7 +21,6 @@ import {
     withoutDmSensors,
     withoutHiddenZones,
 } from '@/lib/utils/battle/spell/hidden-zones';
-import type { GridPoint } from '@/types/battle-grid';
 
 export type { BattleMapScene };
 
@@ -43,13 +44,15 @@ function useFollowTurn(isDM: boolean) {
 function useMapSceneSources() {
     const data = useBattleSceneData();
 
-    const { actions, anyPending } = useBattleSceneActions();
+    const { actions } = useBattleSceneActions();
+
+    const { anyPending, pending } = useBattleSceneStatus();
 
     const { intents } = useBattleSceneIntents();
 
     const { selectedId, toast } = useBattleSceneChrome();
 
-    return { data, actions, anyPending, intents, selectedId, toast };
+    return { data, actions, anyPending, pending, intents, selectedId, toast };
 }
 
 export function useBattleMapScene(fx?: SystemFx): BattleMapScene | null {
@@ -67,6 +70,7 @@ export function useBattleMapScene(fx?: SystemFx): BattleMapScene | null {
         },
         actions,
         anyPending,
+        pending,
         intents,
         selectedId,
         toast,
@@ -74,7 +78,7 @@ export function useBattleMapScene(fx?: SystemFx): BattleMapScene | null {
 
     const { mapAim } = intents;
 
-    const [hoverCell, setHoverCell] = useState<GridPoint | null>(null);
+    const [hoverCell] = useState(createCellStore);
 
     const { isDM } = viewer;
 
@@ -87,6 +91,7 @@ export function useBattleMapScene(fx?: SystemFx): BattleMapScene | null {
         viewer,
         campaignId,
         actions,
+        pending,
         toast,
         current,
         isMyTurn,
@@ -116,7 +121,7 @@ export function useBattleMapScene(fx?: SystemFx): BattleMapScene | null {
         toolActive,
     });
 
-    const view = useMapSceneView({
+    const { view, hover } = useMapSceneView({
         scene,
         map,
         rules: battle.rules,
@@ -142,7 +147,7 @@ export function useBattleMapScene(fx?: SystemFx): BattleMapScene | null {
         intents,
         select,
         anyPending,
-        setHoverCell,
+        hoverCell,
         setPlacingId: tools.setPlacingId,
         toolSlot,
         modeToolActive,
@@ -161,7 +166,7 @@ export function useBattleMapScene(fx?: SystemFx): BattleMapScene | null {
         [map, viewer, order]
     );
 
-    if (!map || !shownMap || !scene || !view) return null;
+    if (!map || !shownMap || !scene || !view || !hover) return null;
 
     return {
         battle,
@@ -171,6 +176,7 @@ export function useBattleMapScene(fx?: SystemFx): BattleMapScene | null {
         map: shownMap,
         participants: scene.participants,
         view,
+        hover,
         followTurn,
         actions: mapActions,
         placement: tools.placement,

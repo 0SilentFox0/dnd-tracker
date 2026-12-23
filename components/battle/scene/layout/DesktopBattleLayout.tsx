@@ -1,9 +1,10 @@
 'use client';
 
-import { type Ref, useState } from 'react';
+import { memo, type Ref, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 
+import { DialogBoundary, MapBoundary } from '../BattleBoundaries';
 import { BattleCallBlock } from './BattleCallBlock';
 import { BattleTopBar } from './BattleTopBar';
 import { HudBlock, HudRestoreButton } from './HudBlock';
@@ -131,7 +132,7 @@ function DesktopActionColumn({
     );
 }
 
-export function DesktopBattleLayout({
+export const DesktopBattleLayout = memo(function DesktopBattleLayout({
     onComplete,
 }: {
     onComplete: () => void;
@@ -139,13 +140,14 @@ export function DesktopBattleLayout({
     const {
         battle,
         battleId,
+        select,
         roster: { hero, reserve },
         viewer: { isDM, readOnly },
     } = useBattleSceneData();
 
     const { intents } = useBattleSceneIntents();
 
-    const { log } = useBattleSceneChrome();
+    const { log, selectedId } = useBattleSceneChrome();
 
     const onReorder = useTrackReorder();
 
@@ -190,7 +192,13 @@ export function DesktopBattleLayout({
                     {battle.map && viewMode === 'map' ? (
                         <main className="absolute inset-0">
                             <MapPreviewSlotContext.Provider value={previewSlot}>
-                                <BattleMapPanel onBusyChange={setMapBusy} />
+                                <MapBoundary
+                                    onShowList={() => setViewMode('columns')}
+                                >
+                                    <BattleMapPanel
+                                        onBusyChange={setMapBusy}
+                                    />
+                                </MapBoundary>
                             </MapPreviewSlotContext.Provider>
                         </main>
                     ) : (
@@ -210,7 +218,12 @@ export function DesktopBattleLayout({
                         </div>
                     </HudBlock>
                     <SceneNotices />
-                    <TokenBubble mapBusy={mapBusy} />
+                    <DialogBoundary
+                        open={selectedId}
+                        onClose={() => select(null)}
+                    >
+                        <TokenBubble mapBusy={mapBusy} />
+                    </DialogBoundary>
                     {hero && (
                         <HudBlock
                             block="hero"
@@ -253,4 +266,4 @@ export function DesktopBattleLayout({
             </div>
         </SceneProviders>
     );
-}
+});

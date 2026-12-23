@@ -1,15 +1,19 @@
 import { useEffect, useMemo } from 'react';
 
 import { useFxImpacts } from '@/lib/hooks/battle/fx/useFxImpacts';
+import type { CellStore } from '@/lib/hooks/battle/scene/cell-store';
+import { createMapHoverSource } from '@/lib/hooks/battle/scene/map-hover';
 import type { SystemFx } from '@/lib/utils/battle/fx';
 import { checkReturnToStart, composeMapView } from '@/lib/utils/battle/grid';
-import { aimView, type deriveMapScene, type MapAim } from '@/lib/utils/battle/interaction';
+import type { deriveMapScene, MapAim } from '@/lib/utils/battle/interaction';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle-grid';
 
 type Scene = NonNullable<ReturnType<typeof deriveMapScene>>;
 
 type ViewParams = Parameters<typeof composeMapView>[0];
+
+const NO_HOVER: ViewParams['hover'] = { cell: null, preview: null };
 
 export function useMapSceneView({
     scene,
@@ -34,7 +38,7 @@ export function useMapSceneView({
     canAct: boolean;
     order: BattleParticipant[];
     aim: MapAim | null;
-    hoverCell: GridPoint | null;
+    hoverCell: CellStore;
     pendingStroke: ViewParams['overlay']['pendingStroke'];
     fx?: SystemFx;
     effects: ViewParams['overlay']['effects'];
@@ -44,29 +48,32 @@ export function useMapSceneView({
 }) {
     const impactFor = useFxImpacts(fx);
 
-    const hovered = useMemo(
+    const hover = useMemo(
         () =>
-            scene?.aiming && map && aim && hoverCell
-                ? aimView(
-                      {
-                          map,
-                          participants: scene.participants,
-                          rules: rules,
-                      },
+            scene && map
+                ? createMapHoverSource(hoverCell, {
+                      scene,
+                      map,
+                      rules,
+                      current: current ?? null,
                       aim,
-                      hoverCell
-                  )
+                  })
                 : null,
-        [scene, map, aim, hoverCell, rules]
+        [scene, map, rules, current, aim, hoverCell]
     );
-
-    const previewCell = hovered ? hoverCell : null;
 
     const onAimHover = aim?.onHover;
 
     useEffect(() => {
-        onAimHover?.(previewCell);
-    }, [onAimHover, previewCell]);
+        if (!hover || !onAimHover) return;
+
+        const publish = () =>
+            onAimHover(hover.get().preview ? hoverCell.get() : null);
+
+        publish();
+
+        return hover.subscribe(publish);
+    }, [hover, hoverCell, onAimHover]);
 
     const returnId = useMemo(
         () =>
@@ -88,7 +95,7 @@ export function useMapSceneView({
             map,
             rules: rules,
             current: current ?? null,
-            hover: { cell: hoverCell, preview: hovered },
+            hover: NO_HOVER,
             overlay: {
                 returnId,
                 pendingStroke,
@@ -102,8 +109,6 @@ export function useMapSceneView({
         scene,
         map,
         rules,
-        hovered,
-        hoverCell,
         pendingStroke,
         current,
         returnId,
@@ -113,7 +118,7 @@ export function useMapSceneView({
         modeView,
     ]);
 
-    return useMemo(
+    const view = useMemo(
         () =>
             composedView
                 ? {
@@ -127,4 +132,6 @@ export function useMapSceneView({
                 : null,
         [composedView, camera.isDM, camera.follow, camera.selfId]
     );
+
+    return { view, hover };
 }

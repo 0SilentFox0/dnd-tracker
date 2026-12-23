@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import { FOG_MAX_VISION_RADIUS } from '@/lib/utils/battle/fog/constants';
 import {
@@ -154,21 +154,43 @@ export function useMapFogTool({
         [brush, shapeStart, applyShape, applyCells]
     );
 
-    if (!isDM || !map || hasMapMode(map)) return null;
+    const available = isDM && !!map && !hasMapMode(map);
 
-    return {
-        active,
-        brush,
-        mode,
-        radius: radiusDraft ?? radius,
-        toggle,
-        close,
-        setBrush,
-        setMode,
-        setRadius,
-        commitRadius,
-        applyCells,
-        applyShape,
-        onCell,
-    };
+    const shownRadius = radiusDraft ?? radius;
+
+    return useMemo(
+        () =>
+            available
+                ? {
+                      active,
+                      brush,
+                      mode,
+                      radius: shownRadius,
+                      toggle,
+                      close,
+                      setBrush,
+                      setMode,
+                      setRadius,
+                      commitRadius,
+                      applyCells,
+                      applyShape,
+                      onCell,
+                  }
+                : null,
+        [
+            available,
+            active,
+            brush,
+            mode,
+            shownRadius,
+            toggle,
+            close,
+            setMode,
+            setRadius,
+            commitRadius,
+            applyCells,
+            applyShape,
+            onCell,
+        ]
+    );
 }

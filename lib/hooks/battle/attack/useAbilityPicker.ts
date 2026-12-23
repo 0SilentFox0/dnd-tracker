@@ -6,6 +6,7 @@ import { useAbilityMapAim } from '@/lib/hooks/battle/attack/useAbilityMapAim';
 import {
     useBattleSceneActions,
     useBattleSceneData,
+    useBattleSceneStatus,
 } from '@/lib/hooks/battle/scene/useBattleScene';
 import {
     abilityMaxTargets,
@@ -44,6 +45,8 @@ export function useAbilityPicker(
     } = useBattleSceneData();
 
     const { actions } = useBattleSceneActions();
+
+    const { pending } = useBattleSceneStatus();
 
     const [ability, setAbility] = useState<ResolvedAbility | null>(null);
 
@@ -122,7 +125,7 @@ export function useAbilityPicker(
     return {
         abilities: abilityOptions(participant, trigger, battle.currentRound),
         isPending:
-            actions.bonusAction.isPending || actions.abilityAction.isPending,
+            pending.has('bonusAction') || pending.has('abilityAction'),
         aiming,
         mapAim,
         pick,

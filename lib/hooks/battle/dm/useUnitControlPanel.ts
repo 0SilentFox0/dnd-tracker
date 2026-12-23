@@ -7,6 +7,7 @@ import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
 import {
     useBattleSceneActions,
     useBattleSceneData,
+    useBattleSceneStatus,
 } from '@/lib/hooks/battle/scene/useBattleScene';
 import {
     allyOwners,
@@ -31,6 +32,8 @@ export function useUnitControlPanel() {
 
     const { actions } = useBattleSceneActions();
 
+    const { pending } = useBattleSceneStatus();
+
     const order = battle.initiativeOrder;
 
     const dmId = viewer.isDM ? viewer.userId : null;
@@ -51,7 +54,9 @@ export function useUnitControlPanel() {
         };
     }, [order, dmId, t]);
 
-    const { mutate, isPending } = actions.unitControl;
+    const { mutate } = actions.unitControl;
+
+    const isPending = pending.has('unitControl');
 
     return {
         random: {

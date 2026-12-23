@@ -2,6 +2,10 @@
 
 import { type Dispatch, useCallback, useEffect, useRef, useState } from 'react';
 
+import {
+    type CellStore,
+    createCellStore,
+} from '@/lib/hooks/battle/scene/cell-store';
 import { useEscape } from '@/lib/hooks/common';
 import {
     spellAimTargets,
@@ -32,38 +36,11 @@ export interface MapTargetingContext {
 
 const CELL_TEMPLATE: SpellTemplate = { shape: 'circle', size: 5 };
 
-export interface AimHoverStore {
-    get(): GridPoint | null;
-    set(cell: GridPoint | null): void;
-    subscribe(listener: () => void): () => void;
-}
-
-function createAimHoverStore(): AimHoverStore {
-    let cell: GridPoint | null = null;
-
-    const listeners = new Set<() => void>();
-
-    return {
-        get: () => cell,
-        set: (next) => {
-            if (next === cell) return;
-
-            cell = next;
-            listeners.forEach((l) => l());
-        },
-        subscribe: (l) => {
-            listeners.add(l);
-
-            return () => listeners.delete(l);
-        },
-    };
-}
-
 export function useSpellMapTargeting(
     state: SpellFlowState,
     dispatch: Dispatch<SpellFlowAction>,
     ctx: MapTargetingContext
-): AimHoverStore {
+): CellStore {
     const {
         caster,
         order,
@@ -83,7 +60,7 @@ export function useSpellMapTargeting(
 
     const latest = useRef({ candidates, inRange, filteredOut });
 
-    const [hover] = useState(createAimHoverStore);
+    const [hover] = useState(createCellStore);
 
     useEffect(() => {
         latest.current = { candidates, inRange, filteredOut };

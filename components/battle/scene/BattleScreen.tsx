@@ -1,6 +1,12 @@
 'use client';
 
-import { type ComponentType, useEffect, useState } from 'react';
+import {
+    type ComponentType,
+    memo,
+    useCallback,
+    useEffect,
+    useState,
+} from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
@@ -9,6 +15,7 @@ import { BattleToast } from './banners/BattleToast';
 import { BattleStartIntro } from './intro/BattleStartIntro';
 import { NoticeStackContext } from './layout/MapStrip';
 import { MobileBattleLayout } from './layout/MobileBattleLayout';
+import { DialogBoundary, FxBoundary } from './BattleBoundaries';
 import { BattlePlayerViewToggle } from './BattlePlayerViewToggle';
 
 import { BattleAudioProvider } from '@/components/battle/audio/BattleAudioProvider';
@@ -27,6 +34,7 @@ import {
     useBattleSceneActions,
     useBattleSceneChrome,
     useBattleSceneData,
+    useBattleSceneStatus,
     useBattleStartIntro,
     useFxEnabled,
     useModeAutoSkip,
@@ -122,9 +130,72 @@ const onFieldCount = (participants: BattlePreparationParticipant[]) =>
         0
     );
 
-export function BattleScreen() {
+/** Renders nothing: reads the pending state so that the screen does not have to. */
+function ModeAutoSkip() {
+    useModeAutoSkip();
+
+    return null;
+}
+
+function BattlePrepScreen() {
     const tTop = useTranslations('battle.topBar');
 
+    const {
+        battle,
+        viewer: { isDM },
+    } = useBattleSceneData();
+
+    const { actions } = useBattleSceneActions();
+
+    const { pending } = useBattleSceneStatus();
+
+    const roster = usePrepRoster(battle.campaignId, battle.participants, isDM);
+
+    return (
+        <div
+            className={cn(
+                'battle-hud battle-prep scene-full overflow-y-auto',
+                hudFontClassName
+            )}
+        >
+            <div className="z-50 h-0">
+                <BattlePlayerViewToggle className="absolute top-3 right-3" />
+                <Link
+                    href={`/campaigns/${battle.campaignId}`}
+                    className="hud-sc absolute top-3 left-3 flex h-10 items-center text-sm text-hud-soft hover:text-hud-ink"
+                >
+                    {tTop('toCampaign')}
+                </Link>
+            </div>
+            {isDM && (
+                <OnboardingHint
+                    id="dm.battle-scene"
+                    className="mx-auto mt-3 max-w-md"
+                />
+            )}
+            <BattlePreparationView
+                alliesCount={sideCount(
+                    battle.participants,
+                    ParticipantSide.ALLY
+                )}
+                enemiesCount={sideCount(
+                    battle.participants,
+                    ParticipantSide.ENEMY
+                )}
+                isDM={isDM}
+                onStartBattle={() => actions.start.mutate({})}
+                start={{
+                    pending: pending.has('start'),
+                    allowed: onFieldCount(battle.participants) > 0,
+                }}
+                roster={roster}
+                rosterPending={isDM && !roster}
+            />
+        </div>
+    );
+}
+
+export const BattleScreen = memo(function BattleScreen() {
     const {
         battle,
         viewer: { isDM, readOnly },
@@ -132,17 +203,9 @@ export function BattleScreen() {
         roster: { hero },
     } = useBattleSceneData();
 
-    const { actions } = useBattleSceneActions();
-
     const { playerView } = useBattleSceneChrome();
 
     usePlayerViewKey(playerView.toggle, playerView.available);
-
-    const roster = usePrepRoster(
-        battle.campaignId,
-        battle.participants,
-        isDM && battle.status === BattleStatus.PREPARED
-    );
 
     const { notices: systemNotices, dialogs: systemDialogs } =
         useSystemBattleUi();
@@ -156,7 +219,9 @@ export function BattleScreen() {
 
     const [completeOpen, setCompleteOpen] = useState(false);
 
-    const onComplete = () => setCompleteOpen(true);
+    const choicePending = !!battle.pendingChoice;
+
+    const onComplete = useCallback(() => setCompleteOpen(true), []);
 
     useEffect(() => {
         if (readOnly) setCompleteOpen(false);
@@ -165,8 +230,6 @@ export function BattleScreen() {
     const [notices, setNotices] = useState<HTMLElement | null>(null);
 
     useSpellBookPrefetch();
-
-    useModeAutoSkip();
 
     const intro = useBattleStartIntro();
 
@@ -183,47 +246,9 @@ export function BattleScreen() {
     // one provider for both branches: its <audio> survives "Start battle"
     return (
         <BattleAudioProvider>
+            <ModeAutoSkip />
             {battle.status === BattleStatus.PREPARED ? (
-                <div
-                    className={cn(
-                        'battle-hud battle-prep scene-full overflow-y-auto',
-                        hudFontClassName
-                    )}
-                >
-                    <div className="z-50 h-0">
-                        <BattlePlayerViewToggle className="absolute top-3 right-3" />
-                        <Link
-                            href={`/campaigns/${battle.campaignId}`}
-                            className="hud-sc absolute top-3 left-3 flex h-10 items-center text-sm text-hud-soft hover:text-hud-ink"
-                        >
-                            {tTop('toCampaign')}
-                        </Link>
-                    </div>
-                    {isDM && (
-                        <OnboardingHint
-                            id="dm.battle-scene"
-                            className="mx-auto mt-3 max-w-md"
-                        />
-                    )}
-                    <BattlePreparationView
-                        alliesCount={sideCount(
-                            battle.participants,
-                            ParticipantSide.ALLY
-                        )}
-                        enemiesCount={sideCount(
-                            battle.participants,
-                            ParticipantSide.ENEMY
-                        )}
-                        isDM={isDM}
-                        onStartBattle={() => actions.start.mutate({})}
-                        start={{
-                            pending: actions.start.isPending,
-                            allowed: onFieldCount(battle.participants) > 0,
-                        }}
-                        roster={roster}
-                        rosterPending={isDM && !roster}
-                    />
-                </div>
+                <BattlePrepScreen />
             ) : (
                 <div className={cn('battle-hud', hudFontClassName)}>
                     <NoticeStackContext value={notices}>
@@ -260,18 +285,29 @@ export function BattleScreen() {
                             battleId={battle.id}
                         />
                     )}
-                    <CounterWindowDialog />
-                    <ReactionWindowDialog />
+                    <DialogBoundary open={choicePending}>
+                        <CounterWindowDialog />
+                        <ReactionWindowDialog />
+                    </DialogBoundary>
                     {systemDialogs?.map((Dialog, i) => (
-                        <Dialog key={i} />
+                        <DialogBoundary key={i} open={choicePending}>
+                            <Dialog />
+                        </DialogBoundary>
                     ))}
                     {isDM && (
-                        <CompleteBattleDialog
+                        <DialogBoundary
                             open={completeOpen}
-                            onOpenChange={setCompleteOpen}
-                        />
+                            onClose={() => setCompleteOpen(false)}
+                        >
+                            <CompleteBattleDialog
+                                open={completeOpen}
+                                onOpenChange={setCompleteOpen}
+                            />
+                        </DialogBoundary>
                     )}
-                    <BattleFxLayer fx={fx} />
+                    <FxBoundary>
+                        <BattleFxLayer fx={fx} />
+                    </FxBoundary>
                     {intro.playing && (
                         <BattleStartIntro
                             finish={intro.finish}
@@ -282,4 +318,4 @@ export function BattleScreen() {
             )}
         </BattleAudioProvider>
     );
-}
+});

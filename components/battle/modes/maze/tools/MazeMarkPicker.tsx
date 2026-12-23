@@ -14,7 +14,11 @@ import {
 
 import { HudButton } from '@/components/hud';
 import { MAZE_MARK_SYMBOLS } from '@/lib/constants/battle';
-import { useBattleSceneActions, useBattleSceneData } from '@/lib/hooks/battle';
+import {
+    useBattleSceneActions,
+    useBattleSceneData,
+    useBattleSceneStatus,
+} from '@/lib/hooks/battle';
 import { useMazeView } from '@/lib/hooks/battle/modes/maze';
 import { mazeBudgetLeft } from '@/lib/utils/battle/modes/maze';
 import type { BattleParticipant } from '@/types/battle';
@@ -35,7 +39,9 @@ export function MazeMarkPicker({ hero }: { hero: BattleParticipant }) {
 
     const { battle } = useBattleSceneData();
 
-    const { actions, anyPending } = useBattleSceneActions();
+    const { actions } = useBattleSceneActions();
+
+    const { anyPending } = useBattleSceneStatus();
 
     const { view } = useMazeView();
 

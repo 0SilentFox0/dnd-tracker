@@ -5,6 +5,7 @@ import { useMemo } from 'react';
 import {
     useBattleSceneActions,
     useBattleSceneData,
+    useBattleSceneStatus,
 } from '@/lib/hooks/battle/scene/useBattleScene';
 import type { CoreActionBody } from '@/lib/hooks/battles';
 import { isAttackable } from '@/lib/utils/abilities/engine/core/participants';
@@ -55,6 +56,8 @@ export const canReadiedAttack = (
 export function useSendCoreAction(onDone?: () => void) {
     const { actions } = useBattleSceneActions();
 
+    const { pending } = useBattleSceneStatus();
+
     const send = async (body: CoreActionBody) => {
         try {
             await actions.coreAction.mutateAsync(body);
@@ -67,7 +70,7 @@ export function useSendCoreAction(onDone?: () => void) {
         return true;
     };
 
-    return { send, isPending: actions.coreAction.isPending };
+    return { send, isPending: pending.has('coreAction') };
 }
 
 export function useReadiedAttack(

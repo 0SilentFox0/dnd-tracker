@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import type { BattleSceneValue } from '@/lib/hooks/battle/types';
+import type { BattleSceneRun, BattleSceneValue } from '@/lib/hooks/battle/types';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
 export function useMapEdgeSources({
@@ -10,7 +10,7 @@ export function useMapEdgeSources({
 }: {
     map: BattleMapConfig | null;
     battle: BattleSceneValue['battle'];
-    actions: BattleSceneValue['actions'];
+    actions: BattleSceneRun;
 }) {
     const { mutateAsync: mapWalls } = actions.mapWalls;
 

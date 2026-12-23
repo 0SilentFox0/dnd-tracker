@@ -10,6 +10,7 @@ import {
     useBattleSceneActions,
     useBattleSceneChrome,
     useBattleSceneData,
+    useBattleSceneStatus,
     useTurnTimer,
 } from '@/lib/hooks/battle';
 import { cn } from '@/lib/utils';
@@ -27,11 +28,11 @@ export function RoundBadge({ className }: { className?: string }) {
 
     const { actions } = useBattleSceneActions();
 
+    const pending = useBattleSceneStatus().pending.has('nextTurn');
+
     const { connection } = useBattleSceneChrome();
 
     const canAdvance = isDM && !readOnly && status === BattleStatus.ACTIVE;
-
-    const pending = actions.nextTurn.isPending;
 
     const hint = current
         ? t('nextTurnHint', { name: current.basicInfo.name })

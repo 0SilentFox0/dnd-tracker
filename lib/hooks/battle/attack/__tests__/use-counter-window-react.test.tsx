@@ -19,11 +19,13 @@ vi.mock('@/lib/hooks/battle/scene/useBattleScene', () => ({
         useBattleScene: fn,
         useBattleSceneData: fn,
         useBattleSceneActions: fn,
+        useBattleSceneStatus: fn,
         useBattleSceneIntents: fn,
     }))(() => ({
         campaignId: 'c',
         battleId: 'b',
-        actions: { counterWindow: { mutate, isPending: false } },
+        actions: { counterWindow: { mutate } },
+        pending: new Set(),
         viewer: { readOnly: false, isDM: false, userId: 'u1' },
         battle: {
             initiativeOrder: [

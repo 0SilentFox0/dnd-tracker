@@ -1,25 +1,21 @@
-import {
-    type Dispatch,
-    type SetStateAction,
-    useCallback,
-    useMemo,
-} from 'react';
+import { useCallback, useMemo } from 'react';
 
 import type { ToolSlot } from '@/lib/hooks/battle/look';
 import { useMapCellActions } from '@/lib/hooks/battle/map-tools/useMapCellActions';
-import type { BattleSceneValue } from '@/lib/hooks/battle/types';
+import type { CellStore } from '@/lib/hooks/battle/scene/cell-store';
+import type { BattleSceneRun, BattleSceneValue } from '@/lib/hooks/battle/types';
 import { useText } from '@/lib/i18n/use-text';
 import { dispatchMapClick, mapClickHandlers } from '@/lib/utils/battle/grid';
 import { type MapClick } from '@/lib/utils/battle/interaction';
-import type { GridPoint } from '@/types/battle-grid';
 
 type Input = Pick<
     BattleSceneValue,
-    'battle' | 'actions' | 'toast' | 'intents' | 'select' | 'anyPending'
+    'battle' | 'toast' | 'intents' | 'select' | 'anyPending'
 > & {
+    actions: Pick<BattleSceneRun, 'move'>;
     scene: Parameters<typeof useMapCellActions>[0]['scene'];
     current: BattleSceneValue['turn']['current'];
-    setHoverCell: Dispatch<SetStateAction<GridPoint | null>>;
+    hoverCell: CellStore;
     setPlacingId: (id: string | null) => void;
     toolSlot: ToolSlot | null;
     modeToolActive: boolean;
@@ -35,7 +31,7 @@ export function useMapSceneClicks({
     intents,
     select,
     anyPending,
-    setHoverCell,
+    hoverCell,
     setPlacingId,
     toolSlot,
     modeToolActive,
@@ -94,7 +90,7 @@ export function useMapSceneClicks({
         scene,
         handle,
         anyPending,
-        setHoverCell,
+        hoverCell,
         tools: {
             modeToolActive,
             modeClick: toolSlot?.clickCell,

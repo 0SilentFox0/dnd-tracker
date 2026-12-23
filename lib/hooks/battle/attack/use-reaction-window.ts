@@ -4,6 +4,7 @@ import { COUNTER_WINDOW_MS } from '@/lib/constants/battle';
 import {
     useBattleSceneActions,
     useBattleSceneData,
+    useBattleSceneStatus,
 } from '@/lib/hooks/battle/scene/useBattleScene';
 import { useNow } from '@/lib/hooks/common';
 import { asShownReaction } from '@/lib/utils/battle/reaction/pending';
@@ -67,6 +68,8 @@ export function useReactionWindow(): {
 
     const { actions } = useBattleSceneActions();
 
+    const { pending } = useBattleSceneStatus();
+
     const shown = asShownReaction(battle.pendingChoice);
 
     const now = useNow(TICK_MS, !!shown);
@@ -111,7 +114,7 @@ export function useReactionWindow(): {
             (id) => infoOf(id)?.controlledBy ?? undefined,
             nameOf
         ),
-        isPending: actions.counterWindow.isPending,
+        isPending: pending.has('counterWindow'),
         react: (offer, optionId, slotLevel) =>
             send({
                 action: 'reaction',

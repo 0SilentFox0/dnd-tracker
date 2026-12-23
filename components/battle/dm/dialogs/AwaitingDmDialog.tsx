@@ -10,6 +10,7 @@ import {
     useBattleSceneActions,
     useBattleSceneChrome,
     useBattleSceneData,
+    useBattleSceneStatus,
 } from '@/lib/hooks/battle';
 import { reopenPlanItems } from '@/lib/hooks/battles';
 
@@ -20,6 +21,8 @@ export function AwaitingDmDialog() {
 
     const { actions } = useBattleSceneActions();
 
+    const { pending } = useBattleSceneStatus();
+
     const { dialogs } = useBattleSceneChrome();
 
     if (!viewer.isDM || !awaiting) return null;
@@ -29,7 +32,7 @@ export function AwaitingDmDialog() {
 
     const waiting = roster.reserve.filter((p) => p.basicInfo.side === side);
 
-    const busy = actions.reveal.isPending || actions.complete.isPending;
+    const busy = pending.has('reveal') || pending.has('complete');
 
     const planOnly = waiting.length === 0 && battle.planHold;
 

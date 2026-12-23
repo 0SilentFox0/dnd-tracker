@@ -1,22 +1,39 @@
 // @vitest-environment happy-dom
 import { memo, useEffect } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { BattleSceneContexts } from '@/lib/hooks/battle/scene/BattleSceneContexts';
+import { useBattleLogHistory } from '@/lib/hooks/battle/scene/useBattleLogHistory';
 import {
     useBattleScene,
     useBattleSceneActions,
     useBattleSceneChrome,
     useBattleSceneData,
     useBattleSceneIntents,
+    useBattleSceneStatus,
 } from '@/lib/hooks/battle/scene/useBattleScene';
-import type { BattleSceneActionsSlice } from '@/lib/hooks/battle/scene/useBattleSceneSlices';
+import type {
+    BattleSceneActionsSlice,
+    BattleSceneStatusSlice,
+} from '@/lib/hooks/battle/scene/useBattleSceneSlices';
 import type { BattleSceneValue } from '@/lib/hooks/battle/types';
+import type { BattleAction } from '@/types/battle-actions';
 
-const renders = { data: 0, actions: 0, intents: 0, chrome: 0, full: 0 };
+const renders = {
+    data: 0,
+    actions: 0,
+    status: 0,
+    intents: 0,
+    chrome: 0,
+    full: 0,
+};
 
-const seen: { actions: BattleSceneActionsSlice[] } = { actions: [] };
+const seen: {
+    actions: BattleSceneActionsSlice[];
+    status: BattleSceneStatusSlice[];
+} = { actions: [], status: [] };
 
 const Data = memo(function Data() {
     useBattleSceneData();
@@ -33,6 +50,17 @@ const Actions = memo(function Actions() {
     seen.actions.push(slice);
     useEffect(() => {
         renders.actions++;
+    });
+
+    return null;
+});
+
+const Status = memo(function Status() {
+    const slice = useBattleSceneStatus();
+
+    seen.status.push(slice);
+    useEffect(() => {
+        renders.status++;
     });
 
     return null;
@@ -116,6 +144,7 @@ function scene(
         pending: boolean;
         toast: string | null;
         attackFields: Record<string, unknown>;
+        systemFields: Record<string, unknown>;
     }> = {}
 ) {
     return {
@@ -128,6 +157,7 @@ function scene(
                 ...over.attackFields,
                 isPending: over.pending ?? false,
             },
+            system: { ...attack, ...over.systemFields },
         },
         toast: { message: over.toast ?? null, show: showToast, dismiss },
         result: { fx: null, show: showResult },
@@ -148,6 +178,7 @@ function tree(value: BattleSceneValue) {
         <BattleSceneContexts value={value}>
             <Data />
             <Actions />
+            <Status />
             <Intents />
             <Chrome />
             <Full />
@@ -175,6 +206,7 @@ describe('BattleSceneContexts slices', () => {
         expect(renders).toEqual({
             data: 0,
             actions: 0,
+            status: 0,
             intents: 0,
             chrome: 1,
             full: 1,
@@ -188,6 +220,7 @@ describe('BattleSceneContexts slices', () => {
         expect(renders).toEqual({
             data: 0,
             actions: 0,
+            status: 0,
             intents: 1,
             chrome: 0,
             full: 1,
@@ -208,7 +241,8 @@ describe('BattleSceneContexts slices', () => {
         );
         expect(renders).toEqual({
             data: 0,
-            actions: 1,
+            actions: 0,
+            status: 1,
             intents: 0,
             chrome: 0,
             full: 1,
@@ -224,6 +258,7 @@ describe('BattleSceneContexts slices', () => {
         expect(renders).toEqual({
             data: 0,
             actions: 0,
+            status: 0,
             intents: 0,
             chrome: 1,
             full: 1,
@@ -236,39 +271,94 @@ describe('BattleSceneContexts slices', () => {
         expect(renders.intents).toBe(1);
     });
 
-    it('keeps the actions slice identity for a fresh but equal mutation result', () => {
+    it('a provider render with the real log history leaves the chrome slice alone', () => {
+        const client = new QueryClient();
+
+        const log = [{ actionIndex: 31 }] as BattleAction[];
+
+        function Page({ intentAttack }: { intentAttack: unknown }) {
+            const logHistory = useBattleLogHistory('c', 'b', log);
+
+            return tree({ ...scene({ intentAttack }), logHistory });
+        }
+
+        const page = (intentAttack: unknown) => (
+            <QueryClientProvider client={client}>
+                <Page intentAttack={intentAttack} />
+            </QueryClientProvider>
+        );
+
+        const { rerender } = render(page(null));
+
+        resetRenders();
+        act(() => rerender(page(INTENT)));
+
+        expect(renders.intents).toBe(1);
+        expect(renders.chrome).toBe(0);
+    });
+
+    it.each([
+        ['result object', {}],
+        ['data', { data: { ok: 1 } }],
+        ['error', { error: new Error('boom'), isError: true }],
+        ['variables', { variables: { id: 'x' } }],
+    ])('a changed mutation %s keeps the launchers', (_k, attackFields) => {
         const { rerender } = render(tree(scene()));
 
         const before = seen.actions.at(-1);
 
         resetRenders();
-        act(() => rerender(tree(scene({ selectedId: 'x', toast: 'a' }))));
+        act(() => rerender(tree(scene({ pending: true, attackFields }))));
+        act(() => rerender(tree(scene({ attackFields }))));
 
         expect(renders.actions).toBe(0);
         expect(seen.actions.at(-1)).toBe(before);
+        expect(before?.actions.attack).toEqual({
+            mutate: attack.mutate,
+            mutateAsync: attack.mutateAsync,
+        });
     });
 
-    it.each([
-        ['data', { data: { ok: 1 } }],
-        ['error', { error: new Error('boom') }],
-        ['variables', { variables: { id: 'x' } }],
-    ])(
-        'a changed mutation %s field replaces the actions slice',
-        (_k, fields) => {
-            const { rerender } = render(tree(scene()));
+    it('names the pending and the failed operations', () => {
+        const { rerender } = render(tree(scene({ pending: true })));
 
-            resetRenders();
-            seen.actions = [];
+        expect(seen.status.at(-1)).toMatchObject({
+            anyPending: true,
+            pending: new Set(['attack']),
+            failed: new Set(),
+        });
 
-            act(() => rerender(tree(scene({ attackFields: fields }))));
-            expect(renders.actions).toBe(1);
-            expect(renders.data).toBe(0);
-            expect(new Set(seen.actions).size).toBe(1);
+        act(() =>
+            rerender(tree(scene({ attackFields: { isError: true } })))
+        );
+        expect(seen.status.at(-1)).toMatchObject({
+            anyPending: false,
+            pending: new Set(),
+            failed: new Set(['attack']),
+        });
 
-            resetRenders();
+        resetRenders();
+        act(() =>
+            rerender(
+                tree(scene({ toast: 'x', attackFields: { isError: true } }))
+            )
+        );
+        expect(renders.status).toBe(0);
+    });
 
-            act(() => rerender(tree(scene({ attackFields: { ...fields } }))));
-            expect(renders.actions).toBe(0);
-        }
-    );
+    it('the system mutation keeps its pending state in the actions slice for the modules', () => {
+        const { rerender } = render(tree(scene()));
+
+        const variables = { action: 'crit-choice' };
+
+        act(() =>
+            rerender(
+                tree(scene({ systemFields: { isPending: true, variables } }))
+            )
+        );
+        expect(seen.actions.at(-1)?.actions.system).toMatchObject({
+            isPending: true,
+            variables,
+        });
+    });
 });

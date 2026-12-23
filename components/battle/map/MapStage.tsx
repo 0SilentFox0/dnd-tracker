@@ -12,13 +12,13 @@ import { FogWindowContext } from './fog/fog-window-context';
 import { MapFogLayer } from './fog/MapFogLayer';
 import { MapSensorsLayer } from './fog/MapSensorsLayer';
 import { type GridCellActions, GridLayer } from './grid/GridLayer';
-import { MapPathPreview } from './grid/MapPathPreview';
 import { HazardFxCanvas } from './hazard-fx/HazardFxCanvas';
 import { HazardTags } from './hazard-fx/HazardTags';
 import { SegmentBars } from './hazard-fx/SegmentBars';
 import { DoorsLayer } from './layers/DoorsLayer';
+import { HoverPath, HoverTemplate } from './layers/HoverLayers';
 import { MapBackground } from './layers/MapBackground';
-import { StrokeLayer, TemplateLayer } from './layers/MapLayers';
+import { StrokeLayer } from './layers/MapLayers';
 import { MapTokensLayer } from './layers/MapTokensLayer';
 import { TerrainAnimLayer } from './layers/TerrainAnimLayer';
 import { WallsLayer } from './layers/WallsLayer';
@@ -26,7 +26,6 @@ import { ZonesLayer } from './layers/ZonesLayer';
 import { LookLayer } from './look/LookLayer';
 import { MapEffectsLayer } from './tiles/MapEffectsLayer';
 import { TileCanvas } from './tiles/TileCanvas';
-import { RangedHint } from './tokens/RangedHint';
 import { useMapStageTokens } from './tokens/useMapStageTokens';
 import type { ArtPreviewState } from './battle-map-types';
 import type { MapStageProps } from './map-stage-types';
@@ -65,6 +64,7 @@ function MapStageImpl({
     map,
     participants,
     view,
+    hover,
     actions,
     editing,
     layout,
@@ -165,6 +165,11 @@ function MapStageImpl({
 
     const cellFeet = view?.cellFeet;
 
+    const light = useMemo(
+        () => ({ emitters, cellFeet }),
+        [emitters, cellFeet]
+    );
+
     const gridScene = useMemo(
         () => ({
             round,
@@ -173,7 +178,7 @@ function MapStageImpl({
             showBlocked,
             window: gridWindow,
             through,
-            light: { emitters, cellFeet },
+            light,
         }),
         [
             round,
@@ -182,12 +187,11 @@ function MapStageImpl({
             showBlocked,
             gridWindow,
             through,
-            emitters,
-            cellFeet,
+            light,
         ]
     );
 
-    const { placed, onTokenClick, onTokenHover, movingId, from } =
+    const { placed, onTokenClick, onTokenHover, movingId } =
         useMapStageTokens({
             map,
             participants,
@@ -217,8 +221,6 @@ function MapStageImpl({
         }),
         [fogActive, onCellClick, onCellHover, wasDragged, svgRef, dragCells]
     );
-
-    const trajectory = view?.trajectory ?? null;
 
     const tokensState = {
         rotated,
@@ -335,12 +337,7 @@ function MapStageImpl({
                     />
                 )}
                 {look && <LookLayer grid={grid} editing={look} rotated={rotated} />}
-                <TemplateLayer
-                    grid={grid}
-                    marks={view?.marks}
-                    aim={view?.aim}
-                    pulseFrom={view?.pulseFrom}
-                />
+                <HoverTemplate grid={grid} view={view} hover={hover} />
                 {painting && (
                     <StrokeLayer
                         grid={grid}
@@ -350,14 +347,12 @@ function MapStageImpl({
                 )}
                 {fog?.sensors && <MapSensorsLayer eyes={fog.sensors} grid={grid} />}
                 {edges && <EdgeEditor map={map} editing={edges} />}
-                <MapPathPreview grid={grid} preview={view?.pathPreview} />
-                {from && trajectory && (
-                    <RangedHint
-                        grid={grid}
-                        from={from.box}
-                        trajectory={trajectory}
-                    />
-                )}
+                <HoverPath
+                    grid={grid}
+                    view={view}
+                    hover={hover}
+                    placed={placed}
+                />
             </svg>
             {fxLive && dmView && !phone && !rotated && round !== undefined && (
                 <HazardTags map={map} round={round} cellPx={cellPx} />

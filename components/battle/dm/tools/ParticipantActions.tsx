@@ -25,8 +25,8 @@ import { CombatStatus, ParticipantSourceType } from '@/lib/constants/battle';
 import {
     type DmParticipantActions,
     useBattleRules,
-    useBattleSceneActions,
     useBattleSceneData,
+    useBattleSceneStatus,
     useModeMarked,
 } from '@/lib/hooks/battle';
 import { useConfirm } from '@/lib/hooks/common';
@@ -105,7 +105,7 @@ export function ParticipantActions({
 
     const { dmControl } = useBattleSceneData();
 
-    const { actions } = useBattleSceneActions();
+    const { pending } = useBattleSceneStatus();
 
     const { lair, hpLabel } = useBattleRules();
 
@@ -244,7 +244,7 @@ export function ParticipantActions({
     const hp = hpInline && onSetHp && (
         <HpInline
             participant={participant}
-            pending={actions.updateParticipant.isPending}
+            pending={pending.has('updateParticipant')}
             onApply={(value) => onSetHp(participant, value)}
         />
     );

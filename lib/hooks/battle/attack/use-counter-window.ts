@@ -11,6 +11,7 @@ import {
 import {
     useBattleSceneActions,
     useBattleSceneData,
+    useBattleSceneStatus,
 } from '@/lib/hooks/battle/scene/useBattleScene';
 import { useCounterWindowOp } from '@/lib/hooks/battles';
 import { useNow } from '@/lib/hooks/common';
@@ -141,6 +142,8 @@ export function useCounterWindow(): {
 } {
     const { actions } = useBattleSceneActions();
 
+    const { pending } = useBattleSceneStatus();
+
     const { shown, viewer, controls, nameOf } = useCounterContext();
 
     const open = !!shown;
@@ -191,7 +194,7 @@ export function useCounterWindow(): {
               )
             : 0,
         offers,
-        isPending: actions.counterWindow.isPending,
+        isPending: pending.has('counterWindow'),
         counter: (offer, slotLevel) =>
             send({
                 action: 'counter',

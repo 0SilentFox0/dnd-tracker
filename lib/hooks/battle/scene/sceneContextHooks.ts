@@ -5,6 +5,7 @@ import { createContext, useContext } from 'react';
 import type {
     BattleSceneActionsSlice,
     BattleSceneIntentsSlice,
+    BattleSceneStatusSlice,
 } from '@/lib/hooks/battle/scene/useBattleSceneSlices';
 import type {
     BattleSceneChrome,
@@ -32,6 +33,9 @@ export const BattleSceneIntentsContext =
 export const BattleSceneActionsContext =
     createContext<BattleSceneActionsSlice | null>(null);
 
+export const BattleSceneStatusContext =
+    createContext<BattleSceneStatusSlice | null>(null);
+
 export function useBattleSceneIntents(): BattleSceneIntentsSlice {
     const value = useContext(BattleSceneIntentsContext);
 
@@ -46,6 +50,16 @@ export function useBattleSceneActions(): BattleSceneActionsSlice {
 
     if (!value)
         throw new Error('useBattleSceneActions requires BattleSceneProvider');
+
+    return value;
+}
+
+/** Pending and failed flags of the operations; a component that only starts one reads `useBattleSceneActions`. */
+export function useBattleSceneStatus(): BattleSceneStatusSlice {
+    const value = useContext(BattleSceneStatusContext);
+
+    if (!value)
+        throw new Error('useBattleSceneStatus requires BattleSceneProvider');
 
     return value;
 }

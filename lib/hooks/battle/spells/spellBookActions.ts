@@ -1,8 +1,8 @@
 import type { Dispatch } from 'react';
 
 import type {
-    BattleSceneActions,
     BattleSceneData,
+    BattleSceneRun,
 } from '@/lib/hooks/battle/types';
 import { textRef } from '@/lib/i18n/text-ref';
 import {
@@ -29,7 +29,7 @@ export interface SpellBookActionsContext {
     flow: { state: SpellFlowState; dispatch: Dispatch<SpellFlowAction> };
     root: SpellFlowState;
     scene: Pick<BattleSceneData, 'battle' | 'viewer'>;
-    ops: BattleSceneActions;
+    ops: BattleSceneRun;
     source: Pick<
         Grants,
         'grantsOf' | 'canSlot' | 'slotChoices' | 'selectedGrant'

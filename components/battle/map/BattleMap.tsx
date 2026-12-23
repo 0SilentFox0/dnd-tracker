@@ -21,6 +21,7 @@ import './battle-map.css';
 import { modeUiOf } from '@/components/battle/modes';
 import {
     useGridWindow,
+    useMapHover,
     useRevealListener,
     useScrollToCurrent,
     useStrokePaint,
@@ -52,6 +53,7 @@ export function BattleMap({
     map,
     participants,
     view,
+    hover,
     actions,
     look = NO_LOOK,
     editing = NO_EDITING,
@@ -162,11 +164,16 @@ export function BattleMap({
 
     const offset = useMemo(() => ({ x, y }), [x, y]);
 
-    const { bind, wasDragged } = camera;
+    const { bind, wasDragged, zoomBy } = camera;
+
+    const zoomIn = useCallback(() => zoomBy(ZOOM_STEP), [zoomBy]);
+
+    const zoomOut = useCallback(() => zoomBy(1 / ZOOM_STEP), [zoomBy]);
 
     const modeView = view?.mode;
 
-    const trajectory = view?.trajectory ?? null;
+    const attackCursor =
+        useMapHover(hover, (h) => h.trajectory?.kind) ?? view?.trajectory?.kind;
 
     useScrollToCurrent(
         outerRef,
@@ -251,6 +258,11 @@ export function BattleMap({
         [win, size, pxPerUnit, renderedFit.rotated, phone, gridWindow, tiles]
     );
 
+    const minimapLayout = useMemo(
+        () => ({ phone, rotated: renderedFit.rotated }),
+        [phone, renderedFit.rotated]
+    );
+
     const interaction = useMemo(
         () => ({ painting, preview, svgRef, onStrokeStart, wasDragged }),
         [painting, preview, svgRef, onStrokeStart, wasDragged]
@@ -316,19 +328,19 @@ export function BattleMap({
             <div
                 ref={containerRef}
                 data-fx-clip
-                data-attack-cursor={trajectory?.kind}
+                data-attack-cursor={attackCursor}
                 className={cn(
                     'relative shrink-0 overflow-hidden bg-black select-none',
                     touch,
                     // the weapon cursor must beat the inline cursor: pointer on cells and tokens
-                    trajectory &&
+                    attackCursor &&
                         'cursor-(--attack-cursor)! **:cursor-(--attack-cursor)!'
                 )}
                 style={{
                     width: box.width,
                     height: box.height,
-                    ...(trajectory && {
-                        '--attack-cursor': ATTACK_CURSOR[trajectory.kind],
+                    ...(attackCursor && {
+                        '--attack-cursor': ATTACK_CURSOR[attackCursor],
                     }),
                     ...(map.moveColor && { '--reach-stroke': map.moveColor }),
                 }}
@@ -349,6 +361,7 @@ export function BattleMap({
                         map={map}
                         participants={participants}
                         view={view}
+                        hover={hover}
                         actions={actions}
                         editing={stageEditing}
                         layout={layout}
@@ -365,8 +378,8 @@ export function BattleMap({
             </div>
             {frame && !hideCameraControls && !locked && (
                 <MapCameraControls
-                    onZoomIn={() => camera.zoomBy(ZOOM_STEP)}
-                    onZoomOut={() => camera.zoomBy(1 / ZOOM_STEP)}
+                    onZoomIn={zoomIn}
+                    onZoomOut={zoomOut}
                     onRecenter={camera.recenter}
                     zoom={zoom}
                     canRecenter={
@@ -383,8 +396,7 @@ export function BattleMap({
                     participants={participants}
                     viewport={minimapViewport(camera.camera, frame)}
                     onPick={camera.flyToMinimap}
-                    hiddenCells={[]}
-                    layout={{ phone, rotated: renderedFit.rotated }}
+                    layout={minimapLayout}
                 />
             )}
         </div>

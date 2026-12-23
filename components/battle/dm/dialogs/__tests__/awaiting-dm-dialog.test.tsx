@@ -9,6 +9,7 @@ import {
     BattleSceneChromeContext,
     BattleSceneContext,
     BattleSceneDataContext,
+    BattleSceneStatusContext,
 } from '@/lib/hooks/battle';
 import type { BattleSceneChrome, BattleSceneValue } from '@/lib/hooks/battle/types';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
@@ -20,6 +21,12 @@ enableRealIntl();
 afterEach(cleanup);
 
 const b = createMockParticipant();
+
+const IDLE = {
+    anyPending: false,
+    pending: new Set<never>(),
+    failed: new Set<never>(),
+};
 
 const reserved = (id: string, name: string, side: ParticipantSide) => ({
     ...b,
@@ -34,9 +41,9 @@ const reserve = [
 ];
 
 function renderDialog(over: Partial<BattleSceneValue> = {}) {
-    const reveal = { mutate: vi.fn(), isPending: false };
+    const reveal = { mutate: vi.fn() };
 
-    const complete = { mutate: vi.fn(), isPending: false };
+    const complete = { mutate: vi.fn() };
 
     const setOpen = vi.fn();
 
@@ -53,15 +60,17 @@ function renderDialog(over: Partial<BattleSceneValue> = {}) {
     render(
         <BattleSceneDataContext.Provider value={value}>
             <BattleSceneActionsContext.Provider
-                value={{ actions: value.actions, anyPending: false }}
+                value={{ actions: value.actions }}
             >
-                <BattleSceneChromeContext.Provider
-                    value={value as unknown as BattleSceneChrome}
-                >
-                    <BattleSceneContext.Provider value={value}>
-                        <AwaitingDmDialog />
-                    </BattleSceneContext.Provider>
-                </BattleSceneChromeContext.Provider>
+                <BattleSceneStatusContext.Provider value={IDLE}>
+                    <BattleSceneChromeContext.Provider
+                        value={value as unknown as BattleSceneChrome}
+                    >
+                        <BattleSceneContext.Provider value={value}>
+                            <AwaitingDmDialog />
+                        </BattleSceneContext.Provider>
+                    </BattleSceneChromeContext.Provider>
+                </BattleSceneStatusContext.Provider>
             </BattleSceneActionsContext.Provider>
         </BattleSceneDataContext.Provider>
     );

@@ -6,6 +6,7 @@ import {
     useBattleSceneActions,
     useBattleSceneData,
     useBattleSceneIntents,
+    useBattleSceneStatus,
 } from '@/lib/hooks/battle/scene/useBattleScene';
 import { useEscape } from '@/lib/hooks/common';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
@@ -26,6 +27,8 @@ export function useZoneMoveAim(
     } = useBattleSceneData();
 
     const { actions } = useBattleSceneActions();
+
+    const { pending } = useBattleSceneStatus();
 
     const {
         intents: { setMapAim },
@@ -83,6 +86,6 @@ export function useZoneMoveAim(
         aiming,
         start,
         cancel: useCallback(() => setAiming(null), []),
-        isPending: actions.zoneMove.isPending || actions.sensorMove.isPending,
+        isPending: pending.has('zoneMove') || pending.has('sensorMove'),
     };
 }

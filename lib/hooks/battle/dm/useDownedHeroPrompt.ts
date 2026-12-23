@@ -6,6 +6,7 @@ import { BattleStatus } from '@/lib/constants/battle';
 import {
     useBattleSceneActions,
     useBattleSceneData,
+    useBattleSceneStatus,
 } from '@/lib/hooks/battle/scene/useBattleScene';
 import { downedHeroes } from '@/lib/utils/battle/view';
 import type { BattleParticipant } from '@/types/battle';
@@ -24,6 +25,8 @@ export function useDownedHeroPrompt(): DownedHeroPrompt {
     } = useBattleSceneData();
 
     const { actions } = useBattleSceneActions();
+
+    const { pending } = useBattleSceneStatus();
 
     const [dismissed, setDismissed] = useState<string[]>([]);
 
@@ -44,7 +47,7 @@ export function useDownedHeroPrompt(): DownedHeroPrompt {
 
     return {
         heroes: downed.filter((p) => !stillDown.includes(p.basicInfo.id)),
-        isPending: actions.updateParticipant.isPending,
+        isPending: pending.has('updateParticipant'),
         revive: (p) =>
             actions.updateParticipant.mutate({
                 participantId: p.basicInfo.id,

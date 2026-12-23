@@ -6,12 +6,14 @@ import {
     BattleSceneContext,
     BattleSceneDataContext,
     BattleSceneIntentsContext,
+    BattleSceneStatusContext,
 } from '@/lib/hooks/battle/scene/useBattleScene';
 import { useBattleSceneChromeValue } from '@/lib/hooks/battle/scene/useBattleSceneChromeValue';
 import { useBattleSceneDataValue } from '@/lib/hooks/battle/scene/useBattleSceneDataValue';
 import {
     useBattleSceneActionsValue,
     useBattleSceneIntentsValue,
+    useBattleSceneStatusValue,
 } from '@/lib/hooks/battle/scene/useBattleSceneSlices';
 import type { BattleSceneValue } from '@/lib/hooks/battle/types';
 
@@ -28,17 +30,21 @@ export function BattleSceneContexts({
 
     const actions = useBattleSceneActionsValue(value);
 
+    const status = useBattleSceneStatusValue(value);
+
     const chrome = useBattleSceneChromeValue(value);
 
     return (
         <BattleSceneDataContext.Provider value={data}>
             <BattleSceneIntentsContext.Provider value={intents}>
                 <BattleSceneActionsContext.Provider value={actions}>
-                    <BattleSceneChromeContext.Provider value={chrome}>
-                        <BattleSceneContext.Provider value={value}>
-                            {children}
-                        </BattleSceneContext.Provider>
-                    </BattleSceneChromeContext.Provider>
+                    <BattleSceneStatusContext.Provider value={status}>
+                        <BattleSceneChromeContext.Provider value={chrome}>
+                            <BattleSceneContext.Provider value={value}>
+                                {children}
+                            </BattleSceneContext.Provider>
+                        </BattleSceneChromeContext.Provider>
+                    </BattleSceneStatusContext.Provider>
                 </BattleSceneActionsContext.Provider>
             </BattleSceneIntentsContext.Provider>
         </BattleSceneDataContext.Provider>

@@ -6,7 +6,7 @@ import { EyeOff, X } from 'lucide-react';
 
 import { Portrait } from '@/components/battle/hud';
 import { HudButton } from '@/components/hud';
-import { useBattleSceneActions } from '@/lib/hooks/battle';
+import { useBattleSceneActions, useBattleSceneStatus } from '@/lib/hooks/battle';
 import { useConfirm } from '@/lib/hooks/common';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -20,6 +20,8 @@ export const ReserveParticipantRow = memo(function ReserveParticipantRow({
     const tc = useTranslations('common.actions');
 
     const { actions } = useBattleSceneActions();
+
+    const { pending } = useBattleSceneStatus();
 
     const confirm = useConfirm();
 
@@ -55,7 +57,7 @@ export const ReserveParticipantRow = memo(function ReserveParticipantRow({
                 type="button"
                 aria-label={t('reveal', { name })}
                 title={t('revealHint')}
-                disabled={actions.reveal.isPending}
+                disabled={pending.has('reveal')}
                 onClick={() => actions.reveal.mutate({ participantIds: [id] })}
                 className="flex size-10 shrink-0 items-center justify-center rounded-full border border-white/20 text-[var(--ink)] hover:bg-white/10 disabled:opacity-50"
             >
@@ -64,7 +66,7 @@ export const ReserveParticipantRow = memo(function ReserveParticipantRow({
             <HudButton
                 type="button"
                 aria-label={t('remove', { name })}
-                disabled={actions.updateParticipant.isPending}
+                disabled={pending.has('updateParticipant')}
                 onClick={() => void remove()}
                 className="flex size-10 shrink-0 items-center justify-center rounded-full border border-white/20 text-[var(--ink)] hover:bg-white/10 disabled:opacity-50"
             >

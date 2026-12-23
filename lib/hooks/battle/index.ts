@@ -128,6 +128,7 @@ export { usePaletteFlyout } from './map-tools/usePaletteFlyout';
 export { useStrokePaint } from './map-tools/useStrokePaint';
 export * from './modes';
 export { BattleSceneContexts } from './scene/BattleSceneContexts';
+export { type MapHoverSource, useMapHover } from './scene/map-hover';
 export { type AuraZoneStep, useAuraZones } from './scene/useAuraZones';
 export {
     type BattleMapScene,
@@ -148,15 +149,20 @@ export {
     BattleSceneContext,
     BattleSceneDataContext,
     BattleSceneIntentsContext,
+    BattleSceneStatusContext,
     useBattleScene,
     useBattleSceneActions,
     useBattleSceneChrome,
     useBattleSceneData,
     useBattleSceneDataValue,
     useBattleSceneIntents,
+    useBattleSceneStatus,
     useBattleSceneValue,
 } from './scene/useBattleScene';
-export type { BattleSceneActionsSlice } from './scene/useBattleSceneSlices';
+export type {
+    BattleSceneActionsSlice,
+    BattleSceneStatusSlice,
+} from './scene/useBattleSceneSlices';
 export {
     useBattleSceneActionsValue,
     useBattleSceneIntentsValue,

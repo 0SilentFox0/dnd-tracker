@@ -8,6 +8,7 @@ import type {
     EdgeEditing,
     LookEditing,
     MapDoorsTool,
+    MapHoverSource,
     ModeTools,
 } from '@/lib/hooks/battle';
 import type { GridWindow } from '@/lib/utils/battle/grid';
@@ -64,6 +65,7 @@ export interface MapStageProps {
     map: BattleMapConfig;
     participants: BattleParticipant[];
     view?: BattleMapView;
+    hover?: MapHoverSource;
     actions?: BattleMapActions;
     editing: MapStageEditing;
     layout: MapStageLayout;

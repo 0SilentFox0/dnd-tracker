@@ -11,6 +11,7 @@ import {
 import {
     useBattleSceneActions,
     useBattleSceneData,
+    useBattleSceneStatus,
 } from '@/lib/hooks/battle/scene/useBattleScene';
 import { useConfirm } from '@/lib/hooks/common';
 import { lairOf } from '@/lib/utils/battle/actions/access';
@@ -42,6 +43,8 @@ export function useDmParticipantActions({ onChangeHp, onDone }: Options) {
     const { battle, dmControl } = useBattleSceneData();
 
     const { actions } = useBattleSceneActions();
+
+    const { pending } = useBattleSceneStatus();
 
     const t = useTranslations('battleDm.refresh');
 
@@ -161,11 +164,11 @@ export function useDmParticipantActions({ onChangeHp, onDone }: Options) {
                 ruleSystemOf(battle.rules).conditionSet.custom?.(battle.rules),
             close: () => setConditionsId(null),
             submit: actions.conditions.mutate,
-            isPending: actions.conditions.isPending,
+            isPending: pending.has('conditions'),
         },
         systemConditions: {
             submit: actions.systemCondition.mutate,
-            isPending: actions.systemCondition.isPending,
+            isPending: pending.has('systemCondition'),
         },
         legendary: {
             target: legendaryTarget,
@@ -173,17 +176,17 @@ export function useDmParticipantActions({ onChangeHp, onDone }: Options) {
         },
         initiative: {
             roll: rollInitiative,
-            isRolling: actions.initiativeRoll.isPending,
+            isRolling: pending.has('initiativeRoll'),
             orderTarget: orderOpen ? battle.initiativeOrder : null,
             openOrder: () => setOrderOpen(true),
             closeOrder: () => setOrderOpen(false),
             submitOrder: (order: string[]) =>
                 actions.initiativeReorder.mutate({ order }),
-            isReordering: actions.initiativeReorder.isPending,
+            isReordering: pending.has('initiativeReorder'),
         },
         refreshSources: {
             run: refreshSources,
-            isPending: actions.refreshSources.isPending,
+            isPending: pending.has('refreshSources'),
         },
         randomUnits: unitControl.random,
     };

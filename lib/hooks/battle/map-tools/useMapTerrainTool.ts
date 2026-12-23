@@ -283,15 +283,28 @@ export function useMapTerrainTool({
         committed,
     ]);
 
-    return {
-        active,
-        toggle,
-        close,
-        brush,
-        setBrush,
-        selectBrush,
-        commit,
-        pending,
-        edges,
-    };
+    return useMemo(
+        () => ({
+            active,
+            toggle,
+            close,
+            brush,
+            setBrush,
+            selectBrush,
+            commit,
+            pending,
+            edges,
+        }),
+        [
+            active,
+            toggle,
+            close,
+            brush,
+            setBrush,
+            selectBrush,
+            commit,
+            pending,
+            edges,
+        ]
+    );
 }

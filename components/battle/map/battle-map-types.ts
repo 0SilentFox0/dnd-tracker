@@ -5,6 +5,7 @@ import type {
     EdgeEditing,
     LookEditing,
     MapDoorsTool,
+    MapHoverSource,
     ModeTools,
 } from '@/lib/hooks/battle';
 import type { FogBrush } from '@/lib/hooks/battle';
@@ -23,6 +24,7 @@ export interface BattleMapProps {
     map: BattleMapConfig;
     participants: BattleParticipant[];
     view?: BattleMapView;
+    hover?: MapHoverSource;
     actions?: BattleMapActions;
     look?: BattleMapLook;
     editing?: BattleMapEditing;

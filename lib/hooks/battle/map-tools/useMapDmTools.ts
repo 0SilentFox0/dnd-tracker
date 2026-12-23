@@ -5,7 +5,11 @@ import { useMapMotionTool } from '@/lib/hooks/battle/map-tools/useMapMotionTool'
 import { useMapMoveColorTool } from '@/lib/hooks/battle/map-tools/useMapMoveColorTool';
 import { useMapUpdateTool } from '@/lib/hooks/battle/map-tools/useMapUpdateTool';
 import { useMapWeatherTool } from '@/lib/hooks/battle/map-tools/useMapWeatherTool';
-import type { BattleSceneValue } from '@/lib/hooks/battle/types';
+import type {
+    BattleSceneOp,
+    BattleSceneStatusSlice,
+} from '@/lib/hooks/battle/scene/useBattleSceneSlices';
+import type { BattleSceneRun, BattleSceneValue } from '@/lib/hooks/battle/types';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
@@ -14,6 +18,7 @@ export function useMapDmTools({
     map,
     battle,
     actions,
+    pending,
     current,
     isMyTurn,
     campaignId,
@@ -22,41 +27,47 @@ export function useMapDmTools({
     isDM: boolean;
     map: BattleMapConfig | null;
     battle: BattleSceneValue['battle'];
-    actions: BattleSceneValue['actions'];
+    actions: BattleSceneRun;
+    pending: BattleSceneStatusSlice['pending'];
     current: BattleParticipant | null | undefined;
     isMyTurn: boolean;
     campaignId: string;
     notify: BattleSceneValue['toast']['show'];
 }) {
+    const op = <M>(key: BattleSceneOp, { mutate }: { mutate: M }) => ({
+        mutate,
+        isPending: pending.has(key),
+    });
+
     const weatherTool = useMapWeatherTool({
         isDM,
         current: map?.weather ?? null,
-        mutation: actions.mapWeather,
+        mutation: op('mapWeather', actions.mapWeather),
     });
 
     const lightTool = useMapLightTool({
         isDM,
         current: map?.ambientLight,
         gridOpacity: map?.opacity,
-        mutation: actions.mapLight,
+        mutation: op('mapLight', actions.mapLight),
     });
 
     const motionTool = useMapMotionTool({
         isDM,
         current: map?.motion ?? null,
-        mutation: actions.mapMotion,
+        mutation: op('mapMotion', actions.mapMotion),
     });
 
     const moveColorTool = useMapMoveColorTool({
         isDM,
         current: map?.moveColor ?? null,
-        mutation: actions.mapMoveColor,
+        mutation: op('mapMoveColor', actions.mapMoveColor),
     });
 
     const backgroundTool = useMapBackgroundTool({
         isDM,
         current: map?.background ?? null,
-        mutation: actions.mapBackground,
+        mutation: op('mapBackground', actions.mapBackground),
     });
 
     const doors = useMapDoors({
@@ -71,7 +82,7 @@ export function useMapDmTools({
         isDM,
         campaignId,
         mapRef: battle.mapRef,
-        mutation: actions.mapUpdate,
+        mutation: op('mapUpdate', actions.mapUpdate),
         notify,
     });
 

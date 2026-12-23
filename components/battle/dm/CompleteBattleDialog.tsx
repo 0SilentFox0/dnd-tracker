@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
-import { useBattleSceneActions } from '@/lib/hooks/battle';
+import { useBattleSceneActions, useBattleSceneStatus } from '@/lib/hooks/battle';
 
 export function CompleteBattleDialog({
     open,
@@ -18,6 +18,8 @@ export function CompleteBattleDialog({
     const tActions = useTranslations('common.actions');
 
     const { actions } = useBattleSceneActions();
+
+    const isPending = useBattleSceneStatus().pending.has('complete');
 
     const finish = (result?: 'victory' | 'defeat') => {
         actions.complete.mutate(result ? { result } : {}, {
@@ -43,7 +45,7 @@ export function CompleteBattleDialog({
                     </Button>
                     <Button
                         variant="outline"
-                        disabled={actions.complete.isPending}
+                        disabled={isPending}
                         className="border-hud-danger/50 text-hud-danger hover:bg-hud-danger/15"
                         onClick={() => finish('defeat')}
                     >
@@ -51,14 +53,14 @@ export function CompleteBattleDialog({
                     </Button>
                     <Button
                         variant="outline"
-                        disabled={actions.complete.isPending}
+                        disabled={isPending}
                         className="border-hud-line text-hud-ink hover:bg-hud-panel-2"
                         onClick={() => finish()}
                     >
                         {t('auto')}
                     </Button>
                     <Button
-                        disabled={actions.complete.isPending}
+                        disabled={isPending}
                         onClick={() => finish('victory')}
                     >
                         {t('victory')}

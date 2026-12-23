@@ -42,7 +42,16 @@ function setup(
         return hook.result.current;
     };
 
-    return { ...scene, hook, current };
+    /** what the map draws: the static view under the hover overlay */
+    const shown = () => {
+        const { view, hover } = current();
+
+        const { preview, trajectory, pathPreview } = hover.get();
+
+        return { ...view, ...preview, trajectory, pathPreview };
+    };
+
+    return { ...scene, hook, current, shown };
 }
 
 describe('useBattleMapScene', () => {
@@ -146,15 +155,15 @@ describe('useBattleMapScene', () => {
     });
 
     it('наведення: траєкторія лише на ціль, дії стабільні між рендерами', () => {
-        const { current, hook } = setup(false);
+        const { current, shown, hook } = setup(false);
 
         const actions = current().actions;
 
         act(() => current().actions.onCellHover?.({ x: 5, y: 3 }));
-        expect(current().view.trajectory).toBeNull();
+        expect(shown().trajectory).toBeNull();
 
         act(() => current().actions.onCellHover?.({ x: 1, y: 0 }));
-        expect(current().view.trajectory).toEqual({
+        expect(shown().trajectory).toEqual({
             fromId: 'me',
             targetId: 'gob',
             to: { x: 1, y: 0 },
@@ -162,10 +171,36 @@ describe('useBattleMapScene', () => {
         });
 
         act(() => current().actions.onCellHover?.({ x: 5, y: 3 }));
-        expect(current().view.trajectory).toBeNull();
+        expect(shown().trajectory).toBeNull();
 
         hook.rerender();
         expect(current().actions).toBe(actions);
+    });
+
+    it('hover over a target or a reachable cell keeps the scene and draws the path', () => {
+        const { current, shown, hook } = setup(false);
+
+        const scene = hook.result.current;
+
+        const notified = vi.fn();
+
+        const stop = current().hover.subscribe(notified);
+
+        act(() => current().actions.onCellHover?.({ x: 0, y: 2 }));
+        expect(shown().pathPreview).toMatchObject({
+            from: { x: 0, y: 0 },
+            path: [
+                { x: 0, y: 1 },
+                { x: 0, y: 2 },
+            ],
+        });
+        act(() => current().actions.onCellHover?.({ x: 0, y: 2 }));
+        act(() => current().actions.onCellHover?.({ x: 1, y: 0 }));
+        expect(shown().pathPreview).toBeNull();
+
+        expect(notified).toHaveBeenCalledTimes(2);
+        expect(hook.result.current).toBe(scene);
+        stop();
     });
 
     it('наведення поза ціллю не змінює scene.view', () => {
@@ -451,22 +486,22 @@ describe('useBattleMapScene', () => {
         });
 
         it('ховер показує превʼю шаблону, а без ховера — обрану точку', () => {
-            const { current } = setup(false, aim({ aim: { x: 0, y: 3 } }));
+            const { current, shown } = setup(false, aim({ aim: { x: 0, y: 3 } }));
 
-            expect(current().view.aim).toEqual({ x: 0, y: 3 });
-            expect(current().view.marks?.get('0:4')).toBe('template');
+            expect(shown().aim).toEqual({ x: 0, y: 3 });
+            expect(shown().marks?.get('0:4')).toBe('template');
 
             act(() => current().actions.onCellHover?.({ x: 3, y: 1 }));
-            expect(current().view.aim).toEqual({ x: 3, y: 1 });
-            expect(current().view.marks?.get('2:0')).toBe('template');
-            expect(current().view.marks?.has('0:4')).toBe(false);
+            expect(shown().aim).toEqual({ x: 3, y: 1 });
+            expect(shown().marks?.get('2:0')).toBe('template');
+            expect(shown().marks?.has('0:4')).toBe(false);
 
             act(() => current().actions.onCellHover?.(null));
-            expect(current().view.aim).toEqual({ x: 0, y: 3 });
+            expect(shown().aim).toEqual({ x: 0, y: 3 });
         });
 
         it('ховер кільцем (Коло зими): центр не підсвічений і без маркера точки, лише 8 клітинок довкола', () => {
-            const { current } = setup(
+            const { current, shown } = setup(
                 false,
                 aim({
                     template: { shape: 'circle', size: 10, hollow: true },
@@ -476,14 +511,14 @@ describe('useBattleMapScene', () => {
 
             act(() => current().actions.onCellHover?.({ x: 4, y: 2 }));
 
-            const template = [...(current().view.marks ?? [])].flatMap(
+            const template = [...(shown().marks ?? [])].flatMap(
                 ([k, m]) => (m === 'template' ? [k] : [])
             );
 
             expect(template).toHaveLength(8);
             expect(template).not.toContain('4:2');
-            expect(current().view.aim).toBeNull();
-            expect(current().view.pulseFrom).toEqual({ x: 4, y: 2 });
+            expect(shown().aim).toBeNull();
+            expect(shown().pulseFrom).toEqual({ x: 4, y: 2 });
         });
 
         it("ховер повідомляє майстру точку прев'ю; поза дальністю — null", () => {
@@ -499,10 +534,10 @@ describe('useBattleMapScene', () => {
         });
 
         it('ховер поза дальністю превʼю не змінює', () => {
-            const { current } = setup(false, aim({ aim: { x: 0, y: 3 } }));
+            const { current, shown } = setup(false, aim({ aim: { x: 0, y: 3 } }));
 
             act(() => current().actions.onCellHover?.({ x: 9, y: 4 }));
-            expect(current().view.aim).toEqual({ x: 0, y: 3 });
+            expect(shown().aim).toEqual({ x: 0, y: 3 });
         });
     });
 });

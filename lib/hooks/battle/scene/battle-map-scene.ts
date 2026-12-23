@@ -9,6 +9,7 @@ import type { MapTerrainTool } from '@/lib/hooks/battle/map-tools/useMapTerrainT
 import type { MapUpdateTool } from '@/lib/hooks/battle/map-tools/useMapUpdateTool';
 import type { MapWeatherTool } from '@/lib/hooks/battle/map-tools/useMapWeatherTool';
 import type { ModeTools } from '@/lib/hooks/battle/modes/tools';
+import type { MapHoverSource } from '@/lib/hooks/battle/scene/map-hover';
 import type { TileLayerChunks } from '@/lib/utils/battle/tiles/derive';
 import type { Viewer } from '@/lib/utils/battle/view/visibility';
 import type { BattleScene } from '@/types/api';
@@ -27,6 +28,7 @@ export interface BattleMapScene {
     map: BattleMapConfig;
     participants: BattleParticipant[];
     view: BattleMapView;
+    hover: MapHoverSource;
     followTurn: { on: boolean; toggle(): void } | null;
     actions: BattleMapActions;
     placement: { active: boolean; toggle(): void } | null;

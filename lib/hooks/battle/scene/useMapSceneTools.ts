@@ -12,12 +12,15 @@ import { useMapFogTool } from '@/lib/hooks/battle/map-tools/useMapFogTool';
 import { useMapPlacing } from '@/lib/hooks/battle/map-tools/useMapPlacing';
 import { useMapTerrainTool } from '@/lib/hooks/battle/map-tools/useMapTerrainTool';
 import { useModeTools } from '@/lib/hooks/battle/modes/tools';
-import type { BattleSceneValue } from '@/lib/hooks/battle/types';
+import type { BattleSceneStatusSlice } from '@/lib/hooks/battle/scene/useBattleSceneSlices';
+import type { BattleSceneRun, BattleSceneValue } from '@/lib/hooks/battle/types';
 
 type Input = Pick<
     BattleSceneValue,
-    'battle' | 'viewer' | 'campaignId' | 'actions' | 'toast'
+    'battle' | 'viewer' | 'campaignId' | 'toast'
 > & {
+    actions: BattleSceneRun;
+    pending: BattleSceneStatusSlice['pending'];
     current: BattleSceneValue['turn']['current'];
     isMyTurn: boolean;
 };
@@ -27,6 +30,7 @@ export function useMapSceneTools({
     viewer,
     campaignId,
     actions,
+    pending,
     toast,
     current,
     isMyTurn,
@@ -121,6 +125,7 @@ export function useMapSceneTools({
         map,
         battle,
         actions,
+        pending,
         current,
         isMyTurn,
         campaignId,

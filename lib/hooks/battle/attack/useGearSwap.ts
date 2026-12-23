@@ -1,6 +1,7 @@
 import {
     useBattleSceneActions,
     useBattleSceneData,
+    useBattleSceneStatus,
 } from '@/lib/hooks/battle/scene/useBattleScene';
 import { useCharacterSheet } from '@/lib/hooks/characters';
 import type { BattleParticipant } from '@/types/battle';
@@ -14,6 +15,8 @@ export function useGearSwap(
     const {
         actions: { swapGear },
     } = useBattleSceneActions();
+
+    const { pending } = useBattleSceneStatus();
 
     const sheet = useCharacterSheet(campaignId, hero.basicInfo.sourceId);
 
@@ -33,7 +36,7 @@ export function useGearSwap(
         characterId: hero.basicInfo.sourceId,
         sheet,
         apply,
-        isPending: swapGear.isPending,
+        isPending: pending.has('swapGear'),
         canApply: !hero.actionFlags.hasUsedBonusAction,
     };
 }

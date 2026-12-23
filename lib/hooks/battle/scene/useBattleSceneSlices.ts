@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import type {
     BattleSceneActions,
     BattleSceneIntents,
+    BattleSceneRun,
     BattleSceneValue,
 } from '@/lib/hooks/battle/types';
 
@@ -10,27 +11,77 @@ export interface BattleSceneIntentsSlice {
     intents: BattleSceneIntents;
 }
 
+/** Launchers only, stable for the whole battle; pending and failed flags are in `BattleSceneStatusSlice`. */
 export interface BattleSceneActionsSlice {
-    actions: BattleSceneActions;
+    actions: BattleSceneRun;
+}
+
+export type BattleSceneOp = keyof BattleSceneActions;
+
+export interface BattleSceneStatusSlice {
     anyPending: boolean;
+    pending: ReadonlySet<BattleSceneOp>;
+    failed: ReadonlySet<BattleSceneOp>;
 }
 
-// useMutation returns a fresh result object each render; keep the previous actions while every field of every mutation is unchanged
-function useStableActions(actions: BattleSceneActions) {
-    const fields = Object.values(actions).flatMap((m) => Object.values(m));
+export function useBattleSceneActionsValue({
+    actions,
+}: Pick<BattleSceneValue, 'actions'>): BattleSceneActionsSlice {
+    const { system } = actions;
 
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the mutation set and result shape are fixed, so the deps length is constant
-    return useMemo(() => actions, fields);
+    const launchers = Object.values(actions).flatMap((m) => [
+        m.mutate,
+        m.mutateAsync,
+    ]);
+
+    return useMemo(
+        () => ({
+            actions: {
+                ...Object.fromEntries(
+                    Object.entries(actions).map(
+                        ([op, { mutate, mutateAsync }]) => [
+                            op,
+                            { mutate, mutateAsync },
+                        ]
+                    )
+                ),
+                // module hooks read `isSystemActionPending(actions.system, …)`
+                system,
+            } as BattleSceneRun,
+        }),
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- useMutation returns a fresh object each render, its launchers are stable; the mutation set is fixed, so the deps length is constant
+        [...launchers, system?.isPending, system?.variables]
+    );
 }
 
-export function useBattleSceneActionsValue(
-    value: BattleSceneValue
-): BattleSceneActionsSlice {
-    const actions = useStableActions(value.actions);
+const opsWhere = (
+    actions: BattleSceneActions,
+    flag: 'isPending' | 'isError'
+) =>
+    Object.entries(actions)
+        .filter(([, m]) => m[flag])
+        .map(([op]) => op)
+        .join(' ');
 
-    const { anyPending } = value;
+const opSet = (ops: string) =>
+    new Set(ops ? ops.split(' ') : []) as ReadonlySet<BattleSceneOp>;
 
-    return useMemo(() => ({ actions, anyPending }), [actions, anyPending]);
+export function useBattleSceneStatusValue({
+    actions,
+    anyPending,
+}: Pick<BattleSceneValue, 'actions' | 'anyPending'>): BattleSceneStatusSlice {
+    const pendingOps = opsWhere(actions, 'isPending');
+
+    const failedOps = opsWhere(actions, 'isError');
+
+    return useMemo(
+        () => ({
+            anyPending,
+            pending: opSet(pendingOps),
+            failed: opSet(failedOps),
+        }),
+        [anyPending, pendingOps, failedOps]
+    );
 }
 
 export function useBattleSceneIntentsValue(
