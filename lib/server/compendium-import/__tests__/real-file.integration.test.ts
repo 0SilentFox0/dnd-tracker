@@ -104,6 +104,7 @@ describe.skipIf(!FILE)('real file import', () => {
                 userId,
                 name: `Real file check ${userId}`,
                 bundle: null,
+                system: { key: 'dnd5e' },
             })
         ).campaign.id;
     });

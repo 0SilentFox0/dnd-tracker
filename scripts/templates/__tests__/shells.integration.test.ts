@@ -8,6 +8,7 @@ import {
     isLocalDevDatabaseEnv,
     singleConnectionDatabaseUrl,
 } from '@/lib/server/test-support/local-db';
+import { parseRules } from '@/lib/utils/rules/schema';
 
 const raw = new PrismaClient({
     datasources: { db: { url: singleConnectionDatabaseUrl('DATABASE_URL') } },
@@ -83,7 +84,9 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                 });
 
                 expect(campaign.templateKey).toBe(key);
-                expect(campaign.rules).toEqual(readPack(key).rules);
+                expect(campaign.rules).toEqual(
+                    parseRules(readPack(key).rules)
+                );
 
                 const where = { campaignId: campaign.id };
 

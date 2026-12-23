@@ -169,6 +169,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                     id: marker,
                     email: `${marker}@example.invalid`,
                     displayName: marker,
+                    planGrant: { create: { plan: 'legend', grantedBy: 'test' } },
                 },
             });
             await raw().campaign.create({

@@ -38,6 +38,9 @@ import { JSON_REF_COLUMNS, mapJsonRefs } from '../lib/json-refs';
 import { readPack } from '../lib/pack';
 import { snapshotCampaign } from '../lib/snapshot';
 
+// whole packs are imported, which takes over 30 s on a busy machine
+vi.setConfig({ testTimeout: 120_000 });
+
 const marker = `heroesrt-${randomUUID()}`;
 
 const tmpDirs: string[] = [];
@@ -300,7 +303,9 @@ describe.skipIf(!isLocalDevDatabaseEnv())('heroes-homm pack', () => {
         const exported = bundleToPack(bundle, pack.manifest, slugs);
 
         const normal = (rows: Array<Record<string, unknown>> = []) =>
-            rows.map(({ origin: _origin, ...row }) => row);
+            rows
+                .map(({ origin: _origin, ...row }) => row)
+                .sort((a, b) => (String(a.slug) < String(b.slug) ? -1 : 1));
 
         for (const kind of pack.manifest.kinds)
             expect(normal(exported.rows[kind] as never), kind).toEqual(

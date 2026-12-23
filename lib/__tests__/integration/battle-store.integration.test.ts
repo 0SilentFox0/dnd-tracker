@@ -118,6 +118,7 @@ describe.skipIf(!isLocal)('battle store (local DB)', () => {
                 id: ids.campaign,
                 name: 'IT',
                 inviteCode: 'it-code',
+                rules: { system: { key: 'homm' } },
                 dmUserId: ids.dm,
                 members: {
                     create: [

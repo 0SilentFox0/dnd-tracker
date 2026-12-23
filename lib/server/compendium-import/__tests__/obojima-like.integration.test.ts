@@ -109,6 +109,7 @@ describe.skipIf(!localDb)('obojima-like synthetic import', () => {
                 userId,
                 name: `Obojima-like ${userId}`,
                 bundle: null,
+                system: { key: 'dnd5e' },
             })
         ).campaign.id;
     });

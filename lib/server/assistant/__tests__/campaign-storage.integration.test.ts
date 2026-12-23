@@ -105,6 +105,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                     id: userId,
                     email: `${marker}@example.invalid`,
                     displayName: marker,
+                    planGrant: { create: { plan: 'legend', grantedBy: 'test' } },
                 },
             });
         });
@@ -114,6 +115,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                     name: marker,
                     dmUserId: userId,
                     inviteCode: randomUUID(),
+                    rules: { system: { key: 'homm' } },
                     members: { create: { userId, role: 'dm' } },
                 },
             });

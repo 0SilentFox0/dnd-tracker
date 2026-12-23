@@ -113,6 +113,7 @@ describe.skipIf(!localDb)('loadScenarioIndex', () => {
                 userId,
                 name: `Scenario index ${userId}`,
                 bundle: null,
+                system: { key: 'dnd5e' },
             })
         ).campaign.id;
         otherCampaignId = (
@@ -120,6 +121,7 @@ describe.skipIf(!localDb)('loadScenarioIndex', () => {
                 userId,
                 name: `Scenario index other ${userId}`,
                 bundle: null,
+                system: { key: 'dnd5e' },
             })
         ).campaign.id;
     });

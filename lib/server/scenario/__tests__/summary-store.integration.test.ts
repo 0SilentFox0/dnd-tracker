@@ -92,6 +92,7 @@ describe.skipIf(!localDb)('summary-store', () => {
                 userId,
                 name: `Scenario summary ${userId}`,
                 bundle: null,
+                system: { key: 'dnd5e' },
             })
         ).campaign.id;
         otherCampaignId = (
@@ -99,6 +100,7 @@ describe.skipIf(!localDb)('summary-store', () => {
                 userId,
                 name: `Scenario summary other ${userId}`,
                 bundle: null,
+                system: { key: 'dnd5e' },
             })
         ).campaign.id;
     });

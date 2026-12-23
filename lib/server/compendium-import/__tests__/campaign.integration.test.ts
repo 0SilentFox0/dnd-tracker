@@ -102,6 +102,7 @@ describe.skipIf(!localDb)('Task21 synthetic campaign integration', () => {
             userId,
             name,
             bundle: null,
+            system: { key: 'dnd5e' },
         });
 
         campaignId = c.campaign.id;

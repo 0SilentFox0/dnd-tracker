@@ -30,6 +30,7 @@ export async function createSyntheticCampaign(
                 name: marker,
                 dmUserId: marker,
                 inviteCode: randomUUID(),
+                rules: { system: { key: 'homm' } },
                 members: { create: { userId: marker, role: 'dm' } },
             },
         });

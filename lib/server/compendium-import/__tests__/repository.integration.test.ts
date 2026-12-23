@@ -56,6 +56,12 @@ const actor = () => ({
     scopes: null,
 });
 
+/** The transaction client is a proxy, so it cannot be spread. */
+const overriding = <T extends object>(target: T, own: object): T =>
+    new Proxy({} as T, {
+        get: (_, key) => Reflect.get(Reflect.has(own, key) ? own : target, key),
+    });
+
 const input = {
     json: JSON.stringify({
         _meta: {
@@ -97,6 +103,7 @@ describe.skipIf(!localDb)(
                 data: {
                     name,
                     inviteCode: randomUUID(),
+                    rules: { system: { key: 'dnd5e' } },
                     dmUserId: userId,
                     members: { create: { userId, role: 'dm' } },
                 },
@@ -110,6 +117,7 @@ describe.skipIf(!localDb)(
                     kind: 'template',
                     visibility: 'official',
                     inviteCode: randomUUID(),
+                    rules: { system: { key: 'dnd5e' } },
                     dmUserId: userId,
                     description: name,
                 },
@@ -740,13 +748,11 @@ describe.skipIf(!localDb)(
                         }
                     );
 
-                    const failing = {
-                        ...tx,
-                        campaignSourceSync: {
-                            ...tx.campaignSourceSync,
+                    const failing = overriding(tx, {
+                        campaignSourceSync: overriding(tx.campaignSourceSync, {
                             upsert: saveState,
-                        },
-                    };
+                        }),
+                    });
 
                     return runContentWriteContext(campaignId, failing, () =>
                         applySource(actor(), {

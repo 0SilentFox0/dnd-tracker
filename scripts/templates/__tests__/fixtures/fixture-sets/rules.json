@@ -167,6 +167,7 @@
   },
   "tables": {},
   "system": {
-    "key": "dnd5e"
+    "key": "dnd5e",
+    "modules": ["artifactsets"]
   }
 }

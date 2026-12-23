@@ -486,6 +486,19 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                 scopes: ['ai'],
                 threadId: null,
                 locale: 'uk',
+                caller: {
+                    actor: {
+                        campaignId,
+                        userId,
+                        isDM: true,
+                        via: 'session',
+                        scopes: null,
+                    },
+                    channel: 'chat',
+                    threadId: null,
+                    tokenId: null,
+                    locale: 'uk',
+                },
             } as never;
 
             const out = (await findScenarioMentionsTool.handler(ctx, {

@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { prisma } from '@/lib/db';
+import { battleChannelName, battleDmChannelName } from '@/lib/pusher/channels';
 import { attackBodySchema } from '@/lib/schemas/battles';
 import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
@@ -125,6 +126,7 @@ describe.skipIf(!isLocal)('battle flow (local DB)', () => {
                 id: ids.campaign,
                 name: 'Flow',
                 inviteCode: 'flow-code',
+                rules: { system: { key: 'homm' } },
                 dmUserId: ids.dm,
                 members: {
                     create: [
@@ -185,8 +187,12 @@ describe.skipIf(!isLocal)('battle flow (local DB)', () => {
         expect(attackRes.status).toBe(200);
         expect(delta.scene.turnIndex).toBe(1);
         expect(delta.cancelledFrom).toBeUndefined();
-        expect(player.publish.mock.calls[0][0].map((m) => m.event)).toEqual([
-            'battle-delta',
+        // the goblin's numbers are hidden from players, so the full delta goes to the DM channel
+        expect(
+            player.publish.mock.calls[0][0].map((m) => [m.channel, m.event])
+        ).toEqual([
+            [battleChannelName(ids.battle), 'battle-delta'],
+            [battleDmChannelName(ids.battle), 'battle-delta'],
         ]);
 
         const attackSeq = delta.log[0].actionIndex as number;

@@ -1,6 +1,7 @@
 {
   "key": "fixture-sets",
   "system": "dnd5e",
+  "modules": ["artifactsets"],
   "names": { "en": "Fixture sets", "uk": "Fixture sets" },
   "locales": ["en"],
   "rules": { "file": "rules.json" },

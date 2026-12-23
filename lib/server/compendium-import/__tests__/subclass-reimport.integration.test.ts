@@ -50,7 +50,12 @@ describe.skipIf(!localDb)('nested subclass of an SRD class', () => {
             },
         });
         campaignId = (
-            await createCampaignFromBundle({ userId, name, bundle: null })
+            await createCampaignFromBundle({
+                userId,
+                name,
+                bundle: null,
+                system: { key: 'dnd5e' },
+            })
         ).campaign.id;
     });
     afterAll(async () => {

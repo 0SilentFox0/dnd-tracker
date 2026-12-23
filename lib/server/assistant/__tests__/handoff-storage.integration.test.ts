@@ -91,6 +91,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                         name: marker,
                         dmUserId: userId,
                         inviteCode: randomUUID(),
+                        rules: { system: { key: 'homm' } },
                         members: { create: { userId, role: 'dm' } },
                     },
                 })
@@ -101,6 +102,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                         name: marker,
                         dmUserId: userId,
                         inviteCode: randomUUID(),
+                        rules: { system: { key: 'homm' } },
                     },
                 })
             ).id;
@@ -346,7 +348,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
 
             const out = await buildInstructions(args);
 
-            expect(out).toContain('Фокус недоступний');
+            expect(out).toContain('Focus unavailable');
             expect(out).not.toMatch(
                 /FOREIGN_PRIVATE_TEXT|Chosen source text|UNSELECTED|RAW_SECRET|SECRET/
             );

@@ -217,6 +217,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                     name: marker,
                     dmUserId: userId,
                     inviteCode: randomUUID(),
+                    rules: { system: { key: 'homm' } },
                     members: { create: { userId, role: 'dm' } },
                 },
             });

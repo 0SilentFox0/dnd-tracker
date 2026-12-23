@@ -11,6 +11,7 @@ export default defineConfig({
         environment: 'node',
         include: ['**/*.integration.test.ts'],
         exclude: ['**/node_modules/**', '.claude/**'],
+        setupFiles: ['./vitest.integration.setup.ts'],
         testTimeout: 30_000,
         hookTimeout: 30_000,
         // serial run so as not to overload the Pusher/Upstash free tier

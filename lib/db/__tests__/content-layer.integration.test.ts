@@ -1000,7 +1000,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                 expect(row.grantedSpell).toBeNull();
             });
 
-            it('unit.race, artifact.artifactSet, race.units and artifactSet.artifacts resolve', async () => {
+            it('unit.race and race.units resolve', async () => {
                 expect(
                     (
                         await D.unit.findFirst({
@@ -1014,21 +1014,6 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                 ).toBe('Alpha');
                 expect(
                     (
-                        await D.artifact.findFirst({
-                            where: {
-                                campaignId: ids.other,
-                                id: rid(artifact, 'a'),
-                            },
-                            include: {
-                                artifactSet: {
-                                    select: { id: true, name: true },
-                                },
-                            },
-                        })
-                    ).artifactSet
-                ).toEqual({ id: rid(set, 'a'), name: 'Alpha' });
-                expect(
-                    (
                         await D.race.findFirst({
                             where: {
                                 campaignId: ids.other,
@@ -1038,14 +1023,6 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                         })
                     ).units
                 ).toEqual([{ id: rid(unit, 'a') }]);
-                expect(
-                    (
-                        await D.artifactSet.findFirst({
-                            where: { campaignId: ids.other, id: rid(set, 'a') },
-                            include: { artifacts: { select: { id: true } } },
-                        })
-                    ).artifacts
-                ).toEqual([{ id: rid(artifact, 'a') }]);
             });
 
             it('campaign.select of layered lists sees base rows; a campaign without a base keeps the native join', async () => {

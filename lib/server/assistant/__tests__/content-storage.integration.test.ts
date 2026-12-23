@@ -128,6 +128,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                     name: marker,
                     dmUserId: userId,
                     inviteCode: randomUUID(),
+                    rules: { system: { key: 'homm' } },
                     maxLevel: 10,
                     members: { create: { userId, role: 'dm' } },
                 },
@@ -344,6 +345,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                         name: marker,
                         dmUserId: userId,
                         inviteCode: randomUUID(),
+                        rules: { system: { key: 'homm' } },
                     },
                 });
 
@@ -490,6 +492,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                     name: marker,
                     dmUserId: userId,
                     inviteCode: randomUUID(),
+                    rules: { system: { key: 'homm' } },
                     kind: 'template',
                     visibility: 'official',
                 },
@@ -626,8 +629,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                     error: {
                         code: 'ASSISTANT_FAILED',
                         status: 500,
-                        message:
-                            'Внутрішня помилка сервера. Спробуй ще раз пізніше.',
+                        message: 'Internal server error. Try again later.',
                     },
                 });
                 expect(

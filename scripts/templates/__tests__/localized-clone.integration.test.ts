@@ -38,17 +38,15 @@ import { GRIM_SPELL_LISTS } from '../systems/wfrp/spells';
 import { createCampaignForUser } from '@/lib/server/campaigns/create-campaign';
 import { exportCampaign } from '@/lib/server/templates/export-campaign';
 import { localizeTemplateBundle } from '@/lib/server/templates/localize-template-bundle';
-import { visible } from '@/lib/server/templates/sync/__tests__/helpers';
-import { classify } from '@/lib/server/templates/sync/classify';
-import {
-    loadSyncContext,
-    type SyncDb,
-} from '@/lib/server/templates/sync/context';
+import { getSourceDiff } from '@/lib/server/templates/sync/service';
 import type { TranslationsV2 } from '@/lib/utils/templates/i18n/keys';
 import { translateAt } from '@/lib/utils/templates/i18n/overlay';
 import { slugify } from '@/lib/utils/templates/slug';
 import { readTranslations } from '@/scripts/templates/lib/i18n-store';
 import { listRaceProfiles } from '@/systems/wfrp/server/race-profile';
+
+// whole packs are imported, which takes over 30 s on a busy machine
+vi.setConfig({ testTimeout: 120_000 });
 
 const marker = `grimloc-${randomUUID()}`;
 
@@ -71,6 +69,9 @@ const expectedNames = (
     rows: { slug?: unknown; name?: unknown }[],
     tr: TranslationsV2
 ) => rows.map((row) => nameOf(tr, kind, row)).sort();
+
+// once for the file: a client that has just disconnected may refuse the next query
+afterAll(() => raw.$disconnect());
 
 describe.skipIf(!isLocalDevDatabaseEnv())('grim-d100 localized clones', () => {
     let templateId = '';
@@ -104,7 +105,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())('grim-d100 localized clones', () => {
     });
 
     afterAll(async () => {
-        if (!guardPassed) return void (await raw.$disconnect());
+        if (!guardPassed) return;
 
         const ids = (
             await raw.campaign.findMany({
@@ -137,7 +138,6 @@ describe.skipIf(!isLocalDevDatabaseEnv())('grim-d100 localized clones', () => {
         });
         await raw.campaign.deleteMany({ where: { id: { in: ids } } });
         await raw.user.deleteMany({ where: { id: userId } });
-        await raw.$disconnect();
     });
 
     it('loads the template and a second run is a no-op', async () => {
@@ -184,9 +184,20 @@ describe.skipIf(!isLocalDevDatabaseEnv())('grim-d100 localized clones', () => {
             )
         );
 
+        const used = new Set(data.spells.flatMap((row) => row.lists));
+
+        // the catalog also names the lists that have no spell yet
+        const unused = Object.values(GRIM_SPELL_LISTS)
+            .flat()
+            .filter((name) => !used.has(name))
+            .map((name) => `lists/${slugify(name)}/name`);
+
         expect(
             catalog
-                .filter((_, index) => !applied.has(index))
+                .filter(
+                    ({ key }, index) =>
+                        !applied.has(index) && !unused.includes(key)
+                )
                 .map((entry) => entry.key)
         ).toEqual([]);
     });
@@ -349,14 +360,19 @@ describe.skipIf(!isLocalDevDatabaseEnv())('grim-d100 localized clones', () => {
     it('clones are in sync with the template', async () => {
         for (const locale of ['uk', 'en'] as const)
             expect(
-                visible(
-                    classify(
-                        await loadSyncContext(
-                            scoped as unknown as SyncDb,
-                            clones[locale]
-                        )
+                (
+                    await getSourceDiff(
+                        {
+                            campaignId: clones[locale],
+                            userId,
+                            isDM: true,
+                            via: 'session',
+                            scopes: null,
+                        },
+                        undefined,
+                        locale
                     )
-                ),
+                ).items,
                 locale
             ).toEqual([]);
     });

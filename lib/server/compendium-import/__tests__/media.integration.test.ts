@@ -67,7 +67,12 @@ describe.skipIf(!localDb)('import images confirm integration', () => {
             },
         });
         campaignId = (
-            await createCampaignFromBundle({ userId, name, bundle: null })
+            await createCampaignFromBundle({
+                userId,
+                name,
+                bundle: null,
+                system: { key: 'dnd5e' },
+            })
         ).campaign.id;
     });
     afterAll(async () => {

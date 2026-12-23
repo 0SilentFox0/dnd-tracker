@@ -122,6 +122,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                     name: marker,
                     dmUserId: userId,
                     inviteCode: randomUUID(),
+                    rules: { system: { key: 'homm' } },
                     members: { create: { userId, role: 'dm' } },
                 },
             });
@@ -233,6 +234,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                 where: { id: campaignId },
                 data: {
                     rules: {
+                        system: { key: 'homm' },
                         outOfCombat: {
                             persistResources: true,
                             xp: true,
@@ -288,6 +290,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
         });
         it('create choices level-up rest battle finish sheet preserves derived and spent resources', async () => {
             const rules = parseRules({
+                system: { key: 'homm' },
                 classes: { enabled: true },
                 outOfCombat: { persistResources: true },
             });
@@ -617,7 +620,12 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
         it('5e class level-up applies ASI choices and journal exactly once', async () => {
             await db.campaign.update({
                 where: { id: campaignId },
-                data: { rules: { classes: { enabled: true } } },
+                data: {
+                    rules: {
+                        system: { key: 'dnd5e' },
+                        classes: { enabled: true },
+                    },
+                },
             });
 
             const feat = await db.feat.create({
@@ -781,6 +789,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                     name: marker,
                     dmUserId: userId,
                     inviteCode: randomUUID(),
+                    rules: { system: { key: 'homm' } },
                     members: { create: { userId, role: 'dm' } },
                 },
             });
