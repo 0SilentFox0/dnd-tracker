@@ -2,31 +2,11 @@ import { ApiError } from '@/lib/api/client';
 import { RULE_SYSTEM_REGISTRY } from '@/lib/utils/rules/systems';
 import type { WfrpDraftIdentityInput } from '@/systems/wfrp/api/types';
 import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/characteristics/keys';
-import {
-    type CreationPicks,
-    type CreationRolls,
-} from '@/systems/wfrp/rules/creation';
-
-export type WfrpDraftStepId =
-    | 'species'
-    | 'career'
-    | 'stats'
-    | 'talents'
-    | 'story'
-    | 'identity';
+import type { CreationPicks } from '@/systems/wfrp/rules/creation';
 
 export type StatsMode = CreationPicks['stats']['mode'];
 
 export type CareerMode = CreationPicks['career']['mode'];
-
-export const FULL_STEPS: WfrpDraftStepId[] = [
-    'species',
-    'career',
-    'stats',
-    'talents',
-    'story',
-    'identity',
-];
 
 export const STAT_COUNT = CHARACTERISTIC_KEYS.length;
 
@@ -37,29 +17,6 @@ export const VISIBLE_STEP_ERRORS = new Set([
     'STATS_DISTRIBUTION',
     'SKILL_CAP',
 ]);
-
-export const STEP_ERRORS: Record<WfrpDraftStepId, (code: string) => boolean> = {
-    species: (c) =>
-        c === 'PROFILE_NOT_READY' ||
-        c === 'SPECIES_SKILLS' ||
-        c === 'SPECIES_TALENTS',
-    career: (c) => c.startsWith('CAREER_') || c === 'SKILL_CAP',
-    stats: (c) => c.startsWith('STATS_') || c.startsWith('POINTS_'),
-    talents: (c) => c.startsWith('TALENT_') || c === 'FEAT_UNKNOWN',
-    story: () => false,
-    identity: () => false,
-};
-
-export const careerPickValid = (
-    mode: CareerMode,
-    careerId: string,
-    rolls: CreationRolls['careerRolls']
-) =>
-    mode === 'rolled'
-        ? careerId === rolls[0]?.careerId
-        : mode === 'choice'
-          ? rolls.some((r) => r.careerId === careerId)
-          : true;
 
 export const cleanIdentity = ({
     name,

@@ -40,8 +40,13 @@ function careerIdForMode(
     return prev;
 }
 
-export function useWfrpDraftPicks({ canon = false } = {}) {
+export function useWfrpDraftPicks({
+    canon = false,
+    firstSpeciesId,
+}: { canon?: boolean; firstSpeciesId?: string } = {}) {
     const [speciesId, setSpeciesId] = useState<string>();
+
+    if (!speciesId && firstSpeciesId) setSpeciesId(firstSpeciesId);
 
     const [careerMode, setCareerModeState] = useState<CareerMode>('rolled');
 

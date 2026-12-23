@@ -1,4 +1,3 @@
-import { careerPickValid, type WfrpDraftStepId } from './draft-form-helpers';
 import type { WfrpDraftModel } from './useWfrpDraftModel';
 import type { useWfrpDraftPicks } from './useWfrpDraftPicks';
 import type { useWfrpSpecies } from './useWfrpSpecies';
@@ -123,51 +122,7 @@ export function buildStatsView({
     };
 }
 
-export function stepValidity({
-    draft,
-    profile,
-    preview,
-    canonMode,
-    talentCount,
-    errorsFor,
-    identityOnly,
-    identityValid,
-    ownerOk,
-}: {
-    draft: Draft;
-    profile: Profile;
-    preview: { ok: boolean } | undefined | null;
-    canonMode: boolean;
-    talentCount: number;
-    errorsFor: (id: WfrpDraftStepId) => unknown[];
-    identityOnly: boolean;
-    identityValid: boolean;
-    ownerOk: boolean;
-}): Record<WfrpDraftStepId, boolean> {
-    return {
-        species: !!profile && (!canonMode || errorsFor('species').length === 0),
-        career:
-            !!draft.career.id &&
-            errorsFor('career').length === 0 &&
-            careerPickValid(
-                draft.career.mode,
-                draft.career.id,
-                draft.career.rolls
-            ),
-        stats: !!preview && errorsFor('stats').length === 0,
-        talents:
-            !!preview &&
-            errorsFor('talents').length === 0 &&
-            draft.talents.rolled.length === talentCount,
-        story: true,
-        identity:
-            identityValid &&
-            (identityOnly || (!!preview && preview.ok)) &&
-            ownerOk,
-    };
-}
-
-export function buildDraftSections(m: WfrpDraftModel, loading: boolean) {
+export function buildDraftSections(m: WfrpDraftModel) {
     const { draft, profile, reveal, rolls, catalog } = m;
 
     return {
@@ -175,7 +130,12 @@ export function buildDraftSections(m: WfrpDraftModel, loading: boolean) {
             data: m.species,
             selected: draft.speciesId,
             select: draft.selectSpecies,
-            loading,
+            hasRolls:
+                draft.career.rolls.length > 0 ||
+                draft.stats.rolls.length > 0 ||
+                draft.talents.rolled.length > 0 ||
+                !!draft.career.id,
+            loading: m.loading,
         },
         career: buildCareerView({
             draft,
@@ -213,8 +173,6 @@ export function buildDraftSections(m: WfrpDraftModel, loading: boolean) {
                 ? (reveal.display[key] ?? final)
                 : final,
         preview: m.preview,
-        stepErrors: m.stepErrors,
-        story: m.story,
         reveal,
     };
 }

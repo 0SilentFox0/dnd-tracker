@@ -10,6 +10,12 @@ export const GOAL_QUESTIONS = {
     secret: 'secret',
 } as const satisfies Partial<Record<StoryQuestionId, GoalKind>>;
 
+export interface ComposedStory {
+    background: string;
+    goals: { text: string; kind: GoalKind }[];
+    truncated: boolean;
+}
+
 const isGoalQuestion = (
     id: StoryQuestionId
 ): id is keyof typeof GOAL_QUESTIONS => id in GOAL_QUESTIONS;
@@ -27,12 +33,8 @@ function truncateAtWord(text: string): string {
 export function composeStory(
     answers: StoryAnswers,
     phrase: (id: StoryQuestionId, answer: string) => string
-): {
-    background: string;
-    goals: { text: string; kind: GoalKind }[];
-    truncated: boolean;
-} {
-    const goals: { text: string; kind: GoalKind }[] = [];
+): ComposedStory {
+    const goals: ComposedStory['goals'] = [];
 
     const paragraphs: string[] = [];
 

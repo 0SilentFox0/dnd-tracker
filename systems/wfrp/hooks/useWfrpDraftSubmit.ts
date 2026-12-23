@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
@@ -18,28 +19,28 @@ import type { CreationPicks } from '@/systems/wfrp/rules/creation';
 export interface WfrpDraftSubmitOptions {
     campaignId: string;
     characterId?: string;
-    identity: WfrpDraftIdentityInput;
     speciesId?: string;
     picks: CreationPicks;
-    canRun: boolean;
     dm?: { characterType: CharacterTypeValue; controlledBy: string };
+    onRejected(issueCodes: string[]): void;
 }
 
 export function useWfrpDraftSubmit({
     campaignId,
     characterId,
-    identity,
     speciesId,
     picks,
-    canRun,
     dm,
+    onRejected,
 }: WfrpDraftSubmitOptions) {
     const router = useRouter();
 
     const queryClient = useQueryClient();
 
+    const sent = useRef(false);
+
     const mutation = useMutation({
-        mutationFn: () => {
+        mutationFn: (identity: WfrpDraftIdentityInput) => {
             if (characterId)
                 return updateWfrpDraftIdentity(
                     campaignId,
@@ -80,13 +81,22 @@ export function useWfrpDraftSubmit({
                     : `/campaigns/${campaignId}/character`
             );
         },
+        onError: (error) => {
+            sent.current = false;
+            onRejected(serverIssueCodes(error));
+        },
     });
 
     return {
-        run: () => mutation.mutate(),
+        // stays closed after success: the page is leaving, one more click would create a second hero
+        run: (identity: WfrpDraftIdentityInput) => {
+            if (sent.current) return;
+
+            sent.current = true;
+            mutation.mutate(identity);
+        },
         isPending: mutation.isPending,
         error: mutation.error,
         issueCodes: serverIssueCodes(mutation.error),
-        canRun,
     };
 }

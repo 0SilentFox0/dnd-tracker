@@ -95,21 +95,69 @@ describe('useWfrpDraftForm canon5e', () => {
         vi.mocked(createWfrpDraft).mockClear();
     });
 
-    it('blocks the species step until all species skills are picked', () => {
+    const missing = (form: ReturnType<typeof setup>['result']) =>
+        form.current.quiz.missing.map((m) => m.questionId);
+
+    it('species skills belong to the skills step and open no species question', () => {
         const { result } = setup();
 
-        act(() => result.current.species.select('r1'));
-        expect(result.current.step.canNext).toBe(false);
+        expect(result.current.quiz.steps.map((s) => s.id)).toContain('skills');
+        expect(missing(result)).not.toContain('species');
+        expect(missing(result)).toContain('speciesSkills');
+
+        act(() => result.current.canon?.speciesSkills.toggle('a', 2));
+        expect(missing(result)).toContain('speciesSkills');
+
+        act(() => result.current.canon?.speciesSkills.toggle('b', 2));
+        expect(missing(result)).not.toContain('speciesSkills');
+    });
+
+    it('without a career neither skills nor talents look finished', () => {
+        const { result } = setup();
 
         act(() => result.current.canon?.speciesSkills.toggle('a', 2));
         act(() => result.current.canon?.speciesSkills.toggle('b', 2));
-        expect(result.current.step.canNext).toBe(true);
+
+        const { skills, talents } = result.current.quiz.progress;
+
+        expect(skills.filled).toBeLessThan(skills.total);
+        expect(talents.filled).toBeLessThan(talents.total);
+    });
+
+    it('a career bonus above the limit of the new mode blocks the step and goes down by one', () => {
+        const { result } = setup();
+
+        const bonus = () => result.current.canon?.distribution;
+
+        act(() => result.current.career.roll());
+        act(() => result.current.stats.roll());
+        act(() => {
+            for (let i = 0; i < 6; i++) bonus()?.step('ws', 1, 6);
+        });
+        expect(missing(result)).not.toContain('stats');
+
+        act(() => result.current.stats.setMode('rearranged'));
+
+        expect(bonus()).toMatchObject({ values: { ws: 6 }, cap: 3 });
+        expect(missing(result)).toContain('stats');
+        expect(result.current.stepErrors('stats')).toEqual([
+            'STATS_DISTRIBUTION',
+        ]);
+
+        act(() => bonus()?.step('ws', -1, 3));
+        expect(bonus()?.values.ws).toBe(5);
+
+        act(() => bonus()?.step('int', 1, 3));
+        expect(bonus()?.values).toMatchObject({ ws: 5, int: 0 });
+
+        act(() => bonus()?.step('ws', -1, 3));
+        act(() => bonus()?.step('ws', -1, 3));
+        expect(missing(result)).not.toContain('stats');
     });
 
     it('exposes career skills, talents, trappings and the distribution cap for the chosen career', () => {
         const { result } = setup();
 
-        act(() => result.current.species.select('r1'));
         act(() => result.current.career.roll());
 
         const canon = result.current.canon;
@@ -124,7 +172,6 @@ describe('useWfrpDraftForm canon5e', () => {
     it('career-bound picks reset when the career changes', () => {
         const { result } = setup();
 
-        act(() => result.current.species.select('r1'));
         act(() => result.current.career.roll());
         act(() => {
             result.current.canon?.careerSkills.step('x', 1, 3);
