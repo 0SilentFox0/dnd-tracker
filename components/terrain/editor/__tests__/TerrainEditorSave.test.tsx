@@ -1,16 +1,24 @@
 // @vitest-environment happy-dom
 import type { ComponentProps } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { TerrainEditor } from '../TerrainEditor';
 
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
-import { postTerrainBake, putTerrainScene, uploadTerrainImage, uploadTerrainMask } from '@/lib/api/terrain';
+import { ApiError } from '@/lib/api/client';
+import {
+    getTerrainScene,
+    postTerrainBake,
+    putTerrainScene,
+    uploadTerrainImage,
+    uploadTerrainMask,
+} from '@/lib/api/terrain';
 import type { TerrainEditorApi } from '@/lib/hooks/terrain';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
+import { bakeTerrainImage } from '@/lib/utils/canvas/terrain/bake';
 import { emptyScene } from '@/lib/utils/terrain/scene';
 import type { TerrainOwnerRef } from '@/types/terrain';
 
@@ -30,6 +38,10 @@ const stubRenderer = vi.hoisted(() => ({
     dispose: vi.fn(),
 }));
 
+const push = vi.hoisted(() => vi.fn());
+
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
+
 vi.mock('@/lib/utils/canvas/terrain/renderer', () => ({ createTerrainRenderer: () => stubRenderer }));
 
 vi.mock('@/lib/utils/canvas/terrain/bake', () => ({
@@ -38,6 +50,7 @@ vi.mock('@/lib/utils/canvas/terrain/bake', () => ({
 }));
 
 vi.mock('@/lib/api/terrain', () => ({
+    getTerrainScene: vi.fn(),
     putTerrainScene: vi.fn(),
     postTerrainBake: vi.fn(),
     uploadTerrainImage: vi.fn(),
@@ -125,6 +138,7 @@ describe('TerrainEditor while saving', () => {
         vi.restoreAllMocks();
         vi.mocked(putTerrainScene).mockReset();
         vi.mocked(postTerrainBake).mockReset();
+        vi.mocked(getTerrainScene).mockReset();
     });
 
     it('saves, bakes and closes when nothing changed meanwhile', async () => {
@@ -344,6 +358,223 @@ describe('TerrainEditor while saving', () => {
 
             expect(putTerrainScene).toHaveBeenCalledTimes(2);
             expect(vi.mocked(putTerrainScene).mock.calls[1][1].scene.stamps.length).toBeGreaterThan(0);
+        });
+    });
+
+    const closesTabQuietly = () => window.dispatchEvent(new Event('beforeunload', { cancelable: true }));
+
+    const captureApi = () => {
+        const held: { api?: TerrainEditorApi } = {};
+
+        const overlay = (current: TerrainEditorApi) => {
+            held.api = current;
+
+            return null;
+        };
+
+        return { held, overlay };
+    };
+
+    describe('conflict', () => {
+        const openConflict = async (props: Parameters<typeof render>[0] = {}) => {
+            vi.mocked(putTerrainScene).mockRejectedValueOnce(new ApiError('conflict', 409, '/x'));
+            vi.mocked(getTerrainScene).mockResolvedValue({ scene, sceneVersion: 7 } as never);
+
+            await render({ mount: { sceneVersion: 3 }, ...props });
+
+            fireEvent.keyDown(window, { key: 's' });
+            stroke();
+            clickSave();
+
+            return screen.findByRole('button', { name: 'Save my version' });
+        };
+
+        const versions = () => vi.mocked(putTerrainScene).mock.calls.map(([, body]) => body.expectedSceneVersion);
+
+        it('overwrites the other version only after a confirmation', async () => {
+            const onClose = vi.fn();
+
+            fireEvent.click(await openConflict({ onClose }));
+
+            const dialog = await screen.findByRole('alertdialog');
+
+            expect(dialog).toHaveTextContent('cannot be restored');
+            expect(versions()).toEqual([3]);
+
+            fireEvent.click(within(dialog).getByRole('button', { name: 'Save my version' }));
+            await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+
+            const [first, second] = vi.mocked(putTerrainScene).mock.calls.map(([, body]) => body.scene.stamps);
+
+            expect(versions()).toEqual([3, 7]);
+            expect(second).toEqual(first);
+            expect(second.length).toBeGreaterThan(0);
+        });
+
+        it('keeps the edits when the overwrite is cancelled', async () => {
+            fireEvent.click(await openConflict());
+
+            const dialog = await screen.findByRole('alertdialog');
+
+            fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+            await flush();
+
+            expect(versions()).toEqual([3]);
+            expect(getTerrainScene).not.toHaveBeenCalled();
+            expect(button('Save')).toBeEnabled();
+            expect(closesTabQuietly()).toBe(false);
+        });
+    });
+
+    describe('unsaved changes', () => {
+        it.each([
+            ['a stored world map', { mode: 'world' }],
+            ['a nested location', { mode: 'location' }],
+        ] as const)('asks before the tab closes with edits on %s', async (_name, props) => {
+            await render(props);
+
+            expect(closesTabQuietly()).toBe(true);
+
+            fireEvent.keyDown(window, { key: 's' });
+            stroke();
+
+            expect(closesTabQuietly()).toBe(false);
+        });
+
+        it('asks before the tab closes with a generated scene nobody touched', async () => {
+            await render({ mount: { startDirty: true } });
+
+            expect(closesTabQuietly()).toBe(false);
+        });
+
+        it('asks before an in-app link and leaves on confirm', async () => {
+            const link = { href: '/elsewhere' };
+
+            await render({ mount: { startDirty: true, toolbarExtras: <a {...link}>elsewhere</a> } });
+
+            fireEvent.click(screen.getByText('elsewhere'));
+
+            const dialog = await screen.findByRole('alertdialog');
+
+            expect(push).not.toHaveBeenCalled();
+
+            fireEvent.click(within(dialog).getByRole('button', { name: 'Leave' }));
+            await waitFor(() => expect(push).toHaveBeenCalledWith('/elsewhere'));
+        });
+
+        it('is clean after the scene is saved, even when the bake fails', async () => {
+            const onClose = vi.fn();
+
+            vi.mocked(postTerrainBake).mockRejectedValueOnce(new Error('bake'));
+
+            await render({ onClose, mount: { startDirty: true } });
+
+            stroke();
+            clickSave();
+            await screen.findByRole('button', { name: /retry/i });
+
+            expect(button('Save')).toBeDisabled();
+            expect(closesTabQuietly()).toBe(true);
+
+            fireEvent.click(button('Cancel'));
+            await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+
+            expect(screen.queryByRole('alertdialog')).toBeNull();
+        });
+
+        it('keeps asking about changes made while the save was running', async () => {
+            const onClose = vi.fn();
+
+            const { held, overlay } = captureApi();
+
+            const response = deferred<never>();
+
+            vi.mocked(putTerrainScene).mockReturnValueOnce(response.promise);
+
+            await render({ onClose, mount: { overlay } });
+
+            stroke();
+            clickSave();
+            await waitFor(() => expect(putTerrainScene).toHaveBeenCalled());
+
+            expect(closesTabQuietly()).toBe(false);
+
+            act(() => held.api?.updateScene({ seed: 99 }));
+            await act(async () => response.resolve({ scene, sceneVersion: 2 } as never));
+            await waitFor(() => expect(button('Save')).toBeEnabled());
+
+            expect(closesTabQuietly()).toBe(false);
+            expect(onClose).not.toHaveBeenCalled();
+        });
+
+        it('stays dirty after a failed save', async () => {
+            vi.mocked(putTerrainScene).mockRejectedValue(new Error('offline'));
+
+            await render();
+
+            stroke();
+            clickSave();
+            await screen.findByRole('alert');
+
+            expect(button('Save')).toBeEnabled();
+            expect(closesTabQuietly()).toBe(false);
+        });
+    });
+
+    describe('lost WebGL context', () => {
+        const fire = (type: string) =>
+            act(async () => {
+                canvas().dispatchEvent(new Event(type, { cancelable: true }));
+                await new Promise((done) => setTimeout(done, 20));
+            });
+
+        it('says so instead of a black canvas, takes no strokes and keeps the edits', async () => {
+            const onClose = vi.fn();
+
+            const tool = spyTool();
+
+            await render({ onClose, mount: { extraTools: [tool], initialTool: 'wall', startDirty: true } });
+
+            await fire('webglcontextlost');
+
+            expect(screen.getByText('Restoring the canvas…')).toBeVisible();
+
+            stroke();
+
+            expect(tool.onPointer).not.toHaveBeenCalled();
+            expect(button('Save')).toBeEnabled();
+
+            await fire('webglcontextrestored');
+
+            expect(screen.queryByText('Restoring the canvas…')).toBeNull();
+
+            stroke();
+
+            expect(tool.onPointer).toHaveBeenCalledTimes(2);
+        });
+
+        it('saves the scene while lost and bakes it once the context is back', async () => {
+            const onClose = vi.fn();
+
+            vi.mocked(bakeTerrainImage).mockClear();
+
+            await render({ onClose, mount: { startDirty: true } });
+            await fire('webglcontextlost');
+
+            clickSave();
+
+            const retry = await screen.findByRole('button', { name: /retry/i });
+
+            expect(putTerrainScene).toHaveBeenCalledTimes(1);
+            expect(bakeTerrainImage).not.toHaveBeenCalled();
+            expect(onClose).not.toHaveBeenCalled();
+
+            await fire('webglcontextrestored');
+            fireEvent.click(retry);
+            await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+
+            expect(bakeTerrainImage).toHaveBeenCalledTimes(1);
+            expect(putTerrainScene).toHaveBeenCalledTimes(1);
         });
     });
 });

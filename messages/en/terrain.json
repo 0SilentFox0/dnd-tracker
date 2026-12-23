@@ -15,6 +15,12 @@
     "redo": "Redo",
     "reload": "Reload",
     "retryBake": "Retry baking",
+    "overwrite": {
+      "button": "Save my version",
+      "title": "Save over the other version?",
+      "body": "The changes made elsewhere will be replaced by yours and cannot be restored.",
+      "confirm": "Save my version"
+    },
     "zoom": {
       "in": "Zoom in",
       "out": "Zoom out",
@@ -248,13 +254,17 @@
     "wm-village": "Village building (atlas)",
     "wm-volcano": "Volcano (atlas)"
   },
+  "contextLost": {
+    "title": "Restoring the canvas…",
+    "description": "The browser reset the graphics. Your edits are kept and you can save them now."
+  },
   "noWebgl": {
     "title": "Editor unavailable",
     "description": "Painting needs WebGL2, which this browser or device does not support. Finished maps can still be viewed."
   },
   "errors": {
     "saveFailed": "Could not save the scene",
-    "conflict": "The scene was changed in another tab or by someone else. Reload to see the latest version.",
+    "conflict": "The scene was changed in another tab or by someone else, so yours is not saved. Save your version over it, or reload to see the latest one and lose your changes.",
     "bakeFailed": "The scene is saved, but the image could not be baked"
   },
   "battle": {

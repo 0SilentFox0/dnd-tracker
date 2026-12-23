@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { useEffect } from 'react';
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -20,7 +21,9 @@ const stub = vi.hoisted(() => ({
     dispose: vi.fn(),
 }));
 
-vi.mock('@/lib/utils/canvas/terrain/renderer', () => ({ createTerrainRenderer: () => stub }));
+const create = vi.hoisted(() => vi.fn());
+
+vi.mock('@/lib/utils/canvas/terrain/renderer', () => ({ createTerrainRenderer: create }));
 
 vi.mock('@/lib/utils/common/image-decode', () => ({ loadImage: () => Promise.reject(new Error('no network')) }));
 
@@ -29,6 +32,7 @@ const scene = emptyWorldScene({ w: 100, h: 100 }, 'color', 1);
 describe('useTerrainRender redraw', () => {
     beforeEach(() => {
         vi.clearAllMocks();
+        create.mockReturnValue(stub);
         vi.stubGlobal('requestAnimationFrame', () => 1);
     });
 
@@ -68,5 +72,126 @@ describe('useTerrainRender redraw', () => {
         act(() => result.current.redraw(scene, { x0: 0, y0: 0, x1: 2, y1: 2 }, false));
         act(() => result.current.redraw(scene, undefined, false));
         expect(stub.uploadMasks).toHaveBeenCalledTimes(2);
+    });
+});
+
+describe('useTerrainRender after a lost WebGL context', () => {
+    const fresh = () => ({ ...stub, lost: false, dispose: vi.fn(), draw: vi.fn(), uploadMasks: vi.fn(), setScene: vi.fn(), hasMasks: () => false });
+
+    beforeEach(() => {
+        vi.clearAllMocks();
+        create.mockReset();
+        vi.stubGlobal('requestAnimationFrame', (fn: () => void) => {
+            fn();
+
+            return 0;
+        });
+    });
+
+    const wait = () => new Promise((done) => setTimeout(done, 20));
+
+    const setup = async () => {
+        const masks = createMaskSet(4, 4, 1);
+
+        const ref = { current: document.createElement('canvas') };
+
+        const hook = renderHook(() => {
+            const render = useTerrainRender(ref, masks);
+
+            const { syncScene } = render;
+
+            useEffect(() => syncScene(scene), [syncScene]);
+
+            return render;
+        });
+
+        await act(wait);
+
+        const fire = (type: 'webglcontextlost' | 'webglcontextrestored') =>
+            act(async () => {
+                ref.current.dispatchEvent(new Event(type, { cancelable: true }));
+                await wait();
+            });
+
+        return { ...hook, masks, fire };
+    };
+
+    it('rebuilds the renderer, loads the textures again and uploads the masks from memory', async () => {
+        const [first, second] = [fresh(), fresh()];
+
+        create.mockReturnValueOnce(first).mockReturnValueOnce(second);
+
+        const { result, masks, fire } = await setup();
+
+        expect(result.current.renderer).toBe(first);
+
+        await fire('webglcontextlost');
+
+        expect(result.current.contextLost).toBe(true);
+        expect(result.current.renderer).toBeNull();
+        expect(first.dispose).toHaveBeenCalledTimes(1);
+        expect(create).toHaveBeenCalledTimes(1);
+
+        masks.data[0][0] = 77;
+        act(() => result.current.redraw(scene, { x0: 0, y0: 0, x1: 1, y1: 1 }, false, false, [0]));
+
+        await fire('webglcontextrestored');
+
+        expect(result.current.contextLost).toBe(false);
+        expect(result.current.renderer).toBe(second);
+        expect(second.setScene).toHaveBeenCalledWith(scene, expect.any(Map));
+        expect(second.uploadMasks.mock.calls).toEqual([[masks]]);
+        expect(second.draw).toHaveBeenCalled();
+    });
+
+    it('never falls back to "no WebGL" once the editor was open: the edits are still in memory', async () => {
+        const first = fresh();
+
+        create.mockReturnValueOnce(first).mockReturnValue(null);
+
+        const { result, fire } = await setup();
+
+        first.lost = true;
+        first.setScene.mockImplementation(() => {
+            throw new Error('lost');
+        });
+        act(() => result.current.redraw(scene));
+
+        expect(result.current.noWebgl).toBe(false);
+
+        await fire('webglcontextlost');
+        await fire('webglcontextrestored');
+
+        expect(result.current).toMatchObject({ noWebgl: false, contextLost: true, renderer: null });
+    });
+
+    it('keeps waiting when the rebuilt renderer cannot take the scene', async () => {
+        const broken = fresh();
+
+        broken.setScene.mockImplementation(() => {
+            throw new Error('pass unavailable');
+        });
+        create.mockReturnValueOnce(fresh()).mockReturnValue(broken);
+
+        const { result, fire } = await setup();
+
+        await fire('webglcontextlost');
+        await fire('webglcontextrestored');
+
+        expect(result.current).toMatchObject({ noWebgl: false, contextLost: true, renderer: null });
+    });
+
+    it('draws nothing between the loss and its event', async () => {
+        const first = fresh();
+
+        create.mockReturnValue(first);
+
+        const { result } = await setup();
+
+        first.draw.mockClear();
+        first.lost = true;
+        act(() => result.current.drawView({ x: 0, y: 0, zoom: 2 }));
+
+        expect(first.draw).not.toHaveBeenCalled();
     });
 });

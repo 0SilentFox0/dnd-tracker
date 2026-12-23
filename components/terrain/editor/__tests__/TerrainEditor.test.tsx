@@ -35,6 +35,8 @@ const stubRenderer = vi.hoisted(() => ({
 
 const renderer = vi.hoisted(() => ({ available: false, created: 0 }));
 
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+
 vi.mock('@/lib/utils/canvas/terrain/renderer', () => ({
     createTerrainRenderer: () => {
         renderer.created += 1;

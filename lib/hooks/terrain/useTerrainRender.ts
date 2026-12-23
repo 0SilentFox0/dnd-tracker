@@ -3,6 +3,8 @@
 import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { useWebglContext } from './useWebglContext';
+
 import { useReducedMotion } from '@/lib/hooks/common';
 import { createTerrainAssetCache, loadTerrainAssets } from '@/lib/utils/canvas/terrain/assets';
 import { createTerrainRenderer, type TerrainRenderer } from '@/lib/utils/canvas/terrain/renderer';
@@ -16,7 +18,10 @@ const ANIM_FPS = 24;
 
 const ORIGIN: Viewport = { x: 0, y: 0, zoom: 1 };
 
-/** Renderer lifecycle for the editor: coalesced draws, the world animation loop, asset loading and the WebGL fallback flag. */
+/**
+ * Renderer lifecycle for the editor: coalesced draws, the world animation loop, asset loading, the WebGL fallback flag
+ * and a rebuild after the context is lost (scene and masks live in memory, so edits survive it).
+ */
 export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>, masks: MaskSet) {
     const rendererRef = useRef<TerrainRenderer | null>(null);
 
@@ -36,11 +41,21 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
 
     const [animated, setAnimated] = useState(false);
 
+    const { lost, generation } = useWebglContext(canvasRef);
+
     const [renderer, setRenderer] = useState<TerrainRenderer | null>(null);
+
+    /** The context generation `renderer` was created for. */
+    const [builtFor, setBuiltFor] = useState(0);
+
+    /** The renderer that already holds the scene, its textures and the masks. */
+    const [filled, setFilled] = useState<TerrainRenderer | null>(null);
 
     const [noWebgl, setNoWebgl] = useState(false);
 
     const pendingUpload = useRef<{ rect: DirtyRect | null; masks: Set<number> } | null>(null);
+
+    const usable = useCallback(() => (rendererRef.current?.lost ? null : rendererRef.current), []);
 
     const flushUpload = useCallback(() => {
         const queued = pendingUpload.current;
@@ -48,17 +63,17 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
         if (!queued) return;
 
         pendingUpload.current = null;
-        rendererRef.current?.uploadMasks(masks, queued.rect, [...queued.masks]);
-    }, [masks]);
+        usable()?.uploadMasks(masks, queued.rect, [...queued.masks]);
+    }, [masks, usable]);
 
     const drawNow = useCallback(() => {
         flushUpload();
 
         const view = viewRef.current ?? ORIGIN;
 
-        if (animating.current) rendererRef.current?.draw(view, (performance.now() - animStart.current) / 1000);
-        else rendererRef.current?.draw(view);
-    }, [flushUpload]);
+        if (animating.current) usable()?.draw(view, (performance.now() - animStart.current) / 1000);
+        else usable()?.draw(view);
+    }, [flushUpload, usable]);
 
     // One draw per animation frame however many pointer events or uploads arrive.
     const scheduleDraw = useCallback(() => {
@@ -80,7 +95,7 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
 
     const redraw = useCallback(
         (scene: TerrainScene, dirty?: DirtyRect | null, full = true, settle = false, touched?: readonly number[]) => {
-            const current = rendererRef.current;
+            const current = usable();
 
             if (!current) return;
 
@@ -103,7 +118,8 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
                 if (full) current.setScene(scene, new Map());
             } catch (error) {
                 console.error('[terrain] setScene failed', error);
-                setNoWebgl(true);
+
+                if (!current.lost) setNoWebgl(true);
 
                 return;
             }
@@ -114,11 +130,11 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
 
             scheduleDraw();
         },
-        [masks, scheduleDraw, flushUpload]
+        [masks, scheduleDraw, flushUpload, usable]
     );
 
     const settle = useCallback(() => {
-        const current = rendererRef.current;
+        const current = usable();
 
         if (!current) return;
 
@@ -129,13 +145,13 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
             scheduleDraw();
             setAnimated(current.animated);
         });
-    }, [scheduleDraw, flushUpload]);
+    }, [scheduleDraw, flushUpload, usable]);
 
     // Created in an effect so StrictMode's mount/unmount/mount re-creates it on the same canvas.
     useEffect(() => {
         const canvas = canvasRef.current;
 
-        if (!canvas) return;
+        if (!canvas || lost) return;
 
         const cache = assets.current;
 
@@ -143,16 +159,19 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
 
         rendererRef.current = created;
         setRenderer(created);
-        setNoWebgl(!created);
+        setBuiltFor(generation);
+        // after a lost context the editor may hold unsaved edits: it waits instead of giving way to the fallback
+        setNoWebgl(!created && generation === 0);
 
         return () => {
             cancelAnimationFrame(frameRef.current);
             frameRef.current = 0;
             created?.dispose();
             rendererRef.current = null;
+            pendingUpload.current = null;
             cache.textures.clear();
         };
-    }, [canvasRef]);
+    }, [canvasRef, lost, generation]);
 
     useEffect(() => {
         const live = animated && !reducedMotion && !!renderer;
@@ -164,7 +183,7 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
         animStart.current = performance.now();
 
         const unsubscribe = subscribe(
-            (now) => renderer.draw(viewRef.current ?? ORIGIN, (now - animStart.current) / 1000),
+            (now) => usable()?.draw(viewRef.current ?? ORIGIN, (now - animStart.current) / 1000),
             { fps: ANIM_FPS }
         );
 
@@ -172,7 +191,7 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
             unsubscribe();
             animating.current = false;
         };
-    }, [animated, reducedMotion, renderer]);
+    }, [animated, reducedMotion, renderer, usable]);
 
     useEffect(() => {
         if (!renderer) return;
@@ -194,6 +213,8 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
                     // loadTerrainAssets already ran setScene; masks are uploaded once, later edits arrive through redraw
                     if (!renderer.hasMasks(masks)) renderer.uploadMasks(masks);
 
+                    setFilled(renderer);
+
                     renderer.settleAsync(() => {
                         scheduleDraw();
                         setAnimated(renderer.animated);
@@ -202,16 +223,26 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
                 .catch((error: unknown) => {
                     console.error('[terrain] asset load failed', error);
 
-                    if (!cancelled) setNoWebgl(true);
+                    if (!cancelled && !renderer.lost && builtFor === 0) setNoWebgl(true);
                 });
 
             return () => {
                 cancelled = true;
             };
-    
         },
-        [renderer, masks, scheduleDraw]
+        [renderer, builtFor, masks, scheduleDraw]
     );
 
-    return { renderer, rendererRef, noWebgl, drawView, redraw, scheduleDraw, settle, syncScene };
+    const restoring = lost || builtFor !== generation || (generation > 0 && (!renderer || filled !== renderer));
+
+    return {
+        /** Null while the context is lost or the new renderer is still being filled. */
+        renderer: restoring ? null : renderer,
+        noWebgl,
+        contextLost: restoring && !noWebgl,
+        drawView,
+        redraw,
+        settle,
+        syncScene,
+    };
 }

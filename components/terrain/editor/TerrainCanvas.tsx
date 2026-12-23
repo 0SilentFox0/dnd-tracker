@@ -1,4 +1,5 @@
 import { type PointerEvent, type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 import { BrushCursor } from './BrushCursor';
 import { ZoomControls } from './ZoomControls';
@@ -21,9 +22,13 @@ interface TerrainCanvasProps {
     overlay?: ReactNode;
     /** Brush ring in scene units; null hides it (extra tools). */
     cursor: { size: number; dashed: boolean } | null;
+    /** Covers the blank canvas until its WebGL context is back. */
+    contextLost?: boolean;
 }
 
-export function TerrainCanvas({ canvasRef, size, pointer, viewport, overlay, cursor }: TerrainCanvasProps) {
+export function TerrainCanvas({ canvasRef, size, pointer, viewport, overlay, cursor, contextLost }: TerrainCanvasProps) {
+    const t = useTranslations('terrain.contextLost');
+
     const [hover, setHover] = useState<{ x: number; y: number } | null>(null);
 
     const pendingHover = useRef<{ x: number; y: number } | null>(null);
@@ -115,6 +120,15 @@ export function TerrainCanvas({ canvasRef, size, pointer, viewport, overlay, cur
                 <BrushCursor at={hover} diameter={2 * cursor.size * cssScale} dashed={cursor.dashed} />
             )}
             <ZoomControls viewport={viewport} />
+            {contextLost && (
+                <div
+                    role="status"
+                    className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-hud-inset p-6 text-center"
+                >
+                    <p className="text-hud-ink">{t('title')}</p>
+                    <p className="max-w-md text-sm text-hud-muted">{t('description')}</p>
+                </div>
+            )}
         </div>
     );
 }

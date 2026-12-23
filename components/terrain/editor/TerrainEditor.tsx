@@ -18,7 +18,6 @@ import { CORE_TOOL_GROUPS, CORE_TOOL_ICONS, TerrainToolbar, type ToolbarTool } f
 
 import { Button } from '@/components/ui/button';
 import { FullscreenOverlay } from '@/components/ui/fullscreen-overlay';
-import { useConfirm } from '@/lib/hooks/common';
 import {
     type CoreTerrainTool,
     MAX_TERRAIN_MATERIALS,
@@ -26,6 +25,7 @@ import {
     useEditorKeys,
     useMapEditorUi,
     useTerrainEditor,
+    useTerrainExit,
     useTerrainRender,
     useTerrainSession,
     useTerrainViewport,
@@ -73,8 +73,6 @@ export function TerrainEditor({
 
     const tDynamic = useTranslator('terrain');
 
-    const confirm = useConfirm();
-
     const rootRef = useRef<HTMLDivElement>(null);
 
     const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -98,7 +96,7 @@ export function TerrainEditor({
         return createMaskSet(w, h, Math.max(1, Math.ceil(initialScene.materials.length / 4)));
     });
 
-    const { renderer, noWebgl, drawView, redraw, settle, syncScene } = useTerrainRender(
+    const { renderer, noWebgl, contextLost, drawView, redraw, settle, syncScene } = useTerrainRender(
         canvasRef,
         masks
     );
@@ -150,11 +148,11 @@ export function TerrainEditor({
         },
     });
 
-    const { busy, phase, conflict, saveError } = session;
+    const { busy, unsaved, phase, conflict, saveError } = session;
 
     const pointer = {
         down: (p: TerrainPoint) => {
-            if (busy) return;
+            if (busy || contextLost) return;
 
             drawing.current = p;
             editor.pointer.down(p);
@@ -192,22 +190,12 @@ export function TerrainEditor({
 
     const { tool, setTool, brush, setBrush } = editor;
 
-    const requestClose = async () => {
-        if (busy) return;
-
-        if (editor.dirty) {
-            const ok = await confirm({
-                title: t('editor.discard.title'),
-                description: t('editor.discard.body'),
-                confirmLabel: t('editor.discard.confirm'),
-                destructive: true,
-            });
-
-            if (!ok) return;
-        }
-
-        onClose();
-    };
+    const requestClose = useTerrainExit({
+        dirty: editor.dirty,
+        unsaved: unsaved && !noWebgl,
+        busy,
+        close: onClose,
+    });
 
     useEditorKeys({
         rootRef,
@@ -384,7 +372,7 @@ export function TerrainEditor({
                             >
                                 {ui.layout === 'phone' ? <X aria-hidden /> : t('editor.cancel')}
                             </Button>
-                            <Button onClick={session.save} disabled={busy || !(editor.dirty || mount?.startDirty)}>
+                            <Button onClick={session.save} disabled={busy || !unsaved}>
                                 <Save aria-hidden />
                                 {t('editor.save')}
                             </Button>
@@ -395,7 +383,8 @@ export function TerrainEditor({
                     !busy && (conflict || saveError || phase === 'error') && (
                         <EditorAlert
                             conflict={conflict}
-                            bakeFailed={phase === 'error'}
+                            bakeFailed={phase === 'error' && !saveError}
+                            onOverwrite={session.overwrite}
                             onRetryBake={session.retryBake}
                         />
                     )
@@ -459,6 +448,7 @@ export function TerrainEditor({
                     size={size}
                     pointer={pointer}
                     viewport={viewport}
+                    contextLost={contextLost}
                     cursor={
                         busy
                             ? null

@@ -26,11 +26,17 @@ export interface TerrainSaveMount {
     battleSave?: (input: TerrainSaveContext) => BattleMapSaveInput | undefined | Promise<BattleMapSaveInput | undefined>;
     ensureOwner?: () => Promise<TerrainOwnerRef>;
     onSaved?: (record: TerrainArtRecord) => void;
+    /** The opened scene was never saved, so it counts as unsaved before any edit. */
+    startDirty?: boolean;
 }
 
 interface Args {
     owner: TerrainOwnerRef | null;
-    editor: Pick<ReturnType<typeof useTerrainEditor>, 'api' | 'maskSet' | 'dirtyMasks' | 'revision'>;
+    editor: Pick<
+        ReturnType<typeof useTerrainEditor>,
+        'api' | 'maskSet' | 'dirty' | 'dirtyMasks' | 'revision' | 'markSaved'
+    >;
+    /** Null while there is nothing to bake with: the scene is saved and the bake waits for a retry. */
     renderer: TerrainRenderer | null;
     mount?: TerrainSaveMount;
     on: {
@@ -43,7 +49,7 @@ interface Args {
 
 /** Save followed by bake as one task: `busy` holds from the click to the end, with no gap between the steps. */
 export function useTerrainSession({ owner, editor, renderer, mount, on }: Args) {
-    const { save, conflict } = useTerrainSave(owner, mount?.sceneVersion);
+    const { save, rebase, conflict } = useTerrainSave(owner, mount?.sceneVersion);
 
     const { bake, phase, retry } = useTerrainBake(owner);
 
@@ -56,6 +62,13 @@ export function useTerrainSession({ owner, editor, renderer, mount, on }: Args) 
     const [busy, setBusy] = useState(false);
 
     const [saveError, setSaveError] = useState(false);
+
+    const [everSaved, setEverSaved] = useState(!mount?.startDirty);
+
+    // the context may come and go during the requests, so the bake takes the renderer it finds then
+    const rendererRef = useRef(renderer);
+
+    rendererRef.current = renderer;
 
     const mounted = useRef(true);
 
@@ -114,12 +127,14 @@ export function useTerrainSession({ owner, editor, renderer, mount, on }: Args) 
         const record = await save({ scene, masks, dirtyMasks, battleSave }, resolved);
 
         savedRevision.current = revision;
+        editor.markSaved(revision);
+        setEverSaved(true);
         mount?.onSaved?.(record);
 
         // the renderer is disposed on unmount and would bake a blank image
         if (!mounted.current) return;
 
-        finish(!!renderer && (await bake(record, renderer, masks, resolved)));
+        finish(await bake(record, rendererRef.current, masks, resolved));
     };
 
     const run = (task: () => Promise<void>) =>
@@ -139,12 +154,21 @@ export function useTerrainSession({ owner, editor, renderer, mount, on }: Args) 
 
     return {
         save: () => run(saveAndBake),
+        /** Saves over the version that caused the conflict; the caller asks for a confirmation first. */
+        overwrite: () =>
+            run(async () => {
+                await rebase(editor.api.scene, await resolveOwner());
+                await saveAndBake();
+            }),
         // the bake reads live masks, so edits made after the save must be saved with it
         retryBake: () =>
             run(async () =>
-                editor.revision() === savedRevision.current ? finish(await retry()) : saveAndBake()
+                editor.revision() === savedRevision.current
+                    ? finish(await retry(rendererRef.current))
+                    : saveAndBake()
             ),
         busy,
+        unsaved: editor.dirty || !everSaved,
         phase,
         conflict,
         saveError,

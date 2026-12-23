@@ -1,12 +1,13 @@
 // @vitest-environment happy-dom
 import type { ComponentProps } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { BattleTerrainEditor } from '../BattleTerrainEditor';
 
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
+import { ApiError } from '@/lib/api/client';
 import {
     fetchMaskBlob,
     getTerrainScene,
@@ -38,6 +39,8 @@ const stubRenderer = vi.hoisted(() => ({
     animated: false,
     dispose: vi.fn(),
 }));
+
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 vi.mock('@/lib/utils/canvas/terrain/renderer', () => ({ createTerrainRenderer: () => stubRenderer }));
 
@@ -293,6 +296,61 @@ describe('BattleTerrainEditor session', () => {
 
         await act(async () => baked.resolve({ stale: true } as never));
         await waitFor(() => expect(onClose).toHaveBeenCalledWith(true));
+    });
+
+    it('asks before the tab closes with a generated scene, and with edits on a stored one', async () => {
+        const closesTabQuietly = () => window.dispatchEvent(new Event('beforeunload', { cancelable: true }));
+
+        const { show } = await mount();
+
+        await opened();
+
+        expect(closesTabQuietly()).toBe(true);
+
+        stroke();
+
+        expect(closesTabQuietly()).toBe(false);
+
+        show(null);
+
+        expect(closesTabQuietly()).toBe(true);
+
+        show({
+            generated: {
+                scene: emptyScene('battle', SIZE, 'color', 5, 'grass'),
+                masks: createMaskSet(SIZE.w, SIZE.h, 1),
+            },
+        });
+        await opened();
+
+        expect(closesTabQuietly()).toBe(false);
+    });
+
+    it('overwrites a newer version with a fresh map base and uploads the masks it dropped', async () => {
+        const getSaveBase = vi.fn(async () => undefined);
+
+        vi.mocked(putTerrainScene).mockRejectedValueOnce(new ApiError('conflict', 409, '/x'));
+
+        const { onClose } = await mount({ getSaveBase });
+
+        await opened();
+
+        vi.mocked(getTerrainScene).mockResolvedValue(stored(2, 9) as never);
+        fireEvent.keyDown(window, { key: 's' });
+        stroke();
+        save();
+
+        fireEvent.click(await screen.findByRole('button', { name: 'Save my version' }));
+        fireEvent.click(
+            within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Save my version' })
+        );
+        await waitFor(() => expect(onClose).toHaveBeenCalledWith(true));
+
+        expect(puts().map(([, body]) => [body.expectedSceneVersion, body.scene.masks])).toEqual([
+            [3, ['stored-1']],
+            [9, ['uploaded-1']],
+        ]);
+        expect(getSaveBase).toHaveBeenCalledTimes(2);
     });
 
     it('starts a new session for another map and ignores the unfinished save of the first one', async () => {

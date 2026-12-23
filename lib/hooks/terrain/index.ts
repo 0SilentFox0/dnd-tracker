@@ -20,6 +20,7 @@ export { useMaterialSwatches } from './useMaterialSwatches';
 export { usePaletteGroups } from './usePaletteGroups';
 export { useTerrainAnim } from './useTerrainAnim';
 export { useTerrainEditor } from './useTerrainEditor';
+export { useTerrainExit } from './useTerrainExit';
 export { useTerrainRender } from './useTerrainRender';
 export { type TerrainSaveMount, useTerrainSession } from './useTerrainSession';
 export { type TerrainViewport, useTerrainViewport } from './useTerrainViewport';

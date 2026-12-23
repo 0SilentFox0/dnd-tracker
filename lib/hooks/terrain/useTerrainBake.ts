@@ -18,10 +18,10 @@ export type TerrainBakePhase = 'idle' | 'baking' | 'uploading' | 'error';
 interface BakeArgs {
     ref: TerrainOwnerRef;
     record: TerrainArtRecord;
-    renderer: TerrainRenderer;
     masks: MaskSet;
 }
 
+/** A null `renderer` (its context is lost) fails the bake, so it can be retried once there is one again. */
 export function useTerrainBake(initialRef: TerrainOwnerRef | null) {
     const queryClient = useQueryClient();
 
@@ -29,14 +29,20 @@ export function useTerrainBake(initialRef: TerrainOwnerRef | null) {
 
     const last = useRef<BakeArgs | null>(null);
 
-    const run = async (args: BakeArgs): Promise<boolean> => {
-        const { ref, record, renderer, masks } = args;
+    const run = async (args: BakeArgs, renderer: TerrainRenderer | null): Promise<boolean> => {
+        const { ref, record, masks } = args;
 
         const { scene } = record;
 
         if (!scene) return false;
 
         last.current = args;
+
+        if (!renderer) {
+            setPhase('error');
+
+            return false;
+        }
 
         try {
             setPhase('baking');
@@ -87,16 +93,17 @@ export function useTerrainBake(initialRef: TerrainOwnerRef | null) {
 
     const bake = (
         record: TerrainArtRecord,
-        renderer: TerrainRenderer,
+        renderer: TerrainRenderer | null,
         masks: MaskSet,
         owner?: TerrainOwnerRef
     ) => {
         const ref = owner ?? initialRef;
 
-        return ref ? run({ ref, record, renderer, masks }) : Promise.resolve(false);
+        return ref ? run({ ref, record, masks }, renderer) : Promise.resolve(false);
     };
 
-    const retry = async () => (last.current ? run(last.current) : false);
+    /** Takes the renderer of now: the one that failed may have lost its context. */
+    const retry = async (renderer: TerrainRenderer | null) => (last.current ? run(last.current, renderer) : false);
 
     return { bake, phase, retry };
 }

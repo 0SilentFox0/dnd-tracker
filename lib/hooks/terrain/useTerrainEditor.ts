@@ -445,5 +445,7 @@ export function useTerrainEditor({
         dirtyMasks,
         /** Grows with every scene or mask change; equal values mean nothing changed in between. */
         revision: () => revision.current,
+        /** Clears `dirty` unless something changed after the saved revision. */
+        markSaved: (saved: number) => setDirty(revision.current !== saved),
     };
 }

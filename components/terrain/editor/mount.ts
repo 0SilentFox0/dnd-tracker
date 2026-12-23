@@ -42,5 +42,4 @@ export interface TerrainEditorMount extends TerrainSaveMount {
     coreTools?: CoreTerrainTool[];
     initialTool?: string;
     stampTypes?: readonly string[];
-    startDirty?: boolean;
 }

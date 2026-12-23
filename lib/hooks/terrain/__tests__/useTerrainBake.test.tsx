@@ -89,10 +89,24 @@ describe('useTerrainBake', () => {
 
         expect(result.current.phase).toBe('error');
 
-        await act(() => result.current.retry());
+        await act(() => result.current.retry(renderer));
 
         expect(bakeTerrainImage).toHaveBeenCalledTimes(2);
         expect(postTerrainBake).toHaveBeenCalledTimes(1);
+        expect(result.current.phase).toBe('idle');
+    });
+
+    it('fails without a renderer and bakes the same save once there is one', async () => {
+        const { result } = renderHook(() => useTerrainBake(ref), { wrapper });
+
+        await act(async () => expect(await result.current.bake(record, null, masks)).toBe(false));
+
+        expect(result.current.phase).toBe('error');
+        expect(bakeTerrainImage).not.toHaveBeenCalled();
+
+        await act(async () => expect(await result.current.retry(renderer)).toBe(true));
+
+        expect(bakeTerrainImage).toHaveBeenCalledWith({ renderer, scene: record.scene, masks });
         expect(result.current.phase).toBe('idle');
     });
 
