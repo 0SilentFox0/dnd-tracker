@@ -107,7 +107,8 @@ export interface RunBattleMutationOptions<TBody> {
     maxBodyBytes?: number;
     rateLimitScope?: BattleRateLimitScope | null;
     dryRun?: (body: TBody) => boolean;
-    respond?: 'battle' | 'wrapped' | 'response';
+    /** What a dry run answers: the scene with the response (default) or the response alone */
+    respond?: 'battle' | 'response';
     includeRecentEvents?: number;
     includeKnowledge?: boolean;
     blockedByMode?: boolean;

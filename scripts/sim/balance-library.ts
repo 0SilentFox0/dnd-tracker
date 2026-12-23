@@ -301,7 +301,6 @@ const MORALE = {
     access: 'member' as const,
     requireStatus: 'active' as const,
     schema: z.object({ participantId: z.string(), d10Roll: z.number().min(1).max(10) }),
-    respond: 'wrapped' as const,
     mutate: mutateSystemOperation('morale-check', 'morale disabled'),
 };
 

@@ -34,20 +34,15 @@ export type NamedBattleMutationOptions = {
     operation: string;
 };
 
-function respondWith(
-    mode: 'battle' | 'wrapped' | 'response' | undefined,
-    outcome: BattleOperationOutcome
-): NextResponse {
-    const { delta, preview: battle, response } = outcome;
-
+function respondWith({
+    delta,
+    preview,
+    response,
+}: BattleOperationOutcome): NextResponse {
     if (delta)
         return NextResponse.json({ delta, ...(response && { response }) });
 
-    if (!battle) return NextResponse.json(response ?? {});
-
-    if (mode === 'wrapped') return NextResponse.json({ battle, ...response });
-
-    return NextResponse.json({ ...battle, ...response });
+    return NextResponse.json({ ...preview, ...response });
 }
 
 export function battleErrorResponse(err: unknown): NextResponse {
@@ -139,7 +134,6 @@ export async function runBattleMutation<TBody>(
 
             try {
                 return respondWith(
-                    options.respond,
                     await runGuardedBattleOperationCore(
                         userId,
                         raw,

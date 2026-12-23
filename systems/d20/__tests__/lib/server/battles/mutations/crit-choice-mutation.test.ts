@@ -333,7 +333,6 @@ describe('crit-choice mutation', () => {
                     access: 'dm',
                     allowWhileCritPending: true,
                     schema: critChoiceSchema,
-                    respond: 'wrapped',
                     mutate: critChoice,
                 },
                 d

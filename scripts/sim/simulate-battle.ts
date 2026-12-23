@@ -659,7 +659,6 @@ const MORALE = {
         participantId: z.string(),
         d10Roll: z.number().min(1).max(10),
     }),
-    respond: 'wrapped' as const,
     mutate: mutateSystemOperation('morale-check', 'morale disabled'),
 };
 

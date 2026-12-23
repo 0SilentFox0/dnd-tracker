@@ -737,7 +737,6 @@ const MORALE = {
         participantId: z.string(),
         d10Roll: z.number().min(1).max(10),
     }),
-    respond: 'wrapped',
     mutate: mutateSystemOperation('morale-check', 'morale disabled'),
 };
 
@@ -759,7 +758,6 @@ const REVEAL = {
 const MOVE = {
     access: 'member',
     requireStatus: 'active',
-    respond: 'wrapped',
     schema: moveSchema,
     mutate: moveMutation,
 };

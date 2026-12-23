@@ -417,7 +417,6 @@ describe.skipIf(!FILE)('real file import', () => {
         const MOVE = {
             access: 'member',
             requireStatus: 'active',
-            respond: 'wrapped',
             schema: moveSchema,
             mutate: moveMutation,
         };
@@ -427,7 +426,6 @@ describe.skipIf(!FILE)('real file import', () => {
             requireStatus: 'active',
             blockedByMode: true,
             schema: z.object({ participantId: z.string(), d10Roll: z.number().min(1).max(10) }),
-            respond: 'wrapped',
             mutate: mutateSystemOperation('morale-check', 'morale disabled'),
         };
 
