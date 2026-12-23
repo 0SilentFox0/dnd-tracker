@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { battleKeys, battleQueryKey } from './keys';
 import { makeBattleHook } from './makeBattleHook';
+import { writeBattlePatch } from './write-battle-delta';
 
 import { battleOps } from '@/lib/api/battle-ops';
 import type { CreateBattleData } from '@/lib/api/battles';
@@ -84,13 +85,16 @@ export function useUpdateBattle(campaignId: string, battleId: string) {
         mutationFn: (data: Partial<BattleScene>) =>
             updateBattle(campaignId, battleId, data),
         onSuccess: (data) => {
-            queryClient.setQueryData(
-                key,
-                acceptFullBattle(
-                    queryClient.getQueryData<BattleScene>(key),
-                    data
-                )
-            );
+            if ('changed' in data) void writeBattlePatch(queryClient, key, data);
+            else
+                queryClient.setQueryData(
+                    key,
+                    acceptFullBattle(
+                        queryClient.getQueryData<BattleScene>(key),
+                        data
+                    )
+                );
+
             void queryClient.invalidateQueries({
                 queryKey: battleKeys.list(campaignId),
             });

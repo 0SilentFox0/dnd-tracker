@@ -32,6 +32,10 @@ import {
     mapForWrite,
     relinkData,
 } from '@/lib/server/battles/record-map';
+import {
+    type BattleRecordPatch,
+    recordChanges,
+} from '@/lib/server/battles/record-patch';
 import { ContentError, parseInput } from '@/lib/server/content/errors';
 import { afterContentCommit } from '@/lib/server/content/write-context';
 import { clearShowBattle } from '@/lib/server/show/show-store';
@@ -247,7 +251,7 @@ async function patchBattleRecord(
     { campaignId, preparedMap }: Scope,
     row: RecordRow,
     input: unknown
-) {
+): Promise<BattleRecordPatch & { mapChanged: boolean }> {
     const {
         map: rawMap,
         mapId: relinkId,
@@ -292,6 +296,8 @@ async function patchBattleRecord(
     const source = zonesOnly ? row.map : map;
 
     const header = source ? headerWithZones(source, startZones) : source;
+
+    const { changed, mapChanged } = recordChanges(row, rest, header);
 
     const save = (
         db: Pick<Prisma.TransactionClient, 'battleScene' | 'battleMapState'>,
@@ -341,7 +347,14 @@ async function patchBattleRecord(
                 });
         });
 
-    return { id: row.id, version: row.version + 1 };
+    return {
+        id: row.id,
+        version: row.version + 1,
+        changed,
+        mapChanged:
+            mapChanged ||
+            (relinkId !== undefined && Boolean(relinkId ?? row.mapId)),
+    };
 }
 
 export async function writeBattleAudioCommand(

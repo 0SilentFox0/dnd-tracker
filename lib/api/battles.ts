@@ -10,6 +10,7 @@ import {
     BATTLE_LOG_PAGE_SIZE,
     BATTLE_VERSION_ONLY_PARAM,
 } from '@/lib/constants/battle';
+import type { BattleRecordPatch } from '@/lib/server/battles/record-patch';
 import type {
     BattleEventsPage,
     BattleScene,
@@ -121,8 +122,8 @@ export async function updateBattle(
     campaignId: string,
     battleId: string,
     data: Partial<BattleScene>
-): Promise<BattleScene> {
-    return campaignPatch<BattleScene>(campaignId, `/battles/${battleId}`, data);
+): Promise<BattleScene | BattleRecordPatch> {
+    return campaignPatch(campaignId, `/battles/${battleId}`, data);
 }
 
 export async function deleteBattle(

@@ -4,6 +4,7 @@ import {
     admitBattleRecord,
     runGuardedBattleRecordOperation,
 } from './record-operation';
+import type { BattleRecordPatch } from './record-patch';
 import {
     prepareHttpBattleRecord,
     type RecordOperation,
@@ -33,10 +34,7 @@ export async function battleRecordHttp(
     battleId?: string
 ): Promise<NextResponse> {
     try {
-        const access =
-            operation === 'audio'
-                ? await requireDM(campaignId)
-                : await requireDM(campaignId);
+        const access = await requireDM(campaignId);
 
         if (access instanceof NextResponse) return access;
 
@@ -73,12 +71,17 @@ export async function battleRecordHttp(
             undefined
         );
 
-        return operation === 'patch'
+        if (!('mapChanged' in data)) return NextResponse.json(data);
+
+        const { mapChanged, ...patch } = data;
+
+        // the server composes a new map with the edges and cells of its library version
+        return mapChanged
             ? readBattleScene({
                   id: campaignId,
                   battleId: requireBattleId(battleId),
               })
-            : NextResponse.json(data);
+            : NextResponse.json(patch satisfies BattleRecordPatch);
     } catch (error) {
         if (error instanceof BattleOperationError && error.rate)
             return rateLimitResponse(error.rate);
