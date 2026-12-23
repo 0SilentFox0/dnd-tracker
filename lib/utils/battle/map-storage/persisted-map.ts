@@ -36,15 +36,17 @@ function withEdges(map: BattleMapConfig, base: MapBase): BattleMapConfig {
     return out;
 }
 
-/** The map as the client holds it: header plus own stored edges, before the state layer is applied. */
+/** The map as the client holds it: header, own stored edges and base doors, before the state layer is applied. */
 export function clientMapOf(meta: MapMeta): BattleMapConfig | null {
     const { map, mapRef, mapBase } = meta;
 
     if (!map) return map;
 
-    if (mapRef) return withoutEdges(map);
+    const base = withBaseDoors(map);
 
-    return mapBase ? withEdges(map, mapBase) : map;
+    if (mapRef) return withoutEdges(base);
+
+    return mapBase ? withEdges(base, mapBase) : base;
 }
 
 /**

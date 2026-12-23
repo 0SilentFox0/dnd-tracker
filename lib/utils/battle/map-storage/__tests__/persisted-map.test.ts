@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { composeEffectiveMap } from '../effective-map';
+import {
+    applyMapStateDelta,
+    composeEffectiveMap,
+    diffMapState,
+} from '../effective-map';
 import { clientMapOf, persistedMap } from '../persisted-map';
 
 import type { BattleMapConfig, BattleMapState } from '@/types/battle-grid';
@@ -108,4 +112,30 @@ describe('persistedMap: двері', () => {
 
         expect(persistedMap(m, m.map, doorState).doors).toBe(withDoors.doors);
     });
+
+    it.each([
+        ['an own map', null],
+        ['a linked map', { mapId: 'm', version: 1 }],
+    ])(
+        'the client of %s gets the base doors and shows them shut once the opening is rolled back',
+        (_n, mapRef) => {
+            const sent = clientMapOf({
+                map: composeEffectiveMap(withDoors, doorState),
+                mapRef,
+                mapBase: { walls: stored.walls, bars: stored.bars },
+            })!;
+
+            const rolledBack = applyMapStateDelta(
+                doorState,
+                diffMapState(doorState, { removedEdges: [], doors: {} })!
+            );
+
+            expect(composeEffectiveMap(sent, doorState).doors).toEqual(
+                doorState.doors
+            );
+            expect(composeEffectiveMap(sent, rolledBack).doors).toEqual(
+                withDoors.doors
+            );
+        }
+    );
 });
