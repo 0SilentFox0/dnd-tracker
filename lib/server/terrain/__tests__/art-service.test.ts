@@ -31,6 +31,13 @@ const h = vi.hoisted(() => {
                 return state.art;
             }),
         },
+        battleMap: {
+            findUnique: vi.fn(async () => ({ campaignId: 'c1' })),
+            findUniqueOrThrow: vi.fn(async () => ({ name: 'Cave', mapVersion: 1, header: { cols: 2, rows: 2 } })),
+        },
+        battleMapVersion: {
+            findUnique: vi.fn(async () => ({ payload: { header: {}, chunks: {} } })),
+        },
         worldMap: {
             findUniqueOrThrow: vi.fn(async () => ({
                 imageUrl: state.world.imageUrl,
@@ -46,8 +53,10 @@ const h = vi.hoisted(() => {
         tx,
         removeWorldMapFiles: vi.fn(),
         removeTerrainMaskFiles: vi.fn(),
-        worldImageInUse: vi.fn(async () => false),
+        worldImageInUse: vi.fn(async (..._args: string[]) => false),
         publishWorldChanged: vi.fn(),
+        saveMapTx: vi.fn(async () => ({ released: { urls: [] as string[] } })),
+        removeUnreferencedBackgrounds: vi.fn(),
         exists: vi.fn(async (path: string) => ({ data: !state.missing.has(path) })),
         prisma: {
             $queryRaw: vi.fn(async () => [
@@ -82,10 +91,10 @@ vi.mock('@/lib/server/world/world-events', () => ({
 vi.mock('@/lib/server/battle-maps/library-service', () => ({
     getMap: vi.fn(),
     lockMapRow: vi.fn(),
-    saveMapTx: vi.fn(),
+    saveMapTx: h.saveMapTx,
 }));
 vi.mock('@/lib/server/battle-maps/background-cleanup', () => ({
-    removeUnreferencedBackgrounds: vi.fn(),
+    removeUnreferencedBackgrounds: h.removeUnreferencedBackgrounds,
 }));
 vi.mock('@/lib/server/battle-maps/background-upload', () => ({
     ownedBattleMapBackgroundPath: vi.fn(),
@@ -122,6 +131,7 @@ beforeEach(() => {
     h.state.art = null;
     h.state.otherArt = null;
     h.state.missing.clear();
+    h.worldImageInUse.mockResolvedValue(false);
     h.state.world = { imageUrl: 'https://cdn/old.webp', width: 1024, height: 768 };
 });
 
@@ -215,6 +225,50 @@ describe('terrain art service', () => {
         expect(h.removeWorldMapFiles).toHaveBeenCalledWith('c1', [
             'https://cdn/new.webp',
         ]);
+    });
+
+    describe('a bake whose picture was replaced since', () => {
+        const older = 'https://cdn/older.webp';
+
+        const bakeOver = async (target: typeof owner | { battleMapId: string }) => {
+            await saveTerrain(owner, { scene: scene(), expectedSceneVersion: 0 });
+            h.state.art = { ...h.state.art, bakedUrl: older };
+            h.removeWorldMapFiles.mockClear();
+
+            await bakeTerrain(target, bakeInput(1));
+        };
+
+        it('is released on a world map', async () => {
+            await bakeOver(owner);
+
+            expect(h.removeWorldMapFiles).toHaveBeenCalledWith('c1', ['https://cdn/old.webp', older]);
+        });
+
+        it('stays while another world map or layer shows it', async () => {
+            h.worldImageInUse.mockImplementation(async (...args: string[]) => args[1] === older);
+
+            await bakeOver(owner);
+
+            expect(h.removeWorldMapFiles).toHaveBeenCalledWith('c1', ['https://cdn/old.webp']);
+        });
+
+        it('goes through the reference check on a battle map', async () => {
+            h.saveMapTx.mockResolvedValueOnce({ released: { urls: ['https://cdn/old.webp'] } });
+
+            await bakeOver({ battleMapId: 'b1' });
+
+            expect(h.removeUnreferencedBackgrounds).toHaveBeenCalledWith('c1', ['https://cdn/old.webp', older]);
+        });
+
+        it('stays when the new bake is the same file', async () => {
+            h.state.world.imageUrl = older;
+            await saveTerrain(owner, { scene: scene(), expectedSceneVersion: 0 });
+            h.state.art = { ...h.state.art, bakedUrl: older };
+
+            await bakeTerrain(owner, { ...bakeInput(1), bakedUrl: older });
+
+            expect(h.removeWorldMapFiles).not.toHaveBeenCalled();
+        });
     });
 
     it('re-bake keeps an unchanged anim mask', async () => {

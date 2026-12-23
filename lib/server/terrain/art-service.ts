@@ -196,11 +196,11 @@ export async function bakeTerrain(
             record: toRecord(updated),
             campaignId,
             released: [
-                ...releasedImages,
-                ...(row.animUrl && row.animUrl !== input.animUrl
-                    ? [row.animUrl]
-                    : []),
-            ].filter((u) => u !== input.bakedUrl),
+                ...new Set([...releasedImages, row.bakedUrl, row.animUrl]),
+            ].filter(
+                (u): u is string =>
+                    !!u && u !== input.bakedUrl && u !== input.animUrl
+            ),
         };
     });
 
