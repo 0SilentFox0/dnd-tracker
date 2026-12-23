@@ -14,7 +14,6 @@ import { QuizChoiceBoard } from '@/components/characters/quiz/board/QuizChoiceBo
 import { QuizCombatBoard } from '@/components/characters/quiz/board/QuizCombatBoard';
 import { CharacterQuizBody } from '@/components/characters/quiz/CharacterQuizBody';
 import { QuizExtras } from '@/components/characters/quiz/extras/QuizExtras';
-import { missingText } from '@/components/characters/quiz/missing-text';
 import { QuizBackgroundQuestion } from '@/components/characters/quiz/QuizBackgroundQuestion';
 import { QuizHeroPreview } from '@/components/characters/quiz/QuizHeroPreview';
 import {
@@ -220,7 +219,9 @@ export function PlayerQuizForm({
                         footer: (
                             <QuizFooter
                                 nav={quiz}
-                                missing={missingText(quiz, t)}
+                                missingLabel={(id) =>
+                                    t(`missing.${id}` as Parameters<typeof t>[0])
+                                }
                                 revealed={revealed}
                                 status={footer}
                                 action={{

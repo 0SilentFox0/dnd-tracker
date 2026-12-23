@@ -11,6 +11,7 @@ export interface QuizNav {
     isFirst: boolean;
     isLast: boolean;
     canCreate: boolean;
+    missing: readonly { questionId: string }[];
     back(): void;
     next(): void;
 }
@@ -24,8 +25,7 @@ export interface QuizFooterAction {
 
 interface QuizFooterProps {
     nav: QuizNav;
-    /** the unanswered questions as one line, empty when nothing is missing */
-    missing: string;
+    missingLabel: (questionId: string) => string;
     revealed: boolean;
     status?: { error?: string | null; notice?: string | null };
     action: QuizFooterAction;
@@ -35,7 +35,7 @@ interface QuizFooterProps {
 
 export function QuizFooter({
     nav,
-    missing,
+    missingLabel,
     revealed,
     status: { error, notice } = {},
     action,
@@ -47,6 +47,10 @@ export function QuizFooter({
     const tc = useTranslations('common');
 
     const blocked = !nav.canCreate;
+
+    const missing = [...new Set(nav.missing.map((m) => m.questionId))]
+        .map(missingLabel)
+        .join(' · ');
 
     return (
         <div className="quiz-footer">

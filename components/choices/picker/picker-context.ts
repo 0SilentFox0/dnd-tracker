@@ -8,8 +8,8 @@ import {
 } from '@/lib/utils/characters/choices/ability';
 import {
     countFeats,
+    grantedSkills,
     skillFlags,
-    skillPicksOf,
     visitPicks,
 } from '@/lib/utils/characters/choices/walk';
 import type { WizardStep } from '@/lib/utils/characters/choices/wizard';
@@ -50,12 +50,8 @@ export function pickerBase(
         featsById: refs.featsById,
         spells: refs.spells,
         proficient: new Set([
-            ...(data.backgroundId
-                ? (refs.backgroundsById?.[data.backgroundId]
-                      ?.skillProficiencies ?? [])
-                : []),
+            ...grantedSkills(data, refs, visits),
             ...skillFlags(hero.skills),
-            ...skillPicksOf(visits, 'skill'),
         ]),
         scores: hero.scores,
         scoreAfter: Object.fromEntries(

@@ -9,7 +9,6 @@ import { QuizExtras } from './extras/QuizExtras';
 import { QuizRoleFields } from './extras/QuizRoleFields';
 import { QuizSubraceField } from './extras/QuizSubraceField';
 import { CharacterQuizBody } from './CharacterQuizBody';
-import { missingText } from './missing-text';
 import { QuizBackgroundCreate } from './QuizBackgroundCreate';
 import { QuizBackgroundQuestion } from './QuizBackgroundQuestion';
 import { QuizHeroPreview } from './QuizHeroPreview';
@@ -48,6 +47,7 @@ import { useClassMode } from '@/lib/hooks/classes';
 import { useRaces } from '@/lib/hooks/races';
 import { useCampaignSystem } from '@/lib/hooks/systems';
 import type { Locale } from '@/lib/i18n/config';
+import { memberLabel } from '@/lib/utils/campaigns/member-label';
 import { createRng, generateName } from '@/lib/utils/characters/generate';
 import { issueStep } from '@/lib/utils/characters/quiz/board';
 import { buildDefaultQuiz } from '@/lib/utils/characters/quiz/default-quiz';
@@ -296,9 +296,7 @@ export function CharacterQuizForm({
                 placeholder={t('q.controller.placeholder')}
                 options={members.map((m) => ({
                     value: m.id,
-                    label: m.email
-                        ? `${m.displayName} (${m.email})`
-                        : m.displayName,
+                    label: memberLabel(m),
                 }))}
                 triggerClassName="w-full"
             />
@@ -438,7 +436,9 @@ export function CharacterQuizForm({
                         footer: (
                             <QuizFooter
                                 nav={quiz}
-                                missing={missingText(quiz, t)}
+                                missingLabel={(id) =>
+                                    t(`missing.${id}` as Parameters<typeof t>[0])
+                                }
                                 revealed={revealed}
                                 status={{ error }}
                                 action={{

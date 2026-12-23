@@ -270,6 +270,31 @@ describe('WfrpDraftForm', () => {
         expect(body).not.toHaveProperty('owner');
     });
 
+    it('says nothing about experience when the choices bring none', () => {
+        const free = (part: string) =>
+            fireEvent.click(
+                screen.getByRole('radio', {
+                    name: new RegExp(`wfrpCreation\\.${part}\\.modes\\.free`),
+                })
+            );
+
+        mount();
+        typeName();
+        step('career');
+        free('career');
+        fireEvent.click(screen.getByRole('radio', { name: /Scribe/ }));
+        step('stats');
+        free('stats');
+        step('talents');
+        click('wfrpCreation.talents.roll');
+        step('story');
+
+        expect(create()).not.toHaveAttribute('aria-disabled');
+        expect(
+            screen.queryByText(/wfrpCreation\.identity\.experience/)
+        ).toBeNull();
+    });
+
     it('Create right from the story keeps the answer that is still open', async () => {
         mount();
         fill();

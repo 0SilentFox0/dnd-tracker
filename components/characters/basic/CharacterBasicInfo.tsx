@@ -19,6 +19,7 @@ import {
     useArchetypeOptions,
     useClassEntriesField,
 } from '@/lib/hooks/characters';
+import { memberLabel } from '@/lib/utils/campaigns/member-label';
 import type { CharacterFormBindings } from '@/lib/utils/characters/form/bindings';
 import { CampaignMember } from '@/types/campaigns';
 import type { GameClassData } from '@/types/classes';
@@ -154,9 +155,7 @@ export function CharacterBasicInfo({
                                         options={campaignMembers.map(
                                             (member) => ({
                                                 value: member.id,
-                                                label: member.email
-                                                    ? `${member.displayName} (${member.email})`
-                                                    : member.displayName,
+                                                label: memberLabel(member),
                                             })
                                         )}
                                         required

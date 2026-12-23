@@ -6,6 +6,11 @@ import { QuizFooter, type QuizNav } from '../QuizFooter';
 
 afterEach(cleanup);
 
+const TEXTS: Record<string, string> = {
+    name: 'Enter a name',
+    career: 'Pick a career',
+};
+
 const mount = (
     over: Partial<QuizNav> = {},
     props: Partial<Parameters<typeof QuizFooter>[0]> = {}
@@ -14,6 +19,7 @@ const mount = (
         isFirst: false,
         isLast: false,
         canCreate: false,
+        missing: [{ questionId: 'name' }],
         back: vi.fn(),
         next: vi.fn(),
         ...over,
@@ -22,7 +28,7 @@ const mount = (
     render(
         <QuizFooter
             nav={nav}
-            missing="Enter a name"
+            missingLabel={(id) => TEXTS[id]}
             revealed={false}
             action={{ label: 'Create', pendingLabel: 'Saving', pending: false }}
             cancelHref="/list"
@@ -43,6 +49,19 @@ describe('QuizFooter', () => {
         expect(button('Create')).toBeEnabled();
         expect(screen.getByText('Enter a name')).toBeInTheDocument();
         expect(screen.queryByRole('alert')).toBeNull();
+    });
+
+    it('one question with several gaps is named once', () => {
+        mount({
+            isLast: true,
+            missing: ['name', 'career', 'career'].map((questionId) => ({
+                questionId,
+            })),
+        });
+
+        expect(
+            screen.getByText('Enter a name · Pick a career')
+        ).toBeInTheDocument();
     });
 
     it('the first step leaves through the cancel link instead of a Back button', () => {
@@ -74,7 +93,7 @@ describe('QuizFooter', () => {
     });
 
     it('a complete hero has nothing left to name and an unblocked action', () => {
-        mount({ isLast: true, canCreate: true }, { missing: '' });
+        mount({ isLast: true, canCreate: true, missing: [] });
 
         expect(button('Create')).not.toHaveAttribute('aria-disabled');
         expect(button('Create')).not.toHaveAttribute('title');

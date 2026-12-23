@@ -60,10 +60,9 @@ export function usePlayerDraftSubmit({
 
             const body: DraftInput = {
                 ...values,
+                ...(state &&
+                    values.choices && { choices: stateDraftChoices(state) }),
                 ...(state && {
-                    ...(values.choices && {
-                        choices: stateDraftChoices(state),
-                    }),
                     classSkills: classSkillChoice(
                         state,
                         refs,

@@ -2,7 +2,7 @@ import { readSkillLevels, type SkillLevel } from '@/lib/constants/skill-levels';
 import { type DndSkill, isDndSkill } from '@/lib/constants/skills';
 import { choiceIssue } from '@/lib/utils/characters/choices/validate';
 import {
-    skillPicksOf,
+    grantedSkills,
     visitPicks,
     type WalkRefs,
 } from '@/lib/utils/characters/choices/walk';
@@ -66,16 +66,9 @@ export function classSkillChoice(
     const { count, from } = refs.classesById[state.classes[0]?.classId]
         ?.skillChoices ?? { count: 0, from: [] };
 
-    const background = state.backgroundId
-        ? refs.backgroundsById?.[state.backgroundId]
-        : undefined;
-
     const visits = visitPicks(state, refs, { level: 1, classMode: true });
 
-    const given = new Set([
-        ...(background?.skillProficiencies ?? []),
-        ...skillPicksOf(visits, 'skill'),
-    ]);
+    const given = new Set(grantedSkills(state, refs, visits));
 
     const options = from.filter(isDndSkill).filter((s) => !given.has(s));
 
@@ -135,18 +128,11 @@ export function withClassSkills(
     cls: SkillGrant | undefined,
     picked: readonly DndSkill[]
 ): Partial<Record<DndSkill, SkillLevel>> {
-    const old = storedClassSkills(stored, cls);
+    const levels = readSkillLevels(stored);
 
-    const kept: Partial<Record<DndSkill, SkillLevel>> = Object.fromEntries(
-        Object.entries(readSkillLevels(stored)).filter(
-            ([s]) => !old.includes(s as DndSkill)
-        )
-    );
+    for (const s of storedClassSkills(stored, cls)) delete levels[s];
 
-    return {
-        ...kept,
-        ...Object.fromEntries(
-            picked.map((s) => [s, kept[s] === 2 ? 2 : 1] as const)
-        ),
-    };
+    for (const s of picked) levels[s] = levels[s] === 2 ? 2 : 1;
+
+    return levels;
 }

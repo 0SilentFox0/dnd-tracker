@@ -121,6 +121,7 @@ export function WfrpDraftForm({
         <HudPage width="wide" className="md:py-3">
             <form
                 noValidate
+                className="wfrp-quiz"
                 onSubmit={(e) => {
                     e.preventDefault();
                     submit.onCreate();
@@ -212,19 +213,17 @@ function Footer({
         (textOf(submit.issueCodes) ||
             errorMessage(submit.error, t('wizard.failed')));
 
-    const gaps = [...new Set(quiz.missing.map((m) => m.questionId))];
-
     return (
         <QuizFooter
             nav={quiz}
-            missing={gaps.map((id) => te(`missing.${id}`)).join(' · ')}
+            missingLabel={(id) => te(`missing.${id}`)}
             revealed={revealed}
             status={{
                 error:
                     refused ||
                     textOf(form.stepErrors(quiz.step.id as WfrpQuizStepId)),
                 notice:
-                    quiz.isLast && preview?.ok
+                    quiz.isLast && preview?.ok && preview.experience > 0
                         ? t('identity.experience', { xp: preview.experience })
                         : null,
             }}
