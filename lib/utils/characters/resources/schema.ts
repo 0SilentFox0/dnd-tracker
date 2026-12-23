@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { MAX_EXHAUSTION } from '@/lib/constants/exhaustion';
+import { CONDITION_LIMITS } from '@/lib/constants/battle';
 import type { CharacterResources } from '@/types/characters';
 
 const count = z.number().int().min(0).max(999);
@@ -21,7 +21,7 @@ const shape = {
             })
         )
         .optional(),
-    exhaustion: z.number().int().min(0).max(MAX_EXHAUSTION).optional(),
+    exhaustion: z.number().int().min(0).max(CONDITION_LIMITS.levels).optional(),
     shortRestOpen: z.boolean().optional(),
     /** Once-per-session powers spent, keyed by ability key (long, unlike the pending queue's keys) */
     sessionUsed: z

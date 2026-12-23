@@ -6,7 +6,7 @@ import {
 } from './registry';
 
 import { CombatStatus, EffectMarker } from '@/lib/constants/battle';
-import { MAX_EXHAUSTION } from '@/lib/constants/exhaustion';
+import { MAX_EXHAUSTION } from '@/systems/d20/constants/exhaustion';
 import { isCustomConditionKey } from '@/lib/utils/abilities/schema/kinds';
 import { releaseGrapples } from '@/lib/utils/battle/conditions/grapple-links';
 import {

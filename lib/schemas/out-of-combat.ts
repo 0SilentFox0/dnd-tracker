@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
+import { CONDITION_LIMITS } from '@/lib/constants/battle';
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
-import { MAX_EXHAUSTION } from '@/lib/constants/exhaustion';
 import { DND_SKILLS } from '@/lib/constants/skills';
 
 const characterIds = z.array(z.string().min(1).max(100)).min(1).max(50);
@@ -90,7 +90,7 @@ export const resourcesEditSchema = z
     .object({
         hp: z.number().int().min(0).max(9999).optional(),
         tempHp: z.number().int().min(0).max(999).optional(),
-        exhaustion: z.number().int().min(0).max(MAX_EXHAUSTION).optional(),
+        exhaustion: z.number().int().min(0).max(CONDITION_LIMITS.levels).optional(),
         dead: z.boolean().optional(),
         pools: z
             .record(z.string().max(40), z.number().int().min(0).max(99))

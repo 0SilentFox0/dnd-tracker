@@ -5,6 +5,8 @@ import type { BattleMapConfig } from '@/types/battle-grid';
 export const CONDITION_LIMITS = {
     rounds: MAX_DURATION_ROUNDS,
     dc: 40,
+    /** Bound of a levelled condition in stored data; a system may stop earlier (`form.maxLevels`) */
+    levels: 6,
 } as const;
 
 export const TURN_TIMER_RANGE = [10, 600] as const;

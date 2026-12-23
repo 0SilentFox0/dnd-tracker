@@ -15,5 +15,3 @@ export const WEAPON_MASTERY_RE = new RegExp(
     `\\bMastery:\\s*(${WEAPON_MASTERIES.join('|')})\\b`,
     'i'
 );
-
-export const WEAPON_MASTERY_PARAM_RE = /^[a-z0-9][a-z0-9-]{0,40}$/;

@@ -1,6 +1,6 @@
 import { exhaustionEffects } from './exhaustion';
 
-import { MAX_EXHAUSTION } from '@/lib/constants/exhaustion';
+import { CONDITION_LIMITS } from '@/lib/constants/battle';
 import { DEFAULT_RULES_EDITION } from '@/lib/constants/rules';
 import {
     findParticipant,
@@ -63,7 +63,7 @@ export function exhaustionLevel(p: BattleParticipant): number {
         0
     );
 
-    return Math.min(MAX_EXHAUSTION, sum);
+    return Math.min(CONDITION_LIMITS.levels, sum);
 }
 
 function restoreMaxHp(

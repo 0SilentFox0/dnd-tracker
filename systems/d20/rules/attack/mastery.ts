@@ -1,7 +1,7 @@
 import { d20AttackAbility } from './ability';
 
 import { AttackType } from '@/lib/constants/battle';
-import type { WeaponMastery } from '@/lib/constants/weapon-mastery';
+import type { WeaponMastery } from '@/systems/d20/constants/weapon-mastery';
 import { applyRawDamage } from '@/lib/utils/abilities/engine/effects/hp';
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
 import { sizeOf } from '@/lib/utils/battle/grid/occupancy';

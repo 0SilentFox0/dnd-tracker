@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { MAX_EXHAUSTION } from '@/lib/constants/exhaustion';
+import { MAX_EXHAUSTION } from '@/systems/d20/constants/exhaustion';
 import { ResourceFields } from '@/systems/d20/ui/rest/ResourceFields';
 import { RestBadges } from '@/systems/d20/ui/rest/RestBadges';
 import type { CharacterSheet } from '@/types/characters';

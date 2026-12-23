@@ -1,6 +1,5 @@
 import { z } from 'zod';
 
-import { WEAPON_MASTERY_PARAM_RE } from '@/lib/constants/weapon-mastery';
 
 export const STRIKE_RIDER_EFFECTS = ['poison', 'trip', 'withdraw'] as const;
 
@@ -29,7 +28,7 @@ export const AbilityParamsSchema = z
         sneakAttack: z.literal(true).optional(),
         auraRadius: z.number().int().min(1).max(6).optional(),
         weaponMastery: z
-            .array(z.string().regex(WEAPON_MASTERY_PARAM_RE))
+            .array(z.string().regex(/^[a-z0-9][a-z0-9-]{0,40}$/))
             .min(1)
             .max(40)
             .optional(),
