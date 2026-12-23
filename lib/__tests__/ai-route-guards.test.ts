@@ -114,12 +114,18 @@ const SLIDE = {
     useCampaignStyle: false,
 };
 
-const generateSlide = () =>
-    SHOW_ACTIONS.find((action) => action.id === 'show.generate')!.external!(
+async function generateSlide() {
+    const action = SHOW_ACTIONS.find(({ id }) => id === 'show.generate');
+
+    if (!action || !('external' in action) || !action.external)
+        throw new Error('show.generate has no external step');
+
+    return action.external(
         { actor: { campaignId: 'c1', userId: 'dm' } } as never,
         { explicitRequest: true, body: SLIDE },
         new AbortController().signal
     );
+}
 
 /** Handlers that call a model. The same table for people: docs/architecture/billing.md. */
 const GUARDED: Record<string, Guard> = {
