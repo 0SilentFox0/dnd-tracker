@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { AttackType } from '@/lib/constants/battle';
-import { getHeroDamageDiceForLevel } from '@/lib/constants/hero-scaling';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { attackDamageParts } from '@/lib/utils/battle/damage/attack-parts';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { getHeroDamageDiceForLevel } from '@/systems/heroscaling/constants/level-dice';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 const base = createMockParticipant();

@@ -1,8 +1,8 @@
 import { ParticipantSourceType } from '@/lib/constants/battle';
-import { getHeroDamageDiceForLevel } from '@/lib/constants/hero-scaling';
 import { attackKindOf } from '@/lib/utils/battle/kit';
 import type { DamagePart } from '@/lib/utils/rules/systems/types';
 import { isFiveE } from '@/systems/d20/rules/public';
+import { getHeroDamageDiceForLevel } from '@/systems/heroscaling/constants/level-dice';
 
 /** Level dice and flat +level of a character without the 5e damage model */
 export const heroLevelDamage: DamagePart = (p, attack) => {

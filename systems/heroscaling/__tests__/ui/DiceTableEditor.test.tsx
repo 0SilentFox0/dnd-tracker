@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AttackType } from '@/lib/constants/battle';
-import { getHeroDamageDiceForLevel } from '@/lib/constants/hero-scaling';
+import { getHeroDamageDiceForLevel } from '@/systems/heroscaling/constants/level-dice';
 import { DiceTableEditor } from '@/systems/heroscaling/ui/DiceTableEditor';
 
 const levelInput = (level: number) =>

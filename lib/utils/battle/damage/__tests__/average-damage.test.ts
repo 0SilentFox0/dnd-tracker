@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import { AttackType } from '@/lib/constants/battle';
-import { getHeroDamageDiceForLevel } from '@/lib/constants/hero-scaling';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { averageAttackDamage } from '@/lib/utils/battle/damage/average';
 import { weaponPreview } from '@/lib/utils/battle/view';
@@ -31,7 +30,7 @@ describe('averageAttackDamage', () => {
         const expected = Math.floor(
             4.5 +
                 10 +
-                diceAverage(getHeroDamageDiceForLevel(10, AttackType.MELEE)) +
+                diceAverage('3d8+1d4') +
                 2
         );
 

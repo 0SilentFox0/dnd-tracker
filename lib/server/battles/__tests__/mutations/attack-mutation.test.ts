@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import '@/lib/server/systems/registry';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
-import { getHeroDamageDiceForLevel } from '@/lib/constants/hero-scaling';
 import { attackBodySchema } from '@/lib/schemas/battles';
 import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
@@ -13,7 +12,6 @@ import { BattleAccessError, BattleRuleError } from '@/lib/utils/battle/store';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import {
     diceSlots,
-    mergeDiceFormulas,
     parseDice,
 } from '@/lib/utils/common/dice';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
@@ -270,10 +268,13 @@ describe('attack mutation', () => {
             },
         };
 
-        const formula = mergeDiceFormulas(
-            '1d6',
-            getHeroDamageDiceForLevel(9, AttackType.MELEE)
+        const { extraDice, formula } = attackDamageParts(
+            heroAttacker,
+            heroAttacker.battleData.attacks[0],
+            DEFAULT_RULES
         );
+
+        expect(extraDice).not.toBe('');
 
         const rolls = (parseDice(formula)?.groups ?? []).flatMap((g) =>
             Array.from({ length: g.count }, () => g.size)

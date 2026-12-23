@@ -6,8 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { AttackType } from '@/lib/constants/battle';
-import { getHeroDamageDiceForLevel } from '@/lib/constants/hero-scaling';
 import { HERO_LEVELS } from '@/lib/hooks/campaigns';
+import { getHeroDamageDiceForLevel } from '@/systems/heroscaling/constants/level-dice';
 
 interface DiceTableEditorProps {
     title: string;
