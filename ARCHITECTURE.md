@@ -210,7 +210,7 @@ React-хуки згруповані по папках за доменом; ко�
 
 ### 3.4 `lib/constants/`
 
-Константи D&D та гри: abilities, alignment, battle (ParticipantSide, AttackType тощо), hero-scaling, spell-enhancement, critical-effects, artifacts. Використовуються в логіці та формах.
+Константи D&D та гри: abilities, alignment, battle (ParticipantSide, AttackType тощо), hero-scaling, spell-enhancement, artifacts. Використовуються в логіці та формах. Таблиці 5e (критичні ефекти, CR, виснаження, навички, бюджет зіткнень) — `systems/d20/{constants,rules}`.
 
 ### 3.5 `lib/providers/`
 
