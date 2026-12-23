@@ -108,7 +108,7 @@
   "systems/skilltrees/server/service/skill-tree-service.ts": 5,
   "systems/wfrp/rules/advancement/talent-groups.ts": 1,
   "systems/wfrp/rules/characteristics/derive.ts": 2,
-  "systems/wfrp/rules/characteristics/reconcile.ts": 2,
+  "systems/wfrp/rules/characteristics/reconcile.ts": 1,
   "systems/wfrp/rules/characteristics/sheet-block.ts": 2,
   "systems/wfrp/rules/combat/assert-action.ts": 1,
   "systems/wfrp/rules/combat/attack-mods/melee.ts": 1,

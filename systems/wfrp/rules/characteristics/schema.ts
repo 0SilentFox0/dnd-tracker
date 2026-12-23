@@ -11,7 +11,7 @@ import {
 } from './constants';
 import { LEDGER_MAX } from './keys';
 
-import { boundedRecord } from '@/lib/schemas/common';
+import { boundedRecord } from '@/lib/utils/common/bounded-record';
 
 export {
     type CareerState,

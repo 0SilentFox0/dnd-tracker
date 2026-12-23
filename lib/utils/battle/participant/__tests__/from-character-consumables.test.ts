@@ -76,9 +76,9 @@ describe('consumables', () => {
                     artifactId: 'pot',
                 },
             ],
-            used: [
-                { item: 'Potion', qty: 1 },
-                { item: 'Elixir', qty: 1 },
+            taken: [
+                { item: items[0], qty: 1, index: 0 },
+                { item: items[1], qty: 1, index: 1 },
             ],
         });
     });

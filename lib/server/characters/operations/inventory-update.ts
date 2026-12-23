@@ -17,7 +17,6 @@ import {
 } from '@/lib/constants/artifacts';
 import { InventoryLogKind } from '@/lib/constants/inventory';
 import { prisma } from '@/lib/db';
-import { boundedRecord } from '@/lib/schemas/common';
 import { lockCampaignArtifacts } from '@/lib/server/artifacts/lock';
 import { ContentError } from '@/lib/server/content/errors';
 import { writeInventoryLog } from '@/lib/server/inventory/log';
@@ -26,6 +25,7 @@ import { buildEquipped } from '@/lib/utils/artifacts/equipment';
 import { canEquipOffHand } from '@/lib/utils/artifacts/off-hand';
 import { findHolder, uniqueConflict } from '@/lib/utils/artifacts/ownership';
 import { classesEnabled } from '@/lib/utils/characters/classes/classes-enabled';
+import { boundedRecord } from '@/lib/utils/common/bounded-record';
 import { normalizeStash } from '@/lib/utils/inventory/items';
 import { itemStatsFromRow } from '@/lib/utils/items/item-row';
 import {

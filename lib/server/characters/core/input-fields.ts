@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { IMAGE_DATA_URL_MAX } from '@/lib/constants/storage';
-import { boundedRecord } from '@/lib/schemas/common';
+import { boundedRecord } from '@/lib/utils/common/bounded-record';
 
 /** Twelve class names of up to 100 characters joined with their levels */
 const classLabel = z.string().max(1500);
