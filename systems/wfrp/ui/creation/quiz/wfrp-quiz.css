@@ -48,6 +48,22 @@ button.wfrp-stat-main::after { content: ""; position: absolute; inset: 0; border
 .wfrp-stat-sum { font-size: max(12px, calc(14 * var(--u))); color: var(--hud-muted); font-variant-numeric: tabular-nums; }
 .wfrp-stat .wfrp-step { z-index: 1; margin-top: calc(6 * var(--u)); }
 
+.wfrp-list { display: grid; gap: calc(6 * var(--u)); }
+.quiz-row.wfrp-pick { padding-inline: calc(14 * var(--u)); }
+.wfrp-item { display: flex; align-items: center; gap: calc(12 * var(--u)); min-height: max(44px, calc(46 * var(--u))); padding: calc(4 * var(--u)) calc(8 * var(--u)) calc(4 * var(--u)) calc(14 * var(--u)); border-radius: calc(9 * var(--u)); color: var(--hud-text); background: var(--palette-inset); box-shadow: inset 0 0 0 1px var(--quiz-edge); }
+.wfrp-item[data-over] { box-shadow: inset 0 0 0 1px var(--hud-danger); }
+.wfrp-item[data-over] .wfrp-step b { color: var(--hud-danger); }
+
+.wfrp-answer { display: flex; flex-direction: column; gap: calc(6 * var(--u)); }
+.wfrp-answer label { font-size: max(14px, calc(17 * var(--u))); line-height: 1.25; color: var(--hud-ink); }
+.wfrp-answer > div { display: flex; align-items: flex-start; gap: calc(10 * var(--u)); }
+.wfrp-answer textarea { flex: 1 1 0; min-width: 0; font-size: max(16px, calc(17 * var(--u))); line-height: 1.4; }
+.wfrp-die { flex: none; border-radius: calc(9 * var(--u)); color: var(--hud-accent-fg); background: var(--palette-inset); box-shadow: inset 0 0 0 1px var(--quiz-edge); }
+.wfrp-die:hover { box-shadow: inset 0 0 0 1px var(--quiz-edge-hover); }
+.wfrp-die svg { width: 55%; height: 55%; }
+.wfrp-biography { display: flex; flex-direction: column; gap: calc(12 * var(--u)); }
+.wfrp-biography > textarea { min-height: 9em; font-size: max(16px, calc(17 * var(--u))); line-height: 1.45; }
+
 @media (min-width: 768px) {
   .quiz-board.wfrp-board { grid-template-columns: minmax(0, 1fr) minmax(calc(290 * var(--u)), 36%); }
   /* only the last section grows and scrolls, the ones above keep their own height */
@@ -64,6 +80,14 @@ button.wfrp-stat-main::after { content: ""; position: absolute; inset: 0; border
   .wfrp-careers { flex: 0 1 auto; min-height: 0; overflow: hidden auto; margin: calc(-3 * var(--u)); padding: calc(3 * var(--u)); }
   .quiz-row.wfrp-career { flex: none; }
   .quiz-row.wfrp-career[data-rolled] { min-height: calc(100 * var(--u)); }
+
+  .quiz-board.wfrp-board[data-screen="pairs"] { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .quiz-board.wfrp-board[data-screen="pairs"] .quiz-q .quiz-q-note { display: flex; align-items: center; gap: calc(10 * var(--u)); text-align: end; line-height: 1.2; }
+  .wfrp-pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  /* the field takes the height that the rest of the panel leaves */
+  .wfrp-biography { flex: 1 1 0; min-height: 0; }
+  .wfrp-biography > textarea { flex: 1 1 0; resize: none; }
 
   .wfrp-stats { flex: 1 1 0; min-height: 0; }
   .wfrp-stats .quiz-q:last-child { flex: 1 1 0; min-height: 0; }

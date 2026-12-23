@@ -2,7 +2,6 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { ModeTabs, OptionCard } from '../OptionCard';
 import { TableRowsEditor } from '../TableRowsEditor';
 
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
@@ -13,60 +12,6 @@ vi.mock('@/components/ui/select-field', async () => ({
     SelectField: (await import('@/components/ui/__tests__/select-field-mock'))
         .SelectField,
 }));
-
-describe('OptionCard / ModeTabs', () => {
-    afterEach(cleanup);
-
-    it('reflects selection and fires onSelect unless disabled', () => {
-        const onSelect = vi.fn();
-
-        const { rerender } = render(
-            <OptionCard selected onSelect={onSelect}>
-                A
-            </OptionCard>
-        );
-
-        const card = screen.getByRole('radio', { name: 'A' });
-
-        expect(card).toHaveAttribute('aria-checked', 'true');
-        fireEvent.click(card);
-        expect(onSelect).toHaveBeenCalledTimes(1);
-
-        rerender(
-            <OptionCard selected={false} onSelect={onSelect} disabled>
-                A
-            </OptionCard>
-        );
-        expect(screen.getByRole('radio')).toHaveAttribute(
-            'aria-checked',
-            'false'
-        );
-        expect(screen.getByRole('radio')).toBeDisabled();
-    });
-
-    it('marks the active option and reports the clicked value', () => {
-        const onChange = vi.fn();
-
-        render(
-            <ModeTabs
-                label="Режим"
-                value="b"
-                options={[
-                    { value: 'a', label: 'Alpha' },
-                    { value: 'b', label: 'Beta' },
-                ]}
-                onChange={onChange}
-            />
-        );
-        expect(screen.getByRole('radiogroup', { name: 'Режим' })).toBeTruthy();
-        expect(screen.getByRole('radio', { name: 'Beta' })).toHaveAttribute(
-            'aria-checked',
-            'true'
-        );
-        fireEvent.click(screen.getByRole('radio', { name: 'Alpha' }));
-        expect(onChange).toHaveBeenCalledWith('a');
-    });
-});
 
 describe('TableRowsEditor', () => {
     afterEach(cleanup);

@@ -20,7 +20,7 @@ export function SearchEmptyState({
             illustration={<LanternSearch />}
             title={t('noResults', { query: query.trim() })}
             action={
-                <Button variant="outline" onClick={onClear}>
+                <Button type="button" variant="outline" onClick={onClear}>
                     {t('clear')}
                 </Button>
             }

@@ -76,6 +76,16 @@ describe('StatsScreen', () => {
         expect(screen.queryAllByRole('button')).toHaveLength(0);
     });
 
+    it('shows the rearranged values, not the raw rolls', () => {
+        render(
+            <StatsScreen
+                form={rearranged({ stats: { arranged: [...rolls].reverse() } })}
+            />
+        );
+
+        expect(within(cards()[0]).getByText('20 + 9')).toBeInTheDocument();
+    });
+
     it('two clicks swap the first and the fourth card', () => {
         const form = rearranged();
 

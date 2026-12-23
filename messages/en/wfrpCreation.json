@@ -2,34 +2,36 @@
   "wizard": {
     "title": "Create a hero",
     "titleEdit": "Edit hero",
-    "aside": "Step by step: species, career, characteristics, talents, details.",
-    "stepOf": "Step {current} of {total}",
     "steps": {
       "species": "Species",
       "career": "Career",
       "stats": "Characteristics",
+      "skills": "Skills",
       "talents": "Talents",
-      "story": "Story",
-      "identity": "Details"
+      "story": "Story"
     },
-    "back": "Back",
-    "next": "Next",
     "submit": "Create hero",
     "submitEdit": "Save",
     "submitting": "Saving…",
-    "skipHint": "Esc or tap to skip the animation",
     "failed": "Could not save the hero"
   },
+  "missing": {
+    "name": "Enter a name",
+    "player": "Choose a player",
+    "species": "Choose a species",
+    "career": "Choose a career",
+    "stats": "Set the characteristics",
+    "speciesSkills": "Pick the species skills",
+    "careerSkills": "Spend the career skill advances",
+    "speciesTalents": "Choose the species talents",
+    "randomTalents": "Roll the random talents",
+    "careerTalent": "Choose a career talent"
+  },
   "species": {
-    "hint": "Species sets characteristic bonuses, movement, fate and starting talents.",
     "loading": "Loading species…",
     "notReadyTitle": "Species are not ready yet",
     "notReadyBody": "The GM has not set up species profiles for character creation yet. Ask your GM.",
-    "stats": "Move {move} · Fate {fate} · Extra wounds {wounds}",
-    "mods": "Bonuses: {mods}",
     "noMods": "no bonuses",
-    "talents": "Talents: {names}",
-    "fortune": "Fortune",
     "title": "Species",
     "note": "sets bonuses, fate and starting talents",
     "bonuses": "Characteristic bonuses",
@@ -48,7 +50,6 @@
     }
   },
   "career": {
-    "hint": "A career sets starting skills and the advancement path.",
     "modes": {
       "rolled": "Roll",
       "choice": "Choose from table",
@@ -58,11 +59,8 @@
     "roll": "Roll careers",
     "rollFirst": "Roll the dice to get {count, plural, one {# career} other {# careers}} to choose from.",
     "rollFirstRolled": "Roll the dice to get your career; it cannot be changed.",
-    "rolledFinal": "The roll is final: no rerolls.",
     "rolledAt": "Roll {roll}",
     "pickLabel": "Career",
-    "pickPlaceholder": "Pick a career",
-    "emptyTable": "The species table has no careers.",
     "modeLabel": "How to choose",
     "rolledTitle": "Your rolls",
     "freeTitle": "All careers",
@@ -84,7 +82,6 @@
     }
   },
   "stats": {
-    "hint": "Each characteristic: 20 + species bonus + value.",
     "modes": {
       "rolled": "Roll",
       "rearranged": "Roll and rearrange",
@@ -92,15 +89,7 @@
     },
     "bonus": "+{xp} experience",
     "roll": "Roll characteristics",
-    "rollFirst": "Roll 2d10 for each characteristic.",
-    "up": "Move up",
-    "down": "Move down",
-    "swapHint": "Swap values with the arrow buttons.",
     "budget": "Spent {spent} of {budget}",
-    "value": "Value: {characteristic}",
-    "total": "Total {total}",
-    "dec": "Less",
-    "inc": "More",
     "modeLabel": "Method",
     "title": "Characteristics",
     "pending": "20 + 2d10",
@@ -113,17 +102,49 @@
       "rearranged": "you swap the values"
     }
   },
+  "skills": {
+    "species": "Species skills",
+    "speciesNote": "each +{points}",
+    "languages": "Native languages of the species (automatic +{points}, no pick needed): {names}",
+    "career": "Career skills",
+    "careerNote": "each advance +{points}, up to {cap} per skill",
+    "fromSpecies": "+{points} from species",
+    "noCareer": {
+      "title": "Career first",
+      "text": "Choose it on the Career step, and its skills will appear here."
+    },
+    "noSkills": {
+      "title": "A career without skills",
+      "text": "The first level of this career gives no skills, so there is nothing to spend."
+    }
+  },
   "talents": {
-    "hint": "Fixed species talents and random ones from the table.",
     "fixed": "Species talents",
-    "noneFixed": "This species gives no fixed talents.",
+    "fixedNote": "yours without a choice",
+    "choice": "Species talents to choose from",
+    "group": "Choice {n} of {total}",
     "random": "Random talents ({count})",
-    "noRandom": "This species has no random talents.",
+    "randomNote": "no rerolls",
     "roll": "Roll talents",
-    "rollFirst": "Roll the dice for random talents."
+    "rollFirst": "Roll the dice for random talents.",
+    "career": "Career talent",
+    "careerNote": "pick one",
+    "empty": "No talents yet",
+    "from": {
+      "race": "Species talent",
+      "class": "Career talent",
+      "background": "Random talent"
+    },
+    "noCareer": {
+      "title": "Career first",
+      "text": "Choose it on the Career step, and you can take one of its talents here."
+    },
+    "none": {
+      "title": "No talents",
+      "text": "Neither the species nor the career gives starting talents."
+    }
   },
   "identity": {
-    "hint": "Name and story. Mechanics are already set.",
     "name": "Name",
     "player": "Player",
     "playerPlaceholder": "Choose a player",
@@ -132,7 +153,6 @@
     "alignmentPlaceholder": "Choose an alignment",
     "background": "Biography",
     "backgroundPlaceholder": "A short backstory",
-    "avatar": "Portrait",
     "goals": "Goals",
     "goalPlaceholder": "Personal goal",
     "addGoal": "Add goal",
@@ -200,13 +220,6 @@
   },
   "canon": {
     "speciesRolled": "I rolled the species on the Species Table and keep the first result",
-    "speciesSkills": "Species skills: {picked} of {count} (each +{points})",
-    "speciesTalents": "Species talent {n} of {total} (pick one)",
-    "languages": "Native languages of the species (automatic +{points}, no pick needed): {names}",
-    "careerSkills": "Career skills: {spent} of {total} advances (each +{points}, at most 3 per skill)",
-    "careerTalent": "Career talent (pick one)",
-    "trappings": "Starting trappings",
-    "distribution": "Career characteristics bonus: {spent} of {cap}",
     "fateBonus": "First results kept for species, career and characteristics: +1 Fate",
     "dec": "Less",
     "inc": "More"

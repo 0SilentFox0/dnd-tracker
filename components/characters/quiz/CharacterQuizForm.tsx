@@ -440,7 +440,7 @@ export function CharacterQuizForm({
                                 nav={quiz}
                                 missing={missingText(quiz, t)}
                                 revealed={revealed}
-                                error={error}
+                                status={{ error }}
                                 action={{
                                     label: t('create'),
                                     pendingLabel: tc('actions.creating'),

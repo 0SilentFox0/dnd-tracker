@@ -1,32 +1,61 @@
 'use client';
 
+import type { ComponentType } from 'react';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
-import { CareerStep } from './CareerStep';
-import { IdentityStep } from './IdentityStep';
-import { SpeciesStep } from './SpeciesStep';
-import { StatsStep } from './StatsStep';
-import { StoryStep } from './StoryStep';
-import { TalentsStep } from './TalentsStep';
-import { WizardActions } from './WizardActions';
+import { CareerScreen } from './quiz/CareerScreen';
+import { IdentityScreen } from './quiz/IdentityScreen';
+import { SkillsScreen } from './quiz/SkillsScreen';
+import { SpeciesScreen } from './quiz/SpeciesScreen';
+import { StatsScreen } from './quiz/StatsScreen';
+import { StoryScreen } from './quiz/StoryScreen';
+import { TalentsScreen } from './quiz/TalentsScreen';
+import { WfrpHeroPreview } from './quiz/WfrpHeroPreview';
+import type { WfrpDraftFormState } from './types';
 
-import { StepIndicator } from '@/components/common/shell/StepIndicator';
-import { HudButton } from '@/components/hud';
-import { HudFormPage } from '@/components/hud/form';
+import { EmptyState, LoadingState } from '@/components/common/states';
+import {
+    ChecklistIcon,
+    MagicSwirlIcon,
+    SpellBookIcon,
+} from '@/components/hud/icons/battle/game';
+import type { GameIconProps } from '@/components/hud/icons/battle/game/types';
+import { HudPage } from '@/components/hud/page';
+import { QuizBusyGuard } from '@/components/quiz/QuizBusyGuard';
+import { QuizFooter } from '@/components/quiz/QuizFooter';
+import { QuizHeader } from '@/components/quiz/QuizHeader';
+import {
+    CompassStarIcon,
+    CrestIcon,
+    HeroIcon,
+} from '@/components/quiz/QuizIcons';
+import { QuizShell } from '@/components/quiz/QuizShell';
+import { QuizStepper } from '@/components/quiz/QuizStepper';
+import { buttonVariants } from '@/components/ui/button';
 import type { CharacterTypeValue } from '@/lib/constants/characters';
 import { useEscape } from '@/lib/hooks/common';
 import { useTranslator } from '@/lib/i18n/use-translator';
+import { errorMessage } from '@/lib/utils/common/error-message';
 import type { WfrpDraftIdentityInput } from '@/systems/wfrp/api/types';
-import { useWfrpDraftForm, type WfrpDraftStepId } from '@/systems/wfrp/hooks';
+import { useWfrpDraftForm } from '@/systems/wfrp/hooks';
+import type { WfrpQuizStepId } from '@/systems/wfrp/rules/creation/quiz';
 
-const STEP_ORDER: WfrpDraftStepId[] = [
-    'species',
-    'career',
-    'stats',
-    'talents',
-    'story',
-    'identity',
-];
+const STEPS: Record<
+    WfrpQuizStepId,
+    {
+        Icon: ComponentType<GameIconProps>;
+        Screen: ComponentType<{ form: WfrpDraftFormState }>;
+    }
+> = {
+    species: { Icon: HeroIcon, Screen: SpeciesScreen },
+    career: { Icon: CrestIcon, Screen: CareerScreen },
+    stats: { Icon: CompassStarIcon, Screen: StatsScreen },
+    skills: { Icon: ChecklistIcon, Screen: SkillsScreen },
+    talents: { Icon: MagicSwirlIcon, Screen: TalentsScreen },
+    story: { Icon: SpellBookIcon, Screen: StoryScreen },
+    identity: { Icon: HeroIcon, Screen: IdentityScreen },
+};
 
 interface WfrpDraftFormProps {
     campaignId: string;
@@ -41,9 +70,11 @@ export function WfrpDraftForm({
     initialIdentity,
     dm,
 }: WfrpDraftFormProps) {
-    const t = useTranslations('wfrpCreation.wizard');
+    const t = useTranslations('wfrpCreation');
 
-    const te = useTranslator('wfrpCreation');
+    const tc = useTranslations('common.actions');
+
+    const tg = useTranslations('gameTerms.ruleSystem');
 
     const form = useWfrpDraftForm({
         campaignId,
@@ -52,75 +83,157 @@ export function WfrpDraftForm({
         dm,
     });
 
-    const { step, reveal } = form;
+    const { quiz, reveal, species, submit } = form;
 
-    const rolling = reveal.rolling;
+    useEscape(reveal.rolling, reveal.skip, { target: 'window', observe: true });
 
-    const { skip } = reveal;
+    const cancelHref = dm
+        ? `/campaigns/${campaignId}/dm/characters`
+        : `/campaigns/${campaignId}/character`;
 
-    useEscape(rolling, skip, {
-        target: 'window',
-        observe: true,
-    });
+    if (!characterId && (species.loading || !species.data.length))
+        return (
+            <HudPage width="wide">
+                {species.loading ? (
+                    <LoadingState variant="form" label={t('species.loading')} />
+                ) : (
+                    <EmptyState
+                        title={t('species.notReadyTitle')}
+                        description={t('species.notReadyBody')}
+                        action={
+                            <Link
+                                href={cancelHref}
+                                className={buttonVariants({
+                                    variant: 'outline',
+                                })}
+                            >
+                                {tc('cancel')}
+                            </Link>
+                        }
+                    />
+                )}
+            </HudPage>
+        );
 
-    const ids = characterId ? (['identity'] as const) : STEP_ORDER;
+    const { Screen } = STEPS[quiz.step.id as WfrpQuizStepId];
 
     return (
-        <HudFormPage
-            header={{
-                title: characterId ? t('titleEdit') : t('title'),
-                aside: t('aside'),
-            }}
-        >
-            <div className="flex flex-1 flex-col px-4 pt-4">
-                <div className="relative flex-1 pb-2">
-                    {!characterId && (
-                        <StepIndicator
-                            label={t('stepOf', {
-                                current: step.index + 1,
-                                total: step.total,
-                            })}
-                            steps={ids.map((id) => t(`steps.${id}`))}
-                            current={step.index}
+        <HudPage width="wide" className="md:py-3">
+            <form
+                noValidate
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    submit.onCreate();
+                }}
+            >
+                <QuizShell
+                    header={
+                        <QuizHeader
+                            title={t(
+                                characterId ? 'wizard.titleEdit' : 'wizard.title'
+                            )}
+                            subtitle={
+                                characterId
+                                    ? t('identity.reopenNote')
+                                    : tg('wfrp')
+                            }
                         />
-                    )}
-                    {rolling && (
-                        <HudButton
-                            type="button"
-                            aria-label={t('skipHint')}
-                            className="absolute inset-0 z-20 cursor-pointer bg-transparent"
-                            onClick={skip}
-                        >
-                            <span className="sr-only">{t('skipHint')}</span>
-                        </HudButton>
-                    )}
-                    {step.id !== 'identity' &&
-                        form.stepErrors(step.id).length > 0 && (
-                            <ul
-                                role="alert"
-                                className="mt-4 list-disc pl-5 text-sm text-destructive"
-                            >
-                                {form.stepErrors(step.id).map((code) => (
-                                    <li key={code}>{te(`errors.${code}`)}</li>
-                                ))}
-                            </ul>
-                        )}
-                    <div className="mt-4">
-                        {step.id === 'species' && <SpeciesStep form={form} />}
-                        {step.id === 'career' && <CareerStep form={form} />}
-                        {step.id === 'stats' && <StatsStep form={form} />}
-                        {step.id === 'talents' && <TalentsStep form={form} />}
-                        {step.id === 'story' && <StoryStep form={form} />}
-                        {step.id === 'identity' && <IdentityStep form={form} />}
-                    </div>
-                </div>
-                <WizardActions
-                    form={form}
-                    campaignId={campaignId}
-                    characterId={characterId}
-                    dm={dm}
-                />
-            </div>
-        </HudFormPage>
+                    }
+                    stepper={!characterId && <Stepper quiz={quiz} />}
+                    preview={<WfrpHeroPreview form={form} />}
+                    footer={
+                        <Footer
+                            form={form}
+                            edit={!!characterId}
+                            cancelHref={cancelHref}
+                        />
+                    }
+                >
+                    <QuizBusyGuard busy={reveal.rolling} onSkip={reveal.skip}>
+                        <Screen form={form} />
+                    </QuizBusyGuard>
+                </QuizShell>
+            </form>
+        </HudPage>
+    );
+}
+
+function Stepper({ quiz }: Pick<WfrpDraftFormState, 'quiz'>) {
+    const t = useTranslations('wfrpCreation.wizard.steps');
+
+    const tq = useTranslations('characterQuiz.stepper');
+
+    return (
+        <QuizStepper
+            steps={quiz.steps.map((s) => {
+                const id = s.id as Exclude<WfrpQuizStepId, 'identity'>;
+
+                const { Icon } = STEPS[id];
+
+                const { filled, total } = quiz.progress[id];
+
+                return {
+                    id,
+                    icon: <Icon aria-hidden />,
+                    label: t(id),
+                    done: filled === total,
+                };
+            })}
+            currentId={quiz.step.id}
+            onSelect={quiz.goTo}
+            labels={{ nav: tq('label'), done: tq('done') }}
+        />
+    );
+}
+
+function Footer({
+    form,
+    edit,
+    cancelHref,
+}: {
+    form: WfrpDraftFormState;
+    edit: boolean;
+    cancelHref: string;
+}) {
+    const t = useTranslations('wfrpCreation');
+
+    const te = useTranslator('wfrpCreation');
+
+    const { quiz, submit, preview, revealed } = form;
+
+    const textOf = (codes: string[]) =>
+        codes
+            .filter((code) => te.has(`errors.${code}`))
+            .map((code) => te(`errors.${code}`))
+            .join(' · ');
+
+    const refused =
+        submit.error &&
+        (textOf(submit.issueCodes) ||
+            errorMessage(submit.error, t('wizard.failed')));
+
+    const gaps = [...new Set(quiz.missing.map((m) => m.questionId))];
+
+    return (
+        <QuizFooter
+            nav={quiz}
+            missing={gaps.map((id) => te(`missing.${id}`)).join(' · ')}
+            revealed={revealed}
+            status={{
+                error:
+                    refused ||
+                    textOf(form.stepErrors(quiz.step.id as WfrpQuizStepId)),
+                notice:
+                    quiz.isLast && preview?.ok
+                        ? t('identity.experience', { xp: preview.experience })
+                        : null,
+            }}
+            action={{
+                label: t(edit ? 'wizard.submitEdit' : 'wizard.submit'),
+                pendingLabel: t('wizard.submitting'),
+                pending: submit.isPending,
+            }}
+            cancelHref={cancelHref}
+        />
     );
 }

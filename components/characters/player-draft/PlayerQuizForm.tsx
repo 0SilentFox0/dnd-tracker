@@ -222,7 +222,7 @@ export function PlayerQuizForm({
                                 nav={quiz}
                                 missing={missingText(quiz, t)}
                                 revealed={revealed}
-                                {...footer}
+                                status={footer}
                                 action={{
                                     label: tDraft('submit'),
                                     pendingLabel: tDraft('submitting'),

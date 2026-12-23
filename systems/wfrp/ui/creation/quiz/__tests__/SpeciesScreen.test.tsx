@@ -82,18 +82,6 @@ const tile = (name: string) => screen.getByRole('radio', { name });
 const panel = () => screen.getByRole('complementary');
 
 describe('SpeciesScreen', () => {
-    it('waits for the species', () => {
-        mount({ species: { data: [], loading: true } });
-
-        expect(screen.getByText('Завантажуємо види…')).toBeInTheDocument();
-    });
-
-    it('says when the GM has not set the species up', () => {
-        mount({ species: { data: [] } });
-
-        expect(screen.getByText('Види ще не готові')).toBeInTheDocument();
-    });
-
     it('takes the name', () => {
         const form = mount();
 
@@ -145,6 +133,19 @@ describe('SpeciesScreen', () => {
             'Мова (Класична)',
         ])
             expect(within(panel()).getByText(text)).toBeInTheDocument();
+    });
+
+    it('says so when the species has no bonuses', () => {
+        renderWithConfirm(
+            <SpeciesScreen
+                form={makeForm({
+                    species: { data: [human, dwarf], selected: 'dwarf' },
+                    profile: dwarf.profile,
+                })}
+            />
+        );
+
+        expect(within(panel()).getByText('без бонусів')).toBeInTheDocument();
     });
 
     it('the rolled species switch is for the new edition only', () => {

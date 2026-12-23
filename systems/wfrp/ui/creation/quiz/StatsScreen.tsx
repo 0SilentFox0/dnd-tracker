@@ -6,19 +6,15 @@ import { Dices } from 'lucide-react';
 
 import type { WfrpDraftFormState } from '../types';
 import { ModePicker, PointStepper } from './controls';
-import { isInvalid } from './helpers';
+import { isInvalid, statsOf, sum } from './helpers';
 
 import './wfrp-quiz.css';
 import { HudButton } from '@/components/hud';
 import { BoardSection } from '@/components/quiz/board/BoardSection';
 import { FREE_POINT_MIN } from '@/systems/wfrp/rules/advancement/rules';
-import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/characteristics/keys';
 import { STAT_FLOOR } from '@/systems/wfrp/rules/creation';
 
 const MODES = ['rolled', 'rearranged', 'free'] as const;
-
-const sum = (values: (number | undefined)[]) =>
-    values.reduce<number>((a, b) => a + (b ?? 0), 0);
 
 /** "20 + 5 + 13 + 2": the base, then every part that is not zero */
 const breakdown = (parts: number[]) =>
@@ -36,19 +32,17 @@ export function StatsScreen({ form }: { form: WfrpDraftFormState }) {
 
     const tg = useTranslations('gameTerms.characteristics');
 
-    const { mode, setMode, rolls, roll, arranged, swap } = form.stats;
+    const { mode, setMode, roll, swap } = form.stats;
 
     const { points, setPoint, budget, freeMax } = form.stats;
+
+    const { ready, rows } = statsOf(form);
 
     const [picked, setPicked] = useState<number | null>(null);
 
     const xp = form.xp?.statBonus;
 
     const free = mode === 'free';
-
-    const values = free ? points : mode === 'rearranged' ? arranged : rolls;
-
-    const ready = values.length === CHARACTERISTIC_KEYS.length;
 
     const bonus = form.canon?.distribution;
 
@@ -130,24 +124,18 @@ export function StatsScreen({ form }: { form: WfrpDraftFormState }) {
                 }
             >
                 <ul className="wfrp-grid">
-                    {CHARACTERISTIC_KEYS.map((key, i) => {
+                    {rows.map(({ key, parts, total }, i) => {
                         const name = tg(`${key}.label`);
 
                         const own = cap > 0 && !!bonus?.keys.includes(key);
 
                         const extra = bonus?.values[key] ?? 0;
 
-                        const parts = [
-                            form.profile?.mods[key] ?? 0,
-                            Number(form.shown(`stat${i}`, values[i] ?? 0)),
-                            extra,
-                        ];
-
                         const body = (
                             <>
                                 <span className="wfrp-stat-name">{name}</span>
                                 <span className="wfrp-stat-total">
-                                    {ready ? STAT_FLOOR + sum(parts) : '—'}
+                                    {ready ? total : '—'}
                                 </span>
                                 <span className="wfrp-stat-sum">
                                     {ready ? breakdown(parts) : t('pending')}

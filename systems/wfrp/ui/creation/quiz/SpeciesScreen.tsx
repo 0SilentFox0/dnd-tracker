@@ -5,12 +5,11 @@ import { useTranslations } from 'next-intl';
 import type { WfrpDraftFormState } from '../types';
 import { PanelBlock } from './controls';
 import { isInvalid, skillText } from './helpers';
+import { NameSection } from './identity-fields';
 
 import './wfrp-quiz.css';
-import { EmptyState, LoadingState } from '@/components/common/states';
 import { BoardPanel } from '@/components/quiz/board/BoardPanel';
 import { BoardSection } from '@/components/quiz/board/BoardSection';
-import { NameQuestion } from '@/components/quiz/NameQuestion';
 import { HeroIcon } from '@/components/quiz/QuizIcons';
 import { TileQuestion } from '@/components/quiz/TileQuestion';
 import { SelectField } from '@/components/ui/select-field';
@@ -31,19 +30,9 @@ export function SpeciesScreen({ form }: { form: WfrpDraftFormState }) {
 
     const confirm = useConfirm();
 
-    const { data, selected, select, hasRolls, loading } = form.species;
+    const { data, selected, select, hasRolls } = form.species;
 
-    const { identity, dm } = form;
-
-    if (loading) return <LoadingState label={t('loading')} />;
-
-    if (!data.length)
-        return (
-            <EmptyState
-                title={t('notReadyTitle')}
-                description={t('notReadyBody')}
-            />
-        );
+    const { dm } = form;
 
     const pick = async (id: string) => {
         if (id === selected) return;
@@ -65,24 +54,7 @@ export function SpeciesScreen({ form }: { form: WfrpDraftFormState }) {
     return (
         <div className="quiz-board wfrp-board">
             <div className="quiz-board-main">
-                <BoardSection
-                    index={1}
-                    title={ti('name')}
-                    note=""
-                    invalid={isInvalid(form, 'name')}
-                >
-                    <NameQuestion
-                        value={identity.values.name}
-                        onChange={(name) => identity.set({ name })}
-                        invalid={isInvalid(form, 'name')}
-                        maxLength={100}
-                        labels={{
-                            placeholder: ti('name'),
-                            hint: ti('namePlaceholder'),
-                            generate: '',
-                        }}
-                    />
-                </BoardSection>
+                <NameSection form={form} />
                 {dm?.needsPlayer && (
                     <BoardSection
                         index={2}

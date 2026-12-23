@@ -27,8 +27,7 @@ interface QuizFooterProps {
     /** the unanswered questions as one line, empty when nothing is missing */
     missing: string;
     revealed: boolean;
-    error?: string | null;
-    notice?: string | null;
+    status?: { error?: string | null; notice?: string | null };
     action: QuizFooterAction;
     cancelHref: string;
     extras?: ReactNode;
@@ -38,8 +37,7 @@ export function QuizFooter({
     nav,
     missing,
     revealed,
-    error,
-    notice,
+    status: { error, notice } = {},
     action,
     cancelHref,
     extras,
