@@ -13,8 +13,6 @@ type Scene = NonNullable<ReturnType<typeof deriveMapScene>>;
 
 type ViewParams = Parameters<typeof composeMapView>[0];
 
-const NO_HOVER: ViewParams['hover'] = { cell: null, preview: null };
-
 export function useMapSceneView({
     scene,
     map,
@@ -88,14 +86,11 @@ export function useMapSceneView({
     );
 
     const composedView = useMemo(() => {
-        if (!scene || !map) return null;
+        if (!scene) return null;
 
         return composeMapView({
             scene,
-            map,
-            rules: rules,
-            current: current ?? null,
-            hover: NO_HOVER,
+            rules,
             overlay: {
                 returnId,
                 pendingStroke,
@@ -107,10 +102,8 @@ export function useMapSceneView({
         });
     }, [
         scene,
-        map,
         rules,
         pendingStroke,
-        current,
         returnId,
         impactFor,
         effects,

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { composeMapView } from '../map-compose';
 import { moveBudget, pathTo } from '../path';
 import { derivePathPreview } from '../path-preview';
 
@@ -108,18 +107,5 @@ describe('derivePathPreview', () => {
         expect(
             derivePathPreview(null, hero, { x: 2, y: 0 }, DEFAULT_RULES)
         ).toBeNull();
-    });
-
-    it('composeMapView attaches it for the hovered cell', () => {
-        const view = composeMapView({
-            scene,
-            map,
-            rules: DEFAULT_RULES,
-            current: hero,
-            hover: { cell: { x: 2, y: 1 }, preview: null },
-            overlay: { pendingStroke: new Set() },
-        });
-
-        expect(view.pathPreview?.path.at(-1)).toEqual({ x: 2, y: 1 });
     });
 });
