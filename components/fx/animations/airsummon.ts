@@ -4,6 +4,7 @@ import { clamp01, easeOutCubic } from '@/components/fx/runtime/easing';
 import {
     figureHead,
     figurePath,
+    glowingEyes,
     summonSpot,
 } from '@/components/fx/runtime/figure';
 import {
@@ -15,7 +16,7 @@ import {
 import { flash, ring } from '@/components/fx/runtime/primitives';
 import { perTarget } from '@/components/fx/runtime/recipes';
 import { polyline } from '@/components/fx/runtime/shapes';
-import { schedule, timeline } from '@/components/fx/runtime/stage';
+import { schedule, type Stage, timeline } from '@/components/fx/runtime/stage';
 import { streakBurst } from '@/components/fx/runtime/streaks';
 import { glow, spritePx } from '@/components/fx/runtime/texture';
 import { ARCHETYPE_FX } from '@/lib/utils/battle/fx';
@@ -195,18 +196,74 @@ function airFigure(
     g.stroke();
     windCurls(g, H, time, body);
 
-    for (const side of [-1, 1])
-        spritePx(
-            g,
-            glow('#ffffff'),
-            head.x + side * head.r * 0.42,
-            head.y + head.r * 0.1,
-            head.r * 0.6,
-            undefined,
-            body
-        );
+    glowingEyes(g, head, head.r * 0.6, body);
 
     g.restore();
+}
+
+// Lightning jumping between two heights of the funnel.
+function crackle(arcs: Arc[], { x, ground, top, H }: Funnel, until: number) {
+    const u0 = rand(0.15, 0.9);
+
+    const u1 = Math.min(1, u0 + rand(0.15, 0.35));
+
+    const a = {
+        x: x + rand(-1, 1) * funnelRadius(H, u0, 0.8),
+        y: ground - (ground - top) * u0,
+    };
+
+    const b = {
+        x: x + rand(-1, 1) * funnelRadius(H, u1, 0.8),
+        y: ground - (ground - top) * u1,
+    };
+
+    arcs.push({ pts: zigzag(a, b, 6, H * 0.06), until });
+}
+
+// A spark between two points of the figure.
+function sparkInBody(arcs: Arc[], { x, ground, H }: Funnel, t: number) {
+    const p = {
+        x: x + rand(-H * 0.15, H * 0.15),
+        y: ground - rand(H * 0.2, H * 0.8),
+    };
+
+    arcs.push({
+        pts: zigzag(
+            p,
+            {
+                x: p.x + rand(-H * 0.12, H * 0.12),
+                y: p.y + rand(-H * 0.12, H * 0.12),
+            },
+            4,
+            H * 0.03
+        ),
+        until: t + 90,
+    });
+}
+
+function strikeDown(stage: Stage, { x, ground, top, H }: Funnel, arcs: Arc[]) {
+    arcs.push({
+        pts: zigzag(
+            { x: x + rand(-8, 8), y: Math.max(0, top - 30) },
+            { x, y: ground - H * 0.4 },
+            9,
+            H * 0.08
+        ),
+        until: STRIKE_MS + 160,
+    });
+    void flash(stage, { x, y: ground - H * 0.5 }, '#dff4ff', H * 1.8, 450);
+    void ring(stage, { x, y: ground }, '#c8f1ff', 650, H * 0.7, 2.5, 0.25);
+    void streakBurst(
+        stage,
+        { x, y: ground - H * 0.4 },
+        {
+            colors: SPARK,
+            count: 16,
+            speed: [120, 280],
+            gravity: 60,
+            life: [0.2, 0.45],
+        }
+    );
 }
 
 export const airsummon: FxAnimation = ({ stage, targets }) =>
@@ -217,8 +274,6 @@ export const airsummon: FxAnimation = ({ stage, targets }) =>
 
         const funnel: Funnel = { x, ground, top, H };
 
-        const radius = (u: number, k: number) => funnelRadius(H, u, k);
-
         const specks: Speck[] = Array.from({ length: 34 }, () => ({
             u: rand(0.05, 1),
             a: rand(0, Math.PI * 2),
@@ -228,6 +283,8 @@ export const airsummon: FxAnimation = ({ stage, targets }) =>
         }));
 
         const arcs: Arc[] = [];
+
+        let next = 200;
 
         const run = timeline(
             stage,
@@ -258,92 +315,20 @@ export const airsummon: FxAnimation = ({ stage, targets }) =>
             },
             (t, dt) => {
                 if (t > next && t < CALM_MS) {
-                    crackle(t + rand(70, 130));
+                    crackle(arcs, funnel, t + rand(70, 130));
                     next = t + rand(110, 220);
                 }
 
-                if (t > STRIKE_MS && t < TOTAL_MS - 500 && chance(0.06, dt)) {
-                    const p = {
-                        x: x + rand(-H * 0.15, H * 0.15),
-                        y: ground - rand(H * 0.2, H * 0.8),
-                    };
-
-                    arcs.push({
-                        pts: zigzag(
-                            p,
-                            {
-                                x: p.x + rand(-H * 0.12, H * 0.12),
-                                y: p.y + rand(-H * 0.12, H * 0.12),
-                            },
-                            4,
-                            H * 0.03
-                        ),
-                        until: t + 90,
-                    });
-                }
+                if (t > STRIKE_MS && t < TOTAL_MS - 500 && chance(0.06, dt))
+                    sparkInBody(arcs, funnel, t);
 
                 for (let n = arcs.length - 1; n >= 0; n--)
                     if (arcs[n].until < t) arcs.splice(n, 1);
             }
         );
 
-        const crackle = (until: number) => {
-            const u0 = rand(0.15, 0.9);
-
-            const u1 = Math.min(1, u0 + rand(0.15, 0.35));
-
-            const a = {
-                x: x + rand(-1, 1) * radius(u0, 0.8),
-                y: ground - (ground - top) * u0,
-            };
-
-            const b = {
-                x: x + rand(-1, 1) * radius(u1, 0.8),
-                y: ground - (ground - top) * u1,
-            };
-
-            arcs.push({ pts: zigzag(a, b, 6, H * 0.06), until });
-        };
-
         // Lightning strikes down the eye of the whirlwind and the figure steps out of it.
-        schedule(stage, STRIKE_MS, () => {
-            arcs.push({
-                pts: zigzag(
-                    { x: x + rand(-8, 8), y: Math.max(0, top - 30) },
-                    { x, y: ground - H * 0.4 },
-                    9,
-                    H * 0.08
-                ),
-                until: STRIKE_MS + 160,
-            });
-            void flash(
-                stage,
-                { x, y: ground - H * 0.5 },
-                '#dff4ff',
-                H * 1.8,
-                450
-            );
-            void ring(
-                stage,
-                { x, y: ground },
-                '#c8f1ff',
-                650,
-                H * 0.7,
-                2.5,
-                0.25
-            );
-            void streakBurst(
-                stage,
-                { x, y: ground - H * 0.4 },
-                {
-                    colors: SPARK,
-                    count: 16,
-                    speed: [120, 280],
-                    gravity: 60,
-                    life: [0.2, 0.45],
-                }
-            );
-        });
+        schedule(stage, STRIKE_MS, () => strikeDown(stage, funnel, arcs));
 
         // It leaves on a gust.
         schedule(
@@ -367,8 +352,6 @@ export const airsummon: FxAnimation = ({ stage, targets }) =>
                     }
                 )
         );
-
-        let next = 200;
 
         await run;
     });

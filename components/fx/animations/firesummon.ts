@@ -9,6 +9,7 @@ import {
 import {
     figureHead,
     figurePath,
+    glowingEyes,
     summonSpot,
 } from '@/components/fx/runtime/figure';
 import {
@@ -20,7 +21,7 @@ import {
 import { emit, flash, ring } from '@/components/fx/runtime/primitives';
 import { perTarget } from '@/components/fx/runtime/recipes';
 import { dropPath } from '@/components/fx/runtime/shapes';
-import { schedule, timeline } from '@/components/fx/runtime/stage';
+import { schedule, type Stage, timeline } from '@/components/fx/runtime/stage';
 import { streakBurst } from '@/components/fx/runtime/streaks';
 import { FLAME } from '@/components/fx/runtime/swatches';
 import { glow, spritePx } from '@/components/fx/runtime/texture';
@@ -190,18 +191,121 @@ function flameMan(
 
     g.globalCompositeOperation = 'lighter';
 
-    for (const side of [-1, 1])
-        spritePx(
-            g,
-            glow('#ffffff'),
-            head.x + side * head.r * 0.42,
-            head.y + head.r * 0.1,
-            head.r * 0.8 * eyes,
-            undefined,
-            body
-        );
+    glowingEyes(g, head, head.r * 0.8 * eyes, body);
 
     g.restore();
+}
+
+function emitFlames(
+    stage: Stage,
+    { x, ground, H }: Spot,
+    steps: FxPoint[],
+    t: number,
+    dt: number
+) {
+    if (t > ERUPT_MS && t < FORM_MS + 200)
+        perTick(4, dt, () =>
+            emit(
+                stage,
+                {
+                    x: x + rand(-H * 0.18, H * 0.18),
+                    y: ground - rand(0, H * 0.5),
+                },
+                {
+                    tints: FLAME,
+                    speed: [60, 160],
+                    angle: [-Math.PI * 0.6, -Math.PI * 0.4],
+                    life: [0.4, 0.8],
+                    scale: [0.6, 0.08],
+                    gravity: -120,
+                }
+            )
+        );
+
+    // Flames lick off the head and shoulders; the footsteps keep smouldering.
+    if (t > FORM_MS && t < TOTAL_MS - 300) {
+        if (chance(0.8, dt))
+            emit(
+                stage,
+                {
+                    x: x + rand(-H * 0.2, H * 0.2),
+                    y: ground - H * rand(0.65, 0.95),
+                },
+                {
+                    tints: FLAME,
+                    speed: [30, 80],
+                    angle: [-Math.PI * 0.6, -Math.PI * 0.4],
+                    life: [0.3, 0.6],
+                    scale: [0.4, 0.05],
+                    gravity: -90,
+                }
+            );
+
+        if (chance(0.3, dt)) {
+            const step = steps[Math.floor(Math.random() * 2)];
+
+            emit(
+                stage,
+                { x: step.x + rand(-3, 3), y: step.y },
+                {
+                    tints: EMBER,
+                    speed: [10, 40],
+                    angle: [-Math.PI * 0.7, -Math.PI * 0.3],
+                    life: [0.4, 0.8],
+                    scale: [0.25, 0.04],
+                    gravity: -40,
+                }
+            );
+        }
+    }
+
+    // It ends in a gust of embers.
+    if (t > TOTAL_MS - 450)
+        perTick(3, dt, () =>
+            emit(
+                stage,
+                {
+                    x: x + rand(-H * 0.2, H * 0.2),
+                    y: ground - rand(0, H),
+                },
+                {
+                    tints: EMBER,
+                    speed: [20, 70],
+                    angle: [-Math.PI * 0.8, -Math.PI * 0.2],
+                    life: [0.5, 0.9],
+                    scale: [0.25, 0.04],
+                    gravity: -60,
+                }
+            )
+        );
+}
+
+function ignite(stage: Stage, { x, ground, H }: Spot) {
+    void flash(stage, { x, y: ground - H * 0.3 }, '#ff8a1f', H * 1.6, 500);
+    void ring(stage, { x, y: ground }, '#ffb040', 700, H * 0.7, 3, 0.25);
+    void streakBurst(
+        stage,
+        { x, y: ground },
+        {
+            colors: EMBER,
+            count: 18,
+            angle: -Math.PI / 2,
+            cone: 0.9,
+            speed: [140, 320],
+            gravity: 260,
+        }
+    );
+}
+
+function flameFill(g: CanvasRenderingContext2D, H: number) {
+    const fill = g.createLinearGradient(0, 0, 0, -H);
+
+    fill.addColorStop(0, 'rgba(160,30,0,0.9)');
+    fill.addColorStop(0.35, 'rgba(255,90,10,0.95)');
+    fill.addColorStop(0.75, 'rgba(255,170,40,0.95)');
+    fill.addColorStop(1, 'rgba(255,230,140,0.95)');
+
+    return fill;
 }
 
 export const firesummon: FxAnimation = ({ stage, from, targets }) =>
@@ -215,12 +319,7 @@ export const firesummon: FxAnimation = ({ stage, from, targets }) =>
 
         const at: Spot = { x, ground, H };
 
-        const fill = stage.g.createLinearGradient(0, 0, 0, -H);
-
-        fill.addColorStop(0, 'rgba(160,30,0,0.9)');
-        fill.addColorStop(0.35, 'rgba(255,90,10,0.95)');
-        fill.addColorStop(0.75, 'rgba(255,170,40,0.95)');
-        fill.addColorStop(1, 'rgba(255,230,140,0.95)');
+        const fill = flameFill(stage.g, H);
 
         const run = timeline(
             stage,
@@ -253,115 +352,10 @@ export const firesummon: FxAnimation = ({ stage, from, targets }) =>
                 flameMan(g, at, t, body, { lean, fill });
                 g.globalAlpha = 1;
             },
-            (t, dt) => {
-                if (t > ERUPT_MS && t < FORM_MS + 200)
-                    perTick(4, dt, () =>
-                        emit(
-                            stage,
-                            {
-                                x: x + rand(-H * 0.18, H * 0.18),
-                                y: ground - rand(0, H * 0.5),
-                            },
-                            {
-                                tints: FLAME,
-                                speed: [60, 160],
-                                angle: [-Math.PI * 0.6, -Math.PI * 0.4],
-                                life: [0.4, 0.8],
-                                scale: [0.6, 0.08],
-                                gravity: -120,
-                            }
-                        )
-                    );
-
-                // Flames lick off the head and shoulders; the footsteps keep smouldering.
-                if (t > FORM_MS && t < TOTAL_MS - 300) {
-                    if (chance(0.8, dt))
-                        emit(
-                            stage,
-                            {
-                                x: x + rand(-H * 0.2, H * 0.2),
-                                y: ground - H * rand(0.65, 0.95),
-                            },
-                            {
-                                tints: FLAME,
-                                speed: [30, 80],
-                                angle: [-Math.PI * 0.6, -Math.PI * 0.4],
-                                life: [0.3, 0.6],
-                                scale: [0.4, 0.05],
-                                gravity: -90,
-                            }
-                        );
-
-                    if (chance(0.3, dt)) {
-                        const step = steps[Math.floor(Math.random() * 2)];
-
-                        emit(
-                            stage,
-                            { x: step.x + rand(-3, 3), y: step.y },
-                            {
-                                tints: EMBER,
-                                speed: [10, 40],
-                                angle: [-Math.PI * 0.7, -Math.PI * 0.3],
-                                life: [0.4, 0.8],
-                                scale: [0.25, 0.04],
-                                gravity: -40,
-                            }
-                        );
-                    }
-                }
-
-                // It ends in a gust of embers.
-                if (t > TOTAL_MS - 450)
-                    perTick(3, dt, () =>
-                        emit(
-                            stage,
-                            {
-                                x: x + rand(-H * 0.2, H * 0.2),
-                                y: ground - rand(0, H),
-                            },
-                            {
-                                tints: EMBER,
-                                speed: [20, 70],
-                                angle: [-Math.PI * 0.8, -Math.PI * 0.2],
-                                life: [0.5, 0.9],
-                                scale: [0.25, 0.04],
-                                gravity: -60,
-                            }
-                        )
-                    );
-            }
+            (t, dt) => emitFlames(stage, at, steps, t, dt)
         );
 
-        schedule(stage, ERUPT_MS, () => {
-            void flash(
-                stage,
-                { x, y: ground - H * 0.3 },
-                '#ff8a1f',
-                H * 1.6,
-                500
-            );
-            void ring(
-                stage,
-                { x, y: ground },
-                '#ffb040',
-                700,
-                H * 0.7,
-                3,
-                0.25
-            );
-            void streakBurst(
-                stage,
-                { x, y: ground },
-                {
-                    colors: EMBER,
-                    count: 18,
-                    angle: -Math.PI / 2,
-                    cone: 0.9,
-                    speed: [140, 320],
-                    gravity: 260,
-                }
-            );
-        });
+        schedule(stage, ERUPT_MS, () => ignite(stage, at));
 
         schedule(stage, FORM_MS, () => {
             void flash(

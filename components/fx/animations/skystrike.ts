@@ -100,11 +100,21 @@ function drawBolt(
     g.restore();
 }
 
-async function strike(
-    { stage, palette, spec }: Parameters<FxAnimation>[0],
-    target: FxTarget,
-    first: boolean
-) {
+type Run = Parameters<FxAnimation>[0];
+
+interface Storm extends Pick<Run, 'stage' | 'palette'> {
+    critical: boolean;
+    target: FxTarget;
+    at: FxPoint;
+    cloudY: number;
+    bolts: Bolt[];
+    arcs: FxPoint[][];
+    halo: HTMLCanvasElement;
+    white: HTMLCanvasElement;
+    struck: boolean;
+}
+
+function stormOf({ stage, palette, spec }: Run, target: FxTarget): Storm {
     const at = target.at;
 
     const top = { x: at.x + rand(-60, 60), y: -30 };
@@ -133,136 +143,191 @@ async function strike(
 
     const white = glow('#ffffff');
 
-    let struck = false;
+    return {
+        stage,
+        palette,
+        critical: spec.critical,
+        target,
+        at,
+        cloudY,
+        bolts,
+        arcs,
+        halo,
+        white,
+        struck: false,
+    };
+}
+
+function drawClouds(
+    g: CanvasRenderingContext2D,
+    { at, cloudY, halo }: Storm,
+    t: number,
+    dark: number
+) {
+    g.globalAlpha = 0.85 * dark;
+    g.fillStyle = '#151b2e';
+    cloudPath(g, at.x, cloudY, 220);
+    g.fill();
+    g.fillStyle = '#222b45';
+    cloudPath(g, at.x + 40, cloudY - 18, 160);
+    g.fill();
+
+    if (t < STRIKE_MS && Math.floor(t / 70) % 3 === 0)
+        sprite(g, halo, at.x + rand(-60, 60), cloudY, 2.2, 1.2, 0.6);
+}
+
+function drawFlash(
+    g: CanvasRenderingContext2D,
+    { at, palette, halo, white }: Storm,
+    after: number
+) {
+    const fade = 1 - clamp01(after / 600);
+
+    sprite(
+        g,
+        white,
+        at.x,
+        at.y,
+        2.6 + easeOutCubic(clamp01(after / 300)) * 1.6,
+        undefined,
+        fade * clamp01((after - 40) / 60)
+    );
+    sprite(g, halo, at.x, at.y, 5, undefined, fade * 0.6);
+
+    g.globalCompositeOperation = 'lighter';
+    g.globalAlpha = 1 - clamp01(after / 500);
+    g.strokeStyle = palette.accent;
+    g.lineWidth = 4 * (1 - clamp01(after / 500)) + 1;
+    g.beginPath();
+
+    const r = 12 + easeOutCubic(clamp01(after / 500)) * 110;
+
+    g.ellipse(at.x, at.y + 18, r, r * 0.32, 0, 0, Math.PI * 2);
+    g.stroke();
+
+    g.globalCompositeOperation = 'source-over';
+    g.globalAlpha = 0.5 * (1 - clamp01((after - 500) / 500));
+    g.fillStyle = '#120a05';
+    g.beginPath();
+    g.ellipse(at.x, at.y + 18, 30, 10, 0, 0, Math.PI * 2);
+    g.fill();
+}
+
+// Static still crawling over the target.
+function drawArcs(
+    g: CanvasRenderingContext2D,
+    { arcs, palette }: Storm,
+    t: number
+) {
+    arcs.forEach((arc, i) => {
+        if (Math.floor((t + i * 37) / 60) % 3 === 0)
+            drawBolt(
+                g,
+                { at: 0, power: 0.35, trunk: arc, forks: [] },
+                palette.core,
+                palette.accent,
+                0.9
+            );
+    });
+}
+
+function drawStorm(
+    g: CanvasRenderingContext2D,
+    storm: Storm,
+    t: number,
+    first: boolean
+) {
+    const { palette, bolts } = storm;
+
+    const gather = clamp01(t / STRIKE_MS);
+
+    const after = t - STRIKE_MS;
+
+    const leave = 1 - clamp01((t - 1050) / 450);
+
+    g.globalCompositeOperation = 'source-over';
+
+    if (first) {
+        g.globalAlpha = 0.32 * gather * leave;
+        g.fillStyle = '#04060e';
+        g.fillRect(0, 0, g.canvas.width, g.canvas.height);
+    }
+
+    drawClouds(g, storm, t, gather * leave);
+
+    for (const bolt of bolts) {
+        const k = t - bolt.at;
+
+        if (k >= 0 && k < FLICKER_MS && Math.floor(k / 30) % 3 !== 1)
+            drawBolt(g, bolt, palette.core, palette.accent, 1);
+    }
+
+    if (after >= 0) drawFlash(g, storm, after);
+
+    if (after > 120 && after < 900) drawArcs(g, storm, t);
+
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = 'source-over';
+}
+
+function land(storm: Storm) {
+    const { stage, palette, critical, target, at } = storm;
+
+    storm.struck = true;
+    void animateEl(
+        stage,
+        target.el?.closest('[data-fx-clip]') ?? target.el,
+        SHAKE,
+        { duration: critical ? 420 : 340 }
+    );
+    void impactSplash(stage, at, palette, {
+        flash: critical ? 150 : 120,
+        flashMs: 400,
+        sheetScale: critical ? 2.4 : 2,
+    });
+    burst(stage, at, palette.tints, critical ? 70 : 50, {
+        speed: [80, 380],
+        life: [0.3, 0.8],
+        gravity: 260,
+    });
+    void streakBurst(stage, at, {
+        colors: ['#ffffff', ...palette.tints],
+        count: critical ? 26 : 18,
+        speed: [180, 420],
+        life: [0.18, 0.4],
+        gravity: 500,
+        width: [1, 2],
+    });
+}
+
+function tickStorm(storm: Storm, t: number, dt: number) {
+    const { stage, palette, at, cloudY } = storm;
+
+    if (t < STRIKE_MS)
+        perTick(2, dt, () =>
+            emit(
+                stage,
+                { x: at.x + rand(-80, 80), y: cloudY + rand(-10, 20) },
+                {
+                    tints: palette.tints,
+                    speed: [5, 25],
+                    life: [0.2, 0.4],
+                    scale: [0.5, 0.05],
+                }
+            )
+        );
+
+    if (!storm.struck && t >= STRIKE_MS) land(storm);
+}
+
+async function strike(run: Run, target: FxTarget, first: boolean) {
+    const storm = stormOf(run, target);
 
     await timeline(
-        stage,
+        run.stage,
         TOTAL_MS,
-        (g, t) => {
-            const gather = clamp01(t / STRIKE_MS);
-
-            const after = t - STRIKE_MS;
-
-            const leave = 1 - clamp01((t - 1050) / 450);
-
-            g.globalCompositeOperation = 'source-over';
-
-            if (first) {
-                g.globalAlpha = 0.32 * gather * leave;
-                g.fillStyle = '#04060e';
-                g.fillRect(0, 0, g.canvas.width, g.canvas.height);
-            }
-
-            g.globalAlpha = 0.85 * gather * leave;
-            g.fillStyle = '#151b2e';
-            cloudPath(g, at.x, cloudY, 220);
-            g.fill();
-            g.fillStyle = '#222b45';
-            cloudPath(g, at.x + 40, cloudY - 18, 160);
-            g.fill();
-
-            if (t < STRIKE_MS && Math.floor(t / 70) % 3 === 0)
-                sprite(g, halo, at.x + rand(-60, 60), cloudY, 2.2, 1.2, 0.6);
-
-            for (const bolt of bolts) {
-                const k = t - bolt.at;
-
-                if (k >= 0 && k < FLICKER_MS && Math.floor(k / 30) % 3 !== 1)
-                    drawBolt(g, bolt, palette.core, palette.accent, 1);
-            }
-
-            if (after >= 0) {
-                const fade = 1 - clamp01(after / 600);
-
-                sprite(
-                    g,
-                    white,
-                    at.x,
-                    at.y,
-                    2.6 + easeOutCubic(clamp01(after / 300)) * 1.6,
-                    undefined,
-                    fade * clamp01((after - 40) / 60)
-                );
-                sprite(g, halo, at.x, at.y, 5, undefined, fade * 0.6);
-
-                g.globalCompositeOperation = 'lighter';
-                g.globalAlpha = 1 - clamp01(after / 500);
-                g.strokeStyle = palette.accent;
-                g.lineWidth = 4 * (1 - clamp01(after / 500)) + 1;
-                g.beginPath();
-
-                const r = 12 + easeOutCubic(clamp01(after / 500)) * 110;
-
-                g.ellipse(at.x, at.y + 18, r, r * 0.32, 0, 0, Math.PI * 2);
-                g.stroke();
-
-                g.globalCompositeOperation = 'source-over';
-                g.globalAlpha = 0.5 * (1 - clamp01((after - 500) / 500));
-                g.fillStyle = '#120a05';
-                g.beginPath();
-                g.ellipse(at.x, at.y + 18, 30, 10, 0, 0, Math.PI * 2);
-                g.fill();
-            }
-
-            if (after > 120 && after < 900) {
-                arcs.forEach((arc, i) => {
-                    if (Math.floor((t + i * 37) / 60) % 3 === 0)
-                        drawBolt(
-                            g,
-                            { at: 0, power: 0.35, trunk: arc, forks: [] },
-                            palette.core,
-                            palette.accent,
-                            0.9
-                        );
-                });
-            }
-
-            g.globalAlpha = 1;
-            g.globalCompositeOperation = 'source-over';
-        },
-        (t, dt) => {
-            if (t < STRIKE_MS)
-                perTick(2, dt, () =>
-                    emit(
-                        stage,
-                        { x: at.x + rand(-80, 80), y: cloudY + rand(-10, 20) },
-                        {
-                            tints: palette.tints,
-                            speed: [5, 25],
-                            life: [0.2, 0.4],
-                            scale: [0.5, 0.05],
-                        }
-                    )
-                );
-
-            if (struck || t < STRIKE_MS) return;
-
-            struck = true;
-            void animateEl(
-                stage,
-                target.el?.closest('[data-fx-clip]') ?? target.el,
-                SHAKE,
-                { duration: spec.critical ? 420 : 340 }
-            );
-            void impactSplash(stage, at, palette, {
-                flash: spec.critical ? 150 : 120,
-                flashMs: 400,
-                sheetScale: spec.critical ? 2.4 : 2,
-            });
-            burst(stage, at, palette.tints, spec.critical ? 70 : 50, {
-                speed: [80, 380],
-                life: [0.3, 0.8],
-                gravity: 260,
-            });
-            void streakBurst(stage, at, {
-                colors: ['#ffffff', ...palette.tints],
-                count: spec.critical ? 26 : 18,
-                speed: [180, 420],
-                life: [0.18, 0.4],
-                gravity: 500,
-                width: [1, 2],
-            });
-        }
+        (g, t) => drawStorm(g, storm, t, first),
+        (t, dt) => tickStorm(storm, t, dt)
     );
 }
 

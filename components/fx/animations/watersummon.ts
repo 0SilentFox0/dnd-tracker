@@ -1,96 +1,29 @@
 import type { FxAnimation } from './types';
+import {
+    FREEZE_MS,
+    frostGlints,
+    iceBody,
+    type Spot,
+    TOTAL_MS,
+} from './watersummon-body';
 
 import { lightBeam } from '@/components/fx/runtime/beam';
-import {
-    clamp01,
-    easeOutCubic,
-    envelope,
-} from '@/components/fx/runtime/easing';
-import {
-    figureHead,
-    figurePath,
-    summonSpot,
-} from '@/components/fx/runtime/figure';
-import {
-    chance,
-    type FxPoint,
-    perTick,
-    rand,
-} from '@/components/fx/runtime/geometry';
-import {
-    emit,
-    flash,
-    ring,
-    shoot,
-} from '@/components/fx/runtime/primitives';
+import { clamp01, easeOutCubic } from '@/components/fx/runtime/easing';
+import { summonSpot } from '@/components/fx/runtime/figure';
+import { chance, perTick, rand } from '@/components/fx/runtime/geometry';
+import { emit, flash, ring, shoot } from '@/components/fx/runtime/primitives';
 import { perTarget } from '@/components/fx/runtime/recipes';
-import { polyPath, twinkle } from '@/components/fx/runtime/shapes';
-import { schedule, timeline } from '@/components/fx/runtime/stage';
+import { schedule, type Stage, timeline } from '@/components/fx/runtime/stage';
 import { streakBurst } from '@/components/fx/runtime/streaks';
 import { glow, spritePx } from '@/components/fx/runtime/texture';
-import { ARCHETYPE_FX } from '@/lib/utils/battle/fx';
 
 const SPOUT_MS = 280;
-
-const FREEZE_MS = ARCHETYPE_FX.watersummon.impactMs;
-
-const TOTAL_MS = 2600;
 
 const SPRAY = ['#ffffff', '#c8f1ff', '#6fd3ff'];
 
 const MIST = ['#e8f6ff', '#cfe8f5', '#b8dcef'];
 
 const ICE = ['#ffffff', '#dff6ff', '#a8e4ff'];
-
-interface Shard {
-    at: FxPoint;
-    angle: number;
-    len: number;
-}
-
-// Ice crystals crusting the head and shoulders, as fractions of the height.
-const SHARDS: Shard[] = [
-    { at: { x: -0.05, y: -0.95 }, angle: -1.9, len: 0.11 },
-    { at: { x: 0.01, y: -0.97 }, angle: -1.6, len: 0.14 },
-    { at: { x: 0.06, y: -0.95 }, angle: -1.25, len: 0.1 },
-    { at: { x: -0.2, y: -0.76 }, angle: -2.3, len: 0.1 },
-    { at: { x: -0.17, y: -0.78 }, angle: -1.9, len: 0.08 },
-    { at: { x: 0.2, y: -0.76 }, angle: -0.85, len: 0.1 },
-    { at: { x: 0.17, y: -0.78 }, angle: -1.25, len: 0.08 },
-    { at: { x: -0.27, y: -0.45 }, angle: 2.6, len: 0.06 },
-    { at: { x: 0.27, y: -0.45 }, angle: 0.5, len: 0.06 },
-];
-
-function shard(g: CanvasRenderingContext2D, s: Shard, H: number, grow: number) {
-    const len = s.len * H * grow;
-
-    const w = len * 0.28;
-
-    const c = Math.cos(s.angle);
-
-    const sn = Math.sin(s.angle);
-
-    const x = s.at.x * H;
-
-    const y = s.at.y * H;
-
-    polyPath(g, [
-        { x: x - sn * w, y: y + c * w },
-        { x: x + c * len, y: y + sn * len },
-        { x: x + sn * w, y: y - c * w },
-    ]);
-    g.fillStyle = 'rgba(225,248,255,0.92)';
-    g.fill();
-    g.strokeStyle = 'rgba(90,170,220,0.9)';
-    g.lineWidth = 0.8;
-    g.stroke();
-}
-
-interface Spot {
-    x: number;
-    ground: number;
-    H: number;
-}
 
 /** A puddle spreading under it, then crusting with frost. */
 function puddle(
@@ -176,113 +109,96 @@ function waterSpout(
     }
 }
 
-/** Waves rolling up inside the body (clipped to `outline`, in the figure's frame). */
-function innerWaves(
-    g: CanvasRenderingContext2D,
-    H: number,
-    time: number,
-    a: number,
-    outline: () => void
-) {
-    g.save();
-    outline();
-    g.clip();
-    g.globalCompositeOperation = 'lighter';
-    g.lineWidth = 1.6;
-
-    for (let w = 0; w < 6; w++) {
-        const y = -((((time * 0.35 + w / 6) % 1) + 0.02) * H);
-
-        g.strokeStyle = `rgba(200,240,255,${0.55 * a})`;
-        g.beginPath();
-
-        for (let sx = -H * 0.32; sx <= H * 0.32; sx += 3)
-            g.lineTo(sx, y + Math.sin(sx * 0.25 + time * 6 + w) * H * 0.02);
-
-        g.stroke();
-    }
-
-    g.restore();
-}
-
-/** Frozen into a body of waves and ice, with cold white eyes. */
-function iceBody(
-    g: CanvasRenderingContext2D,
+// Spray tumbling off the top of the spout.
+function emitSpray(
+    stage: Stage,
     { x, ground, H }: Spot,
     t: number,
-    a: number,
-    fill: CanvasGradient
+    dt: number
 ) {
-    const time = t / 1000;
+    const top = ground - H * 1.25 * easeOutCubic(clamp01((t - SPOUT_MS) / 380));
 
-    const head = figureHead(H);
-
-    const ripple = (p: FxPoint, n: number) => ({
-        x: p.x + Math.sin(time * 4 + n * 1.3 + p.y * 0.08) * H * 0.012,
-        y: p.y,
-    });
-
-    const outline = () => figurePath(g, H, { bulk: 1.1 }, ripple);
-
-    g.save();
-    g.translate(x, ground);
-    spritePx(g, glow('#4ab0ff'), 0, -H * 0.5, H * 1.1, H * 1.4, 0.55 * a);
-    g.globalCompositeOperation = 'source-over';
-    g.globalAlpha = a;
-    g.fillStyle = fill;
-    outline();
-    g.fill();
-    innerWaves(g, H, time, a, outline);
-    g.globalCompositeOperation = 'source-over';
-    g.strokeStyle = `rgba(220,248,255,${0.9 * a})`;
-    g.lineWidth = 1.2;
-    outline();
-    g.stroke();
-    g.globalAlpha = a;
-
-    for (const s of SHARDS)
-        shard(g, s, H, easeOutCubic(clamp01((t - FREEZE_MS) / 300)));
-
-    for (const side of [-1, 1])
-        spritePx(
-            g,
-            glow('#ffffff'),
-            head.x + side * head.r * 0.42,
-            head.y + head.r * 0.1,
-            head.r * 0.9,
-            undefined,
-            a
-        );
-
-    g.restore();
+    perTick(3, dt, () =>
+        emit(
+            stage,
+            {
+                x: x + rand(-H * 0.1, H * 0.1),
+                y: top + rand(0, 10),
+            },
+            {
+                tints: SPRAY,
+                speed: [40, 120],
+                angle: [-Math.PI, 0],
+                life: [0.4, 0.8],
+                scale: [0.3, 0.06],
+                gravity: 380,
+            }
+        )
+    );
 }
 
-/** Frost glints in the air around it. */
-function frostGlints(
-    g: CanvasRenderingContext2D,
-    { x, ground, H }: Spot,
-    t: number
-) {
-    const time = t / 1000;
+// Cold mist rolling off its feet.
+function emitMist(stage: Stage, { x, ground, H }: Spot) {
+    const side = Math.random() < 0.5 ? -1 : 1;
 
-    const glint = envelope(
-        clamp01((t - FREEZE_MS) / (TOTAL_MS - FREEZE_MS)),
-        0.1,
-        0.25
+    emit(
+        stage,
+        {
+            x: x + side * rand(0, H * 0.15),
+            y: ground - rand(0, 6),
+        },
+        {
+            tints: MIST,
+            speed: [15, 40],
+            angle: side < 0 ? [Math.PI * 0.95, Math.PI * 1.05] : [-0.05, 0.05],
+            life: [0.7, 1.1],
+            scale: [0.3, 0.6],
+            drag: 1.2,
+            additive: false,
+            alpha: 0.22,
+        }
     );
+}
 
-    for (let n = 0; n < 5; n++) {
-        const k = (time * 0.9 + n / 5) % 1;
+function gush(stage: Stage, { x, ground, H }: Spot) {
+    void ring(stage, { x, y: ground }, '#9fe0ff', 700, H * 0.6, 3, 0.25);
+    void streakBurst(
+        stage,
+        { x, y: ground },
+        {
+            colors: SPRAY,
+            count: 14,
+            angle: -Math.PI / 2,
+            cone: 0.7,
+            speed: [120, 260],
+            gravity: 420,
+        }
+    );
+}
 
-        twinkle(
-            g,
-            x + Math.sin(n * 2.4) * H * 0.38,
-            ground - H * (0.2 + ((n * 0.37) % 0.8)),
-            4 * Math.sin(k * Math.PI),
-            '#ffffff',
-            glint
-        );
-    }
+function freeze(stage: Stage, { x, ground, H }: Spot) {
+    void flash(stage, { x, y: ground - H * 0.55 }, '#dff6ff', H * 1.3, 420);
+    void streakBurst(
+        stage,
+        { x, y: ground - H * 0.55 },
+        {
+            colors: ICE,
+            count: 16,
+            speed: [80, 200],
+            gravity: 120,
+            life: [0.3, 0.6],
+        }
+    );
+}
+
+function waterFill(g: CanvasRenderingContext2D, H: number) {
+    const fill = g.createLinearGradient(0, 0, 0, -H);
+
+    fill.addColorStop(0, 'rgba(20,70,140,0.88)');
+    fill.addColorStop(0.5, 'rgba(40,130,210,0.82)');
+    fill.addColorStop(1, 'rgba(150,220,255,0.88)');
+
+    return fill;
 }
 
 export const watersummon: FxAnimation = ({ stage, from, targets }) =>
@@ -291,11 +207,7 @@ export const watersummon: FxAnimation = ({ stage, from, targets }) =>
 
         const spot: Spot = { x, ground, H };
 
-        const fill = stage.g.createLinearGradient(0, 0, 0, -H);
-
-        fill.addColorStop(0, 'rgba(20,70,140,0.88)');
-        fill.addColorStop(0.5, 'rgba(40,130,210,0.82)');
-        fill.addColorStop(1, 'rgba(150,220,255,0.88)');
+        const fill = waterFill(stage.g, H);
 
         const run = timeline(
             stage,
@@ -320,56 +232,11 @@ export const watersummon: FxAnimation = ({ stage, from, targets }) =>
                 g.globalAlpha = 1;
             },
             (t, dt) => {
-                // Spray tumbling off the top of the spout.
-                if (t > SPOUT_MS && t < FREEZE_MS) {
-                    const top =
-                        ground -
-                        H * 1.25 * easeOutCubic(clamp01((t - SPOUT_MS) / 380));
+                if (t > SPOUT_MS && t < FREEZE_MS)
+                    emitSpray(stage, spot, t, dt);
 
-                    perTick(3, dt, () =>
-                        emit(
-                            stage,
-                            {
-                                x: x + rand(-H * 0.1, H * 0.1),
-                                y: top + rand(0, 10),
-                            },
-                            {
-                                tints: SPRAY,
-                                speed: [40, 120],
-                                angle: [-Math.PI, 0],
-                                life: [0.4, 0.8],
-                                scale: [0.3, 0.06],
-                                gravity: 380,
-                            }
-                        )
-                    );
-                }
-
-                // Cold mist rolling off its feet.
-                if (t > FREEZE_MS && t < TOTAL_MS - 400 && chance(0.35, dt)) {
-                    const side = Math.random() < 0.5 ? -1 : 1;
-
-                    emit(
-                        stage,
-                        {
-                            x: x + side * rand(0, H * 0.15),
-                            y: ground - rand(0, 6),
-                        },
-                        {
-                            tints: MIST,
-                            speed: [15, 40],
-                            angle:
-                                side < 0
-                                    ? [Math.PI * 0.95, Math.PI * 1.05]
-                                    : [-0.05, 0.05],
-                            life: [0.7, 1.1],
-                            scale: [0.3, 0.6],
-                            drag: 1.2,
-                            additive: false,
-                            alpha: 0.22,
-                        }
-                    );
-                }
+                if (t > FREEZE_MS && t < TOTAL_MS - 400 && chance(0.35, dt))
+                    emitMist(stage, spot);
             }
         );
 
@@ -382,50 +249,9 @@ export const watersummon: FxAnimation = ({ stage, from, targets }) =>
             SPRAY
         );
 
-        schedule(stage, SPOUT_MS, () => {
-            void ring(
-                stage,
-                { x, y: ground },
-                '#9fe0ff',
-                700,
-                H * 0.6,
-                3,
-                0.25
-            );
-            void streakBurst(
-                stage,
-                { x, y: ground },
-                {
-                    colors: SPRAY,
-                    count: 14,
-                    angle: -Math.PI / 2,
-                    cone: 0.7,
-                    speed: [120, 260],
-                    gravity: 420,
-                }
-            );
-        });
+        schedule(stage, SPOUT_MS, () => gush(stage, spot));
 
-        schedule(stage, FREEZE_MS, () => {
-            void flash(
-                stage,
-                { x, y: ground - H * 0.55 },
-                '#dff6ff',
-                H * 1.3,
-                420
-            );
-            void streakBurst(
-                stage,
-                { x, y: ground - H * 0.55 },
-                {
-                    colors: ICE,
-                    count: 16,
-                    speed: [80, 200],
-                    gravity: 120,
-                    life: [0.3, 0.6],
-                }
-            );
-        });
+        schedule(stage, FREEZE_MS, () => freeze(stage, spot));
 
         await run;
     });
