@@ -8,7 +8,7 @@ import {
     spendInspiration,
 } from '@/lib/utils/battle/attack/inspiration';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { d20State, withD20State } from '@/systems/d20/rules/state';
+import { INSPIRATION } from '@/systems/inspiration/rules/ext-codec';
 import { INSPIRATION_RULES } from '@/systems/inspiration/rules/inspiration';
 import type { BattleAttack } from '@/types/battle';
 
@@ -44,7 +44,7 @@ describe('inspiration in attacks', () => {
     it('canUseInspiration needs the rule and the flag', () => {
         const p = createMockParticipant();
 
-        const inspired = withD20State(p, { inspiration: true });
+        const inspired = INSPIRATION.with(p, { available: true });
 
         expect(canUseInspiration(inspired, on)).toBe(true);
         expect(canUseInspiration(inspired, DEFAULT_RULES)).toBe(false);
@@ -52,7 +52,7 @@ describe('inspiration in attacks', () => {
     });
 
     it('spendInspiration clears only the attacker', () => {
-        const a = withD20State(createMockParticipant(), { inspiration: true });
+        const a = INSPIRATION.with(createMockParticipant(), { available: true });
 
         const other = createMockParticipant();
 
@@ -62,23 +62,23 @@ describe('inspiration in attacks', () => {
             on
         );
 
-        expect(d20State(after)).toEqual({ inspirationSpent: true });
+        expect(INSPIRATION.of(after)).toEqual({ spent: true });
         expect(untouched.battleData.system).toBeUndefined();
     });
 
     it('the inspiration of the d20 slot is available, and spending it leaves the slot spent', () => {
-        const p = withD20State(createMockParticipant(), { inspiration: true });
+        const p = INSPIRATION.with(createMockParticipant(), { available: true });
 
         expect(canUseInspiration(p, on)).toBe(true);
 
         const [after] = spendInspiration([p], p.basicInfo.id, on);
 
         expect(canUseInspiration(after, on)).toBe(false);
-        expect(d20State(after).inspirationSpent).toBe(true);
+        expect(INSPIRATION.of(after)?.spent).toBe(true);
     });
 
     it('a system without the inspiration hook cannot use or spend it', () => {
-        const p = withD20State(createMockParticipant(), { inspiration: true });
+        const p = INSPIRATION.with(createMockParticipant(), { available: true });
 
         const wfrp = {
             ...on,

@@ -5,7 +5,8 @@ import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { resetTurnState } from '@/lib/utils/battle/turn/turn-state';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { parseRules } from '@/lib/utils/rules/schema';
-import { d20State, withD20State } from '@/systems/d20/rules/public';
+import { d20State } from '@/systems/d20/rules/public';
+import { INSPIRATION } from '@/systems/inspiration/rules/ext-codec';
 import { OFFHAND } from '@/systems/offhand/rules/ext-codec';
 import {
     retaliationResetState,
@@ -76,15 +77,13 @@ describe('retaliationStateData', () => {
     it('a later d20 write keeps the ext', () => {
         const p = of({ system: slotOf(2) });
 
-        const next = withD20State(p, { inspiration: true });
+        const next = INSPIRATION.with(p, { available: true });
 
         expect(next.battleData.system).toEqual(
             slotOf(2, { inspiration: { available: true } })
         );
-        expect(d20State(next)).toEqual({
-            inspiration: true,
-            retaliation: { used: 2 },
-        });
+        expect(INSPIRATION.of(next)).toEqual({ available: true });
+        expect(retaliationsUsedOf(next)).toBe(2);
     });
 
     it('writes the count into a fresh slot', () => {

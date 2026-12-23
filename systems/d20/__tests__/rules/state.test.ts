@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import {
     d20State,
-    d20StateData,
     withD20State,
 } from '@/systems/d20/rules/state';
+import { INSPIRATION } from '@/systems/inspiration/rules/ext-codec';
 import { OFFHAND } from '@/systems/offhand/rules/ext-codec';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -20,6 +20,8 @@ const of = (
 const stateOf = (p: BattleParticipant) => ({
     ...d20State(p),
     ...OFFHAND.of(p),
+    inspiration: INSPIRATION.of(p)?.available,
+    inspirationSpent: INSPIRATION.of(p)?.spent,
 });
 
 const SAVES = { successes: 1, failures: 2, stable: false };
@@ -95,10 +97,7 @@ describe('d20StateData', () => {
             data: { inspiration: true, ext: { retaliation: { used: 1 } } },
         };
 
-        const data = d20StateData(of({ system: prev }), {
-            inspiration: undefined,
-            inspirationSpent: true,
-        });
+        const data = INSPIRATION.patch(of({ system: prev }), { spent: true });
 
         expect(data.system).toEqual({
             key: 'd20',
@@ -125,7 +124,7 @@ describe('d20StateData', () => {
     });
 
     it('never writes an empty state into a missing slot', () => {
-        expect(d20StateData(of({}), {})).toEqual({});
+        expect(INSPIRATION.patch(of({}), {})).toEqual({});
         expect(
             OFFHAND.patch(of({}), { attackedWithLight: undefined })
         ).toEqual({});

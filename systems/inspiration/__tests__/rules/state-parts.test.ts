@@ -7,7 +7,7 @@ import {
 } from '@/lib/utils/characters/resources/battle';
 import { type Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { d20State, withD20State } from '@/systems/d20/rules/public';
+import { INSPIRATION } from '@/systems/inspiration/rules/ext-codec';
 import type { StoredCharacterState } from '@/types/characters';
 
 const rulesWith = (inspiration: boolean): Ruleset => ({
@@ -28,7 +28,7 @@ describe('d20 fromStored', () => {
             rulesWith(true)
         );
 
-        expect(d20State(p)).toEqual({ inspiration: true });
+        expect(INSPIRATION.of(p)).toEqual({ available: true });
     });
 
     it('never seeds a false: no slot appears', () => {
@@ -53,8 +53,8 @@ describe('d20 fromStored', () => {
 });
 
 describe('d20 persist', () => {
-    const spent = withD20State(createMockParticipant(), {
-        inspirationSpent: true,
+    const spent = INSPIRATION.with(createMockParticipant(), {
+        spent: true,
     });
 
     it('asks to clear the sheet inspiration when it was spent', () => {

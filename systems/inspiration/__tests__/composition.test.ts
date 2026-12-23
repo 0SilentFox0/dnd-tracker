@@ -14,7 +14,7 @@ import type { Ruleset } from '@/lib/utils/rules';
 import { rerollTokenOn, storedInspiration } from '@/lib/utils/rules/reroll-token-on';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import { d20State, withD20State } from '@/systems/d20/rules/public';
+import { INSPIRATION } from '@/systems/inspiration/rules/ext-codec';
 import { setInspiration } from '@/systems/inspiration/server/set-inspiration';
 
 const on = (rules: Ruleset): Ruleset => ({
@@ -45,14 +45,14 @@ describe('inspiration module composition', () => {
         const seed = (rules: Ruleset) =>
             applyCharacterResources(createMockParticipant(), stored, on(rules));
 
-        expect(d20State(seed(dnd5eRules()))).toEqual({ inspiration: true });
+        expect(INSPIRATION.of(seed(dnd5eRules()))).toEqual({ available: true });
         expect(seed(bareD20Rules()).battleData.system).toBeUndefined();
     });
 
     it('inspiration is usable and persisted only with the module', () => {
-        const p = withD20State(createMockParticipant(), {
-            inspiration: true,
-            inspirationSpent: true,
+        const p = INSPIRATION.with(createMockParticipant(), {
+            available: true,
+            spent: true,
         });
 
         expect(canUseInspiration(p, on(dnd5eRules()))).toBe(true);

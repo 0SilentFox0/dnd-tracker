@@ -8,7 +8,7 @@ import type { BattleDb } from '@/lib/utils/battle/store/types';
 import type { LoadedBattle } from '@/lib/utils/battle/store/types';
 import { type Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { withD20State } from '@/systems/d20/rules/state';
+import { INSPIRATION } from '@/systems/inspiration/rules/ext-codec';
 import type { BattleParticipant } from '@/types/battle';
 
 const hero = (
@@ -201,9 +201,9 @@ describe('saveBattle: resources write-back', () => {
     });
 
     it('dead hero is written; inspiration cleared only when spent in the battle', async () => {
-        const a = withD20State(
+        const a = INSPIRATION.with(
             hero('pa', 'ch-a', { currentHp: 0, status: 'dead' }),
-            { inspirationSpent: true }
+            { spent: true }
         );
 
         const { db, tx } = fakeDb([
@@ -232,8 +232,8 @@ describe('saveBattle: resources write-back', () => {
     });
 
     it('clears the inspiration spent in the d20 slot even when resources are not persisted', async () => {
-        const a = withD20State(hero('pa', 'ch-a', { currentHp: 5 }), {
-            inspirationSpent: true,
+        const a = INSPIRATION.with(hero('pa', 'ch-a', { currentHp: 5 }), {
+            spent: true,
         });
 
         const rules: Ruleset = {
@@ -264,8 +264,8 @@ describe('saveBattle: resources write-back', () => {
     });
 
     it('never writes inspiration true from a battle (stale participant value, unspent)', async () => {
-        const a = withD20State(hero('pa', 'ch-a', { currentHp: 5 }), {
-            inspiration: true,
+        const a = INSPIRATION.with(hero('pa', 'ch-a', { currentHp: 5 }), {
+            available: true,
         });
 
         const { db, tx } = fakeDb([{ id: 'ch-a', resources: {} }]);

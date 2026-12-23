@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import '@/lib/utils/rules/systems/registry';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
-import { withD20State } from '@/systems/d20/rules/public';
+import { INSPIRATION } from '@/systems/inspiration/rules/ext-codec';
 import { lairStateData, lairStateOf } from '@/systems/lair/rules/state';
 import { OFFHAND } from '@/systems/offhand/rules/ext-codec';
 import type { BattleParticipant } from '@/types/battle';
@@ -64,7 +64,7 @@ describe('lair ext storage shape', () => {
     it('a d20 write of another module keeps ext.lair as stored', () => {
         const prev = { key: 'd20', data: { ext: { lair: LAIR } } };
 
-        const next = withD20State(of(prev), { inspiration: true });
+        const next = INSPIRATION.with(of(prev), { available: true });
 
         expect(next.battleData.system).toEqual({
             key: 'd20',

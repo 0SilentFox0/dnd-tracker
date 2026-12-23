@@ -7,6 +7,7 @@ import { exhaustionLevel } from '@/lib/utils/battle/conditions';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { composition } from '@/lib/utils/rules/systems/catalog';
 import { d20State } from '@/systems/d20/rules/state';
+import { INSPIRATION } from '@/systems/inspiration/rules/ext-codec';
 import type { GameClassData } from '@/types/classes';
 
 const base = {
@@ -139,7 +140,7 @@ describe('battle start from stored resources', () => {
         expect(p.combatStats.status).toBe('active');
         expect(exhaustionLevel(p)).toBe(0);
         expect(p.battleData.abilityUsage).toEqual({});
-        expect(d20State(p).inspiration).toBeUndefined();
+        expect(INSPIRATION.of(p)?.available).toBeUndefined();
     });
 
     it('HP and temp HP from resources; stored HP above max is clamped', async () => {
@@ -236,16 +237,16 @@ describe('battle start from stored resources', () => {
 
     it('inspiration comes from characteristics.ext when the rule is on', async () => {
         expect(
-            d20State(await build({ inspiration: true }, inspired(true), WITH_INSPIRATION))
-                .inspiration
+            INSPIRATION.of(await build({ inspiration: true }, inspired(true), WITH_INSPIRATION))
+                ?.available
         ).toBe(true);
         expect(
-            d20State(await build({ inspiration: true }, inspired(false), WITH_INSPIRATION))
-                .inspiration
+            INSPIRATION.of(await build({ inspiration: true }, inspired(false), WITH_INSPIRATION))
+                ?.available
         ).toBeUndefined();
         expect(
-            d20State(await build({ inspiration: false }, inspired(true), WITH_INSPIRATION))
-                .inspiration
+            INSPIRATION.of(await build({ inspiration: false }, inspired(true), WITH_INSPIRATION))
+                ?.available
         ).toBeUndefined();
     });
 });

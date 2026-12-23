@@ -1,3 +1,4 @@
+import { INSPIRATION } from './rules/ext-codec';
 import { INSPIRATION_RULES } from './rules/inspiration';
 import { inspirationFromStored, inspirationPersist } from './rules/state-parts';
 
@@ -9,5 +10,6 @@ export const INSPIRATION_MODULE = defineAddon<RuleSystemDefinition>(() => ({
     participant: {
         fromStored: [inspirationFromStored],
         persist: [inspirationPersist],
+        upgradeState: [INSPIRATION.upgrade],
     },
 }));
