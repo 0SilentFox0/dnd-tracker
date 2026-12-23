@@ -8,18 +8,12 @@ export const MODULE_COMBAT_STATS: readonly StatKey[] = moduleVocab(
     'combatStats'
 ).map((e) => e.id as StatKey);
 
-/** Stats an opponent never sees; they read as `neutral` in the projection */
-export const HIDDEN_COMBAT_STATS: readonly StatKey[] = moduleVocab(
-    'combatStats'
-)
-    .filter((e) => e.hidden)
-    .map((e) => e.id as StatKey);
-
 /** Module keys of `combatStats` that players receive as they are */
 export const PUBLIC_MODULE_STATS: readonly string[] = moduleVocab(
     'combatStats'
 ).flatMap((e) => [...(e.hidden ? [] : [e.id]), ...(e.legacyPublic ?? [])]);
 
+/** Stats an opponent never sees, with the value they read as in the projection */
 export const NEUTRAL_HIDDEN_STATS: Partial<BattleParticipantCombatStats> =
     Object.fromEntries(
         moduleVocab('combatStats')

@@ -17,13 +17,11 @@ export const recordRateLimitScope = (
     operation === 'audio' ? 'audio' : undefined;
 
 /** Outside the write scope, like `admitBattleRequest` of a pipeline operation. */
-export async function admitBattleRecord(
+export async function admitBattleScope(
     actor: Actor,
-    operation: string,
-    battleId: string | undefined
+    battleId: string | undefined,
+    rateLimitScope: BattleRateLimitScope | undefined
 ): Promise<void> {
-    const rateLimitScope = recordRateLimitScope(operation);
-
     if (!battleId || !rateLimitScope) return;
 
     await admitBattleRequest(
@@ -32,6 +30,13 @@ export async function admitBattleRecord(
         { rateLimit: defaultPipelineDeps.rateLimit }
     );
 }
+
+export const admitBattleRecord = (
+    actor: Actor,
+    operation: string,
+    battleId: string | undefined
+): Promise<void> =>
+    admitBattleScope(actor, battleId, recordRateLimitScope(operation));
 
 /** Record commands (create/delete/audio) share T10's transaction and live access boundary.
  * They cannot use saveBattle: creation has no scene, deletion removes it, audio has its own seq.

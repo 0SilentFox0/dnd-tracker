@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { HudPill } from '@/components/hud/page';
+import { isRecord } from '@/lib/utils/common/is-record';
 import { formatRelative } from '@/lib/utils/common/relative-time';
 import type { AdminSecurity } from '@/types/admin';
 
@@ -23,10 +24,7 @@ const metaText = (meta: unknown) =>
         : null;
 
 const tokensLeftActive = (meta: unknown) =>
-    !!meta &&
-    typeof meta === 'object' &&
-    'tokensRevoked' in meta &&
-    meta.tokensRevoked === false;
+    isRecord(meta) && meta.tokensRevoked === false;
 
 export function AdminActionFeed({
     actions,

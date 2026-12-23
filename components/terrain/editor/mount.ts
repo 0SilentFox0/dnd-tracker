@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 
 import type { CoreTerrainTool, TerrainEditorApi, TerrainSaveMount, TerrainToolDef } from '@/lib/hooks/terrain';
 
-export type { TerrainSaveContext } from '@/lib/hooks/terrain';
 
 export type WithEditorApi = ReactNode | ((api: TerrainEditorApi) => ReactNode);
 

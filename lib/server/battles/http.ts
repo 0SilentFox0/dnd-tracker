@@ -14,31 +14,17 @@ import {
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import { readBattleScene } from '@/lib/server/battles/read-battle';
-import { ContentError } from '@/lib/server/content/errors';
+import { readContentBody } from '@/lib/server/content/read-content-body';
 import { sessionDmActor } from '@/lib/utils/api/actor';
 import { requireDM } from '@/lib/utils/api/api-auth';
 import { handleApiError } from '@/lib/utils/api/error-handler';
 import { rateLimitResponse } from '@/lib/utils/api/rate-limit';
-import { readJsonBody } from '@/lib/utils/api/read-json-body';
 import { BattleOperationError } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 
 const RECORD_BODY_BYTES: Partial<Record<RecordOperation, number>> = {
     create: BODY_LIMITS.battleMap,
     patch: BODY_LIMITS.battleMap,
 };
-
-async function readRecordBody(
-    req: Request,
-    operation: RecordOperation
-): Promise<unknown> {
-    const body = await readJsonBody(req, RECORD_BODY_BYTES[operation]);
-
-    if (body.ok) return body.value;
-
-    throw body.reason === 'size'
-        ? new ContentError(API_ERRORS.BODY_TOO_LARGE, 413)
-        : new ContentError(API_ERRORS.ASSISTANT_BAD_REQUEST_BODY, 400);
-}
 
 export async function battleRecordHttp(
     req: Request,
@@ -60,7 +46,11 @@ export async function battleRecordHttp(
 
         const raw = ['delete', 'clear-history'].includes(operation)
             ? {}
-            : await readRecordBody(req, operation);
+            : await readContentBody(
+                  req,
+                  RECORD_BODY_BYTES[operation],
+                  API_ERRORS.ASSISTANT_BAD_REQUEST_BODY
+              );
 
         const prepared = await prepareHttpBattleRecord(
             campaignId,

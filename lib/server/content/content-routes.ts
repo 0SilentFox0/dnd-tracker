@@ -7,6 +7,7 @@ import type { ContentKind } from '@/lib/constants/content-kinds';
 import type { AnyContentResource } from '@/lib/server/content/define-resource';
 import { ContentError } from '@/lib/server/content/errors';
 import type { ContentOperation } from '@/lib/server/content/operations';
+import { readContentBody } from '@/lib/server/content/read-content-body';
 import {
     createContent,
     getContent,
@@ -24,19 +25,8 @@ import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
 import { handleApiError } from '@/lib/utils/api/error-handler';
 import { NEED } from '@/lib/utils/api/need';
 import { parseBody } from '@/lib/utils/api/parse-body';
-import { readJsonBody } from '@/lib/utils/api/read-json-body';
 
 export type RouteCtx = { params: Promise<Record<string, string>> };
-
-async function readJson(req: Request, maxBytes?: number): Promise<unknown> {
-    const body = await readJsonBody(req, maxBytes);
-
-    if (body.ok) return body.value;
-
-    throw body.reason === 'size'
-        ? new ContentError(API_ERRORS.BODY_TOO_LARGE, 413)
-        : new ContentError(API_ERRORS.INVALID_JSON, 400);
-}
 
 /** Resolves the actor for the campaign in params, runs fn, maps ContentError  /  anything else to the shared error body. */
 export async function runContent(
@@ -128,7 +118,7 @@ export function collectionRoutes(r: AnyContentResource) {
                         await createContent(
                             r,
                             actor,
-                            await readJson(req, r.maxBodyBytes)
+                            await readContentBody(req, r.maxBodyBytes)
                         ),
                         { status: 201 }
                     )
@@ -196,7 +186,7 @@ export function itemRoutes(r: AnyContentResource) {
                             r,
                             actor,
                             p[r.idParam],
-                            await readJson(req, r.maxBodyBytes)
+                            await readContentBody(req, r.maxBodyBytes)
                         )
                     )
             ),

@@ -34,7 +34,7 @@ import { useTranslator } from '@/lib/i18n/use-translator';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type { TerrainMode, TerrainOwnerRef, TerrainScene } from '@/types/terrain';
 
-export type { TerrainEditorMount, TerrainSaveContext } from './mount';
+export type { TerrainEditorMount } from './mount';
 
 const MASK_LONGEST_EDGE = 1024;
 

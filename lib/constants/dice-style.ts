@@ -201,4 +201,3 @@ export const USER_DICE_IMAGE_CONTENT_TYPES = [
 
 export type UserDiceImageContentType =
     (typeof USER_DICE_IMAGE_CONTENT_TYPES)[number];
-
