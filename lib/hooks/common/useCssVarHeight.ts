@@ -19,16 +19,23 @@ function useCssVarSize(
 
         if (!host || !el) return;
 
-        const sync = () => host.style.setProperty(name, `${el[dimension]}px`);
+        // offset sizes ignore CSS zoom, and the shell header is zoomed on wide monitors
+        const sync = () => {
+            const zoom = (el.currentCSSZoom ?? 1) / (host.currentCSSZoom ?? 1);
+
+            host.style.setProperty(name, `${el[dimension] * zoom}px`);
+        };
 
         sync();
 
         const observer = new ResizeObserver(sync);
 
         observer.observe(el);
+        window.addEventListener('resize', sync);
 
         return () => {
             observer.disconnect();
+            window.removeEventListener('resize', sync);
             host.style.removeProperty(name);
         };
     }, [anchor, name, dimension, selector]);

@@ -38,13 +38,11 @@ export interface SectionEditOps {
 
 export function ScenarioEditorSection({
     campaignId,
-    pageId,
     section: s,
     number,
     ops,
 }: {
     campaignId: string;
-    pageId: string;
     section: ScenarioSection;
     number: string | null;
     ops: SectionEditOps;
@@ -82,20 +80,29 @@ export function ScenarioEditorSection({
                         <div className="sb-row-foot sans">
                             <RowBindings
                                 campaignId={campaignId}
-                                pageId={pageId}
                                 row={r}
-                                onChange={{
-                                    slide: (v) =>
+                                onUnbind={{
+                                    slide: () =>
                                         setContent((c) =>
-                                            setRowSlide(c, s.id, r.id, v)
+                                            setRowSlide(c, s.id, r.id, undefined)
                                         ),
-                                    battle: (v) =>
+                                    battle: () =>
                                         setContent((c) =>
-                                            setRowBattle(c, s.id, r.id, v)
+                                            setRowBattle(
+                                                c,
+                                                s.id,
+                                                r.id,
+                                                undefined
+                                            )
                                         ),
-                                    marker: (v) =>
+                                    marker: () =>
                                         setContent((c) =>
-                                            setRowMarker(c, s.id, r.id, v)
+                                            setRowMarker(
+                                                c,
+                                                s.id,
+                                                r.id,
+                                                undefined
+                                            )
                                         ),
                                 }}
                             />

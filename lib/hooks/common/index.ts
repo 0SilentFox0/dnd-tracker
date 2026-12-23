@@ -109,6 +109,7 @@ export { useSmoothHeight } from './useSmoothHeight';
 export { swipeTarget, useSwipeTabs } from './useSwipeTabs';
 export { useSyncedState } from './useSyncedState';
 export { tabDirection, useTabDirection } from './useTabDirection';
+export { useTallSticky } from './useTallSticky';
 export { useTimeZoneSetting } from './useTimeZoneSetting';
 export { type Toast, useToasts } from './useToasts';
 export { useUnsavedChangesGuard } from './useUnsavedChangesGuard';

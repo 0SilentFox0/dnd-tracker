@@ -24,6 +24,16 @@ vi.mock('@/lib/hooks/show', () => ({
 vi.mock('@/lib/hooks/music', () => ({
     useTracks: () => ({ data: [{ id: 't1', title: 'Болото' }] }),
 }));
+vi.mock('@/lib/hooks/battles', () => ({
+    useBattleBriefs: () => ({ data: [{ id: 'b1', name: 'Засідка' }] }),
+}));
+vi.mock('@/components/scenario/editor/dialogs/BattlePickerDialog', () => ({
+    BattlePickerDialog: ({ onPick }: { onPick: (id: string) => void }) => (
+        <button type="button" onClick={() => onPick('b1')}>
+            pick-battle
+        </button>
+    ),
+}));
 vi.mock('@/lib/hooks/world', () => ({
     useWorldMap: () => ({ data: { markers: [{ id: 'm1', name: 'Табір' }] } }),
 }));
@@ -157,11 +167,40 @@ describe('section inspector', () => {
         click('Прибрати музику розділу');
         expect(section()).not.toHaveProperty('trackId');
 
-        click('Прив\'язати місце до розділу');
+        click('Прив\'язати місце');
         click('pick-marker');
         expect(section().marker).toEqual({ mapId: 'w', markerId: 'm1' });
         click('Відв\'язати місце');
         expect(section()).not.toHaveProperty('marker');
+    });
+
+    it('binds a battle to the focused row and unbinds it', () => {
+        render(<Harness rowId="r2" />);
+        click('Прив\'язати бій');
+        click('pick-battle');
+        expect(section().rows.map((r) => r.battleId)).toEqual([
+            undefined,
+            'b1',
+            undefined,
+        ]);
+        expect(screen.getByText('Засідка')).toBeTruthy();
+
+        click('Відв\'язати бій');
+        expect(section().rows[1].battleId).toBeUndefined();
+    });
+
+    it('keeps the section place and puts the next one on a row', () => {
+        render(<Harness rowId="r2" />);
+        click('Прив\'язати місце');
+        click('pick-marker');
+        click('Прив\'язати місце');
+        click('pick-marker');
+
+        expect(section().marker).toBeTruthy();
+        expect(section().rows[1].marker).toEqual({
+            mapId: 'w',
+            markerId: 'm1',
+        });
     });
 
     it('a slide thumbnail scrolls to its row', () => {

@@ -26,6 +26,7 @@ vi.mock('@/lib/hooks/show', () => ({
                       updatedAt: '',
                   }
                 : undefined,
+        isError: id === 'gone',
     }),
     useDecks: () => ({ data: [] }),
 }));
@@ -53,12 +54,11 @@ const doc = { type: 'doc' as const, content: [] };
 
 describe('RowBindings', () => {
     it("чипи прив'язок і відв'язування", () => {
-        const onChange = { slide: vi.fn(), battle: vi.fn(), marker: vi.fn() };
+        const onUnbind = { slide: vi.fn(), battle: vi.fn(), marker: vi.fn() };
 
         render(
             <RowBindings
                 campaignId="c"
-                pageId="p1"
                 row={{
                     id: 'r',
                     story: doc,
@@ -66,7 +66,7 @@ describe('RowBindings', () => {
                     slide: { deckId: 'd1', slideId: 'slide-a' },
                     battleId: 'b1',
                 }}
-                onChange={onChange}
+                onUnbind={onUnbind}
             />
         );
 
@@ -76,46 +76,56 @@ describe('RowBindings', () => {
         fireEvent.click(
             screen.getByRole('button', { name: "Відв'язати слайд" })
         );
-        expect(onChange.slide).toHaveBeenCalledWith(undefined);
+        expect(onUnbind.slide).toHaveBeenCalled();
 
         fireEvent.click(screen.getByRole('button', { name: "Відв'язати бій" }));
-        expect(onChange.battle).toHaveBeenCalledWith(undefined);
+        expect(onUnbind.battle).toHaveBeenCalled();
     });
 
     it('слайд зник — «недоступно»', () => {
         render(
             <RowBindings
                 campaignId="c"
-                pageId="p1"
                 row={{
                     id: 'r',
                     story: doc,
                     notes: doc,
                     slide: { deckId: 'd1', slideId: 'slide-gone' },
                 }}
-                onChange={{ slide: vi.fn(), battle: vi.fn(), marker: vi.fn() }}
+                onUnbind={{ slide: vi.fn(), battle: vi.fn(), marker: vi.fn() }}
             />
         );
 
         expect(screen.getByText('Слайд недоступний')).toBeTruthy();
     });
 
-    it("без прив'язок — кнопки «Слайд» і «Бій»", () => {
-        render(
+    it('shows nothing without bindings: they are added in the inspector', () => {
+        const { container } = render(
             <RowBindings
                 campaignId="c"
-                pageId="p1"
                 row={{ id: 'r', story: doc, notes: doc }}
-                onChange={{ slide: vi.fn(), battle: vi.fn(), marker: vi.fn() }}
+                onUnbind={{ slide: vi.fn(), battle: vi.fn(), marker: vi.fn() }}
             />
         );
 
-        expect(
-            screen.getByRole('button', { name: "Прив'язати слайд" })
-        ).toBeTruthy();
-        expect(
-            screen.getByRole('button', { name: "Прив'язати бій" })
-        ).toBeTruthy();
+        expect(container.querySelector('.sb-bindings')).toBeNull();
+    });
+
+    it('names a slide of a deleted deck unavailable', () => {
+        render(
+            <RowBindings
+                campaignId="c"
+                row={{
+                    id: 'r',
+                    story: doc,
+                    notes: doc,
+                    slide: { deckId: 'gone', slideId: 'slide-a' },
+                }}
+                onUnbind={{ slide: vi.fn(), battle: vi.fn(), marker: vi.fn() }}
+            />
+        );
+
+        expect(screen.getByText('Слайд недоступний')).toBeTruthy();
     });
 
     it("чип місця й відв'язка прибирає прив'язку", () => {
@@ -125,19 +135,18 @@ describe('RowBindings', () => {
             isLoading: false,
         };
 
-        const onChange = { slide: vi.fn(), battle: vi.fn(), marker: vi.fn() };
+        const onUnbind = { slide: vi.fn(), battle: vi.fn(), marker: vi.fn() };
 
         render(
             <RowBindings
                 campaignId="c"
-                pageId="p1"
                 row={{
                     id: 'r',
                     story: doc,
                     notes: doc,
                     marker: { mapId: 'w', markerId: 'm1' },
                 }}
-                onChange={onChange}
+                onUnbind={onUnbind}
             />
         );
 
@@ -145,6 +154,6 @@ describe('RowBindings', () => {
         fireEvent.click(
             screen.getByRole('button', { name: "Відв'язати місце" })
         );
-        expect(onChange.marker).toHaveBeenCalledWith(undefined);
+        expect(onUnbind.marker).toHaveBeenCalled();
     });
 });

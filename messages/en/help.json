@@ -195,7 +195,7 @@
       },
       "s1": {
         "heading": "Links to slides and battles",
-        "b0": "A scenario row can be linked to a show slide, a battle or a place on the map: in the editor, use the buttons under the row's notes. While reading, the link sits above the text: the slide is shown with a button or a double click, and the battle starts and opens from the same place."
+        "b0": "A scenario row can be linked to a show slide, a battle or a place on the map: in the editor, put the cursor in the row and pick the link in the right panel. What is already linked is shown under the row's notes. While reading, the link sits above the text: the slide is shown with a button or a double click, and the battle starts and opens from the same place."
       },
       "s2": {
         "heading": "Show and play panel",

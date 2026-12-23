@@ -2,19 +2,24 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { MapPin, Music } from 'lucide-react';
+import { MapPin, Music, Swords } from 'lucide-react';
 
+import { BattlePickerDialog } from '../dialogs/BattlePickerDialog';
 import { SectionTrackDialog } from '../dialogs/SectionTrackDialog';
 import { RevealSettings } from '../rows/RevealSettings';
 import { IconPicker } from './IconPicker';
 import { SectionSlides } from './SectionSlides';
 
 import { HudButton } from '@/components/hud';
+import { BattleChip } from '@/components/scenario/chips/BattleChip';
 import { MarkerChip } from '@/components/scenario/chips/MarkerChip';
 import { SectionTrackChip } from '@/components/scenario/chips/SectionTrackChip';
 import { Presence } from '@/components/ui/presence';
 import { MarkerPickerDialog } from '@/components/world/nav/MarkerPickerDialog';
 import {
+    bindTargetRow,
+    setRowBattle,
+    setRowMarker,
     setRowSlide,
     setSectionMarker,
     setSectionTrack,
@@ -41,9 +46,16 @@ export function SectionPanel({
 
     const td = useTranslations('scenarioDesk.inspector');
 
-    const [picking, setPicking] = useState<'track' | 'marker' | null>(null);
+    const [picking, setPicking] = useState<
+        'track' | 'battle' | 'marker' | null
+    >(null);
 
     const { section: s, number, rowId } = target;
+
+    const battleRow = bindTargetRow(s, rowId, 'battleId');
+
+    // the section holds one place; further ones go to its rows
+    const markerRow = bindTargetRow(s, rowId, 'marker');
 
     return (
         <div className="sd-panel">
@@ -95,8 +107,36 @@ export function SectionPanel({
                 />
             </div>
             <div className="sd-field">
+                <span className="sd-field-label">{t('bindings.battle')}</span>
+                {s.rows.map(
+                    (r) =>
+                        r.battleId && (
+                            <BattleChip
+                                key={r.id}
+                                campaignId={campaignId}
+                                battleId={r.battleId}
+                                onRemove={() =>
+                                    setContent((c) =>
+                                        setRowBattle(c, s.id, r.id, undefined)
+                                    )
+                                }
+                            />
+                        )
+                )}
+                {battleRow && (
+                    <HudButton
+                        type="button"
+                        className="sd-addline sd-field-add"
+                        onClick={() => setPicking('battle')}
+                    >
+                        <Swords className="size-4" aria-hidden />
+                        {t('bindings.bindBattle')}
+                    </HudButton>
+                )}
+            </div>
+            <div className="sd-field">
                 <span className="sd-field-label">{t('bindings.marker')}</span>
-                {s.marker ? (
+                {s.marker && (
                     <MarkerChip
                         campaignId={campaignId}
                         marker={s.marker}
@@ -106,14 +146,30 @@ export function SectionPanel({
                             )
                         }
                     />
-                ) : (
+                )}
+                {s.rows.map(
+                    (r) =>
+                        r.marker && (
+                            <MarkerChip
+                                key={r.id}
+                                campaignId={campaignId}
+                                marker={r.marker}
+                                onRemove={() =>
+                                    setContent((c) =>
+                                        setRowMarker(c, s.id, r.id, undefined)
+                                    )
+                                }
+                            />
+                        )
+                )}
+                {(!s.marker || markerRow) && (
                     <HudButton
                         type="button"
                         className="sd-addline sd-field-add"
                         onClick={() => setPicking('marker')}
                     >
                         <MapPin className="size-4" aria-hidden />
-                        {t('sectionHeader.bindMarker')}
+                        {t('bindings.bindMarker')}
                     </HudButton>
                 )}
             </div>
@@ -156,6 +212,21 @@ export function SectionPanel({
                     />
                 )}
             </Presence>
+            <Presence show={picking === 'battle'}>
+                {(open) => (
+                    <BattlePickerDialog
+                        campaignId={campaignId}
+                        open={open}
+                        onOpenChange={(v) => !v && setPicking(null)}
+                        onPick={(battleId) =>
+                            battleRow &&
+                            setContent((c) =>
+                                setRowBattle(c, s.id, battleRow, battleId)
+                            )
+                        }
+                    />
+                )}
+            </Presence>
             <Presence show={picking === 'marker'}>
                 {(open) => (
                     <MarkerPickerDialog
@@ -164,7 +235,9 @@ export function SectionPanel({
                         onOpenChange={(v) => !v && setPicking(null)}
                         onPick={(marker) =>
                             setContent((c) =>
-                                setSectionMarker(c, s.id, marker)
+                                s.marker && markerRow
+                                    ? setRowMarker(c, s.id, markerRow, marker)
+                                    : setSectionMarker(c, s.id, marker)
                             )
                         }
                     />

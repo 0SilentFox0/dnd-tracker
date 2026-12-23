@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import { ColorSwatch } from '@/components/common/fields/ColorSwatch';
+import { LEGEND_SWATCH } from '@/components/scenario/book/ScenarioLegend';
 import type { LegendEntry, LegendKind } from '@/types/scenario';
 
 // hex twins of the dark book palette, the starting colour for entries saved before free colours
@@ -29,6 +30,10 @@ export function LegendColorPicker({
         <ColorSwatch
             color={entry.color ?? KIND_HEX[entry.kind]}
             label={t('legendColor')}
+            preview={
+                entry.color ? undefined : LEGEND_SWATCH[entry.kind].background
+            }
+            className="size-5 rounded-sm"
             onChange={onChange}
         />
     );

@@ -23,13 +23,26 @@ export function PagePanel({
 }) {
     const t = useTranslations('scenario.props');
 
+    const tStatuses = useTranslations('scenario.pageStatuses');
+
+    const about = [tStatuses(form.values.status), form.values.arc.trim()]
+        .filter(Boolean)
+        .join(' · ');
+
     // mounted on first open: the form loads the roster
     const [opened, setOpened] = useState(false);
 
     return (
         <div className="sd-panel">
             <Disclosure
-                summary={t('title')}
+                summary={
+                    <>
+                        <span>{t('title')}</span>
+                        <span className="sd-page-about" aria-hidden title={about}>
+                            {about}
+                        </span>
+                    </>
+                }
                 onOpenChange={(open) => open && setOpened(true)}
                 className="border-b-0"
                 triggerClassName="sd-page-toggle"

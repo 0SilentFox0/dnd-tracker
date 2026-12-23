@@ -1,9 +1,11 @@
-import type { CSSProperties } from 'react';
 import { useTranslations } from 'next-intl';
 
 import type { LegendEntry, LegendKind } from '@/types/scenario';
 
-const LEGEND_SWATCH: Record<LegendKind, CSSProperties> = {
+export const LEGEND_SWATCH: Record<
+    LegendKind,
+    { background: string; outline?: string }
+> = {
     read: { background: 'var(--blood)' },
     choice: { background: 'var(--night)' },
     token: { background: 'var(--verdigris)' },

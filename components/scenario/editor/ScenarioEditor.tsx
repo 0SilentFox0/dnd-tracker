@@ -422,7 +422,6 @@ export function ScenarioEditor({
                         <ScenarioEditorSection
                             key={s.id}
                             campaignId={campaignId}
-                            pageId={page.id}
                             section={s}
                             number={numberOf(i)}
                             ops={sectionOps}

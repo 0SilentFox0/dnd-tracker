@@ -11,7 +11,7 @@ import { SlideThumb } from '@/components/show/SlideThumb';
 import { Presence } from '@/components/ui/presence';
 import { useDeck } from '@/lib/hooks/show';
 import { scrollToRow } from '@/lib/utils/scenario/section-scroll';
-import { slideTargetRow } from '@/lib/utils/scenario/structure';
+import { bindTargetRow } from '@/lib/utils/scenario/structure';
 import type {
     ScenarioRowSlide,
     ScenarioSection,
@@ -80,7 +80,7 @@ export function SectionSlides({
 
     const [picking, setPicking] = useState<string | null>(null);
 
-    const target = slideTargetRow(section, rowId);
+    const target = bindTargetRow(section, rowId, 'slide');
 
     const bound = section.rows.flatMap((r) =>
         r.slide ? [{ rowId: r.id, slide: r.slide }] : []
