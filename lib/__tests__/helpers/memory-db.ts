@@ -48,67 +48,72 @@ const matches = (row: Row, where: Row = {}): boolean =>
 const stored = (value: unknown) =>
     value instanceof Date ? value : JSON.parse(JSON.stringify(value));
 
-/** Prisma over arrays: columns, defaults, required fields and relations come from the real schema; raw SQL only for the statements listed in `raw`. */
-export function memoryDb() {
-    const tables = new Map<string, Row[]>();
+type Field = (typeof Prisma.dmmf.datamodel.models)[number]['fields'][number];
 
-    let ids = 0;
+const columnsOf = (name: string) =>
+    modelOf(name).fields.filter((f) => f.kind !== 'object');
 
-    const table = (name: string): Row[] => {
-        const rows = tables.get(name) ?? [];
+function defaultOf(name: string, field: Field, id: string): unknown {
+    if (field.isUpdatedAt) return new Date();
 
-        tables.set(name, rows);
+    if (field.hasDefaultValue) {
+        const value = field.default;
+
+        if (plain(value)) return value.name === 'now' ? new Date() : id;
+
+        return field.type === 'Json' ? JSON.parse(String(value)) : value;
+    }
+
+    if (field.isRequired)
+        throw new Error(`memory db: ${name}.${field.name} is required`);
+
+    return null;
+}
+
+function newRow(name: string, data: Row, id: string): Row {
+    const columns = columnsOf(name);
+
+    const unknown = Object.keys(data).find(
+        (key) => !columns.some((f) => f.name === key)
+    );
+
+    if (unknown) throw new Error(`memory db: no column ${name}.${unknown}`);
+
+    return Object.fromEntries(
+        columns.map((f) => [
+            f.name,
+            data[f.name] === undefined
+                ? defaultOf(name, f, id)
+                : stored(data[f.name]),
+        ])
+    );
+}
+
+function applyChange(row: Row, data: Row) {
+    for (const [key, value] of Object.entries(data)) {
+        if (value === undefined) continue;
+
+        row[key] =
+            plain(value) && typeof value.increment === 'number'
+                ? Number(row[key]) + value.increment
+                : stored(value);
+    }
+}
+
+class Tables {
+    private rows = new Map<string, Row[]>();
+
+    private ids = 0;
+
+    private table(name: string): Row[] {
+        const rows = this.rows.get(name) ?? [];
+
+        this.rows.set(name, rows);
 
         return rows;
-    };
+    }
 
-    const defaultOf = (
-        name: string,
-        field: (typeof Prisma.dmmf.datamodel.models)[number]['fields'][number]
-    ): unknown => {
-        if (field.isUpdatedAt) return new Date();
-
-        if (field.hasDefaultValue) {
-            const value = field.default;
-
-            if (plain(value))
-                return value.name === 'now' ? new Date() : `${name}-${++ids}`;
-
-            return field.type === 'Json' ? JSON.parse(String(value)) : value;
-        }
-
-        if (field.isRequired)
-            throw new Error(`memory db: ${name}.${field.name} is required`);
-
-        return null;
-    };
-
-    const insert = (name: string, data: Row): Row => {
-        const { fields } = modelOf(name);
-
-        const unknown = Object.keys(data).find(
-            (key) => !fields.some((f) => f.name === key && f.kind !== 'object')
-        );
-
-        if (unknown) throw new Error(`memory db: no column ${name}.${unknown}`);
-
-        const row = Object.fromEntries(
-            fields
-                .filter((f) => f.kind !== 'object')
-                .map((f) => [
-                    f.name,
-                    data[f.name] === undefined
-                        ? defaultOf(name, f)
-                        : stored(data[f.name]),
-                ])
-        );
-
-        table(name).push(row);
-
-        return row;
-    };
-
-    const related = (name: string, row: Row, key: string, query: unknown) => {
+    private related(name: string, row: Row, key: string, query: unknown) {
         const field = modelOf(name).fields.find((f) => f.name === key);
 
         if (!field) throw new Error(`memory db: no field ${name}.${key}`);
@@ -117,7 +122,9 @@ export function memoryDb() {
 
         const target = lower(field.type);
 
-        const from = field.relationFromFields?.length
+        const owns = !!field.relationFromFields?.length;
+
+        const link = owns
             ? field
             : modelOf(target).fields.find(
                   (f) =>
@@ -125,89 +132,127 @@ export function memoryDb() {
                       f.relationFromFields?.length
               );
 
-        const [own, other] =
-            from === field
-                ? [from.relationFromFields?.[0], from.relationToFields?.[0]]
-                : [from?.relationToFields?.[0], from?.relationFromFields?.[0]];
+        const from = String(link?.relationFromFields?.[0]);
+
+        const to = String(link?.relationToFields?.[0]);
 
         const nested = plain(query) ? (query as Query) : {};
 
-        const rows = find(target, {
+        const rows = this.find(target, {
             ...nested,
-            where: { ...nested.where, [String(other)]: row[String(own)] },
+            where: {
+                ...nested.where,
+                ...(owns ? { [to]: row[from] } : { [from]: row[to] }),
+            },
         });
 
         return field.isList ? rows : (rows[0] ?? null);
-    };
+    }
 
-    const shape = (name: string, row: Row, { select, include }: Query): Row => {
+    private shape(name: string, row: Row, { select, include }: Query): Row {
         const picked = Object.entries(select ?? include ?? {})
             .filter(([, on]) => on)
-            .map(([key, query]) => [key, related(name, row, key, query)]);
+            .map(([key, query]) => [key, this.related(name, row, key, query)]);
 
         return { ...(select ? {} : row), ...Object.fromEntries(picked) };
-    };
+    }
 
-    const find = (name: string, query: Query = {}): Row[] =>
-        table(name)
-            .filter((row) => matches(row, query.where))
-            .slice(0, query.take)
-            .map((row) => shape(name, row, query));
+    private one(name: string, query: Query): Row {
+        const [row] = this.find(name, query);
 
-    const change = (name: string, row: Row, data: Row) => {
-        for (const [key, value] of Object.entries(data)) {
-            if (value === undefined) continue;
-
-            row[key] =
-                plain(value) && typeof value.increment === 'number'
-                    ? Number(row[key]) + value.increment
-                    : stored(value);
-        }
-    };
-
-    const updateMany = (name: string, { where, data }: Query) => {
-        const rows = table(name).filter((row) => matches(row, where));
-
-        for (const row of rows) change(name, row, data as Row);
-
-        return rows;
-    };
-
-    const first = async (name: string, query: Query) =>
-        find(name, query)[0] ?? null;
-
-    const orThrow = (name: string, row: Row | null | undefined): Row => {
         if (!row) throw new Error(`memory db: no ${name} row`);
 
         return row;
-    };
+    }
 
-    const delegate = (name: string) => ({
-        findFirst: (q: Query) => first(name, q),
-        findUnique: (q: Query) => first(name, q),
-        findUniqueOrThrow: async (q: Query) =>
-            orThrow(name, await first(name, q)),
-        findMany: async (q?: Query) => find(name, q),
-        create: async (q: Query) =>
-            shape(name, insert(name, q.data as Row), q),
-        createMany: async ({ data }: Query) => ({
-            count: (data as Row[]).map((row) => insert(name, row)).length,
-        }),
-        update: async (q: Query) =>
-            shape(name, orThrow(name, updateMany(name, q)[0]), q),
-        updateMany: async (q: Query) => ({ count: updateMany(name, q).length }),
-        deleteMany: async ({ where }: Query = {}) => {
-            const rows = table(name);
+    find(name: string, query: Query = {}): Row[] {
+        return this.table(name)
+            .filter((row) => matches(row, query.where))
+            .slice(0, query.take)
+            .map((row) => this.shape(name, row, query));
+    }
 
-            const kept = rows.filter((row) => !matches(row, where));
+    insert(name: string, data: Row): Row {
+        const row = newRow(name, data, `${name}-${++this.ids}`);
 
-            tables.set(name, kept);
+        this.table(name).push(row);
 
-            return { count: rows.length - kept.length };
-        },
-    });
+        return row;
+    }
 
-    const raw = async (sql: TemplateStringsArray, ...values: unknown[]) => {
+    update(name: string, { where, data }: Query): number {
+        const rows = this.table(name).filter((row) => matches(row, where));
+
+        for (const row of rows) applyChange(row, data as Row);
+
+        return rows.length;
+    }
+
+    remove(name: string, where?: Row): number {
+        const rows = this.table(name);
+
+        const kept = rows.filter((row) => !matches(row, where));
+
+        this.rows.set(name, kept);
+
+        return rows.length - kept.length;
+    }
+
+    delegate(name: string) {
+        modelOf(name);
+
+        const first = async (q: Query) => this.find(name, q)[0] ?? null;
+
+        return {
+            findFirst: first,
+            findUnique: first,
+            findUniqueOrThrow: async (q: Query) => this.one(name, q),
+            findMany: async (q?: Query) => this.find(name, q),
+            create: async (q: Query) =>
+                this.shape(name, this.insert(name, q.data as Row), q),
+            createMany: async ({ data }: Query) => ({
+                count: (data as Row[]).map((row) => this.insert(name, row))
+                    .length,
+            }),
+            update: async (q: Query) => {
+                this.one(name, { where: q.where });
+                this.update(name, q);
+
+                return this.one(name, q);
+            },
+            updateMany: async (q: Query) => ({ count: this.update(name, q) }),
+            deleteMany: async ({ where }: Query = {}) => ({
+                count: this.remove(name, where),
+            }),
+        };
+    }
+}
+
+function writeResources(tables: Tables, params: unknown[]): number {
+    const campaignId = params.at(-1);
+
+    let written = 0;
+
+    for (let i = 0; i + 3 < params.length; i += 3) {
+        const [id, resources, effects] = params.slice(i, i + 3);
+
+        written += tables.update('character', {
+            where: { id, campaignId },
+            data: {
+                resources: JSON.parse(String(resources)),
+                ...(effects != null && {
+                    sheetEffects: JSON.parse(String(effects)),
+                }),
+            },
+        });
+    }
+
+    return written;
+}
+
+const rawSql =
+    (tables: Tables) =>
+    async (sql: TemplateStringsArray, ...values: unknown[]) => {
         const text = sql.join('?');
 
         const params = values.flatMap((v) =>
@@ -215,47 +260,34 @@ export function memoryDb() {
         );
 
         if (/SELECT id FROM campaigns WHERE id = \?/.test(text))
-            return find('campaign', { where: { id: params[0] } });
+            return tables.find('campaign', { where: { id: params[0] } });
 
         if (/FROM characters WHERE id IN/.test(text))
-            return find('character', { where: { id: { in: params } } });
+            return tables.find('character', { where: { id: { in: params } } });
 
-        if (/UPDATE characters AS c\s+SET resources/.test(text)) {
-            const campaignId = params.pop();
-
-            let written = 0;
-
-            for (let i = 0; i < params.length; i += 3) {
-                const [id, resources, effects] = params.slice(i, i + 3);
-
-                written += updateMany('character', {
-                    where: { id, campaignId },
-                    data: {
-                        resources: JSON.parse(String(resources)),
-                        ...(effects != null && {
-                            sheetEffects: JSON.parse(String(effects)),
-                        }),
-                    },
-                }).length;
-            }
-
-            return written;
-        }
+        if (/UPDATE characters AS c\s+SET resources/.test(text))
+            return writeResources(tables, params);
 
         throw new Error(`memory db: unknown SQL ${text}`);
     };
 
+/** Prisma over arrays: columns, defaults, required fields and relations come from the real schema; raw SQL only for the statements in `rawSql`. */
+export function memoryDb() {
+    const tables = new Tables();
+
+    const sql = rawSql(tables);
+
     const db: object = new Proxy(
         {
             $transaction: async (work: (tx: object) => unknown) => work(db),
-            $queryRaw: raw,
-            $executeRaw: raw,
+            $queryRaw: sql,
+            $executeRaw: sql,
         } as Record<string, unknown>,
         {
             get: (own, key) =>
                 typeof key === 'symbol' || key === 'then'
                     ? undefined
-                    : (own[key] ??= delegate(modelOf(key) && key)),
+                    : (own[key] ??= tables.delegate(key)),
         }
     );
 
