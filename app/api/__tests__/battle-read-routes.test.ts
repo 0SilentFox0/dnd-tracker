@@ -430,6 +430,7 @@ describe('PATCH /battles/[battleId]', () => {
         expect(prisma.battleScene.update).toHaveBeenCalledWith({
             where: { id: 'b1', version: 0 },
             data: { name: 'Нова назва', version: { increment: 1 } },
+            select: { id: true },
         });
     });
 

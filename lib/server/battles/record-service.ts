@@ -317,6 +317,7 @@ async function patchBattleRecord(
                       }),
                 version: { increment: 1 },
             },
+            select: { id: true },
         });
 
     if (relinkId === undefined) await save(prisma);
