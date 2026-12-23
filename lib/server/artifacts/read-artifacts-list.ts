@@ -1,9 +1,36 @@
 import 'server-only';
+import {
+    ArmorModifierType,
+    ArtifactModifierType,
+    ItemModifierType,
+} from '@/lib/constants/artifacts';
 import { prisma } from '@/lib/db';
 import { embedRows } from '@/lib/server/content/embeds';
 import { abilitySummary } from '@/lib/utils/abilities/summary';
+import { isRecord } from '@/lib/utils/common/is-record';
 import { itemStatsFromRow } from '@/lib/utils/items/item-row';
-import type { ArtifactListItem } from '@/types/artifacts';
+import type {
+    ArtifactListItem,
+    ArtifactModifierRecord,
+} from '@/types/artifacts';
+
+/** What `itemStatsFromRow`, `canEquipOffHand` and `matchesAppliesTo` read from a list row. */
+const LIST_MODIFIER_TYPES: ReadonlySet<unknown> = new Set([
+    ItemModifierType.STATS,
+    ArtifactModifierType.TRAITS,
+    ArtifactModifierType.ATTACK_TYPE,
+    ...Object.values(ArmorModifierType),
+]);
+
+function listModifiers(raw: unknown): { modifiers?: ArtifactModifierRecord[] } {
+    const kept = (Array.isArray(raw) ? raw : []).flatMap((m) =>
+        isRecord(m) && LIST_MODIFIER_TYPES.has(m.type) && m.value != null
+            ? [{ type: String(m.type), value: String(m.value) }]
+            : []
+    );
+
+    return kept.length > 0 ? { modifiers: kept } : {};
+}
 
 function itemKindBadge(row: { modifiers?: unknown }) {
     const stats = itemStatsFromRow(row);
@@ -13,7 +40,7 @@ function itemKindBadge(row: { modifiers?: unknown }) {
     return stats?.unique === false ? { itemKind: 'gear' as const } : {};
 }
 
-/** `abilities` and `modifiers` are read for the summary and the badge only; the whole record is `GET …/artifacts/[id]`. */
+/** `abilities` go out as a summary and `modifiers` reduced; the whole record is `GET …/artifacts/[id]`. */
 export async function readArtifactsList(
     campaignId: string
 ): Promise<ArtifactListItem[]> {
@@ -38,6 +65,7 @@ export async function readArtifactsList(
     return embedded.map(({ abilities, modifiers, ...row }) => ({
         ...row,
         ...itemKindBadge({ modifiers }),
+        ...listModifiers(modifiers),
         abilitySummary: abilitySummary('artifact', { id: row.id, abilities }),
     }));
 }

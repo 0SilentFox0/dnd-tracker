@@ -88,7 +88,7 @@ export function PropertyFields({
     const applies = property.appliesTo;
 
     const { candidates, first } = useMemo(() => {
-        const library = (artifacts ?? []) as ItemRowLike[];
+        const library = artifacts ?? [];
 
         const probe = (appliesTo: AppliesTo): ItemRowLike => ({
             id: 'probe',

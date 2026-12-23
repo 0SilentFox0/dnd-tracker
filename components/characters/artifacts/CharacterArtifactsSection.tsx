@@ -18,15 +18,13 @@ import { useNotify } from '@/lib/hooks/common';
 import { canEquipOffHand } from '@/lib/utils/artifacts/off-hand';
 import { isPropertyRow, isUniqueRow } from '@/lib/utils/items/item-row';
 import { resolveItemRow } from '@/lib/utils/items/resolve';
+import type { ArtifactListItem } from '@/types/artifacts';
 import type { EquippedItems } from '@/types/inventory';
 
-export interface ArtifactOption {
-    id: string;
-    name: string;
-    slot: string;
-    icon?: string | null;
-    modifiers?: unknown;
-}
+export type ArtifactOption = Pick<
+    ArtifactListItem,
+    'id' | 'name' | 'slot' | 'icon' | 'modifiers'
+>;
 
 interface CharacterArtifactsSectionProps {
     campaignId: string;

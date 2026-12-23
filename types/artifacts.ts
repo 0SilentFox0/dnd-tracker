@@ -4,6 +4,12 @@ import type { ArmorStats } from '@/lib/utils/artifacts/armor-stats';
 import type { WeaponStats } from '@/lib/utils/artifacts/weapon-stats';
 import type { ItemStats } from '@/lib/utils/items/item-stats';
 
+/** A record of the artifact's `modifiers` column. */
+export interface ArtifactModifierRecord {
+    type: string;
+    value: string;
+}
+
 export interface ArtifactListItem {
     id: string;
     name: string;
@@ -15,6 +21,8 @@ export interface ArtifactListItem {
     abilitySummary?: AbilityFlowSummary[];
     artifactSet?: { id: string; name: string } | null;
     itemKind?: 'property' | 'gear';
+    /** Only the records that say what the item is and where it fits; absent when it has none. */
+    modifiers?: ArtifactModifierRecord[];
 }
 
 export interface ArtifactCardData {
