@@ -48,6 +48,8 @@ export interface SpellMapContext {
     upcastTargets?: number;
     /** Declared overcast extension: wider range, area and target count */
     extension?: CastExtension;
+    /** Targets the player cannot see: picked by id they are answered like unknown ones */
+    unseen?: ReadonlySet<string>;
 }
 
 export type { SpellTemplate };

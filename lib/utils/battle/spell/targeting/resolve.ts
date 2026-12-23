@@ -42,7 +42,7 @@ import type { CastTargeting as SpellTargetingDef } from '@/lib/utils/spells/mode
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
-const SIGHTED_KINDS: ReadonlySet<SpellTargetingDef['kind']> = new Set([
+const PICKED_KINDS: ReadonlySet<SpellTargetingDef['kind']> = new Set([
     'ally',
     'enemy',
     'allyDead',
@@ -87,9 +87,14 @@ function pickedOrError(
     targeting: SpellTargetingDef,
     ctx: Base
 ): BattleParticipant[] | SpellTargetResolution {
-    const { ps, caster, map, live, chosenIds } = ctx;
+    const { ps, caster, map, live, chosenIds, mapCtx } = ctx;
 
-    const chosen = [...new Set(chosenIds)].map((id) => findParticipant(ps, id));
+    // the other kinds take whoever they reach, the sent ids choose nobody
+    const unseen = PICKED_KINDS.has(targeting.kind) ? mapCtx?.unseen : undefined;
+
+    const chosen = [...new Set(chosenIds)].map((id) =>
+        unseen?.has(id) ? undefined : findParticipant(ps, id)
+    );
 
     if (chosen.some((p) => !p))
         return fail(textRef('battleActions.spell.target.targetMissing'));
@@ -116,7 +121,7 @@ function pickedOrError(
         return fail(textRef('battleActions.spell.target.targetOutOfRange'));
 
     const hidden =
-        map && SIGHTED_KINDS.has(targeting.kind)
+        map && PICKED_KINDS.has(targeting.kind)
             ? modeTargetHiddenText(map, caster, picked, ps)
             : null;
 

@@ -162,6 +162,7 @@ export async function castAnswer(
         critPause: false,
         skipCounter: true,
         serverRolls: true,
+        serverTargets: true,
         rng: mulberry32(pending.hidden.seed + 1 + pending.hidden.attempts),
     })(
         ctx,

@@ -49,6 +49,7 @@ import { resolveSpellSource } from '@/lib/utils/battle/spell/resolve-source';
 import { splitSaveRolls } from '@/lib/utils/battle/spell/save-rolls';
 import { BattleRuleError, systemEvent } from '@/lib/utils/battle/store';
 import { REJECT } from '@/lib/utils/battle/store/reject';
+import { unseenTargetIds } from '@/lib/utils/battle/validation/unseen-targets';
 import { type Rng, rngOf } from '@/lib/utils/common/rng';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 
@@ -73,6 +74,8 @@ export function createSpellMutation(
         serverRolls?: boolean;
         critPause?: boolean;
         skipCounter?: boolean;
+        /** The server itself picked the target of the request (a counter answers the open cast) */
+        serverTargets?: boolean;
         rng?: Rng;
     } = {}
 ) {
@@ -104,17 +107,24 @@ export function createSpellMutation(
 
         assertMayCast(caster, order);
 
-        const blocked =
-            data.preview ||
-            resume ||
+        const repeated =
+            !!resume ||
             replay?.seed !== undefined ||
-            replay?.counteredBy !== undefined
+            replay?.counteredBy !== undefined;
+
+        const unseen: ReadonlySet<string> =
+            repeated || options.serverTargets
+                ? new Set()
+                : unseenTargetIds(ctx, order, caster);
+
+        const blocked =
+            data.preview || repeated
                 ? undefined
                 : targetGate({
                       participants: order,
                       actorId: data.casterId,
                       targetIds: PICKED_KINDS.has(definition.targeting.kind)
-                          ? data.targetIds
+                          ? data.targetIds.filter((id) => !unseen.has(id))
                           : [],
                       rules: ctx.meta.rules,
                       map: ctx.meta.map,
@@ -203,7 +213,7 @@ export function createSpellMutation(
             spell,
             source,
             castLevel,
-            system
+            { system, unseen }
         );
 
         const picks = await resolvePicks(

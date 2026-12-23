@@ -30,9 +30,11 @@ export function assertAbilityTargets(
         owner?: BattleParticipant;
         onMap?: boolean;
         map?: BattleMapConfig | null;
+        /** Targets the player cannot see: answered like unknown ones */
+        unseen?: ReadonlySet<string>;
     } = {}
 ): string[] {
-    const { owner, onMap = false, map } = ctx;
+    const { owner, onMap = false, map, unseen } = ctx;
 
     const targetIds = [...new Set(rawTargetIds)];
 
@@ -42,7 +44,9 @@ export function assertAbilityTargets(
             API_ERRORS.ABILITY_TOO_MANY_TARGETS
         );
 
-    const targets = targetIds.map((id) => findParticipant(ps, id));
+    const targets = targetIds.map((id) =>
+        unseen?.has(id) ? undefined : findParticipant(ps, id)
+    );
 
     if (targets.some((t) => !t))
         throw new BattleRuleError('invalid_target', API_ERRORS.NOT_FOUND);

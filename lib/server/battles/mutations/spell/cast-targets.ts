@@ -182,7 +182,7 @@ export function resolveCastTargets(
     spell: Spellcast,
     source: SpellSource,
     castLevel: number | undefined,
-    system?: SystemSlot
+    { system, unseen }: { system?: SystemSlot; unseen: ReadonlySet<string> }
 ): Resolution {
     const { definition } = spell;
 
@@ -195,7 +195,7 @@ export function resolveCastTargets(
         order,
         caster,
         targeting,
-        data.targetIds
+        data.targetIds.filter((id) => !unseen.has(id))
     );
 
     const magic = definition.casting?.magic;
@@ -223,6 +223,7 @@ export function resolveCastTargets(
             castLevel,
             upcastTargets: definition.upcastTargets,
             extension,
+            unseen,
         }
     );
 
