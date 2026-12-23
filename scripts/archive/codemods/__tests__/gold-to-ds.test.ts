@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { rewriteGold } from '@/scripts/codemods/gold-to-ds';
+import { rewriteGold } from '@/scripts/archive/codemods/gold-to-ds';
 
 const cls = (c: string) => `<div className="${c}" />`;
 
