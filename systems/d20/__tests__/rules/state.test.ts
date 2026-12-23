@@ -47,9 +47,7 @@ describe('module state in the d20 slot', () => {
     });
 
     it("another system's slot is ignored", () => {
-        expect(stateOf(of({ system: { key: 'other', data: {} } }))).toEqual(
-            {}
-        );
+        expect(stateOf(of({ system: { key: 'other', data: {} } }))).toEqual({});
     });
 
     it('drops an invalid field and keeps the rest', () => {
@@ -122,9 +120,9 @@ describe('a write of one module', () => {
 
     it('never writes an empty state into a missing slot', () => {
         expect(INSPIRATION.patch(of({}), {})).toEqual({});
-        expect(
-            OFFHAND.patch(of({}), { attackedWithLight: undefined })
-        ).toEqual({});
+        expect(OFFHAND.patch(of({}), { attackedWithLight: undefined })).toEqual(
+            {}
+        );
     });
 
     it('an already written slot stays even when it empties', () => {
@@ -203,8 +201,6 @@ describe('state in ext (upgrade-on-read)', () => {
             system: { key: 'd20', data: { deathSaves: SAVES } },
         });
 
-        expect(stateOf(DEATH_SAVES.with(p, undefined))).toEqual(
-            {}
-        );
+        expect(stateOf(DEATH_SAVES.with(p, undefined))).toEqual({});
     });
 });
