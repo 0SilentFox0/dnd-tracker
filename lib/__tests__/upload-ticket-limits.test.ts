@@ -38,15 +38,57 @@ describe('upload ticket guard: fixtures', () => {
         expect(
             entries(`export const POST = (req) => withDM(req, async (a) => {
                 const blocked = await limitUploadTicket(a.userId, 'slide-upload');
-                return blocked ?? createSlide(1);
+                if (blocked) return blocked;
+                return createSlide(1);
             });`)
         ).toEqual([{ file: 'route.ts', name: 'POST', limited: true }]);
+    });
+
+    it.each([
+        ['drops the result', `await limitUploadTicket('u', 'x');`],
+        [
+            'only looks at the result',
+            `const blocked = await limitUploadTicket('u', 'x');
+            if (blocked) console.warn(blocked);`,
+        ],
+        [
+            'returns something else',
+            `const blocked = await limitUploadTicket('u', 'x');
+            if (blocked) return null;`,
+        ],
+        [
+            'limits on one branch only',
+            `if (req.big) {
+                const blocked = await limitUploadTicket('u', 'x');
+                if (blocked) return blocked;
+            }`,
+        ],
+        [
+            'returns the result from a callback only',
+            `await run(async () => {
+                const blocked = await limitUploadTicket('u', 'x');
+                if (blocked) return blocked;
+            });`,
+        ],
+        [
+            'issues another ticket before the limit',
+            `await createSlide(2);
+            const blocked = await limitUploadTicket('u', 'x');
+            if (blocked) return blocked;`,
+        ],
+    ])('rejects an entry that %s', (_, before) => {
+        expect(
+            entries(`export async function POST(req) {
+                ${before}
+                return createSlide(1);
+            }`)
+        ).toEqual([{ file: 'route.ts', name: 'POST', limited: false }]);
     });
 
     it('ignores functions that only remove files', () => {
         expect(
             entries(`export const POST = (req) => {
-                limitUploadTicket('u', 'x'); return createSlide(1);
+                return createSlide(1);
             };
             export const DELETE = () => removeSlide(1);`)
         ).toHaveLength(1);
@@ -54,13 +96,13 @@ describe('upload ticket guard: fixtures', () => {
 });
 
 describe('upload ticket guard: repo', () => {
-    const found = ticketEntries(
-        ['app', 'lib', 'systems']
-            .flatMap(sources)
-            .map((file) => ({ file, text: readSource(file) }))
-    );
+    const files = ['app', 'lib', 'systems']
+        .flatMap(sources)
+        .map((file) => ({ file, text: readSource(file) }));
 
-    it('every function that hands out a signed upload URL calls limitUploadTicket', () => {
+    const found = ticketEntries(files);
+
+    it('every function that hands out a signed upload URL first returns the refusal of limitUploadTicket', () => {
         expect(
             found.filter((e) => !e.limited).map((e) => `${e.file}: ${e.name}`)
         ).toEqual([]);
@@ -68,5 +110,17 @@ describe('upload ticket guard: repo', () => {
 
     it('still sees the known issuers', () => {
         expect(found.length).toBeGreaterThanOrEqual(8);
+    });
+
+    it('would notice any of them ignoring the refusal', () => {
+        const ignoring = ticketEntries(
+            files.map(({ file, text }) => ({
+                file,
+                text: text.replaceAll('if (blocked) return blocked;', ''),
+            }))
+        );
+
+        expect(ignoring.filter((e) => e.limited)).toEqual([]);
+        expect(ignoring.length).toBeGreaterThanOrEqual(found.length);
     });
 });

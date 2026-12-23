@@ -36,17 +36,55 @@ function enclosing(n: ts.Node): { name: string; node: ts.Node } | undefined {
     return undefined;
 }
 
-function mentions(node: ts.Node, name: string): boolean {
-    let found = false;
+/** The name in `const name = await limitUploadTicket(…)`. */
+function limitResult(s: ts.Statement): string | undefined {
+    if (!ts.isVariableStatement(s)) return undefined;
 
-    const visit = (n: ts.Node) => {
-        if (ts.isIdentifier(n) && n.text === name) found = true;
-        else if (!found) ts.forEachChild(n, visit);
-    };
+    const [{ name, initializer }] = s.declarationList.declarations;
 
-    visit(node);
+    return ts.isIdentifier(name) &&
+        initializer &&
+        ts.isAwaitExpression(initializer) &&
+        ts.isCallExpression(initializer.expression) &&
+        initializer.expression.expression.getText() === LIMITER
+        ? name.text
+        : undefined;
+}
 
-    return found;
+/** `if (name) return name;`, with or without braces. */
+function returnsIfSet(s: ts.Statement | undefined, name: string): boolean {
+    if (!s || !ts.isIfStatement(s) || s.expression.getText() !== name)
+        return false;
+
+    const then = ts.isBlock(s.thenStatement)
+        ? s.thenStatement.statements[0]
+        : s.thenStatement;
+
+    return (
+        !!then &&
+        ts.isReturnStatement(then) &&
+        then.expression?.getText() === name
+    );
+}
+
+/** Whether a refusal is returned before `n` on every path: the check stands earlier in a block around `n`. */
+function limitedBefore(n: ts.Node, owner: ts.Node): boolean {
+    for (let at = n; at !== owner; at = at.parent) {
+        if (!ts.isBlock(at.parent)) continue;
+
+        const before = at.parent.statements.filter((s) => s.end <= at.pos);
+
+        if (
+            before.some((s, i) => {
+                const name = limitResult(s);
+
+                return !!name && returnsIfSet(before[i + 1], name);
+            })
+        )
+            return true;
+    }
+
+    return false;
 }
 
 type Parsed = SourceText & { tree?: ts.SourceFile };
@@ -78,7 +116,7 @@ function usersOf(name: string, parsed: Parsed): TicketFunction[] {
                 users.push({
                     file,
                     name: owner.name,
-                    limited: mentions(owner.node, LIMITER),
+                    limited: limitedBefore(n, owner.node),
                 });
         }
 
@@ -92,7 +130,7 @@ function usersOf(name: string, parsed: Parsed): TicketFunction[] {
 
 const isRouteFile = (file: string) => /(^|\/)route\.ts$/.test(file);
 
-/** Follows a signed upload URL up its callers; a chain ends at the first function that limits, at a route handler, or at a function nobody calls. */
+/** Follows a signed upload URL up its callers; a chain ends at the first function that returns the refusal of the limit, at a route handler, or at a function nobody calls. */
 export function ticketEntries(files: SourceText[]): TicketFunction[] {
     const parsed: Parsed[] = files.map((f) => ({ ...f }));
 
@@ -100,17 +138,23 @@ export function ticketEntries(files: SourceText[]): TicketFunction[] {
 
     const seen = new Set([SIGNER]);
 
+    const add = (e: TicketFunction) => {
+        const key = `${e.file}:${e.name}`;
+
+        const limited = e.limited && (entries.get(key)?.limited ?? true);
+
+        entries.set(key, { ...e, limited });
+    };
+
     const queue: { name: string; from?: TicketFunction }[] = [{ name: SIGNER }];
 
     for (const { name, from } of queue) {
         const users = parsed.flatMap((f) => usersOf(name, f));
 
-        if (users.length === 0 && from)
-            entries.set(`${from.file}:${from.name}`, from);
+        if (users.length === 0 && from) add(from);
 
         for (const user of users) {
-            if (user.limited || isRouteFile(user.file))
-                entries.set(`${user.file}:${user.name}`, user);
+            if (user.limited || isRouteFile(user.file)) add(user);
             else if (!seen.has(user.name)) {
                 seen.add(user.name);
                 queue.push({ name: user.name, from: user });
