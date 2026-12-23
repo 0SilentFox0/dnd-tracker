@@ -392,6 +392,27 @@ describe('a newer version from outside', () => {
         expect(result.current.content.legend[0].label).toBe('mine');
         expect(client.getQueryData(key)).toMatchObject({ version: 3 });
     });
+
+    it('is our own when a refetch overtakes the reply to the save', async () => {
+        const { result, arrive } = mount();
+
+        const finish = await startSave(result, 'mine');
+
+        await arrive(2, 'mine');
+        await finish(2);
+        expect(result.current.state).toBe('saved');
+
+        vi.mocked(api.saveScenarioContent).mockResolvedValueOnce({
+            version: 3,
+        });
+        act(() => result.current.setContent(rename('mine, longer')));
+        await act(async () => vi.advanceTimersByTimeAsync(1500));
+
+        expect(
+            vi.mocked(api.saveScenarioContent).mock.lastCall?.[2]
+        ).toMatchObject({ expectedVersion: 2 });
+        expect(result.current.state).toBe('saved');
+    });
 });
 
 describe('a meta save that marks the scene played', () => {
