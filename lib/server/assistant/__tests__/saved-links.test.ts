@@ -24,7 +24,7 @@ vi.mock('@/lib/server/content/resources', async (original) => {
 });
 
 import { createContentActions } from '../actions/content';
-import { importedLinks } from '../actions/saved-links';
+import { importLinks } from '../actions/saved-links';
 import { confirmationNotice } from '../policy';
 import type { AssistantCaller, AssistantWriteAction } from '../types';
 
@@ -55,7 +55,7 @@ const caller: AssistantCaller = {
 beforeEach(() => {
     vi.clearAllMocks();
     h.keys.mockResolvedValue([
-        { id: 'u1', name: 'Goblin', slug: null },
+        { id: 'u1', name: 'Goblin', slug: 'goblin' },
         { id: 'u2', name: 'Orc', slug: null },
     ]);
     h.find.mockImplementation(async (_actor: Actor, id: string) => ({
@@ -64,26 +64,68 @@ beforeEach(() => {
     }));
 });
 
-it('an import compares its links with the records it updates by name', async () => {
-    const input = { body: { units: [{ name: ' goblin ', avatar: OLD }] } };
+const importRows = (
+    rows: Array<Record<string, unknown>>,
+    mode: 'create' | 'update' | 'skip' = 'update'
+) =>
+    importLinks(actor, 'content.import', { kind: 'units', body: { rows, mode } });
 
-    expect(await importedLinks(actor, 'units.import', input)).toEqual([OLD]);
-    expect(
-        await importedLinks(actor, 'content.import', {
-            kind: 'units',
-            body: { rows: input.body.units },
-        })
-    ).toEqual([OLD]);
+it('an import row is compared with the record it updates', async () => {
+    expect(await importRows([{ name: ' goblin ', avatar: OLD }])).toEqual([]);
     expect(h.find).not.toHaveBeenCalledWith(actor, 'u2', expect.anything());
+    expect(await importRows([{ name: 'Goblin', avatar: NEW }])).toEqual([NEW]);
+});
+
+it('a link another record holds is new for this one', async () => {
+    expect(
+        await importRows([
+            { name: 'Goblin', avatar: OLD },
+            { name: 'Orc', avatar: OLD },
+        ])
+    ).toEqual([OLD]);
+    // the slug picks the record, the name of another one does not help
+    expect(
+        await importRows([{ slug: 'goblin', name: 'Orc', avatar: NEW }])
+    ).toEqual([NEW]);
+    expect(await importRows([{ name: 'Elf', avatar: OLD }])).toEqual([OLD]);
+});
+
+it('import rows that write nothing bring no links', async () => {
+    const rows = [{ name: 'Goblin', avatar: NEW }];
+
+    expect(await importRows(rows, 'skip')).toEqual([]);
+    expect(await importRows(rows, 'create')).toEqual([]);
+});
+
+it('a link inside a JSON text cell is seen', async () => {
+    expect(
+        await importRows([
+            {
+                name: 'Goblin',
+                description: String.raw`{"src":"\u0068ttps:\/\/new.example\/b.png"}`,
+            },
+        ])
+    ).toEqual([NEW]);
+});
+
+it('a unit import only adds units, so the links of every added unit are new', async () => {
+    const units = (rows: Array<Record<string, unknown>>) =>
+        importLinks(actor, 'units.import', { body: { units: rows } });
+
+    expect(await units([{ name: 'Goblin', avatar: NEW }])).toEqual([]);
+    expect(await units([{ name: 'goblin', avatar: OLD }])).toEqual([OLD]);
+    expect(
+        await units([
+            { name: 'Goblin', avatar: OLD },
+            { name: 'Elf', avatar: OLD },
+        ])
+    ).toEqual([OLD]);
+    expect(h.find).not.toHaveBeenCalled();
 });
 
 it('an import without links reads nothing', async () => {
-    expect(
-        await importedLinks(actor, 'units.import', {
-            body: { units: [{ name: 'Goblin' }] },
-        })
-    ).toEqual([]);
-    expect(await importedLinks(actor, 'rules.update', {})).toEqual([]);
+    expect(await importRows([{ name: 'Goblin' }])).toEqual([]);
+    expect(await importLinks(actor, 'rules.update', {})).toBeUndefined();
     expect(h.keys).not.toHaveBeenCalled();
 });
 

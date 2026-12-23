@@ -1,10 +1,10 @@
 import 'server-only';
+import type { ContentImportInput } from '@/lib/schemas/content-import';
 import type { AnyContentResource } from '@/lib/server/content/define-resource';
+import { planImport } from '@/lib/server/content/import/import-content';
 import { loadKeys } from '@/lib/server/content/import/slug';
-import { CONTENT_RESOURCES } from '@/lib/server/content/resources';
-import { externalLinks } from '@/lib/utils/ai/external-links';
+import { addedLinks, externalLinks } from '@/lib/utils/ai/external-links';
 import type { Actor } from '@/lib/utils/api/actor';
-import { nameKey } from '@/lib/utils/content/import';
 import type { ImportKind } from '@/types/content-import';
 
 type Row = Record<string, unknown>;
@@ -15,48 +15,57 @@ export const recordLinks = (
 ): string[] =>
     row ? [...externalLinks(row), ...(resource.linksOf?.(row) ?? [])] : [];
 
-/** Links already held by the records an import updates by name; other operations show them in the preview. */
-export async function importedLinks(
+async function contentImportLinks(
     actor: Actor,
-    operation: string,
-    input: Row
+    kind: ImportKind,
+    { rows, mode }: Pick<ContentImportInput, 'rows' | 'mode'>
 ): Promise<string[]> {
-    const body = (input.body ?? {}) as { rows?: Row[]; units?: Row[] };
-
-    const target: { kind: ImportKind; rows?: Row[] } | null =
-        operation === 'content.import'
-            ? { kind: input.kind as ImportKind, rows: body.rows }
-            : operation === 'units.import'
-              ? { kind: 'units', rows: body.units }
-              : null;
-
-    if (!target) return [];
-
-    const names = new Set(
-        (target.rows ?? []).flatMap((row) =>
-            typeof row.name === 'string' && externalLinks(row).size
-                ? [nameKey(row.name)]
-                : []
-        )
-    );
-
-    const resource = CONTENT_RESOURCES[target.kind];
-
-    if (!resource || !names.size) return [];
-
-    const matched = (await loadKeys(actor.campaignId, target.kind)).filter((row) =>
-        names.has(nameKey(row.name))
-    );
+    const { resource, plans } = await planImport(actor, kind, { rows, mode });
 
     const links: string[] = [];
 
-    for (const { id } of matched)
-        links.push(
-            ...recordLinks(
-                resource,
-                (await resource.find(actor, id, 'write')) as Row | null
-            )
-        );
+    for (const [i, { status, existingId, body }] of plans.entries()) {
+        const incoming = [rows[i], body];
+
+        if (status !== 'pending' || !externalLinks(incoming).size) continue;
+
+        const saved = existingId
+            ? ((await resource.find(actor, existingId, 'write')) as Row | null)
+            : null;
+
+        links.push(...addedLinks(recordLinks(resource, saved), incoming));
+    }
 
     return links;
+}
+
+/** `units.import` adds the units whose exact name is free and skips the rest. */
+async function unitImportLinks(actor: Actor, units: Row[]): Promise<string[]> {
+    const taken = new Set(
+        (await loadKeys(actor.campaignId, 'units')).map((unit) => unit.name)
+    );
+
+    return [
+        ...externalLinks(units.filter(({ name }) => !taken.has(String(name)))),
+    ];
+}
+
+/** Links an import brings, each row compared with the very record it updates; undefined for other operations. */
+export async function importLinks(
+    actor: Actor,
+    operation: string,
+    input: Row
+): Promise<string[] | undefined> {
+    if (operation !== 'content.import' && operation !== 'units.import')
+        return undefined;
+
+    if (!externalLinks(input).size) return [];
+
+    return operation === 'units.import'
+        ? unitImportLinks(actor, (input.body as { units: Row[] }).units)
+        : contentImportLinks(
+              actor,
+              input.kind as ImportKind,
+              input.body as ContentImportInput
+          );
 }

@@ -13,7 +13,7 @@ import { contentMediaHandoff } from './content-media';
 import { operationPreview } from './content-operation-preview';
 import { contentOperationState } from './content-preview';
 import { contentSnapshot, jsonContent, snapshotHash } from './content-snapshot';
-import { importedLinks } from './saved-links';
+import { importLinks } from './saved-links';
 import {
     defaultSourcePreview,
     selectionDigest,
@@ -64,7 +64,7 @@ type Deps = {
         locale: Locale | null
     ) => Promise<unknown>;
     sourcePreview?: (actor: Actor, input: unknown) => Promise<SourceSelection>;
-    savedLinks?: typeof importedLinks;
+    importLinks?: typeof importLinks;
 };
 
 type Ports = {
@@ -73,7 +73,7 @@ type Ports = {
     snapshot: NonNullable<Deps['snapshot']>;
     loadState: NonNullable<Deps['operationState']>;
     sourcePreview: NonNullable<Deps['sourcePreview']>;
-    savedLinks: NonNullable<Deps['savedLinks']>;
+    importLinks: NonNullable<Deps['importLinks']>;
 };
 
 type Operation = ContentOperation;
@@ -116,7 +116,7 @@ function resolvePorts(deps: Deps): Ports {
                 : (actor, _state, operation, input) =>
                       contentOperationState(actor, operation, input)),
         sourcePreview: deps.sourcePreview ?? defaultSourcePreview,
-        savedLinks: deps.savedLinks ?? importedLinks,
+        importLinks: deps.importLinks ?? importLinks,
     };
 }
 
@@ -372,7 +372,9 @@ async function prepareOperation(
         warnings: draft.warnings,
         effects: draft.effects,
         preconditions,
-        newLinks,
+        newLinks:
+            newLinks ??
+            (await ports.importLinks(caller.actor, operation.id, input)),
     };
 }
 
@@ -395,14 +397,9 @@ const writeAction = (
     effect: 'write',
     confirmation: confirmationOf(operation),
     prepare: async (caller, raw) =>
-        ports.guard(caller.actor.campaignId, async () => ({
-            ...(await prepareOperation(ports, operation, caller, raw)),
-            savedLinks: await ports.savedLinks(
-                caller.actor,
-                operation.id,
-                raw as Record<string, unknown>
-            ),
-        })),
+        ports.guard(caller.actor.campaignId, () =>
+            prepareOperation(ports, operation, caller, raw)
+        ),
     execute: async (ctx, input) =>
         withContentEffects(ctx, ALL_REFERENCE_KINDS, async () => {
             const data = await ports.invoke(

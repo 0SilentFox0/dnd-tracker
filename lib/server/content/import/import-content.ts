@@ -110,16 +110,13 @@ async function writeRow(
     } else await writePlan(resource, actor, plan, kind, deps);
 }
 
-export async function importContent(
+/** What each row will do: which record it updates or creates, and with what body. */
+export async function planImport(
     actor: Actor,
     kind: ImportKind,
-    input: ContentImportInput,
+    input: Pick<ContentImportInput, 'rows' | 'mode'>,
     deps: ImportDeps = DEFAULT_IMPORT_DEPS
-): Promise<ImportReport> {
-    assertCan(actor, NEED.write);
-
-    await deps.assertKind?.(actor, kind);
-
+): Promise<{ resource: AnyContentResource; plans: Plan[] }> {
     const spec = IMPORT_SPECS[kind];
 
     const resource = deps.resource(kind);
@@ -147,7 +144,23 @@ export async function importContent(
         claimed: new Set(),
     };
 
-    const plans = input.rows.map((raw, i) => planRow(raw, i + 1, ctx));
+    return {
+        resource,
+        plans: input.rows.map((raw, i) => planRow(raw, i + 1, ctx)),
+    };
+}
+
+export async function importContent(
+    actor: Actor,
+    kind: ImportKind,
+    input: ContentImportInput,
+    deps: ImportDeps = DEFAULT_IMPORT_DEPS
+): Promise<ImportReport> {
+    assertCan(actor, NEED.write);
+
+    await deps.assertKind?.(actor, kind);
+
+    const { resource, plans } = await planImport(actor, kind, input, deps);
 
     const run: ImportRun = { actor, kind, resource, deps };
 

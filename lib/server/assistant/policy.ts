@@ -34,13 +34,15 @@ const RULE_REASONS: Record<ConfirmationRule, ConfirmationReason | null> = {
     'new-campaign': 'new-campaign',
 };
 
+// shown for context: related records and the state of the whole campaign, not the record being changed
+const CONTEXT_PATHS = new Set(['$dependencies', '$operation']);
+
 /** Links of the input that the changed records do not hold yet. */
 function newLinks(preview: PreparedPreview, input: unknown): string[] {
     if (preview.newLinks) return [...new Set(preview.newLinks)];
 
-    // `$dependencies` shows related records, not the changed one
     const before = preview.changes.flatMap((change) =>
-        change.path === '$dependencies' ? [] : [change.before]
+        CONTEXT_PATHS.has(change.path) ? [] : [change.before]
     );
 
     return addedLinks([before, preview.savedLinks], input);

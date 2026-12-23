@@ -180,14 +180,17 @@ describe('reasons for confirmation in auto', () => {
         ).toEqual(['new-link']);
     });
 
-    it('a link of a related record is still new for this one', () => {
-        expect(
-            notice(
-                { data: { avatar: LINK } },
-                { changes: [change([{ avatar: LINK }], '$dependencies')] }
-            ).reasons
-        ).toEqual(['new-link']);
-    });
+    it.each(['$dependencies', '$operation'])(
+        'a link shown for context under %s is still new for this record',
+        (path) => {
+            expect(
+                notice(
+                    { data: { avatar: LINK } },
+                    { changes: [change([{ avatar: LINK }], path)] }
+                ).reasons
+            ).toEqual(['new-link']);
+        }
+    );
 
     it('links the action compared itself replace the comparison with the input', () => {
         expect(notice({}, { newLinks: [LINK, LINK] })).toEqual({
