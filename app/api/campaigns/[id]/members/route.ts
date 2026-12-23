@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 
+import type { CampaignRoleValue } from '@/lib/constants/campaigns';
 import { loadCampaignMembers } from '@/lib/server/campaigns/action-service';
 import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
 import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
@@ -19,9 +20,10 @@ export async function GET(
 
         const rows = await loadCampaignMembers(id);
 
-        const members: CampaignMember[] = rows.map(({ user }) => ({
+        const members: CampaignMember[] = rows.map(({ user, role }) => ({
             id: user.id,
             displayName: user.displayName,
+            role: role as CampaignRoleValue,
             ...(access.isDM && { email: user.email }),
         }));
 

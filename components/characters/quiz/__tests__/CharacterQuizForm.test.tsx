@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CharacterQuizForm } from '@/components/characters/quiz/CharacterQuizForm';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
+import type { CharacterTypeValue } from '@/lib/constants/characters';
 
 const state = vi.hoisted(() => ({
     races: [] as { id: string; name: string; icon: null }[],
@@ -19,6 +20,7 @@ const state = vi.hoisted(() => ({
     lineage: true,
     columns: new Set<string>(['classes']),
     hasUi: true,
+    members: [] as { id: string; displayName: string; role: string }[],
     mutate: vi.fn(),
 }));
 
@@ -86,7 +88,7 @@ vi.mock('@/components/systems', () => ({
 }));
 
 vi.mock('@/lib/hooks/campaigns', () => ({
-    useCampaignMembers: () => ({ members: [], isLoading: false }),
+    useCampaignMembers: () => ({ members: state.members, isLoading: false }),
     useCampaignRules: () => ({ data: undefined }),
 }));
 
@@ -146,16 +148,17 @@ beforeEach(() => {
     state.hasUi = true;
     state.classesEnabled = null;
     state.archetypes = [];
+    state.members = [];
     state.mutate = vi.fn().mockResolvedValue({});
 });
 
 afterEach(cleanup);
 
-const renderForm = () =>
+const renderForm = (characterType: CharacterTypeValue = 'npc_hero') =>
     renderWithConfirm(
         <CharacterQuizForm
             campaignId="c1"
-            characterType="npc_hero"
+            characterType={characterType}
             systemKey="d20"
         />
     );
@@ -208,6 +211,25 @@ describe('CharacterQuizForm', () => {
 
         await waitFor(() => expect(state.mutate).toHaveBeenCalledTimes(1));
         expect(state.mutate.mock.calls[0][0].basicInfo.name).toBe('Aria');
+    });
+
+    it('offers the players first and the marked DM last as the owner of a player hero', () => {
+        state.members = [
+            { id: 'gm', displayName: 'Olha', role: 'dm' },
+            { id: 'p1', displayName: 'Anna', role: 'player' },
+        ];
+        renderForm('player');
+
+        fireEvent.keyDown(
+            screen.getByRole('combobox', {
+                name: 'characterQuiz.q.controller.title',
+            }),
+            { key: 'ArrowDown' }
+        );
+
+        expect(
+            screen.getAllByRole('option').map((o) => o.textContent)
+        ).toEqual(['Anna', 'Olha · DM']);
     });
 
     it('starts with the first race and class, so every step is there from the start', () => {

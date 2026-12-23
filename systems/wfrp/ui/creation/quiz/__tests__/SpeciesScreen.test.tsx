@@ -219,7 +219,15 @@ describe('SpeciesScreen', () => {
 
         const dm = {
             needsPlayer: true,
-            members: [{ id: 'p1', displayName: 'Анна', email: 'a@x.io' }],
+            members: [
+                { id: 'gm', displayName: 'Ольга', role: 'dm' },
+                {
+                    id: 'p1',
+                    displayName: 'Анна',
+                    email: 'a@x.io',
+                    role: 'player',
+                },
+            ],
             ownerId: '',
             setOwnerId,
         } as unknown as NonNullable<Over['dm']>;
@@ -230,7 +238,9 @@ describe('SpeciesScreen', () => {
         });
 
         expect(setOwnerId).toHaveBeenCalledWith('p1');
-        expect(screen.getByText('Анна (a@x.io)')).toBeInTheDocument();
+        expect(
+            screen.getAllByRole('option').map((o) => o.textContent)
+        ).toEqual(['', 'Анна (a@x.io)', 'Ольга · DM']);
 
         cleanup();
         mount({ dm: { ...dm, needsPlayer: false } });

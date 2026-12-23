@@ -19,7 +19,7 @@ import {
     useArchetypeOptions,
     useClassEntriesField,
 } from '@/lib/hooks/characters';
-import { memberLabel } from '@/lib/utils/campaigns/member-label';
+import { memberOptions } from '@/lib/utils/campaigns/member-options';
 import type { CharacterFormBindings } from '@/lib/utils/characters/form/bindings';
 import { CampaignMember } from '@/types/campaigns';
 import type { GameClassData } from '@/types/classes';
@@ -152,12 +152,7 @@ export function CharacterBasicInfo({
                                         placeholder={t(
                                             'controlledByPlaceholder'
                                         )}
-                                        options={campaignMembers.map(
-                                            (member) => ({
-                                                value: member.id,
-                                                label: memberLabel(member),
-                                            })
-                                        )}
+                                        options={memberOptions(campaignMembers)}
                                         required
                                         triggerClassName="w-full"
                                     />

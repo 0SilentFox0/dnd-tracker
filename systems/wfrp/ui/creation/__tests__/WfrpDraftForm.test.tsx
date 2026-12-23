@@ -45,7 +45,14 @@ const data = vi.hoisted(() => ({
 
 vi.mock('@/lib/hooks/campaigns', () => ({
     useCampaignMembers: () => ({
-        members: [{ id: 'p1', displayName: 'Anna', email: 'a@x.io' }],
+        members: [
+            {
+                id: 'p1',
+                displayName: 'Anna',
+                email: 'a@x.io',
+                role: 'player',
+            },
+        ],
     }),
     useCampaignRules: () => ({
         data: {

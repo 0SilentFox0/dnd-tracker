@@ -15,7 +15,7 @@ import { TileQuestion } from '@/components/quiz/TileQuestion';
 import { SelectField } from '@/components/ui/select-field';
 import { SwitchField } from '@/components/ui/switch-field';
 import { useConfirm } from '@/lib/hooks/common';
-import { memberLabel } from '@/lib/utils/campaigns/member-label';
+import { memberOptions } from '@/lib/utils/campaigns/member-options';
 import { signedDelta } from '@/lib/utils/common/format';
 import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/characteristics/keys';
 import { LANGUAGE_PURCHASES } from '@/systems/wfrp/rules/creation';
@@ -68,10 +68,7 @@ export function SpeciesScreen({ form }: { form: WfrpDraftFormState }) {
                             value={dm.ownerId}
                             onValueChange={dm.setOwnerId}
                             placeholder={ti('playerPlaceholder')}
-                            options={dm.members.map((m) => ({
-                                value: m.id,
-                                label: memberLabel(m),
-                            }))}
+                            options={memberOptions(dm.members)}
                             required
                             triggerClassName="w-full"
                         />
