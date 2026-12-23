@@ -7,14 +7,14 @@ import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rule
 
 const m = vi.hoisted(() => ({
     findMany: vi.fn(),
-    update: vi.fn(),
+    write: vi.fn(async () => 1),
     writeCharacterLog: vi.fn(),
     build: vi.fn(),
 }));
 
 const tx = {
-    character: { update: m.update },
     $queryRaw: vi.fn(async () => []),
+    $executeRaw: m.write,
 };
 
 vi.mock('@/lib/db', () => ({
@@ -29,9 +29,7 @@ vi.mock('@/lib/server/characters/battle-lock', () => ({
 vi.mock('@/lib/server/characters/log', () => ({
     writeCharacterLog: m.writeCharacterLog,
 }));
-vi.mock('@/lib/server/characters/participant', () => ({
-    buildCharacterParticipant: m.build,
-}));
+vi.mock('../rest-party', () => ({ buildRestingParty: m.build }));
 vi.mock('@/lib/server/campaigns/game-clock', () => ({
     advanceGameClock: vi.fn(async () => 0),
     publishGameClock: vi.fn(),
@@ -66,12 +64,17 @@ describe('restParty rest abilities', () => {
         m.build.mockImplementation(async () => {
             const base = createMockParticipant();
 
+            const participant = {
+                ...base,
+                basicInfo: { ...base.basicInfo, sourceId: 'c1' },
+                battleData: { ...base.battleData, resolvedAbilities: [leader] },
+            };
+
             return {
-                participant: {
-                    ...base,
-                    basicInfo: { ...base.basicInfo, sourceId: 'c1' },
-                    battleData: { ...base.battleData, resolvedAbilities: [leader] },
-                },
+                members: [
+                    { participant, maxHp: participant.combatStats.maxHp },
+                ],
+                classesById: {},
             };
         });
     });

@@ -12,11 +12,13 @@ const writeCharacterLog = vi.fn();
 
 const assertNotInActiveBattle = vi.fn();
 
-const update = vi.fn();
+const write = vi.fn(async () => 1);
 
 const findMany = vi.fn();
 
-const tx = { character: { update }, $queryRaw: vi.fn(async () => []) };
+const queryRaw = vi.fn(async (): Promise<unknown[]> => []);
+
+const tx = { $queryRaw: queryRaw, $executeRaw: write };
 
 vi.mock('@/lib/db', () => ({
     prisma: {
@@ -86,6 +88,24 @@ describe('restParty session', () => {
         ]);
     });
 
+    it('counts from the locked hero, not from the one read before the lock', async () => {
+        queryRaw.mockResolvedValueOnce([
+            {
+                id: 'c1',
+                resources: { fortune: 0, hp: 5 },
+                experience: 0,
+                characteristics: { fate: 4 },
+                sheetEffects: [],
+            },
+        ]);
+
+        const out = await restParty(access(persist(WFRP_RULES)), body);
+
+        expect(out.characters).toEqual([
+            { id: 'c1', resources: { hp: 5, fortune: 4 } },
+        ]);
+    });
+
     it('wfrp during an active battle propagates the lock error', async () => {
         assertNotInActiveBattle.mockRejectedValueOnce(
             new ContentError(API_ERRORS.CHARACTER_IN_BATTLE, 409)
@@ -94,7 +114,7 @@ describe('restParty session', () => {
         await expect(
             restParty(access(persist(WFRP_RULES)), body)
         ).rejects.toMatchObject({ message: API_ERRORS.CHARACTER_IN_BATTLE });
-        expect(update).not.toHaveBeenCalled();
+        expect(write).not.toHaveBeenCalled();
     });
 
     it('short rest keeps fortune', () => {

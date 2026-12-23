@@ -6,11 +6,13 @@ import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rule
 const m = vi.hoisted(() => ({
     advanceGameClock: vi.fn(),
     publishGameClock: vi.fn(),
-    update: vi.fn(),
     findMany: vi.fn(),
 }));
 
-const tx = { character: { update: m.update }, $queryRaw: vi.fn(async () => []) };
+const tx = {
+    $queryRaw: vi.fn(async () => []),
+    $executeRaw: vi.fn(async () => 1),
+};
 
 vi.mock('@/lib/db', () => ({
     prisma: {
@@ -21,14 +23,8 @@ vi.mock('@/lib/db', () => ({
 vi.mock('@/lib/server/characters/battle-lock', () => ({
     assertNotInActiveBattle: vi.fn(),
 }));
-vi.mock('@/lib/server/characters/participant', () => ({
-    buildCharacterParticipant: vi.fn(async () => ({
-        participant: {
-            basicInfo: { sourceId: 'c1' },
-            combatStats: { maxHp: 10 },
-            battleData: { resolvedAbilities: [] },
-        },
-    })),
+vi.mock('../rest-party', () => ({
+    buildRestingParty: vi.fn(async () => ({ members: [], classesById: {} })),
 }));
 vi.mock('@/lib/server/characters/log', () => ({ writeCharacterLog: vi.fn() }));
 vi.mock('@/lib/server/campaigns/game-clock', async (orig) => ({
@@ -38,6 +34,10 @@ vi.mock('@/lib/server/campaigns/game-clock', async (orig) => ({
 }));
 
 const { restParty } = await import('../rest-handler');
+
+const { runContentEffects, runContentWriteContext } = await import(
+    '@/lib/server/content/write-context'
+);
 
 const access = {
     userId: 'u',
@@ -69,5 +69,27 @@ describe('restParty game clock', () => {
         expect(m.advanceGameClock).toHaveBeenCalledWith(tx, 'camp', minutes);
         expect(out.gameMinutes).toBe(minutes);
         expect(m.publishGameClock).toHaveBeenCalledTimes(minutes ? 1 : 0);
+    });
+
+    it('inside a campaign write the clock is announced after the commit', async () => {
+        const effects: Array<() => void | Promise<void>> = [];
+
+        const run = () =>
+            runContentWriteContext(
+                'camp',
+                {
+                    ...tx,
+                    character: { findMany: m.findMany },
+                },
+                () => restParty(access, { kind: 'long', characterIds: ['c1'] }),
+                effects
+            );
+
+        await run();
+        expect(m.publishGameClock).not.toHaveBeenCalled();
+
+        await runContentEffects(effects);
+        expect(m.publishGameClock).toHaveBeenCalledTimes(1);
+        expect(m.publishGameClock).toHaveBeenCalledWith('camp', 480);
     });
 });
