@@ -449,9 +449,14 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
         const current = scene;
 
-        return readFramePixels(gl, w, h, () =>
+        const pixels = readFramePixels(gl, w, h, () =>
             render(w, h, { x: 0, y: 0, zoom: w / current.size.w }, opts.time ?? BAKE_TIME, opts.anim ?? false, true)
         );
+
+        // programs of a lost or disposed renderer are invalid for good, even when the canvas has a new context
+        if (!gl.isProgram(layerProg.program)) throw new Error('terrain: the renderer lost its context');
+
+        return pixels;
     }
 
     function dispose(): void {
@@ -485,6 +490,9 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         settleAsync,
         get animated() {
             return scene?.mode === 'world' || locationSync.animated;
+        },
+        get lost() {
+            return gl.isContextLost();
         },
         readPixels,
         settlementTopAlpha: () => locationSync.topAlpha(),

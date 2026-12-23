@@ -24,6 +24,9 @@ export interface TerrainRenderer {
     /** Settles with the auto-stamp scatter in a worker; `onReady` fires right away and again once the stamps are queued; resolves then. */
     settleAsync(onReady: () => void): Promise<void>;
     readonly animated: boolean;
+    /** The WebGL context is gone (true even before its event fires): calls draw nothing and may throw. */
+    readonly lost: boolean;
+    /** Throws when the context was lost since the renderer was created, instead of returning a blank picture. */
     readPixels(w: number, h: number, opts?: { anim?: boolean; time?: number }): ImageData;
     settlementTopAlpha(): { w: number; h: number; data: Uint8Array } | null;
     groundPoint(p: { x: number; y: number }): { x: number; y: number };

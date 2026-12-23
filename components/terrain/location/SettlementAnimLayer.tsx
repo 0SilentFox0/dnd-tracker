@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { SETTLEMENT_TEXTURE_FILES, SETTLEMENT_TEXTURES } from '@/lib/constants/terrain/settlement';
 import { BAKE_TIME } from '@/lib/constants/terrain/world-channels';
 import { useReducedMotion } from '@/lib/hooks/common';
-import type { WorldAnimMask } from '@/lib/hooks/terrain';
+import { useWebglContext, type WorldAnimMask } from '@/lib/hooks/terrain';
 import { createSettlementAnimRenderer } from '@/lib/utils/canvas/terrain/settlement/anim-renderer';
 import { subscribe } from '@/lib/utils/canvas/ticker';
 
@@ -34,6 +34,8 @@ export function SettlementAnimLayer({ mask, width, height }: Props) {
 
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
+    const { lost, generation } = useWebglContext(canvasRef);
+
     const [failed, setFailed] = useState(false);
 
     const k = Math.min(1, MAX_EDGE / Math.max(width, height, 1));
@@ -45,7 +47,7 @@ export function SettlementAnimLayer({ mask, width, height }: Props) {
     useEffect(() => {
         const canvas = canvasRef.current;
 
-        if (!canvas) return;
+        if (!canvas || lost) return;
 
         const long = mask.format.settlementLong || 1400;
 
@@ -81,9 +83,9 @@ export function SettlementAnimLayer({ mask, width, height }: Props) {
             unsubscribe?.();
             renderer.dispose();
         };
-    }, [mask, reduced, pxW, pxH]);
+    }, [mask, reduced, pxW, pxH, lost, generation]);
 
     if (failed) return null;
 
-    return <canvas ref={canvasRef} aria-hidden data-terrain-settlement-anim="" className="pointer-events-none absolute inset-0 h-full w-full" />;
+    return <canvas ref={canvasRef} aria-hidden data-terrain-settlement-anim="" className={`pointer-events-none absolute inset-0 h-full w-full ${lost ? 'invisible' : ''}`} />;
 }

@@ -13,7 +13,10 @@ vi.mock('@/components/battle/map/art/animated-floor-renderer', () => ({
     createAnimatedFloorRenderer: mocks.create,
 }));
 vi.mock('@/lib/hooks/common', () => ({ useReducedMotion: mocks.reduced }));
-vi.mock('@/lib/hooks/terrain', () => ({ useAnimMask: mocks.images }));
+vi.mock('@/lib/hooks/terrain', async () => ({
+    useAnimMask: mocks.images,
+    ...(await vi.importActual('@/lib/hooks/terrain/useWebglContext')),
+}));
 vi.mock('@/lib/utils/canvas/ticker', () => ({ subscribe: mocks.subscribe }));
 
 import { AnimatedWaterLayer } from '../AnimatedWaterLayer';
@@ -86,5 +89,27 @@ describe('AnimatedWaterLayer', () => {
         act(() => view.unmount());
 
         expect(r.dispose).toHaveBeenCalled();
+    });
+
+    it('hides itself while the WebGL context is lost and starts over when it is back', () => {
+        const [first, second] = [renderer(), renderer()];
+
+        mocks.create.mockReset().mockReturnValueOnce(first).mockReturnValueOnce(second);
+
+        const { container } = render(<AnimatedWaterLayer animUrl="u" width={100} height={50} />);
+
+        const canvas = container.querySelector('canvas') as HTMLCanvasElement;
+
+        const fire = (type: string) => act(() => void canvas.dispatchEvent(new Event(type, { cancelable: true })));
+
+        fire('webglcontextlost');
+
+        expect(canvas.className).toContain('invisible');
+        expect(first.dispose).toHaveBeenCalledTimes(1);
+
+        fire('webglcontextrestored');
+
+        expect(canvas.className).not.toContain('invisible');
+        expect(second.setLayers).toHaveBeenCalledTimes(1);
     });
 });

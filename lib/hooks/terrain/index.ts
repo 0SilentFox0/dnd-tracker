@@ -23,6 +23,7 @@ export { useTerrainEditor } from './useTerrainEditor';
 export { useTerrainRender } from './useTerrainRender';
 export { type TerrainSaveMount, useTerrainSession } from './useTerrainSession';
 export { type TerrainViewport, useTerrainViewport } from './useTerrainViewport';
+export { useWebglContext } from './useWebglContext';
 export { useWorldAnimMask, type WorldAnimMask } from './useWorldAnimMask';
 export { type PathKind, type RoadStyle, useWorldPaths } from './useWorldPaths';
 export { useWorldSwatches } from './useWorldSwatches';

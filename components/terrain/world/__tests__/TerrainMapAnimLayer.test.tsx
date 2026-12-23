@@ -10,7 +10,11 @@ const mocks = vi.hoisted(() => ({
     subscribe: vi.fn(() => () => {}),
 }));
 
-vi.mock('@/lib/hooks/terrain', () => ({ useWorldAnimMask: mocks.mask, useAnimMask: () => null }));
+vi.mock('@/lib/hooks/terrain', async () => ({
+    useWorldAnimMask: mocks.mask,
+    useAnimMask: () => null,
+    ...(await vi.importActual('@/lib/hooks/terrain/useWebglContext')),
+}));
 vi.mock('@/lib/hooks/common', () => ({ useReducedMotion: mocks.reduced }));
 vi.mock('@/lib/utils/canvas/ticker', () => ({ subscribe: mocks.subscribe }));
 vi.mock('@/lib/utils/canvas/terrain/world/anim-renderer', () => ({ createWorldAnimRenderer: mocks.create }));
@@ -140,5 +144,43 @@ describe('TerrainMapAnimLayer', () => {
         });
 
         expect(container.querySelector('canvas')).toBeNull();
+    });
+
+    describe.each([
+        ['world-color', mocks.create],
+        ['settlement', mocks.createSettlement],
+    ] as const)('when the %s layer loses its WebGL context', (format, create) => {
+        const setup = () => {
+            const [first, second] = [0, 1].map(() => ({ ...renderer(), setSea: vi.fn() }));
+
+            create.mockReset().mockReturnValueOnce(first).mockReturnValueOnce(second);
+            mocks.mask.mockReturnValue(maskOf(format));
+
+            const { container } = render(<TerrainMapAnimLayer animUrl="u" width={100} height={50} />);
+
+            const canvas = container.querySelector('canvas') as HTMLCanvasElement;
+
+            const fire = (type: string) => act(() => void canvas.dispatchEvent(new Event(type, { cancelable: true })));
+
+            return { first, second, canvas, fire };
+        };
+
+        it('shows the picture below until the context is back, then animates again', () => {
+            const { first, second, canvas, fire } = setup();
+
+            fire('webglcontextlost');
+
+            expect(canvas.isConnected).toBe(true);
+            expect(canvas.className).toContain('invisible');
+            expect(first.dispose).toHaveBeenCalledTimes(1);
+            expect(create).toHaveBeenCalledTimes(1);
+
+            mocks.subscribe.mockClear();
+            fire('webglcontextrestored');
+
+            expect(canvas.className).not.toContain('invisible');
+            expect(second.frame).toHaveBeenCalledWith(BAKE_TIME);
+            expect(mocks.subscribe).toHaveBeenCalledTimes(1);
+        });
     });
 });

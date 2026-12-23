@@ -8,7 +8,7 @@ import {
 } from '@/components/battle/map/art/animated-floor-renderer';
 import { getMaterial } from '@/lib/constants/terrain';
 import { useReducedMotion } from '@/lib/hooks/common';
-import { useAnimMask } from '@/lib/hooks/terrain';
+import { useAnimMask, useWebglContext } from '@/lib/hooks/terrain';
 import { subscribe } from '@/lib/utils/canvas/ticker';
 
 const STATIC_T = 6;
@@ -32,7 +32,9 @@ export function AnimatedWaterLayer({ animUrl, width, height }: Props) {
 
     const reduced = useReducedMotion();
 
-    const canvasRef = useRef<HTMLCanvasElement | null>(null);
+    const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
+
+    const { lost, generation } = useWebglContext(canvas);
 
     const rendererRef = useRef<AnimatedFloorRenderer | null>(null);
 
@@ -51,9 +53,7 @@ export function AnimatedWaterLayer({ animUrl, width, height }: Props) {
     const speed = water.anim?.speed ?? 0.02;
 
     useEffect(() => {
-        const canvas = canvasRef.current;
-
-        if (!images || !canvas) return;
+        if (!images || !canvas || lost) return;
 
         const renderer = createAnimatedFloorRenderer(canvas);
 
@@ -73,7 +73,7 @@ export function AnimatedWaterLayer({ animUrl, width, height }: Props) {
             rendererRef.current = null;
             renderer.dispose();
         };
-    }, [images, pxW, pxH, speed, grid]);
+    }, [canvas, images, pxW, pxH, speed, grid, lost, generation]);
 
     useEffect(() => {
         if (!images || reduced || failed || !rendererRef.current) return;
@@ -81,16 +81,16 @@ export function AnimatedWaterLayer({ animUrl, width, height }: Props) {
         const t0 = performance.now();
 
         return subscribe((now) => rendererRef.current?.frame(STATIC_T + (now - t0) / 1000, grid), { fps: FPS });
-    }, [images, reduced, failed, grid]);
+    }, [canvas, images, reduced, failed, grid, lost, generation]);
 
     if (!animUrl || failed) return null;
 
     return (
         <canvas
-            ref={canvasRef}
+            ref={setCanvas}
             aria-hidden
             data-terrain-water=""
-            className="pointer-events-none absolute inset-0 h-full w-full"
+            className={`pointer-events-none absolute inset-0 h-full w-full ${lost ? 'invisible' : ''}`}
         />
     );
 }
