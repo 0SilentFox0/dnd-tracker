@@ -28,10 +28,7 @@ import type {
     StaticEffect,
     StatKey,
 } from '@/lib/utils/abilities/schema';
-import {
-    isBakedStat,
-    isStaticEffect,
-} from '@/lib/utils/abilities/schema/kinds';
+import { isBakedStat } from '@/lib/utils/abilities/schema/kinds';
 import { effectName } from '@/lib/utils/battle/common/terms';
 import type {
     AbilityEvent,
@@ -317,7 +314,11 @@ export function collectModifiers(
             if (source !== subject && !isActive(source)) continue;
 
             for (const ability of resolvedAbilitiesOf(source)) {
-                if (ability.trigger.event !== 'passive') continue;
+                if (
+                    ability.trigger.event !== 'passive' ||
+                    !ability.effects.some((e) => matchesQuery(e, query))
+                )
+                    continue;
 
                 const targetId =
                     'damage' in query ? query.damage.targetId : undefined;
@@ -350,11 +351,6 @@ export function collectModifiers(
                 let auraStrength = 0;
 
                 for (const effect of ability.effects) {
-                    if (!isSystemQuery && !isStaticEffect(effect)) continue;
-
-                    if (isSystemQuery && effect.kind !== query.systemKind)
-                        continue;
-
                     if (
                         !appliesTo(
                             (effect as { target?: StaticEffect['target'] })

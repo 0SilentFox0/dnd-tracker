@@ -3,6 +3,7 @@
 Skills, races, artifacts, sets and units share one model in `lib/utils/abilities/` (schema, registry, `runAbilities`, `collectModifiers`, `read.ts`).
 
 - Engine code fires typed events into `runAbilities` (limits, chance, `lethalDamage` → `kill`) and reads every stat/damage/resistance/flag bonus via `collectModifiers` — never from raw skill JSON.
+- `collectModifiers` is not memoised on purpose (measured 2026-12-23): all calls of one attack cost about 1 ms with 20 participants, a spell at 14 targets about 4 ms. Most callers pass a fresh array (`withSelf`), so a cache keyed by the array almost never hits, while a stale modifier is a wrong roll. The cheap filter goes first instead: an ability without a matching effect is skipped before its condition is evaluated.
 - Owners have an `abilities JSONB` column (`NOT NULL DEFAULT '[]'`). Read it only with `lib/utils/abilities/read.ts`.
 - Edit forms write `abilities` directly through `AbilityListEditor` (`components/abilities`).
 - Old-format converters live only in `scripts/import/legacy-convert/` (for `import-skills-library`).

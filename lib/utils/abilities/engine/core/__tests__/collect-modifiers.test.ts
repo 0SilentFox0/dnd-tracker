@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import {
+    makeEffect,
     makeParticipant,
     resolved,
 } from '@/lib/utils/abilities/__tests__/fixtures';
@@ -12,6 +13,47 @@ import {
 } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 
 describe('collectModifiers', () => {
+    it('the condition of an ability without a matching effect is not evaluated', () => {
+        const ab = resolved({
+            trigger: { event: 'passive' },
+            condition: {
+                get type(): 'notMoved' {
+                    throw new Error('evaluated');
+                },
+            },
+            effects: [{ kind: 'modifyStat', stat: 'armor', flat: 2 }],
+        });
+
+        const p = makeParticipant({ id: 'a', abilities: [ab] });
+
+        expect(findFlags([p], 'a', 'advantage')).toEqual([]);
+        expect(() => statWithModifiers([p], 'a', 'armor', 14)).toThrow('evaluated');
+    });
+
+    it('nothing is remembered between calls: the same array answers for its current content', () => {
+        const ab = resolved({
+            trigger: { event: 'passive' },
+            condition: { type: 'hpBelow', who: 'self', percent: 50 },
+            effects: [{ kind: 'modifyStat', stat: 'armor', flat: 2 }],
+        });
+
+        const order = [makeParticipant({ id: 'a', hp: 20, abilities: [ab] })];
+
+        const armor = () => statWithModifiers(order, 'a', 'armor', 14);
+
+        expect(armor()).toBe(14);
+
+        order[0] = makeParticipant({ id: 'a', hp: 5, abilities: [ab] });
+
+        expect(armor()).toBe(16);
+
+        order[0].battleData.activeEffects = [
+            makeEffect('e', { abilityEffects: [{ kind: 'modifyStat', stat: 'armor', flat: -3 }] }),
+        ];
+
+        expect(armor()).toBe(13);
+    });
+
     it('умовна пасивка вмикається від HP', () => {
         const ab = resolved({
             trigger: { event: 'passive' },
