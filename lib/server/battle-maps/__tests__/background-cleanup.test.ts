@@ -95,4 +95,14 @@ describe('removeUnreferencedBackgrounds', () => {
         expect(h.raw.mock.calls[0].slice(1)).toEqual(['c1', 'https://s/x.png']);
         expect(h.remove).not.toHaveBeenCalled();
     });
+
+    it('keeps a file that only another campaign uses', async () => {
+        h.raw
+            .mockResolvedValueOnce([])
+            .mockResolvedValueOnce([{ url: 'https://s/x.png' }]);
+
+        await removeUnreferencedBackgrounds('c1', ['https://s/x.png']);
+
+        expect(h.remove).not.toHaveBeenCalled();
+    });
 });

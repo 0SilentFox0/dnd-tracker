@@ -88,6 +88,11 @@ const src = `${marker}-src`;
 
 const tgt = `${marker}-tgt`;
 
+/** A campaign of another DM. */
+const foreign = `${marker}-foreign`;
+
+const CAMPAIGNS = [src, tgt, foreign];
+
 const old = new Date(Date.now() - UPLOAD_ORPHAN_MIN_AGE_MS - 1000).toISOString();
 
 const upload = (campaignId = src) => {
@@ -159,21 +164,22 @@ async function urlsOf(mapId: string) {
 
 describe.skipIf(!isLocalDevDatabaseEnv())('battle map files (local DB)', () => {
     beforeAll(async () => {
-        await raw.user.create({
-            data: {
-                id: marker,
-                email: `${marker}@example.invalid`,
-                displayName: marker,
-            },
-        });
+        for (const id of [marker, foreign])
+            await raw.user.create({
+                data: {
+                    id,
+                    email: `${id}@example.invalid`,
+                    displayName: marker,
+                },
+            });
 
-        for (const id of [src, tgt])
+        for (const id of CAMPAIGNS)
             await raw.campaign.create({
                 data: {
                     id,
                     name: id,
                     kind: 'campaign',
-                    dmUserId: marker,
+                    dmUserId: id === foreign ? foreign : marker,
                     inviteCode: randomUUID(),
                     rules: initialRules({ key: 'dnd5e' }),
                 } as never,
@@ -190,7 +196,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())('battle map files (local DB)', () => {
     afterEach(async () => {
         vi.unstubAllEnvs();
 
-        for (const campaignId of [src, tgt]) {
+        for (const campaignId of CAMPAIGNS) {
             await raw.battleScene.deleteMany({ where: { campaignId } });
             await raw.battleMap.deleteMany({ where: { campaignId } });
             await raw.slideDeck.deleteMany({ where: { campaignId } });
@@ -198,8 +204,8 @@ describe.skipIf(!isLocalDevDatabaseEnv())('battle map files (local DB)', () => {
     });
 
     afterAll(async () => {
-        await raw.campaign.deleteMany({ where: { id: { in: [src, tgt] } } });
-        await raw.user.deleteMany({ where: { id: marker } });
+        await raw.campaign.deleteMany({ where: { id: { in: CAMPAIGNS } } });
+        await raw.user.deleteMany({ where: { id: { in: [marker, foreign] } } });
         await raw.$disconnect();
     });
 
@@ -261,50 +267,113 @@ describe.skipIf(!isLocalDevDatabaseEnv())('battle map files (local DB)', () => {
         expect([...bucket.files.keys()].filter((p) => p.startsWith(tgt))).toEqual([]);
     });
 
-    const terrain = (data: object) =>
+    describe('a copy made before copies got their own animation file', () => {
+        const oldCopy = (campaignId: string, animUrl: string) =>
+            createMapRow({
+                campaignId,
+                header: header({ artBaked: true, terrainAnimUrl: animUrl }),
+            });
+
+        it('keeps the file when the source is deleted and releases it when it is deleted too', async () => {
+            const { id, files } = await paintedMap();
+
+            const copy = await oldCopy(tgt, files.anim);
+
+            expect(await deleteMap(id)).toBe('ok');
+            expect(stored(files.anim)).toBe(true);
+            expect([files.background, ...files.masks].filter(stored)).toEqual([]);
+
+            expect(await deleteMap(copy.id)).toBe('ok');
+            expect(stored(files.anim)).toBe(false);
+        });
+
+        it('does not take the file from a source that still uses it', async () => {
+            const { files } = await paintedMap();
+
+            const copy = await oldCopy(tgt, files.anim);
+
+            expect(await deleteMap(copy.id)).toBe('ok');
+            expect(stored(files.anim)).toBe(true);
+        });
+
+        it('leaves a file in the folder of another DM to the nightly sweep', async () => {
+            const anim = upload();
+
+            const copy = await oldCopy(foreign, anim);
+
+            expect(await deleteMap(copy.id)).toBe('ok');
+            expect(stored(anim)).toBe(true);
+
+            await sweepOrphanUploads();
+            expect(stored(anim)).toBe(false);
+        });
+
+        it('only a deleted map may release a file of another campaign', async () => {
+            const anim = upload();
+
+            await removeUnreferencedBackgrounds(tgt, [anim]);
+
+            expect(stored(anim)).toBe(true);
+        });
+    });
+
+    type Use = (url: string, campaignId: string) => Promise<unknown>;
+
+    const terrain = (campaignId: string, data: object) =>
         createMapRow({
+            campaignId,
             terrain: { create: { scene: { v: 1, masks: [] }, ...data } },
         });
 
-    const version = (extra: object) =>
+    const version = (campaignId: string, extra: object) =>
         createMapRow({
+            campaignId,
             versions: {
                 create: { version: 1, payload: { header: header(extra) } },
             },
         });
 
-    const battle = (data: object) =>
+    const battle = (campaignId: string, data: object) =>
         raw.battleScene.create({
-            data: { campaignId: src, name: marker, ...data },
+            data: { campaignId, name: marker, ...data },
         });
 
-    const mapPlaces: Record<string, (url: string) => Promise<unknown>> = {
-        'map background': (url) =>
-            createMapRow({ header: header({ background: url }) }),
-        'map animation': (url) =>
-            createMapRow({ header: header({ terrainAnimUrl: url }) }),
-        'version background': (url) => version({ background: url }),
-        'version animation': (url) => version({ terrainAnimUrl: url }),
-        'terrain mask': (url) =>
-            terrain({ scene: { v: 1, masks: [upload(), url] } }),
-        'terrain bake': (url) => terrain({ bakedUrl: url }),
-        'terrain animation': (url) => terrain({ animUrl: url }),
-        'art bake': (url) =>
-            createMapRow({ art: { create: { scene: {}, bakedUrl: url } } }),
-        'battle background': (url) => battle({ map: { background: url } }),
-        'battle animation': (url) => battle({ map: { terrainAnimUrl: url } }),
-        'battle plan': (url) =>
-            battle({
+    const mapPlaces: Record<string, Use> = {
+        'map background': (url, campaignId) =>
+            createMapRow({ campaignId, header: header({ background: url }) }),
+        'map animation': (url, campaignId) =>
+            createMapRow({ campaignId, header: header({ terrainAnimUrl: url }) }),
+        'version background': (url, id) => version(id, { background: url }),
+        'version animation': (url, id) => version(id, { terrainAnimUrl: url }),
+        'terrain mask': (url, id) =>
+            terrain(id, { scene: { v: 1, masks: [upload(), url] } }),
+        'terrain bake': (url, id) => terrain(id, { bakedUrl: url }),
+        'terrain animation': (url, id) => terrain(id, { animUrl: url }),
+        'art bake': (url, campaignId) =>
+            createMapRow({
+                campaignId,
+                art: { create: { scene: {}, bakedUrl: url } },
+            }),
+        'battle background': (url, id) => battle(id, { map: { background: url } }),
+        'battle animation': (url, id) =>
+            battle(id, { map: { terrainAnimUrl: url } }),
+        'battle plan': (url, id) =>
+            battle(id, {
                 plan: { triggers: [{ actions: [{ type: 'background', url }] }] },
             }),
     };
 
-    it.each(Object.entries(mapPlaces))(
-        'neither the immediate cleanup nor the nightly sweep takes a file used as %s',
-        async (_place, use) => {
+    it.each(
+        Object.entries(mapPlaces).flatMap(([place, use]) => [
+            { place, use, where: 'its campaign', campaignId: src },
+            { place, use, where: 'another campaign', campaignId: foreign },
+        ])
+    )(
+        'neither the immediate cleanup nor the nightly sweep takes a file used as $place in $where',
+        async ({ use, campaignId }) => {
             const [used, unused, orphan] = [upload(), upload(), upload()];
 
-            await use(used);
+            await use(used, campaignId);
 
             await removeUnreferencedBackgrounds(src, [used, unused]);
             expect([used, unused, orphan].map(stored)).toEqual([true, false, true]);
@@ -320,7 +389,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())('battle map files (local DB)', () => {
             () => upload()
         );
 
-        await battle({
+        await battle(src, {
             battleSnapshots: {
                 create: { seq: 1, state: { map: { background: inSnapshot } } },
             },

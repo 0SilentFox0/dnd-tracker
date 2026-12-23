@@ -67,7 +67,9 @@ export async function deleteMap(mapId: string): Promise<'ok' | 'in-use'> {
     });
 
     if (result === 'ok' && released)
-        await removeUnreferencedBackgrounds(released.campaignId, released.urls);
+        await removeUnreferencedBackgrounds(released.campaignId, released.urls, {
+            sharedCopies: true,
+        });
 
     return result;
 }
