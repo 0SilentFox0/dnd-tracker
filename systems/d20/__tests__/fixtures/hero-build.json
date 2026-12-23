@@ -1,0 +1,338 @@
+{
+    "oneClass": {
+        "saves": [
+            "strength",
+            "dexterity",
+            "constitution"
+        ],
+        "slots": {},
+        "spellcasting": {
+            "spellcastingAbility": null,
+            "slotSpells": [
+                "sp-known"
+            ],
+            "knownSpells": [
+                "sp-known"
+            ]
+        },
+        "spellGrants": [],
+        "pools": {
+            "pool:cls-fighter:second-wind": {
+                "label": "second-wind",
+                "max": 3,
+                "rest": "long",
+                "regain": 1
+            }
+        },
+        "abilities": [
+            "race:race-Human:resourceful",
+            "class:cls-fighter:second-wind",
+            "class:cls-fighter:extra-attack",
+            "feat:f-archery:class:cls-fighter.fighting-style.0.archery",
+            "artifact:art-chain:armor-penalties"
+        ],
+        "armour": {
+            "armorClass": 16,
+            "speed": 20
+        },
+        "maxHp": 39,
+        "hash": "d87f2214cf88bde4af001b2caa7746a48ed6acdd"
+    },
+    "multiclass": {
+        "saves": [
+            "wisdom",
+            "charisma"
+        ],
+        "slots": {
+            "1": {
+                "max": 4,
+                "current": 4
+            },
+            "2": {
+                "max": 3,
+                "current": 3
+            },
+            "3": {
+                "max": 3,
+                "current": 3
+            }
+        },
+        "spellcasting": {
+            "spellcastingAbility": "wisdom",
+            "slotSpells": [
+                "sp-known",
+                "sp-firebolt"
+            ],
+            "knownSpells": [
+                "sp-known",
+                "sp-firebolt"
+            ],
+            "spellSaveDC": 11,
+            "spellAttackBonus": 3
+        },
+        "spellGrants": [],
+        "pools": {
+            "pool:cls-cleric:channel-divinity": {
+                "label": "channel-divinity",
+                "max": 2,
+                "rest": "short",
+                "regain": 1
+            }
+        },
+        "abilities": [
+            "race:race-Human:resourceful",
+            "class:cls-cleric:turn-undead",
+            "class:cls-sorc:class:cls-sorc.metamagic.quickened.quickened"
+        ],
+        "armour": {
+            "armorClass": 12,
+            "speed": 30
+        },
+        "maxHp": 36,
+        "hash": "0fe696c2b83df6fdb77da2f2ac37beb211a5c9ec"
+    },
+    "pactSlots": {
+        "saves": [
+            "wisdom",
+            "charisma"
+        ],
+        "slots": {
+            "pact": {
+                "max": 2,
+                "level": 3,
+                "current": 2
+            }
+        },
+        "spellcasting": {
+            "spellcastingAbility": "charisma",
+            "slotSpells": [
+                "sp-known",
+                "sp-druidcraft",
+                "sp-longstrider"
+            ],
+            "knownSpells": [
+                "sp-known",
+                "sp-druidcraft",
+                "sp-longstrider",
+                "sp-faerie-fire",
+                "sp-mage-armor"
+            ],
+            "spellSaveDC": 14,
+            "spellAttackBonus": 6
+        },
+        "spellGrants": [
+            {
+                "spellId": "sp-faerie-fire",
+                "key": "race:race-elf:gift:faerie:sp-faerie-fire",
+                "label": "Elf: Faerie",
+                "via": "grant",
+                "pool": "pool:grant:race:race-elf:gift:faerie:sp-faerie-fire",
+                "cost": 1
+            },
+            {
+                "spellId": "sp-mage-armor",
+                "key": "class:cls-warlock:invocations:armor-of-shadows:sp-mage-armor",
+                "label": "Warlock: Armor of Shadows",
+                "via": "grant"
+            }
+        ],
+        "pools": {
+            "pool:grant:race:race-elf:gift:faerie:sp-faerie-fire": {
+                "label": "Elf: Faerie",
+                "max": 3,
+                "rest": "long"
+            }
+        },
+        "abilities": [
+            "race:race-elf:fey-ancestry",
+            "race:race-elf:race.elven-lineage.wood-elf.speed",
+            "class:cls-warlock:class:cls-warlock.invocations.armor-of-shadows.mage-armor",
+            "character:choices:choice-skills"
+        ],
+        "armour": {
+            "armorClass": 12,
+            "speed": 35
+        },
+        "maxHp": 33,
+        "hash": "9af91f3807ca14cce9cc097621419ccc7049372d"
+    },
+    "subclassAndFeats": {
+        "saves": [
+            "strength",
+            "constitution"
+        ],
+        "slots": {},
+        "spellcasting": {
+            "spellcastingAbility": null,
+            "slotSpells": [
+                "sp-known",
+                "sp-shield"
+            ],
+            "knownSpells": [
+                "sp-known",
+                "sp-shield"
+            ],
+            "abilityBySpell": {
+                "sp-shield": "intelligence"
+            }
+        },
+        "spellGrants": [
+            {
+                "spellId": "sp-shield",
+                "key": "background:bg-sage%3Afeat%3Af-initiate:spell:sp-shield",
+                "label": {
+                    "message": "characterProfile.sheet.spellOrigin.feat",
+                    "params": {
+                        "name": "Magic Initiate (Wizard)"
+                    }
+                },
+                "via": "slotOrGrant",
+                "pool": "pool:grant:background:bg-sage%3Afeat%3Af-initiate:spell:sp-shield",
+                "cost": 1
+            }
+        ],
+        "pools": {
+            "pool:cls-fighter:second-wind": {
+                "label": "second-wind",
+                "max": 3,
+                "rest": "long",
+                "regain": 1
+            },
+            "pool:grant:background:bg-sage%3Afeat%3Af-initiate:spell:sp-shield": {
+                "label": "Magic Initiate (Wizard)",
+                "max": 1,
+                "rest": "long"
+            }
+        },
+        "abilities": [
+            "race:race-Human:resourceful",
+            "class:cls-fighter:second-wind",
+            "class:champion:improved-critical",
+            "feat:f-grappler:class:cls-fighter.asi-4.0.punch-and-grab",
+            "feat:f-alert:feat:0.alert",
+            "character:choices:choice-skills",
+            "artifact:art-chain:armor-penalties"
+        ],
+        "armour": {
+            "armorClass": 16,
+            "speed": 30
+        },
+        "maxHp": 32,
+        "hash": "d792ab5f544d10f212e2fcf225c46addb1dd7522"
+    },
+    "withoutClasses": {
+        "saves": [
+            "wisdom",
+            "charisma"
+        ],
+        "slots": {
+            "1": {
+                "max": 3,
+                "current": 3
+            }
+        },
+        "spellcasting": {
+            "spellcastingAbility": "wisdom",
+            "slotSpells": [
+                "sp-known"
+            ],
+            "knownSpells": [
+                "sp-known"
+            ],
+            "spellSaveDC": 10,
+            "spellAttackBonus": 2
+        },
+        "spellGrants": [],
+        "pools": {},
+        "abilities": [
+            "race:race-Human:resourceful"
+        ],
+        "armour": {
+            "armorClass": 15,
+            "speed": 30
+        },
+        "maxHp": 1,
+        "hash": "4d6c5c2874b5423be4e427f0f5e0165034749962"
+    },
+    "raceSlotTable": {
+        "saves": [],
+        "slots": {
+            "1": {
+                "max": 4,
+                "current": 4
+            },
+            "2": {
+                "max": 2,
+                "current": 2
+            },
+            "3": {
+                "max": 0,
+                "current": 0
+            },
+            "4": {
+                "max": 0,
+                "current": 0
+            },
+            "5": {
+                "max": 0,
+                "current": 0
+            }
+        },
+        "spellcasting": {
+            "spellcastingAbility": null,
+            "slotSpells": [
+                "sp-known"
+            ],
+            "knownSpells": [
+                "sp-known"
+            ]
+        },
+        "spellGrants": [],
+        "pools": {},
+        "abilities": [],
+        "armour": {
+            "armorClass": 15,
+            "speed": 30
+        },
+        "maxHp": 90,
+        "hash": "78bf5defd9a443032e726694687f41f10e9b18af"
+    },
+    "lostClass": {
+        "saves": [],
+        "slots": {
+            "1": {
+                "max": 3,
+                "current": 3
+            },
+            "2": {
+                "max": 1,
+                "current": 1
+            }
+        },
+        "spellcasting": {
+            "spellcastingAbility": null,
+            "slotSpells": [
+                "sp-known",
+                "sp-dancing",
+                "sp-faerie"
+            ],
+            "knownSpells": [
+                "sp-known",
+                "sp-dancing",
+                "sp-faerie"
+            ]
+        },
+        "spellGrants": [],
+        "pools": {},
+        "abilities": [
+            "race:race-elf:fey-ancestry",
+            "race:race-elf:race.elven-lineage.drow.superior-darkvision"
+        ],
+        "armour": {
+            "armorClass": 15,
+            "speed": 30
+        },
+        "maxHp": 1,
+        "hash": "777235beaf11872f5fc41471f656c1fec378236d"
+    }
+}

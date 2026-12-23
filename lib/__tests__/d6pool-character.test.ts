@@ -4,7 +4,13 @@ import { isDeepStrictEqual } from 'node:util';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { D6POOL_CONTRACT } from './fixtures/d6pool/contract';
-import { D6POOL_SLOT, EDGE_MAX } from './fixtures/d6pool/definition';
+import {
+    D6POOL_SLOT,
+    D6POOL_SYSTEM,
+    EDGE_MAX,
+} from './fixtures/d6pool/definition';
+import { D6POOL_SERVER } from './fixtures/d6pool/server';
+import { D6POOL_UI } from './fixtures/d6pool/ui';
 import { d6poolCampaign } from './helpers/d6pool-campaign';
 import {
     foreignKeys,
@@ -162,6 +168,12 @@ const NEUTRAL_ATTACK = [
 ];
 
 describe('a d6pool hero through the real character services', () => {
+    it('lives without a hero build, so everything below passes without one', () => {
+        expect(D6POOL_SYSTEM.heroBuild).toBeUndefined();
+        expect(D6POOL_SERVER.hero).toBeUndefined();
+        expect(D6POOL_UI.hero).toBeUndefined();
+    });
+
     it('is created from its own characteristics alone', async () => {
         expect(hero).toMatchObject({
             name: 'Ada',

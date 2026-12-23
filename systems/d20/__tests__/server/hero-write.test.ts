@@ -1,0 +1,203 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const mocks = vi.hoisted(() => ({
+    classes: [] as unknown[],
+    backgrounds: [] as unknown[],
+    feats: [] as unknown[],
+    race: vi.fn(async () => null as unknown),
+    create: vi.fn(async ({ data }: { data: object }) => ({
+        id: 'new',
+        ...data,
+    })),
+}));
+
+vi.mock('@/lib/cache/reference-data', async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    getCachedClasses: async () => mocks.classes,
+    getCachedBackgrounds: async () => mocks.backgrounds,
+    getCachedFeats: async () => mocks.feats,
+}));
+vi.mock('@/lib/db', () => {
+    const prisma: Record<string, unknown> = {
+        race: { findFirst: mocks.race },
+        spell: { findMany: async () => [] },
+        character: { create: mocks.create },
+        characterInventory: { create: vi.fn() },
+    };
+
+    prisma.$transaction = (fn: (tx: unknown) => unknown) => fn(prisma);
+
+    return { prisma };
+});
+vi.mock('@/lib/server/characters/core/resolve-character-owner', () => ({
+    resolveCharacterOwner: async () => ({ controlledBy: 'u1' }),
+}));
+
+import {
+    HERO_LIBRARY,
+    HERO_RACES,
+    heroRow,
+    SRD_RULES,
+} from '../fixtures/heroes';
+
+import '@/lib/server/systems/registry';
+import { createCharacterSchema } from '@/lib/server/characters/core/create-character-schema';
+import { updateCharacterSchema } from '@/lib/server/characters/core/update-character-schema';
+import { createOperation } from '@/lib/server/characters/operations/create';
+import { D20_HERO_SERVER } from '@/systems/d20/server/hero';
+
+const campaign = { id: 'c1', maxLevel: 20, rules: SRD_RULES };
+
+const createBody = (over: object) =>
+    createCharacterSchema.parse({
+        name: 'Hero',
+        type: 'player',
+        controlledBy: 'u1',
+        race: 'Human',
+        ...over,
+    });
+
+const patch = (current: object, data: object) =>
+    D20_HERO_SERVER.onPatch({
+        campaign,
+        isDM: true,
+        current: heroRow({ ...current }) as never,
+        data: updateCharacterSchema.parse(data),
+        rng: () => 0,
+    });
+
+beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.classes = Object.values(HERO_LIBRARY.classesById);
+    mocks.backgrounds = Object.values(HERO_LIBRARY.backgroundsById);
+    mocks.feats = Object.values(HERO_LIBRARY.featsById);
+    mocks.race.mockResolvedValue(HERO_RACES.Knight);
+});
+
+describe('hero write: create', () => {
+    it.each([
+        ['flat hero, slots of the race', { class: 'Knight', race: 'Knight', level: 3 }],
+        ['flat hero, own slots', { class: 'Mage', spellSlots: { '1': { max: 1, current: 1 } } }],
+        [
+            'classes and picks',
+            {
+                classes: [
+                    {
+                        classId: 'cls-fighter',
+                        level: 1,
+                        choices: { 'fighting-style': [{ id: 'f-archery' }] },
+                    },
+                ],
+            },
+        ],
+        [
+            'caster with a background',
+            {
+                spellcastingAbility: null,
+                backgroundId: 'bg-sage',
+                skills: { arcana: 1, history: 1 },
+                classes: [{ classId: 'cls-warlock', level: 1 }],
+            },
+        ],
+    ])('%s: the columns are the ones the operation stores', async (_, over) => {
+        const data = createBody(over);
+
+        await createOperation.run(
+            {
+                campaignId: campaign.id,
+                access: { userId: 'dm', isDM: true, campaign },
+            } as never,
+            data
+        );
+
+        const stored = mocks.create.mock.calls[0][0].data as Record<
+            string,
+            unknown
+        >;
+
+        const { columns } = await D20_HERO_SERVER.onCreate({
+            campaign,
+            isDM: true,
+            data,
+        });
+
+        expect(Object.keys(columns)).toContain('spellSlots');
+
+        for (const [name, value] of Object.entries(columns))
+            expect(stored[name], name).toEqual(value);
+    });
+
+    it('a class outside the library is refused', async () => {
+        await expect(
+            D20_HERO_SERVER.onCreate({
+                campaign,
+                isDM: true,
+                data: createBody({ classes: [{ classId: 'gone', level: 1 }] }),
+            })
+        ).rejects.toMatchObject({ status: 422 });
+    });
+});
+
+describe('hero write: patch', () => {
+    const asFighter = {
+        level: 3,
+        classes: [
+            {
+                classId: 'cls-fighter',
+                level: 3,
+                choices: { 'fighting-style': [{ id: 'f-archery' }] },
+            },
+        ],
+    };
+
+    it('a body without build fields changes nothing', async () => {
+        expect(await patch(asFighter, { name: 'Other' })).toEqual({});
+    });
+
+    it('classes decide the level, labels and slots and keep the stored picks', async () => {
+        const columns = await patch(asFighter, {
+            level: 9,
+            classes: [
+                { classId: 'cls-fighter', level: 3 },
+                { classId: 'cls-warlock', level: 1 },
+            ],
+        });
+
+        expect(columns).toMatchObject({
+            level: 4,
+            class: 'Fighter 3 / Warlock 1',
+            spellcastingAbility: 'charisma',
+            spellSlots: { pact: { level: 1, max: 1, current: 1 } },
+            classes: [
+                asFighter.classes[0],
+                { classId: 'cls-warlock', level: 1 },
+            ],
+        });
+    });
+
+    it('leaving the classes brings back the slot table of the race', async () => {
+        const columns = await patch(asFighter, { classes: [] });
+
+        expect(columns).toEqual({
+            classes: [],
+            spellSlots: {
+                '1': { max: 4, current: 4 },
+                '2': { max: 2, current: 2 },
+            },
+        });
+    });
+
+    it('a flat level up raises scores and slots, the level itself stays with the core', async () => {
+        const columns = await patch({ race: 'Knight', level: 1 }, { level: 2 });
+
+        expect(columns).not.toHaveProperty('level');
+        expect(columns).toHaveProperty('spellSlots');
+        expect(columns).toHaveProperty('strength');
+    });
+
+    it('a background change is checked and stored with its picks', async () => {
+        expect(
+            await patch(asFighter, { backgroundId: 'bg-sage' })
+        ).toMatchObject({ backgroundId: 'bg-sage', backgroundChoices: {} });
+    });
+});
