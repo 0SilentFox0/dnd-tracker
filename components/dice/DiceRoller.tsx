@@ -22,9 +22,14 @@ const stepClass =
 export function DiceRoller({
     onActiveChange,
     triggerClassName,
+    label,
+    overlay,
 }: {
     onActiveChange?: (active: boolean) => void;
     triggerClassName?: string;
+    label?: string;
+    /** Portal the dice to body: needed when an ancestor would contain `fixed` */
+    overlay?: boolean;
 }) {
     const t = useTranslations('common.dice');
 
@@ -70,6 +75,7 @@ export function DiceRoller({
                 }
             >
                 <Dices className="size-4" />
+                {label}
             </HudButton>
             {open && (
                 <div
@@ -147,7 +153,7 @@ export function DiceRoller({
                     </div>
                 </div>
             )}
-            <DiceStage ref={stage} />
+            <DiceStage ref={stage} overlay={overlay} />
         </div>
     );
 }

@@ -54,7 +54,14 @@
     },
     "panel": {
         "title": "Panel",
-        "open": "Open panel"
+        "open": "Open panel",
+        "noSession": "No active session",
+        "next": "Next: {section}",
+        "tabs": {
+            "media": "Media",
+            "battle": "Battle",
+            "location": "Location"
+        }
     },
     "sheet": {
         "close": "Close"

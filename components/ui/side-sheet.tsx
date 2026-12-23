@@ -17,6 +17,7 @@ export function SideSheet({
     className,
     side = 'right',
     container,
+    workbench,
     children,
 }: {
     open: boolean;
@@ -28,6 +29,8 @@ export function SideSheet({
     className?: string;
     side?: 'left' | 'right';
     container?: HTMLElement | null;
+    /** A side panel to work next to: single-key shortcuts stay alive while it is open */
+    workbench?: boolean;
     children?: ReactNode;
 }) {
     const hudClass = useHudPortalClass();
@@ -47,6 +50,7 @@ export function SideSheet({
                 <DialogPrimitive.Content
                     ref={contentRef}
                     data-slot="side-sheet"
+                    data-workbench={workbench ? '' : undefined}
                     forceMount={keepMounted || undefined}
                     aria-describedby={undefined}
                     onInteractOutside={onInteractOutside}

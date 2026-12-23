@@ -36,3 +36,8 @@ export const scrollToSection = (id: string) =>
             history.replaceState(null, '', `#sec-${id}`);
         })
     );
+
+export const scrollToRow = (rowId: string) =>
+    document
+        .getElementById(`row-${rowId}`)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'center' });

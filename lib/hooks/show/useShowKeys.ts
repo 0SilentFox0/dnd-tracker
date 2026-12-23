@@ -16,6 +16,15 @@ const LETTERS: Partial<Record<string, ShowCommand>> = {
     KeyB: { action: 'curtain' },
 };
 
+// widgets that move their own selection with the arrows
+const ARROW_OWNERS = ['tablist', 'slider', 'menu', 'listbox', 'radiogroup']
+    .map((role) => `[role="${role}"]`)
+    .join(', ');
+
+const ownsArrows = (e: KeyboardEvent) =>
+    !!ARROWS[e.key] &&
+    !!(e.target as Partial<Element> | null)?.closest?.(ARROW_OWNERS);
+
 export function useShowKeys(
     control: ShowControl | null,
     extraKeys: Record<string, () => void> = {}
@@ -39,7 +48,9 @@ export function useShowKeys(
             const cmd: ShowCommand | (() => void) | undefined =
                 ARROWS[e.key] ?? LETTERS[e.code] ?? extraKeys[e.code];
 
-            if (!cmd || shortcutBlocked(e)) return;
+            if (!cmd || e.defaultPrevented) return;
+
+            if (shortcutBlocked(e) || ownsArrows(e)) return;
 
             e.preventDefault();
 

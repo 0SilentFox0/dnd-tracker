@@ -226,7 +226,7 @@ a.sd-scene:hover { border-color: var(--sd-line); background: var(--sd-gold-tint)
 .sd-center header.title .legend { flex-wrap: wrap; }
 
 /* hud utilities resolve tokens at :root, so the themed book re-points them for the rail dock and the sheets */
-.scenario-book .sb-show-dock[data-placement="rail"], .scenario-book [data-slot="side-sheet"] {
+.scenario-book .sd-ctx, .scenario-book .sb-show-dock[data-placement="rail"], .scenario-book [data-slot="side-sheet"] {
   --color-hud-ink: var(--sd-ink); --color-hud-text: var(--sd-text); --color-hud-bone: var(--sd-text); --color-hud-muted: var(--sd-muted); --color-hud-faint: var(--sd-faint);
   --color-hud-rule: var(--sd-line); --color-hud-line: var(--sd-line-hi); --color-hud-edge: var(--sd-line-hi); --color-hud-edge-faint: var(--sd-line);
   --color-hud-accent: var(--sd-gold); --color-hud-accent-fg: var(--sd-gold-hi);
@@ -267,11 +267,11 @@ a.sd-scene:hover { border-color: var(--sd-line); background: var(--sd-gold-tint)
 @media (max-width: 767.98px) { .scenario-book [data-slot="side-sheet"] { bottom: var(--rail-bottom-h, 0px); } }
 
 /* shared ds-panel (sound widget) reads --palette-*, so re-point those inside the themed dock and sheets */
-.scenario-book .sb-show-dock[data-placement="rail"], .scenario-book [data-slot="side-sheet"] {
+.scenario-book .sd-ctx, .scenario-book .sb-show-dock[data-placement="rail"], .scenario-book [data-slot="side-sheet"] {
   --palette-panel: var(--sd-panel); --palette-panel-2: color-mix(in srgb, var(--sd-panel) 90%, var(--sd-ink)); --palette-inset: var(--sd-inset); --palette-page: var(--sd-bg);
   --hud-sh: none; --hud-sh-btn: none;
 }
-.scenario-book .sb-show-dock[data-placement="rail"] .ds-panel, .scenario-book [data-slot="side-sheet"] .ds-panel { border: 1px solid var(--sd-line); color: var(--sd-text); }
+.scenario-book .sd-ctx .ds-panel, .scenario-book .sb-show-dock[data-placement="rail"] .ds-panel, .scenario-book [data-slot="side-sheet"] .ds-panel { border: 1px solid var(--sd-line); color: var(--sd-text); }
 
 /* light book: silhouettes follow the book theme, not the dark app wallpaper */
 .scenario-book { --sd-silhouette: #b9a988; --sd-sil-op: .45; }
@@ -299,3 +299,27 @@ a.sd-scene:hover { border-color: var(--sd-line); background: var(--sd-gold-tint)
 .sd-mchip[aria-pressed="true"], .sd-mchip[aria-pressed="true"] svg { border-color: var(--sd-verd); color: var(--sd-verd); }
 .sd-center.sd-panel { border-color: var(--sd-line-hi); }
 html:has(.scenario-book) { scroll-padding-top: 0; }
+
+/* ---------- context zone ---------- */
+.sd-ctx { display: flex; flex-direction: column; gap: 14px; min-width: 0; font-family: var(--font-scenario-sans), system-ui, sans-serif; color: var(--sd-text); }
+/* the head panel continues into the tab list */
+.sd-ctx .sd-ctx-head { border-bottom: 0; border-radius: 14px 14px 0 0; box-shadow: none; }
+.sd-ctx [data-slot="hud-tabs"] { gap: 14px; margin-top: -14px; }
+.sd-ctx [data-slot="hud-tabs"] > div:first-child { padding: 8px; border: 1px solid var(--sd-line); border-top: 0; border-radius: 0 0 14px 14px; background: var(--sd-panel-b); }
+.sd-ctx [data-slot="hud-tabs"] > div:first-child > [role="tablist"] { gap: 6px; overflow: visible; }
+.sd-ctx .sd-tab { flex: 1 1 0; min-width: 0; gap: 7px; height: 38px; padding: 0 6px; border: 1px solid transparent; border-radius: 9px; font: 500 14px var(--font-scenario-sans), system-ui, sans-serif; color: var(--sd-muted); }
+.sd-ctx .sd-tab:hover { color: var(--sd-ink); }
+.sd-ctx .sd-tab[data-state="active"] { color: var(--sd-gold-hi); border-color: var(--sd-gold); background: linear-gradient(180deg, color-mix(in srgb, var(--sd-gold) 18%, transparent), color-mix(in srgb, var(--sd-gold) 6%, transparent)); }
+.sd-pane { display: flex; flex-direction: column; gap: 14px; }
+.sd-sidehead { display: flex; align-items: center; gap: 10px; padding: 12px 14px 4px; }
+.sd-sess { display: inline-flex; align-items: center; gap: 8px; flex: 1; min-width: 0; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--sd-verd); }
+.sd-sess::before { content: ""; width: 9px; height: 9px; flex: none; border-radius: 50%; background: var(--sd-verd); box-shadow: 0 0 8px var(--sd-verd); }
+.sd-sess[data-off] { color: var(--sd-muted); }
+.sd-sess[data-off]::before { background: var(--sd-muted); box-shadow: none; }
+.sd-qa2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; padding: 8px 14px 4px; }
+.sd-qa2 .sd-qa { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; height: 38px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--sd-line); background: color-mix(in srgb, var(--sd-ink) 2%, transparent); color: var(--sd-text); font-size: 13px; white-space: nowrap; }
+.sd-qa2 .sd-qa:hover:not(:disabled) { border-color: var(--sd-gold); color: var(--sd-ink); }
+.sd-qa2 .sd-qa svg { flex: none; color: var(--sd-gold); }
+.sd-qa2 .sd-qa > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.sd-qa kbd { margin-left: auto; font: 600 11px var(--font-scenario-sans), system-ui, sans-serif; color: var(--sd-muted); }
+.sd-qa-roll { grid-column: 1 / -1; position: relative; z-index: 2; min-width: 0; }

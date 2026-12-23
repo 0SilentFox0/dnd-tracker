@@ -1,0 +1,64 @@
+'use client';
+
+import type { ReactNode } from 'react';
+
+import { AudioDock } from '@/components/audio/AudioDock';
+import { AudioPlayerProvider } from '@/components/audio/AudioPlayerProvider';
+import { useNotify } from '@/lib/hooks/common';
+import {
+    type ScenarioPlay,
+    useNextRow,
+    useSharedSound,
+} from '@/lib/hooks/scenario';
+import {
+    usePusherShowSync,
+    useShowAudioHost,
+    useShowKeys,
+} from '@/lib/hooks/show';
+
+type Live = { play: ScenarioPlay; playing: boolean };
+
+// inside the provider: M needs the player state
+function SceneKeys({ play, playing }: Live) {
+    const nextRow = useNextRow(play);
+
+    const sound = useSharedSound();
+
+    useShowKeys(playing ? play.control : null, {
+        KeyN: nextRow,
+        KeyM: sound.toggle,
+    });
+
+    return null;
+}
+
+/**
+ * The scene's live layer: the only audio host, show keys and show subscription of the page.
+ * Stays mounted in edit and focus mode and under sheets; never wrap it conditionally on those.
+ * `playing` must be the `enabled` flag given to `useScenarioPlay`.
+ */
+export function SceneLive({
+    campaignId,
+    play,
+    playing,
+    children,
+}: Live & { campaignId: string; children: ReactNode }) {
+    const notify = useNotify();
+
+    const host = useShowAudioHost({
+        campaignId,
+        isDM: true,
+        onFailure: notify,
+    });
+
+    // while playing, useScenarioPlay owns the subscription (unsubscribe is not ref-counted)
+    usePusherShowSync(campaignId, !playing);
+
+    return (
+        <AudioPlayerProvider host={host}>
+            <SceneKeys play={play} playing={playing} />
+            <AudioDock placement="hidden" />
+            {children}
+        </AudioPlayerProvider>
+    );
+}

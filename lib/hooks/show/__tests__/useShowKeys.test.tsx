@@ -1,11 +1,12 @@
 // @vitest-environment happy-dom
-import { renderHook } from '@testing-library/react';
+import { cleanup, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { ShowControl } from '../useShowControl';
 import { useShowKeys } from '../useShowKeys';
 
 afterEach(() => {
+    cleanup();
     document.body.innerHTML = '';
 });
 
@@ -102,5 +103,47 @@ describe('useShowKeys', () => {
         press({ key: 'т', code: 'KeyN' });
         expect(onNextRow).toHaveBeenCalledOnce();
         expect(send).not.toHaveBeenCalled();
+    });
+});
+
+describe('useShowKeys and focused widgets', () => {
+    const widget = (role: string) => {
+        const el = document.body.appendChild(document.createElement('div'));
+
+        el.setAttribute('role', role);
+
+        return el.appendChild(document.createElement('button'));
+    };
+
+    it.each(['tablist', 'slider', 'menu', 'listbox', 'radiogroup'])(
+        'arrows inside %s stay with the widget, letters still work',
+        (role) => {
+            const { send, finish } = setup();
+
+            const target = widget(role);
+
+            press({ key: 'ArrowRight' }, target);
+            press({ key: 'ArrowLeft' }, target);
+            expect(send).not.toHaveBeenCalled();
+
+            press({ key: 'b', code: 'KeyB' }, target);
+            expect(send).toHaveBeenCalledWith({ action: 'curtain' });
+            finish();
+        }
+    );
+
+    it('an event already handled by someone else is ignored', () => {
+        const onNextRow = vi.fn();
+
+        const { send } = setup(false, { KeyN: onNextRow });
+
+        const target = document.body.appendChild(document.createElement('div'));
+
+        target.addEventListener('keydown', (e) => e.preventDefault());
+        press({ key: 'ArrowRight' }, target);
+        press({ key: 'n', code: 'KeyN' }, target);
+
+        expect(send).not.toHaveBeenCalled();
+        expect(onNextRow).not.toHaveBeenCalled();
     });
 });

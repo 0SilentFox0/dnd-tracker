@@ -85,6 +85,7 @@ export function ScenarioDesk({
             {!focus && scenesInDrawer && (
                 <SideSheet
                     side="left"
+                    workbench
                     container={book}
                     open={scenesSheet.open}
                     onOpenChange={scenesSheet.onOpenChange}
@@ -97,6 +98,7 @@ export function ScenarioDesk({
             )}
             {!focus && zones.context && contextInDrawer && (
                 <SideSheet
+                    workbench
                     container={book}
                     open={contextSheet.open}
                     onOpenChange={contextSheet.onOpenChange}
