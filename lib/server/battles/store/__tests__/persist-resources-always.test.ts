@@ -37,16 +37,15 @@ const run = async (
 ) => {
     const tx = {
         character: {
-            findMany: vi.fn(async () => [
-                { id: 'ch-a', resources, characteristics: null },
-            ]),
             update: vi.fn(async () => ({})),
         },
         characterLog: {
             createMany: vi.fn(async () => ({ count: 0 })),
             findMany: vi.fn(async () => []),
         },
-        $queryRaw: vi.fn(async () => []),
+        $queryRaw: vi.fn(async () => [
+            { id: 'ch-a', resources, characteristics: null },
+        ]),
     };
 
     const settled = await persistCharacterResources(
@@ -81,15 +80,16 @@ describe('persistCharacterResources: additions', () => {
         });
     });
 
-    it('locks the hero before reading the queue it adds to', async () => {
+    it('adds to the queue of the locked row, read once', async () => {
         const tx = await run(
             rules(WFRP_RULES, false),
             hero({ corruption: 2 }),
             {}
         );
 
+        expect(tx.$queryRaw).toHaveBeenCalledTimes(1);
         expect(tx.$queryRaw.mock.invocationCallOrder[0]).toBeLessThan(
-            tx.character.findMany.mock.invocationCallOrder[0]
+            tx.character.update.mock.invocationCallOrder[0]
         );
     });
 

@@ -84,7 +84,7 @@ function fakeDb(
             updateMany: vi.fn(),
             deleteMany: vi.fn(),
         },
-        battleSnapshot: { createMany: vi.fn(), deleteMany: vi.fn() },
+        battleSnapshot: { deleteMany: vi.fn() },
         character: {
             findMany: vi.fn(async () => rows),
             update: vi.fn(async () => ({})),
@@ -176,11 +176,8 @@ describe('saveBattle: resources write-back', () => {
             scene: COMPLETE,
         });
 
-        expect(tx.character.findMany).toHaveBeenCalledWith(
-            expect.objectContaining({
-                where: { id: { in: ['ch-a'] }, campaignId: 'c1' },
-            })
-        );
+        expect(tx.$queryRaw).toHaveBeenCalledTimes(1);
+        expect(tx.character.findMany).not.toHaveBeenCalled();
         expect(tx.character.update).toHaveBeenCalledTimes(1);
         expect(tx.character.update).toHaveBeenCalledWith({
             where: { id: 'ch-a' },

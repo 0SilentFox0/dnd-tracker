@@ -18,7 +18,6 @@ import {
     battleResultOutcome,
 } from '@/lib/utils/characters/resources/battle';
 import { compactResources } from '@/lib/utils/characters/resources/hp';
-import { readResources } from '@/lib/utils/characters/resources/schema';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import {
@@ -106,34 +105,21 @@ export async function persistCharacterResources(
 
     if (heroes.length === 0) return undone;
 
-    const heroIds = heroes.map((h) => h.basicInfo.sourceId);
-
-    const lockedHeroes = await lockCharacters(tx, heroIds);
-
-    const rows = await tx.character.findMany({
-        where: {
-            id: { in: heroIds },
-            campaignId: battle.campaignId,
-        },
-        select: {
-            id: true,
-            resources: true,
-            characteristics: true,
-        },
-    });
-
-    const byId = new Map(rows.map((r) => [r.id, r]));
+    const lockedHeroes = await lockCharacters(
+        tx,
+        heroes.map((h) => h.basicInfo.sourceId)
+    );
 
     const logs: Array<{ entry: CharacterLogInput; unchanged: boolean }> = [];
 
     const settled: BattleSettlement = { ...undone };
 
     for (const hero of heroes) {
-        const row = byId.get(hero.basicInfo.sourceId);
+        const row = lockedHeroes.get(hero.basicInfo.sourceId);
 
         if (!row) continue;
 
-        const before = readResources(row.resources);
+        const before = row.resources;
 
         const outcome = battleResultOutcome(before, hero, battle.rules);
 
@@ -160,27 +146,24 @@ export async function persistCharacterResources(
 
         const token = ruleSystemOf(battle.rules).combat.rerollToken;
 
-        if (outcome.clearInspiration && token) {
-            const locked = lockedHeroes.get(row.id);
-
-            if (
-                locked &&
-                readStoredColumn(
-                    battle.rules,
-                    locked,
-                    STORED_COLUMN.inspiration,
-                    'boolean'
-                )
+        if (
+            outcome.clearInspiration &&
+            token &&
+            readStoredColumn(
+                battle.rules,
+                row,
+                STORED_COLUMN.inspiration,
+                'boolean'
             )
-                await tx.character.update({
-                    where: { id: row.id },
-                    data: storedColumnUpdate(
-                        locked,
-                        STORED_COLUMN.inspiration,
-                        false
-                    ) as Prisma.CharacterUpdateInput,
-                });
-        }
+        )
+            await tx.character.update({
+                where: { id: row.id },
+                data: storedColumnUpdate(
+                    row,
+                    STORED_COLUMN.inspiration,
+                    false
+                ) as Prisma.CharacterUpdateInput,
+            });
 
         if (persistResources)
             logs.push({
