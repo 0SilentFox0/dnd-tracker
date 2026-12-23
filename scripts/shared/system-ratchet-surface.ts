@@ -8,7 +8,7 @@ import {
     sourceFiles,
     stripComments,
 } from './system-ratchet-files';
-import { isLiteralAllowed, literalTokens } from './system-ratchet-literals';
+import { isLiteralAllowed, literalTokens, Q } from './system-ratchet-literals';
 
 import {
     SYSTEM_META,
@@ -112,8 +112,9 @@ const fragmentHits = (text: string, re: RegExp | null): number => {
 
 export const countModuleSurface = (
     text: string,
-    names: readonly string[]
-): number => fragmentHits(stripComments(text), fragmentRe(names));
+    names: readonly string[],
+    file?: string
+): number => fragmentHits(stripComments(text, file), fragmentRe(names));
 
 /** Prisma models that belong to a system, keyed by the delegate name; a model is seen once its system lists it in `contentTables` */
 export const moduleModels = (
@@ -142,11 +143,14 @@ export const countModuleModelAccess = (
 
     if (names.length === 0) return 0;
 
-    return (
-        stripComments(text).match(
-            new RegExp(`\\b(?:prisma|tx|db)\\.(?:${names.join('|')})\\b`, 'g')
-        ) ?? []
-    ).length;
+    const model = `(?:${names.join('|')})`;
+
+    const access = new RegExp(
+        `\\b(?:prisma|tx|db)\\s*[?!]?\\s*(?:\\.\\s*${model}\\b|\\.?\\s*\\[\\s*${Q}${model}${Q}\\s*\\])`,
+        'g'
+    );
+
+    return stripComments(text, file || undefined).match(access)?.length ?? 0;
 };
 
 export const scanModuleSurface = (): Record<string, number> => {
@@ -164,7 +168,7 @@ export const scanModuleSurface = (): Record<string, number> => {
         const text = readSource(file);
 
         const count =
-            countModuleSurface(text, names) +
+            countModuleSurface(text, names, file) +
             countModuleModelAccess(text, file, models);
 
         if (count > 0) out[file] = count;

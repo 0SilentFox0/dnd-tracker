@@ -92,6 +92,9 @@ describe('system vocab ratchet', () => {
             'type X = SpellSlots',
             'const spellslots = 1',
             'const restoreSpellSlotsNow = 1',
+            'type X = DMSpellSlot',
+            'hero.spell.slots',
+            'hero.spell?.slots',
         ])('finds the phrase in %s', (src) =>
             expect(countVocab(src, ['spell slot'])).toBe(1)
         );
@@ -104,6 +107,54 @@ describe('system vocab ratchet', () => {
         ])('does not find it in %s', (src) =>
             expect(countVocab(src, ['spell slot'])).toBe(0)
         );
+    });
+
+    describe('countVocab, a prefix written apart', () => {
+        it.each([
+            ['subclass', 'subClass'],
+            ['subclass', 'SubClassId'],
+            ['subclass', "'sub-class'"],
+            ['subclass', 'SUB_CLASSES'],
+            ['multiclass', 'multiClass'],
+            ['multiclass', "'multi-class'"],
+        ])('finds %s in %s', (token, src) =>
+            expect(countVocab(src, [token])).toBe(1)
+        );
+
+        it('does not take a class next to another word for a subclass', () =>
+            expect(
+                countVocab('const sub = 1, className = 2', ['subclass'])
+            ).toBe(0));
+    });
+
+    describe('countVocab, code after a comment mark in a literal', () => {
+        it.each([
+            "const a = 'image/*';\nconst fate = 1;\n/* c */",
+            '<input accept="image/*" />;\nconst fate = 1;\n/* c */',
+            'const a = `x /* ${b} */ y`; const fate = 1;',
+            'const re = /[/*]/; const fate = 1; /* c */',
+            "const u = 'a // b'; const fate = 1;",
+            "const a = <p>don't /* stop</p>; const fate = 1; /* c */",
+        ])('sees fate in %s', (src) =>
+            expect(countVocab(src, ['fate'])).toBe(1)
+        );
+
+        it.each([
+            "const a = 'image/*'; // fate\nconst b = 1; /* fate */",
+            'const a = `x ${/* fate */ b} y`;',
+            '/** fate\n * fate */\nconst a = 1; //fate',
+        ])('ignores the comments of %s', (src) =>
+            expect(countVocab(src, ['fate'])).toBe(0)
+        );
+
+        it('reads a type assertion of a .ts file', () =>
+            expect(
+                countVocab(
+                    "const a = <T>b; const c = '/*'; const fate = 1;",
+                    ['fate'],
+                    'a.ts'
+                )
+            ).toBe(1));
     });
 
     describe('countVocab, irregular plurals', () => {

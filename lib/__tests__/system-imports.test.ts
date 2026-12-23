@@ -61,6 +61,12 @@ describe('system imports ratchet', () => {
         "const m = await import('../../systems/wfrp/rules');",
         'const m = await import(`@/systems/${id}/rules`);',
         "import '../../systems/wfrp/rules';",
+        "const m = require('@/systems/wfrp/rules');",
+        "const m = require('../../systems/wfrp/rules');",
+        "const m = await import(/* webpackChunkName: 'x' */ '@/systems/wfrp/rules');",
+        "const m = await import(\n    // the rules\n    '@/systems/wfrp/rules'\n);",
+        "import { x } from '@/lib/../systems/wfrp/rules';",
+        "import { x } from '@/./systems/wfrp/rules';",
     ])('sees %s', (source) =>
         expect(importsSystem('lib/utils/new.ts', source)).toBe(true)
     );
@@ -69,6 +75,8 @@ describe('system imports ratchet', () => {
         "import { x } from '@/lib/utils/rules/systems/lookup';",
         "import { x } from './systems/lookup';",
         "import { x } from '../rules/systems/lookup';",
+        "import { x } from '@/systems/../lib/utils/rules';",
+        "const m = requireSystem('@/systems/wfrp/rules');",
     ])('does not take %s for a system', (source) =>
         expect(importsSystem('lib/utils/new.ts', source)).toBe(false)
     );

@@ -29,7 +29,14 @@ const HOMONYMS: Record<string, Record<string, string>> = {
 
 // Split camelCase before matching so 'fateMax' yields 'fate max'; the word bounds then reject 'fatal'.
 const vocabWords = (code: string) =>
-    code.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase();
+    code
+        .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+        .replace(/([A-Z])([A-Z][a-z])/g, '$1 $2')
+        .toLowerCase();
+
+/** `subclass` is also written `subClass` and `sub-class` */
+const wordsOf = (token: string): string[] =>
+    token.replace(/^(sub|multi)(?=[a-z])/, '$1 ').split(' ');
 
 const pluralRe = (word: string): string => {
     if (/[^aeiou]y$/.test(word))
@@ -39,20 +46,24 @@ const pluralRe = (word: string): string => {
 };
 
 const tokenRe = (token: string): RegExp => {
-    const words = token.split(' ');
+    const words = wordsOf(token);
 
     const last = words.length - 1;
 
     return new RegExp(
         `(?<![a-z])${words
             .map((w, i) => (i === last ? pluralRe(w) : escapeRe(w)))
-            .join('[ _-]?')}(?![a-z])`,
+            .join('(?:[ _-]|\\??\\.)?')}(?![a-z])`,
         'g'
     );
 };
 
-export function countVocab(src: string, tokens: readonly string[]): number {
-    const text = vocabWords(stripComments(src));
+export function countVocab(
+    src: string,
+    tokens: readonly string[],
+    file?: string
+): number {
+    const text = vocabWords(stripComments(src, file));
 
     return tokens.reduce(
         (n, t) => n + (text.match(tokenRe(t))?.length ?? 0),
@@ -87,7 +98,11 @@ export const scanVocab = (): CountsByModule => {
                         ([file, text]) =>
                             [
                                 file,
-                                countVocab(text, tokensIn(file, tokens)),
+                                countVocab(
+                                    text,
+                                    tokensIn(file, tokens),
+                                    file
+                                ),
                             ] as const
                     )
                     .filter(([, n]) => n > 0)
@@ -104,7 +119,7 @@ export const staleHomonyms = (): string[] => {
             .filter(
                 (file) =>
                     !scanned.has(file) ||
-                    countVocab(readSource(file), [token]) === 0
+                    countVocab(readSource(file), [token], file) === 0
             )
             .map((file) => `${token}: ${file}`)
     );

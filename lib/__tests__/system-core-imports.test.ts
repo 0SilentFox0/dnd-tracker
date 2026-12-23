@@ -85,6 +85,16 @@ describe('system core-imports ratchet', () => {
             )
         ).toEqual(['@/lib/utils/battle/some-deep-path']));
 
+    it.each([
+        "const x = require('@/lib/server/battles/x');",
+        "import(/* c */ '@/lib/server/battles/x');",
+        "import x from '@/types/../lib/server/battles/x';",
+    ])('sees %s', (source) =>
+        expect(coreImportsOf('systems/fake/rules/new.ts', source)).toEqual([
+            '@/lib/server/battles/x',
+        ])
+    );
+
     it('counts every layer and the root files on their own', () => {
         const source = "import { x } from '@/lib/utils/battle/deep';";
 

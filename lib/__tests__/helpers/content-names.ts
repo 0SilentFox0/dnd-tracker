@@ -75,9 +75,10 @@ export const contentNames = (): Set<string> =>
 /** Every quote may open a literal, so an apostrophe before it does not hide a name */
 export const quotedNames = (
     source: string,
-    names: ReadonlySet<string>
+    names: ReadonlySet<string>,
+    file?: string
 ): string[] => {
-    const text = stripComments(source);
+    const text = stripComments(source, file);
 
     const found = new Set<string>();
 
@@ -102,6 +103,8 @@ export const scanContentNames = (dirs: readonly string[]): string[] => {
     return listSourceFiles(dirs)
         .filter((file) => !SKIPPED.some((dir) => file.startsWith(dir)))
         .flatMap((file) =>
-            quotedNames(readSource(file), names).map((n) => `${file}: ${n}`)
+            quotedNames(readSource(file), names, file).map(
+                (n) => `${file}: ${n}`
+            )
         );
 };

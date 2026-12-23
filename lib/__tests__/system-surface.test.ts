@@ -69,6 +69,15 @@ describe('module surface ratchet', () => {
     it.each([
         ['prisma.skillTree.findMany()', 'lib/a.ts', 1],
         ['tx.artifactSet.create({})', 'lib/a.ts', 1],
+        ["prisma['skillTree'].findMany()", 'lib/a.ts', 1],
+        ['tx["skillTree"].findMany()', 'lib/a.ts', 1],
+        ['prisma\n    .skillTree.findMany()', 'lib/a.ts', 1],
+        ['prisma. // why\n    skillTree.findMany()', 'lib/a.ts', 1],
+        ['prisma?.skillTree.findMany()', 'lib/a.ts', 1],
+        ['prisma!.skillTree.findMany()', 'lib/a.ts', 1],
+        ["prisma?.['skillTree'].findMany()", 'lib/a.ts', 1],
+        ["prisma['character'].findMany()", 'lib/a.ts', 0],
+        ["prisma['skillTree'].findMany()", 'systems/skilltrees/a.ts', 0],
         ['prisma.skillTree.findMany()', 'systems/skilltrees/a.ts', 0],
         ['prisma.character.findMany()', 'lib/a.ts', 0],
     ])('model access %s in %s is %i', (text, file, n) =>

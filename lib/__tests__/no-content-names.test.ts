@@ -97,6 +97,7 @@ describe('engine has no content names', () => {
             'const a = "Fireball";',
             'const a = `Fireball`;',
             "const a = <p>don't</p>; const b = 'Fireball';",
+            "const a = 'image/*'; const b = 'Fireball'; /* c */",
         ])
             expect(quotedNames(source, names), source).toEqual(['Fireball']);
 
