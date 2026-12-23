@@ -320,42 +320,73 @@ describe.skipIf(!localDb)('bindings of a saved scenario page', () => {
         });
     });
 
-    it('a binding whose battle was deleted later does not block the page, a new one to it does', async () => {
+    it('bindings whose targets are gone block neither typing nor a copy of their section, another page may not take them', async () => {
         const battleId = await createBattle();
 
+        const lost = {
+            battleId,
+            slide: { deckId: await createDeck([]), slideId: 'gone' },
+        };
+
+        const reveal = {
+            mode: 'afterSection' as const,
+            pageId: await createPage(contentOf()),
+            sectionId: 'gone',
+        };
+
         const page = await createPage(
-            contentOf(section('s', [row('r', { battleId }), row('free')]))
+            contentOf(section('s', [row('r', lost)], reveal))
         );
 
         await prisma.battleScene.delete({ where: { id: battleId } });
 
+        const typed = { ...row('r', lost), story: doc('typed') };
+
         const saved = await save(
             page,
             contentOf(
-                section('s', [
-                    { ...row('r', { battleId }), story: doc('typed') },
-                    row('free'),
-                ])
+                section('s', [typed], reveal),
+                section('copy', [row('copy-r', lost)], reveal)
             )
         );
 
         expect(saved.version).toBe(2);
+        expect(saved.content.sections[1].rows[0].battleId).toBe(battleId);
+
+        const other = await createPage(contentOf());
+
+        for (const [content, message] of [
+            [
+                contentOf(section('s', [row('r', { battleId })])),
+                API_ERRORS.BATTLE_UNAVAILABLE,
+            ],
+            [
+                contentOf(section('s', [row('r', { slide: lost.slide })])),
+                API_ERRORS.SCENARIO_SLIDE_UNAVAILABLE,
+            ],
+            [
+                contentOf(section('s', [], reveal)),
+                API_ERRORS.ASSISTANT_OPEN_SECTION_UNAVAILABLE,
+            ],
+        ] as const)
+            await expect(save(other, content)).rejects.toMatchObject({
+                message,
+                status: 422,
+            });
+    });
+
+    it('a page that dropped a lost binding may not bring it back', async () => {
+        const battleId = await createBattle(otherCampaignId);
+
+        const page = await createPage(
+            contentOf(section('s', [row('r', { battleId })]))
+        );
+
+        await save(page, contentOf(section('s', [row('r')])));
 
         await expect(
-            save(
-                page,
-                contentOf(
-                    section('s', [
-                        row('r', { battleId }),
-                        row('free', { battleId }),
-                    ])
-                ),
-                2
-            )
-        ).rejects.toMatchObject({
-            message: API_ERRORS.BATTLE_UNAVAILABLE,
-            status: 422,
-        });
+            save(page, contentOf(section('s', [row('r', { battleId })])), 2)
+        ).rejects.toMatchObject({ message: API_ERRORS.BATTLE_UNAVAILABLE });
     });
 
     it('reads each kind of binding once, and none while the DM types', async () => {

@@ -6,45 +6,38 @@ import { prisma } from '@/lib/db';
 import { ContentError } from '@/lib/server/content/errors';
 import type { ScenarioContent } from '@/types/scenario';
 
-const byId = <T extends { id: string }>(items: T[]) =>
-    new Map(items.map((item) => [item.id, item]));
-
 const unique = (ids: string[]) => [...new Set(ids)];
 
-/** Bindings the save adds or changes: the rest were checked when they were made. */
-function changedBindings(next: ScenarioContent, stored: ScenarioContent) {
-    const sections = byId(stored.sections);
-
-    const rows = byId(stored.sections.flatMap((s) => s.rows));
-
-    const nextRows = next.sections.flatMap((s) => s.rows);
+const bindingsOf = (content: ScenarioContent) => {
+    const rows = content.sections.flatMap((s) => s.rows);
 
     return {
-        reveals: next.sections.flatMap(({ id, reveal }) => {
-            if (reveal?.mode !== 'afterSection') return [];
-
-            const old = sections.get(id)?.reveal;
-
-            return old?.mode === 'afterSection' &&
-                old.pageId === reveal.pageId &&
-                old.sectionId === reveal.sectionId
-                ? []
-                : [reveal];
-        }),
-        battleIds: nextRows.flatMap(({ id, battleId }) =>
-            battleId && battleId !== rows.get(id)?.battleId ? [battleId] : []
+        reveals: content.sections.flatMap(({ reveal }) =>
+            reveal?.mode === 'afterSection' ? [reveal] : []
         ),
-        slides: nextRows.flatMap(({ id, slide }) => {
-            const old = rows.get(id)?.slide;
+        battleIds: rows.flatMap(({ battleId }) => battleId || []),
+        slides: rows.flatMap(({ slide }) => slide ?? []),
+    };
+};
 
-            return slide &&
-                !(
-                    old?.deckId === slide.deckId &&
-                    old.slideId === slide.slideId
-                )
-                ? [slide]
-                : [];
-        }),
+const without = <T>(items: T[], stored: T[], keyOf: (item: T) => string) => {
+    const known = new Set(stored.map(keyOf));
+
+    return items.filter((item) => !known.has(keyOf(item)));
+};
+
+/** Bindings to targets the page does not have yet. A copied row or section gets a new id, so a target counts as known wherever on the page it stands. */
+function newBindings(next: ScenarioContent, stored: ScenarioContent) {
+    const [now, before] = [bindingsOf(next), bindingsOf(stored)];
+
+    return {
+        reveals: without(now.reveals, before.reveals, (r) =>
+            JSON.stringify([r.pageId, r.sectionId])
+        ),
+        battleIds: without(now.battleIds, before.battleIds, (id) => id),
+        slides: without(now.slides, before.slides, (s) =>
+            JSON.stringify([s.deckId, s.slideId])
+        ),
     };
 }
 
@@ -60,7 +53,7 @@ export async function assertBindingsAvailable(
     next: ScenarioContent,
     stored: ScenarioContent
 ): Promise<void> {
-    const { reveals, battleIds, slides } = changedBindings(next, stored);
+    const { reveals, battleIds, slides } = newBindings(next, stored);
 
     const ownedBy = (ids: string[]) => ({
         campaignId,
@@ -88,7 +81,7 @@ export async function assertBindingsAvailable(
     }
 
     if (battleIds.length) {
-        const battles = byId(
+        const battles = idsOf(
             await prisma.battleScene.findMany({
                 where: ownedBy(battleIds),
                 select: { id: true },
