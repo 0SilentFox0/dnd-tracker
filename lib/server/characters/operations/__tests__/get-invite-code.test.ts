@@ -7,14 +7,15 @@ const h = {
 };
 
 fakeModule('@/lib/db', () => ({ prisma: h }));
-fakeModule('@/lib/utils/api/api-auth', () => ({ requireAuth: vi.fn() }));
 
 import { getOperation } from '../get';
 
-const row = (role: 'dm' | 'player') => ({
+import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
+
+const row = (controlledBy: string) => ({
     id: 'ch1',
     campaignId: 'camp',
-    controlledBy: 'p1',
+    controlledBy,
     notes: 'private',
     knownSpells: [],
     campaign: {
@@ -22,13 +23,16 @@ const row = (role: 'dm' | 'player') => ({
         name: 'Camp',
         inviteCode: 'SECRET',
         rules: { system: { key: 'wfrp' }, tables: { critHead: [] } },
-        members: [{ userId: 'u', role }],
     },
 });
 
-const read = () =>
+const read = (isDM: boolean) =>
     getOperation.run(
-        { userId: 'u', campaignId: 'camp' },
+        {
+            access: { userId: 'u', isDM } as CampaignAccessResult,
+            campaignId: 'camp',
+            characterId: 'ch1',
+        },
         { characterId: 'ch1' }
     ) as Promise<{ campaign: Record<string, unknown> }>;
 
@@ -36,24 +40,18 @@ beforeEach(() => vi.clearAllMocks());
 
 describe('get character: campaign fields', () => {
     it('shows the invite code and hidden rules to the DM', async () => {
-        h.character.findUnique.mockResolvedValue({
-            ...row('dm'),
-            controlledBy: 'other',
-        });
+        h.character.findUnique.mockResolvedValue(row('other'));
 
-        const { campaign } = await read();
+        const { campaign } = await read(true);
 
         expect(campaign.inviteCode).toBe('SECRET');
         expect(campaign.rules).toHaveProperty('tables');
     });
 
     it('hides the invite code and hidden rules from the owning player', async () => {
-        h.character.findUnique.mockResolvedValue({
-            ...row('player'),
-            controlledBy: 'u',
-        });
+        h.character.findUnique.mockResolvedValue(row('u'));
 
-        const { campaign } = await read();
+        const { campaign } = await read(false);
 
         expect(campaign).not.toHaveProperty('inviteCode');
         expect(campaign.name).toBe('Camp');

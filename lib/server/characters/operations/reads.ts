@@ -42,7 +42,7 @@ export const READ_OPERATIONS = {
         'inventory',
         byId,
         ({ campaignId, characterId, actor }) =>
-            readInventory(campaignId, characterId, actor, true)
+            readInventory(campaignId, characterId, actor)
     ),
     stash: viaResponse('stash', byId, ({ campaignId, characterId, actor }) =>
         readStash(campaignId, characterId, actor)

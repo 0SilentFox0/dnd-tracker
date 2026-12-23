@@ -188,12 +188,15 @@ describe('get stays owner/DM only', () => {
             campaignId: 'camp',
             controlledBy: 'p2',
             characteristics: stored,
-            campaign: { members: [{ userId: 'p1', role: 'player' }] },
         });
 
         await expect(
             getOperation.run(
-                { userId: 'p1', campaignId: 'camp' },
+                {
+                    access: { userId: 'p1', isDM: false } as never,
+                    campaignId: 'camp',
+                    characterId: 'theirs',
+                },
                 { characterId: 'theirs' }
             )
         ).rejects.toMatchObject({ status: 403 });
