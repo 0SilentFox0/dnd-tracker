@@ -1,6 +1,8 @@
-// args is the first sweep module loaded: the next/cache stub must be installed before any lib/ import
+// args is the first sweep module loaded: the seeded RNG and the next/cache stub must be installed before any lib/ import
 import { profileOf, SWEEP_PROFILES, type SweepProfile } from './profiles';
 
+import './seeded-random';
+import './ordered-reads';
 import './stub-next-cache';
 
 export function parseTemplateKeys(argv: readonly string[]): SweepProfile[] {

@@ -39,6 +39,7 @@ describe('battle-sweep template selection', () => {
             'd20-bare',
             'heroes-homm',
             'grim-d100',
+            'grim-d100+canon',
         ]);
         expect(profileOf('heroes-homm')?.modes).toEqual(
             expect.arrayContaining([

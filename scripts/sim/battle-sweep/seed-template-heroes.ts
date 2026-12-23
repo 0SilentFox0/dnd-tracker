@@ -8,6 +8,7 @@ export interface HeroSpec {
     className: string;
     classId: string | null;
     morale?: number;
+    characteristics?: Record<string, unknown>;
 }
 
 export function heroSpecsFor(
@@ -76,7 +77,11 @@ export function heroRowData(
             : [],
         characteristics:
             profile.judge === 'server'
-                ? { base: BASE_CHARACTERISTICS, move: 4 }
+                ? {
+                      base: BASE_CHARACTERISTICS,
+                      move: 4,
+                      ...spec.characteristics,
+                  }
                 : {},
     };
 

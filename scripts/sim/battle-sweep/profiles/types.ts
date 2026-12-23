@@ -7,6 +7,7 @@ export type SweepMode =
     | 'reserve'
     | 'map'
     | 'maze'
+    | 'modules'
     | 'system';
 
 export interface SweepProfile {
@@ -32,4 +33,8 @@ export interface SweepProfile {
     };
     /** morale column of the seeded heroes: odd ones get it negated, so both an extra turn and a skip occur */
     heroMorale?: number;
+    /** server judge: laid over the common characteristics of the seeded heroes, in turn */
+    heroCharacteristics?: ReadonlyArray<Record<string, unknown>>;
+    /** the edition keeps a fighter without wounds in the fight (canon Critical Wounds) */
+    activeAtZeroHp?: boolean;
 }

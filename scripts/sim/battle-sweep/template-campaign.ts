@@ -9,6 +9,7 @@ import {
     saveRestoreFile,
 } from './rules-restore';
 import { heroRowData, heroSpecsFor } from './seed-template-heroes';
+import { seededId } from './seeded-random';
 
 import { prisma } from '@/lib/db';
 import { mergeRules, parseRules } from '@/lib/utils/rules/schema';
@@ -247,7 +248,11 @@ async function seedHeroes(
         profile.heroCount,
         profile.heroMorale
     ).entries()) {
-        const data = heroRowData(spec, profile, {
+        const carried = profile.heroCharacteristics;
+
+        const characteristics = carried?.[i % carried.length];
+
+        const data = heroRowData({ ...spec, characteristics }, profile, {
             campaignId: campaign.id,
             controlledBy: campaign.dmUserId,
             spellIds: picked.map((s) => s.id),
@@ -256,6 +261,7 @@ async function seedHeroes(
         const row = await prisma.character.create({
             data: {
                 ...data,
+                ...seededId(`sweep-hero-${i + 1}`),
                 ...(i === 0 &&
                     ammoWeapon && {
                         inventory: {

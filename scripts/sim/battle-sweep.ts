@@ -11,16 +11,38 @@ import {
     keepBattles,
     parseTemplateKeys,
 } from './battle-sweep/args';
+import { traceSlots, writeDump } from './battle-sweep/dump';
+import {
+    type Build,
+    HEROES,
+    PERSONAL,
+    ROTATIONS,
+    SETS,
+} from './battle-sweep/hero-builds';
 import {
     modeRuns,
     moraleExpectation,
     type SweepProfile,
 } from './battle-sweep/profiles';
 import {
+    armForModules,
+    COUNTER_WINDOW,
+    createSweepUnit,
+    dropSeededLeftovers,
+    lairAction,
+    LEGENDARY,
+    operationsFrom,
+    removeSweepUnits,
+    systemAction,
+    windowAnswer,
+} from './battle-sweep/profiles/module-actions';
+import {
     diffRowCounts,
     overallExit,
     type SweepRunResult,
 } from './battle-sweep/row-counts';
+import { SEEDED, seededId } from './battle-sweep/seeded-random';
+import { SYNTHETIC_SPELLS } from './battle-sweep/synthetic-spells';
 import {
     openTemplateRun,
     snapshotRowCounts,
@@ -147,6 +169,7 @@ import { REJECT } from '@/lib/utils/battle/store/reject';
 import { checkVictoryConditions } from '@/lib/utils/battle/turn/victory';
 import { rollDiceList } from '@/lib/utils/common/dice';
 import { isRecord } from '@/lib/utils/common/is-record';
+import { mulberry32 } from '@/lib/utils/common/rng';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { ruleSystemByKey } from '@/lib/utils/rules/systems';
 import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
@@ -203,6 +226,8 @@ const CAMPAIGN = arg('campaign');
 
 const OUT = arg('out') ?? join(tmpdir(), 'battle-sweep');
 
+const DUMP = arg('dump');
+
 const CONSISTENCY = argv.includes('--consistency');
 
 const KEEP_BATTLES = keepBattles(argv);
@@ -217,20 +242,13 @@ const ROUNDS = 5;
 
 const HERO_LEVEL = 9;
 
-function mulberry32(a: number) {
-    return () => {
-        a |= 0;
-        a = (a + 0x6d2b79f5) | 0;
+const rng = SEEDED ? Math.random : mulberry32(7);
 
-        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+let stepsInBattle = 0;
 
-        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-}
-
-const rng = mulberry32(7);
+/** Every step has its own dice: a difference stays in its step instead of moving the whole run */
+const nextDice = () =>
+    SEEDED?.restart(`${createdBattles.length}|${stepsInBattle++}`);
 
 const pick = <T>(xs: T[]) => xs[Math.floor(rng() * xs.length)];
 
@@ -239,9 +257,16 @@ const createdBattles: string[] = [];
 async function createTestBattle(
     args: Parameters<typeof prisma.battleScene.create>[0]
 ) {
-    const b = await prisma.battleScene.create(args);
+    const b = await prisma.battleScene.create({
+        ...args,
+        data: {
+            ...args.data,
+            ...seededId(`sweep-battle-${createdBattles.length + 1}`),
+        },
+    } as typeof args);
 
     createdBattles.push(b.id);
+    stepsInBattle = 0;
 
     return b;
 }
@@ -390,7 +415,11 @@ function invariants(label: string) {
                 `${label}: ${p.basicInfo.name} HP ${hp} > max ${max}`
             );
 
-        if (hp <= 0 && p.combatStats.status === 'active')
+        if (
+            hp <= 0 &&
+            p.combatStats.status === 'active' &&
+            !PROFILE.activeAtZeroHp
+        )
             issue(
                 'error',
                 `${label}: ${p.basicInfo.name} має 0 HP, але статус active`
@@ -465,6 +494,8 @@ async function call(
 
     let res: Response;
 
+    nextDice();
+
     try {
         res = await runBattleMutation(
             req,
@@ -479,6 +510,8 @@ async function call(
 
         return { status: 599, body: {} as any, log: [] as any[] };
     }
+
+    nextDice();
 
     const json: any = await res.json();
 
@@ -625,7 +658,10 @@ async function call(
                 );
     }
 
-    if (res.status === 200) invariants(label);
+    if (res.status === 200) {
+        invariants(label);
+        traceSlots(`${battleLabel} ${label}`, state);
+    }
 
     if (
         res.status === 200 &&
@@ -645,6 +681,11 @@ async function call(
                 `TURN: після ${label} змінився поточний учасник ${byId(curBefore)?.basicInfo.name ?? curBefore} → ${byId(curAfter)?.basicInfo.name}; порядок до=${orderBefore?.join(',')}; після=${state.initiativeOrder.map((p: any) => p.basicInfo.name).join(',')}; log=${JSON.stringify(newLog.map((e: any) => resultTextOf(e))).slice(0, 300)}`
             );
     }
+
+    const answer = res.status === 200 && windowAnswer(state);
+
+    if (answer)
+        await call('counter-window', COUNTER_WINDOW, answer.body, answer.as);
 
     return { status: res.status, body: json, log: newLog };
 }
@@ -792,72 +833,6 @@ const MAZE_MARK = {
 };
 
 const KILL = (id: string) => ({ ...PATCH(id), allowWhileAwaitingDm: true });
-
-const HEROES = [
-    'Лорд Годрик Єдиноріг',
-    'Ізабель Грейхаунд',
-    'Зехір',
-    'Аграїл',
-    'Айвен',
-    'Маркел',
-    'Раїлаг',
-    'Семгрун',
-];
-
-const PERSONAL: Record<string, string> = {
-    'Лорд Годрик Єдиноріг': 'Годрик:',
-    'Ізабель Грейхаунд': 'Ізабель:',
-    Зехір: 'Зехір:',
-    Аграїл: 'Аграїл:',
-    Айвен: 'Айвен:',
-    Маркел: 'Маркел:',
-    Раїлаг: 'Раїлаг:',
-    Семгрун: 'Семгрун:',
-};
-
-const SETS: Record<string, string> = {
-    'Лорд Годрик Єдиноріг': 'Регалії світанку',
-    Айвен: 'Мрія лучника',
-    Семгрун: 'Обладунки гномських королів',
-    Зехір: 'Регалії Сар-Ісси',
-    Раїлаг: 'Кігті Ігг-Шайла',
-    Аграїл: 'Дух лева',
-};
-
-type Build = { branch: string; kind: 'A' | 'B' | 'F' };
-
-const ROTATIONS: Record<string, Build>[] = [
-    {
-        'Лорд Годрик Єдиноріг': { branch: 'Світло', kind: 'A' },
-        'Ізабель Грейхаунд': { branch: 'Лідерство', kind: 'A' },
-        Зехір: { branch: 'Хаос', kind: 'A' },
-        Аграїл: { branch: 'Напад', kind: 'A' },
-        Айвен: { branch: 'Природа', kind: 'A' },
-        Маркел: { branch: 'Темрява', kind: 'A' },
-        Раїлаг: { branch: 'Стрільба', kind: 'A' },
-        Семгрун: { branch: 'Захист', kind: 'A' },
-    },
-    {
-        'Лорд Годрик Єдиноріг': { branch: 'Лідерство', kind: 'B' },
-        'Ізабель Грейхаунд': { branch: 'Світло', kind: 'B' },
-        Зехір: { branch: 'Природа', kind: 'B' },
-        Аграїл: { branch: 'Темрява', kind: 'B' },
-        Айвен: { branch: 'Стрільба', kind: 'B' },
-        Маркел: { branch: 'Захист', kind: 'B' },
-        Раїлаг: { branch: 'Хаос', kind: 'B' },
-        Семгрун: { branch: 'Напад', kind: 'B' },
-    },
-    {
-        'Лорд Годрик Єдиноріг': { branch: 'Напад', kind: 'F' },
-        'Ізабель Грейхаунд': { branch: 'Захист', kind: 'F' },
-        Зехір: { branch: 'Темрява', kind: 'F' },
-        Аграїл: { branch: 'Хаос', kind: 'F' },
-        Айвен: { branch: 'Лідерство', kind: 'F' },
-        Маркел: { branch: 'Стрільба', kind: 'F' },
-        Раїлаг: { branch: 'Темрява', kind: 'F' },
-        Семгрун: { branch: 'Світло', kind: 'F' },
-    },
-];
 
 const trees: Record<string, any> = {};
 
@@ -1917,7 +1892,8 @@ async function runBattle(
     label: string,
     unitIds: string[],
     spells: Map<string, any>,
-    battleNo: number
+    battleNo: number,
+    turn = takeTurn
 ) {
     battleLabel = label;
 
@@ -1954,7 +1930,7 @@ async function runBattle(
         step < 600 && state.status === 'active' && state.currentRound <= ROUNDS;
         step++
     )
-        await takeTurn(spells);
+        await turn(spells);
     recordCoverage();
 
     const allies = P().filter((p) => p.basicInfo.side === 'ally');
@@ -2138,108 +2114,6 @@ function coverageReport(): string[] {
     return out;
 }
 
-const SYNTHETIC_SPELLS = [
-    {
-        name: 'SYN Відкладений удар',
-        level: 1,
-        type: 'damage',
-        damageType: 'slashing',
-        dice: 2,
-        dieSides: 6,
-        targeting: { kind: 'enemy', range: 300 },
-        resolution: { kind: 'auto' },
-        spellEffects: [
-            {
-                kind: 'dealDamage',
-                amount: { spellRoll: 100 },
-                damageType: 'slashing',
-                delayIfBeyond: { feet: 30, perRoundFeet: 30 },
-            },
-        ],
-    },
-    {
-        name: 'SYN Стіна',
-        level: 1,
-        type: 'damage',
-        damageType: 'none',
-        dice: 0,
-        targeting: {
-            kind: 'template',
-            shape: 'cube',
-            size: 5,
-            side: 'enemy',
-            maxTargets: 1,
-            range: 30,
-        },
-        resolution: { kind: 'auto' },
-        spellEffects: [
-            {
-                kind: 'createTerrain',
-                terrain: 'wall',
-                shape: 'cell',
-                cells: 1,
-                rounds: 10,
-            },
-        ],
-    },
-    {
-        name: 'SYN Аура',
-        level: 1,
-        type: 'damage',
-        damageType: 'none',
-        dice: 0,
-        targeting: { kind: 'enemy', range: 30 },
-        resolution: { kind: 'auto' },
-        concentration: true,
-        spellEffects: [
-            {
-                kind: 'anchoredZone',
-                radiusFeet: 20,
-                side: 'all',
-                onEnter: {
-                    save: { ability: 'charisma' },
-                    effects: [
-                        {
-                            kind: 'applyCondition',
-                            condition: 'skip_action',
-                            duration: { rounds: 3 },
-                        },
-                    ],
-                },
-                endsWhenStartOutside: true,
-                duration: { rounds: 10 },
-            },
-        ],
-    },
-    {
-        name: 'SYN Складна зона',
-        level: 1,
-        type: 'damage',
-        damageType: 'none',
-        dice: 0,
-        targeting: {
-            kind: 'template',
-            shape: 'circle',
-            size: 20,
-            side: 'enemy',
-            maxTargets: 20,
-            range: 60,
-            zone: {
-                rounds: 5,
-                terrain: ['difficult', 'obscured'],
-                onExit: {
-                    save: { ability: 'strength' },
-                    effects: [],
-                    pull: 'centre',
-                },
-            },
-        },
-        resolution: { kind: 'auto' },
-        concentration: true,
-        spellEffects: [],
-    },
-];
-
 const createdSpellIds: string[] = [];
 
 async function removeSyntheticSpells() {
@@ -2265,7 +2139,7 @@ async function removeSyntheticSpells() {
 async function ensureSyntheticSpells() {
     const ids: string[] = [];
 
-    for (const def of SYNTHETIC_SPELLS) {
+    for (const [i, def] of SYNTHETIC_SPELLS.entries()) {
         const found = await prisma.spell.findFirst({
             where: { campaignId: ctx.campaignId, name: def.name },
         });
@@ -2277,6 +2151,7 @@ async function ensureSyntheticSpells() {
                     campaignId: ctx.campaignId,
                     executionMode: 'native',
                     ...def,
+                    ...seededId(`sweep-spell-${i + 1}`),
                 } as any,
             }));
 
@@ -2300,6 +2175,10 @@ async function ensureSyntheticSpells() {
 }
 
 async function main() {
+    await dropSeededLeftovers();
+
+    const rowsBefore = DUMP ? await snapshotRowCounts() : {};
+
     await prepare();
 
     if (PROFILE.source.kind === 'campaign') await ensureSyntheticSpells();
@@ -2379,6 +2258,11 @@ async function main() {
 
     if (runs('system')) await systemChecks(spells);
 
+    if (runs('modules'))
+        await (PROFILE.judge === 'server' ? operationsCheck : d20ModulesCheck)(
+            spells
+        );
+
     if (runs('sweep')) moraleModuleChecks();
 
     if (targetedResults.length)
@@ -2422,6 +2306,22 @@ async function main() {
         )
     );
     writeFileSync(join(OUT, 'log.txt'), fullLog.join('\n'));
+
+    if (DUMP)
+        await writeDump(DUMP, {
+            key: PROFILE.key,
+            battleIds: createdBattles,
+            heroIds: heroRows.map((h) => h.id),
+            rowsBefore,
+            rowsAfter: await snapshotRowCounts(),
+            texts: {
+                log: fullLog,
+                checks: targetedResults,
+                issues: issues.map((i) => `${i.level} ${i.where}: ${i.text}`),
+                rejections: Object.fromEntries(rejections),
+            },
+        });
+
     console.info(targetedResults.join('\n'));
     await removeTestBattles();
     await removeSyntheticSpells();
@@ -2654,6 +2554,104 @@ async function systemChecks(spells: Map<string, any>) {
     }
 }
 
+let moduleTurns = 0;
+
+/** Every fourth turn is an ordinary one: it spends what the actions prepared */
+async function operationsTurn(spells: Map<string, any>) {
+    const actor = current();
+
+    if (moduleTurns++ % 4 === 3 || !alive(actor)) return takeTurn(spells);
+
+    const id = actor.basicInfo.id;
+
+    const others = {
+        foe: foesOf(actor)[0]?.basicInfo.id,
+        ally: friendsOf(actor).find((p) => p !== actor)?.basicInfo.id,
+    };
+
+    for (const { name, body } of operationsFrom(moduleTurns, others)) {
+        const r = await call(name, systemAction(name), {
+            participantId: id,
+            ...body,
+        });
+
+        if (r.status === 200) break;
+    }
+
+    if (current()?.basicInfo.id === id) await nextOnly();
+}
+
+async function operationsCheck(spells: Map<string, any>) {
+    const units = await prisma.unit.findMany({
+        where: {
+            campaignId: ctx.campaignId,
+            name: { in: ['Barrow Shambler', 'Ember Acolyte', 'Masked Oracle'] },
+        },
+    });
+
+    await runBattle(
+        'модулі',
+        [await createSweepUnit(ctx.campaignId, 'berserker'), ...units.map((u) => u.id)],
+        spells,
+        1,
+        operationsTurn
+    );
+}
+
+async function d20ModulesCheck(spells: Map<string, any>) {
+    await armForModules(heroRows[0]);
+
+    const dragonId = await createSweepUnit(ctx.campaignId, 'lairDragon');
+
+    let struck = false;
+
+    await runBattle('модулі', [dragonId], spells, 1, async (known) => {
+        const actor = current();
+
+        if (actor.basicInfo.sourceId !== heroRows[0].id || struck)
+            return takeTurn(known);
+
+        struck = true;
+
+        const dragon = P().find((p) => p.basicInfo.sourceId === dragonId);
+
+        const hand = (off: boolean) =>
+            actor.battleData.attacks.find((a: any) => !!a.hand === off);
+
+        await call('participants', PATCH(dragon.basicInfo.id), {
+            lairActive: true,
+        });
+
+        const steps: Array<[string, any]> = [
+            [
+                'лігво',
+                await call('core-action', LEGENDARY, lairAction(dragon, actor)),
+            ],
+            [
+                'натхнення',
+                await attackWith(actor, foesOf(actor)[0], hand(false), {
+                    useInspiration: true,
+                }),
+            ],
+            [
+                'друга рука',
+                await attackWith(actor, foesOf(actor)[0], hand(true), {
+                    offHand: true,
+                }),
+            ],
+        ];
+
+        for (const [step, { status, body, log }] of steps)
+            tcheck(
+                `Модулі d20: ${step}`,
+                status === 200,
+                `${status} ${body.error ?? resultTextOf(log[0])}`
+            );
+
+        await nextOnly();
+    });
+}
+
 async function untilTurnOf(pred: (p: any) => boolean) {
     for (
         let i = 0;
@@ -2721,7 +2719,7 @@ const usageOf = (p: any, name: string) =>
             0
         );
 
-const attackWith = (att: any, target: any, w: any) =>
+const attackWith = (att: any, target: any, w: any, extra: object = {}) =>
     call('attack', ATTACK, {
         attackerId: att.basicInfo.id,
         targetId: target.basicInfo.id,
@@ -2734,6 +2732,7 @@ const attackWith = (att: any, target: any, w: any) =>
             rng
         ),
         endTurn: false,
+        ...extra,
     });
 
 const turnOf = (id: string) =>
@@ -5289,6 +5288,7 @@ const failWorker = async (e: unknown) => {
     console.error(e);
     await removeTestBattles().catch(() => undefined);
     await removeSyntheticSpells().catch(() => undefined);
+    await removeSweepUnits().catch(() => undefined);
     await templateRun?.cleanup().catch(() => undefined);
     await prisma.$disconnect();
     process.exit(1);
