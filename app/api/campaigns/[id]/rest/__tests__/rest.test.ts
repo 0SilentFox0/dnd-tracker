@@ -12,38 +12,23 @@ vi.mock('@/lib/server/campaigns/game-clock', async (orig) => ({
     ...(await orig<object>()),
     publishGameClock: vi.fn(),
 }));
-vi.mock('@/lib/server/characters/participant', () => ({
-    buildCharacterParticipant: vi.fn(async () => ({
-        participant: {
-            basicInfo: { sourceId: '' },
-            combatStats: { maxHp: 10 },
-            battleData: { resolvedAbilities: [] },
-        },
+vi.mock('@/lib/server/characters/core/rest-party', () => ({
+    buildRestingParty: vi.fn(async () => ({
+        members: [],
+        classesById: { fig: { id: 'fig', hitDie: 10 } },
     })),
-}));
-vi.mock('@/lib/cache/reference-data', () => ({
-    getCachedClasses: vi.fn(async () => [
-        {
-            id: 'fig',
-            name: 'Воїн',
-            hitDie: 10,
-            caster: 'none',
-            savingThrows: [],
-            proficiencies: {},
-            skillChoices: {},
-            features: [],
-            subclasses: [],
-            subclassLevel: 3,
-        },
-    ]),
 }));
 vi.mock('@/lib/db', () => {
     const prisma = {
-        character: { findMany: vi.fn(), update: vi.fn() },
+        character: { findMany: vi.fn() },
         campaign: { update: vi.fn(async () => ({ gameMinutes: 0 })) },
         characterLog: { createMany: vi.fn() },
         battleParticipant: { findFirst: vi.fn(async () => null) },
         $queryRaw: vi.fn(async () => []),
+        $executeRaw: vi.fn(
+            async (_sql: TemplateStringsArray, rows: { values: unknown[] }) =>
+                rows.values.length / 3
+        ),
         $transaction: vi.fn(),
     };
 
@@ -83,7 +68,7 @@ describe('POST /rest', () => {
         expect(
             (await post({ kind: 'short', characterIds: ['a'] })).status
         ).toBe(409);
-        expect(prisma.character.update).not.toHaveBeenCalled();
+        expect(prisma.$executeRaw).not.toHaveBeenCalled();
     });
 
     it('400 when an id is foreign, missing or pending — nothing written', async () => {
@@ -98,7 +83,7 @@ describe('POST /rest', () => {
         });
 
         expect(res.status).toBe(400);
-        expect(prisma.character.update).not.toHaveBeenCalled();
+        expect(prisma.$executeRaw).not.toHaveBeenCalled();
         expect(prisma.characterLog.createMany).not.toHaveBeenCalled();
     });
 
@@ -180,7 +165,7 @@ describe('POST /rest', () => {
         const res = await post({ kind: 'long', characterIds: ['a'] });
 
         expect(res.status).toBe(409);
-        expect(prisma.character.update).not.toHaveBeenCalled();
+        expect(prisma.$executeRaw).not.toHaveBeenCalled();
         expect(prisma.characterLog.createMany).not.toHaveBeenCalled();
     });
 

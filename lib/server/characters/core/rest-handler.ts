@@ -56,13 +56,14 @@ type RestedHero = {
 /** One statement for the party; the caller holds the row locks. A hero deleted meanwhile undoes the whole rest. */
 async function writeRested(
     tx: Pick<Prisma.TransactionClient, '$executeRaw'>,
+    campaignId: string,
     heroes: RestedHero[],
     denied: Map<string, SheetEffectEntry[]>
 ) {
     const rows = heroes.map(({ id, resources }) => {
         const effects = denied.get(id);
 
-        return Prisma.sql`(${id}, ${JSON.stringify(resources)}::jsonb, ${effects ? JSON.stringify(effects) : null}::jsonb)`;
+        return Prisma.sql`(${id}::text, ${JSON.stringify(resources)}::jsonb, ${effects ? JSON.stringify(effects) : null}::jsonb)`;
     });
 
     const written = await tx.$executeRaw`
@@ -71,7 +72,7 @@ async function writeRested(
             "sheetEffects" = COALESCE(v."sheetEffects", c."sheetEffects"),
             "updatedAt" = now() AT TIME ZONE 'utc'
         FROM (VALUES ${Prisma.join(rows)}) AS v(id, resources, "sheetEffects")
-        WHERE c.id = v.id`;
+        WHERE c.id = v.id AND c."campaignId" = ${campaignId}`;
 
     if (written !== heroes.length)
         throw new ContentError(API_ERRORS.REST_CHARACTERS_INVALID, 400);
@@ -223,7 +224,7 @@ export async function restParty(access: CampaignAccessResult, body: RestInput) {
                 gains.set(g.targetId, [...(gains.get(g.targetId) ?? []), g]);
         }
 
-        await writeRested(tx, rested, denied);
+        await writeRested(tx, campaign.id, rested, denied);
 
         await writeCharacterLog(
             tx,
