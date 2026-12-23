@@ -6,6 +6,7 @@ import {
     clearableColumnsOf,
     CORE_CLEARABLE_COLUMNS,
     staleColumns,
+    withOmittedDefaults,
 } from '../lib/row-columns';
 import { PACK_HOOKS, SYSTEM_MODULE } from '../systems';
 import { D20_MODULE_HOOKS } from '../systems/d20';
@@ -69,6 +70,21 @@ describe('staleColumns (d20 spell columns)', () => {
             { column: 'fixedDice', slugs: ['a', 'b'] },
             { column: 'damageBonus', slugs: ['a', 'b'] },
         ]);
+    });
+});
+
+describe('withOmittedDefaults', () => {
+    it('a spell that left its old mode gets the default back', () => {
+        expect(withOmittedDefaults('spells', { slug: 'a' })).toEqual({
+            slug: 'a',
+            executionMode: 'native',
+        });
+        expect(
+            withOmittedDefaults('spells', { executionMode: 'manual' })
+        ).toEqual({ executionMode: 'manual' });
+        expect(withOmittedDefaults('units', { slug: 'u' })).toEqual({
+            slug: 'u',
+        });
     });
 });
 

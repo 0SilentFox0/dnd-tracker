@@ -23,6 +23,7 @@ import {
     MATCH_COLUMN,
     rowSchemaIssues,
     staleColumns,
+    withOmittedDefaults,
 } from './row-columns';
 import { assertNoDuplicatesFromUnslugged } from './slug-guard';
 import { ensureTemplate, makeTemplateStore } from './store';
@@ -551,7 +552,7 @@ export async function importPack(
         const resolved = rows.map(
             ({ extra: _extra, ...row }) =>
                 Object.fromEntries(
-                    Object.entries(row).map(([column, value]) => [
+                    Object.entries(withOmittedDefaults(kind, row)).map(([column, value]) => [
                         column,
                         value && typeof value === 'object'
                             ? mapJsonRefs(value, swap)

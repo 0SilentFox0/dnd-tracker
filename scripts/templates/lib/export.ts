@@ -2,7 +2,7 @@ import { PACK_HOOKS, type PackRefs } from '../systems';
 import { iconColumnOf } from './icons-file';
 import { mapJsonRefs } from './json-refs';
 import type { IconsFile, Pack, PackProfile, PackRow } from './pack';
-import { EXTRA_COLUMNS } from './row-columns';
+import { EXTRA_COLUMNS, OMITTED_DEFAULTS } from './row-columns';
 
 import '@/lib/utils/rules/systems/registry';
 import { ArtifactSlot } from '@/lib/constants/artifacts';
@@ -41,11 +41,6 @@ const isEmpty = (v: unknown) =>
         typeof v === 'object' &&
         !Array.isArray(v) &&
         Object.keys(v).length === 0);
-
-/** Column defaults the packs leave out. */
-const OMITTED_DEFAULTS: Partial<Record<ImportKind, Record<string, unknown>>> = {
-    spells: { executionMode: 'native' },
-};
 
 const compareText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 

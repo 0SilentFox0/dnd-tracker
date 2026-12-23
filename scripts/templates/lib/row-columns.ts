@@ -11,6 +11,18 @@ export const EXTRA_COLUMNS: Partial<Record<PackKind, readonly string[]>> = {
     units: ['levelScaling'],
 };
 
+/** Column defaults the export leaves out; the import puts them back, or a row would keep its old value. */
+export const OMITTED_DEFAULTS: Partial<
+    Record<PackKind, Record<string, unknown>>
+> = {
+    spells: { executionMode: 'native' },
+};
+
+export const withOmittedDefaults = <T extends object>(
+    kind: PackKind,
+    row: T
+): T => ({ ...OMITTED_DEFAULTS[kind], ...row });
+
 /** Kinds without a name column: an unslugged row of the template is matched, and made unique, by this column. */
 export const MATCH_COLUMN: Partial<Record<PackKind, string>> = {
     skillTrees: 'race',
