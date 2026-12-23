@@ -1,37 +1,47 @@
 'use client';
 
-import { useCampaignRules } from '@/lib/hooks/campaigns';
-import type { Ruleset } from '@/lib/utils/rules/schema';
+import {
+    useCampaignRules,
+    useCampaignSystemSelection,
+} from '@/lib/hooks/campaigns';
 import {
     RULE_SYSTEM_REGISTRY,
     type RuleSystemDefinition,
     ruleSystemOf,
 } from '@/lib/utils/rules/systems';
+import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
 
 export interface CampaignSystem {
     def: RuleSystemDefinition;
-    system: { key: string; modules?: readonly string[] };
+    system: SystemSelection;
     ready: boolean;
 }
 
 /** For callers that only learn the fallback key inside a render callback (the sheet loads after the hook position) */
-export function campaignSystemOf(
-    rules: Ruleset | undefined,
-    fallbackKey: string
-): CampaignSystem {
-    if (!rules)
-        return {
-            def: RULE_SYSTEM_REGISTRY[fallbackKey],
-            system: { key: fallbackKey },
-            ready: false,
-        };
+export function useCampaignSystemOf(
+    campaignId: string
+): (fallbackKey: string) => CampaignSystem {
+    const { data: rules } = useCampaignRules(campaignId);
 
-    return { def: ruleSystemOf(rules), system: rules.system, ready: true };
+    const seeded = useCampaignSystemSelection(campaignId);
+
+    const system = rules?.system ?? seeded;
+
+    const ready = !!rules;
+
+    return (fallbackKey) =>
+        system
+            ? { def: ruleSystemOf({ system }), system, ready }
+            : {
+                  def: RULE_SYSTEM_REGISTRY[fallbackKey],
+                  system: { key: fallbackKey },
+                  ready,
+              };
 }
 
 export function useCampaignSystem(
     campaignId: string,
     fallbackKey: string
 ): CampaignSystem {
-    return campaignSystemOf(useCampaignRules(campaignId).data, fallbackKey);
+    return useCampaignSystemOf(campaignId)(fallbackKey);
 }

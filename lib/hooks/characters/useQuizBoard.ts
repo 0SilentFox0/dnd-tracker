@@ -1,0 +1,72 @@
+'use client';
+
+import { useMemo } from 'react';
+import { useTranslations } from 'next-intl';
+
+import type { ChoiceRefsView } from './useChoiceRefs';
+
+import {
+    boardError,
+    type BoardItem,
+    boardItems,
+    boardPicks,
+    scoresWithPicks,
+    withBoardPicks,
+} from '@/lib/utils/characters/quiz/board';
+import type {
+    ChoiceHero,
+    ChoiceIssue,
+    ChoicePick,
+    ChoicesState,
+} from '@/types/choices';
+
+interface UseQuizBoardInput {
+    refs: ChoiceRefsView;
+    state: { data: ChoicesState; set: (next: ChoicesState) => void };
+    hero: ChoiceHero;
+    issues?: readonly ChoiceIssue[];
+}
+
+const NO_ISSUES: readonly ChoiceIssue[] = [];
+
+export function useQuizBoard({
+    refs,
+    state,
+    hero,
+    issues = NO_ISSUES,
+}: UseQuizBoardInput) {
+    const t = useTranslations('choices');
+
+    const { data, set } = state;
+
+    const { level, classMode } = hero;
+
+    const origin = t('editor.originFeat');
+
+    const items = useMemo(
+        () => boardItems(data, refs, { level, classMode }, { origin }),
+        [data, refs, level, classMode, origin]
+    );
+
+    const { scores } = hero;
+
+    const finalScores = useMemo(
+        () => scoresWithPicks(data, refs, { level, classMode, scores }),
+        [data, refs, level, classMode, scores]
+    );
+
+    return {
+        ...items,
+        finalScores,
+        ready: refs.ready,
+        refs,
+        hero,
+        data,
+        picksOf: (item: BoardItem) => boardPicks(data, item),
+        errorOf: (item: BoardItem) => boardError(issues, item),
+        pick: (item: BoardItem, list: ChoicePick[]) =>
+            set(withBoardPicks(data, item, list)),
+    };
+}
+
+export type QuizBoardView = ReturnType<typeof useQuizBoard>;

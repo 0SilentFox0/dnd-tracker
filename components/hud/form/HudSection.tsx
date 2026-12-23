@@ -26,7 +26,7 @@ export function HudSection({
 
     return (
         <section className={cn('mt-5 first:mt-0', className)}>
-            {header ? (
+            {!header && !title && !action ? null : header ? (
                 <div className="mb-1.5">{header}</div>
             ) : panel ? (
                 <div className="mb-2 flex items-center justify-between gap-2">

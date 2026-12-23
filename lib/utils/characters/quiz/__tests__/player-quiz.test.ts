@@ -1,0 +1,140 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+    buildPlayerQuiz,
+    type PlayerQuizStatus,
+    type PlayerQuizValues,
+} from '../player-quiz';
+import {
+    missingRequired,
+    visibleExtras,
+    visibleQuestions,
+    visibleSteps,
+} from '../steps';
+
+import type { DraftInput } from '@/types/characters';
+import type { QuizContext, QuizMode } from '@/types/quiz';
+
+const def = buildPlayerQuiz();
+
+const vals = (
+    draft: Partial<DraftInput> = {},
+    status: Partial<PlayerQuizStatus> = {}
+): PlayerQuizValues => ({
+    draft: {
+        name: 'A',
+        race: 'Elf',
+        class: 'Mage',
+        classId: 'c1',
+        archetype: 'warrior',
+        method: 'standard',
+        strength: 10,
+        dexterity: 10,
+        constitution: 10,
+        intelligence: 10,
+        wisdom: 10,
+        charisma: 10,
+        ...draft,
+    } as DraftInput,
+    status: {
+        classBased: true,
+        hasArchetype: true,
+        hasBackgrounds: true,
+        scoresValid: true,
+        combatReady: true,
+        choicesReady: true,
+        ...status,
+    },
+});
+
+const ctx = (
+    values: PlayerQuizValues,
+    mode: QuizMode = 'quick'
+): QuizContext<PlayerQuizValues> => ({ mode, role: 'player', values });
+
+describe('buildPlayerQuiz', () => {
+    it('keeps the same six steps whatever the race or class', () => {
+        const ids = (v: PlayerQuizValues) =>
+            visibleSteps(def, ctx(v)).map((s) => s.id);
+
+        const all = [
+            'basics',
+            'combat',
+            'abilities',
+            'skills',
+            'choices',
+            'story',
+        ];
+
+        expect(ids(vals())).toEqual(all);
+        expect(
+            ids(vals({ race: '', classId: undefined }, { classBased: false }))
+        ).toEqual(all);
+    });
+
+    it('asks only biography on the story step, with no portrait question', () => {
+        expect(
+            visibleQuestions(def.steps[5], ctx(vals())).map((x) => x.id)
+        ).toEqual(['biography']);
+    });
+
+    it('has nothing missing for a filled draft, and story is never required', () => {
+        expect(missingRequired(def, ctx(vals()))).toEqual([]);
+        expect(
+            missingRequired(
+                def,
+                ctx(vals({ avatar: undefined, background: '' }))
+            )
+        ).toEqual([]);
+    });
+
+    it('requires a class in class mode and free text otherwise', () => {
+        const expected = [{ stepId: 'basics', questionId: 'class' }];
+
+        expect(
+            missingRequired(def, ctx(vals({ classId: undefined })))
+        ).toEqual(expected);
+        expect(
+            missingRequired(
+                def,
+                ctx(vals({ class: '  ' }, { classBased: false }))
+            )
+        ).toEqual(expected);
+    });
+
+    it('hides archetype in class mode or without the column', () => {
+        const ids = (v: PlayerQuizValues) =>
+            visibleExtras(def.steps[0], ctx(v)).map((x) => x.question.id);
+
+        expect(ids(vals())).not.toContain('archetype');
+        expect(ids(vals({}, { classBased: false }))).toContain('archetype');
+        expect(
+            ids(vals({}, { classBased: false, hasArchetype: false }))
+        ).not.toContain('archetype');
+    });
+
+    it('flags invalid scores and unfinished boards', () => {
+        expect(
+            missingRequired(def, ctx(vals({}, { scoresValid: false })))
+        ).toEqual([{ stepId: 'abilities', questionId: 'scores' }]);
+        expect(
+            missingRequired(
+                def,
+                ctx(vals({}, { combatReady: false, choicesReady: false }))
+            )
+        ).toEqual([
+            { stepId: 'combat', questionId: 'combat' },
+            { stepId: 'choices', questionId: 'choices' },
+        ]);
+    });
+
+    it('shows goals only when the draft has some', () => {
+        const ids = (v: PlayerQuizValues) =>
+            visibleQuestions(def.steps[5], ctx(v)).map((x) => x.id);
+
+        expect(ids(vals())).not.toContain('goals');
+        expect(
+            ids(vals({ goals: [{ text: 'g', kind: 'personal' }] as never }))
+        ).toContain('goals');
+    });
+});

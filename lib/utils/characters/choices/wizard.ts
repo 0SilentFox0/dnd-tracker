@@ -27,7 +27,7 @@ export interface WizardStep {
     classId?: string;
 }
 
-const ownerName = (owner: ChoiceOwnerRef): string => {
+export const ownerName = (owner: ChoiceOwnerRef): string => {
     switch (owner.kind) {
         case 'race':
             return owner.race.name;

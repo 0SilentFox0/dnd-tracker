@@ -111,7 +111,13 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
                     open={pending !== null}
                     onOpenChange={(open) => !open && settle(false)}
                     title={shown?.title ?? ''}
-                    description={shown?.description}
+                    description={
+                        shown?.description && (
+                            <span className="whitespace-pre-line">
+                                {shown.description}
+                            </span>
+                        )
+                    }
                     size="sm"
                     dismissible={!busy}
                     footer={

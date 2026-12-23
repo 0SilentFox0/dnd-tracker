@@ -67,6 +67,9 @@ export function SelectField({
     const displayValue = value || (allowNone ? noneValue : '');
 
     const handleValueChange = (newValue: string) => {
+        // Radix emits '' for a value whose option is not listed yet; it is never a pick
+        if (!newValue) return;
+
         if (allowNone && newValue === noneValue) {
             onValueChange('');
         } else {

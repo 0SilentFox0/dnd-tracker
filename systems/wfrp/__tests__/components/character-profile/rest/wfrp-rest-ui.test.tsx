@@ -7,6 +7,7 @@ import '@/lib/test/install-systems';
 
 vi.mock('@/lib/hooks/campaigns', async (orig) => ({
     ...(await orig<object>()),
+    useCampaignSystemSelection: () => undefined,
     useCampaignRules: () => ({ data: undefined }),
 }));
 

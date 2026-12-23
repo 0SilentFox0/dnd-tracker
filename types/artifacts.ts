@@ -19,6 +19,12 @@ export interface ArtifactListItem {
     [key: string]: unknown;
 }
 
+export interface ArtifactRef {
+    slug: string | null;
+    name: string;
+    icon: string | null;
+}
+
 export interface ArtifactCardData {
     id: string;
     name: string;

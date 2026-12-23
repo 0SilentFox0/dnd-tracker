@@ -1,5 +1,11 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+    cleanup,
+    fireEvent,
+    render,
+    screen,
+    within,
+} from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AbilityScoresPicker } from '@/components/characters/player-draft/AbilityScoresPicker';
@@ -9,10 +15,12 @@ import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm
 
 const returnWithNote = vi.fn().mockResolvedValue(undefined);
 
+const approve = vi.fn();
+
 vi.mock('@/lib/hooks/characters', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@/lib/hooks/characters')>()),
     useReviewCharacter: () => ({
-        approve: vi.fn(),
+        approve,
         returnWithNote,
         isPending: false,
     }),
@@ -110,6 +118,29 @@ describe('characters components render keys', () => {
             await screen.findByPlaceholderText(
                 'characters.review.notePlaceholder'
             )
+        ).toBeTruthy();
+    });
+
+    it('ReviewActions: names the kit items the campaign does not have', async () => {
+        approve.mockResolvedValueOnce({ kitSkipped: ['flail', 'chain mail'] });
+        renderWithConfirm(
+            <ReviewActions campaignId="c1" characterId="ch1" name="Арвен" />
+        );
+
+        fireEvent.click(
+            screen.getByRole('button', { name: 'characters.review.approve' })
+        );
+
+        const dialog = await screen.findByRole('alertdialog');
+
+        fireEvent.click(
+            within(dialog).getByRole('button', {
+                name: 'characters.review.approve',
+            })
+        );
+
+        expect(
+            await screen.findByText(/choices\.kit\.skipped.*flail, chain mail/)
         ).toBeTruthy();
     });
 });

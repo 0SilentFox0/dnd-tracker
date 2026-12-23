@@ -24,6 +24,7 @@ vi.mock('@/lib/hooks/notifications', () => ({
     useNotifications: () => ({ data: undefined }),
 }));
 vi.mock('@/lib/hooks/campaigns', () => ({
+    useCampaignSystemSelection: () => undefined,
     useCampaignRules: () => ({
         data: { system: { key: 'dnd5e' }, classes: { enabled: mocks.classes } },
     }),

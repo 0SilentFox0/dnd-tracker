@@ -66,7 +66,9 @@ export function LevelUpChoicesStep({
                     },
                 }}
                 refs={refs}
-                saved={{ raceChoices: {}, feats: [], classes: [entry] }}
+                check={{
+                    saved: { raceChoices: {}, feats: [], classes: [entry] },
+                }}
                 hero={{ ...hero, level: hero.level + 1, classMode: true }}
                 only={{
                     classId: entry.classId,

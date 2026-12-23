@@ -56,13 +56,11 @@ function Harness({
     initial,
     classMode,
     level = 1,
-    creation,
     refs: harnessRefs = view,
 }: {
     initial: ChoicesState;
     classMode: boolean;
     level?: number;
-    creation?: boolean;
     refs?: typeof view;
 }) {
     const [data, set] = useState<ChoicesState>(initial);
@@ -72,15 +70,16 @@ function Harness({
             <ChoicesEditor
                 state={{ data, set }}
                 refs={harnessRefs}
-                creation={creation}
                 hero={{ level, scores, skills: {}, classMode }}
-                issues={[
-                    {
-                        path: 'raceChoices.keen-senses',
-                        code: 'SKILL_NOT_ALLOWED',
-                        message: API_ERRORS.SKILL_NOT_ALLOWED,
-                    },
-                ]}
+                check={{
+                    issues: [
+                        {
+                            path: 'raceChoices.keen-senses',
+                            code: 'SKILL_NOT_ALLOWED',
+                            message: API_ERRORS.SKILL_NOT_ALLOWED,
+                        },
+                    ],
+                }}
             />
             <output data-testid="json">{JSON.stringify(data)}</output>
         </>
@@ -131,53 +130,18 @@ describe('ChoicesEditor', () => {
         ).toBeTruthy();
     });
 
-    describe('starting equipment', () => {
-        const initial = {
-            ...empty,
-            classes: [{ classId: kitClass.id, level: 1 }],
-        };
+    it('never offers the starting equipment: it is granted at creation', () => {
+        render(
+            <Harness
+                initial={{
+                    ...empty,
+                    classes: [{ classId: kitClass.id, level: 1 }],
+                }}
+                classMode
+                refs={kitView}
+            />
+        );
 
-        it('only in the creation form; "No package" clears the pick', () => {
-            const { unmount } = render(
-                <Harness initial={initial} classMode refs={kitView} />
-            );
-
-            expect(screen.queryByText('choices.kit.title')).toBeNull();
-            unmount();
-
-            render(
-                <Harness initial={initial} classMode creation refs={kitView} />
-            );
-
-            expect(screen.getByText('choices.kit.title')).toBeTruthy();
-            fireEvent.click(
-                screen.getByRole('checkbox', { name: /Package A/ })
-            );
-            expect(json().classes[0].choices).toEqual({
-                'starting-equipment': [{ id: 'a' }],
-            });
-
-            fireEvent.click(
-                screen.getByRole('button', { name: 'choices.kit.none' })
-            );
-            expect(json().classes[0].choices).toEqual({
-                'starting-equipment': [],
-            });
-        });
-
-        it('a class without the group has no section', () => {
-            render(
-                <Harness
-                    initial={{
-                        ...empty,
-                        classes: [{ classId: sorcerer.id, level: 1 }],
-                    }}
-                    classMode
-                    creation
-                />
-            );
-
-            expect(screen.queryByText('choices.kit.title')).toBeNull();
-        });
+        expect(screen.queryByText('Starting Equipment')).toBeNull();
     });
 });

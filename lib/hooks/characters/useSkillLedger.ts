@@ -25,6 +25,7 @@ export interface SkillLedgerOptions {
     scores: Record<AbilityKey, number>;
     manual?: unknown;
     setSkillLevel?: (skill: string, level: SkillLevel) => void;
+    levels?: readonly SkillLevel[];
     enabled?: boolean;
 }
 
@@ -37,6 +38,7 @@ export function useSkillLedger({
     scores,
     manual,
     setSkillLevel,
+    levels,
     enabled = true,
 }: SkillLedgerOptions): {
     view: SkillLedgerView | null;
@@ -66,10 +68,11 @@ export function useSkillLedger({
                 skill,
                 nextManualLevel(
                     (manual as Record<string, unknown> | undefined)?.[skill],
-                    view?.rows.find((r) => r.skill === skill)?.level
+                    view?.rows.find((r) => r.skill === skill)?.level,
+                    levels
                 )
             ),
-        [manual, setSkillLevel, view]
+        [manual, setSkillLevel, view, levels]
     );
 
     return { view, cycle: setSkillLevel ? cycle : undefined };

@@ -31,14 +31,38 @@ export function CharacteristicsEditor({
     ) => set(field, { ...data[field], [key]: value });
 
     return (
-        <div className="space-y-3">
-            <div className="grid grid-cols-[1fr_5rem_5rem_3rem] items-center gap-2 text-sm">
-                <span />
-                <span className="text-xs text-hud-muted">{t('base')}</span>
-                <span className="text-xs text-hud-muted">{t('advances')}</span>
-                <span className="text-xs text-hud-muted">{t('total')}</span>
+        <div data-slot="characteristics" className="space-y-3">
+            <div
+                data-slot="characteristic-grid"
+                className="grid grid-cols-[1fr_5rem_5rem_3rem] items-center gap-2 text-sm"
+            >
+                <span data-slot="characteristic-head" />
+                <span
+                    data-slot="characteristic-head"
+                    className="text-xs text-hud-muted"
+                >
+                    {t('base')}
+                </span>
+                <span
+                    data-slot="characteristic-head"
+                    className="text-xs text-hud-muted"
+                >
+                    {t('advances')}
+                </span>
+                <span
+                    data-slot="characteristic-head"
+                    className="text-xs text-hud-muted"
+                >
+                    {t('total')}
+                </span>
                 {CHARACTERISTIC_KEYS.map((key) => (
-                    <div key={key} className="contents">
+                    <div
+                        key={key}
+                        data-slot="characteristic-card"
+                        data-base={t('base')}
+                        data-advances={t('advances')}
+                        className="contents"
+                    >
                         <Label htmlFor={`char-base-${key}`}>
                             {tg(`${key}.label`)}
                         </Label>
@@ -57,7 +81,12 @@ export function CharacteristicsEditor({
                             value={data.advances[key]}
                             onCommit={(v) => setPer('advances', key, v)}
                         />
-                        <span className="tabular-nums">{value(data, key)}</span>
+                        <span
+                            data-slot="characteristic-total"
+                            className="tabular-nums"
+                        >
+                            {value(data, key)}
+                        </span>
                     </div>
                 ))}
             </div>

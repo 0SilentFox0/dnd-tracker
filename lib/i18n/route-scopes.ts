@@ -84,6 +84,7 @@ export const PACKS = {
     scenarioDesk: ['scenarioDesk'],
     worldLocation: ['worldLocation'],
     richPage: ['richPage'],
+    characterQuiz: ['characterQuiz'],
     battle: [...BATTLE_NAMESPACES, 'maps', 'tileLabels', 'music'],
     battlePlan: [...BATTLE_PLAN_NAMESPACES],
     ai: ['ai'],
@@ -163,8 +164,16 @@ export const ROUTE_SCOPES = {
     new: ['campaigns'],
     '[id]': ['dashboard', 'rules', 'session'],
     '[id]/character': ['characterSheet', 'abilityDisplay', 'rules'],
-    '[id]/character/draft': ['characterSheet', 'contentLibrary'],
-    '[id]/character/new': ['characterSheet', 'contentLibrary'],
+    '[id]/character/draft': [
+        'characterSheet',
+        'contentLibrary',
+        'characterQuiz',
+    ],
+    '[id]/character/new': [
+        'characterSheet',
+        'contentLibrary',
+        'characterQuiz',
+    ],
     '[id]/character/edit': ['characterSheet', 'contentLibrary'],
     '[id]/battles': [
         'battle',
@@ -211,7 +220,7 @@ export const ROUTE_SCOPES = {
         'abilityDisplay',
         'contentLibrary',
     ],
-    '[id]/dm/characters/new': [],
+    '[id]/dm/characters/new': ['characterQuiz'],
     '[id]/dm/characters/[characterId]': [
         'characterSheet',
         'abilityDisplay',
@@ -322,7 +331,17 @@ const HERO_CARD_DROP = (PACKS.characterSheet as readonly Namespace[]).filter(
     (ns) => !HERO_CARD_KEEP.includes(ns)
 );
 
+const CONTENT_TRANSFER_DROP = [
+    'contentImport',
+    'contentCopy',
+] as const satisfies readonly Namespace[];
+
 const ROUTE_CORE_DROP: Partial<Record<RouteKey, readonly Namespace[]>> = {
+    '[id]/character/draft': CONTENT_TRANSFER_DROP,
+    '[id]/character/new': CONTENT_TRANSFER_DROP,
+    '[id]/character/edit': CONTENT_TRANSFER_DROP,
+    '[id]/dm/characters': CONTENT_TRANSFER_DROP,
+    '[id]/dm/characters/[characterId]': CONTENT_TRANSFER_DROP,
     '[id]/dm/spells': SPELL_LIST_DROP,
     '[id]/dm/spells/[spellId]': SPELL_VIEW_DROP,
     '[id]/dm/spell-groups/[groupId]': SPELL_GROUP_EDIT_DROP,

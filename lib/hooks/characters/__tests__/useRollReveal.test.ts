@@ -46,6 +46,16 @@ describe('useRollReveal', () => {
         expect(result.current.display).toEqual({ a: 'A', b: 'B', c: 7 });
     });
 
+    it('a new roll drops the values of the previous one', () => {
+        const { result } = run();
+
+        act(() => result.current.start([...steps]));
+        act(() => result.current.skip());
+        act(() => result.current.start([steps[1]]));
+
+        expect(result.current.display).toEqual({ b: 'y' });
+    });
+
     it('skip settles everything immediately', () => {
         const { result } = run();
 

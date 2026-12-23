@@ -1,5 +1,5 @@
 import '@/lib/server/systems/registry';
-import { NewCharacterForm } from '@/components/characters/NewCharacterForm';
+import { CharacterQuizForm } from '@/components/characters/quiz/CharacterQuizForm';
 import { SystemDraftForm } from '@/components/systems/SystemDraftForm';
 import {
     CharacterType,
@@ -40,7 +40,7 @@ export default async function NewCharacterPage({
     }
 
     return (
-        <NewCharacterForm
+        <CharacterQuizForm
             campaignId={id}
             characterType={characterType}
             systemKey={system.key}

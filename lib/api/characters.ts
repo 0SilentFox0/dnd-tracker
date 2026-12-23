@@ -259,11 +259,12 @@ export const reviewCharacter = (
     characterId: string,
     body: ReviewBody
 ) =>
-    campaignPost<{ id: string; status: string; reviewNote: string | null }>(
-        campaignId,
-        `/characters/${characterId}/review`,
-        body
-    );
+    campaignPost<{
+        id: string;
+        status: string;
+        reviewNote: string | null;
+        kitSkipped?: string[];
+    }>(campaignId, `/characters/${characterId}/review`, body);
 
 export const postRest = (campaignId: string, body: RestBody) =>
     campaignPost<{

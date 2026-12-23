@@ -11,7 +11,9 @@ import { usePlayerDraftForm } from '@/lib/hooks/characters/usePlayerDraftForm';
 import { refs } from '@/lib/utils/characters/choices/__tests__/fixtures';
 import type { DraftInput } from '@/types/characters';
 
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+const push = vi.hoisted(() => vi.fn());
+
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
 
 vi.mock('@/lib/api/characters', () => ({
     createDraft: vi.fn(),
@@ -228,6 +230,20 @@ describe('usePlayerDraftForm', () => {
             'elven-lineage': [{ id: 'drow' }],
             'keen-senses': [{ id: 'insight' }],
         });
+    });
+
+    it('successful submit sets isSuccess and does not navigate', async () => {
+        classMode.value = { enabled: false, classes: [], pending: false };
+        vi.mocked(createDraft).mockResolvedValue({} as never);
+        push.mockClear();
+
+        const { result } = setup();
+
+        act(() => result.current.form.set('race', 'Люди'));
+        act(() => result.current.submit.run());
+
+        await waitFor(() => expect(result.current.submit.isSuccess).toBe(true));
+        expect(push).not.toHaveBeenCalled();
     });
 
     it('submit with an open choice returns choiceIssues and does not call the API', () => {

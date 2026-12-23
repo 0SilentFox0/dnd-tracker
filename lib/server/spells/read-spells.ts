@@ -48,6 +48,7 @@ export async function readSpellRefs({
             name: s.name,
             level: s.level,
             lists: readSpellLists(s.lists),
+            icon: s.icon,
         }));
 
         return NextResponse.json(refs, { headers: PRIVATE_NO_STORE_HEADERS });

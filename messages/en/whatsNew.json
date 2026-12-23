@@ -1,4 +1,8 @@
 {
+  "2026-12-23-character-quiz": {
+    "title": "A quiz for creating heroes",
+    "body": "Creating a hero is now a short quiz: name, origin, class and ability scores on a few screens, with a live hero card beside it. The DM can switch to Detailed to fill in skills, saves and the rest. Players build their draft the same way and send it to the DM for approval."
+  },
   "2026-12-23-scenario-desk": {
     "title": "A new scene page",
     "body": "A scene now has three zones: sections on the left, text in the middle, and the show, music and battle on the right, beside the text. The editor has a section inspector and drag and drop for sections. A scene can have its own banner, and the page can be printed."

@@ -72,7 +72,7 @@ export function CharacterAbilityScores({
     const { data, set } = abilityScores;
 
     return (
-        <div className="w-full space-y-4">
+        <div data-slot="ability-scores" className="w-full space-y-4">
             {methods && (
                 <AbilityMethods
                     abilityScores={abilityScores}

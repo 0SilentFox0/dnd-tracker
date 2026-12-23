@@ -167,6 +167,10 @@ export function isHttpUrl(src: string): boolean {
     }
 }
 
+/** Something an <img> can show, not a link that is still being typed */
+export const isImageSrc = (src: string): boolean =>
+    /^(\/|data:image\/|blob:)/.test(src.trim()) || isHttpUrl(src);
+
 export function isHttpsUrl(src: string): boolean {
     try {
         return new URL(src.trim()).protocol === 'https:';

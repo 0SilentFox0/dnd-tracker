@@ -14,6 +14,7 @@ const mutateOk = vi.fn(async () => true);
 enableRealIntl();
 vi.mock('@/lib/hooks/campaigns', async (orig) => ({
     ...(await orig<object>()),
+    useCampaignSystemSelection: () => undefined,
     useCampaignRules: () => ({ data: undefined }),
 }));
 vi.mock('@/lib/hooks/characters', async (orig) => ({

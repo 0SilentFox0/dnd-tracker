@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 
 import '@/lib/server/systems/registry';
-import { PlayerDraftForm } from '@/components/characters/player-draft/PlayerDraftForm';
+import { PlayerQuizForm } from '@/components/characters/player-draft/PlayerQuizForm';
 import { SystemDraftForm } from '@/components/systems/SystemDraftForm';
 import { SystemGate } from '@/components/systems/SystemGate';
 import { requireCampaignMember } from '@/lib/server/campaigns/access';
@@ -34,7 +34,7 @@ export default async function NewPlayerCharacterPage({
 
     return (
         <SystemGate system={system}>
-            <PlayerDraftForm
+            <PlayerQuizForm
                 campaignId={id}
                 initial={generate === '1' ? 'generate' : undefined}
             />

@@ -65,8 +65,7 @@ export function CharacterChoicesPanel({
                 state={{ data, set: edit }}
                 refs={refs}
                 hero={hero}
-                saved={initial}
-                issues={choices.issues}
+                check={{ saved: initial, issues: choices.issues }}
             />
             {choices.error && (
                 <p role="alert" className="text-sm text-hud-danger">

@@ -1591,6 +1591,13 @@ export const ASSISTANT_ROUTE_COVERAGE: readonly RouteCoverage[] = [
         state: 'handoff',
     },
     {
+        route: 'campaigns/[id]/artifacts/refs',
+        methods: ['GET'],
+        task: 18,
+        adapter: 'ui-only artifact refs',
+        state: 'handoff',
+    },
+    {
         route: 'campaigns/[id]/spells/refs',
         methods: ['GET'],
         task: 18,
