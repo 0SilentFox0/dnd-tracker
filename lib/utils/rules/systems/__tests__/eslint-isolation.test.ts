@@ -1,4 +1,4 @@
-import { ESLint } from 'eslint';
+import { ESLint, Linter } from 'eslint';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -6,7 +6,9 @@ import {
     SYSTEM_ROOTS,
 } from '@/scripts/shared/system-ratchet';
 import {
+    baseSurfaces,
     foreignSystemGroup,
+    parseKind,
     parseRequires,
 } from '@/scripts/shared/system-requires.mjs';
 
@@ -14,7 +16,12 @@ type RuleEntry = [
     string,
     {
         paths?: ({ name: string } | string)[];
-        patterns?: { group: string[]; allowTypeImports?: boolean }[];
+        patterns?: {
+            group?: string[];
+            regex?: string;
+            message?: string;
+            allowTypeImports?: boolean;
+        }[];
     }?,
 ];
 
@@ -29,12 +36,15 @@ const restricted = async (filePath: string) => {
     const opts = config.rules['no-restricted-imports']?.[1];
 
     return {
-        groups: (opts?.patterns ?? []).flatMap((p) => p.group),
+        groups: (opts?.patterns ?? []).flatMap((p) => p.group ?? []),
         names: (opts?.paths ?? []).map((p) =>
             typeof p === 'string' ? p : p.name
         ),
         zone: (config.rules['systems/zone']?.[1]?.patterns ?? []).flatMap(
-            (p) => p.group
+            (p) => p.group ?? []
+        ),
+        bans: (opts?.patterns ?? []).flatMap(({ regex, message }) =>
+            regex ? [{ regex, message }] : []
         ),
     };
 };
@@ -98,7 +108,7 @@ describe('system import zones', () => {
 
         const pattern = config.rules[
             'no-restricted-imports'
-        ]?.[1]?.patterns?.find((p) => p.group.includes('@/systems/*/api'));
+        ]?.[1]?.patterns?.find((p) => p.group?.includes('@/systems/*/api'));
 
         expect(pattern?.allowTypeImports).toBe(true);
     });
@@ -182,5 +192,91 @@ describe('system requires isolation', () => {
             )
         ).toEqual(['a', 'b']);
         expect(parseRequires('keys: ["x"]')).toEqual([]);
+    });
+});
+
+describe('public surface of a base', () => {
+    const requires: Record<string, string[]> = {
+        morale: ['d20'],
+        wfrpdowntime: ['wfrp', 'wfrpcareers'],
+        wfrpcareers: ['wfrp'],
+    };
+
+    const banned = (id: string, spec: string) =>
+        new Linter()
+            .verify(`import { x } from '${spec}';\n`, {
+                rules: {
+                    'no-restricted-imports': [
+                        'error',
+                        {
+                            patterns: baseSurfaces(
+                                id,
+                                (s: string) => requires[s] ?? [],
+                                (s: string) => s === 'd20' || s === 'wfrp'
+                            ).map(({ regex }: { regex: string }) => ({ regex })),
+                        },
+                    ],
+                },
+            })
+            .map((m) => m.ruleId)
+            .includes('no-restricted-imports');
+
+    it.each([
+        '@/systems/wfrp',
+        '@/systems/wfrp/rules/state',
+        '@/systems/wfrp/rules/public/deep',
+        '@/systems/wfrp/server/talent-stats',
+        '@/systems/wfrp/api/public',
+        '@/systems/wfrp/constants/errors',
+        '@/systems/wfrp/ui',
+    ])('an addon of wfrp may not import %s', (spec) => {
+        expect(banned('wfrpdowntime', spec)).toBe(true);
+    });
+
+    it.each([
+        '@/systems/wfrp/rules/public',
+        '@/systems/wfrp/server/public',
+        '@/systems/wfrp/ui/public',
+        '@/systems/wfrp/hooks/public',
+        '@/systems/wfrpdowntime/rules/state',
+        '@/systems/wfrpcareers/rules/career',
+        '@/lib/utils/common/rng',
+    ])('an addon of wfrp may import %s', (spec) => {
+        expect(banned('wfrpdowntime', spec)).toBe(false);
+    });
+
+    it('d20 opens only rules/public', () => {
+        expect(banned('morale', '@/systems/d20/rules/public')).toBe(false);
+        expect(banned('morale', '@/systems/d20/rules/state')).toBe(true);
+        expect(banned('morale', '@/systems/d20/ui/public')).toBe(true);
+    });
+
+    it('a system that requires no base has no ban', () => {
+        expect(baseSurfaces('wfrp', () => [], () => true)).toEqual([]);
+    });
+
+    it('the config applies the ban to the addons of d20 and to no base or preset', async () => {
+        for (const layer of ['rules', 'server', 'ui', 'hooks'])
+            expect(
+                (await restricted(`systems/morale/${layer}/x.ts`)).bans
+            ).toEqual([
+                {
+                    regex: '^@/systems/d20(?:$|/(?!(?:rules)/public$))',
+                    message:
+                        'Аддон бере з d20 лише публічну поверхню: @/systems/d20/rules/public.',
+                },
+            ]);
+
+        for (const id of ['d20', 'dnd5e', 'homm', 'wfrp'])
+            expect((await restricted(`systems/${id}/rules/x.ts`)).bans).toEqual(
+                []
+            );
+    });
+
+    it('parses the kind of a system and not of its content rows', () => {
+        expect(
+            parseKind("module: 'wfrp',\n kind: 'base',\n rows: [{ kind: 'careers' }]")
+        ).toBe('base');
+        expect(parseKind("rows: [{ kind: 'careers' }]")).toBeUndefined();
     });
 });

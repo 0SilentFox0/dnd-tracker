@@ -11,7 +11,9 @@ import simpleImportSortPlugin from 'eslint-plugin-simple-import-sort';
 import prettierConfig from 'eslint-config-prettier';
 import reactHooks from 'eslint-plugin-react-hooks';
 import {
+    baseSurfaces,
     foreignSystemGroup,
+    readKind,
     readRequires,
 } from './scripts/shared/system-requires.mjs';
 import {
@@ -191,6 +193,8 @@ const SYSTEMS_DIR = new URL('./systems/', import.meta.url);
 
 const requiresOf = (id) => readRequires(SYSTEMS_DIR, id);
 
+const isBase = (id) => readKind(SYSTEMS_DIR, id) === 'base';
+
 // Presets compose d20 directly and may use its internals; keep in sync with new presets
 const D20_PRESETS = [
     // <systems:generated>
@@ -201,15 +205,12 @@ const D20_PRESETS = [
 ];
 
 const SYSTEM_SELF_PATTERNS = (id) => [
-    ...(requiresOf(id).includes('d20') && !D20_PRESETS.includes(id)
-        ? [
-              {
-                  regex: '^@/systems/d20(?!/rules/public$)',
-                  message:
-                      'Аддон бере з d20 лише публічну поверхню: @/systems/d20/rules/public.',
-              },
-          ]
-        : []),
+    ...(D20_PRESETS.includes(id)
+        ? []
+        : baseSurfaces(id, requiresOf, isBase).map(({ base, open, regex }) => ({
+              regex,
+              message: `Аддон бере з ${base} лише публічну поверхню: ${open.join(', ')}.`,
+          }))),
     ...(foreignSystemGroup(id, SYSTEM_IDS, requiresOf).length > 0
         ? [
               {
