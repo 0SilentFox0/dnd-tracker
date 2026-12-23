@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { createHash } from 'node:crypto';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
@@ -8,18 +9,19 @@ import {
     listWorldMaps,
     readWorldMapDetail,
 } from '@/lib/server/world/map-store';
+import { listNoteRows } from '@/lib/server/world/note-store';
 import { terrainAnimUrlFor } from '@/lib/server/world/terrain-anim-url';
 import { activePlayerHeroes } from '@/lib/server/world/travel-store';
 import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { handleApiError } from '@/lib/utils/api/error-handler';
+import { ifNoneMatch, weakEtag } from '@/lib/utils/api/etag';
 import {
     buildWorldView,
     type HeroInfo,
     knownMapIds,
-    type NoteRow,
 } from '@/lib/utils/world/player-view';
-import type { HeroPosition, RevealShape } from '@/types/world';
+import type { HeroPosition, RevealShape, WorldView } from '@/types/world';
 
 const viewQuery = worldViewQuerySchema.partial({ mapId: true });
 
@@ -62,62 +64,58 @@ export async function readViewerScope(campaignId: string, heroIds: string[]) {
     };
 }
 
-async function viewNotes(
-    target: string,
-    asHero: boolean,
-    userId: string
-): Promise<NoteRow[]> {
-    const noteRows = await prisma.worldNote.findMany({
-        where: {
-            marker: { mapId: target },
-            ...(asHero
-                ? { visibility: 'public' }
-                : {
-                      OR: [{ visibility: 'public' }, { authorUserId: userId }],
-                  }),
-        },
-        include: { author: { select: { displayName: true } } },
-        orderBy: { createdAt: 'asc' },
-    });
+const publicOr = (userId: string | null) =>
+    userId
+        ? { OR: [{ visibility: 'public' }, { authorUserId: userId }] }
+        : { visibility: 'public' };
 
-    return noteRows.map((n) => ({
-        id: n.id,
-        markerId: n.markerId,
-        authorUserId: n.authorUserId,
-        authorName: n.author.displayName,
-        characterId: n.characterId,
-        visibility: n.visibility === 'private' ? 'private' : 'public',
-        text: n.text,
-        createdAt: n.createdAt.toISOString(),
-        updatedAt: n.updatedAt.toISOString(),
-    }));
-}
+export const toHeroNames = (
+    heroes: Awaited<ReturnType<typeof activePlayerHeroes>>
+) =>
+    new Map<string, HeroInfo>(
+        heroes.map(({ id, name, avatar, controlledBy }) => [
+            id,
+            { name, avatar, controlledBy },
+        ])
+    );
 
 async function heroNamesOf(
     campaignId: string,
     positions: { characterId: string }[]
 ) {
-    const positioned = [...new Set(positions.map((p) => p.characterId))];
+    const ids = [...new Set(positions.map((p) => p.characterId))];
 
-    const named =
-        positioned.length > 0
-            ? await activePlayerHeroes(campaignId, {
-                  id: { in: positioned },
-              })
-            : [];
+    return toHeroNames(
+        ids.length > 0
+            ? await activePlayerHeroes(campaignId, { id: { in: ids } })
+            : []
+    );
+}
 
-    const heroNames = new Map<string, HeroInfo>(
-        named.map((c) => [
-            c.id,
-            {
-                name: c.name,
-                avatar: c.avatar,
-                controlledBy: c.controlledBy,
-            },
-        ])
+export async function shownMapIdOf(campaignId: string) {
+    const show = await prisma.campaignShow.findUnique({
+        where: { campaignId },
+        select: { world: true },
+    });
+
+    return (show?.world as { mapId?: string } | null | undefined)?.mapId;
+}
+
+const REVALIDATE = 'private, max-age=0, must-revalidate';
+
+function conditionalJson(req: Request, userId: string, view: WorldView) {
+    const etag = weakEtag(
+        userId,
+        createHash('sha1').update(JSON.stringify(view)).digest('base64url')
     );
 
-    return heroNames;
+    const response =
+        ifNoneMatch(req, etag) ??
+        NextResponse.json(view, { headers: { ETag: etag } });
+
+    response.headers.set('Cache-Control', REVALIDATE);
+
+    return response;
 }
 
 export async function viewHandler(req: Request, campaignId: string) {
@@ -161,22 +159,15 @@ export async function viewHandler(req: Request, campaignId: string) {
 
         const heroIds = heroes.map((h) => h.id);
 
-        const [{ allMaps, positions, reveals, root, allowed: known }, shown] =
-            await Promise.all([
-                readViewerScope(campaignId, heroIds),
-                access.isDM
-                    ? null
-                    : prisma.campaignShow.findUnique({
-                          where: { campaignId },
-                          select: { world: true },
-                      }),
-            ]);
+        const [
+            { allMaps, positions, reveals, root, allowed: known },
+            shownMapId,
+        ] = await Promise.all([
+            readViewerScope(campaignId, heroIds),
+            access.isDM ? undefined : shownMapIdOf(campaignId),
+        ]);
 
         const allowed = asHero ? new Set(allMaps.map((m) => m.id)) : known;
-
-        const shownMapId = (
-            shown?.world as { mapId?: string } | null | undefined
-        )?.mapId;
 
         if (shownMapId) allowed.add(shownMapId);
 
@@ -190,26 +181,24 @@ export async function viewHandler(req: Request, campaignId: string) {
                 ? heroMap
                 : (root ?? allMaps[0])?.id);
 
-        if (
-            !target ||
-            !allMaps.some((m) => m.id === target) ||
-            !allowed.has(target)
-        )
+        const summary = allMaps.find((m) => m.id === target);
+
+        if (!target || !summary || !allowed.has(target))
             return errorResponse(API_ERRORS.WORLD_MAP_NOT_FOUND, 404);
 
-        const detail = await readWorldMapDetail(target);
+        const [detail, layers, notes, heroNames, animUrl] = await Promise.all([
+            readWorldMapDetail(target),
+            listLayerInputs(target),
+            listNoteRows(target, publicOr(asHero ? null : access.userId)),
+            heroNamesOf(campaignId, positions),
+            terrainAnimUrlFor(target, summary.imageUrl),
+        ]);
 
         if (!detail) return errorResponse(API_ERRORS.WORLD_MAP_NOT_FOUND, 404);
 
-        const layers = await listLayerInputs(target);
-
-        const notes = await viewNotes(target, asHero, access.userId);
-
-        const heroNames = await heroNamesOf(campaignId, positions);
-
-        const animUrl = await terrainAnimUrlFor(target, detail.map.imageUrl);
-
-        return NextResponse.json(
+        return conditionalJson(
+            req,
+            access.userId,
             buildWorldView({
                 map: detail.map,
                 animUrl,

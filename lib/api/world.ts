@@ -198,8 +198,9 @@ export const getWorldView = (
         ...(asParty ? { asParty: '1' } : {}),
     });
 
+    // the server answers 304 to an unchanged view
     return campaignGet<WorldView>(campaignId, `/world/view?${query}`, {
-        cache: 'no-store',
+        cache: 'no-cache',
     });
 };
 

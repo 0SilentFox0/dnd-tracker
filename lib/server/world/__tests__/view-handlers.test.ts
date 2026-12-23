@@ -150,6 +150,55 @@ describe('world view asParty', () => {
     });
 });
 
+describe('world view revalidation', () => {
+    const call = (etag?: string | null) =>
+        viewHandler(
+            new Request('http://localhost/api/campaigns/c/world/view?mapId=root', {
+                headers: etag ? { 'if-none-match': etag } : {},
+            }),
+            'c'
+        );
+
+    beforeEach(() => {
+        vi.clearAllMocks();
+        mocks.access.mockResolvedValue({ userId: 'u1', isDM: false });
+        mocks.heroes.mockResolvedValue([]);
+        mocks.listMaps.mockResolvedValue([root]);
+        mocks.positions.mockResolvedValue([]);
+        mocks.reveals.mockResolvedValue([]);
+        mocks.show.mockResolvedValue(null);
+        mocks.notes.mockResolvedValue([]);
+        mocks.layers.mockResolvedValue([]);
+        mocks.art.mockResolvedValue(null);
+        mocks.detail.mockResolvedValue({ map: root, markers: [] });
+    });
+
+    it('an unchanged view is a 304 without a body, a changed one comes whole', async () => {
+        const etag = (await call()).headers.get('etag');
+
+        const same = await call(etag);
+
+        expect(same.status).toBe(304);
+        expect(await same.text()).toBe('');
+        expect(same.headers.get('cache-control')).toContain('private');
+
+        mocks.detail.mockResolvedValue({
+            map: { ...root, name: 'New' },
+            markers: [],
+        });
+
+        expect((await call(etag)).status).toBe(200);
+    });
+
+    it('the tag of one user does not fit another', async () => {
+        const etag = (await call()).headers.get('etag');
+
+        mocks.access.mockResolvedValue({ userId: 'u2', isDM: false });
+
+        expect((await call(etag)).status).toBe(200);
+    });
+});
+
 describe('world view layers', () => {
     const marker = {
         id: 'mk-secret-id',

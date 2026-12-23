@@ -1,4 +1,7 @@
+import type { Prisma } from '@prisma/client';
+
 import { prisma } from '@/lib/db';
+import type { NoteRow } from '@/lib/utils/world/player-view';
 import type { WorldNote } from '@/types/world';
 
 type NoteWithAuthor = {
@@ -17,7 +20,7 @@ export const noteInclude = {
     author: { select: { displayName: true } },
 } as const;
 
-export const toNote = (n: NoteWithAuthor, userId: string): WorldNote => ({
+export const toNoteRow = (n: NoteWithAuthor): NoteRow => ({
     id: n.id,
     markerId: n.markerId,
     authorUserId: n.authorUserId,
@@ -25,20 +28,33 @@ export const toNote = (n: NoteWithAuthor, userId: string): WorldNote => ({
     characterId: n.characterId,
     visibility: n.visibility === 'private' ? 'private' : 'public',
     text: n.text,
-    mine: n.authorUserId === userId,
     createdAt: n.createdAt.toISOString(),
     updatedAt: n.updatedAt.toISOString(),
 });
 
-export async function listPublicMapNotes(
-    mapId: string,
-    userId: string
-): Promise<WorldNote[]> {
+export const toNote = (n: NoteWithAuthor, userId: string): WorldNote => ({
+    ...toNoteRow(n),
+    mine: n.authorUserId === userId,
+});
+
+export async function listNoteRows(
+    mapId: string | { in: string[] },
+    where: Prisma.WorldNoteWhereInput = {}
+): Promise<NoteRow[]> {
     const rows = await prisma.worldNote.findMany({
-        where: { marker: { mapId }, visibility: 'public' },
+        where: { marker: { mapId }, ...where },
         include: noteInclude,
         orderBy: { createdAt: 'asc' },
     });
 
-    return rows.map((n) => toNote(n, userId));
+    return rows.map(toNoteRow);
 }
+
+export const listPublicMapNotes = async (
+    mapId: string,
+    userId: string
+): Promise<WorldNote[]> =>
+    (await listNoteRows(mapId, { visibility: 'public' })).map((n) => ({
+        ...n,
+        mine: n.authorUserId === userId,
+    }));
