@@ -2,6 +2,7 @@
   --page: #e6e1d7; --ink: #2b241f; --ink-soft: #5e5248; --margin: #d9d2c4; --rule: #bfb4a2;
   --blood: #7c2020; --verdigris: #2f6656; --rust: #a0442a; --gold: #8c6b1f; --night: #3b3f5c; --shade: #5b3a78;
   --tint-blood: #7c202012; --tint-verd: #2f665614; --tint-gold: #8c6b1f16; --tint-night: #3b3f5c14; --tint-shade: #5b3a7816; --tint-rust: #a0442a12;
+  --tag-k: 70%;
   background: var(--page); color: var(--ink);
   font-family: var(--font-scenario-serif), Georgia, "Times New Roman", serif; font-size: var(--fs, 19px); line-height: 1.62;
 }
@@ -10,6 +11,7 @@ html.dark .scenario-book:not([data-theme]) {
   --page: #1f1c19; --ink: #e5ddcf; --ink-soft: #ada192; --margin: #27231f; --rule: #4a433b;
   --blood: #d4706a; --verdigris: #79b8a4; --rust: #e08a6a; --gold: #d3b060; --night: #a9aed8; --shade: #b79bd6;
   --tint-blood: #d4706a1a; --tint-verd: #79b8a41a; --tint-gold: #d3b0601a; --tint-night: #a9aed81a; --tint-shade: #b79bd61a; --tint-rust: #e08a6a1a;
+  --tag-k: 85%;
 }
 .scenario-book a { color: inherit; }
 .scenario-book :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
@@ -63,6 +65,7 @@ html.dark .scenario-book:not([data-theme]) {
 .scenario-book .sb-sec-expand .sb-sec-icon { width: 18px; height: 18px; color: var(--gold); }
 .scenario-book section.is-collapsed { margin-top: 20px; }
 .scenario-book section.is-collapsed .sb-sec-head { display: none; }
+.scenario-book .sb-rows[data-collapsed] { display: none; }
 .scenario-book h3:where(:not(.sd-ctx *, [data-slot="side-sheet"] *)) { font-size: 21px; font-weight: 700; margin: 0 0 8px; }
 .scenario-book .row { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 40px; padding: 22px 0; border-bottom: 1px solid var(--rule); }
 .scenario-book .row:last-child { border-bottom: none; }
@@ -89,15 +92,17 @@ html.dark .scenario-book:not([data-theme]) {
 .scenario-book .mark p:last-child { margin: 0; }
 .scenario-book .mark ul, .scenario-book .mark ol { margin: 6px 0 0; padding-left: 20px; }
 .scenario-book .mark li { margin: 0 0 6px; }
-.scenario-book .choice { border-color: var(--night); background: var(--tint-night); } .scenario-book .choice .tag { color: var(--night); }
-.scenario-book .shadow { border-color: var(--shade); background: var(--tint-shade); } .scenario-book .shadow .tag { color: var(--shade); }
+/* tags are darkened (lightened in the dark book) towards the ink to stay readable on their tints */
+.scenario-book .mark:not(.check) .tag { color: color-mix(in srgb, var(--tag) var(--tag-k), var(--ink)); }
+.scenario-book .choice { border-color: var(--night); background: var(--tint-night); } .scenario-book .choice .tag { --tag: var(--night); }
+.scenario-book .shadow { border-color: var(--shade); background: var(--tint-shade); } .scenario-book .shadow .tag { --tag: var(--shade); }
 .scenario-book .check { border-color: var(--ink-soft); background: var(--margin); } .scenario-book .check .tag { color: var(--ink); }
-.scenario-book .event { border-color: var(--blood); background: var(--tint-blood); } .scenario-book .event .tag { color: var(--blood); }
-.scenario-book .artifact { border-color: var(--gold); background: var(--tint-gold); } .scenario-book .artifact .tag { color: var(--gold); }
-.scenario-book .token { border-color: var(--verdigris); background: var(--tint-verd); } .scenario-book .token .tag { color: var(--verdigris); }
-.scenario-book .hero { border-color: var(--rust); background: var(--tint-rust); } .scenario-book .hero .tag { color: var(--rust); }
-.scenario-book .goal { border-color: var(--verdigris); background: var(--tint-verd); } .scenario-book .goal .tag { color: var(--verdigris); }
-.scenario-book .confide { border-left: 6px double var(--blood); background: var(--tint-blood); } .scenario-book .confide .tag { color: var(--blood); }
+.scenario-book .event { border-color: var(--blood); background: var(--tint-blood); } .scenario-book .event .tag { --tag: var(--blood); }
+.scenario-book .artifact { border-color: var(--gold); background: var(--tint-gold); } .scenario-book .artifact .tag { --tag: var(--gold); }
+.scenario-book .token { border-color: var(--verdigris); background: var(--tint-verd); } .scenario-book .token .tag { --tag: var(--verdigris); }
+.scenario-book .hero { border-color: var(--rust); background: var(--tint-rust); } .scenario-book .hero .tag { --tag: var(--rust); }
+.scenario-book .goal { border-color: var(--verdigris); background: var(--tint-verd); } .scenario-book .goal .tag { --tag: var(--verdigris); }
+.scenario-book .confide { border-left: 6px double var(--blood); background: var(--tint-blood); } .scenario-book .confide .tag { --tag: var(--blood); }
 .scenario-book .g, .scenario-book .r { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
 .scenario-book .g { background: var(--verdigris); } .scenario-book .r { background: var(--rust); }
 .scenario-book .secret { color: var(--shade); }

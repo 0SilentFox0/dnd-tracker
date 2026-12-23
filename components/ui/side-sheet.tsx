@@ -29,6 +29,7 @@ export function SideSheet({
     side = 'right',
     container,
     workbench,
+    returnFocus,
     children,
 }: {
     open: boolean;
@@ -44,11 +45,15 @@ export function SideSheet({
     container?: HTMLElement | null;
     /** A side panel to work next to: single-key shortcuts stay alive while it is open */
     workbench?: boolean;
+    /** Opt-in: what to focus once closed, given what had focus when it opened */
+    returnFocus?: (opener: HTMLElement | null) => HTMLElement | null;
     children?: ReactNode;
 }) {
     const hudClass = useHudPortalClass();
 
     const contentRef = useRef<HTMLDivElement>(null);
+
+    const openerRef = useRef<HTMLElement | null>(null);
 
     const [everOpened, setEverOpened] = useState(open);
 
@@ -78,7 +83,29 @@ export function SideSheet({
                     onEscapeKeyDown={onEscapeKeyDown}
                     onOpenAutoFocus={(e) => {
                         e.preventDefault();
+
+                        const active = document.activeElement;
+
+                        if (!contentRef.current?.contains(active))
+                            openerRef.current =
+                                active instanceof HTMLElement &&
+                                active !== document.body
+                                    ? active
+                                    : null;
+
                         contentRef.current?.focus();
+                    }}
+                    onCloseAutoFocus={(e) => {
+                        const active = document.activeElement;
+
+                        // focus taken elsewhere (outside click, next sheet) stays there
+                        if (!returnFocus || (active && active !== document.body))
+                            return;
+
+                        e.preventDefault();
+                        returnFocus(openerRef.current)?.focus({
+                            preventScroll: true,
+                        });
                     }}
                     className={cn(
                         'fixed z-40 flex flex-col border-hud-line bg-hud-panel outline-none',

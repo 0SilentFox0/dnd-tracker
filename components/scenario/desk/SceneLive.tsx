@@ -64,7 +64,7 @@ export function SceneLive({
         <AudioPlayerProvider host={host}>
             <SceneKeys play={play} playing={playing} />
             <AudioDock placement="standby" />
-            <ScreenAnnouncer play={play} />
+            <ScreenAnnouncer campaignId={campaignId} play={play} />
             {children}
         </AudioPlayerProvider>
     );

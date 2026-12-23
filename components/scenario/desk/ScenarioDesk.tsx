@@ -1,12 +1,13 @@
 'use client';
 
-import { type ReactNode, useCallback, useState } from 'react';
+import { type ReactNode, useCallback, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { AtmoSilhouette } from './ornaments';
 
 import { SideSheet } from '@/components/ui/side-sheet';
 import type { DeskLayout } from '@/lib/hooks/scenario';
+import { openerOrBar } from '@/lib/utils/scenario/sheet-focus';
 
 type SheetState = { open: boolean; onOpenChange: (open: boolean) => void };
 
@@ -42,6 +43,23 @@ export function ScenarioDesk({
         scenesInDrawer,
         contextInDrawer,
     } = layout;
+
+    // a picked section takes the focus, so the bar button does not get it back
+    const picked = useRef<string | null>(null);
+
+    const afterScenes = (opener: HTMLElement | null) => {
+        const id = picked.current;
+
+        picked.current = null;
+
+        const section = id ? document.getElementById(`sec-${id}`) : null;
+
+        if (!section) return openerOrBar(book)(opener);
+
+        section.tabIndex = -1;
+
+        return section;
+    };
 
     const deskRef = useCallback(
         (el: HTMLElement | null) => {
@@ -98,8 +116,19 @@ export function ScenarioDesk({
                     title={t('scenes.title')}
                     closeLabel={t('sheet.close')}
                     className="w-[min(360px,100vw)]"
+                    returnFocus={afterScenes}
                 >
-                    <div className="sd-sheet-body">{zones.scenes}</div>
+                    <div
+                        className="sd-sheet-body"
+                        onClickCapture={(e) => {
+                            picked.current =
+                                (e.target as Element)
+                                    .closest('.sd-sec')
+                                    ?.getAttribute('data-sec') ?? null;
+                        }}
+                    >
+                        {zones.scenes}
+                    </div>
                 </SideSheet>
             )}
             {!focus && zones.context && contextInDrawer && (
@@ -111,6 +140,7 @@ export function ScenarioDesk({
                     title={t('panel.title')}
                     closeLabel={t('sheet.close')}
                     className="w-[min(360px,100vw)]"
+                    returnFocus={openerOrBar(book)}
                 >
                     <div className="sd-sheet-body">{zones.context}</div>
                 </SideSheet>

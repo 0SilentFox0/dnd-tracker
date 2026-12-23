@@ -14,7 +14,7 @@ const screenKey = (show: ShowState | null) => {
     return show?.slide ? `slide:${show.slide.id}` : 'idle';
 };
 
-/** True once what the players see differs from the first loaded state. */
+/** Key of what the players see, once it differs from the first loaded state; else null. */
 export function useScreenChange(show: ShowState | null, loaded: boolean) {
     const [seen, setSeen] = useState<string | null>(null);
 
@@ -28,5 +28,5 @@ export function useScreenChange(show: ShowState | null, loaded: boolean) {
         if (seen !== null) setChanged(true);
     }
 
-    return changed;
+    return changed ? key : null;
 }

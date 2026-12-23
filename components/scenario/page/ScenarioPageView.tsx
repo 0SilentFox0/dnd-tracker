@@ -13,7 +13,11 @@ import { ScenarioRichText } from './ScenarioRichText';
 import { HudButton } from '@/components/hud';
 import { BadgeFrame, StarDivider } from '@/components/scenario/desk/ornaments';
 import { SectionNav } from '@/components/scenario/desk/SectionNav';
-import type { ScenarioPlay, SectionCollapse } from '@/lib/hooks/scenario';
+import {
+    type ScenarioPlay,
+    type SectionCollapse,
+    useReaderPrefs,
+} from '@/lib/hooks/scenario';
 import { cn } from '@/lib/utils';
 import { isDocEmpty } from '@/lib/utils/scenario/doc';
 import { sectionNumber } from '@/lib/utils/scenario/numbering';
@@ -59,6 +63,8 @@ export function ScenarioPageView({
         new Set()
     );
 
+    const reader = useReaderPrefs();
+
     const toggleNotes = (rowId: string) =>
         setClosedNotes((prev) => {
             const next = new Set(prev);
@@ -81,6 +87,8 @@ export function ScenarioPageView({
 
     let notesId: string | undefined;
 
+    let sectionId: string | undefined;
+
     for (const s of page.content.sections) {
         if (
             !!collapse &&
@@ -89,6 +97,8 @@ export function ScenarioPageView({
         )
             continue;
 
+        sectionId ??= s.id;
+
         if (!bindingsId && play && (s.marker || s.trackId))
             bindingsId = `s-${s.id}`;
 
@@ -96,7 +106,14 @@ export function ScenarioPageView({
             if (!bindingsId && play && (r.slide || r.battleId || r.marker))
                 bindingsId = `r-${r.id}`;
 
-            if (!notesId && !isDocEmpty(r.notes)) notesId = r.id;
+            // the tour must not point at notes hidden by the reader
+            if (
+                !notesId &&
+                reader.notes &&
+                !closedNotes.has(r.id) &&
+                !isDocEmpty(r.notes)
+            )
+                notesId = r.id;
         }
     }
 
@@ -177,7 +194,9 @@ export function ScenarioPageView({
                             <div
                                 className="sb-sec-head"
                                 data-tour={
-                                    si === 0 ? 'scenario.section' : undefined
+                                    sectionId === s.id
+                                        ? 'scenario.section'
+                                        : undefined
                                 }
                             >
                                 <span className="sd-badge sd-badge--sm">
@@ -235,7 +254,11 @@ export function ScenarioPageView({
                                         </div>
                                     )}
                             </div>
-                            <div className="sb-rows" hidden={collapsed}>
+                            <div
+                                className="sb-rows"
+                                // not `hidden`: preflight's !important would beat the print override
+                                data-collapsed={collapsed || undefined}
+                            >
                                 {s.rows.map((r) => {
                                     const slideState = play
                                         ? rowSlideState(r, play.lookup)
@@ -321,7 +344,7 @@ export function ScenarioPageView({
                                                     {td('reader.notes')}
                                                 </HudButton>
                                             )}
-                                            <aside
+                                            <div
                                                 id={`notes-${r.id}`}
                                                 className="notes"
                                                 data-collapsed={
@@ -343,7 +366,7 @@ export function ScenarioPageView({
                                                         labels={labels}
                                                     />
                                                 )}
-                                            </aside>
+                                            </div>
                                         </div>
                                     );
                                 })}

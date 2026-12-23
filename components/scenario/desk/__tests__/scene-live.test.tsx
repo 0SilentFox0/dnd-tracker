@@ -33,12 +33,17 @@ vi.mock('@/lib/hooks/audio', () => ({
 }));
 vi.mock('@/lib/hooks/common', () => ({ useNotify: () => vi.fn() }));
 
+const deck = vi.hoisted(() => ({
+    data: undefined as undefined | { slides: { id: string }[] },
+}));
+
 const host = vi.hoisted(() => vi.fn(() => ({})));
 
 vi.mock('@/lib/hooks/show', async () => ({
     useShowKeys: (await import('@/lib/hooks/show/useShowKeys')).useShowKeys,
     useShowAudioHost: host,
     usePusherShowSync: sync,
+    useDeck: () => ({ data: deck.data }),
 }));
 vi.mock('@/lib/hooks/scenario', async () => {
     const live = await import('@/lib/hooks/scenario/useSceneLive');
@@ -56,6 +61,7 @@ afterEach(() => {
     cleanup();
     document.body.innerHTML = '';
     audio.state = null;
+    deck.data = undefined;
     vi.clearAllMocks();
 });
 
@@ -191,6 +197,35 @@ describe('SceneLive', () => {
         expect(
             view.container.querySelectorAll('[aria-live="polite"]')
         ).toHaveLength(1);
+    });
+
+    it('every nameless slide change reaches the live region', () => {
+        const at = (id: string) =>
+            live({
+                ...playStub(),
+                loaded: true,
+                lookup: { show: { deckId: 'd', slide: { id } } },
+            } as unknown as ScenarioPlay);
+
+        const view = render(at('a'));
+
+        const node = () =>
+            view.getByTestId('screen-announcer').firstElementChild;
+
+        view.rerender(at('b'));
+
+        const first = node();
+
+        expect(first?.textContent).toBe('scenario.play.onScreen: show.slideBare');
+
+        view.rerender(at('c'));
+        expect(node()).not.toBe(first);
+
+        deck.data = { slides: [{ id: 'a' }, { id: 'b' }, { id: 'c' }] };
+        view.rerender(at('c'));
+        expect(node()?.textContent).toBe(
+            'scenario.play.onScreen: show.slide {"index":3}'
+        );
     });
 
     it('keys are blocked by a modal dialog', () => {

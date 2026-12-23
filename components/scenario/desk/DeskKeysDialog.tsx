@@ -30,10 +30,18 @@ export function DeskKeysDialog({
 
     const tTools = useTranslations('scenario.toolbar');
 
+    const tShow = useTranslations('show.transport');
+
     const mac = useIsMac();
+
+    // the transport labels carry their hotkey in brackets; here it has its own column
+    const bare = (label: string) => label.replace(/\s*\(.*\)$/, '');
 
     const rows = [
         ...ROWS.map(([keys, label]) => [keys, t(label)]),
+        ['←', bare(tShow('prev'))],
+        ['→', bare(tShow('next'))],
+        ['B', tShow('curtain')],
         ...(
             [
                 [EDITOR_HOTKEYS.secret, tTools('secret')],

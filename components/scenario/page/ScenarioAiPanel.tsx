@@ -9,6 +9,7 @@ import { SideSheet } from '@/components/ui/side-sheet';
 import type { AiThreadMode } from '@/lib/constants/ai';
 import { useAiPanelWidth,type useAiProposals } from '@/lib/hooks/ai';
 import { DESKTOP_QUERY, useMediaQuery } from '@/lib/hooks/common';
+import { openerOrBar } from '@/lib/utils/scenario/sheet-focus';
 import type { AiFocus } from '@/types/ai';
 import type { ScenarioPage } from '@/types/scenario';
 
@@ -90,6 +91,7 @@ export function ScenarioAiPanel({
     return (
         <SideSheet
             workbench
+            returnFocus={openerOrBar(container)}
             container={container}
             open={open}
             onOpenChange={(o) => !o && onClose()}

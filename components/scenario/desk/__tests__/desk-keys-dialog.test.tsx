@@ -19,7 +19,7 @@ describe('DeskKeysDialog', () => {
     it('lists the desk and editor shortcuts when open', () => {
         render(<DeskKeysDialog open onOpenChange={vi.fn()} />);
 
-        expect(document.querySelectorAll('kbd')).toHaveLength(13);
+        expect(document.querySelectorAll('kbd')).toHaveLength(16);
         expect(screen.getByText('focus')).toBeTruthy();
     });
 
@@ -28,7 +28,7 @@ describe('DeskKeysDialog', () => {
 
         const labels = [...document.querySelectorAll('dt')].map((d) => d.textContent);
 
-        expect(labels).toEqual([...KEYS, ...EDITOR]);
+        expect(labels).toEqual([...KEYS, 'prev', 'next', 'curtain', ...EDITOR]);
 
         for (const locale of [uk, en])
             for (const k of [...KEYS, 'save'])

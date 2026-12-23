@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ScenarioPageView } from '@/components/scenario';
@@ -112,13 +113,77 @@ describe('ScenarioPageView', () => {
         );
 
         expect(
-            container.querySelector('#sec-s10 .sb-rows')?.hasAttribute('hidden')
+            container.querySelector('#sec-s10 .sb-rows')?.hasAttribute('data-collapsed')
         ).toBe(true);
         expect(
-            container.querySelector('#sec-s11 .sb-rows')?.hasAttribute('hidden')
+            container.querySelector('#sec-s11 .sb-rows')?.hasAttribute('data-collapsed')
         ).toBe(false);
         fireEvent.click(screen.getByRole('button', { name: /1\.0 Собор/ }));
         expect(c.expand).toHaveBeenCalledWith('s10');
+    });
+
+    it('a collapsed section stays printable: hidden by its own attribute, not `hidden`', () => {
+        const pg = page('scene');
+
+        pg.content.sections[0].played = true;
+
+        const { container } = render(
+            <ScenarioPageView page={pg} campaignId="c" collapse={collapse()} />
+        );
+
+        const rows = container.querySelector('#sec-s10 .sb-rows') as HTMLElement;
+
+        expect(rows.dataset.collapsed).toBe('true');
+        expect(rows.hidden).toBe(false);
+
+        const css = (file: string) =>
+            readFileSync(`components/scenario/${file}`, 'utf8');
+
+        expect(css('book/scenario-book.css')).toContain(
+            '.scenario-book .sb-rows[data-collapsed] { display: none; }'
+        );
+        expect(css('desk/scenario-desk.css')).toMatch(
+            /@media print \{[\s\S]*\.sb-rows\[data-collapsed\] \{ display: block; \}/
+        );
+    });
+
+    it('tour anchors skip a collapsed section and hidden notes', () => {
+        const pg = page('scene');
+
+        pg.content.sections[0].played = true;
+        pg.content.sections.push({
+            id: 's11',
+            title: '1.1 Далі',
+            played: false,
+            rows: [{ id: 'r2', story: p('Наступне'), notes: p('Тайна') }],
+        });
+
+        const view = () =>
+            render(
+                <ScenarioPageView
+                    page={pg}
+                    campaignId="c"
+                    collapse={collapse()}
+                />
+            ).container;
+
+        const anchor = (c: HTMLElement, name: string) =>
+            c.querySelector(`[data-tour="scenario.${name}"]`);
+
+        const shown = view();
+
+        expect(anchor(shown, 'section')?.closest('section')?.id).toBe('sec-s11');
+        expect(anchor(shown, 'notes')?.id).toBe('notes-r2');
+
+        cleanup();
+        localStorage.setItem(
+            'scenario-reader-prefs',
+            JSON.stringify({ size: 'M', notes: false })
+        );
+
+        expect(anchor(view(), 'notes')).toBeNull();
+
+        localStorage.clear();
     });
 
     it('section nav sits in the active section head with a number and prev/next', () => {
@@ -177,7 +242,7 @@ describe('ScenarioPageView', () => {
         );
 
         expect(
-            container.querySelector('#sec-s10 .sb-rows')?.hasAttribute('hidden')
+            container.querySelector('#sec-s10 .sb-rows')?.hasAttribute('data-collapsed')
         ).toBe(false);
         expect(
             container.querySelector('#sec-s10 .sb-sec-collapsed')
@@ -194,7 +259,7 @@ describe('ScenarioPageView', () => {
         );
 
         expect(
-            container.querySelector('#sec-s10 .sb-rows')?.hasAttribute('hidden')
+            container.querySelector('#sec-s10 .sb-rows')?.hasAttribute('data-collapsed')
         ).toBe(true);
     });
 
@@ -208,7 +273,7 @@ describe('ScenarioPageView', () => {
         );
 
         expect(
-            container.querySelector('#sec-s10 .sb-rows')?.hasAttribute('hidden')
+            container.querySelector('#sec-s10 .sb-rows')?.hasAttribute('data-collapsed')
         ).toBe(false);
     });
 
@@ -333,7 +398,7 @@ describe('ScenarioPageView', () => {
         expect(container.querySelector('.row .story')?.textContent).toBe(
             'Дзвони'
         );
-        expect(container.querySelector('.row aside.notes')?.textContent).toBe(
+        expect(container.querySelector('.row div.notes')?.textContent).toBe(
             'Шрам не пояснюй'
         );
     });

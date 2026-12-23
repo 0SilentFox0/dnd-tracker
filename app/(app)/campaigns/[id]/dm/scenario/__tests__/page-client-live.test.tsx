@@ -161,6 +161,7 @@ vi.mock('@/lib/hooks/show', async () => ({
     useShowKeys: (await import('@/lib/hooks/show/useShowKeys')).useShowKeys,
     useShowAudioHost: () => ({}),
     usePusherShowSync: () => {},
+    useDeck: () => ({}),
 }));
 vi.mock('@/lib/hooks/scenario', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@/lib/hooks/scenario')>()),
@@ -177,7 +178,7 @@ vi.mock('@/lib/hooks/scenario', async (importOriginal) => ({
         scenesInDrawer: mocks.drawer,
         contextInDrawer: mocks.drawer,
     }),
-    useScreenChange: () => false,
+    useScreenChange: () => null,
     useScenarioPlay: () => ({
         lookup: { show: null },
         nextRow: { id: 'r' },

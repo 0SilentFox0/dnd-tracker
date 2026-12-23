@@ -9,6 +9,7 @@ import { ScenarioSummaryPanel } from '@/components/scenario/page/ScenarioSummary
 import { Presence } from '@/components/ui/presence';
 import { SideSheet } from '@/components/ui/side-sheet';
 import type { RightSheet } from '@/lib/hooks/scenario';
+import { openerOrBar } from '@/lib/utils/scenario/sheet-focus';
 
 type Props = {
     campaignId: string;
@@ -35,6 +36,7 @@ export function DeskSheets({ campaignId, pageId, sheets }: Props) {
             {(open) => (
                 <SideSheet
                     workbench
+                    returnFocus={openerOrBar(sheets.container)}
                     container={sheets.container}
                     open={open}
                     onOpenChange={(o) => !o && sheets.onClose(name)}

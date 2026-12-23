@@ -39,12 +39,16 @@ export function useDecks(
 export function useDeck(
     campaignId: string,
     deckId: string | null,
-    options: { initial?: SlideDeck; refetchOnMount?: boolean } = {}
+    options: {
+        initial?: SlideDeck;
+        enabled?: boolean;
+        refetchOnMount?: boolean;
+    } = {}
 ) {
     return useQuery<SlideDeck>({
         queryKey: showKeys.deck(campaignId, deckId ?? ''),
         queryFn: () => getDeck(campaignId, deckId as string),
-        enabled: !!deckId,
+        enabled: !!deckId && (options.enabled ?? true),
         staleTime: STALE_MS,
         refetchOnMount: options.refetchOnMount ?? true,
         initialData: options.initial,
