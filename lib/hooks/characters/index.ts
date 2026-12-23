@@ -44,7 +44,6 @@ export {
 } from './useDmCharacterEditor';
 export { useDmCharactersPage } from './useDmCharactersPage';
 export { draftPortraitsQuery, useDraftPortraits } from './useDraftPortraits';
-export { useDraftTabs } from './useDraftTabs';
 export { useEquipArtifact } from './useEquipArtifact';
 export {
     clampGrantQuantity,

@@ -154,9 +154,7 @@
   "draft": {
     "titleEdit": "Character draft",
     "titleNew": "New character",
-    "aside": "The DM will review the draft after you send it",
     "waitAnimation": "Wait for the animation to finish",
-    "fixScores": "Fix the ability scores",
     "submit": "Send to DM",
     "submitting": "Sending...",
     "regenerate": "🎲 Generate again",
@@ -166,14 +164,6 @@
     "regenBackstory": "Biography",
     "aiBackstory": "✨ Bring the backstory to life (AI)",
     "aiBackstoryPending": "Working...",
-    "tabs": {
-      "basic": "Basics",
-      "scores": "Abilities",
-      "choices": "Choices",
-      "skills": "Skills",
-      "story": "Story"
-    },
-    "next": "Next",
     "name": "Name *",
     "namePlaceholder": "Character name",
     "race": "Race *",
@@ -184,7 +174,6 @@
     "classExample": "For example: Paladin",
     "archetype": "Archetype",
     "alignment": "Alignment",
-    "alignmentPlaceholder": "Choose an alignment",
     "avatar": "Character portrait",
     "otherPortrait": "🎲 Another portrait",
     "aiAvatar": "🎨 Generate avatar (AI)",

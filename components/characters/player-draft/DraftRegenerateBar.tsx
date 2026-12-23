@@ -23,7 +23,7 @@ export function DraftRegenerateBar({
     const t = useTranslations('characters.draft');
 
     return (
-        <div className="mb-4 flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2">
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                     <Button type="button" variant="outline" disabled={busy}>
