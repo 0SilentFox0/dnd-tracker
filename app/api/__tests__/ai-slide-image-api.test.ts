@@ -2,9 +2,17 @@ import { NextResponse } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import * as preloadedModule0 from '@/app/api/campaigns/[id]/decks/generate-image/route';
+import { loadApiKey } from '@/lib/ai/credentials';
+import { AI_RATE_LIMITS } from '@/lib/constants/ai';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 
+const checkRateLimit = vi.hoisted(() => vi.fn());
+
+vi.mock('@/lib/utils/api/rate-limit', async (orig) => ({
+    ...(await orig<typeof import('@/lib/utils/api/rate-limit')>()),
+    checkRateLimit,
+}));
 vi.mock('@/lib/server/billing/entitlements', async () =>
     (await import('@/lib/test/mock-entitlements')).entitlementsStub()
 );
@@ -39,6 +47,12 @@ const post = async (b: unknown) => {
 describe('POST /decks/generate-image', () => {
     beforeEach(() => {
         vi.clearAllMocks();
+        checkRateLimit.mockResolvedValue({
+            allowed: true,
+            count: 1,
+            limit: 20,
+            retryAfterSeconds: 0,
+        });
         vi.mocked(apiAuth.requireDM).mockResolvedValue({
             userId: 'u1',
             isDM: true,
@@ -51,6 +65,28 @@ describe('POST /decks/generate-image', () => {
         );
 
         expect((await post(body)).status).toBe(403);
+    });
+
+    it('over the limit: 429 before the DM key is read', async () => {
+        checkRateLimit.mockResolvedValue({
+            allowed: false,
+            count: 21,
+            limit: 20,
+            retryAfterSeconds: 60,
+        });
+
+        const res = await post(body);
+
+        expect(res.status).toBe(429);
+        expect(checkRateLimit).toHaveBeenCalledWith(
+            expect.objectContaining({
+                userId: 'u1',
+                scope: 'ai-slide-image',
+                battleId: 'c1',
+                ...AI_RATE_LIMITS.slideImage,
+            })
+        );
+        expect(loadApiKey).not.toHaveBeenCalled();
     });
 
     it('невідома модель — 400 AI_MODEL_UNKNOWN', async () => {

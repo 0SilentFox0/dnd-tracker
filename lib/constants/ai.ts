@@ -121,6 +121,7 @@ export const AI_RATE_LIMITS = {
     mcp: { limit: 120, windowSeconds: 60 },
     mcpCampaign: { limit: 600, windowSeconds: 60 },
     summary: { limit: 10, windowSeconds: 600 },
+    slideImage: { limit: 20, windowSeconds: 600 },
 } as const;
 
 export const AI_LIMITS = {

@@ -5,7 +5,11 @@ import { aiGuard } from './guard';
 import { discardGeneratedImage } from '@/lib/ai/generated-images';
 import { guarded } from '@/lib/ai/guarded';
 import { AiImageError, generateSlideImage } from '@/lib/ai/images';
-import { AI_BODY_LIMITS, isKnownImageModel } from '@/lib/constants/ai';
+import {
+    AI_BODY_LIMITS,
+    AI_RATE_LIMITS,
+    isKnownImageModel,
+} from '@/lib/constants/ai';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     discardGeneratedImageSchema,
@@ -14,6 +18,7 @@ import {
 import { assertFeature, getCampaignPlan } from '@/lib/server/billing/entitlements';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { parseBody } from '@/lib/utils/api/parse-body';
+import { checkRateLimit, rateLimitResponse } from '@/lib/utils/api/rate-limit';
 import { requireNonDemoDM } from '@/lib/utils/api/require-non-demo-dm';
 
 export const generateSlideImageHandler = (req: Request, campaignId: string) =>
@@ -34,6 +39,16 @@ export const generateSlideImageHandler = (req: Request, campaignId: string) =>
 
             if (!isKnownImageModel(body.provider, body.model))
                 return errorResponse(API_ERRORS.AI_MODEL_UNKNOWN, 400);
+
+            const rate = await checkRateLimit({
+                userId: access.userId,
+                scope: 'ai-slide-image',
+                battleId: campaignId,
+                ...AI_RATE_LIMITS.slideImage,
+                memoryFallback: true,
+            });
+
+            if (!rate.allowed) return rateLimitResponse(rate);
 
             try {
                 return NextResponse.json(
