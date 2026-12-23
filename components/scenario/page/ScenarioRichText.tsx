@@ -19,6 +19,7 @@ type Ctx = {
     campaignId: string;
     labels?: ScenarioRichTextLabels;
     linkMentions: boolean;
+    ornate?: boolean;
     secretRun?: boolean;
     missingMediaLabel?: string;
     renderTable?: (rows: ReactNode) => ReactNode;
@@ -41,8 +42,11 @@ function withMarks(node: RichNode, inner: ReactNode, ctx: Ctx): ReactNode {
         if (mark.type === 'italic') return <em>{acc}</em>;
 
         return (
-            <span className="sd-secret" title={ctx.labels?.secret}>
-                {!ctx.secretRun && <Lock aria-hidden />}
+            <span
+                className={ctx.ornate ? 'secret sd-secret' : 'secret'}
+                title={ctx.ornate ? ctx.labels?.secret : undefined}
+            >
+                {ctx.ornate && !ctx.secretRun && <Lock aria-hidden />}
                 {acc}
             </span>
         );
@@ -169,13 +173,13 @@ function renderNode(node: RichNode, ctx: Ctx): ReactNode {
         case 'readAloud':
             return (
                 <div className="read">
-                    {ctx.labels && (
+                    {ctx.ornate && ctx.labels && (
                         <div className="sd-read-label">
                             <span aria-hidden>◆</span>
                             {ctx.labels.readAloud}
                         </div>
                     )}
-                    {readAloudBody(node, ctx)}
+                    {ctx.ornate ? readAloudBody(node, ctx) : children(node, ctx)}
                 </div>
             );
         case 'callout': {
@@ -186,7 +190,7 @@ function renderNode(node: RichNode, ctx: Ctx): ReactNode {
             return (
                 <div
                     className={
-                        BLOCK_KINDS.includes(kind)
+                        ctx.ornate && BLOCK_KINDS.includes(kind)
                             ? `sd-block sd-block-${kind}`
                             : `mark ${kind}`
                     }
@@ -229,6 +233,7 @@ export function ScenarioRichText({
     doc,
     campaignId,
     linkMentions = false,
+    ornate = false,
     missingMediaLabel,
     renderTable,
     labels,
@@ -236,6 +241,7 @@ export function ScenarioRichText({
     doc: RichDoc;
     campaignId: string;
     linkMentions?: boolean;
+    ornate?: boolean;
     missingMediaLabel?: string;
     renderTable?: (rows: ReactNode) => ReactNode;
     labels?: ScenarioRichTextLabels;
@@ -247,6 +253,7 @@ export function ScenarioRichText({
                 {
                     campaignId,
                     linkMentions,
+                    ornate,
                     missingMediaLabel,
                     renderTable,
                     labels,

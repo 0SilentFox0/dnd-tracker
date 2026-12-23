@@ -14,6 +14,7 @@ export function ScenarioBook({
     variant = 'page',
     withAi = false,
     editing = false,
+    readerPrefs = variant === 'page',
 }: {
     children: ReactNode;
     hideNotes?: boolean;
@@ -21,6 +22,7 @@ export function ScenarioBook({
     variant?: 'page' | 'inline';
     withAi?: boolean;
     editing?: boolean;
+    readerPrefs?: boolean;
 }) {
     const { width } = useAiPanelWidth();
 
@@ -43,7 +45,7 @@ export function ScenarioBook({
                 editing && 'is-editing'
             )}
             data-theme={theme ?? undefined}
-            data-size={size}
+            data-size={readerPrefs ? size : undefined}
         >
             {children}
         </div>

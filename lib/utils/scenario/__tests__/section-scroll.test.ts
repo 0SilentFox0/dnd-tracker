@@ -40,4 +40,17 @@ describe('currentSectionId', () => {
     it('is null without sections in the DOM', () => {
         expect(currentSectionId(['x'])).toBeNull();
     });
+
+    it('returns the last section when scrolled to the bottom', () => {
+        mount({ a: -900, b: -400, c: 700 });
+
+        const define = (o: object, k: string, value: number) =>
+            Object.defineProperty(o, k, { value, configurable: true });
+
+        define(window, 'scrollY', 1000);
+        define(window, 'innerHeight', 800);
+        define(document.documentElement, 'scrollHeight', 1800);
+        expect(currentSectionId(['a', 'b', 'c'])).toBe('c');
+        define(window, 'scrollY', 0);
+    });
 });

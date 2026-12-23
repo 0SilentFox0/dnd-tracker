@@ -80,7 +80,7 @@ export function SceneCard({ href, scene, active, children }: Props) {
                     {body}
                 </Link>
             ) : (
-                <div className="sd-scene" aria-current={active ? 'true' : undefined}>
+                <div className="sd-scene" aria-current={active ? 'page' : undefined}>
                     {body}
                 </div>
             )}

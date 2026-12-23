@@ -217,17 +217,28 @@ function ScenarioPageBody({
     const showContext =
         playEnabled && !ai.isOpen && hasShowDock(page.content, play);
 
+    const toggleFocus = () => {
+        setScenesOpen(false);
+        setContextOpen(false);
+        setFocus((f) => !f);
+    };
+
+    const scenesSheetOpen = scenesOpen && !focus && layout.scenesInDrawer;
+
+    const contextSheetOpen = contextOpen && !focus && layout.contextInDrawer;
+
     useDeskKeys({
         nextSection: edit.base ? undefined : () => goSection(1),
         prevSection: edit.base ? undefined : () => goSection(-1),
         nextScene: () => goScene(neighbours.next),
         prevScene: () => goScene(neighbours.prev),
-        scenes: layout.scenesInDrawer ? () => setScenesOpen((o) => !o) : undefined,
+        scenes:
+            !focus && layout.scenesInDrawer ? () => setScenesOpen((o) => !o) : undefined,
         panel:
-            layout.contextInDrawer && showContext
+            !focus && layout.contextInDrawer && showContext
                 ? () => setContextOpen((o) => !o)
                 : undefined,
-        focus: () => setFocus((f) => !f),
+        focus: toggleFocus,
         edit: edit.base
             ? () => void edit.flush().then((ok) => ok && edit.stop())
             : () => edit.start(page),
@@ -292,7 +303,7 @@ function ScenarioPageBody({
                 className="toggle"
                 aria-label={td('focus.on')}
                 aria-pressed={focus}
-                onClick={() => setFocus(!focus)}
+                onClick={toggleFocus}
             >
                 {focus ? (
                     <Minimize2 className="size-4" aria-hidden />
@@ -314,12 +325,13 @@ function ScenarioPageBody({
                 crumbs={{
                     campaignId,
                     title: page.title,
-                    onScenes: layout.scenesInDrawer
+                    onScenes:
+                        !focus && layout.scenesInDrawer
                         ? () => setScenesOpen(true)
                         : undefined,
                 }}
                 panel={
-                    layout.contextInDrawer && showContext
+                    !focus && layout.contextInDrawer && showContext
                         ? { onOpen: () => setContextOpen(true) }
                         : undefined
                 }
@@ -354,10 +366,17 @@ function ScenarioPageBody({
             />
             <ScenarioDesk
                 focus={focus}
-                scenesOpen={scenesOpen}
-                onScenesOpenChange={setScenesOpen}
-                contextOpen={contextOpen}
-                onContextOpenChange={setContextOpen}
+                layout={layout}
+                sheets={{
+                    scenes: {
+                        open: scenesSheetOpen,
+                        onOpenChange: setScenesOpen,
+                    },
+                    context: {
+                        open: contextSheetOpen,
+                        onOpenChange: setContextOpen,
+                    },
+                }}
                 zones={{
                     scenes: (
                         <SceneChapters

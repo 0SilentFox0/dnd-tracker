@@ -86,7 +86,7 @@ const doc: RichDoc = {
 describe('ScenarioRichText', () => {
     it('класи як в артефакті', () => {
         const { container } = render(
-            <ScenarioRichText doc={doc} campaignId="c" linkMentions />
+            <ScenarioRichText doc={doc} campaignId="c" linkMentions ornate />
         );
 
         expect(container.querySelector('h3')?.textContent).toBe('Прорив');
@@ -114,6 +114,7 @@ describe('ScenarioRichText', () => {
             <ScenarioRichText
                 doc={doc}
                 campaignId="c"
+                ornate
                 labels={{ readAloud: 'Читати вголос', secret: 'Секрет' }}
             />
         );
@@ -133,7 +134,7 @@ describe('ScenarioRichText', () => {
         cleanup();
         expect(
             render(
-                <ScenarioRichText doc={doc} campaignId="c" />
+                <ScenarioRichText doc={doc} campaignId="c" ornate />
             ).container.querySelector('.sd-read-label')
         ).toBeNull();
     });
@@ -243,6 +244,7 @@ describe('ScenarioRichText', () => {
         const { container } = render(
             <ScenarioRichText
                 campaignId="c"
+                ornate
                 doc={{
                     type: 'doc',
                     content: [
@@ -263,5 +265,32 @@ describe('ScenarioRichText', () => {
 
         expect(container.querySelectorAll('.sd-secret')).toHaveLength(4);
         expect(container.querySelectorAll('.sd-secret svg')).toHaveLength(2);
+    });
+
+    it('without ornate the legacy markup is kept', () => {
+        const { container } = render(
+            <ScenarioRichText
+                doc={doc}
+                campaignId="c"
+                labels={{ readAloud: 'Читати вголос', secret: 'Секрет' }}
+            />
+        );
+
+        expect(container.querySelector('.sd-cap')).toBeNull();
+        expect(container.querySelector('.sd-read-label')).toBeNull();
+        expect(container.querySelector('[class*="sd-block"]')).toBeNull();
+        expect(container.querySelector('.sd-secret')).toBeNull();
+        expect(container.querySelector('.secret svg')).toBeNull();
+        expect(container.querySelector('.secret')?.textContent).toBe(
+            ' таємно'
+        );
+    });
+
+    it('ornate secret keeps the .secret class', () => {
+        const { container } = render(
+            <ScenarioRichText doc={doc} campaignId="c" ornate />
+        );
+
+        expect(container.querySelector('.secret.sd-secret')).not.toBeNull();
     });
 });

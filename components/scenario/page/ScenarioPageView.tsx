@@ -287,6 +287,7 @@ export function ScenarioPageView({
                                                     doc={r.story}
                                                     campaignId={campaignId}
                                                     linkMentions
+                                                    ornate
                                                     labels={labels}
                                                 />
                                             </div>
@@ -303,6 +304,7 @@ export function ScenarioPageView({
                                                         doc={r.notes}
                                                         campaignId={campaignId}
                                                         linkMentions
+                                                        ornate
                                                         labels={labels}
                                                     />
                                                 )}

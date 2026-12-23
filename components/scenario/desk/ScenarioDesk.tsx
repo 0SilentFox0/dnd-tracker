@@ -6,41 +6,45 @@ import { useTranslations } from 'next-intl';
 import { AtmoSilhouette } from './ornaments';
 
 import { SideSheet } from '@/components/ui/side-sheet';
-import { useDeskLayout } from '@/lib/hooks/scenario';
+import type { DeskLayout } from '@/lib/hooks/scenario';
+
+type SheetState = { open: boolean; onOpenChange: (open: boolean) => void };
 
 type Props = {
     zones: { scenes: ReactNode; context?: ReactNode };
     focus: boolean;
-    scenesOpen?: boolean;
-    onScenesOpenChange?: (open: boolean) => void;
-    contextOpen?: boolean;
-    onContextOpenChange?: (open: boolean) => void;
+    layout: DeskLayout;
+    sheets?: { scenes?: SheetState; context?: SheetState };
     children: ReactNode;
 };
 
-const noop = () => {};
+const CLOSED: SheetState = { open: false, onOpenChange: () => {} };
 
 export function ScenarioDesk({
     zones,
     focus,
-    scenesOpen = false,
-    onScenesOpenChange = noop,
-    contextOpen = false,
-    onContextOpenChange = noop,
+    layout,
+    sheets,
     children,
 }: Props) {
+    const scenesSheet = sheets?.scenes ?? CLOSED;
+
+    const contextSheet = sheets?.context ?? CLOSED;
+
     const t = useTranslations('scenarioDesk');
 
     // sheets portal into the book so they inherit its themed tokens
     const [book, setBook] = useState<HTMLElement | null>(null);
 
-    const deskRef = useCallback(
-        (el: HTMLElement | null) =>
-            setBook(el?.closest<HTMLElement>('.scenario-book') ?? null),
-        []
-    );
+    const { ref: measureRef, scenesInDrawer, contextInDrawer } = layout;
 
-    const { scenesInDrawer, contextInDrawer } = useDeskLayout();
+    const deskRef = useCallback(
+        (el: HTMLElement | null) => {
+            setBook(el?.closest<HTMLElement>('.scenario-book') ?? null);
+            measureRef(el);
+        },
+        [measureRef]
+    );
 
     const showScenes = !focus && !scenesInDrawer;
 
@@ -61,13 +65,19 @@ export function ScenarioDesk({
                 data-ctx={zones.context ? 'on' : 'none'}
             >
                 {showScenes && (
-                    <aside className="sd-zone sd-zone-scenes">
+                    <aside
+                        className="sd-zone sd-zone-scenes"
+                        aria-label={t('scenes.title')}
+                    >
                         {zones.scenes}
                     </aside>
                 )}
                 <main className="sd-center sd-panel">{children}</main>
                 {showContext && (
-                    <aside className="sd-zone sd-zone-context">
+                    <aside
+                        className="sd-zone sd-zone-context"
+                        aria-label={t('panel.title')}
+                    >
                         {zones.context}
                     </aside>
                 )}
@@ -76,8 +86,8 @@ export function ScenarioDesk({
                 <SideSheet
                     side="left"
                     container={book}
-                    open={scenesOpen}
-                    onOpenChange={onScenesOpenChange}
+                    open={scenesSheet.open}
+                    onOpenChange={scenesSheet.onOpenChange}
                     title={t('scenes.title')}
                     closeLabel={t('sheet.close')}
                     className="w-[min(360px,100vw)]"
@@ -88,8 +98,8 @@ export function ScenarioDesk({
             {!focus && zones.context && contextInDrawer && (
                 <SideSheet
                     container={book}
-                    open={contextOpen}
-                    onOpenChange={onContextOpenChange}
+                    open={contextSheet.open}
+                    onOpenChange={contextSheet.onOpenChange}
                     title={t('panel.title')}
                     closeLabel={t('sheet.close')}
                     className="w-[min(360px,100vw)]"

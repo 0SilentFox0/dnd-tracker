@@ -19,6 +19,13 @@ export function currentSectionId(ids: string[]): string | null {
 
     if (!tops.length) return null;
 
+    const atBottom =
+        window.scrollY > 0 &&
+        window.scrollY + window.innerHeight >=
+            document.documentElement.scrollHeight - 2;
+
+    if (atBottom) return tops[tops.length - 1].id;
+
     return pickActiveSection(tops, activationLine(tops[0].el));
 }
 

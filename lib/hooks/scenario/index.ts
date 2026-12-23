@@ -6,7 +6,7 @@ export {
     type DeskKeyHandlers,
     useDeskKeys,
 } from './useDeskKeys';
-export { useDeskLayout } from './useDeskLayout';
+export { type DeskLayout, useDeskLayout } from './useDeskLayout';
 export { useGenerateScenarioSummary } from './useGenerateScenarioSummary';
 export { useGraphViewport } from './useGraphViewport';
 export { useMentionSearch } from './useMentionSearch';

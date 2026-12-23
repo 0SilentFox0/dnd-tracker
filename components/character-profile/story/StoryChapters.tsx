@@ -36,7 +36,7 @@ export function StoryChapters({
                 options={READER_SIZES.map((v) => ({ value: v, label: v }))}
                 classNames={{ root: 'mb-3' }}
             />
-            <ScenarioBook variant="inline">
+            <ScenarioBook variant="inline" readerPrefs>
                 {chapters.map((c, i) => (
                     <section key={c.id} className="!mt-6 first:!mt-0">
                         <span className="sd-badge sd-badge--sm">
@@ -50,6 +50,7 @@ export function StoryChapters({
                                     key={i}
                                     doc={doc}
                                     campaignId={campaignId}
+                                    ornate
                                 />
                             ))}
                         </div>

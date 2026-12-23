@@ -4,12 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ScenarioDesk } from '../ScenarioDesk';
 
-const layout = vi.hoisted(() => ({
-    scenesInDrawer: false,
-    contextInDrawer: false,
-}));
-
-vi.mock('@/lib/hooks/scenario', () => ({ useDeskLayout: () => layout }));
+const layout = { ref: () => {}, scenesInDrawer: false, contextInDrawer: false };
 
 vi.mock('next-intl', () => ({ useTranslations: () => (k: string) => k }));
 
@@ -28,7 +23,7 @@ const zones = { scenes: <p>SCENES</p>, context: <p>CONTEXT</p> };
 
 describe('ScenarioDesk', () => {
     it('renders scenes, centre and context zones', () => {
-        render(<ScenarioDesk zones={zones} focus={false}><p>BODY</p></ScenarioDesk>);
+        render(<ScenarioDesk layout={layout} zones={zones} focus={false}><p>BODY</p></ScenarioDesk>);
 
         expect(screen.getByText('SCENES')).toBeTruthy();
         expect(screen.getByText('BODY')).toBeTruthy();
@@ -37,7 +32,7 @@ describe('ScenarioDesk', () => {
 
     it('focus hides both zones, keeps the centre', () => {
         const { container } = render(
-            <ScenarioDesk zones={zones} focus><p>BODY</p></ScenarioDesk>
+            <ScenarioDesk layout={layout} zones={zones} focus><p>BODY</p></ScenarioDesk>
         );
 
         expect(screen.queryByText('SCENES')).toBeNull();
@@ -48,7 +43,7 @@ describe('ScenarioDesk', () => {
 
     it('without context the grid has two columns', () => {
         const { container } = render(
-            <ScenarioDesk zones={{ scenes: <p>SCENES</p> }} focus={false}><p>BODY</p></ScenarioDesk>
+            <ScenarioDesk layout={layout} zones={{ scenes: <p>SCENES</p> }} focus={false}><p>BODY</p></ScenarioDesk>
         );
 
         expect(container.querySelector('.sd-grid')?.getAttribute('data-ctx')).toBe('none');
@@ -60,14 +55,14 @@ describe('ScenarioDesk', () => {
         layout.contextInDrawer = true;
 
         const { container, rerender } = render(
-            <ScenarioDesk zones={zones} focus={false}><p>BODY</p></ScenarioDesk>
+            <ScenarioDesk layout={layout} zones={zones} focus={false}><p>BODY</p></ScenarioDesk>
         );
 
         expect(container.querySelector('.sd-zone')).toBeNull();
         expect(screen.queryByText('SCENES')).toBeNull();
 
         rerender(
-            <ScenarioDesk zones={zones} focus={false} scenesOpen contextOpen><p>BODY</p></ScenarioDesk>
+            <ScenarioDesk layout={layout} zones={zones} focus={false} sheets={{ scenes: { open: true, onOpenChange: () => {} }, context: { open: true, onOpenChange: () => {} } }}><p>BODY</p></ScenarioDesk>
         );
 
         expect(screen.getByTestId('sheet-left').textContent).toBe('SCENES');
