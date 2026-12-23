@@ -48,8 +48,16 @@ export async function listCampaignsForUser(userId: string) {
             kind: CampaignKind.CAMPAIGN,
             demoOwnerId: null,
         },
-        include: { members: { include: { user: true } } },
-        omit: { aiInstructions: true },
+        select: {
+            id: true,
+            name: true,
+            description: true,
+            coverImage: true,
+            inviteCode: true,
+            dmUserId: true,
+            maxLevel: true,
+            members: { select: { userId: true, role: true } },
+        },
         orderBy: { updatedAt: 'desc' },
     });
 
