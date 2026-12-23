@@ -2,11 +2,12 @@
 
 import { useTranslations } from 'next-intl';
 
+import { QuizClassTiles, QuizRaceTiles } from './QuizIdentityTiles';
+
 import {
     SubraceField,
     subraceOptions,
 } from '@/components/characters/basic/SubraceField';
-import { TileQuestion } from '@/components/quiz/TileQuestion';
 import { Input } from '@/components/ui/input';
 import { type useCharacterForm, useClassEntriesField } from '@/lib/hooks/characters';
 import type { useClassMode } from '@/lib/hooks/classes';
@@ -27,22 +28,14 @@ export function QuizRaceQuestion({
 
     return (
         <>
-            <TileQuestion
-                tiles={races.map((r) => ({
-                    id: r.name,
-                    label: r.name,
-                    image: r.icon ?? undefined,
-                }))}
-                value={basicInfo.data.race || null}
+            <QuizRaceTiles
+                races={races}
+                value={basicInfo.data.race}
                 onPick={(name) => {
                     basicInfo.set('race', name);
                     basicInfo.set('subrace', '');
                 }}
-                labels={{
-                    group: t('q.race.title'),
-                    empty: t('missing.race'),
-                    more: t('more'),
-                }}
+                empty={t('missing.race')}
             />
             {subraceOptions(race).length > 0 && (
                 <SubraceField
@@ -76,21 +69,12 @@ export function QuizClassQuestion({
         );
 
     return (
-        <TileQuestion
-            tiles={classMode.classes.map((c) => ({
-                id: c.id,
-                label: c.name,
-                icon: c.icon ?? undefined,
-            }))}
-            value={basicInfo.data.classes?.[0]?.classId ?? null}
+        <QuizClassTiles
+            classes={classMode.classes}
+            value={basicInfo.data.classes?.[0]?.classId}
             onPick={(classId) =>
                 setClasses([{ classId, level: basicInfo.data.level || 1 }])
             }
-            labels={{
-                group: t('q.class.title'),
-                empty: t('missing.class'),
-                more: t('more'),
-            }}
         />
     );
 }

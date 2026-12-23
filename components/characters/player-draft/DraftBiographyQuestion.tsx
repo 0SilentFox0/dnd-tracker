@@ -21,8 +21,6 @@ export function DraftBiographyQuestion({
 
     const { values, set } = form;
 
-    const busy = reveal.rolling;
-
     const spinning =
         reveal.rolling &&
         !reveal.settled.has('background') &&
@@ -49,7 +47,6 @@ export function DraftBiographyQuestion({
                     type="button"
                     size="sm"
                     variant="outline"
-                    disabled={busy}
                     onClick={generate.backstory}
                 >
                     {tq('player.generateBackstory')}
@@ -60,7 +57,7 @@ export function DraftBiographyQuestion({
                         size="sm"
                         variant="outline"
                         disabled={
-                            busy || ai.isPending || !values.name || !values.race
+                            ai.isPending || !values.name || !values.race
                         }
                         onClick={ai.run}
                     >

@@ -31,17 +31,15 @@ export const buildHeroPreview = (
 
 export const buildDraftPreview = (
     draft: DraftInput,
-    opts: { className?: string; display?: Partial<Record<string, string | number>> }
+    display: Partial<Record<string, string | number>> = {}
 ): HeroPreview => {
-    const { display = {} } = opts;
-
     const text = (key: string, fallback: string) =>
         display[key] !== undefined ? String(display[key]) : fallback;
 
     return {
         name: text('name', draft.name),
         race: text('race', draft.race),
-        className: text('class', opts.className ?? draft.class),
+        className: text('class', draft.class),
         background: text('background', draft.background ?? ''),
         scores: ABILITY_KEYS.map((key: AbilityKey) => {
             const value = Number(display[key] ?? draft[key]);

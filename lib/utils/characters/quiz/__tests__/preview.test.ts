@@ -88,8 +88,8 @@ describe('buildDraftPreview', () => {
         charisma: 10,
     } as DraftInput;
 
-    it('maps the flat draft with className fallback and mods', () => {
-        const p = buildDraftPreview(draft, {});
+    it('maps the flat draft with mods', () => {
+        const p = buildDraftPreview(draft);
 
         expect(p).toMatchObject({ name: 'Ann', race: 'Elf', className: 'Mage' });
         expect(p.scores).toHaveLength(6);
@@ -98,15 +98,10 @@ describe('buildDraftPreview', () => {
 
         expect(by.strength).toMatchObject({ value: 16, mod: 3 });
         expect(by.wisdom).toMatchObject({ value: 8, mod: -1 });
-        expect(buildDraftPreview(draft, { className: 'Wizard' }).className).toBe(
-            'Wizard'
-        );
     });
 
     it('lets display values override name and scores', () => {
-        const p = buildDraftPreview(draft, {
-            display: { name: 'Zed', strength: 18 },
-        });
+        const p = buildDraftPreview(draft, { name: 'Zed', strength: 18 });
 
         expect(p.name).toBe('Zed');
         expect(p.scores.find((s) => s.key === 'strength')).toMatchObject({

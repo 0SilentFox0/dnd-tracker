@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 
-import { QuizQuestionList } from './QuizQuestionList';
+import { QuizQuestionList, type QuizRenderers } from './QuizQuestionList';
 import { QuizStepperBar } from './QuizStepperBar';
 
 import { QuizBusyGuard } from '@/components/quiz/QuizBusyGuard';
@@ -11,7 +11,7 @@ import type { CharacterQuizView } from '@/lib/hooks/characters';
 
 interface CharacterQuizBodyProps<V> {
     quiz: CharacterQuizView<V>;
-    renderers: Record<string, () => ReactNode>;
+    renderers: QuizRenderers;
     revealed: boolean;
     slots: { header: ReactNode; preview: ReactNode; footer: ReactNode };
     busy?: { on: boolean; onSkip: () => void };

@@ -1,9 +1,9 @@
-export interface DraftTabAvailability {
+export interface DraftSectionAvailability {
     choices: boolean;
     skills: boolean;
 }
 
-export interface DraftTabContext {
+export interface DraftSectionContext {
     refsReady: boolean;
     raceChoices: number;
     classMode: boolean;
@@ -11,7 +11,7 @@ export interface DraftTabContext {
     hasSkills: boolean;
 }
 
-export function draftTabAvailability(c: DraftTabContext): DraftTabAvailability {
+export function draftSectionAvailability(c: DraftSectionContext): DraftSectionAvailability {
     const withClass = c.classMode && c.classPicked;
 
     return {

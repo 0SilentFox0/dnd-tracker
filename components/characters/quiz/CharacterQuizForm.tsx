@@ -2,7 +2,6 @@
 
 import {
     type FormEvent,
-    type ReactNode,
     useEffect,
     useMemo,
     useRef,
@@ -15,7 +14,9 @@ import { QuizChoicesQuestion } from './QuizChoicesQuestion';
 import { QuizFooter } from './QuizFooter';
 import { QuizHeader } from './QuizHeader';
 import { QuizClassQuestion, QuizRaceQuestion } from './QuizIdentityQuestions';
+import { QuizNameField } from './QuizIdentityTiles';
 import { QuizModeToggle } from './QuizModeToggle';
+import type { QuizRenderers } from './QuizQuestionList';
 
 import { PortraitDialog } from '@/components/character-profile/sheet/PortraitDialog';
 import { CharacterAbilitiesSection } from '@/components/characters/abilities/CharacterAbilitiesSection';
@@ -25,7 +26,6 @@ import { CharacterSkillsSection } from '@/components/characters/skills/Character
 import { SystemFormFields } from '@/components/characters/stats/SystemFormFields';
 import { HudPage } from '@/components/hud/page';
 import { HeroPreviewCard } from '@/components/quiz/HeroPreviewCard';
-import { NameQuestion } from '@/components/quiz/NameQuestion';
 import { SelectQuestion } from '@/components/quiz/SelectQuestion';
 import { systemUiOf } from '@/components/systems';
 import { SelectField } from '@/components/ui/select-field';
@@ -269,11 +269,10 @@ export function CharacterQuizForm({
             />
         );
 
-    const renderers: Record<string, () => ReactNode> = {
-        name: () => (
-            <NameQuestion
+    const renderers: QuizRenderers = {
+        name: ({ invalid }) => (
+            <QuizNameField
                 value={basicInfo.data.name}
-                maxLength={100}
                 onChange={(v) => basicInfo.set('name', v)}
                 onGenerate={() =>
                     basicInfo.set(
@@ -285,14 +284,7 @@ export function CharacterQuizForm({
                         )
                     )
                 }
-                invalid={
-                    revealed &&
-                    quiz.missing.some((m) => m.questionId === 'name')
-                }
-                labels={{
-                    placeholder: t('q.name.title'),
-                    generate: t('generateName'),
-                }}
+                invalid={invalid}
             />
         ),
         controller: () => (

@@ -11,15 +11,13 @@ type Draft = PlayerQuizView['draft'];
 export function DraftPortraitQuestion({
     draft,
 }: {
-    draft: Pick<Draft, 'form' | 'generate' | 'ai' | 'reveal'>;
+    draft: Pick<Draft, 'form' | 'generate' | 'ai'>;
 }) {
     const t = useTranslations('characters.draft');
 
-    const { form, generate, ai, reveal } = draft;
+    const { form, generate, ai } = draft;
 
     const { values, set } = form;
-
-    const busy = reveal.rolling;
 
     return (
         <div className="flex flex-col gap-2">
@@ -35,7 +33,7 @@ export function DraftPortraitQuestion({
                     type="button"
                     size="sm"
                     variant="outline"
-                    disabled={busy || !generate.canPortrait}
+                    disabled={!generate.canPortrait}
                     onClick={generate.portrait}
                 >
                     {t('otherPortrait')}
@@ -46,7 +44,6 @@ export function DraftPortraitQuestion({
                         size="sm"
                         variant="outline"
                         disabled={
-                            busy ||
                             ai.avatar.isPending ||
                             !values.name ||
                             !values.race

@@ -1,6 +1,5 @@
 'use client';
 
-import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { AbilityScoresPicker } from './AbilityScoresPicker';
@@ -14,16 +13,20 @@ import { AlignmentGrid } from '@/components/characters/basic/AlignmentGrid';
 import { CharacterQuizBody } from '@/components/characters/quiz/CharacterQuizBody';
 import { QuizFooter } from '@/components/characters/quiz/QuizFooter';
 import { QuizHeader } from '@/components/characters/quiz/QuizHeader';
+import {
+    QuizClassTiles,
+    QuizNameField,
+    QuizRaceTiles,
+} from '@/components/characters/quiz/QuizIdentityTiles';
+import type { QuizRenderers } from '@/components/characters/quiz/QuizQuestionList';
 import { SkillsLedger } from '@/components/characters/skills/SkillsLedger';
 import { ChoicesEditor } from '@/components/choices/editor/ChoicesEditor';
 import { HudPage } from '@/components/hud/page';
 import { OnboardingHint } from '@/components/onboarding/OnboardingHint';
 import { HeroPreviewCard } from '@/components/quiz/HeroPreviewCard';
-import { NameQuestion } from '@/components/quiz/NameQuestion';
 import { SelectQuestion } from '@/components/quiz/SelectQuestion';
-import { TileQuestion } from '@/components/quiz/TileQuestion';
 import { Input } from '@/components/ui/input';
-import { usePlayerQuiz } from '@/lib/hooks/characters';
+import { scoresOf, usePlayerQuiz } from '@/lib/hooks/characters';
 import type { DraftInput } from '@/types/characters';
 
 interface PlayerQuizFormProps {
@@ -60,54 +63,29 @@ export function PlayerQuizForm({
 
     const { values } = form;
 
-    const renderers: Record<string, () => ReactNode> = {
-        name: () => (
-            <NameQuestion
+    const renderers: QuizRenderers = {
+        name: ({ invalid }) => (
+            <QuizNameField
                 value={values.name}
                 onChange={(v) => form.set('name', v)}
                 onGenerate={generate.name}
-                maxLength={100}
-                invalid={
-                    revealed &&
-                    quiz.missing.some((m) => m.questionId === 'name')
-                }
-                labels={{
-                    placeholder: t('q.name.title'),
-                    generate: t('generateName'),
-                }}
+                invalid={invalid}
             />
         ),
         race: () => (
-            <TileQuestion
-                tiles={options.races.map((r) => ({
-                    id: r.name,
-                    label: r.name,
-                    image: r.icon ?? undefined,
-                }))}
-                value={values.race || null}
+            <QuizRaceTiles
+                races={options.races}
+                value={values.race}
                 onPick={(name) => form.set('race', name)}
-                labels={{
-                    group: t('q.race.title'),
-                    empty: tDraft('noRaces'),
-                    more: t('more'),
-                }}
+                empty={tDraft('noRaces')}
             />
         ),
         class: () =>
             form.classes ? (
-                <TileQuestion
-                    tiles={form.classes.list.map((c) => ({
-                        id: c.id,
-                        label: c.name,
-                        icon: c.icon ?? undefined,
-                    }))}
-                    value={values.classId ?? null}
+                <QuizClassTiles
+                    classes={form.classes.list}
+                    value={values.classId}
                     onPick={form.classes.set}
-                    labels={{
-                        group: t('q.class.title'),
-                        empty: t('missing.class'),
-                        more: t('more'),
-                    }}
                 />
             ) : (
                 <Input
@@ -158,14 +136,7 @@ export function PlayerQuizForm({
                     check={{ issues: submit.choiceIssues }}
                     hero={{
                         level: 1,
-                        scores: {
-                            strength: values.strength,
-                            dexterity: values.dexterity,
-                            constitution: values.constitution,
-                            intelligence: values.intelligence,
-                            wisdom: values.wisdom,
-                            charisma: values.charisma,
-                        },
+                        scores: scoresOf(values),
                         skills: {},
                         classMode: choices.enabled && !!values.classId,
                     }}

@@ -15,10 +15,9 @@ import { useSkillLedger } from './useSkillLedger';
 import { useEscape } from '@/lib/hooks/common';
 import { useRaces } from '@/lib/hooks/races';
 import { useRuleSystem } from '@/lib/hooks/systems';
-import { draftTabAvailability } from '@/lib/utils/characters/draft-tabs';
+import { draftSectionAvailability } from '@/lib/utils/characters/draft-availability';
 import {
     buildPlayerQuiz,
-    type PlayerQuizStatus,
     type PlayerQuizValues,
 } from '@/lib/utils/characters/quiz/player-quiz';
 import { buildDraftPreview } from '@/lib/utils/characters/quiz/preview';
@@ -50,7 +49,7 @@ export function usePlayerQuiz(o: PlayerDraftFormOptions) {
 
     const { data: races = [], isSuccess: racesLoaded } = useRaces(o.campaignId);
 
-    const { choices: showChoices, skills: showSkills } = draftTabAvailability({
+    const { choices: showChoices, skills: showSkills } = draftSectionAvailability({
         refsReady: refs.ready,
         raceChoices: refs.race?.choices?.length ?? 0,
         classMode: choices.enabled,
@@ -58,30 +57,38 @@ export function usePlayerQuiz(o: PlayerDraftFormOptions) {
         hasSkills: !!skillView,
     });
 
-    const status: PlayerQuizStatus = {
-        classBased: !!form.classes,
-        hasArchetype: !!system && statColumnsOf(system).has('archetype'),
-        scoresValid: scoreStatus.valid,
-        choiceIssues: submit.choiceIssues.length,
-        showChoices,
-        showSkills,
-    };
+    const classBased = !!form.classes;
+
+    const hasArchetype = !!system && statColumnsOf(system).has('archetype');
+
+    const scoresValid = scoreStatus.valid;
+
+    const choiceIssues = submit.choiceIssues.length;
 
     const quizValues = useMemo<PlayerQuizValues>(
-        () => ({ draft: values, status }),
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        () => ({
+            draft: values,
+            status: {
+                classBased,
+                hasArchetype,
+                scoresValid,
+                choiceIssues,
+                showChoices,
+                showSkills,
+            },
+        }),
         [
             values,
-            status.classBased,
-            status.hasArchetype,
-            status.scoresValid,
-            status.choiceIssues,
-            status.showChoices,
-            status.showSkills,
+            classBased,
+            hasArchetype,
+            scoresValid,
+            choiceIssues,
+            showChoices,
+            showSkills,
         ]
     );
 
-    const def = useMemo(buildPlayerQuiz, []);
+    const def = useMemo(() => buildPlayerQuiz(), []);
 
     const quiz = useCharacterQuiz({
         def,
@@ -120,7 +127,7 @@ export function usePlayerQuiz(o: PlayerDraftFormOptions) {
     const blockedReason = notice ?? blocker;
 
     const choicesListed =
-        submit.choiceIssues.length > 0 &&
+        choiceIssues > 0 &&
         quiz.missing.some((m) => m.questionId === 'choices');
 
     const onSubmit = (e: FormEvent<HTMLFormElement>) => {
@@ -141,7 +148,7 @@ export function usePlayerQuiz(o: PlayerDraftFormOptions) {
 
     const display = reveal.rolling ? reveal.display : undefined;
 
-    const card = buildDraftPreview(values, { display });
+    const card = buildDraftPreview(values, display);
 
     const avatar = display?.avatar;
 
@@ -151,7 +158,6 @@ export function usePlayerQuiz(o: PlayerDraftFormOptions) {
         refs,
         skillView,
         options: { races, archetypes },
-        status,
         revealed,
         blockedReason,
         footer: {

@@ -23,28 +23,26 @@ export function DraftRegenerateBar({
     const t = useTranslations('characters.draft');
 
     return (
-        <div className="flex flex-wrap gap-2">
-            <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                    <Button type="button" variant="outline" disabled={busy}>
-                        {t('regenerate')}
-                    </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="start">
-                    <DropdownMenuItem onSelect={generate.all}>
-                        {t('regenAll')}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={generate.name}>
-                        {t('regenName')}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={generate.scores}>
-                        {t('regenScores')}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={generate.backstory}>
-                        {t('regenBackstory')}
-                    </DropdownMenuItem>
-                </DropdownMenuContent>
-            </DropdownMenu>
-        </div>
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button type="button" variant="outline" disabled={busy}>
+                    {t('regenerate')}
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+                <DropdownMenuItem onSelect={generate.all}>
+                    {t('regenAll')}
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={generate.name}>
+                    {t('regenName')}
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={generate.scores}>
+                    {t('regenScores')}
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={generate.backstory}>
+                    {t('regenBackstory')}
+                </DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
     );
 }
