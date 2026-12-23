@@ -28,7 +28,10 @@ import {
     requestedTargetIds,
 } from '@/lib/utils/battle/attack-phase/request';
 import { runAttackPhase } from '@/lib/utils/battle/attack-phase/run-attack-phase';
-import { requireActor } from '@/lib/utils/battle/common/control';
+import {
+    type ActorGuardTexts,
+    requireActor,
+} from '@/lib/utils/battle/common/control';
 import { targetGate } from '@/lib/utils/battle/common/targetable';
 import { runWithCritChoice } from '@/lib/utils/battle/crit-choice/run-with-crit-choice';
 import type { CritResume } from '@/lib/utils/battle/crit-choice/types';
@@ -60,6 +63,12 @@ import { assertAttackRolls } from '@/lib/utils/battle/validation/dice-checks';
 import { rngOf } from '@/lib/utils/common/rng';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
+
+const ATTACKER_TEXTS: ActorGuardTexts = {
+    missing: REJECT.attackerMissing,
+    forbidden: REJECT.attackForbidden,
+    inactive: { code: 'action_rejected', message: REJECT.attackerInactive },
+};
 
 export type AttackBody = z.infer<typeof attackBodyInputSchema>;
 
@@ -179,14 +188,7 @@ function attackSegmentMutation(
     const attacker = requireActor(
         { ...ctx, scene: { turnIndex: ctx.scene.turnIndex } },
         data.attackerId,
-        {
-            missing: REJECT.attackerMissing,
-            forbidden: REJECT.attackForbidden,
-            inactive: {
-                code: 'action_rejected',
-                message: REJECT.attackerInactive,
-            },
-        }
+        ATTACKER_TEXTS
     );
 
     const attack = attackOf(attacker, data);
@@ -308,6 +310,7 @@ export function createAttackMutation(
 
         assertAttackInput(ctx, data);
         assertCanAct(ctx, data.attackerId);
+        requireActor(ctx, data.attackerId, ATTACKER_TEXTS);
 
         const blocked = resume
             ? undefined
