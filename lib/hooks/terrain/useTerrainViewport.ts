@@ -6,6 +6,7 @@ import type { TerrainPoint } from './editor-types';
 import { useCanvasView } from './useCanvasView';
 import { useSpaceHeld } from './useSpaceHeld';
 
+import { wheelDeltaPx } from '@/lib/utils/common/viewport-math';
 import type { Size, Viewport } from '@/lib/utils/terrain/viewport';
 
 const WHEEL_DIVISOR = 500;
@@ -22,6 +23,7 @@ interface WheelLike {
     clientX: number;
     clientY: number;
     deltaY: number;
+    deltaMode: number;
     preventDefault(): void;
 }
 
@@ -69,7 +71,7 @@ export function useTerrainViewport({
 
     const onWheel = (e: WheelLike) => {
         e.preventDefault();
-        zoomBy(2 ** (-e.deltaY / WHEEL_DIVISOR), e);
+        zoomBy(2 ** (-wheelDeltaPx(e) / WHEEL_DIVISOR), e);
     };
 
     const onWheelRef = useRef(onWheel);

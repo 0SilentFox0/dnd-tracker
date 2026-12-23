@@ -48,7 +48,7 @@ describe('useTerrainViewport', () => {
         expect(onChange).toHaveBeenCalled();
     });
 
-    it('doubles the zoom around the pointer on wheel -500', () => {
+    it('zooms around the pointer on a wheel notch', () => {
         const { hook } = setup();
 
         const before = hook.result.current.view;
@@ -57,14 +57,32 @@ describe('useTerrainViewport', () => {
 
         const sceneBefore = hook.result.current.toScenePoint(anchor);
 
-        act(() => hook.result.current.gestures.onWheel({ ...anchor, deltaY: -500, preventDefault: vi.fn() }));
+        act(() => hook.result.current.gestures.onWheel({ ...anchor, deltaY: -100, deltaMode: 0, preventDefault: vi.fn() }));
 
-        expect(hook.result.current.view.zoom).toBeCloseTo(before.zoom * 2);
+        expect(hook.result.current.view.zoom).toBeCloseTo(before.zoom * 2 ** 0.2);
 
         const sceneAfter = hook.result.current.toScenePoint(anchor);
 
         expect(sceneAfter.x).toBeCloseTo(sceneBefore.x);
         expect(sceneAfter.y).toBeCloseTo(sceneBefore.y);
+    });
+
+    it('takes lines for lines (Firefox) and caps one event at 120 px', () => {
+        const { hook } = setup();
+
+        const factorOf = (deltaY: number, deltaMode: number) => {
+            const before = hook.result.current.view.zoom;
+
+            act(() =>
+                hook.result.current.gestures.onWheel({ clientX: 250, clientY: 125, deltaY, deltaMode, preventDefault: vi.fn() })
+            );
+
+            return hook.result.current.view.zoom / before;
+        };
+
+        expect(factorOf(-3, 1)).toBeCloseTo(2 ** (48 / 500));
+        expect(factorOf(-900, 0)).toBeCloseTo(2 ** (120 / 500));
+        expect(factorOf(60, 0)).toBeCloseTo(2 ** (-60 / 500));
     });
 
     it('pans with the middle button', () => {
