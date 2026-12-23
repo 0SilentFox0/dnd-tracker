@@ -11,6 +11,7 @@ import {
     deleteAllBattles,
     deleteBattle,
     getBattle,
+    getBattleVersion,
     updateBattle,
 } from '@/lib/api/battles';
 import { clientCapacity } from '@/lib/config/capacity';
@@ -28,15 +29,34 @@ export function useBattle(
 ) {
     const queryClient = useQueryClient();
 
+    const queryKey = battleQueryKey(campaignId, battleId);
+
     return useQuery<BattleScene>({
-        queryKey: battleQueryKey(campaignId, battleId),
-        queryFn: async () =>
-            acceptFullBattle(
-                queryClient.getQueryData<BattleScene>(
-                    battleQueryKey(campaignId, battleId)
-                ),
-                await getBattle(campaignId, battleId)
-            ),
+        queryKey,
+        queryFn: async () => {
+            const state = queryClient.getQueryState<BattleScene>(queryKey);
+
+            // an invalidated scene is known to be old, a poll only suspects it
+            if (state?.data?.version !== undefined && !state.isInvalidated) {
+                const { version } = await getBattleVersion(
+                    campaignId,
+                    battleId
+                );
+
+                const cached = queryClient.getQueryData<BattleScene>(queryKey);
+
+                if (cached?.version !== undefined && version <= cached.version)
+                    return cached;
+            }
+
+            const incoming = await getBattle(campaignId, battleId);
+
+            // read after the answer: deltas may have landed meanwhile
+            return acceptFullBattle(
+                queryClient.getQueryData<BattleScene>(queryKey),
+                incoming
+            );
+        },
         staleTime: 15_000,
         structuralSharing: false,
         refetchInterval: (query) => {
