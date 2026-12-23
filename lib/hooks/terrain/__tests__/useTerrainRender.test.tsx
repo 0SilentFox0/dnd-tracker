@@ -15,6 +15,7 @@ const stub = vi.hoisted(() => ({
     setStamps: vi.fn(),
     draw: vi.fn(),
     settle: vi.fn(),
+    settleAsync: vi.fn((onReady: () => void) => onReady()),
     animated: false,
     dispose: vi.fn(),
 }));
@@ -57,7 +58,7 @@ describe('useTerrainRender redraw', () => {
         });
 
         expect(stub.uploadMasks).toHaveBeenCalledTimes(1);
-        expect(stub.settle).toHaveBeenCalledTimes(2);
+        expect(stub.settleAsync).toHaveBeenCalledTimes(2);
     });
 
     it('redraw always uploads (mask edits, undo)', () => {

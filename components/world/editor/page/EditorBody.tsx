@@ -1,12 +1,14 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { X } from 'lucide-react';
 
 import { EditorTravelPanel } from './EditorTravelPanel';
 import { EditorViewport } from './EditorViewport';
 import type { EditorFlags, EditorPage, EditorParts } from './types';
 
 import { Button } from '@/components/ui/button';
+import { OrnatePanel } from '@/components/world/OrnatePanel';
 import type { PickedCard } from '@/lib/utils/world/pick-card';
 import type { WorldMapDetail } from '@/types/world';
 
@@ -54,18 +56,23 @@ export function EditorBody({
                 treeShown={treeShown}
             />
             {isDesktop && detailsOpen ? (
-                <aside className="world-glass world-game-side-panel world-game-details p-3">
-                    <div className="mb-2 flex justify-end">
-                        <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={editor.selected.close}
-                        >
-                            {t('editor.closePanel')}
-                        </Button>
+                <OrnatePanel
+                    as="aside"
+                    className="world-game-side-panel world-game-details"
+                >
+                    <Button
+                        size="sm"
+                        variant="ghost"
+                        className="world-ornate-close"
+                        onClick={editor.selected.close}
+                    >
+                        {t('editor.closePanel')}
+                        <X aria-hidden className="size-4" />
+                    </Button>
+                    <div className="world-ornate-scroll world-settings">
+                        {parts.panel}
                     </div>
-                    {parts.panel}
-                </aside>
+                </OrnatePanel>
             ) : null}
             {editor.tools.drawing.tool === 'move' &&
             !editor.tools.eyes.asHeroId ? (

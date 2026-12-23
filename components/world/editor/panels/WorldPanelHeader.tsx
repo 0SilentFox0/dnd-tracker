@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Trash2 } from 'lucide-react';
 
 import { HudButton } from '@/components/hud';
 
@@ -14,17 +15,19 @@ export function WorldPanelHeader({
     hideTitle?: boolean;
 }) {
     return (
-        <div className="mb-4 flex items-center gap-3 border-b border-hud-rule pb-3">
-            <span className="metal-gold metal-fill flex size-10 shrink-0 items-center justify-center rounded-full border border-hud-accent">
+        <div className="world-panel-header flex items-center gap-3 pe-24">
+            <span className="metal-gold metal-fill flex size-12 shrink-0 items-center justify-center rounded-full border border-hud-accent">
                 {badge}
             </span>
             <div className="min-w-0">
                 {hideTitle ? null : (
-                    <h2 className="hud-sc truncate text-base text-hud-ink">
+                    <h2 className="hud-sc truncate text-hud-ink">
                         {title}
                     </h2>
                 )}
-                <p className="truncate text-xs text-hud-muted">{subtitle}</p>
+                <p className="truncate text-sm italic text-hud-muted">
+                    {subtitle}
+                </p>
             </div>
         </div>
     );
@@ -41,8 +44,9 @@ export function QuietDeleteButton({
         <HudButton
             type="button"
             onClick={onClick}
-            className="mt-6 flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-hud-danger/60 bg-hud-danger/20 px-3 text-sm font-medium text-hud-danger transition-colors hover:bg-hud-danger/30 hover:text-hud-bad"
+            className="mt-2 flex min-h-8 w-full items-center justify-center gap-2 rounded-lg border border-hud-crimson-fg bg-[linear-gradient(180deg,var(--color-hud-crimson),var(--color-hud-crimson-2))] px-3 text-sm font-medium text-hud-crimson-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] transition-colors hover:brightness-110"
         >
+            <Trash2 aria-hidden className="size-4" />
             {label}
         </HudButton>
     );

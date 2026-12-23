@@ -42,6 +42,17 @@ describe('uploadMaskTextures', () => {
         expect(gl.texSubImage2D).toHaveBeenCalledTimes(3);
     });
 
+    it('sub-uploads only the listed masks, but still fills a missing texture in full', () => {
+        const gl = fakeGl();
+
+        const textures: WebGLTexture[] = [{}, {}];
+
+        uploadMaskTextures(gl, textures, { w: 8, h: 8 }, set, { x0: 1, y0: 1, x1: 4, y1: 3 }, [1]);
+
+        expect(gl.texSubImage2D).toHaveBeenCalledTimes(1);
+        expect(gl.texImage2D).toHaveBeenCalledTimes(1);
+    });
+
     it('re-uploads in full on resize', () => {
         const gl = fakeGl();
 
