@@ -3,13 +3,13 @@ import { describe, expect, it } from 'vitest';
 import {
     editAction,
     eraseAlong,
-    type Gesture,
     inkCommit,
+    type InkGesture,
     inkShape,
-    selectionFrame,
     startEdit,
     toolBlocked,
 } from '../layer-gestures';
+import { selectionFrame } from '../selection-frame';
 
 import { layerBudget } from '@/lib/utils/show/layers/budget';
 import type { Slide } from '@/types/show';
@@ -21,13 +21,11 @@ const ink = (
     tool: 'pen' | 'line' | 'arrow' | 'rect' | 'ellipse',
     pts: number[],
     square = false
-): Extract<Gesture, { kind: 'ink' }> => ({
-    kind: 'ink',
+): InkGesture => ({
     tool,
     id: 's1',
     pts,
     square,
-    chained: false,
 });
 
 const rect = (id: string, x: number): DrawShape => ({
@@ -220,7 +218,7 @@ describe('edit gestures', () => {
             aspect: 2,
         });
 
-        if (g?.kind !== 'edit') throw new Error('no gesture');
+        if (!g) throw new Error('no gesture');
 
         g.to = [0.25, 0.45];
 
@@ -248,7 +246,7 @@ describe('edit gestures', () => {
             aspect: 2,
         });
 
-        if (g?.kind !== 'edit') throw new Error('no gesture');
+        if (!g) throw new Error('no gesture');
 
         g.to = [0.3, 0.2];
 

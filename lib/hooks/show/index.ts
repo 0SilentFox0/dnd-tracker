@@ -1,4 +1,4 @@
-export type { SelectionFrame } from './canvas/layer-gestures';
+export type { SelectionFrame } from './canvas/selection-frame';
 export type { CanvasTools } from './canvas/useCanvasTools';
 export {
     type LayerEditing,

@@ -1,10 +1,10 @@
-import type { Gesture, Point } from './layer-gestures';
+import type { Point } from './layer-gestures';
 
 import { POLY_POINTS_MAX } from '@/lib/constants/show';
 import { zoneFromDrag } from '@/lib/utils/show/layers/geometry';
 import { newLayerId } from '@/lib/utils/show/layers/ids';
 import { zoneBounds } from '@/lib/utils/show/layers/zones';
-import type { EffectKind, SlideLayer, Zone } from '@/types/show-layers';
+import type { EffectKind, SlideLayer, Zone, ZoneShape } from '@/types/show-layers';
 
 export const POLY_CLOSE_PX = 10;
 
@@ -74,7 +74,15 @@ export const revealLayer = (zone: Zone): SlideLayer => ({
     cover: 'dark',
 });
 
-export type ZoneGesture = Extract<Gesture, { kind: 'zone' }>;
+export type ZoneTool = 'zoneEffect' | 'zoneReveal';
+
+export interface ZoneGesture {
+    tool: ZoneTool;
+    shape: ZoneShape;
+    from: Point;
+    to: Point;
+    square: boolean;
+}
 
 export type ZoneOutcome =
     | { draft: ZoneDraftState }
@@ -83,7 +91,7 @@ export type ZoneOutcome =
     | null;
 
 function zoneFinish(
-    tool: ZoneGesture['tool'],
+    tool: ZoneTool,
     zone: Zone | null,
     at: Point
 ): ZoneOutcome {
@@ -131,7 +139,7 @@ export function zoneRelease(
 }
 
 export function polyClose(
-    tool: ZoneGesture['tool'],
+    tool: ZoneTool,
     draft: ZoneDraftState | null
 ): ZoneOutcome {
     const zone = draft?.kind === 'poly' ? polyZone(draft.pts) : null;

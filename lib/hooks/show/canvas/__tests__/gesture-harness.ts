@@ -2,7 +2,8 @@ import { type MouseEvent, type PointerEvent, useReducer, useRef, useState } from
 import { act, renderHook } from '@testing-library/react';
 import { vi } from 'vitest';
 
-import { type FrameInfo, type TextDraft, useCanvasGestures } from '../useCanvasGestures';
+import type { FrameInfo, TextDraft } from '../gestures/context';
+import { useCanvasGestures } from '../useCanvasGestures';
 import { useCanvasTools } from '../useCanvasTools';
 import { useSlideUndo } from '../useSlideUndo';
 import { useZoneTools } from '../useZoneTools';

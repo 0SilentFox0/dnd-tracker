@@ -102,7 +102,6 @@ describe('zones', () => {
 
 describe('zoneRelease', () => {
     const g: ZoneGesture = {
-        kind: 'zone',
         tool: 'zoneEffect',
         shape: 'rect',
         from: [0.1, 0.1],
