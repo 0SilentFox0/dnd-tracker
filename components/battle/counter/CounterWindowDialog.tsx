@@ -7,11 +7,7 @@ import { OfferCard, WindowDialog } from './WindowDialog';
 
 import { Button } from '@/components/ui/button';
 import { SelectField } from '@/components/ui/select-field';
-import {
-    type CounterOfferView,
-    useCounterNudge,
-    useCounterWindow,
-} from '@/lib/hooks/battle';
+import { type CounterOfferView, useCounterWindow } from '@/lib/hooks/battle';
 import { textRef } from '@/lib/i18n/text-ref';
 import { useText } from '@/lib/i18n/use-text';
 
@@ -19,8 +15,6 @@ type View = ReturnType<typeof useCounterWindow>;
 
 export function CounterWindowDialog() {
     const view = useCounterWindow();
-
-    useCounterNudge();
 
     return view.offers.length > 0 ? <CounterForm view={view} /> : null;
 }

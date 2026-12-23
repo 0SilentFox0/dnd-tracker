@@ -15,7 +15,7 @@ import { BattleToast } from './banners/BattleToast';
 import { BattleStartIntro } from './intro/BattleStartIntro';
 import { NoticeStackContext } from './layout/MapStrip';
 import { MobileBattleLayout } from './layout/MobileBattleLayout';
-import { DialogBoundary, FxBoundary } from './BattleBoundaries';
+import { DialogBoundary, FxBoundary, PromptBoundary } from './BattleBoundaries';
 import { BattlePlayerViewToggle } from './BattlePlayerViewToggle';
 
 import { BattleAudioProvider } from '@/components/battle/audio/BattleAudioProvider';
@@ -36,6 +36,7 @@ import {
     useBattleSceneData,
     useBattleSceneStatus,
     useBattleStartIntro,
+    useCounterNudge,
     useFxEnabled,
     useModeAutoSkip,
     usePrepRoster,
@@ -137,6 +138,29 @@ function ModeAutoSkip() {
     return null;
 }
 
+/** Apart from the dialogs: a crash of one must not stop the timer that ends the wait. */
+function CounterNudge() {
+    useCounterNudge();
+
+    return null;
+}
+
+/** Dialogs the battle opens by itself. */
+function BattlePrompts({ system = [] }: { system?: readonly ComponentType[] }) {
+    return (
+        <>
+            <CounterNudge />
+            {[CounterWindowDialog, ReactionWindowDialog, ...system].map(
+                (Dialog, i) => (
+                    <PromptBoundary key={i}>
+                        <Dialog />
+                    </PromptBoundary>
+                )
+            )}
+        </>
+    );
+}
+
 function BattlePrepScreen() {
     const tTop = useTranslations('battle.topBar');
 
@@ -219,8 +243,6 @@ export const BattleScreen = memo(function BattleScreen() {
 
     const [completeOpen, setCompleteOpen] = useState(false);
 
-    const choicePending = !!battle.pendingChoice;
-
     const onComplete = useCallback(() => setCompleteOpen(true), []);
 
     useEffect(() => {
@@ -285,15 +307,9 @@ export const BattleScreen = memo(function BattleScreen() {
                             battleId={battle.id}
                         />
                     )}
-                    <DialogBoundary open={choicePending}>
-                        <CounterWindowDialog />
-                        <ReactionWindowDialog />
-                    </DialogBoundary>
-                    {systemDialogs?.map((Dialog, i) => (
-                        <DialogBoundary key={i} open={choicePending}>
-                            <Dialog />
-                        </DialogBoundary>
-                    ))}
+                    <NoticeStackContext value={notices}>
+                        <BattlePrompts system={systemDialogs} />
+                    </NoticeStackContext>
                     {isDM && (
                         <DialogBoundary
                             open={completeOpen}

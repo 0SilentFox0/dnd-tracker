@@ -7,7 +7,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '@/lib/test/install-systems';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
-const broken = vi.hoisted(() => ({ map: false, fx: false, dialog: false }));
+const broken = vi.hoisted(() => ({
+    map: false,
+    fx: false,
+    dialog: false,
+    counter: false,
+    crit: false,
+}));
+
+const expire = vi.hoisted(() => vi.fn());
 
 vi.mock('@/lib/hooks/common/useMediaQuery', () => ({
     useMediaQuery: () => true,
@@ -25,6 +33,27 @@ vi.mock('@/components/fx/BattleFxLayer', () => ({
 
         return <p>effects</p>;
     },
+}));
+vi.mock('@/components/battle/counter/CounterWindowDialog', () => ({
+    CounterWindowDialog: () => {
+        if (broken.counter) throw new Error('counter');
+
+        return <p>counter window</p>;
+    },
+}));
+vi.mock('@/components/battle/counter/ReactionWindowDialog', () => ({
+    ReactionWindowDialog: () => <p>reaction window</p>,
+}));
+vi.mock('@/systems/d20/ui/battle/crit-choice/CritChoiceDialog', () => ({
+    CritChoiceDialog: () => {
+        if (broken.crit) throw new Error('crit');
+
+        return <p>crit choice</p>;
+    },
+}));
+vi.mock('@/lib/hooks/battles', async (original) => ({
+    ...(await original<typeof import('@/lib/hooks/battles')>()),
+    useCounterWindowOp: () => ({ mutate: expire }),
 }));
 
 import '@/components/systems/registry';
@@ -78,11 +107,17 @@ function Versioned({
     );
 }
 
+type MountOptions = Parameters<typeof fakeScene>[0] & {
+    pendingChoice?: BattleSceneValue['battle']['pendingChoice'];
+};
+
 const mount = (
     children: React.ReactNode,
-    opts: Parameters<typeof fakeScene>[0] = {}
+    { pendingChoice, ...opts }: MountOptions = {}
 ) => {
     const scene = fakeScene({ isMyTurn: false, map: MAP, ...opts });
+
+    if (pendingChoice) scene.value.battle.pendingChoice = pendingChoice;
 
     render(<Versioned scene={scene.value}>{children}</Versioned>, {
         wrapper: scene.wrapper,
@@ -93,7 +128,9 @@ const mount = (
 
 beforeEach(() => {
     window.localStorage.clear();
-    Object.assign(broken, { map: false, fx: false, dialog: false });
+    for (const part of Object.keys(broken))
+        broken[part as keyof typeof broken] = false;
+    expire.mockReset();
     error.mockReset();
     error.mockImplementation(() => undefined);
 });
@@ -159,6 +196,61 @@ describe('effects boundary', () => {
 
         expect(await screen.findByText('effects')).toBeTruthy();
         expect(crashes()).toBe(1);
+    });
+});
+
+describe('dialogs the battle opens by itself', () => {
+    const FAILED = 'У вікні сталася помилка, тому його закрито';
+
+    const retry = () =>
+        fireEvent.click(
+            screen.getByRole('button', { name: 'Спробувати ще раз' })
+        );
+
+    it('a crashed counter window keeps the timer, the other window and a way back', async () => {
+        broken.counter = true;
+
+        mount(<BattleScreen />, {
+            pendingChoice: {
+                kind: 'counter',
+                windowId: 'w1',
+                actorId: 'me',
+                deadline: new Date(Date.now() + 50).toISOString(),
+                offers: [],
+            },
+        });
+
+        expect(screen.getByRole('alert').textContent).toContain(FAILED);
+        expect(screen.getByText('reaction window')).toBeTruthy();
+        expect(screen.getByText('crit choice')).toBeTruthy();
+
+        await waitFor(() =>
+            expect(expire).toHaveBeenCalledWith(
+                { action: 'expire', windowId: 'w1' },
+                expect.anything()
+            )
+        );
+
+        retry();
+        expect(screen.getByRole('alert')).toBeTruthy();
+
+        broken.counter = false;
+        retry();
+        expect(screen.getByText('counter window')).toBeTruthy();
+        expect(screen.queryByRole('alert')).toBeNull();
+        expect(expire).toHaveBeenCalledTimes(1);
+    });
+
+    it('a crashed system dialog can be opened again', () => {
+        broken.crit = true;
+        mount(<BattleScreen />, { critPending: true });
+
+        expect(screen.getByRole('alert').textContent).toContain(FAILED);
+        expect(screen.getByText('counter window')).toBeTruthy();
+
+        broken.crit = false;
+        retry();
+        expect(screen.getByText('crit choice')).toBeTruthy();
     });
 });
 

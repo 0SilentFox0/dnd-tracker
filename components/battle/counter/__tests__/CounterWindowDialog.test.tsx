@@ -15,7 +15,6 @@ vi.mock('@/components/ui/responsive-dialog', () => ({
 }));
 vi.mock('@/lib/hooks/battle', () => ({
     useCounterWindow: () => view.value,
-    useCounterNudge: () => undefined,
 }));
 vi.mock('@/lib/i18n/use-text', () => ({
     useText: () => (line: { message: string }) => `text:${line.message}`,

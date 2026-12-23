@@ -3,6 +3,8 @@
 import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { InNoticeStack } from './layout/MapStrip';
+
 import { ErrorBoundary } from '@/components/common/ErrorBoundary';
 import { Button } from '@/components/ui/button';
 import {
@@ -105,6 +107,40 @@ export function DialogBoundary({
         <ErrorBoundary
             resetKey={`${battle.version}:${open || ''}`}
             onError={onError}
+        >
+            {children}
+        </ErrorBoundary>
+    );
+}
+
+function PromptFailed({ onRetry }: { onRetry: () => void }) {
+    const t = useTranslations('battle.scene');
+
+    const tc = useTranslations('common.states');
+
+    return (
+        <InNoticeStack>
+            <div
+                role="alert"
+                className="flex min-h-12 items-center justify-between gap-2.5 border border-hud-danger/50 bg-hud-surface px-3 py-1.5 text-sm text-hud-text"
+            >
+                <span>{t('dialogFailed')}</span>
+                <Button size="sm" onClick={onRetry}>
+                    {tc('retry')}
+                </Button>
+            </div>
+        </InNoticeStack>
+    );
+}
+
+/** For a dialog the battle opens by itself: the user has no button to open it again, so a crash leaves one. */
+export function PromptBoundary({ children }: { children: ReactNode }) {
+    const { battle } = useBattleSceneData();
+
+    return (
+        <ErrorBoundary
+            resetKey={`${battle.version}`}
+            fallback={(retry) => <PromptFailed onRetry={retry} />}
         >
             {children}
         </ErrorBoundary>
