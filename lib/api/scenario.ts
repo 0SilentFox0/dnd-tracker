@@ -34,6 +34,12 @@ export const createScenarioPage = pagesApi.create;
 export const updateScenarioMeta = pagesApi.update;
 export const deleteScenarioPage = pagesApi.remove;
 
+/** Returns the pages whose place changed. */
+export const reorderScenarioPages = (campaignId: string, ids: string[]) =>
+    campaignPut<ScenarioPageSummary[]>(campaignId, '/scenario/reorder', {
+        ids,
+    });
+
 export const getScenarioPage = (campaignId: string, pageId: string) =>
     campaignGet<ScenarioPage>(campaignId, `/scenario/${pageId}`, {
         cache: 'no-store',

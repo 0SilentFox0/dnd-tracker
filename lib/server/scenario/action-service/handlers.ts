@@ -105,7 +105,7 @@ async function deletePage({
 }: ScenarioRun): Promise<ActionResult> {
     const orphanUrls = await pendingSlideUrls(actor.campaignId, page.id);
 
-    await markIfCompendiumBound(actor.campaignId, page.id);
+    await markIfCompendiumBound(actor.campaignId, [page.id]);
 
     afterContentCommit(() => discardSlideFiles(actor.campaignId, orphanUrls));
     await prisma.scenarioPage.delete({ where: { id: page.id } });
@@ -176,7 +176,7 @@ export const PAGE_HANDLERS: Record<string, PageHandler> = {
         const body = parseInput(updateScenarioMetaSchema, input.patch);
 
         await characterOk(actor, body.characterId);
-        await markIfCompendiumBound(actor.campaignId, page.id);
+        await markIfCompendiumBound(actor.campaignId, [page.id]);
 
         const completesScene =
             page.kind === 'scene' &&

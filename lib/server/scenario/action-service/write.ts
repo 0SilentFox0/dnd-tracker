@@ -126,7 +126,7 @@ async function writeScenarioContent(
     if (!changed.count)
         throw new ContentError(API_ERRORS.SCENARIO_CONFLICT, 409);
 
-    await markIfCompendiumBound(actor.campaignId, id);
+    await markIfCompendiumBound(actor.campaignId, [id]);
     await notifyRevealForContentChange(
         actor.campaignId,
         id,
@@ -151,11 +151,15 @@ async function writeScenarioContent(
 
 export async function markIfCompendiumBound(
     campaignId: string,
-    pageId: string
+    pageIds: string[]
 ) {
     if (
         await prisma.compendiumEntry.count({
-            where: { campaignId, kind: 'scenarioPages', localId: pageId },
+            where: {
+                campaignId,
+                kind: 'scenarioPages',
+                localId: { in: pageIds },
+            },
         })
     )
         markContentDirty();

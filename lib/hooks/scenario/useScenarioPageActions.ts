@@ -9,6 +9,7 @@ import { scenarioKeys } from './keys';
 import {
     createScenarioPage,
     deleteScenarioPage,
+    reorderScenarioPages,
     updateScenarioMeta,
 } from '@/lib/api/scenario';
 import { useCrudMutation, useNotify } from '@/lib/hooks/common';
@@ -20,6 +21,20 @@ import type {
     UpdateScenarioMetaData,
 } from '@/types/scenario';
 
+// the server also pulls equal places apart; its answer replaces this
+function withOrder(pages: ScenarioPageSummary[], ids: string[]) {
+    const places = pages
+        .filter((p) => ids.includes(p.id))
+        .map((p) => p.sortOrder)
+        .sort((a, b) => a - b);
+
+    return pages.map((p) =>
+        ids.includes(p.id)
+            ? { ...p, sortOrder: places[ids.indexOf(p.id)] }
+            : p
+    );
+}
+
 export function useScenarioPageActions(campaignId: string) {
     const queryClient = useQueryClient();
 
@@ -30,7 +45,9 @@ export function useScenarioPageActions(campaignId: string) {
     const onError = (fallback: string) => (error: unknown) =>
         void notify(errorMessage(error, fallback));
 
-    const invalidateKeys = [scenarioKeys.list(campaignId)];
+    const listKey = scenarioKeys.list(campaignId);
+
+    const invalidateKeys = [listKey];
 
     const mergeIntoPageCache = (summary: ScenarioPageSummary) =>
         queryClient.setQueryData<ScenarioPage>(
@@ -82,15 +99,27 @@ export function useScenarioPageActions(campaignId: string) {
     });
 
     const reorder = useCrudMutation({
-        mutationFn: (patches: { id: string; sortOrder: number }[]) =>
-            Promise.all(
-                patches.map(({ id, sortOrder }) =>
-                    updateScenarioMeta(campaignId, id, { sortOrder })
-                )
-            ),
+        mutationFn: (ids: string[]) => reorderScenarioPages(campaignId, ids),
         invalidateKeys,
-        onSuccess: (summaries) => summaries.forEach(mergeIntoPageCache),
-        onError: onError(t('saveFailed')),
+        onMutate: async (ids) => {
+            await queryClient.cancelQueries({ queryKey: listKey });
+
+            const before =
+                queryClient.getQueryData<ScenarioPageSummary[]>(listKey);
+
+            queryClient.setQueryData<ScenarioPageSummary[]>(
+                listKey,
+                (old) => old && withOrder(old, ids)
+            );
+
+            return { before };
+        },
+        onSuccess: (moved) => moved.forEach(mergeIntoPageCache),
+        onError: (error, _ids, context) => {
+            queryClient.setQueryData(listKey, context?.before);
+            void queryClient.invalidateQueries({ queryKey: listKey });
+            onError(t('saveFailed'))(error);
+        },
     });
 
     const remove = useCrudMutation({
@@ -103,22 +132,15 @@ export function useScenarioPageActions(campaignId: string) {
         async (id: string, dir: -1 | 1, siblings: ScenarioPageSummary[]) => {
             const at = siblings.findIndex((p) => p.id === id);
 
-            const other = siblings[at + dir];
+            const to = at + dir;
 
-            if (at < 0 || !other) return;
+            if (at < 0 || !siblings[to]) return;
 
-            const current = siblings[at];
+            const ids = siblings.map((p) => p.id);
 
-            await reorder.mutateAsync([
-                { id: current.id, sortOrder: other.sortOrder },
-                {
-                    id: other.id,
-                    sortOrder:
-                        current.sortOrder === other.sortOrder
-                            ? current.sortOrder + dir * -1
-                            : current.sortOrder,
-                },
-            ]);
+            [ids[at], ids[to]] = [ids[to], ids[at]];
+
+            await reorder.mutateAsync(ids);
         },
         [reorder]
     );

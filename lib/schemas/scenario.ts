@@ -165,6 +165,14 @@ export const updateScenarioMetaSchema = createScenarioPageSchema
         sortOrder: z.number().int().min(0).max(10_000).optional(),
     });
 
+export const reorderScenarioPagesSchema = z.object({
+    ids: z
+        .array(idSchema)
+        .min(2)
+        .max(1000)
+        .refine(unique, 'scenario.validation.duplicateIds'),
+});
+
 export const saveScenarioContentSchema = z.object({
     expectedVersion: z.number().int().min(0),
     content: scenarioContentSchema,
