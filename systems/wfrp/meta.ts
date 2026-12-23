@@ -87,6 +87,11 @@ export const WFRP_META = {
     },
     whatsNew: [
         {
+            id: '2026-12-23-wfrp-character-quiz',
+            date: '2026-12-23',
+            audience: 'all',
+        },
+        {
             id: '2026-12-09-wfrp-spell-picks',
             date: '2026-12-09',
             audience: 'all',
