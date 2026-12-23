@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import stored from './fixtures/stored-systems.json';
 
 import { initialRules } from '@/lib/utils/rules/initial-rules';
-import { parseRules } from '@/lib/utils/rules/schema';
+import { parseRules, RulesetSchema } from '@/lib/utils/rules/schema';
 import {
     composition,
     moduleChange,
@@ -35,6 +35,15 @@ describe('every stored form of rules.system', () => {
             ),
         }).toEqual(pinned);
     });
+});
+
+it('an imported or published list with a retired id passes the strict schema', () => {
+    const issuesOf = (modules: string[]) =>
+        RulesetSchema.safeParse({ system: { key: 'homm', modules } }).error
+            ?.issues;
+
+    expect(issuesOf(['morale', 'unitstacks'])).toBeUndefined();
+    expect(issuesOf(['morale', 'nope'])).toHaveLength(1);
 });
 
 describe('stored forms once a module is cut out of the wfrp base', () => {
