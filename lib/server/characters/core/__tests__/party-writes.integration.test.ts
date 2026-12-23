@@ -180,6 +180,8 @@ describe.skipIf(!isLocalDevDatabaseEnv())('party writes', () => {
     it('a change that lands while the rest waits for the lock is kept', async () => {
         let rest: ReturnType<typeof restParty> | undefined;
 
+        let changedAt = 0;
+
         await prisma.$transaction(async (tx) => {
             await lockCharacters(tx, [TIRED]);
 
@@ -191,14 +193,23 @@ describe.skipIf(!isLocalDevDatabaseEnv())('party writes', () => {
                 where: { id: TIRED },
                 data: { resources: { hp: 9, slotsSpent: { '1': 3 } } },
             });
+
+            const [{ at }] = await tx.$queryRaw<
+                Array<{ at: Date }>
+            >`SELECT clock_timestamp() AS at`;
+
+            changedAt = at.getTime();
         });
         await rest;
 
-        expect((await heroes())[TIRED].resources).toEqual({
+        const after = (await heroes())[TIRED];
+
+        expect(after.resources).toEqual({
             hp: 9,
             slotsSpent: { '1': 3 },
             shortRestOpen: true,
         });
+        expect(after.updatedAt.getTime()).toBeGreaterThanOrEqual(changedAt);
     });
 
     it('a failure after the rest leaves the heroes and the clock alone, and announces nothing', async () => {

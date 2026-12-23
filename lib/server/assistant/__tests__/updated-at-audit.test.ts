@@ -63,6 +63,24 @@ function balanced(text: string, open: number): string {
     return text.slice(open);
 }
 
+const RAW_UPDATE = new RegExp(
+    `UPDATE\\s+(?:ONLY\\s+)?(?:"?public"?\\.)?"?(?:${tables.join('|')})"?\\s`,
+    'gi'
+);
+
+/** Raw UPDATEs of stamped tables whose own SET does not move `updatedAt` to the moment of the write, as `@updatedAt` does; `now()` is the transaction start, before any wait for a lock. */
+function unstampedRawUpdates(text: string): string[] {
+    return [...text.matchAll(RAW_UPDATE)]
+        .map((match) => text.slice(match.index).split(/[`;]/, 1)[0])
+        .filter((statement) => {
+            const set = /\bSET\b([\s\S]*?)(?:\b(?:FROM|WHERE|RETURNING|UPDATE)\b|$)/i.exec(
+                statement
+            )?.[1];
+
+            return !/"updatedAt"\s*=\s*clock_timestamp\(\)/.test(set ?? '');
+        });
+}
+
 describe('updatedAt audit behind precondition stamps', () => {
     it('keeps the table whitelist aligned with the Prisma schema', () => {
         const models = Prisma.dmmf.datamodel.models;
@@ -90,19 +108,44 @@ describe('updatedAt audit behind precondition stamps', () => {
         }
     });
 
-    it('has no raw SQL UPDATE of a stamped table outside migrations', () => {
-        const pattern = new RegExp(
-            `UPDATE\\s+(?:ONLY\\s+)?(?:"?public"?\\.)?"?(${tables.join('|')})"?\\s`,
-            'i'
-        );
-
+    it('has no raw SQL UPDATE of a stamped table that leaves updatedAt behind', () => {
         const offenders = sources
-            .filter(
-                ({ text }) => /\$executeRaw/.test(text) && pattern.test(text)
-            )
-            .map(({ file }) => file);
+            .filter(({ text }) => /\$executeRaw/.test(text))
+            .flatMap(({ file, text }) =>
+                unstampedRawUpdates(text).map(
+                    (statement) => `${file}: ${statement.slice(0, 60)}`
+                )
+            );
 
         expect(offenders).toEqual([]);
+    });
+
+    it.each([
+        ['no updatedAt', 'UPDATE characters SET a = 1 WHERE id = 1'],
+        [
+            'only read in WHERE',
+            'UPDATE characters SET a = 1 WHERE "updatedAt" = clock_timestamp()',
+        ],
+        ['kept', 'UPDATE characters AS c SET "updatedAt" = c."updatedAt"'],
+        ['transaction start', 'UPDATE "characters" SET "updatedAt" = now()'],
+        [
+            'set by the next statement',
+            'UPDATE races SET a = 1; UPDATE battles SET "updatedAt" = clock_timestamp()',
+        ],
+        [
+            'set by the outer statement',
+            'WITH x AS (UPDATE races SET a = 1 RETURNING id) UPDATE feats SET "updatedAt" = clock_timestamp()',
+        ],
+    ])('rejects a raw UPDATE: %s', (_, sql) => {
+        expect(unstampedRawUpdates(`\`${sql}\``)).toHaveLength(1);
+    });
+
+    it('accepts a raw UPDATE that stamps the moment of the write', () => {
+        expect(
+            unstampedRawUpdates(
+                `\`UPDATE characters AS c SET a = v.a, "updatedAt" = clock_timestamp() AT TIME ZONE 'utc' FROM v WHERE c.id = v.id\``
+            )
+        ).toEqual([]);
     });
 
     it('never writes updatedAt in data of stamped models except the deck bind', () => {

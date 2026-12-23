@@ -70,7 +70,7 @@ async function writeRested(
         UPDATE characters AS c
         SET resources = v.resources,
             "sheetEffects" = COALESCE(v."sheetEffects", c."sheetEffects"),
-            "updatedAt" = now() AT TIME ZONE 'utc'
+            "updatedAt" = clock_timestamp() AT TIME ZONE 'utc'
         FROM (VALUES ${Prisma.join(rows)}) AS v(id, resources, "sheetEffects")
         WHERE c.id = v.id AND c."campaignId" = ${campaignId}`;
 
