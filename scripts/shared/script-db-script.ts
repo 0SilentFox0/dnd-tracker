@@ -98,6 +98,8 @@ const isExported = (node: ts.Statement): boolean =>
 
 const DEFAULT = 'default';
 
+type Exported = [name: string, what: string | ts.Node | Binding];
+
 export class Script {
     readonly source: ts.SourceFile;
 
@@ -256,8 +258,8 @@ export class Script {
     }
 
     /** `[exported name, what it is]`: a local name, an expression or a name of another module */
-    exports(): [string, string | ts.Node | Binding][] {
-        return this.source.statements.flatMap((s) => {
+    exports(): Exported[] {
+        return this.source.statements.flatMap((s): Exported[] => {
             if (ts.isExportDeclaration(s)) return this.exportList(s);
 
             if (ts.isExportAssignment(s)) return [[DEFAULT, s.expression]];
@@ -286,7 +288,7 @@ export class Script {
         isTypeOnly,
         exportClause,
         moduleSpecifier: from,
-    }: ts.ExportDeclaration): [string, string | Binding][] {
+    }: ts.ExportDeclaration): Exported[] {
         if (isTypeOnly) return [];
 
         const target =

@@ -62,9 +62,11 @@ function newRow(name: string, data: Row, id: string): Row {
     );
 }
 
+type Change = [column: string, next: (row: Row) => unknown];
+
 /** The columns that a change writes, as functions of the old row */
-const changeOf = (name: string, data: Row) =>
-    Object.entries(data).flatMap(([key, value]) => {
+const changeOf = (name: string, data: Row): Change[] =>
+    Object.entries(data).flatMap(([key, value]): Change[] => {
         const field = columnOf(name, key);
 
         if (value === undefined) return [];
@@ -76,12 +78,12 @@ const changeOf = (name: string, data: Row) =>
         ) {
             const by = value.increment;
 
-            return [[key, (row: Row) => Number(row[key]) + by] as const];
+            return [[key, (row) => Number(row[key]) + by]];
         }
 
         const next = stored(name, field, value);
 
-        return [[key, () => next] as const];
+        return [[key, () => next]];
     });
 
 class Tables {
