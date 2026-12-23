@@ -4,6 +4,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { battleCalls } from './support/battle-calls';
 import { battleWorld, worldMap } from './support/battle-world';
 
+import { BATTLE_CHANGED_ONLY_PARAM } from '@/lib/constants/battle-record';
 import { prisma } from '@/lib/db';
 import { battleQueryKey } from '@/lib/hooks/battles/keys';
 import { writeBattlePatch } from '@/lib/hooks/battles/write-battle-delta';
@@ -38,7 +39,7 @@ const scene = async () => JSON.parse((await get(ids.dm)).text) as BattleScene;
 
 const patch = async (body: unknown) => {
     const res = await battleRecordHttp(
-        new Request('http://x/api', {
+        new Request(`http://x/api?${BATTLE_CHANGED_ONLY_PARAM}=1`, {
             method: 'PATCH',
             body: JSON.stringify(body),
         }),

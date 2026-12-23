@@ -42,6 +42,7 @@ vi.mock('@/lib/server/battles/read-battle', () => ({
     readBattleScene: mocks.readScene,
 }));
 
+import { BATTLE_CHANGED_ONLY_PARAM } from '@/lib/constants/battle-record';
 import { battleRecordHttp } from '@/lib/server/battles/http';
 
 const zones = {
@@ -75,11 +76,15 @@ const row = {
 
 const linked = { ...row, mapId: 'm1', mapVersion: 4 };
 
-async function patch(body: unknown, stored: unknown = row) {
+async function patch(
+    body: unknown,
+    stored: unknown = row,
+    query = `?${BATTLE_CHANGED_ONLY_PARAM}=1`
+) {
     mocks.row.mockResolvedValue(stored);
 
     const res = await battleRecordHttp(
-        new Request('http://x/api', {
+        new Request(`http://x/api${query}`, {
             method: 'PATCH',
             body: JSON.stringify(body),
         }),
@@ -167,6 +172,11 @@ describe('battle PATCH answers what it changed (S3-8)', () => {
         expect(await patch({ map: { ...map, startZones: next } })).toEqual(
             short({ startZones: next })
         );
+    });
+
+    it('a tab that does not ask for the short answer gets the scene', async () => {
+        expect(await patch({ name: 'Gate' }, row, '')).toEqual({ full: true });
+        expect(mocks.update).toHaveBeenCalled();
     });
 
     describe('another map is answered with the scene', () => {

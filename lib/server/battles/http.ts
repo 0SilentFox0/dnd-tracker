@@ -13,6 +13,7 @@ import {
 } from './record-service';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { BATTLE_CHANGED_ONLY_PARAM } from '@/lib/constants/battle-record';
 import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import { readBattleScene } from '@/lib/server/battles/read-battle';
 import { readContentBody } from '@/lib/server/content/read-content-body';
@@ -75,13 +76,17 @@ export async function battleRecordHttp(
 
         const { mapChanged, ...patch } = data;
 
+        const changedOnly = new URL(req.url).searchParams.has(
+            BATTLE_CHANGED_ONLY_PARAM
+        );
+
         // the server composes a new map with the edges and cells of its library version
-        return mapChanged
-            ? readBattleScene({
+        return changedOnly && !mapChanged
+            ? NextResponse.json(patch satisfies BattleRecordPatch)
+            : readBattleScene({
                   id: campaignId,
                   battleId: requireBattleId(battleId),
-              })
-            : NextResponse.json(patch satisfies BattleRecordPatch);
+              });
     } catch (error) {
         if (error instanceof BattleOperationError && error.rate)
             return rateLimitResponse(error.rate);
