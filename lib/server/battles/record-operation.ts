@@ -20,7 +20,7 @@ export const recordRateLimitScope = (
 export async function admitBattleScope(
     actor: Actor,
     battleId: string | undefined,
-    rateLimitScope: BattleRateLimitScope | undefined
+    rateLimitScope: BattleRateLimitScope | null | undefined
 ): Promise<void> {
     if (!battleId || !rateLimitScope) return;
 
