@@ -173,7 +173,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())('a journey is one transaction', () => 
 
         await flush();
 
-        expect(eventNames()).not.toContain('world-changed');
+        expect(eventNames()).toEqual([]);
     });
 
     it('a hero who left meanwhile cannot exit twice', async () => {

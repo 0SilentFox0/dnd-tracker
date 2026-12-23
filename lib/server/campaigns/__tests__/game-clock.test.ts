@@ -16,7 +16,11 @@ vi.mock('@/lib/db', () => ({
             findUniqueOrThrow: m.findUniqueOrThrow,
         },
         campaignMember: { findMany: m.findMembers },
+        $transaction: (run: (tx: unknown) => unknown) => run({}),
     },
+}));
+vi.mock('@/lib/server/campaigns/lock', () => ({
+    lockCampaignRow: async () => [{ id: 'c1' }],
 }));
 vi.mock('next/server', () => ({ after: (fn: () => unknown) => void fn() }));
 vi.mock('@/lib/pusher/server', () => ({ pusherServer: {} }));
@@ -32,6 +36,8 @@ import {
 } from '../game-clock';
 
 import { GAME_CLOCK_EVENT, notifyChannelName } from '@/lib/pusher/channels';
+import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
+import { afterContentCommit } from '@/lib/server/content/write-context';
 
 describe('game clock', () => {
     beforeEach(() => vi.clearAllMocks());
@@ -104,5 +110,44 @@ describe('game clock', () => {
         await expect(tickGameClock('c1', 60)).resolves.toBe(60);
         expect(m.update).toHaveBeenCalledTimes(1);
         expect(m.safePusherTrigger).toHaveBeenCalledTimes(1);
+    });
+
+    describe('inside a write of the campaign', () => {
+        beforeEach(() => {
+            m.update.mockResolvedValue({ gameMinutes: 60 });
+            m.findMembers.mockResolvedValue([{ userId: 'dm' }]);
+            m.safePusherTrigger.mockResolvedValue(undefined);
+        });
+
+        it('publishes once, after the commit', async () => {
+            await withCampaignRuntimeWrite('c1', async () => {
+                await tickGameClock('c1', 60);
+
+                expect(m.safePusherTrigger).not.toHaveBeenCalled();
+            });
+
+            expect(m.safePusherTrigger).toHaveBeenCalledTimes(1);
+        });
+
+        it('publishes nothing when the write rolls back', async () => {
+            await expect(
+                withCampaignRuntimeWrite('c1', async () => {
+                    await tickGameClock('c1', 60);
+
+                    throw new Error('rolled back');
+                })
+            ).rejects.toThrow('rolled back');
+
+            expect(m.update).toHaveBeenCalledTimes(1);
+            expect(m.safePusherTrigger).not.toHaveBeenCalled();
+        });
+
+        it('a caller that already waits for the commit publishes once too', async () => {
+            await withCampaignRuntimeWrite('c1', async () =>
+                afterContentCommit(() => publishGameClock('c1', 60))
+            );
+
+            expect(m.safePusherTrigger).toHaveBeenCalledTimes(1);
+        });
     });
 });

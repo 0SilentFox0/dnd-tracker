@@ -4,6 +4,7 @@ import 'server-only';
 import { REST_MINUTES } from '@/lib/constants/game-clock';
 import { prisma } from '@/lib/db';
 import { GAME_CLOCK_EVENT } from '@/lib/pusher/channels';
+import { afterContentCommit } from '@/lib/server/content/write-context';
 import { publishToUsers } from '@/lib/server/notifications/publish-to-users';
 import type { GameClockEvent } from '@/types/campaigns';
 
@@ -42,11 +43,13 @@ export async function publishGameClock(
 
     const event: GameClockEvent = { campaignId, gameMinutes };
 
-    publishToUsers(
-        members.map((m) => m.userId),
-        GAME_CLOCK_EVENT,
-        event,
-        { action: 'game clock' }
+    afterContentCommit(() =>
+        publishToUsers(
+            members.map((m) => m.userId),
+            GAME_CLOCK_EVENT,
+            event,
+            { action: 'game clock' }
+        )
     );
 }
 
