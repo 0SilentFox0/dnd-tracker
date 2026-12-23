@@ -19,6 +19,9 @@ vi.mock('@/lib/utils/api/api-auth', () => {
         requireDM: vi.fn((id: string) => requireDM(id)),
     };
 });
+vi.mock('@/lib/server/billing/entitlements', async () =>
+    (await import('@/lib/test/mock-entitlements')).entitlementsStub()
+);
 vi.mock('@/lib/ai/api-tokens', () => ({ verifyApiToken: vi.fn() }));
 vi.mock('@/lib/server/templates/sync/service', () => ({
     getSourceDiff: vi.fn(),

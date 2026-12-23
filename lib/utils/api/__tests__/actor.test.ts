@@ -1,6 +1,15 @@
 import { NextResponse } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+const checkRateLimit = vi.hoisted(() => vi.fn());
+
+vi.mock('@/lib/server/billing/entitlements', async () =>
+    (await import('@/lib/test/mock-entitlements')).entitlementsStub()
+);
+vi.mock('@/lib/utils/api/rate-limit', async (orig) => ({
+    ...(await orig<typeof import('@/lib/utils/api/rate-limit')>()),
+    checkRateLimit,
+}));
 vi.mock('@/lib/ai/api-tokens', async (orig) => ({
     ...(await orig<typeof import('@/lib/ai/api-tokens')>()),
     verifyApiToken: vi.fn(),
@@ -11,6 +20,9 @@ vi.mock('@/lib/utils/api/api-auth', () => ({
 }));
 
 import { verifyApiToken } from '@/lib/ai/api-tokens';
+import { AI_RATE_LIMITS } from '@/lib/constants/ai';
+import { API_ERRORS } from '@/lib/constants/api-errors';
+import { getCampaignPlan } from '@/lib/server/billing/entitlements';
 import { resolveActor } from '@/lib/utils/api/actor';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 
@@ -22,12 +34,25 @@ const withBearer = (value: string) =>
 const token = (scopes: string[], campaignId = 'c1') =>
     vi
         .mocked(verifyApiToken)
-        .mockResolvedValue({ campaignId, userId: 'dm', scopes } as never);
+        .mockResolvedValue({
+            id: 't1',
+            campaignId,
+            userId: 'dm',
+            scopes,
+        } as never);
 
 const status = (r: unknown) => (r instanceof NextResponse ? r.status : 200);
 
+const ALLOWED = { allowed: true, count: 1, limit: 1, retryAfterSeconds: 0 };
+
+const DENIED = { allowed: false, count: 2, limit: 1, retryAfterSeconds: 7 };
+
+beforeEach(() => {
+    vi.clearAllMocks();
+    checkRateLimit.mockReset().mockResolvedValue(ALLOWED);
+});
+
 describe('resolveActor', () => {
-    beforeEach(() => vi.clearAllMocks());
 
     it('без заголовка — сесія учасника', async () => {
         expect(
@@ -152,5 +177,69 @@ describe('resolveActor', () => {
                 })
             )
         ).toBe(403);
+    });
+});
+
+describe('resolveActor: plan and limits of an API token', () => {
+    const readContent = (req: Request) =>
+        resolveActor(req, 'c1', { access: 'member', scope: 'content:read' });
+
+    it('a DM plan without mcpTokens is refused before any limit is spent', async () => {
+        token(['content:read']);
+        vi.mocked(getCampaignPlan).mockResolvedValueOnce('hero');
+
+        const res = await readContent(withBearer('Bearer dndt_x'));
+
+        expect(status(res)).toBe(403);
+        expect(await (res as NextResponse).json()).toMatchObject({
+            errorKey: API_ERRORS.PLAN_FEATURE,
+        });
+        expect(getCampaignPlan).toHaveBeenCalledWith('c1');
+        expect(checkRateLimit).not.toHaveBeenCalled();
+    });
+
+    it('every request, reads included, spends the token and the campaign limits shared with MCP', async () => {
+        token(['content:read']);
+
+        expect(status(await readContent(withBearer('Bearer dndt_x')))).toBe(200);
+        expect(checkRateLimit.mock.calls.map(([input]) => input)).toEqual([
+            expect.objectContaining({
+                userId: 't1',
+                scope: 'mcp',
+                ...AI_RATE_LIMITS.mcp,
+            }),
+            expect.objectContaining({
+                userId: 'c1',
+                scope: 'mcp-campaign',
+                ...AI_RATE_LIMITS.mcpCampaign,
+            }),
+        ]);
+    });
+
+    it.each(['mcp', 'mcp-campaign'])('429 over the %s limit', async (scope) => {
+        token(['content:read']);
+        checkRateLimit.mockImplementation(async (input: { scope: string }) =>
+            input.scope === scope ? DENIED : ALLOWED
+        );
+
+        const res = await readContent(withBearer('Bearer dndt_x'));
+
+        expect(status(res)).toBe(429);
+        expect((res as NextResponse).headers.get('Retry-After')).toBe('7');
+    });
+
+    it('a cookie session is neither limited nor checked for the plan', async () => {
+        await readContent(new Request('http://x'));
+
+        expect(getCampaignPlan).not.toHaveBeenCalled();
+        expect(checkRateLimit).not.toHaveBeenCalled();
+    });
+
+    it('an invalid token stops before the plan and the limits', async () => {
+        vi.mocked(verifyApiToken).mockResolvedValue(null);
+
+        expect(status(await readContent(withBearer('Bearer dndt_x')))).toBe(401);
+        expect(getCampaignPlan).not.toHaveBeenCalled();
+        expect(checkRateLimit).not.toHaveBeenCalled();
     });
 });

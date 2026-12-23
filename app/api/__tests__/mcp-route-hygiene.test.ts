@@ -128,6 +128,15 @@ describe('MCP route hygiene', () => {
         expect(h.handler).not.toHaveBeenCalled();
     });
 
+    it('one POST spends each limit once; GET spends none', async () => {
+        await POST(request('POST', 'Bearer dndt_ok'));
+        expect(h.order).toEqual(['auth', 'mcp', 'mcp-campaign']);
+
+        h.order.length = 0;
+        await GET(request('GET', 'Bearer dndt_ok'));
+        expect(h.order).toEqual(['auth']);
+    });
+
     it('installs the audit logger bound to the token', async () => {
         await GET(request('GET', 'Bearer dndt_ok'));
 

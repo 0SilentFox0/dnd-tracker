@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { verifyApiToken } from '@/lib/ai/api-tokens';
+import { refuseToken } from '@/lib/ai/token-admission';
 import { type ActionScope, type ApiTokenScope } from '@/lib/constants/ai';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import type { Locale } from '@/lib/i18n/config';
@@ -85,6 +86,10 @@ export async function authenticateToken(
     const token = await verifyBearer(raw, campaignId);
 
     if (token instanceof NextResponse) return token;
+
+    const refusal = await refuseToken(token);
+
+    if (refusal) return refusal;
 
     const actor = tokenActorOf(token);
 

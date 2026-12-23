@@ -95,8 +95,10 @@
 | Рівень | Scope | Ліміт | Ключ |
 |---|---|---|---|
 | IP (middleware, до auth, усі методи) | `ip-mcp` | 300/60 с | IP (довірений проксі) |
-| Токен (POST) | `mcp` | 120/60 с | `tokenId` |
-| Агрегат кампанії (POST) | `mcp-campaign` | 600/60 с | `campaignId` |
+| Токен (`/api/mcp` POST і кожен REST-запит із токеном) | `mcp` | 120/60 с | `tokenId` |
+| Агрегат кампанії (ті самі запити) | `mcp-campaign` | 600/60 с | `campaignId` |
+
+Останні два рівні й перевірка плану (`mcpTokens`) — `refuseToken` (`lib/ai/token-admission.ts`), один виклик на запит.
 
 **Помилки тулів** (v2 envelope `error.{code,status}`): `INVALID_INPUT` 400 (Zod, `issues`), `FORBIDDEN`/`ASSISTANT_ACTION_FORBIDDEN`/`API_TOKEN_SCOPE_MISSING` 403, not-found коди (`WORLD_MAP_NOT_FOUND`, `SCENARIO_PAGE_NOT_IN_CAMPAIGN`, `CHARACTER_NOT_IN_CAMPAIGN`, `REFERENCE_ENTRY_MISSING`, …) 404, `ASSISTANT_PROPOSAL_STALE` 409 (інший payload під тим самим requestId), інші `AiToolError` 422 (за замовчуванням; `AiToolError(msg, params, status 403|404|422)`), невідоме 500 `ASSISTANT_FAILED` без тексту винятку; `isError: true` у MCP.
 - `rules.update` зі зміною модуля `toggle: 'setup'` (змінює розрахунок героїв) додає в прев'ю попередження `warnings.moduleSetup`; `confirm` відкидається прев'ю й діє лише у виконанні після схвалення пропозиції ДМ.

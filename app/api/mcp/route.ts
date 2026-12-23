@@ -5,15 +5,12 @@ import { mcpAuditLogger } from '@/lib/ai/mcp-audit';
 import { registerMcpCapabilities } from '@/lib/ai/mcp-capabilities';
 import { buildToolContext } from '@/lib/ai/mcp-context';
 import { boundMcpRequest } from '@/lib/ai/mcp-request';
+import { refuseToken } from '@/lib/ai/token-admission';
 import { registerMcpTools, toolsFor } from '@/lib/ai/tools';
-import { AI_RATE_LIMITS } from '@/lib/constants/ai';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { assertFeature, getCampaignPlan } from '@/lib/server/billing/entitlements';
 import { verifyBearer } from '@/lib/utils/api/actor';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { bearerToken } from '@/lib/utils/api/bearer';
-import { handleApiError } from '@/lib/utils/api/error-handler';
-import { checkRateLimit, rateLimitResponse } from '@/lib/utils/api/rate-limit';
 
 export const maxDuration = 300;
 
@@ -28,36 +25,16 @@ async function handler(req: Request): Promise<Response> {
         return auth;
     }
 
-    try {
-        assertFeature(await getCampaignPlan(auth.campaignId), 'mcpTokens');
-    } catch (error) {
-        return handleApiError(error, { action: 'mcp' });
-    }
+    const refusal = await refuseToken(auth, {
+        counted: req.method === 'POST',
+    });
+
+    if (refusal) return refusal;
 
     const tools = toolsFor(auth.scopes);
 
     if (tools.length === 0)
         return errorResponse(API_ERRORS.API_TOKEN_SCOPE_MISSING, 403);
-
-    if (req.method === 'POST') {
-        const rate = await checkRateLimit({
-            userId: auth.tokenId,
-            scope: 'mcp',
-            ...AI_RATE_LIMITS.mcp,
-            memoryFallback: true,
-        });
-
-        if (!rate.allowed) return rateLimitResponse(rate);
-
-        const campaignRate = await checkRateLimit({
-            userId: auth.campaignId,
-            scope: 'mcp-campaign',
-            ...AI_RATE_LIMITS.mcpCampaign,
-            memoryFallback: true,
-        });
-
-        if (!campaignRate.allowed) return rateLimitResponse(campaignRate);
-    }
 
     const bounded = await boundMcpRequest(req);
 
