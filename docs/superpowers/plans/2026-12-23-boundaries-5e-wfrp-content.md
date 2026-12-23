@@ -57,7 +57,7 @@ pnpm battle-sweep …                               # srd-5.2, heroes-homm, grim
 **1.3.** Спершу фікстури `participants-flat.json` і `characteristics.json` (С3.4), згенеровані сьогоднішнім кодом. `wfrpStateData` пише `{ ...невідомі ключі prev, ...свої }`. ESLint: `SYSTEM_SELF_PATTERNS` будує заборону для кожної бази з `requires`: `^@/systems/<base>(?!/(rules|server|ui|hooks)/public$)`; для d20 список лишається `rules/public`.
 Тести: стан із невідомим ключем `zzz` переживає `withWfrpState`; round-trip усіх полів фікстури; ESLint-тест на фіктивний аддон wfrp.
 
-**1.4.** Поведінка — таблиця С3.3. `withModule` пише заперечення лише для `builtin`; `moduleToggles` не показує `fixed`; PATCH приймає `/^-?[a-z0-9]+$/` і відхиляє `-` для не-`builtin` і `fixed` (`compositionApiIssues`). `RETIRED_MODULES` порожній до рішення про `unitstacks`.
+**1.4.** Поведінка — таблиця С3.3. `withModule` пише заперечення лише для `builtin`; `moduleToggles` не показує `fixed`; PATCH приймає `/^-?[a-z0-9]+$/` і відхиляє `-` для не-`builtin` і `fixed` (`compositionApiIssues`). `unitstacks` видаляється тут: тека, рядок у пресеті homm, тексти `gameTerms.module.unitstacks`; id іде в `RETIRED_MODULES`.
 Тести на `stored-systems.json`: кожна форма × `composition`, `parseRules`, `unknownIds`, `initialRules`, `moduleChange`, `systemSelectionOfCampaign`; поки `builtin` немає в жодному meta, результат збігається з сьогоднішнім; фіктивна meta з `builtin` перевіряє нову гілку.
 
 **Сценарії живого прогону, частина 1:** бій HOMM з мораллю, відсіччю, натхненням і відкотом ходу; сторінка правил: увімкнути й вимкнути модуль.
