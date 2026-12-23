@@ -57,6 +57,7 @@ pnpm dev                     # запускає Docker Postgres, застосо�
 | `AI_KEYS_SECRET` (`AI_KEYS_SECRET_PREV`) | Ключ шифрування провайдерних ключів AI (`openssl rand -base64 32`) |
 | `COMPENDIUM_PREVIEW_SECRET` | Підпис попереднього перегляду JSON-імпорту (≥ 32 символи) |
 | `CRON_SECRET` | Захист щоденного cron-роуту очищення даних асистента |
+| `UPLOAD_SWEEP_DELETE` | `true` вмикає видалення осиротілих завантажень у нічному cron; без нього лише список у логах |
 | `PLATFORM_ADMIN_USER_IDS` | Адміни платформи (керування офіційними шаблонами) |
 | `UPSTASH_REDIS_REST_*`, `REDIS_URL` | Опційно: rate limit і кеш |
 | `SITE_INDEXING=1` | Дозволити індексацію (лише після публічного запуску) |

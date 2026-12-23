@@ -1,4 +1,8 @@
 import { SOUND_INTAKE_RATE_LIMIT } from '@/lib/constants/soundboard';
+import { DAY_MS } from '@/lib/constants/time';
+
+/** Longer than any editor stays open with an upload that is not saved yet. */
+export const UPLOAD_ORPHAN_MIN_AGE_MS = 7 * DAY_MS;
 
 const HOUR = 3600;
 

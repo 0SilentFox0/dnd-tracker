@@ -7,6 +7,7 @@ import { WORLD_MAPS_BUCKET } from '@/lib/constants/world';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { AVATARS_BUCKET } from '@/lib/supabase/avatar-storage';
 import { BATTLE_MAPS_BUCKET } from '@/lib/supabase/battle-map-storage';
+import { listEntries, type StorageBucket } from '@/lib/supabase/list-entries';
 
 export type StoragePlan = { bucket: string; paths: string[] }[];
 
@@ -26,34 +27,20 @@ const CAMPAIGN_BUCKETS = [
     WORLD_MAPS_BUCKET,
 ];
 
-const PAGE = 1000;
-
-type Storage = ReturnType<
-    ReturnType<typeof createAdminClient>['storage']['from']
->;
-
-async function listFiles(storage: Storage, prefix: string): Promise<string[]> {
+async function listFiles(
+    storage: StorageBucket,
+    prefix: string
+): Promise<string[]> {
     const files: string[] = [];
 
-    for (let offset = 0; ; offset += PAGE) {
-        const { data, error } = await storage.list(prefix, {
-            limit: PAGE,
-            offset,
-        });
+    for (const entry of await listEntries(storage, prefix)) {
+        const path = `${prefix}/${entry.name}`;
 
-        if (error) throw error;
-
-        for (const entry of data ?? []) {
-            const path = `${prefix}/${entry.name}`;
-
-            // folders come back without an id
-            if (entry.id === null)
-                files.push(...(await listFiles(storage, path)));
-            else files.push(path);
-        }
-
-        if ((data?.length ?? 0) < PAGE) return files;
+        if (entry.id === null) files.push(...(await listFiles(storage, path)));
+        else files.push(path);
     }
+
+    return files;
 }
 
 export async function planUserStorage(

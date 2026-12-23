@@ -11,6 +11,10 @@ import { rollupAndPrune } from '@/lib/server/ops/rollup';
 import { endIdleSessions } from '@/lib/server/sessions/service';
 import { sweepAllOrphanSpellProfileFiles } from '@/lib/server/spells/profile-file-sweep';
 import { sweepAllOrphanUnitProfileFiles } from '@/lib/server/units/profile-file-sweep';
+import {
+    sweepOrphanUploads,
+    SWEPT_BUCKETS,
+} from '@/lib/server/uploads/orphan-sweep';
 import { sweepAllOrphanLocationFiles } from '@/lib/server/world/location-file-sweep';
 import { sweepAllOrphanTerrainFiles } from '@/lib/server/world/terrain-file-sweep';
 import { errorResponse } from '@/lib/utils/api/api-response';
@@ -42,6 +46,10 @@ const STEPS: CronStep[] = [
         run: () => sweepAllOrphanSpellProfileFiles(),
     },
     { name: 'feedback-images', run: () => sweepOrphanFeedbackImages() },
+    ...SWEPT_BUCKETS.map((bucket) => ({
+        name: `uploads-${bucket}`,
+        run: () => sweepOrphanUploads(bucket),
+    })),
 ];
 
 export async function GET(request: Request) {

@@ -12,6 +12,7 @@ const m = vi.hoisted(() => ({
     units: vi.fn(),
     spells: vi.fn(),
     feedback: vi.fn(),
+    uploads: vi.fn(),
 }));
 
 vi.mock('@/lib/ops/metrics', () => ({ incr: vi.fn(), flushMetrics: vi.fn() }));
@@ -43,6 +44,10 @@ vi.mock('@/lib/server/spells/profile-file-sweep', () => ({
 }));
 vi.mock('@/lib/server/feedback/sweep', () => ({
     sweepOrphanFeedbackImages: m.feedback,
+}));
+vi.mock('@/lib/server/uploads/orphan-sweep', () => ({
+    SWEPT_BUCKETS: ['battle-music'],
+    sweepOrphanUploads: m.uploads,
 }));
 
 import { GET, maxDuration } from '../route';
@@ -98,6 +103,8 @@ describe('GET /api/cron/assistant-cleanup', () => {
             status: 'ok',
             result: { deleted: 1, failed: 0 },
         });
+        expect(body.steps['uploads-battle-music'].status).toBe('ok');
+        expect(m.uploads).toHaveBeenCalledWith('battle-music');
         expect(m.rollup).toHaveBeenCalledWith(expect.any(Date), {
             lookbackHours: 47,
         });
