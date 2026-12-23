@@ -69,6 +69,8 @@ const WRITE_CALL =
 const OWN_CLIENTS = [
     'scripts/constructor/assistant-benchmark.ts',
     'scripts/constructor/assistant-check.ts',
+    // stands in for the client of lib/db, which takes it from the global
+    'scripts/sim/battle-sweep/ordered-reads.ts',
 ];
 
 const SOURCES = Object.fromEntries(

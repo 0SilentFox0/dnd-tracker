@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { SEEDED } from '../seeded-random';
 
+import '@/lib/server/systems/registry';
 import { prisma } from '@/lib/db';
 import { counterWindowSchema } from '@/lib/schemas/battles';
 import { legendaryMutation } from '@/lib/server/battles/mutations/core-action/legendary-mutation';
@@ -20,14 +21,14 @@ export const systemAction = (name: string) => ({
     mutate: mutateSystemOperation(name, 'unsupported'),
 });
 
-export const LEGENDARY = {
+const legendary = () => ({
     access: 'dm',
     requireStatus: 'active',
     schema: legendaryActionSchema,
     mutate: legendaryMutation,
-};
+});
 
-export const lairAction = (owner: any, target: any) => ({
+const lairAction = (owner: any, target: any) => ({
     action: 'legendary',
     participantId: owner.basicInfo.id,
     option: {
@@ -39,13 +40,36 @@ export const lairAction = (owner: any, target: any) => ({
     },
 });
 
-const COUNTER_WINDOW = {
+interface HeroTurn {
+    call(label: string, options: object, body: object): Promise<any>;
+    patch(participantId: string): object;
+    strike(second: boolean, extra: object): Promise<any>;
+}
+
+/** The lair, the inspiration and the second weapon in one turn of the hero */
+export async function d20ModuleSteps(
+    { call, patch, strike }: HeroTurn,
+    dragon: any,
+    hero: any
+): Promise<any[]> {
+    await call('participants', patch(dragon.basicInfo.id), {
+        lairActive: true,
+    });
+
+    return [
+        await call('core-action', legendary(), lairAction(dragon, hero)),
+        await strike(false, { useInspiration: true }),
+        await strike(true, { offHand: true }),
+    ];
+}
+
+const counterWindow = () => ({
     access: 'member',
     requireStatus: 'active',
     allowWhileCritPending: true,
     schema: counterWindowSchema,
     mutate: createCounterWindowMutation(),
-};
+});
 
 type Others = { participantId: string; foe?: string; ally?: string };
 
@@ -88,10 +112,10 @@ export const operationsFrom = (turn: number, others: Others) =>
         };
     });
 
-const CRIT_CHOICE = {
+const critChoice = () => ({
     ...systemAction('crit-choice'),
     allowWhileCritPending: true,
-};
+});
 
 const answerAll = (offers: any[] | undefined, answer: unknown) =>
     Object.fromEntries((offers ?? []).map((o) => [o.key, answer]));
@@ -114,14 +138,14 @@ export function pauseAnswer(battle: any): PauseAnswer | null {
     if (!windowId)
         return {
             label: 'crit-choice',
-            options: CRIT_CHOICE,
+            options: critChoice(),
             body: {
                 choices: answerAll(shown.triggers, 'random'),
                 riders: answerAll(shown.riders, true),
             },
         };
 
-    const window = { label: 'counter-window', options: COUNTER_WINDOW };
+    const window = { label: 'counter-window', options: counterWindow() };
 
     const offer = shown.offers.find((o: any) => o.system && !o.answer);
 
@@ -191,6 +215,9 @@ export async function createSweepUnit(
 
     return row.id;
 }
+
+export const createSweepDragon = (campaignId: string) =>
+    createSweepUnit(campaignId, 'lairDragon');
 
 export const removeSweepUnits = () =>
     prisma.unit.deleteMany({ where: { id: { startsWith: 'sweep-' } } });

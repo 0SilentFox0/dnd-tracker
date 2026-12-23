@@ -35,7 +35,7 @@
     "scripts/seed/seed-library.ts": 639,
     "scripts/shared/systems-index.ts": 683,
     "scripts/sim/balance-library.ts": 1229,
-    "scripts/sim/battle-sweep.ts": 5931,
+    "scripts/sim/battle-sweep.ts": 5921,
     "scripts/sim/simulate-battle-scenario.ts": 889,
     "scripts/sim/simulate-battle.ts": 2661,
     "scripts/srd/convert/class-choices.ts": 512,

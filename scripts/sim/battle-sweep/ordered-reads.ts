@@ -2,6 +2,8 @@ import { Prisma, PrismaClient } from '@prisma/client';
 
 import { SEEDED } from './seeded-random';
 
+import { assertLocalTarget } from '@/scripts/shared/local-target';
+
 type ReadArgs = { orderBy?: unknown };
 
 const keyOrder = new Map(
@@ -24,7 +26,9 @@ export const withKeyOrder = <T extends ReadArgs>(
 });
 
 // lib/db takes the client from the global when one is there, so the game code reads through this one too
-if (SEEDED)
+if (SEEDED) {
+    assertLocalTarget(process.env.DATABASE_URL);
+
     (globalThis as { prisma?: unknown }).prisma = new PrismaClient({
         log: ['error'],
     }).$extends({
@@ -39,3 +43,4 @@ if (SEEDED)
             },
         },
     });
+}

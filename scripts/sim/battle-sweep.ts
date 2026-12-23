@@ -26,22 +26,22 @@ import {
 } from './battle-sweep/profiles';
 import {
     armForModules,
+    createSweepDragon,
     createSweepUnit,
+    d20ModuleSteps,
     dropSeededLeftovers,
-    lairAction,
-    LEGENDARY,
     operationsFrom,
     pauseAnswer,
     removeSweepUnits,
     systemAction,
 } from './battle-sweep/profiles/module-actions';
+import { SYNTHETIC_SPELLS } from './battle-sweep/profiles/synthetic-spells';
 import {
     diffRowCounts,
     overallExit,
     type SweepRunResult,
 } from './battle-sweep/row-counts';
 import { SEEDED, seededId } from './battle-sweep/seeded-random';
-import { SYNTHETIC_SPELLS } from './battle-sweep/synthetic-spells';
 import {
     openTemplateRun,
     snapshotRowCounts,
@@ -2601,7 +2601,7 @@ async function operationsCheck(spells: Map<string, any>) {
 async function d20ModulesCheck(spells: Map<string, any>) {
     await armForModules(heroRows[0]);
 
-    const dragonId = await createSweepUnit(ctx.campaignId, 'lairDragon');
+    const dragonId = await createSweepDragon(ctx.campaignId);
 
     let struck = false;
 
@@ -2615,35 +2615,25 @@ async function d20ModulesCheck(spells: Map<string, any>) {
 
         const dragon = P().find((p) => p.basicInfo.sourceId === dragonId);
 
-        const hand = (off: boolean) =>
-            actor.battleData.attacks.find((a: any) => !!a.hand === off);
+        const strike = (second: boolean, extra: object) =>
+            attackWith(
+                actor,
+                foesOf(actor)[0],
+                actor.battleData.attacks.find(
+                    (a: any) => !!a.hand === second
+                ),
+                extra
+            );
 
-        await call('participants', PATCH(dragon.basicInfo.id), {
-            lairActive: true,
-        });
+        const steps = await d20ModuleSteps(
+            { call, patch: PATCH, strike },
+            dragon,
+            actor
+        );
 
-        const steps: Array<[string, any]> = [
-            [
-                'лігво',
-                await call('core-action', LEGENDARY, lairAction(dragon, actor)),
-            ],
-            [
-                'натхнення',
-                await attackWith(actor, foesOf(actor)[0], hand(false), {
-                    useInspiration: true,
-                }),
-            ],
-            [
-                'друга рука',
-                await attackWith(actor, foesOf(actor)[0], hand(true), {
-                    offHand: true,
-                }),
-            ],
-        ];
-
-        for (const [step, { status, body, log }] of steps)
+        for (const [i, { status, body, log }] of steps.entries())
             tcheck(
-                `Модулі d20: ${step}`,
+                `Модулі d20: ${['лігво', 'натхнення', 'друга рука'][i]}`,
                 status === 200,
                 `${status} ${body.error ?? resultTextOf(log[0])}`
             );

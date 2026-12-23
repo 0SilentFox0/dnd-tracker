@@ -2,8 +2,8 @@
 import { profileOf, SWEEP_PROFILES, type SweepProfile } from './profiles';
 
 import './seeded-random';
-import './ordered-reads';
 import './stub-next-cache';
+import './ordered-reads';
 
 export function parseTemplateKeys(argv: readonly string[]): SweepProfile[] {
     const at = argv.indexOf('--template');
