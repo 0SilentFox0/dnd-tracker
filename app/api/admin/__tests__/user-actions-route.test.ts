@@ -72,7 +72,10 @@ describe('admin user actions', () => {
         Object.values(m).forEach((f) => f.mockReset());
         m.requireAdmin.mockResolvedValue({ userId: 'owner' });
         m.findUser.mockResolvedValue({ id: 'u1', email: 'u1@example.test' });
-        m.banUser.mockResolvedValue({ signedOut: true });
+        m.banUser.mockResolvedValue({
+            signedOut: true,
+            tokensRevoked: false,
+        });
     });
 
     it.each(Object.keys(calls) as (keyof typeof calls)[])(
@@ -132,7 +135,7 @@ describe('admin user actions', () => {
             adminUserId: 'owner',
             action: 'ban',
             targetUserId: 'u1',
-            meta: { hours: 168, signedOut: true },
+            meta: { hours: 168, signedOut: true, tokensRevoked: false },
         });
     });
 

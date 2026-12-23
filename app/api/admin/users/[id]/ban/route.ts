@@ -11,9 +11,7 @@ export async function POST(
     return runUserAction(
         { params, action: 'ban', request, schema: banSchema },
         async ({ id }, { hours }) => {
-            const { signedOut } = await banUser(id, hours);
-
-            return { hours, signedOut };
+            return { hours, ...(await banUser(id, hours)) };
         }
     );
 }

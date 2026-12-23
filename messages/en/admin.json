@@ -170,7 +170,7 @@
     "ban": "Ban",
     "unban": "Unban",
     "unbanTitle": "Unban {name}?",
-    "unbanText": "The user will be able to sign in again.",
+    "unbanText": "The user will be able to sign in again. Revoked API tokens are not restored.",
     "signOut": "Sign out everywhere",
     "delete": "Delete account",
     "banTitle": "Ban {name}",
@@ -178,7 +178,7 @@
     "ban24": "24 hours",
     "ban168": "7 days",
     "banForever": "Forever",
-    "banNote": "Takes effect within an hour, when the current access token expires.",
+    "banNote": "Takes effect within an hour, when the current access token expires. API tokens are revoked right away.",
     "signOutTitle": "Sign out {name} everywhere?",
     "signOutText": "All active sessions are removed. The user can sign in again.",
     "deleteTitle": "Delete {name}",
@@ -220,7 +220,8 @@
     "reRegistrationsEmpty": "No re-registrations found.",
     "reRegisteredAt": "registered {created}, deleted earlier {deleted}",
     "actions": "Recent admin actions",
-    "actionsEmpty": "No admin actions yet."
+    "actionsEmpty": "No admin actions yet.",
+    "tokensNotRevoked": "API tokens were not revoked: unban and ban again."
   },
   "feedback": {
     "loadMore": "Load more",

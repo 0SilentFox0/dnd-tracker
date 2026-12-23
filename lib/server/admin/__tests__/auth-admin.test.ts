@@ -4,10 +4,18 @@ const m = vi.hoisted(() => ({
     queryRaw: vi.fn(),
     executeRaw: vi.fn(),
     createAdminClient: vi.fn(),
+    revokeTokens: vi.fn(),
+    findToken: vi.fn(),
 }));
 
 vi.mock('@/lib/db', () => ({
-    prisma: { $queryRaw: m.queryRaw, $executeRaw: m.executeRaw },
+    prisma: {
+        $queryRaw: m.queryRaw,
+        $executeRaw: m.executeRaw,
+        apiToken: { updateMany: m.revokeTokens, findUnique: m.findToken },
+        campaignMember: { findMany: async () => [{ role: 'dm' }] },
+        user: { findUnique: async () => ({ locale: 'en' }) },
+    },
 }));
 vi.mock('@/lib/supabase/admin', () => ({
     createAdminClient: m.createAdminClient,
@@ -19,6 +27,7 @@ import {
     signOutUser,
     unbanUser,
 } from '@/lib/server/admin/auth-admin';
+import { verifyBearer } from '@/lib/utils/api/actor';
 
 const client = (error: unknown = null) => {
     const updateUserById = vi.fn().mockResolvedValue({ error });
@@ -30,6 +39,7 @@ describe('auth-admin', () => {
     beforeEach(() => {
         Object.values(m).forEach((f) => f.mockReset());
         m.queryRaw.mockResolvedValue([{ ok: true }]);
+        m.revokeTokens.mockResolvedValue({ count: 0 });
     });
 
     it('ban sets ban_duration and drops sessions', async () => {
@@ -52,8 +62,68 @@ describe('auth-admin', () => {
 
         await expect(
             banUser('u1', 24, { client: c.client })
-        ).resolves.toEqual({ signedOut: false });
+        ).resolves.toEqual({ signedOut: false, tokensRevoked: true });
         warn.mockRestore();
+    });
+
+    it('ban survives a failed token revocation and reports it', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+        m.revokeTokens.mockRejectedValue(new Error('db down'));
+
+        const c = client();
+
+        await expect(
+            banUser('u1', 24, { client: c.client })
+        ).resolves.toEqual({ signedOut: true, tokensRevoked: false });
+        expect(c.updateUserById).toHaveBeenCalledTimes(1);
+        expect(warn).toHaveBeenCalledTimes(1);
+        warn.mockRestore();
+    });
+
+    it('a banned user token answers 401 and unban does not restore it', async () => {
+        const token = {
+            id: 't1',
+            campaignId: 'c1',
+            userId: 'u1',
+            revokedAt: null as Date | null,
+            expiresAt: null,
+            scopes: ['content:read'],
+            campaign: { demoOwnerId: null },
+        };
+
+        m.findToken.mockImplementation(async () => ({ ...token }));
+        m.revokeTokens.mockImplementation(async ({ where, data }) => {
+            if (where.userId !== token.userId || token.revokedAt)
+                return { count: 0 };
+
+            Object.assign(token, data);
+
+            return { count: 1 };
+        });
+
+        const c = client();
+
+        expect(await verifyBearer('dndt_x', 'c1')).toMatchObject({
+            tokenId: 't1',
+        });
+
+        await expect(
+            banUser('u1', 24, { client: c.client })
+        ).resolves.toEqual({ signedOut: true, tokensRevoked: true });
+        expect(m.revokeTokens).toHaveBeenLastCalledWith({
+            where: { userId: 'u1', revokedAt: null },
+            data: { revokedAt: expect.any(Date) },
+        });
+        expect(await verifyBearer('dndt_x', 'c1')).toMatchObject({
+            status: 401,
+        });
+
+        await unbanUser('u1', { client: c.client });
+
+        expect(await verifyBearer('dndt_x', 'c1')).toMatchObject({
+            status: 401,
+        });
     });
 
     it('unban clears the ban', async () => {
@@ -73,6 +143,7 @@ describe('auth-admin', () => {
             banUser('u1', 24, { client: c.client })
         ).rejects.toBeInstanceOf(AdminAuthUnavailableError);
         expect(m.executeRaw).not.toHaveBeenCalled();
+        expect(m.revokeTokens).not.toHaveBeenCalled();
     });
 
     it('missing env becomes AdminAuthUnavailableError', async () => {

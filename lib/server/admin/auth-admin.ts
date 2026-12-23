@@ -1,4 +1,5 @@
 import 'server-only';
+import { revokeUserApiTokens } from '@/lib/ai/api-tokens';
 import { prisma } from '@/lib/db';
 import { createAdminClient } from '@/lib/supabase/admin';
 
@@ -47,26 +48,34 @@ export async function signOutUser(id: string): Promise<void> {
     await prisma.$executeRaw`DELETE FROM auth.sessions WHERE user_id = ${id}::uuid`;
 }
 
+async function succeeds(step: string, run: () => Promise<void>) {
+    try {
+        await run();
+
+        return true;
+    } catch (e) {
+        console.warn(
+            `[admin] ${step} after ban failed`,
+            e instanceof Error ? e.name : 'unknown'
+        );
+
+        return false;
+    }
+}
+
 export async function banUser(
     id: string,
     hours: 24 | 168 | 876000,
     deps: Deps = {}
-): Promise<{ signedOut: boolean }> {
+): Promise<{ signedOut: boolean; tokensRevoked: boolean }> {
     await setBanDuration(id, `${hours}h`, deps);
 
-    let signedOut = true;
-
-    try {
-        await signOutUser(id);
-    } catch (e) {
-        signedOut = false;
-        console.warn(
-            '[admin] sign-out after ban failed',
-            e instanceof Error ? e.name : 'unknown'
-        );
-    }
-
-    return { signedOut };
+    return {
+        signedOut: await succeeds('sign-out', () => signOutUser(id)),
+        tokensRevoked: await succeeds('token revocation', () =>
+            revokeUserApiTokens(id)
+        ),
+    };
 }
 
 export async function unbanUser(id: string, deps: Deps = {}): Promise<void> {

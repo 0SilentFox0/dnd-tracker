@@ -22,6 +22,12 @@ const metaText = (meta: unknown) =>
         ? JSON.stringify(meta)
         : null;
 
+const tokensLeftActive = (meta: unknown) =>
+    !!meta &&
+    typeof meta === 'object' &&
+    'tokensRevoked' in meta &&
+    meta.tokensRevoked === false;
+
 export function AdminActionFeed({
     actions,
 }: {
@@ -62,6 +68,14 @@ export function AdminActionFeed({
                         {meta && (
                             <span className="min-w-0 font-mono text-sm break-all text-hud-muted">
                                 {meta}
+                            </span>
+                        )}
+                        {tokensLeftActive(a.meta) && (
+                            <span
+                                role="note"
+                                className="text-sm text-destructive"
+                            >
+                                {t('tokensNotRevoked')}
                             </span>
                         )}
                         <time

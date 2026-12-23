@@ -112,6 +112,13 @@ export async function revokeApiToken(
     );
 }
 
+export async function revokeUserApiTokens(userId: string): Promise<void> {
+    await prisma.apiToken.updateMany({
+        where: { userId, revokedAt: null },
+        data: { revokedAt: new Date() },
+    });
+}
+
 export async function rotateApiToken(
     campaignId: string,
     userId: string,
