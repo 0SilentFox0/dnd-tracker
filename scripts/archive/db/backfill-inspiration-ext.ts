@@ -11,6 +11,12 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import {
+    formatInspirationPlan,
+    type InspirationBackfillRow,
+    planInspiration,
+    summarizeInspiration,
+} from '@/scripts/archive/db/lib/backfill-inspiration-ext-plan';
+import {
     extRowKey,
     type ExtSnapshot,
     extSnapshotFileName,
@@ -26,12 +32,6 @@ import {
     revertExtSnapshot,
     writeCharacteristicsCas,
 } from '@/scripts/db/lib/backfill-ext-db';
-import {
-    formatInspirationPlan,
-    type InspirationBackfillRow,
-    planInspiration,
-    summarizeInspiration,
-} from '@/scripts/archive/db/lib/backfill-inspiration-ext-plan';
 import type { RawDb } from '@/scripts/db/lib/raw-db';
 import { assertSeedTarget } from '@/scripts/seed/seed-library-lib';
 

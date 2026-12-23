@@ -1,17 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-    applyExtRevert,
-    extRowKey,
-    type ExtSnapshot,
-} from '@/scripts/db/lib/backfill-ext-common';
-import {
     casMatches,
     type InspirationBackfillRow,
     planInspiration,
     planInspirationRow,
     summarizeInspiration,
 } from '@/scripts/archive/db/lib/backfill-inspiration-ext-plan';
+import {
+    applyExtRevert,
+    extRowKey,
+    type ExtSnapshot,
+} from '@/scripts/db/lib/backfill-ext-common';
 
 const row = (
     over: Partial<InspirationBackfillRow> = {}

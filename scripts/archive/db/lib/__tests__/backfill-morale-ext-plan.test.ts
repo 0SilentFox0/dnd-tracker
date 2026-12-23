@@ -2,12 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import '@/lib/utils/rules/systems/registry';
 import {
-    applyExtRevert,
-    extRowKey,
-    type ExtSnapshot,
-    parseExtArgs,
-} from '@/scripts/db/lib/backfill-ext-common';
-import {
     assertSameMoraleHashes,
     MORALE_TABLES,
     type MoraleBackfillRow,
@@ -16,6 +10,12 @@ import {
     planMoraleRow,
     summarizeMorale,
 } from '@/scripts/archive/db/lib/backfill-morale-ext-plan';
+import {
+    applyExtRevert,
+    extRowKey,
+    type ExtSnapshot,
+    parseExtArgs,
+} from '@/scripts/db/lib/backfill-ext-common';
 
 const row = (over: Partial<MoraleBackfillRow> = {}): MoraleBackfillRow => ({
     table: 'characters',

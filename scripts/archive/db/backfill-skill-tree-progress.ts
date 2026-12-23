@@ -12,14 +12,6 @@ import { join } from 'node:path';
 
 import { isRecord } from '@/lib/utils/common/is-record';
 import {
-    extSnapshotFileName,
-    parseExtArgs,
-} from '@/scripts/db/lib/backfill-ext-common';
-import {
-    EXT_BATCH_SIZE,
-    EXT_TX_OPTIONS,
-} from '@/scripts/db/lib/backfill-ext-db';
-import {
     formatProgressPlan,
     planProgressRevert,
     planSkillTreeProgress,
@@ -29,6 +21,14 @@ import {
     type ProgressTableRow,
     summarizeProgress,
 } from '@/scripts/archive/db/lib/backfill-skill-tree-progress-plan';
+import {
+    extSnapshotFileName,
+    parseExtArgs,
+} from '@/scripts/db/lib/backfill-ext-common';
+import {
+    EXT_BATCH_SIZE,
+    EXT_TX_OPTIONS,
+} from '@/scripts/db/lib/backfill-ext-db';
 import type { RawDb } from '@/scripts/db/lib/raw-db';
 import { assertSeedTarget } from '@/scripts/seed/seed-library-lib';
 

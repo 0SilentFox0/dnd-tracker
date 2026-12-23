@@ -14,6 +14,16 @@ import { join } from 'node:path';
 
 import '@/lib/utils/rules/systems/registry';
 import {
+    assertSameMoraleHashes,
+    formatMoralePlan,
+    MORALE_TABLES,
+    type MoraleBackfillRow,
+    type MoraleTable,
+    pendingMorale,
+    planMorale,
+    summarizeMorale,
+} from '@/scripts/archive/db/lib/backfill-morale-ext-plan';
+import {
     extRowKey,
     type ExtSnapshot,
     extSnapshotFileName,
@@ -31,16 +41,6 @@ import {
     tableSql,
     writeCharacteristicsCas,
 } from '@/scripts/db/lib/backfill-ext-db';
-import {
-    assertSameMoraleHashes,
-    formatMoralePlan,
-    MORALE_TABLES,
-    type MoraleBackfillRow,
-    type MoraleTable,
-    pendingMorale,
-    planMorale,
-    summarizeMorale,
-} from '@/scripts/archive/db/lib/backfill-morale-ext-plan';
 import type { RawDb } from '@/scripts/db/lib/raw-db';
 import { assertSeedTarget } from '@/scripts/seed/seed-library-lib';
 
