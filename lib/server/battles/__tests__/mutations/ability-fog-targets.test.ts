@@ -7,6 +7,7 @@ import { ParticipantSide } from '@/lib/constants/battle';
 import { abilityActionMutation } from '@/lib/server/battles/mutations/ability-action/ability-action-mutation';
 import { bonusActionMutation } from '@/lib/server/battles/mutations/bonus-action/bonus-action-mutation';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
+import { assertAbilityTargets } from '@/lib/utils/battle/validation/ability-targets';
 import type { BattleParticipant } from '@/types/battle';
 
 const curse = (event: 'action' | 'bonusAction') =>
@@ -84,11 +85,12 @@ function ctx(isDM: boolean) {
     };
 }
 
+// the owner limited the fog rule to spells: other abilities still reach whoever is in the battle
 describe.each(['action', 'bonusAction'] as const)(
-    'an ability used as %s on an enemy in the fog',
+    'an ability used as %s in a battle with fog',
     (slot) => {
-        it.each(['far', 'ghost'])('%s: the same refusal', async (id) => {
-            await expect(run[slot](id)).rejects.toMatchObject({
+        it('an id that is not in the battle is refused', async () => {
+            await expect(run[slot]('ghost')).rejects.toMatchObject({
                 code: 'invalid_target',
                 message: API_ERRORS.NOT_FOUND,
                 params: undefined,
@@ -97,7 +99,8 @@ describe.each(['action', 'bonusAction'] as const)(
 
         it.each([
             ['an enemy in sight', 'near', false],
-            ['the DM picks anybody', 'far', true],
+            ['an enemy in the fog', 'far', false],
+            ['the DM picks an enemy in the fog', 'far', true],
         ])('%s: accepted', async (_name, id, isDM) => {
             const out = await run[slot](id, isDM);
 
@@ -108,3 +111,19 @@ describe.each(['action', 'bonusAction'] as const)(
         });
     }
 );
+
+it('assertAbilityTargets answers an unseen target like an unknown one', () => {
+    const check = (id: string) => () =>
+        assertAbilityTargets(abilities.action, [hero, foe('far', 20)], [id], {
+            owner: hero,
+            unseen: new Set(['far']),
+        });
+
+    for (const id of ['far', 'ghost'])
+        expect(check(id)).toThrow(
+            expect.objectContaining({
+                code: 'invalid_target',
+                message: API_ERRORS.NOT_FOUND,
+            })
+        );
+});

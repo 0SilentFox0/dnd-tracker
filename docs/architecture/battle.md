@@ -542,11 +542,11 @@ After a door or edge change only `mapState` is new, so the fog of a delta compos
 
 ## Targets hidden by fog
 
-A player cannot pick an enemy the fog hides: `unseenTargetIds` (`lib/utils/battle/validation/unseen-targets.ts`) takes `fogHiddenForPlayers`, the same union of all players and allies the scene is redacted with, and keeps the enemies of the caster. Such an id is looked up as if it were not in the battle, so the 422 is the one of an unknown id (`targetMissing` for a spell, `NOT_FOUND` for an ability) and nothing is spent. It covers every id a player sends as a chosen target: `resolveCastTargets` (one or several targets, the centre of an area picked by id; spells of items and grants, previews) and `runAbilityUse` (abilities on an action or bonus action).
+A player cannot aim a spell at an enemy the fog hides: `unseenTargetIds` (`lib/utils/battle/validation/unseen-targets.ts`) takes `fogHiddenForPlayers`, the same union of all players and allies the scene is redacted with, and keeps the enemies of the caster. Such an id is looked up as if it were not in the battle, so the 422 is the one of an unknown id (`targetMissing`) and nothing is spent. It covers every id a player sends to `resolveCastTargets` as a chosen target: one or several targets, the centre of an area picked by id, spells of items and grants, previews.
 
 - Not affected: the DM, a battle without a map, with the fog off or in a map mode, allies, the caster, a fallen enemy lying in sight. Off-map creatures keep the answer of `canInteract`.
 - Whoever the server finds itself is still hit in the fog: a template aimed at a cell (the sent ids are ignored), all enemies, jumps of a chain. The target of a counterspell is named by the server (`serverTargets`), and a cast resumed after a pause is not checked again.
-- Weapon attacks and wfrp operations with a `targetId` have no such check.
+- Spells only (owner's decision): abilities that are not cast through the spell path, weapon attacks and wfrp operations with a `targetId` have no such check. For abilities it is one line: pass `unseen: unseenTargetIds(...)` to `assertAbilityTargets` in `runAbilityUse`.
 
 ## Map reach look, path preview and fog visuals (game UI ch7)
 
