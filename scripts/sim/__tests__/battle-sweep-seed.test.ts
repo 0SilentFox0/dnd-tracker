@@ -121,9 +121,9 @@ describe('battle-sweep module actions', () => {
     });
 
     it('starts every actor one operation further and tries them all', () => {
-        const first = operationsFrom(0, {}).map((a) => a.name);
+        const first = operationsFrom(0, { participantId: 'p' }).map((a) => a.name);
 
-        const second = operationsFrom(1, {}).map((a) => a.name);
+        const second = operationsFrom(1, { participantId: 'p' }).map((a) => a.name);
 
         expect(second).toEqual([...first.slice(1), first[0]]);
         expect(first).toEqual(

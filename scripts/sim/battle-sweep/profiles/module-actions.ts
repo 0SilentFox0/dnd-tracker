@@ -47,7 +47,7 @@ const COUNTER_WINDOW = {
     mutate: createCounterWindowMutation(),
 };
 
-type Others = { foe?: string; ally?: string };
+type Others = { participantId: string; foe?: string; ally?: string };
 
 /** Battle operations of the wfrp modules; a refusal (no talent, another edition) belongs to the reference too */
 const WFRP_ACTIONS: ReadonlyArray<[string, (others: Others) => object]> = [
@@ -82,7 +82,10 @@ export const operationsFrom = (turn: number, others: Others) =>
     WFRP_ACTIONS.map((_, i) => {
         const [name, body] = WFRP_ACTIONS[(turn + i) % WFRP_ACTIONS.length];
 
-        return { name, body: body(others) };
+        return {
+            name,
+            body: { participantId: others.participantId, ...body(others) },
+        };
     });
 
 const CRIT_CHOICE = {

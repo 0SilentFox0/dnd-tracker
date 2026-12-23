@@ -2556,26 +2556,26 @@ async function systemChecks(spells: Map<string, any>) {
 
 let moduleTurns = 0;
 
-/** Every fourth turn is an ordinary one: it spends what the actions prepared */
+const prepared = new Set<string>();
+
+/** The turn after a successful operation is an ordinary one: it spends what the operation prepared */
 async function operationsTurn(spells: Map<string, any>) {
     const actor = current();
 
-    if (moduleTurns++ % 4 === 3 || !alive(actor)) return takeTurn(spells);
-
     const id = actor.basicInfo.id;
 
+    if (prepared.delete(id) || !alive(actor)) return takeTurn(spells);
+
     const others = {
+        participantId: id,
         foe: foesOf(actor)[0]?.basicInfo.id,
         ally: friendsOf(actor).find((p) => p !== actor)?.basicInfo.id,
     };
 
-    for (const { name, body } of operationsFrom(moduleTurns, others)) {
-        const r = await call(name, systemAction(name), {
-            participantId: id,
-            ...body,
-        });
+    for (const { name, body } of operationsFrom(moduleTurns++, others)) {
+        const r = await call(name, systemAction(name), body);
 
-        if (r.status === 200) break;
+        if (r.status === 200 && prepared.add(id)) break;
     }
 
     if (current()?.basicInfo.id === id) await nextOnly();
