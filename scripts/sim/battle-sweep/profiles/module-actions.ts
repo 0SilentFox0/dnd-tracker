@@ -39,7 +39,7 @@ export const lairAction = (owner: any, target: any) => ({
     },
 });
 
-export const COUNTER_WINDOW = {
+const COUNTER_WINDOW = {
     access: 'member',
     requireStatus: 'active',
     allowWhileCritPending: true,
@@ -85,23 +85,51 @@ export const operationsFrom = (turn: number, others: Others) =>
         return { name, body: body(others) };
     });
 
-/** The next answer to an open counter window: the system's reaction where one is offered, else the DM closes it */
-export function windowAnswer(battle: any): { body: object; as?: string } | null {
+const CRIT_CHOICE = {
+    ...systemAction('crit-choice'),
+    allowWhileCritPending: true,
+};
+
+const answerAll = (offers: any[] | undefined, answer: unknown) =>
+    Object.fromEntries((offers ?? []).map((o) => [o.key, answer]));
+
+interface PauseAnswer {
+    label: string;
+    options: object;
+    body: object;
+    as?: string;
+}
+
+/** The next answer to an open pause: a held die is spent, a system's reaction is taken, any other window the DM closes */
+export function pauseAnswer(battle: any): PauseAnswer | null {
     const shown = battle?.pendingChoice;
 
-    if (shown?.kind !== 'counter') return null;
+    if (!shown) return null;
 
     const { windowId } = shown;
 
+    if (!windowId)
+        return {
+            label: 'crit-choice',
+            options: CRIT_CHOICE,
+            body: {
+                choices: answerAll(shown.triggers, 'random'),
+                riders: answerAll(shown.riders, true),
+            },
+        };
+
+    const window = { label: 'counter-window', options: COUNTER_WINDOW };
+
     const offer = shown.offers.find((o: any) => o.system && !o.answer);
 
-    if (!offer) return { body: { action: 'closeAll', windowId } };
+    if (!offer) return { ...window, body: { action: 'closeAll', windowId } };
 
     const reactor = battle.initiativeOrder.find(
         (p: any) => p.basicInfo.id === offer.reactorId
     );
 
     return {
+        ...window,
         body: { action: 'react', windowId, reactorId: offer.reactorId },
         as: offer.dm ? undefined : reactor?.basicInfo.controlledBy,
     };

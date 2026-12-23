@@ -26,15 +26,14 @@ import {
 } from './battle-sweep/profiles';
 import {
     armForModules,
-    COUNTER_WINDOW,
     createSweepUnit,
     dropSeededLeftovers,
     lairAction,
     LEGENDARY,
     operationsFrom,
+    pauseAnswer,
     removeSweepUnits,
     systemAction,
-    windowAnswer,
 } from './battle-sweep/profiles/module-actions';
 import {
     diffRowCounts,
@@ -665,7 +664,7 @@ async function call(
 
     if (
         res.status === 200 &&
-        !['next-turn', 'start', 'attack'].includes(label) &&
+        !['next-turn', 'start', 'attack', 'crit-choice'].includes(label) &&
         !(
             label === 'move' &&
             newLog.some((e: any) => /вибрався/.test(resultTextOf(e) ?? ''))
@@ -682,10 +681,10 @@ async function call(
             );
     }
 
-    const answer = res.status === 200 && windowAnswer(state);
+    const answer = res.status === 200 && pauseAnswer(state);
 
     if (answer)
-        await call('counter-window', COUNTER_WINDOW, answer.body, answer.as);
+        await call(answer.label, answer.options, answer.body, answer.as);
 
     return { status: res.status, body: json, log: newLog };
 }
@@ -2325,6 +2324,7 @@ async function main() {
     console.info(targetedResults.join('\n'));
     await removeTestBattles();
     await removeSyntheticSpells();
+    await removeSweepUnits();
     await templateRun?.cleanup();
     console.info(
         `\n${errors.length ? '❌' : '✅'} помилок: ${errors.length}, попереджень: ${issues.length - errors.length}. Звіт: ${join(OUT, 'battle-sweep.md')}`

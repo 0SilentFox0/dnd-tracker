@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { withKeyOrder } from '../battle-sweep/ordered-reads';
-import { operationsFrom,windowAnswer } from '../battle-sweep/profiles/module-actions';
+import { operationsFrom,pauseAnswer } from '../battle-sweep/profiles/module-actions';
 import { parseSeed, seededSource } from '../battle-sweep/seeded-random';
 
 const draw = (next: () => unknown, n = 5) => Array.from({ length: n }, next);
@@ -91,17 +91,33 @@ describe('battle-sweep module actions', () => {
     });
 
     it('answers a counter window as the owner of the reactor, else closes it', () => {
-        expect(windowAnswer(battle([offer]))).toEqual({
+        expect(pauseAnswer(battle([offer]))).toMatchObject({
+            label: 'counter-window',
             body: { action: 'react', windowId: 'w', reactorId: 'p' },
             as: 'owner',
         });
-        expect(windowAnswer(battle([{ ...offer, dm: true }]))?.as).toBe(
+        expect(pauseAnswer(battle([{ ...offer, dm: true }]))?.as).toBe(
             undefined
         );
         expect(
-            windowAnswer(battle([{ ...offer, answer: 'pass' }]))?.body
+            pauseAnswer(battle([{ ...offer, answer: 'pass' }]))?.body
         ).toEqual({ action: 'closeAll', windowId: 'w' });
-        expect(windowAnswer({ pendingChoice: null })).toBeNull();
+    });
+
+    it('spends a held die and leaves the critical effect to chance', () => {
+        expect(
+            pauseAnswer({
+                pendingChoice: {
+                    action: 'attack',
+                    triggers: [{ key: 'c' }],
+                    riders: [{ key: 'r' }],
+                },
+            })
+        ).toMatchObject({
+            label: 'crit-choice',
+            body: { choices: { c: 'random' }, riders: { r: true } },
+        });
+        expect(pauseAnswer({ pendingChoice: null })).toBeNull();
     });
 
     it('starts every actor one operation further and tries them all', () => {
