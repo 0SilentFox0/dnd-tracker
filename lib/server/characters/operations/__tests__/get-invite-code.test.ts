@@ -21,6 +21,7 @@ const row = (role: 'dm' | 'player') => ({
         id: 'camp',
         name: 'Camp',
         inviteCode: 'SECRET',
+        rules: { system: { key: 'wfrp' }, tables: { critHead: [] } },
         members: [{ userId: 'u', role }],
     },
 });
@@ -33,17 +34,20 @@ const read = () =>
 
 beforeEach(() => vi.clearAllMocks());
 
-describe('get character: inviteCode', () => {
-    it('shows the invite code to the DM', async () => {
+describe('get character: campaign fields', () => {
+    it('shows the invite code and hidden rules to the DM', async () => {
         h.character.findUnique.mockResolvedValue({
             ...row('dm'),
             controlledBy: 'other',
         });
 
-        expect((await read()).campaign.inviteCode).toBe('SECRET');
+        const { campaign } = await read();
+
+        expect(campaign.inviteCode).toBe('SECRET');
+        expect(campaign.rules).toHaveProperty('tables');
     });
 
-    it('hides the invite code from the owning player', async () => {
+    it('hides the invite code and hidden rules from the owning player', async () => {
         h.character.findUnique.mockResolvedValue({
             ...row('player'),
             controlledBy: 'u',
@@ -53,5 +57,6 @@ describe('get character: inviteCode', () => {
 
         expect(campaign).not.toHaveProperty('inviteCode');
         expect(campaign.name).toBe('Camp');
+        expect(campaign.rules).toEqual({ system: { key: 'wfrp' } });
     });
 });

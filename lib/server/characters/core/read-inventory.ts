@@ -24,10 +24,7 @@ export async function readInventory(
         where: { id: characterId },
         include: {
             inventory: true,
-            campaign: {
-                omit: { aiInstructions: true },
-                include: { members: { where: { userId } } },
-            },
+            campaign: { select: { members: { where: { userId } } } },
         },
     });
 

@@ -4,6 +4,7 @@ import {
     CAMPAIGN_INCLUDE,
     CAMPAIGN_OMIT,
 } from '@/lib/server/campaigns/create-campaign';
+import { campaignForViewer } from '@/lib/server/campaigns/viewer-campaign';
 import { PUBLIC_USER_SELECT } from '@/lib/server/users/db-user';
 
 export async function listUserCampaigns(userId: string) {
@@ -19,18 +20,21 @@ export async function listUserCampaigns(userId: string) {
         orderBy: { updatedAt: 'desc' },
     });
 
-    return campaigns.map(({ inviteCode, ...campaign }) =>
-        campaign.members.find((m) => m.userId === userId)?.role ===
-        CampaignRole.DM
-            ? { ...campaign, inviteCode }
-            : campaign
+    return campaigns.map((campaign) =>
+        campaignForViewer(
+            campaign,
+            campaign.members.find((m) => m.userId === userId)?.role ===
+                CampaignRole.DM
+        )
     );
 }
 
-export function readCampaign(id: string, isDM: boolean) {
-    return prisma.campaign.findUnique({
+export async function readCampaign(id: string, isDM: boolean) {
+    const campaign = await prisma.campaign.findUnique({
         where: { id },
         include: CAMPAIGN_INCLUDE,
-        omit: isDM ? CAMPAIGN_OMIT : { ...CAMPAIGN_OMIT, inviteCode: true },
+        omit: CAMPAIGN_OMIT,
     });
+
+    return campaign && campaignForViewer(campaign, isDM);
 }
