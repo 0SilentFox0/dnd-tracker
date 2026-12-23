@@ -20,7 +20,7 @@ export async function loadSpendContext(
             select: { dmUserId: true },
         }),
         tx.characterInventory.findMany({
-            where: { characterId: { in: characterIds } },
+            where: { characterId: { in: characterIds }, character: { campaignId } },
             select: {
                 characterId: true,
                 items: true,

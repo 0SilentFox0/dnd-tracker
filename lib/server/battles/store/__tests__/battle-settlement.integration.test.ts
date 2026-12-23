@@ -335,7 +335,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())('battle settlement (local DB)', () => 
         expect((await scene()).status).toBe(BattleStatus.ACTIVE);
     });
 
-    it('a fighter whose hero belongs to another campaign leaves its resources, experience and log alone', async () => {
+    it('a fighter whose hero belongs to another campaign leaves its sheet, inventory and logs alone', async () => {
         await prisma.campaign.create({
             data: {
                 id: ids.foreignCampaign,
@@ -353,6 +353,8 @@ describe.skipIf(!isLocalDevDatabaseEnv())('battle settlement (local DB)', () => 
         });
 
         if (!battle) throw new Error('battle not found');
+
+        const before = await sheet(ids.foreignHero);
 
         const wounded = {
             ...hero,
@@ -376,15 +378,18 @@ describe.skipIf(!isLocalDevDatabaseEnv())('battle settlement (local DB)', () => 
 
         await run('complete', { result: 'victory' });
 
-        expect((await sheet()).resources).toMatchObject({ hp: 5 });
-        expect(await sheet(ids.foreignHero)).toMatchObject({
-            resources: {},
-            experience: 100,
-        });
-        expect(
-            await prisma.characterLog.count({
-                where: { characterId: ids.foreignHero },
-            })
-        ).toBe(0);
+        const own = await sheet();
+
+        expect(own.resources).toMatchObject({ hp: 5 });
+        expect(own.inventory).not.toEqual(before.inventory);
+        expect(await sheet(ids.foreignHero)).toEqual(before);
+        expect((await scene()).settlement).not.toHaveProperty([
+            ids.foreignHero,
+        ]);
+
+        const where = { characterId: ids.foreignHero };
+
+        expect(await prisma.characterLog.count({ where })).toBe(0);
+        expect(await prisma.inventoryLog.count({ where })).toBe(0);
     });
 });
