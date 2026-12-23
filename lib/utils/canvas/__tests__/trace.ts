@@ -47,7 +47,7 @@ class Handle {
 export function text(v: unknown): string {
     if (typeof v === 'number') return num(v);
 
-    if (typeof v === 'string') return v.length > 120 ? `text ${v.length} ${digestOf(v.match(/.{1,100}/gs))}` : v;
+    if (typeof v === 'string') return v.length > 120 ? `text ${v.length} ${digestOf(v.match(/[^]{1,100}/g))}` : v;
 
     if (v instanceof Handle) return v.id;
 

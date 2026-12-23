@@ -60,6 +60,8 @@ export function uploadMaskTextures(
 export interface MaskTextures {
     readonly list: WebGLTexture[];
     readonly size: { w: number; h: number };
+    /** The set of the last change. */
+    readonly current: MaskSet | null;
     /** Remembers a change (see `uploadMaskTextures`) until `flush`, so the pointer events of a frame cost one upload. */
     queue(set: MaskSet, dirty?: DirtyRect | null, only?: readonly number[] | null): void;
     flush(): void;
@@ -80,6 +82,9 @@ export function createMaskTextures(gl: WebGL2RenderingContext): MaskTextures {
         list,
         get size() {
             return size;
+        },
+        get current() {
+            return current;
         },
         queue(set, dirty = null, only = null) {
             const whole = !dirty || set !== current || (queued && !queued.dirty);

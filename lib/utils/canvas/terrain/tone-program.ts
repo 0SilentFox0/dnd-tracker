@@ -27,3 +27,47 @@ export function createToneProgram(gl: WebGL2RenderingContext, vs: string, fs: st
         },
     };
 }
+
+export interface ToneSet<K extends string> {
+    readonly current: Readonly<Record<K, Program>>;
+    /** False when the tone stays: it is the same one, or one of its programs does not compile. */
+    setTone(tone: AtlasTone): boolean;
+    dispose(): void;
+}
+
+/** Programs that change tone together. Throws when an inkarnate program fails to compile. */
+export function createToneSet<K extends string>(gl: WebGL2RenderingContext, name: string, vs: string, shaders: Record<K, string>): ToneSet<K> {
+    const keys = Object.keys(shaders) as K[];
+
+    const tones = keys.map((k) => createToneProgram(gl, vs, shaders[k]));
+
+    const programsOf = (t: AtlasTone) => Object.fromEntries(keys.map((k, i) => [k, tones[i].get(t)])) as Record<K, Program>;
+
+    let tone: AtlasTone = 'inkarnate';
+
+    let current = programsOf(tone);
+
+    return {
+        get current() {
+            return current;
+        },
+        setTone(next) {
+            if (next === tone) return false;
+
+            try {
+                current = programsOf(next);
+            } catch (e) {
+                console.error(`terrain: ${name} tone program failed, keeping the previous one`, e);
+
+                return false;
+            }
+
+            tone = next;
+
+            return true;
+        },
+        dispose() {
+            tones.forEach((t) => t.dispose());
+        },
+    };
+}

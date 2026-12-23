@@ -9,6 +9,18 @@ export interface TerrainView {
     zoom: number;
 }
 
+/** One frame: what every layer of the renderer is drawn from. */
+export interface TerrainFrame {
+    w: number;
+    h: number;
+    view: TerrainView;
+    scene: TerrainScene;
+    maskTex: WebGLTexture[];
+    maskSize: { w: number; h: number };
+    time: number;
+    anim: boolean;
+}
+
 export interface TerrainRenderer {
     setScene(scene: TerrainScene, textures: Map<string, TexImageSource>): void;
     setSettlementLabels(labels: { north: string }): void;

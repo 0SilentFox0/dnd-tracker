@@ -58,12 +58,62 @@ export const BLUR_JOBS: readonly BlurJob[] = [
     { channel: 'cave', protoSigma: WORLD_BLUR.cave, target: 'biomeD', out: 1 },
 ];
 
-const TARGET_KEYS: (keyof BlurTargets)[] = ['fields', 'biomeA', 'biomeB', 'fx', 'water', 'biomeC', 'biomeD', 'fx2', 'relief0'];
+const TARGET_KEYS: readonly (keyof BlurTargets)[] = ['fields', 'biomeA', 'biomeB', 'fx', 'water', 'biomeC', 'biomeD', 'fx2', 'relief0'];
 
 export interface BlurPass {
     /** With `dirty` (mask px) only the region those pixels can influence is recomputed; targets keep their other pixels. */
     run(maskTex: WebGLTexture[], maskSize: { w: number; h: number }, worldScale?: number, dirty?: DirtyRect | null): BlurTargets;
     dispose(): void;
+}
+
+/** What the pass draws into: the targets it hands out and the half-way texture. */
+function createBlurSurfaces(gl: WebGL2RenderingContext) {
+    let targets: BlurTargets | null = null;
+
+    let targetSize = { w: 0, h: 0 };
+
+    const mid = createTexture(gl);
+
+    let midSize = { w: 0, h: 0 };
+
+    const release = (t: BlurTargets) => TARGET_KEYS.forEach((k) => gl.deleteTexture(t[k]));
+
+    return {
+        mid,
+        /** `fresh`: the targets are new and hold nothing yet. */
+        targetsOf(size: { w: number; h: number }): { out: BlurTargets; fresh: boolean } {
+            if (targets && targetSize.w === size.w && targetSize.h === size.h) return { out: targets, fresh: false };
+
+            if (targets) release(targets);
+
+            const out = {} as BlurTargets;
+
+            for (const k of TARGET_KEYS) {
+                const tex = createTexture(gl);
+
+                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, size.w, size.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+                out[k] = tex;
+            }
+
+            targets = out;
+            targetSize = { ...size };
+
+            return { out, fresh: true };
+        },
+        sizeMid(w: number, h: number): void {
+            if (midSize.w === w && midSize.h === h) return;
+
+            gl.bindTexture(gl.TEXTURE_2D, mid);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, w, h, 0, gl.RED, gl.UNSIGNED_BYTE, null);
+            midSize = { w, h };
+        },
+        dispose(): void {
+            if (targets) release(targets);
+
+            targets = null;
+            gl.deleteTexture(mid);
+        },
+    };
 }
 
 export function createBlurPass(gl: WebGL2RenderingContext, triVao: WebGLVertexArrayObject): BlurPass | null {
@@ -77,47 +127,7 @@ export function createBlurPass(gl: WebGL2RenderingContext, triVao: WebGLVertexAr
 
     const fbo = gl.createFramebuffer();
 
-    let targets: BlurTargets | null = null;
-
-    let targetSize = { w: 0, h: 0 };
-
-    const mid = createTexture(gl);
-
-    let midSize = { w: 0, h: 0 };
-
-    let fresh = true;
-
-    function ensureTargets(size: { w: number; h: number }): BlurTargets {
-        fresh = false;
-
-        if (targets && targetSize.w === size.w && targetSize.h === size.h) return targets;
-
-        fresh = true;
-
-        if (targets) TARGET_KEYS.forEach((k) => gl.deleteTexture((targets as BlurTargets)[k]));
-
-        const made = {} as BlurTargets;
-
-        for (const k of TARGET_KEYS) {
-            const tex = createTexture(gl);
-
-            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, size.w, size.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-            made[k] = tex;
-        }
-
-        targets = made;
-        targetSize = { ...size };
-
-        return made;
-    }
-
-    function ensureMid(w: number, h: number): void {
-        if (midSize.w === w && midSize.h === h) return;
-
-        gl.bindTexture(gl.TEXTURE_2D, mid);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, w, h, 0, gl.RED, gl.UNSIGNED_BYTE, null);
-        midSize = { w, h };
-    }
+    const surfaces = createBlurSurfaces(gl);
 
     function pass(
         src: WebGLTexture,
@@ -145,7 +155,7 @@ export function createBlurPass(gl: WebGL2RenderingContext, triVao: WebGLVertexAr
     }
 
     function run(maskTex: WebGLTexture[], maskSize: { w: number; h: number }, worldScale = 1, dirty: DirtyRect | null = null): BlurTargets {
-        const out = ensureTargets(maskSize);
+        const { out, fresh } = surfaces.targetsOf(maskSize);
 
         const partial = !!dirty && !fresh;
 
@@ -191,18 +201,18 @@ export function createBlurPass(gl: WebGL2RenderingContext, triVao: WebGLVertexAr
 
             chan[slot.channel] = 1;
 
-            ensureMid(hw, hh);
+            surfaces.sizeMid(hw, hh);
             gl.colorMask(true, true, true, true);
 
             const region = partial && dirty ? blurScissors(dirty, maskSize, { w: hw, h: hh }, plan) : undefined;
 
-            pass(src, mid, { w: hw, h: hh }, chan, [1 / hw, 0], plan, region?.mid);
+            pass(src, surfaces.mid, { w: hw, h: hh }, chan, [1 / hw, 0], plan, region?.mid);
 
             const mask = [false, false, false, false];
 
             mask[job.out] = true;
             gl.colorMask(mask[0], mask[1], mask[2], mask[3]);
-            pass(mid, out[job.target], maskSize, [1, 0, 0, 0], [0, 1 / hh], plan, region?.out);
+            pass(surfaces.mid, out[job.target], maskSize, [1, 0, 0, 0], [0, 1 / hh], plan, region?.out);
         }
 
         if (partial) gl.disable(gl.SCISSOR_TEST);
@@ -219,10 +229,7 @@ export function createBlurPass(gl: WebGL2RenderingContext, triVao: WebGLVertexAr
     }
 
     function dispose(): void {
-        if (targets) TARGET_KEYS.forEach((k) => gl.deleteTexture((targets as BlurTargets)[k]));
-
-        targets = null;
-        gl.deleteTexture(mid);
+        surfaces.dispose();
         gl.deleteFramebuffer(fbo);
         gl.deleteProgram(prog.program);
     }
