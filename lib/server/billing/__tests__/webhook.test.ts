@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => ({
     retrieve: vi.fn(),
+    sendAlert: vi.fn(),
+    logError: vi.fn(),
     db: {
         $transaction: vi.fn(),
         $executeRaw: vi.fn(),
@@ -21,6 +23,10 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock('@/lib/db', () => ({ prisma: h.db }));
+vi.mock('@/lib/server/ops/notify', () => ({ sendAlert: h.sendAlert }));
+vi.mock('@/lib/utils/common/logger', () => ({
+    logger: { warn: vi.fn(), info: vi.fn(), error: h.logError },
+}));
 vi.mock('../stripe', async (importActual) => {
     const actual = await importActual<typeof import('../stripe')>();
 
@@ -70,6 +76,7 @@ beforeEach(() => {
     h.db.stripeEvent.update.mockResolvedValue({});
     h.db.$transaction.mockImplementation(async (fn) => fn(h.db));
     h.db.subscription.count.mockResolvedValue(0);
+    h.sendAlert.mockResolvedValue({ telegram: 'ok', email: 'off' });
     process.env.STRIPE_SECRET_KEY = 'sk_test_x';
     process.env.STRIPE_WEBHOOK_SECRET = SECRET;
     h.db.user.findUnique.mockResolvedValue({ id: 'u1' });
@@ -314,5 +321,102 @@ describe('handleStripeEvent', () => {
         await handleStripeEvent(event('charge.succeeded', {}));
 
         expect(h.db.subscription.upsert).not.toHaveBeenCalled();
+        expect(h.sendAlert).not.toHaveBeenCalled();
+    });
+
+    describe('refunds and disputes', () => {
+        const dispute = (ageSeconds = 0) =>
+            ({
+                ...event('charge.dispute.created', {
+                    id: 'dp_1',
+                    charge: 'ch_1',
+                    payment_intent: 'pi_1',
+                    amount: 1500,
+                    currency: 'eur',
+                    reason: 'fraudulent',
+                }),
+                livemode: true,
+                created: Math.floor(Date.now() / 1000) - ageSeconds,
+            }) as Stripe.Event;
+
+        const refund = event('charge.refunded', {
+            id: 'ch_1',
+            payment_intent: null,
+            customer: 'cus_1',
+            amount: 14900,
+            amount_refunded: 5000,
+            currency: 'eur',
+        });
+
+        const sent = () => h.sendAlert.mock.calls[0][0];
+
+        it('tells the admin about a dispute and leaves the plan alone', async () => {
+            expect(await handleStripeEvent(dispute())).toBe(true);
+
+            expect(h.sendAlert).toHaveBeenCalledOnce();
+            expect(sent().severity).toBe('crit');
+
+            for (const part of [
+                'dp_1',
+                '15.00 EUR',
+                'fraudulent',
+                'https://dashboard.stripe.com/payments/pi_1',
+            ])
+                expect(sent().body).toContain(part);
+
+            expect(h.retrieve).not.toHaveBeenCalled();
+            expect(h.db.subscription.upsert).not.toHaveBeenCalled();
+            expect(h.db.subscription.updateMany).not.toHaveBeenCalled();
+        });
+
+        it('tells the admin about a partial refund, linking to test mode', async () => {
+            await handleStripeEvent(refund);
+
+            expect(sent().severity).toBe('warn');
+
+            for (const part of [
+                '50.00 EUR of 149.00 EUR',
+                'cus_1',
+                'https://dashboard.stripe.com/test/payments/ch_1',
+            ])
+                expect(sent().body).toContain(part);
+
+            expect(h.db.subscription.upsert).not.toHaveBeenCalled();
+        });
+
+        it('sends nothing for a repeated delivery', async () => {
+            h.db.stripeEvent.create.mockRejectedValue(dup());
+            h.db.stripeEvent.findUnique.mockResolvedValue({
+                processedAt: new Date(),
+                completedAt: new Date(),
+            });
+
+            expect(await handleStripeEvent(dispute())).toBe(false);
+            expect(h.sendAlert).not.toHaveBeenCalled();
+        });
+
+        it('asks Stripe to retry while no channel delivered a fresh event', async () => {
+            h.sendAlert.mockResolvedValue({ telegram: 'fail', email: 'off' });
+
+            await expect(handleStripeEvent(dispute())).rejects.toThrow(
+                /not delivered/
+            );
+            expect(h.db.stripeEvent.delete).toHaveBeenCalledWith({
+                where: { id: 'evt_1' },
+            });
+        });
+
+        it.each([
+            ['an old event', { telegram: 'fail', email: 'fail' }, 7200],
+            ['no configured channel', { telegram: 'off', email: 'off' }, 0],
+        ])('only logs with %s', async (_name, result, age) => {
+            h.sendAlert.mockResolvedValue(result);
+
+            expect(await handleStripeEvent(dispute(age))).toBe(true);
+            expect(h.logError).toHaveBeenCalledWith(
+                expect.stringContaining('charge.dispute.created'),
+                expect.objectContaining({ eventId: 'evt_1' })
+            );
+        });
     });
 });

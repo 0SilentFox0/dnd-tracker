@@ -11,6 +11,7 @@ import {
 } from '@/lib/constants/plans';
 import { prisma } from '@/lib/db';
 import { listCustomerSubscriptions } from '@/lib/server/billing/customer-subscriptions';
+import { isFreshEvent } from '@/lib/server/billing/event-age';
 import { getStripe, isStripeNotFound } from '@/lib/server/billing/stripe';
 import { hashEmail } from '@/lib/utils/admin/email-hash';
 import { isLiveStatus, isPaidPlan } from '@/lib/utils/billing/plan';
@@ -31,8 +32,6 @@ type SideEffect =
     | { kind: 'end-trial'; subscriptionId: string }
     | { kind: 'dedupe'; userId: string; customerId: string }
     | { kind: 'orphan'; sub: Stripe.Subscription; claimedUserId: string };
-
-const UNKNOWN_PRICE_RETRY_SECONDS = 3600;
 
 interface Tier {
     plan: PaidPlanId;
@@ -269,10 +268,6 @@ async function runSideEffects(effects: readonly SideEffect[]): Promise<void> {
         }
 }
 
-const isFresh = (eventCreated: number | undefined): boolean =>
-    eventCreated !== undefined &&
-    Date.now() / 1000 - eventCreated < UNKNOWN_PRICE_RETRY_SECONDS;
-
 /** Writes only (plus read-only lookups); Stripe side effects are returned for the caller to run after commit. */
 async function planSync(
     sub: Stripe.Subscription,
@@ -304,7 +299,7 @@ async function planSync(
     const tier = item ? await resolveTier(item.price) : null;
 
     if (!item || !tier) {
-        if (isFresh(options.eventCreated)) throw new UnknownPriceError(sub.id);
+        if (isFreshEvent(options.eventCreated)) throw new UnknownPriceError(sub.id);
 
         logger.error('[billing] subscription price maps to no plan, skipped', {
             subscriptionId: sub.id,

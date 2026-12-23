@@ -4,6 +4,7 @@ import type Stripe from 'stripe';
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
+import { alertPaymentIssue } from '@/lib/server/billing/payment-alerts';
 import { getStripe, getWebhookSecret } from '@/lib/server/billing/stripe';
 import { syncSubscriptionById } from '@/lib/server/billing/sync';
 import { ContentError } from '@/lib/utils/api/content-error';
@@ -59,6 +60,11 @@ async function dispatch(event: Stripe.Event): Promise<void> {
         }
         case 'invoice.payment_failed':
             logger.warn('[billing] payment failed', { eventId: event.id });
+
+            return;
+        case 'charge.dispute.created':
+        case 'charge.refunded':
+            await alertPaymentIssue(event);
 
             return;
         default:
