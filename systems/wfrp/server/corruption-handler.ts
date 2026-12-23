@@ -16,6 +16,7 @@ import {
 } from '@/lib/server/systems/kit';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+import { keepForeign } from '@/systems/wfrp/rules/characteristics/foreign';
 import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import type {
     CorruptionGrantResult,
@@ -88,10 +89,12 @@ export async function saveCorruption(
     await tx.character.update({
         where: { id: characterId },
         data: {
-            characteristics: characteristicsJson({
-                ...readCharacteristics(locked),
-                corruption,
-            }),
+            characteristics: characteristicsJson(
+                keepForeign(locked.characteristics, {
+                    ...readCharacteristics(locked),
+                    corruption,
+                })
+            ),
         },
     });
 }

@@ -24,6 +24,7 @@ import {
 } from '@/systems/wfrp/rules/advancement';
 import type { PurchaseError } from '@/systems/wfrp/rules/advancement/plan';
 import type { SpellPurchaseCtx } from '@/systems/wfrp/rules/advancement/spell-purchase';
+import { keepForeign } from '@/systems/wfrp/rules/characteristics/foreign';
 import type {
     Characteristics,
     LedgerEntry,
@@ -234,7 +235,9 @@ export async function advanceCharacter(
         await tx.character.update({
             where: { id: character.id },
             data: {
-                characteristics: characteristicsJson(next),
+                characteristics: characteristicsJson(
+                    keepForeign(locked.characteristics, next)
+                ),
                 ...(knownSpells ? { knownSpells } : {}),
             },
         });
@@ -298,7 +301,9 @@ export async function undoAdvance(gate: CharacterGate): Promise<AdvanceResult> {
         await tx.character.update({
             where: { id: character.id },
             data: {
-                characteristics: characteristicsJson(next),
+                characteristics: characteristicsJson(
+                    keepForeign(locked.characteristics, next)
+                ),
                 ...(knownSpells ? { knownSpells } : {}),
             },
         });

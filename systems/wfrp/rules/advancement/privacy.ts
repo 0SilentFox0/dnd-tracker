@@ -1,3 +1,4 @@
+import { withoutForeign } from '../characteristics/foreign';
 import type { Characteristics } from '../characteristics/keys';
 
 export type LedgerViewer = { isDM: boolean; isOwner: boolean };
@@ -20,7 +21,7 @@ export function redactLedger(
 ): Characteristics {
     if (viewer.isDM || viewer.isOwner) return characteristics;
 
-    const rest = withoutLedgers(characteristics);
+    const rest = withoutLedgers(withoutForeign(characteristics));
 
     return 'ledger' in rest ? { ...rest, ledger: [] } : rest;
 }

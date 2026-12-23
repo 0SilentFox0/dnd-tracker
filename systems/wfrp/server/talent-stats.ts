@@ -1,5 +1,6 @@
 import type { Prisma } from '@prisma/client';
 
+import { keepForeign } from '@/systems/wfrp/rules/characteristics/foreign';
 import {
     type Characteristics,
     readCharacteristics,
@@ -39,9 +40,12 @@ export async function recomputeTalentStats(
     value: unknown,
     ctx: { db: Pick<Prisma.TransactionClient, 'feat'>; campaignId: string }
 ): Promise<unknown> {
-    return withStoredTalentStats(
-        ctx.db,
-        ctx.campaignId,
-        readCharacteristics({ characteristics: value })
+    return keepForeign(
+        value,
+        await withStoredTalentStats(
+            ctx.db,
+            ctx.campaignId,
+            readCharacteristics({ characteristics: value })
+        )
     );
 }

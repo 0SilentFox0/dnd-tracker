@@ -10,6 +10,7 @@ import {
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+import { keepForeign } from '@/systems/wfrp/rules/characteristics/foreign';
 import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import type {
     DowntimePeriodResult,
@@ -138,10 +139,14 @@ export async function setDowntime(
 
         const next = nextDowntimeState(prev, input, list, canon);
 
-        await repo.saveDowntimeState(tx, character.id, {
-            ...characteristics,
-            downtime: next,
-        });
+        await repo.saveDowntimeState(
+            tx,
+            character.id,
+            keepForeign(locked.characteristics, {
+                ...characteristics,
+                downtime: next,
+            })
+        );
 
         return { downtime: next };
     });

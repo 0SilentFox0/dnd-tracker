@@ -5,6 +5,7 @@ import { ContentError } from '@/lib/server/systems/kit';
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
 import { characterBaseHp } from '@/lib/utils/characters/hero-hp';
 import { applyStashAction } from '@/lib/utils/inventory/stash-actions';
+import { keepForeign } from '@/systems/wfrp/rules/characteristics/foreign';
 import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import type { PeriodCareer } from '@/systems/wfrp/rules/downtime/career-duty';
 import type { PeriodHero } from '@/systems/wfrp/rules/downtime/plan-period';
@@ -138,7 +139,13 @@ export async function planDowntimePeriod(
         rng: Math.random,
         periodId,
         now: new Date().toISOString(),
-    });
+    }).map((p) => ({
+        ...p,
+        characteristics: keepForeign(
+            locked.get(p.id)?.characteristics,
+            p.characteristics
+        ),
+    }));
 
     const incomes = await gainPeriodIncomes(tx, campaign.id, planned);
 

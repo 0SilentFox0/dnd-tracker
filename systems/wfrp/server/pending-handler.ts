@@ -12,6 +12,7 @@ import {
     writeCharacterLog,
 } from '@/lib/server/systems/kit';
 import { isRecord } from '@/lib/utils/common/is-record';
+import { keepForeign } from '@/systems/wfrp/rules/characteristics/foreign';
 import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import { GRANT_MAX } from '@/systems/wfrp/rules/corruption/constants';
 import { purgeCorruption } from '@/systems/wfrp/rules/corruption/purge';
@@ -79,12 +80,12 @@ export async function settlePending(
         await saveSettled(
             tx,
             character.id,
-            {
+            keepForeign(locked.characteristics, {
                 ...characteristics,
                 ...(queue.length > 0 && {
                     downtime: { ...downtime, ailments },
                 }),
-            },
+            }),
             left ? { ...rest, wfrpPending: left } : rest
         );
 

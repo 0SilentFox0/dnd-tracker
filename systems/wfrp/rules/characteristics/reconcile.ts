@@ -3,6 +3,7 @@ import {
     redactLedger,
     withoutLedgers,
 } from '../advancement/privacy';
+import { keepForeign } from './foreign';
 import {
     type CareerState,
     type Characteristics,
@@ -36,7 +37,8 @@ export const reconcileCharacteristics: NonNullable<
 
     const incoming = read(incomingRaw);
 
-    if (!isDM) return preserveServerOwned(stored, incoming);
+    if (!isDM)
+        return keepForeign(storedRaw, preserveServerOwned(stored, incoming));
 
     const moved =
         incoming.ledger.length !== stored.ledger.length ||
@@ -50,11 +52,11 @@ export const reconcileCharacteristics: NonNullable<
     if (moved || careerMoved)
         throw new ContentError(WFRP_ERRORS.CHARACTERISTICS_CHANGED, 409);
 
-    return {
+    return keepForeign(storedRaw, {
         ...withoutLedgers(incoming),
         ...(stored.downtime ? { downtime: stored.downtime } : {}),
         ...(stored.corruption ? { corruption: stored.corruption } : {}),
-    };
+    });
 };
 
 export const redactCharacteristics: NonNullable<

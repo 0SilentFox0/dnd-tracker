@@ -5,6 +5,7 @@ import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
 import { applyStashAction } from '@/lib/utils/inventory/stash-actions';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+import { keepForeign } from '@/systems/wfrp/rules/characteristics/foreign';
 import type { Characteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import type {
@@ -136,11 +137,11 @@ export function restoredHeroes(checked: Checked) {
             id,
             resources,
             downtime,
-            characteristics: {
+            characteristics: keepForeign(hero.characteristics, {
                 ...current,
                 downtime,
                 ...restoredCareer(current, before.career),
-            },
+            }),
         };
     });
 }

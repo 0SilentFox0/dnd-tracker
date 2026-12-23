@@ -19,6 +19,7 @@ import {
     planCareerSet,
     planTrappingTick,
 } from '@/systems/wfrp/rules/advancement';
+import { keepForeign } from '@/systems/wfrp/rules/characteristics/foreign';
 import type { Characteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import { editionOf } from '@/systems/wfrp/rules/edition';
@@ -125,7 +126,9 @@ export async function setCareer(
 
         await tx.character.update({
             where: { id: character.id },
-            data: { characteristics: characteristicsJson(next) },
+            data: { characteristics: characteristicsJson(
+                    keepForeign(locked.characteristics, next)
+                ) },
         });
 
         await writeCharacterLog(tx, [
@@ -200,7 +203,9 @@ export async function advanceCareer(
 
         await tx.character.update({
             where: { id: character.id },
-            data: { characteristics: characteristicsJson(plan.next) },
+            data: { characteristics: characteristicsJson(
+                    keepForeign(locked.characteristics, plan.next)
+                ) },
         });
 
         await writeCharacterLog(tx, [
@@ -247,7 +252,9 @@ export async function revertCareer(gate: CharacterGate): Promise<CareerResult> {
 
         await tx.character.update({
             where: { id: character.id },
-            data: { characteristics: characteristicsJson(plan.next) },
+            data: { characteristics: characteristicsJson(
+                    keepForeign(locked.characteristics, plan.next)
+                ) },
         });
 
         await writeCharacterLog(tx, [
@@ -311,7 +318,9 @@ export async function tickTrapping(
 
         await tx.character.update({
             where: { id: character.id },
-            data: { characteristics: characteristicsJson(plan.next) },
+            data: { characteristics: characteristicsJson(
+                    keepForeign(locked.characteristics, plan.next)
+                ) },
         });
 
         return { characteristics: plan.next };
