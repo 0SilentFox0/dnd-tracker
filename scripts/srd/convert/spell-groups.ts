@@ -1,6 +1,6 @@
 import type { SpellGroupRow } from '../lib/types';
 
-import { SPELL_SCHOOLS } from '@/lib/constants/spell-groups';
+import { SPELL_SCHOOLS } from '@/scripts/templates/systems/d20/spell-schools';
 
 export const SRD_SCHOOLS = SPELL_SCHOOLS;
 

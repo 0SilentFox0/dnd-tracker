@@ -4,7 +4,6 @@ import { description, unsupported } from '../shared';
 import { spellCast } from '../spell-cast';
 import { deriveSpell } from '../spell-derive';
 
-import { schoolByCode } from '@/lib/constants/spell-groups';
 import {
     type Adapter,
     castingFields,
@@ -12,6 +11,7 @@ import {
     spellHead,
 } from '@/lib/server/systems/kit/compendium';
 import { array, object, str } from '@/lib/utils/common/json-read';
+import { schoolByCode } from '@/systems/d20/constants/spell-schools';
 
 const SPELL_CONSUMED = [
     'level',

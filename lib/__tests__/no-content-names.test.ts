@@ -23,7 +23,7 @@ const ALLOWED_FILES: Record<string, string> = {
 };
 
 const ALLOWED: Record<string, string> = {
-    'lib/constants/spell-groups.ts: Divination':
+    'systems/d20/constants/spell-schools.ts: Divination':
         'school of magic, also the name of a spell',
     'lib/utils/battle/fx/preview-units.ts: Warrior':
         'stand-in fighter of the spell preview',

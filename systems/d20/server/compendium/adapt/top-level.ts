@@ -7,7 +7,6 @@ import {
 } from '../feature-resolution';
 import { type AdaptState, addEntry, isEnabled } from './state';
 
-import { schoolByCode } from '@/lib/constants/spell-groups';
 import {
     type AdaptedEntry,
     type Adapter,
@@ -15,6 +14,7 @@ import {
     issue,
 } from '@/lib/server/systems/kit/compendium';
 import { array, object, str } from '@/lib/utils/common/json-read';
+import { schoolByCode } from '@/systems/d20/constants/spell-schools';
 
 const adapters: Record<string, Adapter> = {
     spell,
