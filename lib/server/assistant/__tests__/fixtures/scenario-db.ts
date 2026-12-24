@@ -58,6 +58,7 @@ const TABLES = [
     'campaign',
     'campaignMember',
     'character',
+    'compendiumEntry',
     'scenarioPage',
     'scenarioPageVersion',
     'slideDeck',
@@ -152,11 +153,15 @@ export function scenarioDatabase() {
         };
     };
 
+    const executed: unknown[][] = [];
+
     const db = {
         ...(Object.fromEntries(
             TABLES.map((name) => [name, delegate(name)])
         ) as Record<Table, ReturnType<typeof delegate>>),
         $queryRaw: async () => [{ id: 'locked' }],
+        $executeRaw: async (_sql: unknown, ...values: unknown[]) =>
+            executed.push(values),
         $transaction: async <T>(run: (tx: unknown) => Promise<T>) => {
             const before = structuredClone(tables);
 
@@ -172,6 +177,8 @@ export function scenarioDatabase() {
     return {
         db: db as unknown as PrismaClient,
         insert,
+        /** Values of the raw writes, in order. */
+        executed,
         rows: (name: Table) => tables[name],
         row: (name: Table, id: string) => {
             const row = tables[name].find((r) => r.id === id);

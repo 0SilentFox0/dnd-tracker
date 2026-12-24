@@ -1,6 +1,7 @@
 import type { Prisma } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
 
+import { settleContentWrite } from './action-service/write';
 import {
     contentWrite,
     OWNED_WITH_CONTENT_SELECT,
@@ -211,12 +212,21 @@ export async function applyScenarioOps(
             sourceSectionId: sources.get(n.id) as string,
         });
 
+    const version = page.version + 1;
+
+    await settleContentWrite(
+        campaignId,
+        { ...page, version },
+        content,
+        applied.content
+    );
+
     return {
         ok: true,
         page: toPage({
             ...page,
             content: applied.content,
-            version: page.version + 1,
+            version,
             updatedAt: new Date(),
         }),
     };

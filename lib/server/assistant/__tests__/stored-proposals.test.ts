@@ -152,7 +152,11 @@ beforeEach(() => {
     vi.clearAllMocks();
     base = scenarioDatabase();
     Object.assign(h.prisma, base.db);
-    base.insert('campaign', { id: 'camp', acquaintancesEnabled: true });
+    base.insert('campaign', {
+        id: 'camp',
+        acquaintancesEnabled: true,
+        contentVersion: 1,
+    });
     base.insert('campaignMember', {
         campaignId: 'camp',
         userId: 'dm',
@@ -240,6 +244,22 @@ describe.each([
 });
 
 describe('propose-edit', () => {
+    it('touches the content version of a compendium page only on confirm', async () => {
+        base.insert('compendiumEntry', {
+            campaignId: 'camp',
+            kind: 'scenarioPages',
+            localId: 'page',
+        });
+
+        const version = () => base.row('campaign', 'camp').contentVersion;
+
+        const { intent } = await propose([RENAME]);
+
+        expect(version()).toBe(1);
+        await executor().confirmIntent(actor, intent.id, 'uk');
+        expect(version()).toBe(2);
+    });
+
     it('creates the newcomer with the id its chips point to', async () => {
         const { intent } = await propose(NEWCOMER);
 
