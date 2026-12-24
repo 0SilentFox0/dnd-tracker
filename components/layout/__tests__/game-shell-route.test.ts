@@ -62,6 +62,14 @@ describe('shouldUseGameShell account pages', () => {
     });
 });
 
+describe('shouldUseGameShell invite link', () => {
+    it('covers the join page, which draws the shell itself', () => {
+        expect(shouldUseGameShell('/join/ABC123')).toBe(true);
+        expect(shouldUseGameShell('/join/ABC123/')).toBe(true);
+        expect(shouldUseGameShell('/join')).toBe(false);
+    });
+});
+
 describe('isFullBleedRoute', () => {
     it('is true only for a single battle screen', () => {
         expect(isFullBleedRoute('/campaigns/c1/battles/b1')).toBe(true);
