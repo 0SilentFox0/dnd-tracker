@@ -30,7 +30,7 @@ import {
 import { clamp } from '@/lib/utils/common/clamp';
 import { toMediaUrl } from '@/lib/utils/common/image-url';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig, GridKind } from '@/types/battle-grid';
 
 const phoneOpen = createStorageFlag('battle-map-minimap-phone', false);
 
@@ -83,6 +83,45 @@ function MinimapViewportRect({ cols, rows }: { cols: number; rows: number }) {
             />
         )
     );
+}
+
+function MinimapTokens({
+    participants,
+    grid,
+    win,
+}: Pick<PanelProps, 'participants' | 'win'> & { grid: GridKind }) {
+    const hex = grid === 'hex';
+
+    return participants.map((participant) => {
+        const point = participant.battleData.position;
+
+        if (!point) return null;
+
+        const size = hex
+            ? 1
+            : clamp(participant.combatStats.gridSize ?? 1, 1, 3);
+
+        const hexCentre = hex ? cellCenter(point, grid) : null;
+
+        const centre = hexCentre
+            ? { x: hexCentre.x / UNIT, y: hexCentre.y / UNIT }
+            : { x: point.x + size / 2, y: point.y + size / 2 };
+
+        return (
+            <circle
+                key={participant.basicInfo.id}
+                data-minimap-participant={participant.basicInfo.id}
+                cx={centre.x - win.x}
+                cy={centre.y - win.y}
+                r={Math.max(0.12, size * 0.16)}
+                fill={
+                    participant.basicInfo.side === ParticipantSide.ALLY
+                        ? 'var(--ally)'
+                        : 'var(--enemy)'
+                }
+            />
+        );
+    });
 }
 
 const MinimapPanel = memo(function MinimapPanel({
@@ -237,48 +276,11 @@ const MinimapPanel = memo(function MinimapPanel({
                                     fill="#080706"
                                 />
                             )}
-                            {participants.map((participant) => {
-                                const point = participant.battleData.position;
-
-                                if (!point) return null;
-
-                                const size = hex
-                                    ? 1
-                                    : clamp(participant.combatStats
-                                                  .gridSize ?? 1, 1, 3);
-
-                                const hexCentre = hex
-                                    ? cellCenter(point, grid)
-                                    : null;
-
-                                const centre = hexCentre
-                                    ? {
-                                          x: hexCentre.x / UNIT,
-                                          y: hexCentre.y / UNIT,
-                                      }
-                                    : {
-                                          x: point.x + size / 2,
-                                          y: point.y + size / 2,
-                                      };
-
-                                return (
-                                    <circle
-                                        key={participant.basicInfo.id}
-                                        data-minimap-participant={
-                                            participant.basicInfo.id
-                                        }
-                                        cx={centre.x - win.x}
-                                        cy={centre.y - win.y}
-                                        r={Math.max(0.12, size * 0.16)}
-                                        fill={
-                                            participant.basicInfo.side ===
-                                            ParticipantSide.ALLY
-                                                ? 'var(--ally)'
-                                                : 'var(--enemy)'
-                                        }
-                                    />
-                                );
-                            })}
+                            <MinimapTokens
+                                participants={participants}
+                                grid={grid}
+                                win={win}
+                            />
                             {fog && (
                                 <path
                                     d={fog}
