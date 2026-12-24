@@ -1,0 +1,32 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`acquireCloudMotion > draws the clouds of a palette for every user of one context 1`] = `
+[
+  {
+    "blend": null,
+    "cleared": null,
+    "covers": true,
+    "samplers": {},
+    "uniforms": {
+      "time": "[1.5]",
+      "uLight": "[0.658824,0.701961,0.811765]",
+      "uMoon": "[1]",
+      "uShadow": "[0.168627,0.2,0.278431]",
+    },
+    "viewport": "0,0,256,160",
+  },
+  {
+    "blend": null,
+    "cleared": null,
+    "covers": true,
+    "samplers": {},
+    "uniforms": {
+      "time": "[2]",
+      "uLight": "[1,0.4,0]",
+      "uMoon": "[0.5]",
+      "uShadow": "[0,0.2,1]",
+    },
+    "viewport": "0,0,256,160",
+  },
+]
+`;
