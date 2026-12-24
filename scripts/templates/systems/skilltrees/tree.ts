@@ -1,3 +1,5 @@
+import '@/lib/utils/rules/systems/registry';
+
 export type { MainSkillRole } from '@/systems/skilltrees/constants/main-skills';
 export { saveSkillTreeSchema } from '@/systems/skilltrees/rules/schemas/skills';
 export {
