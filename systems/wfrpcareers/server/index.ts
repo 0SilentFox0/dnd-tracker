@@ -6,6 +6,7 @@ import {
 import type { SystemOperation, SystemServer } from '@/lib/server/systems/types';
 import { defineAddon } from '@/lib/utils/rules/systems/compose';
 import { WFRP_SHARED_SCHEMAS } from '@/systems/wfrp/server/public';
+import { careerAiPart } from '@/systems/wfrpcareers/server/ai';
 import { careersResource } from '@/systems/wfrpcareers/server/content/careers';
 import { careerToImportRecord } from '@/systems/wfrpcareers/server/content/import-record';
 import { WFRP_CONTENT_REFS } from '@/systems/wfrpcareers/server/content/refs';
@@ -66,6 +67,7 @@ export const WFRPCAREERS_MODULE_SERVER = defineAddon<SystemServer>(() => ({
     },
     contentRefs: WFRP_CONTENT_REFS,
     heroRoles: [wfrpHeroRoles],
+    ext: { wfrp: { aiHeroParts: [careerAiPart] } },
     operations,
     routes: {
         character: {

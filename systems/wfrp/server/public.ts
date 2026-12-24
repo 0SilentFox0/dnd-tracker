@@ -1,5 +1,6 @@
 export { requireOwnTurnActor } from '@/systems/wfrp/server/battle/preamble';
 export {
+    type AiHeroPart,
     type PendingSettler,
     wfrpServerExt,
 } from '@/systems/wfrp/server/extensions';

@@ -6,40 +6,22 @@ import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import { wfrpHeroView, wfrpParticipantView } from '@/systems/wfrp/server/ai';
 import type { BattleParticipant } from '@/types/battle';
 
-const careers = [
-    {
-        id: 'c1',
-        name: 'Archivist',
-        tiers: [{ name: 'Copyist' }, { name: 'Archivist' }],
-    },
-];
-
 const rules = { system: { key: 'wfrp' } };
 
 const row = {
     characteristics: {
         base: { ws: 35, t: 40, s: 30, wp: 30 },
-        career: { careerId: 'c1', tier: 2, ticks: [] },
         fate: 2,
     },
 };
 
 describe('wfrpHeroView', () => {
-    it('characteristics, wounds, fate and career tier', () => {
-        const view = wfrpHeroView(row, careers, rules);
+    it('characteristics, wounds and fate', () => {
+        const view = wfrpHeroView(row, rules);
 
         expect(view.characteristics.ws).toBe(35);
         expect(view.woundsMax).toBe(woundsMax(readCharacteristics(row)));
         expect(view.fate).toBe(2);
-        expect(view.career).toEqual({
-            name: 'Archivist',
-            tier: 2,
-            tierName: 'Archivist',
-        });
-    });
-
-    it('unknown career id gives null career', () => {
-        expect(wfrpHeroView(row, [], rules).career).toBeNull();
     });
 });
 

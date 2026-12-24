@@ -8,6 +8,7 @@ import { getRule, rulePaths } from '../sections';
 import grimEmpty from '@/data/templates/grim-d100-empty/rules.json';
 import heroesHomm from '@/data/templates/heroes-homm/rules.json';
 import srdEmpty from '@/data/templates/srd-5.2-empty/rules.json';
+import { WFRPCAREERS_RULES_PRESET } from '@/systems/wfrpcareers/rules/rules-preset';
 
 const LOCALIZED_OR_DATA = /^(defaultAttacks|advancement|tables)\./;
 
@@ -80,6 +81,21 @@ describe('initialRules', () => {
         expect(rules.system.modules).toEqual(['morale']);
         expect(sectionsOfSystem(rules.system)).toHaveProperty('morale');
         expect(rules.morale).toEqual({ enabled: true, cap: 3 });
+    });
+
+    it('a builtin module brings its preset, and takes it away when it is off', () => {
+        const { advancement } = WFRPCAREERS_RULES_PRESET;
+
+        expect(initialRules({ key: 'wfrp' })).toMatchObject({
+            advancement,
+            edition: { preset: 'canon5e' },
+        });
+        expect(
+            initialRules({
+                key: 'wfrp',
+                modules: ['-wfrpcareers', '-wfrpdowntime'],
+            })
+        ).not.toHaveProperty('advancement');
     });
 
     it('extra sections land in the result', () => {

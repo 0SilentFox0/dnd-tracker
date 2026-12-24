@@ -15,7 +15,15 @@ const compositionOf = (id: string): Composition | undefined => {
 
     if (kindOf(meta) === 'base') return { base: id, modules: [] };
 
-    return meta.preset && { ...meta.preset };
+    if (meta.preset) return { ...meta.preset };
+
+    const base = meta.requires?.find((r) => {
+        const required = moduleMetaOf(r);
+
+        return required && kindOf(required) === 'base';
+    });
+
+    return base === undefined ? undefined : { base, modules: [id] };
 };
 
 describe('rules presets', () => {
@@ -29,7 +37,7 @@ describe('rules presets', () => {
         (id, preset) => {
             const c = compositionOf(id);
 
-            expect(c, `${id} is a base or a preset`).toBeDefined();
+            expect(c, `${id} is a base, a preset or a module of a base`).toBeDefined();
 
             const sections = sectionsOfComposition(c as Composition);
 

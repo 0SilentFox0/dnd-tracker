@@ -14,15 +14,13 @@ import {
 } from '@/systems/wfrp/rules/characteristics/keys';
 import type { WfrpRulesRef } from '@/systems/wfrp/rules/extensions';
 import { PARTICIPANT_SLOT } from '@/systems/wfrp/rules/slots';
+import { wfrpServerExt } from '@/systems/wfrp/server/extensions';
 import type { BattleParticipant } from '@/types/battle';
-
-export type WfrpCareerRef = { id: string; name: string; tiers: unknown };
 
 export type WfrpHeroView = {
     characteristics: Record<CharacteristicKey, number>;
     woundsMax: number;
     fate: number;
-    career: { name: string; tier: number; tierName: string | null } | null;
 };
 
 export const WFRP_SYSTEM_LINE =
@@ -35,37 +33,16 @@ export const characteristicValues = (
         CHARACTERISTIC_KEYS.map((k) => [k, characteristicValue(c, k)])
     ) as Record<CharacteristicKey, number>;
 
-function tierName(tiers: unknown, tier: number): string | null {
-    const entry = Array.isArray(tiers)
-        ? (tiers[tier - 1] as { name?: unknown } | undefined)
-        : undefined;
-
-    return typeof entry?.name === 'string' ? entry.name : null;
-}
-
 export function wfrpHeroView(
     row: { characteristics?: unknown },
-    careers: readonly WfrpCareerRef[],
     rules: WfrpRulesRef
 ): WfrpHeroView {
     const c = readCharacteristics(row);
-
-    const ref = c.career
-        ? careers.find((x) => x.id === c.career?.careerId)
-        : undefined;
 
     return {
         characteristics: characteristicValues(foldCharacteristics(c, rules)),
         woundsMax: heroWounds(c, rules).max,
         fate: c.fate,
-        career:
-            c.career && ref
-                ? {
-                      name: ref.name,
-                      tier: c.career.tier,
-                      tierName: tierName(ref.tiers, c.career.tier),
-                  }
-                : null,
     };
 }
 
@@ -94,26 +71,25 @@ const WFRP_PARTY_SELECT = {
     characteristics: true,
 } as const;
 
-const loadCareers = (campaignId: string): Promise<WfrpCareerRef[]> =>
-    prisma.career.findMany({
-        where: { campaignId },
-        select: { id: true, name: true, tiers: true },
-    });
-
 type HeroRow = { characteristics?: unknown } & Record<string, unknown>;
 
-const heroView = async (
+const heroViews = async (
     campaignId: string,
-    { characteristics, ...rest }: HeroRow,
+    rows: readonly HeroRow[],
     rules: WfrpRulesRef
-) => ({
-    ...rest,
-    ...wfrpHeroView(
-        { characteristics },
-        await loadCareers(campaignId),
-        rules
-    ),
-});
+) => {
+    const parts = await Promise.all(
+        (wfrpServerExt(rules).aiHeroParts ?? []).map((part) =>
+            part(campaignId, rows)
+        )
+    );
+
+    return rows.map(({ characteristics, ...rest }, i) => ({
+        ...rest,
+        ...wfrpHeroView({ characteristics }, rules),
+        ...Object.assign({}, ...parts.map((part) => part[i])),
+    }));
+};
 
 export const WFRP_AI: SystemAi = {
     promptLine: WFRP_SYSTEM_LINE,
@@ -127,17 +103,15 @@ export const WFRP_AI: SystemAi = {
     },
     heroSelect: WFRP_PARTY_SELECT,
     async party(campaignId, query, rules) {
-        const [rows, careers] = await Promise.all([
-            prisma.character.findMany({ ...query, select: WFRP_PARTY_SELECT }),
-            loadCareers(campaignId),
-        ]);
+        const rows = await prisma.character.findMany({
+            ...query,
+            select: WFRP_PARTY_SELECT,
+        });
 
-        return rows.map(({ characteristics, ...c }) => ({
-            ...c,
-            ...wfrpHeroView({ characteristics }, careers, rules),
-        }));
+        return heroViews(campaignId, rows, rules);
     },
-    hero: heroView,
+    hero: async (campaignId, row, rules) =>
+        (await heroViews(campaignId, [row], rules))[0],
     participantView: wfrpParticipantView,
     unitView: (u) => ({
         characteristics: characteristicValues(readCharacteristics(u)),

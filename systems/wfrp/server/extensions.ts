@@ -24,9 +24,16 @@ export interface PendingSettler<K extends keyof WfrpPending = keyof WfrpPending>
     }>;
 }
 
+/** What a module tells the assistant about each of the given heroes, in their order */
+export type AiHeroPart = (
+    campaignId: string,
+    heroes: readonly { characteristics?: unknown }[]
+) => Promise<readonly object[]>;
+
 /** A group opens its own slots by augmenting it */
 export interface WfrpServerExtensions {
     pendingSettlers?: readonly PendingSettler[];
+    aiHeroParts?: readonly AiHeroPart[];
 }
 
 declare module '@/lib/server/systems/types' {
