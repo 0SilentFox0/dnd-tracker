@@ -2,8 +2,9 @@ import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import '@/lib/test/install-systems';
 import CampaignDetailPage from '../page';
+
+import '@/lib/test/install-systems';
 
 const h = vi.hoisted(() => ({
     props: {} as Record<string, Record<string, unknown>>,

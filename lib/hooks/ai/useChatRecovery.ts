@@ -41,10 +41,12 @@ interface Params {
     t: ReturnType<typeof useTranslations<'ai'>>;
 }
 
-type Recover = (options?: {
+interface RecoverOptions {
     statusOnly?: boolean;
     afterStream?: boolean;
-}) => Promise<void>;
+}
+
+type Recover = (options?: RecoverOptions) => Promise<void>;
 
 function useRecoveryPolling(active: boolean, recover: Recover) {
     useEffect(() => {
@@ -102,8 +104,8 @@ export function useChatRecovery({
 
     const [error, setError] = useState<Error>();
 
-    const recover: Recover = useCallback(
-        async (options) => {
+    const recover = useCallback(
+        async function recoverRuns(options?: RecoverOptions): Promise<void> {
             const run = runRef.current;
 
             if (run.localStream) return;
@@ -126,7 +128,7 @@ export function useChatRecovery({
                     !options?.afterStream &&
                     !state.runs.some((r) => r.status === 'running')
                 )
-                    return recover();
+                    return recoverRuns();
 
                 for (const receipt of state.receipts) {
                     const result = receipt.result;
