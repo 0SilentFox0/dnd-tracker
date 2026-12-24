@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 
 import { SpellComponentsFields } from '../fields/SpellComponentsFields';
+import { SpellExecutionField } from '../fields/SpellExecutionField';
 import {
     SpellAppearanceField,
     SpellDescriptionField,
@@ -29,16 +30,10 @@ import { SpellProfileEditor } from './SpellProfileEditor';
 
 import { HudForm, type HudTab } from '@/components/hud/form';
 import { systemUiOf } from '@/components/systems';
-import { Label } from '@/components/ui/label';
-import { SelectField } from '@/components/ui/select-field';
 import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useRuleSystem } from '@/lib/hooks/systems';
 import { isUtilitySpell } from '@/lib/utils/spells/model/execution';
-import {
-    SPELL_EXECUTION_MODES,
-    type SpellExecutionMode,
-} from '@/lib/utils/spells/model/execution';
 import type { IdName } from '@/types/common';
 
 export interface SpellFormBodyProps {
@@ -92,28 +87,10 @@ export function SpellFormBody({
                     {formData.executionMode === 'manual' && (
                         <p role="status">{t('spellEditor.body.manualNotice')}</p>
                     )}
-                    <div>
-                        <Label htmlFor="spell-execution-mode">
-                            {t('spellEditor.body.execution.label')}
-                        </Label>
-                        <SelectField
-                            id="spell-execution-mode"
-                            value={formData.executionMode ?? 'native'}
-                            onValueChange={(v) =>
-                                setFormData({
-                                    ...formData,
-                                    executionMode: v as SpellExecutionMode,
-                                })
-                            }
-                            options={SPELL_EXECUTION_MODES.map((mode) => ({
-                                value: mode,
-                                label: t(`spellEditor.body.execution.${mode}`),
-                            }))}
-                        />
-                        <p className="mt-1 text-sm text-muted-foreground">
-                            {t('spellEditor.body.execution.hint')}
-                        </p>
-                    </div>
+                    <SpellExecutionField
+                        formData={formData}
+                        setFormData={setFormData}
+                    />
                     <SpellFormBasicFields
                         formData={formData}
                         setFormData={setFormData}
