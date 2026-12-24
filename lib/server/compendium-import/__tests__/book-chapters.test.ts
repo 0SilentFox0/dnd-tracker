@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest';
 
 import type { ExistingEntry } from '../plan';
 import { previewPresentation } from '../presentation';
-import { confirmImport, type ImportRepository, previewImport } from '../service';
+import {
+    confirmImport,
+    type ImportInput,
+    type ImportRepository,
+    previewImport,
+} from '../service';
 
 import { projectInput } from '@/lib/utils/compendium-import/flow';
 import { D20_COMPENDIUM } from '@/systems/d20/server/compendium';
@@ -50,7 +55,7 @@ const asSent = (data: Chapters, excluded: number[] = []) =>
     );
 
 /** What a client sent before 2026-12-24: the left out chapters cut, the rest moved up */
-const asSentBefore = (data: Chapters) => ({
+const asSentBefore = (data: Chapters): ImportInput => ({
     categories: ['book', 'bookData'],
     json: JSON.stringify(fileOf(data)),
 });
@@ -93,14 +98,14 @@ function campaign() {
 
     let run = 0;
 
-    const preview = (input: ReturnType<typeof asSentBefore>) =>
+    const preview = (input: ImportInput) =>
         previewImport(actor, input, secret, repo);
 
     return {
         pages,
         entries,
         preview,
-        async import(input: ReturnType<typeof asSentBefore>) {
+        async import(input: ImportInput) {
             const { token } = await preview(input);
 
             const report = await confirmImport(
