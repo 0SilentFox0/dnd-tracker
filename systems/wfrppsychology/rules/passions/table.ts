@@ -1,5 +1,5 @@
 import { inPlay, isHostile,resolvedAbilitiesOf } from '@/lib/utils/battle/kit';
-import { inGroup, type PassionKind, psychBlocked, traitEffects } from '@/systems/wfrp/rules/public';
+import { isGroupMember, isOwnKind, type PassionKind, psychBlocked, traitEffects } from '@/systems/wfrp/rules/public';
 import { psychologyState } from '@/systems/wfrppsychology/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
@@ -39,7 +39,7 @@ export const groupsOf = (p: BattleParticipant, kind: PassionKind): string[] =>
 export const hatesTarget = (
     attacker: BattleParticipant,
     target: BattleParticipant
-): boolean => groupsOf(attacker, 'hatred').some((g) => inGroup(target, g));
+): boolean => groupsOf(attacker, 'hatred').some((g) => isGroupMember(attacker, target, g));
 
 /** Hatred SL against the target: +1, or +2 once the fighter has killed a member of a group whose Hatred says so (p227) */
 export function hatredSl(
@@ -49,7 +49,7 @@ export function hatredSl(
     const killed = psychologyState(attacker).hatredKill;
 
     const hated = passionsOf(attacker).filter(
-        (x) => x.passion === 'hatred' && x.group && inGroup(target, x.group)
+        (x) => x.passion === 'hatred' && x.group && isGroupMember(attacker, target, x.group)
     );
 
     if (hated.length === 0) return 0;
@@ -59,17 +59,18 @@ export function hatredSl(
         : HATRED_SL_BONUS;
 }
 
-/** Hated group members still on the field */
+/** Group members on the field that stir the passion: foes, and for Animosity toward the own kind the kin on the same side too */
 export const compelTargets = (
     ps: BattleParticipant[],
     actor: BattleParticipant,
-    group: string,
+    { group, kind }: { group: string; kind?: PassionKind },
     map?: BattleMapConfig | null
 ): BattleParticipant[] =>
     ps.filter(
         (o) =>
-            o !== actor &&
+            o.basicInfo.id !== actor.basicInfo.id &&
             inPlay(o) &&
-            isHostile(map, actor, o) &&
-            inGroup(o, group)
+            ((kind === 'animosity' && isOwnKind(group)) ||
+                isHostile(map, actor, o)) &&
+            isGroupMember(actor, o, group)
     );

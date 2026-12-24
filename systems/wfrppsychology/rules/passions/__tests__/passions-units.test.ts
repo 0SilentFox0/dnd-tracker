@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import grimUnits from '@/data/templates/grim-d100/units.json';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { type Ruleset, RulesetSchema } from '@/lib/utils/rules/schema';
@@ -9,6 +10,7 @@ import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
 import { groupKey, groupLabel, inGroup, norm } from '@/systems/wfrp/rules/traits/creature-group';
+import { isGroupMember } from '@/systems/wfrp/rules/traits/group-member';
 import { isPsychImmune } from '@/systems/wfrp/rules/traits/psych-immune';
 import { animosityDue, animosityToward, compelTargets, groupsOf, hatesTarget, HATRED_SL_BONUS, passionsOf, releasePassion, tryEnterFrenzy, ventAnimosity, ventOnAttack, wfrpFrenzyRoundStart, wfrpFrenzyTurnStart, wfrpPassionsJoin, wfrpPassionsRoundStart } from '@/systems/wfrppsychology/rules/passions';
 import { psychologyState, withPsychologyState } from '@/systems/wfrppsychology/rules/state';
@@ -171,7 +173,7 @@ describe('passion table', () => {
         const found = compelTargets(
             [actor, alive, ally, dead],
             actor,
-            'goblin'
+            { group: 'goblin' }
         );
 
         expect(found.map((p) => p.basicInfo.id)).toEqual(['g1']);
@@ -652,5 +654,138 @@ describe('conditionImmunity psychology keys', () => {
         expect(
             isPsychImmune([dwarf(immune('fear'))], 'd')
         ).toBe(true);
+    });
+});
+
+describe('groups that are read from the bearer or the creature traits', () => {
+    const grim = grimUnits as unknown as {
+        slug: string;
+        statblock: { creatureType?: string };
+        abilities: { effects: { kind: string; group?: string }[] }[];
+    }[];
+
+    const unit = (
+        slug: string,
+        side: ParticipantSide = ParticipantSide.ENEMY,
+        id = slug
+    ): BattleParticipant => {
+        const row = grim.find((u) => u.slug === slug)!;
+
+        const p = make(
+            id,
+            side,
+            row.abilities.flatMap((a) => a.effects)
+        );
+
+        return {
+            ...p,
+            abilities: {
+                ...p.abilities,
+                creatureType: row.statblock.creatureType,
+            },
+        } as BattleParticipant;
+    };
+
+    const human = make('h', ParticipantSide.ALLY, [], 'Human');
+
+    const join = (ps: BattleParticipant[], roll: number) =>
+        wfrpPassionsJoin(ps, { round: 1, rng: rollOf(roll, roll), rules: canon });
+
+    it.each(['scrap-raider', 'tusked-warrior'])(
+        '%s quarrels with its own kind on its own side',
+        (slug) => {
+            const ps = [
+                unit(slug),
+                unit('ridge-reaver', ParticipantSide.ENEMY, 'mate'),
+                human,
+            ];
+
+            const out = join(ps, 99);
+
+            expect(out.testerIds).toEqual([slug]);
+
+            const [angry, mate] = out.participants;
+
+            expect(animosityDue(out.participants, angry)).toEqual([
+                { key: 'animosity:own kind', group: 'Own Kind' },
+            ]);
+            expect(animosityToward(angry, mate)).toBe(true);
+            expect(animosityToward(angry, human)).toBe(false);
+            expect(
+                psychologyState(ventOnAttack(out.participants, slug, mate)[0])
+                    .compelled
+            ).toBeUndefined();
+        }
+    );
+
+    it('a quarrel ends when no kin is left, and never starts among strangers', () => {
+        const alone = [unit('scrap-raider'), unit('barrow-shambler'), human];
+
+        expect(join(alone, 99).testerIds).toEqual([]);
+
+        const angry = join([unit('scrap-raider'), unit('ridge-reaver')], 99)
+            .participants[0];
+
+        const later = wfrpPassionsRoundStart([angry, human], {
+            round: 2,
+            rng: rollOf(5),
+            rules: canon,
+        });
+
+        expect(psychologyState(later.participants[0]).compelled).toBeUndefined();
+    });
+
+    it('Hatred of the own kind never turns a fighter on its own side', () => {
+        const hater = make(
+            'a',
+            ParticipantSide.ENEMY,
+            [passion('hatred', 'Own Kind')],
+            'Goblin'
+        );
+
+        expect(join([hater, goblin('mate')], 99).testerIds).toEqual([]);
+        expect(
+            join(
+                [hater, make('foe', ParticipantSide.ALLY, [], 'Goblin')],
+                99
+            ).testerIds
+        ).toEqual(['a']);
+    });
+
+    it('Hatred (Living) of the Blood-Fed Brute spares the undead and constructs', () => {
+        const brute = unit('blood-fed-brute');
+
+        const foe = (slug: string) => unit(slug, ParticipantSide.ALLY);
+
+        expect(hatesTarget(brute, human)).toBe(true);
+        expect(hatesTarget(brute, foe('ridge-reaver'))).toBe(true);
+        expect(hatesTarget(brute, foe('barrow-shambler'))).toBe(false);
+        expect(hatesTarget(brute, foe('clay-drudge'))).toBe(false);
+        expect(hatesTarget(brute, foe('crimson-fiend'))).toBe(false);
+        expect(join([brute, human], 99).testerIds).toEqual(['blood-fed-brute']);
+    });
+
+    it('every group a Grim creature names has members among the Grim creatures', () => {
+        const named = grim.flatMap((u) =>
+            u.abilities
+                .flatMap((a) => a.effects)
+                .filter((e) => e.kind === 'wfrpPassion' && e.group)
+                .map((e) => [u.slug, e.group!] as const)
+        );
+
+        expect(named.length).toBeGreaterThan(0);
+
+        const strangers = named.filter(
+            ([slug, group]) =>
+                !grim.some((o) =>
+                    isGroupMember(
+                        unit(slug),
+                        unit(o.slug, ParticipantSide.ALLY, 'other'),
+                        group
+                    )
+                )
+        );
+
+        expect(strangers).toEqual([]);
     });
 });

@@ -20,7 +20,7 @@ import type {
 import {
     editionOf,
     groupLabel,
-    inGroup,
+    isGroupMember,
     WFRP_ERRORS,
     wfrpState,
 } from '@/systems/wfrp/rules/public';
@@ -71,8 +71,8 @@ export function assertPassions(ctx: ActionAssertCtx): void {
     )) {
         if (
             kind !== 'animosity' &&
-            compelTargets(ctx.participants, actor, group).length > 0 &&
-            !ctx.targets.every((t) => inGroup(t, group))
+            compelTargets(ctx.participants, actor, { group }).length > 0 &&
+            !ctx.targets.every((t) => isGroupMember(actor, t, group))
         )
             throw ruleErrorOf('invalid_target', {
                 message: WFRP_ERRORS.HATRED_COMPELLED,

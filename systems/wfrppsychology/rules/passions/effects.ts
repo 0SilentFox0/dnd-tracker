@@ -1,5 +1,5 @@
 import { inPlay } from '@/lib/utils/battle/kit';
-import { inGroup, psychBlocked } from '@/systems/wfrp/rules/public';
+import { isGroupMember, psychBlocked } from '@/systems/wfrp/rules/public';
 import { isAfraid } from '@/systems/wfrppsychology/rules/fear';
 import { isFrenzied } from '@/systems/wfrppsychology/rules/frenzy';
 import { compelTargets, groupsOf } from '@/systems/wfrppsychology/rules/passions/table';
@@ -24,7 +24,7 @@ export function animosityDue(
         return [];
 
     return Object.entries(psychologyState(p).compelled ?? {}).flatMap(([key, e]) =>
-        isAnimosity(e) && compelTargets(ps, p, e.group, map).length > 0
+        isAnimosity(e) && compelTargets(ps, p, e, map).length > 0
             ? [{ key, group: e.group }]
             : []
     );
@@ -63,7 +63,7 @@ export function ventOnAttack(
     if (!attacker) return ps;
 
     const hit = Object.values(psychologyState(attacker).compelled ?? {}).filter(
-        (e) => isAnimosity(e) && inGroup(defender, e.group)
+        (e) => isAnimosity(e) && isGroupMember(attacker, defender, e.group)
     );
 
     return hit.length
@@ -90,4 +90,4 @@ export const releasePassion = (
 export const animosityToward = (
     actor: BattleParticipant,
     target: BattleParticipant
-): boolean => groupsOf(actor, 'animosity').some((g) => inGroup(target, g));
+): boolean => groupsOf(actor, 'animosity').some((g) => isGroupMember(actor, target, g));

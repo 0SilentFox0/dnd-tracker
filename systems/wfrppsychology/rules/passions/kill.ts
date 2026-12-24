@@ -1,6 +1,6 @@
 import { inPlay, replaceParticipant } from '@/lib/utils/battle/kit';
 import type { AfterAttackHook } from '@/lib/utils/rules/systems/types';
-import { editionOf, inGroup } from '@/systems/wfrp/rules/public';
+import { editionOf, isGroupMember } from '@/systems/wfrp/rules/public';
 import { passionsOf } from '@/systems/wfrppsychology/rules/passions/table';
 import { psychologyState, withPsychologyState } from '@/systems/wfrppsychology/rules/state';
 
@@ -28,7 +28,7 @@ export const wfrpHatredKill: AfterAttackHook = (ctx) => {
         !!ctx.defenderBefore &&
         inPlay(ctx.defenderBefore) &&
         !inPlay(defender)
-            ? groups.find((g) => inGroup(defender, g))
+            ? groups.find((g) => isGroupMember(attacker, defender, g))
             : undefined;
 
     const next = slain ?? (marked && groups.includes(marked) ? marked : undefined);

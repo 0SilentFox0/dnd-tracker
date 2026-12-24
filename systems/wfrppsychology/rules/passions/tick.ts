@@ -7,7 +7,7 @@ import {
 } from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
-import { applyWfrpCondition, conditionLevel, editionOf, groupLabel, inGroup, isPsychImmune, norm, psychologyOf, selfTest, willTarget } from '@/systems/wfrp/rules/public';
+import { applyWfrpCondition, conditionLevel, editionOf, groupLabel, isPsychImmune, norm, psychologyOf, selfTest, willTarget } from '@/systems/wfrp/rules/public';
 import { isFrenzied, nearestFoes } from '@/systems/wfrppsychology/rules/frenzy';
 import { compelTargets, passionsOf } from '@/systems/wfrppsychology/rules/passions/table';
 import { psychologyState, withPsychologyState } from '@/systems/wfrppsychology/rules/state';
@@ -244,12 +244,13 @@ export function wfrpPassionsJoin(
 
             const isNew = !fresh || fresh.has(id);
 
-            const source = ps.find(
+            const source = compelTargets(
+                ps,
+                tester,
+                { group, kind: passion },
+                ctx.map
+            ).find(
                 (o) =>
-                    o !== tester &&
-                    inPlay(o) &&
-                    isHostile(ctx.map, tester, o) &&
-                    inGroup(o, group) &&
                     (isNew || !!fresh?.has(o.basicInfo.id)) &&
                     !(passion === 'animosity' && psychologyOf(o).length > 0)
             );
@@ -334,7 +335,7 @@ export function wfrpPassionsRoundStart(
         const kept = { ...psychologyState(p).compelled };
 
         for (const [key, entry] of entries) {
-            if (compelTargets(ps, p, entry.group, ctx.map).length === 0) {
+            if (compelTargets(ps, p, entry, ctx.map).length === 0) {
                 delete kept[key];
                 continue;
             }

@@ -198,12 +198,9 @@ export type {
 } from '@/systems/wfrp/rules/trait-kinds';
 export { PSYCHOLOGY_PASS_SL } from '@/systems/wfrp/rules/traits/constants';
 export { isUndead, targetHasTag } from '@/systems/wfrp/rules/traits/creature';
-export {
-    groupLabel,
-    inGroup,
-    norm,
-} from '@/systems/wfrp/rules/traits/creature-group';
+export { groupLabel, norm } from '@/systems/wfrp/rules/traits/creature-group';
 export { grantedApAt } from '@/systems/wfrp/rules/traits/granted-armour';
+export { isGroupMember, isOwnKind } from '@/systems/wfrp/rules/traits/group-member';
 export {
     isPsychImmune,
     psychBlocked,
