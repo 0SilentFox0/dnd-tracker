@@ -1,33 +1,12 @@
-import { inPlay, type Ruleset } from '@/lib/utils/battle/kit';
-import { editionOf } from '@/systems/wfrp/rules/edition';
+import { inPlay } from '@/lib/utils/battle/kit';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
-import { hasCreatureTrait, isSwarm } from '@/systems/wfrp/rules/traits/creature';
 import { isAfraid } from '@/systems/wfrp/rules/traits/fear';
 import { isFrenzied } from '@/systems/wfrp/rules/traits/frenzy';
-import { psychBlocked } from '@/systems/wfrp/rules/traits/passions/blocked';
+import { psychBlocked } from '@/systems/wfrp/rules/traits/psych-immune';
 import { compelTargets, groupsOf } from '@/systems/wfrp/rules/traits/passions/table';
 import { inGroup } from '@/systems/wfrp/rules/traits/creature-group';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
-
-/** `rules` lets the canon trait model apply: a Swarm ignores psychology (p357) */
-export function isPsychImmune(
-    ps: BattleParticipant[],
-    id: string,
-    rules?: Ruleset
-): boolean {
-    if (psychBlocked(ps, id, 'fear')) return true;
-
-    const p = ps.find((o) => o.basicInfo.id === id);
-
-    if (!p) return false;
-
-    // Belligerent: no Fear while the fighter holds Momentum (p358)
-    if (hasCreatureTrait(p, 'belligerent') && wfrpState(p).momentum === true)
-        return true;
-
-    return editionOf(rules).traitModel === 'canon' && isSwarm(p);
-}
 
 const isAnimosity = (e: { kind?: string }) => e.kind === 'animosity';
 

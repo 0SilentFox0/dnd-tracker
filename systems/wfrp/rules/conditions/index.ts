@@ -2,7 +2,7 @@ import {
     reduceWfrpConditionIn,
     UNTIMED_CONDITIONS,
 } from './apply';
-import { applyWfrpConditionShocking } from './apply-shock';
+import { applyWfrpConditionGained } from './apply-gained';
 import {
     isWfrpConditionKey,
     WFRP_CONDITION_KEYS,
@@ -42,7 +42,7 @@ export const WFRP_CONDITIONS: RuleSystemConditions = {
     list: wfrpConditions,
     apply: (ps, id, input) =>
         isWfrpConditionKey(input.key)
-            ? applyWfrpConditionShocking(ps, id, { ...input, key: input.key })
+            ? applyWfrpConditionGained(ps, id, { ...input, key: input.key })
             : { participants: ps, messages: [] },
     reduce: reduceWfrpConditionIn,
     keepDownedAfterVictory: true,

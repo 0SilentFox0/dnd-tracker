@@ -268,7 +268,7 @@ export function disengageMutation(
         if (p.basicInfo.id === id) return next;
 
         return !escaped && foeIds.has(p.basicInfo.id)
-            ? withMomentum(p, true)
+            ? withMomentum(p, true, ctx.meta.rules)
             : p;
     });
 

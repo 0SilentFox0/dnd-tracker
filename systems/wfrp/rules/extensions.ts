@@ -4,6 +4,7 @@ import type {
     SheetPart,
 } from './characteristics/extension-types';
 import type { Characteristics } from './characteristics/keys';
+import type { WfrpCombatExtensions } from './combat/extension-types';
 import type { WfrpParticipantStats } from './combat/participant';
 
 import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
@@ -13,7 +14,7 @@ import {
     SystemNotInstalledError,
 } from '@/lib/utils/rules/systems/lookup';
 
-/** What the base opens to its groups; every list runs in composition order */
+/** What the base opens to its groups; every list runs in composition order. A group opens its own slots by augmenting it */
 export interface WfrpExtensions {
     characteristicReaders?: readonly CharacteristicReader[];
     characteristicFolds?: readonly CharacteristicFold[];
@@ -22,6 +23,7 @@ export interface WfrpExtensions {
     participantStats?: readonly ((
         stored: Characteristics
     ) => Partial<WfrpParticipantStats>)[];
+    combat?: WfrpCombatExtensions;
 }
 
 declare module '@/lib/utils/rules/systems/types' {

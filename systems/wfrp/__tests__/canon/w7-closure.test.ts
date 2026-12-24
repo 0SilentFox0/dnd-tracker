@@ -9,16 +9,16 @@ import type { SpellMagic } from '@/lib/utils/spells/model/schema';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics';
 import { assertWfrpInput } from '@/systems/wfrp/rules/combat/input';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
-import { applyWfrpConditionShocking } from '@/systems/wfrp/rules/conditions/apply-shock';
+import { applyWfrpConditionGained } from '@/systems/wfrp/rules/conditions/apply-gained';
 import { readCorruption } from '@/systems/wfrp/rules/corruption/read';
 import { planCorruptionUndo } from '@/systems/wfrp/rules/corruption/undo';
 import { caster } from '@/systems/wfrp/rules/magic/__tests__/fixtures';
 import { wfrpCastTest } from '@/systems/wfrp/rules/magic/cast-test';
+import { wfrpResetMagicState } from '@/systems/wfrp/rules/magic/reset-state';
 import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { ACTION_SLOT } from '@/systems/wfrp/rules/slots';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
-import { wfrpResetState } from '@/systems/wfrp/rules/state-parts';
 import { WfrpFortuneInputSchema } from '@/systems/wfrp/server/attack-input';
 
 const rulesOf = (preset: 'legacy' | 'canon5e'): Ruleset =>
@@ -180,7 +180,7 @@ describe('W7 closure: Condition while channelling', () => {
             channelledSl: held,
         });
 
-        return applyWfrpConditionShocking([p], 'c', {
+        return applyWfrpConditionGained([p], 'c', {
             key: 'prone',
             round: 1,
             rules,
@@ -222,7 +222,7 @@ describe('W7 closure: last cast for a reactive Dispel', () => {
             spell: 'Bolt',
         });
 
-        const cleared = after && wfrpResetState(after, 'turn');
+        const cleared = after && wfrpResetMagicState(after, 'turn');
 
         expect(cleared && wfrpState(cleared).lastCast).toBeUndefined();
     });

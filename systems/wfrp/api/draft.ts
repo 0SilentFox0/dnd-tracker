@@ -1,11 +1,8 @@
-import type { PurchaseRequest } from '../rules/advancement/plan';
-import type {
-    Characteristics,
-    LedgerEntry,
-} from '../rules/characteristics/keys';
-import type { CanonPicks, SpeciesProfile } from '../rules/creation';
+import type { CanonPicks } from '../rules/creation';
 
+import { campaignPatch, campaignPost } from '@/lib/api/client';
 import type { CharacterTypeValue, GoalKind } from '@/lib/constants/characters';
+import type { Character } from '@/types/characters';
 
 export interface WfrpDraftIdentityInput {
     name: string;
@@ -27,19 +24,16 @@ export interface WfrpDraftInput extends WfrpDraftIdentityInput {
     owner?: { type: CharacterTypeValue; controlledBy: string };
 }
 
-export type AdvanceBody = PurchaseRequest;
+export const createWfrpDraft = (campaignId: string, body: WfrpDraftInput) =>
+    campaignPost<Character>(campaignId, '/characters/draft', body);
 
-export type CareerResult = { characteristics: Characteristics };
-
-export type AdvanceResult = {
-    characteristics: Characteristics;
-    experience: number;
-    available: number;
-    entry: LedgerEntry;
-    knownSpells?: string[];
-};
-
-export interface RaceProfileItem {
-    raceId: string;
-    profile: SpeciesProfile;
-}
+export const updateWfrpDraftIdentity = (
+    campaignId: string,
+    characterId: string,
+    body: WfrpDraftIdentityInput
+) =>
+    campaignPatch<Character>(
+        campaignId,
+        `/characters/${characterId}/draft`,
+        body
+    );

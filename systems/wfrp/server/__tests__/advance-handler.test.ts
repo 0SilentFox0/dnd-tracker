@@ -1,17 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterLogKind } from '@/lib/constants/character-log';
 import { prisma } from '@/lib/db';
 import { lockCharacters } from '@/lib/server/characters/lock';
 import { writeCharacterLog } from '@/lib/server/characters/log';
-import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import {
     availableXp,
     planPurchase,
     planUndo,
 } from '@/systems/wfrp/rules/advancement';
+import { quoteSpell } from '@/systems/wfrp/rules/magic/spell-purchase';
 import {
     advanceCharacter,
     undoAdvance,
@@ -28,8 +29,8 @@ vi.mock('@/lib/db', () => ({
 }));
 vi.mock('@/lib/server/characters/lock', () => ({ lockCharacters: vi.fn() }));
 vi.mock('@/lib/server/characters/log', () => ({ writeCharacterLog: vi.fn() }));
-vi.mock('@/lib/utils/rules/systems/lookup', () => ({ ruleSystemOf: vi.fn() }));
-vi.mock('@/systems/wfrp/rules/advancement', () => ({
+vi.mock('@/systems/wfrp/rules/advancement', async (orig) => ({
+    ...(await orig<object>()),
     planPurchase: vi.fn(),
     planUndo: vi.fn(),
     availableXp: vi.fn(),
@@ -40,7 +41,12 @@ vi.mock('@/systems/wfrp/rules/advancement', () => ({
     }),
     advancementFor: (rules: unknown) => rules,
 }));
-vi.mock('@/systems/wfrp/server/talent-stats', () => ({
+vi.mock('@/systems/wfrp/rules/magic/spell-purchase', async (orig) => ({
+    ...(await orig<object>()),
+    quoteSpell: vi.fn(),
+}));
+vi.mock('@/systems/wfrp/server/talent-stats', async (orig) => ({
+    ...(await orig<object>()),
     loadFeatsById: async () => new Map(),
     withStoredTalentStats: async (
         _db: unknown,
@@ -48,7 +54,8 @@ vi.mock('@/systems/wfrp/server/talent-stats', () => ({
         c: unknown
     ) => c,
 }));
-vi.mock('@/systems/wfrp/server/careers/row', () => ({
+vi.mock('@/systems/wfrp/server/careers/row', async (orig) => ({
+    ...(await orig<object>()),
     toCareerData: (row: { tiers: unknown[] }) => ({ tiers: row.tiers }),
 }));
 
@@ -56,11 +63,14 @@ type Gate = Parameters<typeof advanceCharacter>[0];
 
 const db = vi.mocked(prisma, true);
 
-const gate = (status = 'active'): Gate =>
+const gate = (status = 'active', key = 'wfrp'): Gate =>
     ({
         access: {
             userId: 'u1',
-            campaign: { id: 'camp', rules: { advancement: { mode: 'x' } } },
+            campaign: {
+                id: 'camp',
+                rules: { system: { key }, advancement: { mode: 'x' } },
+            },
         },
         character: { id: 'c1', campaignId: 'camp', status },
     }) as unknown as Gate;
@@ -92,9 +102,6 @@ beforeEach(() => {
     vi.resetAllMocks();
     db.$transaction.mockImplementation(((fn: (tx: unknown) => unknown) =>
         fn(db)) as never);
-    vi.mocked(ruleSystemOf).mockReturnValue({
-        advancement: {},
-    } as unknown as ReturnType<typeof ruleSystemOf>);
     vi.mocked(availableXp).mockReturnValue(42);
 });
 
@@ -102,17 +109,15 @@ describe('advancement guards', () => {
     const runs = [
         [
             'advance',
-            () => advanceCharacter(gate(), { kind: 'skill', key: 'k' }),
+            (g = gate()) => advanceCharacter(g, { kind: 'skill', key: 'k' }),
         ],
-        ['undo', () => undoAdvance(gate())],
+        ['undo', (g = gate()) => undoAdvance(g)],
     ] as const;
 
     it.each(runs)(
         '%s: 409 when the system has no advancement',
         async (_n, run) => {
-            vi.mocked(ruleSystemOf).mockReturnValue({} as never);
-
-            await expect(run()).rejects.toMatchObject({
+            await expect(run(gate('active', 'dnd5e'))).rejects.toMatchObject({
                 message: WFRP_ERRORS.ADVANCE_NOT_SUPPORTED,
                 status: 409,
             });
@@ -327,6 +332,7 @@ describe('spell purchase (SPELL-2)', () => {
             next,
             entry: spellEntry,
         } as never);
+        vi.mocked(quoteSpell).mockReturnValue({ cost: 100, from: 1 });
 
         const result = await advanceCharacter(gate(), {
             kind: 'spell',
@@ -338,11 +344,18 @@ describe('spell purchase (SPELL-2)', () => {
             select: { id: true, lists: true },
         });
 
-        const req = vi.mocked(planPurchase).mock.calls[0]![0];
-
-        expect(req.spell).toMatchObject({
-            known: ['a'],
-            lists: { a: ['School of Embers'], b: ['School of Embers'] },
+        expect(quoteSpell).toHaveBeenCalledWith(
+            {
+                picks: [],
+                known: ['a'],
+                lists: { a: ['School of Embers'], b: ['School of Embers'] },
+            },
+            new Set(),
+            'b'
+        );
+        expect(vi.mocked(planPurchase).mock.calls[0]![0].quoted).toEqual({
+            cost: 100,
+            from: 1,
         });
         expect(db.character.update).toHaveBeenCalledWith({
             where: { id: 'c1' },

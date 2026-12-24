@@ -413,7 +413,7 @@ export type ActionAssertCtx =
           map?: BattleMapConfig | null;
           rules?: Ruleset;
       }
-    | { kind: 'cast'; actor: BattleParticipant; cn?: number };
+    | { kind: 'cast'; actor: BattleParticipant; cn?: number; rules?: Ruleset };
 
 export interface RuleSystemCombat {
     /** Critical-hit thresholds and effects of the campaign rules; absent means the neutral defaults */

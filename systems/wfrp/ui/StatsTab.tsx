@@ -2,7 +2,6 @@
 
 import { useTranslations } from 'next-intl';
 
-import { CorruptionBlock } from './corruption/CorruptionBlock';
 import { CharacteristicsGrid } from './CharacteristicsGrid';
 import { SkillsList } from './SkillsList';
 
@@ -21,16 +20,13 @@ export function StatsTab({ section, onRoll, canRoll }: StatsTabProps) {
     if (!block) return null;
 
     return section === 'top' ? (
-        <>
-            <HudSection title={t('characteristics')}>
-                <CharacteristicsGrid
-                    block={block}
-                    onRoll={onRoll}
-                    canRoll={canRoll}
-                />
-            </HudSection>
-            <CorruptionBlock />
-        </>
+        <HudSection title={t('characteristics')}>
+            <CharacteristicsGrid
+                block={block}
+                onRoll={onRoll}
+                canRoll={canRoll}
+            />
+        </HudSection>
     ) : (
         <HudSection title={t('skills')}>
             <SkillsList block={block} onRoll={onRoll} canRoll={canRoll} />

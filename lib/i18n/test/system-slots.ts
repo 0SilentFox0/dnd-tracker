@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 
 const ROOT = process.cwd();
@@ -103,21 +103,52 @@ const importMap = (file: string, text: string): Map<string, string> => {
     return out;
 };
 
+/** `ui/index.ts` and, while a base is still composed of groups, its `ui/groups/*.ts` */
+const uiEntriesOf = (moduleId: string): string[] => {
+    const ui = `systems/${moduleId}/ui`;
+
+    const groups = join(ROOT, ui, 'groups');
+
+    return [
+        `${ui}/index.ts`,
+        ...(existsSync(groups)
+            ? readdirSync(groups)
+                  .filter((f) => f.endsWith('.ts') && f !== 'index.ts')
+                  .sort()
+                  .map((f) => `${ui}/groups/${f}`)
+            : []),
+    ].filter((f) => existsSync(join(ROOT, f)));
+};
+
 /** Components (.tsx; hooks and data helpers hold no markup) held by each slot of a module's `ui/index.ts` (the registry object the route graph cannot see into). */
 export function slotFilesOf(moduleId: string): SlotFiles {
-    const file = `systems/${moduleId}/ui/index.ts`;
+    const out: SlotFiles = { slots: new Map(), dmPages: new Map() };
 
+    for (const entry of uiEntriesOf(moduleId)) {
+        const { slots, dmPages } = entrySlots(entry);
+
+        for (const [from, to] of [
+            [slots, out.slots],
+            [dmPages, out.dmPages],
+        ] as const)
+            for (const [key, files] of from)
+                to.set(key, [...new Set([...(to.get(key) ?? []), ...files])]);
+    }
+
+    return out;
+}
+
+function entrySlots(file: string): SlotFiles {
     const result: SlotFiles = { slots: new Map(), dmPages: new Map() };
-
-    if (!existsSync(join(ROOT, file))) return result;
 
     const text = readFileSync(join(ROOT, file), 'utf8');
 
     const imports = importMap(file, text);
 
-    const decl = /export const \w+_MODULE_UI\b[\s\S]*?=\s*(?:\w+<[^>]*>\()?(?:\(\)\s*=>\s*)?\(?\{/.exec(
-        text
-    );
+    const decl =
+        /const \w+_UI(?::\s*[\w<>]+)?\s*=\s*(?:\w+<[^>]*>\(|\{\s*id:[^{}]*?build:\s*)?(?:\(\w*\)\s*=>\s*)?\(?\{/.exec(
+            text
+        );
 
     if (!decl) return result;
 

@@ -1,15 +1,10 @@
 import { randomUUID } from 'node:crypto';
 
-import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CharacterStatus } from '@/lib/constants/characters';
 import { characteristicsJson } from '@/lib/server/characters/core/characteristics-json';
 import {
     advanceGameClock,
-    assertNotInActiveBattle,
     type CharacterGate,
     ContentError,
-    lockCharacters,
-    prisma,
     readSheetEffects,
     sheetActiveEffects,
     writeCharacterLog,
@@ -35,53 +30,28 @@ import type {
     CorruptionUndoInput,
 } from '@/systems/wfrp/server/corruption-schemas';
 import {
+    assertActiveCharacter,
+    type LockedCharacter,
+    type Tx,
+    withLockedCharacter,
+} from '@/systems/wfrp/server/locked-character';
+import {
     loadTalentFeats,
     talentAbilitiesOf,
 } from '@/systems/wfrp/server/talents';
 
-export function prepare({ access, character }: CharacterGate) {
-    const corruption = ruleSystemOf(access.campaign.rules).corruption;
+function prepare(gate: CharacterGate) {
+    const corruption = ruleSystemOf(gate.access.campaign.rules).corruption;
 
     if (!corruption)
         throw new ContentError(WFRP_ERRORS.CORRUPTION_UNSUPPORTED, 409);
 
-    if (character.status !== CharacterStatus.ACTIVE)
-        throw new ContentError(API_ERRORS.REST_CHARACTERS_INVALID, 400);
+    assertActiveCharacter(gate);
 
     return { planGrant, planUndo: planCorruptionUndo };
 }
 
-export type Tx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
-
-export type LockedCharacter = NonNullable<
-    Awaited<ReturnType<typeof lockCharacters>> extends Map<string, infer V>
-        ? V
-        : never
->;
-
-export function withLockedCharacter<T>(
-    { access, character }: CharacterGate,
-    run: (tx: Tx, locked: LockedCharacter) => Promise<T>
-) {
-    return prisma.$transaction(async (tx) => {
-        const locked = (await lockCharacters(tx, [character.id])).get(
-            character.id
-        );
-
-        if (!locked)
-            throw new ContentError(API_ERRORS.CHARACTER_NOT_FOUND, 404);
-
-        await assertNotInActiveBattle(
-            access.campaign.id,
-            [character.id],
-            WFRP_ERRORS.CORRUPTION_IN_BATTLE
-        );
-
-        return run(tx, locked);
-    });
-}
-
-export async function saveCorruption(
+async function saveCorruption(
     tx: Tx,
     characterId: string,
     locked: LockedCharacter,
@@ -282,18 +252,3 @@ export async function undoCorruption(
         return { corruption: result.state };
     });
 }
-
-/** One write for the sheet columns the settle step touches */
-export const saveSettled = (
-    tx: Tx,
-    characterId: string,
-    characteristics: object,
-    resources: Record<string, unknown>
-) =>
-    tx.character.update({
-        where: { id: characterId },
-        data: {
-            characteristics: characteristicsJson(characteristics),
-            resources: characteristicsJson(resources),
-        },
-    });

@@ -3,9 +3,9 @@ import { withMomentum } from '../combat/momentum';
 import { yardsToFeet } from '../combat/movement';
 import { participantChars } from '../combat/participant';
 import { editionOf } from '../edition';
+import { wfrpExt } from '../extensions';
 import { wfrpState, withWfrpState } from '../state';
 import { isSwarm } from '../traits/creature';
-import { frenzyMoveAllowed, isFrenzied } from '../traits/frenzy';
 import { isBiggerThan } from '../traits/size';
 import { wfrpMoveTest } from './move-test';
 
@@ -23,7 +23,7 @@ import type {
 } from '@/lib/utils/rules/systems/types';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 
-/** A Frenzied fighter only closes in on its nearest foe (p184); engaged fighters cannot leave melee without Disengage (p163), a Swarm excepted (p357); a Charge earns Momentum from the distance actually moved (p163) */
+/** Engaged fighters cannot leave melee without Disengage (p163), a Swarm excepted (p357); a Charge earns Momentum from the distance actually moved (p163) */
 function moveEndChecks(ctx: MoveEndCtx): TurnHookResult {
     const { mover, start, map, participants, cost, rules } = ctx;
 
@@ -31,15 +31,7 @@ function moveEndChecks(ctx: MoveEndCtx): TurnHookResult {
 
     const out = { participants, messages: [] };
 
-    if (
-        edition.psychologyModel === 'extended' &&
-        isFrenzied(mover) &&
-        !frenzyMoveAllowed(participants, mover, start, map)
-    )
-        throw new BattleRuleError(
-            'action_rejected',
-            WFRP_ERRORS.FRENZY_MOVE_TOWARD
-        );
+    for (const check of wfrpExt(rules).combat?.assertMoveEnd ?? []) check(ctx);
 
     if (edition.momentumModel !== 'participant') return out;
 
@@ -80,7 +72,7 @@ function moveEndChecks(ctx: MoveEndCtx): TurnHookResult {
     if (!target || feet < yardsToFeet(participantChars(mover).move))
         return out;
 
-    const charged = withMomentum(mover, true);
+    const charged = withMomentum(mover, true, rules);
 
     if (charged === mover) return out;
 

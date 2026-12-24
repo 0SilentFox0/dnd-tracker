@@ -159,6 +159,7 @@ export async function assertCasterMayCast(
         kind: 'cast',
         actor: caster,
         cn: definition.casting?.magic?.cn,
+        rules: ctx.meta.rules,
     });
 
     if (!data.preview && !legendaryAbility)

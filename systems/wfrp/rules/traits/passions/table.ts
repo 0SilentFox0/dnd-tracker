@@ -2,7 +2,7 @@ import { inPlay, isHostile,resolvedAbilitiesOf } from '@/lib/utils/battle/kit';
 import { wfrpState } from '@/systems/wfrp/rules/state';
 import type { PassionKind } from '@/systems/wfrp/rules/trait-kinds';
 import { inGroup } from '@/systems/wfrp/rules/traits/creature-group';
-import { psychBlocked } from '@/systems/wfrp/rules/traits/passions/blocked';
+import { psychBlocked } from '@/systems/wfrp/rules/traits/psych-immune';
 import { traitEffects } from '@/systems/wfrp/rules/traits/read';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';

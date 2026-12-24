@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import '@/lib/test/install-systems';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import { assertNotInActiveBattle } from '@/lib/server/characters/battle-lock';
 import { lockCharacters } from '@/lib/server/characters/lock';
 import { writeCharacterLog } from '@/lib/server/characters/log';
 import { ContentError } from '@/lib/server/content/errors';
-import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import { planExposureTest } from '@/systems/wfrp/rules/corruption/exposure';
 import { planGrant } from '@/systems/wfrp/rules/corruption/plan-grant';
@@ -23,7 +23,6 @@ vi.mock('@/lib/server/characters/battle-lock', () => ({
 }));
 vi.mock('@/lib/server/characters/lock', () => ({ lockCharacters: vi.fn() }));
 vi.mock('@/lib/server/characters/log', () => ({ writeCharacterLog: vi.fn() }));
-vi.mock('@/lib/utils/rules/systems', () => ({ ruleSystemOf: vi.fn() }));
 vi.mock('@/systems/wfrp/rules/corruption/exposure', () => ({
     planExposureTest: vi.fn(),
 }));
@@ -35,11 +34,14 @@ type Gate = Parameters<typeof grantCorruption>[0];
 
 const db = vi.mocked(prisma, true);
 
-const gate = (status = 'active'): Gate =>
+const gate = (status = 'active', key = 'wfrp'): Gate =>
     ({
         access: {
             userId: 'u1',
-            campaign: { id: 'camp', rules: { tables: {} } },
+            campaign: {
+                id: 'camp',
+                rules: { system: { key }, tables: {} },
+            },
         },
         character: { id: 'c1', status },
     }) as unknown as Gate;
@@ -78,19 +80,17 @@ beforeEach(() => {
     vi.resetAllMocks();
     db.$transaction.mockImplementation(((fn: (tx: unknown) => unknown) =>
         fn(db)) as never);
-    vi.mocked(ruleSystemOf).mockReturnValue({
-        corruption: {},
-    } as unknown as ReturnType<typeof ruleSystemOf>);
 });
 
 describe.each([
-    ['grant', () => grantCorruption(gate(), { points: 2, reason: 'r' })],
-    ['undo', () => undoCorruption(gate(), { grantId: 'g1' })],
-])('%s guards', (_name, run) => {
+    [
+        'grant',
+        (g = gate()) => grantCorruption(g, { points: 2, reason: 'r' }),
+    ],
+    ['undo', (g = gate()) => undoCorruption(g, { grantId: 'g1' })],
+] as const)('%s guards', (_name, run) => {
     it('409 when the rule system has no corruption', async () => {
-        vi.mocked(ruleSystemOf).mockReturnValue({} as never);
-
-        await expect(run()).rejects.toMatchObject({
+        await expect(run(gate('active', 'dnd5e'))).rejects.toMatchObject({
             message: WFRP_ERRORS.CORRUPTION_UNSUPPORTED,
             status: 409,
         });
@@ -275,6 +275,7 @@ describe('grantCorruption exposure', () => {
         const g = gate();
 
         (g.access.campaign as { rules: unknown }).rules = {
+            system: { key: 'wfrp' },
             tables: {},
             edition: { preset: 'canon5e' },
         };

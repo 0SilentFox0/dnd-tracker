@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import '@/lib/test/install-systems';
 import { applyStashAction } from '@/lib/utils/inventory/stash-actions';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
@@ -14,7 +15,10 @@ vi.mock('@/systems/wfrp/server/downtime/repo', () => ({
     lockArtifacts: vi.fn(),
     loadStash: vi.fn(),
 }));
-vi.mock('@/lib/utils/rules/systems', () => ({ ruleSystemOf: vi.fn() }));
+vi.mock('@/lib/utils/rules/systems', async (orig) => ({
+    ...(await orig<object>()),
+    ruleSystemOf: vi.fn(),
+}));
 vi.mock('@/lib/utils/inventory/stash-actions', () => ({
     applyStashAction: vi.fn(),
 }));

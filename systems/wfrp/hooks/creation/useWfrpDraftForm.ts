@@ -14,7 +14,7 @@ import { useCampaignMembers } from '@/lib/hooks/campaigns';
 import { useCharacterQuiz } from '@/lib/hooks/characters';
 import { cryptoRandom } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';
-import type { WfrpDraftIdentityInput } from '@/systems/wfrp/api/types';
+import type { WfrpDraftIdentityInput } from '@/systems/wfrp/api/draft';
 import {
     buildWfrpQuiz,
     stepOfError,

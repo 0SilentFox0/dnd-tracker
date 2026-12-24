@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import '@/lib/test/install-systems';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import { assertNotInActiveBattle } from '@/lib/server/characters/battle-lock';
@@ -42,7 +43,10 @@ vi.mock('@/lib/server/characters/core/stash-state', () => ({
         copper: p.cp,
     }),
 }));
-vi.mock('@/lib/utils/rules/systems', () => ({ ruleSystemOf: vi.fn() }));
+vi.mock('@/lib/utils/rules/systems', async (orig) => ({
+    ...(await orig<object>()),
+    ruleSystemOf: vi.fn(),
+}));
 vi.mock('@/lib/utils/characters/hero-hp', () => ({
     characterBaseHp: () => ({ total: 20 }),
 }));

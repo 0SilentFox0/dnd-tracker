@@ -10,7 +10,11 @@ import { wfrpMiscast } from './miscast';
 import { applyDamageConsequences, findParticipant, replaceParticipant, type Ruleset, textRef } from '@/lib/utils/battle/kit';
 import { rollDie } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';
-import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
+import type {
+    SystemConditionResult,
+    TurnHook,
+    TurnSubjectCtx,
+} from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
 
 type Ctx = { rules: Ruleset; rng: Rng; round: number };
@@ -134,3 +138,8 @@ export function channelUpkeep(
         ],
     };
 }
+
+export const wfrpChannelUpkeep: TurnHook<TurnSubjectCtx> = (ctx) =>
+    editionOf(ctx.rules).magicModel === 'canon5e'
+        ? channelUpkeep(ctx.participants, ctx.id, ctx)
+        : { participants: ctx.participants, messages: [] };

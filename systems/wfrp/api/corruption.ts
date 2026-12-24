@@ -6,7 +6,6 @@ import type {
     CorruptionUndoBody,
     CorruptionUndoResult,
 } from '@/systems/wfrp/rules/corruption/api-types';
-import type { PendingSettleResult } from '@/systems/wfrp/rules/pending-settle';
 
 export const postCorruptionGrant = (
     campaignId: string,
@@ -28,11 +27,4 @@ export const postCorruptionUndo = (
         campaignId,
         systemPath.character(characterId, 'corruption.undo'),
         body
-    );
-
-export const postPendingSettle = (campaignId: string, characterId: string) =>
-    campaignPost<PendingSettleResult>(
-        campaignId,
-        systemPath.character(characterId, 'pending.settle'),
-        {}
     );

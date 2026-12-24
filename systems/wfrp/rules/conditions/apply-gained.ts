@@ -1,6 +1,4 @@
-import { editionOf } from '../edition';
-import { channelShock } from '../magic/channel-loss';
-import { wfrpState } from '../state';
+import { wfrpExt } from '../extensions';
 import { applyWfrpCondition } from './apply';
 import type { WfrpConditionKey } from './catalog';
 import { conditionLevel } from './levels';
@@ -12,8 +10,8 @@ import type {
 } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
 
-/** A newly applied Condition on a channelling caster calls for a Hard Cool test, canon5e (p236) */
-export function applyWfrpConditionShocking(
+/** Applies a Condition and lets the groups answer when its level went up */
+export function applyWfrpConditionGained(
     ps: BattleParticipant[],
     id: string,
     input: SystemConditionApply
@@ -26,25 +24,26 @@ export function applyWfrpConditionShocking(
 
     const after = findParticipant(out.participants, id);
 
+    const { rules, rng, round } = input;
+
     if (
         !before ||
         !after ||
-        !input.rules ||
-        !input.rng ||
-        editionOf(input.rules).magicModel !== 'canon5e' ||
-        !wfrpState(after).channelledSl ||
+        !rules ||
+        !rng ||
         conditionLevel(after, key) <= conditionLevel(before, key)
     )
         return out;
 
-    const shock = channelShock(out.participants, id, {
-        rules: input.rules,
-        rng: input.rng,
-        round: input.round,
-    });
+    return (wfrpExt(rules).combat?.conditionGained ?? []).reduce(
+        (acc, hook) => {
+            const next = hook(acc.participants, id, { rules, rng, round });
 
-    return {
-        participants: shock.participants,
-        messages: [...out.messages, ...shock.messages],
-    };
+            return {
+                participants: next.participants,
+                messages: [...acc.messages, ...next.messages],
+            };
+        },
+        out
+    );
 }

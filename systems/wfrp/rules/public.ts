@@ -171,4 +171,4 @@ export {
     wfrpTargetable,
     withoutInvisibility,
 } from '@/systems/wfrp/rules/combat/targetable';
-export { warWizardWaiver } from '@/systems/wfrp/rules/combat/war-wizard';
+export { warWizardWaiver } from '@/systems/wfrp/rules/magic/war-wizard';

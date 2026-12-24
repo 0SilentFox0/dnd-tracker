@@ -17,11 +17,8 @@ import { coolTarget, selfTest } from '../../rules/percentile/psych-test';
 import { COOL_REF } from '../../rules/percentile/test-bonus';
 import { wfrpState, withWfrpState } from '../../rules/state';
 import { isFrenzied } from '../../rules/traits/frenzy';
-import {
-    animosityToward,
-    hatesTarget,
-    isPsychImmune,
-} from '../../rules/traits/passions';
+import { animosityToward, hatesTarget } from '../../rules/traits/passions';
+import { isPsychImmune } from '../../rules/traits/psych-immune';
 import { requireOwnTurnActor } from './preamble';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';

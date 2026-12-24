@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import '@/lib/test/install-systems';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
 vi.mock('@/systems/wfrp/hooks/magic/useMalignantToggle', () => ({

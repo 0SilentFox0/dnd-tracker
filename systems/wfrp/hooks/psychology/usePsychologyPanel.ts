@@ -9,7 +9,7 @@ import {
 } from '@/lib/hooks/battle';
 import { inPlay } from '@/lib/utils/abilities/engine/core/participants';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
-import { frenzyOp, intimidateOp, passionOp } from '@/systems/wfrp/api/battle';
+import { frenzyOp, intimidateOp, passionOp } from '@/systems/wfrp/api/battle-psychology';
 import { editionOf } from '@/systems/wfrp/rules/edition';
 import { wfrpState } from '@/systems/wfrp/rules/state';
 import { isFrenzied, mayFrenzy } from '@/systems/wfrp/rules/traits/frenzy';

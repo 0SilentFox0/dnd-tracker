@@ -32,9 +32,10 @@ export function withTalentMomentum(
 
             const next = r.targetUpdate?.(p) ?? p;
 
-            const kept = reversal && held ? withMomentum(next, true) : next;
+            const kept =
+                reversal && held ? withMomentum(next, true, ctx.rules) : next;
 
-            return slayer ? withMomentum(kept, true) : kept;
+            return slayer ? withMomentum(kept, true, ctx.rules) : kept;
         },
     };
 }

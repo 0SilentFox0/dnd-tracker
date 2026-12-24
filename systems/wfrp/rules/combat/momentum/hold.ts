@@ -1,7 +1,7 @@
 import { editionOf } from '../../edition';
+import { wfrpExt, type WfrpRulesRef } from '../../extensions';
 import { ATTACK_SLOT, type SceneMomentum } from '../../slots';
 import { wfrpState, withWfrpState } from '../../state';
-import { isAfraid } from '../../traits/fear';
 import { hasTalent } from '../../traits/talents';
 import { wfrpAttackBlocked } from '../disarm';
 import { isDistracted } from '../trade-markers';
@@ -50,12 +50,19 @@ export function settle(
 export const hasMomentum = (p: BattleParticipant): boolean =>
     wfrpState(p).momentum === true;
 
-/** An afraid fighter cannot gain Momentum (p183) */
+export const momentumBlocked = (
+    p: BattleParticipant,
+    rules?: WfrpRulesRef
+): boolean =>
+    (wfrpExt(rules).combat?.momentumBlocked ?? []).some((blocks) => blocks(p));
+
 export const withMomentum = (
     p: BattleParticipant,
-    on: boolean
+    on: boolean,
+    rules?: WfrpRulesRef
 ): BattleParticipant =>
-    hasMomentum(p) === on || (on && (isAfraid(p) || isDistracted(p)))
+    hasMomentum(p) === on ||
+    (on && (isDistracted(p) || momentumBlocked(p, rules)))
         ? p
         : withWfrpState(p, { momentum: on ? true : undefined });
 

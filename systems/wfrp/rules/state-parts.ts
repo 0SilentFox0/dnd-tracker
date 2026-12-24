@@ -1,12 +1,10 @@
 import { fortuneMax } from './characteristics/keys';
 import { expireFortune } from './percentile/fortune-temp';
 import { sessionUsedOf } from './percentile/session-power';
-import { hasFury, isFrenzied } from './traits/frenzy';
 import { editionOf } from './edition';
 import { PARTICIPANT_SLOT } from './slots';
 import { wfrpState, withWfrpState } from './state';
 
-import { withAttacksLeft } from '@/lib/utils/battle/attack/attacks-left';
 import { findParticipant, replaceParticipant } from '@/lib/utils/battle/kit';
 import { poolValue } from '@/lib/utils/characters/resources/pools';
 import type {
@@ -67,44 +65,30 @@ export const wfrpResetState: TurnStateReset = (p, scope) => {
     const {
         conditionTests,
         momentumAttack,
-        noMagicThisTurn,
         lastHand,
         moveMode,
-        channelledNow,
-        lastCast,
         meleeHit,
         defensive,
         breathRoll,
     } = wfrpState(p);
 
-    const cleared =
-        conditionTests ||
+    return conditionTests ||
         momentumAttack ||
-        noMagicThisTurn ||
         lastHand ||
         moveMode ||
-        channelledNow ||
-        lastCast ||
         meleeHit ||
         defensive ||
         breathRoll
-            ? withWfrpState(p, {
-                  conditionTests: undefined,
-                  momentumAttack: undefined,
-                  noMagicThisTurn: undefined,
-                  lastHand: undefined,
-                  moveMode: undefined,
-                  channelledNow: undefined,
-                  lastCast: undefined,
-                  meleeHit: undefined,
-                  defensive: undefined,
-                  breathRoll: undefined,
-              })
-            : p;
-
-    return isFrenzied(cleared) && !hasFury(cleared)
-        ? withAttacksLeft(cleared, 1)
-        : cleared;
+        ? withWfrpState(p, {
+              conditionTests: undefined,
+              momentumAttack: undefined,
+              lastHand: undefined,
+              moveMode: undefined,
+              meleeHit: undefined,
+              defensive: undefined,
+              breathRoll: undefined,
+          })
+        : p;
 };
 
 /** Same-hand and Charge blocks belong to the owner's turn: they must not leak into off-turn strikes (p164, p167) */

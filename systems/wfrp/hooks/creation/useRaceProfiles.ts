@@ -4,7 +4,7 @@ import { useCrudMutation } from '@/lib/hooks/common';
 import { raceProfileKeys } from '@/lib/hooks/races';
 import { REFERENCE_STALE_MS } from '@/lib/providers/query-provider';
 import { getRaceProfiles, saveRaceProfile } from '@/systems/wfrp/api/races';
-import type { RaceProfileItem } from '@/systems/wfrp/api/types';
+import type { RaceProfileItem } from '@/systems/wfrp/api/races';
 import type { SpeciesProfile } from '@/systems/wfrp/rules/creation';
 
 export function useRaceProfiles(

@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import type { useStoryQuiz } from './useStoryQuiz';
 
-import type { WfrpDraftIdentityInput } from '@/systems/wfrp/api/types';
+import type { WfrpDraftIdentityInput } from '@/systems/wfrp/api/draft';
 import { resolveStoryIdentity } from '@/systems/wfrp/rules/creation/story/resolve';
 
 export function useWfrpIdentityDraft({

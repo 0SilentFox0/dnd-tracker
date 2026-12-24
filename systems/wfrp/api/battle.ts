@@ -69,56 +69,6 @@ export const movementOp = (body: MovementOpBody): SystemOpBody => ({
     body,
 });
 
-export interface DispelBody {
-    participantId: string;
-    targetId: string;
-    mode: 'persistent';
-    roll?: number;
-    serverRoll?: boolean;
-}
-
-export const dispelOp = (body: DispelBody): SystemOpBody => ({
-    action: 'dispel',
-    body,
-});
-
-export const sustainZoneOp = (body: {
-    participantId: string;
-    zoneId: string;
-    roll?: number;
-    serverRoll?: boolean;
-}): SystemOpBody => ({
-    action: 'sustain-zone',
-    body,
-});
-
-export const malignantOp = (
-    participantId: string,
-    on: boolean
-): SystemOpBody => ({
-    action: 'malignant',
-    body: { participantId, on },
-});
-
-export const frenzyOp = (body: {
-    participantId: string;
-    roll?: number;
-    serverRoll?: boolean;
-}): SystemOpBody => ({
-    action: 'frenzy',
-    body,
-});
-
-export const intimidateOp = (body: {
-    participantId: string;
-    targetId: string;
-    roll?: number;
-    serverRoll?: boolean;
-}): SystemOpBody => ({
-    action: 'intimidate',
-    body,
-});
-
 export const talentActionOp = (body: {
     participantId: string;
     targetId: string;
@@ -127,15 +77,6 @@ export const talentActionOp = (body: {
     serverRoll?: boolean;
 }): SystemOpBody => ({
     action: 'talent-action',
-    body,
-});
-
-export const passionOp = (body: {
-    participantId: string;
-    mode: 'vent' | 'release';
-    key?: string;
-}): SystemOpBody => ({
-    action: 'passion',
     body,
 });
 

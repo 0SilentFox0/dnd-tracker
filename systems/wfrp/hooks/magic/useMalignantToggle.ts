@@ -6,7 +6,7 @@ import {
     useBattleSceneData,
     useBattleSceneStatus,
 } from '@/lib/hooks/battle';
-import { malignantOp } from '@/systems/wfrp/api/battle';
+import { malignantOp } from '@/systems/wfrp/api/battle-magic';
 import { editionOf } from '@/systems/wfrp/rules/edition';
 import { wfrpState } from '@/systems/wfrp/rules/state';
 import type { BattleParticipant } from '@/types/battle';

@@ -12,11 +12,11 @@ import {
     fortuneMax,
     readCharacteristics,
 } from '@/systems/wfrp/rules/characteristics/keys';
-import { wfrpLoseChannelled } from '@/systems/wfrp/rules/combat/lose-channelled';
 import {
     hasMomentum,
     loseMomentum,
     spendMomentum,
+    wfrpMomentumOnDamage,
     withMomentum,
 } from '@/systems/wfrp/rules/combat/momentum';
 import { resolveOpposed } from '@/systems/wfrp/rules/combat/opposed';
@@ -141,7 +141,7 @@ describe('canon: Momentum (p168)', () => {
 
         const result = { participant: p, participants: [p], messages: [] };
 
-        const next = wfrpLoseChannelled({ amount: 2 } as never, result);
+        const next = wfrpMomentumOnDamage({ amount: 2 } as never, result);
 
         expect(hasMomentum(next.participant)).toBe(false);
     });

@@ -3,6 +3,7 @@ import {
     type Characteristics,
     type LedgerEntry,
 } from '../characteristics/keys';
+import type { PurchaseDiscount } from './extension-types';
 
 export type UndoResult =
     | { ok: true; next: Characteristics; entry: LedgerEntry }
@@ -26,32 +27,24 @@ function dropTick(
     };
 }
 
-export function planUndo(characteristics: Characteristics): UndoResult {
+export function planUndo(
+    characteristics: Characteristics,
+    discount?: PurchaseDiscount
+): UndoResult {
     const result = undoLast(characteristics);
 
     if (!result.ok) return result;
 
-    const next = dropTick(result.next, result.entry.tick);
-
     const { entry } = result;
 
-    if (!entry.discount) return { ...result, next };
+    const undone = dropTick(result.next, entry.tick);
 
-    if (next.downtime?.training) return { ok: false, error: 'LEDGER_STALE' };
+    const next =
+        entry.discount && discount ? discount.restore(undone, entry) : undone;
 
-    const training = {
-        kind: entry.kind as 'characteristic' | 'skill',
-        key: entry.key,
-        discount: entry.discount,
-    };
-
-    return {
-        ...result,
-        next: {
-            ...next,
-            downtime: { ...(next.downtime ?? { ailments: [] }), training },
-        },
-    };
+    return next
+        ? { ...result, next }
+        : { ok: false, error: 'LEDGER_STALE' };
 }
 
 function undoLast(characteristics: Characteristics): UndoResult {

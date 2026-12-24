@@ -12,6 +12,7 @@ import type {
 import { collectAttackMods } from '@/systems/wfrp/rules/combat/attack-mods';
 import { OFFHAND_SL_PENALTY } from '@/systems/wfrp/rules/combat/constants';
 import { deniesAdvantage } from '@/systems/wfrp/rules/combat/deny-advantage';
+import { sumOf } from '@/systems/wfrp/rules/combat/extension-types';
 import { fumbleModelOf } from '@/systems/wfrp/rules/combat/fumble';
 import { asLocation } from '@/systems/wfrp/rules/combat/location';
 import { refsOf } from '@/systems/wfrp/rules/combat/resolve-attack/result';
@@ -29,6 +30,7 @@ import {
     qualityFumbleFrom,
     qualityToHit,
 } from '@/systems/wfrp/rules/equipment/quality-effects';
+import { wfrpExt } from '@/systems/wfrp/rules/extensions';
 import type { PercentileAttackDetails } from '@/systems/wfrp/rules/percentile/details';
 import {
     applyFortune,
@@ -42,7 +44,6 @@ import {
 import { wfrpTestBonus } from '@/systems/wfrp/rules/percentile/test-bonus';
 import { ACTION_SLOT, ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
 import { withWfrpState } from '@/systems/wfrp/rules/state';
-import { hatredSl } from '@/systems/wfrp/rules/traits/passions';
 import { sizeHitMod } from '@/systems/wfrp/rules/traits/size';
 import { hasTalent } from '@/systems/wfrp/rules/traits/talents';
 
@@ -127,9 +128,6 @@ function slBonusOf(
             ? OFFHAND_SL_PENALTY
             : 0;
 
-    const hatred =
-        edition.psychologyModel === 'extended' ? hatredSl(attacker, target) : 0;
-
     const auraSl = wfrpTestBonus(
         withSelf(participants, attacker),
         attacker.basicInfo.id,
@@ -141,7 +139,7 @@ function slBonusOf(
         (fortuneEdge && !reverse ? 1 : 0) +
         talentSl +
         auraSl +
-        hatred -
+        sumOf(wfrpExt(ctx.rules).combat?.attackSl, ctx) -
         offHandPenalty +
         attackSl.penalty
     );

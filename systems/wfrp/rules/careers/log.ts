@@ -1,0 +1,22 @@
+import { line, type LogDescriber, num } from '../log/describe';
+
+export const describeCareerLog: LogDescriber = (kind, d) => {
+    switch (kind) {
+        case 'advance':
+            return d.undo
+                ? line('advanceUndo', {
+                      kind: String(d.kind),
+                      key: String(d.key),
+                      from: num(d.from),
+                      to: num(d.to),
+                      cost: num(d.cost),
+                  })
+                : null;
+        case 'career_set':
+            return line('careerSet', { name: String(d.name ?? '') });
+        case 'career_advance':
+            return line('careerAdvance', { tier: num(d.tier) });
+        default:
+            return null;
+    }
+};

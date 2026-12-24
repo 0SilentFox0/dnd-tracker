@@ -1,0 +1,61 @@
+import type { SystemServer } from '@/lib/server/systems/types';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+
+export const PSYCHOLOGY_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
+    frenzy: {
+        settings: {
+            access: 'member',
+            blockedByMode: true,
+            rateLimitScope: 'attack',
+            missing: WFRP_ERRORS.MOMENTUM_UNSUPPORTED,
+        },
+        serverDice: {
+            placeholder: { serverRoll: true },
+            roll: () => ({ serverRoll: true }),
+        },
+        load: async () => {
+            const { frenzyMutation, frenzySchema } = await import(
+                '@/systems/wfrp/server/battle/frenzy-mutation'
+            );
+
+            return { schema: frenzySchema, mutate: frenzyMutation };
+        },
+    },
+    intimidate: {
+        settings: {
+            access: 'member',
+            blockedByMode: true,
+            rateLimitScope: 'attack',
+            missing: WFRP_ERRORS.MOMENTUM_UNSUPPORTED,
+        },
+        serverDice: {
+            placeholder: { serverRoll: true },
+            roll: () => ({ serverRoll: true }),
+        },
+        load: async () => {
+            const { intimidateMutation, intimidateSchema } = await import(
+                '@/systems/wfrp/server/battle/intimidate-mutation'
+            );
+
+            return {
+                schema: intimidateSchema,
+                mutate: intimidateMutation,
+            };
+        },
+    },
+    passion: {
+        settings: {
+            access: 'member',
+            blockedByMode: true,
+            rateLimitScope: 'attack',
+            missing: WFRP_ERRORS.MOMENTUM_UNSUPPORTED,
+        },
+        load: async () => {
+            const { passionMutation, passionSchema } = await import(
+                '@/systems/wfrp/server/battle/passion-mutation'
+            );
+
+            return { schema: passionSchema, mutate: passionMutation };
+        },
+    },
+};

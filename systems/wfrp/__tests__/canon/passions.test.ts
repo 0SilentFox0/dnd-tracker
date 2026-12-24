@@ -25,11 +25,10 @@ import { applyWfrpCondition } from '@/systems/wfrp/rules/conditions/apply';
 import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
-import { wfrpResetState } from '@/systems/wfrp/rules/state-parts';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
 import { isAfraid } from '@/systems/wfrp/rules/traits/fear';
 import { isFrenzied } from '@/systems/wfrp/rules/traits/frenzy';
-import { hatesTarget, wfrpFrenzyRoundStart, wfrpFrenzyTurnStart, wfrpPassionsJoin, wfrpPassionsRoundStart } from '@/systems/wfrp/rules/traits/passions';
+import { hatesTarget, wfrpFrenzyReset, wfrpFrenzyRoundStart, wfrpFrenzyTurnStart, wfrpPassionsJoin, wfrpPassionsRoundStart } from '@/systems/wfrp/rules/traits/passions';
 import { inGroup } from '@/systems/wfrp/rules/traits/creature-group';
 import { wfrpPsychology } from '@/systems/wfrp/rules/traits/psychology';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
@@ -162,10 +161,10 @@ describe('canon5e Frenzy (p184, p358)', () => {
     });
 
     bookExample(184, 'Frenzy gives one free extra attack each turn', () => {
-        const reset = wfrpResetState(frenzied(hero()), 'turn');
+        const reset = wfrpFrenzyReset(frenzied(hero()), 'turn');
 
         expect(reset.battleData.attacksLeft).toBe(1);
-        expect(wfrpResetState(hero(), 'turn').battleData.attacksLeft).toBe(
+        expect(wfrpFrenzyReset(hero(), 'turn').battleData.attacksLeft).toBe(
             undefined
         );
 

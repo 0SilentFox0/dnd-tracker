@@ -4,7 +4,7 @@ import { CharacterType, GoalKind } from '@/lib/constants/characters';
 import type {
     WfrpDraftIdentityInput,
     WfrpDraftInput,
-} from '@/systems/wfrp/api/types';
+} from '@/systems/wfrp/api/draft';
 import { SKILL_ADVANCE_KEY_RE } from '@/systems/wfrp/rules/characteristics/constants';
 import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/characteristics/constants';
 import { WFRP_DRAFT_GOALS_MAX } from '@/systems/wfrp/rules/creation/story/types';

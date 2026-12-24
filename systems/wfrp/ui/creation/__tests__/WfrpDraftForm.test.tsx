@@ -18,12 +18,12 @@ import { ApiError } from '@/lib/api/client';
 import {
     createWfrpDraft,
     updateWfrpDraftIdentity,
-} from '@/systems/wfrp/api/characters';
+} from '@/systems/wfrp/api/draft';
 import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrp/rules/advancement/rules';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
-vi.mock('@/systems/wfrp/api/characters', () => ({
+vi.mock('@/systems/wfrp/api/draft', () => ({
     createWfrpDraft: vi.fn(),
     updateWfrpDraftIdentity: vi.fn(),
 }));

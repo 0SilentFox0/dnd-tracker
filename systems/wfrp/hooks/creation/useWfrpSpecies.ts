@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import type { RaceProfileItem } from '@/systems/wfrp/api/types';
+import type { RaceProfileItem } from '@/systems/wfrp/api/races';
 import {
     isUsableProfile,
     type SpeciesProfile,

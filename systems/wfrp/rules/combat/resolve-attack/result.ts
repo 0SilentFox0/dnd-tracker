@@ -19,6 +19,7 @@ import {
     hasMomentum,
     heldBy,
     loseMomentum,
+    momentumBlocked,
     settle,
     withMomentum,
 } from '@/systems/wfrp/rules/combat/momentum';
@@ -33,7 +34,6 @@ import {
     SCENE_SLOT,
 } from '@/systems/wfrp/rules/slots';
 import { wfrpSceneSlot, withWfrpState } from '@/systems/wfrp/rules/state';
-import { isAfraid } from '@/systems/wfrp/rules/traits/fear';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 const sidesOf = (ctx: ResolveAttackCtx) => ({
@@ -73,12 +73,12 @@ function personalMomentum(
         gained:
             attackerWon &&
             !hasMomentum(ctx.attacker) &&
-            !isAfraid(ctx.attacker),
+            !momentumBlocked(ctx.attacker, ctx.rules),
         attackerUpdate: (p) =>
-            attackerWon ? withMomentum(p, true) : loseMomentum(p),
+            attackerWon ? withMomentum(p, true, ctx.rules) : loseMomentum(p),
         ...(parried && {
             targetUpdate: (p: BattleParticipant) =>
-                attackerWon ? loseMomentum(p) : withMomentum(p, true),
+                attackerWon ? loseMomentum(p) : withMomentum(p, true, ctx.rules),
         }),
     };
 }

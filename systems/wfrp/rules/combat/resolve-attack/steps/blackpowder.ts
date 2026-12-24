@@ -14,7 +14,7 @@ import { qualityBlackpowder } from '@/systems/wfrp/rules/equipment/quality-effec
 import { resolvePercentileTest } from '@/systems/wfrp/rules/percentile';
 import { DIFFICULTY_SL } from '@/systems/wfrp/rules/percentile/difficulty';
 import { coolTarget, isSuccess } from '@/systems/wfrp/rules/percentile/psych-test';
-import { isPsychImmune } from '@/systems/wfrp/rules/traits/passions';
+import { isPsychImmune } from '@/systems/wfrp/rules/traits/psych-immune';
 import type { BattleParticipant } from '@/types/battle';
 
 export function withBlackpowder(

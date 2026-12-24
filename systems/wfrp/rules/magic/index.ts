@@ -1,11 +1,7 @@
-import { wfrpTargetable } from '../combat/targetable';
 import { editionOf } from '../edition';
 import { wfrpResistTest } from '../percentile/resist-test';
 import { ACTION_SLOT } from '../slots';
 import { wfrpState } from '../state';
-import { targetHasTag } from '../traits/creature';
-import type { CanonSize } from '../traits/read';
-import { canonSizeOfParticipant } from '../traits/size';
 import { armourSl } from './armour';
 import { wfrpLoreAttribute } from './attribute';
 import { channelBadge } from './badge';
@@ -21,9 +17,7 @@ import { wfrpCastReaction } from './dispel-reaction';
 import { wfrpMiscast } from './miscast';
 import { wfrpSoakSpellDamage, wfrpSpellPower } from './spell-damage';
 
-import type { CreatureSize } from '@/lib/constants/monster';
 import { textRef } from '@/lib/utils/battle/kit';
-import { noMagic } from '@/lib/utils/battle/spell/none';
 import { upcastSteps } from '@/lib/utils/battle/spell/upcast';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type {
@@ -96,21 +90,10 @@ export const WFRP_TESTED_MAGIC: RuleSystemTestedMagic = {
     resistTest: wfrpResistTest,
 };
 
-const WFRP_TO_5E: Record<CanonSize, CreatureSize> = {
-    small: 'small',
-    average: 'medium',
-    large: 'large',
-    enormous: 'huge',
-    monstrous: 'gargantuan',
-};
-
-export const WFRP_MAGIC: RuleSystemMagic = {
-    ...noMagic,
+/** What casting adds to the target rules of the base */
+export const WFRP_MAGIC: Partial<RuleSystemMagic> = {
     upcast: { steps: upcastSteps },
     tested: WFRP_TESTED_MAGIC,
     spellPower: wfrpSpellPower,
     soakSpellDamage: wfrpSoakSpellDamage,
-    targetHasTag,
-    targetable: wfrpTargetable,
-    targetSize: (target) => WFRP_TO_5E[canonSizeOfParticipant(target)],
 };

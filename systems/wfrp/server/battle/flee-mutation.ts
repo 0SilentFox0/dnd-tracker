@@ -68,7 +68,7 @@ export function fleeMutation(
 
     const angered = ctx.participants
         .filter((p) => foeIds.has(p.basicInfo.id))
-        .map((p) => withMomentum(p, true));
+        .map((p) => withMomentum(p, true, ctx.meta.rules));
 
     return applyChanges(
         ctx,

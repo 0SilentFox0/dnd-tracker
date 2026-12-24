@@ -9,8 +9,8 @@ import {
     revertCharacterCareer,
     setCharacterCareer,
     tickCharacterTrapping,
-} from '@/systems/wfrp/api/characters';
-import type { CareerResult } from '@/systems/wfrp/api/types';
+} from '@/systems/wfrp/api/advancement';
+import type { CareerResult } from '@/systems/wfrp/api/advancement';
 import type { Character } from '@/types/characters';
 
 type CareerOp =

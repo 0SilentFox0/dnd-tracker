@@ -8,6 +8,7 @@ import {
 } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import '@/lib/test/install-systems';
 import { SpeciesProfileEditor } from '../SpeciesProfileEditor';
 
 vi.mock('@/components/ui/select-field', () => ({

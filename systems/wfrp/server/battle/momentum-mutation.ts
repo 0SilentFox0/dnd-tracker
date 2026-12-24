@@ -173,7 +173,7 @@ function leadership(
 
         if (!won || p.basicInfo.id !== ally.basicInfo.id) return p;
 
-        const lifted = withMomentum(p, true);
+        const lifted = withMomentum(p, true, ctx.meta.rules);
 
         return hasTalent(actor, 'warLeader')
             ? withWfrpState(lifted, { fearTestBy: id })

@@ -31,7 +31,7 @@ export function drilledTransfer(
     if (allies.some((a) => !a)) throw reject(WFRP_ERRORS.DRILLED_ALLY_INVALID);
 
     const lifted = (allies as BattleParticipant[]).map((a) =>
-        withMomentum(a, true)
+        withMomentum(a, true, ctx.meta.rules)
     );
 
     return applyChanges(

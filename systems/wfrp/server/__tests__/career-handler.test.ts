@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import '@/lib/test/install-systems';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import { lockCharacters } from '@/lib/server/characters/lock';
@@ -23,8 +24,12 @@ vi.mock('@/lib/db', () => ({
 }));
 vi.mock('@/lib/server/characters/lock', () => ({ lockCharacters: vi.fn() }));
 vi.mock('@/lib/server/characters/log', () => ({ writeCharacterLog: vi.fn() }));
-vi.mock('@/lib/utils/rules/systems/lookup', () => ({ ruleSystemOf: vi.fn() }));
-vi.mock('@/systems/wfrp/rules/advancement', () => ({
+vi.mock('@/lib/utils/rules/systems/lookup', async (orig) => ({
+    ...(await orig<object>()),
+    ruleSystemOf: vi.fn(),
+}));
+vi.mock('@/systems/wfrp/rules/advancement', async (orig) => ({
+    ...(await orig<object>()),
     planCareerSet: vi.fn(),
     planCareerAdvance: vi.fn(),
     availableXp: vi.fn(),

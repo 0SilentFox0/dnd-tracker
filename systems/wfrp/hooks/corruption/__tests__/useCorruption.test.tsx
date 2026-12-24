@@ -9,6 +9,8 @@ const notify = vi.hoisted(() => vi.fn());
 vi.mock('@/systems/wfrp/api/corruption', () => ({
     postCorruptionGrant: vi.fn(),
     postCorruptionUndo: vi.fn(),
+}));
+vi.mock('@/systems/wfrp/api/pending', () => ({
     postPendingSettle: vi.fn(),
 }));
 vi.mock('@/lib/hooks/common', async (orig) => ({
@@ -17,16 +19,10 @@ vi.mock('@/lib/hooks/common', async (orig) => ({
 }));
 
 import { ApiError } from '@/lib/api/client';
-import {
-    postCorruptionGrant,
-    postCorruptionUndo,
-    postPendingSettle,
-} from '@/systems/wfrp/api/corruption';
-import {
-    useGrantCorruption,
-    useSettlePending,
-    useUndoCorruption,
-} from '@/systems/wfrp/hooks/corruption';
+import { postCorruptionGrant, postCorruptionUndo } from '@/systems/wfrp/api/corruption';
+import { postPendingSettle } from '@/systems/wfrp/api/pending';
+import { useGrantCorruption, useUndoCorruption } from '@/systems/wfrp/hooks/corruption';
+import { useSettlePending } from '@/systems/wfrp/hooks/useSettlePending';
 
 const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider

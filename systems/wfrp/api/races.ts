@@ -1,8 +1,11 @@
-import type { RaceProfileItem } from './types';
-
 import { campaignGet, campaignPut } from '@/lib/api/client';
 import { systemPath } from '@/lib/api/system';
-import type { SpeciesProfile } from '@/systems/wfrp/rules/creation';
+import type { SpeciesProfile } from '@/systems/wfrp/rules/species/profile';
+
+export interface RaceProfileItem {
+    raceId: string;
+    profile: SpeciesProfile;
+}
 
 export const getRaceProfiles = async (campaignId: string) =>
     (

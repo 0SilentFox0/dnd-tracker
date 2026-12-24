@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import '@/lib/server/systems/registry';
 import { prisma } from '@/lib/db';
 import { assertNotInActiveBattle } from '@/lib/server/characters/battle-lock';
 import { lockCharacters } from '@/lib/server/characters/lock';
 import { ContentError } from '@/lib/server/content/errors';
 import { writeCharacterLog } from '@/lib/server/systems/kit';
-import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import { AILMENTS_MAX } from '@/systems/wfrp/rules/spell-state';
 import { grantCorruptionIn } from '@/systems/wfrp/server/corruption-handler';
@@ -19,7 +19,6 @@ vi.mock('@/lib/server/characters/battle-lock', () => ({
 }));
 vi.mock('@/lib/server/characters/lock', () => ({ lockCharacters: vi.fn() }));
 vi.mock('@/lib/server/characters/log', () => ({ writeCharacterLog: vi.fn() }));
-vi.mock('@/lib/utils/rules/systems', () => ({ ruleSystemOf: vi.fn() }));
 vi.mock('@/systems/wfrp/server/corruption-handler', async (orig) => ({
     ...(await orig<object>()),
     grantCorruptionIn: vi.fn(),
@@ -30,7 +29,10 @@ type Gate = Parameters<typeof settlePending>[0];
 const db = vi.mocked(prisma, true);
 
 const gate = {
-    access: { userId: 'u1', campaign: { id: 'camp', rules: {} } },
+    access: {
+        userId: 'u1',
+        campaign: { id: 'camp', rules: { system: { key: 'wfrp' } } },
+    },
     character: { id: 'c1', status: 'active' },
 } as unknown as Gate;
 
@@ -64,10 +66,25 @@ beforeEach(() => {
     vi.resetAllMocks();
     db.$transaction.mockImplementation(((fn: (tx: unknown) => unknown) =>
         fn(db)) as never);
-    vi.mocked(ruleSystemOf).mockReturnValue({ corruption: {} } as never);
 });
 
 describe('settlePending', () => {
+    it('409 when no group of the system settles anything', async () => {
+        const foreign = {
+            ...gate,
+            access: {
+                ...gate.access,
+                campaign: { id: 'camp', rules: { system: { key: 'dnd5e' } } },
+            },
+        } as unknown as Gate;
+
+        await expect(settlePending(foreign)).rejects.toMatchObject({
+            message: WFRP_ERRORS.CORRUPTION_UNSUPPORTED,
+            status: 409,
+        });
+        expect(db.$transaction).not.toHaveBeenCalled();
+    });
+
     it('does nothing for an empty queue', async () => {
         lockWith(undefined);
 

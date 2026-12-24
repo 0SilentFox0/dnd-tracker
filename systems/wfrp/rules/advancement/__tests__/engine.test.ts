@@ -9,6 +9,7 @@ import { advanceCost } from '../cost';
 import { DEFAULT_ADVANCEMENT_RULES as RULES } from '../defaults';
 import { planPurchase, type PurchaseInput } from '../plan';
 import { availableXp } from '../xp';
+import { TRAINING_DISCOUNT } from '../../downtime/training';
 import { talentGroups } from '../../talents/groups';
 import { planUndo } from '../undo';
 
@@ -25,6 +26,7 @@ const buy = (over: Partial<PurchaseInput> & Pick<PurchaseInput, 'request'>) =>
         characteristics: base(),
         available: 1000,
         rules: RULES,
+        discount: TRAINING_DISCOUNT,
         now: '2026-11-05T00:00:00.000Z',
         id: 'e1',
         ...over,
@@ -384,7 +386,7 @@ describe('train discount', () => {
 
         if (!r.ok) throw new Error(r.error);
 
-        const u = planUndo(r.next);
+        const u = planUndo(r.next, TRAINING_DISCOUNT);
 
         expect(u.ok && u.next.downtime?.training).toEqual(credit());
         expect(u.ok && u.next.downtime?.ailments).toHaveLength(1);
@@ -392,7 +394,7 @@ describe('train discount', () => {
         const clash = planUndo({
             ...r.next,
             downtime: { ailments: [], training: credit({ key: 'bs' }) },
-        });
+        }, TRAINING_DISCOUNT);
 
         expect(clash).toEqual({ ok: false, error: 'LEDGER_STALE' });
     });

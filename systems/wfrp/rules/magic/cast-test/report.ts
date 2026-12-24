@@ -1,7 +1,7 @@
 import { textRef } from '@/lib/utils/battle/kit';
 import type { CastTestCtx } from '@/lib/utils/rules/systems/types';
 import { loseMomentum } from '@/systems/wfrp/rules/combat/momentum';
-import { warWizardWaiver } from '@/systems/wfrp/rules/combat/war-wizard';
+import { warWizardWaiver } from '@/systems/wfrp/rules/magic/war-wizard';
 import type { CastOvercast } from '@/systems/wfrp/rules/magic/cast-test/outcome';
 import type { CastRoll } from '@/systems/wfrp/rules/magic/cast-test/roll';
 import type { CastSetup } from '@/systems/wfrp/rules/magic/cast-test/setup';

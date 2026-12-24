@@ -9,7 +9,7 @@ import {
 } from '@/lib/hooks/battle';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import { dispelOp } from '@/systems/wfrp/api/battle';
+import { dispelOp } from '@/systems/wfrp/api/battle-magic';
 import { editionOf } from '@/systems/wfrp/rules/edition';
 import { canDispel } from '@/systems/wfrp/rules/magic/dispel';
 import {

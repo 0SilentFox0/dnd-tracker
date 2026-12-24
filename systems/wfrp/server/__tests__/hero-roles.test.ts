@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import '@/lib/test/install-systems';
 const findMany = vi.hoisted(() => vi.fn());
 
 vi.mock('@/lib/db', () => ({ prisma: { career: { findMany } } }));

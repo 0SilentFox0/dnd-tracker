@@ -83,6 +83,8 @@ export interface SystemConditionsDialogProps {
     onClose: () => void;
     onSubmit: (body: SystemConditionBody) => void;
     isPending: boolean;
+    /** What a module adds under the current conditions */
+    children?: ReactNode;
 }
 
 export interface DraftFormProps {

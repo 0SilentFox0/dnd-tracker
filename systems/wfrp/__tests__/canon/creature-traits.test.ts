@@ -15,7 +15,7 @@ import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
-import { isPsychImmune } from '@/systems/wfrp/rules/traits/passions';
+import { isPsychImmune } from '@/systems/wfrp/rules/traits/psych-immune';
 import { sizeMeleeDamage } from '@/systems/wfrp/rules/traits/size';
 import { wfrpSwarmRoundEnd } from '@/systems/wfrp/rules/turn/creature-hooks';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';

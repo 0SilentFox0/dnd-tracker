@@ -11,7 +11,6 @@ import { SelectField } from '@/components/ui/select-field';
 import { CONDITION_LIMITS } from '@/lib/constants/battle';
 import { dynamicTextRef } from '@/lib/i18n/text-ref';
 import { useText } from '@/lib/i18n/use-text';
-import { useMalignantToggle } from '@/systems/wfrp/hooks/magic/useMalignantToggle';
 import { useMountedSwitch } from '@/systems/wfrp/hooks/useMountedSwitch';
 import { WFRP_CONDITIONS } from '@/systems/wfrp/rules/conditions';
 import { wfrpIcon } from '@/systems/wfrp/ui/icons';
@@ -139,35 +138,6 @@ export function ConditionPicker({
                 />
             ))}
         </div>
-    );
-}
-
-export function MalignantToggle({
-    participant,
-}: {
-    participant: BattleParticipant;
-}) {
-    const tMagic = useTranslations('wfrpMagic.ui.malignant');
-
-    const malignant = useMalignantToggle(participant);
-
-    return (
-        <>
-            {malignant.available && (
-                <div className="pb-2">
-                    <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        aria-pressed={malignant.on}
-                        disabled={malignant.isPending}
-                        onClick={malignant.toggle}
-                    >
-                        {tMagic(malignant.on ? 'off' : 'on')}
-                    </Button>
-                </div>
-            )}
-        </>
     );
 }
 

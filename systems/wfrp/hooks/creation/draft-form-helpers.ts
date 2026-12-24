@@ -1,6 +1,6 @@
 import { ApiError } from '@/lib/api/client';
 import { RULE_SYSTEM_REGISTRY } from '@/lib/utils/rules/systems';
-import type { WfrpDraftIdentityInput } from '@/systems/wfrp/api/types';
+import type { WfrpDraftIdentityInput } from '@/systems/wfrp/api/draft';
 import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/characteristics/constants';
 import type { CreationPicks } from '@/systems/wfrp/rules/creation';
 

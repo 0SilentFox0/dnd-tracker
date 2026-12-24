@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_ADVANCEMENT_RULES } from '../../advancement/defaults';
-import type { PurchaseInput } from '../../advancement/plan';
-import type { SpellPurchaseCtx } from '../spell-purchase';
+import {
+    boughtSpellsOf,
+    quoteSpell,
+    type SpellPurchaseCtx,
+} from '../spell-purchase';
 import { planPurchase, planUndo } from '../../advancement';
 
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
@@ -56,10 +59,14 @@ const buy = (
         available,
         request: { kind: 'spell', key },
         rules: DEFAULT_ADVANCEMENT_RULES,
-        spell,
+        quoted: quoteSpell(
+            spell,
+            boughtSpellsOf(characteristics.ledger),
+            key
+        ),
         now: 'now',
         id: 'e1',
-    } as PurchaseInput);
+    });
 
 describe('spellXpPrice', () => {
     it.each([

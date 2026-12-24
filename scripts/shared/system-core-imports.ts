@@ -20,6 +20,7 @@ const ALLOWED_ROOTS = [
     '@/lib/utils/common',
     '@/lib/utils/rules/systems',
     '@/lib/server/systems/types',
+    '@/lib/server/systems/lookup',
     '@/types',
     '@/lib/constants',
 ];

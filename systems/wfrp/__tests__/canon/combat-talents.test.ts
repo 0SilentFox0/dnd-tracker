@@ -24,7 +24,7 @@ import {
 } from '@/systems/wfrp/rules/combat/resolve-attack/__tests__/fixtures';
 import { buildAttackSetup } from '@/systems/wfrp/rules/combat/resolve-attack/setup';
 import { feintDefence } from '@/systems/wfrp/rules/combat/resolve-attack/steps/feint';
-import { wfrpFlagellantFrenzy } from '@/systems/wfrp/rules/combat/talent-flags';
+import { wfrpFlagellantFrenzy } from '@/systems/wfrp/rules/traits/passions/flagellant';
 import {
     canFeint,
     shrugsOffCritPenalties,

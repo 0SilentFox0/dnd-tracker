@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import '@/lib/test/install-systems';
+import '@/lib/server/systems/registry';
 
 const h = vi.hoisted(() => {
     const state = { row: {} as Record<string, unknown> };

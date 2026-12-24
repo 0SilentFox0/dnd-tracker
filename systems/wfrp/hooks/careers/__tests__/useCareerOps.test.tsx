@@ -4,7 +4,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/systems/wfrp/api/characters', () => {
+import '@/lib/test/install-systems';
+vi.mock('@/systems/wfrp/api/advancement', () => {
     const op = () => vi.fn(async () => ({ characteristics: {} }));
 
     return {

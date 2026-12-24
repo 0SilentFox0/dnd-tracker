@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import '@/lib/test/install-systems';
 import { CorruptionBlock } from '../CorruptionBlock';
 
 import { ProfileProvider } from '@/components/character-profile/ProfileContext';
@@ -25,6 +26,8 @@ vi.mock('@/systems/wfrp/hooks/corruption', async (orig) => ({
     ...(await orig<object>()),
     useGrantCorruption: () => ({ mutateOk: vi.fn(), isPending: false }),
     useUndoCorruption: () => ({ mutateOk: vi.fn(), isPending: false }),
+}));
+vi.mock('@/systems/wfrp/hooks/useSettlePending', () => ({
     useSettlePending: () => ({ mutateOk: settle, isPending: false }),
 }));
 

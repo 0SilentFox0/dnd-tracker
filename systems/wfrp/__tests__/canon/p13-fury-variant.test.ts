@@ -14,8 +14,8 @@ import { wfrpSoakSpellDamage, wfrpSpellPower } from '@/systems/wfrp/rules/magic/
 import { withVariantExtras } from '@/systems/wfrp/rules/magic/variant';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { withWfrpState } from '@/systems/wfrp/rules/state';
-import { wfrpResetState } from '@/systems/wfrp/rules/state-parts';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
+import { wfrpFrenzyReset } from '@/systems/wfrp/rules/traits/passions';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 const make = (
@@ -81,7 +81,7 @@ describe('Pack Frenzy fury', () => {
     });
 
     it('grants no free attack', () => {
-        expect(wfrpResetState(furious(), 'turn').battleData.attacksLeft).toBeUndefined();
+        expect(wfrpFrenzyReset(furious(), 'turn').battleData.attacksLeft).toBeUndefined();
     });
 
     it('the first melee hit adds a d10 instead of +1', () => {

@@ -1,28 +1,23 @@
+import type { PurchaseRequest } from '../rules/advancement/plan';
 import type {
-    AdvanceBody,
-    AdvanceResult,
-    CareerResult,
-    WfrpDraftIdentityInput,
-    WfrpDraftInput,
-} from './types';
+    Characteristics,
+    LedgerEntry,
+} from '../rules/characteristics/keys';
 
-import { campaignDelete, campaignPatch, campaignPost } from '@/lib/api/client';
+import { campaignDelete, campaignPost } from '@/lib/api/client';
 import { systemPath } from '@/lib/api/system';
-import type { Character } from '@/types/characters';
 
-export const createWfrpDraft = (campaignId: string, body: WfrpDraftInput) =>
-    campaignPost<Character>(campaignId, '/characters/draft', body);
+export type AdvanceBody = PurchaseRequest;
 
-export const updateWfrpDraftIdentity = (
-    campaignId: string,
-    characterId: string,
-    body: WfrpDraftIdentityInput
-) =>
-    campaignPatch<Character>(
-        campaignId,
-        `/characters/${characterId}/draft`,
-        body
-    );
+export type CareerResult = { characteristics: Characteristics };
+
+export type AdvanceResult = {
+    characteristics: Characteristics;
+    experience: number;
+    available: number;
+    entry: LedgerEntry;
+    knownSpells?: string[];
+};
 
 export const advanceCharacter = (
     campaignId: string,

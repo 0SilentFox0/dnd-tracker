@@ -7,6 +7,7 @@ import { type CanonSize, canonSizeOf, canonSizeStep, sizeStep } from './read';
 import { hasTalent } from './talents';
 
 import { AttackType } from '@/lib/constants/battle';
+import type { CreatureSize } from '@/lib/constants/monster';
 import { attackKindOf, castValueOr, collectModifiers } from '@/lib/utils/battle/kit';
 import { rollDie } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';
@@ -96,6 +97,17 @@ const canonStepOf = (p: BattleParticipant) => canonSizeStep(sizeOf(p));
 
 export const canonSizeOfParticipant = (p: BattleParticipant): CanonSize =>
     canonSizeOf(sizeOf(p));
+
+const TO_5E: Record<CanonSize, CreatureSize> = {
+    small: 'small',
+    average: 'medium',
+    large: 'large',
+    enormous: 'huge',
+    monstrous: 'gargantuan',
+};
+
+export const sizeOn5eScale = (p: BattleParticipant): CreatureSize =>
+    TO_5E[canonSizeOfParticipant(p)];
 
 const MELEE_DAMAGE_SB_FACTOR: Record<CanonSize, number> = {
     small: 0,

@@ -6,16 +6,11 @@ import {
     type LedgerEntry,
     SKILL_ADVANCE_KEY_RE,
 } from '../characteristics/keys';
-import type { DowntimeState } from '../downtime/types';
 import { isAdvancedSkill } from './canon';
 import { type CareerCtx, careerPrice, inCareer, tickKey } from './career';
 import { advanceCost, advanceTarget, talentCost } from './cost';
+import type { PurchaseDiscount, PurchaseQuote } from './extension-types';
 import type { AdvancementRules } from './rules';
-import {
-    boughtSpellsOf,
-    quoteSpell,
-    type SpellPurchaseCtx,
-} from '../magic/spell-purchase';
 import {
     advanceModFor,
     purchaseExcluded,
@@ -60,8 +55,9 @@ export type PurchaseInput = {
     talent?: PurchaseTalent;
     /** `purchaseModsOf` of the bought talents */
     mods?: PurchaseMods;
-    /** Spell picks, known spells and their lists, for `kind: 'spell'` */
-    spell?: SpellPurchaseCtx;
+    /** Price of a kind another group owns (a spell) */
+    quoted?: PurchaseQuote;
+    discount?: PurchaseDiscount;
     career?: CareerCtx;
     now: string;
     id: string;
@@ -163,11 +159,6 @@ function priceTalent(
     };
 }
 
-const withoutTraining = ({
-    training: _training,
-    ...rest
-}: DowntimeState): DowntimeState => rest;
-
 function withEntry(c: Characteristics, entry: LedgerEntry): Characteristics {
     const full = [...c.ledger, entry];
 
@@ -181,16 +172,10 @@ function withEntry(c: Characteristics, entry: LedgerEntry): Characteristics {
     };
 }
 
-function planSpell(input: PurchaseInput): PurchaseResult {
+function planQuoted(input: PurchaseInput): PurchaseResult {
     const { characteristics, request } = input;
 
-    const quote = input.spell
-        ? quoteSpell(
-              input.spell,
-              boughtSpellsOf(characteristics.ledger),
-              request.key
-          )
-        : ({ error: 'UNKNOWN_KEY' } as const);
+    const quote = input.quoted ?? { error: 'UNKNOWN_KEY' };
 
     if ('error' in quote) return { ok: false, error: quote.error };
 
@@ -200,7 +185,7 @@ function planSpell(input: PurchaseInput): PurchaseResult {
     const entry: LedgerEntry = {
         id: input.id,
         at: input.now,
-        kind: 'spell',
+        kind: request.kind,
         key: request.key,
         from: quote.from,
         to: quote.from + 1,
@@ -213,7 +198,7 @@ function planSpell(input: PurchaseInput): PurchaseResult {
 export function planPurchase(input: PurchaseInput): PurchaseResult {
     const { characteristics, request, rules } = input;
 
-    if (request.kind === 'spell') return planSpell(input);
+    if (request.kind === 'spell') return planQuoted(input);
 
     const step = input.step ?? 1;
 
@@ -273,17 +258,9 @@ export function planPurchase(input: PurchaseInput): PurchaseResult {
             ? key
             : undefined;
 
-    const credit =
-        request.kind === 'talent'
-            ? undefined
-            : characteristics.downtime?.training;
+    const discount = input.discount?.quote(characteristics, request);
 
-    const discounted =
-        credit && credit.kind === request.kind && credit.key === request.key
-            ? credit
-            : undefined;
-
-    const price = discounted ? Math.max(0, cost - discounted.discount) : cost;
+    const price = Math.max(0, cost - (discount ?? 0));
 
     if (input.available < price) return { ok: false, error: 'INSUFFICIENT_XP' };
 
@@ -296,7 +273,7 @@ export function planPurchase(input: PurchaseInput): PurchaseResult {
         to: priced.to,
         cost: price,
         ...(tick ? { tick } : {}),
-        ...(discounted ? { discount: discounted.discount } : {}),
+        ...(discount ? { discount } : {}),
     };
 
     const stepped = priced.apply(characteristics);
@@ -313,9 +290,7 @@ export function planPurchase(input: PurchaseInput): PurchaseResult {
             : stepped;
 
     const advanced =
-        discounted && ticked.downtime
-            ? { ...ticked, downtime: withoutTraining(ticked.downtime) }
-            : ticked;
+        discount && input.discount ? input.discount.spend(ticked) : ticked;
 
     return { ok: true, next: withEntry(advanced, entry), entry };
 }

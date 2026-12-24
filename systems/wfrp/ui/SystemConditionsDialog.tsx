@@ -11,7 +11,6 @@ import {
     ConditionFields,
     ConditionPicker,
     CurrentConditions,
-    MalignantToggle,
     MountSelect,
 } from '@/systems/wfrp/ui/SystemConditionsParts';
 import type { BattleParticipant } from '@/types/battle';
@@ -45,6 +44,7 @@ function DialogBody({
     onClose,
     onSubmit,
     isPending,
+    children,
 }: SystemConditionsDialogProps & { participant: BattleParticipant }) {
     const t = useTranslations('battleWfrp.ui.dialog');
 
@@ -111,7 +111,7 @@ function DialogBody({
                             onSubmit={onSubmit}
                         />
 
-                        <MalignantToggle participant={participant} />
+                        {children}
 
                         <MountSelect participant={participant} />
                     </>

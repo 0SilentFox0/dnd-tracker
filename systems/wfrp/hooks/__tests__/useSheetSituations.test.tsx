@@ -2,6 +2,7 @@
 import { renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import '@/lib/test/install-systems';
 import { makeParticipant, resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { useSheetSituations } from '@/systems/wfrp/hooks/useSheetSituations';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';

@@ -12,7 +12,8 @@ import { fearRollMods } from './fear-mods';
 import { fearTestBase } from './fear-test';
 import { fearlessOf } from './fearless';
 import { isFrenzied } from './frenzy';
-import { hatesTarget, isPsychImmune } from './passions';
+import { hatesTarget } from './passions';
+import { isPsychImmune } from './psych-immune';
 import { frightensUndead, psychologyOf } from './read';
 
 import {

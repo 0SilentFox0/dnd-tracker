@@ -1,4 +1,4 @@
-export * from './blocked';
+export * from './combat';
 export * from './effects';
 export * from './kill';
 export * from './table';

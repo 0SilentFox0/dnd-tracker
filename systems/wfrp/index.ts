@@ -23,8 +23,9 @@ import { extractWfrpAttacks } from './rules/combat/extract-attacks';
 import { wfrpHitModel, wfrpHitModelFor } from './rules/combat/hit-model';
 import { wfrpInitiative } from './rules/combat/initiative';
 import { assertWfrpInput } from './rules/combat/input';
-import { wfrpLoseChannelled } from './rules/combat/lose-channelled';
+import { wfrpTargetable } from './rules/combat/targetable';
 import { wfrpDamage } from './rules/combat/mitigate';
+import { wfrpMomentumOnDamage } from './rules/combat/momentum';
 import { wfrpOnZeroHp } from './rules/combat/on-zero-hp';
 import {
     participantStats,
@@ -37,8 +38,6 @@ import {
     wfrpAbortedRoll,
     wfrpAttackTarget,
 } from './rules/combat/resolve-attack';
-import { wfrpFlagellantFrenzy } from './rules/combat/talent-flags';
-import { wfrpVentAfterAttack } from './rules/traits/passions/vent';
 import { tuneWfrpReload } from './rules/combat/weapon-flaws';
 import { WFRP_CONDITIONS } from './rules/conditions';
 import { WFRP_CONDITION_SET } from './rules/conditions/standard-set';
@@ -46,7 +45,6 @@ import { editionOf } from './rules/edition';
 import { WFRP_EQUIPMENT } from './rules/equipment';
 import { WFRP_GROUPS } from './rules/groups';
 import { describeWfrpLog } from './rules/log/describe';
-import { WFRP_MAGIC } from './rules/magic';
 import { wfrpAddPending, wfrpAddSessionUsed } from './rules/persist-added';
 import { redactWfrpSlot } from './rules/redact';
 import { WFRP_POOLS } from './rules/resource-pools';
@@ -59,12 +57,14 @@ import {
 } from './rules/sheet-test/extra';
 import { wfrpFromStored, wfrpPersist } from './rules/state-parts';
 import { WFRP_TRAITS } from './rules/traits';
-import { wfrpHatredKill } from './rules/traits/passions/kill';
+import { targetHasTag } from './rules/traits/creature';
+import { sizeOn5eScale } from './rules/traits/size';
 import { WFRP_TURN } from './rules/turn';
 
 import { COINS } from '@/lib/constants/inventory';
 import { textRef } from '@/lib/i18n/text-ref';
 import { sheetScores } from '@/lib/utils/battle/kit';
+import { noMagic } from '@/lib/utils/battle/spell/none';
 import { composeSystem } from '@/lib/utils/rules/systems/compose';
 import type { SystemData } from '@/lib/utils/rules/systems/slot';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
@@ -124,7 +124,12 @@ const WFRP_BASE: RuleSystemDefinition = {
     rest: { kinds: false, onSession },
     conditionSet: WFRP_CONDITION_SET,
     conditions: WFRP_CONDITIONS,
-    magic: WFRP_MAGIC,
+    magic: {
+        ...noMagic,
+        targetHasTag,
+        targetable: wfrpTargetable,
+        targetSize: sizeOn5eScale,
+    },
     advancement: WFRP_ADVANCEMENT,
     characterLog: { describe: [describeWfrpLog] },
     equipment: WFRP_EQUIPMENT,
@@ -142,11 +147,7 @@ const WFRP_BASE: RuleSystemDefinition = {
     combat: {
         input: { assert: assertWfrpInput },
         assertAction: assertWfrpAction,
-        afterAttack: [
-            wfrpVentAfterAttack,
-            wfrpHatredKill,
-            wfrpReactionStrikeAfterAttack,
-        ],
+        afterAttack: [wfrpReactionStrikeAfterAttack],
         judge: 'server',
         dice: 100,
         attacksOf: extractWfrpAttacks,
@@ -166,14 +167,14 @@ const WFRP_BASE: RuleSystemDefinition = {
             editionOf(rules).woundModel !== 'critical',
         keepsDown: isOutOfFight,
         onRevived: wfrpOnRevived,
-        onDamaged: [wfrpLoseChannelled, wfrpCorrosiveBlood, wfrpFlagellantFrenzy],
+        onDamaged: [wfrpMomentumOnDamage, wfrpCorrosiveBlood],
         turn: WFRP_TURN,
         hitModel: wfrpHitModel,
         hitModelFor: wfrpHitModelFor,
     },
     lineage: false,
     attacks: false,
-    spells: true,
+    spells: false,
     items: false,
     inventory: true,
 };

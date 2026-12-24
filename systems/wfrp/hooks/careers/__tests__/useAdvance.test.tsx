@@ -4,7 +4,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/systems/wfrp/api/characters', () => ({
+import '@/lib/test/install-systems';
+vi.mock('@/systems/wfrp/api/advancement', () => ({
     advanceCharacter: vi.fn(),
     undoCharacterAdvance: vi.fn(),
 }));
@@ -13,7 +14,7 @@ import { characterKeys } from '@/lib/hooks/characters/keys';
 import {
     advanceCharacter,
     undoCharacterAdvance,
-} from '@/systems/wfrp/api/characters';
+} from '@/systems/wfrp/api/advancement';
 import { useAdvance } from '@/systems/wfrp/hooks/careers';
 import type { Character } from '@/types/characters';
 

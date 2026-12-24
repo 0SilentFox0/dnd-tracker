@@ -6,17 +6,18 @@ import { dynamicTextRef } from '@/lib/i18n/text-ref';
 import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { type Ruleset, RulesetSchema } from '@/lib/utils/rules/schema';
-import { wfrpLoseChannelled } from '@/systems/wfrp/rules/combat/lose-channelled';
+import { wfrpMomentumOnDamage } from '@/systems/wfrp/rules/combat/momentum';
 import { caster } from '@/systems/wfrp/rules/magic/__tests__/fixtures';
 import { wfrpChannel } from '@/systems/wfrp/rules/magic/channel';
 import {
     channelShock,
     channelUpkeep,
 } from '@/systems/wfrp/rules/magic/channel-loss';
+import { wfrpLoseChannelled } from '@/systems/wfrp/rules/magic/lose-channelled';
 import { wfrpMiscast } from '@/systems/wfrp/rules/magic/miscast';
+import { wfrpResetMagicState } from '@/systems/wfrp/rules/magic/reset-state';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
-import { wfrpResetState } from '@/systems/wfrp/rules/state-parts';
 
 const rulesOf = (preset: 'legacy' | 'canon5e'): Ruleset =>
     RulesetSchema.parse({ ...WFRP_RULES, edition: { preset } });
@@ -202,7 +203,7 @@ describe('canon5e channelling', () => {
     bookExample(236, 'momentum is still dropped by damage', () => {
         const p = withWfrpState(plain, { channelledSl: 5, momentum: true });
 
-        const r = wfrpLoseChannelled(
+        const r = wfrpMomentumOnDamage(
             { amount: 2, rules: canon, rng: seq(0.02), round: 1 } as never,
             { participant: p, participants: [p], messages: [] }
         );
@@ -243,7 +244,8 @@ describe('canon5e channelling', () => {
 
         expect(wfrpState(after.participants[0]).channelledSl).toBe(2);
         expect(
-            wfrpState(wfrpResetState(r.participant, 'turn')).channelledNow
+            wfrpState(wfrpResetMagicState(r.participant, 'turn'))
+                .channelledNow
         ).toBeUndefined();
     });
 

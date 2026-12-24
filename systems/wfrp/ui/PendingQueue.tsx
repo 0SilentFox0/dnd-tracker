@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import { HudButton } from '@/components/hud';
-import { useSettlePending } from '@/systems/wfrp/hooks/corruption';
+import { useSettlePending } from '@/systems/wfrp/hooks';
 import type { WfrpPending } from '@/systems/wfrp/rules/spell-state';
 
 export function PendingQueue({

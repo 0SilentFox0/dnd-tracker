@@ -14,7 +14,7 @@ import { mulberry32 } from '@/lib/utils/common/rng';
 import {
     createWfrpDraft,
     updateWfrpDraftIdentity,
-} from '@/systems/wfrp/api/characters';
+} from '@/systems/wfrp/api/draft';
 import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrp/rules/advancement/rules';
 import { WFRP_DRAFT_GOALS_MAX } from '@/systems/wfrp/rules/creation/story';
 
@@ -22,7 +22,7 @@ const push = vi.hoisted(() => vi.fn());
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
 
-vi.mock('@/systems/wfrp/api/characters', () => ({
+vi.mock('@/systems/wfrp/api/draft', () => ({
     createWfrpDraft: vi.fn().mockResolvedValue({}),
     updateWfrpDraftIdentity: vi.fn().mockResolvedValue({}),
 }));
