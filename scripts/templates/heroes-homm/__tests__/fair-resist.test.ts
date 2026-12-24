@@ -68,6 +68,12 @@ describe('опори в чесному балансі', () => {
         expect(resist['melee:bludgeoning'] ?? 0).toBe(0);
     });
 
+    it('КБ і повний бонус атаки беруться з рядка пакета', async () => {
+        const { stats } = await packUnit('humans-marksman');
+
+        expect(stats).toMatchObject({ ac: 13, attackBonus: 6 });
+    });
+
     it('Скелет-воїн проти лучників — не більший склад, ніж проти булав', async () => {
         const { stats } = await packUnit('necromancers-skeleton-warrior');
 

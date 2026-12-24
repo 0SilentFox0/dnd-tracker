@@ -224,6 +224,22 @@ describe('races and branches of the heroes pack', () => {
         }
     );
 
+    it.each(Object.keys(BRANCHES_BY_RACE))(
+        '%s: no skill repeats in the tree',
+        (race) => {
+            const ids = treeOf(race).flatMap(({ levels }) =>
+                Object.values(levels).flatMap((circles) =>
+                    Object.values(circles).flatMap((skills) =>
+                        (skills as { id: string }[]).map(({ id }) => id)
+                    )
+                )
+            );
+
+            expect(ids.length).toBeGreaterThan(0);
+            expect(new Set(ids).size).toBe(ids.length);
+        }
+    );
+
     it('has 13 branches with 3 levels; suppression ones have no circles', () => {
         expect(BRANCHES).toHaveLength(13);
 
