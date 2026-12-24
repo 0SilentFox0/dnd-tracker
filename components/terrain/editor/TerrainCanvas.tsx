@@ -23,13 +23,11 @@ interface TerrainCanvasProps {
     overlay?: ReactNode;
     /** Brush ring in scene units; null hides it (extra tools). */
     cursor: { size: number; dashed: boolean } | null;
-    /** Covers the blank canvas until its WebGL context is back. */
-    contextLost?: boolean;
-    /** The first picture is not there yet. */
-    loading?: boolean;
+    /** What lies over the blank canvas: the first picture is not there yet, or its WebGL context is lost. */
+    cover?: 'loading' | 'contextLost';
 }
 
-export function TerrainCanvas({ canvasRef, size, pointer, viewport, overlay, cursor, contextLost, loading }: TerrainCanvasProps) {
+export function TerrainCanvas({ canvasRef, size, pointer, viewport, overlay, cursor, cover }: TerrainCanvasProps) {
     const t = useTranslations('terrain.contextLost');
 
     const tc = useTranslations('terrain.canvas');
@@ -127,12 +125,12 @@ export function TerrainCanvas({ canvasRef, size, pointer, viewport, overlay, cur
                 <BrushCursor at={hover} diameter={2 * cursor.size * cssScale} dashed={cursor.dashed} />
             )}
             <ZoomControls viewport={viewport} />
-            {loading && (
+            {cover === 'loading' && (
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
                     <BusyNote>{tc('loading')}</BusyNote>
                 </div>
             )}
-            {contextLost && (
+            {cover === 'contextLost' && (
                 <div
                     role="status"
                     className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-hud-inset p-6 text-center"

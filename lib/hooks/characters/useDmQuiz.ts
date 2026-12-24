@@ -46,6 +46,33 @@ export interface DmQuizOptions {
 
 const PLAIN: SystemQuizCaps = {};
 
+/** Missing answers are marked only after the first try to create the hero */
+function useQuizSubmit(
+    quiz: Pick<
+        ReturnType<typeof useCharacterQuiz>,
+        'canCreate' | 'goTo' | 'goToFirstMissing'
+    >,
+    submit: (e: FormEvent<HTMLFormElement>) => unknown
+) {
+    const [revealed, setRevealed] = useState(false);
+
+    return {
+        revealed,
+        /** Opens the step of a refused answer */
+        reveal: (stepId: string) => {
+            setRevealed(true);
+            quiz.goTo(stepId);
+        },
+        onSubmit: (e: FormEvent<HTMLFormElement>) => {
+            if (quiz.canCreate) return void submit(e);
+
+            e.preventDefault();
+            setRevealed(true);
+            quiz.goToFirstMissing();
+        },
+    };
+}
+
 /** State of the DM creation quiz every system shares */
 export function useDmQuiz({
     campaignId,
@@ -143,15 +170,7 @@ export function useDmQuiz({
 
     useUnsavedChangesGuard(touched && !created);
 
-    const [revealed, setRevealed] = useState(false);
-
-    const onSubmit = (e: FormEvent<HTMLFormElement>) => {
-        if (quiz.canCreate) return void form.actions.handleSubmit(e);
-
-        e.preventDefault();
-        setRevealed(true);
-        quiz.goToFirstMissing();
-    };
+    const answers = useQuizSubmit(quiz, form.actions.handleSubmit);
 
     return {
         campaignId,
@@ -164,13 +183,7 @@ export function useDmQuiz({
         race,
         subraces,
         members,
-        revealed,
-        /** Opens the step of a refused answer */
-        reveal: (stepId: string) => {
-            setRevealed(true);
-            quiz.goTo(stepId);
-        },
-        onSubmit,
+        ...answers,
         status: {
             error: form.status.error,
             pending: form.status.isLoading || created,

@@ -22,6 +22,23 @@ import { formToPayload, spellFormIssue } from '@/lib/utils/spells/model/form';
 
 const FORM_ID = 'spell-form';
 
+function SpellPending({ query }: { query: ReturnType<typeof useSpell> }) {
+    const t = useTranslations('spellEditor.page');
+
+    return (
+        <HudFormPage header={{ title: t('editTitle') }}>
+            <div className="px-4 py-3">
+                <QueryState
+                    query={query}
+                    loading={<LoadingState count={6} label={t('loading')} />}
+                >
+                    {() => null}
+                </QueryState>
+            </div>
+        </HudFormPage>
+    );
+}
+
 export function SpellEditForm({
     campaignId: id,
     spellId,
@@ -87,25 +104,7 @@ export function SpellEditForm({
         });
     };
 
-    if (!query.data) {
-        return (
-            <HudFormPage header={{ title: t('spellEditor.page.editTitle') }}>
-                <div className="px-4 py-3">
-                    <QueryState
-                        query={query}
-                        loading={
-                            <LoadingState
-                                count={6}
-                                label={t('spellEditor.page.loading')}
-                            />
-                        }
-                    >
-                        {() => null}
-                    </QueryState>
-                </div>
-            </HudFormPage>
-        );
-    }
+    if (!query.data) return <SpellPending query={query} />;
 
     return (
         <HudFormPage

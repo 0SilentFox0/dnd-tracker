@@ -28,7 +28,7 @@ async function setup(loading = false) {
     } as unknown as TerrainViewport;
 
     await renderWithIntl(
-        <TerrainCanvas canvasRef={createRef()} size={{ w: 100, h: 100 }} pointer={pointer} viewport={viewport} cursor={null} loading={loading} />,
+        <TerrainCanvas canvasRef={createRef()} size={{ w: 100, h: 100 }} pointer={pointer} viewport={viewport} cursor={null} cover={loading ? 'loading' : undefined} />,
         { locale: 'en', namespaces: ['common', 'terrain'] }
     );
 
