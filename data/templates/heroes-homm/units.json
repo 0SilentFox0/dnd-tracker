@@ -13145,6 +13145,20 @@
             "target": "allEnemies"
           }
         ]
+      },
+      {
+        "id": "unit-flavor-gm7pt7",
+        "name": "Flying",
+        "description": "Flavor feature, no gameplay effect.",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Flies"
+          }
+        ]
       }
     ],
     "proficiencyBonus": 4,
@@ -13287,6 +13301,20 @@
               "rounds": 1
             },
             "target": "allEnemies"
+          }
+        ]
+      },
+      {
+        "id": "unit-flavor-gm7pt7",
+        "name": "Flying",
+        "description": "Flavor feature, no gameplay effect.",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Flies"
           }
         ]
       }
@@ -13455,6 +13483,20 @@
           {
             "kind": "note",
             "text": "Advantage on Perception checks that rely on hearing."
+          }
+        ]
+      },
+      {
+        "id": "unit-flavor-gm7pt7",
+        "name": "Flying",
+        "description": "Flavor feature, no gameplay effect.",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Flies"
           }
         ]
       }

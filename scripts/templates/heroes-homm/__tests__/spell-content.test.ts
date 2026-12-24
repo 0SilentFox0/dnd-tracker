@@ -21,6 +21,21 @@ describe('spell map templates and ranges', () => {
         ).toEqual(['chaos', 'darkness', 'light', 'nature']);
     });
 
+    it('only the 6 warcries, the spells of level 0, have no school', () => {
+        const unschooled = spells.filter((s) => !s.groupId);
+
+        expect(unschooled).toHaveLength(6);
+        expect(unschooled).toEqual(spells.filter((s) => s.level === 0));
+    });
+
+    it('every spell has an icon', () => {
+        expect(
+            HEROES.rows('spells')
+                .filter((row) => !row.icon)
+                .map((row) => row.slug)
+        ).toEqual([]);
+    });
+
     it('опис template-заклинання відповідає шаблону: розмір і дальність у футах, союзники в зоні, режим без карти', () => {
         const templates = spells.flatMap(({ slug, description, definition }) =>
             definition.targeting.kind === 'template'

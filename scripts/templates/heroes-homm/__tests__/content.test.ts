@@ -153,6 +153,17 @@ describe('units of the heroes pack', () => {
         expect(raw).toEqual([]);
     });
 
+    it.each(['orcs-wyvern', 'orcs-foul-wyvern', 'orcs-paokai'])(
+        '%s has the flying note of the other flyers',
+        (slug) => {
+            const noteOf = (unit: string) =>
+                packAbilities('units', unit).find((a) => a.name === 'Літає');
+
+            expect(noteOf(slug)).toBeDefined();
+            expect(noteOf(slug)).toEqual(noteOf('humans-griffin'));
+        }
+    );
+
     it('proficiency grows with the tier', () => {
         const byTier = [2, 2, 3, 3, 4, 4, 5];
 
