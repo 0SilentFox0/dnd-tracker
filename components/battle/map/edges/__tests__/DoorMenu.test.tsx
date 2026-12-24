@@ -24,8 +24,7 @@ const renderMenu = (door: { open: boolean; locked?: boolean }, t = tool()) => {
             edge="1:1:e"
             grid="square"
             door={door}
-            pxPerUnit={1}
-            rotated={false}
+            layout={{ pxPerUnit: 1, detail: 2, rotated: false }}
             tool={t}
         />
     );
@@ -41,6 +40,14 @@ describe('DoorMenu', () => {
             screen.getByRole('group', { name: 'battle.map.doors.menu' })
         ).toBeTruthy();
         expect(screen.queryByRole('menu')).toBeNull();
+    });
+
+    it('keeps its size on the screen whatever the camera does', () => {
+        renderMenu({ open: false });
+
+        const menu = screen.getByRole('group', { name: 'battle.map.doors.menu' });
+
+        expect(menu.style.transform).toContain('scale(0.5)');
     });
 
     it('opens a closed door and locks it', () => {

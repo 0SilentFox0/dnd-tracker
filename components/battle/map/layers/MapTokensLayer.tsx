@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 
+import { StageSheet } from '../stage/StageSheet';
 import { MapHitFloat } from '../tokens/MapHitFloat';
 import { MapToken } from '../tokens/MapToken';
 import { MapTokenHud } from '../tokens/MapTokenHud';
@@ -18,6 +19,8 @@ import { isDormant } from '@/lib/utils/abilities/engine/core/participants';
 import type { BattleMapActions, BattleMapView } from '@/types/battle-grid';
 
 export interface MapTokensLayerState {
+    /** see `StageSheet` */
+    detail: number;
     rotated: boolean;
     painting: boolean;
     passAll: boolean;
@@ -44,7 +47,7 @@ export function MapTokensLayer({
     state,
     handlers,
 }: Props) {
-    const { rotated, painting, passAll, movingId } = state;
+    const { detail, rotated, painting, passAll, movingId } = state;
 
     const { onTokenClick, onTokenHover } = handlers;
 
@@ -84,6 +87,11 @@ export function MapTokensLayer({
     );
 
     return (
+        <StageSheet
+            detail={detail}
+            layer={10}
+            className="pointer-events-none"
+        >
         <div
             data-map-tokens
             className={cn(rotated && '*:-rotate-90')}
@@ -109,6 +117,11 @@ export function MapTokensLayer({
                 placed.map(({ p, placement }) => {
                     const id = p.basicInfo.id;
 
+                    const tiny =
+                        tokenBoxPx(placement) * zoom < MIN_LINE_BOX_PX;
+
+                    if (tiny && view?.returnId !== id) return null;
+
                     const hud = view?.hud?.get(id);
 
                     return (
@@ -121,7 +134,6 @@ export function MapTokensLayer({
                                     : placement
                             }
                             exact={hud?.exact ?? false}
-                            tiny={tokenBoxPx(placement) * zoom < MIN_LINE_BOX_PX}
                             raised={
                                 view?.selectedId === id ||
                                 view?.currentId === id
@@ -145,5 +157,6 @@ export function MapTokensLayer({
                 />
             ))}
         </div>
+        </StageSheet>
     );
 }

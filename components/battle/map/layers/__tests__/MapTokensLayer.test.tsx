@@ -45,7 +45,7 @@ const props = (ids: string[]) => ({
 
         return { p: { ...p, basicInfo: { ...p.basicInfo, id } }, placement };
     }) as never,
-    state: { rotated: false, painting: false, passAll: false, movingId: null },
+    state: { detail: 1, rotated: false, painting: false, passAll: false, movingId: null },
     handlers: { onTokenClick: vi.fn(), onTokenHover: vi.fn() },
 });
 

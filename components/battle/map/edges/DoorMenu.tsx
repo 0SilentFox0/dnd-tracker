@@ -4,6 +4,8 @@ import { useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { doorCentre } from '../layers/DoorsLayer';
+import { useMapZoom } from '../layers/map-zoom-context';
+import type { MapStageLayout } from '../map-stage-types';
 
 import { Button } from '@/components/ui/button';
 import type { MapDoorsTool } from '@/lib/hooks/battle';
@@ -14,25 +16,25 @@ import type { DoorState, GridKind } from '@/types/battle-grid';
 const BUTTON =
     'h-8 border-hud-rule bg-black/80 px-2 text-xs text-hud-ink hover:bg-black';
 
-/** DM menu over a door: open/close and lock/unlock; positioned in map pixels, kept upright on a rotated map. */
+/** DM menu over a door: open/close and lock/unlock; positioned in map pixels, kept upright and at its size on the screen. */
 export function DoorMenu({
     edge,
     grid,
     door,
-    pxPerUnit,
-    rotated,
+    layout: { pxPerUnit, detail, rotated },
     tool,
 }: {
     edge: string;
     grid: GridKind;
     door: DoorState;
-    pxPerUnit: number;
-    rotated: boolean;
+    layout: Pick<MapStageLayout, 'pxPerUnit' | 'detail' | 'rotated'>;
     tool: MapDoorsTool;
 }) {
     const t = useTranslations('battle.map.doors');
 
     const c = doorCentre(edge, grid);
+
+    const zoom = useMapZoom() * detail;
 
     const root = useRef<HTMLDivElement>(null);
 
@@ -59,11 +61,12 @@ export function DoorMenu({
                 event.stopPropagation();
                 tool.close();
             }}
-            className={cn('pointer-events-auto absolute z-20 flex gap-1', rotated && '-rotate-90')}
+            className={cn('absolute z-20 flex gap-1', rotated && '-rotate-90')}
             style={{
                 left: c.x * pxPerUnit,
-                top: c.y * pxPerUnit + UNIT * 0.25 * pxPerUnit,
-                transform: 'translateX(-50%)',
+                top: (c.y + UNIT * 0.25) * pxPerUnit,
+                transform: `scale(${1 / zoom}) translateX(-50%)`,
+                transformOrigin: '0 0',
             }}
         >
             <Button

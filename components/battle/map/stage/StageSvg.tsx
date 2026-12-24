@@ -17,6 +17,7 @@ import { ZonesLayer } from '../layers/ZonesLayer';
 import { LookLayer } from '../look/LookLayer';
 import type { MapStageProps } from '../map-stage-types';
 import type { PlacedToken } from '../tokens/useMapStageTokens';
+import { StageSheet } from './StageSheet';
 
 import { modeUiOf } from '@/components/battle/modes';
 import { gridOf } from '@/lib/utils/battle/grid';
@@ -75,6 +76,7 @@ export function StageSvg({
             : undefined;
 
     return (
+        <StageSheet detail={detail}>
         <svg
             ref={svgRef}
             className="absolute inset-0 h-full w-full"
@@ -142,5 +144,6 @@ export function StageSvg({
             {edges && <EdgeEditor map={map} editing={edges} />}
             <HoverPath grid={grid} view={view} placed={scene.placed} />
         </svg>
+        </StageSheet>
     );
 }

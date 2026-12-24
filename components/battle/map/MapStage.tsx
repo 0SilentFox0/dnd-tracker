@@ -7,11 +7,9 @@ import { DoorMenu } from './edges/DoorMenu';
 import { FogWindowContext } from './fog/fog-window-context';
 import { MapFogLayer } from './fog/MapFogLayer';
 import { HazardFxCanvas } from './hazard-fx/HazardFxCanvas';
-import { HazardTags } from './hazard-fx/HazardTags';
-import { SegmentBars } from './hazard-fx/SegmentBars';
 import { MapTokensLayer } from './layers/MapTokensLayer';
 import { StageBackdrop } from './stage/StageBackdrop';
-import { StageSheet } from './stage/StageSheet';
+import { StageLabels } from './stage/StageLabels';
 import { StageSvg } from './stage/StageSvg';
 import { useSeenMap } from './stage/useSeenMap';
 import { useStageArt } from './stage/useStageArt';
@@ -83,10 +81,6 @@ function MapStageImpl({
 
     const cellPx = unitOf(pxPerUnit);
 
-    const sheetPx = pxPerUnit * detail;
-
-    const sheetCellPx = unitOf(sheetPx);
-
     const round = view?.round;
 
     const gridScene = useGridScene({ view, layout, editing, emitters });
@@ -99,7 +93,7 @@ function MapStageImpl({
             view,
             actions,
             size,
-            pxPerUnit: sheetPx,
+            pxPerUnit: pxPerUnit * detail,
             wasDragged,
         });
 
@@ -113,6 +107,7 @@ function MapStageImpl({
     });
 
     const tokensState = {
+        detail,
         rotated,
         painting,
         passAll:
@@ -153,36 +148,25 @@ function MapStageImpl({
                 phone={phone}
                 onLive={setFxLive}
             />
-            <StageSheet detail={detail}>
-                <StageSvg
-                    map={seenMap}
-                    view={view}
-                    editing={editing}
-                    layout={layout}
-                    interaction={interaction}
-                    scene={{
-                        grid: gridScene,
-                        cellActions,
-                        placed,
-                        art: stageArt,
-                        hazardFx: fxLive,
-                    }}
-                />
-            </StageSheet>
-            <StageSheet detail={detail} layer={1} className="pointer-events-none">
-                {fxLive &&
-                    dmView &&
-                    !phone &&
-                    !rotated &&
-                    round !== undefined && (
-                        <HazardTags
-                            map={map}
-                            round={round}
-                            cellPx={sheetCellPx}
-                        />
-                    )}
-                <SegmentBars map={map} cellPx={sheetCellPx} />
-            </StageSheet>
+            <StageSvg
+                map={seenMap}
+                view={view}
+                editing={editing}
+                layout={layout}
+                interaction={interaction}
+                scene={{
+                    grid: gridScene,
+                    cellActions,
+                    placed,
+                    art: stageArt,
+                    hazardFx: fxLive,
+                }}
+            />
+            <StageLabels
+                map={map}
+                layout={layout}
+                tagsRound={fxLive && dmView ? (round ?? null) : null}
+            />
             <LightingCanvas
                 map={lightMap}
                 css={mapPixelSize(map, cellPx, grid)}
@@ -193,30 +177,21 @@ function MapStageImpl({
                 </FogWindowContext.Provider>
             )}
             {doorsTool?.menu && menuDoor && (
-                <StageSheet
-                    detail={detail}
-                    layer={20}
-                    className="pointer-events-none"
-                >
-                    <DoorMenu
-                        edge={doorsTool.menu}
-                        grid={grid}
-                        door={menuDoor}
-                        pxPerUnit={sheetPx}
-                        rotated={rotated}
-                        tool={doorsTool}
-                    />
-                </StageSheet>
-            )}
-            <StageSheet detail={detail} layer={10} className="pointer-events-none">
-                <MapTokensLayer
-                    placed={placed}
-                    view={view}
-                    actions={actions}
-                    state={tokensState}
-                    handlers={tokensHandlers}
+                <DoorMenu
+                    edge={doorsTool.menu}
+                    grid={grid}
+                    door={menuDoor}
+                    layout={layout}
+                    tool={doorsTool}
                 />
-            </StageSheet>
+            )}
+            <MapTokensLayer
+                placed={placed}
+                view={view}
+                actions={actions}
+                state={tokensState}
+                handlers={tokensHandlers}
+            />
             {tiles && (
                 <MapEffectsLayer
                     chunks={tiles.chunks}

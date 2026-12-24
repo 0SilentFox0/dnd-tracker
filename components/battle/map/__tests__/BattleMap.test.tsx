@@ -212,12 +212,12 @@ describe('BattleMap', () => {
 
         const row = [at('left', 1, 10), at('middle', 30, 10), at('right', 58, 10)];
 
-        const setup = (camera: { follow: boolean; isDM?: boolean }) => {
+        const setup = (follow: boolean) => {
             vi.useFakeTimers();
             avail = { width: 1200, height: 900 };
 
-            const map = (currentId: string, follow = camera.follow) => (
-                <BattleMap map={long} participants={row} view={{ currentId, camera: { ...camera, follow } }} />
+            const map = (currentId: string, on = follow) => (
+                <BattleMap map={long} participants={row} view={{ currentId, camera: { follow: on, selfId: null, isDM: true } }} />
             );
 
             const { container, rerender } = render(map('middle'));
@@ -225,8 +225,8 @@ describe('BattleMap', () => {
             act(() => vi.advanceTimersByTime(1000));
 
             return {
-                turn(currentId: string, follow?: boolean) {
-                    rerender(map(currentId, follow));
+                turn(currentId: string, on?: boolean) {
+                    rerender(map(currentId, on));
                     act(() => vi.advanceTimersByTime(1000));
                 },
                 shift: () => (container.querySelector('[data-map-content]') as HTMLElement).style.transform,
@@ -236,7 +236,7 @@ describe('BattleMap', () => {
         afterEach(() => vi.useRealTimers());
 
         it('follows the turn to a token out of sight', () => {
-            const { turn, shift } = setup({ follow: true, isDM: true });
+            const { turn, shift } = setup(true);
 
             const start = shift();
 
@@ -250,7 +250,7 @@ describe('BattleMap', () => {
         });
 
         it('stays where it is without the setting, and goes to the token when it is switched on', () => {
-            const { turn, shift } = setup({ follow: false, isDM: true });
+            const { turn, shift } = setup(false);
 
             const start = shift();
 

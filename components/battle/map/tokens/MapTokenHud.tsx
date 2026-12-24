@@ -4,6 +4,7 @@ import { memo, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { portraitLayout } from '../constants';
+import { useMapZoom } from '../layers/map-zoom-context';
 import {
     type MapPlacement,
     MIN_LINE_BOX_PX,
@@ -41,8 +42,6 @@ export interface MapTokenHudProps {
     placement: MapPlacement;
     exact: boolean;
     raised: boolean;
-    /** no room for the HP line at the current zoom */
-    tiny?: boolean;
     impact?: FxImpact | null;
     effects?: readonly ActiveEffect[];
     onReturn?: () => void;
@@ -65,12 +64,37 @@ function hpView(
     return { ratio: healthSegments(state) / 4, text: HEALTH_LABEL[state] };
 }
 
+/** Keeps its size on the screen whatever the zoom of the map. */
+function ReturnButton({ onReturn }: { onReturn: () => void }) {
+    const t = useTranslations('battle.map');
+
+    const zoom = useMapZoom();
+
+    return (
+        <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-map-return
+            data-ux-tile
+            className="hud-sc pointer-events-auto absolute top-0 left-1/2 z-10 origin-top [height:auto] -translate-x-1/2 border-white/20 bg-black/80 px-2 py-0.5 text-xs font-bold whitespace-nowrap text-[var(--ink)] shadow-none hover:bg-black hover:text-[var(--ink)] pointer-coarse:min-h-0"
+            style={{ transform: `scale(${1 / zoom})` }}
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+                e.stopPropagation();
+                onReturn();
+            }}
+        >
+            {t('returnToToken')}
+        </Button>
+    );
+}
+
 function MapTokenHudImpl({
     participant: live,
     placement,
     exact,
     raised,
-    tiny = tokenBoxPx(placement) < MIN_LINE_BOX_PX,
     impact = null,
     effects = NO_EFFECTS,
     onReturn,
@@ -83,8 +107,6 @@ function MapTokenHudImpl({
     );
 
     const glideRef = useTokenGlide<HTMLDivElement>(frames);
-
-    const t = useTranslations('battle.map');
 
     const fmt = useText();
 
@@ -101,6 +123,8 @@ function MapTokenHudImpl({
     if (isFallen(participant)) return null;
 
     const boxPx = tokenBoxPx(placement);
+
+    const tiny = boxPx < MIN_LINE_BOX_PX;
 
     const { hpLift } = portraitLayout(placement.cells ?? 1, false);
 
@@ -125,21 +149,7 @@ function MapTokenHudImpl({
             }}
         >
             {onReturn && (
-                <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    data-map-return
-                    data-ux-tile
-                    className="hud-sc pointer-events-auto absolute top-0 left-1/2 z-10 [height:auto] -translate-x-1/2 border-white/20 bg-black/80 px-2 py-0.5 text-xs font-bold whitespace-nowrap text-[var(--ink)] shadow-none hover:bg-black hover:text-[var(--ink)] pointer-coarse:min-h-0"
-                    onPointerDown={(e) => e.stopPropagation()}
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        onReturn();
-                    }}
-                >
-                    {t('returnToToken')}
-                </Button>
+                <ReturnButton onReturn={onReturn} />
             )}
             {!tiny && (
                 <div
