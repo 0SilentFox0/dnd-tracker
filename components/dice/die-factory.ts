@@ -12,10 +12,10 @@ import {
     type AtlasCanvases,
     atlasGrid,
     atlasKey,
-    CELL_PX,
     createAtlasCanvases,
     drawAtlas,
 } from './atlas';
+import { CELL_PX } from './atlas-layers';
 import type { DieHandle } from './engine';
 import { createImageCache } from './images';
 import { createDieMaterial, type DieTextures } from './materials';
