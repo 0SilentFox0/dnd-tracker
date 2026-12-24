@@ -102,3 +102,43 @@ describe('dealDamage on hit', () => {
         ).toBe(92);
     });
 });
+
+describe('dealDamage outside a hit', () => {
+    const answer = resolved({
+        trigger: { event: 'attack', phase: 'after', role: 'target' },
+        effects: [
+            {
+                kind: 'dealDamage',
+                amount: '2d6',
+                damageType: 'slashing',
+                target: 'eventActor',
+            },
+        ],
+    });
+
+    const hpAfterAttack = (resist: number, doubleDice = true) =>
+        runAbilities(
+            [makeParticipant({ id: 'guard', abilities: [answer] }), victim(resist)],
+            {
+                type: 'attack',
+                phase: 'after',
+                actorId: 'v',
+                targetId: 'guard',
+                attackKind: 'melee',
+            },
+            { rules: rules(doubleDice), round: 1, rng: seq(0.5) }
+        ).participants.find((p) => p.basicInfo.id === 'v')?.combatStats
+            .currentHp;
+
+    it.each([
+        ['resistance', 50, 96],
+        ['immunity', 100, 100],
+        ['vulnerability', -100, 84],
+    ])('%s counts in the 5e model', (_name, percent, hp) => {
+        expect(hpAfterAttack(percent)).toBe(hp);
+    });
+
+    it('is not resisted outside the 5e model', () => {
+        expect(hpAfterAttack(100, false)).toBe(92);
+    });
+});

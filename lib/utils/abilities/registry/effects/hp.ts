@@ -41,9 +41,48 @@ import { weakenedAmount } from '@/lib/utils/battle/spell/weaken';
 import { forgoDice } from '@/lib/utils/common/dice';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { AbilityEvent } from '@/types/abilities';
+import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
 type Of<K extends Effect['kind']> = Extract<Effect, { kind: K }>;
+
+const isSpellAbility = (ability: EffectApplyInput['ability']) =>
+    ability.key.startsWith('spell:');
+
+function resistAbilityDamage(
+    { event, ability, ctx }: EffectApplyInput<Of<'dealDamage'>>,
+    hit: {
+        target: BattleParticipant;
+        attacker: BattleParticipant;
+        participants: BattleParticipant[];
+        amount: number;
+        damageType?: string;
+        lethal: boolean;
+    }
+): { amount: number; perTurnSpent?: boolean } {
+    const { target, attacker, participants, amount, damageType, lethal } = hit;
+
+    // system rule: outside the 5e model damage of abilities is not resisted
+    if (lethal || !damageType || !critDoublesDice(ctx.rules, true))
+        return { amount };
+
+    const { finalDamage, perTurnSpent } = applyResistance(
+        target,
+        amount,
+        damageType,
+        {
+            participants,
+            attackKind: event.type === 'hit' ? event.attackKind : undefined,
+            fromSpell: isSpellAbility(ability),
+            school: event.type === 'spellCast' ? event.school : undefined,
+            rules: ctx.rules,
+            rng: ctx.rng,
+            attacker,
+        }
+    );
+
+    return { amount: finalDamage, perTurnSpent };
+}
 
 export function applyDealDamage(
     input: EffectApplyInput<Of<'dealDamage'>>
@@ -116,20 +155,16 @@ export function applyDealDamage(
 
         const damageType = effect.damageType ?? hitEvent?.damageType;
 
-        const resisted =
-            !lethal && hitEvent && damageType
-                ? applyResistance(t, amount, damageType, {
-                      participants: ps,
-                      attackKind: hitEvent.attackKind,
-                      rules: ctx.rules,
-                      rng: ctx.rng,
-                      attacker: owner,
-                  })
-                : null;
+        const { amount: dealt, perTurnSpent } = resistAbilityDamage(input, {
+            target: t,
+            attacker: owner,
+            participants: ps,
+            amount,
+            damageType,
+            lethal,
+        });
 
-        const dealt = resisted ? resisted.finalDamage : amount;
-
-        if (resisted?.perTurnSpent) {
+        if (perTurnSpent) {
             t = markPerTurnSpent(t);
             ps = replaceParticipant(ps, t);
         }
@@ -299,7 +334,7 @@ export function applyHeal(
                 amount: hp - before,
                 fromSpell:
                     input.event.type === 'spellCast' ||
-                    !!input.ability.key.startsWith('spell:'),
+                    isSpellAbility(input.ability),
             });
 
         if (ev) events.push(ev);
