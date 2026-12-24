@@ -4,6 +4,7 @@ import type { CoreActionBody } from '../rules/actions/schema';
 import { backgroundsResource } from './content/backgrounds';
 import { classesResource } from './content/classes';
 import { D20_CONTENT } from './content/content-contribution';
+import { prepareBackgrounds } from './hero/load-backgrounds';
 import { prepareClasses } from './hero/load-classes';
 import { D20_BALANCE } from './balance';
 import { backgroundsDmPage, classesDmPage } from './dm-pages';
@@ -25,7 +26,7 @@ export const D20_MODULE_SERVER: SystemServer = {
     operations: D20_OPERATIONS,
     hero: D20_HERO_SERVER,
     drafts: D20_DRAFTS,
-    participant: { prepareContext: [prepareClasses] },
+    participant: { prepareContext: [prepareClasses, prepareBackgrounds] },
     compendium: async () => (await import('./compendium')).D20_COMPENDIUM,
     contentKinds: {
         classes: {

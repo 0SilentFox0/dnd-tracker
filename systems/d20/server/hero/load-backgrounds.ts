@@ -1,6 +1,8 @@
 import 'server-only';
-import { getCachedBackgrounds } from '@/lib/cache/reference-data';
+import { getCachedBackgrounds } from '@/lib/server/systems/kit';
+import type { ContextPreparer } from '@/lib/server/systems/types';
 import { toBackgroundData } from '@/lib/utils/backgrounds/row';
+import { classesEnabled } from '@/lib/utils/characters/classes/classes-enabled';
 import type { BackgroundData } from '@/types/backgrounds';
 
 export async function loadBackground(
@@ -15,3 +17,20 @@ export async function loadBackground(
 
     return row ? toBackgroundData(row) : null;
 }
+
+/** One read of the background library for a whole party */
+export const prepareBackgrounds: ContextPreparer = async (
+    campaignId,
+    context,
+    { characters }
+) => {
+    if (!classesEnabled(context.rules)) return;
+
+    const rows = characters.some((c) => c.backgroundId)
+        ? await getCachedBackgrounds(campaignId)
+        : [];
+
+    context.backgroundsById = Object.fromEntries(
+        rows.map((row) => [row.id, toBackgroundData(row)])
+    );
+};

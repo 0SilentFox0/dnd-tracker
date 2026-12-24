@@ -1,11 +1,9 @@
 import type { Prisma } from '@prisma/client';
 
-import { getCachedBackgrounds } from '@/lib/cache/reference-data';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { buildCampaignContextForStart } from '@/lib/server/battles/mutations/start/start-build-context';
 import { createBattleParticipantFromCharacter } from '@/lib/server/battles/participant/from-character';
 import { applyBakedAuras } from '@/lib/utils/abilities/build/bake';
-import { toBackgroundData } from '@/lib/utils/backgrounds/row';
 import { loadFeatsById } from '@/lib/utils/battle/participant/load-feats';
 import type { CampaignSpellContext } from '@/lib/utils/battle/types/participant';
 import {
@@ -23,12 +21,12 @@ export interface RestingParty {
     classesById: Record<string, GameClassData>;
 }
 
-/** Feats and backgrounds of the whole party at once: without them every hero loads both tables. */
-async function sharedPicks(
+/** Feats of the whole party at once: without them every hero loads the table. */
+function sharedFeats(
     campaignId: string,
     rows: HeroRow[],
     context: CampaignSpellContext
-): Promise<Pick<CampaignSpellContext, 'featsById' | 'backgroundsById'>> {
+) {
     const { advancement } = ruleSystemOf(context.rules);
 
     const needsFeats = rows.some(
@@ -37,16 +35,7 @@ async function sharedPicks(
             Object.keys(advancement?.talentsOf(row) ?? {}).length > 0
     );
 
-    const backgrounds = rows.some((row) => row.backgroundId)
-        ? await getCachedBackgrounds(campaignId)
-        : [];
-
-    return {
-        featsById: await loadFeatsById(campaignId, needsFeats),
-        backgroundsById: Object.fromEntries(
-            backgrounds.map((row) => [row.id, toBackgroundData(row)])
-        ),
-    };
+    return loadFeatsById(campaignId, needsFeats);
 }
 
 /** One context for the whole party: a campaign write reads reference tables past the cache, and per hero they are megabytes. */
@@ -64,7 +53,7 @@ export async function buildRestingParty(
 
     const context = {
         ...base,
-        ...(await sharedPicks(campaignId, rows, base)),
+        featsById: await sharedFeats(campaignId, rows, base),
     };
 
     const members = await Promise.all(

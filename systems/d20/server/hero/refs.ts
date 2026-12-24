@@ -2,7 +2,7 @@ import { heroClassEntries } from '../../rules/hero/entries';
 import { loadClassesById } from './load-classes';
 
 import 'server-only';
-import { loadBackground } from '@/lib/server/backgrounds/load';
+import { loadBackground } from '@/systems/d20/server/hero/load-backgrounds';
 import type { SystemHeroServer } from '@/lib/server/systems/types';
 import { readChoiceList } from '@/lib/utils/abilities/read';
 import { loadFeatsById } from '@/lib/utils/battle/participant/load-feats';
