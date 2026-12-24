@@ -4,11 +4,15 @@ const getCachedBackgrounds = vi.hoisted(() => vi.fn());
 
 vi.mock('@/lib/server/systems/kit', () => ({ getCachedBackgrounds }));
 
+import '@/lib/test/install-systems';
 import type { CampaignSpellContext } from '@/lib/utils/battle/types/participant';
+import { parseRules } from '@/lib/utils/rules/schema';
 import { prepareBackgrounds } from '@/systems/d20/server/hero/load-backgrounds';
 
 const contextOf = (enabled: boolean) =>
-    ({ rules: { classes: { enabled } } }) as CampaignSpellContext;
+    ({
+        rules: parseRules({ system: { key: 'dnd5e' }, classes: { enabled } }),
+    }) as CampaignSpellContext;
 
 const heroes = (...ids: (string | null)[]) => ({
     characters: ids.map((backgroundId) => ({ backgroundId })) as never,
