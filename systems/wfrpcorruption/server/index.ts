@@ -6,15 +6,15 @@ import {
 } from '@/lib/server/systems/kit';
 import type { SystemOperation, SystemServer } from '@/lib/server/systems/types';
 import { defineAddon } from '@/lib/utils/rules/systems/compose';
+import { soulLostGuard } from '@/systems/wfrpcorruption/server/join-guard';
+import { corruptionGrantOperation } from '@/systems/wfrpcorruption/server/operations/grant';
+import { corruptionUndoOperation } from '@/systems/wfrpcorruption/server/operations/undo';
 import {
     corruptionExposureGrantSchema,
     corruptionManualGrantSchema,
     corruptionUndoSchema,
 } from '@/systems/wfrpcorruption/server/schemas';
 import { CORRUPTION_SETTLER } from '@/systems/wfrpcorruption/server/settle-corruption';
-import { soulLostGuard } from '@/systems/wfrpcorruption/server/join-guard';
-import { corruptionGrantOperation } from '@/systems/wfrpcorruption/server/operations/grant';
-import { corruptionUndoOperation } from '@/systems/wfrpcorruption/server/operations/undo';
 
 const operations: Record<string, SystemOperation> = {
     'corruption.grant': {

@@ -3,10 +3,6 @@ import { describe, expect, it } from 'vitest';
 import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
 import { WfrpFortuneInputSchema } from '@/systems/wfrp/server/attack-input';
 import {
-    corruptionGrantSchema,
-    corruptionUndoSchema,
-} from '@/systems/wfrpcorruption/server/schemas';
-import {
     advanceSchema,
     careerAdvanceSchema,
     careerSetSchema,
@@ -15,6 +11,10 @@ import {
     parseSpeciesProfile,
     profileRefIds,
 } from '@/systems/wfrp/server/species-profile';
+import {
+    corruptionGrantSchema,
+    corruptionUndoSchema,
+} from '@/systems/wfrpcorruption/server/schemas';
 
 describe('WfrpFortuneInputSchema', () => {
     it('is undefined without a system block', () => {

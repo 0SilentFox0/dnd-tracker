@@ -10,8 +10,6 @@ import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics';
 import { assertWfrpInput } from '@/systems/wfrp/rules/combat/input';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
 import { applyWfrpConditionGained } from '@/systems/wfrp/rules/conditions/apply-gained';
-import { readCorruption } from '@/systems/wfrpcorruption/rules/read';
-import { planCorruptionUndo } from '@/systems/wfrpcorruption/rules/undo';
 import { caster } from '@/systems/wfrp/rules/magic/__tests__/fixtures';
 import { wfrpCastTest } from '@/systems/wfrp/rules/magic/cast-test';
 import { wfrpResetMagicState } from '@/systems/wfrp/rules/magic/reset-state';
@@ -20,6 +18,8 @@ import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { ACTION_SLOT } from '@/systems/wfrp/rules/slots';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 import { WfrpFortuneInputSchema } from '@/systems/wfrp/server/attack-input';
+import { readCorruption } from '@/systems/wfrpcorruption/rules/read';
+import { planCorruptionUndo } from '@/systems/wfrpcorruption/rules/undo';
 
 const rulesOf = (preset: 'legacy' | 'canon5e'): Ruleset =>
     RulesetSchema.parse({ ...WFRP_RULES, edition: { preset } });

@@ -1,16 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
-import { bookExample } from '@/systems/wfrp/__tests__/canon/book-example';
-
 import { RulesetSchema } from '@/lib/utils/rules/schema';
+import { bookExample } from '@/systems/wfrp/__tests__/canon/book-example';
 import {
     type Characteristics,
     DEFAULT_CHARACTERISTICS,
 } from '@/systems/wfrp/rules/characteristics';
+import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { planGrant } from '@/systems/wfrpcorruption/rules/plan-grant';
 import { corruptionSpeciesOf } from '@/systems/wfrpcorruption/rules/species';
 import type { Mutation } from '@/systems/wfrpcorruption/rules/types';
-import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 
 const rulesOf = (preset: 'legacy' | 'canon5e') =>
     RulesetSchema.parse({ ...WFRP_RULES, edition: { preset } });

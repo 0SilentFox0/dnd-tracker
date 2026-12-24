@@ -8,8 +8,8 @@ import { ContentError } from '@/lib/server/content/errors';
 import { writeCharacterLog } from '@/lib/server/systems/kit';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import { AILMENTS_MAX } from '@/systems/wfrp/rules/spell-state';
-import { grantCorruptionIn } from '@/systems/wfrpcorruption/server/handler';
 import { settlePending } from '@/systems/wfrp/server/pending-handler';
+import { grantCorruptionIn } from '@/systems/wfrpcorruption/server/handler';
 
 vi.mock('@/lib/db', () => ({
     prisma: { $transaction: vi.fn(), character: { update: vi.fn() } },

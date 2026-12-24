@@ -63,20 +63,20 @@ import {
     readCharacteristics,
 } from '@/systems/wfrp/rules/characteristics/keys';
 import { preserveServerOwned } from '@/systems/wfrp/rules/characteristics/privacy';
+import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
+import { PARTICIPANT_SLOT } from '@/systems/wfrp/rules/slots';
+import { SHEET_SLOT } from '@/systems/wfrp/rules/slots';
+import { advanceOperation } from '@/systems/wfrp/server/operations/advance';
 import type {
     CorruptionGrantResult,
     CorruptionUndoResult,
 } from '@/systems/wfrpcorruption/rules/api-types';
-import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
-import { PARTICIPANT_SLOT } from '@/systems/wfrp/rules/slots';
-import { SHEET_SLOT } from '@/systems/wfrp/rules/slots';
+import { corruptionGrantOperation } from '@/systems/wfrpcorruption/server/operations/grant';
+import { corruptionUndoOperation } from '@/systems/wfrpcorruption/server/operations/undo';
 import {
     corruptionGrantSchema,
     corruptionUndoSchema,
 } from '@/systems/wfrpcorruption/server/schemas';
-import { advanceOperation } from '@/systems/wfrp/server/operations/advance';
-import { corruptionGrantOperation } from '@/systems/wfrpcorruption/server/operations/grant';
-import { corruptionUndoOperation } from '@/systems/wfrpcorruption/server/operations/undo';
 import { downtimeSetOperation } from '@/systems/wfrpdowntime/server/operations/set';
 
 const hero = (

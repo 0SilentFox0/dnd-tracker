@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import type { MutationEffect } from '@/systems/wfrpcorruption/rules/types';
 import { foldCharacteristics } from '../fold';
 
 import {
@@ -9,6 +8,7 @@ import {
     readCharacteristics,
     value,
 } from '@/systems/wfrp/rules/characteristics';
+import type { MutationEffect } from '@/systems/wfrpcorruption/rules/types';
 
 const make = (
     patch: Partial<Characteristics>,
