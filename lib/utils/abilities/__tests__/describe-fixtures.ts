@@ -1,6 +1,6 @@
 import { vi } from 'vitest';
 
-import { CONDITION_REGISTRY } from '../registry/conditions';
+import { CONDITION_REGISTRY } from '../registry/condition-fields';
 import { EFFECT_REGISTRY } from '../registry/effects';
 import { FLAG_REGISTRY } from '../registry/effects/flags';
 import { isSystemEffectKind } from '../registry/effects/system-rows';

@@ -10,7 +10,7 @@ import { SelectField } from '@/components/ui/select-field';
 import { AttackType } from '@/lib/constants/battle';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { getAtPath, setAtPath } from '@/lib/utils/abilities/editor';
-import { CONDITION_REGISTRY } from '@/lib/utils/abilities/registry/conditions';
+import { CONDITION_REGISTRY } from '@/lib/utils/abilities/registry/condition-fields';
 import type { Condition } from '@/lib/utils/abilities/schema';
 
 export const DEFAULT_CONDITION: Condition = {

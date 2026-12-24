@@ -1,4 +1,4 @@
-import { describeCondition } from './registry/conditions';
+import { describeCondition } from './registry/condition-describe';
 import { describeEffect } from './registry/effects';
 import { limitsSegments } from './registry/labels';
 import { describeTrigger } from './registry/triggers';

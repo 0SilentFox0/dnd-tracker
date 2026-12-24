@@ -3,7 +3,7 @@ import { describe } from 'vitest';
 import { expectLabelKeys } from '../test/label-keys';
 
 import { recipeOptionKey } from '@/components/abilities/recipes/RecipeForm';
-import { CONDITION_REGISTRY } from '@/lib/utils/abilities/registry/conditions';
+import { CONDITION_REGISTRY } from '@/lib/utils/abilities/registry/condition-fields';
 import { EFFECT_REGISTRY } from '@/lib/utils/abilities/registry/effects';
 import { TARGET_KEYS } from '@/lib/utils/abilities/registry/labels';
 import { TRIGGER_REGISTRY } from '@/lib/utils/abilities/registry/triggers';

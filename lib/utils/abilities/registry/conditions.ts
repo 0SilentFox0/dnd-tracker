@@ -1,14 +1,6 @@
 import { allyNextToTarget } from './ally-next-to-target';
-import {
-    describeCreatureType,
-    describeHasCondition,
-    hasConditionFrom,
-} from './condition-target';
-import type { FieldMeta } from './fields';
+import { hasConditionFrom } from './condition-target';
 
-import { AttackType } from '@/lib/constants/battle';
-import { LIGHT_LEVELS } from '@/lib/constants/battle-light';
-import { MONSTER_SIZES } from '@/lib/constants/monster';
 import {
     eventActorId,
     eventAttackKind,
@@ -22,17 +14,15 @@ import {
     countMarks,
     markKey,
 } from '@/lib/utils/abilities/engine/effects/marks';
-import {
-    type Condition,
-    type ConditionSubject,
-} from '@/lib/utils/abilities/schema';
-import { TERRAIN_CONDITION_KINDS } from '@/lib/utils/abilities/schema/kinds';
-import { seg, type Segment } from '@/lib/utils/abilities/segments';
+import type { Condition, ConditionSubject } from '@/lib/utils/abilities/schema';
 import { armorWornMatches } from '@/lib/utils/artifacts/worn-armor';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { cellKey, gridOf } from '@/lib/utils/battle/grid/geometry';
 import { cellsOf } from '@/lib/utils/battle/grid/occupancy';
-import { creatureTypeIn, creatureTypeOf } from '@/lib/utils/battle/participant/creature-type';
+import {
+    creatureTypeIn,
+    creatureTypeOf,
+} from '@/lib/utils/battle/participant/creature-type';
 import {
     participantSize,
     sizeWithin,
@@ -60,265 +50,6 @@ export interface ConditionContext {
     emitters?: LightEmitter[];
     /** Save of the current target in this cast or zone tick; absent outside a save */
     save?: { success: boolean; margin: number };
-}
-
-const WHO: FieldMeta = {
-    name: 'who',
-    input: 'select',
-    options: [
-        { value: 'self' },
-        { value: 'eventTarget' },
-        { value: 'eventActor' },
-        { value: 'anyAlly' },
-        { value: 'anyEnemy' },
-    ],
-};
-
-const SIZE_OPTIONS = MONSTER_SIZES.map((value) => ({ value }));
-
-export const CONDITION_REGISTRY: Record<
-    Condition['type'],
-    { fields: readonly FieldMeta[] }
-> = {
-    hpBelow: { fields: [WHO, { name: 'percent', input: 'number' }] },
-    hpAbove: { fields: [WHO, { name: 'percent', input: 'number' }] },
-    hpAtMost: { fields: [WHO, { name: 'amount', input: 'number' }] },
-    attackKind: {
-        fields: [
-            {
-                name: 'kind',
-                input: 'select',
-                options: [
-                    { value: AttackType.MELEE },
-                    { value: AttackType.RANGED },
-                    { value: 'magic' },
-                ],
-            },
-        ],
-    },
-    targetHasCondition: {
-        fields: [
-            { name: 'condition', input: 'text' },
-            { name: 'bySelf', input: 'toggle', optional: true },
-        ],
-    },
-    targetCreatureType: {
-        fields: [{ name: 'types', input: 'strings' }, { ...WHO, optional: true }],
-    },
-    targetRace: { fields: [{ name: 'races', input: 'strings' }] },
-    weaponTrait: { fields: [{ name: 'traits', input: 'strings' }] },
-    targetSize: {
-        fields: [
-            WHO,
-            { name: 'min', input: 'select', optional: true, options: SIZE_OPTIONS },
-            { name: 'max', input: 'select', optional: true, options: SIZE_OPTIONS },
-        ],
-    },
-    targetHasTag: { fields: [WHO, { name: 'tags', input: 'strings' }] },
-    saveResult: {
-        fields: [
-            {
-                name: 'result',
-                input: 'select',
-                options: [{ value: 'fail' }, { value: 'success' }],
-            },
-            { name: 'byAtLeast', input: 'number', optional: true },
-        ],
-    },
-    onTerrain: {
-        fields: [
-            WHO,
-            {
-                name: 'kind',
-                input: 'select',
-                options: TERRAIN_CONDITION_KINDS.map((value) => ({ value })),
-            },
-        ],
-    },
-    inLight: {
-        fields: [
-            WHO,
-            {
-                name: 'level',
-                input: 'select',
-                options: LIGHT_LEVELS.map((value) => ({ value })),
-            },
-        ],
-    },
-    targetDead: { fields: [] },
-    actorIsEnemy: { fields: [] },
-    actorIsGrantSource: { fields: [] },
-    hasMark: {
-        fields: [
-            WHO,
-            { name: 'markId', input: 'text' },
-            { name: 'bySelf', input: 'toggle', optional: true },
-        ],
-    },
-    armorWorn: {
-        fields: [
-            {
-                name: 'categories',
-                input: 'multiselect',
-                options: [
-                    { value: 'none' },
-                    { value: 'light' },
-                    { value: 'medium' },
-                    { value: 'heavy' },
-                ],
-            },
-            {
-                name: 'shield',
-                input: 'select',
-                optional: true,
-                options: [{ value: 'with' }, { value: 'without' }],
-            },
-        ],
-    },
-    attackRollMode: {
-        fields: [
-            {
-                name: 'mode',
-                input: 'select',
-                options: [
-                    { value: 'advantage' },
-                    { value: 'disadvantage' },
-                    { value: 'normal' },
-                ],
-            },
-        ],
-    },
-    allyAdjacent: { fields: [] },
-    notMoved: { fields: [] },
-    withThisItem: { fields: [] },
-    critical: { fields: [] },
-    not: { fields: [{ name: 'condition', input: 'effects' }] },
-    all: { fields: [{ name: 'conditions', input: 'effects' }] },
-    any: { fields: [{ name: 'conditions', input: 'effects' }] },
-};
-
-const listParam = (items: readonly string[]) => items.join(', ');
-
-export function describeCondition(c: Condition): Segment[] {
-    const who = (w: ConditionSubject) => seg(`summary.conditions.who.${w}`);
-
-    switch (c.type) {
-        case 'hpBelow':
-        case 'hpAbove':
-            return [
-                seg(`summary.conditions.${c.type}`, {
-                    who: who(c.who),
-                    percent: c.percent,
-                }),
-            ];
-        case 'hpAtMost':
-            return [
-                seg('summary.conditions.hpAtMost', {
-                    who: who(c.who),
-                    amount: c.amount,
-                }),
-            ];
-        case 'attackKind':
-            return [
-                seg('summary.conditions.attackKind', {
-                    kind: seg(`summary.conditions.attackKinds.${c.kind}`),
-                }),
-            ];
-        case 'targetHasCondition':
-            return describeHasCondition(c);
-        case 'targetCreatureType':
-            return describeCreatureType(c);
-        case 'weaponTrait':
-            return [
-                seg('summary.conditions.weaponTrait', {
-                    traits: listParam(c.traits),
-                }),
-            ];
-        case 'targetRace':
-            return [
-                seg('summary.conditions.targetRace', {
-                    races: listParam(c.races),
-                }),
-            ];
-        case 'targetSize':
-            return [
-                seg('summary.conditions.targetSize', {
-                    who: who(c.who),
-                    min: c.min ? seg(`summary.conditions.sizes.${c.min}`) : '',
-                    max: c.max ? seg(`summary.conditions.sizes.${c.max}`) : '',
-                    bounds: c.min && c.max ? 'both' : c.min ? 'min' : 'max',
-                }),
-            ];
-        case 'targetHasTag':
-            return [
-                seg('summary.conditions.targetHasTag', {
-                    who: who(c.who),
-                    tags: listParam(c.tags),
-                }),
-            ];
-        case 'saveResult':
-            return [
-                seg('summary.conditions.saveResult', {
-                    result: c.result,
-                    byAtLeast: c.byAtLeast ?? 0,
-                }),
-            ];
-        case 'onTerrain':
-            return [
-                seg('summary.conditions.onTerrain', {
-                    who: who(c.who),
-                    kind: seg(`summary.conditions.terrainKinds.${c.kind}`),
-                }),
-            ];
-        case 'inLight':
-            return [
-                seg('summary.conditions.inLight', {
-                    who: who(c.who),
-                    level: seg(`summary.conditions.lightLevels.${c.level}`),
-                }),
-            ];
-        case 'hasMark':
-            return [
-                seg('summary.conditions.hasMark', {
-                    who: who(c.who),
-                    markId: c.markId,
-                    bySelf: c.bySelf ? 'yes' : 'no',
-                }),
-            ];
-        case 'armorWorn':
-            return [
-                seg('summary.conditions.armorWorn', {
-                    categories: {
-                        join: ', ',
-                        items: c.categories.map((k) =>
-                            seg(`summary.conditions.armorKinds.${k}`)
-                        ),
-                    },
-                    shield: c.shield ?? 'any',
-                }),
-            ];
-        case 'attackRollMode':
-            return [
-                seg('summary.conditions.attackRollMode', {
-                    mode: seg(`summary.conditions.rollModes.${c.mode}`),
-                }),
-            ];
-        case 'not':
-            return [
-                seg('summary.conditions.not', {
-                    condition: describeCondition(c.condition),
-                }),
-            ];
-        case 'all':
-        case 'any':
-            return [
-                seg(`summary.conditions.${c.type}`, {
-                    items: c.conditions.flatMap(describeCondition),
-                }),
-            ];
-        default:
-            return [seg(`summary.conditions.${c.type}`)];
-    }
 }
 
 function subjects(
@@ -501,51 +232,6 @@ export function evaluateCondition(
         case 'any':
             return c.conditions.some((x) => evaluateCondition(x, ctx));
     }
-}
-
-export function conditionReadsSave(c: Condition): boolean {
-    switch (c.type) {
-        case 'saveResult':
-            return true;
-        case 'not':
-            return conditionReadsSave(c.condition);
-        case 'all':
-        case 'any':
-            return c.conditions.some(conditionReadsSave);
-        default:
-            return false;
-    }
-}
-
-export function conditionRequiresDeadTarget(c?: Condition): boolean {
-    if (!c) return false;
-
-    if (c.type === 'targetDead') return true;
-
-    if (c.type === 'all') return c.conditions.some(conditionRequiresDeadTarget);
-
-    return c.type === 'any' && c.conditions.every(conditionRequiresDeadTarget);
-}
-
-export function conditionRequiresStill(c?: Condition): boolean {
-    if (!c) return false;
-
-    if (c.type === 'notMoved') return true;
-
-    return c.type === 'all' && c.conditions.some(conditionRequiresStill);
-}
-
-export function hasCreatureTypeCondition(c: Condition | undefined): boolean {
-    if (!c) return false;
-
-    if (c.type === 'targetCreatureType') return true;
-
-    if (c.type === 'not') return hasCreatureTypeCondition(c.condition);
-
-    return (
-        (c.type === 'all' || c.type === 'any') &&
-        c.conditions.some(hasCreatureTypeCondition)
-    );
 }
 
 export function conditionEventForTarget(

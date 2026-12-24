@@ -20,10 +20,8 @@ import { textRef } from '@/lib/i18n/text-ref';
 import { abilityLabel } from '@/lib/utils/abilities/build/resolve';
 import { legacyActiveEffectModifiers } from '@/lib/utils/abilities/engine/effects/legacy-active-effects';
 import { liveActiveEffects } from '@/lib/utils/abilities/engine/effects/zone-effects';
-import {
-    evaluateCondition,
-    hasCreatureTypeCondition,
-} from '@/lib/utils/abilities/registry/conditions';
+import { hasCreatureTypeCondition } from '@/lib/utils/abilities/registry/condition-needs';
+import { evaluateCondition } from '@/lib/utils/abilities/registry/conditions';
 import type {
     AnyEffect,
     AttackKind,

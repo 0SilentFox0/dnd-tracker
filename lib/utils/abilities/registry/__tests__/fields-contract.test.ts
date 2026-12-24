@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
 
 import { ukT } from '@/lib/utils/abilities/__tests__/describe-fixtures';
-import { CONDITION_REGISTRY } from '@/lib/utils/abilities/registry/conditions';
+import { CONDITION_REGISTRY } from '@/lib/utils/abilities/registry/condition-fields';
 import {
     describeAbilityText,
     EFFECT_REGISTRY,

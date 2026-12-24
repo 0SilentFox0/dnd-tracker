@@ -19,10 +19,10 @@ import { recordUse, resetUsage, withinLimits } from './usage';
 
 import { textRef } from '@/lib/i18n/text-ref';
 import { restoreCharm } from '@/lib/utils/abilities/engine/effects/charm';
+import { hasCreatureTypeCondition } from '@/lib/utils/abilities/registry/condition-needs';
 import {
     conditionEventForTarget,
     evaluateCondition,
-    hasCreatureTypeCondition,
 } from '@/lib/utils/abilities/registry/conditions';
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
 import { isEffectInSystem } from '@/lib/utils/abilities/registry/effects/ownership';

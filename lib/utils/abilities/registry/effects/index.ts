@@ -1,4 +1,4 @@
-import { describeCondition } from '../conditions';
+import { describeCondition } from '../condition-describe';
 import { DURATION_FIELD, type FieldMeta, TARGET_FIELD } from '../fields';
 import { limitsSegments } from '../labels';
 import { describeTrigger } from '../triggers';
