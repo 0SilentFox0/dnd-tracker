@@ -5,7 +5,7 @@ import { zodErrorMap } from '@/lib/i18n/zod-errors';
 
 export { authPathWithNext, safeNextPath } from './next-path';
 
-/** `t` is scoped to the `auth` namespace; unknown codes and raw provider messages pass through. */
+/** `t` is scoped to the `auth` namespace. A bare string comes from the address bar, so it is never shown as is. */
 export function authErrorMessage(
     error: { code?: string; message?: string } | string | null | undefined,
     t: Translator
@@ -19,7 +19,8 @@ export function authErrorMessage(
 
     if (!error) return text('fallback');
 
-    if (typeof error === 'string') return known(error) ? text(error) : error;
+    if (typeof error === 'string')
+        return text(known(error) ? error : 'fallback');
 
     if (error.code && known(error.code)) return text(error.code);
 
