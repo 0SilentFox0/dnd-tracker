@@ -26,15 +26,33 @@ import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { attackDamageParts } from '@/lib/utils/battle/damage/attack-parts';
 import type { AttackRollResult } from '@/lib/utils/battle/types/attack';
 import type { ProcessAttackResult } from '@/lib/utils/battle/types/attack-process';
+import { rollDie } from '@/lib/utils/common/dice';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleAction } from '@/types/battle-actions';
 
-function doubleCritDice(
+/** The client sends no dice for a miss it predicted; when the verdict is a hit, the server rolls them */
+function rollUnsentDice(run: AttackRun, dice: DiceState): void {
+    if (dice.damageRolls.length > 0 || dice.slots.length === 0) return;
+
+    const { flow } = run;
+
+    dice.damageRolls = dice.slots.map((sides) => rollDie(sides, flow.ctx.rng));
+    dice.damageFrom = 0;
+    flow.messages.push(
+        textRef('battleLog.attack.serverDamageDice', {
+            rolls: dice.damageRolls.join(', '),
+        })
+    );
+}
+
+function settleDamageDice(
     run: AttackRun,
     attackRoll: AttackRollResult,
     dice: DiceState
 ): void {
     const { flow, attackerId, params } = run;
+
+    rollUnsentDice(run, dice);
 
     if (!critDoublesDice(flow.ctx.rules, attackRoll.isCritical)) return;
 
@@ -85,7 +103,7 @@ export function hitResult(run: AttackRun, stage: HitStage): ProcessAttackResult 
 
     const { attack, currentRound, battleId } = params;
 
-    doubleCritDice(run, attackRoll, dice);
+    settleDamageDice(run, attackRoll, dice);
 
     const adjusted = ruleSystemOf(flow.ctx.rules).combat.attack?.adjustDamageDice?.(
         {
