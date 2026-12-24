@@ -239,7 +239,8 @@ export async function undoAdvance(gate: CharacterGate): Promise<AdvanceResult> {
 
         const plan = advancement.planUndo(
             readCharacteristics(locked),
-            wfrpExt(access.campaign.rules).purchaseDiscount
+            // the credit goes back to the stored sheet even with its module switched off
+            wfrpExt().purchaseDiscount
         );
 
         if (!plan.ok) throw new ContentError(UNDO_ERRORS[plan.error], 409);

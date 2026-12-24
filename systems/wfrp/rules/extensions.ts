@@ -6,6 +6,7 @@ import type {
 import type { Characteristics } from './characteristics/keys';
 import type { WfrpCombatExtensions } from './combat/extension-types';
 import type { WfrpParticipantStats } from './combat/participant';
+import type { TableSlot } from './tables/schema';
 
 import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
 import {
@@ -24,6 +25,8 @@ export interface WfrpExtensions {
         stored: Characteristics
     ) => Partial<WfrpParticipantStats>)[];
     combat?: WfrpCombatExtensions;
+    /** Rule tables only this group rolls on; their default texts live in its namespace */
+    tableSlots?: readonly TableSlot[];
 }
 
 declare module '@/lib/utils/rules/systems/types' {

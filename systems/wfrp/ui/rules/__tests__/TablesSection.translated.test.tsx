@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TablesSection } from '../TablesSection';
 
 import '@/components/ui/__tests__/match-media';
+import '@/lib/test/install-systems';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
 vi.mock('@/lib/i18n/use-translator', () => ({

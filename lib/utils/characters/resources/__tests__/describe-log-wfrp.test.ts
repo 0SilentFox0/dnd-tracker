@@ -148,6 +148,17 @@ describe('describeCharacterLog wfrp', () => {
         ).toBe('rest.log.downtimeUndo');
     });
 
+    it('a downtime line keeps its text with the module switched off', () => {
+        const off = {
+            ...WFRP_RULES,
+            system: { key: 'wfrp', modules: ['-wfrpdowntime'] },
+        };
+
+        expect(
+            describeCharacterLog({ kind: 'downtime', data: { days: 7 } }, off)
+        ).toEqual({ key: 'rest.log.downtime', params: { days: 7 } });
+    });
+
     it('session', async () => {
         const d = describeCharacterLog({ kind: 'session', data: {} }, WFRP_RULES);
 

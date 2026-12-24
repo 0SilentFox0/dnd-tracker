@@ -11,11 +11,11 @@ import { SelectField } from '@/components/ui/select-field';
 import type { RulesFormState } from '@/lib/hooks/campaigns';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { DEFAULT_TABLES } from '@/systems/wfrp/rules/tables/defaults';
-import {
-    TABLE_SLOTS,
-    type TableEffect,
-    type TableRow,
-    type TableSlot,
+import { openTableSlots } from '@/systems/wfrp/rules/tables/open-slots';
+import type {
+    TableEffect,
+    TableRow,
+    TableSlot,
 } from '@/systems/wfrp/rules/tables/schema';
 
 const MAX_ROWS = 20;
@@ -74,7 +74,11 @@ export function TablesSection({ form }: { form: RulesFormState }) {
 
     const tt = useTranslator();
 
-    const [slot, setSlot] = useState<TableSlot>(TABLE_SLOTS[0]);
+    const slots = openTableSlots(form.data);
+
+    const [picked, setSlot] = useState<TableSlot>(slots[0]);
+
+    const slot = slots.includes(picked) ? picked : slots[0];
 
     const tables = form.data.tables;
 
@@ -101,7 +105,7 @@ export function TablesSection({ form }: { form: RulesFormState }) {
             <SelectField
                 aria-label={t('slot')}
                 value={slot}
-                options={TABLE_SLOTS.map((s) => ({
+                options={slots.map((s) => ({
                     value: s,
                     label: t(`slots.${s}`),
                 }))}

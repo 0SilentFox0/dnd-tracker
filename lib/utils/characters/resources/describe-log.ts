@@ -70,6 +70,12 @@ function restAbilityLog(
     };
 }
 
+/** A line written before a builtin module was switched off keeps its describer */
+const describersOf = ({ system }: Ruleset) =>
+    [system, { key: system.key, modules: [] }].flatMap(
+        (s) => ruleSystemOf({ system: s }).characterLog?.describe ?? []
+    );
+
 export function describeCharacterLog(
     e: Pick<CharacterLogEntry, 'kind' | 'data'>,
     rules: Ruleset
@@ -86,7 +92,7 @@ export function describeCharacterLog(
             key: `rest.log.${e.kind}${d.value ? 'Gained' : 'Removed'}`,
         };
 
-    for (const describe of ruleSystemOf(rules).characterLog?.describe ?? []) {
+    for (const describe of describersOf(rules)) {
         const line = describe(e.kind, d);
 
         if (line) return fromSystem(line);

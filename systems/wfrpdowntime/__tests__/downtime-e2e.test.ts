@@ -821,36 +821,61 @@ describe('downtime.period.undo', () => {
 });
 
 describe('downtime training discount end to end', () => {
-    const advance = (input: unknown) =>
+    const advance = (input: unknown, access = dm()) =>
         runCharacterOperation(
             advanceOperation,
-            { campaignId: 'camp', characterId: 'h1', access: dm() as never },
+            { campaignId: 'camp', characterId: 'h1', access: access as never },
             input as never
         ) as Promise<{ entry: { cost: number; discount?: number } }>;
 
-    const advanceUndo = () =>
+    const advanceUndo = (access = dm()) =>
         runCharacterOperation(
             advanceUndoOperation,
-            { campaignId: 'camp', characterId: 'h1', access: dm() as never },
+            { campaignId: 'camp', characterId: 'h1', access: access as never },
             {} as never
         );
 
-    it('train period grants a credit, advance spends it, undo order is enforced', async () => {
-        put(
-            hero(
-                'h1',
-                { experience: 1000 },
-                {
-                    downtime: {
-                        endeavour: {
-                            kind: 'train',
-                            params: { kind: 'characteristic', key: 'ws' },
-                        },
-                        ailments: [],
+    const trainee = () =>
+        hero(
+            'h1',
+            { experience: 1000 },
+            {
+                downtime: {
+                    endeavour: {
+                        kind: 'train',
+                        params: { kind: 'characteristic', key: 'ws' },
                     },
-                }
-            )
+                    ailments: [],
+                },
+            }
         );
+
+    it('a switched-off module leaves the credit unspent, but an undo still gives a spent one back', async () => {
+        const off = dm({
+            ...WFRP_RULES,
+            system: { key: 'wfrp', modules: ['-wfrpdowntime'] },
+        });
+
+        put(trainee());
+        await period({ days: 7, characterIds: ['h1'] });
+
+        const training = chars('h1').downtime?.training;
+
+        const full = await advance({ kind: 'characteristic', key: 'ws' }, off);
+
+        expect(full.entry.discount).toBeUndefined();
+        expect(chars('h1').downtime?.training).toEqual(training);
+
+        await advanceUndo(off);
+        await advance({ kind: 'characteristic', key: 'ws' });
+        expect(chars('h1').downtime).not.toHaveProperty('training');
+
+        await advanceUndo(off);
+        expect(chars('h1').downtime?.training).toEqual(training);
+    });
+
+    it('train period grants a credit, advance spends it, undo order is enforced', async () => {
+        put(trainee());
 
         const { periodId } = await period({ days: 7, characterIds: ['h1'] });
 
