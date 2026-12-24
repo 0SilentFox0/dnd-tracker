@@ -19,7 +19,7 @@ export default async function BattlePage({
 }) {
     const { id, battleId } = await params;
 
-    const [userId] = await Promise.all([
+    const [userId, { isDM }] = await Promise.all([
         getSessionUserId(),
         requireCampaignMember(id),
     ]);
@@ -36,7 +36,7 @@ export default async function BattlePage({
 
     const tiles =
         ref && pinned?.campaignId === id
-            ? await getSceneTiles(ref, battle).catch(() => null)
+            ? await getSceneTiles(ref, { battleId, isDM }).catch(() => null)
             : null;
 
     const edges =

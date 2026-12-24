@@ -81,9 +81,9 @@ export async function getPlayerTiles(
 
 export async function getSceneTiles(
     { mapId, version }: BattleMapRef,
-    scene: { id: string; isDM?: boolean }
+    viewer: { battleId: string; isDM: boolean }
 ): Promise<BattleMapTileChunks | null> {
-    if (!scene.isDM) return getPlayerTiles(mapId, version, [scene.id]);
+    if (!viewer.isDM) return getPlayerTiles(mapId, version, [viewer.battleId]);
 
     const chunks = await getTileChunks(mapId, version);
 
