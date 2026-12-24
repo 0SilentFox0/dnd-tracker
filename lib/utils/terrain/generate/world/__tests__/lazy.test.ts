@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { inSlices } from '@/lib/utils/common/in-slices';
 import { generateWorld, worldSteps } from '@/lib/utils/terrain/generate/world';
@@ -8,15 +8,22 @@ import { FakeTerrainWorker, sameMasks, stubTerrainWorker } from '@/lib/workers/_
 
 const req = { seed: 4, size: { w: 128, h: 96 }, style: 'color' as const };
 
-const expectSame = (a: { scene: unknown; masks: MaskSet }) => {
-    const b = generateWorld(req);
-
-    expect(a.scene).toEqual(b.scene);
-    expect(sameMasks(a.masks, b.masks)).toBe(true);
-};
-
 describe('generateWorldLazy', () => {
+    let world: ReturnType<typeof generateWorld>;
+
+    beforeAll(() => {
+        world = generateWorld(req);
+        FakeTerrainWorker.all = [];
+    });
+
+    const expectSame = (a: { scene: unknown; masks: MaskSet }) => {
+        expect(a.scene).toEqual(world.scene);
+        expect(sameMasks(a.masks, world.masks)).toBe(true);
+    };
+
     afterEach(() => {
+        // the shared worker outlives a test; a crash without a job drops it
+        FakeTerrainWorker.last?.crash();
         vi.unstubAllGlobals();
     });
 
@@ -24,13 +31,17 @@ describe('generateWorldLazy', () => {
         expectSame(await generateWorldLazy(req));
     });
 
-    it('resolves to the same world from the worker, and on the page after the worker failed', async () => {
+    it('resolves to the same world from the worker', async () => {
         stubTerrainWorker(vi.stubGlobal);
 
         const job = generateWorldLazy(req);
 
         await FakeTerrainWorker.last.answer();
         expectSame(await job);
+    });
+
+    it('resolves to the same world on the page after the worker failed', async () => {
+        stubTerrainWorker(vi.stubGlobal);
 
         const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
