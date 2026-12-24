@@ -1,0 +1,17 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`generateLocationScene golden > 'capital' 'large', coast true, river false, wall undefined 1`] = `"1f2ac4a4fa79 953066ad9258 8d7c3c44d752 43ce3d228d3a"`;
+
+exports[`generateLocationScene golden > 'capital' 'large', coast true, river undefined, wall undefined 1`] = `"93546a874c93 66b4b17f212b cd3e29bf4bd7 7b87f55163aa"`;
+
+exports[`generateLocationScene golden > 'city' 'large', coast undefined, river false, wall undefined 1`] = `"56889e9f5813 d34036a9dd0c c4a894cfbdaa fd46e3202e4a"`;
+
+exports[`generateLocationScene golden > 'hamlet' 'small', coast undefined, river undefined, wall undefined 1`] = `"352f30267b04 a0dadc42fe35 bfa66eb0bfa0 29a64e86fcf3"`;
+
+exports[`generateLocationScene golden > 'town' 'large', coast true, river undefined, wall false 1`] = `"5520527be3b7 c951100d4e18 168910617eba c4d5a1d9907f"`;
+
+exports[`generateLocationScene golden > 'town' 'medium', coast undefined, river undefined, wall undefined 1`] = `"a2d186ea2277 6c4018206a53 5f5b962357bf e772b11028ba"`;
+
+exports[`generateLocationScene golden > 'village' 'medium', coast true, river undefined, wall undefined 1`] = `"3d3e4241fd1e 784e85c508e4 0920bfa76737 73d89aaeaf94"`;
+
+exports[`generateLocationScene golden > 'village' 'small', coast true, river undefined, wall undefined 1`] = `"cb17a23b6654 35aae273670b 19c1a4760e8c fe2072676f43"`;
