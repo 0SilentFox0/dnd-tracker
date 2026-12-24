@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
+import { updateInventorySchema } from '../../operations/inventory-schema';
+
 import { ITEM_LIMITS } from '@/lib/constants/artifacts';
 import { createCharacterSchema } from '@/lib/server/characters/core/create-character-schema';
 import { updateCharacterSchema } from '@/lib/server/characters/core/update-character-schema';
-import { updateInventorySchema } from '@/lib/server/characters/operations/inventory-update';
 import { normalizeItems } from '@/lib/utils/inventory/items';
 import type { SpecialItem } from '@/types/inventory';
 

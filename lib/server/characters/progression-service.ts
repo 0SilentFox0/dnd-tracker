@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { updateInventorySchema } from './operations/inventory-update';
+import { updateInventorySchema } from './operations/inventory-schema';
 import { CHARACTER_OPERATIONS } from './operations/registry';
 import { transferSchema } from './operations/transfer';
 import { characterIdSchema } from './action-service';
