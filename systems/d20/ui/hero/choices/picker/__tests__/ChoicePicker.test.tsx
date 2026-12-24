@@ -66,6 +66,56 @@ const choiceById = (id: string) =>
 describe('ChoicePicker', () => {
     afterEach(cleanup);
 
+    it('an option built into a feat choice asks for its own picks under its card', () => {
+        const style: Choice = {
+            id: 'style',
+            label: 'Fighting Style',
+            level: 2,
+            count: 1,
+            kind: 'feat',
+            featTypes: ['fightingStyle'],
+            options: [
+                {
+                    id: 'blessed-warrior',
+                    name: 'Blessed Warrior',
+                    abilities: [],
+                    choices: [
+                        {
+                            id: 'cantrips',
+                            label: 'Two cantrips',
+                            level: 1,
+                            count: 2,
+                            kind: 'spell',
+                            spells: {
+                                lists: ['Cleric'],
+                                minLevel: 0,
+                                maxLevel: 0,
+                            },
+                        },
+                    ],
+                },
+            ],
+        };
+
+        render(<Harness choice={style} context={ctx(2)} />);
+
+        expect(screen.queryByText('Two cantrips')).toBeNull();
+
+        fireEvent.click(screen.getByRole('radio', { name: /Blessed Warrior/ }));
+
+        expect(screen.getByText('Two cantrips')).toBeInTheDocument();
+        expect(screen.queryByRole('checkbox', { name: /Fire Bolt/ })).toBeNull();
+
+        fireEvent.click(screen.getByRole('checkbox', { name: /Guidance/ }));
+
+        expect(json()).toEqual([
+            {
+                id: 'blessed-warrior',
+                picks: { cantrips: [{ id: 'sp-guidance' }] },
+            },
+        ]);
+    });
+
     it('long choice description: only the summary line is inline, the full text opens from the info button', () => {
         const rest = 'Long rules text. '.repeat(100);
 

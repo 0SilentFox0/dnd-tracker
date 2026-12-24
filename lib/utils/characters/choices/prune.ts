@@ -2,9 +2,10 @@ import {
     isChoiceOpen,
     resolveChoiceCount,
 } from '@/lib/utils/characters/choices/count';
-import type {
-    ChoiceOwnerVisit,
-    ChoiceRefs,
+import {
+    broughtBy,
+    type ChoiceOwnerVisit,
+    type ChoiceRefs,
 } from '@/lib/utils/characters/choices/owners';
 import type { Choice, ChoicePick, ChoicesState, Picks } from '@/types/choices';
 
@@ -67,17 +68,14 @@ function prune(
                     return [];
                 }
 
-                const feat =
-                    choice.kind === 'feat' && nested
-                        ? refs.featsById[p.id]
-                        : undefined;
+                const brought = nested ? broughtBy(choice, p, refs) : undefined;
 
                 return [
-                    feat && p.picks
+                    brought && p.picks
                         ? {
                               ...p,
                               picks: prune(
-                                  feat.choices,
+                                  brought.choices,
                                   p.picks,
                                   refs,
                                   count,

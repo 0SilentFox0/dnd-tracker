@@ -45,6 +45,8 @@ export interface ChoiceOption {
     abilities: Ability[];
     spells?: { level: number; spellId: string; grant?: SpellGrantPolicy }[];
     kit?: StartingKit;
+    /** what this option of a `feat` choice asks next, as a picked feat does; filled by the system, never stored */
+    choices?: Choice[];
 }
 
 export interface StartingKitResult {

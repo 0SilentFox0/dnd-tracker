@@ -4,6 +4,7 @@ import {
     isChoiceOpen,
     resolveChoiceCount,
 } from '@/lib/utils/characters/choices/count';
+import { broughtBy } from '@/lib/utils/characters/choices/owners';
 import {
     isUnmet,
     requirementsOf,
@@ -95,7 +96,15 @@ function featIssues(
     const embedded = new Set((choice.options ?? []).map((o) => o.id));
 
     return picks.flatMap((p, i) => {
-        if (embedded.has(p.id)) return [];
+        const ownIssues = () =>
+            validatePicks(
+                broughtBy(choice, p, ctx)?.choices ?? [],
+                p.picks ?? {},
+                { ...ctx, owner: 'feat', level: ctx.totalLevel, columns: [] },
+                `${at}.${i}`
+            );
+
+        if (embedded.has(p.id)) return ownIssues();
 
         const feat = ctx.featsById[p.id];
 
@@ -110,12 +119,7 @@ function featIssues(
         if (!feat.repeatable && (ctx.featCounts.get(feat.id) ?? 0) > 1)
             return [choiceIssue(at, 'FEAT_NOT_REPEATABLE', feat.name)];
 
-        return validatePicks(
-            feat.choices,
-            p.picks ?? {},
-            { ...ctx, owner: 'feat', level: ctx.totalLevel, columns: [] },
-            `${at}.${i}`
-        );
+        return ownIssues();
     });
 }
 

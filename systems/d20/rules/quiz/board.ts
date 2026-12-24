@@ -1,4 +1,5 @@
 import {
+    broughtBy,
     type ChoiceRefs,
     isChoiceOpen,
     pendingIssues,
@@ -71,19 +72,17 @@ function withNested(
 ): BoardItem[] {
     const { step } = item;
 
-    if (step.choice.kind !== 'feat') return [item];
-
     const nested = boardPicks(state, item).flatMap((pick, index) => {
-        const feat = refs.featsById[pick.id];
+        const brought = broughtBy(step.choice, pick, refs);
 
-        if (!feat) return [];
+        if (!brought) return [];
 
         const path =
             step.path === ORIGIN_PATH
                 ? `feats.${originIndexes(state)[index]}`
                 : `${step.key}.${index}`;
 
-        return feat.choices.flatMap((choice) => {
+        return brought.choices.flatMap((choice) => {
             const target = resolveChoiceCount(choice, level);
 
             if (!isChoiceOpen(choice, level, 'feat') || target === 0) return [];
@@ -100,7 +99,7 @@ function withNested(
                     step: {
                         key: `${path}.${choice.id}`,
                         kind: 'choice',
-                        source: { owner: 'feat', name: feat.name },
+                        source: { owner: 'feat', name: brought.name },
                         path,
                         choice,
                     },

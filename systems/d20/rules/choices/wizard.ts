@@ -5,8 +5,10 @@ import {
 
 import {
     isChoiceOpen,
+    pendingCount,
     resolveChoiceCount,
     resolvedPickCount,
+    walkOwners,
     type WalkRefs,
 } from '@/lib/utils/characters/choices';
 import { mergeBackground } from '@/systems/d20/rules/backgrounds/selection';
@@ -71,8 +73,13 @@ export function wizardSteps(
     forEachChoiceOwner(
         state,
         refs,
-        ({ owner, choiceOwner, defs, picks, level, columns, path }) => {
+        (visit) => {
+            const { owner, choiceOwner, defs, picks, level, columns, path } =
+                visit;
+
             const name = ownerName(owner);
+
+            const visits = walkOwners([visit], refs);
 
             if (owner.kind === 'class') {
                 const { cls, entry } = owner;
@@ -104,13 +111,20 @@ export function wizardSteps(
             for (const choice of defs) {
                 const key = `${path}.${choice.id}`;
 
+                const broughtOpen = () =>
+                    pendingCount(
+                        visits.filter((v) => v.path.startsWith(`${key}.`)),
+                        refs
+                    ) > 0;
+
                 const open =
                     isChoiceOpen(choice, level, choiceOwner) &&
-                    resolvedPickCount(
+                    (resolvedPickCount(
                         choice,
                         picks[choice.id] ?? [],
                         refs.featsById
-                    ) < resolveChoiceCount(choice, level, columns);
+                    ) < resolveChoiceCount(choice, level, columns) ||
+                        broughtOpen());
 
                 if (open || keep?.has(key))
                     steps.push({

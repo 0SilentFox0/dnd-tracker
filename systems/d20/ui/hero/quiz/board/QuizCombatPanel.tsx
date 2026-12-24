@@ -11,32 +11,36 @@ import { MasteryList } from './MasteryParts';
 import { MarkdownLite } from '@/components/common/entity/MarkdownLite';
 import { CrossedSwordsIcon } from '@/components/hud/icons/battle/game';
 import { BoardCounter, BoardPanel } from '@/components/quiz/board/BoardPanel';
-import { resolveChoiceCount } from '@/lib/utils/characters/choices';
+import {
+    broughtBy,
+    resolveChoiceCount,
+} from '@/lib/utils/characters/choices';
 import type { QuizBoardView, useQuizItemArt } from '@/systems/d20/hooks/hero';
 import type { BoardItem } from '@/systems/d20/rules/quiz/board';
-import type { FeatData } from '@/types/choices';
 
 /** Choices a picked style brings */
 function StyleChoices({
     campaignId,
     board,
     item,
-    feat,
+    styleId,
 }: {
     campaignId: string;
     board: QuizBoardView;
     item: BoardItem;
-    feat: FeatData;
+    styleId: string;
 }) {
     const picks = board.picksOf(item);
 
-    const own = picks.find((p) => p.id === feat.id);
+    const own = picks.find((p) => p.id === styleId);
 
-    if (!own) return null;
+    const brought = own && broughtBy(item.step.choice, own, board.refs);
+
+    if (!own || !brought) return null;
 
     const ctx = featContext(pickerContextOf(board, item));
 
-    return feat.choices.map((c) => {
+    return brought.choices.map((c) => {
         const value = own.picks?.[c.id] ?? [];
 
         return (
@@ -162,14 +166,12 @@ export function QuizCombatPanel({
             error={error}
         >
             <MarkdownLite inline text={shown.description ?? ''} />
-            {feat && (
-                <StyleChoices
-                    campaignId={campaignId}
-                    board={board}
-                    item={item}
-                    feat={feat}
-                />
-            )}
+            <StyleChoices
+                campaignId={campaignId}
+                board={board}
+                item={item}
+                styleId={shown.id}
+            />
         </BoardPanel>
     );
 }

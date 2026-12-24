@@ -1,5 +1,5 @@
 import { isSkillKey,SKILL_KEYS, type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
-import type { Choice } from '@/types/choices';
+import type { Choice, ChoiceOption } from '@/types/choices';
 import type { GameClassData, Subclass } from '@/types/classes';
 
 export const MULTICLASS_SKILLS_ID = 'multiclass-skills';
@@ -24,15 +24,46 @@ const multiclassSkillDefs = (cls: GameClassData): Choice[] => {
     ];
 };
 
+/** Fighting styles built into a class that teach cantrips of another list: class rows only say so in the text */
+const STYLE_CANTRIPS: Partial<Record<string, string>> = {
+    'blessed-warrior': 'Cleric',
+    'druidic-warrior': 'Druid',
+};
+
+const withStyleCantrips = (option: ChoiceOption): ChoiceOption => {
+    const list = STYLE_CANTRIPS[option.id];
+
+    return list
+        ? {
+              ...option,
+              choices: [
+                  {
+                      id: 'cantrips',
+                      label: option.name,
+                      level: 1,
+                      count: 2,
+                      kind: 'spell',
+                      spells: { lists: [list], minLevel: 0, maxLevel: 0 },
+                  },
+              ],
+          }
+        : option;
+};
+
+const withStyleChoices = (choice: Choice): Choice =>
+    choice.featTypes?.includes('fightingStyle') && choice.options
+        ? { ...choice, options: choice.options.map(withStyleCantrips) }
+        : choice;
+
 export const classChoiceDefs = (
     cls: GameClassData,
     subclass: Subclass | null,
     multiclass = false
 ): Choice[] => [
     ...(multiclass ? multiclassSkillDefs(cls) : []),
-    ...[...cls.features, ...(subclass?.features ?? [])].flatMap(
-        (f) => f.choices ?? []
-    ),
+    ...[...cls.features, ...(subclass?.features ?? [])]
+        .flatMap((f) => f.choices ?? [])
+        .map(withStyleChoices),
 ];
 
 export const levelUpChoiceDefs = (

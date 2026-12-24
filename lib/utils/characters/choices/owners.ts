@@ -28,6 +28,21 @@ export interface ChoiceRefs {
     spellsById: Readonly<Record<string, SpellRef>>;
 }
 
+/** What a pick of a `feat` choice opens: choices of the feat, or of the option built into the choice */
+export function broughtBy(
+    choice: Choice,
+    { id }: ChoicePick,
+    { featsById }: Pick<ChoiceRefs, 'featsById'>
+): { name: string; choices: readonly Choice[] } | undefined {
+    if (choice.kind !== 'feat') return undefined;
+
+    const option = choice.options?.find((o) => o.id === id);
+
+    return option
+        ? { name: option.name, choices: option.choices ?? [] }
+        : featsById[id];
+}
+
 export type WalkRefs = Pick<
     ChoiceRefs,
     'race' | 'classesById' | 'featsById' | 'backgroundsById'
@@ -69,7 +84,7 @@ export interface PickVisit {
 /** Every choice of the owners with its picks; a picked feat opens the choices of its own */
 export function walkOwners(
     owners: readonly ChoiceOwnerVisit[],
-    { featsById }: Pick<ChoiceRefs, 'featsById'>
+    refs: Pick<ChoiceRefs, 'featsById'>
 ): PickVisit[] {
     const out: PickVisit[] = [];
 
@@ -101,16 +116,14 @@ export function walkOwners(
                 ...(maxSlotLevel !== undefined && { maxSlotLevel }),
             });
 
-            if (choice.kind !== 'feat') continue;
-
             list.forEach((pick, i) => {
-                const feat = featsById[pick.id];
+                const brought = broughtBy(choice, pick, refs);
 
-                if (feat)
+                if (brought)
                     walk(
                         {
                             choiceOwner: 'feat',
-                            defs: feat.choices,
+                            defs: brought.choices,
                             picks: pick.picks ?? {},
                             level,
                             columns: [],

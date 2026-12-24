@@ -139,8 +139,17 @@ function takeFeatPicks(
     bound: BoundAbility
 ) {
     picks.forEach((p, i) => {
-        if (choice.options?.some((o) => o.id === p.id))
-            return takeOptions(run, choice, [p], ctx, bound);
+        const option = choice.options?.find((o) => o.id === p.id);
+
+        if (option) {
+            takeOptions(run, choice, [p], ctx, bound);
+
+            return takeChoices(run, option.choices ?? [], p.picks ?? {}, {
+                ...ctx,
+                path: `${ctx.path}.${choice.id}.${option.id}`,
+                sourceKey: `${ctx.sourceKey}:${option.id}`,
+            });
+        }
 
         const feat = run.featsById[p.id];
 

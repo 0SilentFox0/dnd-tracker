@@ -68,7 +68,7 @@ export function OptionPicks({
             requirements,
             available,
             note: undefined as string | undefined,
-            opensMore: false,
+            opensMore: !!option.choices?.length,
         })
     );
 

@@ -309,4 +309,45 @@ describe('QuizCombatBoard', () => {
             { id: 'duelist', picks: { stance: [{ id: 'low' }] } },
         ]);
     });
+
+    it('a style built into the class asks for its cantrips in the panel', () => {
+        const builtIn: Choice = {
+            ...style('style-1'),
+            options: [weapon('blessed-warrior', 'Blessed Warrior')],
+        };
+
+        function Paladin() {
+            const [data, set] = useState<ChoicesState>({
+                ...empty,
+                classes: [{ classId: 'fighter', level: 1 }],
+            });
+
+            const board = useQuizBoard({
+                refs: {
+                    ...armedView,
+                    classesById: {
+                        fighter: {
+                            ...armedView.classesById.fighter,
+                            features: [
+                                { ...rogue.features[0], choices: [builtIn] },
+                            ],
+                        },
+                    },
+                },
+                state: { data, set },
+                hero: { level: 1, scores, skills: {}, classMode: true },
+            });
+
+            return <QuizCombatBoard campaignId="c1" board={board} />;
+        }
+
+        render(<Paladin />);
+        fireEvent.click(screen.getByRole('radio', { name: 'Blessed Warrior' }));
+
+        const own = within(
+            panel().getByRole('region', { name: 'Blessed Warrior' })
+        );
+
+        expect(own.getByText('0 / 2')).toBeInTheDocument();
+    });
 });

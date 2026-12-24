@@ -13,7 +13,10 @@ import {
 } from './ChoicePickerParts';
 
 import { useTranslator } from '@/lib/hooks/systems-kit';
-import { resolveChoiceCount } from '@/lib/utils/characters/choices';
+import {
+    broughtBy,
+    resolveChoiceCount,
+} from '@/lib/utils/characters/choices';
 import { MULTICLASS_SKILLS_ID } from '@/systems/d20/rules/choices/class-choices';
 import {
     featRows,
@@ -150,27 +153,57 @@ function FeatList({
 }) {
     const t = useTranslations('choices');
 
-    const setNested = (id: string, picks: Picks) =>
-        actions.onChange(value.map((p) => (p.id === id ? { ...p, picks } : p)));
+    /** choices the pick opens, under its card */
+    const brought = (id: string) => {
+        const picked = value.find((p) => p.id === id);
+
+        const own = picked && broughtBy(choice, picked, ctx);
+
+        if (!own?.choices.length) return null;
+
+        const setNested = (picks: Picks) =>
+            actions.onChange(
+                value.map((p) => (p.id === id ? { ...p, picks } : p))
+            );
+
+        return (
+            <div className="ml-4 space-y-3 border-l border-hud-line/40 pl-3">
+                {own.choices.map((c) => (
+                    <ChoicePicker
+                        key={c.id}
+                        choice={c}
+                        value={picked.picks?.[c.id] ?? []}
+                        onChange={(list) =>
+                            setNested({ ...picked.picks, [c.id]: list })
+                        }
+                        ctx={{ ...ctx, level: ctx.totalLevel, columns: [] }}
+                    />
+                ))}
+            </div>
+        );
+    };
 
     const entries: CardEntry[] = [
         ...(choice.options ?? []).map((o) => ({
             key: o.id,
             available: true,
             card: (
-                <ChoiceCard
-                    control={{
-                        role: 'radio',
-                        checked: value.some((p) => p.id === o.id),
-                        onClick: () => actions.onToggle(o.id),
-                    }}
-                    content={{
-                        title: o.name,
-                        name: o.name,
-                        summary: summarize(o.description),
-                        description: o.description,
-                    }}
-                />
+                <div className="space-y-2">
+                    <ChoiceCard
+                        control={{
+                            role: 'radio',
+                            checked: value.some((p) => p.id === o.id),
+                            onClick: () => actions.onToggle(o.id),
+                        }}
+                        content={{
+                            title: o.name,
+                            name: o.name,
+                            summary: summarize(o.description),
+                            description: o.description,
+                        }}
+                    />
+                    {brought(o.id)}
+                </div>
             ),
         })),
         ...featRows(choice, value, ctx).map((row): CardEntry => {
@@ -215,28 +248,7 @@ function FeatList({
                             }}
                             requirements={{ items: requirements }}
                         />
-                        {picked && f.choices.length > 0 && (
-                            <div className="ml-4 space-y-3 border-l border-hud-line/40 pl-3">
-                                {f.choices.map((c) => (
-                                    <ChoicePicker
-                                        key={c.id}
-                                        choice={c}
-                                        value={picked.picks?.[c.id] ?? []}
-                                        onChange={(list) =>
-                                            setNested(f.id, {
-                                                ...(picked.picks ?? {}),
-                                                [c.id]: list,
-                                            })
-                                        }
-                                        ctx={{
-                                            ...ctx,
-                                            level: ctx.totalLevel,
-                                            columns: [],
-                                        }}
-                                    />
-                                ))}
-                            </div>
-                        )}
+                        {brought(f.id)}
                     </div>
                 ),
             };
