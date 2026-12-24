@@ -2,6 +2,7 @@ import type { SystemSlot } from './slot';
 import type { ArmourGear, SystemInputCtx } from './types';
 import type {
     InitiativeScore,
+    OffTurnActionRules,
     RuleSystemActions,
     RuleSystemReactions,
 } from './types-actions';
@@ -421,6 +422,8 @@ export interface RuleSystemCombat {
     ): boolean;
     /** Lair actions and the lair toggle; absent means none */
     sceneActions?: LairRules;
+    /** Actions outside the creature's own turn; absent means none */
+    offTurnActions?: OffTurnActionRules;
     /** Ability of an attack and its roll and damage modifiers; absent means the attack type's default ability */
     attackAbility?(
         p: BattleParticipant,

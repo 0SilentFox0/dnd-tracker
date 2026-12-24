@@ -11,6 +11,7 @@ import type {
     RunCoreActionResult,
 } from '@/lib/utils/battle/actions/types';
 import type { Ruleset } from '@/lib/utils/rules/schema';
+import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
@@ -56,6 +57,20 @@ export interface RuleSystemActions {
 export interface RuleSystemReactions {
     /** Why the participant cannot react now; null when it can */
     blocker(p: BattleParticipant): LogLine | null;
+}
+
+/** Actions a creature takes outside its own turn, paid from a pool of their own; a system without them answers with `noOffTurnActions` */
+export interface OffTurnActionRules {
+    abilities(p: BattleParticipant): ResolvedAbility[];
+    /** Why the action cannot be used now; null when it can. No `ability` means a plain attack */
+    blocker(
+        p: BattleParticipant,
+        current: BattleParticipant | undefined,
+        ability?: ResolvedAbility
+    ): LogLine | null;
+    spend(p: BattleParticipant, ability?: ResolvedAbility): BattleParticipant;
+    /** What is left of the pool, for the participant's row */
+    badge(p: BattleParticipant): LogLine | null;
 }
 
 export interface InitiativeScore {

@@ -1,4 +1,4 @@
-import { noActions, noLair, noReactions } from './none';
+import { noActions, noLair, noOffTurnActions, noReactions } from './none';
 
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -19,6 +19,9 @@ export const reactionsOf = (rules: Pick<Ruleset, 'system'>) =>
 
 export const actionEconomyOf = (rules: Pick<Ruleset, 'system'>) =>
     ruleSystemOf(rules).combat.actionEconomy ?? NO_ACTION_ECONOMY;
+
+export const offTurnActionsOf = (rules: Pick<Ruleset, 'system'>) =>
+    ruleSystemOf(rules).combat.offTurnActions ?? noOffTurnActions;
 
 export const sceneActionsOf = (rules: Pick<Ruleset, 'system'>) =>
     ruleSystemOf(rules).combat.sceneActions ?? noLair;

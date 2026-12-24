@@ -16,6 +16,7 @@ import { d20Damage } from './rules/damage';
 import { d20CombineResistance } from './rules/damage/resistance';
 import { D20_HERO_BUILD } from './rules/hero/build';
 import { d20Initiative, d20TieBreak } from './rules/initiative';
+import { D20_OFF_TURN_ACTIONS } from './rules/legendary';
 import { D20_MAGIC } from './rules/magic';
 import { d20UnitSpellDc } from './rules/participant/unit-spell-dc';
 import { d20UnitCr, isStatblockUnit } from './rules/participant/unit-statblock';
@@ -114,6 +115,7 @@ export const D20_MODULE: RuleSystemDefinition = {
         turn: D20_TURN,
         actions: D20_ACTIONS,
         reactions: D20_REACTIONS,
+        offTurnActions: D20_OFF_TURN_ACTIONS,
         saves: D20_SAVES,
         proficiency: D20_PROFICIENCY,
         initiative: d20Initiative,

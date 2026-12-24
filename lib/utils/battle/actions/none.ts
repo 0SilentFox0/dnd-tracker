@@ -6,6 +6,7 @@ import { BattleRuleError } from '@/lib/utils/battle/store/errors';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import type {
     LairRules,
+    OffTurnActionRules,
     RuleSystemActions,
     RuleSystemReactions,
 } from '@/lib/utils/rules/systems/types';
@@ -43,6 +44,13 @@ export const noLair: LairRules = {
     present: () => false,
     toggleRef: (_active, name) => textRef(REJECT.noSuchAbility, { name }),
     rejectKey: REJECT.noSuchAbility,
+};
+
+export const noOffTurnActions: OffTurnActionRules = {
+    abilities: () => [],
+    blocker: () => actionReason('cannotAct'),
+    spend: (p) => p,
+    badge: () => null,
 };
 
 export const noReactions: RuleSystemReactions = {
