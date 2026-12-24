@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { bareD20Rules } from '@/lib/__tests__/helpers/dnd5e-modules';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { patchParticipantSchema } from '@/lib/schemas/battles';
@@ -17,6 +18,7 @@ import {
 } from '@/lib/utils/battle/store/split-participant';
 import { processStartOfRound } from '@/lib/utils/battle/turn/start-end';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { D20_ERRORS } from '@/systems/d20/constants/errors';
 import { legendaryActionSchema } from '@/systems/d20/rules/legendary/schema';
 import { resolveSave } from '@/systems/d20/rules/saves/legendary';
 import { createLegendaryMutation } from '@/systems/d20/server/battle/legendary/mutation';
@@ -121,6 +123,17 @@ describe('lair actions', () => {
             legendaryMutation({ ...dm(dragon()), isDM: false }, body())
         ).rejects.toMatchObject({ status: 403 });
         expect(p.battleData.abilityUsage).toBeUndefined();
+    });
+
+    it('is refused in a composition without the module', async () => {
+        const ctx = dm(dragon());
+
+        await expect(
+            legendaryMutation(
+                { ...ctx, meta: { ...ctx.meta, rules: bareD20Rules() } },
+                body()
+            )
+        ).rejects.toMatchObject({ message: D20_ERRORS.LEGENDARY_UNKNOWN });
     });
 
     it('round start announces available lair actions and does not fire them', () => {
