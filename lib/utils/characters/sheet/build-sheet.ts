@@ -21,10 +21,10 @@ import type {
     SheetBlockPart,
 } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
+import type { HeroRole } from '@/types/character-roster';
 import type { TokenColor } from '@/types/character-tokens';
 import type {
     CharacterSheet,
-    HeroRole,
     SheetArtifact,
     SheetEffectEntry,
 } from '@/types/characters';

@@ -1,7 +1,7 @@
 import { systemServerOf } from '@/lib/server/systems/lookup';
 import type { HeroRoleReader } from '@/lib/server/systems/types';
 import type { Ruleset } from '@/lib/utils/rules';
-import type { HeroRole } from '@/types/characters';
+import type { HeroRole } from '@/types/character-roster';
 
 export async function loadHeroRoles(
     rules: Pick<Ruleset, 'system'>,

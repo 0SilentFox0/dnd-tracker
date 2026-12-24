@@ -20,7 +20,7 @@ import {
 } from '@/lib/schemas/battle-starts';
 import { hexColorSchema } from '@/lib/schemas/common';
 import { edgeKeySchema, mapCellSchema } from '@/lib/schemas/grid-keys';
-import { mazeMarkSymbolSchema, mazeSchema } from '@/lib/schemas/maze-parts';
+import { mazeMarkSymbolSchema } from '@/lib/schemas/maze-parts';
 import { FOG_MAX_VISION_RADIUS } from '@/lib/utils/battle/fog/constants';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 

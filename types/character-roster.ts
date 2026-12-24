@@ -7,3 +7,9 @@ export interface RosterHero {
     type: CharacterTypeValue;
     equipped: Record<string, { id: string; name: string; gear?: true }>;
 }
+
+/** What a hero is in a system that keeps it outside the class columns */
+export interface HeroRole {
+    name: string;
+    level: number;
+}

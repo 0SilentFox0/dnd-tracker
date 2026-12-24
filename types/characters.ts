@@ -24,6 +24,7 @@ import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { SystemData, SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { ModuleVocabId } from '@/lib/utils/rules/systems/vocab';
 import type { BackgroundSelection } from '@/types/backgrounds';
+import type { HeroRole } from '@/types/character-roster';
 import type {
     CharacterFeat,
     Picks,
@@ -166,12 +167,6 @@ export interface Character {
         silver: number;
         copper: number;
     };
-}
-
-/** What a hero is in a system that keeps it outside the class columns */
-export interface HeroRole {
-    name: string;
-    level: number;
 }
 
 export type CharacterListItem = Pick<

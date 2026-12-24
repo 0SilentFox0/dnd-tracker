@@ -17,8 +17,12 @@ vi.mock('@/lib/utils/rules/systems', () => ({
 
 vi.resetModules();
 
-const { conditionReadsSave, evaluateCondition } = await import(
+const { evaluateCondition } = await import(
     '@/lib/utils/abilities/registry/conditions'
+);
+
+const { conditionReadsSave } = await import(
+    '@/lib/utils/abilities/registry/condition-needs'
 );
 
 const rules = { system: { key: 'fake' } } as unknown as Pick<Ruleset, 'system'>;
