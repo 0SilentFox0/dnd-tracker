@@ -1,83 +1,33 @@
 'use client';
-import { useState } from 'react';
+
 import { useTranslations } from 'next-intl';
 import { Plus } from 'lucide-react';
 
 import { useProfile } from '../ProfileContext';
-import { type GoalDraft, GoalDraftFields } from './GoalDraftFields';
+import { GoalDraftFields } from './GoalDraftFields';
 import { GoalItem, goalName } from './GoalItem';
 
 import { HudSection } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
-import {
-    GOAL_TEXT_MAX,
-    GOAL_TITLE_MAX,
-    GoalAuthor,
-    GoalStatus,
-} from '@/lib/constants/characters';
-import { useCharacterGoals } from '@/lib/hooks/characters';
+import type { GoalEditor } from '@/lib/hooks/characters';
 import { useConfirm } from '@/lib/hooks/common';
 import {
     canAddGoal,
     canCycleGoalStatus,
     canEditGoal,
-    nextGoalStatus,
-    sortGoalsByStatus,
 } from '@/lib/utils/characters/goals';
-import { shortId } from '@/lib/utils/common/short-id';
 import type { CharacterGoal } from '@/types/characters';
 
-export function GoalList() {
-    const { campaignId, characterId, sheet } = useProfile();
+export function GoalList({ editor }: { editor: GoalEditor }) {
+    const { viewer } = useProfile().sheet;
 
     const t = useTranslations('characterProfile.goals');
 
     const tc = useTranslations('common.actions');
 
-    const { save, isPending } = useCharacterGoals(campaignId, characterId);
-
     const confirm = useConfirm();
 
-    const isDM = sheet.viewer.isDM;
-
-    const all = sheet.story.goals;
-
-    const goals = sortGoalsByStatus(all);
-
-    const viewer = sheet.viewer;
-
-    const [draft, setDraft] = useState<GoalDraft | null>(null);
-
-    const send = (next: CharacterGoal[]) =>
-        isDM
-            ? save(
-                  next,
-                  all.map((g) => g.id)
-              )
-            : save(next.filter((g) => g.author === GoalAuthor.PLAYER));
-
-    const commit = async () => {
-        const text = draft?.text.trim().slice(0, GOAL_TEXT_MAX);
-
-        if (!draft || !text) return;
-
-        const title = draft.title.trim().slice(0, GOAL_TITLE_MAX) || undefined;
-
-        const next = draft.id
-            ? all.map((g) => (g.id === draft.id ? { ...g, text, title } : g))
-            : [
-                  ...all,
-                  {
-                      id: shortId(),
-                      text,
-                      ...(title && { title }),
-                      status: GoalStatus.ACTIVE,
-                      author: isDM ? GoalAuthor.DM : GoalAuthor.PLAYER,
-                  },
-              ];
-
-        if (await send(next)) setDraft(null);
-    };
+    const { goals, draft, setDraft } = editor;
 
     const remove = async (g: CharacterGoal) => {
         if (
@@ -86,7 +36,7 @@ export function GoalList() {
                 confirmLabel: tc('delete'),
             })
         )
-            await send(all.filter((x) => x.id !== g.id));
+            await editor.remove(g);
     };
 
     return (
@@ -101,16 +51,8 @@ export function GoalList() {
                         goal={g}
                         canCycle={canCycleGoalStatus(viewer)}
                         canEdit={canEditGoal(viewer, g)}
-                        pending={isPending}
-                        onCycle={() =>
-                            void send(
-                                all.map((x) =>
-                                    x.id === g.id
-                                        ? { ...x, status: nextGoalStatus(x.status) }
-                                        : x
-                                )
-                            )
-                        }
+                        pending={editor.isPending}
+                        onCycle={() => void editor.cycle(g)}
                         onEdit={() =>
                             setDraft({
                                 id: g.id,
@@ -123,12 +65,7 @@ export function GoalList() {
                 ))}
             </ul>
             {draft ? (
-                <GoalDraftFields
-                    draft={draft}
-                    pending={isPending}
-                    onChange={setDraft}
-                    onCommit={() => void commit()}
-                />
+                <GoalDraftFields draft={draft} editor={editor} />
             ) : (
                 canAddGoal(viewer) && (
                     <Button

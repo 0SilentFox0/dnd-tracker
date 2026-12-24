@@ -7,26 +7,15 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { GOAL_TEXT_MAX, GOAL_TITLE_MAX } from '@/lib/constants/characters';
-
-export interface GoalDraft {
-    id: string | null;
-    title: string;
-    text: string;
-}
-
-interface GoalDraftFieldsProps {
-    draft: GoalDraft;
-    pending: boolean;
-    onChange: (draft: GoalDraft | null) => void;
-    onCommit: () => void;
-}
+import type { GoalDraft, GoalEditor } from '@/lib/hooks/characters';
 
 export function GoalDraftFields({
     draft,
-    pending,
-    onChange,
-    onCommit,
-}: GoalDraftFieldsProps) {
+    editor,
+}: {
+    draft: GoalDraft;
+    editor: GoalEditor;
+}) {
     const t = useTranslations('characterProfile.goals');
 
     const tc = useTranslations('common.actions');
@@ -35,7 +24,7 @@ export function GoalDraftFields({
         if (e.key !== 'Enter' || e.shiftKey) return;
 
         e.preventDefault();
-        onCommit();
+        void editor.commit();
     };
 
     return (
@@ -47,7 +36,7 @@ export function GoalDraftFields({
                     maxLength={GOAL_TITLE_MAX}
                     value={draft.title}
                     onChange={(e) =>
-                        onChange({ ...draft, title: e.target.value })
+                        editor.setDraft({ ...draft, title: e.target.value })
                     }
                     onKeyDown={commitOnEnter}
                     className="h-11"
@@ -57,7 +46,7 @@ export function GoalDraftFields({
                     maxLength={GOAL_TEXT_MAX}
                     value={draft.text}
                     onChange={(e) =>
-                        onChange({ ...draft, text: e.target.value })
+                        editor.setDraft({ ...draft, text: e.target.value })
                     }
                     onKeyDown={commitOnEnter}
                     autoFocus
@@ -66,8 +55,8 @@ export function GoalDraftFields({
             <Button
                 type="button"
                 aria-label={t('save')}
-                disabled={pending || !draft.text.trim()}
-                onClick={onCommit}
+                disabled={editor.isPending || !editor.canCommit}
+                onClick={() => void editor.commit()}
             >
                 <Check className="size-4" />
             </Button>
@@ -75,7 +64,7 @@ export function GoalDraftFields({
                 type="button"
                 variant="ghost"
                 aria-label={tc('cancel')}
-                onClick={() => onChange(null)}
+                onClick={() => editor.setDraft(null)}
             >
                 <X className="size-4" />
             </Button>

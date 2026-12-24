@@ -10,16 +10,21 @@ import { StoryChapters } from '../story/StoryChapters';
 import { TokenList } from '../tokens/TokenList';
 
 import { HudSection } from '@/components/hud/form';
+import { useGoalEditor } from '@/lib/hooks/characters';
 
 export function StoryTab() {
-    const { sheet, campaignId } = useProfile();
+    const profile = useProfile();
+
+    const { sheet, campaignId } = profile;
+
+    const goals = useGoalEditor(profile);
 
     const t = useTranslations('characterProfile.story');
 
     return (
         <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-8">
             <div className="lg:order-2">
-                <GoalList />
+                <GoalList editor={goals} />
                 <TokenList />
                 {sheet.viewer.isOwner && <PlayerNotes />}
             </div>

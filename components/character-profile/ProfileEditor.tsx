@@ -41,7 +41,7 @@ export function ProfileEditor({ onDone }: { onDone: () => void }) {
         campaignId,
         characterId,
         classMode,
-        hasChoices: !!sheet.choices,
+        sheet,
         onDone,
     });
 
@@ -145,7 +145,7 @@ export function ProfileEditor({ onDone }: { onDone: () => void }) {
         <form
             id="profile-edit"
             className="hud-form"
-            onSubmit={form.actions.handleSubmit}
+            onSubmit={(e) => void state.submit(e)}
         >
             <IdentityDraftProvider value={form.formData.basicInfo}>
                 <div className="sheet-root mx-auto w-full">
@@ -167,7 +167,7 @@ export function ProfileEditor({ onDone }: { onDone: () => void }) {
                         }
                         actions={
                             <EditorActions
-                                saving={form.status.isLoading}
+                                saving={state.saving}
                                 disabled={editor.options.membersLoading}
                                 onDelete={() => void remove()}
                                 onCancel={() => void cancel()}

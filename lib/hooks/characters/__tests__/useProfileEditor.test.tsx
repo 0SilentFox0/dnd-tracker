@@ -2,11 +2,19 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const h = vi.hoisted(() => ({ dirty: false, confirm: vi.fn() }));
+const h = vi.hoisted(() => ({
+    dirty: false,
+    confirm: vi.fn(),
+    submit: vi.fn(),
+    saveGoals: vi.fn(),
+}));
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('../useCharacterRoster', () => ({
     useCharacterRoster: () => ({ data: [] }),
+}));
+vi.mock('../useCharacterGoals', () => ({
+    useCharacterGoals: () => ({ save: h.saveGoals, isPending: false }),
 }));
 vi.mock('../useDmCharacterEditor', () => ({
     useDmCharacterEditor: () => ({
@@ -15,6 +23,8 @@ vi.mock('../useDmCharacterEditor', () => ({
             formData: { basicInfo: {} },
             abilityScores: { data: {} },
             skills: { data: {} },
+            actions: { handleSubmit: h.submit },
+            status: { isLoading: false },
         },
         dmActions: {},
     }),
@@ -22,6 +32,14 @@ vi.mock('../useDmCharacterEditor', () => ({
 
 import { useProfileEditor } from '@/lib/hooks/characters/useProfileEditor';
 import { ConfirmContext } from '@/lib/hooks/common/confirm-context';
+import type { CharacterSheet } from '@/types/characters';
+
+const sheet = {
+    viewer: { isDM: true, isOwner: false },
+    story: {
+        goals: [{ id: 'g1', text: 'Find him', status: 'active', author: 'dm' }],
+    },
+} as unknown as CharacterSheet;
 
 const setup = (onDone: () => void) =>
     renderHook(
@@ -30,7 +48,7 @@ const setup = (onDone: () => void) =>
                 campaignId: 'c1',
                 characterId: 'h1',
                 classMode: { enabled: false } as never,
-                hasChoices: false,
+                sheet,
                 onDone,
             }),
         {
@@ -72,5 +90,88 @@ describe('useProfileEditor cancel', () => {
 
         await act(() => result.current.cancel());
         expect(onDone).toHaveBeenCalledOnce();
+    });
+});
+
+describe('useProfileEditor save with an open goal', () => {
+    const event = () => ({ preventDefault: vi.fn() }) as never;
+
+    beforeEach(() => {
+        h.dirty = false;
+        h.confirm.mockReset();
+        h.submit.mockReset();
+        h.saveGoals.mockReset().mockResolvedValue(true);
+    });
+    afterEach(cleanup);
+
+    it('stores a goal typed but not confirmed, then the form', async () => {
+        const result = setup(vi.fn());
+
+        act(() =>
+            result.current.goals.setDraft({ id: null, title: '', text: 'A horse' })
+        );
+        await act(() => result.current.submit(event()));
+
+        expect(
+            h.saveGoals.mock.calls[0][0].map((g: { text: string }) => g.text)
+        ).toEqual(['Find him', 'A horse']);
+        expect(h.submit).toHaveBeenCalledOnce();
+        expect(result.current.goals.draft).toBeNull();
+    });
+
+    it('keeps the form open when the goal is not stored', async () => {
+        h.saveGoals.mockResolvedValue(false);
+
+        const result = setup(vi.fn());
+
+        act(() =>
+            result.current.goals.setDraft({ id: null, title: '', text: 'A horse' })
+        );
+        await act(() => result.current.submit(event()));
+
+        expect(h.submit).not.toHaveBeenCalled();
+        expect(result.current.goals.draft?.text).toBe('A horse');
+    });
+
+    it('a goal with only a title is not lost either', async () => {
+        const result = setup(vi.fn());
+
+        act(() =>
+            result.current.goals.setDraft({ id: null, title: 'Horse', text: '' })
+        );
+        await act(() => result.current.submit(event()));
+
+        expect(h.saveGoals.mock.calls[0][0][1]).toMatchObject({ text: 'Horse' });
+    });
+
+    it('an opened but unchanged goal sends nothing', async () => {
+        const result = setup(vi.fn());
+
+        act(() =>
+            result.current.goals.setDraft({
+                id: 'g1',
+                title: '',
+                text: 'Find him',
+            })
+        );
+        await act(() => result.current.submit(event()));
+
+        expect(h.saveGoals).not.toHaveBeenCalled();
+        expect(h.submit).toHaveBeenCalledOnce();
+    });
+
+    it('asks before cancel drops a typed goal', async () => {
+        const onDone = vi.fn();
+
+        const result = setup(onDone);
+
+        act(() =>
+            result.current.goals.setDraft({ id: null, title: '', text: 'A horse' })
+        );
+        h.confirm.mockResolvedValueOnce(false);
+        await act(() => result.current.cancel());
+
+        expect(h.confirm).toHaveBeenCalledOnce();
+        expect(onDone).not.toHaveBeenCalled();
     });
 });

@@ -63,6 +63,13 @@ export function IdentityGoals({ form }: { form: WfrpDraftFormState }) {
                     value={goal}
                     placeholder={t('goalPlaceholder')}
                     onChange={(e) => setGoal(e.target.value)}
+                    onBlur={addGoal}
+                    onKeyDown={(e) => {
+                        if (e.key !== 'Enter') return;
+
+                        e.preventDefault();
+                        addGoal();
+                    }}
                 />
                 <Button
                     type="button"

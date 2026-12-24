@@ -15,18 +15,27 @@ vi.mock('@/lib/hooks/campaigns', async (orig) => ({
     useCampaignSystemSelection: () => undefined,
     useCampaignRules: () => ({ data: undefined }),
 }));
-vi.mock('@/lib/hooks/characters', async (orig) => ({
-    ...(await orig<object>()),
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock('@/lib/hooks/characters/useCharacterGoals', () => ({
     useCharacterGoals: () => ({ save: vi.fn(), isPending: false }),
 }));
+vi.mock('@/lib/hooks/characters', async (orig) => ({
+    ...(await orig<object>()),
+}));
 
-import { ProfileContext } from '@/components/character-profile/ProfileContext';
+import {
+    ProfileContext,
+    useProfile,
+} from '@/components/character-profile/ProfileContext';
 import { SheetIdentityPanel } from '@/components/character-profile/sheet/SheetIdentityPanel';
 import { GoalList } from '@/components/character-profile/story/GoalList';
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
+import { useGoalEditor } from '@/lib/hooks/characters';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import { HeroStats } from '@/systems/d20/ui/HeroStats';
 import type { CharacterSheet } from '@/types/characters';
+
+const Goals = () => <GoalList editor={useGoalEditor(useProfile())} />;
 
 const inProfile = (sheet: CharacterSheet, ui: ReactElement) =>
     renderWithIntl(
@@ -127,7 +136,7 @@ describe('character profile (en)', () => {
     });
 
     it('goals render English headings and kinds', async () => {
-        const { container } = await inProfile(sheetFixture, <GoalList />);
+        const { container } = await inProfile(sheetFixture, <Goals />);
 
         expect(screen.getByText('GOALS')).toBeInTheDocument();
         expect(container.textContent).not.toMatch(/characterProfile\./);

@@ -13,9 +13,11 @@ vi.mock('@/lib/hooks/campaigns', async (orig) => ({
     useCampaignSystemSelection: () => undefined,
     useCampaignRules: () => ({ data: undefined }),
 }));
+vi.mock('@/lib/hooks/characters/useCharacterGoals', () => ({
+    useCharacterGoals: () => ({ save: vi.fn(), isPending: false }),
+}));
 vi.mock('@/lib/hooks/characters', async (orig) => ({
     ...(await orig<object>()),
-    useCharacterGoals: () => ({ save: vi.fn(), isPending: false }),
 }));
 
 import {

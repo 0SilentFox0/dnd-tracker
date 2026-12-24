@@ -1,25 +1,27 @@
 'use client';
 
-import { useMemo } from 'react';
+import { type FormEvent, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { useCharacterRoster } from './useCharacterRoster';
 import { useDmCharacterEditor } from './useDmCharacterEditor';
+import { useGoalEditor } from './useGoalEditor';
 
 import { useUnsavedChangesGuard } from '@/lib/hooks/common';
+import type { CharacterSheet } from '@/types/characters';
 import type { HeroClassMode } from '@/types/classes';
 
 export function useProfileEditor({
     campaignId,
     characterId,
     classMode,
-    hasChoices,
+    sheet,
     onDone,
 }: {
     campaignId: string;
     characterId: string;
     classMode: HeroClassMode;
-    hasChoices: boolean;
+    sheet: CharacterSheet;
     onDone: () => void;
 }) {
     const router = useRouter();
@@ -31,10 +33,18 @@ export function useProfileEditor({
         onSaved: onDone,
     });
 
-    const mayLeave = useUnsavedChangesGuard(editor.dirty);
+    const goals = useGoalEditor({ campaignId, characterId, sheet });
+
+    const mayLeave = useUnsavedChangesGuard(editor.dirty || goals.dirty);
 
     const cancel = async () => {
         if (await mayLeave()) onDone();
+    };
+
+    const submit = async (e: FormEvent) => {
+        e.preventDefault();
+
+        if (await goals.flush()) await editor.form.actions.handleSubmit(e);
     };
 
     const { enabled: classesEnabled } = classMode;
@@ -85,12 +95,15 @@ export function useProfileEditor({
 
     return {
         editor,
+        goals,
+        submit,
+        saving: editor.form.status.isLoading || goals.isPending,
         holders,
         remove,
         cancel,
         classesEnabled,
         heroClassMode,
-        showChoices: heroClassMode || hasChoices,
+        showChoices: heroClassMode || !!sheet.choices,
         classLevelUp,
     };
 }

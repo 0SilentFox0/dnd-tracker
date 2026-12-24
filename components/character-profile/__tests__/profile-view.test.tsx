@@ -102,6 +102,9 @@ vi.mock('@/lib/hooks/characters/useDmCharacterEditor', () => ({
 vi.mock('@/lib/hooks/characters/useCharacterRoster', () => ({
     useCharacterRoster: () => ({ data: [], isLoading: false }),
 }));
+vi.mock('@/lib/hooks/characters/useCharacterGoals', () => ({
+    useCharacterGoals: () => ({ save: vi.fn(), isPending: false }),
+}));
 vi.mock('@/lib/hooks/characters', async (orig) => ({
     ...(await orig<object>()),
     useCharacterRoster: () => ({ data: [], isLoading: false }),
@@ -110,7 +113,6 @@ vi.mock('@/lib/hooks/characters', async (orig) => ({
     useSlotToggle: () => ({ setCurrent: vi.fn(), isPending: false }),
     useStashAction: () => ({ mutateAsync: vi.fn(), isPending: false }),
     useCharacterSheet: () => h.sheetQuery,
-    useCharacterGoals: () => ({ save: vi.fn(), isPending: false }),
     useDmCharacterEditor: () => h.useDmCharacterEditorStub(),
 }));
 vi.mock('@/components/character-profile/tabs/BasicEditTab', () => ({

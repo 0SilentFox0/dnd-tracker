@@ -7,7 +7,7 @@ export function StoryEditTab({ state }: { state: EditorState }) {
 
     return (
         <div className="space-y-6">
-            <GoalList />
+            <GoalList editor={state.goals} />
             <BiographyEditor
                 value={basicInfo.data.background ?? ''}
                 onChange={(v) => basicInfo.set('background', v)}

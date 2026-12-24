@@ -9,9 +9,12 @@ const { save, saveNotes } = vi.hoisted(() => ({
     saveNotes: vi.fn().mockResolvedValue(true),
 }));
 
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock('@/lib/hooks/characters/useCharacterGoals', () => ({
+    useCharacterGoals: () => ({ save, isPending: false }),
+}));
 vi.mock('@/lib/hooks/characters', async (orig) => ({
     ...(await orig<object>()),
-    useCharacterGoals: () => ({ save, isPending: false }),
     useCharacterNotes: () => ({ save: saveNotes, isPending: false }),
     useCharacterTokens: () => ({
         add: vi.fn(),

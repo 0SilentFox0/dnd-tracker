@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { NOTES_MAX } from '@/lib/constants/characters';
 import { useCharacterNotes } from '@/lib/hooks/characters';
+import { useUnsavedChangesGuard } from '@/lib/hooks/common';
 
 export function PlayerNotes() {
     const { campaignId, characterId, sheet } = useProfile();
@@ -24,6 +25,8 @@ export function PlayerNotes() {
     const notes = sheet.story.notes;
 
     const [draft, setDraft] = useState<string | null>(null);
+
+    useUnsavedChangesGuard(draft !== null && draft !== (notes ?? ''));
 
     const commit = async () => {
         if (draft !== null && (await save(draft))) setDraft(null);
