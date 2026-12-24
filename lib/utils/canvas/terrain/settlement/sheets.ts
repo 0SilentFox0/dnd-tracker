@@ -71,7 +71,17 @@ export function createSheets(gl: WebGL2RenderingContext, createCanvas: MakeCanva
         paint(s, since) {
             const until = typeof document !== 'undefined' && document.hidden ? Infinity : since + SLICE_MS;
 
-            while (performance.now() < until && (sharp.step(s) || content.step(s)));
+            let now = performance.now();
+
+            let cost = 0;
+
+            // the next tile is taken to cost as much as the last one
+            while (now + cost < until && (sharp.step(s) || content.step(s))) {
+                const done = performance.now();
+
+                cost = done - now;
+                now = done;
+            }
 
             return sharp.shown ?? content.shown;
         },

@@ -170,16 +170,30 @@ describe('SettlementPass', () => {
 
         void pass.painted().then(done);
 
-        expect(painted().top).toBe(3);
+        expect(painted().top).toBe(2);
         expect(count('drawArrays')).toBe(0);
         await vi.advanceTimersByTimeAsync(0);
-        expect(painted().top).toBe(6);
+        expect(painted().top).toBe(4);
         await vi.advanceTimersByTimeAsync(100);
         expect(painted().top).toBe(TILES);
         expect(count('drawArrays')).toBeGreaterThan(0);
         expect(done).toHaveBeenCalledTimes(1);
         await vi.advanceTimersByTimeAsync(100);
         expect(painted().top).toBe(TILES);
+    });
+
+    it('a tile that would not fit into the slice waits for the next one, one is always painted', async () => {
+        clock.cost = 23;
+
+        opened();
+
+        expect(clock.now).toBe(23);
+        clock.cost = 90;
+        await vi.advanceTimersByTimeAsync(0);
+        expect(clock.now).toBe(23 + 90);
+        clock.cost = 3;
+        await vi.advanceTimersByTimeAsync(1);
+        expect(clock.now).toBe(23 + 90 + 21);
     });
 
     it('keeps the last whole picture while another one is painted', async () => {
