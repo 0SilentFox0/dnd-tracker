@@ -8,6 +8,8 @@ import { allSections } from '@/lib/utils/rules/section-registry';
 import { i18nNamespaces } from '@/lib/utils/rules/systems/i18n-namespaces';
 import type { SystemMeta } from '@/lib/utils/rules/systems/meta';
 
+const D20 = 'd20';
+
 export const OPEN = '// <systems:generated>';
 
 export const CLOSE = '// </systems:generated>';
@@ -75,11 +77,11 @@ export async function d20PresetsIn(
     for (const id of ids) {
         const meta = await loadMeta(root, id);
 
-        if (meta.kind === 'preset' && meta.preset?.base === 'd20')
+        if (meta.kind === 'preset' && meta.preset?.base === D20)
             presets.push(id);
     }
 
-    return ['d20', ...presets];
+    return [D20, ...presets];
 }
 
 export const mechanicSections = (): string[] =>

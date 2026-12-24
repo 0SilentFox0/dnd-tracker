@@ -5,6 +5,8 @@ import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { ActGateScope } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
 
+export const MORALE_COLUMN = 'morale';
+
 export const awaitsMoraleCheck = (
     scope: Omit<ActGateScope, 'rules'>,
     participantId: string,

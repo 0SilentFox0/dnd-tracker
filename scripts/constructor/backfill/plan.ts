@@ -8,7 +8,7 @@ import { SPELL_GROUP_LOOK_BY_NAME } from './spell-group-look-by-name';
 import '@/lib/utils/rules/systems/registry';
 import { parseSpellFx } from '@/lib/utils/battle/fx/spell-fx-schema';
 import type { SpellFx } from '@/lib/utils/battle/fx/spells';
-import { packLibrary } from '@/scripts/shared/pack-library';
+import { HEROES_PACK, packLibrary } from '@/scripts/shared/pack-library';
 import type { MainSkillRole } from '@/scripts/templates/systems/skilltrees/tree';
 
 export type CampaignRows = {
@@ -53,7 +53,7 @@ const FORMER_SPELL_NAMES: Record<string, string> = {
 
 function spellFxByName(): ReadonlyMap<string, SpellFx> {
     const fxByName = new Map(
-        packLibrary('heroes-homm', 'uk')
+        packLibrary(HEROES_PACK, 'uk')
             .rows('spells')
             .flatMap((row) => {
                 const fx = parseSpellFx(row.fx);

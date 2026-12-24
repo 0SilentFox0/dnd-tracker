@@ -49,7 +49,7 @@ import {
     type TemplateRun,
 } from './battle-sweep/template-campaign';
 import { resultTextOf } from './log-text';
-import { awaitsMoraleCheck } from './morale-gate';
+import { awaitsMoraleCheck, MORALE_COLUMN } from './morale-gate';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
@@ -1554,7 +1554,7 @@ const snap = (ids: string[]) =>
                           fx: p.battleData.activeEffects.map(
                               (e: any) => `${e.name}:${e.duration ?? ''}`
                           ),
-                          m: columnValueOf(p, 'morale'),
+                          m: columnValueOf(p, MORALE_COLUMN),
                       })
                     : 'gone',
             ];

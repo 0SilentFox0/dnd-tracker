@@ -1,7 +1,7 @@
 import { type Prisma } from '@prisma/client';
 
 import { HEROES } from './heroes-pack';
-import { effectiveMorale } from './morale-gate';
+import { effectiveMorale, MORALE_COLUMN } from './morale-gate';
 import { SIM_PLAYER, SIM_USER } from './simulate-battle-scenario';
 
 import '@/lib/server/systems/registry';
@@ -145,7 +145,7 @@ export async function racePassivesCheck(
             check(
                 'Некроманти: мораль завжди 0, імунітет до отрути',
                 hasImmunity(p, 'poison') &&
-                    effectiveMorale(withColumnValue(p, 'morale', -2), [p])
+                    effectiveMorale(withColumnValue(p, MORALE_COLUMN, -2), [p])
                         .value === 0
             );
 
