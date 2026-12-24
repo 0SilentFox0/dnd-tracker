@@ -93,211 +93,274 @@ function banish(
     };
 }
 
+interface SummonOpts {
+    campaignId: string;
+    battleId: string;
+    rng: () => number;
+    rules: Ruleset;
+    deps: SummonDeps;
+    map?: BattleMapConfig | null;
+    round?: number;
+}
+
+interface Summoned {
+    order: BattleParticipant[];
+    messages: LogLine[];
+}
+
 export async function applyAbilitySummons(
     requests: SummonRequest[],
     order: BattleParticipant[],
-    opts: {
-        campaignId: string;
-        battleId: string;
-        rng: () => number;
-        rules: Ruleset;
-        deps: SummonDeps;
-        map?: BattleMapConfig | null;
-        round?: number;
-    }
-): Promise<{ order: BattleParticipant[]; messages: LogLine[] }> {
+    opts: SummonOpts
+): Promise<Summoned> {
     if (requests.length === 0) return { order, messages: [] };
 
     const pool = requests.some((r) => !r.inline && !r.cloneOf)
         ? await opts.deps.loadPool(opts.campaignId)
         : { units: [], races: [] };
 
-    const racesById = Object.fromEntries(pool.races.map((r) => [r.id, r]));
-
     const messages: LogLine[] = [];
 
     let next = order;
 
     for (const req of requests) {
-        const owner = findParticipant(next, req.ownerId);
+        const done = await applyRequest(req, next, pool, opts);
 
-        if (req.cloneOf) {
-            const source = findParticipant(next, req.cloneOf);
+        next = done.order;
+        messages.push(...done.messages);
+    }
 
-            if (!owner || !source) continue;
+    return { order: next, messages };
+}
 
-            const dismissed = dismissPhantoms(
-                next,
-                req.ownerId,
-                opts.rules,
-                req.castId ?? req.spellId ?? 'x'
-            );
+async function applyRequest(
+    req: SummonRequest,
+    order: BattleParticipant[],
+    pool: SummonPool,
+    opts: SummonOpts
+): Promise<Summoned> {
+    const owner = findParticipant(order, req.ownerId);
 
-            const { finalOrder, added } = appendToInitiativeEnd(
-                dismissed.order,
-                buildPhantom({
-                    source,
-                    owner,
-                    order: dismissed.order,
-                    castId: req.castId ?? req.spellId ?? 'x',
-                    map: opts.map,
-                }),
-                opts.rules
-            );
+    if (req.cloneOf) return summonPhantom(req, order, owner, opts);
 
-            next = finalOrder;
-            messages.push(
-                ...dismissed.messages,
-                textRef('battleLog.summon.appears', {
-                    names: added.basicInfo.name,
-                })
-            );
+    if (req.inline && owner)
+        return summonInline({ ...req, inline: req.inline }, order, owner, opts);
 
-            continue;
-        }
+    return summonFromPool(req, order, owner, pool, opts);
+}
 
-        if (req.inline && owner) {
-            const names: string[] = [];
+function summonPhantom(
+    req: SummonRequest,
+    order: BattleParticipant[],
+    owner: BattleParticipant | undefined,
+    { map, rules }: SummonOpts
+): Summoned {
+    const source = req.cloneOf && findParticipant(order, req.cloneOf);
 
-            for (let i = 1; i <= req.count; i++) {
-                const built = await buildInlineSummon({
-                    req: { ...req, inline: req.inline },
-                    owner,
-                    order: next,
-                    number: i,
-                    opts,
-                });
+    if (!owner || !source) return { order, messages: [] };
 
-                const { finalOrder, added } = appendToInitiativeEnd(
-                    next,
-                    built,
-                    opts.rules
-                );
+    const castId = req.castId ?? req.spellId ?? 'x';
 
-                next = finalOrder;
-                names.push(added.basicInfo.name);
-            }
+    const dismissed = dismissPhantoms(order, req.ownerId, rules, castId);
 
-            messages.push(
-                textRef('battleLog.summon.appears', { names: names.join(', ') })
-            );
+    const { finalOrder, added } = appendToInitiativeEnd(
+        dismissed.order,
+        buildPhantom({ source, owner, order: dismissed.order, castId, map }),
+        rules
+    );
 
-            continue;
-        }
+    return {
+        order: finalOrder,
+        messages: [
+            ...dismissed.messages,
+            textRef('battleLog.summon.appears', {
+                names: added.basicInfo.name,
+            }),
+        ],
+    };
+}
 
-        const group = (req.group ?? '').trim().toLowerCase();
+async function summonInline(
+    req: SummonRequest & { inline: NonNullable<SummonRequest['inline']> },
+    order: BattleParticipant[],
+    owner: BattleParticipant,
+    opts: SummonOpts
+): Promise<Summoned> {
+    const names: string[] = [];
 
-        const candidates = req.unitId
-            ? pool.units.filter((u) => u.id === req.unitId)
-            : pool.units.filter(
-                  (u) =>
-                      u.level === req.tier &&
-                      (racesById[u.raceId ?? '']?.name ?? '')
-                          .trim()
-                          .toLowerCase() === group
-              );
+    let next = order;
 
-        if (!owner || candidates.length === 0) {
-            messages.push(
+    for (let i = 1; i <= req.count; i++) {
+        const built = await buildInlineSummon({
+            req,
+            owner,
+            order: next,
+            number: i,
+            opts,
+        });
+
+        const { finalOrder, added } = appendToInitiativeEnd(
+            next,
+            built,
+            opts.rules
+        );
+
+        next = finalOrder;
+        names.push(added.basicInfo.name);
+    }
+
+    return {
+        order: next,
+        messages: [
+            textRef('battleLog.summon.appears', { names: names.join(', ') }),
+        ],
+    };
+}
+
+const normalized = (name: string | null | undefined): string =>
+    (name ?? '').trim().toLowerCase();
+
+async function summonFromPool(
+    req: SummonRequest,
+    order: BattleParticipant[],
+    owner: BattleParticipant | undefined,
+    pool: SummonPool,
+    opts: SummonOpts
+): Promise<Summoned> {
+    const racesById = Object.fromEntries(pool.races.map((r) => [r.id, r]));
+
+    const candidates = req.unitId
+        ? pool.units.filter((u) => u.id === req.unitId)
+        : pool.units.filter(
+              (u) =>
+                  u.level === req.tier &&
+                  normalized(racesById[u.raceId ?? '']?.name) ===
+                      normalized(req.group)
+          );
+
+    if (!owner || candidates.length === 0)
+        return {
+            order,
+            messages: [
                 req.unitId
                     ? textRef('battleLog.summon.unitNotFound')
                     : textRef('battleLog.summon.noGroup', {
                           group: req.group ?? '',
                           tier: req.tier ?? '',
-                      })
-            );
-            continue;
-        }
+                      }),
+            ],
+        };
 
-        const names: string[] = [];
+    const names: string[] = [];
 
-        const count = req.count + extraSummons(next, owner, req.spellId);
+    const count = req.count + extraSummons(order, owner, req.spellId);
 
-        const banished: LogLine[] = [];
+    const banished: LogLine[] = [];
 
-        for (let i = 0; i < count; i++) {
-            const unit = pickOne(candidates, opts.rng);
+    let next = order;
 
-            const built = await createBattleParticipantFromUnit(
-                unit as UnitFromPrisma,
-                opts.battleId,
-                owner.basicInfo.side,
-                nextInstanceNumber(next, unit.id),
-                racesById as Record<string, RaceRow>,
-                opts.rules
-            );
+    for (let i = 0; i < count; i++) {
+        const unit = pickOne(candidates, opts.rng);
 
-            const scaled = applyResolvedScaling(
-                scaleSummon(built, unit.levelScaling, req.casterLevel),
-                req.scaling ?? {}
-            );
-
-            const withOwner = {
-                ...scaled,
-                basicInfo: {
-                    ...scaled.basicInfo,
-                    controlledBy: owner.basicInfo.controlledBy,
-                },
-                battleData: {
-                    ...scaled.battleData,
-                    summonedBy: req.ownerId,
-                    ...(((req.spellId &&
-                        (req.expiresRound !== undefined ||
-                            req.concentrationOf)) ||
-                        req.endsWithCaster) && {
-                        summonLife: lifeOf(req),
-                    }),
-                },
-            };
-
-            const beside = req.atTargetId
-                ? findParticipant(next, req.atTargetId)?.battleData.position
-                : undefined;
-
-            const cell =
-                opts.map && beside
-                    ? nearestStandable(opts.map, next, withOwner, beside)
-                    : null;
-
-            const placed = cell
-                ? {
-                      ...withOwner,
-                      battleData: { ...withOwner.battleData, position: cell },
-                  }
-                : withOwner;
-
-            const weakened = banish(next, placed);
-
-            const started = req.startCondition
-                ? applyStartCondition(
-                      [weakened.participant],
-                      weakened.participant.basicInfo.id,
-                      req.startCondition,
-                      {
-                          round: opts.round ?? 1,
-                          rules: opts.rules,
-                          rng: opts.rng,
-                      }
-                  )[0]
-                : weakened.participant;
-
-            if (weakened.message) banished.push(weakened.message);
-
-            const { finalOrder, added } = appendToInitiativeEnd(
-                next,
-                started,
-                opts.rules
-            );
-
-            next = finalOrder;
-            names.push(added.basicInfo.name);
-        }
-
-        messages.push(
-            textRef('battleLog.summon.summoned', { names: names.join(', ') }),
-            ...banished
+        const built = await createBattleParticipantFromUnit(
+            unit as UnitFromPrisma,
+            opts.battleId,
+            owner.basicInfo.side,
+            nextInstanceNumber(next, unit.id),
+            racesById as Record<string, RaceRow>,
+            opts.rules
         );
+
+        const scaled = applyResolvedScaling(
+            scaleSummon(built, unit.levelScaling, req.casterLevel),
+            req.scaling ?? {}
+        );
+
+        const placed = placeBesideTarget(
+            ownedBy(owner, scaled, req),
+            next,
+            req,
+            opts.map
+        );
+
+        const weakened = banish(next, placed);
+
+        if (weakened.message) banished.push(weakened.message);
+
+        const { finalOrder, added } = appendToInitiativeEnd(
+            next,
+            startOf(weakened.participant, req, opts),
+            opts.rules
+        );
+
+        next = finalOrder;
+        names.push(added.basicInfo.name);
     }
 
-    return { order: next, messages };
+    return {
+        order: next,
+        messages: [
+            textRef('battleLog.summon.summoned', { names: names.join(', ') }),
+            ...banished,
+        ],
+    };
 }
+
+function ownedBy(
+    owner: BattleParticipant,
+    summoned: BattleParticipant,
+    req: SummonRequest
+): BattleParticipant {
+    const bound =
+        (req.spellId &&
+            (req.expiresRound !== undefined || req.concentrationOf)) ||
+        req.endsWithCaster;
+
+    return {
+        ...summoned,
+        basicInfo: {
+            ...summoned.basicInfo,
+            controlledBy: owner.basicInfo.controlledBy,
+        },
+        battleData: {
+            ...summoned.battleData,
+            summonedBy: req.ownerId,
+            ...(bound && { summonLife: lifeOf(req) }),
+        },
+    };
+}
+
+function placeBesideTarget(
+    summoned: BattleParticipant,
+    order: BattleParticipant[],
+    { atTargetId }: SummonRequest,
+    map: BattleMapConfig | null | undefined
+): BattleParticipant {
+    const beside = atTargetId
+        ? findParticipant(order, atTargetId)?.battleData.position
+        : undefined;
+
+    const cell =
+        map && beside ? nearestStandable(map, order, summoned, beside) : null;
+
+    return cell
+        ? {
+              ...summoned,
+              battleData: { ...summoned.battleData, position: cell },
+          }
+        : summoned;
+}
+
+const startOf = (
+    summoned: BattleParticipant,
+    { startCondition }: SummonRequest,
+    { round, rules, rng }: SummonOpts
+): BattleParticipant =>
+    startCondition
+        ? applyStartCondition(
+              [summoned],
+              summoned.basicInfo.id,
+              startCondition,
+              { round: round ?? 1, rules, rng }
+          )[0]
+        : summoned;
