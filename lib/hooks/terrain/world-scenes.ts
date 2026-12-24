@@ -11,7 +11,7 @@ import {
     worldMaskSet,
 } from '@/lib/utils/terrain/world/scene';
 import { worldMaskSize } from '@/lib/utils/terrain/world-size';
-import type { TerrainScene } from '@/types/terrain';
+import type { TerrainArtRecord, TerrainScene } from '@/types/terrain';
 
 type WorldMapMode = 'world' | 'location';
 
@@ -41,7 +41,11 @@ export function openBlank(mode: WorldMapMode, size: TerrainScene['size'], worldS
 }
 
 /** Null when the masks cannot be loaded. */
-export async function openStored(stored: TerrainScene, entryMode: WorldMapMode): Promise<OpenedScene | null> {
+export async function openStored(
+    stored: TerrainScene,
+    entryMode: WorldMapMode,
+    { sceneVersion, bakedSceneVersion }: Pick<TerrainArtRecord, 'sceneVersion' | 'bakedSceneVersion'>
+): Promise<(OpenedScene & { bakePending: boolean }) | null> {
     const masks = await loadMaskSet(stored.masks, fetchMaskBlob);
 
     if (!masks) return null;
@@ -54,7 +58,13 @@ export async function openStored(stored: TerrainScene, entryMode: WorldMapMode):
     // a normalized (old-format) scene must not inherit masks of the old layout
     const keep = mode === 'world' ? keepsWorldMasks(stored) : !!stored.settlement;
 
-    if (!keep) return { scene, masks: emptyMasks(mode, scene), mode };
+    if (!keep) return { scene, masks: emptyMasks(mode, scene), mode, bakePending: false };
 
-    return { scene, masks: mode === 'world' ? padWorldMasks(masks) : masks, mode };
+    return {
+        scene,
+        masks: mode === 'world' ? padWorldMasks(masks) : masks,
+        mode,
+        // a scene of an old format opens changed, and its bake would not be of what is stored
+        bakePending: scene === stored && bakedSceneVersion !== sceneVersion,
+    };
 }

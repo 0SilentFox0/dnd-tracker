@@ -43,7 +43,7 @@ export function TerrainEditor({ mount, ...props }: TerrainEditorProps) {
 
     const workbench = useTerrainWorkbench({ ...props, mount });
 
-    const { editor, viewport, session, history, noWebgl, contextLost, requestClose } = workbench;
+    const { editor, viewport, session, bakeFailed, history, noWebgl, contextLost, requestClose } = workbench;
 
     useTerrainHotkeys({
         rootRef,
@@ -71,8 +71,6 @@ export function TerrainEditor({ mount, ...props }: TerrainEditorProps) {
     const activeTool = tools.find((entry) => entry.id === tool);
 
     const coreActive = (mount?.coreTools ?? CORE_TOOLS).some((id) => id === tool);
-
-    const bakeFailed = session.phase === 'error';
 
     const cursor = coreActive
         ? { size: brush.size, dashed: tool === 'eraser' || (tool === 'material' && editor.materialErase) }

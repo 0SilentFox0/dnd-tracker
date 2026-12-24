@@ -114,26 +114,20 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
     );
 
     const open = async (kind: 'paint' | 'generate') => {
-        if (kind === 'generate') {
-            setDialogOpen(true);
-
-            return;
-        }
+        if (kind === 'generate') return setDialogOpen(true);
 
         setBusy(true);
 
         try {
             const record = mapId ? await loadRecord(mapId) : null;
 
-            const stored = record?.scene ? await openStored(record.scene, mode) : null;
+            const stored = record?.scene ? await openStored(record.scene, mode, record) : null;
 
             if (args.mapId && record && !record.scene && !(await confirmReplace(tp('description')))) return;
 
             begin({
                 ...(stored ?? { ...openBlank(mode, size, worldScale), unsaved: true }),
                 sceneVersion: record?.sceneVersion ?? 0,
-                // a scene of an old format opens changed, and its bake would not be of what is stored
-                bakePending: !!stored && stored.scene === record?.scene && record.bakedSceneVersion !== record.sceneVersion,
             });
         } finally {
             setBusy(false);

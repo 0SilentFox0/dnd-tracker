@@ -35,7 +35,7 @@ const stubRenderer = vi.hoisted(() => ({
     setStamps: vi.fn(),
     draw: vi.fn(),
     settle: vi.fn(),
-    painted: () => Promise.resolve(),
+    painted: vi.fn(() => Promise.resolve()),
     settleAsync: vi.fn((onReady: () => void) => onReady()),
     settlementBake: vi.fn(() => ({ topAlpha: null, water: null })),
     groundPoint: <T,>(p: T) => p,
@@ -266,6 +266,22 @@ describe('BattleTerrainEditor session', () => {
 
         expect(putTerrainScene).not.toHaveBeenCalled();
         expect(vi.mocked(postTerrainBake).mock.calls[0][1]).toMatchObject({ sceneVersion: 3, bakedUrl: 'baked-url' });
+    });
+
+    it('waits for the textures before it offers the bake: it would be a blank picture', async () => {
+        const drawn = deferred<void>();
+
+        stubRenderer.painted.mockReturnValueOnce(drawn.promise);
+        vi.mocked(getTerrainScene).mockResolvedValue({ ...stored(1, 3), bakedSceneVersion: 2 } as never);
+        await mount();
+        await opened();
+        await flush();
+
+        expect(screen.queryByRole('alert')).toBeNull();
+
+        await act(async () => drawn.resolve());
+
+        expect(await retryButton()).toBeEnabled();
     });
 
     it('a refused save says why and keeps the strokes for the next one', async () => {

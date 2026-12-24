@@ -19,7 +19,7 @@ describe('refusalReason', () => {
     });
 
     it('falls back to the answer itself, and to nothing when there was none', () => {
-        expect(refusalReason(refused({ error: 'Request too large' }))).toBe('Request too large');
+        expect(refusalReason(refused({ error: 'Request too large.' }))).toBe('Request too large');
         expect(refusalReason(refused())).toBeNull();
         expect(refusalReason(new TypeError('Failed to fetch'))).toBeNull();
     });

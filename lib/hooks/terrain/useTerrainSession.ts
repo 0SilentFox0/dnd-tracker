@@ -57,18 +57,18 @@ interface Args {
     };
 }
 
+const openedScene = ({ api, maskSet }: Args['editor'], { sceneVersion = 0 }: TerrainSaveMount) => ({
+    record: { scene: api.scene, sceneVersion },
+    masks: maskSet,
+});
+
 /** Save followed by bake as one task: `busy` holds from the click to the end, with no gap between the steps. */
 export function useTerrainSession({ owner, editor, renderer, mount, on }: Args) {
     const { save, rebase, conflict } = useTerrainSave(owner, mount?.sceneVersion);
 
-    const pending = !!mount?.bakePending && !!owner;
+    const pending = owner && mount?.bakePending ? openedScene(editor, mount) : null;
 
-    const { bake, phase, retry } = useTerrainBake(
-        owner,
-        pending
-            ? { record: { scene: editor.api.scene, sceneVersion: mount?.sceneVersion ?? 0 }, masks: editor.maskSet }
-            : null
-    );
+    const { bake, phase, retry } = useTerrainBake(owner, pending);
 
     const singleFlight = useSingleFlight();
 

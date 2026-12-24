@@ -113,6 +113,8 @@ export function useTerrainWorkbench({ owner, mode, initialScene, initialMasks, m
         editor,
         viewport,
         session,
+        // a bake draws with the textures of the editor: before they are there it would be a blank picture
+        bakeFailed: session.phase === 'error' && !loading,
         noWebgl,
         contextLost,
         loading,
