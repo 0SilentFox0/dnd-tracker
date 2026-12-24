@@ -180,7 +180,7 @@ it('guards removal of a used background feat choice that may contain ASI', async
 
 it('guards ASI definition edits of a feat used through a background', async () => {
     vi.clearAllMocks();
-    db.$queryRaw.mockResolvedValue([{ count: BigInt(1) }]);
+    db.$queryRaw.mockResolvedValue([{ used: true }]);
     await expect(
         featsResource.update(actor, { id: 'f', choices: [] } as never, {
             choices: [

@@ -49,6 +49,7 @@ export {
     assertCampaignEffects,
     storedEffectOwners,
 } from '@/lib/server/content/traits-guard';
+export { visibleRows } from '@/lib/server/content/visible-rows';
 export { withCampaignContentWrite } from '@/lib/server/content/write';
 export { afterContentCommit } from '@/lib/server/content/write-context';
 export type {

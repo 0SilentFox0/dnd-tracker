@@ -241,6 +241,8 @@ export interface ConditionUsage {
     skills: { id: string; name: string }[];
     artifacts: { id: string; name: string }[];
     artifactSets: { id: string; name: string }[];
+    classes: { id: string; name: string }[];
+    backgrounds: { id: string; name: string }[];
     races: { id: string; name: string }[];
     feats: { id: string; name: string }[];
     statusEffects: { id: string; name: string }[];

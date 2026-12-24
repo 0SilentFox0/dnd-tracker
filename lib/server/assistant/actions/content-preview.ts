@@ -5,6 +5,7 @@ import { cascadeRelationsOf } from './content-dependencies';
 import 'server-only';
 import { prisma } from '@/lib/db';
 import { moduleContentOperations } from '@/lib/server/content/module-operations';
+import { visibleRows } from '@/lib/server/content/visible-rows';
 import {
     BUNDLE_TABLES,
     delegateOf,
@@ -34,17 +35,14 @@ const CHARACTER_SELECT = {
 const escapeRegex = (value: string) =>
     value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-const tableName = (model: string) =>
-    Prisma.dmmf.datamodel.models.find((entry) => entry.name === model)
-        ?.dbName ?? model;
-
 const REGEX_CHUNK = 500;
 
-/** Rows of the table whose text mentions one of the ids; the exact match is applied by contentDependencies. */
+type RowsMentioning = (pattern: string) => Prisma.Sql;
+
+/** Rows whose text mentions one of the ids; the exact match is applied by contentDependencies. */
 async function mentioning(
-    table: string,
     ids: readonly string[],
-    campaignScope: Prisma.Sql
+    rowsMentioning: RowsMentioning
 ): Promise<string[]> {
     const found = new Set<string>();
 
@@ -55,7 +53,7 @@ async function mentioning(
             .join('|');
 
         const rows = await prisma.$queryRaw<Array<{ id: string }>>(
-            Prisma.sql`SELECT t.id FROM ${Prisma.raw(`"${table}"`)} t ${campaignScope} AND t::text ~ ${pattern} ORDER BY t.id`
+            rowsMentioning(pattern)
         );
 
         for (const row of rows) found.add(row.id);
@@ -116,10 +114,10 @@ export async function contentPreviewState(
             continue;
         }
 
-        const found = await mentioning(
-            tableName(table.model),
-            list,
-            Prisma.sql`WHERE t."campaignId" = ${campaignId}`
+        const found = await mentioning(list, (pattern) =>
+            visibleRows(table.model, campaignId, {
+                where: Prisma.sql`t::text ~ ${pattern}`,
+            })
         );
 
         tables[table.key] = found.length
@@ -131,22 +129,22 @@ export async function contentPreviewState(
     }
 
     const characterIds = await mentioning(
-        'characters',
         list,
-        Prisma.sql`WHERE t."campaignId" = ${campaignId}`
+        (pattern) =>
+            Prisma.sql`SELECT t.id FROM characters t WHERE t."campaignId" = ${campaignId} AND t::text ~ ${pattern}`
     );
+
+    const ofHeroes =
+        (table: string): RowsMentioning =>
+        (pattern) =>
+            Prisma.sql`SELECT t.id FROM ${Prisma.raw(table)} t JOIN characters c ON c.id = t."characterId" WHERE c."campaignId" = ${campaignId} AND t::text ~ ${pattern}`;
 
     const inventoryIds = await mentioning(
-        'character_inventories',
         list,
-        Prisma.sql`JOIN characters c ON c.id = t."characterId" WHERE c."campaignId" = ${campaignId}`
+        ofHeroes('character_inventories')
     );
 
-    const skillIds = await mentioning(
-        'character_skills',
-        list,
-        Prisma.sql`JOIN characters c ON c.id = t."characterId" WHERE c."campaignId" = ${campaignId}`
-    );
+    const skillIds = await mentioning(list, ofHeroes('character_skills'));
 
     return {
         tables,

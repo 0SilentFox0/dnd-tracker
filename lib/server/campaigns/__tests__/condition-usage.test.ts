@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client';
 import { describe, expect, it, vi } from 'vitest';
 
 import { fakeModule } from '@/lib/test/fake-modules';
@@ -9,15 +10,15 @@ import { findCustomConditionUsage } from '../condition-usage';
 import type { CustomConditionKey } from '@/lib/utils/abilities/schema/kinds';
 import { isConditionUsed } from '@/lib/utils/rules';
 
-const E: unknown[][] = [[], [], [], [], [], [], [], [], []];
+const E: unknown[][] = Array.from({ length: 11 }, () => []);
 
 const KEY = 'custom:paci' as CustomConditionKey;
 
 function fakeDb(results: unknown[][]) {
-    const calls: unknown[][] = [];
+    const calls: Prisma.Sql[] = [];
 
-    const $queryRaw = vi.fn(async (...args: unknown[]) => {
-        calls.push(args);
+    const $queryRaw = vi.fn(async (query: Prisma.Sql) => {
+        calls.push(query);
 
         return results[calls.length - 1];
     });
@@ -49,13 +50,7 @@ describe('findCustomConditionUsage', () => {
                 },
             ],
             [{ id: 's1', name: 'Заспокоєння' }],
-            [],
-            [],
-            [],
-            [],
-            [],
-            [],
-            [],
+            ...E.slice(2),
         ]);
 
         const usage = await findCustomConditionUsage('c1', KEY, db);
@@ -78,7 +73,7 @@ describe('findCustomConditionUsage', () => {
 
         await findCustomConditionUsage('c1', KEY, db);
 
-        for (const call of calls) expect(call).toContain('%"custom:paci"%');
+        for (const call of calls) expect(call.values).toContain('%"custom:paci"%');
         expect('"custom:pacified"'.includes('"custom:paci"')).toBe(false);
     });
 
@@ -87,9 +82,7 @@ describe('findCustomConditionUsage', () => {
 
         await findCustomConditionUsage('c1', KEY, db);
 
-        expect((calls[0][0] as string[]).join('?')).toContain(
-            "IN ('prepared', 'active')"
-        );
+        expect(calls[0].sql).toContain("IN ('prepared', 'active')");
     });
 
     it('is unused when all lists are empty', async () => {
@@ -104,9 +97,11 @@ describe('findCustomConditionUsage', () => {
         ['skills', 3],
         ['artifacts', 4],
         ['artifactSets', 5],
-        ['races', 6],
-        ['feats', 7],
-        ['statusEffects', 8],
+        ['classes', 6],
+        ['backgrounds', 7],
+        ['races', 8],
+        ['feats', 9],
+        ['statusEffects', 10],
     ] as const)(
         'reports %s that reference the condition',
         async (field, index) => {
@@ -134,15 +129,16 @@ describe('findCustomConditionUsage', () => {
             'skills',
             'artifacts',
             'artifact_sets',
+            'classes',
+            'backgrounds',
             'races',
             'feats',
-            'status_effects',
         ];
 
-        tables.forEach((table, i) =>
-            expect((calls[3 + i][0] as string[]).join('?')).toContain(
-                `FROM ${table}`
-            )
-        );
+        tables.forEach((table, i) => {
+            expect(calls[3 + i].sql).toContain(`FROM "${table}"`);
+            expect(calls[3 + i].sql).toContain(`FROM "${table}_base"`);
+        });
+        expect(calls.at(-1)?.sql).toContain('FROM status_effects');
     });
 });

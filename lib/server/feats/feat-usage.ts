@@ -1,5 +1,8 @@
+import { Prisma } from '@prisma/client';
+
 import 'server-only';
 import { prisma } from '@/lib/db';
+import { visibleRows } from '@/lib/server/content/visible-rows';
 
 // Parameters remain bound SQL values; quoting the id excludes partial matches.
 export async function featInUse(
@@ -8,13 +11,16 @@ export async function featInUse(
 ): Promise<boolean> {
     const pattern = `%"${featId}"%`;
 
-    const rows = await prisma.$queryRaw<{ count: bigint }[]>`
-    SELECT (
-      (SELECT count(*) FROM characters WHERE "campaignId" = ${campaignId}
-        AND (feats::text LIKE ${pattern} OR "raceChoices"::text LIKE ${pattern} OR classes::text LIKE ${pattern} OR "backgroundChoices"::text LIKE ${pattern}))
-      + (SELECT count(*) FROM backgrounds WHERE "campaignId" = ${campaignId}
-        AND ("originFeatId" = ${featId} OR choices::text LIKE ${pattern}))
-    )::bigint AS count`;
+    const backgrounds = visibleRows('Background', campaignId, {
+        where: Prisma.sql`t."originFeatId" = ${featId} OR t.choices::text LIKE ${pattern}`,
+    });
 
-    return Number(rows[0]?.count ?? 0) > 0;
+    const [row] = await prisma.$queryRaw<{ used: boolean }[]>(Prisma.sql`
+    SELECT (
+      EXISTS (SELECT 1 FROM characters WHERE "campaignId" = ${campaignId}
+        AND (feats::text LIKE ${pattern} OR "raceChoices"::text LIKE ${pattern} OR classes::text LIKE ${pattern} OR "backgroundChoices"::text LIKE ${pattern}))
+      OR EXISTS (${backgrounds})
+    ) AS used`);
+
+    return row?.used ?? false;
 }

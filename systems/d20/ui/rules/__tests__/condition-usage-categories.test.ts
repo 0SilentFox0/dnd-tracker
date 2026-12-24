@@ -10,17 +10,21 @@ const usage = {
     skills: [],
     artifacts: [],
     artifactSets: [],
+    classes: [],
+    backgrounds: [],
     races: [],
     feats: [],
     statusEffects: [],
 } as ConditionUsage;
 
-it('keeps the legacy category order with artifact sets derived from module meta', () => {
+it('module tables stand between the core ones in bundle order', () => {
     expect(usageCategories(usage).map((c) => [c.key, c.label, c.path])).toEqual([
         ['spells', 'usageSpells', 'spells'],
         ['units', 'usageUnits', 'units'],
         ['skills', 'usageSkills', 'skills'],
         ['artifacts', 'usageArtifacts', 'artifacts'],
+        ['classes', 'usageClasses', 'classes'],
+        ['backgrounds', 'usageBackgrounds', 'backgrounds'],
         ['artifactSets', 'usageArtifactSets', 'artifact-sets'],
         ['races', 'usageRaces', 'races'],
         ['feats', 'usageFeats', 'feats'],

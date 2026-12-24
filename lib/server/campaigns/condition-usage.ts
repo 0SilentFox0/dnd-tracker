@@ -1,7 +1,8 @@
-import type { Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 
 import 'server-only';
 import { prisma } from '@/lib/db';
+import { visibleRows } from '@/lib/server/content/visible-rows';
 import type { CustomConditionKey } from '@/lib/utils/abilities/schema/kinds';
 import type { ConditionUsage } from '@/types/campaigns';
 
@@ -26,6 +27,20 @@ export async function findCustomConditionUsage(
 ): Promise<ConditionUsage> {
     const pattern = `%"${key}"%`;
 
+    const named = (model: string, columns: readonly string[]) => {
+        const where = Prisma.join(
+            columns.map(
+                (column) =>
+                    Prisma.sql`t.${Prisma.raw(`"${column}"`)}::text LIKE ${pattern}`
+            ),
+            ' OR '
+        );
+
+        return db.$queryRaw<NamedRow[]>(
+            Prisma.sql`${visibleRows(model, campaignId, { where, columns: ['name'] })} ORDER BY name`
+        );
+    };
+
     const [
         battleRows,
         spells,
@@ -33,47 +48,30 @@ export async function findCustomConditionUsage(
         skills,
         artifacts,
         artifactSets,
+        classes,
+        backgrounds,
         races,
         feats,
         statusEffects,
     ] = await Promise.all([
-        db.$queryRaw<BattleRow[]>`
+        db.$queryRaw<BattleRow[]>(Prisma.sql`
       SELECT bs.id, bs.name, bs.status, bp.snapshot->'basicInfo'->>'name' AS participant
       FROM battle_participants bp JOIN battle_scenes bs ON bs.id = bp."battleId"
       WHERE bs."campaignId" = ${campaignId} AND bs.status IN ('prepared', 'active') AND (bp.snapshot::text LIKE ${pattern} OR bp.state::text LIKE ${pattern})
-      ORDER BY bs.name`,
-        db.$queryRaw<NamedRow[]>`
-      SELECT id, name FROM spells
-      WHERE "campaignId" = ${campaignId} AND ("spellEffects"::text LIKE ${pattern} OR targeting::text LIKE ${pattern})
-      ORDER BY name`,
-        db.$queryRaw<NamedRow[]>`
-      SELECT id, name FROM units
-      WHERE "campaignId" = ${campaignId} AND abilities::text LIKE ${pattern}
-      ORDER BY name`,
-        db.$queryRaw<NamedRow[]>`
-      SELECT id, name FROM skills
-      WHERE "campaignId" = ${campaignId} AND abilities::text LIKE ${pattern}
-      ORDER BY name`,
-        db.$queryRaw<NamedRow[]>`
-      SELECT id, name FROM artifacts
-      WHERE "campaignId" = ${campaignId} AND (abilities::text LIKE ${pattern} OR modifiers::text LIKE ${pattern})
-      ORDER BY name`,
-        db.$queryRaw<NamedRow[]>`
-      SELECT id, name FROM artifact_sets
-      WHERE "campaignId" = ${campaignId} AND (abilities::text LIKE ${pattern} OR "setBonus"::text LIKE ${pattern})
-      ORDER BY name`,
-        db.$queryRaw<NamedRow[]>`
-      SELECT id, name FROM races
-      WHERE "campaignId" = ${campaignId} AND (abilities::text LIKE ${pattern} OR choices::text LIKE ${pattern} OR "passiveAbility"::text LIKE ${pattern})
-      ORDER BY name`,
-        db.$queryRaw<NamedRow[]>`
-      SELECT id, name FROM feats
-      WHERE "campaignId" = ${campaignId} AND (abilities::text LIKE ${pattern} OR choices::text LIKE ${pattern})
-      ORDER BY name`,
-        db.$queryRaw<NamedRow[]>`
+      ORDER BY bs.name`),
+        named('Spell', ['spellEffects', 'targeting']),
+        named('Unit', ['abilities']),
+        named('Skill', ['abilities']),
+        named('Artifact', ['abilities', 'modifiers']),
+        named('ArtifactSet', ['abilities', 'setBonus']),
+        named('GameClass', ['features', 'subclasses']),
+        named('Background', ['choices']),
+        named('Race', ['abilities', 'choices', 'passiveAbility']),
+        named('Feat', ['abilities', 'choices']),
+        db.$queryRaw<NamedRow[]>(Prisma.sql`
       SELECT id, name FROM status_effects
       WHERE effects::text LIKE ${pattern}
-      ORDER BY name`,
+      ORDER BY name`),
     ]);
 
     const battles = new Map<string, ConditionUsage['battles'][number]>();
@@ -98,6 +96,8 @@ export async function findCustomConditionUsage(
         skills,
         artifacts,
         artifactSets,
+        classes,
+        backgrounds,
         races,
         feats,
         statusEffects,

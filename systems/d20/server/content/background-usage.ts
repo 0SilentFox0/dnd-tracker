@@ -1,6 +1,8 @@
+import { Prisma } from '@prisma/client';
+
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { prisma } from '@/lib/server/systems/kit';
+import { prisma, visibleRows } from '@/lib/server/systems/kit';
 import { backgroundAsiRules } from '@/systems/d20/rules/backgrounds/asi';
 
 export async function backgroundInUse(
@@ -21,12 +23,18 @@ async function featAsiUsedByBackground(
 ): Promise<boolean> {
     const pattern = `%"${featId}"%`;
 
-    const rows = await prisma.$queryRaw<{ count: bigint }[]>`
-    SELECT count(*)::bigint AS count FROM characters c
-    LEFT JOIN backgrounds b ON b.id = c."backgroundId" AND b."campaignId" = c."campaignId"
-    WHERE c."campaignId" = ${campaignId} AND (b."originFeatId" = ${featId} OR c."backgroundChoices"::text LIKE ${pattern})`;
+    const granting = visibleRows('Background', campaignId, {
+        where: Prisma.sql`t."originFeatId" = ${featId}`,
+    });
 
-    return Number(rows[0]?.count ?? 0) > 0;
+    const [row] = await prisma.$queryRaw<{ used: boolean }[]>(Prisma.sql`
+    SELECT EXISTS (
+      SELECT 1 FROM characters c
+      WHERE c."campaignId" = ${campaignId}
+        AND (c."backgroundChoices"::text LIKE ${pattern} OR c."backgroundId" IN (SELECT id FROM (${granting}) b))
+    ) AS used`);
+
+    return row?.used ?? false;
 }
 
 /** What a background needs from its feat: the origin type and the picks heroes already made */
