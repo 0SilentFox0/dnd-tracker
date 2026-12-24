@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { cleaveTargets } from '../attack/process/cleave';
 import { fireWaveVictims } from '../attack/process/fire-wave';
 import { piercingTargets } from '../attack/process/piercing';
-import { spellTargetInRange } from '../flows/spell-pick';
+import { spellTargetInRange } from '../flows/spell-aim';
 import { adjacentFreeCell } from '../spell/cast/move-self';
 import { spellChain } from '../spell/spell-targeting';
 import { placed, testMap } from './fixtures/placed';

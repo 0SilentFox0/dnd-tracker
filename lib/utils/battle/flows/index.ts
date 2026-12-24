@@ -3,6 +3,7 @@ export * from './attack-intent';
 export * from './die-input';
 export * from './forced-for';
 export * from './roll-outcome';
+export * from './spell-aim';
 export * from './spell-costs';
 export * from './spell-flow';
 export * from './spell-flow-types';

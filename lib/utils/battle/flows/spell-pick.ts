@@ -1,29 +1,9 @@
-import type {
-    SpellFlowState,
-    SpellPick,
-    SpellWidening,
-} from './spell-flow-types';
+import type { SpellPick, SpellWidening } from './spell-flow-types';
 
 import { textRef } from '@/lib/i18n/text-ref';
 import { describeEffect } from '@/lib/utils/abilities/registry/effects';
-import { isDying } from '@/lib/utils/battle/death-saves';
-import { gridOf } from '@/lib/utils/battle/grid/geometry';
-import {
-    isMeasurable,
-    isOnMap,
-    participantDistance,
-} from '@/lib/utils/battle/grid/occupancy';
-import { wallsAllowSight } from '@/lib/utils/battle/grid/sight';
-import {
-    areaRadiusCells,
-    feetToCells,
-    templateArea,
-} from '@/lib/utils/battle/grid/template';
-import {
-    isHostile,
-    modeTargetHiddenText,
-} from '@/lib/utils/battle/modes/engine';
-import { isUp } from '@/lib/utils/battle/participant/state';
+import { isOnMap } from '@/lib/utils/battle/grid/occupancy';
+import { areaRadiusCells } from '@/lib/utils/battle/grid/template';
 import {
     cellPushOf,
     fixedTeleportFeet,
@@ -32,26 +12,20 @@ import {
 import { casterSpellDice } from '@/lib/utils/battle/spell/caster-dice';
 import { casterPicksSlot } from '@/lib/utils/battle/spell/picks-slot';
 import {
-    type AimScene,
     SKILL_AREA_TEMPLATE,
     type SkillRadius,
-    skillRadiusArea,
     type SpellChain,
     spellTargetingFor,
     spellWideningOf,
 } from '@/lib/utils/battle/spell/spell-targeting';
-import { matchesTargetFilter } from '@/lib/utils/battle/spell/target-filter';
-import {
-    inReachOf,
-    spellHeals,
-} from '@/lib/utils/battle/spell/targeting/healing';
+import { spellHeals } from '@/lib/utils/battle/spell/targeting/healing';
 import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { cantripTier } from '@/lib/utils/spells/model/dice';
 import type { TransformEffect } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle-grid';
 import type { BookSpell } from '@/types/spells';
 
 export const spellDefinition = (s: BookSpell) => ({
@@ -347,98 +321,6 @@ export function withInputCount(pick: SpellPick, count: number): SpellPick {
         ...pick,
         diceSlots: Array.from({ length: n }, () => inputDice.sides),
     };
-}
-
-export function spellAimTargets(
-    scene: AimScene,
-    pick: SpellPick,
-    aim: GridPoint
-): BattleParticipant[] {
-    if (pick.skillRadius)
-        return skillRadiusArea(scene, pick.skillRadius, aim, pick.heals).targets;
-
-    const targets = pick.template
-        ? templateArea(
-              scene.map,
-              scene.participants,
-              scene.caster,
-              pick.template,
-              aim,
-              scene.rules,
-              inReachOf(scene.caster, pick.heals, scene.map)
-          ).targets
-        : [];
-
-    return targets.filter((p) =>
-        matchesTargetFilter(
-            p,
-            pick.filter,
-            { spellLevel: pick.level, castLevel: pick.castLevel },
-            scene.rules,
-            { caster: scene.caster, map: scene.map }
-        )
-    );
-}
-
-export function spellTargetCandidates(
-    order: BattleParticipant[],
-    caster: BattleParticipant | null,
-    side: SpellPick['targetSide'],
-    map?: BattleMapConfig | null
-): BattleParticipant[] {
-    return order.filter((p) => {
-        if (!side || !caster) return isUp(p);
-
-        const mine = !isHostile(map, caster, p);
-
-        return side === 'dead'
-            ? mine && !isUp(p)
-            : (isUp(p) || (side === 'ally' && isDying(p))) &&
-                  (side === 'ally' ? mine : !mine);
-    });
-}
-
-export function spellTargetInRange(
-    map: BattleMapConfig | null,
-    caster: BattleParticipant | null,
-    target: BattleParticipant,
-    range: number | undefined,
-    rules: Ruleset,
-    participants?: BattleParticipant[]
-): boolean {
-    if (
-        !map ||
-        !caster ||
-        !isMeasurable(caster) ||
-        target.battleData.position === undefined
-    )
-        return true;
-
-    const grid = gridOf(map);
-
-    const inRange =
-        range === undefined ||
-        participantDistance(caster, target, grid) <= feetToCells(range, rules);
-
-    return (
-        inRange &&
-        !modeTargetHiddenText(map, caster, [target], participants) &&
-        wallsAllowSight(map, caster, target)
-    );
-}
-
-export function spellSaveTargets(
-    targets: BattleParticipant[],
-    s: SpellFlowState,
-    viewer: { isDM: boolean; userId: string | null }
-): BattleParticipant[] {
-    if (!s.pick?.needsSaves) return [];
-
-    return targets.filter(
-        (t) =>
-            s.targetIds.includes(t.basicInfo.id) &&
-            (viewer.isDM || t.basicInfo.controlledBy === viewer.userId)
-    );
 }
 
 export function spellWidening(

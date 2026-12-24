@@ -1,15 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
+import { canCastAnySpell } from '../hero';
 import {
-    canCastAnySpell,
-    defaultSlotLevel,
-    heroSlotViews,
     slotArcHeight,
     slotArcOffset,
     slotArcRadius,
-    slotLevelOpen,
     slotRingOffset,
-} from '../hero';
+} from '../slot-layout';
+import { defaultSlotLevel, heroSlotViews, slotLevelOpen } from '../slots';
 
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';

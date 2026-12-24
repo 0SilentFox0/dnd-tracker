@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseUvtt, UvttImportError } from '../parse';
+import { UvttImportError } from '../import-error';
+import { parseUvtt } from '../parse';
 
 const png = 'iVBORw0KGgoAAAANSUhEUgAAAAoAAAAK';
 

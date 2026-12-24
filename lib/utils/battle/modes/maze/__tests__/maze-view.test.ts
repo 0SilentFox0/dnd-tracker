@@ -6,7 +6,7 @@ import {
     placed,
     testMap,
 } from '@/lib/utils/battle/__tests__/fixtures/placed';
-import { spellTargetCandidates } from '@/lib/utils/battle/flows/spell-flow';
+import { spellTargetCandidates } from '@/lib/utils/battle/flows';
 import {
     deriveMazeView,
     mazeViewHeroes,

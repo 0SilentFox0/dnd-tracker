@@ -8,7 +8,7 @@ import {
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/targets';
 import type { Effect } from '@/lib/utils/abilities/schema';
-import { spellTargetInRange } from '@/lib/utils/battle/flows/spell-flow';
+import { spellTargetInRange } from '@/lib/utils/battle/flows';
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
 import {
     resolveSpellTargets,

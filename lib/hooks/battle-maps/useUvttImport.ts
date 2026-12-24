@@ -2,10 +2,10 @@
 
 import { useCallback, useState } from 'react';
 
+import { UvttImportError } from '@/lib/utils/battle/uvtt/import-error';
 import {
     parseUvtt,
     type UvttImport,
-    UvttImportError,
     type UvttWarning,
 } from '@/lib/utils/battle/uvtt/parse';
 

@@ -1,3 +1,4 @@
+export * from './ability-options';
 export * from './attack-result-fx';
 export * from './counter-outcome';
 export * from './crit-outcome';
@@ -20,6 +21,8 @@ export * from './redact-participants';
 export * from './result-fx';
 export * from './rollback';
 export * from './scene-maps';
+export * from './slot-layout';
+export * from './slots';
 export * from './spell-result';
 export * from './statblock';
 export * from './strike-steps';

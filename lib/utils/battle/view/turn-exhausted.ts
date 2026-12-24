@@ -1,4 +1,5 @@
-import { canCastBonusSpell, usableAbilities } from './hero';
+import { usableAbilities } from './ability-options';
+import { canCastBonusSpell } from './hero';
 
 import { actionsOf } from '@/lib/utils/battle/actions/access';
 import { canAttackFromPool } from '@/lib/utils/battle/attack/attacks-left';
