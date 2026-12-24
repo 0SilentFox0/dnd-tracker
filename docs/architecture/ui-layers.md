@@ -11,7 +11,7 @@
 | L2 `common` | `components/common` | `ImageUpload`, `states/*`, `SearchInput`, `IconUrlField` |
 | L2.5 `fx` | `components/fx` | `BattleFxLayer`, `animations/*`, `auras/*`, `slide-fx/*` (рендерер ефектів слайду: зони, бюджет часток, `useSlideFx`), `weather/*` (симуляції погоди й `useWeatherCanvas`; бойовий `WeatherLayer` лишається в `battle/map/weather`) (без імпорту `battle`/`spells`; слот модуля приходить пропсом `fx`) |
 | L3 домени | `components/<домен>`, `components/systems` (шов: `registry`, `types`, `compose`) | `battle`, `characters`, `units`, `dice`, `show/world`, `scenario/page`, `scenario/desk` (оболонка «Столу» сценарію: `ScenarioDesk`, `SceneChapters`, `DeskKeysDialog`; шухляди — `ui/SideSheet`), `ai/settings` |
-| L4 системні | `systems/<id>/ui`, `systems/<id>/hooks` | `systems/d20/ui/stats`, `systems/wfrp/ui/creation` |
+| L4 системні | `systems/<id>/ui`, `systems/<id>/hooks` | `systems/d20/ui/stats`, `systems/wfrpcreation/ui` |
 | L5 сторінки | `app/**` | `page.tsx` (сервер, `PrefetchedQuery`), `*-client.tsx` (композиція) |
 
 `lib/**` не імпортує `components/**`.
