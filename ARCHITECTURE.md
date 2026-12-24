@@ -261,8 +261,8 @@ React-провайдери: **`query-provider.tsx`** (TanStack Query), можл�
 
 Скрипти для CLI та одноразових операцій (запуск: `pnpm run <script>` або `tsx scripts/<група>/імʼя.ts`). Групи:
 
-- **`scripts/import/`** — імпорт: `import-units.ts` (ручний імпорт CSV DM; бібліотечні юніти — `data/library/units` через `seed-library`), іконки (`import-*-icon*.ts`, `wiki-icons-lib.ts`).
-- **`scripts/seed/`** — seed: `seed-library.ts`, `seed-homm5-characters.ts`.
+- **`scripts/import/`** — імпорт: `import-units.ts` (ручний імпорт CSV DM; юніти HoMM — пакет `data/templates/heroes-homm` через `pnpm template import`), іконки (`import-*-icon*.ts`, `wiki-icons-lib.ts`).
+- **`scripts/seed/`** — seed: `seed-homm5-characters.ts`, `seed-example-demo.ts`, `seed-world-map.ts`.
 - **`scripts/sim/`** — симуляції й баланс: `simulate-battle.ts` (`pnpm simulate-battle` — лише на локальній БД: окрема кампанія, бій через ті самі mutation-функції, що й API, з перевірками ефектів), `battle-sweep.ts`, `balance-library.ts`, `hero-growth-report.ts`.
 - **`scripts/db/`** — бекап/відновлення/міграції (`*.sh`, `backfill-*.ts`).
 - **`scripts/assets/`** — `upload-assets-to-supabase.ts`; **`scripts/shared/`** — спільні константи.
