@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Label } from '@/components/ui/label';
 import { LabeledInput } from '@/components/ui/labeled-input';
 import { SelectField } from '@/components/ui/select-field';
+import { subraceOptions } from '@/lib/utils/races/subrace-options';
 import type { Race } from '@/types/races';
 
 const OTHER = '__other__';
@@ -14,12 +15,6 @@ interface SubraceFieldProps {
     race?: Race;
     value: string;
     onChange: (value: string) => void;
-}
-
-export function subraceOptions(race?: Race): string[] {
-    const lineage = race?.choices?.find((c) => c.lineage);
-
-    return lineage?.options?.map((o) => o.name) ?? [];
 }
 
 export function SubraceField({ race, value, onChange }: SubraceFieldProps) {

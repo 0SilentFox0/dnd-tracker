@@ -3,7 +3,6 @@ import { useTranslations } from 'next-intl';
 
 import { HudButton } from '@/components/hud';
 import type { AbilityKey } from '@/lib/constants/abilities';
-import type { ClassSkillChoice } from '@/systems/d20/rules/choices/class-skills';
 import type { SkillCard } from '@/lib/utils/characters/skills/cards';
 import type {
     SkillBudgetRow,
@@ -19,8 +18,11 @@ export interface SkillActions {
     toggleSave: (ability: AbilityKey) => void;
 }
 
-/** A player's own choice: only the class list, other rows inform */
-export interface SkillPick extends ClassSkillChoice {
+/** A player's own choice: only the offered skills, other rows inform */
+export interface SkillPick {
+    options: readonly SkillKey[];
+    picked: readonly SkillKey[];
+    target: number;
     toggle: (skill: SkillKey) => void;
 }
 

@@ -156,6 +156,7 @@ describe('usePlayerQuiz', () => {
         state.classBased = true;
         state.classes = [{ id: 'fighter', name: 'Fighter' }];
         state.values = { ...baseValues(), race: '', classId: undefined };
+        state.system = ruleSystemOf(parseRules({ system: { key: 'dnd5e' } }));
 
         render({ initial: 'generate' });
         render({ characterId: 'ch1' });
@@ -355,6 +356,28 @@ describe('usePlayerQuiz', () => {
         );
         expect(state.run).not.toHaveBeenCalled();
         expect(result.current.preview.card.name).toBe('Zed');
+    });
+
+    it('neither asks, preselects nor shows a race in a system without lineage', () => {
+        state.system = {
+            ...ruleSystemOf(parseRules({ system: { key: 'dnd5e' } })),
+            lineage: false,
+        };
+        state.values = { ...baseValues(), race: '' };
+
+        const { result, rerender } = render();
+
+        expect(state.set).not.toHaveBeenCalled();
+        expect(result.current.quiz.questions.map((q) => q.id)).not.toContain(
+            'race'
+        );
+        expect(result.current.preview.facts.map((f) => f.kind)).not.toContain(
+            'race'
+        );
+
+        state.races = [];
+        rerender();
+        expect(result.current.blockedReason).toBeNull();
     });
 
     it('reports no races once loaded and empty', () => {

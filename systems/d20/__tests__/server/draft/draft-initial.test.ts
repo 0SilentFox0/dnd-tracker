@@ -13,7 +13,10 @@ vi.mock('@/systems/d20/server/hero/choice-refs', () => ({
     loadChoiceRefs: vi.fn(async () => humanRefs.value),
 }));
 
-import { draftEditInitial } from '@/systems/d20/server/draft/draft-initial';
+import {
+    draftEditInitial,
+    draftInitial,
+} from '@/systems/d20/server/draft/draft-initial';
 
 const row = {
     campaignId: 'c1',
@@ -89,5 +92,64 @@ describe('draftEditInitial', () => {
 
         expect(result.classSkills).toEqual(['stealth']);
         expect(result.scores).toEqual(scores);
+    });
+});
+
+describe('draftInitial', () => {
+    const stored = {
+        ...row,
+        raceChoices: {},
+        name: 'Ann',
+        class: 'Rogue',
+        archetype: 'unknown',
+        alignment: null,
+        background: 'Bio',
+        backgroundId: null,
+        backgroundChoices: null,
+        backgroundFeatPicks: null,
+        avatar: null,
+        primaryAbility: 'dexterity',
+        goals: [{ id: 'g1', text: 'Find the map', kind: 'personal' }],
+    } as unknown as Parameters<typeof draftInitial>[0];
+
+    it('fills the whole player quiz from the stored row', async () => {
+        humanRefs.value = { ...refs, classesById: { [rogue.id]: rogue } };
+
+        expect(
+            await draftInitial(
+                {
+                    ...stored,
+                    classes: [{ classId: rogue.id, level: 1 }],
+                },
+                { ...DEFAULT_RULES, classes: { enabled: true } }
+            )
+        ).toMatchObject({
+            name: 'Ann',
+            race: 'Human',
+            class: 'Rogue',
+            classId: rogue.id,
+            archetype: 'warrior',
+            background: 'Bio',
+            primaryAbility: 'dexterity',
+            goals: [{ text: 'Find the map', kind: 'personal' }],
+            ...scores,
+        });
+    });
+
+    it('recognises the way the scores were set', async () => {
+        const method = async (over: Partial<typeof scores>) =>
+            (await draftInitial({ ...stored, ...over }, DEFAULT_RULES)).method;
+
+        expect(
+            await method({
+                strength: 15,
+                dexterity: 14,
+                constitution: 13,
+                intelligence: 12,
+                wisdom: 10,
+                charisma: 8,
+            })
+        ).toBe('standard');
+        expect(await method({ strength: 18, dexterity: 18 })).toBe('rolled');
     });
 });

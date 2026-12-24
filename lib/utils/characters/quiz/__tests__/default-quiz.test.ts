@@ -138,6 +138,37 @@ describe('buildDefaultQuiz', () => {
         ]);
     });
 
+    it('without the boards of a system keeps the scores and moves the combat fields to them', () => {
+        const def = buildDefaultQuiz({
+            lineage: true,
+            classes: true,
+            archetype: false,
+            alignments: false,
+            combat: false,
+            choices: false,
+        });
+
+        const ctx = {
+            mode: 'advanced' as QuizMode,
+            role: 'dm' as QuizRole,
+            values,
+        };
+
+        const steps = visibleSteps(def, ctx);
+
+        expect(steps.map((s) => s.id)).toEqual([
+            'basics',
+            'abilities',
+            'skills',
+        ]);
+        expect(visibleQuestions(steps[1], ctx).map((x) => x.id)).toContain(
+            'combatScores'
+        );
+        expect(
+            visibleExtras(steps[1], ctx).map((x) => x.question.id)
+        ).toContain('combatFields');
+    });
+
     it('keeps basics compact in detailed mode, rare fields go to extras', () => {
         const def = buildDefaultQuiz({
             lineage: true,

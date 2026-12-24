@@ -1,3 +1,5 @@
+'use client';
+
 import type { ComponentType } from 'react';
 import { Camera } from 'lucide-react';
 
@@ -7,7 +9,7 @@ import { CrestIcon, HeroIcon } from './QuizIcons';
 import { HudButton } from '@/components/hud';
 import { CrossedSwordsIcon } from '@/components/hud/icons/battle/game';
 import type { GameIconProps } from '@/components/hud/icons/battle/game/types';
-import type { AbilityKey } from '@/lib/constants/abilities';
+import { useTranslator } from '@/lib/i18n/use-translator';
 import { signed } from '@/lib/utils/common/format';
 import type { HeroFeature, HeroPreview } from '@/types/quiz';
 
@@ -23,8 +25,8 @@ const SOURCE_ICON: Record<
 // one row on the card; a longer set wraps into rows of five
 const SCORES_IN_ROW = 6;
 
-interface HeroPreviewCardProps<K extends string> {
-    preview: HeroPreview<K>;
+interface HeroPreviewCardProps {
+    preview: HeroPreview;
     portrait?: HeroPhotoProps & {
         edit?: { label: string; onClick: () => void };
     };
@@ -32,18 +34,18 @@ interface HeroPreviewCardProps<K extends string> {
     facts: { text: string; kind?: HeroFeature['source'] }[];
     features?: { title: string; empty: string; items: HeroFeature[] };
     scoresTitle?: string;
-    abilityLabel: (key: K) => string;
 }
 
-export function HeroPreviewCard<K extends string = AbilityKey>({
+export function HeroPreviewCard({
     preview,
     portrait: { edit, ...image } = {},
     placeholders,
     facts,
     features,
     scoresTitle,
-    abilityLabel,
-}: HeroPreviewCardProps<K>) {
+}: HeroPreviewCardProps) {
+    const t = useTranslator();
+
     const photo = <HeroPhoto {...image} />;
 
     return (
@@ -84,7 +86,7 @@ export function HeroPreviewCard<K extends string = AbilityKey>({
                     );
                 })}
             </div>
-            {scoresTitle && (
+            {scoresTitle && preview.scores.length > 0 && (
                 <h4 className="quiz-preview-heading">{scoresTitle}</h4>
             )}
             <div
@@ -98,7 +100,7 @@ export function HeroPreviewCard<K extends string = AbilityKey>({
                         data-testid="quiz-score"
                     >
                         <span className="quiz-score-key hud-sc">
-                            {abilityLabel(s.key)}
+                            {t(s.labelKey)}
                         </span>
                         <span className="quiz-score-value">{s.value}</span>
                         {s.mod !== undefined && (

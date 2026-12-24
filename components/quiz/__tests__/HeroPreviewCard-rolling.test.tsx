@@ -24,7 +24,6 @@ describe('HeroPreviewCard portrait size', () => {
                 portrait={{ src: 'https://x/a.webp', rolling }}
                 placeholders={{ name: 'n', empty: 'e' }}
                 facts={[]}
-                abilityLabel={(k) => k}
             />
         );
 

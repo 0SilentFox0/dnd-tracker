@@ -30,6 +30,7 @@ export {
     useDmCharacterEditor,
 } from './useDmCharacterEditor';
 export { useDmCharactersPage } from './useDmCharactersPage';
+export { type DmQuiz, type SendHero, useDmQuiz } from './useDmQuiz';
 export { draftPortraitsQuery, useDraftPortraits } from './useDraftPortraits';
 export { useEquipArtifact } from './useEquipArtifact';
 export { useFirstOption } from './useFirstOption';

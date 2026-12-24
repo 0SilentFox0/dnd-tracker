@@ -10,15 +10,12 @@ import { HeroPreviewCard } from '@/components/quiz/HeroPreviewCard';
 import { QuizPortraitDialog } from '@/components/quiz/QuizPortraitDialog';
 import { alternate } from '@/lib/utils/characters/quiz/features';
 import { heroPortrait } from '@/lib/utils/characters/quiz/preview';
-import type { CharacteristicKey } from '@/systems/wfrp/rules/characteristics/constants';
 import type { HeroFeature } from '@/types/quiz';
 
 export function WfrpHeroPreview({ form }: { form: WfrpDraftFormState }) {
     const t = useTranslations('wfrpCreation');
 
     const tp = useTranslations('characterQuiz.preview');
-
-    const tg = useTranslations('gameTerms.characteristics');
 
     const [open, setOpen] = useState(false);
 
@@ -57,7 +54,7 @@ export function WfrpHeroPreview({ form }: { form: WfrpDraftFormState }) {
 
     return (
         <>
-            <HeroPreviewCard<CharacteristicKey>
+            <HeroPreviewCard
                 preview={{
                     name: values.name,
                     race: race?.name ?? '',
@@ -66,6 +63,7 @@ export function WfrpHeroPreview({ form }: { form: WfrpDraftFormState }) {
                     scores: race
                         ? statsOf(form).rows.map(({ key, total }) => ({
                               key,
+                              labelKey: `gameTerms.characteristics.${key}.short`,
                               value: total,
                           }))
                         : [],
@@ -91,7 +89,6 @@ export function WfrpHeroPreview({ form }: { form: WfrpDraftFormState }) {
                         items,
                     },
                 })}
-                abilityLabel={(key) => tg(`${key}.short`)}
             />
             <QuizPortraitDialog
                 open={open}

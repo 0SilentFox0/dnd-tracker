@@ -81,7 +81,6 @@ const ROUTE_SCOPE_UNUSED_ALLOWED: {
         ns: [
             'rest',
             'races',
-            'skills',
             'artifacts',
             'spells',
             'spellEditor',
@@ -93,7 +92,6 @@ const ROUTE_SCOPE_UNUSED_ALLOWED: {
         ns: [
             'rest',
             'races',
-            'skills',
             'artifacts',
             'spells',
             'spellEditor',

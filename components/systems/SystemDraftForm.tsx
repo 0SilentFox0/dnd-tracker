@@ -1,28 +1,29 @@
 'use client';
 
+import type { ReactNode } from 'react';
+
 import { systemUiOf } from './lookup';
 import { SystemGate } from './SystemGate';
 import type { DraftFormProps } from './types';
 
-import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
+type SystemDraftFormProps = DraftFormProps & {
+    /** Shown when the system has no form of its own */
+    fallback?: ReactNode;
+};
 
-function DraftFormBody({
-    system,
-    ...props
-}: DraftFormProps & { system: SystemSelection }) {
-    const DraftForm = systemUiOf(system.key, system.modules).DraftForm;
+function DraftFormBody({ fallback = null, ...props }: SystemDraftFormProps) {
+    const { key, modules } = props.system;
 
-    return DraftForm ? <DraftForm {...props} /> : null;
+    const { DraftForm } = systemUiOf(key, modules);
+
+    return DraftForm ? <DraftForm {...props} /> : fallback;
 }
 
 /** Resolves the system's creation form after its UI chunk loads, so pages never import the eager UI root */
-export function SystemDraftForm({
-    system,
-    ...props
-}: DraftFormProps & { system: SystemSelection }) {
+export function SystemDraftForm(props: SystemDraftFormProps) {
     return (
-        <SystemGate system={system}>
-            <DraftFormBody system={system} {...props} />
+        <SystemGate system={props.system}>
+            <DraftFormBody {...props} />
         </SystemGate>
     );
 }

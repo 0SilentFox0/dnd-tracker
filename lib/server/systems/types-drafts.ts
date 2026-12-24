@@ -4,19 +4,22 @@ import type { AbilityKey } from '@/lib/constants/abilities';
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
 import type { CharacterFromPrisma } from '@/lib/utils/battle/types/participant';
 import type { Ruleset } from '@/lib/utils/rules/schema';
-import type { DraftInput } from '@/types/characters';
 import type { StartingKit } from '@/types/choices';
-
-export type DraftEditInitial = Pick<DraftInput, 'choices' | 'classSkills'> & {
-    scores: Record<AbilityKey, number>;
-};
 
 /** Columns of a pending draft its edit form starts from */
 export type DraftEditRow = Pick<
     CharacterFromPrisma,
     | AbilityKey
     | 'campaignId'
+    | 'name'
     | 'race'
+    | 'class'
+    | 'archetype'
+    | 'alignment'
+    | 'background'
+    | 'avatar'
+    | 'primaryAbility'
+    | 'goals'
     | 'skills'
     | 'classes'
     | 'feats'
@@ -44,6 +47,6 @@ export interface SystemDrafts {
         campaignId: string;
         rules: Ruleset;
     }): Promise<(draft: { classes: unknown }) => StartingKit | null>;
-    /** Form values of a pending draft that differ from the stored row; goes with the core draft form (no `creation` on the rules side) */
-    editInitial?(row: DraftEditRow, rules: Ruleset): Promise<DraftEditInitial>;
+    /** `initial` of the system's `DraftForm` for a pending draft; a `creation` system edits the identity only */
+    editInitial?(row: DraftEditRow, rules: Ruleset): Promise<unknown>;
 }

@@ -157,7 +157,8 @@ export function assertSystemContract(
 
     if (definition.downtime) expect(ui.DowntimeTab).toBeDefined();
 
-    if (definition.creation) expect(ui.DraftForm).toBeDefined();
+    if (definition.creation || server.drafts)
+        expect(ui.DraftForm).toBeDefined();
 
     expect(typeof server.schemas).toBe('object');
 

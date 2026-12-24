@@ -5,17 +5,13 @@ import {
 } from '@/systems/d20/rules/choices/ability';
 import { CLASS_SKILLS_PATH } from '@/systems/d20/rules/choices/class-skills';
 import {
+    type ChoiceRefs,
     isChoiceOpen,
-    resolveChoiceCount,
-} from '@/lib/utils/characters/choices/count';
-import type {
-    ChoiceRefs,
-    WalkRefs,
-} from '@/lib/utils/characters/choices/owners';
-import {
     pendingIssues,
+    resolveChoiceCount,
     resolvedPickCount,
-} from '@/lib/utils/characters/choices/pending';
+    type WalkRefs,
+} from '@/lib/utils/characters/choices';
 import {
     countFeats,
     forEachChoiceOwner,

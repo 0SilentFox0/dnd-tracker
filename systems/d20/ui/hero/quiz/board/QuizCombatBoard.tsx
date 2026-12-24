@@ -17,10 +17,7 @@ import { BoardSection } from '@/components/quiz/board/BoardSection';
 import { type Tile, TileQuestion } from '@/components/quiz/TileQuestion';
 import { type QuizBoardView, useQuizItemArt } from '@/systems/d20/hooks/hero';
 import { slugTail } from '@/lib/utils/items/kit-label';
-import {
-    isUnmet,
-    requirementsOf,
-} from '@/lib/utils/characters/choices/requirements';
+import { isUnmet, requirementsOf } from '@/lib/utils/characters/choices';
 import type { BoardItem } from '@/systems/d20/rules/quiz/board';
 import type { FeatData } from '@/types/choices';
 

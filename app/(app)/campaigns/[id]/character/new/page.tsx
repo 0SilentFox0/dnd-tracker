@@ -1,13 +1,11 @@
 import { redirect } from 'next/navigation';
 
 import '@/lib/server/systems/registry';
-import { PlayerQuizForm } from '@/systems/d20/ui/hero/quiz/player/PlayerQuizForm';
+import { NoCharacterState } from '@/components/characters/player-draft/NoCharacterState';
 import { SystemDraftForm } from '@/components/systems/SystemDraftForm';
-import { SystemGate } from '@/components/systems/SystemGate';
 import { requireCampaignMember } from '@/lib/server/campaigns/access';
 import { findPlayerCharacterId } from '@/lib/server/characters/core/find-player-character';
 import { parseRules } from '@/lib/utils/rules/schema';
-import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 
 export default async function NewPlayerCharacterPage({
     params,
@@ -28,16 +26,12 @@ export default async function NewPlayerCharacterPage({
 
     const { system } = parseRules(campaign.rules);
 
-    if (ruleSystemOf({ system }).creation) {
-        return <SystemDraftForm system={system} campaignId={id} />;
-    }
-
     return (
-        <SystemGate system={system}>
-            <PlayerQuizForm
-                campaignId={id}
-                initial={generate === '1' ? 'generate' : undefined}
-            />
-        </SystemGate>
+        <SystemDraftForm
+            system={system}
+            campaignId={id}
+            initial={generate === '1' ? 'generate' : undefined}
+            fallback={<NoCharacterState campaignId={id} canCreate={false} />}
+        />
     );
 }

@@ -7,18 +7,25 @@ import type { HeroPreview } from '@/types/quiz';
 
 afterEach(cleanup);
 
+const score = (key: string, value: number, mod?: number) => ({
+    key,
+    labelKey: `terms.${key}`,
+    value,
+    mod,
+});
+
 const preview: HeroPreview = {
     name: '',
     race: 'Human',
     className: '',
     background: '',
     scores: [
-        { key: 'strength', value: 16, mod: 3 },
-        { key: 'dexterity', value: 8, mod: -1 },
-        { key: 'constitution', value: 10, mod: 0 },
-        { key: 'intelligence', value: 10, mod: 0 },
-        { key: 'wisdom', value: 12, mod: 1 },
-        { key: 'charisma', value: 13, mod: 1 },
+        score('strength', 16, 3),
+        score('dexterity', 8, -1),
+        score('constitution', 10, 0),
+        score('intelligence', 10, 0),
+        score('wisdom', 12, 1),
+        score('charisma', 13, 1),
     ],
 };
 
@@ -31,7 +38,6 @@ describe('HeroPreviewCard', () => {
                 preview={preview}
                 placeholders={placeholders}
                 facts={[{ text: 'Human' }, { text: '' }, { text: '' }]}
-                abilityLabel={(k) => k.slice(0, 3)}
             />
         );
         expect(screen.getByText('Unnamed')).toBeInTheDocument();
@@ -43,7 +49,6 @@ describe('HeroPreviewCard', () => {
                 preview={preview}
                 placeholders={placeholders}
                 facts={[{ text: 'Human' }, { text: '' }, { text: '' }]}
-                abilityLabel={(k) => k.slice(0, 3)}
             />
         );
         expect(screen.getAllByText('Not chosen')).toHaveLength(2);
@@ -55,7 +60,6 @@ describe('HeroPreviewCard', () => {
                 preview={preview}
                 placeholders={placeholders}
                 facts={[{ text: 'Knight' }]}
-                abilityLabel={(k) => k}
             />
         );
         expect(screen.getByText('Knight')).toBeInTheDocument();
@@ -68,10 +72,10 @@ describe('HeroPreviewCard', () => {
                 preview={preview}
                 placeholders={placeholders}
                 facts={[{ text: 'Human' }, { text: '' }, { text: '' }]}
-                abilityLabel={(k) => k.slice(0, 3)}
             />
         );
         expect(screen.getAllByTestId('quiz-score')).toHaveLength(6);
+        expect(screen.getByText('terms.strength')).toBeInTheDocument();
         expect(screen.getByText('+3')).toBeInTheDocument();
         expect(screen.getByText('-1')).toBeInTheDocument();
         expect(document.querySelector('[data-many]')).toBeNull();
@@ -82,14 +86,12 @@ describe('HeroPreviewCard', () => {
             <HeroPreviewCard
                 preview={{
                     ...preview,
-                    scores: Array.from({ length: 10 }, (_, i) => ({
-                        key: `c${i}`,
-                        value: 30 + i,
-                    })),
+                    scores: Array.from({ length: 10 }, (_, i) =>
+                        score(`c${i}`, 30 + i)
+                    ),
                 }}
                 placeholders={placeholders}
                 facts={[]}
-                abilityLabel={(k) => k}
             />
         );
 
@@ -99,6 +101,25 @@ describe('HeroPreviewCard', () => {
         expect(container.querySelector('.quiz-scores')).toHaveAttribute(
             'data-many'
         );
+    });
+
+    it('shows the heading of the scores only with scores under it', () => {
+        const card = (scores: HeroPreview['scores']) => (
+            <HeroPreviewCard
+                preview={{ ...preview, scores }}
+                placeholders={placeholders}
+                facts={[]}
+                scoresTitle="Scores"
+            />
+        );
+
+        const { rerender } = render(card(preview.scores));
+
+        expect(screen.getByText('Scores')).toBeInTheDocument();
+
+        rerender(card([]));
+
+        expect(screen.queryByText('Scores')).toBeNull();
     });
 
     it('counts the features in their heading, an empty list has no number', () => {
@@ -117,7 +138,6 @@ describe('HeroPreviewCard', () => {
                         source: 'race',
                     })),
                 }}
-                abilityLabel={(k) => k}
             />
         );
 

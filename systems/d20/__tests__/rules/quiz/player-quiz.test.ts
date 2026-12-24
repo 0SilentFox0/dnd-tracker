@@ -15,7 +15,9 @@ import {
 import type { DraftInput } from '@/types/characters';
 import type { QuizContext, QuizMode } from '@/types/quiz';
 
-const def = buildPlayerQuiz({ picksSkills: true });
+const CAPS = { picksSkills: true, lineage: true, alignments: true };
+
+const def = buildPlayerQuiz(CAPS);
 
 const vals = (
     draft: Partial<DraftInput> = {},
@@ -101,6 +103,22 @@ describe('buildPlayerQuiz', () => {
                 ctx(vals({ class: '  ' }, { classBased: false }))
             )
         ).toEqual(expected);
+    });
+
+    it('asks neither race nor alignment when the system has none', () => {
+        const plain = buildPlayerQuiz({
+            ...CAPS,
+            lineage: false,
+            alignments: false,
+        });
+
+        const list = (quiz: typeof def) =>
+            visibleQuestions(quiz.steps[0], ctx(vals())).map((x) => x.id);
+
+        expect(list(def)).toEqual(expect.arrayContaining(['race', 'alignment']));
+        expect(list(plain)).not.toContain('race');
+        expect(list(plain)).not.toContain('alignment');
+        expect(missingRequired(plain, ctx(vals({ race: '' })))).toEqual([]);
     });
 
     it('hides archetype in class mode or without the column', () => {

@@ -8,9 +8,10 @@ import { pickedSpellGrants } from './spell-grants';
 import { fullSpellSlots } from './spell-slots';
 
 import { readChoiceList } from '@/lib/utils/abilities/read';
-import { choicesStateOf } from '@/lib/utils/characters/choices/picks';
+import { choicesStateOf } from '@/lib/utils/characters/choices';
 import { heroChoiceOwners } from '@/systems/d20/rules/choices/walk';
 import { classSaveKeys, classSaves } from '@/systems/d20/rules/classes/saves';
+import { previewScores } from '@/systems/d20/rules/quiz/preview-scores';
 import { classSpellcastingAbility } from '@/systems/d20/rules/classes/derive';
 import { applyClassArmor } from '@/systems/d20/rules/classes/armor-class';
 import type {
@@ -62,7 +63,11 @@ function picksOf(
 }
 
 export const D20_HERO_BUILD: RuleSystemHeroBuild = {
-    form: { saves: classSaveKeys, slots: fullSpellSlots },
+    form: {
+        saves: classSaveKeys,
+        slots: fullSpellSlots,
+        scores: previewScores,
+    },
     choiceOwners: (state, refs, { level }) =>
         heroChoiceOwners(state, refs, { level, classMode: true }),
     resolve(input) {

@@ -4,10 +4,12 @@ import { type FormEvent, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { scoresOf } from './draft-form-helpers';
-import { useArchetypeOptions } from '@/lib/hooks/characters/useArchetypeOptions';
-import { useCharacterQuiz } from '@/lib/hooks/characters/useCharacterQuiz';
+import {
+    useArchetypeOptions,
+    useCharacterQuiz,
+    useFirstOption,
+} from '@/lib/hooks/characters';
 import { useChoiceRefs } from './useChoiceRefs';
-import { useFirstOption } from '@/lib/hooks/characters/useFirstOption';
 import {
     type PlayerDraftFormOptions,
     usePlayerDraftForm,
@@ -19,7 +21,12 @@ import { useSkillLedger } from './useSkillLedger';
 import { useEscape } from '@/lib/hooks/common';
 import { useRaces } from '@/lib/hooks/races';
 import { useRuleSystem } from '@/lib/hooks/systems';
-import { classSkillChoice } from '@/systems/d20/rules/choices/class-skills';
+import type { AbilityKey } from '@/lib/constants/abilities';
+import type { SkillLedgerView } from '@/lib/utils/characters/skills/ledger';
+import {
+    type ClassSkillChoice,
+    classSkillChoice,
+} from '@/systems/d20/rules/choices/class-skills';
 import { classSaveKeys } from '@/systems/d20/rules/classes/saves';
 import { boardDone, issueStep } from '@/systems/d20/rules/quiz/board';
 import { heroFeatures } from '@/lib/utils/characters/quiz/features';
@@ -32,9 +39,34 @@ import { heroPortrait } from '@/lib/utils/characters/quiz/preview';
 import { skillCards } from '@/lib/utils/characters/skills/cards';
 import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
+import type { GameClassData } from '@/types/classes';
 import type { HeroFeature } from '@/types/quiz';
 
 const BOARD_QUESTIONS = new Set(['combat', 'choices']);
+
+const skillsBoard = ({
+    view,
+    scores,
+    cls,
+    pick,
+}: {
+    view: SkillLedgerView;
+    scores: Record<AbilityKey, number>;
+    cls: GameClassData | undefined;
+    pick: ClassSkillChoice & { toggle: (skill: SkillKey) => void };
+}) => ({
+    cards: skillCards({
+        view,
+        scores,
+        saves: { fromClass: classSaveKeys([{ class: cls ?? null }]) },
+    }),
+    budget: view.budget.map((row) =>
+        row.source === 'class'
+            ? { ...row, picked: pick.picked.length, allowed: pick.target }
+            : row
+    ),
+    pick,
+});
 
 export function usePlayerQuiz(o: PlayerDraftFormOptions) {
     const t = useTranslations('characters.draft');
@@ -58,7 +90,7 @@ export function usePlayerQuiz(o: PlayerDraftFormOptions) {
 
     useFirstOption(
         values.race,
-        preselect ? races[0]?.name : undefined,
+        preselect && system?.lineage ? races[0]?.name : undefined,
         (name) => form.set('race', name)
     );
 
@@ -148,7 +180,14 @@ export function usePlayerQuiz(o: PlayerDraftFormOptions) {
 
     const picksSkills = classPick.target > 0;
 
-    const def = useMemo(() => buildPlayerQuiz({ picksSkills }), [picksSkills]);
+    const lineage = system?.lineage !== false;
+
+    const alignments = system?.identity.alignments !== false;
+
+    const def = useMemo(
+        () => buildPlayerQuiz({ picksSkills, lineage, alignments }),
+        [picksSkills, lineage, alignments]
+    );
 
     const quiz = useCharacterQuiz({
         def,
@@ -180,7 +219,7 @@ export function usePlayerQuiz(o: PlayerDraftFormOptions) {
         observe: true,
     });
 
-    const noRaces = racesLoaded && races.length === 0;
+    const noRaces = lineage && racesLoaded && races.length === 0;
 
     const notice = reveal.rolling ? t('waitAnimation') : null;
 
@@ -238,7 +277,7 @@ export function usePlayerQuiz(o: PlayerDraftFormOptions) {
     const race = races.find((r) => r.name === card.race);
 
     const facts: { kind: HeroFeature['source']; text: string }[] = [
-        { kind: 'race', text: card.race },
+        ...(lineage ? [{ kind: 'race' as const, text: card.race }] : []),
         { kind: 'class', text: card.className },
         ...(hasBackgrounds
             ? [{ kind: 'background' as const, text: background.name ?? '' }]
@@ -251,27 +290,12 @@ export function usePlayerQuiz(o: PlayerDraftFormOptions) {
         board,
         skills:
             hero.classMode && refs.ready && skillView
-                ? {
-                      cards: skillCards({
-                          view: skillView,
-                          scores: board.finalScores,
-                          saves: {
-                              fromClass: classSaveKeys([
-                                  { class: cls ?? null },
-                              ]),
-                          },
-                      }),
-                      budget: skillView.budget.map((row) =>
-                          row.source === 'class'
-                              ? {
-                                    ...row,
-                                    picked: classPick.picked.length,
-                                    allowed: classPick.target,
-                                }
-                              : row
-                      ),
+                ? skillsBoard({
+                      view: skillView,
+                      scores: board.finalScores,
+                      cls,
                       pick: { ...classPick, toggle: toggleSkill },
-                  }
+                  })
                 : null,
         options: { races, archetypes },
         background,

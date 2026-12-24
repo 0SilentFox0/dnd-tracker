@@ -24,11 +24,17 @@ const q = (
     extra: Partial<QuizQuestion<V>> = {}
 ): QuizQuestion<V> => ({ id, kind, ...extra });
 
+export interface PlayerQuizCaps {
+    picksSkills: boolean;
+    lineage: boolean;
+    alignments: boolean;
+}
+
 export const buildPlayerQuiz = ({
     picksSkills,
-}: {
-    picksSkills: boolean;
-}): QuizDef<V> => ({
+    lineage,
+    alignments,
+}: PlayerQuizCaps): QuizDef<V> => ({
     steps: [
         {
             id: 'basics',
@@ -37,10 +43,14 @@ export const buildPlayerQuiz = ({
                     required: true,
                     isFilled: (v) => v.draft.name.trim().length > 0,
                 }),
-                q('race', 'tiles', {
-                    required: true,
-                    isFilled: (v) => !!v.draft.race,
-                }),
+                ...(lineage
+                    ? [
+                          q('race', 'tiles', {
+                              required: true,
+                              isFilled: (v) => !!v.draft.race,
+                          }),
+                      ]
+                    : []),
                 q('class', 'tiles', {
                     required: true,
                     isFilled: (v) =>
@@ -59,10 +69,14 @@ export const buildPlayerQuiz = ({
                         values.status.hasArchetype && !values.status.classBased,
                     isFilled: (v) => !!v.draft.archetype,
                 }),
-                q('alignment', 'select', {
-                    extra: true,
-                    isFilled: (v) => !!v.draft.alignment,
-                }),
+                ...(alignments
+                    ? [
+                          q('alignment', 'select', {
+                              extra: true,
+                              isFilled: (v) => !!v.draft.alignment,
+                          }),
+                      ]
+                    : []),
             ],
         },
         {

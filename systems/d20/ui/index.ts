@@ -53,6 +53,10 @@ const HeroClassField = dynamic(() =>
     import('./hero/class-field/HeroClassField').then((m) => m.HeroClassField)
 );
 
+const HeroDraftForm = dynamic(() =>
+    import('./hero/quiz/HeroDraftForm').then((m) => m.HeroDraftForm)
+);
+
 const HeroSkillsSection = dynamic(() =>
     import('./hero/HeroSkillsSection').then((m) => m.HeroSkillsSection)
 );
@@ -120,6 +124,7 @@ export const D20_MODULE_UI: SystemUi = {
         RaceFormTabs: { Stats: RaceSpellSlots, Choices: RaceChoices },
         FeatFormTabs: { Choices: FeatChoices },
     },
+    DraftForm: HeroDraftForm,
     HeroStats,
     StatsTab,
     QuickChecks,

@@ -1,8 +1,6 @@
-import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
-import { getAbilityModifier } from '@/lib/utils/common/calculations';
 import { isImageSrc } from '@/lib/utils/common/image-url';
 import type { CharacterFormData } from '@/types/characters';
-import type { HeroPreview } from '@/types/quiz';
+import type { HeroPreview, PreviewScore } from '@/types/quiz';
 
 /** The hero's own photo, or the race art while there is none */
 export const heroPortrait = (
@@ -12,27 +10,12 @@ export const heroPortrait = (
     own && isImageSrc(own) ? own : (raceArt ?? undefined);
 
 export const buildHeroPreview = (
-    data: CharacterFormData,
-    opts: { classNames: Record<string, string> }
-): HeroPreview => {
-    const { basicInfo, abilityScores } = data;
-
-    const classId = basicInfo.classes?.[0]?.classId;
-
-    const className =
-        (classId ? opts.classNames[classId] : undefined) ??
-        basicInfo.class ??
-        '';
-
-    return {
-        name: basicInfo.name ?? '',
-        race: basicInfo.race ?? '',
-        className,
-        background: basicInfo.background ?? '',
-        scores: ABILITY_KEYS.map((key: AbilityKey) => {
-            const value = abilityScores[key];
-
-            return { key, value, mod: getAbilityModifier(value) };
-        }),
-    };
-};
+    { name, race, class: className, background }: CharacterFormData['basicInfo'],
+    scores: PreviewScore[] = []
+): HeroPreview => ({
+    name: name ?? '',
+    race: race ?? '',
+    className: className ?? '',
+    background: background ?? '',
+    scores,
+});

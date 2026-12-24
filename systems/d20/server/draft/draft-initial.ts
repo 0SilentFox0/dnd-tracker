@@ -3,7 +3,8 @@ import { characterClassMode } from '../hero/resolve-choices';
 
 import 'server-only';
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
-import type { DraftEditInitial } from '@/lib/server/systems/types';
+import { HERO_ARCHETYPE_KEYS } from '@/lib/constants/hero-archetypes';
+import type { DraftEditRow } from '@/lib/server/systems/types';
 import {
     abilityPicksOf,
     abilityScoreDelta,
@@ -12,9 +13,16 @@ import { storedClassSkills } from '@/systems/d20/rules/choices/class-skills';
 import {
     choicesStateOf,
     storedDraftChoices,
-} from '@/lib/utils/characters/choices/picks';
+} from '@/lib/utils/characters/choices';
 import { visitPicks } from '@/systems/d20/rules/choices/walk';
+import { draftIdentity } from '@/lib/utils/characters/draft-identity';
+import { validateAbilityScores } from '@/lib/utils/characters/generate';
 import type { Ruleset } from '@/lib/utils/rules/schema';
+import type { DraftInput } from '@/types/characters';
+
+type DraftEditInitial = Pick<DraftInput, 'choices' | 'classSkills'> & {
+    scores: Record<AbilityKey, number>;
+};
 
 type DraftRow = {
     backgroundId?: string | null;
@@ -63,5 +71,31 @@ export async function draftEditInitial(
         scores: Object.fromEntries(
             ABILITY_KEYS.map((k) => [k, stored[k] - (delta[k] ?? 0)])
         ) as Record<AbilityKey, number>,
+    };
+}
+
+/** The whole player quiz of a pending draft */
+export async function draftInitial(
+    row: DraftEditRow,
+    rules: Ruleset
+): Promise<DraftInput> {
+    const { choices, classSkills, scores } = await draftEditInitial(row, rules);
+
+    return {
+        ...draftIdentity(row),
+        race: row.race,
+        class: row.class,
+        classId: choicesStateOf(row).classes[0]?.classId,
+        archetype:
+            HERO_ARCHETYPE_KEYS.find((k) => k === row.archetype) ?? 'warrior',
+        method: validateAbilityScores(scores, 'standard')
+            ? 'standard'
+            : validateAbilityScores(scores, 'pointBuy')
+              ? 'pointBuy'
+              : 'rolled',
+        ...scores,
+        ...(choices && { choices }),
+        classSkills,
+        primaryAbility: ABILITY_KEYS.find((k) => k === row.primaryAbility),
     };
 }

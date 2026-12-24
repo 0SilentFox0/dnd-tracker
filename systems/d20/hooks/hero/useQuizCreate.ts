@@ -1,62 +1,56 @@
 import { type RefObject, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
-import { choiceIssuesOf } from '@/lib/hooks/characters/choice-issues';
 import type { ChoiceRefsView } from './useChoiceRefs';
 
+import type { SendHero } from '@/lib/hooks/characters';
+import { choiceIssuesOf } from '@/lib/hooks/characters/choice-issues';
 import { useNotify } from '@/lib/hooks/common';
 import { pruneFormChoices } from '@/systems/d20/rules/choices/walk';
 import type { CharacterFormData } from '@/types/characters';
 import type { ChoiceIssue } from '@/types/choices';
 
-interface QuizCreateLive {
-    refs: RefObject<ChoiceRefsView | null>;
-    openSpells: RefObject<number>;
-    create: (data: CharacterFormData) => Promise<{ kitSkipped?: string[] }>;
+/** What the picks of the form say at the moment of the request */
+export interface QuizCreateLive {
+    refs: ChoiceRefsView | null;
+    openSpells: number;
 }
 
-export function useQuizCreate(campaignId: string, live: QuizCreateLive) {
-    const router = useRouter();
-
+export function useQuizCreate(live: RefObject<QuizCreateLive>) {
     const t = useTranslations('choices');
 
     const notify = useNotify();
 
     const [issues, setIssues] = useState<ChoiceIssue[]>([]);
 
-    const submit = async (data: CharacterFormData) => {
-        const refs = live.refs.current;
+    const create = async (data: CharacterFormData, send: SendHero) => {
+        const { refs } = live.current;
 
         const { level } = data.basicInfo;
 
         setIssues([]);
 
-        const created = await live
-            .create(
-                refs?.ready ? pruneFormChoices(data, refs, { level }) : data
-            )
-            .catch((error: unknown) => {
-                setIssues(choiceIssuesOf(error));
+        const created = await send(
+            refs?.ready ? pruneFormChoices(data, refs, { level }) : data
+        ).catch((error: unknown) => {
+            setIssues(choiceIssuesOf(error));
 
-                throw error;
-            });
+            throw error;
+        });
 
-        const open = live.openSpells.current;
+        const { openSpells } = live.current;
 
         const notices = [
             ...(created.kitSkipped?.length
                 ? [t('kit.skipped', { names: created.kitSkipped.join(', ') })]
                 : []),
-            ...(open > 0 ? [t('kit.openSpells', { count: open })] : []),
+            ...(openSpells > 0
+                ? [t('kit.openSpells', { count: openSpells })]
+                : []),
         ];
 
         if (notices.length > 0) await notify(notices.join('\n'));
-
-        router.push(
-            `/campaigns/${campaignId}/dm/characters?type=${data.basicInfo.type}`
-        );
     };
 
-    return { submit, issues, clearIssues: () => setIssues([]) };
+    return { create, issues, clearIssues: () => setIssues([]) };
 }

@@ -10,8 +10,10 @@ export interface QuizCaps {
     backgrounds?: boolean;
     subrace?: boolean;
     alignments: boolean;
+    /** The system has a board of combat picks; its step also takes the combat fields */
     combat?: boolean;
     skills?: boolean;
+    /** The system has a board of the other picks */
     choices?: boolean;
 }
 
@@ -20,6 +22,11 @@ const q = (
     kind: QuizQuestion<V>['kind'],
     extra: Partial<QuizQuestion<V>> = {}
 ): QuizQuestion<V> => ({ id, kind, ...extra });
+
+const combatFields = q('combatFields', 'custom', {
+    advanced: true,
+    extra: true,
+});
 
 const hasClass = (v: V) =>
     !!v.basicInfo.class || (v.basicInfo.classes?.length ?? 0) > 0;
@@ -101,10 +108,7 @@ export const buildDefaultQuiz = (caps: QuizCaps): QuizDef<V> => ({
                       id: 'combat',
                       questions: [
                           q('combat', 'board'),
-                          q('combatFields', 'custom', {
-                              advanced: true,
-                              extra: true,
-                          }),
+                          combatFields,
                       ],
                   },
               ]
@@ -112,9 +116,8 @@ export const buildDefaultQuiz = (caps: QuizCaps): QuizDef<V> => ({
         {
             id: 'abilities',
             questions: [
-                ...(caps.combat !== false
-                    ? [q('combatScores', 'custom')]
-                    : []),
+                q('combatScores', 'custom'),
+                ...(caps.combat === false ? [combatFields] : []),
                 q('personalAbility', 'abilities', { extra: true }),
             ],
         },

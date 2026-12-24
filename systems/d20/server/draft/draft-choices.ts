@@ -10,13 +10,15 @@ import {
 import type { DraftData } from './draft-schema';
 
 import { errorResponse } from '@/lib/server/systems/kit';
-import { backgroundFields } from '@/lib/utils/characters/choices/read';
+import {
+    backgroundFields,
+    choicesStateOf,
+} from '@/lib/utils/characters/choices';
 import {
     classSkillChoice,
     pickedSkillIssues,
     withClassSkills,
 } from '@/systems/d20/rules/choices/class-skills';
-import { choicesStateOf } from '@/lib/utils/characters/choices/picks';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { ChoicesState } from '@/types/choices';
 import type { CharacterClassEntry } from '@/types/classes';

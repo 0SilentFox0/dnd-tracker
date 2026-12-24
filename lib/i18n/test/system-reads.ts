@@ -19,6 +19,11 @@ export const ALWAYS_CORE = new Set<string>([
 const HOST_IMPORT =
     /systemUiOf|systemUiByKey|SystemDmPage|useSystemBattleUi|useSystemFx/;
 
+/** Slots a page renders through a wrapper of `components/systems`, which the host scan skips */
+const WRAPPED_SLOTS: Record<string, RegExp> = {
+    DraftForm: /<SystemDraftForm\b/,
+};
+
 const NON_SLOTS = new Set(['uiIcons', 'hideProgression', 'resourceDefaults']);
 
 const isRegistryFile = (file: string) =>
@@ -93,9 +98,12 @@ export const renderedSlots = (
 
             const battleOnly = slot === 'battle' || slot === 'fx';
 
-            const hit = hosts.some(
-                ({ text }) =>
-                    (battleOnly
+            const wrapped = WRAPPED_SLOTS[slot];
+
+            const hit = hosts.some(({ text }) =>
+                wrapped
+                    ? wrapped.test(text)
+                    : (battleOnly
                         ? /useSystemBattleUi|useSystemFx|use-system-battle-ui/.test(text)
                         : HOST_IMPORT.test(text)) && re.test(text)
             );

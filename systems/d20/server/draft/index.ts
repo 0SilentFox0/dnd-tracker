@@ -7,5 +7,5 @@ export const D20_DRAFTS: SystemDrafts = {
         (await import('./update-draft')).updateD20Draft(...args),
     kit: async (input) => (await import('./draft-kit')).draftKit(input),
     editInitial: async (row, rules) =>
-        (await import('./draft-initial')).draftEditInitial(row, rules),
+        (await import('./draft-initial')).draftInitial(row, rules),
 };

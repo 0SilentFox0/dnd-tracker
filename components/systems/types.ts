@@ -17,6 +17,7 @@ import type { CharacterFormBindings } from '@/lib/utils/characters/form/bindings
 import type { MechanicKey } from '@/lib/utils/rules/registry';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { SystemConditionInfo } from '@/lib/utils/rules/systems';
+import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
 import type { SystemData, SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { UnitPageModel } from '@/lib/utils/units/page-model';
 import type {
@@ -91,8 +92,13 @@ export interface SystemConditionsDialogProps {
 
 export interface DraftFormProps {
     campaignId: string;
+    system: SystemSelection;
+    /** The pending draft being edited */
     characterId?: string;
+    /** Name, story and portrait of that draft: all a `creation` system edits */
     initialIdentity?: unknown;
+    /** `drafts.editInitial` of the server half, or `'generate'` when the player asked for a ready hero */
+    initial?: unknown;
     dm?: { characterType: CharacterTypeValue };
 }
 
@@ -343,6 +349,7 @@ export interface SystemUi {
     AdvancementTab?: ComponentType;
     AdvancementEditor?: ComponentType<AdvancementEditorProps>;
     dmPages?: Record<string, ComponentType<DmPageProps>>;
+    /** Creation of a hero by a player and the DM; without it the DM gets the default quiz and players cannot create */
     DraftForm?: ComponentType<DraftFormProps>;
     RaceProfileEditor?: ComponentType<RaceProfileEditorProps>;
     ArtifactStatsEditor?: ComponentType<ArtifactStatsEditorProps>;

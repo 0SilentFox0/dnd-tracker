@@ -1,5 +1,3 @@
-import type { AbilityKey } from '@/lib/constants/abilities';
-
 export type QuizMode = 'quick' | 'advanced';
 export type QuizRole = 'dm' | 'player';
 export type QuizKind =
@@ -49,10 +47,18 @@ export interface HeroFeature {
     source: 'race' | 'class' | 'background';
 }
 
-export interface HeroPreview<K extends string = AbilityKey> {
+/** A score as the system of the hero shows it; `labelKey` is a full message key */
+export interface PreviewScore {
+    key: string;
+    labelKey: string;
+    value: number;
+    mod?: number;
+}
+
+export interface HeroPreview {
     name: string;
     race: string;
     className: string;
     background: string;
-    scores: { key: K; value: number; mod?: number }[];
+    scores: PreviewScore[];
 }

@@ -16,7 +16,7 @@ beforeAll(async () => {
 
 describe('SystemServer.drafts', () => {
     it.each([...RULE_SYSTEM_KEYS])(
-        '%s: players can draft a hero; the core form is prefilled exactly when there is no creation flow',
+        '%s: players can draft a hero; the whole form is prefilled exactly when there is no creation flow',
         (key) => {
             const rules = parseRules({ system: { key } });
 

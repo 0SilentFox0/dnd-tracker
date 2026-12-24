@@ -5,7 +5,7 @@ interface Named {
     description?: string | null;
 }
 
-interface FeatureSources {
+export interface FeatureSources {
     /** the races list carries no abilities (egress), only the passive one */
     race?: { passiveAbility?: Named | null; abilities?: Named[] | null };
     cls?: { features: { level: number; abilities?: Named[] | null }[] };

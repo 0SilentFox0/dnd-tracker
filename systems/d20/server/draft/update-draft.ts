@@ -14,7 +14,7 @@ import {
 } from '@/lib/server/characters/draft-store';
 import { errorResponse } from '@/lib/server/systems/kit';
 import type { SystemDrafts } from '@/lib/server/systems/types';
-import { storedDraftChoices } from '@/lib/utils/characters/choices/picks';
+import { storedDraftChoices } from '@/lib/utils/characters/choices';
 import { validateAbilityScores } from '@/lib/utils/characters/generate';
 import { columnViewDto } from '@/lib/utils/rules/systems/column-view';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';

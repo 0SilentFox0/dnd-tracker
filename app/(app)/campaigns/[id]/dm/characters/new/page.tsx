@@ -7,7 +7,6 @@ import {
 } from '@/lib/constants/characters';
 import { requireCampaignDM } from '@/lib/server/campaigns/access';
 import { parseRules } from '@/lib/utils/rules/schema';
-import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 
 export default async function NewCharacterPage({
     params,
@@ -29,21 +28,18 @@ export default async function NewCharacterPage({
 
     const { system } = parseRules(campaign.rules);
 
-    if (ruleSystemOf({ system }).creation) {
-        return (
-            <SystemDraftForm
-                system={system}
-                campaignId={id}
-                dm={{ characterType }}
-            />
-        );
-    }
-
     return (
-        <CharacterQuizForm
+        <SystemDraftForm
+            system={system}
             campaignId={id}
-            characterType={characterType}
-            systemKey={system.key}
+            dm={{ characterType }}
+            fallback={
+                <CharacterQuizForm
+                    campaignId={id}
+                    characterType={characterType}
+                    system={system}
+                />
+            }
         />
     );
 }

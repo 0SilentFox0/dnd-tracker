@@ -30,8 +30,6 @@ interface QuizHeroPreviewProps {
 export function QuizHeroPreview({ hero, portrait }: QuizHeroPreviewProps) {
     const t = useTranslations('characterQuiz.preview');
 
-    const tAbility = useTranslations('gameTerms.abilities');
-
     const [open, setOpen] = useState(false);
 
     const { src, rolling, own, onChange, actions } = portrait;
@@ -53,7 +51,6 @@ export function QuizHeroPreview({ hero, portrait }: QuizHeroPreviewProps) {
                     items: hero.features,
                 }}
                 placeholders={{ name: t('unnamed'), empty: '—' }}
-                abilityLabel={(key) => tAbility(`${key}.short`)}
             />
             <QuizPortraitDialog
                 open={open}
