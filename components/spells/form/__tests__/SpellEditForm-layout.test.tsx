@@ -8,6 +8,17 @@ import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm
 
 const mutate = vi.fn();
 
+const spellQuery = vi.hoisted(() => ({
+    ok: {
+        data: { name: 'Fireball' } as object | undefined,
+        isPending: false,
+        isError: false,
+        error: null as Error | null,
+        refetch: vi.fn(),
+    },
+    current: null as unknown,
+}));
+
 vi.mock('next/navigation', () => ({
     useRouter: () => ({ push: vi.fn() }),
 }));
@@ -28,19 +39,57 @@ vi.mock('@/components/content-import/shared/SourceNotes', () => ({
     SourceNotes: () => <p>source-notes</p>,
 }));
 
-vi.mock('@/lib/hooks/spells', () => ({
-    useSpell: () => ({ data: { name: 'Fireball' }, isLoading: false }),
+vi.mock('@/lib/hooks/spells', async (orig) => ({
+    ...(await orig<object>()),
+    useSpell: () => spellQuery.current ?? spellQuery.ok,
     useSpellGroups: () => ({ data: [] }),
     useUpdateSpell: () => ({ mutate: vi.fn(), isPending: false, error: null }),
     useDeleteSpell: () => ({ mutate, isPending: false, error: null }),
-    useSpellFormSync: vi.fn(),
+    useSpellFormState: () => ({
+        data: { name: 'Fireball' },
+        set: vi.fn(),
+        dirty: true,
+    }),
     useSpellIssueText: () => () => '',
 }));
 
 beforeEach(() => mockMatchMedia(false));
-afterEach(cleanup);
+afterEach(() => {
+    cleanup();
+    spellQuery.current = null;
+});
 
 describe('SpellEditForm layout', () => {
+    it('a spell that failed to load offers a retry, not an empty form', () => {
+        const refetch = vi.fn();
+
+        spellQuery.current = {
+            data: undefined,
+            isPending: false,
+            isError: true,
+            error: new Error('offline'),
+            refetch,
+        };
+        renderWithConfirm(<SpellEditForm campaignId="c1" spellId="s1" />);
+
+        expect(document.querySelector('form')).toBeNull();
+        expect(document.querySelector('button[type=submit]')).toBeNull();
+
+        fireEvent.click(screen.getByRole('button', { name: /retry/i }));
+        expect(refetch).toHaveBeenCalledOnce();
+    });
+
+    it('asks before leaving with unsaved edits', async () => {
+        renderWithConfirm(<SpellEditForm campaignId="c1" spellId="s1" />);
+        fireEvent.click(
+            screen.getByRole('link', { name: 'spellEditor.page.backToView' })
+        );
+
+        expect(await screen.findByRole('alertdialog')).toHaveTextContent(
+            'common.confirm.unsavedTitle'
+        );
+    });
+
     it('renders notes in the aside, submit and delete in the actions bar', async () => {
         renderWithConfirm(<SpellEditForm campaignId="c1" spellId="s1" />);
 

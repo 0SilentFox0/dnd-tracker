@@ -1,18 +1,16 @@
 'use client';
 
-import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import { HudFormPage } from '@/components/hud/form';
 import { SpellFormBody } from '@/components/spells/form/forms/SpellFormBody';
 import { SpellFormPreview } from '@/components/spells/form/preview/SpellFormPreview';
-import type { SpellFormData } from '@/components/spells/form/spell-form-defaults';
-import { getDefaultSpellFormData } from '@/components/spells/form/spell-form-defaults';
 import { Button } from '@/components/ui/button';
-import { useNotify } from '@/lib/hooks/common';
+import { useNotify, useUnsavedChangesGuard } from '@/lib/hooks/common';
 import {
     useCreateSpell,
+    useSpellFormState,
     useSpellGroups,
     useSpellIssueText,
 } from '@/lib/hooks/spells';
@@ -33,20 +31,24 @@ export function SpellCreateForm({ campaignId: id }: { campaignId: string }) {
 
     const listHref = `/campaigns/${id}/dm/spells`;
 
-    const [formData, setFormData] = useState<SpellFormData>(
-        getDefaultSpellFormData
-    );
+    const form = useSpellFormState();
 
     const { data: spellGroups = [] } = useSpellGroups(id);
 
     const createSpellMutation = useCreateSpell(id);
 
+    // stays busy after the answer until the list opens: a second click would create a copy
+    const saving =
+        createSpellMutation.isPending || createSpellMutation.isSuccess;
+
+    useUnsavedChangesGuard(form.dirty && !createSpellMutation.isSuccess);
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
-        if (createSpellMutation.isPending) return;
+        if (saving) return;
 
-        const problem = spellFormIssue(formData);
+        const problem = spellFormIssue(form.data);
 
         if (problem) {
             void notify(issueText(problem));
@@ -54,7 +56,7 @@ export function SpellCreateForm({ campaignId: id }: { campaignId: string }) {
             return;
         }
 
-        createSpellMutation.mutate(formToPayload(formData), {
+        createSpellMutation.mutate(formToPayload(form.data), {
             onSuccess: () => router.push(listHref),
             onError: (error) => console.error('Error creating spell:', error),
         });
@@ -73,9 +75,9 @@ export function SpellCreateForm({ campaignId: id }: { campaignId: string }) {
                     <Button
                         type="submit"
                         form={FORM_ID}
-                        disabled={createSpellMutation.isPending}
+                        disabled={saving}
                     >
-                        {createSpellMutation.isPending
+                        {saving
                             ? tc('actions.saving')
                             : t('createSubmit')}
                     </Button>
@@ -83,14 +85,14 @@ export function SpellCreateForm({ campaignId: id }: { campaignId: string }) {
             }
             side={
                 <SpellFormPreview
-                        data={formData}
+                        data={form.data}
                         groups={spellGroups}
                     />
             }
         >
             <SpellFormBody
                 campaignId={id}
-                form={{ data: formData, set: setFormData }}
+                form={form}
                 spellGroups={spellGroups}
                 submit={{
                     id: FORM_ID,
