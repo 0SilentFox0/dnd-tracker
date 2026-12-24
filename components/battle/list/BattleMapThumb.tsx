@@ -5,7 +5,7 @@ import { Grid3x3, Swords } from 'lucide-react';
 
 import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
 import { cn } from '@/lib/utils';
-import type { BattleListMap } from '@/types/battle';
+import type { BattleListMap } from '@/types/battle-list';
 
 const SIZE = {
     card: 'aspect-[16/9] w-full',

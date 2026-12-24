@@ -10,7 +10,7 @@ import { LayerRow } from './LayerRow';
 import { HudButton } from '@/components/hud';
 import { Button } from '@/components/ui/button';
 import { MAX_WORLD_LAYERS } from '@/lib/constants/world';
-import type { RosterHero } from '@/types/characters';
+import type { RosterHero } from '@/types/character-roster';
 import type { WorldLayer } from '@/types/world';
 
 interface LayersPanelProps {

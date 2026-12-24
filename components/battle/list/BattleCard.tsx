@@ -10,7 +10,7 @@ import { SidesStrip } from './SidesStrip';
 import { ActionsMenu } from '@/components/common/entity/ActionsMenu';
 import { Button } from '@/components/ui/button';
 import { useDeleteBattleCard } from '@/lib/hooks/battles';
-import type { BattleListCardData } from '@/types/battle';
+import type { BattleListCardData } from '@/types/battle-list';
 
 export function BattleCard({
     battle,

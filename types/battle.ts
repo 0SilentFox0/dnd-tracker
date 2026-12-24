@@ -3,10 +3,18 @@ import type {
     ResolvedAbility,
     StaticEffect,
 } from './abilities';
+import type {
+    AirborneState,
+    ForcedActionState,
+    IngredientStock,
+    LegendaryState,
+    RestrictedActionsState,
+    SummonLife,
+    TransformState,
+} from './battle-participant-state';
 
 import {
     AttackType,
-    type BattleStatus,
     type CombatStatusType,
     ParticipantSide,
     type ParticipantSourceTypeValue,
@@ -14,12 +22,7 @@ import {
 import type { CreatureSize } from '@/lib/constants/monster';
 import type { RulesEdition } from '@/lib/constants/rules';
 import type { WeaponTrait } from '@/lib/constants/weapon-traits';
-import type {
-    ForcedActionKind,
-    NonRandomEffect,
-    RestrictedActionKind,
-    SaveTally,
-} from '@/lib/utils/abilities/schema';
+import type { NonRandomEffect, SaveTally } from '@/lib/utils/abilities/schema';
 import type { SystemEffect } from '@/lib/utils/abilities/schema/system-effects';
 import type { FxAuraKind } from '@/lib/utils/battle/fx';
 import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
@@ -46,17 +49,6 @@ export { AttackType, ParticipantSide };
 
 /** How far a caster has mastered a school of magic */
 export type MasteryTier = 'basic' | 'advanced' | 'expert';
-
-export interface ForcedActionState {
-    action: ForcedActionKind;
-    sourceId?: string;
-    direction?: Direction8;
-}
-
-export interface RestrictedActionsState {
-    only: RestrictedActionKind[];
-    left: number;
-}
 
 type SaveModeIf = Extract<SpellResolution, { kind: 'save' }>['saveModeIf'];
 
@@ -248,13 +240,6 @@ export interface BattleAttack {
     overridden?: true;
 }
 
-export interface SummonLife {
-    spellId: string;
-    expiresRound?: number;
-    concentrationOf?: { casterId: string; castId: string };
-    casterId?: string;
-}
-
 export interface BattleParticipantBasicInfo {
     id: string;
     battleId: string;
@@ -366,22 +351,6 @@ export interface BattleParticipantSpellcasting {
     abilityBySpell?: Record<string, AbilityKey>;
 }
 
-export interface AirborneState {
-    landAt?: GridPoint;
-    targetId?: string;
-    since: number;
-    percent: number;
-    name: string;
-}
-
-export interface LegendaryState {
-    actions: number;
-    actionsLeft: number;
-    resistLeft: number;
-    /** Legendary resistances used so far; the lair module restores the pool from it */
-    resistSpent?: number;
-}
-
 export type LegendaryOption =
     | { kind: 'attack'; attackIndex: number; targetId: string }
     | {
@@ -396,50 +365,6 @@ export interface AbilityPool {
     rest: 'short' | 'long' | null;
     regain?: number;
     recharge?: 4 | 5 | 6;
-}
-
-export interface TransformState {
-    unitId: string;
-    hpMode?: 'pool' | 'tempHp';
-    castId: string;
-    expiresRound?: number;
-    concentrationOf?: { casterId: string; castId: string };
-    saved: {
-        maxHp: number;
-        currentHp: number;
-        tempHp: number;
-        armorClass: number;
-        speed: number;
-        gridSize?: number;
-        status: CombatStatusType;
-        strength: number;
-        dexterity: number;
-        constitution: number;
-        modifiers: {
-            strength: number;
-            dexterity: number;
-            constitution: number;
-        };
-        attacks: BattleAttack[];
-        movement?: BattleParticipantBattleData['movement'];
-        creatureType?: string;
-        size?: CreatureSize;
-    };
-}
-
-export interface IngredientStockItem {
-    id: string;
-    key: string;
-    name: string;
-    worthGp: number;
-    qty: number;
-    used: number;
-}
-
-export interface IngredientStock {
-    items: IngredientStockItem[];
-    purseCp: number;
-    usedCp: number;
 }
 
 export interface BattleParticipantBattleData {
@@ -541,39 +466,6 @@ export interface BattleParticipant {
     spellcasting: BattleParticipantSpellcasting;
     battleData: BattleParticipantBattleData;
     actionFlags: BattleParticipantActionFlags;
-}
-
-export interface BattleFace {
-    id: string;
-    name: string;
-    avatar: string | null;
-}
-
-export interface BattleSideSummary {
-    count: number;
-    faces: BattleFace[];
-}
-
-export interface BattleListMap {
-    background: string | null;
-    cols: number;
-    rows: number;
-    gridType: 'square' | 'hex';
-    maze?: boolean;
-}
-
-export interface BattleListCardData {
-    id: string;
-    name: string;
-    description: string | null;
-    status: BattleStatus;
-    currentRound: number;
-    createdAt: string;
-    startedAt: string | null;
-    completedAt: string | null;
-    map: BattleListMap | null;
-    sides: { ally: BattleSideSummary; enemy: BattleSideSummary };
-    result: 'victory' | 'defeat' | null;
 }
 
 export interface BattlePreparationParticipant {

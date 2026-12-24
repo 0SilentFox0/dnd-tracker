@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { useIngredientPlan } from '@/lib/hooks/battle/spells/useIngredientPlan';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import type { IngredientStock } from '@/types/battle';
+import type { IngredientStock } from '@/types/battle-participant-state';
 
 const spell = {
     ingredients: [

@@ -5,7 +5,7 @@ import {
     planIngredients,
 } from '@/lib/utils/spells/ingredients/plan';
 import type { SpellIngredient } from '@/lib/utils/spells/ingredients/types';
-import type { IngredientStock } from '@/types/battle';
+import type { IngredientStock } from '@/types/battle-participant-state';
 
 const diamond = (over: Partial<SpellIngredient> = {}): SpellIngredient => ({
     name: 'Diamond',

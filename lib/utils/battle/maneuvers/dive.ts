@@ -21,8 +21,9 @@ import {
     participantsInCells,
 } from '@/lib/utils/battle/grid';
 import type { Ruleset } from '@/lib/utils/rules';
-import type { AirborneState, BattleParticipant } from '@/types/battle';
+import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
+import type { AirborneState } from '@/types/battle-participant-state';
 
 export function startDive(
     ps: BattleParticipant[],

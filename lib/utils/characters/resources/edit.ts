@@ -5,7 +5,10 @@ import { clamp } from '@/lib/utils/common/clamp';
 import { isConsumablePool } from '@/lib/utils/items/pools';
 import type { ResourcePoolSpec } from '@/lib/utils/rules/systems/types';
 import type { AbilityPool } from '@/types/battle';
-import type { ResourcesEditBody, ResourcesStored } from '@/types/characters';
+import type {
+    ResourcesEditBody,
+    ResourcesStored,
+} from '@/types/character-operations';
 
 export function editResources(
     r: ResourcesStored,

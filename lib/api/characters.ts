@@ -16,20 +16,22 @@ import type { UtilityCastInput } from '@/lib/schemas/out-of-combat';
 import { formDataToCharacter } from '@/lib/utils/characters/character-form';
 import type {
     AwardXpBody,
-    Character,
     CharacterFlatPatch,
+    CharacterLogEntry,
+    ResourcesEditBody,
+    RestBody,
+} from '@/types/character-operations';
+import type { RosterHero } from '@/types/character-roster';
+import type { CharacterToken } from '@/types/character-tokens';
+import type {
+    Character,
     CharacterFormData,
     CharacterGoal,
     CharacterListItem,
-    CharacterLogEntry,
     CharacterResources,
     CharacterSheet,
-    CharacterToken,
     DraftInput,
     HitDieResult,
-    ResourcesEditBody,
-    RestBody,
-    RosterHero,
     SheetRollBody,
     SheetRollResult,
 } from '@/types/characters';

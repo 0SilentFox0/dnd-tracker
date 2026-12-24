@@ -4,8 +4,8 @@ import { spellPoolKey } from '@/lib/utils/items/pools';
 import type {
     BattleParticipant,
     BattleParticipantSpellcasting,
-    IngredientStock,
 } from '@/types/battle';
+import type { IngredientStock } from '@/types/battle-participant-state';
 
 function mergeSlots(
     live: BattleParticipantSpellcasting['spellSlots'],

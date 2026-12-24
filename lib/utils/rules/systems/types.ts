@@ -26,10 +26,9 @@ import type { Rng } from '@/lib/utils/common/rng';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
+import type { PoolValues, ResourcesStored } from '@/types/character-operations';
 import type {
     CharacterResources,
-    PoolValues,
-    ResourcesStored,
     SheetRollBody,
     SheetRollResult,
 } from '@/types/characters';

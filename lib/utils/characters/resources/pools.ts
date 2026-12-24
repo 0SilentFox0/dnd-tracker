@@ -7,7 +7,7 @@ import type {
     ResourcePoolRow,
     ResourcePoolSpec,
 } from '@/lib/utils/rules/systems/types';
-import type { PoolValues, ResourcesStored } from '@/types/characters';
+import type { PoolValues, ResourcesStored } from '@/types/character-operations';
 
 export type { PoolValues };
 

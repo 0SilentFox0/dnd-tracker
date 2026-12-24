@@ -5,7 +5,7 @@ import { prisma } from '@/lib/db';
 import { requireCharacterRow } from '@/lib/server/characters/access';
 import { PUBLIC_USER_SELECT } from '@/lib/server/users/db-user';
 import type { Actor } from '@/lib/utils/api/actor';
-import type { CharacterLogEntry } from '@/types/characters';
+import type { CharacterLogEntry } from '@/types/character-operations';
 
 export async function readCharacterLog(
     campaignId: string,

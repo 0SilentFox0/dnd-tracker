@@ -24,11 +24,10 @@ import type { UtilityCastInput } from '@/lib/schemas/out-of-combat';
 import { errorMessage } from '@/lib/utils/common/error-message';
 import type {
     AwardXpBody,
-    CharacterSheet,
     ResourcesEditBody,
     RestBody,
-    SheetRollBody,
-} from '@/types/characters';
+} from '@/types/character-operations';
+import type { CharacterSheet, SheetRollBody } from '@/types/characters';
 
 const partyKeys = (c: string) => [
     characterKeys.sheet(c),

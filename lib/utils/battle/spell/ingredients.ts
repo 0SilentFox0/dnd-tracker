@@ -11,7 +11,8 @@ import {
 } from '@/lib/utils/spells/ingredients/plan';
 import { formatMissing } from '@/lib/utils/spells/ingredients/summary';
 import type { SpellIngredient } from '@/lib/utils/spells/ingredients/types';
-import type { BattleParticipant, IngredientStock } from '@/types/battle';
+import type { BattleParticipant } from '@/types/battle';
+import type { IngredientStock } from '@/types/battle-participant-state';
 
 interface GateSource {
     free: boolean;

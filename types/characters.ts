@@ -1,19 +1,20 @@
 import type { PublicUser } from './campaigns';
+import type { CharacterToken } from './character-tokens';
 import type { CharacterClassEntry, ClassProgression } from './classes';
 import type { EquippedItems, InventoryItem } from './inventory';
 import type { StoryChapter } from './scenario';
 import type { BookSpell } from './spells';
 
-import type { AbilityKey } from '@/lib/constants/abilities';
-import { type SpellcastingAbility } from '@/lib/constants/abilities';
+import type {
+    AbilityKey,
+    SpellcastingAbility,
+} from '@/lib/constants/abilities';
 import { AttackType } from '@/lib/constants/battle';
-import type { CharacterLogKindValue } from '@/lib/constants/character-log';
-import {
-    type CharacterTypeValue,
-    type GoalAuthorValue,
-    type GoalKind,
-    type GoalStatus,
-    type TOKEN_COLORS,
+import type {
+    CharacterTypeValue,
+    GoalAuthorValue,
+    GoalKind,
+    GoalStatus,
 } from '@/lib/constants/characters';
 import type { HeroKind } from '@/lib/constants/hero-kinds';
 import type { AbilityFlowSummary } from '@/lib/utils/abilities/segments';
@@ -32,15 +33,6 @@ import type {
 
 export type { AbilityKey };
 
-export type TokenColor = (typeof TOKEN_COLORS)[number];
-
-export interface CharacterToken {
-    id: string;
-    color: TokenColor;
-    label: string;
-    createdAt: string;
-}
-
 export interface CharacterGoal {
     id: string;
     text: string;
@@ -48,11 +40,6 @@ export interface CharacterGoal {
     kind?: GoalKind;
     status: GoalStatus;
     author: GoalAuthorValue;
-}
-
-/** Flat partial PATCH body (fields outside the nested form shape). */
-export interface CharacterFlatPatch {
-    knownSpells?: string[];
 }
 
 export interface CharacterFormData {
@@ -369,14 +356,6 @@ export interface CharacterSheet {
     sheetEffects?: SheetEffectEntry[];
 }
 
-export interface RosterHero {
-    id: string;
-    name: string;
-    avatar: string | null;
-    type: CharacterTypeValue;
-    equipped: Record<string, { id: string; name: string; gear?: true }>;
-}
-
 export interface DraftInput {
     name: string;
     race: string;
@@ -432,16 +411,6 @@ export interface CharacterResources {
     exhaustion?: number;
     shortRestOpen?: boolean;
 }
-
-/** Values of the system's resource pools, kept under their own keys at the top level of `characters.resources` */
-export type PoolValues = Record<string, number>;
-
-export type ResourcesStored = CharacterResources;
-
-export type RestBody = {
-    kind: 'short' | 'long' | 'close' | 'session';
-    characterIds: string[];
-};
 
 export type SheetRollSubject =
     | { kind: 'check'; skill: SkillKey }
@@ -500,24 +469,6 @@ export interface HitDieResult {
     resources: CharacterResources;
 }
 
-export type AwardXpBody = {
-    characterIds: string[];
-    amount: number;
-    split: boolean;
-    note?: string;
-};
-
-export type ResourcesEditBody = {
-    pools?: PoolValues;
-    hp?: number;
-    tempHp?: number;
-    exhaustion?: number;
-    dead?: boolean;
-    reset?: true;
-    charges?: Record<string, number>;
-    slotsSpent?: Record<string, number>;
-};
-
 export interface SheetRest {
     persist: boolean;
     hp: { current: number; max: number; temp: number } | null;
@@ -546,14 +497,6 @@ export interface SheetRest {
     } | null;
     inspiration?: boolean | null;
     xp: { value: number; next: number | null; levelUp: boolean } | null;
-}
-
-export interface CharacterLogEntry {
-    id: string;
-    kind: CharacterLogKindValue;
-    data: Record<string, unknown>;
-    createdAt: string;
-    actor: { id: string; displayName: string | null } | null;
 }
 
 export type { SheetEffectEntry } from '@/lib/utils/characters/sheet-effects/schema';

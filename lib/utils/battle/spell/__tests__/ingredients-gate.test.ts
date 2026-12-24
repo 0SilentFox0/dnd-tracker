@@ -5,7 +5,8 @@ import { parseRules } from '@/lib/utils/rules/schema';
 import { currencyValueOf } from '@/lib/utils/rules/systems';
 import { buildIngredientStock } from '@/lib/utils/spells/ingredients/stock';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
-import type { BattleParticipant, IngredientStock } from '@/types/battle';
+import type { BattleParticipant } from '@/types/battle';
+import type { IngredientStock } from '@/types/battle-participant-state';
 
 const rules = parseRules({
     system: { key: 'homm' },

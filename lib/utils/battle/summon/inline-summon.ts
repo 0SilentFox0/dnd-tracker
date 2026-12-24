@@ -12,8 +12,9 @@ import {
 import type { UnitFromPrisma } from '@/lib/utils/battle/types/participant';
 import { fromJson } from '@/lib/utils/common/json';
 import type { Ruleset } from '@/lib/utils/rules';
-import type { BattleParticipant, SummonLife } from '@/types/battle';
+import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
+import type { SummonLife } from '@/types/battle-participant-state';
 
 const GRID_SIZE: Record<InlineSummon['size'], number> = {
     tiny: 1,

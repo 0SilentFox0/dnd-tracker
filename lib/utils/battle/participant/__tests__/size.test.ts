@@ -17,7 +17,8 @@ import { revertOnZero } from '@/lib/utils/battle/transform/revert';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
-import type { BattleParticipant, TransformState } from '@/types/battle';
+import type { BattleParticipant } from '@/types/battle';
+import type { TransformState } from '@/types/battle-participant-state';
 
 const withGrid = (
     gridSize?: number,
