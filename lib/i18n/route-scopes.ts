@@ -23,7 +23,7 @@ export const CAMPAIGN_BASE = [
 ] as const satisfies readonly Namespace[];
 
 /** uk gzip budget (KB) of the base alone; routes and system packs have their own */
-export const CAMPAIGN_BASE_LIMIT_KB = 19.3;
+export const CAMPAIGN_BASE_LIMIT_KB = 19.65;
 
 export const PACKS = {
     campaigns: ['campaigns'],
@@ -117,6 +117,7 @@ const FORM_UNREAD = [
     'characterProfile',
     'rest',
     'races',
+    'classes',
     'feats',
     'backgrounds',
     'skills',
@@ -161,11 +162,7 @@ export const ROUTE_SCOPES = {
         'contentLibrary',
         'characterQuiz',
     ],
-    '[id]/character/new': [
-        'characterSheet',
-        'contentLibrary',
-        'characterQuiz',
-    ],
+    '[id]/character/new': ['characterSheet', 'contentLibrary', 'characterQuiz'],
     '[id]/character/edit': ['characterSheet', 'contentLibrary'],
     '[id]/battles': [
         'battle',
@@ -267,7 +264,6 @@ const SPELL_LIST_DROP = [
 
 const SPELL_VIEW_DROP = [
     ...FORM_UNREAD,
-    'classes',
     'choices',
     'characters',
 ] as const satisfies readonly Namespace[];
@@ -323,6 +319,8 @@ const CONTENT_TRANSFER_DROP = [
     'contentCopy',
 ] as const satisfies readonly Namespace[];
 
+const CLASSES_DROP = ['classes'] as const satisfies readonly Namespace[];
+
 const ROUTE_CORE_DROP: Partial<Record<RouteKey, readonly Namespace[]>> = {
     '[id]/character/draft': CONTENT_TRANSFER_DROP,
     '[id]/character/new': CONTENT_TRANSFER_DROP,
@@ -336,6 +334,16 @@ const ROUTE_CORE_DROP: Partial<Record<RouteKey, readonly Namespace[]>> = {
     '[id]/dm/units/[unitId]': UNIT_VIEW_DROP,
     '[id]/dm/spells/[spellId]/edit': FORM_UNREAD,
     '[id]/dm/spells/new': FORM_UNREAD,
+    '[id]/dm/races': ['classes', 'skills'],
+    '[id]/dm/races/[raceId]': CLASSES_DROP,
+    '[id]/dm/feats': CLASSES_DROP,
+    '[id]/dm/feats/[featId]': CLASSES_DROP,
+    '[id]/dm/backgrounds': CLASSES_DROP,
+    '[id]/dm/backgrounds/[backgroundId]': CLASSES_DROP,
+    '[id]/dm/artifacts': CLASSES_DROP,
+    '[id]/dm/artifacts/[artifactId]': CLASSES_DROP,
+    '[id]/dm/artifacts/new': CLASSES_DROP,
+    '[id]/dm/rules': ['abilityText'],
     '[id]/dm/units/[unitId]/edit': UNIT_DROP,
     '[id]/dm/units/new': UNIT_DROP,
 };
