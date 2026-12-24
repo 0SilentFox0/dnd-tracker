@@ -163,7 +163,7 @@ describe('turnExhausted · бонусна дія', () => {
         };
 
         expect(
-            turnExhausted(spent, [{ level: 1, cost: 'bonusAction' }], DEFAULT_RULES)
+            turnExhausted(spent, [{ id: 'word', level: 1, cost: 'bonusAction' }], DEFAULT_RULES)
         ).toBe(true);
     });
 });

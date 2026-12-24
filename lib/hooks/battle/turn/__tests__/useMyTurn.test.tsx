@@ -8,6 +8,7 @@ import {
     type FakeSceneOptions,
 } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { useMyTurn } from '@/lib/hooks/battle/turn/useMyTurn';
+import type { SpellGrant } from '@/types/battle';
 
 vi.mock('@/lib/hooks/spells', async (importOriginal) => ({
     ...(await importOriginal<object>()),
@@ -16,10 +17,15 @@ vi.mock('@/lib/hooks/spells', async (importOriginal) => ({
     }),
 }));
 
-const hasMagic = (over: FakeSceneOptions) => {
+const hasMagic = (over: FakeSceneOptions, grants?: SpellGrant[]) => {
     const { me, wrapper } = fakeScene({ knownSpells: ['bolt'], ...over });
 
-    return renderHook(() => useMyTurn(me, false), { wrapper }).result.current
+    const hero = {
+        ...me,
+        spellcasting: { ...me.spellcasting, ...(grants && { grants }) },
+    };
+
+    return renderHook(() => useMyTurn(hero, false), { wrapper }).result.current
         .hasMagic;
 };
 
@@ -36,6 +42,15 @@ describe('useMyTurn: magic of a hero with a level 1 spell', () => {
         expect(hasMagic({ system: 'dnd5e', slots: slots(1) })).toBe(true);
         expect(hasMagic({ system: 'dnd5e', slots: slots(0) })).toBe(false);
         expect(hasMagic({ system: 'dnd5e', slots: {} })).toBe(false);
+    });
+
+    it('a creature without slots casts what its abilities give', () => {
+        const bare = { system: 'dnd5e', slots: {} };
+
+        expect(hasMagic(bare, [{ spellId: 'bolt' }])).toBe(true);
+        expect(
+            hasMagic(bare, [{ spellId: 'bolt', legendaryOnly: true }])
+        ).toBe(false);
     });
 
     it('no known spell, no magic', () => {

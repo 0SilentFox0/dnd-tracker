@@ -26,6 +26,18 @@ export const grantsFor = (
         (g) => g.spellId === spellId && !g.inline
     );
 
+const grantSpent = (caster: BattleParticipant, grant: SpellGrant): boolean =>
+    !!grant.pool && (poolLeft(caster, grant.pool) ?? 0) < (grant.cost ?? 1);
+
+/** Some grant of the spell can pay for a cast on the caster's own turn */
+export const castableByGrant = (
+    caster: BattleParticipant,
+    spellId: string
+): boolean =>
+    grantsFor(caster, spellId).some(
+        (g) => !g.legendaryOnly && !grantSpent(caster, g)
+    );
+
 export const canCastFromSlot = (
     caster: BattleParticipant | null,
     spellId: string
@@ -221,8 +233,7 @@ export function costBlocked(i: CostBlockInput): boolean {
 
     if (grant?.legendaryOnly && !i.special) return true;
 
-    if (grant?.pool && (poolLeft(caster, grant.pool) ?? 0) < (grant.cost ?? 1))
-        return true;
+    if (grant && grantSpent(caster, grant)) return true;
 
     if (i.bypassCost) return false;
 
