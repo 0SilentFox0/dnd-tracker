@@ -6,6 +6,8 @@ import {
     makeParticipant,
     resolved,
 } from '@/lib/utils/abilities/__tests__/fixtures';
+import { resetTurnState } from '@/lib/utils/battle/turn/turn-state';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import {
     hasLegendaryActions,
     legendaryAbilities,
@@ -14,8 +16,6 @@ import {
     legendaryCostOf,
     spendLegendary,
 } from '@/systems/d20/rules/legendary/options';
-import { resetTurnState } from '@/lib/utils/battle/turn/turn-state';
-import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
 
 const wing = resolved({

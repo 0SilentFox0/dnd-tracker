@@ -1,3 +1,4 @@
+import type { OffTurnActionRules } from '@/lib/utils/rules/systems/types';
 import {
     legendaryAbilities,
     legendaryBadge,
@@ -5,7 +6,6 @@ import {
     legendaryCostOf,
     spendLegendary,
 } from '@/systems/d20/rules/legendary/options';
-import type { OffTurnActionRules } from '@/lib/utils/rules/systems/types';
 import type { ResolvedAbility } from '@/types/abilities';
 
 const costOf = (ability?: ResolvedAbility) =>
