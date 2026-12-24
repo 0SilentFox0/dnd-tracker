@@ -149,7 +149,7 @@
     "components/spells/form/effects/editors/SheetEffectEditor.tsx#SheetEffectEditor": 150,
     "components/spells/form/effects/editors/TransformEditor.tsx#TransformEditor": 140,
     "components/spells/form/effects/editors/WeaponOverrideEditor.tsx#WeaponOverrideEditor": 121,
-    "components/spells/form/effects/ZoneTriggerEditor.tsx#ZoneTriggerEditor": 185,
+    "components/spells/form/effects/ZoneTriggerEditor.tsx#ZoneTriggerEditor": 183,
     "components/spells/form/fields/SpellFormBasicFields.tsx#SpellFormBasicFields": 143,
     "components/spells/form/fields/SpellTargetFilterFields.tsx#SpellTargetFilterFields": 169,
     "components/spells/form/forms/SpellEditForm.tsx#SpellEditForm": 130,
