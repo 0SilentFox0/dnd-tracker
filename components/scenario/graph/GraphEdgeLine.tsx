@@ -6,6 +6,8 @@ import type { GraphEdge } from '@/lib/utils/scenario/graph/types';
 
 export const SEQUENCE_MARKER_ID = 'graph-seq-arrow';
 
+export const GRAPH_GOLD = 'var(--color-hud-accent-fg)';
+
 interface Point {
     x: number;
     y: number;

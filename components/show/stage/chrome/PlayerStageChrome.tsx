@@ -1,25 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
-import { useTranslations } from 'next-intl';
-import { LogOut, PanelRight, PanelRightClose } from 'lucide-react';
+
+import { SoundStrip } from './SoundStrip';
+import { ToolStrip } from './ToolStrip';
 
 import './stage-chrome.css';
 import { AudioDock } from '@/components/audio/AudioDock';
 import { UnlockSoundButton } from '@/components/audio/UnlockSoundButton';
-import { CallToolTile } from '@/components/call/CallToolTile';
-import { PlayerViewToggle } from '@/components/common/shell/PlayerViewToggle';
-import { DiceRoller } from '@/components/dice/DiceRoller';
-import { HUD_FRAME_LIT, HUD_FRAME_PANEL } from '@/components/hud';
-import { HudToolTile } from '@/components/hud/tool/HudToolTile';
-import { FullscreenButton } from '@/components/show/stage/FullscreenButton';
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger,
-} from '@/components/ui/tooltip';
 import { usePlayerAudio } from '@/lib/hooks/audio';
 import { useCallDockSlot } from '@/lib/hooks/call';
 import { useIdle } from '@/lib/hooks/common';
@@ -27,13 +15,6 @@ import type { ShowHostMode } from '@/lib/hooks/show';
 import { cn } from '@/lib/utils';
 
 const IDLE_MS = 3000;
-
-const STRIP = cn(
-    HUD_FRAME_PANEL,
-    'flex h-11 min-w-0 items-center gap-0.5 px-1 [--hud-cell:36px] max-sm:[--hud-cell:40px]'
-);
-
-const TILE = 'hud-tool-cell text-hud-ink';
 
 const isKeyboardFocus = (el: EventTarget) => {
     try {
@@ -57,8 +38,6 @@ export function PlayerStageChrome({
     hostMode?: { mode: ShowHostMode; toggle: () => void };
     onIdleChange?: (idle: boolean) => void;
 }) {
-    const t = useTranslations('show');
-
     const { state, sound } = usePlayerAudio();
 
     const [focused, setFocused] = useState(false);
@@ -111,32 +90,11 @@ export function PlayerStageChrome({
                 <AudioDock placement="hidden" />
             ) : (
                 (!isDM || !!state?.track) && (
-                <div className={cn(group, STRIP)}>
-                    {!isDM && (
-                        <>
-                            <TooltipProvider delayDuration={280}>
-                                <Tooltip>
-                                    <TooltipTrigger asChild>
-                                        <Link
-                                            href={`/campaigns/${campaignId}`}
-                                            aria-label={t('exit')}
-                                            className={TILE}
-                                        >
-                                            <LogOut aria-hidden />
-                                        </Link>
-                                    </TooltipTrigger>
-                                    <TooltipContent>{t('exit')}</TooltipContent>
-                                </Tooltip>
-                            </TooltipProvider>
-                            <span
-                                aria-hidden
-                                className="mx-0.5 h-6 w-px shrink-0 bg-hud-rule"
-                            />
-                        </>
-                    )}
-                    <AudioDock placement="bar" />
-                    {!isDM && <CallToolTile variant="showStage" />}
-                </div>
+                    <SoundStrip
+                        campaignId={campaignId}
+                        isDM={isDM}
+                        className={group}
+                    />
                 )
             )}
             {!effectiveDM && (
@@ -153,48 +111,13 @@ export function PlayerStageChrome({
                     <UnlockSoundButton />
                 </div>
             )}
-            <div className={cn(group, STRIP, 'ml-auto')}>
-                {!isDM && (
-                    <DiceRoller
-                        onActiveChange={setDiceActive}
-                        triggerClassName={TILE}
-                    />
-                )}
-                {effectiveDM && hostMode && (
-                    <HudToolTile
-                        variant="compact"
-                        icon={
-                            hostMode.mode === 'host'
-                                ? PanelRightClose
-                                : PanelRight
-                        }
-                        label={{
-                            name:
-                                hostMode.mode === 'host'
-                                    ? t('rail.hide')
-                                    : t('rail.show'),
-                            hotkey: 'H',
-                        }}
-                        onClick={hostMode.toggle}
-                    />
-                )}
-                {isDM && (
-                    <PlayerViewToggle
-                        enabled={playerView.enabled}
-                        onToggle={playerView.toggle}
-                        labels={{
-                            on: t('playerView.on'),
-                            off: t('playerView.off'),
-                        }}
-                        className={cn(
-                            'hud-tool-cell',
-                            playerView.enabled && HUD_FRAME_LIT
-                        )}
-                    />
-                )}
-                {isDM && <CallToolTile variant="showConsole" />}
-                <FullscreenButton className={TILE} />
-            </div>
+            <ToolStrip
+                isDM={isDM}
+                playerView={playerView}
+                hostMode={hostMode}
+                onDiceActive={setDiceActive}
+                className={group}
+            />
         </div>
     );
 }

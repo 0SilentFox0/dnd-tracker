@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactNode,useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useMemo } from 'react';
 import Image from 'next/image';
 
 import { LightningFlash, StrikeFlash } from './layers/CssAtmosphere';
@@ -10,14 +10,15 @@ import { SlideLayers } from './layers/SlideLayers';
 import { LiveInkSvg } from './LiveInkSvg';
 import { SlideCaption } from './SlideCaption';
 import { TextSlideView } from './TextSlideView';
+import { useSlideImageRect } from './useSlideImageRect';
 
-import { useElementSize, useReducedMotion } from '@/lib/hooks/common';
+import { useReducedMotion } from '@/lib/hooks/common';
 import type { EphemeralInkStore } from '@/lib/hooks/show/live';
 import { useLayerExits } from '@/lib/hooks/show/live/useLayerExits';
 import { cn } from '@/lib/utils';
 import { isSupabaseStorageUrl, toMediaUrl } from '@/lib/utils/common/image-url';
 import { type LayerPreview,withPreview } from '@/lib/utils/show/layers/draft-layers';
-import { imageRect, type Rect, type Size } from '@/lib/utils/show/layers/geometry';
+import type { Rect, Size } from '@/lib/utils/show/layers/geometry';
 import { lookOf } from '@/lib/utils/show/slide-look';
 import type { Slide } from '@/types/show';
 import type {
@@ -53,6 +54,27 @@ function maxLightning(layers: readonly SlideLayer[]): 1 | 2 | 3 | null {
     return max;
 }
 
+function Flashes({
+    layers,
+    strike,
+}: {
+    layers: readonly SlideLayer[];
+    strike?: SlideFaceLive['strike'];
+}) {
+    const lightning = maxLightning(layers);
+
+    return (
+        <>
+            {lightning && <LightningFlash intensity={lightning} />}
+            {strike && (
+                <StrikeFlash key={strike.n} intensity={strike.intensity} />
+            )}
+        </>
+    );
+}
+
+const aspectOf = ({ width, height }: Size) => width / height;
+
 export function SlideFace({
     slide,
     variant,
@@ -72,34 +94,13 @@ export function SlideFace({
 }) {
     const reduced = useReducedMotion();
 
-    const { ref, size } = useElementSize<HTMLDivElement>({ contentBox: true });
-
-    const [loaded, setLoaded] = useState<{ url: string; size: Size } | null>(
-        null
-    );
-
     const look = lookOf(slide);
 
-    const natural =
-        loaded && loaded.url === slide.imageUrl ? loaded.size : null;
-
-    const focusX = look.focus.x;
-
-    const focusY = look.focus.y;
-
-    const rect = useMemo(
-        () =>
-            natural
-                ? imageRect(size, natural, look.fit, { x: focusX, y: focusY })
-                : null,
-        [size, natural, look.fit, focusX, focusY]
+    const { ref, frame, onLoad } = useSlideImageRect(
+        slide.imageUrl,
+        look,
+        edit?.onFrame
     );
-
-    const onFrame = edit?.onFrame;
-
-    useEffect(() => {
-        onFrame?.(rect, natural);
-    }, [onFrame, rect, natural]);
 
     const layers = useMemo(
         () =>
@@ -124,8 +125,6 @@ export function SlideFace({
         running,
         animate: edit?.animate ?? false,
     });
-
-    const lightning = fx === 'live' ? maxLightning(layers) : null;
 
     const cover = look.fit === 'cover';
 
@@ -153,25 +152,13 @@ export function SlideFace({
                                 : undefined
                         }
                         priority={priority}
-                        onLoad={(e) => {
-                            const { naturalWidth, naturalHeight } =
-                                e.currentTarget;
-
-                            if (naturalWidth && naturalHeight && slide.imageUrl)
-                                setLoaded({
-                                    url: slide.imageUrl,
-                                    size: {
-                                        width: naturalWidth,
-                                        height: naturalHeight,
-                                    },
-                                });
-                        }}
+                        onLoad={onLoad}
                     />
-                    {rect && natural && (
-                        <ImageRectFrame rect={rect}>
+                    {frame && (
+                        <ImageRectFrame rect={frame.rect}>
                             <SlideLayers
                                 layers={exits.layers}
-                                aspect={natural.width / natural.height}
+                                aspect={aspectOf(frame.natural)}
                                 motion={{
                                     appear: variant === 'stage' && !reduced,
                                     fx,
@@ -183,7 +170,7 @@ export function SlideFace({
                             {live && (
                                 <LiveInkSvg
                                     ink={live}
-                                    aspect={natural.width / natural.height}
+                                    aspect={aspectOf(frame.natural)}
                                     motion={{ stretch: !reduced }}
                                 />
                             )}
@@ -193,13 +180,7 @@ export function SlideFace({
                     )}
                 </div>
             </div>
-            {lightning && <LightningFlash intensity={lightning} />}
-            {fx === 'live' && live?.strike && (
-                <StrikeFlash
-                    key={live.strike.n}
-                    intensity={live.strike.intensity}
-                />
-            )}
+            {fx === 'live' && <Flashes layers={layers} strike={live?.strike} />}
             {caption && (
                 <SlideCaption
                     slide={slide}

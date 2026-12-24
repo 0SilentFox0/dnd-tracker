@@ -2,13 +2,14 @@
 
 import { useCallback, useDeferredValue, useMemo, useState } from 'react';
 
+import { useGraphFilters } from './graph/useGraphFilters';
+import { useGraphFocus } from './graph/useGraphFocus';
+import { useGraphMatches } from './graph/useGraphMatches';
 import { useScenarioIndex } from './useScenarioIndex';
 
-import {
-    GRAPH_SMALL_ENTITY_LIMIT,
-    GRAPH_WARN_NODES,
-} from '@/lib/constants/scenario-graph';
+import { GRAPH_WARN_NODES } from '@/lib/constants/scenario-graph';
 import { matchesQuery } from '@/lib/utils/common/text-search';
+import { graphSelection } from '@/lib/utils/scenario/graph/detail';
 import {
     type GraphLayoutMode,
     layoutGraph,
@@ -16,20 +17,10 @@ import {
 import { buildGraphList } from '@/lib/utils/scenario/graph/list';
 import {
     buildGraphModel,
-    defaultFilters,
     egoModel,
     entityNodeId,
-    neighbors,
     searchMatches,
 } from '@/lib/utils/scenario/graph/model';
-import type {
-    GraphDetail,
-    GraphEdge,
-    GraphFilters,
-    GraphNode,
-} from '@/lib/utils/scenario/graph/types';
-
-const NO_SELECTION = { nodes: new Set<string>(), edges: new Set<string>() };
 
 export function useScenarioGraph(campaignId: string) {
     const {
@@ -39,24 +30,9 @@ export function useScenarioGraph(campaignId: string) {
         refetch,
     } = useScenarioIndex(campaignId);
 
-    const [filters, setFilters] = useState<GraphFilters>(defaultFilters);
-
-    const [leavesAutoSet, setLeavesAutoSet] = useState(false);
-
-    if (index && !leavesAutoSet) {
-        setLeavesAutoSet(true);
-
-        if (index.entities.length <= GRAPH_SMALL_ENTITY_LIMIT)
-            setFilters((f) => ({ ...f, showAll: true, showLeaves: true }));
-    }
+    const { filters, patch: patchFilters } = useGraphFilters(index);
 
     const [query, setQueryState] = useState('');
-
-    const [matchIndex, setMatchIndex] = useState(0);
-
-    const [selectedId, setSelectedId] = useState<string | null>(null);
-
-    const [focus, setFocus] = useState<{ id: string; n: number } | null>(null);
 
     const [showSequence, setShowSequence] = useState(true);
 
@@ -64,9 +40,8 @@ export function useScenarioGraph(campaignId: string) {
 
     const [egoId, setEgoId] = useState<string | null>(null);
 
-    const [picked, setPicked] = useState<ReadonlySet<string>>(() => new Set());
-
-    const [autoFor, setAutoFor] = useState<string | null>(null);
+    const { selectedId, focus, picked, select, focusNode, pick } =
+        useGraphFocus();
 
     const deferredQuery = useDeferredValue(query);
 
@@ -110,65 +85,9 @@ export function useScenarioGraph(campaignId: string) {
         [index, filters, deferredQuery]
     );
 
-    const selection = useMemo(() => {
-        const node = graph?.nodes.find((n) => n.id === selectedId);
-
-        if (!viewModel || !graph || !node)
-            return { ...NO_SELECTION, detail: null as GraphDetail | null };
-
-        const hood = neighbors(viewModel, node.id);
-
-        const byId = new Map(graph.nodes.map((n) => [n.id, n]));
-
-        const incident = <T>(
-            edges: GraphEdge[],
-            pick: (e: GraphEdge, other: GraphNode) => T
-        ) =>
-            edges.flatMap((e) => {
-                const other = byId.get(
-                    e.source === node.id ? e.target : e.source
-                );
-
-                return (e.source === node.id || e.target === node.id) && other
-                    ? [pick(e, other)]
-                    : [];
-            });
-
-        const links = incident(viewModel.edges, (e, other) => ({
-            node: other,
-            count: e.count,
-            secret: e.secret,
-        }));
-
-        const relations = incident(viewModel.relations, (r, other) => ({
-            node: other,
-            label: r.label ?? '',
-        }));
-
-        return {
-            ...hood,
-            detail: { node, links, relations } as GraphDetail | null,
-        };
-    }, [viewModel, graph, selectedId]);
-
-    const visibleSelectedId = selection.detail ? selectedId : null;
-
-    const focusNode = useCallback((id: string | null) => {
-        setSelectedId(id);
-
-        if (id) setFocus((f) => ({ id, n: (f?.n ?? 0) + 1 }));
-    }, []);
-
-    const isEgo = !!egoId && viewModel !== model;
-
-    const pick = useCallback(
-        (id: string) => {
-            if (!id.startsWith('scene:'))
-                setPicked((p) => (p.has(id) ? p : new Set(p).add(id)));
-
-            focusNode(id);
-        },
-        [focusNode]
+    const selection = useMemo(
+        () => graphSelection(viewModel, graph, selectedId),
+        [viewModel, graph, selectedId]
     );
 
     const setEgo = useCallback(
@@ -176,38 +95,18 @@ export function useScenarioGraph(campaignId: string) {
         [selectedId]
     );
 
-    const firstMatch = matches[0] ?? null;
+    const {
+        index: matchIndex,
+        next: nextMatch,
+        restart: restartMatches,
+    } = useGraphMatches(matches, selectedId, focusNode);
 
-    if (firstMatch !== autoFor) {
-        setAutoFor(firstMatch);
-        setMatchIndex(0);
-
-        if (firstMatch) focusNode(firstMatch);
-    }
-
-    const setQuery = useCallback((q: string) => {
-        setQueryState(q);
-        setMatchIndex(0);
-    }, []);
-
-    const nextMatch = useCallback(() => {
-        if (matches.length === 0) return;
-
-        const current = matchIndex % matches.length;
-
-        const next =
-            matches[current] === selectedId
-                ? (current + 1) % matches.length
-                : current;
-
-        setMatchIndex(next);
-        focusNode(matches[next] ?? null);
-    }, [matches, matchIndex, selectedId, focusNode]);
-
-    const patchFilters = useCallback(
-        (patch: Partial<GraphFilters>) =>
-            setFilters((f) => ({ ...f, ...patch })),
-        []
+    const setQuery = useCallback(
+        (q: string) => {
+            setQueryState(q);
+            restartMatches();
+        },
+        [restartMatches]
     );
 
     return {
@@ -218,12 +117,12 @@ export function useScenarioGraph(campaignId: string) {
             graph,
             showSequence,
             layoutMode,
-            isEgo,
+            isEgo: !!egoId && viewModel !== model,
             list,
             focus,
             filters,
             query,
-            selectedId: visibleSelectedId,
+            selectedId: selection.detail ? selectedId : null,
             matches,
             matchIndex,
             truncated: model?.truncated ?? 0,
@@ -235,7 +134,7 @@ export function useScenarioGraph(campaignId: string) {
         set: {
             filters: patchFilters,
             query: setQuery,
-            selected: setSelectedId,
+            selected: select,
             focus: focusNode,
             pick,
             ego: setEgo,

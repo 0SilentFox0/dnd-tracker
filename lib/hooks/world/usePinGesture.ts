@@ -18,7 +18,7 @@ interface Options<Id extends string> {
     onCancel?(): void;
 }
 
-type PinBind = Pick<
+export type PinBind = Pick<
     HTMLAttributes<HTMLElement>,
     'onPointerDown' | 'onPointerMove' | 'onPointerUp' | 'onPointerCancel'
 >;

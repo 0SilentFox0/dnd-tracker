@@ -1,41 +1,27 @@
 'use client';
 
-import {
-    type ReactNode,
-    useCallback,
-    useEffect,
-    useMemo,
-    useRef,
-    useState,
-} from 'react';
-import { createPortal } from 'react-dom';
+import { type ReactNode, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
-import type { Editor } from '@tiptap/core';
 
-import {
-    type AcquaintanceDialogTarget,
-    acquaintanceTargetFor,
-    acquaintanceToolEnabled,
-} from './acquaintance/acquaintance-target';
+import { acquaintanceToolEnabled } from './acquaintance/acquaintance-target';
 import { AcquaintanceDialog } from './acquaintance/AcquaintanceDialog';
-import { CoverPicker } from './chrome/CoverPicker';
+import { useAcquaintanceTool } from './acquaintance/useAcquaintanceTool';
 import { SaveStatus } from './chrome/SaveStatus';
 import { ScenarioToolbar } from './chrome/ScenarioToolbar';
-import { EditorInspector } from './inspector/EditorInspector';
-import type { ActiveCell, SectionEditOps } from './rows/ScenarioEditorRow';
-import { ScenarioEditorSection } from './rows/ScenarioEditorSection';
-import { SectionStructure } from './structure/SectionStructure';
+import { EditorSections } from './rows/EditorSections';
+import { useStructureOps } from './structure/useStructureOps';
+import { EditorDeskParts } from './EditorDeskParts';
+import { useAutoTag } from './useAutoTag';
+import { useEditorCell } from './useEditorCell';
+import { type EditorHandle, useEditorFinish } from './useEditorFinish';
 
 import { ToastHost } from '@/components/common/shell/ToastHost';
 import { HudButton } from '@/components/hud';
 import { ScenarioLegend } from '@/components/scenario/book/ScenarioLegend';
 import { Presence } from '@/components/ui/presence';
 import {
-    useConfirm,
     useCssVarHeight,
-    useLastDefined,
     useSaveHotkey,
-    useToasts,
     useUnsavedChangesGuard,
 } from '@/lib/hooks/common';
 import {
@@ -49,16 +35,8 @@ import {
     useScenarioDraft,
     useScenarioPage,
 } from '@/lib/hooks/scenario';
-import { autoTagContent } from '@/lib/utils/scenario/auto-mentions';
 import { sectionNumber } from '@/lib/utils/scenario/numbering';
-import { scrollToSection } from '@/lib/utils/scenario/section-scroll';
-import { setCover } from '@/lib/utils/scenario/structure';
-import type { ScenarioContent, ScenarioPage } from '@/types/scenario';
-
-type AcquaintanceSession = {
-    target: AcquaintanceDialogTarget;
-    range: { from: number; to: number };
-};
+import type { ScenarioPage } from '@/types/scenario';
 
 /** Where the page wants the editor's side parts, and what it wants to hear back. */
 export type EditorDesk = {
@@ -82,15 +60,9 @@ export function ScenarioEditor({
     onExit: () => void;
     toolbarActions?: ReactNode;
     desk?: EditorDesk;
-    onDraftReady?: (draft: {
-        flush: () => Promise<boolean>;
-        hasUnsavedChanges?: () => boolean;
-        finish?: () => Promise<void>;
-    }) => void;
+    onDraftReady?: (draft: EditorHandle) => void;
 }) {
     const t = useTranslations('scenario.editor');
-
-    const tActions = useTranslations('common.actions');
 
     const draft = useScenarioDraft(campaignId, page);
 
@@ -99,19 +71,21 @@ export function ScenarioEditor({
     const { index: autoMentionIndex, refresh: refreshMentionNames } =
         useAutoMentionIndex(campaignId);
 
-    const toasts = useToasts();
-
-    const confirm = useConfirm();
+    const autoTag = useAutoTag(draft, autoMentionIndex);
 
     useSaveHotkey(() => void draft.flush());
 
-    const sections = useEditorSections(draft);
+    const nav = useEditorSections(draft);
+
+    const { sections, legend } = draft.content;
 
     const slots = desk?.slots ?? NO_EDITOR_SLOTS;
 
-    const activeIndex = draft.content.sections.findIndex(
-        (s) => s.id === sections.activeId
-    );
+    const sceneOrder = desk?.sceneOrder ?? null;
+
+    const activeIndex = sections.findIndex((s) => s.id === nav.activeId);
+
+    const inspected = sections.find((s) => s.id === nav.activeId) ?? null;
 
     const onActiveIndex = desk?.onActiveIndex;
 
@@ -121,193 +95,41 @@ export function ScenarioEditor({
 
     const { data: live = page } = useScenarioPage(campaignId, page.id);
 
-    const pageForm = usePageForm(
-        live,
-        draft.content.legend,
-        desk?.formCarry
-    );
+    const pageForm = usePageForm(live, legend, desk?.formCarry);
 
     useUnsavedChangesGuard(pageForm.dirty);
 
-    const [active, setActive] = useState<ActiveCell | null>(null);
+    const cell = useEditorCell({
+        setContent: draft.setContent,
+        onPick: nav.pick,
+        mentions: { search: searchMentions, autoIndex: autoMentionIndex },
+    });
 
-    const [editor, setEditor] = useState<Editor | null>(null);
+    const { active } = cell;
 
-    const [acquaintance, setAcquaintance] =
-        useState<AcquaintanceSession | null>(null);
+    const acquaintance = useAcquaintanceTool({
+        cell,
+        pageId: page.id,
+        draft,
+        onInserted: refreshMentionNames,
+    });
 
-    const shownAcquaintance = useLastDefined(acquaintance);
-
-    const isHero = page.kind === 'hero';
-
-    // flushed at once: the banner reads the saved page, not the draft
-    const changeCover = (cover: ScenarioContent['cover']) => {
-        draft.setContent((c) => setCover(c, cover));
-        void draft.flush();
-    };
-
-    const numberOf = (index: number) =>
-        desk?.sceneOrder ? sectionNumber(desk.sceneOrder, index) : null;
+    const { target } = acquaintance;
 
     const toolbarRef = useRef<HTMLDivElement>(null);
 
     useCssVarHeight(toolbarRef, '--sb-toolbar-h');
 
-    const { setContent } = draft;
-
-    const { pick } = sections;
-
-    const sectionOps = useMemo<SectionEditOps>(
-        () => ({
-            setContent,
-            confirmRemove: async (title, apply) => {
-                if (
-                    await confirm({
-                        title,
-                        description: t('removeHint'),
-                        confirmLabel: tActions('delete'),
-                    })
-                )
-                    apply();
-            },
-            onActivate: (cell) => {
-                setActive(cell);
-                pick(cell.sectionId);
-            },
-            onReady: setEditor,
-            mentions: { search: searchMentions, autoIndex: autoMentionIndex },
-        }),
-        [
-            setContent,
-            pick,
-            confirm,
-            t,
-            tActions,
-            searchMentions,
-            autoMentionIndex,
-        ]
-    );
-
-    const tagMatches = () => {
-        if (!autoMentionIndex) return;
-
-        const { content, count } = autoTagContent(
-            draft.content,
-            autoMentionIndex
-        );
-
-        if (count) draft.setContent(() => content);
-
-        toasts.push({
-            id: `auto-tag-${Date.now()}`,
-            text: count ? t('autoTagDone', { count }) : t('autoTagNone'),
-        });
-    };
-
-    const finishing = useRef(false);
-
-    const finish = async () => {
-        if (finishing.current) return;
-
-        finishing.current = true;
-
-        try {
-            const saved = await draft.flush();
-
-            if (!saved || pageForm.dirty) {
-                const leave = await confirm({
-                    title: t('unsavedExit'),
-                    confirmLabel: t('exit'),
-                });
-
-                if (!leave) return;
-
-                if (!saved) draft.abandon();
-            }
-
-            onExit();
-        } finally {
-            finishing.current = false;
-        }
-    };
-
-    const latestFinish = useRef(finish);
-
-    useEffect(() => {
-        latestFinish.current = finish;
+    const finish = useEditorFinish(draft, {
+        formDirty: pageForm.dirty,
+        onExit,
+        onDraftReady,
     });
 
-    useEffect(() => {
-        onDraftReady?.({
-            flush: draft.flush,
-            hasUnsavedChanges: draft.hasUnsavedChanges,
-            finish: () => latestFinish.current(),
-        });
-    }, [onDraftReady, draft.flush, draft.hasUnsavedChanges]);
-
-    const openAcquaintance = async () => {
-        if (!editor || !active) return;
-
-        const session = acquaintanceTargetFor(editor, {
-            pageId: page.id,
-            sectionId: active.sectionId,
-        });
-
-        // the server checks the section exists in the saved page, so a just-added section must be saved first
-        if (draft.hasUnsavedChanges() && !(await draft.flush())) return;
-
-        setAcquaintance(session);
-    };
-
-    const insertAcquaintance = ({
-        id,
-        label,
-    }: {
-        id: string;
-        label: string;
-    }) => {
-        if (!editor || !acquaintance) return;
-
-        editor
-            .chain()
-            .focus()
-            .insertContentAt(acquaintance.range, {
-                type: 'mention',
-                attrs: { id, label, type: 'acquaintance' },
-            })
-            .run();
-        refreshMentionNames();
-    };
-
-    const { add, move } = sections;
-
-    const addSection = useCallback(
-        () => add(isHero ? t('newChapter') : t('newSection')),
-        [add, isHero, t]
-    );
-
-    const onPickSection = desk?.onPickSection;
-
-    const structureOps = useMemo(
-        () => ({
-            pick: (id: string) => {
-                pick(id);
-                onPickSection?.(id);
-                scrollToSection(id);
-            },
-            move,
-            add: () => {
-                const id = addSection();
-
-                // closes the scenes drawer and expands the section
-                if (id) onPickSection?.(id);
-            },
-        }),
-        [pick, move, addSection, onPickSection]
-    );
-
-    const inspected =
-        draft.content.sections.find((s) => s.id === sections.activeId) ?? null;
+    const structure = useStructureOps(nav, {
+        isHero: page.kind === 'hero',
+        onPickSection: desk?.onPickSection,
+    });
 
     const barControls = (
         <>
@@ -330,57 +152,36 @@ export function ScenarioEditor({
 
     return (
         <>
-            {slots.bar && createPortal(barControls, slots.bar)}
-            {slots.sections &&
-                createPortal(
-                    <SectionStructure
-                        sections={sections.outline}
-                        order={desk?.sceneOrder ?? null}
-                        activeId={sections.activeId}
-                        on={structureOps}
-                    />,
-                    slots.sections
-                )}
-            {slots.inspector &&
-                createPortal(
-                    <EditorInspector
-                        campaignId={campaignId}
-                        page={live}
-                        section={inspected}
-                        number={
-                            numberOf(activeIndex) ?? String(activeIndex + 1)
-                        }
-                        rowId={
-                            active && active.sectionId === inspected?.id
-                                ? active.rowId
-                                : null
-                        }
-                        draft={{
-                            content: draft.content,
-                            setContent: draft.setContent,
-                            flush: draft.flush,
-                            hold: draft.hold,
-                        }}
-                        pageForm={pageForm}
-                    />,
-                    slots.inspector
-                )}
-            {slots.banner &&
-                createPortal(
-                    <CoverPicker
-                        campaignId={campaignId}
-                        pageId={page.id}
-                        cover={draft.content.cover}
-                        onChange={changeCover}
-                    />,
-                    slots.banner
-                )}
+            <EditorDeskParts
+                campaignId={campaignId}
+                page={live}
+                slots={slots}
+                bar={barControls}
+                structure={{
+                    sections: nav.outline,
+                    order: sceneOrder,
+                    activeId: nav.activeId,
+                    on: structure.ops,
+                }}
+                inspected={{
+                    section: inspected,
+                    number: sceneOrder
+                        ? sectionNumber(sceneOrder, activeIndex)
+                        : String(activeIndex + 1),
+                    rowId:
+                        active && active.sectionId === inspected?.id
+                            ? active.rowId
+                            : null,
+                    pageForm,
+                }}
+                draft={draft}
+            />
             <div ref={toolbarRef} className="sb-toolbar-wrap">
                 <ScenarioToolbar
-                    editor={active ? editor : null}
+                    editor={active ? cell.editor : null}
                     onAcquaintance={
                         acquaintanceToolEnabled(page.kind)
-                            ? () => void openAcquaintance()
+                            ? () => void acquaintance.start()
                             : undefined
                     }
                 />
@@ -391,7 +192,7 @@ export function ScenarioEditor({
                         className="toggle"
                         disabled={!autoMentionIndex}
                         title={t('autoTagHint')}
-                        onClick={tagMatches}
+                        onClick={autoTag.run}
                     >
                         {t('autoTag')}
                     </HudButton>
@@ -399,57 +200,34 @@ export function ScenarioEditor({
                 </div>
             </div>
             <header className="title">
-                    {live.subtitle && <p>{live.subtitle}</p>}
-                    <ScenarioLegend legend={draft.content.legend} />
-                </header>
-                <main
-                    onFocusCapture={(e) => {
-                        const id = (e.target as HTMLElement)
-                            .closest('section')
-                            ?.id.replace(/^sec-/, '');
-
-                        if (id) sections.pick(id);
-                    }}
-                >
-                    {draft.content.sections.map((s, i) => (
-                        <ScenarioEditorSection
-                            key={s.id}
-                            campaignId={campaignId}
-                            section={s}
-                            number={numberOf(i)}
-                            active={active?.sectionId === s.id ? active : null}
-                            ops={sectionOps}
-                        />
-                    ))}
-                    <HudButton
-                        type="button"
-                        className="toggle sans sb-add"
-                        style={{ marginTop: 40 }}
-                        onClick={addSection}
-                    >
-                        {t('addSection')}
-                    </HudButton>
-                </main>
-            <Presence show={!!acquaintance}>
+                {live.subtitle && <p>{live.subtitle}</p>}
+                <ScenarioLegend legend={legend} />
+            </header>
+            <EditorSections
+                campaignId={campaignId}
+                sections={sections}
+                order={sceneOrder}
+                cell={cell}
+                on={{ pick: nav.pick, add: structure.addSection }}
+            />
+            <Presence show={acquaintance.isOpen}>
                 {(open) =>
-                    shownAcquaintance && (
+                    target && (
                         <AcquaintanceDialog
                             campaignId={campaignId}
-                            target={shownAcquaintance.target}
-                            sections={draft.content.sections.map(
-                                ({ id, title }) => ({
-                                    id,
-                                    title,
-                                })
-                            )}
+                            target={target}
+                            sections={sections.map(({ id, title }) => ({
+                                id,
+                                title,
+                            }))}
                             open={open}
-                            onInsert={insertAcquaintance}
-                            onClose={() => setAcquaintance(null)}
+                            onInsert={acquaintance.insert}
+                            onClose={acquaintance.close}
                         />
                     )
                 }
             </Presence>
-            <ToastHost toasts={toasts.toasts} onDismiss={toasts.dismiss} />
+            <ToastHost toasts={autoTag.toasts} onDismiss={autoTag.dismiss} />
         </>
     );
 }

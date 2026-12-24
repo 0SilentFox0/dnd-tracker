@@ -1,5 +1,12 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+    cleanup,
+    fireEvent,
+    render,
+    screen,
+    waitFor,
+    within,
+} from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { WorldJourneyHud } from '../WorldJourneyHud';
@@ -135,5 +142,46 @@ describe('WorldJourneyHud', () => {
         );
 
         expect(screen.queryByText('world.journey.parentMap')).toBeNull();
+    });
+
+    it('the search picks a visible place and closes', async () => {
+        const pickMarker = vi.fn();
+
+        render(
+            <WorldJourneyHud
+                places={{ markers: [marker('Gate')], maps: [], hidden: new Set() }}
+                actions={{ pickMarker, openMap: vi.fn(), openTree: vi.fn() }}
+            />
+        );
+
+        fireEvent.click(screen.getByRole('button', { name: 'world.search.label' }));
+
+        const dialog = await screen.findByRole('dialog');
+
+        fireEvent.change(within(dialog).getByRole('searchbox'), { target: { value: 'Gat' } });
+        fireEvent.click(within(dialog).getByRole('button', { name: /Gate/ }));
+
+        expect(pickMarker).toHaveBeenCalledExactlyOnceWith('Gate');
+        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    });
+
+    it('a place picked in the sheet closes it', async () => {
+        const pickMarker = vi.fn();
+
+        render(
+            <WorldJourneyHud
+                places={{ markers: [marker('Gate')], maps: [], hidden: new Set() }}
+                actions={{ pickMarker, openMap: vi.fn(), openTree: vi.fn() }}
+            />
+        );
+
+        fireEvent.click(screen.getByRole('button', { name: 'world.journey.title' }));
+
+        const dialog = await screen.findByRole('dialog');
+
+        fireEvent.click(within(dialog).getByRole('button', { name: 'Gate' }));
+
+        expect(pickMarker).toHaveBeenCalledExactlyOnceWith('Gate');
+        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     });
 });

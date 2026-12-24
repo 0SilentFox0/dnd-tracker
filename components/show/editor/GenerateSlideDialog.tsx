@@ -1,23 +1,17 @@
 'use client';
 
-import { useState } from 'react';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
+
+import { GenerateOptions } from './GenerateOptions';
 
 import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { SelectField } from '@/components/ui/select-field';
 import { Textarea } from '@/components/ui/textarea';
-import {
-    AI_IMAGE_ASPECTS,
-    AI_IMAGE_PROMPT_MAX,
-    AI_PROVIDER_LABELS,
-    type AiImageAspect,
-    type AiProvider,
-} from '@/lib/constants/ai';
-import { useGenerateSlide } from '@/lib/hooks/show';
+import { AI_IMAGE_PROMPT_MAX } from '@/lib/constants/ai';
+import { useSlideGeneration } from '@/lib/hooks/show';
 
 const FORM_ID = 'generate-slide-form';
 
@@ -36,65 +30,8 @@ export function GenerateSlideDialog({
 
     const tc = useTranslations('common');
 
-    const gen = useGenerateSlide(campaignId);
-
-    const [prompt, setPrompt] = useState('');
-
-    const [style, setStyle] = useState<boolean | null>(null);
-
-    const [aspect, setAspect] = useState<AiImageAspect>('16:9');
-
-    const [chosen, setChosen] = useState<{
-        provider?: AiProvider;
-        model?: string;
-    }>({});
-
-    const [result, setResult] = useState<string | null>(null);
-
-    const option =
-        gen.providers.find((p) => p.provider === chosen.provider) ??
-        gen.providers[0];
-
-    const model =
-        option?.models.find((m) => m.id === chosen.model) ?? option?.models[0];
-
-    const useCampaignStyle = style ?? gen.hasInstructions;
-
-    const run = async () => {
-        if (!option || !model) return;
-
-        if (result) gen.discard(result);
-
-        setResult(null);
-        setResult(
-            await gen.generate({
-                prompt: prompt.trim(),
-                provider: option.provider,
-                model: model.id,
-                aspect,
-                useCampaignStyle,
-            })
-        );
-    };
-
-    const close = (next: boolean, added = false) => {
-        if (!next) {
-            if (result && !added) gen.discard(result);
-
-            setResult(null);
-            gen.reset();
-        }
-
-        onOpenChange(next);
-    };
-
-    const add = () => {
-        if (!result) return;
-
-        onAdd(result);
-        setPrompt('');
-        close(false, true);
-    };
+    const { form, result, pending, error, canRun, run, add, close } =
+        useSlideGeneration(campaignId, { onOpenChange, onAdd });
 
     return (
         <FormDialog
@@ -107,8 +44,8 @@ export function GenerateSlideDialog({
                 label: result
                     ? t('generate.addSlide')
                     : t('addSlides.generate'),
-                canSubmit: result ? true : !!prompt.trim() && !!option,
-                pending: result ? false : gen.pending,
+                canSubmit: result ? true : canRun,
+                pending: result ? false : pending,
             }}
             form={{ id: FORM_ID, className: 'flex flex-col gap-3' }}
             onSubmit={result ? add : run}
@@ -126,7 +63,7 @@ export function GenerateSlideDialog({
                             <Button
                                 type="button"
                                 variant="outline"
-                                disabled={gen.pending}
+                                disabled={pending}
                                 onClick={() => void run()}
                             >
                                 {t('generate.again')}
@@ -141,65 +78,30 @@ export function GenerateSlideDialog({
                 placeholder={t('generate.prompt')}
                 rows={4}
                 maxLength={AI_IMAGE_PROMPT_MAX}
-                value={prompt}
-                disabled={gen.pending}
-                onChange={(e) => setPrompt(e.target.value)}
+                value={form.prompt}
+                disabled={pending}
+                onChange={(e) => form.setPrompt(e.target.value)}
             />
             <Label variant="plain" className="flex items-center gap-2 text-sm">
                 <Checkbox
-                    checked={useCampaignStyle}
-                    disabled={gen.pending}
-                    onCheckedChange={(v) => setStyle(v === true)}
+                    checked={form.style}
+                    disabled={pending}
+                    onCheckedChange={(v) => form.setStyle(v === true)}
                 />
                 {t('generate.campaignStyle')}
             </Label>
-            <div className="grid gap-2 sm:grid-cols-3">
-                <SelectField
-                    aria-label={t('generate.aspect')}
-                    value={aspect}
-                    onValueChange={(v) => setAspect(v as AiImageAspect)}
-                    options={AI_IMAGE_ASPECTS.map((a) => ({
-                        value: a,
-                        label: a,
-                    }))}
-                    disabled={gen.pending}
-                />
-                <SelectField
-                    aria-label={t('generate.provider')}
-                    value={option?.provider ?? ''}
-                    onValueChange={(v) =>
-                        setChosen({ provider: v as AiProvider })
-                    }
-                    options={gen.providers.map((p) => ({
-                        value: p.provider,
-                        label: AI_PROVIDER_LABELS[p.provider],
-                    }))}
-                    disabled={gen.pending}
-                />
-                <SelectField
-                    aria-label={t('generate.model')}
-                    value={model?.id ?? ''}
-                    onValueChange={(v) =>
-                        setChosen({ provider: option?.provider, model: v })
-                    }
-                    options={(option?.models ?? []).map((m) => ({
-                        value: m.id,
-                        label: m.label,
-                    }))}
-                    disabled={gen.pending}
-                />
-            </div>
-            {gen.pending && (
+            <GenerateOptions form={form} disabled={pending} />
+            {pending && (
                 <p className="text-sm text-hud-muted">
                     {t('generate.pending')}
                 </p>
             )}
-            {gen.error && !gen.pending && (
+            {error && !pending && (
                 <p role="alert" className="text-sm text-destructive">
-                    {gen.error}
+                    {error}
                 </p>
             )}
-            {result && !gen.pending && (
+            {result && !pending && (
                 <Image
                     src={result}
                     alt={t('generate.resultAlt')}

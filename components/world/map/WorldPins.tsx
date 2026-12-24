@@ -12,20 +12,16 @@ import {
     WORLD_LABEL_ZOOM,
     WORLD_LABEL_ZOOM_COMPACT,
     WORLD_MAX_ZOOM,
-    WORLD_ZONE_LABEL_CONFLICT,
-    WORLD_ZONE_LABEL_CONFLICT_COMPACT,
 } from '@/lib/constants/world';
-import { usePinGesture } from '@/lib/hooks/world';
-import type { PixelCluster } from '@/lib/utils/world/cluster';
-import { clusterByPixel, clusterZoom } from '@/lib/utils/world/cluster';
+import { type PinBind, usePinGesture } from '@/lib/hooks/world';
+import { clusterZoom } from '@/lib/utils/world/cluster';
 import { markerAnchor } from '@/lib/utils/world/geometry';
-import {
-    byPinRank,
-    isMinorPin,
-    pinHiddenAtZoom,
-} from '@/lib/utils/world/pin-tier';
-import { zoneLabelSize, zoneLabelVisible } from '@/lib/utils/world/zone-labels';
+import { groupPins } from '@/lib/utils/world/pin-groups';
+import { isMinorPin, pinHiddenAtZoom } from '@/lib/utils/world/pin-tier';
+import { shownZoneLabels, zoneLabelSize } from '@/lib/utils/world/zone-labels';
 import type { MapPoint, WorldMarker } from '@/types/world';
+
+const PIN_CLUSTER_PX_TOUCH = 44;
 
 export interface PinHandlers {
     onMarkerClick?(id: string): void;
@@ -54,6 +50,86 @@ interface WorldPinsProps {
     handlers: PinHandlers;
 }
 
+const placeAt = (spot: MapPoint, zoom: number) => ({
+    left: `${spot.x * 100}%`,
+    top: `${spot.y * 100}%`,
+    transform: `translate(-50%, -50%) scale(${1 / zoom})`,
+});
+
+interface SpotProps {
+    marker: WorldMarker;
+    spot: MapPoint;
+    zoom: number;
+}
+
+function ZoneLabel({ marker, spot, zoom }: SpotProps) {
+    return (
+        <span
+            aria-label={marker.name}
+            role="button"
+            tabIndex={-1}
+            className="atlas-zone-label"
+            style={{
+                ...placeAt(spot, zoom),
+                fontSize: marker.polygon
+                    ? zoneLabelSize(marker.polygon, zoom)
+                    : undefined,
+            }}
+        >
+            {marker.name}
+        </span>
+    );
+}
+
+function SinglePin({
+    marker,
+    spot,
+    zoom,
+    state,
+    gesture,
+    onDoubleClick,
+}: SpotProps & {
+    state: {
+        selected: boolean;
+        dragged: boolean;
+        labelled: boolean;
+        tour: boolean;
+    };
+    gesture: PinBind;
+    onDoubleClick?(id: string): void;
+}) {
+    const Icon = (marker.icon && MARKER_ICON[marker.icon]) || MapPin;
+
+    const minor = isMinorPin(marker);
+
+    return (
+        <HudButton
+            type="button"
+            aria-label={marker.name}
+            data-tour={state.tour ? 'world.marker' : undefined}
+            data-selected={state.selected}
+            data-minor={minor}
+            data-labels={state.labelled}
+            data-dragging={state.dragged}
+            style={{ ...placeAt(spot, zoom), touchAction: 'none' }}
+            className="atlas-pin absolute"
+            {...gesture}
+            onDoubleClick={(e) => {
+                e.stopPropagation();
+                onDoubleClick?.(marker.id);
+            }}
+        >
+            <span
+                className="atlas-seal"
+                style={marker.color ? sealStyle(marker.color) : undefined}
+            >
+                <Icon className={minor ? 'size-2.5' : 'size-4'} aria-hidden />
+            </span>
+            <span className="atlas-label">{marker.name}</span>
+        </HudButton>
+    );
+}
+
 export function WorldPins({
     markers,
     zoom,
@@ -63,208 +139,114 @@ export function WorldPins({
     drag,
     handlers,
 }: WorldPinsProps) {
-    const {
-        current: dragging,
-        onMove: onDragMove,
-        onEnd: onDragEnd,
-        onCancel: onDragCancel,
-    } = drag;
+    const { current: dragging } = drag;
 
     const { bind } = usePinGesture<string>({
         draggable: !!handlers.onMarkerDrag,
         onClick: handlers.onMarkerClick,
-        onDragMove: (id, e) => onDragMove(id, e.clientX, e.clientY),
-        onDragEnd: (id, e) => onDragEnd(id, e.clientX, e.clientY),
-        onCancel: onDragCancel,
+        onDragMove: (id, e) => drag.onMove(id, e.clientX, e.clientY),
+        onDragEnd: (id, e) => drag.onEnd(id, e.clientX, e.clientY),
+        onCancel: drag.onCancel,
     });
 
     const isPinned = (m: WorldMarker) =>
         m.id === selectedId || m.id === dragging?.id;
 
-    const points = markers.filter(
+    const spotOf = (m: WorldMarker) =>
+        dragging?.id === m.id ? dragging.point : markerAnchor(m);
+
+    const pins = markers.filter(
         (m) => m.kind !== 'zone' && !pinHiddenAtZoom(m, zoom, isPinned(m))
     );
 
     const compact = !!screen?.compact;
 
-    const clusters = screen?.cluster === false ? null : screen?.box;
+    const box = (screen?.cluster !== false && screen?.box) || null;
 
     const threshold = screen?.touchTargets
-        ? 44
+        ? PIN_CLUSTER_PX_TOUCH
         : compact
           ? PIN_CLUSTER_PX_COMPACT
           : PIN_CLUSTER_PX;
 
-    const grouped = new Map<string, PixelCluster<WorldMarker>>();
+    const labelled =
+        zoom >= (compact ? WORLD_LABEL_ZOOM_COMPACT : WORLD_LABEL_ZOOM);
 
-    if (clusters) {
-        const { width, height } = clusters;
-
-        for (const g of clusterByPixel<WorldMarker>(
-            points.filter((m) => !isPinned(m)).sort(byPinRank),
-            {
-                key: (m) => m.id,
-                point: markerAnchor,
-                px: (m) => {
-                    const a = markerAnchor(m);
-
-                    return { x: a.x * width * zoom, y: a.y * height * zoom };
-                },
-                threshold,
-            }
-        ))
-            grouped.set(g.key, g);
-    }
-
-    const clustered = new Set(
-        [...grouped.values()].flatMap((g) =>
-            g.items.length > 1 ? g.items.map((m) => m.id) : []
-        )
+    const { clusters, clustered } = groupPins(
+        pins.filter((m) => !isPinned(m)),
+        { zoom, box, threshold }
     );
 
-    const firstShown = points.find((m) => !clustered.has(m.id));
+    const firstSingle = pins.find((m) => !clustered.has(m.id));
 
-    const labelBlockers = points.filter((m) => !isMinorPin(m));
+    const zoneLabels = shownZoneLabels(markers, {
+        zoom,
+        compact,
+        fogless: !!labels?.fogless,
+        hoveredId: labels?.hoveredId,
+        pins: pins.filter((m) => !isMinorPin(m)),
+        spotOf,
+    });
 
-    const shownZoneLabels: MapPoint[] = [];
+    const clusterActions = {
+        onZoom: (center: MapPoint, next: number) =>
+            handlers.onClusterZoom?.(center, next),
+        onPick: (id: string) => handlers.onMarkerClick?.(id),
+    };
 
     return (
         <>
             {markers.map((m) => {
-                const spot =
-                    dragging?.id === m.id ? dragging.point : markerAnchor(m);
-
-                if (m.kind === 'zone') {
-                    const clashes = labelBlockers.some(
-                        (p) =>
-                            Math.hypot(p.x - spot.x, p.y - spot.y) <
-                            WORLD_ZONE_LABEL_CONFLICT
-                    );
-
-                    const overlaps =
-                        compact &&
-                        shownZoneLabels.some(
-                            (p) =>
-                                Math.hypot(p.x - spot.x, p.y - spot.y) <
-                                WORLD_ZONE_LABEL_CONFLICT_COMPACT
-                        );
-
-                    const hovered = labels?.hoveredId === m.id;
-
-                    if (
-                        !zoneLabelVisible({
-                            zoom,
-                            known: m.alwaysVisible,
-                            fogless: !!labels?.fogless,
-                            clashes,
-                            overlaps,
-                            hovered,
-                            labelMode: m.labelMode,
-                        })
-                    )
-                        return null;
-
-                    shownZoneLabels.push(spot);
-
-                    return (
-                        <span
+                if (m.kind === 'zone')
+                    return zoneLabels.has(m.id) ? (
+                        <ZoneLabel
                             key={m.id}
-                            aria-label={m.name}
-                            role="button"
-                            tabIndex={-1}
-                            className="atlas-zone-label"
-                            style={{
-                                left: `${spot.x * 100}%`,
-                                top: `${spot.y * 100}%`,
-                                transform: `translate(-50%, -50%) scale(${1 / zoom})`,
-                                fontSize: m.polygon
-                                    ? zoneLabelSize(m.polygon, zoom)
-                                    : undefined,
-                            }}
-                        >
-                            {m.name}
-                        </span>
-                    );
-                }
+                            marker={m}
+                            spot={spotOf(m)}
+                            zoom={zoom}
+                        />
+                    ) : null;
 
                 if (pinHiddenAtZoom(m, zoom, isPinned(m))) return null;
 
-                const group = grouped.get(m.id);
+                const cluster = clusters.get(m.id);
 
-                if (group && group.items.length > 1)
+                if (cluster)
                     return (
                         <PinCluster
                             key={m.id}
-                            cluster={group}
+                            cluster={cluster}
                             zoom={zoom}
                             nextZoom={
-                                clusters
-                                    ? clusterZoom(
-                                          group.items.map(markerAnchor),
-                                          {
-                                              zoom,
-                                              box: clusters,
-                                              threshold,
-                                              maxZoom: WORLD_MAX_ZOOM,
-                                          }
-                                      )
-                                    : null
+                                box &&
+                                clusterZoom(cluster.items.map(markerAnchor), {
+                                    zoom,
+                                    box,
+                                    threshold,
+                                    maxZoom: WORLD_MAX_ZOOM,
+                                })
                             }
-                            actions={{
-                                onZoom: (c, z) =>
-                                    handlers.onClusterZoom?.(c, z),
-                                onPick: (id) => handlers.onMarkerClick?.(id),
-                            }}
+                            actions={clusterActions}
                         />
                     );
 
                 if (clustered.has(m.id)) return null;
 
-                const Icon = (m.icon && MARKER_ICON[m.icon]) || MapPin;
-
-                const minor = isMinorPin(m);
-
                 return (
-                    <HudButton
+                    <SinglePin
                         key={m.id}
-                        type="button"
-                        aria-label={m.name}
-                        data-tour={
-                            m.id === firstShown?.id ? 'world.marker' : undefined
-                        }
-                        data-selected={m.id === selectedId}
-                        data-minor={minor}
-                        data-labels={
-                            zoom >=
-                            (compact
-                                ? WORLD_LABEL_ZOOM_COMPACT
-                                : WORLD_LABEL_ZOOM)
-                        }
-                        data-dragging={dragging?.id === m.id}
-                        style={{
-                            left: `${spot.x * 100}%`,
-                            top: `${spot.y * 100}%`,
-                            transform: `translate(-50%, -50%) scale(${1 / zoom})`,
-                            touchAction: 'none',
+                        marker={m}
+                        spot={spotOf(m)}
+                        zoom={zoom}
+                        state={{
+                            selected: m.id === selectedId,
+                            dragged: m.id === dragging?.id,
+                            labelled,
+                            tour: m.id === firstSingle?.id,
                         }}
-                        className="atlas-pin absolute"
-                        {...bind(m.id)}
-                        onDoubleClick={(e) => {
-                            e.stopPropagation();
-                            handlers.onMarkerDoubleClick?.(m.id);
-                        }}
-                    >
-                        <span
-                            className="atlas-seal"
-                            style={m.color ? sealStyle(m.color) : undefined}
-                        >
-                            <Icon
-                                className={minor ? 'size-2.5' : 'size-4'}
-                                aria-hidden
-                            />
-                        </span>
-                        <span className="atlas-label">{m.name}</span>
-                    </HudButton>
+                        gesture={bind(m.id)}
+                        onDoubleClick={handlers.onMarkerDoubleClick}
+                    />
                 );
             })}
         </>

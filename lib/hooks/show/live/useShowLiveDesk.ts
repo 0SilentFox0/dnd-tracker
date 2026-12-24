@@ -1,6 +1,11 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import {
+    type Dispatch,
+    type SetStateAction,
+    useMemo,
+    useState,
+} from 'react';
 
 import { useDeck } from '../useDecks';
 import { type EphemeralInkStore, useEphemeralInk } from './ephemeral-ink-store';
@@ -58,6 +63,81 @@ const NO_STORED: readonly LiveStroke[] = [];
 
 const NO_KEYS: Record<string, () => void> = {};
 
+function useStageInk(show: ShowState | null, store: EphemeralInkStore) {
+    const stored = show?.live?.ink;
+
+    const markerInk = useEphemeralInk(store, (s) =>
+        s.strokes.some((x) => x.mode === 'marker')
+    );
+
+    const inkDrawn = useEphemeralInk(store, (s) => s.strokes.length > 0);
+
+    const strike = useEphemeralInk(store, (s) => s.strike);
+
+    const strikeN = strike?.n;
+
+    const target = show?.slide?.layers?.find((l) => l.id === strike?.layerId);
+
+    const intensity =
+        strikeN && target?.type === 'effect' && target.kind === 'lightning'
+            ? target.intensity
+            : STRIKE_DEFAULT_INTENSITY;
+
+    const drawn = !!stored?.length || inkDrawn;
+
+    const stage = useMemo(
+        () =>
+            drawn || strikeN
+                ? {
+                      stored: stored ?? NO_STORED,
+                      ink: store,
+                      strike: strikeN ? { n: strikeN, intensity } : null,
+                  }
+                : undefined,
+        [drawn, stored, store, strikeN, intensity]
+    );
+
+    return { stage, hasInk: !!stored?.length || markerInk };
+}
+
+function useDeskKeys({
+    dm,
+    available,
+    hasInk,
+    rows,
+    live,
+    setMode,
+}: {
+    dm: boolean;
+    available: boolean;
+    hasInk: boolean;
+    rows: LayerPanelModel['rows'];
+    live: Pick<ReturnType<typeof useShowLive>, 'clear' | 'toggle'>;
+    setMode: Dispatch<SetStateAction<InkMode | null>>;
+}) {
+    return useMemo(() => {
+        if (!dm) return NO_KEYS;
+
+        const switchMode = (mode: InkMode) => () => {
+            if (available) setMode((m) => (m === mode ? null : mode));
+        };
+
+        const out: Record<string, () => void> = {
+            KeyL: switchMode('laser'),
+            KeyM: switchMode('marker'),
+            KeyX: () => {
+                if (hasInk) live.clear();
+            },
+        };
+
+        rows.slice(0, 9).forEach((r, i) => {
+            out[`Digit${i + 1}`] = () => live.toggle(r.layer.id, !r.on);
+        });
+
+        return out;
+    }, [dm, available, rows, hasInk, live, setMode]);
+}
+
 export function useShowLiveDesk(o: {
     campaignId: string;
     show: ShowState | null;
@@ -112,15 +192,9 @@ export function useShowLiveDesk(o: {
         local: ephemeral.local,
     });
 
-    const stored = show?.live?.ink;
-
     const { store } = ephemeral;
 
-    const markerInk = useEphemeralInk(store, (s) =>
-        s.strokes.some((x) => x.mode === 'marker')
-    );
-
-    const hasInk = !!stored?.length || markerInk;
+    const { stage, hasInk } = useStageInk(show, store);
 
     const deckSlide = deck?.slides.find((s) => s.id === show?.slide?.id);
 
@@ -135,60 +209,7 @@ export function useShowLiveDesk(o: {
         [dm, deckSlide, show?.slide]
     );
 
-    const keys = useMemo(() => {
-        if (!dm) return NO_KEYS;
-
-        const out: Record<string, () => void> = {
-            KeyL: () => {
-                if (available) setMode((m) => (m === 'laser' ? null : 'laser'));
-            },
-            KeyM: () => {
-                if (available)
-                    setMode((m) => (m === 'marker' ? null : 'marker'));
-            },
-            KeyX: () => {
-                if (hasInk) live.clear();
-            },
-        };
-
-        rows.slice(0, 9).forEach((r, i) => {
-            out[`Digit${i + 1}`] = () => live.toggle(r.layer.id, !r.on);
-        });
-
-        return out;
-    }, [dm, available, rows, hasInk, live]);
-
-    const lightning = (layerId: string): EffectIntensity => {
-        const l = show?.slide?.layers?.find((x) => x.id === layerId);
-
-        return l?.type === 'effect' && l.kind === 'lightning'
-            ? l.intensity
-            : STRIKE_DEFAULT_INTENSITY;
-    };
-
-    const strikeState = useEphemeralInk(store, (s) => s.strike);
-
-    const strikeN = strikeState?.n;
-
-    const strikeLayer = strikeState?.layerId;
-
-    const intensity = strikeN ? lightning(strikeLayer ?? '') : STRIKE_DEFAULT_INTENSITY;
-
-    const inkDrawn = useEphemeralInk(store, (s) => s.strokes.length > 0);
-
-    const drawn = !!stored?.length || inkDrawn;
-
-    const stage = useMemo(
-        () =>
-            drawn || strikeN
-                ? {
-                      stored: stored ?? NO_STORED,
-                      ink: store,
-                      strike: strikeN ? { n: strikeN, intensity } : null,
-                  }
-                : undefined,
-        [drawn, stored, store, strikeN, intensity]
-    );
+    const keys = useDeskKeys({ dm, available, hasInk, rows, live, setMode });
 
     return {
         stage,

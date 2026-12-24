@@ -2,27 +2,14 @@
 
 import { type KeyboardEvent, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import {
-    ChevronDown,
-    ChevronUp,
-    Copy,
-    Eye,
-    EyeOff,
-    MoreHorizontal,
-    Trash2,
-} from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
+
+import { LayerNameInput } from './LayerNameInput';
+import { LayerRowMenu } from './LayerRowMenu';
 
 import { HudButton } from '@/components/hud';
 import { HudToolTile } from '@/components/hud/tool/HudToolTile';
 import { layerIcon } from '@/components/show/layer-icon';
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { Input } from '@/components/ui/input';
-import { LAYER_NAME_MAX } from '@/lib/constants/show';
 import type { LayerEditing } from '@/lib/hooks/show';
 import { cn } from '@/lib/utils';
 import type { SlideLayer } from '@/types/show-layers';
@@ -44,23 +31,13 @@ export function LayerRow({
 }: LayerRowProps) {
     const te = useTranslations('showEditor');
 
-    const [draft, setDraft] = useState<string | null>(null);
+    const [renaming, setRenaming] = useState(false);
 
     const { id } = layer;
 
     const { actions, tools } = edit;
 
     const hidden = edit.hidden.has(id);
-
-    const commit = () => {
-        if (draft === null) return;
-
-        const name = draft.trim();
-
-        if (name !== label) actions.update(id, { name: name || null });
-
-        setDraft(null);
-    };
 
     const top = place.index === place.count - 1;
 
@@ -71,7 +48,7 @@ export function LayerRow({
 
         if (e.key === 'F2') {
             e.preventDefault();
-            setDraft(label);
+            setRenaming(true);
         } else if (e.altKey && e.key === 'ArrowUp' && !top) {
             e.preventDefault();
             actions.move(id, place.index + 1);
@@ -99,31 +76,22 @@ export function LayerRow({
             )}
         >
             <Icon aria-hidden className="size-5 shrink-0" />
-            {draft === null ? (
+            {renaming ? (
+                <LayerNameInput
+                    name={label}
+                    onRename={(name) => actions.update(id, { name })}
+                    onClose={() => setRenaming(false)}
+                />
+            ) : (
                 <HudButton
                     aria-current={selected}
                     title={te('layers.select.hint')}
                     onClick={() => tools.select({ layerId: id })}
-                    onDoubleClick={() => setDraft(label)}
+                    onDoubleClick={() => setRenaming(true)}
                     className="h-8 min-w-0 flex-1 truncate rounded-sm px-1 text-left text-sm"
                 >
                     {label}
                 </HudButton>
-            ) : (
-                <Input
-                    autoFocus
-                    aria-label={te('layers.renameLabel')}
-                    maxLength={LAYER_NAME_MAX}
-                    value={draft}
-                    onChange={(e) => setDraft(e.target.value)}
-                    onBlur={commit}
-                    onKeyDown={(e) => {
-                        if (e.key === 'Enter') commit();
-
-                        if (e.key === 'Escape') setDraft(null);
-                    }}
-                    className="h-8 min-w-0 flex-1"
-                />
             )}
             <HudButton
                 aria-label={te(`layers.start.${start}.name`)}
@@ -151,44 +119,7 @@ export function LayerRow({
                 }}
                 onClick={() => edit.toggleHidden(id)}
             />
-            <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                    <HudButton
-                        aria-label={te('layers.more')}
-                        title={te('layers.more')}
-                        className="hud-tool-cell pointer-coarse:min-h-0"
-                    >
-                        <MoreHorizontal aria-hidden />
-                    </HudButton>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                    <DropdownMenuItem
-                        disabled={top}
-                        onSelect={() => actions.move(id, place.index + 1)}
-                    >
-                        <ChevronUp aria-hidden />
-                        {te('layers.moveUp.name')}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                        disabled={bottom}
-                        onSelect={() => actions.move(id, place.index - 1)}
-                    >
-                        <ChevronDown aria-hidden />
-                        {te('layers.moveDown.name')}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => actions.duplicate(id)}>
-                        <Copy aria-hidden />
-                        {te('layers.duplicate.name')}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                        variant="destructive"
-                        onSelect={() => actions.remove(id)}
-                    >
-                        <Trash2 aria-hidden />
-                        {te('layers.remove.name')}
-                    </DropdownMenuItem>
-                </DropdownMenuContent>
-            </DropdownMenu>
+            <LayerRowMenu id={id} place={place} actions={actions} />
         </div>
     );
 }

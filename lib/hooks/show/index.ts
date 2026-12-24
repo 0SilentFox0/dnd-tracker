@@ -1,4 +1,4 @@
-export type { SelectionFrame } from './canvas/layer-gestures';
+export type { SelectionFrame } from './canvas/selection-frame';
 export type { CanvasTools } from './canvas/useCanvasTools';
 export {
     type LayerEditing,
@@ -31,5 +31,9 @@ export { type ShowHostMode, useShowHostMode } from './useShowHostMode';
 export { useShowKeys } from './useShowKeys';
 export { useShowState } from './useShowState';
 export { useSlideFileDrop } from './useSlideFileDrop';
+export { useSlideFilePick } from './useSlideFilePick';
+export { useSlideForm } from './useSlideForm';
+export { useSlideGeneration } from './useSlideGeneration';
 export { useSlideLayers } from './useSlideLayers';
 export { useSlideUpload } from './useSlideUpload';
+export { useThumbMove } from './useThumbMove';

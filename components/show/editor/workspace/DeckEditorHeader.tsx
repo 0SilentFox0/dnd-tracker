@@ -1,27 +1,14 @@
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import {
-    ArrowLeft,
-    Clapperboard,
-    MoreHorizontal,
-    Play,
-    Save,
-} from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 
 import { DeckSceneSelect } from '../DeckSceneSelect';
+import { DeckHeaderMenu } from './DeckHeaderMenu';
 
 import { Button } from '@/components/ui/button';
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
-import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { SaveButton } from '@/components/ui/save-button';
 import { DECK_TITLE_MAX } from '@/lib/constants/show';
 import { usePendingSaveStatus } from '@/lib/hooks/common';
@@ -43,10 +30,6 @@ export function DeckEditorHeader({
     const t = useTranslations('show');
 
     const te = useTranslations('showEditor');
-
-    const tc = useTranslations('common');
-
-    const [sceneOpen, setSceneOpen] = useState(false);
 
     const { draft, dispatch, dirty, saving } = editor;
 
@@ -134,53 +117,16 @@ export function DeckEditorHeader({
                     {t('startShow')}
                 </Button>
             </div>
-            <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        aria-label={tc('actions.more')}
-                        className="relative shrink-0 sm:hidden"
-                    >
-                        <MoreHorizontal aria-hidden />
-                        {dirty && (
-                            <span
-                                aria-hidden
-                                className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-hud-accent"
-                            />
-                        )}
-                    </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                    <DropdownMenuItem onSelect={() => setSceneOpen(true)}>
-                        <Clapperboard aria-hidden />
-                        {t('sceneSelect.label')}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                        disabled={saveBlocked || saving || !dirty}
-                        onSelect={save}
-                    >
-                        <Save aria-hidden />
-                        {tc('actions.save')}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                        disabled={actions.startDisabled}
-                        onSelect={actions.startShow}
-                    >
-                        <Play aria-hidden />
-                        {t('startShow')}
-                    </DropdownMenuItem>
-                </DropdownMenuContent>
-            </DropdownMenu>
-            <ResponsiveDialog
-                hud
-                open={sceneOpen}
-                onOpenChange={setSceneOpen}
-                title={t('sceneSelect.label')}
-            >
-                <DeckSceneSelect campaignId={campaignId} deck={deck} />
-            </ResponsiveDialog>
+            <DeckHeaderMenu
+                campaignId={campaignId}
+                deck={deck}
+                dirty={dirty}
+                save={{ run: save, disabled: saveBlocked || saving || !dirty }}
+                show={{
+                    start: actions.startShow,
+                    disabled: actions.startDisabled,
+                }}
+            />
         </header>
     );
 }

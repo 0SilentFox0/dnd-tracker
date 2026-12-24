@@ -158,4 +158,27 @@ describe('useDeckWorkspace', () => {
             MAX_SLIDES_PER_DECK
         );
     });
+
+    it('removing another slide keeps the selection and the index in step', () => {
+        const { result } = setup(['a', 'b', 'c']);
+
+        act(() => result.current.workspace.select('c'));
+        act(() => result.current.workspace.removeWithUndo('a'));
+        expect(result.current.workspace).toMatchObject({ selectedId: 'c', index: 1 });
+
+        act(() => result.current.workspace.toasts[0].action?.onClick());
+        expect(result.current.draft.slides.map((x) => x.id)).toEqual(['a', 'b', 'c']);
+        expect(result.current.workspace.selectedId).toBe('a');
+    });
+
+    it('a slide removed elsewhere hands the selection to its place', () => {
+        const { result } = setup(['a', 'b', 'c']);
+
+        act(() => result.current.workspace.select('b'));
+        act(() => result.current.dispatch({ type: 'remove', id: 'b' }));
+        expect(result.current.workspace).toMatchObject({ selectedId: 'c', index: 1 });
+
+        act(() => result.current.dispatch({ type: 'remove', id: 'c' }));
+        expect(result.current.workspace).toMatchObject({ selectedId: 'a', index: 0 });
+    });
 });

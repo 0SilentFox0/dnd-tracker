@@ -9,6 +9,8 @@ export {
     useBattleMapTiles,
     usePatchBattleMapTiles,
 } from './useBattleMaps';
+export { useDetachMapArt } from './useDetachMapArt';
+export { useEditorCanvas } from './useEditorCanvas';
 export { type EditorGenerator, useEditorGenerator } from './useEditorGenerator';
 export { useFreshMapSaveBase } from './useFreshMapSaveBase';
 export { useGeneratorSetup } from './useGeneratorSetup';
