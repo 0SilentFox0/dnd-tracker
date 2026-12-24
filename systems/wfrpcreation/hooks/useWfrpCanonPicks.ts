@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 
+import { clamp } from '@/lib/utils/common/clamp';
 import type { CharacteristicKey } from '@/systems/wfrp/rules/public';
 import {
     type CanonPicks,
@@ -32,7 +33,7 @@ function steppedSkills(
         CAREER_SKILL_PURCHASES - others
     );
 
-    return { ...skills, [skill]: Math.max(0, Math.min(ceiling, own + delta)) };
+    return { ...skills, [skill]: clamp(own + delta, 0, ceiling) };
 }
 
 function steppedBonus(
@@ -49,7 +50,7 @@ function steppedBonus(
     return {
         ...distribution,
         // a value above the cap (the mode has changed) still goes down one by one
-        [key]: Math.max(0, Math.min(Math.max(own, cap - others), own + delta)),
+        [key]: clamp(own + delta, 0, Math.max(own, cap - others)),
     };
 }
 
