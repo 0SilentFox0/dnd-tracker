@@ -207,11 +207,9 @@ export const PLAYER_DASHBOARD_SECTIONS: DashboardSection[] = [
 /** Libraries players can browse read-only (same pages as the DM's, edit controls hidden). */
 export const PLAYER_LIBRARY_KEYS: readonly string[] = [
     'spells',
-    'skills',
     'units',
     'races',
     'feats',
-    'classes',
 ];
 
 export function playerLibrarySectionsFor(

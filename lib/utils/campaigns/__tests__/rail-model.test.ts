@@ -177,9 +177,8 @@ describe('campaignRailGroups for a player', () => {
     it('shows only the read-only player libraries', () => {
         const libs = keysOf(campaignRailGroups(player), 'libraries');
 
-        expect(libs).toEqual(
-            expect.arrayContaining(['spells', 'skills', 'units'])
-        );
+        expect(libs).toEqual(expect.arrayContaining(['spells', 'units']));
+        expect(libs).not.toContain('skills');
         expect(libs).not.toContain('artifacts');
         expect(libs).not.toContain('rules');
     });

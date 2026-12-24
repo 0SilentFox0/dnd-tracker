@@ -7,11 +7,60 @@ import {
     DM_DASHBOARD_SECTIONS,
     dmDashboardSectionsFor,
     PLAYER_DASHBOARD_SECTIONS,
+    PLAYER_LIBRARY_KEYS,
 } from '@/lib/constants/campaign-dashboard';
 import { matchesQuery } from '@/lib/utils/common/text-search';
 import uk from '@/messages/uk/dashboard.json';
 
 const ALL = [...DM_DASHBOARD_SECTIONS, ...PLAYER_DASHBOARD_SECTIONS];
+
+/** Guards that send a player back to the campaign */
+const DM_GATE =
+    /requireCampaignDM|requireMapLibrary|dmSectionLayout|loadSystemDmPage/;
+
+function gatedFiles(href: string): string[] {
+    const root = path.join(process.cwd(), 'app/(app)/campaigns/[id]');
+
+    const rel = href.replace(/^\/campaigns\/x/, '');
+
+    const dir = fs.existsSync(path.join(root, rel))
+        ? rel
+        : '/dm/system/[section]/[[...rest]]';
+
+    const parts = dir.split('/').filter(Boolean);
+
+    return [
+        ...parts.map((_, i) => [...parts.slice(0, i + 1), 'layout.tsx']),
+        [...parts, 'page.tsx'],
+    ]
+        .map((p) => path.join(root, ...p))
+        .filter(
+            (file) =>
+                fs.existsSync(file) &&
+                DM_GATE.test(fs.readFileSync(file, 'utf8'))
+        );
+}
+
+describe('what a player is offered', () => {
+    const offered = [
+        ...PLAYER_DASHBOARD_SECTIONS,
+        ...DM_DASHBOARD_SECTIONS.filter((s) =>
+            PLAYER_LIBRARY_KEYS.includes(s.key)
+        ),
+    ];
+
+    it.each(offered.map((s) => [s.key, s.href('x')]))(
+        '%s opens for a player',
+        (_key, href) => {
+            expect(gatedFiles(href)).toEqual([]);
+        }
+    );
+
+    it('knows a page only the DM opens', () => {
+        expect(gatedFiles('/campaigns/x/dm/artifacts')).toHaveLength(1);
+        expect(gatedFiles('/campaigns/x/dm/system/skills')).toHaveLength(1);
+    });
+});
 
 describe('dashboard sections', () => {
     it.each(ALL.map((s) => [s.key, s.href('x')]))(
