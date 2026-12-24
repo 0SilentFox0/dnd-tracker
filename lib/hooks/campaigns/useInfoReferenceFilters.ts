@@ -104,6 +104,16 @@ function filterOptions(
     };
 }
 
+const visibleSections = (
+    section: SectionTab,
+    classMode: boolean
+): ReferenceFilters['visible'] => ({
+    skills: !classMode && (section === 'all' || section === 'skills'),
+    spells: section === 'all' || section === 'spells',
+    artifacts: section === 'all' || section === 'artifacts',
+    classes: classMode && (section === 'all' || section === 'classes'),
+});
+
 function useReferenceResults(
     { skills, spells, artifacts, classes }: ReferenceSource,
     { values, search }: { values: FilterValues; search: string },
@@ -245,23 +255,16 @@ export function useInfoReferenceFilters(
         setValues(NO_FILTERS);
     };
 
-    const showSkills =
-        !classMode && (section === 'all' || section === 'skills');
+    const visible = visibleSections(section, classMode);
 
-    const showSpells = section === 'all' || section === 'spells';
+    const classesEmpty = visible.classes && results.filteredClasses.length === 0;
 
-    const showArtifacts = section === 'all' || section === 'artifacts';
+    const skillsEmpty = visible.skills && results.filteredSkills.length === 0;
 
-    const showClasses =
-        classMode && (section === 'all' || section === 'classes');
+    const spellsEmpty = visible.spells && results.filteredSpells.length === 0;
 
-    const classesEmpty = showClasses && results.filteredClasses.length === 0;
-
-    const skillsEmpty = showSkills && results.filteredSkills.length === 0;
-
-    const spellsEmpty = showSpells && results.filteredSpells.length === 0;
-
-    const artifactsEmpty = showArtifacts && results.filteredArtifacts.length === 0;
+    const artifactsEmpty =
+        visible.artifacts && results.filteredArtifacts.length === 0;
 
     const filters: ReferenceFilters = {
         search: { value: searchQuery, set: setSearchQuery },
@@ -270,12 +273,7 @@ export function useInfoReferenceFilters(
         hasActive: hasActiveFilters,
         classMode,
         clearAll: clearAllFilters,
-        visible: {
-            skills: showSkills,
-            spells: showSpells,
-            artifacts: showArtifacts,
-            classes: showClasses,
-        },
+        visible,
         skill: {
             mainSkill: { ...field('mainSkill'), options: options.mainSkill },
         },
@@ -302,10 +300,10 @@ export function useInfoReferenceFilters(
         results,
         ui: {
             shown: {
-                skills: showSkills && !skillsEmpty,
-                spells: showSpells && !spellsEmpty,
-                artifacts: showArtifacts && !artifactsEmpty,
-                classes: showClasses && !classesEmpty,
+                skills: visible.skills && !skillsEmpty,
+                spells: visible.spells && !spellsEmpty,
+                artifacts: visible.artifacts && !artifactsEmpty,
+                classes: visible.classes && !classesEmpty,
             },
             skillsEmpty,
             spellsEmpty,
@@ -313,10 +311,10 @@ export function useInfoReferenceFilters(
             classesEmpty,
             nothingFound:
                 section === 'all' &&
-                (!showSkills || skillsEmpty) &&
+                (!visible.skills || skillsEmpty) &&
                 spellsEmpty &&
                 artifactsEmpty &&
-                (!showClasses || classesEmpty),
+                (!visible.classes || classesEmpty),
         },
     };
 }
