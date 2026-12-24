@@ -1,51 +1,26 @@
 import { value } from '../characteristics/derive';
-import { applyWfrpConditionTo, reduceWfrpCondition } from '../conditions/apply';
+import { applyWfrpConditionTo } from '../conditions/apply';
+import { reduceWfrpCondition } from '../conditions/reduce';
 import { editionOf } from '../edition';
-import { hasQuality } from '../equipment/qualities';
 import {
-    qualityEffects,
     type QualityInflict,
     qualityInflicts,
     qualityStunsOnHead,
 } from '../equipment/quality-effects';
-import { wfrpExt } from '../extensions';
-import { reverseRoll } from '../percentile';
-import { ATTACK_SLOT } from '../slots';
-import { breathDamage } from '../traits/breath';
 import { BREATH_CONDITION } from '../traits/constants';
-import { grantedApAt } from '../traits/granted-armour';
 import { withFireWounds } from '../traits/regeneration';
-import {
-    attackWardSource,
-    sizeDamageBonus,
-    sizeMeleeDamage,
-} from '../traits/size';
+import { attackWardSource } from '../traits/size';
 import { helplessKillsOf, isHelpless } from './attack-mods/helpless';
+import { type BaseDamage, baseDamage } from './base-damage';
 import { applyWfrpCrit } from './crit-effect';
 import { type CritResult, rollCrit } from './crit-table';
-import { computeWfrpDamage } from './damage';
-import { talentDamage } from './damage-bonus';
-import {
-    damageResult,
-    damageStep,
-    damageSteps,
-    wardSaved,
-} from './damage-steps';
+import { damageResult, damageStep, wardSaved } from './damage-steps';
 import { asLocation, sideOf } from './location';
 import { martyrRedirect } from './martyr';
-import { chargeSb } from './mounted';
-import {
-    apAt,
-    markedApAt,
-    nonMetalApAt,
-    participantChars,
-    participantStats,
-    withArmourWear,
-} from './participant';
+import { markedApAt, participantChars, withArmourWear } from './participant';
 import { pointBlankBetween } from './range-band';
-import { weaponDamageOf, weaponOnHit, weaponRefsOf } from './weapon-refs';
-import { canonWeaponUse } from './weapon-use';
-import { isBrokenWeapon, wornWeaponDamage } from './weapon-wear';
+import { weaponOnHit } from './weapon-refs';
+import { isBrokenWeapon } from './weapon-wear';
 
 import { AttackType } from '@/lib/constants/battle';
 import { attackKindOf, gridOf, textRef } from '@/lib/utils/battle/kit';
@@ -70,10 +45,6 @@ const isOddDouble = (roll: number | undefined): boolean =>
     roll < 100 &&
     roll % 11 === 0 &&
     (roll / 11) % 2 === 1;
-
-/** Partial (p306) */
-const partialIgnored = (roll: number | undefined): boolean =>
-    roll !== undefined && reverseRoll(roll === 0 ? 100 : roll) % 2 === 0;
 
 const critRank = (c: CritResult) =>
     c.death ? Infinity : Number(c.id.split('.')[1]);
@@ -176,126 +147,6 @@ function mitigationAfterHit({
         return { participant, message: message ?? '' };
     };
 }
-
-const groupDamage = (ctx: MitigateCtx) =>
-    (wfrpExt(ctx.rules).combat?.damageBonus ?? [])
-        .map((part) => part(ctx))
-        .filter((extra) => extra.value !== 0);
-
-function baseDamage(
-    ctx: MitigateCtx,
-    soakBonus: number,
-    edition: ReturnType<typeof editionOf>,
-    location: ReturnType<typeof asLocation>
-) {
-    const { attacker, target } = ctx;
-
-    const ownSb = participantStats(attacker)?.sb ?? 0;
-
-    const sb =
-        edition.actionsModel === 'canon' ? chargeSb(attacker, ownSb) : ownSb;
-
-    const slot = ATTACK_SLOT.read(ctx.attack.system);
-
-    const breath = edition.traitModel === 'canon' ? slot?.breath : undefined;
-
-    if (breath === 'smoke') return undefined;
-
-    const gear = edition.gearModel;
-
-    const refs =
-        gear === 'canon'
-            ? canonWeaponUse(attacker, ctx.attack).refs
-            : weaponRefsOf(attacker, ctx.attack);
-
-    const effectDamage = weaponDamageOf(
-        attacker,
-        ctx.attack,
-        gear === 'canon'
-            ? wornWeaponDamage(ctx.weapon, attacker, ctx.attack)
-            : ctx.weapon
-    );
-
-    const stats = participantStats(target);
-
-    const talent = talentDamage(attacker, ctx.attack);
-
-    const ignoredAp =
-        gear === 'canon'
-            ? Math.max(
-                  (ctx.crit || talent.ignoreWeakpoints) &&
-                      hasQuality(refs.qualities, 'impale')
-                      ? markedApAt(stats, 'weakpoints', location)
-                      : 0,
-                  talent.ignorePartial || partialIgnored(ctx.attackRoll)
-                      ? markedApAt(stats, 'partial', location)
-                      : 0
-              )
-            : 0;
-
-    const ap = effectDamage.ignoreAp
-        ? 0
-        : Math.max(
-              0,
-              Math.max(
-                  breath === 'electricity'
-                      ? nonMetalApAt(stats, location)
-                      : apAt(stats, location),
-                  grantedApAt(target, location)
-              ) - ignoredAp
-          );
-
-    const { effect, steps: qualitySteps } = qualityEffects(
-        refs,
-        {
-            attackRoll: ctx.attackRoll ?? 0,
-            netSl: ctx.margin,
-            crit: ctx.crit,
-            sb,
-            ap,
-        },
-        gear
-    );
-
-    const margin = effect.noSlDamage ? 0 : ctx.margin;
-
-    const appliedSb = slot?.noSb ? 0 : sb;
-
-    const size =
-        edition.sizeModel === 'canon'
-            ? sizeMeleeDamage(attacker, ctx.attack, sb, ctx.offTurn)
-            : sizeDamageBonus(
-                  attacker,
-                  target,
-                  effectDamage.weapon + appliedSb + margin
-              );
-
-    const base = computeWfrpDamage({
-        weapon: breath
-            ? breathDamage(breath, {
-                  sb: participantStats(attacker)?.sb ?? 0,
-                  tb: participantStats(attacker)?.tb ?? 0,
-              })
-            : effectDamage.weapon,
-        sb: appliedSb,
-        netSl: margin,
-        size,
-        tb: (stats?.tb ?? 0) + soakBonus,
-        ap,
-        extra: [
-            ...qualitySteps,
-            ...groupDamage(ctx),
-            ...(talent.value
-                ? [{ key: 'damageBonus', value: talent.value }]
-                : []),
-        ],
-        minDamage: effect.minDamage,
-    });
-
-    return { base, steps: damageSteps(base), refs, effect, breath, stats };
-}
-
-type BaseDamage = NonNullable<ReturnType<typeof baseDamage>>;
 
 /** Rule `edition.helplessKills`: a hit on a helpless target kills it (p166 optional) */
 const killsOutright = (

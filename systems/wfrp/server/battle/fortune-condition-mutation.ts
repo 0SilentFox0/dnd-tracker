@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
 import { fateSpendsOn } from '../../rules/combat/fate';
-import { reduceWfrpConditionIn } from '../../rules/conditions/apply';
 import { isWfrpConditionKey } from '../../rules/conditions/catalog';
+import { reduceWfrpConditionIn } from '../../rules/conditions/reduce';
 import { spentFortune } from '../../rules/percentile/fortune';
 import { wfrpState, withWfrpState } from '../../rules/state';
 

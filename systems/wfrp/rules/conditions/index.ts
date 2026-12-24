@@ -1,7 +1,4 @@
-import {
-    reduceWfrpConditionIn,
-    UNTIMED_CONDITIONS,
-} from './apply';
+import { UNTIMED_CONDITIONS } from './apply';
 import { applyWfrpConditionGained } from './apply-gained';
 import {
     isWfrpConditionKey,
@@ -12,6 +9,7 @@ import {
 import { concealWfrpLine, isWfrpMiscastLine } from './conceal';
 import { attemptWfrpConditionEnd } from './end-test';
 import { wfrpConditions } from './levels';
+import { reduceWfrpConditionIn } from './reduce';
 
 import type { RuleSystemConditions } from '@/lib/utils/rules/systems/types';
 

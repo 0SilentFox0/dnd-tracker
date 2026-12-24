@@ -13,9 +13,10 @@ import { participantChars, participantStats } from '../combat/participant';
 import { editionOf } from '../edition';
 import { resolvePercentileTest } from '../percentile';
 import { withFireWounds } from '../traits/regeneration';
-import { applyWfrpConditionTo, reduceWfrpCondition } from './apply';
+import { applyWfrpConditionTo } from './apply';
 import { BLEEDING_UNCONSCIOUS_CHANCE_PER_LEVEL } from './catalog';
 import { conditionLevel } from './levels';
+import { reduceWfrpCondition } from './reduce';
 import { selfSlMod } from './test-mod';
 
 import { CombatStatus } from '@/lib/constants/battle';

@@ -22,7 +22,7 @@ import {
 } from '../percentile/test-bonus';
 import { WFRP_TEST_GROUPS } from '../percentile/test-groups';
 import { wfrpState } from '../state';
-import { applyWfrpConditionTo, reduceWfrpCondition } from './apply';
+import { applyWfrpConditionTo } from './apply';
 import {
     isWfrpConditionKey,
     WFRP_CONDITION_REGISTRY,
@@ -30,6 +30,7 @@ import {
 } from './catalog';
 import { conditionRuleOf } from './condition-rules';
 import { conditionLevel } from './levels';
+import { reduceWfrpCondition } from './reduce';
 import { selfSlMod, selfTestMod } from './test-mod';
 
 import { dynamicTextRef, type Ruleset, textRef } from '@/lib/utils/battle/kit';

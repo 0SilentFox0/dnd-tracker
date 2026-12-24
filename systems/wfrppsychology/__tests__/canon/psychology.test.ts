@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { wfrpFearRound } from '../../rules/fear-round';
+
 import {
     AttackType,
     CombatStatus,
@@ -20,10 +22,7 @@ import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
 import { isAfraid, isAfraidOf } from '@/systems/wfrppsychology/rules/fear';
-import {
-    wfrpFearRound,
-    wfrpPsychology,
-} from '@/systems/wfrppsychology/rules/psychology';
+import { wfrpPsychology } from '@/systems/wfrppsychology/rules/psychology';
 import { psychologyState, withPsychologyState } from '@/systems/wfrppsychology/rules/state';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 

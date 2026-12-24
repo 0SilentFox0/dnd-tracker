@@ -8,11 +8,9 @@ import {
     participantChars,
     participantStats,
 } from '../../rules/combat/participant';
-import {
-    applyWfrpConditionTo,
-    reduceWfrpCondition,
-} from '../../rules/conditions/apply';
+import { applyWfrpConditionTo } from '../../rules/conditions/apply';
 import { conditionLevel } from '../../rules/conditions/levels';
+import { reduceWfrpCondition } from '../../rules/conditions/reduce';
 import {
     selfModes,
     selfSlMod,

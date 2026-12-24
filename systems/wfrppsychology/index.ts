@@ -1,3 +1,5 @@
+import { wfrpFearRound } from './rules/fear-round';
+
 import { defineAddon } from '@/lib/utils/rules/systems/compose';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 import {
@@ -20,7 +22,7 @@ import {
 } from '@/systems/wfrppsychology/rules/passions';
 import { wfrpFlagellantFrenzy } from '@/systems/wfrppsychology/rules/passions/flagellant';
 import { wfrpVentAfterAttack } from '@/systems/wfrppsychology/rules/passions/vent';
-import { wfrpFearRound, wfrpPsychology } from '@/systems/wfrppsychology/rules/psychology';
+import { wfrpPsychology } from '@/systems/wfrppsychology/rules/psychology';
 import { wfrpPsychologyGate } from '@/systems/wfrppsychology/rules/psychology-gate';
 import {
     PSYCHOLOGY,

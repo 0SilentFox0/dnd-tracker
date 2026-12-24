@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { applyWfrpConditionTo, reduceWfrpCondition } from '../apply';
+import { applyWfrpConditionTo } from '../apply';
 import type { WfrpConditionKey } from '../catalog';
+import { reduceWfrpCondition } from '../reduce';
 
 import { CombatStatus } from '@/lib/constants/battle';
 import { textOf } from '@/lib/i18n/test/text';

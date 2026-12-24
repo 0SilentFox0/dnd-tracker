@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { applyWfrpCondition, reduceWfrpConditionIn } from '../apply';
+import { applyWfrpCondition } from '../apply';
 import {
     BLEEDING_UNCONSCIOUS_CHANCE_PER_LEVEL,
     WFRP_CONDITION_MAX_LEVEL,
@@ -8,6 +8,7 @@ import {
 } from '../catalog';
 import { WFRP_CONDITIONS } from '../index';
 import { conditionLevel, wfrpConditions } from '../levels';
+import { reduceWfrpConditionIn } from '../reduce';
 
 import { CombatStatus, EffectMarker } from '@/lib/constants/battle';
 import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';

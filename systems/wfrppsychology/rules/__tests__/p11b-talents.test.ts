@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { wfrpFearRound } from '../fear-round';
+
 import { CombatStatus, ParticipantSide } from '@/lib/constants/battle';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { AfterAttackCtx } from '@/lib/utils/rules/systems/types';
@@ -9,7 +11,6 @@ import { canonRules } from '@/systems/wfrp/rules/combat/resolve-attack/__tests__
 import { applyWfrpConditionTo } from '@/systems/wfrp/rules/conditions/apply';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
 import { hatredSl, wfrpHatredKill } from '@/systems/wfrppsychology/rules/passions';
-import { wfrpFearRound } from '@/systems/wfrppsychology/rules/psychology';
 import {
     type PsychologyState,
     psychologyState,
