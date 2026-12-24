@@ -3,7 +3,8 @@
 import { type ReactNode, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { fitRows, isLong, PickList, type PickRow } from './PickList';
+import { fitRows, isLong, PickList } from './PickList';
+import type { PickRow } from './PickOption';
 import { useShownRow } from './useShownRow';
 
 import { HudButton } from '@/components/hud';
