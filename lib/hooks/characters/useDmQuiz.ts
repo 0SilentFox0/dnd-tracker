@@ -7,10 +7,10 @@ import { useCharacterForm } from './useCharacterForm';
 import { useCharacterQuiz } from './useCharacterQuiz';
 import { useCreateCharacter } from './useCharacters';
 import { useFirstOption } from './useFirstOption';
+import { useQuizLeaveGuard } from './useQuizLeaveGuard';
 
 import type { CharacterTypeValue } from '@/lib/constants/characters';
 import { useCampaignMembers } from '@/lib/hooks/campaigns';
-import { useUnsavedChangesGuard } from '@/lib/hooks/common';
 import { useRaces } from '@/lib/hooks/races';
 import {
     buildDefaultQuiz,
@@ -158,17 +158,12 @@ export function useDmQuiz({
         storageKey: `character-quiz:${campaignId}`,
     });
 
-    // a default race or class is filled in by itself, so the form is compared by what only the DM can do
-    const started =
+    useQuizLeaveGuard(
         quiz.stepIndex > 0 ||
-        !!basicInfo.data.name.trim() ||
-        !!basicInfo.data.avatar;
-
-    const [touched, setTouched] = useState(false);
-
-    if (started && !touched) setTouched(true);
-
-    useUnsavedChangesGuard(touched && !created);
+            !!basicInfo.data.name.trim() ||
+            !!basicInfo.data.avatar,
+        created
+    );
 
     const answers = useQuizSubmit(quiz, form.actions.handleSubmit);
 

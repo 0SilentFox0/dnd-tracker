@@ -16,6 +16,8 @@ export function useWfrpIdentityDraft({
         initialIdentity ?? { name: '' }
     );
 
+    const [opened] = useState(identity);
+
     const [bgTouched, setBgTouched] = useState(false);
 
     const [applied, setApplied] = useState({
@@ -65,5 +67,5 @@ export function useWfrpIdentityDraft({
         },
     };
 
-    return { identity, view, applyStory };
+    return { identity, edited: identity !== opened, view, applyStory };
 }

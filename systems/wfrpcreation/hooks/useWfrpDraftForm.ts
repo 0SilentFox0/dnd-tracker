@@ -10,7 +10,11 @@ import {
     CharacterType,
     type CharacterTypeValue,
 } from '@/lib/constants/characters';
-import { useCampaignMembers, useCharacterQuiz } from '@/lib/hooks/systems-kit';
+import {
+    useCampaignMembers,
+    useCharacterQuiz,
+    useQuizLeaveGuard,
+} from '@/lib/hooks/systems-kit';
 import { cryptoRandom } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { WfrpDraftIdentityInput } from '@/systems/wfrpcreation/api/draft';
@@ -52,6 +56,7 @@ export function useWfrpDraftForm({
 
     const {
         identity,
+        edited,
         view: identityView,
         applyStory,
     } = useWfrpIdentityDraft({
@@ -88,7 +93,7 @@ export function useWfrpDraftForm({
 
     const [revealed, setRevealed] = useState(false);
 
-    const { run, ...submit } = useWfrpDraftSubmit({
+    const { run, saved, ...submit } = useWfrpDraftSubmit({
         campaignId,
         characterId,
         speciesId: draft.speciesId,
@@ -108,6 +113,8 @@ export function useWfrpDraftForm({
             if (step) quiz.goTo(step);
         },
     });
+
+    useQuizLeaveGuard(quiz.stepIndex > 0 || edited, saved);
 
     const onCreate = () => {
         if (reveal.rolling) return;

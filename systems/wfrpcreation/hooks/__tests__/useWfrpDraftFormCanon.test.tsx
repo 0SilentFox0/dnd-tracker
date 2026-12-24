@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useWfrpDraftForm } from '../useWfrpDraftForm';
 
 import '@/lib/test/install-systems';
+import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advancement/rules';
 import { createWfrpDraft } from '@/systems/wfrpcreation/api/draft';
@@ -81,9 +82,11 @@ vi.mock('@/systems/wfrpcreation/hooks/useRaceProfiles', () => ({
 
 const setup = () => {
     const wrapper = ({ children }: { children: ReactNode }) => (
-        <QueryClientProvider client={new QueryClient()}>
-            {children}
-        </QueryClientProvider>
+        <ConfirmProvider>
+            <QueryClientProvider client={new QueryClient()}>
+                {children}
+            </QueryClientProvider>
+        </ConfirmProvider>
     );
 
     return renderHook(

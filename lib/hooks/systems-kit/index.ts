@@ -48,6 +48,7 @@ export {
     useDmQuiz,
     useDraftPortraits,
     useFirstOption,
+    useQuizLeaveGuard,
     useRollReveal,
     useStash,
     useUpdateCharacter,

@@ -62,6 +62,7 @@ export {
     useUtilityCast,
 } from './useOutOfCombat';
 export { useProfileEditor } from './useProfileEditor';
+export { useQuizLeaveGuard } from './useQuizLeaveGuard';
 export { useReviewCharacter } from './useReviewCharacter';
 export { type RollStep, useRollReveal } from './useRollReveal';
 export { useInstantSheetRoll, useSheetRollThrow } from './useSheetRollThrow';

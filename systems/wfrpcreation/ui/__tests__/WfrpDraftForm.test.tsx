@@ -21,7 +21,9 @@ import {
     updateWfrpDraftIdentity,
 } from '@/systems/wfrpcreation/api/draft';
 
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+const push = vi.hoisted(() => vi.fn());
+
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
 
 vi.mock('@/systems/wfrpcreation/api/draft', () => ({
     createWfrpDraft: vi.fn(),
@@ -527,6 +529,61 @@ describe('WfrpDraftForm', () => {
                     })
                 )
             );
+        });
+
+        describe('leaving by the cancel link', () => {
+            // the DOM would follow the link and the next test would start on that page
+            const stay = (e: Event) => {
+                if ((e.target as Element).closest('a')) e.preventDefault();
+            };
+
+            beforeEach(() => {
+                push.mockReset();
+                window.addEventListener('click', stay);
+            });
+
+            afterEach(() => window.removeEventListener('click', stay));
+
+            const leave = () =>
+                fireEvent.click(
+                    screen.getByRole('link', { name: 'common.actions.cancel' })
+                );
+
+            const question = () =>
+                screen.queryByText('common.confirm.unsavedTitle');
+
+            it('asks nothing while only the default species is picked', () => {
+                mount({ dm: { characterType: 'npc_hero' } });
+                leave();
+
+                expect(question()).toBeNull();
+            });
+
+            it('asks once something is typed', async () => {
+                mount({ dm: { characterType: 'npc_hero' } });
+                typeName('Hans');
+                leave();
+
+                fireEvent.click(
+                    await screen.findByText('common.confirm.leave')
+                );
+                await waitFor(() =>
+                    expect(push).toHaveBeenCalledWith(
+                        '/campaigns/c1/dm/characters'
+                    )
+                );
+            });
+
+            it('asks nothing after the hero is created', async () => {
+                mount({ dm: { characterType: 'npc_hero' } });
+                fill();
+                fireEvent.click(create());
+                await waitFor(() => expect(push).toHaveBeenCalled());
+
+                step('species');
+                leave();
+                expect(question()).toBeNull();
+            });
         });
 
         it('an NPC needs no player', async () => {

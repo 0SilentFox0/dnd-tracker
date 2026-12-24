@@ -114,6 +114,7 @@ export function useWfrpDraftSubmit({
             mutation.mutate({ ...hero, identity });
         },
         isPending: mutation.isPending || mutation.isSuccess,
+        saved: mutation.isSuccess,
         error,
         issueCodes: serverIssueCodes(error),
     };
