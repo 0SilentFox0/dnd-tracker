@@ -1,4 +1,6 @@
+import { wfrpTargetable } from '../combat/targetable';
 import { editionOf } from '../edition';
+import { wfrpResistTest } from '../percentile/resist-test';
 import { ACTION_SLOT } from '../slots';
 import { wfrpState } from '../state';
 import { targetHasTag } from '../traits/creature';
@@ -17,9 +19,7 @@ import {
 import { channelTargetOf, wfrpChannel } from './channel';
 import { wfrpCastReaction } from './dispel-reaction';
 import { wfrpMiscast } from './miscast';
-import { wfrpResistTest } from '../percentile/resist-test';
 import { wfrpSoakSpellDamage, wfrpSpellPower } from './spell-damage';
-import { wfrpTargetable } from '../combat/targetable';
 
 import type { CreatureSize } from '@/lib/constants/monster';
 import { textRef } from '@/lib/utils/battle/kit';

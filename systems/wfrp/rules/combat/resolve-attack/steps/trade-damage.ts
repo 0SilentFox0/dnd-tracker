@@ -1,6 +1,6 @@
-import { applyDisarmMarker } from '../../disarm-marker';
 import { isBiggerThan } from '../../../traits/size';
 import { hasTalent } from '../../../traits/talents';
+import { applyDisarmMarker } from '../../disarm-marker';
 import { withTradeMarker } from '../../trade-markers';
 import type { AttackSetup } from '../setup';
 

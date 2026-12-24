@@ -13,6 +13,7 @@ import {
 import { editionOf } from '../../rules/edition';
 import { resolvePercentileTest } from '../../rules/percentile';
 import { resolveModeSources } from '../../rules/percentile/advantage';
+import { coolTarget, selfTest } from '../../rules/percentile/psych-test';
 import { COOL_REF } from '../../rules/percentile/test-bonus';
 import { wfrpState, withWfrpState } from '../../rules/state';
 import { isFrenzied } from '../../rules/traits/frenzy';
@@ -21,7 +22,6 @@ import {
     hatesTarget,
     isPsychImmune,
 } from '../../rules/traits/passions';
-import { coolTarget, selfTest } from '../../rules/percentile/psych-test';
 import { requireOwnTurnActor } from './preamble';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';

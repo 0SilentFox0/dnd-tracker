@@ -1,11 +1,11 @@
 import { useCallback, useMemo, useState } from 'react';
 
+import { useWfrpCanonPicks } from './creation/useWfrpCanonPicks';
 import {
     type CareerMode,
     STAT_COUNT,
     type StatsMode,
 } from './draft-form-helpers';
-import { useWfrpCanonPicks } from './creation/useWfrpCanonPicks';
 
 import {
     type CanonPicks,

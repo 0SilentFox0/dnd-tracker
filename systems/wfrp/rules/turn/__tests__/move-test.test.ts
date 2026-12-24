@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { wfrpAbilitiesOf } from '../../combat/participant';
 import { applyWfrpConditionTo } from '../../conditions/apply';
-import { conditionLevel } from '../../conditions/levels';
 import { withConditionRule } from '../../conditions/condition-rules';
+import { conditionLevel } from '../../conditions/levels';
 import { wfrpMoveTest } from '../move-test';
 
 import { textRef } from '@/lib/i18n/text-ref';

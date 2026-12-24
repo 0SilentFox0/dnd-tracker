@@ -2,7 +2,6 @@ import { isOutOfFight } from '../combat/critical';
 import { loseMomentum } from '../combat/momentum';
 import { participantStats } from '../combat/participant';
 import { editionOf, type EditionProfile } from '../edition';
-import { conditionLocked, withConditionRule } from './condition-rules';
 import { wfrpState, withWfrpState } from '../state';
 import {
     isWfrpConditionKey,
@@ -11,6 +10,7 @@ import {
     type WfrpConditionKey,
     wfrpConditionMarker,
 } from './catalog';
+import { conditionLocked, withConditionRule } from './condition-rules';
 import { guardCondition, resoluteKeepsMomentum } from './guard';
 import { conditionLevel } from './levels';
 

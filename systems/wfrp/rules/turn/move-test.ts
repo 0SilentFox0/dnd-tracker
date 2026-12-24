@@ -1,7 +1,7 @@
 import { applyWfrpConditionTo } from '../conditions/apply';
 import { isWfrpConditionKey } from '../conditions/catalog';
-import { conditionLevel } from '../conditions/levels';
 import { conditionRulesOf } from '../conditions/condition-rules';
+import { conditionLevel } from '../conditions/levels';
 import { wfrpResistTest } from '../percentile/resist-test';
 
 import {

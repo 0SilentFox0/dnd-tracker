@@ -10,6 +10,7 @@ import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
 import { applyWfrpCondition } from '@/systems/wfrp/rules/conditions/apply';
 import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
 import { editionOf } from '@/systems/wfrp/rules/edition';
+import { selfTest, willTarget } from '@/systems/wfrp/rules/percentile/psych-test';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 import { isFrenzied, nearestFoes } from '@/systems/wfrp/rules/traits/frenzy';
 import { isPsychImmune } from '@/systems/wfrp/rules/traits/passions/effects';
@@ -20,7 +21,6 @@ import {
     norm,
     passionsOf,
 } from '@/systems/wfrp/rules/traits/passions/table';
-import { selfTest, willTarget } from '@/systems/wfrp/rules/percentile/psych-test';
 import { psychologyOf } from '@/systems/wfrp/rules/traits/read';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';

@@ -13,11 +13,11 @@ import { planPeriod } from '@/systems/wfrp/rules/downtime/plan-period';
 import { toCareerData } from '@/systems/wfrp/server/careers/row';
 import type { HeroRow, Locked, Tx } from '@/systems/wfrp/server/downtime/repo';
 import * as repo from '@/systems/wfrp/server/downtime/repo';
+import type { Income } from '@/systems/wfrp/server/downtime/types';
 import {
     loadTalentFeats,
     talentAbilitiesOf,
 } from '@/systems/wfrp/server/talents';
-import type { Income } from '@/systems/wfrp/server/downtime/types';
 import type { CharacterResources } from '@/types/characters';
 import type { FeatData } from '@/types/choices';
 

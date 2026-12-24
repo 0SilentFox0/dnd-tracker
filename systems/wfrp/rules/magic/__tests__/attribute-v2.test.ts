@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { applyWfrpConditionTo } from '../../conditions/apply';
+import { conditionRuleOf } from '../../conditions/condition-rules';
 import { attemptWfrpConditionEnd } from '../../conditions/end-test';
 import { conditionLevel } from '../../conditions/levels';
 import {
@@ -11,7 +12,6 @@ import { WFRP_RULES } from '../../rules-preset';
 import { wfrpState } from '../../state';
 import { wfrpLoreAttribute } from '../attribute';
 import { applyWfrpCleanse } from '../cleanse';
-import { conditionRuleOf } from '../../conditions/condition-rules';
 import { caster } from './fixtures';
 
 import { CombatStatus, EffectMarker } from '@/lib/constants/battle';

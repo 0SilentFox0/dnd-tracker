@@ -15,9 +15,9 @@ import { BoardPanel } from '@/components/quiz/board/BoardPanel';
 import { BoardSection } from '@/components/quiz/board/BoardSection';
 import { CrestIcon } from '@/components/quiz/QuizIcons';
 import { useRovingIndex, useSearch } from '@/lib/hooks/common';
+import { readStatus } from '@/systems/wfrp/rules/careers/status';
 import type { CareerData } from '@/systems/wfrp/rules/careers/types';
 import { CAREER_ROLLS } from '@/systems/wfrp/rules/creation';
-import { readStatus } from '@/systems/wfrp/rules/careers/status';
 
 const MODES = ['rolled', 'choice', 'free'] as const;
 

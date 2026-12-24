@@ -2,6 +2,7 @@ import { applyWfrpCondition } from '../conditions/apply';
 import { selfSlMod, selfTestMod } from '../conditions/test-mod';
 import { EDITION_PROFILES, editionOf, type EditionProfile } from '../edition';
 import { resolvePercentileTest } from '../percentile';
+import { isSuccess, selfTest } from '../percentile/psych-test';
 import { FEAR_REF } from '../percentile/test-bonus';
 import type { FearEntry } from '../slots';
 import { wfrpState, withWfrpState } from '../state';
@@ -12,7 +13,6 @@ import { fearTestBase } from './fear-test';
 import { fearlessOf } from './fearless';
 import { isFrenzied } from './frenzy';
 import { hatesTarget, isPsychImmune } from './passions';
-import { isSuccess, selfTest } from '../percentile/psych-test';
 import { frightensUndead, psychologyOf } from './read';
 
 import {

@@ -5,7 +5,6 @@ import {
 import { skillTarget, value } from '../characteristics/derive';
 import { participantChars } from '../combat/participant';
 import { editionOf } from '../edition';
-import { conditionRuleOf } from './condition-rules';
 import { resolvePercentileTest } from '../percentile';
 import { resolveModeSources } from '../percentile/advantage';
 import {
@@ -24,6 +23,7 @@ import { WFRP_TEST_GROUPS } from '../percentile/test-groups';
 import { wfrpState } from '../state';
 import { applyWfrpConditionTo, reduceWfrpCondition } from './apply';
 import { isWfrpConditionKey, WFRP_CONDITION_REGISTRY } from './catalog';
+import { conditionRuleOf } from './condition-rules';
 import { conditionLevel } from './levels';
 import { selfSlMod, selfTestMod } from './test-mod';
 

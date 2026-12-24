@@ -47,6 +47,7 @@ import { resolveModeSources } from '@/systems/wfrp/rules/percentile/advantage';
 import { DIFFICULTY_SL } from '@/systems/wfrp/rules/percentile/difficulty';
 import { applyFortune } from '@/systems/wfrp/rules/percentile/fortune';
 import { freeRerollOf } from '@/systems/wfrp/rules/percentile/free-reroll';
+import { isSuccess } from '@/systems/wfrp/rules/percentile/psych-test';
 import {
     DODGE_REF,
     mergeModes,
@@ -54,7 +55,6 @@ import {
 } from '@/systems/wfrp/rules/percentile/test-bonus';
 import { ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
 import { BREATH_DEFAULT_BS } from '@/systems/wfrp/rules/traits/constants';
-import { isSuccess } from '@/systems/wfrp/rules/percentile/psych-test';
 
 type Range = ReturnType<typeof rangeContext>;
 

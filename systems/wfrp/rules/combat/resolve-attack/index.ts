@@ -14,11 +14,11 @@ import {
     modLines,
     surroundedNote,
 } from '@/systems/wfrp/rules/combat/resolve-attack/steps/notes';
-import { editionOf } from '@/systems/wfrp/rules/edition';
 import {
     isInvisible,
     withoutInvisibility,
 } from '@/systems/wfrp/rules/combat/targetable';
+import { editionOf } from '@/systems/wfrp/rules/edition';
 import { ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
 import { withWfrpState } from '@/systems/wfrp/rules/state';
 

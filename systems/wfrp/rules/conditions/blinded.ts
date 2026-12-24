@@ -1,5 +1,5 @@
-import { conditionLocked } from './condition-rules';
 import { reduceWfrpCondition } from './apply';
+import { conditionLocked } from './condition-rules';
 import { conditionLevel } from './levels';
 
 import { findParticipant, isActive, replaceParticipant } from '@/lib/utils/battle/kit';

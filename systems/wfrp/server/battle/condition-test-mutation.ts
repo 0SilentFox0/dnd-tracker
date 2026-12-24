@@ -1,9 +1,9 @@
 import { z } from 'zod';
 
 import { engagedFoes, engagementJournal } from '../../rules/combat/engagement';
+import { conditionRuleOf } from '../../rules/conditions/condition-rules';
 import { attemptWfrpConditionEnd } from '../../rules/conditions/end-test';
 import { editionOf } from '../../rules/edition';
-import { conditionRuleOf } from '../../rules/conditions/condition-rules';
 import { wfrpState, withWfrpState } from '../../rules/state';
 import { requireOwnTurnActor } from './preamble';
 

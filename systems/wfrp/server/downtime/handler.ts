@@ -33,10 +33,6 @@ import {
     nextDowntimeState,
     tendPatientIds,
 } from '@/systems/wfrp/server/downtime/set-downtime';
-import {
-    loadTalentFeats,
-    talentAbilitiesOf,
-} from '@/systems/wfrp/server/talents';
 import type { Income } from '@/systems/wfrp/server/downtime/types';
 import { planUndo } from '@/systems/wfrp/server/downtime/undo-period';
 import type {
@@ -44,6 +40,10 @@ import type {
     DowntimePeriodUndoInput,
     DowntimeSetInput,
 } from '@/systems/wfrp/server/downtime-schemas';
+import {
+    loadTalentFeats,
+    talentAbilitiesOf,
+} from '@/systems/wfrp/server/talents';
 import type { Purse } from '@/types/inventory';
 
 function assertDowntimeSupported(access: CampaignAccessResult) {

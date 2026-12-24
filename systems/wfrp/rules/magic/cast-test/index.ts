@@ -4,6 +4,7 @@ import type {
     CastTestResult,
 } from '@/lib/utils/rules/systems/types';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+import { isInvisible, withoutInvisibility } from '@/systems/wfrp/rules/combat/targetable';
 import {
     critBonusOf,
     miscastOf,
@@ -19,7 +20,6 @@ import { canonOvercastDamage } from '@/systems/wfrp/rules/magic/cast-test/target
 import { fortuneGateBlocked } from '@/systems/wfrp/rules/magic/fortune-spell';
 import { overcastExtension } from '@/systems/wfrp/rules/magic/overcast';
 import { prayerExtension, prayerOvercast } from '@/systems/wfrp/rules/magic/prayer-overcast';
-import { isInvisible, withoutInvisibility } from '@/systems/wfrp/rules/combat/targetable';
 import { ACTION_SLOT } from '@/systems/wfrp/rules/slots';
 import type { BattleParticipant } from '@/types/battle';
 import type { GridPoint } from '@/types/battle-grid';

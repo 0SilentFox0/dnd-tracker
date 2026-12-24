@@ -36,11 +36,11 @@ import {
     WfrpTestModSchema,
     WfrpWeaponQualitySchema,
 } from '@/systems/wfrp/rules/ability-effects';
+import { DISARM_CONDITION } from '@/systems/wfrp/rules/combat/disarm-marker';
 import {
     NO_OVERCAST_KINDS,
     PRAYER_KINDS,
 } from '@/systems/wfrp/rules/magic/constants';
-import { DISARM_CONDITION } from '@/systems/wfrp/rules/combat/disarm-marker';
 import { WFRP_TEST_KEYS } from '@/systems/wfrp/rules/magic/test-keys';
 import { DIFFICULTY_SL } from '@/systems/wfrp/rules/percentile/difficulty';
 import { TALENT_KINDS } from '@/systems/wfrp/rules/trait-kinds';

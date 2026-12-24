@@ -13,8 +13,8 @@ import { type EditionProfile } from '@/systems/wfrp/rules/edition';
 import { qualityBlackpowder } from '@/systems/wfrp/rules/equipment/quality-effects';
 import { resolvePercentileTest } from '@/systems/wfrp/rules/percentile';
 import { DIFFICULTY_SL } from '@/systems/wfrp/rules/percentile/difficulty';
-import { isPsychImmune } from '@/systems/wfrp/rules/traits/passions';
 import { coolTarget, isSuccess } from '@/systems/wfrp/rules/percentile/psych-test';
+import { isPsychImmune } from '@/systems/wfrp/rules/traits/passions';
 import type { BattleParticipant } from '@/types/battle';
 
 export function withBlackpowder(

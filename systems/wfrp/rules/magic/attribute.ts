@@ -1,18 +1,18 @@
+import { applyDisarmMarker, DISARM_CONDITION } from '../combat/disarm-marker';
 import { applyWfrpConditionTo } from '../conditions/apply';
 import {
     isWfrpConditionKey,
     type WfrpConditionKey,
 } from '../conditions/catalog';
+import { withConditionRule } from '../conditions/condition-rules';
 import { conditionLevel } from '../conditions/levels';
 import { editionOf } from '../edition';
+import { wfrpResistTest } from '../percentile/resist-test';
 import { applyWfrpArmourWear } from './armour-wear';
 import { entryReaches } from './attribute-tags';
 import { applyWfrpBackfire } from './backfire';
 import { applyWfrpBodyEffects } from './body-effects';
 import { applyWfrpCleanse } from './cleanse';
-import { withConditionRule } from '../conditions/condition-rules';
-import { applyDisarmMarker, DISARM_CONDITION } from '../combat/disarm-marker';
-import { wfrpResistTest } from '../percentile/resist-test';
 import { applyWfrpSlay } from './slay';
 import type { WfrpConditionRule } from './spell-state';
 import {
