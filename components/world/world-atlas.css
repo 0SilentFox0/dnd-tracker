@@ -465,7 +465,7 @@
   position: absolute;
   z-index: 11;
   inset-inline-end: 4.25rem;
-  bottom: .75rem;
+  bottom: calc(.75rem + var(--map-lift, 0px));
   display: flex;
   flex-wrap: wrap;
   gap: .25rem .75rem;
@@ -610,7 +610,7 @@
 
 @media (width < 64rem) {
   .world-journey {
-    inset: auto .5rem .5rem;
+    inset: auto .5rem calc(.5rem + var(--map-lift, 0px));
     width: auto;
     transform: none;
     padding: 6px;
@@ -680,7 +680,7 @@
   .atlas-map[data-world-game] { --pin-hit: 44px; }
 
   .world-map-legend {
-    bottom: 4.5rem;
+    bottom: calc(4.5rem + var(--map-lift, 0px));
     inset-inline: auto .5rem;
     max-width: calc(100% - 1rem);
   }
@@ -725,7 +725,9 @@ body:has([data-shell-fit]) {
 
 .world-game-play-grid,
 .world-game-editor-body,
+/* the call dock floats over the corner of the page; full screen covers it */
 .world-game-viewport {
+  --map-lift: var(--call-dock-h, 0px);
   position: relative;
   min-height: 0;
   flex: 1;
@@ -1244,7 +1246,7 @@ body:has([data-shell-fit]) {
 }
 
 @media (width < 64rem) {
-  .world-journey { top: auto; bottom: .5rem; padding: 6px; max-height: none; width: auto; }
+  .world-journey { top: auto; bottom: calc(.5rem + var(--map-lift, 0px)); padding: 6px; max-height: none; width: auto; }
   .world-journey-header { padding: 0; }
   .world-journey-emblem, .world-journey-inline { display: none; }
   .world-journey-sections { --hud-cell: 40px; width: 100%; }

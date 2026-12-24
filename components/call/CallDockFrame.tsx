@@ -23,7 +23,7 @@ export function CallDockFrame({ children }: { children: ReactNode }) {
     return createPortal(
         <div
             ref={ref}
-            className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex max-w-[calc(100vw-2rem)] flex-col items-end gap-2"
+            className="fixed right-4 bottom-[max(calc(1rem+var(--float-bottom,0px)),env(safe-area-inset-bottom))] z-40 flex max-w-[calc(100vw-2rem)] flex-col items-end gap-2"
         >
             {children}
         </div>,

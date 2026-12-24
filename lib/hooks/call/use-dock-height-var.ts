@@ -4,6 +4,8 @@ import { type RefObject, useEffect } from 'react';
 
 const VAR = '--call-dock-h';
 
+const GAP = 12;
+
 export function useDockHeightVar(ref: RefObject<HTMLElement | null>,
     active = true
 ): void {
@@ -15,7 +17,7 @@ export function useDockHeightVar(ref: RefObject<HTMLElement | null>,
         const root = document.documentElement;
 
         const apply = () =>
-            root.style.setProperty(VAR, `${el.offsetHeight + 8}px`);
+            root.style.setProperty(VAR, `${el.offsetHeight + GAP}px`);
 
         apply();
 

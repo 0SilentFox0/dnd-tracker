@@ -33,7 +33,7 @@ export function ZoomControls({
                     TOOL_BAR,
                     'hud-tool-col-v absolute right-2 z-10 flex flex-col',
                     cover
-                        ? 'bottom-28 lg:bottom-3'
+                        ? 'bottom-[calc(7rem+var(--map-lift,0px))] lg:bottom-[calc(0.75rem+var(--map-lift,0px))]'
                         : 'bottom-14 max-lg:opacity-60 max-lg:focus-within:opacity-100 max-lg:active:opacity-100 lg:bottom-2'
                 )}
             >
