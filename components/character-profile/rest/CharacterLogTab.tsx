@@ -42,7 +42,14 @@ export function CharacterLogTab() {
         const { key, params, textParams } = describeCharacterLog(e, rules.data);
 
         const resolved = Object.fromEntries(
-            Object.entries(textParams ?? {}).map(([k, v]) => [k, text(v)])
+            Object.entries(textParams ?? {}).map(([k, v]) => {
+                const shown = text(v);
+
+                // the texts of a switched-off module are not on the page
+                const lost = typeof v !== 'string' && shown === v.message;
+
+                return [k, lost ? '…' : shown];
+            })
         );
 
         return tr(key, { mutationText: '', ...params, ...resolved });
