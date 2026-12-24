@@ -2,7 +2,7 @@ import type { LockedCharacter, Tx } from './locked-character';
 
 import type { CharacterGate } from '@/lib/server/systems/kit';
 import { systemServerOf } from '@/lib/server/systems/lookup';
-import type { Ruleset } from '@/lib/utils/rules/schema';
+import type { Ruleset } from '@/lib/utils/battle/kit';
 import type { Characteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import type { WfrpPending } from '@/systems/wfrp/rules/spell-state';
 

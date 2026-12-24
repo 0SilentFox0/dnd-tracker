@@ -62,8 +62,7 @@ import { sizeOn5eScale } from './rules/traits/size';
 import { WFRP_TURN } from './rules/turn';
 
 import { COINS } from '@/lib/constants/inventory';
-import { textRef } from '@/lib/i18n/text-ref';
-import { sheetScores } from '@/lib/utils/battle/kit';
+import { sheetScores, textRef } from '@/lib/utils/battle/kit';
 import { noMagic } from '@/lib/utils/battle/spell/none';
 import { composeSystem } from '@/lib/utils/rules/systems/compose';
 import type { SystemData } from '@/lib/utils/rules/systems/slot';

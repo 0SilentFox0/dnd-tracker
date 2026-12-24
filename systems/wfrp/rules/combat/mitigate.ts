@@ -206,6 +206,11 @@ function mitigationAfterHit({
     };
 }
 
+const groupDamage = (ctx: MitigateCtx) =>
+    (wfrpExt(ctx.rules).combat?.damageBonus ?? [])
+        .map((part) => part(ctx))
+        .filter((extra) => extra.value !== 0);
+
 function baseDamage(
     ctx: MitigateCtx,
     soakBonus: number,
@@ -294,10 +299,6 @@ function baseDamage(
                   effectDamage.weapon + appliedSb + margin
               );
 
-    const groupDamage = (wfrpExt(ctx.rules).combat?.damageBonus ?? [])
-        .map((part) => part(ctx))
-        .filter((extra) => extra.value !== 0);
-
     const base = computeWfrpDamage({
         weapon: breath
             ? breathDamage(breath, {
@@ -312,7 +313,7 @@ function baseDamage(
         ap,
         extra: [
             ...qualitySteps,
-            ...groupDamage,
+            ...groupDamage(ctx),
             ...(talent.value
                 ? [{ key: 'damageBonus', value: talent.value }]
                 : []),

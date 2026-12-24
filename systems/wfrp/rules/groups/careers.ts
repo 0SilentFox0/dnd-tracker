@@ -1,7 +1,7 @@
 import { CAREER_READER } from '../careers/characteristics';
 import { describeCareerLog } from '../careers/log';
 
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/utils/battle/kit';
 import type { Addon } from '@/lib/utils/rules/systems/compose';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 

@@ -138,6 +138,17 @@ function fortuneInputOf(
     };
 }
 
+const testedCharacteristics = ({
+    participant,
+    character,
+    rules,
+}: Pick<SheetTestInput, 'participant' | 'character' | 'rules'>) =>
+    withCharMods(
+        foldCharacteristics(readCharacteristics(character), rules),
+        [participant],
+        participant?.basicInfo?.id
+    );
+
 export function rollWfrpSheetTest({
     participant,
     body,
@@ -155,11 +166,7 @@ export function rollWfrpSheetTest({
 
     const id = participant?.basicInfo?.id;
 
-    const c = withCharMods(
-        foldCharacteristics(readCharacteristics(character), rules),
-        [participant],
-        id
-    );
+    const c = testedCharacteristics({ participant, character, rules });
 
     const ref = refOf(body, extra.situations);
 
