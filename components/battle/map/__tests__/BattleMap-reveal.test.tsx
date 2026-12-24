@@ -58,8 +58,8 @@ describe('BattleMap — revealToken', () => {
             />
         );
 
-        const outer = container.querySelector('[data-fx-clip]')!
-            .parentElement as HTMLElement;
+        const outer = container.querySelector('[data-fx-clip]')
+            ?.parentElement as HTMLElement;
 
         const token = container.querySelector(
             '[data-fx-participant="e"][data-fx-anchor="map"]'
