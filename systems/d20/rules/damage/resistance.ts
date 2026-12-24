@@ -1,3 +1,5 @@
+import { d20CanonDamage } from './canon';
+
 import { type Ruleset } from '@/lib/utils/battle/kit';
 
 export function d20CombineResistance(
@@ -6,7 +8,7 @@ export function d20CombineResistance(
 ): number {
     const sum = percents.reduce((a, b) => a + b, 0);
 
-    if (!rules.criticals.doubleDice) return sum;
+    if (!d20CanonDamage(rules)) return sum;
 
     const resist = Math.max(0, ...percents);
 

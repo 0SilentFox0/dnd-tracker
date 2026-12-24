@@ -48,6 +48,11 @@ type Of<K extends Effect['kind']> = Extract<Effect, { kind: K }>;
 const isSpellAbility = (ability: EffectApplyInput['ability']) =>
     ability.key.startsWith('spell:');
 
+const abilityDamageResisted = ({
+    rules,
+}: EffectApplyInput<Of<'dealDamage'>>['ctx']): boolean =>
+    !!ruleSystemOf(rules).combat.resistsAbilityDamage?.(rules);
+
 function resistAbilityDamage(
     { event, ability, ctx }: EffectApplyInput<Of<'dealDamage'>>,
     hit: {
@@ -61,8 +66,7 @@ function resistAbilityDamage(
 ): { amount: number; perTurnSpent?: boolean } {
     const { target, attacker, participants, amount, damageType, lethal } = hit;
 
-    // system rule: outside the 5e model damage of abilities is not resisted
-    if (lethal || !damageType || !critDoublesDice(ctx.rules, true))
+    if (lethal || !damageType || !abilityDamageResisted(ctx))
         return { amount };
 
     const { finalDamage, perTurnSpent } = applyResistance(
@@ -114,14 +118,14 @@ export function applyDealDamage(
                 ? (input.event.cunningDice ?? 0)
                 : 0;
 
-        const hitEvent =
-            input.event.type === 'hit' && critDoublesDice(ctx.rules, true)
-                ? input.event
-                : null;
+        const hitEvent = input.event.type === 'hit' ? input.event : null;
 
         const planned = forgoDice(effect.amount, forgone);
 
-        const doubleDice = !!hitEvent?.crit && typeof planned === 'string';
+        const doubleDice =
+            typeof planned === 'string' &&
+            critDoublesDice(ctx.rules, !!hitEvent?.crit);
+
 
         const rolled = resolveAmount(
             doubleDice ? doubledDice(planned) : planned,
@@ -152,7 +156,9 @@ export function applyDealDamage(
 
         if (amount <= 0) continue;
 
-        const damageType = effect.damageType ?? hitEvent?.damageType;
+        const damageType =
+            effect.damageType ??
+            (abilityDamageResisted(ctx) ? hitEvent?.damageType : undefined);
 
         const { amount: dealt, perTurnSpent } = resistAbilityDamage(input, {
             target: t,

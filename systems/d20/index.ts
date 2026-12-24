@@ -13,9 +13,14 @@ import { concentrationFallout } from './rules/concentration/damaged';
 import { D20_CONDITION_SET } from './rules/conditions';
 import { d20CritCatalog } from './rules/crit/catalog';
 import { d20Damage } from './rules/damage';
+import { d20CanonDamage } from './rules/damage/canon';
 import { d20CombineResistance } from './rules/damage/resistance';
 import { D20_HERO_BUILD } from './rules/hero/build';
-import { d20Initiative, d20TieBreak } from './rules/initiative';
+import {
+    d20Initiative,
+    d20InitiativeModifier,
+    d20TieBreak,
+} from './rules/initiative';
 import { D20_OFF_TURN_ACTIONS } from './rules/legendary';
 import { D20_MAGIC } from './rules/magic';
 import { d20UnitSpellDc } from './rules/participant/unit-spell-dc';
@@ -66,6 +71,7 @@ export const D20_MODULE: RuleSystemDefinition = {
             min: rules.initiative.heroMin,
             max: rules.initiative.heroMax,
         }),
+        initiativeModifier: d20InitiativeModifier,
     },
     stats: { columns: [{ owns: D20_STAT_COLUMNS }] },
     sheet: {
@@ -102,7 +108,8 @@ export const D20_MODULE: RuleSystemDefinition = {
         heldDie: D20_HELD_DIE,
         attack: D20_ATTACK_HOOKS,
         zoneAttack: d20ZoneAttack,
-        coverVsEffects: (rules) => rules.criticals.doubleDice,
+        coverVsEffects: d20CanonDamage,
+        resistsAbilityDamage: d20CanonDamage,
         dice: 20,
         actionEconomy: { bonusAction: true, reaction: true },
         resolveAttack: resolveD20Attack,

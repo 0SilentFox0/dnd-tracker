@@ -185,6 +185,8 @@ export interface RuleSystemCombat {
     };
     /** Whether terrain cover also counts against spell attacks and Dexterity saves; absent means weapon attacks only */
     coverVsEffects?(rules: Ruleset): boolean;
+    /** Whether resistances also cut the damage of abilities; absent means only that of attacks and spells */
+    resistsAbilityDamage?(rules: Ruleset): boolean;
     dice: number;
     attacksOf?: AttacksOf;
     tuneAttacks?: TuneAttacks;

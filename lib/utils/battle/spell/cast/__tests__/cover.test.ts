@@ -153,7 +153,18 @@ describe('cover against a spell attack', () => {
     ])('by the rules of %s', (key, ac) => {
         const rules = rulesOf(key);
 
+        const flipped = {
+            ...rules,
+            criticals: {
+                ...rules.criticals,
+                doubleDice: !rules.criticals.doubleDice,
+            },
+        };
+
         expect(cast(spellOf({}), { map: map('half'), rules }).ac).toBe(ac);
+        expect(cast(spellOf({}), { map: map('half'), rules: flipped }).ac).toBe(
+            ac
+        );
     });
 });
 

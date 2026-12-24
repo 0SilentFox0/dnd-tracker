@@ -192,7 +192,12 @@ export interface SystemMeta {
     keys: readonly string[];
     /** Extra spellings the surface scanner looks for (camelCase words the id cannot show) */
     aliases?: readonly string[];
-    preset?: { base: string; modules: readonly string[] };
+    preset?: {
+        base: string;
+        modules: readonly string[];
+        /** Damage by the percent model instead of the canon of the base: resistances add up, damage of abilities is not resisted, cover does not help against effects */
+        percentDamage?: true;
+    };
     requires?: readonly string[];
     conflicts?: readonly string[];
     claims?: readonly string[];

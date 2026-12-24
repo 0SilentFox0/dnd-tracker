@@ -9,11 +9,10 @@ import {
     getCombinedResistancePercent,
 } from '@/lib/utils/battle/resistance';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { initialRules } from '@/lib/utils/rules/initial-rules';
+import { parseRules } from '@/lib/utils/rules/schema';
 
-const FIVE_E = {
-    ...DEFAULT_RULES,
-    criticals: { ...DEFAULT_RULES.criticals, doubleDice: true },
-};
+const FIVE_E = parseRules(initialRules({ key: 'dnd5e' }));
 
 const flag = (percent: number) => ({
     kind: 'flag' as const,

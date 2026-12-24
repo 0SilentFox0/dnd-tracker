@@ -19,6 +19,7 @@ export const HOMM_META = {
             'offhand',
             'opportunity',
         ],
+        percentDamage: true,
     },
     i18n: {},
     aiSetting: {

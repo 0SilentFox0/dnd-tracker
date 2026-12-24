@@ -10,7 +10,7 @@
 |---|---|---|
 | `base` (типово) | повний набір хуків гри: правила, лист, бій, магія, UI, сервер; ключ(і) кампанії = `keys` | `d20`, `wfrp` |
 | `addon` (модуль) | надбудова над базою з `requires`; додає секції правил, хуки, колонки, UI-слоти. Звичайний модуль вмикають у списку кампанії, вбудований (`builtin`) увімкнений, доки його не заперечено | таблиця нижче |
-| `preset` | лише ім'я: база + набір модулів (`preset: { base, modules }`) | `dnd5e` = `d20` + `deathsaves`, `inspiration`, `lair`, `offhand`, `opportunity`; `homm` = ті самі п'ять + `morale`, `retaliation`, `heroscaling`, `skilltrees`, `artifactsets` |
+| `preset` | лише ім'я: база + набір модулів (`preset: { base, modules, percentDamage? }`; `percentDamage`: шкода за відсотковою моделлю, а не за каноном бази, хуки питають це через `metaOf(system.key)`, не через хатні правила) | `dnd5e` = `d20` + `deathsaves`, `inspiration`, `lair`, `offhand`, `opportunity`; `homm` = ті самі п'ять + `morale`, `retaliation`, `heroscaling`, `skilltrees`, `artifactsets` |
 
 Модулі (джерело — `meta.ts`; без поля `toggle` модуль поводиться як `free`):
 

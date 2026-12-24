@@ -8,12 +8,17 @@ import {
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
 import { grantPassive } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
-import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { initialRules } from '@/lib/utils/rules/initial-rules';
+import { parseRules, type Ruleset } from '@/lib/utils/rules/schema';
 import type { AbilityEvent } from '@/types/abilities';
 
-const rules = (doubleDice: boolean) => ({
-    ...DEFAULT_RULES,
-    criticals: { ...DEFAULT_RULES.criticals, doubleDice },
+const fiveE = parseRules(initialRules({ key: 'dnd5e' }));
+
+const homm = parseRules(initialRules({ key: 'homm' }));
+
+const withCritDice = (rules: Ruleset, doubleDice: boolean): Ruleset => ({
+    ...rules,
+    criticals: { ...rules.criticals, doubleDice },
 });
 
 const sneak = resolved({
@@ -56,10 +61,10 @@ const hit = (extra: Partial<Extract<AbilityEvent, { type: 'hit' }>> = {}) =>
 const hpAfter = (
     event: AbilityEvent,
     target = victim(),
-    doubleDice = true
+    rules = fiveE
 ): number =>
     runAbilities([rogue, target], event, {
-        rules: rules(doubleDice),
+        rules,
         round: 1,
         rng: seq(0.5),
     }).participants.find((p) => p.basicInfo.id === 'v')?.combatStats
@@ -75,7 +80,17 @@ describe('dealDamage on hit', () => {
     });
 
     it('does not double when the rules do not double dice', () => {
-        expect(hpAfter(hit({ crit: true }), victim(), false)).toBe(92);
+        const plain = withCritDice(fiveE, false);
+
+        expect(hpAfter(hit({ crit: true }), victim(), plain)).toBe(92);
+    });
+
+    it('is resisted in 5e also when the table does not double crit dice', () => {
+        const plain = withCritDice(fiveE, false);
+
+        expect(
+            hpAfter(hit({ damageType: 'slashing' }), victim(50), plain)
+        ).toBe(96);
     });
 
     it('applies the attack damage type resistance', () => {
@@ -98,7 +113,14 @@ describe('dealDamage on hit', () => {
 
     it('keeps the old behaviour outside the 5e model (no resistance routing)', () => {
         expect(
-            hpAfter(hit({ damageType: 'slashing' }), victim(100), false)
+            hpAfter(hit({ damageType: 'slashing' }), victim(100), homm)
+        ).toBe(92);
+        expect(
+            hpAfter(
+                hit({ damageType: 'slashing' }),
+                victim(100),
+                withCritDice(homm, true)
+            )
         ).toBe(92);
     });
 });
@@ -116,7 +138,7 @@ describe('dealDamage outside a hit', () => {
         ],
     });
 
-    const hpAfterAttack = (resist: number, doubleDice = true) =>
+    const hpAfterAttack = (resist: number, rules = fiveE) =>
         runAbilities(
             [makeParticipant({ id: 'guard', abilities: [answer] }), victim(resist)],
             {
@@ -126,7 +148,7 @@ describe('dealDamage outside a hit', () => {
                 targetId: 'guard',
                 attackKind: 'melee',
             },
-            { rules: rules(doubleDice), round: 1, rng: seq(0.5) }
+            { rules, round: 1, rng: seq(0.5) }
         ).participants.find((p) => p.basicInfo.id === 'v')?.combatStats
             .currentHp;
 
@@ -139,6 +161,6 @@ describe('dealDamage outside a hit', () => {
     });
 
     it('is not resisted outside the 5e model', () => {
-        expect(hpAfterAttack(100, false)).toBe(92);
+        expect(hpAfterAttack(100, homm)).toBe(92);
     });
 });
