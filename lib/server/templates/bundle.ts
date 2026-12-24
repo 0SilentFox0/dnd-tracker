@@ -139,7 +139,6 @@ function table(
         nullableJson,
         fks: {
             ...deriveFks(fields),
-            ...(model === 'Background' && { originFeatId: 'feats' as const }),
             ...Object.fromEntries(
                 MODULE_COLUMN_REFS.filter((r) => r.model === model).map((r) => [
                     r.column,

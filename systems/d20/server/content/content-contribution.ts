@@ -1,3 +1,6 @@
+import { featUpdateError } from './background-usage';
+import { D20_TEMPLATE } from './template-checks';
+
 import type { SystemContentServer } from '@/lib/server/systems/content-types';
 import { prisma } from '@/lib/server/systems/kit';
 import { OwnerKind } from '@/lib/utils/abilities/read';
@@ -30,4 +33,6 @@ export const D20_CONTENT: SystemContentServer = {
             },
         },
     },
+    updateErrors: { feats: featUpdateError },
+    template: D20_TEMPLATE,
 };

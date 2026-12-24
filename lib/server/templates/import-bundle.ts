@@ -23,8 +23,8 @@ import {
     type CompendiumBundleDb,
     importCompendiumSection,
 } from '@/lib/server/compendium-import/bundle';
+import { systemTemplateHooks } from '@/lib/server/systems/registry';
 import { rowHash } from '@/lib/server/templates/sync/hash';
-import { backgroundReferenceError } from '@/lib/utils/backgrounds/integrity';
 
 const idCandidates = (bundle: Bundle) =>
     new Set(
@@ -94,9 +94,8 @@ async function loadReuseTargets(
     return found;
 }
 
-function assertBackgroundRefs(
+function assertRowRefs(
     bundle: ParsedBundle,
-    layer?: ImportLayer,
     reuse?: ReadonlyMap<string, string>,
     reuseTargets?: ReadonlyMap<string, ReuseTarget>
 ) {
@@ -112,23 +111,19 @@ function assertBackgroundRefs(
             .map((r) => ({ id: r.from, type: r.target!.type })),
     ];
 
-    const spellIds = new Set([
+    const spells = new Set([
         ...bundle.spells.map((s) => s.id),
         ...reused.filter((r) => r.target?.table === 'spells').map((r) => r.from),
     ]);
 
-    for (const background of layer ? [] : bundle.backgrounds) {
-        const error = backgroundReferenceError(
-            {
-                originFeatId: background.originFeatId,
-                choices: background.choices,
-            },
-            feats,
-            spellIds
-        );
+    for (const [table, rowError] of Object.entries(
+        systemTemplateHooks('rowError')
+    ))
+        for (const row of bundle[table as BundleTable]) {
+            const error = rowError(row, { feats, spells });
 
-        if (error) throw new BundleInvalidError(error);
-    }
+            if (error) throw new BundleInvalidError(error);
+        }
 }
 
 function buildIdMap(
@@ -337,7 +332,7 @@ export async function importBundle(
         ? await loadReuseTargets(tx, options.reuse, targetCampaignId)
         : undefined;
 
-    assertBackgroundRefs(bundle, layer, options?.reuse, reuseTargets);
+    if (!layer) assertRowRefs(bundle, options?.reuse, reuseTargets);
 
     const warnings: string[] = [];
 

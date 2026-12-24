@@ -77,8 +77,43 @@ export interface ContentAlias {
     payload(input: Row): unknown;
 }
 
-/** Template bundle and source-sync behavior of a module's tables, keyed by table key */
+/** Rows of the resulting library a module checks the references of its own rows against */
+export interface TemplateLibrary {
+    feats: readonly { id: unknown; type?: unknown }[];
+    spells: ReadonlySet<unknown>;
+}
+
+type TemplateRowOf = (id: string) => { table: string; row: Row } | undefined;
+
+/** Template bundle and source-sync behavior of a module's tables, keyed by table key; a check answers an API_ERRORS key or null */
 export interface SystemTemplateServer {
+    /** Error of a reference column without a target; a table without one gets the column cleared and a warning */
+    missingRef?: Record<string, string>;
+    /** References of one row, checked before a bundle or a sync writes anything */
+    rowError?: Record<
+        string,
+        (row: Row, library: TemplateLibrary) => string | null
+    >;
+    /** Refuses the sync delete of a row */
+    deleteError?: Record<
+        string,
+        (
+            db: SyncDb,
+            input: { campaignId: string; id: string }
+        ) => Promise<string | null>
+    >;
+    /** Refuses a sync that touches the table when its result breaks stored heroes; one function under several tables runs once */
+    resultError?: Record<
+        string,
+        (
+            db: SyncDb,
+            input: {
+                campaignId: string;
+                before: TemplateRowOf;
+                after: TemplateRowOf;
+            }
+        ) => Promise<string | null>
+    >;
     /** Localizes one row; `maps[table]` maps source names to translated names for the tables that were translated */
     localize?: Record<
         string,
@@ -122,6 +157,15 @@ export interface SystemContentServer {
     embeds?: Record<string, RowEmbed>;
     operations?: Record<string, ContentOperationContribution>;
     abilityOwners?: Record<string, AbilityOwnerContribution>;
+    /** Error of an edit of a core content row (by kind) that would break rows of the module; null lets it through */
+    updateErrors?: Record<
+        string,
+        (
+            campaignId: string,
+            existing: { id: string } & Row,
+            data: Row
+        ) => Promise<string | null>
+    >;
     /** `content_schema` targets beyond the content kinds: target → component id and its schema */
     schemaTargets?: Record<string, { id: string; schema: ZodType }>;
     /** Kinds whose media (icons) is edited in the browser, not by the assistant */

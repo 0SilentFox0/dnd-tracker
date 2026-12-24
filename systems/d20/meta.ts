@@ -58,6 +58,9 @@ export const D20_META = {
             order: 5,
         },
     ],
+    columnRefs: [
+        { model: 'Background', column: 'originFeatId', table: 'feats' },
+    ],
     vocab: {
         attackFields: [{ id: 'cunningStrike', field: 'riders' }],
         skills: [

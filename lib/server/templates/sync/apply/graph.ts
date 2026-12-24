@@ -1,19 +1,16 @@
-import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     DETACH_KIND_BY_TABLE,
     detachRefs,
 } from '@/lib/server/content/detach-refs';
 import { ContentError } from '@/lib/server/content/errors';
+import { systemTemplateHooks } from '@/lib/server/systems/registry';
 import {
     BUNDLE_TABLES,
     type BundleTableDef,
     delegateOf,
     pick,
 } from '@/lib/server/templates/bundle';
-import {
-    collectKeysAndStrings,
-    remapIds,
-} from '@/lib/server/templates/remap-ids';
+import { remapIds } from '@/lib/server/templates/remap-ids';
 import { type SyncDb } from '@/lib/server/templates/sync/context';
 import { indexOf } from '@/lib/server/templates/sync/index';
 import { assertSrdNameReferences } from '@/lib/server/templates/sync/name-references';
@@ -23,8 +20,6 @@ import {
     type SyncContext,
     type SyncItem,
 } from '@/lib/server/templates/sync/types';
-import { backgroundAsiRules } from '@/lib/utils/backgrounds/asi';
-import { backgroundReferenceError } from '@/lib/utils/backgrounds/integrity';
 
 export function needsBlockedDependency(
     item: SyncItem,
@@ -70,8 +65,9 @@ export function cleanRow(
         const ref = clean[col];
 
         if (typeof ref === 'string' && !map.has(ref)) {
-            if (t.key === 'backgrounds')
-                throw new ContentError(API_ERRORS.BACKGROUND_FEAT_INVALID, 422);
+            const refused = systemTemplateHooks('missingRef')[t.key];
+
+            if (refused) throw new ContentError(refused, 422);
 
             warnings.push(`${t.key} ${item.name}: ${col} → null`);
             clean[col] = null;
@@ -95,6 +91,8 @@ export async function deleteRemoved(
 
     const refs = createRefChecker(db, ctx.campaignId);
 
+    const deleteError = systemTemplateHooks('deleteError');
+
     for (const t of [...BUNDLE_TABLES].reverse()) {
         for (const i of selected.values()) {
             if (
@@ -104,33 +102,12 @@ export async function deleteRemoved(
             )
                 continue;
 
-            if (t.key === 'backgrounds') {
-                const used = await db.character.findMany({
-                    where: {
-                        campaignId: ctx.campaignId,
-                        backgroundId: i.localId,
-                    },
-                    select: { id: true },
-                });
+            const refused = await deleteError[t.key]?.(db, {
+                campaignId: ctx.campaignId,
+                id: i.localId,
+            });
 
-                if (used.length)
-                    throw new ContentError(API_ERRORS.BACKGROUND_IN_USE, 409);
-            }
-
-            if (t.key === 'feats') {
-                const backgrounds = await db.background.findMany({
-                    where: { campaignId: ctx.campaignId },
-                });
-
-                if (
-                    backgrounds.some(
-                        (b) =>
-                            b.originFeatId === i.localId ||
-                            collectKeysAndStrings(b.choices).has(i.localId!)
-                    )
-                )
-                    throw new ContentError(API_ERRORS.FEAT_IN_USE, 409);
-            }
+            if (refused) throw new ContentError(refused, 409);
 
             const blockedWarning = await refs.blockedBy(
                 t.key,
@@ -158,6 +135,42 @@ export async function deleteRemoved(
     }
 
     return blocked;
+}
+
+type TableRow = { table: string; row: Record<string, unknown> };
+
+/** 409 = the stored row already points there and the change is around it; 422 = the source itself is broken */
+function assertRowRefs(ctx: SyncContext, resulting: readonly TableRow[]) {
+    const rowsOf = (table: string) =>
+        resulting.filter((r) => r.table === table).map((r) => r.row);
+
+    const library = {
+        feats: rowsOf('feats').map(({ id, type }) => ({ id, type })),
+        spells: new Set(rowsOf('spells').map((row) => row.id)),
+    };
+
+    for (const [key, rowError] of Object.entries(
+        systemTemplateHooks('rowError')
+    )) {
+        const refColumns = Object.keys(
+            BUNDLE_TABLES.find((t) => t.key === key)?.fks ?? {}
+        );
+
+        for (const row of rowsOf(key)) {
+            const error = rowError(row, library);
+
+            if (!error) continue;
+
+            const existed = ctx.target.rows.some(
+                (r) =>
+                    r.table === key &&
+                    r.row.id === row.id &&
+                    refColumns.every((c) => r.row[c] === row[c])
+            );
+
+            throw new ContentError(error, existed ? 409 : 422);
+        }
+    }
 }
 
 export async function assertResultingGraph(
@@ -210,94 +223,21 @@ export async function assertResultingGraph(
         });
     }
 
-    const feats = resulting
-        .filter((r) => r.table === 'feats')
-        .map(({ row }) => ({ id: row.id, type: row.type }));
+    assertRowRefs(ctx, resulting);
 
-    const spells = new Set(
-        resulting.filter((r) => r.table === 'spells').map((r) => r.row.id)
+    const checks = new Set(
+        [...selected.values()].flatMap(
+            (i) => systemTemplateHooks('resultError')[i.scope] ?? []
+        )
     );
 
-    for (const { row } of resulting.filter((r) => r.table === 'backgrounds')) {
-        const error = backgroundReferenceError(
-            { originFeatId: row.originFeatId, choices: row.choices },
-            feats,
-            spells
-        );
-
-        if (error) {
-            const existed = ctx.target.rows.some(
-                (r) =>
-                    r.table === 'backgrounds' &&
-                    r.row.id === row.id &&
-                    r.row.originFeatId === row.originFeatId
-            );
-
-            throw new ContentError(error, existed ? 409 : 422);
-        }
-    }
-
-    if (
-        [...selected.values()].some(
-            (i) => i.scope === 'backgrounds' || i.scope === 'feats'
-        )
-    ) {
-        const characters = await db.character.findMany({
-            where: { campaignId: ctx.campaignId },
-            select: { backgroundId: true, backgroundChoices: true },
+    for (const check of checks) {
+        const refused = await check(db, {
+            campaignId: ctx.campaignId,
+            before: (id) => index.localById.get(id),
+            after: (id) => effective.get(id),
         });
 
-        const signature = (
-            row: Record<string, unknown> | undefined,
-            lookup: (id: string) => Record<string, unknown> | undefined
-        ) => [
-            backgroundAsiRules(row?.choices),
-            backgroundAsiRules(
-                typeof row?.originFeatId === 'string'
-                    ? lookup(row.originFeatId)?.choices
-                    : []
-            ),
-        ];
-
-        for (const character of characters) {
-            if (!character.backgroundId) continue;
-
-            const old = index.localById.get(character.backgroundId)?.row;
-
-            const next = effective.get(character.backgroundId)?.row;
-
-            if (!next)
-                throw new ContentError(API_ERRORS.BACKGROUND_IN_USE, 409);
-
-            if (
-                JSON.stringify(
-                    signature(old, (id) => index.localById.get(id)?.row)
-                ) !==
-                JSON.stringify(signature(next, (id) => effective.get(id)?.row))
-            )
-                throw new ContentError(API_ERRORS.BACKGROUND_ASI_IN_USE, 409);
-
-            for (const id of collectKeysAndStrings(
-                character.backgroundChoices
-            )) {
-                const previous = index.localById.get(id);
-
-                if (previous?.table !== 'feats') continue;
-
-                const updated = effective.get(id)?.row;
-
-                if (!updated)
-                    throw new ContentError(API_ERRORS.FEAT_IN_USE, 409);
-
-                if (
-                    JSON.stringify(backgroundAsiRules(previous.row.choices)) !==
-                    JSON.stringify(backgroundAsiRules(updated.choices))
-                )
-                    throw new ContentError(
-                        API_ERRORS.BACKGROUND_ASI_IN_USE,
-                        409
-                    );
-            }
-        }
+        if (refused) throw new ContentError(refused, 409);
     }
 }
