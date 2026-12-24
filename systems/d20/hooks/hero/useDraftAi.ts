@@ -3,8 +3,7 @@ import { useTranslations } from 'next-intl';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
 import { backgroundStep, type RollKey } from './draft-form-helpers';
-import { characterKeys } from '@/lib/hooks/characters/keys';
-import type { RollStep } from '@/lib/hooks/characters/useRollReveal';
+import { characterKeys, type RollStep } from '@/lib/hooks/characters';
 
 import {
     generateBackstory,

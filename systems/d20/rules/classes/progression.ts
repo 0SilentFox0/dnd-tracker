@@ -1,6 +1,8 @@
 import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
-import { resolveChoiceCount } from '@/lib/utils/characters/choices/count';
-import { resolvedPickCount } from '@/lib/utils/characters/choices/pending';
+import {
+    resolveChoiceCount,
+    resolvedPickCount,
+} from '@/lib/utils/characters/choices';
 import { summarize } from './summary';
 import { clamp } from '@/lib/utils/common/clamp';
 import type {

@@ -8,7 +8,7 @@ import { loadFeatsById } from '@/lib/utils/battle/participant/load-feats';
 import {
     choicesStateOf,
     selectionNeedsFeats,
-} from '@/lib/utils/characters/choices/picks';
+} from '@/lib/utils/characters/choices';
 import { loadChoiceRefs } from '@/systems/d20/server/hero/choice-refs';
 import { loadBackground } from '@/systems/d20/server/hero/load-backgrounds';
 

@@ -4,7 +4,7 @@ import { PrimaryAbilityPicker } from './PrimaryAbilityPicker';
 
 import { AbilityMethodPicker } from '@/components/characters/abilities/AbilityMethodPicker';
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
-import { useAbilityMethod } from '@/lib/hooks/characters';
+import { useAbilityMethod } from '@/lib/hooks/characters/useAbilityMethod';
 import { useClassMode } from '@/systems/d20/hooks/classes';
 import type { CharacterFormBindings } from '@/lib/utils/characters/form/bindings';
 import {

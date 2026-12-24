@@ -1,4 +1,4 @@
-import { readChoices } from '@/lib/utils/characters/choices/read';
+import { readChoices } from '@/lib/utils/characters/choices';
 
 export const backgroundAsiRules = (raw: unknown) =>
     readChoices(raw)

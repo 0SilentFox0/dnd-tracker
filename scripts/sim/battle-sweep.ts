@@ -178,7 +178,7 @@ import {
 } from '@/lib/utils/rules/systems/participant-columns';
 import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
 import { spellEffects } from '@/lib/utils/spells/model/read';
-import { fullSpellSlots } from '@/systems/d20/rules/hero/spell-slots';
+import { fullHeroSlots } from '@/scripts/shared/d20-row-data';
 import {
     branchLevelNodeId,
     canLearn,
@@ -1013,10 +1013,9 @@ async function prepare() {
                 `${name}: персональне вміння «${PERSONAL[name]}…» не знайдено`
             );
 
-        const slots = fullSpellSlots(
+        const slots = fullHeroSlots(
             HERO_LEVEL,
-            (race?.spellSlotProgression as any) ?? [],
-            campaign.maxLevel ?? 20
+            (race?.spellSlotProgression as any) ?? []
         );
 
         const setName = SETS[name];
@@ -3805,10 +3804,9 @@ async function level5Check(spells: Map<string, any>) {
     for (const h of heroRows) {
         const race = races.find((r) => r.name === h.race);
 
-        h.slots = fullSpellSlots(
+        h.slots = fullHeroSlots(
             9,
-            (race?.spellSlotProgression as any) ?? [],
-            campaign.maxLevel ?? 20
+            (race?.spellSlotProgression as any) ?? []
         );
         await prisma.character.update({
             where: { id: h.id },
@@ -4058,14 +4056,13 @@ async function level5Check(spells: Map<string, any>) {
             where: { id: h.id },
             data: {
                 level: HERO_LEVEL,
-                spellSlots: fullSpellSlots(
+                spellSlots: fullHeroSlots(
                     HERO_LEVEL,
                     ((
                         await prisma.race.findFirst({
                             where: { campaignId: ctx.campaignId, name: h.race },
                         })
-                    )?.spellSlotProgression as any) ?? [],
-                    campaign.maxLevel ?? 20
+                    )?.spellSlotProgression as any) ?? []
                 ) as any,
             },
         });

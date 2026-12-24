@@ -32,11 +32,13 @@ interface UseCharacterFormOptions {
 export function useCharacterForm(options: UseCharacterFormOptions) {
     const t = useTranslations('characters.form.validation');
 
+    const { heroForm } = options;
+
     const base = options.initialData
         ? 'basicInfo' in options.initialData
             ? { ...defaultCharacterFormData, ...options.initialData }
             : characterToFormData(options.initialData as Partial<Character>, {
-                  slots: options.heroForm?.slots,
+                  slots: heroForm?.slots,
               })
         : defaultCharacterFormData;
 
@@ -169,27 +171,21 @@ export function useCharacterForm(options: UseCharacterFormOptions) {
         [formData, options, requireRace, requireClass, t]
     );
 
-    const handleCancel = useCallback(() => {
-        if (options.onCancel) {
-            options.onCancel();
-        }
-    }, [options]);
+    const handleCancel = useCallback(() => options.onCancel?.(), [options]);
 
     const classesById = options.classesById ?? recommendScores;
 
     const firstClassId = formData.basicInfo.classes?.[0]?.classId;
 
-    const savesOf = options.heroForm?.saves;
-
     const fromClass = useMemo(
         () =>
-            savesOf?.([
+            heroForm?.saves([
                 {
                     class:
                         (firstClassId && classesById?.[firstClassId]) || null,
                 },
             ]),
-        [savesOf, firstClassId, classesById]
+        [heroForm, firstClassId, classesById]
     );
 
     const {

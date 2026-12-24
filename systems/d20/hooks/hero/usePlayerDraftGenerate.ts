@@ -14,9 +14,12 @@ import {
     type RollKey,
     scoreSteps,
 } from './draft-form-helpers';
-import { characterKeys } from '@/lib/hooks/characters/keys';
-import { draftPortraitsQuery, useDraftPortraits } from '@/lib/hooks/characters/useDraftPortraits';
-import type { RollStep } from '@/lib/hooks/characters/useRollReveal';
+import {
+    characterKeys,
+    draftPortraitsQuery,
+    type RollStep,
+    useDraftPortraits,
+} from '@/lib/hooks/characters';
 
 import { ALIGNMENTS } from '@/lib/constants/alignment';
 import { HERO_ARCHETYPE_KEYS } from '@/lib/constants/hero-archetypes';

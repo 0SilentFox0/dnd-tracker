@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { cn } from '@/lib/utils';
-import type { Requirement } from '@/lib/utils/characters/choices/requirements';
+import type { Requirement } from '@/lib/utils/characters/choices';
 
 interface RequirementListProps {
     items?: Requirement[];

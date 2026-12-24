@@ -56,7 +56,7 @@ export {
 } from './useOutOfCombat';
 export { useProfileEditor } from './useProfileEditor';
 export { useReviewCharacter } from './useReviewCharacter';
-export { useRollReveal } from './useRollReveal';
+export { type RollStep, useRollReveal } from './useRollReveal';
 export { useSpellBrowser } from './useSpellBrowser';
 export {
     useFreeArtifacts,

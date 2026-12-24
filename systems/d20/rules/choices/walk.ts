@@ -1,14 +1,14 @@
-import { backgroundFields } from '@/lib/utils/characters/choices/read';
-import { classChoiceDefs } from './class-choices';
 import {
+    backgroundFields,
     type ChoiceOwnerVisit,
     type ChoiceRefs,
     type ChoiceWalkState,
     type PickVisit,
+    pruneOwnerPicks,
     walkOwners,
     type WalkRefs,
-} from '@/lib/utils/characters/choices/owners';
-import { pruneOwnerPicks } from '@/lib/utils/characters/choices/prune';
+} from '@/lib/utils/characters/choices';
+import { classChoiceDefs } from './class-choices';
 import { proficientSkills } from '@/lib/utils/characters/skills';
 import {
     isSkillKey,

@@ -8,14 +8,14 @@ import {
     applyDelta,
     capIssues,
 } from './ability';
-import type { ChoiceRefs } from '@/lib/utils/characters/choices/owners';
-import { pendingIssues } from '@/lib/utils/characters/choices/pending';
-import { hasPicks } from '@/lib/utils/characters/choices/read';
 import {
     choiceIssue,
+    type ChoiceRefs,
+    hasPicks,
+    pendingIssues,
     type PickContext,
     validatePicks,
-} from '@/lib/utils/characters/choices/validate';
+} from '@/lib/utils/characters/choices';
 import {
     countFeats,
     forEachChoiceOwner,
@@ -23,6 +23,7 @@ import {
     skillFlags,
     visitPicks,
 } from './walk';
+import type { BackgroundData } from '@/types/backgrounds';
 import type {
     Choice,
     ChoiceErrorCode,
@@ -83,6 +84,66 @@ function lockedIssues(
         .map((c) => choiceIssue(`${path}.${c.id}`, 'CHOICE_LOCKED', c.label));
 }
 
+type BaseContext = Omit<PickContext, 'owner' | 'level'>;
+
+function backgroundIssues(
+    { before, after, refs, level }: PlanInput,
+    background: BackgroundData,
+    base: BaseContext
+): ChoiceIssue[] {
+    const stored =
+        before.backgroundId === after.backgroundId
+            ? before.backgroundChoices
+            : undefined;
+
+    const picks = after.backgroundChoices ?? {};
+
+    const issues = [
+        ...lockedIssues(
+            background.choices,
+            stored ?? {},
+            picks,
+            level,
+            'backgroundChoices'
+        ),
+        ...validatePicks(
+            background.choices,
+            picks,
+            { ...base, owner: 'background', level },
+            'backgroundChoices'
+        ),
+    ];
+
+    if (!background.originFeatId) return issues;
+
+    const feat = refs.featsById[background.originFeatId];
+
+    if (!feat || feat.type !== 'origin')
+        return [...issues, choiceIssue('backgroundFeatPicks', 'FEAT_TYPE')];
+
+    const repeated =
+        !feat.repeatable && (base.featCounts.get(feat.id) ?? 0) > 1;
+
+    return [
+        ...issues,
+        ...(repeated
+            ? [
+                  choiceIssue(
+                      'backgroundFeatPicks',
+                      'FEAT_NOT_REPEATABLE',
+                      feat.name
+                  ),
+              ]
+            : []),
+        ...validatePicks(
+            feat.choices,
+            after.backgroundFeatPicks ?? {},
+            { ...base, owner: 'feat', level },
+            'backgroundFeatPicks'
+        ),
+    ];
+}
+
 export function planChoices(input: PlanInput): PlanResult {
     const { before, after, refs, classMode, level } = input;
 
@@ -135,7 +196,7 @@ export function planChoices(input: PlanInput): PlanResult {
             (featCounts.get(background.originFeatId) ?? 0) + 1
         );
 
-    const base: Omit<PickContext, 'owner' | 'level'> = {
+    const base: BaseContext = {
         totalLevel: level,
         featsById: refs.featsById,
         spellsById: refs.spellsById,
@@ -165,53 +226,8 @@ export function planChoices(input: PlanInput): PlanResult {
         ),
     ];
 
-    if (background) {
-        issues.push(
-            ...lockedIssues(
-                background.choices,
-                before.backgroundId === after.backgroundId
-                    ? (before.backgroundChoices ?? {})
-                    : {},
-                after.backgroundChoices ?? {},
-                level,
-                'backgroundChoices'
-            )
-        );
-        issues.push(
-            ...validatePicks(
-                background.choices,
-                after.backgroundChoices ?? {},
-                { ...base, owner: 'background', level },
-                'backgroundChoices'
-            )
-        );
-
-        if (background.originFeatId) {
-            const feat = refs.featsById[background.originFeatId];
-
-            if (!feat || feat.type !== 'origin')
-                issues.push(choiceIssue('backgroundFeatPicks', 'FEAT_TYPE'));
-            else {
-                if (!feat.repeatable && (featCounts.get(feat.id) ?? 0) > 1)
-                    issues.push(
-                        choiceIssue(
-                            'backgroundFeatPicks',
-                            'FEAT_NOT_REPEATABLE',
-                            feat.name
-                        )
-                    );
-
-                issues.push(
-                    ...validatePicks(
-                        feat.choices,
-                        after.backgroundFeatPicks ?? {},
-                        { ...base, owner: 'feat', level },
-                        'backgroundFeatPicks'
-                    )
-                );
-            }
-        }
-    }
+    if (background)
+        issues.push(...backgroundIssues(input, background, base));
 
     forEachChoiceOwner(
         { raceChoices: {}, classes: after.classes, feats: [] },

@@ -1,4 +1,4 @@
-import { columnValueAt } from '@/lib/utils/characters/choices/column-value';
+import { columnValueAt } from '@/lib/utils/characters/choices';
 import { classPoolKey } from '@/lib/utils/items/pools';
 import type { AbilityPool } from '@/types/battle';
 import type { ResolvedClassEntry } from '@/types/classes';

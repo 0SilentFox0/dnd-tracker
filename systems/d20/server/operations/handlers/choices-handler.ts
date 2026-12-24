@@ -23,8 +23,10 @@ import {
 } from '@/lib/server/systems/kit';
 import { PUBLIC_USER_SELECT } from '@/lib/server/users/db-user';
 import { mergeBackground } from '@/systems/d20/rules/backgrounds/selection';
-import type { ChoiceRefs } from '@/lib/utils/characters/choices/owners';
-import { choicesStateOf } from '@/lib/utils/characters/choices/picks';
+import {
+    type ChoiceRefs,
+    choicesStateOf,
+} from '@/lib/utils/characters/choices';
 import { validateClassEntries } from '@/systems/d20/rules/classes/application';
 import { subclassesLabel } from '@/systems/d20/rules/classes/derive';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';

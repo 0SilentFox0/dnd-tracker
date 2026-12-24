@@ -17,7 +17,7 @@ import { useProfile } from './ProfileContext';
 import { FormAlert, LoadingState } from '@/components/common/states';
 import { HudFormMenu } from '@/components/hud';
 import { systemUiOf } from '@/components/systems';
-import { useNoClassMode } from '@/components/systems/compose';
+import { useHeroClassMode } from '@/components/systems/use-hero-class-mode';
 import { Button } from '@/components/ui/button';
 import { useProfileEditor } from '@/lib/hooks/characters';
 import { useCampaignSystem } from '@/lib/hooks/systems';
@@ -29,20 +29,13 @@ export function ProfileEditor({ onDone }: { onDone: () => void }) {
 
     const tc = useTranslations('common.tabs');
 
-    const tca = useTranslations('common.actions');
-
     const [tab, setTab] = useState<ProfileTabId>('basic');
 
-    const { def: system, system: current } = useCampaignSystem(
-        campaignId,
-        sheet.system
-    );
+    const { def, system } = useCampaignSystem(campaignId, sheet.system);
 
-    const Ui = systemUiOf(current.key, current.modules);
+    const Ui = systemUiOf(system.key, system.modules);
 
-    const useClassMode = Ui.hero?.useClassMode ?? useNoClassMode;
-
-    const classMode = useClassMode(campaignId);
+    const classMode = useHeroClassMode(campaignId, system);
 
     const state = useProfileEditor({
         campaignId,
@@ -116,7 +109,7 @@ export function ProfileEditor({ onDone }: { onDone: () => void }) {
                   },
               ]
             : []),
-        ...(system.spells
+        ...(def.spells
             ? [
                   {
                       id: 'magic' as const,
@@ -125,7 +118,7 @@ export function ProfileEditor({ onDone }: { onDone: () => void }) {
                   },
               ]
             : []),
-        ...(system.inventory
+        ...(def.inventory
             ? [
                   {
                       id: 'items' as const,
@@ -173,36 +166,12 @@ export function ProfileEditor({ onDone }: { onDone: () => void }) {
                             )
                         }
                         actions={
-                            <>
-                                <HudFormMenu
-                                    items={[
-                                        {
-                                            label: t('basic.delete'),
-                                            tone: 'danger',
-                                            onSelect: () => void remove(),
-                                        },
-                                    ]}
-                                />
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    onClick={onDone}
-                                >
-                                    {tca('cancel')}
-                                </Button>
-                                <Button
-                                    type="submit"
-                                    form="profile-edit"
-                                    disabled={
-                                        form.status.isLoading ||
-                                        editor.options.membersLoading
-                                    }
-                                >
-                                    {form.status.isLoading
-                                        ? t('editor.saving')
-                                        : tca('save')}
-                                </Button>
-                            </>
+                            <EditorActions
+                                saving={form.status.isLoading}
+                                disabled={editor.options.membersLoading}
+                                onDelete={() => void remove()}
+                                onCancel={onDone}
+                            />
                         }
                         body={
                             <>
@@ -223,5 +192,45 @@ export function ProfileEditor({ onDone }: { onDone: () => void }) {
                 </div>
             </IdentityDraftProvider>
         </form>
+    );
+}
+
+function EditorActions({
+    saving,
+    disabled,
+    onDelete,
+    onCancel,
+}: {
+    saving: boolean;
+    disabled: boolean;
+    onDelete: () => void;
+    onCancel: () => void;
+}) {
+    const t = useTranslations('characterProfile');
+
+    const tc = useTranslations('common.actions');
+
+    return (
+        <>
+            <HudFormMenu
+                items={[
+                    {
+                        label: t('basic.delete'),
+                        tone: 'danger',
+                        onSelect: onDelete,
+                    },
+                ]}
+            />
+            <Button type="button" variant="outline" onClick={onCancel}>
+                {tc('cancel')}
+            </Button>
+            <Button
+                type="submit"
+                form="profile-edit"
+                disabled={saving || disabled}
+            >
+                {saving ? t('editor.saving') : tc('save')}
+            </Button>
+        </>
     );
 }

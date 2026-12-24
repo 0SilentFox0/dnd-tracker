@@ -1,6 +1,6 @@
 import type { Background } from '@prisma/client';
 
-import { readChoices } from '@/lib/utils/characters/choices/read';
+import { readChoices } from '@/lib/utils/characters/choices';
 import { isSkillKey,type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { BackgroundData } from '@/types/backgrounds';
 

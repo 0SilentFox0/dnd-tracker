@@ -15,6 +15,7 @@ const h = vi.hoisted(() => ({ rules: null as unknown }));
 vi.mock('@/lib/hooks/campaigns', async (orig) => ({
     ...(await orig<object>()),
     useCampaignRules: () => ({ data: h.rules }),
+    useCampaignSystemSelection: () => undefined,
 }));
 
 const hero = {

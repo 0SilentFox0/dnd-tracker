@@ -15,12 +15,12 @@ import {
 } from './ChoicePickerParts';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { MULTICLASS_SKILLS_ID } from '@/systems/d20/rules/choices/class-choices';
-import { resolveChoiceCount } from '@/lib/utils/characters/choices/count';
-import { featSpellList } from '@/systems/d20/rules/choices/feat-spell-list';
 import {
     isUnmet,
     requirementsOf,
-} from '@/lib/utils/characters/choices/requirements';
+    resolveChoiceCount,
+} from '@/lib/utils/characters/choices';
+import { featSpellList } from '@/systems/d20/rules/choices/feat-spell-list';
 import { summarize } from '@/systems/d20/rules/classes/summary';
 import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import type { Choice, ChoicePick, Picks } from '@/types/choices';

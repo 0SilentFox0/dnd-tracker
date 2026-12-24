@@ -7,8 +7,10 @@ import {
 import { prisma } from '@/lib/db';
 import type { HeroDb } from '@/lib/server/systems/types';
 import { readChoiceList } from '@/lib/utils/abilities/read';
-import type { ChoiceRefs } from '@/lib/utils/characters/choices/owners';
-import { readSpellLists } from '@/lib/utils/characters/choices/read';
+import {
+    type ChoiceRefs,
+    readSpellLists,
+} from '@/lib/utils/characters/choices';
 import { classesById } from '@/systems/d20/rules/classes/lookup';
 import { toFeatData } from '@/lib/utils/feats/row';
 import { toBackgroundData } from '@/systems/d20/rules/backgrounds/row';

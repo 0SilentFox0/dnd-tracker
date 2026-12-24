@@ -8,7 +8,7 @@ import { useSkillLedger } from './useSkillLedger';
 import {
     formChoicesState,
     withChoicesState,
-} from '@/lib/utils/characters/choices/picks';
+} from '@/lib/utils/characters/choices';
 import { prunePicks } from '@/systems/d20/rules/choices/walk';
 import {
     CREATION_SKILL_LEVELS,

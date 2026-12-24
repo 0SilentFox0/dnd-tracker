@@ -17,7 +17,7 @@ import { mergeBackground } from '@/systems/d20/rules/backgrounds/selection';
 import {
     choicesStateOf,
     keepStoredPicks,
-} from '@/lib/utils/characters/choices/picks';
+} from '@/lib/utils/characters/choices';
 import type { ClassesApplied } from '@/systems/d20/rules/classes/application';
 import { toInputJson } from '@/lib/utils/common/json';
 import type { SpellSlots } from '@/systems/d20/rules/hero/spell-slots';

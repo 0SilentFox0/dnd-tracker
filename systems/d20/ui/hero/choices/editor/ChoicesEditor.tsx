@@ -15,7 +15,7 @@ import { HudSection } from '@/components/hud/form';
 import type { ChoiceRefsView } from '@/systems/d20/hooks/hero';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { classChoiceDefs } from '@/systems/d20/rules/choices/class-choices';
-import { isChoiceOpen } from '@/lib/utils/characters/choices/count';
+import { isChoiceOpen } from '@/lib/utils/characters/choices';
 import type {
     Choice,
     ChoiceHero,

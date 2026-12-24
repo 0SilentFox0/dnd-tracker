@@ -1,9 +1,6 @@
 import type { ErrorIssue } from '@/lib/constants/api-errors';
 import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
-import {
-    cellIndex,
-    parseColumnValue,
-} from '@/lib/utils/characters/choices/column-value';
+import { cellIndex, parseColumnValue } from '@/lib/utils/characters/choices';
 import type { ClassColumn, ResolvedClassEntry } from '@/types/classes';
 
 export function classColumnIssues(

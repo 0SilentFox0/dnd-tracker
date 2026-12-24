@@ -26,8 +26,7 @@ import {
     YEAR_CACHE_SECONDS,
 } from '@/lib/supabase/image-storage';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { fullSpellSlots } from '@/systems/d20/rules/hero/spell-slots';
-import { d20RowData } from '@/scripts/shared/d20-row-data';
+import { d20RowData, fullHeroSlots } from '@/scripts/shared/d20-row-data';
 import type { CharacterGoal } from '@/types/characters';
 import type { SpellSlotProgression } from '@/types/races';
 
@@ -761,7 +760,7 @@ async function main() {
 
         const progression = Array.isArray(race?.spellSlotProgression)
             ? (race.spellSlotProgression as unknown as SpellSlotProgression[])
-            : null;
+            : undefined;
 
         await prisma.$transaction(async (tx) => {
             const created = await tx.character.create({
@@ -771,7 +770,7 @@ async function main() {
                     controlledBy: campaign.dmUserId,
                     level: 1,
                     avatar,
-                    spellSlots: fullSpellSlots(1, progression),
+                    spellSlots: fullHeroSlots(1, progression),
                 },
                 select: { id: true },
             });

@@ -1,4 +1,4 @@
-import { backgroundFields } from '@/lib/utils/characters/choices/read';
+import { backgroundFields } from '@/lib/utils/characters/choices';
 import type { ChoicesBody, ChoicesState } from '@/types/choices';
 
 /** A background brings its own origin feat, so a free one has to go: the server refuses both */

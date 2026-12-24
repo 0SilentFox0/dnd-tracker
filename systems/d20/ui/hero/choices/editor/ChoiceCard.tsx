@@ -12,7 +12,7 @@ import { OptionButton } from '@/components/hud/OptionButton';
 import { Presence } from '@/components/ui/presence';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { cn } from '@/lib/utils';
-import type { Requirement } from '@/lib/utils/characters/choices/requirements';
+import type { Requirement } from '@/lib/utils/characters/choices';
 
 interface DetailsButtonProps {
     title: string;

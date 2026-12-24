@@ -16,10 +16,7 @@ import {
     type AbilityKey,
 } from '@/lib/constants/abilities';
 import { useTranslator } from '@/lib/i18n/use-translator';
-import {
-    isUnmet,
-    requirementsOf,
-} from '@/lib/utils/characters/choices/requirements';
+import { isUnmet, requirementsOf } from '@/lib/utils/characters/choices';
 import { summarize } from '@/systems/d20/rules/classes/summary';
 import { type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { Choice, ChoicePick, FeatData, SpellRef } from '@/types/choices';

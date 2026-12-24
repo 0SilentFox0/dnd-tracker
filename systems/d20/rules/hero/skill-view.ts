@@ -8,7 +8,7 @@ import { skillPicksBySource } from '@/lib/utils/characters/skills/picked';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
 import { classSkillPool } from '@/systems/d20/rules/choices/class-skills';
-import type { WalkRefs } from '@/lib/utils/characters/choices/owners';
+import type { WalkRefs } from '@/lib/utils/characters/choices';
 import { visitPicks } from '@/systems/d20/rules/choices/walk';
 import { halfProficiencyOf } from '@/lib/utils/characters/skills/half';
 import type { Ruleset } from '@/lib/utils/rules';

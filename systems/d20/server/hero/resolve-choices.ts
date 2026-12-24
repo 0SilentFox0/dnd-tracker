@@ -9,7 +9,7 @@ import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import { ContentError } from '@/lib/server/content/errors';
 import type { HeroDb } from '@/lib/server/systems/types';
 import { errorResponse } from '@/lib/utils/api/api-response';
-import type { ChoiceRefs } from '@/lib/utils/characters/choices/owners';
+import type { ChoiceRefs } from '@/lib/utils/characters/choices';
 import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
 import { toInputJson } from '@/lib/utils/common/json';
 import type { Ruleset } from '@/lib/utils/rules/schema';

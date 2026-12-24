@@ -7,7 +7,7 @@ import { HeroPortrait } from '@/components/character-profile/hero/HeroPortrait';
 import { ActionsMenu } from '@/components/common/entity/ActionsMenu';
 import { HudCard, HudPill, HudStatChip } from '@/components/hud/page';
 import { systemUiOf } from '@/components/systems';
-import { useNoClassMode } from '@/components/systems/compose';
+import { useHeroClassMode } from '@/components/systems/use-hero-class-mode';
 import { CharacterType } from '@/lib/constants/characters';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useRuleSystem } from '@/lib/hooks/systems';
@@ -21,7 +21,6 @@ import { levelUpAvailable } from '@/lib/utils/characters/xp';
 import { rerollTokenOn } from '@/lib/utils/rules/reroll-token-on';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
 import type { CharacterListItem } from '@/types/characters';
-import type { HeroClassMode } from '@/types/classes';
 
 interface DmCharacterCardProps {
     character: CharacterListItem;
@@ -31,7 +30,6 @@ interface DmCharacterCardProps {
     maxLevel?: number;
     actions: { onLevelUp?: () => void; onDelete: () => void };
     compact?: boolean;
-    useClassMode?: (campaignId: string) => HeroClassMode;
 }
 
 export function DmCharacterCard({
@@ -42,7 +40,6 @@ export function DmCharacterCard({
     maxLevel = 20,
     actions,
     compact = false,
-    useClassMode = useNoClassMode,
 }: DmCharacterCardProps) {
     const t = useTranslations('characters.card');
 
@@ -52,7 +49,7 @@ export function DmCharacterCard({
 
     const { data: rules } = useCampaignRules(campaignId);
 
-    const classMode = useClassMode(campaignId);
+    const classMode = useHeroClassMode(campaignId);
 
     const { key: systemKey, system, ready } = useRuleSystem({ campaignId });
 

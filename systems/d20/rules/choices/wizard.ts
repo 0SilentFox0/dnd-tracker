@@ -2,9 +2,9 @@ import { mergeBackground } from '@/systems/d20/rules/backgrounds/selection';
 import {
     isChoiceOpen,
     resolveChoiceCount,
-} from '@/lib/utils/characters/choices/count';
-import type { WalkRefs } from '@/lib/utils/characters/choices/owners';
-import { resolvedPickCount } from '@/lib/utils/characters/choices/pending';
+    resolvedPickCount,
+    type WalkRefs,
+} from '@/lib/utils/characters/choices';
 import {
     type ChoiceOwnerRef,
     forEachChoiceOwner,

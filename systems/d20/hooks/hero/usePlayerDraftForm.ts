@@ -2,11 +2,10 @@ import { useCallback, useMemo, useState } from 'react';
 import { useLocale } from 'next-intl';
 
 import { emptyDraft, type RollKey, scoresOf } from './draft-form-helpers';
-import { useAbilityMethod } from '@/lib/hooks/characters/useAbilityMethod';
+import { useAbilityMethod, useRollReveal } from '@/lib/hooks/characters';
 import { useDraftAi } from './useDraftAi';
 import { usePlayerDraftGenerate } from './usePlayerDraftGenerate';
 import { usePlayerDraftSubmit } from './usePlayerDraftSubmit';
-import { useRollReveal } from '@/lib/hooks/characters/useRollReveal';
 
 import { useClassMode } from '@/systems/d20/hooks/classes';
 import { useRaces } from '@/lib/hooks/races';
@@ -14,7 +13,7 @@ import type { Locale } from '@/lib/i18n/config';
 import {
     draftChoicesState,
     stateDraftChoices,
-} from '@/lib/utils/characters/choices/picks';
+} from '@/lib/utils/characters/choices';
 import { classModeOf } from '@/systems/d20/rules/classes/lookup';
 import {
     recommendedPriority,

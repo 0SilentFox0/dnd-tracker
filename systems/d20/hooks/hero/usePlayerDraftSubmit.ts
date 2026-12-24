@@ -8,12 +8,12 @@ import { characterKeys } from '@/lib/hooks/characters/keys';
 
 import { createDraft, updateDraft } from '@/lib/api/characters';
 import { classSkillChoice } from '@/systems/d20/rules/choices/class-skills';
-import type { ChoiceRefs } from '@/lib/utils/characters/choices/owners';
-import { pendingIssues } from '@/lib/utils/characters/choices/pending';
 import {
+    type ChoiceRefs,
     draftChoicesState,
+    pendingIssues,
     stateDraftChoices,
-} from '@/lib/utils/characters/choices/picks';
+} from '@/lib/utils/characters/choices';
 import {
     countFeats,
     prunePicks,

@@ -8,6 +8,11 @@ import {
     STORED_COLUMN,
     storedColumnUpdate,
 } from '@/lib/utils/rules/systems/stored-columns';
+import type { HeroFormRules } from '@/lib/utils/rules/systems/types';
+
+/** Slots of a hero without a stored table, as its form fills them */
+export const fullHeroSlots: HeroFormRules['slots'] = (...args) =>
+    ruleSystemOf(DEFAULT_RULES).heroBuild!.form.slots(...args);
 
 type WithCharacteristics<T> = T & {
     characteristics?: Prisma.InputJsonObject;
