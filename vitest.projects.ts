@@ -69,6 +69,7 @@ export const TEST_EXCLUDE = [
     '**/dist/**',
     '**/.next/**',
     '.claude/**',
+    '.superpowers/**',
     // need a local database: pnpm test:integration, the `integration` job in CI
     '**/*.integration.test.ts',
 ];
@@ -82,7 +83,14 @@ const MUTATES_ENV =
 
 const DOM_ENV = /@vitest-environment\s+happy-dom/;
 
-const SKIP_DIRS = new Set(['node_modules', 'dist', '.next', '.claude', '.git']);
+const SKIP_DIRS = new Set([
+    'node_modules',
+    'dist',
+    '.next',
+    '.claude',
+    '.superpowers',
+    '.git',
+]);
 
 function listTestFiles(root: string): string[] {
     const files: string[] = [];
