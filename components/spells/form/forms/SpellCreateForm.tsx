@@ -10,10 +10,10 @@ import { Button } from '@/components/ui/button';
 import { useNotify, useUnsavedChangesGuard } from '@/lib/hooks/common';
 import {
     useCreateSpell,
-    useSpellFormState,
     useSpellGroups,
     useSpellIssueText,
 } from '@/lib/hooks/spells';
+import { useSpellFormState } from '@/lib/hooks/spells/useSpellFormState';
 import { formToPayload, spellFormIssue } from '@/lib/utils/spells/model/form';
 
 const FORM_ID = 'spell-form';

@@ -30,9 +30,11 @@ vi.mock('@/lib/utils/spells/model/form', () => ({
 }));
 vi.mock('@/lib/hooks/spells', () => ({
     useCreateSpell: () => create,
-    useSpellFormState: () => ({ data: {}, set: vi.fn(), dirty: true }),
     useSpellGroups: () => ({ data: [] }),
     useSpellIssueText: () => () => '',
+}));
+vi.mock('@/lib/hooks/spells/useSpellFormState', () => ({
+    useSpellFormState: () => ({ data: {}, set: vi.fn(), dirty: true }),
 }));
 
 beforeEach(() => mockMatchMedia(false));

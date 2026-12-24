@@ -45,12 +45,15 @@ vi.mock('@/lib/hooks/spells', async (orig) => ({
     useSpellGroups: () => ({ data: [] }),
     useUpdateSpell: () => ({ mutate: vi.fn(), isPending: false, error: null }),
     useDeleteSpell: () => ({ mutate, isPending: false, error: null }),
+    useSpellIssueText: () => () => '',
+}));
+
+vi.mock('@/lib/hooks/spells/useSpellFormState', () => ({
     useSpellFormState: () => ({
         data: { name: 'Fireball' },
         set: vi.fn(),
         dirty: true,
     }),
-    useSpellIssueText: () => () => '',
 }));
 
 beforeEach(() => mockMatchMedia(false));
