@@ -1,3 +1,4 @@
+import '@/lib/utils/rules/systems/registry';
 import { isRecord } from '@/lib/utils/common/is-record';
 import { WFRP_CONDITION_KEYS } from '@/systems/wfrp/constants/conditions';
 import { DIFFICULTY_SL } from '@/systems/wfrp/rules/percentile/difficulty';
