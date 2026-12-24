@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
-import { CharacteristicsSchema } from '@/systems/wfrp/rules/characteristics/schema';
 import { readDowntime } from '../read';
 import { AilmentInputSchema, EndeavourSchema } from '../schema';
+
+import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
+import { CharacteristicsSchema } from '@/systems/wfrp/rules/characteristics/schema';
 
 const ailment = { id: 'a1', kind: 'disease', daysLeft: 5, label: 'Flu' };
 

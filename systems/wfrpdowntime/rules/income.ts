@@ -1,8 +1,8 @@
-import { type CoinAmount, type Status, STATUS_COIN } from '@/systems/wfrp/rules/public';
 import { CANON_INCOME_DICE_PER_LEVEL, CANON_INCOME_DIE } from './constants';
 
 import { rollDice } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';
+import { type CoinAmount, type Status, STATUS_COIN } from '@/systems/wfrp/rules/public';
 
 /** Earned Income by Status tier and Standing level; a failed test halves it, rounding down (p199) */
 export function rollIncome(

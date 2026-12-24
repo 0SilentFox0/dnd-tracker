@@ -1,6 +1,6 @@
-import { resolveModeSources, situationMatches, testKeyMatches, type TestMode, WfrpDowntimeModSchema, WfrpTestModSchema, type WfrpTestRef } from '@/systems/wfrp/rules/public';
 import type { Endeavour } from './types';
 
+import { resolveModeSources, situationMatches, testKeyMatches, type TestMode, WfrpDowntimeModSchema, WfrpTestModSchema, type WfrpTestRef } from '@/systems/wfrp/rules/public';
 import type { Ability } from '@/types/abilities';
 
 export interface DowntimeMods {

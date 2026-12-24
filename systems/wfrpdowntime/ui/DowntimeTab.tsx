@@ -15,8 +15,8 @@ import { LoadingState } from '@/components/common/states';
 import { CharacterType } from '@/lib/constants/characters';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useCharacter, useCharacters } from '@/lib/hooks/characters';
-import { useDowntime } from '@/systems/wfrpdowntime/hooks';
 import { editionOf, readCharacteristics, SHEET_SLOT } from '@/systems/wfrp/rules/public';
+import { useDowntime } from '@/systems/wfrpdowntime/hooks';
 import type { Endeavour } from '@/systems/wfrpdowntime/rules/types';
 
 export function DowntimeTab() {

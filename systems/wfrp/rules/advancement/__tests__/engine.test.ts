@@ -5,7 +5,6 @@ import {
     DEFAULT_CHARACTERISTICS,
     readCharacteristics,
 } from '../../characteristics/keys';
-import { TRAINING_DISCOUNT } from '@/systems/wfrpdowntime/rules/training';
 import { talentGroups } from '../../talents/groups';
 import { advanceCost } from '../cost';
 import { DEFAULT_ADVANCEMENT_RULES as RULES } from '../defaults';
@@ -14,6 +13,7 @@ import { planUndo } from '../undo';
 import { availableXp } from '../xp';
 
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import { TRAINING_DISCOUNT } from '@/systems/wfrpdowntime/rules/training';
 import type { FeatData } from '@/types/choices';
 
 const base = (extra: Partial<Characteristics> = {}): Characteristics => ({

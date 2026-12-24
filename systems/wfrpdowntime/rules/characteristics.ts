@@ -1,6 +1,7 @@
-import type { CharacteristicReader, Characteristics } from '@/systems/wfrp/rules/public';
 import { readDowntime } from './read';
 import type { DowntimeState } from './types';
+
+import type { CharacteristicReader, Characteristics } from '@/systems/wfrp/rules/public';
 
 declare module '@/systems/wfrp/rules/characteristics/parts' {
     interface CharacteristicParts {

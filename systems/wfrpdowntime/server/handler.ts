@@ -10,6 +10,7 @@ import {
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { editionOf, foldCharacteristics, keepForeign, readCharacteristics, WFRP_ERRORS } from '@/systems/wfrp/rules/public';
+import { loadTalentFeats, talentAbilitiesOf } from '@/systems/wfrp/server/public';
 import type {
     DowntimePeriodResult,
     DowntimeSetResult,
@@ -25,6 +26,11 @@ import {
     planDowntimePeriod,
 } from '@/systems/wfrpdowntime/server/plan-period';
 import * as repo from '@/systems/wfrpdowntime/server/repo';
+import type {
+    DowntimePeriodInput,
+    DowntimePeriodUndoInput,
+    DowntimeSetInput,
+} from '@/systems/wfrpdowntime/server/schemas';
 import {
     endeavourList,
     nextDowntimeState,
@@ -32,12 +38,6 @@ import {
 } from '@/systems/wfrpdowntime/server/set-downtime';
 import type { Income } from '@/systems/wfrpdowntime/server/types';
 import { planUndo } from '@/systems/wfrpdowntime/server/undo-period';
-import type {
-    DowntimePeriodInput,
-    DowntimePeriodUndoInput,
-    DowntimeSetInput,
-} from '@/systems/wfrpdowntime/server/schemas';
-import { loadTalentFeats, talentAbilitiesOf } from '@/systems/wfrp/server/public';
 import type { Purse } from '@/types/inventory';
 
 function assertDowntimeSupported(access: CampaignAccessResult) {

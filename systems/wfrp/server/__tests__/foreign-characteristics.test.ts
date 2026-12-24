@@ -69,6 +69,7 @@ import {
     setCareer,
     tickTrapping,
 } from '@/systems/wfrp/server/career-handler';
+import { settlePending } from '@/systems/wfrp/server/pending-handler';
 import {
     grantCorruption,
     undoCorruption,
@@ -78,7 +79,6 @@ import {
     setDowntime,
     undoPeriod,
 } from '@/systems/wfrpdowntime/server/handler';
-import { settlePending } from '@/systems/wfrp/server/pending-handler';
 
 const FOREIGN = {
     zzz: { marks: ['a', 'b'] },

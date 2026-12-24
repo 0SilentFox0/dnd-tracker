@@ -1,4 +1,3 @@
-import { difficultyStepSl, type SlModel } from '@/systems/wfrp/rules/public';
 import {
     ENDEAVOUR_DIFFICULTY,
     FESTERING_FAIL_WOUNDS,
@@ -9,6 +8,7 @@ import { rollDowntimeTest } from './roll';
 import type { Ailment, PeriodSummary } from './types';
 
 import type { Rng } from '@/lib/utils/common/rng';
+import { difficultyStepSl, type SlModel } from '@/systems/wfrp/rules/public';
 
 export function tickAilments(
     ailments: Ailment[],

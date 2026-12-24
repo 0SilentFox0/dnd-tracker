@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
-import { settlePendingAilments } from '@/systems/wfrpdowntime/rules/pending-ailments';
 import type { PendingSettler } from '@/systems/wfrp/server/public';
+import { settlePendingAilments } from '@/systems/wfrpdowntime/rules/pending-ailments';
 
 export const AILMENT_SETTLER: PendingSettler<'ailments'> = {
     key: 'ailments',

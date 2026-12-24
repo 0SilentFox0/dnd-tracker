@@ -1,7 +1,7 @@
-import { DIFFICULTY_SL, type DifficultyKey, resolvePercentileTest, type SlModel, type TestMode, type TestOutcome, unitsSlOf } from '@/systems/wfrp/rules/public';
 import { ENDEAVOUR_DIFFICULTY } from './constants';
 
 import type { Rng } from '@/lib/utils/common/rng';
+import { DIFFICULTY_SL, type DifficultyKey, resolvePercentileTest, type SlModel, type TestMode, type TestOutcome, unitsSlOf } from '@/systems/wfrp/rules/public';
 
 export type DowntimeRollOptions = {
     difficulty?: DifficultyKey;

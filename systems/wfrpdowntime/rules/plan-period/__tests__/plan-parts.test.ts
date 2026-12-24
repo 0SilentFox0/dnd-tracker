@@ -6,6 +6,8 @@ import {
     type Characteristics,
     DEFAULT_CHARACTERISTICS,
 } from '@/systems/wfrp/rules/characteristics/keys';
+import { editionOf } from '@/systems/wfrp/rules/edition/read';
+import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import {
     effectiveStatus,
     hardlyWorkingCoins,
@@ -42,8 +44,6 @@ import type {
     DowntimeState,
     Endeavour,
 } from '@/systems/wfrpdowntime/rules/types';
-import { editionOf } from '@/systems/wfrp/rules/edition/read';
-import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 
 const canonRules = RulesetSchema.parse({
     ...WFRP_RULES,

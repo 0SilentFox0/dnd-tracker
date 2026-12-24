@@ -63,6 +63,10 @@ export { WFRP_ADVANCEMENT } from '@/systems/wfrp/rules/talents';
 
 // Percentile tests and tables
 export {
+    SIGNED_EFFECT_LIMITS,
+    SIGNED_EFFECTS_MAX,
+} from '@/systems/wfrp/constants/table-effects';
+export {
     WfrpDowntimeModSchema,
     WfrpTestModSchema,
 } from '@/systems/wfrp/rules/ability-effects';
@@ -104,10 +108,6 @@ export {
     WFRP_TEST_GROUPS,
 } from '@/systems/wfrp/rules/percentile/test-groups';
 export { unitsSlOf } from '@/systems/wfrp/rules/percentile/units-sl';
-export {
-    SIGNED_EFFECT_LIMITS,
-    SIGNED_EFFECTS_MAX,
-} from '@/systems/wfrp/constants/table-effects';
 export { rollSlot, rowText } from '@/systems/wfrp/rules/tables/resolve';
 export { rollTable } from '@/systems/wfrp/rules/tables/roll-table';
 

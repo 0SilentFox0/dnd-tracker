@@ -1,4 +1,3 @@
-import { bonus, type Characteristics, type CoinAmount, difficultyStepSl, EDITION_PROFILES, type EditionProfile, parseSkillAdvanceKey, parseStatus, skillTarget, STATUS_COIN, type TestOutcome, type WfrpTestRef } from '@/systems/wfrp/rules/public';
 import {
     CANON_INCOME_DIFFICULTY,
     ENDEAVOUR_DIFFICULTY,
@@ -15,6 +14,7 @@ import type { Endeavour, TrainingCredit } from './types';
 
 import { rollDice } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';
+import { bonus, type Characteristics, type CoinAmount, difficultyStepSl, EDITION_PROFILES, type EditionProfile, parseSkillAdvanceKey, parseStatus, skillTarget, STATUS_COIN, type TestOutcome, type WfrpTestRef } from '@/systems/wfrp/rules/public';
 import type { Ability } from '@/types/abilities';
 
 export type EndeavourCtx = {

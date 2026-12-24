@@ -6,8 +6,8 @@ import type {
 import type { Characteristics } from './characteristics/keys';
 import type { WfrpCombatExtensions } from './combat/extension-types';
 import type { WfrpParticipantStats } from './combat/participant';
-import type { WfrpPending } from './spell-state';
 import type { TableSlot } from './tables/schema';
+import type { WfrpPending } from './spell-state';
 
 import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
 import {

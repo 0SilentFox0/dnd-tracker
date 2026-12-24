@@ -1,8 +1,9 @@
-import type { TestOutcome } from '@/systems/wfrp/rules/public';
 import { CANON_RECOVERY_DIFFICULTY } from './constants';
 import { rollDowntimeTest } from './roll';
 
+import { clamp } from '@/lib/utils/common/clamp';
 import type { Rng } from '@/lib/utils/common/rng';
+import type { TestOutcome } from '@/systems/wfrp/rules/public';
 
 export function healWounds(i: {
     current: number;
@@ -45,4 +46,4 @@ export const healEndeavourWounds = (ib: number, sl: number): number =>
 
 /** A fumbled Heal inflicts 1d10 Wounds but never takes the patient below 1 Wound (p170) */
 export const healFumbleWounds = (rolled: number, current: number): number =>
-    Math.max(0, Math.min(rolled, current - 1));
+    clamp(rolled, 0, Math.max(0, current - 1));

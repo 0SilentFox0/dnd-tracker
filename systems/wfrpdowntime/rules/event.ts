@@ -1,8 +1,8 @@
-import { rollSlot, rowText, type WfrpConditionKey } from '@/systems/wfrp/rules/public';
 import type { PeriodSummary } from './types';
 
 import { type Ruleset } from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
+import { rollSlot, rowText, type WfrpConditionKey } from '@/systems/wfrp/rules/public';
 
 export function rollEvent(
     rules: Pick<Ruleset, 'tables'>,

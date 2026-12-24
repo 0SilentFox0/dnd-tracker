@@ -1,3 +1,4 @@
+import { editionOf } from '@/systems/wfrp/rules/public';
 import { collectOutcomes } from '@/systems/wfrpdowntime/rules/plan-period/endeavours';
 import { planHero } from '@/systems/wfrpdowntime/rules/plan-period/plan-hero';
 import type {
@@ -5,7 +6,6 @@ import type {
     PeriodInput,
     PlannedHero,
 } from '@/systems/wfrpdowntime/rules/plan-period/types';
-import { editionOf } from '@/systems/wfrp/rules/public';
 
 export type {
     PeriodHero,

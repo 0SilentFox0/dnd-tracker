@@ -2,12 +2,12 @@
 
 import { useTranslations } from 'next-intl';
 
-import { skillLabel } from '@/systems/wfrp/ui/public';
 import { EarnParams, TrainParams } from './EndeavourParams';
 
 import { Input } from '@/components/ui/input';
 import { SelectField } from '@/components/ui/select-field';
 import { CHARACTERISTIC_KEYS, skillAdvanceKey, SPEC_RE } from '@/systems/wfrp/rules/public';
+import { skillLabel } from '@/systems/wfrp/ui/public';
 import type {
     Endeavour,
     EndeavourKind,

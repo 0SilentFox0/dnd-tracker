@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import { bookExample, CANON, LEGACY } from '@/systems/wfrp/__tests__/canon/book-example';
-
 import { bonus } from '@/systems/wfrp/rules/characteristics/derive';
 import {
     type Characteristics,
@@ -301,6 +300,7 @@ describe('canon Heal fumble', () => {
             expect(healFumbleWounds(10, 12)).toBe(10);
             expect(healFumbleWounds(10, 4)).toBe(3);
             expect(healFumbleWounds(10, 1)).toBe(0);
+            expect(healFumbleWounds(10, 0)).toBe(0);
         }
     );
 

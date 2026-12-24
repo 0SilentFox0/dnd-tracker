@@ -1,8 +1,8 @@
-import { type CareerState, type Characteristics, type CoinAmount, parseSkillAdvanceKey, parseStatus, skillTarget, type SlModel, type Status, STATUS_COIN, type TestOutcome } from '@/systems/wfrp/rules/public';
 import { CANON_INCOME_DIFFICULTY, HARDLY_WORKING_COINS } from './constants';
 import { rollDowntimeTest } from './roll';
 
 import type { Rng } from '@/lib/utils/common/rng';
+import { type CareerState, type Characteristics, type CoinAmount, parseSkillAdvanceKey, parseStatus, skillTarget, type SlModel, type Status, STATUS_COIN, type TestOutcome } from '@/systems/wfrp/rules/public';
 
 export type PeriodCareer = {
     state: CareerState;

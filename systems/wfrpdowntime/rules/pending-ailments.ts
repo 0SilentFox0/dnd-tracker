@@ -1,6 +1,7 @@
-import { AILMENTS_MAX, type WfrpPendingAilment } from '@/systems/wfrp/rules/public';
 import { FESTERING_RENEW_DAYS } from './constants';
 import { type Ailment } from './types';
+
+import { AILMENTS_MAX, type WfrpPendingAilment } from '@/systems/wfrp/rules/public';
 
 const DISEASE_DAYS = 7;
 
