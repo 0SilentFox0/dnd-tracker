@@ -45,18 +45,18 @@ const pick = <V extends object>(values: V, keys: Set<keyof V>) =>
 
 const statusOf = (e: unknown) => (e instanceof ApiError ? e.status : null);
 
-/** Autosaved draft of a server document guarded by an optimistic `expectedVersion`. */
-export function createDraftMachine<V extends object, R>(
-    initial: VersionedValues<V>,
-    initialOptions: DraftOptions<V, R>
-) {
+const draftErrorOf = (e: unknown, notSaved: string): DraftError =>
+    e instanceof ApiError && (e.status === 400 || e.status === 413)
+        ? { message: e.message, retryable: false }
+        : { message: notSaved, retryable: true };
+
+/** The shown values against the version the server has: which keys are unsaved, whether they conflict. */
+function createDraftDocument<V extends object>(initial: VersionedValues<V>) {
     const store = createExternalStore<Snapshot<V>>({
         values: initial.values,
         state: 'saved',
         error: null,
     });
-
-    let options = initialOptions;
 
     let { version } = initial;
 
@@ -64,6 +64,60 @@ export function createDraftMachine<V extends object, R>(
 
     // implies unsaved keys; only `adopt` ends it
     let conflict = false;
+
+    const show = (next: Partial<Snapshot<V>>) =>
+        store.set((shown) => ({ ...shown, ...next }));
+
+    return {
+        store,
+        show,
+        version: () => version,
+        moveTo: (next: number) => {
+            version = next;
+        },
+        hasUnsaved: () => unsaved.size > 0,
+        inConflict: () => conflict,
+        enterConflict: () => {
+            conflict = true;
+            show({ state: 'conflict' });
+        },
+        adopt: (fresh: VersionedValues<V>) => {
+            version = fresh.version;
+            unsaved = new Set();
+            conflict = false;
+            show({ values: fresh.values, state: 'saved', error: null });
+        },
+        put: (patch: Partial<V>) => {
+            for (const key of Object.keys(patch)) unsaved.add(key as keyof V);
+
+            show({ values: { ...store.get().values, ...patch } });
+        },
+        /** Hands the unsaved keys to a write; `putBack` when it did not save them. */
+        take: () => {
+            const keys = unsaved;
+
+            unsaved = new Set();
+
+            return {
+                keys,
+                putBack: () => {
+                    unsaved = new Set([...keys, ...unsaved]);
+                },
+            };
+        },
+    };
+}
+
+/** Autosaved draft of a server document guarded by an optimistic `expectedVersion`. */
+export function createDraftMachine<V extends object, R>(
+    initial: VersionedValues<V>,
+    initialOptions: DraftOptions<V, R>
+) {
+    const draft = createDraftDocument(initial);
+
+    const { store, show } = draft;
+
+    let options = initialOptions;
 
     let inFlight: Promise<void> | null = null;
 
@@ -74,9 +128,6 @@ export function createDraftMachine<V extends object, R>(
 
     // the user chose to leave without this text: only a new edit or an explicit flush writes it
     let abandoned = false;
-
-    const show = (next: Partial<Snapshot<V>>) =>
-        store.set((shown) => ({ ...shown, ...next }));
 
     const cancelTimer = () => {
         if (timer) clearTimeout(timer);
@@ -90,26 +141,18 @@ export function createDraftMachine<V extends object, R>(
     };
 
     const enterConflict = () => {
-        conflict = true;
         cancelTimer();
-        show({ state: 'conflict' });
-    };
-
-    const adopt = (fresh: VersionedValues<V>) => {
-        version = fresh.version;
-        unsaved = new Set();
-        conflict = false;
-        show({ values: fresh.values, state: 'saved', error: null });
+        draft.enterConflict();
     };
 
     // a write under way may be the author of the newer version: judged when it ends
     const sync = () => {
         const remote = options.io.remote?.();
 
-        if (!remote || inFlight || remote.version <= version) return;
+        if (!remote || inFlight || remote.version <= draft.version()) return;
 
-        if (unsaved.size) enterConflict();
-        else adopt(remote);
+        if (draft.hasUnsaved()) enterConflict();
+        else draft.adopt(remote);
     };
 
     const fail = (e: unknown) => {
@@ -124,10 +167,7 @@ export function createDraftMachine<V extends object, R>(
 
         show({
             state: 'error',
-            error:
-                e instanceof ApiError && (status === 400 || status === 413)
-                    ? { message: e.message, retryable: false }
-                    : { message: options.text.notSaved, retryable: true },
+            error: draftErrorOf(e, options.text.notSaved),
         });
 
         if (status === null && !repeated && !abandoned) {
@@ -139,36 +179,31 @@ export function createDraftMachine<V extends object, R>(
     const save = async () => {
         const { values } = store.get();
 
-        const sent = unsaved;
+        const sent = draft.take();
 
-        const keepUnsaved = () => {
-            unsaved = new Set([...sent, ...unsaved]);
-        };
-
-        unsaved = new Set();
         show({ state: 'saving', error: null });
 
         try {
             const response = await options.io.write({
-                patch: pick(values, sent),
+                patch: pick(values, sent.keys),
                 values,
-                expectedVersion: version,
+                expectedVersion: draft.version(),
             });
 
             const next = options.io.versionOf(response);
 
             if ((options.io.remote?.()?.version ?? next) > next) {
-                keepUnsaved();
+                sent.putBack();
                 enterConflict();
 
                 return;
             }
 
-            version = next;
+            draft.moveTo(next);
             options.io.onSaved(response, values);
-            show({ state: unsaved.size ? 'dirty' : 'saved' });
+            show({ state: draft.hasUnsaved() ? 'dirty' : 'saved' });
         } catch (e) {
-            keepUnsaved();
+            sent.putBack();
             fail(e);
         }
     };
@@ -185,7 +220,7 @@ export function createDraftMachine<V extends object, R>(
         // not `settle`: of two waiting calls the second must see the write the first one starts
         while (inFlight) await inFlight;
 
-        if (unsaved.size && !conflict) {
+        if (draft.hasUnsaved() && !draft.inConflict()) {
             inFlight = save().finally(() => {
                 inFlight = null;
                 sync();
@@ -193,7 +228,7 @@ export function createDraftMachine<V extends object, R>(
             await inFlight;
         }
 
-        return !unsaved.size;
+        return !draft.hasUnsaved();
     };
 
     return {
@@ -211,13 +246,11 @@ export function createDraftMachine<V extends object, R>(
         leave: () => {
             if (!abandoned) void flush();
         },
-        hasUnsaved: () => unsaved.size > 0 || !!inFlight,
+        hasUnsaved: () => draft.hasUnsaved() || !!inFlight,
         edit: (patch: Partial<V>) => {
-            for (const key of Object.keys(patch)) unsaved.add(key as keyof V);
+            draft.put(patch);
 
-            show({ values: { ...store.get().values, ...patch } });
-
-            if (conflict) return;
+            if (draft.inConflict()) return;
 
             show({ state: 'dirty' });
             repeated = false;
@@ -228,7 +261,7 @@ export function createDraftMachine<V extends object, R>(
             await settle();
 
             try {
-                adopt(await options.io.read());
+                draft.adopt(await options.io.read());
             } catch {
                 show({
                     error: {
@@ -253,7 +286,10 @@ export function createDraftMachine<V extends object, R>(
             });
 
             try {
-                return await task({ values: store.get().values, version });
+                return await task({
+                    values: store.get().values,
+                    version: draft.version(),
+                });
             } finally {
                 inFlight = null;
                 release();
@@ -262,7 +298,7 @@ export function createDraftMachine<V extends object, R>(
         },
         /** Takes over a version our own write produced, with what it changed. */
         rebase: (next: number, change: (values: V) => V) => {
-            version = next;
+            draft.moveTo(next);
             show({ values: change(store.get().values) });
         },
     };
