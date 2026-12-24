@@ -8,7 +8,7 @@ export const BODY_LIMITS = {
     default: MIB,
     /** A picked file travels as a data: URL next to the other fields */
     inlineImage: PLATFORM_CAP,
-    /** Up to 160k edge keys, or a data: background */
+    /** Up to 160k edge keys, or a data: background; an art save is the map and the scene it is built from */
     battleMap: PLATFORM_CAP,
     /** DECK_BYTES_MAX counts characters, and Cyrillic takes two bytes each */
     deck: PLATFORM_CAP,

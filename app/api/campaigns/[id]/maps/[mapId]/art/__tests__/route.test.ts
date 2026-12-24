@@ -107,6 +107,35 @@ describe('map art API', () => {
         expect((await PUT(request('PUT', payload()), ctx)).status).toBe(404);
     });
 
+    it('takes the art of a large map with a rule in most of its cells', async () => {
+        const cells = Array.from({ length: 128 * 128 }, (_, i) => `${100 + (i % 100)}:${Math.floor(i / 100)}`);
+
+        const walls = Array.from({ length: 5000 }, (_, i) => `${i % 100}:${Math.floor(i / 100)}:e`);
+
+        const hazard = { kind: 'hazard', damage: { dice: '2d10', type: 'fire' }, label: 'Boiling mud of the marsh' };
+
+        const body = payload({
+            save: {
+                ...payload().save,
+                walls,
+                map: {
+                    cols: 200,
+                    rows: 200,
+                    background: null,
+                    opacity: 1,
+                    blocked: cells,
+                    terrain: Object.fromEntries(cells.map((key) => [key, hazard])),
+                },
+            },
+            scene: scene({
+                blocked: Object.fromEntries(cells.map((key) => [key, null])),
+                walls: Object.fromEntries(walls.map((key) => [key, 'stone'])),
+            }),
+        });
+
+        expect((await PUT(request('PUT', body), ctx)).status).toBe(200);
+    });
+
     it('answers 304 for a matching If-None-Match', async () => {
         const first = await GET(request('GET'), ctx);
 

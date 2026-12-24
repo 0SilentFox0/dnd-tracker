@@ -124,6 +124,21 @@ describe('battle terrain routes', () => {
         );
     });
 
+    it('saves a 100x100 map that is 40% shallow water', async () => {
+        const water = Array.from({ length: 4000 }, (_, i) => [
+            `${i % 100}:${Math.floor(i / 100)}`,
+            { kind: 'difficult', origin: 'art', difficult: true },
+        ]);
+
+        const body = {
+            scene: emptyScene('battle', { w: 1600, h: 1600 }, 'color', 1, 'stone'),
+            expectedSceneVersion: 0,
+            save: { ...save, map: { ...save.map, cols: 100, rows: 100, terrain: Object.fromEntries(water) } },
+        };
+
+        expect((await PUT(req('PUT', body), ctx)).status).toBe(200);
+    });
+
     it('stores the background and rejects a grid change like the art route', async () => {
         await PUT(req('PUT', { scene, expectedSceneVersion: 0, save }), ctx);
 

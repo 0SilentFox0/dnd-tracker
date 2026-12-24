@@ -19,6 +19,7 @@ vi.mock('@/lib/constants/map-art/stamps', () => {
 
 import { MAP_ART_LIMITS, mapArtSaveSchema, mapArtSceneSchema } from '../map-art';
 
+import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import { MAP_LIMITS } from '@/lib/constants/map-limits';
 import { encodeTileChunk } from '@/lib/utils/battle/tiles/rle';
 
@@ -117,7 +118,7 @@ describe('mapArtSceneSchema', () => {
         );
 
         expect(JSON.stringify(many).length).toBeLessThan(
-            MAP_ART_LIMITS.bodyBytes
+            BODY_LIMITS.battleMap
         );
     });
 

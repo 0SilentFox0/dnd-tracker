@@ -2,8 +2,9 @@ import { NextResponse } from 'next/server';
 
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import { battleMapSaveSchema } from '@/lib/schemas/battle-maps';
-import { MAP_ART_LIMITS, mapArtSaveSchema } from '@/lib/schemas/map-art';
+import { mapArtSaveSchema } from '@/lib/schemas/map-art';
 import { deleteArt, getArt, saveArt } from '@/lib/server/battle-maps/art-service';
 import { requireLibraryMap } from '@/lib/server/battle-maps/library-access';
 import { withStoredBackground } from '@/lib/server/battle-maps/library-service';
@@ -59,7 +60,7 @@ export async function PUT(req: Request, { params }: Ctx) {
         mapArtSaveSchema,
         req,
         API_ERRORS.INVALID_BODY,
-        { maxBytes: MAP_ART_LIMITS.bodyBytes }
+        { maxBytes: BODY_LIMITS.battleMap }
     );
 
     if (body instanceof NextResponse) return body;

@@ -5,6 +5,7 @@ import { generateOpenMap } from '../generate';
 import type { GenBiome, GenDensity, GenSite, GenTimeOfDay } from '../types';
 import { footprintOf, params, sceneComponents } from './helpers';
 
+import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import { MAP_ART_LIMITS } from '@/lib/constants/map-art/limits';
 import { isFloorCode } from '@/lib/constants/map-art/materials';
 import { isStampId } from '@/lib/constants/map-art/stamps';
@@ -28,7 +29,7 @@ function assertValid(over: Parameters<typeof params>[0], d: ReturnType<typeof di
     expect(clipScene(scene, d)).toBe(scene);
     expect(scene.stamps.length).toBeLessThanOrEqual(MAP_ART_LIMITS.stamps);
     expect(scene.lights.length).toBeLessThanOrEqual(MAP_ART_LIMITS.lights);
-    expect(JSON.stringify(scene).length).toBeLessThan(MAP_ART_LIMITS.bodyBytes);
+    expect(JSON.stringify(scene).length).toBeLessThan(BODY_LIMITS.battleMap);
 
     for (const s of scene.stamps) {
         expect(isStampId(s.asset)).toBe(true);
