@@ -15,7 +15,10 @@ import { prisma } from '@/lib/db';
 import { readCompendiumSummary } from '@/lib/server/assistant/actions/compendium-reads';
 import { revalidateAssistantCaller } from '@/lib/server/assistant/authorize';
 import { assistantCatalog } from '@/lib/server/assistant/catalog';
-import { partySummary } from '@/lib/server/assistant/reads/party';
+import {
+    type PartyMember,
+    partySummary,
+} from '@/lib/server/assistant/reads/party';
 import { showSummary } from '@/lib/server/assistant/reads/show';
 import type { AssistantCaller } from '@/lib/server/assistant/types';
 import { ContentError } from '@/lib/server/content/errors';
@@ -41,6 +44,27 @@ function validateSourceSelection(selection: SourceNoteSelection): string[] {
         );
 
     return selection.selectedKeys;
+}
+
+function promptMember(m: PartyMember) {
+    if ('class' in m)
+        return {
+            id: m.id,
+            name: m.name,
+            level: m.level,
+            class: m.class,
+            race: m.race,
+            armorClass: m.armorClass,
+        };
+
+    return {
+        id: m.id,
+        name: m.name,
+        level: m.level,
+        race: m.race,
+        career: m.career,
+        woundsMax: m.woundsMax,
+    };
 }
 
 async function loadPromptAccess(campaignId: string, caller: AssistantCaller) {
@@ -172,7 +196,14 @@ export async function buildInstructions({
 
     const blocks = [
         ...fixed,
-        ...campaignBlocks({ mode, campaign, party, focused, show, notes }),
+        ...campaignBlocks({
+            mode,
+            campaign,
+            party: party.map(promptMember),
+            focused,
+            show,
+            notes,
+        }),
         focusBlock(mode, focused),
         digestBlock(digestItems, focused),
     ].filter((block) => block !== null);

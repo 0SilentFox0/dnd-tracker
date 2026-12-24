@@ -7,7 +7,6 @@ import { AI_LIMITS, type AiThreadMode } from '@/lib/constants/ai';
 import { BattleStatus } from '@/lib/constants/battle';
 import type { Locale } from '@/lib/i18n/config';
 import { languageName } from '@/lib/i18n/language-name';
-import type { PartyMember } from '@/lib/server/assistant/reads/party';
 import {
     contentToMarkdown,
     sectionToMarkdown,
@@ -47,27 +46,6 @@ function liveScene(title: string, content: ScenarioContent): string {
     ]
         .filter(Boolean)
         .join('\n\n');
-}
-
-function promptMember(m: PartyMember) {
-    if ('class' in m)
-        return {
-            id: m.id,
-            name: m.name,
-            level: m.level,
-            class: m.class,
-            race: m.race,
-            armorClass: m.armorClass,
-        };
-
-    return {
-        id: m.id,
-        name: m.name,
-        level: m.level,
-        race: m.race,
-        career: m.career,
-        woundsMax: m.woundsMax,
-    };
 }
 
 const DIGEST_LABEL =
@@ -163,7 +141,7 @@ export function campaignBlocks({
 }: {
     mode: AiThreadMode;
     campaign: { name: string; description: string | null; rules: unknown };
-    party: PartyMember[];
+    party: object[];
     focused: Focused;
     show: string | null;
     notes: { data: unknown } | null;
@@ -182,7 +160,7 @@ export function campaignBlocks({
             data: true,
             maxChars: 4000,
             value: {
-                items: party.map(promptMember),
+                items: party,
                 truncated: party.length === 20,
                 nextOffset: party.length === 20 ? 20 : null,
             },
