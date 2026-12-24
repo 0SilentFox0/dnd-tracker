@@ -166,7 +166,10 @@ function registerPrompts(
     server: McpServer,
     scopes: AiToolContext['scopes']
 ): void {
-    if (hasScope(scopes, 'campaign:read') && hasScope(scopes, 'scenario:read')) {
+    if (
+        hasScope(scopes, 'campaign:read') &&
+        hasScope(scopes, 'scenario:read')
+    ) {
         server.registerPrompt(
             'prepare_session',
             {
