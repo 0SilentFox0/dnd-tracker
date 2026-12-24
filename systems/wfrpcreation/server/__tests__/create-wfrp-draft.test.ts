@@ -34,7 +34,10 @@ vi.mock('@/lib/supabase/avatar-storage', () => ({
         avatar: null,
     })),
 }));
-vi.mock('@/lib/utils/rules/systems', () => ({ ruleSystemOf: vi.fn() }));
+vi.mock('@/lib/utils/rules/systems', async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    ruleSystemOf: vi.fn(),
+}));
 vi.mock('@/systems/wfrpcreation/rules', async (importOriginal) => ({
     ...(await importOriginal<
         typeof import('@/systems/wfrpcreation/rules')
@@ -42,8 +45,12 @@ vi.mock('@/systems/wfrpcreation/rules', async (importOriginal) => ({
     planDraft: vi.fn(),
     isUsableProfile: vi.fn(() => true),
 }));
-vi.mock('@/systems/wfrp/rules/species/schema', () => ({ parseProfile: vi.fn() }));
-vi.mock('@/systems/wfrp/server/talent-stats', () => ({
+vi.mock('@/systems/wfrp/rules/species/schema', async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    parseProfile: vi.fn(),
+}));
+vi.mock('@/systems/wfrp/server/talent-stats', async (importOriginal) => ({
+    ...(await importOriginal<object>()),
     withStoredTalentStats: async (_db: unknown, _campaignId: string, c: unknown) => c,
 }));
 vi.mock('@/systems/wfrpcareers/server/content/row', () => ({

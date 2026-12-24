@@ -50,6 +50,17 @@ describe('createDraft system dispatch', () => {
         expect(createWfrpDraft).toHaveBeenCalled();
     });
 
+    it('a wfrp campaign stored without the creation module takes no drafts', async () => {
+        vi.mocked(createWfrpDraft).mockClear();
+        as({
+            ...WFRP_RULES,
+            system: { key: 'wfrp', modules: ['-wfrpcreation'] },
+        });
+
+        expect((await post()).status).toBe(409);
+        expect(createWfrpDraft).not.toHaveBeenCalled();
+    });
+
     it('a system without a drafts slot -> 409, also on update', async () => {
         as({
             ...DEFAULT_RULES,

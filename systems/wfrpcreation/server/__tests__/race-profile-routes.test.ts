@@ -27,7 +27,11 @@ beforeAll(async () => {
 
 const valid = { move: 4, fate: 2, careerTable: [{ max: 100, careerId: 'c1' }] };
 
-const access = (system: 'wfrp' | 'dnd5e', isDM: boolean) =>
+const access = (
+    system: 'wfrp' | 'dnd5e',
+    isDM: boolean,
+    modules?: string[]
+) =>
     ({
         userId: 'u',
         isDM,
@@ -36,7 +40,7 @@ const access = (system: 'wfrp' | 'dnd5e', isDM: boolean) =>
             kind: 'standard',
             maxLevel: 20,
             allowPlayerEdit: false,
-            rules: parseRules({ system: { key: system } }),
+            rules: parseRules({ system: { key: system, modules } }),
             members: [{ userId: 'u', role: isDM ? 'dm' : 'player' }],
         },
     }) as never;
@@ -147,4 +151,15 @@ describe('race-profile (system route)', () => {
             expect.objectContaining({ careerTable: valid.careerTable })
         );
     });
+});
+
+it('both answer 404 in a campaign stored without the creation module', async () => {
+    vi.mocked(apiAuth.requireCampaignAccess).mockResolvedValue(
+        access('wfrp', true, ['-wfrpcreation'])
+    );
+
+    expect((await get()).status).toBe(404);
+    expect((await put(valid)).status).toBe(404);
+    expect(listRaceProfiles).not.toHaveBeenCalled();
+    expect(saveRaceProfile).not.toHaveBeenCalled();
 });

@@ -98,6 +98,14 @@ describe('route scope model', () => {
                 })
             ).not.toContain('wfrpCareers');
         }
+
+        const draft = routeNamespaces('[id]/character/draft', {
+            key: 'wfrp',
+            modules: ['-wfrpcreation'],
+        });
+
+        expect(draft).not.toContain('wfrpCreation');
+        expect(draft).not.toContain('wfrpStory');
     });
 
     it('the magic texts leave with their module, a battle keeps them for its log', () => {
