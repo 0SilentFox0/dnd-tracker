@@ -4,6 +4,7 @@ import { type AdaptedEntry, issue } from './types';
 
 import { isRecord } from '@/lib/utils/common/is-record';
 import type { JsonRecord } from '@/lib/utils/compendium-import/parse';
+
 export function setPath(body: JsonRecord, path: (string | number)[], value: string) {
     let target: unknown = body;
 
@@ -13,11 +14,17 @@ export function setPath(body: JsonRecord, path: (string | number)[], value: stri
         (target as JsonRecord)[path[path.length - 1]] = value;
 }
 
+/** An empty source list says nothing about its rows: plain values are replaced as a whole, records may be the DM's own */
+const mergesById = (source: unknown[], local: unknown[]) =>
+    source.length
+        ? source.every((x) => isRecord(x) && typeof x.id === 'string')
+        : local.every(isRecord);
+
 export function managedProjection(local: unknown, baseline: unknown): unknown {
     if (
         Array.isArray(local) &&
         Array.isArray(baseline) &&
-        baseline.every((x) => isRecord(x) && typeof x.id === 'string')
+        mergesById(baseline, local)
     ) {
         const ids = new Set(baseline.map((x) => (x as JsonRecord).id));
 
@@ -93,7 +100,7 @@ export function mergeValue(
     if (
         Array.isArray(incoming) &&
         Array.isArray(local) &&
-        incoming.every((x) => isRecord(x) && typeof x.id === 'string')
+        mergesById(incoming, local)
     ) {
         const byId = new Map(
             local.map((x) => [isRecord(x) ? x.id : stableJson(x), x])

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { canonicalKey } from '../identity';
 import { buildImportPlan } from '../plan';
+import type { ExistingEntry } from '../plan-types';
 
 import { adaptCompendium } from '@/systems/d20/server/compendium/adapt';
 
@@ -584,5 +585,76 @@ describe('source aware atomic import plan', () => {
 
         expect(plan.errors).toEqual([]);
         expect(order.indexOf('spells')).toBeLessThan(order.indexOf('races'));
+    });
+});
+
+describe('a list the source no longer fills', () => {
+    const monster = adaptCompendium({
+        _meta: { edition: 'classic' },
+        monster: [
+            {
+                name: 'Tortoise',
+                source: 'Test',
+                ac: [12],
+                hp: { average: 20 },
+                str: 14,
+                dex: 10,
+                con: 10,
+                int: 6,
+                wis: 10,
+                cha: 6,
+                cr: '1',
+            },
+        ],
+    });
+
+    const [created] = buildImportPlan(monster, {
+        campaignId: 'c',
+        existing: [],
+    }).writes;
+
+    const reimport = (
+        saves: { local: string[]; baseline: string[] },
+        overwrite = false
+    ) => {
+        const existing = {
+            key: created.key,
+            kind: created.kind,
+            localId: created.localId,
+            body: { ...created.body, saveProficiencies: saves.local },
+            baseline: {
+                ...created.baseline,
+                saveProficiencies: saves.baseline,
+            },
+        } as unknown as ExistingEntry;
+
+        return buildImportPlan(structuredClone(monster), {
+            campaignId: 'c',
+            existing: [existing],
+            ...(overwrite && { overwriteKeys: [created.key] }),
+        }).writes[0];
+    };
+
+    it('is emptied when the DM did not touch it', () => {
+        const write = reimport({
+            local: ['intelligence', 'charisma'],
+            baseline: ['intelligence', 'charisma'],
+        });
+
+        expect(write.operation).toBe('update');
+        expect(write.body.saveProficiencies).toEqual([]);
+    });
+
+    it('keeps what the DM added and says so', () => {
+        const write = reimport({ local: ['strength'], baseline: [] });
+
+        expect(write.body.saveProficiencies).toEqual(['strength']);
+        expect(write.issues.map((i) => i.code)).toContain('LOCAL_CONFLICT');
+    });
+
+    it('drops it when the DM asked to overwrite the entry', () => {
+        const write = reimport({ local: ['strength'], baseline: [] }, true);
+
+        expect(write.body.saveProficiencies).toEqual([]);
     });
 });

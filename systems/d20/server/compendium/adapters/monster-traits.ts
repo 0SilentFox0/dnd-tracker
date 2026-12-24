@@ -175,9 +175,12 @@ export function saveProficiencies(
             Object.entries(ABILITIES).find(([, long]) => long === key)?.[0] ??
             '';
 
-        const total = Number(str(saves[short]).replace(/^\+/, ''));
+        const listed = str(saves[short]).trim();
+
+        const total = Number(listed.replace(/^\+/, ''));
 
         return (
+            listed !== '' &&
             Number.isFinite(total) &&
             scores?.[key] !== undefined &&
             total > getAbilityModifier(scores[key])

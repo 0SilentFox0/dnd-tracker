@@ -391,6 +391,14 @@ describe('monster defenses and resources (B3)', () => {
         ).toEqual(['dexterity', 'constitution']);
     });
 
+    it('a save the source does not name is not a proficiency, however low the score', () => {
+        expect(adapt({ int: 6, cha: 6 }).body.saveProficiencies).toEqual([]);
+        expect(
+            adapt({ int: 6, cha: 6, save: { cha: '+0' } }).body
+                .saveProficiencies
+        ).toEqual(['charisma']);
+    });
+
     it('imports legendary actions, costs, attack links and legendary resistance', () => {
         const entry = adapt({
             action: [
