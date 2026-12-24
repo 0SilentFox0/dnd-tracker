@@ -119,6 +119,24 @@ const warded = () => {
     return r.allParticipantsUpdated;
 };
 
+const bolt = (): CastableSpell => ({
+    ...castable('shouldered-pain'),
+    id: 'bolt',
+    definition: {
+        ...castable('shouldered-pain').definition,
+        targeting: { kind: 'enemy', range: 30 },
+        effects: [
+            {
+                kind: 'dealDamage',
+                amount: { spellRoll: 100 },
+                damageType: 'magic',
+            },
+        ],
+        damageBonus: 8,
+        casting: { magic: { cn: 3, kind: 'arcane', overcast: null } },
+    } as unknown as SpellDefinition,
+});
+
 describe('shouldered-pain (Martyr)', () => {
     it('grants Martyr to the ally for Fellowship Bonus rounds', () => {
         const ps = warded();
@@ -236,24 +254,12 @@ describe('shouldered-pain (Martyr)', () => {
 
         const foe = at(fighter('a', ParticipantSide.ENEMY), 3);
 
-        const bolt: CastableSpell = {
-            ...castable('shouldered-pain'),
-            id: 'bolt',
-            definition: {
-                ...castable('shouldered-pain').definition,
-                targeting: { kind: 'enemy', range: 30 },
-                effects: [{ kind: 'dealDamage', amount: { spellRoll: 100 }, damageType: 'magic' }],
-                damageBonus: 8,
-                casting: { magic: { cn: 3, kind: 'arcane', overcast: null } },
-            } as unknown as SpellDefinition,
-        };
-
         const bearer = get(ps, 'w');
 
         const r = castSpell({
             rules: RULES,
             caster: foe,
-            spell: bolt,
+            spell: bolt(),
             targetIds: ['w'],
             allParticipants: [...ps, foe],
             currentRound: 1,
@@ -269,9 +275,13 @@ describe('shouldered-pain (Martyr)', () => {
         expect(get(out, 'w').combatStats.currentHp).toBe(
             bearer.combatStats.currentHp
         );
-        expect(get(out, 'c').combatStats.currentHp).toBeLessThan(
-            get(ps, 'c').combatStats.currentHp
-        );
+
+        const lost =
+            get(ps, 'c').combatStats.currentHp -
+            get(out, 'c').combatStats.currentHp;
+
+        expect(lost).toBeGreaterThan(0);
+        expect(r.battleAction.actionDetails.totalDamage).toBe(lost);
     });
 });
 

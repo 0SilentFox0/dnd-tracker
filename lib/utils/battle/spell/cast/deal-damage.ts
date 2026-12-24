@@ -238,6 +238,7 @@ export function dealSpellDamage(
         at.crit
     );
 
+    state.touchedIds.add(victimId);
     state.dealt += finalDamage;
     state.dealtTo = {
         ...state.dealtTo,
