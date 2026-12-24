@@ -1,9 +1,11 @@
+import { STAMP_TONES } from '@/lib/constants/terrain/stamp-tones';
+import { stampVariants } from '@/lib/constants/terrain/stamps';
+import type { TerrainStyle } from '@/types/terrain';
+
 export type Tone = 'autumn' | 'green';
 
-const PROBE = 32;
-
-/** Autumn = most saturated pixels are red/orange/yellow instead of green. Input: RGBA bytes. */
-export function imageTone(data: ArrayLike<number>): Tone {
+/** How many of the saturated pixels are red, orange or yellow instead of green, 0 to 1. Input: RGBA bytes. */
+export function warmShare(data: ArrayLike<number>): number {
     let warm = 0;
 
     let sat = 0;
@@ -30,31 +32,17 @@ export function imageTone(data: ArrayLike<number>): Tone {
         if (hue < 65 || hue > 335) warm++;
     }
 
-    return sat > 0 && warm / sat > 0.5 ? 'autumn' : 'green';
+    return sat > 0 ? warm / sat : 0;
 }
 
-const tones = new Map<string, Tone>();
+/** The same on the page and in a worker, whether the pictures are loaded or not. */
+const tones = new Map<string, Tone>(
+    Object.entries(STAMP_TONES).flatMap(([key, marks]) => {
+        const [style, cat] = key.split('/') as [TerrainStyle, string];
 
-/** Classifies a catalog image once (browser only; unreadable images stay unclassified). */
-export function recordTone(name: string, src: TexImageSource): void {
-    if (tones.has(name) || typeof document === 'undefined') return;
-
-    try {
-        const canvas = document.createElement('canvas');
-
-        canvas.width = PROBE;
-        canvas.height = PROBE;
-
-        const ctx = canvas.getContext('2d');
-
-        if (!ctx) return;
-
-        ctx.drawImage(src as CanvasImageSource, 0, 0, PROBE, PROBE);
-        tones.set(name, imageTone(ctx.getImageData(0, 0, PROBE, PROBE).data));
-    } catch {
-        // cross-origin or unsupported source
-    }
-}
+        return stampVariants(style, cat).map((name, i): [string, Tone] => [name, marks[i] === 'w' ? 'autumn' : 'green']);
+    })
+);
 
 export const toneOf = (name: string): Tone | undefined => tones.get(name);
 

@@ -1,4 +1,3 @@
-import { recordTone } from './world/variant-tone';
 import type { TerrainRenderer } from './renderer';
 
 import { getMaterial } from '@/lib/constants/terrain';
@@ -48,10 +47,7 @@ function loadStamp(name: string, cache: TerrainAssetCache): Promise<void> {
     if (running) return running;
 
     const load = loadImage(name)
-        .then((img) => {
-            cache.stamps.set(name, img);
-            recordTone(name, img);
-        })
+        .then((img) => void cache.stamps.set(name, img))
         // skipped stamps simply do not render
         .catch(() => undefined)
         .finally(() => cache.stampLoads.delete(name));

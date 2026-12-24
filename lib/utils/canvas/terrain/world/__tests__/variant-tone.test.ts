@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { imageTone, pickVariant, type Tone } from '../variant-tone';
+import { pickVariant, type Tone, warmShare } from '../variant-tone';
 
 const px = (r: number, g: number, b: number, a = 255) => [r, g, b, a];
 
-describe('imageTone', () => {
-    it('autumn for orange/red crowns, green for green ones, ignoring transparent pixels', () => {
-        expect(imageTone([...px(220, 120, 30), ...px(200, 40, 30), ...px(0, 255, 0, 0)])).toBe('autumn');
-        expect(imageTone([...px(40, 140, 50), ...px(30, 110, 40), ...px(220, 120, 30, 0)])).toBe('green');
-        expect(imageTone([])).toBe('green');
+describe('warmShare', () => {
+    it('counts orange and red crowns against green ones, without the transparent pixels', () => {
+        expect(warmShare([...px(220, 120, 30), ...px(200, 40, 30), ...px(0, 255, 0, 0)])).toBe(1);
+        expect(warmShare([...px(40, 140, 50), ...px(30, 110, 40), ...px(220, 120, 30, 0)])).toBe(0);
+        expect(warmShare([])).toBe(0);
     });
 });
 

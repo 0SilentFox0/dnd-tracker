@@ -74,6 +74,7 @@
     "test": "vitest",
     "test:run": "vitest run",
     "terrain:stamps": "tsx scripts/terrain/build-stamp-catalog.ts",
+    "terrain:tones": "tsx scripts/terrain/record-stamp-tones.ts",
     "systems:index": "tsx scripts/shared/systems-index.ts",
     "test:changed": "vitest run --project=!ratchets --changed",
     "test:related": "vitest related --run --project=!ratchets",
