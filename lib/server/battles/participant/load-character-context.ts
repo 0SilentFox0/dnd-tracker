@@ -19,8 +19,7 @@ import type { HeroBuild } from '@/lib/utils/rules/systems/types';
 export interface CharacterContext {
     context: CampaignSpellContext;
     race: Prisma.RaceGetPayload<object> | null;
-    tree: Prisma.SkillTreeGetPayload<object> | null;
-    progress: unknown;
+    freePoints: number;
     /** null = the system has no hero build */
     build: HeroBuild | null;
 }
@@ -93,11 +92,6 @@ export async function loadCharacterContext(
         if (personal) skills.push(personal);
     }
 
-    const tree = (contributions.find((c) => c.tree !== undefined)?.tree ??
-        null) as CharacterContext['tree'];
-
-    const progress = contributions.find((c) => c.progress !== undefined)?.progress;
-
     const hero = await loadHeroBuild({
         character: withColumnView(character, system),
         race,
@@ -115,8 +109,9 @@ export async function loadCharacterContext(
 
     return {
         race,
-        tree,
-        progress,
+        freePoints:
+            contributions.find((c) => c.freePoints !== undefined)?.freePoints ??
+            0,
         build: hero?.build ?? null,
         context: {
             ext: Object.assign({}, ...contributions.map((c) => c.ext)),

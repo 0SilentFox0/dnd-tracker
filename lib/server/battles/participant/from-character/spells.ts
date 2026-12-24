@@ -9,8 +9,7 @@ import type {
 } from '@/lib/utils/battle/types/participant';
 import { type Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import type { BranchLevel } from '@/lib/utils/skills/progression';
-import type { BattleParticipantSpellcasting } from '@/types/battle';
+import type { BattleParticipantSpellcasting, MasteryTier } from '@/types/battle';
 
 const unique = (ids: string[]) => [...new Set(ids)];
 
@@ -29,7 +28,7 @@ export async function characterSpellcasting(
 
     let knownSpells = storedSpells(character.knownSpells);
 
-    let schoolMastery: Record<string, BranchLevel> = {};
+    let schoolMastery: Record<string, MasteryTier> = {};
 
     for (const load of systemServerOf(rules).participant?.learnedSpells ?? []) {
         const learned = await load({ character, knownSpells, context });

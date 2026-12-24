@@ -1,33 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import type { LearnedNode } from '@/lib/utils/skills/progression';
-import {
-    schoolMasteryFromLearned,
-    spellDice,
-} from '@/lib/utils/spells/model/dice';
+import { type MasteryOf, spellDice } from '@/lib/utils/spells/model/dice';
+import type { MasteryTier } from '@/types/battle';
 
-const node = (
-    branchId: string,
-    level: 'basic' | 'advanced' | 'expert'
-): LearnedNode => ({
-    kind: 'branchLevel',
-    nodeId: `${branchId}-${level}`,
-    branchId,
-    level,
-    skillId: null,
-    circle: null,
-});
+const tiers: Record<string, MasteryTier> = { chaos: 'expert', light: 'advanced' };
 
-const learned = [
-    node('b-chaos', 'basic'),
-    node('b-chaos', 'expert'),
-    node('b-light', 'advanced'),
-];
-
-const mastery = schoolMasteryFromLearned(learned, {
-    'b-chaos': 'chaos',
-    'b-light': 'light',
-});
+const mastery: MasteryOf = (group) => (group ? (tiers[group] ?? null) : null);
 
 const fireball = { dice: 4, groupId: 'chaos' };
 
@@ -112,32 +90,5 @@ describe('spellDice без кубиків', () => {
         expect(
             spellDice({ kind: 'unit', level: 6 }, buff, mastery)
         ).toMatchObject({ count: 0 });
-    });
-});
-
-describe('schoolMasteryFromLearned', () => {
-    it('расові й ультимативні вузли не впливають на майстерність', () => {
-        const nodes: LearnedNode[] = [
-            {
-                nodeId: 'r',
-                kind: 'racial',
-                skillId: null,
-                branchId: 'b-chaos',
-                level: 'expert',
-                circle: null,
-            },
-            {
-                nodeId: 'u',
-                kind: 'ultimate',
-                skillId: 's',
-                branchId: 'b-chaos',
-                level: 'expert',
-                circle: null,
-            },
-        ];
-
-        expect(
-            schoolMasteryFromLearned(nodes, { 'b-chaos': 'chaos' })('chaos')
-        ).toBeNull();
     });
 });

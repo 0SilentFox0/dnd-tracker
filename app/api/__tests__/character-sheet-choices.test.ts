@@ -78,7 +78,7 @@ const loadedWith = (choices: unknown, campaign: Record<string, unknown> = {}) =>
     return {
         context: { campaign: { maxLevel: 20, ...campaign } },
         race,
-        tree: null,
+        freePoints: 0,
         participant: createMockParticipant(),
         build: ruleSystemOf(DEFAULT_RULES).heroBuild?.resolve({
             character: character as never,

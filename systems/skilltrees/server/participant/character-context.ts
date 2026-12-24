@@ -6,8 +6,13 @@ import { skillTreeContext } from './context';
 import { prisma } from '@/lib/server/systems/kit';
 import type { CharacterContextLoader } from '@/lib/server/systems/types';
 import { type CharacterFromPrisma } from '@/lib/utils/battle/kit';
-import { referencedSkillIds } from '@/lib/utils/battle/participant/extract-skills';
-import { normalizeTree, resolveLearned } from '@/lib/utils/skills/progression';
+import {
+    normalizeTree,
+    readUnlocked,
+    resolveLearned,
+    skillPoints,
+} from '@/lib/utils/skills/progression';
+import { referencedSkillIds } from '@/systems/skilltrees/rules/referenced-skills';
 
 type Tree = Prisma.SkillTreeGetPayload<object>;
 
@@ -21,6 +26,13 @@ function learnedNeeds(
     const learned = normalized ? resolveLearned(normalized, progress) : [];
 
     return {
+        freePoints: normalized
+            ? skillPoints(
+                  normalized,
+                  readUnlocked(normalized, progress),
+                  character.level
+              ).free
+            : 0,
         learned: learned.length > 0,
         skillIds: referencedSkillIds([character], tree ? [tree] : [], {
             [character.id]: progress,
@@ -88,10 +100,9 @@ export const skillTreeCharacterContext: CharacterContextLoader = {
 
         const progress = await readProgressTable(character.id);
 
-        const library = await loadLibrary(
-            campaignId,
-            learnedNeeds(character, tree, progress)
-        );
+        const needs = learnedNeeds(character, tree, progress);
+
+        const library = await loadLibrary(campaignId, needs);
 
         const holder = { ext: {} };
 
@@ -103,8 +114,7 @@ export const skillTreeCharacterContext: CharacterContextLoader = {
 
         return {
             ext: holder.ext,
-            tree,
-            progress,
+            freePoints: needs.freePoints,
             skills: library?.skills ?? [],
             spells: (library?.spells ?? []).map((s) => ({
                 id: s.id,

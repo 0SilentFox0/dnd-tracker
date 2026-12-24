@@ -1,4 +1,4 @@
-import type { BranchLevel, LearnedNode } from '@/lib/utils/skills/progression';
+import type { MasteryTier } from '@/types/battle';
 
 export type SpellCaster = { kind: 'hero' | 'unit'; level: number };
 
@@ -6,44 +6,15 @@ export type SpellDiceSource = { dice: number; groupId?: string | null };
 
 export type MasteryOf = (
     groupId: string | null | undefined
-) => BranchLevel | null;
+) => MasteryTier | null;
 
 export type SpellDice = { count: number; sides: number };
 
-const SIDES_BY_MASTERY: Record<BranchLevel, number> = {
+const SIDES_BY_MASTERY: Record<MasteryTier, number> = {
     basic: 6,
     advanced: 8,
     expert: 10,
 };
-
-const MASTERY_ORDER: Record<BranchLevel, number> = {
-    basic: 1,
-    advanced: 2,
-    expert: 3,
-};
-
-export function schoolMasteryFromLearned(
-    learned: LearnedNode[],
-    branchSpellGroup: Record<string, string | null>
-): MasteryOf {
-    const byGroup = new Map<string, BranchLevel>();
-
-    for (const node of learned) {
-        if (node.kind !== 'branchLevel' || !node.branchId || !node.level)
-            continue;
-
-        const group = branchSpellGroup[node.branchId];
-
-        if (!group) continue;
-
-        const current = byGroup.get(group);
-
-        if (!current || MASTERY_ORDER[node.level] > MASTERY_ORDER[current])
-            byGroup.set(group, node.level);
-    }
-
-    return (groupId) => (groupId ? (byGroup.get(groupId) ?? null) : null);
-}
 
 export const cantripTier = (characterLevel: number) =>
     1 +

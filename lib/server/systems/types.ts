@@ -31,8 +31,11 @@ import type {
 } from '@/lib/utils/battle/types/participant';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
-import type { BranchLevel } from '@/lib/utils/skills/progression';
-import type { BattleParticipant, EquippedArtifact } from '@/types/battle';
+import type {
+    BattleParticipant,
+    EquippedArtifact,
+    MasteryTier,
+} from '@/types/battle';
 import type { HeroRole, SetProgress } from '@/types/characters';
 import type { ImportRecord } from '@/types/content-import';
 
@@ -194,10 +197,8 @@ export interface CharacterContribution {
     ext?: Record<string, unknown>;
     skills?: Prisma.SkillGetPayload<object>[];
     spells?: CampaignSpellContext['spells'];
-    /** Row the character sheet reads next to the participant */
-    tree?: object | null;
-    /** Progress the sheet reads next to `tree` */
-    progress?: unknown;
+    /** Unspent progression points, shown on the character sheet */
+    freePoints?: number;
 }
 
 /** Single-character path: `select` joins the one campaign read, `load` may add its own reads */
@@ -217,7 +218,7 @@ export type LearnedSpellsLoader = (input: {
     context?: CampaignSpellContext;
 }) => Promise<{
     knownSpells: string[];
-    schoolMastery: Record<string, BranchLevel>;
+    schoolMastery: Record<string, MasteryTier>;
 }>;
 
 /** Skill rows a character brings into battle; the participant builder concatenates all loaders */

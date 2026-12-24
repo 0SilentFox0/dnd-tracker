@@ -8,14 +8,11 @@ import {
     type CharacterFromPrisma,
 } from '@/lib/utils/battle/kit';
 import { logger } from '@/lib/utils/common/logger';
-import {
-    type BranchLevel,
-    normalizeTree,
-    resolveLearned,
-} from '@/lib/utils/skills/progression';
-import { schoolMasteryFromLearned } from '@/lib/utils/spells/model/dice';
+import { normalizeTree, resolveLearned } from '@/lib/utils/skills/progression';
+import { schoolMasteryFromLearned } from '@/systems/skilltrees/rules/spells/school-mastery';
 import { learnedSpellIdsFromNodes } from '@/systems/skilltrees/rules/spells/spell-learning-from-tree';
 import { toSpellSkillInfo } from '@/systems/skilltrees/rules/spells/spell-learning-internals';
+import type { MasteryTier } from '@/types/battle';
 
 // a personal skill is not in the tree, so its spells are added separately
 async function personalSpellIds(
@@ -129,7 +126,7 @@ export const resolveLearnedSpellsAndMastery: LearnedSpellsLoader = async ({
 
         const masteryOf = schoolMasteryFromLearned(learned, branchSpellGroup);
 
-        const schoolMastery: Record<string, BranchLevel> = {};
+        const schoolMastery: Record<string, MasteryTier> = {};
 
         for (const group of new Set(Object.values(branchSpellGroup))) {
             const level = group ? masteryOf(group) : null;

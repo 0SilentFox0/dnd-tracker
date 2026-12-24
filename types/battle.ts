@@ -48,6 +48,9 @@ export { AttackType, ParticipantSide };
 
 export { SkillLevel };
 
+/** How far a caster has mastered a school of magic */
+export type MasteryTier = 'basic' | 'advanced' | 'expert';
+
 export interface ForcedActionState {
     action: ForcedActionKind;
     sourceId?: string;
@@ -486,7 +489,7 @@ export interface BattleParticipantBattleData {
     abilityUsage?: Record<string, AbilityUsageCounter>;
     pools?: Record<string, AbilityPool>;
     charmReturn?: { side: ParticipantSide; controlledBy: string };
-    schoolMastery?: Record<string, 'basic' | 'advanced' | 'expert'>;
+    schoolMastery?: Record<string, MasteryTier>;
     auraZones?: Record<string, number>;
     position?: GridPoint;
     dormant?: boolean;

@@ -23,11 +23,6 @@ import {
 } from '@/lib/utils/items/resolve';
 import type { Ruleset } from '@/lib/utils/rules';
 import { withStoredColumns } from '@/lib/utils/rules/systems/column-view';
-import {
-    normalizeTree,
-    readUnlocked,
-    skillPoints,
-} from '@/lib/utils/skills/progression';
 import type { CharacterSheet, SheetArtifact } from '@/types/characters';
 
 export type SheetView = 'full' | 'summary';
@@ -99,7 +94,7 @@ export async function buildSheetFor(
 
     const loaded = await buildCharacterParticipant(character, campaign);
 
-    const { build, context, race, tree, progress, participant } = loaded;
+    const { build, context, race, freePoints, participant } = loaded;
 
     const known = participant.spellcasting.knownSpells ?? [];
 
@@ -132,8 +127,6 @@ export async function buildSheetFor(
     const roles = await loadHeroRoles(campaign.rules, character.campaignId, [
         character,
     ]);
-
-    const normalized = tree ? normalizeTree(tree) : null;
 
     return buildCharacterSheet({
         participant,
@@ -181,13 +174,7 @@ export async function buildSheetFor(
               }
             : null,
         progression: {
-            freePoints: normalized
-                ? skillPoints(
-                      normalized,
-                      readUnlocked(normalized, progress),
-                      character.level
-                  ).free
-                : 0,
+            freePoints,
             level: character.level,
             seenLevel: character.seenLevel,
         },
