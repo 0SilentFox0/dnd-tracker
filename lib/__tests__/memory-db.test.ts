@@ -241,6 +241,25 @@ describe('memory db', () => {
         ).toEqual({ displayName: 'new' });
     });
 
+    it('omit leaves a column out of the answer; not together with select', async () => {
+        const db = looseDb();
+
+        await db.user.create({ data: user('u') });
+
+        const [found] = (await db.user.findMany({
+            omit: { email: true },
+        })) as Args[];
+
+        expect(found).toHaveProperty('displayName', 'x');
+        expect(found).not.toHaveProperty('email');
+        await expect(
+            db.user.findMany({ omit: { email: true }, select: { id: true } })
+        ).rejects.toThrow(/^memory db: /);
+        await expect(
+            db.user.findMany({ omit: { nope: true } })
+        ).rejects.toThrow(/^memory db: /);
+    });
+
     it('filters by a relation to one', async () => {
         const db = looseDb();
 

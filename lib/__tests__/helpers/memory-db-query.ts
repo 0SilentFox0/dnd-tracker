@@ -6,6 +6,7 @@ export type Query = {
     where?: Row;
     select?: Row;
     include?: Row;
+    omit?: Row;
     orderBy?: Row | Row[];
     take?: number;
     data?: Row | Row[];
@@ -141,8 +142,12 @@ function checkWhere(name: string, where: Row = {}): void {
     }
 }
 
-function checkShape(name: string, { select, include }: Query): void {
+function checkShape(name: string, { select, include, omit }: Query): void {
     if (select && include) refuse('select and include exclude each other');
+
+    if (select && omit) refuse('select and omit exclude each other');
+
+    for (const key of Object.keys(omit ?? {})) columnOf(name, key);
 
     for (const key of Object.keys(include ?? {})) relationOf(name, key);
 
@@ -151,7 +156,15 @@ function checkShape(name: string, { select, include }: Query): void {
             refuse(`no field ${name}.${key}`);
 }
 
-const QUERY_ARGS = ['where', 'select', 'include', 'orderBy', 'take', 'data'];
+const QUERY_ARGS = [
+    'where',
+    'select',
+    'include',
+    'omit',
+    'orderBy',
+    'take',
+    'data',
+];
 
 /** Everything about a query that can be wrong whatever the rows are */
 export function checkQuery(name: string, query: Query): void {

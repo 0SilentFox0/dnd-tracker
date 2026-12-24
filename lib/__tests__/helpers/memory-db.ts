@@ -170,12 +170,20 @@ class Tables {
         );
     }
 
-    private shape(name: string, row: Row, { select, include }: Query): Row {
+    private shape(
+        name: string,
+        row: Row,
+        { select, include, omit }: Query
+    ): Row {
         const picked = Object.entries(select ?? include ?? {})
             .filter(([, on]) => on)
             .map(([key, query]) => [key, this.related(name, row, key, query)]);
 
-        return { ...(select ? {} : row), ...Object.fromEntries(picked) };
+        const own = Object.entries(select ? {} : row).filter(
+            ([key]) => !omit?.[key]
+        );
+
+        return Object.fromEntries([...own, ...picked]);
     }
 
     private one(name: string, where?: Row): Row {
