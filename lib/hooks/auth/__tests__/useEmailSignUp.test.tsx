@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const signUp = vi.hoisted(() => vi.fn());
 
+const resend = vi.hoisted(() => vi.fn());
+
 const replace = vi.hoisted(() => vi.fn());
 
 let search = 'next=%2Fjoin%2FAB3K9Z';
@@ -13,10 +15,10 @@ vi.mock('next/navigation', () => ({
     useSearchParams: () => new URLSearchParams(search),
 }));
 vi.mock('@/lib/supabase/client', () => ({
-    createClient: () => ({ auth: { signUp } }),
+    createClient: () => ({ auth: { signUp, resend } }),
 }));
 
-import { useEmailSignUp } from '../useEmailAuth';
+import { useEmailSignUp, useResendConfirmation } from '../useEmailAuth';
 
 const values = { displayName: 'A', email: 'a@b.c', password: 'password1' };
 
@@ -57,5 +59,27 @@ describe('useEmailSignUp', () => {
         await act(() => result.current.signUp(values as never));
 
         expect(replace).toHaveBeenCalledWith('/campaigns');
+    });
+});
+
+describe('useResendConfirmation', () => {
+    const sentTo = async () => {
+        resend.mockResolvedValue({ error: null });
+
+        const { result } = renderHook(() => useResendConfirmation());
+
+        await act(() => result.current.resend('a@b.c'));
+
+        return new URL(resend.mock.calls[0][0].options.emailRedirectTo);
+    };
+
+    it('keeps the page the user came for', async () => {
+        expect((await sentTo()).searchParams.get('next')).toBe('/join/AB3K9Z');
+    });
+
+    it('sends no next to the default page and drops a foreign one', async () => {
+        search = 'next=%2F%2Fevil.example';
+
+        expect((await sentTo()).searchParams.get('next')).toBeNull();
     });
 });

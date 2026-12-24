@@ -21,10 +21,10 @@ function useAuthClient() {
     return useMemo(() => createClient(), []);
 }
 
-function callbackUrl(next?: string): string {
+function callbackUrl(next: string): string {
     const url = new URL('/auth/callback', window.location.origin);
 
-    if (next) url.searchParams.set('next', next);
+    if (next !== AFTER_SIGN_IN_PATH) url.searchParams.set('next', next);
 
     return url.toString();
 }
@@ -63,6 +63,8 @@ function useRequestState() {
 export function useResendConfirmation() {
     const supabase = useAuthClient();
 
+    const searchParams = useSearchParams();
+
     const { pending, error, run } = useRequestState();
 
     const [sent, setSent] = useState(false);
@@ -74,7 +76,11 @@ export function useResendConfirmation() {
                     await supabase.auth.resend({
                         type: 'signup',
                         email,
-                        options: { emailRedirectTo: callbackUrl() },
+                        options: {
+                            emailRedirectTo: callbackUrl(
+                                safeNextPath(searchParams.get('next'))
+                            ),
+                        },
                     })
                 ).error
         );
@@ -143,9 +149,7 @@ export function useEmailSignUp() {
                 email,
                 password,
                 options: {
-                    emailRedirectTo: callbackUrl(
-                        next === AFTER_SIGN_IN_PATH ? undefined : next
-                    ),
+                    emailRedirectTo: callbackUrl(next),
                     data: { full_name: displayName },
                 },
             });
