@@ -6,10 +6,7 @@ import { CharacterStatus } from '@/lib/constants/characters';
 import { heroArchetype } from '@/lib/constants/hero-archetypes';
 import { parseGoals } from '@/lib/schemas/character-goals';
 import { staticInitiative } from '@/lib/utils/battle/turn/initiative';
-import { pactSlot, slotLevels } from '@/lib/utils/battle/view';
 import { describeFeatPicks } from '@/lib/utils/characters/choices/describe';
-import { buildClassProgression } from '@/systems/d20/rules/classes/progression';
-import { classTableLines } from '@/systems/d20/rules/classes/columns';
 import { characterBaseHp } from '@/lib/utils/characters/hero-hp';
 import { readResources } from '@/lib/utils/characters/resources/schema';
 import { sheetLineKey } from '@/lib/utils/characters/sheet/line-key';
@@ -216,16 +213,6 @@ export function buildCharacterSheet(input: SheetInput): CharacterSheet {
         immunities: input.immunities,
         languages: strings(c.languages),
         attacks,
-        ...(classEntries && {
-            classTable: classTableLines(classEntries),
-            classProgression: classEntries.flatMap((e) =>
-                e.class ? [buildClassProgression(e.class, e)] : []
-            ),
-        }),
-        pact: pactSlot(p),
-        slots: slotLevels(p)
-            .filter((s) => s.max > 0)
-            .map((s) => ({ level: s.level, count: s.max, current: s.current })),
         rest: buildRestBlock({
             participant: p,
             character: c,

@@ -3,7 +3,10 @@ import { abilityLines, armorTotal, checkBonus } from './lines';
 
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import { effectiveSkillLevels } from '@/lib/constants/skill-levels';
+import { pactSlot, slotLevels } from '@/lib/utils/battle/view';
+import { classTableLines } from '@/systems/d20/rules/classes/columns';
 import { hitDiceLabel } from '@/systems/d20/rules/classes/derive';
+import { buildClassProgression } from '@/systems/d20/rules/classes/progression';
 import { abilityLabel } from '@/lib/utils/characters/sheet/line-parts';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
 import type {
@@ -130,5 +133,15 @@ export const d20SheetBlock: SheetBlock = (ctx) => {
         },
         magic: sheetMagic(ctx),
         hitDice: classes ? hitDiceLabel(classes) : null,
+        ...(classes && {
+            classTable: classTableLines(classes),
+            classProgression: classes.flatMap((e) =>
+                e.class ? [buildClassProgression(e.class, e)] : []
+            ),
+        }),
+        pact: pactSlot(p),
+        slots: slotLevels(p)
+            .filter((s) => s.max > 0)
+            .map((s) => ({ level: s.level, count: s.max, current: s.current })),
     };
 };

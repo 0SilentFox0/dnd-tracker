@@ -71,6 +71,8 @@ export function MagicTab() {
 
     const [open, setOpen] = useState(false);
 
+    const slots = sheet.slots ?? [];
+
     return (
         <>
             {SpellPicksNudge && <SpellPicksNudge />}
@@ -107,10 +109,10 @@ export function MagicTab() {
                     )}
                 </HudSection>
             )}
-            {sheet.slots.length > 0 && (
+            {slots.length > 0 && (
                 <HudSection title={t('slots')}>
                     <div className="flex flex-wrap gap-1.5">
-                        {sheet.slots.map((s) =>
+                        {slots.map((s) =>
                             canEdit ? (
                                 s.count > 0 && (
                                     <SlotPips
@@ -197,7 +199,7 @@ export function MagicTab() {
                     </Button>
                     <ProfileSpellBook
                         spells={sheet.spells}
-                        slots={sheet.slots}
+                        slots={slots}
                         open={open}
                         onOpenChange={setOpen}
                     />

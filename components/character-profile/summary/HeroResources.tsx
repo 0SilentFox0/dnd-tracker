@@ -11,7 +11,7 @@ export function HeroResources() {
 
     const t = useTranslations('characterProfile.magic');
 
-    const slots = sheet.slots.filter((s) => s.count > 0);
+    const slots = (sheet.slots ?? []).filter((s) => s.count > 0);
 
     const hasCharges = sheetCharges(sheet).length > 0;
 

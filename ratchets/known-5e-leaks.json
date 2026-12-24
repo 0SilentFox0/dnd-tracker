@@ -47,10 +47,8 @@
         "identity.level": "lib/utils/characters/sheet/build-sheet.ts#level: c.level",
         "identity.subclass": "lib/utils/characters/sheet/build-sheet.ts#subclass: c.subclass",
         "maxLevel": "lib/utils/characters/sheet/build-sheet.ts#maxLevel: input.maxLevel",
-        "pact": "lib/utils/characters/sheet/build-sheet.ts#pact: pactSlot(p)",
         "personalSkill": "lib/utils/characters/sheet/build-sheet.ts#personalSkill: input.personalSkill",
-        "progression": "lib/utils/characters/sheet/build-sheet.ts#progression: input.progression",
-        "slots": "lib/utils/characters/sheet/build-sheet.ts#slots: slotLevels(p)"
+        "progression": "lib/utils/characters/sheet/build-sheet.ts#progression: input.progression"
     },
     "rest": {},
     "unitRow": {

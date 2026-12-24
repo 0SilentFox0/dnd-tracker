@@ -207,14 +207,18 @@ function withSlotsSpent(
 
     return {
         ...sheet,
-        slots: sheet.slots.map((s) => ({
-            ...s,
-            current: current(s.count, String(s.level), s.current),
-        })),
-        pact: sheet.pact && {
-            ...sheet.pact,
-            current: current(sheet.pact.max, 'pact', sheet.pact.current),
-        },
+        ...(sheet.slots && {
+            slots: sheet.slots.map((s) => ({
+                ...s,
+                current: current(s.count, String(s.level), s.current),
+            })),
+        }),
+        ...(sheet.pact && {
+            pact: {
+                ...sheet.pact,
+                current: current(sheet.pact.max, 'pact', sheet.pact.current),
+            },
+        }),
     };
 }
 

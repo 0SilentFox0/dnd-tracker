@@ -296,6 +296,14 @@
   },
   "magic": null,
   "hitDice": null,
+  "pact": null,
+  "slots": [
+    {
+      "level": 1,
+      "count": 3,
+      "current": 3
+    }
+  ],
   "morale": 1,
   "hp": {
     "total": 63,
@@ -419,14 +427,6 @@
           }
         ]
       }
-    }
-  ],
-  "pact": null,
-  "slots": [
-    {
-      "level": 1,
-      "count": 3,
-      "current": 3
     }
   ],
   "rest": null,

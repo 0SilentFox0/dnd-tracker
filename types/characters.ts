@@ -336,8 +336,8 @@ export interface CharacterSheet {
     hitDice?: string | null;
     classTable?: string[];
     classProgression?: ClassProgression[];
-    pact: { level: number; max: number; current: number } | null;
-    slots: { level: number; count: number; current: number }[];
+    pact?: { level: number; max: number; current: number } | null;
+    slots?: { level: number; count: number; current: number }[];
     rest: SheetRest | null;
     spells: BookSpell[];
     items: {

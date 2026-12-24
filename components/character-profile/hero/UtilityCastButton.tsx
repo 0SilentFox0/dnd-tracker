@@ -42,7 +42,7 @@ export function UtilityCastButton({ spell }: { spell: BookSpell }) {
 
     const [question, setQuestion] = useState('');
 
-    const levels = sheet.slots
+    const levels = (sheet.slots ?? [])
         .filter((s) => s.level >= spell.level && s.current > 0)
         .map((s) => s.level);
 
