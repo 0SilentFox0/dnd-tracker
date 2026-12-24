@@ -1,3 +1,4 @@
+import { bilerp } from '@/lib/utils/common/bilerp';
 import { smoothUnit } from '@/lib/utils/common/easing';
 import { mulberry32 } from '@/lib/utils/common/rng';
 
@@ -31,16 +32,9 @@ export function makeNoise(r: () => number): ProtoNoise {
 
         const yi = Math.floor(y);
 
-        const fx = smoothUnit(x - xi);
-
-        const fy = smoothUnit(y - yi);
-
         const g = (a: number, b: number) => P[((b & 63) << 6) | (a & 63)];
 
-        return (
-            (g(xi, yi) * (1 - fx) + g(xi + 1, yi) * fx) * (1 - fy) +
-            (g(xi, yi + 1) * (1 - fx) + g(xi + 1, yi + 1) * fx) * fy
-        );
+        return bilerp(g(xi, yi), g(xi + 1, yi), g(xi, yi + 1), g(xi + 1, yi + 1), smoothUnit(x - xi), smoothUnit(y - yi));
     }) as ProtoNoise;
 
     n.fbm = (x, y, o = 4) => {

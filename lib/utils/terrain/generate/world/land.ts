@@ -1,4 +1,5 @@
 import type { WorldChannel, WorldScale } from '@/lib/constants/terrain/world-channels';
+import { bilerp } from '@/lib/utils/common/bilerp';
 import { clamp } from '@/lib/utils/common/clamp';
 import { smoothstep } from '@/lib/utils/common/easing';
 import { classifyLand } from '@/lib/utils/terrain/generate/world/biomes';
@@ -58,16 +59,9 @@ function sampler(data: Float32Array, grid: Grid) {
 
         const y0 = Math.floor(y);
 
-        const fx = x - x0;
-
-        const fy = y - y0;
-
         const i = y0 * grid.w + x0;
 
-        return (
-            (data[i] * (1 - fx) + data[i + 1] * fx) * (1 - fy) +
-            (data[i + grid.w] * (1 - fx) + data[i + grid.w + 1] * fx) * fy
-        );
+        return bilerp(data[i], data[i + 1], data[i + grid.w], data[i + grid.w + 1], x - x0, y - y0);
     };
 }
 

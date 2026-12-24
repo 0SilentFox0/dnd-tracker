@@ -1,5 +1,7 @@
 import { luminance, normalizeHexColor } from '@/lib/theme/contrast-text-color';
+import { bilerp } from '@/lib/utils/common/bilerp';
 import { clamp } from '@/lib/utils/common/clamp';
+import { smoothstep, smoothUnit } from '@/lib/utils/common/easing';
 
 export function hashString(text: string): number {
     let h = 2166136261;
@@ -20,25 +22,19 @@ function lattice(ix: number, iy: number, seed: number): number {
     return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
-const smooth = (t: number) => t * t * (3 - 2 * t);
-
 export function valueNoise(x: number, y: number, seed: number): number {
     const ix = Math.floor(x);
 
     const iy = Math.floor(y);
 
-    const fx = smooth(x - ix);
-
-    const fy = smooth(y - iy);
-
-    const top =
-        lattice(ix, iy, seed) * (1 - fx) + lattice(ix + 1, iy, seed) * fx;
-
-    const bottom =
-        lattice(ix, iy + 1, seed) * (1 - fx) +
-        lattice(ix + 1, iy + 1, seed) * fx;
-
-    return top * (1 - fy) + bottom * fy;
+    return bilerp(
+        lattice(ix, iy, seed),
+        lattice(ix + 1, iy, seed),
+        lattice(ix, iy + 1, seed),
+        lattice(ix + 1, iy + 1, seed),
+        smoothUnit(x - ix),
+        smoothUnit(y - iy)
+    );
 }
 
 export function fbm(x: number, y: number, seed: number, octaves: number) {
@@ -147,12 +143,6 @@ const mix = (a: Rgb, b: Rgb, t: number): Rgb => [
 
 const scale = (c: Rgb, k: number): Rgb => [c[0] * k, c[1] * k, c[2] * k];
 
-const edge = (lo: number, hi: number, x: number) => {
-    const t = clamp((x - lo) / (hi - lo), 0, 1);
-
-    return t * t * (3 - 2 * t);
-};
-
 const ridge = (n: number, sharpness: number) =>
     Math.pow(1 - Math.abs(2 * n - 1), sharpness);
 
@@ -222,7 +212,7 @@ const KINDS: Record<SurfaceKind, SurfaceKindDef> = {
 
             return (f, o) =>
                 mix(
-                    mix(deep, pale, edge(0.25, 0.75, unit(f[o]))),
+                    mix(deep, pale, smoothstep(0.25, 0.75, unit(f[o]))),
                     f[o + 2] > 127 ? veinLight : veinDark,
                     unit(f[o + 1]) * 0.85
                 );
@@ -248,10 +238,10 @@ const KINDS: Record<SurfaceKind, SurfaceKindDef> = {
             const mid = scale(base, 0.8);
 
             return (f, o) => {
-                const t = edge(0.35, 0.8, unit(f[o + 1]));
+                const t = smoothstep(0.35, 0.8, unit(f[o + 1]));
 
                 return mix(
-                    mix(deep, mid, edge(0.2, 0.75, unit(f[o]))),
+                    mix(deep, mid, smoothstep(0.2, 0.75, unit(f[o]))),
                     wisp,
                     t * t * 0.75
                 );
