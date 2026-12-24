@@ -2,8 +2,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { bakedStatsFor } from '../list-baked-stats';
 
+import '@/lib/test/install-systems';
+import srdRules from '@/data/templates/srd-5.2/rules.json';
 import { buildCampaignContextForStart } from '@/lib/server/battles/mutations/start/start-build-context';
 import { createBattleParticipantFromCharacter } from '@/lib/server/battles/participant/from-character';
+import { RulesetSchema } from '@/lib/utils/rules/schema';
+
+const SRD_RULES = RulesetSchema.parse(srdRules);
 
 vi.mock('@/lib/server/battles/mutations/start/start-build-context', () => ({
     buildCampaignContextForStart: vi.fn(),
@@ -13,7 +18,8 @@ vi.mock('@/lib/server/battles/participant/from-character', () => ({
 }));
 
 const participant = {
-    basicInfo: { id: 'p' },
+    basicInfo: { id: 'p', side: 'ally' },
+    abilities: { baseInitiative: 10, dexterity: 14, initiativeBonus: 2 },
     combatStats: { maxHp: 15, armorClass: 12 },
     battleData: {
         activeEffects: [],
@@ -35,12 +41,12 @@ describe('bakedStatsFor', () => {
         vi.clearAllMocks();
         vi.spyOn(console, 'error').mockImplementation(() => {});
         vi.mocked(buildCampaignContextForStart).mockResolvedValue({
-            campaignContext: {},
+            campaignContext: { rules: SRD_RULES },
             racesById: {},
         } as never);
     });
 
-    it('returns maxHp and AC per character in one batched context and skips failures', async () => {
+    it('returns maxHp, AC and initiative per character in one batched context and skips failures', async () => {
         vi.mocked(createBattleParticipantFromCharacter).mockImplementation(((
             c: { id: string }
         ) =>
@@ -53,7 +59,16 @@ describe('bakedStatsFor', () => {
             { id: 'b' },
         ] as never);
 
-        expect([...map]).toEqual([['a', { maxHp: 15, armorClass: 15 }]]);
+        expect([...map]).toEqual([
+            [
+                'a',
+                {
+                    maxHp: 15,
+                    armorClass: 15,
+                    sheetInitiative: { initiative: 4, initiativeRolled: true },
+                },
+            ],
+        ]);
         expect(buildCampaignContextForStart).toHaveBeenCalledTimes(1);
         expect(console.error).toHaveBeenCalled();
     });

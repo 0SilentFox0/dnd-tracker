@@ -508,7 +508,16 @@ describe('passPeriod', () => {
 
         lockWith(locked('c1'), locked('c2'));
         vi.mocked(bakedStatsFor).mockResolvedValue(
-            new Map([['c1', { maxHp: 23, armorClass: 0 }]])
+            new Map([
+                [
+                    'c1',
+                    {
+                        maxHp: 23,
+                        armorClass: 0,
+                        sheetInitiative: { initiative: 0 },
+                    },
+                ],
+            ])
         );
         vi.mocked(planPeriod).mockReturnValue([
             plannedHero(),

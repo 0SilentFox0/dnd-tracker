@@ -3,6 +3,7 @@ import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { BattleParticipant } from '@/types/battle';
+import type { ShownInitiative } from '@/types/characters';
 
 /** `edition` is optional: a module section some rule systems read for their initiative */
 export type InitiativeRules = Pick<Ruleset, 'initiative' | 'system'> &
@@ -58,27 +59,19 @@ export const staticInitiative = (
 ): number =>
     calculateInitiative(participant, participants, { rules, roll: false });
 
-/** Roll mode: the modifier the roll adds to its die, the stored base takes no part in it */
+/** Outside a battle: the score of the battle without its die */
 export function sheetInitiative(
     participant: BattleParticipant,
     rules: InitiativeRules
-): { initiative: number; initiativeRolled?: true } {
-    const modifier = ruleSystemOf(rules).progression.initiativeModifier?.(
+): ShownInitiative {
+    const { total, roll } = scoreInitiative(participant, [participant], {
         rules,
-        participant.abilities
-    );
+        rng: () => 0,
+    });
 
-    if (typeof modifier === 'number') {
-        const { total, roll } = scoreInitiative(participant, [participant], {
-            rules,
-            rng: () => 0,
-        });
-
-        if (roll !== null)
-            return { initiative: total - roll, initiativeRolled: true };
-    }
-
-    return { initiative: staticInitiative(participant, [participant], rules) };
+    return roll === null
+        ? { initiative: total }
+        : { initiative: total - roll, initiativeRolled: true };
 }
 
 export function compareInitiative(

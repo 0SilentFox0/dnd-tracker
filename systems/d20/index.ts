@@ -16,11 +16,7 @@ import { d20Damage } from './rules/damage';
 import { d20CanonDamage } from './rules/damage/canon';
 import { d20CombineResistance } from './rules/damage/resistance';
 import { D20_HERO_BUILD } from './rules/hero/build';
-import {
-    d20Initiative,
-    d20InitiativeModifier,
-    d20TieBreak,
-} from './rules/initiative';
+import { d20Initiative, d20TieBreak } from './rules/initiative';
 import { D20_OFF_TURN_ACTIONS } from './rules/legendary';
 import { D20_MAGIC } from './rules/magic';
 import { d20UnitSpellDc } from './rules/participant/unit-spell-dc';
@@ -71,7 +67,6 @@ export const D20_MODULE: RuleSystemDefinition = {
             min: rules.initiative.heroMin,
             max: rules.initiative.heroMax,
         }),
-        initiativeModifier: d20InitiativeModifier,
     },
     stats: { columns: [{ owns: D20_STAT_COLUMNS }] },
     sheet: {

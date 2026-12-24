@@ -181,7 +181,6 @@ export type CharacterListItem = Pick<
     | 'race'
     | 'subrace'
     | 'avatar'
-    | 'dexterity'
     | 'constitution'
     | 'archetype'
     | 'classes'
@@ -195,8 +194,15 @@ export type CharacterListItem = Pick<
     inspiration?: boolean;
     resources?: CharacterResources;
     maxHp?: number;
+    /** As the sheet shows it; absent when the list was asked without it or the hero could not be built */
+    sheetInitiative?: ShownInitiative;
     role?: HeroRole;
 };
+
+export type ShownInitiative = Pick<
+    CharacterSheet,
+    'initiative' | 'initiativeRolled'
+>;
 
 export type SheetLineSource =
     | 'base'
@@ -303,7 +309,7 @@ export interface CharacterSheet {
     hp: SheetTotal;
     armorClass?: SheetTotal;
     initiative: number;
-    /** `initiative` is a modifier to a roll, not a fixed place in the order */
+    /** `initiative` is what the battle adds to its die, not a fixed place in the order */
     initiativeRolled?: true;
     speed: number;
     morale?: number;

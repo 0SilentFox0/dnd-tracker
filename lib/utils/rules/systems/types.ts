@@ -156,11 +156,6 @@ export interface RuleSystemDefinition {
         classes?(rules: Ruleset): boolean;
         /** Hero initiative range of the sheet; absent means no sheet field */
         initiativeRange?(rules: Ruleset): { min: number; max: number };
-        /** What a hero adds to the initiative roll, null when the rules roll nothing; absent means the stored number is shown */
-        initiativeModifier?(
-            rules: Pick<Ruleset, 'initiative'>,
-            hero: { dexterity: number }
-        ): number | null;
     };
     stats?: { columns: readonly StatColumnsPart[] };
     sheet?: {

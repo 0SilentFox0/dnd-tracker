@@ -15,13 +15,13 @@ import { useText } from '@/lib/i18n/use-text';
 import { cn } from '@/lib/utils';
 import { resolveClassEntries } from '@/lib/utils/characters/class-entries';
 import { characterBaseHp } from '@/lib/utils/characters/hero-hp';
-import { shownInitiative } from '@/lib/utils/characters/initiative-range';
 import { currentHp } from '@/lib/utils/characters/resources/hp';
 import { roleLabel } from '@/lib/utils/characters/role-label';
 import { levelUpAvailable } from '@/lib/utils/characters/xp';
+import { signed } from '@/lib/utils/common/format';
 import { rerollTokenOn } from '@/lib/utils/rules/reroll-token-on';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
-import type { CharacterListItem } from '@/types/characters';
+import type { CharacterListItem, ShownInitiative } from '@/types/characters';
 
 interface DmCharacterCardProps {
     character: CharacterListItem;
@@ -31,6 +31,17 @@ interface DmCharacterCardProps {
     maxLevel?: number;
     actions: { onLevelUp?: () => void; onDelete: () => void };
     compact?: boolean;
+}
+
+function InitiativeChip({ initiative, initiativeRolled }: ShownInitiative) {
+    const t = useTranslations('characters.card');
+
+    return (
+        <HudStatChip
+            short={t('statInitiative')}
+            value={initiativeRolled ? signed(initiative) : initiative}
+        />
+    );
 }
 
 export function DmCharacterCard({
@@ -222,11 +233,8 @@ export function DmCharacterCard({
                 {armorStats && (
                     <HudStatChip short="AC" value={character.armorClass} />
                 )}
-                {armorStats && (
-                    <HudStatChip
-                        short={t('statInitiative')}
-                        value={shownInitiative(rules, character)}
-                    />
+                {armorStats && character.sheetInitiative && (
+                    <InitiativeChip {...character.sheetInitiative} />
                 )}
             </div>
         </HudCard>

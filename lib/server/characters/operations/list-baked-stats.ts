@@ -3,16 +3,23 @@ import type { Prisma } from '@prisma/client';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { buildCampaignContextForStart } from '@/lib/server/battles/mutations/start/start-build-context';
 import { createBattleParticipantFromCharacter } from '@/lib/server/battles/participant/from-character';
+import { applyBakedAuras } from '@/lib/utils/abilities/build/bake';
 import { getEffectiveArmorClass } from '@/lib/utils/battle/participant/helpers';
+import { sheetInitiative } from '@/lib/utils/battle/turn/initiative';
+import type { CharacterListItem } from '@/types/characters';
 
 type FullRow = Prisma.CharacterGetPayload<{ include: { inventory: true } }>;
 
-/** Max HP and AC as the battle/sheet show them (race, class and item abilities included); a hero that fails to build is left out. */
+type BakedStats = Required<
+    Pick<CharacterListItem, 'maxHp' | 'armorClass' | 'sheetInitiative'>
+>;
+
+/** Max HP, AC and initiative as the battle/sheet show them (race, class and item abilities included); a hero that fails to build is left out. */
 export async function bakedStatsFor(
     campaignId: string,
     rows: FullRow[]
-): Promise<Map<string, { maxHp: number; armorClass: number }>> {
-    const result = new Map<string, { maxHp: number; armorClass: number }>();
+): Promise<Map<string, BakedStats>> {
+    const result = new Map<string, BakedStats>();
 
     if (rows.length === 0) return result;
 
@@ -26,7 +33,7 @@ export async function bakedStatsFor(
 
     for (const row of rows) {
         try {
-            const participant = await createBattleParticipantFromCharacter(
+            const built = await createBattleParticipantFromCharacter(
                 row,
                 '',
                 ParticipantSide.ALLY,
@@ -34,9 +41,18 @@ export async function bakedStatsFor(
                 campaignContext
             );
 
+            const [participant] = applyBakedAuras(
+                [built],
+                new Set([built.basicInfo.id])
+            );
+
             result.set(row.id, {
                 maxHp: participant.combatStats.maxHp,
                 armorClass: getEffectiveArmorClass(participant),
+                sheetInitiative: sheetInitiative(
+                    participant,
+                    campaignContext.rules
+                ),
             });
         } catch (error) {
             console.error('baked stats failed', row.id, error);

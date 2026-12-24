@@ -71,6 +71,9 @@ const renderCard = (c: CharacterListItem) =>
 
 describe('DmCharacterCard initiative', () => {
     beforeEach(() => {
+        mocks.rules.mockReturnValue({
+            data: defaultRulesFor({ key: 'dnd5e' }),
+        });
         mocks.classMode.mockReturnValue({ enabled: false, byId: {} });
         mocks.system.mockReturnValue({
             key: 'dnd5e',
@@ -80,21 +83,24 @@ describe('DmCharacterCard initiative', () => {
     });
     afterEach(cleanup);
 
-    const hero = { ...character, dexterity: 16, initiative: 13 };
+    const chip = () => screen.queryByText('characters.card.statInitiative');
 
     it.each([
-        ['roll', '+3', '13'],
-        ['static', '13', '+3'],
-    ] as const)('%s mode shows %s', (mode, shown, hidden) => {
-        const rules = defaultRulesFor({ key: 'dnd5e' });
+        [{ initiative: 4, initiativeRolled: true as const }, '+4'],
+        [{ initiative: 12 }, '12'],
+    ])('shows the number of the sheet: %o', (sheetInitiative, shown) => {
+        renderCard({ ...character, initiative: 77, sheetInitiative });
 
-        mocks.rules.mockReturnValue({
-            data: { ...rules, initiative: { ...rules.initiative, mode } },
-        });
-        renderCard(hero);
-
+        expect(chip()).toBeTruthy();
         expect(screen.getByText(shown)).toBeTruthy();
-        expect(screen.queryByText(hidden)).toBeNull();
+        expect(screen.queryByText('77')).toBeNull();
+    });
+
+    it('says nothing when the server could not build the hero', () => {
+        renderCard({ ...character, initiative: 77 });
+
+        expect(chip()).toBeNull();
+        expect(screen.queryByText('77')).toBeNull();
     });
 });
 

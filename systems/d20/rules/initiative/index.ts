@@ -29,13 +29,5 @@ export function d20Initiative(
     };
 }
 
-export const d20InitiativeModifier = (
-    rules: Pick<Ruleset, 'initiative'>,
-    hero: { dexterity: number }
-): number | null =>
-    rules.initiative.mode === 'roll'
-        ? getAbilityModifier(hero.dexterity)
-        : null;
-
 export const d20TieBreak = (p: BattleParticipant): number =>
     p.abilities.dexterity;
