@@ -4,11 +4,13 @@ import { describe, expect, it } from 'vitest';
 import { type Locale, LOCALES, type Namespace } from '../config';
 import { loadMessages, loadStaticMessages, trimWhatsNew } from '../messages';
 import {
-    CAMPAIGN_BASE,
-    CAMPAIGN_BASE_LIMIT_KB,
     ROLE_SCOPES,
     roleNamespaces,
     type RoleScopeRoute,
+} from '../role-scopes';
+import {
+    CAMPAIGN_BASE,
+    CAMPAIGN_BASE_LIMIT_KB,
     ROUTE_SCOPES,
     type RouteKey,
     routeNamespaces,

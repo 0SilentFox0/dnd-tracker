@@ -3,17 +3,15 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
+import { cache, parse, type Use } from '@/lib/i18n/test/namespace-parser';
 import {
-    cache,
     campaignPages,
     FALSE_POSITIVE_FILES,
     type Mode,
-    parse,
     reach,
     rootsOf,
     routeName,
     SERVER_TRANSLATED,
-    type Use,
 } from '@/lib/i18n/test/route-namespaces';
 
 const ROOT = process.cwd();
@@ -31,7 +29,6 @@ const NS = readdirSync(join(ROOT, 'messages/uk'))
     .filter((f) => f.endsWith('.json'))
     .map((f) => f.slice(0, -5))
     .sort();
-
 
 type J = Record<string, unknown>;
 
@@ -63,8 +60,6 @@ for (const ns of NS) {
 }
 
 const kb = (n: number) => (n / 1024).toFixed(1);
-
-
 
 // ---------- system scopes ----------
 const REQUEST_NS = new Set(['common', 'validation']);

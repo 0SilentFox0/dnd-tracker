@@ -3,7 +3,7 @@ import {
     roleNamespaces,
     type RoleOf,
     type RoleScopeRoute,
-} from './route-scopes';
+} from './role-scopes';
 
 import { systemOfCampaign } from '@/lib/server/systems/campaign-system';
 

@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-    CAMPAIGN_BASE,
     ROLE_SCOPES,
     roleNamespaces,
     type RoleScopeRoute,
+} from '../role-scopes';
+import {
+    CAMPAIGN_BASE,
     ROUTE_SCOPES,
     type RouteKey,
     routeNamespaces,

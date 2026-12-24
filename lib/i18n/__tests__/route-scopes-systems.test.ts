@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-    roleNamespaces,
-    type RoleScopeRoute,
-    type RouteKey,
-    routeNamespaces,
-} from '../route-scopes';
+import { roleNamespaces, type RoleScopeRoute } from '../role-scopes';
+import { type RouteKey, routeNamespaces } from '../route-scopes';
 import { isExempt, isSystemReadAllowed } from '../test/route-scope-allow';
 import {
     ALWAYS_CORE,
