@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
+import { ArtSection } from './ArtSection';
 import { FloorMaterialPicker } from './FloorMaterialPicker';
 import { StampControls } from './StampControls';
 import { StampPalette } from './StampPalette';
@@ -10,10 +11,6 @@ import { FLOOR_TOOLS } from '@/lib/constants/map-art/lights';
 import { isStampTool, type useMapArtEditor } from '@/lib/hooks/battle-maps';
 
 type Art = ReturnType<typeof useMapArtEditor>;
-
-const SECTION = 'space-y-3 rounded-lg border border-hud-rule bg-black/20 p-3';
-
-const HEADING = 'hud-label';
 
 export function WaterPanel({ art }: { art: Art }) {
     const t = useTranslations('maps.editor.art');
@@ -24,8 +21,7 @@ export function WaterPanel({ art }: { art: Art }) {
 
     return (
         <div className="space-y-4">
-            <section className={SECTION}>
-                <h3 className={HEADING}>{t('water.floors')}</h3>
+            <ArtSection title={t('water.floors')}>
                 <FloorMaterialPicker
                     water
                     selected={materials.floor}
@@ -35,9 +31,8 @@ export function WaterPanel({ art }: { art: Art }) {
                         if (!floorActive) art.setTool('floor');
                     }}
                 />
-            </section>
-            <section className={SECTION}>
-                <h3 className={HEADING}>{t('water.stamps')}</h3>
+            </ArtSection>
+            <ArtSection title={t('water.stamps')}>
                 <StampPalette
                     water
                     selected={art.stamps.asset}
@@ -53,7 +48,7 @@ export function WaterPanel({ art }: { art: Art }) {
                         selected={art.scene?.stamps.find((s) => s.id === art.stamps.selectedId)}
                     />
                 )}
-            </section>
+            </ArtSection>
         </div>
     );
 }

@@ -11,11 +11,10 @@ import { MapWorkbench } from './editor/MapWorkbench';
 import { BattleMap } from '@/components/battle/map';
 import { QueryState } from '@/components/common/states';
 import {
-    type EditorPanel,
-    isStampTool,
     useActiveToolChip,
     useBattleMap,
     useBattleMapTiles,
+    useEditorCanvas,
     useEditorGenerator,
     useMapArt,
     useMapArtEditor,
@@ -27,8 +26,6 @@ import {
 } from '@/lib/hooks/battle-maps';
 import { useCoarsePointer } from '@/lib/hooks/common';
 import { useText } from '@/lib/i18n/use-text';
-import { isEdgeTool, isPreviewSafeBackground } from '@/lib/utils/battle/grid';
-import { deriveMechanics } from '@/lib/utils/battle/map-art';
 import type {
     BattleMapFull,
     BattleMapTileChunks,
@@ -36,9 +33,6 @@ import type {
 } from '@/types/battle-map';
 
 const NO_PARTICIPANTS: never[] = [];
-
-const isArtEdgeTool = (tool: string) =>
-    tool === 'wall' || tool === 'wall-erase' || tool === 'opening';
 
 function EditorBody({
     campaignId,
@@ -127,20 +121,11 @@ function EditorContent({
 
     const { editor } = draft;
 
-    const { map, tool, notice } = editor.state;
+    const { notice } = editor.state;
 
     const toolChip = useActiveToolChip(editor);
 
-    const { panel, paintingTiles, tileEditor } = workspace;
-
     const { selectPanel } = workspace;
-
-    const goToPanel = useCallback(
-        (next: EditorPanel) => {
-            selectPanel(next);
-        },
-        [selectPanel]
-    );
 
     const { replaceMapFromImport } = editor.actions;
 
@@ -155,136 +140,24 @@ function EditorContent({
                     walls: result.walls,
                     doors: result.doors,
                 });
-                goToPanel('background');
+                selectPanel('background');
             },
-            [replaceMapFromImport, goToPanel]
+            [replaceMapFromImport, selectPanel]
         )
     );
 
-    const artTool = panel === 'art' ? artEditor.tool : null;
-
-    const artCellTool =
-        artTool !== null && !isArtEdgeTool(artTool) && !isStampTool(artTool);
-
-    const cellPainting =
-        paintingTiles ||
-        artCellTool ||
-        (panel === 'cells' && tool !== null && !isEdgeTool(tool));
-
-    const hideBackground =
-        paintingTiles ||
-        !(isPreviewSafeBackground(map.background) || map.background === null);
-
-    const { scene: artScene } = artEditor;
-
-    const shownScene = generator.preview?.scene ?? artScene;
-
-    const derivedDoors = useMemo(
-        () =>
-            shownScene
-                ? deriveMechanics(shownScene, {
-                      cols: map.cols,
-                      rows: map.rows,
-                      gridType: map.gridType,
-                  }).doors
-                : null,
-        [shownScene, map.cols, map.rows, map.gridType]
-    );
-
-    const previewMap = useMemo(() => {
-        if (derivedDoors)
-            return {
-                ...map,
-                background: null,
-                walls: [],
-                bars: [],
-                doors: derivedDoors,
-            };
-
-        return hideBackground ? { ...map, background: null } : map;
-    }, [derivedDoors, hideBackground, map]);
-
-    const { onStroke: tileStroke, version, chunks } = tileEditor;
-
-    const { onStroke: mapStroke } = editor.actions;
-
-    const { onCellStroke: artStroke } = artEditor;
-
-    const mapActions = useMemo(() => {
-        if (paintingTiles) return { onStroke: tileStroke };
-
-        return { onStroke: artCellTool ? artStroke : mapStroke };
-    }, [paintingTiles, artCellTool, tileStroke, artStroke, mapStroke]);
-
-    const look = useMemo(
-        () => ({
-            className: 'h-full',
-            tiles: {
-                mapId: source.id,
-                version,
-                seed: source.id,
-                chunks,
-                assets: {},
-            },
-        }),
-        [source.id, version, chunks]
-    );
-
-    const { edgeEditing } = editor;
-
-    const { lights, stamps: stampsApi, revision: artRevision } = artEditor;
-
-    const { preview: generatorPreview } = generator;
-
-    const artPreview = useMemo(() => {
-        if (generatorPreview)
-            return {
-                mapId: source.id,
-                scene: generatorPreview.scene,
-                revision: artRevision + generatorPreview.revision,
-            };
-
-        return artScene
-            ? {
-                  mapId: source.id,
-                  scene: artScene,
-                  revision: artRevision,
-                  ...(artTool === 'light' && { lights }),
-                  ...(isStampTool(artTool) && {
-                      stamps: { mode: artTool, api: stampsApi },
-                  }),
-              }
-            : null;
-    }, [
-        generatorPreview,
-        artScene,
-        artRevision,
-        artTool,
-        lights,
-        stampsApi,
-        source.id,
-    ]);
-
-    const artEdges = panel === 'art' ? artEditor.edgeEditing : null;
-
-    const editing = useMemo(
-        () => ({
-            showDefaultBackground: false,
-            clickableBlocked: cellPainting,
-            strokeTool: cellPainting,
-            showBlocked: true,
-            edges: panel === 'edges' ? edgeEditing : artEdges,
-            doorLocks: true,
-            dmView: true,
-            art: artPreview,
-        }),
-        [cellPainting, panel, edgeEditing, artEdges, artPreview]
-    );
+    const canvas = useEditorCanvas({
+        mapId: source.id,
+        draft,
+        workspace,
+        art: artEditor,
+        generator,
+    });
 
     return (
         <div className="flex h-[calc(100dvh-var(--app-header-h,89px)-3.5rem-var(--rail-bottom-active,0px))] min-h-0 flex-col gap-3 overflow-hidden p-3">
             <EditorHeader campaignId={campaignId} draft={draft} art={art} />
-            {tileSave.isError && paintingTiles && (
+            {tileSave.isError && workspace.paintingTiles && (
                 <p role="alert" className="shrink-0 text-sm text-destructive">
                     {t('tiles.saveFailed')}
                 </p>
@@ -316,13 +189,7 @@ function EditorContent({
                             : null
                 }
                 canvas={
-                    <BattleMap
-                        map={previewMap}
-                        participants={NO_PARTICIPANTS}
-                        actions={mapActions}
-                        look={look}
-                        editing={editing}
-                    />
+                    <BattleMap participants={NO_PARTICIPANTS} {...canvas} />
                 }
                 sidebar={
                     <EditorSidebar
@@ -331,7 +198,7 @@ function EditorContent({
                         uvtt={uvtt}
                         tileSave={tileSave}
                         art={art}
-                        onSelectPanel={goToPanel}
+                        onSelectPanel={selectPanel}
                     />
                 }
             />
