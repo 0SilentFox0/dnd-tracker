@@ -27,14 +27,14 @@ import {
     wrapItemSize,
 } from '@/lib/utils/battle/view';
 
-function NextRoundToggle({
-    layout: { compact, vertical },
+const NextRoundToggle = memo(function NextRoundToggle({
+    compact,
+    vertical,
     shown,
-    onToggle,
-}: {
-    layout: QueueLayout;
+    onChange,
+}: Omit<QueueLayout, 'wrap'> & {
     shown: boolean;
-    onToggle: () => void;
+    onChange: (shown: boolean) => void;
 }) {
     const t = useTranslations('battle.initiative');
 
@@ -44,7 +44,7 @@ function NextRoundToggle({
             data-next-round-toggle=""
             aria-pressed={shown}
             aria-label={t(shown ? 'hideNextRound' : 'showNextRound')}
-            onClick={onToggle}
+            onClick={() => onChange(!shown)}
             className={cn(
                 'flex shrink-0 items-center justify-center rounded-full text-[var(--hud-muted)] hover:text-[var(--ink)]',
                 shown && 'text-hud-accent-fg'
@@ -60,7 +60,7 @@ function NextRoundToggle({
             />
         </HudIconButton>
     );
-}
+});
 
 export const InitiativeTrack = memo(function InitiativeTrack({
     onReorder,
@@ -213,9 +213,10 @@ export const InitiativeTrack = memo(function InitiativeTrack({
             {wrap && <span aria-hidden className="basis-full" />}
             {!onReorder && hasNext && (
                 <NextRoundToggle
-                    layout={layout}
+                    compact={compact}
+                    vertical={vertical}
                     shown={showNext}
-                    onToggle={() => setShowNext((v) => !v)}
+                    onChange={setShowNext}
                 />
             )}
         </div>
