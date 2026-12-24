@@ -54,6 +54,7 @@ export const RATCHET_TESTS = [
     'lib/i18n/__tests__/route-scopes-systems.test.ts',
     'lib/i18n/__tests__/route-scopes.test.ts',
     'lib/i18n/__tests__/scope-size.test.ts',
+    'lib/i18n/__tests__/translator-args.test.ts',
     'lib/server/__tests__/error-literals.test.ts',
     'lib/utils/battle/__tests__/no-system-keys.test.ts',
     'lib/utils/battle/pipeline/__tests__/layering.test.ts',

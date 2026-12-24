@@ -172,7 +172,7 @@ describe('ArtifactForm', () => {
         );
 
         const button = await screen.findByRole('button', {
-            name: /abilities\.save\.labelWithErrors .*"label":"Створити"/,
+            name: /abilityEditor\.save\.labelWithErrors .*"label":"Створити"/,
         });
 
         expect(button).toBeDisabled();

@@ -31,7 +31,7 @@ export function useSkillForm(
 ) {
     const t = useTranslations('common.form');
 
-    const ta = useTranslator('abilities');
+    const ta = useTranslator('abilityEditor');
 
     const router = useRouter();
 

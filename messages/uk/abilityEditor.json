@@ -1,4 +1,8 @@
 {
+  "save": {
+    "labelWithErrors": "{label} (помилок у вміннях: {count})",
+    "errors": "Помилки у вміннях: {list}"
+  },
   "fields": {
     "castValueHint": "Число або формула від кастера; змінні: {list}",
     "stat": "Стат",

@@ -21,7 +21,7 @@ export function ArtifactSetFormActions({
 }) {
     const t = useTranslations('artifacts.sets.form');
 
-    const ta = useTranslator('abilities');
+    const ta = useTranslator('abilityEditor');
 
     const tCommon = useTranslations('common');
 

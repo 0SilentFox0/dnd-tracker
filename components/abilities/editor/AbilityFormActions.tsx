@@ -25,7 +25,7 @@ export function AbilityFormActions({
     labels,
     trailing,
 }: AbilityFormActionsProps) {
-    const ta = useTranslator('abilities');
+    const ta = useTranslator('abilityEditor');
 
     return (
         <>

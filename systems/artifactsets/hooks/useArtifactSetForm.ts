@@ -35,7 +35,7 @@ export function useArtifactSetForm({
 }) {
     const t = useTranslations();
 
-    const ta = useTranslator('abilities');
+    const ta = useTranslator('abilityEditor');
 
     const confirm = useConfirm();
 

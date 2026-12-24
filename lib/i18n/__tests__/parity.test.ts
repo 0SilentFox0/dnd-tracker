@@ -1,4 +1,7 @@
 import { parse, TYPE } from '@formatjs/icu-messageformat-parser';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
 import { LOCALES, NAMESPACES } from '../config';
@@ -96,6 +99,52 @@ describe('detects drift', () => {
         expect(findDrift({ a: 'Hi {name}' }, { a: 'Привіт {name}' })).toEqual(
             []
         );
+    });
+});
+
+// JSON.parse keeps the last block of a repeated name and drops the texts of the first
+function repeatedKeys(json: string): string[] {
+    const out: string[] = [];
+
+    const src = ts.parseJsonText('messages.json', json);
+
+    const visit = (node: ts.Node) => {
+        if (ts.isObjectLiteralExpression(node)) {
+            const names = node.properties.map((p) => p.name?.getText(src));
+
+            out.push(
+                ...names.filter(
+                    (n, i): n is string =>
+                        n !== undefined && names.indexOf(n) !== i
+                )
+            );
+        }
+
+        ts.forEachChild(node, visit);
+    };
+
+    visit(src);
+
+    return out;
+}
+
+describe('repeated blocks', () => {
+    it('reports a name used twice at any depth', () => {
+        expect(
+            repeatedKeys('{"a":{"x":"1","x":"2"},"b":{"x":"1"},"a":{}}')
+        ).toEqual(['"a"', '"x"']);
+    });
+
+    it.each(LOCALES)('no namespace of %s has them', (locale) => {
+        const dir = join(process.cwd(), 'messages', locale);
+
+        const repeated = readdirSync(dir).flatMap((file) =>
+            repeatedKeys(readFileSync(join(dir, file), 'utf8')).map(
+                (key) => `${file}: ${key}`
+            )
+        );
+
+        expect(repeated).toEqual([]);
     });
 });
 

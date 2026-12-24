@@ -1,4 +1,8 @@
 {
+  "save": {
+    "labelWithErrors": "{label} (ability errors: {count})",
+    "errors": "Ability errors: {list}"
+  },
   "fields": {
     "castValueHint": "Number or caster formula; variables: {list}",
     "stat": "Stat",

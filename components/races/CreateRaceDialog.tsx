@@ -43,7 +43,7 @@ export function CreateRaceDialog({
 }: CreateRaceDialogProps) {
     const t = useTranslations('races');
 
-    const ta = useTranslator('abilities');
+    const ta = useTranslator('abilityEditor');
 
     const tc = useTranslations('common');
 

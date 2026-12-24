@@ -15,15 +15,15 @@ describe('abilitySaveError', () => {
             ],
         });
 
-        expect(abilitySaveError(err, 'fb', makeT('abilities'))).toBe(
-            'abilities.save.errors {"list":"0.effects: погано"}'
+        expect(abilitySaveError(err, 'fb', makeT('abilityEditor'))).toBe(
+            'abilityEditor.save.errors {"list":"0.effects: погано"}'
         );
     });
 
     it('інакше — повідомлення помилки', () => {
         expect(
-            abilitySaveError(new Error('мережа'), 'fb', makeT('abilities'))
+            abilitySaveError(new Error('мережа'), 'fb', makeT('abilityEditor'))
         ).toBe('мережа');
-        expect(abilitySaveError('?', 'fb', makeT('abilities'))).toBe('fb');
+        expect(abilitySaveError('?', 'fb', makeT('abilityEditor'))).toBe('fb');
     });
 });
