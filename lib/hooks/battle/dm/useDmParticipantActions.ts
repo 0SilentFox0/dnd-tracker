@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { BattleStatus } from '@/lib/constants/battle';
@@ -40,6 +40,12 @@ export interface DmParticipantActions {
     onDone?: () => void;
     unitControl?: UnitControlRow;
 }
+
+const participantIn = (
+    order: readonly BattleParticipant[] | undefined,
+    id: string | null | undefined
+): BattleParticipant | null =>
+    order?.find((p) => p.basicInfo.id === id) ?? null;
 
 interface Options {
     onChangeHp: (p: BattleParticipant) => void;
@@ -138,26 +144,10 @@ export function useDmParticipantActions({ onChangeHp, onDone }: Options) {
         unitControl: unitControl.row,
     };
 
-    const conditionsTarget = useMemo(
-        () =>
-            (battle.initiativeOrder ?? []).find(
-                (p) => p.basicInfo.id === conditionsId
-            ) ?? null,
-        [battle.initiativeOrder, conditionsId]
-    );
-
-    const toolTarget = useMemo(
-        () =>
-            (battle.initiativeOrder ?? []).find(
-                (p) => p.basicInfo.id === openTool?.participantId
-            ) ?? null,
-        [battle.initiativeOrder, openTool]
-    );
-
     return {
         row,
         conditions: {
-            target: conditionsTarget,
+            target: participantIn(battle.initiativeOrder, conditionsId),
             standard: battle.rules
                 ? ruleSystemOf(battle.rules).conditionSet
                 : { keys: [], labelKey: (key: string) => key },
@@ -174,7 +164,10 @@ export function useDmParticipantActions({ onChangeHp, onDone }: Options) {
         },
         toolDialog: {
             toolId: openTool?.toolId ?? null,
-            target: toolTarget,
+            target: participantIn(
+                battle.initiativeOrder,
+                openTool?.participantId
+            ),
             close: () => setOpenTool(null),
         },
         initiative: {
