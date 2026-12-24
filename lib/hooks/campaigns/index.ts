@@ -19,6 +19,10 @@ export {
 } from './useCampaignMutations';
 export { useCampaignNotice } from './useCampaignNotice';
 export { useCampaignRules, useUpdateCampaignRules } from './useCampaignRules';
+export {
+    type CampaignSettingsForm,
+    useCampaignSettingsForm,
+} from './useCampaignSettingsForm';
 export { useCampaignSystemSelection } from './useCampaignSystemSelection';
 export { useDeleteCampaignCard } from './useDeleteCampaignCard';
 export { useAnswerDmRequest, useDmRequests } from './useDmRequests';
