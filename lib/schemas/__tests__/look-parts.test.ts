@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { battleMapObject } from '../battle-map-config';
 import { lookLightSchema, mapLookSchema } from '../look-parts';
 
-import { MAZE_LIMITS } from '@/lib/constants/battle';
+import { LOOK_LIMITS } from '@/lib/constants/battle';
 import { DEFAULT_ART } from '@/lib/constants/map-art/materials';
 
 const lamp = {
@@ -36,7 +36,7 @@ describe('look schemas', () => {
     });
 
     it('rejects more lamps than the limit', () => {
-        const lights = Array.from({ length: MAZE_LIMITS.lookLights + 1 }, () => lamp);
+        const lights = Array.from({ length: LOOK_LIMITS.lookLights + 1 }, () => lamp);
 
         expect(battleMapObject.safeParse({ ...header, lights }).success).toBe(false);
         expect(mapLookSchema.safeParse({ ...look, lights }).success).toBe(false);

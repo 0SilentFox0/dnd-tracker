@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { battleTools } from '../battle-tools';
 
@@ -18,10 +18,43 @@ function fakeApi() {
     return api as typeof api & TerrainEditorApi;
 }
 
+const onLimit = vi.fn();
+
 const pick = (id: string, override: string | null = null) =>
-    battleTools({ grid: 'square', override: { value: override }, newId: () => 'L1' }).find((t) => t.id === id)!;
+    battleTools({ grid: 'square', override: { value: override }, newId: () => 'L1', onLimit }).find((t) => t.id === id)!;
 
 describe('battle tools', () => {
+    beforeEach(() => onLimit.mockClear());
+
+    it('a lamp or a door the map cannot hold is said at once, not dropped in silence', () => {
+        const api = fakeApi();
+
+        const lamp = { id: 'x', x: 9999, y: 9999, radius: 400, color: '#ffb347', intensity: 0.8 };
+
+        const battle = api.scene.battle!;
+
+        const doors = Array.from({ length: 500 }, (_, i) => [`${i}:9:e`, { kind: 'door' as const, material: 'wood' }]);
+
+        api.scene = {
+            ...api.scene,
+            battle: { ...battle, lights: Array(64).fill(lamp), walls: { '1:0:e': 'stone' }, openings: Object.fromEntries(doors) },
+        };
+
+        pick('battle-light').onPointer('down', { x: 20, y: 20 }, api);
+        pick('battle-door').onPointer('down', { x: 31, y: 8 }, api);
+
+        expect(onLimit.mock.calls).toEqual([['lights'], ['doors']]);
+        expect(api.updateScene).not.toHaveBeenCalled();
+    });
+
+    it('a full map still gives a door back', () => {
+        const api = fakeApi();
+
+        pick('battle-door').onPointer('down', { x: 31, y: 8 }, api);
+
+        expect(onLimit).not.toHaveBeenCalled();
+    });
+
     it('cell tool writes the chosen override to battle.cellOverrides', () => {
         const api = fakeApi();
 

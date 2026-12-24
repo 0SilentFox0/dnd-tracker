@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
 import { MAP_LIMITS, START_ZONES_MAX } from '@/lib/constants/map-limits';
 
-const side = MAP_LIMITS.battleMaxSide;
+const side = MAP_LIMITS.tileMaxSide;
 
 const startRect = z.object({
     x: z.number().int().min(0).max(side),

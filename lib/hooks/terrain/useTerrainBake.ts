@@ -19,19 +19,22 @@ export type TerrainBakePhase = 'idle' | 'baking' | 'uploading' | 'error';
 
 interface BakeArgs {
     ref: TerrainOwnerRef;
-    record: TerrainArtRecord;
+    record: Pick<TerrainArtRecord, 'scene' | 'sceneVersion'>;
     masks: MaskSet;
 }
 
-/** A null `renderer` (its context is lost) fails the bake, so it can be retried once there is one again. */
-export function useTerrainBake(initialRef: TerrainOwnerRef | null) {
+/**
+ * A null `renderer` (its context is lost) fails the bake, so it can be retried once there is one again.
+ * `pending` is a stored scene whose bake failed before this session: it starts as failed, with the retry at hand.
+ */
+export function useTerrainBake(initialRef: TerrainOwnerRef | null, pending: Omit<BakeArgs, 'ref'> | null = null) {
     const north = useTranslations('terrain.location')('compassNorth');
 
     const queryClient = useQueryClient();
 
-    const [phase, setPhase] = useState<TerrainBakePhase>('idle');
+    const [phase, setPhase] = useState<TerrainBakePhase>(initialRef && pending ? 'error' : 'idle');
 
-    const last = useRef<BakeArgs | null>(null);
+    const last = useRef<BakeArgs | null>(initialRef && pending && { ref: initialRef, ...pending });
 
     const run = async (args: BakeArgs, renderer: TerrainRenderer | null): Promise<boolean> => {
         const { ref, record, masks } = args;

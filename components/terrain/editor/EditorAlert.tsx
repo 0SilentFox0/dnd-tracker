@@ -5,9 +5,10 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { useConfirm } from '@/lib/hooks/common';
 
-export function EditorAlert({ conflict, bakeFailed, onOverwrite, onRetryBake }: {
+export function EditorAlert({ conflict, saveError, onOverwrite, onRetryBake }: {
     conflict: boolean;
-    bakeFailed: boolean;
+    /** Null when the scene is saved and only its bake failed. */
+    saveError: { reason: string | null } | null;
     onOverwrite(): void;
     onRetryBake(): void;
 }) {
@@ -26,9 +27,19 @@ export function EditorAlert({ conflict, bakeFailed, onOverwrite, onRetryBake }: 
         if (ok) onOverwrite();
     };
 
+    const text = () => {
+        if (conflict) return t('errors.conflict');
+
+        if (!saveError) return t('errors.bakeFailed');
+
+        const { reason } = saveError;
+
+        return reason ? t('errors.saveRefused', { reason }) : t('errors.saveFailed');
+    };
+
     return (
         <div role="alert" className="flex flex-wrap items-center gap-3 bg-hud-panel px-3 py-2 text-sm text-hud-crimson-fg">
-            <span>{conflict ? t('errors.conflict') : bakeFailed ? t('errors.bakeFailed') : t('errors.saveFailed')}</span>
+            <span>{text()}</span>
             {conflict && (
                 <>
                     <Button size="sm" variant="outline" onClick={() => void overwrite()}>
@@ -39,7 +50,7 @@ export function EditorAlert({ conflict, bakeFailed, onOverwrite, onRetryBake }: 
                     </Button>
                 </>
             )}
-            {bakeFailed && !conflict && (
+            {!conflict && !saveError && (
                 <Button size="sm" variant="outline" onClick={onRetryBake}>
                     {t('editor.retryBake')}
                 </Button>

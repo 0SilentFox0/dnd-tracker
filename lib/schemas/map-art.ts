@@ -101,7 +101,7 @@ export const mapArtSceneSchema: z.ZodType<MapArtScene> = z.object({
     openings: z.record(edgeKeySchema, openingSchema),
     blocked: capped(
         z.record(cellKey, ids(BLOCKED_MATERIALS).nullable()),
-        MAP_LIMITS.maxTerrainCells
+        MAP_LIMITS.libraryMaxTerrainCells
     ),
     lights: z.array(lightSchema).max(MAP_ART_LIMITS.lights),
     ambient: z.object({
@@ -179,7 +179,7 @@ const refineSceneForMap = (
         ...stampCells(scene.stamps, map).blocked,
     ]);
 
-    if (blocked.size > MAP_LIMITS.maxTerrainCells)
+    if (blocked.size > MAP_LIMITS.libraryMaxTerrainCells)
         issue('tooManyBlocked', ['scene', 'stamps']);
 
     if (

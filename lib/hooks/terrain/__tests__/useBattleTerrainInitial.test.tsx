@@ -128,6 +128,17 @@ describe('useBattleTerrainInitial', () => {
         expect(initial).toMatchObject({ map: { version: 6, own: false }, startDirty: true });
     });
 
+    it.each([
+        ['the picture is of the stored scene', 4, false],
+        ['the last bake failed', 3, true],
+        ['nothing was ever baked', null, true],
+    ])('says whether the bake is still to do: %s', async (_name, bakedSceneVersion, bakePending) => {
+        vi.mocked(getTerrainScene).mockResolvedValue({ scene: lava(), sceneVersion: 4, bakedSceneVersion } as never);
+        vi.mocked(fetchMaskBlob).mockResolvedValue(await encodeMaskPng(new Uint8ClampedArray(32 * 32 * 4), 32, 32));
+
+        expect(await open()).toMatchObject({ bakePending, startDirty: false });
+    });
+
     it('terrain painted before the map grew is fitted to it and waits for a save', async () => {
         vi.mocked(getBattleMap).mockResolvedValue(map({ cols: 5 }));
         vi.mocked(getTerrainScene).mockResolvedValue({ scene: lava(), sceneVersion: 4 } as never);
@@ -137,7 +148,7 @@ describe('useBattleTerrainInitial', () => {
 
         expect(initial.scene.battle).toMatchObject({ cols: 5, rows: 2 });
         expect([initial.masks.w, initial.masks.h]).toEqual([80, 32]);
-        expect(initial).toMatchObject({ map: { version: 6, own: true }, startDirty: true });
+        expect(initial).toMatchObject({ map: { version: 6, own: true }, startDirty: true, bakePending: false });
     });
 
     it('loads again after a failure', async () => {

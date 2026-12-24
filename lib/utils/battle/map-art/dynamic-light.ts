@@ -1,5 +1,6 @@
 import { LOOK_LIMITS } from '@/lib/constants/battle';
 import type { LightLevel } from '@/lib/constants/battle-light';
+import { MAP_LIMITS } from '@/lib/constants/map-limits';
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
 import { cellAtUnitPoint, cellCenter, gridMetrics } from '@/lib/utils/battle/grid/layout';
 import { clamp } from '@/lib/utils/common/clamp';
@@ -21,7 +22,7 @@ const LEVEL_DARKNESS: Record<LightLevel, number> = { bright: 0, dim: 0.4, darkne
 /** A darkness that `ambientLevelOf` reads back as the level. */
 export const darknessOf = (level: LightLevel | undefined): number => LEVEL_DARKNESS[level ?? 'bright'];
 
-const MAX_CELL = 59;
+const MAX_CELL = MAP_LIMITS.tileMaxSide - 1;
 
 type LightsMap = Pick<BattleMapConfig, 'cols' | 'rows' | 'gridType' | 'lights' | 'look'>;
 
@@ -44,7 +45,7 @@ export function mapLightsToArtLights(map: Pick<LightsMap, 'gridType' | 'lights' 
 }
 
 /**
- * Art lamps are in scene units; map lights are cells. Lamps outside the grid or the schema limits are dropped.
+ * Art lamps are in scene units; map lights are cells. Lamps outside the map are dropped.
  * Art has no flicker: a lamp that stays in its cell keeps the one the map had there.
  */
 export function artLightsToMapLights(lights: MapArtLight[], map?: LightsMap): MapLight[] {

@@ -1,19 +1,20 @@
 import { z } from 'zod';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { MAZE_LIMITS } from '@/lib/constants/battle';
+import { LOOK_LIMITS } from '@/lib/constants/battle';
 import { MAP_ART_LIMITS } from '@/lib/constants/map-art/limits';
 import {
     isFloorCode,
     WALL_MATERIALS,
 } from '@/lib/constants/map-art/materials';
+import { MAP_LIMITS } from '@/lib/constants/map-limits';
 import { cellKeySchema, mapCellSchema } from '@/lib/schemas/grid-keys';
 import { lightsOutsideMap, lookOutsideMap } from '@/lib/utils/battle/look/bounds';
 import { decodeTileChunk } from '@/lib/utils/battle/tiles/rle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
 export const lookLightSchema = mapCellSchema.extend({
-    radius: z.number().min(1).max(MAZE_LIMITS.lightRadius),
+    radius: z.number().min(1).max(LOOK_LIMITS.lightRadius),
     color: z.string().regex(/^#[0-9a-f]{6}$/i),
     intensity: z.number().min(0).max(1),
     flicker: z.number().min(0).max(1),
@@ -21,7 +22,7 @@ export const lookLightSchema = mapCellSchema.extend({
 
 export const lookLightsSchema = z
     .array(lookLightSchema)
-    .max(MAZE_LIMITS.lookLights);
+    .max(LOOK_LIMITS.lookLights);
 
 function validChunk(data: string): boolean {
     try {
@@ -40,20 +41,20 @@ export const mapLookSchema = z.object({
         .array(
             z.object({
                 rect: mapCellSchema.extend({
-                    w: z.number().int().min(1).max(60),
-                    h: z.number().int().min(1).max(60),
+                    w: z.number().int().min(1).max(MAP_LIMITS.tileMaxSide),
+                    h: z.number().int().min(1).max(MAP_LIMITS.tileMaxSide),
                 }),
                 floor: z.number().int().refine(isFloorCode),
             })
         )
-        .max(MAZE_LIMITS.lookZones)
+        .max(LOOK_LIMITS.lookZones)
         .optional(),
     paint: z
         .record(
             cellKeySchema,
             z.string().max(MAP_ART_LIMITS.floorChunkChars).startsWith('r1:')
         )
-        .refine((r) => Object.keys(r).length <= MAZE_LIMITS.lookPaintChunks)
+        .refine((r) => Object.keys(r).length <= LOOK_LIMITS.lookPaintChunks)
         .refine((r) => Object.values(r).every(validChunk))
         .optional(),
     lights: lookLightsSchema.optional(),

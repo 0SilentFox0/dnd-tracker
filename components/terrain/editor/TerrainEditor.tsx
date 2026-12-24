@@ -121,7 +121,7 @@ export function TerrainEditor({ mount, ...props }: TerrainEditorProps) {
                     !busy && (conflict || saveError || bakeFailed) && (
                         <EditorAlert
                             conflict={conflict}
-                            bakeFailed={bakeFailed && !saveError}
+                            saveError={saveError}
                             onOverwrite={session.overwrite}
                             onRetryBake={session.retryBake}
                         />

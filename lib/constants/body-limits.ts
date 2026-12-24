@@ -14,6 +14,8 @@ export const BODY_LIMITS = {
     deck: PLATFORM_CAP,
     /** A world scene: up to 20k stamps and a settlement */
     worldTerrain: PLATFORM_CAP,
+    /** A battle scene of 128x128 cells: the masks' rules, walls and stamps, and the map built from them */
+    battleTerrain: PLATFORM_CAP,
     /** LOCATION_PAGE_MAX_BYTES counts characters too */
     locationPage: 2 * MIB,
     /** IMPORT_LIMITS.chunkBytes of rows plus the envelope */

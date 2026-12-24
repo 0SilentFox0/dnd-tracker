@@ -1,3 +1,5 @@
+import { BATTLE_TERRAIN_MAX_SIDE } from '@/lib/constants/terrain/battle-size';
+
 export const BATTLE_MAP_BACKGROUND_FORMATS = {
     'image/png': 'png',
     'image/webp': 'webp',
@@ -19,8 +21,10 @@ export const MAP_LIMITS = {
     maxPerCampaign: 100,
     createRate: { limit: 20, windowSeconds: 60 },
     maxTerrainCells: 3600,
+    // a map that opens in the terrain painter must be savable with a rule in every cell
+    libraryMaxTerrainCells: BATTLE_TERRAIN_MAX_SIDE ** 2,
     doorsMax: 500,
-    // temporary until battle stages C/D allow larger maps on the board
+    // for a campaign without the map library
     battleMaxSide: 60,
 } as const;
 

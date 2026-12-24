@@ -18,6 +18,8 @@ export interface BattleToolContext {
     grid: GridKind;
     override: { value: CellOverride | null };
     newId: () => string;
+    /** The map holds no more of these. */
+    onLimit(kind: 'lights' | 'doors'): void;
 }
 
 function update(api: TerrainEditorApi, next: TerrainBattle) {
@@ -45,7 +47,7 @@ function createBattleStroke() {
     };
 }
 
-export function battleTools({ grid, override, newId }: BattleToolContext): TerrainToolDef[] {
+export function battleTools({ grid, override, newId, onLimit }: BattleToolContext): TerrainToolDef[] {
     let wallMode: 'add' | 'remove' | null = null;
 
     const stroke = createBattleStroke();
@@ -91,7 +93,12 @@ export function battleTools({ grid, override, newId }: BattleToolContext): Terra
 
             const key = phase === 'down' && g ? edgeAtPoint(g, point) : null;
 
-            if (key && battle) update(api, withDoorToggled(battle, key));
+            if (!key || !battle || !(key in battle.walls)) return;
+
+            const next = withDoorToggled(battle, key);
+
+            if (next === battle) onLimit('doors');
+            else update(api, next);
         },
     };
 
@@ -108,7 +115,12 @@ export function battleTools({ grid, override, newId }: BattleToolContext): Terra
 
             const cell = phase === 'down' && g ? cellAtPoint(g, point) : null;
 
-            if (cell && g && battle) update(api, withLightToggled(battle, g, cell, newId()));
+            if (!cell || !g || !battle) return;
+
+            const next = withLightToggled(battle, g, cell, newId());
+
+            if (next === battle) onLimit('lights');
+            else update(api, next);
         },
     };
 

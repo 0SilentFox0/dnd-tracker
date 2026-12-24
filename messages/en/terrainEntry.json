@@ -18,5 +18,9 @@
       "body": "After you save, painted terrain that starts as plain grass takes the place of the picture, and the picture cannot be brought back. Walls, doors, lights, blocked cells and objects stay. Nothing changes until you save.",
       "confirm": "Paint"
     }
+  },
+  "limits": {
+    "lights": "The map already has {max} lamps, the most it can hold. Remove one to place another.",
+    "doors": "The map already has {max} doors, the most it can hold. Remove one to place another."
   }
 }

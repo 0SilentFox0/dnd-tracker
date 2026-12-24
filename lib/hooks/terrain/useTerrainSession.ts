@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 
+import { refusalReason } from './refusal-reason';
 import { useTerrainBake } from './useTerrainBake';
 import type { useTerrainEditor } from './useTerrainEditor';
 import { useTerrainSave } from './useTerrainSave';
@@ -30,6 +31,13 @@ export interface TerrainSaveMount {
     onSaved?: (record: TerrainArtRecord) => void;
     /** The opened scene was never saved, so it counts as unsaved before any edit. */
     startDirty?: boolean;
+    /** The opened scene is stored as it is, but its picture is of an older one: the bake can be retried at once. */
+    bakePending?: boolean;
+}
+
+interface SaveError {
+    /** What the server said, in the language of the user; null when it said nothing. */
+    reason: string | null;
 }
 
 interface Args {
@@ -53,17 +61,24 @@ interface Args {
 export function useTerrainSession({ owner, editor, renderer, mount, on }: Args) {
     const { save, rebase, conflict } = useTerrainSave(owner, mount?.sceneVersion);
 
-    const { bake, phase, retry } = useTerrainBake(owner);
+    const pending = !!mount?.bakePending && !!owner;
+
+    const { bake, phase, retry } = useTerrainBake(
+        owner,
+        pending
+            ? { record: { scene: editor.api.scene, sceneVersion: mount?.sceneVersion ?? 0 }, masks: editor.maskSet }
+            : null
+    );
 
     const singleFlight = useSingleFlight();
 
     const ownerRef = useRef(owner);
 
-    const savedRevision = useRef(-1);
+    const savedRevision = useRef(pending ? editor.revision() : -1);
 
     const [busy, setBusy] = useState(false);
 
-    const [saveError, setSaveError] = useState(false);
+    const [saveError, setSaveError] = useState<SaveError | null>(null);
 
     const [everSaved, setEverSaved] = useState(!mount?.startDirty);
 
@@ -132,13 +147,13 @@ export function useTerrainSession({ owner, editor, renderer, mount, on }: Args) 
     const run = (task: () => Promise<void>) =>
         void singleFlight(async () => {
             setBusy(true);
-            setSaveError(false);
+            setSaveError(null);
 
             try {
                 on.start();
                 await task();
-            } catch {
-                setSaveError(true);
+            } catch (error) {
+                setSaveError({ reason: refusalReason(error) });
             } finally {
                 setBusy(false);
             }

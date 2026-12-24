@@ -3,8 +3,8 @@ import { z } from 'zod';
 
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import { battleMapSaveSchema } from '@/lib/schemas/battle-maps';
-import { MAP_ART_LIMITS } from '@/lib/schemas/map-art';
 import { terrainSaveSchema } from '@/lib/schemas/terrain';
 import { ownedBattleMapBackgroundPath } from '@/lib/server/battle-maps/background-upload';
 import { requireLibraryMap } from '@/lib/server/battle-maps/library-access';
@@ -45,7 +45,7 @@ export async function PUT(req: Request, { params }: Ctx) {
     if (meta instanceof NextResponse) return meta;
 
     const body = await parseBody(putSchema, req, API_ERRORS.INVALID_BODY, {
-        maxBytes: MAP_ART_LIMITS.bodyBytes,
+        maxBytes: BODY_LIMITS.battleTerrain,
     });
 
     if (body instanceof NextResponse) return body;

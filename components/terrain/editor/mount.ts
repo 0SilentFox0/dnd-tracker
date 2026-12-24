@@ -18,6 +18,7 @@ export type WithEditorApi = ReactNode | ((api: TerrainEditorApi) => ReactNode);
  *   `stampTypes` limits the stamp tool to those catalog types.
  * - `sceneVersion` is the stored version of the opened scene; saves expect it, then the version of their own last save.
  * - `startDirty` enables Save before any edit (a generated scene that was never saved).
+ * - `bakePending` says the picture of the stored scene is not baked yet: the editor opens with the retry at hand.
  * - `ensureOwner` creates the map on first save when the editor opens without `owner`.
  * - `onSaved` fires after each successful save, before the bake; `onClose` only after the bake and only when
  *   nothing changed since the save started.

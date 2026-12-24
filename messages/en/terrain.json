@@ -271,6 +271,7 @@
   },
   "errors": {
     "saveFailed": "Could not save the scene",
+    "saveRefused": "Not saved: {reason}. Your changes are still here.",
     "conflict": "The scene was changed in another tab or by someone else, so yours is not saved. Save your version over it, or reload to see the latest one and lose your changes.",
     "bakeFailed": "The scene is saved, but the image could not be baked"
   },

@@ -8,6 +8,7 @@ import {
     mapLightsToArtLights,
 } from '../dynamic-light';
 
+import { MAP_ART_LIMITS } from '@/lib/constants/map-art/limits';
 import { HEX_H } from '@/lib/utils/battle/grid/hex';
 import { cellCenter, unitOf } from '@/lib/utils/battle/grid/layout';
 
@@ -80,7 +81,19 @@ describe('artLightsToMapLights', () => {
         );
 
         expect(out.map((l) => l.radius)).toEqual([1, 12]);
-        expect(artLightsToMapLights([lamp(9000, 150, 400)])).toEqual([]);
+        expect(artLightsToMapLights([lamp(30_000, 150, 400)])).toEqual([]);
+    });
+
+    it('carries every lamp an art scene holds, on any cell of a large map', () => {
+        const at = (i: number) => cellCenter({ x: 60 + i, y: 99 });
+
+        const out = artLightsToMapLights(
+            Array.from({ length: MAP_ART_LIMITS.lights }, (_, i) => lamp(at(i).x, at(i).y, 400)),
+            { cols: 128, rows: 100, gridType: 'square' }
+        );
+
+        expect(out).toHaveLength(MAP_ART_LIMITS.lights);
+        expect(out.at(-1)).toMatchObject({ x: 123, y: 99 });
     });
 
     it('returns an empty list for no lights', () => {

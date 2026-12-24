@@ -219,14 +219,14 @@ describe('mapArtSaveSchema', () => {
     it('rejects too many blocked cells from scene.blocked and stamps together', () => {
         const blocked: Record<string, null> = {};
 
-        for (let i = 0; i < MAP_LIMITS.maxTerrainCells; i++)
-            blocked[`${i % 100}:${Math.floor(i / 100)}`] = null;
+        for (let i = 0; i < MAP_LIMITS.libraryMaxTerrainCells; i++)
+            blocked[`${i % 200}:${Math.floor(i / 200)}`] = null;
 
-        const map = { cols: 100, rows: 100 };
+        const map = { cols: 200, rows: 100 };
 
         expect(
             messages(
-                body({ blocked, stamps: [stamp({ asset: 'crate', x: 3650, y: 3750 })] }, map)
+                body({ blocked, stamps: [stamp({ asset: 'crate', x: 19_050, y: 9_050 })] }, map)
             )
         ).toContain(`${P}tooManyBlocked`);
         expect(

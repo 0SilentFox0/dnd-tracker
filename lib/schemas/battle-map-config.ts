@@ -34,7 +34,21 @@ export const doorStateSchema = z.object({
     locked: z.boolean().optional(),
 });
 
-const terrainCells = z.array(cellKeySchema).max(MAP_LIMITS.maxTerrainCells);
+const TOO_MANY_CELLS = 'battleSetup.validation.tooManyTerrainCells';
+
+/** The three rule layers of a map, with at most `max` cells in each. */
+export const ruleCells = (max: number) => {
+    const cells = z.array(cellKeySchema).refine((keys) => keys.length <= max, TOO_MANY_CELLS);
+
+    return {
+        blocked: cells.optional(),
+        sightBlocked: cells.optional(),
+        terrain: z
+            .record(cellKeySchema, battleTerrainCellSchema)
+            .refine((t) => Object.keys(t).length <= max, TOO_MANY_CELLS)
+            .optional(),
+    };
+};
 
 export const mapBackgroundSchema = z
     .string()
@@ -72,18 +86,7 @@ export const battleMapObject = z.object({
         .optional(),
     opacity: z.number().min(0).max(1),
     startZones: startZonesSchema.optional(),
-    blocked: terrainCells.optional(),
-    sightBlocked: terrainCells.optional(),
-    terrain: z
-        .record(
-            z.string().regex(/^\d+:\d+$/),
-            battleTerrainCellSchema
-        )
-        .refine(
-            (t) => Object.keys(t).length <= MAP_LIMITS.maxTerrainCells,
-            'battleSetup.validation.tooManyTerrainCells'
-        )
-        .optional(),
+    ...ruleCells(MAP_LIMITS.maxTerrainCells),
     spellZones: z
         .record(
             z.string().max(SPELL_ID_MAX),

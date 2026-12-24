@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
 
@@ -16,6 +16,9 @@ import { FullscreenOverlay } from '@/components/ui/fullscreen-overlay';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { AMBIENT_TINTS } from '@/lib/constants/map-art/lights';
+import { MAP_ART_LIMITS } from '@/lib/constants/map-art/limits';
+import { MAP_LIMITS } from '@/lib/constants/map-limits';
+import { useNotify } from '@/lib/hooks/common';
 import { type BattleTerrainInitial, type TerrainEditorApi, useBattleTerrainInitial } from '@/lib/hooks/terrain';
 import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
 import type { CellOverride } from '@/lib/utils/terrain/battle-edit';
@@ -42,6 +45,8 @@ export interface BattleTerrainEditorProps {
     generated?: { scene: TerrainScene; masks: MaskSet };
     onClose(saved: boolean): void;
 }
+
+const LIMITS = { lights: MAP_ART_LIMITS.lights, doors: MAP_LIMITS.doorsMax };
 
 interface OverlayView {
     grid: boolean;
@@ -128,11 +133,18 @@ export function BattleTerrainSurface({
 
     const [overrideHolder] = useState<{ value: CellOverride | null }>(() => ({ value: null }));
 
-    const saved = useRef(false);
+    // a bake alone changes the map too, and the page has to read it again
+    const changed = useRef(initial.bakePending);
+
+    const t = useTranslations('terrainEntry.limits');
+
+    const notify = useNotify();
+
+    const onLimit = useCallback((kind: keyof typeof LIMITS) => void notify(t(kind, { max: LIMITS[kind] })), [notify, t]);
 
     const extraTools = useMemo(
-        () => battleTools({ grid, override: overrideHolder, newId: () => crypto.randomUUID() }),
-        [grid, overrideHolder]
+        () => battleTools({ grid, override: overrideHolder, newId: () => crypto.randomUUID(), onLimit }),
+        [grid, overrideHolder, onLimit]
     );
 
     const mount: TerrainEditorMount = {
@@ -140,6 +152,7 @@ export function BattleTerrainSurface({
         extraTools,
         ensureOwner,
         startDirty: initial.startDirty,
+        bakePending: initial.bakePending,
         sceneVersion: initial.sceneVersion,
         overlay: (api) => (
             <BattleOverlay
@@ -170,14 +183,14 @@ export function BattleTerrainSurface({
             const save = terrainSaveBase({
                 fresh,
                 scene: current,
-                opened: { version: map.version, own: map.own || saved.current },
+                opened: { version: map.version, own: map.own || changed.current },
                 overwrite,
             });
 
             return buildBattleTerrainSave({ save, scene: current, masks: currentMasks });
         },
         onSaved: () => {
-            saved.current = true;
+            changed.current = true;
         },
     };
 
@@ -188,7 +201,7 @@ export function BattleTerrainSurface({
             initialScene={initial.scene}
             initialMasks={initial.masks}
             mount={mount}
-            onClose={() => onClose(saved.current)}
+            onClose={() => onClose(changed.current)}
         />
     );
 }

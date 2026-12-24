@@ -34,6 +34,8 @@ interface Session extends OpenedScene {
     key: number;
     unsaved: boolean;
     sceneVersion: number;
+    /** The stored scene is newer than the picture of the map. */
+    bakePending?: boolean;
 }
 
 /** Opens the terrain editor for a world map: paint from scratch, or from a generated draft; creates the map on first save. */
@@ -130,6 +132,8 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
             begin({
                 ...(stored ?? { ...openBlank(mode, size, worldScale), unsaved: true }),
                 sceneVersion: record?.sceneVersion ?? 0,
+                // a scene of an old format opens changed, and its bake would not be of what is stored
+                bakePending: !!stored && stored.scene === record?.scene && record.bakedSceneVersion !== record.sceneVersion,
             });
         } finally {
             setBusy(false);
@@ -168,6 +172,7 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
                   ensureOwner,
                   onSaved,
                   startDirty: session.unsaved,
+                  bakePending: session.bakePending,
                   sceneVersion: session.sceneVersion,
                   mapName: args.name?.trim() || undefined,
               },

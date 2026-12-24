@@ -5,6 +5,7 @@ import {
     battleMapObject,
     mapBackgroundSchema,
     mapSide,
+    ruleCells,
 } from '@/lib/schemas/battle-map-config';
 import { edgeKeySchema } from '@/lib/schemas/battles';
 import { lookIssues } from '@/lib/schemas/look-parts';
@@ -18,6 +19,7 @@ const side = mapSide(MAP_LIMITS.tileMaxSide);
 const headerSchema = battleMapObject.omit({ walls: true, bars: true, startZones: true }).extend({
     cols: side,
     rows: side,
+    ...ruleCells(MAP_LIMITS.libraryMaxTerrainCells),
     background: mapBackgroundSchema,
     spellZones: z.never().optional(),
 });

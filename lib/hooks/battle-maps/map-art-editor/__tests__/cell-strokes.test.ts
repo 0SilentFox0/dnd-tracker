@@ -9,7 +9,7 @@ import type { MapArtScene } from '@/types/battle-map';
 const sceneWith = (over: Partial<MapArtScene>): MapArtScene => ({ ...emptyScene(), ...over });
 
 const fullBlocked = Object.fromEntries(
-    Array.from({ length: MAP_LIMITS.maxTerrainCells }, (_, i) => [`${i}:0`, null])
+    Array.from({ length: MAP_LIMITS.libraryMaxTerrainCells }, (_, i) => [`${i}:0`, null])
 );
 
 describe('toggleBlocked', () => {

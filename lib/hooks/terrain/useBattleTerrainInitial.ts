@@ -33,6 +33,8 @@ export interface BattleTerrainInitial {
     map: { version: number; own: boolean };
     /** Worth saving before any edit: converted, generated or fitted to a new size. */
     startDirty: boolean;
+    /** The stored scene is newer than the picture of the map. */
+    bakePending: boolean;
 }
 
 async function loadInitial(queryClient: QueryClient, { campaignId, mapId, generated }: Args): Promise<BattleTerrainInitial> {
@@ -43,7 +45,7 @@ async function loadInitial(queryClient: QueryClient, { campaignId, mapId, genera
         staleTime: 0,
     });
 
-    const { scene: saved, sceneVersion } = await getTerrainScene({ kind: 'battle', campaignId, mapId });
+    const { scene: saved, sceneVersion, bakedSceneVersion } = await getTerrainScene({ kind: 'battle', campaignId, mapId });
 
     const grid = gridOf(full.map);
 
@@ -52,7 +54,7 @@ async function loadInitial(queryClient: QueryClient, { campaignId, mapId, genera
     const map = { version: full.version, own: !!saved };
 
     if (generated)
-        return { scene: generated.scene, masks: generated.masks, sceneVersion, grid, map, startDirty: true };
+        return { scene: generated.scene, masks: generated.masks, sceneVersion, grid, map, startDirty: true, bakePending: false };
 
     if (saved) {
         const stored = saved.materials.length > 0 ? await loadMaskSet(saved.masks, fetchMaskBlob) : null;
@@ -62,7 +64,7 @@ async function loadInitial(queryClient: QueryClient, { campaignId, mapId, genera
             dims
         );
 
-        return { scene, masks, sceneVersion, grid, map, startDirty: resized };
+        return { scene, masks, sceneVersion, grid, map, startDirty: resized, bakePending: !resized && bakedSceneVersion !== sceneVersion };
     }
 
     const { scene: art } = await getMapArt(campaignId, mapId);
@@ -72,7 +74,7 @@ async function loadInitial(queryClient: QueryClient, { campaignId, mapId, genera
         : fromMap({ ...full.map, walls: full.walls, bars: full.bars }, dims);
 
     // saving a bare map without a single stroke would only swap its picture for grass
-    return { ...opened, sceneVersion, grid, map, startDirty: !!art };
+    return { ...opened, sceneVersion, grid, map, startDirty: !!art, bakePending: false };
 }
 
 /**

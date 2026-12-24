@@ -262,7 +262,9 @@ export const terrainSceneSchema = z
         base: materialId,
         materials: z.array(materialId).max(TERRAIN_LIMITS.materials),
         masks: z.array(z.string().min(1).max(2000)).max(TERRAIN_LIMITS.masks),
-        stamps: z.array(stampSchema).max(TERRAIN_LIMITS.stamps),
+        stamps: z.array(stampSchema).refine((list) => list.length <= TERRAIN_LIMITS.stamps, {
+            message: 'maps.editor.stamps.limit',
+        }),
         paths: z.array(pathSchema).max(TERRAIN_LIMITS.paths),
         labels: z.array(labelSchema).max(TERRAIN_LIMITS.labels),
         fx: z.array(fxSchema),

@@ -63,13 +63,29 @@ describe('useWorldTerrainFlow', () => {
 
         const saved = emptyWorldScene({ w: 300, h: 200 }, 'color', 1);
 
-        vi.mocked(getTerrainScene).mockResolvedValue({ scene: saved, sceneVersion: 1 } as never);
+        vi.mocked(getTerrainScene).mockResolvedValue({ scene: saved, sceneVersion: 1, bakedSceneVersion: 1 } as never);
         vi.mocked(loadMaskSet).mockResolvedValueOnce(createMaskSet(8, 8, 4));
 
         await act(() => result.current.open('paint'));
 
         expect(result.current.editorProps?.initialScene).toBe(saved);
         expect(result.current.editorProps?.mount.startDirty).toBeFalsy();
+        expect(result.current.editorProps?.mount.bakePending).toBe(false);
+    });
+
+    it('a map whose last bake failed opens with the bake still to do', async () => {
+        const saved = emptyWorldScene({ w: 300, h: 200 }, 'color', 1);
+
+        vi.mocked(getTerrainScene).mockResolvedValue({ scene: saved, sceneVersion: 4, bakedSceneVersion: 3 } as never);
+        vi.mocked(loadMaskSet).mockResolvedValueOnce(createMaskSet(8, 8, 4));
+
+        const args = { campaignId: 'c1', defaultName: 'Map', mapId: 'm1', generate };
+
+        const { result } = renderHook(() => useWorldTerrainFlow(args), { wrapper });
+
+        await act(() => result.current.open('paint'));
+
+        expect(result.current.editorProps?.mount).toMatchObject({ bakePending: true, startDirty: false, sceneVersion: 4 });
     });
 
     it('keeps the aspect of an existing map: 3:2 gives 1024x683 masks', async () => {

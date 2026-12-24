@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { BattleTerrainEditor } from '../BattleTerrainEditor';
 
+import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import { getMapArt } from '@/lib/api/battle-maps';
 import { getTerrainScene, putTerrainScene } from '@/lib/api/terrain';
 import { encodeFloors } from '@/lib/utils/battle/map-art/floors';
@@ -50,12 +51,14 @@ const floors = () => {
 function mount() {
     render(
         <QueryClientProvider client={new QueryClient()}>
-            <BattleTerrainEditor
-                campaignId="c"
-                mapId="m"
-                getSaveBase={async () => undefined}
-                onClose={vi.fn()}
-            />
+            <ConfirmProvider>
+                <BattleTerrainEditor
+                    campaignId="c"
+                    mapId="m"
+                    getSaveBase={async () => undefined}
+                    onClose={vi.fn()}
+                />
+            </ConfirmProvider>
         </QueryClientProvider>
     );
 }

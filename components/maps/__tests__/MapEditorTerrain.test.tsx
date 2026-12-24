@@ -63,6 +63,7 @@ const terrain = (cols = 10, rows = 8) =>
     ({
         scene: emptyScene('battle', { w: cols * 16, h: rows * 16 }, 'color', 1, 'grass'),
         sceneVersion: 3,
+        bakedSceneVersion: 3,
     }) as never;
 
 const REF = { kind: 'battle', campaignId: 'c1', mapId: 'm1' } as const;

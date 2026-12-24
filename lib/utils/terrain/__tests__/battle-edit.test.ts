@@ -22,6 +22,15 @@ describe('battle edit helpers', () => {
         expect(edgeAtPoint(G, { x: 31, y: 8 })).toBe('1:0:e');
     });
 
+    it.each([
+        ['right', { x: 63, y: 8 }],
+        ['bottom', { x: 8, y: 63 }],
+        ['left', { x: 1, y: 8 }],
+        ['top', { x: 8, y: 1 }],
+    ])('the %s border of the map takes no wall: a battle map cannot hold one there', (_side, at) => {
+        expect(edgeAtPoint(G, at)).toBeNull();
+    });
+
     it('adds and removes walls, removing the door with the wall', () => {
         let b = withWall(battle(), '1:0:e', 'add');
 

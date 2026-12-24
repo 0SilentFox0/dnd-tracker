@@ -88,6 +88,7 @@ const saveBaseOf = (version: number) => {
 const stored = (seed: number, sceneVersion: number) => ({
     scene: { ...emptyScene('battle', SIZE, 'color', seed, 'grass'), materials: ['lava'], masks: [`stored-${seed}`] },
     sceneVersion,
+    bakedSceneVersion: sceneVersion,
 });
 
 const cacheKey = terrainKeys.scene({ kind: 'battle', campaignId: 'c', mapId: 'm' });
@@ -129,9 +130,9 @@ async function mount(initial: Partial<Props> = {}) {
 
     const { loadMessages } = await import('@/lib/i18n/messages');
 
-    const messages = await loadMessages('en', ['common', 'validation', 'terrain']);
+    const messages = await loadMessages('en', ['common', 'validation', 'terrain', 'terrainEntry']);
 
-    const view = await renderWithIntl(ui(initial), { locale: 'en', namespaces: ['common', 'validation', 'terrain'] });
+    const view = await renderWithIntl(ui(initial), { locale: 'en', namespaces: ['common', 'validation', 'terrain', 'terrainEntry'] });
 
     const show = (props: Partial<Props> | null) =>
         view.rerender(
@@ -245,6 +246,50 @@ describe('BattleTerrainEditor session', () => {
         await waitFor(() => expect(onClose).toHaveBeenCalledWith(true));
 
         expect(putTerrainScene).toHaveBeenCalledTimes(1);
+    });
+
+    it('opened after a failed bake it offers the bake again, without a new save', async () => {
+        vi.mocked(getTerrainScene).mockResolvedValue({ ...stored(1, 3), bakedSceneVersion: 2 } as never);
+
+        const { onClose } = await mount();
+
+        await opened();
+
+        const retry = await retryButton();
+
+        expect(screen.getByRole('alert')).toHaveTextContent('could not be baked');
+        expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+
+        await flush();
+        fireEvent.click(retry);
+        await waitFor(() => expect(onClose).toHaveBeenCalledWith(true));
+
+        expect(putTerrainScene).not.toHaveBeenCalled();
+        expect(vi.mocked(postTerrainBake).mock.calls[0][1]).toMatchObject({ sceneVersion: 3, bakedUrl: 'baked-url' });
+    });
+
+    it('a refused save says why and keeps the strokes for the next one', async () => {
+        const issues = [{ code: 'custom', path: ['save', 'map', 'terrain'], message: 'Too many terrain cells' }];
+
+        vi.mocked(putTerrainScene).mockRejectedValueOnce(
+            new ApiError('refused', 400, '/x', { error: 'Invalid request data', issues })
+        );
+
+        const { onClose } = await mount();
+
+        await opened();
+        stroke();
+        save();
+
+        expect(await screen.findByRole('alert')).toHaveTextContent(
+            'Not saved: Too many terrain cells. Your changes are still here.'
+        );
+
+        save();
+        await waitFor(() => expect(onClose).toHaveBeenCalledWith(true));
+
+        expect(puts()).toHaveLength(2);
+        expect(puts()[1][1].scene.masks).toEqual(['uploaded-2']);
     });
 
     it.each([

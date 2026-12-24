@@ -1,12 +1,12 @@
+import { MAP_ART_LIMITS } from '@/lib/constants/map-art/limits';
 import { DEFAULT_ART } from '@/lib/constants/map-art/materials';
+import { MAP_LIMITS } from '@/lib/constants/map-limits';
 import { edgeCellsOf, edgeSegment, edgesOfCell } from '@/lib/utils/battle/grid/edge-keys';
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
 import { cellAtUnitPoint, cellCenter, mapSize, UNIT } from '@/lib/utils/battle/grid/layout';
 import { distToSegment } from '@/lib/utils/common/segment';
 import type { GridKind, GridPoint } from '@/types/battle-grid';
 import type { MaterialId, TerrainBattle, TerrainScene } from '@/types/terrain';
-
-export const MAX_LIGHTS = 64;
 
 export type CellOverride = MaterialId | 'none';
 
@@ -40,6 +40,7 @@ export function cellAtPoint(g: BattleGeometry, p: Pt): GridPoint | null {
     return inBounds(g, cell) ? cell : null;
 }
 
+/** Null on the border of the map: a battle map holds walls between two cells of its own only. */
 export function edgeAtPoint(g: BattleGeometry, p: Pt): string | null {
     const u = toUnit(g, p);
 
@@ -57,7 +58,7 @@ export function edgeAtPoint(g: BattleGeometry, p: Pt): string | null {
         if (!best || d < best.d) best = { key, d };
     }
 
-    return best?.key ?? null;
+    return best && edgeCellsOf(g.grid, best.key).every((c) => inBounds(g, c)) ? best.key : null;
 }
 
 export function withWall(
@@ -88,6 +89,10 @@ export function withDoorToggled(battle: TerrainBattle, key: string): TerrainBatt
         return { ...battle, openings };
     }
 
+    const doors = Object.values(battle.openings).filter((o) => o.kind === 'door');
+
+    if (doors.length >= MAP_LIMITS.doorsMax) return battle;
+
     return {
         ...battle,
         openings: { ...battle.openings, [key]: { kind: 'door', material: DEFAULT_ART.door } },
@@ -106,7 +111,7 @@ export function withLightToggled(
 
     if (near) return { ...battle, lights: battle.lights.filter((l) => l !== near) };
 
-    if (battle.lights.length >= MAX_LIGHTS) return battle;
+    if (battle.lights.length >= MAP_ART_LIMITS.lights) return battle;
 
     return {
         ...battle,
