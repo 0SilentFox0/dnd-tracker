@@ -1,4 +1,8 @@
 {
+  "2026-12-25-place-pictures": {
+    "title": "Pictures of places in “Where next”",
+    "body": "The list of places shows the banner of the location page. No picture yet? Add one right from the row."
+  },
   "2026-12-24-unseen-enemies": {
     "title": "Darkness and invisibility hide an enemy",
     "body": "A player cannot aim directly at an enemy in the dark or behind the walls of a maze, just as in the fog. An invisible enemy can still be struck blindly; if the strike is not possible, the game does not say why and spends nothing."

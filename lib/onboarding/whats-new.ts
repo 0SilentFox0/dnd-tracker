@@ -6,6 +6,7 @@ import { SYSTEM_META, type SystemMeta } from '@/lib/utils/rules/systems/meta';
 export const WHATS_NEW_BUNDLED = 15;
 
 const CORE_WHATS_NEW: WhatsNewEntry[] = [
+    { id: '2026-12-25-place-pictures', date: '2026-12-25', audience: 'dm' },
     { id: '2026-12-24-unseen-enemies', date: '2026-12-24', audience: 'all' },
     { id: '2026-12-24-battle-terrain-painter', date: '2026-12-24', audience: 'dm' },
     { id: '2026-12-23-fog-targets', date: '2026-12-23', audience: 'all' },
