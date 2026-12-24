@@ -6,8 +6,9 @@ import {
     gridOf,
     parseCellKey,
 } from './geometry';
+import { moveBudget } from './movement-budget';
 import { cellsOf, footprintSizeOf, isOnMap } from './occupancy';
-import { moveBudget, type PathSearch, searchPaths } from './path';
+import { type PathSearch, searchPaths } from './path';
 import { hazardCells, threatCells } from './terrain';
 
 import { isAttackable } from '@/lib/utils/abilities/engine/core/participants';

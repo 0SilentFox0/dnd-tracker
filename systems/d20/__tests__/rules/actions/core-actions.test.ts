@@ -11,7 +11,10 @@ import {
     activeEffectIds,
     consumeAttackEffects,
 } from '@/lib/utils/battle/attack/consume-effects';
-import { baseMovement, remainingMovement } from '@/lib/utils/battle/grid/path';
+import {
+    baseMovement,
+    remainingMovement,
+} from '@/lib/utils/battle/grid/movement-budget';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import { finishTurnEffects } from '@/lib/utils/battle/turn/end-turn-cleanup';
 import { processStartOfTurn } from '@/lib/utils/battle/turn/start-end';

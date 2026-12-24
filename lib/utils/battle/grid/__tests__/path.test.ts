@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { canStand } from '../occupancy';
 import {
     moveBudget,
     movementBudget,
-    pathTo,
-    reachable,
     remainingMovement,
-} from '../path';
+} from '../movement-budget';
+import { canStand } from '../occupancy';
+import { pathTo, reachable } from '../path';
 
 import { CombatStatus, ParticipantSide } from '@/lib/constants/battle';
 import { makeEffect } from '@/lib/utils/abilities/__tests__/fixtures';

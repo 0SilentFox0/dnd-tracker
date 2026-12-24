@@ -8,7 +8,7 @@ import {
     context,
     participant,
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
-import { baseMovement } from '@/lib/utils/battle/grid/path';
+import { baseMovement } from '@/lib/utils/battle/grid/movement-budget';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
 import {
     slotOf,

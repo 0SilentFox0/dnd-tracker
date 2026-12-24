@@ -46,9 +46,9 @@ import { isLocalDevDatabaseEnv } from '@/lib/server/test-support/local-db';
 import { cellDistance, parseCellKey } from '@/lib/utils/battle/grid/geometry';
 import {
     baseMovement,
-    reachable,
     remainingMovement,
-} from '@/lib/utils/battle/grid/path';
+} from '@/lib/utils/battle/grid/movement-budget';
+import { reachable } from '@/lib/utils/battle/grid/path';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { loadRecentEvents } from '@/lib/utils/battle/store';
 import { rollDiceList } from '@/lib/utils/common/dice';

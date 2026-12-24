@@ -10,11 +10,8 @@ import {
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { effectName } from '@/lib/utils/battle/common/terms';
-import {
-    exhaustionLevel,
-    removeEffects,
-} from '@/lib/utils/battle/conditions';
-import { movementBudget } from '@/lib/utils/battle/grid/path';
+import { exhaustionLevel, removeEffects } from '@/lib/utils/battle/conditions';
+import { movementBudget } from '@/lib/utils/battle/grid/movement-budget';
 import { spellSaveDc } from '@/lib/utils/battle/spell/save-dc';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';

@@ -230,17 +230,17 @@ export {
     parseCellKey,
 } from '@/lib/utils/battle/grid/geometry';
 export {
+    baseMovement,
+    movementBudget,
+    remainingMovement,
+} from '@/lib/utils/battle/grid/movement-budget';
+export {
     canStand,
     cellsOf,
     footprintSizeOf,
     isOnMap,
     sizeOf,
 } from '@/lib/utils/battle/grid/occupancy';
-export {
-    baseMovement,
-    movementBudget,
-    remainingMovement,
-} from '@/lib/utils/battle/grid/path';
 export { lineText, logFields, uniqueLines } from '@/lib/utils/battle/log/lines';
 export { isHostile } from '@/lib/utils/battle/modes/engine';
 export { abilityModOf } from '@/lib/utils/battle/participant/ability-mod';

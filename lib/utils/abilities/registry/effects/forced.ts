@@ -9,7 +9,7 @@ import {
 import type { Effect } from '@/lib/utils/abilities/schema';
 import type { ForcedActionKind } from '@/lib/utils/abilities/schema/kinds';
 import { seg, type Segment } from '@/lib/utils/abilities/segments';
-import { baseMovement } from '@/lib/utils/battle/grid/path';
+import { baseMovement } from '@/lib/utils/battle/grid/movement-budget';
 import { pickOne, rollDie } from '@/lib/utils/common/dice';
 import type { BattleParticipant } from '@/types/battle';
 import type { Direction8 } from '@/types/battle-grid';

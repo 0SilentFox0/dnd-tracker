@@ -5,7 +5,7 @@ import { canonicalEdge, edgesOfCell } from '../edge-keys';
 import { reachable } from '../path';
 import { pushAway } from '../push';
 import { wallsAllowSight } from '../sight';
-import { rayCells } from '../template';
+import { rayCells } from '../template-shapes';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';

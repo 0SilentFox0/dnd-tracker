@@ -13,7 +13,7 @@ const mocks = vi.hoisted(() => ({
     runEscape: vi.fn(),
 }));
 
-vi.mock('@/lib/utils/battle/grid/path', () => ({
+vi.mock('@/lib/utils/battle/grid/movement-budget', () => ({
     baseMovement: mocks.baseMovement,
 }));
 

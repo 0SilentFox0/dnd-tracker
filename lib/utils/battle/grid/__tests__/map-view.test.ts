@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { moveMarks, moveReach, moveSteps, targetMarks } from '../map-view';
-import { moveBudget, pathTo, searchPaths } from '../path';
+import { moveBudget } from '../movement-budget';
+import { pathTo, searchPaths } from '../path';
 
 import {
     AttackType,

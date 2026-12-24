@@ -1,4 +1,3 @@
-import { cellFeetOf } from './cell-feet';
 import {
     edgeBlocks,
     ignoresDifficultTerrain,
@@ -9,60 +8,19 @@ import {
     cellKey,
     difficultSet,
     footprint,
-    footprintDistance,
     gridOf,
     neighbors,
 } from './geometry';
 import { hexCenter } from './hex';
 import { cellCenter } from './layout';
-import { canFly, flySpeed } from './movement-modes';
-import {
-    cellsOf,
-    fits,
-    footprintSizeOf,
-    isOnMap,
-    occupiedBy,
-} from './occupancy';
+import { canFly } from './movement-modes';
+import { fits, footprintSizeOf, occupiedBy } from './occupancy';
 import { expandSegments, searchSquare } from './path-square';
 
-import { EffectMarker } from '@/lib/constants/battle';
-import { statWithModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
-import { isActive } from '@/lib/utils/abilities/engine/core/participants';
-import { seesFrightSource } from '@/lib/utils/battle/conditions/frightened';
-import { conditionSourceIds } from '@/lib/utils/battle/conditions/query';
-import { hasEffectMarker } from '@/lib/utils/battle/participant/state';
 import { barrierStepper } from '@/lib/utils/battle/spell/zone-barrier';
-import { sightEnvOf } from '@/lib/utils/battle/vision/sight';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
-
-export function baseMovement(p: BattleParticipant, rules: Ruleset): number {
-    if (hasEffectMarker(p, EffectMarker.IMMOBILIZED)) return 0;
-
-    const speed = statWithModifiers(
-        [p],
-        p.basicInfo.id,
-        'speed',
-        Math.max(p.combatStats.speed, flySpeed(p))
-    );
-
-    return Math.max(0, Math.floor(speed / cellFeetOf(rules)));
-}
-
-export function movementBudget(p: BattleParticipant, rules: Ruleset): number {
-    return baseMovement(p, rules) + (p.battleData.extraMovement ?? 0);
-}
-
-export function remainingMovement(
-    p: BattleParticipant,
-    rules: Ruleset
-): number {
-    return Math.max(
-        0,
-        movementBudget(p, rules) - (p.battleData.movementUsed ?? 0)
-    );
-}
 
 export interface PathSearch {
     cost: Map<string, number>;
@@ -352,85 +310,3 @@ export function searchPaths(
 
     return { cost: result, parent, preds };
 }
-
-export function moveBudget(
-    {
-        rules,
-    }: { map: BattleMapConfig; dmUserId: string | null; rules: Ruleset },
-    p: BattleParticipant
-): number {
-    return remainingMovement(p, rules);
-}
-
-export type MoveBlock = 'frightened' | 'forcedApproach' | 'forcedFlee';
-
-export function directionalMoveBlock(
-    map: BattleMapConfig | null | undefined,
-    participants: BattleParticipant[],
-    mover: BattleParticipant,
-    to: GridPoint,
-    cellFeet?: number
-): MoveBlock | null {
-    if (!map) return null;
-
-    const grid = gridOf(map);
-
-    const destination = footprint(to, footprintSizeOf(mover, grid), grid);
-
-    const sources = conditionSourceIds(mover, 'frightened', participants);
-
-    const sight = sources.length
-        ? sightEnvOf(map, participants, cellFeet)
-        : undefined;
-
-    if (
-        sight &&
-        participants.some(
-            (p) =>
-                sources.includes(p.basicInfo.id) &&
-                isActive(p) &&
-                isOnMap(p) &&
-                seesFrightSource(map, mover, p, participants, sight) &&
-                footprintDistance(destination, cellsOf(p, grid), grid) <
-                    footprintDistance(
-                        cellsOf(mover, grid),
-                        cellsOf(p, grid),
-                        grid
-                    )
-        )
-    )
-        return 'frightened';
-
-    const forced = mover.battleData.forcedAction;
-
-    if (
-        !forced?.sourceId ||
-        (forced.action !== 'approach' && forced.action !== 'flee')
-    )
-        return null;
-
-    const source = participants.find((p) => p.basicInfo.id === forced.sourceId);
-
-    if (!source || !isActive(source) || !isOnMap(source)) return null;
-
-    const sourceCells = cellsOf(source, grid);
-
-    const after = footprintDistance(destination, sourceCells, grid);
-
-    const before = footprintDistance(cellsOf(mover, grid), sourceCells, grid);
-
-    if (forced.action === 'approach' && after > before) return 'forcedApproach';
-
-    if (forced.action === 'flee' && after < before) return 'forcedFlee';
-
-    return null;
-}
-
-export const frightenedBlocksMove = (
-    map: BattleMapConfig | null | undefined,
-    participants: BattleParticipant[],
-    mover: BattleParticipant,
-    to: GridPoint,
-    cellFeet?: number
-): boolean =>
-    directionalMoveBlock(map, participants, mover, to, cellFeet) === 'frightened';

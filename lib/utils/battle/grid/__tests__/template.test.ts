@@ -7,10 +7,10 @@ import {
     areaRadiusCells,
     feetToCells,
     participantsInCells,
-    rayCells,
     templateCells,
     templateCentre,
 } from '../template';
+import { rayCells } from '../template-shapes';
 
 import { CombatStatus } from '@/lib/constants/battle';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';

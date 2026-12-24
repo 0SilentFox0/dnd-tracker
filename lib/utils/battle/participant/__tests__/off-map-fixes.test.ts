@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { isOffMap, offMapOf } from '../off-map';
-import { banishedActionBlock, restrictedActionBlock } from '../restricted-actions';
+import {
+    banishedActionBlock,
+    restrictedActionBlock,
+} from '../restricted-actions';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import {
@@ -13,10 +16,14 @@ import {
 import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/targets';
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
 import { EffectSchema } from '@/lib/utils/abilities/schema';
-import { byId, placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
+import {
+    byId,
+    placed,
+    testMap,
+} from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { spellTargetInRange } from '@/lib/utils/battle/flows';
 import { hazardUnder } from '@/lib/utils/battle/grid/hazard';
-import { baseMovement } from '@/lib/utils/battle/grid/path';
+import { baseMovement } from '@/lib/utils/battle/grid/movement-budget';
 import { resolveSpellTargets } from '@/lib/utils/battle/spell/spell-targeting';
 import { skillAllTargets } from '@/lib/utils/battle/spell/targeting/skill-widening';
 import { zonesAt } from '@/lib/utils/battle/spell/zone-triggers';

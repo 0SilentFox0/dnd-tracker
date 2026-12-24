@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
+import { baseMovement, movementBudget } from '../movement-budget';
 import { canFly, movementModes } from '../movement-modes';
-import { baseMovement, movementBudget, reachable } from '../path';
+import { reachable } from '../path';
 
 import { EffectMarker } from '@/lib/constants/battle';
 import { makeEffect, resolved } from '@/lib/utils/abilities/__tests__/fixtures';

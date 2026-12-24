@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { ParticipantSide } from '@/lib/constants/battle';
 import type { ForcedActionKind } from '@/lib/utils/abilities/schema/kinds';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
-import { directionalMoveBlock } from '@/lib/utils/battle/grid/path';
+import { directionalMoveBlock } from '@/lib/utils/battle/grid/move-block';
 import type { BattleParticipant } from '@/types/battle';
 
 const map = testMap();

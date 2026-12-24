@@ -1,4 +1,4 @@
-import { movementBudget } from '@/lib/utils/battle/grid/path';
+import { movementBudget } from '@/lib/utils/battle/grid/movement-budget';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
 

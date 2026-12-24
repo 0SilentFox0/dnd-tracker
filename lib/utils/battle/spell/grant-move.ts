@@ -1,6 +1,6 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
-import { remainingMovement } from '@/lib/utils/battle/grid/path';
+import { remainingMovement } from '@/lib/utils/battle/grid/movement-budget';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { BattleParticipant, SpellGrant } from '@/types/battle';
 

@@ -6,7 +6,7 @@ import {
 } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { actionsOf, reactionsOf } from '@/lib/utils/battle/actions/access';
 import { actionReason } from '@/lib/utils/battle/actions/reasons';
-import { baseMovement } from '@/lib/utils/battle/grid/path';
+import { baseMovement } from '@/lib/utils/battle/grid/movement-budget';
 import {
     calculateInitiative,
     compareInitiative,

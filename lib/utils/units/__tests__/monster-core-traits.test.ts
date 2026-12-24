@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { battleSpeed, coreTrait } from '../monster-core-traits';
 
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
-import { baseMovement } from '@/lib/utils/battle/grid/path';
+import { baseMovement } from '@/lib/utils/battle/grid/movement-budget';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
 describe('battleSpeed', () => {

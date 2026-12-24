@@ -3,7 +3,7 @@ import { canCastBonusSpell, usableAbilities } from './hero';
 import { actionsOf } from '@/lib/utils/battle/actions/access';
 import { canAttackFromPool } from '@/lib/utils/battle/attack/attacks-left';
 import { canSecondaryAttack } from '@/lib/utils/battle/attack/secondary-attack';
-import { remainingMovement } from '@/lib/utils/battle/grid/path';
+import { remainingMovement } from '@/lib/utils/battle/grid/movement-budget';
 import { MOVE_EPS } from '@/lib/utils/battle/grid/path-square';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';

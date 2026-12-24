@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { moveBudget, pathTo } from '../path';
+import { moveBudget } from '../movement-budget';
+import { pathTo } from '../path';
 import { derivePathPreview } from '../path-preview';
 
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
