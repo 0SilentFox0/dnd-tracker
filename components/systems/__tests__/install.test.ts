@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { composition } from '@/lib/utils/rules/systems/catalog';
+
 const fresh = async () => {
     vi.resetModules();
 
@@ -46,9 +48,27 @@ describe('loadSystems', () => {
 
         await install.loadSystems({ key: 'wfrp' });
 
-        expect(calls.sort()).toEqual(['wfrp:rules', 'wfrp:ui']);
+        const ids = ['wfrp', ...composition({ key: 'wfrp' }).modules];
+
+        expect(calls.sort()).toEqual(
+            ids.flatMap((id) => [`${id}:rules`, `${id}:ui`]).sort()
+        );
         expect(install.isSystemReady({ key: 'wfrp' })).toBe(true);
         expect(install.isSystemReady({ key: 'dnd5e' })).toBe(false);
+    });
+
+    it('a builtin module that is switched off loads too', async () => {
+        const { install } = await fresh();
+
+        const { calls, loader } = stub();
+
+        for (const id of Object.keys(install.LOADERS))
+            install.LOADERS[id] = loader(id);
+
+        await install.loadSystems({ key: 'wfrp', modules: ['-wfrpdowntime'] });
+
+        expect(calls).toContain('wfrpdowntime:rules');
+        expect(install.isSystemReady({ key: 'wfrp' })).toBe(true);
     });
 
     it('an addon pulls the base it requires, and a later load keeps earlier ones', async () => {

@@ -118,12 +118,32 @@ export const LOADERS: Record<string, Loader> = {
                 (m) => m.WFRP_ABILITY_MODULE
             ),
     },
+    wfrpcorruption: {
+        rules: () =>
+            import('@/systems/wfrpcorruption').then(
+                (m) => m.WFRPCORRUPTION_MODULE
+            ),
+        ui: () =>
+            import('@/systems/wfrpcorruption/ui').then(
+                (m) => m.WFRPCORRUPTION_MODULE_UI
+            ),
+    },
     wfrpdowntime: {
         rules: () =>
             import('@/systems/wfrpdowntime').then((m) => m.WFRPDOWNTIME_MODULE),
         ui: () =>
             import('@/systems/wfrpdowntime/ui').then(
                 (m) => m.WFRPDOWNTIME_MODULE_UI
+            ),
+    },
+    wfrppsychology: {
+        rules: () =>
+            import('@/systems/wfrppsychology').then(
+                (m) => m.WFRPPSYCHOLOGY_MODULE
+            ),
+        ui: () =>
+            import('@/systems/wfrppsychology/ui').then(
+                (m) => m.WFRPPSYCHOLOGY_MODULE_UI
             ),
     },
     // </systems:generated>
@@ -148,9 +168,11 @@ export function subscribeSystems(listener: () => void): () => void {
     return () => listeners.delete(listener);
 }
 
-/** The base, its addons and everything they `requires`, in dependency-first order */
+/** The base, its addons and everything they `requires`; a builtin module also when switched off: the base reads stored data with all of them */
 export function moduleIdsOf(system: SystemSelection): string[] {
     const { base, modules } = composition(system);
+
+    const builtin = composition({ key: system.key, modules: [] }).modules;
 
     const ids = new Set<string>();
 
@@ -161,7 +183,7 @@ export function moduleIdsOf(system: SystemSelection): string[] {
         moduleMetaOf(id)?.requires?.forEach(visit);
     };
 
-    [base, ...modules].forEach(visit);
+    [base, ...builtin, ...modules].forEach(visit);
 
     return [...ids];
 }
