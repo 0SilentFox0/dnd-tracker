@@ -616,7 +616,7 @@ model BattleParticipant {
   currentHp          Int
   tempHp             Int
   maxHp              Int
-  morale             Int
+  morale             Int         @default(0)
   status             String
   initiative         Int
   hasUsedAction      Boolean
