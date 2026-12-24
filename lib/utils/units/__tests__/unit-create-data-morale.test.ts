@@ -4,10 +4,19 @@ import '@/lib/server/systems/registry';
 import { createUnitSchema } from '@/lib/schemas/units';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import { storedColumnUpdate } from '@/lib/utils/rules/systems/stored-columns';
+import {
+    storedColumnUpdate,
+    storedColumnWrite,
+} from '@/lib/utils/rules/systems/stored-columns';
 import { unitCreateData } from '@/lib/utils/units/unit-create-data';
 
-const homm = ruleSystemOf(parseRules({ system: { key: 'homm' } }));
+const campaignOf = (key: string) => {
+    const rules = parseRules({ system: { key } });
+
+    return { rules, system: ruleSystemOf(rules) };
+};
+
+const homm = campaignOf('homm');
 
 describe('morale stored in ext', () => {
     it('unit create writes ext.morale.value and no column', () => {
@@ -41,6 +50,30 @@ describe('morale stored in ext', () => {
             storedColumnUpdate({ characteristics: { ws: 3 } }, 'morale', 2)
         ).toEqual({
             characteristics: { ws: 3, ext: { morale: { value: 2 } } },
+        });
+    });
+
+    it.each(['dnd5e', 'wfrp'])(
+        'unit create in %s leaves a zero out and keeps a value of an exported row',
+        (key) => {
+            const create = (morale: number) =>
+                unitCreateData(
+                    'c1',
+                    createUnitSchema.parse({ name: 'U', morale }),
+                    campaignOf(key)
+                ).characteristics;
+
+            expect(create(0) ?? {}).not.toHaveProperty('ext');
+            expect(create(2)).toMatchObject({ ext: { morale: { value: 2 } } });
+        }
+    );
+
+    it('a zero of a module outside the composition does not touch the stored value', () => {
+        const row = { characteristics: { ext: { morale: { value: 3 } } } };
+
+        expect(storedColumnWrite(campaignOf('wfrp').rules, row, 'morale', 0)).toEqual({});
+        expect(storedColumnWrite(homm.rules, row, 'morale', 0)).toEqual({
+            characteristics: { ext: { morale: { value: 0 } } },
         });
     });
 

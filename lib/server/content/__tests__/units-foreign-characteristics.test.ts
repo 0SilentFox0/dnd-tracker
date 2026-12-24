@@ -127,10 +127,7 @@ describe('a base that names its own keys (wfrp)', () => {
                     corruption: { points: 1, mutations: [] },
                 },
             })
-        ).toEqual({
-            ...STORED,
-            ext: { ...STORED.ext, morale: { value: 0 } },
-        });
+        ).toEqual(STORED);
     });
 
     it('an exported file brings them back', async () => {

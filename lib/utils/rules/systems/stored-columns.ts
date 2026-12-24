@@ -163,6 +163,17 @@ export function storedColumnUpdate(
     return characteristics ? { characteristics } : {};
 }
 
+/** `storedColumnUpdate`, except that a zero of a module outside the composition is not written */
+export const storedColumnWrite = (
+    rules: { system: SystemSelection } | undefined,
+    row: { characteristics?: unknown },
+    column: string,
+    value: number | boolean
+): { characteristics?: Record<string, unknown> } =>
+    value || !rules || isStoredColumnActive(rules, column)
+        ? storedColumnUpdate(row, column, value)
+        : {};
+
 /** Stored ext values for the non-zero module columns in `input`, only for modules in the composition */
 export function storedColumnsCreate(
     rules: { system: SystemSelection },

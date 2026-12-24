@@ -132,7 +132,7 @@ describe('units d20 columnView', () => {
 
         const data = db.unit.create.mock.calls[0][0].data;
 
-        expect(data.characteristics).toEqual({ ...STATS, ...ZERO_MORALE });
+        expect(data.characteristics).toEqual(STATS);
         expect(data).toMatchObject(STATS);
     });
 
@@ -191,10 +191,9 @@ describe('units d20 columnView', () => {
             }) as never
         );
 
-        expect(db.unit.create.mock.calls[0][0].data.characteristics).toEqual({
-            ...DEFAULT_CHARACTERISTICS,
-            ...ZERO_MORALE,
-        });
+        expect(db.unit.create.mock.calls[0][0].data.characteristics).toEqual(
+            DEFAULT_CHARACTERISTICS
+        );
     });
 
     it('unitCreateData / toUnitCreateData with a system write characteristics and the columns', () => {
@@ -204,9 +203,12 @@ describe('units d20 columnView', () => {
             ZERO_MORALE
         );
 
-        const created = unitCreateData('c1', parsed, ruleSystemOf(rules));
+        const created = unitCreateData('c1', parsed, {
+            rules,
+            system: ruleSystemOf(rules),
+        });
 
-        expect(created.characteristics).toEqual({ ...STATS, ...ZERO_MORALE });
+        expect(created.characteristics).toEqual(STATS);
         expect(created.strength).toBe(STATS.strength);
         expect(
             toUnitCreateData(

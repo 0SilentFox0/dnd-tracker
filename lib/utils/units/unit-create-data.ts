@@ -3,11 +3,12 @@ import type { z } from 'zod';
 
 import type { createUnitSchema } from '@/lib/schemas/units';
 import { abilitiesJson } from '@/lib/utils/abilities/read';
+import type { Ruleset } from '@/lib/utils/rules/schema';
 import { splitColumnView } from '@/lib/utils/rules/systems/column-view';
 import { withForeignCharacteristics } from '@/lib/utils/rules/systems/foreign-characteristics';
 import {
     STORED_COLUMN,
-    storedColumnUpdate,
+    storedColumnWrite,
 } from '@/lib/utils/rules/systems/stored-columns';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 import { resolveUnitProficiency } from '@/lib/utils/units/monster';
@@ -33,8 +34,10 @@ const columnsOf = (data: CreateUnitData) => {
 export function unitCreateData(
     campaignId: string,
     data: CreateUnitData,
-    system?: RuleSystemDefinition
+    campaign?: { rules: Ruleset; system: RuleSystemDefinition }
 ): Prisma.UnitUncheckedCreateInput {
+    const system = campaign?.system;
+
     const own = system && splitColumnView(data, system).characteristics;
 
     const base = own
@@ -44,7 +47,8 @@ export function unitCreateData(
           })
         : data.characteristics;
 
-    const { characteristics = base } = storedColumnUpdate(
+    const { characteristics = base } = storedColumnWrite(
+        campaign?.rules,
         { characteristics: base },
         STORED_COLUMN.morale,
         data.morale

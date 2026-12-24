@@ -33,7 +33,7 @@ import { withForeignCharacteristics } from '@/lib/utils/rules/systems/foreign-ch
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 import {
     STORED_COLUMN,
-    storedColumnUpdate,
+    storedColumnWrite,
 } from '@/lib/utils/rules/systems/stored-columns';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 import { unitCompact, unitKnowsSpell } from '@/lib/utils/units/compact';
@@ -110,7 +110,7 @@ export const unitsResource = defineResource<
                         data.characteristics
                     ),
                 },
-                loaded.system
+                loaded
             ),
         });
 
@@ -151,7 +151,8 @@ export const unitsResource = defineResource<
         const moraleData =
             data.morale === undefined
                 ? undefined
-                : storedColumnUpdate(
+                : storedColumnWrite(
+                      loaded.rules,
                       {
                           characteristics:
                               characteristics ?? current?.characteristics,
