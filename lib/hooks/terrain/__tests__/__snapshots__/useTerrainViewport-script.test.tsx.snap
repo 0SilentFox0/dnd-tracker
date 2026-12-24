@@ -56,16 +56,16 @@ exports[`useTerrainViewport: the whole life of the view > keeps the script of vi
     ],
     "css": 1,
     "point": [
-      315,
-      230,
+      -10,
+      -20,
       true,
     ],
     "returned": null,
     "space": false,
     "views": [
       [
-        25,
-        50,
+        -300,
+        -200,
         2,
       ],
     ],
@@ -122,16 +122,16 @@ exports[`useTerrainViewport: the whole life of the view > keeps the script of vi
     ],
     "css": 4,
     "point": [
-      322.5,
-      245,
+      -2.5,
+      -5,
       true,
     ],
     "returned": null,
     "space": false,
     "views": [
       [
-        250,
-        200,
+        -75,
+        -50,
         8,
       ],
     ],
@@ -144,7 +144,7 @@ exports[`useTerrainViewport: the whole life of the view > keeps the script of vi
     "css": 4,
     "point": [
       325.293795,
-      245,
+      174.020288,
       true,
     ],
     "returned": [
@@ -183,7 +183,7 @@ exports[`useTerrainViewport: the whole life of the view > keeps the script of vi
     "css": 4,
     "point": [
       336.543795,
-      207.5,
+      167.770288,
       true,
     ],
     "returned": false,
@@ -198,7 +198,7 @@ exports[`useTerrainViewport: the whole life of the view > keeps the script of vi
     "css": 4,
     "point": [
       336.543795,
-      207.5,
+      167.770288,
       true,
     ],
     "returned": false,
@@ -239,7 +239,7 @@ exports[`useTerrainViewport: the whole life of the view > keeps the script of vi
     "css": 4,
     "point": [
       325.293795,
-      245,
+      174.020288,
       true,
     ],
     "returned": [
@@ -253,12 +253,12 @@ exports[`useTerrainViewport: the whole life of the view > keeps the script of vi
     "views": [
       [
         254.043795,
-        200,
+        130.270288,
         8,
       ],
       [
         252.793795,
-        200,
+        129.020288,
         8,
       ],
     ],
@@ -271,7 +271,7 @@ exports[`useTerrainViewport: the whole life of the view > keeps the script of vi
     "css": 4,
     "point": [
       336.543795,
-      207.5,
+      167.770288,
       true,
     ],
     "returned": null,
@@ -279,7 +279,7 @@ exports[`useTerrainViewport: the whole life of the view > keeps the script of vi
     "views": [
       [
         264.043795,
-        162.5,
+        122.770288,
         8,
       ],
     ],
@@ -313,7 +313,7 @@ exports[`useTerrainViewport: the whole life of the view > keeps the script of vi
     "css": 4,
     "point": [
       336.543795,
-      207.5,
+      167.770288,
       true,
     ],
     "returned": true,
@@ -328,7 +328,7 @@ exports[`useTerrainViewport: the whole life of the view > keeps the script of vi
     "css": 4,
     "point": [
       325.293795,
-      245,
+      174.020288,
       true,
     ],
     "returned": false,
@@ -343,7 +343,7 @@ exports[`useTerrainViewport: the whole life of the view > keeps the script of vi
     "css": 4,
     "point": [
       325.293795,
-      245,
+      174.020288,
       true,
     ],
     "returned": false,
@@ -406,7 +406,7 @@ exports[`useTerrainViewport: the whole life of the view > keeps the script of vi
     "css": 4,
     "point": [
       299.043795,
-      170,
+      130.270288,
       true,
     ],
     "returned": null,
@@ -444,32 +444,32 @@ exports[`useTerrainViewport: the whole life of the view > keeps the script of vi
       ],
       [
         198.129436,
-        73.999869,
+        70.698822,
         6.194687,
       ],
       [
         214.428979,
-        103.255459,
+        79.057562,
         7.115826,
       ],
       [
         226.543795,
-        125,
+        85.270288,
         8,
       ],
       [
         226.543795,
-        125,
+        85.270288,
         8,
       ],
       [
         226.543795,
-        125,
+        85.270288,
         8,
       ],
       [
         226.543795,
-        125,
+        85.270288,
         8,
       ],
     ],
@@ -481,16 +481,16 @@ exports[`useTerrainViewport: the whole life of the view > keeps the script of vi
     ],
     "css": 2,
     "point": [
-      320,
-      240,
+      -5,
+      -10,
       true,
     ],
     "returned": null,
     "space": false,
     "views": [
       [
-        175,
-        150,
+        -150,
+        -100,
         4,
       ],
     ],

@@ -74,6 +74,26 @@ describe('camera', () => {
         });
     });
 
+    it.each([
+        [0, 0],
+        [400, 0],
+        [0, 300],
+        [400, 300],
+    ])('the wheel brings the corner %d:%d of a cropped map closer under the cursor', (x, y) => {
+        const limits = sheetLimits({ ...bounds, crop: { x: 50, y: 0 } }, 400, 300);
+
+        // the cropped edge is dragged into the visible part first
+        let cam = panCamera(IDENTITY, x ? -999 : 999, 0, limits);
+
+        const cursor = toScreen(cam, { x, y });
+
+        for (let i = 0; i < 20; i++) cam = zoomCamera(cam, 1.1, cursor, limits);
+
+        expect(cam.zoom).toBe(bounds.max);
+        expect(toContent(cam, cursor).x).toBeCloseTo(x, 6);
+        expect(toContent(cam, cursor).y).toBeCloseTo(y, 6);
+    });
+
     it('brings a point to the middle of the sheet', () => {
         const middle = { x: 50, y: 50 };
 

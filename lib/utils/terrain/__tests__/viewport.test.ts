@@ -44,16 +44,52 @@ describe('terrain camera', () => {
         expect(toContent(next, anchor).y).toBeCloseTo(toContent(cam, anchor).y, 9);
     });
 
-    it('pulls an off-canvas scene centre back to the canvas edge', () => {
+    it('stops a pan where the edge of the scene reaches the middle of the canvas', () => {
         const cam = panCamera(fitCamera(scene, canvas), 9999, -9999, sceneLimits(scene, canvas, 1));
 
-        const c = toScreen(cam, centreOf(scene));
+        const middle = toContent(cam, centreOf(canvas));
 
-        expect(c.x).toBeCloseTo(800);
-        expect(c.y).toBeCloseTo(0);
+        expect(middle.x).toBeCloseTo(0);
+        expect(middle.y).toBeCloseTo(1000);
     });
 
-    it('leaves a camera with an on-canvas centre untouched', () => {
+    const corners = [
+        { x: 0, y: 0 },
+        { x: 1000, y: 0 },
+        { x: 0, y: 1000 },
+        { x: 1000, y: 1000 },
+    ];
+
+    it.each(corners)('the wheel brings the corner $x:$y closer and it stays under the cursor', (corner) => {
+        const limits = sceneLimits(scene, canvas, 1);
+
+        let cam = fitCamera(scene, canvas);
+
+        const cursor = toScreen(cam, corner);
+
+        for (let i = 0; i < 40; i++) {
+            cam = zoomCamera(cam, 1.1, cursor, limits);
+            expect(toContent(cam, cursor).x).toBeCloseTo(corner.x, 6);
+            expect(toContent(cam, cursor).y).toBeCloseTo(corner.y, 6);
+        }
+
+        expect(cam.zoom).toBe(limits.max);
+    });
+
+    it.each(corners)('a pan at the largest zoom reaches the corner $x:$y', (corner) => {
+        const limits = sceneLimits(scene, canvas, 1);
+
+        const near = zoomCamera(fitCamera(scene, canvas), 100, centreOf(canvas), limits);
+
+        const cam = panCamera(near, corner.x ? -1e6 : 1e6, corner.y ? -1e6 : 1e6, limits);
+
+        const { x, y } = toScreen(cam, corner);
+
+        expect(x).toBeCloseTo(canvas.w / 2);
+        expect(y).toBeCloseTo(canvas.h / 2);
+    });
+
+    it('leaves a camera over the scene untouched', () => {
         const cam = fitCamera(scene, canvas);
 
         expect(sceneLimits(scene, canvas, 1).hold(cam)).toEqual(cam);

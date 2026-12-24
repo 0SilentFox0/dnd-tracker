@@ -206,6 +206,25 @@ describe('clampCamera with inset (cover fit)', () => {
     });
 });
 
+describe('corners of the map at the largest zoom', () => {
+    const big: Frame = { ...frame, content: { width: 800, height: 600 } };
+
+    it.each([
+        [0, 0],
+        [800, 0],
+        [0, 600],
+        [800, 600],
+    ])('a drag shows the corner %d:%d', (x, y) => {
+        const near = zoomAround(fitAllCamera(big), 100, { x: 200, y: 150 }, big);
+
+        const cam = panBy(near, x ? -1e6 : 1e6, y ? -1e6 : 1e6, big);
+
+        expect(cam.zoom).toBe(big.bounds.max);
+        expect(cam.x + x * cam.zoom).toBeCloseTo(x ? big.avail.width : 0);
+        expect(cam.y + y * cam.zoom).toBeCloseTo(y ? big.avail.height : 0);
+    });
+});
+
 describe('clampCamera with horizontal pad', () => {
     const base = {
         avail: { width: 1000, height: 600 },
