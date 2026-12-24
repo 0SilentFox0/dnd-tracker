@@ -318,10 +318,20 @@ describe('canCastBonusSpell', () => {
     };
 
     it('потрібні бонусна дія, заклинання за бонусну дію і слот його кола', () => {
-        expect(canCastBonusSpell(hero(1), [healingWord])).toBe(true);
-        expect(canCastBonusSpell(hero(0), [healingWord])).toBe(false);
-        expect(canCastBonusSpell(hero(1, true), [healingWord])).toBe(false);
-        expect(canCastBonusSpell(hero(1), [{ level: 1, cost: 'action' }])).toBe(
+        const can = (p: ReturnType<typeof hero>, spell = healingWord) =>
+            canCastBonusSpell(p, [spell], DEFAULT_RULES);
+
+        expect(can(hero(1))).toBe(true);
+        expect(can(hero(0))).toBe(false);
+        expect(can(hero(1, true))).toBe(false);
+        expect(can(hero(1), { level: 1, cost: 'action' })).toBe(false);
+    });
+
+    it('a system without slots asks only for the bonus action', () => {
+        const rules = { system: { key: 'wfrp' } };
+
+        expect(canCastBonusSpell(hero(0), [healingWord], rules)).toBe(true);
+        expect(canCastBonusSpell(hero(0, true), [healingWord], rules)).toBe(
             false
         );
     });

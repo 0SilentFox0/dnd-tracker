@@ -28,7 +28,8 @@ import { attackDamageParts } from '@/lib/utils/battle/damage/attack-parts';
 import { averageAttackDamage } from '@/lib/utils/battle/damage/average';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import { isUp } from '@/lib/utils/battle/participant/state';
-import { spellNeedsSlot, spellSlotLeft } from '@/lib/utils/battle/spell/slot';
+import { castSpendsSlot } from '@/lib/utils/battle/spell/picks-slot';
+import { spellSlotLeft } from '@/lib/utils/battle/spell/slot';
 import { clamp } from '@/lib/utils/common/clamp';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { PACT_KEY } from '@/lib/utils/spells/slot-keys';
@@ -198,22 +199,26 @@ export function slotArcHeight(
 
 export function canCastBonusSpell(
     p: BattleParticipant,
-    spells: { level: number; cost?: string | null }[]
+    spells: { level: number; cost?: string | null }[],
+    rules: Pick<Ruleset, 'system'>
 ): boolean {
     if (p.actionFlags.hasUsedBonusAction) return false;
 
     return spells.some(
         (s) =>
             s.cost === 'bonusAction' &&
-            (!spellNeedsSlot(s.level) || spellSlotLeft(p, s.level) > 0)
+            (!castSpendsSlot(s.level, rules) || spellSlotLeft(p, s.level) > 0)
     );
 }
 
 export const canCastAnySpell = (
     p: BattleParticipant,
-    spells: { level: number }[]
+    spells: { level: number }[],
+    rules: Pick<Ruleset, 'system'>
 ): boolean =>
-    spells.some((s) => !spellNeedsSlot(s.level) || spellSlotLeft(p, s.level) > 0);
+    spells.some(
+        (s) => !castSpendsSlot(s.level, rules) || spellSlotLeft(p, s.level) > 0
+    );
 
 export interface AbilityCharge {
     key: string;

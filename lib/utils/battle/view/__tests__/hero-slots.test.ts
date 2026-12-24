@@ -12,6 +12,7 @@ import {
 } from '../hero';
 
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { PACT_KEY } from '@/lib/utils/spells/slot-keys';
 
 const withSlots = (
@@ -157,18 +158,33 @@ describe('canCastAnySpell', () => {
     const spent = withSlots({ '1': { current: 0, max: 2 } });
 
     it('cantrip stays castable with every slot spent', () => {
-        expect(canCastAnySpell(spent, [{ level: 0 }])).toBe(true);
+        expect(canCastAnySpell(spent, [{ level: 0 }], DEFAULT_RULES)).toBe(
+            true
+        );
     });
 
     it('only slotted spells with all slots spent: nothing to cast', () => {
-        expect(canCastAnySpell(spent, [{ level: 1 }])).toBe(false);
+        expect(canCastAnySpell(spent, [{ level: 1 }], DEFAULT_RULES)).toBe(
+            false
+        );
     });
 
     it('a slot of the spell level makes it castable', () => {
         expect(
-            canCastAnySpell(withSlots({ '1': { current: 1, max: 2 } }), [
-                { level: 1 },
-            ])
+            canCastAnySpell(
+                withSlots({ '1': { current: 1, max: 2 } }),
+                [{ level: 1 }],
+                DEFAULT_RULES
+            )
         ).toBe(true);
+    });
+
+    it('a system without slots never asks for one', () => {
+        const rules = { system: { key: 'wfrp' } };
+
+        expect(canCastAnySpell(withSlots({}), [{ level: 1 }], rules)).toBe(
+            true
+        );
+        expect(canCastAnySpell(withSlots({}), [], rules)).toBe(false);
     });
 });
