@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import CampaignsPage from '../page';
 
 import { CampaignCard } from '@/components/campaigns/list/CampaignCard';
+import { CampaignsHeader } from '@/components/campaigns/list/CampaignsHeader';
 import { TemplateTiles } from '@/components/campaigns/templates/TemplateTiles';
 import { CampaignRole, CampaignStatus } from '@/lib/constants/campaigns';
 import { fakeModule } from '@/lib/test/fake-modules';
@@ -199,6 +200,13 @@ describe('campaign owner template tiles', () => {
 
             if (element.type === Link && element.props.href)
                 hrefs.push(element.props.href);
+
+            if (element.type === CampaignsHeader)
+                visit(
+                    CampaignsHeader(
+                        element.props as Parameters<typeof CampaignsHeader>[0]
+                    )
+                );
 
             if (element.props['aria-disabled'] === 'true') disabled += 1;
 
