@@ -5,6 +5,9 @@ import {
     worldSlot,
 } from '@/lib/constants/terrain/world-channels';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
+import { boxColumns, boxRows, extentOf } from '@/lib/utils/terrain/world/box-blur';
+
+const UNIT = Float32Array.from({ length: 256 }, (_, v) => v / 255);
 
 export function readChannel(set: MaskSet, c: WorldChannel): Float32Array {
     const { mask, channel } = worldSlot(c);
@@ -17,8 +20,8 @@ export function readChannel(set: MaskSet, c: WorldChannel): Float32Array {
         return out;
     }
 
-    for (let i = 0; i < out.length; i++) {
-        out[i] = src[i * 4 + channel] / 255;
+    for (let i = 0, at = channel; i < out.length; i++, at += 4) {
+        out[i] = UNIT[src[at]];
     }
 
     return out;
@@ -42,50 +45,12 @@ function boxSizes(sigma: number): number[] {
     return [0, 1, 2].map((i) => (i < m ? wl : wu));
 }
 
-// Running-sum box blur along one axis with clamp-to-edge.
-function boxPass(
-    src: Float32Array,
-    dst: Float32Array,
-    len: number,
-    lines: number,
-    stride: number,
-    lineStride: number,
-    radius: number,
-) {
-    const inv = 1 / (2 * radius + 1);
-
-    for (let l = 0; l < lines; l++) {
-        const base = l * lineStride;
-
-        const first = src[base];
-
-        const last = src[base + (len - 1) * stride];
-
-        let acc = first * radius;
-
-        for (let k = 0; k < radius; k++) {
-            acc += src[base + Math.min(k, len - 1) * stride];
-        }
-
-        for (let i = 0; i < len; i++) {
-            const add = i + radius;
-
-            acc += add >= len ? last : src[base + add * stride];
-            dst[base + i * stride] = acc * inv;
-
-            const sub = i - radius;
-
-            acc -= sub < 0 ? first : src[base + sub * stride];
-        }
-    }
-}
-
 export function gaussBlur(src: Float32Array, w: number, h: number, sigma: number): Float32Array {
-    if (!(sigma > 0) || w < 1 || h < 1) {
-        return new Float32Array(src);
-    }
-
     const a: Float32Array = new Float32Array(src);
+
+    let area = sigma > 0 ? extentOf(a, w, h) : null;
+
+    if (!area) return a;
 
     const b: Float32Array = new Float32Array(src.length);
 
@@ -96,8 +61,8 @@ export function gaussBlur(src: Float32Array, w: number, h: number, sigma: number
             continue;
         }
 
-        boxPass(a, b, w, h, 1, w, r);
-        boxPass(b, a, h, w, w, 1, r);
+        area = boxRows(a, b, { w, h, r }, area);
+        area = boxColumns(b, a, { w, h, r }, area);
     }
 
     return a;
