@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { withBackground } from '@/lib/utils/backgrounds/selection';
-import { empty, refs, scores } from '@/lib/utils/characters/choices/__tests__/fixtures';
+import { withBackground } from '@/systems/d20/rules/backgrounds/selection';
+import { empty, refs, scores } from './fixtures';
 import { planChoices } from '@/systems/d20/rules/choices/plan';
 import type { BackgroundData } from '@/types/backgrounds';
 import type { ChoicesState } from '@/types/choices';
@@ -218,7 +218,7 @@ it('keeps background spell pool keys across renames and separates two background
     ]);
 });
 
-import { prunePicks } from '@/lib/utils/characters/choices/walk';
+import { pruneFormChoices, prunePicks } from '@/systems/d20/rules/choices/walk';
 it('prunes stale background choices and clears its picks after removal', () => {
     const state = {
         ...empty,
@@ -272,7 +272,6 @@ it('locks future background and origin feat picks before validation or ASI', () 
     });
 });
 
-import { pruneFormChoices } from '@/lib/utils/characters/choices/walk';
 it('copies pruned background picks back into authoring forms', () => {
     const form = {
         basicInfo: { classes: [] },

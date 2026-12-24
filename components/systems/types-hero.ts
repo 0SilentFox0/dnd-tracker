@@ -1,6 +1,6 @@
 import type { ComponentType, Dispatch, SetStateAction } from 'react';
 
-import type { LevelUpCharacter } from '@/lib/hooks/characters';
+import type { LevelUpCharacter } from '@/systems/d20/hooks/hero';
 import type { Character, CharacterFormData } from '@/types/characters';
 import type { FeatFormData } from '@/types/choices';
 import type { CharacterClassEntry, GameClassData } from '@/types/classes';

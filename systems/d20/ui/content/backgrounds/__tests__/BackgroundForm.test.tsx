@@ -15,8 +15,8 @@ import {
     pickOption,
 } from '@/components/ui/__tests__/radix-select';
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
-import { updateBackground } from '@/lib/api/backgrounds';
-import { backgroundKeys } from '@/lib/hooks/backgrounds/keys';
+import { updateBackground } from '@/systems/d20/api/backgrounds';
+import { backgroundKeys } from '@/systems/d20/hooks/backgrounds';
 import { characterKeys } from '@/lib/hooks/characters/keys';
 import { BackgroundForm } from '@/systems/d20/ui/content/backgrounds/BackgroundForm';
 import type { BackgroundData } from '@/types/backgrounds';
@@ -45,7 +45,7 @@ vi.mock('@/lib/hooks/feats', () => ({
         ],
     }),
 }));
-vi.mock('@/lib/api/backgrounds', () => ({ updateBackground: vi.fn() }));
+vi.mock('@/systems/d20/api/backgrounds', () => ({ updateBackground: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push, refresh }) }));
 vi.mock('@/systems/d20/ui/hero/choices/editor/ChoiceListEditor', () => ({
     ChoiceListEditor: ({

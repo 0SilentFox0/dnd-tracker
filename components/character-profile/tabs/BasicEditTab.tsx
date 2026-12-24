@@ -11,7 +11,7 @@ import { systemUiOf } from '@/components/systems';
 import { Button } from '@/components/ui/button';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import type { DmCharacterEditor } from '@/lib/hooks/characters';
-import { useClassMode } from '@/lib/hooks/classes';
+import { useClassMode } from '@/systems/d20/hooks/classes';
 import { useCampaignSystem } from '@/lib/hooks/systems';
 import { characterBaseHp } from '@/lib/utils/characters/hero-hp';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';

@@ -6,7 +6,7 @@ import { rangerAtLevel20 } from './ranger';
 import type { DemoHero } from '@/lib/schemas/demo-pack';
 import { CONTENT_RESOURCES } from '@/lib/server/content/resources';
 import { DEMO_RULES } from '@/lib/server/demo/pack';
-import { deriveClassApplication } from '@/lib/utils/characters/classes/application';
+import { deriveClassApplication } from '@/systems/d20/rules/classes/application';
 import { splitColumnView } from '@/lib/utils/rules/systems/column-view';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 import type { GameClassData } from '@/types/classes';

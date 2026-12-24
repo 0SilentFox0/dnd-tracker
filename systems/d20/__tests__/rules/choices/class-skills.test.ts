@@ -9,7 +9,7 @@ import {
     skillIdsInPicks,
     storedClassSkills,
     withClassSkills,
-} from '@/lib/utils/characters/choices/class-skills';
+} from '@/systems/d20/rules/choices/class-skills';
 import { SKILL_KEYS, type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { ChoicesState } from '@/types/choices';
 import type { GameClassData } from '@/types/classes';

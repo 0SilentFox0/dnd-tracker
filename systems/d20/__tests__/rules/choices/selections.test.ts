@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { elf, featsById, rogue, sorcerer } from '@/lib/utils/characters/choices/__tests__/fixtures';
+import { elf, featsById, rogue, sorcerer } from './fixtures';
 import {
     choiceSelections,
     type SelectionInput,

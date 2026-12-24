@@ -6,11 +6,11 @@ import { useCharacterChoices } from './useCharacterChoices';
 import type { ChoiceRefsView } from './useChoiceRefs';
 
 import { choicesBodyOf } from '@/lib/utils/characters/choices/picks';
-import { prunePicks } from '@/lib/utils/characters/choices/walk';
+import { prunePicks } from '@/systems/d20/rules/choices/walk';
 import {
     type WizardStep,
     wizardSteps,
-} from '@/lib/utils/characters/choices/wizard';
+} from '@/systems/d20/rules/choices/wizard';
 import type { Character } from '@/types/characters';
 import type { ChoiceHero, ChoicesState } from '@/types/choices';
 

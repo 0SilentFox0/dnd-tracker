@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Plus } from 'lucide-react';
 
-import { CustomBackgroundDialog } from '@/components/choices/picker/CustomBackgroundDialog';
+import { CustomBackgroundDialog } from '@/systems/d20/ui/hero/choices/picker/CustomBackgroundDialog';
 import { HudButton } from '@/components/hud';
 
 /** Lets the DM add a background to the campaign without leaving the quiz */

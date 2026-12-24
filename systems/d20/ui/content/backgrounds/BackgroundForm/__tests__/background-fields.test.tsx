@@ -7,7 +7,7 @@ import { BackgroundBasicsTab } from '../BackgroundBasicsTab';
 import {
     SkillsField,
     ToolsField,
-} from '@/components/choices/editor/BackgroundFields';
+} from '@/systems/d20/ui/hero/choices/editor/BackgroundFields';
 import type { BackgroundFormData } from '@/types/backgrounds';
 
 vi.mock('@/components/common/fields/ImageUpload', () => ({

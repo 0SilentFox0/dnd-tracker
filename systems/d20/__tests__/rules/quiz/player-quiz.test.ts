@@ -4,13 +4,13 @@ import {
     buildPlayerQuiz,
     type PlayerQuizStatus,
     type PlayerQuizValues,
-} from '../player-quiz';
+} from '@/systems/d20/rules/quiz/player-quiz';
 import {
     missingRequired,
     visibleExtras,
     visibleQuestions,
     visibleSteps,
-} from '../steps';
+} from '@/lib/utils/characters/quiz/steps';
 
 import type { DraftInput } from '@/types/characters';
 import type { QuizContext, QuizMode } from '@/types/quiz';

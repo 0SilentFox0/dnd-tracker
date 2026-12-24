@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 
 import { DEFAULT_SUBCLASS_LEVEL } from '@/systems/d20/constants/classes';
 import { useAbilityValidity } from '@/lib/hooks/abilities';
-import { useUpdateClass } from '@/lib/hooks/classes';
+import { useUpdateClass } from './index';
 import { useNavigateFresh } from '@/lib/hooks/common';
 import type { ClassFormData } from '@/types/classes';
 

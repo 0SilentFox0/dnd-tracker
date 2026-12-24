@@ -30,7 +30,7 @@ vi.mock('@/lib/cache/reference-data', () => ({
 import '@/lib/server/systems/registry';
 import { loadCharacterContext } from '@/lib/server/battles/participant/load-character-context';
 import type { CharacterFromPrisma } from '@/lib/utils/battle/types/participant';
-import { sorcerer } from '@/lib/utils/characters/choices/__tests__/fixtures';
+import { sorcerer } from '@/systems/d20/__tests__/rules/choices/fixtures';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 

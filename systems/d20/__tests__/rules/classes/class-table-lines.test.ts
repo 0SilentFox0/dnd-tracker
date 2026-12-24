@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { classTableLines } from '@/lib/utils/characters/classes/columns';
+import { classTableLines } from '@/systems/d20/rules/classes/columns';
 import type { GameClassData, ResolvedClassEntry } from '@/types/classes';
 
 const barbarian = {

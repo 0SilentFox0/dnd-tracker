@@ -1,10 +1,10 @@
-import type { PickerContext } from '@/components/choices/picker/ChoicePicker';
+import type { PickerContext } from '@/systems/d20/ui/hero/choices/picker/ChoicePicker';
 import {
     pickerBase,
     pickerContextFor,
-} from '@/components/choices/picker/picker-context';
-import type { QuizBoardView } from '@/lib/hooks/characters';
-import type { BoardItem } from '@/lib/utils/characters/quiz/board';
+} from '@/systems/d20/ui/hero/choices/picker/picker-context';
+import type { QuizBoardView } from '@/systems/d20/hooks/hero';
+import type { BoardItem } from '@/systems/d20/rules/quiz/board';
 
 export const pickerContextOf = (
     { data, refs, hero }: QuizBoardView,

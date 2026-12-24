@@ -7,13 +7,13 @@ import type { DraftEditInitial } from '@/lib/server/systems/types';
 import {
     abilityPicksOf,
     abilityScoreDelta,
-} from '@/lib/utils/characters/choices/ability';
-import { storedClassSkills } from '@/lib/utils/characters/choices/class-skills';
+} from '@/systems/d20/rules/choices/ability';
+import { storedClassSkills } from '@/systems/d20/rules/choices/class-skills';
 import {
     choicesStateOf,
     storedDraftChoices,
 } from '@/lib/utils/characters/choices/picks';
-import { visitPicks } from '@/lib/utils/characters/choices/walk';
+import { visitPicks } from '@/systems/d20/rules/choices/walk';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 
 type DraftRow = {

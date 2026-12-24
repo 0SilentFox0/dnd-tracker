@@ -2,8 +2,8 @@ import {
     abilityPicksOf,
     abilityScoreDelta,
     applyDelta,
-} from '@/lib/utils/characters/choices/ability';
-import { CLASS_SKILLS_PATH } from '@/lib/utils/characters/choices/class-skills';
+} from '@/systems/d20/rules/choices/ability';
+import { CLASS_SKILLS_PATH } from '@/systems/d20/rules/choices/class-skills';
 import {
     isChoiceOpen,
     resolveChoiceCount,
@@ -20,13 +20,13 @@ import {
     countFeats,
     forEachChoiceOwner,
     visitPicks,
-} from '@/lib/utils/characters/choices/walk';
+} from '@/systems/d20/rules/choices/walk';
 import {
     ownerName,
     picksAtStep,
     withStepPicks,
     type WizardStep,
-} from '@/lib/utils/characters/choices/wizard';
+} from '@/systems/d20/rules/choices/wizard';
 import type {
     Choice,
     ChoiceHero,

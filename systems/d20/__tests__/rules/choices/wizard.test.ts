@@ -11,7 +11,7 @@ import {
     withStepSubclass,
     type WizardStep,
     wizardSteps,
-} from '@/lib/utils/characters/choices/wizard';
+} from '@/systems/d20/rules/choices/wizard';
 import type { BackgroundData } from '@/types/backgrounds';
 import type { ChoicesState } from '@/types/choices';
 

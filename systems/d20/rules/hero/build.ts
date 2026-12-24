@@ -8,9 +8,10 @@ import { pickedSpellGrants } from './spell-grants';
 
 import { readChoiceList } from '@/lib/utils/abilities/read';
 import { choicesStateOf } from '@/lib/utils/characters/choices/picks';
-import { heroChoiceOwners } from '@/lib/utils/characters/choices/walk';
-import { classSaves, classSpellcastingAbility } from '@/lib/utils/characters/classes';
-import { applyClassArmor } from '@/lib/utils/characters/classes/armor-class';
+import { heroChoiceOwners } from '@/systems/d20/rules/choices/walk';
+import { classSaves } from '@/systems/d20/rules/classes/saves';
+import { classSpellcastingAbility } from '@/systems/d20/rules/classes/derive';
+import { applyClassArmor } from '@/systems/d20/rules/classes/armor-class';
 import type {
     HeroBuild,
     HeroBuildInput,

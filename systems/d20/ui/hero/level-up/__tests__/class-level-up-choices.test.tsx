@@ -15,15 +15,15 @@ import {
     scores,
     sorcerer,
     spells,
-} from '@/lib/utils/characters/choices/__tests__/fixtures';
+} from '@/systems/d20/__tests__/rules/choices/fixtures';
 import { ClassLevelUpDialog } from '@/systems/d20/ui/hero/level-up/ClassLevelUpDialog';
 
 const submit = vi.fn().mockResolvedValue(true);
 
-vi.mock('@/lib/hooks/classes', () => ({
+vi.mock('@/systems/d20/hooks/classes', () => ({
     useClasses: () => ({ data: [sorcerer] }),
 }));
-vi.mock('@/lib/hooks/characters/useClassLevelUp', () => ({
+vi.mock('@/systems/d20/hooks/hero/useClassLevelUp', () => ({
     useClassLevelUp: () => ({
         submit,
         isPending: false,
@@ -31,7 +31,7 @@ vi.mock('@/lib/hooks/characters/useClassLevelUp', () => ({
         clearError: vi.fn(),
     }),
 }));
-vi.mock('@/lib/hooks/characters/useChoiceRefs', () => ({
+vi.mock('@/systems/d20/hooks/hero/useChoiceRefs', () => ({
     useChoiceRefs: () => ({
         ...refs,
         ready: true,

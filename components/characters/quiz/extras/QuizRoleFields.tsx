@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { Minus, Plus } from 'lucide-react';
 
-import { CharacterClassesField } from '@/components/characters/basic/CharacterClassesField';
+import { CharacterClassesField } from '@/systems/d20/ui/hero/class-field/CharacterClassesField';
 import { HudButton, HudIconButton, HudSegmented } from '@/components/hud';
 import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
 import { LabeledInput } from '@/components/ui/labeled-input';
@@ -13,7 +13,7 @@ import {
     type CharacterTypeValue,
 } from '@/lib/constants/characters';
 import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
-import { useClassEntriesField } from '@/lib/hooks/characters';
+import { useClassEntriesField } from '@/systems/d20/hooks/hero';
 import type { CharacterFormBindings } from '@/lib/utils/characters/form/bindings';
 import { clamp } from '@/lib/utils/common/clamp';
 import type { CharacterClassEntry, GameClassData } from '@/types/classes';

@@ -20,7 +20,7 @@ import {
     applyClassArmor,
     armorPenalties,
     classArmorBase,
-} from '@/lib/utils/characters/classes/armor-class';
+} from '@/systems/d20/rules/classes/armor-class';
 import type { BattleParticipant, EquippedArtifact } from '@/types/battle';
 
 const item = (

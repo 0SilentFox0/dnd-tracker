@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { featsById, spellsById } from './fixtures';
+import { featsById, spellsById } from '@/systems/d20/__tests__/rules/choices/fixtures';
 
 import { D6POOL_ALT_OWNERS } from '@/lib/__tests__/fixtures/d6pool-alt/choice-owners';
 import { walkOwners } from '@/lib/utils/characters/choices/owners';

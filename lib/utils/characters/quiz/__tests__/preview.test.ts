@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildDraftPreview, buildHeroPreview } from '../preview';
+import { buildDraftPreview } from '@/systems/d20/rules/quiz/draft-preview';
+import { buildHeroPreview } from '../preview';
 
 import type { CharacterFormData, DraftInput } from '@/types/characters';
 

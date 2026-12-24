@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { seq } from '@/lib/utils/abilities/__tests__/fixtures';
-import { applyLevelGain } from '@/lib/utils/characters/level-up/apply-level-gain';
-import { calculateSpellSlotGain } from '@/lib/utils/spells/spell-slots';
+import { applyLevelGain } from '@/systems/d20/rules/level-up/apply-level-gain';
+import { calculateSpellSlotGain } from '@/systems/d20/rules/hero/spell-slots';
 
 const scores = {
     strength: 10,

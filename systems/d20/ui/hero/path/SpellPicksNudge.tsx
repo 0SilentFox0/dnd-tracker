@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import {
     firstOpenSpellKey,
     openSpellPicks,
-} from '@/lib/utils/characters/classes';
+} from '@/systems/d20/rules/classes/path';
 
 const ChoicesDialog = dynamic(() => import('../level-up/ChoicesDialog'), {
     ssr: false,

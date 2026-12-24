@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import {
     ChoiceCard,
     DetailsButton,
-} from '@/components/choices/editor/ChoiceCard';
+} from '@/systems/d20/ui/hero/choices/editor/ChoiceCard';
 import { EntityIcon } from '@/components/common/entity/EntityIcon';
 import { HudButton } from '@/components/hud';
 import { OptionButton } from '@/components/hud/OptionButton';
@@ -20,7 +20,7 @@ import {
     isUnmet,
     requirementsOf,
 } from '@/lib/utils/characters/choices/requirements';
-import { summarize } from '@/lib/utils/characters/classes';
+import { summarize } from '@/systems/d20/rules/classes/summary';
 import { type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { Choice, ChoicePick, FeatData, SpellRef } from '@/types/choices';
 import type { ClassColumn } from '@/types/classes';

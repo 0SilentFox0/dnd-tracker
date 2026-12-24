@@ -9,7 +9,7 @@ import {
     refs,
     scores,
     spells,
-} from '@/lib/utils/characters/choices/__tests__/fixtures';
+} from '@/systems/d20/__tests__/rules/choices/fixtures';
 import { ChoicesEditor } from '@/systems/d20/ui/hero/choices/editor/ChoicesEditor';
 import type { BackgroundData } from '@/types/backgrounds';
 import type { ChoicesState } from '@/types/choices';

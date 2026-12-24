@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { refs, sorcerer } from './fixtures';
 
 import { ChoiceSchema } from '@/lib/schemas/choices';
-import { pickedKit } from '@/lib/utils/characters/choices/kit';
+import { pickedKit } from '@/systems/d20/rules/choices/kit';
 import { pendingCount } from '@/lib/utils/characters/choices/pending';
 import { validatePicks } from '@/lib/utils/characters/choices/validate';
-import { visitPicks } from '@/lib/utils/characters/choices/walk';
-import { wizardSteps } from '@/lib/utils/characters/choices/wizard';
+import { visitPicks } from '@/systems/d20/rules/choices/walk';
+import { wizardSteps } from '@/systems/d20/rules/choices/wizard';
 import type { Choice } from '@/types/choices';
 import type { GameClassData } from '@/types/classes';
 

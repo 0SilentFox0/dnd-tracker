@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { CLASS_CASTERS } from '@/systems/d20/constants/classes';
-import { useClasses, useCreateClass, useDeleteClass } from '@/lib/hooks/classes';
+import { useClasses, useCreateClass, useDeleteClass } from './index';
 import { useLibraryList, useRailGroups, useSearch } from '@/lib/hooks/common';
 import { classCatalogStats } from '@/systems/d20/rules/classes/catalog-stats';
 import type { ClassFormData, GameClassData } from '@/types/classes';

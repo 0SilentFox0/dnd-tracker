@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { SelectQuestion } from '@/components/quiz/SelectQuestion';
-import type { QuizBackgroundView } from '@/lib/hooks/characters';
+import type { QuizBackgroundView } from '@/systems/d20/hooks/hero';
 import { useTranslator } from '@/lib/i18n/use-translator';
 
 interface QuizBackgroundQuestionProps {

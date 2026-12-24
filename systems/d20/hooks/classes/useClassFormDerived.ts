@@ -1,7 +1,7 @@
 import { useDeferredValue, useMemo } from 'react';
 
-import { buildClassProgression } from '@/lib/utils/characters/classes';
-import { toClassReferencePreview } from '@/lib/utils/characters/classes/reference-preview';
+import { buildClassProgression } from '@/systems/d20/rules/classes/progression';
+import { toClassReferencePreview } from '@/systems/d20/rules/classes/reference-preview';
 import type { ClassFormData } from '@/types/classes';
 
 export function useClassFormDerived(id: string, data: ClassFormData) {

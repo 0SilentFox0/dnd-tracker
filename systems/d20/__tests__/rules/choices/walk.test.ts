@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { featsById, refs, sorcerer } from './fixtures';
 
 import { choicesStateOf } from '@/lib/utils/characters/choices/picks';
-import { heroChoiceOwners } from '@/lib/utils/characters/choices/walk';
+import { heroChoiceOwners } from '@/systems/d20/rules/choices/walk';
 import type { BackgroundData } from '@/types/backgrounds';
 
 const sage: BackgroundData = {

@@ -1,12 +1,12 @@
 import 'server-only';
 import { getCachedClasses } from '@/lib/cache/reference-data';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { classesById } from '@/lib/utils/characters/classes';
+import { classesById } from '@/systems/d20/rules/classes/lookup';
 import {
     type ClassApplicationInput,
     type ClassesApplyResult,
     deriveClassApplication,
-} from '@/lib/utils/characters/classes/application';
+} from '@/systems/d20/rules/classes/application';
 import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
 import { toGameClassData } from '@/systems/d20/rules/classes/row';
 import type { GameClassData } from '@/types/classes';
@@ -15,7 +15,7 @@ export {
     type ClassesApplied,
     type ClassesApplyResult,
     validateClassEntries,
-} from '@/lib/utils/characters/classes/application';
+} from '@/systems/d20/rules/classes/application';
 
 interface ApplyClassesInput extends ClassApplicationInput {
     campaignId: string;

@@ -26,7 +26,7 @@ import {
     YEAR_CACHE_SECONDS,
 } from '@/lib/supabase/image-storage';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { fullSpellSlots } from '@/lib/utils/spells/spell-slots';
+import { fullSpellSlots } from '@/systems/d20/rules/hero/spell-slots';
 import { d20RowData } from '@/scripts/shared/d20-row-data';
 import type { CharacterGoal } from '@/types/characters';
 import type { SpellSlotProgression } from '@/types/races';

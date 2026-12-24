@@ -10,14 +10,14 @@ import { DraftRegenerateBar } from './DraftRegenerateBar';
 import { DraftSubmittedScreen } from './DraftSubmittedScreen';
 
 import { AlignmentGrid } from '@/components/characters/basic/AlignmentGrid';
-import { QuizChoiceBoard } from '@/components/characters/quiz/board/QuizChoiceBoard';
-import { QuizCombatBoard } from '@/components/characters/quiz/board/QuizCombatBoard';
+import { QuizChoiceBoard } from '@/systems/d20/ui/hero/quiz/board/QuizChoiceBoard';
+import { QuizCombatBoard } from '@/systems/d20/ui/hero/quiz/board/QuizCombatBoard';
 import { CharacterQuizBody } from '@/components/characters/quiz/CharacterQuizBody';
 import { QuizExtras } from '@/components/characters/quiz/extras/QuizExtras';
-import { QuizBackgroundQuestion } from '@/components/characters/quiz/QuizBackgroundQuestion';
+import { QuizBackgroundQuestion } from '@/systems/d20/ui/hero/quiz/QuizBackgroundQuestion';
 import { QuizHeroPreview } from '@/components/characters/quiz/QuizHeroPreview';
+import { QuizClassTiles } from '@/systems/d20/ui/hero/quiz/QuizClassTiles';
 import {
-    QuizClassTiles,
     QuizNameField,
     QuizRaceTiles,
 } from '@/components/characters/quiz/QuizIdentityTiles';
@@ -32,7 +32,7 @@ import { QuizHeader } from '@/components/quiz/QuizHeader';
 import type { PortraitAction } from '@/components/quiz/QuizPortraitDialog';
 import { SelectQuestion } from '@/components/quiz/SelectQuestion';
 import { Input } from '@/components/ui/input';
-import { usePlayerQuiz } from '@/lib/hooks/characters';
+import { usePlayerQuiz } from '@/systems/d20/hooks/hero';
 import type { DraftInput } from '@/types/characters';
 
 interface PlayerQuizFormProps {

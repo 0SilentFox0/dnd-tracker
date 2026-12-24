@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 
 import '@/lib/server/systems/registry';
-import { PlayerQuizForm } from '@/components/characters/player-draft/PlayerQuizForm';
+import { PlayerQuizForm } from '@/systems/d20/ui/hero/quiz/player/PlayerQuizForm';
 import { SystemDraftForm } from '@/components/systems/SystemDraftForm';
 import { SystemGate } from '@/components/systems/SystemGate';
 import type { GoalKind } from '@/lib/constants/characters';

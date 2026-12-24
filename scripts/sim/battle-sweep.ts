@@ -178,7 +178,7 @@ import {
 } from '@/lib/utils/rules/systems/participant-columns';
 import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
 import { spellEffects } from '@/lib/utils/spells/model/read';
-import { fullSpellSlots } from '@/lib/utils/spells/spell-slots';
+import { fullSpellSlots } from '@/systems/d20/rules/hero/spell-slots';
 import {
     branchLevelNodeId,
     canLearn,

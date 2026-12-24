@@ -11,7 +11,7 @@ import {
     type SkillLevel,
 } from '@/lib/utils/characters/skills';
 import { type SkillLedgerView } from '@/lib/utils/characters/skills/ledger';
-import { skillLedgerView } from '@/lib/utils/characters/skills/view';
+import { skillLedgerView } from '@/systems/d20/rules/hero/skill-view';
 import type { ChoicesState } from '@/types/choices';
 
 export interface SkillLedgerOptions {

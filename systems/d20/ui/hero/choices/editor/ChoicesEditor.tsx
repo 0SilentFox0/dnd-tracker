@@ -4,17 +4,17 @@ import { useTranslations } from 'next-intl';
 
 import { BackgroundField } from './BackgroundField';
 
-import { ChoicePicker, type PickerContext } from '@/components/choices/picker/ChoicePicker';
+import { ChoicePicker, type PickerContext } from '@/systems/d20/ui/hero/choices/picker/ChoicePicker';
 import {
     classPickerContext,
     issueFor,
     pickerBase,
-} from '@/components/choices/picker/picker-context';
+} from '@/systems/d20/ui/hero/choices/picker/picker-context';
 import { HudButton } from '@/components/hud';
 import { HudSection } from '@/components/hud/form';
-import type { ChoiceRefsView } from '@/lib/hooks/characters';
+import type { ChoiceRefsView } from '@/systems/d20/hooks/hero';
 import { useTranslator } from '@/lib/i18n/use-translator';
-import { classChoiceDefs } from '@/lib/utils/characters/choices/class-choices';
+import { classChoiceDefs } from '@/systems/d20/rules/choices/class-choices';
 import { isChoiceOpen } from '@/lib/utils/characters/choices/count';
 import type {
     Choice,

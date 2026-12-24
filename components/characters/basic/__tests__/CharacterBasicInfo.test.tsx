@@ -15,8 +15,11 @@ import type { CharacterFormBindings } from '@/lib/utils/characters/form/bindings
 
 vi.mock('@/lib/hooks/characters', () => ({
     useArchetypeOptions: () => ({ options: [], universalLabel: 'any' }),
-    useClassEntriesField: () => vi.fn(),
     useAlignmentLabel: () => (v: string | null) => v ?? '',
+}));
+
+vi.mock('@/systems/d20/hooks/hero', () => ({
+    useClassEntriesField: () => vi.fn(),
 }));
 
 afterEach(cleanup);

@@ -4,10 +4,10 @@ import { type FormEvent, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { scoresOf } from './draft-form-helpers';
-import { useArchetypeOptions } from './useArchetypeOptions';
-import { useCharacterQuiz } from './useCharacterQuiz';
+import { useArchetypeOptions } from '@/lib/hooks/characters/useArchetypeOptions';
+import { useCharacterQuiz } from '@/lib/hooks/characters/useCharacterQuiz';
 import { useChoiceRefs } from './useChoiceRefs';
-import { useFirstOption } from './useFirstOption';
+import { useFirstOption } from '@/lib/hooks/characters/useFirstOption';
 import {
     type PlayerDraftFormOptions,
     usePlayerDraftForm,
@@ -19,18 +19,16 @@ import { useSkillLedger } from './useSkillLedger';
 import { useEscape } from '@/lib/hooks/common';
 import { useRaces } from '@/lib/hooks/races';
 import { useRuleSystem } from '@/lib/hooks/systems';
-import { classSkillChoice } from '@/lib/utils/characters/choices/class-skills';
-import { classSaveKeys } from '@/lib/utils/characters/classes';
-import { boardDone, issueStep } from '@/lib/utils/characters/quiz/board';
+import { classSkillChoice } from '@/systems/d20/rules/choices/class-skills';
+import { classSaveKeys } from '@/systems/d20/rules/classes/saves';
+import { boardDone, issueStep } from '@/systems/d20/rules/quiz/board';
 import { heroFeatures } from '@/lib/utils/characters/quiz/features';
 import {
     buildPlayerQuiz,
     type PlayerQuizValues,
-} from '@/lib/utils/characters/quiz/player-quiz';
-import {
-    buildDraftPreview,
-    heroPortrait,
-} from '@/lib/utils/characters/quiz/preview';
+} from '@/systems/d20/rules/quiz/player-quiz';
+import { buildDraftPreview } from '@/systems/d20/rules/quiz/draft-preview';
+import { heroPortrait } from '@/lib/utils/characters/quiz/preview';
 import { skillCards } from '@/lib/utils/characters/skills/cards';
 import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';

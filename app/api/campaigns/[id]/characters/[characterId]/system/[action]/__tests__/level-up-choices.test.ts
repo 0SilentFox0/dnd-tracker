@@ -6,7 +6,7 @@ import {
     refs,
     scores,
     sorcerer,
-} from '@/lib/utils/characters/choices/__tests__/fixtures';
+} from '@/systems/d20/__tests__/rules/choices/fixtures';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { loadChoiceRefs } from '@/systems/d20/server/hero/choice-refs';
 import { classLevelUp } from '@/systems/d20/server/operations/class-level-up';

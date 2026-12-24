@@ -13,7 +13,7 @@ import { useProfile } from '@/components/character-profile/ProfileContext';
 import type { HeroPathTabProps } from '@/components/systems/types';
 import { Presence } from '@/components/ui/presence';
 import { useLastDefined } from '@/lib/hooks/common';
-import { classSectionOpen } from '@/lib/utils/characters/classes/path';
+import { classSectionOpen } from '@/systems/d20/rules/classes/path';
 import { ClassLevelUpDialog } from '@/systems/d20/ui/hero/level-up/ClassLevelUpDialog';
 
 const ChoicesDialog = dynamic(() => import('../level-up/ChoicesDialog'), {

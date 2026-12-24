@@ -8,8 +8,8 @@ import type {
 import {
     classSkillIssues,
     skillIdsInPicks,
-} from '@/lib/utils/characters/choices/class-skills';
-import { pickedKit } from '@/lib/utils/characters/choices/kit';
+} from '@/systems/d20/rules/choices/class-skills';
+import { pickedKit } from '@/systems/d20/rules/choices/kit';
 import {
     backgroundFields,
     hasPicks,

@@ -1,5 +1,5 @@
-import { backgroundFields } from './read';
-import { classChoiceDefs } from '@/lib/utils/characters/choices/class-choices';
+import { backgroundFields } from '@/lib/utils/characters/choices/read';
+import { classChoiceDefs } from './class-choices';
 import {
     type ChoiceOwnerVisit,
     type ChoiceRefs,
@@ -14,7 +14,7 @@ import {
     isSkillKey,
     type SkillKey,
 } from '@/lib/utils/rules/systems/skill-keys';
-import { maxSlotLevelFor } from '@/lib/utils/spells/class-slots';
+import { maxSlotLevelFor } from '@/systems/d20/rules/hero/class-slots';
 import type { BackgroundData } from '@/types/backgrounds';
 import type {
     CharacterFeat,

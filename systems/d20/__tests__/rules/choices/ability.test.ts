@@ -6,7 +6,7 @@ import {
     abilityScoreDelta,
     applyDelta,
     capIssues,
-} from '@/lib/utils/characters/choices/ability';
+} from '@/systems/d20/rules/choices/ability';
 
 describe('ASI delta', () => {
     it('add, change, remove', () => {

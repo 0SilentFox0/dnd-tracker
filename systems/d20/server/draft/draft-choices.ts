@@ -15,7 +15,7 @@ import {
     classSkillChoice,
     pickedSkillIssues,
     withClassSkills,
-} from '@/lib/utils/characters/choices/class-skills';
+} from '@/systems/d20/rules/choices/class-skills';
 import { choicesStateOf } from '@/lib/utils/characters/choices/picks';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { ChoicesState } from '@/types/choices';

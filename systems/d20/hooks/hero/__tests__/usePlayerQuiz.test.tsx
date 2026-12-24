@@ -87,7 +87,7 @@ vi.mock('../useSkillLedger', () => ({
         return { view: state.view };
     },
 }));
-vi.mock('../useArchetypeOptions', () => ({
+vi.mock('@/lib/hooks/characters/useArchetypeOptions', () => ({
     useArchetypeOptions: () => ({ options: [] }),
 }));
 vi.mock('@/lib/hooks/races', () => ({

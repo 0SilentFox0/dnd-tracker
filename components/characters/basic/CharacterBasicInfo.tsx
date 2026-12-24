@@ -15,10 +15,8 @@ import {
     CharacterType,
     type CharacterTypeValue,
 } from '@/lib/constants/characters';
-import {
-    useArchetypeOptions,
-    useClassEntriesField,
-} from '@/lib/hooks/characters';
+import { useArchetypeOptions } from '@/lib/hooks/characters';
+import { useClassEntriesField } from '@/systems/d20/hooks/hero';
 import { memberOptions } from '@/lib/utils/campaigns/member-options';
 import type { CharacterFormBindings } from '@/lib/utils/characters/form/bindings';
 import { CampaignMember } from '@/types/campaigns';

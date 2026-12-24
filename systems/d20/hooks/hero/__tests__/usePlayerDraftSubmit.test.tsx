@@ -10,7 +10,7 @@ import { createDraft } from '@/lib/api/characters';
 import {
     refs,
     rogue,
-} from '@/lib/utils/characters/choices/__tests__/fixtures';
+} from '@/systems/d20/__tests__/rules/choices/fixtures';
 import type { DraftInput } from '@/types/characters';
 
 vi.mock('@/lib/api/characters', () => ({

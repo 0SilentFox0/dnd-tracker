@@ -4,7 +4,7 @@ import type { EditorState, SystemUi } from './types';
 
 import { CharacterSkillsSection } from '@/components/characters/skills/CharacterSkillsSection';
 import { SystemFormFields } from '@/components/characters/stats/SystemFormFields';
-import { useChoiceRefs, useSkillLedger } from '@/lib/hooks/characters';
+import { useChoiceRefs, useSkillLedger } from '@/systems/d20/hooks/hero';
 import { formChoicesState } from '@/lib/utils/characters/choices/picks';
 import type { SheetTotal } from '@/types/characters';
 

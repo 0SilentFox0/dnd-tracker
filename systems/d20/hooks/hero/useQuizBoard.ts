@@ -12,7 +12,7 @@ import {
     boardPicks,
     scoresWithPicks,
     withBoardPicks,
-} from '@/lib/utils/characters/quiz/board';
+} from '@/systems/d20/rules/quiz/board';
 import type {
     ChoiceHero,
     ChoiceIssue,

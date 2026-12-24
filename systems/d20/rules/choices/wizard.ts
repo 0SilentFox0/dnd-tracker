@@ -1,4 +1,4 @@
-import { mergeBackground } from '@/lib/utils/backgrounds/selection';
+import { mergeBackground } from '@/systems/d20/rules/backgrounds/selection';
 import {
     isChoiceOpen,
     resolveChoiceCount,
@@ -8,7 +8,7 @@ import { resolvedPickCount } from '@/lib/utils/characters/choices/pending';
 import {
     type ChoiceOwnerRef,
     forEachChoiceOwner,
-} from '@/lib/utils/characters/choices/walk';
+} from './walk';
 import type { Choice, ChoicePick, ChoicesState, Picks } from '@/types/choices';
 
 export type StepSource = {

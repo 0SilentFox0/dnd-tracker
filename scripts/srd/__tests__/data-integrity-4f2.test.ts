@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { readSrdData, toImportRows } from '../lib/data-files';
 
 import { columnRefIssues } from '@/lib/utils/abilities/class-columns';
-import { classColumnIssues } from '@/lib/utils/characters/classes/columns';
+import { classColumnIssues } from '@/systems/d20/rules/classes/columns';
 import { applyClassScale } from '@/systems/d20/rules/classes/scale';
 import { createClassSchema } from '@/systems/d20/rules/classes/schema';
 import { classPools } from '@/systems/d20/rules/hero/class-pools';

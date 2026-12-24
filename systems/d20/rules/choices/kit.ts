@@ -1,4 +1,4 @@
-import { classChoiceDefs } from '@/lib/utils/characters/choices/class-choices';
+import { classChoiceDefs } from './class-choices';
 import type { StartingKit } from '@/types/choices';
 import type { CharacterClassEntry, GameClassData } from '@/types/classes';
 

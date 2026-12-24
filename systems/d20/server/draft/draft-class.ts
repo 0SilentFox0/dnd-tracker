@@ -1,18 +1,18 @@
 import { NextResponse } from 'next/server';
 import type { z } from 'zod';
 
+import { applyClasses } from '../hero/apply-classes';
 import {
-    applyClasses,
     type ClassesApplied,
     type ClassesApplyResult,
-} from '../hero/apply-classes';
+} from '@/systems/d20/rules/classes/application';
 import { classDraftSchema, draftSchema } from './draft-schema';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import { getCachedClasses } from '@/lib/server/systems/kit';
 import { parseBody } from '@/lib/utils/api/parse-body';
-import { classesById, classModeOf } from '@/lib/utils/characters/classes';
+import { classesById, classModeOf } from '@/systems/d20/rules/classes/lookup';
 import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
 import { toInputJson } from '@/lib/utils/common/json';
 import type { Ruleset } from '@/lib/utils/rules/schema';

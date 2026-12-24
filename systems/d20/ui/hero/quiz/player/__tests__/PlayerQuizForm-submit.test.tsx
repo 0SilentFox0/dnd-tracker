@@ -15,11 +15,11 @@ import { PlayerQuizForm } from '../PlayerQuizForm';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
 import { updateDraft } from '@/lib/api/characters';
 import { ApiError } from '@/lib/api/client';
-import { emptyDraft } from '@/lib/hooks/characters/draft-form-helpers';
+import { emptyDraft } from '@/systems/d20/hooks/hero/draft-form-helpers';
 import {
     elf,
     refs,
-} from '@/lib/utils/characters/choices/__tests__/fixtures';
+} from '@/systems/d20/__tests__/rules/choices/fixtures';
 import type { DraftInput } from '@/types/characters';
 
 const fighter = vi.hoisted(() => ({
@@ -52,7 +52,7 @@ vi.mock('@/lib/hooks/races', () => ({
         isSuccess: true,
     }),
 }));
-vi.mock('@/lib/hooks/classes', () => ({
+vi.mock('@/systems/d20/hooks/classes', () => ({
     useClassMode: () => ({
         enabled: true,
         pending: false,
@@ -62,7 +62,7 @@ vi.mock('@/lib/hooks/classes', () => ({
 vi.mock('@/lib/hooks/systems', () => ({
     useRuleSystem: () => ({ system: undefined }),
 }));
-vi.mock('@/lib/hooks/characters/useChoiceRefs', () => ({
+vi.mock('@/systems/d20/hooks/hero/useChoiceRefs', () => ({
     useChoiceRefs: (_: string, race: string) => ({
         ...refs,
         ready: true,
@@ -74,16 +74,16 @@ vi.mock('@/lib/hooks/characters/useChoiceRefs', () => ({
         race: race === 'Elf' ? elf : null,
     }),
 }));
-vi.mock('@/lib/hooks/characters/useSkillLedger', () => ({
+vi.mock('@/systems/d20/hooks/hero/useSkillLedger', () => ({
     useSkillLedger: () => ({ view: null }),
 }));
 vi.mock('@/components/onboarding/OnboardingHint', () => ({
     OnboardingHint: () => null,
 }));
-vi.mock('@/components/characters/quiz/board/QuizChoiceBoard', () => ({
+vi.mock('@/systems/d20/ui/hero/quiz/board/QuizChoiceBoard', () => ({
     QuizChoiceBoard: () => <div data-testid="choices" />,
 }));
-vi.mock('@/components/characters/quiz/board/QuizCombatBoard', () => ({
+vi.mock('@/systems/d20/ui/hero/quiz/board/QuizCombatBoard', () => ({
     QuizCombatBoard: () => null,
 }));
 

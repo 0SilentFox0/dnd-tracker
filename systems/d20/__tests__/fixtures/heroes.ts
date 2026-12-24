@@ -6,7 +6,7 @@ import {
     grappler,
     note,
     sorcerer,
-} from '@/lib/utils/characters/choices/__tests__/fixtures';
+} from '@/systems/d20/__tests__/rules/choices/fixtures';
 import { parseRules } from '@/lib/utils/rules/schema';
 import type { BackgroundData } from '@/types/backgrounds';
 import type { FeatData } from '@/types/choices';

@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
     ChoicePicker,
     type PickerContext,
-} from '@/components/choices/picker/ChoicePicker';
+} from '../ChoicePicker';
 import {
     alert,
     asi,
@@ -15,7 +15,7 @@ import {
     scores,
     sorcerer,
     spells,
-} from '@/lib/utils/characters/choices/__tests__/fixtures';
+} from '@/systems/d20/__tests__/rules/choices/fixtures';
 import type { Choice, ChoicePick } from '@/types/choices';
 
 const ctx = (

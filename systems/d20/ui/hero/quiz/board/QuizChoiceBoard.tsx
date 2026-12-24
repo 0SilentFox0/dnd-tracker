@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import { pickerContextOf } from './board-context';
 
-import { ChoicePicker } from '@/components/choices/picker/ChoicePicker';
+import { ChoicePicker } from '@/systems/d20/ui/hero/choices/picker/ChoicePicker';
 import { LoadingState } from '@/components/common/states';
 import { HudButton } from '@/components/hud';
 import {
@@ -19,9 +19,9 @@ import type { GameIconProps } from '@/components/hud/icons/battle/game/types';
 import { BoardEmpty } from '@/components/quiz/board/BoardEmpty';
 import { BoardCounter } from '@/components/quiz/board/BoardPanel';
 import { CompassStarIcon, DieIcon } from '@/components/quiz/QuizIcons';
-import type { QuizBoardView } from '@/lib/hooks/characters';
+import type { QuizBoardView } from '@/systems/d20/hooks/hero';
 import { useTranslator } from '@/lib/i18n/use-translator';
-import type { BoardItem } from '@/lib/utils/characters/quiz/board';
+import type { BoardItem } from '@/systems/d20/rules/quiz/board';
 import type { ChoiceKind } from '@/types/choices';
 
 const KIND_ICON: Record<ChoiceKind, ComponentType<GameIconProps>> = {

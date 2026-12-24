@@ -1,19 +1,19 @@
 import type { PickerContext } from './ChoicePicker';
 
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
-import type { ChoiceRefsView } from '@/lib/hooks/characters';
+import type { ChoiceRefsView } from '@/systems/d20/hooks/hero';
 import {
     abilityPicksOf,
     abilityScoreDelta,
-} from '@/lib/utils/characters/choices/ability';
+} from '@/systems/d20/rules/choices/ability';
 import {
     countFeats,
     grantedSkills,
     skillFlags,
     visitPicks,
-} from '@/lib/utils/characters/choices/walk';
-import type { WizardStep } from '@/lib/utils/characters/choices/wizard';
-import { maxSlotLevelFor } from '@/lib/utils/spells/class-slots';
+} from '@/systems/d20/rules/choices/walk';
+import type { WizardStep } from '@/systems/d20/rules/choices/wizard';
+import { maxSlotLevelFor } from '@/systems/d20/rules/hero/class-slots';
 import type { ChoiceHero, ChoiceIssue, ChoicesState } from '@/types/choices';
 import type { CharacterClassEntry, GameClassData } from '@/types/classes';
 

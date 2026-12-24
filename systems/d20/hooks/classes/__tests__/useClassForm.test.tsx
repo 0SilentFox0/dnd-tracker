@@ -13,7 +13,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@/lib/hooks/common', () => ({
     useNavigateFresh: () => navigateFresh,
 }));
-vi.mock('@/lib/hooks/classes', () => ({
+vi.mock('@/systems/d20/hooks/classes', () => ({
     useUpdateClass: () => ({ mutate, isPending: false }),
 }));
 

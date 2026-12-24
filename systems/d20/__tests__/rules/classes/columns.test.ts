@@ -4,7 +4,7 @@ import {
     classColumnIssues,
     classTableText,
     parseColumnValuesText,
-} from '@/lib/utils/characters/classes/columns';
+} from '@/systems/d20/rules/classes/columns';
 import {
     columnValueAt,
     parseColumnValue,

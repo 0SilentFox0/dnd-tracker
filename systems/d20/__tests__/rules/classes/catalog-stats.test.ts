@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { makeClass } from '@/lib/utils/characters/classes/__tests__/class-fixtures';
+import { makeClass } from './class-fixtures';
 import { classCatalogStats } from '@/systems/d20/rules/classes/catalog-stats';
 
 const feature = { level: 1, abilities: [] };

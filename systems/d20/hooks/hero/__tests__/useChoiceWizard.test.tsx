@@ -2,14 +2,14 @@
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useChoiceWizard } from '@/lib/hooks/characters/useChoiceWizard';
+import { useChoiceWizard } from '../useChoiceWizard';
 import {
     featsById,
     refs,
     rogue,
     scores,
     sorcerer,
-} from '@/lib/utils/characters/choices/__tests__/fixtures';
+} from '@/systems/d20/__tests__/rules/choices/fixtures';
 import type { ChoiceRefs } from '@/lib/utils/characters/choices/owners';
 import type { ChoicesState } from '@/types/choices';
 
@@ -18,7 +18,7 @@ const mocks = vi.hoisted(() => ({
     error: null as string | null,
 }));
 
-vi.mock('@/lib/hooks/characters/useCharacterChoices', () => ({
+vi.mock('../useCharacterChoices', () => ({
     useCharacterChoices: () => ({
         save: mocks.save,
         isPending: false,

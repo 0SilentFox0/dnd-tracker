@@ -8,9 +8,9 @@ import {
     classSpellcastingAbility,
     classTotalLevel,
     subclassesLabel,
-} from '@/lib/utils/characters/classes/derive';
+} from './derive';
 import type { Ruleset } from '@/lib/utils/rules/schema';
-import { classSpellSlots } from '@/lib/utils/spells/class-slots';
+import { classSpellSlots } from '@/systems/d20/rules/hero/class-slots';
 import { resolveClassEntries } from '@/lib/utils/characters/class-entries';
 import type { StoredSpellSlots } from '@/lib/utils/spells/slot-keys';
 import type { CharacterClassEntry, GameClassData } from '@/types/classes';

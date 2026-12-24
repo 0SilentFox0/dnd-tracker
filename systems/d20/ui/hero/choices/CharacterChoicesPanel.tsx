@@ -8,10 +8,10 @@ import { ChoicesEditor } from './editor/ChoicesEditor';
 import { LoadingState } from '@/components/common/states';
 import { SaveButton } from '@/components/ui/save-button';
 import type { AbilityKey } from '@/lib/constants/abilities';
-import { useCharacterChoices, useChoiceRefs } from '@/lib/hooks/characters';
+import { useCharacterChoices, useChoiceRefs } from '@/systems/d20/hooks/hero';
 import { useSaveStatus } from '@/lib/hooks/common';
 import { choicesBodyOf } from '@/lib/utils/characters/choices/picks';
-import { prunePicks } from '@/lib/utils/characters/choices/walk';
+import { prunePicks } from '@/systems/d20/rules/choices/walk';
 import type { Character } from '@/types/characters';
 import type { ChoicesState } from '@/types/choices';
 

@@ -14,7 +14,7 @@ import {
     pickStepKey,
     rowItems,
     subclassPreview,
-} from '@/lib/utils/characters/classes';
+} from '@/systems/d20/rules/classes/path';
 import { isSkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type {
     ClassProgression,

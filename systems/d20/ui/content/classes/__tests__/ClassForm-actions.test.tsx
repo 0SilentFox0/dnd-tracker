@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { makeClass } from '@/lib/utils/characters/classes/__tests__/class-fixtures';
+import { makeClass } from '@/systems/d20/__tests__/rules/classes/class-fixtures';
 import { ClassForm } from '@/systems/d20/ui/content/classes/ClassForm';
 
 const editor = vi.hoisted(() => ({

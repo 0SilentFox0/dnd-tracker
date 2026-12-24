@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { skillLedgerView } from '../view';
+import { skillLedgerView } from '@/systems/d20/rules/hero/skill-view';
 
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { Ruleset } from '@/lib/utils/rules/schema';

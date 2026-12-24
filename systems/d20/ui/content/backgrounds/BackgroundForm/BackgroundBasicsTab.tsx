@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import {
     SkillsField,
     ToolsField,
-} from '@/components/choices/editor/BackgroundFields';
+} from '@/systems/d20/ui/hero/choices/editor/BackgroundFields';
 import { ImageUpload } from '@/components/common/fields/ImageUpload';
 import { HUD_SELECT_TRIGGER_CLASS, HudSection } from '@/components/hud/form';
 import { Input } from '@/components/ui/input';

@@ -5,13 +5,13 @@ import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiError } from '@/lib/api/client';
-import { useChoiceWizard } from '@/lib/hooks/characters/useChoiceWizard';
+import { useChoiceWizard } from '../useChoiceWizard';
 import {
     featsById,
     refs,
     scores,
     sorcerer,
-} from '@/lib/utils/characters/choices/__tests__/fixtures';
+} from '@/systems/d20/__tests__/rules/choices/fixtures';
 import type { ChoiceRefs } from '@/lib/utils/characters/choices/owners';
 import type { ChoicesState } from '@/types/choices';
 

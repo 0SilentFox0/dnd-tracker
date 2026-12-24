@@ -1,6 +1,6 @@
 import { classHp } from './class-hp';
 
-import { hitDiceLabel } from '@/lib/utils/characters/classes';
+import { hitDiceLabel } from '@/systems/d20/rules/classes/derive';
 import { sheetLineKey } from '@/lib/utils/characters/sheet/line-key';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 

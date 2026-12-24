@@ -7,7 +7,7 @@ import {
     listOptions,
     pickOption,
 } from '@/components/ui/__tests__/radix-select';
-import { makeClass } from '@/lib/utils/characters/classes/__tests__/class-fixtures';
+import { makeClass } from '@/systems/d20/__tests__/rules/classes/class-fixtures';
 import { ClassBasicsTab } from '@/systems/d20/ui/content/classes/ClassBasicsTab';
 import type { ClassFormData } from '@/types/classes';
 

@@ -22,7 +22,7 @@ vi.mock('@/lib/server/characters/participant', () => ({
 import { buildSheetFor } from '@/lib/server/characters/core/sheet-handler';
 import { buildCharacterParticipant } from '@/lib/server/characters/participant';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
-import { elf } from '@/lib/utils/characters/choices/__tests__/fixtures';
+import { elf } from '@/systems/d20/__tests__/rules/choices/fixtures';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 

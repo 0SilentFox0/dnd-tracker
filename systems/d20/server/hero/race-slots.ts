@@ -2,7 +2,7 @@ import type { Prisma } from '@prisma/client';
 
 import { prisma } from '@/lib/db';
 import { fromJson } from '@/lib/utils/common/json';
-import { fullSpellSlots, type SpellSlots } from '@/lib/utils/spells/spell-slots';
+import { fullSpellSlots, type SpellSlots } from '@/systems/d20/rules/hero/spell-slots';
 import type { SpellSlotProgression } from '@/types/races';
 
 export const loadRaceProgression = (

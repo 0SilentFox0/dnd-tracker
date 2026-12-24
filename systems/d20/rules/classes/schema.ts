@@ -15,7 +15,7 @@ import {
     choiceColumnIssues,
     classChoiceIdIssues,
 } from '@/lib/utils/characters/choices/columns';
-import { classColumnIssues } from '@/lib/utils/characters/classes/columns';
+import { classColumnIssues } from './columns';
 import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 
 const classIconSchema = z.preprocess(

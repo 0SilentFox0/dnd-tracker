@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { elf } from '@/lib/utils/characters/choices/__tests__/fixtures';
+import { elf } from './fixtures';
 import {
     lineageName,
     withClassPicks,

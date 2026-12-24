@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { HUD_SELECT_TRIGGER_CLASS } from '@/components/hud/form';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
-import { mergeBackground } from '@/lib/utils/backgrounds/selection';
+import { mergeBackground } from '@/systems/d20/rules/backgrounds/selection';
 import type { BackgroundData } from '@/types/backgrounds';
 import type { ChoicesState } from '@/types/choices';
 

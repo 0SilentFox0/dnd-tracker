@@ -9,7 +9,7 @@ import { PlayerQuizForm } from '../PlayerQuizForm';
 import '@/lib/test/install-systems';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
 import { updateDraft } from '@/lib/api/characters';
-import { emptyDraft } from '@/lib/hooks/characters/draft-form-helpers';
+import { emptyDraft } from '@/systems/d20/hooks/hero/draft-form-helpers';
 import { parseRules } from '@/lib/utils/rules/schema';
 
 const wizard = vi.hoisted(() => ({
@@ -51,7 +51,7 @@ vi.mock('@/lib/api/characters', () => ({
 vi.mock('@/lib/hooks/races', () => ({
     useRaces: () => ({ data: [{ name: 'Human' }], isSuccess: true }),
 }));
-vi.mock('@/lib/hooks/classes', () => ({
+vi.mock('@/systems/d20/hooks/classes', () => ({
     useClassMode: () => ({ enabled: true, pending: false, classes: [wizard] }),
 }));
 vi.mock('@/lib/hooks/systems', () => ({
@@ -66,16 +66,16 @@ vi.mock('@/lib/hooks/campaigns/useCampaignRules', () => ({
     }),
     useUpdateCampaignRules: vi.fn(),
 }));
-vi.mock('@/lib/hooks/characters/useChoiceRefs', () => ({
+vi.mock('@/systems/d20/hooks/hero/useChoiceRefs', () => ({
     useChoiceRefs: () => refs,
 }));
 vi.mock('@/components/onboarding/OnboardingHint', () => ({
     OnboardingHint: () => null,
 }));
-vi.mock('@/components/characters/quiz/board/QuizChoiceBoard', () => ({
+vi.mock('@/systems/d20/ui/hero/quiz/board/QuizChoiceBoard', () => ({
     QuizChoiceBoard: () => null,
 }));
-vi.mock('@/components/characters/quiz/board/QuizCombatBoard', () => ({
+vi.mock('@/systems/d20/ui/hero/quiz/board/QuizCombatBoard', () => ({
     QuizCombatBoard: () => null,
 }));
 

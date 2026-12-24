@@ -21,7 +21,7 @@ const state = vi.hoisted(() => ({
     skip: vi.fn(),
 }));
 
-vi.mock('@/lib/hooks/characters/usePlayerDraftForm', () => ({
+vi.mock('@/systems/d20/hooks/hero/usePlayerDraftForm', () => ({
     usePlayerDraftForm: () => ({
         form: {
             values: state.values,
@@ -52,7 +52,7 @@ vi.mock('@/lib/hooks/characters/usePlayerDraftForm', () => ({
         },
     }),
 }));
-vi.mock('@/lib/hooks/characters/useChoiceRefs', () => ({
+vi.mock('@/systems/d20/hooks/hero/useChoiceRefs', () => ({
     useChoiceRefs: () => ({
         ready: false,
         race: null,
@@ -63,7 +63,7 @@ vi.mock('@/lib/hooks/characters/useChoiceRefs', () => ({
         spells: [],
     }),
 }));
-vi.mock('@/lib/hooks/characters/useSkillLedger', () => ({
+vi.mock('@/systems/d20/hooks/hero/useSkillLedger', () => ({
     useSkillLedger: () => ({ view: null }),
 }));
 vi.mock('@/lib/hooks/characters/useArchetypeOptions', () => ({
@@ -81,10 +81,10 @@ vi.mock('next/navigation', () => ({
 vi.mock('@/components/onboarding/OnboardingHint', () => ({
     OnboardingHint: () => null,
 }));
-vi.mock('@/components/characters/quiz/board/QuizCombatBoard', () => ({
+vi.mock('@/systems/d20/ui/hero/quiz/board/QuizCombatBoard', () => ({
     QuizCombatBoard: () => <p>combat board</p>,
 }));
-vi.mock('@/components/characters/quiz/board/QuizChoiceBoard', () => ({
+vi.mock('@/systems/d20/ui/hero/quiz/board/QuizChoiceBoard', () => ({
     QuizChoiceBoard: () => <p>choice board</p>,
 }));
 vi.mock('@/components/common/fields/ImageUpload', () => ({

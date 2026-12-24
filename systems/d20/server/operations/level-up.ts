@@ -27,7 +27,7 @@ import {
 import { PUBLIC_USER_SELECT } from '@/lib/server/users/db-user';
 import { choicesStateOf } from '@/lib/utils/characters/choices/picks';
 import { hasPicks } from '@/lib/utils/characters/choices/read';
-import { applyLevelGain } from '@/lib/utils/characters/level-up/apply-level-gain';
+import { applyLevelGain } from '@/systems/d20/rules/level-up/apply-level-gain';
 import { seenLevelOnLevelChange } from '@/lib/utils/characters/seen-level';
 import { levelNotificationEvents } from '@/lib/utils/notifications/events';
 import {

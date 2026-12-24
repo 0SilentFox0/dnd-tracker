@@ -1,8 +1,8 @@
 import type { QueryKey } from '@tanstack/react-query';
 
 import { artifactKeys } from '@/lib/hooks/artifacts/keys';
-import { backgroundKeys } from '@/lib/hooks/backgrounds/keys';
-import { classKeys } from '@/lib/hooks/classes/keys';
+import { backgroundKeys } from '@/systems/d20/hooks/backgrounds';
+import { classKeys } from '@/systems/d20/hooks/classes';
 import { featKeys } from '@/lib/hooks/feats/keys';
 import { raceKeys } from '@/lib/hooks/races/keys';
 import { spellKeys } from '@/lib/hooks/spells/keys';

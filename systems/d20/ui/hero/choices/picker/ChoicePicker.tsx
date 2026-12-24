@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
-import { ChoiceCard } from '@/components/choices/editor/ChoiceCard';
+import { ChoiceCard } from '@/systems/d20/ui/hero/choices/editor/ChoiceCard';
 import {
     AbilityPoints,
     Card,
@@ -12,16 +12,16 @@ import {
     OptionCards,
     type PickerContext,
     SpellList,
-} from '@/components/choices/picker/ChoicePickerParts';
+} from './ChoicePickerParts';
 import { useTranslator } from '@/lib/i18n/use-translator';
-import { MULTICLASS_SKILLS_ID } from '@/lib/utils/characters/choices/class-choices';
+import { MULTICLASS_SKILLS_ID } from '@/systems/d20/rules/choices/class-choices';
 import { resolveChoiceCount } from '@/lib/utils/characters/choices/count';
-import { featSpellList } from '@/lib/utils/characters/choices/describe';
+import { featSpellList } from '@/systems/d20/rules/choices/feat-spell-list';
 import {
     isUnmet,
     requirementsOf,
 } from '@/lib/utils/characters/choices/requirements';
-import { summarize } from '@/lib/utils/characters/classes';
+import { summarize } from '@/systems/d20/rules/classes/summary';
 import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import type { Choice, ChoicePick, Picks } from '@/types/choices';
 

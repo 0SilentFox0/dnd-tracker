@@ -4,14 +4,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { QuizCombatBoard } from '../QuizCombatBoard';
 
-import { useQuizBoard } from '@/lib/hooks/characters';
+import { useQuizBoard } from '@/systems/d20/hooks/hero';
 import {
     empty,
     featsById,
     refs,
     rogue,
     scores,
-} from '@/lib/utils/characters/choices/__tests__/fixtures';
+} from '@/systems/d20/__tests__/rules/choices/fixtures';
 import type { Choice, ChoicesState, FeatData } from '@/types/choices';
 
 vi.mock('@/lib/hooks/artifacts', () => ({

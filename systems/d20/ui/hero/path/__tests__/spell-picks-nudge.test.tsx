@@ -3,8 +3,8 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { sheetFixture } from '@/components/character-profile/__tests__/sheet-fixture';
-import { makeClass } from '@/lib/utils/characters/classes/__tests__/class-fixtures';
-import { buildClassProgression } from '@/lib/utils/characters/classes/progression';
+import { makeClass } from '@/systems/d20/__tests__/rules/classes/class-fixtures';
+import { buildClassProgression } from '@/systems/d20/rules/classes/progression';
 import { SpellPicksNudge } from '@/systems/d20/ui/hero/path/SpellPicksNudge';
 import type { CharacterSheet } from '@/types/characters';
 

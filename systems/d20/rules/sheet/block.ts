@@ -3,7 +3,7 @@ import { abilityLines, armorTotal, checkBonus } from './lines';
 
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import { effectiveSkillLevels } from '@/lib/constants/skill-levels';
-import { hitDiceLabel } from '@/lib/utils/characters/classes';
+import { hitDiceLabel } from '@/systems/d20/rules/classes/derive';
 import { abilityLabel } from '@/lib/utils/characters/sheet/line-parts';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
 import type {

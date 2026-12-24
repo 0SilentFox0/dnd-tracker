@@ -9,7 +9,7 @@ import { HudCard, HudPill, HudStatChip } from '@/components/hud/page';
 import { systemUiOf } from '@/components/systems';
 import { CharacterType } from '@/lib/constants/characters';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
-import { useClassMode } from '@/lib/hooks/classes';
+import { useClassMode } from '@/systems/d20/hooks/classes';
 import { useRuleSystem } from '@/lib/hooks/systems';
 import { useText } from '@/lib/i18n/use-text';
 import { cn } from '@/lib/utils';

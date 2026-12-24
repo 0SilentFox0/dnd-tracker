@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { levelUpInvalidateKeys } from './useCharacters';
+import { levelUpInvalidateKeys } from '@/lib/hooks/characters/useCharacters';
 
 import { levelUpCharacter } from '@/lib/api/characters';
 import { useCrudMutation } from '@/lib/hooks/common';

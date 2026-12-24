@@ -7,7 +7,7 @@ import {
     abilityScoreDelta,
     applyDelta,
     capIssues,
-} from '@/lib/utils/characters/choices/ability';
+} from './ability';
 import type { ChoiceRefs } from '@/lib/utils/characters/choices/owners';
 import { pendingIssues } from '@/lib/utils/characters/choices/pending';
 import { hasPicks } from '@/lib/utils/characters/choices/read';
@@ -22,7 +22,7 @@ import {
     grantedSkills,
     skillFlags,
     visitPicks,
-} from '@/lib/utils/characters/choices/walk';
+} from './walk';
 import type {
     Choice,
     ChoiceErrorCode,

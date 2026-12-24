@@ -9,7 +9,7 @@ import {
 } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { SkillsField } from '@/components/choices/editor/BackgroundFields';
+import { SkillsField } from '../BackgroundFields';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import type { BackgroundFormData } from '@/types/backgrounds';
 

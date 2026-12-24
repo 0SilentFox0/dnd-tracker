@@ -49,7 +49,7 @@ const ChoicesSection = dynamic(() =>
 );
 
 const CharacterClassesField = dynamic(() =>
-    import('@/components/characters/basic/CharacterClassesField').then(
+    import('./hero/class-field/CharacterClassesField').then(
         (m) => m.CharacterClassesField
     )
 );

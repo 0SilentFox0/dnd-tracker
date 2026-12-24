@@ -3,17 +3,17 @@
 import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 
-import { QuizChoiceBoard } from './board/QuizChoiceBoard';
-import { QuizCombatBoard } from './board/QuizCombatBoard';
+import { QuizChoiceBoard } from '@/systems/d20/ui/hero/quiz/board/QuizChoiceBoard';
+import { QuizCombatBoard } from '@/systems/d20/ui/hero/quiz/board/QuizCombatBoard';
 import { QuizExtras } from './extras/QuizExtras';
 import { QuizRoleFields } from './extras/QuizRoleFields';
 import { QuizSubraceField } from './extras/QuizSubraceField';
 import { CharacterQuizBody } from './CharacterQuizBody';
-import { QuizBackgroundCreate } from './QuizBackgroundCreate';
-import { QuizBackgroundQuestion } from './QuizBackgroundQuestion';
+import { QuizBackgroundCreate } from '@/systems/d20/ui/hero/quiz/QuizBackgroundCreate';
+import { QuizBackgroundQuestion } from '@/systems/d20/ui/hero/quiz/QuizBackgroundQuestion';
 import { QuizHeroPreview } from './QuizHeroPreview';
-import { QuizClassQuestion, QuizRaceQuestion } from './QuizIdentityQuestions';
-import { QuizNameField } from './QuizIdentityTiles';
+import { QuizClassQuestion } from '@/systems/d20/ui/hero/quiz/QuizClassQuestion';
+import { QuizNameField, QuizRaceQuestion } from './QuizIdentityTiles';
 import { QuizModeToggle } from './QuizModeToggle';
 import type { QuizRenderers } from './QuizQuestionList';
 import { QuizSkillsBoard } from './QuizSkillsBoard';
@@ -30,26 +30,28 @@ import { systemUiOf } from '@/components/systems';
 import { SelectField } from '@/components/ui/select-field';
 import type { CharacterTypeValue } from '@/lib/constants/characters';
 import { useCampaignMembers } from '@/lib/hooks/campaigns';
-import type { ChoiceRefsView } from '@/lib/hooks/characters';
+import type { ChoiceRefsView } from '@/systems/d20/hooks/hero';
 import {
     useArchetypeOptions,
     useCharacterForm,
     useCharacterQuiz,
+    useCreateCharacter,
+    useFirstOption,
+} from '@/lib/hooks/characters';
+import {
     useChoiceRefs,
     useClassEntriesField,
-    useCreateCharacter,
     useDmQuizChoices,
-    useFirstOption,
     useOpenSpellPicks,
     useQuizCreate,
-} from '@/lib/hooks/characters';
-import { useClassMode } from '@/lib/hooks/classes';
+} from '@/systems/d20/hooks/hero';
+import { useClassMode } from '@/systems/d20/hooks/classes';
 import { useRaces } from '@/lib/hooks/races';
 import { useCampaignSystem } from '@/lib/hooks/systems';
 import type { Locale } from '@/lib/i18n/config';
 import { memberOptions } from '@/lib/utils/campaigns/member-options';
 import { createRng, generateName } from '@/lib/utils/characters/generate';
-import { issueStep } from '@/lib/utils/characters/quiz/board';
+import { issueStep } from '@/systems/d20/rules/quiz/board';
 import { buildDefaultQuiz } from '@/lib/utils/characters/quiz/default-quiz';
 import { heroFeatures } from '@/lib/utils/characters/quiz/features';
 import {

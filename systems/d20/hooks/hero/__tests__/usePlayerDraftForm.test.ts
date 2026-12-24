@@ -6,9 +6,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createDraft, getDraftPortraitPools } from '@/lib/api/characters';
 import { ApiError } from '@/lib/api/client';
-import { emptyDraft } from '@/lib/hooks/characters/draft-form-helpers';
-import { usePlayerDraftForm } from '@/lib/hooks/characters/usePlayerDraftForm';
-import { refs } from '@/lib/utils/characters/choices/__tests__/fixtures';
+import { emptyDraft } from '../draft-form-helpers';
+import { usePlayerDraftForm } from '../usePlayerDraftForm';
+import { refs } from '@/systems/d20/__tests__/rules/choices/fixtures';
 import type { DraftInput } from '@/types/characters';
 
 const push = vi.hoisted(() => vi.fn());
@@ -34,7 +34,7 @@ const classMode = vi.hoisted(() => ({
     value: { enabled: false, classes: [] as unknown[], pending: false },
 }));
 
-vi.mock('@/lib/hooks/classes', () => ({ useClassMode: () => classMode.value }));
+vi.mock('@/systems/d20/hooks/classes', () => ({ useClassMode: () => classMode.value }));
 
 const setup = (initial?: 'generate' | DraftInput, characterId?: string) => {
     const client = new QueryClient();

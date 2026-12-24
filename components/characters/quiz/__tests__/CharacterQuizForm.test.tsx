@@ -54,7 +54,7 @@ vi.mock('next/navigation', () => ({
     useRouter: () => ({ push: state.push }),
 }));
 
-vi.mock('../QuizBackgroundCreate', () => ({
+vi.mock('@/systems/d20/ui/hero/quiz/QuizBackgroundCreate', () => ({
     QuizBackgroundCreate: () => null,
 }));
 
@@ -105,7 +105,7 @@ vi.mock('@/lib/hooks/races', () => ({
     useRaces: () => ({ data: state.races }),
 }));
 
-vi.mock('@/lib/hooks/classes', () => ({
+vi.mock('@/systems/d20/hooks/classes', () => ({
     useClassMode: () => ({
         enabled: state.classesEnabled ?? state.classes.length > 0,
         pending: false,
@@ -133,6 +133,10 @@ vi.mock('@/lib/hooks/characters', async (importActual) => ({
     ...(await importActual<object>()),
     useCreateCharacter: () =>
         useMutation({ mutationFn: (data: unknown) => state.mutate(data) }),
+}));
+
+vi.mock('@/systems/d20/hooks/hero', async (importActual) => ({
+    ...(await importActual<object>()),
     useChoiceRefs: () => ({
         ready: false,
         race: null,

@@ -7,7 +7,7 @@ import {
     pendingCount,
     pendingIssues,
 } from '@/lib/utils/characters/choices/pending';
-import { visitPicks } from '@/lib/utils/characters/choices/walk';
+import { visitPicks } from '@/systems/d20/rules/choices/walk';
 import type { ChoicesState } from '@/types/choices';
 
 const pending = (

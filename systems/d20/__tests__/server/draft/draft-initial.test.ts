@@ -4,7 +4,7 @@ import {
     refs,
     rogue,
     scores,
-} from '@/lib/utils/characters/choices/__tests__/fixtures';
+} from '@/systems/d20/__tests__/rules/choices/fixtures';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
 const humanRefs = vi.hoisted(() => ({ value: null as unknown }));

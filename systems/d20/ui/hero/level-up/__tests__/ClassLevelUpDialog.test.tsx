@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     makeAbility,
     makeClass,
-} from '@/lib/utils/characters/classes/__tests__/class-fixtures';
+} from '@/systems/d20/__tests__/rules/classes/class-fixtures';
 import { ClassLevelUpDialog } from '@/systems/d20/ui/hero/level-up/ClassLevelUpDialog';
 import type { GameClassData } from '@/types/classes';
 
@@ -46,13 +46,13 @@ vi.mock('@/systems/d20/ui/hero/level-up/LevelUpChoicesStep', () => ({
     LevelUpChoicesStep: () => null,
 }));
 
-vi.mock('@/lib/hooks/classes', () => ({
+vi.mock('@/systems/d20/hooks/classes', () => ({
     useClasses: () => ({ data: classes }),
 }));
 
 const submit = vi.fn().mockResolvedValue(true);
 
-vi.mock('@/lib/hooks/characters/useClassLevelUp', () => ({
+vi.mock('@/systems/d20/hooks/hero/useClassLevelUp', () => ({
     useClassLevelUp: () => ({
         submit,
         isPending: false,

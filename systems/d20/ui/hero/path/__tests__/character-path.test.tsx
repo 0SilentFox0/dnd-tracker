@@ -5,8 +5,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
     makeAbility,
     makeClass,
-} from '@/lib/utils/characters/classes/__tests__/class-fixtures';
-import { buildClassProgression } from '@/lib/utils/characters/classes/progression';
+} from '@/systems/d20/__tests__/rules/classes/class-fixtures';
+import { buildClassProgression } from '@/systems/d20/rules/classes/progression';
 import { CharacterPath } from '@/systems/d20/ui/hero/path/CharacterPath';
 
 const cls = makeClass({

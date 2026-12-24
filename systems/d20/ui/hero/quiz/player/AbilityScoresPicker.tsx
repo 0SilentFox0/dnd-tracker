@@ -1,5 +1,5 @@
 import { AbilityMethodPicker } from '@/components/characters/abilities/AbilityMethodPicker';
-import type { usePlayerDraftForm } from '@/lib/hooks/characters';
+import type { usePlayerDraftForm } from '@/systems/d20/hooks/hero';
 import type { AbilityScores } from '@/lib/utils/characters/generate';
 
 type DraftForm = ReturnType<typeof usePlayerDraftForm>;

@@ -13,14 +13,14 @@ import {
     refs,
     scores,
     spells,
-} from '@/lib/utils/characters/choices/__tests__/fixtures';
+} from '@/systems/d20/__tests__/rules/choices/fixtures';
 import { CharacterChoicesPanel } from '@/systems/d20/ui/hero/choices/CharacterChoicesPanel';
 
 const save = vi.fn().mockResolvedValue(true);
 
 const clear = vi.fn();
 
-vi.mock('@/lib/hooks/characters', () => ({
+vi.mock('@/systems/d20/hooks/hero', () => ({
     useChoiceRefs: () => ({
         ...refs,
         ready: true,

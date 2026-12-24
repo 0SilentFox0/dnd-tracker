@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { asi, grappler } from './fixtures';
+import { asi, grappler } from '@/systems/d20/__tests__/rules/choices/fixtures';
 
 import { describeFeatPicks } from '@/lib/utils/characters/choices/describe';
 

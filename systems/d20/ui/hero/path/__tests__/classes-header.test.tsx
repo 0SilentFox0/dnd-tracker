@@ -2,8 +2,8 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { makeClass } from '@/lib/utils/characters/classes/__tests__/class-fixtures';
-import { buildClassProgression } from '@/lib/utils/characters/classes/progression';
+import { makeClass } from '@/systems/d20/__tests__/rules/classes/class-fixtures';
+import { buildClassProgression } from '@/systems/d20/rules/classes/progression';
 import { ClassesHeader } from '@/systems/d20/ui/hero/path/ClassesHeader';
 import { ClassSection } from '@/systems/d20/ui/hero/path/ClassSection';
 

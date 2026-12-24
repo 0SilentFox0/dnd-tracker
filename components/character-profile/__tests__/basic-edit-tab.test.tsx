@@ -45,7 +45,7 @@ vi.mock('@/lib/hooks/campaigns', () => ({
     useCampaignRules: () => ({ data: null }),
 }));
 
-vi.mock('@/lib/hooks/classes', () => ({
+vi.mock('@/systems/d20/hooks/classes', () => ({
     useClassMode: () => ({ enabled: h.classes, byId: {}, classes: [] }),
 }));
 

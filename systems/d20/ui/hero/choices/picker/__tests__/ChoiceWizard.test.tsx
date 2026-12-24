@@ -9,13 +9,13 @@ import {
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { ChoiceRefsView } from '@/lib/hooks/characters';
+import type { ChoiceRefsView } from '@/systems/d20/hooks/hero';
 import {
     featsById,
     refs,
     scores,
     sorcerer,
-} from '@/lib/utils/characters/choices/__tests__/fixtures';
+} from '@/systems/d20/__tests__/rules/choices/fixtures';
 import { ChoiceWizard } from '@/systems/d20/ui/hero/choices/picker/ChoiceWizard';
 import { SubclassCard } from '@/systems/d20/ui/hero/choices/picker/SubclassCard';
 import type { ChoicesState, FeatData } from '@/types/choices';
@@ -27,7 +27,7 @@ const mocks = vi.hoisted(() => ({
     error: null as string | null,
 }));
 
-vi.mock('@/lib/hooks/characters/useCharacterChoices', () => ({
+vi.mock('@/systems/d20/hooks/hero/useCharacterChoices', () => ({
     useCharacterChoices: () => ({
         save: mocks.save,
         isPending: false,

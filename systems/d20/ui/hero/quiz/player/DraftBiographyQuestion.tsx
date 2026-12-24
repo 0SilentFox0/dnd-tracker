@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import type { PlayerQuizView } from '@/lib/hooks/characters';
+import type { PlayerQuizView } from '@/systems/d20/hooks/hero';
 
 type Draft = PlayerQuizView['draft'];
 

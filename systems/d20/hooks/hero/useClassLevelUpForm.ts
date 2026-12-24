@@ -5,16 +5,14 @@ import { useMemo, useState } from 'react';
 import { useClassLevelUp } from './useClassLevelUp';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
-import { useClasses } from '@/lib/hooks/classes';
-import { levelUpChoiceDefs } from '@/lib/utils/characters/choices/class-choices';
-import {
-    buildClassProgression,
-    classesById,
-} from '@/lib/utils/characters/classes';
+import { useClasses } from '@/systems/d20/hooks/classes';
+import { levelUpChoiceDefs } from '@/systems/d20/rules/choices/class-choices';
+import { buildClassProgression } from '@/systems/d20/rules/classes/progression';
+import { classesById } from '@/systems/d20/rules/classes/lookup';
 import {
     type MulticlassReason,
     multiclassReasons,
-} from '@/lib/utils/characters/classes/multiclass';
+} from '@/systems/d20/rules/classes/multiclass';
 import type { Character } from '@/types/characters';
 import type { Picks } from '@/types/choices';
 import type {

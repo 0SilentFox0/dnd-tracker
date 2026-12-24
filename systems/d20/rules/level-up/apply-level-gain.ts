@@ -3,7 +3,7 @@ import { pickOne } from '@/lib/utils/common/dice';
 import {
     calculateSpellSlotGain,
     type SpellSlots,
-} from '@/lib/utils/spells/spell-slots';
+} from '@/systems/d20/rules/hero/spell-slots';
 import type { SpellSlotProgression } from '@/types/races';
 
 export const ABILITY_SCORE_CAP = 30;

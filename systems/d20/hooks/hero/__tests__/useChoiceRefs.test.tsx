@@ -11,11 +11,11 @@ const libs = vi.hoisted(() => ({
     useSpellRefs: vi.fn(),
 }));
 
-vi.mock('@/lib/hooks/backgrounds', () => ({
+vi.mock('@/systems/d20/hooks/backgrounds', () => ({
     useBackgrounds: () => libs.backgrounds,
 }));
 vi.mock('@/lib/hooks/races', () => ({ useRaces: () => libs.races }));
-vi.mock('@/lib/hooks/classes', () => ({ useClasses: () => libs.classes }));
+vi.mock('@/systems/d20/hooks/classes', () => ({ useClasses: () => libs.classes }));
 vi.mock('@/lib/hooks/feats', () => ({ useFeats: () => libs.feats }));
 vi.mock('@/lib/hooks/spells', () => ({
     useSpellRefs: (...args: unknown[]) => {
@@ -25,7 +25,7 @@ vi.mock('@/lib/hooks/spells', () => ({
     },
 }));
 
-import { useChoiceRefs } from '@/lib/hooks/characters/useChoiceRefs';
+import { useChoiceRefs } from '../useChoiceRefs';
 
 const spellChoice = {
     id: 'c',

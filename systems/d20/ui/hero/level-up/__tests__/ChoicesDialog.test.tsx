@@ -6,7 +6,7 @@ import {
     featsById,
     refs,
     sorcerer,
-} from '@/lib/utils/characters/choices/__tests__/fixtures';
+} from '@/systems/d20/__tests__/rules/choices/fixtures';
 import ChoicesDialog from '@/systems/d20/ui/hero/level-up/ChoicesDialog';
 
 const mocks = vi.hoisted(() => ({
@@ -29,6 +29,8 @@ vi.mock('@/lib/hooks/characters', () => ({
             classes: [{ classId: 'cls-sorc', level: 3 }],
         },
     }),
+}));
+vi.mock('@/systems/d20/hooks/hero', () => ({
     useChoiceRefs: (_c: string, _r: string, opts?: { enabled?: boolean }) => (
         mocks.enabled.push(opts?.enabled),
         {

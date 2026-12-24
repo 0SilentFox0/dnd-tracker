@@ -4,7 +4,7 @@ import { type ReactNode, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Info } from 'lucide-react';
 
-import { RequirementList } from '@/components/choices/editor/RequirementList';
+import { RequirementList } from './RequirementList';
 import { EntityIcon } from '@/components/common/entity/EntityIcon';
 import { MarkdownLite } from '@/components/common/entity/MarkdownLite';
 import { HudButton } from '@/components/hud';

@@ -6,11 +6,11 @@ import { useTranslations } from 'next-intl';
 import { BackgroundPicker } from './BackgroundPicker';
 import { SubclassCard } from './SubclassCard';
 
-import { ChoicePicker } from '@/components/choices/picker/ChoicePicker';
-import { issueFor, pickerBase, pickerContextFor } from '@/components/choices/picker/picker-context';
+import { ChoicePicker } from './ChoicePicker';
+import { issueFor, pickerBase, pickerContextFor } from './picker-context';
 import { HudButton } from '@/components/hud';
 import { Button } from '@/components/ui/button';
-import { type ChoiceRefsView, useChoiceWizard } from '@/lib/hooks/characters';
+import { type ChoiceRefsView, useChoiceWizard } from '@/systems/d20/hooks/hero';
 import {
     backgroundConflict,
     picksAtStep,
@@ -18,7 +18,7 @@ import {
     withStepPicks,
     withStepSubclass,
     type WizardStep,
-} from '@/lib/utils/characters/choices/wizard';
+} from '@/systems/d20/rules/choices/wizard';
 import type { Character } from '@/types/characters';
 import type { ChoiceHero, ChoicesState } from '@/types/choices';
 

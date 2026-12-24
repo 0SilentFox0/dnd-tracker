@@ -9,7 +9,7 @@ import {
     getBackground,
     getBackgrounds,
     updateBackground,
-} from '@/lib/api/backgrounds';
+} from '@/systems/d20/api/backgrounds';
 import { characterKeys } from '@/lib/hooks/characters/keys';
 import { useCrudMutation } from '@/lib/hooks/common';
 import { REFERENCE_STALE_MS } from '@/lib/providers/query-provider';

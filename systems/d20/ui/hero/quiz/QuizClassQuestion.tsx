@@ -2,36 +2,14 @@
 
 import { useTranslations } from 'next-intl';
 
-import { QuizClassTiles, QuizRaceTiles } from './QuizIdentityTiles';
+import { QuizClassTiles } from './QuizClassTiles';
 
 import { Input } from '@/components/ui/input';
-import { type useCharacterForm, useClassEntriesField } from '@/lib/hooks/characters';
-import type { useClassMode } from '@/lib/hooks/classes';
-import type { useRaces } from '@/lib/hooks/races';
+import type { useCharacterForm } from '@/lib/hooks/characters';
+import type { useClassMode } from '@/systems/d20/hooks/classes';
+import { useClassEntriesField } from '@/systems/d20/hooks/hero';
 
 type BasicInfo = ReturnType<typeof useCharacterForm>['basicInfo'];
-
-export function QuizRaceQuestion({
-    races,
-    basicInfo,
-}: {
-    races: NonNullable<ReturnType<typeof useRaces>['data']>;
-    basicInfo: BasicInfo;
-}) {
-    const t = useTranslations('characterQuiz');
-
-    return (
-        <QuizRaceTiles
-            races={races}
-            value={basicInfo.data.race}
-            onPick={(name) => {
-                basicInfo.set('race', name);
-                basicInfo.set('subrace', '');
-            }}
-            empty={t('missing.race')}
-        />
-    );
-}
 
 export function QuizClassQuestion({
     basicInfo,

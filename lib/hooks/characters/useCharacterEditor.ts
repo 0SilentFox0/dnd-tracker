@@ -7,7 +7,7 @@ import { useCharacter, useUpdateCharacter } from './useCharacters';
 
 import { ApiError } from '@/lib/api/client';
 import { useCampaignMembers } from '@/lib/hooks/campaigns';
-import { useClassMode } from '@/lib/hooks/classes';
+import { useClassMode } from '@/systems/d20/hooks/classes';
 import { useRaces } from '@/lib/hooks/races';
 import { useRuleSystem } from '@/lib/hooks/systems';
 import { characterToFormData } from '@/lib/utils/characters/character-form';

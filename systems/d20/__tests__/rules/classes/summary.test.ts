@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { summarize } from '@/lib/utils/characters/classes/summary';
+import { summarize } from '@/systems/d20/rules/classes/summary';
 
 describe('summarize', () => {
     it('keeps a short first line as is', () => {

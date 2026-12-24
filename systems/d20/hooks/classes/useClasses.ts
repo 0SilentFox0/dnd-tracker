@@ -8,7 +8,7 @@ import {
     getClass,
     getClasses,
     updateClass,
-} from '@/lib/api/classes';
+} from '@/systems/d20/api/classes';
 import { characterKeys } from '@/lib/hooks/characters/keys';
 import { useCrudMutation } from '@/lib/hooks/common';
 import { REFERENCE_STALE_MS } from '@/lib/providers/query-provider';

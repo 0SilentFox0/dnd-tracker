@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { makeAbility as ability, makeClass } from './class-fixtures';
 
-import { buildClassProgression } from '@/lib/utils/characters/classes/progression';
+import { buildClassProgression } from '@/systems/d20/rules/classes/progression';
 import type { Choice } from '@/types/choices';
 import type { GameClassData } from '@/types/classes';
 

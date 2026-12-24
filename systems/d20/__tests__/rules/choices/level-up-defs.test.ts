@@ -5,7 +5,7 @@ import { rogue, sorcerer } from './fixtures';
 import {
     levelUpChoiceDefs,
     MULTICLASS_SKILLS_ID,
-} from '@/lib/utils/characters/choices/class-choices';
+} from '@/systems/d20/rules/choices/class-choices';
 
 describe('levelUpChoiceDefs', () => {
     it('choices opening at the new level plus earlier table-scaled ones', () => {

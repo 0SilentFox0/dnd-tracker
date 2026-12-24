@@ -2,12 +2,12 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { choiceIssuesOf } from './choice-issues';
+import { choiceIssuesOf } from '@/lib/hooks/characters/choice-issues';
 import { scoresOf } from './draft-form-helpers';
-import { characterKeys } from './keys';
+import { characterKeys } from '@/lib/hooks/characters/keys';
 
 import { createDraft, updateDraft } from '@/lib/api/characters';
-import { classSkillChoice } from '@/lib/utils/characters/choices/class-skills';
+import { classSkillChoice } from '@/systems/d20/rules/choices/class-skills';
 import type { ChoiceRefs } from '@/lib/utils/characters/choices/owners';
 import { pendingIssues } from '@/lib/utils/characters/choices/pending';
 import {
@@ -18,7 +18,7 @@ import {
     countFeats,
     prunePicks,
     visitPicks,
-} from '@/lib/utils/characters/choices/walk';
+} from '@/systems/d20/rules/choices/walk';
 import type { DraftInput } from '@/types/characters';
 import type { ChoiceIssue } from '@/types/choices';
 

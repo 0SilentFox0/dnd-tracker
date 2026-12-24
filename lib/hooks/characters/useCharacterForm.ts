@@ -6,7 +6,7 @@ import {
     type CharacterTypeValue,
 } from '@/lib/constants/characters';
 import { characterToFormData } from '@/lib/utils/characters/character-form';
-import { classSaveKeys } from '@/lib/utils/characters/classes';
+import { classSaveKeys } from '@/systems/d20/rules/classes/saves';
 import { buildCharacterFormBindings } from '@/lib/utils/characters/form/bindings';
 import { defaultCharacterFormData } from '@/lib/utils/characters/form/defaults';
 import { withRecommendedScores } from '@/lib/utils/characters/form/recommended-scores';

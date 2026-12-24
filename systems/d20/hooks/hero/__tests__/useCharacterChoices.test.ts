@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ApiError, bodyErrorMessage } from '@/lib/api/client';
-import { choiceSaveError } from '@/lib/hooks/characters/useCharacterChoices';
+import { choiceSaveError } from '../useCharacterChoices';
 
 const body = {
     error: 'Цю рису не можна взяти двічі: Alert',

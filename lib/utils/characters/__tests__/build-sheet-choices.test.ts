@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
-import { asi } from '@/lib/utils/characters/choices/__tests__/fixtures';
+import { asi } from '@/systems/d20/__tests__/rules/choices/fixtures';
 import {
     buildCharacterSheet,
     type SheetInput,

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { featsById, scores, sorcerer, spellsById } from './fixtures';
+import { featsById, scores, sorcerer, spellsById } from '@/systems/d20/__tests__/rules/choices/fixtures';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { classChoiceDefs } from '@/lib/utils/characters/choices/class-choices';
+import { classChoiceDefs } from '@/systems/d20/rules/choices/class-choices';
 import { resolveChoiceCount } from '@/lib/utils/characters/choices/count';
 import {
     type PickContext,

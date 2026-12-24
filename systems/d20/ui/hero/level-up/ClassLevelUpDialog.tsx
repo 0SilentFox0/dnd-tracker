@@ -15,7 +15,7 @@ import {
     type LevelUpCharacter,
     NEW_CLASS,
     useClassLevelUpForm,
-} from '@/lib/hooks/characters';
+} from '@/systems/d20/hooks/hero';
 import { SubclassCard } from '@/systems/d20/ui/hero/choices/picker/SubclassCard';
 import type { Character } from '@/types/characters';
 

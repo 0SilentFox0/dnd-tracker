@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
     multiclassBlockedBy,
     multiclassReasons,
-} from '@/lib/utils/characters/classes/multiclass';
+} from '@/systems/d20/rules/classes/multiclass';
 
 const scores = (
     over: Partial<

@@ -1,6 +1,6 @@
 import { bakedStatSources } from '@/lib/utils/abilities/build/bake';
 import { collectModifiers, statWithModifiers } from '@/lib/utils/battle/kit';
-import { classArmorBase } from '@/lib/utils/characters/classes/armor-class';
+import { classArmorBase } from '@/systems/d20/rules/classes/armor-class';
 import { sheetLineKey } from '@/lib/utils/characters/sheet/line-key';
 import { asSource, labelParts } from '@/lib/utils/characters/sheet/line-parts';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';

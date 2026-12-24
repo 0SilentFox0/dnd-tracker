@@ -2,11 +2,11 @@ import { type RefObject, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
-import { choiceIssuesOf } from './choice-issues';
+import { choiceIssuesOf } from '@/lib/hooks/characters/choice-issues';
 import type { ChoiceRefsView } from './useChoiceRefs';
 
 import { useNotify } from '@/lib/hooks/common';
-import { pruneFormChoices } from '@/lib/utils/characters/choices/walk';
+import { pruneFormChoices } from '@/systems/d20/rules/choices/walk';
 import type { CharacterFormData } from '@/types/characters';
 import type { ChoiceIssue } from '@/types/choices';
 

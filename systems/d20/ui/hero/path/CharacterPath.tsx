@@ -12,7 +12,7 @@ import { useLastDefined } from '@/lib/hooks/common';
 import {
     chosenSubclassId,
     splitPathRows,
-} from '@/lib/utils/characters/classes';
+} from '@/systems/d20/rules/classes/path';
 import type {
     ClassProgression,
     ProgressionItem,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { casterLevel, classSpellSlots } from '../class-slots';
+import { casterLevel, classSpellSlots } from '@/systems/d20/rules/hero/class-slots';
 import { resolveClassEntries } from '@/lib/utils/characters/class-entries';
 
 import type { GameClassData, ResolvedClassEntry } from '@/types/classes';

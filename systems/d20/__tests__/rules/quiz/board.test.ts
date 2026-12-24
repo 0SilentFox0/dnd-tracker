@@ -6,7 +6,7 @@ import {
     featsById,
     refs as baseRefs,
     rogue,
-} from '@/lib/utils/characters/choices/__tests__/fixtures';
+} from '@/systems/d20/__tests__/rules/choices/fixtures';
 import {
     boardDone,
     boardError,
@@ -16,7 +16,7 @@ import {
     issueStep,
     scoresWithPicks,
     withBoardPicks,
-} from '@/lib/utils/characters/quiz/board';
+} from '@/systems/d20/rules/quiz/board';
 import type { Choice, ChoiceIssue, ChoicesState } from '@/types/choices';
 import type { GameClassData } from '@/types/classes';
 

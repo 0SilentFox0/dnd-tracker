@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
-import { makeClass } from '@/lib/utils/characters/classes/__tests__/class-fixtures';
+import { makeClass } from '@/systems/d20/__tests__/rules/classes/class-fixtures';
 import { ClassBasicsTab } from '@/systems/d20/ui/content/classes/ClassBasicsTab';
 
 enableRealIntl();

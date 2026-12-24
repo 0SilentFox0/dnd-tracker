@@ -7,9 +7,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { backgroundKeys } from '../keys';
 import { useCreateBackground } from '../useBackgrounds';
 
-import { createBackground } from '@/lib/api/backgrounds';
+import { createBackground } from '@/systems/d20/api/backgrounds';
 
-vi.mock('@/lib/api/backgrounds', () => ({
+vi.mock('@/systems/d20/api/backgrounds', () => ({
     createBackground: vi.fn(),
     getBackgrounds: vi.fn(),
 }));

@@ -7,7 +7,7 @@ import {
 } from '@/lib/constants/characters';
 import { backgroundFields } from './choices/read';
 import { type SkillLevel } from '@/lib/utils/characters/skills';
-import { fullSpellSlots } from '@/lib/utils/spells/spell-slots';
+import { fullSpellSlots } from '@/systems/d20/rules/hero/spell-slots';
 import type { Character, CharacterFormData } from '@/types/characters';
 import type { SpellSlotProgression } from '@/types/races';
 

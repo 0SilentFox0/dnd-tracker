@@ -4,7 +4,7 @@ import {
     classesLabel,
     classTotalLevel,
     subclassesLabel,
-} from '@/lib/utils/characters/classes';
+} from '@/systems/d20/rules/classes/derive';
 import type { CharacterFormBindings } from '@/lib/utils/characters/form/bindings';
 import { resolveClassEntries } from '@/lib/utils/characters/class-entries';
 import type { CharacterClassEntry, GameClassData } from '@/types/classes';

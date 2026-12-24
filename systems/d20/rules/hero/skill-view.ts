@@ -2,14 +2,14 @@ import {
     skillBudget,
     skillLedger,
     type SkillLedgerView,
-} from './ledger';
-import { readSkillLevels } from './level';
-import { skillPicksBySource } from './picked';
+} from '@/lib/utils/characters/skills/ledger';
+import { readSkillLevels } from '@/lib/utils/characters/skills/level';
+import { skillPicksBySource } from '@/lib/utils/characters/skills/picked';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
-import { classSkillPool } from '@/lib/utils/characters/choices/class-skills';
+import { classSkillPool } from '@/systems/d20/rules/choices/class-skills';
 import type { WalkRefs } from '@/lib/utils/characters/choices/owners';
-import { visitPicks } from '@/lib/utils/characters/choices/walk';
+import { visitPicks } from '@/systems/d20/rules/choices/walk';
 import { halfProficiencyOf } from '@/lib/utils/characters/skills/half';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';

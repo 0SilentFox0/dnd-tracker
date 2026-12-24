@@ -4,10 +4,10 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
-import { ChoiceCard } from '@/components/choices/editor/ChoiceCard';
-import { CustomBackgroundDialog } from '@/components/choices/picker/CustomBackgroundDialog';
+import { ChoiceCard } from '@/systems/d20/ui/hero/choices/editor/ChoiceCard';
+import { CustomBackgroundDialog } from './CustomBackgroundDialog';
 import { Button } from '@/components/ui/button';
-import { summarize } from '@/lib/utils/characters/classes/summary';
+import { summarize } from '@/systems/d20/rules/classes/summary';
 import { useBackgroundFacts } from '@/systems/d20/ui/hero/choices/picker/useBackgroundFacts';
 import type { BackgroundData } from '@/types/backgrounds';
 import type { FeatData } from '@/types/choices';

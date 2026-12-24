@@ -17,7 +17,7 @@ vi.mock('@/systems/d20/ui/battle/SlotGrid', () => ({
         <div>slots:{participant.id}</div>
     ),
 }));
-vi.mock('@/lib/hooks/classes', () => ({
+vi.mock('@/systems/d20/hooks/classes', () => ({
     useClassMode: () => ({
         classes: [],
         enabled: false,

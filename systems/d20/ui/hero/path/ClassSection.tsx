@@ -9,7 +9,7 @@ import { Disclosure } from '@/components/ui/disclosure';
 import {
     chosenSubclassId,
     pathSummary,
-} from '@/lib/utils/characters/classes/path';
+} from '@/systems/d20/rules/classes/path';
 import type { ClassProgression } from '@/types/classes';
 
 interface ClassSectionProps {

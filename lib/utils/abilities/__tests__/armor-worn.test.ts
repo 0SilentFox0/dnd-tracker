@@ -13,7 +13,7 @@ import {
 import { armorStatsColumns } from '@/lib/utils/artifacts/armor-stats';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { getEffectiveArmorClass } from '@/lib/utils/battle/participant/helpers';
-import { applyClassArmor } from '@/lib/utils/characters/classes/armor-class';
+import { applyClassArmor } from '@/systems/d20/rules/classes/armor-class';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant, EquippedArtifact } from '@/types/battle';
 

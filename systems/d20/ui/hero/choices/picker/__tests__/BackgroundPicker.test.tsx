@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BackgroundPicker } from '@/systems/d20/ui/hero/choices/picker/BackgroundPicker';
 import type { BackgroundData } from '@/types/backgrounds';
 
-vi.mock('@/components/choices/picker/CustomBackgroundDialog', () => ({
+vi.mock('../CustomBackgroundDialog', () => ({
     CustomBackgroundDialog: ({
         open,
         onCreated,

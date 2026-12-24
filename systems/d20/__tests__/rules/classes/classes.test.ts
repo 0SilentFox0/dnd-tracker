@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 
 import {
     classesLabel,
-    classSaves,
     classSpellcastingAbility,
     classTotalLevel,
     hitDiceLabel,
     subclassesLabel,
-} from '..';
+} from '@/systems/d20/rules/classes/derive';
+import { classSaves } from '@/systems/d20/rules/classes/saves';
 
 import type { GameClassData, ResolvedClassEntry } from '@/types/classes';
 

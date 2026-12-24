@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl';
 
 import { HudButton } from '@/components/hud';
 import type { AbilityKey } from '@/lib/constants/abilities';
-import type { ClassSkillChoice } from '@/lib/utils/characters/choices/class-skills';
+import type { ClassSkillChoice } from '@/systems/d20/rules/choices/class-skills';
 import type { SkillCard } from '@/lib/utils/characters/skills/cards';
 import type {
     SkillBudgetRow,

@@ -6,7 +6,7 @@ import type { ChoiceRefsView } from './useChoiceRefs';
 
 import { pendingSpellCount } from '@/lib/utils/characters/choices/pending';
 import { formChoicesState } from '@/lib/utils/characters/choices/picks';
-import { visitPicks } from '@/lib/utils/characters/choices/walk';
+import { visitPicks } from '@/systems/d20/rules/choices/walk';
 import type { CharacterFormData } from '@/types/characters';
 
 /** Spell picks (cantrips, prepared spells) still open in a character form; 0 while the references load. */

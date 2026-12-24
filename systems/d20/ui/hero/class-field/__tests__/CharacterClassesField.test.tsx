@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { CharacterClassesField } from '@/components/characters/basic/CharacterClassesField';
+import { CharacterClassesField } from '../CharacterClassesField';
 import type { GameClassData } from '@/types/classes';
 
 const base: Omit<GameClassData, 'id' | 'name' | 'hitDie' | 'subclassLevel'> = {

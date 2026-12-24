@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { DEFAULT_SUBCLASS_LEVEL } from '@/systems/d20/constants/classes';
-import { makeClass } from '@/lib/utils/characters/classes/__tests__/class-fixtures';
+import { makeClass } from '@/systems/d20/__tests__/rules/classes/class-fixtures';
 import { SubclassesEditor } from '@/systems/d20/ui/content/classes/SubclassesEditor';
 import type { ClassFormData } from '@/types/classes';
 

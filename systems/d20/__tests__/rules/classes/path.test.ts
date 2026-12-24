@@ -12,8 +12,8 @@ import {
     rowItems,
     splitPathRows,
     subclassPreview,
-} from '@/lib/utils/characters/classes/path';
-import { buildClassProgression } from '@/lib/utils/characters/classes/progression';
+} from '@/systems/d20/rules/classes/path';
+import { buildClassProgression } from '@/systems/d20/rules/classes/progression';
 
 const cls = makeClass({
     features: [

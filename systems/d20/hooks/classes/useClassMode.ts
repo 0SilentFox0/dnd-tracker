@@ -5,7 +5,7 @@ import { useMemo } from 'react';
 import { useClasses } from './useClasses';
 
 import { useCampaignRules } from '@/lib/hooks/campaigns';
-import { classesById } from '@/lib/utils/characters/classes';
+import { classesById } from '@/systems/d20/rules/classes/lookup';
 import type { GameClassData } from '@/types/classes';
 
 const NO_CLASSES: GameClassData[] = [];

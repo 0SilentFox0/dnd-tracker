@@ -22,11 +22,11 @@ import {
     writeCharacterLog,
 } from '@/lib/server/systems/kit';
 import { PUBLIC_USER_SELECT } from '@/lib/server/users/db-user';
-import { mergeBackground } from '@/lib/utils/backgrounds/selection';
+import { mergeBackground } from '@/systems/d20/rules/backgrounds/selection';
 import type { ChoiceRefs } from '@/lib/utils/characters/choices/owners';
 import { choicesStateOf } from '@/lib/utils/characters/choices/picks';
-import { validateClassEntries } from '@/lib/utils/characters/classes/application';
-import { subclassesLabel } from '@/lib/utils/characters/classes/derive';
+import { validateClassEntries } from '@/systems/d20/rules/classes/application';
+import { subclassesLabel } from '@/systems/d20/rules/classes/derive';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import {
     columnViewDto,

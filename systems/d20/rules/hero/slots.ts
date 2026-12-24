@@ -1,8 +1,8 @@
 import type { CharacterFromPrisma } from '@/lib/utils/battle/types/participant';
 import { fromJson } from '@/lib/utils/common/json';
 import type { HeroBuild, HeroRaceRow } from '@/lib/utils/rules/systems/types';
-import { classSpellSlots } from '@/lib/utils/spells/class-slots';
-import { calculateSpellSlotsForLevel } from '@/lib/utils/spells/spell-slots';
+import { classSpellSlots } from './class-slots';
+import { calculateSpellSlotsForLevel } from './spell-slots';
 import type { ResolvedClassEntry } from '@/types/classes';
 import type { SpellSlotProgression } from '@/types/races';
 
