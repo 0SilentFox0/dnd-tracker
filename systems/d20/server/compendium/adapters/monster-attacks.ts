@@ -7,9 +7,9 @@ import {
     multiattackCount,
     withFlat,
 } from '@/lib/server/systems/kit/compendium';
-import { getProficiencyBonus } from '@/lib/utils/common/calculations';
 import { parseDice } from '@/lib/utils/common/dice';
 import { array, str } from '@/lib/utils/common/json-read';
+import { proficiencyForChallenge } from '@/systems/d20/constants/challenge';
 
 export interface MonsterStats {
     scores: Partial<Record<AbilityKey, number>> | null;
@@ -122,8 +122,7 @@ export function parseAttack(
 
     const adjust = cr !== null && scores !== null;
 
-    const ownBonus =
-        Number(hit) - getProficiencyBonus(Math.max(1, Math.ceil(cr ?? 0)));
+    const ownBonus = Number(hit) - proficiencyForChallenge(cr ?? 0);
 
     const finesse =
         adjust &&
