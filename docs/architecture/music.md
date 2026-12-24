@@ -17,7 +17,7 @@
 
 - Сторінка `dm/music`: `useMusicPage` + `useMusicCollections` (`lib/hooks/music`), `MusicRail` (рейка категорій/обране/плейлисти на `GroupRail`), `PlaylistBar`, `PlaylistNameDialog`, `AddTrackMenu`. Частини в `components/music/`: `MusicTracks` (секції за категоріями або один список, дії картки), `MusicToolbar` (пошук, сортування), `MusicDialogs`, `useMusicBanner` (статистика банера).
 - Треки: `components/music/track/` — `TrackCollection` → `TrackSection` → `TrackCard` (лише сітка: 2 колонки від 1100px, 1 на телефоні; кадр `.hud-frame-card`/`-lit` з `components/hud/hud.css`) з `TrackSectionHeader` (медальйон, лічильник, `.orn`); `TrackPlayButton`, `TrackMeta`, `TrackMenu`, `TrackActionButtons`; іконка категорії — `TrackCategoryIcon` + `trackCategoryIconKey` (`lib/constants/music-categories.ts`, ключові слова uk записані `\u`-escape, щоб не потрапляти в i18n-виключення).
-- Плеєр бою (`components/audio/DmPlaylist.tsx`) і вибір треку в показі (`components/show/editor/TrackPicker.tsx`) групують і підписують треки теж через `trackCategoryOf`/`trackLabelOf`; фільтри обраного/плейлистів у бойовому плеєрі не додані.
+- Плеєр бою (`components/audio/DmPlaylist.tsx`) і вибір треку в показі (`components/music/TrackPicker.tsx`) групують і підписують треки теж через `trackCategoryOf`/`trackLabelOf`; фільтри обраного/плейлистів у бойовому плеєрі не додані.
 - Маркери демо-туру `music.library|play|source` лишилися (`source` — бейдж джерела першого треку з посиланням).
 - Замінені `TrackGroups`/`TrackList`.
 - Список категорій у datalist полів треку (`listGroupPrefixes`, `lib/utils/audio/playlist-groups.ts`) іде через `trackCategoryOf`: без бойових префіксів рас (`__battle`, `__other` відкидаються).

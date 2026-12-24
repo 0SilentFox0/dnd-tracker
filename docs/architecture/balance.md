@@ -1,6 +1,6 @@
 # Fair battles (balance)
 
-There is no difficulty setting. `lib/utils/battle/balance` (`computeFairScaling`, `pickEnemyRoster`; constants in `lib/constants/battle-balance.ts`) scales enemy units to the party power. The battle setup UI (via `useFairBalance`) and the battle start (`start-fair-scaling.ts`) call the same function. In the XP mode (`rules.encounters.balance: "xp"`) neither of them scales — see below.
+There is no difficulty setting. `lib/utils/battle/balance` (`computeFairScaling` in `fair.ts`, on top of `party-power.ts` and `enemy-scale.ts`, the setup hint in `hint.ts`; `pickEnemyRoster`; constants in `lib/constants/battle-balance.ts`) scales enemy units to the party power. The battle setup UI (via `useFairBalance`) and the battle start (`start-fair-scaling.ts`) call the same function. In the XP mode (`rules.encounters.balance: "xp"`) neither of them scales — see below.
 
 ## Applying the scale
 
