@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest';
 
+import { packAutoStamps } from '../auto-columns';
 import { STAMP_STRIDE } from '../instance-row';
 import { buildStampBatch, isSeaStamp, shadowInstanceCount } from '../stamp-batch';
 
@@ -16,11 +17,11 @@ const img = { width: 10, height: 10 } as unknown as TexImageSource;
 
 describe('buildStampBatch with auto stamps', () => {
     it('sorts auto entries by y and skips those without an image', () => {
-        const batch = buildStampBatch(scene, [], new Map([['auto:tree:0', img]]), [
+        const batch = buildStampBatch(scene, [], new Map([['auto:tree:0', img]]), packAutoStamps([
             { name: 'auto:tree:0', x: 5, y: 50, w: 4, h: 4 },
             { name: 'auto:tree:0', x: 6, y: 20, w: 4, h: 4 },
             { name: 'auto:pine:1', x: 7, y: 10, w: 4, h: 4 },
-        ]);
+        ]));
 
         expect(batch.count).toBe(2);
         expect(batch.data[1]).toBe(20);
@@ -32,9 +33,9 @@ describe('buildStampBatch painted auto stamps', () => {
     it('sizes catalog auto stamps from the image and the catalog scale', () => {
         const wide = { width: 100, height: 50 } as unknown as TexImageSource;
 
-        const batch = buildStampBatch(scene, [], new Map([['/p.webp', wide]]), [
+        const batch = buildStampBatch(scene, [], new Map([['/p.webp', wide]]), packAutoStamps([
             { name: '/p.webp', x: 1, y: 2, w: 0, h: 0, k: 0.5 },
-        ]);
+        ]));
 
         // stampDrawSize: image * k * longEdge / 2048
         expect(batch.data[2]).toBeCloseTo(100 * 0.5 * (1536 / 2048));
@@ -63,11 +64,11 @@ describe('buildStampBatch grading', () => {
     it('writes tint and grade after the uv; shadows count the graded instances only', () => {
         const wide = { width: 100, height: 50 } as unknown as TexImageSource;
 
-        const batch = buildStampBatch(scene, [], new Map([['/p.webp', wide]]), [
+        const batch = buildStampBatch(scene, [], new Map([['/p.webp', wide]]), packAutoStamps([
             { name: '/p.webp', x: 1, y: 2, w: 0, h: 0, k: 0.5, tint: [0.1, 0.2, 0.3], grade: 0.4 },
             { name: '/p.webp', x: 1, y: 9, w: 3, h: 3 },
             { name: '/p.webp', x: 1, y: 5, w: 0, h: 0, k: 0.5, tint: [0.4, 0.5, 0.6] },
-        ]);
+        ]));
 
         expect([...batch.data.slice(12, 16)].map((n) => +n.toFixed(2))).toEqual([0.1, 0.2, 0.3, 0.4]);
         expect(batch.data[STAMP_STRIDE + 15]).toBe(1);
@@ -88,11 +89,11 @@ describe('carpet clearance, atlas packing and sea symbols', () => {
     const tree = (x: number, y: number) => ({ name: '/t.webp', x, y, w: 0, h: 0, k: 0.3, f: 0 as const });
 
     it('drops carpet stamps inside a symbol footprint and keeps those beyond 1.2x', () => {
-        const batch = buildStampBatch(scene, [castle], new Map([[castleFile, big], ['/t.webp', big]]), [
+        const batch = buildStampBatch(scene, [castle], new Map([[castleFile, big], ['/t.webp', big]]), packAutoStamps([
             tree(700 + radius * 0.5, 700),
             tree(700 + radius * 1.2, 700),
             { name: '/t.webp', x: 700, y: 700, w: 5, h: 5 },
-        ]);
+        ]));
 
         expect(batch.count).toBe(3);
     });
@@ -108,7 +109,7 @@ describe('carpet clearance, atlas packing and sea symbols', () => {
     it('keeps a full carpet category set within a 2048 px atlas and draws minified entries at natural size', () => {
         const names = Array.from({ length: 25 }, (_, c) => Array.from({ length: 6 }, (_, v) => `/c${c}-${v}.webp`)).flat();
 
-        const batch = buildStampBatch(scene, [], new Map(names.map((n) => [n, big])), names.map((name, i) => ({ name, x: i, y: i, w: 0, h: 0, k: 0.5, f: 0 as const })));
+        const batch = buildStampBatch(scene, [], new Map(names.map((n) => [n, big])), packAutoStamps(names.map((name, i) => ({ name, x: i, y: i, w: 0, h: 0, k: 0.5, f: 0 as const }))));
 
         expect(batch.atlas.size.h).toBeLessThanOrEqual(2048);
         expect(batch.count).toBe(150);
@@ -122,9 +123,9 @@ describe('carpet clearance, atlas packing and sea symbols', () => {
     });
 
     it('packs a name used by a hand stamp at full resolution', () => {
-        const batch = buildStampBatch(scene, [{ t: 'castle', v: 0, x: 1, y: 1, s: 0.3, r: 0 }], new Map([[castleFile, big]]), [
+        const batch = buildStampBatch(scene, [{ t: 'castle', v: 0, x: 1, y: 1, s: 0.3, r: 0 }], new Map([[castleFile, big]]), packAutoStamps([
             { name: castleFile, x: 9, y: 9, w: 0, h: 0, k: 0.3, f: 0 },
-        ]);
+        ]));
 
         expect(Math.round((batch.data[10] - batch.data[8]) * 2048)).toBe(256);
     });
@@ -182,7 +183,7 @@ describe('manual symbol ink, ground tint and mount detection', () => {
     });
 
     it('takes the tint of a manual symbol from the ground sampler', () => {
-        const batch = buildStampBatch(scene, [hand('castle', 321)], new Map([[colorFile, big]]), [], { tint: (x, y) => [x / 1000, y / 1000, 0.5] });
+        const batch = buildStampBatch(scene, [hand('castle', 321)], new Map([[colorFile, big]]), undefined, { tint: (x, y) => [x / 1000, y / 1000, 0.5] });
 
         expect([...batch.data.slice(12, 15)].map((n) => +n.toFixed(3))).toEqual([0.321, 0.7, 0.5]);
     });
@@ -194,7 +195,7 @@ describe('hand-placed trees on snow', () => {
     const imgs = new Map([...stampVariants('color', 'pine'), ...stampVariants('color', 'wm-tree-conifer-snow')].map((f) => [f, img] as const));
 
     const nameAt = (snow: number) => {
-        const batch = buildStampBatch(scene, [tree], imgs, [], { snow: () => snow });
+        const batch = buildStampBatch(scene, [tree], imgs, undefined, { snow: () => snow });
 
         return batch.count;
     };
@@ -202,9 +203,9 @@ describe('hand-placed trees on snow', () => {
     it('swaps to a snow variant only when the ground is snowy and its image is available', () => {
         const snowOnly = new Map(stampVariants('color', 'wm-tree-conifer-snow').map((f) => [f, img] as const));
 
-        const swapped = buildStampBatch(scene, [tree], snowOnly, [], { snow: () => 0.9 });
+        const swapped = buildStampBatch(scene, [tree], snowOnly, undefined, { snow: () => 0.9 });
 
-        const kept = buildStampBatch(scene, [tree], snowOnly, [], { snow: () => 0.1 });
+        const kept = buildStampBatch(scene, [tree], snowOnly, undefined, { snow: () => 0.1 });
 
         expect(swapped.count).toBe(1);
         expect(kept.count).toBe(0);
@@ -214,7 +215,7 @@ describe('hand-placed trees on snow', () => {
     it('leaves non-tree stamps alone', () => {
         const mount = { ...tree, t: 'mountain' };
 
-        expect(buildStampBatch(scene, [mount], new Map(stampVariants('color', 'wm-tree-conifer-snow').map((f) => [f, img] as const)), [], { snow: () => 1 }).count).toBe(0);
+        expect(buildStampBatch(scene, [mount], new Map(stampVariants('color', 'wm-tree-conifer-snow').map((f) => [f, img] as const)), undefined, { snow: () => 1 }).count).toBe(0);
     });
 });
 
@@ -226,8 +227,8 @@ describe('hand-placed mountains on sand', () => {
     const desertOnly = new Map(stampVariants('color', 'wm-mountain-desert').map((f) => [f, img] as const));
 
     it('swaps to the brown desert mountain only in the bright tone on sand', () => {
-        expect(buildStampBatch(bright, [mount], desertOnly, [], { desert: () => 0.9 }).count).toBe(1);
-        expect(buildStampBatch(bright, [mount], desertOnly, [], { desert: () => 0.1 }).count).toBe(0);
-        expect(buildStampBatch({ ...bright, atlasTone: undefined } as typeof scene, [mount], desertOnly, [], { desert: () => 0.9 }).count).toBe(0);
+        expect(buildStampBatch(bright, [mount], desertOnly, undefined, { desert: () => 0.9 }).count).toBe(1);
+        expect(buildStampBatch(bright, [mount], desertOnly, undefined, { desert: () => 0.1 }).count).toBe(0);
+        expect(buildStampBatch({ ...bright, atlasTone: undefined } as typeof scene, [mount], desertOnly, undefined, { desert: () => 0.9 }).count).toBe(0);
     });
 });

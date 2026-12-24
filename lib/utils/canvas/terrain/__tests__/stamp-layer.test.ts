@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { NO_AUTO_STAMPS, packAutoStamps } from '../auto-columns';
 import { STAMP_STRIDE } from '../instance-row';
 import { buildStampBatch, createStampCache, type StampBatch } from '../stamp-batch';
 import { createStampLayer } from '../stamp-layer';
@@ -104,7 +105,7 @@ describe('stamps kept between batches', () => {
 
         let stamps: TerrainStamp[] = [];
 
-        const auto = Array.from({ length: 200 }, (_, i) => ({ name: files[(i * 7) % 60], x: rnd() * 1536, y: rnd() * 1024, w: 0, h: 0, k: 0.3, f: 0 as const }));
+        const auto = packAutoStamps(Array.from({ length: 200 }, (_, i) => ({ name: files[(i * 7) % 60], x: rnd() * 1536, y: rnd() * 1024, w: 0, h: 0, k: 0.3, f: 0 as const })));
 
         for (let i = 0; i < 60; i++) {
             const roll = rnd();
@@ -114,7 +115,7 @@ describe('stamps kept between batches', () => {
             else if (roll < 0.9) version++;
             else scene = { ...scene, atlasTone: scene.atlasTone ? undefined : 'bright' };
 
-            const given = mode === 'world' && i > 5 ? auto : [];
+            const given = mode === 'world' && i > 5 ? auto : NO_AUTO_STAMPS;
 
             const batch = buildStampBatch(scene, stamps, images, given, ground, cache);
 
@@ -242,7 +243,7 @@ describe('uploads of the stamp layer', () => {
 describe('drawn trees and mountains of a schematic world', () => {
     const world: TerrainScene = { ...emptyWorldScene({ w: 1536, h: 1024 }, 'color', 3), stampLook: 'schematic' };
 
-    const auto = [autoStampName('tree', 0), autoStampName('mount', 1)].map((name, i) => ({ name, x: 100 * i, y: 100, w: 20, h: 20 }));
+    const auto = packAutoStamps([autoStampName('tree', 0), autoStampName('mount', 1)].map((name, i) => ({ name, x: 100 * i, y: 100, w: 20, h: 20 })));
 
     const noImages = new Map<string, TexImageSource>();
 

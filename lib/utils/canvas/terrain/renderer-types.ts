@@ -1,5 +1,5 @@
 import type { SettlementBake } from '@/lib/utils/canvas/terrain/settlement/pass';
-import type { AutoStampEntry } from '@/lib/utils/canvas/terrain/stamp-batch';
+import type { AutoColumns } from '@/lib/utils/canvas/terrain/auto-columns';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type { TerrainScene, TerrainStamp } from '@/types/terrain';
@@ -33,7 +33,7 @@ export interface TerrainRenderer {
     setStamps(
         stamps: TerrainStamp[],
         images: Map<string, TexImageSource>,
-        auto?: AutoStampEntry[],
+        auto?: AutoColumns,
     ): void;
     draw(view: TerrainView, time?: number): void;
     settle(): void;

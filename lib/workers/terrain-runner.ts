@@ -2,13 +2,14 @@ import type { TerrainPost, TerrainWorker } from './terrain-client';
 import type { GroundUpdate, MaskUpdate, TerrainJob, TerrainJobKind, TerrainJobResults, TerrainJobs, TerrainResult } from './terrain-jobs';
 
 import { encodeOpaqueImage } from '@/lib/utils/canvas/encode-opaque';
+import { buffersOf } from '@/lib/utils/canvas/terrain/auto-columns';
 import { createPictureDesk } from '@/lib/utils/canvas/terrain/picture';
 import { waterField } from '@/lib/utils/canvas/terrain/settlement/water-tex';
+import { scatterColumns } from '@/lib/utils/canvas/terrain/world/auto-entries';
 import { generateLocationScene } from '@/lib/utils/terrain/generate/settlement/scene';
 import { generateWorld } from '@/lib/utils/terrain/generate/world';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { applyDiff } from '@/lib/utils/terrain/mask/tiles';
-import { scatterAutoStamps } from '@/lib/utils/terrain/world/auto-stamps';
 import { isBlank } from '@/lib/utils/terrain/world/blur';
 import { biomeFields } from '@/lib/utils/terrain/world/stamp-grade';
 
@@ -32,7 +33,7 @@ export function transferOf(value: TerrainResult['value']): Transferable[] {
 
     if ('masks' in value) return value.masks.data.map((mask) => mask.buffer);
 
-    if ('ground' in value) return value.ground.fields.flatMap((field) => (field ? [field.buffer] : []));
+    if ('ground' in value) return [...buffersOf(value.stamps), ...value.ground.fields.flatMap((field) => (field ? [field.buffer] : []))];
 
     return [];
 }
@@ -94,11 +95,9 @@ export function createTerrainRunner() {
 
             if (job.kind === 'bake') return desk.bake(job.subject);
 
-            const { size, seed, style, worldScale, look, tone } = job.params;
-
             const masks = sync(job.update);
 
-            return { stamps: scatterAutoStamps(masks, size, seed, style, worldScale, look, tone), ground: groundOf(masks) };
+            return { stamps: scatterColumns(masks, job.params), ground: groundOf(masks) };
         },
     };
 

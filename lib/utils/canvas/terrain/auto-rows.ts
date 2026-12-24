@@ -1,45 +1,24 @@
+import { type AutoColumns, NO_FLAG } from '@/lib/utils/canvas/terrain/auto-columns';
 import { STAMP_STRIDE, writeRow } from '@/lib/utils/canvas/terrain/instance-row';
 import type { StampAtlas } from '@/lib/utils/canvas/terrain/stamp-atlas';
 import { type ClearZone, clearZoneOf } from '@/lib/utils/canvas/terrain/stamp-clear';
 import { stampDrawSize } from '@/lib/utils/terrain/stamps';
 import type { TerrainScene, TerrainStamp } from '@/types/terrain';
 
-const NO_TINT = [0, 0, 0] as const;
-
-export interface AutoStampEntry {
-    name: string;
-    x: number;
-    y: number;
-    w: number;
-    h: number;
-    /** Catalog scale (like `TerrainStamp.s`): the size follows the image, `w`/`h` are ignored. */
-    k?: number;
-    /** Mirrored flag of a carpet stamp. */
-    f?: 0 | 1;
-    /** Ground colour and grading strength (0 = none) of a painted stamp. */
-    tint?: [number, number, number];
-    grade?: number;
-}
-
 export interface AutoRows {
     /** Hides the carpet under the symbols; only symbols that came or went since the last call are looked at. */
     clearUnder(stamps: readonly TerrainStamp[], scene: TerrainScene): void;
-    /** Pictures of the stamps that are not hidden, in the order the stamps were given. */
+    /** Pictures of the stamps that are not hidden, in the order the scatter made them. */
     names(): Set<string>;
     /** Puts the visible rows and `hand` (sorted by y) into one buffer from the back of the map to its front. */
     merge(hand: readonly { y: number }[], write: (data: Float32Array, row: number, i: number) => void, atlas: StampAtlas, scene: TerrainScene): { data: Float32Array; count: number };
 }
 
-/** The automatic stamps of one scatter as rows sorted once: placing a symbol among thousands of them changes a few. */
-export function createAutoRows(auto: readonly AutoStampEntry[]): AutoRows {
-    const n = auto.length;
+/** The automatic stamps of one scatter as rows of the instance buffer: placing a symbol among thousands of them changes a few. */
+export function createAutoRows(auto: AutoColumns): AutoRows {
+    const n = auto.count;
 
-    /** Row -> place in `auto`. */
-    const order = Uint32Array.from(auto, (_, i) => i).sort((a, b) => auto[a].y - auto[b].y || a - b);
-
-    const ys = Float64Array.from(order, (i) => auto[i].y);
-
-    /** By the place in `auto`: how many symbols lie over the stamp. */
+    /** How many symbols lie over the row. */
     const covered = new Uint16Array(n);
 
     let zones = new Map<TerrainStamp, ClearZone | null>();
@@ -54,7 +33,7 @@ export function createAutoRows(auto: readonly AutoStampEntry[]): AutoRows {
         while (lo < hi) {
             const mid = (lo + hi) >> 1;
 
-            if (ys[mid] < y) lo = mid + 1;
+            if (auto.y[mid] < y) lo = mid + 1;
             else hi = mid;
         }
 
@@ -62,10 +41,8 @@ export function createAutoRows(auto: readonly AutoStampEntry[]): AutoRows {
     };
 
     function cover({ x, y, r }: ClearZone, by: 1 | -1): void {
-        for (let row = firstFrom(y - r); row < n && ys[row] <= y + r; row++) {
-            const a = auto[order[row]];
-
-            if (a.f !== undefined && (a.x - x) ** 2 + (a.y - y) ** 2 < r * r) covered[order[row]] += by;
+        for (let row = firstFrom(y - r); row < n && auto.y[row] <= y + r; row++) {
+            if (auto.f[row] !== NO_FLAG && (auto.x[row] - x) ** 2 + (auto.y[row] - y) ** 2 < r * r) covered[row] += by;
         }
     }
 
@@ -76,17 +53,38 @@ export function createAutoRows(auto: readonly AutoStampEntry[]): AutoRows {
 
         const [data, drawn] = [new Float32Array(n * STAMP_STRIDE), new Uint8Array(n)];
 
-        for (let row = 0; row < n; row++) {
-            const a = auto[order[row]];
+        const pictures = auto.names.map((name) => atlas.entries.get(name));
 
-            const e = atlas.entries.get(a.name);
+        for (let row = 0; row < n; row++) {
+            const e = pictures[auto.name[row]];
 
             if (!e) continue;
 
-            const { w, h } = a.k === undefined ? a : stampDrawSize({ w: e.nw, h: e.nh }, a.k, size);
+            const k = auto.k[row];
+
+            const [w, h] = [auto.size[row * 2], auto.size[row * 2 + 1]];
+
+            const draw = Number.isNaN(k) ? { w, h } : stampDrawSize({ w: e.nw, h: e.nh }, k, size);
+
+            const t = row * 4;
 
             drawn[row] = 1;
-            writeRow(data, row, { x: a.x, y: a.y, w, h, r: 0, f: a.f ?? 0, tint: a.tint ?? NO_TINT, grade: a.tint ? (a.grade ?? 1) : 0, hue: 0 }, e, atlas.size);
+            writeRow(
+                data,
+                row,
+                {
+                    x: auto.x[row],
+                    y: auto.y[row],
+                    ...draw,
+                    r: 0,
+                    f: auto.f[row] === 1 ? 1 : 0,
+                    tint: [auto.tint[t], auto.tint[t + 1], auto.tint[t + 2]],
+                    grade: auto.tint[t + 3],
+                    hue: 0,
+                },
+                e,
+                atlas.size
+            );
         }
 
         rows = { data, drawn, key };
@@ -127,16 +125,20 @@ export function createAutoRows(auto: readonly AutoStampEntry[]): AutoRows {
             }
         },
         names() {
-            const out = new Set<string>();
+            const first = new Float64Array(auto.names.length).fill(Infinity);
 
-            for (let i = 0; i < n; i++) if (covered[i] === 0) out.add(auto[i].name);
+            for (let row = 0; row < n; row++) {
+                if (covered[row] === 0 && auto.order[row] < first[auto.name[row]]) first[auto.name[row]] = auto.order[row];
+            }
 
-            return out;
+            const seen = auto.names.map((name, i) => ({ name, at: first[i] })).filter(({ at }) => at < Infinity);
+
+            return new Set(seen.sort((a, b) => a.at - b.at).map(({ name }) => name));
         },
         merge(hand, write, atlas, { size }) {
             const { data: own, drawn } = rowsOf(atlas, size);
 
-            const shown = (row: number) => drawn[row] === 1 && covered[order[row]] === 0;
+            const shown = (row: number) => drawn[row] === 1 && covered[row] === 0;
 
             let count = hand.length;
 

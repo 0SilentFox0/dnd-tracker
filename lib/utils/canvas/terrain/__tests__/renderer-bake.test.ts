@@ -102,7 +102,12 @@ describe('terrain renderer: masks of a world', () => {
 
     afterEach(() => vi.unstubAllGlobals());
 
-    const autoNames = () => vi.mocked(buildStampBatch).mock.lastCall?.[3]?.map(({ x, y }) => [x, y]);
+    /** Places of the shown stamps in the order of the scatter. */
+    const autoNames = () => {
+        const auto = vi.mocked(buildStampBatch).mock.lastCall?.[3];
+
+        return auto && Array.from(auto.order, (at, row) => ({ at, p: [auto.x[row], auto.y[row]] })).sort((a, b) => a.at - b.at).map(({ p }) => p);
+    };
 
     const expected = (masks: ReturnType<typeof createMaskSet>) =>
         scatterAutoStamps(masks, scene.size, scene.seed, 'color', 1, 'schematic').filter((a) => a.kind !== 'mount').map(({ x, y }) => [x, y]);

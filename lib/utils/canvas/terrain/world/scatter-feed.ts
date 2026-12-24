@@ -1,7 +1,7 @@
+import type { AutoColumns } from '@/lib/utils/canvas/terrain/auto-columns';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { snapshotTiles } from '@/lib/utils/terrain/mask/tiles';
-import type { AutoStamp } from '@/lib/utils/terrain/world/auto-stamp-types';
 import type { TerrainPost, TerrainWorker } from '@/lib/workers/terrain-client';
 import type { GroundUpdate, MaskUpdate, ScatterParams } from '@/lib/workers/terrain-jobs';
 
@@ -30,7 +30,7 @@ export function createScatterFeed(
     on: {
         /** Comes with every answer, because the next one tells only what changed since; `current` = with the stamps to show. */
         ground(update: GroundUpdate, current: boolean): void;
-        stamps(auto: AutoStamp[], params: ScatterParams): void;
+        stamps(auto: AutoColumns): void;
         failed(): void;
     }
 ): ScatterFeed {
@@ -108,7 +108,7 @@ export function createScatterFeed(
 
                 if (!current) continue;
 
-                if (made) on.stamps(made.stamps, params);
+                if (made) on.stamps(made.stamps);
                 else on.failed();
             }
         } finally {

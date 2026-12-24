@@ -1,9 +1,9 @@
+import type { AutoColumns } from '@/lib/utils/canvas/terrain/auto-columns';
 import type { BakedMap, PictureSubject } from '@/lib/utils/canvas/terrain/picture';
 import type { PaintedWater, WaterField, WaterSource } from '@/lib/utils/canvas/terrain/settlement/water-tex';
 import type { LocationGenParams, SettlementNames } from '@/lib/utils/terrain/generate/settlement/params';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type { TilePatch } from '@/lib/utils/terrain/mask/tiles';
-import type { AutoStamp } from '@/lib/utils/terrain/world/auto-stamp-types';
 import type { AtlasTone, GenerateRequest, StampLook, TerrainScene, TerrainStyle } from '@/types/terrain';
 
 /** Brings the masks the worker keeps up to date; in a tile update `before` holds the new pixels of the tile. */
@@ -41,7 +41,7 @@ export interface GroundUpdate {
 export interface TerrainJobResults {
     generate: { scene: TerrainScene; masks: MaskSet };
     settlement: { scene: TerrainScene; masks: MaskSet };
-    scatter: { stamps: AutoStamp[]; ground: GroundUpdate };
+    scatter: { stamps: AutoColumns; ground: GroundUpdate };
     encode: Blob;
     water: WaterField | null;
     /** Null where a worker cannot draw. */

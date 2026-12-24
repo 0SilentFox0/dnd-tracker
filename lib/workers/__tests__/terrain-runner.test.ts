@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { createTerrainRunner, transferOf } from '../terrain-runner';
 
+import { buffersOf } from '@/lib/utils/canvas/terrain/auto-columns';
 import { generateWorld } from '@/lib/utils/terrain/generate/world';
 import { emptyWorldScene } from '@/lib/utils/terrain/world/scene';
 
@@ -76,8 +77,8 @@ describe('terrain runner', () => {
 
         const given = transferOf(made);
 
-        expect(given).toHaveLength(made.ground.fields.filter(Boolean).length);
-        expect(given.length).toBeGreaterThan(0);
+        expect(made.ground.fields.some(Boolean)).toBe(true);
+        expect(given).toHaveLength(buffersOf(made.stamps).length + made.ground.fields.filter(Boolean).length);
 
         structuredClone(made, { transfer: given });
 

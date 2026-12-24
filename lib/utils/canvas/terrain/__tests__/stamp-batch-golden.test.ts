@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { type AutoStampEntry, buildStampBatch, createStampCache } from '../stamp-batch';
+import { type AutoStampEntry, packAutoStamps } from '../auto-columns';
+import { buildStampBatch, createStampCache } from '../stamp-batch';
 
 import { stampVariants } from '@/lib/constants/terrain/stamps';
 import { digestOf } from '@/lib/utils/canvas/__tests__/trace';
@@ -47,7 +48,7 @@ function mapOf(seed: number, hand: number, auto: number) {
         return { name, ...place(), w: 0, h: 0, k: 0.1 + rnd() * 0.3, f: rnd() < 0.5 ? 1 : 0, ...(kind < 0.9 && { tint: [rnd(), rnd(), rnd()], grade: rnd() < 0.5 ? 0.4 : undefined }) };
     });
 
-    return { stamps, entries };
+    return { stamps, auto: packAutoStamps(entries) };
 }
 
 describe('the instances of a map', () => {
@@ -66,7 +67,7 @@ describe('the instances of a map', () => {
     it.each(scenes)('%s: rows, their order and the pictures stay as they are', (_, scene) => {
         const cache = createStampCache();
 
-        const { stamps, entries } = mapOf(11, 400, 6000);
+        const { stamps, auto } = mapOf(11, 400, 6000);
 
         const extra = mapOf(12, 60, 0).stamps;
 
@@ -74,7 +75,7 @@ describe('the instances of a map', () => {
 
         expect(
             steps.map((list) => {
-                const { data, count, atlas } = buildStampBatch(scene, list, images, entries, ground, cache);
+                const { data, count, atlas } = buildStampBatch(scene, list, images, auto, ground, cache);
 
                 return [count, digestOf(data), digestOf([...atlas.entries])];
             })

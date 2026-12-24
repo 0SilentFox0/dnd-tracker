@@ -1,6 +1,7 @@
 import { bindUnit, createTexture, patchImage, type Program, uploadImage } from '@/lib/utils/canvas/gl';
+import { type AutoColumns, NO_AUTO_STAMPS } from '@/lib/utils/canvas/terrain/auto-columns';
 import type { TerrainFrame } from '@/lib/utils/canvas/terrain/renderer-types';
-import { type AutoStampEntry, buildStampBatch, createStampCache } from '@/lib/utils/canvas/terrain/stamp-batch';
+import { buildStampBatch, createStampCache } from '@/lib/utils/canvas/terrain/stamp-batch';
 import { drawStampPass } from '@/lib/utils/canvas/terrain/stamp-draw';
 import type { StampProgram } from '@/lib/utils/canvas/terrain/stamp-program';
 import type { GroundSampler } from '@/lib/utils/canvas/terrain/world/ground-sample';
@@ -16,8 +17,8 @@ const lookKeyOf = (scene: TerrainScene) =>
     [scene.mode, scene.style, scene.stampLook, scene.atlasTone, scene.size.w, scene.size.h, scene.battle?.cols].join();
 
 export interface StampLayer {
-    set(stamps: TerrainStamp[], images: Map<string, TexImageSource>, auto?: AutoStampEntry[]): void;
-    setAuto(auto: AutoStampEntry[]): void;
+    set(stamps: TerrainStamp[], images: Map<string, TexImageSource>, auto?: AutoColumns): void;
+    setAuto(auto: AutoColumns): void;
     /** The next batch goes without the automatic stamps; the one on screen stays. */
     dropAuto(): void;
     /** Drawings of the automatic stamps of a world. */
@@ -51,13 +52,13 @@ export function createStampLayer(gl: WebGL2RenderingContext, program: StampProgr
 
     let images = new Map<string, TexImageSource>();
 
-    let auto: AutoStampEntry[] = [];
+    let auto = NO_AUTO_STAMPS;
 
     let sprites = new Map<string, TexImageSource>();
 
     let spritesKey = '';
 
-    function setAuto(next: AutoStampEntry[]): void {
+    function setAuto(next: AutoColumns): void {
         auto = next;
         dirty = true;
     }
@@ -77,7 +78,7 @@ export function createStampLayer(gl: WebGL2RenderingContext, program: StampProgr
         },
         setAuto,
         dropAuto() {
-            auto = [];
+            auto = NO_AUTO_STAMPS;
         },
         setSprites({ style, seed }) {
             const key = `${style}:${seed}`;
@@ -109,7 +110,7 @@ export function createStampLayer(gl: WebGL2RenderingContext, program: StampProgr
             const batch =
                 scene.mode === 'world'
                     ? buildStampBatch(scene, stamps, new Map([...images, ...sprites]), auto, ground, cache)
-                    : buildStampBatch(scene, stamps, images, [], {}, cache);
+                    : buildStampBatch(scene, stamps, images, NO_AUTO_STAMPS, {}, cache);
 
             count = batch.count;
 

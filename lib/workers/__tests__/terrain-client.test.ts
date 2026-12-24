@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createTerrainWorker, sharedTerrainWorker, type TerrainPost } from '../terrain-client';
 import { FakeTerrainWorker, stubTerrainWorker } from './fake-terrain-worker';
 
+import { NO_AUTO_STAMPS } from '@/lib/utils/canvas/terrain/auto-columns';
 import { createMaskSet } from '@/lib/utils/terrain/mask/layers';
 
 const scatter = (): TerrainPost<'scatter'> => ({
@@ -14,7 +15,7 @@ const scatter = (): TerrainPost<'scatter'> => ({
 });
 
 /** An empty map: nothing to scatter and no biome under the stamps. */
-const EMPTY = { stamps: [], ground: { w: 8, h: 8, fields: Array(12).fill(null) } };
+const EMPTY = { stamps: NO_AUTO_STAMPS, ground: { w: 8, h: 8, fields: Array(12).fill(null) } };
 
 describe('terrain worker client', () => {
     beforeEach(() => {

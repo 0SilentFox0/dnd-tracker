@@ -1,13 +1,11 @@
 import { atlasToneOf, stampLookOf, worldScaleOf } from '@/lib/constants/terrain/world-channels';
-import type { AutoStampEntry } from '@/lib/utils/canvas/terrain/stamp-batch';
-import { autoStampEntries } from '@/lib/utils/canvas/terrain/world/auto-entries';
+import type { AutoColumns } from '@/lib/utils/canvas/terrain/auto-columns';
+import { scatterColumns } from '@/lib/utils/canvas/terrain/world/auto-entries';
 import type { GroundSampler } from '@/lib/utils/canvas/terrain/world/ground-sample';
 import { createScatterFeed } from '@/lib/utils/canvas/terrain/world/scatter-feed';
 import { scatterKeyOf } from '@/lib/utils/canvas/terrain/world/scatter-key';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
-import type { AutoStamp } from '@/lib/utils/terrain/world/auto-stamp-types';
-import { scatterAutoStamps } from '@/lib/utils/terrain/world/auto-stamps';
 import type { TerrainWorker } from '@/lib/workers/terrain-client';
 import type { GroundUpdate, ScatterParams } from '@/lib/workers/terrain-jobs';
 import type { TerrainScene } from '@/types/terrain';
@@ -41,7 +39,7 @@ export function createAutoScatter(
         /** The masks have settled: the relief is derived again. */
         settled(): void;
         ground: Pick<GroundSampler, 'expect' | 'take' | 'reset'>;
-        stamps(entries: AutoStampEntry[]): void;
+        stamps(auto: AutoColumns): void;
     }
 ): AutoScatter {
     let scene: TerrainScene | null = null;
@@ -54,13 +52,11 @@ export function createAutoScatter(
 
     let disposed = false;
 
-    let last: { auto: AutoStamp[]; params: ScatterParams } | null = null;
+    let last: AutoColumns | null = null;
 
-    function show(auto: AutoStamp[], params: ScatterParams): void {
-        const { size, style, worldScale, tone } = params;
-
-        last = { auto, params };
-        on.stamps(autoStampEntries(auto, size, style, worldScale, tone));
+    function show(auto: AutoColumns): void {
+        last = auto;
+        on.stamps(auto);
     }
 
     const feed = createScatterFeed(worker, {
@@ -83,12 +79,10 @@ export function createAutoScatter(
         performance.clearMeasures('terrain:scatter');
         performance.mark('terrain:scatter-start');
 
-        const params = paramsOf(scene);
-
-        const auto = scatterAutoStamps(set, params.size, params.seed, params.style, params.worldScale, params.look, params.tone);
+        const auto = scatterColumns(set, paramsOf(scene));
 
         performance.measure('terrain:scatter', 'terrain:scatter-start');
-        show(auto, params);
+        show(auto);
     }
 
     async function settleAsync(onReady: () => void): Promise<void> {
@@ -139,7 +133,7 @@ export function createAutoScatter(
             settle();
             on.settled();
 
-            if (last) show(last.auto, last.params);
+            if (last) show(last);
         },
         dispose() {
             disposed = true;

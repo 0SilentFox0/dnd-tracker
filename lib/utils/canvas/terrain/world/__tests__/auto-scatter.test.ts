@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createAutoScatter } from '../auto-scatter';
 
 import { worldSlot } from '@/lib/constants/terrain/world-channels';
-import type { AutoStampEntry } from '@/lib/utils/canvas/terrain/stamp-batch';
+import { type AutoColumns, packAutoStamps } from '@/lib/utils/canvas/terrain/auto-columns';
 import { autoStampEntries } from '@/lib/utils/canvas/terrain/world/auto-entries';
 import { createGroundSampler } from '@/lib/utils/canvas/terrain/world/ground-sample';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
@@ -20,7 +20,7 @@ const SIZE = { w: 1040, h: 720 };
 const scene: TerrainScene = { ...emptyWorldScene(SIZE, 'color', 5), stampLook: 'schematic' };
 
 const fresh = (masks: MaskSet, of: TerrainScene = scene) =>
-    autoStampEntries(scatterAutoStamps(masks, of.size, of.seed, of.style, 1, of.stampLook), of.size, of.style);
+    packAutoStamps(autoStampEntries(scatterAutoStamps(masks, of.size, of.seed, of.style, 1, of.stampLook), of.size, of.style));
 
 const everywhere = (value: number, channels: ('land' | 'forest')[]) => {
     const masks = createMaskSet(260, 180, 8);
@@ -43,7 +43,7 @@ function forestAt(masks: MaskSet, x: number, y: number, white = true): { rect: D
 }
 
 describe('auto stamps of a world', () => {
-    let shown: AutoStampEntry[][];
+    let shown: AutoColumns[];
 
     beforeEach(() => {
         stubTerrainWorker(vi.stubGlobal);
@@ -103,7 +103,7 @@ describe('auto stamps of a world', () => {
         expect(masks.data.every((d) => d.byteLength > 0)).toBe(true);
         expect(sameMasks(FakeTerrainWorker.last.runner.masks, masks)).toBe(true);
         expect(shown.at(-1)).toEqual(fresh(masks));
-        expect(shown.at(-1)?.length).toBeGreaterThan(0);
+        expect(shown.at(-1)?.count).toBeGreaterThan(0);
     });
 
     it.each(['inkarnate', 'bright'] as const)('gives the same painted stamps as on this thread, in the same order (%s)', async (atlasTone) => {
@@ -123,10 +123,10 @@ describe('auto stamps of a world', () => {
 
         const { size, seed, style } = painted;
 
-        const expected = autoStampEntries(scatterAutoStamps(masks, size, seed, style, 1, 'painted', atlasTone), size, style, 1, atlasTone);
+        const expected = packAutoStamps(autoStampEntries(scatterAutoStamps(masks, size, seed, style, 1, 'painted', atlasTone), size, style, 1, atlasTone));
 
         expect(shown).toEqual([expected]);
-        expect(expected.length).toBeGreaterThan(0);
+        expect(expected.count).toBeGreaterThan(0);
     });
 
     it('twenty quick strokes cost three runs: the first, and what was latest when it ended', async () => {

@@ -3,9 +3,11 @@ import { pickVariant } from './variant-tone';
 
 import { STAMP_CATALOG, stampVariants } from '@/lib/constants/terrain/stamps';
 import { refScale } from '@/lib/constants/terrain/world-channels';
-import type { AutoStampEntry } from '@/lib/utils/canvas/terrain/stamp-batch';
-import type { AutoStamp } from '@/lib/utils/terrain/world/auto-stamps';
+import { type AutoColumns, type AutoStampEntry, packAutoStamps } from '@/lib/utils/canvas/terrain/auto-columns';
+import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
+import { type AutoStamp, scatterAutoStamps } from '@/lib/utils/terrain/world/auto-stamps';
 import { DESERT_MOUNT, isMountSymbol, isWmCategory } from '@/lib/utils/terrain/world/painted-pick';
+import type { ScatterParams } from '@/lib/workers/terrain-jobs';
 import type { AtlasTone, TerrainStyle } from '@/types/terrain';
 
 const MOUNT_ANCHOR = 0.9;
@@ -69,3 +71,7 @@ export function autoStampEntries(
         ];
     });
 }
+
+/** The automatic stamps of a world, ready for the batch. */
+export const scatterColumns = (set: MaskSet, { size, seed, style, worldScale, look, tone }: ScatterParams): AutoColumns =>
+    packAutoStamps(autoStampEntries(scatterAutoStamps(set, size, seed, style, worldScale, look, tone), size, style, worldScale, tone));

@@ -2,7 +2,8 @@ import { stampImage } from '@/lib/constants/terrain';
 import { atlasTable, STAMP_HUE } from '@/lib/constants/terrain/atlas';
 import { stampVariants } from '@/lib/constants/terrain/stamps';
 import { atlasToneOf, SEA_STAMP_CATEGORIES } from '@/lib/constants/terrain/world-channels';
-import { type AutoRows, type AutoStampEntry, createAutoRows } from '@/lib/utils/canvas/terrain/auto-rows';
+import { type AutoColumns, NO_AUTO_STAMPS } from '@/lib/utils/canvas/terrain/auto-columns';
+import { type AutoRows, createAutoRows } from '@/lib/utils/canvas/terrain/auto-rows';
 import { STAMP_STRIDE, type StampRow, writeRow } from '@/lib/utils/canvas/terrain/instance-row';
 import { type AtlasChange, createStampAtlas, type StampAtlas } from '@/lib/utils/canvas/terrain/stamp-atlas';
 import { stampGradeOn } from '@/lib/utils/canvas/terrain/stamp-draw';
@@ -12,8 +13,6 @@ import { DESERT_LEVEL, DESERT_MOUNT, desertMountOf, isMountSymbol, isSettlementS
 import type { TerrainScene, TerrainStamp } from '@/types/terrain';
 
 export const isSeaStamp = (t: string) => (SEA_STAMP_CATEGORIES as readonly string[]).includes(t);
-
-export type { AutoStampEntry };
 
 /** What the stamps take from the ground of a painted world; any part may be missing. */
 export type StampGround = Partial<Pick<GroundSampler, 'tint' | 'snow' | 'desert' | 'version'>>;
@@ -45,13 +44,13 @@ export interface StampCache {
     atlas: StampAtlas;
     /** Stamps never change in place, so each is looked up once while scene and ground stay as `key` says. */
     hand: { key: string; of: WeakMap<TerrainStamp, HandStamp> };
-    auto: { of: readonly AutoStampEntry[]; rows: AutoRows };
+    auto: { of: AutoColumns; rows: AutoRows };
 }
 
 export const createStampCache = (): StampCache => ({
     atlas: createStampAtlas(),
     hand: { key: '', of: new WeakMap() },
-    auto: { of: [], rows: createAutoRows([]) },
+    auto: { of: NO_AUTO_STAMPS, rows: createAutoRows(NO_AUTO_STAMPS) },
 });
 
 const cellPxOf = (scene: TerrainScene) => (scene.battle ? scene.size.w / scene.battle.cols : 16);
@@ -133,7 +132,7 @@ export function buildStampBatch(
     scene: TerrainScene,
     stamps: TerrainStamp[],
     images: Map<string, TexImageSource>,
-    auto: AutoStampEntry[] = [],
+    auto: AutoColumns = NO_AUTO_STAMPS,
     ground: StampGround = {},
     cache: StampCache = createStampCache(),
 ): StampBatch {
