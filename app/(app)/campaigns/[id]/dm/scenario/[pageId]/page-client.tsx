@@ -98,6 +98,8 @@ function ScenarioPageBody({
 
     const { slots, attach } = useEditorSlots();
 
+    const { bar, sections, inspector, banner } = attach;
+
     const layout = useDeskLayout();
 
     const isScene = page.kind === 'scene';
@@ -145,14 +147,13 @@ function ScenarioPageBody({
             <PageBar
                 campaignId={campaignId}
                 page={page}
-                edit={edit}
+                editor={{ session: edit, slot: bar }}
                 reading={reading}
                 zones={zones}
                 ai={{
                     enabled: aiEnabled,
                     pendingCount: ai.proposals.pendingCount,
                 }}
-                slot={attach.bar}
                 on={{
                     versions: () => setVersionsOpen(true),
                     sheet: playEnabled ? zones.right.open : undefined,
@@ -176,14 +177,14 @@ function ScenarioPageBody({
                             mode={editing ? 'edit' : 'read'}
                             sections={{
                                 active: reading.activeSection,
-                                slot: attach.sections,
+                                slot: sections,
                             }}
                             played={played}
                             onPick={pickSection}
                         />
                     ),
                     context: !zones.context.mounted ? undefined : editing ? (
-                        <div ref={attach.inspector} className="sd-inspector-slot" />
+                        <div ref={inspector} className="sd-inspector-slot" />
                     ) : (
                         <SceneContextPanel
                             campaignId={campaignId}
@@ -205,7 +206,7 @@ function ScenarioPageBody({
                     theme={{ value: theme, onChange: setTheme }}
                     focus={{ on: zones.focus, toggle: zones.toggleFocus }}
                     playing={playEnabled}
-                    editSlot={editing ? attach.banner : undefined}
+                    editSlot={editing ? banner : undefined}
                 />
                 <PageStory
                     campaignId={campaignId}

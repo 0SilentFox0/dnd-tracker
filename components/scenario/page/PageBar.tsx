@@ -18,21 +18,22 @@ import type { ScenarioPage } from '@/types/scenario';
 export function PageBar({
     campaignId,
     page,
-    edit,
+    editor: { session: edit, slot },
     reading: { sceneOrder, sectionIds, activeIndex, jumpTo, collapse },
     zones,
     ai,
-    slot,
     on,
 }: {
     campaignId: string;
     page: ScenarioPage;
-    edit: ScenarioEditSession;
+    /** `slot`: where the editor puts its save state and "Done". */
+    editor: {
+        session: ScenarioEditSession;
+        slot: (el: HTMLElement | null) => void;
+    };
     reading: SceneReading;
     zones: ReturnType<typeof useDeskZones>;
     ai: { enabled: boolean; pendingCount: number };
-    /** Where the editor puts its save state and "Done". */
-    slot: (el: HTMLElement | null) => void;
     on: { versions: () => void; sheet?: (name: RightSheet) => void };
 }) {
     const summary = useGenerateScenarioSummary(campaignId);

@@ -8,9 +8,9 @@ import { AcquaintanceDialog } from './acquaintance/AcquaintanceDialog';
 import { useAcquaintanceTool } from './acquaintance/useAcquaintanceTool';
 import { SaveStatus } from './chrome/SaveStatus';
 import { ScenarioToolbar } from './chrome/ScenarioToolbar';
-import { EditorDeskParts } from './EditorDeskParts';
 import { EditorSections } from './rows/EditorSections';
 import { useStructureOps } from './structure/useStructureOps';
+import { EditorDeskParts } from './EditorDeskParts';
 import { useAutoTag } from './useAutoTag';
 import { useEditorCell } from './useEditorCell';
 import { type EditorHandle, useEditorFinish } from './useEditorFinish';
@@ -172,9 +172,9 @@ export function ScenarioEditor({
                         active && active.sectionId === inspected?.id
                             ? active.rowId
                             : null,
+                    pageForm,
                 }}
                 draft={draft}
-                pageForm={pageForm}
             />
             <div ref={toolbarRef} className="sb-toolbar-wrap">
                 <ScenarioToolbar
