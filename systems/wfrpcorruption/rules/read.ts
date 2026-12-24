@@ -1,4 +1,3 @@
-import { CHARACTERISTIC_KEYS } from '../characteristics/constants';
 import { MUTATIONS_MAX, POINTS_MAX, REASON_MAX } from './constants';
 import type {
     CorruptionState,
@@ -9,10 +8,12 @@ import type {
 
 import { isRecord } from '@/lib/utils/common/is-record';
 import {
+    CHARACTERISTIC_KEYS,
+    isInt,
+    isStr,
     SIGNED_EFFECT_LIMITS,
     SIGNED_EFFECTS_MAX,
-} from '@/systems/wfrp/constants/table-effects';
-import { isInt, isStr } from '@/systems/wfrp/rules/guards';
+} from '@/systems/wfrp/rules/public';
 import type { LogLine } from '@/types/text';
 
 const hasOnly = (v: Record<string, unknown>, allowed: string[]) =>

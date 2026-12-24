@@ -7,7 +7,7 @@ import { MutationEffects } from '../MutationEffects';
 
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
-import type { GrantSummary } from '@/systems/wfrp/rules/corruption/types';
+import type { GrantSummary } from '@/systems/wfrpcorruption/rules/types';
 
 enableRealIntl();
 

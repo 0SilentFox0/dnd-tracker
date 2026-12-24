@@ -1,7 +1,6 @@
-import type { CharacteristicKey } from '../characteristics/constants';
-import type { TestOutcome } from '../percentile/resolve';
 import type { ExposureDegree, ExposureSkill } from './constants';
 
+import type { CharacteristicKey, TestOutcome } from '@/systems/wfrp/rules/public';
 import type { LogLine } from '@/types/text';
 
 export type MutationKind = 'physical' | 'mental';

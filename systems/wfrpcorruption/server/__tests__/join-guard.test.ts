@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
-import { soulLostGuard } from '@/systems/wfrp/server/join-guard';
+import { soulLostGuard } from '@/systems/wfrpcorruption/server/join-guard';
 
 describe('soulLostGuard', () => {
     it('blocks a character whose soul is lost', () => {

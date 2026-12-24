@@ -1,4 +1,4 @@
-import type { DifficultyKey } from '../percentile/difficulty';
+import type { DifficultyKey } from '@/systems/wfrp/rules/public';
 
 export const GRANT_MAX = 10;
 export const POINTS_MAX = 999;

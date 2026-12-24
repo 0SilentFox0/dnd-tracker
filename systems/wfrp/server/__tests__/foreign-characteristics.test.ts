@@ -72,7 +72,7 @@ import {
 import {
     grantCorruption,
     undoCorruption,
-} from '@/systems/wfrp/server/corruption-handler';
+} from '@/systems/wfrpcorruption/server/handler';
 import {
     passPeriod,
     setDowntime,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { MutationEffect } from '../../corruption/types';
+import type { MutationEffect } from '@/systems/wfrpcorruption/rules/types';
 import { foldCharacteristics } from '../fold';
 
 import {

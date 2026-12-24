@@ -8,12 +8,12 @@ import { lockCharacters } from '@/lib/server/characters/lock';
 import { writeCharacterLog } from '@/lib/server/characters/log';
 import { ContentError } from '@/lib/server/content/errors';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
-import { planExposureTest } from '@/systems/wfrp/rules/corruption/exposure';
-import { planGrant } from '@/systems/wfrp/rules/corruption/plan-grant';
+import { planExposureTest } from '@/systems/wfrpcorruption/rules/exposure';
+import { planGrant } from '@/systems/wfrpcorruption/rules/plan-grant';
 import {
     grantCorruption,
     undoCorruption,
-} from '@/systems/wfrp/server/corruption-handler';
+} from '@/systems/wfrpcorruption/server/handler';
 
 vi.mock('@/lib/db', () => ({
     prisma: { $transaction: vi.fn(), character: { update: vi.fn() } },
@@ -23,10 +23,10 @@ vi.mock('@/lib/server/characters/battle-lock', () => ({
 }));
 vi.mock('@/lib/server/characters/lock', () => ({ lockCharacters: vi.fn() }));
 vi.mock('@/lib/server/characters/log', () => ({ writeCharacterLog: vi.fn() }));
-vi.mock('@/systems/wfrp/rules/corruption/exposure', () => ({
+vi.mock('@/systems/wfrpcorruption/rules/exposure', () => ({
     planExposureTest: vi.fn(),
 }));
-vi.mock('@/systems/wfrp/rules/corruption/plan-grant', () => ({
+vi.mock('@/systems/wfrpcorruption/rules/plan-grant', () => ({
     planGrant: vi.fn(),
 }));
 

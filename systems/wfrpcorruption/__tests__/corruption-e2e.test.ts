@@ -66,17 +66,17 @@ import { preserveServerOwned } from '@/systems/wfrp/rules/characteristics/privac
 import type {
     CorruptionGrantResult,
     CorruptionUndoResult,
-} from '@/systems/wfrp/rules/corruption/api-types';
+} from '@/systems/wfrpcorruption/rules/api-types';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { PARTICIPANT_SLOT } from '@/systems/wfrp/rules/slots';
 import { SHEET_SLOT } from '@/systems/wfrp/rules/slots';
 import {
     corruptionGrantSchema,
     corruptionUndoSchema,
-} from '@/systems/wfrp/server/corruption-schemas';
+} from '@/systems/wfrpcorruption/server/schemas';
 import { advanceOperation } from '@/systems/wfrp/server/operations/advance';
-import { corruptionGrantOperation } from '@/systems/wfrp/server/operations/corruption';
-import { corruptionUndoOperation } from '@/systems/wfrp/server/operations/corruption-undo';
+import { corruptionGrantOperation } from '@/systems/wfrpcorruption/server/operations/grant';
+import { corruptionUndoOperation } from '@/systems/wfrpcorruption/server/operations/undo';
 import { downtimeSetOperation } from '@/systems/wfrpdowntime/server/operations/set';
 
 const hero = (

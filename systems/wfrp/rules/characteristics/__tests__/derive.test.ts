@@ -12,7 +12,7 @@ import {
 import { foldCharacteristics, heroWounds } from '../fold';
 import { type Characteristics, CharacteristicsSchema } from '../schema';
 
-import type { MutationEffect } from '@/systems/wfrp/rules/corruption/types';
+import type { MutationEffect } from '@/systems/wfrpcorruption/rules/types';
 
 const make = (patch: Record<string, unknown> = {}): Characteristics =>
     CharacteristicsSchema.parse(patch);

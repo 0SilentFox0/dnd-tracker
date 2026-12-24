@@ -1,7 +1,8 @@
-import { bonus } from '../characteristics/derive';
-import type { Characteristics } from '../characteristics/keys';
-import { hasTalentIn } from '../traits/talents';
-
+import {
+    bonus,
+    type Characteristics,
+    hasTalentIn,
+} from '@/systems/wfrp/rules/public';
 import type { Ability } from '@/types/abilities';
 
 /** Untainted Soul doubles what a hero bears before a mutation test; `c` is folded */

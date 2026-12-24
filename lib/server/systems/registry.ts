@@ -15,6 +15,7 @@ import { INSPIRATION_MODULE_SERVER } from '@/systems/inspiration/server';
 import { MORALE_MODULE_SERVER } from '@/systems/morale/server';
 import { SKILLTREES_MODULE_SERVER } from '@/systems/skilltrees/server';
 import { WFRP_MODULE_SERVER } from '@/systems/wfrp/server';
+import { WFRPCORRUPTION_MODULE_SERVER } from '@/systems/wfrpcorruption/server';
 import { WFRPDOWNTIME_MODULE_SERVER } from '@/systems/wfrpdowntime/server';
 import { WFRPPSYCHOLOGY_MODULE_SERVER } from '@/systems/wfrppsychology/server';
 // </systems:generated>
@@ -29,6 +30,7 @@ export const MODULE_SERVER: Record<string, ModuleEntry<SystemServer>> = {
     morale: MORALE_MODULE_SERVER,
     skilltrees: SKILLTREES_MODULE_SERVER,
     wfrp: WFRP_MODULE_SERVER,
+    wfrpcorruption: WFRPCORRUPTION_MODULE_SERVER,
     wfrpdowntime: WFRPDOWNTIME_MODULE_SERVER,
     wfrppsychology: WFRPPSYCHOLOGY_MODULE_SERVER,
     // </systems:generated>

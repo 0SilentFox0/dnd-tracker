@@ -1,10 +1,3 @@
-import { bonus, skillTarget, value } from '../characteristics/derive';
-import { foldCharacteristics } from '../characteristics/fold';
-import type { Characteristics } from '../characteristics/keys';
-import { editionOf } from '../edition';
-import type { WfrpRulesRef } from '../extensions';
-import { DIFFICULTY_SL, resolvePercentileTest } from '../percentile';
-import { rollSlot, rowText } from '../tables/resolve';
 import {
     CANON_BODY_MAX_ROLL,
     CORRUPTION_TEST_DIFFICULTY,
@@ -27,6 +20,19 @@ import {
 import { type Ruleset } from '@/lib/utils/battle/kit';
 import { rollDie } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';
+import {
+    bonus,
+    type Characteristics,
+    DIFFICULTY_SL,
+    editionOf,
+    foldCharacteristics,
+    resolvePercentileTest,
+    rollSlot,
+    rowText,
+    skillTarget,
+    value,
+    type WfrpRulesRef,
+} from '@/systems/wfrp/rules/public';
 
 export type GrantPresets = { test?: number; type?: number; row?: number };
 

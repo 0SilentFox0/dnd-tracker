@@ -1,19 +1,19 @@
-import type { CharacteristicKey } from '../characteristics/constants';
 import type { CorruptionState, MutationEffect } from './types';
 
-export type CorruptionModifiers = {
-    characteristics: Partial<Record<CharacteristicKey, number>>;
-    move: number;
-    maxWounds: number;
-};
+import type {
+    CharacteristicKey,
+    CharacteristicModifiers,
+} from '@/systems/wfrp/rules/public';
 
-export const EMPTY_MODIFIERS: CorruptionModifiers = {
+export const EMPTY_MODIFIERS: CharacteristicModifiers = {
     characteristics: {},
     move: 0,
     maxWounds: 0,
 };
 
-export function modifiersOf(state?: CorruptionState): CorruptionModifiers {
+export function modifiersOf(
+    state?: CorruptionState
+): CharacteristicModifiers {
     if (!state?.mutations.length) return EMPTY_MODIFIERS;
 
     const characteristics: Partial<Record<CharacteristicKey, number>> = {};

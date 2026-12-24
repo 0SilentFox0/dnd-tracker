@@ -8,12 +8,12 @@ import { GrantSummaryView } from './GrantSummaryView';
 
 import { UndoableResultDialog } from '@/components/common/dialogs/UndoableResultDialog';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
+import { editionOf } from '@/systems/wfrp/rules/public';
 import {
     useGrantCorruption,
     useGrantForm,
     useUndoCorruption,
-} from '@/systems/wfrp/hooks/corruption';
-import { editionOf } from '@/systems/wfrp/rules/edition';
+} from '@/systems/wfrpcorruption/hooks';
 
 export function GrantCorruptionDialog({
     campaignId,

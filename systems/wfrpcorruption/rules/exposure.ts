@@ -1,11 +1,3 @@
-import { skillTarget, value } from '../characteristics/derive';
-import { foldCharacteristics } from '../characteristics/fold';
-import type { Characteristics } from '../characteristics/keys';
-import type { WfrpRulesRef } from '../extensions';
-import { DIFFICULTY_SL, resolvePercentileTest } from '../percentile';
-import type { TestOutcome } from '../percentile/resolve';
-import { testKeyMatches } from '../percentile/test-bonus';
-import { WFRP_TEST_GROUPS } from '../percentile/test-groups';
 import {
     CORRUPTION_TEST_DIFFICULTY,
     EXPOSURE_POINTS,
@@ -14,6 +6,18 @@ import {
 } from './constants';
 
 import type { Rng } from '@/lib/utils/common/rng';
+import {
+    type Characteristics,
+    DIFFICULTY_SL,
+    foldCharacteristics,
+    resolvePercentileTest,
+    skillTarget,
+    testKeyMatches,
+    type TestOutcome,
+    value,
+    WFRP_TEST_GROUPS,
+    type WfrpRulesRef,
+} from '@/systems/wfrp/rules/public';
 import type { ActiveEffect } from '@/types/battle';
 
 export type ExposureInput = {

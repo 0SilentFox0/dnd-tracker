@@ -4,7 +4,7 @@ import {
     type ExposureDegree,
     type ExposureSkill,
     GRANT_MAX,
-} from '@/systems/wfrp/rules/corruption/constants';
+} from '@/systems/wfrpcorruption/rules/constants';
 
 export interface GrantForm {
     manual: boolean;

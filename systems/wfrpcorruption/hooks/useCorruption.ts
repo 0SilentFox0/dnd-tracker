@@ -5,8 +5,8 @@ import { useTranslations } from 'next-intl';
 import {
     postCorruptionGrant,
     postCorruptionUndo,
-} from '@/systems/wfrp/api/corruption';
-import { useSheetMutation } from '@/systems/wfrp/hooks/useSheetMutation';
+} from '@/systems/wfrpcorruption/api/corruption';
+import { useSheetMutation } from '@/systems/wfrp/hooks/public';
 
 export function useGrantCorruption(campaignId: string, characterId: string) {
     const t = useTranslations('wfrpCorruption.errors');

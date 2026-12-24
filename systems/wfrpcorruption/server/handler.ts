@@ -10,35 +10,35 @@ import {
     writeCharacterLog,
 } from '@/lib/server/systems/kit';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
-import { foldCharacteristics } from '@/systems/wfrp/rules/characteristics/fold';
-import { keepForeign } from '@/systems/wfrp/rules/characteristics/foreign';
-import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
+import {
+    editionOf,
+    foldCharacteristics,
+    keepForeign,
+    readCharacteristics,
+    WFRP_ERRORS,
+} from '@/systems/wfrp/rules/public';
+import {
+    assertActiveCharacter,
+    loadTalentFeats,
+    type LockedCharacter,
+    talentAbilitiesOf,
+    type Tx,
+    withLockedCharacter,
+} from '@/systems/wfrp/server/public';
 import type {
     CorruptionGrantResult,
     CorruptionUndoResult,
-} from '@/systems/wfrp/rules/corruption/api-types';
-import { planExposureTest } from '@/systems/wfrp/rules/corruption/exposure';
-import { planGrant } from '@/systems/wfrp/rules/corruption/plan-grant';
-import { corruptionSpeciesOf } from '@/systems/wfrp/rules/corruption/species';
-import { corruptionThreshold } from '@/systems/wfrp/rules/corruption/threshold';
-import { EMPTY_CORRUPTION } from '@/systems/wfrp/rules/corruption/types';
-import { planCorruptionUndo } from '@/systems/wfrp/rules/corruption/undo';
-import { editionOf } from '@/systems/wfrp/rules/edition';
+} from '@/systems/wfrpcorruption/rules/api-types';
+import { planExposureTest } from '@/systems/wfrpcorruption/rules/exposure';
+import { planGrant } from '@/systems/wfrpcorruption/rules/plan-grant';
+import { corruptionSpeciesOf } from '@/systems/wfrpcorruption/rules/species';
+import { corruptionThreshold } from '@/systems/wfrpcorruption/rules/threshold';
+import { EMPTY_CORRUPTION } from '@/systems/wfrpcorruption/rules/types';
+import { planCorruptionUndo } from '@/systems/wfrpcorruption/rules/undo';
 import type {
     CorruptionGrantInput,
     CorruptionUndoInput,
-} from '@/systems/wfrp/server/corruption-schemas';
-import {
-    assertActiveCharacter,
-    type LockedCharacter,
-    type Tx,
-    withLockedCharacter,
-} from '@/systems/wfrp/server/locked-character';
-import {
-    loadTalentFeats,
-    talentAbilitiesOf,
-} from '@/systems/wfrp/server/talents';
+} from '@/systems/wfrpcorruption/server/schemas';
 
 function prepare(gate: CharacterGate) {
     const corruption = ruleSystemOf(gate.access.campaign.rules).corruption;

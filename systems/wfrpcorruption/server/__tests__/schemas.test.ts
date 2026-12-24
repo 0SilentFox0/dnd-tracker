@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { corruptionGrantSchema } from '../corruption-schemas';
+import { corruptionGrantSchema } from '../schemas';
 
 describe('corruptionGrantSchema', () => {
     it('accepts the manual form', () => {

@@ -5,7 +5,7 @@ import {
     EXPOSURE_SKILLS,
     GRANT_MAX as CORRUPTION_GRANT_MAX,
     REASON_MAX as CORRUPTION_REASON_MAX,
-} from '@/systems/wfrp/rules/corruption/constants';
+} from '@/systems/wfrpcorruption/rules/constants';
 
 const reason = z.string().trim().min(1).max(CORRUPTION_REASON_MAX);
 

@@ -508,6 +508,10 @@
       "name": "Opportunity attacks",
       "summary": "Leaving a melee reach provokes an attack of opportunity."
     },
+    "wfrpcorruption": {
+      "name": "Corruption",
+      "summary": "Corruption points for dark temptations, and mutations of body and mind that change a hero's characteristics."
+    },
     "wfrpdowntime": {
       "name": "Downtime",
       "summary": "Endeavours between adventures: earning, training, healing, ailments and events of the passed period."

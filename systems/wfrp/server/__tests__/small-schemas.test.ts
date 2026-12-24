@@ -5,7 +5,7 @@ import { WfrpFortuneInputSchema } from '@/systems/wfrp/server/attack-input';
 import {
     corruptionGrantSchema,
     corruptionUndoSchema,
-} from '@/systems/wfrp/server/corruption-schemas';
+} from '@/systems/wfrpcorruption/server/schemas';
 import {
     advanceSchema,
     careerAdvanceSchema,

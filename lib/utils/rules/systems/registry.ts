@@ -24,6 +24,7 @@ import { RETALIATION_ABILITY_MODULE } from '@/systems/retaliation/rules/ability-
 import { SKILLTREES_MODULE } from '@/systems/skilltrees';
 import { WFRP_MODULE } from '@/systems/wfrp';
 import { WFRP_ABILITY_MODULE } from '@/systems/wfrp/rules/ability-install';
+import { WFRPCORRUPTION_MODULE } from '@/systems/wfrpcorruption';
 import { WFRPDOWNTIME_MODULE } from '@/systems/wfrpdowntime';
 import { WFRPPSYCHOLOGY_MODULE } from '@/systems/wfrppsychology';
 // </systems:generated>
@@ -42,6 +43,7 @@ export const MODULES: Record<string, ModuleEntry<RuleSystemDefinition>> = {
     retaliation: RETALIATION_MODULE,
     skilltrees: SKILLTREES_MODULE,
     wfrp: WFRP_MODULE,
+    wfrpcorruption: WFRPCORRUPTION_MODULE,
     wfrpdowntime: WFRPDOWNTIME_MODULE,
     wfrppsychology: WFRPPSYCHOLOGY_MODULE,
     // </systems:generated>

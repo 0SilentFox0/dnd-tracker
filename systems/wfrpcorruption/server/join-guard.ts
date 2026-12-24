@@ -1,7 +1,7 @@
 import type { CharacterJoinGuard } from '@/lib/server/systems/types';
 import { isRecord } from '@/lib/utils/common/is-record';
-import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
-import { readCorruption } from '@/systems/wfrp/rules/corruption/read';
+import { WFRP_ERRORS } from '@/systems/wfrp/rules/public';
+import { readCorruption } from '@/systems/wfrpcorruption/rules/read';
 
 export const soulLostGuard: CharacterJoinGuard = ({ characteristics }) =>
     isRecord(characteristics) &&

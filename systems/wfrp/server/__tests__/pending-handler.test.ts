@@ -8,7 +8,7 @@ import { ContentError } from '@/lib/server/content/errors';
 import { writeCharacterLog } from '@/lib/server/systems/kit';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import { AILMENTS_MAX } from '@/systems/wfrp/rules/spell-state';
-import { grantCorruptionIn } from '@/systems/wfrp/server/corruption-handler';
+import { grantCorruptionIn } from '@/systems/wfrpcorruption/server/handler';
 import { settlePending } from '@/systems/wfrp/server/pending-handler';
 
 vi.mock('@/lib/db', () => ({
@@ -19,7 +19,7 @@ vi.mock('@/lib/server/characters/battle-lock', () => ({
 }));
 vi.mock('@/lib/server/characters/lock', () => ({ lockCharacters: vi.fn() }));
 vi.mock('@/lib/server/characters/log', () => ({ writeCharacterLog: vi.fn() }));
-vi.mock('@/systems/wfrp/server/corruption-handler', async (orig) => ({
+vi.mock('@/systems/wfrpcorruption/server/handler', async (orig) => ({
     ...(await orig<object>()),
     grantCorruptionIn: vi.fn(),
 }));

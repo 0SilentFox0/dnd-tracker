@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { SwitchField } from '@/components/ui/switch-field';
-import type { GrantForm } from '@/systems/wfrp/hooks/corruption';
+import type { GrantForm } from '@/systems/wfrpcorruption/hooks';
 import {
     EXPOSURE_DEGREES,
     EXPOSURE_SKILLS,
@@ -14,7 +14,7 @@ import {
     type ExposureSkill,
     GRANT_MAX,
     REASON_MAX as CORRUPTION_REASON_MAX,
-} from '@/systems/wfrp/rules/corruption/constants';
+} from '@/systems/wfrpcorruption/rules/constants';
 
 export function GrantFields({
     form,

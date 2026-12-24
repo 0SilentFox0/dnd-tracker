@@ -5,7 +5,7 @@ import type {
     CorruptionGrantResult,
     CorruptionUndoBody,
     CorruptionUndoResult,
-} from '@/systems/wfrp/rules/corruption/api-types';
+} from '@/systems/wfrpcorruption/rules/api-types';
 
 export const postCorruptionGrant = (
     campaignId: string,

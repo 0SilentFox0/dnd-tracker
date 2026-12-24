@@ -20,11 +20,6 @@ const GROUPS: Record<string, readonly RegExp[]> = {
         /^ui\/(Advancement|(advancement|careers|dm)\/|rules\/AdvancementSection)/,
         /^api\/(careers|advancement)\./,
     ],
-    corruption: [
-        /^(rules|hooks|ui)\/corruption\//,
-        /^server\/(corruption-|join-guard|operations\/corruption)/,
-        /^api\/corruption\./,
-    ],
     creation: [
         /^(rules|hooks|ui)\/creation\//,
         /^server\/(draft\/|race-profile)/,

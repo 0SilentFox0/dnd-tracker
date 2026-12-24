@@ -1,11 +1,11 @@
 import type {
     ExposureDegree,
     ExposureSkill,
-} from '@/systems/wfrp/rules/corruption/constants';
+} from '@/systems/wfrpcorruption/rules/constants';
 import type {
     CorruptionState,
     GrantSummary,
-} from '@/systems/wfrp/rules/corruption/types';
+} from '@/systems/wfrpcorruption/rules/types';
 
 export type CorruptionGrantBody =
     | { points: number; reason: string }

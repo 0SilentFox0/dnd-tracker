@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { MutationEffects } from './MutationEffects';
 
 import { useText } from '@/lib/i18n/use-text';
-import type { GrantSummary } from '@/systems/wfrp/rules/corruption/types';
+import type { GrantSummary } from '@/systems/wfrpcorruption/rules/types';
 
 export function GrantSummaryView({
     summary,

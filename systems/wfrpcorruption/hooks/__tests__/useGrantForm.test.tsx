@@ -2,7 +2,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { useGrantForm } from '@/systems/wfrp/hooks/corruption/useGrantForm';
+import { useGrantForm } from '@/systems/wfrpcorruption/hooks/useGrantForm';
 
 describe('useGrantForm', () => {
     it('starts in exposure mode with defaults when exposure is available', () => {

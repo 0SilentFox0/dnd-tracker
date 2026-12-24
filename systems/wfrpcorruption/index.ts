@@ -2,23 +2,21 @@ import {
     CORRUPTION_FOLD,
     CORRUPTION_READER,
     corruptionSheet,
-} from '../corruption/characteristics';
-import { describeCorruptionLog } from '../corruption/log';
+} from './rules/characteristics';
+import { describeCorruptionLog } from './rules/log';
 
-import type { Addon } from '@/lib/utils/rules/systems/compose';
+import { defineAddon } from '@/lib/utils/rules/systems/compose';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 
-export const CORRUPTION_GROUP: Addon<RuleSystemDefinition> = {
-    id: 'corruption',
-    build: () => ({
-        ext: {
-            wfrp: {
-                characteristicReaders: [CORRUPTION_READER],
-                characteristicFolds: [CORRUPTION_FOLD],
-                sheetParts: [corruptionSheet],
-            },
+export const WFRPCORRUPTION_MODULE = defineAddon<RuleSystemDefinition>(() => ({
+    ext: {
+        wfrp: {
+            characteristicReaders: [CORRUPTION_READER],
+            characteristicFolds: [CORRUPTION_FOLD],
+            sheetParts: [corruptionSheet],
+            tableSlots: ['mutationPhysical', 'mutationMental'],
         },
-        characterLog: { describe: [describeCorruptionLog] },
-        corruption: true,
-    }),
-};
+    },
+    characterLog: { describe: [describeCorruptionLog] },
+    corruption: true,
+}));

@@ -3,8 +3,8 @@ import {
     gateOptions,
     requireCharacterAccess,
 } from '@/lib/server/systems/kit';
-import { grantCorruption } from '@/systems/wfrp/server/corruption-handler';
-import { corruptionGrantSchema } from '@/systems/wfrp/server/corruption-schemas';
+import { grantCorruption } from '@/systems/wfrpcorruption/server/handler';
+import { corruptionGrantSchema } from '@/systems/wfrpcorruption/server/schemas';
 
 export const corruptionGrantOperation = defineCharacterOperation({
     name: 'corruption.grant',

@@ -37,7 +37,6 @@ export const WFRP_META = {
         characterLogTypes: [
             { id: 'career_set' },
             { id: 'career_advance' },
-            { id: 'corruption' },
         ],
     },
     i18n: {
@@ -63,14 +62,11 @@ export const WFRP_META = {
             rules: ['wfrpTables'],
         },
         pages: {
-            character: ['wfrpCorruption', 'wfrpCareers'],
-            dashboard: ['wfrpCorruption'],
+            character: ['wfrpCareers'],
             draft: ['wfrpCreation', 'wfrpStory'],
-            dmCharacter: ['wfrpCorruption'],
             dmSpells: ['wfrpMagicEditor'],
             dmRules: [
                 'battleWfrp',
-                'wfrpCorruption',
                 'wfrpCareers',
                 'wfrpMagic',
             ],
@@ -125,11 +121,6 @@ export const WFRP_META = {
         {
             id: '2026-11-20-wfrp-fate-fortune',
             date: '2026-11-20',
-            audience: 'all',
-        },
-        {
-            id: '2026-11-09-wfrp-corruption',
-            date: '2026-11-09',
             audience: 'all',
         },
         {

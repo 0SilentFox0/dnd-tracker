@@ -1,8 +1,8 @@
-import { GRANT_MAX } from '@/systems/wfrp/rules/corruption/constants';
-import { purgeCorruption } from '@/systems/wfrp/rules/corruption/purge';
-import { EMPTY_CORRUPTION } from '@/systems/wfrp/rules/corruption/types';
-import { grantCorruptionIn } from '@/systems/wfrp/server/corruption-handler';
-import type { PendingSettler } from '@/systems/wfrp/server/extensions';
+import type { PendingSettler } from '@/systems/wfrp/server/public';
+import { GRANT_MAX } from '@/systems/wfrpcorruption/rules/constants';
+import { purgeCorruption } from '@/systems/wfrpcorruption/rules/purge';
+import { EMPTY_CORRUPTION } from '@/systems/wfrpcorruption/rules/types';
+import { grantCorruptionIn } from '@/systems/wfrpcorruption/server/handler';
 
 /** Gained points go through the grant with its mutation test, lost ones are simply taken off */
 export const CORRUPTION_SETTLER: PendingSettler<'corruption'> = {

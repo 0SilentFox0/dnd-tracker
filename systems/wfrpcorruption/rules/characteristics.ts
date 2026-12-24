@@ -1,14 +1,14 @@
-import type {
-    CharacteristicFold,
-    CharacteristicReader,
-    SheetPart,
-} from '../characteristics/extension-types';
 import { modifiersOf } from './modifiers';
 import { readCorruption } from './read';
 import { corruptionThreshold } from './threshold';
 import type { CorruptionState, Mutation, MutationKind } from './types';
 
 import { resolvedAbilitiesOf } from '@/lib/utils/battle/kit';
+import type {
+    CharacteristicFold,
+    CharacteristicReader,
+    SheetPart,
+} from '@/systems/wfrp/rules/public';
 
 declare module '@/systems/wfrp/rules/characteristics/parts' {
     interface CharacteristicParts {

@@ -3,8 +3,8 @@
 import { useTranslations } from 'next-intl';
 
 import { useProfile } from '@/components/character-profile/ProfileContext';
-import { SHEET_SLOT } from '@/systems/wfrp/rules/slots';
-import { HeroStatTile } from '@/systems/wfrp/ui/HeroStatTile';
+import { SHEET_SLOT } from '@/systems/wfrp/rules/public';
+import { HeroStatTile } from '@/systems/wfrp/ui/public';
 
 export function CorruptionStat() {
     const { sheet } = useProfile();

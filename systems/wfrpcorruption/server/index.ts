@@ -5,16 +5,16 @@ import {
     withCharacterId,
 } from '@/lib/server/systems/kit';
 import type { SystemOperation, SystemServer } from '@/lib/server/systems/types';
-import type { Addon } from '@/lib/utils/rules/systems/compose';
+import { defineAddon } from '@/lib/utils/rules/systems/compose';
 import {
     corruptionExposureGrantSchema,
     corruptionManualGrantSchema,
     corruptionUndoSchema,
-} from '@/systems/wfrp/server/corruption-schemas';
-import { CORRUPTION_SETTLER } from '@/systems/wfrp/server/corruption-settle';
-import { soulLostGuard } from '@/systems/wfrp/server/join-guard';
-import { corruptionGrantOperation } from '@/systems/wfrp/server/operations/corruption';
-import { corruptionUndoOperation } from '@/systems/wfrp/server/operations/corruption-undo';
+} from '@/systems/wfrpcorruption/server/schemas';
+import { CORRUPTION_SETTLER } from '@/systems/wfrpcorruption/server/settle-corruption';
+import { soulLostGuard } from '@/systems/wfrpcorruption/server/join-guard';
+import { corruptionGrantOperation } from '@/systems/wfrpcorruption/server/operations/grant';
+import { corruptionUndoOperation } from '@/systems/wfrpcorruption/server/operations/undo';
 
 const operations: Record<string, SystemOperation> = {
     'corruption.grant': {
@@ -30,17 +30,14 @@ const operations: Record<string, SystemOperation> = {
     },
 };
 
-export const CORRUPTION_SERVER: Addon<SystemServer> = {
-    id: 'corruption',
-    build: () => ({
-        ext: { wfrp: { pendingSettlers: [CORRUPTION_SETTLER] } },
-        participant: { joinGuards: [soulLostGuard] },
-        operations,
-        routes: {
-            character: {
-                corruption: { POST: { operation: 'corruption.grant' } },
-                'corruption.undo': { POST: { operation: 'corruption.undo' } },
-            },
+export const WFRPCORRUPTION_MODULE_SERVER = defineAddon<SystemServer>(() => ({
+    ext: { wfrp: { pendingSettlers: [CORRUPTION_SETTLER] } },
+    participant: { joinGuards: [soulLostGuard] },
+    operations,
+    routes: {
+        character: {
+            corruption: { POST: { operation: 'corruption.grant' } },
+            'corruption.undo': { POST: { operation: 'corruption.undo' } },
         },
-    }),
-};
+    },
+}));

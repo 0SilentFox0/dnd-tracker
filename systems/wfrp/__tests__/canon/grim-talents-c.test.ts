@@ -16,7 +16,7 @@ import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
 import { applyWfrpConditionTo } from '@/systems/wfrp/rules/conditions/apply';
 import { attemptWfrpConditionEnd } from '@/systems/wfrp/rules/conditions/end-test';
 import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
-import { corruptionThreshold } from '@/systems/wfrp/rules/corruption/threshold';
+import { corruptionThreshold } from '@/systems/wfrpcorruption/rules/threshold';
 import { tickAilments } from '@/systems/wfrpdowntime/rules/ailments';
 import { resolveEndeavour } from '@/systems/wfrpdowntime/rules/endeavours';
 import { endeavourMods } from '@/systems/wfrpdowntime/rules/endeavours';

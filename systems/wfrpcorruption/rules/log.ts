@@ -1,5 +1,4 @@
-import { line, type LogDescriber, num } from '../log/describe';
-
+import { line, type LogDescriber, num } from '@/systems/wfrp/rules/public';
 import type { LogLine } from '@/types/text';
 
 export const describeCorruptionLog: LogDescriber = (kind, d) => {

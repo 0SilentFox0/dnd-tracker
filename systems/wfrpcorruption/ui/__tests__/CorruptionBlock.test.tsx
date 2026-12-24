@@ -20,7 +20,7 @@ vi.mock('@/lib/hooks/campaigns', async (orig) => ({
     ...(await orig<object>()),
     useCampaignRules: () => ({ data: {} }),
 }));
-vi.mock('@/systems/wfrp/hooks/corruption', async (orig) => ({
+vi.mock('@/systems/wfrpcorruption/hooks', async (orig) => ({
     ...(await orig<object>()),
     useGrantCorruption: () => ({ mutateOk: vi.fn(), isPending: false }),
     useUndoCorruption: () => ({ mutateOk: vi.fn(), isPending: false }),
