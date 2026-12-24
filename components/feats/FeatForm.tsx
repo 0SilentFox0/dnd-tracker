@@ -6,7 +6,6 @@ import { useTranslations } from 'next-intl';
 import { FeatBasicsTab } from './FeatBasicsTab';
 
 import { AbilityFormActions, AbilityListEditor } from '@/components/abilities';
-import { ChoiceListEditor } from '@/components/choices/editor/ChoiceListEditor';
 import { SourceNotes } from '@/components/content-import/shared/SourceNotes';
 import { FeatPreviewCard } from '@/components/feats/preview/FeatPreviewCard';
 import {
@@ -15,6 +14,8 @@ import {
     HudSection,
     type HudTab,
 } from '@/components/hud/form';
+import { systemUiOf } from '@/components/systems';
+import { useCampaignSystemSelection } from '@/lib/hooks/campaigns';
 import { useErrorTotals } from '@/lib/hooks/common';
 import { useFeatForm } from '@/lib/hooks/feats';
 import type { FeatData } from '@/types/choices';
@@ -39,6 +40,12 @@ export function FeatForm({
     const editor = useFeatForm(campaignId, id, initial);
 
     const { data, set } = editor.form;
+
+    const system = useCampaignSystemSelection(campaignId);
+
+    const Choices =
+        system &&
+        systemUiOf(system.key, system.modules).hero?.FeatFormTabs?.Choices;
 
     const preview = useDeferredValue(
         useMemo<FeatData>(() => ({ id, ...data }), [id, data])
@@ -82,26 +89,22 @@ export function FeatForm({
                 />
             ),
         },
-        ...(editor.status.advancement
-            ? []
-            : [
+        ...(Choices
+            ? [
                   {
                       id: 'choices' as const,
                       label: tc('tabs.choices'),
                       invalid: invalid.choices,
                       content: (
-                          <ChoiceListEditor
+                          <Choices
                               campaignId={campaignId}
-                              owner="feat"
-                              value={data.choices}
-                              onChange={(choices) =>
-                                  set((p) => ({ ...p, choices }))
-                              }
+                              form={editor.form}
                               onValidityChange={track('choices')}
                           />
                       ),
                   },
-              ]),
+              ]
+            : []),
     ];
 
     return (

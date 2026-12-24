@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { BackgroundBasicsTab } from './BackgroundBasicsTab';
 
-import { ChoiceListEditor } from '@/components/choices/editor/ChoiceListEditor';
+import { ChoiceListEditor } from '@/systems/d20/ui/hero/choices/editor/ChoiceListEditor';
 import { SourceNotes } from '@/components/content-import/shared/SourceNotes';
 import { HudForm, HudFormPage, HudSection } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';

@@ -4,17 +4,17 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { RACE_FORM_TAB, type RaceFormTabId } from './race-form-tabs';
-import { RaceEditFormSpellSlots } from './RaceEditFormSpellSlots';
 import { RaceEditFormStatModifiers } from './RaceEditFormStatModifiers';
 
 import { AbilityListEditor } from '@/components/abilities';
-import { ChoiceListEditor } from '@/components/choices/editor/ChoiceListEditor';
 import { ColorField } from '@/components/common/fields/ColorField';
 import { ImageUpload } from '@/components/common/fields/ImageUpload';
 import { HudSection, type HudTab } from '@/components/hud/form';
+import { systemUiOf } from '@/components/systems';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { useCampaignSystemSelection } from '@/lib/hooks/campaigns';
 import type { ConversionIssue } from '@/lib/utils/abilities/schema';
 import type { RaceFormData } from '@/types/races';
 
@@ -31,14 +31,21 @@ export interface RaceFormTabsInput {
 
 export function useRaceFormTabs({
     campaignId,
-    form: { data: formData, set: setFormData },
+    form,
     compact = false,
     abilityIssues,
     onAbilitiesValidityChange,
 }: RaceFormTabsInput): HudTab<RaceFormTabId>[] {
+    const { data: formData, set: setFormData } = form;
+
     const t = useTranslations('races');
 
     const tc = useTranslations('common');
+
+    const system = useCampaignSystemSelection(campaignId);
+
+    const parts =
+        system && systemUiOf(system.key, system.modules).hero?.RaceFormTabs;
 
     const [abilityErrors, setAbilityErrors] = useState(0);
 
@@ -157,19 +164,9 @@ export function useRaceFormTabs({
                         />
                     </HudSection>
 
-                    <HudSection
-                        title={t('form.slotsTitle')}
-                        className="space-y-2"
-                        panel
-                    >
-                        <p className="text-xs text-muted-foreground">
-                            {t('form.slotsHint')}
-                        </p>
-                        <RaceEditFormSpellSlots
-                            formData={formData}
-                            setFormData={setFormData}
-                        />
-                    </HudSection>
+                    {parts?.Stats && (
+                        <parts.Stats campaignId={campaignId} form={form} />
+                    )}
                 </div>
             ),
         },
@@ -189,21 +186,16 @@ export function useRaceFormTabs({
                 />
             ),
         },
-        ...(compact
-            ? []
-            : [
+        ...(parts?.Choices && !compact
+            ? [
                   {
                       id: RACE_FORM_TAB.choices,
                       label: t('form.tabs.choices'),
                       invalid: choiceErrors > 0,
                       content: (
-                          <ChoiceListEditor
+                          <parts.Choices
                               campaignId={campaignId}
-                              owner="race"
-                              value={formData.choices ?? []}
-                              onChange={(choices) =>
-                                  setFormData((prev) => ({ ...prev, choices }))
-                              }
+                              form={form}
                               onValidityChange={(ok, n) => {
                                   setChoiceErrors(n);
                                   onAbilitiesValidityChange?.(
@@ -214,7 +206,8 @@ export function useRaceFormTabs({
                           />
                       ),
                   },
-              ]),
+              ]
+            : []),
     ];
 
     return tabs;

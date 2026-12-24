@@ -3,8 +3,6 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { LevelUpAction } from './level-up/LevelUpAction';
-import { ChoicesEditTab } from './profile-editor/ChoicesEditTab';
 import { CombatEditTab } from './profile-editor/CombatEditTab';
 import { ItemsEditTab } from './profile-editor/ItemsEditTab';
 import { MagicEditTab } from './profile-editor/MagicEditTab';
@@ -51,6 +49,10 @@ export function ProfileEditor({ onDone }: { onDone: () => void }) {
 
     const Ui = systemUiOf(current.key, current.modules);
 
+    const LevelUp = Ui.hero?.LevelUp;
+
+    const ChoicesSection = Ui.hero?.ChoicesSection;
+
     const tabs = [
         {
             id: 'basic' as const,
@@ -94,16 +96,15 @@ export function ProfileEditor({ onDone }: { onDone: () => void }) {
                   },
               ]
             : []),
-        ...(showChoices
+        ...(showChoices && ChoicesSection
             ? [
                   {
                       id: 'choices' as const,
                       label: tc('choices'),
                       content: (
-                          <ChoicesEditTab
-                              state={state}
-                              campaignId={campaignId}
-                              characterId={characterId}
+                          <ChoicesSection
+                              formData={form.formData}
+                              onSaved={editor.dmActions.applyClassLevelUp}
                           />
                       ),
                   },
@@ -154,14 +155,14 @@ export function ProfileEditor({ onDone }: { onDone: () => void }) {
                             form.basicInfo.set('avatar', value)
                         }
                         badge={
-                            Ui.hideProgression ? undefined : (
-                                <LevelUpAction
+                            LevelUp && (
+                                <LevelUp
                                     level={form.formData.basicInfo.level}
                                     maxLevel={sheet.maxLevel}
                                     onLevelUp={() =>
                                         void editor.dmActions.levelUp()
                                     }
-                                    classLevelUp={classLevelUp}
+                                    target={classLevelUp}
                                 />
                             )
                         }

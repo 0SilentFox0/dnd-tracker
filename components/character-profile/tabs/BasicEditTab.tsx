@@ -30,8 +30,6 @@ export function BasicEditTab({ editor }: { editor: DmCharacterEditor }) {
 
     const hasEntries = (form.basicInfo.data.classes ?? []).length > 0;
 
-    const classUi = classMode.enabled && (hasEntries || converting);
-
     const classEntries = resolveClassEntries(
         form.basicInfo.data.classes ?? [],
         classMode.byId
@@ -42,6 +40,11 @@ export function BasicEditTab({ editor }: { editor: DmCharacterEditor }) {
     const { def, system } = useCampaignSystem(campaignId, sheet.system);
 
     const ui = systemUiOf(system.key, system.modules);
+
+    const ClassField = ui.hero?.ClassField;
+
+    const classUi =
+        !!ClassField && classMode.enabled && (hasEntries || converting);
 
     const classHp =
         rules && classUi && classEntries.some((e) => e.class)
@@ -73,10 +76,12 @@ export function BasicEditTab({ editor }: { editor: DmCharacterEditor }) {
                 alignment: !def.identity.alignments,
                 archetype: !statColumnsOf(def).has('archetype'),
             }}
-            classMode={classUi ? classMode : undefined}
+            classMode={
+                classUi ? { ...classMode, Field: ClassField } : undefined
+            }
             classSlots={{
                 action:
-                    classMode.enabled && !classUi && !ui.hideProgression ? (
+                    classMode.enabled && ClassField && !classUi ? (
                         <Button
                             type="button"
                             variant="outline"

@@ -1,20 +1,22 @@
 'use client';
 
+import type { ComponentType } from 'react';
 import { useTranslations } from 'next-intl';
 import { Pencil } from 'lucide-react';
 
-import { LevelUpBadge } from '../level-up/LevelUpBadge';
-import { PendingChoicesBadge } from '../level-up/PendingChoicesBadge';
 import { useProfile } from '../ProfileContext';
 import { DmRestActions } from '../rest/DmRestActions';
+import { LevelUpBadge } from './LevelUpBadge';
 
 import { Button } from '@/components/ui/button';
 
 export function SheetBadges({
     hideProgression,
+    PendingPicks,
     onLevelUp,
 }: {
     hideProgression: boolean;
+    PendingPicks?: ComponentType;
     onLevelUp: () => void;
 }) {
     const { sheet } = useProfile();
@@ -27,7 +29,7 @@ export function SheetBadges({
                     onOpen={onLevelUp}
                 />
             )}
-            <PendingChoicesBadge />
+            {PendingPicks && <PendingPicks />}
         </>
     );
 }

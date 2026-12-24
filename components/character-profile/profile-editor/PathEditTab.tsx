@@ -16,7 +16,7 @@ export function PathEditTab({
                 campaignId={campaignId}
                 abilities={state.editor.form.abilities}
             />
-            <SkillsTab manage classLevelUp={state.classLevelUp} />
+            <SkillsTab manage levelUp={state.classLevelUp} />
         </div>
     );
 }

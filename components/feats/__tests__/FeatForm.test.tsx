@@ -44,7 +44,7 @@ vi.mock('@/components/abilities', async () => ({
     AbilityListEditor: () => <div data-testid="ability-editor" />,
     withAbilityErrors: (label: string) => label,
 }));
-vi.mock('@/components/choices/editor/ChoiceListEditor', () => ({
+vi.mock('@/systems/d20/ui/hero/choices/editor/ChoiceListEditor', () => ({
     ChoiceListEditor: ({ owner }: { owner: string }) => (
         <div data-testid="choice-editor">{owner}</div>
     ),

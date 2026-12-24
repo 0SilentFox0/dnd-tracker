@@ -5,7 +5,6 @@ import { useTranslations } from 'next-intl';
 import { BookOpen } from 'lucide-react';
 
 import { ProfileSpellBook } from '../hero/ProfileSpellBook';
-import { SpellPicksNudge } from '../path';
 import { useProfile } from '../ProfileContext';
 import { SlotPips } from './SlotPips';
 
@@ -13,9 +12,11 @@ import { NewPill } from '@/components/common/entity/NewPill';
 import { spellLevelMetal } from '@/components/hud';
 import { HudSection } from '@/components/hud/form';
 import { EmptySpellBook } from '@/components/spells/book/SpellBookPages';
+import { systemUiOf } from '@/components/systems';
 import { Button } from '@/components/ui/button';
 import { spellLevelRoman } from '@/lib/constants/spells';
 import { useSeenOnOpen } from '@/lib/hooks/notifications';
+import { useCampaignSystem } from '@/lib/hooks/systems';
 import { translateIssue } from '@/lib/i18n/translate-issue';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { cn } from '@/lib/utils';
@@ -23,6 +24,11 @@ import { signed } from '@/lib/utils/common/format';
 
 export function MagicTab() {
     const { sheet, campaignId, characterId } = useProfile();
+
+    const { system } = useCampaignSystem(campaignId, sheet.system);
+
+    const SpellPicksNudge = systemUiOf(system.key, system.modules).hero
+        ?.SpellPicksNudge;
 
     const canEdit =
         !!sheet.rest?.persist && (sheet.viewer.isOwner || sheet.viewer.isDM);
@@ -40,7 +46,7 @@ export function MagicTab() {
 
     return (
         <>
-            <SpellPicksNudge />
+            {SpellPicksNudge && <SpellPicksNudge />}
             {newSpells.size > 0 && (
                 <NewPill count={newSpells.size} className="mb-2" />
             )}

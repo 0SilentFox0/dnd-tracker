@@ -2,6 +2,7 @@ import type { ComponentType, Dispatch, SetStateAction } from 'react';
 
 import type { LevelUpCharacter } from '@/lib/hooks/characters';
 import type { Character, CharacterFormData } from '@/types/characters';
+import type { FeatFormData } from '@/types/choices';
 import type { CharacterClassEntry, GameClassData } from '@/types/classes';
 import type { RaceFormData } from '@/types/races';
 
@@ -50,6 +51,15 @@ export interface RaceFormChoicesProps extends RaceFormPartProps {
     onValidityChange(ok: boolean, errorCount: number): void;
 }
 
+export interface FeatFormChoicesProps {
+    campaignId: string;
+    form: {
+        data: FeatFormData;
+        set: Dispatch<SetStateAction<FeatFormData>>;
+    };
+    onValidityChange(ok: boolean, errorCount: number): void;
+}
+
 /** UI half of `heroBuild`; the profile parts read the sheet from `useProfile()` */
 export interface SystemHeroUi {
     /** Classes, background and their picks, above the panels of the «Path» tab */
@@ -68,5 +78,9 @@ export interface SystemHeroUi {
         Stats?: ComponentType<RaceFormPartProps>;
         /** Content of the choices tab; absent = no tab */
         Choices?: ComponentType<RaceFormChoicesProps>;
+    };
+    FeatFormTabs?: {
+        /** Content of the choices tab; absent = no tab */
+        Choices?: ComponentType<FeatFormChoicesProps>;
     };
 }

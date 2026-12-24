@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { Trash2 } from 'lucide-react';
 
 import { AbilityListEditor } from '@/components/abilities';
-import { ChoiceListEditor } from '@/components/choices/editor/ChoiceListEditor';
+import { ChoiceListEditor } from '@/systems/d20/ui/hero/choices/editor/ChoiceListEditor';
 import { HudSection } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
 import type { Ability } from '@/types/abilities';

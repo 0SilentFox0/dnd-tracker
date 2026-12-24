@@ -1,3 +1,5 @@
+import dynamic from 'next/dynamic';
+
 import { CritChoiceDialog } from './battle/crit-choice/CritChoiceDialog';
 import { CritChoiceWaitingBanner } from './battle/crit-choice/CritChoiceWaitingBanner';
 import { d20Defense } from './battle/defense';
@@ -9,6 +11,8 @@ import { RiderChoiceDialog } from './battle/rider-choice/RiderChoiceDialog';
 import { SpellSlotsPanel } from './battle/SpellSlotsPanel';
 import { BackgroundsPage } from './content/BackgroundsPage';
 import { ClassesPage } from './content/ClassesPage';
+import { PendingChoicesBadge } from './hero/level-up/PendingChoicesBadge';
+import { SpellPicksNudge } from './hero/path/SpellPicksNudge';
 import { ResourceFields } from './rest/ResourceFields';
 import { RestBadges } from './rest/RestBadges';
 import { ActionsSection } from './rules/ActionsSection';
@@ -27,6 +31,37 @@ import { StatsTab } from './StatsTab';
 import { UnitStatsFields } from './UnitStatsFields';
 
 import type { SystemUi } from '@/components/systems/types';
+
+// this chunk also loads in battle: the hero editors come on demand
+const PathTab = dynamic(() =>
+    import('./hero/path/PathTab').then((m) => m.PathTab)
+);
+
+const LevelUpAction = dynamic(() =>
+    import('./hero/level-up/LevelUpAction').then((m) => m.LevelUpAction)
+);
+
+const ChoicesSection = dynamic(() =>
+    import('./hero/choices/ChoicesSection').then((m) => m.ChoicesSection)
+);
+
+const CharacterClassesField = dynamic(() =>
+    import('@/components/characters/basic/CharacterClassesField').then(
+        (m) => m.CharacterClassesField
+    )
+);
+
+const RaceSpellSlots = dynamic(() =>
+    import('./hero/race/RaceSpellSlots').then((m) => m.RaceSpellSlots)
+);
+
+const RaceChoices = dynamic(() =>
+    import('./hero/race/RaceChoices').then((m) => m.RaceChoices)
+);
+
+const FeatChoices = dynamic(() =>
+    import('./hero/feat/FeatChoices').then((m) => m.FeatChoices)
+);
 
 export const D20_MODULE_UI: SystemUi = {
     battle: {
@@ -48,6 +83,16 @@ export const D20_MODULE_UI: SystemUi = {
         classes: ClassesSection,
     },
     dmPages: { classes: ClassesPage, backgrounds: BackgroundsPage },
+    hero: {
+        PathTab,
+        LevelUp: LevelUpAction,
+        ChoicesSection,
+        PendingPicks: PendingChoicesBadge,
+        SpellPicksNudge,
+        ClassField: CharacterClassesField,
+        RaceFormTabs: { Stats: RaceSpellSlots, Choices: RaceChoices },
+        FeatFormTabs: { Choices: FeatChoices },
+    },
     HeroStats,
     StatsTab,
     QuickChecks,

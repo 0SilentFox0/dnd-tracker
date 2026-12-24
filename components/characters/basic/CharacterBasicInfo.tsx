@@ -1,13 +1,13 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { AlignmentGrid } from '@/components/characters/basic/AlignmentGrid';
 import { BasicPanel } from '@/components/characters/basic/BasicPanel';
-import { CharacterClassesField } from '@/components/characters/basic/CharacterClassesField';
 import { SubraceField } from '@/components/characters/basic/SubraceField';
 import { HudSegmented } from '@/components/hud';
+import type { HeroClassFieldProps } from '@/components/systems/types';
 import { Label } from '@/components/ui/label';
 import { LabeledInput } from '@/components/ui/labeled-input';
 import { SelectField } from '@/components/ui/select-field';
@@ -42,6 +42,7 @@ interface CharacterBasicInfoProps {
     classMode?: {
         classes: GameClassData[];
         byId: Record<string, GameClassData>;
+        Field: ComponentType<HeroClassFieldProps>;
     };
     classSlots?: { action?: ReactNode; aside?: ReactNode };
 }
@@ -216,7 +217,7 @@ export function CharacterBasicInfo({
                             action={classSlots?.action}
                         >
                             {classMode && !hideClass && (
-                                <CharacterClassesField
+                                <classMode.Field
                                     value={data.classes ?? []}
                                     classes={classMode.classes}
                                     onChange={setClasses}

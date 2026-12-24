@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { LevelUpAction } from '@/components/character-profile/level-up/LevelUpAction';
+import { LevelUpAction } from '@/systems/d20/ui/hero/level-up/LevelUpAction';
 import { BiographyEditor } from '@/components/character-profile/story/BiographyEditor';
 
 describe('редактор ДМа', () => {

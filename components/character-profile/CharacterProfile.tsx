@@ -113,6 +113,9 @@ function CharacterProfileView({
                                                     hideProgression={
                                                         !!ui.hideProgression
                                                     }
+                                                    PendingPicks={
+                                                        ui.hero?.PendingPicks
+                                                    }
                                                     onLevelUp={() =>
                                                         setTab('skills')
                                                     }
