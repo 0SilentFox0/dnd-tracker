@@ -57,7 +57,7 @@
 
 ## Refactor S6/S8: derivation і lifecycle
 
-Чистий `lib/utils/characters/classes/application.ts` володіє class validation/derivation, server `systems/d20/server/hero/apply-classes.ts` — loading та compatibility exports. Participant context підтримує scoped preloaded feat/background refs; grants/pools складає `character-spell-grants.ts`. Integrated SQL lifecycle create→choices→level-up→rest→battle→finish→sheet перевіряє збереження derived slots, origin feat, HP і spent resources; це local store/service evidence, не browser auth end-to-end.
+Чистий `lib/utils/characters/classes/application.ts` володіє class validation/derivation, server `systems/d20/server/hero/apply-classes.ts` — loading та compatibility exports. Participant context підтримує scoped preloaded feat/background refs; grants/pools виборів складає `systems/d20/rules/hero/spell-grants.ts`, предметів — `item-spell-grants.ts`. Integrated SQL lifecycle create→choices→level-up→rest→battle→finish→sheet перевіряє збереження derived slots, origin feat, HP і spent resources; це local store/service evidence, не browser auth end-to-end.
 
 `useBackgroundForm` володіє state/patch/validation/submit/cancel; mutation — чинний `useUpdateBackground`/`useCrudMutation`, navigation — `useNavigateFresh`. BackgroundForm рендерить HUD/choices. Class/feat body normalization лишається доменною. Докази — [S6](../archive/superpowers/plans/2026-10-26-constructor-refactor-s6-progress.md) і [S8](../archive/superpowers/plans/2026-10-26-constructor-refactor-s8-progress.md).
 
