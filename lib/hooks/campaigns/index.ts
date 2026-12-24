@@ -15,7 +15,6 @@ export {
     useRemoveCampaignMember,
     useRotateInviteCode,
     useSetCampaignMemberRole,
-    useUpdateCampaign,
 } from './useCampaignMutations';
 export { useCampaignNotice } from './useCampaignNotice';
 export { useCampaignRules, useUpdateCampaignRules } from './useCampaignRules';
