@@ -161,6 +161,7 @@ export { GRANTED_ATTACK_PREFIX } from '@/lib/utils/battle/participant/granted-at
 export { applyMainActionUsed } from '@/lib/utils/battle/participant/helpers';
 export { canInteract } from '@/lib/utils/battle/participant/off-map';
 export { endOwnActionStates } from '@/lib/utils/battle/participant/own-action';
+export { sheetScores } from '@/lib/utils/battle/participant/sheet-scores';
 export { hasEffectMarker } from '@/lib/utils/battle/participant/state';
 export type {
     BattleMutationContext,

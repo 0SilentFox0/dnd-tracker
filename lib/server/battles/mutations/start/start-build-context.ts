@@ -2,9 +2,7 @@ import { Prisma } from '@prisma/client';
 
 import { prisma } from '@/lib/db';
 import { systemServerOf } from '@/lib/server/systems/lookup';
-import { loadClassesById } from '@/lib/utils/battle/participant/load-classes';
 import type { CampaignSpellContext } from '@/lib/utils/battle/types/participant';
-import { classesEnabled } from '@/lib/utils/characters/classes/classes-enabled';
 import { inventoryArtifactIds } from '@/lib/utils/items/resolve';
 import { parseRules } from '@/lib/utils/rules/schema';
 
@@ -77,9 +75,6 @@ async function assembleCampaignContext({
         artifactsById:
             Object.keys(artifactsById).length > 0 ? artifactsById : undefined,
     };
-
-    if (classesEnabled(campaignContext.rules))
-        campaignContext.classesById = await loadClassesById(campaignId);
 
     for (const prepare of systemServerOf(campaignContext.rules).participant
         ?.prepareContext ?? [])

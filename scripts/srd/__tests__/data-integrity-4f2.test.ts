@@ -5,10 +5,10 @@ import { readSrdData, toImportRows } from '../lib/data-files';
 import { createClassSchema } from '@/lib/schemas/classes';
 import {
     applyClassScale,
-    classPools,
     columnRefIssues,
 } from '@/lib/utils/abilities/class-columns';
 import { classColumnIssues } from '@/lib/utils/characters/classes/columns';
+import { classPools } from '@/systems/d20/rules/hero/class-pools';
 import type { GameClassData } from '@/types/classes';
 
 const data = readSrdData();

@@ -63,12 +63,14 @@ import { WFRP_TURN } from './rules/turn';
 
 import { COINS } from '@/lib/constants/inventory';
 import { textRef } from '@/lib/i18n/text-ref';
+import { sheetScores } from '@/lib/utils/battle/kit';
 import type { SystemData } from '@/lib/utils/rules/systems/slot';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 
 export const WFRP_MODULE: RuleSystemDefinition = {
     key: 'wfrp',
     participant: {
+        fromCharacter: [sheetScores],
         fromStored: [wfrpFromStored],
         persist: [wfrpPersist],
         persistAdded: [wfrpAddPending, wfrpAddSessionUsed],

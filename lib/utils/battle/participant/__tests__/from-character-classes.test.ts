@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import '@/lib/server/systems/registry';
 import { ParticipantSide } from '@/lib/constants/battle';
@@ -6,7 +6,7 @@ import { createBattleParticipantFromCharacter } from '@/lib/server/battles/parti
 import { type Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { parseRules, RulesSystemError } from '@/lib/utils/rules/schema';
-import * as classSlots from '@/lib/utils/spells/class-slots';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { GameClassData } from '@/types/classes';
 
 const base = {
@@ -258,14 +258,14 @@ describe('учасник від класів', () => {
     });
 });
 
-describe('classEntries from the character context', () => {
-    it('preloaded entries are reused: same participant, no second resolve', async () => {
-        const character = {
-            ...base,
-            classes: [{ classId: 'fighter', level: 3 }],
-        };
+describe('a build from the character context', () => {
+    const character = {
+        ...base,
+        classes: [{ classId: 'fighter', level: 3 }],
+    } as never;
 
-        const context = {
+    const contextOf = (classesById: Record<string, GameClassData>) =>
+        ({
             ext: {},
             spells: [],
             allSkills: [],
@@ -274,43 +274,49 @@ describe('classEntries from the character context', () => {
             skillsById: {},
             artifactsById: {},
             rules: enabled,
-            classesById: { fighter },
-        } as never;
+            classesById,
+        }) as never;
 
-        const strip = (
-            p: Awaited<ReturnType<typeof createBattleParticipantFromCharacter>>
-        ) => ({ ...p, basicInfo: { ...p.basicInfo, id: 'x' } });
-
-        const plain = strip(
-            await createBattleParticipantFromCharacter(
-                character as never,
-                'b1',
-                ParticipantSide.ALLY,
-                undefined,
-                context
-            )
+    const participantOf = async (
+        classesById: Record<string, GameClassData>,
+        preloaded?: Parameters<typeof createBattleParticipantFromCharacter>[5]
+    ) => {
+        const p = await createBattleParticipantFromCharacter(
+            character,
+            'b1',
+            ParticipantSide.ALLY,
+            undefined,
+            contextOf(classesById),
+            preloaded
         );
 
-        const spy = vi.spyOn(classSlots, 'resolveClassEntries');
+        return { ...p, basicInfo: { ...p.basicInfo, id: 'x' } };
+    };
 
-        const reused = strip(
-            await createBattleParticipantFromCharacter(
-                character as never,
-                'b1',
-                ParticipantSide.ALLY,
-                undefined,
-                context,
-                {
-                    classEntries: classSlots.resolveClassEntries(
-                        [{ classId: 'fighter', level: 3 }],
-                        { fighter }
-                    ),
-                }
-            )
+    it('is used as given, without a second look at the class library', async () => {
+        const build =
+            ruleSystemOf(enabled).heroBuild?.resolve({
+                character,
+                race: null,
+                refs: {
+                    classesById: { fighter },
+                    featsById: {},
+                    backgroundsById: {},
+                },
+                rules: enabled,
+            }) ?? null;
+
+        expect(await participantOf({}, { build })).toEqual(
+            await participantOf({ fighter })
         );
+    });
 
-        expect(spy).toHaveBeenCalledTimes(1);
-        expect(reused).toEqual(plain);
-        spy.mockRestore();
+    it('null leaves the hero without classes, saves, slots and picks', async () => {
+        const p = await participantOf({ fighter }, { build: null });
+
+        expect(p.abilities.saveProficiencies).toBeUndefined();
+        expect(p.abilities.damageModel).toBeUndefined();
+        expect(p.spellcasting.spellSlots).toEqual({});
+        expect(p.battleData.resolvedAbilities).toEqual([]);
     });
 });

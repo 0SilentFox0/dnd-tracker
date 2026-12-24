@@ -2,14 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import { collectCharacterAbilities } from '@/lib/utils/abilities/build/collect';
 import { resolveLimitFormulas } from '@/lib/utils/abilities/build/limit-formulas';
-import {
-    applyClassScale,
-    classPools,
-} from '@/lib/utils/abilities/class-columns';
+import { applyClassScale } from '@/lib/utils/abilities/class-columns';
 import type { Ability } from '@/lib/utils/abilities/schema';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { classPoolKey } from '@/lib/utils/items/pools';
 import { composition } from '@/lib/utils/rules/systems/catalog';
+import { classAbilityGroups } from '@/systems/d20/rules/hero/class-groups';
+import { classPools } from '@/systems/d20/rules/hero/class-pools';
 import type {
     ClassColumn,
     GameClassData,
@@ -263,7 +262,7 @@ describe('multiclass and subclass', () => {
                 race: null,
                 artifacts: [],
                 completedSets: [],
-                classes: entries,
+                choiceGroups: classAbilityGroups(entries),
             },
             composition({ key: 'homm' })
         );

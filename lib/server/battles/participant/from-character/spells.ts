@@ -1,84 +1,33 @@
 import type { BuildRefs } from './resources';
 
-import { loadBackground } from '@/lib/server/backgrounds/load';
-import { resolveSpellSlotsFromCharacter } from '@/lib/server/battles/participant/from-character-spell-slots';
 import { systemServerOf } from '@/lib/server/systems/lookup';
-import { readChoiceList } from '@/lib/utils/abilities/read';
-import { buildCharacterSpellGrants } from '@/lib/utils/battle/participant/character-spell-grants';
+import { itemSpellGrants } from '@/lib/utils/battle/participant/item-spell-grants';
 import { loadFeatsById } from '@/lib/utils/battle/participant/load-feats';
 import type {
     CampaignSpellContext,
     CharacterFromPrisma,
 } from '@/lib/utils/battle/types/participant';
-import { choicesStateOf } from '@/lib/utils/characters/choices/picks';
-import {
-    choiceSelections,
-    selectionNeedsFeats,
-} from '@/lib/utils/characters/choices/selections';
-import { classSpellcastingAbility } from '@/lib/utils/characters/classes';
 import { type Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BranchLevel } from '@/lib/utils/skills/progression';
+import type { BattleParticipantSpellcasting } from '@/types/battle';
+
+const unique = (ids: string[]) => [...new Set(ids)];
+
+const storedSpells = (raw: unknown): string[] =>
+    Array.isArray(raw) ? raw.map((id) => String(id)).filter(Boolean) : [];
 
 export async function characterSpellcasting(
     character: CharacterFromPrisma,
     refs: BuildRefs,
-    proficiencyBonus: number,
     context: CampaignSpellContext | undefined,
     rules: Ruleset
 ) {
-    const { race, resolvedClasses, artifactRows, consumables } = refs;
+    const { build, artifactRows, consumables } = refs;
 
-    const choiceState = choicesStateOf(character);
+    const picked = build?.selections;
 
-    const raceChoiceDefs = race ? readChoiceList(race.choices) : [];
-
-    const classMode = !!resolvedClasses;
-
-    const selections =
-        raceChoiceDefs.length > 0 || classMode
-            ? choiceSelections({
-                  race:
-                      race && raceChoiceDefs.length > 0
-                          ? {
-                                id: race.id,
-                                name: race.name,
-                                choices: raceChoiceDefs,
-                            }
-                          : null,
-                  background: classMode
-                      ? context?.backgroundsById !== undefined
-                          ? (context.backgroundsById[
-                                choiceState.backgroundId ?? ''
-                            ] ?? null)
-                          : await loadBackground(
-                                character.campaignId,
-                                choiceState.backgroundId
-                            )
-                      : null,
-                  backgroundChoices: choiceState.backgroundChoices,
-                  backgroundFeatPicks: choiceState.backgroundFeatPicks,
-                  raceChoices: choiceState.raceChoices,
-                  classes: resolvedClasses ?? [],
-                  feats: classMode ? choiceState.feats : [],
-                  featsById: await loadFeatsById(
-                      character.campaignId,
-                      selectionNeedsFeats(choiceState, classMode),
-                      context?.featsById
-                  ),
-                  level: character.level,
-              })
-            : null;
-
-    const granted = selections?.spells.map((s) => s.spellId) ?? [];
-
-    const rawKnown = character.knownSpells;
-
-    const baseKnownSpells = Array.isArray(rawKnown)
-        ? (rawKnown as unknown[]).map((id) => String(id)).filter(Boolean)
-        : [];
-
-    let knownSpells = baseKnownSpells;
+    let knownSpells = storedSpells(character.knownSpells);
 
     let schoolMastery: Record<string, BranchLevel> = {};
 
@@ -89,55 +38,32 @@ export async function characterSpellcasting(
         schoolMastery = { ...schoolMastery, ...learned.schoolMastery };
     }
 
-    const resolvedSpellSlots = await resolveSpellSlotsFromCharacter(
-        character,
-        context,
-        resolvedClasses ?? undefined
-    );
+    const items = itemSpellGrants({ artifactRows, consumables });
 
-    const spellcastingAbility = resolvedClasses
-        ? classSpellcastingAbility(
-              resolvedClasses,
-              character.spellcastingAbility
-          )
-        : character.spellcastingAbility;
+    const grants = [...(build?.spellGrants ?? []), ...items.grants];
 
-    const { grants, pools: grantPools } = buildCharacterSpellGrants({
-        selections,
-        artifactRows,
-        consumables,
-        proficiencyBonus,
-    });
-
-    return {
-        selections,
-        schoolMastery,
-        grantPools,
-        spellcastingAbility,
-        spellcasting: {
-            spellcastingAbility: spellcastingAbility as
-                | 'intelligence'
-                | 'wisdom'
-                | 'charisma'
-                | undefined,
-            spellSlots: resolvedSpellSlots,
-            slotSpells: [
-                ...new Set([...knownSpells, ...(selections?.slotSpells ?? [])]),
-            ],
-            knownSpells: [
-                ...new Set([
-                    ...knownSpells,
-                    ...granted,
-                    ...grants.map(({ spellId }) => spellId),
-                ]),
-            ],
-            ...(grants.length > 0 && { grants }),
-            ...(selections &&
-                Object.keys(selections.spellAbility).length > 0 && {
-                    abilityBySpell: selections.spellAbility,
-                }),
-        },
+    const spellcasting: BattleParticipantSpellcasting = {
+        ...(build && {
+            spellcastingAbility:
+                build.spellcastingAbility as BattleParticipantSpellcasting['spellcastingAbility'],
+        }),
+        spellSlots: build?.slots ?? {},
+        ...(ruleSystemOf(rules).spells && {
+            slotSpells: unique([...knownSpells, ...(picked?.slotSpells ?? [])]),
+        }),
+        knownSpells: unique([
+            ...knownSpells,
+            ...(picked?.spells.map((s) => s.spellId) ?? []),
+            ...grants.map(({ spellId }) => spellId),
+        ]),
+        ...(grants.length > 0 && { grants }),
+        ...(picked &&
+            Object.keys(picked.spellAbility).length > 0 && {
+                abilityBySpell: picked.spellAbility,
+            }),
     };
+
+    return { schoolMastery, itemPools: items.pools, spellcasting };
 }
 
 export async function characterTalentGroups(

@@ -34,23 +34,8 @@
     },
     "heroDefaults": {},
     "participant": {
-        "abilities.charisma": "lib/server/battles/participant/from-character/stats.ts#charisma: character.charisma",
-        "abilities.constitution": "lib/server/battles/participant/from-character/stats.ts#constitution: character.constitution",
-        "abilities.dexterity": "lib/server/battles/participant/from-character/stats.ts#dexterity: character.dexterity",
-        "abilities.intelligence": "lib/server/battles/participant/from-character/stats.ts#intelligence: character.intelligence",
-        "abilities.level": "lib/server/battles/participant/from-character/stats.ts#level: character.level",
-        "abilities.modifiers": "lib/server/battles/participant/from-character/stats.ts#getAbilityModifier(character.strength)",
-        "abilities.primaryAbility": "lib/server/battles/participant/from-character/stats.ts#character.primaryAbility as AbilityKey",
-        "abilities.proficiencyBonus": "lib/server/battles/participant/from-character/stats.ts#proficiencyBonus,",
-        "abilities.strength": "lib/server/battles/participant/from-character/stats.ts#strength: character.strength",
-        "abilities.wisdom": "lib/server/battles/participant/from-character/stats.ts#wisdom: character.wisdom",
-        "combatStats.armorClass": "lib/server/battles/participant/from-character/stats.ts#armorClass: character.armorClass",
-        "spellcasting.knownSpells": "lib/server/battles/participant/from-character/spells.ts#knownSpells: [",
-        "spellcasting.slotSpells": "lib/server/battles/participant/from-character/spells.ts#slotSpells: [",
-        "spellcasting.spellAttackBonus": "lib/server/battles/participant/from-character/index.ts#spellAttackBonus: spell?.attackBonus",
-        "spellcasting.spellSaveDC": "lib/server/battles/participant/from-character/index.ts#spellSaveDC: spell?.saveDC",
-        "spellcasting.spellSlots": "lib/server/battles/participant/from-character/spells.ts#spellSlots: resolvedSpellSlots",
-        "spellcasting.spellcastingAbility": "lib/server/battles/participant/from-character/spells.ts#spellcastingAbility: spellcastingAbility as"
+        "spellcasting.knownSpells": "lib/server/battles/participant/from-character/spells.ts#knownSpells: unique([",
+        "spellcasting.spellSlots": "lib/server/battles/participant/from-character/spells.ts#spellSlots: build?.slots"
     },
     "sheet": {
         "abilities": "lib/utils/characters/sheet/build-sheet.ts#abilities: blocks.abilities",

@@ -11,7 +11,7 @@ export interface HpBreakdownLine {
 export function characterBaseHp(
     c: { level: number; constitution: number; archetype?: string | null },
     opts: {
-        entries?: ResolvedClassEntry[] | null;
+        entries?: readonly ResolvedClassEntry[] | null;
         rules: Ruleset;
         characteristics?: unknown;
     }

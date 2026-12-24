@@ -1,11 +1,11 @@
 import { heroClassEntries } from '../../rules/hero/entries';
+import { loadClassesById } from './load-classes';
 
 import 'server-only';
 import { loadBackground } from '@/lib/server/backgrounds/load';
 import { loadChoiceRefs } from '@/systems/d20/server/hero/choice-refs';
 import type { SystemHeroServer } from '@/lib/server/systems/types';
 import { readChoiceList } from '@/lib/utils/abilities/read';
-import { loadClassesById } from '@/lib/utils/battle/participant/load-classes';
 import { loadFeatsById } from '@/lib/utils/battle/participant/load-feats';
 import { choicesStateOf } from '@/lib/utils/characters/choices/picks';
 import { selectionNeedsFeats } from '@/lib/utils/characters/choices/selections';

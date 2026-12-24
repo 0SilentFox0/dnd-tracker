@@ -29,9 +29,9 @@ function savedForm(p: BattleParticipant): TransformState['saved'] {
         dexterity: a.dexterity,
         constitution: a.constitution,
         modifiers: {
-            strength: a.modifiers.strength,
-            dexterity: a.modifiers.dexterity,
-            constitution: a.modifiers.constitution,
+            strength: a.modifiers?.strength,
+            dexterity: a.modifiers?.dexterity,
+            constitution: a.modifiers?.constitution,
         },
         attacks: b.attacks,
         ...(b.movement && { movement: b.movement }),

@@ -11,9 +11,9 @@ export type AbilityVariables = Readonly<
 >;
 
 const CORE_VARIABLES: AbilityVariables = {
-    hero_level: (p) => p.abilities.level,
+    hero_level: (p) => p.abilities.level ?? 0,
     // class_level is already substituted into class abilities at collection time (applyClassScale)
-    class_level: (p) => p.abilities.level,
+    class_level: (p) => p.abilities.level ?? 0,
     lost_hp_percent: ({ combatStats: { maxHp, currentHp } }) =>
         maxHp > 0 ? ((maxHp - currentHp) / maxHp) * 100 : 0,
     cells_moved: (p) => p.battleData.movementUsed ?? 0,

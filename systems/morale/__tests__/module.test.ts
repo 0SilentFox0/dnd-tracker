@@ -87,7 +87,7 @@ describe('morale module on d20', () => {
     it('the module sets the cap from the rules, or 0 when morale is off', () => {
         const part = ruleSystemOf(withMorale).participant?.fromCharacter;
 
-        expect(part).toEqual([moralePart]);
+        expect(part).toContain(moralePart);
         expect(capWritten(withMorale)).toBe(4);
         expect(
             capWritten({ ...withMorale, morale: { enabled: false, cap: 4 } })

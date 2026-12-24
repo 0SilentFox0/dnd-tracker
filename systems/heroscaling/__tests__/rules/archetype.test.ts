@@ -4,6 +4,7 @@ import '@/lib/utils/rules/systems/registry';
 import { runParticipantParts } from '@/lib/utils/battle/participant/parts';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import type { CharacterPartRow } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
 
 const run = (
@@ -16,7 +17,7 @@ const run = (
     return runParticipantParts(
         ruleSystemOf(rules).participant?.fromCharacter,
         { abilities, battleData: {} } as unknown as BattleParticipant,
-        { row: { level: 1, archetype }, rules, refs: {} }
+        { row: { level: 1, archetype } as CharacterPartRow, rules, refs: {} }
     ).abilities as unknown as Record<string, unknown>;
 };
 

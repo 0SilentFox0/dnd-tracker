@@ -1,3 +1,4 @@
+import type { AbilityKey } from '@/lib/constants/abilities';
 import type { UnitFromPrisma } from '@/lib/utils/battle/types/participant';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
@@ -11,8 +12,10 @@ export interface ParticipantRefs {
     [key: string]: unknown;
 }
 
-export interface CharacterPartRow {
+export interface CharacterPartRow extends Record<AbilityKey, number> {
     level: number;
+    armorClass: number;
+    primaryAbility?: string | null;
     archetype?: string | null;
     characteristics?: unknown;
 }
@@ -106,6 +109,7 @@ export interface RuleSystemParticipant {
     redactSlot?: readonly SlotRedactor[];
     upgradeState?: readonly StateUpgrade[];
     legacyShapes?: readonly LegacyShape[];
+    /** A base without `sheetScores` here has heroes with no level, scores or armour class in battle */
     fromCharacter?: readonly ParticipantPart<CharacterPartRow>[];
     /** True for a unit row carrying this base's statblock; absent means no unit has one */
     unitStatblock?: (unit: UnitPartRow) => boolean;

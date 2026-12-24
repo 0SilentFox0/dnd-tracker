@@ -11,5 +11,5 @@ export function abilityModOf(
             ? (p.spellcasting.spellcastingAbility ?? 'intelligence')
             : ability;
 
-    return p.abilities.modifiers[key] ?? 0;
+    return p.abilities.modifiers?.[key] ?? 0;
 }

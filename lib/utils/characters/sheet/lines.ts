@@ -55,7 +55,7 @@ export function attackSheet(
         },
         {
             label: sheetLineKey('proficiency'),
-            value: signed(p.abilities.proficiencyBonus),
+            value: signed(p.abilities.proficiencyBonus ?? 0),
             source: 'proficiency',
         },
         ...(attack.attackBonus

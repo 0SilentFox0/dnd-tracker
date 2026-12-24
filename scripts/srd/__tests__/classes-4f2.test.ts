@@ -4,11 +4,9 @@ import { columnKey, convertClasses } from '../convert/classes';
 import { FIXTURE_4F2_DIR, loadOpen5e } from '../lib/open5e';
 
 import { createClassSchema } from '@/lib/schemas/classes';
-import {
-    applyClassScale,
-    classPools,
-} from '@/lib/utils/abilities/class-columns';
+import { applyClassScale } from '@/lib/utils/abilities/class-columns';
 import type { Ability } from '@/lib/utils/abilities/schema';
+import { classPools } from '@/systems/d20/rules/hero/class-pools';
 import type { GameClassData } from '@/types/classes';
 
 const classes = convertClasses(loadOpen5e(FIXTURE_4F2_DIR));

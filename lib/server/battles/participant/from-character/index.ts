@@ -1,5 +1,9 @@
 import { equipmentGearOf } from './attacks';
-import { type BuildPreloaded, loadCharacterBuildRefs } from './resources';
+import {
+    type BuildPreloaded,
+    type BuildRefs,
+    loadCharacterBuildRefs,
+} from './resources';
 import { characterSpellcasting, characterTalentGroups } from './spells';
 import { assembleParticipant } from './stats';
 
@@ -12,7 +16,6 @@ import type {
     CampaignSpellContext,
     CharacterFromPrisma,
 } from '@/lib/utils/battle/types/participant';
-import { applyClassArmor } from '@/lib/utils/characters/classes/armor-class';
 import {
     applyCharacterResources,
     storedCharacterState,
@@ -27,8 +30,7 @@ export { equipmentGearOf };
 function finalizeCharacter(
     participant: BattleParticipant,
     character: CharacterFromPrisma,
-    classMode: boolean,
-    spellcastingAbility: string | null | undefined,
+    build: BuildRefs['build'],
     rules: Ruleset
 ): BattleParticipant {
     const system = ruleSystemOf(rules);
@@ -42,26 +44,28 @@ function finalizeCharacter(
     );
 
     const armored = proficiencyOf(rules).withGranted(
-        resolveLimitFormulas(classMode ? applyClassArmor(baked) : baked)
+        resolveLimitFormulas(build?.finalize?.(baked) ?? baked)
     );
 
     // DC and spell bonus come from the ability with racial/artifact bonuses, so after baking
     const spell =
         system.magic.spellcasting?.({
             level: character.level,
-            ability: spellcastingAbility,
+            ability: build?.spellcastingAbility,
             scores: armored.abilities,
             rules,
         }) ?? null;
 
-    const ready = {
-        ...armored,
-        spellcasting: {
-            ...armored.spellcasting,
-            spellSaveDC: spell?.saveDC,
-            spellAttackBonus: spell?.attackBonus,
-        },
-    };
+    const ready = spell
+        ? {
+              ...armored,
+              spellcasting: {
+                  ...armored.spellcasting,
+                  spellSaveDC: spell.saveDC,
+                  spellAttackBonus: spell.attackBonus,
+              },
+          }
+        : armored;
 
     return applyCharacterResources(
         ready,
@@ -91,20 +95,10 @@ export async function createBattleParticipantFromCharacter(
         preloaded
     );
 
-    const proficiencyBonus =
-        ruleSystemOf(rules).progression.proficiency?.(character.level, rules) ??
-        0;
-
-    const spell = await characterSpellcasting(
-        character,
-        refs,
-        proficiencyBonus,
-        context,
-        rules
-    );
+    const spell = await characterSpellcasting(character, refs, context, rules);
 
     const choiceGroups = [
-        ...(spell.selections?.groups ?? []),
+        ...(refs.build?.abilityGroups ?? []),
         ...(await characterTalentGroups(character, rules, context)),
     ];
 
@@ -120,18 +114,11 @@ export async function createBattleParticipantFromCharacter(
             rules
         ),
         choiceGroups,
-        proficiencyBonus,
         battleId,
         side,
         gameMinutes: context?.campaign.gameMinutes,
         instanceNumber,
     });
 
-    return finalizeCharacter(
-        participant,
-        character,
-        !!refs.resolvedClasses,
-        spell.spellcastingAbility,
-        rules
-    );
+    return finalizeCharacter(participant, character, refs.build, rules);
 }

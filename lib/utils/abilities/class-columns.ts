@@ -2,8 +2,7 @@ import type { ErrorParams } from '@/lib/constants/api-errors';
 import type { Ability, Effect } from '@/lib/utils/abilities/schema';
 import { columnValueAt } from '@/lib/utils/characters/classes/columns';
 import { classPoolKey } from '@/lib/utils/items/pools';
-import type { AbilityPool } from '@/types/battle';
-import type { ClassColumn, ResolvedClassEntry } from '@/types/classes';
+import type { ClassColumn } from '@/types/classes';
 
 type Path = (string | number)[];
 
@@ -217,30 +216,4 @@ export function applyClassScale(
             ctx.level
         );
     });
-}
-
-export function classPools(
-    entries: readonly ResolvedClassEntry[]
-): Record<string, AbilityPool> {
-    const out: Record<string, AbilityPool> = {};
-
-    for (const { class: cls, level } of entries) {
-        if (!cls) continue;
-
-        for (const column of cls.columns ?? []) {
-            if (!column.pool) continue;
-
-            const max = columnValueAt(column, level);
-
-            if (typeof max === 'number' && max > 0)
-                out[classPoolKey(cls.id, column.key)] = {
-                    label: column.label,
-                    max,
-                    rest: column.pool.rest,
-                    ...(column.pool.regain && { regain: column.pool.regain }),
-                };
-        }
-    }
-
-    return out;
 }

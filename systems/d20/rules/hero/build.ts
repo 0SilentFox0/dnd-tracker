@@ -1,11 +1,11 @@
 import { proficiencyForLevel } from '../proficiency/level';
 import { classAbilityGroups } from './class-groups';
+import { classPools } from './class-pools';
 import { heroClassEntries } from './entries';
 import { heroSlots } from './slots';
+import { pickedSpellGrants } from './spell-grants';
 
-import { classPools } from '@/lib/utils/abilities/class-columns';
 import { readChoiceList } from '@/lib/utils/abilities/read';
-import { buildCharacterSpellGrants } from '@/lib/utils/battle/participant/character-spell-grants';
 import { choicesStateOf } from '@/lib/utils/characters/choices/picks';
 import { choiceSelections } from '@/lib/utils/characters/choices/selections';
 import {
@@ -75,15 +75,10 @@ export const D20_HERO_BUILD: RuleSystemHeroBuild = {
 
         const selections = selectionsOf(input, classes);
 
-        const { grants, pools } = buildCharacterSpellGrants({
+        const { spellGrants, pools } = pickedSpellGrants(
             selections,
-            artifactRows: [],
-            consumables: [],
-            proficiencyBonus: proficiencyForLevel(
-                character.level,
-                rules.formulas
-            ),
-        });
+            proficiencyForLevel(character.level, rules.formulas)
+        );
 
         return {
             classes,
@@ -101,7 +96,7 @@ export const D20_HERO_BUILD: RuleSystemHeroBuild = {
                 ...classAbilityGroups(classes),
                 ...(selections?.groups ?? []),
             ],
-            spellGrants: grants,
+            spellGrants,
             ...(classMode && { finalize: applyClassArmor }),
         };
     },

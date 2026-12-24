@@ -18,7 +18,7 @@ export function getEffectiveArmorClass(
         withSelf(participants, p),
         p.basicInfo.id,
         'armor',
-        p.combatStats.armorClass,
+        p.combatStats.armorClass ?? 0,
         { extra }
     );
 }

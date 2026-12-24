@@ -441,12 +441,7 @@
     "Muffle",
     "Lantern Glow"
    ],
-   "spellSlots": {
-    "1": {
-     "current": 2,
-     "max": 2
-    }
-   }
+   "spellSlots": {}
   }
  },
  "row": {

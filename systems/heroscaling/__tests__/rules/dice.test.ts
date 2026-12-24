@@ -5,6 +5,7 @@ import { runParticipantParts } from '@/lib/utils/battle/participant/parts';
 import { type Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import type { CharacterPartRow } from '@/lib/utils/rules/systems/types';
 import { getHeroDamageDiceForLevel } from '@/systems/heroscaling/constants/level-dice';
 import { heroDicePart, heroDiceTable } from '@/systems/heroscaling/rules/dice';
 import type { BattleParticipant } from '@/types/battle';
@@ -21,7 +22,7 @@ const hero = { abilities: {} } as unknown as BattleParticipant;
 
 const run = (rules: Ruleset) =>
     runParticipantParts(ruleSystemOf(rules).participant?.fromCharacter, hero, {
-        row: { level: 1 },
+        row: { level: 1 } as CharacterPartRow,
         rules,
         refs: {},
     });

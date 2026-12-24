@@ -1,11 +1,7 @@
-import {
-    battleDataOf,
-    type BuildRefs,
-    type ResolvedClasses,
-} from './resources';
+import { battleDataOf, type BuildRefs } from './resources';
 import type { characterSpellcasting } from './spells';
 
-import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
+import type { AbilityKey } from '@/lib/constants/abilities';
 import {
     CombatStatus,
     type ParticipantSide,
@@ -15,132 +11,93 @@ import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
 import { damageModelStamp } from '@/lib/utils/battle/participant/damage-model';
 import { proficiencyOf } from '@/lib/utils/battle/saves/access';
 import type { CharacterFromPrisma } from '@/lib/utils/battle/types/participant';
-import { classSaves } from '@/lib/utils/characters/classes';
 import { characterBaseHp } from '@/lib/utils/characters/hero-hp';
 import {
     proficientSkills,
     readSkillLevels,
 } from '@/lib/utils/characters/skills';
 import { halfProficiencyOf } from '@/lib/utils/characters/skills/half';
-import { getAbilityModifier } from '@/lib/utils/common/calculations';
 import { isRecord } from '@/lib/utils/common/is-record';
 import { type Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { systemSlotOf } from '@/lib/utils/rules/systems/slot';
+import type {
+    ArmourGear,
+    RuleSystemDefinition,
+} from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
 
-type Character = CharacterFromPrisma;
+type Abilities = BattleParticipant['abilities'];
 
-function characterProficiencies(
-    character: Character,
-    resolvedClasses: ResolvedClasses,
+/** The rest comes from the parts of the system: `sheetScores` */
+type BareAbilities = Omit<
+    Abilities,
+    AbilityKey | 'level' | 'modifiers' | 'proficiencyBonus'
+>;
+
+type BareCombatStats = Omit<BattleParticipant['combatStats'], 'armorClass'>;
+
+function trainedIn(
+    character: CharacterFromPrisma,
+    build: BuildRefs['build'],
     rules: Ruleset
-) {
-    const rawSaves = character.savingThrows;
+): Partial<Abilities> {
+    const classes = build?.classes ?? [];
 
-    const saveProficiencies = resolvedClasses
-        ? classSaves(resolvedClasses, rawSaves)
-        : rawSaves && typeof rawSaves === 'object' && !Array.isArray(rawSaves)
-          ? ABILITY_KEYS.filter(
-                (k) => (rawSaves as Record<string, unknown>)[k] === true
-            )
-          : [];
+    const proficiencies =
+        classes.length > 0
+            ? proficiencyOf(rules).fromClasses(classes.map((e) => e.class))
+            : undefined;
 
-    const classProficiency = resolvedClasses
-        ? proficiencyOf(rules).fromClasses(resolvedClasses.map((e) => e.class))
-        : undefined;
+    const saves = build?.saves ?? [];
 
-    const rawSkills = character.skills;
-
-    const dndSkillProficiencies = proficientSkills(rawSkills);
+    const skills = proficientSkills(character.skills);
 
     const skillLevels = Object.fromEntries(
-        Object.entries(readSkillLevels(rawSkills)).filter(
+        Object.entries(readSkillLevels(character.skills)).filter(
             ([, level]) => level === 0.5 || level === 2
         )
-    ) as NonNullable<BattleParticipant['abilities']['skillLevels']>;
-
-    const half = halfProficiencyOf(rules, resolvedClasses ?? []);
+    ) as NonNullable<Abilities['skillLevels']>;
 
     return {
-        saveProficiencies,
-        classProficiency,
-        dndSkillProficiencies,
-        skillLevels,
-        half,
+        ...(proficiencies && { proficiencies }),
+        ...(saves.length > 0 && { saveProficiencies: [...saves] }),
+        ...(skills.length > 0 && { skillProficiencies: skills }),
+        ...(Object.keys(skillLevels).length > 0 && { skillLevels }),
+        ...(halfProficiencyOf(rules, classes) && { halfProficiency: true }),
     };
 }
 
-type RuleSystem = ReturnType<typeof ruleSystemOf>;
+type BaseStats = ReturnType<
+    NonNullable<RuleSystemDefinition['combat']['baseStats']>
+>;
+
+const creatureTypeOf = (race: BuildRefs['race']): string =>
+    isRecord(race?.passiveAbility) &&
+    typeof race.passiveAbility.creatureType === 'string'
+        ? race.passiveAbility.creatureType.trim().toLowerCase()
+        : 'humanoid';
 
 function participantAbilities(a: {
-    character: Character;
+    character: CharacterFromPrisma;
     rules: Ruleset;
-    race: BuildRefs['race'];
-    resolvedClasses: ResolvedClasses;
-    baseStats:
-        | ReturnType<NonNullable<RuleSystem['combat']['baseStats']>>
-        | undefined;
-    equipmentGear:
-        | ReturnType<NonNullable<RuleSystem['equipment']>['armourAp']>
-        | undefined;
-    primaryAbility: AbilityKey | undefined;
-    proficiencyBonus: number;
-    classProficiency:
-        | ReturnType<ReturnType<typeof proficiencyOf>['fromClasses']>
-        | undefined;
-    saveProficiencies: AbilityKey[];
-    dndSkillProficiencies: NonNullable<
-        BattleParticipant['abilities']['skillProficiencies']
-    >;
-    skillLevels: NonNullable<BattleParticipant['abilities']['skillLevels']>;
-    half: boolean;
-}): BattleParticipant['abilities'] {
-    const {
-        character,
-        rules,
-        race,
-        resolvedClasses,
-        baseStats,
-        equipmentGear,
-        primaryAbility,
-        proficiencyBonus,
-        classProficiency,
-        saveProficiencies,
-        dndSkillProficiencies,
-        skillLevels,
-        half,
-    } = a;
+    refs: BuildRefs;
+    baseStats: BaseStats | undefined;
+    equipmentGear: ArmourGear | undefined;
+}): BareAbilities {
+    const { character, rules, refs, baseStats, equipmentGear } = a;
 
-    const modifiers = {
-        strength: getAbilityModifier(character.strength),
-        dexterity: getAbilityModifier(character.dexterity),
-        constitution: getAbilityModifier(character.constitution),
-        intelligence: getAbilityModifier(character.intelligence),
-        wisdom: getAbilityModifier(character.wisdom),
-        charisma: getAbilityModifier(character.charisma),
-    };
+    const { race, build } = refs;
+
+    const initiative = baseStats?.initiative ?? character.initiative;
 
     return {
-        level: character.level,
-        initiative: baseStats?.initiative ?? character.initiative,
-        baseInitiative: baseStats?.initiative ?? character.initiative,
-        strength: character.strength,
-        dexterity: character.dexterity,
-        constitution: character.constitution,
-        intelligence: character.intelligence,
-        wisdom: character.wisdom,
-        charisma: character.charisma,
-        modifiers,
-        proficiencyBonus,
+        initiative,
+        baseInitiative: initiative,
         race: character.race,
-        creatureType:
-            isRecord(race?.passiveAbility) &&
-            typeof race.passiveAbility.creatureType === 'string'
-                ? race.passiveAbility.creatureType.trim().toLowerCase()
-                : 'humanoid',
-        raceId: (race as { id?: string } | null)?.id,
-        ...(resolvedClasses && damageModelStamp(rules)),
+        creatureType: creatureTypeOf(race),
+        raceId: race?.id,
+        ...(build?.classes.length && damageModelStamp(rules)),
         ...systemSlotOf(
             ruleSystemOf(rules).combat.participantFields?.(
                 character,
@@ -148,14 +105,7 @@ function participantAbilities(a: {
                 rules
             )
         ),
-        primaryAbility,
-        ...(classProficiency && { proficiencies: classProficiency }),
-        ...(saveProficiencies.length && { saveProficiencies }),
-        ...(dndSkillProficiencies.length && {
-            skillProficiencies: dndSkillProficiencies,
-        }),
-        ...(Object.keys(skillLevels).length > 0 && { skillLevels }),
-        ...(half && { halfProficiency: true }),
+        ...trainedIn(character, build, rules),
     };
 }
 
@@ -185,12 +135,11 @@ function combatStatsOf(
     character: CharacterFromPrisma,
     baseStats: { speed?: number } | undefined,
     computedMaxHp: number
-): BattleParticipant['combatStats'] {
+): BareCombatStats {
     return {
         maxHp: computedMaxHp,
         currentHp: computedMaxHp,
         tempHp: 0,
-        armorClass: character.armorClass,
         speed: baseStats?.speed ?? character.speed,
         status: computedMaxHp <= 0 ? CombatStatus.DEAD : CombatStatus.ACTIVE,
         minTargets: character.minTargets ?? 1,
@@ -198,40 +147,23 @@ function combatStatsOf(
     };
 }
 
+/** Runs before the parts of the system, so its scores are not there yet */
 export function assembleParticipant(a: {
-    character: Character;
+    character: CharacterFromPrisma;
     rules: Ruleset;
     refs: BuildRefs;
     spell: Awaited<ReturnType<typeof characterSpellcasting>>;
-    equipmentGear: Parameters<typeof participantAbilities>[0]['equipmentGear'];
+    equipmentGear: ArmourGear | undefined;
     choiceGroups: Parameters<typeof battleDataOf>[0]['choiceGroups'];
-    proficiencyBonus: number;
     battleId: string;
     side: ParticipantSide;
     instanceNumber?: number;
     gameMinutes?: number;
 }): BattleParticipant {
-    const { character, rules, refs, spell, equipmentGear, proficiencyBonus } =
-        a;
-
-    const { resolvedClasses } = refs;
-
-    const primaryAbility = (ABILITY_KEYS as readonly string[]).includes(
-        character.primaryAbility ?? ''
-    )
-        ? (character.primaryAbility as AbilityKey)
-        : undefined;
-
-    const {
-        saveProficiencies,
-        classProficiency,
-        dndSkillProficiencies,
-        skillLevels,
-        half,
-    } = characterProficiencies(character, resolvedClasses, rules);
+    const { character, rules, refs, spell, equipmentGear } = a;
 
     const computedMaxHp = characterBaseHp(character, {
-        entries: resolvedClasses,
+        entries: refs.build?.classes,
         rules,
         characteristics: character.characteristics,
     }).total;
@@ -246,17 +178,9 @@ export function assembleParticipant(a: {
         abilities: participantAbilities({
             character,
             rules,
-            race: refs.race,
-            resolvedClasses,
+            refs,
             baseStats,
             equipmentGear,
-            primaryAbility,
-            proficiencyBonus,
-            classProficiency,
-            saveProficiencies,
-            dndSkillProficiencies,
-            skillLevels,
-            half,
         }),
         combatStats: combatStatsOf(character, baseStats, computedMaxHp),
         spellcasting: spell.spellcasting,
@@ -266,7 +190,7 @@ export function assembleParticipant(a: {
             rules,
             choiceGroups: a.choiceGroups,
             schoolMastery: spell.schoolMastery,
-            grantPools: spell.grantPools,
+            itemPools: spell.itemPools,
             gameMinutes: a.gameMinutes,
         }),
         actionFlags: {
@@ -275,5 +199,5 @@ export function assembleParticipant(a: {
             hasUsedReaction: false,
             hasExtraTurn: false,
         },
-    };
+    } as BattleParticipant;
 }

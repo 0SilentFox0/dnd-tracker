@@ -1,55 +1,32 @@
 import { ammoOf, extractCharacterAttacks } from './attacks';
 
 import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
-import { CharacterClassesSchema } from '@/lib/schemas/classes';
+import { loadHeroBuild } from '@/lib/server/battles/participant/hero-build';
 import { loadRace } from '@/lib/server/battles/participant/load-race';
 import { systemServerOf } from '@/lib/server/systems/lookup';
 import type { ArtifactSetRowLike } from '@/lib/utils/abilities/build/collect';
 import { collectCharacterAbilities } from '@/lib/utils/abilities/build/collect';
 import { immunityAbilities } from '@/lib/utils/abilities/build/immunities';
-import { classPools } from '@/lib/utils/abilities/class-columns';
 import {
     type EquippedArtifactRow,
     loadConsumableEntries,
     loadEquippedArtifactRows,
     toEquippedArtifacts,
 } from '@/lib/utils/battle/participant/extract-artifacts';
-import { loadClassesById } from '@/lib/utils/battle/participant/load-classes';
 import type {
     CampaignSpellContext,
     CharacterFromPrisma,
 } from '@/lib/utils/battle/types/participant';
 import { getCharacterImmunities } from '@/lib/utils/characters/character-race-effects';
-import { classesEnabled } from '@/lib/utils/characters/classes/classes-enabled';
 import { readSheetEffects } from '@/lib/utils/characters/sheet-effects/read';
 import { sheetActiveEffects } from '@/lib/utils/characters/sheet-effects/to-active';
 import { type Ruleset } from '@/lib/utils/rules';
 import { currencyValueOf, ruleSystemOf } from '@/lib/utils/rules/systems';
 import { composition } from '@/lib/utils/rules/systems/catalog';
-import { resolveClassEntries } from '@/lib/utils/spells/class-slots';
+import type { HeroBuild } from '@/lib/utils/rules/systems/types';
 import { buildIngredientStock } from '@/lib/utils/spells/ingredients/stock';
 import type { BattleParticipant } from '@/types/battle';
 import type { SetProgress } from '@/types/characters';
-import type { ResolvedClassEntry } from '@/types/classes';
-
-async function resolveCharacterClassEntries(
-    character: CharacterFromPrisma,
-    rules: Ruleset,
-    context?: CampaignSpellContext
-): Promise<ResolvedClassEntry[]> {
-    const parsed = classesEnabled(rules)
-        ? CharacterClassesSchema.safeParse(character.classes)
-        : null;
-
-    const entries = parsed?.success ? parsed.data : [];
-
-    return entries.length > 0
-        ? resolveClassEntries(
-              entries,
-              await loadClassesById(character.campaignId, context)
-          )
-        : [];
-}
 
 const uniqueById = <T extends { id: string }>(rows: T[]): T[] => [
     ...new Map(rows.map((r) => [r.id, r])).values(),
@@ -58,7 +35,8 @@ const uniqueById = <T extends { id: string }>(rows: T[]): T[] => [
 export type BuildPreloaded = {
     artifactRows?: EquippedArtifactRow[];
     rules?: Ruleset;
-    classEntries?: ResolvedClassEntry[];
+    /** null = already known that the hero has none */
+    build?: HeroBuild | null;
 };
 
 export async function loadCharacterBuildRefs(
@@ -106,27 +84,25 @@ export async function loadCharacterBuildRefs(
         progress: [] as SetProgress[],
     });
 
-    const resolvedEntries =
-        preloaded?.classEntries ??
-        (await resolveCharacterClassEntries(character, rules, context));
-
-    const resolvedClasses = resolvedEntries.some((e) => e.class)
-        ? resolvedEntries
-        : null;
-
-    const attacks = extractCharacterAttacks({
-        character,
-        artifactRows,
-        artifactsById,
-        classMode: !!resolvedClasses,
-        rules,
-    });
-
     const race = await loadRace(
         character.race,
         character.campaignId,
         context ? (context.racesByName[character.race] ?? null) : undefined
     );
+
+    const build =
+        preloaded?.build !== undefined
+            ? preloaded.build
+            : ((await loadHeroBuild({ character, race, rules, context }))
+                  ?.build ?? null);
+
+    const attacks = extractCharacterAttacks({
+        character,
+        artifactRows,
+        artifactsById,
+        classMode: !!build?.classes.length,
+        rules,
+    });
 
     return {
         skills,
@@ -135,15 +111,13 @@ export async function loadCharacterBuildRefs(
         consumables,
         equippedArtifacts,
         completed,
-        resolvedClasses,
+        build,
         attacks,
         race,
     };
 }
 
 export type BuildRefs = Awaited<ReturnType<typeof loadCharacterBuildRefs>>;
-
-export type ResolvedClasses = BuildRefs['resolvedClasses'];
 
 export function resolveCharacterAbilities(
     character: CharacterFromPrisma,
@@ -153,14 +127,7 @@ export function resolveCharacterAbilities(
     >,
     rules: Ruleset
 ) {
-    const {
-        skills,
-        artifactRows,
-        consumables,
-        completed,
-        resolvedClasses,
-        race,
-    } = refs;
+    const { skills, artifactRows, consumables, completed, race } = refs;
 
     return [
         ...collectCharacterAbilities(
@@ -175,8 +142,7 @@ export function resolveCharacterAbilities(
                     itemId,
                     row,
                 })),
-                ...(resolvedClasses && { classes: resolvedClasses }),
-                ...(choiceGroups.length > 0 && { choiceGroups }),
+                choiceGroups,
             },
             composition(rules.system)
         ),
@@ -207,7 +173,7 @@ export function battleDataOf(a: {
     rules: Ruleset;
     choiceGroups: Parameters<typeof resolveCharacterAbilities>[2];
     schoolMastery: BattleParticipant['battleData']['schoolMastery'];
-    grantPools: BattleParticipant['battleData']['pools'];
+    itemPools: BattleParticipant['battleData']['pools'];
     gameMinutes?: number;
 }): BattleParticipant['battleData'] {
     const {
@@ -216,18 +182,15 @@ export function battleDataOf(a: {
         rules,
         choiceGroups,
         schoolMastery,
-        grantPools,
+        itemPools,
         gameMinutes,
     } = a;
 
-    const { equippedArtifacts, completed, resolvedClasses } = refs;
+    const { equippedArtifacts, completed, build } = refs;
 
     const ingredientStock = ingredientStockOf(character, rules);
 
-    const pools = {
-        ...(resolvedClasses ? classPools(resolvedClasses) : {}),
-        ...grantPools,
-    };
+    const pools = { ...build?.pools, ...itemPools };
 
     const resolvedAbilities = resolveCharacterAbilities(
         character,

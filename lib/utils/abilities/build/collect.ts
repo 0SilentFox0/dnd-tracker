@@ -9,7 +9,6 @@ import {
     unitAbilities,
 } from '@/lib/utils/abilities/read';
 import { ownedIn } from '@/lib/utils/abilities/registry/owned';
-import type { Ability } from '@/lib/utils/abilities/schema';
 import type { ChoiceGroup } from '@/lib/utils/characters/choices/selections';
 import { itemStatsFromRow } from '@/lib/utils/items/item-row';
 import {
@@ -19,7 +18,6 @@ import {
 } from '@/lib/utils/items/pools';
 import type { Composition } from '@/lib/utils/rules/systems/catalog';
 import type { ResolvedAbility } from '@/types/abilities';
-import type { ResolvedClassEntry } from '@/types/classes';
 
 export type {
     ArtifactSetRowLike,
@@ -57,48 +55,12 @@ function raceResolved(race: RaceRowLike | null): ResolvedAbility[] {
         : [];
 }
 
-function classResolved(entries: ResolvedClassEntry[]): ResolvedAbility[] {
-    return entries.flatMap(({ class: cls, subclass, level }) => {
-        if (!cls) return [];
-
-        const upTo = (features: { level: number; abilities: Ability[] }[]) =>
-            features
-                .filter((f) => f.level <= level)
-                .flatMap((f) => f.abilities);
-
-        const scale = (abilities: Ability[]) =>
-            applyClassScale(abilities, {
-                classId: cls.id,
-                level,
-                columns: cls.columns ?? [],
-            });
-
-        return [
-            ...resolveAbilities(
-                { type: 'class', id: cls.id, name: cls.name, icon: cls.icon },
-                scale(upTo(cls.features))
-            ),
-            ...(subclass
-                ? resolveAbilities(
-                      {
-                          type: 'class',
-                          id: subclass.id,
-                          name: `${cls.name}: ${subclass.name}`,
-                      },
-                      scale(upTo(subclass.features))
-                  )
-                : []),
-        ];
-    });
-}
-
 export function collectCharacterAbilities(
     input: {
         skills: SkillEntry[];
         race: RaceRowLike | null;
         artifacts: ArtifactRowLike[];
         completedSets: ArtifactSetRowLike[];
-        classes?: ResolvedClassEntry[];
         consumables?: Array<{ itemId: string; row: ArtifactRowLike }>;
         choiceGroups?: readonly ChoiceGroup[];
     },
@@ -143,7 +105,6 @@ export function collectCharacterAbilities(
     return [
         ...from('head'),
         ...raceResolved(input.race),
-        ...classResolved(input.classes ?? []),
         ...fromChoices,
         ...fromArtifacts,
         ...from('afterArtifacts'),

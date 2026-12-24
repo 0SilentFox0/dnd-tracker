@@ -117,10 +117,14 @@ function bakeOne(
 
             const stat = e.stat as (typeof ABILITY_KEYS)[number];
 
+            const own: number | undefined = p.abilities[stat];
+
+            if (own === undefined) return p;
+
             const score =
                 e.atLeast !== undefined
-                    ? Math.max(p.abilities[stat], e.atLeast)
-                    : p.abilities[stat] + flat;
+                    ? Math.max(own, e.atLeast)
+                    : own + flat;
 
             return {
                 ...p,

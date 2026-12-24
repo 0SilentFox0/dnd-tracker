@@ -21,7 +21,7 @@ export async function buildCharacterParticipant(
         ParticipantSide.ALLY,
         undefined,
         loaded.context,
-        { classEntries: loaded.classEntries }
+        { build: loaded.build }
     );
 
     const [participant] = applyBakedAuras(

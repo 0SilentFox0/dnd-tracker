@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { CoreActionBody } from '../rules/actions/schema';
 import { backgroundsResource } from './content/backgrounds';
 import { classesResource } from './content/classes';
+import { prepareClasses } from './hero/load-classes';
 import { D20_BALANCE } from './balance';
 import { D20_DRAFTS } from './draft';
 import { D20_HERO_SERVER } from './hero';
@@ -21,6 +22,7 @@ export const D20_MODULE_SERVER: SystemServer = {
     operations: D20_OPERATIONS,
     hero: D20_HERO_SERVER,
     drafts: D20_DRAFTS,
+    participant: { prepareContext: [prepareClasses] },
     compendium: async () => (await import('./compendium')).D20_COMPENDIUM,
     contentKinds: {
         classes: { resource: classesResource },
