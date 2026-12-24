@@ -36,7 +36,7 @@ export function PickBoard({
 
     const tc = useTranslations('choices.picker');
 
-    const { shownId, show, hover } = useShownRow();
+    const { shownId, readerRef, show, hover } = useShownRow();
 
     const [unfolded, setUnfolded] = useState(false);
 
@@ -77,6 +77,7 @@ export function PickBoard({
             {rows.some((r) => r.more) && (
                 <section
                     key={shown?.id}
+                    ref={readerRef}
                     className="quiz-reader"
                     data-brief={!!intro || undefined}
                     data-empty={!shown || undefined}

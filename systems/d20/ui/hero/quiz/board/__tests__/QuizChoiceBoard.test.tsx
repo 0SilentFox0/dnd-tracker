@@ -204,6 +204,72 @@ describe('QuizChoiceBoard: spells', () => {
         vi.useRealTimers();
     });
 
+    it('calls the dice of a healing spell healing, not damage', () => {
+        useSpellsByIds.mockImplementation((_c: string, ids: string[]) => ({
+            data: ids.map((id) => ({
+                ...text(id),
+                spellEffects: [{ kind: 'heal', amount: { spellRoll: 100 } }],
+            })),
+            isLoading: false,
+            isError: false,
+            refetch,
+        }));
+        render(<Board choices={[cantrips]} />);
+
+        const [first] = options();
+
+        expect(first).toHaveAccessibleDescription(/1d10 \S*healing/);
+        expect(first).not.toHaveAccessibleDescription(/stats\.damage/);
+
+        fireEvent.click(first);
+        expect(
+            within(reader()!).getByText(/board\.healing$/).nextSibling
+        ).toHaveTextContent(/^1d10$/);
+        expect(reader()).not.toHaveTextContent('stats.damage');
+    });
+
+    describe('on a phone, where the full text lies over the list', () => {
+        const rect = (top: number, bottom: number) =>
+            ({ top, bottom }) as DOMRect;
+
+        const tapAt = (bottom: number, matches = true) => {
+            const scrollBy = vi
+                .spyOn(window, 'scrollBy')
+                .mockImplementation(() => {});
+
+            vi.spyOn(window, 'matchMedia').mockImplementation(
+                (query) =>
+                    ({
+                        matches: matches && query.includes('767.98'),
+                    }) as MediaQueryList
+            );
+            vi.spyOn(
+                HTMLElement.prototype,
+                'getBoundingClientRect'
+            ).mockImplementation(function (this: HTMLElement) {
+                return this.matches('.quiz-reader')
+                    ? rect(467, 788)
+                    : rect(bottom - 100, bottom);
+            });
+            render(<Board choices={[cantrips]} />);
+            fireEvent.click(options()[1]);
+
+            return scrollBy;
+        };
+
+        afterEach(() => void vi.restoreAllMocks());
+
+        it('lifts a covered row above the text', () => {
+            expect(tapAt(640)).toHaveBeenCalledWith(0, 640 - 467 + 8);
+        });
+
+        it('leaves a row in sight and a wide screen alone', () => {
+            expect(tapAt(400)).not.toHaveBeenCalled();
+            cleanup();
+            expect(tapAt(640, false)).not.toHaveBeenCalled();
+        });
+    });
+
     it('keeps the names pickable when the texts do not load', () => {
         useSpellsByIds.mockReturnValue({
             data: undefined,
@@ -279,6 +345,39 @@ describe('QuizChoiceBoard: lists', () => {
         fireEvent.click(last);
         expect(reader()).toHaveTextContent('Text of option 9');
         expect(picks().c).toBeUndefined();
+    });
+
+    it('does not spend a free skill on one the hero already has', () => {
+        render(
+            <Board
+                choices={[
+                    choice({
+                        kind: 'skill',
+                        skills: ['stealth', 'perception'],
+                    }),
+                ]}
+            />
+        );
+
+        const [known, free] = options();
+
+        expect(known).toHaveAttribute('aria-disabled', 'true');
+        expect(known).toHaveAccessibleDescription(/board\.owned/);
+
+        fireEvent.click(known);
+        expect(picks().c).toBeUndefined();
+
+        fireEvent.click(free);
+        expect(picks().c).toEqual([{ id: 'perception' }]);
+    });
+
+    it('lets take a known skill when the list has nothing else', () => {
+        render(
+            <Board choices={[choice({ kind: 'skill', skills: ['stealth'] })]} />
+        );
+
+        fireEvent.click(options()[0]);
+        expect(picks().c).toEqual([{ id: 'stealth' }]);
     });
 
     it('offers expertise only in known skills and names the rest', () => {

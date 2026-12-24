@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 
-const PHONE = '(max-width: 767.98px)';
+export const isPhone = () =>
+    window.matchMedia('(max-width: 767.98px)').matches;
 
 /** The open category of the board; on a phone the panel is below the list, so it scrolls into view */
 export function useOpenCategory() {
@@ -22,7 +23,7 @@ export function useOpenCategory() {
                 ?.querySelector<HTMLElement>('.quiz-cat[aria-current="true"]')
                 ?.focus({ preventScroll: true });
 
-        if (window.matchMedia(PHONE).matches)
+        if (isPhone())
             panelRef.current?.scrollIntoView({ block: 'start' });
     }, [opened]);
 
