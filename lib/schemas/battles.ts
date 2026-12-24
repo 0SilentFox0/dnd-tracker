@@ -11,6 +11,7 @@ import { WEATHER_KINDS } from '@/lib/constants/battle-weather';
 import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/damage';
 import { MAP_BIOMES } from '@/lib/constants/map-biomes';
 import { MAP_LIMITS } from '@/lib/constants/map-limits';
+import { systemInputSchema } from '@/lib/schemas/attack-body';
 import {
     setupParticipantSchema,
     startZonesSchema,
@@ -24,17 +25,15 @@ import {
 } from '@/lib/schemas/grid-keys';
 import { lookFields, lookIssues } from '@/lib/schemas/look-parts';
 import { mazeMarkSymbolSchema, mazeSchema } from '@/lib/schemas/maze-parts';
-import { STRIKE_RIDER_EFFECTS } from '@/lib/utils/abilities/schema';
-import { currentAttackFields } from '@/lib/utils/battle/attack-phase/request-fields';
 import { FOG_MAX_VISION_RADIUS } from '@/lib/utils/battle/fog/constants';
 import { edgeOnGrid } from '@/lib/utils/battle/grid/edge-keys';
 import { gridOf, inBounds } from '@/lib/utils/battle/grid/geometry';
 import { hasPlayableArea } from '@/lib/utils/battle/grid/map-editor';
 import { parseEdgeKey } from '@/lib/utils/battle/grid/walls';
 import { REJECT } from '@/lib/utils/battle/store/reject';
-import { isRecord } from '@/lib/utils/common/is-record';
 import { ZoneTriggerSchema } from '@/lib/utils/spells/model/schema';
 
+export { attackBodyInputSchema, attackBodySchema } from '@/lib/schemas/attack-body';
 export { edgeKeySchema, mapCellSchema } from '@/lib/schemas/grid-keys';
 export { mazeActionSchema, mazeSchema } from '@/lib/schemas/maze-parts';
 
@@ -267,76 +266,6 @@ export const critChoiceSchema = z.union([
 ]);
 
 export type CritChoiceBody = z.infer<typeof critChoiceSchema>;
-
-export const systemInputSchema = z.object({
-    key: z.string(),
-    data: z.unknown(),
-});
-
-const attackBodyShape = {
-    attackerId: z.string(),
-    targetId: z.string().optional(),
-    targetIds: z.array(z.string()).optional(),
-    targetSegmentId: z.string().max(120).optional(),
-    attackId: z.string().optional(),
-    d20Roll: z.number().int().min(1).max(100).optional(),
-    attackRoll: z.number().int().min(1).max(100).optional(),
-    attackRolls: z.array(z.number().int().min(1).max(100)).optional(),
-    // the server rolls d20/d100 itself; client rolls are ignored
-    serverRoll: z.boolean().optional(),
-    // second d20 per target in attackRolls order; the server decides advantage/disadvantage
-    secondRolls: z.array(z.number().int().min(1).max(20).nullable()).optional(),
-    advantageRoll: z.number().int().min(1).max(20).optional(),
-    disadvantageRoll: z.number().int().min(1).max(20).optional(),
-    // player choice; applied by the server only when skills set no mode
-    rollMode: z.enum(['normal', 'advantage', 'disadvantage']).optional(),
-    damageRolls: z.array(z.number()).default([]),
-    secondary: z.boolean().optional(),
-    rerollToken: z.boolean().optional(),
-    system: systemInputSchema.optional(),
-    secondRoll: z.number().int().min(1).max(100).optional(),
-    riders: z
-        .array(z.enum(STRIKE_RIDER_EFFECTS))
-        .min(1)
-        .max(3)
-        .optional(),
-    endTurn: z.boolean().default(false),
-};
-
-export const attackBodyInputSchema = z.object(attackBodyShape);
-
-export const attackBodySchema = z.preprocess(
-    (raw) => (isRecord(raw) ? currentAttackFields(raw) : raw),
-    z
-        .object(attackBodyShape)
-        .refine(
-            (d) =>
-                d.serverRoll === true ||
-                d.d20Roll !== undefined ||
-                d.attackRoll !== undefined ||
-                (Array.isArray(d.attackRolls) && d.attackRolls.length > 0),
-            { message: REJECT.rollsRequired, path: ['d20Roll'] }
-        )
-        .refine(
-            (d) =>
-                d.targetSegmentId !== undefined ||
-                d.targetId !== undefined ||
-                (d.targetIds !== undefined && d.targetIds.length > 0),
-            {
-                message: REJECT.oneTargetRequired,
-                path: ['targetIds'],
-            }
-        )
-        .refine(
-            (d) =>
-                d.targetSegmentId === undefined ||
-                (d.targetId === undefined && !d.targetIds?.length),
-            {
-                message: REJECT.segmentOrParticipant,
-                path: ['targetSegmentId'],
-            }
-        )
-);
 
 export const auraZoneSchema = z.object({
     participantId: z.string(),

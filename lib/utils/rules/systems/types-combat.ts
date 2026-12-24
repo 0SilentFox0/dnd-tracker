@@ -5,7 +5,11 @@ import type {
     RuleSystemActions,
     RuleSystemReactions,
 } from './types-actions';
-import type { AttacksOf, TuneAttacks } from './types-attacks';
+import type {
+    AttacksOf,
+    SecondaryAttackRules,
+    TuneAttacks,
+} from './types-attacks';
 import type { ActionDetailsView } from './types-sheet';
 import type { RuleSystemTurn } from './types-turn';
 
@@ -206,26 +210,6 @@ export interface RuleSystemActionDetails {
     diceFx(details: SystemSlot): DieFx[];
     /** The cast did not take effect */
     failed(details: SystemSlot): boolean;
-}
-
-export interface SecondaryAttackRules {
-    allowed(attacker: BattleParticipant): boolean;
-    ready(attacker: BattleParticipant): boolean;
-    /** The attack a request for a second one means; undefined when the participant has none */
-    pick(
-        attacks: readonly BattleAttack[],
-        attackId: string | undefined
-    ): BattleAttack | undefined;
-    /** Throws when the second attack cannot be made now or with this weapon */
-    assert(attacker: BattleParticipant, attack: BattleAttack): void;
-    /** Records a main attack so that a second one becomes ready */
-    arm(attacker: BattleParticipant, attack: BattleAttack): BattleParticipant;
-    /** This second attack is made as part of the Attack action; returns the attacker with the free use spent, or null when the bonus action is needed */
-    free?(
-        attacker: BattleParticipant,
-        attack: BattleAttack,
-        round: number
-    ): BattleParticipant | null;
 }
 
 export interface LairRules {

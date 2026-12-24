@@ -2,8 +2,6 @@ import { isDeepStrictEqual } from 'node:util';
 
 import { assertSeedTarget } from '../../shared/seed-target';
 import { PACK_HOOKS, type PackHooks, type PrepareCtx } from '../systems';
-import { catalogOfPack } from './i18n-convert';
-import { readTranslations } from './i18n-store';
 import { iconColumnOf, withIcons } from './icons-file';
 import { importOrder } from './import-order';
 import { JSON_REFS, mapJsonRefs, slugsToIds } from './json-refs';
@@ -11,7 +9,6 @@ import { settleJsonRefs } from './json-refs-db';
 import { delegateFor } from './kind-delegate';
 import {
     assertCatalogPack,
-    type Pack,
     type PackProfile,
     type PackRow,
     readPack,
@@ -28,6 +25,7 @@ import {
 } from './row-columns';
 import { assertNoDuplicatesFromUnslugged } from './slug-guard';
 import { ensureTemplate, makeTemplateStore } from './store';
+import { translationGaps } from './translation-gaps';
 import { validatePack } from './validate';
 
 import { prisma } from '@/lib/db';
@@ -51,7 +49,6 @@ import { importUnitProfiles } from '@/lib/server/templates/unit-profiles';
 import type { Actor } from '@/lib/utils/api/actor';
 import { isImportKind, nameKey } from '@/lib/utils/content/import';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
-import { statusOf } from '@/lib/utils/templates/i18n/keys';
 import type { PackKind } from '@/lib/utils/templates/manifest';
 import type { ImportKind, ImportReport } from '@/types/content-import';
 
@@ -310,25 +307,6 @@ async function clearStaleColumns(
         { bump: false }
     );
 }
-
-const translationGaps = (pack: Pack, dir: string): string[] => {
-    const catalog = catalogOfPack(pack);
-
-    return pack.manifest.locales
-        .filter((locale) => locale !== 'en')
-        .flatMap((locale) => {
-            const status = statusOf(
-                catalog,
-                readTranslations(pack.manifest.key, locale, dir)
-            );
-
-            return status.stale.length + status.missing.length > 0
-                ? [
-                      `${locale}: stale ${status.stale.length}, missing ${status.missing.length}`,
-                  ]
-                : [];
-        });
-};
 
 async function idsBySlug(
     campaignId: string,

@@ -3,7 +3,8 @@ import type { Prisma } from '@prisma/client';
 import { z } from 'zod';
 
 import { resultTextOf } from './log-text';
-import { awaitsMoraleCheck, effectiveMorale } from './morale-gate';
+import { awaitsMoraleCheck } from './morale-gate';
+import { racePassivesCheck } from './race-passives-check';
 import {
     artifactRows,
     DEMON_RACE,
@@ -13,7 +14,6 @@ import {
     FAIR_HEROES,
     FAIR_UNITS,
     FAIR_WEAPONS,
-    HEROES,
     MECHANICS_CAMPAIGN_NAME,
     MECHANICS_UNITS,
     RACES,
@@ -30,7 +30,6 @@ import {
 
 import {
     BATTLE_LOG_RECENT_EVENTS,
-    ParticipantSide,
     ParticipantSourceType,
 } from '@/lib/constants/battle';
 import { CampaignRole } from '@/lib/constants/campaigns';
@@ -54,19 +53,12 @@ import {
 } from '@/lib/server/battles/mutations/rollback/rollback-mutation';
 import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
 import { createStartMutation } from '@/lib/server/battles/mutations/start/start-mutation';
-import { createBattleParticipantFromCharacter } from '@/lib/server/battles/participant/from-character';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
 import { loadSpellsFromDb } from '@/lib/server/battles/spell/load-spells-db';
 import { loadBattle } from '@/lib/server/battles/store/load-battle';
 import { saveBattle } from '@/lib/server/battles/store/save-battle';
 import { mutateSystemOperation } from '@/lib/server/battles/system-operations';
-import {
-    collectModifiers,
-    statWithModifiers,
-} from '@/lib/utils/abilities/engine/core/collect-modifiers';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
 import { countMarks } from '@/lib/utils/abilities/engine/effects/marks';
-import type { Ability } from '@/lib/utils/abilities/schema';
 import { applyBattleDelta } from '@/lib/utils/battle/client/apply-delta';
 import { attackDamageParts } from '@/lib/utils/battle/damage/attack-parts';
 import { PUSHER_DELTA_LIMIT_BYTES } from '@/lib/utils/battle/pipeline/limits';
@@ -74,17 +66,13 @@ import type {
     PipelineDeps,
     RunBattleMutationOptions,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { applyResistance, hasImmunity } from '@/lib/utils/battle/resistance';
 import { casterSpellDice } from '@/lib/utils/battle/spell/caster-dice';
 import { loadRecentEvents } from '@/lib/utils/battle/store';
 import { PATCHABLE_PARTICIPANT_FIELDS } from '@/lib/utils/battle/store/participant-patch';
 import { stableStringify } from '@/lib/utils/battle/store/stable-json';
 import { rollDiceList } from '@/lib/utils/common/dice';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import {
-    columnValueOf,
-    withColumnValue,
-} from '@/lib/utils/rules/systems/participant-columns';
+import { columnValueOf } from '@/lib/utils/rules/systems/participant-columns';
 import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
 import {
     branchLevelNodeId,
@@ -668,162 +656,6 @@ const MORALE = {
     mutate: mutateSystemOperation('morale-check', 'morale disabled'),
 };
 
-const RACE_PASSIVES_CAMPAIGN_NAME = 'SIM: расові пасивки';
-
-const statBonuses = (abilities: Ability[]): Record<string, number> =>
-    Object.fromEntries(
-        abilities
-            .flatMap((a) => (a.trigger.event === 'passive' ? a.effects : []))
-            .flatMap((e) =>
-                e.kind === 'modifyStat' && typeof e.flat === 'number'
-                    ? [[e.stat, e.flat]]
-                    : []
-            )
-    );
-
-async function racePassivesCheck() {
-    console.info('\n🧬 Расові пасивки: учасник з персонажа кожної раси');
-    await prisma.campaign.deleteMany({
-        where: { name: RACE_PASSIVES_CAMPAIGN_NAME, dmUserId: SIM_USER.id },
-    });
-
-    const campaign = await prisma.campaign.create({
-        data: {
-            name: RACE_PASSIVES_CAMPAIGN_NAME,
-            inviteCode: `SIMR-${Date.now()}`,
-            dmUserId: SIM_USER.id,
-            rules: DEFAULT_RULES as Prisma.InputJsonObject,
-        },
-    });
-
-    const campaignId = campaign.id;
-
-    const build = async (name: string, data: Record<string, unknown>) => {
-        await prisma.race.create({
-            data: {
-                campaignId,
-                name,
-                ...data,
-            } as Prisma.RaceUncheckedCreateInput,
-        });
-
-        const hero = await prisma.character.create({
-            data: d20RowData({
-                campaignId,
-                type: 'player',
-                controlledBy: SIM_PLAYER.id,
-                name,
-                class: 'Воїн',
-                race: name,
-                level: 5,
-                strength: 10,
-                dexterity: 10,
-                constitution: 10,
-                intelligence: 10,
-                wisdom: 10,
-                charisma: 10,
-                armorClass: 12,
-                initiative: 0,
-            }),
-        });
-
-        return createBattleParticipantFromCharacter(
-            { ...hero, inventory: null },
-            'b1',
-            ParticipantSide.ALLY,
-            undefined,
-            undefined,
-            { rules: DEFAULT_RULES }
-        );
-    };
-
-    const base = await build('Без раси', {});
-
-    const armor = (p: BattleParticipant) =>
-        statWithModifiers(
-            [p],
-            p.basicInfo.id,
-            'armor',
-            p.combatStats.armorClass
-        );
-
-    for (const race of HEROES.rows('races')) {
-        const name = String(race.name);
-
-        const p = await build(name, {
-            passiveAbility: race.passiveAbility as Prisma.InputJsonValue,
-            abilities: race.abilities as Prisma.InputJsonValue,
-        });
-
-        const bonuses = statBonuses(race.abilities as Ability[]);
-
-        const keys = [
-            'strength',
-            'dexterity',
-            'constitution',
-            'intelligence',
-            'wisdom',
-            'charisma',
-        ] as const;
-
-        check(
-            `${name}: бонуси характеристик у учаснику`,
-            keys.every(
-                (k) => p.abilities[k] - base.abilities[k] === (bonuses[k] ?? 0)
-            ),
-            keys.map((k) => p.abilities[k] - base.abilities[k]).join('/')
-        );
-
-        if (race.slug === 'dwarves')
-            check(
-                'Гноми: AC +1',
-                armor(p) === armor(base) + 1,
-                `${armor(base)} → ${armor(p)}`
-            );
-
-        if (race.slug === 'demons')
-            check(
-                'Демони: опір вогню 50 %',
-                applyResistance(p, 20, 'fire').finalDamage === 10
-            );
-
-        if (race.slug === 'necromancers')
-            check(
-                'Некроманти: мораль завжди 0, імунітет до отрути',
-                hasImmunity(p, 'poison') &&
-                    effectiveMorale(withColumnValue(p, 'morale', -2), [p])
-                        .value === 0
-            );
-
-        if (race.slug === 'mages')
-            check(
-                'Маги: опір шкоді заклять 15 %',
-                applyResistance(p, 20, 'magic', { fromSpell: true })
-                    .finalDamage === 17
-            );
-
-        if (race.slug === 'elves')
-            check(
-                'Ельфи: +1 до влучання всіх атак',
-                collectModifiers([p], p.basicInfo.id, { stat: 'attackBonus' })
-                    .flat === 1
-            );
-
-        if (race.slug === 'humans')
-            check(
-                'Люди: +1 мораль союзникам на 2 раунди на старті',
-                effectiveMorale(
-                    runAbilities(
-                        [p],
-                        { type: 'battleStart' },
-                        { round: 1, rng: () => 0.5, rules: DEFAULT_RULES }
-                    ).participants[0],
-                    [p]
-                ).value === 1
-            );
-    }
-}
-
 async function main() {
     console.info('🌱 Створюю тестову кампанію…');
     ctx = await seed();
@@ -845,7 +677,7 @@ async function main() {
 
     await spellModel();
 
-    await racePassivesCheck();
+    await racePassivesCheck(check);
 
     const failed = results.filter((r) => !r.ok);
 

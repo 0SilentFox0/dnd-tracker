@@ -385,8 +385,8 @@ export const TRIGGER_REGISTRY = { ...CORE_TRIGGER_ROWS } as {
 };
 
 const TRIGGERS_BY_GROUP = Object.fromEntries(
-    TRIGGER_GROUPS.map((g) => [g, []])
-) as unknown as Record<TriggerGroup, TriggerEvent[]>;
+    TRIGGER_GROUPS.map((g): [TriggerGroup, TriggerEvent[]] => [g, []])
+) as Record<TriggerGroup, TriggerEvent[]>;
 
 onAbilityInstall(() => {
     Object.assign(TRIGGER_REGISTRY, SYSTEM_TRIGGER_ROWS);

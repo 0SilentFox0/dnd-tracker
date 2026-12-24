@@ -41,14 +41,15 @@ function nextCharacteristics(
             .characteristics ??
         kept(data.characteristics);
 
-    if (typeof data.morale !== 'number') return next;
+    const column = STORED_COLUMN.morale;
+
+    const value = data[column];
+
+    if (typeof value !== 'number') return next;
 
     return (
-        storedColumnUpdate(
-            { characteristics: next ?? stored },
-            STORED_COLUMN.morale,
-            data.morale
-        )?.characteristics ?? next
+        storedColumnUpdate({ characteristics: next ?? stored }, column, value)
+            ?.characteristics ?? next
     );
 }
 

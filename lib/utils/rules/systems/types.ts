@@ -347,6 +347,7 @@ export interface RuleSystemEquipment {
 }
 
 export type * from './types-actions';
+export type * from './types-attacks';
 export type * from './types-combat';
 export type * from './types-conditions';
 export type * from './types-hero';

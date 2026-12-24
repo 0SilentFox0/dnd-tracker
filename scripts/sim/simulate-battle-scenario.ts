@@ -1,10 +1,10 @@
 import type { Prisma } from '@prisma/client';
 
+import { packUnit } from './heroes-pack';
+
 import '@/lib/utils/rules/systems/registry';
 import type { Ability } from '@/lib/utils/abilities/schema';
 import { weaponStatsColumns } from '@/lib/utils/artifacts/weapon-stats';
-import { d20RowData } from '@/scripts/shared/d20-row-data';
-import { packLibrary } from '@/scripts/shared/pack-library';
 
 export const SIM_USER = {
     id: 'sim-dm-user',
@@ -352,20 +352,6 @@ export const UNITS = {
 };
 
 export const FAIR_CAMPAIGN_NAME = 'SIM: рівні бої';
-
-export const HEROES = packLibrary('heroes-homm', 'uk');
-
-/** Unit columns without the keys of the pack; the caller gives the race of its campaign. */
-function packUnit(slug: string) {
-    const {
-        id: _id,
-        slug: _slug,
-        raceId: _raceId,
-        ...columns
-    } = HEROES.bySlug('units', slug);
-
-    return d20RowData(columns);
-}
 
 export const FAIR_UNITS = ['demons-imp', 'demons-succubus', 'demons-devil'].map(
     packUnit

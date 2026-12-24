@@ -42,6 +42,7 @@ import {
     type SweepRunResult,
 } from './battle-sweep/row-counts';
 import { SEEDED, seededId } from './battle-sweep/seeded-random';
+import { AREA_STATS, CAPPED_STATS, TARGET_STATS } from './battle-sweep/stat-sets';
 import {
     openTemplateRun,
     snapshotRowCounts,
@@ -1233,24 +1234,6 @@ const BAKED = new Set([
     'initiative',
     'spellSlots',
     'speed',
-]);
-
-const CAPPED_STATS = new Map(
-    moduleVocab('abilityStats')
-        .filter((s) => s.capped)
-        .map((s) => [s.id, s.defaultValue ?? 1])
-);
-
-const AREA_STATS = new Set(
-    moduleVocab('abilityStats')
-        .filter((s) => s.areaOk)
-        .map((s) => s.id)
-);
-
-const TARGET_STATS = new Set([
-    ...CAPPED_STATS.keys(),
-    'minTargets',
-    'maxTargets',
 ]);
 
 function expectedBakedFlat(x: any, stat: string): number {

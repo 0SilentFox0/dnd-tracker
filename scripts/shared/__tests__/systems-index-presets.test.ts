@@ -1,7 +1,8 @@
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { d20PresetsIn, systemIdsIn } from '../systems-index';
+import { systemIdsIn } from '../systems-index';
+import { d20PresetsIn } from '../systems-index-facts';
 
 const ROOT = path.resolve(__dirname, '../../..');
 

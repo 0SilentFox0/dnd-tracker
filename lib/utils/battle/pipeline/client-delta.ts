@@ -134,6 +134,11 @@ function planDeltaOf(
     return { plan };
 }
 
+const mapById =
+    (view: (p: BattleParticipant) => BattleParticipant) =>
+    (list: BattleParticipant[]) =>
+        new Map(list.map((p) => [p.basicInfo.id, view(p)]));
+
 export function buildClientDelta(args: {
     before: {
         scene: BattleSceneState;
@@ -176,8 +181,7 @@ export function buildClientDelta(args: {
 
     const mirror = columnMirror(before.meta.rules);
 
-    const byId = (list: BattleParticipant[]) =>
-        new Map(list.map((p) => [p.basicInfo.id, mirror(p)]));
+    const byId = mapById(mirror);
 
     const storedById = byId(args.stored);
 

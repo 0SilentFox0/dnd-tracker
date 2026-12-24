@@ -272,6 +272,20 @@ function attackSegmentMutation(
     };
 }
 
+function withAmmoSpent(
+    order: BattleParticipant[],
+    data: Omit<AttackBody, 'endTurn'>,
+    rules: BattleMutationContext['meta']['rules']
+): BattleParticipant[] {
+    const attacker = findParticipant(order, data.attackerId);
+
+    const attack = attacker && requestedAttack(attacker, data, rules);
+
+    return attacker && attack
+        ? replaceParticipant(order, spendAmmo(attacker, attack))
+        : order;
+}
+
 export function createAttackMutation(
     deps: AttackMutationDeps = defaultDeps,
     options: { serverRolls?: boolean } = {}
@@ -402,18 +416,11 @@ export function createAttackMutation(
                     }
                 );
 
-                const spent = findParticipant(summoned.order, data.attackerId);
-
-                const spentAttack =
-                    spent && requestedAttack(spent, data, ctx.meta.rules);
-
-                const order =
-                    spent && spentAttack
-                        ? replaceParticipant(
-                              summoned.order,
-                              spendAmmo(spent, spentAttack)
-                          )
-                        : summoned.order;
+                const order = withAmmoSpent(
+                    summoned.order,
+                    data,
+                    ctx.meta.rules
+                );
 
                 const actions = phase.allBattleActions.map((a, i, all) =>
                     i === all.length - 1 ? withLines(a, summoned.messages) : a
