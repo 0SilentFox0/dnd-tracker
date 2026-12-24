@@ -1,22 +1,25 @@
-import { applyClaimed } from './apply-claimed';
-import { SELECT } from './store';
-import type { ApplyResult, Tx } from './types';
+import { chatCaller } from '../caller';
+import { preconditionsHold } from '../execution-state';
+import { legacyPreview } from './link';
+import { reconcileLegacyProposal } from './reconcile';
+import { applySlideOps } from './slide-ops';
+import { type Row, SELECT } from './store';
+import type { ApplyFailure, ApplyResult, Tx } from './types';
 
+import { readProposalOps } from '@/lib/ai/proposal-ops';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/config';
-import { chatCaller } from '@/lib/server/assistant/caller';
-import {
-    legacyPreview,
-    reconcileLegacyProposal,
-} from '@/lib/server/assistant/legacy-proposals';
 import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
 import { scenarioResult } from '@/lib/server/scenario/action-service';
-import { requestDigest } from '@/lib/utils/battle/store/stable-json';
+import { applyScenarioOps } from '@/lib/server/scenario/apply-ops';
+import type { AddSlideAiOp, ScenarioAiOp } from '@/types/ai';
+
+type Writing = Extract<ApplyResult, { ok: true }> | ApplyFailure;
 
 const fail = (
-    status: Extract<ApplyResult, { ok: false }>['status'],
+    status: ApplyFailure['status'],
     error: string
-): ApplyResult => ({ ok: false, status, error });
+): ApplyFailure => ({ ok: false, status, error });
 
 type LinkedGuard = {
     tx: Tx;
@@ -32,7 +35,7 @@ async function checkLinkedIntent({
     userId,
     proposalId,
     locale,
-}: LinkedGuard): Promise<ApplyResult | undefined> {
+}: LinkedGuard): Promise<ApplyFailure | undefined> {
     const linked = await tx.assistantIntent.findUnique({
         where: { legacyProposalId: proposalId },
     });
@@ -51,8 +54,7 @@ async function checkLinkedIntent({
         proposalId
     );
 
-    if (requestDigest(fresh.preconditions) === requestDigest(linked.expected))
-        return undefined;
+    if (preconditionsHold(fresh, linked.expected)) return undefined;
 
     await tx.aiProposal.update({
         where: { id: proposalId },
@@ -63,15 +65,52 @@ async function checkLinkedIntent({
     return fail(409, API_ERRORS.AI_PROPOSAL_STALE);
 }
 
-async function settleApplied(
-    tx: Tx,
-    guard: Omit<LinkedGuard, 'userId'>,
-    result: Awaited<ReturnType<typeof applyClaimed>>,
+async function writeOps(
+    { tx, campaignId, userId, locale }: LinkedGuard,
+    proposal: Row
+): Promise<Writing> {
+    const ops = readProposalOps(proposal.ops);
+
+    if (
+        ops.length === 0 &&
+        Array.isArray(proposal.ops) &&
+        proposal.ops.length > 0
+    )
+        throw new Error('ai proposal ops are unreadable');
+
+    const slideOps = ops.filter((o): o is AddSlideAiOp => o.op === 'addSlide');
+
+    if (slideOps.length === 0)
+        return applyScenarioOps(tx, {
+            campaignId,
+            userId,
+            pageId: proposal.pageId,
+            ops: ops as ScenarioAiOp[],
+        });
+
+    return slideOps.length === ops.length
+        ? applySlideOps(tx, campaignId, proposal, slideOps, locale)
+        : fail(400, API_ERRORS.AI_PROPOSAL_INVALID);
+}
+
+/** Only a failure with `closes` is final; any other hands the claim back, so the DM can retry. */
+async function settle(
+    { tx, campaignId, proposalId, locale }: LinkedGuard,
+    result: Writing,
     executingIntentId: string | undefined
 ): Promise<ApplyResult> {
-    const { campaignId, proposalId, locale } = guard;
+    const where = { id: proposalId };
 
     if (result.ok) {
+        const page = 'page' in result ? result.page : null;
+
+        await tx.aiProposal.update({
+            where,
+            data: {
+                status: 'applied',
+                ...(page && { appliedVersion: page.version }),
+            },
+        });
         await reconcileLegacyProposal(
             tx,
             campaignId,
@@ -90,25 +129,15 @@ async function settleApplied(
         return result;
     }
 
-    if ('settled' in result) {
-        await reconcileLegacyProposal(
-            tx,
-            campaignId,
-            proposalId,
-            result.settled
-        );
+    const { closes, ...failure } = result;
 
-        const { settled: _settled, ...failure } = result;
+    if (closes) {
+        await tx.aiProposal.update({ where, data: { status: closes } });
+        await reconcileLegacyProposal(tx, campaignId, proposalId, closes);
+    } else
+        await tx.aiProposal.updateMany({ where, data: { status: 'pending' } });
 
-        return failure;
-    }
-
-    await tx.aiProposal.updateMany({
-        where: { id: proposalId },
-        data: { status: 'pending' },
-    });
-
-    return result;
+    return failure;
 }
 
 export async function applyProposal(
@@ -147,10 +176,9 @@ export async function applyProposal(
             if (claimed.count === 0)
                 return fail(409, API_ERRORS.AI_PROPOSAL_DONE);
 
-            return settleApplied(
-                tx,
+            return settle(
                 guard,
-                await applyClaimed(tx, campaignId, userId, proposal, locale),
+                await writeOps(guard, proposal),
                 executingIntentId
             );
         }

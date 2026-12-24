@@ -14,11 +14,11 @@ import { makeT } from '@/lib/i18n/test/mock-t';
 import { SCENARIO_ACTIONS } from '@/lib/server/assistant/actions/scenario';
 import { createActionCatalog } from '@/lib/server/assistant/catalog';
 import { createAssistantExecutor } from '@/lib/server/assistant/execute';
-import { linkLegacyProposal } from '@/lib/server/assistant/legacy-proposals';
 import {
     applyProposal,
     rejectProposal,
 } from '@/lib/server/assistant/proposals';
+import { linkLegacyProposal } from '@/lib/server/assistant/proposals/link';
 import type { AssistantCaller } from '@/lib/server/assistant/types';
 import { runScenarioOperation } from '@/lib/server/scenario/action-service';
 import {
@@ -462,7 +462,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
             ).toBe(0);
         });
 
-        it('T14 legacy chat alias stages canonical intent; one T6 apply and receipt on confirm', async () => {
+        it('propose_scenario_edit stages an intent; confirm writes the page once and leaves no stored proposal', async () => {
             const { runTool } = await import('@/lib/ai/tools/define');
 
             const { proposeScenarioEditTool } = await import(
@@ -483,9 +483,9 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
             const out = JSON.parse(
                 await runTool(proposeScenarioEditTool, ctx, {
                     pageId: p.id,
-                    summary: 'T14 edit',
+                    summary: 'Edit',
                     ops: [
-                        { op: 'renameSection', sectionId: 's', title: 'T14' },
+                        { op: 'renameSection', sectionId: 's', title: 'Masquerade' },
                     ],
                 })
             );
@@ -520,11 +520,9 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
             expect(
                 await engine.confirmIntent(actor(), out.data.intent.id)
             ).toEqual(receipt);
-            expect(
-                await db.aiProposal.count({
-                    where: { pageId: p.id, status: 'applied' },
-                })
-            ).toBe(1);
+            expect(await db.aiProposal.count({ where: { pageId: p.id } })).toBe(
+                0
+            );
             expect(
                 await db.scenarioPageVersion.count({ where: { pageId: p.id } })
             ).toBe(1);

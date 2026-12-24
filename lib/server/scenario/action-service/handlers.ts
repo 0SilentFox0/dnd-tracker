@@ -22,8 +22,8 @@ import {
 } from '@/lib/schemas/scenario';
 import {
     discardSlideFiles,
-    pendingSlideUrls,
-} from '@/lib/server/assistant/proposal-media';
+    openSlideUrls,
+} from '@/lib/server/assistant/proposals/media';
 import type { ActionResult } from '@/lib/server/assistant/types';
 import { ContentError, parseInput } from '@/lib/server/content/errors';
 import { afterContentCommit } from '@/lib/server/content/write-context';
@@ -103,7 +103,7 @@ async function deletePage({
     id,
     result,
 }: ScenarioRun): Promise<ActionResult> {
-    const orphanUrls = await pendingSlideUrls(actor.campaignId, page.id);
+    const orphanUrls = await openSlideUrls(actor.campaignId, page.id);
 
     await markIfCompendiumBound(actor.campaignId, [page.id]);
 

@@ -1,6 +1,5 @@
 const c = 'campaigns/[id]';
 
-/** Metadata only. Catalog and transport activation remain T14. */
 export const HANDOFF_ACTION_COVERAGE = [
     ...['DELETE', 'PATCH', 'PUT'].map((m) => [
         m,

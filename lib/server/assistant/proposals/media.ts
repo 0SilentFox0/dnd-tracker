@@ -4,6 +4,7 @@ import { prisma } from '@/lib/db';
 import { urlsUsedElsewhere } from '@/lib/server/show/deck-store';
 import { removeSlideFiles } from '@/lib/supabase/scene-slide-storage';
 import type { AiProposalOp } from '@/types/ai';
+
 export const slideUrls = (ops: AiProposalOp[]) =>
     ops.flatMap((o) =>
         o.op === 'addSlide' && o.slide.imageUrl ? [o.slide.imageUrl] : []
@@ -23,13 +24,17 @@ export async function discardSlideFiles(
     );
 }
 
-/** Read before the page is deleted: its proposals cascade away with it. */
-export async function pendingSlideUrls(
+/** Images that open proposals still need. For a page: read before it is deleted, its proposals cascade away with it. */
+export async function openSlideUrls(
     campaignId: string,
-    pageId: string
+    pageId?: string
 ): Promise<string[]> {
     const rows = await prisma.aiProposal.findMany({
-        where: { campaignId, pageId, status: { in: ['pending', 'stale'] } },
+        where: {
+            campaignId,
+            ...(pageId && { pageId }),
+            status: { in: ['pending', 'stale'] },
+        },
         select: { ops: true },
     });
 

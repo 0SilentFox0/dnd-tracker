@@ -1,11 +1,12 @@
 import type { Prisma } from '@prisma/client';
 
-import { authorizeAssistant } from './authorize';
-import { intentSummary } from './intent-store';
-import type { ActionPreview, ActionResult, AssistantCaller } from './types';
+import { authorizeAssistant } from '../authorize';
+import { intentSummary } from '../intent-store';
+import type { ActionPreview, AssistantCaller } from '../types';
 
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { ASSISTANT_LIMITS } from '@/lib/constants/assistant';
 import { prisma } from '@/lib/db';
 import { getTranslator } from '@/lib/i18n/translator';
 import { ContentError } from '@/lib/server/content/errors';
@@ -14,7 +15,9 @@ import { scenarioState } from '@/lib/server/scenario/action-service';
 import { requestDigest } from '@/lib/utils/battle/store/stable-json';
 import { jsonContent } from '@/lib/utils/common/json';
 
-const need = {
+export const LEGACY_PROPOSAL_ID = 'scenario.legacy-proposal';
+
+export const LEGACY_PROPOSAL_NEED = {
     access: 'dm' as const,
     scope: 'scenario:write' as const,
     sessionOnly: true as const,
@@ -75,6 +78,7 @@ export async function legacyPreview(
         preconditions: { fingerprint: requestDigest({ proposal, state }) },
     };
 }
+
 export async function linkLegacyProposal(
     caller: AssistantCaller,
     proposalId: string
@@ -84,7 +88,7 @@ export async function linkLegacyProposal(
         throw new ContentError(API_ERRORS.ASSISTANT_DM_SESSION_REQUIRED, 403);
 
     return withCampaignRuntimeWrite(caller.actor.campaignId, async (tx) => {
-        await authorizeAssistant(caller, need, 'execute', tx);
+        await authorizeAssistant(caller, LEGACY_PROPOSAL_NEED, 'execute', tx);
 
         const existing = await tx.assistantIntent.findUnique({
             where: { legacyProposalId: proposalId },
@@ -120,10 +124,10 @@ export async function linkLegacyProposal(
                 originKey,
                 requestId: proposalId,
                 requestHash: requestDigest({
-                    actionId: 'scenario.legacy-proposal',
+                    actionId: LEGACY_PROPOSAL_ID,
                     input: payload,
                 }),
-                actionId: 'scenario.legacy-proposal',
+                actionId: LEGACY_PROPOSAL_ID,
                 legacyProposalId: proposalId,
                 summary: preview.summary,
                 targets: preview.targets,
@@ -131,55 +135,13 @@ export async function linkLegacyProposal(
                 preview: preview as Prisma.InputJsonValue,
                 expected: preview.preconditions as Prisma.InputJsonValue,
                 status: 'pending',
-                expiresAt: new Date(Date.now() + 15 * 60_000),
+                expiresAt: new Date(Date.now() + ASSISTANT_LIMITS.intentTtlMs),
             },
         });
 
         return intentSummary(row);
     });
 }
-export async function reconcileLegacyProposal(
-    tx: Prisma.TransactionClient,
-    campaignId: string,
-    proposalId: string,
-    status: 'applied' | 'rejected' | 'stale',
-    result: ActionResult | null = null,
-    executingIntentId?: string
-) {
-    const linked = await tx.assistantIntent.findUnique({
-        where: { legacyProposalId: proposalId },
-    });
-
-    if (!linked || linked.campaignId !== campaignId) return;
-
-    await tx.assistantIntent.update({
-        where: { id: linked.id },
-        data: { status },
-    });
-
-    if (status !== 'applied' || linked.id === executingIntentId) return;
-
-    await tx.assistantReceipt.upsert({
-        where: { intentId: linked.id },
-        update: {},
-        create: {
-            intentId: linked.id,
-            campaignId,
-            userId: linked.userId,
-            originTokenId: linked.originTokenId,
-            originKey: linked.originKey,
-            requestId: linked.requestId,
-            requestHash: linked.requestHash,
-            actionId: linked.actionId,
-            status,
-            result: result as Prisma.InputJsonValue,
-            effects: { items: [], completed: [] },
-            effectsStatus: 'complete',
-        },
-    });
-}
-
-/** Called by T14's queue adapter once its complete executable catalog is installed. */
 export async function stageLegacyProposals(caller: AssistantCaller) {
     if (caller.actor.via !== 'session') return [];
 
@@ -197,3 +159,13 @@ export async function stageLegacyProposals(caller: AssistantCaller) {
 
     return summaries;
 }
+
+export const listIntentLinks = (
+    campaignId: string,
+    userId: string,
+    proposalIds: string[]
+) =>
+    prisma.assistantIntent.findMany({
+        where: { campaignId, userId, legacyProposalId: { in: proposalIds } },
+        select: { id: true, legacyProposalId: true },
+    });

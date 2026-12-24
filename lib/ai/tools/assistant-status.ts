@@ -15,7 +15,7 @@ import {
     intentOwner,
     listIntents,
 } from '@/lib/server/assistant/intent-store';
-import { stageLegacyProposals } from '@/lib/server/assistant/legacy-proposals';
+import { stageLegacyProposals } from '@/lib/server/assistant/proposals/link';
 import { readReceipt } from '@/lib/server/assistant/receipts';
 import { ContentError } from '@/lib/server/content/errors';
 

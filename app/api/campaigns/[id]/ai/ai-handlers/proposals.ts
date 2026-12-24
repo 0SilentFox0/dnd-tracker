@@ -4,9 +4,9 @@ import { guarded } from '@/lib/ai/guarded';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { getRequestLocale } from '@/lib/i18n/request-locale';
 import { listProposalsQuerySchema } from '@/lib/schemas/ai';
-import { listIntentLinks } from '@/lib/server/assistant/intent-links';
 import {
     applyProposal,
+    listIntentLinks,
     listProposals,
     listProposalSummaries,
     rejectProposal,

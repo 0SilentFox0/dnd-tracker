@@ -7,11 +7,11 @@ import { makeT } from '@/lib/i18n/test/mock-t';
 import { SCENARIO_ACTIONS } from '@/lib/server/assistant/actions/scenario';
 import { createActionCatalog } from '@/lib/server/assistant/catalog';
 import { createAssistantExecutor } from '@/lib/server/assistant/execute';
-import { linkLegacyProposal } from '@/lib/server/assistant/legacy-proposals';
 import {
     applyProposal,
     rejectProposal,
 } from '@/lib/server/assistant/proposals';
+import { linkLegacyProposal } from '@/lib/server/assistant/proposals/link';
 import type { AssistantCaller } from '@/lib/server/assistant/types';
 import { resolveAiOps } from '@/lib/utils/scenario/ai-ops';
 import type { ScenarioAiOpInput } from '@/types/ai';
@@ -228,6 +228,7 @@ describe.each([
         expect(page()).toMatchObject({ version: 4 });
         expect(titleOf(page())).toBe('Masquerade');
         expect(String(page().searchText)).toContain('Masquerade');
+        expect(base.rows('aiProposal')).toEqual([]);
         expect(base.rows('scenarioPageVersion')).toMatchObject([
             { pageId: 'page', createdBy: 'dm', content: content() },
         ]);

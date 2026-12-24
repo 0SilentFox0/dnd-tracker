@@ -1,4 +1,4 @@
-import type { Prisma } from '@prisma/client';
+import type { AssistantIntent, Prisma } from '@prisma/client';
 import type { z } from 'zod';
 
 import type {
@@ -160,6 +160,12 @@ export type AssistantWriteAction = ActionBase & {
         signal?: AbortSignal
     ): Promise<JsonValue>;
     execute(ctx: ActionExecutionContext, input: unknown): Promise<ActionResult>;
+    /** The intent ended without being applied: closes the record it stands for, in the same transaction. */
+    onClosed?(
+        tx: Prisma.TransactionClient,
+        intent: AssistantIntent,
+        status: 'stale' | 'rejected'
+    ): Promise<void>;
 };
 export type AssistantActionDef =
     | AssistantReadAction

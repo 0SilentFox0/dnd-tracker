@@ -24,8 +24,8 @@ vi.mock('@/lib/server/content/write-context', () => ({
     markContentDirty: h.dirty,
     afterContentCommit: vi.fn(),
 }));
-vi.mock('@/lib/server/assistant/proposal-media', () => ({
-    pendingSlideUrls: async () => [],
+vi.mock('@/lib/server/assistant/proposals/media', () => ({
+    openSlideUrls: async () => [],
     discardSlideFiles: async () => {},
 }));
 

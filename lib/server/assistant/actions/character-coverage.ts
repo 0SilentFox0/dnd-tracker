@@ -1,6 +1,5 @@
 import { systemServerUnion } from '@/lib/server/systems/lookup';
 
-/** Implemented shared character adapters. Activation of model transports remains T14. */
 const base = 'campaigns/[id]/characters';
 
 const hero = `${base}/[characterId]`;
