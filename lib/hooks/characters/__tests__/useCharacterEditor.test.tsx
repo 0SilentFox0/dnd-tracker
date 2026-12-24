@@ -176,7 +176,7 @@ describe('useCharacterEditor після збереження', () => {
 });
 
 describe('useCharacterEditor 409', () => {
-    it('refetches and reseeds the form when the save hits a stale sheet', async () => {
+    it('a save that hits a stale sheet keeps the edits and takes the fresh characteristics', async () => {
         vi.mocked(getCharacter)
             .mockResolvedValueOnce({
                 id: 'ch4',
@@ -185,6 +185,7 @@ describe('useCharacterEditor 409', () => {
                 class: 'Воїн',
                 controlledBy: 'u1',
                 level: 3,
+                characteristics: { ws: 30 },
                 inventory: {},
             } as never)
             .mockResolvedValue({
@@ -194,6 +195,7 @@ describe('useCharacterEditor 409', () => {
                 class: 'Воїн',
                 controlledBy: 'u1',
                 level: 3,
+                characteristics: { ws: 35 },
                 inventory: {},
             } as never);
         vi.mocked(updateCharacter).mockRejectedValueOnce(
@@ -221,6 +223,15 @@ describe('useCharacterEditor 409', () => {
         );
 
         await waitFor(() => expect(result.current.ready).toBe(true));
+        expect(result.current.dirty).toBe(false);
+
+        act(() =>
+            result.current.form.actions.setFormData((prev) => ({
+                ...prev,
+                roleplay: { ...prev.roleplay, languages: ['Elvish'] },
+            }))
+        );
+        expect(result.current.dirty).toBe(true);
 
         await act(() =>
             result.current.form.actions.handleSubmit({
@@ -228,7 +239,13 @@ describe('useCharacterEditor 409', () => {
             } as never)
         );
 
+        const { formData } = result.current.form;
+
         expect(result.current.form.status.error).toBe('stale');
-        expect(result.current.form.formData.basicInfo.name).toBe('Свіжий');
+        expect(formData.roleplay.languages).toEqual(['Elvish']);
+        expect(formData.basicInfo.name).toBe('Свіжий');
+        expect(formData.characteristics).toEqual({ ws: 35 });
+        expect(formData.systemBaseline).toEqual({ ws: 35 });
+        expect(result.current.dirty).toBe(true);
     });
 });
