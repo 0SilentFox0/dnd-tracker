@@ -226,7 +226,7 @@ export const statFlag = (
     stat: string,
     flag: Exclude<
         keyof VocabEntry<'abilityStats'>,
-        'id' | 'defaultValue' | 'sheetKey'
+        'id' | 'defaultValue'
     >
 ): boolean => moduleVocab('abilityStats').some((e) => e.id === stat && e[flag]);
 

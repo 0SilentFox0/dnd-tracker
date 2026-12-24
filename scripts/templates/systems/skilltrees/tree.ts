@@ -6,7 +6,6 @@ export {
     branchLevelNodeId,
     buildTreeJson,
     canLearn,
-    isPlaceholderSkillId,
     normalizeTree,
     racialNodeId,
     type TreeNodes,

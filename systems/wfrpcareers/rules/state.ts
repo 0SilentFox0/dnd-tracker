@@ -20,7 +20,7 @@ export type CareerState = CareerSnapshot & {
     lastChange?: CareerChange;
 };
 
-export const CAREER_TIERS = [1, 2, 3, 4] as const;
+const CAREER_TIERS = [1, 2, 3, 4] as const;
 
 const isTier = (v: unknown): v is CareerState['tier'] =>
     (CAREER_TIERS as readonly unknown[]).includes(v);

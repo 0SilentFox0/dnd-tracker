@@ -27,7 +27,6 @@ import type {
     PlannedHero,
 } from '@/systems/wfrpdowntime/rules/plan-period/types';
 import type {
-    Ailment,
     DowntimeState,
     PeriodSummary,
 } from '@/systems/wfrpdowntime/rules/types';
@@ -72,7 +71,7 @@ export function periodSummary(
         healedNow: number;
         afterFumble: number;
         hp: number;
-        report: Ailment[] extends never ? never : PeriodSummary['ailments'];
+        report: PeriodSummary['ailments'];
         event: PeriodSummary['event'];
     }
 ): PeriodSummary {
