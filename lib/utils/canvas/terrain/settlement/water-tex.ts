@@ -1,3 +1,4 @@
+import { bbox } from '@/lib/utils/terrain/settlement/geometry';
 import { coastFns } from '@/lib/utils/terrain/settlement/scene';
 import { gaussBlur } from '@/lib/utils/terrain/world/blur';
 import type { Pt, Settlement } from '@/types/terrain';
@@ -80,11 +81,30 @@ function strokeSegment(g: Grid, a: Pt, b: Pt, radius: number, visit: (i: number,
 
     const len2 = dx * dx + dy * dy || 1;
 
+    // the root is taken on the rim only: inside and outside of it the squares tell the answer
+    const inside = Math.max(0, soft ? radius - 0.5 : radius) ** 2 * (1 - 1e-9);
+
+    const outside = (soft ? radius + 0.5 : radius) ** 2 * (1 + 1e-9);
+
     for (let y = y0; y <= y1; y++) {
         for (let x = x0; x <= x1; x++) {
             const t = clamp01(((x + 0.5 - a[0]) * dx + (y + 0.5 - a[1]) * dy) / len2);
 
-            const d = Math.hypot(x + 0.5 - (a[0] + dx * t), y + 0.5 - (a[1] + dy * t));
+            const ox = x + 0.5 - (a[0] + dx * t);
+
+            const oy = y + 0.5 - (a[1] + dy * t);
+
+            const d2 = ox * ox + oy * oy;
+
+            if (d2 > outside) continue;
+
+            if (d2 < inside) {
+                visit(y * g.w + x, 1);
+
+                continue;
+            }
+
+            const d = Math.hypot(ox, oy);
 
             const cover = soft ? clamp01(radius - d + 0.5) : d <= radius ? 1 : 0;
 
@@ -158,79 +178,112 @@ function hardMask(s: WaterSource, g: Grid, extra?: PaintedWater): Float32Array {
     return out;
 }
 
-function crop(src: Float32Array, g: Grid, w: number, h: number): Float32Array {
-    const out = new Float32Array(w * h);
+const toByte = (v: number) => Math.round(clamp01(v) * 255);
 
-    for (let y = 0; y < h; y++) out.set(src.subarray((y + PAD) * g.w + PAD, (y + PAD) * g.w + PAD + w), y * w);
+/** R = the water, G and B = how near it is, close by and from afar. */
+function nearness(s: WaterSource, g: Grid, out: Grid, extra?: PaintedWater): Uint8ClampedArray<ArrayBuffer> {
+    const hard = hardMask(s, g, extra);
 
-    return out;
+    const near = gaussBlur(hard, g.w, g.h, 14);
+
+    const far = gaussBlur(hard, g.w, g.h, 50);
+
+    const m = new Uint8ClampedArray(out.w * out.h * 4);
+
+    for (let y = 0, o = 0; y < out.h; y++) {
+        for (let i = (y + PAD) * g.w + PAD, end = i + out.w; i < end; i++, o += 4) {
+            m[o + 3] = 255;
+
+            if (far[i] === 0 && near[i] === 0) continue;
+
+            m[o] = toByte(hard[i]);
+            m[o + 1] = toByte(near[i]);
+            m[o + 2] = toByte(far[i]);
+        }
+    }
+
+    return m;
 }
 
-const toByte = (v: number) => Math.round(clamp01(v) * 255);
+const FLOW_SIGMA = 5;
+
+const STILL = 128;
+
+/** The course of the river as RG, 128 = none; the banks take over a little of it. */
+function flowOf({ river }: WaterSource, g: Grid, out: Grid): Uint8ClampedArray<ArrayBuffer> {
+    const flow = new Uint8ClampedArray(out.w * out.h * 4);
+
+    for (let o = 0; o < flow.length; o += 4) {
+        flow[o] = STILL;
+        flow[o + 1] = STILL;
+        flow[o + 3] = 255;
+    }
+
+    if (!river) return flow;
+
+    const radius = (river.w + 34) / 2;
+
+    // beyond the reach of the blur nothing flows
+    const reach = radius + 3 * FLOW_SIGMA + 2;
+
+    const [bx0, by0, bx1, by1] = bbox(river.pts);
+
+    const x0 = Math.max(0, Math.floor(bx0 + PAD - reach));
+
+    const y0 = Math.max(0, Math.floor(by0 + PAD - reach));
+
+    const part: Grid = { w: Math.min(g.w, Math.ceil(bx1 + PAD + reach)) - x0, h: Math.min(g.h, Math.ceil(by1 + PAD + reach)) - y0 };
+
+    if (part.w <= 0 || part.h <= 0) return flow;
+
+    const fr = new Float32Array(part.w * part.h).fill(STILL);
+
+    const fg = new Float32Array(part.w * part.h).fill(STILL);
+
+    const pts = river.pts.map((p): Pt => [p[0] + PAD - x0, p[1] + PAD - y0]);
+
+    for (let i = 0; i < pts.length - 1; i++) {
+        const dx = pts[i + 1][0] - pts[i][0];
+
+        const dy = pts[i + 1][1] - pts[i][1];
+
+        const l = Math.hypot(dx, dy) || 1;
+
+        const r = Math.floor(STILL + (127 * dx) / l);
+
+        const gg = Math.floor(STILL + (127 * dy) / l);
+
+        strokeSegment(part, pts[i], pts[i + 1], radius, (idx) => {
+            fr[idx] = r;
+            fg[idx] = gg;
+        }, false);
+    }
+
+    const br = gaussBlur(fr, part.w, part.h, FLOW_SIGMA);
+
+    const bg = gaussBlur(fg, part.w, part.h, FLOW_SIGMA);
+
+    for (let y = Math.max(0, y0 - PAD); y < Math.min(out.h, y0 + part.h - PAD); y++) {
+        for (let x = Math.max(0, x0 - PAD); x < Math.min(out.w, x0 + part.w - PAD); x++) {
+            const i = (y + PAD - y0) * part.w + x + PAD - x0;
+
+            const o = (y * out.w + x) * 4;
+
+            flow[o] = Math.round(br[i]);
+            flow[o + 1] = Math.round(bg[i]);
+        }
+    }
+
+    return flow;
+}
 
 /** CPU port of buildWaterTex (location.html 943-959) in settlement units; null when there is no water. */
 export function waterField(s: WaterSource, extra?: PaintedWater): WaterField | null {
     if (!hasWater(s) && !extra) return null;
 
-    const w = Math.max(1, Math.round(s.w));
+    const out: Grid = { w: Math.max(1, Math.round(s.w)), h: Math.max(1, Math.round(s.h)) };
 
-    const h = Math.max(1, Math.round(s.h));
+    const g: Grid = { w: out.w + 2 * PAD, h: out.h + 2 * PAD };
 
-    const g: Grid = { w: w + 2 * PAD, h: h + 2 * PAD };
-
-    const hard = hardMask(s, g, extra);
-
-    const d0 = crop(hard, g, w, h);
-
-    const d1 = crop(gaussBlur(hard, g.w, g.h, 14), g, w, h);
-
-    const d2 = crop(gaussBlur(hard, g.w, g.h, 50), g, w, h);
-
-    const m = new Uint8ClampedArray(w * h * 4);
-
-    for (let i = 0; i < w * h; i++) {
-        m[i * 4] = toByte(d0[i]);
-        m[i * 4 + 1] = toByte(d1[i]);
-        m[i * 4 + 2] = toByte(d2[i]);
-        m[i * 4 + 3] = 255;
-    }
-
-    const fr = new Float32Array(g.w * g.h).fill(128);
-
-    const fg = new Float32Array(g.w * g.h).fill(128);
-
-    if (s.river) {
-        const pts = s.river.pts.map((p): Pt => [p[0] + PAD, p[1] + PAD]);
-
-        for (let i = 0; i < pts.length - 1; i++) {
-            const dx = pts[i + 1][0] - pts[i][0];
-
-            const dy = pts[i + 1][1] - pts[i][1];
-
-            const l = Math.hypot(dx, dy) || 1;
-
-            const r = Math.floor(128 + (127 * dx) / l);
-
-            const gg = Math.floor(128 + (127 * dy) / l);
-
-            strokeSegment(g, pts[i], pts[i + 1], (s.river.w + 34) / 2, (idx) => {
-                fr[idx] = r;
-                fg[idx] = gg;
-            }, false);
-        }
-    }
-
-    const br = crop(gaussBlur(fr, g.w, g.h, 5), g, w, h);
-
-    const bg = crop(gaussBlur(fg, g.w, g.h, 5), g, w, h);
-
-    const flow = new Uint8ClampedArray(w * h * 4);
-
-    for (let i = 0; i < w * h; i++) {
-        flow[i * 4] = Math.round(br[i]);
-        flow[i * 4 + 1] = Math.round(bg[i]);
-        flow[i * 4 + 3] = 255;
-    }
-
-    return { w, h, m, flow };
+    return { ...out, m: nearness(s, g, out, extra), flow: flowOf(s, g, out) };
 }
