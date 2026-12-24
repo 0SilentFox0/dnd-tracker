@@ -8,7 +8,7 @@ import { draftRejection } from './draft-rules';
 
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { deriveCharacterDefaults } from '@/lib/server/characters/core/derive-character-defaults';
+import { startingSlots } from '@/systems/d20/server/hero/race-slots';
 import {
     countPlayerCharacters,
     insertPlayerDraft,
@@ -79,12 +79,7 @@ export async function createDraft(
 
     const spellSlots =
         asClass?.spellSlots ??
-        (
-            await deriveCharacterDefaults(campaignId, {
-                level: 1,
-                race: data.race,
-            })
-        ).spellSlots;
+        (await startingSlots(campaignId, { level: 1, race: data.race }));
 
     const result = await insertPlayerDraft({
         campaignId,

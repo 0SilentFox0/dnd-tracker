@@ -1,7 +1,6 @@
 import type { Prisma } from '@prisma/client';
 import type { z } from 'zod';
 
-import type { ChoiceDb } from '@/lib/server/characters/choices/load-refs';
 import type { CreateCharacterInput } from '@/lib/server/characters/core/create-character-schema';
 import type { updateCharacterSchema } from '@/lib/server/characters/core/update-character-schema';
 import type {
@@ -21,11 +20,17 @@ export type HeroColumns = {
     [K in Prisma.CharacterScalarFieldEnum]?: Prisma.CharacterUncheckedCreateInput[K];
 };
 
+/** Tables the build reads its refs from inside a write */
+export type HeroDb = Pick<
+    Prisma.TransactionClient,
+    'race' | 'gameClass' | 'feat' | 'spell' | 'background'
+>;
+
 export interface HeroWriteCtx {
     campaign: { id: string; maxLevel: number; rules: Ruleset };
     isDM: boolean;
     /** Transaction of the write; absent = the cached library */
-    db?: ChoiceDb;
+    db?: HeroDb;
 }
 
 export interface HeroCreateInput extends HeroWriteCtx {
@@ -53,7 +58,7 @@ export interface SystemHeroServer {
         race: string;
         rules: Ruleset;
         states: readonly ChoicesState[];
-        db?: ChoiceDb;
+        db?: HeroDb;
     }): Promise<ChoiceRefs>;
     /** Rows of `heroBuild.resolve`; what the battle context already holds is not read again */
     loadBuildRefs(input: {

@@ -12,13 +12,13 @@ import { getCachedBackgrounds } from '@/lib/cache/reference-data';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import { prisma } from '@/lib/db';
-import { applyClasses } from '@/lib/server/characters/apply-classes';
-import { resolveCharacterChoices } from '@/lib/server/characters/choices/resolve-choices';
+import { applyClasses } from '@/systems/d20/server/hero/apply-classes';
+import { resolveCharacterChoices } from '@/systems/d20/server/hero/resolve-choices';
 import {
     type CreateCharacterInput,
     createCharacterSchema,
 } from '@/lib/server/characters/core/create-character-schema';
-import { deriveCharacterDefaults } from '@/lib/server/characters/core/derive-character-defaults';
+import { startingSlots } from '@/systems/d20/server/hero/race-slots';
 import { resolveCharacterOwner } from '@/lib/server/characters/core/resolve-character-owner';
 import { normalizeCharacterInput } from '@/lib/server/characters/core/system-fields';
 import { grantStartingKit } from '@/lib/server/characters/kit/grant-kit';
@@ -306,7 +306,7 @@ async function createCharacterCore(
 
     const spellSlots =
         fromClasses?.spellSlots ??
-        (await deriveCharacterDefaults(campaignId, data)).spellSlots;
+        (await startingSlots(campaignId, data));
 
     const split = splitColumnView(
         { ...data, initiative, ...(choices?.ok && choices.fields) },

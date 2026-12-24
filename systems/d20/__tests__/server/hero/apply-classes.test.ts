@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { applyClasses, validateClassEntries } from '../apply-classes';
+import { applyClasses, validateClassEntries } from '@/systems/d20/server/hero/apply-classes';
 
 import '@/lib/test/install-systems';
 import { getCachedClasses } from '@/lib/cache/reference-data';

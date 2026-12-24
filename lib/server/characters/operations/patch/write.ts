@@ -7,7 +7,7 @@ import { type PatchWriteCtx, updateWriter } from './writer';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import { assertNotInActiveBattle } from '@/lib/server/characters/battle-lock';
-import { resolveCharacterChoices } from '@/lib/server/characters/choices/resolve-choices';
+import { resolveCharacterChoices } from '@/systems/d20/server/hero/resolve-choices';
 import { lockCharacters } from '@/lib/server/characters/lock';
 import { ContentError } from '@/lib/server/content/errors';
 import { notifyCharacterOwners } from '@/lib/server/notifications/notify';

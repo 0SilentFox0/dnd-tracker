@@ -9,11 +9,11 @@ import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rule
 
 const humanRefs = vi.hoisted(() => ({ value: null as unknown }));
 
-vi.mock('@/lib/server/characters/choices/load-refs', () => ({
+vi.mock('@/systems/d20/server/hero/choice-refs', () => ({
     loadChoiceRefs: vi.fn(async () => humanRefs.value),
 }));
 
-import { draftEditInitial } from '../draft-initial';
+import { draftEditInitial } from '@/systems/d20/server/draft/draft-initial';
 
 const row = {
     campaignId: 'c1',

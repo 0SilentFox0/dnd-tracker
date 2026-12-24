@@ -1,7 +1,7 @@
 import 'server-only';
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
-import { loadChoiceRefs } from '@/lib/server/characters/choices/load-refs';
-import { characterClassMode } from '@/lib/server/characters/choices/resolve-choices';
+import { loadChoiceRefs } from '@/systems/d20/server/hero/choice-refs';
+import { characterClassMode } from '@/systems/d20/server/hero/resolve-choices';
 import {
     abilityPicksOf,
     abilityScoreDelta,

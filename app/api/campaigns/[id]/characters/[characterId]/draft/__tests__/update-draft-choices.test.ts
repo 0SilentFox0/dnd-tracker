@@ -18,8 +18,8 @@ vi.mock('@/lib/supabase/avatar-storage', () => ({
 vi.mock('../../../draft/draft-choices', () => ({
     draftChoiceFields: vi.fn(async () => ({ ok: true, fields: {} })),
 }));
-vi.mock('@/lib/server/characters/core/derive-character-defaults', () => ({
-    deriveCharacterDefaults: vi.fn(async () => ({ spellSlots: {} })),
+vi.mock('@/systems/d20/server/hero/race-slots', () => ({
+    startingSlots: vi.fn(async () => ({})),
 }));
 vi.mock('@/lib/server/characters/lock', () => ({
     lockCharacters: vi.fn(async () => new Map()),

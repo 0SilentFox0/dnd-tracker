@@ -1,8 +1,8 @@
 import 'server-only';
 import { getCachedBackgrounds } from '@/lib/cache/reference-data';
-import { applyClasses } from '@/lib/server/characters/apply-classes';
-import { resolveCharacterChoices } from '@/lib/server/characters/choices/resolve-choices';
-import { deriveCharacterDefaults } from '@/lib/server/characters/core/derive-character-defaults';
+import { applyClasses } from '@/systems/d20/server/hero/apply-classes';
+import { resolveCharacterChoices } from '@/systems/d20/server/hero/resolve-choices';
+import { startingSlots } from '@/systems/d20/server/hero/race-slots';
 import { ContentError } from '@/lib/server/content/errors';
 import type {
     HeroCreateInput,
@@ -125,7 +125,11 @@ export const createHero: SystemHeroServer['onCreate'] = async (input) => {
                           spellcastingAbility: fromClasses.spellcastingAbility,
                       }),
                   }
-                : (await deriveCharacterDefaults(campaign.id, data))),
+                : {
+                      spellSlots: toInputJson(
+                          await startingSlots(campaign.id, data)
+                      ),
+                  }),
             ...picks,
         },
         kit: pickedKit(entries, classesById),

@@ -1,5 +1,3 @@
-import type { Prisma } from '@prisma/client';
-
 import 'server-only';
 import {
     getCachedBackgrounds,
@@ -7,6 +5,7 @@ import {
     getCachedFeats,
 } from '@/lib/cache/reference-data';
 import { prisma } from '@/lib/db';
+import type { HeroDb } from '@/lib/server/systems/types';
 import { readChoiceList } from '@/lib/utils/abilities/read';
 import { toBackgroundData } from '@/lib/utils/backgrounds/row';
 import { readSpellLists } from '@/lib/utils/characters/choices/read';
@@ -15,18 +14,13 @@ import { classesById } from '@/lib/utils/characters/classes';
 import { toGameClassData } from '@/lib/utils/characters/classes/row';
 import { toFeatData } from '@/lib/utils/feats/row';
 
-export type ChoiceDb = Pick<
-    Prisma.TransactionClient,
-    'race' | 'gameClass' | 'feat' | 'spell' | 'background'
->;
-
 export async function loadChoiceRefs(
     campaignId: string,
     raceName: string,
     opts: {
         classMode: boolean;
         backgroundIds?: (string | null | undefined)[];
-        db?: ChoiceDb;
+        db?: HeroDb;
     }
 ): Promise<ChoiceRefs> {
     const db = opts.db ?? prisma;

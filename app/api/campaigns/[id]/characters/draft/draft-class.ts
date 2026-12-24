@@ -11,7 +11,7 @@ import {
     applyClasses,
     type ClassesApplied,
     type ClassesApplyResult,
-} from '@/lib/server/characters/apply-classes';
+} from '@/systems/d20/server/hero/apply-classes';
 import { parseBody } from '@/lib/utils/api/parse-body';
 import { classesById, classModeOf } from '@/lib/utils/characters/classes';
 import { classesEnabled } from '@/lib/utils/characters/classes/classes-enabled';

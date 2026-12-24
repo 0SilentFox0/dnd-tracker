@@ -16,7 +16,7 @@ vi.mock('@/lib/cache/reference-data', () => ({
     getCachedFeats: mocks.feats,
 }));
 
-import { loadChoiceRefs } from '../load-refs';
+import { loadChoiceRefs } from '@/systems/d20/server/hero/choice-refs';
 
 describe('loadChoiceRefs feats', () => {
     beforeEach(() => vi.clearAllMocks());

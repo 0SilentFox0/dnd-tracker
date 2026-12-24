@@ -10,7 +10,7 @@ import { CharacterClassesSchema } from '@/lib/schemas/classes';
 import {
     applyClasses,
     type ClassesApplied,
-} from '@/lib/server/characters/apply-classes';
+} from '@/systems/d20/server/hero/apply-classes';
 import { errorResponse, readLimitedBody } from '@/lib/server/systems/kit';
 import { type Ruleset } from '@/lib/utils/battle/kit';
 import { multiclassBlockedBy } from '@/lib/utils/characters/classes/multiclass';

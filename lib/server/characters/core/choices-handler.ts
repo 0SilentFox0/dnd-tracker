@@ -5,11 +5,11 @@ import { CharacterStatus } from '@/lib/constants/characters';
 import { prisma } from '@/lib/db';
 import type { CharacterGate } from '@/lib/server/characters/access';
 import { assertNotInActiveBattle } from '@/lib/server/characters/battle-lock';
-import { loadChoiceRefs } from '@/lib/server/characters/choices/load-refs';
+import { loadChoiceRefs } from '@/systems/d20/server/hero/choice-refs';
 import {
     characterClassMode,
     resolveCharacterChoices,
-} from '@/lib/server/characters/choices/resolve-choices';
+} from '@/systems/d20/server/hero/resolve-choices';
 import { characteristicsPatch } from '@/lib/server/characters/core/characteristics-patch';
 import { lockCharacters } from '@/lib/server/characters/lock';
 import { writeCharacterLog } from '@/lib/server/characters/log';

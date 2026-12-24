@@ -1,13 +1,12 @@
 import type { NextResponse } from 'next/server';
 import type { Prisma } from '@prisma/client';
 
+import { loadChoiceRefs } from './choice-refs';
+
 import 'server-only';
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
-import {
-    type ChoiceDb,
-    loadChoiceRefs,
-} from '@/lib/server/characters/choices/load-refs';
 import { ContentError } from '@/lib/server/content/errors';
+import type { HeroDb } from '@/lib/server/systems/types';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { planChoices } from '@/lib/utils/characters/choices/plan';
 import type { ChoiceRefs } from '@/lib/utils/characters/choices/walk';
@@ -44,7 +43,7 @@ export async function resolveCharacterChoices(input: {
     before: ChoicesState;
     after: ChoicesState;
     refs?: ChoiceRefs;
-    db?: ChoiceDb;
+    db?: HeroDb;
 }): Promise<
     | { ok: true; fields: ChoiceFields; state: ChoicesState }
     | { ok: false; response: NextResponse; error: ContentError }

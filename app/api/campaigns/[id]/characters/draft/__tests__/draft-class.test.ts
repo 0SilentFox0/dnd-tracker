@@ -17,7 +17,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/lib/cache/reference-data', () => ({
     getCachedClasses: mocks.getCachedClasses,
 }));
-vi.mock('@/lib/server/characters/apply-classes', () => ({
+vi.mock('@/systems/d20/server/hero/apply-classes', () => ({
     applyClasses: mocks.applyClasses,
 }));
 

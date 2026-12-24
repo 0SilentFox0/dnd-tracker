@@ -5,7 +5,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterStatus, CharacterType } from '@/lib/constants/characters';
 import { ACTIVE_CHARACTER } from '@/lib/constants/characters';
 import { prisma } from '@/lib/db';
-import { EMPTY_INVENTORY } from '@/lib/server/characters/core/derive-character-defaults';
+import { EMPTY_INVENTORY } from '@/lib/server/characters/core/empty-inventory';
 import { lockPlayerDrafts } from '@/lib/server/characters/draft-lock';
 import { lockCharacters } from '@/lib/server/characters/lock';
 import { loadOwned } from '@/lib/utils/api/load-owned';

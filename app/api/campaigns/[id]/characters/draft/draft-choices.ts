@@ -3,12 +3,12 @@ import type { Prisma } from '@prisma/client';
 
 import type { DraftData } from './draft-schema';
 
-import { loadChoiceRefs } from '@/lib/server/characters/choices/load-refs';
+import { loadChoiceRefs } from '@/systems/d20/server/hero/choice-refs';
 import {
     characterClassMode,
     type ChoiceFields,
     resolveCharacterChoices,
-} from '@/lib/server/characters/choices/resolve-choices';
+} from '@/systems/d20/server/hero/resolve-choices';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { backgroundFields } from '@/lib/utils/backgrounds/selection';
 import {

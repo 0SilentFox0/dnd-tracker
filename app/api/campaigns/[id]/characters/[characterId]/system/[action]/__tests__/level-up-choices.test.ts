@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { prisma } from '@/lib/db';
-import { loadChoiceRefs } from '@/lib/server/characters/choices/load-refs';
+import { loadChoiceRefs } from '@/systems/d20/server/hero/choice-refs';
 import {
     refs,
     scores,
@@ -37,10 +37,10 @@ vi.mock(
         classLevelUp: vi.fn(),
     })
 );
-vi.mock('@/lib/server/characters/choices/load-refs', () => ({
+vi.mock('@/systems/d20/server/hero/choice-refs', () => ({
     loadChoiceRefs: vi.fn(async () => refs),
 }));
-vi.mock('@/lib/server/characters/core/load-race-progression', () => ({
+vi.mock('@/systems/d20/server/hero/race-slots', () => ({
     loadRaceProgression: vi.fn(async () => null),
 }));
 vi.mock('@/lib/db', () => {

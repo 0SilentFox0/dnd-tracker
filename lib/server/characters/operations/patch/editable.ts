@@ -2,13 +2,13 @@ import { errorStatusMessage } from '../../operation-runner';
 import type { Campaign, CharacterRecord, Gate, Parsed } from './types';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { applyClasses } from '@/lib/server/characters/apply-classes';
+import { applyClasses } from '@/systems/d20/server/hero/apply-classes';
 import {
     buildCharacterUpdateData,
     resolveFinalLevel,
     tableSlots,
 } from '@/lib/server/characters/core/build-character-update-data';
-import { loadRaceProgression } from '@/lib/server/characters/core/load-race-progression';
+import { loadRaceProgression } from '@/systems/d20/server/hero/race-slots';
 import { resolveCharacterOwner } from '@/lib/server/characters/core/resolve-character-owner';
 import { normalizeCharacterInput } from '@/lib/server/characters/core/system-fields';
 import { ContentError } from '@/lib/server/content/errors';

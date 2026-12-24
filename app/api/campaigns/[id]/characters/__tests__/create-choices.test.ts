@@ -21,10 +21,10 @@ vi.mock('@/lib/utils/api/api-auth', () => ({
         },
     })),
 }));
-vi.mock('@/lib/server/characters/choices/load-refs', () => ({
+vi.mock('@/systems/d20/server/hero/choice-refs', () => ({
     loadChoiceRefs: vi.fn(async () => refs),
 }));
-vi.mock('@/lib/server/characters/apply-classes', () => ({
+vi.mock('@/systems/d20/server/hero/apply-classes', () => ({
     applyClasses: vi.fn(async ({ entries }: { entries: unknown[] }) => ({
         ok: true,
         data: entries.length
@@ -41,8 +41,8 @@ vi.mock('@/lib/server/characters/apply-classes', () => ({
 vi.mock('@/lib/server/characters/core/resolve-character-owner', () => ({
     resolveCharacterOwner: vi.fn(async () => ({ controlledBy: 'p1' })),
 }));
-vi.mock('@/lib/server/characters/core/derive-character-defaults', () => ({
-    deriveCharacterDefaults: vi.fn(async () => ({ spellSlots: {} })),
+vi.mock('@/systems/d20/server/hero/race-slots', () => ({
+    startingSlots: vi.fn(async () => ({})),
 }));
 vi.mock('@/lib/supabase/avatar-storage', () => ({
     resolveAvatarForPersistence: vi.fn(async (a: string | undefined) => ({

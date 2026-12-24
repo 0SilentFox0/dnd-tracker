@@ -5,7 +5,7 @@ import { PUT } from '../route';
 
 import { prisma } from '@/lib/db';
 import * as access from '@/lib/server/characters/access';
-import { loadChoiceRefs } from '@/lib/server/characters/choices/load-refs';
+import { loadChoiceRefs } from '@/systems/d20/server/hero/choice-refs';
 import {
     refs,
     scores,
@@ -16,7 +16,7 @@ import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rule
 vi.mock('@/lib/server/characters/access', () => ({
     requireCharacterAccess: vi.fn(),
 }));
-vi.mock('@/lib/server/characters/choices/load-refs', () => ({
+vi.mock('@/systems/d20/server/hero/choice-refs', () => ({
     loadChoiceRefs: vi.fn(async () => refs),
 }));
 vi.mock('@/lib/db', () => {

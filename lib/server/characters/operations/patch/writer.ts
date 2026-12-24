@@ -8,7 +8,7 @@ import {
 } from './editable';
 import type { Campaign, CharacterRecord, Gate, Parsed } from './types';
 
-import { type ChoiceFields } from '@/lib/server/characters/choices/resolve-choices';
+import { type ChoiceFields } from '@/systems/d20/server/hero/resolve-choices';
 import { systemLevelResetWriters } from '@/lib/server/systems/registry';
 import { PUBLIC_USER_SELECT } from '@/lib/server/users/db-user';
 import { toInputJson } from '@/lib/utils/common/json';

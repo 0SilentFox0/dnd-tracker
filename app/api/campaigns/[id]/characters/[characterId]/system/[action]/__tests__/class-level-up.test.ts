@@ -84,7 +84,7 @@ vi.mock('@/lib/cache/reference-data', () => ({
         },
     ]),
 }));
-vi.mock('@/lib/server/characters/core/load-race-progression', () => ({
+vi.mock('@/systems/d20/server/hero/race-slots', () => ({
     loadRaceProgression: vi.fn(async () => null),
 }));
 vi.mock('@/lib/db', () => {

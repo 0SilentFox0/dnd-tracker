@@ -1,7 +1,7 @@
 import 'server-only';
 import { prisma } from '@/lib/db';
-import { applyClasses } from '@/lib/server/characters/apply-classes';
-import { resolveCharacterChoices } from '@/lib/server/characters/choices/resolve-choices';
+import { applyClasses } from '@/systems/d20/server/hero/apply-classes';
+import { resolveCharacterChoices } from '@/systems/d20/server/hero/resolve-choices';
 import {
     buildCharacterUpdateData,
     tableSlots,

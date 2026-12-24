@@ -7,7 +7,7 @@ import { SystemGate } from '@/components/systems/SystemGate';
 import type { GoalKind } from '@/lib/constants/characters';
 import { HERO_ARCHETYPE_KEYS } from '@/lib/constants/hero-archetypes';
 import { requireCampaignMember } from '@/lib/server/campaigns/access';
-import { draftEditInitial } from '@/lib/server/characters/choices/draft-initial';
+import { draftEditInitial } from '@/systems/d20/server/draft/draft-initial';
 import { findPendingDraft } from '@/lib/server/characters/core/find-player-character';
 import { validateAbilityScores } from '@/lib/utils/characters/generate';
 import { parseRules } from '@/lib/utils/rules/schema';

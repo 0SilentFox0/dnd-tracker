@@ -40,7 +40,7 @@ vi.mock('@/lib/supabase/avatar-storage', () => ({
 vi.mock('@/lib/cache/reference-data', () => ({
     getCachedClasses: vi.fn(async () => [wizard]),
 }));
-vi.mock('@/lib/server/characters/apply-classes', () => ({
+vi.mock('@/systems/d20/server/hero/apply-classes', () => ({
     applyClasses: vi.fn(async () => ({
         ok: true,
         data: {
@@ -53,7 +53,7 @@ vi.mock('@/lib/server/characters/apply-classes', () => ({
         },
     })),
 }));
-vi.mock('@/lib/server/characters/choices/load-refs', () => ({
+vi.mock('@/systems/d20/server/hero/choice-refs', () => ({
     loadChoiceRefs: vi.fn(async () => ({
         race: null,
         classesById: { wizard },

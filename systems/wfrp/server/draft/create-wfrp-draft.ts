@@ -9,7 +9,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import { CampaignRole } from '@/lib/constants/campaigns';
 import { CharacterStatus, CharacterType } from '@/lib/constants/characters';
-import { EMPTY_INVENTORY } from '@/lib/server/characters/core/derive-character-defaults';
+import { EMPTY_INVENTORY } from '@/lib/server/characters/core/empty-inventory';
 import { resolveCharacterOwner } from '@/lib/server/characters/core/resolve-character-owner';
 import { mergeDraftGoals } from '@/lib/server/characters/draft-goals';
 import { lockPlayerDrafts } from '@/lib/server/characters/draft-lock';

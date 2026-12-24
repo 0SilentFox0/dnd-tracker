@@ -3,12 +3,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { patchCharacter } from '@/app/api/campaigns/[id]/characters/[characterId]/patch-character';
 import { prisma } from '@/lib/db';
-import { resolveCharacterChoices } from '@/lib/server/characters/choices/resolve-choices';
+import { resolveCharacterChoices } from '@/systems/d20/server/hero/resolve-choices';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
 vi.mock('@/lib/utils/api/api-auth', () => ({ requireCampaignAccess: vi.fn() }));
-vi.mock('@/lib/server/characters/apply-classes', () => ({
+vi.mock('@/systems/d20/server/hero/apply-classes', () => ({
     applyClasses: vi.fn(async ({ entries }: { entries: unknown[] }) => ({
         ok: true,
         data: {
@@ -26,7 +26,7 @@ vi.mock('@/lib/supabase/avatar-storage', () => ({
         avatar: a,
     })),
 }));
-vi.mock('@/lib/server/characters/choices/resolve-choices', () => ({
+vi.mock('@/systems/d20/server/hero/resolve-choices', () => ({
     resolveCharacterChoices: vi.fn(async ({ before, after }) => ({
         ok: true,
         state: after,

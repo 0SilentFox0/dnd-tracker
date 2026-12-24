@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
 
-vi.mock('@/lib/server/characters/choices/load-refs', () => ({
+vi.mock('@/systems/d20/server/hero/choice-refs', () => ({
     loadChoiceRefs: vi.fn(),
 }));
 
@@ -10,7 +10,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     characterClassMode,
     resolveCharacterChoices,
-} from '@/lib/server/characters/choices/resolve-choices';
+} from '@/systems/d20/server/hero/resolve-choices';
 import {
     refs,
     scores,

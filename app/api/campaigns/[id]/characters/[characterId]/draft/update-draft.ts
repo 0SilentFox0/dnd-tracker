@@ -8,7 +8,7 @@ import { resolveDraftParts } from '../../draft/draft-resolve';
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterStatus } from '@/lib/constants/characters';
-import { deriveCharacterDefaults } from '@/lib/server/characters/core/derive-character-defaults';
+import { startingSlots } from '@/systems/d20/server/hero/race-slots';
 import {
     loadOwnedDraftCharacter,
     updatePendingDraft,
@@ -85,12 +85,7 @@ export async function updateDraft(
     const slots =
         asClass?.spellSlots ??
         (raceChanged
-            ? (
-                  await deriveCharacterDefaults(campaignId, {
-                      level: 1,
-                      race: data.race,
-                  })
-              ).spellSlots
+            ? await startingSlots(campaignId, { level: 1, race: data.race })
             : undefined);
 
     const result = await updatePendingDraft(characterId, (current) => ({
