@@ -1,10 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { abilitySaveError, useAbilityValidity } from '@/lib/hooks/abilities';
-import { useConfirm } from '@/lib/hooks/common';
+import { useConfirm, useUnsavedChangesGuard } from '@/lib/hooks/common';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import type { ArmorStats } from '@/lib/utils/artifacts/armor-stats';
 import {
@@ -13,6 +13,7 @@ import {
     buildArtifactPayload,
 } from '@/lib/utils/artifacts/artifact-form';
 import type { WeaponStats } from '@/lib/utils/artifacts/weapon-stats';
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import type { ItemStats } from '@/lib/utils/items/item-stats';
 
 interface UseArtifactFormOptions {
@@ -38,17 +39,25 @@ export function useArtifactForm({
 
     const confirm = useConfirm();
 
-    const [fields, setFields] = useState<ArtifactFormState>({
+    const [seed] = useState<ArtifactFormState>({
         ...initial,
         weapon: initial.weapon ?? {},
         armor: initial.armor ?? null,
     });
 
+    const [fields, setFields] = useState(seed);
+
+    const dirty = useMemo(() => !jsonEqual(seed, fields), [seed, fields]);
+
     const abilities = useAbilityValidity();
 
     const [isSaving, setIsSaving] = useState(false);
 
+    const [left, setLeft] = useState(false);
+
     const [error, setError] = useState<string | null>(null);
+
+    useUnsavedChangesGuard(dirty && !left);
 
     const setField = <K extends keyof ArtifactFormState>(
         key: K,
@@ -58,7 +67,7 @@ export function useArtifactForm({
     const submit = async (event: React.FormEvent) => {
         event.preventDefault();
 
-        if (!abilities.valid) return;
+        if (isSaving || !abilities.valid) return;
 
         if (!fields.name.trim()) {
             setError(t('common.form.nameRequired'));
@@ -71,7 +80,10 @@ export function useArtifactForm({
 
         try {
             await onSubmit(buildArtifactPayload(fields, mode));
+            // stays busy until the list opens: a second click would create a copy
+            setLeft(true);
         } catch (err) {
+            setIsSaving(false);
             setError(
                 abilitySaveError(
                     err,
@@ -81,8 +93,6 @@ export function useArtifactForm({
                     ta
                 )
             );
-        } finally {
-            setIsSaving(false);
         }
     };
 
@@ -92,7 +102,10 @@ export function useArtifactForm({
                   title: t('artifacts.list.confirmDelete'),
                   confirmLabel: t('common.actions.delete'),
                   destructive: true,
-                  onConfirm: onDelete,
+                  onConfirm: async () => {
+                      await onDelete();
+                      setLeft(true);
+                  },
               })
             : Promise.resolve(false);
 
