@@ -17,7 +17,7 @@ import {
 } from './sight';
 import { startMaze } from './start';
 import { MAZE_TEXTS } from './texts';
-import { mazeFxVisible, mazeLogVisible } from './view';
+import { mazeFxVisible, mazeLogVisible } from './view-mask';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ParticipantSide } from '@/lib/constants/battle';

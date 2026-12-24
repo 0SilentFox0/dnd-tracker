@@ -19,5 +19,6 @@ export * from './start';
 export * from './status';
 export * from './tunnel';
 export * from './view';
+export * from './view-mask';
 export * from './vision';
 export * from './walls';
