@@ -4,14 +4,12 @@ import type { SpellMagicFieldsProps } from '@/components/systems/types';
 import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
 import { Disclosure } from '@/components/ui/disclosure';
 import { Label } from '@/components/ui/label';
-import { SelectField } from '@/components/ui/select-field';
 import { SwitchField } from '@/components/ui/switch-field';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import type { AttributeEntry } from '@/lib/utils/spells/model/schema';
-import { DIFFICULTY_KEYS } from '@/systems/wfrp/rules/public';
+import { AttributeSelect } from '@/systems/wfrpmagic/ui/spells/AttributeSelect';
 import { TEST_OPTIONS } from '@/systems/wfrpmagic/ui/spells/ResistTestFields';
-
-const AT = ['roundStart', 'roundEnd'] as const;
+import { RoundTestFields } from '@/systems/wfrpmagic/ui/spells/RoundTestFields';
 
 export function AttributeAdvanced({
     entry,
@@ -40,35 +38,12 @@ export function AttributeAdvanced({
         label: te(`condition.${c.key}`),
     }));
 
-    const { roundTest, resist } = entry;
+    const none = te('attributeNone');
 
-    const onFail = roundTest?.onFail;
-
-    const failValue =
-        onFail === undefined
-            ? ''
-            : onFail === 'loseTurn'
-              ? 'loseTurn'
-              : 'condition' in onFail
-                ? onFail.condition
-                : '';
-
-    const setRoundTest = (change: Partial<NonNullable<typeof roundTest>>) =>
-        patch({
-            roundTest: {
-                test: 'endurance',
-                at: 'roundStart',
-                onFail: 'loseTurn',
-                ...roundTest,
-                ...change,
-            },
-        });
+    const { resist, strength } = entry;
 
     return (
-        <Disclosure
-            className="col-span-2"
-            summary={te('attributeAdvanced')}
-        >
+        <Disclosure className="col-span-2" summary={te('attributeAdvanced')}>
             <div className="grid grid-cols-2 gap-3 pt-2 [&>*]:min-w-0">
                 <SwitchField
                     id={id('lock')}
@@ -84,35 +59,28 @@ export function AttributeAdvanced({
                         patch({ breakOnDamage: on || undefined })
                     }
                 />
-                <div>
-                    <Label htmlFor={id('end-test')}>
-                        {te('attributeEndTest')}
-                    </Label>
-                    <SelectField
-                        id={id('end-test')}
-                        value={entry.endTest ?? ''}
-                        onValueChange={(v) =>
-                            patch({ endTest: v || undefined })
-                        }
-                        allowNone
-                        noneLabel={te('attributeNone')}
-                        options={tests}
-                    />
-                </div>
+                <AttributeSelect
+                    id={id('end-test')}
+                    label={te('attributeEndTest')}
+                    value={entry.endTest ?? ''}
+                    options={tests}
+                    none={none}
+                    onChange={(v) => patch({ endTest: v || undefined })}
+                />
                 <div>
                     <Label htmlFor={id('strength')}>
                         {te('attributeStrength')}
                     </Label>
-                    {typeof entry.strength === 'object' ? (
+                    {typeof strength === 'object' ? (
                         <div id={id('strength')} className="text-sm">
-                            {entry.strength.formula}
+                            {strength.formula}
                         </div>
                     ) : (
                         <BoundedNumberInput
                             id={id('strength')}
                             min={0}
                             max={100}
-                            value={entry.strength ?? 0}
+                            value={strength ?? 0}
                             onCommit={(v) =>
                                 patch({ strength: v || undefined })
                             }
@@ -120,104 +88,23 @@ export function AttributeAdvanced({
                         />
                     )}
                 </div>
-                <div>
-                    <Label htmlFor={id('round-test')}>
-                        {te('attributeRoundTest')}
-                    </Label>
-                    <SelectField
-                        id={id('round-test')}
-                        value={roundTest?.test ?? ''}
-                        onValueChange={(v) =>
-                            v
-                                ? setRoundTest({ test: v })
-                                : patch({ roundTest: undefined })
-                        }
-                        allowNone
-                        noneLabel={te('attributeNone')}
-                        options={tests}
-                    />
-                </div>
-                {roundTest && (
-                    <>
-                        <div>
-                            <Label htmlFor={id('round-at')}>
-                                {te('attributeRoundAt')}
-                            </Label>
-                            <SelectField
-                                id={id('round-at')}
-                                value={roundTest.at}
-                                onValueChange={(at) =>
-                                    setRoundTest({
-                                        at: at as (typeof AT)[number],
-                                    })
-                                }
-                                options={AT.map((k) => ({
-                                    value: k,
-                                    label: te(`attributeAt_${k}`),
-                                }))}
-                            />
-                        </div>
-                        <div>
-                            <Label htmlFor={id('round-difficulty')}>
-                                {te('resistDifficulty')}
-                            </Label>
-                            <SelectField
-                                id={id('round-difficulty')}
-                                value={roundTest.difficulty ?? 'average'}
-                                onValueChange={(difficulty) =>
-                                    setRoundTest({ difficulty })
-                                }
-                                options={DIFFICULTY_KEYS.map((k) => ({
-                                    value: k,
-                                    label: t(`gameTerms.difficulty.${k}`),
-                                }))}
-                            />
-                        </div>
-                        <div>
-                            <Label htmlFor={id('round-fail')}>
-                                {te('attributeOnFail')}
-                            </Label>
-                            <SelectField
-                                id={id('round-fail')}
-                                value={failValue}
-                                onValueChange={(v) =>
-                                    setRoundTest({
-                                        onFail:
-                                            v === 'loseTurn' || !v
-                                                ? 'loseTurn'
-                                                : { condition: v },
-                                    })
-                                }
-                                options={[
-                                    {
-                                        value: 'loseTurn',
-                                        label: te('attributeLoseTurn'),
-                                    },
-                                    ...conditionOptions,
-                                ]}
-                            />
-                        </div>
-                    </>
-                )}
-                <div>
-                    <Label htmlFor={id('resist')}>
-                        {te('attributeResist')}
-                    </Label>
-                    <SelectField
-                        id={id('resist')}
-                        value={entry.resist?.test ?? ''}
-                        onValueChange={(v) =>
-                            patch({
-                                resist: v
-                                    ? { ...entry.resist, test: v }
-                                    : undefined,
-                            })
-                        }
-                        allowNone
-                        noneLabel={te('attributeNone')}
-                        options={tests}
-                    />
-                </div>
+                <RoundTestFields
+                    id={id}
+                    value={entry.roundTest}
+                    onChange={(roundTest) => patch({ roundTest })}
+                    options={{ tests, conditions: conditionOptions }}
+                    te={te}
+                />
+                <AttributeSelect
+                    id={id('resist')}
+                    label={te('attributeResist')}
+                    value={resist?.test ?? ''}
+                    options={tests}
+                    none={none}
+                    onChange={(test) =>
+                        patch({ resist: test ? { ...resist, test } : undefined })
+                    }
+                />
                 {resist && (
                     <SwitchField
                         id={id('resist-wounded')}
@@ -233,46 +120,40 @@ export function AttributeAdvanced({
                         }
                     />
                 )}
-                <div>
-                    <Label htmlFor={id('then')}>{te('attributeThen')}</Label>
-                    <SelectField
-                        id={id('then')}
-                        value={entry.then?.condition ?? ''}
-                        onValueChange={(v) =>
-                            patch({
-                                then: v
-                                    ? { ...entry.then, condition: v }
-                                    : undefined,
-                            })
-                        }
-                        allowNone
-                        noneLabel={te('attributeNone')}
-                        options={conditionOptions}
-                    />
-                </div>
-                <div>
-                    <Label htmlFor={id('swap')}>{te('attributeSwap')}</Label>
-                    <SelectField
-                        id={id('swap')}
-                        value={entry.ifState?.swap ?? ''}
-                        onValueChange={(v) =>
-                            patch({
-                                ifState: v
-                                    ? { condition: entry.condition, swap: v }
-                                    : undefined,
-                            })
-                        }
-                        allowNone
-                        noneLabel={te('attributeNone')}
-                        options={[
-                            ...conditionOptions,
-                            {
-                                value: 'unconscious',
-                                label: te('condition.unconscious'),
-                            },
-                        ]}
-                    />
-                </div>
+                <AttributeSelect
+                    id={id('then')}
+                    label={te('attributeThen')}
+                    value={entry.then?.condition ?? ''}
+                    options={conditionOptions}
+                    none={none}
+                    onChange={(condition) =>
+                        patch({
+                            then: condition
+                                ? { ...entry.then, condition }
+                                : undefined,
+                        })
+                    }
+                />
+                <AttributeSelect
+                    id={id('swap')}
+                    label={te('attributeSwap')}
+                    value={entry.ifState?.swap ?? ''}
+                    options={[
+                        ...conditionOptions,
+                        {
+                            value: 'unconscious',
+                            label: te('condition.unconscious'),
+                        },
+                    ]}
+                    none={none}
+                    onChange={(swap) =>
+                        patch({
+                            ifState: swap
+                                ? { condition: entry.condition, swap }
+                                : undefined,
+                        })
+                    }
+                />
             </div>
         </Disclosure>
     );
