@@ -210,10 +210,12 @@ describe('UnitAttack', () => {
     );
 
     it('passes weapon traits and removal through', () => {
-        const { attack, onChange, onRemove, container } = setup();
+        const { attack, onChange, onRemove } = setup();
 
         fireEvent.click(
-            container.querySelector('[id="attack-0-trait-versatile"]')!
+            screen.getByRole('checkbox', {
+                name: 'gameTerms.weaponTraits.traits.versatile',
+            })
         );
         expect(onChange).toHaveBeenLastCalledWith({
             ...attack,

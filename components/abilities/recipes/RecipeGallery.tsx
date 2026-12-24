@@ -15,8 +15,8 @@ import { useRecipeText } from '@/lib/hooks/abilities';
 import {
     ALL_RECIPES,
     useRecipeCatalog,
-} from '@/lib/hooks/abilities/useRecipeCatalog';
-import { useRecipeValues } from '@/lib/hooks/abilities/useRecipeValues';
+    useRecipeValues,
+} from '@/lib/hooks/abilities/useRecipeValues';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import type { Ability } from '@/lib/utils/abilities/schema';
 import {

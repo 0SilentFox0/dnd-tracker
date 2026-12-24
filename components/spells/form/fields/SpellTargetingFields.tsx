@@ -5,12 +5,12 @@ import { useTranslations } from 'next-intl';
 
 import { resolutionKeysOf, TARGETING_KINDS } from '../spell-form-defaults';
 import { RANGED_KINDS, targetingOf } from '../targeting-of';
-import { labelOptions } from './label-options';
-import { SpellResolutionFields } from './SpellResolutionFields';
-import { SpellTargetFilterFields } from './SpellTargetFilterFields';
 import { GroupTargetFields } from './targeting/GroupTargetFields';
 import { TargetRangeField } from './targeting/TargetRangeField';
 import { TemplateShapeFields } from './targeting/TemplateShapeFields';
+import { labelOptions } from './label-options';
+import { SpellResolutionFields } from './SpellResolutionFields';
+import { SpellTargetFilterFields } from './SpellTargetFilterFields';
 
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
