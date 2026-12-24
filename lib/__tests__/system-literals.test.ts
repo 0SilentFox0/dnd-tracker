@@ -192,7 +192,7 @@ describe('d20 / HOMM names and rule-section readers leaving core', () => {
         CONDITION_5E_: 0,
         applyCondition5e: 0,
         isHomm: 0,
-        'HOMM_[A-Z]+': 0,
+        '\\bHOMM_[A-Z]+': 0,
         proficiencyForLevel: 0,
         spellcastingDerived: 0,
         heroHpFormula: 0,

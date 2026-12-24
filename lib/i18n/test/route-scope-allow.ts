@@ -19,6 +19,10 @@ const ROUTE_SCOPE_LITERAL_EXEMPT: {
         reason: 'a module\'s default table texts are rendered only by its rules Tables section',
     },
     {
+        file: 'systems/d20/meta.ts',
+        reason: 'keys of old log lines, resolved only by the battle log',
+    },
+    {
         file: 'lib/utils/spells/model/schema.ts',
         reason: 'validation issue keys, translated where the form shows them',
     },

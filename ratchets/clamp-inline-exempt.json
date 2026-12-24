@@ -60,12 +60,6 @@
     "file": "lib/hooks/compendium-import/useCompendiumWizardView.ts"
   },
   {
-    "file": "lib/utils/abilities/build/bake.ts"
-  },
-  {
-    "file": "lib/utils/abilities/build/morale-stat.ts"
-  },
-  {
     "file": "lib/utils/abilities/engine/effects/hp.ts"
   },
   {
@@ -94,12 +88,6 @@
   },
   {
     "file": "lib/utils/world/hint-position.ts"
-  },
-  {
-    "file": "scripts/import/legacy-convert/stat-map.ts"
-  },
-  {
-    "file": "scripts/import/legacy-convert/trigger-map.ts"
   },
   {
     "file": "scripts/sim/battle-sweep.ts"

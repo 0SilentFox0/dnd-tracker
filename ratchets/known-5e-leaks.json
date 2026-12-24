@@ -75,11 +75,11 @@
         "xp": "lib/utils/units/unit-create-data.ts#xp: data.xp"
     },
     "attackBody": {
-        "advantageRoll": "lib/schemas/battles.ts#advantageRoll: z",
-        "d20Roll": "lib/schemas/battles.ts#d20Roll: z",
-        "disadvantageRoll": "lib/schemas/battles.ts#disadvantageRoll: z",
-        "rollMode": "lib/schemas/battles.ts#rollMode: z",
-        "secondRolls": "lib/schemas/battles.ts#secondRolls: z"
+        "advantageRoll": "lib/schemas/attack-body.ts#advantageRoll: z",
+        "d20Roll": "lib/schemas/attack-body.ts#d20Roll: z",
+        "disadvantageRoll": "lib/schemas/attack-body.ts#disadvantageRoll: z",
+        "rollMode": "lib/schemas/attack-body.ts#rollMode: z",
+        "secondRolls": "lib/schemas/attack-body.ts#secondRolls: z"
     },
     "contract": {
         "attackRoll.advantageUsed": "lib/utils/battle/types/attack.ts#advantageUsed: boolean",
