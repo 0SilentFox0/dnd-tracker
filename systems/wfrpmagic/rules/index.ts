@@ -14,6 +14,7 @@ import { armourSl } from '@/systems/wfrpmagic/rules/armour';
 import { wfrpLoreAttribute } from '@/systems/wfrpmagic/rules/attribute';
 import { channelBadge } from '@/systems/wfrpmagic/rules/badge';
 import {
+    castCnOf,
     castTargetOf,
     isPrayerKind,
     prayTargetOf,
@@ -69,12 +70,13 @@ export const WFRP_TESTED_MAGIC: RuleSystemTestedMagic = {
     },
     castTest: wfrpCastTest,
     declaredExtension: wfrpDeclaredExtension,
-    castPreview: (caster, kind, rules) => {
-        const prayer = isPrayerKind(kind);
+    castPreview: (caster, magic, rules) => {
+        const prayer = isPrayerKind(magic?.kind);
 
         const edition = editionOf(rules);
 
         return {
+            ...(magic && { cn: castCnOf(magic, rules) }),
             target: prayer
                 ? prayTargetOf(caster, rules)
                 : castTargetOf(caster, rules),

@@ -82,6 +82,20 @@ export function wfrpDeclaredExtension(ctx: {
 export const isPrayerKind = (kind: SpellMagicKind | undefined): boolean =>
     kind !== undefined && PRAYER_KINDS.has(kind);
 
+/** Casting number the test is rolled against */
+export function castCnOf(
+    magic: Pick<SpellMagic, 'kind' | 'cn'>,
+    rules?: Ruleset
+): number {
+    if (magic.kind === 'blessing') return 0;
+
+    const canon = editionOf(rules).magicModel === 'canon5e';
+
+    return canon && (magic.kind === 'petty' || isPrayerKind(magic.kind))
+        ? 0
+        : magic.cn;
+}
+
 export function canonOvercastDamage(
     prayer: boolean,
     magic: CastTestCtx['magic'],

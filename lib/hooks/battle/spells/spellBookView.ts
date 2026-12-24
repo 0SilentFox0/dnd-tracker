@@ -104,7 +104,7 @@ export function buildSpellBookView({
         magic && caster && selected && state.pick?.castTest
             ? (ruleSystemOf(scene.battle.rules).magic.tested?.castPreview(
                   caster,
-                  selected.casting?.magic?.kind,
+                  selected.casting?.magic,
                   scene.battle.rules
               ) ?? null)
             : null;
@@ -121,10 +121,7 @@ export function buildSpellBookView({
         rules: scene.battle.rules,
         castChoices,
         passengerOptions,
-        cast: castPreview && {
-            ...castPreview,
-            cn: selected?.casting?.magic?.cn ?? 0,
-        },
+        cast: castPreview,
         caster,
         spells,
         byLevel,

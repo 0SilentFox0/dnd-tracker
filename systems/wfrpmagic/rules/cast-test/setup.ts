@@ -10,6 +10,7 @@ import {
 import { armourSl } from '@/systems/wfrpmagic/rules/armour';
 import { incomingCastSl, wfrpCastModSl } from '@/systems/wfrpmagic/rules/cast-mod';
 import {
+    castCnOf,
     castTargetOf,
     isPrayerKind,
     prayTargetOf,
@@ -36,10 +37,7 @@ export function castSetup(ctx: CastTestCtx) {
 
     const petty = magic.kind === 'petty';
 
-    const cn =
-        magic.kind === 'blessing' || (canon && (petty || prayer))
-            ? 0
-            : magic.cn;
+    const cn = castCnOf(magic, ctx.rules);
 
     const fortuneInput = FORTUNE_INPUT.read(ctx.system);
 

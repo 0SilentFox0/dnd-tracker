@@ -242,7 +242,7 @@
     "lib/hooks/battle/scene/useMapSceneTools.ts#useMapSceneTools": 174,
     "lib/hooks/battle/scene/usePusherBattleSync.ts#usePusherBattleSync": 162,
     "lib/hooks/battle/spells/spellBookActions.ts#spellBookActions": 222,
-    "lib/hooks/battle/spells/spellBookView.ts#buildSpellBookView": 176,
+    "lib/hooks/battle/spells/spellBookView.ts#buildSpellBookView": 173,
     "lib/hooks/battle/spells/useSpellBook.ts#useSpellBook": 166,
     "lib/hooks/battle/spells/useSpellBookTargets.ts#useSpellBookTargets": 156,
     "lib/hooks/battle/spells/useSpellMapTargeting.ts#useSpellMapTargeting": 135,

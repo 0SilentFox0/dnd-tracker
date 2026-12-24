@@ -12,7 +12,6 @@ import type { Ruleset } from '@/lib/utils/rules/schema';
 import type {
     CastTargeting,
     SpellMagic,
-    SpellMagicKind,
 } from '@/lib/utils/spells/model/schema';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 import type { DamageRow } from '@/types/battle-actions';
@@ -191,10 +190,10 @@ export interface RuleSystemTestedMagic {
         rules: Ruleset;
         targeting?: CastTargeting;
     }): CastExtension | undefined;
-    /** Numbers a caster sees before rolling: casting and channelling targets, banked SL and armour penalty */
+    /** Numbers a caster sees before rolling: casting number of the spell, casting and channelling targets, banked SL and armour penalty */
     castPreview(
         caster: BattleParticipant,
-        kind?: SpellMagicKind,
+        magic?: SpellMagic,
         rules?: Ruleset
     ): SystemData;
     channel(

@@ -4,9 +4,13 @@ import { caster } from './fixtures';
 
 import { textRef } from '@/lib/i18n/text-ref';
 import { mulberry32 } from '@/lib/utils/common/rng';
+import { RulesetSchema } from '@/lib/utils/rules/schema';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { CastTestCtx } from '@/lib/utils/rules/systems/types';
-import type { SpellMagic } from '@/lib/utils/spells/model/schema';
+import type {
+    SpellMagic,
+    SpellMagicKind,
+} from '@/lib/utils/spells/model/schema';
 import { applyWfrpConditionTo } from '@/systems/wfrp/rules/conditions/apply';
 import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
@@ -27,6 +31,12 @@ const spell = {
     groupId: null,
     definition: {},
 } as unknown as CastTestCtx['spell'];
+
+const magicOf = (kind: SpellMagicKind, cn: number): SpellMagic => ({
+    cn,
+    kind,
+    overcast: null,
+});
 
 const run = (
     presetRoll: number,
@@ -344,8 +354,25 @@ describe('prayers', () => {
                     channelledSl: 2,
                     ap: { head: 1, arm: 1, body: 1, leg: 1 },
                 }),
-                'blessing'
+                magicOf('blessing', 0)
             )
         ).toMatchObject({ target: 35, channelled: 0, armourSl: 0 });
+    });
+
+    it('shows the CN the test uses: none for a petty spell in canon', () => {
+        const cnOf = (
+            kind: SpellMagicKind,
+            preset: 'legacy' | 'canon5e'
+        ) =>
+            WFRP_TESTED_MAGIC.castPreview(
+                caster(),
+                magicOf(kind, 1),
+                RulesetSchema.parse({ ...WFRP_RULES, edition: { preset } })
+            ).cn;
+
+        expect(cnOf('petty', 'canon5e')).toBe(0);
+        expect(cnOf('miracle', 'canon5e')).toBe(0);
+        expect(cnOf('arcane', 'canon5e')).toBe(1);
+        expect(cnOf('petty', 'legacy')).toBe(1);
     });
 });

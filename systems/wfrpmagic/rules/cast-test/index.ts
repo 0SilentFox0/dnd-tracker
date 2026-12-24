@@ -28,6 +28,7 @@ import type { BattleParticipant } from '@/types/battle';
 import type { GridPoint } from '@/types/battle-grid';
 
 export {
+    castCnOf,
     castTargetOf,
     isPrayerKind,
     prayTargetOf,

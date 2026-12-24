@@ -68,7 +68,7 @@ export function CastTestBody({
 
     const { caster } = view;
 
-    const cast = view.cast as (CastPreview & { cn: number }) | null;
+    const cast = view.cast as CastPreview | null;
 
     const left = (caster && wfrpState(caster).fortune) ?? 0;
 
@@ -104,7 +104,7 @@ export function CastTestBody({
         <div className="mt-2">
             <div className="text-sm text-hud-ink">
                 {t('line', {
-                    cn: cast.cn,
+                    cn: cast.cn ?? 0,
                     target: cast.target,
                     channelled: cast.channelled,
                     armour: cast.armourSl,
