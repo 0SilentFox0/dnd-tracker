@@ -9,15 +9,22 @@
     "controlledBy": "u1"
   },
   "abilities": {
-    "level": 3,
     "initiative": 0,
     "baseInitiative": 0,
+    "race": "Людина",
+    "creatureType": "humanoid",
+    "damageModel": "5e",
+    "saveProficiencies": [
+      "wisdom",
+      "charisma"
+    ],
     "strength": 10,
     "dexterity": 12,
     "constitution": 14,
     "intelligence": 10,
     "wisdom": 10,
     "charisma": 16,
+    "level": 3,
     "modifiers": {
       "strength": 0,
       "dexterity": 1,
@@ -26,24 +33,17 @@
       "wisdom": 0,
       "charisma": 3
     },
-    "proficiencyBonus": 2,
-    "race": "Людина",
-    "creatureType": "humanoid",
-    "damageModel": "5e",
-    "saveProficiencies": [
-      "wisdom",
-      "charisma"
-    ]
+    "proficiencyBonus": 2
   },
   "combatStats": {
     "maxHp": 24,
     "currentHp": 24,
     "tempHp": 0,
-    "armorClass": 11,
     "speed": 30,
     "status": "active",
     "minTargets": 1,
-    "maxTargets": 1
+    "maxTargets": 1,
+    "armorClass": 11
   },
   "spellcasting": {
     "spellcastingAbility": "charisma",

@@ -36,7 +36,7 @@
             "speed": 20
         },
         "maxHp": 39,
-        "hash": "d87f2214cf88bde4af001b2caa7746a48ed6acdd"
+        "hash": "bca89a7d295e08b7bea797b9640660126e8fa888"
     },
     "multiclass": {
         "saves": [
@@ -89,7 +89,7 @@
             "speed": 30
         },
         "maxHp": 36,
-        "hash": "0fe696c2b83df6fdb77da2f2ac37beb211a5c9ec"
+        "hash": "cff3d2ede583dcf4165726e3b8129921a7fcdb62"
     },
     "pactSlots": {
         "saves": [
@@ -154,7 +154,7 @@
             "speed": 35
         },
         "maxHp": 33,
-        "hash": "9af91f3807ca14cce9cc097621419ccc7049372d"
+        "hash": "f8a6e7ee0f34c2a688a8f07a3b5b07b913f7daff"
     },
     "subclassAndFeats": {
         "saves": [
@@ -218,7 +218,7 @@
             "speed": 30
         },
         "maxHp": 32,
-        "hash": "d792ab5f544d10f212e2fcf225c46addb1dd7522"
+        "hash": "d9ed185e2c799b7b03824a0e4408dc49f375ab7b"
     },
     "withoutClasses": {
         "saves": [
@@ -252,7 +252,7 @@
             "speed": 30
         },
         "maxHp": 1,
-        "hash": "4d6c5c2874b5423be4e427f0f5e0165034749962"
+        "hash": "a93a9a06727a98b9bbffba8cf6329da5254b7fad"
     },
     "raceSlotTable": {
         "saves": [],
@@ -295,7 +295,7 @@
             "speed": 30
         },
         "maxHp": 90,
-        "hash": "78bf5defd9a443032e726694687f41f10e9b18af"
+        "hash": "b512fae2d759b7ef5f9f76300c225ad6bc4ac8de"
     },
     "lostClass": {
         "saves": [],
@@ -333,6 +333,6 @@
             "speed": 30
         },
         "maxHp": 1,
-        "hash": "777235beaf11872f5fc41471f656c1fec378236d"
+        "hash": "1786ecb68c63edac7d0bdf574f591a281625e938"
     }
 }

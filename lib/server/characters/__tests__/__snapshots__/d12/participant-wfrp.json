@@ -9,24 +9,8 @@
     "controlledBy": "u1"
   },
   "abilities": {
-    "level": 3,
     "initiative": 30,
     "baseInitiative": 30,
-    "strength": 10,
-    "dexterity": 12,
-    "constitution": 14,
-    "intelligence": 10,
-    "wisdom": 10,
-    "charisma": 16,
-    "modifiers": {
-      "strength": 0,
-      "dexterity": 1,
-      "constitution": 2,
-      "intelligence": 0,
-      "wisdom": 0,
-      "charisma": 3
-    },
-    "proficiencyBonus": 0,
     "race": "Людина",
     "creatureType": "humanoid",
     "system": {
@@ -78,25 +62,36 @@
           "diseases": 0
         }
       }
-    }
+    },
+    "strength": 10,
+    "dexterity": 12,
+    "constitution": 14,
+    "intelligence": 10,
+    "wisdom": 10,
+    "charisma": 16,
+    "level": 3,
+    "modifiers": {
+      "strength": 0,
+      "dexterity": 1,
+      "constitution": 2,
+      "intelligence": 0,
+      "wisdom": 0,
+      "charisma": 3
+    },
+    "proficiencyBonus": 0
   },
   "combatStats": {
     "maxHp": 12,
     "currentHp": 12,
     "tempHp": 0,
-    "armorClass": 12,
     "speed": 24,
     "status": "active",
     "minTargets": 1,
-    "maxTargets": 1
+    "maxTargets": 1,
+    "armorClass": 12
   },
   "spellcasting": {
-    "spellSlots": {
-      "1": {
-        "max": 3,
-        "current": 3
-      }
-    },
+    "spellSlots": {},
     "slotSpells": [],
     "knownSpells": []
   },

@@ -533,13 +533,7 @@
     }
   ],
   "pact": null,
-  "slots": [
-    {
-      "level": 1,
-      "count": 3,
-      "current": 3
-    }
-  ],
+  "slots": [],
   "rest": null,
   "spells": [],
   "items": {
