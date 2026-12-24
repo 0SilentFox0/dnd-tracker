@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { Prisma } from '@prisma/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { GET, POST } from '@/app/api/campaigns/[id]/battles/[battleId]/audio/route';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import * as apiAuth from '@/lib/utils/api/api-auth';
@@ -63,10 +64,6 @@ const access = (isDM: boolean) =>
 const params = { id: 'c1', battleId: 'b1' };
 
 const post = async (body: unknown) => {
-    const { POST } = await import(
-        '@/app/api/campaigns/[id]/battles/[battleId]/audio/route'
-    );
-
     return POST(
         new Request('http://x', { method: 'POST', body: JSON.stringify(body) }),
         { params: Promise.resolve(params) }
@@ -260,10 +257,6 @@ describe('battle audio API', () => {
             audio: playing,
         } as never);
 
-        const { GET } = await import(
-            '@/app/api/campaigns/[id]/battles/[battleId]/audio/route'
-        );
-
         const res = await GET(new Request('http://x'), {
             params: Promise.resolve(params),
         });
@@ -279,10 +272,6 @@ describe('battle audio API', () => {
             status: 'prepared',
             audio: playing,
         } as never);
-
-        const { GET } = await import(
-            '@/app/api/campaigns/[id]/battles/[battleId]/audio/route'
-        );
 
         const read = async () =>
             (
