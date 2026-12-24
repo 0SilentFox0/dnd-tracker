@@ -12,6 +12,8 @@ vi.mock('@/components/ui/select-field', async () => ({
         .SelectField,
 }));
 
+const priced = (cost: number | null) => () => ({ cost, outOfCareer: null });
+
 const pickSkill = (value: string) =>
     fireEvent.change(screen.getByRole('combobox', { name: 'Нова навичка' }), {
         target: { value },
@@ -28,7 +30,7 @@ describe('NewSkillPicker', () => {
     const props = { available: 50, pending: false, onBuy: vi.fn() };
 
     it('is disabled until a skill is chosen', () => {
-        render(<NewSkillPicker {...props} cost={() => 20} />);
+        render(<NewSkillPicker {...props} price={priced(20)} />);
         expect(buyButton()).toBeDisabled();
         expect(buyButton()).toHaveTextContent('Купити');
     });
@@ -36,11 +38,11 @@ describe('NewSkillPicker', () => {
     it('buys a no-spec skill with its price and resets the selection', () => {
         const onBuy = vi.fn();
 
-        const cost = vi.fn(() => 20);
+        const price = vi.fn(priced(20));
 
-        render(<NewSkillPicker {...props} onBuy={onBuy} cost={cost} />);
+        render(<NewSkillPicker {...props} onBuy={onBuy} price={price} />);
         pickSkill('heal');
-        expect(cost).toHaveBeenCalledWith('heal');
+        expect(price).toHaveBeenCalledWith('heal');
         expect(buyButton()).toHaveTextContent('Купити · 20');
         fireEvent.click(buyButton());
         expect(onBuy).toHaveBeenCalledWith('heal');
@@ -49,23 +51,40 @@ describe('NewSkillPicker', () => {
 
     it('is disabled when the price exceeds the balance, pending, or unavailable', () => {
         const { rerender } = render(
-            <NewSkillPicker {...props} available={10} cost={() => 20} />
+            <NewSkillPicker {...props} available={10} price={priced(20)} />
         );
 
         pickSkill('heal');
         expect(buyButton()).toBeDisabled();
 
-        rerender(<NewSkillPicker {...props} pending cost={() => 20} />);
+        rerender(<NewSkillPicker {...props} pending price={priced(20)} />);
         expect(buyButton()).toBeDisabled();
 
-        rerender(<NewSkillPicker {...props} cost={() => null} />);
+        rerender(<NewSkillPicker {...props} price={priced(null)} />);
         expect(buyButton()).toBeDisabled();
+    });
+
+    it('says why a skill outside the career is closed', () => {
+        render(
+            <NewSkillPicker
+                {...props}
+                price={() => ({
+                    cost: null,
+                    outOfCareer: 2,
+                    limitLabel: 'Закрито',
+                })}
+            />
+        );
+        pickSkill('heal');
+
+        expect(screen.getByRole('button', { name: 'Закрито' })).toBeDisabled();
+        expect(screen.getByText("Поза кар'єрою не купується")).toBeTruthy();
     });
 
     it('requires a valid free-text specialisation for open skills and normalises it', () => {
         const onBuy = vi.fn();
 
-        render(<NewSkillPicker {...props} onBuy={onBuy} cost={() => 20} />);
+        render(<NewSkillPicker {...props} onBuy={onBuy} price={priced(20)} />);
         pickSkill('trade');
 
         const spec = screen.getByRole('textbox', { name: 'Спеціалізація' });
@@ -85,7 +104,7 @@ describe('NewSkillPicker', () => {
     it('offers a fixed specialisation list and clears it when the skill changes', () => {
         const onBuy = vi.fn();
 
-        render(<NewSkillPicker {...props} onBuy={onBuy} cost={() => 20} />);
+        render(<NewSkillPicker {...props} onBuy={onBuy} price={priced(20)} />);
         pickSkill('ranged');
 
         const spec = screen.getByRole('combobox', { name: 'Спеціалізація' });

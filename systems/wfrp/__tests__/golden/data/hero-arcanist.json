@@ -50,6 +50,22 @@
       },
       "career": {
        "careerId": "Arcanist",
+       "lastChange": {
+        "cost": 0,
+        "from": {
+         "careerId": "Arcanist",
+         "ticks": [
+          "trapping:small brass bell",
+          "trapping:pointed hat",
+          "characteristic:wp",
+          "skill:channelling:magic",
+          "talent:Steadied Weave",
+          "skill:research"
+         ],
+         "tier": 1
+        },
+        "ledgerTop": "<uuid>"
+       },
        "ticks": [],
        "tier": 2
       },
@@ -472,6 +488,22 @@
    },
    "career": {
     "careerId": "Arcanist",
+    "lastChange": {
+     "cost": 0,
+     "from": {
+      "careerId": "Arcanist",
+      "ticks": [
+       "trapping:small brass bell",
+       "trapping:pointed hat",
+       "characteristic:wp",
+       "skill:channelling:magic",
+       "talent:Steadied Weave",
+       "skill:research"
+      ],
+      "tier": 1
+     },
+     "ledgerTop": "<uuid>"
+    },
     "ticks": [],
     "tier": 2
    },

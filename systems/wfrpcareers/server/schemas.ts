@@ -16,6 +16,7 @@ export const careerAdvanceSchema = z.object({ force: z.boolean().optional() });
 
 export const careerTrappingSchema = z.object({
     name: z.string().trim().min(1).max(100),
+    ticked: z.boolean().optional(),
 });
 
 export type CareerTrappingInput = z.infer<typeof careerTrappingSchema>;

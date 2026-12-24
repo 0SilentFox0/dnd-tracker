@@ -17,6 +17,7 @@ import { LoadingState } from '@/components/common/states';
 import { HudSection } from '@/components/hud/form';
 import { SHEET_SLOT } from '@/systems/wfrp/rules/public';
 import { useAdvance, useAdvancePricing } from '@/systems/wfrpcareers/hooks';
+import { planCareerRevert } from '@/systems/wfrpcareers/rules/advancement';
 
 export function AdvancementTab() {
     const { campaignId, characterId, sheet } = useProfile();
@@ -66,13 +67,9 @@ export function AdvancementTab() {
                 campaignId={campaignId}
                 characterId={characterId}
                 state={c.career}
+                canRevert={planCareerRevert(c).ok}
                 isDM={sheet.viewer.isDM}
             />
-            {advance.error && (
-                <p role="alert" className="text-sm text-destructive">
-                    {advance.error}
-                </p>
-            )}
             <AdvanceToolbar view={view} />
             <AdvanceCharacteristics ctx={sections} />
             <AdvanceSkills ctx={sections} skillRows={skillRows} />

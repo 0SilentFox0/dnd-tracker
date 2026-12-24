@@ -12,6 +12,8 @@
     "maxRank": "Max rank",
     "noCost": "—",
     "excluded": "Excluded",
+    "closed": "Closed",
+    "closedHint": "Not for sale outside the career",
     "needXp": "Not enough XP",
     "advances": "Advances: {count}",
     "rank": "Rank {rank}/{max}",

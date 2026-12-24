@@ -12,6 +12,8 @@
     "maxRank": "Макс. ранг",
     "noCost": "—",
     "excluded": "Виключено",
+    "closed": "Закрито",
+    "closedHint": "Поза кар'єрою не купується",
     "needXp": "Недостатньо досвіду",
     "advances": "Покращень: {count}",
     "rank": "Ранг {rank}/{max}",

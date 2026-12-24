@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
@@ -18,6 +18,7 @@ const mocks = vi.hoisted(() => ({
     character: { data: undefined as unknown },
     feats: { data: undefined as unknown },
     careers: { data: [] as unknown },
+    rules: { edition: undefined as unknown },
     buy: vi.fn(),
     undo: vi.fn(),
 }));
@@ -34,17 +35,23 @@ vi.mock('@/systems/wfrpcareers/hooks', async (orig) => ({
     useCareerOps: () => ({
         setCareer: vi.fn(),
         advanceCareer: vi.fn(),
+        revertCareer: vi.fn(),
+        tickTrapping: vi.fn(),
         isPending: false,
     }),
     useAdvance: () => ({
         buy: mocks.buy,
         undo: mocks.undo,
         isPending: false,
-        error: null,
     }),
 }));
 vi.mock('@/lib/hooks/campaigns', () => ({
-    useCampaignRules: () => ({ data: defaultRulesFor({ key: 'wfrp' }) }),
+    useCampaignRules: () => ({
+        data: {
+            ...defaultRulesFor({ key: 'wfrp' }),
+            edition: mocks.rules.edition,
+        },
+    }),
 }));
 vi.mock('@/lib/hooks/feats', () => ({ useFeats: () => mocks.feats }));
 vi.mock('@/lib/hooks/common', async (importOriginal) => ({
@@ -139,6 +146,8 @@ describe('AdvancementTab', () => {
         cleanup();
         mocks.buy.mockClear();
         mocks.undo.mockClear();
+        mocks.careers.data = [];
+        mocks.rules.edition = undefined;
     });
 
     it('shows the XP balance net of the ledger and the next price from the rules', () => {
@@ -296,6 +305,48 @@ describe('AdvancementTab', () => {
         );
 
         mocks.careers.data = [];
+    });
+
+    it('canon: what the server refuses outside the career cannot be bought', () => {
+        mocks.careers.data = [
+            {
+                id: 'car',
+                name: 'Soldier',
+                icon: null,
+                class: null,
+                tiers: Array.from({ length: 4 }, () => ({
+                    name: '',
+                    characteristics: [],
+                    skills: [],
+                    talents: ['f2'],
+                    trappings: [],
+                })),
+            },
+        ];
+        mocks.feats.data = [feat('f1', 100, 2), feat('f2', 100, 2)];
+        mocks.rules.edition = { preset: 'canon5e' };
+
+        mount({
+            experience: 5000,
+            chars: { career: { careerId: 'car', tier: 1, ticks: [] } },
+        });
+
+        const rowOf = (name: string) => screen.getByText(name).closest('li')!;
+
+        const closed = within(rowOf('Feat f1')).getByRole('button');
+
+        expect(closed.textContent).toBe('Закрито');
+        expect(closed).toHaveProperty('disabled', true);
+        expect(rowOf('Feat f1').textContent).toContain(
+            "Поза кар'єрою не купується"
+        );
+        expect(
+            within(rowOf('Feat f2')).getByRole('button', { name: /Купити/ })
+        ).toHaveProperty('disabled', false);
+        // a characteristic stays for sale outside the career
+        expect(
+            within(rowOf('Володіння зброєю')).getByRole('button', { name: /Купити/ })
+        ).toHaveProperty('disabled', false);
     });
 
     it('keeps the base price when the career row is gone', () => {

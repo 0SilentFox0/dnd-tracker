@@ -18,6 +18,7 @@ import {
     advancementFor,
     availableXp,
     careerPrice,
+    closedOutOfCareer,
     purchaseExcluded,
     purchaseModsOf,
     talentFlagsOf,
@@ -31,7 +32,7 @@ export interface AdvancePrice {
     limitLabel?: string;
 }
 
-/** Everything the advancement tab needs to show: prices with talent mods applied, and which buys the server would refuse as EXCLUDED */
+/** Everything the advancement tab needs to show: prices with talent mods applied, and which buys the server would refuse */
 export function useAdvancePricing(campaignId: string, characterId: string) {
     const t = useTranslations('wfrpAdvancement.ui');
 
@@ -79,7 +80,19 @@ export function useAdvancePricing(campaignId: string, characterId: string) {
                 limitLabel: t('excluded'),
             };
 
-        return careerPrice(ctx, advancement, kind, key, base, mods);
+        const byCareer = careerPrice(
+            ctx,
+            advancement,
+            kind,
+            key,
+            base,
+            mods
+        );
+
+        return edition.xpTables === 'canon5e' &&
+            closedOutOfCareer(kind, key, byCareer)
+            ? { ...byCareer, cost: null, limitLabel: t('closed') }
+            : byCareer;
     };
 
     return {

@@ -14,11 +14,11 @@ import {
     parseSkillAdvanceKey,
 } from '@/systems/wfrp/rules/public';
 import { skillLabel } from '@/systems/wfrp/ui/public';
-import { useCareerOps } from '@/systems/wfrpcareers/hooks';
-import { useCareers } from '@/systems/wfrpcareers/hooks';
+import { useCareerOps, useCareers } from '@/systems/wfrpcareers/hooks';
 import {
     CAREER_ADVANCE_XP,
     careerChangeCost,
+    trappingTickKey,
 } from '@/systems/wfrpcareers/rules/advancement';
 import type { CareerData } from '@/systems/wfrpcareers/rules/types';
 
@@ -26,6 +26,7 @@ interface Props {
     campaignId: string;
     characterId: string;
     state: Characteristics['career'];
+    canRevert: boolean;
     isDM: boolean;
 }
 
@@ -106,7 +107,7 @@ function CareerPicker({
     );
 }
 
-function useTickLabel(campaignId: string) {
+function useTickLabel(campaignId: string, career: CareerData | undefined) {
     const tu = useTranslations('wfrpAdvancement.ui');
 
     const tc = useTranslations('gameTerms.characteristics');
@@ -126,6 +127,13 @@ function useTickLabel(campaignId: string) {
             return (
                 feats.data?.find((f) => f.id === key)?.name ??
                 tu('unknownTalent')
+            );
+
+        if (kind === 'trapping')
+            return (
+                career?.tiers
+                    .flatMap((tier) => tier.trappings)
+                    .find((name) => trappingTickKey(name) === tick) ?? key
             );
 
         const { key: skill, spec } = parseSkillAdvanceKey(key);
@@ -193,14 +201,97 @@ function CareerSummary({
     );
 }
 
-export function CareerPanel({ campaignId, characterId, state, isDM }: Props) {
+// DM-only, like CareerPicker
+function DmCareerActions({
+    state,
+    career,
+    canRevert,
+    ops,
+}: {
+    state: NonNullable<Props['state']>;
+    career: CareerData | undefined;
+    canRevert: boolean;
+    ops: ReturnType<typeof useCareerOps>;
+}) {
+    const td = useTranslations('wfrpCareers.panel');
+
+    const confirm = useConfirm();
+
+    const trappings = career?.tiers[state.tier]?.trappings ?? [];
+
+    const revert = async () => {
+        if (
+            await confirm({
+                title: td('revertTitle'),
+                description: td('revertBody'),
+                confirmLabel: td('revert'),
+                destructive: true,
+            })
+        )
+            await ops.revertCareer();
+    };
+
+    return (
+        <>
+            {trappings.length > 0 && (
+                <div
+                    role="group"
+                    aria-label={td('trappings')}
+                    className="space-y-1"
+                >
+                    <p className="text-sm">{td('trappings')}</p>
+                    <div className="flex flex-wrap gap-1">
+                        {trappings.map((name) => {
+                            const ticked = state.ticks.includes(
+                                trappingTickKey(name)
+                            );
+
+                            return (
+                                <Button
+                                    key={name}
+                                    type="button"
+                                    size="sm"
+                                    variant={ticked ? 'default' : 'outline'}
+                                    aria-pressed={ticked}
+                                    disabled={ops.isPending}
+                                    onClick={() =>
+                                        void ops.tickTrapping(name, !ticked)
+                                    }
+                                >
+                                    {name}
+                                </Button>
+                            );
+                        })}
+                    </div>
+                </div>
+            )}
+            {canRevert && (
+                <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={ops.isPending}
+                    onClick={() => void revert()}
+                >
+                    {td('revert')}
+                </Button>
+            )}
+        </>
+    );
+}
+
+export function CareerPanel({
+    campaignId,
+    characterId,
+    state,
+    canRevert,
+    isDM,
+}: Props) {
     const t = useTranslations('wfrpAdvancement.career');
 
     const careers = useCareers(campaignId);
 
     const rules = useCampaignRules(campaignId);
-
-    const tickLabel = useTickLabel(campaignId);
 
     const ops = useCareerOps(campaignId, characterId);
 
@@ -209,6 +300,8 @@ export function CareerPanel({ campaignId, characterId, state, isDM }: Props) {
     const career = state
         ? careers.data?.find((c) => c.id === state.careerId)
         : undefined;
+
+    const tickLabel = useTickLabel(campaignId, career);
 
     const canon = editionOf(rules.data).xpTables === 'canon5e';
 
@@ -279,6 +372,14 @@ export function CareerPanel({ campaignId, characterId, state, isDM }: Props) {
                     >
                         {t('advance')}
                     </Button>
+                )}
+                {isDM && (
+                    <DmCareerActions
+                        state={state}
+                        career={career}
+                        canRevert={canRevert}
+                        ops={ops}
+                    />
                 )}
                 {picker}
             </div>

@@ -70,10 +70,10 @@ export const revertCharacterCareer = (
 export const tickCharacterTrapping = (
     campaignId: string,
     characterId: string,
-    name: string
+    body: { name: string; ticked: boolean }
 ) =>
     campaignPost<CareerResult>(
         campaignId,
         systemPath.character(characterId, 'career.trapping'),
-        { name }
+        body
     );

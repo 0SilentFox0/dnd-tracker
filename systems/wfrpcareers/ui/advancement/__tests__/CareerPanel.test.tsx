@@ -13,6 +13,8 @@ enableRealIntl();
 const mocks = vi.hoisted(() => ({
     setCareer: vi.fn(),
     advanceCareer: vi.fn(),
+    revertCareer: vi.fn(),
+    tickTrapping: vi.fn(),
     confirm: vi.fn(),
     rules: { edition: undefined as unknown },
 }));
@@ -46,7 +48,12 @@ vi.mock('@/systems/wfrpcareers/hooks', async (orig) => ({
                 name: 'Воїн',
                 icon: null,
                 class: 'W',
-                tiers: [tier('Новобранець'), tier('B'), tier('C'), tier('D')],
+                tiers: [
+                    tier('Новобранець'),
+                    tier('B', { trappings: ['Щит', 'Кольчуга'] }),
+                    tier('C'),
+                    tier('D'),
+                ],
             },
             { id: 'same', name: 'Same', icon: null, class: 'W', tiers: [] },
             { id: 'other', name: 'Other', icon: null, class: 'R', tiers: [] },
@@ -55,6 +62,8 @@ vi.mock('@/systems/wfrpcareers/hooks', async (orig) => ({
     useCareerOps: () => ({
         setCareer: mocks.setCareer,
         advanceCareer: mocks.advanceCareer,
+        revertCareer: mocks.revertCareer,
+        tickTrapping: mocks.tickTrapping,
         isPending: false,
     }),
 }));
@@ -91,7 +100,8 @@ vi.mock('@/components/ui/select-field', () => ({
 
 const mount = (
     state: Parameters<typeof CareerPanel>[0]['state'],
-    isDM: boolean
+    isDM: boolean,
+    canRevert = false
 ) =>
     render(
         <CareerPanel
@@ -99,6 +109,7 @@ const mount = (
             characterId="ch"
             state={state}
             isDM={isDM}
+            canRevert={canRevert}
         />
     );
 
@@ -136,6 +147,60 @@ describe('CareerPanel', () => {
         expect(screen.getByText('Позначок 2/10')).toBeTruthy();
         expect(screen.getByText('Меткий')).toBeTruthy();
         expect(screen.queryByRole('button', { name: 'Підвищити' })).toBeNull();
+    });
+
+    it('names a ticked trapping, also when the career no longer lists it', () => {
+        mount(
+            {
+                careerId: 'car',
+                tier: 1,
+                ticks: ['trapping:щит', 'trapping:old boots'],
+            },
+            false
+        );
+
+        expect(screen.getByText('Щит')).toBeTruthy();
+        expect(screen.getByText('old boots')).toBeTruthy();
+        expect(screen.queryByRole('button')).toBeNull();
+    });
+
+    it('the DM ticks a trapping of the next level and takes the tick off', () => {
+        mount({ careerId: 'car', tier: 1, ticks: ['trapping:щит'] }, true);
+
+        const on = screen.getByRole('button', { name: 'Щит' });
+
+        const off = screen.getByRole('button', { name: 'Кольчуга' });
+
+        expect(on.getAttribute('aria-pressed')).toBe('true');
+        expect(off.getAttribute('aria-pressed')).toBe('false');
+
+        fireEvent.click(off);
+        fireEvent.click(on);
+
+        expect(mocks.tickTrapping.mock.calls).toEqual([
+            ['Кольчуга', true],
+            ['Щит', false],
+        ]);
+    });
+
+    it('the DM takes back the last change, only while it can be taken back', async () => {
+        mocks.confirm.mockResolvedValue(true);
+
+        mount({ careerId: 'car', tier: 2, ticks: [] }, true);
+
+        const name = 'Скасувати зміну';
+
+        expect(screen.queryByRole('button', { name })).toBeNull();
+
+        cleanup();
+        mount({ careerId: 'car', tier: 2, ticks: [] }, false, true);
+        expect(screen.queryByRole('button', { name })).toBeNull();
+
+        cleanup();
+        mount({ careerId: 'car', tier: 2, ticks: [] }, true, true);
+        fireEvent.click(screen.getByRole('button', { name }));
+
+        await waitFor(() => expect(mocks.revertCareer).toHaveBeenCalled());
     });
 
     it('advance without enough ticks asks to confirm and then forces', async () => {

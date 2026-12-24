@@ -155,8 +155,8 @@ export async function revertCareer(gate: CharacterGate): Promise<CareerResult> {
         if (!plan.ok)
             throw new ContentError(
                 plan.error === 'STALE'
-                    ? WFRP_ERRORS.ADVANCE_LEDGER_STALE
-                    : WFRP_ERRORS.ADVANCE_LEDGER_EMPTY,
+                    ? WFRP_ERRORS.CAREER_REVERT_STALE
+                    : WFRP_ERRORS.CAREER_NOTHING_TO_REVERT,
                 409
             );
 
@@ -183,8 +183,8 @@ export async function revertCareer(gate: CharacterGate): Promise<CareerResult> {
 const TRAPPING_ERRORS = {
     NO_CAREER: WFRP_ERRORS.CAREER_NO_CAREER,
     MAX_TIER: WFRP_ERRORS.CAREER_MAX_TIER,
-    NOT_LISTED: WFRP_ERRORS.CAREER_NOT_FOUND,
-    ALREADY: WFRP_ERRORS.CAREER_SAME,
+    NOT_LISTED: WFRP_ERRORS.CAREER_TRAPPING_NOT_LISTED,
+    ALREADY: WFRP_ERRORS.CAREER_TRAPPING_TICKED,
 } as const;
 
 export async function tickTrapping(
@@ -200,10 +200,14 @@ export async function tickTrapping(
               })
             : null;
 
+        if (current.career && !row)
+            throw new ContentError(WFRP_ERRORS.CAREER_NOT_FOUND, 404);
+
         const plan = planTrappingTick(
             current,
             row ? toCareerData(row).tiers : [],
-            input.name
+            input.name,
+            input.ticked
         );
 
         if (!plan.ok) throw new ContentError(TRAPPING_ERRORS[plan.error], 409);

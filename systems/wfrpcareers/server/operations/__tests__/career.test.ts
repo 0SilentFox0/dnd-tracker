@@ -43,7 +43,9 @@ import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/ke
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import {
     careerAdvanceOperation,
+    careerRevertOperation,
     careerSetOperation,
+    careerTrappingOperation,
 } from '@/systems/wfrpcareers/server/operations/career';
 
 type Run = (
@@ -54,6 +56,10 @@ type Run = (
 const setCareer = careerSetOperation.run as unknown as Run;
 
 const advanceCareer = careerAdvanceOperation.run as unknown as Run;
+
+const revertCareer = careerRevertOperation.run as unknown as Run;
+
+const tickTrapping = careerTrappingOperation.run as unknown as Run;
 
 const character = {
     id: 'hero',
@@ -176,7 +182,7 @@ describe('career-advance', () => {
 
         const result = await advanceCareer(gateOf(), { force: true });
 
-        expect(result.characteristics.career).toEqual({
+        expect(result.characteristics.career).toMatchObject({
             careerId: 'c1',
             tier: 2,
             ticks: [],
@@ -220,6 +226,109 @@ describe('career-advance', () => {
         await rejects(
             advanceCareer(gateOf(DEFAULT_RULES), {}),
             WFRP_ERRORS.ADVANCE_NOT_SUPPORTED,
+            409
+        );
+    });
+});
+
+describe('career-trapping', () => {
+    const tier = (trappings: string[]) => ({
+        name: 'T',
+        characteristics: [],
+        skills: [],
+        talents: [],
+        trappings,
+    });
+
+    const hero = (ticks: string[]) => {
+        h.state.row!.characteristics = withCareer(1, ticks);
+        h.career.findFirst.mockResolvedValue({
+            id: 'c1',
+            name: 'Soldier',
+            tiers: [tier(['Dagger']), tier(['Shield']), tier([]), tier([])],
+        });
+    };
+
+    it('ticks a trapping of the next level and takes the tick off', async () => {
+        hero([]);
+
+        const on = await tickTrapping(gateOf(), { name: 'Shield' });
+
+        expect(on.characteristics.career?.ticks).toEqual(['trapping:shield']);
+
+        const off = await tickTrapping(gateOf(), {
+            name: 'Shield',
+            ticked: false,
+        });
+
+        expect(off.characteristics.career?.ticks).toEqual([]);
+    });
+
+    it('a refusal names the trapping, not the career', async () => {
+        hero(['trapping:shield']);
+
+        await rejects(
+            tickTrapping(gateOf(), { name: 'Dagger' }),
+            WFRP_ERRORS.CAREER_TRAPPING_NOT_LISTED,
+            409
+        );
+        await rejects(
+            tickTrapping(gateOf(), { name: 'Shield' }),
+            WFRP_ERRORS.CAREER_TRAPPING_TICKED,
+            409
+        );
+    });
+
+    it('a deleted career is named as such', async () => {
+        hero([]);
+        h.career.findFirst.mockResolvedValue(null);
+
+        await rejects(
+            tickTrapping(gateOf(), { name: 'Shield' }),
+            WFRP_ERRORS.CAREER_NOT_FOUND,
+            404
+        );
+    });
+});
+
+describe('career-revert', () => {
+    it('takes back a forced advance', async () => {
+        h.state.row!.characteristics = withCareer(1, ['skill:a']);
+
+        await advanceCareer(gateOf(), { force: true });
+
+        const back = await revertCareer(gateOf(), {});
+
+        expect(back.characteristics.career).toEqual({
+            careerId: 'c1',
+            tier: 1,
+            ticks: ['skill:a'],
+        });
+    });
+
+    it('a refusal speaks of the career change, not of a purchase', async () => {
+        h.state.row!.characteristics = withCareer(1, []);
+
+        await rejects(
+            revertCareer(gateOf(), {}),
+            WFRP_ERRORS.CAREER_NOTHING_TO_REVERT,
+            409
+        );
+
+        await advanceCareer(gateOf(), { force: true });
+
+        const c = h.state.row!.characteristics as typeof DEFAULT_CHARACTERISTICS;
+
+        h.state.row!.characteristics = {
+            ...c,
+            ledger: [
+                { id: 'l', at: 'x', kind: 'skill', key: 'k', from: 0, to: 5, cost: 10 },
+            ],
+        };
+
+        await rejects(
+            revertCareer(gateOf(), {}),
+            WFRP_ERRORS.CAREER_REVERT_STALE,
             409
         );
     });

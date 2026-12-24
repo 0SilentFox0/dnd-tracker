@@ -1,5 +1,10 @@
-import { isAdvancedSkill } from './canon';
-import { type CareerCtx, careerPrice, inCareer, tickKey } from './career';
+import {
+    type CareerCtx,
+    careerPrice,
+    closedOutOfCareer,
+    inCareer,
+    tickKey,
+} from './career';
 import { advanceCost, advanceTarget, talentCost } from './cost';
 import type { PurchaseDiscount, PurchaseQuote } from './extension-types';
 import type { AdvancementRules } from './rules';
@@ -228,7 +233,7 @@ export function planPurchase(input: PurchaseInput): PurchaseResult {
     )
         return { ok: false, error: 'EXCLUDED' };
 
-    const { cost, outOfCareer } = careerPrice(
+    const byCareer = careerPrice(
         input.career,
         rules,
         request.kind,
@@ -239,11 +244,11 @@ export function planPurchase(input: PurchaseInput): PurchaseResult {
 
     if (
         input.careerOnly &&
-        outOfCareer !== null &&
-        (request.kind === 'talent' ||
-            (request.kind === 'skill' && isAdvancedSkill(request.key)))
+        closedOutOfCareer(request.kind, request.key, byCareer)
     )
         return { ok: false, error: 'ADVANCE_OUT_OF_CAREER' };
+
+    const { cost, outOfCareer } = byCareer;
 
     const key = tickKey(request.kind, request.key);
 

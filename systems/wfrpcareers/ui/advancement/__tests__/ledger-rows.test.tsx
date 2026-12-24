@@ -78,17 +78,30 @@ describe('AdvanceRow', () => {
         expect(screen.getByRole('button', { name: 'Ліміт' })).toBeDisabled();
     });
 
-    it('prefers a custom limit label and shows the out-of-career multiplier', () => {
+    it('shows the out-of-career multiplier next to the hint', () => {
         render(
             <AdvanceRow
                 {...base}
-                price={{ cost: null, limitLabel: 'Макс', outOfCareer: 2 }}
+                price={{ cost: 50, outOfCareer: 2 }}
                 hint="Підказка"
             />
         );
-        expect(screen.getByRole('button', { name: 'Макс' })).toBeDisabled();
         expect(screen.getByText("Поза кар'єрою ×2")).toBeInTheDocument();
         expect(screen.getByText('Підказка')).toBeInTheDocument();
+    });
+
+    it('a row closed outside the career says so, without a multiplier', () => {
+        render(
+            <AdvanceRow
+                {...base}
+                price={{ cost: null, limitLabel: 'Закрито', outOfCareer: 2 }}
+            />
+        );
+        expect(screen.getByRole('button', { name: 'Закрито' })).toBeDisabled();
+        expect(
+            screen.getByText("Поза кар'єрою не купується")
+        ).toBeInTheDocument();
+        expect(screen.queryByText("Поза кар'єрою ×2")).toBeNull();
     });
 });
 

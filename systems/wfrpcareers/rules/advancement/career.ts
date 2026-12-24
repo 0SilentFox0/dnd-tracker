@@ -1,8 +1,10 @@
+import { isAdvancedSkill } from './canon';
 import type { AdvancementRules } from './rules';
 import { advanceModFor, type PurchaseMods } from './talent-mods';
 
 import type { Characteristics, LedgerEntry } from '@/systems/wfrp/rules/public';
 import type {
+    CareerChange,
     CareerSnapshot,
     CareerState,
 } from '@/systems/wfrpcareers/rules/state';
@@ -85,7 +87,13 @@ const snapshotOf = (career: CareerState): CareerSnapshot => ({
 
 const ledgerTopOf = (c: Characteristics) => c.ledger.at(-1)?.id ?? null;
 
-/** `cost` > 0 stores an undo record: the XP is written off and `planCareerRevert` takes it back */
+const changeOf = (c: Characteristics, cost: number): CareerChange => ({
+    ...(c.career && { from: snapshotOf(c.career) }),
+    cost,
+    ledgerTop: ledgerTopOf(c),
+});
+
+/** Every change but the first free career leaves an undo record for `planCareerRevert` */
 export const planCareerSet = (
     c: Characteristics,
     careerId: string,
@@ -97,13 +105,7 @@ export const planCareerSet = (
         careerId,
         tier: 1,
         ticks: [],
-        ...(cost > 0 && {
-            lastChange: {
-                ...(c.career && { from: snapshotOf(c.career) }),
-                cost,
-                ledgerTop: ledgerTopOf(c),
-            },
-        }),
+        ...((c.career || cost > 0) && { lastChange: changeOf(c, cost) }),
     },
 });
 
@@ -111,7 +113,7 @@ export type CareerRevertResult =
     | { ok: true; next: Characteristics }
     | { ok: false; error: 'NOTHING_TO_REVERT' | 'STALE' };
 
-/** Undo the last charged career change while nothing was bought after it; refunds the XP */
+/** Undo the last career change while nothing was bought after it; refunds the XP */
 export function planCareerRevert(c: Characteristics): CareerRevertResult {
     const change = c.career?.lastChange;
 
@@ -165,13 +167,7 @@ export function planCareerAdvance(
                 ...kept,
                 tier: (career.tier + 1) as CareerState['tier'],
                 ticks: [],
-                ...(charge && {
-                    lastChange: {
-                        from: snapshotOf(career),
-                        cost: charge.cost,
-                        ledgerTop: ledgerTopOf(c),
-                    },
-                }),
+                lastChange: changeOf(c, charge?.cost ?? 0),
             },
         },
     };
@@ -184,11 +180,12 @@ export type TrappingTickResult =
 export const trappingTickKey = (name: string) =>
     `trapping:${name.trim().toLowerCase()}`.slice(0, 100);
 
-/** Acquiring a trapping of the next career level ticks one tracker box (p191) */
+/** Acquiring a trapping of the next career level ticks one tracker box (p191); `ticked: false` takes the tick off */
 export function planTrappingTick(
     c: Characteristics,
     tiers: CareerTierDef[],
-    name: string
+    name: string,
+    ticked = true
 ): TrappingTickResult {
     const career = c.career;
 
@@ -201,15 +198,26 @@ export function planTrappingTick(
     if (!tiers[career.tier]?.trappings.some((t) => trappingTickKey(t) === key))
         return { ok: false, error: 'NOT_LISTED' };
 
-    if (career.ticks.includes(key)) return { ok: false, error: 'ALREADY' };
+    if (ticked && career.ticks.includes(key))
+        return { ok: false, error: 'ALREADY' };
 
-    return {
-        ok: true,
-        next: { ...c, career: { ...career, ticks: [...career.ticks, key] } },
-    };
+    const ticks = ticked
+        ? [...career.ticks, key]
+        : career.ticks.filter((t) => t !== key);
+
+    return { ok: true, next: { ...c, career: { ...career, ticks } } };
 }
 
 export type CareerPrice = { cost: number; outOfCareer: number | null };
+
+/** `xpTables: canon5e`: outside the career only characteristics and basic skills are for sale (p44, p197) */
+export const closedOutOfCareer = (
+    kind: PricedKind,
+    key: string,
+    { outOfCareer }: CareerPrice
+): boolean =>
+    outOfCareer !== null &&
+    (kind === 'talent' || (kind === 'skill' && isAdvancedSkill(key)));
 
 export function careerPrice(
     ctx: CareerCtx | undefined,

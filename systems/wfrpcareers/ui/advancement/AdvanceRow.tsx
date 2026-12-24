@@ -52,7 +52,11 @@ export function AdvanceRow({
                     <p className="flex gap-1.5 text-xs text-hud-muted">
                         {outOfCareer ? (
                             <span className="shrink-0">
-                                {t('outOfCareer', { multiplier: outOfCareer })}
+                                {cost === null
+                                    ? t('closedHint')
+                                    : t('outOfCareer', {
+                                          multiplier: outOfCareer,
+                                      })}
                             </span>
                         ) : null}
                         {hint && <span className="truncate">{hint}</span>}

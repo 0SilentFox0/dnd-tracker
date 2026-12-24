@@ -202,7 +202,7 @@ export function AdvanceSkills({
                 ))}
             </div>
             <NewSkillPicker
-                cost={(key) => skillCost(key).cost}
+                price={skillCost}
                 available={available}
                 pending={pending}
                 onBuy={(key) => void buy({ kind: 'skill', key })}

@@ -117,7 +117,6 @@ export function useKnownSpells(campaignId: string, characterId: string) {
         remove: (id: string) => save(known.filter((k) => k !== id)),
         buy: (id: string) =>
             id ? void advance.buy({ kind: 'spell', key: id }) : undefined,
-        error: advance.error,
         isPending: update.isPending || advance.isPending,
     };
 }

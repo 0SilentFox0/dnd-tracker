@@ -293,7 +293,11 @@ describe('planCareerSet / planCareerAdvance', () => {
 
         const next = planCareerSet(c, 'c2');
 
-        expect(next.career).toEqual({ careerId: 'c2', tier: 1, ticks: [] });
+        expect(next.career).toMatchObject({
+            careerId: 'c2',
+            tier: 1,
+            ticks: [],
+        });
         expect(next.talents).toEqual(c.talents);
         expect(next.ledger).toEqual(c.ledger);
         expect(planCareerSet(DEFAULT_CHARACTERISTICS, 'c1').career).toEqual({
@@ -316,7 +320,7 @@ describe('planCareerSet / planCareerAdvance', () => {
 
         const forced = planCareerAdvance(c, RULES, { force: true });
 
-        expect(forced.ok && forced.next.career).toEqual({
+        expect(forced.ok && forced.next.career).toMatchObject({
             careerId: 'c1',
             tier: 2,
             ticks: [],

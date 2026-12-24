@@ -11,6 +11,7 @@ vi.mock('@/systems/wfrpcareers/api/advancement', () => ({
 }));
 
 import { characterKeys } from '@/lib/hooks/characters/keys';
+import { ConfirmContext } from '@/lib/hooks/common/confirm-context';
 import {
     advanceCharacter,
     undoCharacterAdvance,
@@ -36,11 +37,15 @@ function setup() {
         experience: 100,
     } as Character);
 
+    const confirm = vi.fn(async () => true);
+
     const wrapper = ({ children }: { children: ReactNode }) => (
-        <QueryClientProvider client={qc}>{children}</QueryClientProvider>
+        <QueryClientProvider client={qc}>
+            <ConfirmContext value={confirm}>{children}</ConfirmContext>
+        </QueryClientProvider>
     );
 
-    return { qc, ...renderHook(() => useAdvance('c', 'ch'), { wrapper }) };
+    return { qc, confirm, ...renderHook(() => useAdvance('c', 'ch'), { wrapper }) };
 }
 
 describe('useAdvance', () => {
@@ -78,22 +83,24 @@ describe('useAdvance', () => {
         );
     });
 
-    it('exposes the server error message and clears it on the next success', async () => {
+    it('shows a refusal in a notice wherever the button stands', async () => {
         vi.mocked(advanceCharacter).mockRejectedValueOnce(
             new Error('Not enough XP')
         );
         vi.mocked(undoCharacterAdvance).mockResolvedValueOnce(result as never);
 
-        const { result: hook } = setup();
+        const { result: hook, confirm } = setup();
 
         await act(() => hook.current.buy({ kind: 'skill', key: 'athletics' }));
 
-        await waitFor(() => expect(hook.current.error).toBe('Not enough XP'));
+        expect(confirm).toHaveBeenCalledWith(
+            expect.objectContaining({ description: 'Not enough XP' })
+        );
 
         await act(() => hook.current.undo());
 
         expect(undoCharacterAdvance).toHaveBeenCalledWith('c', 'ch');
-        await waitFor(() => expect(hook.current.error).toBeNull());
+        expect(confirm).toHaveBeenCalledTimes(1);
     });
 
     it('ignores a second buy while one is in flight', async () => {

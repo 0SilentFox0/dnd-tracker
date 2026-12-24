@@ -8,12 +8,14 @@ export {
     type CareerPrice,
     careerPrice,
     type CareerTierDef,
+    closedOutOfCareer,
     inCareer,
     planCareerAdvance,
     planCareerRevert,
     planCareerSet,
     planTrappingTick,
     tickKey,
+    trappingTickKey,
 } from './career';
 export { advanceCost, advanceTarget, talentCost } from './cost';
 export { DEFAULT_ADVANCEMENT_RULES } from './defaults';

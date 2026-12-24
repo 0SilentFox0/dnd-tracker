@@ -294,8 +294,24 @@ describe('canon: career write-off is reversible', () => {
         );
     });
 
-    it('a free change or an advance without charge leaves nothing to revert', () => {
-        expect(planCareerRevert(planCareerSet(hero, 'b')).ok).toBe(false);
+    it('a free change is reversible too: the level and the ticks come back, no XP moves', () => {
+        const back = planCareerRevert(planCareerSet(hero, 'b'));
+
+        expect(back.ok && back.next).toEqual(hero);
+    });
+
+    it('a forced advance is reversible: the ticks come back', () => {
+        const up = planCareerAdvance(hero, RULES, { force: true });
+
+        const back = up.ok && planCareerRevert(up.next);
+
+        expect(back && back.ok && back.next).toEqual(hero);
+    });
+
+    it('the first career leaves nothing to revert', () => {
+        expect(
+            planCareerRevert(planCareerSet(DEFAULT_CHARACTERISTICS, 'b')).ok
+        ).toBe(false);
     });
 
     it('Advance Career is reversible too and a later purchase makes the revert stale', () => {
@@ -390,5 +406,15 @@ describe('canon: tick per trapping (p191)', () => {
             ok: false,
             error: 'ALREADY',
         });
+    });
+
+    it('a tick set by mistake can be taken off', () => {
+        const once = planTrappingTick(hero, tiers, 'Leather Jerkin');
+
+        if (!once.ok) throw new Error(once.error);
+
+        const off = planTrappingTick(once.next, tiers, 'Leather Jerkin', false);
+
+        expect(off.ok && off.next).toEqual(hero);
     });
 });

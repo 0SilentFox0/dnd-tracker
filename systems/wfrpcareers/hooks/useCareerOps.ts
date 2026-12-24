@@ -2,7 +2,7 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 
-import { useCrudMutation } from '@/lib/hooks/common';
+import { useCrudMutation, useOptionalNotify } from '@/lib/hooks/common';
 import { characterKeys } from '@/lib/hooks/systems-kit';
 import type { CareerResult } from '@/systems/wfrpcareers/api/advancement';
 import {
@@ -17,10 +17,12 @@ type CareerOp =
     | { kind: 'set'; careerId: string }
     | { kind: 'advance'; force?: boolean }
     | { kind: 'revert' }
-    | { kind: 'trapping'; name: string };
+    | { kind: 'trapping'; name: string; ticked: boolean };
 
 export function useCareerOps(campaignId: string, characterId: string) {
     const queryClient = useQueryClient();
+
+    const notify = useOptionalNotify();
 
     const mutation = useCrudMutation({
         mutationFn: (op: CareerOp) => {
@@ -40,11 +42,10 @@ export function useCareerOps(campaignId: string, characterId: string) {
                 case 'revert':
                     return revertCharacterCareer(campaignId, characterId);
                 case 'trapping':
-                    return tickCharacterTrapping(
-                        campaignId,
-                        characterId,
-                        op.name
-                    );
+                    return tickCharacterTrapping(campaignId, characterId, {
+                        name: op.name,
+                        ticked: op.ticked,
+                    });
             }
         },
         invalidateKeys: [
@@ -57,6 +58,7 @@ export function useCareerOps(campaignId: string, characterId: string) {
                 characterKeys.detail(campaignId, characterId),
                 (old) => old && { ...old, characteristics }
             ),
+        onError: (e) => notify(e.message),
     });
 
     return {
@@ -65,8 +67,8 @@ export function useCareerOps(campaignId: string, characterId: string) {
         advanceCareer: (force?: boolean) =>
             mutation.mutateOk({ kind: 'advance', force }),
         revertCareer: () => mutation.mutateOk({ kind: 'revert' }),
-        tickTrapping: (name: string) =>
-            mutation.mutateOk({ kind: 'trapping', name }),
+        tickTrapping: (name: string, ticked: boolean) =>
+            mutation.mutateOk({ kind: 'trapping', name, ticked }),
         isPending: mutation.isPending,
     };
 }

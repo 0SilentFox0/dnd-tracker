@@ -312,6 +312,15 @@
      },
      "career": {
       "careerId": "Pathfinder",
+      "lastChange": {
+       "cost": 0,
+       "from": {
+        "careerId": "Highwayman",
+        "ticks": [],
+        "tier": 1
+       },
+       "ledgerTop": null
+      },
       "ticks": [],
       "tier": 1
      },
@@ -380,6 +389,15 @@
      },
      "career": {
       "careerId": "Pathfinder",
+      "lastChange": {
+       "cost": 0,
+       "from": {
+        "careerId": "Highwayman",
+        "ticks": [],
+        "tier": 1
+       },
+       "ledgerTop": null
+      },
       "ticks": [
        "skill:navigation"
       ],

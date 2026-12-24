@@ -192,7 +192,7 @@
   {
    "name": "career.trapping",
    "result": {
-    "refused": "wfrpErrors.careerNotFound",
+    "refused": "wfrpErrors.careerTrappingNotListed",
     "status": 409
    }
   },

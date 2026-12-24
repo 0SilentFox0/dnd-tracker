@@ -195,7 +195,7 @@ describe('wfrp careers end to end', () => {
 
         const advanced = await advanceCareer(gateOf(), {});
 
-        expect(advanced.characteristics.career).toEqual({
+        expect(advanced.characteristics.career).toMatchObject({
             careerId: 'c1',
             tier: 2,
             ticks: [],

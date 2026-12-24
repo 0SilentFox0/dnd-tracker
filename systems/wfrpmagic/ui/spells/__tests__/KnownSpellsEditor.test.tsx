@@ -14,7 +14,7 @@ const characteristics = vi.hoisted(() => ({
 }));
 
 vi.mock('@/systems/wfrpcareers/hooks/useAdvance', () => ({
-    useAdvance: () => ({ buy: vi.fn(), isPending: false, error: null }),
+    useAdvance: () => ({ buy: vi.fn(), isPending: false }),
 }));
 
 vi.mock('@/lib/hooks/feats', () => ({

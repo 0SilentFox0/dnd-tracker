@@ -3,7 +3,7 @@
 import { useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
-import { useCrudMutation } from '@/lib/hooks/common';
+import { useCrudMutation, useOptionalNotify } from '@/lib/hooks/common';
 import { characterKeys } from '@/lib/hooks/systems-kit';
 import type {
     AdvanceBody,
@@ -19,6 +19,8 @@ type AdvanceOp = { kind: 'buy'; request: AdvanceBody } | { kind: 'undo' };
 
 export function useAdvance(campaignId: string, characterId: string) {
     const queryClient = useQueryClient();
+
+    const notify = useOptionalNotify();
 
     // the response already carries the new characteristics, so the detail query is patched instead of refetched
     const applyDelta = ({
@@ -48,10 +50,12 @@ export function useAdvance(campaignId: string, characterId: string) {
         ],
         onSuccess: applyDelta,
         // a refusal means the cached balance is stale
-        onError: () =>
+        onError: (e) => {
+            notify(e.message);
             void queryClient.invalidateQueries({
                 queryKey: characterKeys.detail(campaignId, characterId),
-            }),
+            });
+        },
     });
 
     const { mutateOk } = mutation;
@@ -75,6 +79,5 @@ export function useAdvance(campaignId: string, characterId: string) {
         buy: (request: AdvanceBody) => guarded({ kind: 'buy', request }),
         undo: () => guarded({ kind: 'undo' }),
         isPending: mutation.isPending,
-        error: mutation.error ? mutation.error.message : null,
     };
 }
