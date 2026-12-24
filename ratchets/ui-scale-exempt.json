@@ -13,7 +13,7 @@
     "components/battle/setup/participants/CatalogRow.tsx": 2,
     "components/battle/turn/ActionGrid.tsx": 1,
     "components/battle/wizards/attack/WeaponStep.tsx": 1,
-    "components/battle/wizards/BonusActionPicker.tsx": 2,
+    "components/battle/wizards/BonusPickerTiles.tsx": 1,
     "components/battle/wizards/TargetButton.tsx": 2,
     "components/campaigns/info/rows/ReferenceRowShell.tsx": 1,
     "components/character-profile/combat/CombatRow.tsx": 1,

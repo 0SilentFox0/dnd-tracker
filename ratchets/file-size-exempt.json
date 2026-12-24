@@ -1,20 +1,5 @@
 {
-    "lib/constants/api-errors.ts": 616,
     "lib/constants/map-art/stamps-data.ts": 885,
-    "lib/db/layer/read.ts": 511,
-    "lib/schemas/battles.ts": 504,
-    "lib/server/battles/mutations/move/move-mutation.ts": 532,
-    "lib/server/content/operation-service.ts": 529,
-    "lib/utils/abilities/engine/core/collect-modifiers.ts": 515,
-    "lib/utils/abilities/registry/conditions.ts": 565,
-    "lib/utils/abilities/registry/effects/index.ts": 599,
-    "lib/utils/abilities/schema/effects.ts": 631,
-    "lib/utils/battle/attack/process/run.ts": 592,
-    "lib/utils/battle/balance/fair.ts": 587,
-    "lib/utils/battle/grid/layout.ts": 602,
-    "lib/utils/battle/turn/run-advance-turn-loop.ts": 502,
-    "lib/utils/battle/turn/turn-start.ts": 569,
-    "lib/utils/rules/systems/types-combat.ts": 517,
     "scripts/seed/seed-homm5-characters.ts": 800,
     "scripts/shared/systems-index.ts": 602,
     "scripts/sim/balance-library.ts": 1203,
@@ -33,7 +18,5 @@
     "scripts/templates/lib/validate.ts": 598,
     "scripts/templates/systems/wfrp/spells.ts": 915,
     "scripts/templates/systems/wfrp/units.ts": 564,
-    "systems/d20/server/compendium/feature-resolution.ts": 567,
-    "types/battle.ts": 586,
-    "types/characters.ts": 559
+    "systems/d20/server/compendium/feature-resolution.ts": 567
 }

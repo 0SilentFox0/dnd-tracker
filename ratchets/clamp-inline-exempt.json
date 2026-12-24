@@ -36,9 +36,6 @@
     "file": "components/ui/bounded-number-input.tsx"
   },
   {
-    "file": "components/units/form/UnitSpellcastingFields.tsx"
-  },
-  {
     "file": "lib/constants/battle-units.ts"
   },
   {
