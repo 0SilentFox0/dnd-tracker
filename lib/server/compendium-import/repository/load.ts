@@ -1,6 +1,6 @@
 import { matchTemplateRows } from '../auto-bind';
 import { type TemplateSnapshot } from '../dependencies';
-import { domainSchemas } from '../domain-schemas';
+import { domainSchemaOf } from '../domain-schemas';
 import type { DependencyChoice } from '../service';
 import type { TargetKind } from '../types';
 
@@ -54,7 +54,7 @@ export function nativeBody(kind: TargetKind, raw: JsonRecord): JsonRecord {
             item: itemStatsFromRow(raw),
         };
 
-    const parsed = domainSchemas[kind]?.safeParse(body);
+    const parsed = domainSchemaOf(kind)?.safeParse(body);
 
     return parsed?.success ? (parsed.data as JsonRecord) : body;
 }

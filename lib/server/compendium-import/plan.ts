@@ -1,4 +1,4 @@
-import { domainSchemas } from './domain-schemas';
+import { domainSchemaOf } from './domain-schemas';
 import { digest, nameKey, stableJson } from './identity';
 import { managedProjection, reconcile } from './plan-merge';
 import { bindRefs, expectedKind, mergeIntoParent, refKey, resolveRef } from './plan-resolve';
@@ -77,7 +77,7 @@ function validateStandalone(
     body: JsonRecord,
     sourceBody: JsonRecord
 ) {
-    const schema = domainSchemas[entry.kind];
+    const schema = domainSchemaOf(entry.kind);
 
     const parsed = schema?.safeParse(body);
 
@@ -293,7 +293,7 @@ function revalidateWrites(ps: PlanState) {
 
         resolveSubclassLevel(ps, row);
 
-        const validated = domainSchemas[row.kind]?.safeParse(row.body);
+        const validated = domainSchemaOf(row.kind)?.safeParse(row.body);
 
         if (validated?.success) row.body = validated.data as JsonRecord;
 

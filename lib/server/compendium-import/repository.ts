@@ -8,7 +8,7 @@ import {
     sourceFields,
 } from './repository/binding';
 import { loadNames, loadRows } from './repository/load';
-import { domainSchemas } from './domain-schemas';
+import { domainSchemaOf } from './domain-schemas';
 import { digest } from './identity';
 import type { CompendiumReport, ImportRepository } from './service';
 import { compendiumServerOf } from './system';
@@ -141,7 +141,7 @@ export const prismaImportRepository: ImportRepository = {
         ),
     async write(actor, row) {
         if (row.kind === 'scenarioPages') {
-            const body = domainSchemas.scenarioPages!.parse(row.body) as {
+            const body = domainSchemaOf('scenarioPages')!.parse(row.body) as {
                 kind: string;
                 title: string;
                 content: ScenarioContent;
