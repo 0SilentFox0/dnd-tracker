@@ -45,10 +45,6 @@ vi.mock('@/lib/server/systems/lookup', async (orig) => ({
     systemServerOf: () => ({ drafts: h.drafts }),
 }));
 
-vi.mock('@/lib/utils/characters/classes/classes-enabled', () => ({
-    classesEnabled: () => true,
-}));
-
 const access = {
     userId: 'dm',
     isDM: true,
@@ -81,7 +77,6 @@ describe('approving a draft', () => {
                 campaignId: 'camp',
                 characterId: 'a',
                 actorUserId: 'dm',
-                classesEnabled: true,
             },
             kit
         );

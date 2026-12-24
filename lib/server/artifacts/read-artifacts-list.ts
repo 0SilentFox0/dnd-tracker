@@ -14,7 +14,7 @@ import type {
     ArtifactModifierRecord,
 } from '@/types/artifacts';
 
-/** What `itemStatsFromRow`, `canEquipOffHand` and `matchesAppliesTo` read from a list row. */
+/** What `itemStatsFromRow`, `fitsSecondHand` and `matchesAppliesTo` read from a list row. */
 const LIST_MODIFIER_TYPES: ReadonlySet<unknown> = new Set([
     ItemModifierType.STATS,
     ArtifactModifierType.TRAITS,

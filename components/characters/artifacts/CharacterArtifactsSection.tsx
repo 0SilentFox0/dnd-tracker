@@ -15,7 +15,7 @@ import { ARTIFACT_GRID_9, ArtifactSlot } from '@/lib/constants/artifacts';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useEquipArtifact } from '@/lib/hooks/characters';
 import { useNotify } from '@/lib/hooks/common';
-import { canEquipOffHand } from '@/lib/utils/artifacts/off-hand';
+import { fitsSecondHand } from '@/lib/utils/artifacts/off-hand';
 import { isPropertyRow, isUniqueRow } from '@/lib/utils/items/item-row';
 import { resolveItemRow } from '@/lib/utils/items/resolve';
 import type { ArtifactListItem } from '@/types/artifacts';
@@ -66,7 +66,7 @@ export function CharacterArtifactsSection({
 
     const equip = useEquipArtifact(campaignId, characterId);
 
-    const classesEnabled = !!useCampaignRules(campaignId).data?.classes.enabled;
+    const { data: rules } = useCampaignRules(campaignId);
 
     const [updatingSlot, setUpdatingSlot] = useState<string | null>(null);
 
@@ -108,7 +108,7 @@ export function CharacterArtifactsSection({
                                     (cell.slotType === ArtifactSlot.WEAPON &&
                                         a.slot === ArtifactSlot.RANGE_WEAPON) ||
                                     (cell.slotType === ArtifactSlot.SHIELD &&
-                                        canEquipOffHand(a, classesEnabled)))
+                                        fitsSecondHand(a, rules)))
                         );
 
                         return (

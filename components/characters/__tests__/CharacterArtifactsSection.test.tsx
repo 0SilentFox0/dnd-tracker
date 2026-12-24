@@ -3,14 +3,20 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import '@/lib/test/install-systems';
 import { CharacterArtifactsSection } from '@/components/characters/artifacts/CharacterArtifactsSection';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
 import { updateInventory } from '@/lib/api/inventory';
 import { itemStatsColumns } from '@/lib/utils/items/item-stats';
 
-vi.mock('@/lib/hooks/campaigns', () => ({
-    useCampaignRules: () => ({ data: { classes: { enabled: false } } }),
+const rules = vi.hoisted(() => ({
+    data: { system: { key: 'homm' }, classes: { enabled: false } } as {
+        system: { key: string; modules?: string[] };
+        classes: { enabled: boolean };
+    },
 }));
+
+vi.mock('@/lib/hooks/campaigns', () => ({ useCampaignRules: () => rules }));
 
 vi.mock('@/lib/api/inventory', () => ({ updateInventory: vi.fn() }));
 
@@ -147,5 +153,56 @@ describe('CharacterArtifactsSection', () => {
                 .getByRole('menuitem', { name: /лук/ })
                 .getAttribute('data-disabled')
         ).not.toBeNull();
+    });
+
+    it.each([
+        ['with the off-hand module', { key: 'dnd5e' }, true],
+        ['without it', { key: 'd20', modules: [] }, false],
+    ])('a light weapon in the shield cell %s', async (_, system, offered) => {
+        const before = rules.data;
+
+        rules.data = { system, classes: { enabled: true } };
+
+        try {
+            renderWithConfirm(
+                <QueryClientProvider client={new QueryClient()}>
+                    <CharacterArtifactsSection
+                        campaignId="c"
+                        characterId="ch"
+                        equipped={{}}
+                        artifacts={[
+                            {
+                                id: 'd1',
+                                name: 'dagger',
+                                slot: 'weapon',
+                                icon: null,
+                                modifiers: [{ type: 'traits', value: 'light' }],
+                            },
+                            {
+                                id: 's1',
+                                name: 'buckler',
+                                slot: 'shield',
+                                icon: null,
+                            },
+                        ]}
+                        onEquippedChange={onEquippedChange}
+                    />
+                </QueryClientProvider>
+            );
+
+            fireEvent.keyDown(
+                screen.getByTitle('inventory.grid.slots.shield'),
+                { key: 'Enter' }
+            );
+
+            expect(
+                await screen.findByRole('menuitem', { name: /buckler/ })
+            ).toBeTruthy();
+            expect(
+                !!screen.queryByRole('menuitem', { name: /dagger/ })
+            ).toBe(offered);
+        } finally {
+            rules.data = before;
+        }
     });
 });

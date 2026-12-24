@@ -28,9 +28,7 @@ import type { HeroColumns } from '@/lib/server/systems/types';
 import { PUBLIC_USER_SELECT } from '@/lib/server/users/db-user';
 import { resolveAvatarForPersistence } from '@/lib/supabase/avatar-storage';
 import type { Actor } from '@/lib/utils/api/actor';
-import { classesEnabled as hasClasses } from '@/lib/utils/characters/classes/classes-enabled';
 import { unsafeCast } from '@/lib/utils/common/cast';
-import { parseRules } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
 import {
@@ -187,9 +185,6 @@ async function createCharacterCore(
                           campaignId,
                           characterId: created.id,
                           actorUserId: access.userId,
-                          classesEnabled: hasClasses(
-                              parseRules(campaign.rules)
-                          ),
                       },
                       hero.kit
                   )

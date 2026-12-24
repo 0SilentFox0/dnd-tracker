@@ -22,9 +22,8 @@ import { ContentError } from '@/lib/server/content/errors';
 import { writeInventoryLog } from '@/lib/server/inventory/log';
 import type { Actor } from '@/lib/utils/api/actor';
 import { buildEquipped } from '@/lib/utils/artifacts/equipment';
-import { canEquipOffHand } from '@/lib/utils/artifacts/off-hand';
+import { fitsSecondHand } from '@/lib/utils/artifacts/off-hand';
 import { findHolder, uniqueConflict } from '@/lib/utils/artifacts/ownership';
-import { classesEnabled } from '@/lib/utils/characters/classes/classes-enabled';
 import { boundedRecord } from '@/lib/utils/common/bounded-record';
 import { normalizeStash } from '@/lib/utils/inventory/items';
 import { itemStatsFromRow } from '@/lib/utils/items/item-row';
@@ -150,7 +149,7 @@ async function checkOffHand(
     });
 
     if (shieldArtifact && shieldArtifact.slot !== ArtifactSlot.SHIELD) {
-        if (!canEquipOffHand(shieldArtifact, classesEnabled(rules)))
+        if (!fitsSecondHand(shieldArtifact, rules))
             throw new ContentError(API_ERRORS.OFF_HAND_EQUIP, 422);
     }
 }

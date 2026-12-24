@@ -7,7 +7,6 @@ import {
     type InventoryLogKindValue,
 } from '@/lib/constants/inventory';
 import { buildEquipped } from '@/lib/utils/artifacts/equipment';
-import { canEquipOffHand } from '@/lib/utils/artifacts/off-hand';
 import type { GrantPlan } from '@/lib/utils/items/grant';
 import { isComposedRef } from '@/lib/utils/items/ref';
 import { heldRefs, pruneAttuned } from '@/lib/utils/items/resolve';
@@ -141,8 +140,8 @@ type ItemsCtx = {
 export type StashCtx = {
     newItemId: string;
     artifactSlotType?: string;
-    artifact?: { slot: string; bonuses?: unknown; modifiers?: unknown };
-    classesEnabled?: boolean;
+    /** The equipped artifact may take the shield cell as a second weapon (`fitsSecondHand`) */
+    secondHand?: boolean;
     grant?: GrantPlan;
     isDM?: boolean;
     coinValue?: Record<Coin, number>;
@@ -291,14 +290,13 @@ function stashAction(s: StashState, a: Of<'stash'>): StashResult {
 function equipAction(
     s: StashState,
     a: Of<'equip'>,
-    ctx: Pick<StashCtx, 'artifact' | 'artifactSlotType' | 'classesEnabled'>
+    ctx: Pick<StashCtx, 'artifactSlotType' | 'secondHand'>
 ): StashResult {
     if (!s.stash.includes(a.artifactId)) return fail(StashError.NOT_IN_STASH);
 
     const cell =
         a.slot === 'shield'
-            ? ctx.artifact &&
-              canEquipOffHand(ctx.artifact, !!ctx.classesEnabled) &&
+            ? ctx.secondHand &&
               ARTIFACT_GRID_9.find((c) => c.key === a.slot)
             : ARTIFACT_GRID_9.find((c) => c.slotType === ctx.artifactSlotType);
 

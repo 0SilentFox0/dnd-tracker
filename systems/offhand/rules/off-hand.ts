@@ -1,4 +1,5 @@
 import { OFFHAND } from './ext-codec';
+import { fitsOffHand } from './fits';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { AttackType } from '@/lib/constants/battle';
@@ -32,6 +33,7 @@ function weaponError(attack: BattleAttack): string | undefined {
 
 export const OFF_HAND_RULES: SecondaryAttackRules = {
     allowed: isFiveE,
+    fits: fitsOffHand,
     ready: isReady,
     pick: (attacks, attackId) => {
         const held = attacks.filter((a) => a.hand === 'off');

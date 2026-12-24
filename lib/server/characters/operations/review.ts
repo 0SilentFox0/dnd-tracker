@@ -17,8 +17,6 @@ import { lockCharacters } from '@/lib/server/characters/lock';
 import { ContentError } from '@/lib/server/content/errors';
 import { systemServerOf } from '@/lib/server/systems/lookup';
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
-import { classesEnabled as hasClasses } from '@/lib/utils/characters/classes/classes-enabled';
-import { parseRules } from '@/lib/utils/rules/schema';
 
 const reviewSchema = z.discriminatedUnion('action', [
     z.object({ action: z.literal('approve') }),
@@ -68,7 +66,6 @@ async function approveDraft(
                 campaignId,
                 characterId,
                 actorUserId: userId,
-                classesEnabled: hasClasses(parseRules(campaign.rules)),
             },
             kit
         );

@@ -29,11 +29,10 @@ export async function grantStartingKit(
         campaignId: string;
         characterId: string;
         actorUserId: string;
-        classesEnabled: boolean;
     },
     kit: StartingKit
 ): Promise<{ skipped: string[] }> {
-    const { campaignId, characterId, actorUserId, classesEnabled } = ctx;
+    const { campaignId, characterId, actorUserId } = ctx;
 
     const slugs = kit.items.map((i) => i.artifact);
 
@@ -104,7 +103,7 @@ export async function grantStartingKit(
         if (row)
             apply(
                 { action: 'equip', artifactId: row.id },
-                { artifact: row, artifactSlotType: row.slot, classesEnabled }
+                { artifactSlotType: row.slot }
             );
     }
 

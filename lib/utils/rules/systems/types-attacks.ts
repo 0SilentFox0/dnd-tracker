@@ -16,8 +16,16 @@ export type TuneAttacks = (
     abilities: readonly ResolvedAbility[]
 ) => BattleAttack[];
 
+/** An artifact row, or what a list keeps of it */
+export interface SecondHandItem {
+    slot: string;
+    modifiers?: unknown;
+}
+
 export interface SecondaryAttackRules {
     allowed(attacker: BattleParticipant): boolean;
+    /** Whether this item may be worn in the shield cell as the second weapon; without the hook only shields go there */
+    fits?(item: SecondHandItem): boolean;
     ready(attacker: BattleParticipant): boolean;
     /** The attack a request for a second one means; undefined when the participant has none */
     pick(

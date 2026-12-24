@@ -28,8 +28,8 @@ import { ContentError } from '@/lib/server/content/errors';
 import { writeInventoryLog } from '@/lib/server/inventory/log';
 import type { Actor } from '@/lib/utils/api/actor';
 import { loadOwned } from '@/lib/utils/api/load-owned';
+import { fitsSecondHand } from '@/lib/utils/artifacts/off-hand';
 import { findHolder } from '@/lib/utils/artifacts/ownership';
-import { classesEnabled as hasClasses } from '@/lib/utils/characters/classes/classes-enabled';
 import { toInputJson } from '@/lib/utils/common/json';
 import { normalizeStash } from '@/lib/utils/inventory/items';
 import { canStashAction } from '@/lib/utils/inventory/permissions';
@@ -220,9 +220,7 @@ async function buildActionContext(
 
     let artifactSlotType: string | undefined;
 
-    let artifact: StashRow | undefined;
-
-    let classesEnabled = false;
+    let secondHand = false;
 
     let grant: GrantPlan | undefined;
 
@@ -245,11 +243,10 @@ async function buildActionContext(
 
         if (!found) throw new ContentError(API_ERRORS.ARTIFACT_NOT_FOUND, 404);
 
-        artifact = found;
         artifactSlotType = found.slot;
 
         if (data.action === 'equip' && data.slot)
-            classesEnabled = hasClasses(rules);
+            secondHand = fitsSecondHand(found, rules);
 
         if (data.action === 'grant')
             grant = await planStashGrant(tx, campaignId, data, found);
@@ -267,8 +264,7 @@ async function buildActionContext(
     return {
         newItemId: randomUUID(),
         artifactSlotType,
-        artifact,
-        classesEnabled,
+        secondHand,
         grant,
         items,
         name,

@@ -52,7 +52,6 @@ const ctx = {
     campaignId: 'c1',
     characterId: 'h1',
     actorUserId: 'u1',
-    classesEnabled: true,
 };
 
 describe('grantStartingKit', () => {

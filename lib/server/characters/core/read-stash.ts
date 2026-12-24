@@ -9,7 +9,7 @@ import { operationAccess } from '@/lib/server/characters/operation-context';
 import type { Actor } from '@/lib/utils/api/actor';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { loadOwned } from '@/lib/utils/api/load-owned';
-import { canEquipOffHand } from '@/lib/utils/artifacts/off-hand';
+import { fitsSecondHand } from '@/lib/utils/artifacts/off-hand';
 import { readResources } from '@/lib/utils/characters/resources/schema';
 import { normalizeItems, normalizeStash } from '@/lib/utils/inventory/items';
 import { isUniqueRow } from '@/lib/utils/items/item-row';
@@ -93,7 +93,7 @@ export async function buildStashView(
                 ...(row.systemStats != null && {
                     systemStats: row.systemStats,
                 }),
-                ...(canEquipOffHand(row, true) && { light: true }),
+                ...(fitsSecondHand(row, ctx.rules) && { light: true }),
                 ...(!isUniqueRow(row) && { gear: true as const }),
                 ...(itemsOn &&
                     attunementRequired(ref, byId) && {

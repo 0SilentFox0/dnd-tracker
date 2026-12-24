@@ -13,21 +13,10 @@ const state = (): StashState => ({
     purse: { gp: 0, sp: 0, cp: 0 },
 });
 
-const light = {
-    slot: 'weapon',
-    modifiers: [{ type: 'traits', value: 'light' }],
-};
-
-const heavy = {
-    slot: 'weapon',
-    modifiers: [{ type: 'traits', value: 'twoHanded' }],
-};
-
-const ctx = (artifact: typeof light, classesEnabled: boolean) => ({
+const ctx = (secondHand: boolean) => ({
     newItemId: 'n',
-    artifactSlotType: artifact.slot,
-    artifact,
-    classesEnabled,
+    artifactSlotType: 'weapon',
+    secondHand,
 });
 
 const equip = {
@@ -37,8 +26,8 @@ const equip = {
 } as const;
 
 describe('stash equip into shield cell', () => {
-    it('5e: легка зброя йде в «Щит», щит повертається в сховище', () => {
-        const r = applyStashAction(state(), equip, ctx(light, true));
+    it('a second weapon takes the shield cell, the shield returns to the stash', () => {
+        const r = applyStashAction(state(), equip, ctx(true));
 
         expect(r.ok && r.state.equipped).toEqual({
             shield: 'dagger',
@@ -52,25 +41,18 @@ describe('stash equip into shield cell', () => {
         });
     });
 
-    it('HOMM: відмова', () => {
-        expect(applyStashAction(state(), equip, ctx(light, false))).toEqual({
+    it('a weapon that does not fit the second hand is refused', () => {
+        expect(applyStashAction(state(), equip, ctx(false))).toEqual({
             ok: false,
             error: StashError.NO_SLOT_FOR_ARTIFACT,
         });
     });
 
-    it('нелегка зброя: відмова', () => {
-        expect(applyStashAction(state(), equip, ctx(heavy, true))).toEqual({
-            ok: false,
-            error: StashError.NO_SLOT_FOR_ARTIFACT,
-        });
-    });
-
-    it('без slot — як раніше, у клітинку «Зброя»', () => {
+    it('without a slot it goes to the weapon cell', () => {
         const r = applyStashAction(
             state(),
             { action: 'equip', artifactId: 'dagger' },
-            ctx(light, true)
+            ctx(true)
         );
 
         expect(r.ok && r.state.equipped.weapon).toBe('dagger');

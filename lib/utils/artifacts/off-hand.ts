@@ -1,33 +1,13 @@
-import { ArtifactModifierType, ArtifactSlot } from '@/lib/constants/artifacts';
-import { parseWeaponTraits } from '@/lib/constants/weapon-traits';
+import { classesEnabled } from '@/lib/utils/characters/classes/classes-enabled';
+import type { Ruleset } from '@/lib/utils/rules/schema';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import type { SecondHandItem } from '@/lib/utils/rules/systems/types';
 
-type OffHandCandidate = {
-    slot: string;
-    bonuses?: unknown;
-    modifiers?: unknown;
-};
-
-const isLight = (modifiers: unknown) =>
-    Array.isArray(modifiers) &&
-    modifiers.some((m) => {
-        if (!m || typeof m !== 'object') return false;
-
-        const { type, value } = m as { type?: unknown; value?: unknown };
-
-        return (
-            type === ArtifactModifierType.TRAITS &&
-            parseWeaponTraits(value).includes('light')
-        );
-    });
-
-/** Zod-free on purpose: the profile entry chunk uses it. */
-export function canEquipOffHand(
-    artifact: OffHandCandidate,
-    classesEnabled: boolean
-): boolean {
-    return (
-        classesEnabled &&
-        artifact.slot === ArtifactSlot.WEAPON &&
-        isLight(artifact.modifiers)
-    );
-}
+/** Whether an item that is not a shield may take the shield cell, by the second attack of the composition. Zod-free on purpose: the profile entry chunk uses it. */
+export const fitsSecondHand = (
+    item: SecondHandItem,
+    rules: Ruleset | null | undefined
+): boolean =>
+    !!rules &&
+    classesEnabled(rules) &&
+    (ruleSystemOf(rules).combat.secondaryAttack?.fits?.(item) ?? false);
