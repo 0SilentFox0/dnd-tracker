@@ -31,6 +31,7 @@ import {
     type EditorMode,
     type EditorPanel,
     panelsForMode,
+    type TerrainEntry,
     useMapArtEditor,
     useMapArtSave,
     useMapEditorDraft,
@@ -103,6 +104,21 @@ function ModeActions({
     );
 }
 
+function PanelIntro({ panel, painted }: { panel: EditorPanel; painted: boolean }) {
+    const t = useTranslations('maps.editor');
+
+    return (
+        <div className="my-3 rounded-lg border border-hud-rule bg-black/20 px-3 py-2">
+            <h2 className="text-sm font-semibold text-hud-ink">
+                {t(`panels.${panel}`)}
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-hud-ink/80">
+                {t(`panelDescription.${panel === 'art' && painted ? 'terrain' : panel}`)}
+            </p>
+        </div>
+    );
+}
+
 export function EditorSidebar({
     draft,
     workspace,
@@ -119,6 +135,7 @@ export function EditorSidebar({
         editor: ReturnType<typeof useMapArtEditor>;
         save: ReturnType<typeof useMapArtSave>;
         generator: EditorGenerator;
+        terrain: TerrainEntry;
         ids: { campaignId: string; mapId: string };
     };
     onSelectPanel: (panel: EditorPanel) => void;
@@ -131,7 +148,11 @@ export function EditorSidebar({
 
     const hex = editor.state.grid === 'hex';
 
-    const panels = panelsForMode({ hex, artActive: art.editor.active, mode });
+    const { owned } = art.terrain;
+
+    const drawn = art.editor.active || owned;
+
+    const panels = panelsForMode({ hex, artActive: drawn, mode });
 
     const groups: ToolTabGroup[] = [
         {
@@ -190,14 +211,7 @@ export function EditorSidebar({
             {hex && (
                 <p className="mt-2 text-xs text-hud-muted">{t('hexHint')}</p>
             )}
-            <div className="my-3 rounded-lg border border-hud-rule bg-black/20 px-3 py-2">
-                <h2 className="text-sm font-semibold text-hud-ink">
-                    {t(`panels.${panel}`)}
-                </h2>
-                <p className="mt-1 text-xs leading-relaxed text-hud-ink/80">
-                    {t(`panelDescription.${panel}`)}
-                </p>
-            </div>
+            <PanelIntro panel={panel} painted={owned} />
             <TabsContent value="background" aria-labelledby={undefined}>
                 <UvttImportSection
                     error={uvtt.error}
@@ -209,7 +223,7 @@ export function EditorSidebar({
             <TabsContent value="cells" aria-labelledby={undefined}>
                 <MapCellToolsSection
                     editor={editor}
-                    tools={art.editor.active ? ART_CELL_TOOLS : undefined}
+                    tools={drawn ? ART_CELL_TOOLS : undefined}
                 />
             </TabsContent>
             <TabsContent value="edges" aria-labelledby={undefined}>
@@ -227,6 +241,7 @@ export function EditorSidebar({
                     art={art.editor}
                     artSave={art.save}
                     generator={art.generator}
+                    terrain={art.terrain}
                     ids={art.ids}
                 />
             </TabsContent>

@@ -71,7 +71,8 @@ function makeGenerator(overrides: Record<string, unknown> = {}) {
 function renderPanel(
     art: ReturnType<typeof makeArt>,
     confirm: boolean,
-    generator = makeGenerator()
+    generator = makeGenerator(),
+    owned = false
 ) {
     render(
         <ConfirmContext.Provider value={(async () => confirm) as never}>
@@ -79,6 +80,7 @@ function renderPanel(
                 art={art as never}
                 generator={generator as never}
                 artSave={save as never}
+                terrain={{ owned, blocked: null, resized: false, open: vi.fn() }}
                 ids={{ campaignId: 'c1', mapId: 'm1' }}
             />
         </ConfirmContext.Provider>
@@ -233,5 +235,14 @@ describe('ArtPanel', () => {
         expect(
             screen.queryByRole('button', { name: 'maps.editor.art.tool.wall' })
         ).toBeNull();
+    });
+
+    it('offers a painted map only the painter: the server refuses its art', () => {
+        renderPanel(makeArt(), true, makeGenerator({ open: true }), true);
+
+        expect(
+            screen.getAllByRole('button').map((button) => button.textContent)
+        ).toEqual(['terrainEntry.edit']);
+        expect(screen.queryByTestId('generator-panel')).toBeNull();
     });
 });

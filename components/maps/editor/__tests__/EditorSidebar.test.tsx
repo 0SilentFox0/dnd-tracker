@@ -18,7 +18,9 @@ vi.mock('@/components/battle/setup/map/shared/MapBackgroundSection', () => ({
 }));
 vi.mock('@/components/battle/setup/map/shared/MapCellToolsSection', () => ({
     ART_CELL_TOOLS: [],
-    MapCellToolsSection: () => <div>cells-section</div>,
+    MapCellToolsSection: ({ tools }: { tools?: unknown[] }) => (
+        <div data-testid={tools ? 'art-cells' : 'all-cells'}>cells-section</div>
+    ),
 }));
 vi.mock('@/components/battle/setup/map/shared/MapToolButtons', () => ({
     EDGE_TOOLS: [],
@@ -36,10 +38,12 @@ function setup({
     mode,
     artActive = false,
     tileDirty = false,
+    painted = false,
     panel,
 }: {
     mode: Mode;
     artActive?: boolean;
+    painted?: boolean;
     tileDirty?: boolean;
     panel?: string;
 }) {
@@ -89,6 +93,7 @@ function setup({
                     },
                     save: {},
                     generator: {},
+                    terrain: { owned: painted },
                     ids: { campaignId: 'c', mapId: 'm' },
                 } as never
             }
@@ -162,6 +167,23 @@ describe('EditorSidebar', () => {
             screen.getByRole('tab', {
                 name: 'maps.editor.panels.objects maps.editor.modes.unsaved',
             })
+        ).toBeTruthy();
+    });
+
+    it('leaves a painted map only its cells, and says where the rest is edited', () => {
+        setup({ mode: 'map', painted: true, panel: 'cells' });
+
+        expect(screen.getByTestId('art-cells')).toBeTruthy();
+        expect(screen.queryByText('background-section')).toBeNull();
+        expect(
+            screen.queryByRole('tab', { name: 'maps.editor.panels.edges' })
+        ).toBeNull();
+
+        cleanup();
+        setup({ mode: 'art', painted: true });
+
+        expect(
+            screen.getByText('maps.editor.panelDescription.terrain')
         ).toBeTruthy();
     });
 });

@@ -1,0 +1,22 @@
+{
+  "title": "Terrain",
+  "open": "Paint terrain",
+  "edit": "Edit terrain",
+  "openHint": "Ground and water brushes, stamps, walls, doors and lights for the whole map. The picture and the battle mechanics come from what you paint.",
+  "editHint": "This map is painted in the terrain editor: its floor, walls, doors, lights and picture change only there.",
+  "tooLarge": "The terrain editor opens maps of up to {max} cells per side.",
+  "resized": "The map size changed after it was painted. Open the editor and save, so the picture covers the whole map.",
+  "saveFirst": "Save the map changes first: the terrain editor opens the saved copy.",
+  "replace": {
+    "art": {
+      "title": "Turn the art into terrain?",
+      "body": "The floors, walls, doors, lights and stamps of the art move into the terrain editor, and the map picture is made anew. After the first save there, the art tools and the generator are gone for this map and the art cannot be brought back. To keep it, copy the map in the library first. Nothing changes until you save.",
+      "confirm": "Turn and open"
+    },
+    "picture": {
+      "title": "Replace the map picture?",
+      "body": "After you save, painted terrain that starts as plain grass takes the place of the picture, and the picture cannot be brought back. Walls, doors, lights, blocked cells and objects stay. Nothing changes until you save.",
+      "confirm": "Paint"
+    }
+  }
+}

@@ -125,7 +125,7 @@ describe('sceneFromMap', () => {
     it('reads the lamps of a look when the map has none of its own', () => {
         const lamp = { x: 1, y: 2, radius: 5, color: '#ffb347', intensity: 0.9, flicker: 0 };
 
-        const scene = sceneFromMap({ cols: 4, rows: 4, look: { floor: 1, wall: 'stone', lights: [lamp] } });
+        const scene = sceneFromMap({ look: { floor: 1, wall: 'stone', lights: [lamp] } });
 
         expect(scene.lights).toHaveLength(1);
     });

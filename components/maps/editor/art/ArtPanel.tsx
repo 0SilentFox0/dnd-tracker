@@ -12,10 +12,12 @@ import { WaterPanel } from './WaterPanel';
 
 import { GeneratorPanel } from '@/components/battle/map/panels/generator/GeneratorPanel';
 import { HudSegmented } from '@/components/hud';
+import { BattleTerrainLauncher } from '@/components/terrain/battle/BattleTerrainLauncher';
 import { Button } from '@/components/ui/button';
 import { Disclosure } from '@/components/ui/disclosure';
 import {
     type EditorGenerator,
+    type TerrainEntry,
     useDetachMapArt,
     type useMapArtEditor,
     type useMapArtSave,
@@ -25,11 +27,13 @@ export function ArtPanel({
     art,
     artSave,
     generator,
+    terrain,
     ids,
 }: {
     art: ReturnType<typeof useMapArtEditor>;
     artSave: ReturnType<typeof useMapArtSave>;
     generator: EditorGenerator;
+    terrain: TerrainEntry;
     ids: { campaignId: string; mapId: string };
 }) {
     const t = useTranslations('maps.editor.art');
@@ -38,7 +42,18 @@ export function ArtPanel({
 
     const detaching = useDetachMapArt(art, ids);
 
+    const tTerrain = useTranslations('terrainEntry');
+
     const [tab, setTab] = useState<'tools' | 'water'>('tools');
+
+    const painter = (
+        <ArtSection title={tTerrain('title')}>
+            <BattleTerrainLauncher entry={terrain} />
+        </ArtSection>
+    );
+
+    // the server refuses art for a map with painted terrain
+    if (terrain.owned) return painter;
 
     if (generator.open)
         return (
@@ -69,6 +84,7 @@ export function ArtPanel({
     if (!art.active)
         return (
             <div className="space-y-4">
+                {painter}
                 <ArtSection as="div">
                     <p className="text-xs leading-relaxed text-hud-muted">
                         {t('intro')}
@@ -83,6 +99,7 @@ export function ArtPanel({
 
     return (
         <div className="space-y-4">
+            {painter}
             {launcher}
             <ArtSection>
                 <Disclosure

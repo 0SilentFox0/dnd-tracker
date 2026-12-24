@@ -75,10 +75,12 @@ describe('useMapEditorWorkspace modes', () => {
         expect(setup({ artActive: true }).result.current.mode).toBe('art');
     });
 
-    it('offers only the cells panel on a terrain-owned map', () => {
+    it('starts a painted map at the way into the painter and offers only its cells beside it', () => {
         const { result } = setup({ terrainOwned: true });
 
-        expect(result.current.mode).toBe('map');
+        expect(result.current.panel).toBe('art');
+
+        act(() => result.current.selectMode('map'));
         expect(result.current.panel).toBe('cells');
     });
 

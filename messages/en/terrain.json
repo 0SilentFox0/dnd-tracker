@@ -275,11 +275,8 @@
     "bakeFailed": "The scene is saved, but the image could not be baked"
   },
   "battle": {
-    "open": "Edit with masks",
-    "openHint": "Paint terrain with continuous masks; mechanics are derived from them.",
-    "convert": "Convert to masks and edit",
-    "loading": "Loading terrain...",
-    "loadFailed": "Could not load the terrain masks.",
+    "loading": "Loading terrain…",
+    "loadFailed": "Could not load the terrain of the map.",
     "tools": {
       "wall": "Walls",
       "door": "Doors",
@@ -315,8 +312,7 @@
     "overlay": {
       "grid": "Grid"
     },
-    "preview": "Preview of the generated map",
-    "saveFirst": "Save the map changes first: opening the mask editor rebuilds the map from the saved copy."
+    "preview": "Preview of the generated map"
   },
   "world": {
     "label": {

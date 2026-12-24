@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { ActiveToolChip } from './editor/ActiveToolChip';
@@ -9,37 +9,37 @@ import { EditorSidebar } from './editor/EditorSidebar';
 import { MapWorkbench } from './editor/MapWorkbench';
 
 import { BattleMap } from '@/components/battle/map';
-import { QueryState } from '@/components/common/states';
+import { LoadingState, QueryState } from '@/components/common/states';
+import { LazyBattleTerrainEditor } from '@/components/terrain/battle/LazyBattleTerrainEditor';
 import {
+    fitsTerrainPainter,
+    type MapEditorSessionInput,
     useActiveToolChip,
     useBattleMap,
     useBattleMapTiles,
     useEditorCanvas,
-    useEditorGenerator,
     useMapArt,
-    useMapArtEditor,
-    useMapArtSave,
     useMapEditorDraft,
-    useMapEditorWorkspace,
-    useTileSave,
+    useMapEditorSession,
+    useTerrainPainter,
     useUvttImport,
 } from '@/lib/hooks/battle-maps';
 import { useCoarsePointer } from '@/lib/hooks/common';
+import { useBattleTerrain } from '@/lib/hooks/terrain';
 import { useText } from '@/lib/i18n/use-text';
-import type {
-    BattleMapFull,
-    BattleMapTileChunks,
-    MapArtRecord,
-} from '@/types/battle-map';
+import type { BattleMapFull } from '@/types/battle-map';
+import type { TerrainScene } from '@/types/terrain';
 
 const NO_PARTICIPANTS: never[] = [];
 
 function EditorBody({
     campaignId,
     source,
+    terrain,
 }: {
     campaignId: string;
     source: BattleMapFull;
+    terrain: MapEditorSessionInput['terrain'];
 }) {
     const draft = useMapEditorDraft(campaignId, source);
 
@@ -57,6 +57,7 @@ function EditorBody({
                             source={source}
                             draft={draft}
                             data={{ tiles: tileData, art: record }}
+                            terrain={terrain}
                         />
                     )}
                 </QueryState>
@@ -65,57 +66,14 @@ function EditorBody({
     );
 }
 
-function EditorContent({
-    campaignId,
-    source,
-    draft,
-    data,
-}: {
-    campaignId: string;
-    source: BattleMapFull;
-    draft: ReturnType<typeof useMapEditorDraft>;
-    data: { tiles: BattleMapTileChunks; art: MapArtRecord };
-}) {
+function EditorContent(session: MapEditorSessionInput) {
     const t = useTranslations('maps.editor');
 
     const text = useText();
 
-    const artEditor = useMapArtEditor({
-        initial: data.art.scene,
-        map: draft.editor.state.map,
-    });
+    const { draft } = session;
 
-    const artSave = useMapArtSave(campaignId, source.id, draft, artEditor);
-
-    const workspace = useMapEditorWorkspace(
-        source,
-        draft,
-        data.tiles,
-        artEditor
-    );
-
-    const generator = useEditorGenerator({
-        art: artEditor,
-        map: draft.editor.state.map,
-        visible: workspace.panel === 'art',
-    });
-
-    const art = useMemo(
-        () => ({
-            editor: artEditor,
-            save: artSave,
-            generator,
-            ids: { campaignId, mapId: source.id },
-        }),
-        [artEditor, artSave, generator, campaignId, source.id]
-    );
-
-    const tileSave = useTileSave(
-        campaignId,
-        source.id,
-        workspace.tileEditor,
-        draft
-    );
+    const { art, workspace, tileSave } = useMapEditorSession(session);
 
     const [fullscreen, setFullscreen] = useState(false);
 
@@ -147,16 +105,20 @@ function EditorContent({
     );
 
     const canvas = useEditorCanvas({
-        mapId: source.id,
+        mapId: session.source.id,
         draft,
         workspace,
-        art: artEditor,
-        generator,
+        art: art.editor,
+        generator: art.generator,
     });
 
     return (
         <div className="flex h-[calc(100dvh-var(--app-header-h,89px)-3.5rem-var(--rail-bottom-active,0px))] min-h-0 flex-col gap-3 overflow-hidden p-3">
-            <EditorHeader campaignId={campaignId} draft={draft} art={art} />
+            <EditorHeader
+                campaignId={session.campaignId}
+                draft={draft}
+                art={art}
+            />
             {tileSave.isError && workspace.paintingTiles && (
                 <p role="alert" className="shrink-0 text-sm text-destructive">
                     {t('tiles.saveFailed')}
@@ -182,8 +144,8 @@ function EditorContent({
                 notice={
                     notice
                         ? text(notice)
-                        : artEditor.notice
-                          ? text(artEditor.notice)
+                        : art.editor.notice
+                          ? text(art.editor.notice)
                           : draft.justSaved
                             ? t('saved')
                             : null
@@ -206,6 +168,43 @@ function EditorContent({
     );
 }
 
+function MapSession({
+    campaignId,
+    source,
+    scene,
+}: {
+    campaignId: string;
+    source: BattleMapFull;
+    scene: TerrainScene | null;
+}) {
+    const painter = useTerrainPainter({
+        campaignId,
+        mapId: source.id,
+        startOpen: !!scene && fitsTerrainPainter(source.map),
+    });
+
+    if (painter.stage === 'painter')
+        return (
+            <LazyBattleTerrainEditor
+                campaignId={campaignId}
+                mapId={source.id}
+                mapName={source.name}
+                getSaveBase={painter.getSaveBase}
+                onClose={painter.close}
+            />
+        );
+
+    if (painter.stage === 'reloading') return <LoadingState />;
+
+    return (
+        <EditorBody
+            campaignId={campaignId}
+            source={source}
+            terrain={{ scene, openPainter: painter.open }}
+        />
+    );
+}
+
 export function MapEditorScreen({
     campaignId,
     mapId,
@@ -217,7 +216,9 @@ export function MapEditorScreen({
 
     const touch = useCoarsePointer();
 
-    const query = useBattleMap(campaignId, mapId);
+    const map = useBattleMap(campaignId, mapId);
+
+    const terrain = useBattleTerrain(campaignId, mapId, !touch);
 
     if (touch)
         return (
@@ -227,9 +228,19 @@ export function MapEditorScreen({
             </div>
         );
 
+    // loaded data outlives a failed refetch: an error screen here would drop the unsaved edits below
+    if (!map.data)
+        return <QueryState query={map}>{() => <LoadingState />}</QueryState>;
+
+    if (!terrain.data)
+        return <QueryState query={terrain}>{() => <LoadingState />}</QueryState>;
+
     return (
-        <QueryState query={query}>
-            {(source) => <EditorBody campaignId={campaignId} source={source} />}
-        </QueryState>
+        <MapSession
+            key={mapId}
+            campaignId={campaignId}
+            source={map.data}
+            scene={terrain.data.scene}
+        />
     );
 }

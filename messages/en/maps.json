@@ -65,7 +65,8 @@
       "cells": "Mark blocked cells and hazardous areas.",
       "edges": "Draw walls, bars, and interactive doors along cell edges.",
       "art": "Paint floors, walls, doors and lights; the art is baked into the map background.",
-      "objects": "Choose an object and a tool, then paint on the map."
+      "objects": "Choose an object and a tool, then paint on the map.",
+      "terrain": "The floor, walls, doors, lights and picture of this map change in the terrain editor."
     },
     "tiles": {
       "tools": "Tile tools",

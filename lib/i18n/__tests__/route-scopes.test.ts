@@ -316,35 +316,6 @@ const ROUTE_SCOPE_UNUSED_ALLOWED: {
         reason: PACK,
     },
     {
-        route: '[id]/dm/maps',
-        ns: [
-            'scenario',
-            'scenarioGraph',
-            'show',
-            'acquaintances',
-            'world',
-            'music',
-            'quests',
-            'rest',
-        ],
-        reason: PACK,
-    },
-    {
-        route: '[id]/dm/maps/[mapId]',
-        ns: [
-            'scenario',
-            'scenarioGraph',
-            'show',
-            'acquaintances',
-            'world',
-            'music',
-            'quests',
-            'rest',
-            'contentCopy',
-        ],
-        reason: PACK,
-    },
-    {
         route: '[id]/dm/scenario',
         ns: [
             'scenarioGraph',

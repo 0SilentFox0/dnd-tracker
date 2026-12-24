@@ -1,5 +1,6 @@
 import type { Namespace } from './config';
 import { BATTLE_NAMESPACES, BATTLE_PLAN_NAMESPACES } from './core-namespaces';
+import { MAP_EDITOR_DROP, MAPS_DROP } from './route-drops';
 import {
     logScope,
     rulesFormScope,
@@ -81,6 +82,7 @@ export const PACKS = {
     ],
     mapStamps: ['mapStamps'],
     terrain: ['terrain'],
+    terrainEntry: ['terrainEntry'],
     showEditor: ['showEditor'],
     scenarioDesk: ['scenarioDesk'],
     worldLocation: ['worldLocation'],
@@ -226,7 +228,14 @@ export const ROUTE_SCOPES = {
     '[id]/dm/units/[unitId]/edit': UNIT_FORM,
     '[id]/dm/battles': ['battle', 'battlePlan', 'abilityDisplay', 'mapStamps'],
     '[id]/dm/maps': ['story'],
-    '[id]/dm/maps/[mapId]': ['story', 'battle', 'abilityDisplay', 'mapStamps'],
+    '[id]/dm/maps/[mapId]': [
+        'story',
+        'battle',
+        'abilityDisplay',
+        'mapStamps',
+        'terrain',
+        'terrainEntry',
+    ],
     '[id]/dm/scenario': [...STORY_DASHBOARD, 'ai', 'scenarioDesk'],
     '[id]/dm/graph': STORY_DASHBOARD,
     '[id]/dm/show': [...STORY, 'showEditor'],
@@ -331,6 +340,8 @@ const ROUTE_CORE_DROP: Partial<Record<RouteKey, readonly Namespace[]>> = {
     '[id]/dm/artifacts/[artifactId]': CLASSES_DROP,
     '[id]/dm/artifacts/new': CLASSES_DROP,
     '[id]/dm/rules': ['abilityText'],
+    '[id]/dm/maps': MAPS_DROP,
+    '[id]/dm/maps/[mapId]': MAP_EDITOR_DROP,
     '[id]/dm/units/[unitId]/edit': UNIT_DROP,
     '[id]/dm/units/new': UNIT_DROP,
 };

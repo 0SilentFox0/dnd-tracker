@@ -47,6 +47,7 @@ export type PackKey =
     | 'story'
     | 'mapStamps'
     | 'terrain'
+    | 'terrainEntry'
     | 'showEditor'
     | 'scenarioDesk'
     | 'worldLocation'

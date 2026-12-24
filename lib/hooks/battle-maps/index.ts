@@ -27,6 +27,7 @@ export { useMapArtSave } from './useMapArtSave';
 export { useMapBackgroundPicker } from './useMapBackgroundPicker';
 export { useMapCatalog } from './useMapCatalog';
 export { useMapEditorDraft } from './useMapEditorDraft';
+export { type MapEditorSessionInput, useMapEditorSession } from './useMapEditorSession';
 export {
     type EditorMode,
     type EditorPanel,
@@ -40,6 +41,8 @@ export { useSaveMapToLibrary } from './useSaveMapToLibrary';
 export { useStampInput } from './useStampInput';
 export { ALL_CATEGORIES, useStampPalette } from './useStampPalette';
 export { pickStamp, useStampSelection } from './useStampSelection';
+export { type TerrainEntry, useTerrainEntry } from './useTerrainEntry';
+export { fitsTerrainPainter, useTerrainPainter } from './useTerrainPainter';
 export { useTileEditor } from './useTileEditor';
 export { useTileSave } from './useTileSave';
 export { useUvttImport, type UvttImportFailure } from './useUvttImport';

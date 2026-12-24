@@ -1,68 +1,30 @@
 'use client';
 
-import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-
-import { BattleTerrainEditor } from './BattleTerrainEditor';
+import { Paintbrush } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { useFreshMapSaveBase,type useMapEditorDraft } from '@/lib/hooks/battle-maps';
-import type { GeneratedBattle } from '@/lib/utils/terrain/generate/battle';
+import type { TerrainEntry } from '@/lib/hooks/battle-maps';
+import { BATTLE_TERRAIN_MAX_SIDE } from '@/lib/utils/terrain/convert/fit-size';
 
-export interface BattleTerrainHost {
-    owned: boolean;
-    /** Unsaved host edits (map draft or legacy art): opening the editor would rebuild the draft and drop them. */
-    dirty: boolean;
-    draft: ReturnType<typeof useMapEditorDraft>;
-    /** Refetches the map and rebuilds the editor draft from it; called after a saved terrain session. */
-    refresh(): Promise<void>;
-    /** A freshly generated scene waiting to be opened in the editor. */
-    generated: GeneratedBattle | null;
-    clearGenerated(): void;
-}
+/** Entry of the map editor into the terrain painter. */
+export function BattleTerrainLauncher({ entry }: { entry: TerrainEntry }) {
+    const t = useTranslations('terrainEntry');
 
-export function BattleTerrainLauncher({
-    campaignId,
-    mapId,
-    host,
-    convert,
-}: {
-    campaignId: string;
-    mapId: string;
-    host: BattleTerrainHost;
-    convert?: boolean;
-}) {
-    const t = useTranslations('terrain.battle');
-
-    const [open, setOpen] = useState(false);
-
-    const freshBase = useFreshMapSaveBase(campaignId);
-
-    const getSaveBase = () => freshBase(mapId);
+    const { owned, blocked, resized } = entry;
 
     return (
-        <>
-            <div className="space-y-2">
-                <p className="text-xs leading-relaxed text-hud-muted">{t('openHint')}</p>
-                <Button type="button" size="sm" disabled={host.dirty} onClick={() => setOpen(true)}>
-                    {convert ? t('convert') : t('open')}
-                </Button>
-                {host.dirty && <p className="text-xs text-hud-muted">{t('saveFirst')}</p>}
-            </div>
-            {(open || host.generated) && (
-                <BattleTerrainEditor
-                    campaignId={campaignId}
-                    mapId={mapId}
-                    generated={host.generated ?? undefined}
-                    getSaveBase={getSaveBase}
-                    onClose={(saved) => {
-                        setOpen(false);
-                        host.clearGenerated();
-
-                        if (saved) void host.refresh();
-                    }}
-                />
+        <div className="space-y-2">
+            <p className="text-xs leading-relaxed text-hud-muted">{owned ? t('editHint') : t('openHint')}</p>
+            <Button type="button" size="sm" disabled={!!blocked} onClick={() => void entry.open()}>
+                <Paintbrush aria-hidden />
+                {owned ? t('edit') : t('open')}
+            </Button>
+            {blocked === 'tooLarge' && (
+                <p className="text-xs text-hud-muted">{t('tooLarge', { max: BATTLE_TERRAIN_MAX_SIDE })}</p>
             )}
-        </>
+            {blocked === 'unsaved' && <p className="text-xs text-hud-muted">{t('saveFirst')}</p>}
+            {resized && !blocked && <p className="text-xs text-hud-muted">{t('resized')}</p>}
+        </div>
     );
 }

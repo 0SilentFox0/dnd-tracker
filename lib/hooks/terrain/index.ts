@@ -13,8 +13,8 @@ export {
 } from './editor-types';
 export { terrainKeys } from './keys';
 export { type AnimMaskImages, useAnimMask } from './useAnimMask';
+export { useBattleTerrain } from './useBattleTerrain';
 export { type BattleTerrainInitial, useBattleTerrainInitial } from './useBattleTerrainInitial';
-export { useBattleTerrainOwned } from './useBattleTerrainOwned';
 export { useGeneratedPreview } from './useGeneratedPreview';
 export { type EditorLayout, useMapEditorUi } from './useMapEditorUi';
 export { useMaterialSwatches } from './useMaterialSwatches';

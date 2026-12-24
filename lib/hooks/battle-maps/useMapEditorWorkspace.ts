@@ -59,7 +59,7 @@ export function useMapEditorWorkspace(
     const modes = hex ? ALL_MODES.filter((m) => m !== 'objects') : ALL_MODES;
 
     const [mode, setMode] = useState<EditorMode>(() =>
-        art.active || !source.map.background ? 'art' : 'map'
+        art.active || terrainOwned || !source.map.background ? 'art' : 'map'
     );
 
     const [lastPanels, setLastPanels] = useState<

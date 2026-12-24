@@ -96,6 +96,9 @@ vi.mock('@/lib/hooks/battle-maps/useMapArtSave', () => ({
         isSaving: false,
     }),
 }));
+vi.mock('@/lib/hooks/terrain/useBattleTerrain', () => ({
+    useBattleTerrain: () => ({ data: { scene: null, sceneVersion: 0 } }),
+}));
 vi.mock('@/components/battle/map', () => ({
     BattleMap: (props: {
         map: {

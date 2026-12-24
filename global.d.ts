@@ -64,6 +64,7 @@ import type soundboard from './messages/uk/soundboard.json';
 import type spellEditor from './messages/uk/spellEditor.json';
 import type spells from './messages/uk/spells.json';
 import type terrain from './messages/uk/terrain.json';
+import type terrainEntry from './messages/uk/terrainEntry.json';
 import type tileLabels from './messages/uk/tileLabels.json';
 import type units from './messages/uk/units.json';
 import type validation from './messages/uk/validation.json';
@@ -126,6 +127,7 @@ declare module 'next-intl' {
             tileLabels: typeof tileLabels;
             mapStamps: typeof mapStamps;
             terrain: typeof terrain;
+            terrainEntry: typeof terrainEntry;
             worldLocation: typeof worldLocation;
             richPage: typeof richPage;
             characterQuiz: typeof characterQuiz;
