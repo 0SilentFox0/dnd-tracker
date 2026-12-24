@@ -1,12 +1,8 @@
-
 import type { Row } from './store';
 import type { ApplyFailure, Tx } from './types';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import {
-    DECK_TITLE_MAX,
-    MAX_SLIDES_PER_DECK,
-} from '@/lib/constants/show';
+import { DECK_TITLE_MAX, MAX_SLIDES_PER_DECK } from '@/lib/constants/show';
 import { type Locale } from '@/lib/i18n/config';
 import { getTranslator } from '@/lib/i18n/translator';
 import { slidesSchema } from '@/lib/schemas/show';
@@ -23,7 +19,14 @@ export async function applySlideOps(
     ops: AddSlideAiOp[],
     locale: Locale
 ): Promise<{ ok: true; deck: SlideDeck } | ApplyFailure> {
-    const slides = ops.map((o) => o.slide);
+    const added = slidesSchema.safeParse(ops.map((o) => o.slide));
+
+    if (!added.success)
+        return {
+            ok: false,
+            status: 400,
+            error: API_ERRORS.AI_PROPOSAL_INVALID,
+        };
 
     let deck = null;
 
@@ -75,10 +78,18 @@ export async function applySlideOps(
     if (!stored.success)
         return { ok: false, status: 409, error: API_ERRORS.DECK_CORRUPT };
 
-    const merged = [...stored.data, ...slides];
+    const merged = [...stored.data, ...added.data];
 
     if (merged.length > MAX_SLIDES_PER_DECK)
         return { ok: false, status: 409, error: API_ERRORS.DECK_SLIDES_LIMIT };
+
+    // A repeated id or too many bytes make the whole deck read as empty
+    if (!slidesSchema.safeParse(merged).success)
+        return {
+            ok: false,
+            status: 400,
+            error: API_ERRORS.AI_PROPOSAL_INVALID,
+        };
 
     const { count } = await tx.slideDeck.updateMany({
         where: { id: deck.id, updatedAt: deck.updatedAt },

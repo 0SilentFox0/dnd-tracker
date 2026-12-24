@@ -185,6 +185,24 @@ describe('applyProposal addSlide', () => {
         });
     });
 
+    it.each([
+        ['a slide the deck already has', { ...slide, id: 'slide-0-xxxx' }],
+        ['a slide without an image', { id: 'slide-new-1' }],
+    ])('refuses %s: such a deck reads as empty', async (_name, broken) => {
+        h.tx.aiProposal.findFirst.mockResolvedValue({
+            ...proposal('d1'),
+            ops: [{ op: 'addSlide', deckId: 'd1', slide: broken }],
+        });
+        h.tx.slideDeck.findFirst.mockResolvedValue(deckRow(stored(1)));
+
+        expect(await apply()).toEqual({
+            ok: false,
+            status: 400,
+            error: API_ERRORS.AI_PROPOSAL_INVALID,
+        });
+        expect(h.tx.slideDeck.updateMany).not.toHaveBeenCalled();
+    });
+
     it('набір видалено → stale', async () => {
         h.tx.aiProposal.findFirst.mockResolvedValue(proposal('d1'));
         h.tx.slideDeck.findFirst.mockResolvedValue(null);
