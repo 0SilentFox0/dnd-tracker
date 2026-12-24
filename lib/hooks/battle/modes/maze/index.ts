@@ -1,3 +1,9 @@
+export {
+    type IllusionGroupsForm,
+    type IllusionHero,
+    type IllusionMember,
+    useIllusionGroups,
+} from './useIllusionGroups';
 export { type MazeCellStroke, useMazeCellStroke } from './useMazeCellStroke';
 export { useMazeDarkAutoSkip } from './useMazeDarkAutoSkip';
 export { type MazeEdgeStroke, useMazeEdgeStroke } from './useMazeEdgeStroke';
