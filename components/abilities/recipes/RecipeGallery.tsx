@@ -230,7 +230,6 @@ export function RecipeGallery(props: RecipeGalleryProps) {
                     className="space-y-3"
                     onSubmit={(e) => {
                         e.preventDefault();
-                        e.stopPropagation();
                         submit();
                     }}
                 >

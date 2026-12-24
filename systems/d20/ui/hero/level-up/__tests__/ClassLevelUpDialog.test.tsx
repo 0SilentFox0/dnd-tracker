@@ -118,6 +118,31 @@ describe('ClassLevelUpDialog', () => {
         submit.mockClear();
     });
 
+    it('the level up inside the hero editor does not save the editor form', () => {
+        const save = vi.fn((e: React.FormEvent) => e.preventDefault());
+
+        render(
+            <form onSubmit={save}>
+                <ClassLevelUpDialog
+                    open
+                    onOpenChange={vi.fn()}
+                    character={{
+                        campaignId: 'c1',
+                        id: 'h1',
+                        entries: [{ classId: 'fighter', level: 1 }],
+                    }}
+                />
+            </form>
+        );
+
+        fireEvent.submit(
+            document.getElementById('class-level-up-form') as HTMLElement
+        );
+
+        expect(submit).toHaveBeenCalledTimes(1);
+        expect(save).not.toHaveBeenCalled();
+    });
+
     it('підсумок рівня: назви фіч і кількість виборів, порожній рівень без блоку', () => {
         renderDialog(4);
 

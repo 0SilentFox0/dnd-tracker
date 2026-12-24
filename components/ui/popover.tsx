@@ -3,6 +3,7 @@
 import * as React from 'react';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 
+import { containSubmit } from '@/components/ui/contain-submit';
 import { useHudPortalClass } from '@/components/ui/portal-class';
 import { cn } from '@/lib/utils';
 
@@ -24,6 +25,7 @@ function PopoverContent({
         <PopoverPrimitive.Portal>
             <PopoverPrimitive.Content
                 data-slot="popover-content"
+                onSubmit={containSubmit}
                 sideOffset={sideOffset}
                 align={align}
                 className={cn(

@@ -4,6 +4,7 @@ import { type CSSProperties, type ReactNode, useRef, useState } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { XIcon } from 'lucide-react';
 
+import { containSubmit } from '@/components/ui/contain-submit';
 import { useHudPortalClass } from '@/components/ui/portal-class';
 import { cn } from '@/lib/utils';
 
@@ -15,6 +16,30 @@ const SIDE_CLASS: Record<SheetSide, string> = {
     top: 'inset-x-0 top-0 border-b shadow-[0_12px_40px_rgba(0,0,0,.6)]',
     bottom: 'inset-x-0 bottom-0 border-t shadow-[0_-12px_40px_rgba(0,0,0,.6)]',
 };
+
+function SheetHeader({
+    title,
+    closeLabel,
+}: {
+    title: ReactNode;
+    closeLabel?: string;
+}) {
+    return (
+        <div className="flex shrink-0 items-center border-b border-hud-line">
+            <DialogPrimitive.Title className="hud-sc h-12 min-w-0 flex-1 truncate px-4 text-xl leading-[48px] font-normal text-hud-ink">
+                {title}
+            </DialogPrimitive.Title>
+            {closeLabel ? (
+                <DialogPrimitive.Close
+                    aria-label={closeLabel}
+                    className="ds-interactive mr-2 inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-hud-muted hover:text-hud-ink"
+                >
+                    <XIcon className="size-4" aria-hidden />
+                </DialogPrimitive.Close>
+            ) : null}
+        </div>
+    );
+}
 
 export function SideSheet({
     open,
@@ -79,6 +104,7 @@ export function SideSheet({
                     style={style}
                     forceMount={keepMounted || undefined}
                     aria-describedby={undefined}
+                    onSubmit={containSubmit}
                     onInteractOutside={onInteractOutside}
                     onEscapeKeyDown={onEscapeKeyDown}
                     onOpenAutoFocus={(e) => {
@@ -115,19 +141,7 @@ export function SideSheet({
                         className
                     )}
                 >
-                    <div className="flex shrink-0 items-center border-b border-hud-line">
-                        <DialogPrimitive.Title className="hud-sc h-12 min-w-0 flex-1 truncate px-4 text-xl leading-[48px] font-normal text-hud-ink">
-                            {title}
-                        </DialogPrimitive.Title>
-                        {closeLabel ? (
-                            <DialogPrimitive.Close
-                                aria-label={closeLabel}
-                                className="ds-interactive mr-2 inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-hud-muted hover:text-hud-ink"
-                            >
-                                <XIcon className="size-4" aria-hidden />
-                            </DialogPrimitive.Close>
-                        ) : null}
-                    </div>
+                    <SheetHeader title={title} closeLabel={closeLabel} />
                     <div className="min-h-0 flex-1 overflow-y-auto p-4">
                         {children}
                     </div>

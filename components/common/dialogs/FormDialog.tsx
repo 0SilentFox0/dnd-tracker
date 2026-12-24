@@ -49,9 +49,6 @@ export function FormDialog({
     const handleSubmit = (e: FormEvent) => {
         e.preventDefault();
 
-        // React bubbles portal events through the component tree into an enclosing form
-        e.stopPropagation();
-
         void onSubmit();
     };
 

@@ -5,6 +5,7 @@ import { Drawer } from 'vaul';
 
 import '@/components/hud/hud.css';
 import { HUD_SURFACE } from '@/components/hud/surface';
+import { containSubmit } from '@/components/ui/contain-submit';
 import {
     Dialog,
     DialogContent,
@@ -43,6 +44,9 @@ const desktopClasses = (className?: string) =>
         ?.split(/\s+/)
         .map((t) => (/^max-w-/.test(t) ? `sm:${t}` : t))
         .join(' ');
+
+const describedBy = (description: ReactNode) =>
+    description ? {} : { 'aria-describedby': undefined };
 
 export interface ResponsiveDialogProps {
     open: boolean;
@@ -129,11 +133,10 @@ export function ResponsiveDialog({
                     <Drawer.Content
                         data-slot="sheet"
                         role={role}
+                        onSubmit={containSubmit}
                         onOpenAutoFocus={rememberOpener}
                         onCloseAutoFocus={restoreOpener}
-                        {...(description
-                            ? {}
-                            : { 'aria-describedby': undefined })}
+                        {...describedBy(description)}
                         className={cn(
                             'fixed inset-x-0 bottom-0 z-50 flex max-h-[90dvh] flex-col rounded-t-xl border-t border-hud-line bg-hud-panel shadow-[0_30px_80px_-24px_rgba(0,0,0,.9)] outline-none data-[state=closed]:pointer-events-none!',
                             hudClass,
@@ -192,7 +195,7 @@ export function ResponsiveDialog({
                 role={role}
                 onOpenAutoFocus={rememberOpener}
                 onCloseAutoFocus={restoreOpener}
-                {...(description ? {} : { 'aria-describedby': undefined })}
+                {...describedBy(description)}
                 className={cn(
                     'flex flex-col overflow-hidden',
                     SIZE_CLASS[size],

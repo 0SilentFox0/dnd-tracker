@@ -37,7 +37,6 @@ export function SaveToLibraryButton({
 
     async function onSubmit(e: FormEvent) {
         e.preventDefault();
-        e.stopPropagation();
 
         if (!value || !name.trim() || library.isPending) return;
 
