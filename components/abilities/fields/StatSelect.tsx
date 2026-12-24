@@ -11,8 +11,9 @@ export function StatSelect(props: FieldProps<string | undefined>) {
 
     const { stats } = useAbilityComposition(campaignId);
 
-    const options = (props.meta.options ?? []).filter((o) =>
-        stats.includes(o.value as never)
+    // a stat stored before the composition changed stays visible
+    const options = (props.meta.options ?? []).filter(
+        (o) => o.value === props.value || stats.includes(o.value as never)
     );
 
     return <SelectInput {...props} meta={{ ...props.meta, options }} />;

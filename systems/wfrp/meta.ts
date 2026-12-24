@@ -35,6 +35,14 @@ export const WFRP_META = {
             { id: 'wfrpFel', timed: true, dynamic: true, numericOnly: true },
         ],
     },
+    omitsStats: [
+        'strength',
+        'dexterity',
+        'constitution',
+        'intelligence',
+        'wisdom',
+        'charisma',
+    ],
     i18n: {
         server: ['wfrpErrors'],
         merge: { wfrpRegistry: 'abilityRegistry' },

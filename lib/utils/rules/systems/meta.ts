@@ -221,6 +221,8 @@ export interface SystemMeta {
     columnRefs?: readonly ColumnRefMeta[];
     /** Stored strings the module owns (ability sources, log keys, slots, ...); the core reads them through `moduleVocab` from every installed module */
     vocab?: SystemVocab;
+    /** Core stats of `modifyStat` that change nothing in this base; the ability editor does not offer them */
+    omitsStats?: readonly string[];
     /** Content kind -> kinds whose lists an import of it invalidates */
     importLinks?: Readonly<Record<string, readonly string[]>>;
     /** Core domain -> first key parts of the module's queries its change makes stale; such a query has the key `[root, campaignId, …]` */

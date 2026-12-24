@@ -32,6 +32,7 @@ import type { ModuleEffectKind } from '@/lib/utils/abilities/schema/module-effec
 import type { SystemEffect } from '@/lib/utils/abilities/schema/system-effects';
 import { ITEM_CHARGES_KEY } from '@/lib/utils/items/pools';
 import type { Composition } from '@/lib/utils/rules/systems/catalog';
+import { SYSTEM_META, type SystemMeta } from '@/lib/utils/rules/systems/meta';
 import { vocabOwner } from '@/lib/utils/rules/systems/vocab';
 import type { ClassColumn } from '@/types/classes';
 
@@ -86,14 +87,22 @@ export function allowedEffectKinds(trigger: Trigger): EffectKind[] {
         : kinds.filter((k) => k !== 'summon' && k !== 'maneuver');
 }
 
-/** Stats of core plus those of modules active in the composition */
+/** Stats of core the base has a use for, plus those of modules active in the composition */
 export function statsInComposition(c: Composition): StatKey[] {
     const active = activeIds(c);
+
+    const omitted = new Set(
+        (SYSTEM_META as readonly SystemMeta[]).flatMap((m) =>
+            active.has(m.module) ? (m.omitsStats ?? []) : []
+        )
+    );
 
     return STAT_KEYS.filter((k) => {
         const owner = vocabOwner('abilityStats', k);
 
-        return owner === undefined || active.has(owner);
+        return (
+            !omitted.has(k) && (owner === undefined || active.has(owner))
+        );
     });
 }
 
