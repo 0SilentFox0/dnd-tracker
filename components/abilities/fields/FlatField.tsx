@@ -115,6 +115,17 @@ export function FlatField({
                             setDraft(e.target.value);
                             emit(mode, e.target.value);
                         }}
+                        onKeyDown={(e) => {
+                            if (
+                                e.key === 'Enter' &&
+                                mode === 'number' &&
+                                draft !== null &&
+                                !Number.isFinite(Number(draft))
+                            ) {
+                                e.preventDefault();
+                                setDraft(null);
+                            }
+                        }}
                         onBlur={() => setDraft(null)}
                     />
                 )}

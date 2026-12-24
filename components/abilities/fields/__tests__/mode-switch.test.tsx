@@ -96,6 +96,41 @@ describe('flat mode', () => {
     });
 });
 
+describe('Enter on an unfinished number', () => {
+    it.each([
+        ['amount', <AmountHost key="a" initial={7} />, '-', 7],
+        [
+            'percent',
+            <AmountHost key="p" initial={{ percentOf: 'maxHp', value: 50 }} />,
+            'abc',
+            { percentOf: 'maxHp', value: 50 },
+        ],
+        ['flat', <FlatHost key="f" initial={7} />, '-', 7],
+    ])('%s: shows the stored value first', async (_name, ui, text, expected) => {
+        await show(ui);
+
+        const input = screen.getByRole('textbox') as HTMLInputElement;
+
+        const before = input.value;
+
+        fireEvent.change(input, { target: { value: text } });
+        expect(fireEvent.keyDown(input, { key: 'Enter' })).toBe(false);
+        expect(input.value).toBe(before);
+        expect(stored()).toEqual(expected);
+        expect(fireEvent.keyDown(input, { key: 'Enter' })).toBe(true);
+    });
+
+    it('a finished number lets Enter through', async () => {
+        await show(<FlatHost initial={7} />);
+
+        const input = screen.getByRole('textbox');
+
+        fireEvent.change(input, { target: { value: '-2' } });
+        expect(fireEvent.keyDown(input, { key: 'Enter' })).toBe(true);
+        expect(stored()).toBe(-2);
+    });
+});
+
 describe('list field', () => {
     it('a second item and a name with a space can be typed', async () => {
         await show(<ListHost />);

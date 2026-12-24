@@ -105,14 +105,14 @@ export function NumberInput({
                 onBlur?.(e);
             }}
             onKeyDown={(e) => {
-                // a corrected number is shown first, the next Enter submits the form
-                if (
-                    e.key === 'Enter' &&
-                    draft !== null &&
-                    resolve(draft) !== parse(draft, decimal)
-                ) {
-                    e.preventDefault();
-                    setDraft(null);
+                // the number that is really stored is shown first, the next Enter submits the form
+                if (e.key === 'Enter' && draft !== null) {
+                    const next = resolve(draft);
+
+                    if (next === null || next !== parse(draft, decimal)) {
+                        e.preventDefault();
+                        setDraft(null);
+                    }
                 }
 
                 if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {

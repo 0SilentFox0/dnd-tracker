@@ -129,6 +129,20 @@ describe('NumberInput', () => {
             expect(stored()).toBe('20');
         });
 
+        it.each(['-', 'abc'])(
+            'Enter shows the stored number instead of the unfinished "%s"',
+            (text) => {
+                mount({});
+                type(text);
+                expect(fireEvent.keyDown(input(), { key: 'Enter' })).toBe(
+                    false
+                );
+                expect(input().value).toBe('12');
+                expect(stored()).toBe('12');
+                expect(fireEvent.keyDown(input(), { key: 'Enter' })).toBe(true);
+            }
+        );
+
         it('a cleared field stays clear until blur and stores its empty value', () => {
             mount({ emptyValue: 10 });
             type('');

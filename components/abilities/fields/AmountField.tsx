@@ -249,6 +249,16 @@ export function AmountField({
                             setDraft(e.target.value);
                             emit(build(mode, e.target.value, first));
                         }}
+                        onKeyDown={(e) => {
+                            if (
+                                e.key === 'Enter' &&
+                                draft !== null &&
+                                build(mode, draft, first) === null
+                            ) {
+                                e.preventDefault();
+                                setDraft(null);
+                            }
+                        }}
                         onBlur={() => setDraft(null)}
                     />
                 )}
