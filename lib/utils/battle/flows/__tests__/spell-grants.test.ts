@@ -7,6 +7,7 @@ import {
     castLevelOptions,
     costBlocked,
     defaultGrant,
+    defaultSource,
     grantLabel,
     grantsFor,
     poolUsage,
@@ -104,6 +105,69 @@ describe('selectedGrantOf / defaultGrant', () => {
                 spellLevel: 1,
             })
         ).toBeUndefined();
+    });
+});
+
+describe('defaultSource', () => {
+    const slots = [
+        { key: '1', castLevel: 1, left: 1, label: 'I' },
+        { key: '2', castLevel: 2, left: 1, label: 'II' },
+    ];
+
+    const other: SpellGrant = { spellId: 'fog', key: 'fog-2', pool: 'q' };
+
+    const pick = (
+        grants: SpellGrant[],
+        pools: Record<string, { max: number }>,
+        free = slots
+    ) => {
+        const { grant, slot } = defaultSource(casterWith(grants, pools), grants, {
+            slots: free,
+            spellLevel: 1,
+        });
+
+        return { grant: grant?.key, slot: slot?.key };
+    };
+
+    it.each([
+        ['no grants: the first slot', [], {}, slots, undefined, '1'],
+        ['a grant with uses', [innate], { p: { max: 1 } }, slots, 'fog-1', undefined],
+        ['a spent grant, a free slot', [innate], { p: { max: 0 } }, slots, undefined, '1'],
+        ['a spent grant and no slot', [innate], { p: { max: 0 } }, [], 'fog-1', undefined],
+        [
+            'the one of two grants that has uses',
+            [innate, other],
+            { p: { max: 0 }, q: { max: 1 } },
+            slots,
+            'fog-2',
+            undefined,
+        ],
+        [
+            'both spent: the slot',
+            [innate, other],
+            { p: { max: 0 }, q: { max: 0 } },
+            slots,
+            undefined,
+            '1',
+        ],
+        [
+            'two grants with uses stay the choice of the player',
+            [innate, other],
+            { p: { max: 1 }, q: { max: 1 } },
+            slots,
+            undefined,
+            undefined,
+        ],
+        [
+            'a legendary-only grant never pays on the own turn',
+            [{ ...innate, pool: undefined, legendaryOnly: true }],
+            {},
+            slots,
+            undefined,
+            '1',
+        ],
+    ] as const)('%s', (_name, grants, pools, free, grant, slot) => {
+        expect(pick([...grants], pools, [...free])).toEqual({ grant, slot });
     });
 });
 

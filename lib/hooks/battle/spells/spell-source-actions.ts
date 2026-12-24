@@ -1,5 +1,5 @@
 import type { SpellBookActionsContext } from '@/lib/hooks/battle/spells/spell-actions-types';
-import { defaultGrant, slotOptions } from '@/lib/utils/battle/flows';
+import { defaultSource, slotOptions } from '@/lib/utils/battle/flows';
 import type { BookSpell } from '@/types/spells';
 
 /** Which spell is cast and what pays for it: a slot, a grant or the level of a grant */
@@ -13,27 +13,23 @@ export function spellSourceActions({
     bypassCost,
 }: SpellBookActionsContext) {
     const pick = (s: BookSpell) => {
-        const grants = grantsOf(s);
-
-        const choices =
+        const slots =
             !bypassCost && canSlot(s)
                 ? slotOptions(caster, s.level, scene.battle.rules)
                 : [];
 
-        const first = grants.length === 0 ? choices[0] : undefined;
-
-        const grant = defaultGrant(grants, {
-            hasSlotChoices: choices.length > 0,
+        const { grant, slot } = defaultSource(caster, grantsOf(s), {
+            slots,
             spellLevel: s.level,
         });
 
         dispatch({
             type: 'PICK',
             pick: build(s, {
-                castLevel: grant?.castLevel ?? first?.castLevel,
+                castLevel: grant?.castLevel ?? slot?.castLevel,
                 test: !grant,
             }),
-            ...(first && { slotKey: first.key }),
+            ...(slot && { slotKey: slot.key }),
             ...(grant?.key && { grantKey: grant.key }),
             ...(grant?.upcast &&
                 grant.castLevel !== undefined && {

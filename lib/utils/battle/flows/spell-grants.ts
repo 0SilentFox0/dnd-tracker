@@ -29,14 +29,14 @@ export const grantsFor = (
 const grantSpent = (caster: BattleParticipant, grant: SpellGrant): boolean =>
     !!grant.pool && (poolLeft(caster, grant.pool) ?? 0) < (grant.cost ?? 1);
 
+const grantPays = (caster: BattleParticipant, grant: SpellGrant): boolean =>
+    !grant.legendaryOnly && !grantSpent(caster, grant);
+
 /** Some grant of the spell can pay for a cast on the caster's own turn */
 export const castableByGrant = (
     caster: BattleParticipant,
     spellId: string
-): boolean =>
-    grantsFor(caster, spellId).some(
-        (g) => !g.legendaryOnly && !grantSpent(caster, g)
-    );
+): boolean => grantsFor(caster, spellId).some((g) => grantPays(caster, g));
 
 export const canCastFromSlot = (
     caster: BattleParticipant | null,
@@ -79,6 +79,24 @@ export function defaultGrant(
             opts.spellLevel === 0)
         ? grant
         : undefined;
+}
+
+/** What a freshly picked spell is paid with: the only grant that has uses left, or the first free slot when no grant can pay */
+export function defaultSource(
+    caster: BattleParticipant | null,
+    grants: SpellGrant[],
+    { slots, spellLevel }: { slots: SlotOption[]; spellLevel: number }
+): { grant?: SpellGrant; slot?: SlotOption } {
+    const paying = caster ? grants.filter((g) => grantPays(caster, g)) : [];
+
+    if (paying.length === 0 && slots[0]) return { slot: slots[0] };
+
+    return {
+        grant: defaultGrant(paying.length > 0 ? paying : grants, {
+            hasSlotChoices: slots.length > 0,
+            spellLevel,
+        }),
+    };
 }
 
 export function poolUsage(
