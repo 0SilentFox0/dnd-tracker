@@ -34,6 +34,7 @@ import {
 } from '@/lib/constants/battle';
 import { CampaignRole } from '@/lib/constants/campaigns';
 import { prisma } from '@/lib/db';
+import { battleChannelName, battleDmChannelName } from '@/lib/pusher/channels';
 import {
     abilityActionSchema,
     attackBodySchema,
@@ -61,6 +62,7 @@ import { mutateSystemOperation } from '@/lib/server/battles/system-operations';
 import { countMarks } from '@/lib/utils/abilities/engine/effects/marks';
 import { applyBattleDelta } from '@/lib/utils/battle/client/apply-delta';
 import { attackDamageParts } from '@/lib/utils/battle/damage/attack-parts';
+import type { PusherMessage } from '@/lib/utils/battle/pipeline/battle-response';
 import { PUSHER_DELTA_LIMIT_BYTES } from '@/lib/utils/battle/pipeline/limits';
 import type {
     PipelineDeps,
@@ -80,7 +82,12 @@ import {
     buildTreeJson,
     racialNodeId,
 } from '@/scripts/templates/systems/skilltrees/tree';
-import type { BattleMutationResponse, BattleScene } from '@/types/api';
+import type {
+    BattleMutationResponse,
+    BattleRefetchSignal,
+    BattleScene,
+    ClientBattleDelta,
+} from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle-actions';
 
@@ -99,6 +106,8 @@ let quiet = false;
 
 const rolls: number[] = [];
 
+let published: PusherMessage[] = [];
+
 const die = (face: number, sides: number) => (face - 0.5) / sides;
 
 const deps: PipelineDeps = {
@@ -110,7 +119,9 @@ const deps: PipelineDeps = {
         saveBattle(prisma, before, outcome, write),
     loadRecentEvents: (battleId, limit) =>
         loadRecentEvents(prisma, battleId, limit),
-    publish: () => {},
+    publish: (messages) => {
+        published = messages;
+    },
     logLocale: async () => 'uk',
     rng: () => rolls.shift() ?? 0.5,
 };
@@ -455,6 +466,8 @@ const deltas: Array<{
 }> = [];
 
 async function readState(): Promise<BattleScene> {
+    actingUser = SIM_USER.id;
+
     const res = await runBattleMutation(
         new Request('http://localhost/battle'),
         {
@@ -472,6 +485,26 @@ async function readState(): Promise<BattleScene> {
     );
 
     return (await res.json()) as BattleScene;
+}
+
+/** `state` is the DM's screen: the reply to the DM's own request, the DM's published copy after a player's */
+function dmDelta(
+    reply: ClientBattleDelta
+): ClientBattleDelta | BattleRefetchSignal {
+    if (actingUser === SIM_USER.id) return reply;
+
+    const sentTo = (channel: string) =>
+        published.find(
+            (m) => m.channel === channel && m.event === 'battle-delta'
+        )?.payload;
+
+    const payload =
+        sentTo(battleDmChannelName(ctx.battleId)) ??
+        sentTo(battleChannelName(ctx.battleId));
+
+    if (!payload) throw new Error('Дельту не опубліковано');
+
+    return payload as ClientBattleDelta | BattleRefetchSignal;
 }
 
 async function call<T>(
@@ -509,9 +542,16 @@ async function call<T>(
     const json = (await res.json()) as Record<string, unknown>;
 
     if (res.status === 200 && 'delta' in json) {
-        const { delta } = json as unknown as BattleMutationResponse;
+        const { delta: reply } = json as unknown as BattleMutationResponse;
 
-        const applied = state ? applyBattleDelta(state, delta) : 'refetch';
+        const sent = dmDelta(reply);
+
+        const delta = 'refetch' in sent ? reply : sent;
+
+        const applied =
+            state && !('refetch' in sent)
+                ? applyBattleDelta(state, delta)
+                : 'refetch';
 
         deltas.push({
             label,
@@ -702,6 +742,23 @@ const logSince = (from: number) => log.filter((e) => e.actionIndex > from);
 
 const lastIndex = () => log.reduce((m, e) => Math.max(m, e.actionIndex), 0);
 
+/** Rolls the start-of-turn morale check with the face that changes nothing */
+async function settleMorale(name: string) {
+    if (!awaitsMorale(name)) return;
+
+    const morale = Number(columnValueOf(by(name), START_CHECK_COLUMN) ?? 0);
+
+    await call(
+        'morale-check',
+        MORALE,
+        {
+            participantId: by(name).basicInfo.id,
+            d10Roll: morale > 0 ? 1 : 10,
+        },
+        SIM_USER.id
+    );
+}
+
 async function until(name: string) {
     for (let i = 0; i < 12 && current()?.basicInfo.name !== name; i++)
         await call('next-turn', NEXT);
@@ -745,10 +802,14 @@ async function attack(
 
     const ev = logSince(before).find((e) => e.actionType === 'attack');
 
+    const reply = r.body.delta as ClientBattleDelta | undefined;
+
     return {
         status: r.status,
         ev,
         details: ev?.actionDetails,
+        replyDetails: reply?.log.find((e) => e.actionType === 'attack')
+            ?.actionDetails,
         events: logSince(before),
     };
 }
@@ -778,7 +839,7 @@ async function scenario() {
         abilityKeysOf(thorin).join(', ')
     );
     check(
-        'Раса Дварф (опис пасивки) дає імунітет до отрути як resistance 100',
+        'Раса Дварф дає імунітет до отрути як resistance 100',
         (thorin.battleData.resolvedAbilities ?? []).some((a) =>
             a.effects.some(
                 (e) =>
@@ -873,6 +934,12 @@ async function scenario() {
         `targetAC ${lyraHit.details?.targetAC}`
     );
     check(
+        'Відповідь гравцю не показує AC ворога',
+        lyraHit.replyDetails?.isHit === true &&
+            lyraHit.replyDetails.targetAC === undefined,
+        `targetAC ${lyraHit.replyDetails?.targetAC}`
+    );
+    check(
         'Кровопускання наклало DOT на шамана',
         effectNames(by('Орк-шаман #1')).length > 0,
         JSON.stringify(
@@ -893,11 +960,11 @@ async function scenario() {
 
     const myronMorale = await call('morale-check', MORALE, {
         participantId: by('Мирон').basicInfo.id,
-        d10Roll: 10,
+        d10Roll: 1,
     });
 
     check(
-        'noNegativeMorale: d10 = 10 не дає паніки',
+        'noNegativeMorale: d10 = 1 не дає паніки',
         (
             (
                 myronMorale.body.response as
@@ -1048,7 +1115,11 @@ async function scenario() {
         'Контратака людини +50% у кроках шкоди відсічі',
         Object.values(myronRet[0]?.actionDetails.damageSteps ?? {})
             .flat()
-            .some((s) => s.label === 'Контратака' && s.value === 1.5),
+            .some(
+                (s) =>
+                    resultTextOf({ log: [s.label] }) === 'Контратака' &&
+                    s.value === 1.5
+            ),
         JSON.stringify(myronRet[0]?.actionDetails.damageSteps ?? {}).slice(
             0,
             200
@@ -1604,6 +1675,8 @@ async function newMechanics() {
 
         if (current()?.basicInfo.name !== name)
             throw new Error(`Не дійшли до ходу ${name}`);
+
+        await settleMorale(name);
     };
 
     const hit = async (attacker: string, target: string, endTurn = false) => {

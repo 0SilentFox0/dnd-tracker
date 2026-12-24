@@ -69,10 +69,21 @@ export const RACES = {
             }),
         ]),
     },
-    // poison immunity comes from the race passive description (race-effects)
     dwarf: {
         name: 'Дварф',
-        abilities: json([]),
+        abilities: json([
+            ab('dwarf-stone', 'Міцність каменю', {
+                trigger: { event: 'passive' },
+                effects: [
+                    {
+                        kind: 'flag',
+                        flag: 'resistance',
+                        damageType: 'poison',
+                        percent: 100,
+                    },
+                ],
+            }),
+        ]),
         passiveAbility: json({
             description: 'Міцні як камінь. Імунітет до отруєння.',
         }),
