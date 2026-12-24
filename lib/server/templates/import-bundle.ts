@@ -7,6 +7,7 @@ import {
     BUNDLE_TABLES,
     BundleInvalidError,
     BundleSchema,
+    type BundleTable,
     delegateOf,
     pick,
     type TemplateDb,
