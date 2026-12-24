@@ -11,7 +11,17 @@ vi.mock('next/server', async (orig) => ({
     ...(await orig<object>()),
     after: (cb: () => unknown) => m.afters.push(cb),
 }));
-vi.mock('@/lib/auth', () => ({ getSessionUserId: async () => m.userId }));
+vi.mock('@/lib/auth', () => ({
+    getSessionUserId: async () => m.userId,
+    getAuthUser: async () => ({ id: m.userId }),
+}));
+vi.mock('server-only', () => ({}));
+vi.mock('@/app/(app)/campaigns/[id]/campaign-game-shell', () => ({
+    CampaignGameShell: () => null,
+}));
+vi.mock('@/app/(app)/campaigns/[id]/world/page-client', () => ({
+    WorldPageClient: () => null,
+}));
 vi.mock('@/lib/pusher/server', () => ({
     pusherServer: { trigger: m.trigger },
 }));
@@ -32,6 +42,7 @@ import {
 } from './fixtures/world-campaign';
 
 import '@/lib/server/systems/registry';
+import WorldPage from '@/app/(app)/campaigns/[id]/world/page';
 import { prisma } from '@/lib/db';
 import { isLocalDevDatabaseEnv } from '@/lib/server/test-support/local-db';
 import {
@@ -137,6 +148,18 @@ const listed = async (userId: string) =>
         (await viewText(userId, W.root)) + (await viewText(userId, W.cave))
     );
 
+/** Everything the server page passes down, which is what its HTML carries. */
+const pageText = async (userId: string, map?: string) =>
+    JSON.stringify(
+        await as(userId, () =>
+            WorldPage({
+                params: Promise.resolve({ id: C }),
+                searchParams: Promise.resolve({ map }),
+            })
+        ),
+        (key, value: unknown) => (key.startsWith('_') ? undefined : value)
+    );
+
 const openable = async (userId: string) => {
     const open: Place[] = [];
 
@@ -201,6 +224,12 @@ describe.skipIf(!isLocalDevDatabaseEnv())('banner of a location', () => {
 
         expect(bob).toEqual(['lit', 'always']);
         expect(await listed(W.bob)).toEqual(bob);
+    });
+
+    it('the first HTML of the page names no other banner, whatever map is asked for', async () => {
+        expect(bannersIn(await pageText(W.ann))).toEqual(['lit', 'always', 'on-ann']);
+        expect(bannersIn(await pageText(W.bob))).toEqual(['lit', 'always']);
+        expect(bannersIn(await pageText(W.bob, W.cave))).toEqual(['lit', 'always']);
     });
 
     it('a map shown to the players opens its places, and closes them again', async () => {
