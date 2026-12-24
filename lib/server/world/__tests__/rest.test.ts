@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import '@/lib/test/install-systems';
 import { ContentError } from '@/lib/server/content/errors';
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 
 const restParty = vi.hoisted(() => vi.fn());
 
@@ -15,9 +18,15 @@ vi.mock('@/lib/server/campaigns/game-clock', async (orig) => ({
 
 import { applyWorldRest } from '../rest';
 
-const accessWith = (persistResources: boolean) =>
+const accessWith = (persistResources: boolean, rules = DEFAULT_RULES) =>
     ({
-        campaign: { id: 'c1', rules: { outOfCombat: { persistResources } } },
+        campaign: {
+            id: 'c1',
+            rules: {
+                ...rules,
+                outOfCombat: { ...rules.outOfCombat, persistResources },
+            },
+        },
     }) as unknown as CampaignAccessResult;
 
 describe('applyWorldRest', () => {
@@ -26,6 +35,14 @@ describe('applyWorldRest', () => {
     it('не відпочиває, коли persistResources вимкнено, але просуває годинник', async () => {
         await expect(
             applyWorldRest(accessWith(false), 'long', ['a'])
+        ).resolves.toEqual({ applied: false });
+        expect(restParty).not.toHaveBeenCalled();
+        expect(tickGameClock).toHaveBeenCalledWith('c1', 480);
+    });
+
+    it('a system without short and long rests only moves the clock', async () => {
+        await expect(
+            applyWorldRest(accessWith(true, WFRP_RULES), 'long', ['a'])
         ).resolves.toEqual({ applied: false });
         expect(restParty).not.toHaveBeenCalled();
         expect(tickGameClock).toHaveBeenCalledWith('c1', 480);

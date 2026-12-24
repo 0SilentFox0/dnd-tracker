@@ -73,6 +73,20 @@ describe('restParty session', () => {
         expect(writeCharacterLog).not.toHaveBeenCalled();
     });
 
+    it.each(['short', 'long', 'close'] as const)(
+        'a system without rest kinds refuses %s',
+        async (kind) => {
+            await expect(
+                restParty(access(persist(WFRP_RULES)), { ...body, kind })
+            ).rejects.toMatchObject({
+                status: 409,
+                message: API_ERRORS.REST_KIND_UNSUPPORTED,
+            });
+            expect(findMany).not.toHaveBeenCalled();
+            expect(write).not.toHaveBeenCalled();
+        }
+    );
+
     it('wfrp restores fortune to fate and logs SESSION', async () => {
         const out = await restParty(access(persist(WFRP_RULES)), body);
 

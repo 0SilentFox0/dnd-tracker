@@ -4,6 +4,7 @@ import {
 } from '@/lib/server/campaigns/game-clock';
 import { restParty } from '@/lib/server/characters/core/rest-handler';
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { TravelRest } from '@/types/world';
 
 export async function applyWorldRest(
@@ -13,7 +14,12 @@ export async function applyWorldRest(
 ): Promise<{ applied: boolean }> {
     if (kind === 'none') return { applied: false };
 
-    if (!access.campaign.rules.outOfCombat.persistResources) {
+    const { rules } = access.campaign;
+
+    if (
+        !rules.outOfCombat.persistResources ||
+        !ruleSystemOf(rules).rest.kinds
+    ) {
         await tickGameClock(access.campaign.id, restMinutesOf(kind));
 
         return { applied: false };

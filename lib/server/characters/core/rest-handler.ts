@@ -115,12 +115,12 @@ export async function restParty(access: CampaignAccessResult, body: RestInput) {
     if (!outOfCombat.persistResources)
         throw new ContentError(API_ERRORS.OOC_RESOURCES_DISABLED, 409);
 
-    const onSession =
-        body.kind === 'session'
-            ? ruleSystemOf(campaign.rules).rest.onSession
-            : undefined;
+    const system = ruleSystemOf(campaign.rules);
 
-    if (body.kind === 'session' && !onSession)
+    const onSession =
+        body.kind === 'session' ? system.rest.onSession : undefined;
+
+    if (body.kind === 'session' ? !onSession : !system.rest.kinds)
         throw new ContentError(API_ERRORS.REST_KIND_UNSUPPORTED, 409);
 
     const ids = [...new Set(body.characterIds)];
