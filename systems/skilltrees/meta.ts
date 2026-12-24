@@ -12,6 +12,11 @@ export const SKILLTREES_META = {
     },
     dmSections: ['skills', 'skill-trees'],
     contentKinds: ['main-skills', 'skills'],
+    importLinks: { 'main-skills': ['skills'] },
+    staleQueries: {
+        characters: ['character-progression'],
+        races: ['skill-trees'],
+    },
     contentTables: [
         {
             key: 'mainSkills',

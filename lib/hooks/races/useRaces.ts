@@ -6,7 +6,7 @@ import { createRace, deleteRace, getRaces, updateRace } from '@/lib/api/races';
 import { battleKeys } from '@/lib/hooks/battles/keys';
 import { characterKeys } from '@/lib/hooks/characters/keys';
 import { useCrudMutation } from '@/lib/hooks/common';
-import { skillKeys } from '@/lib/hooks/skills/keys';
+import { moduleQueryKeys } from '@/lib/hooks/systems/module-queries';
 import { unitKeys } from '@/lib/hooks/units/keys';
 import { REFERENCE_STALE_MS } from '@/lib/providers/query-provider';
 import type { Race, RaceFormData } from '@/types/races';
@@ -15,7 +15,7 @@ const raceDependentKeys = (campaignId: string) => [
     raceKeys.list(campaignId),
     unitKeys.list(campaignId),
     characterKeys.lists(campaignId),
-    skillKeys.trees(campaignId),
+    ...moduleQueryKeys('races', campaignId),
     battleKeys.balance(campaignId),
 ];
 

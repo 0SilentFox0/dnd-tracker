@@ -14,7 +14,7 @@ import {
 import { type CharacterTypeValue } from '@/lib/constants/characters';
 import { invalidateCampaignRules } from '@/lib/hooks/campaigns/invalidate';
 import { useCrudMutation } from '@/lib/hooks/common';
-import { skillKeys } from '@/lib/hooks/skills/keys';
+import { moduleQueryKeys } from '@/lib/hooks/systems/module-queries';
 import { ENTITY_STALE_MS } from '@/lib/providers/query-provider';
 import type {
     Character,
@@ -81,7 +81,7 @@ export function useUpdateCharacter(
         invalidateKeys: [
             ...characterWriteKeys(campaignId),
             characterKeys.detail(campaignId, characterId),
-            skillKeys.progression(campaignId, characterId),
+            ...moduleQueryKeys('characters', campaignId, characterId),
             characterKeys.sheet(campaignId, characterId),
         ],
     });
@@ -91,7 +91,7 @@ export const levelUpInvalidateKeys = (campaignId: string) => [
     ...characterWriteKeys(campaignId),
     characterKeys.details(campaignId),
     characterKeys.sheet(campaignId),
-    skillKeys.progressionOf(campaignId),
+    ...moduleQueryKeys('characters', campaignId),
 ];
 
 export function useLevelUpCharacter(campaignId: string) {

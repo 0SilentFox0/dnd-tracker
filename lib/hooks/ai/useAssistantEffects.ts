@@ -9,8 +9,8 @@ import { characterKeys } from '@/lib/hooks/characters/keys';
 import { trackKeys } from '@/lib/hooks/music/keys';
 import { scenarioKeys } from '@/lib/hooks/scenario/keys';
 import { showKeys } from '@/lib/hooks/show/keys';
-import { skillKeys } from '@/lib/hooks/skills/keys';
 import { spellKeys } from '@/lib/hooks/spells/keys';
+import { moduleQueryKeys } from '@/lib/hooks/systems/module-queries';
 import { unitKeys } from '@/lib/hooks/units/keys';
 import type { ReceiptDto } from '@/types/assistant';
 
@@ -53,18 +53,11 @@ const DOMAIN_KEYS: Record<
         characterKeys.stashes(c),
         characterKeys.freeArtifacts(c),
         characterKeys.sheet(c),
-        skillKeys.progressionOf(c),
+        ...moduleQueryKeys('characters', c),
         battleKeys.balance(c),
     ],
     spells: (c) => [spellKeys.list(c), ['spell', c], spellKeys.groups(c)],
     units: (c) => [unitKeys.list(c), ['unit', c], battleKeys.balance(c)],
-    skills: (c) => [
-        skillKeys.list(c),
-        ['skill', c],
-        skillKeys.mainSkills(c),
-        skillKeys.trees(c),
-        skillKeys.progressionOf(c),
-    ],
     tracks: (c) => [trackKeys.list(c)],
 };
 

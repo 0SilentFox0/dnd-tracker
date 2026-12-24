@@ -220,6 +220,8 @@ export interface SystemMeta {
     vocab?: SystemVocab;
     /** Content kind -> kinds whose lists an import of it invalidates */
     importLinks?: Readonly<Record<string, readonly string[]>>;
+    /** Core domain -> first key parts of the module's queries its change makes stale; such a query has the key `[root, campaignId, …]` */
+    staleQueries?: Readonly<Record<string, readonly string[]>>;
     /** `hashJson` of `characteristics` values the system treats as empty besides null / {} */
     emptyCharacteristicsHashes?: readonly string[];
     /** Row columns the system stores inside `characteristics` (a key, or a path such as `ext.<module>.<key>`); the content hash folds them back so legacy and migrated rows hash alike */

@@ -5,7 +5,6 @@ import { backgroundKeys } from '@/lib/hooks/backgrounds/keys';
 import { classKeys } from '@/lib/hooks/classes/keys';
 import { featKeys } from '@/lib/hooks/feats/keys';
 import { raceKeys } from '@/lib/hooks/races/keys';
-import { skillKeys } from '@/lib/hooks/skills/keys';
 import { spellKeys } from '@/lib/hooks/spells/keys';
 import { unitKeys, unitWriteKeys } from '@/lib/hooks/units/keys';
 import { SYSTEM_META, type SystemMeta } from '@/lib/utils/rules/systems/meta';
@@ -24,8 +23,6 @@ const INVALIDATE: Partial<
 > = {
     units: unitWriteKeys,
     spells: (c) => [spellKeys.list(c)],
-    skills: (c) => [skillKeys.list(c)],
-    'main-skills': (c) => [skillKeys.mainSkills(c), skillKeys.list(c)],
     'spell-groups': (c) => [spellKeys.groups(c), spellKeys.list(c)],
     races: (c) => [raceKeys.list(c), unitKeys.list(c)],
     classes: (c) => [classKeys.list(c)],
