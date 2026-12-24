@@ -1,6 +1,7 @@
 import { berserkBonusOf, runBerserkTurn } from './berserk';
+import type { LoopEnv, LoopState } from './loop-state';
+import { roundTransition } from './round-transition';
 
-import { SYSTEM_ACTOR } from '@/lib/constants/battle';
 import { joinLines, lineKey, textRef } from '@/lib/i18n/text-ref';
 import {
     idleTurnIndex,
@@ -8,12 +9,9 @@ import {
     sitsOutTurn,
     takesTurn,
 } from '@/lib/utils/abilities/engine/core/participants';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
-import { pruneExpiredMapEffects } from '@/lib/utils/battle/fog/sensors';
 import { lineText, logFields } from '@/lib/utils/battle/log/lines';
 import { reserveOf } from '@/lib/utils/battle/participant/reserve';
 import { processTurnStart } from '@/lib/utils/battle/turn/enter-source-turn';
-import { processStartOfRound } from '@/lib/utils/battle/turn/round-start';
 import { pushSitOut } from '@/lib/utils/battle/turn/sit-out-entry';
 import { skippedTurnAt } from '@/lib/utils/battle/turn/skipped-turn';
 import { systemEntry } from '@/lib/utils/battle/turn/system-entry';
@@ -24,7 +22,6 @@ import type { Ruleset } from '@/lib/utils/rules';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle-actions';
 import type { BattleMapConfig } from '@/types/battle-grid';
-import type { LogLine } from '@/types/text';
 
 export interface AdvanceTurnLoopParams {
     initiativeOrder: BattleParticipant[];
@@ -46,108 +43,6 @@ export interface AdvanceTurnLoopResult {
     newLogEntries: BattleAction[];
     clearedPendingSummons: boolean;
     map?: BattleMapConfig;
-}
-
-interface LoopState {
-    order: BattleParticipant[];
-    index: number;
-    round: number;
-    map: BattleMapConfig | null;
-    log: BattleAction[];
-    attempts: number;
-    clearedPendingSummons: boolean;
-}
-
-interface LoopEnv {
-    battleId: string;
-    logBase: number;
-    pendingSummons: BattleParticipant[];
-    rng: () => number;
-    rules: Ruleset;
-}
-
-function roundTransition(
-    st: LoopState,
-    env: LoopEnv,
-    previousRound: number
-): void {
-    const { rng } = env;
-
-    const roundEnd = runAbilities(
-        st.order,
-        { type: 'roundEnd' },
-        { round: previousRound, rng, map: st.map, rules: env.rules }
-    );
-
-    st.order = roundEnd.participants;
-
-    if (roundEnd.messages.length > 0) {
-        st.log.push(
-            systemEntry(
-                st,
-                env,
-                previousRound,
-                [
-                    textRef('battleLog.triggers.roundEnd', {
-                        round: previousRound,
-                    }),
-                    ...roundEnd.messages,
-                ],
-                'triggers-round-end'
-            )
-        );
-    }
-
-    st.clearedPendingSummons = true;
-
-    if (st.map) st.map = pruneExpiredMapEffects(st.map, st.round) ?? st.map;
-
-    const roundResult = processStartOfRound(
-        st.order,
-        st.round,
-        env.pendingSummons,
-        rng,
-        st.map,
-        env.rules
-    );
-
-    st.order = roundResult.updatedInitiativeOrder;
-    st.log.push(
-        ...roundResult.hookMessages.map((text) =>
-            systemEntry(st, env, st.round, text, 'round-hook')
-        )
-    );
-
-    st.index = 0;
-
-    if (roundResult.triggerMessages.length > 0) {
-        st.log.push(
-            systemEntry(
-                st,
-                env,
-                st.round,
-                [
-                    textRef('battleLog.triggers.roundStart', {
-                        round: st.round,
-                    }),
-                    ...roundResult.triggerMessages,
-                ],
-                'triggers-round'
-            )
-        );
-    }
-
-    if (roundResult.psychology.lines.length > 0)
-        st.log.push(
-            systemEntry(
-                st,
-                env,
-                st.round,
-                roundResult.psychology.lines,
-                'psychology-round',
-                roundResult.psychology.targets
-            )
-        );
 }
 
 function startTurnEntries(
@@ -299,23 +194,19 @@ function startTurnEntries(
     }
 }
 
+type Verdict = (
+    order: BattleParticipant[]
+) => ReturnType<typeof checkVictoryConditions>;
+
 export function runAdvanceTurnLoop(
     params: AdvanceTurnLoopParams
 ): AdvanceTurnLoopResult {
-    const {
-        initiativeOrder,
-        currentTurnIndex,
-        currentRound,
-        battleId,
-        currentBattleLogLength,
-        pendingSummons,
-        rng = Math.random,
-    } = params;
+    const { initiativeOrder, pendingSummons, rules, hold } = params;
 
     const st: LoopState = {
         order: [...initiativeOrder],
-        index: currentTurnIndex,
-        round: currentRound,
+        index: params.currentTurnIndex,
+        round: params.currentRound,
         map: params.map ?? null,
         log: [],
         attempts: 0,
@@ -323,172 +214,25 @@ export function runAdvanceTurnLoop(
     };
 
     const env: LoopEnv = {
-        battleId,
-        logBase: currentBattleLogLength,
+        battleId: params.battleId,
+        logBase: params.currentBattleLogLength,
         pendingSummons,
-        rng,
-        rules: params.rules,
+        rng: params.rng ?? Math.random,
+        rules,
     };
 
     const reserve = reserveOf(pendingSummons);
 
-    const verdict = (order: BattleParticipant[]) =>
-        checkVictoryConditions(order, reserve, params.rules, {
-            hold: params.hold,
-        });
-
-    let activeParticipantFound = false;
+    const verdict: Verdict = (order) =>
+        checkVictoryConditions(order, reserve, rules, { hold });
 
     const maxAttempts = initiativeOrder.length * 2;
 
-    while (!activeParticipantFound && st.attempts < maxAttempts) {
+    let settled = false;
+
+    while (!settled && st.attempts < maxAttempts) {
         st.attempts++;
-
-        const turnTransition = processEndOfTurn(st.index, st.order, st.round, {
-            rules: params.rules,
-            rng,
-        });
-
-        if (turnTransition.participants) {
-            st.order = turnTransition.participants;
-            st.log.push(
-                systemEntry(
-                    st,
-                    env,
-                    st.round,
-                    lineText(turnTransition.messages ?? [], '; '),
-                    'death-saves'
-                )
-            );
-        }
-
-        turnTransition.sitOuts.forEach((p) => pushSitOut(st, env, p));
-
-        const previousRound = st.round;
-
-        st.index = turnTransition.nextTurnIndex;
-        st.round = turnTransition.nextRound;
-
-        if (st.round > previousRound) roundTransition(st, env, previousRound);
-
-        let nextParticipant = st.order[st.index];
-
-        if (!nextParticipant) break;
-
-        const dyingRoll =
-            st.round > previousRound
-                ? skippedTurnAt(st.order, st.index, {
-                      rules: params.rules,
-                      rng,
-                      round: st.round,
-                  })
-                : null;
-
-        if (dyingRoll) {
-            st.order = dyingRoll.participants;
-            st.log.push(
-                systemEntry(
-                    st,
-                    env,
-                    st.round,
-                    lineText(dyingRoll.messages, '; '),
-                    'death-saves'
-                )
-            );
-
-            nextParticipant = st.order[st.index];
-
-            if (!isActive(nextParticipant)) continue;
-        }
-
-        if (sitsOutTurn(nextParticipant, st.round)) {
-            pushSitOut(st, env, nextParticipant);
-
-            if (!st.order.some((p) => takesTurn(p, st.round))) {
-                st.index = idleTurnIndex(st.order);
-
-                break;
-            }
-
-            continue;
-        }
-
-        const turnResult = processTurnStart(
-            nextParticipant,
-            st.round,
-            st.order,
-            rng,
-            st.map,
-            params.rules
-        );
-
-        st.order = turnResult.participants;
-
-        if (turnResult.map) st.map = turnResult.map;
-
-        startTurnEntries(st, env, turnResult, nextParticipant);
-
-        const beforeAuto = verdict(st.order);
-
-        if (beforeAuto.result) break;
-
-        if (turnResult.skipTurn && !turnResult.pending) continue;
-
-        if (turnResult.pending) {
-            if (isActive(turnResult.participant)) activeParticipantFound = true;
-
-            continue;
-        }
-
-        if (beforeAuto.awaiting) {
-            if (!st.order.some(isActive)) break;
-
-            if (isActive(turnResult.participant)) activeParticipantFound = true;
-
-            continue;
-        }
-
-        const berserkBonus = berserkBonusOf(nextParticipant);
-
-        const forcedAttack =
-            turnResult.participant.battleData.forcedAction?.action ===
-            'attackRandom';
-
-        if (
-            (berserkBonus !== undefined || forcedAttack) &&
-            isActive(turnResult.participant)
-        ) {
-            const berserk = runBerserkTurn({
-                participants: st.order,
-                participantId: turnResult.participant.basicInfo.id,
-                restrictedBy: nextParticipant,
-                bonusPercent: forcedAttack ? 0 : (berserkBonus ?? 0),
-                ...(forcedAttack && { pick: 'randomInReach' as const }),
-                round: st.round,
-                battleId,
-                actionIndex: currentBattleLogLength + st.log.length,
-                rng,
-                map: st.map,
-                rules: params.rules,
-            });
-
-            st.order = berserk.participants;
-            st.log.push(
-                ...berserk.actions.map((a, i) => ({
-                    ...a,
-                    actionIndex: currentBattleLogLength + st.log.length + i,
-                    stateBefore: undefined,
-                }))
-            );
-
-            if (verdict(st.order).result) break;
-
-            continue;
-        }
-
-        if (isActive(turnResult.participant)) activeParticipantFound = true;
-
-        if (verdict(st.order).result) break;
+        settled = passTurnOnce(st, env, verdict);
     }
 
     return {
@@ -499,4 +243,153 @@ export function runAdvanceTurnLoop(
         clearedPendingSummons: st.clearedPendingSummons,
         ...(st.map && st.map !== params.map && { map: st.map }),
     };
+}
+
+/** One step of the initiative; true when someone can act or the battle is decided. */
+function passTurnOnce(st: LoopState, env: LoopEnv, verdict: Verdict): boolean {
+    const newRound = leaveTurn(st, env);
+
+    if (!st.order[st.index]) return true;
+
+    if (newRound && !survivesSkippedTurn(st, env)) return false;
+
+    const next = st.order[st.index];
+
+    if (sitsOutTurn(next, st.round)) {
+        pushSitOut(st, env, next);
+
+        if (st.order.some((p) => takesTurn(p, st.round))) return false;
+
+        st.index = idleTurnIndex(st.order);
+
+        return true;
+    }
+
+    const started = processTurnStart(
+        next,
+        st.round,
+        st.order,
+        env.rng,
+        st.map,
+        env.rules
+    );
+
+    st.order = started.participants;
+
+    if (started.map) st.map = started.map;
+
+    startTurnEntries(st, env, started, next);
+
+    const { result, awaiting } = verdict(st.order);
+
+    if (result) return true;
+
+    const active = isActive(started.participant);
+
+    if (started.pending) return active;
+
+    if (started.skipTurn) return false;
+
+    if (awaiting) return active || !st.order.some(isActive);
+
+    const forced = active && playForcedTurn(st, env, next, started.participant);
+
+    return (active && !forced) || !!verdict(st.order).result;
+}
+
+/** Ends the turn at `st.index` and moves to the next one; true when a round has passed. */
+function leaveTurn(st: LoopState, env: LoopEnv): boolean {
+    const left = processEndOfTurn(st.index, st.order, st.round, {
+        rules: env.rules,
+        rng: env.rng,
+    });
+
+    if (left.participants) {
+        st.order = left.participants;
+        st.log.push(
+            systemEntry(
+                st,
+                env,
+                st.round,
+                lineText(left.messages ?? [], '; '),
+                'death-saves'
+            )
+        );
+    }
+
+    left.sitOuts.forEach((p) => pushSitOut(st, env, p));
+
+    const previousRound = st.round;
+
+    st.index = left.nextTurnIndex;
+    st.round = left.nextRound;
+
+    if (st.round <= previousRound) return false;
+
+    roundTransition(st, env, previousRound);
+
+    return true;
+}
+
+function survivesSkippedTurn(st: LoopState, env: LoopEnv): boolean {
+    const skipped = skippedTurnAt(st.order, st.index, {
+        rules: env.rules,
+        rng: env.rng,
+        round: st.round,
+    });
+
+    if (!skipped) return true;
+
+    st.order = skipped.participants;
+    st.log.push(
+        systemEntry(
+            st,
+            env,
+            st.round,
+            lineText(skipped.messages, '; '),
+            'death-saves'
+        )
+    );
+
+    return isActive(st.order[st.index]);
+}
+
+/** Berserk and a forced attack play the turn themselves; false when neither holds the participant. */
+function playForcedTurn(
+    st: LoopState,
+    env: LoopEnv,
+    before: BattleParticipant,
+    participant: BattleParticipant
+): boolean {
+    const berserkBonus = berserkBonusOf(before);
+
+    const forcedAttack =
+        participant.battleData.forcedAction?.action === 'attackRandom';
+
+    if (berserkBonus === undefined && !forcedAttack) return false;
+
+    const berserk = runBerserkTurn({
+        participants: st.order,
+        participantId: participant.basicInfo.id,
+        restrictedBy: before,
+        bonusPercent: forcedAttack ? 0 : (berserkBonus ?? 0),
+        ...(forcedAttack && { pick: 'randomInReach' as const }),
+        round: st.round,
+        battleId: env.battleId,
+        actionIndex: env.logBase + st.log.length,
+        rng: env.rng,
+        map: st.map,
+        rules: env.rules,
+    });
+
+    st.order = berserk.participants;
+    st.log.push(
+        ...berserk.actions.map((a, i) => ({
+            ...a,
+            actionIndex: env.logBase + st.log.length + i,
+            stateBefore: undefined,
+        }))
+    );
+
+    return true;
 }
