@@ -7,7 +7,11 @@ import { applyScenarioOps } from '@/lib/server/scenario/apply-ops';
 import { sessionDmActor } from '@/lib/utils/api/actor';
 import { applyAiOps } from '@/lib/utils/scenario/ai-ops';
 import type { ScenarioAiOp } from '@/types/ai';
-import type { ScenarioContent } from '@/types/scenario';
+import type {
+    RichDoc,
+    ScenarioContent,
+    ScenarioSection,
+} from '@/types/scenario';
 
 const h = vi.hoisted(() => ({
     prisma: {} as Record<string, unknown>,
@@ -19,14 +23,18 @@ vi.mock('@/lib/server/acquaintances/reveal', () => ({
     notifyRevealForContentChange: h.reveal,
 }));
 
-const text = (value: string) => ({
-    type: 'doc' as const,
+const text = (value: string): RichDoc => ({
+    type: 'doc',
     content: [
         { type: 'paragraph', content: [{ type: 'text', text: value }] },
     ],
 });
 
-const section = (id: string, title: string, played = false) => ({
+const section = (
+    id: string,
+    title: string,
+    played = false
+): ScenarioSection => ({
     id,
     title,
     played,
