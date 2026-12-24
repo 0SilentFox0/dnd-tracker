@@ -103,6 +103,8 @@ export interface ContentTableMeta {
     order: number;
     /** Reference kind detached from `detachRefs` when a row of this table is removed */
     detach?: string;
+    /** JSON columns that hold ability effects, searched for the use of a custom condition */
+    effectColumns?: readonly string[];
     /** A source update of a row replaces character progress that depends on it */
     erasesProgress?: true;
 }

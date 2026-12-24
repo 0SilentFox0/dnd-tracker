@@ -15,10 +15,19 @@ import { deriveTileCells } from '@/lib/utils/battle/tiles/derive';
 import type { BattleScene } from '@/types/api';
 
 /** Tiles the DM hides are not sent to a player: each stroke of the fog brush asks for them again. */
-function useOnReveal(battle: BattleScene | undefined, onReveal: () => void) {
-    const ready = !!battle;
+function useRevealedTiles(
+    rawBattle: BattleScene | undefined,
+    { data, isFetching, refetch }: ReturnType<typeof useBattleMapTiles>
+) {
+    const ready = !!rawBattle;
 
-    const fog = battle?.mapState?.fog;
+    const askAgain = !rawBattle?.isDM && (!!data?.fogged || isFetching);
+
+    const onReveal = useCallback(() => {
+        if (askAgain) void refetch();
+    }, [askAgain, refetch]);
+
+    const fog = rawBattle?.mapState?.fog;
 
     const revealed = fog?.mode === 'reveal' ? fog.revealed : undefined;
 
@@ -77,16 +86,7 @@ export function useBattleSceneMap(
 
     const fogged = mapTiles.data?.fogged;
 
-    const refetchTiles = mapTiles.refetch;
-
-    const askAgain = !rawBattle?.isDM && (fogged || mapTiles.isFetching);
-
-    useOnReveal(
-        rawBattle,
-        useCallback(() => {
-            if (askAgain) void refetchTiles();
-        }, [askAgain, refetchTiles])
-    );
+    useRevealedTiles(rawBattle, mapTiles);
 
     const drawnBlocked = useMemo(
         () =>

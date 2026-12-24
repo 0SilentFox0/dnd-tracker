@@ -4,6 +4,7 @@ import 'server-only';
 import { prisma } from '@/lib/db';
 import { visibleRows } from '@/lib/server/content/visible-rows';
 import type { CustomConditionKey } from '@/lib/utils/abilities/schema/kinds';
+import { MODULE_CONTENT_TABLES } from '@/lib/utils/rules/systems/content-tables';
 import type { ConditionUsage } from '@/types/campaigns';
 
 type Db = Pick<Prisma.TransactionClient, '$queryRaw'>;
@@ -19,6 +20,29 @@ interface NamedRow {
     id: string;
     name: string;
 }
+
+const EFFECT_TABLES = [
+    {
+        key: 'spells',
+        model: 'Spell',
+        effectColumns: ['spellEffects', 'targeting'],
+    },
+    { key: 'units', model: 'Unit', effectColumns: ['abilities'] },
+    {
+        key: 'artifacts',
+        model: 'Artifact',
+        effectColumns: ['abilities', 'modifiers'],
+    },
+    {
+        key: 'races',
+        model: 'Race',
+        effectColumns: ['abilities', 'choices', 'passiveAbility'],
+    },
+    { key: 'feats', model: 'Feat', effectColumns: ['abilities', 'choices'] },
+    ...MODULE_CONTENT_TABLES.flatMap(({ key, model, effectColumns }) =>
+        effectColumns ? [{ key, model, effectColumns }] : []
+    ),
+];
 
 export async function findCustomConditionUsage(
     campaignId: string,
@@ -41,37 +65,20 @@ export async function findCustomConditionUsage(
         );
     };
 
-    const [
-        battleRows,
-        spells,
-        units,
-        skills,
-        artifacts,
-        artifactSets,
-        classes,
-        backgrounds,
-        races,
-        feats,
-        statusEffects,
-    ] = await Promise.all([
+    const [battleRows, statusEffects, ...content] = await Promise.all([
         db.$queryRaw<BattleRow[]>(Prisma.sql`
       SELECT bs.id, bs.name, bs.status, bp.snapshot->'basicInfo'->>'name' AS participant
       FROM battle_participants bp JOIN battle_scenes bs ON bs.id = bp."battleId"
       WHERE bs."campaignId" = ${campaignId} AND bs.status IN ('prepared', 'active') AND (bp.snapshot::text LIKE ${pattern} OR bp.state::text LIKE ${pattern})
       ORDER BY bs.name`),
-        named('Spell', ['spellEffects', 'targeting']),
-        named('Unit', ['abilities']),
-        named('Skill', ['abilities']),
-        named('Artifact', ['abilities', 'modifiers']),
-        named('ArtifactSet', ['abilities', 'setBonus']),
-        named('GameClass', ['features', 'subclasses']),
-        named('Background', ['choices']),
-        named('Race', ['abilities', 'choices', 'passiveAbility']),
-        named('Feat', ['abilities', 'choices']),
         db.$queryRaw<NamedRow[]>(Prisma.sql`
       SELECT id, name FROM status_effects
       WHERE effects::text LIKE ${pattern}
       ORDER BY name`),
+        ...EFFECT_TABLES.map(async ({ key: table, model, effectColumns }) => [
+            table,
+            await named(model, effectColumns),
+        ]),
     ]);
 
     const battles = new Map<string, ConditionUsage['battles'][number]>();
@@ -91,15 +98,10 @@ export async function findCustomConditionUsage(
 
     return {
         battles: [...battles.values()],
-        spells,
-        units,
-        skills,
-        artifacts,
-        artifactSets,
-        classes,
-        backgrounds,
-        races,
-        feats,
         statusEffects,
+        ...(Object.fromEntries(content) as Omit<
+            ConditionUsage,
+            'battles' | 'statusEffects'
+        >),
     };
 }

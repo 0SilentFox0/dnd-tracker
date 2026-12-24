@@ -10,17 +10,17 @@ import { findCustomConditionUsage } from '../condition-usage';
 import type { CustomConditionKey } from '@/lib/utils/abilities/schema/kinds';
 import { isConditionUsed } from '@/lib/utils/rules';
 
-const E: unknown[][] = Array.from({ length: 11 }, () => []);
-
 const KEY = 'custom:paci' as CustomConditionKey;
 
-function fakeDb(results: unknown[][]) {
+const tableOf = ({ sql }: Prisma.Sql) => /FROM "?(\w+)/.exec(sql)?.[1] ?? '';
+
+function fakeDb(rows: Record<string, unknown[]> = {}) {
     const calls: Prisma.Sql[] = [];
 
     const $queryRaw = vi.fn(async (query: Prisma.Sql) => {
         calls.push(query);
 
-        return results[calls.length - 1];
+        return rows[tableOf(query)] ?? [];
     });
 
     return { db: { $queryRaw } as never, calls };
@@ -28,8 +28,8 @@ function fakeDb(results: unknown[][]) {
 
 describe('findCustomConditionUsage', () => {
     it('groups participants by battle', async () => {
-        const { db } = fakeDb([
-            [
+        const { db } = fakeDb({
+            battle_participants: [
                 {
                     id: 'b1',
                     name: 'Бій 1',
@@ -49,9 +49,8 @@ describe('findCustomConditionUsage', () => {
                     participant: null,
                 },
             ],
-            [{ id: 's1', name: 'Заспокоєння' }],
-            ...E.slice(2),
-        ]);
+            spells: [{ id: 's1', name: 'Заспокоєння' }],
+        });
 
         const usage = await findCustomConditionUsage('c1', KEY, db);
 
@@ -69,7 +68,7 @@ describe('findCustomConditionUsage', () => {
     });
 
     it('searches the quoted key so custom:paci does not match custom:pacified', async () => {
-        const { db, calls } = fakeDb(E);
+        const { db, calls } = fakeDb();
 
         await findCustomConditionUsage('c1', KEY, db);
 
@@ -78,15 +77,17 @@ describe('findCustomConditionUsage', () => {
     });
 
     it('queries only prepared and active battles', async () => {
-        const { db, calls } = fakeDb(E);
+        const { db, calls } = fakeDb();
 
         await findCustomConditionUsage('c1', KEY, db);
 
-        expect(calls[0].sql).toContain("IN ('prepared', 'active')");
+        expect(
+            calls.find((c) => tableOf(c) === 'battle_participants')?.sql
+        ).toContain("IN ('prepared', 'active')");
     });
 
     it('is unused when all lists are empty', async () => {
-        const { db } = fakeDb(E);
+        const { db } = fakeDb();
 
         expect(
             isConditionUsed(await findCustomConditionUsage('c1', KEY, db))
@@ -94,51 +95,40 @@ describe('findCustomConditionUsage', () => {
     });
 
     it.each([
-        ['skills', 3],
-        ['artifacts', 4],
-        ['artifactSets', 5],
-        ['classes', 6],
-        ['backgrounds', 7],
-        ['races', 8],
-        ['feats', 9],
-        ['statusEffects', 10],
+        ['spells', 'spells'],
+        ['units', 'units'],
+        ['skills', 'skills'],
+        ['artifacts', 'artifacts'],
+        ['artifactSets', 'artifact_sets'],
+        ['classes', 'classes'],
+        ['backgrounds', 'backgrounds'],
+        ['races', 'races'],
+        ['feats', 'feats'],
+        ['statusEffects', 'status_effects'],
     ] as const)(
         'reports %s that reference the condition',
-        async (field, index) => {
-            const results = E.map(() => [] as unknown[]);
+        async (field, table) => {
+            const { db } = fakeDb({ [table]: [{ id: 'x1', name: 'Знайдено' }] });
 
-            results[index] = [{ id: 'x1', name: 'Знайдено' }];
-
-            const usage = await findCustomConditionUsage(
-                'c1',
-                KEY,
-                fakeDb(results).db
-            );
+            const usage = await findCustomConditionUsage('c1', KEY, db);
 
             expect(usage[field]).toEqual([{ id: 'x1', name: 'Знайдено' }]);
             expect(isConditionUsed(usage)).toBe(true);
         }
     );
 
-    it('queries each new table', async () => {
-        const { db, calls } = fakeDb(E);
+    it('reads the template rows of every content table', async () => {
+        const { db, calls } = fakeDb();
 
         await findCustomConditionUsage('c1', KEY, db);
 
-        const tables = [
-            'skills',
-            'artifacts',
-            'artifact_sets',
-            'classes',
-            'backgrounds',
-            'races',
-            'feats',
-        ];
+        const content = calls.filter(
+            (c) => !/^(battle_|status_)/.test(tableOf(c))
+        );
 
-        tables.forEach((table, i) => {
-            expect(calls[3 + i].sql).toContain(`FROM "${table}"`);
-            expect(calls[3 + i].sql).toContain(`FROM "${table}_base"`);
-        });
-        expect(calls.at(-1)?.sql).toContain('FROM status_effects');
+        expect(content).toHaveLength(9);
+
+        for (const call of content)
+            expect(call.sql).toContain(`FROM "${tableOf(call)}_base"`);
     });
 });

@@ -675,8 +675,7 @@ const SPELL = {
     schema: castSpellSchema,
     dryRun: (b: { preview?: boolean }) => b.preview === true,
     mutate: createSpellMutation({
-        loadSpell: (id, campaignId) =>
-            prisma.spell.findFirst({ where: { id, campaignId } }),
+        loadSpell: (id, campaignId) => prisma.spell.findFirst({ where: { id, campaignId } }),
         ...summonDeps,
     }),
 };

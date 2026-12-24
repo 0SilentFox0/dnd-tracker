@@ -27,6 +27,19 @@ export interface DescribedLog {
 const PRIMITIVE = (v: unknown): v is string | number =>
     typeof v === 'string' || typeof v === 'number';
 
+interface SpellTravel {
+    markerName?: string;
+    companions?: number;
+}
+
+const describeSpellTravel = (
+    spell: string,
+    { markerName, companions = 0 }: SpellTravel
+): DescribedLog => ({
+    key: markerName ? 'rest.log.spellTravel' : 'rest.log.spellTravelSecret',
+    params: { spell, ...(markerName && { marker: markerName }), companions },
+});
+
 function fromSystem(line: LogLine): DescribedLog {
     if (typeof line === 'string') return { key: line };
 
@@ -176,23 +189,10 @@ export function describeCharacterLog(
         case 'spell_cast': {
             const test = d.test as { success?: boolean; mishap?: boolean };
 
-            const travel = d.travel as
-                | { markerName?: string; companions?: number }
-                | undefined;
+            const travel = d.travel as SpellTravel | undefined;
 
             if (travel && typeof travel === 'object')
-                return {
-                    key: travel.markerName
-                        ? 'rest.log.spellTravel'
-                        : 'rest.log.spellTravelSecret',
-                    params: {
-                        spell: String(d.name ?? ''),
-                        ...(travel.markerName && {
-                            marker: travel.markerName,
-                        }),
-                        companions: travel.companions ?? 0,
-                    },
-                };
+                return describeSpellTravel(String(d.name ?? ''), travel);
 
             return {
                 key: 'rest.log.spellCast',

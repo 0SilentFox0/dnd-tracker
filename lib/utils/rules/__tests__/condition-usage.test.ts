@@ -11,6 +11,8 @@ const EMPTY: ConditionUsage = {
     skills: [],
     artifacts: [],
     artifactSets: [],
+    classes: [],
+    backgrounds: [],
     races: [],
     feats: [],
     statusEffects: [],

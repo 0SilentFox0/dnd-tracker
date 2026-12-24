@@ -16,6 +16,7 @@ export const ARTIFACTSETS_META = {
             delegate: 'artifactSet',
             kind: 'artifact-sets',
             order: 20,
+            effectColumns: ['abilities', 'setBonus'],
             detach: 'artifactSet',
         },
     ],

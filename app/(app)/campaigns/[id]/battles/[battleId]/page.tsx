@@ -6,25 +6,11 @@ import { battleMapKeys } from '@/lib/hooks/battle-maps';
 import { battleQueryKey } from '@/lib/hooks/battles';
 import { PrefetchedQuery } from '@/lib/providers/prefetched-query';
 import { getMap } from '@/lib/server/battle-maps/library-service';
-import { getPlayerTiles } from '@/lib/server/battle-maps/player-tiles';
-import { getTileChunks } from '@/lib/server/battle-maps/tiles-service';
+import { getSceneTiles } from '@/lib/server/battle-maps/player-tiles';
 import { readBattleScene } from '@/lib/server/battles/read-battle';
 import { requireCampaignMember } from '@/lib/server/campaigns/access';
 import { readOkJson } from '@/lib/utils/api/read-json';
 import type { BattleScene } from '@/types/api';
-import type { BattleMapRef } from '@/types/battle-grid';
-import type { BattleMapTileChunks } from '@/types/battle-map';
-
-async function readTiles(
-    { mapId, version }: BattleMapRef,
-    playerBattleId: string | null
-): Promise<BattleMapTileChunks | null> {
-    if (playerBattleId) return getPlayerTiles(mapId, version, [playerBattleId]);
-
-    const chunks = await getTileChunks(mapId, version);
-
-    return chunks && { version, chunks };
-}
 
 export default async function BattlePage({
     params,
@@ -50,9 +36,7 @@ export default async function BattlePage({
 
     const tiles =
         ref && pinned?.campaignId === id
-            ? await readTiles(ref, battle.isDM ? null : battleId).catch(
-                  () => null
-              )
+            ? await getSceneTiles(ref, battle).catch(() => null)
             : null;
 
     const edges =

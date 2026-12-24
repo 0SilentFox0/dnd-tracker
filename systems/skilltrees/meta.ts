@@ -26,7 +26,13 @@ export const SKILLTREES_META = {
             order: 10,
             detach: 'mainSkill',
         },
-        { key: 'skills', model: 'Skill', delegate: 'skill', order: 11 },
+        {
+            key: 'skills',
+            model: 'Skill',
+            delegate: 'skill',
+            order: 11,
+            effectColumns: ['abilities'],
+        },
         {
             key: 'skillTrees',
             model: 'SkillTree',

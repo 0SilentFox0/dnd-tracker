@@ -10,7 +10,11 @@ import {
 } from '@/lib/utils/battle/tiles/decode-layers';
 import { deriveTileCells } from '@/lib/utils/battle/tiles/derive';
 import { revealedTiles } from '@/lib/utils/battle/tiles/revealed-tiles';
-import type { BattleMapConfig, RevealedRun } from '@/types/battle-grid';
+import type {
+    BattleMapConfig,
+    BattleMapRef,
+    RevealedRun,
+} from '@/types/battle-grid';
 import type { BattleMapTileChunks } from '@/types/battle-map';
 
 /** What the DM has revealed in any of the battles; null = one of them hides nothing the server knows of. */
@@ -73,4 +77,15 @@ export async function getPlayerTiles(
         chunks: revealedTiles(chunks, revealed),
         fogged: { blocked: [...blocked] },
     };
+}
+
+export async function getSceneTiles(
+    { mapId, version }: BattleMapRef,
+    scene: { id: string; isDM?: boolean }
+): Promise<BattleMapTileChunks | null> {
+    if (!scene.isDM) return getPlayerTiles(mapId, version, [scene.id]);
+
+    const chunks = await getTileChunks(mapId, version);
+
+    return chunks && { version, chunks };
 }

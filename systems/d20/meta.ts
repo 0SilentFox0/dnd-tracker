@@ -50,6 +50,7 @@ export const D20_META = {
             delegate: 'gameClass',
             kind: 'classes',
             order: 2,
+            effectColumns: ['features', 'subclasses'],
         },
         {
             key: 'backgrounds',
@@ -57,6 +58,7 @@ export const D20_META = {
             delegate: 'background',
             kind: 'backgrounds',
             order: 5,
+            effectColumns: ['choices'],
         },
     ],
     columnRefs: [

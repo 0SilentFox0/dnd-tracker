@@ -20,6 +20,8 @@ const empty: ConditionUsage = {
     skills: [],
     artifacts: [],
     artifactSets: [],
+    classes: [],
+    backgrounds: [],
     races: [],
     feats: [],
     statusEffects: [],
