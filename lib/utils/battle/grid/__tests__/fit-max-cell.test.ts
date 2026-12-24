@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { fitMapView, MAX_FIT_CELL_PX, MIN_TAP_CELL_PX, viewCellPx } from '../layout';
+import {
+    fitMapView,
+    MAX_FIT_CELL_PX,
+    MIN_TAP_CELL_PX,
+    viewCellPx,
+} from '../map-fit';
 
 const phone = { width: 390, height: 700 };
 

@@ -1,4 +1,4 @@
-import { type MapView, MIN_TAP_CELL_PX } from '@/lib/utils/battle/grid/layout';
+import { type MapView, MIN_TAP_CELL_PX } from '@/lib/utils/battle/grid/map-fit';
 import { clamp } from '@/lib/utils/common/clamp';
 import { clampAxisOffset } from '@/lib/utils/common/viewport-math';
 

@@ -2,17 +2,19 @@ import { describe, expect, it } from 'vitest';
 
 import { edgeSegment, edgesOfCell } from '../edge-keys';
 import {
-    cellAtScreenPoint,
     cellCenter,
     cellPolygon,
-    cellScreenPoint,
-    edgeAtScreenPoint,
-    fitMapBox,
     gridMetrics,
     mapSize,
     tokenBox,
     UNIT,
 } from '../layout';
+import { fitMapBox } from '../map-fit';
+import {
+    cellAtScreenPoint,
+    cellScreenPoint,
+    edgeAtScreenPoint,
+} from '../screen-point';
 
 import { placed } from '@/lib/utils/battle/__tests__/fixtures/placed';
 

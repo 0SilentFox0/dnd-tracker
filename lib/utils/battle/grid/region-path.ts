@@ -1,6 +1,6 @@
 import { cellKey, parseCellKey } from './geometry';
+import type { GridWindow } from './grid-window';
 import { HEX_R, hexCenter, hexNeighbors } from './hex';
-import type { GridWindow } from './layout';
 import { mapSize, unitOf } from './layout';
 
 import type { GridKind, GridPoint } from '@/types/battle-grid';

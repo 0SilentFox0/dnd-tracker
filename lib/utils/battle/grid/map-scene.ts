@@ -1,6 +1,6 @@
 import { cellKey, gridOf, inBounds } from '@/lib/utils/battle/grid/geometry';
+import type { GridWindow } from '@/lib/utils/battle/grid/grid-window';
 import { hexDisk } from '@/lib/utils/battle/grid/hex';
-import type { GridWindow } from '@/lib/utils/battle/grid/layout';
 import { cellsOf, footprintSizeOf } from '@/lib/utils/battle/grid/occupancy';
 import { feetToCells } from '@/lib/utils/battle/grid/template';
 import type { Ruleset } from '@/lib/utils/rules/schema';
