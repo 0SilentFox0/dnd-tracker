@@ -1,16 +1,16 @@
 import { useCallback, useRef } from 'react';
 
 import type { TerrainRenderer } from '@/lib/utils/canvas/terrain/renderer';
+import type { TerrainView } from '@/lib/utils/canvas/terrain/renderer-types';
 import { subscribe } from '@/lib/utils/canvas/ticker';
-import type { Viewport } from '@/lib/utils/terrain/viewport';
 
 const ANIM_FPS = 24;
 
-const ORIGIN: Viewport = { x: 0, y: 0, zoom: 1 };
+const ORIGIN: TerrainView = { x: 0, y: 0, zoom: 1 };
 
 /** When the scene is drawn: on demand, one draw per animation frame however many requests arrive, and by the animation loop. */
 export function useDrawFrames(usable: () => TerrainRenderer | null) {
-    const viewRef = useRef<Viewport | null>(null);
+    const viewRef = useRef<TerrainView | null>(null);
 
     const frameRef = useRef(0);
 
@@ -32,7 +32,7 @@ export function useDrawFrames(usable: () => TerrainRenderer | null) {
     }, [usable]);
 
     const drawView = useCallback(
-        (view: Viewport) => {
+        (view: TerrainView) => {
             viewRef.current = view;
             scheduleDraw();
         },

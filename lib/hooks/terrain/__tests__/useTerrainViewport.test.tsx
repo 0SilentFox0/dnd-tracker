@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useTerrainViewport } from '../useTerrainViewport';
 
-import { fitViewport } from '@/lib/utils/terrain/viewport';
+import { fitCamera, viewOf } from '@/lib/utils/terrain/viewport';
 
 const scene = { w: 1000, h: 1000 };
 
@@ -41,7 +41,7 @@ describe('useTerrainViewport', () => {
     it('starts at the fit viewport and sizes the backing store by dpr', () => {
         const { hook, onChange } = setup();
 
-        expect(hook.result.current.view).toEqual(fitViewport(scene, backing));
+        expect(hook.result.current.view).toEqual(viewOf(fitCamera(scene, backing)));
         expect(canvas.width).toBe(2000);
         expect(canvas.height).toBe(1000);
         expect(hook.result.current.cssScale).toBeCloseTo(hook.result.current.view.zoom / 2);
@@ -117,7 +117,7 @@ describe('useTerrainViewport', () => {
 
         act(() => hook.result.current.zoomBy(2));
 
-        expect(hook.result.current.view.zoom).not.toBe(fitViewport(scene, backing).zoom);
+        expect(hook.result.current.view.zoom).not.toBe(fitCamera(scene, backing).zoom);
 
         act(() => hook.result.current.actual());
 
@@ -125,6 +125,6 @@ describe('useTerrainViewport', () => {
 
         act(() => hook.result.current.fit());
 
-        expect(hook.result.current.view).toEqual(fitViewport(scene, backing));
+        expect(hook.result.current.view).toEqual(viewOf(fitCamera(scene, backing)));
     });
 });

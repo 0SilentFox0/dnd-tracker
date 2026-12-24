@@ -5,8 +5,7 @@ import { type RefObject, useCallback } from 'react';
 import type { useCameraFlight } from '@/lib/hooks/battle/camera/useCameraFlight';
 import { usePanPinch } from '@/lib/hooks/common';
 import { type Frame, panBy, zoomAround } from '@/lib/utils/battle/camera';
-
-const WHEEL_STEP = 1.1;
+import { wheelFactor } from '@/lib/utils/common/camera';
 
 export interface CameraGesturesOptions {
     enabled: boolean;
@@ -92,7 +91,7 @@ export function useCameraGestures({
             updateCamera(
                 zoomAround(
                     cameraRef.current,
-                    e.deltaY < 0 ? WHEEL_STEP : 1 / WHEEL_STEP,
+                    wheelFactor(e),
                     { x: e.clientX - rect.left, y: e.clientY - rect.top },
                     activeFrame
                 )

@@ -11,7 +11,7 @@ import { putTerrainScene } from '@/lib/api/terrain';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import { emptyScene } from '@/lib/utils/terrain/scene';
-import { fitViewport } from '@/lib/utils/terrain/viewport';
+import { fitCamera, viewOf } from '@/lib/utils/terrain/viewport';
 import type { TerrainOwnerRef } from '@/types/terrain';
 
 enableRealIntl();
@@ -274,7 +274,7 @@ describe('TerrainEditor', () => {
 
             await render('en');
 
-            const fit = fitViewport({ w: 100, h: 100 }, { w: 800, h: 400 });
+            const fit = viewOf(fitCamera({ w: 100, h: 100 }, { w: 800, h: 400 }));
 
             await waitFor(() => expect(stubRenderer.draw).toHaveBeenCalledWith(fit));
 

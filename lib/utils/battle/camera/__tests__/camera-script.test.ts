@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { digestOf } from '@/lib/utils/canvas/__tests__/trace';
 import {
-    type Camera,
     centerOn,
     clampCamera,
     easeCamera,
@@ -14,6 +12,8 @@ import {
     panBy,
     zoomAround,
 } from '@/lib/utils/battle/camera';
+import { digestOf } from '@/lib/utils/canvas/__tests__/trace';
+import type { Camera } from '@/lib/utils/common/camera';
 import { mulberry32 } from '@/lib/utils/common/rng';
 
 const FRAMES: Record<string, Frame> = {

@@ -1,29 +1,59 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+    aimCamera,
     clampAxisOffset,
     clampOffset,
-    focusAt,
-    INITIAL_VIEWPORT,
+    IDENTITY,
+    panCamera,
+    sheetLimits,
+    toContent,
+    toScreen,
     wheelDeltaPx,
-    zoomAt,
-} from '@/lib/utils/common/viewport-math';
+    wheelFactor,
+    zoomCamera,
+} from '@/lib/utils/common/camera';
 
 const bounds = { min: 1, max: 3 };
 
-describe('viewport-math', () => {
-    it('зум обмежується межами, зсув не виходить за карту', () => {
-        expect(zoomAt(INITIAL_VIEWPORT, 10, 0, 0, 100, 100, bounds).zoom).toBe(
-            3
-        );
+const sheet = sheetLimits(bounds, 100, 100);
+
+describe('camera', () => {
+    it('goes from the content to the screen and back', () => {
+        const cam = { zoom: 1.7, x: 12, y: -7 };
+
+        const p = toContent(cam, toScreen(cam, { x: 33, y: 44 }));
+
+        expect(p.x).toBeCloseTo(33, 9);
+        expect(p.y).toBeCloseTo(44, 9);
+    });
+
+    it('keeps the zoom in the limits and the sheet covered', () => {
+        expect(zoomCamera(IDENTITY, 10, { x: 0, y: 0 }, sheet).zoom).toBe(3);
         expect(clampOffset(50, 2, 100)).toBe(0);
         expect(clampOffset(-500, 2, 100)).toBe(-100);
     });
 
-    it('зум у точці лишає її на місці', () => {
-        const v = zoomAt(INITIAL_VIEWPORT, 2, 50, 50, 100, 100, bounds);
+    it('keeps the content under the pointer in its place', () => {
+        expect(zoomCamera(IDENTITY, 2, { x: 50, y: 50 }, sheet)).toEqual({
+            zoom: 2,
+            x: -50,
+            y: -50,
+        });
+    });
 
-        expect(v).toEqual({ zoom: 2, x: -50, y: -50 });
+    it('holds the camera even when the zoom has nowhere to go', () => {
+        expect(
+            zoomCamera({ zoom: 3, x: 40, y: -900 }, 2, { x: 0, y: 0 }, sheet)
+        ).toEqual({ zoom: 3, x: 0, y: -200 });
+    });
+
+    it('pans as far as the limits let it', () => {
+        expect(panCamera({ zoom: 2, x: -50, y: -50 }, 20, -90, sheet)).toEqual({
+            zoom: 2,
+            x: -30,
+            y: -100,
+        });
     });
 
     it('lets a cropped map pan to both edges at default zoom', () => {
@@ -31,10 +61,12 @@ describe('viewport-math', () => {
         expect(clampOffset(-500, 1, 400, 50)).toBe(-50);
         expect(clampOffset(-500, 0.5, 400, 50)).toBe(100);
         expect(
-            focusAt(INITIAL_VIEWPORT, 0, 1, 1, 400, 300, {
-                ...bounds,
-                crop: { x: 50, y: 0 },
-            })
+            aimCamera(
+                { x: 0, y: 300 },
+                { x: 200, y: 150 },
+                1,
+                sheetLimits({ ...bounds, crop: { x: 50, y: 0 } }, 400, 300)
+            )
         ).toEqual({
             zoom: 1,
             x: 50,
@@ -42,10 +74,19 @@ describe('viewport-math', () => {
         });
     });
 
-    it('focusAt центрує точку й не зменшує поточний зум', () => {
-        expect(
-            focusAt({ zoom: 2, x: 0, y: 0 }, 0.5, 0.5, 1, 100, 100, bounds)
-        ).toEqual({ zoom: 2, x: -50, y: -50 });
+    it('brings a point to the middle of the sheet', () => {
+        const middle = { x: 50, y: 50 };
+
+        expect(aimCamera(middle, middle, 2, sheet)).toEqual({
+            zoom: 2,
+            x: -50,
+            y: -50,
+        });
+    });
+
+    it('takes one notch per wheel event, whatever its size', () => {
+        expect(wheelFactor({ deltaY: -3 })).toBe(1.1);
+        expect(wheelFactor({ deltaY: 400 })).toBe(1 / 1.1);
     });
 });
 

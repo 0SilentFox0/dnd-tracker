@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { usePanPinch } from '@/lib/hooks/common';
-import { wheelDeltaPx } from '@/lib/utils/common/viewport-math';
+import { wheelDeltaPx } from '@/lib/utils/common/camera';
 import type {
     PositionedGraph,
     PositionedNode,

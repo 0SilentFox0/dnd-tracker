@@ -2,7 +2,7 @@
 
 import { type RefObject, useCallback, useRef, useState } from 'react';
 
-import { IDENTITY, useCameraFlight } from '@/lib/hooks/battle/camera/useCameraFlight';
+import { useCameraFlight } from '@/lib/hooks/battle/camera/useCameraFlight';
 import { useCameraFollow } from '@/lib/hooks/battle/camera/useCameraFollow';
 import { useCameraGestures } from '@/lib/hooks/battle/camera/useCameraGestures';
 import {
@@ -13,6 +13,7 @@ import {
     minimapPointToContent,
     zoomAround,
 } from '@/lib/utils/battle/camera';
+import { IDENTITY } from '@/lib/utils/common/camera';
 
 export interface CameraTarget {
     point: { x: number; y: number };

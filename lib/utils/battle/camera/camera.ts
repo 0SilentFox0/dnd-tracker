@@ -1,16 +1,21 @@
 import { type MapView, MIN_TAP_CELL_PX } from '@/lib/utils/battle/grid/map-fit';
+import {
+    aimCamera,
+    type Camera,
+    type CameraLimits,
+    clampAxisOffset,
+    panCamera,
+    type Point,
+    showAt,
+    toContent,
+    toScreen,
+    zoomCamera,
+} from '@/lib/utils/common/camera';
 import { clamp } from '@/lib/utils/common/clamp';
-import { clampAxisOffset } from '@/lib/utils/common/viewport-math';
 
 export interface Size {
     width: number;
     height: number;
-}
-
-export interface Camera {
-    zoom: number;
-    x: number;
-    y: number;
 }
 
 export interface Frame {
@@ -105,34 +110,28 @@ export function clampCamera(cam: Camera, frame: Frame): Camera {
     };
 }
 
+const limitsOf = (frame: Frame): CameraLimits => ({
+    ...frame.bounds,
+    hold: (cam) => clampCamera(cam, frame),
+});
+
+const centreOf = ({ width, height }: Size): Point => ({
+    x: width / 2,
+    y: height / 2,
+});
+
 export function fitAllCamera(frame: Frame): Camera {
     return clampCamera(
-        {
-            zoom: 1,
-            x: (frame.avail.width - frame.content.width) / 2,
-            y: (frame.avail.height - frame.content.height) / 2,
-        },
+        showAt(centreOf(frame.content), centreOf(frame.avail), 1),
         frame
     );
 }
 
-export function centerOn(
-    p: { x: number; y: number },
-    zoom: number,
-    frame: Frame
-): Camera {
-    const z = clamp(zoom, frame.bounds.min, frame.bounds.max);
-
-    const cam = clampCamera(
-        {
-            zoom: z,
-            x: frame.avail.width / 2 - p.x * z,
-            y: frame.avail.height / 2 - p.y * z,
-        },
+export function centerOn(p: Point, zoom: number, frame: Frame): Camera {
+    return snapCamera(
+        aimCamera(p, centreOf(frame.avail), zoom, limitsOf(frame)),
         frame
     );
-
-    return snapCamera(cam, frame);
 }
 
 export function snapCamera(cam: Camera, frame: Frame): Camera {
@@ -153,34 +152,19 @@ function snapEdge(y: number, frame: Frame, zoom: number): number {
     return y < bottom + snap && y > bottom ? bottom : y;
 }
 
-export function zoomAround(
+export const zoomAround = (
     cam: Camera,
     factor: number,
-    screen: { x: number; y: number },
+    screen: Point,
     frame: Frame
-): Camera {
-    const zoom = clamp(cam.zoom * factor, frame.bounds.min, frame.bounds.max);
+): Camera => zoomCamera(cam, factor, screen, limitsOf(frame));
 
-    if (zoom === cam.zoom) return clampCamera(cam, frame);
-
-    const lx = (screen.x - cam.x) / cam.zoom;
-
-    const ly = (screen.y - cam.y) / cam.zoom;
-
-    return clampCamera(
-        { zoom, x: screen.x - lx * zoom, y: screen.y - ly * zoom },
-        frame
-    );
-}
-
-export function panBy(
+export const panBy = (
     cam: Camera,
     dx: number,
     dy: number,
     frame: Frame
-): Camera {
-    return clampCamera({ ...cam, x: cam.x + dx, y: cam.y + dy }, frame);
-}
+): Camera => panCamera(cam, dx, dy, limitsOf(frame));
 
 export function easeCamera(
     from: Camera,
@@ -190,32 +174,26 @@ export function easeCamera(
 ): Camera {
     const e = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
 
-    const zoom = from.zoom * (to.zoom / from.zoom) ** e;
+    const centre = centreOf(avail);
 
-    const axis = (a: number, b: number, size: number) => {
-        const ca = (size / 2 - a) / from.zoom;
+    const a = toContent(from, centre);
 
-        const cb = (size / 2 - b) / to.zoom;
+    const b = toContent(to, centre);
 
-        return size / 2 - (ca + (cb - ca) * e) * zoom;
-    };
-
-    return {
-        zoom,
-        x: axis(from.x, to.x, avail.width),
-        y: axis(from.y, to.y, avail.height),
-    };
+    return showAt(
+        { x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e },
+        centre,
+        from.zoom * (to.zoom / from.zoom) ** e
+    );
 }
 
 export function inComfort(
     cam: Camera,
-    p: { x: number; y: number },
+    p: Point,
     frame: Frame,
     margin = 0.2
 ): boolean {
-    const sx = p.x * cam.zoom + cam.x;
-
-    const sy = p.y * cam.zoom + cam.y;
+    const { x: sx, y: sy } = toScreen(cam, p);
 
     const { width, height } = frame.avail;
 
