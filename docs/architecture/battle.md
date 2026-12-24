@@ -100,7 +100,7 @@ Wizards (attack, spellbook, player turn) are reducers in `lib/utils/battle/flows
 `usePlayerView({kind:"battle",id})` (`lib/hooks/common`) is a **per-window** flag in `sessionStorage` (key `player-view:<battleId>`), not shared between tabs and not persisted across sessions; toggle button (`BattlePlayerViewToggle`) and `P` key (`usePlayerViewKey`), DM only. When on, `useBattleSceneValue` forces `deriveScene` to the player branch (`effectiveDM = isDM && !playerView`) and exposes `viewer.readOnly`.
 
 - Pure visualization: no controls at all (turn, start, reset, wizards, DM drawer, map tools, quick actions are not rendered). Dice FX (`DiceStage`) stay, they are view-only.
-- Maze mode renders in the spectator role (no party fog).
+- Maze mode shows the view of a hero (`pinFirstHero`), the spectator role only when none is on the field. Fog and darkness show what the whole party sees ([who looks](#enemies-the-party-does-not-see)).
 - Hiding is **UI only**: the DM client still holds the DM payload (`pendingSummons`, `damageBreakdown`, hidden participants, enemy HP) in the network response and memory. It is not a security boundary; the mode is for showing the screen. A guard test greps components/hooks/app for raw `isDM`/`battle` reads outside `lib/hooks/battle/scene/useBattleScene.ts`.
 - Enemy observed traits may be incomplete: the DM has no `knowledge` rows.
 - The DM window in the mode does not host battle music (`isDM` is false there); the working DM window keeps hosting it.
@@ -559,7 +559,10 @@ The server sends the players no place of an enemy hidden by fog, darkness, the w
 - **Log:** `actionDetails.aimCell` is dropped when somebody unseen stands there; in stored entries (GET, the events page) an enemy's action keeps no cell at all. Module slots drop their cells in `redactSlot` (WFRP `lastCast`), a waiting creature of the enemy has no place either.
 - **Ruling 1: invisible.** The place is not sent, but the enemy stays a target and is hit with the disadvantage of the rules. A refusal reads like the one of an unknown id, so it gives no distance or direction, and spends nothing. A preview is free, so there an invisible enemy is an unknown id.
 - **Ruling 2: darkness and mazes** follow the fog rule in full (next section).
-- **Ruling 3: per party.** All players and allied creatures look together, also for a player whose hero is down or who has none. If nobody of the party stands, neither darkness, a maze nor invisibility hides anyone.
+- **Ruling 3: per party.** The server sends what all players and allied creatures see together.
+- **Who looks** is one rule for the server and the client, `lookersOf` (`lib/utils/battle/vision/lookers.ts`), taken by the fog (`fogViewOf`) and by `lightHiddenIds`: the DM (`null`) sees everybody; a player looks through their own creatures that stand on the map (`standsOnMap`; a dying hero still stands, `isFallen`); without one (hero fallen, in the reserve or not in the battle, the DM's player view) through those of the whole party and its side. If nobody of the party stands, every enemy is hidden, by the fog, the dark and an invisibility. Allies and the player's own creatures stay known.
+- A maze has its own rule who is on the field (`isOwnOnField`: everybody but the dead and the escaped), and `partySees` in `modes/maze/view.ts` gives the server and the spectator the same enemies: each player's view, with no hero on the field the view of the party's other allies, else none.
+- A hint of the pointer (`MapScene.seen`) and the note about cover in the attack lists (`useSeenParticipants`) count only those whose place the viewer sees; the server still halves the damage of a shot past a hidden enemy.
 - The DM, own heroes, allies, summons and an enemy controlled by a player keep their place. Hazards, zones and auras in the dark stay visible, as on the screen.
 - Raise the payload mark of the scene ETag (`b3`, `sceneEtag` in `read-battle.ts`) with every change of this projection, or a browser keeps the old scene behind a 304.
 

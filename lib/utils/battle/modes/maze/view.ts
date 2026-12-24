@@ -23,6 +23,7 @@ import {
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
 import { canSee, type CanSeeScene } from '@/lib/utils/battle/vision/can-see';
 import { isUnseenInvisible } from '@/lib/utils/battle/vision/invisible';
+import { playerIdsOf } from '@/lib/utils/battle/vision/lookers';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
@@ -113,9 +114,32 @@ function sightOf(
     return { cells, visibleIds };
 }
 
+/** Whom the players `userIds` see, each with their own heroes; with none of them on the field through the party's other allies there */
+function partySees(
+    map: BattleMapConfig,
+    grid: MazeGrid,
+    participants: BattleParticipant[],
+    userIds: readonly (string | null)[]
+): ReadonlySet<string> {
+    const onField = participants.filter(isOwnOnField);
+
+    const parties = userIds
+        .map((id) => onField.filter((p) => p.basicInfo.controlledBy === id))
+        .filter((own) => own.length > 0);
+
+    const litScene = mazeLitScene(map, grid, participants);
+
+    return new Set(
+        (parties.length ? parties : [onField]).flatMap((own) => [
+            ...sightOf(own, participants, grid, litScene).visibleIds,
+        ])
+    );
+}
+
 const spectatorSees = (
-    participants: BattleParticipant[]
-): ReadonlySet<string> =>
+    participants: BattleParticipant[],
+    seen: ReadonlySet<string>
+): Set<string> =>
     new Set(
         participants
             .filter(
@@ -123,12 +147,30 @@ const spectatorSees = (
                     isPlaced(p) &&
                     (isLiveHero(p) ||
                         (p.basicInfo.side !== ParticipantSide.ALLY &&
-                            inPlay(p)))
+                            inPlay(p) &&
+                            seen.has(idOf(p))))
             )
             .map(idOf)
     );
 
-/** Whom none of the players `userIds` sees; without a hero on the field they are spectators all */
+/** The server keeps the cell of an invisible enemy to itself: the lists still name it, the map has nowhere to draw it */
+const withUnplaced = (
+    visibleIds: ReadonlySet<string>,
+    participants: BattleParticipant[]
+): ReadonlySet<string> =>
+    new Set([
+        ...visibleIds,
+        ...participants
+            .filter(
+                (p) =>
+                    !isPlaced(p) &&
+                    inPlay(p) &&
+                    isUnseenInvisible(p, participants)
+            )
+            .map(idOf),
+    ]);
+
+/** Whom none of the players `userIds` sees */
 export function mazeUnseenIds(
     map: BattleMapConfig,
     participants: BattleParticipant[],
@@ -138,25 +180,9 @@ export function mazeUnseenIds(
 
     if (!grid) return new Set();
 
-    const parties = userIds
-        .map((id) =>
-            participants.filter(
-                (p) => p.basicInfo.controlledBy === id && isOwnOnField(p)
-            )
-        )
-        .filter((own) => own.length > 0);
+    const seen = partySees(map, grid, participants, userIds);
 
-    const litScene = mazeLitScene(map, grid, participants);
-
-    const seen = parties.length
-        ? parties.map(
-              (own) => sightOf(own, participants, grid, litScene).visibleIds
-          )
-        : [spectatorSees(participants)];
-
-    return new Set(
-        participants.map(idOf).filter((id) => !seen.some((s) => s.has(id)))
-    );
+    return new Set(participants.map(idOf).filter((id) => !seen.has(id)));
 }
 
 export function deriveMazeView({
@@ -222,7 +248,18 @@ export function deriveMazeView({
             ...base,
             role: 'spectator',
             cells: null,
-            visibleIds: spectatorSees(participants),
+            visibleIds: withUnplaced(
+                spectatorSees(
+                    participants,
+                    partySees(
+                        map,
+                        grid,
+                        participants,
+                        playerIdsOf(participants)
+                    )
+                ),
+                participants
+            ),
             ownIds: NO_IDS,
             showWalls: always,
             showTeleportLinks: false,
@@ -240,18 +277,13 @@ export function deriveMazeView({
         mazeLitScene(map, grid, participants)
     );
 
-    // the server keeps the cell of an invisible enemy to itself: the lists still name it, the map has nowhere to draw it
-    for (const p of participants)
-        if (!isPlaced(p) && inPlay(p) && isUnseenInvisible(p, participants))
-            visibleIds.add(idOf(p));
-
     const disguiseOf = disguiseOfViewers(own.map(idOf));
 
     return {
         ...base,
         role: 'player',
         cells,
-        visibleIds,
+        visibleIds: withUnplaced(visibleIds, participants),
         ownIds: new Set(own.map(idOf)),
         disguiseOf,
         ...(disguiseOf && {

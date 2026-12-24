@@ -36,10 +36,7 @@ import {
     eventToBattleAction,
 } from '@/lib/utils/battle/store/event-mapping';
 import { buildSnapshotState } from '@/lib/utils/battle/store/snapshot-state';
-import {
-    lightHiddenIds,
-    lightViewersOf,
-} from '@/lib/utils/battle/vision/light-hidden';
+import { lightHiddenIds } from '@/lib/utils/battle/vision/light-hidden';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { ClientBattleDelta } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
@@ -536,11 +533,10 @@ describe('an enemy in the light of a carrier nobody sees', () => {
         darkState([hero, mate, foeAt(FAR), bearer(at)]);
 
     const drawn = (scene: ReturnType<typeof get>) =>
-        lightHiddenIds(
-            scene.map,
-            scene.initiativeOrder,
-            lightViewersOf(scene.initiativeOrder, ['u1'], true)
-        );
+        lightHiddenIds(scene.map, scene.initiativeOrder, {
+            userIds: ['u1'],
+            shareAllies: true,
+        });
 
     it('is shown, and the carrier is not', () => {
         const scene = get(party(FARTHER));
@@ -602,7 +598,7 @@ describe('who is one of the party', () => {
             ).toEqual(NOWHERE);
     });
 
-    it('nothing is hidden when nobody of the party stands', () => {
+    it('every enemy is hidden when nobody of the party stands', () => {
         const down = {
             ...hero,
             combatStats: { ...hero.combatStats, status: CombatStatus.DEAD },
@@ -611,8 +607,43 @@ describe('who is one of the party', () => {
         for (const [, { map, ps }] of CAUSES)
             expect(
                 placeOf(get({ map, ps: [down, ps[3]] }).initiativeOrder)
+            ).toEqual(NOWHERE);
+    });
+
+    it('a dying hero still stands: the enemy beside is known', () => {
+        const dying: BattleParticipant = {
+            ...hero,
+            combatStats: {
+                ...hero.combatStats,
+                status: CombatStatus.UNCONSCIOUS,
+            },
+            battleData: { ...hero.battleData, dying: true },
+        };
+
+        for (const map of [DARK, MAZE])
+            expect(
+                placeOf(get({ map, ps: [dying, foeAt(NEAR)] }).initiativeOrder)
                     .position
-            ).toEqual(FAR);
+            ).toEqual(NEAR);
+    });
+
+    it('the fall of the last hero takes the places of the enemies away', async () => {
+        const down = {
+            ...hero,
+            combatStats: { ...hero.combatStats, status: CombatStatus.DEAD },
+        };
+
+        const sent = await change(darkState([hero, foeAt(NEAR)]), {
+            ps: [down, foeAt(NEAR)],
+        });
+
+        const { initiativeOrder } = sent.cached as ReturnType<typeof get>;
+
+        expect(placeOf(initiativeOrder)).toEqual(NOWHERE);
+        expect(placeOf(initiativeOrder, 'hero').position).toEqual({
+            x: 1,
+            y: 2,
+        });
     });
 
     it('a hero under an enemy spell and an invisible ally keep their place', () => {

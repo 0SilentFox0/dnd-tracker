@@ -8,6 +8,7 @@ import { cellsOf, isFallen } from '@/lib/utils/battle/grid/occupancy';
 import { hasMapMode } from '@/lib/utils/battle/modes/registry';
 import { isOffMap } from '@/lib/utils/battle/participant/off-map';
 import { hasIllusions, illusoryCellsFor } from '@/lib/utils/battle/vision/illusion';
+import { standsOnMap } from '@/lib/utils/battle/vision/lookers';
 import { visibleFrom, visibleFromMany } from '@/lib/utils/battle/vision/shadowcast';
 import type { BattleParticipant } from '@/types/battle';
 import type {
@@ -85,10 +86,7 @@ export function fogViewOfAny({
     } else {
         const viewers = participants.filter(
             (p) =>
-                !!p.battleData.position &&
-                !p.battleData.reserved &&
-                !p.battleData.escaped &&
-                !isFallen(p) &&
+                standsOnMap(p) &&
                 (isOwn(p) || sharedSides.has(p.basicInfo.side))
         );
 

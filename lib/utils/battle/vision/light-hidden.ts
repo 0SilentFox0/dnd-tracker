@@ -1,58 +1,60 @@
 import { isDimmed, litSees } from './lit-sees';
+import { type Lookers, lookersOf, standsOnMap } from './lookers';
 import { sightEnvOf } from './sight';
 
-import { isFallen } from '@/lib/utils/battle/grid/occupancy';
+import { ParticipantSide } from '@/lib/constants/battle';
 import { hasMapMode } from '@/lib/utils/battle/modes/registry';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
-/** The creatures the players `userIds` look through: their own ones that stand on the map, with `shareAllies` their whole side. */
-export function lightViewersOf(
-    participants: readonly BattleParticipant[],
-    userIds: readonly (string | null)[],
-    shareAllies = false
-): BattleParticipant[] {
-    const own = new Set(
-        participants.filter((p) => userIds.includes(p.basicInfo.controlledBy))
+/** The creatures `lookers` see through, and the sides whose place they know anyway */
+function eyesOf(participants: readonly BattleParticipant[], lookers: Lookers) {
+    const { userIds, shareAllies } = lookersOf(participants, lookers);
+
+    const own = participants.filter((p) =>
+        userIds.includes(p.basicInfo.controlledBy)
     );
 
+    // a fallen hero still has allies, a fallen enemy a player was given has not
     const sides = new Set(
-        shareAllies ? [...own].map((p) => p.basicInfo.side) : []
+        own
+            .filter(
+                (p) =>
+                    p.basicInfo.side === ParticipantSide.ALLY || standsOnMap(p)
+            )
+            .map((p) => p.basicInfo.side)
     );
 
-    return participants.filter(
-        (p) =>
-            !!p.battleData.position &&
-            !p.battleData.reserved &&
-            !p.battleData.escaped &&
-            !isFallen(p) &&
-            (own.has(p) || sides.has(p.basicInfo.side))
-    );
+    const eyes = (
+        shareAllies
+            ? participants.filter((p) => sides.has(p.basicInfo.side))
+            : own
+    ).filter(standsOnMap);
+
+    return { eyes, known: sides.add(ParticipantSide.ALLY) };
 }
 
-/** Enemies no viewer can see on a dimmed map; the party's own side is always shown and no viewers (DM) hides nothing; a map mode owns its own visibility. */
+/** Enemies the lookers do not see on a dimmed map, all of them when nobody of the party stands; null is the DM, who sees everybody. A map mode owns its own visibility. */
 export function lightHiddenIds(
     map: BattleMapConfig | null | undefined,
     participants: readonly BattleParticipant[],
-    viewers: readonly BattleParticipant[]
+    lookers: Lookers | null
 ): Set<string> {
-    if (!map || !isDimmed(map) || hasMapMode(map)) return new Set();
+    if (!lookers || !map || !isDimmed(map) || hasMapMode(map)) return new Set();
 
-    const eyes = viewers.filter((v) => v.battleData.position);
-
-    if (!eyes.length) return new Set();
-
-    const sides = new Set(eyes.map((v) => v.basicInfo.side));
+    const { eyes, known } = eyesOf(participants, lookers);
 
     const env = sightEnvOf(map, [...participants]);
 
-    const hidden = new Set<string>();
-
-    for (const p of participants) {
-        if (!p.battleData.position || sides.has(p.basicInfo.side)) continue;
-
-        if (!eyes.some((v) => litSees(map, v, p, env))) hidden.add(p.basicInfo.id);
-    }
-
-    return hidden;
+    return new Set(
+        participants
+            .filter(
+                (p) =>
+                    p.battleData.position &&
+                    !known.has(p.basicInfo.side) &&
+                    !lookers.userIds.includes(p.basicInfo.controlledBy) &&
+                    !eyes.some((v) => litSees(map, v, p, env))
+            )
+            .map((p) => p.basicInfo.id)
+    );
 }

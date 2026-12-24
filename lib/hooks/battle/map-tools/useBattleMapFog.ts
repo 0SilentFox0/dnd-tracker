@@ -8,13 +8,13 @@ import type { BattleMapScene } from '@/lib/hooks/battle/scene/useBattleMapScene'
 import { fogModeOf, fogViewOf } from '@/lib/utils/battle/fog/participant-visibility';
 import { eyesVisibleTo } from '@/lib/utils/battle/fog/sensors';
 import { deriveTileCells } from '@/lib/utils/battle/tiles/derive';
-import {
-    lightHiddenIds,
-    lightViewersOf,
-} from '@/lib/utils/battle/vision/light-hidden';
+import { lightHiddenIds } from '@/lib/utils/battle/vision/light-hidden';
 
 export function useBattleMapFog(scene: BattleMapScene) {
     const { map, participants, battle, viewer, fogTool, tileChunks } = scene;
+
+    // `participants` lacks an invisible teammate, whose eyes count as well
+    const order = battle.initiativeOrder ?? participants;
 
     const [viewAsParticipantId, setViewAsParticipantId] = useState('');
 
@@ -52,13 +52,13 @@ export function useBattleMapFog(scene: BattleMapScene) {
 
     const view = useMemo(
         () =>
-            fogViewOf({ map, fog: fogState }, participants, {
+            fogViewOf({ map, fog: fogState }, order, {
                 viewerId: viewAsUserId,
                 isDM: dmEditing,
                 tileBlocksSight,
                 shareAllies: shareVision,
             }),
-        [map, participants, viewAsUserId, dmEditing, fogState, tileBlocksSight, shareVision]
+        [map, order, viewAsUserId, dmEditing, fogState, tileBlocksSight, shareVision]
     );
 
     const remembers =
@@ -88,12 +88,12 @@ export function useBattleMapFog(scene: BattleMapScene) {
         () =>
             lightHiddenIds(
                 map,
-                participants,
+                order,
                 dmEditing
-                    ? []
-                    : lightViewersOf(participants, [viewAsUserId], shareVision)
+                    ? null
+                    : { userIds: [viewAsUserId], shareAllies: shareVision }
             ),
-        [map, participants, dmEditing, viewAsUserId, shareVision]
+        [map, order, dmEditing, viewAsUserId, shareVision]
     );
 
     const visibleParticipants = useMemo(

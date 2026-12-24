@@ -137,7 +137,7 @@ describe('deriveMazeView', () => {
         ).toBe(true);
     });
 
-    it('глядач: усі герої й активний ворог, без сплячого, телепортів і туману', () => {
+    it('глядач: усі герої й ворог, якого бачить партія, без сплячого, телепортів і туману', () => {
         const v = deriveMazeView({
             map,
             participants: all,
@@ -147,7 +147,7 @@ describe('deriveMazeView', () => {
 
         expect(v.role).toBe('spectator');
         expect(v.cells).toBeNull();
-        expect([...v.visibleIds].sort()).toEqual(['a', 'b', 'far', 'seen']);
+        expect([...v.visibleIds].sort()).toEqual(['a', 'b', 'seen']);
         expect(v.showDormant).toBe(false);
         expect(v.showTeleportLinks).toBe(false);
         expect(v.showFog).toBe(false);

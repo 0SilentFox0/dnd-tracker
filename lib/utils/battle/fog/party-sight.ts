@@ -2,7 +2,6 @@ import {
     type FogContext,
     type FogSight,
     fogSightOfPlayers,
-    playerIdsOf,
 } from './participant-visibility';
 
 import { ParticipantSide } from '@/lib/constants/battle';
@@ -12,10 +11,8 @@ import { modeUnseenIds } from '@/lib/utils/battle/modes/engine';
 import { lightEmitters } from '@/lib/utils/battle/vision/emitters';
 import { isUnseenInvisible } from '@/lib/utils/battle/vision/invisible';
 import { lightAt, type LightEmitter } from '@/lib/utils/battle/vision/light';
-import {
-    lightHiddenIds,
-    lightViewersOf,
-} from '@/lib/utils/battle/vision/light-hidden';
+import { lightHiddenIds } from '@/lib/utils/battle/vision/light-hidden';
+import { playerIdsOf } from '@/lib/utils/battle/vision/lookers';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 
@@ -64,7 +61,7 @@ function litByUnseen(
     );
 }
 
-/** What the players see together, by the rules their clients draw with: fog, darkness, map mode, invisibility. The server sends them no place of `hiddenIds`; with nobody of the party standing neither the dark nor invisibility hides. */
+/** What the players see together, by the rules their clients draw with: fog, darkness, map mode, invisibility. The server sends them no place of `hiddenIds`; with nobody of the party standing the fog, the dark and a mode hide every enemy. */
 export function partySightOf(
     ctx: FogContext,
     participants: BattleParticipant[]
@@ -81,9 +78,10 @@ export function partySightOf(
 
     const userIds = playerIdsOf(participants);
 
-    const eyes = lightViewersOf(participants, userIds, true);
-
-    const inDark = lightHiddenIds(map, participants, eyes);
+    const inDark = lightHiddenIds(map, participants, {
+        userIds,
+        shareAllies: true,
+    });
 
     const unseen = modeUnseenIds(map, participants, userIds);
 
@@ -99,7 +97,7 @@ export function partySightOf(
             continue;
 
         if (inDark.has(id) || unseen.has(id)) hiddenIds.add(id);
-        else if (eyes.length && isUnseenInvisible(p, participants)) {
+        else if (isUnseenInvisible(p, participants)) {
             hiddenIds.add(id);
             invisibleIds.add(id);
         }
