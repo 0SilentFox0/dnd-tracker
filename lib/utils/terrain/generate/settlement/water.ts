@@ -1,5 +1,5 @@
 import type { GenCtx } from '@/lib/utils/terrain/generate/settlement/context';
-import { catmull, distPoly, segInt } from '@/lib/utils/terrain/settlement/geometry';
+import { catmull, segInt } from '@/lib/utils/terrain/settlement/geometry';
 import { buildCoastFns } from '@/lib/utils/terrain/settlement/scene';
 import type { Pt } from '@/types/terrain';
 
@@ -40,15 +40,21 @@ export function setupCoast(g: GenCtx): void {
     // the shore depends on `u` alone, and a whole row or column of cells shares it
     const shore = new Map<number, number>();
 
-    const inSea = (x: number, y: number) => {
-        const [u, v] = cf.toLocal(x, y);
-
+    const shoreAt = (u: number) => {
         const known = shore.get(u) ?? cf.coastV(u);
 
         shore.set(u, known);
 
-        return v < known;
+        return known;
     };
+
+    // `toLocal` on numbers: a pair for each of the cells is most of the work
+    const inSea = [
+        (x: number, y: number) => y < shoreAt(x),
+        (x: number, y: number) => W - x < shoreAt(y),
+        (x: number, y: number) => H - y < shoreAt(x),
+        (x: number, y: number) => x < shoreAt(y),
+    ][side];
 
     g.markWhere(inSea, 4);
 }
@@ -232,6 +238,3 @@ export function waterworks(g: GenCtx): void {
 
     M.docks = spots.map((s) => ({ id: g.id(), ...s }));
 }
-
-export const riverD = (g: GenCtx, x: number, y: number): number =>
-    g.M.river ? distPoly(g.M.river.pts, x, y) - g.M.river.w / 2 : 1e9;

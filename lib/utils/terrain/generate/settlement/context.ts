@@ -2,7 +2,7 @@ import { protoType } from '@/lib/constants/terrain/settlement';
 import { type BuildingFactory, createBuildingFactory, type Dice } from '@/lib/utils/terrain/generate/settlement/building';
 import { KIND_PARAMS } from '@/lib/utils/terrain/generate/settlement/kinds';
 import { createOccupancy, type Occupancy } from '@/lib/utils/terrain/generate/settlement/occupancy';
-import { distPoly } from '@/lib/utils/terrain/settlement/geometry';
+import { createReach } from '@/lib/utils/terrain/generate/settlement/river-reach';
 import { hashSeed, makeNoise, mulberry32, type ProtoNoise } from '@/lib/utils/terrain/settlement/rng';
 import { type CoastFns, emptySettlement } from '@/lib/utils/terrain/settlement/scene';
 import type { Settlement, SettlementKind } from '@/types/terrain';
@@ -33,6 +33,8 @@ export interface GenCtx extends Dice, Occupancy, BuildingFactory {
     cf: CoastFns | null;
     id(): number;
     inWater(x: number, y: number, m?: number): boolean;
+    /** Whether the bank is less than `m` away. */
+    nearRiver(x: number, y: number, m: number): boolean;
     inCoast(x: number, y: number): boolean;
 }
 
@@ -63,6 +65,8 @@ export function createGenCtx(o: GenOpts): GenCtx {
 
     const id = () => nextId++;
 
+    let reach: ReturnType<typeof createReach> | null = null;
+
     const g: GenCtx = {
         W,
         H,
@@ -87,11 +91,17 @@ export function createGenCtx(o: GenOpts): GenCtx {
 
             return v < g.cf.coastV(u);
         },
-        inWater: (x, y, m = 0) => g.inCoast(x, y) || inRiver(x, y, m),
-    };
+        inWater: (x, y, m = 0) => g.inCoast(x, y) || g.nearRiver(x, y, m),
+        nearRiver: (x, y, m) => {
+            const { river } = g.M;
 
-    const inRiver = (x: number, y: number, m: number) =>
-        !!g.M.river && distPoly(g.M.river.pts, x, y) < g.M.river.w / 2 + m;
+            if (!river) return false;
+
+            reach ??= createReach(river.pts);
+
+            return reach(x, y, river.w / 2 + m);
+        },
+    };
 
     return g;
 }

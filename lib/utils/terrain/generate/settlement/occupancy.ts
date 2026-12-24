@@ -61,26 +61,33 @@ export function createOccupancy(W: number, H: number): Occupancy {
         }
     };
 
+    /** Widens what is marked along each of `lines` by `by` cells to both sides. */
+    const spread = (lines: number, length: number, step: number, next: number, by: number) => {
+        for (let l = 0; l < lines; l++) {
+            const start = l * next;
+
+            // the last marked cell passed; what is written behind it is never read again as marked
+            let last = -Infinity;
+
+            for (let i = 0; i < length; i++) {
+                const at = start + i * step;
+
+                if (G[at] === 1) {
+                    for (let k = Math.max(0, i - by, last + 1); k < i; k++) G[start + k * step] = 1;
+
+                    last = i;
+                } else if (i - last <= by) G[at] = 2;
+            }
+
+            for (let i = 0; i < length; i++) if (G[start + i * step] === 2) G[start + i * step] = 1;
+        }
+    };
+
     const markWhere = (pred: (x: number, y: number) => boolean, dilate: number) => {
         for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) if (pred(i * GS, j * GS)) G[j * GW + i] = 1;
 
-        const g2 = G.slice();
-
-        for (let j = 0; j < GH; j++) {
-            for (let i = 0; i < GW; i++) {
-                if (!g2[j * GW + i]) continue;
-
-                for (let dj = -dilate; dj <= dilate; dj++) {
-                    for (let di = -dilate; di <= dilate; di++) {
-                        const a = i + di;
-
-                        const b = j + dj;
-
-                        if (a >= 0 && b >= 0 && a < GW && b < GH) G[b * GW + a] = 1;
-                    }
-                }
-            }
-        }
+        spread(GH, GW, 1, GW, dilate);
+        spread(GW, GH, GW, 1, dilate);
     };
 
     const polyFree = (p: Pt[], step = GS * 2) => {

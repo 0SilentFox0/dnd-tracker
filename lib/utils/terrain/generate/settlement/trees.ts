@@ -1,7 +1,9 @@
 import type { GenCtx } from '@/lib/utils/terrain/generate/settlement/context';
-import { riverD } from '@/lib/utils/terrain/generate/settlement/water';
 import { pip } from '@/lib/utils/terrain/settlement/geometry';
 import type { STree } from '@/types/terrain';
+
+/** Willows grow this near to the river. */
+const SHORE = 44;
 
 export function scatterTrees(g: GenCtx): void {
     const { W, H, rr, R, N, M, isV } = g;
@@ -26,15 +28,15 @@ export function scatterTrees(g: GenCtx): void {
 
             const forest = f + 0.07 * (dc / 500) > thr && R() < 0.7;
 
-            const rd = riverD(g, x, y);
+            const shore = !forest && g.nearRiver(x, y, SHORE);
 
-            if (!forest && R() > 0.014 && !(rd < 44 && R() < 0.06)) continue;
+            if (!forest && R() > 0.014 && !(shore && R() < 0.06)) continue;
 
             let sp: STree['sp'];
 
             let r: number;
 
-            if (!forest && rd < 44 && R() < 0.5) {
+            if (shore && R() < 0.5) {
                 sp = 'willow';
                 r = rr(11, 16);
             } else if (!forest && R() < 0.35) {
