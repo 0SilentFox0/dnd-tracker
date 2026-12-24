@@ -6,6 +6,9 @@ import { cn } from '@/lib/utils';
 
 const LEVELS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
 
+const slotLabel = (level: number, left: number) =>
+    level === 0 || left === Infinity ? '∞' : left;
+
 export function LevelBookmarks({
     level,
     slotOf,
@@ -34,7 +37,7 @@ export function LevelBookmarks({
                                 ? spellLevelRoman(l)
                                 : t('bookmark', {
                                       level: spellLevelRoman(l),
-                                      slots: l === 0 ? '∞' : slotOf(l),
+                                      slots: slotLabel(l, slotOf(l)),
                                   })
                         }
                         onClick={() => onLevel(l)}
@@ -49,7 +52,7 @@ export function LevelBookmarks({
                             {spellLevelRoman(l)}
                             {!hideSlots && (
                                 <span className="font-sans text-xs">
-                                    {l === 0 ? '∞' : slotOf(l)}
+                                    {slotLabel(l, slotOf(l))}
                                 </span>
                             )}
                         </span>
