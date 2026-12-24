@@ -220,7 +220,7 @@ export function rulesetPatchSchemaFor(
                     .array(z.string().regex(MODULE_ID_RE))
                     .max(32)
                     .describe(
-                        `Complete list of enabled add-on module ids; a module that is on by default is left out, "-id" switches it off; allowed: ${listableModules().join(', ')}`
+                        `Every enabled add-on id but default ones; "-id" switches one off. Ids: ${listableModules().join(', ')}`
                     )
                     .optional(),
             })
