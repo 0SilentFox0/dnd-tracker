@@ -298,6 +298,7 @@
     "requestSize": "The selected set is too large. Choose fewer categories or sections.",
     "forbidden": "Only the campaign DM has access, via a session.",
     "runNotFound": "Import run not found.",
+    "compendiumUnsupported": "The rules of this campaign do not support JSON compendium import.",
     "importFailed": "The import failed. No partial record was committed; try again with the same key.",
     "fileSize": "The file is too large: 3 MiB maximum. Choose a smaller file.",
     "parsingTimeout": "Parsing took too long. Choose a smaller file.",

@@ -171,4 +171,9 @@ export function assertSystemContract(
     ).toBe(!!definition.heroBuild);
 
     if (ui.hero) expect(definition.heroBuild).toBeDefined();
+
+    expect(
+        !!server.compendium,
+        'the flag of the compendium import comes together with its adapters'
+    ).toBe(!!definition.compendium);
 }

@@ -6,7 +6,7 @@ import { context, goblin, participant } from './fixtures';
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
-import { adaptCompendium } from '@/lib/server/compendium-import/adapt';
+import { adaptCompendium } from '@/systems/d20/server/compendium/adapt';
 import type { BattleParticipant } from '@/types/battle';
 
 const entry = adaptCompendium({

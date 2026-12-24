@@ -13,7 +13,7 @@ import { controlAnimal, speedAtLeast } from './target-filter';
 import { terrainZoneSpell, wallSpell } from './zone-terrain';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
-import type { Translator } from '@/lib/i18n/translator';
+import type { Translator } from '@/lib/server/systems/kit/compendium';
 
 export interface SpellPatternInput {
     t: Translator;

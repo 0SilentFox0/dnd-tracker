@@ -1,10 +1,11 @@
+import { buildMediaQueue, summarizeQueue } from '../media/queue';
+import type { ImportPlan } from '../plan';
 import {
     type CustomConditionRule,
-    deriveCustomConditions,
-} from '../adapters/custom-conditions';
-import { buildMediaQueue, summarizeQueue } from '../media/queue';
-import { ADAPTER_VERSION, type ImportPlan } from '../plan';
-import { type ImportIssue, issue, type TargetKind } from '../types';
+    type ImportIssue,
+    issue,
+    type TargetKind,
+} from '../types';
 import {
     CLASSES_RULE_PATH,
     CompendiumReport,
@@ -25,6 +26,16 @@ const CLASS_DEPENDENT_KINDS = new Set<TargetKind>([
 interface ClassesMode {
     enabled: boolean;
     exists: boolean;
+}
+
+export interface PlannedImport {
+    plan: ImportPlan;
+    adapterVersion: string;
+    sources: JsonRecord[];
+    embedded?: Record<string, number>;
+    hasCharacters?: boolean;
+    classesMode?: ClassesMode;
+    customRules: CustomConditionRule[];
 }
 
 export function classesModeOf(
@@ -51,7 +62,7 @@ export function classesModeOf(
 }
 
 export function customConditionsToOffer(
-    root: JsonRecord,
+    rules: CustomConditionRule[],
     input: ImportInput,
     ctx: RepositoryContext
 ): CustomConditionRule[] {
@@ -66,9 +77,7 @@ export function customConditionsToOffer(
         ...patched.map((c) => (isRecord(c) ? c.key : undefined)),
     ]);
 
-    return deriveCustomConditions(root).flatMap((d) =>
-        d.rule && !known.has(d.rule.key) ? [d.rule] : []
-    );
+    return rules.filter((rule) => !known.has(rule.key));
 }
 
 function reportRows(
@@ -187,13 +196,16 @@ function categoryCounts(
 }
 
 export function reportOf(
-    plan: ImportPlan,
     root: JsonRecord,
-    sources: JsonRecord[],
-    embedded: Record<string, number> = {},
-    hasCharacters?: boolean,
-    classesMode?: ClassesMode,
-    customRules: CustomConditionRule[] = []
+    {
+        plan,
+        adapterVersion,
+        sources,
+        embedded = {},
+        hasCharacters,
+        classesMode,
+        customRules,
+    }: PlannedImport
 ): CompendiumReport {
     const counts = {
         created: 0,
@@ -239,7 +251,7 @@ export function reportOf(
         editionSummary[row.edition] = (editionSummary[row.edition] ?? 0) + 1;
 
     return {
-        adapterVersion: ADAPTER_VERSION,
+        adapterVersion,
         counts,
         rows,
         sources,

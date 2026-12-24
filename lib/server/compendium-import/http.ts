@@ -12,6 +12,7 @@ import {
 import { prismaImportRepository } from './repository';
 import { type CompendiumReport, confirmImport, previewImport } from './service';
 import {
+    type CompendiumServer,
     type ImportIssue,
     translateCompendiumIssue,
     translateCompendiumReport,
@@ -74,7 +75,8 @@ async function boundedBody<S extends z.ZodType>(
 function statusOf(code: string) {
     if (code === 'FORBIDDEN') return 403;
 
-    if (code === 'RUN_NOT_FOUND') return 404;
+    if (code === 'RUN_NOT_FOUND' || code === 'COMPENDIUM_UNSUPPORTED')
+        return 404;
 
     if (/PREVIEW_|IDEMPOTENCY_CONFLICT/.test(code))
         return code === 'PREVIEW_SECRET_REQUIRED' ? 503 : 409;
@@ -196,7 +198,11 @@ async function mediaResponse({ req, actor }: RouteScope) {
     }
 }
 
-async function importResponse(mode: 'preview' | 'confirm', scope: RouteScope) {
+async function importResponse(
+    mode: 'preview' | 'confirm',
+    scope: RouteScope,
+    compendium: CompendiumServer
+) {
     const { req, actor, t, locale } = scope;
 
     const secret = process.env.COMPENDIUM_PREVIEW_SECRET ?? '';
@@ -225,7 +231,11 @@ async function importResponse(mode: 'preview' | 'confirm', scope: RouteScope) {
         return privateJson({
             ...preview,
             report: translateCompendiumReport(t, preview.report),
-            ...previewPresentation(input, preview.report.nextActions),
+            ...previewPresentation(
+                compendium,
+                input,
+                preview.report.nextActions
+            ),
         });
     }
 
@@ -309,18 +319,6 @@ export function compendiumRoute(mode: Mode) {
 
             if (!rate.allowed) return rateLimitResponse(rate);
 
-            if (mode === 'confirm') {
-                const daily = await checkDailyLimit(
-                    actor.userId,
-                    'contentImport'
-                );
-
-                if (daily) return daily;
-            }
-
-            if (mode === 'options')
-                return privateJson(await importTargetOptions(actor));
-
             const locale = await getRequestLocale();
 
             const url = new URL(req.url);
@@ -335,13 +333,30 @@ export function compendiumRoute(mode: Mode) {
                 offset: clamp(Number(url.searchParams.get('offset')) || 0, 0, 100_000),
             };
 
-            if (mode === 'reports') return await reportsResponse(scope);
-
+            // Source notes of a campaign stay readable under any rules; the rest needs the adapters.
             if (mode === 'entries') return await entriesResponse(scope);
+
+            const compendium = await prismaImportRepository.compendium(actor);
+
+            if (mode === 'options')
+                return privateJson(await importTargetOptions(actor));
+
+            if (mode === 'reports') return await reportsResponse(scope);
 
             if (mode === 'media') return await mediaResponse(scope);
 
-            return await withHeavySlot(() => importResponse(mode, scope));
+            if (mode === 'confirm') {
+                const daily = await checkDailyLimit(
+                    actor.userId,
+                    'contentImport'
+                );
+
+                if (daily) return daily;
+            }
+
+            return await withHeavySlot(() =>
+                importResponse(mode, scope, compendium)
+            );
         } catch (error) {
             return failureResponse(error);
         }

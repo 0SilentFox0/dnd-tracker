@@ -1,12 +1,16 @@
-import { nestedId } from '../identity';
-import type { AdapterContext, CompendiumRef } from '../types';
-import { ABILITIES, array, num, object, str, uidRef } from './shared';
+import { ABILITIES, uidRef } from './shared';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
 import { CHOICE_LIMITS } from '@/lib/constants/choices';
 import { schoolByCode } from '@/lib/constants/spell-groups';
-import type { Translator } from '@/lib/i18n/translator';
+import {
+    type AdapterContext,
+    type CompendiumRef,
+    nestedId,
+    type Translator,
+} from '@/lib/server/systems/kit/compendium';
 import { isRecord } from '@/lib/utils/common/is-record';
+import { array, num, object, str } from '@/lib/utils/common/json-read';
 
 interface SpellChoice {
     id: string;

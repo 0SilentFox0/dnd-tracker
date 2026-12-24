@@ -1,15 +1,15 @@
 import { renderEntries } from '../entries';
-import { array, str } from './shared';
 
 import { type AbilityKey } from '@/lib/constants/abilities';
 import type { WeaponTrait } from '@/lib/constants/weapon-traits';
-import { getProficiencyBonus } from '@/lib/utils/common/calculations';
-import { parseDice } from '@/lib/utils/common/dice';
 import {
     engineAttackMod,
     multiattackCount,
     withFlat,
-} from '@/lib/utils/units/monster-attacks';
+} from '@/lib/server/systems/kit/compendium';
+import { getProficiencyBonus } from '@/lib/utils/common/calculations';
+import { parseDice } from '@/lib/utils/common/dice';
+import { array, str } from '@/lib/utils/common/json-read';
 
 export interface MonsterStats {
     scores: Partial<Record<AbilityKey, number>> | null;

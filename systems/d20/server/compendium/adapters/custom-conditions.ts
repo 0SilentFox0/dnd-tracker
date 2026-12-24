@@ -1,20 +1,12 @@
 import { renderEntries } from '../entries';
-import { array, object, str } from './shared';
 
 import {
-    type CONDITION_KEYS,
+    type ConditionMarker,
     CUSTOM_CONDITION_KEY_RE,
-} from '@/lib/utils/abilities/schema/kinds';
+    type CustomConditionRule,
+} from '@/lib/server/systems/kit/compendium';
+import { array, object, str } from '@/lib/utils/common/json-read';
 import { allConditionKeys } from '@/lib/utils/rules/systems/lookup';
-
-type Marker = (typeof CONDITION_KEYS)[number];
-
-export interface CustomConditionRule {
-    key: string;
-    name: string;
-    description: string;
-    markers: Marker[];
-}
 
 export interface CustomConditionDerivation {
     rule: CustomConditionRule | null;
@@ -25,7 +17,7 @@ export interface CustomConditionDerivation {
 
 const NEGATION = /\b(?:can'?t|cannot|can not|unable to)\b/i;
 
-const NEGATED_PHRASES: Array<[RegExp, Marker[]]> = [
+const NEGATED_PHRASES: Array<[RegExp, ConditionMarker[]]> = [
     [/\battack\b/i, ['disable_melee_attacks', 'disable_ranged_attacks']],
     [
         /\bcast a spell that (?:affects|targets) an enemy\b/i,
@@ -51,10 +43,10 @@ export const customConditionKey = (name: string): string | null => {
 };
 
 export function conditionMarkers(text: string): {
-    markers: Marker[];
+    markers: ConditionMarker[];
     recognized: boolean;
 } {
-    const markers = new Set<Marker>();
+    const markers = new Set<ConditionMarker>();
 
     let unmatched = false;
 

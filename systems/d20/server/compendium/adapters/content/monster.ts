@@ -1,5 +1,4 @@
 import { renderEntries } from '../../entries';
-import { type Adapter, type AdapterContext, issue } from '../../types';
 import {
     type MonsterStats,
     parseAttack,
@@ -13,19 +12,18 @@ import {
     legendaryResistances,
     saveProficiencies,
 } from '../monster-traits';
-import {
-    ABILITIES,
-    array,
-    description,
-    num,
-    object,
-    str,
-    unsupported,
-} from '../shared';
+import { ABILITIES, description, unsupported } from '../shared';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
-import type { Ability } from '@/lib/utils/abilities/schema';
-import { battleSpeed, coreTrait } from '@/lib/utils/units/monster-core-traits';
+import {
+    type Ability,
+    type Adapter,
+    type AdapterContext,
+    battleSpeed,
+    coreTrait,
+    issue,
+} from '@/lib/server/systems/kit/compendium';
+import { array, num, object, str } from '@/lib/utils/common/json-read';
 
 const MONSTER_FIELDS = [
     'trait',

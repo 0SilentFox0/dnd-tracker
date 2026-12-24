@@ -9,6 +9,7 @@ import {
 } from '../service';
 
 import { COMPENDIUM_LIMITS, CompendiumError } from '@/lib/utils/compendium-import/parse';
+import { D20_COMPENDIUM } from '@/systems/d20/server/compendium';
 
 const actor = {
     campaignId: 'c',
@@ -53,6 +54,7 @@ function repository() {
 
     const repo: ImportRepository = {
         authorize: async () => undefined,
+        compendium: async () => D20_COMPENDIUM,
         loadContext: async () => ({ campaignId: 'c', existing: state.entries }),
         findRun: async (_actor, key) =>
             state.runs.get(key) as Awaited<
@@ -410,6 +412,60 @@ describe('preview and atomic confirmation', () => {
                 db.repo
             )
         ).rejects.toThrow(/INPUT/);
+    });
+    it('marks the report and the stored entries with the version of the adapters', async () => {
+        const db = repository();
+
+        const save = vi.spyOn(db.repo, 'saveEntry');
+
+        const preview = await previewImport(actor, input, secret, db.repo);
+
+        const report = await confirmImport(
+            actor,
+            input,
+            preview.token,
+            'version',
+            secret,
+            db.repo
+        );
+
+        expect(preview.report.adapterVersion).toBe('5etools-2');
+        expect(report.adapterVersion).toBe('5etools-2');
+        expect(save).toHaveBeenCalledWith(
+            actor,
+            expect.objectContaining({ adapterVersion: '5etools-2' })
+        );
+    });
+    it('a new version of the adapters makes an open preview stale', async () => {
+        const db = repository();
+
+        const preview = await previewImport(actor, input, secret, db.repo);
+
+        const writers = observeWrites(db.repo);
+
+        db.repo.compendium = async () => ({
+            ...D20_COMPENDIUM,
+            version: 'next',
+        });
+
+        await expect(
+            confirmImport(actor, input, preview.token, 'new', secret, db.repo)
+        ).rejects.toMatchObject({ code: 'PREVIEW_STALE' });
+        expectNoWrites(writers);
+    });
+    it('stops before planning when the rules of the campaign have no adapters', async () => {
+        const db = repository();
+
+        const load = vi.spyOn(db.repo, 'loadContext');
+
+        db.repo.compendium = async () => {
+            throw new CompendiumError('COMPENDIUM_UNSUPPORTED');
+        };
+
+        await expect(
+            previewImport(actor, input, secret, db.repo)
+        ).rejects.toMatchObject({ code: 'COMPENDIUM_UNSUPPORTED' });
+        expect(load).not.toHaveBeenCalled();
     });
     it('preview never writes; confirm writes once and duplicate submission is idempotent', async () => {
         const db = repository();

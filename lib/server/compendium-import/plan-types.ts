@@ -2,7 +2,6 @@ import type { AdaptedEntry, Edition, ImportIssue } from './types';
 
 import type { JsonRecord } from '@/lib/utils/compendium-import/parse';
 
-export const ADAPTER_VERSION = '5etools-2';
 export interface ExistingEntry {
     key: string;
     edition?: Edition;
@@ -14,6 +13,7 @@ export interface ExistingEntry {
 }
 export interface PlanContext {
     campaignId: string;
+    adapterVersion?: string;
     allowMixedEdition?: boolean;
     existing: ExistingEntry[];
     bindings?: Record<string, ExistingEntry>;
@@ -33,6 +33,8 @@ export interface PlannedWrite extends AdaptedEntry {
         { kind: AdaptedEntry['kind']; id: string }
     >;
 }
+/** A planned write as it is stored */
+export type SavedWrite = PlannedWrite & { adapterVersion: string };
 export interface ImportPlan {
     writes: PlannedWrite[];
     errors: ImportIssue[];

@@ -1,6 +1,6 @@
-import { derivedTranslator } from '../../../derived-text';
-import { spellCast } from '../../spell-cast';
-import { deriveSpell } from '../../spell-derive';
+import { derivedTranslator } from '@/lib/server/compendium-import/derived-text';
+import { spellCast } from '@/systems/d20/server/compendium/adapters/spell-cast';
+import { deriveSpell } from '@/systems/d20/server/compendium/adapters/spell-derive';
 
 const base = {
     name: 'Synthetic Spell',

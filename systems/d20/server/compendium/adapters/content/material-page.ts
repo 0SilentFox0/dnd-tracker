@@ -1,10 +1,13 @@
 import { renderEntryBlocks } from '../../entries';
-import { nestedId } from '../../identity';
-import { mediaIdOf, type MediaRef } from '../../media/types';
-import { type Adapter } from '../../types';
-import { str } from '../shared';
 
-import { buildSearchText } from '@/lib/utils/scenario/search-text';
+import {
+    type Adapter,
+    buildSearchText,
+    mediaIdOf,
+    type MediaRef,
+    nestedId,
+} from '@/lib/server/systems/kit/compendium';
+import { str } from '@/lib/utils/common/json-read';
 import type { RichNode, ScenarioContent } from '@/types/scenario';
 
 export const materialPage: Adapter = (row, ctx) => {

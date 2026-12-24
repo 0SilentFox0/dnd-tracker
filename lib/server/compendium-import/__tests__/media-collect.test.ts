@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { adaptCompendium } from '../adapt';
 import { collectEntryMedia } from '../media/collect';
 import { MEDIA_LIMITS, mediaIdOf } from '../media/types';
 import { normalizeMediaUrl } from '../media/url';
 import sample from './fixtures/media-sample.json';
+
+import { adaptCompendium } from '@/systems/d20/server/compendium/adapt';
 
 const adapted = adaptCompendium(sample);
 

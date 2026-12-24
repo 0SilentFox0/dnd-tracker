@@ -1,5 +1,4 @@
 import { resistFlags } from './race-traits';
-import { num } from './shared';
 
 import {
     MAX_DURATION_ROUNDS,
@@ -7,9 +6,13 @@ import {
     ROUNDS_PER_HOUR,
     ROUNDS_PER_MINUTE,
 } from '@/lib/constants/duration';
-import type { Translator } from '@/lib/i18n/translator';
-import type { Ability, Effect } from '@/lib/utils/abilities/schema';
+import type {
+    Ability,
+    Effect,
+    Translator,
+} from '@/lib/server/systems/kit/compendium';
 import { clamp } from '@/lib/utils/common/clamp';
+import { num } from '@/lib/utils/common/json-read';
 
 const SIGNED = /^([+-]\d+)$/;
 

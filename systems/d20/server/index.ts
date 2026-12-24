@@ -19,6 +19,7 @@ export const D20_MODULE_SERVER: SystemServer = {
     balance: D20_BALANCE,
     operations: D20_OPERATIONS,
     hero: D20_HERO_SERVER,
+    compendium: async () => (await import('./compendium')).D20_COMPENDIUM,
     contentKinds: {
         classes: { resource: classesResource },
         backgrounds: { resource: backgroundsResource },

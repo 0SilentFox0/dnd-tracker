@@ -2,6 +2,7 @@ import { buildMediaQueue } from './media/queue';
 import {
     classesModeOf,
     customConditionsToOffer,
+    type PlannedImport,
     reportOf,
 } from './service/report';
 import { requireActor, signingKey, tokenData, tokenFor } from './service/token';
@@ -11,44 +12,61 @@ import {
     ImportRepository,
     validatedInput,
 } from './service/types';
-import { adaptCompendium } from './adapt';
 import { digest } from './identity';
-import { ADAPTER_VERSION, buildImportPlan, type PlannedWrite } from './plan';
-import { type AdaptedEntry, issue } from './types';
+import { buildImportPlan, type PlannedWrite } from './plan';
+import { type AdaptedEntry, type CompendiumServer, issue } from './types';
 
 import type { Locale } from '@/lib/i18n/config';
 import { remapIds } from '@/lib/server/templates/remap-ids';
 import type { Actor } from '@/lib/utils/api/actor';
 import {
     byteLength,
+    type Compendium,
     COMPENDIUM_LIMITS,
     CompendiumError,
     parseCompendium,
 } from '@/lib/utils/compendium-import/parse';
 
-function readInput(input: ImportInput) {
+interface ImportSource {
+    root: Compendium;
+    compendium: CompendiumServer;
+    fingerprint: string;
+}
+
+async function readInput(
+    actor: Actor,
+    input: ImportInput,
+    repository: ImportRepository
+): Promise<ImportSource> {
     // Account for JSON escaping in the actual transport, not just source-file bytes.
     if (byteLength(JSON.stringify(input)) > COMPENDIUM_LIMITS.requestBytes)
         throw new CompendiumError('REQUEST_SIZE');
 
     const root = parseCompendium(input.json);
 
+    const compendium = await repository.compendium(actor);
+
     return {
         root,
-        fingerprint: digest({ ...input, json: root, version: ADAPTER_VERSION }),
+        compendium,
+        fingerprint: digest({
+            ...input,
+            json: root,
+            version: compendium.version,
+        }),
     };
 }
 
 async function planFor(
     actor: Actor,
     input: ImportInput,
-    root: ReturnType<typeof parseCompendium>,
+    { root, compendium }: ImportSource,
     repository: ImportRepository,
     locale?: Locale
-) {
+): Promise<PlannedImport> {
     const started = Date.now();
 
-    const adapted = adaptCompendium(root, { ...input, locale });
+    const adapted = compendium.adapt(root, { ...input, locale });
 
     const ctx = await repository.loadContext(actor, input, adapted.entries);
 
@@ -66,6 +84,7 @@ async function planFor(
         { ...adapted, entries: entries.filter(kindActive) },
         {
             ...ctx,
+            adapterVersion: compendium.version,
             overwriteKeys: input.overwriteKeys,
             excludedKeys: input.excludedKeys,
             allowMixedEdition: input.allowMixedEdition,
@@ -82,11 +101,16 @@ async function planFor(
 
     return {
         plan,
+        adapterVersion: compendium.version,
         sources: adapted.sources,
         embedded: adapted.embedded,
         hasCharacters: ctx.hasCharacters,
         classesMode: classesModeOf(plan, input, ctx),
-        customRules: customConditionsToOffer(root, input, ctx),
+        customRules: customConditionsToOffer(
+            compendium.customConditions(root),
+            input,
+            ctx
+        ),
     };
 }
 
@@ -102,22 +126,13 @@ export async function previewImport(
     input = validatedInput(input);
     await repository.authorize(actor);
 
-    const { root, fingerprint } = readInput(input);
+    const source = await readInput(actor, input, repository);
 
-    const { plan, sources, embedded, hasCharacters, classesMode, customRules } =
-        await planFor(actor, input, root, repository, locale);
+    const planned = await planFor(actor, input, source, repository, locale);
 
     return {
-        token: tokenFor(actor, fingerprint, plan.hash, secret),
-        report: reportOf(
-            plan,
-            root,
-            sources,
-            embedded,
-            hasCharacters,
-            classesMode,
-            customRules
-        ),
+        token: tokenFor(actor, source.fingerprint, planned.plan.hash, secret),
+        report: reportOf(source.root, planned),
     };
 }
 
@@ -137,7 +152,9 @@ export async function confirmImport(
     if (!/^[a-zA-Z0-9_-]{1,100}$/.test(idempotencyKey))
         throw new CompendiumError('IDEMPOTENCY_KEY');
 
-    const { root, fingerprint } = readInput(input);
+    const source = await readInput(actor, input, repository);
+
+    const { fingerprint } = source;
 
     const requestHash = digest({ fingerprint, token });
 
@@ -155,14 +172,9 @@ export async function confirmImport(
 
         const signed = tokenData(actor, token, fingerprint, secret);
 
-        const {
-            plan,
-            sources,
-            embedded,
-            hasCharacters,
-            classesMode,
-            customRules,
-        } = await planFor(actor, input, root, tx, locale);
+        const planned = await planFor(actor, input, source, tx, locale);
+
+        const { plan, sources, adapterVersion } = planned;
 
         if (signed.planHash !== plan.hash)
             throw new CompendiumError('PREVIEW_STALE');
@@ -192,6 +204,7 @@ export async function confirmImport(
         for (const row of applied.filter((r) => r.provenance !== false))
             await tx.saveEntry(actor, {
                 ...row,
+                adapterVersion,
                 body: remapIds(row.body, idMap),
                 baseline: remapIds(row.baseline, idMap),
                 resolvedBindings: remapIds(row.resolvedBindings, idMap),
@@ -205,18 +218,7 @@ export async function confirmImport(
             await tx.applyRules(actor, input.rulesPatch);
         }
 
-        const report = remapIds(
-            reportOf(
-                plan,
-                root,
-                sources,
-                embedded,
-                hasCharacters,
-                classesMode,
-                customRules
-            ),
-            idMap
-        );
+        const report = remapIds(reportOf(source.root, planned), idMap);
 
         const queue = buildMediaQueue(
             applied.map((r) => ({

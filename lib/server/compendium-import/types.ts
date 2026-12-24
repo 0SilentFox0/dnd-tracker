@@ -4,6 +4,7 @@ import type { ErrorParams } from '@/lib/constants/api-errors';
 import type { Locale } from '@/lib/i18n/config';
 import type { Translator } from '@/lib/i18n/translator';
 import type { ContentKind } from '@/lib/server/content/define-resource';
+import type { CONDITION_KEYS } from '@/lib/utils/abilities/schema/kinds';
 import type { Compendium, JsonRecord } from '@/lib/utils/compendium-import/parse';
 
 export type Edition = 'classic' | 'one' | 'unknown';
@@ -62,6 +63,21 @@ export interface AdaptOptions {
     excludedPaths?: readonly string[];
     categories?: readonly string[];
     sourceBindings?: Readonly<Record<string, string>>;
+}
+export type ConditionMarker = (typeof CONDITION_KEYS)[number];
+export interface CustomConditionRule {
+    key: string;
+    name: string;
+    description: string;
+    markers: ConditionMarker[];
+}
+/** What a rule system gives the pipeline: the file format, read into the content of its campaigns */
+export interface CompendiumServer {
+    /** Part of the preview fingerprint and of every stored entry: a new value asks for a new preview */
+    version: string;
+    adapt(root: Compendium, options: AdaptOptions): AdaptedCompendium;
+    /** Conditions of the file as campaign rules, known ones included */
+    customConditions(root: Compendium): CustomConditionRule[];
 }
 export type Adapter = (
     row: JsonRecord,

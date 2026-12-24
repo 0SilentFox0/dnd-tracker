@@ -7,6 +7,8 @@ const mocks = vi.hoisted(() => ({
     preview: vi.fn(),
     confirm: vi.fn(),
     authorize: vi.fn(),
+    compendium: vi.fn(),
+    options: vi.fn(),
     runs: vi.fn(),
     entry: vi.fn(),
     rate: vi.fn(),
@@ -15,11 +17,14 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/lib/utils/api/actor', () => ({ resolveActor: mocks.actor }));
 vi.mock('../presentation', () => ({
     previewPresentation: () => ({ graph: [], rulesDiff: {} }),
-    importTargetOptions: vi.fn(),
+    importTargetOptions: mocks.options,
     mediaPresentation: (r: unknown) => r,
 }));
 vi.mock('../repository', () => ({
-    prismaImportRepository: { authorize: mocks.authorize },
+    prismaImportRepository: {
+        authorize: mocks.authorize,
+        compendium: mocks.compendium,
+    },
 }));
 vi.mock('@/lib/i18n/request-locale', () => ({
     getRequestLocale: async () => 'uk',
@@ -67,6 +72,7 @@ beforeEach(() => {
         via: 'session',
     });
     mocks.rate.mockResolvedValue({ allowed: true });
+    mocks.compendium.mockResolvedValue({ version: 'v' });
     process.env.COMPENDIUM_PREVIEW_SECRET = 's'.repeat(32);
 });
 describe('compendium HTTP boundary', () => {
@@ -277,6 +283,62 @@ it('rejects a foreign origin even with a normalized internal URL', async () => {
 
     request.headers.set('host', '127.0.0.1:3133');
     expect((await compendiumRoute('preview')(request, ctx)).status).toBe(403);
+});
+
+describe('a campaign whose rules have no compendium', () => {
+    beforeEach(async () => {
+        const { CompendiumError } = await import(
+            '@/lib/utils/compendium-import/parse'
+        );
+
+        mocks.compendium.mockRejectedValue(
+            new CompendiumError('COMPENDIUM_UNSUPPORTED')
+        );
+    });
+
+    it.each(['preview', 'confirm', 'media'] as const)(
+        '%s answers 404 without reading the body',
+        async (mode) => {
+            const request = req({ input: { json: '{}' } });
+
+            const response = await compendiumRoute(mode)(request, ctx);
+
+            expect(response.status).toBe(404);
+            expect(await response.json()).toEqual({
+                code: 'COMPENDIUM_UNSUPPORTED',
+            });
+            expect(request.bodyUsed).toBe(false);
+            expect(mocks.preview).not.toHaveBeenCalled();
+            expect(mocks.confirm).not.toHaveBeenCalled();
+            expect(mocks.media).not.toHaveBeenCalled();
+        }
+    );
+
+    it.each(['options', 'reports'] as const)(
+        '%s answers 404 without reading rows',
+        async (mode) => {
+            const response = await compendiumRoute(mode)(
+                new Request('http://localhost/api'),
+                ctx
+            );
+
+            expect(response.status).toBe(404);
+            expect(mocks.options).not.toHaveBeenCalled();
+            expect(mocks.runs).not.toHaveBeenCalled();
+        }
+    );
+
+    it('source notes stay readable', async () => {
+        mocks.entry.mockResolvedValue([]);
+
+        const response = await compendiumRoute('entries')(
+            new Request('http://localhost/api?kind=spells&targetId=s'),
+            ctx
+        );
+
+        expect(response.status).toBe(200);
+        expect(mocks.compendium).not.toHaveBeenCalled();
+    });
 });
 
 describe('media route', () => {

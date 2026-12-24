@@ -1,23 +1,20 @@
-import {
-    ABILITIES,
-    array,
-    effectiveEdition,
-    object,
-    str,
-    unsupported,
-} from './adapters/shared';
+import { ABILITIES, effectiveEdition, unsupported } from './adapters/shared';
 import { renderEntries } from './entries';
-import { canonicalKey, nestedId } from './identity';
+
+import { CHOICE_LIMITS } from '@/lib/constants/choices';
 import {
     type AdapterContext,
+    canonicalKey,
+    type Compendium,
     type Edition,
     type ImportIssue,
     issue,
-} from './types';
-
-import { CHOICE_LIMITS } from '@/lib/constants/choices';
-import type { Translator } from '@/lib/i18n/translator';
-import { type Compendium, type JsonRecord, normalized } from '@/lib/utils/compendium-import/parse';
+    type JsonRecord,
+    nestedId,
+    normalized,
+    type Translator,
+} from '@/lib/server/systems/kit/compendium';
+import { array, object, str } from '@/lib/utils/common/json-read';
 
 export interface FeatureResolutionContext {
     root: Compendium;

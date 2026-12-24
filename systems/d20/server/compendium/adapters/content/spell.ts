@@ -1,12 +1,17 @@
 import { renderEntries } from '../../entries';
-import { type Adapter, issue } from '../../types';
 import { customConditionKeys } from '../custom-conditions';
-import { array, description, object, str, unsupported } from '../shared';
+import { description, unsupported } from '../shared';
 import { spellCast } from '../spell-cast';
 import { deriveSpell } from '../spell-derive';
 
 import { schoolByCode } from '@/lib/constants/spell-groups';
-import { castingFields, spellHead } from '@/lib/utils/spells/derive/mechanics';
+import {
+    type Adapter,
+    castingFields,
+    issue,
+    spellHead,
+} from '@/lib/server/systems/kit/compendium';
+import { array, object, str } from '@/lib/utils/common/json-read';
 
 const SPELL_CONSUMED = [
     'level',

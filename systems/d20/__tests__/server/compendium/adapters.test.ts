@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { adaptCompendium } from '../adapt';
-import { renderEntries } from '../entries';
-import { canonicalKey } from '../identity';
+import { canonicalKey } from '@/lib/server/compendium-import/identity';
+import { adaptCompendium } from '@/systems/d20/server/compendium/adapt';
+import { renderEntries } from '@/systems/d20/server/compendium/entries';
 
 const source = { name: 'Synthetic', source: 'Test' };
 

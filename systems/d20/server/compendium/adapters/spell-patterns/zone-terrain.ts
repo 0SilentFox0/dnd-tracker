@@ -4,8 +4,8 @@ import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import {
     durationRounds,
     spellRange,
-} from '@/lib/utils/spells/derive/mechanics';
-import type { SpellZone } from '@/lib/utils/spells/model/schema';
+    type SpellZone,
+} from '@/lib/server/systems/kit/compendium';
 
 const RADIUS_SPHERE = /\b(\d+)-foot-radius sphere\b/i;
 

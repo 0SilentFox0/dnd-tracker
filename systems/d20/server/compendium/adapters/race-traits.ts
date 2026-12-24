@@ -1,9 +1,14 @@
-import { type AdapterContext, issue } from '../types';
-import { ABILITIES, array, num, object, str, titled } from './shared';
+import { ABILITIES, titled } from './shared';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
-import type { Translator } from '@/lib/i18n/translator';
-import type { Ability, Effect } from '@/lib/utils/abilities/schema';
+import {
+    type Ability,
+    type AdapterContext,
+    type Effect,
+    issue,
+    type Translator,
+} from '@/lib/server/systems/kit/compendium';
+import { array, num, object, str } from '@/lib/utils/common/json-read';
 
 const SENSES = [
     'darkvision',

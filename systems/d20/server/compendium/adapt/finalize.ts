@@ -1,7 +1,10 @@
-import type { AdaptedCompendium } from '../types';
 import type { AdaptState } from './state';
 
-import { COMPENDIUM_LIMITS } from '@/lib/utils/compendium-import/parse';
+import {
+    type AdaptedCompendium,
+    COMPENDIUM_LIMITS,
+} from '@/lib/server/systems/kit/compendium';
+
 
 export function finalizeAdapted(state: AdaptState): AdaptedCompendium {
     const { entries, issues, sources, embedded, blocked } = state;

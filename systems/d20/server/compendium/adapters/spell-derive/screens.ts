@@ -24,12 +24,12 @@ import { SpellDerivation } from './types';
 import { type AbilityKey } from '@/lib/constants/abilities';
 import {
     durationRounds,
+    numberWord,
     type SpellFacts,
     spellRange,
     spellTargeting,
     spellUpcast,
-} from '@/lib/utils/spells/derive/mechanics';
-import { numberWord } from '@/lib/utils/spells/derive/text';
+} from '@/lib/server/systems/kit/compendium';
 
 export const narrative = (
     narrativeReason: NarrativeReason

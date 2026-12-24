@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { adaptCompendium } from '../adapt';
 import { buildDependencyClosure } from '../dependencies';
 import { canonicalKey } from '../identity';
 import { buildImportPlan } from '../plan';
+
+import { adaptCompendium } from '@/systems/d20/server/compendium/adapt';
 
 describe('explicit template dependency closure', () => {
     const refKey = canonicalKey('class', 'Mage', 'Core', 'classic');

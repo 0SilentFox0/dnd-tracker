@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { adaptCompendium } from '../adapt';
-import { canonicalKey, nestedId } from '../identity';
-
+import { canonicalKey, nestedId } from '@/lib/server/compendium-import/identity';
 import type { Compendium } from '@/lib/utils/compendium-import/parse';
+import { adaptCompendium } from '@/systems/d20/server/compendium/adapt';
 
 const feature = {
     name: 'Gift',

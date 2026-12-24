@@ -2,14 +2,14 @@ import { domainSchemas } from './domain-schemas';
 import { digest, nameKey, stableJson } from './identity';
 import { managedProjection, reconcile } from './plan-merge';
 import { bindRefs, expectedKind, mergeIntoParent, refKey, resolveRef } from './plan-resolve';
-import { ADAPTER_VERSION, type ExistingEntry, type ImportPlan, type PlanContext, type PlannedWrite, type PlanState } from './plan-types';
+import { type ExistingEntry, type ImportPlan, type PlanContext, type PlannedWrite, type PlanState, type SavedWrite } from './plan-types';
 import { type AdaptedCompendium, type AdaptedEntry, issue } from './types';
 
 import { isRecord } from '@/lib/utils/common/is-record';
 import type { JsonRecord } from '@/lib/utils/compendium-import/parse';
 
-export { ADAPTER_VERSION, expectedKind, refKey };
-export type { ExistingEntry, ImportPlan, PlanContext, PlannedWrite };
+export { expectedKind, refKey };
+export type { ExistingEntry, ImportPlan, PlanContext, PlannedWrite, SavedWrite };
 
 function disambiguateName(
     ps: PlanState,
@@ -437,7 +437,7 @@ export function buildImportPlan(
         errors,
         warnings,
         hash: digest({
-            version: ADAPTER_VERSION,
+            version: context.adapterVersion,
             writes,
             errors,
             baseline: context.existing.map((r) => [r.key, r.localId, r.body]),

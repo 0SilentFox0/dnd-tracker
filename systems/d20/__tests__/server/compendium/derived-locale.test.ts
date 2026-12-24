@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { adaptCompendium } from '../adapt';
-import { equipmentText } from '../adapters/equipment';
-import { proficiencyText } from '../adapters/race-traits';
-import { derivedTranslator } from '../derived-text';
-
+import { derivedTranslator } from '@/lib/server/compendium-import/derived-text';
 import { parseCompendium } from '@/lib/utils/compendium-import/parse';
+import { adaptCompendium } from '@/systems/d20/server/compendium/adapt';
+import { equipmentText } from '@/systems/d20/server/compendium/adapters/equipment';
+import { proficiencyText } from '@/systems/d20/server/compendium/adapters/race-traits';
 
 const subrace = JSON.stringify({
     _meta: { sources: [{ json: 'T' }] },

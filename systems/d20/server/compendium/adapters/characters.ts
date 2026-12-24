@@ -1,5 +1,3 @@
-import { stableJson } from '../identity';
-import { type Adapter, issue } from '../types';
 import { equipmentText } from './equipment';
 import { featPrerequisite } from './feat-prerequisites';
 import { featSpells } from './feat-spells';
@@ -7,17 +5,19 @@ import { proficiencyText, raceTraits, resistFlags } from './race-traits';
 import {
     ABILITIES,
     abilityChoices,
-    array,
     description,
-    num,
-    object,
     skillName,
     skills,
-    str,
     uidRef,
     unsupported,
 } from './shared';
 
+import {
+    type Adapter,
+    issue,
+    stableJson,
+} from '@/lib/server/systems/kit/compendium';
+import { array, num, object, str } from '@/lib/utils/common/json-read';
 import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 
 export const background: Adapter = (row, ctx) => {

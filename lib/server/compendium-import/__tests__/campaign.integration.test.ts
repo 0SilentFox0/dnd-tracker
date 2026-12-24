@@ -43,6 +43,7 @@ import {
     projectInput,
 } from '@/lib/utils/compendium-import/flow';
 import { parseRules } from '@/lib/utils/rules/schema';
+import { D20_COMPENDIUM } from '@/systems/d20/server/compendium';
 
 const userId = randomUUID(),
     name = `Task21 integration ${userId}`,
@@ -354,7 +355,7 @@ describe.skipIf(!localDb)('Task21 synthetic campaign integration', () => {
             ])
         );
 
-        const excludedKeys = previewPresentation(value)
+        const excludedKeys = previewPresentation(D20_COMPENDIUM, value)
             .graph.filter((r) => r.kind === 'backgrounds')
             .map((r) => r.key);
 

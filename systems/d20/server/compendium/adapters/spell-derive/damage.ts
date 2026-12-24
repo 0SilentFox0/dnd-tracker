@@ -9,11 +9,11 @@ import {
 } from './patterns';
 
 import {
+    numberWord,
     type SpellFacts,
     spellKind,
     spellRange,
-} from '@/lib/utils/spells/derive/mechanics';
-import { numberWord } from '@/lib/utils/spells/derive/text';
+} from '@/lib/server/systems/kit/compendium';
 
 export function damageSpellFacts(
     i: SpellInput,

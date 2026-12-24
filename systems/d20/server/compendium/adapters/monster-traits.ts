@@ -1,13 +1,18 @@
 import { renderEntries } from '../entries';
-import { type CompendiumRef, type Edition } from '../types';
 import { plainName, spellRefs } from './monster-attacks';
-import { ABILITIES, array, num, object, str } from './shared';
+import { ABILITIES } from './shared';
 
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
-import { type Ability, type Effect } from '@/lib/utils/abilities/schema';
-import { isMechanicalConditionKey } from '@/lib/utils/abilities/schema/kinds';
+import {
+    type Ability,
+    type CompendiumRef,
+    type Edition,
+    type Effect,
+    isMechanicalConditionKey,
+} from '@/lib/server/systems/kit/compendium';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
 import { clamp } from '@/lib/utils/common/clamp';
+import { array, num, object, str } from '@/lib/utils/common/json-read';
 import { allConditionKeys } from '@/lib/utils/rules/systems/lookup';
 import type { UnitSpellcasting } from '@/types/units';
 

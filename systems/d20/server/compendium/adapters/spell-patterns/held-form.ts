@@ -2,12 +2,12 @@ import { grantSpellAttack } from './grant-cast';
 import type { SpellRecognizer } from './index';
 
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
-import type { Effect } from '@/lib/utils/abilities/schema';
 import {
     durationRounds,
+    type Effect,
+    type SpellEffect,
     spellRange,
-} from '@/lib/utils/spells/derive/mechanics';
-import type { SpellEffect } from '@/lib/utils/spells/model/schema';
+} from '@/lib/server/systems/kit/compendium';
 
 const TWO_SAVES =
     /\b(strength|dexterity|constitution|intelligence|wisdom|charisma) or (strength|dexterity|constitution|intelligence|wisdom|charisma) saving throw\b/i;

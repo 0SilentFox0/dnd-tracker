@@ -58,6 +58,7 @@ import {
 } from '@/lib/utils/compendium-import/flow';
 import { itemStatsFromRow } from '@/lib/utils/items/item-row';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { D20_COMPENDIUM } from '@/systems/d20/server/compendium';
 import { awaitsMoraleCheck } from '@/systems/morale/rules/awaits-check';
 
 // Raw JSON battle state is probed structurally, as before
@@ -148,7 +149,7 @@ describe.skipIf(!FILE)('real file import', () => {
             [...new Set(unresolved.map((i) => i.params?.name))].join(', ')
         );
 
-        const { graph } = previewPresentation(base);
+        const { graph } = previewPresentation(D20_COMPENDIUM, base);
 
         const own = new Set(graph.map((r) => r.key));
 

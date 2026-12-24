@@ -1,12 +1,12 @@
-import type { MediaReason } from './media/types';
-import { normalizeMediaUrl } from './media/url';
-import { type ImportIssue, issue } from './types';
-
-import { isRecord } from '@/lib/utils/common/is-record';
 import {
     byteLength,
     CompendiumError,
-} from '@/lib/utils/compendium-import/parse';
+    type ImportIssue,
+    issue,
+    type MediaReason,
+    normalizeMediaUrl,
+} from '@/lib/server/systems/kit/compendium';
+import { isRecord } from '@/lib/utils/common/is-record';
 
 const refs = new Set([
     'spell',

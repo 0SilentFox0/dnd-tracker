@@ -220,6 +220,7 @@ describe('bounded compendium parsing', () => {
         async (json, code) => {
             const repository = {
                 authorize: vi.fn(),
+                compendium: vi.fn(),
                 loadContext: vi.fn(),
                 findRun: vi.fn(),
                 transaction: vi.fn(),

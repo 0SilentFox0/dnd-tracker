@@ -113,7 +113,10 @@ async function main() {
             }
         );
 
-        const { graph } = previewPresentation(base);
+        const { graph } = previewPresentation(
+            await prismaImportRepository.compendium(actor),
+            base
+        );
 
         const own = new Set(graph.map((r) => r.key));
 

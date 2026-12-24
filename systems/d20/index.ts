@@ -126,6 +126,7 @@ export const D20_MODULE: RuleSystemDefinition = {
     magic: D20_MAGIC,
     heroBuild: D20_HERO_BUILD,
     identity: { alignments: true },
+    compendium: true,
     lineage: true,
     attacks: true,
     spells: true,

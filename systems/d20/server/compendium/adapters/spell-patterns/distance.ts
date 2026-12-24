@@ -1,12 +1,13 @@
-import { array, SAVE_HALF } from '../shared';
+import { SAVE_HALF } from '../shared';
 import type { SpellRecognizer } from './index';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
-import { spellRange } from '@/lib/utils/spells/derive/mechanics';
-import type {
-    SpellDefinition,
-    SpellEffect,
-} from '@/lib/utils/spells/model/schema';
+import {
+    type SpellDefinition,
+    type SpellEffect,
+    spellRange,
+} from '@/lib/server/systems/kit/compendium';
+import { array } from '@/lib/utils/common/json-read';
 
 const RANGE_ROW = /(\d+)\s*-\s*(\d+) feet:?\s*(\d+d\d+)\b/gi;
 

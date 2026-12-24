@@ -1,12 +1,12 @@
 import type { SpellRecognizer } from './index';
 
-import type { NonRandomEffect } from '@/lib/utils/abilities/schema';
 import {
     durationRounds,
+    type NonRandomEffect,
+    numberWord,
+    type SpellEffect,
     spellRange,
-} from '@/lib/utils/spells/derive/mechanics';
-import { numberWord } from '@/lib/utils/spells/derive/text';
-import type { SpellEffect } from '@/lib/utils/spells/model/schema';
+} from '@/lib/server/systems/kit/compendium';
 
 const SUMMON_OBJECT =
     /\byou create an? (tiny|small|medium|large) animated ([a-z]+)\b[^.]*?\bin an unoccupied space\b[^.]*?\bwithin range\b/i;

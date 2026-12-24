@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { adaptCompendium } from '../adapt';
 import { canonicalKey } from '../identity';
 import { buildImportPlan } from '../plan';
+
+import { adaptCompendium } from '@/systems/d20/server/compendium/adapt';
 
 const root = {
     _meta: { edition: 'one', sources: [{ json: 'Test' }] },

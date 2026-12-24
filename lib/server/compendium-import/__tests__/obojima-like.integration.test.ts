@@ -38,6 +38,7 @@ import {
     categoryInventory,
     projectInput,
 } from '@/lib/utils/compendium-import/flow';
+import { D20_COMPENDIUM } from '@/systems/d20/server/compendium';
 
 const userId = randomUUID();
 
@@ -62,7 +63,7 @@ async function buildInput(): Promise<ImportInput> {
         { rulesPatch: { classes: { enabled: true } }, allowMixedEdition: true }
     );
 
-    const { graph } = previewPresentation(base);
+    const { graph } = previewPresentation(D20_COMPENDIUM, base);
 
     const own = new Set(graph.map((r) => r.key));
 

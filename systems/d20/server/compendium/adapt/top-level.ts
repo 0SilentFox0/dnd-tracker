@@ -1,16 +1,20 @@
 import { background, feat, gameClass, race } from '../adapters/characters';
 import { item, materialPage, monster, spell } from '../adapters/content';
 import { deriveCustomConditions } from '../adapters/custom-conditions';
-import { array, object, str } from '../adapters/shared';
 import {
     resolveCompendiumFeatures,
     resolveOptionalProgression,
 } from '../feature-resolution';
-import { canonicalKey } from '../identity';
-import { type AdaptedEntry, type Adapter, issue } from '../types';
 import { type AdaptState, addEntry, isEnabled } from './state';
 
 import { schoolByCode } from '@/lib/constants/spell-groups';
+import {
+    type AdaptedEntry,
+    type Adapter,
+    canonicalKey,
+    issue,
+} from '@/lib/server/systems/kit/compendium';
+import { array, object, str } from '@/lib/utils/common/json-read';
 
 const adapters: Record<string, Adapter> = {
     spell,

@@ -1,7 +1,12 @@
-import { stableJson } from '../../identity';
-import { type Adapter, issue } from '../../types';
 import { EFFECT_FIELDS, itemEffects } from '../item-effects';
-import { array, description, num, object, str, unsupported } from '../shared';
+import { description, unsupported } from '../shared';
+
+import {
+    type Adapter,
+    issue,
+    stableJson,
+} from '@/lib/server/systems/kit/compendium';
+import { array, num, object, str } from '@/lib/utils/common/json-read';
 
 const DAMAGE: Record<string, string> = {
     P: 'piercing',

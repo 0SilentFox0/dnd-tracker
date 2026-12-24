@@ -1,7 +1,11 @@
-import { stableJson } from '../identity';
-import { array, num, object, str, titled } from './shared';
+import { titled } from './shared';
 
-import type { Translator } from '@/lib/i18n/translator';
+import {
+    stableJson,
+    type Translator,
+} from '@/lib/server/systems/kit/compendium';
+import { array, num, object, str } from '@/lib/utils/common/json-read';
+
 
 const COIN = [
     [100, 'gp'],

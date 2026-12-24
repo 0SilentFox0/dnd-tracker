@@ -1,8 +1,12 @@
-import { stableJson } from '../identity';
-import { type AdapterContext, issue } from '../types';
-import { ABILITIES, array, num, object, str } from './shared';
+import { ABILITIES } from './shared';
 
 import { type AbilityKey } from '@/lib/constants/abilities';
+import {
+    type AdapterContext,
+    issue,
+    stableJson,
+} from '@/lib/server/systems/kit/compendium';
+import { array, num, object, str } from '@/lib/utils/common/json-read';
 
 export function featPrerequisite(
     raw: unknown,

@@ -11,7 +11,6 @@ import { FRIENDLY_FIRE_SPELLS, SPELL_OVERRIDES } from '../overrides/spells';
 import { schoolName } from './spell-groups';
 
 import { MAX_DURATION_ROUNDS } from '@/lib/constants/duration';
-import { parseMaterial } from '@/lib/server/compendium-import/adapters/spell-patterns/ingredients';
 import { groupBy } from '@/lib/utils/common/collections';
 import { capitalize } from '@/lib/utils/common/text';
 import {
@@ -27,6 +26,7 @@ import {
     spellUpcast,
     validDice,
 } from '@/lib/utils/spells/derive/mechanics';
+import { parseMaterial } from '@/lib/utils/spells/ingredients/parse-material';
 
 export {
     durationRounds,

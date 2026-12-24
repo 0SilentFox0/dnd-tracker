@@ -9,6 +9,7 @@ import type { SpellRequestData } from '@/lib/schemas/battles';
 import type { AttackBody } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import type { CharacterRow } from '@/lib/server/characters/access';
 import type { CharacterOperation } from '@/lib/server/characters/operation-runner';
+import type { CompendiumServer } from '@/lib/server/compendium-import/types';
 import type { AnyContentResource } from '@/lib/server/content/define-resource';
 import type { DemoIds } from '@/lib/server/demo/seed/ids';
 import type { SyncDb } from '@/lib/server/templates/sync/context';
@@ -318,6 +319,8 @@ export interface SystemServer {
     drafts?: SystemDrafts;
     /** Goes together with `heroBuild` of the rules side */
     hero?: SystemHeroServer;
+    /** Adapters of the JSON compendium import, a loader because only its routes need them; goes together with `compendium` of the rules side */
+    compendium?: () => Promise<CompendiumServer>;
     participant?: SystemParticipantServer;
     /** Last server-side step before the `characteristics` blob of a hero is written (PATCH and create); recomputes server-owned caches */
     characteristics?: {

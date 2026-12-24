@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { adaptCompendium } from '../adapt';
-
 import { AttackType } from '@/lib/constants/battle';
 import { createUnitSchema } from '@/lib/schemas/units';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
@@ -10,6 +8,7 @@ import { calculateAttackBonus } from '@/lib/utils/battle/attack/bonus';
 import { parseDice } from '@/lib/utils/common/dice';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { proficiencyForChallenge } from '@/systems/d20/constants/challenge';
+import { adaptCompendium } from '@/systems/d20/server/compendium/adapt';
 import type { BattleAttack } from '@/types/battle';
 
 const base = {

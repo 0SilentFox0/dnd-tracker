@@ -26,13 +26,13 @@ vi.mock('@/lib/cache/tags', async (original) => ({
 }));
 
 import { prisma } from '@/lib/db';
-import { adaptCompendium } from '@/lib/server/compendium-import/adapt';
 import { BUNDLE_TABLES, delegateOf } from '@/lib/server/templates/bundle';
 import { exportCampaign } from '@/lib/server/templates/export-campaign';
 import { importBundle } from '@/lib/server/templates/import-bundle';
 import { applySourceChanges } from '@/lib/server/templates/sync/apply';
 import { classify } from '@/lib/server/templates/sync/classify';
 import { loadSyncContext } from '@/lib/server/templates/sync/context';
+import { adaptCompendium } from '@/systems/d20/server/compendium/adapt';
 
 // 30 measured iterations on 500 rows take close to 30 s on a slow machine
 vi.setConfig({ testTimeout: 120_000 });

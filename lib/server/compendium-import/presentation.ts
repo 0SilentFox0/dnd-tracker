@@ -1,8 +1,8 @@
 import { mediaProgress } from './media/queue';
-import { adaptCompendium } from './adapt';
 import { canonicalKey } from './identity';
 import { kindTable, prismaImportRepository } from './repository';
 import type { CompendiumReport, ImportInput } from './service';
+import type { CompendiumServer } from './types';
 
 import { CampaignKind, CampaignVisibility } from '@/lib/constants/campaigns';
 import { prisma } from '@/lib/db';
@@ -17,10 +17,11 @@ import {
 
 /** Presentation of the same Task19 adapter output; no alternate planner or writes. */
 export function previewPresentation(
+    { adapt }: Pick<CompendiumServer, 'adapt'>,
     input: ImportInput,
     issues: ReadonlyArray<{ code: string; path: string }> = []
 ) {
-    const adapted = adaptCompendium(parseCompendium(input.json), input);
+    const adapted = adapt(parseCompendium(input.json), input);
 
     return {
         rulesDiff: input.rulesPatch ?? {},

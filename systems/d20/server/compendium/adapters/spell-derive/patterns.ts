@@ -1,6 +1,8 @@
 import { type AbilityKey } from '@/lib/constants/abilities';
-import type { Effect } from '@/lib/utils/abilities/schema/effects';
-import { isCustomConditionKey } from '@/lib/utils/abilities/schema/kinds';
+import {
+    type Effect,
+    isCustomConditionKey,
+} from '@/lib/server/systems/kit/compendium';
 
 export const SIGNAL_TEXT =
     /\bhit points\b|\bspeed\b[^.]{0,30}\b(?:reduced|increases?|decreases?|at least)\b|\b(?:reduces?|increases?)\b[^.]{0,30}\bspeed\b|\bArmor Class\b|\badvantage\b|\bdisadvantage\b|\bspell attack\b|\bsaving throw\b/i;

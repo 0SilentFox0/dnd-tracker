@@ -1,16 +1,14 @@
 import { renderEntries } from '../../entries';
 import type { SpellRecognizer } from './index';
 
-import { isRecord } from '@/lib/utils/common/is-record';
 import {
     durationRounds,
+    numberWord,
+    type SpellDefinition,
+    type SpellEffect,
     spellRange,
-} from '@/lib/utils/spells/derive/mechanics';
-import { numberWord } from '@/lib/utils/spells/derive/text';
-import type {
-    SpellDefinition,
-    SpellEffect,
-} from '@/lib/utils/spells/model/schema';
+} from '@/lib/server/systems/kit/compendium';
+import { isRecord } from '@/lib/utils/common/is-record';
 
 const CHOOSE_ONE = /\b(?:choose|gaining|gain|have) one of the following\b/i;
 

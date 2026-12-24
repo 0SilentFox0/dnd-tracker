@@ -1,7 +1,8 @@
 import { materialPage } from '../adapters/content';
-import { array, object, str } from '../adapters/shared';
-import { issue } from '../types';
 import { type AdaptState, addEntry, isEnabled } from './state';
+
+import { issue } from '@/lib/server/systems/kit/compendium';
+import { array, object, str } from '@/lib/utils/common/json-read';
 
 export function adaptBooks(state: AdaptState) {
     const { root, issues } = state;

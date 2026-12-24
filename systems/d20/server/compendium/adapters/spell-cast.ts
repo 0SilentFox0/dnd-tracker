@@ -1,11 +1,11 @@
-import { parseMaterial } from './spell-patterns/ingredients';
-import { array, num, object, str } from './shared';
+import {
+    type ComponentFlags,
+    parseMaterial,
+    type SpellFacts,
+    type SpellIngredient,
+} from '@/lib/server/systems/kit/compendium';
+import { array, num, object, str } from '@/lib/utils/common/json-read';
 
-import type { SpellFacts } from '@/lib/utils/spells/derive/mechanics';
-import type {
-    ComponentFlags,
-    SpellIngredient,
-} from '@/lib/utils/spells/ingredients/types';
 
 export interface SpellCast {
     castingKey: string;

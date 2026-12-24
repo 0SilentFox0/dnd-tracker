@@ -60,6 +60,7 @@ export const COMPENDIUM_ERROR_KEYS: Record<string, string> = {
     REQUEST_SIZE: 'errors.requestSize',
     FORBIDDEN: 'errors.forbidden',
     RUN_NOT_FOUND: 'errors.runNotFound',
+    COMPENDIUM_UNSUPPORTED: 'errors.compendiumUnsupported',
     IMPORT_FAILED: 'errors.importFailed',
     FILE_SIZE: 'errors.fileSize',
     PARSING_TIMEOUT: 'errors.parsingTimeout',

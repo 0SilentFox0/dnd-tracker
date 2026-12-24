@@ -1,7 +1,8 @@
-import { array, effectiveEdition, object, str } from '../adapters/shared';
-import { canonicalKey } from '../identity';
-import { issue } from '../types';
+import { effectiveEdition } from '../adapters/shared';
 import { type AdaptState, isEnabled } from './state';
+
+import { canonicalKey, issue } from '@/lib/server/systems/kit/compendium';
+import { array, object, str } from '@/lib/utils/common/json-read';
 
 export function adaptOptionalFeatures(state: AdaptState) {
     if (!isEnabled(state, 'optionalfeature')) return;

@@ -44,28 +44,41 @@ describe('compendium label keys', () => {
     ]);
 });
 
-const SERVER_ROOT = join(process.cwd(), 'lib/server/compendium-import');
+const SOURCE_ROOTS = [
+    'lib/server/compendium-import',
+    'lib/utils/compendium-import',
+];
+
+/** Reasons of a failed picture have texts of their own */
+const MEDIA_FETCH = 'media/fetch-image.ts';
 
 const thrownCodes = () => {
     const codes = new Set<string>();
 
-    for (const file of readdirSync(SERVER_ROOT).filter((name) =>
-        name.endsWith('.ts')
-    )) {
-        for (const match of readFileSync(
-            join(SERVER_ROOT, file),
-            'utf8'
-        ).matchAll(
-            /(?:CompendiumError|fail)\("([A-Z_]+)"|json\(\{ code: "([A-Z_]+)"/g
+    const files = SOURCE_ROOTS.flatMap((root) =>
+        (readdirSync(root, { recursive: true }) as string[])
+            .filter(
+                (f) =>
+                    f.endsWith('.ts') &&
+                    !f.includes('__tests__') &&
+                    f !== MEDIA_FETCH
+            )
+            .map((f) => join(root, f))
+    );
+
+    for (const file of files)
+        for (const match of readFileSync(file, 'utf8').matchAll(
+            /(?:CompendiumError|fail)\(\s*'([A-Z_]+)'|[jJ]son\(\s*\{ code: '([A-Z_]+)'/g
         ))
             codes.add(match[1] ?? match[2]);
-    }
 
     return codes;
 };
 
 describe('compendium error codes', () => {
     it('every code the server throws or returns has a message key', () => {
+        expect(thrownCodes()).toContain('COMPENDIUM_UNSUPPORTED');
+
         const missing = [...thrownCodes()].filter(
             (code) => !COMPENDIUM_ERROR_KEYS[code]
         );

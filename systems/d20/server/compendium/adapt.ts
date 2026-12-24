@@ -5,11 +5,13 @@ import { createAdaptState } from './adapt/state';
 import { attachSubclasses } from './adapt/subclasses';
 import { attachSubraces } from './adapt/subraces';
 import { adaptTopLevel } from './adapt/top-level';
-import type { AdaptedCompendium, AdaptOptions } from './types';
 
-import type { Compendium } from '@/lib/utils/compendium-import/parse';
+import type {
+    AdaptedCompendium,
+    AdaptOptions,
+    Compendium,
+} from '@/lib/server/systems/kit/compendium';
 
-export { effectiveEdition } from './adapters/shared';
 
 export function adaptCompendium(
     root: Compendium,

@@ -1,10 +1,11 @@
 import { z } from 'zod';
 
 import { type MediaReportState } from '../media/queue';
-import { type PlanContext, type PlannedWrite } from '../plan';
+import type { PlanContext, PlannedWrite, SavedWrite } from '../plan';
 import {
     type AdaptedEntry,
     type AdaptOptions,
+    type CompendiumServer,
     type ImportIssue,
     TARGET_KINDS,
     type TargetKind,
@@ -128,6 +129,8 @@ export interface RepositoryContext extends PlanContext {
 }
 export interface ImportRepository {
     authorize(actor: Actor): Promise<void>;
+    /** The adapters of the campaign's rule system; throws COMPENDIUM_UNSUPPORTED when it has none */
+    compendium(actor: Actor): Promise<CompendiumServer>;
     loadContext(
         actor: Actor,
         input: ImportInput,
@@ -142,7 +145,7 @@ export interface ImportRepository {
         callback: (repository: ImportRepository) => Promise<T>
     ): Promise<T>;
     write(actor: Actor, row: PlannedWrite): Promise<string>;
-    saveEntry(actor: Actor, row: PlannedWrite): Promise<void>;
+    saveEntry(actor: Actor, row: SavedWrite): Promise<void>;
     saveSources(actor: Actor, sources: JsonRecord[]): Promise<void>;
     saveRun(
         actor: Actor,

@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { adaptCompendium } from '../adapt';
 import { CompendiumBundleSchema } from '../bundle';
 import { canonicalKey } from '../identity';
 import { buildImportPlan, type ExistingEntry } from '../plan';
+
+import { adaptCompendium } from '@/systems/d20/server/compendium/adapt';
 
 const stateOf = (plan: ReturnType<typeof buildImportPlan>): ExistingEntry[] =>
     plan.writes

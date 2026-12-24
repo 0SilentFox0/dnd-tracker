@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { targetFilterFromText } from '../target-filter';
 import { spellRow } from './helpers';
+
+import { targetFilterFromText } from '@/systems/d20/server/compendium/adapters/spell-patterns/target-filter';
 
 const base = {
     range: { type: 'point', distance: { type: 'feet', amount: 60 } },

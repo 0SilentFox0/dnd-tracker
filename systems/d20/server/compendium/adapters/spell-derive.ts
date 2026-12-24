@@ -18,18 +18,18 @@ import { withTargetFilter } from './spell-patterns/target-filter';
 import type { SpellCast } from './spell-cast';
 
 import { type AbilityKey } from '@/lib/constants/abilities';
-import type { Translator } from '@/lib/i18n/translator';
-import { isCustomConditionKey } from '@/lib/utils/abilities/schema/kinds';
 import {
     ADDS_MOD,
+    isCustomConditionKey,
     spellEffects,
     spellKind,
     spellResolution,
     spellSide,
     spellTargeting,
     spellUpcast,
+    type Translator,
     validDice,
-} from '@/lib/utils/spells/derive/mechanics';
+} from '@/lib/server/systems/kit/compendium';
 
 function damageOrConditionSpell(i: SpellInput): SpellDerivation {
     const {

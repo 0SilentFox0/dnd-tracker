@@ -5,8 +5,8 @@ import { context, goblin, participant } from './fixtures';
 
 import '@/lib/server/systems/registry';
 import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
-import { adaptCompendium } from '@/lib/server/compendium-import/adapt';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
+import { adaptCompendium } from '@/systems/d20/server/compendium/adapt';
 import type { BattleParticipant } from '@/types/battle';
 
 const base = {

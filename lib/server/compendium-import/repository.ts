@@ -10,14 +10,14 @@ import {
 import { loadNames, loadRows } from './repository/load';
 import { domainSchemas } from './domain-schemas';
 import { digest } from './identity';
-import { ADAPTER_VERSION } from './plan';
 import type { CompendiumReport, ImportRepository } from './service';
+import { compendiumServerOf } from './system';
 import type { TargetKind } from './types';
 
 import 'server-only';
 import { invalidateAllReference } from '@/lib/cache/tags';
 import { prisma } from '@/lib/db';
-import { updateCampaignRules } from '@/lib/server/campaigns/rules';
+import { loadRules, updateCampaignRules } from '@/lib/server/campaigns/rules';
 import type { AnyContentResource } from '@/lib/server/content/define-resource';
 import { CONTENT_RESOURCES } from '@/lib/server/content/resources';
 import { withCampaignContentWrite } from '@/lib/server/content/write';
@@ -52,6 +52,8 @@ export const prismaImportRepository: ImportRepository = {
 
         if (!found) throw new CompendiumError('FORBIDDEN');
     },
+    compendium: async (actor) =>
+        compendiumServerOf(await loadRules(actor.campaignId)),
     async loadContext(actor, input, adaptedEntries = []) {
         const settings = await prisma.campaign.findUniqueOrThrow({
             where: { id: actor.campaignId },
@@ -226,7 +228,7 @@ export const prismaImportRepository: ImportRepository = {
                     : (row.attribution ?? {})
             ),
             inputHash: digest(row.baseline ?? row.body),
-            adapterVersion: ADAPTER_VERSION,
+            adapterVersion: row.adapterVersion,
             baseline: jsonContentInput(row.baseline ?? row.body),
             notes: row.notes,
             issues: jsonContentInput(row.issues),

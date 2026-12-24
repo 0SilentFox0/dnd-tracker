@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { adaptCompendium } from '../adapt';
-
 import { createArtifactSchema } from '@/lib/schemas/artifacts';
+import { adaptCompendium } from '@/systems/d20/server/compendium/adapt';
 
 const adapt = (
     row: Record<string, unknown>,

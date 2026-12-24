@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { adaptCompendium } from '../adapt';
-import { spellCast } from '../adapters/spell-cast';
-import { deriveSpell } from '../adapters/spell-derive';
-import { derivedTranslator } from '../derived-text';
-
 import { createSpellSchema } from '@/lib/schemas/spells';
+import { derivedTranslator } from '@/lib/server/compendium-import/derived-text';
+import { adaptCompendium } from '@/systems/d20/server/compendium/adapt';
+import { spellCast } from '@/systems/d20/server/compendium/adapters/spell-cast';
+import { deriveSpell } from '@/systems/d20/server/compendium/adapters/spell-derive';
 
 const base = {
     name: 'Synthetic Spell',

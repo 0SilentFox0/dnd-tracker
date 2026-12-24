@@ -236,6 +236,8 @@ export interface RuleSystemDefinition {
     /** `role` captions what `SystemServer.heroRoles` names; absent when the class columns say it */
     identity: { alignments: boolean; role?: TextRef };
     creation?: true;
+    /** Campaigns import JSON compendiums; the adapters are `SystemServer.compendium` */
+    compendium?: true;
     lineage: boolean;
     attacks: boolean;
     spells: boolean;

@@ -3,13 +3,11 @@ import type { SpellRecognizer } from './index';
 import type { CreatureSize } from '@/lib/constants/monster';
 import {
     durationRounds,
+    numberWord,
+    type SpellDefinition,
     spellRange,
-} from '@/lib/utils/spells/derive/mechanics';
-import { numberWord } from '@/lib/utils/spells/derive/text';
-import type {
-    SpellDefinition,
-    SpellTargetFilter,
-} from '@/lib/utils/spells/model/schema';
+    type SpellTargetFilter,
+} from '@/lib/server/systems/kit/compendium';
 
 const BEAST_CR =
     /\bbeast\b[^.]*?\b(?:challenge rating|CR) (?:of )?(\d+(?:\/\d+)?) or lower/i;

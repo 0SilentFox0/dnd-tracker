@@ -5,6 +5,7 @@ import { expect, it, vi } from 'vitest';
 import { CompendiumReportTabs } from '@/components/content-import/compendium/report/CompendiumReportTabs';
 import type { CompendiumReport as Report } from '@/lib/server/compendium-import/service';
 import { publicToolData } from '@/lib/utils/common/public-tool-data';
+import { D20_COMPENDIUM } from '@/systems/d20/server/compendium';
 vi.mock('../repository', () => ({ kindTable: {}, prismaImportRepository: {} }));
 vi.mock('@/lib/db', () => ({ prisma: {} }));
 vi.mock('@/lib/server/templates/bundle', () => ({
@@ -13,7 +14,7 @@ vi.mock('@/lib/server/templates/bundle', () => ({
 }));
 import { previewPresentation } from '../presentation';
 it('exposes source-aware references and structured background coverage without descriptions', () => {
-    const result = previewPresentation({
+    const result = previewPresentation(D20_COMPENDIUM, {
         json: JSON.stringify({
             background: [
                 {

@@ -1,4 +1,3 @@
-import { array, str } from '../shared';
 import type { SpellCast } from '../spell-cast';
 import {
     IMMOBILIZING,
@@ -10,9 +9,12 @@ import {
 } from './patterns';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
-import type { Translator } from '@/lib/i18n/translator';
+import type {
+    SpellFacts,
+    Translator,
+} from '@/lib/server/systems/kit/compendium';
+import { array, str } from '@/lib/utils/common/json-read';
 import { allConditionKeys } from '@/lib/utils/rules/systems/lookup';
-import { type SpellFacts } from '@/lib/utils/spells/derive/mechanics';
 
 export const tags = (raw: string, name: string): string[] => [
     ...new Set(

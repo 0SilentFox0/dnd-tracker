@@ -1,14 +1,14 @@
 import { renderEntries } from '../entries';
-import { stableJson } from '../identity';
+
 import {
     type AdapterContext,
     type CompendiumRef,
     type Edition,
     issue,
-} from '../types';
-
-import { asRecord } from '@/lib/utils/common/json';
-import type { JsonRecord } from '@/lib/utils/compendium-import/parse';
+    type JsonRecord,
+    stableJson,
+} from '@/lib/server/systems/kit/compendium';
+import { array, num, object, str } from '@/lib/utils/common/json-read';
 import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 
 export const effectiveEdition = (value: unknown, fallback: unknown): Edition =>
@@ -18,11 +18,6 @@ export const effectiveEdition = (value: unknown, fallback: unknown): Edition =>
           ? fallback
           : 'unknown';
 
-export const object = asRecord;
-export const array = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
-export const str = (v: unknown): string => (typeof v === 'string' ? v : '');
-export const num = (v: unknown): number | undefined =>
-    typeof v === 'number' && Number.isFinite(v) ? v : undefined;
 export const ABILITIES: Readonly<Record<string, string>> = {
     str: 'strength',
     dex: 'dexterity',

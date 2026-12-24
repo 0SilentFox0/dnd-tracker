@@ -1,16 +1,12 @@
-import {
-    array,
-    description,
-    object,
-    str,
-    unsupported,
-} from '../adapters/shared';
+import { description, unsupported } from '../adapters/shared';
 import {
     resolveCompendiumFeatures,
     resolveOptionalProgression,
 } from '../feature-resolution';
-import { nestedId } from '../identity';
 import { type AdaptState, addEntry, isEnabled } from './state';
+
+import { nestedId } from '@/lib/server/systems/kit/compendium';
+import { array, object, str } from '@/lib/utils/common/json-read';
 
 export function attachSubclasses(state: AdaptState) {
     if (!isEnabled(state, 'subclass')) return;

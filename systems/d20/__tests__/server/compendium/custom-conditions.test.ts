@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { adaptCompendium } from '../adapt';
+import { type ImportRepository, previewImport } from '@/lib/server/compendium-import/service';
+import { D20_COMPENDIUM } from '@/systems/d20/server/compendium';
+import { adaptCompendium } from '@/systems/d20/server/compendium/adapt';
 import {
     conditionMarkers,
     customConditionKey,
     deriveCustomConditions,
-} from '../adapters/custom-conditions';
-import { type ImportRepository, previewImport } from '../service';
+} from '@/systems/d20/server/compendium/adapters/custom-conditions';
 
 const actor = {
     campaignId: 'c',
@@ -179,6 +180,7 @@ describe('rules patch for book conditions', () => {
     ) => {
         const repo = {
             authorize: async () => undefined,
+            compendium: async () => D20_COMPENDIUM,
             loadContext: async () => ({
                 campaignId: 'c',
                 existing: [],

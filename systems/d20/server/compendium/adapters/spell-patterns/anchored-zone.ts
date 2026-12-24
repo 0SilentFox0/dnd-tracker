@@ -1,11 +1,11 @@
 import type { SpellRecognizer } from './index';
 
-import type { NonRandomEffect } from '@/lib/utils/abilities/schema';
 import {
     durationRounds,
+    type NonRandomEffect,
+    type SpellEffect,
     spellRange,
-} from '@/lib/utils/spells/derive/mechanics';
-import type { SpellEffect } from '@/lib/utils/spells/model/schema';
+} from '@/lib/server/systems/kit/compendium';
 
 const AROUND_TARGET =
     /\beach creature (?:of your choice )?within (\d+) feet of (?:the|that) target\b|\bmoves? to a space within (\d+) feet of (?:the|that) [^.]*?\bstarts its turn there\b/i;
