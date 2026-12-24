@@ -106,6 +106,18 @@ describe('useTerrainViewport', () => {
         expect(hook.result.current.gestures.panEnd({ button: 1, clientX: 150, clientY: 100 })).toBe(true);
     });
 
+    it('a press after a pan whose release was lost belongs to the tool again', () => {
+        const { hook } = setup();
+
+        const { gestures } = hook.result.current;
+
+        act(() => void gestures.panStart({ button: 1, clientX: 100, clientY: 100 }));
+
+        expect(gestures.panStart({ button: 0, clientX: 200, clientY: 100 })).toBe(false);
+        expect(gestures.panMove({ button: 0, clientX: 220, clientY: 100 })).toBe(false);
+        expect(gestures.panEnd({ button: 0, clientX: 220, clientY: 100 })).toBe(false);
+    });
+
     it('does not start a pan while a stroke is active', () => {
         const { hook } = setup(() => true);
 

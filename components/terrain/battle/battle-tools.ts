@@ -20,12 +20,35 @@ export interface BattleToolContext {
     newId: () => string;
 }
 
-function update(api: TerrainEditorApi, next: TerrainBattle, undoable: boolean) {
-    if (next !== api.scene.battle) api.updateScene({ battle: next }, { undoable });
+function update(api: TerrainEditorApi, next: TerrainBattle) {
+    if (next !== api.scene.battle) api.updateScene({ battle: next });
+}
+
+/** Edits along a held stroke; from press to release they are one undo step. */
+function createBattleStroke() {
+    let before: TerrainBattle | null = null;
+
+    return {
+        start(battle: TerrainBattle) {
+            before = battle;
+        },
+        draw(api: TerrainEditorApi, next: TerrainBattle) {
+            if (before && next !== api.scene.battle) api.updateScene({ battle: next }, { undoable: false });
+        },
+        end(api: TerrainEditorApi) {
+            const { battle } = api.scene;
+
+            if (before && battle && battle !== before) api.updateScene({ battle }, { before: { battle: before } });
+
+            before = null;
+        },
+    };
 }
 
 export function battleTools({ grid, override, newId }: BattleToolContext): TerrainToolDef[] {
     let wallMode: 'add' | 'remove' | null = null;
+
+    const stroke = createBattleStroke();
 
     const wall: TerrainToolDef = {
         id: 'battle-wall',
@@ -41,16 +64,17 @@ export function battleTools({ grid, override, newId }: BattleToolContext): Terra
             if (phase === 'up' || !battle || !g) {
                 wallMode = null;
 
-                return;
+                return stroke.end(api);
             }
+
+            if (phase === 'down') stroke.start(battle);
 
             const key = edgeAtPoint(g, point);
 
             if (!key) return;
 
-            if (phase === 'down') wallMode = key in battle.walls ? 'remove' : 'add';
-
-            if (wallMode) update(api, withWall(battle, key, wallMode), phase === 'down');
+            wallMode ??= key in battle.walls ? 'remove' : 'add';
+            stroke.draw(api, withWall(battle, key, wallMode));
         },
     };
 
@@ -67,7 +91,7 @@ export function battleTools({ grid, override, newId }: BattleToolContext): Terra
 
             const key = phase === 'down' && g ? edgeAtPoint(g, point) : null;
 
-            if (key && battle) update(api, withDoorToggled(battle, key), true);
+            if (key && battle) update(api, withDoorToggled(battle, key));
         },
     };
 
@@ -84,7 +108,7 @@ export function battleTools({ grid, override, newId }: BattleToolContext): Terra
 
             const cell = phase === 'down' && g ? cellAtPoint(g, point) : null;
 
-            if (cell && g && battle) update(api, withLightToggled(battle, g, cell, newId()), true);
+            if (cell && g && battle) update(api, withLightToggled(battle, g, cell, newId()));
         },
     };
 
@@ -99,9 +123,13 @@ export function battleTools({ grid, override, newId }: BattleToolContext): Terra
 
             const { battle } = api.scene;
 
-            const at = phase === 'down' && g ? cellAtPoint(g, point) : null;
+            if (phase === 'up' || !battle || !g) return stroke.end(api);
 
-            if (at && battle) update(api, withCellOverride(battle, at, override.value), true);
+            if (phase === 'down') stroke.start(battle);
+
+            const at = cellAtPoint(g, point);
+
+            if (at) stroke.draw(api, withCellOverride(battle, at, override.value));
         },
     };
 

@@ -92,6 +92,13 @@ export function placeSymbol(
     return stamp;
 }
 
+/** Scene units a placed symbol takes across. */
+export function symbolWidth({ style, size }: Pick<TerrainScene, 'style' | 'size'>, { t, s }: TerrainStamp): number {
+    const cat = STAMP_CATALOG[style][t];
+
+    return cat ? (cat.footprint * Math.max(size.w, size.h) * s) / cat.baseScale : 0;
+}
+
 export function removeStampsWithin(
     stamps: readonly TerrainStamp[],
     center: { x: number; y: number },

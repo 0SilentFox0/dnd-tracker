@@ -18,15 +18,10 @@ export interface WorldToolBase {
 export function createStrokeWriter(state: { readonly current: WorldToolsState }) {
     let edit: MaskEdit | null = null;
 
-    let last: TerrainPoint | null = null;
+    /** The last dab in mask pixels: moves shorter than the gap between dabs add up. */
+    let last: { x: number; y: number } | null = null;
 
-    const write = (
-        api: TerrainEditorApi,
-        from: TerrainPoint,
-        to: TerrainPoint,
-        first: boolean,
-        targets: readonly WorldPaintTarget[]
-    ) => {
+    const write = (api: TerrainEditorApi, to: TerrainPoint, targets: readonly WorldPaintTarget[]) => {
         if (!edit || targets.length === 0) return;
 
         const scale = api.maskSet.w / api.scene.size.w;
@@ -35,15 +30,17 @@ export function createStrokeWriter(state: { readonly current: WorldToolsState })
 
         const r = state.current.size * scale;
 
-        const gFrom = ground(from);
+        const g = ground(to);
 
-        const gTo = ground(to);
+        const b = { x: g.x * scale, y: g.y * scale };
 
-        const a = { x: gFrom.x * scale, y: gFrom.y * scale };
+        const a = last ?? b;
 
-        const b = { x: gTo.x * scale, y: gTo.y * scale };
+        const dabs = last ? worldStrokeDabs(last, b, r) : [{ ...b, r }];
 
-        const dabs = first ? [{ x: b.x, y: b.y, r }] : worldStrokeDabs(a, b, r);
+        if (dabs.length === 0) return;
+
+        last = dabs[dabs.length - 1];
 
         const pad = Math.ceil(r) + 1;
 
@@ -62,18 +59,15 @@ export function createStrokeWriter(state: { readonly current: WorldToolsState })
     return {
         down(api: TerrainEditorApi, p: TerrainPoint, targets: readonly WorldPaintTarget[]) {
             edit = api.beginMaskEdit();
-            last = p;
-            write(api, p, p, true, targets);
+            last = null;
+            write(api, p, targets);
         },
         move(api: TerrainEditorApi, p: TerrainPoint, targets: readonly WorldPaintTarget[]) {
-            if (last) write(api, last, p, false, targets);
-
-            last = p;
+            write(api, p, targets);
         },
         up() {
             edit?.commit();
             edit = null;
-            last = null;
         },
     };
 }

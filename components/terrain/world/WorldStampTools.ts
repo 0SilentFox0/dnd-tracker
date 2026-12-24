@@ -3,9 +3,10 @@ import { Anchor, Castle, Eraser } from 'lucide-react';
 import { createStrokeWriter, type WorldToolBase } from './worldPaint';
 
 import { NATURE_BRUSHES, type NatureBrush } from '@/lib/constants/terrain/world-channels';
-import type { TerrainEditorApi, TerrainPoint, TerrainToolDef } from '@/lib/hooks/terrain';
+import type { TerrainEditorApi, TerrainPoint, TerrainPointerPhase, TerrainToolDef } from '@/lib/hooks/terrain';
 import type { WorldPaintTarget } from '@/lib/utils/terrain/world/brush';
-import { placeSymbol, removeStampsWithin, seaSymbols, type SymbolKind } from '@/lib/utils/terrain/world/symbols';
+import { placeSymbol, removeStampsWithin, seaSymbols, type SymbolKind, symbolWidth } from '@/lib/utils/terrain/world/symbols';
+import type { TerrainStamp } from '@/types/terrain';
 
 type State = WorldToolBase['state'];
 
@@ -13,16 +14,43 @@ const LAND_CLIP = { channel: 'land' } as const;
 
 export const isNatureBrush = (id: string): id is NatureBrush => (NATURE_BRUSHES as readonly string[]).includes(id);
 
-function placeAt(api: TerrainEditorApi, type: string, p: TerrainPoint, kind: SymbolKind, variant?: number | null): void {
-    if (!type) return;
+/** Symbols along a held stroke, a symbol's width apart; from press to release it is one undo step. */
+function createSymbolStroke(kind: SymbolKind) {
+    let before: TerrainStamp[] | null = null;
 
-    const stamp = placeSymbol(api.scene, api.maskSet, type, p, kind, variant);
+    let last: TerrainStamp | null = null;
 
-    if (stamp) api.updateScene({ stamps: [...api.scene.stamps, stamp] });
+    const place = (api: TerrainEditorApi, type: string, p: TerrainPoint, variant?: number | null) => {
+        if (!type || (last && Math.hypot(p.x - last.x, p.y - last.y) < symbolWidth(api.scene, last))) return;
+
+        const stamp = placeSymbol(api.scene, api.maskSet, type, p, kind, variant);
+
+        if (!stamp) return;
+
+        last = stamp;
+        api.updateScene({ stamps: [...api.scene.stamps, stamp] }, { undoable: false });
+    };
+
+    return (phase: TerrainPointerPhase, api: TerrainEditorApi, ...at: [type: string, p: TerrainPoint, variant?: number | null]) => {
+        if (phase === 'down') {
+            before = api.scene.stamps;
+            last = null;
+        }
+
+        if (!before) return;
+
+        if (phase !== 'up') return place(api, ...at);
+
+        if (last) api.updateScene({ stamps: api.scene.stamps }, { before: { stamps: before } });
+
+        before = null;
+    };
 }
 
 export function createWorldLandStampsTool(state: State): TerrainToolDef {
     const writer = createStrokeWriter(state);
+
+    const symbols = createSymbolStroke('land');
 
     const targets = (): WorldPaintTarget[] => {
         const s = state.current;
@@ -43,11 +71,7 @@ export function createWorldLandStampsTool(state: State): TerrainToolDef {
         onPointer(phase, point, api) {
             const s = state.current;
 
-            if (!isNatureBrush(s.landStamp)) {
-                if (phase === 'down') placeAt(api, s.landStamp, point, 'land', s.landVariant);
-
-                return;
-            }
+            if (!isNatureBrush(s.landStamp)) return symbols(phase, api, s.landStamp, point, s.landVariant);
 
             if (phase === 'down') writer.down(api, point, targets());
             else if (phase === 'move') writer.move(api, point, targets());
@@ -57,6 +81,8 @@ export function createWorldLandStampsTool(state: State): TerrainToolDef {
 }
 
 export function createWorldSeaStampsTool(state: State): TerrainToolDef {
+    const symbols = createSymbolStroke('sea');
+
     return {
         id: 'world-sea-stamps',
         icon: Anchor,
@@ -65,13 +91,11 @@ export function createWorldSeaStampsTool(state: State): TerrainToolDef {
         labelKey: 'world.tools.seaObjects',
         hintKey: 'world.hints.seaObjects',
         onPointer(phase, point, api) {
-            if (phase !== 'down') return;
-
             const types = seaSymbols(api.scene.style);
 
             const { seaStamp } = state.current;
 
-            placeAt(api, types.includes(seaStamp) ? seaStamp : (types[0] ?? ''), point, 'sea');
+            symbols(phase, api, types.includes(seaStamp) ? seaStamp : (types[0] ?? ''), point);
         },
     };
 }
@@ -113,16 +137,11 @@ export function createWorldEraseTool(state: State): TerrainToolDef {
         api.updateScene({ stamps: kept }, { undoable: false });
     };
 
-    // The stroke's stamp removals become one undo step: restore the start list, then apply the end list undoably.
     const finish = (api: TerrainEditorApi) => {
         last = null;
 
-        if (!before) return;
+        if (before) api.updateScene({ stamps: api.scene.stamps }, { before: { stamps: before } });
 
-        const after = api.scene.stamps;
-
-        api.updateScene({ stamps: before }, { undoable: false });
-        api.updateScene({ stamps: after });
         before = null;
     };
 

@@ -99,6 +99,9 @@ export function useTerrainViewport({
     const panStart = (e: PointerLike) => {
         if (strokeRef.current()) return false;
 
+        // the release of the last pan may have been lost outside the window
+        panning.current = null;
+
         if (e.button !== BUTTON_MIDDLE && !(e.button === 0 && space.ref.current)) return false;
 
         panning.current = { x: e.clientX, y: e.clientY };

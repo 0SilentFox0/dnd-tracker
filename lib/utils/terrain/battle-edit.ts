@@ -133,5 +133,7 @@ export function withCellOverride(
         return { ...battle, cellOverrides };
     }
 
+    if (battle.cellOverrides[key] === value) return battle;
+
     return { ...battle, cellOverrides: { ...battle.cellOverrides, [key]: value } };
 }
