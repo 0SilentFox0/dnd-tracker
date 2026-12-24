@@ -5,10 +5,8 @@ import { SEEDED } from '../seeded-random';
 import '@/lib/server/systems/registry';
 import { prisma } from '@/lib/db';
 import { counterWindowSchema } from '@/lib/schemas/battles';
-import { legendaryMutation } from '@/systems/d20/server/battle/legendary/mutation';
 import { createCounterWindowMutation } from '@/lib/server/battles/mutations/counter-window/counter-window-mutation';
 import { mutateSystemOperation } from '@/lib/server/battles/system-operations';
-import { legendaryActionSchema } from '@/systems/d20/rules/legendary/schema';
 import { storedColumnUpdate } from '@/lib/utils/rules/systems/stored-columns';
 
 const ROLL = { serverRoll: true };
@@ -21,15 +19,7 @@ export const systemAction = (name: string) => ({
     mutate: mutateSystemOperation(name, 'unsupported'),
 });
 
-const legendary = () => ({
-    access: 'dm',
-    requireStatus: 'active',
-    schema: legendaryActionSchema,
-    mutate: legendaryMutation,
-});
-
 const lairAction = (owner: any, target: any) => ({
-    action: 'legendary',
     participantId: owner.basicInfo.id,
     option: {
         kind: 'lair',
@@ -57,7 +47,11 @@ export async function d20ModuleSteps(
     });
 
     return [
-        await call('core-action', legendary(), lairAction(dragon, hero)),
+        await call(
+            'legendary',
+            { ...systemAction('legendary'), access: 'dm' },
+            lairAction(dragon, hero)
+        ),
         await strike(false, { rerollToken: true }),
         await strike(true, { secondary: true }),
     ];

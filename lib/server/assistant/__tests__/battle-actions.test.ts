@@ -243,6 +243,7 @@ describe('T11 battle adapters', () => {
             'spell',
             'bonus-action',
             'core-action',
+            'legendary',
             'ability-action',
             'aura-zone',
             'zone-move',

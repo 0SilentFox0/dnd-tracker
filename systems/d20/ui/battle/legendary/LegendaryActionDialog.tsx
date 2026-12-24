@@ -39,7 +39,7 @@ function LegendaryActionBody({
     participant: BattleParticipant;
     onClose: () => void;
 }) {
-    const t = useTranslations('battleDm.legendary');
+    const t = useTranslations('battleD20.legendary');
 
     const tUi = useTranslations('common.ui');
 

@@ -13,6 +13,7 @@ const SYSTEM_ACTIONS = [
     'condition-test',
     'core-action',
     'crit-choice',
+    'legendary',
     'morale-check',
     'system-condition',
 ];

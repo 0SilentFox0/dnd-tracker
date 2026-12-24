@@ -63,5 +63,31 @@
       "used": "Initiative swap is already used in this battle",
       "noRequest": "There is no such swap request"
     }
+  },
+  "legendary": {
+    "title": "Legendary action: {name}",
+    "left": "{left} of {max} left",
+    "action": "Action",
+    "run": "Perform",
+    "badge": {
+      "actions": "Leg. actions {left}/{max}",
+      "resist": "Leg. resist {count}"
+    },
+    "reject": {
+      "none": "The participant has no legendary actions",
+      "ownTurn": "A legendary action can only be taken outside your own turn",
+      "short": "Not enough legendary actions ({left} of {cost})",
+      "limitReached": "Use limit reached",
+      "cooldown": "Recharging: {rounds} more rd.",
+      "attackMissing": "The ability's attack was not found",
+      "oneTarget": "Choose one attack target",
+      "viaSpell": "This action is done through the spell dialog",
+      "unknown": "The participant has no such legendary action"
+    },
+    "log": {
+      "action": "👑 {name}: legendary action — {attack} ({counter})",
+      "use": "👑 {name}: legendary action — {ability} → {attack}",
+      "run": "👑 {name}: legendary action “{ability}” ({counter}) — {text}"
+    }
   }
 }

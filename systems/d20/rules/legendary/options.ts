@@ -25,10 +25,10 @@ export function legendaryBlocker(
     const legendary = p.battleData.legendary;
 
     if (!legendary || legendary.actions <= 0)
-        return actionReason('noLegendary');
+        return textRef('battleD20.legendary.reject.none');
 
     if (current?.basicInfo.id === p.basicInfo.id)
-        return actionReason('legendaryOwnTurn');
+        return textRef('battleD20.legendary.reject.ownTurn');
 
     if (
         !isActive(p) ||
@@ -38,7 +38,10 @@ export function legendaryBlocker(
         return actionReason('cannotAct');
 
     return legendary.actionsLeft < cost
-        ? actionReason('legendaryShort', { left: legendary.actionsLeft, cost })
+        ? textRef('battleD20.legendary.reject.short', {
+              left: legendary.actionsLeft,
+              cost,
+          })
         : null;
 }
 
@@ -69,13 +72,13 @@ export function legendaryBadge(p: BattleParticipant): LogLine | null {
 
     const parts = [
         l.actions > 0
-            ? textRef('battleActions.legendary.badgeActions', {
+            ? textRef('battleD20.legendary.badge.actions', {
                   left: l.actionsLeft,
                   max: l.actions,
               })
             : null,
         l.resistLeft > 0
-            ? textRef('battleActions.legendary.badgeResist', {
+            ? textRef('battleD20.legendary.badge.resist', {
                   count: l.resistLeft,
               })
             : null,

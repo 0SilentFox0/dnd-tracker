@@ -26,9 +26,6 @@
     "reactionUsed": "Reaction already used",
     "cannotReact": "An incapacitated participant cannot react",
     "cannotAct": "An incapacitated participant cannot act",
-    "noLegendary": "The participant has no legendary actions",
-    "legendaryOwnTurn": "A legendary action can only be taken outside your own turn",
-    "legendaryShort": "Not enough legendary actions ({left} of {cost})",
     "dragNoMovement": "Not enough movement to drag the grappled target",
     "castDmOnly": "Only the DM credits elapsed casting time",
     "castNoRounds": "A long casting needs a time in rounds",
@@ -108,10 +105,6 @@
       "exhaustion": "exhaustion"
     },
     "undefinedCustom": "{source}: the condition is not defined in the campaign rules"
-  },
-  "legendary": {
-    "badgeActions": "Leg. actions {left}/{max}",
-    "badgeResist": "Leg. resist {count}"
   },
   "spell": {
     "target": {

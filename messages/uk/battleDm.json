@@ -19,7 +19,6 @@
     "scaleWounds": "{value} Рани",
     "scaleDamage": "{value} шкода",
     "controls": "Керує:",
-    "legendary": "Легендарна дія ({left}/{max})",
     "conditions": "Стани",
     "kill": "Вбити",
     "killConfirm": "Вбити {name}?",
@@ -108,15 +107,6 @@
     "level": "Рівень {level}",
     "quantity": "Кількість",
     "reserve": "У резерв — з'явиться, коли ДМ введе в бій"
-  },
-  "legendary": {
-    "title": "Легендарна дія: {name}",
-    "left": "Залишилось {left} з {max}",
-    "action": "Дія",
-    "run": "Виконати",
-    "limitReached": "Ліміт використань вичерпано",
-    "cooldown": "Перезарядка: ще {rounds} р.",
-    "attackMissing": "Атаку вміння не знайдено"
   },
   "look": {
     "tabs": "Вигляд",

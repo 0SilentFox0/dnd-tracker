@@ -301,11 +301,6 @@
     "inZone": "{ability}: in the zone — {who}",
     "nobody": "nobody"
   },
-  "legendary": {
-    "action": "👑 {name}: legendary action — {attack} ({counter})",
-    "use": "👑 {name}: legendary action — {ability} → {attack}",
-    "run": "👑 {name}: legendary action “{ability}” ({counter}) — {text}"
-  },
   "counter": {
     "countered": "✋ {reactor} counters {caster}'s spell “{spell}” — it dissipates",
     "saved": "🛡 {caster} resists the counterspell of {reactor}",

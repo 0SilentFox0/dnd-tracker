@@ -1,8 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-import { API_ERRORS } from '@/lib/constants/api-errors';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
-import { legendaryMutation } from '@/systems/d20/server/battle/legendary/mutation';
 import {
     context,
     hero,
@@ -11,8 +9,14 @@ import {
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import { BattleAccessError } from '@/lib/utils/battle/store';
+import { D20_ERRORS } from '@/systems/d20/constants/errors';
+import { createLegendaryMutation } from '@/systems/d20/server/battle/legendary/mutation';
 import { moraleIn } from '@/systems/morale/__tests__/value';
 import type { BattleParticipant } from '@/types/battle';
+
+const spell = vi.fn();
+
+const legendaryMutation = createLegendaryMutation({ spell });
 
 const wing = resolved({
     id: 'wing',
@@ -75,13 +79,11 @@ const find = (ps: BattleParticipant[], id: string) =>
     ps.find((p) => p.basicInfo.id === id) as BattleParticipant;
 
 const attack = {
-    action: 'legendary' as const,
     participantId: 'dragon',
     option: { kind: 'attack' as const, attackIndex: 0, targetId: 'hero' },
 };
 
 const ability = (abilityKey: string, targetIds?: string[]) => ({
-    action: 'legendary' as const,
     participantId: 'dragon',
     option: { kind: 'ability' as const, abilityKey, targetIds },
 });
@@ -116,7 +118,7 @@ describe('legendary mutation', () => {
         await expect(
             legendaryMutation(dm(dragonOf()), ability(plain.key))
         ).rejects.toMatchObject({
-            message: API_ERRORS.BATTLE_NO_SUCH_LEGENDARY,
+            message: D20_ERRORS.LEGENDARY_UNKNOWN,
         });
     });
 
@@ -124,7 +126,7 @@ describe('legendary mutation', () => {
         await expect(
             legendaryMutation(dm(dragonOf(), 1), attack)
         ).rejects.toMatchObject({
-            message: 'battleActions.reject.legendaryOwnTurn',
+            message: 'battleD20.legendary.reject.ownTurn',
         });
         await expect(
             legendaryMutation(
@@ -140,7 +142,7 @@ describe('legendary mutation', () => {
                 ability(wing.key)
             )
         ).rejects.toMatchObject({
-            message: 'battleActions.reject.legendaryShort',
+            message: 'battleD20.legendary.reject.short',
             params: { left: 1, cost: 2 },
         });
         await expect(
@@ -239,18 +241,19 @@ describe('linked legendary attacks', () => {
         ).rejects.toMatchObject({ code: 'ability_limit' });
     });
 
-    it('refuses linked spells on the core-action route', async () => {
-        const spell = {
+    it('refuses a linked spell: it is cast through the spell dialog', async () => {
+        const linkedSpell = {
             ...linked,
             perform: { kind: 'spell' as const, spellId: 'fear' },
         };
 
         await expect(
             legendaryMutation(
-                dm(dragonOf({ resolvedAbilities: [spell] })),
-                ability(spell.key)
+                dm(dragonOf({ resolvedAbilities: [linkedSpell] })),
+                ability(linkedSpell.key)
             )
-        ).rejects.toMatchObject({ code: 'action_rejected' });
+        ).rejects.toMatchObject({ message: D20_ERRORS.LEGENDARY_VIA_SPELL });
+        expect(spell).not.toHaveBeenCalled();
     });
 });
 

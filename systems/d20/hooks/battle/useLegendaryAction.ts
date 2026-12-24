@@ -117,9 +117,9 @@ export function useLegendaryAction(participant: BattleParticipant) {
                     ? scene.blocker(participant, battle.currentRound, a.key)
                     : legendaryBlocker(participant, current, cost)) ??
                 (!withinCountLimits(participant, a)
-                    ? textRef('battleDm.legendary.limitReached')
+                    ? textRef('battleD20.legendary.reject.limitReached')
                     : cooldownLeft(participant, a, battle.currentRound) > 0
-                      ? textRef('battleDm.legendary.cooldown', {
+                      ? textRef('battleD20.legendary.reject.cooldown', {
                             rounds: cooldownLeft(
                                 participant,
                                 a,
@@ -127,7 +127,7 @@ export function useLegendaryAction(participant: BattleParticipant) {
                             ),
                         })
                       : perform?.kind === 'attack' && !attack
-                        ? textRef('battleDm.legendary.attackMissing')
+                        ? textRef('battleD20.legendary.reject.attackMissing')
                         : null);
 
             return {

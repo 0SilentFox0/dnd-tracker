@@ -70,7 +70,7 @@ const DECLARED: Record<ConfirmationRule, string[]> = {
             'battles',
             `create patch audio ability-action add-participant attack aura-zone
              bonus-action complete conditions core-action initiative-reorder
-             initiative-roll map-door-toggle map-edge-remove map-fog map-light
+             initiative-roll legendary map-door-toggle map-edge-remove map-fog map-light
              map-look map-motion map-move-color map-terrain map-update map-walls
              map-weather maze maze-mark morale-check move next-turn
              participants.patch plan-resolve plan-update refresh-sources

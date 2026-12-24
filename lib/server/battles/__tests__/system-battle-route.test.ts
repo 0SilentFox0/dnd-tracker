@@ -92,16 +92,20 @@ describe('module battle operations own their route settings', () => {
         expect(
             await getBattleOperation('system-condition', params)
         ).toMatchObject({ access: 'dm' });
-        expect(await getBattleOperation('core-action', params)).toMatchObject({
-            access: 'member',
-            blockedByMode: true,
-        });
+
+        for (const action of ['core-action', 'legendary'])
+            expect(await getBattleOperation(action, params)).toMatchObject({
+                access: 'member',
+                blockedByMode: true,
+                rateLimitScope: 'attack',
+            });
     });
 
     it.each([
         ['condition-test', 'dnd5e', 'wfrpErrors.conditionUnsupported'],
         ['system-condition', 'dnd5e', 'wfrpErrors.conditionUnsupported'],
         ['core-action', 'wfrp', 'errors.battleCoreActionsDisabled'],
+        ['legendary', 'wfrp', 'errors.battleCoreActionsDisabled'],
     ])(
         '%s in a battle of %s answers its own refusal',
         async (action, system, message) => {

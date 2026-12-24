@@ -131,12 +131,12 @@ describe('battleActions has translations', () => {
     });
 
     it('renders the same line in uk and en with real catalogs', () => {
-        expect(
-            textOf(actionReason('legendaryShort', { left: 1, cost: 2 }), 'uk')
-        ).toBe('Не вистачає легендарних дій (1 з 2)');
-        expect(
-            textOf(actionReason('legendaryShort', { left: 1, cost: 2 }), 'en')
-        ).toBe('Not enough legendary actions (1 of 2)');
+        expect(textOf(actionReason('cannotAct'), 'uk')).toBe(
+            'Недієздатний учасник не може діяти'
+        );
+        expect(textOf(actionReason('cannotAct'), 'en')).toBe(
+            'An incapacitated participant cannot act'
+        );
         expect(textOf(MAZE_TEXTS.escaped('Ann'), 'en')).toBe(
             'Ann escaped from the maze'
         );

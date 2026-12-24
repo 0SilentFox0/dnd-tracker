@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ParticipantSide } from '@/lib/constants/battle';
@@ -8,10 +8,8 @@ import {
     hero,
     participant,
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
-import { legendaryMutation } from '@/systems/d20/server/battle/legendary/mutation';
 import { patchParticipantMutation } from '@/lib/server/battles/mutations/participants/patch-participant-mutation';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
-import { legendaryActionSchema } from '@/systems/d20/rules/legendary/schema';
 import { textsOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import {
     joinParticipant,
@@ -19,7 +17,9 @@ import {
 } from '@/lib/utils/battle/store/split-participant';
 import { processStartOfRound } from '@/lib/utils/battle/turn/start-end';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { legendaryActionSchema } from '@/systems/d20/rules/legendary/schema';
 import { resolveSave } from '@/systems/d20/rules/saves/legendary';
+import { createLegendaryMutation } from '@/systems/d20/server/battle/legendary/mutation';
 import { lairStateData, lairStateOf } from '@/systems/lair/rules/state';
 import { moraleIn } from '@/systems/morale/__tests__/value';
 import type { BattleParticipant } from '@/types/battle';
@@ -61,6 +61,8 @@ const dragon = (): BattleParticipant => {
     return inLair(base, true);
 };
 
+const legendaryMutation = createLegendaryMutation({ spell: vi.fn() });
+
 const dm = (p: BattleParticipant, round = 1) =>
     context({
         isDM: true,
@@ -71,7 +73,6 @@ const dm = (p: BattleParticipant, round = 1) =>
 
 const body = (key = a.key) =>
     legendaryActionSchema.parse({
-        action: 'legendary',
         participantId: 'dragon',
         option: { kind: 'lair', abilityKey: key },
     });

@@ -19,7 +19,6 @@
     "scaleWounds": "{value} Wounds",
     "scaleDamage": "{value} damage",
     "controls": "Controls:",
-    "legendary": "Legendary action ({left}/{max})",
     "conditions": "Conditions",
     "kill": "Kill",
     "killConfirm": "Kill {name}?",
@@ -108,15 +107,6 @@
     "level": "Level {level}",
     "quantity": "Quantity",
     "reserve": "To reserve — appears when the DM brings them into the battle"
-  },
-  "legendary": {
-    "title": "Legendary action: {name}",
-    "left": "{left} of {max} left",
-    "action": "Action",
-    "run": "Perform",
-    "limitReached": "Use limit reached",
-    "cooldown": "Recharging: {rounds} more rd.",
-    "attackMissing": "The ability's attack was not found"
   },
   "look": {
     "tabs": "Look",

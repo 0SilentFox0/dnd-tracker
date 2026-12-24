@@ -13,7 +13,6 @@ describe('WFRP_MODULE_SERVER.battle', () => {
         const op = await WFRP_MODULE_SERVER.battle?.channel.load({
             attack: vi.fn(),
             spell: vi.fn(),
-            legendary: vi.fn(),
         });
 
         expect(
@@ -47,7 +46,6 @@ describe('version envelope of the wfrp battle actions', () => {
             const { schema } = await op.load({
                 attack: vi.fn(),
                 spell: vi.fn(),
-                legendary: vi.fn(),
             });
 
             const res = schema.safeParse(

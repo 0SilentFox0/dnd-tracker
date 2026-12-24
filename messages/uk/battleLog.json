@@ -301,11 +301,6 @@
     "inZone": "{ability}: у зоні — {who}",
     "nobody": "нікого"
   },
-  "legendary": {
-    "action": "👑 {name}: легендарна дія — {attack} ({counter})",
-    "use": "👑 {name}: легендарна дія — {ability} → {attack}",
-    "run": "👑 {name}: легендарна дія «{ability}» ({counter}) — {text}"
-  },
   "counter": {
     "countered": "✋ {reactor} контрить закляття «{spell}» ({caster}) — воно розсіюється",
     "saved": "🛡 {caster} опирається контрзаклинанню {reactor}",

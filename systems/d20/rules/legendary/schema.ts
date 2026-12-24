@@ -25,9 +25,17 @@ const legendaryOptionSchema = z.discriminatedUnion('kind', [
 ]);
 
 export const legendaryActionSchema = z.object({
-    action: z.literal('legendary'),
     participantId: id,
     option: legendaryOptionSchema,
 });
 
+/** The body of `core-action` before the action got its own operation: open tabs and stored assistant proposals send it */
+export const legacyLegendaryActionSchema = legendaryActionSchema.extend({
+    action: z.literal('legendary'),
+});
+
 export type LegendaryActionBody = z.infer<typeof legendaryActionSchema>;
+
+export type LegacyLegendaryActionBody = z.infer<
+    typeof legacyLegendaryActionSchema
+>;

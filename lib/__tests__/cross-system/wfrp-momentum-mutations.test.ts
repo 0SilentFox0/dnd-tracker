@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import {
@@ -6,11 +6,11 @@ import {
     goblin,
     hero,
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
-import { legendaryMutation } from '@/systems/d20/server/battle/legendary/mutation';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { coreActionMutation } from '@/systems/d20/server/battle/core-action-mutation';
+import { createLegendaryMutation } from '@/systems/d20/server/battle/legendary/mutation';
 import {
     momentumOf,
     sceneOf,
@@ -86,10 +86,11 @@ const wfrpCtx = (
 };
 
 const body = {
-    action: 'legendary' as const,
     participantId: 'boss',
     option: { kind: 'attack' as const, attackIndex: 0, targetId: 'a' },
 };
+
+const legendaryMutation = createLegendaryMutation({ spell: vi.fn() });
 
 describe('legendary mutation momentum', () => {
     it('writes the token to the scene when it changes', async () => {

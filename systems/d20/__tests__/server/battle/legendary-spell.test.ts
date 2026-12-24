@@ -8,9 +8,9 @@ import {
     goblin,
     participant,
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
-import { createLegendaryMutation } from '@/systems/d20/server/battle/legendary/mutation';
 import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
+import { createLegendaryMutation } from '@/systems/d20/server/battle/legendary/mutation';
 import { lairStateData, lairStateOf } from '@/systems/lair/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -71,11 +71,12 @@ const caster = (): BattleParticipant => {
     };
 };
 
+const loadPool = async () => ({ units: [], races: [] });
+
+const spellDeps = { loadSpell: async () => row, loadPool };
+
 const cast = (p = caster(), extra = {}, isDM = true, turnIndex = 0) =>
-    createSpellMutation({
-        loadSpell: async () => row,
-        loadPool: async () => ({ units: [], races: [] }),
-    })(
+    createSpellMutation(spellDeps)(
         context({
             participants: [goblin, p],
             isDM,
@@ -205,14 +206,14 @@ describe('lair spell references', () => {
         expect(actor(out).battleData.abilityUsage?.[pool].battle).toBe(1);
     });
 
-    it('core lair option delegates targeted spells to the same spell resolver', async () => {
+    it('a lair option delegates targeted spells to the same spell resolver', async () => {
         const p = lairCaster();
 
         const out = await createLegendaryMutation({
-            loadPool: async () => ({ units: [], races: [] }),
-            loadSpell: async () => row,
+            loadPool,
+            spell: async (ctx, request, resume, replay) =>
+                createSpellMutation(spellDeps, replay)(ctx, request, resume),
         })(context({ participants: [goblin, p], isDM: true, rng: () => 0.5 }), {
-            action: 'legendary',
             participantId: 'dragon',
             option: {
                 kind: 'lair',

@@ -8,4 +8,8 @@ export const D20_ERRORS = {
         'battleD20.initiativeSwap.errors.incapacitated',
     INITIATIVE_SWAP_USED: 'battleD20.initiativeSwap.errors.used',
     INITIATIVE_SWAP_NO_REQUEST: 'battleD20.initiativeSwap.errors.noRequest',
+    LEGENDARY_ATTACK_MISSING: 'battleD20.legendary.reject.attackMissing',
+    LEGENDARY_ONE_TARGET: 'battleD20.legendary.reject.oneTarget',
+    LEGENDARY_VIA_SPELL: 'battleD20.legendary.reject.viaSpell',
+    LEGENDARY_UNKNOWN: 'battleD20.legendary.reject.unknown',
 } as const;

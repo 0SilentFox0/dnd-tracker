@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-/** Exact operation ids from the shared HTTP registry, including legendary via core-action. */
+/** Exact operation ids from the shared HTTP registry */
 export const BATTLE_COMMANDS = [
     'ability-action',
     'add-participant',
@@ -12,6 +12,7 @@ export const BATTLE_COMMANDS = [
     'core-action',
     'initiative-reorder',
     'initiative-roll',
+    'legendary',
     'map-door-toggle',
     'map-edge-remove',
     'map-fog',

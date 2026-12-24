@@ -41,19 +41,16 @@ export async function loadSystemOperation(
                 resume
             );
         },
-        spell: async (ctx, request, resume) => {
+        spell: async (ctx, request, resume, replay) => {
             const { createSpellMutation } = await import(
                 '@/lib/server/battles/mutations/spell/spell-mutation'
             );
 
-            return createSpellMutation()(ctx, request, resume);
-        },
-        legendary: async (ctx, request) => {
-            const { legendaryMutation } = await import(
-                '@/systems/d20/server/battle/legendary/mutation'
+            return createSpellMutation(undefined, replay)(
+                ctx,
+                request,
+                resume
             );
-
-            return legendaryMutation(ctx, request);
         },
     };
 

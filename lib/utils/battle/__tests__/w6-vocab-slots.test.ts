@@ -6,7 +6,6 @@ import { extractAttacksFromCharacter } from '@/lib/utils/battle/participant/extr
 import { UNITS_IMPORT } from '@/lib/utils/content/import/fields/units';
 
 const body = (kind: string) => ({
-    action: 'legendary',
     participantId: 'p',
     option: { kind, abilityKey: 'k' },
 });
