@@ -15,6 +15,7 @@ describe('openTableSlots', () => {
     it.each([
         ['wfrpdowntime', ['downtimeEvent']],
         ['wfrpcorruption', ['mutationPhysical', 'mutationMental']],
+        ['wfrpmagic', ['miscastMinor', 'miscastMajor', 'wrath']],
     ])('drops only the tables of %s when it is switched off', (id, own) => {
         expect(open([`-${id}`])).toEqual(
             TABLE_SLOTS.filter((s) => !own.includes(s))

@@ -89,10 +89,29 @@ describe('route scope model', () => {
             expect(
                 routeNamespaces(route, {
                     key: 'wfrp',
-                    modules: ['-wfrpcareers', '-wfrpdowntime'],
+                    modules: [
+                        '-wfrpcareers',
+                        '-wfrpdowntime',
+                        '-wfrpmagic',
+                    ],
                 })
             ).not.toContain('wfrpCareers');
         }
+    });
+
+    it('the magic texts leave with their module, a battle keeps them for its log', () => {
+        const off = { key: 'wfrp', modules: ['-wfrpmagic'] };
+
+        for (const route of ['[id]/character', '[id]/dm/rules'] as const)
+            expect(routeNamespaces(route, off)).not.toContain('wfrpMagic');
+
+        expect(
+            routeNamespaces('[id]/dm/spells/new', { key: 'wfrp' })
+        ).toContain('wfrpMagicEditor');
+        expect(routeNamespaces('[id]/dm/spells/new', off)).not.toContain(
+            'wfrpMagicEditor'
+        );
+        expect(routeNamespaces('[id]/battles', off)).toContain('wfrpMagic');
     });
 
     it('module-owned DM sections carry the import/export/copy texts', () => {

@@ -3,7 +3,7 @@
         "name": "wfrp without a list",
         "system": { "key": "wfrp" },
         "expected": {
-            "composition": { "base": "wfrp", "modules": ["wfrpcareers", "wfrpcorruption", "wfrpdowntime", "wfrppsychology"] },
+            "composition": { "base": "wfrp", "modules": ["wfrpcareers", "wfrpcorruption", "wfrpdowntime", "wfrpmagic", "wfrppsychology"] },
             "unknownIds": [],
             "parseRules": { "key": "wfrp" },
             "initialRules": { "key": "wfrp", "modules": [] },
@@ -15,7 +15,7 @@
         "name": "wfrp with an empty list",
         "system": { "key": "wfrp", "modules": [] },
         "expected": {
-            "composition": { "base": "wfrp", "modules": ["wfrpcareers", "wfrpcorruption", "wfrpdowntime", "wfrppsychology"] },
+            "composition": { "base": "wfrp", "modules": ["wfrpcareers", "wfrpcorruption", "wfrpdowntime", "wfrpmagic", "wfrppsychology"] },
             "unknownIds": [],
             "parseRules": { "key": "wfrp", "modules": [] },
             "initialRules": { "key": "wfrp", "modules": [] },
@@ -27,7 +27,7 @@
         "name": "wfrp with a module switched off",
         "system": { "key": "wfrp", "modules": ["-wfrpdowntime"] },
         "expected": {
-            "composition": { "base": "wfrp", "modules": ["wfrpcareers", "wfrpcorruption", "wfrppsychology"] },
+            "composition": { "base": "wfrp", "modules": ["wfrpcareers", "wfrpcorruption", "wfrpmagic", "wfrppsychology"] },
             "unknownIds": [],
             "parseRules": { "key": "wfrp", "modules": ["-wfrpdowntime"] },
             "initialRules": { "key": "wfrp", "modules": ["-wfrpdowntime"] },
@@ -39,7 +39,7 @@
         "name": "wfrp with a module named outright",
         "system": { "key": "wfrp", "modules": ["wfrpdowntime"] },
         "expected": {
-            "composition": { "base": "wfrp", "modules": ["wfrpcareers", "wfrpcorruption", "wfrpdowntime", "wfrppsychology"] },
+            "composition": { "base": "wfrp", "modules": ["wfrpcareers", "wfrpcorruption", "wfrpdowntime", "wfrpmagic", "wfrppsychology"] },
             "unknownIds": [],
             "parseRules": { "key": "wfrp", "modules": ["wfrpdowntime"] },
             "initialRules": { "key": "wfrp", "modules": [] },
@@ -51,7 +51,7 @@
         "name": "wfrp with a retired d20 module",
         "system": { "key": "wfrp", "modules": ["unitstacks"] },
         "expected": {
-            "composition": { "base": "wfrp", "modules": ["wfrpcareers", "wfrpcorruption", "wfrpdowntime", "wfrppsychology"] },
+            "composition": { "base": "wfrp", "modules": ["wfrpcareers", "wfrpcorruption", "wfrpdowntime", "wfrpmagic", "wfrppsychology"] },
             "unknownIds": [],
             "parseRules": { "key": "wfrp", "modules": ["unitstacks"] },
             "initialRules": { "key": "wfrp", "modules": [] },
@@ -63,7 +63,7 @@
         "name": "wfrp with a module of another base",
         "system": { "key": "wfrp", "modules": ["morale"] },
         "expected": {
-            "composition": { "base": "wfrp", "modules": ["morale", "wfrpcareers", "wfrpcorruption", "wfrpdowntime", "wfrppsychology"] },
+            "composition": { "base": "wfrp", "modules": ["morale", "wfrpcareers", "wfrpcorruption", "wfrpdowntime", "wfrpmagic", "wfrppsychology"] },
             "unknownIds": [],
             "parseRules": { "key": "wfrp" },
             "initialRules": { "key": "wfrp", "modules": ["morale"] },

@@ -107,7 +107,7 @@ describe('wfrppsychology module composition', () => {
         for (const rules of [rulesOf(OFF), DEFAULT_RULES])
             await expect(
                 def.mutate({ meta: { rules } } as never, {} as never)
-            ).rejects.toThrow('wfrpErrors.momentumUnsupported');
+            ).rejects.toThrow('wfrpErrors.psychologyUnsupported');
     });
 
     it('is a free switch of wfrp only', () => {

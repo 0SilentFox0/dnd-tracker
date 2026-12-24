@@ -7,7 +7,7 @@ export const PSYCHOLOGY_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
             access: 'member',
             blockedByMode: true,
             rateLimitScope: 'attack',
-            missing: WFRP_ERRORS.MOMENTUM_UNSUPPORTED,
+            missing: WFRP_ERRORS.PSYCHOLOGY_UNSUPPORTED,
         },
         serverDice: {
             placeholder: { serverRoll: true },
@@ -26,7 +26,7 @@ export const PSYCHOLOGY_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
             access: 'member',
             blockedByMode: true,
             rateLimitScope: 'attack',
-            missing: WFRP_ERRORS.MOMENTUM_UNSUPPORTED,
+            missing: WFRP_ERRORS.PSYCHOLOGY_UNSUPPORTED,
         },
         serverDice: {
             placeholder: { serverRoll: true },
@@ -48,7 +48,7 @@ export const PSYCHOLOGY_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
             access: 'member',
             blockedByMode: true,
             rateLimitScope: 'attack',
-            missing: WFRP_ERRORS.MOMENTUM_UNSUPPORTED,
+            missing: WFRP_ERRORS.PSYCHOLOGY_UNSUPPORTED,
         },
         load: async () => {
             const { passionMutation, passionSchema } = await import(

@@ -26,7 +26,7 @@ export const MAGIC_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
             access: 'member',
             blockedByMode: true,
             rateLimitScope: 'attack',
-            missing: WFRP_ERRORS.MOMENTUM_UNSUPPORTED,
+            missing: WFRP_ERRORS.MAGIC_UNSUPPORTED,
         },
         serverDice: {
             placeholder: { serverRoll: true },
@@ -44,7 +44,7 @@ export const MAGIC_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
         settings: {
             access: 'dm',
             rateLimitScope: 'participantPatch',
-            missing: WFRP_ERRORS.MOMENTUM_UNSUPPORTED,
+            missing: WFRP_ERRORS.MAGIC_UNSUPPORTED,
         },
         load: async () => {
             const { malignantMutation, malignantSchema } = await import(

@@ -231,6 +231,18 @@ describe('a slot with nothing to move', () => {
         expect(shown(old, WFRP)).toEqual(current);
         expect(shown(current, WFRP)).toEqual(current);
     });
+
+    it('everyone sees the last cast, nobody the size of the held pool, flat or in ext', () => {
+        const open = { malignant: true, lastCast: { spell: 'Bolt', sl: 2 } };
+
+        const magic = { ...open, channelledSl: 5 };
+
+        for (const data of [magic, { ext: { wfrpmagic: magic } }])
+            expect(shown({ key: 'wfrp', data }, WFRP)).toEqual({
+                key: 'wfrp',
+                data: { ext: { wfrpmagic: open } },
+            });
+    });
 });
 
 it('a module hook sees the state of an old and of a new battle in one shape', () => {

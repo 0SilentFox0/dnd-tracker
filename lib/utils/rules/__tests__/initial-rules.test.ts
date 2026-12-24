@@ -93,7 +93,7 @@ describe('initialRules', () => {
         expect(
             initialRules({
                 key: 'wfrp',
-                modules: ['-wfrpcareers', '-wfrpdowntime'],
+                modules: ['-wfrpcareers', '-wfrpdowntime', '-wfrpmagic'],
             })
         ).not.toHaveProperty('advancement');
     });

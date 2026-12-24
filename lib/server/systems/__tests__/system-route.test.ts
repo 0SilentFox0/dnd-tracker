@@ -213,9 +213,9 @@ describe('runSystemRoute', () => {
         };
 
         expect(await statuses()).toEqual([REACHED, REACHED]);
-        expect(await statuses(['-wfrpcareers', '-wfrpdowntime'])).toEqual([
-            404, 404,
-        ]);
+        expect(
+            await statuses(['-wfrpcareers', '-wfrpdowntime', '-wfrpmagic'])
+        ).toEqual([404, 404]);
     });
 
     it('maps the method of one route onto different operations', async () => {
