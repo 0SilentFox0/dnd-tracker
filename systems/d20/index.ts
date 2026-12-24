@@ -102,6 +102,7 @@ export const D20_MODULE: RuleSystemDefinition = {
         heldDie: D20_HELD_DIE,
         attack: D20_ATTACK_HOOKS,
         zoneAttack: d20ZoneAttack,
+        coverVsEffects: (rules) => rules.criticals.doubleDice,
         dice: 20,
         actionEconomy: { bonusAction: true, reaction: true },
         resolveAttack: resolveD20Attack,

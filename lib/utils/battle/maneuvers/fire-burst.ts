@@ -14,6 +14,7 @@ import {
 } from '@/lib/utils/abilities/engine/core/participants';
 import { isAdjacentOnMap, isOnMap } from '@/lib/utils/battle/grid';
 import { savesOf } from '@/lib/utils/battle/saves/access';
+import { effectCover } from '@/lib/utils/battle/saves/cover';
 import { spellSaveDc } from '@/lib/utils/battle/spell/save-dc';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
@@ -76,6 +77,7 @@ export function fireBurst(
             target: t,
             ability: 'dexterity',
             dc,
+            cover: effectCover(input, actor, t),
             participants: ps,
             rules: input.rules,
             rng: input.rng,

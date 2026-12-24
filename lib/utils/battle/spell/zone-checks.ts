@@ -11,6 +11,7 @@ import {
 } from '@/lib/utils/battle/common/emit-events';
 import { getEffectiveArmorClass } from '@/lib/utils/battle/participant/helpers';
 import { savesOf } from '@/lib/utils/battle/saves/access';
+import { effectCover } from '@/lib/utils/battle/saves/cover';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { ZoneTrigger } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
@@ -30,9 +31,12 @@ export function rollZoneSave(
 ): ZoneSave {
     const { src, trigger, target, ctx } = hit;
 
+    const saver = targetNow(run, hit);
+
     const res = savesOf(ctx.rules).roll({
-        target: targetNow(run, hit),
+        target: saver,
         ability,
+        cover: src.origin && effectCover(ctx, src.origin, saver),
         dc: src.dc,
         participants: run.participants,
         rules: ctx.rules,

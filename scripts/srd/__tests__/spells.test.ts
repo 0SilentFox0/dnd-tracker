@@ -185,6 +185,7 @@ describe('convertSpells', () => {
                 kind: 'save',
                 ability: 'dexterity',
                 onSuccess: 'none',
+                ignoresCover: true,
             },
             dice: 1,
             dieSides: 8,

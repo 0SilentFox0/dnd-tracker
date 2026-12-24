@@ -33,6 +33,8 @@ export interface SaveRollInput {
     advantage?: boolean;
     disadvantage?: boolean;
     autoFail?: boolean;
+    /** Cover between the source and the target: counts for a Dexterity save */
+    cover?: number;
     rider?: RiderPicker;
     round?: number;
     map?: BattleMapConfig | null;
@@ -124,7 +126,8 @@ export interface RuleSystemSaves {
         target: BattleParticipant,
         pair: [AbilityKey, AbilityKey],
         participants: BattleParticipant[],
-        rules: Ruleset
+        rules: Ruleset,
+        cover?: number
     ): AbilityKey;
     evasion: {
         has(

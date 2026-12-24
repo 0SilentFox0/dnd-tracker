@@ -53,6 +53,8 @@ const HEALS = /\bregains? (?:a number of )?Hit Points|\bregain Hit Points/i;
 
 const HALF = /half as much|half damage/i;
 
+const IGNORES_COVER = /\bno benefit from [^.]{0,60}\bcover\b/i;
+
 const CONDITION =
     /\b(?:has|have|gains?) the (Blinded|Charmed|Deafened|Frightened|Grappled|Incapacitated|Invisible|Paralyzed|Petrified|Poisoned|Prone|Restrained|Stunned|Unconscious) condition/i;
 
@@ -260,19 +262,22 @@ export function spellResolution(
 ): SpellResolution {
     const attackable = targeting.kind === 'enemy' || targeting.kind === 'area';
 
+    const cover = IGNORES_COVER.test(f.desc) && { ignoresCover: true as const };
+
     if (kind === 'damage' && isAttack(f) && attackable)
-        return { kind: 'attack' };
+        return { kind: 'attack', ...cover };
 
     if (f.saving_throw_ability && (kind === 'damage' || kind === 'condition')) {
         return {
             kind: 'save',
             ability: f.saving_throw_ability as AbilityKey,
             onSuccess: kind === 'damage' && HALF.test(f.desc) ? 'half' : 'none',
+            ...cover,
         };
     }
 
     if (kind === 'condition' && isAttack(f) && attackable)
-        return { kind: 'attack' };
+        return { kind: 'attack', ...cover };
 
     return { kind: 'auto' };
 }

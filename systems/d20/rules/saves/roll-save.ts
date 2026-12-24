@@ -182,11 +182,15 @@ function proficiencyBonus(
     return byRules || byFlag ? target.abilities.proficiencyBonus : 0;
 }
 
+const coverBonus = (ability: AbilityKey, cover = 0) =>
+    ability === 'dexterity' ? cover : 0;
+
 export function bestSaveAbility(
     target: BattleParticipant,
     [first, second]: [AbilityKey, AbilityKey],
     participants: BattleParticipant[],
-    rules: Ruleset
+    rules: Ruleset,
+    cover?: number
 ): AbilityKey {
     const entries = saveFlagEntries(
         withSelf(participants, target),
@@ -195,7 +199,8 @@ export function bestSaveAbility(
 
     const bonus = (a: AbilityKey) =>
         target.abilities.modifiers[a] +
-        proficiencyBonus(target, a, entries, rules);
+        proficiencyBonus(target, a, entries, rules) +
+        coverBonus(a, cover);
 
     return bonus(second) > bonus(first) ? second : first;
 }
@@ -300,6 +305,7 @@ export function rollSave(input: SaveRollInput): SaveRollResult {
 
     const bonus =
         proficiencyBonus(target, ability, entries, rules) +
+        coverBonus(ability, input.cover) +
         modifiers.flat +
         dice.total;
 

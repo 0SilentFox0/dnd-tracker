@@ -3,6 +3,7 @@ import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modi
 import { rollDiceBonuses } from '@/lib/utils/abilities/engine/core/dice-bonus';
 import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
 import { applyRollUses } from '@/lib/utils/abilities/engine/core/usage';
+import type { StaticEffect } from '@/lib/utils/abilities/schema';
 import { autoCritsAdjacent } from '@/lib/utils/battle/attack/adjacent-crit';
 import {
     forcedRollMode,
@@ -26,6 +27,7 @@ import { diceBonusLine } from '@/lib/utils/battle/common/dice-bonus-line';
 import { getEffectiveArmorClass } from '@/lib/utils/battle/participant/helpers';
 import { reactToHit } from '@/lib/utils/battle/reaction/hit-against';
 import { spellAttackType } from '@/lib/utils/battle/spell/attack-type';
+import { castCover } from '@/lib/utils/battle/spell/cast/cover';
 import {
     SKIPPED,
     UNAFFECTED,
@@ -122,13 +124,18 @@ function rollSpellAttack({ state, target, pseudoAttack }: AttackCtx) {
     if (dice.rolls.length > 0)
         flow.messages.push(diceBonusLine(caster.basicInfo.name, dice.rolls));
 
-    const ac = getEffectiveArmorClass(
-        target,
-        flow.ps,
-        state.actionModifiers[id]
-    );
+    const cover = castCover(state, target);
 
-    return { mode, mods, bonus, ac };
+    const targetExtra: StaticEffect[] = [
+        ...(state.actionModifiers[id] ?? []),
+        ...(cover
+            ? [{ kind: 'modifyStat', stat: 'armor', flat: cover } as const]
+            : []),
+    ];
+
+    const ac = getEffectiveArmorClass(target, flow.ps, targetExtra);
+
+    return { mode, mods, bonus, ac, targetExtra };
 }
 
 function attackRollOf(state: SpellCastState) {
@@ -197,7 +204,7 @@ function adjustRolled(
 
 function judgeHit(
     { state, target, pseudoAttack }: AttackCtx,
-    pre: { ac: number },
+    pre: Pick<ReturnType<typeof rollSpellAttack>, 'ac' | 'targetExtra'>,
     rolled: ReturnType<typeof adjustRolled>
 ) {
     const { flow, caster } = state;
@@ -240,7 +247,7 @@ function judgeHit(
                   total,
                   defense: pre.ac,
                   fumble,
-                  targetExtra: state.actionModifiers[id],
+                  targetExtra: pre.targetExtra,
               })
             : null;
 

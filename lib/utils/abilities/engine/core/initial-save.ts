@@ -7,6 +7,7 @@ import { applyRollUses } from './usage';
 import { textRef } from '@/lib/i18n/text-ref';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import { savesOf } from '@/lib/utils/battle/saves/access';
+import { effectCover } from '@/lib/utils/battle/saves/cover';
 import type { AbilityEvent, ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
@@ -56,6 +57,7 @@ export function rollInitialSaves(
             participants: ps,
             rules: ctx.rules,
             rng: ctx.rng,
+            cover: effectCover(ctx, owner, target),
             vsSpell: false,
             source: { conditions: conditionKeysOf(ability.effects) },
             round: ctx.round,

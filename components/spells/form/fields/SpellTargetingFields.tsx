@@ -148,6 +148,7 @@ export function SpellTargetingFields({
                         ? resolutionOptions
                         : resolutionOptions.filter((o) => o.value !== 'attack')
                 }
+                classesEnabled={classesEnabled}
                 id={id}
             />
         </>

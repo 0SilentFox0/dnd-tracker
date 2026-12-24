@@ -1,4 +1,8 @@
 {
+  "2026-12-24-cover-spells-5e": {
+    "title": "5e: cover works against spells too",
+    "body": "Cover (+2 or +5) now also counts against spell attacks and for Dexterity saves."
+  },
   "2026-12-24-wfrp-modules": {
     "title": "Grim d100 (5e): parts of the rules can be switched off",
     "body": "In the campaign rules, the System section, the DM can now switch downtime, corruption and psychology on and off separately. A part that is off disappears from sheets and battles; its data stays and comes back when you switch it on again."

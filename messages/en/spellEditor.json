@@ -92,6 +92,7 @@
     "saveAbility": "Ability (DC = 8 + mastery + caster modifier)",
     "breathWeapon": "Breath weapon",
     "halfOnMiss": "Half damage on a miss",
+    "ignoresCover": "Ignores half and three-quarters cover",
     "onSuccess": "On success",
     "exploding": "Exploding dice",
     "explodingHint": "Each maximum die roll adds one more die of the same size.",

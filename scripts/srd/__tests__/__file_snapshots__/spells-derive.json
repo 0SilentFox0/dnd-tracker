@@ -370,7 +370,8 @@
     "resolution": {
       "kind": "save",
       "ability": "dexterity",
-      "onSuccess": "none"
+      "onSuccess": "none",
+      "ignoresCover": true
     },
     "dice": 1,
     "dieSides": 8,

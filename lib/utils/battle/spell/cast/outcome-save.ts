@@ -19,6 +19,7 @@ import { diceBonusLine } from '@/lib/utils/battle/common/dice-bonus-line';
 import { saveResolvedEvent } from '@/lib/utils/battle/common/emit-events';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import { savesOf } from '@/lib/utils/battle/saves/access';
+import { castCover } from '@/lib/utils/battle/spell/cast/cover';
 import { SKIPPED } from '@/lib/utils/battle/spell/cast/outcome-shared';
 import type {
     Outcome,
@@ -101,12 +102,15 @@ function rollTargetSave({ state, target, resolution }: SaveCtx) {
 
     const saves = savesOf(flow.ctx.rules);
 
+    const cover = castCover(state, target);
+
     const saveAbility = resolution.orAbility
         ? saves.bestAbility(
               target,
               [resolution.ability, resolution.orAbility],
               flow.ps,
-              flow.ctx.rules
+              flow.ctx.rules,
+              cover
           )
         : resolution.ability;
 
@@ -133,6 +137,7 @@ function rollTargetSave({ state, target, resolution }: SaveCtx) {
             disadvantage: true,
         }),
         ...(modeIf.some((e) => e.mode === 'autoFail') && { autoFail: true }),
+        cover,
         participants: flow.ps,
         rules: flow.ctx.rules,
         rng: state.rng,

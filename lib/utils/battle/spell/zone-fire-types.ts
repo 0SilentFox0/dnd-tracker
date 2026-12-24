@@ -3,7 +3,7 @@ import type { CastTag } from '@/lib/utils/battle/cast-tags';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { ZoneTrigger } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
 
 export type TriggerKind =
@@ -34,6 +34,8 @@ export interface FireSource {
     anchorId?: string;
     dice?: string;
     zoneId?: string;
+    /** Where an explosion starts; a standing zone has none, so terrain gives no cover from it */
+    origin?: GridPoint[];
 }
 
 export interface Fired {

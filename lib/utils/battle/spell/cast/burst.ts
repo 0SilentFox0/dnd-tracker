@@ -108,6 +108,7 @@ export function applyBursts({
                     side: 'all',
                     hitKey: `burst:${spell.id}:${index}`,
                     dice: rolled,
+                    origin,
                 },
                 effect.trigger,
                 'onTurnStart',

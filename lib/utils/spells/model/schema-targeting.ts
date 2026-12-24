@@ -150,11 +150,13 @@ export const SpellResolutionSchema = z.discriminatedUnion('kind', [
             })
             .optional(),
         saveModeIf: SaveModeIfSchema.optional(),
+        ignoresCover: z.literal(true).optional(),
         onSuccessEffects: z.array(NonRandomEffectSchema).min(1).max(3).optional(),
     }),
     z.object({
         kind: z.literal('attack'),
         halfOnMiss: z.literal(true).optional(),
+        ignoresCover: z.literal(true).optional(),
     }),
 ]);
 

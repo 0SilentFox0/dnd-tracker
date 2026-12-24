@@ -17,6 +17,7 @@ import {
     withinLimits,
 } from '@/lib/utils/battle/kit';
 import { proficiencyOf, savesOf } from '@/lib/utils/battle/saves/access';
+import { effectCover } from '@/lib/utils/battle/saves/cover';
 import { diceCount } from '@/lib/utils/common/dice';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type {
@@ -169,6 +170,7 @@ export function applyCunningStrikeEffects(
             target,
             ability,
             dc,
+            cover: effectCover(flow.ctx, attacker, target),
             participants: flow.ps,
             rules: flow.ctx.rules,
             rng: flow.ctx.rng,

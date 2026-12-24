@@ -177,6 +177,8 @@ export interface RuleSystemCombat {
         roll: number;
         hit: boolean;
     };
+    /** Whether terrain cover also counts against spell attacks and Dexterity saves; absent means weapon attacks only */
+    coverVsEffects?(rules: Ruleset): boolean;
     dice: number;
     attacksOf?: AttacksOf;
     tuneAttacks?: TuneAttacks;

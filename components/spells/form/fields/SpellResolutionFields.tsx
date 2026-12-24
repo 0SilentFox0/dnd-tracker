@@ -21,15 +21,25 @@ const resolutionOf = (kind: string): SpellResolution => {
     return { kind: 'auto' };
 };
 
+/** Cover matters to an attack and to a Dexterity save */
+const coverable = (
+    r: SpellResolution
+): r is Extract<SpellResolution, { kind: 'attack' | 'save' }> =>
+    r.kind === 'attack' ||
+    (r.kind === 'save' &&
+        (r.ability === 'dexterity' || r.orAbility === 'dexterity'));
+
 export function SpellResolutionFields({
     value,
     onChange,
     options,
+    classesEnabled = false,
     id,
 }: {
     value: TargetingValue;
     onChange: (value: TargetingValue) => void;
     options: { value: string; label: string }[];
+    classesEnabled?: boolean;
     id: (name: string) => string;
 }) {
     const tp = useTranslations('spellEditor.power');
@@ -57,13 +67,11 @@ export function SpellResolutionFields({
                     className="col-span-2"
                     label={tp('halfOnMiss')}
                     checked={!!resolution.halfOnMiss}
-                    onCheckedChange={(on) =>
-                        setResolution(
-                            on
-                                ? { kind: 'attack', halfOnMiss: true }
-                                : { kind: 'attack' }
-                        )
-                    }
+                    onCheckedChange={(on) => {
+                        const { halfOnMiss: _h, ...rest } = resolution;
+
+                        setResolution(on ? { ...rest, halfOnMiss: true } : rest);
+                    }}
                 />
             )}
             {resolution.kind === 'save' && (
@@ -73,6 +81,22 @@ export function SpellResolutionFields({
                     id={id}
                 />
             )}
+            {coverable(resolution) &&
+                (classesEnabled || resolution.ignoresCover) && (
+                    <SwitchField
+                        id={id('ignores-cover')}
+                        className="col-span-2"
+                        label={tp('ignoresCover')}
+                        checked={!!resolution.ignoresCover}
+                        onCheckedChange={(on) => {
+                            const { ignoresCover: _c, ...rest } = resolution;
+
+                            setResolution(
+                                on ? { ...rest, ignoresCover: true } : rest
+                            );
+                        }}
+                    />
+                )}
         </>
     );
 }
