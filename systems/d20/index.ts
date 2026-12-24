@@ -26,6 +26,7 @@ import { D20_REACTIONS } from './rules/reactions';
 import { D20_PROFICIENCY, D20_SAVES } from './rules/saves';
 import { d20SheetBlock } from './rules/sheet/block';
 import { d20HalfProficiency } from './rules/sheet/half-proficiency';
+import { d20SheetRest } from './rules/sheet/rest';
 import { rollFromSheet } from './rules/sheet-roll';
 import { D20_STAT_COLUMNS } from './rules/stats';
 import { D20_TURN } from './rules/turn';
@@ -69,6 +70,7 @@ export const D20_MODULE: RuleSystemDefinition = {
     stats: { columns: [{ owns: D20_STAT_COLUMNS }] },
     sheet: {
         blocks: [d20SheetBlock],
+        rest: d20SheetRest,
         skills: D20_SKILLS,
         halfProficiency: d20HalfProficiency,
     },

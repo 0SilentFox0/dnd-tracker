@@ -135,7 +135,7 @@ describe('buildCharacterSheet', () => {
         const s = buildCharacterSheet(lira());
 
         expect(s.proficiency).toBe(9);
-        expect(s.abilities.find((a) => a.key === 'dexterity')).toMatchObject({
+        expect(s.abilities!.find((a) => a.key === 'dexterity')).toMatchObject({
             score: 18,
             mod: 4,
             isPrimary: false,
@@ -158,7 +158,7 @@ describe('buildCharacterSheet', () => {
             suffix: ' ★',
             value: '+4',
         });
-        expect(s.abilities.find((a) => a.key === 'dexterity')?.isPrimary).toBe(
+        expect(s.abilities!.find((a) => a.key === 'dexterity')?.isPrimary).toBe(
             true
         );
     });
@@ -191,15 +191,15 @@ describe('buildCharacterSheet', () => {
     it('рятівні кидки й навички з майстерністю; пасивне сприйняття', () => {
         const s = buildCharacterSheet(lira());
 
-        expect(s.saves.find((x) => x.key === 'dexterity')).toMatchObject({
+        expect(s.saves!.find((x) => x.key === 'dexterity')).toMatchObject({
             bonus: 13,
             proficient: true,
         });
-        expect(s.skills.find((x) => x.key === 'stealth')).toMatchObject({
+        expect(s.skills!.find((x) => x.key === 'stealth')).toMatchObject({
             label: 'gameTerms.dndSkills.stealth',
             bonus: 13,
         });
-        expect(s.passives.perception).toBe(10 + 0 + 9);
+        expect(s.passives!.perception).toBe(10 + 0 + 9);
     });
 
     it('без магії — magic null і порожні слоти', () => {
@@ -361,11 +361,11 @@ describe('buildCharacterSheet', () => {
 
         const saves = buildCharacterSheet(input).saves;
 
-        expect(saves.find((x) => x.key === 'strength')).toMatchObject({
+        expect(saves!.find((x) => x.key === 'strength')).toMatchObject({
             proficient: true,
             bonus: 0 + 9,
         });
-        expect(saves.find((x) => x.key === 'dexterity')?.proficient).toBe(
+        expect(saves!.find((x) => x.key === 'dexterity')?.proficient).toBe(
             false
         );
     });

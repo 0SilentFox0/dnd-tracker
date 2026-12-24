@@ -230,6 +230,35 @@ describe('buildRestBlock', () => {
     });
 });
 
+describe('buildRestBlock of a base without 5e resources', () => {
+    it('sends neither hit dice, exhaustion, short rest, recovery nor inspiration', () => {
+        const block = buildRestBlock({
+            participant: p,
+            character: {
+                level: 1,
+                resources: { exhaustion: 2, shortRestOpen: true },
+                inspiration: true,
+            },
+            rules: {
+                ...WFRP_RULES,
+                outOfCombat: {
+                    ...WFRP_RULES.outOfCombat,
+                    persistResources: true,
+                },
+            },
+            maxLevel: 20,
+        });
+
+        expect(Object.keys(block!).sort()).toEqual([
+            'charges',
+            'dead',
+            'hp',
+            'persist',
+            'xp',
+        ]);
+    });
+});
+
 describe('buildRestBlock without levels', () => {
     it('wfrp keeps XP but has no next threshold or level-up', () => {
         const wfrp = {

@@ -13,6 +13,7 @@ import { BackgroundsPage } from './content/BackgroundsPage';
 import { ClassesPage } from './content/ClassesPage';
 import { PendingChoicesBadge } from './hero/level-up/PendingChoicesBadge';
 import { SpellPicksNudge } from './hero/path/SpellPicksNudge';
+import { ExhaustionRow } from './rest/ExhaustionRow';
 import { ResourceFields } from './rest/ResourceFields';
 import { RestBadges } from './rest/RestBadges';
 import { ActionsSection } from './rules/ActionsSection';
@@ -99,6 +100,7 @@ export const D20_MODULE_UI: SystemUi = {
     RollDialogBody,
     StatsFields,
     UnitStatsFields,
+    sheet: { stateRows: [ExhaustionRow] },
     RestBadges,
     ResourceFields,
     resourceDefaults: (sheet) => ({

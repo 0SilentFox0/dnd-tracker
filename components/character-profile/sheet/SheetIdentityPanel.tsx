@@ -243,7 +243,8 @@ export function CompactHero() {
             <span className="shrink-0 tabular-nums">
                 {hp}
                 {!hideProgression &&
-                    ` · AC ${sheet.armorClass.total} · ${t('short.toHit')} ${sheet.bestToHit === null ? '—' : signed(sheet.bestToHit)}`}
+                    sheet.armorClass &&
+                    ` · AC ${sheet.armorClass.total} · ${t('short.toHit')} ${sheet.bestToHit == null ? '—' : signed(sheet.bestToHit)}`}
             </span>
         </div>
     );

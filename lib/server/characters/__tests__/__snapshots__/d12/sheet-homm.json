@@ -105,34 +105,6 @@
   ],
   "primaryAbility": null,
   "proficiency": 2,
-  "hp": {
-    "total": 63,
-    "lines": [
-      {
-        "label": "characterProfile.sheet.heroHp.formula",
-        "params": {
-          "archetype": "ranger",
-          "baseLevels": "3",
-          "hpPerLevel": "9",
-          "conMod": "2",
-          "conCoefficient": "1.5"
-        },
-        "value": "",
-        "source": "level"
-      },
-      {
-        "label": "characterProfile.sheet.heroHp.total",
-        "params": {
-          "base": "27",
-          "level": "3",
-          "perLevel": "12",
-          "total": "63"
-        },
-        "value": "",
-        "source": "level"
-      }
-    ]
-  },
   "armorClass": {
     "total": 12,
     "lines": [
@@ -143,104 +115,7 @@
       }
     ]
   },
-  "initiative": 0,
-  "speed": 30,
-  "morale": 1,
-  "targets": {
-    "min": 1,
-    "max": 1
-  },
-  "immunities": [],
-  "languages": [],
   "proficiencies": [],
-  "attacks": [
-    {
-      "id": "default-melee",
-      "name": "Unarmed Strike",
-      "kind": "melee",
-      "toHit": {
-        "total": 2,
-        "lines": [
-          {
-            "label": "gameTerms.abilities.strength.label",
-            "value": "+0",
-            "source": "ability"
-          },
-          {
-            "label": "characterProfile.sheet.lines.proficiency",
-            "value": "+2",
-            "source": "proficiency"
-          }
-        ]
-      },
-      "avgDamage": {
-        "total": 5,
-        "lines": [
-          {
-            "label": "characterProfile.sheet.lines.levelDice",
-            "params": {
-              "dice": "2d4"
-            },
-            "value": "8.0",
-            "source": "level"
-          },
-          {
-            "label": "gameTerms.abilities.strength.label",
-            "value": "+0",
-            "source": "ability"
-          },
-          {
-            "label": "characterProfile.sheet.lines.dmMultiplier",
-            "value": "×0.7",
-            "source": "multiplier"
-          }
-        ]
-      }
-    },
-    {
-      "id": "default-ranged",
-      "name": "Ranged Attack",
-      "kind": "ranged",
-      "toHit": {
-        "total": 3,
-        "lines": [
-          {
-            "label": "gameTerms.abilities.dexterity.label",
-            "value": "+1",
-            "source": "ability"
-          },
-          {
-            "label": "characterProfile.sheet.lines.proficiency",
-            "value": "+2",
-            "source": "proficiency"
-          }
-        ]
-      },
-      "avgDamage": {
-        "total": 11,
-        "lines": [
-          {
-            "label": "characterProfile.sheet.lines.levelDice",
-            "params": {
-              "dice": "2d4"
-            },
-            "value": "8.0",
-            "source": "level"
-          },
-          {
-            "label": "gameTerms.abilities.dexterity.label",
-            "value": "+1",
-            "source": "ability"
-          },
-          {
-            "label": "characterProfile.sheet.lines.dmMultiplier",
-            "value": "×1.3",
-            "source": "multiplier"
-          }
-        ]
-      }
-    }
-  ],
   "bestToHit": 3,
   "saves": [
     {
@@ -421,6 +296,131 @@
   },
   "magic": null,
   "hitDice": null,
+  "morale": 1,
+  "hp": {
+    "total": 63,
+    "lines": [
+      {
+        "label": "characterProfile.sheet.heroHp.formula",
+        "params": {
+          "archetype": "ranger",
+          "baseLevels": "3",
+          "hpPerLevel": "9",
+          "conMod": "2",
+          "conCoefficient": "1.5"
+        },
+        "value": "",
+        "source": "level"
+      },
+      {
+        "label": "characterProfile.sheet.heroHp.total",
+        "params": {
+          "base": "27",
+          "level": "3",
+          "perLevel": "12",
+          "total": "63"
+        },
+        "value": "",
+        "source": "level"
+      }
+    ]
+  },
+  "initiative": 0,
+  "speed": 30,
+  "targets": {
+    "min": 1,
+    "max": 1
+  },
+  "immunities": [],
+  "languages": [],
+  "attacks": [
+    {
+      "id": "default-melee",
+      "name": "Unarmed Strike",
+      "kind": "melee",
+      "toHit": {
+        "total": 2,
+        "lines": [
+          {
+            "label": "gameTerms.abilities.strength.label",
+            "value": "+0",
+            "source": "ability"
+          },
+          {
+            "label": "characterProfile.sheet.lines.proficiency",
+            "value": "+2",
+            "source": "proficiency"
+          }
+        ]
+      },
+      "avgDamage": {
+        "total": 5,
+        "lines": [
+          {
+            "label": "characterProfile.sheet.lines.levelDice",
+            "params": {
+              "dice": "2d4"
+            },
+            "value": "8.0",
+            "source": "level"
+          },
+          {
+            "label": "gameTerms.abilities.strength.label",
+            "value": "+0",
+            "source": "ability"
+          },
+          {
+            "label": "characterProfile.sheet.lines.dmMultiplier",
+            "value": "×0.7",
+            "source": "multiplier"
+          }
+        ]
+      }
+    },
+    {
+      "id": "default-ranged",
+      "name": "Ranged Attack",
+      "kind": "ranged",
+      "toHit": {
+        "total": 3,
+        "lines": [
+          {
+            "label": "gameTerms.abilities.dexterity.label",
+            "value": "+1",
+            "source": "ability"
+          },
+          {
+            "label": "characterProfile.sheet.lines.proficiency",
+            "value": "+2",
+            "source": "proficiency"
+          }
+        ]
+      },
+      "avgDamage": {
+        "total": 11,
+        "lines": [
+          {
+            "label": "characterProfile.sheet.lines.levelDice",
+            "params": {
+              "dice": "2d4"
+            },
+            "value": "8.0",
+            "source": "level"
+          },
+          {
+            "label": "gameTerms.abilities.dexterity.label",
+            "value": "+1",
+            "source": "ability"
+          },
+          {
+            "label": "characterProfile.sheet.lines.dmMultiplier",
+            "value": "×1.3",
+            "source": "multiplier"
+          }
+        ]
+      }
+    }
+  ],
   "pact": null,
   "slots": [
     {

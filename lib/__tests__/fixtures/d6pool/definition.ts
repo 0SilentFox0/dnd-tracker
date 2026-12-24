@@ -53,7 +53,6 @@ const d6Attack = (ctx: ResolveAttackCtx): ResolvedAttack => {
 export const D6POOL_SYSTEM: RuleSystemDefinition = {
     key: 'd6pool',
     progression: {
-        xpFor: () => null,
         hpLabel: {
             prefix: textRef('battle.hud.wounds'),
             chip: textRef('characters.card.wounds'),

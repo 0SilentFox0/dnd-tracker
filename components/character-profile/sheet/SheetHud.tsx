@@ -24,7 +24,12 @@ export function SheetHud() {
             {!Ui.hideProgression && (
                 <SheetLevelCell
                     level={level}
-                    xp={xp && { ...xp, next: def.progression.xpFor(level + 1) }}
+                    xp={
+                        xp && {
+                            ...xp,
+                            next: def.progression.xpFor?.(level + 1) ?? null,
+                        }
+                    }
                 />
             )}
             <Ui.HeroStats />

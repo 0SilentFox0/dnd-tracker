@@ -104,7 +104,7 @@ describe('sheet with choices', () => {
 
         expect(s).not.toHaveProperty('choices');
         expect(s.identity).not.toHaveProperty('subrace');
-        expect(s.skills.find((k) => k.key === 'stealth')).not.toHaveProperty(
+        expect(s.skills!.find((k) => k.key === 'stealth')).not.toHaveProperty(
             'expertise'
         );
     });
@@ -118,10 +118,10 @@ describe('sheet with choices', () => {
         );
 
         expect(s.identity.subrace).toBe('Wood Elf');
-        expect(s.skills.find((k) => k.key === 'perception')).toMatchObject({
+        expect(s.skills!.find((k) => k.key === 'perception')).toMatchObject({
             proficient: true,
         });
-        expect(s.skills.find((k) => k.key === 'stealth')).toMatchObject({
+        expect(s.skills!.find((k) => k.key === 'stealth')).toMatchObject({
             proficient: true,
             expertise: true,
             bonus: 2 + 4,

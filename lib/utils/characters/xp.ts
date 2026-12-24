@@ -7,7 +7,7 @@ export function levelUpAvailable(
     hero: { level: number; experience: number },
     maxLevel: number
 ): boolean {
-    const next = xpFor(hero.level + 1);
+    const next = xpFor?.(hero.level + 1) ?? null;
 
     return hero.level < maxLevel && next !== null && hero.experience >= next;
 }

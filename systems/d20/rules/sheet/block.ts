@@ -6,7 +6,11 @@ import { effectiveSkillLevels } from '@/lib/constants/skill-levels';
 import { hitDiceLabel } from '@/lib/utils/characters/classes';
 import { abilityLabel } from '@/lib/utils/characters/sheet/line-parts';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
-import type { SheetBlock } from '@/lib/utils/rules/systems/types';
+import type {
+    SheetBlock,
+    SheetBlockCtx,
+    SheetBlockPart,
+} from '@/lib/utils/rules/systems/types';
 import { D20_SKILLS } from '@/systems/d20/constants/skills';
 
 const saveFlags = (raw: unknown) =>
@@ -14,12 +18,33 @@ const saveFlags = (raw: unknown) =>
         ? (raw as Record<string, boolean>)
         : {};
 
-export const d20SheetBlock: SheetBlock = ({
-    participant: p,
-    character: c,
-    classes,
-    choices,
-}) => {
+const proficiencyList = (raw: unknown) =>
+    raw && typeof raw === 'object'
+        ? Object.values(raw as Record<string, unknown>).flatMap((v) =>
+              Array.isArray(v) ? v.map(String) : []
+          )
+        : [];
+
+function sheetMagic({
+    participant: { spellcasting },
+    character,
+}: SheetBlockCtx): SheetBlockPart['magic'] {
+    const { spellSaveDC, spellAttackBonus } = spellcasting;
+
+    return character.spellcastingAbility &&
+        spellSaveDC != null &&
+        spellAttackBonus != null
+        ? {
+              ability: character.spellcastingAbility as AbilityKey,
+              saveDC: spellSaveDC,
+              attackBonus: spellAttackBonus,
+          }
+        : null;
+}
+
+export const d20SheetBlock: SheetBlock = (ctx) => {
+    const { participant: p, character: c, attacks, classes, choices } = ctx;
+
     const prof = p.abilities.proficiencyBonus;
 
     const scores = Object.fromEntries(
@@ -78,8 +103,18 @@ export const d20SheetBlock: SheetBlock = ({
             isPrimary: primary === key,
             lines: abilityLines(p, key, c[key]),
         })),
+        primaryAbility: primary,
         proficiency: prof,
         armorClass: armorTotal(p),
+        proficiencies: [
+            ...new Set([
+                ...proficiencyList(c.proficiencies),
+                ...(choices?.tools ?? []),
+            ]),
+        ],
+        bestToHit: attacks?.length
+            ? Math.max(...attacks.map((a) => a.toHit.total))
+            : null,
         saves: ABILITY_KEYS.map((key) => ({
             key,
             label: abilityLabel(key),
@@ -93,6 +128,7 @@ export const d20SheetBlock: SheetBlock = ({
             investigation: passive('investigation'),
             insight: passive('insight'),
         },
+        magic: sheetMagic(ctx),
         hitDice: classes ? hitDiceLabel(classes) : null,
     };
 };

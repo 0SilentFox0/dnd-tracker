@@ -21,7 +21,7 @@ export function HitDicePanel() {
 
     const rest = sheet.rest;
 
-    if (!rest?.persist || rest.hitDice.length === 0) return null;
+    if (!rest?.persist || !rest.hitDice?.length) return null;
 
     const canSpend =
         rest.shortRestOpen &&

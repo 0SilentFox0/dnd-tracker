@@ -33,7 +33,11 @@ export function CombatTab() {
 
     const Ui = systemUiOf(ref.key, ref.modules);
 
-    const armorStats = statColumnsOf(system).has('armorClass');
+    const armor = statColumnsOf(system).has('armorClass') && sheet.armorClass;
+
+    const { rest } = sheet;
+
+    const stateRows = Ui.sheet?.stateRows ?? [];
 
     return (
         <>
@@ -60,12 +64,12 @@ export function CombatTab() {
                 header={<HudSheetHeading>{t('defense')}</HudSheetHeading>}
                 className="motion-rise [--i:1]"
             >
-                {armorStats && (
+                {armor && (
                     <>
                         <CombatRow
                             label="AC"
-                            value={String(sheet.armorClass.total)}
-                            lines={sheet.armorClass.lines}
+                            value={String(armor.total)}
+                            lines={armor.lines}
                         />
                         <CombatRow
                             label={tg('stats.initiative')}
@@ -97,17 +101,16 @@ export function CombatTab() {
                     />
                 )}
             </HudSection>
-            {sheet.rest && (
+            {rest && (stateRows.length > 0 || rest.dead) && (
                 <HudSection
                     panel
                     header={<HudSheetHeading>{t('state')}</HudSheetHeading>}
                     className="motion-rise [--i:2]"
                 >
-                    <CombatRow
-                        label={t('exhaustionLevel')}
-                        value={`${sheet.rest.exhaustion} / 6`}
-                    />
-                    {sheet.rest.dead && (
+                    {stateRows.map((Row, i) => (
+                        <Row key={i} rest={rest} />
+                    ))}
+                    {rest.dead && (
                         <CombatRow label={tr('dead')} value={'\u2020'} />
                     )}
                 </HudSection>

@@ -17,7 +17,7 @@ export function MoraleRow({ sheet, rules }: CombatRowProps) {
         <CombatRow
             label={tg('stats.moral')}
             hint={t('sheetHint')}
-            value={signed(sheet.morale)}
+            value={signed(sheet.morale ?? 0)}
         />
     );
 }

@@ -102,7 +102,7 @@ function levelsCrossed(
     let crossed = 0;
 
     for (let level = 2; ; level++) {
-        const need = xpFor(level);
+        const need = xpFor?.(level) ?? null;
 
         if (need === null || need > total) return crossed;
 

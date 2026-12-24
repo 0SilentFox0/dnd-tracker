@@ -16,6 +16,7 @@ import {
     checkBonus,
 } from '@/systems/d20/rules/sheet/lines';
 import type { BattleParticipant } from '@/types/battle';
+import type { SheetAttack } from '@/types/characters';
 import type { ResolvedClassEntry } from '@/types/classes';
 
 const armorMod = (flat: number) =>
@@ -356,6 +357,64 @@ describe('d20SheetBlock', () => {
 
         expect(d20SheetBlock(ctxOf(p, { classes })).hitDice).toBe('3d8 + 2d6');
         expect(d20SheetBlock(ctxOf(p)).hitDice).toBeNull();
+    });
+
+    it('proficiencies join the stored lists with the picked tools, each once', () => {
+        const base = ctxOf(hero());
+
+        const out = d20SheetBlock({
+            ...base,
+            character: {
+                ...base.character,
+                proficiencies: { armor: ['Shields'], tools: ['Lute'] },
+            },
+            choices: {
+                skills: new Set(),
+                expertise: new Set(),
+                tools: ['Lute', 'Drum'],
+            },
+        });
+
+        expect(out.proficiencies).toEqual(['Shields', 'Lute', 'Drum']);
+        expect(d20SheetBlock(base).proficiencies).toEqual([]);
+    });
+
+    it('the best to-hit bonus comes from the attacks, null without any', () => {
+        const attack = (total: number) =>
+            ({ toHit: { total, lines: [] } }) as unknown as SheetAttack;
+
+        const p = hero();
+
+        expect(
+            d20SheetBlock(ctxOf(p, { attacks: [attack(3), attack(7)] }))
+                .bestToHit
+        ).toBe(7);
+        expect(d20SheetBlock(ctxOf(p, { attacks: [] })).bestToHit).toBeNull();
+    });
+
+    it('magic needs a casting ability and both derived numbers', () => {
+        const p = hero();
+
+        const caster = {
+            ...p,
+            spellcasting: {
+                ...p.spellcasting,
+                spellSaveDC: 13,
+                spellAttackBonus: 5,
+            },
+        };
+
+        const character = {
+            ...ctxOf(p).character,
+            spellcastingAbility: 'charisma',
+        };
+
+        expect(d20SheetBlock(ctxOf(caster, { character })).magic).toEqual({
+            ability: 'charisma',
+            saveDC: 13,
+            attackBonus: 5,
+        });
+        expect(d20SheetBlock(ctxOf(caster)).magic).toBeNull();
     });
 
     it('ignores non-record saving throw and skill payloads', () => {

@@ -4,7 +4,8 @@ import type { CSSProperties, ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Footprints, type LucideIcon, Shield, Zap } from 'lucide-react';
 
-import { useProfile } from '@/components/character-profile/ProfileContext';
+import { useStatSheet } from './sheet/useStatSheet';
+
 import { useCountUp } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
 import { signed } from '@/lib/utils/common/format';
@@ -86,7 +87,7 @@ function FooterStat({
 }
 
 export function HeroStats() {
-    const { sheet } = useProfile();
+    const sheet = useStatSheet();
 
     const t = useTranslations('characterProfile.hero');
 

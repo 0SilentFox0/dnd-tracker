@@ -1,6 +1,4 @@
 import { restUses } from '@/lib/utils/abilities/engine/core/usage';
-import { arcaneRecoveryOffer } from '@/lib/utils/characters/resources/arcane-recovery';
-import { hitDicePool } from '@/lib/utils/characters/resources/hit-dice';
 import { readResources } from '@/lib/utils/characters/resources/schema';
 import { levelUpAvailable } from '@/lib/utils/characters/xp';
 import { isConsumablePool } from '@/lib/utils/items/pools';
@@ -34,15 +32,13 @@ export function buildRestBlock(input: {
 
     if (!ooc.persistResources && !ooc.xp && !inspiration) return null;
 
-    const { progression } = ruleSystemOf(rules);
+    const { progression, sheet, rest, combat } = ruleSystemOf(rules);
 
     const persist = ooc.persistResources;
 
     const r = persist ? readResources(c.resources) : {};
 
     const experience = c.experience ?? 0;
-
-    const offer = persist ? arcaneRecoveryOffer(p, r) : null;
 
     return {
         persist,
@@ -54,17 +50,13 @@ export function buildRestBlock(input: {
               }
             : null,
         dead: !!r.dead,
-        exhaustion: r.exhaustion ?? 0,
-        shortRestOpen: !!r.shortRestOpen,
-        hitDice: persist
-            ? hitDicePool(input.classes ?? []).map((e) => ({
-                  classId: e.classId,
-                  name: e.name,
-                  die: e.die,
-                  total: e.level,
-                  spent: Math.min(e.level, r.hitDiceSpent?.[e.classId] ?? 0),
-              }))
-            : [],
+        ...sheet?.rest?.({
+            participant: p,
+            classes: input.classes ?? [],
+            resources: r,
+            persist,
+        }),
+        ...(rest.kinds && { shortRestOpen: !!r.shortRestOpen }),
         charges: persist
             ? [
                   ...p.battleData.resolvedAbilities.flatMap((a) =>
@@ -93,17 +85,13 @@ export function buildRestBlock(input: {
                       })),
               ]
             : [],
-        arcaneRecovery: offer && {
-            budget: offer.budget,
-            maxSlotLevel: offer.maxSlotLevel,
-            used: offer.used,
-            slots: offer.slots,
-        },
-        inspiration: inspiration ? storedInspiration(rules, c) : null,
+        ...(combat.rerollToken && {
+            inspiration: storedInspiration(rules, c),
+        }),
         xp: ooc.xp
             ? {
                   value: experience,
-                  next: progression.xpFor(c.level + 1),
+                  next: progression.xpFor?.(c.level + 1) ?? null,
                   levelUp: levelUpAvailable(
                       progression,
                       { level: c.level, experience },

@@ -105,19 +105,6 @@
   ],
   "primaryAbility": null,
   "proficiency": 2,
-  "hp": {
-    "total": 24,
-    "lines": [
-      {
-        "label": "characterProfile.sheet.lines.hitDice",
-        "params": {
-          "dice": "3d8"
-        },
-        "value": "",
-        "source": "level"
-      }
-    ]
-  },
   "armorClass": {
     "total": 11,
     "lines": [
@@ -133,86 +120,7 @@
       }
     ]
   },
-  "initiative": 0,
-  "speed": 30,
-  "morale": 1,
-  "targets": {
-    "min": 1,
-    "max": 1
-  },
-  "immunities": [],
-  "languages": [],
   "proficiencies": [],
-  "attacks": [
-    {
-      "id": "default-melee",
-      "name": "Unarmed Strike",
-      "kind": "melee",
-      "toHit": {
-        "total": 2,
-        "lines": [
-          {
-            "label": "gameTerms.abilities.strength.label",
-            "value": "+0",
-            "source": "ability"
-          },
-          {
-            "label": "characterProfile.sheet.lines.proficiency",
-            "value": "+2",
-            "source": "proficiency"
-          }
-        ]
-      },
-      "avgDamage": {
-        "total": 1,
-        "lines": [
-          {
-            "label": "characterProfile.sheet.lines.weaponDice",
-            "params": {
-              "dice": "1"
-            },
-            "value": "1.0",
-            "source": "dice"
-          },
-          {
-            "label": "gameTerms.abilities.strength.label",
-            "value": "+0",
-            "source": "ability"
-          }
-        ]
-      }
-    },
-    {
-      "id": "default-ranged",
-      "name": "Ranged Attack",
-      "kind": "ranged",
-      "toHit": {
-        "total": 3,
-        "lines": [
-          {
-            "label": "gameTerms.abilities.dexterity.label",
-            "value": "+1",
-            "source": "ability"
-          },
-          {
-            "label": "characterProfile.sheet.lines.proficiency",
-            "value": "+2",
-            "source": "proficiency"
-          }
-        ]
-      },
-      "avgDamage": {
-        "total": 1,
-        "lines": [
-          {
-            "label": "gameTerms.abilities.dexterity.label",
-            "value": "+1",
-            "source": "ability"
-          }
-        ]
-      }
-    }
-  ],
   "bestToHit": 3,
   "saves": [
     {
@@ -397,6 +305,98 @@
     "attackBonus": 5
   },
   "hitDice": "3d8",
+  "morale": 1,
+  "hp": {
+    "total": 24,
+    "lines": [
+      {
+        "label": "characterProfile.sheet.lines.hitDice",
+        "params": {
+          "dice": "3d8"
+        },
+        "value": "",
+        "source": "level"
+      }
+    ]
+  },
+  "initiative": 0,
+  "speed": 30,
+  "targets": {
+    "min": 1,
+    "max": 1
+  },
+  "immunities": [],
+  "languages": [],
+  "attacks": [
+    {
+      "id": "default-melee",
+      "name": "Unarmed Strike",
+      "kind": "melee",
+      "toHit": {
+        "total": 2,
+        "lines": [
+          {
+            "label": "gameTerms.abilities.strength.label",
+            "value": "+0",
+            "source": "ability"
+          },
+          {
+            "label": "characterProfile.sheet.lines.proficiency",
+            "value": "+2",
+            "source": "proficiency"
+          }
+        ]
+      },
+      "avgDamage": {
+        "total": 1,
+        "lines": [
+          {
+            "label": "characterProfile.sheet.lines.weaponDice",
+            "params": {
+              "dice": "1"
+            },
+            "value": "1.0",
+            "source": "dice"
+          },
+          {
+            "label": "gameTerms.abilities.strength.label",
+            "value": "+0",
+            "source": "ability"
+          }
+        ]
+      }
+    },
+    {
+      "id": "default-ranged",
+      "name": "Ranged Attack",
+      "kind": "ranged",
+      "toHit": {
+        "total": 3,
+        "lines": [
+          {
+            "label": "gameTerms.abilities.dexterity.label",
+            "value": "+1",
+            "source": "ability"
+          },
+          {
+            "label": "characterProfile.sheet.lines.proficiency",
+            "value": "+2",
+            "source": "proficiency"
+          }
+        ]
+      },
+      "avgDamage": {
+        "total": 1,
+        "lines": [
+          {
+            "label": "gameTerms.abilities.dexterity.label",
+            "value": "+1",
+            "source": "ability"
+          }
+        ]
+      }
+    }
+  ],
   "classTable": [
     "Чорнокнижник 3"
   ],

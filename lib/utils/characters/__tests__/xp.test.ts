@@ -20,6 +20,9 @@ describe('levelUpAvailable', () => {
         }
     );
 
+    it('wfrp has no XP track', () =>
+        expect(wfrp.progression.xpFor).toBeUndefined());
+
     it('a system without an XP track never offers a level', () =>
         expect(
             levelUpAvailable(

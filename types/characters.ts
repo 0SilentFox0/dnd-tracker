@@ -315,25 +315,25 @@ export interface CharacterSheet {
         role?: HeroRole;
         alignment: string | null;
     };
-    abilities: SheetAbility[];
-    primaryAbility: AbilityKey | null;
-    proficiency: number;
+    abilities?: SheetAbility[];
+    primaryAbility?: AbilityKey | null;
+    proficiency?: number;
     hp: SheetTotal;
-    armorClass: SheetTotal;
+    armorClass?: SheetTotal;
     initiative: number;
     speed: number;
-    morale: number;
+    morale?: number;
     targets: { min: number; max: number; rangedMax?: number };
     immunities: string[];
     languages: string[];
-    proficiencies: string[];
+    proficiencies?: string[];
     attacks: SheetAttack[];
-    bestToHit: number | null;
-    saves: SheetCheck[];
-    skills: SheetCheck[];
-    passives: { perception: number; investigation: number; insight: number };
-    magic: { ability: AbilityKey; saveDC: number; attackBonus: number } | null;
-    hitDice: string | null;
+    bestToHit?: number | null;
+    saves?: SheetCheck[];
+    skills?: SheetCheck[];
+    passives?: { perception: number; investigation: number; insight: number };
+    magic?: { ability: AbilityKey; saveDC: number; attackBonus: number } | null;
+    hitDice?: string | null;
     classTable?: string[];
     classProgression?: ClassProgression[];
     pact: { level: number; max: number; current: number } | null;
@@ -522,9 +522,9 @@ export interface SheetRest {
     persist: boolean;
     hp: { current: number; max: number; temp: number } | null;
     dead: boolean;
-    exhaustion: number;
-    shortRestOpen: boolean;
-    hitDice: {
+    exhaustion?: number;
+    shortRestOpen?: boolean;
+    hitDice?: {
         classId: string;
         name: string;
         die: number;
@@ -538,13 +538,13 @@ export interface SheetRest {
         used: number;
         rest: 'short' | 'long' | null;
     }[];
-    arcaneRecovery: {
+    arcaneRecovery?: {
         budget: number;
         maxSlotLevel: number;
         used: boolean;
         slots: { level: number; spent: number }[];
     } | null;
-    inspiration: boolean | null;
+    inspiration?: boolean | null;
     xp: { value: number; next: number | null; levelUp: boolean } | null;
 }
 

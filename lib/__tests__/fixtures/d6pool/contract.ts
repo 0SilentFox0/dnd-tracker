@@ -33,7 +33,6 @@ export const D6POOL_CONTRACT = {
         inventory: 'own',
     } satisfies Slots<RuleSystemDefinition>,
     progression: {
-        xpFor: 'stub',
         maxHp: 'own',
         hpLabel: 'own',
     } satisfies Slots<RuleSystemDefinition['progression']>,

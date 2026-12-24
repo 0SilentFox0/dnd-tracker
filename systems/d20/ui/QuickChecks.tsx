@@ -3,8 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import { type RollProps, SkillRow } from './sheet/StatsCards';
-
-import { useProfile } from '@/components/character-profile/ProfileContext';
+import { useStatSheet } from './sheet/useStatSheet';
 
 const QUICK_SKILLS = [
     'perception',
@@ -15,7 +14,7 @@ const QUICK_SKILLS = [
 ] as const;
 
 export function QuickChecks(roll: RollProps) {
-    const { sheet } = useProfile();
+    const sheet = useStatSheet();
 
     const t = useTranslations('characterProfile.skills');
 

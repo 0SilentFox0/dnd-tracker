@@ -19,9 +19,7 @@ import { targetsOf } from '@/lib/utils/characters/sheet/targets';
 import { signed } from '@/lib/utils/common/format';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import { columnValueOf } from '@/lib/utils/rules/systems/participant-columns';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
-import { STORED_COLUMN } from '@/lib/utils/rules/systems/stored-columns';
 import type {
     SheetBlockCtx,
     SheetBlockPart,
@@ -98,29 +96,10 @@ export interface SheetInput {
     sheetEffects?: SheetEffectEntry[];
 }
 
-const NEUTRAL_BLOCK: Required<SheetBlockPart> = {
-    abilities: [],
-    proficiency: 0,
-    armorClass: { total: 0, lines: [] },
-    saves: [],
-    skills: [],
-    passives: { perception: 0, investigation: 0, insight: 0 },
-    hitDice: null,
-};
-
 const strings = (raw: unknown) => (Array.isArray(raw) ? raw.map(String) : []);
-
-const proficiencyList = (raw: unknown) =>
-    raw && typeof raw === 'object'
-        ? Object.values(raw as Record<string, unknown>).flatMap((v) =>
-              Array.isArray(v) ? v.map(String) : []
-          )
-        : [];
 
 export function buildCharacterSheet(input: SheetInput): CharacterSheet {
     const { participant: p, character: c } = input;
-
-    const primary = p.abilities.primaryAbility ?? null;
 
     const attacks = p.battleData.attacks.map((a) =>
         attackSheet(p, a, input.rules)
@@ -144,8 +123,6 @@ export function buildCharacterSheet(input: SheetInput): CharacterSheet {
 
     const hpBonus = p.combatStats.maxHp - hp.total;
 
-    const { spellSaveDC, spellAttackBonus } = p.spellcasting;
-
     const system = ruleSystemOf(rules);
 
     const systemSlot = system.characteristics.sheetBlock({
@@ -159,18 +136,19 @@ export function buildCharacterSheet(input: SheetInput): CharacterSheet {
         participant: p,
         character: c,
         rules,
+        attacks,
         classes: classEntries,
         choices: {
             skills: new Set(input.choices?.selections.skills),
             expertise: new Set(input.choices?.selections.expertise),
+            tools: input.choices?.selections.tools,
         },
     };
 
-    const blocks = Object.assign(
+    const blocks: SheetBlockPart = Object.assign(
         {},
-        NEUTRAL_BLOCK,
         ...(system.sheet?.blocks ?? []).map((block) => block(blockCtx))
-    ) as Required<SheetBlockPart>;
+    );
 
     const grid = Object.fromEntries(
         ARTIFACT_GRID_9.map((cell) => [
@@ -213,9 +191,7 @@ export function buildCharacterSheet(input: SheetInput): CharacterSheet {
             ...(input.role && { role: input.role }),
             alignment: c.alignment,
         },
-        abilities: blocks.abilities,
-        primaryAbility: primary,
-        proficiency: blocks.proficiency,
+        ...blocks,
         hp: {
             total: p.combatStats.maxHp,
             lines: [
@@ -234,37 +210,12 @@ export function buildCharacterSheet(input: SheetInput): CharacterSheet {
                     : []),
             ],
         },
-        armorClass: blocks.armorClass,
         initiative: staticInitiative(p, [p], rules),
         speed: p.combatStats.speed,
-        morale: columnValueOf(p, STORED_COLUMN.morale),
         targets: targetsOf(p),
         immunities: input.immunities,
         languages: strings(c.languages),
-        proficiencies: [
-            ...new Set([
-                ...proficiencyList(c.proficiencies),
-                ...(input.choices?.selections.tools ?? []),
-            ]),
-        ],
         attacks,
-        bestToHit: attacks.length
-            ? Math.max(...attacks.map((a) => a.toHit.total))
-            : null,
-        saves: blocks.saves,
-        skills: blocks.skills,
-        passives: blocks.passives,
-        magic:
-            c.spellcastingAbility &&
-            spellSaveDC != null &&
-            spellAttackBonus != null
-                ? {
-                      ability: c.spellcastingAbility as AbilityKey,
-                      saveDC: spellSaveDC,
-                      attackBonus: spellAttackBonus,
-                  }
-                : null,
-        hitDice: blocks.hitDice,
         ...(classEntries && {
             classTable: classTableLines(classEntries),
             classProgression: classEntries.flatMap((e) =>

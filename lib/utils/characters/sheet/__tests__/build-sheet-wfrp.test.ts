@@ -75,7 +75,7 @@ describe('buildCharacterSheet system', () => {
         expect(sheet.abilities).toHaveLength(6);
     });
 
-    it('wfrp builds the characteristics block and empties d20 fields', () => {
+    it('wfrp builds the characteristics block and has no d20 parts', () => {
         const sheet = buildCharacterSheet(
             input({ rules: WFRP_RULES }, { fortune: 1 })
         );
@@ -98,9 +98,13 @@ describe('buildCharacterSheet system', () => {
             block?.skills.find((s) => s.key === 'melee' && s.spec === 'flail')
                 ?.advances
         ).toBe(5);
-        expect(sheet.abilities).toEqual([]);
-        expect(sheet.saves).toEqual([]);
-        expect(sheet.skills).toEqual([]);
+
+        for (const part of [
+            ...['abilities', 'primaryAbility', 'saves', 'skills', 'passives'],
+            ...['armorClass', 'proficiency', 'proficiencies', 'bestToHit'],
+            ...['magic', 'hitDice', 'morale'],
+        ])
+            expect(sheet).not.toHaveProperty(part);
     });
 
     it('fortune falls back to fate and trained skills come first', () => {

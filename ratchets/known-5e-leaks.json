@@ -38,35 +38,18 @@
         "spellcasting.spellSlots": "lib/server/battles/participant/from-character/spells.ts#spellSlots: build?.slots"
     },
     "sheet": {
-        "abilities": "lib/utils/characters/sheet/build-sheet.ts#abilities: blocks.abilities",
-        "armorClass": "lib/utils/characters/sheet/build-sheet.ts#armorClass: blocks.armorClass",
         "attack.ability": "lib/utils/characters/sheet/lines.ts#source: 'ability'",
         "attack.proficiency": "lib/utils/characters/sheet/lines.ts#source: 'proficiency'",
-        "bestToHit": "lib/utils/characters/sheet/build-sheet.ts#bestToHit: attacks.length",
-        "hitDice": "lib/utils/characters/sheet/build-sheet.ts#hitDice: blocks.hitDice",
         "identity.alignment": "lib/utils/characters/sheet/build-sheet.ts#alignment: c.alignment",
         "identity.archetype": "lib/utils/characters/sheet/build-sheet.ts#heroArchetype(",
         "identity.classIcon": "lib/utils/characters/sheet/build-sheet.ts#classIcon: input.classIcon",
         "identity.className": "lib/utils/characters/sheet/build-sheet.ts#className: c.class",
         "identity.level": "lib/utils/characters/sheet/build-sheet.ts#level: c.level",
         "identity.subclass": "lib/utils/characters/sheet/build-sheet.ts#subclass: c.subclass",
-        "magic": "lib/utils/characters/sheet/build-sheet.ts#spellSaveDC != null",
         "maxLevel": "lib/utils/characters/sheet/build-sheet.ts#maxLevel: input.maxLevel",
-        "morale": "lib/utils/characters/sheet/build-sheet.ts#morale: columnValueOf(p",
         "pact": "lib/utils/characters/sheet/build-sheet.ts#pact: pactSlot(p)",
-        "passives": "lib/utils/characters/sheet/build-sheet.ts#passives: blocks.passives",
         "personalSkill": "lib/utils/characters/sheet/build-sheet.ts#personalSkill: input.personalSkill",
-        "primaryAbility": "lib/utils/characters/sheet/build-sheet.ts#primaryAbility: primary",
-        "proficiencies": "lib/utils/characters/sheet/build-sheet.ts#proficiencyList(c.proficiencies)",
-        "proficiency": "lib/utils/characters/sheet/build-sheet.ts#proficiency: blocks.proficiency",
         "progression": "lib/utils/characters/sheet/build-sheet.ts#progression: input.progression",
-        "rest.arcaneRecovery": "lib/utils/characters/sheet/rest-block.ts#arcaneRecovery",
-        "rest.exhaustion": "lib/utils/characters/sheet/rest-block.ts#exhaustion",
-        "rest.hitDice": "lib/utils/characters/sheet/rest-block.ts#hitDice",
-        "rest.inspiration": "lib/utils/characters/sheet/rest-block.ts#inspiration",
-        "rest.shortRestOpen": "lib/utils/characters/sheet/rest-block.ts#shortRestOpen",
-        "saves": "lib/utils/characters/sheet/build-sheet.ts#saves: blocks.saves",
-        "skills": "lib/utils/characters/sheet/build-sheet.ts#skills: blocks.skills",
         "slots": "lib/utils/characters/sheet/build-sheet.ts#slots: slotLevels(p)"
     },
     "rest": {},
@@ -102,7 +85,6 @@
         "attackRoll.advantageUsed": "lib/utils/battle/types/attack.ts#advantageUsed: boolean",
         "attackRoll.chosenD20": "lib/utils/battle/types/attack.ts#chosenD20: number",
         "attackRoll.isCriticalFail": "lib/utils/battle/types/attack.ts#isCriticalFail: boolean",
-        "progression.xpFor": "lib/utils/rules/systems/types.ts#xpFor(level: number)",
         "rest.kinds": "lib/utils/rules/systems/types.ts#kinds: boolean",
         "server.balance": "lib/server/systems/types.ts#balance: SystemBalance",
         "system.identity": "lib/utils/rules/systems/types.ts#identity: { alignments: boolean",
@@ -111,7 +93,5 @@
         "system.spells": "lib/utils/rules/systems/types.ts#spells: boolean",
         "ui.hideProgression": "components/systems/types.ts#hideProgression: boolean"
     },
-    "ui": {
-        "characterProfile.combat.exhaustionLevel": "components/character-profile/tabs/CombatTab.tsx#t('exhaustionLevel')"
-    }
+    "ui": {}
 }

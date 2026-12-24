@@ -4,6 +4,7 @@ import {
     moraleResetState,
     redactMoraleSlot,
 } from './rules/cap';
+import { moraleSheetBlock } from './rules/sheet-block';
 import { resetPendingMorale } from './rules/state';
 import { applyPendingMorale } from './rules/turn/apply-pending';
 import { moraleGate } from './rules/turn/gate';
@@ -28,6 +29,7 @@ export const MORALE_MODULE = defineAddon<RuleSystemDefinition>(() => ({
             },
         },
     },
+    sheet: { blocks: [moraleSheetBlock] },
     participant: {
         fromCharacter: [moralePart],
         fromUnit: [moralePart],

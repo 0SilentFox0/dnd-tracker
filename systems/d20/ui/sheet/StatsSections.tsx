@@ -1,8 +1,8 @@
 import { useLocale, useTranslations } from 'next-intl';
 
 import { AbilityCard, Mark, type RollProps, SkillRow } from './StatsCards';
+import { useStatSheet } from './useStatSheet';
 
-import { useProfile } from '@/components/character-profile/ProfileContext';
 import { HudSheetHeading } from '@/components/hud/page';
 import { cn } from '@/lib/utils';
 import { stagger } from '@/lib/utils/common/motion';
@@ -12,7 +12,7 @@ const PANEL =
     'overflow-hidden rounded-sm border border-hud-line bg-hud-panel shadow-sm';
 
 export function AbilitiesSection({ roll }: { roll: RollProps }) {
-    const { sheet } = useProfile();
+    const sheet = useStatSheet();
 
     const t = useTranslations('characterProfile.combat');
 
@@ -37,7 +37,7 @@ export function AbilitiesSection({ roll }: { roll: RollProps }) {
 }
 
 export function SkillsSection({ roll }: { roll: RollProps }) {
-    const { sheet } = useProfile();
+    const sheet = useStatSheet();
 
     const t = useTranslations('characterProfile.combat');
 
@@ -89,7 +89,7 @@ export function SkillsSection({ roll }: { roll: RollProps }) {
 }
 
 export function PassivesSection() {
-    const { sheet } = useProfile();
+    const sheet = useStatSheet();
 
     const t = useTranslations('characterProfile.combat');
 
@@ -129,7 +129,7 @@ export function PassivesSection() {
 }
 
 export function LangsProfsSection() {
-    const { sheet } = useProfile();
+    const sheet = useStatSheet();
 
     const t = useTranslations('characterProfile.combat');
 

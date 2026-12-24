@@ -28,6 +28,7 @@ import type { BattleAction } from '@/types/battle-actions';
 import type {
     CharacterListItem,
     CharacterSheet,
+    SheetRest,
     SheetRollBody,
     SheetRollResult,
     SheetTotal,
@@ -142,6 +143,10 @@ export interface FormFieldProps {
 export interface CombatRowProps {
     sheet: CharacterSheet;
     rules: Ruleset;
+}
+
+export interface SheetStateRowProps {
+    rest: SheetRest;
 }
 
 export interface PathPanelProps {
@@ -342,9 +347,11 @@ export interface SystemUi {
     resourcePoolKeys?: readonly string[];
     /** Extra fields of the character form's combat block; lists concatenate across modules */
     forms?: { fields?: readonly ComponentType<FormFieldProps>[] };
-    /** Extra rows of the sheet's defense section */
     sheet?: {
+        /** Extra rows of the defense section */
         combatRows?: readonly ComponentType<CombatRowProps>[];
+        /** Rows of the state section: what the hero carries between battles */
+        stateRows?: readonly ComponentType<SheetStateRowProps>[];
         /** Panels of the «Path» tab a module adds; data comes from `useProfile()` */
         pathPanels?: readonly ComponentType<PathPanelProps>[];
         /** Overlays rendered above the character sheet (e.g. level-up celebration) */

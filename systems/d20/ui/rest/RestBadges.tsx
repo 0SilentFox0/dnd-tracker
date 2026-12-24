@@ -13,7 +13,7 @@ export function RestBadges({ sheet }: RestBadgesProps) {
 
     const items: RestPillSpec[] = [];
 
-    if (rest.exhaustion > 0)
+    if (rest.exhaustion)
         items.push({
             id: 'exhaustion',
             tone: 'npc',

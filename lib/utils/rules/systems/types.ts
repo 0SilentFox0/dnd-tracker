@@ -11,6 +11,8 @@ import type { RuleSystemParticipant } from './types-participant';
 import type {
     LevelResetPart,
     SheetBlock,
+    SheetRestCtx,
+    SheetRestPart,
     StatColumnsPart,
 } from './types-sheet';
 
@@ -130,8 +132,8 @@ export interface RuleSystemDefinition {
     progression: {
         /** Heroes advance by levels; absent means they do not */
         levels?: true;
-        /** Total XP a hero needs for `level`; null past the last level, and for every level of a system without an XP track */
-        xpFor(level: number): number | null;
+        /** Total XP a hero needs for `level`, null past the last one; absent means XP gives no levels */
+        xpFor?(level: number): number | null;
         maxHp(input: {
             character: CharacterHpInput;
             entries?: readonly ResolvedClassEntry[] | null;
@@ -159,6 +161,8 @@ export interface RuleSystemDefinition {
     stats?: { columns: readonly StatColumnsPart[] };
     sheet?: {
         blocks: readonly SheetBlock[];
+        /** Resources of the rest block only this system has */
+        rest?(ctx: SheetRestCtx): SheetRestPart;
         /** Skills a hero is trained in and rolls, in the order of the sheet; absent means the sheet has no skill section */
         skills?: readonly SystemSkill[];
         /** Whether the classes halve the proficiency bonus on unproficient checks */

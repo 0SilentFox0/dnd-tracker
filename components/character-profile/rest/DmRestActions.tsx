@@ -43,7 +43,7 @@ function DmRestControls({ rest }: { rest: SheetRest }) {
                     {t('resources')}
                 </Button>
             )}
-            {RerollToken && rest.inspiration !== null && (
+            {RerollToken && rest.inspiration != null && (
                 <RerollToken.DmToggle
                     campaignId={campaignId}
                     characterId={characterId}
