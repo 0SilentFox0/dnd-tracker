@@ -1,13 +1,13 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Network } from 'lucide-react';
 
 import { GraphInspector } from './GraphInspector';
 import { GraphListPanel } from './GraphListPanel';
+import { GraphNotices, NoPages } from './GraphNotices';
 import { GraphToolbar } from './GraphToolbar';
 import { ScenarioGraphView } from './ScenarioGraphView';
 
@@ -25,20 +25,93 @@ import { graphNodeHref } from '@/lib/utils/scenario/graph/href';
 import { defaultFilters } from '@/lib/utils/scenario/graph/model';
 import type { GraphNode } from '@/lib/utils/scenario/graph/types';
 
-function SummarySlot({
+type GraphView = ReturnType<typeof useScenarioGraph>;
+
+type OpenNode = (node: GraphNode) => void;
+
+function SelectedNode({
     campaignId,
-    pageId,
+    view: { state, set, selection },
+    onOpen,
+    onClose,
 }: {
     campaignId: string;
-    pageId: string;
+    view: GraphView;
+    onOpen: OpenNode;
+    onClose: () => void;
 }) {
     const t = useTranslations('scenario.summary');
 
+    const { detail } = selection;
+
+    if (!detail) return null;
+
     return (
-        <div className="border-t pt-3">
-            <p className="mb-2 text-sm font-medium">{t('title')}</p>
-            <ScenarioSummaryPanel campaignId={campaignId} pageId={pageId} />
-        </div>
+        <GraphInspector
+            detail={detail}
+            canOpen={!!graphNodeHref(campaignId, detail.node)}
+            focusMode={state.isEgo}
+            actions={{
+                onOpen: () => onOpen(detail.node),
+                onSelect: set.focus,
+                onClose,
+                onToggleFocus: () => set.ego(!state.isEgo),
+            }}
+        >
+            {detail.node.kind === 'scene' ? (
+                <div className="border-t pt-3">
+                    <p className="mb-2 text-sm font-medium">{t('title')}</p>
+                    <ScenarioSummaryPanel
+                        campaignId={campaignId}
+                        pageId={detail.node.refId}
+                    />
+                </div>
+            ) : null}
+        </GraphInspector>
+    );
+}
+
+function GraphCanvas({
+    view: { state, set, selection },
+    onOpen,
+    onClear,
+}: {
+    view: GraphView;
+    onOpen: OpenNode;
+    onClear: () => void;
+}) {
+    const t = useTranslations('scenarioGraph.empty');
+
+    const { graph, matches } = state;
+
+    const matched = useMemo(() => new Set(matches), [matches]);
+
+    if (!graph || graph.nodes.length === 0)
+        return (
+            <EmptyState
+                icon={Network}
+                title={t('filtered')}
+                description={t('filteredHint')}
+                action={
+                    <Button onClick={() => set.filters(defaultFilters())}>
+                        {t('resetFilters')}
+                    </Button>
+                }
+            />
+        );
+
+    return (
+        <ScenarioGraphView
+            graph={graph}
+            view={{
+                selection,
+                selectedId: state.selectedId,
+                focus: state.focus,
+                showSequence: state.showSequence,
+                matched,
+            }}
+            actions={{ onSelect: set.selected, onClear, onOpen }}
+        />
     );
 }
 
@@ -49,9 +122,9 @@ export function ScenarioGraph({ campaignId }: { campaignId: string }) {
 
     const isDesktop = useMediaQuery(DESKTOP_QUERY, true);
 
-    const { state, set, selection } = useScenarioGraph(campaignId);
+    const view = useScenarioGraph(campaignId);
 
-    const matched = useMemo(() => new Set(state.matches), [state.matches]);
+    const { state, set, selection } = view;
 
     const select = set.selected;
 
@@ -60,8 +133,6 @@ export function ScenarioGraph({ campaignId }: { campaignId: string }) {
     const [listPref, setListPref] = useState<boolean | null>(null);
 
     const listOpen = listPref ?? isDesktop;
-
-    const setListOpen = setListPref;
 
     const pick = useCallback(
         (id: string) => {
@@ -102,47 +173,17 @@ export function ScenarioGraph({ campaignId }: { campaignId: string }) {
 
     if (state.isError) return <ErrorState error={null} onRetry={set.retry} />;
 
-    if (state.isEmpty) {
-        return (
-            <EmptyState
-                icon={Network}
-                title={t('empty.noPages')}
-                action={
-                    <Button asChild>
-                        <Link href={`/campaigns/${campaignId}/dm/scenario`}>
-                            {t('empty.noPagesAction')}
-                        </Link>
-                    </Button>
-                }
-            />
-        );
-    }
+    if (state.isEmpty) return <NoPages campaignId={campaignId} />;
 
-    const { graph, counts } = state;
+    const { counts } = state;
 
-    const noEntities = !!counts && counts.entities === 0;
-
-    const detail = selection.detail;
-
-    const inspector = detail ? (
-        <GraphInspector
-            detail={detail}
-            canOpen={!!graphNodeHref(campaignId, detail.node)}
-            focusMode={isEgo}
-            actions={{
-                onOpen: () => open(detail.node),
-                onSelect: set.focus,
-                onClose: clear,
-                onToggleFocus: () => set.ego(!isEgo),
-            }}
-        >
-            {detail.node.kind === 'scene' ? (
-                <SummarySlot
-                    campaignId={campaignId}
-                    pageId={detail.node.refId}
-                />
-            ) : null}
-        </GraphInspector>
+    const inspector = selection.detail ? (
+        <SelectedNode
+            campaignId={campaignId}
+            view={view}
+            onOpen={open}
+            onClose={clear}
+        />
     ) : null;
 
     const listPanel = (
@@ -154,41 +195,6 @@ export function ScenarioGraph({ campaignId }: { campaignId: string }) {
             onPick={pick}
         />
     );
-
-    const body = () => {
-        if (!graph || graph.nodes.length === 0) {
-            return (
-                <EmptyState
-                    icon={Network}
-                    title={t('empty.filtered')}
-                    description={t('empty.filteredHint')}
-                    action={
-                        <Button onClick={() => set.filters(defaultFilters())}>
-                            {t('empty.resetFilters')}
-                        </Button>
-                    }
-                />
-            );
-        }
-
-        return (
-            <ScenarioGraphView
-                graph={graph}
-                view={{
-                    selection,
-                    selectedId: state.selectedId,
-                    focus: state.focus,
-                    showSequence: state.showSequence,
-                    matched,
-                }}
-                actions={{
-                    onSelect: set.selected,
-                    onClear: clear,
-                    onOpen: open,
-                }}
-            />
-        );
-    };
 
     return (
         <div className="flex h-[calc(100dvh-13rem)] min-h-[480px] flex-col gap-3">
@@ -212,61 +218,19 @@ export function ScenarioGraph({ campaignId }: { campaignId: string }) {
                     onFilters: set.filters,
                     onShowSequence: set.sequence,
                     onTimeline: (on) => set.layout(on ? 'timeline' : 'free'),
-                    onToggleList: () => setListOpen(!listOpen),
+                    onToggleList: () => setListPref(!listOpen),
                     onQuery: set.query,
                     onNextMatch: set.nextMatch,
                 }}
             />
-            {state.truncated + state.collapsedLeaves > 0 ? (
-                <div
-                    role="status"
-                    className="flex items-center gap-3 rounded-lg border px-3 py-1.5 text-sm"
-                >
-                    <span>
-                        {t('limits.truncated', {
-                            shown:
-                                state.entityTotal -
-                                state.truncated -
-                                state.collapsedLeaves,
-                            total: state.entityTotal,
-                        })}
-                    </span>
-                    <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() =>
-                            set.filters({ showAll: true, showLeaves: true })
-                        }
-                    >
-                        {t('limits.showAll')}
-                    </Button>
-                </div>
-            ) : null}
-            {state.overLimit ? (
-                <p role="status" className="text-sm text-destructive">
-                    {t('limits.overLimit')}
-                </p>
-            ) : null}
-            {noEntities ? (
-                <div
-                    role="status"
-                    className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-dashed bg-card/50 px-3 py-2 text-sm"
-                >
-                    <Network
-                        className="size-4 text-muted-foreground"
-                        aria-hidden
-                    />
-                    <span className="font-medium">{t('empty.noMentions')}</span>
-                    <span className="text-muted-foreground">
-                        {t('empty.noMentionsHint')}
-                    </span>
-                    <Button asChild size="sm" variant="outline">
-                        <Link href={`/campaigns/${campaignId}/dm/scenario`}>
-                            {t('empty.noPagesAction')}
-                        </Link>
-                    </Button>
-                </div>
-            ) : null}
+            <GraphNotices
+                campaignId={campaignId}
+                limits={state}
+                noEntities={!!counts && counts.entities === 0}
+                onShowAll={() =>
+                    set.filters({ showAll: true, showLeaves: true })
+                }
+            />
             <div className="flex min-h-0 flex-1 gap-3">
                 {listOpen && isDesktop ? (
                     <aside
@@ -277,7 +241,7 @@ export function ScenarioGraph({ campaignId }: { campaignId: string }) {
                     </aside>
                 ) : null}
                 <div className="relative min-w-0 flex-1">
-                    {body()}
+                    <GraphCanvas view={view} onOpen={open} onClear={clear} />
                     {inspector && isDesktop ? (
                         <aside
                             aria-label={t('inspector.title')}
@@ -291,7 +255,7 @@ export function ScenarioGraph({ campaignId }: { campaignId: string }) {
             {listOpen && !isDesktop ? (
                 <ResponsiveDialog
                     open
-                    onOpenChange={(o) => !o && setListOpen(false)}
+                    onOpenChange={(o) => !o && setListPref(false)}
                     title={t('list.title')}
                 >
                     <div className="h-[60dvh]">{listPanel}</div>

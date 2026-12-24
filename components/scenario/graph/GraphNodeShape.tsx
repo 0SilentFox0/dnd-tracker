@@ -3,14 +3,21 @@
 import { memo } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { GraphNodeAvatar } from './GraphNodeAvatar';
+import {
+    type CardSize,
+    EntityDisc,
+    EntityLabel,
+    HiddenBadge,
+    MissingMark,
+    type NodeLook,
+    SceneCard,
+} from './GraphNodeParts';
 
 import {
     GRAPH_SCENE_H,
     GRAPH_SCENE_W,
     GRAPH_TYPE_STYLE,
 } from '@/lib/constants/scenario-graph';
-import { graphImageSrc } from '@/lib/utils/scenario/graph/image';
 import type { PositionedNode } from '@/lib/utils/scenario/graph/layout';
 
 export const GRAPH_STATUS_COLOR = {
@@ -20,19 +27,11 @@ export const GRAPH_STATUS_COLOR = {
     personal: 'var(--color-chart-2)',
 } as const;
 
-const TITLE_MAX = 19;
-
-const LABEL_MAX = 26;
-
-const HALO = {
-    stroke: 'var(--background)',
-    strokeWidth: 3.5,
-    paintOrder: 'stroke',
-    strokeLinejoin: 'round',
-} as const;
-
-const clip = (text: string, max: number) =>
-    text.length > max ? `${text.slice(0, max)}…` : text;
+const cardSize = (side: boolean): CardSize => ({
+    side,
+    w: side ? GRAPH_SCENE_W * 0.76 : GRAPH_SCENE_W,
+    h: side ? GRAPH_SCENE_H * 0.78 : GRAPH_SCENE_H,
+});
 
 export interface GraphNodeShapeProps {
     node: PositionedNode;
@@ -64,38 +63,23 @@ function GraphNodeShapeImpl({
 
     const isScene = node.kind === 'scene';
 
-    const style = node.type ? GRAPH_TYPE_STYLE[node.type] : null;
-
-    const Icon = style?.icon;
-
     const accent = isScene
         ? GRAPH_STATUS_COLOR[node.status ?? 'draft']
-        : (style?.color ?? 'currentColor');
+        : node.type
+          ? GRAPH_TYPE_STYLE[node.type].color
+          : 'currentColor';
 
     const showLabel = selected || matched || labelled || hovered;
 
-    const side = isScene && node.pageKind !== 'scene';
-
-    const w = side ? GRAPH_SCENE_W * 0.76 : GRAPH_SCENE_W;
-
-    const h = side ? GRAPH_SCENE_H * 0.78 : GRAPH_SCENE_H;
+    const size = cardSize(isScene && node.pageKind !== 'scene');
 
     const r = 16 + Math.min(node.degree, 8);
 
-    const glyph = Icon ? (
-        <Icon
-            x={-9}
-            y={-9}
-            width={18}
-            height={18}
-            color={accent}
-            pointerEvents="none"
-        />
-    ) : null;
-
-    const avatar = node.kind === 'entity' ? graphImageSrc(node.image) : null;
-
-    const active = selected || matched || hovered;
+    const look: NodeLook = {
+        accent,
+        active: selected || matched || hovered,
+        strong: selected || matched,
+    };
 
     return (
         <g
@@ -117,7 +101,7 @@ function GraphNodeShapeImpl({
             style={{
                 opacity: dimmed ? 0.12 : node.missing ? 0.65 : 1,
                 cursor: 'pointer',
-                filter: active ? `drop-shadow(0 0 7px ${accent})` : undefined,
+                filter: look.active ? `drop-shadow(0 0 7px ${accent})` : undefined,
                 transition: 'opacity 120ms',
             }}
             onClick={() => onSelect(node.id)}
@@ -133,67 +117,9 @@ function GraphNodeShapeImpl({
         >
             <title>{node.label}</title>
             {isScene ? (
-                <>
-                    <rect
-                        className="graph-shape"
-                        x={-w / 2}
-                        y={-h / 2}
-                        width={w}
-                        height={h}
-                        rx={11}
-                        fill="var(--card)"
-                        stroke={active ? accent : 'var(--border)'}
-                        strokeWidth={selected || matched ? 2.5 : 1.5}
-                        strokeDasharray={side ? '5 3' : undefined}
-                    />
-                    <rect
-                        x={-w / 2 + 6}
-                        y={-h / 2 + 7}
-                        width={4}
-                        height={h - 14}
-                        rx={2}
-                        fill={accent}
-                        pointerEvents="none"
-                    />
-                    <text
-                        x={-w / 2 + 18}
-                        y={side ? -2 : -5}
-                        fontSize={10.5}
-                        fill="var(--muted-foreground)"
-                        pointerEvents="none"
-                    >{`#${(node.order ?? 0) + 1}`}</text>
-                    <text
-                        x={-w / 2 + 18}
-                        y={side ? 11 : 12}
-                        fontSize={12.5}
-                        fontWeight={600}
-                        fill="currentColor"
-                        pointerEvents="none"
-                    >
-                        {clip(node.label, side ? 14 : TITLE_MAX)}
-                    </text>
-                </>
+                <SceneCard node={node} size={size} look={look} />
             ) : (
-                <>
-                    <circle
-                        className="graph-shape"
-                        r={r}
-                        fill={`color-mix(in srgb, ${accent} 22%, var(--card))`}
-                        stroke={accent}
-                        strokeWidth={selected || matched ? 3 : 2}
-                        strokeDasharray={node.missing ? '4 3' : undefined}
-                    />
-                    {avatar ? (
-                        <GraphNodeAvatar
-                            src={avatar}
-                            r={r}
-                            clipId={`ga-${node.id.replace(/[^a-zA-Z0-9]/g, '_')}`}
-                            fallback={glyph}
-                        />
-                    ) : (
-                        glyph
-                    )}
-                </>
+                <EntityDisc node={node} r={r} look={look} />
             )}
             {selected ? (
                 <circle
@@ -208,65 +134,14 @@ function GraphNodeShapeImpl({
                 />
             ) : null}
             {node.hidden > 0 ? (
-                <g
-                    transform={`translate(${w / 2 - 4} ${-h / 2 - 2})`}
-                    pointerEvents="none"
-                >
-                    <title>{t('hidden', { count: node.hidden })}</title>
-                    <rect
-                        x={-12}
-                        y={-9}
-                        width={24}
-                        height={18}
-                        rx={9}
-                        fill={accent}
-                    />
-                    <text
-                        textAnchor="middle"
-                        dy="0.35em"
-                        fontSize={10}
-                        fontWeight={700}
-                        fill="var(--background)"
-                    >{`+${node.hidden}`}</text>
-                </g>
+                <HiddenBadge
+                    count={node.hidden}
+                    at={{ x: size.w / 2 - 4, y: -size.h / 2 - 2 }}
+                    accent={accent}
+                />
             ) : null}
-            {node.missing ? (
-                <g
-                    transform={`translate(${r * 0.7} ${-r * 0.7})`}
-                    pointerEvents="none"
-                    data-broken-marker="true"
-                >
-                    <title>{t('missing')}</title>
-                    <circle r={7.5} fill="var(--destructive)" />
-                    <text
-                        textAnchor="middle"
-                        dy="0.35em"
-                        fontSize={10}
-                        fontWeight={700}
-                        fill="var(--background)"
-                    >
-                        !
-                    </text>
-                </g>
-            ) : null}
-            {!isScene && showLabel ? (
-                <text
-                    y={r + 14}
-                    textAnchor="middle"
-                    fontSize={11.5}
-                    fontWeight={500}
-                    fill="currentColor"
-                    pointerEvents="none"
-                    style={{
-                        ...HALO,
-                        textDecoration: node.missing
-                            ? 'line-through'
-                            : undefined,
-                    }}
-                >
-                    {clip(node.label, LABEL_MAX)}
-                </text>
-            ) : null}
+            {node.missing ? <MissingMark r={r} /> : null}
+            {!isScene && showLabel ? <EntityLabel node={node} r={r} /> : null}
         </g>
     );
 }
