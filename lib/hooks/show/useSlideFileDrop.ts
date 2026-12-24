@@ -1,13 +1,49 @@
 'use client';
 
-import { type DragEvent, useCallback, useRef, useState } from 'react';
+import {
+    type DragEvent,
+    useCallback,
+    useEffect,
+    useRef,
+    useState,
+} from 'react';
 import { useTranslations } from 'next-intl';
 
 import { MAX_SLIDES_PER_DECK } from '@/lib/constants/show';
 import { takeWithinLimit } from '@/lib/utils/show/deck-files';
 
-const hasFiles = (e: DragEvent) =>
-    Array.from(e.dataTransfer?.types ?? []).includes('Files');
+/** Chrome hands over a dragged picture of the page itself as a file too; only a drag from the page fires `dragstart` in it */
+function useFilesFromOutside() {
+    const own = useRef(false);
+
+    useEffect(() => {
+        const start = () => {
+            own.current = true;
+        };
+
+        const end = () => {
+            own.current = false;
+        };
+
+        document.addEventListener('dragstart', start, true);
+        document.addEventListener('dragend', end, true);
+        // no `dragend` comes when the dragged element left the page meanwhile
+        document.addEventListener('pointerdown', end, true);
+
+        return () => {
+            document.removeEventListener('dragstart', start, true);
+            document.removeEventListener('dragend', end, true);
+            document.removeEventListener('pointerdown', end, true);
+        };
+    }, []);
+
+    return useCallback(
+        (e: DragEvent) =>
+            !own.current &&
+            Array.from(e.dataTransfer?.types ?? []).includes('Files'),
+        []
+    );
+}
 
 export function useSlideFileDrop({
     count,
@@ -26,6 +62,8 @@ export function useSlideFileDrop({
 
     const depth = useRef(0);
 
+    const hasFiles = useFilesFromOutside();
+
     const onDragEnter = useCallback(
         (e: DragEvent) => {
             if (busy || !hasFiles(e)) return;
@@ -33,12 +71,12 @@ export function useSlideFileDrop({
             depth.current += 1;
             setOver(true);
         },
-        [busy]
+        [busy, hasFiles]
     );
 
     const onDragOver = useCallback((e: DragEvent) => {
         if (hasFiles(e)) e.preventDefault();
-    }, []);
+    }, [hasFiles]);
 
     const onDragLeave = useCallback((e: DragEvent) => {
         if (!hasFiles(e)) return;
@@ -46,7 +84,7 @@ export function useSlideFileDrop({
         depth.current = Math.max(depth.current - 1, 0);
 
         if (depth.current === 0) setOver(false);
-    }, []);
+    }, [hasFiles]);
 
     const onDrop = useCallback(
         (e: DragEvent) => {
@@ -79,7 +117,7 @@ export function useSlideFileDrop({
 
             if (files.length) void addFiles(files);
         },
-        [count, busy, addFiles, notify, t]
+        [count, busy, addFiles, notify, t, hasFiles]
     );
 
     return {

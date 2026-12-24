@@ -12,6 +12,7 @@ vi.mock('next/image', () => ({
         alt: string;
         sizes: string;
         className?: string;
+        draggable?: boolean;
         style?: React.CSSProperties;
         onLoad?: (e: { currentTarget: unknown }) => void;
     }) => (
@@ -20,6 +21,7 @@ vi.mock('next/image', () => ({
             alt={p.alt}
             data-sizes={p.sizes}
             className={p.className}
+            draggable={p.draggable}
             style={p.style}
             onLoad={() =>
                 p.onLoad?.({
@@ -68,6 +70,36 @@ describe('SlideFace', () => {
         expect(screen.getByRole('img').getAttribute('alt')).toBe('Tavern');
         expect(screen.getByRole('heading').textContent).toBe('Tavern');
         expect(screen.getByText('Warm light')).toBeTruthy();
+    });
+
+    it('leaves a press on its pictures to the drawing tools: the browser does not drag them', () => {
+        render(
+            <SlideFace
+                slide={{
+                    ...image,
+                    layers: [
+                        {
+                            id: 'l1',
+                            type: 'image',
+                            start: 'auto',
+                            src: { kind: 'upload', url: '/b.png' },
+                            box: { x: 0, y: 0, w: 0.5, h: 0.5 },
+                            appear: 'none',
+                        },
+                    ],
+                }}
+                variant="canvas"
+            />
+        );
+        fireEvent.load(screen.getByAltText('Tavern'));
+
+        const pictures = [...document.querySelectorAll('img')];
+
+        expect(pictures).toHaveLength(2);
+        expect(pictures.map((el) => el.getAttribute('draggable'))).toEqual([
+            'false',
+            'false',
+        ]);
     });
 
     it('renders a text slide without an image', () => {

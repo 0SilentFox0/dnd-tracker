@@ -143,6 +143,7 @@ export function SlideFace({
                         sizes={SIZES[variant]}
                         unoptimized={!isSupabaseStorageUrl(slide.imageUrl)}
                         alt={slide.title ?? ''}
+                        draggable={false}
                         className={cover ? 'object-cover' : 'object-contain'}
                         style={
                             cover

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import type { DragEvent } from 'react';
-import { act, renderHook } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, renderHook } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { useSlideFileDrop } from '../useSlideFileDrop';
 
@@ -33,6 +33,28 @@ function setup(count = 0, busy = false) {
 }
 
 describe('useSlideFileDrop', () => {
+    afterEach(cleanup);
+
+    it('ignores a picture of the page itself, which Chrome also hands over as a file', () => {
+        const { result, addFiles } = setup();
+
+        const { handlers } = result.current;
+
+        fireEvent.dragStart(document.body);
+        act(() => handlers.onDragEnter(evt(['text/html', 'Files'])));
+        expect(result.current.over).toBe(false);
+
+        const drop = evt(['text/html', 'Files'], [png('a.png')]);
+
+        act(() => handlers.onDrop(drop));
+        expect(addFiles).not.toHaveBeenCalled();
+        expect(drop.preventDefault).not.toHaveBeenCalled();
+
+        fireEvent.dragEnd(document.body);
+        act(() => handlers.onDrop(evt(['Files'], [png('b.png')])));
+        expect(addFiles).toHaveBeenCalledOnce();
+    });
+
     it('ignores drags without files', () => {
         const { result, addFiles } = setup();
 

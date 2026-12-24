@@ -40,6 +40,7 @@ export function OverlayImage({
                 sizes={`${clamp(Math.ceil(box.w * 100), 1, 100)}vw`}
                 unoptimized={!isSupabaseStorageUrl(src.url)}
                 alt=""
+                draggable={false}
                 className="object-contain"
             />
         </div>
