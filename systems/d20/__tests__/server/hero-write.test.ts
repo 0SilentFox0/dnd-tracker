@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
     backgrounds: [] as unknown[],
     feats: [] as unknown[],
     race: vi.fn(async () => null as unknown),
+    inBattle: vi.fn(async () => null as unknown),
     create: vi.fn(async ({ data }: { data: object }) => ({
         id: 'new',
         ...data,
@@ -21,6 +22,7 @@ vi.mock('@/lib/db', () => {
     const prisma: Record<string, unknown> = {
         race: { findFirst: mocks.race },
         spell: { findMany: async () => [] },
+        battleParticipant: { findFirst: mocks.inBattle },
         character: { create: mocks.create },
         characterInventory: { create: vi.fn() },
     };
@@ -199,5 +201,21 @@ describe('hero write: patch', () => {
         expect(
             await patch(asFighter, { backgroundId: 'bg-sage' })
         ).toMatchObject({ backgroundId: 'bg-sage', backgroundChoices: {} });
+    });
+
+    it('a hero in an active battle keeps the background', async () => {
+        mocks.inBattle.mockResolvedValueOnce({ id: 'p1' });
+
+        await expect(
+            patch(asFighter, { backgroundId: 'bg-sage' })
+        ).rejects.toMatchObject({ status: 409 });
+    });
+
+    it('slots and the ability of the body are stored as sent', async () => {
+        const spellSlots = { '1': { max: 2, current: 1 } };
+
+        expect(
+            await patch(asFighter, { spellSlots, spellcastingAbility: null })
+        ).toEqual({ spellSlots, spellcastingAbility: null });
     });
 });

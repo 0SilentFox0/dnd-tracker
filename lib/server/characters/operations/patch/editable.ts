@@ -1,49 +1,28 @@
 import { errorStatusMessage } from '../../operation-runner';
-import type { Campaign, CharacterRecord, Gate, Parsed } from './types';
+import type { Gate, Parsed } from './types';
 
-import { API_ERRORS } from '@/lib/constants/api-errors';
-import { applyClasses } from '@/systems/d20/server/hero/apply-classes';
-import {
-    buildCharacterUpdateData,
-    resolveFinalLevel,
-    tableSlots,
-} from '@/lib/server/characters/core/build-character-update-data';
-import { loadRaceProgression } from '@/systems/d20/server/hero/race-slots';
 import { resolveCharacterOwner } from '@/lib/server/characters/core/resolve-character-owner';
-import { normalizeCharacterInput } from '@/lib/server/characters/core/system-fields';
-import { ContentError } from '@/lib/server/content/errors';
+import {
+    assertHeroInitiative,
+    normalizeCharacterInput,
+} from '@/lib/server/characters/core/system-fields';
 import { systemServerOf } from '@/lib/server/systems/lookup';
-import { keepStoredPicks } from '@/lib/utils/characters/choices/picks';
-import { heroInitiativeRange } from '@/lib/utils/characters/initiative-range';
-import { seenLevelOnLevelChange } from '@/lib/utils/characters/seen-level';
-import { fromJson } from '@/lib/utils/common/json';
-import { allLevelResets, ruleSystemOf } from '@/lib/utils/rules/systems';
-import type { SpellSlots } from '@/lib/utils/spells/spell-slots';
-import type { SpellSlotProgression } from '@/types/races';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 
+/** The body as this actor may write it: foreign columns dropped, fields a player does not own kept as stored */
 export async function editableData({ access, character }: Gate, input: Parsed) {
     const { userId, campaign, isDM } = access;
 
+    const system = ruleSystemOf(campaign.rules);
+
     const parsed = normalizeCharacterInput(
-        ruleSystemOf(campaign.rules),
+        system,
         input,
         campaign.rules,
         'update'
     );
 
-    if (parsed.initiative !== undefined) {
-        const { min: heroMin, max: heroMax } = heroInitiativeRange(
-            campaign.rules
-        );
-
-        if (parsed.initiative < heroMin || parsed.initiative > heroMax)
-            throw new ContentError(
-                API_ERRORS.INITIATIVE_OUT_OF_RANGE_DETAIL,
-                400,
-                undefined,
-                { min: heroMin, max: heroMax }
-            );
-    }
+    assertHeroInitiative(system, campaign.rules, parsed.initiative);
 
     const data = isDM
         ? parsed
@@ -67,10 +46,8 @@ export async function editableData({ access, character }: Gate, input: Parsed) {
             next: data.knownSpells,
         });
 
-    const characteristics = ruleSystemOf(campaign.rules).characteristics;
-
     if (!isDM && data.characteristics)
-        data.characteristics = (characteristics.reconcile?.(
+        data.characteristics = (system.characteristics.reconcile?.(
             character.characteristics,
             data.characteristics,
             { isDM: false }
@@ -92,107 +69,4 @@ export async function editableData({ access, character }: Gate, input: Parsed) {
     }
 
     return { data };
-}
-
-export type ClassesResult = Awaited<ReturnType<typeof resolveClasses>>;
-
-export async function resolveClasses(
-    campaign: Campaign,
-    character: CharacterRecord,
-    data: Parsed
-) {
-    const classesInput = data.classes
-        ? keepStoredPicks(data.classes, character.classes)
-        : undefined;
-
-    const applied = classesInput
-        ? await applyClasses({
-              campaignId: character.campaignId,
-              rules: campaign.rules,
-              maxLevel: campaign.maxLevel,
-              entries: classesInput,
-              spellcastingAbility:
-                  data.spellcastingAbility ?? character.spellcastingAbility,
-          })
-        : null;
-
-    if (applied && !applied.ok)
-        throw new ContentError(
-            applied.error,
-            applied.status,
-            undefined,
-            applied.params
-        );
-
-    const fromClasses = applied?.data ?? null;
-
-    const hadClasses =
-        Array.isArray(character.classes) && character.classes.length > 0;
-
-    const clearingClasses = Boolean(applied) && !fromClasses && hadClasses;
-
-    const bodyData = fromClasses ? { ...data, level: undefined } : data;
-
-    const finalLevel = fromClasses?.level ?? resolveFinalLevel(character, data);
-
-    if (finalLevel > character.level && finalLevel > campaign.maxLevel) {
-        throw new ContentError(API_ERRORS.MAX_LEVEL_EXCEEDED, 422, undefined, {
-            max: campaign.maxLevel,
-        });
-    }
-
-    return { classesInput, fromClasses, clearingClasses, bodyData, finalLevel };
-}
-
-export async function computeUpdate(
-    gate: Gate,
-    data: Parsed,
-    resolved: ClassesResult
-) {
-    const { campaign } = gate.access;
-
-    const { character } = gate;
-
-    const { fromClasses, clearingClasses, bodyData, finalLevel } = resolved;
-
-    const needsRace =
-        !fromClasses && (finalLevel !== character.level || clearingClasses);
-
-    const race = needsRace
-        ? await loadRaceProgression(
-              character.campaignId,
-              data.race ?? character.race
-          )
-        : null;
-
-    const computed = buildCharacterUpdateData({
-        character,
-        data: bodyData,
-        campaign,
-        race,
-        resets: allLevelResets(),
-    });
-
-    const classSeenLevel = fromClasses
-        ? seenLevelOnLevelChange(
-              character.level,
-              finalLevel,
-              character.seenLevel ?? null
-          )
-        : undefined;
-
-    const progression = Array.isArray(race?.spellSlotProgression)
-        ? fromJson<SpellSlotProgression[]>(race.spellSlotProgression)
-        : null;
-
-    const restoredSlots = clearingClasses
-        ? tableSlots(
-              finalLevel,
-              (data.spellSlots ?? character.spellSlots) as SpellSlots | null,
-              progression,
-              campaign.maxLevel
-          )
-        : undefined;
-
-    return { computed, classSeenLevel, restoredSlots };
 }

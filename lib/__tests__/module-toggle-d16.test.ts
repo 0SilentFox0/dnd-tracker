@@ -12,7 +12,7 @@ fakeModule('@/lib/db', () => ({ prisma: h }));
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { createBattleParticipantFromCharacter } from '@/lib/server/battles/participant/from-character';
-import { buildCharacterUpdateData } from '@/lib/server/characters/core/build-character-update-data';
+import { levelResetColumns } from '@/lib/server/characters/core/level-resets';
 import { normalizeCharacterInput } from '@/lib/server/characters/core/system-fields';
 import { systemLevelResetWriters } from '@/lib/server/systems/registry';
 import { buildCharacterSheet } from '@/lib/utils/characters/sheet';
@@ -282,13 +282,10 @@ describe.each(MODULES)('D16 module toggle: $id', (mod) => {
             'update'
         );
 
-        const { columnResets } = buildCharacterUpdateData({
-            character: { ...hero, spellSlots: {}, seenLevel: null } as never,
-            data: form as never,
-            campaign: { maxLevel: 20 },
-            race: null,
-            resets: ruleSystemOf(rulesOff).progression.levelResets,
-        });
+        const columnResets = levelResetColumns(
+            { from: hero.level, to: form.level },
+            ruleSystemOf(rulesOff).progression.levelResets ?? []
+        );
 
         if ('column' in mod) expect(written).not.toHaveProperty(mod.column);
 

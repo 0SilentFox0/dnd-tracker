@@ -1,12 +1,13 @@
 import 'server-only';
-import { prisma } from '@/lib/db';
-import { applyClasses } from '@/systems/d20/server/hero/apply-classes';
-import { resolveCharacterChoices } from '@/systems/d20/server/hero/resolve-choices';
+import { applyClasses } from './apply-classes';
+import { levelColumns, tableSlots } from './level-columns';
+import { loadRaceProgression, raceProgression } from './race-slots';
+import { resolveCharacterChoices } from './resolve-choices';
+
 import {
-    buildCharacterUpdateData,
-    tableSlots,
-} from '@/lib/server/characters/core/build-character-update-data';
-import { ContentError } from '@/lib/server/content/errors';
+    assertNotInActiveBattle,
+    ContentError,
+} from '@/lib/server/systems/kit';
 import type {
     HeroColumns,
     HeroPatchInput,
@@ -18,10 +19,9 @@ import {
     keepStoredPicks,
 } from '@/lib/utils/characters/choices/picks';
 import type { ClassesApplied } from '@/lib/utils/characters/classes/application';
-import { fromJson, toInputJson } from '@/lib/utils/common/json';
+import { toInputJson } from '@/lib/utils/common/json';
 import type { SpellSlots } from '@/lib/utils/spells/spell-slots';
 import type { CharacterClassEntry } from '@/types/classes';
-import type { SpellSlotProgression } from '@/types/races';
 
 async function classesOf(
     { campaign, data, current }: HeroPatchInput,
@@ -68,13 +68,14 @@ async function flatColumns(
 
     if (level === current.level && !leavesClasses) return {};
 
-    const race = await (db ?? prisma).race.findFirst({
-        where: { campaignId: campaign.id, name: data.race ?? current.race },
-        select: { spellSlotProgression: true },
-    });
+    const race = await loadRaceProgression(
+        campaign.id,
+        data.race ?? current.race,
+        db
+    );
 
-    const { abilityScores, spellSlots } = buildCharacterUpdateData({
-        character: current,
+    const { spellSlots, ...scores } = levelColumns({
+        current,
         data,
         campaign,
         race,
@@ -85,17 +86,12 @@ async function flatColumns(
         ? tableSlots(
               level,
               (data.spellSlots ?? current.spellSlots) as SpellSlots | null,
-              Array.isArray(race?.spellSlotProgression)
-                  ? fromJson<SpellSlotProgression[]>(race.spellSlotProgression)
-                  : null,
+              raceProgression(race),
               campaign.maxLevel
           )
         : spellSlots;
 
-    return {
-        ...abilityScores,
-        ...(slots && { spellSlots: toInputJson(slots) }),
-    };
+    return { ...scores, ...(slots && { spellSlots: toInputJson(slots) }) };
 }
 
 async function backgroundColumns(
@@ -109,6 +105,8 @@ async function backgroundColumns(
         data.backgroundFeatPicks === undefined
     )
         return {};
+
+    await assertNotInActiveBattle(campaign.id, [current.id], undefined, db);
 
     const before = choicesStateOf(current);
 
@@ -144,6 +142,13 @@ async function backgroundColumns(
     return choices.fields;
 }
 
+const sentColumns = (data: HeroPatchInput['data']): HeroColumns => ({
+    ...(data.spellcastingAbility !== undefined && {
+        spellcastingAbility: data.spellcastingAbility,
+    }),
+    ...(data.spellSlots && { spellSlots: toInputJson(data.spellSlots) }),
+});
+
 export const patchHero: SystemHeroServer['onPatch'] = async (input) => {
     const { data, current } = input;
 
@@ -164,6 +169,7 @@ export const patchHero: SystemHeroServer['onPatch'] = async (input) => {
         : await flatColumns(input, leavesClasses);
 
     return {
+        ...sentColumns(data),
         ...(entries && { classes: toInputJson(entries) }),
         ...changed,
         ...(await backgroundColumns(input, entries, changed)),

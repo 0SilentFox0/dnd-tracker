@@ -23,7 +23,12 @@ export type HeroColumns = {
 /** Tables the build reads its refs from inside a write */
 export type HeroDb = Pick<
     Prisma.TransactionClient,
-    'race' | 'gameClass' | 'feat' | 'spell' | 'background'
+    | 'race'
+    | 'gameClass'
+    | 'feat'
+    | 'spell'
+    | 'background'
+    | 'battleParticipant'
 >;
 
 export interface HeroWriteCtx {

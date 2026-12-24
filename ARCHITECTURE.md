@@ -286,7 +286,7 @@ React-провайдери: **`query-provider.tsx`** (TanStack Query), можл�
 
 ### 7.3 API routes
 
-- **`route.ts`** — тільки валідація (Zod), перевірка сесії, виклик хендлера/хелпера. Важка логіка — в окремих файлах (наприклад **`attack-mutation.ts`**, **`build-character-update-data.ts`**).
+- **`route.ts`** — тільки валідація (Zod), перевірка сесії, виклик хендлера/хелпера. Важка логіка — в окремих файлах (наприклад **`attack-mutation.ts`**, **`patch/write.ts`**).
 
 ### 7.4 Тести
 

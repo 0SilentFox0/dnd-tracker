@@ -1,36 +1,21 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildCharacterUpdateData } from '@/lib/server/characters/core/build-character-update-data';
+import { levelResetColumns } from '@/lib/server/characters/core/level-resets';
 import { allLevelResets } from '@/lib/utils/rules/systems';
-
-const hero = {
-    level: 3,
-    strength: 10,
-    dexterity: 10,
-    constitution: 10,
-    intelligence: 10,
-    wisdom: 10,
-    charisma: 10,
-    spellSlots: {},
-    seenLevel: null,
-};
-
-const lower = (to: number) =>
-    buildCharacterUpdateData({
-        character: hero,
-        data: { level: to },
-        campaign: { maxLevel: 20 },
-        race: null,
-        resets: allLevelResets(),
-    }).columnResets;
 
 describe('allLevelResets', () => {
     it('a level-down resets no column (tree progress lives in its table)', () => {
-        expect(lower(2)).toEqual({});
+        expect(levelResetColumns({ from: 3, to: 2 })).toEqual({});
     });
 
-    it('a level-up resets nothing', () => {
-        expect(lower(4)).toEqual({});
+    it('only a level-down runs the parts', () => {
+        const resets = [() => ({ experience: 0 })];
+
+        expect(levelResetColumns({ from: 3, to: 2 }, resets)).toEqual({
+            experience: 0,
+        });
+        expect(levelResetColumns({ from: 3, to: 3 }, resets)).toEqual({});
+        expect(levelResetColumns({ from: 3, to: 4 }, resets)).toEqual({});
     });
 
     it('lists each reset once', () => {

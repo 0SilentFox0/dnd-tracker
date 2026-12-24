@@ -1,21 +1,16 @@
 import type { Prisma } from '@prisma/client';
 
-import { computeUpdate, editableData, resolveClasses } from './editable';
-import type { Gate, Parsed } from './types';
-import { type PatchWriteCtx, updateWriter } from './writer';
+import { editableData } from './editable';
+import type { CharacterRecord, Gate, Parsed } from './types';
+import { writeCharacter } from './writer';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
-import { assertNotInActiveBattle } from '@/lib/server/characters/battle-lock';
-import { resolveCharacterChoices } from '@/systems/d20/server/hero/resolve-choices';
 import { lockCharacters } from '@/lib/server/characters/lock';
 import { ContentError } from '@/lib/server/content/errors';
 import { notifyCharacterOwners } from '@/lib/server/notifications/notify';
 import { systemServerOf } from '@/lib/server/systems/lookup';
 import { resolveAvatarForPersistence } from '@/lib/supabase/avatar-storage';
-import { mergeBackground } from '@/lib/utils/backgrounds/selection';
-import { choicesStateOf } from '@/lib/utils/characters/choices/picks';
-import { keepStoredPicks } from '@/lib/utils/characters/choices/picks';
 import {
     levelNotificationEvents,
     spellNotificationEvents,
@@ -26,106 +21,116 @@ import {
     withColumnView,
 } from '@/lib/utils/rules/systems/column-view';
 
-async function patchWithFresh(
+/** These fields change by comparison with what is stored, so the row is read again under the lock */
+const COMPARED_FIELDS = [
+    'classes',
+    'backgroundId',
+    'backgroundChoices',
+    'backgroundFeatPicks',
+] as const satisfies readonly (keyof Parsed)[];
+
+interface PatchInput {
+    gate: Gate;
+    data: Parsed;
+    avatar: string | null | undefined;
+}
+
+const notFound = () => new ContentError(API_ERRORS.CHARACTER_NOT_FOUND, 404);
+
+async function lockedRow(
     tx: Prisma.TransactionClient,
-    {
-        gate,
-        data,
-        resolved,
-        computed,
-        writeUpdate,
-        system,
-        changesBackground,
-        guardsLedger,
-    }: PatchWriteCtx
-) {
-    const { access, character } = gate;
+    { character, access }: Gate,
+    rereads: boolean
+): Promise<{ current: CharacterRecord; characteristics: unknown }> {
+    const locked = (await lockCharacters(tx, [character.id])).get(character.id);
 
-    const { campaign, isDM } = access;
+    if (!rereads) {
+        if (!locked) throw notFound();
 
-    const campaignId = character.campaignId;
-
-    const characterId = character.id;
-
-    await lockCharacters(tx, [characterId]);
+        return { current: character, characteristics: locked.characteristics };
+    }
 
     const fresh = await tx.character.findUnique({
-        where: { id: characterId },
+        where: { id: character.id },
     });
 
-    if (!fresh) throw new ContentError(API_ERRORS.CHARACTER_NOT_FOUND, 404);
+    if (!fresh) throw notFound();
 
-    const classes = data.classes
-        ? keepStoredPicks(data.classes, fresh.classes)
-        : undefined;
+    return {
+        current: withColumnView(fresh, ruleSystemOf(access.campaign.rules)),
+        characteristics: fresh.characteristics,
+    };
+}
 
-    const before = choicesStateOf(fresh);
+/** Characteristics with paid advances: the body is merged with the ledger of the row under the lock */
+async function ledgerCharacteristics(
+    tx: Prisma.TransactionClient,
+    { gate, data }: PatchInput,
+    stored: unknown
+) {
+    const { isDM, campaign } = gate.access;
 
-    const choices = changesBackground
-        ? await resolveCharacterChoices({
-              db: tx,
-              campaignId,
-              rules: campaign.rules,
-              isDM,
-              character: {
-                  ...withColumnView(fresh, system),
-                  ...computed.abilityScores,
-                  level: resolved.finalLevel,
-              },
-              before,
-              after: {
-                  ...before,
-                  ...mergeBackground(before, data),
-                  classes: classes ?? before.classes,
-              },
-          })
-        : null;
-
-    if (choices && !choices.ok) throw choices.error;
-
-    const reconciled =
-        guardsLedger && data.characteristics
-            ? ruleSystemOf(campaign.rules).characteristics.reconcile?.(
-                  fresh.characteristics,
-                  data.characteristics,
-                  { isDM, baseline: data.systemBaseline }
-              )
-            : undefined;
+    const reconciled = ruleSystemOf(
+        campaign.rules
+    ).characteristics.reconcile?.(stored, data.characteristics, {
+        isDM,
+        baseline: data.systemBaseline,
+    });
 
     const beforeWrite = systemServerOf(campaign.rules).characteristics
         ?.beforeWrite;
 
-    const characteristics =
-        reconciled !== undefined && beforeWrite
-            ? await beforeWrite(reconciled, { db: tx, campaignId })
-            : reconciled;
-
-    return writeUpdate(
-        tx,
-        classes,
-        choices?.ok ? choices.fields : undefined,
-        characteristics,
-        fresh.characteristics
-    );
+    return reconciled !== undefined && beforeWrite
+        ? beforeWrite(reconciled, {
+              db: tx,
+              campaignId: gate.character.campaignId,
+          })
+        : reconciled;
 }
 
-async function patchPlain(
-    tx: Prisma.TransactionClient,
-    { gate, resolved, writeUpdate }: PatchWriteCtx
-) {
-    const characterId = gate.character.id;
+async function applyPatch(tx: Prisma.TransactionClient, input: PatchInput) {
+    const { gate, data, avatar } = input;
 
-    const fresh = (await lockCharacters(tx, [characterId])).get(characterId);
+    const { campaign, isDM } = gate.access;
 
-    if (!fresh) throw new ContentError(API_ERRORS.CHARACTER_NOT_FOUND, 404);
-
-    return writeUpdate(
-        tx,
-        resolved.classesInput,
-        undefined,
-        undefined,
-        fresh.characteristics
+    const guardsLedger = Boolean(
+        data.characteristics && ruleSystemOf(campaign.rules).advancement
     );
+
+    const { current, characteristics: stored } = await lockedRow(
+        tx,
+        gate,
+        guardsLedger ||
+            COMPARED_FIELDS.some((field) => data[field] !== undefined)
+    );
+
+    const hero = await systemServerOf(campaign.rules).hero?.onPatch({
+        campaign,
+        isDM,
+        data,
+        current,
+        db: tx,
+    });
+
+    const level = hero?.level ?? data.level ?? current.level;
+
+    if (level > current.level && level > campaign.maxLevel)
+        throw new ContentError(API_ERRORS.MAX_LEVEL_EXCEEDED, 422, undefined, {
+            max: campaign.maxLevel,
+        });
+
+    return writeCharacter(tx, {
+        rules: campaign.rules,
+        current,
+        stored,
+        data,
+        avatar,
+        hero,
+        level,
+        characteristics: guardsLedger
+            ? await ledgerCharacteristics(tx, input, stored)
+            : undefined,
+    });
 }
 
 export async function patchCore(gate: Gate, parsed: Parsed) {
@@ -135,17 +140,11 @@ export async function patchCore(gate: Gate, parsed: Parsed) {
         where: { id: gate.character.id },
     });
 
-    if (!stored) throw new ContentError(API_ERRORS.CHARACTER_NOT_FOUND, 404);
+    if (!stored) throw notFound();
 
     gate = { ...gate, character: withColumnView(stored, system) };
 
     const { access, character } = gate;
-
-    const { userId, campaign } = access;
-
-    const campaignId = character.campaignId;
-
-    const characterId = character.id;
 
     const editable = await editableData(gate, parsed);
 
@@ -154,74 +153,33 @@ export async function patchCore(gate: Gate, parsed: Parsed) {
     const { data } = editable;
 
     const avatar = await resolveAvatarForPersistence(data.avatar, {
-        campaignId,
+        campaignId: character.campaignId,
         current: character.avatar,
     });
 
     if (!avatar.ok)
         throw new ContentError(avatar.message, 400, undefined, avatar.params);
 
-    const resolved = await resolveClasses(campaign, character, data);
-
-    const computedState = await computeUpdate(gate, data, resolved);
-
-    const { computed } = computedState;
-
-    const changesBackground =
-        data.backgroundId !== undefined ||
-        data.backgroundChoices !== undefined ||
-        data.backgroundFeatPicks !== undefined;
-
-    if (changesBackground) {
-        await assertNotInActiveBattle(campaignId, [characterId]);
-    }
-
-    const writeUpdate = updateWriter({
-        character,
-        data,
-        avatar: avatar.avatar,
-        resolved,
-        computedState,
-        system,
-        rules: campaign.rules,
-    });
-
-    const guardsLedger = Boolean(
-        data.characteristics && ruleSystemOf(campaign.rules).advancement
+    const updated = await prisma.$transaction((tx) =>
+        applyPatch(tx, { gate, data, avatar: avatar.avatar })
     );
 
-    const patchCtx: PatchWriteCtx = {
-        gate,
-        data,
-        resolved,
-        computed,
-        writeUpdate,
-        system,
-        changesBackground,
-        guardsLedger,
-    };
-
-    const updatedCharacter =
-        data.classes || changesBackground || guardsLedger
-            ? await prisma.$transaction((tx) => patchWithFresh(tx, patchCtx))
-            : await prisma.$transaction((tx) => patchPlain(tx, patchCtx));
-
     await notifyCharacterOwners({
-        campaignId,
-        actorUserId: userId,
+        campaignId: character.campaignId,
+        actorUserId: access.userId,
         events: [
             ...levelNotificationEvents(
-                characterId,
+                character.id,
                 character.level,
-                updatedCharacter.level
+                updated.level
             ),
             ...spellNotificationEvents(
-                characterId,
+                character.id,
                 character.knownSpells,
                 data.knownSpells
             ),
         ],
     });
 
-    return columnViewDto(updatedCharacter, system);
+    return columnViewDto(updated, system);
 }
