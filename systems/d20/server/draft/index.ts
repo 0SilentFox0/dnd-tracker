@@ -1,6 +1,7 @@
 import type { SystemDrafts } from '@/lib/server/systems/types';
 
 export const D20_DRAFTS: SystemDrafts = {
+    generates: true,
     create: async (...args) =>
         (await import('./create-draft')).createD20Draft(...args),
     update: async (...args) =>

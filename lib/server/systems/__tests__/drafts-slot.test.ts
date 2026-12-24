@@ -26,4 +26,13 @@ describe('SystemServer.drafts', () => {
             expect(!!drafts?.editInitial).toBe(!ruleSystemOf(rules).creation);
         }
     );
+
+    it('a ready hero is offered by d20 and not by wfrp', () => {
+        const generates = (key: string) =>
+            !!systemServerOf(parseRules({ system: { key } })).drafts?.generates;
+
+        expect(generates('dnd5e')).toBe(true);
+        expect(generates('homm')).toBe(true);
+        expect(generates('wfrp')).toBe(false);
+    });
 });

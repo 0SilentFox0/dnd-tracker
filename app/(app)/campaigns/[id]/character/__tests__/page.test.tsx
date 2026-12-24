@@ -104,4 +104,21 @@ describe('CharacterPage (server)', () => {
 
         expect(readCharacterSheet).not.toHaveBeenCalled();
     });
+
+    it.each([
+        ['homm', true],
+        ['wfrp', false],
+    ])('%s: offers a ready hero: %s', async (key, canGenerate) => {
+        findFirst.mockResolvedValue(null);
+        requireCampaignMember.mockResolvedValue({
+            userId: 'u1',
+            isDM: false,
+            campaign: { maxLevel: 20, rules: { system: { key } } },
+        });
+
+        expect((await render()).props).toMatchObject({
+            canCreate: true,
+            canGenerate,
+        });
+    });
 });

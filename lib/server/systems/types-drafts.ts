@@ -42,6 +42,8 @@ export interface SystemDrafts {
         characterId: string,
         access: CampaignAccessResult
     ): Promise<NextResponse>;
+    /** The system's `DraftForm` opens with a ready hero for `initial: 'generate'` */
+    generates?: true;
     /** Gear an approved draft gets: rows are loaded before the transaction, the reader takes the locked draft; absent = none */
     kit?(input: {
         campaignId: string;

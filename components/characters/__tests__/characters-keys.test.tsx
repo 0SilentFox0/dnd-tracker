@@ -46,7 +46,7 @@ describe('characters components render keys', () => {
 
     it('NoCharacterState: створити і згенерувати лише якщо дозволено', () => {
         const { rerender } = render(
-            <NoCharacterState campaignId="c1" canCreate />
+            <NoCharacterState campaignId="c1" canCreate canGenerate />
         );
 
         expect(
@@ -57,6 +57,12 @@ describe('characters components render keys', () => {
                 name: 'characters.noCharacter.generate',
             })
         ).toBeTruthy();
+        rerender(<NoCharacterState campaignId="c1" canCreate />);
+        expect(
+            screen.queryByRole('link', {
+                name: 'characters.noCharacter.generate',
+            })
+        ).toBeNull();
         rerender(<NoCharacterState campaignId="c1" canCreate={false} />);
         expect(
             screen.queryByRole('link', {

@@ -9,6 +9,7 @@ import { PrefetchedQuery } from '@/lib/providers/prefetched-query';
 import { requireCampaignMember } from '@/lib/server/campaigns/access';
 import { findPlayerCharacterId } from '@/lib/server/characters/core/find-player-character';
 import { readCharacterSheet } from '@/lib/server/characters/core/read-sheet';
+import { systemServerOf } from '@/lib/server/systems/registry';
 import { readOkJson } from '@/lib/utils/api/read-json';
 import { stripPlayerHiddenRules } from '@/lib/utils/rules/player-hidden';
 import { parseRules } from '@/lib/utils/rules/schema';
@@ -39,11 +40,17 @@ export default async function CharacterPage({
 
     const character = await findPlayerCharacterId(id, userId);
 
-    if (!character) {
-        return shell(<NoCharacterState campaignId={id} canCreate={!isDM} />);
-    }
-
     const rules = parseRules(campaign.rules);
+
+    if (!character) {
+        return shell(
+            <NoCharacterState
+                campaignId={id}
+                canCreate={!isDM}
+                canGenerate={!!systemServerOf(rules).drafts?.generates}
+            />
+        );
+    }
 
     const sheet = await readOkJson<CharacterSheet>(
         await readCharacterSheet({

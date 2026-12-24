@@ -10,9 +10,11 @@ import { Button } from '@/components/ui/button';
 export function NoCharacterState({
     campaignId,
     canCreate,
+    canGenerate = false,
 }: {
     campaignId: string;
     canCreate: boolean;
+    canGenerate?: boolean;
 }) {
     const t = useTranslations('characters.noCharacter');
 
@@ -28,11 +30,13 @@ export function NoCharacterState({
                             <Button asChild>
                                 <Link href={base}>{t('create')}</Link>
                             </Button>
-                            <Button asChild variant="outline">
-                                <Link href={`${base}?generate=1`}>
-                                    {t('generate')}
-                                </Link>
-                            </Button>
+                            {canGenerate && (
+                                <Button asChild variant="outline">
+                                    <Link href={`${base}?generate=1`}>
+                                        {t('generate')}
+                                    </Link>
+                                </Button>
+                            )}
                         </div>
                     ) : undefined
                 }
