@@ -273,6 +273,12 @@ export type LevelResetWriter = (
     characterId: string
 ) => Promise<void>;
 
+/** Rewrites rows of a module that name a race, inside the rename transaction; runs for every installed module, so the rows of a switched-off one follow too */
+export type RaceRenameWriter = (
+    tx: Prisma.TransactionClient,
+    rename: { campaignId: string; from: string; to: string }
+) => Promise<void>;
+
 export interface DemoSeedCtx {
     campaignId: string;
     ids: DemoIds;
@@ -292,6 +298,7 @@ export interface SystemServerExtensions {}
 export interface SystemServer {
     schemas: SystemSchemas;
     levelResets?: readonly LevelResetWriter[];
+    raceRenames?: readonly RaceRenameWriter[];
     /** Module readers of hero progress; `composeServer` feeds the first defined result to the base `balance.heroPower` */
     heroProgress?: readonly HeroProgressReader[];
     /** What a hero is when the class columns do not say it; captioned by `identity.role` of the rules side, a later module wins */

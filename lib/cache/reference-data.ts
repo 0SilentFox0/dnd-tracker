@@ -10,7 +10,7 @@ import { readSpellDefinition } from '@/lib/utils/spells/model/read';
 import { toUnit } from '@/lib/utils/units/to-unit';
 
 // A guarded write must use the transaction snapshot, never a previously cached reference.
-const referenceCache = <T>(
+export const referenceCache = <T>(
     campaignId: string,
     callback: () => Promise<T>,
     keyParts: string[],
@@ -103,22 +103,6 @@ export async function getCachedFeats(campaignId: string) {
         [cacheTags.feats(campaignId)],
         {
             tags: [cacheTags.feats(campaignId)],
-            revalidate: REFERENCE_REVALIDATE_SECONDS,
-        }
-    )();
-}
-
-export async function getCachedMainSkills(campaignId: string) {
-    return referenceCache(
-        campaignId,
-        async () =>
-            prisma.mainSkill.findMany({
-                where: { campaignId },
-                orderBy: { createdAt: 'asc' },
-            }),
-        [cacheTags.mainSkills(campaignId)],
-        {
-            tags: [cacheTags.mainSkills(campaignId)],
             revalidate: REFERENCE_REVALIDATE_SECONDS,
         }
     )();

@@ -4,6 +4,7 @@ import type {
     ContentKindServer,
     ContentRefSource,
     LevelResetWriter,
+    RaceRenameWriter,
     SystemBattleOperation,
     SystemOperation,
     SystemServer,
@@ -127,6 +128,9 @@ export const systemLevelResetWriters = (
 
 export const systemContentRefs = (): ContentRefSource[] =>
     unionServers().flatMap((s) => s.contentRefs ?? []);
+
+export const systemRaceRenames = (): RaceRenameWriter[] =>
+    unionServers().flatMap((s) => s.raceRenames ?? []);
 
 export const systemServerOf = (
     rules: Pick<Ruleset, 'system'>

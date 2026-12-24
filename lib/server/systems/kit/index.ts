@@ -2,9 +2,10 @@
 export {
     getCachedBackgrounds,
     getCachedClasses,
-    getCachedMainSkills,
+    REFERENCE_REVALIDATE_SECONDS,
+    referenceCache,
 } from '@/lib/cache/reference-data';
-export { invalidateReference, ReferenceKind } from '@/lib/cache/tags';
+export { cacheTags, invalidateReference, ReferenceKind } from '@/lib/cache/tags';
 export { prisma } from '@/lib/db';
 export { isLocale, LOCALES } from '@/lib/i18n/config';
 export { getTranslator } from '@/lib/i18n/translator';

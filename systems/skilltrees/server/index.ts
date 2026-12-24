@@ -8,6 +8,7 @@ import { prepareSkillTreeContext } from './participant/prepare-context';
 import { loadSkillEntries } from './participant/skill-entries';
 import { SKILLTREES_OPERATIONS } from './operations';
 import { resetProgress } from './progress-store';
+import { renameTreeRace } from './rename-race';
 
 import { prisma } from '@/lib/server/systems/kit';
 import type { SystemServer } from '@/lib/server/systems/types';
@@ -16,6 +17,7 @@ import { defineAddon } from '@/lib/utils/rules/systems/compose';
 export const SKILLTREES_MODULE_SERVER = defineAddon<SystemServer>(() => ({
     operations: SKILLTREES_OPERATIONS,
     levelResets: [resetProgress],
+    raceRenames: [renameTreeRace],
     heroProgress: [skillTreeHeroProgress],
     content: SKILLTREES_CONTENT,
     contentKinds: {

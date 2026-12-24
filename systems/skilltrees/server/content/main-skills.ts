@@ -1,6 +1,8 @@
 import type { MainSkill as MainSkillRow } from '@prisma/client';
 import type { z } from 'zod';
 
+import { getCachedMainSkills } from './queries';
+
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { createMainSkillSchema, updateMainSkillSchema } from '@/lib/schemas';
@@ -8,7 +10,6 @@ import { detachRefs } from '@/lib/server/content/detach-refs';
 import {
     assertCampaignRefs,
     defineResource,
-    getCachedMainSkills,
     prisma,
     ReferenceKind,
 } from '@/lib/server/systems/kit';

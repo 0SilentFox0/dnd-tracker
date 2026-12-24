@@ -2,16 +2,17 @@ import { Prisma } from '@prisma/client';
 
 import { prisma } from '@/lib/db';
 import type { UpdateRaceInput } from '@/lib/schemas';
+import { systemRaceRenames } from '@/lib/server/systems/lookup';
 import { abilitiesJson } from '@/lib/utils/abilities/read';
 import { toInputJson } from '@/lib/utils/common/json';
 
-// characters.race and skill_trees.race reference the race by name
+// characters.race and rows of some modules reference the race by name
 export async function updateRaceCascade(
     campaignId: string,
     current: { id: string; name: string },
     data: UpdateRaceInput
 ) {
-    const renamed = data.name !== undefined && data.name !== current.name;
+    const renamedTo = data.name !== current.name ? data.name : undefined;
 
     return prisma.$transaction(async (tx) => {
         const race = await tx.race.update({
@@ -46,21 +47,18 @@ export async function updateRaceCascade(
             },
         });
 
-        if (renamed) {
+        if (renamedTo !== undefined) {
             await tx.character.updateMany({
                 where: {
                     campaignId,
                     race: { equals: current.name, mode: 'insensitive' },
                 },
-                data: { race: data.name },
+                data: { race: renamedTo },
             });
-            await tx.skillTree.updateMany({
-                where: {
-                    campaignId,
-                    race: { equals: current.name, mode: 'insensitive' },
-                },
-                data: { race: data.name },
-            });
+
+            const rename = { campaignId, from: current.name, to: renamedTo };
+
+            for (const apply of systemRaceRenames()) await apply(tx, rename);
         }
 
         return race;

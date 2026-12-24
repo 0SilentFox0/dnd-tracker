@@ -38,7 +38,7 @@ vi.mock('@/lib/server/content/traits-guard', async (original) => ({
 vi.mock('@/lib/server/skills/read-skills-list', () => ({
     readSkillsList: h.skillsList,
 }));
-vi.mock('@/lib/cache/reference-data', () => ({
+vi.mock('@/systems/skilltrees/server/content/queries', () => ({
     getCachedMainSkills: h.cachedMainSkills,
 }));
 

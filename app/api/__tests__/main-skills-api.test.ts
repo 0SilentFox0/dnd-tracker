@@ -38,7 +38,7 @@ vi.mock('next/cache', () => ({
     revalidateTag,
     unstable_cache: (fn: () => unknown) => fn,
 }));
-vi.mock('@/lib/cache/reference-data', () => ({
+vi.mock('@/systems/skilltrees/server/content/queries', () => ({
     getCachedMainSkills: vi.fn(async () => []),
 }));
 vi.mock('@/lib/utils/api/api-auth', async (orig) => ({
