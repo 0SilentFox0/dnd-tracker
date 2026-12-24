@@ -135,7 +135,7 @@ export const unitsResource = defineResource<
         );
 
         const current = await prisma.unit.findUnique({
-            where: { id: existing.id },
+            where: { id: existing.id, campaignId: actor.campaignId },
             select: { characteristics: true },
         });
 

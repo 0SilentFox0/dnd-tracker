@@ -169,7 +169,7 @@ describe('units d20 columnView', () => {
         );
 
         expect(db.unit.findUnique).toHaveBeenCalledWith({
-            where: { id: 'u1' },
+            where: { id: 'u1', campaignId: actor.campaignId },
             select: { characteristics: true },
         });
         expect(

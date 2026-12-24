@@ -124,20 +124,33 @@ export function splitWhere(where: Row | undefined): {
     };
 }
 
-export function assertSupported(config: LayerConfig, args: Row, rest: Row) {
-    for (const key of Object.keys(rest)) {
-        if (key === 'AND' || key === 'OR' || key === 'NOT') {
-            if (JSON.stringify(rest[key]).includes('campaignId'))
-                throw new Error(
-                    `LAYER_UNSUPPORTED_NESTED_CAMPAIGN_ID:${config.model}`
-                );
+const LOGIC = new Set(['AND', 'OR', 'NOT']);
+
+const branches = (value: Row | Row[]): Row[] =>
+    Array.isArray(value) ? value : [value];
+
+function assertFilter(config: LayerConfig, where: Row) {
+    for (const [key, value] of Object.entries(where)) {
+        if (value === undefined) continue;
+
+        if (LOGIC.has(key)) {
+            for (const part of branches(value)) assertFilter(config, part);
 
             continue;
         }
 
+        if (key === 'campaignId')
+            throw new Error(
+                `LAYER_UNSUPPORTED_NESTED_CAMPAIGN_ID:${config.model}`
+            );
+
         if (!config.baseFields.has(key))
             throw new Error(`LAYER_UNSUPPORTED_FILTER:${config.model}.${key}`);
     }
+}
+
+export function assertSupported(config: LayerConfig, args: Row, rest: Row) {
+    assertFilter(config, rest);
 
     if (args.cursor || args.distinct)
         throw new Error(`LAYER_UNSUPPORTED_ARGS:${config.model}`);
@@ -169,18 +182,25 @@ export function asLocalShape(row: Row, campaignId: string | undefined): Row {
 export const expose = (row: Row): Row =>
     row && row.sourceId != null ? { ...row, id: row.sourceId } : row;
 
+/** `sourceId = x` alone is NULL for an ordinary row, and a NOT around it would drop the row. */
+const idOrSourceId = (cond: unknown): Row => ({
+    OR: [
+        { id: cond },
+        { AND: [{ sourceId: { not: null } }, { sourceId: cond }] },
+    ],
+});
+
 /** Local-table filter for a public `id` condition: an override matches by `sourceId`, an ordinary local row by `id`. */
 export function publicIdFilter(cond: unknown, model: string): Row {
     const c = cond as Row;
 
-    if (typeof cond === 'string')
-        return { OR: [{ id: cond }, { sourceId: cond }] };
+    if (typeof cond === 'string') return idOrSourceId(cond);
 
     if (c && typeof c === 'object') {
         const keys = Object.keys(c);
 
         if (keys.length === 1 && (keys[0] === 'equals' || keys[0] === 'in'))
-            return { OR: [{ id: cond }, { sourceId: cond }] };
+            return idOrSourceId(cond);
 
         if (
             keys.length === 1 &&
@@ -201,13 +221,28 @@ export function publicIdFilter(cond: unknown, model: string): Row {
     throw new Error(`LAYER_UNSUPPORTED_FILTER:${model}.id`);
 }
 
-export function localWhere(config: LayerConfig, rest: Row, campaignId: string): Row {
-    const { id, ...others } = rest;
+function localFilter(where: Row, model: string): Row {
+    const { id, ...others } = where;
+
+    const filter = Object.fromEntries(
+        Object.entries(others).map(([key, value]) => [
+            key,
+            LOGIC.has(key) && value !== undefined
+                ? branches(value).map((part) => localFilter(part, model))
+                : value,
+        ])
+    );
 
     return id === undefined
-        ? { ...rest, campaignId }
-        : { campaignId, AND: [others, publicIdFilter(id, config.model)] };
+        ? filter
+        : { AND: [filter, publicIdFilter(id, model)] };
 }
+
+export const localWhere = (
+    config: LayerConfig,
+    rest: Row,
+    campaignId: string
+): Row => ({ ...localFilter(rest, config.model), campaignId });
 
 /** The stored row (override or ordinary) that a public id refers to in this campaign. */
 export async function localByPublicId(

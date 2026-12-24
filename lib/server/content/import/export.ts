@@ -114,7 +114,7 @@ export const EXPORT_LOADERS: Record<
         const sets = await prisma.artifactSet.findMany(query(c));
 
         const members = await prisma.artifact.findMany({
-            where: { setId: { in: sets.map((r) => r.id) } },
+            where: { campaignId: c, setId: { in: sets.map((r) => r.id) } },
             select: { id: true, setId: true },
             orderBy: { createdAt: 'asc' },
         });

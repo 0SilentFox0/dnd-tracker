@@ -30,8 +30,6 @@ export async function getAdminCampaignSummary(
                     battles: true,
                     battleMaps: true,
                     scenarioPages: true,
-                    units: true,
-                    spells: true,
                 },
             },
         },
@@ -39,10 +37,13 @@ export async function getAdminCampaignSummary(
 
     if (!c) return null;
 
-    const clones =
+    const [clones, units, spells] = await Promise.all([
         c.kind === 'template'
-            ? await prisma.campaign.count({ where: cloneWhere([c.id]) })
-            : 0;
+            ? prisma.campaign.count({ where: cloneWhere([c.id]) })
+            : 0,
+        prisma.unit.count({ where: { campaignId: c.id } }),
+        prisma.spell.count({ where: { campaignId: c.id } }),
+    ]);
 
     return {
         id: c.id,
@@ -63,8 +64,8 @@ export async function getAdminCampaignSummary(
             battles: c._count.battles,
             maps: c._count.battleMaps,
             scenarioPages: c._count.scenarioPages,
-            units: c._count.units,
-            spells: c._count.spells,
+            units,
+            spells,
         },
         storageBytes: null,
         template:

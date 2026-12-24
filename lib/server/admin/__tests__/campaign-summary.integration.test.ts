@@ -20,6 +20,7 @@ const ids = { dm: `cs-dm-${tag}`, p: `cs-p-${tag}` };
 let campaignId = '';
 
 const cleanup = async () => {
+    await db.unitBase.deleteMany({ where: { sourceCampaignId: campaignId } });
     await db.campaign.deleteMany({ where: { dmUserId: ids.dm } });
     await db.user.deleteMany({ where: { id: { in: Object.values(ids) } } });
 };
@@ -79,5 +80,34 @@ describe.skipIf(!isLocalDevDatabaseEnv())('getAdminCampaignSummary', () => {
         expect(s?.counts).toMatchObject({ maps: 1, characters: 0, battles: 0 });
         expect(s?.template).toBeNull();
         expect(s?.storageBytes).toBeNull();
+    });
+
+    it('counts the content of the template base with the own rows', async () => {
+        const layered = await db.campaign.create({
+            data: {
+                name: `layered-${tag}`,
+                inviteCode: `cs-l-${tag}`,
+                dmUserId: ids.dm,
+                rules: { system: { key: 'dnd5e' } },
+                baseSourceId: campaignId,
+                baseVersion: 1,
+            },
+        });
+
+        await db.unitBase.create({
+            data: {
+                id: `wolf-${tag}`,
+                name: 'Wolf',
+                sourceCampaignId: campaignId,
+                validFrom: 1,
+            },
+        });
+        await db.unit.create({
+            data: { campaignId: layered.id, name: 'Own wolf' },
+        });
+
+        expect(
+            (await getAdminCampaignSummary(layered.id))?.counts
+        ).toMatchObject({ units: 2, spells: 0 });
     });
 });

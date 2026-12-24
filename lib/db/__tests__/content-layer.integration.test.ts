@@ -387,6 +387,14 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                     })
                 ).rejects.toThrow('LAYER_UNSUPPORTED_FILTER');
                 await expect(
+                    D[f.delegate].findMany({
+                        where: {
+                            campaignId: ids.other,
+                            OR: [{ NOT: { campaign: { name: 'x' } } }],
+                        },
+                    })
+                ).rejects.toThrow('LAYER_UNSUPPORTED_FILTER');
+                await expect(
                     D[f.delegate].upsert({
                         where: { id: rid(f, 'a') },
                         create: localRow(f, ids.other, 'u', 'U'),
@@ -1346,6 +1354,39 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                 expect(
                     await R.unitBase.findFirst({ where: { id: rid(f, 'a') } })
                 ).toMatchObject({ name: 'Alpha' });
+            });
+
+            it('an id inside OR, AND or NOT is the public id too', async () => {
+                const f = FIXTURES[0];
+
+                const [a, b] = [rid(f, 'a'), rid(f, 'b')];
+
+                const own = await R.unit.create({
+                    data: { campaignId: ids.other, name: 'Own' },
+                });
+
+                const found = async (where: object) =>
+                    (
+                        await D.unit.findMany({
+                            where: { campaignId: ids.other, ...where },
+                            orderBy: { name: 'asc' },
+                        })
+                    ).map((r: { name: string }) => r.name);
+
+                expect(
+                    await found({ OR: [{ name: 'Bravo' }, { id: { in: [a] } }] })
+                ).toEqual(['Bravo', 'Mine']);
+                expect(await found({ AND: [{ id: a }] })).toEqual(['Mine']);
+                expect(await found({ NOT: { id: a } })).toEqual([
+                    'Bravo',
+                    'Charlie',
+                    'Own',
+                ]);
+                expect(
+                    await found({ NOT: [{ OR: [{ id: b }] }] })
+                ).toEqual(['Charlie', 'Mine', 'Own']);
+
+                await R.unit.delete({ where: { id: own.id } });
             });
 
             it('references by base id keep resolving to the override, and deleting an override hides the base id', async () => {

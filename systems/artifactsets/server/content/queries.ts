@@ -18,10 +18,10 @@ const memberDetailSelect = {
 async function withMembers<
     T extends { id: string },
     S extends Prisma.ArtifactSelect,
->(sets: T[], select: S) {
+>(campaignId: string, sets: T[], select: S) {
     const members = sets.length
         ? ((await prisma.artifact.findMany({
-              where: { setId: { in: sets.map((s) => s.id) } },
+              where: { campaignId, setId: { in: sets.map((s) => s.id) } },
               select: { ...select, setId: true } as Prisma.ArtifactSelect,
           })) as unknown as (Prisma.ArtifactGetPayload<{ select: S }> & {
               setId: string;
@@ -84,7 +84,7 @@ export async function listArtifactSets(campaignId: string) {
         orderBy: { createdAt: 'desc' },
     });
 
-    return (await withMembers(sets, memberListSelect)).map((s) =>
+    return (await withMembers(campaignId, sets, memberListSelect)).map((s) =>
         withAbilitySummary('artifactSet', s)
     );
 }
@@ -99,7 +99,7 @@ export async function findArtifactSetInCampaign(
 
     if (!row) return null;
 
-    return (await withMembers([row], memberDetailSelect))[0];
+    return (await withMembers(campaignId, [row], memberDetailSelect))[0];
 }
 
 export async function reloadArtifactSetDetail(
@@ -114,7 +114,7 @@ export async function reloadArtifactSetDetail(
         throw new Error(`ArtifactSet not found: ${setId}`);
     }
 
-    return (await withMembers([row], memberDetailSelect))[0];
+    return (await withMembers(campaignId, [row], memberDetailSelect))[0];
 }
 
 export async function insertArtifactSet(
@@ -184,7 +184,7 @@ export async function findArtifactSetForEdit(
     if (!set) return null;
 
     const members = await prisma.artifact.findMany({
-        where: { setId },
+        where: { campaignId, setId },
         select: { id: true },
     });
 

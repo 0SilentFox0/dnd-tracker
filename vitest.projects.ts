@@ -19,6 +19,7 @@ export const RATCHET_TESTS = [
     'lib/__tests__/icon-buckets-immutable.test.ts',
     'lib/__tests__/import-cycles.test.ts',
     'lib/__tests__/item-readers-guard.test.ts',
+    'lib/__tests__/layer-queries.test.ts',
     'lib/__tests__/lookup-lazy-toplevel.test.ts',
     'lib/__tests__/migrations-rls.test.ts',
     'lib/__tests__/file-size.test.ts',
