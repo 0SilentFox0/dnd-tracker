@@ -170,7 +170,6 @@ export {
 export {
     applyWfrpCondition,
     applyWfrpConditionTo,
-    reduceWfrpCondition,
 } from '@/systems/wfrp/rules/conditions/apply';
 export { isWfrpConditionKey } from '@/systems/wfrp/rules/conditions/catalog';
 export {
@@ -178,6 +177,7 @@ export {
     withConditionRule,
 } from '@/systems/wfrp/rules/conditions/condition-rules';
 export { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
+export { reduceWfrpCondition } from '@/systems/wfrp/rules/conditions/reduce';
 export {
     selfModes,
     selfSlMod,
