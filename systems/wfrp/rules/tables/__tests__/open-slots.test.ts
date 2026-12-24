@@ -12,9 +12,12 @@ describe('openTableSlots', () => {
         expect(open([])).toEqual([...TABLE_SLOTS]);
     });
 
-    it('drops only the tables of a module that is switched off', () => {
-        expect(open(['-wfrpdowntime'])).toEqual(
-            TABLE_SLOTS.filter((s) => s !== 'downtimeEvent')
+    it.each([
+        ['wfrpdowntime', ['downtimeEvent']],
+        ['wfrpcorruption', ['mutationPhysical', 'mutationMental']],
+    ])('drops only the tables of %s when it is switched off', (id, own) => {
+        expect(open([`-${id}`])).toEqual(
+            TABLE_SLOTS.filter((s) => !own.includes(s))
         );
     });
 });

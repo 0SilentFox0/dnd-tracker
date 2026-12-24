@@ -32,10 +32,13 @@ describe('public surface of the wfrp base', () => {
         ).toEqual([]);
     });
 
-    it('ui/public needs no server code', () => {
-        const { files, packages } = graphOf('ui');
+    it.each([
+        ['ui', 'systems/wfrp/ui/icons/index.ts'],
+        ['hooks', 'systems/wfrp/hooks/useSheetMutation.ts'],
+    ])('%s/public needs no server code', (layer, own) => {
+        const { files, packages } = graphOf(layer);
 
-        expect(files).toContain('systems/wfrp/ui/icons/index.ts');
+        expect(files).toContain(own);
         expect(files.filter((f) => SERVER_FILE.test(f))).toEqual([]);
         expect(packages.filter((p) => SERVER_PACKAGE.test(p))).toEqual([]);
     });
