@@ -443,12 +443,13 @@
    "characterId": "hero-3",
    "data": {
     "careerId": "Highwayman",
+    "name": "Highwayman",
     "revert": true
    },
    "kind": "career_set",
    "text": {
-    "en": "🧭 Career assigned: ",
-    "uk": "🧭 Кар'єра призначена: "
+    "en": "↩ Career change undone, back to: Highwayman",
+    "uk": "↩ Відкат зміни кар'єри, знову: Highwayman"
    }
   },
   {

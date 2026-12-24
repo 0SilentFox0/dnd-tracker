@@ -14,6 +14,7 @@ import {
 } from '@/systems/wfrpcareers/rules/advancement';
 import {
     advanceCareer,
+    revertCareer,
     setCareer,
 } from '@/systems/wfrpcareers/server/career-handler';
 
@@ -424,5 +425,57 @@ describe('canon5e career costs', () => {
             where: { id: 'c1' },
             data: { characteristics: { spentArchived: 0 } },
         });
+    });
+});
+
+describe('revertCareer', () => {
+    const logged = () => vi.mocked(writeCharacterLog).mock.calls[0]![1][0].data;
+
+    const charged = (from?: object) =>
+        lockWith({
+            spentArchived: 100,
+            career: {
+                careerId: 'k2',
+                tier: 1,
+                ticks: [],
+                lastChange: { ...(from && { from }), cost: 100, ledgerTop: null },
+            },
+        });
+
+    it('logs the name of the career the hero is back to', async () => {
+        charged({ careerId: 'k1', tier: 1, ticks: [] });
+        db.career.findFirst.mockResolvedValue({ name: 'Highwayman' } as never);
+
+        const { characteristics } = await revertCareer(gate());
+
+        expect(characteristics.career?.careerId).toBe('k1');
+        expect(db.career.findFirst).toHaveBeenCalledWith({
+            where: { id: 'k1', campaignId: 'camp' },
+            select: { name: true },
+        });
+        expect(logged()).toEqual({
+            careerId: 'k1',
+            name: 'Highwayman',
+            revert: true,
+        });
+    });
+
+    it('a career deleted since is logged without a name', async () => {
+        charged({ careerId: 'k1', tier: 1, ticks: [] });
+        db.career.findFirst.mockResolvedValue(null);
+
+        await revertCareer(gate());
+
+        expect(logged()).toEqual({ careerId: 'k1', revert: true });
+    });
+
+    it('back to no career asks for no name', async () => {
+        charged();
+
+        const { characteristics } = await revertCareer(gate());
+
+        expect(characteristics.career).toBeUndefined();
+        expect(db.career.findFirst).not.toHaveBeenCalled();
+        expect(logged()).toEqual({ revert: true });
     });
 });

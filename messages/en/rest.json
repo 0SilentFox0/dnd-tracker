@@ -149,6 +149,8 @@
     "corruptionUndo": "↩ Corruption undone",
     "corruptionSettled": "☠ Queue applied{purged, plural, =0 {} other { · corruption −#}}{ailments, plural, =0 {} other { · ailments: #}} (corruption {total})",
     "careerSet": "🧭 Career assigned: {name}",
+    "careerReverted": "↩ Career change undone, back to: {name}",
+    "careerRevertedNoName": "↩ Career change undone",
     "careerAdvance": "🧭 Career tier reached: {tier}",
     "advanceUndo": "↩ Advance undone: {key} {to} → {from} (+{cost} XP)"
   },

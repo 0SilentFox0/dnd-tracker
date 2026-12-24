@@ -149,6 +149,8 @@
     "corruptionUndo": "↩ Відкат порчі",
     "corruptionSettled": "☠ Черга застосована{purged, plural, =0 {} other { · порча −#}}{ailments, plural, =0 {} other { · недуги: #}} (порча {total})",
     "careerSet": "🧭 Кар'єра призначена: {name}",
+    "careerReverted": "↩ Відкат зміни кар'єри, знову: {name}",
+    "careerRevertedNoName": "↩ Відкат зміни кар'єри",
     "careerAdvance": "🧭 Новий рівень кар'єри: {tier}",
     "advanceUndo": "↩ Відкат розвитку: {key} {to} → {from} (+{cost} досвіду)"
   },

@@ -13,6 +13,11 @@ export const describeCareerLog: LogDescriber = (kind, d) => {
                   })
                 : null;
         case 'career_set':
+            if (d.revert)
+                return d.name
+                    ? line('careerReverted', { name: String(d.name) })
+                    : line('careerRevertedNoName');
+
             return line('careerSet', { name: String(d.name ?? '') });
         case 'career_advance':
             return line('careerAdvance', { tier: num(d.tier) });

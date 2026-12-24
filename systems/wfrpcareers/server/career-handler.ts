@@ -256,6 +256,15 @@ export async function revertCareer(gate: CharacterGate): Promise<CareerResult> {
                 409
             );
 
+        const restored = plan.next.career?.careerId;
+
+        const career = restored
+            ? await tx.career.findFirst({
+                  where: { id: restored, campaignId: character.campaignId },
+                  select: { name: true },
+              })
+            : null;
+
         await tx.character.update({
             where: { id: character.id },
             data: {
@@ -272,7 +281,8 @@ export async function revertCareer(gate: CharacterGate): Promise<CareerResult> {
                 actorUserId: access.userId,
                 kind: 'career_set',
                 data: {
-                    careerId: plan.next.career?.careerId,
+                    careerId: restored,
+                    ...(career && { name: career.name }),
                     revert: true,
                 },
             },
