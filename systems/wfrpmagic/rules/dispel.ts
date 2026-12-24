@@ -8,6 +8,7 @@ import {
     editionOf,
     participantChars,
     resolvePercentileTest,
+    selfSlMod,
     skillTarget,
     value,
 } from '@/systems/wfrp/rules/public';
@@ -75,12 +76,15 @@ export function wfrpDispel(ctx: DispelCtx): DispelResult {
             lines: [textRef('wfrpMagic.log.dispelUnstoppable', params)],
         };
 
+    const edition = editionOf(ctx.rules);
+
     const test = resolvePercentileTest({
         target: castTargetOf(dispeller, ctx.rules),
         slModifier:
+            selfSlMod(dispeller, edition) +
             (defensiveSkillOf(dispeller) === 'magick' ? DEFENSIVE_SL : 0) +
             wfrpCastModSl([dispeller], dispeller.basicInfo.id, 'dispel'),
-        slModel: editionOf(ctx.rules).slModel,
+        slModel: edition.slModel,
         doubles: false,
         rng: ctx.rng,
         presetRoll: ctx.presetRoll,
@@ -88,7 +92,7 @@ export function wfrpDispel(ctx: DispelCtx): DispelResult {
 
     const passed = test.outcome === 'success' || test.outcome === 'critical';
 
-    const higherSl = editionOf(ctx.rules).opposedModel === 'higherSl';
+    const higherSl = edition.opposedModel === 'higherSl';
 
     const won = higherSl
         ? test.sl > ctx.castSl
@@ -137,12 +141,15 @@ export interface PersistentDispelResult {
 export function wfrpDispelPersistent(
     ctx: PersistentDispelCtx
 ): PersistentDispelResult {
+    const edition = editionOf(ctx.rules);
+
     const test = resolvePercentileTest({
         target: castTargetOf(ctx.dispeller, ctx.rules),
         slModifier:
             DIFFICULTY_SL.challenging +
+            selfSlMod(ctx.dispeller, edition) +
             (ctx.ownSpell ? DISPEL_PERSISTENT_SL_OWN : 0),
-        slModel: editionOf(ctx.rules).slModel,
+        slModel: edition.slModel,
         doubles: false,
         rng: ctx.rng,
         presetRoll: ctx.presetRoll,

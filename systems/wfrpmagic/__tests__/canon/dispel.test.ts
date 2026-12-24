@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import '@/lib/server/systems/registry';
+import { textRef } from '@/lib/i18n/text-ref';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { type Ruleset, RulesetSchema } from '@/lib/utils/rules/schema';
 import { bookExample } from '@/systems/wfrp/__tests__/canon/book-example';
+import { applyWfrpConditionTo } from '@/systems/wfrp/rules/conditions/apply';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { caster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
 import {
@@ -114,6 +116,37 @@ describe('canon5e dispelling', () => {
             expect(step(5, true).done).toBe(true);
         }
     );
+
+    bookExample(184, 'the worst condition costs both dispel tests its SL', () => {
+        const broken = applyWfrpConditionTo(dispeller, {
+            key: 'broken',
+            levels: 3,
+            round: 1,
+            sourceName: textRef('battleWfrp.log.removed', {
+                target: 'x',
+                condition: 'y',
+            }),
+            rules: canon,
+        }).participant;
+
+        expect(dispel(10, 1, { dispeller: broken }).sl).toBe(
+                Number(dispel(10, 1).sl) - 3
+            );
+
+        const gathered = (p: typeof dispeller) =>
+            wfrpDispelPersistent({
+                dispeller: p,
+                spellName: 'Bolt',
+                progress: 10,
+                cn: 99,
+                ownSpell: false,
+                rules: canon,
+                rng: mulberry32(1),
+                presetRoll: 30,
+            }).progress;
+
+        expect(gathered(broken)).toBe(gathered(dispeller) - 3);
+    });
 });
 
 describe('canon5e prayer overcast', () => {
