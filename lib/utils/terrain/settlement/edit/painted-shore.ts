@@ -1,4 +1,5 @@
 import { LOCATION_WATERS } from '@/lib/constants/terrain/materials/location';
+import { clamp } from '@/lib/utils/common/clamp';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { materialSlot } from '@/lib/utils/terrain/scene';
 import type { TerrainScene } from '@/types/terrain';
@@ -79,12 +80,10 @@ function shoreField(water: Uint8Array, grid: Grid): Float32Array {
 }
 
 function sampler(field: Float32Array, { cols, rows }: Grid, su: { w: number; h: number }): PaintedShore {
-    const clamp = (v: number, max: number) => Math.min(max, Math.max(0, v));
-
     return (x, y) => {
-        const gx = clamp((x / su.w) * cols - 0.5, cols - 1);
+        const gx = clamp((x / su.w) * cols - 0.5, 0, cols - 1);
 
-        const gy = clamp((y / su.h) * rows - 0.5, rows - 1);
+        const gy = clamp((y / su.h) * rows - 0.5, 0, rows - 1);
 
         const x0 = Math.floor(gx);
 
