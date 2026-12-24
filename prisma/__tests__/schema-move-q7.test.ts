@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest';
 import { prismaSchemaFiles } from '@/scripts/shared/prisma-schema-files';
 
 const OWNER: Record<string, string> = {
-    Career: 'systems/wfrp.prisma',
-    CareerBase: 'systems/wfrp.prisma',
+    Career: 'systems/wfrpcareers.prisma',
+    CareerBase: 'systems/wfrpcareers.prisma',
     Background: 'systems/d20.prisma',
     BackgroundBase: 'systems/d20.prisma',
     Skill: 'systems/skilltrees.prisma',
