@@ -220,7 +220,7 @@ async function importResponse(
     const input = body.input as Parameters<typeof previewImport>[1];
 
     if (mode === 'preview') {
-        const preview = await previewImport(
+        const { storedKeys, ...preview } = await previewImport(
             actor,
             input,
             secret,
@@ -231,11 +231,10 @@ async function importResponse(
         return privateJson({
             ...preview,
             report: translateCompendiumReport(t, preview.report),
-            ...previewPresentation(
-                compendium,
-                input,
-                preview.report.nextActions
-            ),
+            ...previewPresentation(compendium, input, {
+                issues: preview.report.nextActions,
+                storedKeys,
+            }),
         });
     }
 

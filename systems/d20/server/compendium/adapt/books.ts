@@ -33,8 +33,10 @@ export function adaptBooks(state: AdaptState) {
                     return;
                 }
 
-                array(data[0].data).forEach((chapter, i) =>
-                    addEntry(
+                array(data[0].data).forEach((chapter, i) => {
+                    if (chapter === null) return;
+
+                    const entry = addEntry(
                         state,
                         `${kind}Chapter`,
                         {
@@ -46,8 +48,10 @@ export function adaptBooks(state: AdaptState) {
                         `${kind}[${index}].data[${i}]`,
                         materialPage,
                         [str(manifest.id), String(i)]
-                    )
-                );
+                    );
+
+                    if (entry) entry.positional = true;
+                });
             });
     }
 }
