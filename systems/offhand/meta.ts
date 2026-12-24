@@ -10,5 +10,6 @@ export const OFFHAND_META = {
     i18n: { server: ['offhandErrors'] },
     vocab: {
         equipSlots: [{ id: 'offHand', weapon: true, needsLight: true }],
+        attackFields: [{ id: 'offHand', field: 'secondary' }],
     },
 } as const satisfies SystemMeta;

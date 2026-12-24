@@ -167,6 +167,8 @@ export interface VocabShapes {
     battleDataFields: { id: string; hidden?: true };
     logFields: { id: string; code: string; prefix?: string };
     equipSlots: { id: string; weapon?: true; needsLight?: true };
+    /** `id` is the old name of an attack request field; open tabs still send it and stored requests keep it */
+    attackFields: { id: string; field: 'secondary' | 'rerollToken' | 'riders' };
     characterLogTypes: { id: string; toggle?: true };
     unitImportFields: { id: string; type: 'int' };
 }

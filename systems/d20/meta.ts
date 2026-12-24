@@ -59,6 +59,7 @@ export const D20_META = {
         },
     ],
     vocab: {
+        attackFields: [{ id: 'cunningStrike', field: 'riders' }],
         skills: [
             { id: 'acrobatics', ability: 'dexterity' },
             { id: 'animalHandling', ability: 'wisdom' },

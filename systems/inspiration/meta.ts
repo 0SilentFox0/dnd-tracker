@@ -19,5 +19,6 @@ export const INSPIRATION_META = {
     },
     vocab: {
         characterLogTypes: [{ id: 'inspiration', toggle: true }],
+        attackFields: [{ id: 'useInspiration', field: 'rerollToken' }],
     },
 } as const satisfies SystemMeta;

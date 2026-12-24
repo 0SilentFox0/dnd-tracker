@@ -32,6 +32,7 @@ const FROZEN: Record<VocabKind, string[]> = {
     battleDataFields: ['artifactSets', 'lairResistances'],
     logFields: ['morale'],
     equipSlots: ['offHand'],
+    attackFields: ['offHand', 'useInspiration', 'cunningStrike'],
     characterLogTypes: [
         'inspiration',
         'career_set',
