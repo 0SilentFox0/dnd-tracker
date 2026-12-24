@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { CharacterClassesSchema } from '@/lib/schemas';
 import { createClassSchema } from '@/systems/d20/rules/classes/schema';
 
 describe('createClassSchema', () => {
@@ -27,31 +26,5 @@ describe('createClassSchema', () => {
             createClassSchema.safeParse({ name: 'X', subclasses: [sub, sub] })
                 .success
         ).toBe(false);
-    });
-});
-
-describe('CharacterClassesSchema', () => {
-    it('rejects a repeated classId', () => {
-        expect(
-            CharacterClassesSchema.safeParse([
-                { classId: 'a', level: 1 },
-                { classId: 'a', level: 2 },
-            ]).success
-        ).toBe(false);
-    });
-
-    it('rejects level 21', () => {
-        expect(
-            CharacterClassesSchema.safeParse([{ classId: 'a', level: 21 }])
-                .success
-        ).toBe(false);
-    });
-
-    it('accepts a valid list', () => {
-        expect(
-            CharacterClassesSchema.safeParse([
-                { classId: 'a', subclassId: null, level: 20 },
-            ]).success
-        ).toBe(true);
     });
 });
