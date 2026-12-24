@@ -15,11 +15,10 @@ import { useText } from '@/lib/i18n/use-text';
 import { cn } from '@/lib/utils';
 import { resolveClassEntries } from '@/lib/utils/characters/class-entries';
 import { characterBaseHp } from '@/lib/utils/characters/hero-hp';
+import { shownInitiative } from '@/lib/utils/characters/initiative-range';
 import { currentHp } from '@/lib/utils/characters/resources/hp';
 import { roleLabel } from '@/lib/utils/characters/role-label';
 import { levelUpAvailable } from '@/lib/utils/characters/xp';
-import { getAbilityModifier } from '@/lib/utils/common/calculations';
-import { signed } from '@/lib/utils/common/format';
 import { rerollTokenOn } from '@/lib/utils/rules/reroll-token-on';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
 import type { CharacterListItem } from '@/types/characters';
@@ -226,11 +225,7 @@ export function DmCharacterCard({
                 {armorStats && (
                     <HudStatChip
                         short={t('statInitiative')}
-                        value={
-                            rules?.initiative.mode === 'roll'
-                                ? signed(getAbilityModifier(character.dexterity))
-                                : character.initiative
-                        }
+                        value={shownInitiative(rules, character)}
                     />
                 )}
             </div>

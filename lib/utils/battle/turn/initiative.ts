@@ -63,7 +63,12 @@ export function sheetInitiative(
     participant: BattleParticipant,
     rules: InitiativeRules
 ): { initiative: number; initiativeRolled?: true } {
-    if (rules.initiative.mode === 'roll') {
+    const modifier = ruleSystemOf(rules).progression.initiativeModifier?.(
+        rules,
+        participant.abilities
+    );
+
+    if (typeof modifier === 'number') {
         const { total, roll } = scoreInitiative(participant, [participant], {
             rules,
             rng: () => 0,
