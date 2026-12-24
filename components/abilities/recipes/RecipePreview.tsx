@@ -3,7 +3,7 @@
 import { AbilityFlow } from '../flow/AbilityFlow';
 
 import { useAbilityText } from '@/lib/hooks/abilities';
-import { summarizeAbility } from '@/lib/utils/abilities/summary';
+import { summarizeDraft } from '@/lib/utils/abilities/summary';
 import type { RecipeResult } from '@/lib/utils/abilities/templates';
 
 export function RecipePreview({ result }: { result: RecipeResult }) {
@@ -12,7 +12,7 @@ export function RecipePreview({ result }: { result: RecipeResult }) {
     if ('ability' in result)
         return (
             <AbilityFlow
-                summary={summarizeAbility({ id: '', ...result.ability })}
+                summary={summarizeDraft({ id: '', ...result.ability })}
                 variant="card"
                 as="span"
             />

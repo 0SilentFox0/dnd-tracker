@@ -5,8 +5,10 @@ import {
     renderSegments,
     seg,
     segmentsDealDamage,
+    segmentsLine,
 } from '../segments';
 
+import { dynamicTextRef } from '@/lib/i18n/text-ref';
 import type { Translator } from '@/lib/i18n/translator';
 
 const MESSAGES: Record<string, string> = {
@@ -64,6 +66,22 @@ describe('renderSegment', () => {
         expect(renderSegments(t, [seg('plain'), seg('num', { n: 3 })])).toEqual(
             ['просто', '3 разів']
         );
+    });
+});
+
+// an effect in the editor loses a field for as long as its input is empty
+describe('a param that is not filled in yet', () => {
+    const cleared = seg('wrap', { inner: undefined });
+
+    it('renders as a question mark', () => {
+        expect(renderSegment(t, cleared)).toBe('(?)');
+    });
+
+    it('does not break the battle log line and the damage check', () => {
+        expect(segmentsLine([cleared])).toEqual(
+            dynamicTextRef('abilityRegistry.wrap', { inner: '?' })
+        );
+        expect(segmentsDealDamage([cleared])).toBe(false);
     });
 });
 

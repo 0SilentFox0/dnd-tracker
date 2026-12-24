@@ -23,7 +23,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useAbilityText, useRevealOnError } from '@/lib/hooks/abilities';
 import type { Ability } from '@/lib/utils/abilities/schema';
-import { summarizeAbility } from '@/lib/utils/abilities/summary';
+import { summarizeDraft } from '@/lib/utils/abilities/summary';
 
 export interface AbilitySectionProps {
     ability: Ability;
@@ -57,7 +57,7 @@ export function AbilityPanel({
 }) {
     const t = useTranslations('abilities.panel');
 
-    const summary = useMemo(() => summarizeAbility(ability), [ability]);
+    const summary = useMemo(() => summarizeDraft(ability), [ability]);
 
     const text = useAbilityText();
 

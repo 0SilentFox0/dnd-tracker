@@ -19,10 +19,15 @@ export type SegmentParam =
     | Segment[]
     | { join: string; items: Segment[] };
 
+/** A param is undefined while the editor field behind it is empty. */
+type SegmentParams = Record<string, SegmentParam | undefined>;
+
 export interface Segment {
     key: string;
-    params?: Record<string, SegmentParam>;
+    params?: SegmentParams;
 }
+
+const MISSING = '?';
 
 export interface AbilityFlowSummary {
     when: Segment[];
@@ -37,10 +42,16 @@ export const flowSegments = (f: AbilityFlowSummary): Segment[] => [
     ...f.then.flat(),
 ];
 
-export const seg = (
-    key: string,
-    params?: Record<string, SegmentParam>
-): Segment => (params ? { key, params } : { key });
+export const seg = (key: string, params?: SegmentParams): Segment => (params ? { key, params } : { key });
+
+/** For forms: while a field is empty, its part may have nothing to describe. */
+export function draftSegments(describe: () => Segment[]): Segment[] {
+    try {
+        return describe();
+    } catch {
+        return [seg('summary.text', { value: MISSING })];
+    }
+}
 
 const DAMAGE_SEGMENT_KEYS = new Set([
     'summary.effects.dealDamage',
@@ -48,7 +59,7 @@ const DAMAGE_SEGMENT_KEYS = new Set([
 ]);
 
 export function segmentsDealDamage(segs: readonly Segment[]): boolean {
-    const inParam = (p: SegmentParam): boolean => {
+    const inParam = (p: SegmentParam = MISSING): boolean => {
         if (typeof p === 'string' || typeof p === 'number') return false;
 
         if (Array.isArray(p)) return segmentsDealDamage(p);
@@ -71,12 +82,15 @@ export const durationSeg = (rounds: Rounds): Segment =>
         : seg('summary.durationFormula', { formula: rounds.formula });
 
 export const durationOf = (d?: { rounds: Rounds }): SegmentParam =>
-    d ? durationSeg(d.rounds) : '?';
+    d ? durationSeg(d.rounds) : MISSING;
 
 const isSegment = (p: SegmentParam): p is Segment =>
     typeof p === 'object' && !Array.isArray(p) && 'key' in p;
 
-function renderParam(t: SegmentTranslator, p: SegmentParam): string | number {
+function renderParam(
+    t: SegmentTranslator,
+    p: SegmentParam = MISSING
+): string | number {
     if (typeof p === 'string' || typeof p === 'number') return p;
 
     if (Array.isArray(p)) return joinSegments(t, p, ', ');
@@ -128,7 +142,7 @@ export const abilityRegistryOf =
     (key, values) =>
         t(`abilityRegistry.${key}`, values);
 
-const argOf = (p: SegmentParam): TextArg => {
+const argOf = (p: SegmentParam = MISSING): TextArg => {
     if (typeof p === 'string' || typeof p === 'number') return p;
 
     if (Array.isArray(p)) return segmentsLine(p, ', ');
