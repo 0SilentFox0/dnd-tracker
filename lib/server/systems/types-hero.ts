@@ -8,13 +8,12 @@ import type {
     CampaignSpellContext,
     CharacterFromPrisma,
 } from '@/lib/utils/battle/types/participant';
-import type { ChoiceRefs } from '@/lib/utils/characters/choices/owners';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type {
     HeroBuildRefs,
     HeroRaceRow,
 } from '@/lib/utils/rules/systems/types-hero';
-import type { ChoicesState, Picks, StartingKit } from '@/types/choices';
+import type { Picks, StartingKit } from '@/types/choices';
 
 /** Scalar columns of the hero row the build decides; the core writes them over the fields of the body */
 export type HeroColumns = {
@@ -66,14 +65,6 @@ export interface HeroCreateResult {
 
 /** Server half of `heroBuild`: loads its rows and turns a write into stored columns; throws ContentError on picks the rules refuse */
 export interface SystemHeroServer {
-    /** Rows an edit is checked against: every state the edit compares, spells included */
-    loadRefs(input: {
-        campaignId: string;
-        race: string;
-        rules: Ruleset;
-        states: readonly ChoicesState[];
-        db?: HeroDb;
-    }): Promise<ChoiceRefs>;
     /** Rows of `heroBuild.resolve`; what the battle context already holds is not read again */
     loadBuildRefs(input: {
         character: CharacterFromPrisma;

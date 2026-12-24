@@ -190,26 +190,4 @@ describe('hero build golden', () => {
         expect(await paths('lostClass')).toEqual(['raceChoices']);
         expect(await paths('withoutClasses')).toEqual([]);
     });
-
-    it('owners are walked in order: race, background, its feat, classes, feats', () => {
-        const { rules } = HEROES.subclassAndFeats;
-
-        const owners = heroBuildOf(rules).choiceOwners(
-            {
-                raceChoices: {},
-                backgroundId: 'bg-sage',
-                classes: [{ classId: 'cls-fighter', level: 4 }],
-                feats: [{ id: 'f-alert', source: 'dm' }],
-            },
-            { ...HERO_LIBRARY, race: null },
-            { level: 4 }
-        );
-
-        expect(owners.map((o) => o.path)).toEqual([
-            'backgroundChoices',
-            'backgroundFeatPicks',
-            'classes.cls-fighter',
-            'feats.0',
-        ]);
-    });
 });

@@ -4,8 +4,6 @@ import type { AbilityKey } from '@/lib/constants/abilities';
 import type { CharacterFromPrisma } from '@/lib/utils/battle/types/participant';
 import type {
     ChoiceOwnerVisit,
-    ChoiceRefs,
-    ChoiceWalkState,
     WalkRefs,
 } from '@/lib/utils/characters/choices/owners';
 import type { Ruleset } from '@/lib/utils/rules/schema';
@@ -18,9 +16,6 @@ import type { ChoiceGroup, ChoiceSelections } from '@/types/choices';
 import type { ResolvedClassEntry } from '@/types/classes';
 import type { PreviewScore } from '@/types/quiz';
 import type { SpellSlotProgression } from '@/types/races';
-
-/** Library rows the picks of a hero point at; `spellsById` is loaded for writes only */
-export type HeroRefs = WalkRefs & Partial<Pick<ChoiceRefs, 'spellsById'>>;
 
 /** The race comes as its library row: the system reads its own columns of it */
 export type HeroBuildRefs = Omit<WalkRefs, 'race'>;
@@ -70,11 +65,5 @@ export interface HeroFormRules {
 
 export interface RuleSystemHeroBuild {
     form: HeroFormRules;
-    /** Who offers picks, in walking order. Everything present in `state` is walked: a caller leaves out the parts the rules switch off */
-    choiceOwners(
-        state: ChoiceWalkState,
-        refs: HeroRefs,
-        opts: { level: number }
-    ): readonly ChoiceOwnerVisit[];
     resolve(input: HeroBuildInput): HeroBuild;
 }
