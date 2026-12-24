@@ -12,6 +12,7 @@ vi.mock('@/lib/utils/canvas/terrain/settlement/painted/paint-top', () => ({ pain
 
 import { mockFactory } from '@/lib/utils/canvas/terrain/settlement/__tests__/mock-ctx';
 import { createSettlementPass } from '@/lib/utils/canvas/terrain/settlement/pass';
+import * as waterTex from '@/lib/utils/canvas/terrain/settlement/water-tex';
 import { emptyLocationScene } from '@/lib/utils/terrain/settlement/scene';
 import type { TerrainWorker } from '@/lib/workers/terrain-client';
 import type { Pt, Settlement, SRoad, STree, TerrainScene } from '@/types/terrain';
@@ -390,12 +391,15 @@ describe('SettlementPass', () => {
 
             const before = waits(pass.ready());
 
+            const water = vi.spyOn(waterTex, 'waterField');
+
             pass.dispose();
             expect(await before()).toBe(false);
             expect(await waits(pass.ready())()).toBe(false);
             expect(await waits(pass.painted())()).toBe(false);
             await jobs[0].fail();
             expect(jobs).toHaveLength(1);
+            expect(water).not.toHaveBeenCalled();
         });
     });
 

@@ -50,7 +50,7 @@ export function createWaterLayer(gl: WebGL2RenderingContext, prog: Program, work
     let field: WaterField | null = null;
 
     /** The water in work; an answer to an older one is dropped. */
-    let running: object | null = null;
+    let running: Promise<WaterField | null> | null = null;
 
     let disposed = false;
 
@@ -90,26 +90,27 @@ export function createWaterLayer(gl: WebGL2RenderingContext, prog: Program, work
 
         if (!job) return finish(s);
 
-        const own = {};
-
-        running = own;
         fieldDirty = false;
+        running = job;
+        void receive(job, () => waterField(s, extra));
+    }
 
-        const settle = (apply: () => void) => () => {
-            if (disposed || running !== own) return;
+    /** `here` computes the same water on this thread, for a worker that failed. */
+    async function receive(job: Promise<WaterField | null>, here: () => WaterField | null): Promise<void> {
+        const current = () => !disposed && running === job;
 
-            running = null;
+        try {
+            const next = await job.catch(() => (current() ? here() : null));
 
-            try {
-                apply();
-            } catch (error) {
-                console.error('[terrain] the water of the settlement cannot be shown', error);
-            }
+            if (current()) show(next);
+        } catch (error) {
+            console.error('[terrain] the water of the settlement cannot be shown', error);
+        }
 
-            onReady();
-        };
+        if (!current()) return;
 
-        job.then((next) => settle(() => show(next))(), settle(() => show(waterField(s, extra))));
+        running = null;
+        onReady();
     }
 
     return {
