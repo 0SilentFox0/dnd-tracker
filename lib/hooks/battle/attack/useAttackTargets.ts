@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 
-import { AttackType } from '@/lib/constants/battle';
+import { useShotCover } from '@/lib/hooks/battle/attack/useShotCover';
 import { useModeView } from '@/lib/hooks/battle/modes/useModeView';
 import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
 import { useUnseenPlace } from '@/lib/hooks/battle/scene/useUnseenPlace';
@@ -10,8 +10,7 @@ import {
     isAirborne,
     isDying,
 } from '@/lib/utils/abilities/engine/core/participants';
-import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
-import { attackReachError, shotObstacle } from '@/lib/utils/battle/grid';
+import { attackReachError } from '@/lib/utils/battle/grid';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import { isUp } from '@/lib/utils/battle/participant/state';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
@@ -33,6 +32,8 @@ export function useAttackTargets(
 
     const { visible } = useModeView();
 
+    const isCovered = useShotCover(attacker);
+
     const unseenPlace = useUnseenPlace(attacker);
 
     const alive = (p: BattleParticipant) => isUp(p) || isDying(p);
@@ -53,25 +54,16 @@ export function useAttackTargets(
     const enemyTargets = targets.filter(foe);
 
     const cover = useMemo(() => {
-        if (
-            step === 'closed' ||
-            !attacker ||
-            !attack ||
-            !map ||
-            attackKindOf(attack.type) !== AttackType.RANGED
-        )
-            return new Set<string>();
-
-        const seen = order.filter((p) => p === attacker || visible(p));
-
-        const candidates = seen.filter((p) => p !== attacker && alive(p));
+        if (step === 'closed' || !attack) return new Set<string>();
 
         return new Set(
-            candidates
-                .filter((t) => shotObstacle(map, seen, attacker, t))
-                .map((t) => t.basicInfo.id)
+            order
+                .filter(
+                    (p) => p !== attacker && alive(p) && isCovered(attack, p)
+                )
+                .map((p) => p.basicInfo.id)
         );
-    }, [step, attacker, attack, map, order, visible]);
+    }, [step, attacker, attack, order, isCovered]);
 
     const rules = scene.battle.rules;
 

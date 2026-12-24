@@ -57,7 +57,7 @@ export function createMapHoverSource(
         aim: MapAim | null;
     }
 ): MapHoverSource {
-    const { participants } = scene;
+    const { participants, seen } = scene;
 
     const { marks, reach } = scene.view;
 
@@ -67,7 +67,7 @@ export function createMapHoverSource(
                 ? aimView({ map, participants, rules }, aim, at)
                 : null,
         trajectory: deriveTrajectory(
-            { map, participants, marks, current, rules },
+            { map, participants: seen, marks, current, rules },
             at
         ),
         pathPreview: derivePathPreview(reach, current, at, rules),

@@ -12,6 +12,7 @@ const range = { x: 0, y: 0, cols: 4, rows: 4 };
 
 const scene: MapScene = {
     participants: [],
+    seen: [],
     aiming: false,
     cellClick: () => ({ kind: 'none' }) as never,
     tokenClick: () => ({ kind: 'none' }) as never,

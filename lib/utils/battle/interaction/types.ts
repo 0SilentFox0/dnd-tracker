@@ -66,6 +66,8 @@ export type MapClick =
 
 export interface MapScene {
     participants: BattleParticipant[];
+    /** Those whose place the viewer knows: only they may stand in a hint of the pointer */
+    seen: BattleParticipant[];
     view: BattleMapView;
     aiming: boolean;
     cellClick(p: GridPoint): MapClick;

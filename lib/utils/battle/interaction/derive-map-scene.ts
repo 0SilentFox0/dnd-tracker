@@ -76,6 +76,7 @@ export function deriveMapScene(input: MapSceneInput): MapScene {
 
     return {
         participants: participants.filter((p) => canSee(p, actor, participants)),
+        seen: base.seen,
         view: {
             selectedId: placing ? modeState.placingId : selectedId,
             currentId: current?.basicInfo.id ?? null,

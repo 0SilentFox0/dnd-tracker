@@ -2,20 +2,18 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { AttackType } from '@/lib/constants/battle';
 import { isTargetableForViewer } from '@/lib/hooks/battle/attack/useAttackTargets';
 import type { useAttackWizard } from '@/lib/hooks/battle/attack/useAttackWizard';
+import { useShotCover } from '@/lib/hooks/battle/attack/useShotCover';
 import { useModeView } from '@/lib/hooks/battle/modes/useModeView';
 import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
 import { useUnseenPlace } from '@/lib/hooks/battle/scene/useUnseenPlace';
 import { isAttackable } from '@/lib/utils/abilities/engine/core/participants';
-import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { forcedFor } from '@/lib/utils/battle/flows/forced-for';
 import {
     attackReachError,
     pickAttack,
 } from '@/lib/utils/battle/grid/attack-reach';
-import { shotObstacle } from '@/lib/utils/battle/grid/line-of-fire';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
@@ -40,6 +38,8 @@ export function useQuickAttack(
     const { state, view, actions } = wizard;
 
     const { visible } = useModeView();
+
+    const isCovered = useShotCover(attacker);
 
     const unseenPlace = useUnseenPlace(attacker);
 
@@ -135,18 +135,7 @@ export function useQuickAttack(
               })
             : undefined;
 
-    const cover =
-        !!attacker &&
-        !!target &&
-        !!map &&
-        !!chosen &&
-        attackKindOf(chosen.type) === AttackType.RANGED &&
-        !!shotObstacle(
-            map,
-            order.filter((p) => p === attacker || visible(p)),
-            attacker,
-            target
-        );
+    const cover = !!target && !!chosen && isCovered(chosen, target);
 
     const begin = useCallback(
         (targetId?: string, attackId?: string) => {
