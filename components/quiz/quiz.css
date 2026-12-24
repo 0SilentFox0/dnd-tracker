@@ -33,6 +33,9 @@
     container: quiz / size;
   }
   .quiz-shell > * { min-height: 0; }
+  /* the height of the hint is taken from the quiz: its lines run in one flow */
+  .quiz-hint :is(p, a) { display: inline; }
+  .quiz-hint p { margin-inline-end: .5em; }
 }
 
 @media (min-width: 1024px) {
@@ -167,6 +170,13 @@
   :is(.quiz-content, .quiz-busy) > .quiz-q { grid-column: 1 / -1; }
   .quiz-q[data-half]:has(+ .quiz-q[data-half]), .quiz-q[data-half] + .quiz-q[data-half] { grid-column: span 1; }
   .quiz-q[data-half]:has(+ .quiz-q[data-half]) .quiz-select-desc { display: none; }
+  /* a hint above the quiz takes its height from the pictures, the questions stay in view */
+  :is(.quiz-content, .quiz-busy) > .quiz-q:not(:only-of-type):has(> .quiz-q-body > .quiz-tiles) { min-height: calc(max(26px, 36 * var(--u)) + 72px); }
+  :is(.quiz-content, .quiz-busy) > .quiz-q:not(:only-of-type) > .quiz-q-body:has(> .quiz-tiles) { min-height: 0; display: flex; }
+  :is(.quiz-content, .quiz-busy) > .quiz-q:not(:only-of-type) > .quiz-q-body > .quiz-tiles { flex: 1 1 0; grid-template-rows: minmax(0, 1fr); }
+  :is(.quiz-content, .quiz-busy) > .quiz-q:not(:only-of-type) > .quiz-q-body > .quiz-tiles .quiz-tile-art { min-height: 0; }
+  :is(.quiz-content, .quiz-busy) > .quiz-q:not(:only-of-type) > .quiz-q-body > .quiz-tiles .quiz-tile-label { flex: none; }
+  :is(.quiz-content, .quiz-busy) > .quiz-q:not(:only-of-type) > .quiz-q-body > .quiz-tiles > .quiz-tile[data-more] { max-height: calc(100% - 1.2 * max(12px, 14 * var(--u)) - 5 * var(--u)); }
 
   /* of-type: the busy overlay is a sibling of the question */
   :is(.quiz-content, .quiz-busy) > .quiz-q:only-of-type { flex: 1 1 0; min-height: 0; }
@@ -632,7 +642,18 @@ button.quiz-skill-row[aria-pressed="true"]:enabled { box-shadow: inset 0 0 0 1.5
   .quiz-content .quiz-q:has(.quiz-skills) { position: relative; }
   .quiz-skills { flex: 1 1 0; min-height: 0; }
   .quiz-skills-grid { flex: 1 1 0; min-height: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 3.6fr) minmax(0, 5fr); }
-  .quiz-skill-card { overflow: hidden auto; }
+  .quiz-skill-card { overflow: hidden auto; container: quiz-skill / inline-size; }
+  /* five rows share the height of a card: with the touch minimum of a button they would lie on each other */
+  .quiz-skill-row, .quiz-save { min-height: 0; }
+  .quiz-skill-list li { min-height: min-content; }
+  .quiz-skill-name { white-space: normal; line-height: 1.1; }
   /* the budget sits in the heading row of its question */
   .quiz-skills-budget { position: absolute; top: 0; right: 0; height: max(26px, calc(36 * var(--u))); align-items: center; }
+}
+
+/* a narrow card gives the first line to the name of the ability */
+@container quiz-skill (max-width: 14.5em) {
+  .quiz-skill-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: calc(3 * var(--u)); }
+  .quiz-save { grid-column: 1 / -1; justify-self: start; margin: 0; }
+  .quiz-skill-row { gap: calc(7 * var(--u)); padding-inline: calc(5 * var(--u)); }
 }

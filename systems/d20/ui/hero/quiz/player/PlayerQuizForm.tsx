@@ -77,7 +77,7 @@ export function PlayerQuizForm({
 
     return (
         <HudPage width="wide" className="md:py-3">
-            <OnboardingHint id="player.draft" className="mb-3" />
+            <OnboardingHint id="player.draft" className="quiz-hint mb-3" />
             <form id="player-quiz-form" onSubmit={onSubmit} noValidate>
                 <CharacterQuizBody
                     quiz={quiz}
