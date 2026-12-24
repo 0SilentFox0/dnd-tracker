@@ -6,7 +6,10 @@ import { fateSpendsOn } from '../combat/fate';
 import { selfTestMod } from '../conditions/test-mod';
 import { editionOf } from '../edition';
 import { applyFortune, forcedOf } from '../percentile/fortune';
-import { resolvePercentileTest } from '../percentile/resolve';
+import {
+    type PercentileTestResult,
+    resolvePercentileTest,
+} from '../percentile/resolve';
 import { powerForced, softenerOf } from '../percentile/session-power';
 import { unitsSlOf } from '../percentile/units-sl';
 import { skillDef } from '../skills/catalog';
@@ -67,7 +70,7 @@ const testedCharacteristics = ({
         participant?.basicInfo?.id
     );
 
-const isPassed = ({ outcome }: { outcome: string }) =>
+const isPassed = ({ outcome }: PercentileTestResult) =>
     outcome === 'success' || outcome === 'critical';
 
 export function rollWfrpSheetTest({

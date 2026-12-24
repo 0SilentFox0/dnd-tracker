@@ -31,6 +31,8 @@ const wizard = makeClass({ id: 'wizard', name: 'Wizard' });
 
 const classes = [fighter, wizard];
 
+const PICKS = { style: [{ id: 'defense' }] };
+
 vi.mock('@/lib/api/characters', () => ({ levelUpCharacter: vi.fn() }));
 vi.mock('@/systems/d20/hooks/classes', () => ({
     useClasses: () => ({ data: classes }),
@@ -149,13 +151,11 @@ describe('useClassLevelUpForm', () => {
     });
 
     it('sends the picks only when asked to and only when there are any', async () => {
-        const picks = { style: ['defense'] };
-
         const { result } = setup();
 
         act(() => result.current.actions.setPicks({ style: [] }));
         await send(result);
-        act(() => result.current.actions.setPicks(picks));
+        act(() => result.current.actions.setPicks(PICKS));
         await send(result, false);
         await send(result);
 
@@ -164,7 +164,7 @@ describe('useClassLevelUpForm', () => {
         ).toEqual([
             { classId: 'fighter' },
             { classId: 'fighter' },
-            { classId: 'fighter', choices: picks },
+            { classId: 'fighter', choices: PICKS },
         ]);
     });
 
@@ -173,7 +173,7 @@ describe('useClassLevelUpForm', () => {
 
         act(() => {
             result.current.actions.pickSubclass('champion');
-            result.current.actions.setPicks({ style: ['defense'] });
+            result.current.actions.setPicks(PICKS);
         });
         act(() => result.current.actions.pickClass(NEW_CLASS));
 
@@ -191,11 +191,11 @@ describe('useClassLevelUpForm', () => {
 
         const { result, onClose, onLeveled } = setup();
 
-        act(() => result.current.actions.setPicks({ style: ['defense'] }));
+        act(() => result.current.actions.setPicks(PICKS));
         await send(result);
 
         expect(result.current.error).toBe('The hero is in a battle');
-        expect(result.current.selection.picks).toEqual({ style: ['defense'] });
+        expect(result.current.selection.picks).toEqual(PICKS);
         expect(onClose).not.toHaveBeenCalled();
         expect(onLeveled).not.toHaveBeenCalled();
 
