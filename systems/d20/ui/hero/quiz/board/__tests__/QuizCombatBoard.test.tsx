@@ -304,7 +304,7 @@ describe('QuizCombatBoard', () => {
         expect(panel().queryByText('Stance')).toBeNull();
 
         fireEvent.click(tile);
-        fireEvent.click(panel().getByRole('checkbox', { name: /Low/ }));
+        fireEvent.click(panel().getByRole('option', { name: /Low/ }));
         expect(picks()['style-1']).toEqual([
             { id: 'duelist', picks: { stance: [{ id: 'low' }] } },
         ]);

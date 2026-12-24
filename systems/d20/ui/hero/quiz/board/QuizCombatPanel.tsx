@@ -2,7 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 
-import { pickerContextOf } from './board-context';
+import { ChoiceFields } from './choice/ChoiceFields';
+import { featContext, pickerContextOf } from './board-context';
 import { featsOf, kitWeapons, optionsOf, pickedIds } from './combat-tiles';
 import { KitContents } from './KitParts';
 import { MasteryList } from './MasteryParts';
@@ -10,17 +11,19 @@ import { MasteryList } from './MasteryParts';
 import { MarkdownLite } from '@/components/common/entity/MarkdownLite';
 import { CrossedSwordsIcon } from '@/components/hud/icons/battle/game';
 import { BoardCounter, BoardPanel } from '@/components/quiz/board/BoardPanel';
+import { resolveChoiceCount } from '@/lib/utils/characters/choices';
 import type { QuizBoardView, useQuizItemArt } from '@/systems/d20/hooks/hero';
 import type { BoardItem } from '@/systems/d20/rules/quiz/board';
-import { ChoicePicker } from '@/systems/d20/ui/hero/choices/picker/ChoicePicker';
 import type { FeatData } from '@/types/choices';
 
 /** Choices a picked style brings */
 function StyleChoices({
+    campaignId,
     board,
     item,
     feat,
 }: {
+    campaignId: string;
     board: QuizBoardView;
     item: BoardItem;
     feat: FeatData;
@@ -29,41 +32,56 @@ function StyleChoices({
 
     const own = picks.find((p) => p.id === feat.id);
 
-    return (
-        own &&
-        feat.choices.map((c) => (
-            <ChoicePicker
-                key={c.id}
-                choice={c}
-                value={own.picks?.[c.id] ?? []}
-                onChange={(list) =>
-                    board.pick(
-                        item,
-                        picks.map((p) =>
-                            p.id === own.id
-                                ? { ...p, picks: { ...p.picks, [c.id]: list } }
-                                : p
+    if (!own) return null;
+
+    const ctx = featContext(pickerContextOf(board, item));
+
+    return feat.choices.map((c) => {
+        const value = own.picks?.[c.id] ?? [];
+
+        return (
+            <section key={c.id} className="quiz-nested" aria-label={c.label}>
+                <div className="quiz-nested-head">
+                    <h5 className="hud-sc">{c.label}</h5>
+                    <BoardCounter
+                        picked={value.length}
+                        target={resolveChoiceCount(c, ctx.level, ctx.columns)}
+                    />
+                </div>
+                <ChoiceFields
+                    campaignId={campaignId}
+                    choice={c}
+                    value={value}
+                    onChange={(list) =>
+                        board.pick(
+                            item,
+                            picks.map((p) =>
+                                p.id === own.id
+                                    ? {
+                                          ...p,
+                                          picks: { ...p.picks, [c.id]: list },
+                                      }
+                                    : p
+                            )
                         )
-                    )
-                }
-                ctx={{
-                    ...pickerContextOf(board, item),
-                    level: board.hero.level,
-                    columns: [],
-                }}
-            />
-        ))
-    );
+                    }
+                    ctx={ctx}
+                />
+            </section>
+        );
+    });
 }
 
 /** Every branch returns a `BoardPanel`: its live title must stay mounted to be announced */
 export function QuizCombatPanel({
+    campaignId,
     board,
     item,
     hoveredId,
     art: { artOf, isMissing },
     onToggle,
 }: {
+    campaignId: string;
     board: QuizBoardView;
     item: BoardItem;
     hoveredId?: string;
@@ -143,8 +161,15 @@ export function QuizCombatPanel({
             image={feat?.icon ?? undefined}
             error={error}
         >
-            <MarkdownLite text={shown.description ?? ''} />
-            {feat && <StyleChoices board={board} item={item} feat={feat} />}
+            <MarkdownLite inline text={shown.description ?? ''} />
+            {feat && (
+                <StyleChoices
+                    campaignId={campaignId}
+                    board={board}
+                    item={item}
+                    feat={feat}
+                />
+            )}
         </BoardPanel>
     );
 }

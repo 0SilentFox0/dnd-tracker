@@ -19,6 +19,7 @@ import {
     type QuizItemArt,
     useQuizItemArt,
 } from '@/systems/d20/hooks/hero';
+import { togglePick } from '@/systems/d20/rules/choices/pick-rows';
 import type { BoardItem } from '@/systems/d20/rules/quiz/board';
 
 function CombatSection({
@@ -137,15 +138,9 @@ export function QuizCombatBoard({
 
         setActiveKey(item.step.key);
 
-        if (picks.some((p) => p.id === id))
-            return board.pick(
-                item,
-                picks.filter((p) => p.id !== id)
-            );
+        const next = togglePick(picks, id, item.target);
 
-        if (item.target === 1) return board.pick(item, [{ id }]);
-
-        if (picks.length < item.target) board.pick(item, [...picks, { id }]);
+        if (next !== picks) board.pick(item, next);
     };
 
     return (
@@ -172,6 +167,7 @@ export function QuizCombatBoard({
                 })}
             </div>
             <QuizCombatPanel
+                campaignId={campaignId}
                 board={board}
                 item={current}
                 hoveredId={

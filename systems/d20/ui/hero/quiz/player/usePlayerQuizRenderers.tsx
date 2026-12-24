@@ -112,7 +112,9 @@ export function usePlayerQuizRenderers(
                     text={t('board.noSkills.text')}
                 />
             ),
-        choices: () => <QuizChoiceBoard board={board} />,
+        choices: () => (
+            <QuizChoiceBoard campaignId={campaignId} board={board} />
+        ),
         biography: () => <DraftBiographyQuestion draft={draft} />,
         goals: () => <DraftGoalsQuestion form={form} />,
     };

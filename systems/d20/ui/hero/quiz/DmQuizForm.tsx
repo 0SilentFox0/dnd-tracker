@@ -89,7 +89,7 @@ export function DmQuizForm(props: DmQuizFormProps) {
                 }}
             />
         ),
-        choices: () => <QuizChoiceBoard board={board} />,
+        choices: () => <QuizChoiceBoard campaignId={campaignId} board={board} />,
     };
 
     return (

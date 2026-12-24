@@ -63,7 +63,8 @@ export function useQuizBoard({
         hero,
         data,
         picksOf: (item: BoardItem) => boardPicks(data, item),
-        errorOf: (item: BoardItem) => boardError(issues, item),
+        errorOf: (item: BoardItem) =>
+            boardError(issues, item, items.choices),
         pick: (item: BoardItem, list: ChoicePick[]) =>
             set(withBoardPicks(data, item, list)),
     };

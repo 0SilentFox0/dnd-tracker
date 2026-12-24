@@ -39,9 +39,14 @@ export interface BoardItem {
     kind: BoardKind;
     picked: number;
     target: number;
+    /** the pick of another item whose feat brings this choice */
+    within?: { item: BoardItem; index: number };
 }
 
 const ORIGIN_PATH = 'originFeat';
+
+const originIndexes = ({ feats }: ChoicesState): number[] =>
+    feats.flatMap((f, i) => (f.source === 'origin' ? [i] : []));
 
 const MASTERY_ID = /^weapon-mastery(-|$)/;
 
@@ -57,7 +62,61 @@ export const boardKindOf = (choice: Choice): BoardKind => {
         : 'choice';
 };
 
-/** Every choice of a hero being created, answered or not; choices nested in a picked feat stay inside it. */
+/** Choices of the feats picked in an item, right after it: each is a category of its own */
+function withNested(
+    item: BoardItem,
+    state: ChoicesState,
+    refs: Pick<WalkRefs, 'featsById'>,
+    level: number
+): BoardItem[] {
+    const { step } = item;
+
+    if (step.choice.kind !== 'feat') return [item];
+
+    const nested = boardPicks(state, item).flatMap((pick, index) => {
+        const feat = refs.featsById[pick.id];
+
+        if (!feat) return [];
+
+        const path =
+            step.path === ORIGIN_PATH
+                ? `feats.${originIndexes(state)[index]}`
+                : `${step.key}.${index}`;
+
+        return feat.choices.flatMap((choice) => {
+            const target = resolveChoiceCount(choice, level);
+
+            if (!isChoiceOpen(choice, level, 'feat') || target === 0) return [];
+
+            return withNested(
+                {
+                    kind: 'choice',
+                    picked: resolvedPickCount(
+                        choice,
+                        pick.picks?.[choice.id] ?? [],
+                        refs.featsById
+                    ),
+                    target,
+                    step: {
+                        key: `${path}.${choice.id}`,
+                        kind: 'choice',
+                        source: { owner: 'feat', name: feat.name },
+                        path,
+                        choice,
+                    },
+                    within: { item, index },
+                },
+                state,
+                refs,
+                level
+            );
+        });
+    });
+
+    return [item, ...nested];
+}
+
+/** Every choice of a hero being created, answered or not; a fighting style keeps the choices it brings inside its own panel */
 export function boardItems(
     state: ChoicesState,
     refs: WalkRefs & { feats: readonly FeatData[] },
@@ -141,26 +200,47 @@ export function boardItems(
         combat: items
             .filter((i) => i.kind !== 'choice')
             .sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind)),
-        choices: items.filter((i) => i.kind === 'choice'),
+        choices: items
+            .filter((i) => i.kind === 'choice')
+            .flatMap((i) => withNested(i, state, refs, hero.level)),
     };
 }
 
-export const boardPicks = (
+export function boardPicks(
     state: ChoicesState,
-    { step }: BoardItem
-): ChoicePick[] =>
-    step.path === ORIGIN_PATH
+    { step, within }: BoardItem
+): ChoicePick[] {
+    if (within)
+        return (
+            boardPicks(state, within.item)[within.index]?.picks?.[
+                step.choice.id
+            ] ?? []
+        );
+
+    return step.path === ORIGIN_PATH
         ? state.feats
               .filter((f) => f.source === 'origin')
               .map(({ id, picks }) => ({ id, ...(picks && { picks }) }))
         : picksAtStep(state, step);
+}
 
-export const withBoardPicks = (
+export function withBoardPicks(
     state: ChoicesState,
-    { step }: BoardItem,
+    { step, within }: BoardItem,
     list: ChoicePick[]
-): ChoicesState =>
-    step.path === ORIGIN_PATH
+): ChoicesState {
+    if (within)
+        return withBoardPicks(
+            state,
+            within.item,
+            boardPicks(state, within.item).map((p, i) =>
+                i === within.index
+                    ? { ...p, picks: { ...p.picks, [step.choice.id]: list } }
+                    : p
+            )
+        );
+
+    return step.path === ORIGIN_PATH
         ? {
               ...state,
               feats: [
@@ -169,17 +249,29 @@ export const withBoardPicks = (
               ],
           }
         : withStepPicks(state, step, list);
+}
 
 const under = (path: string, root: string) =>
     path === root || path.startsWith(`${root}.`);
 
+const issueRoot = ({ step }: BoardItem) =>
+    step.path === ORIGIN_PATH ? 'feats' : step.key;
+
+/** `nested` are the items that show the issues below their own keys themselves */
 export const boardError = (
     issues: readonly ChoiceIssue[],
-    { step }: BoardItem
+    item: BoardItem,
+    nested: readonly BoardItem[] = []
 ): string | undefined => {
-    const root = step.path === ORIGIN_PATH ? 'feats' : step.key;
+    const inner = nested.filter(
+        (n) => n.within?.item.step.key === item.step.key
+    );
 
-    return issues.find((i) => under(i.path, root))?.message;
+    return issues.find(
+        (i) =>
+            under(i.path, issueRoot(item)) &&
+            !inner.some((n) => under(i.path, issueRoot(n)))
+    )?.message;
 };
 
 /** The step of the first refused answer */
