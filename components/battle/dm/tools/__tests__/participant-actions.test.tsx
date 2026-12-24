@@ -188,3 +188,54 @@ describe('ParticipantActions HP', () => {
         expect(handlers.onSetHp).toHaveBeenCalledWith(participant, 1);
     });
 });
+
+describe('ParticipantActions row summary', () => {
+    const scaled = (hp?: number, damage?: number) => {
+        const participant = makeParticipant({ id: 'gob', side: 'enemy' });
+
+        participant.battleData.hpMultiplier = hp;
+        participant.battleData.damageMultiplier = damage;
+
+        return participant;
+    };
+
+    it.each([
+        [1.5, 0.8, '×1.5 HP · ×0.8 шкода'],
+        [1.5, 1, '×1.5 HP'],
+        [undefined, 0.8, '×0.8 шкода'],
+    ])('scale of hp %s and damage %s reads %s', (hp, damage, line) => {
+        setup({ participant: scaled(hp, damage) });
+
+        expect(screen.getByTestId('balance-scale')).toHaveTextContent(line);
+    });
+
+    it('an unscaled participant has no scale line, a popover has no summary', () => {
+        setup({ participant: scaled(1, 1) });
+
+        expect(screen.queryByTestId('balance-scale')).toBeNull();
+
+        cleanup();
+        setup({ participant: scaled(1.5), layout: 'popover' });
+
+        expect(screen.queryByTestId('balance-scale')).toBeNull();
+        expect(screen.queryByRole('button', { name: 'HP' })).toBeNull();
+    });
+
+    it('the owner of a unit is shown in a row with the control tile', () => {
+        const unitControl = {
+            isAssignable: () => true,
+            valueOf: () => 'dm',
+            options: [{ value: 'dm', label: 'Майстер' }],
+            assign: vi.fn(),
+        } as unknown as DmParticipantActions['unitControl'];
+
+        setup({ handlers: { unitControl } });
+
+        expect(screen.getByText('Керує:')).toHaveTextContent('Майстер');
+
+        cleanup();
+        setup({ mode: 'simple', handlers: { unitControl } });
+
+        expect(screen.queryByText('Керує:')).toBeNull();
+    });
+});

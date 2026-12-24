@@ -1,26 +1,14 @@
 'use client';
 
-import { type ReactNode, useState } from 'react';
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import {
-    EyeOff,
-    Heart,
-    LogIn,
-    type LucideIcon,
-    ShieldAlert,
-    Skull,
-    Trash2,
-} from 'lucide-react';
 
 import { HpInline } from './HpInline';
-import { ModuleTools, useModuleTools } from './ModuleTools';
-import { ToolTile } from './ToolTile';
+import { ParticipantSummary } from './ParticipantSummary';
+import { ParticipantToolbar } from './ParticipantToolbar';
 
-import { HealthBar, Portrait } from '@/components/battle/hud';
-import { ParticipantModeMark } from '@/components/battle/modes';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
-import { CombatStatus, ParticipantSourceType } from '@/lib/constants/battle';
 import {
     type DmParticipantActions,
     useBattleRules,
@@ -28,7 +16,6 @@ import {
     useBattleSceneStatus,
     useModeMarked,
 } from '@/lib/hooks/battle';
-import { useConfirm } from '@/lib/hooks/common';
 import { useText } from '@/lib/i18n/use-text';
 import { cn } from '@/lib/utils';
 import { offTurnActionsOf } from '@/lib/utils/battle/actions/access';
@@ -62,11 +49,9 @@ function scaleLabel(
         .join(' · ');
 }
 
-export type DmParticipantRowHandlers = DmParticipantActions;
-
 interface ParticipantActionsProps {
     participant: BattleParticipant;
-    handlers: DmParticipantRowHandlers;
+    handlers: DmParticipantActions;
     mode: DmToolsMode;
     inUse: ReadonlySet<DmToolId>;
     layout: 'row' | 'popover';
@@ -79,23 +64,9 @@ export function ParticipantActions({
     inUse,
     layout,
 }: ParticipantActionsProps) {
-    const {
-        onChangeHp,
-        onSetHp,
-        onTakeControl,
-        onRemove,
-        onToReserve,
-        onKill,
-        onConditions,
-        conditionsEnabled,
-        unitControl,
-    } = handlers;
+    const { onSetHp, unitControl } = handlers;
 
     const t = useTranslations('battleDm.row');
-
-    const tCommon = useTranslations('common.actions');
-
-    const confirm = useConfirm();
 
     const { battle, dmControl } = useBattleSceneData();
 
@@ -103,13 +74,9 @@ export function ParticipantActions({
 
     const { hpLabel } = useBattleRules();
 
-    const moduleTools = useModuleTools(participant);
-
     const text = useText();
 
     const marked = useModeMarked()(participant.basicInfo.id);
-
-    const scale = scaleLabel(participant, text, t, hpLabel.scale);
 
     const badge = offTurnActionsOf(battle.rules).badge(participant);
 
@@ -121,115 +88,19 @@ export function ParticipantActions({
 
     const controlled = dmControl.id === participant.basicInfo.id;
 
-    const name = participant.basicInfo.name;
-
-    const { currentHp, maxHp } = participant.combatStats;
-
-    const canKill =
-        !!onKill &&
-        participant.basicInfo.sourceType === ParticipantSourceType.UNIT &&
-        participant.combatStats.status !== CombatStatus.DEAD;
-
-    const ask = async (
-        title: string,
-        confirmLabel: string,
-        destructive: boolean,
-        run: () => void
-    ) => {
-        if (await confirm({ title, confirmLabel, destructive })) run();
-    };
-
-    const hpInline = layout === 'popover' || hpOpen;
-
-    const tile = (
-        id: DmToolId,
-        icon: LucideIcon,
-        onClick: () => void,
-        extra: { active?: boolean; danger?: boolean } = {}
-    ): ReactNode =>
-        shown.has(id) && (
-            <ToolTile
-                key={id}
-                tool={id}
-                icon={icon}
-                compact
-                onClick={onClick}
-                {...extra}
-            />
-        );
-
-    const icons = (
-        <div
-            className={cn(
-                'flex flex-wrap items-center gap-0.5',
-                layout === 'row' && 'pl-[3.25rem] [--hud-cell:36px]'
-            )}
-        >
-            {layout === 'row' &&
-                tile(
-                    'pHp',
-                    Heart,
-                    () =>
-                        onSetHp ? setHpOpen(!hpOpen) : onChangeHp(participant),
-                    { active: hpOpen }
-                )}
-            {tile(
-                'pControl',
-                LogIn,
-                () => onTakeControl(controlled ? null : participant),
-                { active: controlled }
-            )}
-            <ModuleTools
-                tools={moduleTools}
-                participant={participant}
-                handlers={handlers}
-            />
-            {!!onConditions &&
-                conditionsEnabled &&
-                tile('pConditions', ShieldAlert, () =>
-                    onConditions(participant)
-                )}
-            {canKill &&
-                tile(
-                    'pKill',
-                    Skull,
-                    () =>
-                        void ask(
-                            t('killConfirm', { name }),
-                            t('kill'),
-                            true,
-                            () => onKill(participant)
-                        ),
-                    { danger: true }
-                )}
-            {!!onToReserve &&
-                tile(
-                    'pToReserve',
-                    EyeOff,
-                    () =>
-                        void ask(
-                            t('toReserveConfirm', { name }),
-                            t('toReserve'),
-                            false,
-                            () => onToReserve(participant)
-                        )
-                )}
-            {tile(
-                'pRemove',
-                Trash2,
-                () =>
-                    void ask(
-                        t('removeConfirm', { name }),
-                        tCommon('delete'),
-                        true,
-                        () => onRemove(participant)
-                    ),
-                { danger: true }
-            )}
-        </div>
+    const toolbar = (
+        <ParticipantToolbar
+            participant={participant}
+            handlers={handlers}
+            shown={shown}
+            controlled={controlled}
+            hpToggle={
+                layout === 'row' ? { open: hpOpen, set: setHpOpen } : undefined
+            }
+        />
     );
 
-    const hp = hpInline && onSetHp && (
+    const hp = (layout === 'popover' || hpOpen) && onSetHp && (
         <HpInline
             participant={participant}
             pending={pending.has('updateParticipant')}
@@ -241,7 +112,7 @@ export function ParticipantActions({
         return (
             <div className="flex flex-col gap-1.5">
                 {hp}
-                {icons}
+                {toolbar}
             </div>
         );
 
@@ -252,42 +123,13 @@ export function ParticipantActions({
                 controlled && 'bg-hud-panel-2'
             )}
         >
-            <div className="flex items-center gap-3">
-                <Portrait participant={participant} size={44} />
-                <div className="min-w-0 flex-1">
-                    <div className="text-base leading-tight font-medium break-words text-hud-ink">
-                        {name}
-                        {marked && (
-                            <ParticipantModeMark className="ml-1 inline size-4 text-[var(--hud-muted)]" />
-                        )}
-                    </div>
-                    <div className="hud-num text-sm font-bold text-hud-soft">
-                        {currentHp}/{maxHp}
-                    </div>
-                    <HealthBar
-                        exact
-                        participant={participant}
-                        className="mt-1"
-                    />
-                    {scale && (
-                        <div
-                            className="text-xs break-words text-[var(--hud-muted)]"
-                            data-testid="balance-scale"
-                        >
-                            {scale}
-                        </div>
-                    )}
-                    {badge && (
-                        <div
-                            className="text-xs break-words text-[var(--hud-muted)]"
-                            data-testid="legendary-badge"
-                        >
-                            {text(badge)}
-                        </div>
-                    )}
-                </div>
-            </div>
-            {icons}
+            <ParticipantSummary
+                participant={participant}
+                marked={marked}
+                scale={scaleLabel(participant, text, t, hpLabel.scale)}
+                badge={badge && text(badge)}
+            />
+            {toolbar}
             {hp}
             {unitControl?.isAssignable(participant) &&
                 shown.has('pControl') && (
