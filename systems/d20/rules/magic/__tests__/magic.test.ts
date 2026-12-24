@@ -151,17 +151,18 @@ describe('magic.sustain', () => {
     };
 
     it('d20 holds a concentration spell only while the rule is on', () => {
-        expect(magic.sustain.holds(rulesOn, { concentration: true })).toBe(
+        expect(magic.sustain.holds(rulesOn, { concentration: true }, true)).toBe(
             true
         );
-        expect(magic.sustain.holds(rulesOn, {})).toBe(false);
+        expect(magic.sustain.holds(rulesOn, {}, true)).toBe(false);
         expect(
             magic.sustain.holds(
                 {
                     ...DEFAULT_RULES,
                     concentration: { enabled: false, dcCap: null },
                 },
-                { concentration: true }
+                { concentration: true },
+                true
             )
         ).toBe(false);
     });
@@ -190,7 +191,9 @@ describe('magic.sustain', () => {
 
         const ps = [caster({})];
 
-        expect(sustain.holds(WFRP_RULES, { concentration: true })).toBe(false);
+        expect(sustain.holds(WFRP_RULES, { concentration: true }, true)).toBe(
+            false
+        );
         expect(
             sustain.begin(ps, {
                 casterId: 'c',

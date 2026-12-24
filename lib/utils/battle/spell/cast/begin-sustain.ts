@@ -3,7 +3,11 @@ import { findParticipant } from '@/lib/utils/abilities/engine/core/participants'
 import type { Rounds } from '@/lib/utils/abilities/schema';
 import type { ActionFlow } from '@/lib/utils/battle/common/action-flow';
 import { uniqueCastId } from '@/lib/utils/battle/concentration';
-import type { ChosenSpell } from '@/lib/utils/battle/spell/cast/state';
+import {
+    type ChosenSpell,
+    chosenSpellOnly,
+    flatEffects,
+} from '@/lib/utils/battle/spell/cast/state';
 import type { CastSpellParams } from '@/lib/utils/battle/types/spell-process';
 import type { Rng } from '@/lib/utils/common/rng';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -36,6 +40,7 @@ export interface BeginSustainInput {
     params: CastSpellParams;
     flow: ActionFlow;
     spell: ChosenSpell;
+    source: CastSpellParams['spell'];
     casterId: string;
     cn?: number;
 }
@@ -44,6 +49,7 @@ export function beginSustain({
     params,
     flow,
     spell,
+    source,
     casterId,
     cn,
 }: BeginSustainInput): { castId: string; tag?: SustainTag } {
@@ -59,8 +65,6 @@ export function beginSustain({
         params.currentRound
     );
 
-    if (!sustain.holds(params.rules, def)) return { castId };
-
     const zoneRounds =
         def.targeting.kind === 'template'
             ? (def.targeting.zone?.rounds ?? 0)
@@ -72,6 +76,15 @@ export function beginSustain({
         zoneRounds,
         ...def.effects.map((e) => effectRounds(e, caster))
     );
+
+    const lasting =
+        rounds > 0 ||
+        [
+            ...flatEffects(def.effects),
+            ...chosenSpellOnly(source.definition.effects, params.optionIndex),
+        ].some((e) => effectRounds(e, caster) > 0);
+
+    if (!sustain.holds(params.rules, def, lasting)) return { castId };
 
     const begun = sustain.begin(flow.ps, {
         casterId,

@@ -1,10 +1,6 @@
 import { CombatStatus } from '@/lib/constants/battle';
 import { upsertTimedEffect } from '@/lib/utils/abilities/engine/effects/timed-effects';
-import {
-    castsOnMap,
-    type ConcentrationTag,
-} from '@/lib/utils/battle/concentration';
-import { findFlags, findParticipant, hasCondition, removeEffects, replaceParticipant, type Ruleset, textRef, withActiveEffects } from '@/lib/utils/battle/kit';
+import { type ConcentrationTag, findFlags, findParticipant, hasCondition, isCastCarried, removeEffects, replaceParticipant, type Ruleset, tagFreshEffects, textRef, withActiveEffects } from '@/lib/utils/battle/kit';
 import type {
     RuleSystemSustain,
     SustainResult,
@@ -136,35 +132,16 @@ export function tagConcentration(
     tag: ConcentrationTag,
     abilityKey: string
 ): BattleParticipant[] {
-    const beforeById = new Map(before.map((p) => [p.basicInfo.id, p]));
+    const { participants, tagged } = tagFreshEffects(
+        before,
+        after,
+        tag,
+        abilityKey
+    );
 
-    let tagged = false;
+    if (!tagged) return participants;
 
-    const result = after.map((p) => {
-        const beforeP = beforeById.get(p.basicInfo.id);
-
-        if (p === beforeP) return p;
-
-        const known = beforeP?.battleData.activeEffects ?? [];
-
-        const fresh = (e: ActiveEffect) =>
-            !e.concentration &&
-            !e.concentrationOf &&
-            !known.includes(e) &&
-            e.abilityKey?.startsWith(`${abilityKey}#`);
-
-        if (!p.battleData.activeEffects.some(fresh)) return p;
-
-        tagged = true;
-
-        return withActiveEffects(p, (list) =>
-            list.map((e) => (fresh(e) ? { ...e, concentrationOf: tag } : e))
-        );
-    });
-
-    if (!tagged) return result;
-
-    return result.map((p) =>
+    return participants.map((p) =>
         p.basicInfo.id === tag.casterId
             ? withActiveEffects(p, (list) =>
                   list.map((e) =>
@@ -180,29 +157,6 @@ export function tagConcentration(
                   )
               )
             : p
-    );
-}
-
-function carriesCast(
-    p: BattleParticipant,
-    castId: string,
-    round: number
-): boolean {
-    const is = (tag?: ConcentrationTag) => tag?.castId === castId;
-
-    const { object, transform } = p.battleData;
-
-    return (
-        p.battleData.activeEffects.some((e) => is(e.concentrationOf)) ||
-        (!!object &&
-            p.combatStats.status !== CombatStatus.DEAD &&
-            is(object.concentrationOf)) ||
-        is(transform?.concentrationOf) ||
-        (p.spellcasting.grants ?? []).some(
-            (g) =>
-                is(g.concentrationOf) &&
-                (g.expiresRound === undefined || round <= g.expiresRound)
-        )
     );
 }
 
@@ -222,11 +176,7 @@ export function dropOrphanedConcentration(
 
         const { castId } = marker.concentration;
 
-        if (
-            castsOnMap(map).has(castId) ||
-            next.some((q) => carriesCast(q, castId, round))
-        )
-            continue;
+        if (isCastCarried(next, map, castId, round)) continue;
 
         const dropped = dropConcentration(
             next,
@@ -304,11 +254,6 @@ export const D20_SUSTAIN: RuleSystemSustain = {
     holds: (rules, spell) =>
         rules.concentration.enabled && spell.concentration === true,
     holding: hasConcentration,
-    info: (p) => {
-        const held = concentrationOn(p)?.concentration;
-
-        return held && { castId: held.castId, spellName: held.spellName };
-    },
     begin: (ps, { casterId, castId, spellName, rounds, round }) =>
         beginConcentration(ps, casterId, castId, spellName, rounds, round),
     drop: dropConcentration,

@@ -2,6 +2,7 @@ import { defineAddon } from '@/lib/utils/rules/systems/compose';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 import { WFRP_MAGIC } from '@/systems/wfrpmagic/rules';
 import { wfrpChannelUpkeep } from '@/systems/wfrpmagic/rules/channel-loss';
+import { WFRP_SUSTAIN } from '@/systems/wfrpmagic/rules/held-spells';
 import {
     conditionShock,
     wfrpLoseChannelled,
@@ -25,7 +26,11 @@ export const WFRPMAGIC_MODULE = defineAddon<RuleSystemDefinition>(
             upgradeState: [MAGIC.upgrade],
             redactSlot: [redactMagicSlot],
         },
-        magic: { ...magic, ...WFRP_MAGIC },
+        magic: {
+            ...magic,
+            ...WFRP_MAGIC,
+            sustain: { ...magic.sustain, ...WFRP_SUSTAIN },
+        },
         spells: true,
         combat: {
             onDamaged: [wfrpLoseChannelled],

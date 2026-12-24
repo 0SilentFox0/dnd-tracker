@@ -7,7 +7,6 @@ import { memoryDb } from './memory-db';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { fakeModule } from '@/lib/test/fake-modules';
-import { ruleSystemOf } from '@/lib/utils/rules/systems';
 
 vi.mock('next/cache', () => ({ unstable_cache: <T>(load: T) => load }));
 
@@ -93,25 +92,15 @@ describe('magic', () => {
     });
 
     it('dispels a held spell over several turns', async () => {
-        const run = async (held: boolean) => {
+        const run = async (cast: boolean) => {
             const arena = new Arena(canon, [
                 await fighter(canon, 'mage', { ...MAGE, side: ENEMY }),
                 await fighter(canon, 'rival', MAGE),
             ]);
 
-            const { sustain } = ruleSystemOf(arena.ctx.meta.rules).magic;
+            if (cast)
+                await arena.cast('mage', { spellId: 'Ward Shell', castRoll: 1 });
 
-            const info = vi
-                .spyOn(sustain, 'info')
-                .mockImplementation((p) =>
-                    held && p.basicInfo.id === 'mage'
-                        ? { castId: 'cast-1', spellName: 'Ward Shell', cn: 6 }
-                        : undefined
-                );
-
-            const drop = vi.spyOn(sustain, 'drop');
-
-            await arena.cast('mage', { spellId: 'Ward Shell', castRoll: 1 });
             await arena.endTurn();
 
             for (const roll of [42, 88, 31, 5]) {
@@ -123,15 +112,9 @@ describe('magic', () => {
                 await nextRound(arena);
             }
 
-            const dropped = drop.mock.calls.map(([, id, reason]) => [id, reason]);
-
-            info.mockRestore();
-            drop.mockRestore();
-
-            return { steps: arena.steps, dropped };
+            return arena.steps;
         };
 
-        // no spell of this system is held today, so the plain run is a refusal
         expectGolden('persistent-dispel', {
             held: await run(true),
             notHeld: await run(false),

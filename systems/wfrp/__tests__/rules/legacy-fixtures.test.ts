@@ -16,7 +16,7 @@ import { hashJson } from '@/lib/utils/battle/store/stable-json';
 import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import type { WfrpParticipantState } from '@/systems/wfrp/rules/slots';
 import { wfrpState } from '@/systems/wfrp/rules/state';
-import { type MagicState, magicState } from '@/systems/wfrpmagic/rules/state';
+import { type FlatMagicField, magicState } from '@/systems/wfrpmagic/rules/state';
 import {
     type PsychologyState,
     psychologyState,
@@ -35,7 +35,7 @@ describe('participants-flat.json', () => {
             Exclude<
                 | keyof WfrpParticipantState
                 | keyof PsychologyState
-                | keyof MagicState,
+                | FlatMagicField,
                 FlatField
             >
         >().toBeNever();

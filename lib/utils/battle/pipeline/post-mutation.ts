@@ -230,13 +230,15 @@ export function withPlacement(
         result = {
             ...result,
             participants: orphaned.participants,
-            events: [
-                ...result.events,
-                systemEvent(
-                    result.scene?.round ?? scene.round,
-                    lineText(orphaned.messages, '; ')
-                ),
-            ],
+            events: orphaned.messages.length
+                ? [
+                      ...result.events,
+                      systemEvent(
+                          result.scene?.round ?? scene.round,
+                          lineText(orphaned.messages, '; ')
+                      ),
+                  ]
+                : result.events,
         };
 
     const dismissed = dismissExpiredSummons(

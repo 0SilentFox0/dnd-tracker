@@ -121,6 +121,11 @@ export {
 } from '@/lib/utils/battle/common/control';
 export { newBattleAction } from '@/lib/utils/battle/common/new-action';
 export {
+    type ConcentrationTag,
+    isCastCarried,
+    tagFreshEffects,
+} from '@/lib/utils/battle/concentration';
+export {
     type ApplyConditionOptions,
     type ApplyConditionResult,
     type ConditionEffectOptions,

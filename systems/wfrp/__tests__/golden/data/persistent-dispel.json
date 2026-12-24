@@ -1,1232 +1,569 @@
 {
- "held": {
-  "dropped": [
-   [
-    "mage",
-    {
-     "message": "wfrpMagic.log.dispelEnded",
-     "params": {
-      "cn": 6,
-      "name": "rival",
-      "progress": 6,
-      "roll": 31,
-      "sl": 4,
-      "spell": "Ward Shell"
-     }
-    }
-   ],
-   [
-    "mage",
-    {
-     "message": "wfrpMagic.log.dispelEnded",
-     "params": {
-      "cn": 6,
-      "name": "rival",
-      "progress": 7,
-      "roll": 5,
+ "held": [
+  {
+   "changed": {
+    "mage": {},
+    "rival": {}
+   },
+   "en": [],
+   "step": "cast mage {\"spellId\":\"Ward Shell\",\"castRoll\":1}",
+   "uk": []
+  },
+  {
+   "changed": {
+    "mage": {
+     "actionFlags.hasUsedAction": true,
+     "battleData.activeEffects": [
+      {
+       "abilityKey": "spell:Ward Shell#0@mage",
+       "appliedAt": {
+        "round": 1,
+        "timestamp": "<time>"
+       },
+       "concentrationOf": {
+        "castId": "mage:Ward Shell@1#0",
+        "casterId": "mage"
+       },
+       "duration": 5,
+       "effects": [],
+       "granted": {
+        "abilities": [
+         {
+          "effects": [
+           {
+            "kind": "wfrpWard",
+            "value": 7
+           }
+          ],
+          "id": "grant",
+          "key": "grant:spell:Ward Shell#0:grant",
+          "name": "Ward Shell",
+          "source": {
+           "icon": null,
+           "id": "spell:Ward Shell#0@mage",
+           "name": "Ward Shell",
+           "type": "effect"
+          },
+          "trigger": {
+           "event": "passive"
+          }
+         }
+        ],
+        "casterId": "mage"
+       },
+       "id": "spell:Ward Shell#0@mage",
+       "name": "Ward Shell",
+       "source": {
+        "abilityName": "Ward Shell",
+        "icon": null,
+        "name": "mage",
+        "participantId": "mage"
+       },
+       "type": "buff"
+      }
+     ],
+     "battleData.system.data.held": [
+      {
+       "castId": "mage:Ward Shell@1#0",
+       "cn": 6,
+       "spellName": "Ward Shell"
+      }
+     ],
+     "battleData.system.data.lastCast": {
+      "at": {
+       "x": 0,
+       "y": 0
+      },
       "sl": 7,
-      "spell": "Ward Shell"
+      "spell": "Ward Shell",
+      "targets": [
+       {
+        "x": 0,
+        "y": 0
+       }
+      ]
+     },
+     "battleData.system.data.lastHand": "cast"
+    },
+    "rival": {}
+   },
+   "en": [
+    "mage casts Ward Shell | mage casts Ward Shell: 1 / 75, SL 7 (CN 6) — success | ✨ mage: Ward Shell — gains “Ward Shell”"
+   ],
+   "step": "cast mage {\"spellId\":\"Ward Shell\",\"castRoll\":1}: the window is closed",
+   "uk": [
+    "mage застосовує Ward Shell | mage читає «Ward Shell»: 1 / 75, РУ 7 (СН 6) — успіх | ✨ mage: Ward Shell — отримує «Ward Shell»"
+   ]
+  },
+  {
+   "changed": {
+    "mage": {
+     "battleData.system.data.lastHand": null
+    },
+    "rival": {
+     "battleData.turnStartPosition": {
+      "x": 1,
+      "y": 0
      }
     }
+   },
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  },
+  {
+   "changed": {
+    "mage": {},
+    "rival": {
+     "actionFlags.hasUsedAction": true,
+     "battleData.system.data.dispelProgress": {
+      "castId": "mage:Ward Shell@1#0",
+      "progress": 3,
+      "targetId": "mage"
+     }
+    }
+   },
+   "en": [
+    "rival unravels Ward Shell: 42, SL 3, 3/6"
+   ],
+   "step": "dispel rival {\"targetId\":\"mage\",\"mode\":\"persistent\",\"roll\":42}",
+   "uk": [
+    "rival розплітає Ward Shell: 42, SL 3, 3/6"
    ]
-  ],
-  "steps": [
-   {
-    "changed": {
-     "mage": {},
-     "rival": {}
-    },
-    "en": [],
-    "step": "cast mage {\"spellId\":\"Ward Shell\",\"castRoll\":1}",
-    "uk": []
-   },
-   {
-    "changed": {
-     "mage": {
-      "actionFlags.hasUsedAction": true,
-      "battleData.activeEffects": [
-       {
-        "abilityKey": "spell:Ward Shell#0@mage",
-        "appliedAt": {
-         "round": 1,
-         "timestamp": "<time>"
-        },
-        "duration": 5,
-        "effects": [],
-        "granted": {
-         "abilities": [
-          {
-           "effects": [
-            {
-             "kind": "wfrpWard",
-             "value": 7
-            }
-           ],
-           "id": "grant",
-           "key": "grant:spell:Ward Shell#0:grant",
-           "name": "Ward Shell",
-           "source": {
-            "icon": null,
-            "id": "spell:Ward Shell#0@mage",
-            "name": "Ward Shell",
-            "type": "effect"
-           },
-           "trigger": {
-            "event": "passive"
-           }
-          }
-         ],
-         "casterId": "mage"
-        },
-        "id": "spell:Ward Shell#0@mage",
-        "name": "Ward Shell",
-        "source": {
-         "abilityName": "Ward Shell",
-         "icon": null,
-         "name": "mage",
-         "participantId": "mage"
-        },
-        "type": "buff"
-       }
-      ],
-      "battleData.system.data.lastCast": {
-       "at": {
-        "x": 0,
-        "y": 0
+  },
+  {
+   "changed": {
+    "mage": {
+     "actionFlags.hasUsedAction": false,
+     "battleData.activeEffects": [
+      {
+       "abilityKey": "spell:Ward Shell#0@mage",
+       "appliedAt": {
+        "round": 1,
+        "timestamp": "<time>"
        },
-       "sl": 7,
-       "spell": "Ward Shell",
-       "targets": [
-        {
-         "x": 0,
-         "y": 0
-        }
-       ]
-      },
-      "battleData.system.data.lastHand": "cast"
-     },
-     "rival": {}
-    },
-    "en": [
-     "mage casts Ward Shell | mage casts Ward Shell: 1 / 75, SL 7 (CN 6) — success | ✨ mage: Ward Shell — gains “Ward Shell”"
-    ],
-    "step": "cast mage {\"spellId\":\"Ward Shell\",\"castRoll\":1}: the window is closed",
-    "uk": [
-     "mage застосовує Ward Shell | mage читає «Ward Shell»: 1 / 75, РУ 7 (СН 6) — успіх | ✨ mage: Ward Shell — отримує «Ward Shell»"
-    ]
-   },
-   {
-    "changed": {
-     "mage": {
-      "battleData.system.data.lastHand": null
-     },
-     "rival": {
-      "battleData.turnStartPosition": {
-       "x": 1,
-       "y": 0
-      }
-     }
-    },
-    "en": [],
-    "step": "the turn ends",
-    "uk": []
-   },
-   {
-    "changed": {
-     "mage": {},
-     "rival": {
-      "actionFlags.hasUsedAction": true,
-      "battleData.system.data.dispelProgress": {
-       "castId": "cast-1",
-       "progress": 3,
-       "targetId": "mage"
-      }
-     }
-    },
-    "en": [
-     "rival unravels Ward Shell: 42, SL 3, 3/6"
-    ],
-    "step": "dispel rival {\"targetId\":\"mage\",\"mode\":\"persistent\",\"roll\":42}",
-    "uk": [
-     "rival розплітає Ward Shell: 42, SL 3, 3/6"
-    ]
-   },
-   {
-    "changed": {
-     "mage": {
-      "actionFlags.hasUsedAction": false,
-      "battleData.activeEffects": [
-       {
-        "abilityKey": "spell:Ward Shell#0@mage",
-        "appliedAt": {
-         "round": 1,
-         "timestamp": "<time>"
-        },
-        "armed": true,
-        "duration": 5,
-        "effects": [],
-        "granted": {
-         "abilities": [
-          {
-           "effects": [
-            {
-             "kind": "wfrpWard",
-             "value": 7
-            }
-           ],
-           "id": "grant",
-           "key": "grant:spell:Ward Shell#0:grant",
-           "name": "Ward Shell",
-           "source": {
-            "icon": null,
-            "id": "spell:Ward Shell#0@mage",
-            "name": "Ward Shell",
-            "type": "effect"
-           },
-           "trigger": {
-            "event": "passive"
-           }
-          }
-         ],
-         "casterId": "mage"
-        },
-        "id": "spell:Ward Shell#0@mage",
-        "name": "Ward Shell",
-        "source": {
-         "abilityName": "Ward Shell",
-         "icon": null,
-         "name": "mage",
-         "participantId": "mage"
-        },
-        "type": "buff"
-       }
-      ],
-      "battleData.system.data.lastCast": null,
-      "battleData.turnStartPosition": {
-       "x": 0,
-       "y": 0
-      }
-     },
-     "rival": {}
-    },
-    "en": [],
-    "step": "the turn ends",
-    "uk": []
-   },
-   {
-    "changed": {
-     "mage": {
-      "battleData.activeEffects": [
-       {
-        "abilityKey": "spell:Ward Shell#0@mage",
-        "appliedAt": {
-         "round": 1,
-         "timestamp": "<time>"
-        },
-        "duration": 4,
-        "effects": [],
-        "granted": {
-         "abilities": [
-          {
-           "effects": [
-            {
-             "kind": "wfrpWard",
-             "value": 7
-            }
-           ],
-           "id": "grant",
-           "key": "grant:spell:Ward Shell#0:grant",
-           "name": "Ward Shell",
-           "source": {
-            "icon": null,
-            "id": "spell:Ward Shell#0@mage",
-            "name": "Ward Shell",
-            "type": "effect"
-           },
-           "trigger": {
-            "event": "passive"
-           }
-          }
-         ],
-         "casterId": "mage"
-        },
-        "id": "spell:Ward Shell#0@mage",
-        "name": "Ward Shell",
-        "source": {
-         "abilityName": "Ward Shell",
-         "icon": null,
-         "name": "mage",
-         "participantId": "mage"
-        },
-        "type": "buff"
-       }
-      ]
-     },
-     "rival": {
-      "actionFlags.hasUsedAction": false
-     }
-    },
-    "en": [],
-    "step": "the turn ends",
-    "uk": []
-   },
-   {
-    "changed": {
-     "mage": {},
-     "rival": {
-      "actionFlags.hasUsedAction": true,
-      "battleData.system.data.dispelProgress.progress": 2
-     }
-    },
-    "en": [
-     "rival unravels Ward Shell: 88, SL -1, 2/6"
-    ],
-    "step": "dispel rival {\"targetId\":\"mage\",\"mode\":\"persistent\",\"roll\":88}",
-    "uk": [
-     "rival розплітає Ward Shell: 88, SL -1, 2/6"
-    ]
-   },
-   {
-    "changed": {
-     "mage": {
-      "battleData.activeEffects": [
-       {
-        "abilityKey": "spell:Ward Shell#0@mage",
-        "appliedAt": {
-         "round": 1,
-         "timestamp": "<time>"
-        },
-        "armed": true,
-        "duration": 4,
-        "effects": [],
-        "granted": {
-         "abilities": [
-          {
-           "effects": [
-            {
-             "kind": "wfrpWard",
-             "value": 7
-            }
-           ],
-           "id": "grant",
-           "key": "grant:spell:Ward Shell#0:grant",
-           "name": "Ward Shell",
-           "source": {
-            "icon": null,
-            "id": "spell:Ward Shell#0@mage",
-            "name": "Ward Shell",
-            "type": "effect"
-           },
-           "trigger": {
-            "event": "passive"
-           }
-          }
-         ],
-         "casterId": "mage"
-        },
-        "id": "spell:Ward Shell#0@mage",
-        "name": "Ward Shell",
-        "source": {
-         "abilityName": "Ward Shell",
-         "icon": null,
-         "name": "mage",
-         "participantId": "mage"
-        },
-        "type": "buff"
-       }
-      ]
-     },
-     "rival": {}
-    },
-    "en": [],
-    "step": "the turn ends",
-    "uk": []
-   },
-   {
-    "changed": {
-     "mage": {
-      "battleData.activeEffects": [
-       {
-        "abilityKey": "spell:Ward Shell#0@mage",
-        "appliedAt": {
-         "round": 1,
-         "timestamp": "<time>"
-        },
-        "duration": 3,
-        "effects": [],
-        "granted": {
-         "abilities": [
-          {
-           "effects": [
-            {
-             "kind": "wfrpWard",
-             "value": 7
-            }
-           ],
-           "id": "grant",
-           "key": "grant:spell:Ward Shell#0:grant",
-           "name": "Ward Shell",
-           "source": {
-            "icon": null,
-            "id": "spell:Ward Shell#0@mage",
-            "name": "Ward Shell",
-            "type": "effect"
-           },
-           "trigger": {
-            "event": "passive"
-           }
-          }
-         ],
-         "casterId": "mage"
-        },
-        "id": "spell:Ward Shell#0@mage",
-        "name": "Ward Shell",
-        "source": {
-         "abilityName": "Ward Shell",
-         "icon": null,
-         "name": "mage",
-         "participantId": "mage"
-        },
-        "type": "buff"
-       }
-      ]
-     },
-     "rival": {
-      "actionFlags.hasUsedAction": false
-     }
-    },
-    "en": [],
-    "step": "the turn ends",
-    "uk": []
-   },
-   {
-    "changed": {
-     "mage": {},
-     "rival": {
-      "actionFlags.hasUsedAction": true,
-      "battleData.system.data.dispelProgress": null
-     }
-    },
-    "en": [
-     "rival ends Ward Shell: 31, SL 4, 6/6"
-    ],
-    "step": "dispel rival {\"targetId\":\"mage\",\"mode\":\"persistent\",\"roll\":31}",
-    "uk": [
-     "rival припиняє Ward Shell: 31, SL 4, 6/6"
-    ]
-   },
-   {
-    "changed": {
-     "mage": {
-      "battleData.activeEffects": [
-       {
-        "abilityKey": "spell:Ward Shell#0@mage",
-        "appliedAt": {
-         "round": 1,
-         "timestamp": "<time>"
-        },
-        "armed": true,
-        "duration": 3,
-        "effects": [],
-        "granted": {
-         "abilities": [
-          {
-           "effects": [
-            {
-             "kind": "wfrpWard",
-             "value": 7
-            }
-           ],
-           "id": "grant",
-           "key": "grant:spell:Ward Shell#0:grant",
-           "name": "Ward Shell",
-           "source": {
-            "icon": null,
-            "id": "spell:Ward Shell#0@mage",
-            "name": "Ward Shell",
-            "type": "effect"
-           },
-           "trigger": {
-            "event": "passive"
-           }
-          }
-         ],
-         "casterId": "mage"
-        },
-        "id": "spell:Ward Shell#0@mage",
-        "name": "Ward Shell",
-        "source": {
-         "abilityName": "Ward Shell",
-         "icon": null,
-         "name": "mage",
-         "participantId": "mage"
-        },
-        "type": "buff"
-       }
-      ]
-     },
-     "rival": {}
-    },
-    "en": [],
-    "step": "the turn ends",
-    "uk": []
-   },
-   {
-    "changed": {
-     "mage": {
-      "battleData.activeEffects": [
-       {
-        "abilityKey": "spell:Ward Shell#0@mage",
-        "appliedAt": {
-         "round": 1,
-         "timestamp": "<time>"
-        },
-        "duration": 2,
-        "effects": [],
-        "granted": {
-         "abilities": [
-          {
-           "effects": [
-            {
-             "kind": "wfrpWard",
-             "value": 7
-            }
-           ],
-           "id": "grant",
-           "key": "grant:spell:Ward Shell#0:grant",
-           "name": "Ward Shell",
-           "source": {
-            "icon": null,
-            "id": "spell:Ward Shell#0@mage",
-            "name": "Ward Shell",
-            "type": "effect"
-           },
-           "trigger": {
-            "event": "passive"
-           }
-          }
-         ],
-         "casterId": "mage"
-        },
-        "id": "spell:Ward Shell#0@mage",
-        "name": "Ward Shell",
-        "source": {
-         "abilityName": "Ward Shell",
-         "icon": null,
-         "name": "mage",
-         "participantId": "mage"
-        },
-        "type": "buff"
-       }
-      ]
-     },
-     "rival": {
-      "actionFlags.hasUsedAction": false
-     }
-    },
-    "en": [],
-    "step": "the turn ends",
-    "uk": []
-   },
-   {
-    "changed": {
-     "mage": {},
-     "rival": {
-      "actionFlags.hasUsedAction": true
-     }
-    },
-    "en": [
-     "rival ends Ward Shell: 5, SL 7, 7/6"
-    ],
-    "step": "dispel rival {\"targetId\":\"mage\",\"mode\":\"persistent\",\"roll\":5}",
-    "uk": [
-     "rival припиняє Ward Shell: 5, SL 7, 7/6"
-    ]
-   },
-   {
-    "changed": {
-     "mage": {
-      "battleData.activeEffects": [
-       {
-        "abilityKey": "spell:Ward Shell#0@mage",
-        "appliedAt": {
-         "round": 1,
-         "timestamp": "<time>"
-        },
-        "armed": true,
-        "duration": 2,
-        "effects": [],
-        "granted": {
-         "abilities": [
-          {
-           "effects": [
-            {
-             "kind": "wfrpWard",
-             "value": 7
-            }
-           ],
-           "id": "grant",
-           "key": "grant:spell:Ward Shell#0:grant",
-           "name": "Ward Shell",
-           "source": {
-            "icon": null,
-            "id": "spell:Ward Shell#0@mage",
-            "name": "Ward Shell",
-            "type": "effect"
-           },
-           "trigger": {
-            "event": "passive"
-           }
-          }
-         ],
-         "casterId": "mage"
-        },
-        "id": "spell:Ward Shell#0@mage",
-        "name": "Ward Shell",
-        "source": {
-         "abilityName": "Ward Shell",
-         "icon": null,
-         "name": "mage",
-         "participantId": "mage"
-        },
-        "type": "buff"
-       }
-      ]
-     },
-     "rival": {}
-    },
-    "en": [],
-    "step": "the turn ends",
-    "uk": []
-   },
-   {
-    "changed": {
-     "mage": {
-      "battleData.activeEffects": [
-       {
-        "abilityKey": "spell:Ward Shell#0@mage",
-        "appliedAt": {
-         "round": 1,
-         "timestamp": "<time>"
-        },
-        "duration": 1,
-        "effects": [],
-        "granted": {
-         "abilities": [
-          {
-           "effects": [
-            {
-             "kind": "wfrpWard",
-             "value": 7
-            }
-           ],
-           "id": "grant",
-           "key": "grant:spell:Ward Shell#0:grant",
-           "name": "Ward Shell",
-           "source": {
-            "icon": null,
-            "id": "spell:Ward Shell#0@mage",
-            "name": "Ward Shell",
-            "type": "effect"
-           },
-           "trigger": {
-            "event": "passive"
-           }
-          }
-         ],
-         "casterId": "mage"
-        },
-        "id": "spell:Ward Shell#0@mage",
-        "name": "Ward Shell",
-        "source": {
-         "abilityName": "Ward Shell",
-         "icon": null,
-         "name": "mage",
-         "participantId": "mage"
-        },
-        "type": "buff"
-       }
-      ]
-     },
-     "rival": {
-      "actionFlags.hasUsedAction": false
-     }
-    },
-    "en": [],
-    "step": "the turn ends",
-    "uk": []
-   }
-  ]
- },
- "notHeld": {
-  "dropped": [],
-  "steps": [
-   {
-    "changed": {
-     "mage": {},
-     "rival": {}
-    },
-    "en": [],
-    "step": "cast mage {\"spellId\":\"Ward Shell\",\"castRoll\":1}",
-    "uk": []
-   },
-   {
-    "changed": {
-     "mage": {
-      "actionFlags.hasUsedAction": true,
-      "battleData.activeEffects": [
-       {
-        "abilityKey": "spell:Ward Shell#0@mage",
-        "appliedAt": {
-         "round": 1,
-         "timestamp": "<time>"
-        },
-        "duration": 5,
-        "effects": [],
-        "granted": {
-         "abilities": [
-          {
-           "effects": [
-            {
-             "kind": "wfrpWard",
-             "value": 7
-            }
-           ],
-           "id": "grant",
-           "key": "grant:spell:Ward Shell#0:grant",
-           "name": "Ward Shell",
-           "source": {
-            "icon": null,
-            "id": "spell:Ward Shell#0@mage",
-            "name": "Ward Shell",
-            "type": "effect"
-           },
-           "trigger": {
-            "event": "passive"
-           }
-          }
-         ],
-         "casterId": "mage"
-        },
-        "id": "spell:Ward Shell#0@mage",
-        "name": "Ward Shell",
-        "source": {
-         "abilityName": "Ward Shell",
-         "icon": null,
-         "name": "mage",
-         "participantId": "mage"
-        },
-        "type": "buff"
-       }
-      ],
-      "battleData.system.data.lastCast": {
-       "at": {
-        "x": 0,
-        "y": 0
+       "armed": true,
+       "concentrationOf": {
+        "castId": "mage:Ward Shell@1#0",
+        "casterId": "mage"
        },
-       "sl": 7,
-       "spell": "Ward Shell",
-       "targets": [
-        {
-         "x": 0,
-         "y": 0
-        }
-       ]
-      },
-      "battleData.system.data.lastHand": "cast"
-     },
-     "rival": {}
-    },
-    "en": [
-     "mage casts Ward Shell | mage casts Ward Shell: 1 / 75, SL 7 (CN 6) — success | ✨ mage: Ward Shell — gains “Ward Shell”"
-    ],
-    "step": "cast mage {\"spellId\":\"Ward Shell\",\"castRoll\":1}: the window is closed",
-    "uk": [
-     "mage застосовує Ward Shell | mage читає «Ward Shell»: 1 / 75, РУ 7 (СН 6) — успіх | ✨ mage: Ward Shell — отримує «Ward Shell»"
-    ]
-   },
-   {
-    "changed": {
-     "mage": {
-      "battleData.system.data.lastHand": null
-     },
-     "rival": {
-      "battleData.turnStartPosition": {
-       "x": 1,
-       "y": 0
+       "duration": 5,
+       "effects": [],
+       "granted": {
+        "abilities": [
+         {
+          "effects": [
+           {
+            "kind": "wfrpWard",
+            "value": 7
+           }
+          ],
+          "id": "grant",
+          "key": "grant:spell:Ward Shell#0:grant",
+          "name": "Ward Shell",
+          "source": {
+           "icon": null,
+           "id": "spell:Ward Shell#0@mage",
+           "name": "Ward Shell",
+           "type": "effect"
+          },
+          "trigger": {
+           "event": "passive"
+          }
+         }
+        ],
+        "casterId": "mage"
+       },
+       "id": "spell:Ward Shell#0@mage",
+       "name": "Ward Shell",
+       "source": {
+        "abilityName": "Ward Shell",
+        "icon": null,
+        "name": "mage",
+        "participantId": "mage"
+       },
+       "type": "buff"
       }
+     ],
+     "battleData.system.data.lastCast": null,
+     "battleData.turnStartPosition": {
+      "x": 0,
+      "y": 0
      }
     },
-    "en": [],
-    "step": "the turn ends",
-    "uk": []
+    "rival": {}
    },
-   {
-    "refused": "wfrpErrors.dispelNoTarget",
-    "step": "dispel rival {\"targetId\":\"mage\",\"mode\":\"persistent\",\"roll\":42}"
-   },
-   {
-    "changed": {
-     "mage": {
-      "actionFlags.hasUsedAction": false,
-      "battleData.activeEffects": [
-       {
-        "abilityKey": "spell:Ward Shell#0@mage",
-        "appliedAt": {
-         "round": 1,
-         "timestamp": "<time>"
-        },
-        "armed": true,
-        "duration": 5,
-        "effects": [],
-        "granted": {
-         "abilities": [
-          {
-           "effects": [
-            {
-             "kind": "wfrpWard",
-             "value": 7
-            }
-           ],
-           "id": "grant",
-           "key": "grant:spell:Ward Shell#0:grant",
-           "name": "Ward Shell",
-           "source": {
-            "icon": null,
-            "id": "spell:Ward Shell#0@mage",
-            "name": "Ward Shell",
-            "type": "effect"
-           },
-           "trigger": {
-            "event": "passive"
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  },
+  {
+   "changed": {
+    "mage": {
+     "battleData.activeEffects": [
+      {
+       "abilityKey": "spell:Ward Shell#0@mage",
+       "appliedAt": {
+        "round": 1,
+        "timestamp": "<time>"
+       },
+       "concentrationOf": {
+        "castId": "mage:Ward Shell@1#0",
+        "casterId": "mage"
+       },
+       "duration": 4,
+       "effects": [],
+       "granted": {
+        "abilities": [
+         {
+          "effects": [
+           {
+            "kind": "wfrpWard",
+            "value": 7
            }
+          ],
+          "id": "grant",
+          "key": "grant:spell:Ward Shell#0:grant",
+          "name": "Ward Shell",
+          "source": {
+           "icon": null,
+           "id": "spell:Ward Shell#0@mage",
+           "name": "Ward Shell",
+           "type": "effect"
+          },
+          "trigger": {
+           "event": "passive"
           }
-         ],
-         "casterId": "mage"
-        },
-        "id": "spell:Ward Shell#0@mage",
-        "name": "Ward Shell",
-        "source": {
-         "abilityName": "Ward Shell",
-         "icon": null,
-         "name": "mage",
-         "participantId": "mage"
-        },
-        "type": "buff"
-       }
-      ],
-      "battleData.system.data.lastCast": null,
-      "battleData.turnStartPosition": {
-       "x": 0,
-       "y": 0
+         }
+        ],
+        "casterId": "mage"
+       },
+       "id": "spell:Ward Shell#0@mage",
+       "name": "Ward Shell",
+       "source": {
+        "abilityName": "Ward Shell",
+        "icon": null,
+        "name": "mage",
+        "participantId": "mage"
+       },
+       "type": "buff"
       }
-     },
-     "rival": {}
+     ]
     },
-    "en": [],
-    "step": "the turn ends",
-    "uk": []
+    "rival": {
+     "actionFlags.hasUsedAction": false
+    }
    },
-   {
-    "changed": {
-     "mage": {
-      "battleData.activeEffects": [
-       {
-        "abilityKey": "spell:Ward Shell#0@mage",
-        "appliedAt": {
-         "round": 1,
-         "timestamp": "<time>"
-        },
-        "duration": 4,
-        "effects": [],
-        "granted": {
-         "abilities": [
-          {
-           "effects": [
-            {
-             "kind": "wfrpWard",
-             "value": 7
-            }
-           ],
-           "id": "grant",
-           "key": "grant:spell:Ward Shell#0:grant",
-           "name": "Ward Shell",
-           "source": {
-            "icon": null,
-            "id": "spell:Ward Shell#0@mage",
-            "name": "Ward Shell",
-            "type": "effect"
-           },
-           "trigger": {
-            "event": "passive"
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  },
+  {
+   "changed": {
+    "mage": {},
+    "rival": {
+     "actionFlags.hasUsedAction": true,
+     "battleData.system.data.dispelProgress.progress": 2
+    }
+   },
+   "en": [
+    "rival unravels Ward Shell: 88, SL -1, 2/6"
+   ],
+   "step": "dispel rival {\"targetId\":\"mage\",\"mode\":\"persistent\",\"roll\":88}",
+   "uk": [
+    "rival розплітає Ward Shell: 88, SL -1, 2/6"
+   ]
+  },
+  {
+   "changed": {
+    "mage": {
+     "battleData.activeEffects": [
+      {
+       "abilityKey": "spell:Ward Shell#0@mage",
+       "appliedAt": {
+        "round": 1,
+        "timestamp": "<time>"
+       },
+       "armed": true,
+       "concentrationOf": {
+        "castId": "mage:Ward Shell@1#0",
+        "casterId": "mage"
+       },
+       "duration": 4,
+       "effects": [],
+       "granted": {
+        "abilities": [
+         {
+          "effects": [
+           {
+            "kind": "wfrpWard",
+            "value": 7
            }
-          }
-         ],
-         "casterId": "mage"
-        },
-        "id": "spell:Ward Shell#0@mage",
-        "name": "Ward Shell",
-        "source": {
-         "abilityName": "Ward Shell",
-         "icon": null,
-         "name": "mage",
-         "participantId": "mage"
-        },
-        "type": "buff"
-       }
-      ]
-     },
-     "rival": {}
-    },
-    "en": [],
-    "step": "the turn ends",
-    "uk": []
-   },
-   {
-    "refused": "wfrpErrors.dispelNoTarget",
-    "step": "dispel rival {\"targetId\":\"mage\",\"mode\":\"persistent\",\"roll\":88}"
-   },
-   {
-    "changed": {
-     "mage": {
-      "battleData.activeEffects": [
-       {
-        "abilityKey": "spell:Ward Shell#0@mage",
-        "appliedAt": {
-         "round": 1,
-         "timestamp": "<time>"
-        },
-        "armed": true,
-        "duration": 4,
-        "effects": [],
-        "granted": {
-         "abilities": [
-          {
-           "effects": [
-            {
-             "kind": "wfrpWard",
-             "value": 7
-            }
-           ],
-           "id": "grant",
-           "key": "grant:spell:Ward Shell#0:grant",
+          ],
+          "id": "grant",
+          "key": "grant:spell:Ward Shell#0:grant",
+          "name": "Ward Shell",
+          "source": {
+           "icon": null,
+           "id": "spell:Ward Shell#0@mage",
            "name": "Ward Shell",
-           "source": {
-            "icon": null,
-            "id": "spell:Ward Shell#0@mage",
-            "name": "Ward Shell",
-            "type": "effect"
-           },
-           "trigger": {
-            "event": "passive"
-           }
+           "type": "effect"
+          },
+          "trigger": {
+           "event": "passive"
           }
-         ],
-         "casterId": "mage"
-        },
-        "id": "spell:Ward Shell#0@mage",
-        "name": "Ward Shell",
-        "source": {
-         "abilityName": "Ward Shell",
-         "icon": null,
-         "name": "mage",
-         "participantId": "mage"
-        },
-        "type": "buff"
-       }
-      ]
-     },
-     "rival": {}
+         }
+        ],
+        "casterId": "mage"
+       },
+       "id": "spell:Ward Shell#0@mage",
+       "name": "Ward Shell",
+       "source": {
+        "abilityName": "Ward Shell",
+        "icon": null,
+        "name": "mage",
+        "participantId": "mage"
+       },
+       "type": "buff"
+      }
+     ]
     },
-    "en": [],
-    "step": "the turn ends",
-    "uk": []
+    "rival": {}
    },
-   {
-    "changed": {
-     "mage": {
-      "battleData.activeEffects": [
-       {
-        "abilityKey": "spell:Ward Shell#0@mage",
-        "appliedAt": {
-         "round": 1,
-         "timestamp": "<time>"
-        },
-        "duration": 3,
-        "effects": [],
-        "granted": {
-         "abilities": [
-          {
-           "effects": [
-            {
-             "kind": "wfrpWard",
-             "value": 7
-            }
-           ],
-           "id": "grant",
-           "key": "grant:spell:Ward Shell#0:grant",
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  },
+  {
+   "changed": {
+    "mage": {
+     "battleData.activeEffects": [
+      {
+       "abilityKey": "spell:Ward Shell#0@mage",
+       "appliedAt": {
+        "round": 1,
+        "timestamp": "<time>"
+       },
+       "concentrationOf": {
+        "castId": "mage:Ward Shell@1#0",
+        "casterId": "mage"
+       },
+       "duration": 3,
+       "effects": [],
+       "granted": {
+        "abilities": [
+         {
+          "effects": [
+           {
+            "kind": "wfrpWard",
+            "value": 7
+           }
+          ],
+          "id": "grant",
+          "key": "grant:spell:Ward Shell#0:grant",
+          "name": "Ward Shell",
+          "source": {
+           "icon": null,
+           "id": "spell:Ward Shell#0@mage",
            "name": "Ward Shell",
-           "source": {
-            "icon": null,
-            "id": "spell:Ward Shell#0@mage",
-            "name": "Ward Shell",
-            "type": "effect"
-           },
-           "trigger": {
-            "event": "passive"
-           }
+           "type": "effect"
+          },
+          "trigger": {
+           "event": "passive"
           }
-         ],
-         "casterId": "mage"
-        },
-        "id": "spell:Ward Shell#0@mage",
-        "name": "Ward Shell",
-        "source": {
-         "abilityName": "Ward Shell",
-         "icon": null,
-         "name": "mage",
-         "participantId": "mage"
-        },
-        "type": "buff"
-       }
-      ]
-     },
-     "rival": {}
+         }
+        ],
+        "casterId": "mage"
+       },
+       "id": "spell:Ward Shell#0@mage",
+       "name": "Ward Shell",
+       "source": {
+        "abilityName": "Ward Shell",
+        "icon": null,
+        "name": "mage",
+        "participantId": "mage"
+       },
+       "type": "buff"
+      }
+     ]
     },
-    "en": [],
-    "step": "the turn ends",
-    "uk": []
+    "rival": {
+     "actionFlags.hasUsedAction": false
+    }
    },
-   {
-    "refused": "wfrpErrors.dispelNoTarget",
-    "step": "dispel rival {\"targetId\":\"mage\",\"mode\":\"persistent\",\"roll\":31}"
-   },
-   {
-    "changed": {
-     "mage": {
-      "battleData.activeEffects": [
-       {
-        "abilityKey": "spell:Ward Shell#0@mage",
-        "appliedAt": {
-         "round": 1,
-         "timestamp": "<time>"
-        },
-        "armed": true,
-        "duration": 3,
-        "effects": [],
-        "granted": {
-         "abilities": [
-          {
-           "effects": [
-            {
-             "kind": "wfrpWard",
-             "value": 7
-            }
-           ],
-           "id": "grant",
-           "key": "grant:spell:Ward Shell#0:grant",
-           "name": "Ward Shell",
-           "source": {
-            "icon": null,
-            "id": "spell:Ward Shell#0@mage",
-            "name": "Ward Shell",
-            "type": "effect"
-           },
-           "trigger": {
-            "event": "passive"
-           }
-          }
-         ],
-         "casterId": "mage"
-        },
-        "id": "spell:Ward Shell#0@mage",
-        "name": "Ward Shell",
-        "source": {
-         "abilityName": "Ward Shell",
-         "icon": null,
-         "name": "mage",
-         "participantId": "mage"
-        },
-        "type": "buff"
-       }
-      ]
-     },
-     "rival": {}
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  },
+  {
+   "changed": {
+    "mage": {
+     "battleData.activeEffects": [],
+     "battleData.system.data.held": null
     },
-    "en": [],
-    "step": "the turn ends",
-    "uk": []
+    "rival": {
+     "actionFlags.hasUsedAction": true,
+     "battleData.system.data.dispelProgress": null
+    }
    },
-   {
-    "changed": {
-     "mage": {
-      "battleData.activeEffects": [
-       {
-        "abilityKey": "spell:Ward Shell#0@mage",
-        "appliedAt": {
-         "round": 1,
-         "timestamp": "<time>"
-        },
-        "duration": 2,
-        "effects": [],
-        "granted": {
-         "abilities": [
-          {
-           "effects": [
-            {
-             "kind": "wfrpWard",
-             "value": 7
-            }
-           ],
-           "id": "grant",
-           "key": "grant:spell:Ward Shell#0:grant",
-           "name": "Ward Shell",
-           "source": {
-            "icon": null,
-            "id": "spell:Ward Shell#0@mage",
-            "name": "Ward Shell",
-            "type": "effect"
-           },
-           "trigger": {
-            "event": "passive"
-           }
-          }
-         ],
-         "casterId": "mage"
-        },
-        "id": "spell:Ward Shell#0@mage",
-        "name": "Ward Shell",
-        "source": {
-         "abilityName": "Ward Shell",
-         "icon": null,
-         "name": "mage",
-         "participantId": "mage"
-        },
-        "type": "buff"
-       }
-      ]
-     },
-     "rival": {}
+   "en": [
+    "rival ends Ward Shell: 31, SL 4, 6/6"
+   ],
+   "step": "dispel rival {\"targetId\":\"mage\",\"mode\":\"persistent\",\"roll\":31}",
+   "uk": [
+    "rival припиняє Ward Shell: 31, SL 4, 6/6"
+   ]
+  },
+  {
+   "changed": {
+    "mage": {},
+    "rival": {}
+   },
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  },
+  {
+   "changed": {
+    "mage": {},
+    "rival": {
+     "actionFlags.hasUsedAction": false
+    }
+   },
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  },
+  {
+   "refused": "wfrpErrors.dispelNoTarget",
+   "step": "dispel rival {\"targetId\":\"mage\",\"mode\":\"persistent\",\"roll\":5}"
+  },
+  {
+   "changed": {
+    "mage": {},
+    "rival": {}
+   },
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  },
+  {
+   "changed": {
+    "mage": {},
+    "rival": {}
+   },
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  }
+ ],
+ "notHeld": [
+  {
+   "changed": {
+    "mage": {},
+    "rival": {
+     "battleData.turnStartPosition": {
+      "x": 1,
+      "y": 0
+     }
+    }
+   },
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  },
+  {
+   "refused": "wfrpErrors.dispelNoTarget",
+   "step": "dispel rival {\"targetId\":\"mage\",\"mode\":\"persistent\",\"roll\":42}"
+  },
+  {
+   "changed": {
+    "mage": {
+     "battleData.turnStartPosition": {
+      "x": 0,
+      "y": 0
+     }
     },
-    "en": [],
-    "step": "the turn ends",
-    "uk": []
+    "rival": {}
    },
-   {
-    "refused": "wfrpErrors.dispelNoTarget",
-    "step": "dispel rival {\"targetId\":\"mage\",\"mode\":\"persistent\",\"roll\":5}"
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  },
+  {
+   "changed": {
+    "mage": {},
+    "rival": {}
    },
-   {
-    "changed": {
-     "mage": {
-      "battleData.activeEffects": [
-       {
-        "abilityKey": "spell:Ward Shell#0@mage",
-        "appliedAt": {
-         "round": 1,
-         "timestamp": "<time>"
-        },
-        "armed": true,
-        "duration": 2,
-        "effects": [],
-        "granted": {
-         "abilities": [
-          {
-           "effects": [
-            {
-             "kind": "wfrpWard",
-             "value": 7
-            }
-           ],
-           "id": "grant",
-           "key": "grant:spell:Ward Shell#0:grant",
-           "name": "Ward Shell",
-           "source": {
-            "icon": null,
-            "id": "spell:Ward Shell#0@mage",
-            "name": "Ward Shell",
-            "type": "effect"
-           },
-           "trigger": {
-            "event": "passive"
-           }
-          }
-         ],
-         "casterId": "mage"
-        },
-        "id": "spell:Ward Shell#0@mage",
-        "name": "Ward Shell",
-        "source": {
-         "abilityName": "Ward Shell",
-         "icon": null,
-         "name": "mage",
-         "participantId": "mage"
-        },
-        "type": "buff"
-       }
-      ]
-     },
-     "rival": {}
-    },
-    "en": [],
-    "step": "the turn ends",
-    "uk": []
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  },
+  {
+   "refused": "wfrpErrors.dispelNoTarget",
+   "step": "dispel rival {\"targetId\":\"mage\",\"mode\":\"persistent\",\"roll\":88}"
+  },
+  {
+   "changed": {
+    "mage": {},
+    "rival": {}
    },
-   {
-    "changed": {
-     "mage": {
-      "battleData.activeEffects": [
-       {
-        "abilityKey": "spell:Ward Shell#0@mage",
-        "appliedAt": {
-         "round": 1,
-         "timestamp": "<time>"
-        },
-        "duration": 1,
-        "effects": [],
-        "granted": {
-         "abilities": [
-          {
-           "effects": [
-            {
-             "kind": "wfrpWard",
-             "value": 7
-            }
-           ],
-           "id": "grant",
-           "key": "grant:spell:Ward Shell#0:grant",
-           "name": "Ward Shell",
-           "source": {
-            "icon": null,
-            "id": "spell:Ward Shell#0@mage",
-            "name": "Ward Shell",
-            "type": "effect"
-           },
-           "trigger": {
-            "event": "passive"
-           }
-          }
-         ],
-         "casterId": "mage"
-        },
-        "id": "spell:Ward Shell#0@mage",
-        "name": "Ward Shell",
-        "source": {
-         "abilityName": "Ward Shell",
-         "icon": null,
-         "name": "mage",
-         "participantId": "mage"
-        },
-        "type": "buff"
-       }
-      ]
-     },
-     "rival": {}
-    },
-    "en": [],
-    "step": "the turn ends",
-    "uk": []
-   }
-  ]
- }
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  },
+  {
+   "changed": {
+    "mage": {},
+    "rival": {}
+   },
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  },
+  {
+   "refused": "wfrpErrors.dispelNoTarget",
+   "step": "dispel rival {\"targetId\":\"mage\",\"mode\":\"persistent\",\"roll\":31}"
+  },
+  {
+   "changed": {
+    "mage": {},
+    "rival": {}
+   },
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  },
+  {
+   "changed": {
+    "mage": {},
+    "rival": {}
+   },
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  },
+  {
+   "refused": "wfrpErrors.dispelNoTarget",
+   "step": "dispel rival {\"targetId\":\"mage\",\"mode\":\"persistent\",\"roll\":5}"
+  },
+  {
+   "changed": {
+    "mage": {},
+    "rival": {}
+   },
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  },
+  {
+   "changed": {
+    "mage": {},
+    "rival": {}
+   },
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  }
+ ]
 }

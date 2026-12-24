@@ -127,6 +127,8 @@ const CAST = {
     critBonus: 'totalPower',
 } as const;
 
+const HELD = { castId: 'c:ward@1#0', spellName: 'Ward', cn: 6 };
+
 it('drops broken values and keeps the rest', () => {
     const read = (entry: object): MagicState =>
         magicState(withData({ ext: { wfrpmagic: entry } }));
@@ -141,8 +143,10 @@ it('drops broken values and keeps the rest', () => {
             lastCast: { spell: 'Bolt' },
             dispelProgress: { targetId: 'a', castId: 'b' },
             dispelRound: 3,
+            held: [HELD, { ...HELD, cn: '6' }, 'Ward'],
         })
-    ).toEqual({ channelledNow: true, dispelRound: 3 });
+    ).toEqual({ channelledNow: true, dispelRound: 3, held: [HELD] });
+    expect(read({ held: 'Ward' })).toEqual({});
 
     expect(
         read({
@@ -167,7 +171,12 @@ describe('what the other side sees', () => {
         data: {
             critWounds: 1,
             ext: {
-                wfrpmagic: { channelledSl: 5, malignant: true, lastCast: CAST },
+                wfrpmagic: {
+                    channelledSl: 5,
+                    malignant: true,
+                    lastCast: CAST,
+                    held: [HELD],
+                },
             },
         },
     };
@@ -177,7 +186,13 @@ describe('what the other side sees', () => {
             key: 'wfrp',
             data: {
                 critWounds: 1,
-                ext: { wfrpmagic: { malignant: true, lastCast: CAST } },
+                ext: {
+                    wfrpmagic: {
+                        malignant: true,
+                        lastCast: CAST,
+                        held: [HELD],
+                    },
+                },
             },
         });
     });

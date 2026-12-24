@@ -22,6 +22,13 @@ export interface DispelProgress {
     progress: number;
 }
 
+/** A lasting spell of the caster that a persistent Dispel can end (canon5e, p237) */
+export interface HeldSpell {
+    castId: string;
+    spellName: string;
+    cn: number;
+}
+
 export interface MagicState {
     channelledSl?: number;
     /** Channelled this turn, so the pool needs no upkeep test (canon5e, p236) */
@@ -38,9 +45,13 @@ export interface MagicState {
     dispelProgress?: DispelProgress;
     /** Round of the last reactive Dispel attempt: one per round (canon5e, p237) */
     dispelRound?: number;
+    held?: HeldSpell[];
 }
 
-const FIELDS: Record<keyof MagicState, true> = {
+/** Flat in the wfrp slot before the module; `held` never was */
+export type FlatMagicField = Exclude<keyof MagicState, 'held'>;
+
+const FLAT_FIELDS: Record<FlatMagicField, true> = {
     channelledSl: true,
     channelledNow: true,
     miscastSl: true,
@@ -90,8 +101,22 @@ const readProgress = (v: unknown): DispelProgress | undefined =>
         ? { targetId: v.targetId, castId: v.castId, progress: v.progress }
         : undefined;
 
+const readHeld = (v: unknown): HeldSpell[] =>
+    !Array.isArray(v)
+        ? []
+        : v.flatMap((h: unknown) =>
+              isRecord(h) &&
+              typeof h.castId === 'string' &&
+              typeof h.spellName === 'string' &&
+              finite(h.cn)
+                  ? { castId: h.castId, spellName: h.spellName, cn: h.cn }
+                  : []
+          );
+
 function parse(raw: unknown): MagicState | undefined {
     if (!isRecord(raw)) return undefined;
+
+    const held = readHeld(raw.held);
 
     const lastCast = readLastCast(raw.lastCast);
 
@@ -106,13 +131,14 @@ function parse(raw: unknown): MagicState | undefined {
         ...(lastCast && { lastCast }),
         ...(dispelProgress && { dispelProgress }),
         ...(finite(raw.dispelRound) && { dispelRound: raw.dispelRound }),
+        ...(held.length > 0 && { held }),
     };
 }
 
 export const MAGIC_EXT = defineModuleExt<MagicState>(
     PARTICIPANT_STATE,
     'wfrpmagic',
-    { parse, legacy: { fields: Object.keys(FIELDS), read: parse } }
+    { parse, legacy: { fields: Object.keys(FLAT_FIELDS), read: parse } }
 );
 
 export const MAGIC = participantExt(MAGIC_EXT);

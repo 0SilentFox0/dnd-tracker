@@ -2,6 +2,10 @@ import { z } from 'zod';
 
 import { isCanonDispel, wfrpDispelPersistent } from '@/systems/wfrpmagic/rules/dispel';
 import { dispelSpotsOf, isDispelRange } from '@/systems/wfrpmagic/rules/dispel-range';
+import {
+    endHeldSpell,
+    heldSpellsOf,
+} from '@/systems/wfrpmagic/rules/held-spells';
 import { WFRP_ERRORS } from '@/systems/wfrp/rules/public';
 import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
 
@@ -15,17 +19,19 @@ import {
     lineText,
     logFields,
     type MutationResult,
+    replaceParticipant,
     requireActor,
 } from '@/lib/utils/battle/kit';
 import { applyMainActionUsed } from '@/lib/utils/battle/participant/helpers';
 import { assertCanAct } from '@/lib/utils/battle/turn';
 import { rngOf } from '@/lib/utils/common/rng';
-import { ruleSystemOf } from '@/lib/utils/rules/systems';
 
 export const dispelSchema = z
     .object({
         participantId: z.string().min(1),
         targetId: z.string().min(1),
+        /** Which of the caster's spells; the oldest without it */
+        castId: z.string().min(1).optional(),
         mode: z.literal('persistent'),
         roll: z.number().int().min(1).max(100).optional(),
         serverRoll: z.literal(true).optional(),
@@ -75,9 +81,11 @@ export function dispelMutation(
     if (dispeller.actionFlags.hasUsedAction)
         throw new BattleRuleError('action_used', API_ERRORS.ACTION_USED);
 
-    const held = ruleSystemOf(rules).magic.sustain.info(target);
+    const held = heldSpellsOf(target).find(
+        (h) => !body.castId || h.castId === body.castId
+    );
 
-    if (!held?.cn) throw reject(WFRP_ERRORS.DISPEL_NO_TARGET);
+    if (!held) throw reject(WFRP_ERRORS.DISPEL_NO_TARGET);
 
     const before = magicState(dispeller).dispelProgress;
 
@@ -106,32 +114,19 @@ export function dispelMutation(
               },
     });
 
-    let participants = ctx.participants.map((p) =>
-        p === dispeller ? next : p
-    );
-
-    let lines = result.lines;
-
-    if (result.done) {
-        const ended = ruleSystemOf(rules).magic.sustain.drop(
-            participants,
-            target.basicInfo.id,
-            result.lines[0]
-        );
-
-        participants = ended.participants;
-        lines = [...lines, ...ended.messages];
-    }
+    const participants = replaceParticipant(ctx.participants, next);
 
     const action = newBattleAction(
         dispeller,
         'ability',
         { battleId: ctx.scene.id, round, targets: [next] },
-        { actionDetails: {}, ...logFields(lineText(lines, ' | ')) }
+        { actionDetails: {}, ...logFields(lineText(result.lines, ' | ')) }
     );
 
     return {
-        participants,
+        participants: result.done
+            ? endHeldSpell(participants, target.basicInfo.id, held.castId)
+            : participants,
         pending: ctx.pending,
         events: [battleActionToEvent(action)],
     };

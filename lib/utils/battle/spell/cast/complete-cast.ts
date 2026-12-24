@@ -66,6 +66,7 @@ export function completeCast({
         params,
         flow,
         spell: phase.spell,
+        source,
         casterId: readyCaster.basicInfo.id,
         cn: phase.spell.definition.casting?.magic?.cn,
     });

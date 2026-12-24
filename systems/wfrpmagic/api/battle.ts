@@ -3,6 +3,7 @@ import type { SystemOpBody } from '@/lib/api/battle-ops';
 export interface DispelBody {
     participantId: string;
     targetId: string;
+    castId?: string;
     mode: 'persistent';
     roll?: number;
     serverRoll?: boolean;

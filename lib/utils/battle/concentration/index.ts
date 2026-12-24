@@ -1,3 +1,5 @@
+import { CombatStatus } from '@/lib/constants/battle';
+import { withActiveEffects } from '@/lib/utils/abilities/engine/core/participants';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
@@ -75,3 +77,71 @@ export function castsOnMap(
 
     return ids;
 }
+
+/** Marks the effects a cast has just added as bound to it */
+export function tagFreshEffects(
+    before: BattleParticipant[],
+    after: BattleParticipant[],
+    tag: ConcentrationTag,
+    abilityKey: string
+): { participants: BattleParticipant[]; tagged: boolean } {
+    const beforeById = new Map(before.map((p) => [p.basicInfo.id, p]));
+
+    let tagged = false;
+
+    const participants = after.map((p) => {
+        const beforeP = beforeById.get(p.basicInfo.id);
+
+        if (p === beforeP) return p;
+
+        const known = beforeP?.battleData.activeEffects ?? [];
+
+        const fresh = (e: ActiveEffect) =>
+            !e.concentration &&
+            !e.concentrationOf &&
+            !known.includes(e) &&
+            e.abilityKey?.startsWith(`${abilityKey}#`);
+
+        if (!p.battleData.activeEffects.some(fresh)) return p;
+
+        tagged = true;
+
+        return withActiveEffects(p, (list) =>
+            list.map((e) => (fresh(e) ? { ...e, concentrationOf: tag } : e))
+        );
+    });
+
+    return { participants, tagged };
+}
+
+function carriesCast(
+    p: BattleParticipant,
+    castId: string,
+    round: number
+): boolean {
+    const is = (tag?: ConcentrationTag) => tag?.castId === castId;
+
+    const { object, transform } = p.battleData;
+
+    return (
+        p.battleData.activeEffects.some((e) => is(e.concentrationOf)) ||
+        (!!object &&
+            p.combatStats.status !== CombatStatus.DEAD &&
+            is(object.concentrationOf)) ||
+        is(transform?.concentrationOf) ||
+        (p.spellcasting.grants ?? []).some(
+            (g) =>
+                is(g.concentrationOf) &&
+                (g.expiresRound === undefined || round <= g.expiresRound)
+        )
+    );
+}
+
+/** An effect, object, form, grant or map zone of the cast is still there */
+export const isCastCarried = (
+    ps: BattleParticipant[],
+    map: BattleMapConfig | null | undefined,
+    castId: string,
+    round: number
+): boolean =>
+    castsOnMap(map).has(castId) || ps.some((p) => carriesCast(p, castId, round));

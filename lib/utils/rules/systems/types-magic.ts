@@ -248,10 +248,14 @@ export interface SustainResult {
 
 /** Binds the duration of a spell's effects, objects, zones and grants to its caster (5e concentration) */
 export interface RuleSystemSustain {
-    /** The cast has to be held: the rule is on and the spell asks for it */
-    holds(rules: Ruleset, spell: { concentration?: boolean }): boolean;
+    /** The cast has to be held: the rule is on and the spell asks for it; `lasting` is false for a spell with no part that outlives the cast */
+    holds(
+        rules: Ruleset,
+        spell: { concentration?: boolean; casting?: { magic?: SpellMagic } },
+        lasting: boolean
+    ): boolean;
     holding(p: BattleParticipant): boolean;
-    /** Replaces what the caster held before */
+    /** Binds the cast to its caster; what they held before ends where only one cast can be held */
     begin(
         ps: BattleParticipant[],
         hold: {
@@ -264,10 +268,6 @@ export interface RuleSystemSustain {
             cn?: number;
         }
     ): SustainResult;
-    /** What the participant holds, for a system that lets others end it; `cn` only where the system tracks one */
-    info(
-        p: BattleParticipant
-    ): { castId: string; spellName: string; cn?: number } | undefined;
     /** Ends the held cast with everything bound to it */
     drop(
         ps: BattleParticipant[],

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { cleanup, renderHook } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { useDispelPanel } from '@/systems/wfrpmagic/hooks/useDispelPanel';
 import { useMomentumPanel } from '../useMomentumPanel';
@@ -13,17 +13,14 @@ import {
 } from '@/lib/hooks/battle/__tests__/fog-scene';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { parseRules } from '@/lib/utils/rules/schema';
-import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { slotOf } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
+import { withMagicState } from '@/systems/wfrpmagic/rules/state';
 import { usePsychologyPanel } from '@/systems/wfrppsychology/hooks/usePsychologyPanel';
 import type { BattleParticipant } from '@/types/battle';
 
-afterEach(() => {
-    cleanup();
-    vi.restoreAllMocks();
-});
+afterEach(cleanup);
 
 const CANON = parseRules({ ...WFRP_RULES, edition: { preset: 'canon5e' } });
 
@@ -31,6 +28,9 @@ const distracting = resolved({
     trigger: { event: 'passive' },
     effects: [{ kind: 'wfrpTalent', talent: 'distract' } as never],
 });
+
+const holding = (p: BattleParticipant): BattleParticipant =>
+    withMagicState(p, { held: [{ castId: 'c1', spellName: 'Ward', cn: 3 }] });
 
 const ready = (p: BattleParticipant): BattleParticipant => ({
     ...p,
@@ -51,18 +51,10 @@ const ready = (p: BattleParticipant): BattleParticipant => ({
     },
 });
 
-beforeEach(() => {
-    vi.spyOn(ruleSystemOf(CANON).magic.sustain, 'info').mockReturnValue({
-        castId: 'c1',
-        spellName: 'Ward',
-        cn: 3,
-    });
-});
-
 const offered = (given: FogCase) => {
     const { me, value, wrapper } = fogScene(given, {
         system: 'wfrp',
-        prepare: ready,
+        prepare: (p) => holding(ready(p)),
     });
 
     value.battle = { ...value.battle, rules: CANON };
