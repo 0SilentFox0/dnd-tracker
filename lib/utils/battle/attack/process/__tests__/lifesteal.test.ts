@@ -1,14 +1,22 @@
 import { describe, expect, it } from 'vitest';
 
-import { ParticipantSide } from '@/lib/constants/battle';
+import {
+    AttackType,
+    CombatStatus,
+    ParticipantSide,
+    ParticipantSourceType,
+} from '@/lib/constants/battle';
 import {
     makeParticipant,
     resolved,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
+import { processAttack } from '@/lib/utils/battle/attack/process';
 import { applyVampirism } from '@/lib/utils/battle/attack/process/hit-effects';
 import { castSpell } from '@/lib/utils/battle/spell';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { initialRules } from '@/lib/utils/rules/initial-rules';
+import { parseRules, type Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
 
 const vamp = (percent: number, hp = 10) =>
@@ -115,5 +123,79 @@ describe('lifesteal', () => {
                 DEFAULT_RULES
             ).vampirismHeal
         ).toBe(5);
+    });
+
+    describe('an attacker felled by thorns in the same hit', () => {
+        const strike = {
+            id: 'sw',
+            name: 'Sword',
+            type: AttackType.MELEE,
+            attackBonus: 5,
+            damageDice: '1d6',
+            damageType: 'slashing',
+        };
+
+        const hit = (attacker: BattleParticipant, rules: Ruleset) => {
+            const target = makeParticipant({
+                id: 'e',
+                side: ParticipantSide.ENEMY,
+                hp: 50,
+                maxHp: 50,
+                abilities: [
+                    resolved({
+                        trigger: { event: 'passive' },
+                        effects: [
+                            {
+                                kind: 'flag',
+                                flag: 'thorns',
+                                damage: 5,
+                                damageType: 'cold',
+                                attackKinds: ['melee'],
+                            },
+                        ],
+                    }),
+                ],
+            });
+
+            return processAttack({
+                rules,
+                attacker,
+                target,
+                attack: strike,
+                d20Roll: 19,
+                damageRolls: [4],
+                allParticipants: [attacker, target],
+                currentRound: 1,
+                battleId: 'b',
+                rng: seq(0.5),
+            }).attackerUpdated;
+        };
+
+        const dnd5e = parseRules(initialRules({ key: 'dnd5e' }));
+
+        it('a unit stays down without hit points', () => {
+            const wolf = vamp(100, 3);
+
+            const after = hit(
+                {
+                    ...wolf,
+                    basicInfo: {
+                        ...wolf.basicInfo,
+                        sourceType: ParticipantSourceType.UNIT,
+                    },
+                },
+                dnd5e
+            );
+
+            expect(after.combatStats.status).not.toBe(CombatStatus.ACTIVE);
+            expect(after.combatStats.currentHp).toBe(0);
+        });
+
+        it('a dying hero comes round', () => {
+            const after = hit(vamp(100, 3), dnd5e);
+
+            expect(after.combatStats.status).toBe(CombatStatus.ACTIVE);
+            expect(after.combatStats.currentHp).toBeGreaterThan(0);
+        });
     });
 });
