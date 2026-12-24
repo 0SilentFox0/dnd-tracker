@@ -50,6 +50,8 @@ export function statefulGl(canvas: HTMLCanvasElement, fail?: 'compile' | 'link')
 
     const uniforms = new Map<string, unknown[]>();
 
+    const samplers = new Map<string, number>();
+
     const create = (kind: string) => () => {
         if (lost) return null;
 
@@ -110,7 +112,7 @@ export function statefulGl(canvas: HTMLCanvasElement, fail?: 'compile' | 'link')
 
             if (tex) tex.image = `${text(args[args.length - 1])}${premultiply ? ' premultiplied' : ''}`;
         },
-        uniform1i: setUniform,
+        uniform1i: (name: string, value: number) => void samplers.set(name, value),
         uniform1f: setUniform,
         uniform2f: setUniform,
         uniform3f: setUniform,
@@ -118,29 +120,16 @@ export function statefulGl(canvas: HTMLCanvasElement, fail?: 'compile' | 'link')
         drawArrays: (...args: unknown[]) => {
             if (lost) return;
 
-            const seen = [...uniforms].sort(([a], [b]) => (a < b ? -1 : 1));
-
-            const sampled = seen.filter(([, [v]]) => units.has(v as number) && samplers.has(v as number));
-
             draws.push({
                 covers: COVERS.includes(`${args.join()} ${buffer?.vertices}`),
                 viewport,
                 cleared,
                 blend: caps.has('BLEND') ? blend : null,
-                uniforms: Object.fromEntries(seen.filter((u) => !sampled.includes(u)).map(([k, v]) => [k, text(v)])),
-                samplers: Object.fromEntries(sampled.map(([k, [v]]) => [k, describe(units.get(v as number))])),
+                uniforms: Object.fromEntries([...uniforms].map(([name, v]) => [name, text(v)])),
+                samplers: Object.fromEntries([...samplers].map(([name, at]) => [name, describe(units.get(at))])),
             });
             cleared = null;
         },
-    };
-
-    const samplers = new Set<number>();
-
-    const setInt = calls.uniform1i as (name: string, value: number) => void;
-
-    calls.uniform1i = (name: string, value: number) => {
-        samplers.add(value);
-        setInt(name, value);
     };
 
     const gl = new Proxy({} as Record<string, unknown>, {
@@ -174,6 +163,7 @@ export function statefulGl(canvas: HTMLCanvasElement, fail?: 'compile' | 'link')
             epoch += 1;
             units.clear();
             uniforms.clear();
+            samplers.clear();
             caps.clear();
             alive.clear();
         },
