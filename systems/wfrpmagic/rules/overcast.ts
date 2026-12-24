@@ -1,9 +1,11 @@
+import type { SpellMagic } from '@/lib/utils/battle/kit';
 import type { CastExtension } from '@/lib/utils/rules/systems/types';
 import {
     OVERCAST_DIMENSIONS,
     type OvercastDimension,
     type WfrpOvercast,
 } from '@/systems/wfrp/rules/public';
+import { type ReachedSpell, reachOf } from '@/systems/wfrpmagic/rules/spell-reach';
 
 interface OvercastTier {
     sl: number;
@@ -104,6 +106,24 @@ export function allowedOvercast(
     const { damage, ...rest } = declared;
 
     return missile && damage ? { ...rest, damage } : rest;
+}
+
+/** Directions worth offering: the ones that change this spell (p236) */
+export function overcastDirections(
+    magic: Pick<SpellMagic, 'missile'>,
+    spell: ReachedSpell
+): OvercastDimension[] {
+    const { targets, stretches, area, lasts } = reachOf(spell);
+
+    const open: Record<OvercastDimension, boolean> = {
+        damage: !!magic.missile,
+        targets,
+        range: stretches,
+        aoe: area,
+        duration: lasts,
+    };
+
+    return OVERCAST_DIMENSIONS.filter((d) => open[d]);
 }
 
 export function overcastExtension(spread: WfrpOvercast): CastExtension {

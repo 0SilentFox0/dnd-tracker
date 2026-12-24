@@ -10,7 +10,7 @@ export const CHANNEL_MAX_SL = 10;
 /** canon5e channelling (p236): a mishap drains 1d10 SL and shifts the miscast roll by this per SL lost */
 export const CHANNEL_LOSS_DIE = 10;
 export const CHANNEL_MISCAST_STEP = 10;
-// legacy only; canon bars only Petty from Overcasting (p236)
+// p236: canon bars Petty; prayers have their own table (p220-222)
 export const NO_OVERCAST_KINDS: ReadonlySet<SpellMagicKind> = new Set([
     'petty',
     'blessing',

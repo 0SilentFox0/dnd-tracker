@@ -3,7 +3,6 @@ import { useTranslations } from 'next-intl';
 import { HudButton } from '@/components/hud';
 import {
     bonus,
-    OVERCAST_DIMENSIONS,
     type OvercastDimension,
     participantChars,
     type WfrpOvercast,
@@ -14,7 +13,7 @@ import type { BattleParticipant } from '@/types/battle';
 interface OvercastPickerProps {
     caster: BattleParticipant;
     value: WfrpOvercast | undefined;
-    missile: boolean;
+    directions: readonly OvercastDimension[];
     onChange: (next: WfrpOvercast | undefined) => void;
 }
 
@@ -27,7 +26,7 @@ const shown = (dim: OvercastDimension, spent: number) => {
 export function OvercastPicker({
     caster,
     value,
-    missile,
+    directions,
     onChange,
 }: OvercastPickerProps) {
     const t = useTranslations('wfrpMagic.ui.cast');
@@ -59,42 +58,40 @@ export function OvercastPicker({
             <div className="text-sm text-hud-ink">
                 {t('overcastTitle', { cap })}
             </div>
-            {OVERCAST_DIMENSIONS.filter((d) => missile || d !== 'damage').map(
-                (dim) => {
-                    const dimName = t(`overcastDim.${dim}`);
+            {directions.map((dim) => {
+                const dimName = t(`overcastDim.${dim}`);
 
-                    return (
-                        <div
-                            key={dim}
-                            className="mt-1 flex items-center gap-2 text-sm"
+                return (
+                    <div
+                        key={dim}
+                        className="mt-1 flex items-center gap-2 text-sm"
+                    >
+                        <span className="w-24 text-hud-soft">
+                            {dimName}
+                        </span>
+                        <HudButton
+                            type="button"
+                            aria-label={t('overcastLess', { dim: dimName })}
+                            disabled={!spread[dim]}
+                            onClick={() => step(dim, -1)}
                         >
-                            <span className="w-24 text-hud-soft">
-                                {dimName}
-                            </span>
-                            <HudButton
-                                type="button"
-                                aria-label={t('overcastLess', { dim: dimName })}
-                                disabled={!spread[dim]}
-                                onClick={() => step(dim, -1)}
-                            >
-                                −
-                            </HudButton>
-                            <span className="w-16 text-center text-[var(--ink)]">
-                                {spread[dim] ?? 0} SL →{' '}
-                                {shown(dim, spread[dim] ?? 0)}
-                            </span>
-                            <HudButton
-                                type="button"
-                                aria-label={t('overcastMore', { dim: dimName })}
-                                disabled={spent >= cap}
-                                onClick={() => step(dim, 1)}
-                            >
-                                +
-                            </HudButton>
-                        </div>
-                    );
-                }
-            )}
+                            −
+                        </HudButton>
+                        <span className="w-16 text-center text-[var(--ink)]">
+                            {spread[dim] ?? 0} SL →{' '}
+                            {shown(dim, spread[dim] ?? 0)}
+                        </span>
+                        <HudButton
+                            type="button"
+                            aria-label={t('overcastMore', { dim: dimName })}
+                            disabled={spent >= cap}
+                            onClick={() => step(dim, 1)}
+                        >
+                            +
+                        </HudButton>
+                    </div>
+                );
+            })}
             <div className="mt-1 text-xs text-hud-soft">
                 {t('overcastSpent', { spent, cap })}
             </div>

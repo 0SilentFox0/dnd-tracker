@@ -15,6 +15,10 @@ import {
     fortuneControls,
 } from '@/systems/wfrp/ui/public';
 import type { CastPreview } from '@/systems/wfrpmagic/rules/cast-preview';
+import { isPrayerKind } from '@/systems/wfrpmagic/rules/cast-test/targets';
+import { NO_OVERCAST_KINDS } from '@/systems/wfrpmagic/rules/constants';
+import { overcastDirections } from '@/systems/wfrpmagic/rules/overcast';
+import { prayerDirections } from '@/systems/wfrpmagic/rules/prayer-overcast';
 import { OvercastPicker } from '@/systems/wfrpmagic/ui/battle/OvercastPicker';
 import { PrayerOvercastPicker } from '@/systems/wfrpmagic/ui/battle/PrayerOvercastPicker';
 
@@ -82,19 +86,19 @@ export function CastTestBody({
         actions.setCastSystem(slot ?? null)
     );
 
-    const kind = view.selected?.casting?.magic?.kind;
+    const magic = view.selected?.casting?.magic;
 
-    const overcast = view.selected?.casting?.magic?.overcast;
+    const kind = magic?.kind;
 
-    const overcastable =
-        canon &&
-        caster &&
-        overcast &&
-        kind !== 'petty' &&
-        kind !== 'blessing' &&
-        kind !== 'miracle';
+    const prayers =
+        canon && view.selected && magic && isPrayerKind(magic.kind)
+            ? prayerDirections(magic.kind, view.selected)
+            : [];
 
-    const prayerKind = kind === 'blessing' || kind === 'miracle';
+    const directions =
+        canon && view.selected && magic && !NO_OVERCAST_KINDS.has(magic.kind)
+            ? overcastDirections(magic, view.selected)
+            : [];
 
     const options = canon ? castOptionRows(t, choices, kind) : [];
 
@@ -144,17 +148,18 @@ export function CastTestBody({
                         ))}
                     </div>
                 ))}
-            {canon && prayerKind && (
+            {prayers.length > 0 && (
                 <PrayerOvercastPicker
                     value={choices.prayer}
+                    directions={prayers}
                     onChange={(next) => choices.set({ prayer: next })}
                 />
             )}
-            {overcastable && (
+            {caster && directions.length > 0 && (
                 <OvercastPicker
                     caster={caster}
                     value={choices.overcast}
-                    missile={overcast === 'dice'}
+                    directions={directions}
                     onChange={(next) => choices.set({ overcast: next })}
                 />
             )}

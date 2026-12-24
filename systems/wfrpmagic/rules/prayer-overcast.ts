@@ -6,6 +6,7 @@ import {
     type FortuneInput,
 } from '@/systems/wfrp/rules/public';
 import { OVERCAST_SL_STEP } from '@/systems/wfrpmagic/rules/constants';
+import { type ReachedSpell, reachOf } from '@/systems/wfrpmagic/rules/spell-reach';
 
 export interface PrayerOvercast {
     steps: number;
@@ -77,6 +78,22 @@ export function prayerDeclared(
     };
 
     return Object.keys(out).length > 0 ? out : undefined;
+}
+
+/** Dimensions worth offering: the ones that change this prayer */
+export function prayerDirections(
+    kind: SpellMagicKind,
+    spell: ReachedSpell
+): BlessingDimension[] {
+    const { targets, ranged, stretches, lasts } = reachOf(spell);
+
+    const open: Record<BlessingDimension, boolean> = {
+        targets,
+        rangeYards: kind === 'blessing' ? ranged : stretches,
+        durationRounds: lasts,
+    };
+
+    return BLESSING_OVERCAST.map((r) => r.dimension).filter((d) => open[d]);
 }
 
 const PRIORITY: readonly BlessingDimension[] = [

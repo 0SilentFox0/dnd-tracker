@@ -259,6 +259,7 @@ export type {
     MutationResult,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 export { feetBetween, feetToCells } from '@/lib/utils/battle/reaction/offers';
+export { TOUCH_FEET } from '@/lib/utils/battle/spell/attack-type';
 export { suppressionFilter } from '@/lib/utils/battle/spell/suppress';
 export { upcastSteps } from '@/lib/utils/battle/spell/upcast';
 export { missileBlockedBy } from '@/lib/utils/battle/spell/zone-missile';

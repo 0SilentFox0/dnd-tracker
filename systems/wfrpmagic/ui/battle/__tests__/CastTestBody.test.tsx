@@ -19,7 +19,13 @@ const canon = RulesetSchema.parse({
 type Props = Parameters<typeof CastTestBody>[0];
 
 const model = (
-    over: { fortune?: boolean; state?: object; kind?: string } = {}
+    over: {
+        fortune?: boolean;
+        state?: object;
+        kind?: string;
+        spell?: object;
+        magic?: object;
+    } = {}
 ) => {
     const actions = { setCastRoll: vi.fn(), setCastSystem: vi.fn() };
 
@@ -49,12 +55,19 @@ const model = (
     if (over.kind) {
         Object.assign(book.view, {
             rules: canon,
-            selected: { casting: { magic: { kind: over.kind } } },
+            selected: {
+                ...over.spell,
+                casting: { magic: { kind: over.kind, ...over.magic } },
+            },
         });
     }
 
     return { book, actions };
 };
+
+const lasting = [
+    { kind: 'grantAbility', duration: { rounds: { formula: 'wpb' } } },
+];
 
 describe('CastTestBody', () => {
     afterEach(cleanup);
@@ -107,7 +120,13 @@ describe('CastTestBody', () => {
     });
 
     it('a prayer shows three overcast counters, unbounded, and stores the split', () => {
-        const { book, actions } = model({ kind: 'blessing' });
+        const { book, actions } = model({
+            kind: 'blessing',
+            spell: {
+                targeting: { kind: 'ally', range: 20 },
+                spellEffects: lasting,
+            },
+        });
 
         render(<CastTestBody book={book} />);
         expect(
@@ -123,5 +142,90 @@ describe('CastTestBody', () => {
     it('an arcane spell has no prayer counters', () => {
         render(<CastTestBody book={model({ kind: 'arcane' }).book} />);
         expect(screen.queryByRole('group', { name: /Оверкаст молитви/ })).toBeNull();
+    });
+
+    const directions = (over: Parameters<typeof model>[0]) => {
+        render(<CastTestBody book={model({ kind: 'arcane', ...over }).book} />);
+
+        return screen
+            .queryAllByRole('button', { name: /^Більше:/ })
+            .map((b) => b.getAttribute('aria-label')?.replace('Більше: ', ''));
+    };
+
+    it('a spell without a listed overcast column still has the overcast picker (p236)', () => {
+        expect(
+            directions({
+                magic: { overcast: null },
+                spell: {
+                    targeting: { kind: 'enemy', range: 60 },
+                    spellEffects: lasting,
+                },
+            })
+        ).toEqual(['Цілі', 'Дальність', 'Тривалість']);
+    });
+
+    it('damage is offered to a magic missile only, whatever its overcast column says', () => {
+        const targeting = { kind: 'enemy', range: 60 };
+
+        const spellEffects = [{ kind: 'dealDamage' }];
+
+        expect(
+            directions({
+                magic: { overcast: 'dice' },
+                spell: { targeting, spellEffects },
+            })
+        ).toEqual(['Цілі', 'Дальність']);
+        cleanup();
+        expect(
+            directions({
+                magic: { overcast: null, missile: true },
+                spell: { targeting, spellEffects },
+            })
+        ).toEqual(['Шкода', 'Цілі', 'Дальність']);
+    });
+
+    it('a self spell can only last longer, an instant self spell cannot be overcast', () => {
+        const targeting = { kind: 'self' };
+
+        expect(
+            directions({ spell: { targeting, spellEffects: lasting } })
+        ).toEqual(['Тривалість']);
+        cleanup();
+        expect(
+            directions({
+                spell: { targeting, spellEffects: [{ kind: 'heal' }] },
+            })
+        ).toEqual([]);
+        expect(screen.queryByRole('group', { name: /Overcast/ })).toBeNull();
+    });
+
+    it('a prayer offers only the counters that change it', () => {
+        const self = { targeting: { kind: 'self' }, spellEffects: lasting };
+
+        expect(directions({ kind: 'miracle', spell: self })).toEqual([
+            'Тривалість',
+        ]);
+        cleanup();
+
+        const touch = { targeting: { kind: 'ally', range: 5 } };
+
+        expect(directions({ kind: 'miracle', spell: touch })).toEqual(['Цілі']);
+        cleanup();
+        expect(directions({ kind: 'blessing', spell: touch })).toEqual([
+            'Дальність',
+            'Цілі',
+        ]);
+    });
+
+    it('a petty spell has no overcast picker', () => {
+        expect(
+            directions({
+                kind: 'petty',
+                spell: {
+                    targeting: { kind: 'enemy', range: 60 },
+                    spellEffects: lasting,
+                },
+            })
+        ).toEqual([]);
     });
 });
