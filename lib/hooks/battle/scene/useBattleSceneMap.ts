@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { BattleStatus } from '@/lib/constants/battle';
 import { TILE_BY_ID } from '@/lib/constants/tilesets/catalog';
@@ -13,6 +13,27 @@ import {
 } from '@/lib/utils/battle/tiles/decode-layers';
 import { deriveTileCells } from '@/lib/utils/battle/tiles/derive';
 import type { BattleScene } from '@/types/api';
+
+/** Tiles the DM hides are not sent to a player: each stroke of the fog brush asks for them again. */
+function useOnReveal(battle: BattleScene | undefined, onReveal: () => void) {
+    const ready = !!battle;
+
+    const fog = battle?.mapState?.fog;
+
+    const revealed = fog?.mode === 'reveal' ? fog.revealed : undefined;
+
+    const seen = useRef<{ revealed: typeof revealed } | null>(null);
+
+    useEffect(() => {
+        if (!ready) return;
+
+        const before = seen.current;
+
+        seen.current = { revealed };
+
+        if (before && before.revealed !== revealed) onReveal();
+    }, [ready, revealed, onReveal]);
+}
 
 export function useBattleSceneMap(
     campaignId: string,
@@ -54,7 +75,20 @@ export function useBattleSceneMap(
 
     const tileVersion = mapTiles.data?.version;
 
-    const tileBlocked = useMemo(
+    const fogged = mapTiles.data?.fogged;
+
+    const refetchTiles = mapTiles.refetch;
+
+    const askAgain = !rawBattle?.isDM && (fogged || mapTiles.isFetching);
+
+    useOnReveal(
+        rawBattle,
+        useCallback(() => {
+            if (askAgain) void refetchTiles();
+        }, [askAgain, refetchTiles])
+    );
+
+    const drawnBlocked = useMemo(
         () =>
             cols !== undefined &&
             rows !== undefined &&
@@ -67,6 +101,11 @@ export function useBattleSceneMap(
                   ).blocked
                 : undefined,
         [cols, rows, tileVersion, tileChunks]
+    );
+
+    const tileBlocked = useMemo(
+        () => (fogged ? new Set(fogged.blocked) : drawnBlocked),
+        [fogged, drawnBlocked]
     );
 
     const isMapPending =

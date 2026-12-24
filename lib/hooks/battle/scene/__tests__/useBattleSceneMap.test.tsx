@@ -4,7 +4,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => ({
     edges: { walls: [], bars: [], doors: [] },
-    tiles: { data: undefined as unknown, isPending: false, isError: false },
+    tiles: {
+        data: undefined as unknown,
+        isPending: false,
+        isError: false,
+        isFetching: false,
+        refetch: vi.fn(),
+    },
     deriveTileCells: vi.fn(() => ({ blocked: new Set<string>() })),
 }));
 
@@ -36,6 +42,7 @@ const scene = {
 
 beforeEach(() => {
     h.deriveTileCells.mockClear();
+    h.tiles.refetch.mockClear();
 });
 
 describe('useBattleSceneMap tiles', () => {
@@ -55,5 +62,61 @@ describe('useBattleSceneMap tiles', () => {
 
         expect(result.current.tiles?.version).toBe(2);
         expect(h.deriveTileCells).toHaveBeenCalled();
+    });
+
+    it('a player asks for the tiles again when the DM opens more of the fog', () => {
+        const under = (mode: string, revealed: number[][], isDM = false) =>
+            ({
+                ...scene,
+                isDM,
+                mapState: {
+                    removedEdges: [],
+                    doors: {},
+                    fog: { mode, revealed, visionRadius: 8 },
+                },
+            }) as unknown as BattleScene;
+
+        h.tiles.data = {
+            version: 1,
+            chunks: {},
+            fogged: { blocked: ['3:3'] },
+        };
+
+        const { result, rerender } = renderHook(
+            ({ battle }) => useBattleSceneMap('c1', battle),
+            { initialProps: { battle: under('reveal', []) } }
+        );
+
+        expect(h.tiles.refetch).not.toHaveBeenCalled();
+        expect(result.current.battle?.map?.blocked).toEqual(['3:3']);
+
+        rerender({ battle: under('reveal', [[1, 1, 4]]) });
+        expect(h.tiles.refetch).toHaveBeenCalledTimes(1);
+
+        rerender({ battle: under('off', [[1, 1, 4]]) });
+        expect(h.tiles.refetch).toHaveBeenCalledTimes(2);
+    });
+
+    it('tiles that came whole are not asked for again', () => {
+        const under = (revealed: number[][]) =>
+            ({
+                ...scene,
+                isDM: false,
+                mapState: {
+                    removedEdges: [],
+                    doors: {},
+                    fog: { mode: 'reveal', revealed, visionRadius: 8 },
+                },
+            }) as unknown as BattleScene;
+
+        h.tiles.data = { version: 1, chunks: {} };
+
+        const { rerender } = renderHook(
+            ({ battle }) => useBattleSceneMap('c1', battle),
+            { initialProps: { battle: under([]) } }
+        );
+
+        rerender({ battle: under([[1, 1, 4]]) });
+        expect(h.tiles.refetch).not.toHaveBeenCalled();
     });
 });

@@ -7,6 +7,7 @@ import { battleMapTilePatchSchema } from '@/lib/schemas/battle-maps';
 import { campaignMapMaxSide } from '@/lib/server/battle-maps/campaign-limits';
 import { getMapMeta } from '@/lib/server/battle-maps/library-service';
 import { resolveMapReadVersion } from '@/lib/server/battle-maps/player-access';
+import { getPlayerTiles } from '@/lib/server/battle-maps/player-tiles';
 import {
     getTileChunks,
     patchTileChunks,
@@ -54,6 +55,14 @@ export async function GET(req: Request, { params }: Ctx) {
     if (resolved instanceof NextResponse) return resolved;
 
     const version = resolved.version ?? meta.version;
+
+    if (!access.isDM) {
+        const tiles = await getPlayerTiles(mapId, version, resolved.battleIds);
+
+        return tiles
+            ? privateJson(tiles)
+            : errorResponse(API_ERRORS.NOT_FOUND, 404);
+    }
 
     const chunks = await getTileChunks(mapId, version);
 

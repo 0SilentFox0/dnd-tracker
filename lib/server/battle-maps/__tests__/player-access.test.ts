@@ -31,7 +31,7 @@ describe('resolveMapReadVersion', () => {
     it('lets the DM through without a query', async () => {
         expect(
             await resolveMapReadVersion('c1', 'm1', true, 1, CURRENT)
-        ).toEqual({ version: 1 });
+        ).toEqual({ version: 1, battleIds: [] });
         expect(prisma.battleScene.findMany).not.toHaveBeenCalled();
     });
 
@@ -47,7 +47,7 @@ describe('resolveMapReadVersion', () => {
 
     it('serves a player the pinned version of a live battle by default', async () => {
         prisma.battleScene.findMany.mockResolvedValue([
-            { mapId: 'm1', mapVersion: 2 },
+            { id: 'b1', mapId: 'm1', mapVersion: 2 },
         ]);
 
         expect(await allowed()).toBe(2);
@@ -56,7 +56,7 @@ describe('resolveMapReadVersion', () => {
 
     it('forbids a live battle pinned to v3 the current v7 and allows v3', async () => {
         prisma.battleScene.findMany.mockResolvedValue([
-            { mapId: 'm1', mapVersion: 3 },
+            { id: 'b1', mapId: 'm1', mapVersion: 3 },
         ]);
 
         expect(
@@ -65,11 +65,13 @@ describe('resolveMapReadVersion', () => {
         ).toBe(true);
         expect(await resolveMapReadVersion('c1', 'm1', false, 3, 7)).toEqual({
             version: 3,
+            battleIds: ['b1'],
         });
     });
 
     it('forbids the current version of a completed battle pinned to v3 and allows v3', async () => {
         prisma.battleScene.findFirst.mockResolvedValue({
+            id: 'b1',
             mapId: 'm1',
             mapVersion: 3,
         });
@@ -79,15 +81,16 @@ describe('resolveMapReadVersion', () => {
         expect(denied instanceof Response && denied.status).toBe(403);
         expect(await resolveMapReadVersion('c1', 'm1', false, 3, 7)).toEqual({
             version: 3,
+            battleIds: ['b1'],
         });
         expect(
             await resolveMapReadVersion('c1', 'm1', false, undefined, 7)
-        ).toEqual({ version: 3 });
+        ).toEqual({ version: 3, battleIds: ['b1'] });
     });
 
     it('falls back to the current version for a null pin', async () => {
         prisma.battleScene.findMany.mockResolvedValue([
-            { mapId: 'm1', mapVersion: null },
+            { id: 'b1', mapId: 'm1', mapVersion: null },
         ]);
 
         expect(await allowed()).toBe(CURRENT);
@@ -95,9 +98,22 @@ describe('resolveMapReadVersion', () => {
         expect(await allowed(1)).toBe(403);
     });
 
+    it('names only the battles that pin the asked version', async () => {
+        prisma.battleScene.findMany.mockResolvedValue([
+            { id: 'b1', mapId: 'm1', mapVersion: 2 },
+            { id: 'b2', mapId: 'm1', mapVersion: CURRENT },
+        ]);
+
+        expect(await player(2)).toEqual({ version: 2, battleIds: ['b1'] });
+        expect(await player(CURRENT)).toEqual({
+            version: CURRENT,
+            battleIds: ['b2'],
+        });
+    });
+
     it('forbids an older version no battle uses', async () => {
         prisma.battleScene.findMany.mockResolvedValue([
-            { mapId: 'm1', mapVersion: 2 },
+            { id: 'b1', mapId: 'm1', mapVersion: 2 },
         ]);
 
         expect(await allowed(1)).toBe(403);
@@ -110,6 +126,7 @@ describe('resolveMapReadVersion', () => {
 
     it('does not extend a completed battle on another map to this one', async () => {
         prisma.battleScene.findFirst.mockResolvedValue({
+            id: 'b2',
             mapId: 'other',
             mapVersion: 1,
         });

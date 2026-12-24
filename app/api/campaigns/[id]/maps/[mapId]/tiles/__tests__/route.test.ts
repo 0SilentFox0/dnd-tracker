@@ -15,6 +15,10 @@ const service = vi.hoisted(() => ({
 
 vi.mock('@/lib/server/battle-maps/tiles-service', () => service);
 
+const playerTiles = vi.hoisted(() => ({ getPlayerTiles: vi.fn() }));
+
+vi.mock('@/lib/server/battle-maps/player-tiles', () => playerTiles);
+
 const library = vi.hoisted(() => ({
     getMapMeta: vi.fn(),
 }));
@@ -52,14 +56,32 @@ beforeEach(() => {
     auth.requireDM.mockResolvedValue({ isDM: true });
     auth.requireCampaignAccess.mockResolvedValue({ isDM: false });
     library.getMapMeta.mockResolvedValue(meta);
-    access.resolveMapReadVersion.mockResolvedValue({ version: undefined });
+    access.resolveMapReadVersion.mockResolvedValue({
+        version: 2,
+        battleIds: ['b1'],
+    });
+    playerTiles.getPlayerTiles.mockResolvedValue({ version: 2, chunks: {} });
     limits.campaignMapMaxSide.mockResolvedValue(200);
     service.getTileChunks.mockResolvedValue({ ground: {} });
     service.patchTileChunks.mockResolvedValue(3);
 });
 
 describe('tile chunk API', () => {
-    it('reads versioned tile chunks for a campaign member', async () => {
+    it('gives a player only what the fog of their battles leaves open', async () => {
+        const response = await GET(request('GET'), ctx);
+
+        expect(await response.json()).toEqual({ version: 2, chunks: {} });
+        expect(playerTiles.getPlayerTiles).toHaveBeenCalledWith('m1', 2, ['b1']);
+        expect(service.getTileChunks).not.toHaveBeenCalled();
+    });
+
+    it('reads all the tiles of the current version for the DM', async () => {
+        auth.requireCampaignAccess.mockResolvedValueOnce({ isDM: true });
+        access.resolveMapReadVersion.mockResolvedValueOnce({
+            version: undefined,
+            battleIds: [],
+        });
+
         const response = await GET(request('GET'), ctx);
 
         expect(response.status).toBe(200);
@@ -76,7 +98,7 @@ describe('tile chunk API', () => {
         );
 
         expect((await GET(request('GET'), ctx)).status).toBe(403);
-        expect(service.getTileChunks).not.toHaveBeenCalled();
+        expect(playerTiles.getPlayerTiles).not.toHaveBeenCalled();
     });
 
     it('tiles of another campaign map are 403', async () => {

@@ -21,6 +21,8 @@ export interface BattleMapFull extends BattleMapBrief {
 export interface BattleMapTileChunks {
     version: number;
     chunks: Partial<Record<TileLayer, Record<string, string>>>;
+    /** Only the revealed tiles are in `chunks`; `blocked` = the cells all the tiles of the map block */
+    fogged?: { blocked: string[] };
 }
 
 export type OpeningKind = 'door' | 'window' | 'bars' | 'portcullis';
