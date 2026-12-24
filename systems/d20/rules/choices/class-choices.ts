@@ -1,3 +1,5 @@
+import { CLASS_NAMES_UK } from '@/lib/constants/import-aliases/class-names-uk';
+import { capitalize } from '@/lib/utils/common/text';
 import { isSkillKey,SKILL_KEYS, type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { Choice, ChoiceOption } from '@/types/choices';
 import type { GameClassData, Subclass } from '@/types/classes';
@@ -25,15 +27,19 @@ const multiclassSkillDefs = (cls: GameClassData): Choice[] => {
 };
 
 /** Fighting styles built into a class that teach cantrips of another list: class rows only say so in the text */
-const STYLE_CANTRIPS: Partial<Record<string, string>> = {
-    'blessed-warrior': 'Cleric',
-    'druidic-warrior': 'Druid',
+const STYLE_CANTRIPS: Partial<Record<string, keyof typeof CLASS_NAMES_UK>> = {
+    'blessed-warrior': 'cleric',
+    'druidic-warrior': 'druid',
 };
 
-const withStyleCantrips = (option: ChoiceOption): ChoiceOption => {
-    const list = STYLE_CANTRIPS[option.id];
+/** spells name their lists in the language of the campaign, which a class row does not tell */
+const listNames = (cls: keyof typeof CLASS_NAMES_UK) =>
+    [cls, ...CLASS_NAMES_UK[cls]].map(capitalize);
 
-    return list
+const withStyleCantrips = (option: ChoiceOption): ChoiceOption => {
+    const cls = STYLE_CANTRIPS[option.id];
+
+    return cls
         ? {
               ...option,
               choices: [
@@ -43,7 +49,11 @@ const withStyleCantrips = (option: ChoiceOption): ChoiceOption => {
                       level: 1,
                       count: 2,
                       kind: 'spell',
-                      spells: { lists: [list], minLevel: 0, maxLevel: 0 },
+                      spells: {
+                          lists: listNames(cls),
+                          minLevel: 0,
+                          maxLevel: 0,
+                      },
                   },
               ],
           }

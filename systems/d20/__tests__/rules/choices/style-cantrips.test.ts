@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { empty, refs as base, rogue, scores } from './fixtures';
 
 import classes from '@/data/templates/srd-5.2/classes.json';
+import uk from '@/data/templates/srd-5.2/i18n/uk.json';
 import {
     broughtBy,
     pendingCount,
@@ -78,11 +79,15 @@ const druidic = (...ids: string[]): ChoicePick => ({
     picks: { cantrips: ids.map((id) => ({ id })) },
 });
 
-const plan = (after: ChoicesState, requireComplete = false) =>
+const plan = (
+    after: ChoicesState,
+    requireComplete = false,
+    known: typeof refs = refs
+) =>
     planChoices({
         before: { ...empty, classes: after.classes.map(({ classId, level }) => ({ classId, level })) },
         after,
-        refs,
+        refs: known,
         classMode: true,
         isDM: false,
         level: 2,
@@ -111,10 +116,45 @@ describe('fighting styles that teach cantrips', () => {
 
                 return [choice.kind, choice.count, choice.spells];
             })
-        ).toEqual([
-            ['spell', 2, { lists: ['Cleric'], minLevel: 0, maxLevel: 0 }],
-            ['spell', 2, { lists: ['Druid'], minLevel: 0, maxLevel: 0 }],
+        ).toEqual(
+            ['Cleric', 'Druid'].map((list) => [
+                'spell',
+                2,
+                {
+                    lists: expect.arrayContaining([list]),
+                    minLevel: 0,
+                    maxLevel: 0,
+                },
+            ])
+        );
+    });
+
+    it('a Ukrainian campaign names its spell lists in Ukrainian: the same cantrips fit', () => {
+        const nameOf = (slug: 'cleric' | 'druid') =>
+            uk[`classes/srd-2024_${slug}/name`].text;
+
+        const localized = {
+            ...refs,
+            spellsById: {
+                'uk-flame': cantrip('uk-flame', nameOf('cleric')),
+                'uk-light': cantrip('uk-light', nameOf('cleric')),
+                'uk-wisp': cantrip('uk-wisp', nameOf('druid')),
+                'uk-thorn': cantrip('uk-thorn', nameOf('druid')),
+            },
+        };
+
+        const full = [
+            withStyle(blessed('uk-flame', 'uk-light')),
+            withStyle(druidic('uk-wisp', 'uk-thorn'), 'ranger'),
+        ];
+
+        expect(full.map((s) => codeOf(plan(s, false, localized)))).toEqual([
+            null,
+            null,
         ]);
+        expect(
+            codeOf(plan(withStyle(blessed('uk-wisp')), false, localized))?.[0]
+        ).toBe('SPELL_NOT_IN_LIST');
     });
 
     it('the server takes only cantrips of that list, two at most', () => {
