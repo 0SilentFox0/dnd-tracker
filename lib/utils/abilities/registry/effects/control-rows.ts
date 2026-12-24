@@ -1,8 +1,9 @@
 import { REQUIRED_DURATION_FIELD, TARGET_FIELD } from '../fields';
+import { applyCondition } from './state/conditions';
 import { describeApplyCondition } from './condition-describe';
 import { APPLY_CONDITION_FIELDS } from './condition-fields';
 import { applyBerserk, applyCharm, describeBerserk, describeCharm } from './control';
-import { applyCondition, applyGrantAction, describeGrantAction } from './state';
+import { applyGrantAction, describeGrantAction } from './state';
 import type { EffectRows } from './types';
 
 import { RESTRICTED_ACTION_KINDS } from '@/lib/utils/abilities/schema/kinds';

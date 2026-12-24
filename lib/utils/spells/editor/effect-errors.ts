@@ -1,5 +1,6 @@
+import type { AbilityError } from '../../abilities/editor-validation';
+
 import type { ErrorParams } from '@/lib/constants/api-errors';
-import type { AbilityError } from '@/lib/utils/abilities/editor';
 import {
     SpellEffectSchema,
     SpellResolutionSchema,

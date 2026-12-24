@@ -7,7 +7,7 @@ import { FieldErrors } from '../FieldErrors';
 import '@/lib/zod/locale';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
-import { validateAbilities } from '@/lib/utils/abilities/editor';
+import { validateAbilities } from '@/lib/utils/abilities/editor-validation';
 import {
     defaultSpellForm,
     spellFormIssue,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { validateAbilities } from '@/lib/utils/abilities/editor';
+import { validateAbilities } from '../editor-validation';
 
 const ability = {
     id: 'pounce',

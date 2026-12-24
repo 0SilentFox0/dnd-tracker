@@ -1,6 +1,7 @@
 import { AMOUNT_FIELD, DURATION_FIELD, REQUIRED_DURATION_FIELD, TARGET_FIELD } from '../fields';
 import { DEAL_DAMAGE_TAIL_FIELDS } from './damage-fields';
-import { applyDealDamage, applyHeal, applyTempHp, describeDealDamage, describeHeal, describeTempHp } from './hp';
+import { applyHeal, applyTempHp, describeHeal, describeTempHp } from './heal';
+import { applyDealDamage, describeDealDamage } from './hp';
 import { applyDot, applyHot, describeDot, describeHot } from './hp-dot';
 import { applyMaxHpBoost, describeMaxHpBoost } from './max-hp-boost';
 import { DOT_FIELDS } from './push-dot-fields';

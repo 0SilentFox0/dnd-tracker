@@ -1,6 +1,3 @@
-import type { ErrorParams } from '@/lib/constants/api-errors';
-import { issueParams } from '@/lib/i18n/translate-issue';
-import { columnRefIssues } from '@/lib/utils/abilities/class-columns';
 import { EFFECT_REGISTRY } from '@/lib/utils/abilities/registry/effects';
 import { MODULE_EFFECT_DEFAULTS } from '@/lib/utils/abilities/registry/effects/module-effect-rows';
 import { activeIds } from '@/lib/utils/abilities/registry/effects/ownership';
@@ -12,9 +9,7 @@ import {
 import { onAbilityInstall } from '@/lib/utils/abilities/registry/install';
 import { triggerDefinition } from '@/lib/utils/abilities/registry/triggers';
 import {
-    AbilitiesSchema,
     type Ability,
-    AbilitySchema,
     type AnyEffect,
     type Effect,
     type EffectKind,
@@ -30,13 +25,9 @@ import {
 } from '@/lib/utils/abilities/schema/kinds';
 import type { ModuleEffectKind } from '@/lib/utils/abilities/schema/module-effects';
 import type { SystemEffect } from '@/lib/utils/abilities/schema/system-effects';
-import { ITEM_CHARGES_KEY } from '@/lib/utils/items/pools';
 import type { Composition } from '@/lib/utils/rules/systems/catalog';
 import { SYSTEM_META, type SystemMeta } from '@/lib/utils/rules/systems/meta';
 import { vocabOwner } from '@/lib/utils/rules/systems/vocab';
-import type { ClassColumn } from '@/types/classes';
-
-export type AbilityError = string | { message: string; params?: ErrorParams };
 
 const STATIC_KINDS: EffectKind[] = [
     'modifyStat',
@@ -317,135 +308,6 @@ export function changeTriggerEvent(
     };
 }
 
-const segs = (path: string) => path.split('.').filter(Boolean);
-
-export function getAtPath(obj: unknown, path: string): unknown {
-    return segs(path).reduce<unknown>(
-        (acc, k) =>
-            acc && typeof acc === 'object'
-                ? (acc as Record<string, unknown>)[k]
-                : undefined,
-        obj
-    );
-}
-
-export function setAtPath<T>(obj: T, path: string, value: unknown): T {
-    const [head, ...tail] = segs(path);
-
-    const src = (obj ?? {}) as Record<string, unknown> | unknown[];
-
-    const copy = (Array.isArray(src) ? [...src] : { ...src }) as Record<
-        string,
-        unknown
-    >;
-
-    if (tail.length === 0) {
-        if (value === undefined) delete copy[head];
-        else copy[head] = value;
-    } else {
-        const child = setAtPath(copy[head], tail.join('.'), value);
-
-        if (
-            value === undefined &&
-            child &&
-            typeof child === 'object' &&
-            !Array.isArray(child) &&
-            Object.keys(child).length === 0
-        )
-            delete copy[head];
-        else copy[head] = child;
-    }
-
-    return copy as T;
-}
-
-export function validateAbilities(
-    list: unknown[],
-    opts: {
-        classColumns?: readonly ClassColumn[];
-        itemCharges?: boolean;
-        attacks?: readonly { name: string }[];
-        spellIds?: readonly string[];
-    } = {}
-): { ok: boolean; errorsByPath: Record<string, AbilityError[]> } {
-    const errorsByPath: Record<string, AbilityError[]> = {};
-
-    const push = (path: PropertyKey[], message: string, params?: ErrorParams) =>
-        (errorsByPath[path.map(String).join('.')] ??= []).push(
-            params ? { message, params } : message
-        );
-
-    const r = AbilitiesSchema.safeParse(list);
-
-    if (!r.success)
-        for (const issue of r.error.issues)
-            push(
-                issue.path,
-                issue.message,
-                issueParams(issue as { message: string; params?: ErrorParams })
-            );
-
-    list.forEach((raw, i) => {
-        const one = AbilitySchema.safeParse(raw);
-
-        if (!one.success) return;
-
-        const perform = one.data.perform;
-
-        one.data.effects.forEach((e, ei) => {
-            if (
-                e.kind === 'damageBonus' &&
-                typeof e.flat === 'object' &&
-                'spellRoll' in e.flat
-            )
-                push(
-                    [i, 'effects', ei, 'flat'],
-                    'abilities.validation.spellRollOnlyInSpell'
-                );
-        });
-
-        if (
-            perform?.kind === 'attack' &&
-            opts.attacks &&
-            !opts.attacks.some(
-                (a) =>
-                    a.name.toLocaleLowerCase() ===
-                    perform.attack.toLocaleLowerCase()
-            )
-        )
-            push(
-                [i, 'perform', 'attack'],
-                'abilities.validation.attackNotFound'
-            );
-
-        if (
-            perform?.kind === 'spell' &&
-            opts.spellIds &&
-            !opts.spellIds.includes(perform.spellId)
-        )
-            push(
-                [i, 'perform', 'spellId'],
-                'abilities.validation.spellNotFound'
-            );
-
-        const checked =
-            opts.itemCharges && one.data.limits?.pool?.key === ITEM_CHARGES_KEY
-                ? {
-                      ...one.data,
-                      limits: { ...one.data.limits, pool: undefined },
-                  }
-                : one.data;
-
-        for (const issue of columnRefIssues(
-            [checked],
-            opts.classColumns ?? null
-        ))
-            push([i, ...issue.path.slice(1)], issue.message, issue.params);
-    });
-
-    return { ok: Object.keys(errorsByPath).length === 0, errorsByPath };
-}
-
 export function withFreshIds(list: Ability[], taken: string[]): Ability[] {
     const used = new Set(taken);
 
@@ -461,3 +323,4 @@ export function withFreshIds(list: Ability[], taken: string[]): Ability[] {
         return { ...a, id };
     });
 }
+

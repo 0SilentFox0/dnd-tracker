@@ -11,11 +11,8 @@ import { SectionShell } from './SectionShell';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { useTranslator } from '@/lib/i18n/use-translator';
-import {
-    changeTriggerEvent,
-    getAtPath,
-    setAtPath,
-} from '@/lib/utils/abilities/editor';
+import { changeTriggerEvent } from '@/lib/utils/abilities/editor';
+import { getAtPath, setAtPath } from '@/lib/utils/abilities/editor-paths';
 import {
     TRIGGER_GROUPS,
     triggerDefinition,

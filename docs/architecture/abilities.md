@@ -144,7 +144,7 @@ Cunning Strike (Rogue): `Ability.params` (`schema/params.ts`) — `sneakAttack: 
 
 ## Події-тригери Ч2 (покриття здібностей, частина 2)
 
-Спека — `docs/archive/superpowers/2026-11-29-ability-coverage-p2-events.md`. Нові тригери (`schema/triggers.ts`, `registry/triggers.ts`), події — `types/abilities.ts` (`AbilityEvent`), будівники — `engine/core/event-builders.ts`.
+Спека — `docs/archive/superpowers/2026-11-29-ability-coverage-p2-events.md`. Нові тригери (`schema/triggers.ts`, рядки ядра в `registry/trigger-rows.ts`), події — `types/abilities.ts` (`AbilityEvent`), будівники — `engine/core/event-builders.ts`.
 - **`hit { source? }`** — `weapon | spell | any`; без поля = `weapon` (старі `hit`-здібності не стріляють від заклинань). Spell-`hit` несе `spellId`, шкода = реально знятий HP (після резисту, без DoT).
 - **`miss { role, attackKind?, source? }`** — `source` без поля = `any`. Стріляє раз на промах: `attack/process/miss.ts`, `critical-fail.ts` (nat 1 лише тут), для заклинань — гілка `!hit` у `spell/cast/outcome.ts`; spell-`hit` — `fireSpellHit` (`resolve-effects.ts`, на ціль; `projectiles.ts`, на постріл). Лише коли кидок атаки був (авто-влучання без кидка подій не дає).
 - **`damageTaken { role: target|source, damageKinds?, minAmount? }`**, **`healed { role: target|healer }`** (лише `amount > 0`), `eventDamage` читає `amount`. Місця: `applyFlowDamage` (зброя, райдери, thorns, spell-шкода), spell absorb/heal, ability `dealDamage`/`heal`, DoT/hazard/HoT на початку ходу (`turn-start`), зона (`zone-fire.ts`).

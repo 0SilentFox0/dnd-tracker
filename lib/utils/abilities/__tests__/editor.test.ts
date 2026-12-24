@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
+import { getAtPath, setAtPath } from '../editor-paths';
+import { validateAbilities } from '../editor-validation';
+
 import {
     allowedEffectKinds,
     changeEffectKind,
     changeTriggerEvent,
-    getAtPath,
     newEffect,
     newTrigger,
-    setAtPath,
-    validateAbilities,
     withFreshIds,
 } from '@/lib/utils/abilities/editor';
 import { EFFECT_REGISTRY } from '@/lib/utils/abilities/registry/effects';

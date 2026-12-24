@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
+import { validateAbilities } from '../editor-validation';
+
 import { CLASS_REF_OUTSIDE } from '@/lib/utils/abilities/class-columns';
-import { validateAbilities } from '@/lib/utils/abilities/editor';
 
 const EXPEND = {
     id: 'charge',

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { makeParticipant, seq } from '@/lib/utils/abilities/__tests__/fixtures';
-import { validateAbilities } from '@/lib/utils/abilities/editor';
+import { validateAbilities } from '@/lib/utils/abilities/editor-validation';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { castSpell } from '@/lib/utils/battle/spell';
 import {

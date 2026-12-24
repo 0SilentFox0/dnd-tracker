@@ -2,27 +2,17 @@ import { z } from 'zod';
 
 import { FormulaSchema, ScaleSchema } from './common';
 import { ConditionSchema } from './conditions';
+import { effectIssues } from './effect-issues';
 import {
-    type Effect,
     EffectSchema,
-    isBakedStat,
-    isStaticEffect,
-    TIMED_STATS,
 } from './effects';
 import { AbilityKeySchema } from './effects-flag';
-import { isAreaTarget, PASSIVE_TARGETS, statFlag } from './kinds';
-import { nestedEffects } from './nested-effects';
 import { AbilityParamsSchema } from './params';
 import { PASSIVE_LIMIT_KINDS } from './passive-limits';
 import { isStaticCondition } from './static-condition';
-import { isActionScopedTrigger, type Trigger, TriggerSchema } from './triggers';
+import { TriggerSchema } from './triggers';
 
-import type { ErrorParams } from '@/lib/constants/api-errors';
 import { CLASS_COLUMN_KEY_RE } from '@/lib/constants/classes';
-import {
-    isPassiveOnlySystemEffectKind,
-    isSystemEffectKind,
-} from '@/lib/utils/abilities/registry/effects/system-rows';
 import {
     moduleVocab,
     type ModuleVocabId,
@@ -68,155 +58,6 @@ export const LimitsSchema = z.object({
         })
         .optional(),
 });
-
-type EffectIssue = { message: string; params?: ErrorParams };
-
-function passiveEffectIssues(
-    effect: Effect,
-    hasCondition: boolean
-): EffectIssue[] {
-    const issues: EffectIssue[] = [];
-
-        if (
-            effect.kind !== 'note' &&
-            effect.kind !== 'restoreSpellSlotLevels' &&
-            effect.kind !== 'movementMode' &&
-            effect.kind !== 'emitLight' &&
-            !isSystemEffectKind(effect.kind) &&
-            !isStaticEffect(effect)
-        ) {
-            issues.push({ message: 'abilities.validation.passiveEffectKinds' });
-        }
-
-        if ('duration' in effect && effect.duration)
-            issues.push({ message: 'abilities.validation.passiveNoDuration' });
-
-        if (
-            'target' in effect &&
-            effect.target &&
-            !PASSIVE_TARGETS.has(effect.target)
-        ) {
-            issues.push({ message: 'abilities.validation.passiveTarget' });
-        }
-
-        if (
-            effect.kind === 'modifyStat' &&
-            isBakedStat(effect.stat) &&
-            !statFlag(effect.stat, 'areaOk') &&
-            isAreaTarget(effect.target)
-        ) {
-            issues.push({
-                message: 'abilities.validation.bakedStatArea',
-                params: { stat: effect.stat },
-            });
-        }
-
-        if (
-            effect.kind === 'modifyStat' &&
-            isBakedStat(effect.stat) &&
-            hasCondition
-        ) {
-            issues.push({
-                message: 'abilities.validation.bakedStatCondition',
-                params: { stat: effect.stat },
-            });
-        }
-
-    return issues;
-}
-
-function triggeredEffectIssues(
-    effect: Effect,
-    trigger: Trigger,
-    hasCondition: boolean
-): EffectIssue[] {
-    const issues: EffectIssue[] = [];
-
-    if (isPassiveOnlySystemEffectKind(effect.kind))
-        issues.push({ message: 'abilities.validation.passiveEffectKinds' });
-
-    if ('target' in effect && isAreaTarget(effect.target)) {
-        issues.push({ message: 'abilities.validation.areaOnlyPassive' });
-    }
-
-    if (
-        effect.kind === 'modifyStat' &&
-        !(TIMED_STATS as readonly string[]).includes(effect.stat)
-    ) {
-        issues.push({
-            message: 'abilities.validation.statPassiveOnly',
-            params: { stat: effect.stat },
-        });
-    }
-
-    if (effect.kind === 'forcedAction' && trigger.event !== 'turnStart')
-        issues.push({ message: 'abilities.validation.forcedActionTurnStart' });
-
-    if (
-        effect.kind === 'maneuver' &&
-        trigger.event !== 'bonusAction' &&
-        trigger.event !== 'action'
-    ) {
-        issues.push({ message: 'abilities.validation.maneuverTrigger' });
-    }
-
-    if (
-        effect.kind === 'summon' &&
-        trigger.event !== 'bonusAction' &&
-        trigger.event !== 'action' &&
-        trigger.event !== 'kill'
-    ) {
-        issues.push({ message: 'abilities.validation.summonTrigger' });
-    }
-
-    if (
-        effect.kind === 'modifyStat' &&
-        statFlag(effect.stat, 'needsDuration') &&
-        !effect.duration
-    ) {
-        issues.push({ message: `abilities.validation.${effect.stat}NeedsDuration` });
-    }
-
-    if (
-        isStaticEffect(effect) &&
-        !effect.duration &&
-        !isActionScopedTrigger(trigger)
-    ) {
-        issues.push({ message: 'abilities.validation.durationRequired' });
-    }
-
-    for (const option of nestedEffects(effect) ?? [])
-        issues.push(...effectIssues(option, trigger, hasCondition));
-
-    return issues;
-}
-
-function effectIssues(
-    effect: Effect,
-    trigger: Trigger,
-    hasCondition: boolean
-): EffectIssue[] {
-    return [
-        ...(trigger.event === 'rest' ? restEffectIssues(effect) : []),
-        ...(trigger.event === 'passive'
-            ? passiveEffectIssues(effect, hasCondition)
-            : triggeredEffectIssues(effect, trigger, hasCondition)),
-    ];
-}
-
-const REST_EFFECT_KINDS = ['tempHp', 'heal', 'restoreSpellSlot'];
-
-const REST_TARGETS = [undefined, 'self', 'allAllies'];
-
-function restEffectIssues(effect: Effect): EffectIssue[] {
-    const target = 'target' in effect ? effect.target : undefined;
-
-    return !REST_EFFECT_KINDS.includes(effect.kind) ||
-        !REST_TARGETS.includes(target) ||
-        (effect.kind === 'restoreSpellSlot' && effect.level)
-        ? [{ message: 'abilities.validation.restEffects' }]
-        : [];
-}
 
 export const AbilitySchema = z
     .object({
@@ -455,3 +296,4 @@ export function parseAbilities(raw: unknown): Ability[] | null {
 
     return parsed.success ? parsed.data : null;
 }
+

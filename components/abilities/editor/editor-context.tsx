@@ -2,7 +2,7 @@
 
 import { createContext, useContext } from 'react';
 
-import type { AbilityError } from '@/lib/utils/abilities/editor';
+import type { AbilityError } from '@/lib/utils/abilities/editor-validation';
 import type { ClassColumn } from '@/types/classes';
 
 export interface AbilityEditorContextValue {

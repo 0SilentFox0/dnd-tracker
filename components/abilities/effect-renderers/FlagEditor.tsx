@@ -6,7 +6,7 @@ import { useAbilityEditor } from '@/components/abilities/editor/editor-context';
 import { FieldRenderer } from '@/components/abilities/fields/FieldRenderer';
 import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
 import { useTranslator } from '@/lib/i18n/use-translator';
-import { getAtPath, setAtPath } from '@/lib/utils/abilities/editor';
+import { getAtPath, setAtPath } from '@/lib/utils/abilities/editor-paths';
 import {
     FLAG_DEFAULTS,
     FLAG_FIELDS,

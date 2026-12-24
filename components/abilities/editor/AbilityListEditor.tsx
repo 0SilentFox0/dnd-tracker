@@ -10,7 +10,8 @@ import { AbilityEditorProvider } from './editor-context';
 
 import { HudSection } from '@/components/hud/form';
 import { useText } from '@/lib/i18n/use-text';
-import { validateAbilities, withFreshIds } from '@/lib/utils/abilities/editor';
+import { withFreshIds } from '@/lib/utils/abilities/editor';
+import { validateAbilities } from '@/lib/utils/abilities/editor-validation';
 import type { ConversionIssue } from '@/lib/utils/abilities/schema';
 import type { Ability } from '@/lib/utils/abilities/schema';
 import type { ClassColumn } from '@/types/classes';

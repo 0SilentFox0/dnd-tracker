@@ -2,7 +2,7 @@
 
 import { translateIssue } from '@/lib/i18n/translate-issue';
 import { useTranslator } from '@/lib/i18n/use-translator';
-import type { AbilityError } from '@/lib/utils/abilities/editor';
+import type { AbilityError } from '@/lib/utils/abilities/editor-validation';
 
 export function FieldErrors({
     errors,
