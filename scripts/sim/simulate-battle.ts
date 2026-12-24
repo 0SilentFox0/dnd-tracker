@@ -13,6 +13,7 @@ import {
     FAIR_HEROES,
     FAIR_UNITS,
     FAIR_WEAPONS,
+    HEROES,
     MECHANICS_CAMPAIGN_NAME,
     MECHANICS_UNITS,
     RACES,
@@ -27,7 +28,6 @@ import {
     UNITS,
 } from './simulate-battle-scenario';
 
-import { buildLibrary } from '@/data/library/build';
 import {
     BATTLE_LOG_RECENT_EVENTS,
     ParticipantSide,
@@ -66,6 +66,7 @@ import {
 } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
 import { countMarks } from '@/lib/utils/abilities/engine/effects/marks';
+import type { Ability } from '@/lib/utils/abilities/schema';
 import { applyBattleDelta } from '@/lib/utils/battle/client/apply-delta';
 import { attackDamageParts } from '@/lib/utils/battle/damage/attack-parts';
 import { PUSHER_DELTA_LIMIT_BYTES } from '@/lib/utils/battle/pipeline/limits';
@@ -86,7 +87,6 @@ import {
     buildTreeJson,
     racialNodeId,
 } from '@/lib/utils/skills/progression';
-import { racePassiveData } from '@/scripts/seed/seed-library-lib';
 import { d20RowData } from '@/scripts/shared/d20-row-data';
 import type { BattleMutationResponse, BattleScene } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
@@ -119,6 +119,7 @@ const deps: PipelineDeps = {
     loadRecentEvents: (battleId, limit) =>
         loadRecentEvents(prisma, battleId, limit),
     publish: () => {},
+    logLocale: async () => 'uk',
     rng: () => rolls.shift() ?? 0.5,
 };
 
@@ -151,6 +152,7 @@ async function seed() {
             name: SIM_CAMPAIGN_NAME,
             inviteCode: `SIM-${Date.now()}`,
             dmUserId: SIM_USER.id,
+            rules: DEFAULT_RULES as Prisma.InputJsonObject,
         },
     });
 
@@ -664,6 +666,17 @@ const MORALE = {
 
 const RACE_PASSIVES_CAMPAIGN_NAME = 'SIM: расові пасивки';
 
+const statBonuses = (abilities: Ability[]): Record<string, number> =>
+    Object.fromEntries(
+        abilities
+            .flatMap((a) => (a.trigger.event === 'passive' ? a.effects : []))
+            .flatMap((e) =>
+                e.kind === 'modifyStat' && typeof e.flat === 'number'
+                    ? [[e.stat, e.flat]]
+                    : []
+            )
+    );
+
 async function racePassivesCheck() {
     console.info('\n🧬 Расові пасивки: учасник з персонажа кожної раси');
     await prisma.campaign.deleteMany({
@@ -675,6 +688,7 @@ async function racePassivesCheck() {
             name: RACE_PASSIVES_CAMPAIGN_NAME,
             inviteCode: `SIMR-${Date.now()}`,
             dmUserId: SIM_USER.id,
+            rules: DEFAULT_RULES as Prisma.InputJsonObject,
         },
     });
 
@@ -729,13 +743,15 @@ async function racePassivesCheck() {
             p.combatStats.armorClass
         );
 
-    for (const race of buildLibrary().races) {
-        const data = racePassiveData(race);
+    for (const race of HEROES.rows('races')) {
+        const name = String(race.name);
 
-        const p = await build(race.name, {
-            passiveAbility: data.passiveAbility as Prisma.InputJsonValue,
-            abilities: data.abilities as unknown as Prisma.InputJsonValue,
+        const p = await build(name, {
+            passiveAbility: race.passiveAbility as Prisma.InputJsonValue,
+            abilities: race.abilities as Prisma.InputJsonValue,
         });
+
+        const bonuses = statBonuses(race.abilities as Ability[]);
 
         const keys = [
             'strength',
@@ -747,29 +763,27 @@ async function racePassivesCheck() {
         ] as const;
 
         check(
-            `${race.name}: бонуси характеристик у учаснику`,
+            `${name}: бонуси характеристик у учаснику`,
             keys.every(
-                (k) =>
-                    p.abilities[k] - base.abilities[k] ===
-                    (race.passive.stats[k] ?? 0)
+                (k) => p.abilities[k] - base.abilities[k] === (bonuses[k] ?? 0)
             ),
             keys.map((k) => p.abilities[k] - base.abilities[k]).join('/')
         );
 
-        if (race.key === 'dwarves')
+        if (race.slug === 'dwarves')
             check(
                 'Гноми: AC +1',
                 armor(p) === armor(base) + 1,
                 `${armor(base)} → ${armor(p)}`
             );
 
-        if (race.key === 'demons')
+        if (race.slug === 'demons')
             check(
                 'Демони: опір вогню 50 %',
                 applyResistance(p, 20, 'fire').finalDamage === 10
             );
 
-        if (race.key === 'necromancers')
+        if (race.slug === 'necromancers')
             check(
                 'Некроманти: мораль завжди 0, імунітет до отрути',
                 hasImmunity(p, 'poison') &&
@@ -779,21 +793,21 @@ async function racePassivesCheck() {
                     ).value === 0
             );
 
-        if (race.key === 'mages')
+        if (race.slug === 'mages')
             check(
                 'Маги: опір шкоді заклять 15 %',
                 applyResistance(p, 20, 'magic', { fromSpell: true })
                     .finalDamage === 17
             );
 
-        if (race.key === 'elves')
+        if (race.slug === 'elves')
             check(
                 'Ельфи: +1 до влучання всіх атак',
                 collectModifiers([p], p.basicInfo.id, { stat: 'attackBonus' })
                     .flat === 1
             );
 
-        if (race.key === 'humans')
+        if (race.slug === 'humans')
             check(
                 'Люди: +1 мораль союзникам на 2 раунди на старті',
                 effectiveMorale(
@@ -1441,6 +1455,7 @@ async function seedFair() {
             name: FAIR_CAMPAIGN_NAME,
             inviteCode: `SIMF-${Date.now()}`,
             dmUserId: SIM_USER.id,
+            rules: DEFAULT_RULES as Prisma.InputJsonObject,
         },
     });
 
@@ -1691,6 +1706,7 @@ async function newMechanics() {
             name: MECHANICS_CAMPAIGN_NAME,
             inviteCode: `SIMM-${Date.now()}`,
             dmUserId: SIM_USER.id,
+            rules: DEFAULT_RULES as Prisma.InputJsonObject,
         },
     });
 
@@ -1943,6 +1959,7 @@ async function racialMechanics() {
             name: RACIAL_CAMPAIGN_NAME,
             inviteCode: `SIMR-${Date.now()}`,
             dmUserId: SIM_USER.id,
+            rules: DEFAULT_RULES as Prisma.InputJsonObject,
         },
     });
 
@@ -2243,6 +2260,7 @@ async function spellModel() {
             name: SPELL_MODEL_CAMPAIGN_NAME,
             inviteCode: `SIMS-${Date.now()}`,
             dmUserId: SIM_USER.id,
+            rules: DEFAULT_RULES as Prisma.InputJsonObject,
         },
     });
 

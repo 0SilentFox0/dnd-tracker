@@ -1,10 +1,10 @@
 import type { Prisma } from '@prisma/client';
 
 import '@/lib/utils/rules/systems/registry';
-import { LIBRARY_SOURCE } from '@/data/library/build';
 import type { Ability } from '@/lib/utils/abilities/schema';
 import { weaponStatsColumns } from '@/lib/utils/artifacts/weapon-stats';
-import { unitRow } from '@/scripts/seed/seed-library-lib';
+import { d20RowData } from '@/scripts/shared/d20-row-data';
+import { packLibrary } from '@/scripts/shared/pack-library';
 
 export const SIM_USER = {
     id: 'sim-dm-user',
@@ -353,21 +353,22 @@ export const UNITS = {
 
 export const FAIR_CAMPAIGN_NAME = 'SIM: рівні бої';
 
-const noRefs = {
-    groups: new Map<string, string>(),
-    spells: new Map<string, string>(),
-};
+export const HEROES = packLibrary('heroes-homm', 'uk');
 
-function libraryDemon(key: string) {
-    const unit = LIBRARY_SOURCE.units.find((u) => u.key === key);
+/** Unit columns without the keys of the pack; the caller gives the race of its campaign. */
+function packUnit(slug: string) {
+    const {
+        id: _id,
+        slug: _slug,
+        raceId: _raceId,
+        ...columns
+    } = HEROES.bySlug('units', slug);
 
-    if (!unit) throw new Error(`Юніта «${key}» немає в бібліотеці`);
-
-    return unitRow({ ...unit, raceKey: null }, noRefs, new Map());
+    return d20RowData(columns);
 }
 
 export const FAIR_UNITS = ['demons-imp', 'demons-succubus', 'demons-devil'].map(
-    libraryDemon
+    packUnit
 );
 
 export const FAIR_HEROES = [
@@ -590,7 +591,7 @@ export const RACIAL_CAMPAIGN_NAME = 'SIM: расові механіки';
 
 export const DEMON_RACE = { name: 'Демони', abilities: json([]) };
 
-export const DEMON_UNIT = libraryDemon('demons-imp');
+export const DEMON_UNIT = packUnit('demons-imp');
 
 export const RACIAL_UNITS = [
     {

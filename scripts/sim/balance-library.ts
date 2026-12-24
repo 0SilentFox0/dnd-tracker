@@ -1,14 +1,11 @@
 #!/usr/bin/env tsx
 import type { Prisma } from '@prisma/client';
-import { execFileSync } from 'node:child_process';
 import { z } from 'zod';
 
 import { awaitsMoraleCheck } from './morale-gate';
-import { SIM_PLAYER, SIM_USER } from './simulate-battle-scenario';
-import { FAIR_WEAPONS } from './simulate-battle-scenario';
+import { FAIR_WEAPONS, SIM_PLAYER, SIM_USER } from './simulate-battle-scenario';
 
-import { LIBRARY_ARTIFACT_SETS } from '@/data/library/artifacts';
-import { RACES } from '@/data/library/races';
+import { ARTIFACT_GRID_9 } from '@/lib/constants/artifacts';
 import {
     BATTLE_LOG_RECENT_EVENTS,
     ParticipantSourceType,
@@ -34,6 +31,7 @@ import { loadSpellsFromDb } from '@/lib/server/battles/spell/load-spells-db';
 import { loadBattle } from '@/lib/server/battles/store/load-battle';
 import { saveBattle } from '@/lib/server/battles/store/save-battle';
 import { mutateSystemOperation } from '@/lib/server/battles/system-operations';
+import { createCampaignForUser } from '@/lib/server/campaigns/create-campaign';
 import { systemServerOf } from '@/lib/server/systems/lookup';
 import {
     buildPartyPower,
@@ -61,6 +59,7 @@ import {
     usableAbilities,
 } from '@/lib/utils/battle/view';
 import { rollDiceList } from '@/lib/utils/common/dice';
+import { byName } from '@/lib/utils/common/text';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import {
     branchLevelNodeId,
@@ -70,6 +69,7 @@ import {
     type TreeNodes,
 } from '@/lib/utils/skills/progression';
 import { d20RowData } from '@/scripts/shared/d20-row-data';
+import { importPack } from '@/scripts/templates/lib/import-pack';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleMutationResponse, BattleScene } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
@@ -85,6 +85,8 @@ if (!/@(localhost|127\.0\.0\.1)[:/]/.test(url)) {
 
 const CAMPAIGN_NAME = 'SIM: баланс бібліотеки';
 
+const PACK = 'heroes-homm';
+
 const arg = (name: string, fallback: string) =>
     process.argv.find((a) => a.startsWith(`--${name}=`))?.split('=')[1] ??
     fallback;
@@ -95,7 +97,7 @@ const LEVELS = arg('levels', '3,6,10').split(',').map(Number);
 
 const TIER_OF_LEVEL: Record<number, number> = { 3: 1, 6: 4, 10: 7 };
 
-const RACE_KEYS = arg('races', RACES.map((r) => r.key).join(',')).split(',');
+const RACE_SLUGS = arg('races', '').split(',').filter(Boolean);
 
 const REUSE = process.argv.includes('--reuse');
 
@@ -104,9 +106,9 @@ const SETS = process.argv.includes('--sets');
 const FIXED_ROSTER = process.argv.includes('--fixed-roster');
 
 const BUILD_SET: Record<string, string> = {
-    martial: 'Дух лева',
-    caster: 'Регалії Сар-Іссуса',
-    leader: 'Мрія лучника',
+    martial: 'set-lions-spirit',
+    caster: 'set-sar-issus',
+    leader: 'set-archers-dream',
 };
 
 const STEP_LIMIT = 500;
@@ -221,6 +223,7 @@ const deps: PipelineDeps = {
     loadRecentEvents: (battleId, limit) =>
         loadRecentEvents(prisma, battleId, limit),
     publish: () => {},
+    logLocale: async () => 'uk',
     rng: () => rng(),
 };
 
@@ -371,15 +374,17 @@ function pickSpell(
         score: number;
     } | null = null;
 
-    for (const id of actor.spellcasting.knownSpells) {
-        const spell = spellById.get(id);
+    // equal scores: the pick must not depend on the random ids of the rows
+    const known = actor.spellcasting.knownSpells
+        .flatMap((id) => spellById.get(id) ?? [])
+        .sort(byName);
 
+    for (const spell of known) {
         const slot =
-            spell &&
-            (actor.spellcasting.spellSlots[String(spell.level)] ??
-                actor.spellcasting.spellSlots.universal);
+            actor.spellcasting.spellSlots[String(spell.level)] ??
+            actor.spellcasting.spellSlots.universal;
 
-        if (!spell || !slot || slot.current <= 0) continue;
+        if (!slot || slot.current <= 0) continue;
 
         const effects = (spell.spellEffects as Array<{ kind: string }>) ?? [];
 
@@ -831,22 +836,23 @@ async function setupCampaign() {
         create: SIM_PLAYER,
     });
 
-    const campaign = await prisma.campaign.create({
-        data: {
-            name: CAMPAIGN_NAME,
-            inviteCode: `SIMB-${Date.now()}`,
-            dmUserId: SIM_USER.id,
-            kind: 'campaign',
-        },
+    const { templateId, perKind } = await importPack(PACK, {
+        owner: SIM_USER.id,
     });
 
-    await prisma.campaignMember.create({
-        data: {
-            campaignId: campaign.id,
-            userId: SIM_USER.id,
-            role: CampaignRole.DM,
-        },
-    });
+    if (!templateId || Object.values(perKind).some((c) => c.errors > 0))
+        throw new Error(`Пакет ${PACK} не імпортовано`);
+
+    const created = await createCampaignForUser(
+        SIM_USER.id,
+        { name: CAMPAIGN_NAME, templateId, contentLocale: 'uk' },
+        { locale: 'uk', defer: () => {} }
+    );
+
+    if (!created.ok) throw new Error(`Шаблон ${PACK}: ${created.status}`);
+
+    const { campaign } = created;
+
     await prisma.campaignMember.create({
         data: {
             campaignId: campaign.id,
@@ -854,23 +860,6 @@ async function setupCampaign() {
             role: CampaignRole.PLAYER,
         },
     });
-
-    const run = (script: string, ...args: string[]) =>
-        execFileSync(
-            'pnpm',
-            [
-                'exec',
-                'tsx',
-                '--env-file=.env.local',
-                '--tsconfig',
-                'tsconfig.scripts.json',
-                script,
-                ...args,
-            ],
-            { stdio: 'inherit' }
-        );
-
-    run('scripts/seed/seed-library.ts', campaign.id);
 
     return campaign.id;
 }
@@ -948,30 +937,21 @@ async function createParty(
         let equipped: Record<string, string> = { mainHand: weapons[b.weapon] };
 
         if (withSets) {
-            const librarySet = LIBRARY_ARTIFACT_SETS.find(
-                (s) => s.name === BUILD_SET[b.key]
-            );
-
-            if (!librarySet)
-                throw new Error(
-                    `Сет «${BUILD_SET[b.key]}» не знайдено в бібліотеці`
-                );
-
-            const rows = await prisma.artifact.findMany({
-                where: {
-                    campaignId,
-                    name: { in: librarySet.artifacts.map((a) => a.name) },
-                },
-                select: { id: true, name: true },
+            const set = await prisma.artifactSet.findFirstOrThrow({
+                where: { campaignId, slug: BUILD_SET[b.key] },
+                select: { id: true },
             });
 
-            const idByName = new Map(rows.map((r) => [r.name, r.id]));
+            const rows = await prisma.artifact.findMany({
+                where: { campaignId, setId: set.id },
+                select: { id: true, slot: true },
+            });
 
             const setSlots = Object.fromEntries(
-                librarySet.artifacts.flatMap((a) =>
-                    idByName.has(a.name)
-                        ? [[a.slot, idByName.get(a.name) as string]]
-                        : []
+                ARTIFACT_GRID_9.flatMap(({ key, slotType }) =>
+                    rows
+                        .filter((r) => r.slot === slotType)
+                        .map((r) => [key, r.id])
                 )
             );
 
@@ -1066,19 +1046,19 @@ async function main() {
         ).map((k) => [k.id, k.name])
     );
 
-    const library = await loadUnitLibraryStats(campaignId, DEFAULT_RULES);
+    const library = (
+        await loadUnitLibraryStats(campaignId, DEFAULT_RULES)
+    ).sort(byName);
 
     const raceRows = await prisma.race.findMany({
         where: { campaignId },
-        select: { id: true, name: true },
+        select: { id: true, slug: true },
+        orderBy: { slug: 'asc' },
     });
 
-    const raceIds = new Map(
-        RACES.map((r) => [
-            r.key,
-            raceRows.find((row) => row.name === r.name)?.id,
-        ])
-    );
+    const raceIds = new Map(raceRows.map((r) => [String(r.slug), r.id]));
+
+    const raceSlugs = RACE_SLUGS.length ? RACE_SLUGS : [...raceIds.keys()];
 
     console.info(`Кампанія ${campaignId}, прогонів на зв'язку: ${RUNS}`);
     console.info(
@@ -1128,7 +1108,7 @@ async function main() {
                 `${partyKey} L${level}: влучання +${party.toHit?.toFixed(1)} (частка зброї ${party.weaponShare?.toFixed(2)}), КД ${party.ac?.toFixed(1)}`
             );
 
-            for (const raceKey of RACE_KEYS) {
+            for (const raceKey of raceSlugs) {
                 const raceId = raceIds.get(raceKey);
 
                 if (!raceId)
