@@ -5,7 +5,7 @@ import { buildStampBatch, createStampCache } from '@/lib/utils/canvas/terrain/st
 import { drawStampPass } from '@/lib/utils/canvas/terrain/stamp-draw';
 import type { StampProgram } from '@/lib/utils/canvas/terrain/stamp-program';
 import type { GroundSampler } from '@/lib/utils/canvas/terrain/world/ground-sample';
-import { makeWorldSprites } from '@/lib/utils/canvas/terrain/world/sprites';
+import { isWorldSprite, makeWorldSprites } from '@/lib/utils/canvas/terrain/world/sprites';
 import type { TerrainScene, TerrainStamp } from '@/types/terrain';
 
 const ATLAS_UNIT = 2;
@@ -21,8 +21,6 @@ export interface StampLayer {
     setAuto(auto: AutoColumns): void;
     /** The next batch goes without the automatic stamps; the one on screen stays. */
     dropAuto(): void;
-    /** Drawings of the automatic stamps of a world. */
-    setSprites(scene: TerrainScene): void;
     /** The next batch packs its pictures from scratch: a bake does not depend on what was edited before it. */
     renew(): void;
     /** Builds the batch when something changed; `ground` tints the stamps of a world. */
@@ -63,6 +61,21 @@ export function createStampLayer(gl: WebGL2RenderingContext, program: StampProgr
         dirty = true;
     }
 
+    /** The drawn trees and mountains of a schematic world; a painted one has none. */
+    function spritesOf({ style, seed }: TerrainScene): Map<string, TexImageSource> {
+        const key = `${style}:${seed}`;
+
+        if (key !== spritesKey && auto.names.some(isWorldSprite)) {
+            // the new pictures have the names of the old ones, so the kept sheet would not take them
+            if (sprites.size) cache.atlas.reset();
+
+            spritesKey = key;
+            sprites = makeWorldSprites(style, seed);
+        }
+
+        return sprites;
+    }
+
     return {
         set(nextStamps, nextImages, nextAuto = auto) {
             if (nextStamps === stamps && nextImages === images && nextImages.size === imageCount && nextAuto === auto) {
@@ -79,16 +92,6 @@ export function createStampLayer(gl: WebGL2RenderingContext, program: StampProgr
         setAuto,
         dropAuto() {
             auto = NO_AUTO_STAMPS;
-        },
-        setSprites({ style, seed }) {
-            const key = `${style}:${seed}`;
-
-            if (key === spritesKey) return;
-
-            spritesKey = key;
-            sprites = makeWorldSprites(style, seed);
-            // the new pictures have the names of the old ones, so the kept sheet would not take them
-            cache.atlas.reset();
         },
         renew() {
             cache.atlas.reset();
@@ -109,7 +112,7 @@ export function createStampLayer(gl: WebGL2RenderingContext, program: StampProgr
 
             const batch =
                 scene.mode === 'world'
-                    ? buildStampBatch(scene, stamps, new Map([...images, ...sprites]), auto, ground, cache)
+                    ? buildStampBatch(scene, stamps, new Map([...images, ...spritesOf(scene)]), auto, ground, cache)
                     : buildStampBatch(scene, stamps, images, NO_AUTO_STAMPS, {}, cache);
 
             count = batch.count;

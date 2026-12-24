@@ -250,7 +250,6 @@ describe('drawn trees and mountains of a schematic world', () => {
     function shown() {
         const { layer, frame } = layerOf(world);
 
-        layer.setSprites(world);
         layer.set([], noImages, auto);
         expect(frame()).toEqual({ whole: 1, patches: 0, batches: 1 });
 
@@ -264,10 +263,28 @@ describe('drawn trees and mountains of a schematic world', () => {
         const { layer, frame } = shown();
 
         layer.dropAuto();
-        layer.setSprites(next);
         layer.setAuto(auto);
 
         expect(frame(next).whole).toBe(1);
+    });
+
+    it('a painted world draws no sprites, and another seed leaves its pictures in place', () => {
+        const painted: TerrainScene = { ...world, stampLook: 'painted' };
+
+        const { layer, frame } = layerOf(painted);
+
+        const carpet = packAutoStamps(files.slice(0, 4).map((name, i) => ({ name, x: 100 * i, y: 100, w: 0, h: 0, k: 0.3, f: 0 as const })));
+
+        layer.set([], images, carpet);
+        expect(frame().whole).toBe(1);
+
+        const canvases = vi.spyOn(document, 'createElement');
+
+        layer.dropAuto();
+        layer.setAuto(carpet);
+
+        expect(frame({ ...painted, seed: 4 })).toEqual({ whole: 0, patches: 0, batches: 1 });
+        expect(canvases).not.toHaveBeenCalled();
     });
 
     it('the stamps on screen stay until the new ones are scattered', () => {
@@ -276,13 +293,11 @@ describe('drawn trees and mountains of a schematic world', () => {
         const next = { ...world, seed: 4 };
 
         layer.dropAuto();
-        layer.setSprites(next);
         layer.set([], noImages);
 
         expect(frame(next).batches).toBe(1);
 
         layer.dropAuto();
-        layer.setSprites({ ...world, seed: 5 });
 
         expect(frame({ ...world, seed: 5 }).batches).toBe(0);
     });

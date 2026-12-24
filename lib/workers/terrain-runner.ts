@@ -1,5 +1,5 @@
 import type { TerrainPost, TerrainWorker } from './terrain-client';
-import type { GroundUpdate, MaskUpdate, TerrainJob, TerrainJobKind, TerrainJobResults, TerrainJobs, TerrainResult } from './terrain-jobs';
+import type { GroundUpdate, MaskUpdate, Scatter, TerrainJob, TerrainJobKind, TerrainJobResults, TerrainJobs, TerrainResult } from './terrain-jobs';
 
 import { encodeOpaqueImage } from '@/lib/utils/canvas/encode-opaque';
 import { buffersOf } from '@/lib/utils/canvas/terrain/auto-columns';
@@ -7,11 +7,12 @@ import { createPictureDesk } from '@/lib/utils/canvas/terrain/picture';
 import { drawStyleCards, drawSwatches } from '@/lib/utils/canvas/terrain/settlement/thumbs';
 import { waterField } from '@/lib/utils/canvas/terrain/settlement/water-tex';
 import { scatterColumns } from '@/lib/utils/canvas/terrain/world/auto-entries';
+import { scatterParamsOf } from '@/lib/utils/canvas/terrain/world/scatter-key';
 import { generateLocationScene } from '@/lib/utils/terrain/generate/settlement/scene';
-import { generateWorld } from '@/lib/utils/terrain/generate/world';
+import { generateWorldDetail } from '@/lib/utils/terrain/generate/world';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { applyDiff } from '@/lib/utils/terrain/mask/tiles';
-import { isBlank } from '@/lib/utils/terrain/world/blur';
+import { type BlurredChannel, createBlurMemo, isBlank, type MaskPrints } from '@/lib/utils/terrain/world/blur';
 import { biomeFields } from '@/lib/utils/terrain/world/stamp-grade';
 
 function encode({ pixels, w, h, quality }: TerrainJobs['encode']): Promise<Blob> {
@@ -26,15 +27,29 @@ function encode({ pixels, w, h, quality }: TerrainJobs['encode']): Promise<Blob>
     return encodeOpaqueImage({ toBlob: (type, q) => canvas.convertToBlob({ type, quality: q }) }, quality);
 }
 
+/** The map with its stamps: they need the fields the generator leaves, and the masks are still at hand. */
+function world(req: TerrainJobs['generate']['req']): TerrainJobResults['generate'] {
+    const { scene, masks, blurred } = generateWorldDetail(req);
+
+    const fields = biomeFields(masks, blurred).map((field) => (isBlank(field) ? null : field));
+
+    return { scene, masks, scatter: { stamps: scatterColumns(masks, scatterParamsOf(scene), blurred), ground: { w: masks.w, h: masks.h, fields } } };
+}
+
+const scatterBuffers = ({ stamps, ground }: Scatter): Transferable[] => [
+    ...buffersOf(stamps),
+    ...ground.fields.flatMap((field) => (field ? [field.buffer] : [])),
+];
+
 /** Buffers made for the answer only; the masks of a scatter and its blurs stay in the worker. */
 export function transferOf(value: TerrainResult['value']): Transferable[] {
     if (!value) return [];
 
     if ('flow' in value) return [value.m.buffer, value.flow.buffer];
 
-    if ('masks' in value) return value.masks.data.map((mask) => mask.buffer);
+    if ('masks' in value) return [...value.masks.data.map((mask) => mask.buffer), ...('scatter' in value && value.scatter ? scatterBuffers(value.scatter) : [])];
 
-    if ('ground' in value) return [...buffersOf(value.stamps), ...value.ground.fields.flatMap((field) => (field ? [field.buffer] : []))];
+    if ('ground' in value) return scatterBuffers(value);
 
     return [];
 }
@@ -45,11 +60,17 @@ export function createTerrainRunner() {
 
     let sent: Float32Array[] | null = null;
 
+    const prints: MaskPrints = new Map();
+
     function sync(update: MaskUpdate): MaskSet {
         if (update.kind === 'full') {
             held = update.masks;
             sent = null;
-        } else if (held) applyDiff(held, update.tiles.map((tile) => ({ ...tile, after: tile.before })), 'redo');
+            prints.clear();
+        } else if (held) {
+            applyDiff(held, update.tiles.map((tile) => ({ ...tile, after: tile.before })), 'redo');
+            update.tiles.forEach(({ mask }) => prints.delete(mask));
+        }
 
         if (!held) throw new Error('terrain worker: a tile update without masks');
 
@@ -57,8 +78,8 @@ export function createTerrainRunner() {
     }
 
     /** A blur of unchanged masks is the same object, so the comparison costs nothing. */
-    function groundOf(masks: MaskSet): GroundUpdate {
-        const [before, now] = [sent, biomeFields(masks)];
+    function groundOf(masks: MaskSet, blurred: BlurredChannel): GroundUpdate {
+        const [before, now] = [sent, biomeFields(masks, blurred)];
 
         sent = now;
 
@@ -84,7 +105,7 @@ export function createTerrainRunner() {
             return held;
         },
         run(job: TerrainJob): TerrainJobResults[TerrainJob['kind']] | Promise<TerrainJobResults['encode' | 'preview' | 'bake' | 'swatches' | 'cards']> {
-            if (job.kind === 'generate') return generateWorld(job.req);
+            if (job.kind === 'generate') return world(job.req);
 
             if (job.kind === 'settlement') return generateLocationScene(job.req, job.params, job.names);
 
@@ -102,7 +123,9 @@ export function createTerrainRunner() {
 
             const masks = sync(job.update);
 
-            return { stamps: scatterColumns(masks, job.params), ground: groundOf(masks) };
+            const blurred = createBlurMemo(masks, prints);
+
+            return { stamps: scatterColumns(masks, job.params, blurred), ground: groundOf(masks, blurred) };
         },
     };
 

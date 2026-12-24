@@ -93,8 +93,6 @@ export function createWorldLayers(gl: WebGL2RenderingContext, triVao: WebGLVerte
                 stamps.dropAuto();
                 pass.markMasksDirty();
             }
-
-            stamps.setSprites(next);
         },
         touchMasks(set, dirty, only) {
             const resized = set.w !== masks?.w || set.h !== masks.h;

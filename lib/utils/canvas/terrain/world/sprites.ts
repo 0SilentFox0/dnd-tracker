@@ -21,7 +21,12 @@ const INK_PROTO_SIZE: Partial<Record<AutoStampKind, { w: number; h: number }>> =
 export const spriteProtoSize = (style: TerrainStyle, kind: AutoStampKind) =>
     (style === 'ink' && INK_PROTO_SIZE[kind]) || SPRITE_PROTO_SIZE[kind];
 
-export const autoStampName = (kind: AutoStampKind, v: number) => `auto:${kind}:${v}`;
+const SPRITE = 'auto:';
+
+export const autoStampName = (kind: AutoStampKind, v: number) => `${SPRITE}${kind}:${v}`;
+
+/** Drawn by `makeWorldSprites`, unlike the pictures of the catalog. */
+export const isWorldSprite = (name: string) => name.startsWith(SPRITE);
 
 const VARIANTS = 8;
 

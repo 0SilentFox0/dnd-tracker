@@ -43,10 +43,17 @@ export interface GroundUpdate {
     fields: (Float32Array | null | undefined)[];
 }
 
+/** The automatic stamps of a world and the ground under the ones placed by hand. */
+export interface Scatter {
+    stamps: AutoColumns;
+    ground: GroundUpdate;
+}
+
 export interface TerrainJobResults {
-    generate: { scene: TerrainScene; masks: MaskSet };
+    /** Made on the page a map comes without its stamps. */
+    generate: { scene: TerrainScene; masks: MaskSet; scatter?: Scatter };
     settlement: { scene: TerrainScene; masks: MaskSet };
-    scatter: { stamps: AutoColumns; ground: GroundUpdate };
+    scatter: Scatter;
     encode: Blob;
     water: WaterField | null;
     /** Null where a worker cannot draw. */

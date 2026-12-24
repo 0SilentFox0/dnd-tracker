@@ -1,13 +1,13 @@
-import { atlasToneOf, stampLookOf, worldScaleOf } from '@/lib/constants/terrain/world-channels';
 import type { AutoColumns } from '@/lib/utils/canvas/terrain/auto-columns';
 import { scatterColumns } from '@/lib/utils/canvas/terrain/world/auto-entries';
 import type { GroundSampler } from '@/lib/utils/canvas/terrain/world/ground-sample';
+import { takeScatter } from '@/lib/utils/canvas/terrain/world/ready-scatter';
 import { createScatterFeed } from '@/lib/utils/canvas/terrain/world/scatter-feed';
-import { scatterKeyOf } from '@/lib/utils/canvas/terrain/world/scatter-key';
+import { scatterKeyOf, scatterParamsOf } from '@/lib/utils/canvas/terrain/world/scatter-key';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type { TerrainWorker } from '@/lib/workers/terrain-client';
-import type { GroundUpdate, ScatterParams } from '@/lib/workers/terrain-jobs';
+import type { GroundUpdate } from '@/lib/workers/terrain-jobs';
 import type { TerrainScene } from '@/types/terrain';
 
 export interface AutoScatter {
@@ -22,15 +22,6 @@ export interface AutoScatter {
     renew(): Promise<void>;
     dispose(): void;
 }
-
-const paramsOf = (scene: TerrainScene): ScatterParams => ({
-    size: scene.size,
-    seed: scene.seed,
-    style: scene.style,
-    worldScale: worldScaleOf(scene),
-    look: stampLookOf(scene),
-    tone: atlasToneOf(scene),
-});
 
 /** Automatic stamps of a world: which scatter is current, where it runs and when its result is shown. */
 export function createAutoScatter(
@@ -53,6 +44,9 @@ export function createAutoScatter(
     let disposed = false;
 
     let last: AutoColumns | null = null;
+
+    /** The stamps came with the map: the worker has not seen its masks yet. */
+    let unseen = false;
 
     function show(auto: AutoColumns): void {
         last = auto;
@@ -79,7 +73,7 @@ export function createAutoScatter(
         performance.clearMeasures('terrain:scatter');
         performance.mark('terrain:scatter-start');
 
-        const auto = scatterColumns(set, paramsOf(scene));
+        const auto = scatterColumns(set, scatterParamsOf(scene));
 
         performance.measure('terrain:scatter', 'terrain:scatter-start');
         show(auto);
@@ -89,8 +83,18 @@ export function createAutoScatter(
         if (scene && set && changed) {
             changed = false;
             on.settled();
-            on.ground.expect();
-            feed.request(paramsOf(scene));
+
+            const made = takeScatter(scene, set);
+
+            if (made) {
+                unseen = true;
+                feed.outdate();
+                on.ground.take(made.ground, true);
+                show(made.stamps);
+            } else {
+                on.ground.expect();
+                feed.request(scatterParamsOf(scene));
+            }
         }
 
         onReady();
@@ -121,6 +125,13 @@ export function createAutoScatter(
             set = next;
             changed = true;
             feed.touch(next, dirty, only);
+
+            if (!unseen || !dirty || !scene) return;
+
+            // the worker gets the masks while the stroke goes on, so its end sends only tiles; the answer itself is not for show
+            unseen = false;
+            feed.request(scatterParamsOf(scene));
+            feed.outdate();
         },
         settle,
         settleAsync,
