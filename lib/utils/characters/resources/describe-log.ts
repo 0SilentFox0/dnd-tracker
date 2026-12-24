@@ -182,10 +182,14 @@ export function describeCharacterLog(
 
             if (travel && typeof travel === 'object')
                 return {
-                    key: 'rest.log.spellTravel',
+                    key: travel.markerName
+                        ? 'rest.log.spellTravel'
+                        : 'rest.log.spellTravelSecret',
                     params: {
                         spell: String(d.name ?? ''),
-                        marker: String(travel.markerName ?? ''),
+                        ...(travel.markerName && {
+                            marker: travel.markerName,
+                        }),
                         companions: travel.companions ?? 0,
                     },
                 };

@@ -2,7 +2,7 @@ import { listLayerInputsOf } from '@/lib/server/world/layer-store';
 import { readWorldMapDetails } from '@/lib/server/world/map-store';
 import { activePlayerHeroes } from '@/lib/server/world/travel-store';
 import { readViewerScope } from '@/lib/server/world/view-handlers';
-import { visibleMarkerIds } from '@/lib/utils/world/player-view';
+import { layerVisibleTo, visibleMarkerIds } from '@/lib/utils/world/player-view';
 
 /** Ids of the markers on `mapIds` the player sees on the world map now. */
 export async function visibleMarkersOf(
@@ -36,4 +36,22 @@ export async function visibleMarkersOf(
             }),
         ])
     );
+}
+
+/** Such a marker stays hidden from the player even where their hero stands. */
+export async function isOnHiddenLayer(
+    campaignId: string,
+    userId: string,
+    { mapId, layerId }: { mapId: string; layerId: string | null }
+): Promise<boolean> {
+    if (!layerId) return false;
+
+    const [heroes, layers] = await Promise.all([
+        activePlayerHeroes(campaignId, { controlledBy: userId }),
+        listLayerInputsOf([mapId]),
+    ]);
+
+    const layer = layers.get(mapId)?.find((l) => l.id === layerId);
+
+    return !layer || !layerVisibleTo(layer, heroes.map((h) => h.id));
 }

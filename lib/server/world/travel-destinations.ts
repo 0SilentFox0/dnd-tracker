@@ -121,5 +121,9 @@ export async function knownDestination(
 
     const { id, revealRadius, width, height } = row.map;
 
-    return { dest: { id, revealRadius, width, height }, marker: toPlace(marker) };
+    return {
+        dest: { id, revealRadius, width, height },
+        marker: toPlace(marker),
+        layerId: marker.layerId,
+    };
 }

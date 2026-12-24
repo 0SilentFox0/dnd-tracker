@@ -199,6 +199,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())('places a viewer knows', () => {
         ).toEqual({
             dest: { id: W.root, revealRadius: 0.1, width: 1000, height: 1000 },
             marker: { id: wid('lit'), name: wid('lit'), ...LIT },
+            layerId: null,
         });
         expect(
             await knownDestination('another', W.annHero, dm, wid('lit'))

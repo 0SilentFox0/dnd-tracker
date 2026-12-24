@@ -12,6 +12,7 @@ import {
     commitTravel,
     readPositions,
 } from '@/lib/server/world/travel-store';
+import { isOnHiddenLayer } from '@/lib/server/world/visible-markers';
 import type { WorldChange } from '@/lib/server/world/world-change';
 import { publishWorldChanged } from '@/lib/server/world/world-events';
 import { worldTravelOf } from '@/lib/utils/spells/model/execution';
@@ -76,13 +77,23 @@ export async function prepareSpellTravel(
 
     await assertNotInActiveBattle(campaignId, ids);
 
-    return { campaignId, ids, positions, ...target };
+    const { layerId, ...arrival } = target;
+
+    const secret =
+        access.isDM &&
+        (await isOnHiddenLayer(campaignId, character.controlledBy, {
+            mapId: target.dest.id,
+            layerId,
+        }));
+
+    return { campaignId, ids, positions, ...arrival, secret };
 }
 
-export const travelLogOf = ({ dest, marker, ids }: PreparedTravel) => ({
+export const travelLogOf = ({ dest, marker, ids, secret }: PreparedTravel) => ({
     mapId: dest.id,
     markerName: marker.name,
     companions: ids.length - 1,
+    ...(secret && { secret }),
 });
 
 export const commitSpellTravel = (

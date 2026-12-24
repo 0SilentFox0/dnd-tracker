@@ -152,6 +152,14 @@ describe('describeCharacterLog', () => {
         ],
         [
             {
+                kind: 'spell_cast',
+                data: { name: 'Teleport', travel: { companions: 0 } },
+            },
+            'rest.log.spellTravelSecret',
+            '✨ Teleport: перенесення',
+        ],
+        [
+            {
                 kind: 'dm_request',
                 data: { name: 'Augury', question: 'Безпечно?' },
             },

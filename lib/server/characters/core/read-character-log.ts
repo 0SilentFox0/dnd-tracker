@@ -5,6 +5,7 @@ import { prisma } from '@/lib/db';
 import { requireCharacterRow } from '@/lib/server/characters/access';
 import { PUBLIC_USER_SELECT } from '@/lib/server/users/db-user';
 import type { Actor } from '@/lib/utils/api/actor';
+import { logDataForPlayer } from '@/lib/utils/characters/resources/log-for-player';
 import type { CharacterLogEntry } from '@/types/character-operations';
 
 export async function readCharacterLog(
@@ -40,11 +41,13 @@ export async function readCharacterLog(
 
     const nameOf = new Map(users.map((u) => [u.id, u.displayName]));
 
-    const entries = page.map(
-        (r): CharacterLogEntry => ({
+    const entries = page.map((r): CharacterLogEntry => {
+        const data = r.data as Record<string, unknown>;
+
+        return {
             id: r.id,
             kind: r.kind as CharacterLogEntry['kind'],
-            data: r.data as Record<string, unknown>,
+            data: gate.access.isDM ? data : logDataForPlayer(data),
             createdAt: r.createdAt.toISOString(),
             actor: r.actorUserId
                 ? {
@@ -52,8 +55,8 @@ export async function readCharacterLog(
                       displayName: nameOf.get(r.actorUserId) ?? null,
                   }
                 : null,
-        })
-    );
+        };
+    });
 
     return NextResponse.json({
         entries,

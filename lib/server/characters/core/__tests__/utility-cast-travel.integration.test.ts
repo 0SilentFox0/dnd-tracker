@@ -22,6 +22,7 @@ import {
     type CharacterGate,
     requireCharacterAccess,
 } from '@/lib/server/characters/access';
+import { readCharacterLog } from '@/lib/server/characters/core/read-character-log';
 import { castUtilityFor } from '@/lib/server/characters/core/utility-cast-handler';
 import { POST } from '@/lib/server/characters/operations/cast';
 import { isLocalDevDatabaseEnv } from '@/lib/server/test-support/local-db';
@@ -131,6 +132,46 @@ describe.skipIf(!isLocalDevDatabaseEnv())('a travel spell', () => {
                 journal: true,
             }),
         ]);
+    });
+
+    it('a teleport by the DM to a hidden layer names the place to the DM only', async () => {
+        const layer = await prisma.worldLayer.create({
+            data: { mapId: W.root, name: 'secret', visibility: 'dm' },
+        });
+
+        await prisma.worldMarker.update({
+            where: { id: W.gate },
+            data: { layerId: layer.id },
+        });
+
+        expect((await viaRoute()).status).toBe(200);
+
+        const travelSeenBy = async (userId: string) => {
+            m.userId = userId;
+
+            const res = await readCharacterLog(W.campaign, W.annHero, null);
+
+            return (await res.json()).entries[0].data.travel;
+        };
+
+        expect(await travelSeenBy(W.dm)).toMatchObject({ markerName: W.gate });
+        expect(await travelSeenBy(W.ann)).toEqual({
+            mapId: W.root,
+            companions: 1,
+        });
+
+        await prisma.worldLayer.update({
+            where: { id: layer.id },
+            data: { visibility: 'all' },
+        });
+        await prisma.character.update({
+            where: { id: W.annHero },
+            data: { resources: {} },
+        });
+        m.userId = W.dm;
+
+        expect((await viaRoute()).status).toBe(200);
+        expect(await travelSeenBy(W.ann)).toMatchObject({ markerName: W.gate });
     });
 
     it.each([
