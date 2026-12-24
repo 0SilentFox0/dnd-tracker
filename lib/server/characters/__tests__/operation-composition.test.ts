@@ -105,12 +105,14 @@ describe('one composition gate for every system operation', () => {
         ['downtime.set', '-wfrpdowntime'],
         ['corruption.grant', '-wfrpcorruption'],
         ['corruption.undo', '-wfrpcorruption'],
-    ])('%s is 404 with %s', async (operation, off) => {
+        ['advance', '-wfrpcareers', '-wfrpdowntime'],
+        ['career.set', '-wfrpcareers', '-wfrpdowntime'],
+    ])('%s is 404 with %s', async (operation, ...off) => {
         expect(await gateOf(operation, { key: 'wfrp' })).not.toBeInstanceOf(
             NextResponse
         );
 
-        const hidden = await gateOf(operation, { key: 'wfrp', modules: [off] });
+        const hidden = await gateOf(operation, { key: 'wfrp', modules: off });
 
         expect((hidden as NextResponse).status).toBe(404);
     });

@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import '@/lib/test/install-systems';
 import { describeCharacterLog } from '@/lib/utils/characters/resources/describe-log';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 

@@ -197,6 +197,27 @@ describe('runSystemRoute', () => {
         expect(await statuses(['-wfrpcorruption'])).toEqual([404, 404]);
     });
 
+    it('answers 404 on the career routes of a campaign stored without the module', async () => {
+        reachOperation('advance');
+        reachOperation('career.set');
+
+        const statuses = async (modules?: string[]) => {
+            vi.mocked(apiAuth.requireCampaignAccess).mockResolvedValue(
+                access({ key: 'wfrp', modules })
+            );
+
+            return [
+                (await call('character', 'advance')).status,
+                (await call('character', 'career')).status,
+            ];
+        };
+
+        expect(await statuses()).toEqual([REACHED, REACHED]);
+        expect(await statuses(['-wfrpcareers', '-wfrpdowntime'])).toEqual([
+            404, 404,
+        ]);
+    });
+
     it('maps the method of one route onto different operations', async () => {
         const post = reachOperation('advance');
 

@@ -86,6 +86,12 @@ describe('route scope model', () => {
 
             expect(scope).not.toContain('wfrpCorruption');
             expect(scope).toContain('wfrpCareers');
+            expect(
+                routeNamespaces(route, {
+                    key: 'wfrp',
+                    modules: ['-wfrpcareers', '-wfrpdowntime'],
+                })
+            ).not.toContain('wfrpCareers');
         }
     });
 
