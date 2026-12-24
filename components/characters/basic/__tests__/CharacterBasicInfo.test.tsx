@@ -101,6 +101,24 @@ describe('CharacterBasicInfo', () => {
         expect(ids()).not.toContain('subclass');
     });
 
+    it('writes the level as a number, an empty one as the first', () => {
+        const set = vi.fn();
+
+        render(
+            <CharacterBasicInfo basicInfo={{ ...bindings, set } as never} />
+        );
+
+        const level = screen.getByRole('spinbutton');
+
+        fireEvent.change(level, { target: { value: '7' } });
+        fireEvent.change(level, { target: { value: '' } });
+
+        expect(set.mock.calls).toEqual([
+            ['level', 7],
+            ['level', 1],
+        ]);
+    });
+
     it('has no portrait section or upload', () => {
         render(<CharacterBasicInfo basicInfo={bindings} />);
 
