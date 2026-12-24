@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { ATLAS_GRADE, ATLAS_PALETTE, ATLAS_SEA_GRADE, ATLAS_SHADE, atlasDefines,STAMP_GRADE } from '@/lib/constants/terrain/atlas';
+import { atlasDefines } from '../atlas-glsl';
+
+import {
+    ATLAS_GRADE,
+    ATLAS_PALETTE,
+    ATLAS_SEA_GRADE,
+    ATLAS_SHADE,
+    STAMP_GRADE,
+} from '@/lib/constants/terrain/atlas';
 
 const lum = (c: readonly number[]) => 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
 

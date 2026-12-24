@@ -1,4 +1,5 @@
-import { atlasDefines, type AtlasTone, toneShader } from '@/lib/constants/terrain/atlas';
+import { type AtlasTone } from '@/lib/constants/terrain/atlas';
+import { atlasDefines, toneShader } from '@/lib/constants/terrain/atlas-glsl';
 import { refScale } from '@/lib/constants/terrain/world-channels';
 import { createProgram, createTexture, getGl2 } from '@/lib/utils/canvas/gl';
 import { GLSL_FX2 } from '@/lib/utils/canvas/terrain/world/fx2-glsl';

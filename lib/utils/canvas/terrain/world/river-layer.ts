@@ -1,4 +1,5 @@
-import { atlasDefines,type AtlasTone } from '@/lib/constants/terrain/atlas';
+import { type AtlasTone } from '@/lib/constants/terrain/atlas';
+import { atlasDefines } from '@/lib/constants/terrain/atlas-glsl';
 import { bindUnit, type Program } from '@/lib/utils/canvas/gl';
 import { createBlankTexture } from '@/lib/utils/canvas/terrain/texture-map';
 import { createToneProgram } from '@/lib/utils/canvas/terrain/tone-program';

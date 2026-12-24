@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { atlasDefines, RELIEF } from '@/lib/constants/terrain/atlas';
+import { RELIEF } from '@/lib/constants/terrain/atlas';
+import { atlasDefines } from '@/lib/constants/terrain/atlas-glsl';
 import { worldSlot } from '@/lib/constants/terrain/world-channels';
 import { createMaskSet } from '@/lib/utils/terrain/mask/layers';
 import { groundFromScreen, liftScene, reliefAt, reliefLow, ridgePeaks } from '@/lib/utils/terrain/world/relief';

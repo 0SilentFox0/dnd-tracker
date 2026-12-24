@@ -6,7 +6,8 @@ import { GLSL_ATLAS } from '../atlas-glsl';
 import { GLSL_FX2 } from '../fx2-glsl';
 import { BLUR_FS, WORLD_FS, WORLD_FX_FS } from '../shaders';
 
-import { ATLAS_PALETTE, ATLAS_SEA_GRADE, atlasDefines, toneShader } from '@/lib/constants/terrain/atlas';
+import { ATLAS_PALETTE, ATLAS_SEA_GRADE } from '@/lib/constants/terrain/atlas';
+import { atlasDefines, toneShader } from '@/lib/constants/terrain/atlas-glsl';
 import { STAMP_FS, STAMP_VS } from '@/lib/utils/canvas/terrain/shaders';
 import { ROAD_VS } from '@/lib/utils/canvas/terrain/world/roads';
 

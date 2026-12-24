@@ -2,7 +2,14 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { ATLAS_CARPET, ATLAS_SHADE, ATLAS_TONES, atlasDefines, atlasTable, toneShader } from '@/lib/constants/terrain/atlas';
+import { atlasDefines, toneShader } from '../atlas-glsl';
+
+import {
+    ATLAS_CARPET,
+    ATLAS_SHADE,
+    ATLAS_TONES,
+    atlasTable,
+} from '@/lib/constants/terrain/atlas';
 import { atlasToneOf } from '@/lib/constants/terrain/world-channels';
 
 const PIN = readFileSync(join(__dirname, 'fixtures/atlas-defines-inkarnate.txt'), 'utf8');

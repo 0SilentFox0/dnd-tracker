@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { ATLAS_TONES, atlasDefines } from '@/lib/constants/terrain/atlas';
+import { ATLAS_TONES } from '@/lib/constants/terrain/atlas';
+import { atlasDefines } from '@/lib/constants/terrain/atlas-glsl';
 
 const created: string[] = [];
 

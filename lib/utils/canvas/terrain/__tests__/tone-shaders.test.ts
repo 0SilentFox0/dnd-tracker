@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { atlasDefines, toneShader } from '@/lib/constants/terrain/atlas';
+import { atlasDefines, toneShader } from '@/lib/constants/terrain/atlas-glsl';
 import { STAMP_FS } from '@/lib/utils/canvas/terrain/shaders';
 import { WORLD_ANIM_FS } from '@/lib/utils/canvas/terrain/world/anim-renderer';
 import { HEIGHT_FS, SHADE_FS } from '@/lib/utils/canvas/terrain/world/relief-glsl';

@@ -1,4 +1,4 @@
-import { toneShader } from '@/lib/constants/terrain/atlas';
+import { toneShader } from '@/lib/constants/terrain/atlas-glsl';
 import { atlasToneOf } from '@/lib/constants/terrain/world-channels';
 import { type ProgramSource, warmPrograms } from '@/lib/utils/canvas/gl';
 import { SETTLEMENT_COMPOSITE_FS, SETTLEMENT_WATER_FS, SETTLEMENT_WATER_VS } from '@/lib/utils/canvas/terrain/settlement/water-shader';

@@ -1,4 +1,4 @@
-import { atlasDefines } from '@/lib/constants/terrain/atlas';
+import { atlasDefines } from '@/lib/constants/terrain/atlas-glsl';
 import { GLSL_HT } from '@/lib/utils/canvas/terrain/world/lift-glsl';
 import { GLSL_NOISE, WORLD_VS } from '@/lib/utils/canvas/terrain/world/shaders';
 

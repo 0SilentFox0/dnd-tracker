@@ -1,4 +1,4 @@
-import { atlasDefines } from '@/lib/constants/terrain/atlas';
+import { atlasDefines } from '@/lib/constants/terrain/atlas-glsl';
 import { GLSL_INK_WASH } from '@/lib/utils/canvas/terrain/ink-wash';
 import { GLSL_LIFT_VERTEX } from '@/lib/utils/canvas/terrain/world/lift-glsl';
 

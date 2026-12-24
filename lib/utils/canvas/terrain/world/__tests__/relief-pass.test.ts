@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { HEIGHT_FS, SHADE_FS } from '../relief-glsl';
 import { packHeight, reliefRes, unpackHeight } from '../relief-pass';
 
-import { atlasDefines } from '@/lib/constants/terrain/atlas';
+import { atlasDefines } from '@/lib/constants/terrain/atlas-glsl';
 import type { TerrainScene } from '@/types/terrain';
 
 const run = vi.fn();
