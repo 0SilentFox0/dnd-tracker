@@ -26,7 +26,9 @@ export function useCanvasGestures(env: GestureEnv) {
         latest.current = env;
     });
 
-    const session = useRef<GestureSession | null>(null);
+    const session = useRef<{ slideId: string; gesture: GestureSession } | null>(
+        null
+    );
 
     const lineStart: LineStart = useRef(null);
 
@@ -39,7 +41,7 @@ export function useCanvasGestures(env: GestureEnv) {
 
             if (!c) return false;
 
-            session.current = startGesture(
+            const gesture = startGesture(
                 c,
                 {
                     at: c.point(e),
@@ -49,17 +51,21 @@ export function useCanvasGestures(env: GestureEnv) {
                 lineStart
             );
 
-            if (session.current) c.ui.setPreview(null);
+            session.current = gesture && { slideId: c.slide.id, gesture };
 
-            return session.current !== null;
+            if (gesture) c.ui.setPreview(null);
+
+            return gesture !== null;
         },
         onMove: (info, e) => {
-            const c = session.current && read();
+            const s = session.current;
 
-            if (!c) return;
+            const c = read();
 
-            session.current?.move(c, c.point(e), e.shiftKey);
-            session.current?.show(c, info.active);
+            if (!s || !c || c.slide.id !== s.slideId) return;
+
+            s.gesture.move(c, c.point(e), e.shiftKey);
+            s.gesture.show(c, info.active);
         },
         onEnd: (info, e, cancelled) => {
             const s = session.current;
@@ -72,11 +78,15 @@ export function useCanvasGestures(env: GestureEnv) {
 
             c.ui.setPreview(null);
 
-            if (cancelled) return;
+            if (cancelled || c.slide.id !== s.slideId) {
+                s.gesture.cancel?.(c);
+
+                return;
+            }
 
             // A preview shown here would outlive the commit and ghost over undo.
-            s.move(c, c.point(e), e.shiftKey);
-            s.commit(c, info.active);
+            s.gesture.move(c, c.point(e), e.shiftKey);
+            s.gesture.commit(c, info.active);
         },
     });
 

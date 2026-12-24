@@ -86,7 +86,10 @@ export function setup(initial: Slide = slideOf(), opts: { hidden?: string[]; fra
 
         const surfaceRef = useRef<HTMLDivElement | null>(surface);
 
-        const [preview, setPreview] = useState<LayerPreview | null>(null);
+        // scoped to the slide, as in useLayerEditing
+        const [shown, setShown] = useState<{ slideId: string | null; value: LayerPreview | null }>({ slideId, value: null });
+
+        const preview = shown.slideId === slideId ? shown.value : null;
 
         const [text, setText] = useState<TextDraft | null>(null);
 
@@ -98,7 +101,7 @@ export function setup(initial: Slide = slideOf(), opts: { hidden?: string[]; fra
             zones,
             frame,
             surfaceRef,
-            ui: { setPreview, setText, addLayer: added, notify },
+            ui: { setPreview: (value) => setShown({ slideId, value }), setText, addLayer: added, notify },
         });
 
         return { slide, goTo, tools, zones, undo, preview, text, gestures };

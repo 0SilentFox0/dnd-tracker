@@ -64,6 +64,8 @@ export interface GestureSession {
     move(c: GestureContext, to: Point, square: boolean): void;
     show(c: GestureContext, active: boolean): void;
     commit(c: GestureContext, active: boolean): void;
+    /** Takes back what `show` put outside the preview. */
+    cancel?(c: GestureContext): void;
 }
 
 const TOLERANCE_PX = 8;

@@ -51,6 +51,9 @@ export function startZone(
                     closeTol: POLY_CLOSE_PX / c.frameWidth,
                 })
             ),
+        cancel(c) {
+            if (shape !== 'poly') c.zones.setDraft(null);
+        },
     };
 }
 
