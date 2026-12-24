@@ -1,13 +1,16 @@
 'use client';
 
-import { Fragment, type ReactNode, useEffect, useRef } from 'react';
+import { type ReactNode, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { PanelTabList } from './PanelTabList';
+import { RailTabList } from './RailTabList';
 import { SheetTabList } from './SheetTabList';
+import { StripTabList } from './StripTabList';
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsContent } from '@/components/ui/tabs';
 import {
+    useActiveTabInView,
     useMediaQuery,
     useSmoothHeight,
     useSwipeTabs,
@@ -44,18 +47,6 @@ const RAIL_QUERY = {
     xl: '(min-width: 1280px)',
 } as const;
 
-const RAIL_TRIGGER =
-    'h-10 justify-start rounded-lg border-transparent px-3 text-left hover:bg-hud-raised data-[state=active]:border-transparent data-[state=active]:bg-transparent data-[state=active]:text-hud-ink data-[state=active]:shadow-[inset_2px_0_0_var(--hud-accent)]';
-
-const LINE_TRIGGER =
-    'h-9 rounded-none border-0 border-b-2 border-transparent bg-transparent px-0.5 data-[state=active]:border-hud-accent data-[state=active]:bg-transparent data-[state=active]:text-hud-ink';
-
-const Badge = ({ children }: { children: ReactNode }) => (
-    <span className="ml-1.5 text-xs text-hud-soft tabular-nums">
-        {children}
-    </span>
-);
-
 interface HudTabsProps<T extends string> {
     tabs: HudTab<T>[];
     value: T;
@@ -73,7 +64,7 @@ export function HudTabs<T extends string>({
     keepMounted = false,
     styles = {},
 }: HudTabsProps<T>) {
-    const t = useTranslations('common');
+    const invalidLabel = useTranslations('common')('ui.hasErrors');
 
     const sheet = styles.variant === 'sheet';
 
@@ -87,8 +78,6 @@ export function HudTabs<T extends string>({
 
     const railFrom = styles.rail?.from ?? 'xl';
 
-    const railMobile = styles.rail?.mobile ?? 'row';
-
     const vertical = useMediaQuery(RAIL_QUERY[railFrom]) && rail;
 
     const shown = tabs.filter((tab) => !tab.hidden);
@@ -99,28 +88,7 @@ export function HudTabs<T extends string>({
 
     const panels = useRef<HTMLDivElement>(null);
 
-    const list = useRef<HTMLDivElement>(null);
-
-    useEffect(() => {
-        const el = list.current;
-
-        const active = el?.querySelector<HTMLElement>('[data-state="active"]');
-
-        if (!el || !active || el.scrollWidth <= el.clientWidth) return;
-
-        const pad = 24;
-
-        const over =
-            active.offsetLeft +
-            active.offsetWidth +
-            pad -
-            (el.scrollLeft + el.clientWidth);
-
-        const under = el.scrollLeft - (active.offsetLeft - pad);
-
-        if (over > 0) el.scrollLeft += over;
-        else if (under > 0) el.scrollLeft -= under;
-    }, [value]);
+    const list = useActiveTabInView(value);
 
     useSmoothHeight(panels, sheet ? value : '');
 
@@ -143,67 +111,16 @@ export function HudTabs<T extends string>({
             ) : rail ? (
                 <>
                     {header}
-                    <TabsList
-                        data-slot="hud-tabs-list"
-                        data-rail-from={railFrom}
-                        className={cn(
-                            'flex h-auto w-full justify-start bg-transparent p-1.5',
-                            vertical
-                                ? 'sticky top-[calc(var(--shell-header-h)+64px)] flex-col items-stretch gap-0.5 self-start p-0'
-                                : railMobile === 'list'
-                                  ? 'flex-col items-stretch gap-0.5 p-0'
-                                  : 'hud-scroll-x gap-1 overflow-x-auto'
-                        )}
-                    >
-                        {shown.map((tab, i) => (
-                            <Fragment key={tab.id}>
-                                {tab.group &&
-                                    tab.group !== shown[i - 1]?.group && (
-                                        <span
-                                            role="presentation"
-                                            className={cn(
-                                                'hud-sc px-3 pt-3 pb-1 text-xs text-hud-soft first:pt-0',
-                                                !vertical &&
-                                                    railMobile === 'row' &&
-                                                    'hidden'
-                                            )}
-                                        >
-                                            {tab.group}
-                                        </span>
-                                    )}
-                                <TabsTrigger
-                                    value={tab.id}
-                                    className={cn(
-                                        'hud-sc h-10 min-w-fit shrink-0 text-base text-hud-muted',
-                                        vertical || railMobile === 'list'
-                                            ? RAIL_TRIGGER
-                                            : 'flex-1 px-2.5',
-                                        styles.trigger
-                                    )}
-                                >
-                                    {tab.icon && (
-                                        <span
-                                            aria-hidden
-                                            className="mr-2.5 inline-flex shrink-0 [&>svg]:size-4"
-                                        >
-                                            {tab.icon}
-                                        </span>
-                                    )}
-                                    {tab.label}
-                                    {tab.badge != null && (
-                                        <Badge>{tab.badge}</Badge>
-                                    )}
-                                    {tab.invalid && (
-                                        <span
-                                            data-invalid-dot
-                                            aria-label={t('ui.hasErrors')}
-                                            className="ml-1.5 inline-block h-1.5 w-1.5 rounded-full bg-hud-danger"
-                                        />
-                                    )}
-                                </TabsTrigger>
-                            </Fragment>
-                        ))}
-                    </TabsList>
+                    <RailTabList
+                        tabs={shown}
+                        layout={{
+                            from: railFrom,
+                            vertical,
+                            mobile: styles.rail?.mobile ?? 'row',
+                        }}
+                        triggerClass={styles.trigger}
+                        invalidLabel={invalidLabel}
+                    />
                 </>
             ) : (
                 <div
@@ -222,54 +139,16 @@ export function HudTabs<T extends string>({
                             tabs={shown}
                             value={value}
                             trigger={styles.trigger}
-                            invalidLabel={t('ui.hasErrors')}
+                            invalidLabel={invalidLabel}
                         />
                     ) : (
-                        <TabsList
-                            ref={list}
-                            className={cn(
-                                'hud-scroll-x flex h-auto w-full justify-start overflow-x-auto rounded-none bg-transparent',
-                                line
-                                    ? 'gap-5 p-0'
-                                    : 'gap-1 [mask-image:linear-gradient(90deg,transparent,#000_16px,#000_calc(100%-16px),transparent)] p-1.5 md:flex-wrap md:overflow-x-visible md:[mask-image:none]'
-                            )}
-                        >
-                            {shown.map((tab) => (
-                                <TabsTrigger
-                                    key={tab.id}
-                                    value={tab.id}
-                                    title={tab.hint}
-                                    className={cn(
-                                        'hud-sc min-w-fit text-base text-hud-muted',
-                                        line
-                                            ? LINE_TRIGGER
-                                            : 'h-10 flex-1 px-2.5',
-                                        'shrink-0',
-                                        styles.trigger
-                                    )}
-                                >
-                                    {tab.icon && (
-                                        <span
-                                            aria-hidden
-                                            className="inline-flex shrink-0 [&>svg]:size-[18px]"
-                                        >
-                                            {tab.icon}
-                                        </span>
-                                    )}
-                                    {tab.label}
-                                    {tab.badge != null && (
-                                        <Badge>{tab.badge}</Badge>
-                                    )}
-                                    {tab.invalid && (
-                                        <span
-                                            data-invalid-dot
-                                            aria-label={t('ui.hasErrors')}
-                                            className="ml-1.5 inline-block h-1.5 w-1.5 rounded-full bg-hud-danger"
-                                        />
-                                    )}
-                                </TabsTrigger>
-                            ))}
-                        </TabsList>
+                        <StripTabList
+                            listRef={list}
+                            tabs={shown}
+                            line={line}
+                            triggerClass={styles.trigger}
+                            invalidLabel={invalidLabel}
+                        />
                     )}
                 </div>
             )}
