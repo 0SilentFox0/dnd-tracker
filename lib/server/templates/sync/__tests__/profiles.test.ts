@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import { writeProfiles } from '../apply/write-profiles';
 import { clone, createFakeSyncDb } from './fake-sync-db';
 import { id, visible as visibleItems } from './helpers';
 
@@ -9,7 +10,6 @@ import {
     applySafeSourceChanges,
     applySourceChanges,
 } from '@/lib/server/templates/sync/apply';
-import { writeProfiles } from '@/lib/server/templates/sync/apply/write';
 import { classify } from '@/lib/server/templates/sync/classify';
 import { loadSyncContext } from '@/lib/server/templates/sync/context';
 import type { SyncRef } from '@/types/campaigns';

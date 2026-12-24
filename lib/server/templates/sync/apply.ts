@@ -2,9 +2,9 @@ import { needsBlockedDependency } from './apply/graph';
 import {
     saveState,
     writeCampaign,
-    writeProfiles,
     writeTables,
 } from './apply/write';
+import { writeProfiles } from './apply/write-profiles';
 
 import { SYNC_DEFAULT_ON } from '@/lib/constants/source-sync';
 import type { SourceSyncApplyInput } from '@/lib/schemas/source-sync';
