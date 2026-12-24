@@ -232,4 +232,3 @@ export const describeDealDamage = (e: Of<'dealDamage'>): Segment[] => [
         fall: e.fall ? 'yes' : 'no',
     }),
 ];
-

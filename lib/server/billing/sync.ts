@@ -262,4 +262,3 @@ export async function syncSubscriptionById(
 
     await runSideEffects(effects);
 }
-

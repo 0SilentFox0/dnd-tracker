@@ -236,4 +236,3 @@ export async function isAssistantRunCancelled(runId: string): Promise<boolean> {
 
     return !run || run.abortRequested;
 }
-

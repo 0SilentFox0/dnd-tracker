@@ -296,4 +296,3 @@ export function parseAbilities(raw: unknown): Ability[] | null {
 
     return parsed.success ? parsed.data : null;
 }
-

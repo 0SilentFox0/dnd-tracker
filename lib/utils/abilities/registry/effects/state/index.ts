@@ -246,4 +246,3 @@ export function applyGuard(
 }
 
 export { applyMark, applyRemoveMark } from './marks';
-
