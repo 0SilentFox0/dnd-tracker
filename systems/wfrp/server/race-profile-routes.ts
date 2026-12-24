@@ -6,11 +6,11 @@ import type { SystemHandler } from '@/lib/server/systems/types';
 import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SpeciesProfile } from '@/systems/wfrp/rules/creation';
+import { SpeciesProfileSchema } from '@/systems/wfrp/rules/species/schema';
 import {
     listRaceProfiles,
     saveRaceProfile,
 } from '@/systems/wfrp/server/race-profile';
-import { SpeciesProfileSchema } from '@/systems/wfrp/rules/species/schema';
 
 type SaveInput = { query: { raceId: string }; body: SpeciesProfile };
 

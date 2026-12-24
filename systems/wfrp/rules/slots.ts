@@ -5,11 +5,11 @@ import { WEAPON_REACHES } from './equipment/constants';
 import { qualityList } from './equipment/guard';
 import type { QualityRef } from './equipment/qualities';
 import type { WfrpWeaponStats } from './equipment/stats';
-import { readSpellState, type WfrpSpellState } from './spell-state';
 import type {
     PercentileAttackDetails,
     PercentileCastDetails,
 } from './percentile/details';
+import { readSpellState, type WfrpSpellState } from './spell-state';
 import { type BreathKind, isBreath } from './trait-kinds';
 
 import { isRecord } from '@/lib/utils/common/is-record';

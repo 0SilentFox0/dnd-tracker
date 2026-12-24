@@ -7,8 +7,8 @@ import { MalignantToggle } from '../../spells/MalignantToggle';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
-import { useFateReaction } from '@/systems/wfrp/hooks/useFateReaction';
 import { useMalignantToggle } from '@/systems/wfrp/hooks/magic/useMalignantToggle';
+import { useFateReaction } from '@/systems/wfrp/hooks/useFateReaction';
 import { useMountedSwitch } from '@/systems/wfrp/hooks/useMountedSwitch';
 import type { BattleParticipant } from '@/types/battle';
 

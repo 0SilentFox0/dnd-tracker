@@ -56,12 +56,12 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { runCharacterOperation } from '@/lib/server/characters/operation-runner';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import { preserveServerOwned } from '@/systems/wfrp/rules/characteristics/privacy';
 import {
     type Characteristics,
     DEFAULT_CHARACTERISTICS,
     readCharacteristics,
 } from '@/systems/wfrp/rules/characteristics/keys';
+import { preserveServerOwned } from '@/systems/wfrp/rules/characteristics/privacy';
 import type {
     CorruptionGrantResult,
     CorruptionUndoResult,

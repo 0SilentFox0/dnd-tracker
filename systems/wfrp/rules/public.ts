@@ -13,13 +13,13 @@ export {
 export { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 
 // Characteristics and skills
+export { type CareerState } from '@/systems/wfrp/rules/careers/state';
 export {
     bonus,
     skillTarget,
     value,
 } from '@/systems/wfrp/rules/characteristics/derive';
 export { keepForeign } from '@/systems/wfrp/rules/characteristics/foreign';
-export { type CareerState } from '@/systems/wfrp/rules/careers/state';
 export { CHARACTERISTIC_KEYS, type CharacteristicKey, type Characteristics, DEFAULT_CHARACTERISTICS, type LedgerEntry, readCharacteristics, SKILL_ADVANCE_KEY_RE, SPEC_RE } from '@/systems/wfrp/rules/characteristics/keys';
 export type { SheetWfrpBlock } from '@/systems/wfrp/rules/characteristics/sheet-block';
 export {
@@ -30,10 +30,10 @@ export {
 } from '@/systems/wfrp/rules/skills/catalog';
 
 // Careers and downtime, open while the first modules leave the base
-export { WFRP_ADVANCEMENT } from '@/systems/wfrp/rules/talents';
 export { type Ailment } from '@/systems/wfrp/rules/downtime/types';
-export { AILMENTS_MAX } from '@/systems/wfrp/rules/spell-state';
 export type { WfrpPending } from '@/systems/wfrp/rules/spell-state';
+export { AILMENTS_MAX } from '@/systems/wfrp/rules/spell-state';
+export { WFRP_ADVANCEMENT } from '@/systems/wfrp/rules/talents';
 
 // Percentile tests and tables
 export { resolveModeSources } from '@/systems/wfrp/rules/percentile/advantage';

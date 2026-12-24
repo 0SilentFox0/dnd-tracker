@@ -24,12 +24,12 @@ import type { Characteristics } from '@/systems/wfrp/rules/characteristics/keys'
 import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import { editionOf } from '@/systems/wfrp/rules/edition';
 import { toCareerData } from '@/systems/wfrp/server/careers/row';
-import { parseSpeciesProfile } from '@/systems/wfrp/server/species-profile';
 import type {
     CareerAdvanceInput,
     CareerSetInput,
     CareerTrappingInput,
 } from '@/systems/wfrp/server/progression-schemas';
+import { parseSpeciesProfile } from '@/systems/wfrp/server/species-profile';
 
 export type CareerResult = { characteristics: Characteristics };
 

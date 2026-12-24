@@ -2,12 +2,12 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import '@/lib/test/install-systems';
 import {
     useWfrpDraftRolls,
     type WfrpDraftRollsOptions,
 } from '../useWfrpDraftRolls';
 
+import '@/lib/test/install-systems';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/characteristics/constants';
 import type { SpeciesProfile } from '@/systems/wfrp/rules/creation';

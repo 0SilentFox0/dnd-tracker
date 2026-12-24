@@ -1,8 +1,8 @@
-import { bonus, value } from './characteristics/derive';
 import {
     CHARACTERISTIC_KEYS,
     type CharacteristicKey,
 } from './characteristics/constants';
+import { bonus, value } from './characteristics/derive';
 import { rawParticipantChars } from './combat/participant';
 
 import type { AbilityVariables } from '@/lib/utils/battle/kit';

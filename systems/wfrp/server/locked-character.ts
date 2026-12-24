@@ -1,3 +1,5 @@
+import { API_ERRORS } from '@/lib/constants/api-errors';
+import { CharacterStatus } from '@/lib/constants/characters';
 import { characteristicsJson } from '@/lib/server/characters/core/characteristics-json';
 import {
     assertNotInActiveBattle,
@@ -6,8 +8,6 @@ import {
     lockCharacters,
     prisma,
 } from '@/lib/server/systems/kit';
-import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CharacterStatus } from '@/lib/constants/characters';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 
 export type Tx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];

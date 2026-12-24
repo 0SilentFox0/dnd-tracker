@@ -1,4 +1,3 @@
-import { WFRP_ADVANCEMENT } from './rules/talents';
 import { heroWounds } from './rules/characteristics/fold';
 import { keepForeign } from './rules/characteristics/foreign';
 import {
@@ -23,7 +22,6 @@ import { extractWfrpAttacks } from './rules/combat/extract-attacks';
 import { wfrpHitModel, wfrpHitModelFor } from './rules/combat/hit-model';
 import { wfrpInitiative } from './rules/combat/initiative';
 import { assertWfrpInput } from './rules/combat/input';
-import { wfrpTargetable } from './rules/combat/targetable';
 import { wfrpDamage } from './rules/combat/mitigate';
 import { wfrpMomentumOnDamage } from './rules/combat/momentum';
 import { wfrpOnZeroHp } from './rules/combat/on-zero-hp';
@@ -38,6 +36,7 @@ import {
     wfrpAbortedRoll,
     wfrpAttackTarget,
 } from './rules/combat/resolve-attack';
+import { wfrpTargetable } from './rules/combat/targetable';
 import { tuneWfrpReload } from './rules/combat/weapon-flaws';
 import { WFRP_CONDITIONS } from './rules/conditions';
 import { WFRP_CONDITION_SET } from './rules/conditions/standard-set';
@@ -56,6 +55,7 @@ import {
     wfrpSheetStaleError,
 } from './rules/sheet-test/extra';
 import { wfrpFromStored, wfrpPersist } from './rules/state-parts';
+import { WFRP_ADVANCEMENT } from './rules/talents';
 import { WFRP_TRAITS } from './rules/traits';
 import { targetHasTag } from './rules/traits/creature';
 import { sizeOn5eScale } from './rules/traits/size';

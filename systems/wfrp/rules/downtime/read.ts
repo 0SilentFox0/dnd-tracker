@@ -4,9 +4,9 @@ import {
     SKILL_ADVANCE_KEY_RE,
     SPEC_RE,
 } from '../characteristics/constants';
+import { AILMENTS_MAX } from '../spell-state';
 import { CANON_ENDEAVOURS_MAX, MAX_DAYS } from './constants';
 import { type Ailment, type DowntimeState, type Endeavour, type PeriodSnapshot, type TrainingCredit } from './types';
-import { AILMENTS_MAX } from '../spell-state';
 
 import { COINS } from '@/lib/constants/inventory';
 import { isRecord } from '@/lib/utils/common/is-record';

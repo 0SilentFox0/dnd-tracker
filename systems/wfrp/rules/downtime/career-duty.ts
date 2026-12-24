@@ -1,3 +1,4 @@
+import type { CareerState } from '../careers/state';
 import {
     type CoinAmount,
     parseStatus,
@@ -5,13 +6,12 @@ import {
     STATUS_COIN,
 } from '../careers/status';
 import { skillTarget } from '../characteristics/derive';
-import type { CareerState } from '../careers/state';
 import type { Characteristics } from '../characteristics/keys';
 import type { SlModel } from '../percentile/resolve';
+import type { TestOutcome } from '../percentile/resolve';
 import { parseSkillAdvanceKey } from '../skills/catalog';
 import { CANON_INCOME_DIFFICULTY, HARDLY_WORKING_COINS } from './constants';
 import { rollDowntimeTest } from './roll';
-import type { TestOutcome } from '../percentile/resolve';
 
 import type { Rng } from '@/lib/utils/common/rng';
 

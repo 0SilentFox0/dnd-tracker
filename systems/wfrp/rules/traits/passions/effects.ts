@@ -1,10 +1,10 @@
 import { inPlay } from '@/lib/utils/battle/kit';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
+import { inGroup } from '@/systems/wfrp/rules/traits/creature-group';
 import { isAfraid } from '@/systems/wfrp/rules/traits/fear';
 import { isFrenzied } from '@/systems/wfrp/rules/traits/frenzy';
-import { psychBlocked } from '@/systems/wfrp/rules/traits/psych-immune';
 import { compelTargets, groupsOf } from '@/systems/wfrp/rules/traits/passions/table';
-import { inGroup } from '@/systems/wfrp/rules/traits/creature-group';
+import { psychBlocked } from '@/systems/wfrp/rules/traits/psych-immune';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 

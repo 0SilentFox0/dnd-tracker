@@ -26,10 +26,10 @@ import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
+import { inGroup } from '@/systems/wfrp/rules/traits/creature-group';
 import { isAfraid } from '@/systems/wfrp/rules/traits/fear';
 import { isFrenzied } from '@/systems/wfrp/rules/traits/frenzy';
 import { hatesTarget, wfrpFrenzyReset, wfrpFrenzyRoundStart, wfrpFrenzyTurnStart, wfrpPassionsJoin, wfrpPassionsRoundStart } from '@/systems/wfrp/rules/traits/passions';
-import { inGroup } from '@/systems/wfrp/rules/traits/creature-group';
 import { wfrpPsychology } from '@/systems/wfrp/rules/traits/psychology';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 

@@ -4,13 +4,13 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import { characterKeys } from '@/lib/hooks/characters';
 import { useCrudMutation } from '@/lib/hooks/common';
+import type { CareerResult } from '@/systems/wfrp/api/advancement';
 import {
     advanceCharacterCareer,
     revertCharacterCareer,
     setCharacterCareer,
     tickCharacterTrapping,
 } from '@/systems/wfrp/api/advancement';
-import type { CareerResult } from '@/systems/wfrp/api/advancement';
 import type { Character } from '@/types/characters';
 
 type CareerOp =

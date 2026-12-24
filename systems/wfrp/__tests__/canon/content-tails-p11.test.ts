@@ -7,8 +7,8 @@ import { equipmentIssues } from '@/scripts/templates/systems/wfrp/equipment';
 import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrp/rules/advancement/rules';
 import { extractWfrpAttacks } from '@/systems/wfrp/rules/combat/extract-attacks';
 import { type CreationCtx, planDraft } from '@/systems/wfrp/rules/creation';
-import { parseProfile } from '@/systems/wfrp/rules/species/schema';
 import { armourTestPenalties } from '@/systems/wfrp/rules/equipment/armour';
+import { parseProfile } from '@/systems/wfrp/rules/species/schema';
 import { TALENT_KINDS } from '@/systems/wfrp/rules/trait-kinds';
 
 const grim = (file: string) =>

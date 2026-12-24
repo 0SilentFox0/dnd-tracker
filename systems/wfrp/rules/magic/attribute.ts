@@ -8,13 +8,13 @@ import { withConditionRule } from '../conditions/condition-rules';
 import { conditionLevel } from '../conditions/levels';
 import { editionOf } from '../edition';
 import { wfrpResistTest } from '../percentile/resist-test';
+import type { WfrpConditionRule } from '../spell-state';
 import { applyWfrpArmourWear } from './armour-wear';
 import { entryReaches } from './attribute-tags';
 import { applyWfrpBackfire } from './backfire';
 import { applyWfrpBodyEffects } from './body-effects';
 import { applyWfrpCleanse } from './cleanse';
 import { applyWfrpSlay } from './slay';
-import type { WfrpConditionRule } from '../spell-state';
 import {
     applyVariantSuffocate,
     castVariantOf,

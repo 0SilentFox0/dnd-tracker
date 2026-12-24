@@ -6,13 +6,13 @@ import {
     type Characteristics,
     DEFAULT_CHARACTERISTICS,
 } from '../characteristics/keys';
+import { isUsableProfile, type SpeciesProfile, STAT_FLOOR } from '../species/profile';
 import {
     CANON_FREE_POINT_MAX,
     type CanonCtx,
     type CanonPicks,
     planCanon,
 } from './canon';
-import { isUsableProfile, type SpeciesProfile, STAT_FLOOR } from '../species/profile';
 import type { StartingItem, StartingTrapping } from './trappings';
 
 import {

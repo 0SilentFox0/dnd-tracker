@@ -2,9 +2,9 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import '@/lib/test/install-systems';
 import { CorruptionBlock } from '../CorruptionBlock';
 
+import '@/lib/test/install-systems';
 import { ProfileProvider } from '@/components/character-profile/ProfileContext';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';

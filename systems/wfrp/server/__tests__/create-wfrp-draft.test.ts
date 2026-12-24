@@ -8,8 +8,8 @@ import { SECTION_DEFAULTS } from '@/lib/utils/rules/defaults';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { planDraft } from '@/systems/wfrp/rules/creation';
 import { parseProfile as realProfile } from '@/systems/wfrp/rules/species/schema';
-import { createWfrpDraft } from '@/systems/wfrp/server/draft/create-wfrp-draft';
 import { parseProfile } from '@/systems/wfrp/rules/species/schema';
+import { createWfrpDraft } from '@/systems/wfrp/server/draft/create-wfrp-draft';
 
 vi.unmock('@/lib/i18n/translator');
 vi.mock('@/lib/db', () => ({

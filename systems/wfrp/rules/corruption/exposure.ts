@@ -2,8 +2,8 @@ import { skillTarget, value } from '../characteristics/derive';
 import { foldCharacteristics } from '../characteristics/fold';
 import type { Characteristics } from '../characteristics/keys';
 import type { WfrpRulesRef } from '../extensions';
-import type { TestOutcome } from '../percentile/resolve';
 import { DIFFICULTY_SL, resolvePercentileTest } from '../percentile';
+import type { TestOutcome } from '../percentile/resolve';
 import { testKeyMatches } from '../percentile/test-bonus';
 import { WFRP_TEST_GROUPS } from '../percentile/test-groups';
 import {

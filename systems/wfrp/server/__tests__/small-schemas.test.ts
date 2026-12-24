@@ -7,14 +7,14 @@ import {
     corruptionUndoSchema,
 } from '@/systems/wfrp/server/corruption-schemas';
 import {
-    parseSpeciesProfile,
-    profileRefIds,
-} from '@/systems/wfrp/server/species-profile';
-import {
     advanceSchema,
     careerAdvanceSchema,
     careerSetSchema,
 } from '@/systems/wfrp/server/progression-schemas';
+import {
+    parseSpeciesProfile,
+    profileRefIds,
+} from '@/systems/wfrp/server/species-profile';
 
 describe('WfrpFortuneInputSchema', () => {
     it('is undefined without a system block', () => {

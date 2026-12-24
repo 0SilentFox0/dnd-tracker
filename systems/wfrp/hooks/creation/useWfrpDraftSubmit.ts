@@ -6,13 +6,13 @@ import { cleanIdentity, serverIssueCodes } from './draft-form-helpers';
 
 import type { CharacterTypeValue } from '@/lib/constants/characters';
 import { characterKeys, characterWriteKeys } from '@/lib/hooks/characters';
-import {
-    createWfrpDraft,
-    updateWfrpDraftIdentity,
-} from '@/systems/wfrp/api/draft';
 import type {
     WfrpDraftIdentityInput,
     WfrpDraftInput,
+} from '@/systems/wfrp/api/draft';
+import {
+    createWfrpDraft,
+    updateWfrpDraftIdentity,
 } from '@/systems/wfrp/api/draft';
 import type { CreationPicks } from '@/systems/wfrp/rules/creation';
 

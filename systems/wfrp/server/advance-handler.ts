@@ -30,8 +30,8 @@ import type {
 import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import { editionOf } from '@/systems/wfrp/rules/edition';
 import { wfrpExt } from '@/systems/wfrp/rules/extensions';
-import { toCareerData } from '@/systems/wfrp/server/careers/row';
 import type { PurchasePatch } from '@/systems/wfrp/server/careers/purchase-kinds';
+import { toCareerData } from '@/systems/wfrp/server/careers/row';
 import { wfrpServerExt } from '@/systems/wfrp/server/extensions';
 import type { AdvanceInput } from '@/systems/wfrp/server/progression-schemas';
 import {

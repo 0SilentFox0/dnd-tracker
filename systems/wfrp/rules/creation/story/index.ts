@@ -1,5 +1,5 @@
-export { rollAppearance } from './appearance';
 export { APPEARANCE_COLOURS, type AppearanceColour } from '../../species/colours';
+export { rollAppearance } from './appearance';
 export { rollStory, STORY_TABLES } from './tables';
 export {
     APPEARANCE_QUESTIONS,

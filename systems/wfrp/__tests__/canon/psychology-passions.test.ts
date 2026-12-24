@@ -13,16 +13,16 @@ import { type Ruleset, RulesetSchema } from '@/lib/utils/rules/schema';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { assertWfrpAction } from '@/systems/wfrp/rules/combat/assert-action';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
-import { wfrpVentAfterAttack } from '@/systems/wfrp/rules/traits/passions/vent';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
+import { groupKey, inGroup } from '@/systems/wfrp/rules/traits/creature-group';
 import {
     frenzyMoveAllowed,
     nearestFoes,
 } from '@/systems/wfrp/rules/traits/frenzy';
-import { groupKey, inGroup } from '@/systems/wfrp/rules/traits/creature-group';
 import { tryEnterFrenzy, wfrpFrenzyTurnStart, wfrpPassionsJoin, wfrpPassionsRoundStart } from '@/systems/wfrp/rules/traits/passions';
+import { wfrpVentAfterAttack } from '@/systems/wfrp/rules/traits/passions/vent';
 import { wfrpOnMoveEnd } from '@/systems/wfrp/rules/turn/move-end';
 import { wfrpPsychologyGate } from '@/systems/wfrp/rules/turn/psychology-gate';
 import { frenzyMutation } from '@/systems/wfrp/server/battle/frenzy-mutation';

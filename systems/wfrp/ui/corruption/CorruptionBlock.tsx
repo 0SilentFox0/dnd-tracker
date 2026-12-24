@@ -2,9 +2,9 @@
 
 import { useTranslations } from 'next-intl';
 
+import { PendingQueue } from '../PendingQueue';
 import { GrantCorruptionDialog } from './GrantCorruptionDialog';
 import { MutationEffects } from './MutationEffects';
-import { PendingQueue } from '../PendingQueue';
 
 import { useProfile } from '@/components/character-profile/ProfileContext';
 import { HudSection } from '@/components/hud/form';

@@ -1,9 +1,9 @@
 import { editionOf } from '../edition';
+import { wfrpResistTest } from '../percentile/resist-test';
 import {
     mergePending,
     type WfrpConditionRule,
 } from '../spell-state';
-import { wfrpResistTest } from '../percentile/resist-test';
 import { wfrpState, withWfrpState } from '../state';
 import { applyWfrpConditionTo } from './apply';
 import { isWfrpConditionKey } from './catalog';

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
+import { planPurchase, planUndo } from '../../advancement';
 import { DEFAULT_ADVANCEMENT_RULES } from '../../advancement/defaults';
 import {
     boughtSpellsOf,
     quoteSpell,
     type SpellPurchaseCtx,
 } from '../spell-purchase';
-import { planPurchase, planUndo } from '../../advancement';
 
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { type SpellPick, spellXpPrice } from '@/systems/wfrp/rules/magic/spell-picks';

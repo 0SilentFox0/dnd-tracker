@@ -1,5 +1,5 @@
-import { bonus } from '../characteristics/derive';
 import { CHARACTERISTIC_KEYS } from '../characteristics/constants';
+import { bonus } from '../characteristics/derive';
 import { applyWfrpCrit } from '../combat/crit-effect';
 import { rollCrit } from '../combat/crit-table';
 import { computeWfrpDamage } from '../combat/damage';

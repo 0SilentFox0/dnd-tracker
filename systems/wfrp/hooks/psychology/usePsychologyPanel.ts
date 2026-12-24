@@ -12,9 +12,9 @@ import { isHostile } from '@/lib/utils/battle/modes/engine';
 import { frenzyOp, intimidateOp, passionOp } from '@/systems/wfrp/api/battle-psychology';
 import { editionOf } from '@/systems/wfrp/rules/edition';
 import { wfrpState } from '@/systems/wfrp/rules/state';
+import { groupLabel } from '@/systems/wfrp/rules/traits/creature-group';
 import { isFrenzied, mayFrenzy } from '@/systems/wfrp/rules/traits/frenzy';
 import { animosityDue, hatesTarget } from '@/systems/wfrp/rules/traits/passions';
-import { groupLabel } from '@/systems/wfrp/rules/traits/creature-group';
 import type { BattleParticipant } from '@/types/battle';
 
 export interface PsychologyPanel {

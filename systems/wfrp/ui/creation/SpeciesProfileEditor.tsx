@@ -14,8 +14,8 @@ import { ProfileTables } from './SpeciesProfileTables';
 import { TalentChoicesEditor } from './TalentChoicesEditor';
 
 import { useFeats } from '@/lib/hooks/feats';
-import { useRaceProfiles, useSaveRaceProfile } from '@/systems/wfrp/hooks/creation';
 import { useCareers } from '@/systems/wfrp/hooks/careers';
+import { useRaceProfiles, useSaveRaceProfile } from '@/systems/wfrp/hooks/creation';
 import type { SpeciesProfile } from '@/systems/wfrp/rules/creation';
 import {
     parseProfile,

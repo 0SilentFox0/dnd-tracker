@@ -25,8 +25,8 @@ import {
 } from '@/lib/utils/content/import';
 import { SPEC_RE } from '@/systems/wfrp/rules/characteristics/constants';
 import { skillDef } from '@/systems/wfrp/rules/skills/catalog';
-import type { TableRow } from '@/systems/wfrp/rules/tables/schema';
 import { SpeciesProfileSchema } from '@/systems/wfrp/rules/species/schema';
+import type { TableRow } from '@/systems/wfrp/rules/tables/schema';
 
 const label = (kind: string, index: number, name: unknown) =>
     `${kind} #${index + 1}${typeof name === 'string' ? ` "${name}"` : ''}`;

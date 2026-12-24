@@ -12,13 +12,13 @@ import {
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import type { BattleMutationOutcome } from '@/lib/utils/battle/store/types';
 import type { Ruleset } from '@/lib/utils/rules';
+import { sessionUsedOf } from '@/systems/wfrp/rules/percentile/session-power';
+import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import {
     pendingOf,
     type WfrpPending,
     type WfrpPendingAilment,
 } from '@/systems/wfrp/rules/spell-state';
-import { sessionUsedOf } from '@/systems/wfrp/rules/percentile/session-power';
-import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { withWfrpState } from '@/systems/wfrp/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 

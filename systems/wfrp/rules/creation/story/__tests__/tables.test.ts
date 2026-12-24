@@ -1,7 +1,6 @@
 import { createTranslator } from 'use-intl/core';
 import { describe, expect, it } from 'vitest';
 
-import { APPEARANCE_COLOURS } from '@/systems/wfrp/rules/species/colours';
 import { rollStory, STORY_TABLES } from '../tables';
 import {
     APPEARANCE_QUESTIONS,
@@ -14,6 +13,7 @@ import en from '@/messages/en/wfrpCreation.json';
 import enStory from '@/messages/en/wfrpStory.json';
 import uk from '@/messages/uk/wfrpCreation.json';
 import ukStory from '@/messages/uk/wfrpStory.json';
+import { APPEARANCE_COLOURS } from '@/systems/wfrp/rules/species/colours';
 
 const FORBIDDEN = /Reikland|Altdorf|Sigmar|Ranald|Empire|Імпері|Рейкл/i;
 

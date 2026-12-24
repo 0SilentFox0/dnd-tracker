@@ -5,13 +5,13 @@ import {
     DEFAULT_CHARACTERISTICS,
     readCharacteristics,
 } from '../../characteristics/keys';
+import { TRAINING_DISCOUNT } from '../../downtime/training';
+import { talentGroups } from '../../talents/groups';
 import { advanceCost } from '../cost';
 import { DEFAULT_ADVANCEMENT_RULES as RULES } from '../defaults';
 import { planPurchase, type PurchaseInput } from '../plan';
-import { availableXp } from '../xp';
-import { TRAINING_DISCOUNT } from '../../downtime/training';
-import { talentGroups } from '../../talents/groups';
 import { planUndo } from '../undo';
+import { availableXp } from '../xp';
 
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { FeatData } from '@/types/choices';

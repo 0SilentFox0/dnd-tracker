@@ -1,6 +1,6 @@
 import { CHARACTERISTIC_KEYS } from '../characteristics/constants';
-import { rollTable } from '../tables/roll-table';
 import type { SpeciesProfile } from '../species/profile';
+import { rollTable } from '../tables/roll-table';
 
 import { rollDie } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';

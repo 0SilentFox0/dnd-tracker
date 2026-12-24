@@ -27,8 +27,8 @@ import {
     type StartingItem,
 } from '@/systems/wfrp/rules/creation';
 import { editionOf } from '@/systems/wfrp/rules/edition';
-import { toCareerData } from '@/systems/wfrp/server/careers/row';
 import { parseProfile } from '@/systems/wfrp/rules/species/schema';
+import { toCareerData } from '@/systems/wfrp/server/careers/row';
 import { withStoredTalentStats } from '@/systems/wfrp/server/talent-stats';
 
 type Campaign = CampaignAccessResult['campaign'];

@@ -2,11 +2,6 @@ import { applyBurden, asBurdenTier } from '../equipment/burden';
 import { burdenedMove } from '../equipment/encumbrance';
 import { mergeParts, wfrpExt } from '../extensions';
 import {
-    isPendingEmpty,
-    pendingOf,
-    type WfrpPending,
-} from '../spell-state';
-import {
     type SessionPowerOffer,
     sessionPowerOffers,
     sessionUsedOf,
@@ -19,6 +14,11 @@ import {
     skillDef,
 } from '../skills/catalog';
 import { PARTICIPANT_SLOT, SHEET_SLOT } from '../slots';
+import {
+    isPendingEmpty,
+    pendingOf,
+    type WfrpPending,
+} from '../spell-state';
 import { bonus, skillTarget, value } from './derive';
 import { foldCharacteristics, heroWounds, modifiersOf } from './fold';
 import {

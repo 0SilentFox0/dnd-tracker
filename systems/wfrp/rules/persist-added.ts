@@ -1,3 +1,4 @@
+import { sessionUsedOf, sessionUsedRecord } from './percentile/session-power';
 import {
     isPendingEmpty,
     mergePending,
@@ -5,7 +6,6 @@ import {
     readPending,
     takePending,
 } from './spell-state';
-import { sessionUsedOf, sessionUsedRecord } from './percentile/session-power';
 import { wfrpState } from './state';
 
 import { isRecord } from '@/lib/utils/common/is-record';

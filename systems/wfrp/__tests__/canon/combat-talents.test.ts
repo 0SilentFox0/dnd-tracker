@@ -24,7 +24,6 @@ import {
 } from '@/systems/wfrp/rules/combat/resolve-attack/__tests__/fixtures';
 import { buildAttackSetup } from '@/systems/wfrp/rules/combat/resolve-attack/setup';
 import { feintDefence } from '@/systems/wfrp/rules/combat/resolve-attack/steps/feint';
-import { wfrpFlagellantFrenzy } from '@/systems/wfrp/rules/traits/passions/flagellant';
 import {
     canFeint,
     shrugsOffCritPenalties,
@@ -36,6 +35,7 @@ import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
 import { mayFrenzy } from '@/systems/wfrp/rules/traits/frenzy';
+import { wfrpFlagellantFrenzy } from '@/systems/wfrp/rules/traits/passions/flagellant';
 import { outnumberWeight } from '@/systems/wfrp/rules/traits/size';
 import { fleeMutation } from '@/systems/wfrp/server/battle/flee-mutation';
 import { frenzyMutation } from '@/systems/wfrp/server/battle/frenzy-mutation';

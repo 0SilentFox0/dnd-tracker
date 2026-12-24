@@ -1,4 +1,4 @@
-import { type WfrpRulesRef, wfrpExt } from '../extensions';
+import { wfrpExt,type WfrpRulesRef } from '../extensions';
 import { woundsBreakdown, woundsChange, woundsMax } from './derive';
 import type { CharacteristicModifiers } from './extension-types';
 import type { CharacteristicKey, Characteristics } from './keys';

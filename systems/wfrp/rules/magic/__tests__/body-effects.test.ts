@@ -5,10 +5,10 @@ import { conditionLevel } from '../../conditions/levels';
 import { wfrpSpellRulesTurnEnd } from '../../conditions/spell-rules';
 import { wfrpAddPending } from '../../persist-added';
 import { WFRP_RULES } from '../../rules-preset';
+import { pendingOf } from '../../spell-state';
 import { wfrpState, withWfrpState } from '../../state';
 import { wfrpLoreAttribute } from '../attribute';
 import { applyWfrpBodyEffects } from '../body-effects';
-import { pendingOf } from '../../spell-state';
 import { caster } from './fixtures';
 
 import { CombatStatus } from '@/lib/constants/battle';

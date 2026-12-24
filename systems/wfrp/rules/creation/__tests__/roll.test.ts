@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { rollCreation } from '../roll';
 import { parseProfile } from '../../species/schema';
+import { rollCreation } from '../roll';
 
 import { mulberry32 } from '@/lib/utils/common/rng';
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { ARMOUR_SL_PER_AP } from '../constants';
 import { armourAp } from '../armour';
+import { ARMOUR_SL_PER_AP } from '../constants';
 import { AP_CAP } from '../constants';
 
 import { equippedApOf } from '@/systems/wfrp/hooks/useEquippedAp';

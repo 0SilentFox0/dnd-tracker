@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { foldCharacteristics } from '../fold';
 import type { MutationEffect } from '../../corruption/types';
+import { foldCharacteristics } from '../fold';
 
 import {
     type Characteristics,

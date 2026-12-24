@@ -5,13 +5,13 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import { characterKeys } from '@/lib/hooks/characters';
 import { useCrudMutation } from '@/lib/hooks/common';
-import {
-    advanceCharacter,
-    undoCharacterAdvance,
-} from '@/systems/wfrp/api/advancement';
 import type {
     AdvanceBody,
     AdvanceResult,
+} from '@/systems/wfrp/api/advancement';
+import {
+    advanceCharacter,
+    undoCharacterAdvance,
 } from '@/systems/wfrp/api/advancement';
 import type { Character } from '@/types/characters';
 

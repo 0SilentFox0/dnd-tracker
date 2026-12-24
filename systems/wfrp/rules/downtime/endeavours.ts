@@ -6,6 +6,7 @@ import {
 import { bonus, skillTarget } from '../characteristics/derive';
 import type { Characteristics } from '../characteristics/keys';
 import { EDITION_PROFILES, type EditionProfile } from '../edition/profiles';
+import type { TestOutcome } from '../percentile/resolve';
 import { difficultyStepSl, type WfrpTestRef } from '../percentile/test-bonus';
 import { parseSkillAdvanceKey } from '../skills/catalog';
 import {
@@ -21,7 +22,6 @@ import { rollIncome } from './income';
 import { type DowntimeMods, downtimeModsOf } from './mods';
 import { rollDowntimeTest } from './roll';
 import type { Endeavour, TrainingCredit } from './types';
-import type { TestOutcome } from '../percentile/resolve';
 
 import { rollDice } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';

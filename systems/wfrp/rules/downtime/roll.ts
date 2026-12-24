@@ -1,4 +1,5 @@
 import { DIFFICULTY_SL, type DifficultyKey } from '../percentile/difficulty';
+import type { TestOutcome } from '../percentile/resolve';
 import {
     resolvePercentileTest,
     type SlModel,
@@ -6,7 +7,6 @@ import {
 } from '../percentile/resolve';
 import { unitsSlOf } from '../percentile/units-sl';
 import { ENDEAVOUR_DIFFICULTY } from './constants';
-import type { TestOutcome } from '../percentile/resolve';
 
 import type { Rng } from '@/lib/utils/common/rng';
 

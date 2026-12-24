@@ -1,3 +1,4 @@
+export { isUsableProfile, type SpeciesProfile, STAT_FLOOR } from '../species/profile';
 export {
     BONUS_TRAPPINGS,
     CANON_FREE_POINT_MAX,
@@ -11,7 +12,6 @@ export {
 } from './canon';
 export type { CreationCtx, CreationPicks, PlanDraftResult } from './plan';
 export { planDraft } from './plan';
-export { isUsableProfile, type SpeciesProfile, STAT_FLOOR } from '../species/profile';
 export { CAREER_ROLLS, type CreationRolls, rollCreation } from './roll';
 export {
     beginningTrappings,
