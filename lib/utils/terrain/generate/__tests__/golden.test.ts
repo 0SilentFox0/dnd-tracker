@@ -10,6 +10,9 @@ import { scatterAutoStamps } from '@/lib/utils/terrain/world/auto-stamps';
 import { scatterCarpets } from '@/lib/utils/terrain/world/carpet-scatter';
 import type { SettlementKind } from '@/types/terrain';
 
+/** 3 s alone, over the default 5 s when the full suite loads every core */
+const WORLD_TIMEOUT_MS = 20_000;
+
 const masksOf = (set: MaskSet) => [set.w, set.h, ...set.data.map(digestOf)];
 
 describe('terrain generators: the same seed gives the same result', () => {
@@ -45,7 +48,7 @@ describe('terrain generators: the same seed gives the same result', () => {
             const auto = scatterAutoStamps(masks, size, seed, style, scene.worldScale ?? 1, 'painted');
 
             expect({ carpets, auto: [auto.length, digestOf(auto)] }).toMatchSnapshot();
-        });
+        }, WORLD_TIMEOUT_MS);
     }
 
     it('world with its own params', () => {
