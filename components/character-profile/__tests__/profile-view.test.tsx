@@ -467,7 +467,7 @@ describe('CharacterProfile — редагування ДМа', () => {
             screen.getByRole('button', { name: 'common.actions.cancel' })
         );
         expect(
-            screen.getByRole('button', { name: 'common.actions.edit' })
+            await screen.findByRole('button', { name: 'common.actions.edit' })
         ).toBeTruthy();
     });
 

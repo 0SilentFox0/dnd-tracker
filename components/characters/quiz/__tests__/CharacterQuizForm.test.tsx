@@ -227,6 +227,54 @@ describe('CharacterQuizForm', () => {
         ).toEqual(['Anna', 'Olha · DM']);
     });
 
+    describe('leaving by the cancel link', () => {
+        // the DOM would follow the link and the next test would start on that page
+        const stay = (e: Event) => {
+            if ((e.target as Element).closest('a')) e.preventDefault();
+        };
+
+        beforeEach(() => window.addEventListener('click', stay));
+
+        afterEach(() => window.removeEventListener('click', stay));
+
+        const leave = () =>
+            fireEvent.click(
+                screen.getByRole('link', { name: /common\.actions\.cancel/ })
+            );
+
+        const question = () => screen.queryByText('common.confirm.unsavedTitle');
+
+        it('asks nothing while only the default race is filled in', () => {
+            renderForm();
+            leave();
+            expect(question()).toBeNull();
+        });
+
+        it('asks once the DM has typed something', async () => {
+            renderForm();
+            type('name', 'Aria');
+            leave();
+
+            fireEvent.click(await screen.findByText('common.confirm.leave'));
+            await waitFor(() =>
+                expect(state.push).toHaveBeenCalledWith(
+                    '/campaigns/c1/dm/characters'
+                )
+            );
+        });
+
+        it('asks nothing after the hero is created', async () => {
+            renderForm();
+            type('name', 'Aria');
+            type('class', 'Scout');
+            create();
+            await waitFor(() => expect(state.push).toHaveBeenCalled());
+
+            leave();
+            expect(question()).toBeNull();
+        });
+    });
+
     it('opens the portrait dialog from the portrait itself', () => {
         renderForm();
         expect(screen.queryByText('portrait-dialog')).toBeNull();
