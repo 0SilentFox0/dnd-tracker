@@ -6,6 +6,7 @@ import type {
 import type { Characteristics } from './characteristics/keys';
 import type { WfrpCombatExtensions } from './combat/extension-types';
 import type { WfrpParticipantStats } from './combat/participant';
+import type { WfrpPending } from './spell-state';
 import type { TableSlot } from './tables/schema';
 
 import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
@@ -27,6 +28,8 @@ export interface WfrpExtensions {
     combat?: WfrpCombatExtensions;
     /** Rule tables only this group rolls on; their default texts live in its namespace */
     tableSlots?: readonly TableSlot[];
+    /** Parts of the sheet queue this group settles; a part nobody settles waits unseen */
+    pendingParts?: readonly (keyof WfrpPending)[];
 }
 
 declare module '@/lib/utils/rules/systems/types' {

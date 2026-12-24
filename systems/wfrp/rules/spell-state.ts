@@ -65,6 +65,15 @@ export const pendingOf = (
     resources: Record<string, unknown> | null | undefined
 ): WfrpPending => readPending(resources?.wfrpPending);
 
+export const pickPending = (
+    { corruption, ailments }: WfrpPending,
+    parts: readonly (keyof WfrpPending)[] = []
+): WfrpPending => ({
+    ...(parts.includes('corruption') &&
+        corruption !== undefined && { corruption }),
+    ...(parts.includes('ailments') && ailments && { ailments }),
+});
+
 export const isPendingEmpty = (p: WfrpPending): boolean =>
     p.corruption === undefined && !p.ailments?.length;
 

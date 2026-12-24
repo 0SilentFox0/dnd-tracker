@@ -15,6 +15,7 @@ export const WFRPCORRUPTION_MODULE = defineAddon<RuleSystemDefinition>(() => ({
             characteristicFolds: [CORRUPTION_FOLD],
             sheetParts: [corruptionSheet],
             tableSlots: ['mutationPhysical', 'mutationMental'],
+            pendingParts: ['corruption'],
         },
     },
     characterLog: { describe: [describeCorruptionLog] },

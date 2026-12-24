@@ -12,6 +12,7 @@ export const WFRPDOWNTIME_MODULE = defineAddon<RuleSystemDefinition>(() => ({
             participantStats: [downtimeStats],
             purchaseDiscount: TRAINING_DISCOUNT,
             tableSlots: ['downtimeEvent'],
+            pendingParts: ['ailments'],
         },
     },
     characterLog: { describe: [describeDowntimeLog] },

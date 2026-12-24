@@ -17,6 +17,7 @@ import { PARTICIPANT_SLOT, SHEET_SLOT } from '../slots';
 import {
     isPendingEmpty,
     pendingOf,
+    pickPending,
     type WfrpPending,
 } from '../spell-state';
 import { bonus, skillTarget, value } from './derive';
@@ -168,7 +169,9 @@ function buildBlock({
             `${a.key}:${a.spec ?? ''}`.localeCompare(`${b.key}:${b.spec ?? ''}`)
     );
 
-    const pending = pendingOf(resources);
+    const ext = wfrpExt(rules);
+
+    const pending = pickPending(pendingOf(resources), ext.pendingParts);
 
     const mods = modifiersOf(stored, rules);
 
@@ -206,7 +209,7 @@ function buildBlock({
         ...(!isPendingEmpty(pending) && { pending }),
         ...(situational.length > 0 && { situational }),
         ...(powers.length > 0 && { powers }),
-        ...mergeParts(wfrpExt(rules).sheetParts, {
+        ...mergeParts(ext.sheetParts, {
             stored,
             current: c,
             participant,
