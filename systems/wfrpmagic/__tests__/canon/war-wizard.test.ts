@@ -60,7 +60,7 @@ describe('battle-weaver (warWizard)', () => {
         rules,
     });
 
-    it('[p128, p240] a petty spell has CN 0 whatever its card says; a prayer is no spell', () => {
+    it('[p128, p235] a petty spell has CN 0 whatever its card says; a prayer is no spell', () => {
         expect(assertWfrpAction(cast(wizard(), 7, 'petty'))).toEqual({
             waivesAction: true,
         });

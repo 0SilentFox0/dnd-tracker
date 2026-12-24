@@ -184,7 +184,7 @@ describe('a lasting canon spell is held by its caster', () => {
     });
 
     it.each([0, 3])(
-        '[p237, p240] a petty spell (card CN %i) is held at CN 0: one passed test ends it',
+        '[p235, p237] a petty spell (card CN %i) is held at CN 0: one passed test ends it',
         async (cn) => {
             const on = await cast(
                 battle(),
