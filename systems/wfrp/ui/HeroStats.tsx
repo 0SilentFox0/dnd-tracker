@@ -27,7 +27,7 @@ export function HeroStats({ children }: { children?: ReactNode }) {
             key: 'wounds',
             label: t('wounds'),
             short: t('short.wounds'),
-            value: String(block.wounds.max),
+            value: String(sheet.hp.total),
         },
         {
             key: 'move',

@@ -20,6 +20,7 @@ const mount = (children?: ReactNode) =>
             canEdit={false}
             sheet={
                 {
+                    hp: { total: 13, lines: [] },
                     systemSlot: {
                         key: 'wfrp',
                         data: {
@@ -55,5 +56,12 @@ describe('HeroStats', () => {
 
         expect(screen.getAllByText('1/3').length).toBeGreaterThan(0);
         expect(screen.getAllByText('2/4').length).toBeGreaterThan(0);
+    });
+
+    it('shows the Wounds of the bar, bonuses of talents included', () => {
+        mount();
+
+        expect(screen.getAllByText('13').length).toBeGreaterThan(0);
+        expect(screen.queryByText('10')).toBeNull();
     });
 });

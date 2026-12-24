@@ -22,6 +22,7 @@ const mount = (corruption?: object) =>
             canEdit={false}
             sheet={
                 {
+                    hp: { total: 10, lines: [] },
                     systemSlot: {
                         key: 'wfrp',
                         data: {
