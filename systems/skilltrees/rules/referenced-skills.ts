@@ -1,7 +1,7 @@
 import type { Prisma } from '@prisma/client';
 
 import type { CharacterFromPrisma } from '@/lib/utils/battle/kit';
-import { normalizeTree, resolveLearned } from '@/lib/utils/skills/progression';
+import { normalizeTree, resolveLearned } from '@/systems/skilltrees/rules/tree';
 
 export function referencedSkillIds(
     characters: Array<

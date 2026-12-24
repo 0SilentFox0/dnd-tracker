@@ -14,7 +14,7 @@ import {
     readUnlocked,
     type TreeNodes,
     writeUnlocked,
-} from '@/lib/utils/skills/progression';
+} from '@/systems/skilltrees/rules/tree';
 
 export type ProgressionAction =
     | { type: 'learn'; nodeId: string }

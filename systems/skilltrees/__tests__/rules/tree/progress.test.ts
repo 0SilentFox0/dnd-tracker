@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { learnedInTree, readUnlocked, writeUnlocked } from '..';
+import { learnedInTree, readUnlocked, writeUnlocked } from '@/systems/skilltrees/rules/tree';
 import { TREE } from './fixtures';
 
 describe('progress', () => {

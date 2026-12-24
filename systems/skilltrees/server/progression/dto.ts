@@ -10,10 +10,10 @@ import {
     readTreeJson,
     readUnlocked,
     stripTreeForClient,
-} from '@/lib/utils/skills/progression';
+} from '@/systems/skilltrees/rules/tree';
 import { damageAffinity } from '@/systems/skilltrees/rules/damage-affinity';
 import { toSpellSkillInfo } from '@/systems/skilltrees/rules/spells/spell-learning-internals';
-import type { CharacterProgressionDto } from '@/types/progression';
+import type { CharacterProgressionDto } from '@/systems/skilltrees/rules/progression/dto';
 
 export const PROGRESSION_SKILL_SELECT = {
     id: true,

@@ -9,7 +9,7 @@ import {
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
-import { buildTreeJson, normalizeTree } from '@/lib/utils/skills/progression';
+import { buildTreeJson, normalizeTree } from '@/systems/skilltrees/rules/tree';
 import { renderSkillTree } from '@/systems/skilltrees/__tests__/ui/progression/render-intl';
 import { SkillTreeEditor } from '@/systems/skilltrees/ui/content/skill-tree/editor';
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { canLearn, canUnlearn } from '..';
+import { canLearn, canUnlearn } from '@/systems/skilltrees/rules/tree';
 import { lvl, TREE } from './fixtures';
 
 const learn = (unlocked: string[], nodeId: string, level = 20) =>

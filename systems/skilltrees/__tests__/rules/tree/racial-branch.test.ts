@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { normalizeTree, RACIAL_BRANCH_ID } from '..';
+import { normalizeTree, RACIAL_BRANCH_ID } from '@/systems/skilltrees/rules/tree';
 import { RAW } from './fixtures';
 
 import { cellSkillId, setCellSkill } from '@/systems/skilltrees/rules/progression';

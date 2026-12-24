@@ -8,7 +8,7 @@ import { withCampaignContentWrite } from '@/lib/server/content/write';
 import { ContentError,prisma } from '@/lib/server/systems/kit';
 import type { Actor } from '@/lib/utils/api/actor';
 import { NEED } from '@/lib/utils/api/need';
-import { readTreeJson, validateTree } from '@/lib/utils/skills/progression';
+import { readTreeJson, validateTree } from '@/systems/skilltrees/rules/tree';
 
 export function listSkillTrees(actor: Actor): Promise<SkillTree[]> {
     assertCan(actor, NEED.read('member'));

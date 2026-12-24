@@ -11,7 +11,7 @@ import {
     readUnlocked,
     resolveLearned,
     skillPoints,
-} from '@/lib/utils/skills/progression';
+} from '@/systems/skilltrees/rules/tree';
 import { referencedSkillIds } from '@/systems/skilltrees/rules/referenced-skills';
 
 type Tree = Prisma.SkillTreeGetPayload<object>;

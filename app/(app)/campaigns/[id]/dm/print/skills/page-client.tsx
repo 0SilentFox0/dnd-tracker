@@ -10,11 +10,11 @@ import { useTranslator } from '@/lib/i18n/use-translator';
 import {
     PLACEMENT_UNPLACED,
     skillPlacements,
-} from '@/lib/utils/skills/progression';
+} from '@/systems/skilltrees/rules/tree';
 import {
     convertGroupedSkillsToArray,
     groupSkillsByMainSkill,
-} from '@/lib/utils/skills/skills';
+} from '@/systems/skilltrees/rules/skill-groups';
 import type { MainSkill } from '@/types/main-skills';
 import type { Skill } from '@/types/skills';
 

@@ -1,6 +1,6 @@
 import type { useTranslations } from 'next-intl';
 
-import type { BRANCH_LEVELS } from '@/lib/utils/skills/progression';
+import type { BRANCH_LEVELS } from '@/systems/skilltrees/rules/tree';
 
 type SkillTreeT = ReturnType<typeof useTranslations<'skillTree'>>;
 

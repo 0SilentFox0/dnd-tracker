@@ -4,7 +4,7 @@ import {
     type SpellSkillInfo,
 } from './spell-learning-internals';
 
-import type { BranchLevel, LearnedNode } from '@/lib/utils/skills/progression';
+import type { BranchLevel, LearnedNode } from '@/systems/skilltrees/rules/tree';
 import type { SkillLevelType } from '@/types/skill-tree';
 
 export function learnedSpellIdsFromNodes(

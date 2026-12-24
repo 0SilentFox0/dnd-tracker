@@ -1,4 +1,4 @@
-import { buildTreeJson, normalizeTree } from '..';
+import { buildTreeJson, normalizeTree } from '@/systems/skilltrees/rules/tree';
 
 export const RAW = buildTreeJson({
     id: 'json-tree',

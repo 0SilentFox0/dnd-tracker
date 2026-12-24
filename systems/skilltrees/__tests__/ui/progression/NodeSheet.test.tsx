@@ -6,12 +6,12 @@ import { renderSkillTree } from './render-intl';
 
 import '@/components/ui/__tests__/match-media';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
-import type { ProgressionNode } from '@/lib/utils/skills/progression';
+import type { ProgressionNode } from '@/systems/skilltrees/rules/tree';
 import {
     NodeSheet,
     type SheetTarget,
 } from '@/systems/skilltrees/ui/progression/NodeSheet';
-import type { CharacterProgressionDto } from '@/types/progression';
+import type { CharacterProgressionDto } from '@/systems/skilltrees/rules/progression/dto';
 
 enableRealIntl();
 

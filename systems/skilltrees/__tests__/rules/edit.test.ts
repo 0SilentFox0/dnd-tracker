@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { normalizeTree } from '@/lib/utils/skills/progression';
-import { RAW } from '@/lib/utils/skills/progression/__tests__/fixtures';
+import { normalizeTree } from '@/systems/skilltrees/rules/tree';
+import { RAW } from '@/systems/skilltrees/__tests__/rules/tree/fixtures';
 import {
     addBranch,
     cellSkillId,

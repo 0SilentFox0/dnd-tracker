@@ -2,7 +2,7 @@ import type { PackRow } from '../../lib/pack';
 import type { PackRefs } from '../types';
 
 import { newContentId } from '@/lib/server/templates/ids';
-import { isPlaceholderSkillId } from '@/lib/utils/skills/progression/ids';
+import { isPlaceholderSkillId } from '@/systems/skilltrees/rules/tree/ids';
 
 const RACIAL_BRANCH = 'racial';
 

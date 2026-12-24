@@ -28,7 +28,7 @@ fakeModule('@/lib/db', () => ({ prisma: db }));
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
-import { buildTreeJson } from '@/lib/utils/skills/progression';
+import { buildTreeJson } from '@/systems/skilltrees/rules/tree';
 import { runProgressionAction } from '@/systems/skilltrees/server/progression/actions';
 
 const treeRow = {

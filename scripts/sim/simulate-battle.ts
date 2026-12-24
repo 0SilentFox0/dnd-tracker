@@ -78,7 +78,7 @@ import {
     branchLevelNodeId,
     buildTreeJson,
     racialNodeId,
-} from '@/lib/utils/skills/progression';
+} from '@/scripts/templates/systems/skilltrees/tree';
 import { d20RowData } from '@/scripts/shared/d20-row-data';
 import type { BattleMutationResponse, BattleScene } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';

@@ -7,7 +7,7 @@ import { prisma } from '@/lib/db';
 import { fakeModule } from '@/lib/test/fake-modules';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { buildTreeJson } from '@/lib/utils/skills/progression';
+import { buildTreeJson } from '@/systems/skilltrees/rules/tree';
 
 fakeModule('@/lib/utils/api/api-auth', () => ({
     requireCampaignAccess: vi.fn(),

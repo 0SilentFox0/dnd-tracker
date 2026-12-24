@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { skillCatalogStats } from '@/lib/utils/skills/catalog-stats';
+import { skillCatalogStats } from '@/systems/skilltrees/rules/catalog-stats';
 import type { Skill } from '@/types/skills';
 
 const skill = (over: Partial<Skill>) =>

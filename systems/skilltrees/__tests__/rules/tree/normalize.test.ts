@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { normalizeTree } from '..';
+import { normalizeTree } from '@/systems/skilltrees/rules/tree';
 import { lvl, RAW, TREE } from './fixtures';
 
 describe('normalizeTree', () => {

@@ -5,9 +5,9 @@ import { expectLabelKeys } from '../test/label-keys';
 import type {
     LearnBlockReason,
     UnlearnBlockReason,
-} from '@/lib/utils/skills/progression';
-import { BRANCH_LEVELS, CIRCLES } from '@/lib/utils/skills/progression';
-import type { TreeErrorCode } from '@/lib/utils/skills/progression/validate';
+} from '@/systems/skilltrees/rules/tree';
+import { BRANCH_LEVELS, CIRCLES } from '@/systems/skilltrees/rules/tree';
+import type { TreeErrorCode } from '@/systems/skilltrees/rules/tree/validate';
 
 const LEARN: LearnBlockReason[] = [
     'noPoints',

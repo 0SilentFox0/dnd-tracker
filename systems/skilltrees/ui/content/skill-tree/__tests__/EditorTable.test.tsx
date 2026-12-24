@@ -3,8 +3,8 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { makeT } from '@/lib/i18n/test/mock-t';
-import type { RawTree } from '@/lib/utils/skills/progression';
-import type { TreeNodes } from '@/lib/utils/skills/progression';
+import type { RawTree } from '@/systems/skilltrees/rules/tree';
+import type { TreeNodes } from '@/systems/skilltrees/rules/tree';
 import { EditorTable } from '@/systems/skilltrees/ui/content/skill-tree/editor/EditorTable';
 
 const t = makeT('skillTree');

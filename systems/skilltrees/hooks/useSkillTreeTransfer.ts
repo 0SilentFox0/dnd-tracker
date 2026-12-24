@@ -7,7 +7,7 @@ import { useConfirm, useNotify } from '@/lib/hooks/common';
 import { translateIssue } from '@/lib/i18n/translate-issue';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { downloadText } from '@/lib/utils/common/download-text';
-import type { RawTree } from '@/lib/utils/skills/progression';
+import type { RawTree } from '@/systems/skilltrees/rules/tree';
 import {
     exportSkillTrees,
     isTreeImportFailure,

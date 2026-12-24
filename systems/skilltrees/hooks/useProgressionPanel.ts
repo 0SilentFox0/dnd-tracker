@@ -5,7 +5,7 @@ import { useCharacterProgression } from './useCharacterProgression';
 import { useProgressionActions } from './useProgressionActions';
 
 import { useConfirm } from '@/lib/hooks/common';
-import type { ProgressionNode } from '@/lib/utils/skills/progression';
+import type { ProgressionNode } from '@/systems/skilltrees/rules/tree';
 import type { NodeState } from '@/systems/skilltrees/rules/progression';
 
 export interface SheetTarget {

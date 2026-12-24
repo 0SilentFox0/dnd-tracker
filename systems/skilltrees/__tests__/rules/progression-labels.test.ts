@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Translator } from '@/lib/i18n/translator';
-import type { ProgressionNode } from '@/lib/utils/skills/progression';
+import type { ProgressionNode } from '@/systems/skilltrees/rules/tree';
 import { nodeLabel } from '@/systems/skilltrees/rules/progression/labels';
-import type { CharacterProgressionDto } from '@/types/progression';
+import type { CharacterProgressionDto } from '@/systems/skilltrees/rules/progression/dto';
 
 const t = ((key: string, values?: Record<string, string>) =>
     values ? `${key}(${Object.values(values).join(',')})` : key) as Translator;

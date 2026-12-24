@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl';
 
 import { columnTitle, EDITOR_COLUMNS, tier } from './columns';
 
-import { BRANCH_LEVELS } from '@/lib/utils/skills/progression';
+import { BRANCH_LEVELS } from '@/systems/skilltrees/rules/tree';
 
 export function EditorTableHead() {
     const t = useTranslations('skillTree');

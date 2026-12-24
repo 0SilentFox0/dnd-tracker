@@ -183,7 +183,7 @@ import {
     normalizeTree,
     racialNodeId,
     writeUnlocked,
-} from '@/lib/utils/skills/progression';
+} from '@/scripts/templates/systems/skilltrees/tree';
 import { spellEffects } from '@/lib/utils/spells/model/read';
 import { fullSpellSlots } from '@/lib/utils/spells/spell-slots';
 import type { BattleParticipant } from '@/types/battle';

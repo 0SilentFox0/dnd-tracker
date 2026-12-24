@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { lvl, RAW } from '@/lib/utils/skills/progression/__tests__/fixtures';
+import { lvl, RAW } from '@/systems/skilltrees/__tests__/rules/tree/fixtures';
 import { skillTreeHeroProgress } from '@/systems/skilltrees/server/participant/hero-progress';
 
 const LEARNED = {

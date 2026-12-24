@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { skillPlacements } from '..';
+import { skillPlacements } from '@/systems/skilltrees/rules/tree';
 import { RAW } from './fixtures';
 
 describe('skillPlacements', () => {

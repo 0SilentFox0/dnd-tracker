@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { defaultRulesFor } from '@/lib/utils/rules/section-registry';
-import { buildTreeJson } from '@/lib/utils/skills/progression';
+import { buildTreeJson } from '@/systems/skilltrees/rules/tree';
 
 const db = vi.hoisted(() => ({
     calls: {} as Record<string, number>,

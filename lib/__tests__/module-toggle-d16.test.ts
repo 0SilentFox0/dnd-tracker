@@ -19,7 +19,7 @@ import { buildCharacterSheet } from '@/lib/utils/characters/sheet';
 import { mergeRules, parseRules, type Ruleset } from '@/lib/utils/rules/schema';
 import { PRESETS } from '@/lib/utils/rules/systems/catalog';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
-import { buildTreeJson } from '@/lib/utils/skills/progression';
+import { buildTreeJson } from '@/systems/skilltrees/rules/tree';
 
 const FULL = PRESETS.homm.modules;
 

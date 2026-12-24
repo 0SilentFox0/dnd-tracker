@@ -10,11 +10,11 @@ import {
     useDuplicateSkill,
     useSkills,
 } from '@/lib/hooks/skills';
-import { skillCatalogStats } from '@/lib/utils/skills/catalog-stats';
+import { skillCatalogStats } from '@/systems/skilltrees/rules/catalog-stats';
 import {
     convertGroupedSkillsToArray,
     groupSkillsByMainSkill,
-} from '@/lib/utils/skills/skills';
+} from '@/systems/skilltrees/rules/skill-groups';
 import type { Skill } from '@/types/skills';
 
 export interface SkillListGroup {

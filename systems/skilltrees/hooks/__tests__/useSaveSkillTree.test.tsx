@@ -9,7 +9,7 @@ vi.mock('@/systems/skilltrees/api/skill-trees', () => ({
 }));
 
 import { skillKeys } from '@/lib/hooks/skills';
-import { buildTreeJson } from '@/lib/utils/skills/progression';
+import { buildTreeJson } from '@/systems/skilltrees/rules/tree';
 import { updateSkillTree } from '@/systems/skilltrees/api/skill-trees';
 import { useSaveSkillTree } from '@/systems/skilltrees/hooks/useSaveSkillTree';
 

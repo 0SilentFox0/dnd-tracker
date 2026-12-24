@@ -11,7 +11,7 @@ const db = {
 
 fakeModule('@/lib/db', () => ({ prisma: db }));
 
-import { buildTreeJson } from '@/lib/utils/skills/progression';
+import { buildTreeJson } from '@/systems/skilltrees/rules/tree';
 import { skillTreeContext } from '@/systems/skilltrees/server/participant/context';
 import { prepareSkillTreeContext } from '@/systems/skilltrees/server/participant/prepare-context';
 

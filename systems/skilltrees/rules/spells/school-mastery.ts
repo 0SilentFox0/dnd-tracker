@@ -1,4 +1,4 @@
-import type { LearnedNode } from '@/lib/utils/skills/progression';
+import type { LearnedNode } from '@/systems/skilltrees/rules/tree';
 import type { MasteryOf } from '@/lib/utils/spells/model/dice';
 import type { MasteryTier } from '@/types/battle';
 

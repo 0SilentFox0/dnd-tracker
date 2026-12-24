@@ -11,7 +11,7 @@ import {
     racialNodeId,
     skillPoints,
     type TreeNodes,
-} from '@/lib/utils/skills/progression';
+} from '@/systems/skilltrees/rules/tree';
 
 const NO_CELLS: BranchGrid = { outer: [], middle: [], inner: [] };
 

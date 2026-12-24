@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderSkillTree } from './render-intl';
 
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
-import type { ProgressionNode } from '@/lib/utils/skills/progression';
+import type { ProgressionNode } from '@/systems/skilltrees/rules/tree';
 import type {
     BranchRow as Row,
     NodeState,
@@ -15,7 +15,7 @@ import { NewBranchRow } from '@/systems/skilltrees/ui/progression/NewBranchRow';
 import { OfferList } from '@/systems/skilltrees/ui/progression/OfferList';
 import { PointsHeader } from '@/systems/skilltrees/ui/progression/PointsHeader';
 import { UltimateRow } from '@/systems/skilltrees/ui/progression/UltimateRow';
-import type { CharacterProgressionDto } from '@/types/progression';
+import type { CharacterProgressionDto } from '@/systems/skilltrees/rules/progression/dto';
 
 enableRealIntl();
 

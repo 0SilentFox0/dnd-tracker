@@ -15,7 +15,7 @@ import {
     RACIAL_BRANCH_ID,
     resolveLearned,
     uniqueSkills,
-} from '@/lib/utils/skills/progression';
+} from '@/systems/skilltrees/rules/tree';
 
 export async function resolveCharacterSkillEntries(
     character: CharacterFromPrisma,

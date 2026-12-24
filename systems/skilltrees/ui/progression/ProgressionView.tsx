@@ -9,9 +9,9 @@ import { ProgressionManageActions } from './ProgressionManageActions';
 import { RacialRow } from './RacialRow';
 import { UltimateRow } from './UltimateRow';
 
-import { canUnlearn } from '@/lib/utils/skills/progression';
+import { canUnlearn } from '@/systems/skilltrees/rules/tree';
 import type { useProgressionPanel } from '@/systems/skilltrees/hooks';
-import type { CharacterProgressionDto } from '@/types/progression';
+import type { CharacterProgressionDto } from '@/systems/skilltrees/rules/progression/dto';
 
 type Panel = ReturnType<typeof useProgressionPanel>;
 

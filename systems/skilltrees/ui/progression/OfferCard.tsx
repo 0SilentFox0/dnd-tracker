@@ -2,9 +2,9 @@ import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
 import { Button } from '@/components/ui/button';
 import { useAbilityText } from '@/lib/hooks/abilities';
 import { useTranslator } from '@/lib/i18n/use-translator';
-import type { ProgressionNode } from '@/lib/utils/skills/progression';
+import type { ProgressionNode } from '@/systems/skilltrees/rules/tree';
 import { nodeLabel } from '@/systems/skilltrees/rules/progression/labels';
-import type { CharacterProgressionDto } from '@/types/progression';
+import type { CharacterProgressionDto } from '@/systems/skilltrees/rules/progression/dto';
 
 export function OfferCard({
     node,

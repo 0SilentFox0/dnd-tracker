@@ -1,4 +1,4 @@
-import type { BranchLevel } from '@/lib/utils/skills/progression';
+import type { BranchLevel } from '@/systems/skilltrees/rules/tree';
 import {
     DPR_BY_LEVEL_MAGIC,
     DPR_BY_LEVEL_NON_MAGIC,

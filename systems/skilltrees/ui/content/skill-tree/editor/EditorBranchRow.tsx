@@ -6,8 +6,8 @@ import { columnTitle, EDITOR_COLUMNS, tier } from './columns';
 
 import { BRANCH_LEVEL_METAL, CIRCLE_METAL } from '@/components/hud';
 import { Button } from '@/components/ui/button';
-import type { TreeNodes } from '@/lib/utils/skills/progression';
-import { BRANCH_LEVELS } from '@/lib/utils/skills/progression';
+import type { TreeNodes } from '@/systems/skilltrees/rules/tree';
+import { BRANCH_LEVELS } from '@/systems/skilltrees/rules/tree';
 import type { CellRef } from '@/systems/skilltrees/rules/progression';
 
 export function EditorBranchRow({

@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { updateSkillTree } from '../api/skill-trees';
 
 import { skillKeys } from '@/lib/hooks/skills';
-import type { RawTree } from '@/lib/utils/skills/progression';
+import type { RawTree } from '@/systems/skilltrees/rules/tree';
 
 export function useSaveSkillTree(campaignId: string) {
     const queryClient = useQueryClient();

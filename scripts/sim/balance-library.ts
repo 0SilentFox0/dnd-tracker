@@ -67,7 +67,7 @@ import {
     normalizeTree,
     racialNodeId,
     type TreeNodes,
-} from '@/lib/utils/skills/progression';
+} from '@/scripts/templates/systems/skilltrees/tree';
 import { d20RowData } from '@/scripts/shared/d20-row-data';
 import { importPack } from '@/scripts/templates/lib/import-pack';
 import type { ResolvedAbility } from '@/types/abilities';

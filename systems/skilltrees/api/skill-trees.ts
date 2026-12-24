@@ -1,5 +1,5 @@
 import { campaignGet, campaignPatch } from '@/lib/api/client';
-import type { RawTree } from '@/lib/utils/skills/progression';
+import type { RawTree } from '@/systems/skilltrees/rules/tree';
 import type { SkillTreeRow } from '@/types/skills';
 
 export async function updateSkillTree(params: {

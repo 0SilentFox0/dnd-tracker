@@ -7,8 +7,8 @@ import { EditorTableHead } from './EditorTableHead';
 
 import { BRANCH_LEVEL_METAL } from '@/components/hud';
 import { Button } from '@/components/ui/button';
-import type { RawTree, TreeNodes } from '@/lib/utils/skills/progression';
-import { BRANCH_LEVELS } from '@/lib/utils/skills/progression';
+import type { RawTree, TreeNodes } from '@/systems/skilltrees/rules/tree';
+import { BRANCH_LEVELS } from '@/systems/skilltrees/rules/tree';
 import type { CellRef } from '@/systems/skilltrees/rules/progression';
 import { cellSkillId } from '@/systems/skilltrees/rules/progression';
 

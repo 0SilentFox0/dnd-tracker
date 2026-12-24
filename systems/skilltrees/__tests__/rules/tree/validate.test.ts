@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { validateTree } from '..';
+import { validateTree } from '@/systems/skilltrees/rules/tree';
 import { RAW } from './fixtures';
 
 const ALL_SKILLS = new Set([

@@ -4,8 +4,8 @@ import { useTranslations } from 'next-intl';
 import { OfferCard } from './OfferCard';
 
 import { Button } from '@/components/ui/button';
-import type { ProgressionNode } from '@/lib/utils/skills/progression';
-import type { CharacterProgressionDto } from '@/types/progression';
+import type { ProgressionNode } from '@/systems/skilltrees/rules/tree';
+import type { CharacterProgressionDto } from '@/systems/skilltrees/rules/progression/dto';
 
 export function OfferList({
     offers,

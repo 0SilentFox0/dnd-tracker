@@ -34,7 +34,7 @@ vi.mock('@/lib/server/characters/operation-context', async (original) => ({
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { parseRules } from '@/lib/utils/rules/schema';
-import { buildTreeJson } from '@/lib/utils/skills/progression';
+import { buildTreeJson } from '@/systems/skilltrees/rules/tree';
 
 // Registry first: the module server must not be the entry of the import cycle.
 await import('@/lib/server/systems/registry');

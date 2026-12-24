@@ -3,13 +3,13 @@ import { useTranslations } from 'next-intl';
 import { SlotButton } from './SlotButton';
 
 import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
-import type { TreeNodes } from '@/lib/utils/skills/progression';
+import type { TreeNodes } from '@/systems/skilltrees/rules/tree';
 import {
     BRANCH_LEVELS,
     RACIAL_MIN_LEVEL,
-} from '@/lib/utils/skills/progression';
+} from '@/systems/skilltrees/rules/tree';
 import type { NodeState } from '@/systems/skilltrees/rules/progression';
-import type { CharacterProgressionDto } from '@/types/progression';
+import type { CharacterProgressionDto } from '@/systems/skilltrees/rules/progression/dto';
 
 export function RacialRow({
     states,

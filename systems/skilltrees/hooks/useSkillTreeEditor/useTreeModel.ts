@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 
-import type { RawTree } from '@/lib/utils/skills/progression';
-import * as edit from '@/lib/utils/skills/progression';
+import type { RawTree } from '@/systems/skilltrees/rules/tree';
+import * as edit from '@/systems/skilltrees/rules/tree';
 
 interface Args {
     raw: RawTree | null;

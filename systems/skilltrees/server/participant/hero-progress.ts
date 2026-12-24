@@ -5,7 +5,7 @@ import {
     branchLevels,
     normalizeTree,
     resolveLearned,
-} from '@/lib/utils/skills/progression';
+} from '@/systems/skilltrees/rules/tree';
 import {
     getNonMagicBranchDpr,
     getSpellDprFromBranchLevels,

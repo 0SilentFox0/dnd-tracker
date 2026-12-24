@@ -1,4 +1,4 @@
-import { normalizeTree } from '@/lib/utils/skills/progression';
+import { normalizeTree } from '@/systems/skilltrees/rules/tree';
 import type { Race } from '@/types/races';
 import type { Skill } from '@/types/skills';
 

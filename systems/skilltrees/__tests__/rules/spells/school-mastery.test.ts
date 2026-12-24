@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { LearnedNode } from '@/lib/utils/skills/progression';
+import type { LearnedNode } from '@/systems/skilltrees/rules/tree';
 import { schoolMasteryFromLearned } from '@/systems/skilltrees/rules/spells/school-mastery';
 import type { MasteryTier } from '@/types/battle';
 

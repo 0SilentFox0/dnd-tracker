@@ -12,7 +12,7 @@ import {
 } from '@/lib/utils/battle/balance';
 import type { Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { lvl, RAW } from '@/lib/utils/skills/progression/__tests__/fixtures';
+import { lvl, RAW } from '@/systems/skilltrees/__tests__/rules/tree/fixtures';
 import type { BattleParticipant } from '@/types/battle';
 
 const campaignContext = {

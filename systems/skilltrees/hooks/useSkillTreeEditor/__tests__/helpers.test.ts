@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import type { RawTree } from '@/lib/utils/skills/progression';
-import { RACIAL_BRANCH_ID } from '@/lib/utils/skills/progression';
+import type { RawTree } from '@/systems/skilltrees/rules/tree';
+import { RACIAL_BRANCH_ID } from '@/systems/skilltrees/rules/tree';
 import {
     buildEditorView,
     isDraftDirty,

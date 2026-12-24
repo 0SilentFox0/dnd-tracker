@@ -29,7 +29,7 @@ import {
 import { NEED } from '@/lib/utils/api/need';
 import { localeOrRequest } from '@/lib/utils/api/translate-error';
 import { isRecord } from '@/lib/utils/common/is-record';
-import { readTreeJson } from '@/lib/utils/skills/progression';
+import { readTreeJson } from '@/systems/skilltrees/rules/tree';
 
 const id = z.string().min(1).max(200);
 

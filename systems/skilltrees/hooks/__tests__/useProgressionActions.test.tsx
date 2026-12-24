@@ -8,7 +8,7 @@ import * as api from '@/lib/api/character-progression';
 import { ApiError } from '@/lib/api/client';
 import { characterKeys } from '@/lib/hooks/characters/keys';
 import { skillKeys } from '@/lib/hooks/skills';
-import { buildTreeJson } from '@/lib/utils/skills/progression';
+import { buildTreeJson } from '@/systems/skilltrees/rules/tree';
 import { useProgressionActions } from '@/systems/skilltrees/hooks';
 import type { CharacterSheet } from '@/types/characters';
 

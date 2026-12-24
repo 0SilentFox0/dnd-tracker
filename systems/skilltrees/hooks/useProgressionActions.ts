@@ -18,9 +18,9 @@ import {
     BRANCH_MIN_LEVEL,
     normalizeTree,
     skillPoints,
-} from '@/lib/utils/skills/progression';
+} from '@/systems/skilltrees/rules/tree';
 import type { CharacterSheet } from '@/types/characters';
-import type { CharacterProgressionDto } from '@/types/progression';
+import type { CharacterProgressionDto } from '@/systems/skilltrees/rules/progression/dto';
 
 const SHEET_REFRESH_DELAY_MS = 1000;
 

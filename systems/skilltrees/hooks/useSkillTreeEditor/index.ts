@@ -11,7 +11,7 @@ import { useTreeModel } from './useTreeModel';
 import { useConfirm, useNotify } from '@/lib/hooks/common';
 import { useRaces } from '@/lib/hooks/races';
 import { useMainSkills, useSkills } from '@/lib/hooks/skills';
-import * as edit from '@/lib/utils/skills/progression';
+import * as edit from '@/systems/skilltrees/rules/tree';
 import { useSaveSkillTree } from '@/systems/skilltrees/hooks/useSaveSkillTree';
 import { useSkillTrees } from '@/systems/skilltrees/hooks/useSkillTrees';
 

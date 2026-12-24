@@ -5,7 +5,7 @@ import {
     branchLevels,
     resolveLearned,
     uniqueSkills,
-} from '..';
+} from '@/systems/skilltrees/rules/tree';
 import { lvl, TREE } from './fixtures';
 
 describe('resolveLearned', () => {

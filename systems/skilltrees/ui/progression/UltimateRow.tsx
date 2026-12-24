@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl';
 import { SlotButton } from './SlotButton';
 
 import type { NodeState } from '@/systems/skilltrees/rules/progression';
-import type { CharacterProgressionDto } from '@/types/progression';
+import type { CharacterProgressionDto } from '@/systems/skilltrees/rules/progression/dto';
 
 export function UltimateRow({
     state,

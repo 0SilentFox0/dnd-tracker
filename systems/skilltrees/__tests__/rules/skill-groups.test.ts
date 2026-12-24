@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { convertGroupedSkillsToArray, groupSkillsByMainSkill } from '../skills';
+import { convertGroupedSkillsToArray, groupSkillsByMainSkill } from '@/systems/skilltrees/rules/skill-groups';
 
 import { UNGROUPED_KEY } from '@/lib/constants/ungrouped';
 import type { MainSkill } from '@/types/main-skills';

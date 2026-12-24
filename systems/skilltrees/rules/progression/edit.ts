@@ -11,7 +11,7 @@ import {
     type RawSlot,
     type RawTree,
     realSkillId,
-} from '@/lib/utils/skills/progression';
+} from '@/systems/skilltrees/rules/tree';
 
 export type CellRef =
     | { kind: 'level'; branchId: string; level: BranchLevel }

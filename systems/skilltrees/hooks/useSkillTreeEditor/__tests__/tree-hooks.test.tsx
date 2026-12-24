@@ -6,8 +6,8 @@ import { useBranchActions } from '../useBranchActions';
 import { useTreeDraft } from '../useTreeDraft';
 import { useTreeModel } from '../useTreeModel';
 
-import type { RawTree } from '@/lib/utils/skills/progression';
-import { RACIAL_BRANCH_ID } from '@/lib/utils/skills/progression';
+import type { RawTree } from '@/systems/skilltrees/rules/tree';
+import { RACIAL_BRANCH_ID } from '@/systems/skilltrees/rules/tree';
 import * as treeEdit from '@/systems/skilltrees/rules/progression';
 import type { MainSkill } from '@/types/main-skills';
 import type { Race } from '@/types/races';

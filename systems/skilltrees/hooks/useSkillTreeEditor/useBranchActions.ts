@@ -2,7 +2,7 @@ import { skillName, toBranchInput } from './helpers';
 
 import { useNotify } from '@/lib/hooks/common';
 import { useCreateMainSkill } from '@/lib/hooks/skills';
-import type { RawTree } from '@/lib/utils/skills/progression';
+import type { RawTree } from '@/systems/skilltrees/rules/tree';
 import type { CellRef } from '@/systems/skilltrees/rules/progression';
 import * as treeEdit from '@/systems/skilltrees/rules/progression';
 import type { MainSkill } from '@/types/main-skills';

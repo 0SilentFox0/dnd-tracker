@@ -1,5 +1,5 @@
-import type { normalizeTree, RawTree, validateTree } from '@/lib/utils/skills/progression';
-import { RACIAL_BRANCH_ID } from '@/lib/utils/skills/progression';
+import type { normalizeTree, RawTree, validateTree } from '@/systems/skilltrees/rules/tree';
+import { RACIAL_BRANCH_ID } from '@/systems/skilltrees/rules/tree';
 import type { CellRef } from '@/systems/skilltrees/rules/progression';
 import * as treeEdit from '@/systems/skilltrees/rules/progression';
 import type { MainSkill } from '@/types/main-skills';
