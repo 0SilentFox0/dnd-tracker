@@ -57,6 +57,13 @@ export async function proxy(request: NextRequest) {
 
     if (rewritten) return rewritten;
 
+    // Crawlers send no Accept-Language; the marketing site indexes /sign-up as an English page
+    if (
+        pathname.startsWith('/sign-up') &&
+        !request.headers.get('accept-language')
+    )
+        request.headers.set('accept-language', 'en');
+
     const nonce = usesNonce(request.nextUrl.pathname) ? newNonce() : null;
 
     if (nonce) {
