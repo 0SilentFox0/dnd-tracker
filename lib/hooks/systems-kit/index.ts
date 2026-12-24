@@ -42,6 +42,7 @@ export { useHasSourceNotes } from '@/lib/hooks/compendium-import';
 export { useFeats } from '@/lib/hooks/feats';
 export { raceProfileKeys, useRaces } from '@/lib/hooks/races';
 export {
+    useSpellFacts,
     useSpellGroupActions,
     useSpellGroups,
     useSpellRefs,

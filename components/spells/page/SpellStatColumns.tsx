@@ -2,28 +2,17 @@
 
 import { useTranslations } from 'next-intl';
 
+import { useSpellFacts } from '@/lib/hooks/spells';
 import type { SpellCardModel } from '@/lib/utils/spells/card-model';
-
-const COSTS = new Set(['action', 'bonusAction', 'reaction', 'long']);
 
 export function SpellStatColumns({ model }: { model: SpellCardModel }) {
     const t = useTranslations('spells.card');
 
-    const tc = useTranslations('spells.costs');
-
-    const unit = useTranslations('gameTerms.distanceUnit');
-
-    const { timeLabelKey, range } = model;
-
-    const rangeText =
-        range === 'self' ? t('self') : range && /^\d+$/.test(range) ? `${range} ${unit('ft')}` : range;
+    const { time, range } = useSpellFacts()(model);
 
     const items = [
-        {
-            key: 'time',
-            value: timeLabelKey && (COSTS.has(timeLabelKey) ? tc(timeLabelKey as 'action') : timeLabelKey),
-        },
-        { key: 'range', value: rangeText },
+        { key: 'time', value: time },
+        { key: 'range', value: range },
         { key: 'duration', value: model.duration },
         { key: 'components', value: model.components },
     ].filter((item) => item.value);

@@ -3,6 +3,7 @@ export { useComponentsLine } from './useComponentsLine';
 export { ALL_SCHOOLS, useSchoolFilter } from './useSchoolFilter';
 export { useSpellComponents } from './useSpellComponents';
 export { useSpellDescriptionDoc } from './useSpellDescriptionDoc';
+export { useSpellFacts } from './useSpellFacts';
 export { useSpellFormState } from './useSpellFormState';
 export { useSpellGroupActions } from './useSpellGroupActions';
 export { useSpellGroupForm } from './useSpellGroupForm';
