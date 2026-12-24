@@ -15,7 +15,7 @@ import {
     attackReachError,
     pickAttack,
 } from '@/lib/utils/battle/grid/attack-reach';
-import { lineOfFire } from '@/lib/utils/battle/grid/line-of-fire';
+import { shotObstacle } from '@/lib/utils/battle/grid/line-of-fire';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
@@ -141,12 +141,12 @@ export function useQuickAttack(
         !!map &&
         !!chosen &&
         attackKindOf(chosen.type) === AttackType.RANGED &&
-        lineOfFire(
+        !!shotObstacle(
             map,
             order.filter((p) => p === attacker || visible(p)),
             attacker,
             target
-        ).blocked;
+        );
 
     const begin = useCallback(
         (targetId?: string, attackId?: string) => {

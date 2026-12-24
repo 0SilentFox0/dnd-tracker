@@ -18,6 +18,7 @@ import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
 import { attackSourceOf } from '@/lib/utils/battle/attack/source';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
+import { coverBetween } from '@/lib/utils/battle/grid/line-of-fire';
 import { proficiencyOf } from '@/lib/utils/battle/saves/access';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -177,13 +178,14 @@ export function predictAttack(
 
     return {
         totalBonus: calculateAttackBonus(self, attack, opts.rules, ps, extra),
-        targetAC: statWithModifiers(
-            ps,
-            target.basicInfo.id,
-            'armor',
-            target.combatStats.armorClass,
-            { extra: targetExtra }
-        ),
+        targetAC:
+            statWithModifiers(
+                ps,
+                target.basicInfo.id,
+                'armor',
+                target.combatStats.armorClass,
+                { extra: targetExtra }
+            ) + coverBetween(map, attacker, target),
         ...forcedRollMode(reasons),
         reasons,
     };

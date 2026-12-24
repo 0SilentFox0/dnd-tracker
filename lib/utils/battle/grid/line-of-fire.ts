@@ -123,3 +123,17 @@ export function coverBetween(
 
     return coverAcBonus(map, cellsOf(attacker, grid), cellsOf(target, grid));
 }
+
+/** Cells in the way of a shot that halve its damage; null when the line is free or terrain cover already raises the target's AC */
+export function shotObstacle(
+    map: BattleMapConfig | null | undefined,
+    participants: BattleParticipant[],
+    shooter: BattleParticipant,
+    target: BattleParticipant
+): string[] | null {
+    if (coverBetween(map, shooter, target)) return null;
+
+    const { blocked, cells } = lineOfFire(map, participants, shooter, target);
+
+    return blocked ? cells : null;
+}

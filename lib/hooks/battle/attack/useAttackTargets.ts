@@ -11,7 +11,7 @@ import {
     isDying,
 } from '@/lib/utils/abilities/engine/core/participants';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
-import { attackReachError, lineOfFire } from '@/lib/utils/battle/grid';
+import { attackReachError, shotObstacle } from '@/lib/utils/battle/grid';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import { isUp } from '@/lib/utils/battle/participant/state';
 import { IN_FOG } from '@/lib/utils/battle/validation/hidden-by-fog';
@@ -69,7 +69,7 @@ export function useAttackTargets(
 
         return new Set(
             candidates
-                .filter((t) => lineOfFire(map, seen, attacker, t).blocked)
+                .filter((t) => shotObstacle(map, seen, attacker, t))
                 .map((t) => t.basicInfo.id)
         );
     }, [step, attacker, attack, map, order, visible]);

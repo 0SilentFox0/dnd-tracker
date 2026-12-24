@@ -3,7 +3,7 @@ import { findParticipant } from '@/lib/utils/abilities/engine/core/participants'
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { pickAttack } from '@/lib/utils/battle/grid/attack-reach';
 import { cellKey, gridOf } from '@/lib/utils/battle/grid/geometry';
-import { lineOfFire } from '@/lib/utils/battle/grid/line-of-fire';
+import { shotObstacle } from '@/lib/utils/battle/grid/line-of-fire';
 import { type CellMark } from '@/lib/utils/battle/grid/map-view';
 import { cellsOf, isOnMap } from '@/lib/utils/battle/grid/occupancy';
 import { wallsAllowAim } from '@/lib/utils/battle/grid/sight';
@@ -70,9 +70,9 @@ export function deriveTrajectory(
     const kind =
         attackKindOf(attack.type) === AttackType.MELEE ? 'melee' : 'ranged';
 
-    const line =
+    const obstacle =
         kind === 'ranged'
-            ? lineOfFire(map, participants, current, target)
+            ? shotObstacle(map, participants, current, target)
             : null;
 
     return {
@@ -80,7 +80,7 @@ export function deriveTrajectory(
         targetId: target.basicInfo.id,
         to: hover,
         kind,
-        ...(line?.blocked && { cover: line.cells }),
+        ...(obstacle && { cover: obstacle }),
     };
 }
 

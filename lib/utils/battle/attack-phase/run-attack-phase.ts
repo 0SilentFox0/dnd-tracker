@@ -23,7 +23,7 @@ import { cleaveTargets } from '@/lib/utils/battle/attack/process/cleave';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import type { CritPicker } from '@/lib/utils/battle/crit-choice/types';
 import { damageDiceSlots } from '@/lib/utils/battle/damage/attack-parts';
-import { coverBetween, lineOfFire } from '@/lib/utils/battle/grid';
+import { coverBetween, shotObstacle } from '@/lib/utils/battle/grid';
 import { withLines } from '@/lib/utils/battle/log/lines';
 import type { ProcessAttackResult } from '@/lib/utils/battle/types/attack-process';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
@@ -321,9 +321,8 @@ function strikeAt(
     const coverAc = coverBetween(input.map, st.attacker, victim);
 
     const obstacle =
-        !coverAc &&
         opts.cover &&
-        lineOfFire(input.map, st.order, st.attacker, victim).blocked;
+        !!shotObstacle(input.map, st.order, st.attacker, victim);
 
     const attackResult = processAttack({
         attacker: st.attacker,

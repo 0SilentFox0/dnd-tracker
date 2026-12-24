@@ -13,6 +13,7 @@ import { effectiveAttack } from '@/lib/utils/battle/attack/effective-attack';
 import { attackDamageParts } from '@/lib/utils/battle/damage/attack-parts';
 import { meleeReachCells } from '@/lib/utils/battle/grid/attack-reach';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
+import { coverBetween } from '@/lib/utils/battle/grid/line-of-fire';
 import {
     isOnMap,
     participantDistance,
@@ -262,6 +263,7 @@ export function runBerserkTurn(params: BerserkTurnParams): {
         bonusLabel: textRef('battleLog.damage.steps.berserk'),
         rng,
         map: params.map,
+        coverAc: coverBetween(params.map, berserker, target) || undefined,
         rules: params.rules,
         serverRolled: { d20: true },
     });
