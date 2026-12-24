@@ -19,9 +19,17 @@ const LEAVE_SAVE =
 
 const CHOSEN_IGNORE = /\bcreatures of your choice\b[^.]*\bignore\b/i;
 
+const HURTS_OR_SAVES =
+    /\b(?:makes?|succeeds? on) an? (?:\w+ )?saving throw\b|\btakes?\b[^.]{0,60}\bdamage\b/i;
+
 const MAX_ZONE_ROUNDS = 10;
 
-export const terrainZoneSpell: SpellRecognizer = ({ t, text, cast }) => {
+export const terrainZoneSpell: SpellRecognizer = ({
+    t,
+    text,
+    cast,
+    damageTypes,
+}) => {
     const radius = RADIUS_SPHERE.exec(text);
 
     const obscured = OBSCURED.test(text);
@@ -31,6 +39,13 @@ export const terrainZoneSpell: SpellRecognizer = ({ t, text, cast }) => {
     if (!radius || (!obscured && !difficult)) return null;
 
     const leave = LEAVE_SAVE.exec(text);
+
+    // The zone below holds only terrain and the save for leaving
+    if (
+        damageTypes.length > 0 ||
+        HURTS_OR_SAVES.test(leave ? text.replace(leave[0], '') : text)
+    )
+        return null;
 
     const abilityKey = ABILITY_KEYS.find((k) => k === leave?.[1].toLowerCase());
 
