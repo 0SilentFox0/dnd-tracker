@@ -4,30 +4,27 @@ import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { useAbilityEditor } from '../editor/editor-context';
-import { AbilityFlow } from '../flow/AbilityFlow';
 import { AbilityCopySourcePicker } from './AbilityCopySourcePicker';
-import { RecipeForm } from './RecipeForm';
+import { RECIPE_FORM_ID, RecipeParamsStep } from './RecipeParamsStep';
+import { RecipePreview } from './RecipePreview';
 
 import { HudChipTabs } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
-import { useAbilityText } from '@/lib/hooks/abilities';
 import { useRecipeText } from '@/lib/hooks/abilities';
-import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
+import {
+    ALL_RECIPES,
+    useRecipeCatalog,
+} from '@/lib/hooks/abilities/useRecipeCatalog';
 import { useRecipeValues } from '@/lib/hooks/abilities/useRecipeValues';
-import { useRuleSystem } from '@/lib/hooks/systems';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import type { Ability } from '@/lib/utils/abilities/schema';
-import { summarizeAbility } from '@/lib/utils/abilities/summary';
 import {
     buildRecipe,
     buildScratchAbility,
     type Recipe,
-    RECIPE_CATEGORIES,
-    type RecipeCategory,
+    type RecipeContext,
     type RecipeResult,
-    RECIPES,
-    recipesOf,
 } from '@/lib/utils/abilities/templates';
 import type { SpellEffect } from '@/lib/utils/spells/model/schema';
 
@@ -41,24 +38,93 @@ type RecipeGalleryProps = {
     | { scope: 'spell'; onPick: (r: SpellPick) => void }
 );
 
-const ALL = 'all';
+const titleKey = (scope: RecipeGalleryProps['scope']) =>
+    scope === 'spell' ? 'addSpellTitle' : 'addTitle';
 
-function Preview({ result }: { result: RecipeResult }) {
-    const text = useAbilityText();
+function RecipeCards({
+    scope,
+    catalog,
+    contextOf,
+    actions,
+}: {
+    scope: RecipeGalleryProps['scope'];
+    catalog: ReturnType<typeof useRecipeCatalog>;
+    contextOf: (recipe: Recipe) => RecipeContext;
+    actions: {
+        choose: (recipe: Recipe) => void;
+        scratch: () => void;
+        copy: () => void;
+    };
+}) {
+    const t = useTranslations('abilities.templates');
 
-    if ('ability' in result)
-        return (
-            <AbilityFlow
-                summary={summarizeAbility({ id: '', ...result.ability })}
-                variant="card"
-                as="span"
-            />
-        );
+    const tr = useTranslator('abilityEditor');
+
+    const text = useRecipeText();
 
     return (
-        <span className="text-xs font-normal text-hud-muted">
-            {result.spell.map((e) => text.effect(e)).join(' · ')}
-        </span>
+        <div className="space-y-3">
+            <HudChipTabs
+                ariaLabel={t(titleKey(scope))}
+                items={catalog.categories.map((c) => ({
+                    key: c,
+                    label:
+                        c === ALL_RECIPES
+                            ? t('allCategories')
+                            : tr(`templates.categories.${c}`),
+                    active: catalog.category === c,
+                    onSelect: () => catalog.setCategory(c),
+                }))}
+            />
+            <div className="space-y-2">
+                {catalog.recipes.map((r) => {
+                    const built = buildRecipe(r, {}, contextOf(r));
+
+                    return (
+                        <Button
+                            key={r.id}
+                            type="button"
+                            variant="outline"
+                            className="h-auto w-full flex-col items-start gap-1 py-2 text-left whitespace-normal"
+                            onClick={() => actions.choose(r)}
+                        >
+                            <span className="font-medium">
+                                {text(r, 'label')}
+                            </span>
+                            <span className="text-xs font-normal text-muted-foreground">
+                                {text(r, 'hint')}
+                            </span>
+                            {built.ok && (
+                                <RecipePreview result={built.result} />
+                            )}
+                        </Button>
+                    );
+                })}
+                {scope === 'ability' && (
+                    <>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            className="h-auto w-full flex-col items-start py-2 text-left whitespace-normal"
+                            onClick={actions.scratch}
+                        >
+                            <span className="font-medium">{t('scratch')}</span>
+                            <span className="text-xs font-normal text-muted-foreground">
+                                {t('scratchHint')}
+                            </span>
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            className="w-full"
+                            onClick={actions.copy}
+                        >
+                            {t('copyFrom')}
+                        </Button>
+                    </>
+                )}
+            </div>
+        </div>
     );
 }
 
@@ -73,17 +139,7 @@ export function RecipeGallery(props: RecipeGalleryProps) {
 
     const text = useRecipeText();
 
-    const rule = useRuleSystem({ campaignId });
-
-    const { composition: activeComposition } =
-        useAbilityComposition(campaignId);
-
-    const traitRecipes = useMemo(
-        () => (rule.ready ? (rule.system.traits?.recipes ?? []) : []),
-        [rule]
-    );
-
-    const [category, setCategory] = useState<RecipeCategory | typeof ALL>(ALL);
+    const catalog = useRecipeCatalog(scope, campaignId);
 
     const [selected, setSelected] = useState<Recipe | null>(null);
 
@@ -97,28 +153,14 @@ export function RecipeGallery(props: RecipeGalleryProps) {
 
     const form = useRecipeValues(selected, ctx);
 
-    const baseRecipes = useMemo(
-        () => (activeComposition ? recipesOf(activeComposition) : RECIPES),
-        [activeComposition]
-    );
-
-    const recipes = useMemo(
-        () =>
-            [...baseRecipes, ...traitRecipes].filter(
-                (r) =>
-                    r.scopes.includes(scope) &&
-                    (category === ALL || r.category === category)
-            ),
-        [scope, category, baseRecipes, traitRecipes]
-    );
-
-    const cardCtx = useMemo(
-        () => (r: Recipe) => ({ scope, name: text(r, 'defaultName'), note }),
-        [scope, text, note]
-    );
+    const contextOf = (r: Recipe) => ({
+        scope,
+        name: text(r, 'defaultName'),
+        note,
+    });
 
     const close = () => {
-        setCategory(ALL);
+        catalog.setCategory(ALL_RECIPES);
         setSelected(null);
         setCopying(false);
         form.reset();
@@ -153,7 +195,7 @@ export function RecipeGallery(props: RecipeGalleryProps) {
             return;
         }
 
-        const built = buildRecipe(recipe, {}, cardCtx(recipe));
+        const built = buildRecipe(recipe, {}, contextOf(recipe));
 
         if (built.ok) deliver(built.result);
     };
@@ -178,26 +220,22 @@ export function RecipeGallery(props: RecipeGalleryProps) {
             },
         ]);
 
-    const categories = [
-        ALL,
-        ...RECIPE_CATEGORIES,
-        ...(traitRecipes.some((r) => r.scopes.includes(scope))
-            ? (['traits'] as const)
-            : []),
-    ] as const;
-
     const title = copying
         ? t('copyTitle')
         : selected
           ? text(selected, 'label')
-          : t(scope === 'spell' ? 'addSpellTitle' : 'addTitle');
+          : t(titleKey(scope));
 
     const footer = selected ? (
         <>
             <Button type="button" variant="outline" onClick={back}>
                 {t('back')}
             </Button>
-            <Button type="submit" form="recipe-form" disabled={!form.built?.ok}>
+            <Button
+                type="submit"
+                form={RECIPE_FORM_ID}
+                disabled={!form.built?.ok}
+            >
                 {t('create')}
             </Button>
         </>
@@ -225,106 +263,23 @@ export function RecipeGallery(props: RecipeGalleryProps) {
                     onPick={pickAbilities}
                 />
             ) : selected ? (
-                <form
-                    id="recipe-form"
-                    className="space-y-3"
-                    onSubmit={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        submit();
-                    }}
-                >
-                    <RecipeForm
-                        recipe={selected}
-                        values={form.values}
-                        onChange={form.set}
-                        issues={
-                            form.built && !form.built.ok
-                                ? form.built.issues
-                                : []
-                        }
-                        name={
-                            scope === 'ability'
-                                ? { value: name, onChange: setName }
-                                : undefined
-                        }
-                    />
-                    {form.built?.ok && (
-                        <div className="space-y-1">
-                            <p className="hud-sc text-xs text-hud-muted">
-                                {t('previewTitle')}
-                            </p>
-                            <Preview result={form.built.result} />
-                        </div>
-                    )}
-                </form>
+                <RecipeParamsStep
+                    recipe={selected}
+                    form={form}
+                    name={
+                        scope === 'ability'
+                            ? { value: name, onChange: setName }
+                            : undefined
+                    }
+                    onSubmit={submit}
+                />
             ) : (
-                <div className="space-y-3">
-                    <HudChipTabs
-                        ariaLabel={t(
-                            scope === 'spell' ? 'addSpellTitle' : 'addTitle'
-                        )}
-                        items={categories.map((c) => ({
-                            key: c,
-                            label:
-                                c === ALL
-                                    ? t('allCategories')
-                                    : tr(`templates.categories.${c}`),
-                            active: category === c,
-                            onSelect: () => setCategory(c),
-                        }))}
-                    />
-                    <div className="space-y-2">
-                        {recipes.map((r) => {
-                            const built = buildRecipe(r, {}, cardCtx(r));
-
-                            return (
-                                <Button
-                                    key={r.id}
-                                    type="button"
-                                    variant="outline"
-                                    className="h-auto w-full flex-col items-start gap-1 py-2 text-left whitespace-normal"
-                                    onClick={() => choose(r)}
-                                >
-                                    <span className="font-medium">
-                                        {text(r, 'label')}
-                                    </span>
-                                    <span className="text-xs font-normal text-muted-foreground">
-                                        {text(r, 'hint')}
-                                    </span>
-                                    {built.ok && (
-                                        <Preview result={built.result} />
-                                    )}
-                                </Button>
-                            );
-                        })}
-                        {scope === 'ability' && (
-                            <>
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    className="h-auto w-full flex-col items-start py-2 text-left whitespace-normal"
-                                    onClick={scratch}
-                                >
-                                    <span className="font-medium">
-                                        {t('scratch')}
-                                    </span>
-                                    <span className="text-xs font-normal text-muted-foreground">
-                                        {t('scratchHint')}
-                                    </span>
-                                </Button>
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    className="w-full"
-                                    onClick={() => setCopying(true)}
-                                >
-                                    {t('copyFrom')}
-                                </Button>
-                            </>
-                        )}
-                    </div>
-                </div>
+                <RecipeCards
+                    scope={scope}
+                    catalog={catalog}
+                    contextOf={contextOf}
+                    actions={{ choose, scratch, copy: () => setCopying(true) }}
+                />
             )}
         </ResponsiveDialog>
     );
