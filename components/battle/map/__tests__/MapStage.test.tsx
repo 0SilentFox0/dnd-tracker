@@ -215,6 +215,37 @@ describe('MapStage', () => {
             );
         });
 
+        it('player in the fog: a hazard nobody sees is drawn neither by the canvas nor by its SVG stand-in', () => {
+            const inFog = (dmView: boolean, visible: string[]) =>
+                render(
+                    <MapStage
+                        {...props({
+                            map: hazardMap,
+                            editing: {
+                                mode: null,
+                                dmView,
+                                fog: {
+                                    mode: 'vision',
+                                    revealed: [],
+                                    visible: new Set(visible),
+                                    explored: new Set(),
+                                    dmEditing: false,
+                                },
+                            },
+                        })}
+                    />
+                ).container;
+
+            const drawn = (c: HTMLElement) =>
+                c.querySelector(
+                    '[data-terrain="hazard"], [data-hazard-layer], [data-hazard-fx]'
+                );
+
+            expect(drawn(inFog(false, []))).toBeNull();
+            expect(drawn(inFog(false, ['1:1']))).not.toBeNull();
+            expect(drawn(inFog(true, []))).not.toBeNull();
+        });
+
         it('shows the label tags to the DM only, never on a phone', () => {
             const withView = (dmView: boolean, phone = false) => {
                 const p = props({ map: hazardMap, view: { round: 2 } });

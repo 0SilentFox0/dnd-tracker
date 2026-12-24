@@ -50,13 +50,19 @@ export const fogViewOf = (
     { viewerId, ...options }: FogViewOptions
 ) => viewOfAny(ctx, participants, { ...options, viewerIds: [viewerId] });
 
-/** Placed participants that none of `viewerIds` can currently see; empty when fog is off. */
-export function fogHiddenIds(
+export interface FogSight {
+    /** Placed participants that no viewer can currently see */
+    hiddenIds: Set<string>;
+    /** Cells at least one viewer sees; null when there is no fog */
+    visible: ReadonlySet<string> | null;
+}
+
+function fogSight(
     ctx: FogContext,
     participants: readonly BattleParticipant[],
     viewerIds: readonly (string | null)[],
-    { shareAllies = false }: { shareAllies?: boolean } = {}
-): Set<string> {
+    shareAllies: boolean
+): FogSight {
     const { map } = ctx;
 
     const offMapIds = participants
@@ -69,9 +75,9 @@ export function fogHiddenIds(
         .map((p) => p.basicInfo.id);
 
     if (!map || fogModeOf(ctx) === 'off' || !viewerIds.length)
-        return new Set(offMapIds);
+        return { hiddenIds: new Set(offMapIds), visible: null };
 
-    const { visibleIds: seen } = viewOfAny({ ...ctx, map }, participants, {
+    const { visible, visibleIds: seen } = viewOfAny({ ...ctx, map }, participants, {
         viewerIds,
         isDM: false,
         shareAllies,
@@ -89,7 +95,7 @@ export function fogHiddenIds(
         (viewerIds.includes(p.basicInfo.controlledBy) ||
             viewerSides.has(p.basicInfo.side));
 
-    return new Set([
+    const hiddenIds = new Set([
         ...offMapIds,
         ...participants
             .filter(
@@ -100,23 +106,37 @@ export function fogHiddenIds(
             )
             .map((p) => p.basicInfo.id),
     ]);
+
+    return { hiddenIds, visible };
 }
 
+/** Placed participants that none of `viewerIds` can currently see; empty when fog is off. */
+export const fogHiddenIds = (
+    ctx: FogContext,
+    participants: readonly BattleParticipant[],
+    viewerIds: readonly (string | null)[],
+    { shareAllies = false }: { shareAllies?: boolean } = {}
+): Set<string> =>
+    fogSight(ctx, participants, viewerIds, shareAllies).hiddenIds;
+
 /** Players are allies: one visibility union over every player-controlled participant's owner, shared by GET and Pusher paths. */
-export function fogHiddenForPlayers(
+export function fogSightOfPlayers(
     ctx: FogContext,
     participants: readonly BattleParticipant[]
-): Set<string> {
+): FogSight {
     const ids = new Set(
         participants
             .map((p) => p.basicInfo.controlledBy)
             .filter((id) => id !== CONTROLLED_BY_DM)
     );
 
-    return fogHiddenIds(ctx, participants, ids.size ? [...ids] : [null], {
-        shareAllies: true,
-    });
+    return fogSight(ctx, participants, ids.size ? [...ids] : [null], true);
 }
+
+export const fogHiddenForPlayers = (
+    ctx: FogContext,
+    participants: readonly BattleParticipant[]
+): Set<string> => fogSightOfPlayers(ctx, participants).hiddenIds;
 
 const POSITION_KEYS = ['position', 'turnStartPosition', 'facing'] as const;
 

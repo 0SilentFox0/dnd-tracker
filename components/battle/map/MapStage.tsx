@@ -12,6 +12,7 @@ import { SegmentBars } from './hazard-fx/SegmentBars';
 import { MapTokensLayer } from './layers/MapTokensLayer';
 import { StageBackdrop } from './stage/StageBackdrop';
 import { StageSvg } from './stage/StageSvg';
+import { useSeenMap } from './stage/useSeenMap';
 import { useStageArt } from './stage/useStageArt';
 import { useCellActions, useGridScene } from './stage/useStageGrid';
 import { MapEffectsLayer } from './tiles/MapEffectsLayer';
@@ -65,6 +66,8 @@ function MapStageImpl({
     const [fxLive, setFxLive] = useState(false);
 
     const stageArt = useStageArt(map, art);
+
+    const seenMap = useSeenMap(map, editing);
 
     const { emitters, lightMap } = useStageLight({
         map,
@@ -140,16 +143,13 @@ function MapStageImpl({
                 showDefault={showDefaultBackground}
             />
             <HazardFxCanvas
-                map={map}
+                map={seenMap}
                 isDM={dmView}
                 phone={phone}
-                visibleCells={
-                    fog && !dmView && fog.mode !== 'off' ? fog.visible : null
-                }
                 onLive={setFxLive}
             />
             <StageSvg
-                map={map}
+                map={seenMap}
                 view={view}
                 editing={editing}
                 layout={layout}

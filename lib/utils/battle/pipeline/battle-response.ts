@@ -11,9 +11,13 @@ import {
 } from '@/lib/pusher/channels';
 import {
     type FogContext,
-    fogHiddenForPlayers,
+    type FogSight,
+    fogSightOfPlayers,
     withoutPosition,
 } from '@/lib/utils/battle/fog/participant-visibility';
+import { hazardsForPlayers } from '@/lib/utils/battle/fog/unseen-hazards';
+import { diffRecord } from '@/lib/utils/battle/grid/record-diff';
+import { diffTerrain } from '@/lib/utils/battle/grid/terrain';
 import { clientMapOf } from '@/lib/utils/battle/map-storage/persisted-map';
 import { reserveOf } from '@/lib/utils/battle/participant/reserve';
 import {
@@ -56,6 +60,7 @@ import type {
 } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle-actions';
+import type { BattleMapConfig } from '@/types/battle-grid';
 
 export interface BattleResponseView {
     isDM?: boolean;
@@ -93,17 +98,65 @@ export const fogContextOf = (
     meta: Pick<LoadedBattle['meta'], 'map' | 'mapState'>
 ): FogContext => ({ map: meta.map, fog: meta.mapState?.fog });
 
+/** Sight moves without the map, so the hazards are compared as the players had them and as they have them now. */
+function fogFilterScene(
+    scene: ClientBattleDelta['scene'],
+    fog: DeltaFog,
+    sight: { was: FogSight; now: FogSight },
+    participants: BattleParticipant[]
+): ClientBattleDelta['scene'] {
+    const { was, now } = sight;
+
+    const shown = (map: BattleMapConfig) =>
+        hazardsForPlayers(map, now.visible, participants);
+
+    if (scene.map !== undefined)
+        return { ...scene, map: scene.map && shown(scene.map) };
+
+    const { map: mapBefore } = fog.before;
+
+    const { map: mapAfter } = fog.after;
+
+    if (!mapBefore || !mapAfter) return scene;
+
+    const before = hazardsForPlayers(
+        mapBefore,
+        was.visible,
+        fog.beforeParticipants
+    );
+
+    const after = shown(mapAfter);
+
+    if (before === mapBefore && after === mapAfter) return scene;
+
+    return {
+        ...scene,
+        terrain: diffTerrain(before.terrain, after.terrain) ?? undefined,
+        spellZones: diffRecord(before.spellZones, after.spellZones) ?? undefined,
+        wallSegments:
+            diffRecord(before.wallSegments, after.wallSegments) ?? undefined,
+    };
+}
+
 function fogFilterDelta(
-    delta: ClientBattleDelta,
+    full: ClientBattleDelta,
     fog: DeltaFog,
     participants: BattleParticipant[]
 ): ClientBattleDelta {
-    const hidden = fogHiddenForPlayers(fog.after, participants);
+    const now = fogSightOfPlayers(fog.after, participants);
 
-    const hiddenBefore = fogHiddenForPlayers(
-        fog.before,
-        fog.beforeParticipants
-    );
+    const was = fogSightOfPlayers(fog.before, fog.beforeParticipants);
+
+    const delta = {
+        ...full,
+        scene:
+            full.scene &&
+            fogFilterScene(full.scene, fog, { was, now }, participants),
+    };
+
+    const hidden = now.hiddenIds;
+
+    const hiddenBefore = was.hiddenIds;
 
     if (!hidden.size && !hiddenBefore.size) return delta;
 
@@ -133,10 +186,8 @@ function fogFilterDelta(
 
 function fogRedacted(
     participants: BattleParticipant[],
-    meta: Pick<LoadedBattle['meta'], 'map' | 'mapState'>
+    { hiddenIds: hidden }: FogSight
 ): BattleParticipant[] {
-    const hidden = fogHiddenForPlayers(fogContextOf(meta), participants);
-
     if (!hidden.size) return participants;
 
     return participants.map((p) =>
@@ -215,6 +266,8 @@ function sceneForPlayer(
 ): BattleScene {
     const { initiativeOrder, pendingSummons = [], map, mapState } = scene;
 
+    const sight = fogSightOfPlayers(fogContextOf(meta), initiativeOrder);
+
     return {
         ...projectFields(scene, SCENE_FIELDS, {
             participants: [],
@@ -224,7 +277,9 @@ function sceneForPlayer(
                 meta.rules
             ),
             pendingChoice: redactPendingForPlayers(scene.pendingChoice),
-            map: playerMap(map),
+            map: playerMap(
+                map && hazardsForPlayers(map, sight.visible, initiativeOrder)
+            ),
             mapState: mapState && projectFields(mapState, MAP_STATE_FIELDS),
             rules: stripPlayerHiddenRules(meta.rules),
             initiativeOrder: fogRedacted(
@@ -233,7 +288,7 @@ function sceneForPlayer(
                     initiativeOrder,
                     meta.rules
                 ),
-                meta
+                sight
             ),
         }),
         ...(!viewer.canSeeEnemyHp && { redacted: true as const }),
@@ -247,11 +302,9 @@ export function redactDeltaForPlayers(
     viewer: Viewer = PLAYER_VIEWER,
     fog?: DeltaFog
 ): { delta: ClientBattleDelta; changed: boolean } {
-    const sceneIn = delta.scene as ClientBattleDelta['scene'] | undefined;
-
     if (viewer.isDM) return { delta, changed: false };
 
-    if (sceneIn?.status === BattleStatus.PREPARED)
+    if (delta.scene?.status === BattleStatus.PREPARED)
         return { delta: preparedDeltaForPlayer(delta), changed: true };
 
     const { entries, changed: logChanged } = redactLogForPlayers(delta.log, {
@@ -262,6 +315,8 @@ export function redactDeltaForPlayers(
     const fogged = fog
         ? fogFilterDelta(delta, fog, participants.map(columnMirror(rules)))
         : delta;
+
+    const { scene } = fogged;
 
     const upserted = redactParticipantsForViewer(
         viewer,
@@ -278,13 +333,13 @@ export function redactDeltaForPlayers(
 
     const projected = projectFields(delta, DELTA_FIELDS, {
         scene:
-            sceneIn &&
-            projectFields(sceneIn, DELTA_SCENE_FIELDS, {
-                pendingChoice: redactPendingForPlayers(sceneIn.pendingChoice),
-                map: playerMap(sceneIn.map),
+            scene &&
+            projectFields(scene, DELTA_SCENE_FIELDS, {
+                pendingChoice: redactPendingForPlayers(scene.pendingChoice),
+                map: playerMap(scene.map),
                 mapState:
-                    sceneIn.mapState &&
-                    projectFields(sceneIn.mapState, MAP_STATE_DELTA_FIELDS),
+                    scene.mapState &&
+                    projectFields(scene.mapState, MAP_STATE_DELTA_FIELDS),
             }),
         log: logChanged ? entries : delta.log,
         upserted,

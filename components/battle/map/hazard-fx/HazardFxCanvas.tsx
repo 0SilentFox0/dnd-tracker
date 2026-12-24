@@ -12,11 +12,7 @@ import {
     usePageHidden,
     useWebglContext,
 } from '@/lib/hooks/common';
-import {
-    gridOf,
-    hazardMaskCells,
-    visibleHazardMask,
-} from '@/lib/utils/battle/grid';
+import { gridOf, hazardMaskCells } from '@/lib/utils/battle/grid';
 import { subscribe } from '@/lib/utils/canvas/ticker';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
@@ -28,7 +24,6 @@ interface HazardFxCanvasProps {
     map: BattleMapConfig;
     isDM: boolean;
     phone: boolean;
-    visibleCells?: ReadonlySet<string> | null;
     onLive(live: boolean): void;
 }
 
@@ -56,7 +51,6 @@ export function HazardFxCanvas({
     map,
     isDM,
     phone,
-    visibleCells,
     onLive,
 }: HazardFxCanvasProps) {
     const { enabled } = useFxEnabled();
@@ -75,10 +69,7 @@ export function HazardFxCanvas({
 
     const { lost, generation } = useWebglContext(canvas);
 
-    const mask = useMemo(
-        () => visibleHazardMask(hazardMaskCells(map.terrain), visibleCells),
-        [map.terrain, visibleCells]
-    );
+    const mask = hazardMaskCells(map.terrain);
 
     const hasCells = mask.cells.length > 0;
 
