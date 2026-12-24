@@ -22,6 +22,7 @@ import {
     type SystemMeta,
     systemNamespaces,
 } from '@/lib/utils/rules/systems/meta';
+import { importSpecs } from '@/scripts/shared/import-specs';
 import { readRequires } from '@/scripts/shared/system-requires.mjs';
 import { PACK_HOOKS, SYSTEM_MODULE } from '@/scripts/templates/systems';
 
@@ -161,6 +162,46 @@ describe('system exhaustiveness', () => {
             SYSTEM_UI[key],
             SYSTEM_SERVER[key]
         );
+    });
+});
+
+describe('a base knows none of its modules', () => {
+    const metas = SYSTEM_META as readonly SystemMeta[];
+
+    const bases = metas
+        .filter((m) => (m.kind ?? 'base') === 'base')
+        .map((m) => m.module);
+
+    const sourcesOf = (base: string): string[] =>
+        fs
+            .readdirSync(path.join(ROOT, 'systems', base), {
+                recursive: true,
+                encoding: 'utf8',
+            })
+            .map((f) => `systems/${base}/${f.split(path.sep).join('/')}`)
+            .filter((f) => /\.tsx?$/.test(f) && !f.includes('__tests__'));
+
+    it.each(bases)('%s imports no system that requires it', (base) => {
+        const modules = metas
+            .filter((m) => m.requires?.includes(base))
+            .map((m) => m.module);
+
+        const files = sourcesOf(base);
+
+        expect(modules).not.toEqual([]);
+        expect(files).toContain(`systems/${base}/index.ts`);
+
+        const found = files.flatMap((f) =>
+            importSpecs(f, fs.readFileSync(path.join(ROOT, f), 'utf8'))
+                .filter((spec) =>
+                    modules.includes(
+                        /^@\/systems\/(\w+)/.exec(spec)?.[1] ?? ''
+                    )
+                )
+                .map((spec) => `${f} imports ${spec}`)
+        );
+
+        expect(found).toEqual([]);
     });
 });
 

@@ -59,7 +59,6 @@ export const RATCHET_TESTS = [
     'lib/utils/battle/view/__tests__/no-direct-isdm.test.ts',
     'lib/utils/compendium-import/__tests__/client-imports.test.ts',
     'lib/utils/rules/systems/__tests__/eslint-isolation.test.ts',
-    'systems/wfrp/__tests__/group-boundaries.test.ts',
 ];
 
 export const TEST_EXCLUDE = [
