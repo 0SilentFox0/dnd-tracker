@@ -47,49 +47,41 @@ function learnedNeeds(
 type LearnedNeeds = ReturnType<typeof learnedNeeds>;
 
 async function loadLibrary(campaignId: string, needs: LearnedNeeds) {
-    if (!(needs.skillIds.length > 0 || needs.learned)) return null;
+    const [skills, mainSkills] = await Promise.all([
+        needs.skillIds.length > 0
+            ? prisma.skill.findMany({
+                  where: { campaignId, id: { in: needs.skillIds } },
+              })
+            : [],
+        needs.learned
+            ? prisma.mainSkill.findMany({
+                  where: { campaignId, id: { in: needs.branchIds } },
+                  select: {
+                      id: true,
+                      spellGroupId: true,
+                      name: true,
+                      role: true,
+                  },
+              })
+            : [],
+    ]);
 
-    return prisma.campaign.findUnique({
-        where: { id: campaignId },
-        select: {
-            ...(needs.skillIds.length > 0 && {
-                skills: { where: { id: { in: needs.skillIds } } },
-            }),
-            ...(needs.learned && {
-                mainSkills: {
-                    where: { id: { in: needs.branchIds } },
-                    select: {
-                        id: true,
-                        spellGroupId: true,
-                        name: true,
-                        role: true,
-                    },
-                },
-                spells: {
-                    where: {
-                        OR: [
-                            { groupId: { in: needs.branchGroupIds } },
-                            {
-                                spellGroup: {
-                                    mainSkills: {
-                                        some: { id: { in: needs.branchIds } },
-                                    },
-                                },
-                            },
-                            {
-                                spellGroup: {
-                                    skills: {
-                                        some: { id: { in: needs.skillIds } },
-                                    },
-                                },
-                            },
-                        ],
-                    },
-                    select: { id: true, level: true, groupId: true },
-                },
-            }),
-        },
-    });
+    const groupIds = [
+        ...new Set([
+            ...needs.branchGroupIds,
+            ...[...mainSkills, ...skills].flatMap((s) => s.spellGroupId ?? []),
+        ]),
+    ];
+
+    const spells =
+        needs.learned && groupIds.length > 0
+            ? await prisma.spell.findMany({
+                  where: { campaignId, groupId: { in: groupIds } },
+                  select: { id: true, level: true, groupId: true },
+              })
+            : [];
+
+    return { skills, mainSkills, spells };
 }
 
 export const skillTreeCharacterContext: CharacterContextLoader = {
@@ -108,15 +100,15 @@ export const skillTreeCharacterContext: CharacterContextLoader = {
 
         skillTreeContext.write(holder, {
             treeByRace: { [character.race]: tree },
-            mainSkills: library?.mainSkills ?? [],
+            mainSkills: library.mainSkills,
             progress: { [character.id]: progress },
         });
 
         return {
             ext: holder.ext,
             freePoints: needs.freePoints,
-            skills: library?.skills ?? [],
-            spells: (library?.spells ?? []).map((s) => ({
+            skills: library.skills,
+            spells: library.spells.map((s) => ({
                 id: s.id,
                 level: s.level,
                 spellGroup: s.groupId ? { id: s.groupId } : null,
