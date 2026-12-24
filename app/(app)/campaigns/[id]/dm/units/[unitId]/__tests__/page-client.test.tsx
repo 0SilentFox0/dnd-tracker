@@ -1,11 +1,12 @@
 // @vitest-environment happy-dom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { UnitPageClient } from '../page-client';
 
 import '@/lib/test/install-systems';
+import '@/components/systems/registry';
 import { unitKeys } from '@/lib/hooks/units/keys';
 import type { Unit } from '@/types/units';
 
@@ -48,7 +49,7 @@ const unit = {
     statblock: { creatureType: 'dragon', size: 'huge', languages: 'Common' },
 } as Unit;
 
-function renderPage(u: Unit) {
+function renderPage(u: Unit, system = { key: 'dnd5e' }) {
     const client = new QueryClient({
         defaultOptions: { queries: { retry: false, staleTime: Infinity } },
     });
@@ -57,17 +58,19 @@ function renderPage(u: Unit) {
 
     return render(
         <QueryClientProvider client={client}>
-            <UnitPageClient campaignId="c1" unitId="u1" />
+            <UnitPageClient campaignId="c1" unitId="u1" system={system} />
         </QueryClientProvider>
     );
 }
 
 describe('UnitPageClient', () => {
-    it('renders the name, facts, legendary panel and the edit link', () => {
+    it('renders the name, facts, legendary panel and the edit link', async () => {
         renderPage(unit);
 
         expect(screen.getAllByText('Ancient Dragon').length).toBeGreaterThan(0);
-        expect(screen.getByText('units.view.legendary.title')).toBeTruthy();
+        expect(
+            await screen.findByText('units.view.legendary.title')
+        ).toBeTruthy();
         expect(screen.getByText('units.view.facts.saves')).toBeTruthy();
 
         const edit = screen
@@ -75,6 +78,17 @@ describe('UnitPageClient', () => {
             .find(a => a.getAttribute('href')?.endsWith('/units/u1/edit'));
 
         expect(edit).toBeTruthy();
+    });
+
+    it('leaves the legendary panel out in a system without it', async () => {
+        renderPage(unit, { key: 'wfrp' });
+
+        await act(async () => {
+            await import('@/systems/d20/ui/units/LegendaryPanel');
+        });
+
+        expect(screen.getAllByText('Ancient Dragon').length).toBeGreaterThan(0);
+        expect(screen.queryByText('units.view.legendary.title')).toBeNull();
     });
 
     it('hides empty groups for an imported unit without statblock data', () => {

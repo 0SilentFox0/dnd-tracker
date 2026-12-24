@@ -138,6 +138,20 @@ describe('system ui registry', () => {
         }
     });
 
+    it('the legendary tile and the unit panel belong to the d20 base', () => {
+        for (const key of ['homm', 'dnd5e'] as const) {
+            const { battle, unitPanels } = systemUiOf(key);
+
+            expect(battle.participantTools?.map((t) => t.id)).toContain(
+                'pLegendary'
+            );
+            expect(unitPanels).toHaveLength(1);
+        }
+
+        expect(systemUiOf('wfrp').battle.participantTools).toBeUndefined();
+        expect(systemUiOf('wfrp').unitPanels).toBeUndefined();
+    });
+
     it('sheet flags: d20 keeps spells/items/rest kinds/d20 stats, wfrp keeps only spells', () => {
         for (const key of ['homm', 'dnd5e'] as const) {
             const sys = RULE_SYSTEM_REGISTRY[key];

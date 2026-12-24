@@ -12,6 +12,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { UnitPageClient } from '../page-client';
 
 import '@/lib/test/install-systems';
+import '@/components/systems/registry';
 import { ApiError } from '@/lib/api/client';
 import { ConfirmContext } from '@/lib/hooks/common/confirm-context';
 import { unitKeys } from '@/lib/hooks/units/keys';
@@ -87,7 +88,11 @@ function renderPage(profile?: UnitProfileResponse) {
     return render(
         <QueryClientProvider client={client}>
             <ConfirmContext.Provider value={async () => false}>
-                <UnitPageClient campaignId="c1" unitId="u1" />
+                <UnitPageClient
+                    campaignId="c1"
+                    unitId="u1"
+                    system={{ key: 'dnd5e' }}
+                />
             </ConfirmContext.Provider>
         </QueryClientProvider>
     );

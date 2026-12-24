@@ -18,6 +18,7 @@ import type { MechanicKey } from '@/lib/utils/rules/registry';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { SystemConditionInfo } from '@/lib/utils/rules/systems';
 import type { SystemData, SystemSlot } from '@/lib/utils/rules/systems/slot';
+import type { UnitPageModel } from '@/lib/utils/units/page-model';
 import type {
     ArtifactCardData,
     ItemGroupCardData,
@@ -136,6 +137,10 @@ export interface ResourceFieldsProps {
     sheet: CharacterSheet;
     values: Record<string, string>;
     onChange: (key: string, value: string) => void;
+}
+
+export interface UnitPanelProps {
+    model: UnitPageModel;
 }
 
 export interface FormFieldProps {
@@ -382,6 +387,8 @@ export interface SystemUi {
         /** Extra sections of the editor and the inventory tab */
         itemSections?: readonly ComponentType<ItemSectionProps>[];
     };
+    /** Panels of the unit page between its actions and its magic; lists concatenate across modules */
+    unitPanels?: readonly ComponentType<UnitPanelProps>[];
     ActionResult?: ComponentType<ActionResultProps>;
     rulesSections?: Partial<
         Record<MechanicKey, ComponentType<RulesSectionProps>>

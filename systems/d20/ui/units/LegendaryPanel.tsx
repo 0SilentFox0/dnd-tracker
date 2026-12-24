@@ -5,14 +5,12 @@ import { useTranslations } from 'next-intl';
 import { AbilityFlow } from '@/components/abilities/flow/AbilityFlow';
 import { HudPill } from '@/components/hud/page';
 import { SectionHeading } from '@/components/rich-page/profile/SectionHeading';
-import type { UnitPageModel } from '@/lib/utils/units/page-model';
+import type { UnitPanelProps } from '@/components/systems/types';
 
-export function LegendaryPanel({
-    legendary,
-}: {
-    legendary: NonNullable<UnitPageModel['legendary']>;
-}) {
+export function LegendaryPanel({ model: { legendary } }: UnitPanelProps) {
     const t = useTranslations('units.view.legendary');
+
+    if (!legendary) return null;
 
     return (
         <section className="space-y-3">
@@ -30,7 +28,7 @@ export function LegendaryPanel({
                 )}
             </div>
             <ul className="space-y-3">
-                {legendary.lines.map(line => (
+                {legendary.lines.map((line) => (
                     <li key={line.id} className="min-w-0 space-y-1.5">
                         <p className="flex flex-wrap items-center gap-2 text-lg font-semibold text-hud-ink">
                             <span className="min-w-0 break-words">{line.name}</span>

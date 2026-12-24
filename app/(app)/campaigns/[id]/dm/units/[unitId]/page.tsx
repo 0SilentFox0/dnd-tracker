@@ -2,6 +2,7 @@ import { UnitPageClient } from './page-client';
 
 import { RouteScope } from '@/lib/i18n/route-scope';
 import { requireCampaignMember } from '@/lib/server/campaigns/access';
+import { parseRules } from '@/lib/utils/rules/schema';
 
 export default async function UnitPage({
     params,
@@ -10,11 +11,15 @@ export default async function UnitPage({
 }) {
     const { id, unitId } = await params;
 
-    await requireCampaignMember(id);
+    const { campaign } = await requireCampaignMember(id);
 
     return (
         <RouteScope route="[id]/dm/units/[unitId]" campaignId={id}>
-            <UnitPageClient campaignId={id} unitId={unitId} />
+            <UnitPageClient
+                campaignId={id}
+                unitId={unitId}
+                system={parseRules(campaign.rules).system}
+            />
         </RouteScope>
     );
 }

@@ -1,4 +1,5 @@
 import dynamic from 'next/dynamic';
+import { Crown } from 'lucide-react';
 
 import { CritChoiceDialog } from './battle/crit-choice/CritChoiceDialog';
 import { CritChoiceWaitingBanner } from './battle/crit-choice/CritChoiceWaitingBanner';
@@ -6,7 +7,6 @@ import { d20Defense } from './battle/defense';
 import { HeroStats as BattleHeroStats } from './battle/HeroStats';
 import { InitiativeSwapPanel } from './battle/InitiativeSwapPanel';
 import { InitiativeSwapPrompt } from './battle/InitiativeSwapPrompt';
-import { legendaryTool } from './battle/legendary/tool';
 import { ParticipantStats } from './battle/ParticipantStats';
 import { RiderChoiceDialog } from './battle/rider-choice/RiderChoiceDialog';
 import { SpellSlotsPanel } from './battle/SpellSlotsPanel';
@@ -33,8 +33,9 @@ import { StatsTab } from './StatsTab';
 import { UnitStatsFields } from './UnitStatsFields';
 
 import type { SystemUi } from '@/components/systems/types';
+import { hasLegendaryActions } from '@/systems/d20/rules/legendary/options';
 
-// this chunk also loads in battle: the hero editors come on demand
+// this chunk also loads in battle: the hero editors, the unit page and the DM windows come on demand
 const PathTab = dynamic(() =>
     import('./hero/path/PathTab').then((m) => m.PathTab)
 );
@@ -65,13 +66,31 @@ const FeatChoices = dynamic(() =>
     import('./hero/feat/FeatChoices').then((m) => m.FeatChoices)
 );
 
+const LegendaryActionDialog = dynamic(() =>
+    import('./battle/legendary/LegendaryActionDialog').then(
+        (m) => m.LegendaryActionDialog
+    )
+);
+
+const LegendaryPanel = dynamic(() =>
+    import('./units/LegendaryPanel').then((m) => m.LegendaryPanel)
+);
+
 export const D20_MODULE_UI: SystemUi = {
     battle: {
         HeroStats: BattleHeroStats,
         defense: d20Defense,
         ParticipantStats,
         heroPanels: [SpellSlotsPanel, InitiativeSwapPanel],
-        participantTools: [legendaryTool],
+        participantTools: [
+            {
+                id: 'pLegendary',
+                icon: Crown,
+                visible: hasLegendaryActions,
+                // the scene actions of a module (a lair) are used from the same window
+                Dialog: LegendaryActionDialog,
+            },
+        ],
         dialogs: [CritChoiceDialog, RiderChoiceDialog, InitiativeSwapPrompt],
         notices: [CritChoiceWaitingBanner],
     },
@@ -103,6 +122,7 @@ export const D20_MODULE_UI: SystemUi = {
     StatsFields,
     UnitStatsFields,
     sheet: { stateRows: [ExhaustionRow] },
+    unitPanels: [LegendaryPanel],
     RestBadges,
     ResourceFields,
     resourceDefaults: (sheet) => ({
