@@ -93,7 +93,7 @@ export const travelLogOf = ({ dest, marker, ids, secret }: PreparedTravel) => ({
     mapId: dest.id,
     markerName: marker.name,
     companions: ids.length - 1,
-    ...(secret && { secret }),
+    secret,
 });
 
 export const commitSpellTravel = (

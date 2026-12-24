@@ -27,6 +27,7 @@ import { castUtilityFor } from '@/lib/server/characters/core/utility-cast-handle
 import { POST } from '@/lib/server/characters/operations/cast';
 import { isLocalDevDatabaseEnv } from '@/lib/server/test-support/local-db';
 import {
+    addMarker,
     breakTravelLog,
     dropWorldCampaign,
     journeyState,
@@ -172,6 +173,49 @@ describe.skipIf(!isLocalDevDatabaseEnv())('a travel spell', () => {
 
         expect((await viaRoute()).status).toBe(200);
         expect(await travelSeenBy(W.ann)).toMatchObject({ markerName: W.gate });
+    });
+
+    it('a row written before the mark names a place only while the player sees it', async () => {
+        const layer = await prisma.worldLayer.create({
+            data: { mapId: W.root, name: 'old secret', visibility: 'dm' },
+        });
+
+        const places = ['open', 'veiled'].map((name) => wid(`old-${name}`));
+
+        await addMarker(places[0], { alwaysVisible: true });
+        await addMarker(places[1], {
+            alwaysVisible: true,
+            layerId: layer.id,
+        });
+        await prisma.characterLog.createMany({
+            data: [...places, 'gone'].map((markerName) => ({
+                campaignId: W.campaign,
+                characterId: W.annHero,
+                kind: 'spell_cast',
+                actorUserId: W.dm,
+                data: {
+                    name: 'Teleport',
+                    travel: { mapId: W.root, markerName, companions: 0 },
+                },
+            })),
+        });
+
+        const namesSeenBy = async (userId: string) => {
+            m.userId = userId;
+
+            const res = await readCharacterLog(W.campaign, W.annHero, null);
+
+            return (await res.json()).entries
+                .map((e: { data: { travel: { markerName?: string } } }) =>
+                    String(e.data.travel.markerName)
+                )
+                .sort();
+        };
+
+        expect(await namesSeenBy(W.dm)).toEqual(['gone', ...places].sort());
+        expect(await namesSeenBy(W.ann)).toEqual(
+            [places[0], 'undefined', 'undefined'].sort()
+        );
     });
 
     it.each([

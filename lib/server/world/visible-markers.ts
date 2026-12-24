@@ -1,7 +1,9 @@
+import { prisma } from '@/lib/db';
 import { listLayerInputsOf } from '@/lib/server/world/layer-store';
 import { readWorldMapDetails } from '@/lib/server/world/map-store';
 import { activePlayerHeroes } from '@/lib/server/world/travel-store';
 import { readViewerScope } from '@/lib/server/world/view-handlers';
+import type { LoggedPlace } from '@/lib/utils/characters/resources/log-for-player';
 import { layerVisibleTo, visibleMarkerIds } from '@/lib/utils/world/player-view';
 
 /** Ids of the markers on `mapIds` the player sees on the world map now. */
@@ -36,6 +38,33 @@ export async function visibleMarkersOf(
             }),
         ])
     );
+}
+
+/** Whether the player sees a marker of this name on this map now; a place that is gone counts as unseen. */
+export async function seenPlaces(
+    campaignId: string,
+    userId: string,
+    places: LoggedPlace[]
+): Promise<(place: LoggedPlace) => boolean> {
+    if (!places.length) return () => false;
+
+    const mapIds = [...new Set(places.map((p) => p.mapId))];
+
+    const [visible, markers] = await Promise.all([
+        visibleMarkersOf(campaignId, userId, mapIds),
+        prisma.worldMarker.findMany({
+            where: {
+                mapId: { in: mapIds },
+                name: { in: [...new Set(places.map((p) => p.name))] },
+            },
+            select: { id: true, mapId: true, name: true },
+        }),
+    ]);
+
+    const seen = markers.filter((m) => visible.has(m.id));
+
+    return ({ mapId, name }) =>
+        seen.some((m) => m.mapId === mapId && m.name === name);
 }
 
 /** Such a marker stays hidden from the player even where their hero stands. */

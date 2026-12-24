@@ -4,8 +4,12 @@ import { CHARACTER_LOG_PAGE_SIZE } from '@/lib/constants/character-log';
 import { prisma } from '@/lib/db';
 import { requireCharacterRow } from '@/lib/server/characters/access';
 import { PUBLIC_USER_SELECT } from '@/lib/server/users/db-user';
+import { seenPlaces } from '@/lib/server/world/visible-markers';
 import type { Actor } from '@/lib/utils/api/actor';
-import { logDataForPlayer } from '@/lib/utils/characters/resources/log-for-player';
+import {
+    logDataForPlayer,
+    unmarkedPlace,
+} from '@/lib/utils/characters/resources/log-for-player';
 import type { CharacterLogEntry } from '@/types/character-operations';
 
 export async function readCharacterLog(
@@ -41,13 +45,24 @@ export async function readCharacterLog(
 
     const nameOf = new Map(users.map((u) => [u.id, u.displayName]));
 
+    const { isDM, userId } = gate.access;
+
+    const dataOf = (r: (typeof page)[number]) =>
+        r.data as Record<string, unknown>;
+
+    const seesPlace = await seenPlaces(
+        campaignId,
+        userId,
+        isDM ? [] : page.flatMap((r) => unmarkedPlace(dataOf(r)) ?? [])
+    );
+
     const entries = page.map((r): CharacterLogEntry => {
-        const data = r.data as Record<string, unknown>;
+        const data = dataOf(r);
 
         return {
             id: r.id,
             kind: r.kind as CharacterLogEntry['kind'],
-            data: gate.access.isDM ? data : logDataForPlayer(data),
+            data: isDM ? data : logDataForPlayer(data, seesPlace),
             createdAt: r.createdAt.toISOString(),
             actor: r.actorUserId
                 ? {
