@@ -1,6 +1,6 @@
 import { worldSlot } from '@/lib/constants/terrain/world-channels';
 import { smoothstep } from '@/lib/utils/common/easing';
-import { rowNoise } from '@/lib/utils/terrain/generate/world/noise';
+import { columnNoise, columnsOf } from '@/lib/utils/terrain/generate/world/noise';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { reliefAt, type ReliefField, ridgePeaks } from '@/lib/utils/terrain/world/relief';
 
@@ -14,13 +14,16 @@ const PEAK_CELL = 12;
 
 const PUFF_RADIUS = 0.03;
 
+/** Room for rounding between a quick test and the exact one behind it. */
+const ROUNDING = 1e-6;
+
 /** How far south the bank of clouds reaches in each column. */
 function bankEdges(w: number, seed: number): Float64Array {
-    const noise = rowNoise(seed + 4141, 3, 0.55);
+    const noise = columnNoise(seed + 4141, { octaves: 3, persistence: 0.55 }, columnsOf(w, (x) => ((x + 0.5) / w) * 7));
 
     noise.row(0.5);
 
-    return Float64Array.from({ length: w }, (_, x) => BAND_MIN + (BAND_MAX - BAND_MIN) * noise.at(((x + 0.5) / w) * 7));
+    return columnsOf(w, (x) => BAND_MIN + (BAND_MAX - BAND_MIN) * noise.at(x));
 }
 
 export function autoClouds(set: MaskSet, relief: ReliefField, seed: number): void {
@@ -30,10 +33,18 @@ export function autoClouds(set: MaskSet, relief: ReliefField, seed: number): voi
 
     const edges = bankEdges(set.w, seed);
 
-    const ragged = rowNoise(seed + 4242, 3, 0.55);
+    const ragged = columnNoise(seed + 4242, { octaves: 3, persistence: 0.55 }, columnsOf(set.w, (x) => ((x + 0.5) / set.w) * 18));
+
+    const south = edges.reduce((most, edge) => Math.max(most, edge));
 
     for (let y = 0; y < set.h; y++) {
         const v = (y + 0.5) / set.h;
+
+        if (v >= south) {
+            for (let at = y * set.w * 4 + channel; at < data.length; at += 4) data[at] = 0;
+
+            break;
+        }
 
         ragged.row(v * 18);
 
@@ -47,17 +58,17 @@ export function autoClouds(set: MaskSet, relief: ReliefField, seed: number): voi
                 continue;
             }
 
-            const u = (x + 0.5) / set.w;
-
-            const body = smoothstep(edges[x], edges[x] * 0.3, v) * (0.6 + 0.4 * ragged.at(u * 18));
+            const body = smoothstep(edges[x], edges[x] * 0.3, v) * (0.6 + 0.4 * ragged.at(x));
 
             data[at] = Math.round(255 * body);
         }
     }
 
-    const puff = rowNoise(seed + 4242, 2, 0.5);
+    const puff = columnNoise(seed + 4242, { octaves: 2, persistence: 0.5 }, columnsOf(set.w, (x) => (x / set.w) * 30));
 
     const radius = PUFF_RADIUS * Math.max(set.w, set.h);
+
+    const reach = radius * radius * (1 + ROUNDING);
 
     for (const peak of ridgePeaks(relief, PEAK_HEIGHT, PEAK_CELL)) {
         if (reliefAt(relief, peak.u, peak.v) < PEAK_HEIGHT) continue;
@@ -70,24 +81,33 @@ export function autoClouds(set: MaskSet, relief: ReliefField, seed: number): voi
 
         const y1 = Math.min(set.h - 1, Math.ceil(cy + radius));
 
-        const x0 = Math.max(0, Math.floor(cx - radius));
-
-        const x1 = Math.min(set.w - 1, Math.ceil(cx + radius));
-
         for (let y = y0; y <= y1; y++) {
+            const dy = (y - cy) ** 2;
+
+            if (dy > reach) continue;
+
+            const half = Math.sqrt(reach - dy);
+
+            const x0 = Math.max(0, Math.floor(cx - half));
+
+            const x1 = Math.min(set.w - 1, Math.ceil(cx + half));
+
             puff.row((y / set.h) * 30);
 
             for (let x = x0; x <= x1; x++) {
-                const d = Math.hypot(x - cx, y - cy) / radius;
-
                 const i = (y * set.w + x) * 4 + channel;
+
+                // peaks stand close together, so most points are under a thicker puff already; the exact test follows for the rest
+                if (data[i] > 255 * (1 - ((x - cx) ** 2 + dy) / (radius * radius)) + 0.5 + ROUNDING) continue;
+
+                const d = Math.hypot(x - cx, y - cy) / radius;
 
                 const full = 255 * (1 - d * d);
 
                 // the noise only thins the puff out
                 if (d >= 1 || data[i] >= Math.round(full)) continue;
 
-                data[i] = Math.max(data[i], Math.round(full * (0.7 + 0.3 * puff.at((x / set.w) * 30))));
+                data[i] = Math.max(data[i], Math.round(full * (0.7 + 0.3 * puff.at(x))));
             }
         }
     }

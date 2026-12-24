@@ -48,9 +48,14 @@ export function layRivers({ masks, plane }: ChannelMasks, { rivers, hydrology, g
 
     const [river] = riverMask.data;
 
-    for (let at = 0; at < river.length; at += 4) {
-        if (river[at] > 0) forest.data[at + forest.at] = Math.round(forest.data[at + forest.at] * (1 - river[at] / 255));
-    }
+    // the only channel of this mask, so a whole pixel can be tested at once
+    new Uint32Array(river.buffer).forEach((pixel, i) => {
+        if (pixel === 0) return;
+
+        const at = i * 4;
+
+        forest.data[at + forest.at] = Math.round(forest.data[at + forest.at] * (1 - river[at] / 255));
+    });
 
     return paths;
 }

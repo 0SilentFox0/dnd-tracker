@@ -1,6 +1,6 @@
 import { clamp } from '@/lib/utils/common/clamp';
 import { type Grid, SEA_LEVEL } from '@/lib/utils/terrain/generate/world/heightmap';
-import { rowNoise } from '@/lib/utils/terrain/generate/world/noise';
+import { columnNoise, columnsOf } from '@/lib/utils/terrain/generate/world/noise';
 import type { WorldParams } from '@/lib/utils/terrain/generate/world/params';
 
 export interface Climate {
@@ -9,7 +9,7 @@ export interface Climate {
 }
 
 export function generateClimate(p: WorldParams, grid: Grid, heights: Float32Array, seed: number): Climate {
-    const noise = rowNoise(seed + 303, 3, 0.5);
+    const noise = columnNoise(seed + 303, { octaves: 3, persistence: 0.5 }, columnsOf(grid.w, (gx) => (gx / grid.w) * 5));
 
     const temperature = new Float32Array(heights.length);
 
@@ -38,7 +38,7 @@ export function generateClimate(p: WorldParams, grid: Grid, heights: Float32Arra
 
             prev = h;
 
-            const n = noise.at((gx / grid.w) * 5);
+            const n = noise.at(gx);
 
             moisture[i] = clamp(m * 0.85 + (n - 0.5) * 0.5 + 0.15 * (1 - lat * 1.5) + 0.15, 0, 1);
             temperature[i] = clamp(1 - lat * 1.7 + (n - 0.5) * 0.15 - Math.max(0, h - SEA_LEVEL) * 0.9, 0, 1);
