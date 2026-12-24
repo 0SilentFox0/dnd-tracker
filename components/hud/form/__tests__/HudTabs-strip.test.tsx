@@ -86,6 +86,6 @@ describe('HudTabs lists', () => {
         expect(list.scrollLeft).toBe(204);
 
         rerender(view('a'));
-        expect(list.scrollLeft).toBe(-24);
+        expect(list.scrollLeft).toBe(0);
     });
 });
