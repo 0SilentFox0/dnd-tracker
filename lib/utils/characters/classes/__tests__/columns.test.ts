@@ -7,7 +7,7 @@ import {
     parseColumnValue,
     parseColumnValuesText,
 } from '@/lib/utils/characters/classes/columns';
-import { toGameClassData } from '@/lib/utils/characters/classes/row';
+import { toGameClassData } from '@/systems/d20/rules/classes/row';
 import type { ClassColumn } from '@/types/classes';
 
 const levels = (f: (l: number) => string) =>

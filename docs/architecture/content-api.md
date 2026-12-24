@@ -87,7 +87,7 @@
 Ресурс `classes` (`lib/server/content/resources/classes.ts`, модель `GameClass`, таблиця `classes`): `hitDie`, `savingThrows`, `proficiencies`, `skillChoices`, `caster` (`none|full|half|third|pact`), `spellcastingAbility`, `features [{ level, abilities }]`, `subclassLevel`, вкладені `subclasses [{ id, name, features }]` (id підкласів стабільні, синхронізація оновлює рядок цілим записом). REST/OpenAPI/MCP, кеш довідника, бандл і синхронізація з джерела — автоматично з ресурсу.
 
 - **Видалення** використаного класу (є персонаж з `classes[].classId`) → 409 `CLASS_IN_USE` (`lib/constants/api-errors.ts`). Синхронізація видаляє рядки напряму, тож персонажі з видаленим класом просто пропускають запис у розрахунках.
-- **Відповіді** (`list`/`toItem`) нормалізуються через `toGameClassData` (`lib/utils/characters/classes/row.ts`): клієнтські хуки отримують `GameClassData` без `campaignId`/`sourceId`.
+- **Відповіді** (`list`/`toItem`) нормалізуються через `toGameClassData` (`systems/d20/rules/classes/row.ts`): клієнтські хуки отримують `GameClassData` без `campaignId`/`sourceId`.
 - **Бандл**: таблиця `classes` необов'язкова — старі бандли імпортуються без неї.
 - Правила: `rules.classes { enabled }`; без нього ресурс доступний, але персонажів із `classes` сервер не приймає (422).
 - **Колонки таблиці класу (4f-2)**: `columns` — `ClassColumn { key, label, values[20], pool? }`, міграція `20261101000000_class_columns` (лише додає колонку). Zod перевіряє посилання `scale`/`pool` вмінь на колонки; оновлення без `columns` перевіряється за збереженою таблицею — `CLASS_COLUMN_UNKNOWN`.

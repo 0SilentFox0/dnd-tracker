@@ -11,7 +11,7 @@ import { toBackgroundData } from '@/lib/utils/backgrounds/row';
 import type { ChoiceRefs } from '@/lib/utils/characters/choices/owners';
 import { readSpellLists } from '@/lib/utils/characters/choices/read';
 import { classesById } from '@/lib/utils/characters/classes';
-import { toGameClassData } from '@/lib/utils/characters/classes/row';
+import { toGameClassData } from '@/systems/d20/rules/classes/row';
 import { toFeatData } from '@/lib/utils/feats/row';
 
 export async function loadChoiceRefs(

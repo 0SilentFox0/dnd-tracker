@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import classes from '@/data/templates/srd-5.2/classes.json';
 import { createClassSchema } from '@/lib/schemas';
-import { toGameClassData } from '@/lib/utils/characters/classes/row';
+import { toGameClassData } from '@/systems/d20/rules/classes/row';
 
 describe('SRD Bard template', () => {
     it('keeps the half-proficiency flag through the schema and the row mapper', () => {

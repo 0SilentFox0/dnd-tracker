@@ -14,7 +14,7 @@ import { getCachedClasses } from '@/lib/server/systems/kit';
 import { parseBody } from '@/lib/utils/api/parse-body';
 import { classesById, classModeOf } from '@/lib/utils/characters/classes';
 import { classesEnabled } from '@/lib/utils/characters/classes/classes-enabled';
-import { toGameClassData } from '@/lib/utils/characters/classes/row';
+import { toGameClassData } from '@/systems/d20/rules/classes/row';
 import { toInputJson } from '@/lib/utils/common/json';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { GameClassData } from '@/types/classes';

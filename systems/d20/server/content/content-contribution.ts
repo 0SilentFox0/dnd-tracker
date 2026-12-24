@@ -1,7 +1,7 @@
 import type { SystemContentServer } from '@/lib/server/systems/content-types';
 import { prisma } from '@/lib/server/systems/kit';
 import { OwnerKind } from '@/lib/utils/abilities/read';
-import { toGameClassData } from '@/lib/utils/characters/classes/row';
+import { toGameClassData } from '@/systems/d20/rules/classes/row';
 
 export const D20_CONTENT: SystemContentServer = {
     abilityOwners: {

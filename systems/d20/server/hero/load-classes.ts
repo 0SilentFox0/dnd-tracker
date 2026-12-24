@@ -4,7 +4,7 @@ import type { ContextPreparer } from '@/lib/server/systems/types';
 import type { CampaignSpellContext } from '@/lib/utils/battle/types/participant';
 import { classesById } from '@/lib/utils/characters/classes';
 import { classesEnabled } from '@/lib/utils/characters/classes/classes-enabled';
-import { toGameClassData } from '@/lib/utils/characters/classes/row';
+import { toGameClassData } from '@/systems/d20/rules/classes/row';
 import type { GameClassData } from '@/types/classes';
 
 export async function loadClassesById(
