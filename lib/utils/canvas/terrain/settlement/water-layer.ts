@@ -26,18 +26,41 @@ export interface WaterLayer {
 
 const sourceOf = ({ w, h, seedKey, kind, river, coast, ponds }: Settlement): WaterSource => ({ w, h, seedKey, kind, river, coast, ponds });
 
-function uploadField(gl: WebGL2RenderingContext, field: WaterField, mTex: WebGLTexture, fTex: WebGLTexture): void {
-    for (const [tx, data] of [[mTex, field.m], [fTex, field.flow]] as const) {
-        gl.bindTexture(gl.TEXTURE_2D, tx);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, field.w, field.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(data.buffer, data.byteOffset, data.byteLength));
-    }
+/** The water that is drawn: where it lies and how it flows. */
+function createFieldTextures(gl: WebGL2RenderingContext) {
+    const mTex = createTexture(gl);
+
+    const fTex = createTexture(gl);
+
+    let field: WaterField | null = null;
+
+    return {
+        show(next: WaterField | null): void {
+            field = next;
+
+            if (!field) return;
+
+            for (const [tx, data] of [[mTex, field.m], [fTex, field.flow]] as const) {
+                gl.bindTexture(gl.TEXTURE_2D, tx);
+                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, field.w, field.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(data.buffer, data.byteOffset, data.byteLength));
+            }
+        },
+        get empty() {
+            return !field;
+        },
+        bind(): void {
+            bindUnit(gl, UNIT.m, mTex);
+            bindUnit(gl, UNIT.f, fTex);
+        },
+        dispose(): void {
+            for (const t of [mTex, fTex]) gl.deleteTexture(t);
+        },
+    };
 }
 
 /** The animated water under the settlement; the program stays with the caller, `onReady` tells that nothing is computed any more: new water is there, or it failed. */
 export function createWaterLayer(gl: WebGL2RenderingContext, prog: Program, worker: Pick<TerrainWorker, 'run'>, onReady: () => void): WaterLayer {
-    const mTex = createTexture(gl);
-
-    const fTex = createTexture(gl);
+    const field = createFieldTextures(gl);
 
     const seaTex = createTexture(gl, { repeat: true });
 
@@ -46,8 +69,6 @@ export function createWaterLayer(gl: WebGL2RenderingContext, prog: Program, work
     let fieldDirty = true;
 
     let painted: PaintedWater | null = null;
-
-    let field: WaterField | null = null;
 
     /** The water in work; an answer to an older one is dropped. */
     let running: Promise<WaterField | null> | null = null;
@@ -64,18 +85,12 @@ export function createWaterLayer(gl: WebGL2RenderingContext, prog: Program, work
         seaDirty = false;
     }
 
-    function show(next: WaterField | null): void {
-        field = next;
-
-        if (field) uploadField(gl, field, mTex, fTex);
-    }
-
     function finish(s: Settlement): void {
         if (!fieldDirty && !running) return;
 
         fieldDirty = false;
         running = null;
-        show(waterField(s, painted ?? undefined));
+        field.show(waterField(s, painted ?? undefined));
     }
 
     function request(s: Settlement): void {
@@ -102,7 +117,7 @@ export function createWaterLayer(gl: WebGL2RenderingContext, prog: Program, work
         try {
             const next = await job.catch(() => (current() ? here() : null));
 
-            if (current()) show(next);
+            if (current()) field.show(next);
         } catch (error) {
             console.error('[terrain] the water of the settlement cannot be shown', error);
         }
@@ -135,7 +150,7 @@ export function createWaterLayer(gl: WebGL2RenderingContext, prog: Program, work
         },
         finish,
         draw(frame, s, k, st) {
-            if (!field) return;
+            if (field.empty) return;
 
             gl.useProgram(prog.program);
             setFrameUniforms(gl, prog, frame, s, k);
@@ -144,8 +159,7 @@ export function createWaterLayer(gl: WebGL2RenderingContext, prog: Program, work
             gl.uniform1i(prog.uniform('uM'), UNIT.m);
             gl.uniform1i(prog.uniform('uF'), UNIT.f);
             gl.uniform1i(prog.uniform('uT'), UNIT.t);
-            bindUnit(gl, UNIT.m, mTex);
-            bindUnit(gl, UNIT.f, fTex);
+            field.bind();
             bindUnit(gl, UNIT.t, seaTex);
             gl.drawArrays(gl.TRIANGLES, 0, 3);
         },
@@ -153,7 +167,8 @@ export function createWaterLayer(gl: WebGL2RenderingContext, prog: Program, work
         dispose() {
             disposed = true;
 
-            for (const t of [mTex, fTex, seaTex]) gl.deleteTexture(t);
+            field.dispose();
+            gl.deleteTexture(seaTex);
         },
     };
 }
