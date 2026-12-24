@@ -2,20 +2,15 @@
 
 import { useState } from 'react';
 
-import { importInvalidateKeys } from './keys';
-import { type ImportPart, postChunks } from './post-chunks';
 import { useImportAiMapping } from './useImportAiMapping';
-import { useImportCore } from './useImportCore';
+import { useImportRuns } from './useImportRuns';
 
 import { contentExampleUrl } from '@/lib/api/content-import';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { downloadText } from '@/lib/utils/common/download-text';
 import { errorMessage } from '@/lib/utils/common/error-message';
 import {
-    applyMapping,
     autoMap,
-    chunkRows,
-    IMPORT_LIMITS,
     IMPORT_SPECS,
     ImportFileError,
     missingRequired,
@@ -24,18 +19,13 @@ import {
 import { AggregateImportFileError } from '@/lib/utils/content/import/table';
 import {
     loadStoredMapping,
-    mergeReports,
     readImportFile,
     reportToCsv,
-    saveStoredMapping,
     statusKey,
 } from '@/lib/utils/content/import/wizard';
 import type {
     ImportKind,
     ImportMapping,
-    ImportMode,
-    ImportRecord,
-    ImportReport,
     ParsedTable,
 } from '@/types/content-import';
 
@@ -48,8 +38,6 @@ export function useContentImport(campaignId: string, kind: ImportKind) {
 
     const [aggregateFile, setAggregateFile] = useState<File | null>(null);
 
-    const core = useImportCore();
-
     const [step, setStep] = useState<ImportStep>('file');
 
     const [file, setFile] = useState<{
@@ -59,20 +47,16 @@ export function useContentImport(campaignId: string, kind: ImportKind) {
 
     const [mapping, setMapping] = useState<ImportMapping>({});
 
-    const [mode, setMode] = useState<ImportMode>('create');
-
-    const [preview, setPreview] = useState<ImportReport | null>(null);
-
-    const [result, setResult] = useState<ImportReport | null>(null);
-
-    const [busy, setBusy] = useState(false);
-
-    const [progress, setProgress] = useState<{
-        done: number;
-        total: number;
-    } | null>(null);
-
     const [error, setError] = useState<string | null>(null);
+
+    const runs = useImportRuns({
+        campaignId,
+        kind,
+        table: file.table,
+        mapping,
+        setError,
+        onDone: setStep,
+    });
 
     const ai = useImportAiMapping({
         campaignId,
@@ -82,9 +66,6 @@ export function useContentImport(campaignId: string, kind: ImportKind) {
         setMapping,
         setError,
     });
-
-    const records = (table: ParsedTable): ImportRecord[] =>
-        table.rows.map((row) => applyMapping(row, mapping, spec.fields).value);
 
     async function selectFile(next: File) {
         setError(null);
@@ -99,8 +80,7 @@ export function useContentImport(campaignId: string, kind: ImportKind) {
                 ...autoMap(table.headers, spec.fields),
                 ...loadStoredMapping(kind, table.headers, spec.fields),
             });
-            setPreview(null);
-            setResult(null);
+            runs.clearReports();
             ai.clearNotes();
             setStep('columns');
         } catch (e) {
@@ -118,104 +98,18 @@ export function useContentImport(campaignId: string, kind: ImportKind) {
         }
     }
 
-    async function dryRun(nextMode: ImportMode) {
-        const { table } = file;
-
-        if (!table) return;
-
-        setBusy(true);
-        setError(null);
-
-        try {
-            saveStoredMapping(kind, table.headers, mapping);
-
-            const parts: ImportPart[] = [];
-
-            await postChunks(
-                { campaignId, kind },
-                chunkRows(
-                    records(table),
-                    IMPORT_LIMITS.rowsPerRequest,
-                    IMPORT_LIMITS.chunkBytes
-                ),
-                { mode: nextMode, dryRun: true },
-                parts
-            );
-
-            setPreview(mergeReports(parts, true));
-            setStep('preview');
-        } catch (e) {
-            setError(errorMessage(e, t('contentImport.errors.previewFailed')));
-        } finally {
-            setBusy(false);
-        }
-    }
-
-    async function runImport() {
-        const { table } = file;
-
-        if (!table) return;
-
-        const chunks = chunkRows(
-            records(table),
-            IMPORT_LIMITS.writeChunkRows,
-            IMPORT_LIMITS.chunkBytes
-        );
-
-        const parts: ImportPart[] = [];
-
-        setBusy(true);
-        setError(null);
-        setProgress({ done: 0, total: chunks.length });
-
-        try {
-            await postChunks(
-                { campaignId, kind },
-                chunks,
-                { mode, dryRun: false },
-                parts,
-                (done) => setProgress({ done, total: chunks.length })
-            );
-        } catch (e) {
-            setError(
-                t('contentImport.errors.importInterrupted', {
-                    reason: errorMessage(
-                        e,
-                        t('contentImport.errors.importFailed')
-                    ),
-                    done: parts.length,
-                    total: chunks.length,
-                })
-            );
-        }
-
-        const merged = mergeReports(parts, false);
-
-        setResult(merged);
-        setStep('result');
-        setBusy(false);
-        setProgress(null);
-
-        if (merged.counts.created + merged.counts.updated > 0)
-            await core.invalidate(importInvalidateKeys(campaignId, kind));
-    }
-
     function reset() {
         setAggregateFile(null);
         setStep('file');
         setFile({ name: null, table: null });
         setMapping({});
-        setMode('create');
-        setPreview(null);
-        setResult(null);
-        setBusy(false);
-        setProgress(null);
+        runs.reset();
         setError(null);
         ai.clearNotes();
     }
 
     function downloadErrors() {
-        const report = result ?? preview;
+        const report = runs.result ?? runs.preview;
 
         if (file.table && report)
             downloadText(
@@ -238,7 +132,7 @@ export function useContentImport(campaignId: string, kind: ImportKind) {
             value: mapping,
             set: (header: string, key: string | null) => {
                 setMapping((current) => ({ ...current, [header]: key }));
-                setPreview(null);
+                runs.clearPreview();
             },
             missing: missingRequired(spec.fields, mapping),
         },
@@ -248,20 +142,14 @@ export function useContentImport(campaignId: string, kind: ImportKind) {
             notes: ai.notes,
             suggest: ai.suggest,
         },
-        mode: {
-            value: mode,
-            set: (next: ImportMode) => {
-                setMode(next);
-                void dryRun(next);
-            },
-        },
-        preview,
-        result,
-        status: { busy, progress, error },
+        mode: { value: runs.mode, set: runs.changeMode },
+        preview: runs.preview,
+        result: runs.result,
+        status: { busy: runs.busy, progress: runs.progress, error },
         actions: {
             selectFile,
-            runPreview: () => dryRun(mode),
-            runImport,
+            runPreview: runs.runPreview,
+            runImport: runs.runImport,
             back: () => {
                 setError(null);
                 setStep((s) => (s === 'preview' ? 'columns' : 'file'));
