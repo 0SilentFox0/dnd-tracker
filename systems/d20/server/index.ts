@@ -4,6 +4,7 @@ import type { CoreActionBody } from '../rules/actions/schema';
 import { backgroundsResource } from './content/backgrounds';
 import { classesResource } from './content/classes';
 import { D20_BALANCE } from './balance';
+import { D20_DRAFTS } from './draft';
 import { D20_HERO_SERVER } from './hero';
 import { D20_OPERATIONS } from './operations';
 
@@ -19,6 +20,7 @@ export const D20_MODULE_SERVER: SystemServer = {
     balance: D20_BALANCE,
     operations: D20_OPERATIONS,
     hero: D20_HERO_SERVER,
+    drafts: D20_DRAFTS,
     compendium: async () => (await import('./compendium')).D20_COMPENDIUM,
     contentKinds: {
         classes: { resource: classesResource },

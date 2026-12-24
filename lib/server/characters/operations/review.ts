@@ -8,19 +8,16 @@ import {
     defineCharacterOperation,
 } from '../operation-runner';
 
-import { getCachedClasses } from '@/lib/cache/reference-data';
+import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterStatus } from '@/lib/constants/characters';
 import { prisma } from '@/lib/db';
 import { grantStartingKit } from '@/lib/server/characters/kit/grant-kit';
 import { lockCharacters } from '@/lib/server/characters/lock';
 import { ContentError } from '@/lib/server/content/errors';
+import { systemServerOf } from '@/lib/server/systems/lookup';
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
-import { pickedKit } from '@/lib/utils/characters/choices/kit';
-import { choicesStateOf } from '@/lib/utils/characters/choices/picks';
-import { classesById } from '@/lib/utils/characters/classes';
 import { classesEnabled as hasClasses } from '@/lib/utils/characters/classes/classes-enabled';
-import { toGameClassData } from '@/lib/utils/characters/classes/row';
 import { parseRules } from '@/lib/utils/rules/schema';
 
 const reviewSchema = z.discriminatedUnion('action', [
@@ -39,13 +36,10 @@ async function approveDraft(
     campaignId: string,
     characterId: string
 ) {
-    const classesEnabled = hasClasses(parseRules(campaign.rules));
-
-    const byId = classesEnabled
-        ? classesById(
-              (await getCachedClasses(campaignId)).map(toGameClassData)
-          )
-        : {};
+    const kitOf = await systemServerOf(campaign.rules).drafts?.kit?.({
+        campaignId,
+        rules: campaign.rules,
+    });
 
     return prisma.$transaction(async (tx) => {
         await lockCharacters(tx, [characterId]);
@@ -63,7 +57,7 @@ async function approveDraft(
 
         const kit =
             draft?.status === CharacterStatus.PENDING
-                ? pickedKit(choicesStateOf(draft).classes, byId)
+                ? kitOf?.(draft)
                 : null;
 
         if (!kit) return reviewed;
@@ -74,7 +68,7 @@ async function approveDraft(
                 campaignId,
                 characterId,
                 actorUserId: userId,
-                classesEnabled,
+                classesEnabled: hasClasses(parseRules(campaign.rules)),
             },
             kit
         );

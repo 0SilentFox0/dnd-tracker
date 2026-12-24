@@ -45,7 +45,7 @@ vi.mock('@/lib/supabase/avatar-storage', () => ({
     })),
 }));
 
-vi.mock('@/app/api/campaigns/[id]/characters/draft/draft-choices', () => ({
+vi.mock('@/systems/d20/server/draft/draft-choices', () => ({
     draftChoiceFields: vi.fn(async () => ({ ok: true, fields: {} })),
 }));
 

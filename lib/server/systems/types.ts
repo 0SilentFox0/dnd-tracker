@@ -1,8 +1,8 @@
-import type { NextResponse } from 'next/server';
 import type { Prisma } from '@prisma/client';
 import type { ZodType } from 'zod';
 
 import type { SystemContentServer } from './content-types';
+import type { SystemDrafts } from './types-drafts';
 import type { SystemHeroServer } from './types-hero';
 
 import type { SpellRequestData } from '@/lib/schemas/battles';
@@ -238,21 +238,6 @@ export interface SystemParticipantServer {
     characterContext?: readonly CharacterContextLoader[];
 }
 
-/** Player-draft creation of a base whose characters are built by a creation flow instead of the d20 draft */
-export interface SystemDrafts {
-    create(
-        request: Request,
-        campaign: CampaignAccessResult['campaign'],
-        access: CampaignAccessResult
-    ): Promise<NextResponse>;
-    update(
-        request: Request,
-        campaignId: string,
-        characterId: string,
-        access: CampaignAccessResult
-    ): Promise<NextResponse>;
-}
-
 /** A content kind a module owns: its CRUD resource, an export mapper and the schemas it adds to the OpenAPI components */
 export interface ContentKindServer {
     resource: AnyContentResource;
@@ -371,4 +356,5 @@ export interface SystemServer {
     demoSeeds?: readonly DemoSeedHook[];
 }
 
+export type * from './types-drafts';
 export type * from './types-hero';

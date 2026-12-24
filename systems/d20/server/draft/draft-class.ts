@@ -1,21 +1,21 @@
 import { NextResponse } from 'next/server';
-import type { Prisma } from '@prisma/client';
 import type { z } from 'zod';
 
-import { classDraftSchema, draftSchema } from './draft-schema';
-
-import { getCachedClasses } from '@/lib/cache/reference-data';
-import { API_ERRORS } from '@/lib/constants/api-errors';
-import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import {
     applyClasses,
     type ClassesApplied,
     type ClassesApplyResult,
-} from '@/systems/d20/server/hero/apply-classes';
+} from '../hero/apply-classes';
+import { classDraftSchema, draftSchema } from './draft-schema';
+
+import { API_ERRORS } from '@/lib/constants/api-errors';
+import { BODY_LIMITS } from '@/lib/constants/body-limits';
+import { getCachedClasses } from '@/lib/server/systems/kit';
 import { parseBody } from '@/lib/utils/api/parse-body';
 import { classesById, classModeOf } from '@/lib/utils/characters/classes';
 import { classesEnabled } from '@/lib/utils/characters/classes/classes-enabled';
 import { toGameClassData } from '@/lib/utils/characters/classes/row';
+import { toInputJson } from '@/lib/utils/common/json';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { GameClassData } from '@/types/classes';
 
@@ -25,7 +25,7 @@ const classFields = (applied: ClassesApplied) => ({
     class: applied.class,
     subclass: applied.subclass,
     level: applied.level,
-    classes: applied.classes as unknown as Prisma.InputJsonValue,
+    classes: toInputJson(applied.classes),
     archetype: null,
     spellcastingAbility: applied.spellcastingAbility,
 });
@@ -34,11 +34,13 @@ export type DraftClassResult =
     | {
           ok: true;
           fields: ReturnType<typeof classFields>;
+          classes: ClassesApplied['classes'];
           spellSlots: ClassesApplied['spellSlots'];
       }
     | Extract<ClassesApplyResult, { ok: false }>;
 
-async function loadClassMode(
+/** Classes of the campaign when a draft is built from one; null = the free-text class of a flat hero */
+export async function loadClassMode(
     campaignId: string,
     rules?: Ruleset
 ): Promise<ClassesById | null> {
@@ -50,11 +52,6 @@ async function loadClassMode(
 
     return classModeOf(true, Object.keys(byId).length) ? byId : null;
 }
-
-export const isClassMode = async (
-    campaignId: string,
-    rules?: Ruleset
-): Promise<boolean> => !!(await loadClassMode(campaignId, rules));
 
 export type ParsedDraft =
     | { data: z.infer<typeof draftSchema>; asClass: null }
@@ -127,6 +124,7 @@ export async function resolveDraftClass(input: {
     return {
         ok: true,
         fields: classFields(applied.data),
+        classes: applied.data.classes,
         spellSlots: applied.data.spellSlots,
     };
 }

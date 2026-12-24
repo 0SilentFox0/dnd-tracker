@@ -11,7 +11,7 @@ vi.mock('@/systems/d20/server/hero/choice-refs', () => ({
     loadChoiceRefs: vi.fn(async () => refs),
 }));
 
-import { draftChoiceFields } from '../draft-choices';
+import { draftChoiceFields } from '@/systems/d20/server/draft/draft-choices';
 
 import { loadChoiceRefs } from '@/systems/d20/server/hero/choice-refs';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';

@@ -7,8 +7,8 @@ import { SystemGate } from '@/components/systems/SystemGate';
 import type { GoalKind } from '@/lib/constants/characters';
 import { HERO_ARCHETYPE_KEYS } from '@/lib/constants/hero-archetypes';
 import { requireCampaignMember } from '@/lib/server/campaigns/access';
-import { draftEditInitial } from '@/systems/d20/server/draft/draft-initial';
 import { findPendingDraft } from '@/lib/server/characters/core/find-player-character';
+import { systemServerOf } from '@/lib/server/systems/lookup';
 import { validateAbilityScores } from '@/lib/utils/characters/generate';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { withStoredColumns } from '@/lib/utils/rules/systems/column-view';
@@ -54,7 +54,11 @@ export default async function PlayerDraftPage({
         );
     }
 
-    const { choices, classSkills, scores } = await draftEditInitial(c, rules);
+    const edit = await systemServerOf(rules).drafts?.editInitial?.(c, rules);
+
+    if (!edit) redirect(`/campaigns/${id}/character`);
+
+    const { choices, classSkills, scores } = edit;
 
     const archetype =
         HERO_ARCHETYPE_KEYS.find((k) => k === c.archetype) ?? 'warrior';

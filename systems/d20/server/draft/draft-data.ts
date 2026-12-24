@@ -3,6 +3,7 @@ import type { Prisma } from '@prisma/client';
 import type { DraftData } from './draft-schema';
 
 import { mergeDraftGoals } from '@/lib/server/characters/draft-goals';
+import { toInputJson } from '@/lib/utils/common/json';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { splitColumnView } from '@/lib/utils/rules/systems/column-view';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
@@ -43,10 +44,7 @@ export const draftFields = (
             system,
             prior?.characteristics
         ).characteristics as Prisma.InputJsonObject | undefined,
-        goals: mergeDraftGoals(
-            storedGoals,
-            data.goals
-        ) as unknown as Prisma.InputJsonValue,
+        goals: toInputJson(mergeDraftGoals(storedGoals, data.goals)),
         ...prior?.fields,
         ...(prior?.initiative !== undefined && {
             initiative: prior.initiative,

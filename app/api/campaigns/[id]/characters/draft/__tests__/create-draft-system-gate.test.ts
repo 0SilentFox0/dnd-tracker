@@ -22,20 +22,6 @@ vi.mock('@/lib/server/systems/lookup', async (importOriginal) => {
                 : actual.systemServerOf(rules),
     };
 });
-vi.mock('@/lib/utils/rules/systems/lookup', async (importOriginal) => {
-    const actual =
-        await importOriginal<
-            typeof import('@/lib/utils/rules/systems/lookup')
-        >();
-
-    return {
-        ...actual,
-        ruleSystemOf: (rules: Parameters<typeof actual.ruleSystemOf>[0]) =>
-            rules.system.key === 'stub'
-                ? { ...actual.ruleSystemOf(WFRP_RULES), creation: undefined }
-                : actual.ruleSystemOf(rules),
-    };
-});
 
 import * as apiAuth from '@/lib/utils/api/api-auth';
 import { createWfrpDraft } from '@/systems/wfrp/server/draft/create-wfrp-draft';
@@ -64,14 +50,26 @@ describe('createDraft system dispatch', () => {
         expect(createWfrpDraft).toHaveBeenCalled();
     });
 
-    it('a system without a drafts slot and without d20 classes -> 409', async () => {
+    it('a system without a drafts slot -> 409, also on update', async () => {
         as({
             ...DEFAULT_RULES,
             system: { ...DEFAULT_RULES.system, key: 'stub' },
         });
 
-        const res = await post();
+        expect((await post()).status).toBe(409);
 
-        expect(res.status).toBe(409);
+        const { updateDraft } = await import(
+            '../../[characterId]/draft/update-draft'
+        );
+
+        expect(
+            (
+                await updateDraft(
+                    new Request('http://x', { method: 'PATCH', body: '{}' }),
+                    'c1',
+                    'h1'
+                )
+            ).status
+        ).toBe(409);
     });
 });

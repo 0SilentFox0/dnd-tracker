@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { draftChoiceFields } from '../../../draft/draft-choices';
 import { updateDraft } from '../update-draft';
 
 import '@/lib/server/systems/registry';
 import { prisma } from '@/lib/db';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { draftChoiceFields } from '@/systems/d20/server/draft/draft-choices';
 
 vi.mock('@/lib/utils/api/api-auth', () => ({ requireCampaignAccess: vi.fn() }));
 vi.mock('@/lib/supabase/avatar-storage', () => ({
@@ -15,7 +15,7 @@ vi.mock('@/lib/supabase/avatar-storage', () => ({
         avatar: a,
     })),
 }));
-vi.mock('../../../draft/draft-choices', () => ({
+vi.mock('@/systems/d20/server/draft/draft-choices', () => ({
     draftChoiceFields: vi.fn(async () => ({ ok: true, fields: {} })),
 }));
 vi.mock('@/systems/d20/server/hero/race-slots', () => ({

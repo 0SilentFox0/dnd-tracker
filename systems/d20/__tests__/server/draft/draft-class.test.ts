@@ -1,13 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { isClassMode, resolveDraftClass } from '../draft-class';
-import { draftFields } from '../draft-data';
-import { classDraftSchema, draftSchema } from '../draft-schema';
-
 import '@/lib/test/install-systems';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { parseRules } from '@/lib/utils/rules/schema';
+import {
+    loadClassMode,
+    resolveDraftClass,
+} from '@/systems/d20/server/draft/draft-class';
+import { draftFields } from '@/systems/d20/server/draft/draft-data';
+import {
+    classDraftSchema,
+    draftSchema,
+} from '@/systems/d20/server/draft/draft-schema';
 
 const mocks = vi.hoisted(() => ({
     getCachedClasses: vi.fn(),
@@ -40,16 +45,16 @@ const base = {
 
 beforeEach(() => vi.clearAllMocks());
 
-describe('isClassMode', () => {
+describe('loadClassMode', () => {
     it('needs enabled rules and at least one class', async () => {
         mocks.getCachedClasses.mockResolvedValue([{ id: 'c1' }]);
 
-        expect(await isClassMode('camp', on)).toBe(true);
-        expect(await isClassMode('camp', DEFAULT_RULES)).toBe(false);
+        expect(await loadClassMode('camp', on)).toHaveProperty('c1');
+        expect(await loadClassMode('camp', DEFAULT_RULES)).toBeNull();
 
         mocks.getCachedClasses.mockResolvedValue([]);
 
-        expect(await isClassMode('camp', on)).toBe(false);
+        expect(await loadClassMode('camp', on)).toBeNull();
     });
 });
 

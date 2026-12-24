@@ -1,7 +1,9 @@
 import 'server-only';
+import { loadChoiceRefs } from '../hero/choice-refs';
+import { characterClassMode } from '../hero/resolve-choices';
+
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
-import { loadChoiceRefs } from '@/systems/d20/server/hero/choice-refs';
-import { characterClassMode } from '@/systems/d20/server/hero/resolve-choices';
+import type { DraftEditInitial } from '@/lib/server/systems/types';
 import {
     abilityPicksOf,
     abilityScoreDelta,
@@ -13,7 +15,6 @@ import {
 } from '@/lib/utils/characters/choices/picks';
 import { visitPicks } from '@/lib/utils/characters/choices/walk';
 import type { Ruleset } from '@/lib/utils/rules/schema';
-import type { DraftInput } from '@/types/characters';
 
 type DraftRow = {
     backgroundId?: string | null;
@@ -31,11 +32,7 @@ type DraftRow = {
 export async function draftEditInitial(
     row: DraftRow,
     rules: Ruleset
-): Promise<{
-    choices: DraftInput['choices'] | undefined;
-    classSkills?: DraftInput['classSkills'];
-    scores: Record<AbilityKey, number>;
-}> {
+): Promise<DraftEditInitial> {
     const stored = Object.fromEntries(
         ABILITY_KEYS.map((k) => [k, row[k]])
     ) as Record<AbilityKey, number>;

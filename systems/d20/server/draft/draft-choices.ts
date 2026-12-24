@@ -1,15 +1,15 @@
 import type { NextResponse } from 'next/server';
 import type { Prisma } from '@prisma/client';
 
-import type { DraftData } from './draft-schema';
-
-import { loadChoiceRefs } from '@/systems/d20/server/hero/choice-refs';
+import { loadChoiceRefs } from '../hero/choice-refs';
 import {
     characterClassMode,
     type ChoiceFields,
     resolveCharacterChoices,
-} from '@/systems/d20/server/hero/resolve-choices';
-import { errorResponse } from '@/lib/utils/api/api-response';
+} from '../hero/resolve-choices';
+import type { DraftData } from './draft-schema';
+
+import { errorResponse } from '@/lib/server/systems/kit';
 import { backgroundFields } from '@/lib/utils/backgrounds/selection';
 import {
     classSkillChoice,

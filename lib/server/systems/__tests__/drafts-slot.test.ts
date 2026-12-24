@@ -16,13 +16,14 @@ beforeAll(async () => {
 
 describe('SystemServer.drafts', () => {
     it.each([...RULE_SYSTEM_KEYS])(
-        '%s: the drafts slot exists exactly when the system has a creation flow',
+        '%s: players can draft a hero; the core form is prefilled exactly when there is no creation flow',
         (key) => {
             const rules = parseRules({ system: { key } });
 
-            expect(!!systemServerOf(rules).drafts).toBe(
-                !!ruleSystemOf(rules).creation
-            );
+            const { drafts } = systemServerOf(rules);
+
+            expect(drafts).toBeDefined();
+            expect(!!drafts?.editInitial).toBe(!ruleSystemOf(rules).creation);
         }
     );
 });
