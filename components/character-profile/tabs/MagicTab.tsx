@@ -21,6 +21,33 @@ import { translateIssue } from '@/lib/i18n/translate-issue';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { cn } from '@/lib/utils';
 import { signed } from '@/lib/utils/common/format';
+import type { CharacterSheet } from '@/types/characters';
+
+function CastingStats({
+    magic,
+}: {
+    magic: NonNullable<CharacterSheet['magic']>;
+}) {
+    const t = useTranslations('characterProfile.magic');
+
+    const tr = useTranslator();
+
+    return (
+        <div className="mb-4 flex flex-wrap justify-between gap-2 text-sm text-hud-muted">
+            <span>
+                {t('saveDC')}{' '}
+                <b className="text-lg text-hud-ink">{magic.saveDC}</b>
+            </span>
+            <span>
+                {t('attack')}{' '}
+                <b className="text-lg text-hud-ink">
+                    {signed(magic.attackBonus)}
+                </b>
+            </span>
+            <span>{tr(`gameTerms.abilities.${magic.ability}.label`)}</span>
+        </div>
+    );
+}
 
 export function MagicTab() {
     const { sheet, campaignId, characterId } = useProfile();
@@ -35,8 +62,6 @@ export function MagicTab() {
 
     const t = useTranslations('characterProfile.magic');
 
-    const tr = useTranslator();
-
     const newSpells = useSeenOnOpen(campaignId, {
         types: ['spell'],
         enabled: sheet.viewer.isOwner && !sheet.viewer.isDM,
@@ -50,25 +75,7 @@ export function MagicTab() {
             {newSpells.size > 0 && (
                 <NewPill count={newSpells.size} className="mb-2" />
             )}
-            {sheet.magic && (
-                <div className="mb-4 flex flex-wrap justify-between gap-2 text-sm text-hud-muted">
-                    <span>
-                        {t('saveDC')}{' '}
-                        <b className="text-lg text-hud-ink">
-                            {sheet.magic.saveDC}
-                        </b>
-                    </span>
-                    <span>
-                        {t('attack')}{' '}
-                        <b className="text-lg text-hud-ink">
-                            {signed(sheet.magic.attackBonus)}
-                        </b>
-                    </span>
-                    <span>
-                        {tr(`gameTerms.abilities.${sheet.magic.ability}.label`)}
-                    </span>
-                </div>
-            )}
+            {sheet.magic && <CastingStats magic={sheet.magic} />}
             {sheet.pact && (
                 <HudSection title={t('pact')}>
                     {canEdit ? (

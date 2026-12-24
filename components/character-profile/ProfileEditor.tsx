@@ -49,10 +49,6 @@ export function ProfileEditor({ onDone }: { onDone: () => void }) {
 
     const Ui = systemUiOf(current.key, current.modules);
 
-    const LevelUp = Ui.hero?.LevelUp;
-
-    const ChoicesSection = Ui.hero?.ChoicesSection;
-
     const tabs = [
         {
             id: 'basic' as const,
@@ -96,13 +92,13 @@ export function ProfileEditor({ onDone }: { onDone: () => void }) {
                   },
               ]
             : []),
-        ...(showChoices && ChoicesSection
+        ...(showChoices && Ui.hero?.ChoicesSection
             ? [
                   {
                       id: 'choices' as const,
                       label: tc('choices'),
                       content: (
-                          <ChoicesSection
+                          <Ui.hero.ChoicesSection
                               formData={form.formData}
                               onSaved={editor.dmActions.applyClassLevelUp}
                           />
@@ -155,8 +151,8 @@ export function ProfileEditor({ onDone }: { onDone: () => void }) {
                             form.basicInfo.set('avatar', value)
                         }
                         badge={
-                            LevelUp && (
-                                <LevelUp
+                            Ui.hero?.LevelUp && (
+                                <Ui.hero.LevelUp
                                     level={form.formData.basicInfo.level}
                                     maxLevel={sheet.maxLevel}
                                     onLevelUp={() =>

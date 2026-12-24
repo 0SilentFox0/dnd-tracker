@@ -42,24 +42,12 @@ export interface SheetBlockCtx {
     };
 }
 
+type OptionalKeys<T> = {
+    [K in keyof T]-?: object extends Pick<T, K> ? K : never;
+}[keyof T];
+
 /** What a system adds to the sheet; a part it does not give is absent, not empty */
-export type SheetBlockPart = Partial<
-    Pick<
-        CharacterSheet,
-        | 'abilities'
-        | 'primaryAbility'
-        | 'proficiency'
-        | 'armorClass'
-        | 'morale'
-        | 'proficiencies'
-        | 'bestToHit'
-        | 'saves'
-        | 'skills'
-        | 'passives'
-        | 'magic'
-        | 'hitDice'
-    >
->;
+export type SheetBlockPart = Pick<CharacterSheet, OptionalKeys<CharacterSheet>>;
 
 export type SheetBlock = (ctx: SheetBlockCtx) => SheetBlockPart;
 
@@ -71,9 +59,7 @@ export interface SheetRestCtx {
     persist: boolean;
 }
 
-export type SheetRestPart = Partial<
-    Pick<SheetRest, 'exhaustion' | 'hitDice' | 'arcaneRecovery'>
->;
+export type SheetRestPart = Pick<SheetRest, OptionalKeys<SheetRest>>;
 
 export interface ActionDetailsView {
     hideNumbers: boolean;

@@ -1,7 +1,22 @@
 import { useProfile } from '@/components/character-profile/ProfileContext';
-import type { SheetBlockPart } from '@/lib/utils/rules/systems/types';
+import type { CharacterSheet } from '@/types/characters';
 
-const NO_STATS: Required<Omit<SheetBlockPart, 'morale'>> = {
+type StatParts = Pick<
+    CharacterSheet,
+    | 'abilities'
+    | 'primaryAbility'
+    | 'proficiency'
+    | 'armorClass'
+    | 'proficiencies'
+    | 'bestToHit'
+    | 'saves'
+    | 'skills'
+    | 'passives'
+    | 'magic'
+    | 'hitDice'
+>;
+
+const NO_STATS: Required<StatParts> = {
     abilities: [],
     primaryAbility: null,
     proficiency: 0,

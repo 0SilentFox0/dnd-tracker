@@ -18,11 +18,15 @@ import { systemUiOf } from '@/components/systems';
 import { useCampaignSystemSelection } from '@/lib/hooks/campaigns';
 import { useErrorTotals } from '@/lib/hooks/common';
 import { useFeatForm } from '@/lib/hooks/feats';
+import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
 import type { FeatData } from '@/types/choices';
 
 const FORM_ID = 'feat-form';
 
 type FeatFormTabId = 'basics' | 'abilities' | 'choices';
+
+const choicesSlotOf = (system: SystemSelection | undefined) =>
+    system && systemUiOf(system.key, system.modules).hero?.FeatFormTabs?.Choices;
 
 export function FeatForm({
     campaignId,
@@ -41,11 +45,7 @@ export function FeatForm({
 
     const { data, set } = editor.form;
 
-    const system = useCampaignSystemSelection(campaignId);
-
-    const Choices =
-        system &&
-        systemUiOf(system.key, system.modules).hero?.FeatFormTabs?.Choices;
+    const Choices = choicesSlotOf(useCampaignSystemSelection(campaignId));
 
     const preview = useDeferredValue(
         useMemo<FeatData>(() => ({ id, ...data }), [id, data])
