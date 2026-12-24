@@ -44,10 +44,10 @@ export function MapCellToolsSection({
         >
             <ToolButtons tools={tools} tool={tool} onPick={actions.setTool} />
             {tool === 'hazard' && (
-                <div className="grid gap-2 sm:grid-cols-[1fr_8rem_10rem]">
+                <div className="grid grid-cols-2 gap-2">
                     <Input
                         aria-label={t('hazardLabel')}
-                        className="self-end"
+                        className="col-span-2"
                         maxLength={60}
                         value={brush.label}
                         onChange={(e) =>
