@@ -13,12 +13,12 @@ import type {
     ZoneRun,
 } from './zone-fire-types';
 
+import { resolveAmount } from '@/lib/utils/abilities/engine/core/amount';
 import {
     findParticipant,
     isActive,
     replaceParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
-import { resolveAmount } from '@/lib/utils/abilities/engine/core/amount';
 import { resolveDowned } from '@/lib/utils/abilities/engine/core/run-abilities';
 import { whenBranch } from '@/lib/utils/abilities/engine/core/when';
 import { conditionReadsSave } from '@/lib/utils/abilities/registry/condition-needs';

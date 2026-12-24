@@ -11,6 +11,7 @@ import { type Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { startDying } from '@/systems/deathsaves/rules/start';
 import { deathSavesOf } from '@/systems/deathsaves/rules/state';
+import type { BattleParticipant } from '@/types/battle';
 
 const rules: Ruleset = {
     ...DEFAULT_RULES,
@@ -32,7 +33,7 @@ const cure: CastableSpell = {
     },
 };
 
-const caster = () => {
+const caster = (): BattleParticipant => {
     const p = makeParticipant({ id: 'c' });
 
     return {
@@ -96,7 +97,7 @@ describe('лікування героя, що вмирає', () => {
 
         const map = { cols: 20, rows: 20, background: null, opacity: 0.3 };
 
-        const on = <T extends ReturnType<typeof caster>>(p: T, x: number): T => ({
+        const on = (p: BattleParticipant, x: number): BattleParticipant => ({
             ...p,
             battleData: { ...p.battleData, position: { x, y: 5 } },
         });

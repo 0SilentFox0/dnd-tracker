@@ -18,12 +18,13 @@ function setup(initial: SpellResolution, classesEnabled = true) {
     function Host() {
         const [resolution, setResolution] = useState(initial);
 
-        current = resolution;
-
         return (
             <SpellResolutionFields
                 value={{ targeting: { kind: 'enemy' }, resolution }}
-                onChange={(v) => setResolution(v.resolution)}
+                onChange={(v) => {
+                    current = v.resolution;
+                    setResolution(v.resolution);
+                }}
                 options={[]}
                 classesEnabled={classesEnabled}
                 id={(name) => name}
