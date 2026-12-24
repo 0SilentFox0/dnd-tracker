@@ -82,10 +82,13 @@ export const mazeDifficultySchema = z.enum(MAZE_DIFFICULTIES);
 
 export const mazeMarkSymbolSchema = z.enum(MAZE_MARK_SYMBOLS);
 
+const mazeLookSchema = mapLookSchema.refine(
+    ({ paint = {} }) => Object.keys(paint).length <= MAZE_LIMITS.lookPaintChunks
+);
 
 export const mazeSchema = z.object({
     shape: mazeShapeSchema.optional(),
-    look: mapLookSchema.optional(),
+    look: mazeLookSchema.optional(),
     walls: z.array(squareEdgeKeySchema).max(MAP_LIMITS.inlineMaxEdges),
     starts: z.array(cellKeySchema).max(MAZE_LIMITS.maxSide ** 2).optional(),
     exit: mapCellSchema.nullable(),
@@ -124,7 +127,7 @@ export const mazeActionSchema = z.discriminatedUnion('op', [
         exit: mapCellSchema.nullable(),
         ...mazeGenerateLayout,
     }),
-    z.object({ op: z.literal('look'), look: mapLookSchema.nullable() }),
+    z.object({ op: z.literal('look'), look: mazeLookSchema.nullable() }),
     z.object({
         op: z.literal('reshuffle'),
         mode: z.enum(['walls', 'scatter', 'tunnel']),
