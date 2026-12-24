@@ -1,10 +1,10 @@
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/targets';
+import type { CastTag } from '@/lib/utils/battle/cast-tags';
 import { feetToCells } from '@/lib/utils/battle/grid/template';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import { runAutoReactions } from '@/lib/utils/battle/spell/auto-reaction';
 import { applyAnchoredZones } from '@/lib/utils/battle/spell/cast/anchored-zone';
-import type { SustainTag } from '@/lib/utils/battle/spell/cast/begin-sustain';
 import { applyBursts } from '@/lib/utils/battle/spell/cast/burst';
 import { applyDepartCondition } from '@/lib/utils/battle/spell/cast/depart-condition';
 import {
@@ -67,7 +67,7 @@ export interface ResolveEffectsInput {
     before: BattleParticipant[];
     readyCaster: BattleParticipant;
     castId: string;
-    tag?: SustainTag;
+    tag?: CastTag;
     cast: (params: CastSpellParams) => CastSpellResult;
 }
 

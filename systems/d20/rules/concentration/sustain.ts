@@ -1,6 +1,6 @@
 import { CombatStatus } from '@/lib/constants/battle';
 import { upsertTimedEffect } from '@/lib/utils/abilities/engine/effects/timed-effects';
-import { type ConcentrationTag, findFlags, findParticipant, hasCondition, isCastCarried, removeEffects, replaceParticipant, type Ruleset, tagFreshEffects, textRef, withActiveEffects } from '@/lib/utils/battle/kit';
+import { type CastTag, findFlags, findParticipant, hasCondition, isCastCarried, removeEffects, replaceParticipant, type Ruleset, tagFreshEffects, textRef, withActiveEffects } from '@/lib/utils/battle/kit';
 import type {
     RuleSystemSustain,
     SustainResult,
@@ -129,7 +129,7 @@ export function beginConcentration(
 export function tagConcentration(
     before: BattleParticipant[],
     after: BattleParticipant[],
-    tag: ConcentrationTag,
+    tag: CastTag,
     abilityKey: string
 ): BattleParticipant[] {
     const { participants, tagged } = tagFreshEffects(
@@ -201,7 +201,7 @@ export function concentrationBroken(p: BattleParticipant): boolean {
 
 export function isZoneConcentrationLive(
     ps: BattleParticipant[],
-    tag: ConcentrationTag | undefined
+    tag: CastTag | undefined
 ): boolean {
     if (!tag) return true;
 

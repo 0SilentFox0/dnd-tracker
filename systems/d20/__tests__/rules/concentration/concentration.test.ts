@@ -12,7 +12,7 @@ import {
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { Effect } from '@/lib/utils/abilities/schema';
-import { uniqueCastId } from '@/lib/utils/battle/concentration';
+import { uniqueCastId } from '@/lib/utils/battle/cast-tags';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import { createCritGate } from '@/lib/utils/battle/crit-choice/gate';
 import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';

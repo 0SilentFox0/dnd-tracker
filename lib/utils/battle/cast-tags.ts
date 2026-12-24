@@ -3,7 +3,15 @@ import { withActiveEffects } from '@/lib/utils/abilities/engine/core/participant
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
-export type ConcentrationTag = NonNullable<ActiveEffect['concentrationOf']>;
+/** The cast an effect, zone, object, form or grant hangs on */
+export interface CastTag {
+    casterId: string;
+    castId: string;
+}
+
+type Bound = { concentrationOf?: CastTag } | undefined;
+
+const castTagOf = (bound: Bound) => bound?.concentrationOf;
 
 export function castIdFor(
     casterId: string,
@@ -39,7 +47,7 @@ function castIdTaken(
                 p.battleData.activeEffects.some(
                     (e) =>
                         e.concentration?.castId === castId ||
-                        e.concentrationOf?.castId === castId
+                        castTagOf(e)?.castId === castId
                 )
         )
     );
@@ -65,15 +73,17 @@ export function castsOnMap(
 ): Set<string> {
     const ids = new Set<string>();
 
-    const add = (tag?: ConcentrationTag) => tag && ids.add(tag.castId);
+    const add = (bound: Bound) => {
+        const tag = castTagOf(bound);
 
-    for (const z of Object.values(map?.spellZones ?? {}))
-        add(z.concentrationOf);
+        if (tag) ids.add(tag.castId);
+    };
 
-    for (const c of Object.values(map?.terrain ?? {}))
-        add(c.damage?.concentrationOf);
+    for (const z of Object.values(map?.spellZones ?? {})) add(z);
 
-    for (const s of Object.values(map?.sensors ?? {})) add(s.concentrationOf);
+    for (const c of Object.values(map?.terrain ?? {})) add(c.damage);
+
+    for (const s of Object.values(map?.sensors ?? {})) add(s);
 
     return ids;
 }
@@ -82,7 +92,7 @@ export function castsOnMap(
 export function tagFreshEffects(
     before: BattleParticipant[],
     after: BattleParticipant[],
-    tag: ConcentrationTag,
+    tag: CastTag,
     abilityKey: string
 ): { participants: BattleParticipant[]; tagged: boolean } {
     const beforeById = new Map(before.map((p) => [p.basicInfo.id, p]));
@@ -98,7 +108,7 @@ export function tagFreshEffects(
 
         const fresh = (e: ActiveEffect) =>
             !e.concentration &&
-            !e.concentrationOf &&
+            !castTagOf(e) &&
             !known.includes(e) &&
             e.abilityKey?.startsWith(`${abilityKey}#`);
 
@@ -119,19 +129,19 @@ function carriesCast(
     castId: string,
     round: number
 ): boolean {
-    const is = (tag?: ConcentrationTag) => tag?.castId === castId;
+    const carries = (bound: Bound) => castTagOf(bound)?.castId === castId;
 
     const { object, transform } = p.battleData;
 
     return (
-        p.battleData.activeEffects.some((e) => is(e.concentrationOf)) ||
+        p.battleData.activeEffects.some(carries) ||
         (!!object &&
             p.combatStats.status !== CombatStatus.DEAD &&
-            is(object.concentrationOf)) ||
-        is(transform?.concentrationOf) ||
+            carries(object)) ||
+        carries(transform) ||
         (p.spellcasting.grants ?? []).some(
             (g) =>
-                is(g.concentrationOf) &&
+                carries(g) &&
                 (g.expiresRound === undefined || round <= g.expiresRound)
         )
     );

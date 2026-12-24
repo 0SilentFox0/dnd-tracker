@@ -4,7 +4,7 @@ import {
     replaceParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
 import { actionReason } from '@/lib/utils/battle/actions/reasons';
-import { castIdFor } from '@/lib/utils/battle/concentration';
+import { castIdFor } from '@/lib/utils/battle/cast-tags';
 import { applyMainActionUsed } from '@/lib/utils/battle/participant';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import {

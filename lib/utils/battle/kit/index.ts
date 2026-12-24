@@ -105,6 +105,11 @@ export {
     hitModelUnitStats,
 } from '@/lib/utils/battle/balance';
 export {
+    type CastTag,
+    isCastCarried,
+    tagFreshEffects,
+} from '@/lib/utils/battle/cast-tags';
+export {
     type ActionFlow,
     appendHpChanges,
     applyFlowDamage,
@@ -120,11 +125,6 @@ export {
     requireActor,
 } from '@/lib/utils/battle/common/control';
 export { newBattleAction } from '@/lib/utils/battle/common/new-action';
-export {
-    type ConcentrationTag,
-    isCastCarried,
-    tagFreshEffects,
-} from '@/lib/utils/battle/concentration';
 export {
     type ApplyConditionOptions,
     type ApplyConditionResult,

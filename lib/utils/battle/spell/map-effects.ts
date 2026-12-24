@@ -1,6 +1,6 @@
 import { TARGETING_BOUNDS } from '@/lib/constants/spells';
 import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
-import { castIdFor } from '@/lib/utils/battle/concentration';
+import { castIdFor } from '@/lib/utils/battle/cast-tags';
 import { cellDistance, gridOf } from '@/lib/utils/battle/grid/geometry';
 import { centreCell } from '@/lib/utils/battle/grid/map-scene';
 import { feetToCells } from '@/lib/utils/battle/grid/template';

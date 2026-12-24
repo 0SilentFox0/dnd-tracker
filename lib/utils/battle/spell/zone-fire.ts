@@ -11,12 +11,12 @@ import { applyRollUses } from '@/lib/utils/abilities/engine/core/usage';
 import { whenBranch } from '@/lib/utils/abilities/engine/core/when';
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
 import type { NonRandomEffect } from '@/lib/utils/abilities/schema';
+import type { CastTag } from '@/lib/utils/battle/cast-tags';
 import { diceBonusLine } from '@/lib/utils/battle/common/dice-bonus-line';
 import {
     emitAndSettle,
     saveResolvedEvent,
 } from '@/lib/utils/battle/common/emit-events';
-import type { ConcentrationTag } from '@/lib/utils/battle/concentration';
 import { removeSpellZones } from '@/lib/utils/battle/grid/terrain';
 import { getEffectiveArmorClass } from '@/lib/utils/battle/participant/helpers';
 import { savesOf } from '@/lib/utils/battle/saves/access';
@@ -52,7 +52,7 @@ export interface FireSource {
     spellName: string;
     dc?: number;
     side: 'enemies' | 'allies' | 'all';
-    concentrationOf?: ConcentrationTag;
+    concentrationOf?: CastTag;
     hitKey: string;
     excludeId?: string;
     attackBonus?: number;

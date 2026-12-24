@@ -20,7 +20,11 @@ import { dropSourceDown } from '@/lib/utils/battle/participant/source-down';
 import type { MutationResult } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { sweepOrphanedAnchored } from '@/lib/utils/battle/spell/anchored-zone';
 import type { BattleSceneState } from '@/lib/utils/battle/store';
-import { battleActionToEvent, systemEvent } from '@/lib/utils/battle/store';
+import {
+    battleActionToEvent,
+    type NewBattleEvent,
+    systemEvent,
+} from '@/lib/utils/battle/store';
 import { dismissExpiredSummons } from '@/lib/utils/battle/summon/dismiss';
 import { revertExpiredTransforms } from '@/lib/utils/battle/transform/revert';
 import {
@@ -32,6 +36,7 @@ import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { BattlePlan } from '@/types/battle-plan';
+import type { LogLine } from '@/types/text';
 
 export function withVictory(
     scene: BattleSceneState,
@@ -118,6 +123,15 @@ export function withoutTimedTerrainOnEnd(
         ? { ...result, scene: { ...result.scene, map: pruned } }
         : result;
 }
+
+const withLines = (
+    events: NewBattleEvent[],
+    round: number,
+    lines: LogLine[]
+): NewBattleEvent[] =>
+    lines.length > 0
+        ? [...events, systemEvent(round, lineText(lines, '; '))]
+        : events;
 
 export function withPlacement(
     map: BattleMapConfig | null,
@@ -230,15 +244,11 @@ export function withPlacement(
         result = {
             ...result,
             participants: orphaned.participants,
-            events: orphaned.messages.length
-                ? [
-                      ...result.events,
-                      systemEvent(
-                          result.scene?.round ?? scene.round,
-                          lineText(orphaned.messages, '; ')
-                      ),
-                  ]
-                : result.events,
+            events: withLines(
+                result.events,
+                result.scene?.round ?? scene.round,
+                orphaned.messages
+            ),
         };
 
     const dismissed = dismissExpiredSummons(

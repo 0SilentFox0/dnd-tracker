@@ -1,8 +1,8 @@
 import { roundsValue } from '@/lib/utils/abilities/engine/core/duration';
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import type { Rounds } from '@/lib/utils/abilities/schema';
+import { type CastTag, uniqueCastId } from '@/lib/utils/battle/cast-tags';
 import type { ActionFlow } from '@/lib/utils/battle/common/action-flow';
-import { uniqueCastId } from '@/lib/utils/battle/concentration';
 import {
     type ChosenSpell,
     chosenSpellOnly,
@@ -31,11 +31,6 @@ export const effectRounds = (
     return 'rounds' in e ? (e.rounds as number) : 0;
 };
 
-export interface SustainTag {
-    casterId: string;
-    castId: string;
-}
-
 export interface BeginSustainInput {
     params: CastSpellParams;
     flow: ActionFlow;
@@ -52,7 +47,7 @@ export function beginSustain({
     source,
     casterId,
     cn,
-}: BeginSustainInput): { castId: string; tag?: SustainTag } {
+}: BeginSustainInput): { castId: string; tag?: CastTag } {
     const { sustain } = ruleSystemOf(params.rules).magic;
 
     const def = spell.definition;
