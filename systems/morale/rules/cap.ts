@@ -1,10 +1,15 @@
 import { MORALE, MORALE_EXT } from './participant-ext';
 
 import { isRecord } from '@/lib/utils/common/is-record';
+import {
+    readStoredColumn,
+    STORED_COLUMN,
+} from '@/lib/utils/rules/systems/stored-columns';
 import type {
     LegacyShape,
     ParticipantPart,
     SlotRedactor,
+    TurnStateReset,
 } from '@/lib/utils/rules/systems/types';
 import { D20_STATE } from '@/systems/d20/rules/public';
 import type { BattleParticipant } from '@/types/battle';
@@ -35,9 +40,11 @@ export const upgradeLegacyCap: NonNullable<LegacyShape['upgrade']> = (
 
     const cap = isRecord(snapshot) ? legacyMoraleCap(snapshot) : undefined;
 
-    return foreignSlot || MORALE.of(owner) || cap === undefined
+    const own = MORALE.of(owner);
+
+    return foreignSlot || own?.cap !== undefined || cap === undefined
         ? battleData
-        : { ...battleData, ...MORALE.patch(owner, { cap }) };
+        : { ...battleData, ...MORALE.patch(owner, { ...own, cap }) };
 };
 
 export const legacyCapShape: LegacyShape = {
@@ -48,18 +55,41 @@ export const legacyCapShape: LegacyShape = {
         legacyMoraleCap(snapshot) !== undefined &&
         (slot === undefined ||
             (D20_STATE.read(slot) !== undefined &&
-                MORALE_EXT.read(slot) === undefined)),
+                MORALE_EXT.read(slot)?.cap === undefined)),
 };
 
-/** The cap is public (only the morale value is hidden), so the client's `moraleCapOf` reads the real one */
+/** The cap is public, so the client's `moraleCapOf` reads the real one; the value stays on the server */
 export const redactMoraleSlot: SlotRedactor = (slot, _scope, full) => {
-    const own = MORALE_EXT.read(full);
+    const cap = MORALE_EXT.read(full)?.cap;
 
-    return (own && MORALE_EXT.write(slot, own)) ?? slot;
+    return (cap !== undefined && MORALE_EXT.write(slot, { cap })) || slot;
 };
 
 export const moraleCapOf = (p: BattleParticipant): number =>
     MORALE.of(p)?.cap ?? legacyMoraleCap(p) ?? DEFAULT_CAP;
 
-export const moraleCapPart: ParticipantPart<object> = (p, { rules }) =>
-    MORALE.with(p, { cap: rules.morale.enabled ? rules.morale.cap : 0 });
+export const clampMorale = (v: number, cap: number) =>
+    Math.max(-cap, Math.min(cap, v));
+
+export const withMorale = (
+    p: BattleParticipant,
+    value: number
+): BattleParticipant => MORALE.with(p, { cap: moraleCapOf(p), value });
+
+export const moralePart: ParticipantPart<{ characteristics?: unknown }> = (
+    p,
+    { row, rules }
+) =>
+    MORALE.with(p, {
+        cap: rules.morale.enabled ? rules.morale.cap : 0,
+        value: readStoredColumn(rules, row, STORED_COLUMN.morale, 'number') ?? 0,
+    });
+
+/** A row from before the slot entry comes in with the column's value alone; its first turn stores the cap too */
+export const moraleResetState: TurnStateReset = (p) => {
+    const own = MORALE.of(p);
+
+    return own?.value !== undefined && own.cap === undefined
+        ? withMorale(p, own.value)
+        : p;
+};

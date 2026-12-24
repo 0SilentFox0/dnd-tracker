@@ -350,7 +350,6 @@ export interface BattleParticipantCombatStats {
     armorClass: number;
     speed: number;
     gridSize?: number;
-    morale: number;
     status: CombatStatusType;
     minTargets: number;
     maxTargets: number;

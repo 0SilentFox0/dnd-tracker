@@ -79,9 +79,7 @@ export const ABILITY_FIELDS = publicFields<BattleParticipantAbilities>({
     heroDice: 'hidden',
 });
 
-const CORE_COMBAT_STATS = publicFields<
-    Omit<BattleParticipantCombatStats, ModuleVocabId<'combatStats'>>
->({
+const CORE_COMBAT_STATS = publicFields<BattleParticipantCombatStats>({
     maxHp: 'projected',
     currentHp: 'projected',
     tempHp: 'projected',

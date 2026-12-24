@@ -1,12 +1,14 @@
-import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
-import type { BattleParticipantCombatStats } from '@/types/battle';
+import {
+    moduleVocab,
+    type ModuleVocabId,
+} from '@/lib/utils/rules/systems/vocab';
 
-type StatKey = keyof BattleParticipantCombatStats;
+export type ModuleCombatStat = ModuleVocabId<'combatStats'>;
 
-/** Combat stats that modules add to the participant (stored in `combatStats`) */
-export const MODULE_COMBAT_STATS: readonly StatKey[] = moduleVocab(
+/** Module stats a response still copies into `combatStats` (see `columnMirror`) */
+export const MODULE_COMBAT_STATS: readonly ModuleCombatStat[] = moduleVocab(
     'combatStats'
-).map((e) => e.id as StatKey);
+).map((e) => e.id as ModuleCombatStat);
 
 /** Module keys of `combatStats` that players receive as they are */
 export const PUBLIC_MODULE_STATS: readonly string[] = moduleVocab(
@@ -14,7 +16,7 @@ export const PUBLIC_MODULE_STATS: readonly string[] = moduleVocab(
 ).flatMap((e) => [...(e.hidden ? [] : [e.id]), ...(e.legacyPublic ?? [])]);
 
 /** Stats an opponent never sees, with the value they read as in the projection */
-export const NEUTRAL_HIDDEN_STATS: Partial<BattleParticipantCombatStats> =
+export const NEUTRAL_HIDDEN_STATS: Partial<Record<ModuleCombatStat, number>> =
     Object.fromEntries(
         moduleVocab('combatStats')
             .filter((e) => e.hidden)

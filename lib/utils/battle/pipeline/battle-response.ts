@@ -48,6 +48,7 @@ import {
 } from '@/lib/utils/battle/view/visibility';
 import { stripPlayerHiddenRules } from '@/lib/utils/rules/player-hidden';
 import type { Ruleset } from '@/lib/utils/rules/schema';
+import { columnMirror } from '@/lib/utils/rules/systems/participant-columns';
 import type {
     BattleRefetchSignal,
     BattleScene,
@@ -162,6 +163,8 @@ export function toBattleResponse(
     if (player && scene.status === BattleStatus.PREPARED)
         return preparedSceneForPlayer(scene, meta);
 
+    const mirror = columnMirror(meta.rules);
+
     const full: BattleScene = {
         id: scene.id,
         campaignId: scene.campaignId,
@@ -171,8 +174,8 @@ export function toBattleResponse(
         participants: scene.status === BattleStatus.PREPARED ? meta.setup : [],
         currentRound: scene.round,
         currentTurnIndex: scene.turnIndex,
-        initiativeOrder: participants,
-        pendingSummons: pending,
+        initiativeOrder: participants.map(mirror),
+        pendingSummons: pending.map(mirror),
         pendingChoice: publicPending(scene.pendingChoice),
         ...(scene.sceneState && { system: scene.sceneState }),
         map: clientMapOf(meta),
@@ -256,7 +259,9 @@ export function redactDeltaForPlayers(
         rules,
     });
 
-    const fogged = fog ? fogFilterDelta(delta, fog, participants) : delta;
+    const fogged = fog
+        ? fogFilterDelta(delta, fog, participants.map(columnMirror(rules)))
+        : delta;
 
     const upserted = redactParticipantsForViewer(
         viewer,

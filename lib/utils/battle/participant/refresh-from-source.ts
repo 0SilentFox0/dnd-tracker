@@ -69,7 +69,7 @@ function refreshedGridSize(
         : fresh.combatStats.gridSize;
 }
 
-/** Takes only what the library edits (abilities, attacks, spells, slot maxima, grid size, speed); HP, morale, effects, usage and flags stay live. */
+/** Takes only what the library edits (abilities, attacks, spells, slot maxima, grid size, speed); HP, module state, effects, usage and flags stay live. */
 export function refreshFromSource(
     live: BattleParticipant,
     fresh: BattleParticipant

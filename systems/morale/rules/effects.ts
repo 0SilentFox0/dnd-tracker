@@ -1,7 +1,7 @@
-import { clampMorale } from '@/lib/utils/abilities/build/morale-stat';
 import { liveActiveEffects } from '@/lib/utils/abilities/engine/effects/zone-effects';
-import { type FlagKey,resolvedAbilitiesOf } from '@/lib/utils/battle/kit';
-import { moraleCapOf } from '@/systems/morale/rules/cap';
+import { type FlagKey, resolvedAbilitiesOf } from '@/lib/utils/battle/kit';
+import { clampMorale, moraleCapOf } from '@/systems/morale/rules/cap';
+import { moraleOf } from '@/systems/morale/rules/participant-ext';
 import type { BattleParticipant } from '@/types/battle';
 
 export function ownTimedMoraleFlat(
@@ -85,7 +85,7 @@ export function combineMorale(
 
 export function ownMorale(p: BattleParticipant): number {
     return combineMorale(
-        p.combatStats.morale,
+        moraleOf(p),
         ownTimedMoraleFlat(p),
         {
             ignored: ownHasFlag(p, 'ignoreMorale'),

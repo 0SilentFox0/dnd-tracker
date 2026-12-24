@@ -41,6 +41,7 @@ import type {
     StoredParticipant,
 } from '@/lib/utils/battle/store/types';
 import { toInputJson } from '@/lib/utils/common/json';
+import { MODULE_COLUMN_SQL_TYPES } from '@/lib/utils/rules/systems/participant-columns';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapState } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
@@ -58,7 +59,7 @@ const COLUMN_SQL_TYPES: Record<UpdatableColumn, 'text' | 'int' | 'boolean'> = {
     currentHp: 'int',
     tempHp: 'int',
     maxHp: 'int',
-    morale: 'int',
+    ...MODULE_COLUMN_SQL_TYPES,
     status: 'text',
     initiative: 'int',
     hasUsedAction: 'boolean',

@@ -3,6 +3,7 @@ import type { PrismaClient } from '@prisma/client';
 import type { BattleStatus } from '@/lib/constants/battle';
 import type { Locale } from '@/lib/i18n/config';
 import type { Ruleset } from '@/lib/utils/rules';
+import type { ModuleColumns } from '@/lib/utils/rules/systems/participant-columns';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { AbilityUsageCounter } from '@/types/abilities';
 import type { BattleAudioState } from '@/types/audio';
@@ -46,7 +47,7 @@ export interface BattleSceneState {
     completedAt: Date | null;
 }
 
-export interface ParticipantColumns {
+export interface ParticipantColumns extends ModuleColumns {
     id: string;
     sourceType: string;
     sourceId: string;
@@ -58,7 +59,6 @@ export interface ParticipantColumns {
     currentHp: number;
     tempHp: number;
     maxHp: number;
-    morale: number;
     status: string;
     initiative: number;
     hasUsedAction: boolean;

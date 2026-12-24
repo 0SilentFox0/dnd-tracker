@@ -6,6 +6,10 @@ import type {
     StoredParticipant,
 } from './types';
 
+import {
+    moduleColumnsOf,
+    slotWithColumns,
+} from '@/lib/utils/rules/systems/participant-columns';
 import type { BattleParticipant } from '@/types/battle';
 
 function omit<T extends object, K extends keyof T>(
@@ -28,8 +32,7 @@ export function splitParticipant(
 
     const { initiative, ...abilitiesRest } = p.abilities;
 
-    const { currentHp, tempHp, maxHp, morale, status, ...combatRest } =
-        p.combatStats;
+    const { currentHp, tempHp, maxHp, status, ...combatRest } = p.combatStats;
 
     const {
         activeEffects,
@@ -125,7 +128,7 @@ export function splitParticipant(
             currentHp: Math.round(currentHp),
             tempHp: Math.round(tempHp),
             maxHp: Math.round(maxHp),
-            morale: Math.round(morale),
+            ...moduleColumnsOf(system),
             status,
             initiative: Math.round(initiative),
             hasUsedAction: p.actionFlags.hasUsedAction,
@@ -146,6 +149,8 @@ export function joinParticipant(
     const { columns: c, state } = stored;
 
     const s = readJoinableSnapshot(stored.snapshot);
+
+    const system = slotWithColumns(state.system, c);
 
     const spellSlots: Record<
         string,
@@ -178,7 +183,6 @@ export function joinParticipant(
             currentHp: c.currentHp,
             tempHp: c.tempHp,
             maxHp: c.maxHp,
-            morale: c.morale,
             status: c.status,
         },
         spellcasting: { ...s.spellcasting, spellSlots },
@@ -227,7 +231,7 @@ export function joinParticipant(
             }),
             ...(state.ammo !== undefined && { ammo: state.ammo }),
             ...(state.reload !== undefined && { reload: state.reload }),
-            ...(state.system !== undefined && { system: state.system }),
+            ...(system !== undefined && { system }),
         },
         actionFlags: {
             hasUsedAction: c.hasUsedAction,

@@ -26,10 +26,6 @@ import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { withColumnView } from '@/lib/utils/rules/systems/column-view';
 import { systemSlotOf } from '@/lib/utils/rules/systems/slot';
 import {
-    readStoredColumn,
-    STORED_COLUMN,
-} from '@/lib/utils/rules/systems/stored-columns';
-import {
     bestMentalAbility,
     monsterSenseAbilities,
     multiattackAbilities,
@@ -282,8 +278,6 @@ function unitCombatStats(
         armorClass: unit.armorClass,
         speed: ruleSystemOf(rules).combat.baseStats?.(unit).speed ?? unit.speed,
         gridSize: unit.gridSize ?? 1,
-        morale:
-            readStoredColumn(rules, unit, STORED_COLUMN.morale, 'number') ?? 0,
         status: CombatStatus.ACTIVE,
         minTargets: unit.minTargets ?? 1,
         maxTargets: unit.maxTargets ?? 1,

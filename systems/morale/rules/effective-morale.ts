@@ -4,6 +4,7 @@ import {
     combineMorale,
     ownTimedMoraleFlat,
 } from '@/systems/morale/rules/effects';
+import { moraleOf } from '@/systems/morale/rules/participant-ext';
 import type { BattleParticipant } from '@/types/battle';
 
 export function moraleChanceBonus(
@@ -28,7 +29,7 @@ export function effectiveMorale(
     const mins = findFlags(all, id, 'minMorale').map((f) => f.value);
 
     return combineMorale(
-        p.combatStats.morale,
+        moraleOf(p),
         ownTimedMoraleFlat(p, all),
         {
             ignored: findFlags(all, id, 'ignoreMorale').length > 0,

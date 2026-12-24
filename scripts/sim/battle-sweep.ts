@@ -171,6 +171,10 @@ import { isRecord } from '@/lib/utils/common/is-record';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { ruleSystemByKey } from '@/lib/utils/rules/systems';
+import {
+    carriesColumn,
+    columnValueOf,
+} from '@/lib/utils/rules/systems/participant-columns';
 import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
 import {
     branchLevelNodeId,
@@ -1322,18 +1326,26 @@ function passiveApplies(p: any, a: any): true | 'baked' | string {
 
             if (!subject || !hero) return 'baked';
 
+            const capped = CAPPED_STATS.has(e.stat);
+
+            if (capped && !carriesColumn(subject, e.stat)) continue;
+
             const cap = cappedStatCap(subject);
 
             const raw =
                 (hero[e.stat] ?? CAPPED_STATS.get(e.stat) ?? 1) +
                 expectedBakedFlat(subject, e.stat);
 
-            const expected = CAPPED_STATS.has(e.stat)
+            const expected = capped
                 ? Math.max(-cap, Math.min(cap, raw))
                 : raw;
 
-            if (subject.combatStats[e.stat] !== expected)
-                return `${e.stat}: ${subject.combatStats[e.stat]} ≠ очікувано ${expected} (${subject.basicInfo.name}, база ${hero[e.stat] ?? '?'})`;
+            const actual = capped
+                ? columnValueOf(subject, e.stat)
+                : subject.combatStats[e.stat];
+
+            if (actual !== expected)
+                return `${e.stat}: ${actual} ≠ очікувано ${expected} (${subject.basicInfo.name}, база ${hero[e.stat] ?? '?'})`;
         }
 
         return true;
@@ -1560,7 +1572,7 @@ const snap = (ids: string[]) =>
                           fx: p.battleData.activeEffects.map(
                               (e: any) => `${e.name}:${e.duration ?? ''}`
                           ),
-                          m: p.combatStats.morale,
+                          m: columnValueOf(p, 'morale'),
                       })
                     : 'gone',
             ];

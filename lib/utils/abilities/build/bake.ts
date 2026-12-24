@@ -8,12 +8,39 @@ import type { Effect } from '@/lib/utils/abilities/schema';
 import { isBakedStat, statFlag } from '@/lib/utils/abilities/schema/kinds';
 import { isStaticCondition } from '@/lib/utils/abilities/schema/static-condition';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
+import { clamp } from '@/lib/utils/common/clamp';
+import {
+    carriesColumn,
+    columnValueOf,
+    withColumnValue,
+} from '@/lib/utils/rules/systems/participant-columns';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 
 const CAPPED_STAT_DEFAULT_CAP = 3;
 
 type ModifyStat = Extract<Effect, { kind: 'modifyStat' }>;
+
+/** A capped stat is a module's slot value; without the module's entry there is nothing to raise */
+function bakeCapped(
+    p: BattleParticipant,
+    stat: string,
+    flat: number
+): BattleParticipant {
+    const snapshotCap = (
+        p.combatStats as unknown as Record<string, number | undefined>
+    )[`${stat}Cap`];
+
+    if (snapshotCap === undefined && !carriesColumn(p, stat)) return p;
+
+    const cap = snapshotCap ?? CAPPED_STAT_DEFAULT_CAP;
+
+    return withColumnValue(
+        p,
+        stat,
+        clamp(columnValueOf(p, stat) + flat, -cap, cap)
+    );
+}
 
 function bakeOne(
     p: BattleParticipant,
@@ -84,25 +111,7 @@ function bakeOne(
             };
         }
         default: {
-            if (statFlag(e.stat, 'capped')) {
-                const stats = cs as unknown as Record<
-                    string,
-                    number | undefined
-                >;
-
-                const cap = stats[`${e.stat}Cap`] ?? CAPPED_STAT_DEFAULT_CAP;
-
-                return {
-                    ...p,
-                    combatStats: {
-                        ...cs,
-                        [e.stat]: Math.max(
-                            -cap,
-                            Math.min(cap, (stats[e.stat] ?? 0) + flat)
-                        ),
-                    },
-                };
-            }
+            if (statFlag(e.stat, 'capped')) return bakeCapped(p, e.stat, flat);
 
             if (!(ABILITY_KEYS as readonly string[]).includes(e.stat)) return p;
 

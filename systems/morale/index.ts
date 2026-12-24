@@ -1,4 +1,9 @@
-import { legacyCapShape, moraleCapPart, redactMoraleSlot } from './rules/cap';
+import {
+    legacyCapShape,
+    moralePart,
+    moraleResetState,
+    redactMoraleSlot,
+} from './rules/cap';
 import { resetPendingMorale } from './rules/state';
 import { applyPendingMorale } from './rules/turn/apply-pending';
 import { moraleGate } from './rules/turn/gate';
@@ -13,6 +18,7 @@ export const MORALE_MODULE = defineAddon<RuleSystemDefinition>(() => ({
     combat: {
         turn: {
             beforeAdvance: [applyPendingMorale],
+            resetState: [moraleResetState],
             resetScene: [resetPendingMorale],
             actGates: [moraleGate],
             startCheck: {
@@ -23,8 +29,8 @@ export const MORALE_MODULE = defineAddon<RuleSystemDefinition>(() => ({
         },
     },
     participant: {
-        fromCharacter: [moraleCapPart],
-        fromUnit: [moraleCapPart],
+        fromCharacter: [moralePart],
+        fromUnit: [moralePart],
         legacyShapes: [legacyCapShape],
         redactSlot: [redactMoraleSlot],
     },

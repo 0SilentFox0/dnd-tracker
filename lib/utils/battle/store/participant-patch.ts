@@ -1,11 +1,17 @@
-import { MODULE_COMBAT_STATS } from '@/lib/utils/battle/combat-stats';
+import {
+    MODULE_COMBAT_STATS,
+    type ModuleCombatStat,
+} from '@/lib/utils/battle/combat-stats';
 import { MAP_MODE_REGISTRY } from '@/lib/utils/battle/modes/registry';
 import { stableStringify } from '@/lib/utils/common/stable-stringify';
 import type { BattleParticipantPatch } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
 
 type PatchableFields = {
-    [K in keyof BattleParticipant]?: ReadonlyArray<keyof BattleParticipant[K]>;
+    [K in keyof BattleParticipant]?: ReadonlyArray<
+        | keyof BattleParticipant[K]
+        | (K extends 'combatStats' ? ModuleCombatStat : never)
+    >;
 };
 
 const CORE_PATCHABLE_FIELDS = {

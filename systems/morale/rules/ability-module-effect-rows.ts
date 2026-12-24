@@ -1,4 +1,3 @@
-import { clampMorale } from '@/lib/utils/abilities/build/morale-stat';
 import { each, immuneTo } from '@/lib/utils/abilities/registry/effects/each';
 import type { EffectApplyInput } from '@/lib/utils/abilities/registry/effects/types';
 import {
@@ -9,7 +8,12 @@ import {
     textRef,
 } from '@/lib/utils/battle/kit';
 import { signed } from '@/lib/utils/common/format';
-import { moraleCapOf } from '@/systems/morale/rules/cap';
+import {
+    clampMorale,
+    moraleCapOf,
+    withMorale,
+} from '@/systems/morale/rules/cap';
+import { moraleOf } from '@/systems/morale/rules/participant-ext';
 
 type ChangeMorale = Extract<Effect, { kind: 'changeMorale' }>;
 
@@ -19,14 +23,11 @@ function applyChangeMorale(input: EffectApplyInput<ChangeMorale>) {
     return each(
         input,
         (p) => {
-            const morale = clampMorale(
-                p.combatStats.morale + effect.delta,
-                moraleCapOf(p)
-            );
+            const before = moraleOf(p);
 
-            return morale === p.combatStats.morale
-                ? null
-                : { ...p, combatStats: { ...p.combatStats, morale } };
+            const morale = clampMorale(before + effect.delta, moraleCapOf(p));
+
+            return morale === before ? null : withMorale(p, morale);
         },
         (names) =>
             textRef('abilityText.log.morale', {

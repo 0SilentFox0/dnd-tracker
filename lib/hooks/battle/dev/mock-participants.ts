@@ -195,7 +195,6 @@ function build(s: MockSpec, index: number): BattleParticipant {
             armorClass: 14,
             speed: s.speed,
             gridSize: s.gridSize,
-            morale: 0,
             status: CombatStatus.ACTIVE,
             minTargets: 1,
             maxTargets: 1,

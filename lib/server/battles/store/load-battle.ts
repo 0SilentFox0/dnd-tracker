@@ -27,6 +27,7 @@ import {
 import { deriveTileCells } from '@/lib/utils/battle/tiles/derive';
 import { isRecord } from '@/lib/utils/common/is-record';
 import { parseRulesCached } from '@/lib/utils/rules/schema';
+import { MODULE_COLUMN_SELECT } from '@/lib/utils/rules/systems/participant-columns';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { BattleAudioState } from '@/types/audio';
 import type {
@@ -89,7 +90,7 @@ const PARTICIPANT_ROW_SELECT = {
     currentHp: true,
     tempHp: true,
     maxHp: true,
-    morale: true,
+    ...MODULE_COLUMN_SELECT,
     status: true,
     initiative: true,
     hasUsedAction: true,

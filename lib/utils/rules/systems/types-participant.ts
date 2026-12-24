@@ -14,6 +14,7 @@ export interface ParticipantRefs {
 export interface CharacterPartRow {
     level: number;
     archetype?: string | null;
+    characteristics?: unknown;
 }
 
 export type UnitPartRow = UnitFromPrisma;

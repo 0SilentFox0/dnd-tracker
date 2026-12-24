@@ -54,7 +54,6 @@ export function previewParticipant({
             tempHp: 0,
             armorClass: 12,
             speed: 30,
-            morale: 0,
             status,
             minTargets: 1,
             maxTargets: 1,

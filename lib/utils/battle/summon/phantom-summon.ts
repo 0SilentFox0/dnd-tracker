@@ -4,6 +4,11 @@ import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import { nearestStandable } from '@/lib/utils/battle/grid/occupancy';
 import { type Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import {
+    moduleColumnsOf,
+    slotWithColumns,
+} from '@/lib/utils/rules/systems/participant-columns';
+import { systemSlotOf } from '@/lib/utils/rules/systems/slot';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
@@ -38,7 +43,7 @@ export function buildPhantom({
 
     const {
         dying: _dying,
-        system: _system,
+        system,
         transform: _transform,
         pendingCast: _pendingCast,
         object: _object,
@@ -51,7 +56,6 @@ export function buildPhantom({
 
     void [
         _dying,
-        _system,
         _transform,
         _pendingCast,
         _object,
@@ -86,6 +90,9 @@ export function buildPhantom({
             summonedBy: owner.basicInfo.id,
             phantomOf: owner.basicInfo.id,
             pendingExtraActions: 0,
+            ...systemSlotOf(
+                slotWithColumns(undefined, moduleColumnsOf(system))
+            ),
         },
         actionFlags: {
             hasUsedAction: false,

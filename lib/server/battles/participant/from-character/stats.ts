@@ -27,10 +27,6 @@ import { isRecord } from '@/lib/utils/common/is-record';
 import { type Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { systemSlotOf } from '@/lib/utils/rules/systems/slot';
-import {
-    readStoredColumn,
-    STORED_COLUMN,
-} from '@/lib/utils/rules/systems/stored-columns';
 import type { BattleParticipant } from '@/types/battle';
 
 type Character = CharacterFromPrisma;
@@ -188,8 +184,7 @@ function basicInfoOf(
 function combatStatsOf(
     character: CharacterFromPrisma,
     baseStats: { speed?: number } | undefined,
-    computedMaxHp: number,
-    rules: Ruleset
+    computedMaxHp: number
 ): BattleParticipant['combatStats'] {
     return {
         maxHp: computedMaxHp,
@@ -197,13 +192,6 @@ function combatStatsOf(
         tempHp: 0,
         armorClass: character.armorClass,
         speed: baseStats?.speed ?? character.speed,
-        morale:
-            readStoredColumn(
-                rules,
-                character,
-                STORED_COLUMN.morale,
-                'number'
-            ) ?? 0,
         status: computedMaxHp <= 0 ? CombatStatus.DEAD : CombatStatus.ACTIVE,
         minTargets: character.minTargets ?? 1,
         maxTargets: character.maxTargets ?? 1,
@@ -270,7 +258,7 @@ export function assembleParticipant(a: {
             skillLevels,
             half,
         }),
-        combatStats: combatStatsOf(character, baseStats, computedMaxHp, rules),
+        combatStats: combatStatsOf(character, baseStats, computedMaxHp),
         spellcasting: spell.spellcasting,
         battleData: battleDataOf({
             character,

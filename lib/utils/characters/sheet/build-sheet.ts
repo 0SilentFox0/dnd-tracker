@@ -19,7 +19,9 @@ import { targetsOf } from '@/lib/utils/characters/sheet/targets';
 import { signed } from '@/lib/utils/common/format';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import { columnValueOf } from '@/lib/utils/rules/systems/participant-columns';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
+import { STORED_COLUMN } from '@/lib/utils/rules/systems/stored-columns';
 import type {
     SheetBlockCtx,
     SheetBlockPart,
@@ -234,7 +236,7 @@ export function buildCharacterSheet(input: SheetInput): CharacterSheet {
         armorClass: blocks.armorClass,
         initiative: staticInitiative(p, [p], rules),
         speed: p.combatStats.speed,
-        morale: p.combatStats.morale,
+        morale: columnValueOf(p, STORED_COLUMN.morale),
         targets: targetsOf(p),
         immunities: input.immunities,
         languages: strings(c.languages),

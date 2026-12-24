@@ -19,6 +19,7 @@ import {
 import { planHolds } from '@/lib/utils/battle/turn/victory';
 import type { BattleKnowledge } from '@/lib/utils/battle/view/knowledge';
 import { jsonEqual } from '@/lib/utils/common/stable-stringify';
+import { columnMirror } from '@/lib/utils/rules/systems/participant-columns';
 import type { BattleParticipantPatch, ClientBattleDelta } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle-actions';
@@ -173,13 +174,16 @@ export function buildClientDelta(args: {
             ? null
             : diffMapState(before.meta.mapState, mapState);
 
-    const storedById = new Map(args.stored.map((p) => [p.basicInfo.id, p]));
+    const mirror = columnMirror(before.meta.rules);
+
+    const byId = (list: BattleParticipant[]) =>
+        new Map(list.map((p) => [p.basicInfo.id, mirror(p)]));
+
+    const storedById = byId(args.stored);
 
     const full = new Set(args.fullIds);
 
-    const previous = new Map(
-        before.participants.map((p) => [p.basicInfo.id, p])
-    );
+    const previous = byId(before.participants);
 
     const upserted: BattleParticipant[] = [];
 
@@ -219,15 +223,13 @@ export function buildClientDelta(args: {
         !sameIds(beforePending, ids(pending)) ||
         pending.some((p) => storedById.has(p.basicInfo.id));
 
-    const previousPending = new Map(
-        before.pending.map((p) => [p.basicInfo.id, p])
-    );
+    const previousPending = byId(before.pending);
 
     const storedPending = pending.map(
         (p) =>
             storedById.get(p.basicInfo.id) ??
             previousPending.get(p.basicInfo.id) ??
-            p
+            mirror(p)
     );
 
     return {

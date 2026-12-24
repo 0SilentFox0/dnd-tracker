@@ -1,6 +1,10 @@
 import type { SystemSlot } from './slot';
 import { getAtPath, setAtPath } from './stored-columns';
 
+import {
+    composition,
+    type SystemSelection,
+} from '@/lib/utils/rules/systems/catalog';
 import { SYSTEM_META, type SystemMeta } from '@/lib/utils/rules/systems/meta';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -131,4 +135,30 @@ export function withColumnValue(
             },
         },
     };
+}
+
+/** Tabs opened before the values moved into the slot still read them in `combatStats`; responses keep that copy for one release */
+export function columnMirror(rules: {
+    system: SystemSelection;
+}): (p: BattleParticipant) => BattleParticipant {
+    const { base, modules } = composition(rules.system);
+
+    const active = COLUMNS.filter(
+        ({ module }) => module === base || modules.includes(module)
+    );
+
+    if (active.length === 0) return (p) => p;
+
+    return (p) => ({
+        ...p,
+        combatStats: {
+            ...p.combatStats,
+            ...Object.fromEntries(
+                active.map((c) => [
+                    c.column,
+                    storedValue(p.battleData.system, c) ?? 0,
+                ])
+            ),
+        },
+    });
 }
