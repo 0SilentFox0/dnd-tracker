@@ -330,12 +330,12 @@ export function tileAssetPath(def: TileDefinition): string {
 
 export const TILE_CATALOG: readonly TileDefinition[] = SEEDS.map(toDefinition);
 
-const byId = new Map<number, TileDefinition>(
-    TILE_CATALOG.map((tile) => [tile.id, tile])
-);
+/** One object for every reader: derived cells are cached by its identity. */
+export const TILE_BY_ID: Readonly<Record<number, TileDefinition | undefined>> =
+    Object.fromEntries(TILE_CATALOG.map((tile) => [tile.id, tile]));
 
 export function tileDefinition(id: number): TileDefinition | undefined {
-    return byId.get(id);
+    return TILE_BY_ID[id];
 }
 
 export function validateTileIdsForLayer(

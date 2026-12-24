@@ -1,5 +1,6 @@
 import { BattleStatus } from '@/lib/constants/battle';
 import { CampaignRole } from '@/lib/constants/campaigns';
+import { TILE_BY_ID } from '@/lib/constants/tilesets/catalog';
 import { parsePlan } from '@/lib/schemas/battle-plan';
 import { storedRecord, storedRecordList } from '@/lib/schemas/stored-json';
 import { getPinnedGeometry } from '@/lib/server/battle-maps/library-service';
@@ -22,7 +23,6 @@ import type {
 } from '@/lib/utils/battle/store/types';
 import {
     decodeTileLayers,
-    TILE_PROPERTIES,
 } from '@/lib/utils/battle/tiles/decode-layers';
 import { deriveTileCells } from '@/lib/utils/battle/tiles/derive';
 import { isRecord } from '@/lib/utils/common/is-record';
@@ -204,7 +204,7 @@ async function effectiveMapOf(
             rows: base.rows,
             version: ref.version,
         },
-        TILE_PROPERTIES
+        TILE_BY_ID
     );
 
     const effective = composeEffectiveMap(base, state, library);

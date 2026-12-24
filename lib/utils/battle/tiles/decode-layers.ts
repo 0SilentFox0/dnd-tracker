@@ -2,19 +2,6 @@ import type { TileLayerChunks } from './derive';
 import { decodeTileChunk } from './rle';
 import type { TileLayer } from './types';
 
-import { TILE_CATALOG } from '@/lib/constants/tilesets/catalog';
-
-export const TILE_PROPERTIES = Object.fromEntries(
-    TILE_CATALOG.map((tile) => [
-        tile.id,
-        {
-            blocks: tile.blocks,
-            blocksSight: tile.blocksSight,
-            footprint: tile.footprint,
-        },
-    ])
-);
-
 export function decodeTileLayers(
     encoded: Partial<Record<TileLayer, Record<string, string>>> | undefined
 ): TileLayerChunks {
