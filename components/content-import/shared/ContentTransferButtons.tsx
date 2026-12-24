@@ -11,6 +11,7 @@ import { ContentCopyButton } from '@/components/content-copy/ContentCopyButton';
 import { Button } from '@/components/ui/button';
 import { Presence } from '@/components/ui/presence';
 import { useContentTransferUrls } from '@/lib/hooks/content-import';
+import { useCompendiumAvailable } from '@/lib/hooks/systems';
 import { cn } from '@/lib/utils';
 import type { ImportKind } from '@/types/content-import';
 
@@ -35,6 +36,8 @@ export function ContentTransferButtons({
 
     const urls = useContentTransferUrls(campaignId, kind);
 
+    const compendium = useCompendiumAvailable(campaignId);
+
     return (
         <>
             <Button
@@ -57,17 +60,19 @@ export function ContentTransferButtons({
                     <ActionLabel iconOnly={iconOnly}>{t('exportCsv')}</ActionLabel>
                 </a>
             </Button>
-            <Button
-                variant="outline"
-                className={cn('text-xs whitespace-nowrap sm:text-sm', iconOnly && ICON_ONLY)}
-                title={t('compendium')}
-                asChild
-            >
-                <Link href={`/campaigns/${campaignId}/dm/compendium`}>
-                    <FileJson className="h-4 w-4" />
-                    <ActionLabel iconOnly={iconOnly}>{t('compendium')}</ActionLabel>
-                </Link>
-            </Button>
+            {compendium && (
+                <Button
+                    variant="outline"
+                    className={cn('text-xs whitespace-nowrap sm:text-sm', iconOnly && ICON_ONLY)}
+                    title={t('compendium')}
+                    asChild
+                >
+                    <Link href={`/campaigns/${campaignId}/dm/compendium`}>
+                        <FileJson className="h-4 w-4" />
+                        <ActionLabel iconOnly={iconOnly}>{t('compendium')}</ActionLabel>
+                    </Link>
+                </Button>
+            )}
             <ContentCopyButton campaignId={campaignId} kind={kind} iconOnly={iconOnly} />
             <Presence show={open}>
                 {(o) => (

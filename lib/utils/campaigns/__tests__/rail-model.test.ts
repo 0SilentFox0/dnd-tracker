@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { dmSectionsFor } from '@/lib/constants/campaigns';
 import { RAIL_ICONS } from '@/lib/constants/rail-icons';
+import { campaignSectionContext } from '@/lib/utils/campaigns/game-navigation';
 import {
     activeRailKey,
     campaignRailGroups,
@@ -14,7 +15,12 @@ const SYSTEM = { key: 'd20', modules: ['skilltrees', 'artifactsets'] };
 const base = {
     id: 'c1',
     isDM: true,
-    context: { isTemplate: false, classesEnabled: false, system: SYSTEM },
+    context: {
+        isTemplate: false,
+        classesEnabled: false,
+        compendium: true,
+        system: SYSTEM,
+    },
     hasWorld: false,
     acquaintancesEnabled: false,
     demoCopy: false,
@@ -111,6 +117,23 @@ describe('campaignRailGroups for the DM', () => {
             ?.entries.filter((e) => e.key === 'character');
 
         expect(only?.every((e) => isFlyout(e))).toBe(true);
+    });
+
+    it.each([
+        ['dnd5e', true],
+        ['homm', true],
+        ['wfrp', false],
+    ])('%s: the compendium import is listed = %s', (key, listed) => {
+        const groups = campaignRailGroups({
+            ...base,
+            context: campaignSectionContext({
+                kind: 'campaign',
+                rules: { system: { key } },
+                mapLibraryEnabled: false,
+            }),
+        });
+
+        expect(keysOf(groups, 'libraries').includes('compendium')).toBe(listed);
     });
 
     it('omits ai for demo copies', () => {

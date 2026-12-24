@@ -134,7 +134,7 @@ export function campaignRailGroups({
         ...flyout('character', inFlyout('character')),
         ...flyout('itemsMagic', inFlyout('itemsMagic')),
         ...libraries.filter((s) => !s.flyout).map(leafOf),
-        ...(isDM && !context.isTemplate
+        ...(isDM && !context.isTemplate && context.compendium
             ? [{ key: 'compendium', href: `/campaigns/${id}/dm/compendium` }]
             : []),
     ];

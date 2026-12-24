@@ -161,6 +161,8 @@ export interface DmSectionContext {
     isTemplate: boolean;
     classesEnabled: boolean;
     mapLibraryEnabled?: boolean;
+    /** the rule system reads JSON compendiums */
+    compendium?: boolean;
     system?: SystemSelection;
 }
 

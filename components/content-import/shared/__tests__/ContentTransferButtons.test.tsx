@@ -7,6 +7,8 @@ import { ContentTransferButtons } from '../ContentTransferButtons';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 
+const h = vi.hoisted(() => ({ compendium: true }));
+
 vi.mock('next/dynamic', () => ({
     default: () => (props: { kind: string; open: boolean }) =>
         props.open ? <p>{`WIZARD ${props.kind}`}</p> : null,
@@ -14,6 +16,10 @@ vi.mock('next/dynamic', () => ({
 
 vi.mock('@/lib/hooks/content-copy', () => ({
     useContentCopyCampaigns: () => ({ data: { campaigns: [] } }),
+}));
+
+vi.mock('@/lib/hooks/systems', () => ({
+    useCompendiumAvailable: () => h.compendium,
 }));
 
 enableRealIntl();
@@ -37,4 +43,24 @@ describe('ContentTransferButtons', () => {
 
         expect(screen.getByText('WIZARD spells')).toBeTruthy();
     });
+
+    it.each([true, false])(
+        'the compendium link follows the rule system: %s',
+        async (compendium) => {
+            h.compendium = compendium;
+
+            await renderWithIntl(
+                <ContentTransferButtons campaignId="c1" kind="spells" />,
+                { locale: 'en', namespaces: ['common', 'contentImport'] }
+            );
+
+            expect(
+                screen
+                    .queryByRole('link', {
+                        name: 'JSON compendium and reports',
+                    })
+                    ?.getAttribute('href')
+            ).toBe(compendium ? '/campaigns/c1/dm/compendium' : undefined);
+        }
+    );
 });
