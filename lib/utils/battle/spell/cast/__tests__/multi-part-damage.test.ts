@@ -343,6 +343,19 @@ describe('a part with its own dice', () => {
         expect(cast(storm(), rogue, { d20: SAVE }).change).toBeUndefined();
     });
 
+    it('evasion on a failed save halves only the damage: conditions still land', () => {
+        const rogue = grantPassive(foe(), [{ kind: 'flag', flag: 'evasion' }]);
+
+        const leap = spellOf([fire, poison]);
+
+        const poisoned = (d20: number) =>
+            !!findEffectMarker(cast(leap, rogue, { d20 }).after, 'poisoned');
+
+        expect(cast(leap, rogue).change).toBe(3);
+        expect(poisoned(FAIL)).toBe(true);
+        expect(poisoned(SAVE)).toBe(false);
+    });
+
     it('half on a miss halves it too', () => {
         const orb = storm({
             resolution: { kind: 'attack', halfOnMiss: true },

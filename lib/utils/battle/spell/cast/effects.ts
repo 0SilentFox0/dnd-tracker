@@ -321,8 +321,10 @@ function applyOne(state: SpellCastState, effect: Effect, at: EffectAt): void {
 
     const own = hasOwnDamage(effect);
 
-    if (outcome.skip || (outcome.factor < 1 && !usesRoll(effect) && !own))
-        return;
+    // evasion halves the damage of a failed save too, and only the damage
+    const damageOnly = outcome.factor < 1 && outcome.save?.success !== false;
+
+    if (outcome.skip || (damageOnly && !usesRoll(effect) && !own)) return;
 
     if (outcome.halfMiss && effect.kind !== 'dealDamage') return;
 
