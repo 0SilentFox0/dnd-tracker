@@ -86,6 +86,8 @@ export function createStampLayer(gl: WebGL2RenderingContext, program: StampProgr
 
             spritesKey = key;
             sprites = makeWorldSprites(style, seed);
+            // the new pictures have the names of the old ones, so the kept sheet would not take them
+            cache.atlas.reset();
         },
         renew() {
             cache.atlas.reset();

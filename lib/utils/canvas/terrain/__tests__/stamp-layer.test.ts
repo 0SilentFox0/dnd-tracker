@@ -7,6 +7,7 @@ import type { StampProgram } from '../stamp-program';
 
 import { STAMP_CATALOG, stampImage } from '@/lib/constants/terrain/stamps';
 import type { GroundSampler } from '@/lib/utils/canvas/terrain/world/ground-sample';
+import { autoStampName } from '@/lib/utils/canvas/terrain/world/sprites';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { emptyScene } from '@/lib/utils/terrain/scene';
 import { emptyWorldScene } from '@/lib/utils/terrain/world/scene';
@@ -66,7 +67,12 @@ beforeEach(() => {
 
         drawn.set(this, list);
 
-        return { drawImage: (src: Drawn['src'], x: number, y: number, w: number, h: number) => void list.push({ src, x, y, w, h }) } as never;
+        const ctx = { drawImage: (src: Drawn['src'], x: number, y: number, w: number, h: number) => void list.push({ src, x, y, w, h }) };
+
+        return new Proxy(ctx, {
+            get: (own, key) => Reflect.get(own, key) ?? (() => ({ addColorStop: () => undefined, data: [] })),
+            set: () => true,
+        }) as never;
     });
 });
 
@@ -229,5 +235,53 @@ describe('uploads of the stamp layer', () => {
         frame();
         layer.renew();
         expect(frame()).toEqual({ whole: 1, patches: 0, batches: 1 });
+    });
+});
+
+describe('drawn trees and mountains of a schematic world', () => {
+    const world: TerrainScene = { ...emptyWorldScene({ w: 1536, h: 1024 }, 'color', 3), stampLook: 'schematic' };
+
+    const auto = [autoStampName('tree', 0), autoStampName('mount', 1)].map((name, i) => ({ name, x: 100 * i, y: 100, w: 20, h: 20 }));
+
+    const noImages = new Map<string, TexImageSource>();
+
+    function shown() {
+        const { layer, frame } = layerOf(world);
+
+        layer.setSprites(world);
+        layer.set([], noImages, auto);
+        expect(frame()).toEqual({ whole: 1, patches: 0, batches: 1 });
+
+        return { layer, frame };
+    }
+
+    it.each([
+        ['palette', { ...world, style: 'ink' as const }],
+        ['seed', { ...world, seed: 4 }],
+    ])('another %s sends the pictures anew, though their names are the same', (_, next) => {
+        const { layer, frame } = shown();
+
+        layer.dropAuto();
+        layer.setSprites(next);
+        layer.setAuto(auto);
+
+        expect(frame(next).whole).toBe(1);
+    });
+
+    it('the stamps on screen stay until the new ones are scattered', () => {
+        const { layer, frame } = shown();
+
+        const next = { ...world, seed: 4 };
+
+        layer.dropAuto();
+        layer.setSprites(next);
+        layer.set([], noImages);
+
+        expect(frame(next).batches).toBe(1);
+
+        layer.dropAuto();
+        layer.setSprites({ ...world, seed: 5 });
+
+        expect(frame({ ...world, seed: 5 }).batches).toBe(0);
     });
 });
