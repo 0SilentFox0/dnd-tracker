@@ -12,9 +12,11 @@ import { MagicTab } from '@/components/character-profile/tabs/MagicTab';
 import { SkillsTab } from '@/components/character-profile/tabs/SkillsTab';
 import type { SystemHeroUi } from '@/components/systems/types';
 import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
+import type { CharacterSheet } from '@/types/characters';
 
 const h = vi.hoisted(() => ({
     hero: undefined as SystemHeroUi | undefined,
+    choices: undefined as CharacterSheet['choices'],
     levelUp: vi.fn(),
     saved: vi.fn(),
     formData: { basicInfo: { level: 3 } },
@@ -31,7 +33,7 @@ vi.mock('@/components/character-profile/ProfileContext', () => ({
     useProfile: () => ({
         campaignId: 'c1',
         characterId: 'h1',
-        sheet: sheetFixture,
+        sheet: { ...sheetFixture, choices: h.choices },
         canEdit: true,
     }),
 }));
@@ -111,6 +113,7 @@ describe('hero slots of the profile', () => {
     afterEach(() => {
         cleanup();
         h.hero = undefined;
+        h.choices = undefined;
         vi.clearAllMocks();
     });
 
@@ -151,6 +154,19 @@ describe('hero slots of the profile', () => {
         expect(screen.getByText('hero:path h1')).toBeTruthy();
         expect(screen.getByText('hero:pending')).toBeTruthy();
         expect(screen.getByText('hero:nudge')).toBeTruthy();
+    });
+
+    it('the magic tab names where a spell of the choices comes from', () => {
+        h.choices = {
+            spellSources: { mark: { message: 'characterProfile.magic.pact' } },
+        } as unknown as CharacterSheet['choices'];
+
+        render(<MagicTab />);
+
+        expect(
+            screen.getByText('characterProfile.magic.fromChoices')
+        ).toBeTruthy();
+        expect(screen.getByText('characterProfile.magic.pact')).toBeTruthy();
     });
 
     it('the editor has no level-up button and no choices tab without the parts', () => {

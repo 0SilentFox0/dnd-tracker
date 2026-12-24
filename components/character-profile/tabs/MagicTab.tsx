@@ -62,6 +62,8 @@ export function MagicTab() {
 
     const t = useTranslations('characterProfile.magic');
 
+    const tr = useTranslator();
+
     const newSpells = useSeenOnOpen(campaignId, {
         types: ['spell'],
         enabled: sheet.viewer.isOwner && !sheet.viewer.isDM,
