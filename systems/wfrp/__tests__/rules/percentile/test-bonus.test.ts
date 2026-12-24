@@ -16,7 +16,7 @@ import {
     wfrpTestBonus,
 } from '@/systems/wfrp/rules/percentile/test-bonus';
 import { WFRP_EFFECT_KINDS } from '@/systems/wfrp/rules/trait-kinds';
-import { selfTest } from '@/systems/wfrp/rules/traits/psych-test';
+import { selfTest } from '@/systems/wfrp/rules/percentile/psych-test';
 import type { BattleParticipant } from '@/types/battle';
 
 const heroWith = (...effects: object[]): BattleParticipant => {

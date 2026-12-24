@@ -7,7 +7,7 @@ import { WFRP_RULES } from '../../rules-preset';
 import { wfrpState, withWfrpState } from '../../state';
 import { wfrpLoreAttribute } from '../attribute';
 import { applyWfrpBodyEffects } from '../body-effects';
-import { critTakenReaction } from '../crit-reaction';
+import { critTakenReaction } from '../../combat/crit-reaction';
 import { pendingOf } from '../spell-state';
 import { caster } from './fixtures';
 

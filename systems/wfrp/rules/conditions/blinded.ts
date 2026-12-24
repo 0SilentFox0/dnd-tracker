@@ -1,4 +1,4 @@
-import { conditionLocked } from '../magic/condition-rules';
+import { conditionLocked } from './condition-rules';
 import { reduceWfrpCondition } from './apply';
 import { conditionLevel } from './levels';
 

@@ -10,9 +10,9 @@ import { entryReaches } from './attribute-tags';
 import { applyWfrpBackfire } from './backfire';
 import { applyWfrpBodyEffects } from './body-effects';
 import { applyWfrpCleanse } from './cleanse';
-import { withConditionRule } from './condition-rules';
-import { applyDisarmMarker, DISARM_CONDITION } from './disarm-marker';
-import { wfrpResistTest } from './resist-test';
+import { withConditionRule } from '../conditions/condition-rules';
+import { applyDisarmMarker, DISARM_CONDITION } from '../combat/disarm-marker';
+import { wfrpResistTest } from '../percentile/resist-test';
 import { applyWfrpSlay } from './slay';
 import type { WfrpConditionRule } from './spell-state';
 import {

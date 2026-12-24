@@ -1,6 +1,6 @@
 import { editionOf } from '../edition';
-import { conditionRulesOf, withConditionRule } from '../magic/condition-rules';
-import { wfrpResistTest } from '../magic/resist-test';
+import { conditionRulesOf, withConditionRule } from './condition-rules';
+import { wfrpResistTest } from '../percentile/resist-test';
 import {
     mergePending,
     type WfrpConditionRule,

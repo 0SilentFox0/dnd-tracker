@@ -1,7 +1,7 @@
 import { bonus } from '../characteristics/derive';
 import { applyWfrpConditionTo } from '../conditions/apply';
 import type { EditionProfile } from '../edition';
-import { critTakenReaction } from '../magic/crit-reaction';
+import { critTakenReaction } from './crit-reaction';
 import type { CritResult } from './crit-table';
 import { notTodayLine, recordCritWound } from './critical';
 import { sidedMarker, spotOf } from './location';

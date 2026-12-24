@@ -8,10 +8,11 @@ import { wfrpState, withWfrpState } from '../state';
 import { PSYCHOLOGY_PASS_SL } from './constants';
 import { isUndead } from './creature';
 import { fearRollMods } from './fear-mods';
+import { fearTestBase } from './fear-test';
 import { fearlessOf } from './fearless';
 import { isFrenzied } from './frenzy';
 import { hatesTarget, isPsychImmune } from './passions';
-import { fearTestBase, isSuccess, selfTest } from './psych-test';
+import { isSuccess, selfTest } from '../percentile/psych-test';
 import { frightensUndead, psychologyOf } from './read';
 
 import {

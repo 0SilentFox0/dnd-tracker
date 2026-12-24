@@ -15,7 +15,7 @@ import { type EditionProfile } from '@/systems/wfrp/rules/edition';
 import { resolvePercentileTest } from '@/systems/wfrp/rules/percentile';
 import type { PercentileAttackDetails } from '@/systems/wfrp/rules/percentile/details';
 import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
-import { isSuccess } from '@/systems/wfrp/rules/traits/psych-test';
+import { isSuccess } from '@/systems/wfrp/rules/percentile/psych-test';
 
 interface HelplessInput {
     edition: EditionProfile;

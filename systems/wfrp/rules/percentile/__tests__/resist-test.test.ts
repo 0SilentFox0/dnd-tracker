@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { wfrpResistTest } from '../resist-test';
-import { caster } from './fixtures';
+import { caster } from '../../magic/__tests__/fixtures';
 
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { mulberry32 } from '@/lib/utils/common/rng';

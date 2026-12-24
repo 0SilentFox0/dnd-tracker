@@ -13,7 +13,7 @@ import { dismissExpiredSummons } from '@/lib/utils/battle/summon/dismiss';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import type { SpellDefinition } from '@/lib/utils/spells/model/schema';
 import { caster as wfrpCaster } from '@/systems/wfrp/rules/magic/__tests__/fixtures';
-import { wfrpResistTest } from '@/systems/wfrp/rules/magic/resist-test';
+import { wfrpResistTest } from '@/systems/wfrp/rules/percentile/resist-test';
 import { applyWfrpSlay } from '@/systems/wfrp/rules/magic/slay';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';

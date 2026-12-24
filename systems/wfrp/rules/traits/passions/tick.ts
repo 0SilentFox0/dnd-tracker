@@ -20,7 +20,7 @@ import {
     norm,
     passionsOf,
 } from '@/systems/wfrp/rules/traits/passions/table';
-import { selfTest, willTarget } from '@/systems/wfrp/rules/traits/psych-test';
+import { selfTest, willTarget } from '@/systems/wfrp/rules/percentile/psych-test';
 import { psychologyOf } from '@/systems/wfrp/rules/traits/read';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';

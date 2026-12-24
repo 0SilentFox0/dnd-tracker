@@ -17,9 +17,9 @@ import {
 import { channelTargetOf, wfrpChannel } from './channel';
 import { wfrpCastReaction } from './dispel-reaction';
 import { wfrpMiscast } from './miscast';
-import { wfrpResistTest } from './resist-test';
+import { wfrpResistTest } from '../percentile/resist-test';
 import { wfrpSoakSpellDamage, wfrpSpellPower } from './spell-damage';
-import { wfrpTargetable } from './targetable';
+import { wfrpTargetable } from '../combat/targetable';
 
 import type { CreatureSize } from '@/lib/constants/monster';
 import { textRef } from '@/lib/utils/battle/kit';

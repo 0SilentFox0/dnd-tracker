@@ -18,7 +18,7 @@ import { editionOf } from '@/systems/wfrp/rules/edition';
 import {
     isInvisible,
     withoutInvisibility,
-} from '@/systems/wfrp/rules/magic/targetable';
+} from '@/systems/wfrp/rules/combat/targetable';
 import { ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
 import { withWfrpState } from '@/systems/wfrp/rules/state';
 

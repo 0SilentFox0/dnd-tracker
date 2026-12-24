@@ -5,7 +5,7 @@ import type { EditionProfile } from '../edition';
 import { COOL_REF, type WfrpTestRef } from '../percentile/test-bonus';
 import { skillDef } from '../skills/catalog';
 import { wfrpState, withWfrpState } from '../state';
-import { selfTest } from '../traits/psych-test';
+import { selfTest } from '../percentile/psych-test';
 import { traitEffectsOf } from '../traits/read';
 import { hasTalent } from '../traits/talents';
 import type { WfrpConditionKey } from './catalog';

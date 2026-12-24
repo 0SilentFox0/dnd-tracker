@@ -54,7 +54,7 @@ import {
 } from '@/systems/wfrp/rules/percentile/test-bonus';
 import { ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
 import { BREATH_DEFAULT_BS } from '@/systems/wfrp/rules/traits/constants';
-import { isSuccess } from '@/systems/wfrp/rules/traits/psych-test';
+import { isSuccess } from '@/systems/wfrp/rules/percentile/psych-test';
 
 type Range = ReturnType<typeof rangeContext>;
 

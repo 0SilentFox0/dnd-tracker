@@ -1,5 +1,5 @@
 import { editionOf } from '../edition';
-import { wfrpResistTest } from '../magic/resist-test';
+import { wfrpResistTest } from '../percentile/resist-test';
 import { wfrpState } from '../state';
 import { applyWfrpConditionTo } from './apply';
 import { conditionLevel } from './levels';

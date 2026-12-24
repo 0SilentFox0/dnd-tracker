@@ -1,6 +1,6 @@
 import { value } from '../../../characteristics/derive';
 import { wfrpState } from '../../../state';
-import { selfTest } from '../../../traits/psych-test';
+import { selfTest } from '../../../percentile/psych-test';
 import { hasTalent } from '../../../traits/talents';
 import { participantChars } from '../../participant';
 import {

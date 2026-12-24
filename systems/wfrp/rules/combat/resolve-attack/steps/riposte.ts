@@ -1,4 +1,4 @@
-import { isSuccess } from '../../../traits/psych-test';
+import { isSuccess } from '../../../percentile/psych-test';
 import { hasTalent } from '../../../traits/talents';
 import { hitLocation } from '../../location';
 import { mitigateWfrpDamage } from '../../mitigate';

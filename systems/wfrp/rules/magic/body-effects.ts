@@ -4,7 +4,7 @@ import { AILMENTS_MAX } from '../downtime/types';
 import { skillDef } from '../skills/catalog';
 import { wfrpState, withWfrpState } from '../state';
 import { applyCasterCost } from './caster-cost';
-import { wfrpResistTest } from './resist-test';
+import { wfrpResistTest } from '../percentile/resist-test';
 import { mergePending, type WfrpPending } from './spell-state';
 
 import { ParticipantSourceType } from '@/lib/constants/battle';

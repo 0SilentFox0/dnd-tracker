@@ -11,7 +11,7 @@ import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { conditionTestOp, fortuneConditionOp } from '@/systems/wfrp/api/battle';
 import { fateSpendsOn } from '@/systems/wfrp/rules/combat/fate';
 import { conditionEndPowers } from '@/systems/wfrp/rules/conditions/end-test';
-import { conditionRuleOf } from '@/systems/wfrp/rules/magic/condition-rules';
+import { conditionRuleOf } from '@/systems/wfrp/rules/conditions/condition-rules';
 import { wfrpState } from '@/systems/wfrp/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';

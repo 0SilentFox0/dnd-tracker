@@ -11,7 +11,7 @@ import { WFRP_RULES } from '../../rules-preset';
 import { wfrpState } from '../../state';
 import { wfrpLoreAttribute } from '../attribute';
 import { applyWfrpCleanse } from '../cleanse';
-import { conditionRuleOf } from '../condition-rules';
+import { conditionRuleOf } from '../../conditions/condition-rules';
 import { caster } from './fixtures';
 
 import { CombatStatus, EffectMarker } from '@/lib/constants/battle';

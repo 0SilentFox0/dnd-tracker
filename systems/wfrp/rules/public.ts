@@ -108,12 +108,12 @@ export {
 export {
     conditionLocked,
     withConditionRule,
-} from '@/systems/wfrp/rules/magic/condition-rules';
+} from '@/systems/wfrp/rules/conditions/condition-rules';
 export {
     applyDisarmMarker,
     DISARM_CONDITION,
-} from '@/systems/wfrp/rules/magic/disarm-marker';
-export { wfrpResistTest } from '@/systems/wfrp/rules/magic/resist-test';
+} from '@/systems/wfrp/rules/combat/disarm-marker';
+export { wfrpResistTest } from '@/systems/wfrp/rules/percentile/resist-test';
 
 // Creature traits and talents
 export type {
@@ -130,11 +130,10 @@ export {
 export { grantedApAt } from '@/systems/wfrp/rules/traits/granted-armour';
 export {
     coolTarget,
-    fearTestBase,
     isSuccess,
     selfTest,
     willTarget,
-} from '@/systems/wfrp/rules/traits/psych-test';
+} from '@/systems/wfrp/rules/percentile/psych-test';
 export {
     type CanonSize,
     frightensUndead,
@@ -184,4 +183,4 @@ export {
     isInvisible,
     wfrpTargetable,
     withoutInvisibility,
-} from '@/systems/wfrp/rules/magic/targetable';
+} from '@/systems/wfrp/rules/combat/targetable';

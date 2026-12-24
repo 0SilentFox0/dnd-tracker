@@ -1,4 +1,4 @@
-import { applyDisarmMarker } from '../../../magic/disarm-marker';
+import { applyDisarmMarker } from '../../disarm-marker';
 import { isBiggerThan } from '../../../traits/size';
 import { hasTalent } from '../../../traits/talents';
 import { withTradeMarker } from '../../trade-markers';

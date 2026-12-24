@@ -21,7 +21,7 @@ import {
     hatesTarget,
     isPsychImmune,
 } from '../../rules/traits/passions';
-import { coolTarget, selfTest } from '../../rules/traits/psych-test';
+import { coolTarget, selfTest } from '../../rules/percentile/psych-test';
 import { requireOwnTurnActor } from './preamble';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';

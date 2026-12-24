@@ -1,7 +1,7 @@
 import { applyWfrpConditionTo } from '../conditions/apply';
 import { isWfrpConditionKey } from '../conditions/catalog';
 import type { EditionProfile } from '../edition';
-import { wfrpResistTest } from './resist-test';
+import { wfrpResistTest } from '../percentile/resist-test';
 
 import {
     collectModifiers,

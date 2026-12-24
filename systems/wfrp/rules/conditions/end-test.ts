@@ -5,7 +5,7 @@ import {
 import { skillTarget, value } from '../characteristics/derive';
 import { participantChars } from '../combat/participant';
 import { editionOf } from '../edition';
-import { conditionRuleOf } from '../magic/condition-rules';
+import { conditionRuleOf } from './condition-rules';
 import { resolvePercentileTest } from '../percentile';
 import { resolveModeSources } from '../percentile/advantage';
 import {

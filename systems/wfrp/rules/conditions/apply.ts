@@ -2,7 +2,7 @@ import { isOutOfFight } from '../combat/critical';
 import { loseMomentum } from '../combat/momentum';
 import { participantStats } from '../combat/participant';
 import { editionOf, type EditionProfile } from '../edition';
-import { conditionLocked, withConditionRule } from '../magic/condition-rules';
+import { conditionLocked, withConditionRule } from './condition-rules';
 import { wfrpState, withWfrpState } from '../state';
 import {
     isWfrpConditionKey,

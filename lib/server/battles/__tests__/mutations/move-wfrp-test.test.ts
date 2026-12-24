@@ -7,7 +7,7 @@ import { moveMutation } from '@/lib/server/battles/mutations/move/move-mutation'
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
 import { applyWfrpConditionTo } from '@/systems/wfrp/rules/conditions/apply';
-import { withConditionRule } from '@/systems/wfrp/rules/magic/condition-rules';
+import { withConditionRule } from '@/systems/wfrp/rules/conditions/condition-rules';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import type { BattleParticipant } from '@/types/battle';
 import type { TerrainCell } from '@/types/battle-grid';

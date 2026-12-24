@@ -8,7 +8,7 @@ import {
 import { conditionLevel } from '../conditions/levels';
 import { wfrpState, withWfrpState } from '../state';
 import { applyCasterCost } from './caster-cost';
-import { conditionLocked } from './condition-rules';
+import { conditionLocked } from '../conditions/condition-rules';
 
 import type { Ruleset } from '@/lib/utils/battle/kit';
 import {

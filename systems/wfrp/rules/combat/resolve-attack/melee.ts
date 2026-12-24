@@ -70,7 +70,7 @@ import {
 import { ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 import { isAfraidOf } from '@/systems/wfrp/rules/traits/fear';
-import { isSuccess } from '@/systems/wfrp/rules/traits/psych-test';
+import { isSuccess } from '@/systems/wfrp/rules/percentile/psych-test';
 
 type PresetRolls = { attacker?: number; defender?: number };
 

@@ -9,7 +9,7 @@ import {
     grantedEffects,
     grantHasKind,
 } from '@/systems/wfrp/rules/granted-effects';
-import { wfrpResistTest } from '@/systems/wfrp/rules/magic/resist-test';
+import { wfrpResistTest } from '@/systems/wfrp/rules/percentile/resist-test';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 
