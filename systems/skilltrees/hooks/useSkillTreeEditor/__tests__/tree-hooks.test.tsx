@@ -9,9 +9,8 @@ import { useTreeModel } from '../useTreeModel';
 import type { RawTree } from '@/systems/skilltrees/rules/tree';
 import { RACIAL_BRANCH_ID } from '@/systems/skilltrees/rules/tree';
 import * as treeEdit from '@/systems/skilltrees/rules/progression';
-import type { MainSkill } from '@/types/main-skills';
+import type { MainSkill, Skill } from '@/systems/skilltrees/types';
 import type { Race } from '@/types/races';
-import type { Skill } from '@/types/skills';
 
 const mocks = vi.hoisted(() => ({
     notify: vi.fn(),
@@ -20,7 +19,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('@/lib/hooks/common', () => ({ useNotify: () => mocks.notify }));
 
-vi.mock('@/lib/hooks/skills', () => ({
+vi.mock('@/systems/skilltrees/hooks/useMainSkills', () => ({
     useCreateMainSkill: () => ({ mutateAsync: mocks.mutateAsync }),
 }));
 

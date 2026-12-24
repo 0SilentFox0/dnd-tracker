@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
 import { Accordion } from '@/components/ui/accordion';
 import { SkillGroupAccordionItem } from '@/systems/skilltrees/ui/content/skills/list/SkillGroupAccordionItem';
-import type { Skill } from '@/types/skills';
+import type { Skill } from '@/systems/skilltrees/types';
 
 function renderItem(
     props: React.ComponentProps<typeof SkillGroupAccordionItem>
@@ -19,8 +19,10 @@ function renderItem(
     );
 }
 
-vi.mock('@/lib/hooks/skills', () => ({
+vi.mock('@/systems/skilltrees/hooks/useMainSkills', () => ({
     useMainSkills: () => ({ data: [] }),
+}));
+vi.mock('@/systems/skilltrees/hooks/useSkills', () => ({
     useUpdateSkill: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 

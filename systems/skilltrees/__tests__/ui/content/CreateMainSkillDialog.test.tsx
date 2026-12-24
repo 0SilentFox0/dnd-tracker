@@ -16,7 +16,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('next/navigation', () => ({
     useRouter: () => ({ refresh: mocks.refresh }),
 }));
-vi.mock('@/lib/hooks/skills', () => ({
+vi.mock('@/systems/skilltrees/hooks/useMainSkills', () => ({
     useCreateMainSkill: () => ({
         mutateAsync: mocks.mutateAsync,
         isPending: mocks.isPending,

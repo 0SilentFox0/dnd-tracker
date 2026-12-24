@@ -10,7 +10,7 @@ import { AbilityFlowList } from '@/components/abilities/flow/AbilityFlow';
 import { EntityIcon } from '@/components/common/entity/EntityIcon';
 import { HudCard } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
-import type { Skill } from '@/types/skills';
+import type { Skill } from '@/systems/skilltrees/types';
 
 export interface SkillCardActions {
     onDelete?: (skillId: string) => Promise<unknown> | void;

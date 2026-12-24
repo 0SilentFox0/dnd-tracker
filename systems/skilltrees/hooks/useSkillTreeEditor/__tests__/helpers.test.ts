@@ -10,8 +10,7 @@ import {
     toBranchInput,
 } from '@/systems/skilltrees/hooks/useSkillTreeEditor/helpers';
 import * as treeEdit from '@/systems/skilltrees/rules/progression';
-import type { MainSkill } from '@/types/main-skills';
-import type { Skill } from '@/types/skills';
+import type { MainSkill, Skill } from '@/systems/skilltrees/types';
 
 const main = (id: string) => ({ id, name: id, color: '#fff' });
 

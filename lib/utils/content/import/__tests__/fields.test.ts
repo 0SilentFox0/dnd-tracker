@@ -3,7 +3,7 @@ import type { ZodType } from 'zod';
 
 import { exampleOf } from '@/lib/constants/import-aliases';
 import type { Locale } from '@/lib/i18n/config';
-import { createArtifactSchema, createFeatSchema, createMainSkillSchema, createRaceSchema, createSkillSchema, createSpellGroupSchema, createSpellSchema, createUnitSchema } from '@/lib/schemas';
+import { createArtifactSchema, createFeatSchema, createRaceSchema, createSpellGroupSchema, createSpellSchema, createUnitSchema } from '@/lib/schemas';
 import {
     autoMap,
     IMPORT_KINDS,
@@ -14,6 +14,8 @@ import {
 import { createArtifactSetSchema } from '@/systems/artifactsets/server/content/schema';
 import { createBackgroundSchema } from '@/systems/d20/rules/backgrounds/schema';
 import { createClassSchema } from '@/systems/d20/rules/classes/schema';
+import { createMainSkillSchema } from '@/systems/skilltrees/rules/schemas/main-skills';
+import { createSkillSchema } from '@/systems/skilltrees/rules/schemas/skills';
 import { createCareerSchema } from '@/systems/wfrp/server/careers/schema';
 import type { ImportKind } from '@/types/content-import';
 

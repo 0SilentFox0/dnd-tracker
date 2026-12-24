@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import type { IdName } from '@/types/common';
-import type { SkillFormBinding } from '@/types/skills';
+import type { SkillFormBinding } from '@/systems/skilltrees/types';
 
 export function SkillMainSkillSection({
     form,

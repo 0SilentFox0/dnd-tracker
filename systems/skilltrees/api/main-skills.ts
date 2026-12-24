@@ -1,5 +1,5 @@
 import { createCampaignCrudApi } from '@/lib/api/client';
-import type { MainSkill, MainSkillFormData } from '@/types/main-skills';
+import type { MainSkill, MainSkillFormData } from '@/systems/skilltrees/types';
 
 const mainSkillsApi = createCampaignCrudApi<
     MainSkill,

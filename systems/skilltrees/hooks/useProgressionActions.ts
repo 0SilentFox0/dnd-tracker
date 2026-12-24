@@ -7,12 +7,11 @@ import {
     learnNode,
     resetProgression,
     unlearnNodes,
-} from '@/lib/api/character-progression';
+} from '@/systems/skilltrees/api/character-progression';
 import { ApiError } from '@/lib/api/client';
 import { battleKeys } from '@/lib/hooks/battles';
 import { characterKeys } from '@/lib/hooks/characters';
 import { useNotify, useSingleFlight } from '@/lib/hooks/common';
-import { skillKeys } from '@/lib/hooks/skills';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import {
     BRANCH_MIN_LEVEL,
@@ -21,6 +20,7 @@ import {
 } from '@/systems/skilltrees/rules/tree';
 import type { CharacterSheet } from '@/types/characters';
 import type { CharacterProgressionDto } from '@/systems/skilltrees/rules/progression/dto';
+import { skillKeys } from './keys';
 
 const SHEET_REFRESH_DELAY_MS = 1000;
 

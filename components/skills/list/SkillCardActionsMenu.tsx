@@ -13,7 +13,7 @@ import {
     DropdownMenuSubTrigger,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import type { MainSkill } from '@/types/main-skills';
+import type { MainSkill } from '@/systems/skilltrees/types';
 
 interface SkillCardActionsMenuProps {
     currentMainSkillId: string | null;

@@ -2,8 +2,7 @@ import type { normalizeTree, RawTree, validateTree } from '@/systems/skilltrees/
 import { RACIAL_BRANCH_ID } from '@/systems/skilltrees/rules/tree';
 import type { CellRef } from '@/systems/skilltrees/rules/progression';
 import * as treeEdit from '@/systems/skilltrees/rules/progression';
-import type { MainSkill } from '@/types/main-skills';
-import type { Skill } from '@/types/skills';
+import type { MainSkill, Skill } from '@/systems/skilltrees/types';
 
 export interface BranchSource {
     id: string;

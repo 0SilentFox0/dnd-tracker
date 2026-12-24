@@ -1,4 +1,4 @@
-import type { Skill, SkillFormValues } from '@/types/skills';
+import type { Skill, SkillFormValues } from '@/systems/skilltrees/types';
 
 export function initialSkillFormValues(
     skill: Skill | undefined

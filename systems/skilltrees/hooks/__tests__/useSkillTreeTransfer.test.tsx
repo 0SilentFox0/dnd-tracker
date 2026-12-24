@@ -23,10 +23,10 @@ vi.mock('@/systems/skilltrees/hooks/useSkillTrees', () => ({
 vi.mock('@/systems/skilltrees/hooks/useSaveSkillTree', () => ({
     useSaveSkillTree: () => ({ mutateAsync: save, isPending: false }),
 }));
-vi.mock('@/lib/hooks/skills/useMainSkills', () => ({
+vi.mock('@/systems/skilltrees/hooks/useMainSkills', () => ({
     useMainSkills: () => ({ data: [{ id: 'M1', name: 'Напад' }] }),
 }));
-vi.mock('@/lib/hooks/skills/useSkills', () => ({
+vi.mock('@/systems/skilltrees/hooks/useSkills', () => ({
     useSkills: () => ({ data: [{ id: 'S1', name: 'Удар' }] }),
 }));
 vi.mock('@/lib/hooks/races', () => ({

@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import type { AbilityFieldProps } from '@/components/systems/types';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
-import { useMainSkills, usePersonalSkills } from '@/lib/hooks/skills';
+import { useMainSkills, usePersonalSkills } from '@/systems/skilltrees/hooks';
 
 export function PersonalSkillField({ campaignId, abilities }: AbilityFieldProps) {
     const t = useTranslations('skillTree.personalSkill');

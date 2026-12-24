@@ -2,13 +2,13 @@ import type { Skill as SkillRow } from '@prisma/client';
 
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { listSkillsQuerySchema } from '@/lib/schemas';
 import {
     type CreateSkillInput,
     createSkillSchema,
+    listSkillsQuerySchema,
     type UpdateSkillInput,
     updateSkillSchema,
-} from '@/lib/schemas';
+} from '@/systems/skilltrees/rules/schemas/skills';
 import { buildSkillUpdateData } from '@/lib/server/skills/build-skill-update-data';
 import { formatSkillResponse } from '@/lib/server/skills/format-skill-response';
 import { readSkillsList } from '@/lib/server/skills/read-skills-list';

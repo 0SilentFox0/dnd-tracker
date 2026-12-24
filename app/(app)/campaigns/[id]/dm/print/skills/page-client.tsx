@@ -15,8 +15,7 @@ import {
     convertGroupedSkillsToArray,
     groupSkillsByMainSkill,
 } from '@/systems/skilltrees/rules/skill-groups';
-import type { MainSkill } from '@/types/main-skills';
-import type { Skill } from '@/types/skills';
+import type { MainSkill, Skill } from '@/systems/skilltrees/types';
 
 interface MainSkillForPrint extends MainSkill {
     spellGroupName: string | null;

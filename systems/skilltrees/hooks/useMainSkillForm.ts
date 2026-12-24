@@ -5,10 +5,10 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import { useNavigateFresh } from '@/lib/hooks/common';
-import { useDeleteMainSkill, useUpdateMainSkill } from '@/lib/hooks/skills';
 import { useSpellGroups } from '@/lib/hooks/spells';
 import { errorMessage } from '@/lib/utils/common/error-message';
-import type { MainSkill, MainSkillFormData } from '@/types/main-skills';
+import type { MainSkill, MainSkillFormData } from '@/systems/skilltrees/types';
+import { useDeleteMainSkill, useUpdateMainSkill } from './useMainSkills';
 
 export function useMainSkillForm(campaignId: string, mainSkill: MainSkill) {
     const t = useTranslations();

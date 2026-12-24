@@ -1,7 +1,6 @@
 import { isUngroupedKey, UNGROUPED_KEY } from '@/lib/constants/ungrouped';
 import { groupBy } from '@/lib/utils/common/collections';
-import type { MainSkill } from '@/types/main-skills';
-import type { Skill } from '@/types/skills';
+import type { MainSkill, Skill } from '@/systems/skilltrees/types';
 
 /** Groups by main skill name (unknown/absent → UNGROUPED_KEY), each group sorted by skill name. */
 export function groupSkillsByMainSkill(

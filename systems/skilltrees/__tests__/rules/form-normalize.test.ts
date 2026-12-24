@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { initialSkillFormValues } from '@/systems/skilltrees/rules/form/normalize';
-import type { Skill } from '@/types/skills';
+import type { Skill } from '@/systems/skilltrees/types';
 
 describe('initialSkillFormValues', () => {
     it('gives empty defaults for a new skill', () => {

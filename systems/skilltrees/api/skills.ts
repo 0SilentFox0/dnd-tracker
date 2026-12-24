@@ -5,12 +5,16 @@ import {
     campaignPost,
     createCampaignCrudApi,
 } from '@/lib/api/client';
-import type { SkillPayload, SkillUpdatePayload } from '@/types/api';
-import type { PersonalSkillOption, Skill } from '@/types/skills';
+import type {
+    GroupedSkillPayload,
+    PersonalSkillOption,
+    Skill,
+    SkillUpdatePayload,
+} from '@/systems/skilltrees/types';
 
 const skillsApi = createCampaignCrudApi<
     Skill,
-    SkillPayload,
+    GroupedSkillPayload,
     SkillUpdatePayload,
     { ok: true }
 >('/skills', { listCache: 'no-store', getCache: 'no-store' });

@@ -1,4 +1,4 @@
-import type { GroupedSkillPayload, SkillFormValues } from '@/types/skills';
+import type { GroupedSkillPayload, SkillFormValues } from '@/systems/skilltrees/types';
 
 export function buildSkillFormPayload(
     values: SkillFormValues

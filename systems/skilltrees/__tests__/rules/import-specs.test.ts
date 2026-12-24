@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { MAIN_SKILL_ROLES } from '@/lib/constants/main-skills';
+import { MAIN_SKILL_ROLES } from '@/systems/skilltrees/constants/main-skills';
 import { SKILLTREES_IMPORT_SPECS } from '@/systems/skilltrees/rules/import-specs';
 
 const skills = SKILLTREES_IMPORT_SPECS.skills;

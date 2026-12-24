@@ -5,7 +5,7 @@ import {
 } from './spell-learning-internals';
 
 import type { BranchLevel, LearnedNode } from '@/systems/skilltrees/rules/tree';
-import type { SkillLevelType } from '@/types/skill-tree';
+import type { SkillLevelType } from '@/systems/skilltrees/constants/skill-level';
 
 export function learnedSpellIdsFromNodes(
     learned: LearnedNode[],

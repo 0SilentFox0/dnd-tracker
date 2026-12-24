@@ -15,8 +15,7 @@ import { SkillBasicInfo } from '@/systems/skilltrees/ui/content/skills/form/basi
 import { SkillMainSkillSection } from '@/systems/skilltrees/ui/content/skills/form/main-skill';
 import { SkillSpellSection } from '@/systems/skilltrees/ui/content/skills/form/spell';
 import type { IdName } from '@/types/common';
-import type { MainSkill } from '@/types/main-skills';
-import type { Skill } from '@/types/skills';
+import type { MainSkill, Skill } from '@/systems/skilltrees/types';
 
 const FORM_ID = 'skill-form';
 

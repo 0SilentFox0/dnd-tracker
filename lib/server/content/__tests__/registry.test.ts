@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest';
 
 import {
     createYoutubeTrackSchema,
-    listSkillsQuerySchema,
     listSpellsQuerySchema,
 } from '@/lib/schemas';
 import { CONTENT_RESOURCES } from '@/lib/server/content/resources';
+import { listSkillsQuerySchema } from '@/systems/skilltrees/rules/schemas/skills';
 
 const ROOT = 'app/api/campaigns/[id]';
 

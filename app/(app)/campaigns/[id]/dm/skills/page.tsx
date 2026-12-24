@@ -1,11 +1,11 @@
 import { SystemDmPage } from '@/components/systems/SystemDmPage';
-import { skillKeys } from '@/lib/hooks/skills';
 import { PrefetchedQuery } from '@/lib/providers/prefetched-query';
 import { requireCampaignMember } from '@/lib/server/campaigns/access';
 import { readSkills } from '@/lib/server/skills/read-skills';
 import { readOkJson } from '@/lib/utils/api/read-json';
 import { parseRules } from '@/lib/utils/rules/schema';
-import type { Skill } from '@/types/skills';
+import type { Skill } from '@/systems/skilltrees/types';
+import { skillKeys } from '@/systems/skilltrees/hooks';
 
 export default async function DMSkillsPage({
     params,

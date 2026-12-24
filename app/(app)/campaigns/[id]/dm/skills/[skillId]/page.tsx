@@ -3,7 +3,7 @@ import { SystemDmPage } from '@/components/systems/SystemDmPage';
 import { prisma } from '@/lib/db';
 import { requireCampaignMember } from '@/lib/server/campaigns/access';
 import { parseRules } from '@/lib/utils/rules/schema';
-import type { MainSkill } from '@/types/main-skills';
+import type { MainSkill } from '@/systems/skilltrees/types';
 
 export default async function EditSkillPage({
     params,

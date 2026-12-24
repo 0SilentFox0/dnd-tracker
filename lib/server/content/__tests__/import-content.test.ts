@@ -13,7 +13,7 @@ import type { ZodType } from 'zod';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { exampleOf } from '@/lib/constants/import-aliases';
-import { createArtifactSchema, createFeatSchema, createMainSkillSchema, createRaceSchema, createSkillSchema, createSpellGroupSchema, createSpellSchema } from '@/lib/schemas';
+import { createArtifactSchema, createFeatSchema, createRaceSchema, createSpellGroupSchema, createSpellSchema } from '@/lib/schemas';
 import { createUnitSchema, updateUnitSchema } from '@/lib/schemas/units';
 import {
     type AnyContentResource,
@@ -30,6 +30,8 @@ import { IMPORT_KINDS, IMPORT_SPECS } from '@/lib/utils/content/import';
 import { createArtifactSetSchema } from '@/systems/artifactsets/server/content/schema';
 import { createBackgroundSchema } from '@/systems/d20/rules/backgrounds/schema';
 import { createClassSchema } from '@/systems/d20/rules/classes/schema';
+import { createMainSkillSchema } from '@/systems/skilltrees/rules/schemas/main-skills';
+import { createSkillSchema } from '@/systems/skilltrees/rules/schemas/skills';
 import { createCareerSchema } from '@/systems/wfrp/server/careers/schema';
 import type { IdName } from '@/types/common';
 import type { ImportKind, ImportMode } from '@/types/content-import';

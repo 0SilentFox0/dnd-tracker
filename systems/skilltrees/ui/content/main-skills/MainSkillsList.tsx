@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { useMainSkillsList } from '@/systems/skilltrees/hooks';
 import { CreateMainSkillDialog } from '@/systems/skilltrees/ui/content/main-skills/CreateMainSkillDialog';
 import { MainSkillCard } from '@/systems/skilltrees/ui/content/main-skills/MainSkillCard';
-import type { MainSkill } from '@/types/main-skills';
+import type { MainSkill } from '@/systems/skilltrees/types';
 
 interface MainSkillsListProps {
     campaignId: string;

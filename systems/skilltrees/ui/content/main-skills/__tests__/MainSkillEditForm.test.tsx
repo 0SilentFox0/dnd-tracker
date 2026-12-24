@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
 import { MainSkillEditForm } from '@/systems/skilltrees/ui/content/main-skills/MainSkillEditForm';
-import type { MainSkill } from '@/types/main-skills';
+import type { MainSkill } from '@/systems/skilltrees/types';
 
 const submit = vi.hoisted(() =>
     vi.fn((e: { preventDefault: () => void }) => e.preventDefault())

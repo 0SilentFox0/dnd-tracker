@@ -6,10 +6,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SkillCard } from '@/components/skills/list/SkillCard';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
-import type { Skill } from '@/types/skills';
+import type { Skill } from '@/systems/skilltrees/types';
 
-vi.mock('@/lib/hooks/skills', () => ({
+vi.mock('@/systems/skilltrees/hooks/useMainSkills', () => ({
     useMainSkills: () => ({ data: [] }),
+}));
+vi.mock('@/systems/skilltrees/hooks/useSkills', () => ({
     useUpdateSkill: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 

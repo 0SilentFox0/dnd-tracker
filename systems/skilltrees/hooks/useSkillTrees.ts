@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { getSkillTrees } from '../api/skill-trees';
+import { skillKeys } from './keys';
 
-import { skillKeys } from '@/lib/hooks/skills';
 
 export function useSkillTrees(campaignId: string) {
     return useQuery({

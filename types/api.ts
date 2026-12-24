@@ -1,7 +1,5 @@
 import type { z } from 'zod';
 
-import type { GroupedSkillPayload } from './hooks';
-
 import { BattleStatus, type CombatStatusType } from '@/lib/constants/battle';
 import { type CampaignRoleValue } from '@/lib/constants/campaigns';
 import type { sensorMoveSchema } from '@/lib/schemas/battle-sensors';
@@ -47,26 +45,6 @@ import type {
     TerrainDiff,
     WallSegment,
 } from '@/types/battle-grid';
-
-// Skills API
-export type SkillPayload = GroupedSkillPayload;
-
-export interface SkillUpdatePayload {
-    basicInfo?: {
-        name?: string;
-        description?: string;
-        icon?: string | null;
-        races?: string[];
-        isRacial?: boolean;
-    };
-    spellData?: {
-        spellId?: string | null;
-        spellGroupId?: string | null;
-    };
-    mainSkillData?: {
-        mainSkillId?: string | null;
-    };
-}
 
 // Battles API
 import type { MapModeKey } from '@/lib/utils/battle/modes';

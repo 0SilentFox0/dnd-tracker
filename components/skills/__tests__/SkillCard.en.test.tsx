@@ -8,12 +8,14 @@ import { SkillCard } from '@/components/skills/list/SkillCard';
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
-import type { Skill } from '@/types/skills';
+import type { Skill } from '@/systems/skilltrees/types';
 
 enableRealIntl();
 
-vi.mock('@/lib/hooks/skills', () => ({
+vi.mock('@/systems/skilltrees/hooks/useMainSkills', () => ({
     useMainSkills: () => ({ data: [] }),
+}));
+vi.mock('@/systems/skilltrees/hooks/useSkills', () => ({
     useUpdateSkill: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 

@@ -40,13 +40,10 @@ import type {
     PendingHit,
 } from '@/types/battle-grid';
 import type { AbilityKey, SetProgress } from '@/types/characters';
-import { SkillLevel } from '@/types/skill-tree';
 import type { LogLine } from '@/types/text';
 
 export type { CriticalEffect };
 export { AttackType, ParticipantSide };
-
-export { SkillLevel };
 
 /** How far a caster has mastered a school of magic */
 export type MasteryTier = 'basic' | 'advanced' | 'expert';

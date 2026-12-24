@@ -10,8 +10,8 @@ import {
     useConfirm,
     whileLeaving,
 } from '@/lib/hooks/common';
-import { useMainSkills, useUpdateSkill } from '@/lib/hooks/skills';
-import type { Skill } from '@/types/skills';
+import type { Skill } from '@/systems/skilltrees/types';
+import { useMainSkills, useUpdateSkill } from '@/systems/skilltrees/hooks';
 
 export function SkillMenu({
     skill,

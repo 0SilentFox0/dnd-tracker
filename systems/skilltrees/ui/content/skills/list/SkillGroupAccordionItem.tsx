@@ -7,7 +7,7 @@ import { GroupAccordionItem } from '@/components/common/entity/GroupAccordionIte
 import type { SkillCardActions } from '@/components/skills/list/SkillCard';
 import { SkillRow } from '@/components/skills/list/SkillRow';
 import { groupDisplayName } from '@/lib/constants/ungrouped';
-import type { Skill } from '@/types/skills';
+import type { Skill } from '@/systems/skilltrees/types';
 
 export interface SkillGroupAccordionItemProps {
     groupName: string;

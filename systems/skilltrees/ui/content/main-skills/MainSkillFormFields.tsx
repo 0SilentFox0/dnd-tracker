@@ -11,9 +11,9 @@ import { SelectField } from '@/components/ui/select-field';
 import {
     MAIN_SKILL_NAME_MAX,
     MAIN_SKILL_ROLES,
-} from '@/lib/constants/main-skills';
+} from '@/systems/skilltrees/constants/main-skills';
 import type { IdName } from '@/types/common';
-import type { MainSkillFormData } from '@/types/main-skills';
+import type { MainSkillFormData } from '@/systems/skilltrees/types';
 
 interface MainSkillFormFieldsProps {
     form: MainSkillFormData;

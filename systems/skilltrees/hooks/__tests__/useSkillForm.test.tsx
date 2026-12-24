@@ -14,20 +14,21 @@ const h = vi.hoisted(() => ({
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: h.push }) }));
 vi.mock('@/lib/hooks/common', () => ({ useNavigateFresh: () => h.navigate }));
-vi.mock('@/lib/hooks/skills', () => ({
+vi.mock('@/systems/skilltrees/hooks/useMainSkills', () => ({
     useMainSkills: (_id: string, opts: { enabled?: boolean }) => {
         h.mainSkillsEnabled.push(opts.enabled);
 
         return { data: [{ id: 'api', name: 'From API' }] };
     },
+}));
+vi.mock('@/systems/skilltrees/hooks/useSkills', () => ({
     useCreateSkill: () => ({ mutateAsync: h.create, isPending: false }),
     useUpdateSkill: () => ({ mutateAsync: h.update, isPending: false }),
     useDeleteSkill: () => ({ mutateOk: h.mutateOk, isPending: false }),
 }));
 
 import { useSkillForm } from '@/systems/skilltrees/hooks/useSkillForm';
-import type { MainSkill } from '@/types/main-skills';
-import type { Skill } from '@/types/skills';
+import type { MainSkill, Skill } from '@/systems/skilltrees/types';
 
 const submitEvent = { preventDefault: vi.fn() } as unknown as FormEvent;
 

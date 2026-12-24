@@ -12,7 +12,7 @@ const h = vi.hoisted(() => ({
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: h.push }) }));
 vi.mock('@/lib/hooks/common', () => ({ useNavigateFresh: () => h.navigate }));
-vi.mock('@/lib/hooks/skills', () => ({
+vi.mock('@/systems/skilltrees/hooks/useMainSkills', () => ({
     useUpdateMainSkill: () => ({
         mutateAsync: h.mutateAsync,
         isPending: false,
@@ -24,7 +24,7 @@ vi.mock('@/lib/hooks/spells', () => ({
 }));
 
 import { useMainSkillForm } from '@/systems/skilltrees/hooks/useMainSkillForm';
-import type { MainSkill } from '@/types/main-skills';
+import type { MainSkill } from '@/systems/skilltrees/types';
 
 const mainSkill = {
     id: 'm1',

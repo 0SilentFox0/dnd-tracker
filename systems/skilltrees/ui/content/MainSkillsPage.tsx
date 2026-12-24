@@ -2,7 +2,7 @@ import { MainSkillEditForm } from './main-skills/MainSkillEditForm';
 import { MainSkillsList } from './main-skills/MainSkillsList';
 
 import type { DmPageProps } from '@/components/systems/types';
-import type { MainSkill } from '@/types/main-skills';
+import type { MainSkill } from '@/systems/skilltrees/types';
 
 export function MainSkillsPage({ campaignId, view, data }: DmPageProps) {
     if (view?.type === 'edit')

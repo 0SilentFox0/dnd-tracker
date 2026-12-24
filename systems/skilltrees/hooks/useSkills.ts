@@ -12,10 +12,14 @@ import {
     getSkills,
     getSkillsByMainSkill,
     updateSkill,
-} from '@/lib/api/skills';
+} from '@/systems/skilltrees/api/skills';
 import { useCrudMutation } from '@/lib/hooks/common';
-import type { SkillPayload, SkillUpdatePayload } from '@/types/api';
-import type { PersonalSkillOption, Skill } from '@/types/skills';
+import type {
+    GroupedSkillPayload,
+    PersonalSkillOption,
+    Skill,
+    SkillUpdatePayload,
+} from '@/systems/skilltrees/types';
 
 export function useSkills(
     campaignId: string,
@@ -49,7 +53,7 @@ export function useSkill(campaignId: string, skillId: string) {
 
 export function useCreateSkill(campaignId: string) {
     return useCrudMutation({
-        mutationFn: (data: SkillPayload) => createSkill(campaignId, data),
+        mutationFn: (data: GroupedSkillPayload) => createSkill(campaignId, data),
         invalidateKeys: [skillKeys.list(campaignId)],
     });
 }

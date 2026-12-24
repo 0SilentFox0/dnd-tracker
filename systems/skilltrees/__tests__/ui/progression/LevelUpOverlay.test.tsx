@@ -5,12 +5,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderSkillTree } from './render-intl';
 
-import * as api from '@/lib/api/character-progression';
+import * as api from '@/systems/skilltrees/api/character-progression';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { LevelUpOverlay } from '@/systems/skilltrees/ui/progression';
 
 enableRealIntl();
-vi.mock('@/lib/api/character-progression');
+vi.mock('@/systems/skilltrees/api/character-progression');
 
 let data:
     | { level: number; seenLevel: number | null; isOwner: boolean }

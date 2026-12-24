@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { createMainSkill } from '@/lib/api/main-skills';
+import { createMainSkill } from '@/systems/skilltrees/api/main-skills';
 import { buildTreeJson } from '@/systems/skilltrees/rules/tree';
 import * as updateApi from '@/systems/skilltrees/api/skill-trees';
 import { useSkillTreeEditor } from '@/systems/skilltrees/hooks';
@@ -16,7 +16,7 @@ let races: Array<{ id: string; name: string; availableSkills: string[] }> = [
 ];
 
 vi.mock('@/lib/hooks/races', () => ({ useRaces: () => ({ data: races }) }));
-vi.mock('@/lib/hooks/skills/useMainSkills', () => ({
+vi.mock('@/systems/skilltrees/hooks/useMainSkills', () => ({
     useMainSkills: () => ({
         data: [
             { id: 'attack', name: 'Напад', color: 'red' },
@@ -28,7 +28,7 @@ vi.mock('@/lib/hooks/skills/useMainSkills', () => ({
             createMainSkill('c', data),
     }),
 }));
-vi.mock('@/lib/hooks/skills/useSkills', () => ({
+vi.mock('@/systems/skilltrees/hooks/useSkills', () => ({
     useSkills: () => ({
         data: [
             { id: 'o1', name: 'Кровопуск', mainSkillId: 'attack' },
@@ -48,7 +48,7 @@ vi.mock('@/lib/hooks/common', async (importOriginal) => ({
     useConfirm: () => confirm,
 }));
 
-vi.mock('@/lib/api/main-skills', () => ({
+vi.mock('@/systems/skilltrees/api/main-skills', () => ({
     createMainSkill: vi.fn(async () => {
         throw new Error('Назва зайнята');
     }),

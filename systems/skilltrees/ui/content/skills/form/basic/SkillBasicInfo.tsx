@@ -6,8 +6,8 @@ import { IconUrlField } from '@/components/common/fields/IconUrlField';
 import { Label } from '@/components/ui/label';
 import { LabeledInput } from '@/components/ui/labeled-input';
 import { Textarea } from '@/components/ui/textarea';
-import { SKILL_NAME_MAX } from '@/lib/constants/skills';
-import type { SkillFormBinding } from '@/types/skills';
+import { SKILL_NAME_MAX } from '@/systems/skilltrees/constants/skills';
+import type { SkillFormBinding } from '@/systems/skilltrees/types';
 
 export function SkillBasicInfo({ form }: { form: SkillFormBinding }) {
     const t = useTranslations('skills.form.basic');

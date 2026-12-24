@@ -6,7 +6,7 @@ import { SkillSpellSelector } from './SkillSpellSelector';
 
 import { HudSection } from '@/components/hud/form';
 import type { IdName } from '@/types/common';
-import type { SkillFormBinding } from '@/types/skills';
+import type { SkillFormBinding } from '@/systems/skilltrees/types';
 
 export function SkillSpellSection({
     form,

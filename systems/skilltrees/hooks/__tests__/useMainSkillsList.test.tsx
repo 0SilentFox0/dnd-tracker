@@ -12,7 +12,7 @@ vi.mock('@/lib/hooks/common', async (original) => ({
     ...(await original<object>()),
     useConfirm: () => h.confirm,
 }));
-vi.mock('@/lib/hooks/skills', () => ({
+vi.mock('@/systems/skilltrees/hooks/useMainSkills', () => ({
     useMainSkills: (_c: string, opts: { initialData: unknown[] }) => ({
         data: h.live ?? opts.initialData,
     }),
@@ -20,7 +20,7 @@ vi.mock('@/lib/hooks/skills', () => ({
 }));
 
 import { useMainSkillsList } from '@/systems/skilltrees/hooks/useMainSkillsList';
-import type { MainSkill } from '@/types/main-skills';
+import type { MainSkill } from '@/systems/skilltrees/types';
 
 const initial = [{ id: 'a', name: 'Attack' }] as MainSkill[];
 

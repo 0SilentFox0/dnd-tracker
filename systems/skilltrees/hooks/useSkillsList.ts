@@ -3,19 +3,14 @@
 import { useCallback, useMemo, useState } from 'react';
 
 import { useSearch } from '@/lib/hooks/common';
-import { useMainSkills } from '@/lib/hooks/skills';
-import {
-    useDeleteAllSkills,
-    useDeleteSkill,
-    useDuplicateSkill,
-    useSkills,
-} from '@/lib/hooks/skills';
 import { skillCatalogStats } from '@/systems/skilltrees/rules/catalog-stats';
 import {
     convertGroupedSkillsToArray,
     groupSkillsByMainSkill,
 } from '@/systems/skilltrees/rules/skill-groups';
-import type { Skill } from '@/types/skills';
+import type { Skill } from '@/systems/skilltrees/types';
+import { useMainSkills } from './useMainSkills';
+import { useDeleteAllSkills, useDeleteSkill, useDuplicateSkill, useSkills } from './useSkills';
 
 export interface SkillListGroup {
     name: string;

@@ -1,4 +1,4 @@
-import type { Skill } from '@/types/skills';
+import type { Skill } from '@/systems/skilltrees/types';
 
 export interface SkillCatalogStats {
     skills: number;

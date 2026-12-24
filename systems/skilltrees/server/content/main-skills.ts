@@ -5,7 +5,10 @@ import { getCachedMainSkills } from './queries';
 
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { createMainSkillSchema, updateMainSkillSchema } from '@/lib/schemas';
+import {
+    createMainSkillSchema,
+    updateMainSkillSchema,
+} from '@/systems/skilltrees/rules/schemas/main-skills';
 import { detachRefs } from '@/lib/server/content/detach-refs';
 import {
     assertCampaignRefs,

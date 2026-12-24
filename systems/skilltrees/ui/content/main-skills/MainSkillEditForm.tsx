@@ -10,7 +10,7 @@ import { HudForm, HudFormPage } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
 import { useHasSourceNotes } from '@/lib/hooks/compendium-import';
 import { useMainSkillForm } from '@/systems/skilltrees/hooks';
-import type { MainSkill } from '@/types/main-skills';
+import type { MainSkill } from '@/systems/skilltrees/types';
 
 const FORM_ID = 'main-skill-form';
 

@@ -13,7 +13,7 @@ const selectProps = vi.hoisted(() => ({
     options: [] as { value: string; label: string }[],
 }));
 
-vi.mock('@/lib/hooks/skills', () => hooks);
+vi.mock('@/systems/skilltrees/hooks', () => hooks);
 
 vi.mock('@/components/ui/select-field', () => ({
     SelectField: (props: { options: { value: string; label: string }[] }) => {

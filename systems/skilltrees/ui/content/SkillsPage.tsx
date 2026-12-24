@@ -4,7 +4,7 @@ import { SkillsList } from './skills/SkillsList';
 
 import type { DmPageProps } from '@/components/systems/types';
 import type { IdName } from '@/types/common';
-import type { MainSkill } from '@/types/main-skills';
+import type { MainSkill } from '@/systems/skilltrees/types';
 
 export interface SkillFormData {
     spells: IdName[];

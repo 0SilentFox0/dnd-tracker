@@ -11,7 +11,7 @@ import {
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { getTranslator } from '@/lib/i18n/translator';
-import { saveSkillTreeSchema } from '@/lib/schemas/skills';
+import { saveSkillTreeSchema } from '@/systems/skilltrees/rules/schemas/skills';
 import { jsonContent } from '@/lib/server/assistant/actions/content-snapshot';
 import { afterContentCommit } from '@/lib/server/content/write-context';
 import type { SystemContentServer } from '@/lib/server/systems/content-types';

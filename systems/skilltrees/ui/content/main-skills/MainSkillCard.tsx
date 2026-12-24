@@ -6,7 +6,7 @@ import { Edit, Trash2 } from 'lucide-react';
 import { ActionsMenu } from '@/components/common/entity/ActionsMenu';
 import { ZoomableEntityIcon } from '@/components/common/entity/ZoomableEntityIcon';
 import { HudCard } from '@/components/hud/page';
-import type { MainSkill } from '@/types/main-skills';
+import type { MainSkill } from '@/systems/skilltrees/types';
 
 interface MainSkillCardProps {
     mainSkill: MainSkill;

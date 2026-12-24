@@ -12,7 +12,7 @@ import {
 import { DM_SECTIONS } from '@/lib/constants/campaigns';
 import { CHOICE_KINDS, FEAT_TYPES } from '@/lib/constants/choices';
 import { CLASS_CASTERS } from '@/lib/constants/classes';
-import { MAIN_SKILL_ROLES } from '@/lib/constants/main-skills';
+import { MAIN_SKILL_ROLES } from '@/systems/skilltrees/constants/main-skills';
 import type { Namespace } from '@/lib/i18n/config';
 
 const dmPaths = DM_SECTIONS.map((s) => s.path);

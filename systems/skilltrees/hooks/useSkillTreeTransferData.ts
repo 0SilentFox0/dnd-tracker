@@ -1,8 +1,9 @@
 import { useSkillTrees } from './useSkillTrees';
 
 import { useRaces } from '@/lib/hooks/races';
-import { useMainSkills, useSkills } from '@/lib/hooks/skills';
 import { useSpellGroups } from '@/lib/hooks/spells';
+import { useMainSkills } from './useMainSkills';
+import { useSkills } from './useSkills';
 
 export function useSkillTreeTransferData(campaignId: string) {
     const trees = useSkillTrees(campaignId);

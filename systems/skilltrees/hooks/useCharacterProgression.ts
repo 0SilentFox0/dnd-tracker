@@ -3,11 +3,11 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
-import { getCharacterProgression } from '@/lib/api/character-progression';
-import { skillKeys } from '@/lib/hooks/skills';
+import { getCharacterProgression } from '@/systems/skilltrees/api/character-progression';
 import { ENTITY_STALE_MS } from '@/lib/providers/query-provider';
 import { normalizeTree, resolveLearned } from '@/systems/skilltrees/rules/tree';
 import { progressionView, rankOffers } from '@/systems/skilltrees/rules/progression';
+import { skillKeys } from './keys';
 
 export function useCharacterProgression(
     campaignId: string,

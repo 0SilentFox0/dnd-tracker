@@ -18,9 +18,11 @@ const mainSkills = vi.hoisted(() => [
     { id: 'm1', name: 'Attack', color: 'red' },
 ]);
 
-vi.mock('@/lib/hooks/skills', () => ({
-    useSkills: () => ({ data: skills, isLoading: false }),
+vi.mock('@/systems/skilltrees/hooks/useMainSkills', () => ({
     useMainSkills: () => ({ data: mainSkills }),
+}));
+vi.mock('@/systems/skilltrees/hooks/useSkills', () => ({
+    useSkills: () => ({ data: skills, isLoading: false }),
     useDeleteSkill: () => ({ mutateAsync: h.deleteOne }),
     useDeleteAllSkills: () => ({ mutateAsync: h.deleteAll }),
     useDuplicateSkill: () => ({ mutateOk: h.duplicate }),

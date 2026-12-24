@@ -1,4 +1,4 @@
-import type { MainSkillRole } from '@/lib/constants/main-skills';
+import type { MainSkillRole } from '@/scripts/templates/systems/skilltrees/tree';
 
 const normalize = (name: string) =>
     name.toLowerCase().trim().replace(/\s+/g, ' ');

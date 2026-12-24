@@ -4,8 +4,8 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { useConfirm, useSearch } from '@/lib/hooks/common';
-import { useDeleteMainSkill, useMainSkills } from '@/lib/hooks/skills';
-import type { MainSkill } from '@/types/main-skills';
+import type { MainSkill } from '@/systems/skilltrees/types';
+import { useDeleteMainSkill, useMainSkills } from './useMainSkills';
 
 const mainSkillFields = (mainSkill: MainSkill) => [mainSkill.name];
 

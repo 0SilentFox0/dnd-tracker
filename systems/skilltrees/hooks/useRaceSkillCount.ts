@@ -2,9 +2,9 @@ import { useMemo } from 'react';
 
 import { useSkillTrees } from './useSkillTrees';
 
-import { useSkills } from '@/lib/hooks/skills';
 import { countRaceSkills } from '@/systems/skilltrees/rules/race-skill-count';
 import type { Race } from '@/types/races';
+import { useSkills } from './useSkills';
 
 export function useRaceSkillCount(campaignId: string, race: Race): number {
     const trees = useSkillTrees(campaignId);

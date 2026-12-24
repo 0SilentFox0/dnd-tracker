@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { SKILL_NAME_MAX } from '@/lib/constants/skills';
+import { SKILL_NAME_MAX } from '@/systems/skilltrees/constants/skills';
 import { urlField } from '@/lib/schemas/common';
 import { AbilitiesSchema } from '@/lib/utils/abilities/schema';
 
@@ -52,6 +52,10 @@ export const updateSkillSchema = z.object({
         .optional(),
     image: z.string().nullable().optional(),
     appearanceDescription: z.string().nullable().optional(),
+});
+
+export const listSkillsQuerySchema = z.object({
+    mainSkillId: z.string().min(1).optional(),
 });
 
 export type CreateSkillInput = z.infer<typeof createSkillSchema>;

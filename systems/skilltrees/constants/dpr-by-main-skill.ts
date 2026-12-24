@@ -1,4 +1,4 @@
-import { SkillLevel } from '@/types/skill-tree';
+import { SkillLevel } from '@/systems/skilltrees/constants/skill-level';
 
 export const DPR_BY_LEVEL_MAGIC: Record<SkillLevel, number> = {
     [SkillLevel.BASIC]: 25,

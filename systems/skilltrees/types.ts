@@ -1,5 +1,6 @@
 import type { Ability, ConversionIssue } from '@/lib/utils/abilities/schema';
 import type { AbilityFlowSummary } from '@/lib/utils/abilities/segments';
+import type { MainSkillRole } from '@/systems/skilltrees/constants/main-skills';
 import type { IdName } from '@/types/common';
 
 export interface Skill {
@@ -46,6 +47,23 @@ export interface GroupedSkillPayload {
     };
 }
 
+export interface SkillUpdatePayload {
+    basicInfo?: {
+        name?: string;
+        description?: string;
+        icon?: string | null;
+        races?: string[];
+        isRacial?: boolean;
+    };
+    spellData?: {
+        spellId?: string | null;
+        spellGroupId?: string | null;
+    };
+    mainSkillData?: {
+        mainSkillId?: string | null;
+    };
+}
+
 export interface SkillTreeRow {
     id: string;
     campaignId: string;
@@ -71,4 +89,26 @@ export interface SkillFormBinding {
         key: K,
         value: SkillFormValues[K]
     ) => void;
+}
+
+export interface MainSkill {
+    id: string;
+    campaignId: string;
+    name: string;
+    color: string;
+    icon?: string | null;
+    isEnableInSkillTree?: boolean;
+    spellGroupId?: string | null;
+    role?: string | null;
+    createdAt: string;
+    updatedAt: string;
+}
+
+export interface MainSkillFormData {
+    name: string;
+    color: string;
+    icon?: string;
+    isEnableInSkillTree?: boolean;
+    spellGroupId?: string | null;
+    role?: MainSkillRole | null;
 }

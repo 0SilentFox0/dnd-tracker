@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { updateMainSkillSchema } from '@/lib/schemas/main-skills';
+import { updateMainSkillSchema } from '@/systems/skilltrees/rules/schemas/main-skills';
 import {
     updateSpellGroupSchema,
     updateSpellSchema,

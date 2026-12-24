@@ -7,7 +7,6 @@ import { battleKeys } from '../battles/keys';
 import { campaignKeys } from '../campaigns/keys';
 import { characterKeys } from '../characters/keys';
 import { raceKeys } from '../races/keys';
-import { skillKeys } from '../skills/keys';
 import { spellKeys } from '../spells/keys';
 import { unitKeys } from '../units/keys';
 
@@ -38,13 +37,6 @@ const allKeys: ReadonlyArray<readonly unknown[]> = [
     characterKeys.sheet(C),
     characterKeys.sheet(C, 'ch1'),
     raceKeys.list(C),
-    skillKeys.list(C),
-    skillKeys.byMainSkill(C, 'm1'),
-    skillKeys.detail(C, 's1'),
-    skillKeys.mainSkills(C),
-    skillKeys.trees(C),
-    skillKeys.progressionOf(C),
-    skillKeys.progression(C, 'ch1'),
     spellKeys.list(C),
     spellKeys.byIds(C, 'a,b'),
     spellKeys.detail(C, 'sp1'),
@@ -76,15 +68,6 @@ describe('ключі TanStack Query', () => {
         ).toBe(true);
         expect(
             startsWith(characterKeys.sheet(C, 'ch1'), characterKeys.sheet(C))
-        ).toBe(true);
-        expect(
-            startsWith(
-                skillKeys.progression(C, 'ch1'),
-                skillKeys.progressionOf(C)
-            )
-        ).toBe(true);
-        expect(
-            startsWith(skillKeys.byMainSkill(C, 'm1'), skillKeys.list(C))
         ).toBe(true);
         expect(startsWith(spellKeys.byIds(C, 'a'), spellKeys.list(C))).toBe(
             true

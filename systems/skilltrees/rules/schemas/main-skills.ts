@@ -3,7 +3,7 @@ import { z } from 'zod';
 import {
     MAIN_SKILL_NAME_MAX,
     MAIN_SKILL_ROLES,
-} from '@/lib/constants/main-skills';
+} from '@/systems/skilltrees/constants/main-skills';
 import { urlField } from '@/lib/schemas/common';
 
 const iconField = z

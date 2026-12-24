@@ -8,10 +8,10 @@ import {
     deleteMainSkill,
     getMainSkills,
     updateMainSkill,
-} from '@/lib/api/main-skills';
+} from '@/systems/skilltrees/api/main-skills';
 import { useCrudMutation } from '@/lib/hooks/common';
 import { REFERENCE_STALE_MS } from '@/lib/providers/query-provider';
-import type { MainSkill, MainSkillFormData } from '@/types/main-skills';
+import type { MainSkill, MainSkillFormData } from '@/systems/skilltrees/types';
 
 export function useMainSkills(
     campaignId: string,

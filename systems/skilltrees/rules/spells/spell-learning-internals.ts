@@ -1,4 +1,4 @@
-import { SkillLevel, type SkillLevelType } from '@/types/skill-tree';
+import { SkillLevel, type SkillLevelType } from '@/systems/skilltrees/constants/skill-level';
 
 type SkillLike = {
     spellGroupId?: string | null;
