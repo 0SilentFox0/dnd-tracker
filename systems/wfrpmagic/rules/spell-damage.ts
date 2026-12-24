@@ -1,11 +1,12 @@
-import type { SpellMagic } from '@/lib/utils/battle/kit';
-import { stepRow } from '@/lib/utils/battle/kit';
-import { dynamicTextRef, textRef } from '@/lib/utils/battle/kit';
-import { attributesOf } from '@/lib/utils/battle/kit';
+import {
+    attributesOf,
+    type SpellMagic,
+    stepRow,
+    textRef,
+} from '@/lib/utils/battle/kit';
 import { signed } from '@/lib/utils/common/format';
 import type {
     MitigateResult,
-    MitigateStep,
     RuleSystemMagic,
     SpellPowerSource,
 } from '@/lib/utils/rules/systems/types';
@@ -17,6 +18,9 @@ import {
     bonus,
     CHARACTERISTIC_KEYS,
     computeWfrpDamage,
+    damageResult,
+    damageStep,
+    damageSteps,
     editionOf,
     grantedApAt,
     hasTalent,
@@ -28,7 +32,7 @@ import {
     rollCrit,
     sideOf,
     targetHasTag,
-    wardRoll,
+    wardSaved,
     withFireWounds,
 } from '@/systems/wfrp/rules/public';
 import { entryReaches } from '@/systems/wfrpmagic/rules/attribute-tags';
@@ -135,15 +139,6 @@ export const wfrpSpellPower: NonNullable<RuleSystemMagic['spellPower']> = (
     };
 };
 
-const step = (key: string, value: number): MitigateStep => ({
-    key,
-    value,
-    label: dynamicTextRef(`battleWfrp.damage.steps.${key}`),
-    side: key === 'tb' || key === 'ap' ? 'target' : 'attacker',
-});
-
-const totalLabel = textRef('battleWfrp.damage.total');
-
 const isFireSpell = (
     spell: SpellPowerSource,
     magic: SpellMagic,
@@ -151,8 +146,7 @@ const isFireSpell = (
 ): boolean =>
     attributesOf(magic).some(
         (a) => a.condition === 'ablaze' && entryReaches(a, target)
-    ) ||
-    spell.definition.effects.some((e) => e.damageType === 'fire');
+    ) || spell.definition.effects.some((e) => e.damageType === 'fire');
 
 function ignoredOf(
     magic: SpellMagic | undefined,
@@ -163,6 +157,26 @@ function ignoredOf(
         ap: magic?.ignore === 'ap' || magic?.ignore === 'tbAp',
         metal: magic?.ignore === 'metalAp' || variant?.ignore === 'metalAp',
     };
+}
+
+/** Bonus damage of a spell against tagged targets; null when the spell passes the target by */
+function taggedBonusOf(
+    { tagged }: SpellMagic,
+    target: BattleParticipant,
+    sl: number
+): number | null {
+    const hits = (tags: readonly string[] | undefined) =>
+        !!tags?.some((t) => targetHasTag(target, t));
+
+    if (
+        (tagged?.only && !hits(tagged.only)) ||
+        (tagged?.except && hits(tagged.except))
+    )
+        return null;
+
+    return tagged?.bonus && hits(tagged.bonus.tags)
+        ? Math.floor(sl / tagged.bonus.perSl)
+        : 0;
 }
 
 /** Soak of a spell hit (p235): TB and AP of the struck location, minimum 1, Critical Damage on a critical cast */
@@ -186,58 +200,30 @@ export const wfrpSoakSpellDamage = (
             martyr.soakBonus
         );
 
-        return (
-            taken && { ...taken, redirectTo: martyr.guardian.basicInfo.id }
-        );
+        return taken && { ...taken, redirectTo: martyr.guardian.basicInfo.id };
     }
 
     const { target } = c;
 
-    const tagged = magic.tagged;
-
-    const hits = (tags: readonly string[] | undefined) =>
-        !!tags?.some((t) => targetHasTag(target, t));
-
-    if (
-        (tagged?.only && !hits(tagged.only)) ||
-        (tagged?.except && hits(tagged.except))
-    )
-        return { amount: 0, steps: [], totalLabel };
-
-    const taggedBonus =
-        tagged?.bonus && hits(tagged.bonus.tags)
-            ? Math.floor(
-                  (ACTION_SLOT.read(c.castDetails)?.cast?.sl ?? 0) /
-                      tagged.bonus.perSl
-              )
-            : 0;
-
-    const ward = wardRoll(target, c.rng, {
-        magical: true,
-        ranged: true,
-        fire: isFireSpell(c.spell, magic, target),
-    });
-
-    if (ward?.saved)
-        return {
-            amount: 0,
-            steps: [
-                {
-                    key: 'ward',
-                    value: 0,
-                    label: textRef('battleWfrp.damage.steps.ward', {
-                        roll: ward.roll,
-                        ward: ward.threshold,
-                    }),
-                    side: 'target',
-                },
-            ],
-            totalLabel,
-        };
-
     const cast = ACTION_SLOT.read(c.castDetails)?.cast;
 
-    const split = editionOf(c.rules).hitLocationModel === 'side';
+    const taggedBonus = taggedBonusOf(magic, target, cast?.sl ?? 0);
+
+    if (taggedBonus === null) return damageResult();
+
+    const fireSpell = isFireSpell(c.spell, magic, target);
+
+    const warded = wardSaved(target, c.rng, {
+        magical: true,
+        ranged: true,
+        fire: fireSpell,
+    });
+
+    if (warded) return warded;
+
+    const edition = editionOf(c.rules);
+
+    const split = edition.hitLocationModel === 'side';
 
     const spot = magic.missile && cast ? hitLocation(cast.roll, split) : 'body';
 
@@ -247,29 +233,20 @@ export const wfrpSoakSpellDamage = (
 
     const stats = participantStats(target);
 
+    const worn = ignored.metal
+        ? nonMetalApAt(stats, location)
+        : apAt(stats, location);
+
     const base = computeWfrpDamage({
         weapon: c.amount,
         sb: 0,
         netSl: 0,
         tb: ignored.tb ? 0 : (stats?.tb ?? 0) + soakBonus,
-        ap: ignored.ap
-            ? 0
-            : Math.max(
-                  ignored.metal
-                      ? nonMetalApAt(stats, location)
-                      : apAt(stats, location),
-                  grantedApAt(target, location)
-              ),
+        ap: ignored.ap ? 0 : Math.max(worn, grantedApAt(target, location)),
         extra: taggedBonus ? [{ key: 'tagged', value: taggedBonus }] : [],
     });
 
-    const steps = base.steps
-        .filter((s) => s.key === 'weapon' || s.value !== 0)
-        .map((s) => step(s.key === 'weapon' ? 'spell' : s.key, s.value));
-
-    const raw = base.steps.reduce((sum, s) => sum + s.value, 0);
-
-    if (base.total !== raw) steps.push(step('minimum', base.total - raw));
+    const steps = damageSteps(base, 'spell');
 
     const crit =
         cast?.critBonus === 'criticalDamage'
@@ -284,20 +261,16 @@ export const wfrpSoakSpellDamage = (
               )
             : undefined;
 
-    if (crit?.bonusDamage) steps.push(step('crit', crit.bonusDamage));
-
-    const edition = editionOf(c.rules);
+    if (crit?.bonusDamage) steps.push(damageStep('crit', crit.bonusDamage));
 
     const amount = base.total + (crit?.bonusDamage ?? 0);
 
-    const fire = amount > 0 && isFireSpell(c.spell, magic, target);
+    const fire = amount > 0 && fireSpell;
 
     const attackerUpdate = channelGainUpdate(c.spell, amount);
 
     return {
-        amount,
-        steps,
-        totalLabel,
+        ...damageResult(amount, steps),
         ...(attackerUpdate && { attackerUpdate }),
         ...((crit || fire) && {
             afterHit: (p: BattleParticipant, round: number) => {

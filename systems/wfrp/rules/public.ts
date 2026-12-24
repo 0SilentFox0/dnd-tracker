@@ -37,7 +37,17 @@ export type {
 } from '@/systems/wfrp/rules/characteristics/extension-types';
 export { foldCharacteristics } from '@/systems/wfrp/rules/characteristics/fold';
 export { keepForeign } from '@/systems/wfrp/rules/characteristics/foreign';
-export { CHARACTERISTIC_KEYS, type CharacteristicKey, type Characteristics, DEFAULT_CHARACTERISTICS, LEDGER_MAX, type LedgerEntry, readCharacteristics, SKILL_ADVANCE_KEY_RE, SPEC_RE } from '@/systems/wfrp/rules/characteristics/keys';
+export {
+    CHARACTERISTIC_KEYS,
+    type CharacteristicKey,
+    type Characteristics,
+    DEFAULT_CHARACTERISTICS,
+    LEDGER_MAX,
+    type LedgerEntry,
+    readCharacteristics,
+    SKILL_ADVANCE_KEY_RE,
+    SPEC_RE,
+} from '@/systems/wfrp/rules/characteristics/keys';
 export type { SheetWfrpBlock } from '@/systems/wfrp/rules/characteristics/sheet-block';
 export {
     parseSkillAdvanceKey,
@@ -187,10 +197,7 @@ export type {
     PsychologyKind,
 } from '@/systems/wfrp/rules/trait-kinds';
 export { PSYCHOLOGY_PASS_SL } from '@/systems/wfrp/rules/traits/constants';
-export {
-    isUndead,
-    targetHasTag,
-} from '@/systems/wfrp/rules/traits/creature';
+export { isUndead, targetHasTag } from '@/systems/wfrp/rules/traits/creature';
 export {
     groupLabel,
     inGroup,
@@ -207,9 +214,7 @@ export {
     traitEffects,
 } from '@/systems/wfrp/rules/traits/read';
 export { withFireWounds } from '@/systems/wfrp/rules/traits/regeneration';
-export {
-    wardRoll,
-} from '@/systems/wfrp/rules/traits/size';
+export {} from '@/systems/wfrp/rules/traits/size';
 export {
     hasTalent,
     hasTalentIn,
@@ -223,6 +228,12 @@ export { rollCrit } from '@/systems/wfrp/rules/combat/crit-table';
 export { healCritWounds } from '@/systems/wfrp/rules/combat/critical';
 export { computeWfrpDamage } from '@/systems/wfrp/rules/combat/damage';
 export {
+    damageResult,
+    damageStep,
+    damageSteps,
+    wardSaved,
+} from '@/systems/wfrp/rules/combat/damage-steps';
+export {
     DEFENSIVE_SL,
     defensiveSkillOf,
 } from '@/systems/wfrp/rules/combat/defensive';
@@ -234,7 +245,10 @@ export {
     sideOf,
 } from '@/systems/wfrp/rules/combat/location';
 export { martyrRedirect } from '@/systems/wfrp/rules/combat/martyr';
-export { hasMomentum, loseMomentum } from '@/systems/wfrp/rules/combat/momentum';
+export {
+    hasMomentum,
+    loseMomentum,
+} from '@/systems/wfrp/rules/combat/momentum';
 export {
     apAt,
     armourPenaltyFor,

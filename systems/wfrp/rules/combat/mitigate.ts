@@ -1,7 +1,7 @@
 import { value } from '../characteristics/derive';
 import { applyWfrpConditionTo, reduceWfrpCondition } from '../conditions/apply';
 import { editionOf } from '../edition';
-import { hasQuality, QUALITY_REGISTRY } from '../equipment/qualities';
+import { hasQuality } from '../equipment/qualities';
 import {
     qualityEffects,
     type QualityInflict,
@@ -19,13 +19,18 @@ import {
     attackWardSource,
     sizeDamageBonus,
     sizeMeleeDamage,
-    wardRoll,
 } from '../traits/size';
 import { helplessKillsOf, isHelpless } from './attack-mods/helpless';
 import { applyWfrpCrit } from './crit-effect';
 import { type CritResult, rollCrit } from './crit-table';
 import { computeWfrpDamage } from './damage';
 import { talentDamage } from './damage-bonus';
+import {
+    damageResult,
+    damageStep,
+    damageSteps,
+    wardSaved,
+} from './damage-steps';
 import { asLocation, sideOf } from './location';
 import { martyrRedirect } from './martyr';
 import { chargeSb } from './mounted';
@@ -43,18 +48,12 @@ import { canonWeaponUse } from './weapon-use';
 import { isBrokenWeapon, wornWeaponDamage } from './weapon-wear';
 
 import { AttackType } from '@/lib/constants/battle';
-import {
-    attackKindOf,
-    dynamicTextRef,
-    gridOf,
-    textRef,
-} from '@/lib/utils/battle/kit';
+import { attackKindOf, gridOf, textRef } from '@/lib/utils/battle/kit';
 import type {
     DamageCtx,
     DamageResult,
     MitigateCtx,
     MitigateResult,
-    MitigateStep,
 } from '@/lib/utils/rules/systems/types';
 import type { WfrpConditionKey } from '@/systems/wfrp/constants/conditions';
 import {
@@ -63,17 +62,6 @@ import {
 } from '@/systems/wfrp/rules/percentile/free-reroll';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
-
-const step = (key: string, value: number): MitigateStep => ({
-    key,
-    value,
-    label: dynamicTextRef(
-        key in QUALITY_REGISTRY
-            ? `wfrpEquipment.qualities.${key}`
-            : `battleWfrp.damage.steps.${key}`
-    ),
-    side: key === 'tb' || key === 'ap' ? 'target' : 'attacker',
-});
 
 /** Impenetrable (p306) */
 const isOddDouble = (roll: number | undefined): boolean =>
@@ -89,34 +77,6 @@ const partialIgnored = (roll: number | undefined): boolean =>
 
 const critRank = (c: CritResult) =>
     c.death ? Infinity : Number(c.id.split('.')[1]);
-
-const totalLabel = textRef('battleWfrp.damage.total');
-
-const wardResult = (
-    target: MitigateCtx['target'],
-    rng: MitigateCtx['rng'],
-    attack: MitigateCtx['attack']
-): MitigateResult | undefined => {
-    const ward = wardRoll(target, rng, attackWardSource(attack));
-
-    if (!ward?.saved) return undefined;
-
-    return {
-        amount: 0,
-        steps: [
-            {
-                key: 'ward',
-                value: 0,
-                label: textRef('battleWfrp.damage.steps.ward', {
-                    roll: ward.roll,
-                    ward: ward.threshold,
-                }),
-                side: 'target',
-            },
-        ],
-        totalLabel,
-    };
-};
 
 const rollMitigationCrit = (
     ctx: MitigateCtx,
@@ -176,7 +136,11 @@ function mitigationAfterHit({
             : undefined;
 
         for (const key of remove)
-            participant = reduceWfrpCondition(participant, key, 'all').participant;
+            participant = reduceWfrpCondition(
+                participant,
+                key,
+                'all'
+            ).participant;
 
         for (const { key, strength } of conditions) {
             const applied = applyWfrpConditionTo(participant, {
@@ -196,7 +160,13 @@ function mitigationAfterHit({
         if (fire) participant = withFireWounds(participant, total);
 
         if (crit) {
-            const applied = applyWfrpCrit(participant, crit, round, edition, react);
+            const applied = applyWfrpCrit(
+                participant,
+                crit,
+                round,
+                edition,
+                react
+            );
 
             participant = applied.participant;
 
@@ -322,15 +292,60 @@ function baseDamage(
         minDamage: effect.minDamage,
     });
 
-    const steps = base.steps
-        .filter((s) => s.key === 'weapon' || s.value !== 0)
-        .map((s) => step(s.key, s.value));
+    return { base, steps: damageSteps(base), refs, effect, breath, stats };
+}
 
-    const raw = base.steps.reduce((sum, s) => sum + s.value, 0);
+type BaseDamage = NonNullable<ReturnType<typeof baseDamage>>;
 
-    if (base.total !== raw) steps.push(step('minimum', base.total - raw));
+/** Rule `edition.helplessKills`: a hit on a helpless target kills it (p166 optional) */
+const killsOutright = (
+    { attacker, target, attack, rules, map }: MitigateCtx,
+    canonGear: boolean
+): boolean =>
+    canonGear &&
+    helplessKillsOf(rules) &&
+    isHelpless(target) &&
+    target.combatStats.currentHp > 0 &&
+    (attackKindOf(attack.type) === AttackType.MELEE ||
+        pointBlankBetween(attacker, target, rules, gridOf(map)));
 
-    return { base, steps, refs, effect, breath, stats };
+/** Conditions the weapon or the breath lays on, minus what the weapon forbids, and those it lifts */
+function conditionsOf(
+    { attacker, attack }: MitigateCtx,
+    { base, refs, breath, stats }: BaseDamage,
+    gear: ReturnType<typeof editionOf>['gearModel'],
+    location: ReturnType<typeof asLocation>
+) {
+    const hit = base.total > 0;
+
+    const breathCondition =
+        breath && hit && breath in BREATH_CONDITION
+            ? [BREATH_CONDITION[breath as keyof typeof BREATH_CONDITION]]
+            : [];
+
+    const { remove, block } = hit
+        ? weaponOnHit(attacker, attack)
+        : { remove: [], block: [] };
+
+    const inflicted: QualityInflict[] = [
+        ...breathCondition.map((key) => ({ key })),
+        ...qualityInflicts(
+            refs,
+            gear,
+            location,
+            value(participantChars(attacker), 's')
+        ),
+        ...(location === 'head' &&
+        qualityStunsOnHead(refs, gear) &&
+        base.total >= (stats?.tb ?? 0)
+            ? [{ key: 'stunned' as const }]
+            : []),
+    ];
+
+    return {
+        conditions: inflicted.filter((c) => !block.includes(c.key)),
+        remove,
+    };
 }
 
 export function mitigateWfrpDamage(
@@ -358,36 +373,31 @@ export function mitigateWfrpDamage(
 
     const edition = editionOf(ctx.rules);
 
-    const slain =
-        edition.gearModel === 'canon' &&
-        helplessKillsOf(ctx.rules) &&
-        isHelpless(target) &&
-        target.combatStats.currentHp > 0 &&
-        (attackKindOf(ctx.attack.type) === AttackType.MELEE ||
-            pointBlankBetween(attacker, target, ctx.rules, gridOf(ctx.map)));
+    const gear = edition.gearModel;
 
-    if (ctx.amount <= 0 && !slain) return { amount: 0, steps: [], totalLabel };
+    const slain = killsOutright(ctx, gear === 'canon');
 
-    if (edition.gearModel === 'canon' && isBrokenWeapon(attacker, ctx.attack))
-        return { amount: 0, steps: [], totalLabel };
+    if (ctx.amount <= 0 && !slain) return damageResult();
 
-    const warded = wardResult(target, ctx.rng, ctx.attack);
+    if (gear === 'canon' && isBrokenWeapon(attacker, ctx.attack))
+        return damageResult();
+
+    const warded = wardSaved(target, ctx.rng, attackWardSource(ctx.attack));
 
     if (warded) return warded;
 
     const computed = baseDamage(ctx, soakBonus, edition, location);
 
-    if (!computed) return { amount: 0, steps: [], totalLabel };
+    if (!computed) return damageResult();
 
-    const { base, steps, refs, effect, breath, stats } = computed;
-
-    const gear = edition.gearModel;
-
-    const counted = edition.woundModel === 'critical';
+    const { base, steps, effect, breath, stats } = computed;
 
     if (slain && base.total < target.combatStats.currentHp) {
         steps.push(
-            step('helplessKill', target.combatStats.currentHp - base.total)
+            damageStep(
+                'helplessKill',
+                target.combatStats.currentHp - base.total
+            )
         );
 
         base.total = target.combatStats.currentHp;
@@ -403,52 +413,28 @@ export function mitigateWfrpDamage(
     const crit =
         ctx.crit &&
         !impenetrable &&
-        (counted || target.combatStats.currentHp > 0)
+        (edition.woundModel === 'critical' || target.combatStats.currentHp > 0)
             ? rollMitigationCrit(ctx, stats?.tb ?? 0, {
                   twice: effect.minDamage === 0 && gear === 'canon',
                   keepBetter,
               })
             : undefined;
 
-    if (crit?.bonusDamage) steps.push(step('crit', crit.bonusDamage));
+    if (crit?.bonusDamage) steps.push(damageStep('crit', crit.bonusDamage));
 
     const hit = base.total > 0;
 
-    const breathCondition =
-        breath && hit && breath in BREATH_CONDITION
-            ? [BREATH_CONDITION[breath as keyof typeof BREATH_CONDITION]]
-            : [];
-
-    const onHit = hit
-        ? weaponOnHit(attacker, ctx.attack)
-        : { remove: [], block: [] };
-
-    const inflicted: QualityInflict[] = [
-        ...breathCondition.map((key) => ({ key })),
-        ...qualityInflicts(
-            refs,
-            gear,
-            location,
-            value(participantChars(attacker), 's')
-        ),
-        ...(location === 'head' &&
-        qualityStunsOnHead(refs, gear) &&
-        base.total >= (stats?.tb ?? 0)
-            ? [{ key: 'stunned' as const }]
-            : []),
-    ];
-
-    const conditions = inflicted.filter((c) => !onHit.block.includes(c.key));
+    const { conditions, remove } = conditionsOf(ctx, computed, gear, location);
 
     const wear = (effect.armourWear ?? 0) + (breath === 'acid' && hit ? 1 : 0);
 
-    if (!crit && !conditions.length && !wear && !onHit.remove.length)
-        return { amount: base.total, steps, totalLabel };
+    if (!crit && !conditions.length && !wear && !remove.length)
+        return damageResult(base.total, steps);
+
+    const total = base.total + (crit?.bonusDamage ?? 0);
 
     return {
-        amount: base.total + (crit?.bonusDamage ?? 0),
-        steps,
-        totalLabel,
+        ...damageResult(total, steps),
         ...(crit &&
             keepBetter && {
                 attackerUpdate: (a: BattleParticipant) =>
@@ -460,10 +446,10 @@ export function mitigateWfrpDamage(
             location,
             wear,
             conditions,
-            remove: onHit.remove,
+            remove,
             fire: breath === 'fire' && hit,
             crit,
-            total: base.total + (crit?.bonusDamage ?? 0),
+            total,
             react: { rng: ctx.rng, rules: ctx.rules },
         }),
     };
