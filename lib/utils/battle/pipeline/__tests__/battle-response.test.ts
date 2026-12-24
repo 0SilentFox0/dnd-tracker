@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { CombatStatus, ParticipantSide } from '@/lib/constants/battle';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import {
-    buildPusherMessages,
     redactDeltaForPlayers,
     toBattleResponse,
 } from '@/lib/utils/battle/pipeline/battle-response';
+import { buildPusherMessages } from '@/lib/utils/battle/pipeline/pusher-messages';
 import type { BattleSceneState } from '@/lib/utils/battle/store';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { columnMirror } from '@/lib/utils/rules/systems/participant-columns';

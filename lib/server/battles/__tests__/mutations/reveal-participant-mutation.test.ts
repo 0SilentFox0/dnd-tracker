@@ -8,7 +8,7 @@ import {
     revealParticipantSchema,
 } from '@/lib/server/battles/mutations/reveal-participant/reveal-participant-mutation';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
-import { prepareSave } from '@/lib/server/battles/store/save-battle';
+import { prepareSave } from '@/lib/server/battles/store/prepare-save';
 import { cellsOf } from '@/lib/utils/battle/grid/occupancy';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { prepareSave } from '../save-battle';
+import { prepareSave } from '../prepare-save';
 
 import { context } from '@/lib/server/battles/__tests__/mutations/fixtures';
 

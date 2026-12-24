@@ -1,0 +1,131 @@
+import { redactDeltaForPlayers } from './battle-response';
+import type { DeltaFog } from './fog-filter';
+import { PUSHER_DELTA_LIMIT_BYTES } from './limits';
+
+import { BattleStatus } from '@/lib/constants/battle';
+import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
+import {
+    battleChannelName,
+    battleDmChannelName,
+    userChannelName,
+} from '@/lib/pusher/channels';
+import { reserveOf } from '@/lib/utils/battle/participant/reserve';
+import { crossesPrepared } from '@/lib/utils/battle/pipeline/prepared-view';
+import type { BattleSceneState } from '@/lib/utils/battle/store';
+import { checkVictoryConditions } from '@/lib/utils/battle/turn/victory';
+import { PLAYER_VIEWER } from '@/lib/utils/battle/view/visibility';
+import type { Ruleset } from '@/lib/utils/rules/schema';
+import type { BattleRefetchSignal, ClientBattleDelta } from '@/types/api';
+import type { BattleParticipant } from '@/types/battle';
+
+export interface PusherMessage {
+    channel: string;
+    event: string;
+    payload: unknown;
+}
+
+const refetchSignal = (delta: ClientBattleDelta): BattleRefetchSignal => ({
+    battleId: delta.battleId,
+    version: delta.version,
+    refetch: true,
+    ...(delta.redacted && { redacted: true as const }),
+});
+
+function fitOrRefetch(
+    delta: ClientBattleDelta
+): ClientBattleDelta | BattleRefetchSignal {
+    const fits =
+        Buffer.byteLength(JSON.stringify(delta), 'utf8') <=
+        PUSHER_DELTA_LIMIT_BYTES;
+
+    return fits ? delta : refetchSignal(delta);
+}
+
+export function buildPusherMessages(args: {
+    before: BattleSceneState;
+    after: BattleSceneState;
+    participants: BattleParticipant[];
+    rules: Ruleset;
+    pending?: BattleParticipant[];
+    wasAwaiting?: boolean;
+    hold?: boolean;
+    delta: ClientBattleDelta;
+    fog?: DeltaFog;
+}): PusherMessage[] {
+    const {
+        before,
+        after,
+        participants,
+        rules,
+        pending = [],
+        wasAwaiting = false,
+        hold = false,
+        delta,
+        fog,
+    } = args;
+
+    const channel = battleChannelName(after.id);
+
+    const { delta: redactedDelta, changed } = redactDeltaForPlayers(
+        delta,
+        participants,
+        rules,
+        PLAYER_VIEWER,
+        fog
+    );
+
+    const crossed = crossesPrepared(before, after);
+
+    const publicDelta: ClientBattleDelta =
+        changed || crossed ? { ...redactedDelta, redacted: true } : delta;
+
+    const messages: PusherMessage[] = [
+        {
+            channel,
+            event: 'battle-delta',
+            payload: crossed
+                ? refetchSignal(publicDelta)
+                : fitOrRefetch(publicDelta),
+        },
+    ];
+
+    if (changed || crossed)
+        messages.push({
+            channel: battleDmChannelName(after.id),
+            event: 'battle-delta',
+            payload: fitOrRefetch(delta),
+        });
+
+    const turnMoved =
+        before.round !== after.round ||
+        before.turnIndex !== after.turnIndex ||
+        before.status !== after.status ||
+        wasAwaiting;
+
+    const active = participants[after.turnIndex];
+
+    const awaiting =
+        checkVictoryConditions(participants, reserveOf(pending), rules, {
+            hold,
+        }).awaiting !== null;
+
+    if (
+        after.status === BattleStatus.ACTIVE &&
+        !awaiting &&
+        turnMoved &&
+        active &&
+        active.basicInfo.controlledBy !== CONTROLLED_BY_DM
+    ) {
+        messages.push({
+            channel: userChannelName(active.basicInfo.controlledBy),
+            event: 'turn-started',
+            payload: {
+                battleId: after.id,
+                participantId: active.basicInfo.id,
+                participantName: active.basicInfo.name,
+            },
+        });
+    }
+
+    return messages;
+}

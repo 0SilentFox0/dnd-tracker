@@ -7,7 +7,7 @@ import {
 import { isFallen } from '@/lib/utils/battle/grid/occupancy';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import { canInteract, isOffMap } from '@/lib/utils/battle/participant/off-map';
-import { fogContextOf } from '@/lib/utils/battle/pipeline/battle-response';
+import { fogContextOf } from '@/lib/utils/battle/pipeline/fog-filter';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import type { BattleParticipant } from '@/types/battle';
 

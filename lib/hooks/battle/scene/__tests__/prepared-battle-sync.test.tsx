@@ -15,10 +15,8 @@ import {
     hero,
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { audioState } from '@/lib/utils/audio/__tests__/fixtures';
-import {
-    buildPusherMessages,
-    toBattleResponse,
-} from '@/lib/utils/battle/pipeline/battle-response';
+import { toBattleResponse } from '@/lib/utils/battle/pipeline/battle-response';
+import { buildPusherMessages } from '@/lib/utils/battle/pipeline/pusher-messages';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleScene, ClientBattleDelta } from '@/types/api';
 

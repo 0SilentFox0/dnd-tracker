@@ -10,10 +10,10 @@ import {
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { applyBattleDelta } from '@/lib/utils/battle/client/apply-delta';
 import {
-    buildPusherMessages,
     redactDeltaForPlayers,
     toBattleResponse,
 } from '@/lib/utils/battle/pipeline/battle-response';
+import { buildPusherMessages } from '@/lib/utils/battle/pipeline/pusher-messages';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { ClientBattleDelta } from '@/types/api';
 

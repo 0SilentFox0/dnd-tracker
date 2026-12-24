@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { prepareSave } from '../save-battle';
+import { prepareSave } from '../prepare-save';
 
 import * as battleConstants from '@/lib/constants/battle';
 import { textRef } from '@/lib/i18n/text-ref';

@@ -11,7 +11,7 @@ import {
     rollbackSchema,
 } from '@/lib/server/battles/mutations/rollback/rollback-mutation';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
-import { prepareSave } from '@/lib/server/battles/store/save-battle';
+import { prepareSave } from '@/lib/server/battles/store/prepare-save';
 import { applyBattleDelta } from '@/lib/utils/battle/client/apply-delta';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import { allInteriorEdges } from '@/lib/utils/battle/modes/maze';

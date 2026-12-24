@@ -1,35 +1,22 @@
-import { PUSHER_DELTA_LIMIT_BYTES } from './limits';
+import {
+    type DeltaFog,
+    fogContextOf,
+    fogFilterDelta,
+    fogRedacted,
+} from './fog-filter';
 import { publicPending, redactPendingForPlayers } from './public-pending';
 
 import { BattleStatus } from '@/lib/constants/battle';
 import { CampaignRole } from '@/lib/constants/campaigns';
-import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
-import {
-    battleChannelName,
-    battleDmChannelName,
-    userChannelName,
-} from '@/lib/pusher/channels';
-import {
-    type FogContext,
-    type FogSight,
-    fogSightOfPlayers,
-    withoutPosition,
-} from '@/lib/utils/battle/fog/participant-visibility';
+import { fogSightOfPlayers } from '@/lib/utils/battle/fog/participant-visibility';
 import { hazardsForPlayers } from '@/lib/utils/battle/fog/unseen-hazards';
-import { diffRecord } from '@/lib/utils/battle/grid/record-diff';
-import { diffTerrain } from '@/lib/utils/battle/grid/terrain';
 import { clientMapOf } from '@/lib/utils/battle/map-storage/persisted-map';
-import { reserveOf } from '@/lib/utils/battle/participant/reserve';
 import {
-    crossesPrepared,
     preparedDeltaForPlayer,
     preparedSceneForPlayer,
 } from '@/lib/utils/battle/pipeline/prepared-view';
 import type { BattleSceneState, LoadedBattle } from '@/lib/utils/battle/store';
-import {
-    checkVictoryConditions,
-    planHolds,
-} from '@/lib/utils/battle/turn/victory';
+import { planHolds } from '@/lib/utils/battle/turn/victory';
 import { projectFields } from '@/lib/utils/battle/view/field-rules';
 import {
     DELTA_FIELDS,
@@ -53,14 +40,9 @@ import {
 import { stripPlayerHiddenRules } from '@/lib/utils/rules/player-hidden';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { columnMirror } from '@/lib/utils/rules/systems/participant-columns';
-import type {
-    BattleRefetchSignal,
-    BattleScene,
-    ClientBattleDelta,
-} from '@/types/api';
+import type { BattleScene, ClientBattleDelta } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle-actions';
-import type { BattleMapConfig } from '@/types/battle-grid';
 
 export interface BattleResponseView {
     isDM?: boolean;
@@ -80,119 +62,6 @@ export function viewerOf(
         canSeeEnemyHp:
             userId !== null && alwaysSeesEnemyStats(participants, userId),
     };
-}
-
-export interface PusherMessage {
-    channel: string;
-    event: string;
-    payload: unknown;
-}
-
-export interface DeltaFog {
-    before: FogContext;
-    after: FogContext;
-    beforeParticipants: BattleParticipant[];
-}
-
-export const fogContextOf = (
-    meta: Pick<LoadedBattle['meta'], 'map' | 'mapState'>
-): FogContext => ({ map: meta.map, fog: meta.mapState?.fog });
-
-/** Sight moves without the map, so the hazards are compared as the players had them and as they have them now. */
-function fogFilterScene(
-    scene: ClientBattleDelta['scene'],
-    fog: DeltaFog,
-    sight: { was: FogSight; now: FogSight },
-    participants: BattleParticipant[]
-): ClientBattleDelta['scene'] {
-    const { was, now } = sight;
-
-    const shown = (map: BattleMapConfig) =>
-        hazardsForPlayers(map, now.visible, participants);
-
-    if (scene.map !== undefined)
-        return { ...scene, map: scene.map && shown(scene.map) };
-
-    const { map: mapBefore } = fog.before;
-
-    const { map: mapAfter } = fog.after;
-
-    if (!mapBefore || !mapAfter) return scene;
-
-    const before = hazardsForPlayers(
-        mapBefore,
-        was.visible,
-        fog.beforeParticipants
-    );
-
-    const after = shown(mapAfter);
-
-    if (before === mapBefore && after === mapAfter) return scene;
-
-    return {
-        ...scene,
-        terrain: diffTerrain(before.terrain, after.terrain) ?? undefined,
-        spellZones: diffRecord(before.spellZones, after.spellZones) ?? undefined,
-        wallSegments:
-            diffRecord(before.wallSegments, after.wallSegments) ?? undefined,
-    };
-}
-
-function fogFilterDelta(
-    full: ClientBattleDelta,
-    fog: DeltaFog,
-    participants: BattleParticipant[]
-): ClientBattleDelta {
-    const now = fogSightOfPlayers(fog.after, participants);
-
-    const was = fogSightOfPlayers(fog.before, fog.beforeParticipants);
-
-    const delta = {
-        ...full,
-        scene:
-            full.scene &&
-            fogFilterScene(full.scene, fog, { was, now }, participants),
-    };
-
-    const hidden = now.hiddenIds;
-
-    const hiddenBefore = was.hiddenIds;
-
-    if (!hidden.size && !hiddenBefore.size) return delta;
-
-    const upsertedIds = new Set(delta.upserted.map((p) => p.basicInfo.id));
-
-    const flipped = participants.filter(
-        (p) =>
-            hidden.has(p.basicInfo.id) !== hiddenBefore.has(p.basicInfo.id) &&
-            !upsertedIds.has(p.basicInfo.id)
-    );
-
-    const upserted = [...delta.upserted, ...flipped].map((p) =>
-        hidden.has(p.basicInfo.id) ? withoutPosition(p) : p
-    );
-
-    const patched = delta.patched?.map((patch) =>
-        hidden.has(patch.id) ? withoutPosition(patch) : patch
-    );
-
-    const same =
-        !flipped.length &&
-        upserted.every((p, i) => p === delta.upserted[i]) &&
-        (!patched || patched.every((p, i) => p === delta.patched?.[i]));
-
-    return same ? delta : { ...delta, upserted, ...(patched && { patched }) };
-}
-
-function fogRedacted(
-    participants: BattleParticipant[],
-    { hiddenIds: hidden }: FogSight
-): BattleParticipant[] {
-    if (!hidden.size) return participants;
-
-    return participants.map((p) =>
-        hidden.has(p.basicInfo.id) ? withoutPosition(p) : p
-    );
 }
 
 export function toBattleResponse(
@@ -364,109 +233,3 @@ const sameDeltaPayload = (
             JSON.stringify(full[key] ?? null) ===
                 JSON.stringify(projected[key] ?? null)
     );
-
-const refetchSignal = (delta: ClientBattleDelta): BattleRefetchSignal => ({
-    battleId: delta.battleId,
-    version: delta.version,
-    refetch: true,
-    ...(delta.redacted && { redacted: true as const }),
-});
-
-function fitOrRefetch(
-    delta: ClientBattleDelta
-): ClientBattleDelta | BattleRefetchSignal {
-    const fits =
-        Buffer.byteLength(JSON.stringify(delta), 'utf8') <=
-        PUSHER_DELTA_LIMIT_BYTES;
-
-    return fits ? delta : refetchSignal(delta);
-}
-
-export function buildPusherMessages(args: {
-    before: BattleSceneState;
-    after: BattleSceneState;
-    participants: BattleParticipant[];
-    rules: Ruleset;
-    pending?: BattleParticipant[];
-    wasAwaiting?: boolean;
-    hold?: boolean;
-    delta: ClientBattleDelta;
-    fog?: DeltaFog;
-}): PusherMessage[] {
-    const {
-        before,
-        after,
-        participants,
-        rules,
-        pending = [],
-        wasAwaiting = false,
-        hold = false,
-        delta,
-        fog,
-    } = args;
-
-    const channel = battleChannelName(after.id);
-
-    const { delta: redactedDelta, changed } = redactDeltaForPlayers(
-        delta,
-        participants,
-        rules,
-        PLAYER_VIEWER,
-        fog
-    );
-
-    const crossed = crossesPrepared(before, after);
-
-    const publicDelta: ClientBattleDelta =
-        changed || crossed ? { ...redactedDelta, redacted: true } : delta;
-
-    const messages: PusherMessage[] = [
-        {
-            channel,
-            event: 'battle-delta',
-            payload: crossed
-                ? refetchSignal(publicDelta)
-                : fitOrRefetch(publicDelta),
-        },
-    ];
-
-    if (changed || crossed)
-        messages.push({
-            channel: battleDmChannelName(after.id),
-            event: 'battle-delta',
-            payload: fitOrRefetch(delta),
-        });
-
-    const turnMoved =
-        before.round !== after.round ||
-        before.turnIndex !== after.turnIndex ||
-        before.status !== after.status ||
-        wasAwaiting;
-
-    const active = participants[after.turnIndex];
-
-    const awaiting =
-        checkVictoryConditions(participants, reserveOf(pending), rules, {
-            hold,
-        }).awaiting !== null;
-
-    if (
-        after.status === BattleStatus.ACTIVE &&
-        !awaiting &&
-        turnMoved &&
-        active &&
-        active.basicInfo.controlledBy !== CONTROLLED_BY_DM
-    ) {
-        messages.push({
-            channel: userChannelName(active.basicInfo.controlledBy),
-            event: 'turn-started',
-            payload: {
-                battleId: after.id,
-                participantId: active.basicInfo.id,
-                participantName: active.basicInfo.name,
-            },
-        });
-    }
-
-    return messages;
-}

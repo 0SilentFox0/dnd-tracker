@@ -62,8 +62,8 @@ import { mutateSystemOperation } from '@/lib/server/battles/system-operations';
 import { countMarks } from '@/lib/utils/abilities/engine/effects/marks';
 import { applyBattleDelta } from '@/lib/utils/battle/client/apply-delta';
 import { attackDamageParts } from '@/lib/utils/battle/damage/attack-parts';
-import type { PusherMessage } from '@/lib/utils/battle/pipeline/battle-response';
 import { PUSHER_DELTA_LIMIT_BYTES } from '@/lib/utils/battle/pipeline/limits';
+import type { PusherMessage } from '@/lib/utils/battle/pipeline/pusher-messages';
 import type {
     PipelineDeps,
     RunBattleMutationOptions,

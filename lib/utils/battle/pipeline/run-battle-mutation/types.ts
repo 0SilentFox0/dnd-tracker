@@ -1,6 +1,6 @@
 import type { ZodType } from 'zod';
 
-import type { PusherMessage } from '../battle-response';
+import type { PusherMessage } from '../pusher-messages';
 
 import type { BattleStatus } from '@/lib/constants/battle';
 import type { Locale } from '@/lib/i18n/config';

@@ -7,7 +7,7 @@ import { attackBodySchema } from '@/lib/schemas/battles';
 import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
-import { prepareSave } from '@/lib/server/battles/store/save-battle';
+import { prepareSave } from '@/lib/server/battles/store/prepare-save';
 import type {
     PipelineDeps,
     RunBattleMutationOptions,

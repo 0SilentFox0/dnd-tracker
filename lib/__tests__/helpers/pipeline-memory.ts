@@ -1,4 +1,4 @@
-import type { PusherMessage } from '@/lib/utils/battle/pipeline/battle-response';
+import type { PusherMessage } from '@/lib/utils/battle/pipeline/pusher-messages';
 import type { PipelineDeps } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { applyScenePatch } from '@/lib/utils/battle/scene-state';
 import type {

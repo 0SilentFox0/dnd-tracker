@@ -1,11 +1,7 @@
-import {
-    buildPusherMessages,
-    type DeltaFog,
-    fogContextOf,
-    redactDeltaForPlayers,
-    viewerOf,
-} from '../battle-response';
+import { redactDeltaForPlayers, viewerOf } from '../battle-response';
 import { buildClientDelta } from '../client-delta';
+import { type DeltaFog, fogContextOf } from '../fog-filter';
+import { buildPusherMessages } from '../pusher-messages';
 import type {
     BattleOperationOutcome,
     MutationResult,

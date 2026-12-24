@@ -6,7 +6,7 @@ import { CombatStatus, ParticipantSide } from '@/lib/constants/battle';
 import { textOf } from '@/lib/i18n/test/text';
 import { mazeMutation } from '@/lib/server/battles/mutations/maze/maze-mutation';
 import { createRollbackMutation } from '@/lib/server/battles/mutations/rollback/rollback-mutation';
-import { prepareSave } from '@/lib/server/battles/store/save-battle';
+import { prepareSave } from '@/lib/server/battles/store/prepare-save';
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import { heroTunnel, mazeDistances } from '@/lib/utils/battle/modes/maze';

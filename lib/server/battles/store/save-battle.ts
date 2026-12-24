@@ -1,6 +1,8 @@
 import { Prisma } from '@prisma/client';
 
+import { prepareSave } from './prepare-save';
 import { settleStatusChange } from './settle-status-change';
+import { updateParticipantsSql } from './update-participants-sql';
 import { keepTerrainInLastSnapshot, writeSnapshot } from './write-snapshot';
 
 import {
@@ -10,112 +12,23 @@ import {
 import { DEFAULT_LOCALE } from '@/lib/i18n/config';
 import { getTranslator } from '@/lib/i18n/translator';
 import { lockMapRow } from '@/lib/server/battle-maps/library-service';
-import { encodeLog } from '@/lib/utils/battle/log/codec';
 import { formatBattleLog } from '@/lib/utils/battle/log/lines';
 import { persistedMap } from '@/lib/utils/battle/map-storage/persisted-map';
-import { applyScenePatch } from '@/lib/utils/battle/scene-state';
-import type {
-    ParticipantsDiff,
-    ParticipantUpdate,
-} from '@/lib/utils/battle/store/diff-participants';
-import { diffParticipants } from '@/lib/utils/battle/store/diff-participants';
 import { BattleConflictError } from '@/lib/utils/battle/store/errors';
 import {
     buildSnapshotState,
     isEmptyMapState,
 } from '@/lib/utils/battle/store/snapshot-state';
-import {
-    joinParticipant,
-    splitParticipant,
-} from '@/lib/utils/battle/store/split-participant';
 import { jsonEqual } from '@/lib/utils/battle/store/stable-json';
 import type { BattleDb } from '@/lib/utils/battle/store/types';
 import type {
     BattleDelta,
     BattleMutationOutcome,
-    BattleSceneState,
     BattleWrite,
     LoadedBattle,
-    ParticipantColumns,
-    StoredBattleEvent,
-    StoredParticipant,
 } from '@/lib/utils/battle/store/types';
 import { toInputJson } from '@/lib/utils/common/json';
-import { MODULE_COLUMN_SQL_TYPES } from '@/lib/utils/rules/systems/participant-columns';
-import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapState } from '@/types/battle-grid';
-import type { LogLine } from '@/types/text';
-
-type UpdatableColumn = Exclude<keyof ParticipantColumns, 'id'>;
-
-const COLUMN_SQL_TYPES: Record<UpdatableColumn, 'text' | 'int' | 'boolean'> = {
-    sourceType: 'text',
-    sourceId: 'text',
-    side: 'text',
-    controlledBy: 'text',
-    orderIndex: 'int',
-    isPending: 'boolean',
-    extraTurnOf: 'text',
-    currentHp: 'int',
-    tempHp: 'int',
-    maxHp: 'int',
-    ...MODULE_COLUMN_SQL_TYPES,
-    status: 'text',
-    initiative: 'int',
-    hasUsedAction: 'boolean',
-    hasUsedBonusAction: 'boolean',
-    hasUsedReaction: 'boolean',
-    hasExtraTurn: 'boolean',
-};
-
-const UPDATABLE_COLUMNS = Object.keys(COLUMN_SQL_TYPES) as UpdatableColumn[];
-
-const quoted = (name: string) => Prisma.raw(`"${name}"`);
-
-// single UPDATE ... FROM (VALUES ...) without RETURNING: query count does not grow with participants
-function updateParticipantsSql(
-    battleId: string,
-    updates: ParticipantUpdate[]
-): Prisma.Sql {
-    const rows = updates.map(({ next, snapshotChanged }) => {
-        const values = UPDATABLE_COLUMNS.map(
-            (c) =>
-                Prisma.sql`${next.columns[c]}::${Prisma.raw(COLUMN_SQL_TYPES[c])}`
-        );
-
-        return Prisma.sql`(${next.columns.id}, ${Prisma.join(values)}, ${JSON.stringify(next.state)}::jsonb, ${
-            snapshotChanged ? JSON.stringify(next.snapshot) : null
-        }::jsonb, ${snapshotChanged ? next.snapshotHash : null}::text)`;
-    });
-
-    const assignments = UPDATABLE_COLUMNS.map(
-        (c) => Prisma.sql`${quoted(c)} = v.${quoted(c)}`
-    );
-
-    return Prisma.sql`
-    UPDATE battle_participants AS p SET
-      ${Prisma.join(assignments)},
-      state = v.state,
-      snapshot = COALESCE(v.snapshot, p.snapshot),
-      "snapshotHash" = COALESCE(v."snapshotHash", p."snapshotHash")
-    FROM (VALUES ${Prisma.join(rows)}) AS v(id, ${Prisma.join(UPDATABLE_COLUMNS.map(quoted))}, state, snapshot, "snapshotHash")
-    WHERE p.id = v.id AND p."battleId" = ${battleId}
-  `;
-}
-
-function toStored(
-    participants: BattleParticipant[],
-    pending: BattleParticipant[]
-): StoredParticipant[] {
-    return [
-        ...participants.map((p, i) =>
-            splitParticipant(p, { orderIndex: i, isPending: false })
-        ),
-        ...pending.map((p, i) =>
-            splitParticipant(p, { orderIndex: i, isPending: true })
-        ),
-    ];
-}
 
 function jsonOrNull(
     value: unknown
@@ -145,102 +58,6 @@ async function writeMapState(
         create: { battleId, ...data, version: 1 },
         update: { ...data, version: { increment: 1 } },
     });
-}
-
-export interface PreparedSave {
-    beforeStored: StoredParticipant[];
-    diff: ParticipantsDiff;
-    events: StoredBattleEvent[];
-    clearHistory: boolean;
-    delta: BattleDelta;
-    turnStartedAt: Date | null;
-}
-
-export function prepareSave(
-    before: LoadedBattle,
-    outcome: BattleMutationOutcome,
-    logText?: (log: LogLine[]) => string
-): PreparedSave {
-    const { scene } = before;
-
-    const beforeStored = toStored(before.participants, before.pending);
-
-    const diff = diffParticipants(
-        beforeStored,
-        toStored(outcome.participants, outcome.pending)
-    );
-
-    const clearHistory = Boolean(outcome.history && 'clear' in outcome.history);
-
-    const firstSeq = clearHistory ? 1 : scene.eventSeq + 1;
-
-    const events: StoredBattleEvent[] = outcome.events.map((e, i) => ({
-        seq: firstSeq + i,
-        type: e.type,
-        round: e.round,
-        actorId: e.actorId ?? null,
-        targets: e.targets ?? [],
-        details: e.details ?? {},
-        hpChanges: e.hpChanges ?? [],
-        resultText: e.resultText,
-    }));
-
-    const stored = events.map((e) => {
-        const log = (e.details as { log?: LogLine[] }).log;
-
-        if (!log) return e;
-
-        const resultText =
-            logText && BATTLE_LOG_TEXT_FALLBACK ? logText(log) : e.resultText;
-
-        return {
-            ...e,
-            resultText,
-            details: { ...e.details, log: encodeLog(log) },
-        };
-    });
-
-    const nextPatched = applyScenePatch(scene, outcome.scene ?? {});
-
-    const moved =
-        nextPatched.round !== scene.round ||
-        nextPatched.turnIndex !== scene.turnIndex ||
-        nextPatched.status !== scene.status;
-
-    const turnStartedAt = moved ? new Date() : (scene.turnStartedAt ?? null);
-
-    const nextScene: BattleSceneState = { ...nextPatched, turnStartedAt };
-
-    const delta: BattleDelta = {
-        battleId: scene.id,
-        version: scene.version + 1,
-        scene: {
-            status: nextScene.status,
-            round: nextScene.round,
-            turnIndex: nextScene.turnIndex,
-            pendingChoice: nextScene.pendingChoice,
-            turnStartedAt,
-            ...(nextScene.sceneState && { sceneState: nextScene.sceneState }),
-        },
-        upserted: [...diff.created, ...diff.updated.map((u) => u.next)].map(
-            (p) => joinParticipant(p, scene.id)
-        ),
-        fullIds: [
-            ...diff.created,
-            ...diff.updated.filter((u) => u.snapshotChanged).map((u) => u.next),
-        ].map((p) => p.columns.id),
-        removed: diff.removed.map((p) => p.columns.id),
-        events,
-    };
-
-    return {
-        beforeStored,
-        diff,
-        events: stored,
-        clearHistory,
-        delta,
-        turnStartedAt,
-    };
 }
 
 type SaveScope = {

@@ -18,13 +18,13 @@ import {
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { grantPassive } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import {
-    buildPusherMessages,
-    fogContextOf,
     redactDeltaForPlayers,
     toBattleResponse,
     viewerOf,
 } from '@/lib/utils/battle/pipeline/battle-response';
 import { buildClientDelta } from '@/lib/utils/battle/pipeline/client-delta';
+import { fogContextOf } from '@/lib/utils/battle/pipeline/fog-filter';
+import { buildPusherMessages } from '@/lib/utils/battle/pipeline/pusher-messages';
 import type { BattleScene, ClientBattleDelta } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
 
