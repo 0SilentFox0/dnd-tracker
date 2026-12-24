@@ -351,10 +351,12 @@ export interface RuleSystemEquipment {
 }
 
 export type * from './types-actions';
+export type * from './types-attack-hooks';
 export type * from './types-attacks';
 export type * from './types-combat';
 export type * from './types-conditions';
 export type * from './types-hero';
+export type * from './types-hit';
 export type * from './types-magic';
 export type * from './types-participant';
 export type * from './types-sheet';

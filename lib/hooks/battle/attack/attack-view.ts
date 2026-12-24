@@ -5,7 +5,7 @@ import type { AttackFlowState } from '@/lib/utils/battle/flows';
 import { canSeeExactStats } from '@/lib/utils/battle/view';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import type { AttackRiderOffer } from '@/lib/utils/rules/systems/types-combat';
+import type { AttackRiderOffer } from '@/lib/utils/rules/systems/types-attack-hooks';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
