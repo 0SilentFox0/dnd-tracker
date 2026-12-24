@@ -19,7 +19,7 @@ async function main() {
 
     if (!csvFilePath) {
         console.error(
-            'Використання: pnpm import-units <шлях до CSV> [campaignId] [--allow-remote]. Бібліотечні юніти сідяться через pnpm seed-library.'
+            'Використання: pnpm import-units <шлях до CSV> [campaignId] [--allow-remote]. Юніти шаблону імпортує pnpm template import <пакет>.'
         );
         process.exit(1);
     }

@@ -126,7 +126,6 @@ const SELECT_EXEMPT: string[] = [];
 /** Safe non-row inputs or rows already passed through the D20 overlay. */
 const ROW_EXEMPT = [
     'lib/utils/units/import-units.ts',
-    'scripts/db/sync-unit-initiative.ts',
     'scripts/import/compendium-coverage-report.ts',
 ];
 

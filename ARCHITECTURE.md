@@ -187,7 +187,7 @@ React-хуки згруповані по папках за доменом; ко�
 - **`registry/`** — реєстр тригерів, умов і ефектів: `matches` / `evaluate` / `apply`, `describe`, `fields` для UI.
 - **`engine/`** — `runAbilities` (один виконавець подій бою з лімітами й шансом), `resolveDowned` (летальна шкода → вбивство), `collectModifiers` (постійні модифікатори: пасивки, аури, таймові ефекти).
 - **`build/`** — збирання умінь учасника («найвищий рівень у лінії», школа магії) і запікання статів при побудові.
-- **`read.ts`** — єдине читання колонки `abilities` (`skillAbilities` / `raceAbilities` / … для бою, `readAbilities` для редакторів; колонка `NOT NULL DEFAULT '[]'`, невалідні записи відкидаються з попередженням). Форми пишуть `abilities` напряму; `summary.ts` рахує короткі описи для списків. Конвертери старих форматів — лише в `scripts/import/legacy-convert/` (для `import-skills-library`).
+- **`read.ts`** — єдине читання колонки `abilities` (`skillAbilities` / `raceAbilities` / … для бою, `readAbilities` для редакторів; колонка `NOT NULL DEFAULT '[]'`, невалідні записи відкидаються з попередженням). Форми пишуть `abilities` напряму; `summary.ts` рахує короткі описи для списків.
 
 #### `lib/utils/skills/`
 
@@ -261,10 +261,10 @@ React-провайдери: **`query-provider.tsx`** (TanStack Query), можл�
 
 Скрипти для CLI та одноразових операцій (запуск: `pnpm run <script>` або `tsx scripts/<група>/імʼя.ts`). Групи:
 
-- **`scripts/import/`** — імпорт: `import-units.ts` (ручний імпорт CSV DM; бібліотечні юніти — `data/library/units` через `seed-library`), `import-skills-library*.ts`, іконки (`import-*-icon*.ts`, `wiki-icons-lib.ts`), `legacy-convert/`.
+- **`scripts/import/`** — імпорт: `import-units.ts` (ручний імпорт CSV DM; бібліотечні юніти — `data/library/units` через `seed-library`), іконки (`import-*-icon*.ts`, `wiki-icons-lib.ts`).
 - **`scripts/seed/`** — seed: `seed-library.ts`, `seed-homm5-characters.ts`.
 - **`scripts/sim/`** — симуляції й баланс: `simulate-battle.ts` (`pnpm simulate-battle` — лише на локальній БД: окрема кампанія, бій через ті самі mutation-функції, що й API, з перевірками ефектів), `battle-sweep.ts`, `balance-library.ts`, `hero-growth-report.ts`.
-- **`scripts/db/`** — бекап/відновлення/міграції (`*.sh`), `sync-unit-initiative.ts`.
+- **`scripts/db/`** — бекап/відновлення/міграції (`*.sh`, `backfill-*.ts`).
 - **`scripts/assets/`** — `upload-assets-to-supabase.ts`; **`scripts/shared/`** — спільні константи.
 - У корені лишаються `vercel-build.mjs`, `postinstall.mjs`, `sync-env-to-vercel.mjs`.
 
