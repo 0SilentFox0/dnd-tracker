@@ -1,5 +1,6 @@
 import { MORALE, MORALE_EXT } from './participant-ext';
 
+import { clamp } from '@/lib/utils/common/clamp';
 import { isRecord } from '@/lib/utils/common/is-record';
 import {
     readStoredColumn,
@@ -68,8 +69,7 @@ export const redactMoraleSlot: SlotRedactor = (slot, _scope, full) => {
 export const moraleCapOf = (p: BattleParticipant): number =>
     MORALE.of(p)?.cap ?? legacyMoraleCap(p) ?? DEFAULT_CAP;
 
-export const clampMorale = (v: number, cap: number) =>
-    Math.max(-cap, Math.min(cap, v));
+export const clampMorale = (v: number, cap: number) => clamp(v, -cap, cap);
 
 export const withMorale = (
     p: BattleParticipant,
