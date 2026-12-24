@@ -1,31 +1,50 @@
 // @vitest-environment happy-dom
-import { describe, expect, it, vi } from 'vitest';
+import { renderHook, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { maskToAlpha } from '../useAnimMask';
+const loadImage = vi.hoisted(() => vi.fn(async (src: string) => ({ src })));
 
-describe('maskToAlpha', () => {
-    it('moves the coverage from RGB into alpha', () => {
-        const pixels = new Uint8ClampedArray([200, 200, 200, 255, 0, 0, 0, 255]);
+vi.mock('@/lib/utils/common/image-decode', () => ({ loadImage }));
 
-        const ctx = {
-            drawImage: vi.fn(),
-            getImageData: () => ({ data: pixels }),
-            putImageData: vi.fn(),
-        };
+import { useAnimMask } from '../useAnimMask';
 
-        const canvas = { width: 0, height: 0, getContext: () => ctx };
+const mask = { rgba: new Uint8ClampedArray([200, 200, 200, 255, 0, 0, 0, 255]), w: 2, h: 1 };
 
-        vi.spyOn(document, 'createElement').mockReturnValueOnce(canvas as never);
+describe('useAnimMask', () => {
+    const put = vi.fn();
 
-        maskToAlpha({ naturalWidth: 2, naturalHeight: 1 } as HTMLImageElement);
-
-        expect(Array.from(pixels)).toEqual([255, 255, 255, 200, 255, 255, 255, 0]);
-        expect(ctx.putImageData).toHaveBeenCalled();
+    beforeEach(() => {
+        put.mockClear();
+        loadImage.mockClear();
+        vi.stubGlobal('ImageData', class {
+            constructor(readonly data: Uint8ClampedArray, readonly width: number, readonly height: number) {}
+        });
+        vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ putImageData: put } as never);
     });
 
-    it('returns null without a 2d context', () => {
-        vi.spyOn(document, 'createElement').mockReturnValueOnce({ getContext: () => null } as never);
+    afterEach(() => {
+        vi.restoreAllMocks();
+        vi.unstubAllGlobals();
+    });
 
-        expect(maskToAlpha({ naturalWidth: 1, naturalHeight: 1 } as HTMLImageElement)).toBeNull();
+    it('moves the coverage from red into alpha and loads only the texture: the mask of another host cannot be read from an <img>', async () => {
+        const { result } = renderHook(() => useAnimMask(mask, '/water.webp'));
+
+        await waitFor(() => expect(result.current).not.toBeNull());
+
+        expect(Array.from(put.mock.calls[0][0].data)).toEqual([255, 255, 255, 200, 255, 255, 255, 0]);
+        expect(result.current?.texture).toEqual({ src: '/water.webp' });
+        expect(loadImage.mock.calls).toEqual([['/water.webp']]);
+        expect(mask.rgba[0]).toBe(200);
+    });
+
+    it('gives nothing without a 2d context', async () => {
+        vi.mocked(HTMLCanvasElement.prototype.getContext).mockReturnValue(null);
+
+        const { result } = renderHook(() => useAnimMask(mask, '/water.webp'));
+
+        await waitFor(() => expect(loadImage).toHaveBeenCalled());
+
+        expect(result.current).toBeNull();
     });
 });

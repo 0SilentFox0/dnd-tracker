@@ -1,7 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
+import type { WorldAnimMask } from './useWorldAnimMask';
+
+import { alphaMask } from '@/lib/utils/canvas/terrain/alpha-mask';
 import { loadImage } from '@/lib/utils/common/image-decode';
 
 export interface AnimMaskImages {
@@ -9,53 +12,27 @@ export interface AnimMaskImages {
     texture: TexImageSource;
 }
 
-// The baked anim mask holds coverage in R (any animated material), G (water) and B (lava) with alpha 255; the shader reads alpha, so R is copied into it.
-export function maskToAlpha(image: HTMLImageElement): HTMLCanvasElement | null {
-    const canvas = document.createElement('canvas');
+/** The first baked anim masks hold the coverage in R (any animated material); the shader reads alpha. */
+export function useAnimMask(source: Pick<WorldAnimMask, 'rgba' | 'w' | 'h'>, textureUrl: string): AnimMaskImages | null {
+    const mask = useMemo(() => alphaMask(source, 0), [source]);
 
-    canvas.width = image.naturalWidth || image.width;
-    canvas.height = image.naturalHeight || image.height;
-
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
-
-    if (!ctx) return null;
-
-    ctx.drawImage(image, 0, 0);
-
-    const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
-
-    for (let i = 0; i < data.data.length; i += 4) {
-        data.data[i + 3] = data.data[i];
-        data.data[i] = data.data[i + 1] = data.data[i + 2] = 255;
-    }
-
-    ctx.putImageData(data, 0, 0);
-
-    return canvas;
-}
-
-export function useAnimMask(animUrl: string | null | undefined, textureUrl: string): AnimMaskImages | null {
-    const [loaded, setLoaded] = useState<(AnimMaskImages & { key: string }) | null>(null);
-
-    const key = animUrl ? `${animUrl}|${textureUrl}` : '';
+    const [loaded, setLoaded] = useState<{ url: string; image: TexImageSource } | null>(null);
 
     useEffect(() => {
-        if (!animUrl) return;
-
         let cancelled = false;
 
-        Promise.all([loadImage(animUrl), loadImage(textureUrl)])
-            .then(([maskImage, texture]) => {
-                const mask = maskToAlpha(maskImage);
-
-                if (!cancelled && mask) setLoaded({ key, mask, texture });
+        loadImage(textureUrl)
+            .then((image) => {
+                if (!cancelled) setLoaded({ url: textureUrl, image });
             })
             .catch(() => {});
 
         return () => {
             cancelled = true;
         };
-    }, [animUrl, textureUrl, key]);
+    }, [textureUrl]);
 
-    return loaded && loaded.key === key ? loaded : null;
+    const texture = loaded?.url === textureUrl ? loaded.image : null;
+
+    return useMemo(() => (mask && texture ? { mask, texture } : null), [mask, texture]);
 }

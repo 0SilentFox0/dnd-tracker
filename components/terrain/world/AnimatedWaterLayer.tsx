@@ -8,7 +8,7 @@ import {
 } from '@/components/battle/map/art/animated-floor-renderer';
 import { getMaterial } from '@/lib/constants/terrain';
 import { useReducedMotion, useWebglContext } from '@/lib/hooks/common';
-import { useAnimMask } from '@/lib/hooks/terrain';
+import { useAnimMask, type WorldAnimMask } from '@/lib/hooks/terrain';
 import { subscribe } from '@/lib/utils/canvas/ticker';
 
 const STATIC_T = 6;
@@ -20,15 +20,15 @@ const MAX_PX = 1024;
 const TILES_ACROSS = 8;
 
 interface Props {
-    animUrl: string | null | undefined;
+    mask: WorldAnimMask;
     width: number;
     height: number;
 }
 
-export function AnimatedWaterLayer({ animUrl, width, height }: Props) {
+export function AnimatedWaterLayer({ mask, width, height }: Props) {
     const water = getMaterial('ocean');
 
-    const images = useAnimMask(animUrl, water.look.color.texture);
+    const images = useAnimMask(mask, water.look.color.texture);
 
     const reduced = useReducedMotion();
 
@@ -83,7 +83,7 @@ export function AnimatedWaterLayer({ animUrl, width, height }: Props) {
         return subscribe((now) => rendererRef.current?.frame(STATIC_T + (now - t0) / 1000, grid), { fps: FPS });
     }, [canvas, images, reduced, failed, grid, lost, generation]);
 
-    if (!animUrl || failed) return null;
+    if (failed) return null;
 
     return (
         <canvas

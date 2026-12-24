@@ -349,7 +349,7 @@ exports[`terrain renderer: golden calls > world, bright 1`] = `
   },
   "first frame": {
     "calls": 1240,
-    "digest": "49fcd23cfb48e29e",
+    "digest": "a230ce5231f68be7",
   },
   "ground": {
     "calls": 0,
@@ -442,7 +442,7 @@ exports[`terrain renderer: golden calls > world, painted 1`] = `
   },
   "first frame": {
     "calls": 1240,
-    "digest": "f93ca842a7ef1412",
+    "digest": "454a364e9e587265",
   },
   "ground": {
     "calls": 0,
@@ -535,7 +535,7 @@ exports[`terrain renderer: golden calls > world, parchment 1`] = `
   },
   "first frame": {
     "calls": 1194,
-    "digest": "7bd43ccfe0b0925d",
+    "digest": "b9e140fa97fec8b0",
   },
   "ground": {
     "calls": 0,
@@ -628,7 +628,7 @@ exports[`terrain renderer: golden calls > world, schematic, scale 4 1`] = `
   },
   "first frame": {
     "calls": 1210,
-    "digest": "833689cae527de92",
+    "digest": "5c6688b1e06e2607",
   },
   "ground": {
     "calls": 0,
@@ -713,7 +713,7 @@ exports[`terrain renderer: golden calls > world: a bake derives everything anew 
   },
   "opened": {
     "calls": 1601,
-    "digest": "173c36e2df34f126",
+    "digest": "e04a83f8a3eb37e4",
   },
   "prepared": {
     "calls": 0,

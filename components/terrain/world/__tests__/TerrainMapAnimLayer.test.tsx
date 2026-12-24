@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { StrictMode } from 'react';
 import { act, render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -6,13 +7,15 @@ const mocks = vi.hoisted(() => ({
     mask: vi.fn(),
     create: vi.fn(),
     createSettlement: vi.fn(),
+    createFloor: vi.fn(),
+    images: vi.fn(),
     reduced: vi.fn(() => false),
     subscribe: vi.fn(() => () => {}),
 }));
 
 vi.mock('@/lib/hooks/terrain', () => ({
     useWorldAnimMask: mocks.mask,
-    useAnimMask: () => null,
+    useAnimMask: mocks.images,
 }));
 vi.mock('@/lib/hooks/common', async () => ({
     useReducedMotion: mocks.reduced,
@@ -21,7 +24,7 @@ vi.mock('@/lib/hooks/common', async () => ({
 vi.mock('@/lib/utils/canvas/ticker', () => ({ subscribe: mocks.subscribe }));
 vi.mock('@/lib/utils/canvas/terrain/world/anim-renderer', () => ({ createWorldAnimRenderer: mocks.create }));
 vi.mock('@/lib/utils/canvas/terrain/settlement/anim-renderer', () => ({ createSettlementAnimRenderer: mocks.createSettlement }));
-vi.mock('@/components/battle/map/art/animated-floor-renderer', () => ({ createAnimatedFloorRenderer: () => null }));
+vi.mock('@/components/battle/map/art/animated-floor-renderer', () => ({ createAnimatedFloorRenderer: mocks.createFloor }));
 
 import { TerrainMapAnimLayer } from '../TerrainMapAnimLayer';
 
@@ -43,6 +46,8 @@ describe('TerrainMapAnimLayer', () => {
         vi.clearAllMocks();
         mocks.reduced.mockReturnValue(false);
         mocks.create.mockReturnValue(renderer());
+        mocks.createFloor.mockReturnValue(null);
+        mocks.images.mockReturnValue(null);
         mocks.createSettlement.mockReturnValue({ ...renderer(), setSea: vi.fn() });
         vi.stubGlobal('Image', class {});
     });
@@ -183,6 +188,45 @@ describe('TerrainMapAnimLayer', () => {
             expect(canvas.className).not.toContain('invisible');
             expect(second.frame).toHaveBeenCalledWith(BAKE_TIME);
             expect(mocks.subscribe).toHaveBeenCalledTimes(1);
+        });
+    });
+
+    describe.each([
+        ['world-color', mocks.create],
+        ['legacy', mocks.createFloor],
+    ] as const)('the %s layer gives its WebGL context back with the renderer', (format, create) => {
+        beforeEach(() => {
+            const given = new WeakSet<HTMLCanvasElement>();
+
+            create.mockReset().mockImplementation((canvas: HTMLCanvasElement) =>
+                given.has(canvas) ? null : { ...renderer(), setLayers: vi.fn(), dispose: () => void given.add(canvas) }
+            );
+            mocks.mask.mockReturnValue(maskOf(format));
+            mocks.images.mockReturnValue({ mask: {}, texture: {} });
+        });
+
+        const settled = async (container: HTMLElement) => {
+            await act(async () => {
+                await Promise.resolve();
+            });
+
+            return container.querySelector('canvas');
+        };
+
+        it('and goes on in a new canvas after the map changes its size', async () => {
+            const { container, rerender } = render(<TerrainMapAnimLayer animUrl="u" width={100} height={50} />);
+
+            mocks.subscribe.mockClear();
+            rerender(<TerrainMapAnimLayer animUrl="u" width={100} height={80} />);
+
+            expect(await settled(container)).not.toBeNull();
+            expect(mocks.subscribe).toHaveBeenCalledTimes(1);
+        });
+
+        it('and survives the double mount of StrictMode', async () => {
+            const { container } = render(<TerrainMapAnimLayer animUrl="u" width={100} height={50} />, { wrapper: StrictMode });
+
+            expect(await settled(container)).not.toBeNull();
         });
     });
 });

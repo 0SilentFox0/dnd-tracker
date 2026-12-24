@@ -2,6 +2,7 @@ import { FLOOR_MATERIALS, type FloorMaterial } from '@/lib/constants/map-art/mat
 import { type AnimKind } from '@/lib/constants/terrain';
 import type { AnimatedFloorGroup } from '@/lib/utils/canvas/map-art/animated-cells';
 import type { ArtAssets } from '@/lib/utils/canvas/map-art/assets';
+import { alphaMask } from '@/lib/utils/canvas/terrain/alpha-mask';
 import { decodeBitmap, loadImage } from '@/lib/utils/common/image-decode';
 import { toMediaUrl } from '@/lib/utils/common/image-url';
 
@@ -15,42 +16,9 @@ const floorByKey = (key: string): FloorMaterial | undefined => FLOOR_MATERIALS.f
 
 export const maskKeyOf = (url: string, kind: AnimKind): string => `${url}#${kind}`;
 
-/** Alpha-only RGBA (white, alpha = channel) for one kind, or null when the kind never appears. */
-export function channelAlpha(rgba: Uint8ClampedArray, channel: number): Uint8ClampedArray | null {
-    const out = new Uint8ClampedArray(rgba.length);
-
-    let any = false;
-
-    for (let i = 0; i < rgba.length; i += 4) {
-        const v = rgba[i + channel];
-
-        if (v > 0) any = true;
-
-        out[i] = out[i + 1] = out[i + 2] = 255;
-        out[i + 3] = v;
-    }
-
-    return any ? out : null;
-}
-
 export interface TerrainAnim {
     groups: AnimatedFloorGroup[];
     assets: ArtAssets;
-}
-
-function drawMask(alpha: Uint8ClampedArray, w: number, h: number): HTMLCanvasElement | null {
-    const canvas = document.createElement('canvas');
-
-    canvas.width = w;
-    canvas.height = h;
-
-    const ctx = canvas.getContext('2d');
-
-    if (!ctx) return null;
-
-    ctx.putImageData(new ImageData(new Uint8ClampedArray(alpha), w, h), 0, 0);
-
-    return canvas;
 }
 
 /** Fetches the public anim PNG and builds one floor group per kind found in it; null when nothing animates. */
@@ -83,11 +51,9 @@ export async function loadTerrainAnim(url: string): Promise<TerrainAnim | null> 
         AnimKind,
         (typeof ANIM_KIND_LAYERS)[AnimKind],
     ][]) {
-        const alpha = channelAlpha(data, channel);
-
         const material = floorByKey(floorKey);
 
-        const mask = alpha && drawMask(alpha, canvas.width, canvas.height);
+        const mask = alphaMask({ rgba: data, w: canvas.width, h: canvas.height }, channel);
 
         if (!mask || !material) continue;
 

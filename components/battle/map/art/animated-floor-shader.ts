@@ -1,5 +1,5 @@
 export const FLOOR_FS = `#version 300 es
-precision mediump float;
+precision highp float;
 in vec2 vUv; out vec4 o;
 uniform sampler2D uMask; uniform sampler2D uTex; uniform sampler2D uEmit;
 uniform vec2 uGrid; uniform float uT; uniform float uSpeed; uniform float uPulse; uniform float uGlow;

@@ -20,11 +20,11 @@ interface Props {
 export function WorldAnimLayer({ mask, style, width, height }: Props) {
     const reduced = useReducedMotion();
 
-    const canvasRef = useRef<HTMLCanvasElement | null>(null);
+    const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
 
     const rendererRef = useRef<WorldAnimRenderer | null>(null);
 
-    const { lost, generation } = useWebglContext(canvasRef);
+    const { lost, generation } = useWebglContext(canvas);
 
     const [failed, setFailed] = useState(false);
 
@@ -35,8 +35,6 @@ export function WorldAnimLayer({ mask, style, width, height }: Props) {
     const pxH = Math.max(1, Math.round(height * k));
 
     useEffect(() => {
-        const canvas = canvasRef.current;
-
         if (!canvas || lost) return;
 
         const renderer = createWorldAnimRenderer(canvas, {
@@ -67,7 +65,7 @@ export function WorldAnimLayer({ mask, style, width, height }: Props) {
             rendererRef.current = null;
             renderer.dispose();
         };
-    }, [mask, style, pxW, pxH, lost, generation]);
+    }, [canvas, mask, style, pxW, pxH, lost, generation]);
 
     useEffect(() => {
         if (reduced || failed || !rendererRef.current) return;
@@ -75,13 +73,13 @@ export function WorldAnimLayer({ mask, style, width, height }: Props) {
         const t0 = performance.now();
 
         return subscribe((now) => rendererRef.current?.frame(BAKE_TIME + (now - t0) / 1000), { fps: FPS });
-    }, [reduced, failed, mask, style, pxW, pxH, lost, generation]);
+    }, [canvas, reduced, failed, mask, style, pxW, pxH, lost, generation]);
 
     if (failed) return null;
 
     return (
         <canvas
-            ref={canvasRef}
+            ref={setCanvas}
             aria-hidden
             data-terrain-world-anim=""
             className={`pointer-events-none absolute inset-0 h-full w-full ${lost ? 'invisible' : ''}`}

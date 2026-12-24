@@ -17,12 +17,16 @@ export function TerrainMapAnimLayer({ animUrl, width, height }: Props) {
 
     if (!animUrl || !mask) return null;
 
-    if (mask.format.kind === 'legacy') return <AnimatedWaterLayer animUrl={animUrl} width={width} height={height} />;
+    // a renderer takes the WebGL context of its canvas along, so another size needs another canvas
+    const size = `${width}x${height}`;
+
+    if (mask.format.kind === 'legacy') return <AnimatedWaterLayer key={size} mask={mask} width={width} height={height} />;
 
     if (mask.format.kind === 'settlement') return <SettlementAnimLayer mask={mask} width={width} height={height} />;
 
     return (
         <WorldAnimLayer
+            key={size}
             mask={mask}
             style={mask.format.style}
             width={width}

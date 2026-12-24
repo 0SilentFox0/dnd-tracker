@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { ANIM_KIND_LAYERS, channelAlpha, maskKeyOf } from '../anim-layers';
+import { channelAlpha } from '../alpha-mask';
+import { ANIM_KIND_LAYERS, maskKeyOf } from '../anim-layers';
 
 import { FLOOR_MATERIALS } from '@/lib/constants/map-art/materials';
 

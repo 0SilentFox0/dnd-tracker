@@ -160,7 +160,7 @@ async function requestFonts(): Promise<void> {
 }
 
 export const LABEL_FS = `#version 300 es
-precision mediump float;
+precision highp float;
 out vec4 o;
 uniform sampler2D uTex;
 uniform vec2 uOut;

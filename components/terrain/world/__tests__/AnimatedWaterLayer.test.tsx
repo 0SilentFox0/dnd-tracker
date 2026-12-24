@@ -23,12 +23,16 @@ vi.mock('@/lib/utils/canvas/ticker', () => ({ subscribe: mocks.subscribe }));
 
 import { AnimatedWaterLayer } from '../AnimatedWaterLayer';
 
+import type { WorldAnimMask } from '@/lib/hooks/terrain';
+
 const renderer = () => ({
     resize: vi.fn(),
     setLayers: vi.fn(),
     frame: vi.fn(),
     dispose: vi.fn(),
 });
+
+const mask = { rgba: new Uint8ClampedArray(4), w: 1, h: 1 } as WorldAnimMask;
 
 describe('AnimatedWaterLayer', () => {
     beforeEach(() => {
@@ -37,17 +41,10 @@ describe('AnimatedWaterLayer', () => {
         mocks.images.mockReturnValue({ mask: {}, texture: {} });
     });
 
-    it('renders nothing without animUrl', () => {
-        const { container } = render(<AnimatedWaterLayer animUrl={null} width={100} height={50} />);
-
-        expect(container.querySelector('canvas')).toBeNull();
-        expect(mocks.create).not.toHaveBeenCalled();
-    });
-
     it('removes the canvas when webgl2 is unavailable', async () => {
         mocks.create.mockReturnValue(null);
 
-        const { container } = render(<AnimatedWaterLayer animUrl="u" width={100} height={50} />);
+        const { container } = render(<AnimatedWaterLayer mask={mask} width={100} height={50} />);
 
         await act(async () => {
             await Promise.resolve();
@@ -63,7 +60,7 @@ describe('AnimatedWaterLayer', () => {
 
         mocks.create.mockReturnValue(r);
 
-        render(<AnimatedWaterLayer animUrl="u" width={100} height={50} />);
+        render(<AnimatedWaterLayer mask={mask} width={100} height={50} />);
 
         expect(r.setLayers).toHaveBeenCalled();
         expect(mocks.subscribe).toHaveBeenCalled();
@@ -75,7 +72,7 @@ describe('AnimatedWaterLayer', () => {
         mocks.create.mockReturnValue(r);
         mocks.reduced.mockReturnValue(true);
 
-        render(<AnimatedWaterLayer animUrl="u" width={100} height={50} />);
+        render(<AnimatedWaterLayer mask={mask} width={100} height={50} />);
 
         expect(r.frame).toHaveBeenCalledTimes(1);
         expect(mocks.subscribe).not.toHaveBeenCalled();
@@ -86,7 +83,7 @@ describe('AnimatedWaterLayer', () => {
 
         mocks.create.mockReturnValue(r);
 
-        const view = render(<AnimatedWaterLayer animUrl="u" width={100} height={50} />);
+        const view = render(<AnimatedWaterLayer mask={mask} width={100} height={50} />);
 
         act(() => view.unmount());
 
@@ -98,7 +95,7 @@ describe('AnimatedWaterLayer', () => {
 
         mocks.create.mockReset().mockReturnValueOnce(first).mockReturnValueOnce(second);
 
-        const { container } = render(<AnimatedWaterLayer animUrl="u" width={100} height={50} />);
+        const { container } = render(<AnimatedWaterLayer mask={mask} width={100} height={50} />);
 
         const canvas = container.querySelector('canvas') as HTMLCanvasElement;
 

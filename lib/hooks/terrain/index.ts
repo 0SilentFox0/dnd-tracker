@@ -12,7 +12,7 @@ export {
     type ToolGroup,
 } from './editor-types';
 export { terrainKeys } from './keys';
-export { type AnimMaskImages, maskToAlpha, useAnimMask } from './useAnimMask';
+export { type AnimMaskImages, useAnimMask } from './useAnimMask';
 export { type BattleTerrainInitial, useBattleTerrainInitial } from './useBattleTerrainInitial';
 export { useBattleTerrainOwned } from './useBattleTerrainOwned';
 export { useGeneratedPreview } from './useGeneratedPreview';
