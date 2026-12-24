@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { draftRejection } from '@/systems/d20/server/draft/draft-rules';
-
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { draftRejection } from '@/systems/d20/server/draft/draft-rules';
 
 const scores = {
     strength: 15,

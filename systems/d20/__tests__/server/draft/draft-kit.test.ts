@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import '@/lib/test/install-systems';
 import { SRD_RULES } from '../../fixtures/heroes';
 
+import '@/lib/test/install-systems';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { draftKit } from '@/systems/d20/server/draft/draft-kit';
 

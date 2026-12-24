@@ -10,13 +10,7 @@ import {
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterLogKind } from '@/lib/constants/character-log';
-import { loadChoiceRefs } from '@/systems/d20/server/hero/choice-refs';
-import {
-    characterClassMode,
-    resolveCharacterChoices,
-} from '@/systems/d20/server/hero/resolve-choices';
 import { characteristicsPatch } from '@/lib/server/characters/core/characteristics-patch';
-import { loadRaceProgression } from '@/systems/d20/server/hero/race-slots';
 import { notifyCharacterOwners } from '@/lib/server/notifications/notify';
 import {
     assertNotInActiveBattle,
@@ -43,6 +37,12 @@ import {
     withColumnView,
 } from '@/lib/utils/rules/systems/column-view';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
+import { loadChoiceRefs } from '@/systems/d20/server/hero/choice-refs';
+import { loadRaceProgression } from '@/systems/d20/server/hero/race-slots';
+import {
+    characterClassMode,
+    resolveCharacterChoices,
+} from '@/systems/d20/server/hero/resolve-choices';
 
 type Gate = Exclude<
     Awaited<ReturnType<typeof requireCharacterRecord>>,

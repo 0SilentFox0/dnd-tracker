@@ -1,11 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { applyClasses, validateClassEntries } from '@/systems/d20/server/hero/apply-classes';
-
 import '@/lib/test/install-systems';
 import { getCachedClasses } from '@/lib/cache/reference-data';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { applyClasses, validateClassEntries } from '@/systems/d20/server/hero/apply-classes';
 import type { GameClassData } from '@/types/classes';
 
 vi.mock('@/lib/cache/reference-data', () => ({ getCachedClasses: vi.fn() }));

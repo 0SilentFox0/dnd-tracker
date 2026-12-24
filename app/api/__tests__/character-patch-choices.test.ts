@@ -3,9 +3,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { patchCharacter } from '@/app/api/campaigns/[id]/characters/[characterId]/patch-character';
 import { prisma } from '@/lib/db';
-import { resolveCharacterChoices } from '@/systems/d20/server/hero/resolve-choices';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { resolveCharacterChoices } from '@/systems/d20/server/hero/resolve-choices';
 
 vi.mock('@/lib/utils/api/api-auth', () => ({ requireCampaignAccess: vi.fn() }));
 vi.mock('@/systems/d20/server/hero/apply-classes', () => ({

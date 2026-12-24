@@ -2,13 +2,13 @@ import { NextResponse } from 'next/server';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { prisma } from '@/lib/db';
-import { loadChoiceRefs } from '@/systems/d20/server/hero/choice-refs';
 import {
     refs,
     scores,
     sorcerer,
 } from '@/lib/utils/characters/choices/__tests__/fixtures';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { loadChoiceRefs } from '@/systems/d20/server/hero/choice-refs';
 import { classLevelUp } from '@/systems/d20/server/operations/class-level-up';
 
 vi.mock('@/lib/server/notifications/notify', () => ({

@@ -1,8 +1,8 @@
+import { loadChoiceRefs } from '../../hero/choice-refs';
 import {
     characterClassMode,
     resolveCharacterChoices,
 } from '../../hero/resolve-choices';
-import { loadChoiceRefs } from '../../hero/choice-refs';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { API_ERRORS } from '@/lib/constants/api-errors';

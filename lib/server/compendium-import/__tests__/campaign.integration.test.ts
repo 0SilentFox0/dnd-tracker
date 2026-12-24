@@ -28,7 +28,6 @@ import { confirmImport, type ImportInput, previewImport } from '../service';
 
 import { prisma } from '@/lib/db';
 import { createCampaignFromBundle } from '@/lib/server/campaigns/create-campaign';
-import { resolveCharacterChoices } from '@/systems/d20/server/hero/resolve-choices';
 import { featsResource } from '@/lib/server/content/resources/feats';
 import { withCampaignContentWrite } from '@/lib/server/content/write';
 import { loadStoryChapters } from '@/lib/server/scenario/player-story';
@@ -44,6 +43,7 @@ import {
 } from '@/lib/utils/compendium-import/flow';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { D20_COMPENDIUM } from '@/systems/d20/server/compendium';
+import { resolveCharacterChoices } from '@/systems/d20/server/hero/resolve-choices';
 
 const userId = randomUUID(),
     name = `Task21 integration ${userId}`,

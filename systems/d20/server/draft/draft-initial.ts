@@ -1,7 +1,7 @@
-import 'server-only';
 import { loadChoiceRefs } from '../hero/choice-refs';
 import { characterClassMode } from '../hero/resolve-choices';
 
+import 'server-only';
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import type { DraftEditInitial } from '@/lib/server/systems/types';
 import {

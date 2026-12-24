@@ -1,6 +1,6 @@
-import 'server-only';
 import type { Prisma } from '@prisma/client';
 
+import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { BattleStatus, ParticipantSourceType } from '@/lib/constants/battle';
 import { prisma } from '@/lib/db';

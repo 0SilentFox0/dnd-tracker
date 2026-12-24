@@ -1,9 +1,9 @@
-import 'server-only';
 import { applyClasses } from './apply-classes';
 import { levelColumns, tableSlots } from './level-columns';
 import { loadRaceProgression, raceProgression } from './race-slots';
 import { resolveCharacterChoices } from './resolve-choices';
 
+import 'server-only';
 import {
     assertNotInActiveBattle,
     ContentError,

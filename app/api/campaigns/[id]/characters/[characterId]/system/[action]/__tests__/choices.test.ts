@@ -5,14 +5,14 @@ import { PUT } from '../route';
 
 import { prisma } from '@/lib/db';
 import * as access from '@/lib/server/characters/access';
-import { loadChoiceRefs } from '@/systems/d20/server/hero/choice-refs';
+import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
 import {
     refs,
     scores,
     sorcerer,
 } from '@/lib/utils/characters/choices/__tests__/fixtures';
-import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { loadChoiceRefs } from '@/systems/d20/server/hero/choice-refs';
 
 vi.mock('@/lib/utils/api/api-auth', () => ({
     requireCampaignAccess: vi.fn(async () => ({

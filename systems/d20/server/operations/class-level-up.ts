@@ -7,14 +7,14 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import { PicksSchema } from '@/lib/schemas/choices';
 import { CharacterClassesSchema } from '@/lib/schemas/classes';
-import {
-    applyClasses,
-    type ClassesApplied,
-} from '@/systems/d20/server/hero/apply-classes';
 import { errorResponse, readLimitedBody } from '@/lib/server/systems/kit';
 import { type Ruleset } from '@/lib/utils/battle/kit';
 import { multiclassBlockedBy } from '@/lib/utils/characters/classes/multiclass';
 import { nextClassEntries } from '@/systems/d20/rules/level-up/class-level-up';
+import {
+    applyClasses,
+    type ClassesApplied,
+} from '@/systems/d20/server/hero/apply-classes';
 
 export const LevelUpBodySchema = z.object({
     classId: z.string().min(1).optional(),

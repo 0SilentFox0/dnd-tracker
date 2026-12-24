@@ -8,15 +8,15 @@ vi.mock('@/systems/d20/server/hero/choice-refs', () => ({
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
-    characterClassMode,
-    resolveCharacterChoices,
-} from '@/systems/d20/server/hero/resolve-choices';
-import {
     refs,
     scores,
     sorcerer,
 } from '@/lib/utils/characters/choices/__tests__/fixtures';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import {
+    characterClassMode,
+    resolveCharacterChoices,
+} from '@/systems/d20/server/hero/resolve-choices';
 
 const rules = { ...DEFAULT_RULES, classes: { enabled: true } };
 
