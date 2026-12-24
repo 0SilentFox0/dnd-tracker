@@ -61,13 +61,13 @@ describe('rebaseFormData', () => {
     it('a key removed by the user stays removed', () => {
         const seed = hero();
 
-        const current = {
+        const current: typeof seed = {
             ...seed,
-            skills: { ...seed.skills, skills: { arcana: 'proficient' } },
-        } as typeof seed;
+            skills: { ...seed.skills, skills: { arcana: 1 } },
+        };
 
         expect(rebaseFormData(seed, current, hero()).skills.skills).toEqual({
-            arcana: 'proficient',
+            arcana: 1,
         });
     });
 
