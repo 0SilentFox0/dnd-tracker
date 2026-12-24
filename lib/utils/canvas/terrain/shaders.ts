@@ -17,6 +17,7 @@ uniform vec3 uPal1;
 uniform vec3 uPal2;
 uniform int uEdge;
 uniform float uShadow;
+uniform float uWash;
 uniform float uStyle;
 uniform float uBase;
 uniform float uSeed;
@@ -42,9 +43,9 @@ ${GLSL_INK_WASH}
 vec3 surface(vec2 px,float n){
   if(uStyle>.5){
     vec3 paper=uPal0*(.9+.14*fbm(px/60.))*(.97+.05*h(floor(px)));
-    return inkWash(paper,uPal2*.75,textureLod(uTex,vec2(.5),12.).rgb,tex2(px),1.,.28);
+    return inkWash(paper,uPal2*.75,textureLod(uTex,vec2(.5),12.).rgb,tex2(px),1.-uWash,.28);
   }
-  vec3 c=mix(tex2(px),uPal0,.3)*(.88+.24*n);
+  vec3 c=mix(tex2(px),uPal0,uWash)*(.88+.24*n);
   c=mix(c,uPal1,smoothstep(.6,.85,n)*.25);
   return mix(c,uPal2,smoothstep(.4,.15,n)*.25);
 }

@@ -1,5 +1,5 @@
 import { getMaterial } from '@/lib/constants/terrain';
-import { drawInkWash } from '@/lib/utils/canvas/terrain/ink-wash';
+import { fillMaterial } from '@/lib/utils/canvas/terrain/material-fill';
 import { type Coverage, createCoverage } from '@/lib/utils/canvas/terrain/settlement/coverage';
 import type { MakeCanvas } from '@/lib/utils/canvas/terrain/settlement/frame';
 import { type Box, patMatrix } from '@/lib/utils/canvas/terrain/settlement/style';
@@ -200,16 +200,21 @@ export function createSettlementGround(createCanvas: MakeCanvas = defaultCanvas)
 
         const img = textureOf(look.texture);
 
-        const lay = () => {
-            const pat = img ? t.createPattern(img, 'repeat') : null;
+        const pat = img && t.createPattern(img, 'repeat');
 
-            pat?.setTransform(patMatrix(0, 0, 0, TEXTURE_SU_PER_PX));
-            t.fillStyle = pat ?? look.palette[0];
-            t.fillRect(0, 0, s.w, s.h);
-        };
+        pat?.setTransform(patMatrix(0, 0, 0, TEXTURE_SU_PER_PX));
 
-        if (style === 'ink' && img) drawInkWash(t, look.palette[0], s, lay);
-        else lay();
+        fillMaterial(
+            t,
+            look,
+            style,
+            s,
+            pat &&
+                (() => {
+                    t.fillStyle = pat;
+                    t.fillRect(0, 0, s.w, s.h);
+                })
+        );
     }
 
     return {

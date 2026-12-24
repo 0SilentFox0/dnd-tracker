@@ -5,6 +5,9 @@ import type { TerrainScene } from '@/types/terrain';
 
 export const EDGE_CODE = { none: 0, soft: 1, coast: 2, rock: 3 } as const;
 
+/** What the shader lays over a texture by itself. */
+const DEFAULT_WASH = { color: 0.3, ink: 0 };
+
 export interface LayerUniform {
     materialId: string;
     maskUnit: number;
@@ -13,6 +16,7 @@ export interface LayerUniform {
     palette: Float32Array;
     edge: 0 | 1 | 2 | 3;
     shadow: number;
+    wash: number;
     z: number;
 }
 
@@ -44,6 +48,7 @@ function lookUniform(id: string, style: TerrainScene['style'], z: number) {
         palette: paletteOf(look.palette),
         edge: EDGE_CODE[look.edge],
         shadow: look.shadow ?? 0,
+        wash: look.wash ?? DEFAULT_WASH[style],
         z,
     };
 }

@@ -2,7 +2,7 @@ import { createTerrainAssetCache } from './assets';
 import { createSwatchPress } from './swatch-press';
 
 import { getMaterial } from '@/lib/constants/terrain';
-import { drawInkWash } from '@/lib/utils/canvas/terrain/ink-wash';
+import { fillMaterial } from '@/lib/utils/canvas/terrain/material-fill';
 import { emptyScene } from '@/lib/utils/terrain/scene';
 import type { MaterialId, TerrainMode, TerrainScene, TerrainStyle } from '@/types/terrain';
 
@@ -93,15 +93,7 @@ async function renderLocationSwatches(ids: readonly MaterialId[], style: Terrain
 
             if (!ctx) continue;
 
-            const surface = () => {
-                const texture = () => void (source && ctx.drawImage(source, 0, 0, px, px));
-
-                if (style === 'ink') return drawInkWash(ctx, look.palette[0], { w: px, h: px }, texture);
-
-                ctx.fillStyle = look.palette[0];
-                ctx.fillRect(0, 0, px, px);
-                texture();
-            };
+            const surface = () => fillMaterial(ctx, look, style, { w: px, h: px }, source && (() => ctx.drawImage(source, 0, 0, px, px)));
 
             if (id === 'river' || id === 'road-dirt') drawBand(ctx, surface, look.palette, px, getMaterial('grass').look[style].palette[0]);
             else {

@@ -1,3 +1,4 @@
+import { DEEP_WATER } from '@/lib/constants/terrain/materials/core';
 import type {
     MaterialLook,
     TerrainMaterial,
@@ -32,7 +33,7 @@ export const LOCATION_MATERIALS: readonly TerrainMaterial[] = [
     ),
     ground(
         'road-dirt',
-        '/assets/textures/dirt-road-1.webp',
+        '/assets/battle-tiles/ground/tiles_dirt-path_1.png',
         { palette: ['#8b6b44', '#a3835a', '#5e4529'], edge: 'soft' },
         { palette: ['#d2c7ac', '#bcae8c', '#7d7157'], edge: 'soft' }
     ),
@@ -50,22 +51,22 @@ export const LOCATION_MATERIALS: readonly TerrainMaterial[] = [
     ),
     ground(
         'field',
-        '/assets/textures/savanna-grass-2.webp',
+        '/assets/textures/savanna-grass-1.webp',
         { palette: ['#a79a4a', '#c0b161', '#76692c'], edge: 'soft' },
         { palette: ['#dad0a8', '#c6b988', '#85793f'], edge: 'soft' }
     ),
     ground(
         'river',
-        '/assets/textures/water-murky-1.webp',
-        { palette: ['#3d7fa8', '#5aa0c8', '#2a5a7a'], edge: 'coast', shadow: 0.2 },
-        { palette: ['#b9c9c9', '#9db3b5', '#5f7a7d'], edge: 'coast', shadow: 0.2 },
+        DEEP_WATER,
+        { palette: ['#3d7fa8', '#5aa0c8', '#2a5a7a'], edge: 'coast', shadow: 0.2, wash: 0.62 },
+        { palette: ['#b9c9c9', '#9db3b5', '#5f7a7d'], edge: 'coast', shadow: 0.2, wash: 0.62 },
         { anim: { speed: 0.02, pulse: 0 }, battle: { difficult: true } }
     ),
     ground(
         'harbor-water',
-        '/assets/textures/sea-floor-1.webp',
-        { palette: ['#2d6f9a', '#4690ba', '#1b4a6b'], edge: 'coast', shadow: 0.3 },
-        { palette: ['#a6bdc0', '#8ba6aa', '#51696e'], edge: 'coast', shadow: 0.3 },
+        DEEP_WATER,
+        { palette: ['#2d6f9a', '#4690ba', '#1b4a6b'], edge: 'coast', shadow: 0.3, wash: 0.45 },
+        { palette: ['#a6bdc0', '#8ba6aa', '#51696e'], edge: 'coast', shadow: 0.3, wash: 0.45 },
         { anim: { speed: 0.015, pulse: 0 }, battle: { blocks: true } }
     ),
 ];

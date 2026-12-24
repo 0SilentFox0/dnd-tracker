@@ -11,13 +11,13 @@ vec3 inkWash(vec3 paper,vec3 ink,vec3 mean,vec3 c,float k,float tint){
   return mix(base,min(base*1.18,vec3(1.)),clamp(d*.35*k,0.,.35));
 }`;
 
-/** The same on a 2D canvas: `texture` paints the whole area, the paper shows through it. */
-export function drawInkWash(ctx: CanvasRenderingContext2D, paper: string, area: { w: number; h: number }, texture: () => void): void {
+/** The same on a 2D canvas: `texture` paints the whole area, the paper shows through it; `k` is the strength. */
+export function drawInkWash(ctx: CanvasRenderingContext2D, paper: string, area: { w: number; h: number }, texture: () => void, k = 1): void {
     ctx.fillStyle = paper;
     ctx.fillRect(0, 0, area.w, area.h);
     ctx.save();
     ctx.globalCompositeOperation = 'multiply';
-    ctx.globalAlpha = 0.55;
+    ctx.globalAlpha = 0.55 * k;
     texture();
     ctx.restore();
 }

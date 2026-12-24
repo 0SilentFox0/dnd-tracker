@@ -32,6 +32,7 @@ export function createMaterialPass(gl: WebGL2RenderingContext, triVao: WebGLVert
         gl.uniform3fv(u('uPal2'), l.palette.subarray(6, 9));
         gl.uniform1i(u('uEdge'), l.edge);
         gl.uniform1f(u('uShadow'), l.shadow);
+        gl.uniform1f(u('uWash'), l.wash);
         gl.uniform1f(u('uBase'), isBase ? 1 : 0);
 
         const chan = [0, 0, 0, 0];

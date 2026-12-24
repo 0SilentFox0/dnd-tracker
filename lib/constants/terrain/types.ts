@@ -7,6 +7,8 @@ export interface MaterialLook {
     palette: [string, string, string];
     edge: 'coast' | 'soft' | 'rock' | 'none';
     shadow?: number;
+    /** How much of `palette[0]` lies over the texture, 0 to 1. */
+    wash?: number;
 }
 
 export interface TerrainMaterial {
