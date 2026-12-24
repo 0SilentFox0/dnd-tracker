@@ -55,7 +55,14 @@ export function withSpellMagic(
     return Object.keys(casting).length ? { ...others, casting } : others;
 }
 
+export const isMagicSpell = (form: SpellFormData): boolean =>
+    !!form.casting?.magic &&
+    ['auto', 'systemTest'].includes(form.resolution.kind) &&
+    form.cost !== 'long';
+
 export function asMagicSpell(form: SpellFormData): SpellFormData {
+    if (isMagicSpell(form)) return form;
+
     const next = form.casting?.magic
         ? form
         : withSpellMagic(form, DEFAULT_SPELL_MAGIC);

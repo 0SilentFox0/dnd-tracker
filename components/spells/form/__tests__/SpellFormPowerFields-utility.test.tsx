@@ -19,6 +19,7 @@ describe('SpellFormPowerFields utility', () => {
                 magic={{
                     conditions: [] as never,
                     Fields: () => <p>magic-fields</p>,
+                    normalise: vi.fn(),
                 }}
             />
         );

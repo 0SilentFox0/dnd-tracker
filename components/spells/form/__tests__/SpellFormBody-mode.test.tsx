@@ -30,7 +30,11 @@ const renderBody = (
     render(
         <SpellFormBody
             campaignId="c1"
-            form={{ data: { ...defaultSpellForm(), executionMode }, set }}
+            form={{
+                data: { ...defaultSpellForm(), executionMode },
+                set,
+                normalise: vi.fn(),
+            }}
             spellGroups={[]}
             submit={{ id: 'f', onSubmit: vi.fn() }}
         />

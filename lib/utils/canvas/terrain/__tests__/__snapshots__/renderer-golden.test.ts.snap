@@ -651,12 +651,12 @@ exports[`terrain renderer: golden calls > world, schematic, scale 4 1`] = `
     "digest": "42119ff79c15842b",
   },
   "one corner of masks of another size": {
-    "calls": 1047,
-    "digest": "1d22b063302a735d",
+    "calls": 1042,
+    "digest": "42a961773a33eb34",
   },
   "other style": {
-    "calls": 963,
-    "digest": "75779d3cc2588d7d",
+    "calls": 968,
+    "digest": "e9cdff220a12a60b",
   },
   "other tone": {
     "calls": 152,

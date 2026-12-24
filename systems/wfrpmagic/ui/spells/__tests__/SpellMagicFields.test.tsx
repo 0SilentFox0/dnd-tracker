@@ -11,7 +11,11 @@ import {
     spellCostKeysOf,
     type SpellFormData,
 } from '@/components/spells/form/spell-form-defaults';
+import type { SpellMagicFieldsProps } from '@/components/systems/types';
+import { useSpellFormState } from '@/lib/hooks/spells/useSpellFormState';
+import { formToPayload } from '@/lib/utils/spells/model/form';
 import { SpellMagicFields } from '@/systems/wfrpmagic/ui/spells/SpellMagicFields';
+import type { Spell } from '@/types/spells';
 
 Object.assign(Element.prototype, {
     hasPointerCapture: () => false,
@@ -45,10 +49,13 @@ function Harness({
     children,
 }: {
     initial: SpellFormData;
-    children: (p: {
-        formData: SpellFormData;
-        setFormData: (d: SpellFormData) => void;
-    }) => React.ReactNode;
+    children: (
+        p: {
+            formData: SpellFormData;
+            setFormData: (d: SpellFormData) => void;
+        },
+        normalise: SpellMagicFieldsProps['normalise']
+    ) => React.ReactNode;
 }) {
     const [data, setData] = useState(initial);
 
@@ -57,7 +64,13 @@ function Harness({
         setData(next);
     };
 
-    return <>{children({ formData: data, setFormData })}</>;
+    return (
+        <>
+            {children({ formData: data, setFormData }, (fit) =>
+                setFormData(fit(data))
+            )}
+        </>
+    );
 }
 
 afterEach(() => {
@@ -74,7 +87,13 @@ describe('SpellMagicFields', () => {
                     resolution: { kind: 'attack' },
                 }}
             >
-                {(p) => <SpellMagicFields {...p} conditions={conditions} />}
+                {(p, normalise) => (
+                    <SpellMagicFields
+                        {...p}
+                        conditions={conditions}
+                        normalise={normalise}
+                    />
+                )}
             </Harness>
         );
 
@@ -89,7 +108,13 @@ describe('SpellMagicFields', () => {
     it('commits CN into casting.magic', () => {
         render(
             <Harness initial={getDefaultSpellFormData()}>
-                {(p) => <SpellMagicFields {...p} conditions={conditions} />}
+                {(p, normalise) => (
+                    <SpellMagicFields
+                        {...p}
+                        conditions={conditions}
+                        normalise={normalise}
+                    />
+                )}
             </Harness>
         );
 
@@ -104,7 +129,13 @@ describe('SpellMagicFields', () => {
     it('toggles the missile and slBonus flags and drops them when cleared', () => {
         render(
             <Harness initial={getDefaultSpellFormData()}>
-                {(p) => <SpellMagicFields {...p} conditions={conditions} />}
+                {(p, normalise) => (
+                    <SpellMagicFields
+                        {...p}
+                        conditions={conditions}
+                        normalise={normalise}
+                    />
+                )}
             </Harness>
         );
 
@@ -136,7 +167,13 @@ describe('SpellMagicFields', () => {
     it('toggles the Undead target tag in the targeting filter and drops an empty filter', () => {
         render(
             <Harness initial={getDefaultSpellFormData()}>
-                {(p) => <SpellMagicFields {...p} conditions={conditions} />}
+                {(p, normalise) => (
+                    <SpellMagicFields
+                        {...p}
+                        conditions={conditions}
+                        normalise={normalise}
+                    />
+                )}
             </Harness>
         );
 
@@ -160,10 +197,14 @@ describe('SpellMagicFields', () => {
     it('magic power tab offers auto and system test resolution', () => {
         render(
             <Harness initial={getDefaultSpellFormData()}>
-                {(p) => (
+                {(p, normalise) => (
                     <SpellFormPowerFields
                         {...p}
-                        magic={{ conditions, Fields: SpellMagicFields }}
+                        magic={{
+                            conditions,
+                            Fields: SpellMagicFields,
+                            normalise,
+                        }}
                     />
                 )}
             </Harness>
@@ -210,7 +251,13 @@ describe('SpellMagicFields', () => {
     it('adds a second attribute row (array) and removes back to one (object)', () => {
         render(
             <Harness initial={getDefaultSpellFormData()}>
-                {(p) => <SpellMagicFields {...p} conditions={conditions} />}
+                {(p, normalise) => (
+                    <SpellMagicFields
+                        {...p}
+                        conditions={conditions}
+                        normalise={normalise}
+                    />
+                )}
             </Harness>
         );
 
@@ -256,7 +303,13 @@ describe('SpellMagicFields', () => {
     it('sets the advanced lock and breakOnDamage switches', () => {
         render(
             <Harness initial={getDefaultSpellFormData()}>
-                {(p) => <SpellMagicFields {...p} conditions={conditions} />}
+                {(p, normalise) => (
+                    <SpellMagicFields
+                        {...p}
+                        conditions={conditions}
+                        normalise={normalise}
+                    />
+                )}
             </Harness>
         );
 
@@ -284,5 +337,58 @@ describe('SpellMagicFields', () => {
             lock: true,
             breakOnDamage: true,
         });
+    });
+});
+
+describe('SpellMagicFields in the form of a spell', () => {
+    const stored = (over: Partial<Spell>) =>
+        ({
+            ...formToPayload({ ...getDefaultSpellFormData(), name: 'Bolt' }),
+            id: 's1',
+            ...over,
+        }) as Spell;
+
+    function Form({ spell }: { spell?: Spell }) {
+        const form = useSpellFormState(spell);
+
+        return (
+            <>
+                <output>{form.dirty ? 'dirty' : 'clean'}</output>
+                <p>{form.data.name}</p>
+                <SpellMagicFields
+                    formData={form.data}
+                    setFormData={form.set}
+                    normalise={form.normalise}
+                    conditions={conditions}
+                />
+            </>
+        );
+    }
+
+    const state = () => screen.getByRole('status').textContent;
+
+    it('an untouched new spell has no unsaved changes, an edited one has', () => {
+        render(<Form />);
+
+        expect(state()).toBe('clean');
+
+        fireEvent.click(
+            screen.getByRole('checkbox', { name: 'wfrpMagicEditor.missile' })
+        );
+
+        expect(state()).toBe('dirty');
+    });
+
+    it('a stored spell without magic opens clean and still follows the server', () => {
+        const { rerender } = render(
+            <Form spell={stored({ cost: 'long', resolution: { kind: 'attack' } })} />
+        );
+
+        expect(state()).toBe('clean');
+
+        rerender(<Form spell={stored({ name: 'Ice' })} />);
+
+        expect(screen.getByText('Ice')).toBeTruthy();
+        expect(state()).toBe('clean');
     });
 });

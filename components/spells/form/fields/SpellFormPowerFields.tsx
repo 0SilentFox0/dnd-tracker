@@ -15,6 +15,7 @@ import { Label } from '@/components/ui/label';
 
 export interface SpellMagicSystem {
     conditions: SpellMagicFieldsProps['conditions'];
+    normalise: SpellMagicFieldsProps['normalise'];
     Fields: ComponentType<SpellMagicFieldsProps>;
 }
 
@@ -66,6 +67,7 @@ export function SpellFormPowerFields({
                     formData={formData}
                     setFormData={setFormData}
                     conditions={magic.conditions}
+                    normalise={magic.normalise}
                 />
             )}
             {!utility && (

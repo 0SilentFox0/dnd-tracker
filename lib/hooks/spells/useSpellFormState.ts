@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 
 import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import { defaultSpellForm, spellToForm } from '@/lib/utils/spells/model/form';
-import type { Spell } from '@/types/spells';
+import type { Spell, SpellFormData } from '@/types/spells';
 
 /** Form of a new spell, or of a stored one: it follows the server until the first edit */
 export function useSpellFormState(spell?: Spell) {
@@ -24,5 +24,11 @@ export function useSpellFormState(spell?: Spell) {
         set(next);
     }
 
-    return { data, set, dirty };
+    /** Brings the form to the shape its rule system needs; the seed goes along, so this is no edit */
+    const normalise = (fit: (form: SpellFormData) => SpellFormData) => {
+        setSeed(fit);
+        set(fit);
+    };
+
+    return { data, set, dirty, normalise };
 }

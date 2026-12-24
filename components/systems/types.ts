@@ -238,6 +238,10 @@ export interface ConditionTestPanelProps {
 
 export interface SpellMagicFieldsProps extends SpellFormFieldsProps {
     conditions: readonly SystemConditionInfo[];
+    /** Rewrites the form without counting as an edit of the DM */
+    normalise: (
+        fit: (form: SpellFormFieldsProps['formData']) => SpellFormFieldsProps['formData']
+    ) => void;
 }
 
 export interface DefenseCtx {

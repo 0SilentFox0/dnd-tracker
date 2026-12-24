@@ -21,7 +21,10 @@ import {
     SpellFormBasicFields,
     SpellIconField,
 } from '../fields/SpellFormBasicFields';
-import { SpellFormPowerFields } from '../fields/SpellFormPowerFields';
+import {
+    SpellFormPowerFields,
+    type SpellMagicSystem,
+} from '../fields/SpellFormPowerFields';
 import { SpellFxFields } from '../fields/SpellFxFields';
 import type { SpellFormData } from '../spell-form-defaults';
 import { SPELL_FORM_TAB, type SpellFormTabId } from '../spell-form-tabs';
@@ -39,7 +42,11 @@ import type { IdName } from '@/types/common';
 export interface SpellFormBodyProps {
     campaignId: string;
     spellId?: string;
-    form: { data: SpellFormData; set: (data: SpellFormData) => void };
+    form: {
+        data: SpellFormData;
+        set: (data: SpellFormData) => void;
+        normalise: SpellMagicSystem['normalise'];
+    };
     spellGroups: IdName[];
     submit: {
         id: string;
@@ -69,7 +76,11 @@ export function SpellFormBody({
 
     const magic =
         system?.magic.tested && Fields
-            ? { conditions: system.conditions?.catalog ?? [], Fields }
+            ? {
+                  conditions: system.conditions?.catalog ?? [],
+                  Fields,
+                  normalise: form.normalise,
+              }
             : undefined;
 
     const utility = isUtilitySpell(formData);
