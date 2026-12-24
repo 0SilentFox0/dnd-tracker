@@ -9,8 +9,8 @@ import { testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import { packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { pendingSlot } from '@/systems/morale/__tests__/pending';
-import type { BattleParticipant } from '@/types/battle';
 import { moraleIn } from '@/systems/morale/__tests__/value';
+import type { BattleParticipant } from '@/types/battle';
 
 const angel = resolved({
     id: 'ang',

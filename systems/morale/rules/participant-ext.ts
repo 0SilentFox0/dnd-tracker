@@ -23,7 +23,10 @@ function parseMorale(raw: unknown): MoraleParticipantState | undefined {
 
     return cap === undefined && value === undefined
         ? undefined
-        : { ...(cap !== undefined && { cap }), ...(value !== undefined && { value }) };
+        : {
+              ...(cap !== undefined && { cap }),
+              ...(value !== undefined && { value }),
+          };
 }
 
 export const MORALE_EXT = defineModuleExt<MoraleParticipantState>(

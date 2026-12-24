@@ -10,9 +10,9 @@ import {
     redactPendingForViewer,
 } from '@/lib/utils/battle/view';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import type { BattleParticipant } from '@/types/battle';
-import { MORALE } from '@/systems/morale/rules/participant-ext';
 import { moraleIn } from '@/systems/morale/__tests__/value';
+import { MORALE } from '@/systems/morale/rules/participant-ext';
+import type { BattleParticipant } from '@/types/battle';
 
 const base = createMockParticipant();
 
@@ -334,7 +334,9 @@ describe('statblock numbers (L8b M1/morale)', () => {
         };
 
         expect(
-            moraleIn(redactParticipantsForViewer(player, [ally], DEFAULT_RULES)[0])
+            moraleIn(
+                redactParticipantsForViewer(player, [ally], DEFAULT_RULES)[0]
+            )
         ).toBe(2);
     });
 

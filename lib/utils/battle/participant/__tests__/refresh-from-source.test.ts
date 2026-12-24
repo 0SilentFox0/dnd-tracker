@@ -6,10 +6,10 @@ import {
     resolved,
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import { refreshFromSource } from '@/lib/utils/battle/participant/refresh-from-source';
+import { moraleIn } from '@/systems/morale/__tests__/value';
+import { MORALE } from '@/systems/morale/rules/participant-ext';
 import { slotOf } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import type { BattleParticipant } from '@/types/battle';
-import { MORALE } from '@/systems/morale/rules/participant-ext';
-import { moraleIn } from '@/systems/morale/__tests__/value';
 
 const oldAb = resolved(
     { trigger: { event: 'passive' }, effects: [] },

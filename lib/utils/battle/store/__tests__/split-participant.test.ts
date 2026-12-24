@@ -10,8 +10,8 @@ import {
     hashJson,
     stableStringify,
 } from '@/lib/utils/battle/store/stable-json';
-import type { BattleParticipant } from '@/types/battle';
 import { MORALE } from '@/systems/morale/rules/participant-ext';
+import type { BattleParticipant } from '@/types/battle';
 
 function richParticipant(): BattleParticipant {
     const base = MORALE.with(createMockParticipant(), { cap: 3, value: -1 });

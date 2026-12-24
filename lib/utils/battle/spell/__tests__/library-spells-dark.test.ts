@@ -24,9 +24,9 @@ import { runAdvanceTurnLoop } from '@/lib/utils/battle/turn/run-advance-turn-loo
 import { processStartOfTurn } from '@/lib/utils/battle/turn/start-end';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { packSpell } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
+import { moraleIn } from '@/systems/morale/__tests__/value';
 import { effectiveMorale } from '@/systems/morale/rules/effective-morale';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
-import { moraleIn } from '@/systems/morale/__tests__/value';
 
 const claw = {
     id: 'claw',

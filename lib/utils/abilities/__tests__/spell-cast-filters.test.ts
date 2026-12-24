@@ -5,8 +5,8 @@ import { makeParticipant, resolved } from './fixtures';
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
 import { AbilitySchema } from '@/lib/utils/abilities/schema';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import type { AbilityEvent } from '@/types/abilities';
 import { moraleIn } from '@/systems/morale/__tests__/value';
+import type { AbilityEvent } from '@/types/abilities';
 
 const trig = (extra: object) =>
     ({ event: 'spellCast', phase: 'after', role: 'caster', ...extra }) as never;

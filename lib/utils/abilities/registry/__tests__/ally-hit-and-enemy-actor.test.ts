@@ -15,9 +15,9 @@ import {
     TriggerSchema,
 } from '@/lib/utils/abilities/schema';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { moraleIn } from '@/systems/morale/__tests__/value';
 import type { AbilityEvent } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
-import { moraleIn } from '@/systems/morale/__tests__/value';
 
 const hit = (targetId: string, actorId = 'e'): AbilityEvent => ({
     type: 'hit',

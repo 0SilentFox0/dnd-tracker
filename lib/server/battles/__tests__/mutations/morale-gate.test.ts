@@ -8,9 +8,9 @@ import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mut
 import { moveMutation } from '@/lib/server/battles/mutations/move/move-mutation';
 import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
 import { pendingSlot } from '@/systems/morale/__tests__/pending';
+import { MORALE } from '@/systems/morale/rules/participant-ext';
 import { MORALE_FIRST } from '@/systems/morale/rules/turn/gate';
 import type { BattleParticipant } from '@/types/battle';
-import { MORALE } from '@/systems/morale/rules/participant-ext';
 
 const map = { cols: 10, rows: 5, background: null, opacity: 0.3 };
 

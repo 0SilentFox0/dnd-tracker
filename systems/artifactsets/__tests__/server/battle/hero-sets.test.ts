@@ -23,10 +23,10 @@ import { participantImmuneToSpell } from '@/lib/utils/battle/spell/spell-immunit
 import { spellTargetingFor } from '@/lib/utils/battle/spell/spell-targeting';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { HEROES, packAbilities } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
-import type { AbilityEvent } from '@/types/abilities';
-import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import { moraleIn } from '@/systems/morale/__tests__/value';
 import { MORALE } from '@/systems/morale/rules/participant-ext';
+import type { AbilityEvent } from '@/types/abilities';
+import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 function abilitiesOf(setKey: string): {
     pieces: Record<string, Ability[]>;

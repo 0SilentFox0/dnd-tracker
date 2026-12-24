@@ -41,13 +41,43 @@ describe('moraleCheck trigger of the module', () => {
     });
 
     it.each([
-        ['own success', { result: 'success', whose: 'self' }, 'me', 'success', true],
-        ['own failure', { result: 'success', whose: 'self' }, 'me', 'fail', false],
+        [
+            'own success',
+            { result: 'success', whose: 'self' },
+            'me',
+            'success',
+            true,
+        ],
+        [
+            'own failure',
+            { result: 'success', whose: 'self' },
+            'me',
+            'fail',
+            false,
+        ],
         ['any result', { result: 'any', whose: 'self' }, 'me', 'fail', true],
-        ['an ally, not self', { result: 'any', whose: 'self' }, 'ally', 'fail', false],
+        [
+            'an ally, not self',
+            { result: 'any', whose: 'self' },
+            'ally',
+            'fail',
+            false,
+        ],
         ['an ally', { result: 'fail', whose: 'ally' }, 'ally', 'fail', true],
-        ['the owner is not its own ally', { result: 'any', whose: 'ally' }, 'me', 'fail', false],
-        ['a foe is not an ally', { result: 'any', whose: 'ally' }, 'foe', 'fail', false],
+        [
+            'the owner is not its own ally',
+            { result: 'any', whose: 'ally' },
+            'me',
+            'fail',
+            false,
+        ],
+        [
+            'a foe is not an ally',
+            { result: 'any', whose: 'ally' },
+            'foe',
+            'fail',
+            false,
+        ],
     ] as const)('%s', (_name, trigger, actorId, result, expected) => {
         expect(matches(trigger, actorId, result)).toBe(expected);
     });

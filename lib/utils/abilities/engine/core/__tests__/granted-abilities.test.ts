@@ -19,9 +19,9 @@ import {
 import type { Ability } from '@/lib/utils/abilities/schema';
 import { splitParticipant } from '@/lib/utils/battle/store/split-participant';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { moraleIn } from '@/systems/morale/__tests__/value';
 import type { AbilityEvent, ResolvedAbility } from '@/types/abilities';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
-import { moraleIn } from '@/systems/morale/__tests__/value';
 
 const ctx = { round: 1, rng: seq(0), rules: DEFAULT_RULES };
 

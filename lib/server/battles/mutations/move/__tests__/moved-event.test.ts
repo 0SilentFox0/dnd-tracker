@@ -4,9 +4,9 @@ import { context, goblin, hero } from '../../../__tests__/mutations/fixtures';
 import { moveMutation } from '../move-mutation';
 
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
+import { moraleIn } from '@/systems/morale/__tests__/value';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
-import { moraleIn } from '@/systems/morale/__tests__/value';
 
 const map: BattleMapConfig = {
     cols: 10,

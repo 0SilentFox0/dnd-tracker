@@ -16,8 +16,8 @@ import {
     processStartOfTurn,
 } from '@/lib/utils/battle/turn/start-end';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { applyPendingMoraleCheck } from '@/systems/morale/rules/turn/apply-pending';
 import { moraleIn } from '@/systems/morale/__tests__/value';
+import { applyPendingMoraleCheck } from '@/systems/morale/rules/turn/apply-pending';
 
 describe('turn events', () => {
     it('turnStart лікує, perTurn скидається', () => {

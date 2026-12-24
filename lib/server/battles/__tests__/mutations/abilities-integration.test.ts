@@ -11,9 +11,9 @@ import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-
 import { resolved, seq } from '@/lib/utils/abilities/__tests__/fixtures';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
+import { moraleIn } from '@/systems/morale/__tests__/value';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
-import { moraleIn } from '@/systems/morale/__tests__/value';
 
 const sword = {
     id: 'sword',

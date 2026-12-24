@@ -55,9 +55,7 @@ describe('effectiveMorale', () => {
 
     it('moraleCap 0 pins morale to 0; cap 2 clamps to ±2; unset falls back to 3', () => {
         const capped = (p: BattleParticipant, cap?: number) =>
-            cap === undefined
-                ? p
-                : MORALE.with(p, { ...MORALE.of(p), cap });
+            cap === undefined ? p : MORALE.with(p, { ...MORALE.of(p), cap });
 
         expect(
             effectiveMorale(capped(timed(withMorale(3), 1), 0), []).value

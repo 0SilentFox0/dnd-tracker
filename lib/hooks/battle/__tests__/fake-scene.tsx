@@ -19,6 +19,7 @@ import {
     turnQueue,
 } from '@/lib/utils/battle/view';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { MORALE } from '@/systems/morale/rules/participant-ext';
 import { sceneOf } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import type { SceneMomentum } from '@/systems/wfrp/rules/slots';
 import type { ResolvedAbility } from '@/types/abilities';
@@ -26,7 +27,6 @@ import type { BattleScene } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle-actions';
 import type { ResultFx } from '@/types/battle-scene';
-import { MORALE } from '@/systems/morale/rules/participant-ext';
 
 export interface FakeSceneOptions {
     locale?: 'uk' | 'en';

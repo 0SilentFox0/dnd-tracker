@@ -13,9 +13,9 @@ import { castSpell } from '@/lib/utils/battle/spell';
 import { advanceTurn } from '@/lib/utils/battle/turn/advance-turn';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { moraleIn } from '@/systems/morale/__tests__/value';
 import type { AbilityEvent } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
-import { moraleIn } from '@/systems/morale/__tests__/value';
 
 const morale = (delta: number) => [{ kind: 'changeMorale' as const, delta }];
 

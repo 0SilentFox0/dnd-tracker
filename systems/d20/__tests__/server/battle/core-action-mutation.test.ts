@@ -8,8 +8,8 @@ import {
 import { BattleAccessError } from '@/lib/utils/battle/store';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { coreActionMutation } from '@/systems/d20/server/battle/core-action-mutation';
-import { MORALE_FIRST } from '@/systems/morale/rules/turn/gate';
 import { MORALE } from '@/systems/morale/rules/participant-ext';
+import { MORALE_FIRST } from '@/systems/morale/rules/turn/gate';
 
 const on = (over: Parameters<typeof context>[0] = {}) => {
     const base = context(over);

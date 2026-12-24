@@ -8,8 +8,8 @@ import { legendaryMutation } from '@/lib/server/battles/mutations/core-action/le
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import { BattleAccessError } from '@/lib/utils/battle/store';
-import type { BattleParticipant } from '@/types/battle';
 import { moraleIn } from '@/systems/morale/__tests__/value';
+import type { BattleParticipant } from '@/types/battle';
 
 const wing = resolved({
     id: 'wing',

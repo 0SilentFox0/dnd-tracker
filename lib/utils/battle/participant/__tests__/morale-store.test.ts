@@ -7,8 +7,8 @@ import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/
 import type { UnitFromPrisma } from '@/lib/utils/battle/types/participant';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { readStoredColumn } from '@/lib/utils/rules/systems/stored-columns';
-import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { moraleIn } from '@/systems/morale/__tests__/value';
+import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 
 const rules = parseRules({ system: { key: 'homm' } });
 

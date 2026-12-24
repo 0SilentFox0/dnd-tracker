@@ -5,9 +5,9 @@ import { makeParticipant, resolved, seq } from './fixtures';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { moraleIn } from '@/systems/morale/__tests__/value';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
-import { moraleIn } from '@/systems/morale/__tests__/value';
 
 const map: BattleMapConfig = {
     cols: 10,

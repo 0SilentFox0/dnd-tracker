@@ -82,7 +82,8 @@ export const moralePart: ParticipantPart<{ characteristics?: unknown }> = (
 ) =>
     MORALE.with(p, {
         cap: rules.morale.enabled ? rules.morale.cap : 0,
-        value: readStoredColumn(rules, row, STORED_COLUMN.morale, 'number') ?? 0,
+        value:
+            readStoredColumn(rules, row, STORED_COLUMN.morale, 'number') ?? 0,
     });
 
 /** A row from before the slot entry comes in with the column's value alone; its first turn stores the cap too */

@@ -16,16 +16,15 @@ interface ParticipantColumn extends ColumnMeta {
     slotKey: string;
 }
 
-export type ParticipantColumnName =
-    (typeof SYSTEM_META)[number] extends infer M
-        ? M extends {
-              readonly participantColumns: readonly {
-                  readonly column: infer C extends string;
-              }[];
-          }
-            ? C
-            : never
-        : never;
+export type ParticipantColumnName = (typeof SYSTEM_META)[number] extends infer M
+    ? M extends {
+          readonly participantColumns: readonly {
+              readonly column: infer C extends string;
+          }[];
+      }
+        ? C
+        : never
+    : never;
 
 export type ModuleColumns = Record<ParticipantColumnName, number>;
 

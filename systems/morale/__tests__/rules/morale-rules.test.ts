@@ -7,11 +7,11 @@ import {
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { moraleIn } from '@/systems/morale/__tests__/value';
 import { awaitsMoraleCheck } from '@/systems/morale/rules/awaits-check';
 import { effectiveMorale } from '@/systems/morale/rules/effective-morale';
 import { MORALE } from '@/systems/morale/rules/participant-ext';
 import type { BattleParticipant } from '@/types/battle';
-import { moraleIn } from '@/systems/morale/__tests__/value';
 
 function withCap(
     morale: number,

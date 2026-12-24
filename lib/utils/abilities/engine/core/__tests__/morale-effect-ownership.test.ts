@@ -68,7 +68,11 @@ describe('inactive-module effects never run', () => {
                 runAbilities(
                     [o],
                     { type: 'roundStart' },
-                    { rules: { ...DEFAULT_RULES, system }, round: 2, rng: seq(0) }
+                    {
+                        rules: { ...DEFAULT_RULES, system },
+                        round: 2,
+                        rng: seq(0),
+                    }
                 ).participants[0]
             );
 

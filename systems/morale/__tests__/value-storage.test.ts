@@ -177,7 +177,11 @@ describe('changeMorale in a battle', () => {
                     ),
                 },
             ],
-            { scene, participants: [changed], pending: [] } as unknown as LoadedBattle
+            {
+                scene,
+                participants: [changed],
+                pending: [],
+            } as unknown as LoadedBattle
         );
 
         expect(restored.participants.map(moraleIn)).toEqual([1]);

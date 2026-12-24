@@ -82,8 +82,7 @@ describe('morale module on d20', () => {
     });
 
     const capWritten = (rules: Ruleset) =>
-        MORALE.of(moralePart(hero, { row: {}, rules, refs: {} }))
-            ?.cap;
+        MORALE.of(moralePart(hero, { row: {}, rules, refs: {} }))?.cap;
 
     it('the module sets the cap from the rules, or 0 when morale is off', () => {
         const part = ruleSystemOf(withMorale).participant?.fromCharacter;

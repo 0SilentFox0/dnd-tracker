@@ -19,10 +19,10 @@ import {
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { CRITICAL_FAIL_EFFECTS, CRITICAL_SUCCESS_EFFECTS } from '@/systems/d20/rules/crit/attack-table';
+import { moraleIn } from '@/systems/morale/__tests__/value';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { CriticalEffect } from '@/types/battle-crits';
-import { moraleIn } from '@/systems/morale/__tests__/value';
 
 const sword: BattleAttack = {
     id: 'sw',

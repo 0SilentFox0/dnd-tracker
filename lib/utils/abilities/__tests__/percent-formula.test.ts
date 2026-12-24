@@ -7,8 +7,8 @@ import { textOf } from '@/lib/i18n/test/text';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { describeEffect as describeEffectSegments } from '@/lib/utils/abilities/registry/effects';
 import { renderSegments } from '@/lib/utils/abilities/segments';
-import type { BattleParticipant } from '@/types/battle';
 import { MORALE } from '@/systems/morale/rules/participant-ext';
+import type { BattleParticipant } from '@/types/battle';
 
 const t = await ukT();
 

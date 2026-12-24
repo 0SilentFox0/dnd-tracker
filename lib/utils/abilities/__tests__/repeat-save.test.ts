@@ -5,9 +5,9 @@ import { makeEffect, makeParticipant, resolved, seq } from './fixtures';
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
 import type { EffectMatch } from '@/lib/utils/abilities/schema';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { moraleIn } from '@/systems/morale/__tests__/value';
 import type { AbilityEvent } from '@/types/abilities';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
-import { moraleIn } from '@/systems/morale/__tests__/value';
 
 const repeat = (match: EffectMatch) =>
     resolved({

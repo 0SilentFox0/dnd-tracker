@@ -44,7 +44,11 @@ describe('module columns of battle_participants', () => {
         ['no entry', slot(), 0],
         ['the cap alone', slot({ cap: 3 }), 0],
         ['a value', slot({ cap: 3, value: -2 }), -2],
-        ['a fraction is rounded for the integer column', slot({ value: 1.6 }), 2],
+        [
+            'a fraction is rounded for the integer column',
+            slot({ value: 1.6 }),
+            2,
+        ],
         ['a slot of another base', foreign, 0],
     ])('column value: %s', (_name, system, morale) => {
         expect(moduleColumnsOf(system)).toEqual({ morale });
@@ -96,9 +100,9 @@ describe('a column of a live participant', () => {
         const p = withSlot(slot({ cap: 3, value: 0.4 }));
 
         expect(columnValueOf(p, 'morale')).toBe(0.4);
-        expect(
-            withColumnValue(p, 'morale', 2).battleData.system
-        ).toEqual(slot({ cap: 3, value: 2 }));
+        expect(withColumnValue(p, 'morale', 2).battleData.system).toEqual(
+            slot({ cap: 3, value: 2 })
+        );
     });
 
     it('has no value and takes none in a slot of another base or under an unknown name', () => {

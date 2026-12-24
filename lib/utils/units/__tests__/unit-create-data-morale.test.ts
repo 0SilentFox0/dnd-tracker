@@ -71,7 +71,9 @@ describe('morale stored in ext', () => {
     it('a zero of a module outside the composition does not touch the stored value', () => {
         const row = { characteristics: { ext: { morale: { value: 3 } } } };
 
-        expect(storedColumnWrite(campaignOf('wfrp').rules, row, 'morale', 0)).toEqual({});
+        expect(
+            storedColumnWrite(campaignOf('wfrp').rules, row, 'morale', 0)
+        ).toEqual({});
         expect(storedColumnWrite(homm.rules, row, 'morale', 0)).toEqual({
             characteristics: { ext: { morale: { value: 0 } } },
         });
