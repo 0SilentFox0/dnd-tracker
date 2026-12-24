@@ -1,5 +1,13 @@
 import { staticEffectStrength } from './effect-strength';
-import { resolveFlat } from './flat';
+import {
+    type EntryMeta,
+    matchesQuery,
+    type ModifierContext,
+    type ModifierEntry,
+    modifierEntryOf,
+    type ModifierQuery,
+    targetOfQuery,
+} from './modifier-entry';
 import {
     findParticipant,
     isActive,
@@ -8,11 +16,9 @@ import {
     resolvedAbilitiesOf,
 } from './participants';
 
-import type { AbilityKey } from '@/lib/constants/abilities';
 import { textRef } from '@/lib/i18n/text-ref';
 import { abilityLabel } from '@/lib/utils/abilities/build/resolve';
 import { legacyActiveEffectModifiers } from '@/lib/utils/abilities/engine/effects/legacy-active-effects';
-import { countMarks } from '@/lib/utils/abilities/engine/effects/marks';
 import { liveActiveEffects } from '@/lib/utils/abilities/engine/effects/zone-effects';
 import {
     evaluateCondition,
@@ -21,7 +27,6 @@ import {
 import type {
     AnyEffect,
     AttackKind,
-    DamageKind,
     FlagEffect,
     FlagKey,
     StaticEffect,
@@ -29,58 +34,11 @@ import type {
 } from '@/lib/utils/abilities/schema';
 import { isBakedStat } from '@/lib/utils/abilities/schema/kinds';
 import { effectName } from '@/lib/utils/battle/common/terms';
-import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
-import type {
-    AbilityEvent,
-    AbilitySource,
-    ResolvedAbility,
-} from '@/types/abilities';
+import type { AbilityEvent, ResolvedAbility } from '@/types/abilities';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
-export type ModifierQuery =
-    | {
-          stat: StatKey;
-          attackKind?: AttackKind;
-          saveAbility?: AbilityKey;
-          skill?: SkillKey;
-          checkAbility?: AbilityKey;
-      }
-    | { stats: readonly StatKey[] }
-    | {
-          damage: {
-              kind: DamageKind;
-              school?: string | null;
-              targetId?: string;
-              ability?: AbilityKey;
-          };
-      }
-    | { flag: FlagKey }
-    | { flags: readonly FlagKey[] }
-    | { systemKind: string; event?: AbilityEvent | null };
-
-export interface ModifierEntry {
-    label: LogLine;
-    sourceType: AbilitySource['type'] | 'effect' | 'action';
-    flat: number;
-    percent: number;
-    atLeast?: number;
-    roll?: string;
-    times?: number;
-    flag?: FlagEffect;
-    icon?: string | null;
-    source?: LogLine;
-    condition?: string;
-    effect?: AnyEffect;
-    stat?: StatKey;
-    ownerId?: string;
-    ability?: Pick<ResolvedAbility, 'key' | 'limits'>;
-}
-
-type EntryMeta = Pick<
-    ModifierEntry,
-    'label' | 'sourceType' | 'icon' | 'source' | 'condition' | 'ability'
->;
+export type { ModifierEntry, ModifierQuery } from './modifier-entry';
 
 export interface DiceBonus {
     dice: string;
@@ -95,58 +53,6 @@ export interface ModifierResult {
     flags: FlagEffect[];
     entries: ModifierEntry[];
     rolls: DiceBonus[];
-}
-
-function matchesQuery(effect: AnyEffect, query: ModifierQuery): boolean {
-    if ('systemKind' in query) return effect.kind === query.systemKind;
-
-    if ('stats' in query)
-        return (
-            effect.kind === 'modifyStat' &&
-            query.stats.includes(effect.stat) &&
-            !effect.saveAbility &&
-            !effect.skill &&
-            !effect.checkAbility &&
-            !effect.attackKind
-        );
-
-    if ('stat' in query) {
-        return (
-            effect.kind === 'modifyStat' &&
-            effect.stat === query.stat &&
-            (!effect.saveAbility || effect.saveAbility === query.saveAbility) &&
-            (!effect.skill || effect.skill === query.skill) &&
-            (!effect.checkAbility ||
-                effect.checkAbility === query.checkAbility) &&
-            (!effect.attackKind ||
-                !query.attackKind ||
-                effect.attackKind === query.attackKind)
-        );
-    }
-
-    if ('damage' in query) {
-        if (effect.kind !== 'damageBonus') return false;
-
-        const { kind, school, ability } = query.damage;
-
-        const f = effect.filter;
-
-        const kindOk =
-            f.kind === 'all' ||
-            f.kind === kind ||
-            (f.kind === 'physical' && kind !== 'magic');
-
-        return (
-            kindOk &&
-            !(kind === 'magic' && f.school && school && f.school !== school) &&
-            !(f.ability && ability && f.ability !== ability)
-        );
-    }
-
-    if ('flags' in query)
-        return effect.kind === 'flag' && query.flags.includes(effect.flag);
-
-    return effect.kind === 'flag' && effect.flag === query.flag;
 }
 
 const outOfPlay = (source: BattleParticipant, subject: BattleParticipant) =>
@@ -186,6 +92,11 @@ export function auraKey(ability: ResolvedAbility): string {
     return /^a\d+$/.test(ability.id) ? ability.key : ability.id;
 }
 
+interface ModifierScan extends ModifierContext {
+    subject: BattleParticipant;
+    result: ModifierResult;
+}
+
 export function collectModifiers(
     participants: BattleParticipant[],
     participantId: string,
@@ -205,208 +116,168 @@ export function collectModifiers(
 
     if (!subject) return result;
 
-    const push = (entry: ModifierEntry) => {
-        if (entry.flag) result.flags.push(entry.flag);
+    const scan: ModifierScan = { participants, subject, query, result };
 
-        result.flat += entry.flat;
-        result.percent += entry.percent;
+    if (!('stat' in query && isBakedStat(query.stat))) addPassives(scan);
 
-        if (entry.atLeast !== undefined)
-            result.atLeast = Math.max(result.atLeast ?? 0, entry.atLeast);
+    addActiveEffects(scan, opts.suppressed);
 
-        if (entry.roll)
-            result.rolls.push({
-                dice: entry.roll,
-                times: entry.times ?? 1,
-                label: entry.label,
-            });
+    for (const effect of extra)
+        addEffect(scan, effect, subject, {
+            label: textRef('abilityText.thisAction'),
+            sourceType: 'action',
+        });
 
-        result.entries.push(entry);
-    };
+    return result;
+}
 
-    const entryOf = (
-        effect: AnyEffect,
-        owner: BattleParticipant,
-        meta: EntryMeta
-    ): ModifierEntry | null => {
-        if (!matchesQuery(effect, query)) return null;
+function pushEntry(result: ModifierResult, entry: ModifierEntry): void {
+    if (entry.flag) result.flags.push(entry.flag);
 
-        if ('systemKind' in query) {
-            const { ability, ...rest } = meta;
+    result.flat += entry.flat;
+    result.percent += entry.percent;
 
-            return {
-                ...rest,
-                flat: 0,
-                percent: 0,
-                effect,
-                ownerId: owner.basicInfo.id,
-                ...(ability && { ability }),
-            };
+    if (entry.atLeast !== undefined)
+        result.atLeast = Math.max(result.atLeast ?? 0, entry.atLeast);
+
+    if (entry.roll)
+        result.rolls.push({
+            dice: entry.roll,
+            times: entry.times ?? 1,
+            label: entry.label,
+        });
+
+    result.entries.push(entry);
+}
+
+function addEffect(
+    scan: ModifierScan,
+    effect: AnyEffect,
+    owner: BattleParticipant,
+    meta: EntryMeta
+): void {
+    const entry = modifierEntryOf(effect, owner, meta, scan);
+
+    if (entry) pushEntry(scan.result, entry);
+}
+
+interface AuraEntries {
+    entries: ModifierEntry[];
+    strength: number;
+}
+
+/** Passive abilities of everyone in play; of the same aura only the strongest counts. */
+function addPassives(scan: ModifierScan): void {
+    const { participants, subject, result } = scan;
+
+    const auras = new Map<string, AuraEntries>();
+
+    for (const source of participants) {
+        if (source !== subject && !isActive(source)) continue;
+
+        for (const ability of resolvedAbilitiesOf(source)) {
+            if (!passiveHolds(scan, source, ability)) continue;
+
+            const aura = addPassive(scan, source, ability);
+
+            if (aura.entries.length === 0) continue;
+
+            const key = auraKey(ability);
+
+            const kept = auras.get(key);
+
+            if (!kept || aura.strength > kept.strength) auras.set(key, aura);
         }
-
-        const staticEffect = effect as StaticEffect;
-
-        if (staticEffect.kind === 'flag')
-            return { ...meta, flat: 0, percent: 0, flag: staticEffect };
-
-        let multiplier = 1;
-
-        if (staticEffect.kind === 'damageBonus' && staticEffect.perMark) {
-            const targetId =
-                'damage' in query ? query.damage.targetId : undefined;
-
-            multiplier = targetId
-                ? countMarks(
-                      findParticipant(participants, targetId),
-                      staticEffect.perMark,
-                      owner.basicInfo.id
-                  )
-                : 0;
-
-            if (multiplier === 0) return null;
-        }
-
-        const flat =
-            (staticEffect.flat !== undefined ? resolveFlat(staticEffect.flat, owner) : 0) *
-            multiplier;
-
-        const percent =
-            (staticEffect.percent !== undefined
-                ? resolveFlat(staticEffect.percent, owner)
-                : 0) * multiplier;
-
-        return {
-            ...meta,
-            flat,
-            percent,
-            ...(staticEffect.kind === 'modifyStat' &&
-                'stats' in query && { stat: staticEffect.stat }),
-            ...(staticEffect.kind === 'modifyStat' &&
-                staticEffect.atLeast !== undefined && { atLeast: staticEffect.atLeast }),
-            ...(staticEffect.roll !== undefined && {
-                roll: staticEffect.roll,
-                times: multiplier,
-            }),
-        };
-    };
-
-    const add = (
-        effect: AnyEffect,
-        owner: BattleParticipant,
-        meta: EntryMeta
-    ) => {
-        const entry = entryOf(effect, owner, meta);
-
-        if (entry) push(entry);
-    };
-
-    const isSystemQuery = 'systemKind' in query;
-
-    const skipPassive = 'stat' in query && isBakedStat(query.stat);
-
-    if (!skipPassive) {
-        const auras = new Map<
-            string,
-            { entries: ModifierEntry[]; strength: number }
-        >();
-
-        for (const source of participants) {
-            if (source !== subject && !isActive(source)) continue;
-
-            for (const ability of resolvedAbilitiesOf(source)) {
-                if (
-                    ability.trigger.event !== 'passive' ||
-                    !ability.effects.some((e) => matchesQuery(e, query))
-                )
-                    continue;
-
-                const targetId =
-                    'damage' in query ? query.damage.targetId : undefined;
-
-                const event: AbilityEvent | null =
-                    isSystemQuery && query.event
-                        ? query.event
-                        : hasCreatureTypeCondition(ability.condition) &&
-                            targetId
-                          ? {
-                                type: 'spellCast' as const,
-                                phase: 'before' as const,
-                                actorId: source.basicInfo.id,
-                                targetIds: [targetId],
-                            }
-                          : null;
-
-                if (
-                    ability.condition &&
-                    !evaluateCondition(ability.condition, {
-                        owner: source,
-                        event,
-                        participants,
-                    })
-                )
-                    continue;
-
-                const auraEntries: ModifierEntry[] = [];
-
-                let auraStrength = 0;
-
-                for (const effect of ability.effects) {
-                    if (
-                        !appliesTo(
-                            (effect as { target?: StaticEffect['target'] })
-                                .target,
-                            source,
-                            subject
-                        )
-                    )
-                        continue;
-
-                    const entry = entryOf(effect, source, {
-                        label: abilityLabel(ability),
-                        sourceType: ability.source.type,
-                        icon: ability.source.icon,
-                        source: ability.source.label ?? ability.source.name,
-                        ...(isSystemQuery && {
-                            ability: { key: ability.key, limits: ability.limits },
-                        }),
-                    });
-
-                    if (!entry) continue;
-
-                    if (isSystemQuery) {
-                        push(entry);
-                    } else if (
-                        isAuraTarget((effect as StaticEffect).target)
-                    ) {
-                        auraEntries.push(entry);
-                        auraStrength += staticEffectStrength(
-                            effect as StaticEffect,
-                            source
-                        );
-                    } else {
-                        push(entry);
-                    }
-                }
-
-                if (auraEntries.length === 0) continue;
-
-                const key = auraKey(ability);
-
-                const kept = auras.get(key);
-
-                if (!kept || auraStrength > kept.strength)
-                    auras.set(key, {
-                        entries: auraEntries,
-                        strength: auraStrength,
-                    });
-            }
-        }
-
-        for (const { entries } of auras.values()) entries.forEach(push);
     }
 
+    for (const { entries } of auras.values())
+        for (const entry of entries) pushEntry(result, entry);
+}
+
+function passiveHolds(
+    { participants, query }: ModifierScan,
+    source: BattleParticipant,
+    { trigger, effects, condition }: ResolvedAbility
+): boolean {
+    if (
+        trigger.event !== 'passive' ||
+        !effects.some((e) => matchesQuery(e, query))
+    )
+        return false;
+
+    if (!condition) return true;
+
+    const targetId = targetOfQuery(query);
+
+    const event: AbilityEvent | null =
+        'systemKind' in query && query.event
+            ? query.event
+            : hasCreatureTypeCondition(condition) && targetId
+              ? {
+                    type: 'spellCast' as const,
+                    phase: 'before' as const,
+                    actorId: source.basicInfo.id,
+                    targetIds: [targetId],
+                }
+              : null;
+
+    return evaluateCondition(condition, { owner: source, event, participants });
+}
+
+/** Adds the ability's own bonuses at once and returns the aura ones, which compete with other sources. */
+function addPassive(
+    scan: ModifierScan,
+    source: BattleParticipant,
+    ability: ResolvedAbility
+): AuraEntries {
+    const isSystemQuery = 'systemKind' in scan.query;
+
+    const aura: AuraEntries = { entries: [], strength: 0 };
+
+    for (const effect of ability.effects) {
+        const { target } = effect as { target?: StaticEffect['target'] };
+
+        if (!appliesTo(target, source, scan.subject)) continue;
+
+        const entry = modifierEntryOf(
+            effect,
+            source,
+            {
+                label: abilityLabel(ability),
+                sourceType: ability.source.type,
+                icon: ability.source.icon,
+                source: ability.source.label ?? ability.source.name,
+                ...(isSystemQuery && {
+                    ability: { key: ability.key, limits: ability.limits },
+                }),
+            },
+            scan
+        );
+
+        if (!entry) continue;
+
+        if (isSystemQuery || !isAuraTarget(target)) {
+            pushEntry(scan.result, entry);
+        } else {
+            aura.entries.push(entry);
+            aura.strength += staticEffectStrength(
+                effect as StaticEffect,
+                source
+            );
+        }
+    }
+
+    return aura;
+}
+
+function addActiveEffects(
+    scan: ModifierScan,
+    suppressed: ((effect: ActiveEffect) => boolean) | undefined
+): void {
+    const { participants, subject } = scan;
+
     for (const ae of liveActiveEffects(subject, participants)) {
-        if (ae.suppressedUntil !== undefined || opts.suppressed?.(ae)) continue;
+        if (ae.suppressedUntil !== undefined || suppressed?.(ae)) continue;
 
         const owner =
             (ae.zone && findParticipant(participants, ae.zone.ownerId)) ||
@@ -421,7 +292,7 @@ export function collectModifiers(
 
         for (const effect of ae.abilityEffects ??
             legacyActiveEffectModifiers(ae))
-            add(effect, owner, {
+            addEffect(scan, effect, owner, {
                 label: effectName(ae),
                 sourceType: 'effect',
                 icon: ae.icon ?? ae.source?.icon,
@@ -429,14 +300,6 @@ export function collectModifiers(
                 ...(condition && { condition }),
             });
     }
-
-    for (const effect of extra)
-        add(effect, subject, {
-            label: textRef('abilityText.thisAction'),
-            sourceType: 'action',
-        });
-
-    return result;
 }
 
 export function statWithModifiers(
