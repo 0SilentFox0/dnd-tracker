@@ -4,8 +4,7 @@ import { SystemDmPage } from '@/components/systems/SystemDmPage';
 import { getRequestLocale } from '@/lib/i18n/request-locale';
 import { getTranslator } from '@/lib/i18n/translator';
 import { requireCampaignDM } from '@/lib/server/campaigns/access';
-import { findBackgroundRow } from '@/lib/server/content/page-rows';
-import { toBackgroundData } from '@/lib/utils/backgrounds/row';
+import { systemServerOf } from '@/lib/server/systems/registry';
 import { parseRules } from '@/lib/utils/rules/schema';
 
 export default async function EditBackgroundPage({
@@ -17,7 +16,9 @@ export default async function EditBackgroundPage({
 
     const { campaign } = await requireCampaignDM(id);
 
-    if (!parseRules(campaign.rules).classes.enabled)
+    const rules = parseRules(campaign.rules);
+
+    if (!rules.classes.enabled)
         return (
             <p className="p-4">
                 {(await getTranslator(await getRequestLocale(), 'backgrounds'))(
@@ -26,19 +27,20 @@ export default async function EditBackgroundPage({
             </p>
         );
 
-    const row = await findBackgroundRow(id, backgroundId);
+    const page = await systemServerOf(rules).dmPages?.backgrounds?.({
+        campaignId: id,
+        rest: [backgroundId],
+    });
 
-    if (!row) redirect(`/campaigns/${id}/dm/backgrounds`);
+    if (!page) redirect(`/campaigns/${id}/dm/backgrounds`);
 
     return (
-        <>
-            <SystemDmPage
-                campaignId={id}
-                section="backgrounds"
-                system={parseRules(campaign.rules).system}
-                view={{ type: 'edit', id: backgroundId }}
-                data={toBackgroundData(row)}
-            />
-        </>
+        <SystemDmPage
+            campaignId={id}
+            section="backgrounds"
+            system={rules.system}
+            view={page.view}
+            data={page.data}
+        />
     );
 }

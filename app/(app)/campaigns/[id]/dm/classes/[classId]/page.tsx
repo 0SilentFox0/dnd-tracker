@@ -4,8 +4,7 @@ import { ReadOnlyContent } from '@/components/common/shell/ReadOnlyContent';
 import { OnboardingHint } from '@/components/onboarding/OnboardingHint';
 import { SystemDmPage } from '@/components/systems/SystemDmPage';
 import { requireCampaignMember } from '@/lib/server/campaigns/access';
-import { findClassRow } from '@/lib/server/content/page-rows';
-import { toGameClassData } from '@/lib/utils/characters/classes/row';
+import { systemServerOf } from '@/lib/server/systems/registry';
 import { parseRules } from '@/lib/utils/rules/schema';
 
 export default async function EditClassPage({
@@ -17,9 +16,14 @@ export default async function EditClassPage({
 
     const { campaign } = await requireCampaignMember(id);
 
-    const row = await findClassRow(id, classId);
+    const rules = parseRules(campaign.rules);
 
-    if (!row) redirect(`/campaigns/${id}/dm/classes`);
+    const page = await systemServerOf(rules).dmPages?.classes?.({
+        campaignId: id,
+        rest: [classId],
+    });
+
+    if (!page) redirect(`/campaigns/${id}/dm/classes`);
 
     return (
         <ReadOnlyContent>
@@ -30,9 +34,9 @@ export default async function EditClassPage({
             <SystemDmPage
                 campaignId={id}
                 section="classes"
-                system={parseRules(campaign.rules).system}
-                view={{ type: 'edit', id: classId }}
-                data={toGameClassData(row)}
+                system={rules.system}
+                view={page.view}
+                data={page.data}
             />
         </ReadOnlyContent>
     );

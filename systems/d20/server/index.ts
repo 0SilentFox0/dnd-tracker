@@ -6,6 +6,7 @@ import { classesResource } from './content/classes';
 import { D20_CONTENT } from './content/content-contribution';
 import { prepareClasses } from './hero/load-classes';
 import { D20_BALANCE } from './balance';
+import { backgroundsDmPage, classesDmPage } from './dm-pages';
 import { D20_DRAFTS } from './draft';
 import { D20_HERO_SERVER } from './hero';
 import { D20_OPERATIONS } from './operations';
@@ -34,6 +35,7 @@ export const D20_MODULE_SERVER: SystemServer = {
         backgrounds: { resource: backgroundsResource },
     },
     content: D20_CONTENT,
+    dmPages: { classes: classesDmPage, backgrounds: backgroundsDmPage },
     routes: {
         character: {
             'level-up': { POST: { operation: 'level-up' } },
