@@ -81,6 +81,10 @@ import { PATCHABLE_PARTICIPANT_FIELDS } from '@/lib/utils/battle/store/participa
 import { stableStringify } from '@/lib/utils/battle/store/stable-json';
 import { rollDiceList } from '@/lib/utils/common/dice';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import {
+    columnValueOf,
+    withColumnValue,
+} from '@/lib/utils/rules/systems/participant-columns';
 import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
 import {
     branchLevelNodeId,
@@ -787,10 +791,8 @@ async function racePassivesCheck() {
             check(
                 'Некроманти: мораль завжди 0, імунітет до отрути',
                 hasImmunity(p, 'poison') &&
-                    effectiveMorale(
-                        { ...p, combatStats: { ...p.combatStats, morale: -2 } },
-                        [p]
-                    ).value === 0
+                    effectiveMorale(withColumnValue(p, 'morale', -2), [p])
+                        .value === 0
             );
 
         if (race.slug === 'mages')
@@ -1006,7 +1008,7 @@ async function scenario() {
     check(
         'ignoreMorale: Лірі з моральлю +2 перевірка не потрібна',
         !awaitsMorale('Ліра'),
-        `мораль ${by('Ліра').combatStats.morale}`
+        `мораль ${columnValueOf(by('Ліра'), 'morale')}`
     );
 
     const lyraMorale = await call('morale-check', MORALE, {
@@ -1054,7 +1056,7 @@ async function scenario() {
     check(
         'noNegativeMorale: Мирону з моральлю −2 перевірка не потрібна',
         !awaitsMorale('Мирон'),
-        `мораль ${by('Мирон').combatStats.morale}`
+        `мораль ${columnValueOf(by('Мирон'), 'morale')}`
     );
 
     const myronMorale = await call('morale-check', MORALE, {
