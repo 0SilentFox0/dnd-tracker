@@ -28,6 +28,8 @@ export interface StampAtlas {
     readonly size: { w: number; h: number };
     /** By image name; an image that is not loaded or does not fit has none. */
     readonly entries: ReadonlyMap<string, AtlasEntry>;
+    /** Another number means other entries. */
+    readonly version: number;
     /** Makes room for the images; those used only by automatic stamps are shrunk to `miniPx`. */
     fit(images: Map<string, TexImageSource>, hand: ReadonlySet<string>, auto: ReadonlySet<string>): AtlasChange;
     /** The next `fit` packs a sheet of its own, whatever was there before. */
@@ -119,6 +121,8 @@ export function createStampAtlas(): StampAtlas {
 
     let height = 0;
 
+    let version = 0;
+
     let entries = new Map<string, AtlasEntry>();
 
     /** Names packed small: a hand stamp needs them anew at full size. */
@@ -128,6 +132,7 @@ export function createStampAtlas(): StampAtlas {
     let refused = new Set<string>();
 
     function register(p: Placed): void {
+        version++;
         entries.set(p.name, { u0: p.x, v0: p.y, u1: p.x + p.w, v1: p.y + p.h, nw: p.natural.w, nh: p.natural.h });
 
         if (p.w < p.natural.w || p.h < p.natural.h) small.add(p.name);
@@ -139,6 +144,8 @@ export function createStampAtlas(): StampAtlas {
         entries = new Map();
         small = new Set();
         refused = new Set();
+
+        version++;
 
         const placed = pictures.flatMap((p) => {
             const at = shelf.place(p, ATLAS_MAX_HEIGHT);
@@ -178,6 +185,9 @@ export function createStampAtlas(): StampAtlas {
         },
         get entries() {
             return entries;
+        },
+        get version() {
+            return version;
         },
         fit(images, hand, auto) {
             const wanted = [...new Set([...hand, ...auto])].flatMap((name) => {

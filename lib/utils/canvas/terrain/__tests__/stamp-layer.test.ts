@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { buildStampBatch, createStampCache, STAMP_STRIDE, type StampBatch } from '../stamp-batch';
+import { STAMP_STRIDE } from '../instance-row';
+import { buildStampBatch, createStampCache, type StampBatch } from '../stamp-batch';
 import { createStampLayer } from '../stamp-layer';
 import type { StampProgram } from '../stamp-program';
 

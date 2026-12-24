@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest';
 
-import { buildStampBatch, isSeaStamp, shadowInstanceCount, STAMP_STRIDE } from '../stamp-batch';
+import { STAMP_STRIDE } from '../instance-row';
+import { buildStampBatch, isSeaStamp, shadowInstanceCount } from '../stamp-batch';
 
 import { ATLAS_CARPET, atlasTable, STAMP_LAND_TINT } from '@/lib/constants/terrain/atlas';
 import { STAMP_CATALOG, stampVariants } from '@/lib/constants/terrain/stamps';

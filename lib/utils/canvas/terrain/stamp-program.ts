@@ -1,7 +1,7 @@
 import type { AtlasTone } from '@/lib/constants/terrain/atlas';
 import type { Program } from '@/lib/utils/canvas/gl';
 import { STAMP_FS, STAMP_VS } from '@/lib/utils/canvas/terrain/shaders';
-import { STAMP_STRIDE } from '@/lib/utils/canvas/terrain/stamp-batch';
+import { STAMP_STRIDE } from '@/lib/utils/canvas/terrain/instance-row';
 import { createToneProgram } from '@/lib/utils/canvas/terrain/tone-program';
 
 export interface StampProgram {

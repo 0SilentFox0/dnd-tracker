@@ -2,32 +2,18 @@ import { stampImage } from '@/lib/constants/terrain';
 import { atlasTable, STAMP_HUE } from '@/lib/constants/terrain/atlas';
 import { stampVariants } from '@/lib/constants/terrain/stamps';
 import { atlasToneOf, SEA_STAMP_CATEGORIES } from '@/lib/constants/terrain/world-channels';
+import { type AutoRows, type AutoStampEntry, createAutoRows } from '@/lib/utils/canvas/terrain/auto-rows';
+import { STAMP_STRIDE, type StampRow, writeRow } from '@/lib/utils/canvas/terrain/instance-row';
 import { type AtlasChange, createStampAtlas, type StampAtlas } from '@/lib/utils/canvas/terrain/stamp-atlas';
-import { clearAroundSymbols } from '@/lib/utils/canvas/terrain/stamp-clear';
 import { stampGradeOn } from '@/lib/utils/canvas/terrain/stamp-draw';
 import type { GroundSampler } from '@/lib/utils/canvas/terrain/world/ground-sample';
 import { stampDrawSize } from '@/lib/utils/terrain/stamps';
 import { DESERT_LEVEL, DESERT_MOUNT, desertMountOf, isMountSymbol, isSettlementSymbol, isTreeSymbol, SETTLEMENT_GRADE, SNOW_LEVEL, snowTreeOf } from '@/lib/utils/terrain/world/painted-pick';
 import type { TerrainScene, TerrainStamp } from '@/types/terrain';
 
-export const STAMP_STRIDE = 16;
-
 export const isSeaStamp = (t: string) => (SEA_STAMP_CATEGORIES as readonly string[]).includes(t);
 
-export interface AutoStampEntry {
-    name: string;
-    x: number;
-    y: number;
-    w: number;
-    h: number;
-    /** Catalog scale (like `TerrainStamp.s`): the size follows the image, `w`/`h` are ignored. */
-    k?: number;
-    /** Mirrored flag of a carpet stamp. */
-    f?: 0 | 1;
-    /** Ground colour and grading strength (0 = none) of a painted stamp. */
-    tint?: [number, number, number];
-    grade?: number;
-}
+export type { AutoStampEntry };
 
 /** What the stamps take from the ground of a painted world; any part may be missing. */
 export type StampGround = Partial<Pick<GroundSampler, 'tint' | 'snow' | 'desert' | 'version'>>;
@@ -48,17 +34,8 @@ interface HandStamp {
     item?: Item;
 }
 
-interface Item {
+interface Item extends StampRow {
     name: string;
-    x: number;
-    y: number;
-    w: number;
-    h: number;
-    r: number;
-    f: number;
-    tint: readonly [number, number, number];
-    grade: number;
-    hue: number;
 }
 
 const NO_TINT = [0, 0, 0] as const;
@@ -68,9 +45,14 @@ export interface StampCache {
     atlas: StampAtlas;
     /** Stamps never change in place, so each is looked up once while scene and ground stay as `key` says. */
     hand: { key: string; of: WeakMap<TerrainStamp, HandStamp> };
+    auto: { of: readonly AutoStampEntry[]; rows: AutoRows };
 }
 
-export const createStampCache = (): StampCache => ({ atlas: createStampAtlas(), hand: { key: '', of: new WeakMap() } });
+export const createStampCache = (): StampCache => ({
+    atlas: createStampAtlas(),
+    hand: { key: '', of: new WeakMap() },
+    auto: { of: [], rows: createAutoRows([]) },
+});
 
 const cellPxOf = (scene: TerrainScene) => (scene.battle ? scene.size.w / scene.battle.cols : 16);
 
@@ -147,46 +129,6 @@ function handItems(scene: TerrainScene, hand: HandStamp[], atlas: StampAtlas, gr
     });
 }
 
-function autoItems(scene: TerrainScene, auto: AutoStampEntry[], atlas: StampAtlas): Item[] {
-    return auto.flatMap((a): Item[] => {
-        const e = atlas.entries.get(a.name);
-
-        if (!e) return [];
-
-        const size = a.k === undefined ? a : stampDrawSize({ w: e.nw, h: e.nh }, a.k, scene.size);
-
-        return [{ name: a.name, x: a.x, y: a.y, w: size.w, h: size.h, r: 0, f: a.f ?? 0, tint: a.tint ?? NO_TINT, grade: a.tint ? (a.grade ?? 1) : 0, hue: 0 }];
-    });
-}
-
-function instanceData(items: Item[], { size, entries }: StampAtlas): Float32Array {
-    const data = new Float32Array(items.length * STAMP_STRIDE);
-
-    items.forEach((it, i) => {
-        const e = entries.get(it.name);
-
-        if (!e) return;
-
-        const at = i * STAMP_STRIDE;
-
-        data[at] = it.x;
-        data[at + 1] = it.y;
-        data[at + 2] = it.w;
-        data[at + 3] = it.h;
-        data[at + 4] = it.r;
-        data[at + 5] = it.f;
-        data[at + 6] = it.hue;
-        data[at + 8] = e.u0 / size.w;
-        data[at + 9] = e.v0 / size.h;
-        data[at + 10] = e.u1 / size.w;
-        data[at + 11] = e.v1 / size.h;
-        data.set(it.tint, at + 12);
-        data[at + 15] = it.grade;
-    });
-
-    return data;
-}
-
 export function buildStampBatch(
     scene: TerrainScene,
     stamps: TerrainStamp[],
@@ -201,15 +143,23 @@ export function buildStampBatch(
 
     const hand = resolveStamps(scene, stamps, ground, cache.hand.of);
 
-    const kept = stampGradeOn(scene) ? clearAroundSymbols(auto, stamps, scene.style, scene.size) : auto;
+    if (cache.auto.of !== auto) cache.auto = { of: auto, rows: createAutoRows(auto) };
 
-    const { atlas } = cache;
+    const { atlas, auto: { rows } } = cache;
 
-    const change = atlas.fit(images, new Set(hand.flatMap((h) => h.image?.file ?? [])), new Set(kept.map((a) => a.name)));
+    rows.clearUnder(stampGradeOn(scene) ? stamps : [], scene);
 
-    const items = [...handItems(scene, hand, atlas, ground), ...autoItems(scene, kept, atlas)].sort((a, b) => a.y - b.y);
+    const change = atlas.fit(images, new Set(hand.flatMap((h) => h.image?.file ?? [])), rows.names());
 
-    return { atlas, change, data: instanceData(items, atlas), count: items.length };
+    const items = handItems(scene, hand, atlas, ground).sort((a, b) => a.y - b.y);
+
+    const write = (data: Float32Array, row: number, i: number) => {
+        const e = atlas.entries.get(items[i].name);
+
+        if (e) writeRow(data, row, items[i], e, atlas.size);
+    };
+
+    return { atlas, change, ...rows.merge(items, write, atlas, scene) };
 }
 
 /** Instances drawn with a contact shadow: exactly the graded (painted) ones. */

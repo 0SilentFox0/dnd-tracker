@@ -1,0 +1,91 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the instances of a map > bright: rows, their order and the pictures stay as they are 1`] = `
+[
+  [
+    2276,
+    "d8d9a7cbfedf3979",
+    "b1c32b55bbe152ac",
+  ],
+  [
+    2170,
+    "a462add871dba25d",
+    "b1c32b55bbe152ac",
+  ],
+  [
+    3012,
+    "c8a9d51a6b56469e",
+    "b1c32b55bbe152ac",
+  ],
+  [
+    5914,
+    "681d65819bdce243",
+    "b1c32b55bbe152ac",
+  ],
+  [
+    2170,
+    "3ea0fcddaae2b5ae",
+    "b1c32b55bbe152ac",
+  ],
+]
+`;
+
+exports[`the instances of a map > painted: rows, their order and the pictures stay as they are 1`] = `
+[
+  [
+    2285,
+    "df427231fa9f7264",
+    "e6f7e96ea230e601",
+  ],
+  [
+    2182,
+    "f25dd002cc6f1057",
+    "e6f7e96ea230e601",
+  ],
+  [
+    3018,
+    "449a4c0976b9fc55",
+    "e6f7e96ea230e601",
+  ],
+  [
+    5914,
+    "e1a22948cbd05437",
+    "e6f7e96ea230e601",
+  ],
+  [
+    2182,
+    "b48f6f2d5b301798",
+    "e6f7e96ea230e601",
+  ],
+]
+`;
+
+exports[`the instances of a map > schematic: rows, their order and the pictures stay as they are 1`] = `
+[
+  [
+    6293,
+    "b1944ca00986c32a",
+    "3708a0263a074fdc",
+  ],
+  [
+    6347,
+    "80b7955ff9a3eba6",
+    "3708a0263a074fdc",
+  ],
+  [
+    6164,
+    "c98200e18250bf77",
+    "3708a0263a074fdc",
+  ],
+  [
+    5914,
+    "a3d0fc48fae494e5",
+    "3708a0263a074fdc",
+  ],
+  [
+    6347,
+    "50288e32c386304d",
+    "3708a0263a074fdc",
+  ],
+]
+`;
