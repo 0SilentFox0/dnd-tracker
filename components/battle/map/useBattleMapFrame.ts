@@ -1,11 +1,11 @@
 import { useMemo } from 'react';
 
 import {
-    cameraBounds,
-    containZoom,
+    cameraFrame,
+    fitFrame,
     focusCellPx,
     type Frame,
-    lockedZoom,
+    lockedFrame,
     needsCamera,
 } from '@/lib/utils/battle/camera';
 import {
@@ -19,8 +19,6 @@ import {
     viewCellPx,
 } from '@/lib/utils/battle/grid';
 import type { BattleMapConfig, GridKind } from '@/types/battle-grid';
-
-const FIT_ZOOM_BOUNDS = { min: 1, max: 3 };
 
 export const MAP_EDGE_PAD = 16;
 
@@ -38,7 +36,7 @@ export function useBattleMapFrame(
         lockCells: null,
     }
 ) {
-    const { lockCells } = view;
+    const { isDM, lockCells } = view;
 
     const { cols, rows } = map;
 
@@ -137,63 +135,36 @@ export function useBattleMapFrame(
         if (avail.width <= 0 || avail.height <= 0) return null;
 
         if (!cameraMode)
-            return {
-                avail: box,
-                content: { width: fit.width, height: fit.height },
-                bounds: view.isDM
-                    ? {
-                          ...FIT_ZOOM_BOUNDS,
-                          min: Math.min(
-                              1,
-                              containZoom(
-                                  avail,
-                                  { width: fit.width, height: fit.height },
-                                  edge
-                              )
-                          ),
-                      }
-                    : FIT_ZOOM_BOUNDS,
-                inset: phone
-                    ? undefined
-                    : {
-                          width: Math.max(0, (box.width - avail.width) / 2),
-                          height: Math.max(0, (fit.height - avail.height) / 2),
-                      },
-                pad: edge,
-            };
+            return fitFrame(
+                {
+                    avail,
+                    content: { width: fit.width, height: fit.height },
+                    pad: edge,
+                    isDM,
+                },
+                box,
+                !phone
+            );
+
+        const content = { width: fitAll.width, height: fitAll.height };
+
+        if (lockCells !== null)
+            return lockedFrame(
+                { avail: stage, content, pad: edge },
+                fitCell,
+                lockCells
+            );
 
         const focusPx = focusCellPx(
             avail,
             phone ? PHONE_FOCUS_CELL_PX : MIN_TAP_CELL_PX
         );
 
-        const content = { width: fitAll.width, height: fitAll.height };
-
-        if (lockCells !== null) {
-            const zoom = lockedZoom(stage, fitCell, lockCells);
-
-            return {
-                avail: stage,
-                content,
-                bounds: { min: zoom, max: zoom },
-                focusZoom: zoom,
-                pad: edge,
-            };
-        }
-
-        return {
-            avail,
-            content,
-            bounds: view.isDM
-                ? {
-                      ...cameraBounds(fitCell, focusPx),
-                      min: Math.min(1, containZoom(avail, content, edge)),
-                  }
-                : cameraBounds(fitCell, focusPx),
-            focusZoom: Math.max(1, focusPx / fitCell),
-            pad: edge,
-            snapPx: focusPx,
-        };
+        return cameraFrame(
+            { avail, content, pad: edge, isDM },
+            fitCell,
+            focusPx
+        );
     }, [
         cameraMode,
         phone,
@@ -207,7 +178,7 @@ export function useBattleMapFrame(
         edge,
         lockCells,
         stage,
-        view.isDM,
+        isDM,
     ]);
 
     /** Sheet pixels per stage pixel: with the camera on, sheets are laid out at the working zoom, not at the whole map. */
