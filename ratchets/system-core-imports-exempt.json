@@ -28,7 +28,7 @@
     "systems/d20/rules/actions/run/index.ts": 2,
     "systems/d20/rules/attack/ability.ts": 1,
     "systems/d20/rules/attack/cunning-strike.ts": 1,
-    "systems/d20/rules/attack/mastery.ts": 3,
+    "systems/d20/rules/attack/mastery.ts": 2,
     "systems/d20/rules/attack/resolve.ts": 2,
     "systems/d20/rules/attack/roll.ts": 1,
     "systems/d20/rules/backgrounds/schema.ts": 1,

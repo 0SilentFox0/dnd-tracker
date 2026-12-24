@@ -1,3 +1,4 @@
+import { D20_PROFICIENCY, D20_SAVES } from '../saves';
 import { d20AttackAbility } from './ability';
 
 import { AttackType } from '@/lib/constants/battle';
@@ -18,7 +19,6 @@ import {
     upsertLabeled,
 } from '@/lib/utils/battle/kit';
 import { applyResistance } from '@/lib/utils/battle/resistance';
-import { proficiencyOf, savesOf } from '@/lib/utils/battle/saves/access';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type {
     MasteryHooks,
@@ -225,9 +225,9 @@ function topple(ctx: MasteryStrikeCtx) {
     const dc =
         8 +
         d20AttackAbility(attacker, attack, flow.ps).roll +
-        proficiencyOf(flow.ctx.rules).bonus(attacker);
+        D20_PROFICIENCY.bonus(attacker);
 
-    const save = savesOf(flow.ctx.rules).roll({
+    const save = D20_SAVES.roll({
         target,
         ability: 'constitution',
         dc,

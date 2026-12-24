@@ -1,5 +1,6 @@
 import { disengageEffect } from '../actions/effects';
 import { adjustDamageDice } from '../dice/damage-roll-mods';
+import { D20_PROFICIENCY, D20_SAVES } from '../saves';
 import { D20_MASTERIES } from './mastery';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
@@ -11,13 +12,11 @@ import {
     put,
     REJECT,
     resolvedAbilitiesOf,
-    type Ruleset,
     type StrikeRiderEffect,
     textRef,
     upsertLabeled,
     withinLimits,
 } from '@/lib/utils/battle/kit';
-import { proficiencyOf, savesOf } from '@/lib/utils/battle/saves/access';
 import { effectCover } from '@/lib/utils/battle/saves/cover';
 import { diceCount } from '@/lib/utils/common/dice';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -118,16 +117,10 @@ const SAVE_ABILITY: Record<'poison' | 'trip', AbilityKey> = {
     trip: 'dexterity',
 };
 
-export const cunningStrikeDc = (
-    attacker: BattleParticipant,
-    rules: Ruleset
-): number => {
-    return (
-        8 +
-        savesOf(rules).modifiers(attacker).dexterity +
-        proficiencyOf(rules).bonus(attacker)
-    );
-};
+export const cunningStrikeDc = (attacker: BattleParticipant): number =>
+    8 +
+    D20_SAVES.modifiers(attacker).dexterity +
+    D20_PROFICIENCY.bonus(attacker);
 
 export function applyCunningStrikeEffects(
     flow: ActionFlow,
@@ -162,9 +155,9 @@ export function applyCunningStrikeEffects(
 
         const ability = SAVE_ABILITY[effect];
 
-        const dc = cunningStrikeDc(attacker, flow.ctx.rules);
+        const dc = cunningStrikeDc(attacker);
 
-        const save = savesOf(flow.ctx.rules).roll({
+        const save = D20_SAVES.roll({
             target,
             ability,
             dc,
