@@ -5,6 +5,7 @@ const m = vi.hoisted(() => ({
     findChars: vi.fn(),
     findMarkers: vi.fn(),
     listWorldMaps: vi.fn(),
+    visible: vi.fn(),
 }));
 
 vi.mock('@/lib/db', () => ({
@@ -18,7 +19,11 @@ vi.mock('@/lib/server/world/map-store', () => ({
     listWorldMaps: m.listWorldMaps,
 }));
 
-import { readTravelLog } from '../travel-store';
+vi.mock('@/lib/server/world/visible-markers', () => ({
+    visibleMarkersOf: m.visible,
+}));
+
+import { readTravelLog } from '../travel-log';
 
 beforeEach(() => {
     vi.clearAllMocks();
@@ -27,8 +32,11 @@ beforeEach(() => {
         { id: 'h2', name: 'Borin' },
     ]);
     m.findMarkers.mockResolvedValue([]);
+    m.visible.mockResolvedValue(new Set());
     m.listWorldMaps.mockResolvedValue([{ id: 'm1', name: 'World' }]);
 });
+
+const player = { userId: 'p1', heroIds: ['h1'] };
 
 describe('readTravelLog', () => {
     const row = {
@@ -46,7 +54,7 @@ describe('readTravelLog', () => {
     it('rest entry for a player: only own heroes, from is null', async () => {
         m.findLogs.mockResolvedValue([row]);
 
-        const [entry] = await readTravelLog('c1', 10, ['h1']);
+        const [entry] = await readTravelLog('c1', 10, player);
 
         expect(entry).toMatchObject({
             kind: 'rest',
@@ -67,5 +75,26 @@ describe('readTravelLog', () => {
 
         expect(entry.heroes).toHaveLength(2);
         expect(entry.from).toEqual(row.from);
+    });
+
+    it('a marker the player does not see has no name in their journal', async () => {
+        const to = { ...row, rest: 'none', kind: 'travel' };
+
+        m.findLogs.mockResolvedValue([
+            { ...to, id: 'r1', toMarkerId: 'seen' },
+            { ...to, id: 'r2', toMarkerId: 'secret' },
+        ]);
+        m.findMarkers.mockResolvedValue([
+            { id: 'seen', name: 'Inn' },
+            { id: 'secret', name: 'Traitor camp' },
+        ]);
+        m.visible.mockResolvedValue(new Set(['seen']));
+
+        const names = async (viewer?: typeof player) =>
+            (await readTravelLog('c1', 10, viewer)).map((e) => e.toMarkerName);
+
+        expect(await names(player)).toEqual(['Inn', null]);
+        expect(m.visible).toHaveBeenCalledWith('c1', 'p1', ['m1', 'm1']);
+        expect(await names()).toEqual(['Inn', 'Traitor camp']);
     });
 });

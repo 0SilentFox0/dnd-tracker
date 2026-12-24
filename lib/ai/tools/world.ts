@@ -12,10 +12,8 @@ import {
     readWorldMapDetail,
 } from '@/lib/server/world/map-store';
 import { listPublicMapNotes } from '@/lib/server/world/note-store';
-import {
-    listHeroesOnMap,
-    readTravelLog,
-} from '@/lib/server/world/travel-store';
+import { readTravelLog } from '@/lib/server/world/travel-log';
+import { listHeroesOnMap } from '@/lib/server/world/travel-store';
 
 export const listWorldMapsTool = defineTool({
     name: 'world_maps_list',

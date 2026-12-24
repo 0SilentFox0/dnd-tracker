@@ -6,7 +6,6 @@ import { prisma } from '@/lib/db';
 import { ContentError } from '@/lib/server/content/errors';
 import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
 import { lockActiveSession, lockJourney } from '@/lib/server/world/lock';
-import { listWorldMaps } from '@/lib/server/world/map-store';
 import { journeyChange, type WorldChange } from '@/lib/server/world/world-change';
 import {
     dedupePoint,
@@ -15,11 +14,9 @@ import {
 } from '@/lib/utils/world/travel';
 import {
     type RevealShape,
-    toTravelKind,
     type TravelKind,
     type TravelRest,
     type WorldHero,
-    type WorldTravelEntry,
 } from '@/types/world';
 
 type Tx = Prisma.TransactionClient;
@@ -236,72 +233,4 @@ export async function writeRestLog(args: {
             },
         });
     });
-}
-
-export async function readTravelLog(
-    campaignId: string,
-    limit: number,
-    heroIds?: string[]
-): Promise<WorldTravelEntry[]> {
-    const rows = await prisma.worldTravelLog.findMany({
-        where: {
-            campaignId,
-            ...(heroIds ? { characterIds: { hasSome: heroIds } } : {}),
-        },
-        orderBy: { createdAt: 'desc' },
-        take: limit,
-    });
-
-    if (rows.length === 0) return [];
-
-    const allowed = heroIds ? new Set(heroIds) : null;
-
-    const characterIds = [
-        ...new Set(
-            rows
-                .flatMap((r) => r.characterIds)
-                .filter((id) => !allowed || allowed.has(id))
-        ),
-    ];
-
-    const markerIds = [
-        ...new Set(rows.flatMap((r) => (r.toMarkerId ? [r.toMarkerId] : []))),
-    ];
-
-    const [characters, markers, maps] = await Promise.all([
-        prisma.character.findMany({
-            where: { id: { in: characterIds } },
-            select: { id: true, name: true },
-        }),
-        prisma.worldMarker.findMany({
-            where: { id: { in: markerIds } },
-            select: { id: true, name: true },
-        }),
-        listWorldMaps(campaignId),
-    ]);
-
-    const names = new Map(characters.map((c) => [c.id, c.name]));
-
-    const markerNames = new Map(markers.map((m) => [m.id, m.name]));
-
-    const mapNames = new Map(maps.map((m) => [m.id, m.name]));
-
-    return rows.map((r) => ({
-        id: r.id,
-        mapId: r.mapId,
-        mapName: mapNames.get(r.mapId) ?? '',
-        heroes: r.characterIds.flatMap((id) =>
-            names.has(id) && (!allowed || allowed.has(id))
-                ? [{ id, name: names.get(id) as string }]
-                : []
-        ),
-        from: heroIds ? null : (r.from as WorldTravelEntry['from']),
-        to: r.to as WorldTravelEntry['to'],
-        toMarkerName: r.toMarkerId
-            ? (markerNames.get(r.toMarkerId) ?? null)
-            : null,
-        rest: r.rest as TravelRest,
-        kind: toTravelKind(r.kind),
-        createdAt: r.createdAt.toISOString(),
-    }));
 }

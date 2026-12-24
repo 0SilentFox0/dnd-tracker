@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/db';
-import { questVisibleMarkers } from '@/lib/server/quests/visible-markers';
+import { visibleMarkersOf } from '@/lib/server/world/visible-markers';
 import { objectiveView } from '@/lib/utils/quests/privacy';
 import { questProgress } from '@/lib/utils/quests/progress';
 import type { QuestList } from '@/types/quests';
@@ -30,7 +30,7 @@ export async function readQuests(
 
     const visibleMarkers = actor.isDM
         ? null
-        : await questVisibleMarkers(
+        : await visibleMarkersOf(
               campaignId,
               actor.userId,
               rows.flatMap((row) => (row.marker ? [row.marker.mapId] : []))

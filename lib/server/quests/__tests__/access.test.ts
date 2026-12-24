@@ -36,8 +36,8 @@ vi.mock('@/lib/utils/api/api-auth', () => ({
     requireCampaignAccess: mocks.access,
     requireDM: mocks.dm,
 }));
-vi.mock('@/lib/server/quests/visible-markers', () => ({
-    questVisibleMarkers: mocks.visible,
+vi.mock('@/lib/server/world/visible-markers', () => ({
+    visibleMarkersOf: mocks.visible,
 }));
 import {
     deleteQuestHandler,

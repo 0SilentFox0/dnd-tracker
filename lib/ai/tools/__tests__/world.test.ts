@@ -23,9 +23,11 @@ vi.mock('@/lib/server/world/map-store', () => ({
 vi.mock('@/lib/server/world/note-store', () => ({
     listPublicMapNotes: mocks.listPublicMapNotes,
 }));
+vi.mock('@/lib/server/world/travel-log', () => ({
+    readTravelLog: mocks.readTravelLog,
+}));
 vi.mock('@/lib/server/world/travel-store', () => ({
     listHeroesOnMap: mocks.listHeroesOnMap,
-    readTravelLog: mocks.readTravelLog,
 }));
 
 import { runToolResult } from '../define';

@@ -41,11 +41,13 @@ vi.mock('@/lib/server/world/map-handlers', () => ({
     ownedMap: m.ownedMap,
     ownedMarker: m.ownedMarker,
 }));
+vi.mock('@/lib/server/world/travel-log', () => ({
+    readTravelLog: m.readTravelLog,
+}));
 vi.mock('@/lib/server/world/travel-store', () => ({
     activePlayerHeroes: m.activePlayerHeroes,
     commitTravel: m.commitTravel,
     readPositions: m.readPositions,
-    readTravelLog: m.readTravelLog,
     runJourney: (_id: string, run: () => unknown) => run(),
     toDmHeroes: vi.fn(() => []),
     writeRestLog: m.writeRestLog,
@@ -281,8 +283,9 @@ describe('logHandler', () => {
 
         await logHandler('c1');
 
-        expect(m.readTravelLog).toHaveBeenCalledWith('c1', expect.any(Number), [
-            'h1',
-        ]);
+        expect(m.readTravelLog).toHaveBeenCalledWith('c1', expect.any(Number), {
+            userId: 'u1',
+            heroIds: ['h1'],
+        });
     });
 });

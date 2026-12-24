@@ -11,12 +11,13 @@ import {
 } from './fixtures/world-campaign';
 
 import { prisma } from '@/lib/db';
-import { questVisibleMarkers } from '@/lib/server/quests/visible-markers';
 import { isLocalDevDatabaseEnv } from '@/lib/server/test-support/local-db';
 import {
     knownDestination,
     travelDestinationsFor,
 } from '@/lib/server/world/travel-destinations';
+import { readTravelLog } from '@/lib/server/world/travel-log';
+import { visibleMarkersOf } from '@/lib/server/world/visible-markers';
 
 const layer = (name: string, visibility: string, heroIds: string[] = []) =>
     prisma.worldLayer.create({
@@ -208,7 +209,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())('places a viewer knows', () => {
         const maps = [W.root, wid('city'), wid('vault'), W.root];
 
         const seen = async (userId: string) =>
-            [...(await questVisibleMarkers(W.campaign, userId, maps))]
+            [...(await visibleMarkersOf(W.campaign, userId, maps))]
                 .map(short)
                 .sort();
 
@@ -218,5 +219,36 @@ describe.skipIf(!isLocalDevDatabaseEnv())('places a viewer knows', () => {
         expect(await seen(W.bob)).toEqual(
             [...BOB_ROOT, 'blank', 'placeholder', 'zone-lit'].sort()
         );
+    });
+
+    it('the travel journal names a place only to those who see its marker', async () => {
+        const stops = ['lit', 'on-dm', 'on-dm-always', 'on-ann', 'on-bob', 'dark'];
+
+        await prisma.worldTravelLog.createMany({
+            data: stops.map((name, i) => ({
+                campaignId: W.campaign,
+                mapId: W.root,
+                characterIds: [W.annHero, W.bobHero],
+                to: { mapId: W.root, ...LIT },
+                toMarkerId: wid(name),
+                rest: 'none',
+                kind: 'travel',
+                byUserId: W.dm,
+                createdAt: new Date(Date.UTC(2026, 0, 1, 0, stops.length - i)),
+            })),
+        });
+
+        const named = async (viewer?: { userId: string; heroIds: string[] }) =>
+            (await readTravelLog(W.campaign, 20, viewer)).map(
+                (e) => e.toMarkerName && short(e.toMarkerName)
+            );
+
+        expect(await named()).toEqual(stops);
+        expect(
+            await named({ userId: W.ann, heroIds: [W.annHero] })
+        ).toEqual(['lit', null, null, 'on-ann', null, null]);
+        expect(
+            await named({ userId: W.bob, heroIds: [W.bobHero] })
+        ).toEqual(['lit', null, null, null, 'on-bob', null]);
     });
 });

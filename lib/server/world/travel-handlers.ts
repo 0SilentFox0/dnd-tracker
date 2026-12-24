@@ -14,11 +14,11 @@ import { tickGameClock } from '@/lib/server/campaigns/game-clock';
 import { ContentError } from '@/lib/server/content/errors';
 import { ownedMap, ownedMarker } from '@/lib/server/world/map-handlers';
 import { applyWorldRest } from '@/lib/server/world/rest';
+import { readTravelLog } from '@/lib/server/world/travel-log';
 import {
     activePlayerHeroes,
     commitTravel,
     readPositions,
-    readTravelLog,
     runJourney,
     toDmHeroes,
     writeRestLog,
@@ -288,11 +288,10 @@ export async function logHandler(campaignId: string) {
         if (mine.length === 0) return NextResponse.json([]);
 
         return NextResponse.json(
-            await readTravelLog(
-                campaignId,
-                TRAVEL_LOG_LIMIT,
-                mine.map((h) => h.id)
-            )
+            await readTravelLog(campaignId, TRAVEL_LOG_LIMIT, {
+                userId: access.userId,
+                heroIds: mine.map((h) => h.id),
+            })
         );
     } catch (error) {
         return handleApiError(error, { action: 'world travel log' });

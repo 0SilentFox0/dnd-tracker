@@ -4,7 +4,8 @@ import { activePlayerHeroes } from '@/lib/server/world/travel-store';
 import { readViewerScope } from '@/lib/server/world/view-handlers';
 import { visibleMarkerIds } from '@/lib/utils/world/player-view';
 
-export async function questVisibleMarkers(
+/** Ids of the markers on `mapIds` the player sees on the world map now. */
+export async function visibleMarkersOf(
     campaignId: string,
     userId: string,
     mapIds: string[]
