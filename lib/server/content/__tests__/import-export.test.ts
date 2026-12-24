@@ -360,7 +360,8 @@ describe('OpenAPI', () => {
 
     const op = (id: string) =>
         Object.values(doc.paths)
-            .flatMap((methods) => Object.values(methods))
+            .flatMap((item) => Object.values(item))
+            .flatMap((entry) => (Array.isArray(entry) ? [] : [entry]))
             .find((o) => o.operationId === id);
 
     it('content.import має тіло; приклад і експорт віддають text/csv з правом content:read', () => {

@@ -1,6 +1,5 @@
-import { createTranslator } from 'use-intl/core';
-
 import { DEFAULT_LOCALE, type Locale, NAMESPACES } from '../config';
+import { runtimeTranslator } from '../runtime-translator';
 import { formatText } from '../text-ref';
 import type { Translator } from '../translator';
 
@@ -59,13 +58,7 @@ function translatorFor(locale: Locale): Translator {
 
     if (cached) return cached;
 
-    const created = createTranslator({
-        locale,
-        messages: catalog(locale),
-        getMessageFallback: ({ namespace, key }) =>
-            namespace ? `${namespace}.${key}` : key,
-        onError: () => {},
-    } as Parameters<typeof createTranslator>[0]) as unknown as Translator;
+    const created = runtimeTranslator({ locale, messages: catalog(locale) });
 
     translators.set(locale, created);
 

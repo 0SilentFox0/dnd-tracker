@@ -54,9 +54,9 @@ const pendingValue = z.custom<z.infer<typeof PendingSchema>>(
 
 const catchall = z.union([poolValue, pendingValue]);
 
-export const CharacterResourcesSchema = z
+export const CharacterResourcesSchema: z.ZodType<CharacterResources> = z
     .object(shape)
-    .catchall(catchall) as unknown as z.ZodType<CharacterResources>;
+    .catchall(catchall);
 
 export function readResources(raw: unknown): CharacterResources {
     const whole = CharacterResourcesSchema.safeParse(raw ?? {});

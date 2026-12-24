@@ -1,11 +1,18 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 
 import type { Namespace } from './config';
 import type { Translator } from './translator';
 
-// the typed next-intl keys reject the dynamic keys (`errors.${code}`, issue.message) that shared helpers take
-export function useTranslator(namespace?: Namespace): Translator {
-    return useTranslations(namespace as Namespace) as unknown as Translator;
+export interface RichTranslator extends Translator {
+    rich(key: string, values: Record<string, unknown>): ReactNode;
 }
+
+/** next-intl types its keys by the catalog and rejects the ones known only at run time (`errors.${code}`, issue.message, stored refs): this is the one place that lets them in. */
+export const useRichTranslator = (namespace?: Namespace): RichTranslator =>
+    useTranslations(namespace as Namespace) as unknown as RichTranslator;
+
+export const useTranslator = (namespace?: Namespace): Translator =>
+    useRichTranslator(namespace);

@@ -361,7 +361,7 @@ describe('localizeTemplateBundle', () => {
                         en: 'Fireball',
                     },
                 })
-            ).toThrow(/Колізія/);
+            ).toThrow(/Name clash/);
         }
 
         const src = fixture();
@@ -372,7 +372,7 @@ describe('localizeTemplateBundle', () => {
                 ...tr,
                 'units/mage/attacks[=claw].name': { text: 'УКУС', en: 'Claw' },
             })
-        ).toThrow(/Колізія/);
+        ).toThrow(/Name clash/);
     });
 
     describe('keyed translation', () => {
@@ -465,7 +465,7 @@ it("rejects artifact collisions using the base-item resolver's trimmed case-inse
                 entry('artifacts/axe/name', 'МЕЧ', 'Axe')
             )
         )
-    ).toThrow(/Колізія/);
+    ).toThrow(/Name clash/);
 });
 
 it('localizes case-insensitive artifact bases while keeping unmatched fallback spelling', () => {

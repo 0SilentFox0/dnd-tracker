@@ -34,7 +34,7 @@ const objectOfSection = (section: RulesSection) =>
                     key,
                     item.default === undefined
                         ? item.schema
-                        : item.schema.default(item.default as never),
+                        : item.schema.default(item.default),
                 ])
             )
         )

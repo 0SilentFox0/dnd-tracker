@@ -756,7 +756,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                 .mockImplementation((kind) => {
                     if (kind !== 'units') return original(kind);
 
-                    return {
+                    const units: typeof CONTENT_RESOURCES.units = {
                         ...CONTENT_RESOURCES.units,
                         create: async (who, input) => {
                             const row = await CONTENT_RESOURCES.units.create(
@@ -770,6 +770,8 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                             return row;
                         },
                     };
+
+                    return units;
                 });
 
             const bad = `${marker}-sql-fault`,

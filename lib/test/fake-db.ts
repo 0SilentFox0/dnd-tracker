@@ -21,9 +21,6 @@ const fakePrisma = () =>
     fakeOf('@/lib/db')?.prisma as Record<PropertyKey, unknown> | undefined;
 
 export const prisma = new Proxy({} as Db, {
-    get: (_, key) =>
-        (fakePrisma() ?? (scoped as unknown as Record<PropertyKey, unknown>))[
-            key
-        ],
+    get: (_, key) => Reflect.get(fakePrisma() ?? scoped, key),
     has: (_, key) => key in (fakePrisma() ?? scoped),
 });

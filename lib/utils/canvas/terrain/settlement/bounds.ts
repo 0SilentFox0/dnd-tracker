@@ -103,6 +103,8 @@ export type ItemKey = keyof typeof BOUNDS;
 
 export const ITEM_KEYS = Object.keys(BOUNDS) as ItemKey[];
 
+export type SettlementItem = Settlement[ItemKey][number];
+
 export const wallBox = (a: Pt, b: Pt): Box => boxAt([a, b], 8, 20);
 
 const known = new WeakMap<object, Box>();
@@ -124,7 +126,11 @@ export const meets = (a: Box, b: Box): boolean => a[0] < b[2] && a[2] > b[0] && 
 export function itemsIn(s: Settlement, area: Box | undefined): Settlement {
     if (!area) return s;
 
-    const seen = ITEM_KEYS.map((key) => [key, (s[key] as object[]).filter((it) => meets(boundsOf(key, it as never), area))]);
+    const seen = ITEM_KEYS.map((key) => {
+        const items: readonly SettlementItem[] = s[key];
+
+        return [key, items.filter((it) => meets(boundsOf(key, it), area))];
+    });
 
     return { ...s, ...Object.fromEntries(seen) };
 }

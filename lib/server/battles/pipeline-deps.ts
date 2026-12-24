@@ -145,9 +145,7 @@ export const defaultReadDeps: BattleReadDeps = {
 
 /** All store helpers, including saveBattle's transaction, reuse the intent connection. */
 export function scopedPipelineDeps(tx: Prisma.TransactionClient): PipelineDeps {
-    const db = createScopedDatabase(tx) as unknown as Parameters<
-        typeof loadBattle
-    >[0];
+    const db = createScopedDatabase(tx);
 
     return {
         ...defaultPipelineDeps,

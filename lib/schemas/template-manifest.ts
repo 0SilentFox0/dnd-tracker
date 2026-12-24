@@ -57,7 +57,7 @@ const manifestShape = z.strictObject({
     counts: z.partialRecord(kind, z.number().int().nonnegative()),
 });
 
-export const TemplateManifestSchema = manifestShape.superRefine(
+export const TemplateManifestSchema: z.ZodType<TemplateManifest> = manifestShape.superRefine(
     (manifest, ctx) => {
         if (manifest.locales[0] !== 'en')
             ctx.addIssue({
@@ -73,4 +73,4 @@ export const TemplateManifestSchema = manifestShape.superRefine(
                 message: 'locales must be unique',
             });
     }
-) as unknown as z.ZodType<TemplateManifest>;
+);

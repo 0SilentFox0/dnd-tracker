@@ -1,3 +1,4 @@
+import type { BundleRow } from '@/lib/server/templates/bundle';
 import { isRecord } from '@/lib/utils/common/is-record';
 import { parseItemRef } from '@/lib/utils/items/ref';
 
@@ -11,6 +12,32 @@ const isDropped = (s: string, drop: ReadonlySet<string>) => {
     return !!ref && (drop.has(ref.baseId) || drop.has(ref.propertyId ?? ''));
 };
 
+function stripRecord(
+    value: Record<string, unknown>,
+    drop: ReadonlySet<string>
+): Record<string, unknown> {
+    if (value.type === 'itemStats' && typeof value.value === 'string') {
+        try {
+            return {
+                ...value,
+                value: JSON.stringify(strip(JSON.parse(value.value), drop)),
+            };
+        } catch {
+            console.warn('[content-copy] malformed itemStats left unchanged');
+        }
+    }
+
+    return Object.fromEntries(
+        Object.entries(value)
+            .filter(([k]) => !drop.has(k))
+            .map(([k, v]) => {
+                const s = strip(v, drop);
+
+                return [k, s === DROPPED ? null : s];
+            })
+    );
+}
+
 function strip(value: unknown, drop: ReadonlySet<string>): unknown {
     if (typeof value === 'string')
         return isDropped(value, drop) ? DROPPED : value;
@@ -18,40 +45,15 @@ function strip(value: unknown, drop: ReadonlySet<string>): unknown {
     if (Array.isArray(value))
         return value.map((v) => strip(v, drop)).filter((v) => v !== DROPPED);
 
-    if (isRecord(value) && !(value instanceof Date)) {
-        if (value.type === 'itemStats' && typeof value.value === 'string') {
-            try {
-                return {
-                    ...value,
-                    value: JSON.stringify(strip(JSON.parse(value.value), drop)),
-                };
-            } catch {
-                console.warn(
-                    '[content-copy] malformed itemStats left unchanged'
-                );
-            }
-        }
-
-        return Object.fromEntries(
-            Object.entries(value)
-                .filter(([k]) => !drop.has(k))
-                .map(([k, v]) => {
-                    const s = strip(v, drop);
-
-                    return [k, s === DROPPED ? null : s];
-                })
-        );
-    }
-
-    return value;
+    return isRecord(value) && !(value instanceof Date)
+        ? stripRecord(value, drop)
+        : value;
 }
 
 /** Nulls FK columns / JSON values pointing at dropped ids and removes them from lists and map keys. */
-export function dropRefs<T extends Record<string, unknown>>(
-    row: T,
+export function dropRefs(
+    { id, ...rest }: BundleRow,
     drop: ReadonlySet<string>
-): T {
-    const { id, ...rest } = row;
-
-    return { id, ...(strip(rest, drop) as object) } as unknown as T;
+): BundleRow {
+    return { id, ...stripRecord(rest, drop) };
 }

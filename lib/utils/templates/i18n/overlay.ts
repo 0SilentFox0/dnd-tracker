@@ -65,10 +65,8 @@ export function translatedNames(
             normalize(clash.name) !== normalize(name) &&
             (clash.translated !== clash.name || translated !== name)
         ) {
-            // This diagnostic is also consumed by the template i18n CLI.
             throw new Error(
-                // eslint-disable-next-line no-restricted-syntax
-                `Колізія назв (${scope}): "${clash.name}" і "${name}" → "${translated}"`
+                `Name clash (${scope}): "${clash.name}" and "${name}" → "${translated}"`
             );
         }
 

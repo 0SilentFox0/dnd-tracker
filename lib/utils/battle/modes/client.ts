@@ -49,10 +49,12 @@ export function mergeModeDeltas(
     map: BattleMapConfig,
     scene: ModeDeltas
 ): BattleMapConfig | 'refetch' {
+    const patches: Record<string, object | undefined> = scene;
+
     let merged = map;
 
     for (const mode of allMapModes()) {
-        const patch = (scene as Record<string, unknown>)[mode.key];
+        const patch = patches[mode.key];
 
         if (patch === undefined) continue;
 
@@ -61,8 +63,8 @@ export function mergeModeDeltas(
         if (config === null) return 'refetch';
 
         const next = mode.client.mergeDelta
-            ? mode.client.mergeDelta(config, patch as never)
-            : { ...(config as object), ...(patch as object) };
+            ? mode.client.mergeDelta(config, patch)
+            : { ...(config as object), ...patch };
 
         merged = mode.withConfig(merged, next);
     }

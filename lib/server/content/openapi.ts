@@ -65,8 +65,14 @@ export type OpenApiOperation = {
     [key: string]: unknown;
 };
 
+type PathParameter = ReturnType<typeof pathParams>[number];
+
+export type OpenApiPathItem = { parameters?: PathParameter[] } & {
+    [M in Lowercase<OpSpec['method']>]?: OpenApiOperation;
+};
+
 export type OpenApiDocument = Record<string, unknown> & {
-    paths: Record<string, Record<string, OpenApiOperation>>;
+    paths: Record<string, OpenApiPathItem>;
     components: {
         schemas: Record<string, unknown>;
         responses: Record<string, unknown>;
@@ -145,6 +151,9 @@ function resourceSpecs(r: AnyContentResource): OpSpec[] {
         },
     ];
 }
+
+const lowerMethod = <M extends string>(method: M) =>
+    method.toLowerCase() as Lowercase<M>;
 
 const pathParams = (path: string, enums: OpSpec['pathEnums'] = {}) =>
     [...path.matchAll(/\{(\w+)\}/g)].map((m) =>
@@ -360,8 +369,8 @@ export function buildOpenApi(): OpenApiDocument {
         path.parameters = pathParams(p, spec.pathEnums).filter(
             (param) =>
                 !('schema' in param && param.schema && 'enum' in param.schema)
-        ) as unknown as OpenApiOperation;
-        path[spec.method.toLowerCase()] = operationOf(spec, p, idBySchema);
+        );
+        path[lowerMethod(spec.method)] = operationOf(spec, p, idBySchema);
     }
 
     return {

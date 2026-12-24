@@ -1,4 +1,4 @@
-import { boundsOf, ITEM_KEYS, type ItemKey } from '@/lib/utils/canvas/terrain/settlement/bounds';
+import { boundsOf, ITEM_KEYS, type ItemKey, type SettlementItem } from '@/lib/utils/canvas/terrain/settlement/bounds';
 import { compassBox, titleBox } from '@/lib/utils/canvas/terrain/settlement/cartouche';
 import type { Box } from '@/lib/utils/canvas/terrain/settlement/style';
 import type { Settlement } from '@/types/terrain';
@@ -25,7 +25,7 @@ const differs = (a: Settlement, b: Settlement, keys: readonly (keyof Settlement)
 const hasHall = (s: Settlement) => s.houses.some((h) => h.id === s.hallId);
 
 /** Items that came or went; null when those that stayed are in another order. */
-function changedItems(a: readonly object[], b: readonly object[]): object[] | null {
+function changedItems(a: readonly SettlementItem[], b: readonly SettlementItem[]): SettlementItem[] | null {
     const before = new Set(a);
 
     const after = new Set(b);
@@ -52,7 +52,7 @@ export function changesOf(a: Settlement, b: Settlement): SettlementChanges {
 
         if (!items) return { whole: true, ground: [], top: [] };
 
-        out[GROUND_ITEMS.has(key) ? 'ground' : 'top'].push(...items.map((it) => boundsOf(key, it as never)));
+        out[GROUND_ITEMS.has(key) ? 'ground' : 'top'].push(...items.map((it) => boundsOf(key, it)));
     }
 
     if (b.plazas[0] && hasHall(a) !== hasHall(b)) out.ground.push(boundsOf('plazas', b.plazas[0]));

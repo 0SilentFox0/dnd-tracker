@@ -1,4 +1,4 @@
-import type { Prisma } from '@prisma/client';
+import type { Prisma, PrismaClient } from '@prisma/client';
 import { AsyncLocalStorage } from 'node:async_hooks';
 
 import { bumpContentVersion } from '@/lib/server/campaigns/version';
@@ -74,8 +74,10 @@ export function markContentDirty() {
 }
 
 /** Existing domain guards must share the transaction too, including helpers importing prisma. */
-export function createScopedDatabase<T extends object>(base: T): T {
-    return new Proxy(base, {
+export function createScopedDatabase<T extends object>(
+    base: T
+): T & Pick<PrismaClient, '$transaction'> {
+    const scoped = new Proxy(base, {
         get(target, property) {
             const current = context.getStore();
 
@@ -119,6 +121,9 @@ export function createScopedDatabase<T extends object>(base: T): T {
             return typeof value === 'function' ? value.bind(db) : value;
         },
     });
+
+    // the proxy answers `$transaction` itself, also over a transaction client that has none
+    return scoped as T & Pick<PrismaClient, '$transaction'>;
 }
 
 export async function runContentEffects(effects: ContentEffect[]) {

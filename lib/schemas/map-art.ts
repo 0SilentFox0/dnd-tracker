@@ -85,7 +85,7 @@ const stampSchema = z.object({
 const capped = <T extends z.ZodTypeAny>(schema: T, max: number) =>
     schema.refine((r) => Object.keys(r as object).length <= max);
 
-export const mapArtSceneSchema = z.object({
+export const mapArtSceneSchema: z.ZodType<MapArtScene> = z.object({
     v: z.literal(1),
     floors: z.record(
         z.string().regex(/^\d+:\d+$/),
@@ -109,7 +109,7 @@ export const mapArtSceneSchema = z.object({
         darkness: z.number().min(0).max(0.9),
     }),
     stamps: z.array(stampSchema).max(MAP_ART_LIMITS.stamps),
-}) as unknown as z.ZodType<MapArtScene>;
+});
 
 const PREFIX = 'maps.editor.art.validation.';
 

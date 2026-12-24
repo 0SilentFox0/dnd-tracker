@@ -18,9 +18,9 @@ import { CONTENT_RESOURCES } from '@/lib/server/content/resources';
 const doc = buildOpenApi();
 
 const ops = Object.entries(doc.paths).flatMap(([path, methods]) =>
-    Object.entries(methods)
-        .filter(([m]) => m !== 'parameters')
-        .map(([method, op]) => ({ path, method, op }))
+    Object.entries(methods).flatMap(([method, op]) =>
+        Array.isArray(op) ? [] : [{ path, method, op }]
+    )
 );
 
 const opById = (id: string) => ops.find((o) => o.op.operationId === id);

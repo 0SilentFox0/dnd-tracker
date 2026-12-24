@@ -71,4 +71,5 @@ export const defineResource = <Row, Create, Update>(
     def: ContentResource<Row, Create, Update>
 ) => def;
 
-export type AnyContentResource = ContentResource<any, any, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+/** A resource of any kind: its rows and inputs are opaque, only its own methods read them */
+export type AnyContentResource = ContentResource;

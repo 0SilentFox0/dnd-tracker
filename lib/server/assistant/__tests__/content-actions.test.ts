@@ -15,7 +15,10 @@ import { CONTENT_ACTION_COVERAGE } from '@/lib/server/assistant/actions/content-
 import { createActionCatalog } from '@/lib/server/assistant/catalog';
 import { createAssistantExecutor } from '@/lib/server/assistant/execute';
 import type { AssistantCaller } from '@/lib/server/assistant/types';
-import type { AnyContentResource } from '@/lib/server/content/define-resource';
+import type {
+    AnyContentResource,
+    ContentResource,
+} from '@/lib/server/content/define-resource';
 import { moduleContentOperations } from '@/lib/server/content/module-operations';
 import { CONTENT_RESOURCES } from '@/lib/server/content/resources';
 import { systemContentKinds } from '@/lib/server/systems/lookup';
@@ -34,14 +37,16 @@ const caller: AssistantCaller = {
     locale: 'uk' as const,
 };
 
+type Row = Record<string, unknown>;
+
 function fixture() {
     const { db, state } = executorDatabase();
 
-    const rows: Record<string, unknown>[] = [];
+    const rows: Row[] = [];
 
     const references: Record<string, unknown>[] = [];
 
-    const resource: AnyContentResource = {
+    const resource: ContentResource<Row, Row, Row> = {
         ...CONTENT_RESOURCES.units,
         schemas: {
             create: z.object({ name: z.string().min(1) }),

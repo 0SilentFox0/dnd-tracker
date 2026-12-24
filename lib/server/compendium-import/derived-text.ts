@@ -1,7 +1,6 @@
-import { createTranslator } from 'use-intl/core';
-
 import 'server-only';
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/config';
+import { runtimeTranslator } from '@/lib/i18n/runtime-translator';
 import type { Translator } from '@/lib/i18n/translator';
 import en from '@/messages/en/compendiumReport.json';
 import uk from '@/messages/uk/compendiumReport.json';
@@ -16,14 +15,11 @@ export function derivedTranslator(locale: Locale = DEFAULT_LOCALE): Translator {
 
     if (cached) return cached;
 
-    const translator = createTranslator({
+    const translator = runtimeTranslator({
         locale,
         messages: { compendiumReport: MESSAGES[locale] },
         namespace: 'compendiumReport',
-        getMessageFallback: ({ namespace, key }) =>
-            namespace ? `${namespace}.${key}` : key,
-        onError: () => {},
-    } as Parameters<typeof createTranslator>[0]) as unknown as Translator;
+    });
 
     cache.set(locale, translator);
 

@@ -9,6 +9,7 @@ import {
     maskQueueBy,
 } from './illusion-mask';
 import { mazeLitScene } from './light';
+import nameTitles from './name-titles.json';
 import { isMazeHero, isPlaced } from './status';
 import {
     seesParticipant,
@@ -219,20 +220,7 @@ export function deriveMazeView({
     };
 }
 
-/* eslint-disable no-restricted-syntax -- uk titles are name data, not UI text */
-const NAME_TITLES: ReadonlySet<string> = new Set([
-    'Лорд',
-    'Леді',
-    'Сер',
-    'Мати',
-    'Батько',
-    'Lord',
-    'Lady',
-    'Sir',
-    'Mother',
-    'Father',
-]);
-/* eslint-enable no-restricted-syntax */
+const NAME_TITLES: ReadonlySet<string> = new Set(nameTitles);
 
 const nameTokens = (name: string) =>
     name

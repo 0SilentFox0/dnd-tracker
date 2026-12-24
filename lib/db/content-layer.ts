@@ -74,7 +74,7 @@ async function readCampaign(
 
 export function contentLayer() {
     return Prisma.defineExtension((client) => {
-        const raw = client as unknown as Raw;
+        const raw: Raw = client;
 
         let extended: Raw = raw;
 
@@ -149,7 +149,7 @@ export function contentLayer() {
             },
         });
 
-        extended = result as unknown as Raw;
+        extended = result;
 
         return result;
     });

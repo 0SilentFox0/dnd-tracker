@@ -4,9 +4,7 @@ import { capacity, type CapacityEnv } from '@/lib/config/capacity';
 import { contentLayer } from '@/lib/db/content-layer';
 import { createScopedDatabase } from '@/lib/server/content/write-context';
 
-const globalForPrisma = globalThis as unknown as {
-    prisma: PrismaClient | undefined;
-};
+const globalForPrisma = globalThis as { prisma?: PrismaClient };
 
 export function withSafePoolLimits(
     databaseUrl?: string,
@@ -76,5 +74,5 @@ const basePrisma =
 if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = basePrisma;
 
 export const prisma = createScopedDatabase(
-    basePrisma.$extends(contentLayer()) as unknown as PrismaClient
+    basePrisma.$extends(contentLayer()) as PrismaClient
 );

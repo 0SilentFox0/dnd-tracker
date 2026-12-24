@@ -9,6 +9,7 @@ import { isBakedStat, statFlag } from '@/lib/utils/abilities/schema/kinds';
 import { isStaticCondition } from '@/lib/utils/abilities/schema/static-condition';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
 import { clamp } from '@/lib/utils/common/clamp';
+import { asRecord } from '@/lib/utils/common/json';
 import {
     carriesColumn,
     columnValueOf,
@@ -27,13 +28,12 @@ function bakeCapped(
     stat: string,
     flat: number
 ): BattleParticipant {
-    const snapshotCap = (
-        p.combatStats as unknown as Record<string, number | undefined>
-    )[`${stat}Cap`];
+    const snapshotCap = asRecord(p.combatStats)[`${stat}Cap`];
 
     if (snapshotCap === undefined && !carriesColumn(p, stat)) return p;
 
-    const cap = snapshotCap ?? CAPPED_STAT_DEFAULT_CAP;
+    const cap =
+        typeof snapshotCap === 'number' ? snapshotCap : CAPPED_STAT_DEFAULT_CAP;
 
     return withColumnValue(
         p,

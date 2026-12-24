@@ -85,11 +85,6 @@ const ALL_MODELS: ReadonlyArray<readonly [BundleTable, string, Delegate]> = [
     .sort((a, b) => a[3] - b[3])
     .map(([key, model, delegate]) => [key, model, delegate] as const);
 
-const SCALAR_ENUMS = Prisma as unknown as Record<
-    string,
-    Record<string, string>
->;
-
 const MODEL_TO_KEY: Record<string, BundleTable> = Object.fromEntries(
     ALL_MODELS.map(([key, model]) => [model, key])
 );
@@ -114,20 +109,21 @@ function table(
     model: string,
     delegate: Delegate
 ): BundleTableDef {
-    const columns = Object.values(
-        SCALAR_ENUMS[`${model}ScalarFieldEnum`]
-    ).filter((c) => !EXCLUDED_COLUMNS.has(c));
-
     const fields =
         Prisma.dmmf.datamodel.models.find((m) => m.name === model)?.fields ??
         [];
+
+    const columns = fields
+        .filter((f) => f.kind === 'scalar' || f.kind === 'enum')
+        .map((f) => f.name)
+        .filter((c) => !EXCLUDED_COLUMNS.has(c));
 
     const nullableJson = fields
         .filter(
             (f) =>
                 f.type === 'Json' &&
                 !f.isRequired &&
-                (columns as readonly string[]).includes(f.name)
+                columns.includes(f.name)
         )
         .map((f) => f.name);
 
@@ -177,7 +173,7 @@ const rowSchema = z
 
 export const BUNDLE_FORMAT_VERSION = 1 as const;
 
-export const BundleSchema = z.object({
+export const BundleSchema: z.ZodType<Bundle> = z.object({
     formatVersion: z.literal(BUNDLE_FORMAT_VERSION),
     settings: z.strictObject({
         maxLevel: z.number().min(1).max(30),
@@ -195,7 +191,9 @@ export const BundleSchema = z.object({
     feats: rowSchema.default([]),
     careers: rowSchema.default([]),
     backgrounds: rowSchema.default([]),
-}) as unknown as z.ZodType<Bundle>;
+});
+
+export type BundleRow = Record<string, unknown> & { id: string };
 
 export type Bundle = {
     formatVersion: 1;
@@ -210,7 +208,7 @@ export type Bundle = {
     compendium?: CompendiumBundle;
     unitProfiles?: BundleUnitProfile[];
     spellProfiles?: BundleSpellProfile[];
-} & Record<BundleTable, Array<Record<string, unknown> & { id: string }>>;
+} & Record<BundleTable, BundleRow[]>;
 
 export function emptyBundle(): Bundle {
     return {
