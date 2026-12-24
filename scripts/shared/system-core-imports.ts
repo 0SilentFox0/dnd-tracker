@@ -25,6 +25,9 @@ const ALLOWED_ROOTS = [
     '@/lib/constants',
 ];
 
+/** The index is the public path of the choice engine, a deeper path still counts */
+const ALLOWED_EXACT: readonly string[] = ['@/lib/utils/characters/choices'];
+
 /** What `ui-layers/zone` gives to system UI: the kits and the domain-free bottom of core */
 const UI_ALLOWED_ROOTS = [
     '@/components/ui',
@@ -44,6 +47,7 @@ const under = (roots: readonly string[], spec: string): boolean =>
 export const isAllowedCorePath = (spec: string, layer = 'rules'): boolean =>
     spec.startsWith('@/systems/') ||
     under(ALLOWED_ROOTS, spec) ||
+    ALLOWED_EXACT.includes(spec) ||
     (UI_LAYERS.includes(layer) &&
         (under(UI_ALLOWED_ROOTS, spec) || UI_ALLOWED_EXACT.includes(spec)));
 

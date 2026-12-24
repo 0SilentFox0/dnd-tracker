@@ -71,6 +71,17 @@ describe('system core-imports ratchet', () => {
             )
         ).toEqual([]));
 
+    it('allows the choice engine by its index only', () =>
+        expect(
+            coreImportsOf(
+                'systems/fake/rules/new.ts',
+                [
+                    "import a from '@/lib/utils/characters/choices';",
+                    "import b from '@/lib/utils/characters/choices/columns';",
+                ].join('\n')
+            )
+        ).toEqual(['@/lib/utils/characters/choices/columns']));
+
     it('a relative path out of the system is the same import', () =>
         expect(
             coreImportsOf(
