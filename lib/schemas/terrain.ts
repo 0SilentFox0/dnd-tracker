@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { MASK_MAX_EDGE } from '@/lib/constants/terrain/battle-size';
+import { MAX_TERRAIN_STAMPS } from '@/lib/constants/terrain/limits';
 import { WORLD_MAP_MAX_EDGE_PX } from '@/lib/constants/world';
 
 export const TERRAIN_LIMITS = {
@@ -8,7 +9,7 @@ export const TERRAIN_LIMITS = {
     masks: 8,
     nonWorldMaterials: 16,
     nonWorldMasks: 4,
-    stamps: 20000,
+    stamps: MAX_TERRAIN_STAMPS,
     paths: 2000,
     labels: 500,
     maskEdge: MASK_MAX_EDGE,

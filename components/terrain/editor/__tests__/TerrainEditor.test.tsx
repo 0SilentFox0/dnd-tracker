@@ -8,6 +8,7 @@ import { TerrainEditor } from '../TerrainEditor';
 
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import { putTerrainScene } from '@/lib/api/terrain';
+import { MAX_TERRAIN_STAMPS } from '@/lib/constants/terrain/limits';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import { emptyScene } from '@/lib/utils/terrain/scene';
@@ -77,7 +78,7 @@ const render = (
 
     return renderWithIntl(strict ? <StrictMode>{tree}</StrictMode> : tree, {
         locale,
-        namespaces: ['common', 'validation', 'terrain'],
+        namespaces: ['common', 'validation', 'terrain', 'maps'],
     });
 };
 
@@ -202,6 +203,25 @@ describe('TerrainEditor', () => {
             size: { w: 100, h: 100 },
             scale: expect.any(Number),
         });
+    });
+
+    it.each([
+        ['uk', 'Досягнуто ліміт штампів для цієї мапи.'],
+        ['en', 'The stamp limit for this map is reached.'],
+    ] as const)('says in %s that no more objects fit, and only then', async (locale, text) => {
+        const stamps = Array.from({ length: MAX_TERRAIN_STAMPS }, () => ({ t: 'tree', v: 0, x: 1, y: 1, s: 1, r: 0 }));
+
+        const one = { ...scene, stamps: stamps.slice(1) } as typeof scene;
+
+        renderer.available = true;
+        await render(locale, { initialScene: one });
+
+        expect(screen.queryByText(text)).toBeNull();
+
+        cleanup();
+        await render(locale, { initialScene: { ...scene, stamps } as typeof scene });
+
+        expect(screen.getByText(text)).toBeInTheDocument();
     });
 
     it('enables Save before any edit when the mount starts dirty', async () => {

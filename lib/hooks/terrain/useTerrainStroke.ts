@@ -4,6 +4,7 @@ import type { TerrainBrush, TerrainPoint } from './editor-types';
 import type { useTerrainBrush } from './useTerrainBrush';
 import type { TerrainDraft } from './useTerrainDraft';
 
+import { MAX_TERRAIN_STAMPS } from '@/lib/constants/terrain/limits';
 import type { HistoryStep } from '@/lib/utils/terrain/history';
 import { type Dab, type DirtyRect, paintDab, strokeDabs, unionRects } from '@/lib/utils/terrain/mask/brush';
 import { createTileLog } from '@/lib/utils/terrain/mask/tiles';
@@ -62,7 +63,7 @@ function sprayed(scene: TerrainScene, stroke: Stroke, { center, type, brush }: {
         seed: scene.seed + stroke.counter++,
         minGap: MIN_STAMP_GAP,
         size: scene.size,
-    });
+    }).slice(0, Math.max(0, MAX_TERRAIN_STAMPS - scene.stamps.length));
 
     if (added.length === 0) return null;
 

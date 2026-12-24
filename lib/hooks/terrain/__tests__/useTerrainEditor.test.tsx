@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { TerrainToolDef } from '../editor-types';
 import { useTerrainEditor } from '../useTerrainEditor';
 
+import { MAX_TERRAIN_STAMPS } from '@/lib/constants/terrain/limits';
 import { createMaskSet } from '@/lib/utils/terrain/mask/layers';
 import { emptyScene } from '@/lib/utils/terrain/scene';
 
@@ -97,6 +98,23 @@ describe('useTerrainEditor', () => {
         act(() => hook.result.current.undo());
 
         expect(hook.result.current.sceneDraft.stamps).toHaveLength(0);
+    });
+
+    it('a spray stops at the number of objects a scene may be saved with', () => {
+        const full = Array.from({ length: MAX_TERRAIN_STAMPS - 2 }, () => ({ t: 'tree', v: 0, x: 1, y: 1, s: 1, r: 0 }));
+
+        const { hook } = setup();
+
+        act(() => hook.result.current.api.updateScene({ stamps: full as never }));
+        act(() => hook.result.current.setTool('stamp'));
+        act(() => hook.result.current.setBrush({ size: 40, density: 1 }));
+        stroke(hook, 50, 60);
+
+        expect(hook.result.current.sceneDraft.stamps).toHaveLength(MAX_TERRAIN_STAMPS);
+
+        stroke(hook, 70, 80);
+
+        expect(hook.result.current.sceneDraft.stamps).toHaveLength(MAX_TERRAIN_STAMPS);
     });
 
     it('a spray is drawn while the pointer moves and rendered once, on release', () => {

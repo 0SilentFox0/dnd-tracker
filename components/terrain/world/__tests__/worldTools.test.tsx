@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { createWorldEraseTool, createWorldLandStampsTool, createWorldSeaStampsTool } from '../WorldStampTools';
 import { createWorldFxTool, createWorldGroundTool, createWorldShapeTool, createWorldWaterTool } from '../WorldTools';
 
+import { MAX_TERRAIN_STAMPS } from '@/lib/constants/terrain/limits';
 import { stampVariants } from '@/lib/constants/terrain/stamps';
 import { worldSlot } from '@/lib/constants/terrain/world-channels';
 import { type TerrainToolDef, useTerrainEditor, type WorldToolsState } from '@/lib/hooks/terrain';
@@ -162,6 +163,19 @@ describe('land stamps tool', () => {
         const [stamp] = t.hook.result.current.sceneDraft.stamps;
 
         expect(stamp).toMatchObject({ t: 'castle', x: 700, y: 700 });
+    });
+
+    it('places nothing over the number of objects a scene may be saved with', () => {
+        const t = setup(createWorldLandStampsTool, { landStamp: 'castle' });
+
+        const full = Array.from({ length: MAX_TERRAIN_STAMPS - 1 }, () => ({ t: 'castle', v: 0, x: 1, y: 1, s: 1, r: 0 }));
+
+        t.fillLand(255);
+        act(() => t.hook.result.current.api.updateScene({ stamps: full as never }));
+        t.click(700, 700);
+        t.click(1100, 1100);
+
+        expect(t.hook.result.current.sceneDraft.stamps).toHaveLength(MAX_TERRAIN_STAMPS);
     });
 
     it('paints the forest density brush only over land', () => {

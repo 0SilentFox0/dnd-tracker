@@ -2,6 +2,7 @@ import { Anchor, Castle, Eraser } from 'lucide-react';
 
 import { createStrokeWriter, type WorldToolBase } from './worldPaint';
 
+import { MAX_TERRAIN_STAMPS } from '@/lib/constants/terrain/limits';
 import { NATURE_BRUSHES, type NatureBrush } from '@/lib/constants/terrain/world-channels';
 import type { TerrainEditorApi, TerrainPoint, TerrainPointerPhase, TerrainToolDef } from '@/lib/hooks/terrain';
 import type { WorldPaintTarget } from '@/lib/utils/terrain/world/brush';
@@ -21,7 +22,9 @@ function createSymbolStroke(kind: SymbolKind) {
     let last: TerrainStamp | null = null;
 
     const place = (api: TerrainEditorApi, type: string, p: TerrainPoint, variant?: number | null) => {
-        if (!type || (last && Math.hypot(p.x - last.x, p.y - last.y) < symbolWidth(api.scene, last))) return;
+        if (!type || api.scene.stamps.length >= MAX_TERRAIN_STAMPS) return;
+
+        if (last && Math.hypot(p.x - last.x, p.y - last.y) < symbolWidth(api.scene, last)) return;
 
         const stamp = placeSymbol(api.scene, api.maskSet, type, p, kind, variant);
 

@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react';
+import { useTranslations } from 'next-intl';
 
 import { BrushOptions } from './BrushOptions';
 import { MaterialPalette } from './MaterialPalette';
 import { PaintEraseSwitch } from './PaintEraseSwitch';
 
+import { MAX_TERRAIN_STAMPS } from '@/lib/constants/terrain/limits';
 import { MAX_TERRAIN_MATERIALS, type TerrainWorkbench } from '@/lib/hooks/terrain';
 import type { TerrainMode } from '@/types/terrain';
 
@@ -18,6 +20,8 @@ interface CoreToolOptionsProps {
 }
 
 export function CoreToolOptions({ editor, mode, core, stampTypes, children }: CoreToolOptionsProps) {
+    const t = useTranslations('maps.editor.stamps');
+
     const { tool, sceneDraft } = editor;
 
     return (
@@ -36,6 +40,11 @@ export function CoreToolOptions({ editor, mode, core, stampTypes, children }: Co
                 </>
             )}
             {children}
+            {sceneDraft.stamps.length >= MAX_TERRAIN_STAMPS && (
+                <p role="status" className="text-xs text-hud-muted">
+                    {t('limit')}
+                </p>
+            )}
             {core && (
                 <BrushOptions
                     brush={editor.brush}
