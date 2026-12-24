@@ -19,6 +19,7 @@ import { Label } from '@/components/ui/label';
 import { LabeledInput } from '@/components/ui/labeled-input';
 import { Switch } from '@/components/ui/switch';
 import { WORLD_NAME_MAX } from '@/lib/constants/world';
+import { DESKTOP_QUERY, useMediaQuery } from '@/lib/hooks/common';
 import { useNestedEntryMode, useTerrainEntryHost } from '@/lib/hooks/terrain-location';
 import { useWorldMap } from '@/lib/hooks/world';
 import type { WorldMapDetail } from '@/types/world';
@@ -29,28 +30,34 @@ export function WorldMapSettings() {
     return detail ? <MapForm detail={detail} /> : null;
 }
 
-function MapForm({ detail }: { detail: WorldMapDetail }) {
+function MapImageSection({
+    detail,
+    replaceImage,
+}: {
+    detail: WorldMapDetail;
+    replaceImage(file: File): Promise<void>;
+}) {
     const t = useTranslations('world');
-
-    const fileInput = useRef<HTMLInputElement>(null);
-
-    const m = useEditorMapFields(detail);
-
-    const { campaignId } = useWorldEditorContext();
-
-    const nested = !!detail.map.parentMapId;
 
     const tWorld = useTranslations('terrain.world.entry');
 
     const tLocation = useTranslations('terrain.location.entry');
 
+    const fileInput = useRef<HTMLInputElement>(null);
+
+    const { campaignId } = useWorldEditorContext();
+
+    const { map } = detail;
+
+    const nested = !!map.parentMapId;
+
     const host = useTerrainEntryHost();
 
-    const parent = useWorldMap(campaignId, detail.map.parentMapId, { refetchOnMount: false });
+    const parent = useWorldMap(campaignId, map.parentMapId, { refetchOnMount: false });
 
-    const parentIcon = parent.data?.markers.find((mk) => mk.id === detail.map.parentMarkerId)?.icon;
+    const parentIcon = parent.data?.markers.find((mk) => mk.id === map.parentMarkerId)?.icon;
 
-    const entry = useNestedEntryMode({ campaignId, nested, mapId: detail.map.id, parentIcon });
+    const entry = useNestedEntryMode({ campaignId, nested, mapId: map.id, parentIcon });
 
     const tt = entry.mode === 'location' ? tLocation : tWorld;
 
@@ -60,24 +67,91 @@ function MapForm({ detail }: { detail: WorldMapDetail }) {
                 nested,
                 mode: entry.mode,
                 campaignId,
-                mapId: detail.map.id,
-                name: detail.map.name,
-                mapSize: { width: detail.map.width, height: detail.map.height },
+                mapId: map.id,
+                name: map.name,
+                mapSize: { width: map.width, height: map.height },
                 defaultName: t('newMap.title'),
             },
             kind
         );
 
     return (
-        <div>
+        <HudSection
+            title={t('editor.image')}
+            action={
+                <p className="text-sm text-hud-muted">
+                    {map.width}×{map.height} px
+                </p>
+            }
+        >
+            <div className="space-y-3">
+                {entry.showToggle && (
+                    <NestedMapModeToggle
+                        id="world-map-mode"
+                        value={entry.mode}
+                        onChange={entry.setMode}
+                    />
+                )}
+                <div className="flex flex-wrap gap-2.5" data-tour="world.paint">
+                    <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => fileInput.current?.click()}
+                        className="basis-full"
+                    >
+                        <ImageUp aria-hidden className="size-5" />
+                        {t('editor.replaceImage')}
+                    </Button>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        disabled={host.active}
+                        onClick={() => startEntry('paint')}
+                        className="flex-auto"
+                    >
+                        <Paintbrush aria-hidden className="size-5" />
+                        {tt('paint')}
+                    </Button>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        disabled={host.active}
+                        onClick={() => startEntry('generate')}
+                        className="flex-auto"
+                    >
+                        <Dices aria-hidden className="size-5" />
+                        {tt('generate')}
+                    </Button>
+                </div>
+            </div>
+            <ImageFileInput
+                inputRef={fileInput}
+                onFile={(file) => void replaceImage(file)}
+            />
+        </HudSection>
+    );
+}
+
+function MapForm({ detail }: { detail: WorldMapDetail }) {
+    const t = useTranslations('world');
+
+    const m = useEditorMapFields(detail);
+
+    const sheet = !useMediaQuery(DESKTOP_QUERY);
+
+    const placing = m.tool === 'entry';
+
+    return (
+        <div className="world-settings">
             <WorldPanelHeader
                 badge={
                     <MapIcon
-                        className="size-5 text-[var(--palette-primary-foreground,#2a1d05)]"
+                        className="size-6 text-[var(--palette-primary-foreground,#2a1d05)]"
                         aria-hidden
                     />
                 }
                 title={m.map.name}
+                hideTitle={sheet}
                 subtitle={
                     m.map.parentMapId ? t('mapKind.nested') : t('mapKind.root')
                 }
@@ -92,13 +166,14 @@ function MapForm({ detail }: { detail: WorldMapDetail }) {
                 />
             </HudSection>
             <HudSection title={t('editor.fog')}>
-                <div className="space-y-1">
+                <div className="space-y-2">
                     <Label
                         variant="plain"
-                        className="flex items-center justify-between gap-3 text-sm"
+                        className="flex min-h-11 items-center justify-between gap-3 text-base"
                     >
                         {t('editor.fogHide')}
                         <Switch
+                            size="lg"
                             checked={m.map.fogEnabled}
                             onCheckedChange={(v) =>
                                 void m.save({ fogEnabled: v })
@@ -107,106 +182,39 @@ function MapForm({ detail }: { detail: WorldMapDetail }) {
                     </Label>
                     <Label
                         variant="plain"
-                        className="grid grid-cols-[auto_1fr_auto] items-center gap-3 text-sm"
+                        className="flex flex-wrap items-center gap-x-3 text-base"
                     >
-                        {t('editor.radiusView')}
+                        <span className="flex-1">{t('editor.radiusView')}</span>
+                        <span className="text-lg text-hud-accent-fg tabular-nums">
+                            {Math.round(m.radius * 100)}%
+                        </span>
                         <RadiusRange
+                            className="basis-full"
                             radius={m.radius}
                             fill={m.fill}
                             setRadius={m.setRadius}
                             commit={m.commitRadius}
                         />
-                        <span className="font-mono text-hud-ink">
-                            {Math.round(m.radius * 100)}%
-                        </span>
                     </Label>
                 </div>
             </HudSection>
-            <HudSection
-                title={t('editor.entry')}
-                action={
-                    <Button
-                        type="button"
-                        size="sm"
-                        variant={m.tool === 'entry' ? 'default' : 'outline'}
-                        onClick={() =>
-                            m.setTool(m.tool === 'entry' ? 'select' : 'entry')
-                        }
-                        className="gap-1.5"
-                    >
-                        <Crosshair className="size-4" />
-                        {m.tool === 'entry'
-                            ? t('editor.entryPlacing')
-                            : t('editor.entrySet')}
-                    </Button>
-                }
-            >
-                {null}
+            <HudSection title={t('editor.entry')}>
+                <Button
+                    type="button"
+                    variant={placing ? 'default' : 'outline'}
+                    onClick={() => m.setTool(placing ? 'select' : 'entry')}
+                    className="w-full"
+                >
+                    <Crosshair aria-hidden className="size-5" />
+                    {placing ? t('editor.entryPlacing') : t('editor.entrySet')}
+                </Button>
             </HudSection>
             <HudSection
                 title={t('editor.children', { count: m.children.length })}
             >
-                <ChildMapList
-                    maps={m.children}
-                    onOpen={m.openMap}
-                    itemClassName="min-h-7"
-                    limit={3}
-                />
+                <ChildMapList maps={m.children} onOpen={m.openMap} limit={3} />
             </HudSection>
-            <HudSection
-                title={t('editor.image')}
-                action={
-                    <p className="text-xs text-hud-muted">
-                        {m.map.width}×{m.map.height} px
-                    </p>
-                }
-            >
-                <div className="grid grid-cols-3 gap-1.5" data-tour="world.paint">
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => fileInput.current?.click()}
-                        className="gap-1.5 px-2"
-                    >
-                        <ImageUp className="size-4" />
-                        {t('editor.replaceImage')}
-                    </Button>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        disabled={host.active}
-                        onClick={() => startEntry('paint')}
-                        className="gap-1.5 px-2"
-                    >
-                        <Paintbrush aria-hidden className="size-4" />
-                        {tt('paint')}
-                    </Button>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        disabled={host.active}
-                        onClick={() => startEntry('generate')}
-                        className="gap-1.5 px-2"
-                    >
-                        <Dices aria-hidden className="size-4" />
-                        {tt('generate')}
-                    </Button>
-                </div>
-                <ImageFileInput
-                    inputRef={fileInput}
-                    onFile={(file) => void m.replaceImage(file)}
-                />
-                {entry.showToggle && (
-                    <NestedMapModeToggle
-                        id="world-map-mode"
-                        value={entry.mode}
-                        onChange={entry.setMode}
-                    />
-                )}
-            </HudSection>
+            <MapImageSection detail={detail} replaceImage={m.replaceImage} />
             <QuietDeleteButton
                 label={t('editor.deleteMapAll')}
                 onClick={() => void m.remove()}

@@ -2,15 +2,13 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Trash2 } from 'lucide-react';
 
 import { MarkerIconGrid } from './maps/MapFieldParts';
+import { QuietDeleteButton } from './panels/WorldPanelHeader';
 
 import { ColorSwatch } from '@/components/common/fields/ColorSwatch';
-import { HudButton } from '@/components/hud';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { bubbleButton } from '@/components/world/nav/bubble-button';
 import {
     DEFAULT_ENEMY_COLOR,
     WORLD_DM_NOTE_MAX,
@@ -65,7 +63,7 @@ export function EnemySettingsTab({
     );
 
     return (
-        <div className="space-y-3 text-sm text-hud-ink">
+        <div className="world-fields space-y-4 text-base text-hud-ink">
             <Input
                 aria-label={te('name')}
                 maxLength={WORLD_NAME_MAX}
@@ -80,10 +78,11 @@ export function EnemySettingsTab({
                 cellClassName="h-11"
                 onPick={(icon) => onSave({ icon })}
             />
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-3">
                 <ColorSwatch
                     color={color}
                     label={te('color')}
+                    className="size-10 pointer-coarse:size-11"
                     onChange={(next) => {
                         setColor(next);
                         colorCommit.schedule(next);
@@ -91,13 +90,10 @@ export function EnemySettingsTab({
                 />
                 {te('color')}
             </div>
-            <HudButton
-                className={bubbleButton(true)}
+            <QuietDeleteButton
+                label={te('delete')}
                 onClick={() => void onDelete()}
-            >
-                <Trash2 className="size-3.5 shrink-0" aria-hidden />
-                <span className="truncate">{te('delete')}</span>
-            </HudButton>
+            />
         </div>
     );
 }

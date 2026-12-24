@@ -25,12 +25,17 @@ export function HudChipTabs({
     items,
     ariaLabel,
     wrap = false,
+    size = 'default',
 }: {
     items: ChipItem[];
     ariaLabel: string;
     wrap?: boolean;
+    size?: 'default' | 'lg';
 }) {
-    const chip = HUD_CHIP_CLASS;
+    const chip = cn(
+        HUD_CHIP_CLASS,
+        size === 'lg' && 'h-10 text-base pointer-coarse:min-h-11'
+    );
 
     return (
         <nav

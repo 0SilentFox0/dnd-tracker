@@ -26,13 +26,13 @@ function SheetHeader({
 }) {
     return (
         <div className="flex shrink-0 items-center border-b border-hud-line">
-            <DialogPrimitive.Title className="hud-sc h-12 min-w-0 flex-1 truncate px-4 text-xl leading-[48px] font-normal text-hud-ink">
-                {title}
+            <DialogPrimitive.Title className="hud-sc min-h-12 min-w-0 flex-1 px-4 py-2.5 text-xl leading-7 font-normal text-hud-ink">
+                <span className="line-clamp-2 break-words">{title}</span>
             </DialogPrimitive.Title>
             {closeLabel ? (
                 <DialogPrimitive.Close
                     aria-label={closeLabel}
-                    className="ds-interactive mr-2 inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-hud-muted hover:text-hud-ink"
+                    className="ds-interactive mr-2 inline-flex size-9 shrink-0 pointer-coarse:size-11 items-center justify-center rounded-lg text-hud-muted hover:text-hud-ink"
                 >
                     <XIcon className="size-4" aria-hidden />
                 </DialogPrimitive.Close>

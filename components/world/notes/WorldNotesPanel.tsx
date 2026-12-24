@@ -81,14 +81,14 @@ export function WorldNotesPanel({
             )}
 
             {panel.shown.length === 0 ? (
-                <p className="text-xs text-hud-muted">{t('empty')}</p>
+                <p className="text-sm text-hud-muted">{t('empty')}</p>
             ) : null}
 
             <ul className="flex flex-col gap-2">
                 {panel.shown.map((n) => (
                     <li
                         key={n.id}
-                        className="rounded-lg border border-hud-rule bg-black/30 p-2 text-sm text-hud-ink"
+                        className="rounded-lg border border-hud-rule bg-hud-field p-3 text-base text-hud-ink"
                     >
                         {panel.editing?.id === n.id ? (
                             <div className="flex flex-col gap-2">
@@ -103,14 +103,12 @@ export function WorldNotesPanel({
                                 <div className="flex gap-2">
                                     <Button
                                         type="button"
-                                        size="sm"
                                         onClick={() => void panel.saveEdit()}
                                     >
                                         {tc('save')}
                                     </Button>
                                     <Button
                                         type="button"
-                                        size="sm"
                                         variant="outline"
                                         onClick={panel.cancelEdit}
                                     >
@@ -121,7 +119,7 @@ export function WorldNotesPanel({
                         ) : (
                             <>
                                 <p className="whitespace-pre-wrap">{n.text}</p>
-                                <div className="mt-1 flex items-center justify-between gap-2 text-xs text-hud-muted">
+                                <div className="mt-1 flex items-center justify-between gap-2 text-sm text-hud-muted">
                                     <span>{n.authorName}</span>
                                     <span className="flex gap-1">
                                         {panel.canEdit(n) ? (
@@ -185,21 +183,20 @@ export function WorldNotesPanel({
                                 value: h.id,
                                 label: h.name,
                             }))}
-                            triggerClassName="h-9 w-auto rounded-lg border-hud-rule bg-black/40 px-2 text-sm text-hud-ink data-[size=default]:h-9 dark:bg-black/40"
+                            triggerClassName="w-auto min-w-0 flex-1"
                         />
                     ) : null}
                     <span
                         className={
                             panel.remaining < 0
-                                ? 'text-xs text-destructive'
-                                : 'text-xs text-hud-muted'
+                                ? 'text-sm text-destructive'
+                                : 'text-sm text-hud-muted'
                         }
                     >
                         {panel.remaining}
                     </span>
                     <Button
                         type="submit"
-                        size="sm"
                         className="ml-auto"
                         disabled={!panel.canSubmit}
                     >

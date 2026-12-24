@@ -1,8 +1,10 @@
 'use client';
 
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Route } from 'lucide-react';
 
+import { DmLocationPage } from '../DmLocationPage';
 import type { EditorPage } from './types';
 
 import { HudButton } from '@/components/hud';
@@ -23,6 +25,8 @@ export function EditorBuildHud({
 }) {
     const t = useTranslations('world');
 
+    const [pictureFor, setPictureFor] = useState<string | null>(null);
+
     const { editor, isDesktop, travelPanel } = page;
 
     const { tool } = editor.tools.drawing;
@@ -30,6 +34,8 @@ export function EditorBuildHud({
     const { layers, handlers, actions, selected } = editor;
 
     const travelLabel = t('travel.kinds.travel');
+
+    const pictured = d.markers.find((m) => m.id === pictureFor);
 
     return (
         <>
@@ -61,10 +67,23 @@ export function EditorBuildHud({
                             actions.focusMarker(id);
                         },
                         openMap: actions.openMap,
+                        addPicture: (id) => {
+                            selected.close();
+                            setPictureFor(id);
+                        },
                         openTree: () => {
                             editor.view.fullscreen.exit();
                             editor.dialogs.tree.set(true);
                         },
+                    }}
+                />
+            )}
+            {pictured && (
+                <DmLocationPage
+                    marker={pictured}
+                    open
+                    onOpenChange={(open) => {
+                        if (!open) setPictureFor(null);
                     }}
                 />
             )}

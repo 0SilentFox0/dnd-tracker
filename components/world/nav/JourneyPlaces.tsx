@@ -2,16 +2,18 @@
 
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
-import { ArrowUpLeft, ArrowUpRight, Diamond } from 'lucide-react';
+import { ArrowUpLeft, ArrowUpRight, Diamond, ImagePlus } from 'lucide-react';
 
 import { HudButton } from '@/components/hud';
 import { MARKER_ICON } from '@/components/world/marker-icons';
 import { toMediaUrl } from '@/lib/utils/common/image-url';
 import type { WorldMapSummary, WorldMarker } from '@/types/world';
 
-interface JourneyActions {
+export interface JourneyActions {
     pickMarker(id: string): void;
     openMap(id: string): void;
+    /** Only for the DM: opens the place where the banner of the location is set. */
+    addPicture?(markerId: string): void;
 }
 
 function ParentRow({
@@ -36,7 +38,7 @@ function ParentRow({
                     <span className="world-journey-parent-badge">
                         {t('parentMap')}
                     </span>
-                    <span className="block truncate font-semibold">
+                    <span className="line-clamp-2 font-semibold break-words">
                         {parent.name}
                     </span>
                 </span>
@@ -60,6 +62,10 @@ function PlaceRow({
 
     const Icon = (marker.icon && MARKER_ICON[marker.icon]) || Diamond;
 
+    const picture = marker.bannerUrl ?? child?.imageUrl;
+
+    const { addPicture } = actions;
+
     return (
         <div
             className="world-journey-result"
@@ -70,31 +76,26 @@ function PlaceRow({
                 aria-current={current || undefined}
                 onClick={() => actions.pickMarker(marker.id)}
             >
-                <span
-                    aria-hidden
-                    className="world-journey-thumb"
-                    data-empty={!child || undefined}
-                >
-                    {child && (
+                <span aria-hidden className="world-journey-thumb">
+                    {picture ? (
                         <Image
-                            src={toMediaUrl(child.imageUrl)}
+                            src={toMediaUrl(picture)}
                             alt=""
                             fill
                             sizes="96px"
                             draggable={false}
                             className="object-cover"
                         />
+                    ) : (
+                        <Icon />
                     )}
                 </span>
-                <span className="world-journey-glyph">
-                    <Icon aria-hidden className="size-4" />
-                </span>
                 <span className="min-w-0">
-                    <span className="block truncate font-semibold">
+                    <span className="line-clamp-2 font-semibold break-words">
                         {marker.name}
                     </span>
                     {child && (
-                        <span className="block truncate text-xs text-hud-muted">
+                        <span className="line-clamp-2 text-sm break-words text-hud-muted">
                             {child.name}
                         </span>
                     )}
@@ -108,6 +109,16 @@ function PlaceRow({
                     onClick={() => actions.openMap(child.id)}
                 >
                     <ArrowUpRight aria-hidden className="size-4" />
+                </HudButton>
+            )}
+            {!picture && addPicture && (
+                <HudButton
+                    className="world-journey-add"
+                    aria-label={`${t('journey.addPicture')}: ${marker.name}`}
+                    onClick={() => addPicture(marker.id)}
+                >
+                    <ImagePlus aria-hidden className="size-4" />
+                    {t('journey.addPicture')}
                 </HudButton>
             )}
         </div>

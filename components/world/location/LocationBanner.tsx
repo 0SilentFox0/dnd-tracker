@@ -16,17 +16,21 @@ import { useTranslator } from '@/lib/i18n/use-translator';
 import { cn } from '@/lib/utils';
 import type { WorldMarker } from '@/types/world';
 
-const BANNER_ACTION = 'rounded-lg border border-hud-rule px-2 py-1 text-xs';
+const BANNER_ACTION =
+    'min-h-9 rounded-lg border border-hud-rule bg-hud-panel px-3 py-1 text-base';
 
 export function LocationBanner({
     campaignId,
     marker,
     page,
+    shownInJourney = false,
     onBanner,
 }: {
     campaignId: string;
     marker: Pick<WorldMarker, 'name' | 'icon'>;
     page: { bannerUrl: string | null; kind: string | null };
+    /** The banner is the picture of the row in "Where next" as well. */
+    shownInJourney?: boolean;
     onBanner?: (url: string | null) => void;
 }) {
     const t = useTranslations('world.location.banner');
@@ -125,8 +129,13 @@ export function LocationBanner({
                         {t('cancel')}
                     </HudButton>
                 ) : null}
+                {onBanner && shownInJourney ? (
+                    <p className="text-sm text-hud-muted">
+                        {t('shownInJourney')}
+                    </p>
+                ) : null}
                 {uploading ? (
-                    <p role="status" className="text-xs text-hud-muted">
+                    <p role="status" className="text-sm text-hud-muted">
                         {t('uploading')}
                     </p>
                 ) : null}

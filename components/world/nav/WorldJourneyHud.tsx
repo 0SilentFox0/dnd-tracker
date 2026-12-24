@@ -8,7 +8,10 @@ import '@/components/hud/tool/hud-tool.css';
 import { HudButton } from '@/components/hud';
 import { Presence } from '@/components/ui/presence';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
-import { JourneyPlaces } from '@/components/world/nav/JourneyPlaces';
+import {
+    type JourneyActions,
+    JourneyPlaces,
+} from '@/components/world/nav/JourneyPlaces';
 import { PlaceSearchBar } from '@/components/world/nav/PlaceSearchBar';
 import { OrnatePanel } from '@/components/world/OrnatePanel';
 import { NO_LAYER_KEY } from '@/lib/constants/world';
@@ -80,11 +83,7 @@ export function WorldJourneyHud({
         selectedId?: string | null;
         parent?: WorldMapSummary;
     };
-    actions: {
-        pickMarker(id: string): void;
-        openMap(id: string): void;
-        openTree(): void;
-    };
+    actions: JourneyActions & { openTree(): void };
     sections?: ReactNode;
 }) {
     const t = useTranslations('world');
@@ -107,13 +106,24 @@ export function WorldJourneyHud({
         actions.openMap(id);
     };
 
+    const { addPicture } = actions;
+
     const rows = (
         <JourneyPlaces
             markers={markers}
             maps={places.maps}
             parent={places.parent}
             selectedId={places.selectedId}
-            actions={{ pickMarker, openMap }}
+            actions={{
+                pickMarker,
+                openMap,
+                addPicture:
+                    addPicture &&
+                    ((id) => {
+                        setPlacesOpen(false);
+                        addPicture(id);
+                    }),
+            }}
         />
     );
 

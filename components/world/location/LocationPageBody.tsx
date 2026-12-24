@@ -70,6 +70,7 @@ function LocationPageEditor({
                 campaignId={campaignId}
                 marker={marker}
                 page={{ bannerUrl: values.bannerUrl, kind: values.kind }}
+                shownInJourney={subject.kind === 'marker'}
                 onBanner={
                     editable ? (bannerUrl) => edit({ bannerUrl }) : undefined
                 }

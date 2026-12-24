@@ -7,6 +7,7 @@ import { Crosshair, Plus } from 'lucide-react';
 import { useWorldEditorContext } from '../WorldEditorContext';
 import { LayerRow } from './LayerRow';
 
+import '../panels/world-panels.css';
 import { HudButton } from '@/components/hud';
 import { Button } from '@/components/ui/button';
 import { MAX_WORLD_LAYERS } from '@/lib/constants/world';
@@ -80,11 +81,10 @@ export function LayersPanel({
             className="world-layer-manager"
         >
             <div className="flex items-center justify-between gap-2">
-                <h3 className="world-layer-title hud-sc text-sm text-hud-ink">
+                <h3 className="world-layer-title hud-sc text-lg text-hud-ink">
                     {t('title')}
                 </h3>
                 <Button
-                    size="sm"
                     variant="outline"
                     disabled={layers.length >= MAX_WORLD_LAYERS}
                     title={
@@ -98,12 +98,12 @@ export function LayersPanel({
                         })
                     }
                 >
-                    <Plus className="size-3.5" aria-hidden />
+                    <Plus className="size-4" aria-hidden />
                     {t('add')}
                 </Button>
             </div>
             {layers.length === 0 ? (
-                <p className="text-xs text-hud-muted">{t('empty')}</p>
+                <p className="text-sm text-hud-muted">{t('empty')}</p>
             ) : selected ? (
                 <>
                     <ul className="world-layer-list">
@@ -124,7 +124,7 @@ export function LayersPanel({
                                                 'var(--color-hud-muted)',
                                         }}
                                     />
-                                    <span className="min-w-0 flex-1 truncate text-left">
+                                    <span className="min-w-0 flex-1 text-left break-words">
                                         {layer.name}
                                     </span>
                                     {layer.id === activeId && (

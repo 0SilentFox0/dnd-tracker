@@ -96,7 +96,7 @@ function useBubbleActions(actions: Actions, deleteLabel?: string) {
 
 function BubbleBadge({ children }: { children: ReactNode }) {
     return (
-        <span className="mb-1 block text-xs leading-4 tracking-wide text-hud-accent-fg">
+        <span className="mb-1 block text-sm leading-5 tracking-wide text-hud-accent-fg">
             {children}
         </span>
     );
@@ -129,12 +129,12 @@ function MarkerBubbleCompact({
             aria-label={marker.name}
             onKeyDown={escapeHandler(actions.onClose)}
             data-tour="world.bubble"
-            className="flex w-fit max-w-[min(20rem,100%)] min-w-52 animate-in items-center gap-1 rounded-lg border border-hud-rule bg-black/90 p-1.5 text-sm text-hud-ink shadow-lg duration-150 fade-in-0 zoom-in-95 motion-reduce:animate-none"
+            className="flex w-fit max-w-[min(24rem,100%)] min-w-52 animate-in items-center gap-1 rounded-lg border border-hud-rule bg-hud-panel p-1.5 text-sm text-hud-ink shadow-lg duration-150 fade-in-0 zoom-in-95 motion-reduce:animate-none"
         >
             <Icon className="ml-1 size-4 shrink-0 text-hud-ink" />
             <div className="min-w-0 flex-1">
                 {badge ? <BubbleBadge>{badge}</BubbleBadge> : null}
-                <p className="font-medium text-balance break-words">
+                <p className="text-base leading-5 font-medium text-balance break-words">
                     {marker.name}
                 </p>
             </div>
@@ -144,6 +144,7 @@ function MarkerBubbleCompact({
                         key={key}
                         size="sm"
                         tone="muted"
+                        className="size-9"
                         data-tour={tour}
                         aria-label={label}
                         title={label}
@@ -156,6 +157,7 @@ function MarkerBubbleCompact({
             <HudIconButton
                 size="sm"
                 tone="muted"
+                className="size-9"
                 aria-label={t('close')}
                 title={t('close')}
                 onClick={actions.onClose}
@@ -199,7 +201,7 @@ function MarkerBubbleCard({
                     'animate-in duration-150 fade-in-0 zoom-in-95 motion-reduce:animate-none',
                 embedded
                     ? 'w-full'
-                    : 'w-64 max-w-full rounded-lg border border-hud-rule bg-black/90 p-3 shadow-lg'
+                    : 'w-64 max-w-full rounded-lg border border-hud-rule bg-hud-panel p-3 shadow-lg'
             )}
         >
             {summary && (
@@ -217,7 +219,7 @@ function MarkerBubbleCard({
                                     <BubbleBadge>{badge}</BubbleBadge>
                                 ) : null}
                                 {marker.description ? (
-                                    <p className="mt-1 line-clamp-4 text-xs break-words text-hud-muted">
+                                    <p className="mt-1 line-clamp-4 text-sm break-words text-hud-muted">
                                         {marker.description}
                                     </p>
                                 ) : null}
@@ -226,7 +228,7 @@ function MarkerBubbleCard({
                     )}
                     {embedded ? null : (
                         <HudIconButton
-                            size="sm"
+                            size="md"
                             tone="muted"
                             aria-label={t('close')}
                             className="-mt-1 -mr-1 shrink-0"
@@ -261,7 +263,7 @@ function MarkerBubbleCard({
                             onClick={onClick}
                         >
                             <ActionIcon
-                                className="size-3.5 shrink-0"
+                                className="size-4 shrink-0"
                                 aria-hidden
                             />
                             <span className="truncate">{label}</span>

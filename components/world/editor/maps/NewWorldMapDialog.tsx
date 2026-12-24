@@ -238,13 +238,13 @@ function NewWorldMapDialogForm({
                         onChange={entry.mode.setMode}
                     />
                 )}
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                     <Button
                         type="button"
                         variant="outline"
                         disabled={!name.trim() || entry.active}
                         onClick={() => entry.start('paint')}
-                        className="flex-1"
+                        className="flex-auto"
                     >
                         {tt('paint')}
                     </Button>
@@ -253,7 +253,7 @@ function NewWorldMapDialogForm({
                         variant="outline"
                         disabled={!name.trim() || entry.active}
                         onClick={() => entry.start('generate')}
-                        className="flex-1"
+                        className="flex-auto"
                     >
                         {tt('generate')}
                     </Button>

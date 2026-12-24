@@ -24,14 +24,14 @@ export function MarkerColorField({
 
     return (
         <>
-            <ColorSwatch color={color} label={label} onChange={onPick} />
+            <ColorSwatch
+                color={color}
+                label={label}
+                className="size-10 pointer-coarse:size-11"
+                onChange={onPick}
+            />
             {isCustom ? (
-                <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={onReset}
-                >
+                <Button type="button" variant="ghost" onClick={onReset}>
                     {t('colorDefault')}
                 </Button>
             ) : null}

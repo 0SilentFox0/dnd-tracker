@@ -48,12 +48,17 @@ function TravelEntry({ e }: { e: WorldTravelEntry }) {
     return (
         <li className="flex flex-col gap-1.5 rounded-lg bg-hud-panel p-2.5 shadow-[inset_0_0_0_1px_var(--color-hud-edge)]">
             <div className="flex flex-wrap items-center gap-1.5">
-                <HudPill tone={badge.tone} icon={badge.icon}>
+                <HudPill
+                    tone={badge.tone}
+                    icon={badge.icon}
+                    className="text-sm"
+                >
                     {t(`kinds.${kind}`)}
                 </HudPill>
                 {e.rest !== 'none' ? (
                     <HudPill
                         tone="meta"
+                        className="text-sm"
                         icon={<Moon className="size-3" aria-hidden />}
                     >
                         {t(`logRest.${e.rest}`)}
@@ -62,26 +67,26 @@ function TravelEntry({ e }: { e: WorldTravelEntry }) {
                 {when ? (
                     <time
                         dateTime={e.createdAt}
-                        className="ml-auto text-xs text-hud-muted"
+                        className="ml-auto text-sm text-hud-muted"
                     >
                         {when}
                     </time>
                 ) : null}
             </div>
             {e.kind === 'rest' ? null : (
-                <p className="flex min-w-0 items-center gap-1.5 text-sm text-hud-ink">
-                    <span className="shrink-0 text-hud-muted">{e.mapName}</span>
+                <p className="flex min-w-0 items-center gap-1.5 text-base text-hud-ink">
+                    <span className="min-w-0 break-words text-hud-muted">{e.mapName}</span>
                     <ArrowRight
-                        className="size-3.5 shrink-0 text-hud-muted"
+                        className="size-4 shrink-0 text-hud-muted"
                         aria-hidden
                     />
-                    <span className="min-w-0 truncate font-medium">
+                    <span className="min-w-0 font-medium break-words">
                         {e.toMarkerName ?? t('pickedPoint')}
                     </span>
                 </p>
             )}
-            <p className="flex items-start gap-1.5 text-xs text-hud-muted">
-                <Users className="mt-0.5 size-3 shrink-0" aria-hidden />
+            <p className="flex items-start gap-1.5 text-sm text-hud-muted">
+                <Users className="mt-0.5 size-4 shrink-0" aria-hidden />
                 <span className="min-w-0">
                     {e.heroes.map((h) => (
                         <span

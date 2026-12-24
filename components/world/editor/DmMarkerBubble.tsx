@@ -2,14 +2,10 @@
 
 import { useState } from 'react';
 
-import {
-    MarkerNotesTab,
-    MarkerSettingsTab,
-} from './panels/MarkerPageTabs';
+import { DmLocationPage } from './DmLocationPage';
 import { useEditorMarkerFields } from './use-editor-fields';
 import { useWorldEditorContext } from './WorldEditorContext';
 
-import { LocationPagePanel } from '@/components/world/location/LocationPagePanel';
 import { MarkerBubble } from '@/components/world/nav/MarkerBubble';
 import { DESKTOP_QUERY, useMediaQuery } from '@/lib/hooks/common';
 import type { WorldMarker } from '@/types/world';
@@ -20,7 +16,7 @@ interface DmMarkerBubbleProps {
 }
 
 export function DmMarkerBubble({ marker, actions }: DmMarkerBubbleProps) {
-    const { campaignId, detail } = useWorldEditorContext();
+    const { detail } = useWorldEditorContext();
 
     const [pageOpen, setPageOpen] = useState(false);
 
@@ -46,15 +42,10 @@ export function DmMarkerBubble({ marker, actions }: DmMarkerBubbleProps) {
                 }}
                 embedded={!onMap}
             />
-            <LocationPagePanel
-                campaignId={campaignId}
+            <DmLocationPage
                 marker={marker}
                 open={pageOpen}
                 onOpenChange={setPageOpen}
-                dm={{
-                    notes: <MarkerNotesTab marker={marker} />,
-                    settings: <MarkerSettingsTab marker={marker} />,
-                }}
             />
         </>
     );

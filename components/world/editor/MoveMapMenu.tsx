@@ -37,9 +37,9 @@ export function MoveMapMenu({
 
     return (
         <>
-            <HudButton className={bubbleButton()} onClick={() => setOpen(true)}>
-                <MoveRight className="size-3.5 shrink-0" aria-hidden />
-                <span className="truncate">{t('moveMap')}</span>
+            <HudButton className={bubbleButton(false, 'min-h-10 w-full text-base')} onClick={() => setOpen(true)}>
+                <MoveRight className="size-4 shrink-0" aria-hidden />
+                <span>{t('moveMap')}</span>
             </HudButton>
             <MarkerPickerDialog
                 campaignId={campaignId}

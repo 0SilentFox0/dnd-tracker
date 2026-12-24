@@ -71,6 +71,7 @@ export function LayerRow({
                     }
                 />
                 <HudIconButton
+                    size="md"
                     aria-label={t('delete')}
                     title={t('delete')}
                     onClick={() => void removal.ask()}
@@ -82,9 +83,9 @@ export function LayerRow({
                 type="button"
                 aria-pressed={state.active}
                 onClick={state.onActivate}
-                className="flex w-fit max-w-full items-center gap-1.5 text-xs"
+                className="flex min-h-9 w-fit max-w-full items-center gap-2 text-base text-hud-accent-fg"
             >
-                <Crosshair className="size-3.5" aria-hidden />
+                <Crosshair className="size-4 shrink-0" aria-hidden />
                 {state.active ? t('deactivate') : t('activate')}
             </HudButton>
             <HudTabs

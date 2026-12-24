@@ -42,7 +42,7 @@ export function MarkerStyleFields({
     const opacity = form.fillOpacity ?? layer?.zoneOpacity ?? ZONE_FILL_DEFAULT;
 
     return (
-        <div className="space-y-1.5">
+        <div className="space-y-3">
             <FieldRow label={t(zone ? 'editor.zoneColor' : 'editor.pointColor')}>
                 <MarkerColorField
                     label={t(zone ? 'editor.zoneColor' : 'editor.pointColor')}
@@ -57,7 +57,6 @@ export function MarkerStyleFields({
                 {layer && form.color ? (
                     <Button
                         type="button"
-                        size="sm"
                         variant="ghost"
                         onClick={form.resetColor}
                     >
@@ -74,7 +73,6 @@ export function MarkerStyleFields({
                     ) : (
                         <Button
                             type="button"
-                            size="sm"
                             variant="ghost"
                             onClick={() => void form.save({ icon: null })}
                         >
@@ -115,7 +113,6 @@ export function MarkerStyleFields({
                         {form.fillOpacity !== null ? (
                             <Button
                                 type="button"
-                                size="sm"
                                 variant="ghost"
                                 className="shrink-0"
                                 onClick={() => form.changeFillOpacity(null)}

@@ -42,54 +42,63 @@ export function SessionsPanel({ campaignId }: { campaignId: string }) {
     return (
         <HudPanel as="div" className="flex flex-col gap-2">
             <div className="flex items-center justify-between gap-2">
-                <h2 className="text-sm font-medium text-hud-ink">
+                <h2 className="text-base font-medium text-hud-ink">
                     {t('title')}
                 </h2>
-                <Button size="sm" onClick={() => setForm({})}>
+                <Button onClick={() => setForm({})}>
                     <Plus className="size-4" aria-hidden />
                     {t('new')}
                 </Button>
             </div>
 
             {sessions.length === 0 ? (
-                <p className="text-xs text-hud-muted">{t('empty')}</p>
+                <p className="text-sm text-hud-muted">{t('empty')}</p>
             ) : (
                 <ul className="flex flex-col gap-1">
                     {sessions.map((s) => (
                         <li
                             key={s.id}
-                            className="flex items-center gap-2 text-sm text-hud-ink"
+                            className="flex items-center gap-2 text-base text-hud-ink"
                         >
                             <span
                                 aria-hidden
                                 className="size-3 shrink-0 rounded-full"
                                 style={{ background: s.color }}
                             />
-                            <span className="min-w-0 flex-1 truncate">
-                                {s.active ? (
-                                    s.name
-                                ) : (
-                                    <Link
-                                        href={`/campaigns/${campaignId}/dm/sessions/${s.id}`}
-                                        title={t('openSummary')}
-                                        className="underline-offset-4 hover:underline"
-                                    >
-                                        {s.name}
-                                    </Link>
-                                )}
-                            </span>
-                            {s.entryCount === undefined ? null : (
-                                <span className="shrink-0 text-xs text-hud-muted">
-                                    {t('entryCount', { count: s.entryCount })}
-                                </span>
-                            )}
-                            {s.active ? <HudPill>{t('active')}</HudPill> : null}
-                            {s.endReason === 'idle' ? (
-                                <span className="shrink-0 text-xs text-hud-muted">
-                                    {t('endedAuto')}
-                                </span>
-                            ) : null}
+                            <div className="min-w-0 flex-1">
+                                <p className="line-clamp-2 break-words">
+                                    {s.active ? (
+                                        s.name
+                                    ) : (
+                                        <Link
+                                            href={`/campaigns/${campaignId}/dm/sessions/${s.id}`}
+                                            title={t('openSummary')}
+                                            className="underline-offset-4 hover:underline"
+                                        >
+                                            {s.name}
+                                        </Link>
+                                    )}
+                                </p>
+                                <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-hud-muted">
+                                    {s.entryCount === undefined ? null : (
+                                        <span>
+                                            {t('entryCount', {
+                                                count: s.entryCount,
+                                            })}
+                                        </span>
+                                    )}
+                                    {s.active ? (
+                                        <HudPill className="text-sm">
+                                            {t('active')}
+                                        </HudPill>
+                                    ) : null}
+                                    {s.endReason === 'idle' ? (
+                                        <span>{t('endedAuto')}</span>
+                                    ) : null}
+                                </p>
+                            </div>
                             <HudIconButton
+                                size="md"
                                 aria-label={`${t('edit')}: ${s.name}`}
                                 onClick={() => setForm({ session: s })}
                             >
@@ -97,6 +106,7 @@ export function SessionsPanel({ campaignId }: { campaignId: string }) {
                             </HudIconButton>
                             {s.active ? (
                                 <HudIconButton
+                                    size="md"
                                     aria-label={`${t('end')}: ${s.name}`}
                                     onClick={() =>
                                         update.mutate({
@@ -109,6 +119,7 @@ export function SessionsPanel({ campaignId }: { campaignId: string }) {
                                 </HudIconButton>
                             ) : null}
                             <HudIconButton
+                                size="md"
                                 tone="danger"
                                 aria-label={`${t('delete')}: ${s.name}`}
                                 onClick={() => void removeSession(s)}

@@ -61,17 +61,16 @@ export function EditorBody({
                     className="world-game-side-panel world-game-details"
                 >
                     <Button
-                        size="sm"
+                        size="icon"
                         variant="ghost"
                         className="world-ornate-close"
+                        aria-label={t('editor.closePanel')}
+                        title={t('editor.closePanel')}
                         onClick={editor.selected.close}
                     >
-                        {t('editor.closePanel')}
-                        <X aria-hidden className="size-4" />
+                        <X aria-hidden className="size-5" />
                     </Button>
-                    <div className="world-ornate-scroll world-settings">
-                        {parts.panel}
-                    </div>
+                    <div className="world-ornate-scroll">{parts.panel}</div>
                 </OrnatePanel>
             ) : null}
             {editor.tools.drawing.tool === 'move' &&

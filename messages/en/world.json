@@ -3,6 +3,7 @@
     "filters": "Layers and trails",
     "title": "Where next",
     "parentMap": "Parent map",
+    "addPicture": "Add a picture",
     "empty": "No destinations on this map yet.",
     "legend": "Map legend",
     "party": "Party",
@@ -439,6 +440,7 @@
     "banner": {
       "add": "Add banner",
       "replace": "Replace banner",
+      "shownInJourney": "The banner is also the picture in “Where next”",
       "remove": "Remove banner",
       "uploading": "Uploading",
       "uploadFailed": "Could not upload the banner",

@@ -123,6 +123,17 @@ describe('MarkerSettingsTab', () => {
         expect(screen.getByRole('combobox', { name: 'Шар' })).toBeTruthy();
     });
 
+    it('keeps its own content on the location page: basics, nested map, deletion', () => {
+        renderBubble(marker());
+
+        expect(
+            screen.getAllByRole('heading').map((h) => h.textContent)
+        ).toEqual(['Основне', 'Вкладена карта']);
+        expect(screen.getAllByRole('button').at(-1)).toHaveTextContent(
+            'Видалити'
+        );
+    });
+
     it('without a child map offers to create one for this marker', () => {
         renderBubble(marker());
 

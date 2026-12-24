@@ -24,7 +24,7 @@ export function NestedMapModeToggle({ id, value, onChange }: Props) {
                 { value: 'world', label: t('world') },
                 { value: 'location', label: t('location') },
             ]}
-            classNames={{ root: 'mb-2' }}
+            classNames={{ item: 'h-10 flex-1 justify-center text-base pointer-coarse:min-h-11' }}
         />
     );
 }

@@ -10,7 +10,7 @@ export function NewMapButton({ onClick }: { onClick(): void }) {
 
     return (
         <HudButton
-            className="flex items-center gap-1 rounded-sm px-2 py-1 text-left text-sm text-hud-ink hover:bg-white/10"
+            className="flex min-h-9 items-center gap-1.5 rounded-sm px-2 py-1 text-left text-base text-hud-ink hover:bg-hud-panel-2"
             onClick={onClick}
         >
             <Plus className="size-4" aria-hidden />

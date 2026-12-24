@@ -72,7 +72,6 @@ export function LayerAppearanceTab({ layer, form }: LayerTabProps) {
                 {form.zoneOpacity.isCustom ? (
                     <Button
                         type="button"
-                        size="sm"
                         variant="ghost"
                         className="shrink-0"
                         onClick={form.zoneOpacity.reset}
@@ -142,14 +141,13 @@ export function LayerImageTab({
         <>
             <div className="flex flex-wrap items-center gap-2">
                 <FileButton
-                    size="sm"
                     variant="outline"
                     accept="image/*"
                     inputLabel={t('image.upload')}
                     disabled={form.uploading}
                     onFile={(file) => void form.uploadImage(file)}
                 >
-                    <ImagePlus className="size-3.5" aria-hidden />
+                    <ImagePlus className="size-4" aria-hidden />
                     {form.uploading
                         ? t('image.uploading')
                         : layer.imageUrl
@@ -159,19 +157,17 @@ export function LayerImageTab({
                 {layer.imageUrl ? (
                     <>
                         <Button
-                            size="sm"
                             variant={placing.on ? 'default' : 'outline'}
                             aria-pressed={placing.on}
                             onClick={placing.toggle}
                         >
-                            <Move className="size-3.5" aria-hidden />
+                            <Move className="size-4" aria-hidden />
                             {placing.on
                                 ? t('image.positionDone')
                                 : t('image.position')}
                         </Button>
                         <Button
-                            size="sm"
-                            variant="ghost"
+                            variant="outline"
                             onClick={() => void form.clearImage()}
                         >
                             {t('image.remove')}

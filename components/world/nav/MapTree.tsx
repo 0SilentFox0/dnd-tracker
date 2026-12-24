@@ -62,8 +62,8 @@ export function MapTree({ maps, activeId, onOpen, footer }: MapTreeProps) {
                         aria-current={m.id === activeId ? 'true' : undefined}
                         tabIndex={m.id === focusable ? 0 : -1}
                         className={cn(
-                            'truncate rounded-sm px-2 py-1 text-left text-sm hover:bg-white/10',
-                            m.id === activeId ? 'text-hud-ink' : 'text-hud-ink'
+                            'min-h-9 rounded-sm px-2 py-1 text-left text-base leading-5 break-words text-hud-ink hover:bg-hud-panel-2',
+                            m.id === activeId && 'bg-hud-panel-2 text-hud-accent-fg'
                         )}
                         style={{
                             paddingLeft: `${0.5 + treeDepth(maps, m.id) * INDENT_REM}rem`,

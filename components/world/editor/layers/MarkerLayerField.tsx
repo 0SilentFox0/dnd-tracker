@@ -22,7 +22,7 @@ export function MarkerLayerField({ value, onChange }: MarkerLayerFieldProps) {
     return (
         <Label
             variant="plain"
-            className="flex items-center justify-between gap-2 text-xs"
+            className="block space-y-1.5 text-base"
         >
             {t('markerLayer')}
             <SelectField
@@ -32,7 +32,7 @@ export function MarkerLayerField({ value, onChange }: MarkerLayerFieldProps) {
                 allowNone
                 noneLabel={t('noLayer')}
                 options={layers.map((l) => ({ value: l.id, label: l.name }))}
-                triggerClassName="w-40"
+                triggerClassName="w-full"
             />
         </Label>
     );

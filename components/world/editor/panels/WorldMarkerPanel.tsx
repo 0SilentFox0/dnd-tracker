@@ -4,7 +4,12 @@ import { useTranslations } from 'next-intl';
 
 import { markerIcon } from '../marker-icon-options';
 import { useWorldEditorContext } from '../WorldEditorContext';
-import { MarkerNotesTab, MarkerSettingsTab } from './MarkerPageTabs';
+import { MarkerNotesTab } from './MarkerPageTabs';
+import {
+    MarkerBasicSection,
+    MarkerChildMapSection,
+    MarkerDeleteButton,
+} from './MarkerSections';
 import { WorldPanelHeader } from './WorldPanelHeader';
 
 import { DESKTOP_QUERY, useMediaQuery } from '@/lib/hooks/common';
@@ -33,11 +38,11 @@ function MarkerForm({ marker }: { marker: WorldMarker }) {
     const sheet = !useMediaQuery(DESKTOP_QUERY);
 
     return (
-        <div>
+        <div className="world-settings">
             <WorldPanelHeader
                 badge={
                     <HeaderIcon
-                        className="size-5 text-[var(--palette-primary-foreground,#2a1d05)]"
+                        className="size-6 text-[var(--palette-primary-foreground,#2a1d05)]"
                         aria-hidden
                     />
                 }
@@ -48,8 +53,10 @@ function MarkerForm({ marker }: { marker: WorldMarker }) {
                     map: detail?.map.name ?? '',
                 })}
             />
+            <MarkerBasicSection marker={marker} />
             <MarkerNotesTab marker={marker} />
-            <MarkerSettingsTab marker={marker} />
+            <MarkerChildMapSection marker={marker} />
+            <MarkerDeleteButton marker={marker} />
         </div>
     );
 }

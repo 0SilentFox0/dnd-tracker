@@ -59,12 +59,14 @@ export function TravelPanel({
     });
 
     return (
-        <HudPanel as="div" className="flex flex-col gap-3">
+        <HudPanel as="div" className="flex flex-col gap-4">
             <div>
-                <h2 className="mb-1 text-sm font-medium text-hud-ink">
+                <h2 className="mb-2 text-base font-medium text-hud-ink">
                     {t('heroes')}
                 </h2>
                 <HudChipTabs
+                    wrap
+                    size="lg"
                     ariaLabel={t('heroes')}
                     items={[
                         {
@@ -84,10 +86,12 @@ export function TravelPanel({
             </div>
 
             <div>
-                <h2 className="mb-1 text-sm font-medium text-hud-ink">
+                <h2 className="mb-2 text-base font-medium text-hud-ink">
                     {t('restTitle')}
                 </h2>
                 <HudChipTabs
+                    wrap
+                    size="lg"
                     ariaLabel={t('restTitle')}
                     items={RESTS.map((r) => ({
                         key: r,
@@ -109,7 +113,7 @@ export function TravelPanel({
                 onChange={(e) => panel.setHours(e.target.value)}
             />
 
-            <p className="text-xs text-hud-muted">
+            <p className="text-sm text-hud-muted">
                 {targetPoint ? t('targetPicked') : t('targetHint')}
                 {selectedMarker
                     ? ` ${t('marker', { name: selectedMarker.name })}`
@@ -163,17 +167,17 @@ export function TravelPanel({
             </div>
 
             {hasActiveSession === false ? (
-                <p className="text-xs text-hud-ink">
+                <p className="text-sm text-hud-ink">
                     {tSessions('hint')}
                 </p>
             ) : null}
 
             {panel.restOff ? (
-                <p className="text-xs text-hud-muted">{t('restOff')}</p>
+                <p className="text-sm text-hud-muted">{t('restOff')}</p>
             ) : null}
 
             <div>
-                <h2 className="mb-1 text-sm font-medium text-hud-ink">
+                <h2 className="mb-2 text-base font-medium text-hud-ink">
                     {t('log')}
                 </h2>
                 <TravelLog campaignId={campaignId} />

@@ -37,8 +37,8 @@ export function DraftSaveStatus({
             role="status"
             className={
                 status.state === 'error'
-                    ? 'border-t border-hud-rule pt-3 text-center text-xs text-hud-danger'
-                    : 'border-t border-hud-rule pt-3 text-center text-xs text-hud-muted'
+                    ? 'border-t border-hud-rule pt-3 text-center text-sm text-hud-danger'
+                    : 'border-t border-hud-rule pt-3 text-center text-sm text-hud-muted'
             }
         >
             {status.state === 'error' ? status.error : t(status.state)}

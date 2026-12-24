@@ -49,12 +49,10 @@ export function RadiusRange({
 export function ChildMapList({
     maps,
     onOpen,
-    itemClassName,
     limit,
 }: {
     maps: { id: string; name: string }[];
     onOpen: (id: string) => void;
-    itemClassName: string;
     limit?: number;
 }) {
     const t = useTranslations('world');
@@ -66,22 +64,19 @@ export function ChildMapList({
     const shown = capped ? maps.slice(0, limit) : maps;
 
     return maps.length ? (
-        <ul className="space-y-1">
+        <ul className="space-y-1.5">
             {shown.map((m) => (
                 <li key={m.id}>
                     <HudButton
                         type="button"
                         onClick={() => onOpen(m.id)}
-                        className={cn(
-                            'flex w-full items-center justify-between gap-2 rounded-lg border border-hud-rule bg-black/30 px-3 text-left text-sm hover:border-hud-muted',
-                            itemClassName
-                        )}
+                        className="flex min-h-11 w-full items-center justify-between gap-2.5 rounded-lg border border-hud-rule bg-hud-field px-3 py-1.5 text-left text-base leading-5 hover:border-hud-muted"
                     >
                         <Layers
-                            className="size-4 shrink-0 text-hud-accent-fg"
+                            className="size-5 shrink-0 text-hud-accent-fg"
                             aria-hidden
                         />
-                        <span className="min-w-0 flex-1 truncate">{m.name}</span>
+                        <span className="min-w-0 flex-1 break-words">{m.name}</span>
                         <ChevronRight
                             className="size-4 shrink-0 text-hud-muted"
                             aria-hidden
@@ -93,7 +88,7 @@ export function ChildMapList({
                 <li>
                     <HudButton
                         type="button"
-                        className="text-xs text-hud-accent-fg hover:underline"
+                        className="min-h-9 text-sm text-hud-accent-fg hover:underline"
                         onClick={() => setExpanded(!expanded)}
                     >
                         {expanded
@@ -106,7 +101,7 @@ export function ChildMapList({
             )}
         </ul>
     ) : (
-        <p className="text-xs text-hud-muted">{t('editor.childrenEmpty')}</p>
+        <p className="text-base text-hud-muted">{t('editor.childrenEmpty')}</p>
     );
 }
 
@@ -164,14 +159,14 @@ export function MarkerIconGrid({
                     aria-pressed={value === option}
                     onClick={() => onPick(option)}
                     className={cn(
-                        'flex items-center justify-center rounded-lg border bg-black/40 text-hud-muted hover:text-hud-ink',
+                        'flex items-center justify-center rounded-lg border bg-hud-field text-hud-muted hover:text-hud-ink',
                         cellClassName,
                         value === option
                             ? 'metal-gold metal-fill border-hud-accent'
                             : 'border-hud-rule'
                     )}
                 >
-                    <Icon className="size-5" aria-hidden />
+                    <Icon className="size-6" aria-hidden />
                 </HudButton>
             ))}
         </div>

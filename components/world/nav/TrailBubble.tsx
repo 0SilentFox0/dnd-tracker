@@ -43,7 +43,7 @@ export function TrailBubble({
                 'text-sm text-hud-ink',
                 embedded
                     ? 'w-full'
-                    : 'w-64 max-w-full rounded-lg border border-hud-rule bg-black/90 p-3 shadow-lg'
+                    : 'w-64 max-w-full rounded-lg border border-hud-rule bg-hud-panel p-3 shadow-lg'
             )}
         >
             <div className="flex items-start gap-2">
@@ -57,7 +57,7 @@ export function TrailBubble({
                 <p className="min-w-0 flex-1 font-medium break-words">{name}</p>
                 {embedded ? null : (
                     <HudIconButton
-                        size="sm"
+                        size="md"
                         tone="muted"
                         aria-label={t('bubble.close')}
                         className="-mt-1 -mr-1 shrink-0"
@@ -68,11 +68,11 @@ export function TrailBubble({
                 )}
             </div>
             {description ? (
-                <p className="mt-1 line-clamp-4 text-xs break-words text-hud-muted">
+                <p className="mt-1 line-clamp-4 text-sm break-words text-hud-muted">
                     {description}
                 </p>
             ) : null}
-            <dl className="mt-2 space-y-1 text-xs">
+            <dl className="mt-2 space-y-1 text-sm">
                 <div className="flex gap-1">
                     <dt className="text-hud-muted">{t('trail.step')}:</dt>
                     <dd>{t(`travel.kinds.${node.kind}`)}</dd>

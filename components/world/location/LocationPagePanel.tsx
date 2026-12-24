@@ -17,8 +17,9 @@ import type { LocationMarkerRef } from '@/types/world-location';
 /** Mirrors DESKTOP_CLASS width; read by the map's top-right controls to step aside. */
 const PANEL_WIDTH = 'max(22rem, min(46rem, 65vw))';
 
+/** Below the desktop width the page opens from the sheet of a marker (z-50) and must lie over it. */
 const SHEET_MOTION =
-    'hud-form duration-200 data-[state=closed]:animate-out data-[state=open]:animate-in motion-reduce:animate-none';
+    'hud-form max-lg:z-50 duration-200 data-[state=closed]:animate-out data-[state=open]:animate-in motion-reduce:animate-none';
 
 const DESKTOP_CLASS =
     SHEET_MOTION +

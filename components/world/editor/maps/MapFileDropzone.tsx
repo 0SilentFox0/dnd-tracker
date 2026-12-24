@@ -71,10 +71,10 @@ export function MapFileDropzone({
                 onDragLeave={() => setOver(false)}
                 onDrop={onDrop}
                 className={cn(
-                    'flex min-h-32 cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-lg border border-dashed p-3 text-center text-sm text-hud-muted transition-colors hover:border-hud-muted',
+                    'flex min-h-32 cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-lg border border-dashed p-3 text-center text-base text-hud-muted transition-colors hover:border-hud-muted',
                     over
                         ? 'border-hud-accent bg-hud-panel-2'
-                        : 'border-hud-line bg-black/30'
+                        : 'border-hud-line bg-hud-field'
                 )}
             >
                 <Input
@@ -100,12 +100,12 @@ export function MapFileDropzone({
                 <span className="text-hud-ink">
                     {file ? file.name : t('prompt')}
                 </span>
-                <span className="text-xs">
+                <span className="text-sm">
                     {t('formats', { px: WORLD_MAP_MAX_EDGE_PX })}
                 </span>
             </Label>
             {rejected ? (
-                <p className="text-xs text-destructive">{t('rejected')}</p>
+                <p className="text-sm text-destructive">{t('rejected')}</p>
             ) : null}
         </div>
     );

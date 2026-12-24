@@ -118,6 +118,32 @@ describe('WorldMarkerPanel', () => {
         await waitFor(() => expect(removeMap).toHaveBeenCalledWith('m2'));
     });
 
+    it('goes from the basics to the notes, the nested map and the deletion', () => {
+        renderPanel(marker({}));
+
+        const order = [
+            screen.getByRole('heading', { name: 'Основне' }),
+            screen.getByLabelText('Назва'),
+            screen.getByLabelText('Опис'),
+            screen.getByRole('button', { name: 'Замок' }),
+            screen.getAllByLabelText('Колір точки')[0],
+            screen.getByText('Відома локація'),
+            screen.getByRole('heading', { name: 'Для майстра' }),
+            screen.getByLabelText('Нотатка ДМ'),
+            screen.getByRole('heading', { name: 'Нотатки гравців' }),
+            screen.getByRole('heading', { name: 'Вкладена карта' }),
+            screen.getByRole('button', { name: 'Видалити' }),
+        ];
+
+        order.slice(1).forEach((el, i) =>
+            expect(
+                order[i].compareDocumentPosition(el) &
+                    Node.DOCUMENT_POSITION_FOLLOWING,
+                `${el.textContent || el.getAttribute('aria-label')}`
+            ).toBeTruthy()
+        );
+    });
+
     it('saves the name on blur', () => {
         renderPanel(marker({}));
 
