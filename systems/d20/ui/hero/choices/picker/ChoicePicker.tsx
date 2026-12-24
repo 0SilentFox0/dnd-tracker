@@ -12,7 +12,7 @@ import {
     SpellList,
 } from './ChoicePickerParts';
 
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/hooks/systems-kit';
 import { resolveChoiceCount } from '@/lib/utils/characters/choices';
 import { MULTICLASS_SKILLS_ID } from '@/systems/d20/rules/choices/class-choices';
 import {
