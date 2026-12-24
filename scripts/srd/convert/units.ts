@@ -8,7 +8,7 @@ import {
     slugTail,
 } from '../lib/open5e';
 import { ratingBonus } from '../lib/rules-preset';
-import { bySlug, clamp, titleCase } from '../lib/text';
+import { bySlug, clamp, splitGluedList, titleCase } from '../lib/text';
 import type { UnitAttackRow, UnitRow } from '../lib/types';
 import {
     UNIT_ABILITY_OVERRIDES,
@@ -528,7 +528,7 @@ export function convertUnits(data: Open5eData): UnitRow[] {
                     noteAbility(
                         uniqueId(seen, slugTail(a.pk)),
                         name,
-                        `${f.desc}${/^\w+ Saving Throw: DC/.test(f.desc) ? '\n\nThe mechanics were not recognized automatically; the action is kept as full text.' : ''}`
+                        `${splitGluedList(f.desc)}${/^\w+ Saving Throw: DC/.test(f.desc) ? '\n\nThe mechanics were not recognized automatically; the action is kept as full text.' : ''}`
                     )
                 );
             }

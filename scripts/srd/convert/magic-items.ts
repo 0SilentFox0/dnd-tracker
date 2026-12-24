@@ -1,5 +1,5 @@
 import type { Fixture, O5MagicItem, Open5eData } from '../lib/open5e';
-import { bySlug } from '../lib/text';
+import { bySlug, splitGluedList } from '../lib/text';
 import type { ArtifactRow } from '../lib/types';
 import {
     BELT_STRENGTH,
@@ -586,7 +586,7 @@ function uniqueRow(
     return {
         slug: pk,
         name: f.name,
-        description: f.desc,
+        description: splitGluedList(f.desc),
         rarity: RARITY[f.rarity],
         slot: base?.slot ?? uniqueSlot(f),
         ...(weapon && { weapon }),

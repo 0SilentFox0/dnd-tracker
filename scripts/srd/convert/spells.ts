@@ -4,7 +4,7 @@ import {
     type O5Spell,
     type Open5eData,
 } from '../lib/open5e';
-import { bySlug, parseDiceExpr, titleCase } from '../lib/text';
+import { bySlug, parseDiceExpr, splitGluedList, titleCase } from '../lib/text';
 import type { SpellRow } from '../lib/types';
 import { resolveSpellDuration } from '../overrides/durations';
 import { FRIENDLY_FIRE_SPELLS, SPELL_OVERRIDES } from '../overrides/spells';
@@ -84,7 +84,7 @@ function description(f: O5Spell): string {
         ? `${f.level === 0 ? 'Cantrip Upgrade.' : 'Using a Higher-Level Spell Slot.'} ${f.higher_level}`
         : null;
 
-    return [head, f.desc.trim(), higher].filter(Boolean).join('\n\n');
+    return [head, splitGluedList(f.desc.trim()), higher].filter(Boolean).join('\n\n');
 }
 
 export function convertSpell(
