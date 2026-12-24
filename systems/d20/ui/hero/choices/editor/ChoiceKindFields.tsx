@@ -10,6 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { CommaListInput } from '@/components/ui/comma-list-input';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
 import { ABILITY_KEYS, ABILITY_SCORE_CAP } from '@/lib/constants/abilities';
 import { CHOICE_LIMITS, FEAT_TYPES } from '@/lib/constants/choices';
@@ -126,33 +127,26 @@ export function AbilityScoreChoiceFields({ choice, onPatch }: KindFieldsProps) {
                 ))}
                 <Label variant="plain" className="flex items-center gap-2">
                     {t('fields.points')}
-                    <Input
-                        type="number"
+                    <NumberInput
                         min={1}
                         max={CHOICE_LIMITS.points}
+                        emptyValue={1}
                         className="w-20"
                         aria-label={t('fields.pointsAria')}
                         value={choice.points ?? 1}
-                        onChange={(e) =>
-                            onPatch({ points: Number(e.target.value) || 1 })
-                        }
+                        onChange={(points) => onPatch({ points })}
                     />
                 </Label>
                 <Label variant="plain" className="flex items-center gap-2">
                     {t('fields.cap')}
-                    <Input
-                        type="number"
+                    <NumberInput
                         min={1}
                         max={CHOICE_LIMITS.max}
+                        emptyValue={ABILITY_SCORE_CAP}
                         className="w-20"
                         aria-label={t('fields.capAria')}
                         value={choice.max ?? ABILITY_SCORE_CAP}
-                        onChange={(e) =>
-                            onPatch({
-                                max:
-                                    Number(e.target.value) || ABILITY_SCORE_CAP,
-                            })
-                        }
+                        onChange={(max) => onPatch({ max })}
                     />
                 </Label>
             </div>

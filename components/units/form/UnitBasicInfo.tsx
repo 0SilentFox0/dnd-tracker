@@ -4,7 +4,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
-import { clamp } from '@/lib/utils/common/clamp';
 import type { Race } from '@/types/races';
 import type { Unit } from '@/types/units';
 
@@ -94,16 +93,7 @@ export function UnitBasicInfo({
                             id={field.key}
                             value={formData[field.key]}
                             onChange={(value) =>
-                                onChange({
-                                    [field.key]:
-                                        value === undefined
-                                            ? value
-                                            : clamp(
-                                                  value,
-                                                  field.min ?? -Infinity,
-                                                  field.max ?? Infinity
-                                              ),
-                                } as Partial<Unit>)
+                                onChange({ [field.key]: value } as Partial<Unit>)
                             }
                             required={field.required}
                             min={field.min}

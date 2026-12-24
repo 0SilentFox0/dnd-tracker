@@ -2,7 +2,9 @@
 
 import type { FieldProps } from './FieldRenderer';
 
+import { DraftInput } from '@/components/ui/draft-input';
 import { Input } from '@/components/ui/input';
+import { parseCommaList } from '@/lib/utils/common/text';
 
 export function TextField({
     id,
@@ -10,34 +12,30 @@ export function TextField({
     onChange,
     meta,
 }: FieldProps<string | unknown[] | undefined>) {
-    const list = meta.input === 'strings';
+    if (meta.input !== 'strings')
+        return (
+            <Input
+                id={id}
+                value={(value as string | undefined) ?? ''}
+                onChange={(e) => onChange(e.target.value || undefined)}
+            />
+        );
 
     const codec = meta.listCodec;
 
-    const text = Array.isArray(value)
-        ? value.map((v) => (codec ? codec.show(v) : v)).join(', ')
-        : (value ?? '');
+    const list: readonly unknown[] = Array.isArray(value) ? value : [];
 
     return (
-        <Input
+        <DraftInput
             id={id}
-            value={text}
-            onChange={(e) => {
-                const raw = e.target.value;
-
-                if (!list) return onChange(raw === '' ? undefined : raw);
-
-                const items = raw
-                    .split(',')
-                    .map((x) => x.trim())
-                    .filter(Boolean);
-
-                const prev: readonly unknown[] = Array.isArray(value) ? value : [];
+            value={list.map((v) => (codec ? codec.show(v) : v)).join(', ')}
+            onChange={(text) => {
+                const items = parseCommaList(text);
 
                 onChange(
                     items.length
                         ? codec
-                            ? items.map((x, i) => codec.parse(x, prev, i))
+                            ? items.map((x, i) => codec.parse(x, list, i))
                             : items
                         : undefined
                 );

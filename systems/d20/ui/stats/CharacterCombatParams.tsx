@@ -2,15 +2,14 @@ import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { ArmorClassField } from './ArmorClassField';
-import { intOr } from './int-or';
 
-import { LabeledInput } from '@/components/ui/labeled-input';
-import { clampHeroInitiative } from '@/lib/constants/characters';
+import { LabeledNumberInput } from '@/components/ui/labeled-input';
 import { useCampaignRules } from '@/lib/hooks/systems-kit';
 import {
     type CharacterFormBindings,
     heroInitiativeRange,
 } from '@/lib/utils/battle/kit';
+import { clamp } from '@/lib/utils/common/clamp';
 import type { SheetTotal } from '@/types/characters';
 
 export function CharacterCombatParams({
@@ -32,11 +31,6 @@ export function CharacterCombatParams({
 
     const range = rules && heroInitiativeRange(rules);
 
-    const initiativeRange = range && {
-        heroMin: range.min,
-        heroMax: range.max,
-    };
-
     const { armorClass, initiative, speed, minTargets, maxTargets } = data;
 
     return (
@@ -46,71 +40,60 @@ export function CharacterCombatParams({
                 armorClass={armorClass}
                 onChange={(v) => set('armorClass', v)}
             />
-            <LabeledInput
+            <LabeledNumberInput
                 id="initiative"
                 label={tc('initiative')}
                 description={
-                    initiativeRange
-                        ? t('initiativeHint', {
-                              min: initiativeRange.heroMin,
-                              max: initiativeRange.heroMax,
-                          })
+                    range
+                        ? t('initiativeHint', { min: range.min, max: range.max })
                         : undefined
                 }
                 labelClassName="text-xs leading-tight"
-                type="number"
-                min={initiativeRange?.heroMin}
-                max={initiativeRange?.heroMax}
+                inputMode="text"
+                min={range?.min}
+                max={range?.max}
+                emptyValue={0}
                 value={initiative}
-                onChange={(e) =>
-                    set('initiative', parseInt(e.target.value) || 0)
-                }
+                onChange={(v) => set('initiative', v)}
                 onBlur={() =>
-                    initiativeRange &&
-                    set(
-                        'initiative',
-                        clampHeroInitiative(initiative, initiativeRange)
-                    )
+                    range &&
+                    set('initiative', clamp(initiative, range.min, range.max))
                 }
                 containerClassName="w-full min-w-0"
                 className="w-full"
             />
-            <LabeledInput
+            <LabeledNumberInput
                 id="speed"
                 label={tc('speed')}
                 labelClassName="text-xs leading-tight"
-                type="number"
-                min="0"
+                min={0}
+                emptyValue={30}
                 value={speed}
-                onChange={(e) => set('speed', intOr(e.target.value, 30))}
+                onChange={(v) => set('speed', v)}
                 containerClassName="w-full min-w-0"
                 className="w-full"
             />
-            <LabeledInput
+            <LabeledNumberInput
                 id="minTargets"
                 label={t('minTargets')}
                 description={t('targetsHint')}
                 labelClassName="text-xs leading-tight"
-                type="number"
-                min="1"
+                min={1}
+                emptyValue={1}
                 value={minTargets}
-                onChange={(e) =>
-                    set('minTargets', parseInt(e.target.value) || 1)
-                }
+                onChange={(v) => set('minTargets', v)}
                 containerClassName="w-full min-w-0"
                 className="w-full"
             />
-            <LabeledInput
+            <LabeledNumberInput
                 id="maxTargets"
                 label={t('maxTargets')}
                 description={t('targetsHint')}
                 labelClassName="text-xs leading-tight"
-                type="number"
-                min="1"
+                min={1}
+                emptyValue={1}
                 value={maxTargets}
-                onChange={(e) =>
-                    set('maxTargets', parseInt(e.target.value) || 1)
-                }
+                onChange={(v) => set('maxTargets', v)}
                 containerClassName="w-full min-w-0"
                 className="w-full"
             />

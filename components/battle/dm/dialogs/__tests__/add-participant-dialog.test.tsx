@@ -246,9 +246,10 @@ describe('AddParticipantDialog', () => {
         fireEvent.change(screen.getAllByTestId('select')[1], {
             target: { value: 'unit' },
         });
-        fireEvent.change(screen.getByRole('spinbutton'), {
+        fireEvent.change(screen.getByLabelText('Кількість'), {
             target: { value: '25' },
         });
+        fireEvent.blur(screen.getByLabelText('Кількість'));
         fireEvent.click(screen.getByRole('button', { name: 'Додати' }));
 
         expect(onAdd).toHaveBeenCalledWith(

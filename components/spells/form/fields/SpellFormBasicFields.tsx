@@ -9,7 +9,7 @@ import { SpellLimitsFields } from './SpellLimitsFields';
 
 import { IconUrlField } from '@/components/common/fields/IconUrlField';
 import { Label } from '@/components/ui/label';
-import { LabeledInput } from '@/components/ui/labeled-input';
+import { LabeledInput, LabeledNumberInput } from '@/components/ui/labeled-input';
 import { SelectField } from '@/components/ui/select-field';
 import { Textarea } from '@/components/ui/textarea';
 import { SPELL_NAME_MAX } from '@/lib/constants/spells';
@@ -96,20 +96,17 @@ export function SpellFormBasicFields({
                 />
             </div>
             {formData.cost === 'long' && (
-                <LabeledInput
+                <LabeledNumberInput
                     id="casting-rounds"
                     label={t('spellEditor.basic.castingRounds')}
-                    type="number"
                     min={2}
                     max={144000}
+                    emptyValue={10}
                     value={formData.casting?.rounds ?? 10}
-                    onChange={(e) =>
+                    onChange={(rounds) =>
                         setFormData({
                             ...formData,
-                            casting: {
-                                ...formData.casting,
-                                rounds: Number(e.target.value),
-                            },
+                            casting: { ...formData.casting, rounds },
                         })
                     }
                 />

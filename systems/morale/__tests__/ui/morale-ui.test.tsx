@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { sheetFixture } from '@/components/character-profile/__tests__/sheet-fixture';
@@ -29,7 +29,9 @@ describe('morale ui slots', () => {
     });
 
     it('the field takes its cap from rules.morale and hides when morale is off', () => {
-        const combatStats = { data: { morale: 0 }, set: vi.fn() } as never;
+        const set = vi.fn();
+
+        const combatStats = { data: { morale: 0 }, set } as never;
 
         const { unmount } = render(
             <MoraleField
@@ -45,7 +47,12 @@ describe('morale ui slots', () => {
             'gameTerms.stats.moral'
         ) as HTMLInputElement;
 
-        expect([input.min, input.max]).toEqual(['-5', '5']);
+        fireEvent.change(input, { target: { value: '-9' } });
+        fireEvent.change(input, { target: { value: '9' } });
+        expect(set.mock.calls).toEqual([
+            ['morale', -5],
+            ['morale', 5],
+        ]);
         unmount();
 
         render(

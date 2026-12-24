@@ -1,10 +1,8 @@
 'use client';
 
-import { useState } from 'react';
-
 import type { FieldProps } from './FieldRenderer';
 
-import { Input } from '@/components/ui/input';
+import { DraftInput } from '@/components/ui/draft-input';
 
 type Range = { maxFeet: number; dice: string };
 
@@ -16,17 +14,13 @@ export function DistanceDiceField({
     value,
     onChange,
 }: FieldProps<Range[] | undefined>) {
-    const [draft, setDraft] = useState<string | null>(null);
-
     return (
-        <Input
+        <DraftInput
             id={id}
             placeholder="10:5d6, 60:4d6, 120:3d6"
-            value={draft ?? show(value)}
-            onChange={(e) => {
-                setDraft(e.target.value);
-
-                const ranges = e.target.value.split(',').flatMap((part) => {
+            value={show(value)}
+            onChange={(text) => {
+                const ranges = text.split(',').flatMap((part) => {
                     const [feet, dice] = part.split(':').map((x) => x.trim());
 
                     return Number(feet) > 0 && dice
@@ -36,7 +30,6 @@ export function DistanceDiceField({
 
                 onChange(ranges.length ? ranges : undefined);
             }}
-            onBlur={() => setDraft(null)}
         />
     );
 }

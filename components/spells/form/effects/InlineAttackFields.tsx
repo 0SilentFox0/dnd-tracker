@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { NumberInput } from '@/components/ui/number-input';
 import { useTranslator } from '@/lib/i18n/use-translator';
 
 export interface InlineAttackValue {
@@ -60,18 +61,12 @@ export function InlineAttackFields<A extends InlineAttackValue>({
                 >
                     {label('attackBonus')}
                 </Label>
-                <Input
+                <NumberInput
                     id={`${path}.attackBonus`}
-                    type="number"
+                    inputMode="text"
+                    emptyValue={0}
                     value={attack.attackBonus}
-                    onChange={(e) =>
-                        onPatch({
-                            attackBonus:
-                                e.target.value === ''
-                                    ? 0
-                                    : Number(e.target.value),
-                        })
-                    }
+                    onChange={(attackBonus) => onPatch({ attackBonus })}
                 />
             </div>
             <div>

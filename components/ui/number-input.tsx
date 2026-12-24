@@ -4,57 +4,123 @@ import { type ComponentProps, useState } from 'react';
 
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
+import { clamp } from '@/lib/utils/common/clamp';
 
-type NumberInputProps = Omit<
+export type NumberInputProps = Omit<
     ComponentProps<typeof Input>,
-    'type' | 'value' | 'defaultValue' | 'onChange'
+    'type' | 'value' | 'defaultValue' | 'onChange' | 'min' | 'max' | 'step'
 > & {
     value: number | null | undefined;
-    onChange: (value: number | undefined) => void;
-};
+    min?: number;
+    max?: number;
+    step?: number;
+    decimal?: boolean;
+} & (
+        | {
+              /** Stored when the field is left empty; without it an empty field is `undefined` */
+              emptyValue: number;
+              onChange: (value: number) => void;
+          }
+        | {
+              emptyValue?: undefined;
+              onChange: (value: number | undefined) => void;
+          }
+    );
 
 const show = (value: number | null | undefined) =>
     value == null ? '' : String(value);
 
 // undefined = empty field, null = unfinished input such as "-"
-function parse(text: string): number | undefined | null {
+function parse(text: string, decimal: boolean): number | undefined | null {
     if (text.trim() === '') return undefined;
 
-    const n = Number(text);
+    const n = Number(decimal ? text.replace(',', '.') : text);
 
-    return Number.isFinite(n) ? Math.trunc(n) : null;
+    if (!Number.isFinite(n)) return null;
+
+    return decimal ? n : Math.trunc(n);
 }
 
+/** Stores a valid number on every keystroke; the typed text stays as it is until blur, so "15" passes through "1" even when the minimum is 5. */
 export function NumberInput({
     value,
     onChange,
-    inputMode = 'numeric',
+    min = -Infinity,
+    max = Infinity,
+    step = 1,
+    decimal = false,
+    emptyValue,
+    inputMode = min > -Infinity && min < 0
+        ? 'text'
+        : decimal
+          ? 'decimal'
+          : 'numeric',
+    onBlur,
+    onKeyDown,
     ...props
 }: NumberInputProps) {
-    const [text, setText] = useState(() => show(value));
+    const [draft, setDraft] = useState<string | null>(null);
 
     const [seen, setSeen] = useState(value);
+
+    const emit = onChange as (value: number | undefined) => void;
+
+    const resolve = (text: string) => {
+        const n = parse(text, decimal);
+
+        if (n === undefined) return emptyValue;
+
+        return n === null ? null : clamp(n, min, max);
+    };
 
     if (value !== seen) {
         setSeen(value);
 
-        if (parse(text) !== (value ?? undefined)) setText(show(value));
+        if (draft !== null && resolve(draft) !== (value ?? undefined))
+            setDraft(null);
     }
+
+    const stepBy = (delta: number) => {
+        const from = parse(draft ?? show(value), decimal) ?? emptyValue ?? 0;
+
+        setDraft(null);
+        emit(clamp(from + delta, min, max));
+    };
 
     return (
         <Input
             {...props}
             className={cn('hud-num', props.className)}
             inputMode={inputMode}
-            value={text}
+            value={draft ?? show(value)}
             onChange={(e) => {
-                const next = e.target.value;
+                const next = resolve(e.target.value);
 
-                setText(next);
+                setDraft(e.target.value);
 
-                const n = parse(next);
+                if (next !== null) emit(next);
+            }}
+            onBlur={(e) => {
+                setDraft(null);
+                onBlur?.(e);
+            }}
+            onKeyDown={(e) => {
+                // a corrected number is shown first, the next Enter submits the form
+                if (
+                    e.key === 'Enter' &&
+                    draft !== null &&
+                    resolve(draft) !== parse(draft, decimal)
+                ) {
+                    e.preventDefault();
+                    setDraft(null);
+                }
 
-                if (n !== null) onChange(n);
+                if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    stepBy(e.key === 'ArrowUp' ? step : -step);
+                }
+
+                onKeyDown?.(e);
             }}
         />
     );

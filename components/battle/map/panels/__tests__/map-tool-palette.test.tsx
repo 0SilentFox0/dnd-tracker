@@ -315,6 +315,7 @@ describe('BattleMapPanel palette', () => {
         fireEvent.change(view.getByRole('textbox', { name: 'Раундів' }), {
             target: { value: '35' },
         });
+        fireEvent.blur(view.getByRole('textbox', { name: 'Раундів' }));
 
         expect(
             (view.getByRole('textbox', { name: 'Раундів' }) as HTMLInputElement)

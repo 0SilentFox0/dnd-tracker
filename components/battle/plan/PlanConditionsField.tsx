@@ -11,7 +11,6 @@ import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
 import { SwitchField } from '@/components/ui/switch-field';
 import type { PlanRosterEntry } from '@/lib/hooks/battles';
-import { clamp } from '@/lib/utils/common/clamp';
 import type { PlanCondition } from '@/types/battle-plan';
 
 type ConditionType = PlanCondition['type'];
@@ -88,10 +87,9 @@ export function PlanConditionsField({
                             <NumberInput
                                 aria-label={t('editor.round')}
                                 min={1}
+                                emptyValue={1}
                                 value={c.n}
-                                onChange={(n) =>
-                                    replace(i, { ...c, n: Math.max(1, n ?? 1) })
-                                }
+                                onChange={(n) => replace(i, { ...c, n })}
                             />
                         )}
                         {(c.type === 'hpBelow' || c.type === 'hpAbove') && (
@@ -120,13 +118,9 @@ export function PlanConditionsField({
                                     aria-label={t('editor.percent')}
                                     min={1}
                                     max={99}
+                                    emptyValue={1}
                                     value={c.percent}
-                                    onChange={(v) =>
-                                        replace(i, {
-                                            ...c,
-                                            percent: clamp(v ?? 1, 1, 99),
-                                        })
-                                    }
+                                    onChange={(percent) => replace(i, { ...c, percent })}
                                 />
                             </>
                         )}

@@ -6,6 +6,7 @@ import { HUD_SELECT_TRIGGER_CLASS } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
 import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
 import { useTranslator } from '@/lib/hooks/systems-kit';
@@ -69,17 +70,13 @@ export function ChoiceHeaderRow({
                         <Label htmlFor={`choice-${index}-level`}>
                             {t('header.level')}
                         </Label>
-                        <Input
+                        <NumberInput
                             id={`choice-${index}-level`}
-                            type="number"
                             min={1}
                             max={MAX_CLASS_LEVEL}
+                            emptyValue={1}
                             value={choice.level}
-                            onChange={(e) =>
-                                actions.onPatch({
-                                    level: Number(e.target.value) || 1,
-                                })
-                            }
+                            onChange={(level) => actions.onPatch({ level })}
                         />
                     </div>
                 )}

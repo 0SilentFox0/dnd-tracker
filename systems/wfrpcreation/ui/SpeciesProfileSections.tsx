@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { CommaListInput } from '@/components/ui/comma-list-input';
 import { FormField } from '@/components/ui/labeled-input';
 import { SelectField } from '@/components/ui/select-field';
 import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/public';
@@ -14,12 +14,6 @@ interface SectionProps {
     profile: SpeciesProfile;
     edit(patch: Partial<SpeciesProfile>): void;
 }
-
-const csv = (value: string) =>
-    value
-        .split(',')
-        .map((v) => v.trim())
-        .filter(Boolean);
 
 function NumberField({
     label,
@@ -154,17 +148,15 @@ export function SkillPicksSection({ profile, edit }: SectionProps) {
                     />
                 </FormField>
                 <FormField label={t('skillPicksOptions')}>
-                    <Input
+                    <CommaListInput
                         aria-label={t('skillPicksOptions')}
                         className="min-h-11"
-                        defaultValue={(profile.skillPicks?.options ?? []).join(
-                            ', '
-                        )}
-                        onBlur={(e) =>
+                        value={profile.skillPicks?.options ?? []}
+                        onChange={(options) =>
                             edit({
                                 skillPicks: {
                                     count: profile.skillPicks?.count ?? 0,
-                                    options: csv(e.target.value),
+                                    options,
                                 },
                             })
                         }
@@ -172,11 +164,11 @@ export function SkillPicksSection({ profile, edit }: SectionProps) {
                 </FormField>
             </div>
             <FormField label={t('languages')}>
-                <Input
+                <CommaListInput
                     aria-label={t('languages')}
                     className="min-h-11"
-                    defaultValue={(profile.languages ?? []).join(', ')}
-                    onBlur={(e) => edit({ languages: csv(e.target.value) })}
+                    value={profile.languages ?? []}
+                    onChange={(languages) => edit({ languages })}
                 />
             </FormField>
         </section>

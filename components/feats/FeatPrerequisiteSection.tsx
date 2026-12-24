@@ -8,6 +8,7 @@ import { HudSection } from '@/components/hud/form';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { NumberInput } from '@/components/ui/number-input';
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import { CHOICE_LIMITS } from '@/lib/constants/choices';
 import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
@@ -71,24 +72,17 @@ function LevelAndScoreFields({
             </Label>
             <div className="flex flex-wrap items-center gap-3 text-sm">
                 <span>{t('form.scoreMin')}</span>
-                <Input
-                    type="number"
+                <NumberInput
                     min={1}
                     max={CHOICE_LIMITS.max}
+                    emptyValue={DEFAULT_MIN_SCORE}
                     className="w-20"
                     aria-label={t('form.scoreMinAria')}
                     disabled={abilities.length === 0}
                     value={scores?.min ?? DEFAULT_MIN_SCORE}
-                    onChange={(e) =>
+                    onChange={(min) =>
                         scores &&
-                        onChange({
-                            ...value,
-                            scores: {
-                                ...scores,
-                                min:
-                                    Number(e.target.value) || DEFAULT_MIN_SCORE,
-                            },
-                        })
+                        onChange({ ...value, scores: { ...scores, min } })
                     }
                 />
                 {ABILITY_KEYS.map((a) => (

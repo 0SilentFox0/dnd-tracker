@@ -4,8 +4,8 @@ import { useTranslations } from 'next-intl';
 
 import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { NumberInput } from '@/components/ui/number-input';
 import {
     Select,
     SelectContent,
@@ -20,10 +20,7 @@ import {
     ParticipantSourceType,
     type ParticipantSourceTypeValue,
 } from '@/lib/constants/battle';
-import {
-    clampUnitQuantity,
-    UNIT_QUANTITY as QUANTITY,
-} from '@/lib/constants/battle-units';
+import { UNIT_QUANTITY as QUANTITY } from '@/lib/constants/battle-units';
 import { useAddParticipantForm } from '@/lib/hooks/battle';
 import type { AddParticipantData } from '@/types/battle-actions';
 
@@ -206,19 +203,13 @@ export function AddParticipantDialog({
                     </div>
                     <div className="space-y-2">
                         <Label>{t('quantity')}</Label>
-                        <Input
-                            type="number"
+                        <NumberInput
+                            aria-label={t('quantity')}
                             min={QUANTITY.min}
                             max={QUANTITY.max}
+                            emptyValue={QUANTITY.min}
                             value={quantity}
-                            onChange={(e) =>
-                                set.quantity(
-                                    clampUnitQuantity(
-                                        Number(e.target.value),
-                                        QUANTITY
-                                    )
-                                )
-                            }
+                            onChange={set.quantity}
                         />
                     </div>
                 </>

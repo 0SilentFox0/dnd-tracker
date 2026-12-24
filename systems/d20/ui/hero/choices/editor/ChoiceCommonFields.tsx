@@ -5,8 +5,8 @@ import { useTranslations } from 'next-intl';
 import { MarkdownLite } from '@/components/common/entity/MarkdownLite';
 import { HUD_SELECT_TRIGGER_CLASS } from '@/components/hud/form';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
 import { Textarea } from '@/components/ui/textarea';
 import { CHOICE_LIMITS } from '@/lib/constants/choices';
@@ -44,16 +44,14 @@ export function ChoiceCountFields({
                     <Label htmlFor={`choice-${index}-count`}>
                         {t('list.count')}
                     </Label>
-                    <Input
+                    <NumberInput
                         id={`choice-${index}-count`}
-                        type="number"
                         min={1}
                         max={CHOICE_LIMITS.count}
+                        emptyValue={1}
                         disabled={typeof count !== 'number'}
-                        value={typeof count === 'number' ? count : ''}
-                        onChange={(e) =>
-                            onPatch({ count: Number(e.target.value) || 1 })
-                        }
+                        value={typeof count === 'number' ? count : undefined}
+                        onChange={(n) => onPatch({ count: n })}
                     />
                 </div>
             )}

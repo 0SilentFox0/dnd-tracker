@@ -3,7 +3,7 @@
 import type { SpellOnlyEditorProps } from '../spell-only-types';
 import { SpellOnlyField } from '../SpellOnlyField';
 
-import { Input } from '@/components/ui/input';
+import { DraftInput } from '@/components/ui/draft-input';
 import { Label } from '@/components/ui/label';
 import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
@@ -18,7 +18,7 @@ const NONE = 'none';
 const ABILITY_OPTIONS = [NONE, 'spellcasting', ...ABILITY_KEYS] as const;
 
 const showTier = (v: TierDice | undefined) =>
-    Array.isArray(v) ? v.join(',') : (v ?? '');
+    Array.isArray(v) ? v.join(', ') : (v ?? '');
 
 const parseTier = (text: string): TierDice | undefined => {
     const parts = text.split(',').map((x) => x.trim());
@@ -87,21 +87,21 @@ export function WeaponOverrideEditor({
                 <Label className="text-xs text-muted-foreground">
                     {label('die')}
                 </Label>
-                <Input
-                    defaultValue={showTier(effect.die)}
-                    onBlur={(e) => patch({ die: parseTier(e.target.value) })}
+                <DraftInput
+                    aria-label={label('die')}
+                    value={showTier(effect.die)}
+                    onChange={(text) => patch({ die: parseTier(text) })}
                 />
             </div>
             <div className="col-span-3 space-y-1">
                 <Label className="text-xs text-muted-foreground">
                     {label('damageType')}
                 </Label>
-                <Input
-                    defaultValue={effect.damageType ?? ''}
-                    onBlur={(e) =>
-                        patch({
-                            damageType: e.target.value.trim() || undefined,
-                        })
+                <DraftInput
+                    aria-label={label('damageType')}
+                    value={effect.damageType ?? ''}
+                    onChange={(text) =>
+                        patch({ damageType: text.trim() || undefined })
                     }
                 />
             </div>
@@ -109,11 +109,10 @@ export function WeaponOverrideEditor({
                 <Label className="text-xs text-muted-foreground">
                     {label('extraDice')}
                 </Label>
-                <Input
-                    defaultValue={showTier(effect.extraDice)}
-                    onBlur={(e) =>
-                        patch({ extraDice: parseTier(e.target.value) })
-                    }
+                <DraftInput
+                    aria-label={label('extraDice')}
+                    value={showTier(effect.extraDice)}
+                    onChange={(text) => patch({ extraDice: parseTier(text) })}
                 />
             </div>
             {(['attackBonus', 'damageBonus', 'upcastEvery'] as const).map(
@@ -123,6 +122,8 @@ export function WeaponOverrideEditor({
                             {label(name)}
                         </Label>
                         <NumberInput
+                            aria-label={label(name)}
+                            inputMode="text"
                             value={effect[name]}
                             onChange={(v) => patch({ [name]: v })}
                         />

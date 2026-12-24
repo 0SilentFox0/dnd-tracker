@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 
 import { HudSection } from '@/components/hud/form';
-import { LabeledInput } from '@/components/ui/labeled-input';
+import { LabeledNumberInput } from '@/components/ui/labeled-input';
 import { SwitchField } from '@/components/ui/switch-field';
 import { CampaignStatus } from '@/lib/constants/campaigns';
 import type { CampaignSettingsForm } from '@/lib/hooks/campaigns';
@@ -16,17 +16,15 @@ export function CampaignRuleFields({
     return (
         <HudSection title={t('settings.rules')} panel>
             <div className="space-y-4">
-                <LabeledInput
+                <LabeledNumberInput
                     id="campaign-max-level"
                     label={t('settings.maxLevel')}
                     className="max-w-28"
-                    type="number"
-                    min="1"
-                    max="30"
+                    min={1}
+                    max={30}
+                    emptyValue={1}
                     value={fields.maxLevel}
-                    onChange={(e) =>
-                        set('maxLevel', parseInt(e.target.value) || 1)
-                    }
+                    onChange={(v) => set('maxLevel', v)}
                     disabled={pending}
                 />
                 <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">

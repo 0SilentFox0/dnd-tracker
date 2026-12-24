@@ -5,14 +5,13 @@ import { FieldErrors } from '@/components/abilities/editor/FieldErrors';
 import { Button } from '@/components/ui/button';
 import { CommaListInput } from '@/components/ui/comma-list-input';
 import { Disclosure } from '@/components/ui/disclosure';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
 import { SwitchField } from '@/components/ui/switch-field';
 import { MONSTER_SIZES } from '@/lib/constants/monster';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { cn } from '@/lib/utils';
-import { clamp } from '@/lib/utils/common/clamp';
 import { setFilterField } from '@/lib/utils/spells/editor/target-filter';
 import {
     GRAPPLED_BY_CASTER,
@@ -33,37 +32,6 @@ const FILTER_CONDITIONS = [
     'stunned',
     'unconscious',
 ] as const;
-
-function OptionalNumber({
-    id,
-    value,
-    max,
-    onCommit,
-}: {
-    id: string;
-    value: number | undefined;
-    max: number;
-    onCommit: (v: number | undefined) => void;
-}) {
-    return (
-        <Input
-            id={id}
-            key={value ?? ''}
-            inputMode="decimal"
-            className="w-24"
-            defaultValue={value ?? ''}
-            onBlur={(e) => {
-                const raw = e.target.value.trim();
-
-                const n = Number(raw);
-
-                if (raw === '') return onCommit(undefined);
-
-                if (Number.isFinite(n)) onCommit(clamp(n, 0, max));
-            }}
-        />
-    );
-}
 
 interface SpellTargetFilterFieldsProps {
     value: SpellTargetFilter | undefined;
@@ -166,22 +134,28 @@ export function SpellTargetFilterFields({
                     <>
                 <div>
                     <Label htmlFor={`${idPrefix}-max-cr`}>{tf('maxCr')}</Label>
-                    <OptionalNumber
+                    <NumberInput
                         id={`${idPrefix}-max-cr`}
+                        className="w-24"
+                        decimal
+                        min={0}
                         max={30}
                         value={value?.maxCr}
-                        onCommit={(v) => set('maxCr', v)}
+                        onChange={(v) => set('maxCr', v)}
                     />
                 </div>
                 <div>
                     <Label htmlFor={`${idPrefix}-max-cr-level`}>
                         {tf('maxCrPerLevel')}
                     </Label>
-                    <OptionalNumber
+                    <NumberInput
                         id={`${idPrefix}-max-cr-level`}
+                        className="w-24"
+                        decimal
+                        min={0}
                         max={5}
                         value={value?.maxCrPerLevel}
-                        onCommit={(v) => set('maxCrPerLevel', v)}
+                        onChange={(v) => set('maxCrPerLevel', v)}
                     />
                 </div>
                 {sizeSelect('min')}

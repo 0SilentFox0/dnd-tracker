@@ -26,7 +26,6 @@ import {
     MAX_BARRIER_ROUNDS,
 } from '@/lib/hooks/battle';
 import { cn } from '@/lib/utils';
-import { clamp } from '@/lib/utils/common/clamp';
 
 function TerrainFields({ tool }: { tool: MapTerrainTool }) {
     const t = useTranslations('battle.map.terrain');
@@ -47,12 +46,9 @@ function TerrainFields({ tool }: { tool: MapTerrainTool }) {
                     className="h-7 w-14 px-2 text-xs"
                     min={1}
                     max={MAX_BARRIER_ROUNDS}
+                    emptyValue={1}
                     value={brush.rounds}
-                    onChange={(v) =>
-                        setBrush({
-                            rounds: clamp(v ?? 1, 1, MAX_BARRIER_ROUNDS),
-                        })
-                    }
+                    onChange={(rounds) => setBrush({ rounds })}
                 />
             </Label>
         );

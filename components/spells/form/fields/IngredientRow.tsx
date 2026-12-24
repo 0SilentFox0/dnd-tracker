@@ -6,7 +6,7 @@ import { FieldErrors } from '@/components/abilities/editor/FieldErrors';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { LabeledInput } from '@/components/ui/labeled-input';
+import { LabeledInput, LabeledNumberInput } from '@/components/ui/labeled-input';
 import {
     INGREDIENT_MIN_GP_MAX,
     INGREDIENT_NAME_MAX,
@@ -51,25 +51,15 @@ export function IngredientRow({
                 errors={duplicate ? ['spells.ingredients.duplicate'] : []}
             />
             <div className="ds-fields ds-fields--num">
-                <LabeledInput
+                <LabeledNumberInput
                     id={`${id}-qty`}
                     className="min-h-11"
                     label={t('qty')}
-                    type="number"
                     min={1}
                     max={INGREDIENT_QTY_MAX}
+                    emptyValue={1}
                     value={ingredient.qty}
-                    onChange={(e) =>
-                        onChange({
-                            qty: Math.max(
-                                1,
-                                Math.min(
-                                    INGREDIENT_QTY_MAX,
-                                    Math.trunc(Number(e.target.value)) || 1
-                                )
-                            ),
-                        })
-                    }
+                    onChange={(qty) => onChange({ qty })}
                 />
                 <LabeledInput
                     id={`${id}-min-gp`}

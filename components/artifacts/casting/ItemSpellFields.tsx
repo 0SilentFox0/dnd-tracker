@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
 import { ITEM_LIMITS } from '@/lib/constants/artifacts';
 import { MAX_SPELL_LEVEL } from '@/lib/constants/spells';
@@ -36,15 +37,15 @@ function UpcastFields({
         <div className="grid grid-cols-2 gap-2">
             <Label variant="plain" className="text-xs">
                 {t('maxLevel')}
-                <Input
+                <NumberInput
                     aria-label={t('maxLevelAria')}
-                    type="number"
                     min={ITEM_LIMITS.upcastMaxLevel[0]}
                     max={ITEM_LIMITS.upcastMaxLevel[1]}
+                    emptyValue={MAX_SPELL_LEVEL}
                     value={upcast.maxLevel}
-                    onChange={(e) =>
+                    onChange={(maxLevel) =>
                         onChange({
-                            maxLevel: Number(e.target.value),
+                            maxLevel,
                             extraCost: upcast.extraCost ?? 1,
                         })
                     }
@@ -52,16 +53,16 @@ function UpcastFields({
             </Label>
             <Label variant="plain" className="text-xs">
                 {t('extraCost')}
-                <Input
+                <NumberInput
                     aria-label={t('extraCost')}
-                    type="number"
                     min={ITEM_LIMITS.upcastExtraCost[0]}
                     max={ITEM_LIMITS.upcastExtraCost[1]}
+                    emptyValue={1}
                     value={upcast.extraCost}
-                    onChange={(e) =>
+                    onChange={(extraCost) =>
                         onChange({
                             maxLevel: upcast.maxLevel ?? MAX_SPELL_LEVEL,
-                            extraCost: Number(e.target.value),
+                            extraCost,
                         })
                     }
                 />

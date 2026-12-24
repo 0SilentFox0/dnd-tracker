@@ -7,7 +7,7 @@ import { SpellGrantEditor } from './SpellGrantEditor';
 
 import { HUD_SELECT_TRIGGER_CLASS } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
 import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
 import { useSpellRefs } from '@/lib/hooks/systems-kit';
@@ -36,16 +36,14 @@ export function OptionSpellsEditor({
             {value.map((row, i) => (
                 <div key={i} className="space-y-2">
                     <div className="flex items-center gap-2">
-                        <Input
-                            type="number"
+                        <NumberInput
                             min={1}
                             max={MAX_CLASS_LEVEL}
+                            emptyValue={1}
                             aria-label={t('optionSpells.level')}
                             className="w-20"
                             value={row.level}
-                            onChange={(e) =>
-                                set(i, { level: Number(e.target.value) || 1 })
-                            }
+                            onChange={(level) => set(i, { level })}
                         />
                         <SelectField
                             aria-label={t('optionSpells.spell')}

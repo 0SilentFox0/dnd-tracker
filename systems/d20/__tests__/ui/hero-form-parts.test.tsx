@@ -72,10 +72,10 @@ describe('d20 parts of the race and feat forms', () => {
     it('spell slots update a known level and add a new one', () => {
         render(<RaceHost Part="slots" />);
 
-        const inputs = screen.getAllByRole('spinbutton');
+        const inputs = screen.getAllByRole('textbox');
 
         expect(inputs).toHaveLength(5);
-        expect(inputs[0]).toHaveValue(2);
+        expect(inputs[0]).toHaveValue('2');
 
         fireEvent.change(inputs[0], { target: { value: '3' } });
         fireEvent.change(inputs[1], { target: { value: '-1' } });

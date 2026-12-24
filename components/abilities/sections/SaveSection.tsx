@@ -7,7 +7,7 @@ import { useErrorsUnder } from '../editor/editor-context';
 import { FieldErrors } from '../editor/FieldErrors';
 import { SectionTitle } from './SectionTitle';
 
-import { Input } from '@/components/ui/input';
+import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 
@@ -60,18 +60,15 @@ export function SaveSection({
                     }))}
                 />
                 {current && (
-                    <Input
-                        type="number"
+                    <NumberInput
                         min={1}
                         max={30}
+                        emptyValue={DEFAULT_DC}
                         className="w-20"
                         aria-label={t('dcAria')}
                         value={current.dc}
-                        onChange={(e) =>
-                            setSave({
-                                ability: current.ability,
-                                dc: Number(e.target.value) || DEFAULT_DC,
-                            })
+                        onChange={(dc) =>
+                            setSave({ ability: current.ability, dc })
                         }
                     />
                 )}

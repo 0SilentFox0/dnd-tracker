@@ -2,6 +2,7 @@ import * as React from 'react';
 
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { NumberInput, type NumberInputProps } from '@/components/ui/number-input';
 import { cn } from '@/lib/utils';
 
 interface FormFieldProps {
@@ -52,17 +53,15 @@ export function FormField({
     );
 }
 
-interface LabeledInputProps
-    extends React.ComponentProps<typeof Input>,
-        Pick<
-            FormFieldProps,
-            'label' | 'labelExtra' | 'description' | 'error' | 'labelClassName'
-        > {
+type LabeledFieldProps = Pick<
+    FormFieldProps,
+    'label' | 'labelExtra' | 'description' | 'error' | 'labelClassName'
+> & {
     required?: boolean;
     containerClassName?: string;
-}
+};
 
-export function LabeledInput({
+function splitFieldProps<P extends LabeledFieldProps & { id?: string }>({
     label,
     labelExtra,
     description,
@@ -71,29 +70,50 @@ export function LabeledInput({
     containerClassName,
     labelClassName,
     id,
-    className,
-    ...inputProps
-}: LabeledInputProps) {
+    ...input
+}: P) {
     const inputId = id || `input-${label.toLowerCase().replace(/\s+/g, '-')}`;
 
+    return {
+        field: {
+            label,
+            labelExtra,
+            description,
+            error,
+            required,
+            labelClassName,
+            htmlFor: inputId,
+            className: containerClassName,
+        },
+        input: {
+            id: inputId,
+            required,
+            'aria-invalid': error ? true : undefined,
+            ...input,
+        },
+    };
+}
+
+export function LabeledInput(
+    props: LabeledFieldProps & React.ComponentProps<typeof Input>
+) {
+    const { field, input } = splitFieldProps(props);
+
     return (
-        <FormField
-            label={label}
-            htmlFor={inputId}
-            required={required}
-            description={description}
-            error={error}
-            labelExtra={labelExtra}
-            labelClassName={labelClassName}
-            className={containerClassName}
-        >
-            <Input
-                id={inputId}
-                required={required}
-                aria-invalid={error ? true : undefined}
-                className={className}
-                {...inputProps}
-            />
+        <FormField {...field}>
+            <Input {...input} />
+        </FormField>
+    );
+}
+
+export function LabeledNumberInput(
+    props: LabeledFieldProps & NumberInputProps
+) {
+    const { field, input } = splitFieldProps(props);
+
+    return (
+        <FormField {...field}>
+            <NumberInput {...(input as NumberInputProps)} />
         </FormField>
     );
 }

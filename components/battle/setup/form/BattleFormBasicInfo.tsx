@@ -3,12 +3,11 @@
 import type { Dispatch, SetStateAction } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { NumberInput } from '@/components/ui/number-input';
 import { SwitchField } from '@/components/ui/switch-field';
 import { Textarea } from '@/components/ui/textarea';
 import {
-    clampTurnTimer,
     DEFAULT_TURN_TIMER_SECONDS,
     TURN_TIMER_RANGE,
 } from '@/lib/constants/battle';
@@ -65,26 +64,14 @@ export function BattleFormBasicInfo({ details }: { details: SetupDetails }) {
                     <Label htmlFor="turn-timer-seconds">
                         {t('turnTimerSeconds')}
                     </Label>
-                    <Input
+                    <NumberInput
                         id="turn-timer-seconds"
-                        type="number"
                         min={TURN_TIMER_RANGE[0]}
                         max={TURN_TIMER_RANGE[1]}
+                        emptyValue={DEFAULT_TURN_TIMER_SECONDS}
                         value={data.turnTimerSeconds}
-                        onChange={(e) =>
-                            set((prev) => ({
-                                ...prev,
-                                turnTimerSeconds:
-                                    Math.trunc(Number(e.target.value)) || 0,
-                            }))
-                        }
-                        onBlur={() =>
-                            set((prev) => ({
-                                ...prev,
-                                turnTimerSeconds: clampTurnTimer(
-                                    prev.turnTimerSeconds
-                                ),
-                            }))
+                        onChange={(turnTimerSeconds) =>
+                            set((prev) => ({ ...prev, turnTimerSeconds }))
                         }
                     />
                 </div>

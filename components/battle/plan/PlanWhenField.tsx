@@ -9,7 +9,6 @@ import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
 import type { PlanRosterEntry } from '@/lib/hooks/battles';
 import { newPlanEvent } from '@/lib/hooks/battles';
-import { clamp } from '@/lib/utils/common/clamp';
 import type { PlanEvent } from '@/types/battle-plan';
 
 const GROUPS: {
@@ -21,9 +20,6 @@ const GROUPS: {
     { key: 'health', types: ['hpCrossBelow'] },
     { key: 'exit', types: ['down', 'dead', 'aliveAtMost'] },
 ];
-
-const clampPercent = (v: number | undefined) =>
-    clamp(v ?? 1, 1, 99);
 
 interface PlanWhenFieldProps {
     value: PlanEvent;
@@ -63,10 +59,9 @@ export function PlanWhenField({
                 <NumberInput
                     aria-label={t('editor.round')}
                     min={1}
+                    emptyValue={1}
                     value={value.round}
-                    onChange={(v) =>
-                        onChange({ ...value, round: Math.max(1, v ?? 1) })
-                    }
+                    onChange={(round) => onChange({ ...value, round })}
                 />
             )}
             {value.type === 'turnStart' && (
@@ -85,10 +80,9 @@ export function PlanWhenField({
                     aria-label={t('editor.percent')}
                     min={1}
                     max={99}
+                    emptyValue={1}
                     value={value.percent}
-                    onChange={(v) =>
-                        onChange({ ...value, percent: clampPercent(v) })
-                    }
+                    onChange={(percent) => onChange({ ...value, percent })}
                 />
             )}
             {(value.type === 'hpCrossBelow' ||
@@ -120,10 +114,9 @@ export function PlanWhenField({
                     <NumberInput
                         aria-label={t('editor.count')}
                         min={0}
+                        emptyValue={0}
                         value={value.count}
-                        onChange={(v) =>
-                            onChange({ ...value, count: Math.max(0, v ?? 0) })
-                        }
+                        onChange={(count) => onChange({ ...value, count })}
                     />
                 </div>
             )}

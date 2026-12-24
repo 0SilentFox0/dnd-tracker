@@ -92,6 +92,17 @@ function textOf(v: Amount | undefined): string {
     return String(v.value);
 }
 
+/** Taken on a change of mode when the old text does not fit the new one */
+const DEFAULT_TEXT: Record<Exclude<Mode, 'scale'>, string> = {
+    number: '1',
+    dice: '1d6',
+    formula: '1',
+    spellRoll: '100',
+    eventDamage: '100',
+    maxHp: '50',
+    ownerAttack: '100',
+};
+
 /** `null` means "not a number yet" (e.g. a lone "-") — keep the previous value. */
 function build(
     mode: Mode,
@@ -121,6 +132,24 @@ function build(
                 ? { percentOf: mode, value: Number(text) }
                 : null;
     }
+}
+
+function switchMode(
+    mode: Mode,
+    value: Amount | undefined,
+    firstColumn: string
+): Amount | undefined {
+    if (mode === 'scale') return { scale: firstColumn };
+
+    const from = modeOf(value);
+
+    const fits = from !== 'scale' && !(from === 'dice' && mode === 'spellRoll');
+
+    return (
+        (fits ? build(mode, textOf(value), firstColumn) : null) ??
+        build(mode, DEFAULT_TEXT[mode], firstColumn) ??
+        undefined
+    );
 }
 
 export function AmountField({
@@ -177,7 +206,7 @@ export function AmountField({
                         options={modes}
                         onValueChange={(m) => {
                             setDraft(null);
-                            emit(build(m as Mode, textOf(value), first));
+                            onChange(switchMode(m as Mode, value, first));
                         }}
                     />
                 </div>

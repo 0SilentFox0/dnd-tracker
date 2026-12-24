@@ -11,8 +11,8 @@ import { SpellSummary } from './SpellSummary';
 import { AiRollButton, DamageDice } from '@/components/battle/hud/DiceInput';
 import { useSystemBattleUi } from '@/components/battle/use-system-battle-ui';
 import { HUD_SURFACE, HudButton } from '@/components/hud';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { NumberInput } from '@/components/ui/number-input';
 import { Radio } from '@/components/ui/radio';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { SelectField } from '@/components/ui/select-field';
@@ -160,15 +160,12 @@ function RollsStep({ book }: { book: Book }) {
                     <span className="hud-sc font-bold">
                         {state.pick.inputDice.label}
                     </span>
-                    <Input
-                        type="number"
-                        inputMode="numeric"
+                    <NumberInput
                         min={1}
                         max={state.pick.inputDice.max}
+                        emptyValue={1}
                         value={state.inputCount ?? 1}
-                        onChange={(e) =>
-                            actions.setInputCount(Number(e.target.value))
-                        }
+                        onChange={actions.setInputCount}
                         className="w-20 rounded-sm border border-hud-line bg-transparent px-2 py-1 text-right"
                     />
                 </Label>

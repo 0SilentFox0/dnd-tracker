@@ -5,8 +5,8 @@ import { SpellOnlyField } from '../SpellOnlyField';
 
 import { useAbilityEditor } from '@/components/abilities/editor/editor-context';
 import { FieldRenderer } from '@/components/abilities/fields/FieldRenderer';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
 import { Switch } from '@/components/ui/switch';
 import { useUnitsCompact } from '@/lib/hooks/units';
@@ -106,17 +106,16 @@ export function TransformEditor({
                         }
                     />
                     {mode === 'fixed' && (
-                        <Input
-                            type="number"
+                        <NumberInput
                             aria-label={t(
                                 'spellEffects.fields.transform.maxCr'
                             )}
+                            decimal
+                            min={0}
+                            emptyValue={0}
                             value={typeof cap === 'number' ? cap : 0}
-                            onChange={(e) =>
-                                setPick({
-                                    ...effect.pick,
-                                    maxCr: Number(e.target.value || 0),
-                                })
+                            onChange={(maxCr) =>
+                                setPick({ ...effect.pick, maxCr })
                             }
                         />
                     )}

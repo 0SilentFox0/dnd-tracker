@@ -4,11 +4,10 @@ import { useTranslations } from 'next-intl';
 import { X } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
 import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
 import { resolveClassEntries } from '@/lib/utils/characters/class-entries';
-import { clamp } from '@/lib/utils/common/clamp';
 import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import {
     classTotalLevel,
@@ -105,17 +104,13 @@ export function CharacterClassesField({
                                 noneLabel={t('noSubclass')}
                                 triggerClassName="w-full"
                             />
-                            <Input
-                                type="number"
+                            <NumberInput
                                 min={1}
                                 max={MAX_CLASS_LEVEL}
+                                emptyValue={1}
                                 aria-label={t('levelN', { n: i + 1 })}
                                 value={entry.level}
-                                onChange={(e) =>
-                                    patch(i, {
-                                        level: clamp(parseInt(e.target.value) || 1, 1, MAX_CLASS_LEVEL),
-                                    })
-                                }
+                                onChange={(level) => patch(i, { level })}
                             />
                             <span className="hud-sc text-center text-xs text-hud-muted">
                                 {cls ? `d${cls.hitDie}` : ''}

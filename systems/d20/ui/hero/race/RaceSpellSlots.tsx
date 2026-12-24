@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { HudSection } from '@/components/hud/form';
 import type { RaceFormPartProps } from '@/components/systems/types';
-import { Input } from '@/components/ui/input';
+import { NumberInput } from '@/components/ui/number-input';
 
 const SLOT_LEVELS = [1, 2, 3, 4, 5];
 
@@ -48,23 +48,16 @@ export function RaceSpellSlots({ form: { data, set } }: RaceFormPartProps) {
                             <div className="text-xs leading-tight">
                                 {t('form.spellSlots.level', { level })}
                             </div>
-                            <Input
-                                type="number"
+                            <NumberInput
+                                aria-label={t('form.spellSlots.level', { level })}
                                 min={0}
+                                emptyValue={0}
                                 value={
                                     data.spellSlotProgression?.find(
                                         (p) => p.level === level
                                     )?.slots ?? 0
                                 }
-                                onChange={(e) =>
-                                    setSlots(
-                                        level,
-                                        Math.max(
-                                            0,
-                                            parseInt(e.target.value, 10) || 0
-                                        )
-                                    )
-                                }
+                                onChange={(slots) => setSlots(level, slots)}
                             />
                         </div>
                     ))}

@@ -4,8 +4,8 @@ import { useTranslations } from 'next-intl';
 
 import type { SpellOnlyEditorProps } from '../../spell-only-types';
 
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { NumberInput } from '@/components/ui/number-input';
 import { Switch } from '@/components/ui/switch';
 
 const DEFAULT_STAT = 10;
@@ -40,17 +40,11 @@ function DerivedStatField({
                 />
                 <span className="text-xs">{derived.label}</span>
                 {value !== null && (
-                    <Input
+                    <NumberInput
                         id={id}
-                        type="number"
+                        emptyValue={DEFAULT_STAT}
                         value={value}
-                        onChange={(e) =>
-                            onChange(
-                                e.target.value === ''
-                                    ? DEFAULT_STAT
-                                    : Number(e.target.value)
-                            )
-                        }
+                        onChange={onChange}
                     />
                 )}
             </div>

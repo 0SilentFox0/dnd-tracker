@@ -6,6 +6,7 @@ import { HUD_SELECT_TRIGGER_CLASS } from '@/components/hud/form';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import { CHOICE_LIMITS } from '@/lib/constants/choices';
@@ -46,18 +47,16 @@ export function SpellGrantEditor({
                 <div className="ds-fields">
                     <Label variant="plain" className="text-xs">
                         {t('grant.uses')}
-                        <Input
+                        <NumberInput
                             aria-label={t('grant.usesAria')}
-                            type="number"
                             min={1}
                             max={CHOICE_LIMITS.grantUses}
+                            emptyValue={1}
                             disabled={value.uses === 'proficiency'}
                             value={
-                                value.uses === 'proficiency' ? '' : value.uses
+                                value.uses === 'proficiency' ? undefined : value.uses
                             }
-                            onChange={(e) =>
-                                set({ uses: Number(e.target.value) || 1 })
-                            }
+                            onChange={(uses) => set({ uses })}
                         />
                     </Label>
                     <Label

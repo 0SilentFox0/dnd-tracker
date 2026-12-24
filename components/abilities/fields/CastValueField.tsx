@@ -1,12 +1,11 @@
 'use client';
 
-import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import type { FieldProps } from './FieldRenderer';
 
 import { useAbilityEditor } from '@/components/abilities/editor/editor-context';
-import { Input } from '@/components/ui/input';
+import { DraftInput } from '@/components/ui/draft-input';
 import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
 import type { CastValue } from '@/lib/utils/abilities/schema/cast-value';
 
@@ -24,8 +23,6 @@ export function CastValueField({
 
     const { variables } = useAbilityComposition(campaignId);
 
-    const [draft, setDraft] = useState<string | null>(null);
-
     const emit = (raw: string) => {
         const text = raw.trim();
 
@@ -42,15 +39,7 @@ export function CastValueField({
 
     return (
         <div className="space-y-1">
-            <Input
-                id={id}
-                value={draft ?? textOf(value)}
-                onChange={(e) => {
-                    setDraft(e.target.value);
-                    emit(e.target.value);
-                }}
-                onBlur={() => setDraft(null)}
-            />
+            <DraftInput id={id} value={textOf(value)} onChange={emit} />
             <p className="text-xs text-muted-foreground">
                 {t('castValueHint', { list: [...variables, 'sl'].join(', ') })}
             </p>

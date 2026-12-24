@@ -1,8 +1,6 @@
 import { useTranslations } from 'next-intl';
 
-import { intOr } from './int-or';
-
-import { LabeledInput } from '@/components/ui/labeled-input';
+import { LabeledNumberInput } from '@/components/ui/labeled-input';
 import { useTranslator } from '@/lib/hooks/systems-kit';
 import { translateIssue } from '@/lib/utils/battle/kit';
 import type { SheetTotal } from '@/types/characters';
@@ -22,14 +20,14 @@ export function ArmorClassField({
 
     if (classArmor === undefined) {
         return (
-            <LabeledInput
+            <LabeledNumberInput
                 id="armorClass"
                 label={t('armorClass')}
                 labelClassName="text-xs leading-tight"
-                type="number"
-                min="0"
+                min={0}
+                emptyValue={10}
                 value={armorClass}
-                onChange={(e) => onChange(intOr(e.target.value, 10))}
+                onChange={onChange}
                 containerClassName="w-full min-w-0"
                 className="w-full"
             />

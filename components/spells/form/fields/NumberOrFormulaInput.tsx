@@ -1,11 +1,9 @@
 'use client';
 
-import { useState } from 'react';
-
-import { Input } from '@/components/ui/input';
+import { DraftInput } from '@/components/ui/draft-input';
+import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
 import { useTranslator } from '@/lib/i18n/use-translator';
-import { clamp } from '@/lib/utils/common/clamp';
 
 type Value = number | { formula: string };
 
@@ -32,19 +30,16 @@ export function NumberOrFormulaInput({
 
     const t = useTranslator();
 
-    const [draft, setDraft] = useState<string | null>(null);
-
     const isFormula = typeof value === 'object';
 
-    const commitNumber = () => {
-        if (draft === null) return;
-
-        setDraft(null);
-
-        const n = parseInt(draft);
-
-        if (Number.isFinite(n)) onChange(clamp(n, min, max));
-        else if (optional) onChange(undefined);
+    const number = {
+        id,
+        min,
+        max,
+        step,
+        placeholder,
+        value: isFormula ? undefined : value,
+        className: 'w-24',
     };
 
     return (
@@ -63,40 +58,33 @@ export function NumberOrFormulaInput({
                                 label: t('abilities.fields.modes.formula'),
                             },
                         ]}
-                        onValueChange={(mode) => {
-                            setDraft(null);
+                        onValueChange={(mode) =>
                             onChange(
                                 mode === 'formula'
                                     ? { formula: String(value ?? min) }
                                     : optional
                                       ? undefined
                                       : min
-                            );
-                        }}
+                            )
+                        }
                     />
                 </div>
                 {isFormula ? (
-                    <Input
+                    <DraftInput
                         id={id}
                         value={value.formula}
-                        onChange={(e) => {
-                            if (e.target.value.trim() !== '')
-                                onChange({ formula: e.target.value });
+                        onChange={(formula) => {
+                            if (formula.trim() !== '') onChange({ formula });
                             else if (optional) onChange(undefined);
                         }}
                     />
+                ) : optional ? (
+                    <NumberInput {...number} onChange={onChange} />
                 ) : (
-                    <Input
-                        id={id}
-                        type="number"
-                        min={min}
-                        max={max}
-                        step={step}
-                        placeholder={placeholder}
-                        value={draft ?? value ?? ''}
-                        onChange={(e) => setDraft(e.target.value)}
-                        onBlur={commitNumber}
-                        className="w-24"
+                    <NumberInput
+                        {...number}
+                        emptyValue={number.value ?? min}
+                        onChange={onChange}
                     />
                 )}
             </div>

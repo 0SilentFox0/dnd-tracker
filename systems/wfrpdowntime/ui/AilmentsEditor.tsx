@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
 import { AILMENTS_MAX } from '@/systems/wfrp/rules/public';
 import type { Ailment, AilmentKind } from '@/systems/wfrpdowntime/rules/types';
@@ -57,16 +58,14 @@ export function AilmentsEditor({ value, editable, onChange }: Props) {
                                 patch(i, { label: e.target.value })
                             }
                         />
-                        <Input
+                        <NumberInput
                             className="min-h-11"
-                            type="number"
                             min={1}
                             max={365}
+                            emptyValue={1}
                             aria-label={t('ailmentForm.days')}
                             value={a.daysLeft}
-                            onChange={(e) =>
-                                patch(i, { daysLeft: Number(e.target.value) })
-                            }
+                            onChange={(daysLeft) => patch(i, { daysLeft })}
                         />
                         <Button
                             type="button"

@@ -9,6 +9,7 @@ import type { LimitFieldsProps } from './LimitsSection';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { NumberInput } from '@/components/ui/number-input';
 import { setLimit } from '@/lib/utils/abilities/editor-limits';
 import type { Limits } from '@/lib/utils/abilities/schema';
 import { ITEM_CHARGES_KEY } from '@/lib/utils/items/pools';
@@ -86,16 +87,14 @@ function ItemChargeFields({ ability, onChange }: LimitFieldsProps) {
                 {t('itemCharges')}
             </Label>
             {spendsCharges && (
-                <Input
+                <NumberInput
                     aria-label={t('chargesPerUse')}
-                    type="number"
                     min={1}
                     max={20}
+                    emptyValue={1}
                     className="w-16"
                     value={pool.cost}
-                    onChange={(e) =>
-                        setCost(Math.max(1, Number(e.target.value) || 1))
-                    }
+                    onChange={setCost}
                 />
             )}
         </div>

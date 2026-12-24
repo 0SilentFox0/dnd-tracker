@@ -5,8 +5,7 @@ import { useTranslations } from 'next-intl';
 import type { UnitAttackFieldsProps } from './UnitAttackProfileFields';
 
 import { Label } from '@/components/ui/label';
-import { LabeledInput } from '@/components/ui/labeled-input';
-import { clamp } from '@/lib/utils/common/clamp';
+import { LabeledNumberInput } from '@/components/ui/labeled-input';
 import { attackTargets, damageShares } from '@/lib/utils/units/attack-form';
 
 const LABEL_CLASS = 'text-xs leading-tight';
@@ -21,26 +20,20 @@ function DamageShareFields({ attack, index, onChange }: UnitAttackFieldsProps) {
             <Label>{t('distribution')}</Label>
             <div className="ds-fields ds-fields--num items-end">
                 {shares.map((share, i) => (
-                    <LabeledInput
+                    <LabeledNumberInput
                         key={i}
                         id={`attack-damage-dist-${index}-${i}`}
                         label={t('targetN', { number: i + 1 })}
                         labelClassName={LABEL_CLASS}
-                        type="number"
                         min={0}
                         max={100}
+                        emptyValue={0}
                         value={share}
-                        onChange={(e) =>
+                        onChange={(v) =>
                             onChange({
                                 ...attack,
                                 damageDistribution: shares.map((s, k) =>
-                                    k === i
-                                        ? clamp(
-                                              parseInt(e.target.value, 10) || 0,
-                                              0,
-                                              100
-                                          )
-                                        : s
+                                    k === i ? v : s
                                 ),
                             })
                         }
@@ -64,55 +57,37 @@ export function UnitAttackNumbers(props: UnitAttackFieldsProps) {
     return (
         <>
             <div className="ds-fields ds-fields--num items-end">
-                <LabeledInput
+                <LabeledNumberInput
                     id={`attack-bonus-${index}`}
                     label={t('bonus')}
                     labelClassName={LABEL_CLASS}
-                    type="number"
+                    inputMode="text"
+                    emptyValue={0}
                     value={attack.attackBonus}
-                    onChange={(e) =>
-                        onChange({
-                            ...attack,
-                            attackBonus: parseInt(e.target.value, 10) || 0,
-                        })
-                    }
+                    onChange={(attackBonus) => onChange({ ...attack, attackBonus })}
                 />
-                <LabeledInput
+                <LabeledNumberInput
                     id={`attack-guaranteed-${index}`}
                     label={t('guaranteed')}
                     labelClassName={LABEL_CLASS}
-                    type="number"
                     min={0}
-                    value={attack.guaranteedDamage ?? ''}
-                    onChange={(e) =>
-                        onChange({
-                            ...attack,
-                            guaranteedDamage:
-                                e.target.value === ''
-                                    ? undefined
-                                    : Math.max(0, parseInt(e.target.value, 10)),
-                        })
+                    value={attack.guaranteedDamage}
+                    onChange={(guaranteedDamage) =>
+                        onChange({ ...attack, guaranteedDamage })
                     }
                     placeholder={t('guaranteedPlaceholder')}
                 />
                 {isAoe && (
-                    <LabeledInput
+                    <LabeledNumberInput
                         id={`attack-max-targets-${index}`}
                         label={t('maxTargets')}
                         labelClassName={LABEL_CLASS}
-                        type="number"
                         min={1}
                         max={20}
+                        emptyValue={1}
                         value={attackTargets(attack)}
-                        onChange={(e) =>
-                            onChange({
-                                ...attack,
-                                maxTargets: clamp(
-                                    parseInt(e.target.value, 10) || 1,
-                                    1,
-                                    20
-                                ),
-                            })
+                        onChange={(maxTargets) =>
+                            onChange({ ...attack, maxTargets })
                         }
                     />
                 )}

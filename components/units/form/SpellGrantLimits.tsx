@@ -2,9 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 
-import { BoundedField } from './BoundedField';
-
 import { Label } from '@/components/ui/label';
+import { LabeledNumberInput } from '@/components/ui/labeled-input';
 import { SelectField } from '@/components/ui/select-field';
 import type { UnitSpellcasting } from '@/types/units';
 
@@ -60,15 +59,19 @@ export function SpellGrantLimits({
                 />
             </div>
             {grant.perBattle !== undefined && (
-                <BoundedField
+                <LabeledNumberInput
+                    key={index}
                     id={`grant-count-${index}`}
                     label={t('usesPerBattle', { name })}
                     value={grant.perBattle}
-                    bounds={[1, 9]}
-                    onChange={(v) =>
+                    min={1}
+                    max={9}
+                    emptyValue={1}
+                    onChange={(perBattle) =>
                         onPatch({
-                            perBattle: v ?? 1,
-                            recharge: v === 1 ? grant.recharge : undefined,
+                            perBattle,
+                            recharge:
+                                perBattle === 1 ? grant.recharge : undefined,
                         })
                     }
                 />

@@ -4,8 +4,8 @@ import { useTranslations } from 'next-intl';
 
 import { Checkbox } from '@/components/ui/checkbox';
 import { CommaListInput } from '@/components/ui/comma-list-input';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { NumberInput } from '@/components/ui/number-input';
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { useTranslator } from '@/lib/hooks/systems-kit';
 import { toggleItem } from '@/lib/utils/common/collections';
@@ -131,18 +131,15 @@ export function SkillChoicesFields({ data, patch }: Props) {
                 <Label htmlFor="class-skill-count">
                     {t('classes.basics.skillCount')}
                 </Label>
-                <Input
+                <NumberInput
                     id="class-skill-count"
-                    type="number"
                     min={0}
                     max={18}
+                    emptyValue={0}
                     value={data.skillChoices.count}
-                    onChange={(e) =>
+                    onChange={(count) =>
                         patch({
-                            skillChoices: {
-                                ...data.skillChoices,
-                                count: Math.max(0, Number(e.target.value) || 0),
-                            },
+                            skillChoices: { ...data.skillChoices, count },
                         })
                     }
                     className="w-24"

@@ -14,6 +14,9 @@ import type { Flat } from '@/lib/utils/abilities/schema';
 
 type Mode = 'number' | 'formula' | 'scale';
 
+/** Taken on a change of mode when the old text does not fit the new one */
+const DEFAULT_TEXT = '1';
+
 const modeOf = (v: Flat | undefined): Mode =>
     typeof v === 'object' && v !== null
         ? 'formula' in v
@@ -54,8 +57,6 @@ export function FlatField({
               : String(value));
 
     const emit = (m: Mode, t: string) => {
-        if (m === 'scale') return onChange({ scale: columns?.[0]?.key ?? '' });
-
         if (t.trim() === '') return onChange(undefined);
 
         if (m === 'formula') return onChange({ formula: t });
@@ -64,6 +65,18 @@ export function FlatField({
 
         // keep partial input like "-" on screen; emit only once it is a real number
         if (Number.isFinite(n)) onChange(n);
+    };
+
+    const switchMode = (next: Mode) => {
+        if (next === 'scale')
+            return onChange({ scale: columns?.[0]?.key ?? '' });
+
+        const carried =
+            mode !== 'scale' &&
+            text.trim() !== '' &&
+            (next === 'formula' || Number.isFinite(Number(text)));
+
+        emit(next, carried ? text : DEFAULT_TEXT);
     };
 
     if (mode === 'scale' && !columns) {
@@ -83,7 +96,7 @@ export function FlatField({
                         options={modes}
                         onValueChange={(m) => {
                             setDraft(null);
-                            emit(m as Mode, text);
+                            switchMode(m as Mode);
                         }}
                     />
                 </div>

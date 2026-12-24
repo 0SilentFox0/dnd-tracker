@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import type { FormFieldProps } from '@/components/systems/types';
-import { LabeledInput } from '@/components/ui/labeled-input';
+import { LabeledNumberInput } from '@/components/ui/labeled-input';
 
 export function MoraleField({
     combatStats: { data, set },
@@ -16,15 +16,15 @@ export function MoraleField({
     if (!enabled) return null;
 
     return (
-        <LabeledInput
+        <LabeledNumberInput
             id="morale"
             label={tc('moral')}
             labelClassName="text-xs leading-tight"
-            type="number"
             min={-cap}
             max={cap}
+            emptyValue={0}
             value={data.morale}
-            onChange={(e) => set('morale', parseInt(e.target.value) || 0)}
+            onChange={(v) => set('morale', v)}
             containerClassName="w-full min-w-0"
             className="w-full"
         />

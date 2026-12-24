@@ -2,7 +2,6 @@
 
 import { Label } from '@/components/ui/label';
 import { NumberInput } from '@/components/ui/number-input';
-import { clamp } from '@/lib/utils/common/clamp';
 
 interface BoundedFieldProps {
     id: string;
@@ -28,9 +27,7 @@ export function BoundedField({
                 value={value}
                 min={min}
                 max={max}
-                onChange={(v) =>
-                    onChange(v === undefined ? undefined : clamp(v, min, max))
-                }
+                onChange={onChange}
             />
         </div>
     );

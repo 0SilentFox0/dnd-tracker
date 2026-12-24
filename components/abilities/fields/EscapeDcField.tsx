@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import type { FieldProps } from './FieldRenderer';
 
-import { Input } from '@/components/ui/input';
+import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
 
 const DEFAULT_FIXED_DC = 12;
@@ -45,19 +45,13 @@ export function EscapeDcField({
                 onValueChange={pick}
             />
             {typeof value === 'number' && (
-                <Input
-                    type="number"
+                <NumberInput
                     min={5}
                     max={30}
+                    emptyValue={DEFAULT_FIXED_DC}
                     aria-label={t('escapeDcFixed')}
                     value={value}
-                    onChange={(e) =>
-                        onChange(
-                            e.target.value === ''
-                                ? DEFAULT_FIXED_DC
-                                : Number(e.target.value)
-                        )
-                    }
+                    onChange={onChange}
                 />
             )}
         </div>

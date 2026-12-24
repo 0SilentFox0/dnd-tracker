@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { useState } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { NumberInput } from '@/components/ui/number-input';
 
@@ -56,5 +56,126 @@ describe('NumberInput', () => {
         fireEvent.click(screen.getByText('set'));
 
         expect(input().value).toBe('7');
+    });
+
+    describe('with a range', () => {
+        const mount = (props: { emptyValue?: number; onSubmit?: () => void }) => {
+            function Ranged() {
+                const [value, setValue] = useState<number | undefined>(12);
+
+                return (
+                    <form
+                        onSubmit={(e) => {
+                            e.preventDefault();
+                            props.onSubmit?.();
+                        }}
+                    >
+                        <NumberInput
+                            aria-label="n"
+                            min={5}
+                            max={30}
+                            value={value}
+                            emptyValue={props.emptyValue as never}
+                            onChange={setValue}
+                        />
+                        <output data-testid="v">{String(value)}</output>
+                    </form>
+                );
+            }
+
+            render(<Ranged />);
+        };
+
+        const type = (value: string) =>
+            fireEvent.change(input(), { target: { value } });
+
+        const stored = () => screen.getByTestId('v').textContent;
+
+        it('15 can be typed when the minimum is 5', () => {
+            mount({});
+            type('1');
+            expect(input().value).toBe('1');
+            expect(stored()).toBe('5');
+
+            type('15');
+            expect(input().value).toBe('15');
+            expect(stored()).toBe('15');
+        });
+
+        it('a number out of range is stored clamped and shown so on blur', () => {
+            mount({});
+            type('1');
+            fireEvent.blur(input());
+            expect(input().value).toBe('5');
+            expect(stored()).toBe('5');
+
+            type('120');
+            expect(input().value).toBe('120');
+            fireEvent.blur(input());
+            expect(input().value).toBe('30');
+            expect(stored()).toBe('30');
+        });
+
+        it('Enter shows the corrected number before the form is sent', () => {
+            mount({});
+            type('1');
+            expect(fireEvent.keyDown(input(), { key: 'Enter' })).toBe(false);
+            expect(input().value).toBe('5');
+            expect(stored()).toBe('5');
+            expect(fireEvent.keyDown(input(), { key: 'Enter' })).toBe(true);
+
+            type('20');
+            expect(fireEvent.keyDown(input(), { key: 'Enter' })).toBe(true);
+            expect(stored()).toBe('20');
+        });
+
+        it('a cleared field stays clear until blur and stores its empty value', () => {
+            mount({ emptyValue: 10 });
+            type('');
+            expect(input().value).toBe('');
+            expect(stored()).toBe('10');
+
+            type('8');
+            expect(stored()).toBe('8');
+
+            type('');
+            fireEvent.blur(input());
+            expect(input().value).toBe('10');
+        });
+
+        it('arrows step inside the range', () => {
+            mount({});
+            fireEvent.keyDown(input(), { key: 'ArrowUp' });
+            expect(stored()).toBe('13');
+
+            type('5');
+            fireEvent.keyDown(input(), { key: 'ArrowDown' });
+            expect(stored()).toBe('5');
+        });
+    });
+
+    it('unfinished text goes back to the stored number on blur', () => {
+        render(<Harness initial={10} />);
+        fireEvent.change(input(), { target: { value: '-' } });
+        fireEvent.blur(input());
+
+        expect(input().value).toBe('10');
+    });
+
+    it('decimal accepts a dot and a comma', () => {
+        const onChange = vi.fn();
+
+        render(
+            <NumberInput
+                aria-label="n"
+                decimal
+                value={1}
+                onChange={onChange}
+            />
+        );
+        fireEvent.change(input(), { target: { value: '0.5' } });
+        fireEvent.change(input(), { target: { value: '0,25' } });
+
+        expect(onChange.mock.calls).toEqual([[0.5], [0.25]]);
     });
 });

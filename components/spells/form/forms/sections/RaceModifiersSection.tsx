@@ -7,9 +7,8 @@ import type { SpellFormFieldsProps } from '../../fields/SpellFormBasicFields';
 
 import { HudSection } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
-import { clamp } from '@/lib/utils/common/clamp';
 import type { IdName } from '@/types/common';
 
 export function RaceModifiersSection({
@@ -47,21 +46,13 @@ export function RaceModifiersSection({
                             }))}
                             triggerClassName="flex-1"
                         />
-                        <Input
+                        <NumberInput
                             aria-label={t('percent')}
-                            type="number"
                             min={-100}
                             max={200}
+                            emptyValue={0}
                             value={m.percent}
-                            onChange={(e) =>
-                                patchRow(i, {
-                                    percent: clamp(
-                                        parseInt(e.target.value) || 0,
-                                        -100,
-                                        200
-                                    ),
-                                })
-                            }
+                            onChange={(percent) => patchRow(i, { percent })}
                             className="w-24"
                         />
                         <Button

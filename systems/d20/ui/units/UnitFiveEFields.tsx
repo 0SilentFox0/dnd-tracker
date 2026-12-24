@@ -86,11 +86,11 @@ export function UnitFiveEFields({ formData, onChange }: UnitFiveEFieldsProps) {
                         </Label>
                         <NumberInput
                             id={f.key}
+                            min={f.min}
+                            emptyValue={f.min}
                             value={formData[f.key] ?? f.min}
                             onChange={(v) =>
-                                onChange({
-                                    [f.key]: Math.max(f.min, v ?? f.min),
-                                } as Partial<Unit>)
+                                onChange({ [f.key]: v } as Partial<Unit>)
                             }
                         />
                     </div>

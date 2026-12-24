@@ -43,7 +43,6 @@ const ids = () =>
     [
         ...screen.queryAllByRole('textbox'),
         ...screen.queryAllByRole('combobox'),
-        ...screen.queryAllByRole('spinbutton'),
     ]
         .map((el) => el.id)
         .sort();
@@ -108,7 +107,7 @@ describe('CharacterBasicInfo', () => {
             <CharacterBasicInfo basicInfo={{ ...bindings, set } as never} />
         );
 
-        const level = screen.getByRole('spinbutton');
+        const level = document.getElementById('level') as HTMLElement;
 
         fireEvent.change(level, { target: { value: '7' } });
         fireEvent.change(level, { target: { value: '' } });

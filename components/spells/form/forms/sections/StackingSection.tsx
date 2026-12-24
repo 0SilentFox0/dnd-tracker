@@ -6,9 +6,8 @@ import type { SpellFormFieldsProps } from '../../fields/SpellFormBasicFields';
 
 import { HudSection } from '@/components/hud/form';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { clamp } from '@/lib/utils/common/clamp';
+import { NumberInput } from '@/components/ui/number-input';
 
 export function StackingSection({
     formData,
@@ -40,21 +39,14 @@ export function StackingSection({
                     {t('stackable')}
                 </Label>
                 {formData.stackable && (
-                    <Input
+                    <NumberInput
                         aria-label={t('maxStacks')}
-                        type="number"
                         min={1}
                         max={10}
+                        emptyValue={1}
                         value={formData.maxStacks ?? 3}
-                        onChange={(e) =>
-                            setFormData({
-                                ...formData,
-                                maxStacks: clamp(
-                                    parseInt(e.target.value) || 1,
-                                    1,
-                                    10
-                                ),
-                            })
+                        onChange={(maxStacks) =>
+                            setFormData({ ...formData, maxStacks })
                         }
                         className="w-20"
                     />

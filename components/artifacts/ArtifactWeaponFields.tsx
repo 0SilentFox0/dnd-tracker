@@ -10,7 +10,6 @@ import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
 import { AttackType } from '@/lib/constants/battle';
 import type { WeaponStats } from '@/lib/utils/artifacts/weapon-stats';
-import { clamp } from '@/lib/utils/common/clamp';
 import { patchDefined } from '@/lib/utils/common/patch-defined';
 
 type NumberKey = 'attackBonus' | 'damageBonus' | 'minTargets' | 'maxTargets';
@@ -92,19 +91,10 @@ export function ArtifactWeaponFields({
                     </Label>
                     <NumberInput
                         id={`weapon-${f.key}`}
+                        min={NUMBER_RANGE[f.key].min}
+                        max={NUMBER_RANGE[f.key].max}
                         value={value[f.key]}
-                        onChange={(v) =>
-                            set(
-                                f.key,
-                                v === undefined
-                                    ? v
-                                    : clamp(
-                                          v,
-                                          NUMBER_RANGE[f.key].min,
-                                          NUMBER_RANGE[f.key].max
-                                      )
-                            )
-                        }
+                        onChange={(v) => set(f.key, v)}
                     />
                 </div>
             ))}

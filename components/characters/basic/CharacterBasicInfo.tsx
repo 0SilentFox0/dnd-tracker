@@ -8,7 +8,7 @@ import { BasicPanel } from '@/components/characters/basic/BasicPanel';
 import { SubraceField } from '@/components/characters/basic/SubraceField';
 import { HudSegmented } from '@/components/hud';
 import { Label } from '@/components/ui/label';
-import { LabeledInput } from '@/components/ui/labeled-input';
+import { LabeledInput, LabeledNumberInput } from '@/components/ui/labeled-input';
 import { SelectField } from '@/components/ui/select-field';
 import {
     CharacterType,
@@ -199,16 +199,14 @@ function ProgressionFields({
     return (
         <div className="ds-fields ds-fields--num">
             {show.level && (
-                <LabeledInput
+                <LabeledNumberInput
                     id="level"
                     label={t('level')}
-                    type="number"
-                    min="1"
-                    max="30"
+                    min={1}
+                    max={30}
+                    emptyValue={1}
                     value={data.level}
-                    onChange={(e) =>
-                        set('level', parseInt(e.target.value) || 1)
-                    }
+                    onChange={(v) => set('level', v)}
                     containerClassName="w-full min-w-0"
                     className="w-full"
                 />

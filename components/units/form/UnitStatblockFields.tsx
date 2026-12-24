@@ -12,7 +12,6 @@ import {
     MONSTER_SENSE_KEYS,
     MONSTER_SIZES,
 } from '@/lib/constants/monster';
-import { clamp } from '@/lib/utils/common/clamp';
 import type { Unit, UnitStatblock } from '@/types/units';
 
 const MOVEMENT_KEYS = ['fly', 'swim', 'climb', 'burrow'] as const;
@@ -50,13 +49,7 @@ export function UnitStatblockFields({
                 min={min}
                 max={max}
                 value={value}
-                onChange={(v) =>
-                    change(
-                        v === undefined
-                            ? undefined
-                            : clamp(v, min, max)
-                    )
-                }
+                onChange={change}
             />
         </div>
     );

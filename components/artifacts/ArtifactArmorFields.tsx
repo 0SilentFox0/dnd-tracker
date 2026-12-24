@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
 import {
     ARMOR_CATEGORIES,
@@ -89,18 +90,13 @@ export function ArtifactArmorFields({
                     >
                         {t('base')}
                     </Label>
-                    <Input
+                    <NumberInput
                         id="armor-base"
-                        type="number"
                         min={1}
                         max={30}
+                        emptyValue={value.base}
                         value={value.base}
-                        onChange={(e) =>
-                            set(
-                                'base',
-                                intOrUndefined(e.target.value) ?? value.base
-                            )
-                        }
+                        onChange={(base) => set('base', base)}
                     />
                 </div>
                 <div className="space-y-1">

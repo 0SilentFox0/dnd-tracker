@@ -73,14 +73,12 @@ describe('CharacterCombatParams', () => {
         expect(set).toHaveBeenLastCalledWith('maxTargets', 4);
     });
 
-    it('passes the campaign initiative range to the field and clamps on blur', () => {
+    it('clamps the initiative to the campaign range on blur', () => {
         const { combatStats, set } = bindings({ initiative: 99 });
 
         render(
             <CharacterCombatParams campaignId="c" combatStats={combatStats} />
         );
-        expect(input('initiative')).toHaveAttribute('min', '8');
-        expect(input('initiative')).toHaveAttribute('max', '14');
         fireEvent.blur(input('initiative'));
         expect(set).toHaveBeenLastCalledWith('initiative', 14);
     });

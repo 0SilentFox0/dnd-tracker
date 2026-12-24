@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { useTranslator } from '@/lib/i18n/use-translator';
@@ -90,35 +91,23 @@ export function SaveEndsField({
             {tally && (
                 <div className="space-y-2">
                     <div className="flex gap-2">
-                        <Input
-                            type="number"
+                        <NumberInput
                             min={1}
                             max={5}
+                            emptyValue={DEFAULT_TALLY.successes}
                             aria-label={te('saveTallySuccesses')}
                             placeholder={te('saveTallySuccesses')}
                             value={tally.successes}
-                            onChange={(e) =>
-                                patchTally({
-                                    successes:
-                                        num(e.target.value) ??
-                                        DEFAULT_TALLY.successes,
-                                })
-                            }
+                            onChange={(successes) => patchTally({ successes })}
                         />
-                        <Input
-                            type="number"
+                        <NumberInput
                             min={1}
                             max={5}
+                            emptyValue={DEFAULT_TALLY.failures}
                             aria-label={te('saveTallyFailures')}
                             placeholder={te('saveTallyFailures')}
                             value={tally.failures}
-                            onChange={(e) =>
-                                patchTally({
-                                    failures:
-                                        num(e.target.value) ??
-                                        DEFAULT_TALLY.failures,
-                                })
-                            }
+                            onChange={(failures) => patchTally({ failures })}
                         />
                     </div>
                     {onFail.map((row, i) =>

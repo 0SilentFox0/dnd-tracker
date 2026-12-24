@@ -36,7 +36,7 @@ describe('EscapeDcField', () => {
 
         const edit = await mount(12);
 
-        fireEvent.change(screen.getByRole('spinbutton'), {
+        fireEvent.change(screen.getByRole('textbox'), {
             target: { value: '14' },
         });
 
