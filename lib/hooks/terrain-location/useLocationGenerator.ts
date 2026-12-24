@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useRef } from 'react';
+import { useCallback } from 'react';
 
 import { protoType } from '@/lib/constants/terrain/settlement';
 import type { Translator } from '@/lib/i18n/translator';
@@ -21,13 +21,12 @@ const namesOf = (t: Translator, kind: SettlementKind): SettlementNames => ({
 export function useLocationGenerator(): TerrainGenerator {
     const t = useTranslator('terrain');
 
-    const tRef = useRef(t);
+    return useCallback<TerrainGenerator>(
+        (req, signal) => {
+            const params: LocationGenParams = { ...DEFAULT_LOCATION_PARAMS, ...(req.extra as Partial<LocationGenParams> | undefined) };
 
-    tRef.current = t;
-
-    return useCallback<TerrainGenerator>((req, signal) => {
-        const params: LocationGenParams = { ...DEFAULT_LOCATION_PARAMS, ...(req.extra as Partial<LocationGenParams> | undefined) };
-
-        return generateLocationLazy(req, params, namesOf(tRef.current, params.kind), signal);
-    }, []);
+            return generateLocationLazy(req, params, namesOf(t, params.kind), signal);
+        },
+        [t]
+    );
 }
