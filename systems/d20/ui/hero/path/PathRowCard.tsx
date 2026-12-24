@@ -9,13 +9,13 @@ import { HudButton } from '@/components/hud';
 import { HudPill } from '@/components/hud/page';
 import { Disclosure } from '@/components/ui/disclosure';
 import { cn } from '@/lib/utils';
+import { isSkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import {
     hasSubclassOnly,
     pickStepKey,
     rowItems,
     subclassPreview,
 } from '@/systems/d20/rules/classes/path';
-import { isSkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type {
     ClassProgression,
     ProgressionItem,

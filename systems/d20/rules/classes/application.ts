@@ -1,18 +1,19 @@
 import {
-    SPELLCASTING_ABILITIES,
-    type SpellcastingAbility,
-} from '@/lib/constants/abilities';
-import { API_ERRORS, type ErrorParams } from '@/lib/constants/api-errors';
-import {
     classesLabel,
     classSpellcastingAbility,
     classTotalLevel,
     subclassesLabel,
 } from './derive';
-import type { Ruleset } from '@/lib/utils/rules/schema';
-import { classSpellSlots } from '@/systems/d20/rules/hero/class-slots';
+
+import {
+    SPELLCASTING_ABILITIES,
+    type SpellcastingAbility,
+} from '@/lib/constants/abilities';
+import { API_ERRORS, type ErrorParams } from '@/lib/constants/api-errors';
 import { resolveClassEntries } from '@/lib/utils/characters/class-entries';
+import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { StoredSpellSlots } from '@/lib/utils/spells/slot-keys';
+import { classSpellSlots } from '@/systems/d20/rules/hero/class-slots';
 import type { CharacterClassEntry, GameClassData } from '@/types/classes';
 
 export interface ClassesApplied {

@@ -7,12 +7,12 @@ import { useClassLevelUp } from './useClassLevelUp';
 import type { LevelUpCharacter } from '@/components/systems/types';
 import { useClasses } from '@/systems/d20/hooks/classes';
 import { levelUpChoiceDefs } from '@/systems/d20/rules/choices/class-choices';
-import { buildClassProgression } from '@/systems/d20/rules/classes/progression';
 import { classesById } from '@/systems/d20/rules/classes/lookup';
 import {
     type MulticlassReason,
     multiclassReasons,
 } from '@/systems/d20/rules/classes/multiclass';
+import { buildClassProgression } from '@/systems/d20/rules/classes/progression';
 import type { Character } from '@/types/characters';
 import type { Picks } from '@/types/choices';
 import type {

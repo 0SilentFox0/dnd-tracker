@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { refs, sorcerer } from './fixtures';
 
 import { ChoiceSchema } from '@/lib/schemas/choices';
-import { pickedKit } from '@/systems/d20/rules/choices/kit';
 import { pendingCount } from '@/lib/utils/characters/choices/pending';
 import { validatePicks } from '@/lib/utils/characters/choices/validate';
+import { pickedKit } from '@/systems/d20/rules/choices/kit';
 import { visitPicks } from '@/systems/d20/rules/choices/walk';
 import { wizardSteps } from '@/systems/d20/rules/choices/wizard';
 import type { Choice } from '@/types/choices';

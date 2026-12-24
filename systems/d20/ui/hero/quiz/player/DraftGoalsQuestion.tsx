@@ -3,8 +3,8 @@
 import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
-import type { PlayerQuizView } from '@/systems/d20/hooks/hero';
 import { useTranslator } from '@/lib/i18n/use-translator';
+import type { PlayerQuizView } from '@/systems/d20/hooks/hero';
 
 type Draft = PlayerQuizView['draft'];
 

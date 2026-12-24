@@ -1,11 +1,11 @@
 import { applyClassScale, type ScaleContext } from '../classes/scale';
 import { boundAbilityOf, withBoundAbility } from './bound-ability';
 import { grantKey } from './grant-key';
+import { forEachChoiceOwner } from './walk';
 
 import { textRef } from '@/lib/i18n/text-ref';
 import { isChoiceOpen } from '@/lib/utils/characters/choices';
 import { describeFeatPicks } from '@/lib/utils/characters/choices/describe';
-import { forEachChoiceOwner } from './walk';
 import { isSkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { Ability, AbilitySource } from '@/types/abilities';
 import type { BackgroundData } from '@/types/backgrounds';

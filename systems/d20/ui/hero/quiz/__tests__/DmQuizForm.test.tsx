@@ -16,10 +16,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DmQuizForm } from '../DmQuizForm';
 
+import '@/lib/test/install-systems';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
 import type { CharacterTypeValue } from '@/lib/constants/characters';
-
-import '@/lib/test/install-systems';
 
 const state = vi.hoisted(() => ({
     races: [] as { id: string; name: string; icon: null }[],

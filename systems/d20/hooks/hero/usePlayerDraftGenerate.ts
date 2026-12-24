@@ -14,15 +14,15 @@ import {
     type RollKey,
     scoreSteps,
 } from './draft-form-helpers';
+
+import { ALIGNMENTS } from '@/lib/constants/alignment';
+import { HERO_ARCHETYPE_KEYS } from '@/lib/constants/hero-archetypes';
 import {
     characterKeys,
     draftPortraitsQuery,
     type RollStep,
     useDraftPortraits,
 } from '@/lib/hooks/characters';
-
-import { ALIGNMENTS } from '@/lib/constants/alignment';
-import { HERO_ARCHETYPE_KEYS } from '@/lib/constants/hero-archetypes';
 import type { Locale } from '@/lib/i18n/config';
 import {
     ARCHETYPE_PRIMARY,

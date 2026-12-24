@@ -6,18 +6,18 @@ import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import { HERO_ARCHETYPE_KEYS } from '@/lib/constants/hero-archetypes';
 import type { DraftEditRow } from '@/lib/server/systems/types';
 import {
+    choicesStateOf,
+    storedDraftChoices,
+} from '@/lib/utils/characters/choices';
+import { draftIdentity } from '@/lib/utils/characters/draft-identity';
+import { validateAbilityScores } from '@/lib/utils/characters/generate';
+import type { Ruleset } from '@/lib/utils/rules/schema';
+import {
     abilityPicksOf,
     abilityScoreDelta,
 } from '@/systems/d20/rules/choices/ability';
 import { storedClassSkills } from '@/systems/d20/rules/choices/class-skills';
-import {
-    choicesStateOf,
-    storedDraftChoices,
-} from '@/lib/utils/characters/choices';
 import { visitPicks } from '@/systems/d20/rules/choices/walk';
-import { draftIdentity } from '@/lib/utils/characters/draft-identity';
-import { validateAbilityScores } from '@/lib/utils/characters/generate';
-import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { DraftInput } from '@/types/characters';
 
 type DraftEditInitial = Pick<DraftInput, 'choices' | 'classSkills'> & {

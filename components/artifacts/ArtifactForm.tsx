@@ -43,8 +43,8 @@ import type { ArtifactFormSubmitPayload } from '@/lib/utils/artifacts/artifact-f
 import { toArtifactReferencePreview } from '@/lib/utils/artifacts/reference-preview';
 import { isWeaponSlot } from '@/lib/utils/artifacts/weapon-slot';
 import type { WeaponStats } from '@/lib/utils/artifacts/weapon-stats';
-import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
 import type { ItemStats } from '@/lib/utils/items/item-stats';
+import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
 import type { ArtifactSetOption } from '@/types/artifacts';
 
 export type { ArtifactFormSubmitPayload };

@@ -3,6 +3,8 @@ import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useChoiceWizard } from '../useChoiceWizard';
+
+import type { ChoiceRefs } from '@/lib/utils/characters/choices/owners';
 import {
     featsById,
     refs,
@@ -10,7 +12,6 @@ import {
     scores,
     sorcerer,
 } from '@/systems/d20/__tests__/rules/choices/fixtures';
-import type { ChoiceRefs } from '@/lib/utils/characters/choices/owners';
 import type { ChoicesState } from '@/types/choices';
 
 const mocks = vi.hoisted(() => ({

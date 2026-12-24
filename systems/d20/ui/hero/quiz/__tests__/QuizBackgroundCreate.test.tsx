@@ -13,10 +13,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { QuizBackgroundCreate } from '../QuizBackgroundCreate';
 import { QuizBackgroundQuestion } from '../QuizBackgroundQuestion';
 
+import { empty, refs } from '@/systems/d20/__tests__/rules/choices/fixtures';
 import { createBackground, getBackgrounds } from '@/systems/d20/api/backgrounds';
 import { useBackgrounds } from '@/systems/d20/hooks/backgrounds';
 import { useQuizBackground } from '@/systems/d20/hooks/hero';
-import { empty, refs } from '@/systems/d20/__tests__/rules/choices/fixtures';
 import type { BackgroundData } from '@/types/backgrounds';
 import type { ChoicesState } from '@/types/choices';
 

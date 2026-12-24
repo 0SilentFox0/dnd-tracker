@@ -4,7 +4,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { QuizCombatBoard } from '../QuizCombatBoard';
 
-import { useQuizBoard } from '@/systems/d20/hooks/hero';
 import {
     empty,
     featsById,
@@ -12,6 +11,7 @@ import {
     rogue,
     scores,
 } from '@/systems/d20/__tests__/rules/choices/fixtures';
+import { useQuizBoard } from '@/systems/d20/hooks/hero';
 import type { Choice, ChoicesState, FeatData } from '@/types/choices';
 
 vi.mock('@/lib/hooks/artifacts', () => ({

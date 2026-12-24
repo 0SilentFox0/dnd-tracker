@@ -1,3 +1,5 @@
+import { backgroundFields } from './choices/read';
+
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import {
     CharacterType,
@@ -5,7 +7,6 @@ import {
     clampHeroInitiative,
     HERO_INITIATIVE_BOUNDS,
 } from '@/lib/constants/characters';
-import { backgroundFields } from './choices/read';
 import { type SkillLevel } from '@/lib/utils/characters/skills';
 import type { HeroFormRules } from '@/lib/utils/rules/systems/types';
 import type { Character, CharacterFormData } from '@/types/characters';

@@ -15,11 +15,11 @@ import { PlayerQuizForm } from '../PlayerQuizForm';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
 import { updateDraft } from '@/lib/api/characters';
 import { ApiError } from '@/lib/api/client';
-import { emptyDraft } from '@/systems/d20/hooks/hero/draft-form-helpers';
 import {
     elf,
     refs,
 } from '@/systems/d20/__tests__/rules/choices/fixtures';
+import { emptyDraft } from '@/systems/d20/hooks/hero/draft-form-helpers';
 import type { DraftInput } from '@/types/characters';
 
 const fighter = vi.hoisted(() => ({

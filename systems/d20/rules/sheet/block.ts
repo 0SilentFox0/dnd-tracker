@@ -4,9 +4,6 @@ import { abilityLines, armorTotal, checkBonus } from './lines';
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import { effectiveSkillLevels } from '@/lib/constants/skill-levels';
 import { pactSlot, slotLevels } from '@/lib/utils/battle/view';
-import { classTableLines } from '@/systems/d20/rules/classes/columns';
-import { hitDiceLabel } from '@/systems/d20/rules/classes/derive';
-import { buildClassProgression } from '@/systems/d20/rules/classes/progression';
 import { abilityLabel } from '@/lib/utils/characters/sheet/line-parts';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
 import type {
@@ -15,6 +12,9 @@ import type {
     SheetBlockPart,
 } from '@/lib/utils/rules/systems/types';
 import { D20_SKILLS } from '@/systems/d20/constants/skills';
+import { classTableLines } from '@/systems/d20/rules/classes/columns';
+import { hitDiceLabel } from '@/systems/d20/rules/classes/derive';
+import { buildClassProgression } from '@/systems/d20/rules/classes/progression';
 
 const saveFlags = (raw: unknown) =>
     raw && typeof raw === 'object' && !Array.isArray(raw)

@@ -4,13 +4,13 @@ import { PrimaryAbilityPicker } from './PrimaryAbilityPicker';
 
 import { AbilityMethodPicker } from '@/components/characters/abilities/AbilityMethodPicker';
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
-import { useAbilityMethod } from '@/lib/hooks/characters/useAbilityMethod';
-import { useClassMode } from '@/systems/d20/hooks/classes';
+import { useAbilityMethod } from '@/lib/hooks/characters';
 import type { CharacterFormBindings } from '@/lib/utils/characters/form/bindings';
 import {
     type AbilityScores,
     recommendedPriority,
 } from '@/lib/utils/characters/generate';
+import { useClassMode } from '@/systems/d20/hooks/classes';
 import { AbilityScoresGrid } from '@/systems/d20/ui/stats/AbilityScoresGrid';
 
 type Binding = CharacterFormBindings['abilityScores'];

@@ -8,7 +8,6 @@ import {
     purseColumns,
 } from '@/lib/server/characters/core/stash-state';
 import { writeInventoryLog } from '@/lib/server/inventory/log';
-import { kitItemLabel } from '@/lib/utils/items/kit-label';
 import { toInputJson } from '@/lib/utils/common/json';
 import {
     applyStashAction,
@@ -16,6 +15,7 @@ import {
     type StashCtx,
 } from '@/lib/utils/inventory/stash-actions';
 import { planGrant } from '@/lib/utils/items/grant';
+import { kitItemLabel } from '@/lib/utils/items/kit-label';
 import type { StartingKit } from '@/types/choices';
 
 const EQUIP_SLOTS = ['weapon', 'range_weapon', 'armor', 'shield'] as const;

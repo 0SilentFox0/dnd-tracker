@@ -10,6 +10,7 @@ import {
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { SkillsField } from '../BackgroundFields';
+
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import type { BackgroundFormData } from '@/types/backgrounds';
 

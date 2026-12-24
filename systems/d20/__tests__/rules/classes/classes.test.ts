@@ -8,7 +8,6 @@ import {
     subclassesLabel,
 } from '@/systems/d20/rules/classes/derive';
 import { classSaves } from '@/systems/d20/rules/classes/saves';
-
 import type { GameClassData, ResolvedClassEntry } from '@/types/classes';
 
 const cls = (over: Partial<GameClassData> = {}): GameClassData => ({

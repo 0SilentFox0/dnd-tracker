@@ -3,10 +3,9 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { levelUpInvalidateKeys } from '@/lib/hooks/characters/useCharacters';
-
 import { putCharacterChoices } from '@/lib/api/characters';
 import { ApiError } from '@/lib/api/client';
+import { levelUpInvalidateKeys } from '@/lib/hooks/characters';
 import { useCrudMutation } from '@/lib/hooks/common';
 import type { Character } from '@/types/characters';
 import type { ChoiceIssue, ChoicesBody } from '@/types/choices';

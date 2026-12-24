@@ -7,7 +7,6 @@ import { pickerContextOf } from './board-context';
 import { KitCollage, KitContents } from './KitParts';
 import { MasteryList, MasterySlots } from './MasteryParts';
 
-import { ChoicePicker } from '@/systems/d20/ui/hero/choices/picker/ChoicePicker';
 import { MarkdownLite } from '@/components/common/entity/MarkdownLite';
 import { LoadingState } from '@/components/common/states';
 import { CrossedSwordsIcon } from '@/components/hud/icons/battle/game';
@@ -15,10 +14,11 @@ import { BoardEmpty } from '@/components/quiz/board/BoardEmpty';
 import { BoardCounter, BoardPanel } from '@/components/quiz/board/BoardPanel';
 import { BoardSection } from '@/components/quiz/board/BoardSection';
 import { type Tile, TileQuestion } from '@/components/quiz/TileQuestion';
-import { type QuizBoardView, useQuizItemArt } from '@/systems/d20/hooks/hero';
-import { slugTail } from '@/lib/utils/items/kit-label';
 import { isUnmet, requirementsOf } from '@/lib/utils/characters/choices';
+import { slugTail } from '@/lib/utils/items/kit-label';
+import { type QuizBoardView, useQuizItemArt } from '@/systems/d20/hooks/hero';
 import type { BoardItem } from '@/systems/d20/rules/quiz/board';
+import { ChoicePicker } from '@/systems/d20/ui/hero/choices/picker/ChoicePicker';
 import type { FeatData } from '@/types/choices';
 
 const MIN_COLUMNS = 4;

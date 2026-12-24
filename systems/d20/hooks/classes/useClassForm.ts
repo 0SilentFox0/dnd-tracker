@@ -3,10 +3,11 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-import { DEFAULT_SUBCLASS_LEVEL } from '@/systems/d20/constants/classes';
-import { useAbilityValidity } from '@/lib/hooks/abilities';
 import { useUpdateClass } from './index';
+
+import { useAbilityValidity } from '@/lib/hooks/abilities';
 import { useNavigateFresh } from '@/lib/hooks/common';
+import { DEFAULT_SUBCLASS_LEVEL } from '@/systems/d20/constants/classes';
 import type { ClassFormData } from '@/types/classes';
 
 export function buildClassBody(data: ClassFormData): ClassFormData {

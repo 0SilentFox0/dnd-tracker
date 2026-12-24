@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+    columnValueAt,
+    parseColumnValue,
+} from '@/lib/utils/characters/choices/column-value';
+import {
     classColumnIssues,
     classTableText,
     parseColumnValuesText,
 } from '@/systems/d20/rules/classes/columns';
-import {
-    columnValueAt,
-    parseColumnValue,
-} from '@/lib/utils/characters/choices/column-value';
 import { toGameClassData } from '@/systems/d20/rules/classes/row';
 import type { ClassColumn } from '@/types/classes';
 

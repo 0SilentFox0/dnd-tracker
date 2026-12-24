@@ -1,4 +1,3 @@
-import { CLASS_CASTERS } from '@/systems/d20/constants/classes';
 import {
     ABILITY_ENUM,
     defineSpec,
@@ -6,6 +5,7 @@ import {
     nameField,
     textField,
 } from '@/lib/utils/battle/kit';
+import { CLASS_CASTERS } from '@/systems/d20/constants/classes';
 export const CLASSES_IMPORT = defineSpec({
     kind: 'classes',
     fields: [

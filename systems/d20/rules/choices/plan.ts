@@ -1,13 +1,20 @@
-import { lineageName } from './picks';
-
-import type { AbilityKey } from '@/lib/constants/abilities';
-import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     abilityPicksOf,
     abilityScoreDelta,
     applyDelta,
     capIssues,
 } from './ability';
+import { lineageName } from './picks';
+import {
+    countFeats,
+    forEachChoiceOwner,
+    grantedSkills,
+    skillFlags,
+    visitPicks,
+} from './walk';
+
+import type { AbilityKey } from '@/lib/constants/abilities';
+import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     choiceIssue,
     type ChoiceRefs,
@@ -16,13 +23,6 @@ import {
     type PickContext,
     validatePicks,
 } from '@/lib/utils/characters/choices';
-import {
-    countFeats,
-    forEachChoiceOwner,
-    grantedSkills,
-    skillFlags,
-    visitPicks,
-} from './walk';
 import type { BackgroundData } from '@/types/backgrounds';
 import type {
     Choice,

@@ -15,9 +15,9 @@ import {
     pickOption,
 } from '@/components/ui/__tests__/radix-select';
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
+import { characterKeys } from '@/lib/hooks/characters/keys';
 import { updateBackground } from '@/systems/d20/api/backgrounds';
 import { backgroundKeys } from '@/systems/d20/hooks/backgrounds';
-import { characterKeys } from '@/lib/hooks/characters/keys';
 import { BackgroundForm } from '@/systems/d20/ui/content/backgrounds/BackgroundForm';
 import type { BackgroundData } from '@/types/backgrounds';
 import type { Choice } from '@/types/choices';

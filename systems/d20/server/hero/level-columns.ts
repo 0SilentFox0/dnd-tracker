@@ -1,11 +1,11 @@
 import { raceProgression } from './race-slots';
 
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
-import { applyLevelGain } from '@/systems/d20/rules/level-up/apply-level-gain';
 import {
     fullSpellSlots,
     type SpellSlots,
 } from '@/systems/d20/rules/hero/spell-slots';
+import { applyLevelGain } from '@/systems/d20/rules/level-up/apply-level-gain';
 import type { SpellSlotProgression } from '@/types/races';
 
 type AbilityScores = Record<AbilityKey, number>;

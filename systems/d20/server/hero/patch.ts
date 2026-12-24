@@ -13,13 +13,13 @@ import type {
     HeroPatchInput,
     SystemHeroServer,
 } from '@/lib/server/systems/types';
-import { mergeBackground } from '@/systems/d20/rules/backgrounds/selection';
 import {
     choicesStateOf,
     keepStoredPicks,
 } from '@/lib/utils/characters/choices';
-import type { ClassesApplied } from '@/systems/d20/rules/classes/application';
 import { toInputJson } from '@/lib/utils/common/json';
+import { mergeBackground } from '@/systems/d20/rules/backgrounds/selection';
+import type { ClassesApplied } from '@/systems/d20/rules/classes/application';
 import type { SpellSlots } from '@/systems/d20/rules/hero/spell-slots';
 import type { CharacterClassEntry } from '@/types/classes';
 

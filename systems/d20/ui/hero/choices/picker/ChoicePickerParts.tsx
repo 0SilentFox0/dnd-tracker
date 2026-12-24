@@ -3,10 +3,6 @@
 import { Fragment, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 
-import {
-    ChoiceCard,
-    DetailsButton,
-} from '@/systems/d20/ui/hero/choices/editor/ChoiceCard';
 import { EntityIcon } from '@/components/common/entity/EntityIcon';
 import { HudButton } from '@/components/hud';
 import { OptionButton } from '@/components/hud/OptionButton';
@@ -17,8 +13,12 @@ import {
 } from '@/lib/constants/abilities';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { isUnmet, requirementsOf } from '@/lib/utils/characters/choices';
-import { summarize } from '@/systems/d20/rules/classes/summary';
 import { type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
+import { summarize } from '@/systems/d20/rules/classes/summary';
+import {
+    ChoiceCard,
+    DetailsButton,
+} from '@/systems/d20/ui/hero/choices/editor/ChoiceCard';
 import type { Choice, ChoicePick, FeatData, SpellRef } from '@/types/choices';
 import type { ClassColumn } from '@/types/classes';
 

@@ -2,6 +2,9 @@ import { useQuery } from '@tanstack/react-query';
 
 import { classKeys } from './keys';
 
+import { characterKeys } from '@/lib/hooks/characters';
+import { useCrudMutation } from '@/lib/hooks/common';
+import { REFERENCE_STALE_MS } from '@/lib/providers/query-provider';
 import {
     createClass,
     deleteClass,
@@ -9,9 +12,6 @@ import {
     getClasses,
     updateClass,
 } from '@/systems/d20/api/classes';
-import { characterKeys } from '@/lib/hooks/characters/keys';
-import { useCrudMutation } from '@/lib/hooks/common';
-import { REFERENCE_STALE_MS } from '@/lib/providers/query-provider';
 import type { ClassFormData, GameClassData } from '@/types/classes';
 
 const classDependentKeys = (campaignId: string) => [

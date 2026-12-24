@@ -1,14 +1,15 @@
-import { mergeBackground } from '@/systems/d20/rules/backgrounds/selection';
+import {
+    type ChoiceOwnerRef,
+    forEachChoiceOwner,
+} from './walk';
+
 import {
     isChoiceOpen,
     resolveChoiceCount,
     resolvedPickCount,
     type WalkRefs,
 } from '@/lib/utils/characters/choices';
-import {
-    type ChoiceOwnerRef,
-    forEachChoiceOwner,
-} from './walk';
+import { mergeBackground } from '@/systems/d20/rules/backgrounds/selection';
 import type { Choice, ChoicePick, ChoicesState, Picks } from '@/types/choices';
 
 export type StepSource = {

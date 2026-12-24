@@ -2,8 +2,6 @@
 
 import { useMemo } from 'react';
 
-import { useBackgrounds } from '@/systems/d20/hooks/backgrounds';
-import { useClasses } from '@/systems/d20/hooks/classes';
 import { useFeats } from '@/lib/hooks/feats';
 import { useRaces } from '@/lib/hooks/races';
 import { useSpellRefs } from '@/lib/hooks/spells';
@@ -12,6 +10,8 @@ import {
     hasSpellChoice,
     readChoices,
 } from '@/lib/utils/characters/choices';
+import { useBackgrounds } from '@/systems/d20/hooks/backgrounds';
+import { useClasses } from '@/systems/d20/hooks/classes';
 import { classesById } from '@/systems/d20/rules/classes/lookup';
 import type { Choice, FeatData, SpellRef } from '@/types/choices';
 import type { GameClassData } from '@/types/classes';

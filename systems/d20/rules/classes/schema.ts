@@ -1,11 +1,9 @@
 import { z } from 'zod';
 
+import { classColumnIssues } from './columns';
+
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import type { ErrorIssue } from '@/lib/constants/api-errors';
-import {
-    CLASS_CASTERS,
-    MAX_CLASS_COLUMNS,
-} from '@/systems/d20/constants/classes';
 import { CLASS_COLUMN_KEY_RE, MAX_CLASS_LEVEL } from '@/lib/constants/classes';
 import { ClassChoicesSchema } from '@/lib/schemas/choices';
 import { hexColorSchema } from '@/lib/schemas/common';
@@ -15,8 +13,11 @@ import {
     choiceColumnIssues,
     classChoiceIdIssues,
 } from '@/lib/utils/characters/choices/columns';
-import { classColumnIssues } from './columns';
 import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
+import {
+    CLASS_CASTERS,
+    MAX_CLASS_COLUMNS,
+} from '@/systems/d20/constants/classes';
 
 const classIconSchema = z.preprocess(
     (v) => (v === '' ? null : v),

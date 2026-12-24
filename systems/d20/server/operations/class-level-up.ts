@@ -9,10 +9,10 @@ import { CharacterClassesSchema } from '@/lib/schemas/character-classes';
 import { PicksSchema } from '@/lib/schemas/choices';
 import { errorResponse, readLimitedBody } from '@/lib/server/systems/kit';
 import { type Ruleset } from '@/lib/utils/battle/kit';
+import { type ClassesApplied } from '@/systems/d20/rules/classes/application';
 import { multiclassBlockedBy } from '@/systems/d20/rules/classes/multiclass';
 import { nextClassEntries } from '@/systems/d20/rules/level-up/class-level-up';
 import { applyClasses } from '@/systems/d20/server/hero/apply-classes';
-import { type ClassesApplied } from '@/systems/d20/rules/classes/application';
 
 export const LevelUpBodySchema = z.object({
     classId: z.string().min(1).optional(),

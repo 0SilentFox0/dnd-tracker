@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { HEROES, packSpellSlots } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import {
     calculateCharacterSpellSlots,
     calculateSpellSlotGain,
@@ -9,8 +10,6 @@ import {
     hasSpellSlotProgression,
     NO_SPELL_SLOTS,
 } from '@/systems/d20/rules/hero/spell-slots';
-
-import { HEROES, packSpellSlots } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import type { SpellSlotProgression } from '@/types/races';
 
 describe('calculateCharacterSpellSlots', () => {

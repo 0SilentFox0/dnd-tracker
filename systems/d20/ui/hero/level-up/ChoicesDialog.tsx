@@ -7,8 +7,8 @@ import { LoadingState } from '@/components/common/states';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useCharacter } from '@/lib/hooks/characters';
-import { useChoiceRefs } from '@/systems/d20/hooks/hero';
 import { choicesStateOf } from '@/lib/utils/characters/choices';
+import { useChoiceRefs } from '@/systems/d20/hooks/hero';
 import { ChoiceWizard } from '@/systems/d20/ui/hero/choices/picker/ChoiceWizard';
 
 interface ChoicesDialogProps {

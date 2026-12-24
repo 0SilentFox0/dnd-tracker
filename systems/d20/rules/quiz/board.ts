@@ -1,10 +1,4 @@
 import {
-    abilityPicksOf,
-    abilityScoreDelta,
-    applyDelta,
-} from '@/systems/d20/rules/choices/ability';
-import { CLASS_SKILLS_PATH } from '@/systems/d20/rules/choices/class-skills';
-import {
     type ChoiceRefs,
     isChoiceOpen,
     pendingIssues,
@@ -12,6 +6,12 @@ import {
     resolvedPickCount,
     type WalkRefs,
 } from '@/lib/utils/characters/choices';
+import {
+    abilityPicksOf,
+    abilityScoreDelta,
+    applyDelta,
+} from '@/systems/d20/rules/choices/ability';
+import { CLASS_SKILLS_PATH } from '@/systems/d20/rules/choices/class-skills';
 import {
     countFeats,
     forEachChoiceOwner,

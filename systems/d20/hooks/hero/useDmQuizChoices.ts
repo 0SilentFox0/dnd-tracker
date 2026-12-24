@@ -9,11 +9,11 @@ import {
     formChoicesState,
     withChoicesState,
 } from '@/lib/utils/characters/choices';
-import { prunePicks } from '@/systems/d20/rules/choices/walk';
 import {
     CREATION_SKILL_LEVELS,
     type SkillLevel,
 } from '@/lib/utils/characters/skills';
+import { prunePicks } from '@/systems/d20/rules/choices/walk';
 import type { CharacterFormData } from '@/types/characters';
 import type { ChoiceIssue, ChoicesState } from '@/types/choices';
 

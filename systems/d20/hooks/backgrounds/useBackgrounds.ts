@@ -3,6 +3,9 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { backgroundKeys } from './keys';
 
+import { characterKeys } from '@/lib/hooks/characters';
+import { useCrudMutation } from '@/lib/hooks/common';
+import { REFERENCE_STALE_MS } from '@/lib/providers/query-provider';
 import {
     createBackground,
     deleteBackground,
@@ -10,9 +13,6 @@ import {
     getBackgrounds,
     updateBackground,
 } from '@/systems/d20/api/backgrounds';
-import { characterKeys } from '@/lib/hooks/characters/keys';
-import { useCrudMutation } from '@/lib/hooks/common';
-import { REFERENCE_STALE_MS } from '@/lib/providers/query-provider';
 import type { BackgroundData, BackgroundFormData } from '@/types/backgrounds';
 
 const backgroundDependentKeys = (campaignId: string) => [

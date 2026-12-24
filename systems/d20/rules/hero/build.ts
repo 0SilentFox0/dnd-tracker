@@ -9,17 +9,17 @@ import { fullSpellSlots } from './spell-slots';
 
 import { readChoiceList } from '@/lib/utils/abilities/read';
 import { choicesStateOf } from '@/lib/utils/characters/choices';
-import { heroChoiceOwners } from '@/systems/d20/rules/choices/walk';
-import { classSaveKeys, classSaves } from '@/systems/d20/rules/classes/saves';
-import { previewScores } from '@/systems/d20/rules/quiz/preview-scores';
-import { classSpellcastingAbility } from '@/systems/d20/rules/classes/derive';
-import { applyClassArmor } from '@/systems/d20/rules/classes/armor-class';
+import { resolveClassEntries } from '@/lib/utils/characters/class-entries';
 import type {
     HeroBuild,
     HeroBuildInput,
     RuleSystemHeroBuild,
 } from '@/lib/utils/rules/systems/types';
-import { resolveClassEntries } from '@/lib/utils/characters/class-entries';
+import { heroChoiceOwners } from '@/systems/d20/rules/choices/walk';
+import { applyClassArmor } from '@/systems/d20/rules/classes/armor-class';
+import { classSpellcastingAbility } from '@/systems/d20/rules/classes/derive';
+import { classSaveKeys, classSaves } from '@/systems/d20/rules/classes/saves';
+import { previewScores } from '@/systems/d20/rules/quiz/preview-scores';
 import type { ResolvedClassEntry } from '@/types/classes';
 
 function picksOf(

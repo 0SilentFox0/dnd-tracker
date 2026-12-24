@@ -2,8 +2,8 @@ import 'server-only';
 import { getCachedClasses } from '@/lib/cache/reference-data';
 import type { ContextPreparer } from '@/lib/server/systems/types';
 import type { CampaignSpellContext } from '@/lib/utils/battle/types/participant';
-import { classesById } from '@/systems/d20/rules/classes/lookup';
 import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
+import { classesById } from '@/systems/d20/rules/classes/lookup';
 import { toGameClassData } from '@/systems/d20/rules/classes/row';
 import type { GameClassData } from '@/types/classes';
 

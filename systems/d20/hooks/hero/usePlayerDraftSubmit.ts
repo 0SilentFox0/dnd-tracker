@@ -2,18 +2,17 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { choiceIssuesOf } from '@/lib/hooks/characters/choice-issues';
 import { scoresOf } from './draft-form-helpers';
-import { characterKeys } from '@/lib/hooks/characters/keys';
 
 import { createDraft, updateDraft } from '@/lib/api/characters';
-import { classSkillChoice } from '@/systems/d20/rules/choices/class-skills';
+import { characterKeys, choiceIssuesOf } from '@/lib/hooks/characters';
 import {
     type ChoiceRefs,
     draftChoicesState,
     pendingIssues,
     stateDraftChoices,
 } from '@/lib/utils/characters/choices';
+import { classSkillChoice } from '@/systems/d20/rules/choices/class-skills';
 import {
     countFeats,
     prunePicks,

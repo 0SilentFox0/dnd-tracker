@@ -1,3 +1,4 @@
+export { choiceIssuesOf } from './choice-issues';
 export { characterKeys } from './keys';
 export { characterWriteKeys } from './keys';
 export { type AbilityMethodModel, useAbilityMethod } from './useAbilityMethod';
@@ -12,6 +13,7 @@ export { useCharacterNotes } from './useCharacterNotes';
 export { type CharacterQuizView, useCharacterQuiz } from './useCharacterQuiz';
 export { useCharacterRoster } from './useCharacterRoster';
 export {
+    levelUpInvalidateKeys,
     useCharacter,
     useCharacters,
     useCreateCharacter,

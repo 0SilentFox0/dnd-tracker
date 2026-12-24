@@ -1,3 +1,5 @@
+import { classChoiceDefs } from './class-choices';
+
 import {
     backgroundFields,
     type ChoiceOwnerVisit,
@@ -8,7 +10,6 @@ import {
     walkOwners,
     type WalkRefs,
 } from '@/lib/utils/characters/choices';
-import { classChoiceDefs } from './class-choices';
 import { proficientSkills } from '@/lib/utils/characters/skills';
 import {
     isSkillKey,

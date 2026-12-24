@@ -9,13 +9,13 @@ import {
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { ChoiceRefsView } from '@/systems/d20/hooks/hero';
 import {
     featsById,
     refs,
     scores,
     sorcerer,
 } from '@/systems/d20/__tests__/rules/choices/fixtures';
+import type { ChoiceRefsView } from '@/systems/d20/hooks/hero';
 import { ChoiceWizard } from '@/systems/d20/ui/hero/choices/picker/ChoiceWizard';
 import { SubclassCard } from '@/systems/d20/ui/hero/choices/picker/SubclassCard';
 import type { ChoicesState, FeatData } from '@/types/choices';

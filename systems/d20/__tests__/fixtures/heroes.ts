@@ -1,4 +1,5 @@
 import { armorStatsColumns } from '@/lib/utils/artifacts/armor-stats';
+import { parseRules } from '@/lib/utils/rules/schema';
 import {
     alert,
     archery,
@@ -7,7 +8,6 @@ import {
     note,
     sorcerer,
 } from '@/systems/d20/__tests__/rules/choices/fixtures';
-import { parseRules } from '@/lib/utils/rules/schema';
 import type { BackgroundData } from '@/types/backgrounds';
 import type { FeatData } from '@/types/choices';
 import type { GameClassData } from '@/types/classes';

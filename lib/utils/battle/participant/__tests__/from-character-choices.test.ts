@@ -16,14 +16,14 @@ import '@/lib/server/systems/registry';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { createBattleParticipantFromCharacter } from '@/lib/server/battles/participant/from-character';
 import type { CampaignSpellContext } from '@/lib/utils/battle/types/participant';
+import * as featRows from '@/lib/utils/feats/row';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { parseRules } from '@/lib/utils/rules/schema';
 import {
     alert,
     elf,
     sorcerer,
 } from '@/systems/d20/__tests__/rules/choices/fixtures';
-import * as featRows from '@/lib/utils/feats/row';
-import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { parseRules } from '@/lib/utils/rules/schema';
 import * as backgroundRows from '@/systems/d20/rules/backgrounds/row';
 import type { BackgroundData } from '@/types/backgrounds';
 

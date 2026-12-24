@@ -1,10 +1,10 @@
 import { bakedStatSources } from '@/lib/utils/abilities/build/bake';
 import { collectModifiers, statWithModifiers } from '@/lib/utils/battle/kit';
-import { classArmorBase } from '@/systems/d20/rules/classes/armor-class';
 import { sheetLineKey } from '@/lib/utils/characters/sheet/line-key';
 import { asSource, labelParts } from '@/lib/utils/characters/sheet/line-parts';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
 import { signed } from '@/lib/utils/common/format';
+import { classArmorBase } from '@/systems/d20/rules/classes/armor-class';
 import { isClassModeHero } from '@/systems/d20/rules/damage-model';
 import type { BattleParticipant } from '@/types/battle';
 import type { AbilityKey, SheetLine, SheetTotal } from '@/types/characters';

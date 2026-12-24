@@ -2,12 +2,12 @@ import { NextResponse } from 'next/server';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { prisma } from '@/lib/db';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import {
     refs,
     scores,
     sorcerer,
 } from '@/systems/d20/__tests__/rules/choices/fixtures';
-import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { loadChoiceRefs } from '@/systems/d20/server/hero/choice-refs';
 import { classLevelUp } from '@/systems/d20/server/operations/class-level-up';
 

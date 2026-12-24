@@ -1,13 +1,13 @@
 import 'server-only';
 import { getCachedClasses } from '@/lib/cache/reference-data';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { classesById } from '@/systems/d20/rules/classes/lookup';
+import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
 import {
     type ClassApplicationInput,
     type ClassesApplyResult,
     deriveClassApplication,
 } from '@/systems/d20/rules/classes/application';
-import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
+import { classesById } from '@/systems/d20/rules/classes/lookup';
 import { toGameClassData } from '@/systems/d20/rules/classes/row';
 import type { GameClassData } from '@/types/classes';
 

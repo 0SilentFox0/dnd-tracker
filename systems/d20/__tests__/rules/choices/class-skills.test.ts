@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { elf, rogue } from './fixtures';
 
+import { SKILL_KEYS, type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import {
     classSkillChoice,
     classSkillIssues,
@@ -10,7 +11,6 @@ import {
     storedClassSkills,
     withClassSkills,
 } from '@/systems/d20/rules/choices/class-skills';
-import { SKILL_KEYS, type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { ChoicesState } from '@/types/choices';
 import type { GameClassData } from '@/types/classes';
 

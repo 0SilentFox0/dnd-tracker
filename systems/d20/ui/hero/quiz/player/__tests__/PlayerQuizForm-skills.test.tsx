@@ -9,8 +9,8 @@ import { PlayerQuizForm } from '../PlayerQuizForm';
 import '@/lib/test/install-systems';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
 import { updateDraft } from '@/lib/api/characters';
-import { emptyDraft } from '@/systems/d20/hooks/hero/draft-form-helpers';
 import { parseRules } from '@/lib/utils/rules/schema';
+import { emptyDraft } from '@/systems/d20/hooks/hero/draft-form-helpers';
 
 const wizard = vi.hoisted(() => ({
     id: 'wizard',

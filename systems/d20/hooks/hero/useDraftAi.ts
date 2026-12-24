@@ -3,13 +3,13 @@ import { useTranslations } from 'next-intl';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
 import { backgroundStep, type RollKey } from './draft-form-helpers';
-import { characterKeys, type RollStep } from '@/lib/hooks/characters';
 
 import {
     generateBackstory,
     generateDraftAvatar,
     getBackstoryAvailability,
 } from '@/lib/api/characters';
+import { characterKeys, type RollStep } from '@/lib/hooks/characters';
 import { useOptionalNotify } from '@/lib/hooks/common';
 import type { DraftInput } from '@/types/characters';
 

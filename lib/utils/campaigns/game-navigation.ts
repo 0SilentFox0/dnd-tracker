@@ -1,6 +1,6 @@
 import { CampaignKind, dmSectionHref, dmSectionsFor } from '@/lib/constants/campaigns';
-import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
 import { compendiumAvailable } from '@/lib/utils/compendium-import/available';
+import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
 import { parseRules } from '@/lib/utils/rules/schema';
 
 type Section =

@@ -1,5 +1,5 @@
-import { skillLedger, type SkillRow } from './ledger';
 import type { SkillLedgerView } from './ledger';
+import { skillLedger, type SkillRow } from './ledger';
 
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';

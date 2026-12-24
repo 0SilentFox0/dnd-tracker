@@ -3,9 +3,8 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { levelUpInvalidateKeys } from '@/lib/hooks/characters/useCharacters';
-
 import { levelUpCharacter } from '@/lib/api/characters';
+import { levelUpInvalidateKeys } from '@/lib/hooks/characters';
 import { useCrudMutation } from '@/lib/hooks/common';
 import type { Character } from '@/types/characters';
 import type { ClassLevelUpPick } from '@/types/classes';

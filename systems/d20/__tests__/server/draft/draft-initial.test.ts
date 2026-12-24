@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import {
     refs,
     rogue,
     scores,
 } from '@/systems/d20/__tests__/rules/choices/fixtures';
-import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
 const humanRefs = vi.hoisted(() => ({ value: null as unknown }));
 

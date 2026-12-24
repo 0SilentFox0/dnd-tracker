@@ -2,15 +2,15 @@
 
 import { useTranslations } from 'next-intl';
 
-import {
-    SkillsField,
-    ToolsField,
-} from '@/systems/d20/ui/hero/choices/editor/BackgroundFields';
 import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useCreateBackgroundForm } from '@/systems/d20/hooks/backgrounds';
+import {
+    SkillsField,
+    ToolsField,
+} from '@/systems/d20/ui/hero/choices/editor/BackgroundFields';
 import type { BackgroundData } from '@/types/backgrounds';
 
 interface CustomBackgroundDialogProps {

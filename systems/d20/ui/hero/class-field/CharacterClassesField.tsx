@@ -7,14 +7,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SelectField } from '@/components/ui/select-field';
 import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
-import { classesById } from '@/systems/d20/rules/classes/lookup';
+import { resolveClassEntries } from '@/lib/utils/characters/class-entries';
+import { clamp } from '@/lib/utils/common/clamp';
+import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import {
     classTotalLevel,
     hitDiceLabel,
 } from '@/systems/d20/rules/classes/derive';
-import { clamp } from '@/lib/utils/common/clamp';
-import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
-import { resolveClassEntries } from '@/lib/utils/characters/class-entries';
+import { classesById } from '@/systems/d20/rules/classes/lookup';
 import type { CharacterClassEntry, GameClassData } from '@/types/classes';
 
 interface CharacterClassesFieldProps {

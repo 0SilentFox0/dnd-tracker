@@ -14,12 +14,12 @@ import {
     backgroundFields,
     choicesStateOf,
 } from '@/lib/utils/characters/choices';
+import type { Ruleset } from '@/lib/utils/rules/schema';
 import {
     classSkillChoice,
     pickedSkillIssues,
     withClassSkills,
 } from '@/systems/d20/rules/choices/class-skills';
-import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { ChoicesState } from '@/types/choices';
 import type { CharacterClassEntry } from '@/types/classes';
 

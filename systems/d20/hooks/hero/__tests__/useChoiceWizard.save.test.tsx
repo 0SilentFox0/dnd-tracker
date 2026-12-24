@@ -4,15 +4,16 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ApiError } from '@/lib/api/client';
 import { useChoiceWizard } from '../useChoiceWizard';
+
+import { ApiError } from '@/lib/api/client';
+import type { ChoiceRefs } from '@/lib/utils/characters/choices/owners';
 import {
     featsById,
     refs,
     scores,
     sorcerer,
 } from '@/systems/d20/__tests__/rules/choices/fixtures';
-import type { ChoiceRefs } from '@/lib/utils/characters/choices/owners';
 import type { ChoicesState } from '@/types/choices';
 
 const api = vi.hoisted(() => ({ putCharacterChoices: vi.fn() }));

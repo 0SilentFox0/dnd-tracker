@@ -3,8 +3,7 @@ import { useTranslations } from 'next-intl';
 
 import type { ChoiceRefsView } from './useChoiceRefs';
 
-import type { SendHero } from '@/lib/hooks/characters';
-import { choiceIssuesOf } from '@/lib/hooks/characters/choice-issues';
+import { choiceIssuesOf, type SendHero } from '@/lib/hooks/characters';
 import { useNotify } from '@/lib/hooks/common';
 import { pruneFormChoices } from '@/systems/d20/rules/choices/walk';
 import type { CharacterFormData } from '@/types/characters';

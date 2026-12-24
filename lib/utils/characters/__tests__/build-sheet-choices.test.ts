@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
-import { asi } from '@/systems/d20/__tests__/rules/choices/fixtures';
 import {
     buildCharacterSheet,
     type SheetInput,
 } from '@/lib/utils/characters/sheet';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { asi } from '@/systems/d20/__tests__/rules/choices/fixtures';
 import type { ChoiceSelections } from '@/types/choices';
 
 function input(

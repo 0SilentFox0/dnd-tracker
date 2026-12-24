@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Info } from 'lucide-react';
 
 import { RequirementList } from './RequirementList';
+
 import { EntityIcon } from '@/components/common/entity/EntityIcon';
 import { MarkdownLite } from '@/components/common/entity/MarkdownLite';
 import { HudButton } from '@/components/hud';

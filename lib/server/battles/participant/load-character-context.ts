@@ -9,9 +9,9 @@ import type {
     CampaignSpellContext,
     CharacterFromPrisma,
 } from '@/lib/utils/battle/types/participant';
-import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
 import { inventoryArtifactIds } from '@/lib/utils/items/resolve';
 import type { Ruleset } from '@/lib/utils/rules';
+import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { withColumnView } from '@/lib/utils/rules/systems/column-view';
 import type { HeroBuild } from '@/lib/utils/rules/systems/types';

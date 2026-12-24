@@ -8,8 +8,8 @@ import { useRaces } from '@/lib/hooks/races';
 import { useSpellRefs } from '@/lib/hooks/spells';
 import { useRuleSystem } from '@/lib/hooks/systems';
 import { encounterBudgetOf } from '@/lib/utils/battle/balance/xp-budget';
-import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
 import { byName } from '@/lib/utils/common/text';
+import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
 import type { Unit } from '@/types/units';
 
 export function useUnitFormFields(

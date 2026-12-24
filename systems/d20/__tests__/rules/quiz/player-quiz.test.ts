@@ -1,17 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-    buildPlayerQuiz,
-    type PlayerQuizStatus,
-    type PlayerQuizValues,
-} from '@/systems/d20/rules/quiz/player-quiz';
-import {
     missingRequired,
     visibleExtras,
     visibleQuestions,
     visibleSteps,
 } from '@/lib/utils/characters/quiz/steps';
-
+import {
+    buildPlayerQuiz,
+    type PlayerQuizStatus,
+    type PlayerQuizValues,
+} from '@/systems/d20/rules/quiz/player-quiz';
 import type { DraftInput } from '@/types/characters';
 import type { QuizContext, QuizMode } from '@/types/quiz';
 

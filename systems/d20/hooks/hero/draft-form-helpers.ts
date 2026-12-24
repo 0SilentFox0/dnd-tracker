@@ -1,6 +1,5 @@
-import type { RollStep } from '@/lib/hooks/characters/useRollReveal';
-
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
+import type { RollStep } from '@/lib/hooks/characters';
 import type { Locale } from '@/lib/i18n/config';
 import {
     type AbilityScores,

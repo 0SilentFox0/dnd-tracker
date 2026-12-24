@@ -4,11 +4,6 @@ import { type FormEvent, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { scoresOf } from './draft-form-helpers';
-import {
-    useArchetypeOptions,
-    useCharacterQuiz,
-    useFirstOption,
-} from '@/lib/hooks/characters';
 import { useChoiceRefs } from './useChoiceRefs';
 import {
     type PlayerDraftFormOptions,
@@ -18,27 +13,32 @@ import { useQuizBackground } from './useQuizBackground';
 import { useQuizBoard } from './useQuizBoard';
 import { useSkillLedger } from './useSkillLedger';
 
+import type { AbilityKey } from '@/lib/constants/abilities';
+import {
+    useArchetypeOptions,
+    useCharacterQuiz,
+    useFirstOption,
+} from '@/lib/hooks/characters';
 import { useEscape } from '@/lib/hooks/common';
 import { useRaces } from '@/lib/hooks/races';
 import { useRuleSystem } from '@/lib/hooks/systems';
-import type { AbilityKey } from '@/lib/constants/abilities';
+import { heroFeatures } from '@/lib/utils/characters/quiz/features';
+import { heroPortrait } from '@/lib/utils/characters/quiz/preview';
+import { skillCards } from '@/lib/utils/characters/skills/cards';
 import type { SkillLedgerView } from '@/lib/utils/characters/skills/ledger';
+import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
+import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
 import {
     type ClassSkillChoice,
     classSkillChoice,
 } from '@/systems/d20/rules/choices/class-skills';
 import { classSaveKeys } from '@/systems/d20/rules/classes/saves';
 import { boardDone, issueStep } from '@/systems/d20/rules/quiz/board';
-import { heroFeatures } from '@/lib/utils/characters/quiz/features';
+import { buildDraftPreview } from '@/systems/d20/rules/quiz/draft-preview';
 import {
     buildPlayerQuiz,
     type PlayerQuizValues,
 } from '@/systems/d20/rules/quiz/player-quiz';
-import { buildDraftPreview } from '@/systems/d20/rules/quiz/draft-preview';
-import { heroPortrait } from '@/lib/utils/characters/quiz/preview';
-import { skillCards } from '@/lib/utils/characters/skills/cards';
-import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
-import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
 import type { GameClassData } from '@/types/classes';
 import type { HeroFeature } from '@/types/quiz';
 

@@ -4,8 +4,8 @@ import { useTranslations } from 'next-intl';
 import { Backpack, Coins } from 'lucide-react';
 
 import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
-import type { QuizItemArt } from '@/systems/d20/hooks/hero';
 import { kitItemLabel } from '@/lib/utils/items/kit-label';
+import type { QuizItemArt } from '@/systems/d20/hooks/hero';
 import type { ChoiceOption } from '@/types/choices';
 
 type ArtOf = (slug: string) => QuizItemArt | undefined;

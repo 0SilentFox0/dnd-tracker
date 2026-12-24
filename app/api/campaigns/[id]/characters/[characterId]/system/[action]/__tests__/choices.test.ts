@@ -6,12 +6,12 @@ import { PUT } from '../route';
 import { prisma } from '@/lib/db';
 import * as access from '@/lib/server/characters/access';
 import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import {
     refs,
     scores,
     sorcerer,
 } from '@/systems/d20/__tests__/rules/choices/fixtures';
-import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { loadChoiceRefs } from '@/systems/d20/server/hero/choice-refs';
 
 vi.mock('@/lib/utils/api/api-auth', () => ({

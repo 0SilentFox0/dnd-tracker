@@ -7,12 +7,12 @@ vi.mock('@/systems/d20/server/hero/choice-refs', () => ({
 }));
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import {
     refs,
     scores,
     sorcerer,
 } from '@/systems/d20/__tests__/rules/choices/fixtures';
-import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import {
     characterClassMode,
     resolveCharacterChoices,

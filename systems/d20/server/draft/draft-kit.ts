@@ -1,9 +1,9 @@
 import { getCachedClasses } from '@/lib/server/systems/kit';
 import type { SystemDrafts } from '@/lib/server/systems/types';
-import { pickedKit } from '@/systems/d20/rules/choices/kit';
 import { choicesStateOf } from '@/lib/utils/characters/choices';
-import { classesById } from '@/systems/d20/rules/classes/lookup';
 import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
+import { pickedKit } from '@/systems/d20/rules/choices/kit';
+import { classesById } from '@/systems/d20/rules/classes/lookup';
 import { toGameClassData } from '@/systems/d20/rules/classes/row';
 
 export const draftKit: NonNullable<SystemDrafts['kit']> = async ({
