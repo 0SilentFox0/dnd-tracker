@@ -14,7 +14,7 @@ import type {
     ColumnsRow,
 } from '@/scripts/db/lib/backfill-participant-columns-plan';
 import { MODULE_COLUMNS_SQL } from '@/scripts/db/lib/battle-state-db';
-import type { RawDb } from '@/scripts/db/lib/raw-db';
+import type { RawDb, RawTx } from '@/scripts/db/lib/raw-db';
 
 const TABLE = 'battle_participants';
 
@@ -24,7 +24,7 @@ export const loadParticipantColumns = (db: RawDb): Promise<ColumnsRow[]> =>
     );
 
 async function writeState(
-    tx: RawDb,
+    tx: RawTx,
     id: string,
     next: string,
     guard: Prisma.Sql

@@ -32,7 +32,7 @@ async function main() {
     const { prisma } = await import('@/lib/db');
 
     try {
-        const db = prisma as unknown as RawDb;
+        const db: RawDb = prisma;
 
         const scenes = await loadScenes(db, {
             status: args.status,

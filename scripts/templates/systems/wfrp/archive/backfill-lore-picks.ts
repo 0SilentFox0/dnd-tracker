@@ -22,7 +22,8 @@ const WFRP_BASE = 'wfrp';
 function groupBy<T extends { campaignId: string }>(rows: T[]) {
     const out = new Map<string, T[]>();
 
-    for (const r of rows) out.set(r.campaignId, [...(out.get(r.campaignId) ?? []), r]);
+    for (const r of rows)
+        out.set(r.campaignId, [...(out.get(r.campaignId) ?? []), r]);
 
     return out;
 }
@@ -42,7 +43,7 @@ async function main() {
 
     const { prisma } = await import('@/lib/db');
 
-    const db = prisma as unknown as RawDb;
+    const db: RawDb = prisma;
 
     try {
         const campaigns = await prisma.campaign.findMany({

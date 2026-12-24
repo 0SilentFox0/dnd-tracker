@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { requireCharacterSelect } from '@/lib/server/characters/access';
+import { prisma } from '@/lib/db';
+import { requireCharacterOf } from '@/lib/server/characters/access';
 import type { Actor } from '@/lib/utils/api/actor';
 
 const emptyInventory = (characterId: string) => ({
@@ -22,10 +23,12 @@ export async function readInventory(
     characterId: string,
     actor?: Actor
 ): Promise<NextResponse> {
-    const gate = await requireCharacterSelect(
+    const gate = await requireCharacterOf(
         campaignId,
-        characterId,
-        { campaignId: true, controlledBy: true, inventory: true },
+        prisma.character.findUnique({
+            where: { id: characterId },
+            select: { campaignId: true, controlledBy: true, inventory: true },
+        }),
         { actor, notFound: API_ERRORS.NOT_FOUND, foreign404: true }
     );
 

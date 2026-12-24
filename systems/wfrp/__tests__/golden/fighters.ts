@@ -4,7 +4,6 @@ import { type Edition, heroParticipant } from './heroes';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/from-unit';
-import { unsafeCast } from '@/lib/utils/common/cast';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import type { GridPoint } from '@/types/battle-grid';
 
@@ -52,7 +51,7 @@ export async function unit(
     const row = typeof source === 'string' ? packUnit(source) : source;
 
     const p = await createBattleParticipantFromUnit(
-        unsafeCast({ ...row, id: row.name }),
+        { ...row, id: row.name } as never,
         'b1',
         side,
         1,

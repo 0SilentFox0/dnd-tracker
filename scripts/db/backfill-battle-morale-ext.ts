@@ -8,7 +8,6 @@
 import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { unsafeCast } from '@/lib/utils/common/cast';
 import {
     type ExtCliArgs,
     extRowKey,
@@ -109,7 +108,7 @@ async function main() {
 
     const { prisma } = await import('@/lib/db');
 
-    const db = unsafeCast<RawDb>(prisma);
+    const db: RawDb = prisma;
 
     try {
         console.log(`DB: ${host}/${database}`);

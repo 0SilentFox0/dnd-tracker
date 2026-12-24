@@ -6,7 +6,6 @@ import { createBattleParticipantFromCharacter } from '@/lib/server/battles/parti
 import { runCharacterOperation } from '@/lib/server/characters/operation-runner';
 import { systemServerOf } from '@/lib/server/systems/lookup';
 import type { CampaignSpellContext } from '@/lib/utils/battle/types/participant';
-import { unsafeCast } from '@/lib/utils/common/cast';
 import { isRecord } from '@/lib/utils/common/is-record';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 
@@ -33,8 +32,8 @@ export async function draftHero(rules: Ruleset, body: object) {
 
     const response = await systemServerOf(rules).drafts!.create(
         new Request('http://x', { method: 'POST', body: JSON.stringify(body) }),
-        unsafeCast(access.campaign),
-        unsafeCast(access)
+        access.campaign as never,
+        access as never
     );
 
     return { status: response.status, body: await response.json() };
@@ -58,7 +57,7 @@ export async function operate(
             {
                 campaignId: CAMPAIGN,
                 characterId,
-                access: unsafeCast(accessOf(rules, userId)),
+                access: accessOf(rules, userId) as never,
             },
             operation.schema.parse(body)
         );
@@ -126,7 +125,7 @@ export const heroParticipant = (
     side: ParticipantSide = ParticipantSide.ALLY
 ) =>
     createBattleParticipantFromCharacter(
-        unsafeCast({ ...COLUMNS, controlledBy: PLAYER, ...row }),
+        { ...COLUMNS, controlledBy: PLAYER, ...row } as never,
         'b1',
         side,
         undefined,
@@ -134,4 +133,4 @@ export const heroParticipant = (
     );
 
 export const storedHero = (db: MemoryDb, id: string) =>
-    unsafeCast<Promise<HeroRow>>(db.character.findUnique({ where: { id } }));
+    db.character.findUnique({ where: { id } }) as unknown as Promise<HeroRow>;

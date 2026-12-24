@@ -33,7 +33,7 @@ async function main() {
 
     const { prisma } = await import('@/lib/db');
 
-    const db = prisma as unknown as RawDb;
+    const db: RawDb = prisma;
 
     try {
         const campaigns = await prisma.campaign.findMany({

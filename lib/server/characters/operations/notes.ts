@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-import { requireCharacterSelect } from '../access';
+import { requireCharacterOf } from '../access';
 import {
     characterRoute,
     defineCharacterOperation,
@@ -18,10 +18,12 @@ export const notesOperation = defineCharacterOperation({
     schema: putNotesSchema,
     parseMessage: API_ERRORS.CHARACTER_NOTES_INVALID,
     gate: async (ctx) => {
-        const gate = await requireCharacterSelect(
+        const gate = await requireCharacterOf(
             ctx.campaignId,
-            ctx.characterId,
-            { campaignId: true, controlledBy: true },
+            prisma.character.findUnique({
+                where: { id: ctx.characterId },
+                select: { campaignId: true, controlledBy: true },
+            }),
             {
                 ...gateOptions(ctx),
                 notFound: API_ERRORS.NOT_FOUND,

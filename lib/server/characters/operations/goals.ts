@@ -1,4 +1,4 @@
-import { requireCharacterSelect } from '../access';
+import { requireCharacterOf } from '../access';
 import {
     characterRoute,
     defineCharacterOperation,
@@ -18,10 +18,17 @@ export const goalsOperation = defineCharacterOperation({
     schema: putGoalsSchema,
     parseMessage: API_ERRORS.CHARACTER_GOALS_INVALID,
     gate: (ctx) =>
-        requireCharacterSelect(
+        requireCharacterOf(
             ctx.campaignId,
-            ctx.characterId,
-            { id: true, campaignId: true, controlledBy: true, goals: true },
+            prisma.character.findUnique({
+                where: { id: ctx.characterId },
+                select: {
+                    id: true,
+                    campaignId: true,
+                    controlledBy: true,
+                    goals: true,
+                },
+            }),
             {
                 ...gateOptions(ctx),
                 notFound: API_ERRORS.NOT_FOUND,

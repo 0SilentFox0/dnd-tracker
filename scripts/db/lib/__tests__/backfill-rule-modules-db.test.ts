@@ -11,6 +11,7 @@ import {
     type RuleModulesSnapshot,
     type SnapshotRow,
 } from '@/scripts/db/lib/backfill-rule-modules-snapshot';
+import type { RawTx } from '@/scripts/db/lib/raw-db';
 
 const row = (id: string, over: Partial<SnapshotRow> = {}): SnapshotRow => ({
     table: 'campaigns',
@@ -37,7 +38,7 @@ const fakeDb = (
 
     const db: RawDb = {
         $queryRaw,
-        $transaction: (fn: (tx: RawDb) => Promise<unknown>) => fn(db),
+        $transaction: (fn: (tx: RawTx) => Promise<unknown>) => fn(db),
     } as unknown as RawDb;
 
     return { db, $queryRaw };

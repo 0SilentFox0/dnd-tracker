@@ -26,7 +26,7 @@ async function main() {
 
     const { prisma } = await import('@/lib/db');
 
-    const db = prisma as unknown as RawDb;
+    const db: RawDb = prisma;
 
     const counters = async () => {
         const scenes = await loadScenes(db, { status: 'active' });

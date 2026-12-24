@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { requireCharacterSelect } from '../access';
+import { requireCharacterOf } from '../access';
 import {
     characterRoute,
     defineCharacterOperation,
@@ -15,10 +15,12 @@ export const deleteOperation = defineCharacterOperation({
     action: 'delete character',
     schema: z.object({ characterId: z.string() }),
     gate: dmCharacterGate((ctx, access) =>
-        requireCharacterSelect(
+        requireCharacterOf(
             ctx.campaignId,
-            ctx.characterId,
-            { campaignId: true },
+            prisma.character.findUnique({
+                where: { id: ctx.characterId },
+                select: { campaignId: true },
+            }),
             { access, notFound: API_ERRORS.NOT_FOUND }
         )
     ),

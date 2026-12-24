@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
-import { requireCharacterSelect } from '../access';
+import { requireCharacterOf } from '../access';
 import {
     campaignGate,
     characterHandler,
@@ -54,9 +54,7 @@ async function approveDraft(
         });
 
         const kit =
-            draft?.status === CharacterStatus.PENDING
-                ? kitOf?.(draft)
-                : null;
+            draft?.status === CharacterStatus.PENDING ? kitOf?.(draft) : null;
 
         if (!kit) return reviewed;
 
@@ -85,10 +83,12 @@ export const reviewOperation = defineCharacterOperation({
 
         if (access instanceof NextResponse) return access;
 
-        const gate = await requireCharacterSelect(
+        const gate = await requireCharacterOf(
             ctx.campaignId,
-            ctx.characterId,
-            { campaignId: true, status: true },
+            prisma.character.findUnique({
+                where: { id: ctx.characterId },
+                select: { campaignId: true, status: true },
+            }),
             { access }
         );
 

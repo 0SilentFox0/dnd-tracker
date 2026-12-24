@@ -2,7 +2,6 @@ import type { Prisma, PrismaClient } from '@prisma/client';
 import { AsyncLocalStorage } from 'node:async_hooks';
 
 import { bumpContentVersion } from '@/lib/server/campaigns/version';
-import { unsafeCast } from '@/lib/utils/common/cast';
 
 export type ContentEffect = () => void | Promise<void>;
 
@@ -91,9 +90,12 @@ export function createScopedDatabase<T extends object>(
 
             if (property === '$transaction') {
                 return (callback: unknown, ...rest: unknown[]) => {
-                    const open = unsafeCast<{
-                        $transaction: (...args: unknown[]) => Promise<unknown>;
-                    }>(target).$transaction;
+                    const open: unknown = Reflect.get(target, '$transaction');
+
+                    if (typeof open !== 'function')
+                        throw new TypeError(
+                            'The scoped database has no $transaction'
+                        );
 
                     if (typeof callback !== 'function')
                         return open.call(target, callback, ...rest);

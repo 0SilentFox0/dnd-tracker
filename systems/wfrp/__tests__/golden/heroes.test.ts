@@ -15,7 +15,6 @@ import { memoryDb } from './memory-db';
 
 import { fakeModule } from '@/lib/test/fake-modules';
 import { describeCharacterLog } from '@/lib/utils/characters/resources/describe-log';
-import { unsafeCast } from '@/lib/utils/common/cast';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -96,7 +95,7 @@ describe('a downtime period', () => {
 
             await db.campaign.update({
                 where: { id: CAMPAIGN },
-                data: { rules: unsafeCast(rules), maxLevel: 20 },
+                data: { rules: rules as never, maxLevel: 20 },
             });
 
             const period = await operate(rules, 'downtime.period', '', {
@@ -129,7 +128,7 @@ async function sheetAndBattle(rules: Ruleset, row: HeroRow) {
     return {
         sheet: ruleSystemOf(rules).characteristics.sheetBlock({
             characteristics,
-            resources: unsafeCast(row.resources ?? {}),
+            resources: (row.resources ?? {}) as never,
             participant,
             rules,
         }),
@@ -164,7 +163,7 @@ it.each(['canon5e', 'legacy'] as const)(
                 id: 'saved',
                 name: 'Saved',
                 race: 'Lowlander',
-                characteristics: unsafeCast(characteristics),
+                characteristics: characteristics as never,
             });
 
         expectGolden(`saved-heroes-${edition}`, out);
@@ -177,7 +176,7 @@ describe('the character journal', () => {
 
         const lines = db.characterLog.rows.map((row) => {
             const { key, params, textParams } = describeCharacterLog(
-                unsafeCast(row),
+                row as never,
                 rules
             );
 

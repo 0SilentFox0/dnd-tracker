@@ -12,7 +12,7 @@ import {
     snapshotKey,
     type SnapshotRow,
 } from '@/scripts/db/lib/backfill-rule-modules-snapshot';
-import type { RawDb } from '@/scripts/db/lib/raw-db';
+import type { RawDb, RawTx } from '@/scripts/db/lib/raw-db';
 
 export type { RawDb };
 
@@ -59,7 +59,7 @@ export async function loadRows(db: RawDb): Promise<RulesRow[]> {
 }
 
 const updateRules = (
-    tx: RawDb,
+    tx: RawTx,
     table: RulesTable,
     id: string,
     next: string,
@@ -116,7 +116,7 @@ export async function applyPlans(
 }
 
 export async function currentTexts(
-    db: RawDb,
+    db: RawTx,
     rows: readonly SnapshotRow[]
 ): Promise<Map<string, string>> {
     const byTable = (table: RulesTable) =>

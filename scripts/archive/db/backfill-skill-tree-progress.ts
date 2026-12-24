@@ -29,7 +29,7 @@ import {
     EXT_BATCH_SIZE,
     EXT_TX_OPTIONS,
 } from '@/scripts/db/lib/backfill-ext-db';
-import type { RawDb } from '@/scripts/db/lib/raw-db';
+import type { RawDb, RawTx } from '@/scripts/db/lib/raw-db';
 import { assertSeedTarget } from '@/scripts/shared/seed-target';
 
 const KIND = 'skill-tree-progress';
@@ -66,7 +66,7 @@ const loadSources = (db: RawDb) =>
         Prisma.sql`SELECT id AS "characterId", "skillTreeProgress"::text AS "columnText" FROM characters ORDER BY id`
     );
 
-const loadTable = (db: RawDb, ids?: readonly string[]) =>
+const loadTable = (db: RawTx, ids?: readonly string[]) =>
     db.$queryRaw<ProgressTableRow[]>(
         ids
             ? Prisma.sql`SELECT character_id AS "characterId", progress::text AS "progressText", version FROM skill_tree_progress WHERE character_id = ANY(${ids}::text[])`
@@ -131,7 +131,7 @@ async function main() {
 
     const { prisma } = await import('@/lib/db');
 
-    const db = prisma as unknown as RawDb;
+    const db: RawDb = prisma;
 
     try {
         const where = `DB: ${host}/${database}`;

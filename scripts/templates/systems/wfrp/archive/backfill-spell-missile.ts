@@ -37,13 +37,16 @@ import {
     activeBattleCampaigns,
     EXT_TX_OPTIONS,
 } from '@/scripts/db/lib/backfill-ext-db';
-import type { RawDb } from '@/scripts/db/lib/raw-db';
+import type { RawDb, RawTx } from '@/scripts/db/lib/raw-db';
 import { assertSeedTarget } from '@/scripts/shared/seed-target';
 
 const WFRP_BASE = 'wfrp';
 
 const TEMPLATE = fileURLToPath(
-    new URL('../../../../../data/templates/grim-d100/spells.json', import.meta.url)
+    new URL(
+        '../../../../../data/templates/grim-d100/spells.json',
+        import.meta.url
+    )
 );
 
 function flag(argv: readonly string[], name: string): string | undefined {
@@ -63,7 +66,7 @@ const casSql = (id: string, c: SpellColumns, tx: Prisma.Sql = Prisma.empty) =>
     Prisma.sql`id = ${id} AND dice = ${c.dice} AND "damageBonus" IS NOT DISTINCT FROM ${c.damageBonus} AND "executionMode" = ${c.executionMode} AND casting IS NOT DISTINCT FROM ${JSON.stringify(c.casting)}::jsonb AND targeting = ${JSON.stringify(c.targeting)}::jsonb AND "spellEffects" = ${JSON.stringify(c.spellEffects)}::jsonb ${tx}`;
 
 async function writeColumns(
-    tx: RawDb,
+    tx: RawTx,
     id: string,
     expected: SpellColumns,
     next: SpellColumns
@@ -132,7 +135,7 @@ async function main() {
 
     const { prisma } = await import('@/lib/db');
 
-    const db = prisma as unknown as RawDb;
+    const db: RawDb = prisma;
 
     try {
         if (revertFile !== undefined) {

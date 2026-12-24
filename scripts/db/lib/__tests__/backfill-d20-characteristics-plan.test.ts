@@ -26,6 +26,7 @@ import {
     parseSnapshot,
     revertPlan,
 } from '@/scripts/db/lib/backfill-d20-characteristics-snapshot';
+import type { RawTx } from '@/scripts/db/lib/raw-db';
 
 const COLS = {
     strength: 12,
@@ -285,7 +286,7 @@ const fakeDb = (results: unknown[][]) => {
 
     const db = {
         $queryRaw,
-        $transaction: (fn: (tx: RawDb) => Promise<unknown>) => fn(db),
+        $transaction: (fn: (tx: RawTx) => Promise<unknown>) => fn(db),
     } as unknown as RawDb;
 
     return { db, $queryRaw };
@@ -309,7 +310,7 @@ describe('applyPlans', () => {
 
         const transaction = db.$transaction;
 
-        db.$transaction = (async (fn: (tx: RawDb) => Promise<unknown>) => {
+        db.$transaction = (async (fn: (tx: RawTx) => Promise<unknown>) => {
             expect(writeStarted).toBe(true);
 
             return transaction(fn);

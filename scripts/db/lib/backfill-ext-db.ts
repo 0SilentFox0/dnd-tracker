@@ -7,7 +7,7 @@ import {
     planExtRevert,
     type RevertAction,
 } from '@/scripts/db/lib/backfill-ext-common';
-import type { RawDb } from '@/scripts/db/lib/raw-db';
+import type { RawDb, RawTx } from '@/scripts/db/lib/raw-db';
 
 export const EXT_BATCH_SIZE = 500;
 
@@ -45,7 +45,7 @@ export async function activeBattleCampaigns(db: RawDb): Promise<Set<string>> {
 }
 
 export async function writeCharacteristicsCas(
-    tx: RawDb,
+    tx: RawTx,
     row: { table: string; id: string; validFrom?: number },
     next: string,
     expected: string,
@@ -59,7 +59,7 @@ export async function writeCharacteristicsCas(
 }
 
 export async function currentTexts(
-    db: RawDb,
+    db: RawTx,
     rows: readonly ExtSnapshotRow[]
 ): Promise<Map<string, string>> {
     const result = new Map<string, string>();
@@ -95,11 +95,11 @@ export async function currentTexts(
 /** Where the texts of a snapshot live and how one is written back */
 export interface ExtTextStore {
     current(
-        db: RawDb,
+        db: RawTx,
         rows: readonly ExtSnapshotRow[]
     ): Promise<Map<string, string>>;
     write(
-        tx: RawDb,
+        tx: RawTx,
         row: ExtSnapshotRow,
         next: string,
         expected: string

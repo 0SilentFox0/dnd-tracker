@@ -21,7 +21,6 @@ import {
     flowSegments,
     linesText,
 } from '@/lib/utils/abilities/segments';
-import { unsafeCast } from '@/lib/utils/common/cast';
 
 export const referenceKindSchema = z.enum([
     'unit',
@@ -33,7 +32,7 @@ export const referenceKindSchema = z.enum([
 
 type Kind = z.infer<typeof referenceKindSchema>;
 
-type Entry = { id: string; name: string } & Record<string, unknown>;
+type Entry = { id: string; name: string };
 
 // skills and artifacts are not in the reference cache
 async function listOf(
@@ -49,23 +48,19 @@ async function listOf(
         const unitView = systemServerOf(await loadRules(campaignId)).ai
             ?.unitView;
 
-        return unsafeCast<Entry[]>(
-            units.map((u) => ({
-                ...u,
-                abilitySummary: linesText(
-                    registry,
-                    (u.abilitySummary ?? []).map(flowSegments)
-                ),
-                ...(unitView && u.characteristics && unitView(u)),
-            }))
-        );
+        return units.map((u) => ({
+            ...u,
+            abilitySummary: linesText(
+                registry,
+                (u.abilitySummary ?? []).map(flowSegments)
+            ),
+            ...(unitView && u.characteristics && unitView(u)),
+        }));
     }
 
-    if (kind === 'spell')
-        return unsafeCast<Entry[]>(await getCachedSpells(campaignId));
+    if (kind === 'spell') return getCachedSpells(campaignId);
 
-    if (kind === 'race')
-        return unsafeCast<Entry[]>(await getCachedRaces(campaignId));
+    if (kind === 'race') return getCachedRaces(campaignId);
 
     if (kind === 'skill')
         return prisma.skill.findMany({
@@ -86,14 +81,10 @@ async function findEntry(
     locale: Locale
 ): Promise<Entry | null> {
     if (kind === 'skill')
-        return (await prisma.skill.findFirst({
-            where: { id, campaignId },
-        })) as Entry | null;
+        return prisma.skill.findFirst({ where: { id, campaignId } });
 
     if (kind === 'artifact')
-        return (await prisma.artifact.findFirst({
-            where: { id, campaignId },
-        })) as Entry | null;
+        return prisma.artifact.findFirst({ where: { id, campaignId } });
 
     return (
         (await listOf(campaignId, kind, locale)).find((e) => e.id === id) ??

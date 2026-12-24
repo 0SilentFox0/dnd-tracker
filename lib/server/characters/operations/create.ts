@@ -28,7 +28,7 @@ import type { HeroColumns } from '@/lib/server/systems/types';
 import { PUBLIC_USER_SELECT } from '@/lib/server/users/db-user';
 import { resolveAvatarForPersistence } from '@/lib/supabase/avatar-storage';
 import type { Actor } from '@/lib/utils/api/actor';
-import { unsafeCast } from '@/lib/utils/common/cast';
+import { pickKeys } from '@/lib/utils/common/pick-keys';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
 import {
@@ -52,10 +52,8 @@ const BODY_COLUMNS = [
     'primaryAbility',
 ] as const satisfies readonly (keyof CreateCharacterInput)[];
 
-const bodyColumns = (data: CreateCharacterInput) =>
-    unsafeCast<HeroColumns>(
-        Object.fromEntries(BODY_COLUMNS.map((column) => [column, data[column]]))
-    );
+const bodyColumns = (data: CreateCharacterInput): HeroColumns =>
+    pickKeys(data, BODY_COLUMNS);
 
 function characterCreateData({
     campaignId,

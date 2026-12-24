@@ -20,7 +20,7 @@ import {
     snapshotKey,
     type SnapshotRow,
 } from '@/scripts/db/lib/backfill-d20-characteristics-snapshot';
-import type { RawDb } from '@/scripts/db/lib/raw-db';
+import type { RawDb, RawTx } from '@/scripts/db/lib/raw-db';
 
 export type { RawDb };
 
@@ -173,7 +173,7 @@ const columnsMatch = (columns: Record<string, number>) =>
 type Written = { text: string } & Record<string, unknown>;
 
 const writeCharacteristics = (
-    tx: RawDb,
+    tx: RawTx,
     row: { table: StatTable; id: string; validFrom?: number },
     next: string,
     expected: string,
@@ -268,7 +268,7 @@ export async function applyPlans(
 }
 
 export async function currentTexts(
-    db: RawDb,
+    db: RawTx,
     rows: readonly SnapshotRow[]
 ): Promise<Map<string, string>> {
     const result = new Map<string, string>();

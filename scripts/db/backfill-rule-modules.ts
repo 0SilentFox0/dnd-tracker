@@ -123,7 +123,7 @@ async function main() {
 
     const { prisma } = await import('@/lib/db');
 
-    const db = prisma as unknown as Db;
+    const db: Db = prisma;
 
     try {
         const where = `${host}/${database}`;

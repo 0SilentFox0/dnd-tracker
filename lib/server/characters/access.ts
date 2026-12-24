@@ -10,7 +10,6 @@ import type { Actor } from '@/lib/utils/api/actor';
 import { type CampaignAccessResult } from '@/lib/utils/api/api-auth';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { loadOwned } from '@/lib/utils/api/load-owned';
-import { unsafeCast } from '@/lib/utils/common/cast';
 import { withStoredColumns } from '@/lib/utils/rules/systems/column-view';
 
 export type CharacterWithInventory = Prisma.CharacterGetPayload<{
@@ -86,75 +85,15 @@ export async function gateCharacter<
     };
 }
 
-export function requireCharacterAccess(
+/** The caller's own select: the query is lazy, it runs after the access check */
+export const requireCharacterOf = <
+    T extends { campaignId: string; controlledBy?: string | null },
+>(
     campaignId: string,
-    characterId: string,
+    query: PromiseLike<T | null>,
     opts: GateOptions = {}
-) {
-    return gateCharacter(
-        campaignId,
-        loadCharacterWithInventory(characterId),
-        !!opts.dmOnly,
-        opts.actor,
-        opts.access,
-        opts.notFound,
-        opts.foreign404
-    );
-}
-
-export function requireCharacterRow(
-    campaignId: string,
-    characterId: string,
-    opts: GateOptions = {}
-) {
-    return gateCharacter(
-        campaignId,
-        loadCharacterRow(characterId),
-        !!opts.dmOnly,
-        opts.actor,
-        opts.access,
-        opts.notFound,
-        opts.foreign404
-    );
-}
-
-export function requireCharacterRecord(
-    campaignId: string,
-    characterId: string,
-    opts: GateOptions = {}
-) {
-    return gateCharacter(
-        campaignId,
-        prisma.character.findUnique({ where: { id: characterId } }),
-        !!opts.dmOnly,
-        opts.actor,
-        opts.access,
-        opts.notFound,
-        opts.foreign404
-    );
-}
-
-export function requireCharacterSelect<S extends Prisma.CharacterSelect>(
-    campaignId: string,
-    characterId: string,
-    select: S,
-    opts: GateOptions = {}
-) {
-    const query = unsafeCast<
-        PromiseLike<
-            | (Prisma.CharacterGetPayload<{ select: S }> & {
-                  campaignId: string;
-              })
-            | null
-        >
-    >(
-        prisma.character.findUnique({
-            where: { id: characterId },
-            select,
-        })
-    );
-
-    return gateCharacter(
+) =>
+    gateCharacter(
         campaignId,
         query,
         !!opts.dmOnly,
@@ -163,4 +102,31 @@ export function requireCharacterSelect<S extends Prisma.CharacterSelect>(
         opts.notFound,
         opts.foreign404
     );
-}
+
+export const requireCharacterAccess = (
+    campaignId: string,
+    characterId: string,
+    opts?: GateOptions
+) =>
+    requireCharacterOf(
+        campaignId,
+        loadCharacterWithInventory(characterId),
+        opts
+    );
+
+export const requireCharacterRow = (
+    campaignId: string,
+    characterId: string,
+    opts?: GateOptions
+) => requireCharacterOf(campaignId, loadCharacterRow(characterId), opts);
+
+export const requireCharacterRecord = (
+    campaignId: string,
+    characterId: string,
+    opts?: GateOptions
+) =>
+    requireCharacterOf(
+        campaignId,
+        prisma.character.findUnique({ where: { id: characterId } }),
+        opts
+    );

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-import { requireCharacterSelect } from '../access';
+import { requireCharacterOf } from '../access';
 import {
     characterRoute,
     defineCharacterOperation,
@@ -22,10 +22,12 @@ export const tokensCreateOperation = defineCharacterOperation({
 
         if (access instanceof NextResponse) return access;
 
-        const gate = await requireCharacterSelect(
+        const gate = await requireCharacterOf(
             ctx.campaignId,
-            ctx.characterId,
-            { id: true, campaignId: true },
+            prisma.character.findUnique({
+                where: { id: ctx.characterId },
+                select: { id: true, campaignId: true },
+            }),
             { access, notFound: API_ERRORS.NOT_FOUND, foreign404: true }
         );
 
