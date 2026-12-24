@@ -4,6 +4,7 @@ import type { GroundUpdate, MaskUpdate, TerrainJob, TerrainJobKind, TerrainJobRe
 import { encodeOpaqueImage } from '@/lib/utils/canvas/encode-opaque';
 import { buffersOf } from '@/lib/utils/canvas/terrain/auto-columns';
 import { createPictureDesk } from '@/lib/utils/canvas/terrain/picture';
+import { drawStyleCards, drawSwatches } from '@/lib/utils/canvas/terrain/settlement/thumbs';
 import { waterField } from '@/lib/utils/canvas/terrain/settlement/water-tex';
 import { scatterColumns } from '@/lib/utils/canvas/terrain/world/auto-entries';
 import { generateLocationScene } from '@/lib/utils/terrain/generate/settlement/scene';
@@ -82,7 +83,7 @@ export function createTerrainRunner() {
         get masks() {
             return held;
         },
-        run(job: TerrainJob): TerrainJobResults[TerrainJob['kind']] | Promise<TerrainJobResults['encode' | 'preview' | 'bake']> {
+        run(job: TerrainJob): TerrainJobResults[TerrainJob['kind']] | Promise<TerrainJobResults['encode' | 'preview' | 'bake' | 'swatches' | 'cards']> {
             if (job.kind === 'generate') return generateWorld(job.req);
 
             if (job.kind === 'settlement') return generateLocationScene(job.req, job.params, job.names);
@@ -94,6 +95,10 @@ export function createTerrainRunner() {
             if (job.kind === 'preview') return desk.preview(job.subject);
 
             if (job.kind === 'bake') return desk.bake(job.subject);
+
+            if (job.kind === 'swatches') return drawSwatches(job.style, job.look);
+
+            if (job.kind === 'cards') return drawStyleCards();
 
             const masks = sync(job.update);
 

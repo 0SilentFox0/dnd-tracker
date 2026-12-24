@@ -2,11 +2,11 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { mockCtx } from '@/lib/utils/canvas/terrain/settlement/__tests__/mock-ctx';
 import {
-    PREVIEW_PX,
     renderSettlementPreviews,
     resetSettlementPreviewCache,
     settlementPreviewKey,
     settlementPreviewScene,
+    STYLE_CARD,
 } from '@/lib/utils/canvas/terrain/settlement/style-preview';
 import type { SettlementTextures } from '@/lib/utils/canvas/terrain/settlement/textures';
 
@@ -40,7 +40,7 @@ describe('settlement style preview', () => {
         const map = renderSettlementPreviews(tex, make);
 
         expect([...map.keys()].sort()).toEqual(['color:painted', 'color:schematic', 'ink:schematic']);
-        expect(make).toHaveBeenCalledWith(PREVIEW_PX.w, PREVIEW_PX.h);
+        expect(make).toHaveBeenCalledWith(STYLE_CARD.px.w, STYLE_CARD.px.h);
 
         const calls = make.mock.calls.length;
 

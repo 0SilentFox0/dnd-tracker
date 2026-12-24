@@ -15,8 +15,8 @@ export interface Sheets {
     markAll(): void;
     /** What has to be painted for this view; the close picture waits until the view rests. */
     follow(s: Settlement, k: number, frame: SettlementFrame): void;
-    /** Paints for up to a slice, what is seen first; the best complete picture so far, null before the first one. */
-    paint(s: Settlement): Sheet | null;
+    /** Paints for up to a slice counted from `since`, what is seen first; the best complete picture so far, null before the first one. */
+    paint(s: Settlement, since: number): Sheet | null;
     readonly busy: boolean;
     dispose(): void;
 }
@@ -68,10 +68,10 @@ export function createSheets(gl: WebGL2RenderingContext, createCanvas: MakeCanva
 
             allDirty = false;
         },
-        paint(s) {
-            const until = typeof document !== 'undefined' && document.hidden ? Infinity : performance.now() + SLICE_MS;
+        paint(s, since) {
+            const until = typeof document !== 'undefined' && document.hidden ? Infinity : since + SLICE_MS;
 
-            while ((sharp.step(s) || content.step(s)) && performance.now() < until);
+            while (performance.now() < until && (sharp.step(s) || content.step(s)));
 
             return sharp.shown ?? content.shown;
         },

@@ -1,5 +1,4 @@
-import { createCanvas as defaultCanvas } from '@/lib/utils/canvas/create-canvas';
-import { type MakeCanvas, paintSettlementUrl } from '@/lib/utils/canvas/terrain/settlement/swatches';
+import { type MakeCanvas, paintSettlementUrl, type ThumbSize } from '@/lib/utils/canvas/terrain/settlement/swatches';
 import type { SettlementTextures } from '@/lib/utils/canvas/terrain/settlement/textures';
 import { makeBundle, type PlaceOptions, roadBundle } from '@/lib/utils/terrain/settlement/edit/bundle';
 import { commitBundle } from '@/lib/utils/terrain/settlement/edit/commit';
@@ -7,7 +6,7 @@ import type { PaletteId } from '@/lib/utils/terrain/settlement/edit/palette';
 import { emptySettlement } from '@/lib/utils/terrain/settlement/scene';
 import type { Pt, Settlement, StampLook, TerrainStyle } from '@/types/terrain';
 
-export const PREVIEW_PX = { w: 280, h: 176 } as const;
+export const STYLE_CARD: ThumbSize = { px: { w: 280, h: 176 }, type: 'image/webp' };
 
 const SU = { w: 160, h: 100 } as const;
 
@@ -51,8 +50,14 @@ export function cachedSettlementPreviews(): Map<string, string> {
     return new Map(cache);
 }
 
+export function keepSettlementPreviews(map: Map<string, string>): Map<string, string> {
+    for (const [key, url] of map) cache.set(key, url);
+
+    return cachedSettlementPreviews();
+}
+
 /** Renders the missing style cards once with the map painter; later calls reuse the cache. */
-export function renderSettlementPreviews(tex: SettlementTextures, createCanvas: MakeCanvas = defaultCanvas): Map<string, string> {
+export function renderSettlementPreviews(tex: SettlementTextures, createCanvas?: MakeCanvas): Map<string, string> {
     const scene = settlementPreviewScene();
 
     for (const { style, look } of SETTLEMENT_PREVIEW_SPECS) {
@@ -61,7 +66,7 @@ export function renderSettlementPreviews(tex: SettlementTextures, createCanvas: 
         if (cache.has(key)) continue;
 
         try {
-            cache.set(key, paintSettlementUrl(scene, { style, tex, look, createCanvas, px: PREVIEW_PX }, 'image/webp'));
+            cache.set(key, paintSettlementUrl(scene, { style, tex, look, createCanvas, px: STYLE_CARD.px }, STYLE_CARD.type));
         } catch {
             // a failed card keeps the flat colour
         }

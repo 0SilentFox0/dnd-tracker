@@ -12,7 +12,12 @@ import { mulberry32 } from '@/lib/utils/terrain/settlement/rng';
 import { emptySettlement } from '@/lib/utils/terrain/settlement/scene';
 import type { Pt, Settlement, StampLook, TerrainStyle } from '@/types/terrain';
 
-export const SWATCH_PX = 96;
+export interface ThumbSize {
+    px: { w: number; h: number };
+    type: 'image/png' | 'image/webp';
+}
+
+export const SWATCH: ThumbSize = { px: { w: 96, h: 96 }, type: 'image/png' };
 
 const SU = 100;
 
@@ -57,15 +62,16 @@ export interface PaintTarget {
     style: TerrainStyle;
     tex: SettlementTextures;
     look: StampLook;
-    createCanvas: MakeCanvas;
+    createCanvas?: MakeCanvas;
     /** Output size in px; the settlement is scaled to fit its width. */
     px: { w: number; h: number };
-    /** Background behind the painted top layer. */
-    sea?: string;
 }
 
-/** Paints `s` with the map painter (base + top) onto a fresh canvas and returns a data URL. */
-export function paintSettlementUrl(s: Settlement, { style, tex, look, createCanvas, px, sea }: PaintTarget, type = 'image/png'): string {
+/** What a thumbnail asks of its canvas, on the page or in a worker. */
+export type ThumbCtx = Pick<CanvasRenderingContext2D, 'fillStyle' | 'fillRect' | 'drawImage'>;
+
+/** Paints `s` with the map painter (base + top) over flat water. */
+export function paintThumb(oc: ThumbCtx, s: Settlement, { style, tex, look, createCanvas = defaultCanvas, px }: PaintTarget): void {
     const st = styleKey(style);
 
     const scale = px.w / s.w;
@@ -73,8 +79,6 @@ export function paintSettlementUrl(s: Settlement, { style, tex, look, createCanv
     const base = createCanvas(px.w, px.h);
 
     const top = createCanvas(px.w, px.h);
-
-    const out = createCanvas(px.w, px.h);
 
     const ctx = (c: CanvasRenderingContext2D): PaintCtx => ({ c, st, S: STY[st], tex, createCanvas, bare: true });
 
@@ -87,11 +91,16 @@ export function paintSettlementUrl(s: Settlement, { style, tex, look, createCanv
     paintBase(ctx(bc), s, { look: painted ? 'painted' : 'schematic' });
     (painted ? paintTopPainted : paintTop)(ctx(top.getContext('2d')!), s, base, scale);
 
-    const oc = out.getContext('2d')!;
-
-    oc.fillStyle = sea ?? WATER[st];
+    oc.fillStyle = WATER[st];
     oc.fillRect(0, 0, px.w, px.h);
     oc.drawImage(top, 0, 0);
+}
+
+/** The same on a canvas of its own, as a data URL. */
+export function paintSettlementUrl(s: Settlement, target: PaintTarget, type?: ThumbSize['type']): string {
+    const out = (target.createCanvas ?? defaultCanvas)(target.px.w, target.px.h);
+
+    paintThumb(out.getContext('2d')!, s, target);
 
     return out.toDataURL(type);
 }
@@ -108,8 +117,8 @@ function optionsFor(id: SettlementSwatchId): { brush: PaletteId; opt: PlaceOptio
     return { brush: id as PaletteId, opt: DEFAULT_OPTIONS, road: 'street' };
 }
 
-/** 96 px preview of one palette item or parameter value drawn by the same painter as the map; a data URL. */
-export function renderSettlementSwatch(id: SettlementSwatchId, style: TerrainStyle, tex: SettlementTextures, createCanvas: MakeCanvas = defaultCanvas, look: StampLook = 'schematic'): string {
+/** A tiny settlement that shows one palette item or parameter value. */
+export function swatchScene(id: SettlementSwatchId): Settlement {
     const { brush, opt, road } = optionsFor(id);
 
     let s = sceneFor(brush);
@@ -126,7 +135,12 @@ export function renderSettlementSwatch(id: SettlementSwatchId, style: TerrainSty
         if (b) s = commitBundle(s, b);
     }
 
-    return paintSettlementUrl(s, { style, tex, look, createCanvas, px: { w: SWATCH_PX, h: SWATCH_PX } });
+    return s;
+}
+
+/** Preview of one palette item or parameter value drawn by the same painter as the map; a data URL. */
+export function renderSettlementSwatch(id: SettlementSwatchId, style: TerrainStyle, tex: SettlementTextures, createCanvas?: MakeCanvas, look: StampLook = 'schematic'): string {
+    return paintSettlementUrl(swatchScene(id), { style, tex, look, createCanvas, px: SWATCH.px }, SWATCH.type);
 }
 
 const cache = new Map<string, Map<SettlementSwatchId, string>>();
@@ -135,6 +149,12 @@ const cacheKey = (style: TerrainStyle, look: StampLook) => `${style}:${look}`;
 
 export function cachedSettlementSwatches(style: TerrainStyle, look: StampLook = 'schematic'): Map<SettlementSwatchId, string> {
     return cache.get(cacheKey(style, look)) ?? new Map();
+}
+
+export function keepSettlementSwatches(style: TerrainStyle, look: StampLook, map: Map<SettlementSwatchId, string>): Map<SettlementSwatchId, string> {
+    cache.set(cacheKey(style, look), map);
+
+    return map;
 }
 
 /** Renders every item once per style and look; later calls reuse the cache. */

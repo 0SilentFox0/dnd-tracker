@@ -13,6 +13,7 @@ vi.mock('@/lib/utils/canvas/terrain/settlement/painted/paint-top', () => ({ pain
 import { getMaterial } from '@/lib/constants/terrain';
 import { mockFactory } from '@/lib/utils/canvas/terrain/settlement/__tests__/mock-ctx';
 import { createSettlementPass } from '@/lib/utils/canvas/terrain/settlement/pass';
+import * as textures from '@/lib/utils/canvas/terrain/settlement/textures';
 import * as waterTex from '@/lib/utils/canvas/terrain/settlement/water-tex';
 import { emptyLocationScene } from '@/lib/utils/terrain/settlement/scene';
 import type { TerrainWorker } from '@/lib/workers/terrain-client';
@@ -142,6 +143,21 @@ describe('SettlementPass', () => {
         expect(painted()).toEqual({ base: TILES, top: TILES });
         pass.setScene(scene, new Map([['roof-slate', { width: 8, height: 8 } as TexImageSource]]));
         pass.draw(frame);
+        expect(painted()).toEqual({ base: 2 * TILES, top: 2 * TILES });
+    });
+
+    it('building the textures counts as painting: the page has its turn before the first tile', async () => {
+        const { pass, scene } = opened();
+
+        vi.spyOn(textures, 'buildSettlementTextures').mockImplementationOnce((...args) => {
+            clock.now += 30;
+
+            return textures.buildSettlementTextures(...args);
+        });
+        pass.setScene({ ...scene, style: 'ink' }, new Map());
+        pass.draw(frame);
+        expect(painted()).toEqual({ base: TILES, top: TILES });
+        await vi.advanceTimersByTimeAsync(0);
         expect(painted()).toEqual({ base: 2 * TILES, top: 2 * TILES });
     });
 

@@ -91,7 +91,7 @@ describe('settlement swatches', () => {
 
         renderSettlementSwatch('dock', 'color', tex, f.make);
 
-        const out = f.made[2];
+        const out = f.made[0];
 
         expect(out.sets.find((s) => s.prop === 'fillStyle')?.value).toBe('#6fa3b4');
         expect(out.calls.some((c) => c.name === 'drawImage')).toBe(true);
@@ -121,6 +121,6 @@ describe('settlement swatches', () => {
 
         renderSettlementSwatch('dock', 'color', tex, f.make, 'painted');
 
-        expect(f.made[1].calls.some((c) => c.name === 'translate' && (c.args[1] as number) < 0)).toBe(true);
+        expect(f.made[2].calls.some((c) => c.name === 'translate' && (c.args[1] as number) < 0)).toBe(true);
     });
 });

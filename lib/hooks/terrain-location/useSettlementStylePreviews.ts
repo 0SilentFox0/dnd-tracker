@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from 'react';
 
-import { cachedSettlementPreviews, renderSettlementPreviews, settlementPreviewKey } from '@/lib/utils/canvas/terrain/settlement/style-preview';
-import { loadSettlementTextures } from '@/lib/utils/canvas/terrain/settlement/texture-load';
+import { cachedSettlementPreviews, settlementPreviewKey } from '@/lib/utils/canvas/terrain/settlement/style-preview';
+import { loadSettlementPreviews } from '@/lib/utils/canvas/terrain/settlement/thumb-loader';
 import { whenIdle } from '@/lib/utils/common/idle';
 import type { StampLook, TerrainStyle } from '@/types/terrain';
 
@@ -15,9 +15,9 @@ export function useSettlementStylePreviews() {
         let cancelled = false;
 
         const run = () => {
-            loadSettlementTextures()
-                .then((tex) => {
-                    if (!cancelled) setMap(renderSettlementPreviews(tex));
+            loadSettlementPreviews()
+                .then((made) => {
+                    if (!cancelled) setMap(made);
                 })
                 .catch(() => {});
         };

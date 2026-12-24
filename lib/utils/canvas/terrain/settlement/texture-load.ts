@@ -5,23 +5,26 @@ import { loadImage } from '@/lib/utils/common/image-decode';
 
 let cached: Promise<SettlementTextures> | null = null;
 
-/** Roof/biome textures for the editor's ghost and swatches (the render pass owns its own copy); retried after a failure. */
+/** Roof/biome textures of their own, for one use. */
+export async function readSettlementTextures(): Promise<SettlementTextures> {
+    const images = new Map<string, CanvasImageSource>();
+
+    await Promise.all(
+        Object.entries(SETTLEMENT_TEXTURE_FILES).map(async ([key, file]) => {
+            try {
+                images.set(key, (await loadImage(file)) as CanvasImageSource);
+            } catch {
+                // a missing texture keeps the flat fallback
+            }
+        })
+    );
+
+    return buildSettlementTextures(images, createCanvas(1, 1).getContext('2d')!, createCanvas);
+}
+
+/** Kept for the editor's ghost and swatches (the render pass owns its own copy); retried after a failure. */
 export function loadSettlementTextures(): Promise<SettlementTextures> {
-    cached ??= (async () => {
-        const images = new Map<string, CanvasImageSource>();
-
-        await Promise.all(
-            Object.entries(SETTLEMENT_TEXTURE_FILES).map(async ([key, file]) => {
-                try {
-                    images.set(key, (await loadImage(file)) as CanvasImageSource);
-                } catch {
-                    // a missing texture keeps the flat fallback
-                }
-            })
-        );
-
-        return buildSettlementTextures(images, createCanvas(1, 1).getContext('2d')!, createCanvas);
-    })().catch((err) => {
+    cached ??= readSettlementTextures().catch((err) => {
         cached = null;
 
         throw err;

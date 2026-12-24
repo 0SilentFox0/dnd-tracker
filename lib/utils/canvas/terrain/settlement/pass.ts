@@ -139,12 +139,15 @@ export function createSettlementPass(
         draw(last);
     }
 
-    function buildTextures(): void {
-        if (!texturesDirty) return;
+    /** Whether there was anything to build. */
+    function buildTextures(): boolean {
+        if (!texturesDirty) return false;
 
         painter.buildTextures();
         texturesDirty = false;
         sheets.markAll();
+
+        return true;
     }
 
     function goOn(): void {
@@ -171,12 +174,15 @@ export function createSettlementPass(
     function show(a: SettlementFrame): void {
         if (!s) return screen.clear(a);
 
-        buildTextures();
+        const start = performance.now();
+
+        // textures cost as much as a slice of painting; without them there is always time for a tile
+        const since = buildTextures() ? () => start : () => performance.now();
 
         sheets.follow(s, k(), a);
         water.update(s, painter.images);
 
-        const sheet = sheets.paint(s);
+        const sheet = sheets.paint(s, since());
 
         if (sheet) screen.draw(a, s, k(), sheet);
         else screen.clear(a);
