@@ -1,4 +1,5 @@
 export * from './artifacts';
+export * from './battle-map-config';
 export * from './battles';
 export * from './campaigns';
 export * from './character-classes';

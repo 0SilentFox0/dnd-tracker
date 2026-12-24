@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { battleMapSchema } from '../battle-map-config';
 import { battleMapInputSchema } from '../battle-maps';
-import { battleMapSchema } from '../battles';
 
 import { emptyMaze } from '@/lib/utils/battle/modes/maze/constants';
 

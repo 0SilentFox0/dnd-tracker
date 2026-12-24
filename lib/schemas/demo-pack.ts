@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { PAGE_KINDS } from '@/lib/constants/scenario';
 import { LOCATION_TEMPLATE_KEYS } from '@/lib/constants/world-location-templates';
-import { battleMapSchema } from '@/lib/schemas/battles';
+import { battleMapSchema } from '@/lib/schemas/battle-map-config';
 import { PicksSchema } from '@/lib/schemas/choices';
 import { hexColorSchema } from '@/lib/schemas/common';
 import { questSchema } from '@/lib/schemas/quests';

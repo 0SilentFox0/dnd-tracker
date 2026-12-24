@@ -3,10 +3,10 @@ import { z } from 'zod';
 import { PLAN_LIMITS } from '@/lib/constants/battle-plan';
 import {
     mapBackgroundSchema,
-    mapTerrainSchema,
     motionConfigSchema,
     weatherKindSchema,
-} from '@/lib/schemas/battles';
+} from '@/lib/schemas/battle-map-config';
+import { mapTerrainSchema } from '@/lib/schemas/battles';
 import type { BattlePlan } from '@/types/battle-plan';
 
 const STORED_URL = /^(https:\/\/\S+|\/battle-maps\/[\w.-]+\.(webp|jpg|png))$/;
