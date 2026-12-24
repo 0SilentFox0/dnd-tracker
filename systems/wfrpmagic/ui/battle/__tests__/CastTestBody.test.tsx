@@ -164,6 +164,14 @@ describe('CastTestBody', () => {
         ).toEqual(['Цілі', 'Дальність', 'Тривалість']);
     });
 
+    it('a range counted from the characteristics of the caster can be extended', () => {
+        expect(
+            directions({
+                spell: { targeting: { kind: 'ally', range: { formula: 'wp' } } },
+            })
+        ).toEqual(['Цілі', 'Дальність']);
+    });
+
     it('damage is offered to a magic missile only, whatever its overcast column says', () => {
         const targeting = { kind: 'enemy', range: 60 };
 

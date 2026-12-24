@@ -1,9 +1,15 @@
-import { type CastTargeting, TOUCH_FEET } from '@/lib/utils/battle/kit';
+import { TOUCH_FEET } from '@/lib/utils/battle/kit';
 import { isRecord } from '@/lib/utils/common/is-record';
+
+interface Reach {
+    kind: string;
+    /** Feet, or a formula of the caster's characteristics */
+    range?: number | { formula: string };
+}
 
 export interface ReachedSpell {
     executionMode?: string | null;
-    targeting?: CastTargeting;
+    targeting?: Reach;
     spellEffects?: readonly { kind: string }[];
 }
 
@@ -28,17 +34,17 @@ function lastsRounds(e: unknown): boolean {
 
 /** What a cast extension can change in a spell; a touch range never multiplies */
 export function reachOf(spell: ReachedSpell) {
-    const targeting: CastTargeting | undefined =
+    const targeting: Reach | undefined =
         spell.targeting ??
         (spell.executionMode === 'utility' ? undefined : { kind: 'enemy' });
 
-    const range =
-        targeting && 'range' in targeting ? targeting.range : undefined;
+    const range = targeting?.range;
 
     return {
         targets: !!targeting && COUNTED_TARGETS.has(targeting.kind),
         ranged: range !== undefined,
-        stretches: range !== undefined && range > TOUCH_FEET,
+        stretches:
+            typeof range === 'number' ? range > TOUCH_FEET : !!range,
         area: targeting?.kind === 'template',
         lasts: (spell.spellEffects ?? []).some(lastsRounds),
     };
