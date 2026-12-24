@@ -67,7 +67,7 @@ export function ChoiceSummary({
                 <DetailsButton
                     title={title}
                     text={text.trim()}
-                    className="pointer-coarse:-my-2.5"
+                    className="-my-2 pointer-coarse:-my-3.5"
                 />
             )}
         </p>

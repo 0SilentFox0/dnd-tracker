@@ -36,7 +36,7 @@ export function DetailsButton({ title, text, className }: DetailsButtonProps) {
                     setOpen(true);
                 }}
                 className={cn(
-                    'size-6 shrink-0 rounded-sm hover:bg-hud-line/20',
+                    'shrink-0 rounded-sm hover:bg-hud-line/20',
                     className
                 )}
             >
@@ -130,7 +130,7 @@ export function ChoiceCard({
                 <DetailsButton
                     title={name}
                     text={description}
-                    className="absolute top-1 right-1 pointer-coarse:top-0 pointer-coarse:right-0"
+                    className="absolute top-0.5 right-0.5 pointer-coarse:top-0 pointer-coarse:right-0"
                 />
             )}
             <RequirementList

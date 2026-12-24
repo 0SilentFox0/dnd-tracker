@@ -26,6 +26,20 @@ import {
     type PlayerQuizValues,
 } from '@/systems/d20/rules/quiz/player-quiz';
 
+const useBoardsDone = (
+    ready: boolean,
+    { combat, choices, hero }: ReturnType<typeof usePlayerQuizBoards>['board'],
+    data: Parameters<typeof boardDone>[1],
+    refs: Parameters<typeof boardDone>[2]
+) =>
+    useMemo(
+        () => ({
+            combatReady: ready && boardDone(combat, data, refs, hero),
+            choicesReady: ready && boardDone(choices, data, refs, hero),
+        }),
+        [ready, combat, choices, data, refs, hero]
+    );
+
 export function usePlayerQuiz(o: PlayerDraftFormOptions) {
     const draft = usePlayerDraftForm(o);
 
@@ -67,8 +81,6 @@ export function usePlayerQuiz(o: PlayerDraftFormOptions) {
         cls,
     });
 
-    const { hero } = board;
-
     const classBased = !!form.classes;
 
     const background = useQuizBackground(refs, choices);
@@ -79,14 +91,7 @@ export function usePlayerQuiz(o: PlayerDraftFormOptions) {
 
     const boardReady = refs.ready && !unclassed;
 
-    const [combatReady, choicesReady] = useMemo(
-        () =>
-            [board.combat, board.choices].map(
-                (items) =>
-                    boardReady && boardDone(items, choices.data, refs, hero)
-            ),
-        [boardReady, board.combat, board.choices, choices.data, refs, hero]
-    );
+    const boardsDone = useBoardsDone(boardReady, board, choices.data, refs);
 
     const quizValues: PlayerQuizValues = {
         draft: values,
@@ -95,10 +100,9 @@ export function usePlayerQuiz(o: PlayerDraftFormOptions) {
             hasArchetype: !!system?.identity.archetypes,
             hasBackgrounds,
             scoresValid: scoreStatus.valid,
-            combatReady,
             skillsReady:
                 boardReady && classPick.picked.length === classPick.target,
-            choicesReady,
+            ...boardsDone,
         },
     };
 

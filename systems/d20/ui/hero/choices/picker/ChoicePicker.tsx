@@ -137,6 +137,46 @@ export function ChoicePicker({
     );
 }
 
+/** Choices the picked feat or option opens, under its card */
+function BroughtChoices({
+    id,
+    choice,
+    value,
+    ctx,
+    onChange,
+}: {
+    id: string;
+    choice: Choice;
+    value: ChoicePick[];
+    ctx: PickerContext;
+    onChange: (next: ChoicePick[]) => void;
+}) {
+    const picked = value.find((p) => p.id === id);
+
+    const own = picked && broughtBy(choice, picked, ctx);
+
+    if (!picked || !own?.choices.length) return null;
+
+    const setNested = (picks: Picks) =>
+        onChange(value.map((p) => (p.id === id ? { ...p, picks } : p)));
+
+    return (
+        <div className="ml-4 space-y-3 border-l border-hud-line/40 pl-3">
+            {own.choices.map((c) => (
+                <ChoicePicker
+                    key={c.id}
+                    choice={c}
+                    value={picked.picks?.[c.id] ?? []}
+                    onChange={(list) =>
+                        setNested({ ...picked.picks, [c.id]: list })
+                    }
+                    ctx={{ ...ctx, level: ctx.totalLevel, columns: [] }}
+                />
+            ))}
+        </div>
+    );
+}
+
 function FeatList({
     choice,
     value,
@@ -153,37 +193,7 @@ function FeatList({
 }) {
     const t = useTranslations('choices');
 
-    /** choices the pick opens, under its card */
-    const brought = (id: string) => {
-        const picked = value.find((p) => p.id === id);
-
-        if (!picked) return null;
-
-        const own = broughtBy(choice, picked, ctx);
-
-        if (!own?.choices.length) return null;
-
-        const setNested = (picks: Picks) =>
-            actions.onChange(
-                value.map((p) => (p.id === id ? { ...p, picks } : p))
-            );
-
-        return (
-            <div className="ml-4 space-y-3 border-l border-hud-line/40 pl-3">
-                {own.choices.map((c) => (
-                    <ChoicePicker
-                        key={c.id}
-                        choice={c}
-                        value={picked.picks?.[c.id] ?? []}
-                        onChange={(list) =>
-                            setNested({ ...picked.picks, [c.id]: list })
-                        }
-                        ctx={{ ...ctx, level: ctx.totalLevel, columns: [] }}
-                    />
-                ))}
-            </div>
-        );
-    };
+    const own = { choice, value, ctx, onChange: actions.onChange };
 
     const entries: CardEntry[] = [
         ...(choice.options ?? []).map((o) => ({
@@ -204,7 +214,7 @@ function FeatList({
                             description: o.description,
                         }}
                     />
-                    {brought(o.id)}
+                    <BroughtChoices id={o.id} {...own} />
                 </div>
             ),
         })),
@@ -250,7 +260,7 @@ function FeatList({
                             }}
                             requirements={{ items: requirements }}
                         />
-                        {brought(f.id)}
+                        <BroughtChoices id={f.id} {...own} />
                     </div>
                 ),
             };
