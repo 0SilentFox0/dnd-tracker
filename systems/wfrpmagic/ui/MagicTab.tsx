@@ -5,12 +5,14 @@ import { useTranslations } from 'next-intl';
 import { useProfile } from '@/components/character-profile/ProfileContext';
 import { HudSection } from '@/components/hud/form';
 import { EmptySpellBook } from '@/components/spells/book/SpellBookPages';
+import { useCampaignRules } from '@/lib/hooks/systems-kit';
 import {
     groupSpellsBySchool,
     NO_SCHOOL,
 } from '@/lib/utils/spells/group-by-school';
 import { SHEET_SLOT, type SheetWfrpBlock } from '@/systems/wfrp/rules/public';
 import { skillLabel } from '@/systems/wfrp/ui/public';
+import { castCnOf } from '@/systems/wfrpmagic/rules/cast-test';
 import { KnownSpellsEditor } from '@/systems/wfrpmagic/ui/spells/KnownSpellsEditor';
 
 const CHANNELLING = 'channelling';
@@ -33,6 +35,8 @@ export function MagicTab() {
     const tk = useTranslations('wfrpMagic.ui.kind');
 
     const tg = useTranslations('gameTerms');
+
+    const { data: rules } = useCampaignRules(campaignId);
 
     const groups = groupSpellsBySchool(sheet.spells);
 
@@ -84,7 +88,10 @@ export function MagicTab() {
                                         <span>{s.name}</span>
                                         {magic && (
                                             <span className="text-xs text-hud-muted">
-                                                {t('cn', { cn: magic.cn })} ·{' '}
+                                                {t('cn', {
+                                                    cn: castCnOf(magic, rules),
+                                                })}{' '}
+                                                ·{' '}
                                                 {tk(magic.kind)}
                                             </span>
                                         )}

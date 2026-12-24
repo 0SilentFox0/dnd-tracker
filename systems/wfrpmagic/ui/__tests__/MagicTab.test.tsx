@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { cleanup, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { sheetFixture } from '@/components/character-profile/__tests__/sheet-fixture';
 import { ProfileProvider } from '@/components/character-profile/ProfileContext';
@@ -11,6 +11,13 @@ import type { CharacterSheet } from '@/types/characters';
 import type { BookSpell } from '@/types/spells';
 
 enableRealIntl();
+
+const campaign = vi.hoisted(() => ({ preset: 'legacy' }));
+
+vi.mock('@/lib/hooks/systems-kit', async (actual) => ({
+    ...(await actual<object>()),
+    useCampaignRules: () => ({ data: { edition: campaign } }),
+}));
 
 const spell = (
     id: string,
@@ -84,6 +91,20 @@ describe('wfrp MagicTab', () => {
         expect(screen.getByText('СН 0 · Дрібна')).toBeTruthy();
         expect(screen.getByText('Інше')).toBeTruthy();
         expect(screen.queryByText(/слот/i)).toBeNull();
+    });
+
+    it('canon: a petty spell shows the casting number of the test, none', () => {
+        campaign.preset = 'canon5e';
+        mount(
+            sheet([
+                spell('1', 'Fireball', 'Fire', { cn: 6, kind: 'arcane' }),
+                spell('2', 'Sting', 'Fire', { cn: 9, kind: 'petty' }),
+            ])
+        );
+        campaign.preset = 'legacy';
+
+        expect(screen.getByText('СН 6 · Аркана')).toBeTruthy();
+        expect(screen.getByText('СН 0 · Дрібна')).toBeTruthy();
     });
 
     it('shows the Language (Magick) target and Channelling falling back to WP', () => {
