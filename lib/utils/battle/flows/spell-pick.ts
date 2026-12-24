@@ -41,6 +41,10 @@ import {
     spellWideningOf,
 } from '@/lib/utils/battle/spell/spell-targeting';
 import { matchesTargetFilter } from '@/lib/utils/battle/spell/target-filter';
+import {
+    inReachOf,
+    spellHeals,
+} from '@/lib/utils/battle/spell/targeting/healing';
 import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -310,7 +314,9 @@ export function buildSpellPick(
                 }),
             }),
         ...(destination &&
+            onMap &&
             targetMode === 'single' && { destination: { feet: destination.feet } }),
+        ...(spellHeals(s.spellEffects) && { heals: true }),
         ...(passenger && { passenger: true }),
         ...(choose && { options: choose.options.map(describeEffect) }),
         ...(choice && { choice }),
@@ -349,7 +355,7 @@ export function spellAimTargets(
     aim: GridPoint
 ): BattleParticipant[] {
     if (pick.skillRadius)
-        return skillRadiusArea(scene, pick.skillRadius, aim).targets;
+        return skillRadiusArea(scene, pick.skillRadius, aim, pick.heals).targets;
 
     const targets = pick.template
         ? templateArea(
@@ -358,7 +364,8 @@ export function spellAimTargets(
               scene.caster,
               pick.template,
               aim,
-              scene.rules
+              scene.rules,
+              inReachOf(scene.caster, pick.heals, scene.map)
           ).targets
         : [];
 

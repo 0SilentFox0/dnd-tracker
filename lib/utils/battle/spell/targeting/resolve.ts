@@ -66,7 +66,7 @@ function resolveSkillWidened(
             map,
             ps,
             caster,
-            skillAllTargets(ps, caster, targeting.kind, map)
+            skillAllTargets(ps, caster, targeting.kind, map, spell.heals)
         );
 
         return all.length > 0
@@ -78,7 +78,11 @@ function resolveSkillWidened(
         return resolveSkillRadius(
             { map: live.map, participants: ps, caster, rules: live.rules },
             { side: targeting.kind, maxTargets: skill.maxTargets },
-            { cell: mapCtx?.targetCell, range: targeting.range }
+            {
+                cell: mapCtx?.targetCell,
+                range: targeting.range,
+                heals: spell.heals,
+            }
         );
 
     return null;
@@ -190,6 +194,7 @@ function resolveRaw(
                     castLevel: mapCtx?.castLevel,
                 },
                 rules: live.rules,
+                heals: spell.heals,
             }),
             ps,
             caster

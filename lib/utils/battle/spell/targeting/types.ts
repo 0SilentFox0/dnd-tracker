@@ -13,6 +13,8 @@ export interface SpellRef {
     id: string;
     groupId: string | null;
     level: number;
+    /** The spell only heals: dying allies are among its targets */
+    heals?: boolean;
 }
 
 export interface SkillSpellTargeting {

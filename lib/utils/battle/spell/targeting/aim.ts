@@ -15,6 +15,7 @@ import {
 } from '@/lib/utils/battle/grid/template';
 import { modeAimHiddenText } from '@/lib/utils/battle/modes/engine';
 import { matchesTargetFilter } from '@/lib/utils/battle/spell/target-filter';
+import { inReachOf } from '@/lib/utils/battle/spell/targeting/healing';
 import { skillRadiusArea } from '@/lib/utils/battle/spell/targeting/skill-widening';
 import {
     type AimScene,
@@ -45,11 +46,12 @@ export interface TemplateAim {
     aim: GridPoint | undefined;
     level: FilterLevel;
     rules: Ruleset;
+    heals?: boolean;
 }
 
 export function resolveTemplate(
     targeting: TemplateTargeting,
-    { ps, caster, map, aim, level, rules }: TemplateAim
+    { ps, caster, map, aim, level, rules, heals }: TemplateAim
 ): SpellTargetResolution {
     const passing = (targets: BattleParticipant[]) =>
         targets
@@ -63,6 +65,8 @@ export function resolveTemplate(
 
     const grid = gridOf(map);
 
+    const reached = inReachOf(caster, heals, map);
+
     if (targeting.shape === 'emanation') {
         const centre = cellsOf(caster, grid)[0];
 
@@ -72,7 +76,8 @@ export function resolveTemplate(
             caster,
             targeting,
             centre,
-            rules
+            rules,
+            reached
         );
 
         return { ok: true, targetIds: passing(targets), cells, centre };
@@ -108,7 +113,8 @@ export function resolveTemplate(
         caster,
         targeting,
         aim,
-        rules
+        rules,
+        reached
     );
 
     if (cells.length === 0)
@@ -125,7 +131,7 @@ export function resolveTemplate(
 export function resolveSkillRadius(
     scene: AimScene,
     radius: SkillRadius,
-    aim: { cell?: GridPoint; range?: number }
+    aim: { cell?: GridPoint; range?: number; heals?: boolean }
 ): SpellTargetResolution {
     const grid = gridOf(scene.map);
 
@@ -152,7 +158,12 @@ export function resolveSkillRadius(
     if (!wallsAllowAim(scene.map, scene.caster, aim.cell))
         return fail(textRef(REJECT.targetUnreachable));
 
-    const { cells, targets } = skillRadiusArea(scene, radius, aim.cell);
+    const { cells, targets } = skillRadiusArea(
+        scene,
+        radius,
+        aim.cell,
+        aim.heals
+    );
 
     return {
         ok: true,

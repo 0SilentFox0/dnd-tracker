@@ -6,6 +6,7 @@ import {
 import { sightedTargets } from '@/lib/utils/battle/grid/sight';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import type { TargetingCtx } from '@/lib/utils/battle/spell/targeting/context';
+import { inReachOf } from '@/lib/utils/battle/spell/targeting/healing';
 import { resolvePicked } from '@/lib/utils/battle/spell/targeting/picked';
 import {
     fail,
@@ -30,6 +31,9 @@ const sighted = (
 ) => sightedTargets(ctx.map, ctx.ps, ctx.caster, ids(ctx, filter));
 
 const sideOf = (ctx: TargetingCtx) => ctx.caster.basicInfo.side;
+
+const reached = ({ caster, spell, map }: TargetingCtx) =>
+    inReachOf(caster, spell.heals, map);
 
 const allyDead: Handler<'allyDead'> = (_t, ctx) => {
     const { picked } = ctx;
@@ -59,7 +63,7 @@ export const KIND_HANDLERS: { [K in Kind]: Handler<K> } = {
         ok: true,
         targetIds: ids(
             ctx,
-            (p) => isTargetable(p) && p.basicInfo.side === sideOf(ctx)
+            (p) => reached(ctx)(p) && p.basicInfo.side === sideOf(ctx)
         ),
     }),
     allEnemies: (_t, ctx) => ({
@@ -71,7 +75,7 @@ export const KIND_HANDLERS: { [K in Kind]: Handler<K> } = {
     }),
     everyone: (_t, ctx) => ({
         ok: true,
-        targetIds: sighted(ctx, isTargetable),
+        targetIds: sighted(ctx, reached(ctx)),
     }),
     allAlliesDead,
     allyDead,

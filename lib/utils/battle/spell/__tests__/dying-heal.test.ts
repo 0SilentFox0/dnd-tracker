@@ -4,6 +4,7 @@ import { CombatStatus, ParticipantSide } from '@/lib/constants/battle';
 import { makeParticipant, seq } from '@/lib/utils/abilities/__tests__/fixtures';
 import { castSpell } from '@/lib/utils/battle/spell';
 import { resolveSpellTargets } from '@/lib/utils/battle/spell/spell-targeting';
+import { spellHeals } from '@/lib/utils/battle/spell/targeting/healing';
 import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { type Ruleset } from '@/lib/utils/rules';
@@ -88,6 +89,115 @@ describe('лікування героя, що вмирає', () => {
                 ['a']
             ).ok
         ).toBe(false);
+    });
+
+    describe('a mass heal reaches the dying', () => {
+        const heals = { ...cure, heals: true };
+
+        const map = { cols: 20, rows: 20, background: null, opacity: 0.3 };
+
+        const on = <T extends ReturnType<typeof caster>>(p: T, x: number): T => ({
+            ...p,
+            battleData: { ...p.battleData, position: { x, y: 5 } },
+        });
+
+        const foe = () => ({
+            ...downed(),
+            basicInfo: {
+                ...downed().basicInfo,
+                id: 'f',
+                side: ParticipantSide.ENEMY,
+            },
+        });
+
+        const circle = {
+            kind: 'template',
+            shape: 'circle',
+            size: 30,
+            side: 'ally',
+            maxTargets: 6,
+            range: 60,
+        } as const;
+
+        const reached = (
+            spell: CastableSpell & { heals?: boolean },
+            targeting: Parameters<typeof resolveSpellTargets>[3]
+        ) => {
+            const c = on(caster(), 2);
+
+            const r = resolveSpellTargets(
+                [c, on(downed(), 4), on(foe(), 5)],
+                c,
+                spell,
+                targeting,
+                [],
+                { map, rules, targetCell: { x: 4, y: 5 } }
+            );
+
+            return r.ok && [...r.targetIds].sort();
+        };
+
+        it.each([
+            ['all allies', { kind: 'allAllies' } as const],
+            ['a template', circle],
+        ])('%s: the dying ally, not the dying foe', (_name, targeting) => {
+            expect(reached(heals, targeting)).toEqual(['a', 'c']);
+            expect(reached(cure, targeting)).toEqual(['c']);
+        });
+
+        it('only a spell that heals its targets and hurts nobody counts', () => {
+            const heal = cure.definition.effects;
+
+            const hurt = {
+                kind: 'dealDamage',
+                amount: 5,
+                damageType: 'fire',
+            } as const;
+
+            const leech = {
+                kind: 'heal',
+                target: 'self',
+                amount: 5,
+            } as const;
+
+            expect(spellHeals(heal)).toBe(true);
+            expect(spellHeals([...heal, hurt])).toBe(false);
+            expect(spellHeals([leech])).toBe(false);
+            expect(spellHeals(undefined)).toBe(false);
+        });
+
+        it('one pool is shared with the dying ally, who comes round', () => {
+            const c = caster();
+
+            const r = castSpell({
+                caster: c,
+                spell: {
+                    ...cure,
+                    definition: {
+                        ...cure.definition,
+                        dice: 0,
+                        targeting: { kind: 'allAllies' },
+                        effects: [{ kind: 'heal', amount: 10, pool: true }],
+                    },
+                },
+                targetIds: ['c', 'a'],
+                allParticipants: [c, downed()],
+                currentRound: 1,
+                battleId: 'b',
+                diceRolls: [],
+                rng: seq(0.5),
+                rules,
+            });
+
+            const a = r.allParticipantsUpdated.find(
+                (p) => p.basicInfo.id === 'a'
+            );
+
+            expect(a?.combatStats).toMatchObject({
+                currentHp: 10,
+                status: CombatStatus.ACTIVE,
+            });
+        });
     });
 
     it('зцілення будить героя й чистить кидки смерті', () => {

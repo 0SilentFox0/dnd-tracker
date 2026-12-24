@@ -25,6 +25,7 @@ import {
     pacifiedBlock,
     resolveSpellTargets,
 } from '@/lib/utils/battle/spell/spell-targeting';
+import { spellHeals } from '@/lib/utils/battle/spell/targeting/healing';
 import { TARGET_MISSING } from '@/lib/utils/battle/spell/targeting/types';
 import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import { BattleRuleError, ruleErrorOf } from '@/lib/utils/battle/store';
@@ -36,6 +37,11 @@ import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { BattleParticipant } from '@/types/battle';
 import type { GridPoint } from '@/types/battle-grid';
+
+const refOf = (spell: Spellcast) => ({
+    ...spell,
+    heals: spellHeals(spell.definition.effects),
+});
 
 function assertTargetsNotPacified(
     ctx: BattleMutationContext,
@@ -187,7 +193,7 @@ export function assertTargetsFound(
     const found = resolveSpellTargets(
         order,
         caster,
-        spell,
+        refOf(spell),
         resolveTargeting(spell.definition.targeting, caster),
         data.targetIds,
         {
@@ -241,7 +247,7 @@ export function resolveCastTargets(
     const resolution = resolveSpellTargets(
         order,
         caster,
-        spell,
+        refOf(spell),
         targeting,
         data.targetIds,
         {

@@ -1,5 +1,5 @@
 import { amountSegment, damageTypeSegment } from '../labels';
-import { healPoolShares } from './heal-pool';
+import { canBeHealed, healPoolShares } from './heal-pool';
 import type { EffectApplyInput, EffectApplyResult } from './types';
 
 import { CombatStatus } from '@/lib/constants/battle';
@@ -31,7 +31,6 @@ import {
 import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
 import { isLethal, lethalAmount } from '@/lib/utils/battle/damage/lethal';
 import { regenSuppressed } from '@/lib/utils/battle/damage/regen-guard';
-import { isDying } from '@/lib/utils/battle/death-saves';
 import { keepsDown } from '@/lib/utils/battle/participant/state';
 import {
     applyResistance,
@@ -250,7 +249,7 @@ export function applyHeal(
     for (const id of input.targetIds) {
         const t = findParticipant(ps, id);
 
-        if (!t || (!isActive(t) && !effect.revive && !isDying(t))) continue;
+        if (!t || !canBeHealed(t, effect)) continue;
 
         if (regenSuppressed(t, effect.unlessDamagedBy)) {
             messages.push(

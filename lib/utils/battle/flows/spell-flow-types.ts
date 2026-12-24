@@ -22,6 +22,8 @@ export interface SpellPick {
     template?: SpellTemplate;
     range?: number;
     zone?: boolean;
+    /** The spell only heals: dying allies are among its targets */
+    heals?: boolean;
     skillRadius?: SkillRadius;
     chain?: SpellChain;
     filter?: SpellTargetFilter;

@@ -156,7 +156,13 @@ export function useSpellBookTargets(
                   map,
                   order,
                   caster,
-                  skillAllTargets(order, caster, flow.pick.targetSide, map)
+                  skillAllTargets(
+                      order,
+                      caster,
+                      flow.pick.targetSide,
+                      map,
+                      flow.pick.heals
+                  )
               )
             : [];
 

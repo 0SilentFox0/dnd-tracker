@@ -2,10 +2,7 @@ import { DEFAULT_AREA_TARGETS } from '@/lib/constants/abilities';
 import { SKILL_AREA_RADIUS_FEET } from '@/lib/constants/battle';
 import { textRef } from '@/lib/i18n/text-ref';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
-import {
-    isActive,
-    isTargetable,
-} from '@/lib/utils/abilities/engine/core/participants';
+import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import type { FlagEffect } from '@/lib/utils/abilities/schema';
 import { footprintDistance, gridOf } from '@/lib/utils/battle/grid/geometry';
 import { cellsOf, isOnMap } from '@/lib/utils/battle/grid/occupancy';
@@ -14,6 +11,7 @@ import { isHostile } from '@/lib/utils/battle/modes/engine';
 import { canInteract } from '@/lib/utils/battle/participant/off-map';
 import { isReserved } from '@/lib/utils/battle/participant/reserve';
 import { casterPicksSlot } from '@/lib/utils/battle/spell/picks-slot';
+import { inReachOf } from '@/lib/utils/battle/spell/targeting/healing';
 import {
     type AimScene,
     fail,
@@ -81,12 +79,15 @@ export function skillAllTargets(
     ps: BattleParticipant[],
     caster: BattleParticipant,
     side: 'ally' | 'enemy',
-    map?: BattleMapConfig | null
+    map?: BattleMapConfig | null,
+    heals?: boolean
 ): string[] {
+    const reached = inReachOf(caster, heals, map);
+
     return ps
         .filter(
             (p) =>
-                isTargetable(p) &&
+                reached(p) &&
                 !isReserved(p) &&
                 canInteract(caster, p) &&
                 !isHostile(map, caster, p) === (side === 'ally')
@@ -102,7 +103,8 @@ export const SKILL_AREA_TEMPLATE: SpellTemplate = {
 export function skillRadiusArea(
     { map, participants, caster, rules }: AimScene,
     radius: SkillRadius,
-    aim: GridPoint
+    aim: GridPoint,
+    heals?: boolean
 ): { cells: string[]; targets: BattleParticipant[] } {
     const { cells, targets } = templateArea(
         map,
@@ -110,7 +112,8 @@ export function skillRadiusArea(
         caster,
         SKILL_AREA_TEMPLATE,
         aim,
-        rules
+        rules,
+        inReachOf(caster, heals, map)
     );
 
     const sided = targets.filter(

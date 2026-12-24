@@ -9,6 +9,7 @@ import { healFlagsOf } from '@/lib/utils/abilities/engine/core/heal-flags';
 import {
     findParticipant,
     isActive,
+    isDying,
 } from '@/lib/utils/abilities/engine/core/participants';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import type { BattleParticipant } from '@/types/battle';
@@ -52,6 +53,12 @@ export function splitHealPool(
     return given;
 }
 
+/** The dead only by a reviving effect, the dying by any */
+export const canBeHealed = (
+    t: BattleParticipant,
+    { revive }: Pick<Extract<Effect, { kind: 'heal' }>, 'revive'>
+): boolean => isActive(t) || !!revive || isDying(t);
+
 export function healPoolShares(
     input: EffectApplyInput<Extract<Effect, { kind: 'heal' }>>,
     owner: BattleParticipant
@@ -62,9 +69,16 @@ export function healPoolShares(
         const t = findParticipant(input.participants, id);
 
         return t &&
-            isActive(t) &&
+            canBeHealed(t, effect) &&
             !healFlagsOf(input.participants, id).blocked
-            ? [{ id, room: t.combatStats.maxHp - t.combatStats.currentHp }]
+            ? [
+                  {
+                      id,
+                      room:
+                          t.combatStats.maxHp -
+                          Math.max(0, t.combatStats.currentHp),
+                  },
+              ]
             : [];
     });
 

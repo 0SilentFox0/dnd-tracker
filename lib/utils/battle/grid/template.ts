@@ -348,14 +348,15 @@ export function participantsInCells(
     participants: BattleParticipant[],
     cells: string[],
     from: GridPoint,
-    grid: GridKind
+    grid: GridKind,
+    accepts: (p: BattleParticipant) => boolean = isTargetable
 ): BattleParticipant[] {
     const set = new Set(cells);
 
     return participants
         .filter(
             (p) =>
-                isTargetable(p) &&
+                accepts(p) &&
                 isOnMap(p) &&
                 cellsOf(p, grid).some((c) => set.has(cellKey(c)))
         )
@@ -438,7 +439,8 @@ export function templateArea(
     caster: BattleParticipant,
     template: SpellTemplate,
     aim: GridPoint,
-    rules: Ruleset
+    rules: Ruleset,
+    accepts?: (p: BattleParticipant) => boolean
 ): { cells: string[]; targets: BattleParticipant[] } {
     const grid = gridOf(map);
 
@@ -454,7 +456,8 @@ export function templateArea(
             isCenteredTemplate(template) || origin.length === 0
                 ? aim
                 : apexOf(origin, aim, grid),
-            grid
+            grid,
+            accepts
         ),
     };
 }
