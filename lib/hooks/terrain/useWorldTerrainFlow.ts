@@ -1,11 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { terrainKeys } from './keys';
 import { useMapOwner } from './useMapOwner';
+import { useStoppableJob } from './useStoppableJob';
 import { openBlank, type OpenedScene, openStored, randomSeed } from './world-scenes';
 
 import { getTerrainScene } from '@/lib/api/terrain';
@@ -60,15 +61,7 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
     const sessions = useRef(0);
 
     /** The generation the DM waits for. */
-    const running = useRef<AbortController | null>(null);
-
-    const stop = () => {
-        running.current?.abort();
-        running.current = null;
-        setBusy(false);
-    };
-
-    useEffect(() => () => running.current?.abort(), []);
+    const generation = useStoppableJob(setBusy);
 
     const argsRef = useRef(args);
 
@@ -148,24 +141,14 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
 
         if (target && !(await confirmReplace(t('description')))) return;
 
-        const job = new AbortController();
+        await generation.run(async (signal) => {
+            const [record, result] = await Promise.all([target ? loadRecord(target) : null, generate({ ...req, size }, signal)]);
 
-        running.current?.abort();
-        running.current = job;
-        setBusy(true);
-
-        try {
-            const [record, result] = await Promise.all([target ? loadRecord(target) : null, generate({ ...req, size }, job.signal)]);
-
-            if (job.signal.aborted) return;
+            if (signal.aborted) return;
 
             setDialogOpen(false);
             begin({ scene: result.scene, masks: result.masks, unsaved: true, sceneVersion: record?.sceneVersion ?? 0 });
-        } catch (error) {
-            if (!job.signal.aborted) throw error;
-        } finally {
-            if (running.current === job) stop();
-        }
+        });
     };
 
     const close = () => {
@@ -200,12 +183,12 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
         dialog: {
             open: dialogOpen,
             onOpenChange: (next: boolean) => {
-                if (!next) stop();
+                if (!next) generation.stop();
 
                 setDialogOpen(next);
             },
             onAccept: accept,
-            onStop: stop,
+            onStop: generation.stop,
             generate,
             initialSeed: randomSeed,
             worldScale,

@@ -4,9 +4,10 @@ import { type RefObject, useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl';
 
 import { useDrawFrames } from './useDrawFrames';
+import { useStrokeStamps } from './useStrokeStamps';
 
 import { useReducedMotion, useWebglContext } from '@/lib/hooks/common';
-import { createTerrainAssetCache, loadPlacedStamps, loadTerrainAssets } from '@/lib/utils/canvas/terrain/assets';
+import { createTerrainAssetCache, loadTerrainAssets } from '@/lib/utils/canvas/terrain/assets';
 import { createTerrainRenderer, type TerrainRenderer } from '@/lib/utils/canvas/terrain/renderer';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
@@ -80,38 +81,7 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
         });
     }, [scheduleDraw, usable]);
 
-    /** The scene whose stamps are on the picture or about to be. */
-    const latest = useRef<TerrainScene | null>(null);
-
-    const queued = useRef(false);
-
-    /** Draws the stamps of an unfinished stroke; the points of one pointer event cost one update. */
-    const showStamps = useCallback(
-        (scene: TerrainScene) => {
-            latest.current = scene;
-
-            if (queued.current) return;
-
-            queued.current = true;
-
-            const show = () => {
-                const current = usable();
-
-                if (!current || !latest.current) return;
-
-                current.setStamps(latest.current.stamps, assets.current.stamps);
-                scheduleDraw();
-            };
-
-            queueMicrotask(() => {
-                queued.current = false;
-                show();
-
-                if (latest.current) void loadPlacedStamps(latest.current, assets.current)?.then(show);
-            });
-        },
-        [scheduleDraw, usable]
-    );
+    const { latestRef, showStamps } = useStrokeStamps(usable, assets, scheduleDraw);
 
     // Created in an effect so StrictMode's mount/unmount/mount re-creates it on the same canvas.
     useEffect(() => {
@@ -152,7 +122,7 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
         (scene: TerrainScene) => {
             if (!renderer) return;
 
-            latest.current = scene;
+            latestRef.current = scene;
 
             let cancelled = false;
 
@@ -161,7 +131,7 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
                     if (!done) return;
 
                     // a stroke may have gone further while the images were loading
-                    if (latest.current && latest.current !== scene) renderer.setStamps(latest.current.stamps, assets.current.stamps);
+                    if (latestRef.current && latestRef.current !== scene) renderer.setStamps(latestRef.current.stamps, assets.current.stamps);
 
                     // loadTerrainAssets already ran setScene; masks are uploaded once, later edits arrive through redraw
                     if (!renderer.hasMasks(masks)) renderer.uploadMasks(masks);
@@ -183,7 +153,7 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
                 cancelled = true;
             };
         },
-        [renderer, builtFor, masks, scheduleDraw]
+        [renderer, builtFor, masks, scheduleDraw, latestRef]
     );
 
     const restoring = lost || builtFor !== generation || (generation > 0 && (!renderer || filled !== renderer));

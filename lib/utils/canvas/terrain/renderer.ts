@@ -19,6 +19,14 @@ import type { AtlasTone, TerrainScene } from '@/types/terrain';
 
 export type { TerrainRenderer };
 
+function beginFrame(gl: WebGL2RenderingContext, w: number, h: number): void {
+    gl.viewport(0, 0, w, h);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+}
+
 /** `sharedWorker` runs the auto-stamp scatter; without it the renderer has a worker of its own, closed by `dispose`. */
 export function createTerrainRenderer(canvas: HTMLCanvasElement, sharedWorker?: TerrainWorker): TerrainRenderer | null {
     const ctx0 = getGl2(canvas);
@@ -99,11 +107,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement, sharedWorker?: 
 
         const lifted = frame.scene.mode === 'world';
 
-        gl.viewport(0, 0, w, h);
-        gl.clearColor(0, 0, 0, 0);
-        gl.clear(gl.COLOR_BUFFER_BIT);
-        gl.enable(gl.BLEND);
-        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        beginFrame(gl, w, h);
 
         if (lifted) {
             world.drawGround(frame);

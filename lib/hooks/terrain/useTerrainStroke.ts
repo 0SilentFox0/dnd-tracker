@@ -38,19 +38,49 @@ function areaOf({ x, y, radius }: Dab): DirtyRect {
     return { x0: Math.floor(x - r), y0: Math.floor(y - r), x1: Math.ceil(x + r) + 1, y1: Math.ceil(y + r) + 1 };
 }
 
+interface Stroke {
+    last: TerrainPoint;
+    tiles: ReturnType<typeof createTileLog>;
+    stampsBefore: TerrainScene['stamps'];
+    counter: number;
+    index: { of: TerrainScene['stamps']; stamps: StampIndex } | null;
+}
+
+/** The scene with the stamps of one more point of the stroke, or null when none fits there. */
+function sprayed(scene: TerrainScene, stroke: Stroke, { center, type, brush }: { center: TerrainPoint; type: string; brush: TerrainBrush }): TerrainScene | null {
+    if (stroke.index?.of !== scene.stamps) stroke.index = { of: scene.stamps, stamps: createStampIndex(scene.stamps) };
+
+    const { index } = stroke;
+
+    const added = scatterStamps({
+        style: scene.style,
+        type,
+        center,
+        radius: brush.size,
+        density: brush.density,
+        existing: index.stamps,
+        seed: scene.seed + stroke.counter++,
+        minGap: MIN_STAMP_GAP,
+        size: scene.size,
+    });
+
+    if (added.length === 0) return null;
+
+    const stamps = [...scene.stamps, ...added];
+
+    index.stamps.add(added);
+    index.of = stamps;
+
+    return { ...scene, stamps };
+}
+
 /** One stroke of a core tool: material, stamps or the eraser; from press to release it is one undo step. */
 export function useTerrainStroke({ draft, tool, settings, scale, onPainted, onSprayed, onDone }: Args) {
     const { maskSet } = draft;
 
     const { brush, material, materialErase, stampType } = settings;
 
-    const stroke = useRef<{
-        last: TerrainPoint;
-        tiles: ReturnType<typeof createTileLog>;
-        stampsBefore: TerrainScene['stamps'];
-        counter: number;
-        index: { of: TerrainScene['stamps']; stamps: StampIndex } | null;
-    } | null>(null);
+    const stroke = useRef<Stroke | null>(null);
 
     const paintAt = (dab: Dab, target: number | 'all', touchedNow: Set<number>): DirtyRect | null => {
         const indices = target === 'all' ? draft.current().materials.map((_, i) => i) : [target];
@@ -102,31 +132,9 @@ export function useTerrainStroke({ draft, tool, settings, scale, onPainted, onSp
 
         if (!state || !stampType) return;
 
-        const current = draft.current();
+        const next = sprayed(draft.current(), state, { center: p, type: stampType, brush });
 
-        if (state.index?.of !== current.stamps) state.index = { of: current.stamps, stamps: createStampIndex(current.stamps) };
-
-        const { index } = state;
-
-        const added = scatterStamps({
-            style: current.style,
-            type: stampType,
-            center: p,
-            radius: brush.size,
-            density: brush.density,
-            existing: index.stamps,
-            seed: current.seed + state.counter++,
-            minGap: MIN_STAMP_GAP,
-            size: current.size,
-        });
-
-        if (added.length === 0) return;
-
-        const stamps = [...current.stamps, ...added];
-
-        index.stamps.add(added);
-        index.of = stamps;
-        onSprayed({ ...current, stamps });
+        if (next) onSprayed(next);
     };
 
     return {

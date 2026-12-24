@@ -4,10 +4,11 @@ import { useRef, useState } from 'react';
 
 import type { MaskEdit, TerrainEditorApi, TerrainPoint, TerrainPointerPhase, TerrainToolDef } from './editor-types';
 import { useTerrainBrush } from './useTerrainBrush';
-import { useTerrainDraft } from './useTerrainDraft';
+import { type TerrainDraft, useTerrainDraft } from './useTerrainDraft';
 import { useTerrainHistory } from './useTerrainHistory';
 import { useTerrainStroke } from './useTerrainStroke';
 
+import type { HistoryStep } from '@/lib/utils/terrain/history';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import { growMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { createTileLog } from '@/lib/utils/terrain/mask/tiles';
@@ -24,6 +25,35 @@ interface Args {
     /** Stamps of a stroke still being drawn: the picture shows them, React gets the scene with the release. */
     onStampsChanged?: (scene: TerrainScene) => void;
     groundOf?: (p: TerrainPoint) => TerrainPoint;
+}
+
+/** Writes of a mode's tool to the masks; `commit` makes them one step. */
+function createMaskEdit(draft: TerrainDraft, record: (step: HistoryStep) => void, onMasksChanged: Args['onMasksChanged']): MaskEdit {
+    const { maskSet } = draft;
+
+    const tiles = createTileLog(maskSet);
+
+    return {
+        write(area, fn, only) {
+            const touched = only ?? maskSet.data.map((_, i) => i);
+
+            growMaskSet(maskSet, Math.max(-1, ...touched) + 1);
+            tiles.remember(area, touched);
+
+            const rect = fn(maskSet) ?? area;
+
+            for (const m of touched) draft.touchMask(m);
+
+            onMasksChanged?.(rect, touched);
+        },
+        commit() {
+            const diff = tiles.diff();
+
+            tiles.clear();
+
+            if (diff.length > 0) record({ kind: 'mask', diff });
+        },
+    };
 }
 
 // Pointer coordinates are in scene units.
@@ -83,31 +113,7 @@ export function useTerrainEditor({
         else record({ kind: 'scene', before: opts?.before ?? before, after: patch });
     };
 
-    const beginMaskEdit = (): MaskEdit => {
-        const tiles = createTileLog(maskSet);
-
-        return {
-            write(area, fn, only) {
-                const touched = only ?? maskSet.data.map((_, i) => i);
-
-                growMaskSet(maskSet, Math.max(-1, ...touched) + 1);
-                tiles.remember(area, touched);
-
-                const rect = fn(maskSet) ?? area;
-
-                for (const m of touched) draft.touchMask(m);
-
-                onMasksChanged?.(rect, touched);
-            },
-            commit() {
-                const diff = tiles.diff();
-
-                tiles.clear();
-
-                if (diff.length > 0) record({ kind: 'mask', diff });
-            },
-        };
-    };
+    const beginMaskEdit = () => createMaskEdit(draft, record, onMasksChanged);
 
     const api: TerrainEditorApi = {
         get scene() {
