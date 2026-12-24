@@ -14,6 +14,7 @@ export function IntlWrapper({
     locale?: Locale;
     timeZone?: string;
 }) {
+    // the provider types its messages by the catalog; these are merged from the files at run time
     return (
         <NextIntlClientProvider
             locale={locale}
