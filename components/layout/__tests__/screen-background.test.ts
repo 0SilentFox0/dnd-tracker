@@ -33,7 +33,8 @@ describe('screenBackgroundFor', () => {
         ['/campaigns/1/dm/battles', 'battle'],
         ['/campaigns/1/dm/system/skill-trees', 'skill-tree'],
         ['/campaigns/1/dm/compendium', 'races'],
-        ['/campaigns/1/dm/main-skills', 'skills'],
+        ['/campaigns/1/dm/system/main-skills', 'skills'],
+        ['/campaigns/1/dm/print/skills', 'skills'],
         ['/campaigns/1/dm/print/spells', 'spells'],
         ['/campaigns/1/dm/artifacts/new', 'artifacts'],
     ])('%s -> %s', (path, name) => {

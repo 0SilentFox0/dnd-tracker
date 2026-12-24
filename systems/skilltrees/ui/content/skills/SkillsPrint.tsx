@@ -3,8 +3,9 @@
 import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { SkillCard } from './list/SkillCard';
+
 import { PrintPageShell } from '@/components/common/shell/PrintPageShell';
-import { SkillCard } from '@/systems/skilltrees/ui/content/skills/list/SkillCard';
 import { groupDisplayName } from '@/lib/constants/ungrouped';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import {
@@ -17,25 +18,23 @@ import {
 } from '@/systems/skilltrees/rules/skill-groups';
 import type { MainSkill, Skill } from '@/systems/skilltrees/types';
 
-interface MainSkillForPrint extends MainSkill {
-    spellGroupName: string | null;
-}
-
-interface PrintSkillsPageClientProps {
+export interface SkillsPrintProps {
     campaignId: string;
     campaignName: string;
-    initialSkills: Skill[];
-    mainSkills: MainSkillForPrint[];
-    skillTrees: Array<{ id: string; skills: unknown }>;
+    skills: Skill[];
+    mainSkills: (Pick<MainSkill, 'id' | 'name' | 'color'> & {
+        spellGroupName: string | null;
+    })[];
+    skillTrees: { id: string; skills: unknown }[];
 }
 
-export function PrintSkillsPageClient({
+export function SkillsPrint({
     campaignId,
     campaignName,
-    initialSkills,
+    skills,
     mainSkills,
     skillTrees,
-}: PrintSkillsPageClientProps) {
+}: SkillsPrintProps) {
     const t = useTranslations('skills.print');
 
     const tRoot = useTranslator();
@@ -45,10 +44,10 @@ export function PrintSkillsPageClient({
     const positions = useMemo(() => skillPlacements(skillTrees), [skillTrees]);
 
     const groupedByMainSkill = useMemo(() => {
-        const map = groupSkillsByMainSkill(initialSkills, mainSkills);
+        const map = groupSkillsByMainSkill(skills, mainSkills);
 
         return convertGroupedSkillsToArray(map);
-    }, [initialSkills, mainSkills]);
+    }, [skills, mainSkills]);
 
     return (
         <PrintPageShell

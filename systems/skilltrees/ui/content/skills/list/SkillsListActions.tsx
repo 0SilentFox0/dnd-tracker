@@ -31,7 +31,7 @@ export function SkillsListActions({
                 className="text-xs whitespace-nowrap sm:text-sm"
                 asChild
             >
-                <Link href={`/campaigns/${campaignId}/dm/main-skills`}>
+                <Link href={`/campaigns/${campaignId}/dm/system/main-skills`}>
                     {t('newMainSkill')}
                 </Link>
             </Button>

@@ -4,6 +4,7 @@ import type { AssistantActionDef } from '../types';
 import { jsonContent } from './content-snapshot';
 
 import 'server-only';
+import { dmPathOf } from '@/lib/constants/campaigns';
 import { getTranslator } from '@/lib/i18n/translator';
 import { isKindActive } from '@/lib/server/content/kind-active';
 import { CONTENT_RESOURCES } from '@/lib/server/content/resources';
@@ -97,12 +98,16 @@ export function createContentReadActions(): AssistantActionDef[] {
                 ] as [string, ...string[]]),
             }),
             effect: 'handoff',
-            execute: async (caller, input) => ({
-                href: `/campaigns/${caller.actor.campaignId}/dm/${(input as { kind: string }).kind === 'tracks' ? 'music' : (input as { kind: string }).kind}`,
-                reason: (await getTranslator(caller.locale, 'assistant'))(
-                    'handoffs.contentMedia'
-                ),
-            }),
+            execute: async (caller, input) => {
+                const { kind } = input as { kind: string };
+
+                return {
+                    href: `/campaigns/${caller.actor.campaignId}/dm/${kind === 'tracks' ? 'music' : dmPathOf(kind)}`,
+                    reason: (await getTranslator(caller.locale, 'assistant'))(
+                        'handoffs.contentMedia'
+                    ),
+                };
+            },
         },
     ];
 }

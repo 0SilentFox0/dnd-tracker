@@ -39,7 +39,7 @@ export function MainSkillEditForm({
                 title: t('skills.mainSkills.edit.title'),
                 aside: t('skills.mainSkills.edit.aside'),
                 back: {
-                    href: `/campaigns/${campaignId}/dm/main-skills`,
+                    href: `/campaigns/${campaignId}/dm/system/main-skills`,
                     label: t('skills.mainSkills.page.title'),
                 },
                 menu: (

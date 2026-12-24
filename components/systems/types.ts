@@ -99,7 +99,8 @@ export interface DraftFormProps {
 export type DmPageView =
     | { type: 'list' }
     | { type: 'new' }
-    | { type: 'edit'; id: string };
+    | { type: 'edit'; id: string }
+    | { type: 'print' };
 
 export interface DmPageProps {
     campaignId: string;

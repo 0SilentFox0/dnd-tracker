@@ -34,7 +34,7 @@ export function useMainSkillForm(campaignId: string, mainSkill: MainSkill) {
 
     const [error, setError] = useState<string | null>(null);
 
-    const listHref = `/campaigns/${campaignId}/dm/main-skills`;
+    const listHref = `/campaigns/${campaignId}/dm/system/main-skills`;
 
     const submit = async (e: React.FormEvent) => {
         e.preventDefault();

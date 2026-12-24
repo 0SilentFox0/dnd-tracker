@@ -88,6 +88,7 @@ export const DM_SECTIONS: readonly DmSection[] = [
     {
         path: 'skills',
         icon: BookOpen,
+        systemPage: true,
         templateVisible: true,
         hiddenWithClasses: true,
         tile: 'all',
@@ -170,8 +171,16 @@ const OWNED_SECTIONS: ReadonlySet<string> = new Set(
     (SYSTEM_META as readonly SystemMeta[]).flatMap((m) => m.dmSections ?? [])
 );
 
+const SYSTEM_PAGES: ReadonlySet<string> = new Set(
+    DM_SECTIONS.filter((s) => s.systemPage).map((s) => s.path)
+);
+
+/** Path under `dm/` of a section or of the library of a content kind */
+export const dmPathOf = (path: string) =>
+    SYSTEM_PAGES.has(path) ? `system/${path}` : path;
+
 export const dmSectionHref = (campaignId: string, s: DmSection) =>
-    `/campaigns/${campaignId}/dm/${s.systemPage ? 'system/' : ''}${s.path}`;
+    `/campaigns/${campaignId}/dm/${dmPathOf(s.path)}`;
 
 export const dmSectionsFor = ({
     isTemplate,

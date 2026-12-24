@@ -117,7 +117,7 @@ describe('ConditionsSection', () => {
         ).toBe('/campaigns/c1/dm/spells/s1');
         expect(
             screen.getByText('Calm').closest('a')?.getAttribute('href')
-        ).toBe('/campaigns/c1/dm/skills/k1');
+        ).toBe('/campaigns/c1/dm/system/skills/k1');
         expect(screen.getByText('Daze').closest('a')).toBeNull();
     });
 });

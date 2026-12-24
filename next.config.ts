@@ -110,6 +110,16 @@ const nextConfig: NextConfig = {
                 permanent: true,
             },
             {
+                source: '/campaigns/:id/dm/skills/:rest*',
+                destination: '/campaigns/:id/dm/system/skills/:rest*',
+                permanent: true,
+            },
+            {
+                source: '/campaigns/:id/dm/main-skills/:rest*',
+                destination: '/campaigns/:id/dm/system/main-skills/:rest*',
+                permanent: true,
+            },
+            {
                 source: '/campaigns/:id/dm/artifacts/sets/new',
                 destination: '/campaigns/:id/dm/system/artifact-sets/new',
                 permanent: false,

@@ -68,7 +68,7 @@ describe('SkillRow', () => {
         );
         expect(
             screen.getByRole('link', { name: 'common.actions.edit' })
-        ).toHaveAttribute('href', '/campaigns/camp-1/dm/skills/skill-1');
+        ).toHaveAttribute('href', '/campaigns/camp-1/dm/system/skills/skill-1');
     });
 
     it('renders without abilitySummary', () => {

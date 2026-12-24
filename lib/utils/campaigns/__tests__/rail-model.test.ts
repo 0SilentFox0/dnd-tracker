@@ -191,7 +191,7 @@ describe('activeRailKey', () => {
     it.each([
         ['/campaigns/c1', 'overview'],
         ['/campaigns/c1/', 'overview'],
-        ['/campaigns/c1/dm/skills/s1/edit', 'skills'],
+        ['/campaigns/c1/dm/system/skills/s1', 'skills'],
         ['/campaigns/c1/dm/world', 'world'],
         ['/campaigns/c1/dm/characters/ch1', 'characters'],
         ['/campaigns/c1/journal', 'journal'],

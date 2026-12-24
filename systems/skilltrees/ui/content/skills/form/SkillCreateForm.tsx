@@ -89,7 +89,7 @@ export function SkillCreateForm({
                     ? t('skills.form.editAside')
                     : t('skills.form.createAside'),
                 back: {
-                    href: `/campaigns/${campaignId}/dm/skills`,
+                    href: `/campaigns/${campaignId}/dm/system/skills`,
                     label: t('common.dmSections.skills'),
                 },
                 menu: isEdit && (

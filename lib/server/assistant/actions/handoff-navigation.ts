@@ -4,6 +4,7 @@ import type { HandoffResult } from '../types';
 
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { dmPathOf } from '@/lib/constants/campaigns';
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/config';
 import { getTranslator } from '@/lib/i18n/translator';
 import {
@@ -63,9 +64,7 @@ export async function buildAssistantHandoff(
     const content =
         input.kind === 'tracks'
             ? 'music'
-            : input.kind === 'careers'
-              ? 'system/careers'
-              : input.kind;
+            : input.kind && dmPathOf(input.kind);
 
     const href =
         key === 'credentials'

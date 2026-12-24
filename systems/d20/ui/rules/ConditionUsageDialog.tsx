@@ -7,6 +7,7 @@ import { usageCategories } from './condition-usage-categories';
 
 import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
+import { dmPathOf } from '@/lib/constants/campaigns';
 import type { ConditionUsage } from '@/types/campaigns';
 
 export function ConditionUsageDialog({
@@ -76,7 +77,7 @@ export function ConditionUsageDialog({
                                             {path ? (
                                                 <Link
                                                     className="underline"
-                                                    href={`${base}/dm/${path}/${item.id}`}
+                                                    href={`${base}/dm/${dmPathOf(path)}/${item.id}`}
                                                 >
                                                     {item.name}
                                                 </Link>

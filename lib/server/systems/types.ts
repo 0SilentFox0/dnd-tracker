@@ -258,7 +258,12 @@ export interface ContentRefSource {
 
 /** What a DM section page renders for the path segments after the section; `null` is a 404 */
 export type SystemDmPageView = {
-    view: { type: 'list' } | { type: 'new' } | { type: 'edit'; id: string };
+    view:
+        | { type: 'list' }
+        | { type: 'new' }
+        | { type: 'edit'; id: string }
+        /** Shown at `dm/print/<section>`; the resolver answers `['print']` */
+        | { type: 'print' };
     data?: unknown;
 } | null;
 

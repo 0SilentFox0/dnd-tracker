@@ -53,7 +53,7 @@ export function useSkillForm(
         []
     );
 
-    const listHref = `/campaigns/${campaignId}/dm/skills`;
+    const listHref = `/campaigns/${campaignId}/dm/system/skills`;
 
     const submit = async (event: FormEvent) => {
         event.preventDefault();

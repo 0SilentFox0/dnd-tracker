@@ -73,7 +73,7 @@ export const DM_DASHBOARD_SECTIONS: DashboardSection[] = [
     },
     {
         key: 'skills',
-        href: dm('skills'),
+        href: dm('system/skills'),
         icon: BookOpen,
         group: 'libraries',
         flyout: 'itemsMagic',

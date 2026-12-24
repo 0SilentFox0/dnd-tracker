@@ -112,7 +112,7 @@ describe('MainSkillCard', () => {
         );
 
         expect(screen.getByText('common.actions.edit').dataset.href).toBe(
-            '/campaigns/c9/dm/main-skills/ms1'
+            '/campaigns/c9/dm/system/main-skills/ms1'
         );
 
         fireEvent.click(screen.getByText('common.actions.delete'));

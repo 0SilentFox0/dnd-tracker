@@ -64,7 +64,7 @@ export function SkillRow({
                 action: writable && (
                     <Button variant="outline" size="sm" asChild>
                         <Link
-                            href={`/campaigns/${campaignId}/dm/skills/${skill.id}`}
+                            href={`/campaigns/${campaignId}/dm/system/skills/${skill.id}`}
                         >
                             {t('common.actions.edit')}
                         </Link>

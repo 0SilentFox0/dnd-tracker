@@ -5,7 +5,7 @@ import type { MainSkill, Skill } from '@/systems/skilltrees/types';
 /** Groups by main skill name (unknown/absent → UNGROUPED_KEY), each group sorted by skill name. */
 export function groupSkillsByMainSkill(
     skills: Skill[],
-    mainSkills: MainSkill[]
+    mainSkills: readonly Pick<MainSkill, 'id' | 'name'>[]
 ): Map<string, Skill[]> {
     const grouped = groupBy(
         skills,

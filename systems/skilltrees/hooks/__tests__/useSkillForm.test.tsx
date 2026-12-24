@@ -92,7 +92,7 @@ describe('useSkillForm', () => {
                 mainSkillData: { mainSkillId: 'm1' },
             })
         );
-        expect(h.navigate).toHaveBeenCalledWith('/campaigns/c/dm/skills');
+        expect(h.navigate).toHaveBeenCalledWith('/campaigns/c/dm/system/skills');
         expect(result.current.status.isEdit).toBe(false);
     });
 
@@ -154,7 +154,7 @@ describe('useSkillForm', () => {
 
         act(() => result.current.actions.cancel());
 
-        expect(h.push).toHaveBeenCalledWith('/campaigns/c/dm/skills');
+        expect(h.push).toHaveBeenCalledWith('/campaigns/c/dm/system/skills');
     });
 
     it('falls back to the API main skills when none are provided', () => {

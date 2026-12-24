@@ -93,11 +93,7 @@ describe('route scope model', () => {
         for (const route of [
             '[id]/dm/classes',
             '[id]/dm/backgrounds',
-            '[id]/dm/skills',
-            '[id]/dm/skills/[skillId]',
-            '[id]/dm/skills/new',
-            '[id]/dm/main-skills',
-            '[id]/dm/main-skills/[mainSkillId]',
+            '[id]/dm/system',
         ] as const)
             expect(routeNamespaces(route, null)).toEqual(
                 expect.arrayContaining(['compendium', 'contentImport', 'contentCopy'])

@@ -23,6 +23,7 @@ import { recordLinks } from './saved-links';
 
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { dmPathOf } from '@/lib/constants/campaigns';
 import { getTranslator } from '@/lib/i18n/translator';
 import type { AnyContentResource } from '@/lib/server/content/define-resource';
 import { ContentError, parseInput } from '@/lib/server/content/errors';
@@ -86,7 +87,7 @@ function validatedBody(
 
     if (media)
         throw new ContentError(media, 422, [
-            { code: 'UI_HANDOFF', path: [], href: `/dm/${resource.kind}` },
+            { code: 'UI_HANDOFF', path: [], href: `/dm/${dmPathOf(resource.kind)}` },
         ]);
 
     // Explicit deterministic title prevents an oEmbed fetch while holding the tx.

@@ -39,7 +39,7 @@ export function SkillsList({ campaignId }: { campaignId: string }) {
 
     const groupNames = visibleGroups.map((g) => g.name);
 
-    const newSkillHref = `/campaigns/${campaignId}/dm/skills/new`;
+    const newSkillHref = `/campaigns/${campaignId}/dm/system/skills/new`;
 
     const railItems: RailItem[] = groups.map((g) => ({
         key: g.name,

@@ -151,14 +151,6 @@ const SYSTEM_SECTION = [
     'contentTransfer',
 ] as const;
 
-const MAIN_SKILLS = [
-    'characterSheet',
-    'abilityDisplay',
-    'contentTransfer',
-] as const;
-
-const SYSTEM_EDIT = [...EDITOR, 'contentTransfer'] as const;
-
 export const ROUTE_SCOPES = {
     list: ['campaigns'],
     new: ['campaigns'],
@@ -209,11 +201,6 @@ export const ROUTE_SCOPES = {
     '[id]/dm/artifacts': CONTENT_LIST,
     '[id]/dm/artifacts/[artifactId]': EDITOR,
     '[id]/dm/artifacts/new': EDITOR,
-    '[id]/dm/skills': SYSTEM_SECTION,
-    '[id]/dm/skills/[skillId]': SYSTEM_EDIT,
-    '[id]/dm/skills/new': SYSTEM_EDIT,
-    '[id]/dm/main-skills': MAIN_SKILLS,
-    '[id]/dm/main-skills/[mainSkillId]': SYSTEM_EDIT,
     '[id]/dm/compendium': CONTENT_LIST,
     '[id]/dm/characters': [
         'characterSheet',
@@ -254,7 +241,7 @@ export const ROUTE_SCOPES = {
     '[id]/dm/ai': ['ai'],
     '[id]/dm/assistant': ['ai'],
     '[id]/dm/rules': ['rules', 'rulesBuilder', 'abilityDisplay'],
-    '[id]/dm/print': CONSERVATIVE,
+    '[id]/dm/print': [...CONSERVATIVE, 'reference'],
     '[id]/dm/system': [...CONSERVATIVE, 'reference'],
 } as const satisfies Record<string, readonly PackKey[]>;
 

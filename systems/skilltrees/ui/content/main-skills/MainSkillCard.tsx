@@ -24,7 +24,7 @@ export function MainSkillCard({
     return (
         <HudCard
             link={{
-                href: `/campaigns/${campaignId}/dm/main-skills/${mainSkill.id}`,
+                href: `/campaigns/${campaignId}/dm/system/main-skills/${mainSkill.id}`,
                 label: mainSkill.name,
             }}
             accent={mainSkill.color}
@@ -52,7 +52,7 @@ export function MainSkillCard({
                             {
                                 label: t('common.actions.edit'),
                                 icon: Edit,
-                                href: `/campaigns/${campaignId}/dm/main-skills/${mainSkill.id}`,
+                                href: `/campaigns/${campaignId}/dm/system/main-skills/${mainSkill.id}`,
                             },
                             {
                                 label: t('common.actions.delete'),

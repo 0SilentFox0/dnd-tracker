@@ -6,6 +6,7 @@ import { skillTreeHeroProgress } from './participant/hero-progress';
 import { resolveLearnedSpellsAndMastery } from './participant/learned-spells';
 import { prepareSkillTreeContext } from './participant/prepare-context';
 import { loadSkillEntries } from './participant/skill-entries';
+import { mainSkillsDmPage, skillsDmPage } from './dm-pages';
 import { SKILLTREES_OPERATIONS } from './operations';
 import { resetProgress } from './progress-store';
 import { renameTreeRace } from './rename-race';
@@ -20,6 +21,7 @@ export const SKILLTREES_MODULE_SERVER = defineAddon<SystemServer>(() => ({
     raceRenames: [renameTreeRace],
     heroProgress: [skillTreeHeroProgress],
     content: SKILLTREES_CONTENT,
+    dmPages: { skills: skillsDmPage, 'main-skills': mainSkillsDmPage },
     contentKinds: {
         'main-skills': { resource: mainSkillsResource },
         skills: {

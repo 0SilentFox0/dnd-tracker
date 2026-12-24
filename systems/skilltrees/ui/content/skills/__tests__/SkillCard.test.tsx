@@ -106,13 +106,13 @@ describe('SkillCard', () => {
         const link = links.find(
             (el) =>
                 el.getAttribute('href') ===
-                '/campaigns/camp-123/dm/skills/skill-1'
+                '/campaigns/camp-123/dm/system/skills/skill-1'
         );
 
         expect(link).toBeDefined();
         expect(link).toHaveAttribute(
             'href',
-            '/campaigns/camp-123/dm/skills/skill-1'
+            '/campaigns/camp-123/dm/system/skills/skill-1'
         );
     });
 

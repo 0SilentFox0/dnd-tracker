@@ -41,7 +41,7 @@ export function EditSkillClient({
                 />
                 <div className="p-4">
                     <Button variant="outline" asChild>
-                        <Link href={`/campaigns/${campaignId}/dm/skills`}>
+                        <Link href={`/campaigns/${campaignId}/dm/system/skills`}>
                             {t('backToLibrary')}
                         </Link>
                     </Button>

@@ -153,7 +153,7 @@ export function SkillCard({
                     asChild
                 >
                     <Link
-                        href={`/campaigns/${campaignId}/dm/skills/${skillId}`}
+                        href={`/campaigns/${campaignId}/dm/system/skills/${skillId}`}
                     >
                         {t('common.actions.edit')}
                     </Link>
