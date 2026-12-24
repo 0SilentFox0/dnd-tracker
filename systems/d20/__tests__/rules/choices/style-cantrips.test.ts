@@ -82,10 +82,14 @@ const druidic = (...ids: string[]): ChoicePick => ({
 const plan = (
     after: ChoicesState,
     requireComplete = false,
-    known: Parameters<typeof planChoices>[0]['refs'] = refs
+    known: Parameters<typeof planChoices>[0]['refs'] = refs,
+    before: ChoicesState = {
+        ...empty,
+        classes: after.classes.map(({ classId, level }) => ({ classId, level })),
+    }
 ) =>
     planChoices({
-        before: { ...empty, classes: after.classes.map(({ classId, level }) => ({ classId, level })) },
+        before,
         after,
         refs: known,
         classMode: true,
@@ -98,6 +102,19 @@ const plan = (
 
 const codeOf = (r: ReturnType<typeof planChoices>) =>
     r.ok ? null : [r.code, r.issues[0].path];
+
+const ukNameOf = (slug: 'cleric' | 'druid') =>
+    uk[`classes/srd-2024_${slug}/name`].text;
+
+const localized = {
+    ...refs,
+    spellsById: {
+        'uk-flame': cantrip('uk-flame', ukNameOf('cleric')),
+        'uk-light': cantrip('uk-light', ukNameOf('cleric')),
+        'uk-wisp': cantrip('uk-wisp', ukNameOf('druid')),
+        'uk-thorn': cantrip('uk-thorn', ukNameOf('druid')),
+    },
+};
 
 describe('fighting styles that teach cantrips', () => {
     it('the class rows of a published template are enough: the level-up asks for two cantrips of the right list', () => {
@@ -130,19 +147,6 @@ describe('fighting styles that teach cantrips', () => {
     });
 
     it('a Ukrainian campaign names its spell lists in Ukrainian: the same cantrips fit', () => {
-        const nameOf = (slug: 'cleric' | 'druid') =>
-            uk[`classes/srd-2024_${slug}/name`].text;
-
-        const localized = {
-            ...refs,
-            spellsById: {
-                'uk-flame': cantrip('uk-flame', nameOf('cleric')),
-                'uk-light': cantrip('uk-light', nameOf('cleric')),
-                'uk-wisp': cantrip('uk-wisp', nameOf('druid')),
-                'uk-thorn': cantrip('uk-thorn', nameOf('druid')),
-            },
-        };
-
         const full = [
             withStyle(blessed('uk-flame', 'uk-light')),
             withStyle(druidic('uk-wisp', 'uk-thorn'), 'ranger'),
@@ -230,6 +234,27 @@ describe('fighting styles that teach cantrips', () => {
         expect(
             steps(withStyle(blessed('sp-guidance', 'sp-flame')))
         ).not.toContain(`classes.paladin.${STYLE}`);
+    });
+
+    it.each([
+        ['blessed-warrior', 'paladin', blessed('uk-flame', 'uk-light')],
+        ['druidic-warrior', 'ranger', druidic('uk-wisp', 'uk-thorn')],
+    ])('a stored %s of a Ukrainian campaign can close both choices', (id, classId, full) => {
+        const stored = withStyle({ id }, classId);
+
+        const done = withStyle(full, classId);
+
+        const open = (s: ChoicesState) =>
+            pendingCount(
+                walkOwners(
+                    heroChoiceOwners(s, localized, hero),
+                    localized
+                ).filter((v) => v.path.includes(STYLE)),
+                localized
+            );
+
+        expect([open(stored), open(done)]).toEqual([2, 0]);
+        expect(codeOf(plan(done, false, localized, stored))).toBeNull();
     });
 
     it('cleaning the picks keeps the cantrips and drops unknown ones', () => {
