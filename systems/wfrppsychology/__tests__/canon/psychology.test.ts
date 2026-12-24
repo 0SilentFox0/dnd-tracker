@@ -164,7 +164,7 @@ describe('canon5e psychology', () => {
 
             expect(isAfraid(find(r3.participants, 'h'))).toBe(false);
             expect(r3.messages[0]).toMatchObject({
-                message: 'battleWfrp.log.fearOvercome',
+                message: 'wfrpPsychology.log.fearOvercome',
             });
         }
     );

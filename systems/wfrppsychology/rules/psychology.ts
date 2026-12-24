@@ -158,12 +158,12 @@ function testTester(
         st.messages.push(
             textRef(
                 passed
-                    ? 'battleWfrp.log.psychologyPass'
-                    : 'battleWfrp.log.psychologyFail',
+                    ? 'wfrpPsychology.log.psychologyPass'
+                    : 'wfrpPsychology.log.psychologyFail',
                 {
                     name: tester.basicInfo.name,
                     source: top.source.basicInfo.name,
-                    kind: dynamicTextRef(`battleWfrp.psychology.${kind}`),
+                    kind: dynamicTextRef(`wfrpPsychology.psychology.${kind}`),
                     value: top.value,
                     roll: t.roll,
                     target,
@@ -374,8 +374,8 @@ function fearRound(
     ctx.messages.push(
         textRef(
             top.sl >= top.rating
-                ? 'battleWfrp.log.fearOvercome'
-                : 'battleWfrp.log.fearProgress',
+                ? 'wfrpPsychology.log.fearOvercome'
+                : 'wfrpPsychology.log.fearProgress',
             {
                 name: tester.basicInfo.name,
                 source: name(topId),

@@ -68,7 +68,6 @@
     "armourWearNone": "На {target} немає нічого, що могло б зогнити",
     "cleansed": "{target}: {condition} знято (−{levels})",
     "roundTestSkip": "{name} втрачає хід",
-    "fearCleansed": "{target}: страх розвіяно",
     "reduced": "{target}: {condition} ×{level}",
     "tick": {
       "suffocate": "{name}: задуха, −{damage} Wound",
@@ -98,26 +97,6 @@
     "blackpowderFail": "{name}: шок від пострілу — тест Холоднокровності {roll}, SL {sl}: провалено",
     "armourWorn": "🪓 {target}: броня зношена на {amount} AP",
     "unconscious": "💤 {name} падає на 0 Ран і втрачає свідомість",
-    "psychologyPass": "{name}: {kind} {value} від {source} — тест {roll} / {target}, РУ {sl}: стійкість",
-    "psychologyFail": "{name}: {kind} {value} від {source} — тест {roll} / {target}, РУ {sl}: провал",
-    "psychologyPassHidden": "{name}: {kind} {value} від {source} — тест {roll}, РУ {sl}: стійкість",
-    "psychologyFailHidden": "{name}: {kind} {value} від {source} — тест {roll}, РУ {sl}: провал",
-    "fearProgress": "{name}: Страх {value} від {source} — тест {roll}, РУ {sl}: зібрано {total}/{value}",
-    "fearOvercome": "{name}: Страх {value} від {source} — тест {roll}, РУ {sl}: {total}/{value}, страх подолано",
-    "passionPass": "{name}: {passion} ({group}) щодо {source} — тест {roll} / {target}, РУ {sl}: стримано",
-    "passionFail": "{name}: {passion} ({group}) щодо {source} — тест {roll} / {target}, РУ {sl}: провал, поклик бере гору",
-    "passionCalm": "{name}: {passion} ({group}) — повторний тест {roll} / {target}, РУ {sl}: заспокоївся",
-    "passionRage": "{name}: {passion} ({group}) — повторний тест {roll} / {target}, РУ {sl}: досі в люті",
-    "frenzyFail": "{name} не вдається впасти в Шал — тест Сили волі {roll} / {target}",
-    "frenzyCharge": "{name} у Шалі: має йти до найближчого ворога й атакувати його ({foe})",
-    "animosityVent": "{name} ображає й провокує {group}, поклик вичерпано",
-    "passionRelease": "ДМ знімає з {name} {passion} ({group})",
-    "intimidateImmune": "{name} має імунітет до залякування від {source} (Ненависть)",
-    "intimidateWin": "{name} залякує {target} — Intimidate {roll} / {own}, РУ {sl} проти РУ Cool {foeSl}: Страх {rating}",
-    "intimidateLose": "{name} не вдається залякати {target} — РУ {sl} проти РУ Cool {foeSl}",
-    "intimidateNoEffect": "{target} зараз не можна налякати",
-    "frenzyStart": "{name} впадає в Шал — тест Сили волі {roll} / {target}",
-    "frenzyEnd": "{name}: Шал минає, боєць стає Втомленим",
     "critDeath": "☠️ {target} гине на місці: {text}",
     "critWoundAt": "🩸 Критична рана для {target} ({place}): {text}",
     "critHitAt": "🩸 Критична рана для {target} ({place}, +{bonus} шкоди): {text}",
@@ -193,7 +172,6 @@
     "conditionReduced": "{target}: {condition} слабшає на {levels}",
     "conditionAvoided": "{target}: уникає стану {condition} (тест {skill} пройдено)",
     "resoluteKept": "{target}: зберігає Momentum (тест Cool пройдено)",
-    "flagellantFrenzy": "{name} впадає в Шал від першої рани",
     "trade": {
       "beatBlade": "{name} обмінює шкоду на відбитий клинок {target}: до кінця наступного ходу {target} лише ухиляється, а по ній б'ють з перевагою",
       "disarm": "{name} обмінює шкоду на те, щоб вирвати зброю в {target}"
@@ -207,15 +185,6 @@
     "inFightingLose": "{name} не вдається стиснути дистанцію з {target} (РУ {sl} проти {foeSl})",
     "inFightingLeave": "{name} витрачає Momentum і вирветься із захвату",
     "suffocateLabel": "Задуха"
-  },
-  "passion": {
-    "frenzy": "Шал",
-    "hatred": "Ненависть",
-    "animosity": "Ворожість"
-  },
-  "psychology": {
-    "fear": "Страх",
-    "terror": "Жах"
   },
   "ui": {
     "rollTitle": "Кидок атаки · d100",
@@ -284,13 +253,6 @@
         "spend": "Обміняти шкоду",
         "accept": "Завдати шкоди"
       }
-    },
-    "psychology": {
-      "title": "Психологія",
-      "frenzy": "Впасти в Шал (тест Сили волі)",
-      "vent": "Образити / спровокувати {group}",
-      "release": "Зняти {passion} ({group})",
-      "intimidate": "Залякати {name} (дія, проти Cool)"
     },
     "attackMods": {
       "title": "Обставини",

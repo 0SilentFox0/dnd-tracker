@@ -54,7 +54,7 @@ function endFrenzy(
     return {
         participants: tired.participants,
         messages: [
-            textRef('battleWfrp.log.frenzyEnd', { name: name ?? '' }),
+            textRef('wfrpPsychology.log.frenzyEnd', { name: name ?? '' }),
             ...tired.messages,
         ],
     };
@@ -97,7 +97,7 @@ const chargeLine = (
 
     return foe
         ? [
-              textRef('battleWfrp.log.frenzyCharge', {
+              textRef('wfrpPsychology.log.frenzyCharge', {
                   name: me.basicInfo.name,
                   foe: foe.basicInfo.name,
               }),
@@ -145,7 +145,7 @@ export function tryEnterFrenzy(
             participants: ps.map((p) =>
                 p === me ? withPsychologyState(p, { frenzyTried: ctx.round }) : p
             ),
-            messages: [textRef('battleWfrp.log.frenzyFail', args)],
+            messages: [textRef('wfrpPsychology.log.frenzyFail', args)],
         };
 
     const entered = ps.map((p) =>
@@ -161,7 +161,7 @@ export function tryEnterFrenzy(
     return {
         participants: entered,
         messages: [
-            textRef('battleWfrp.log.frenzyStart', args),
+            textRef('wfrpPsychology.log.frenzyStart', args),
             ...chargeLine(
                 entered,
                 entered.find((p) => p.basicInfo.id === id)!,
@@ -262,12 +262,12 @@ export function wfrpPassionsJoin(
             result.messages.push(
                 textRef(
                     passed
-                        ? 'battleWfrp.log.passionPass'
-                        : 'battleWfrp.log.passionFail',
+                        ? 'wfrpPsychology.log.passionPass'
+                        : 'wfrpPsychology.log.passionFail',
                     {
                         name: tester.basicInfo.name,
                         passion: dynamicTextRef(
-                            `battleWfrp.passion.${passion}`
+                            `wfrpPsychology.passion.${passion}`
                         ),
                         group: groupLabel(group),
                         source: source.basicInfo.name,
@@ -355,11 +355,11 @@ export function wfrpPassionsRoundStart(
             messages.push(
                 textRef(
                     calmed
-                        ? 'battleWfrp.log.passionCalm'
-                        : 'battleWfrp.log.passionRage',
+                        ? 'wfrpPsychology.log.passionCalm'
+                        : 'wfrpPsychology.log.passionRage',
                     {
                         name: p.basicInfo.name,
-                        passion: dynamicTextRef('battleWfrp.passion.hatred'),
+                        passion: dynamicTextRef('wfrpPsychology.passion.hatred'),
                         group: groupLabel(entry.group),
                         roll: t.roll,
                         target,

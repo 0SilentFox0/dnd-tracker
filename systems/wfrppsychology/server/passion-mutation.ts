@@ -81,14 +81,14 @@ export function passionMutation(
 
     const lines = due.map(({ key, group }) =>
         body.mode === 'vent'
-            ? textRef('battleWfrp.log.animosityVent', {
+            ? textRef('wfrpPsychology.log.animosityVent', {
                   name: actor.basicInfo.name,
                   group: groupLabel(group),
               })
-            : textRef('battleWfrp.log.passionRelease', {
+            : textRef('wfrpPsychology.log.passionRelease', {
                   name: actor.basicInfo.name,
                   passion: dynamicTextRef(
-                      `battleWfrp.passion.${key.split(':')[0]}`
+                      `wfrpPsychology.passion.${key.split(':')[0]}`
                   ),
                   group: groupLabel(group),
               })

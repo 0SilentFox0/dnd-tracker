@@ -189,7 +189,7 @@ describe('canon5e Frenzy movement toward the nearest foe (p184)', () => {
         });
 
         expect(r.messages[0]).toMatchObject({
-            message: 'battleWfrp.log.frenzyCharge',
+            message: 'wfrpPsychology.log.frenzyCharge',
         });
     });
 });

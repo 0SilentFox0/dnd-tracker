@@ -1,0 +1,42 @@
+{
+  "psychology": {
+    "fear": "Fear",
+    "terror": "Terror"
+  },
+  "passion": {
+    "frenzy": "Frenzy",
+    "hatred": "Hatred",
+    "animosity": "Animosity"
+  },
+  "ui": {
+    "title": "Psychology",
+    "frenzy": "Enter Frenzy (Willpower test)",
+    "vent": "Insult / provoke {group}",
+    "release": "Release from {passion} ({group})",
+    "intimidate": "Intimidate {name} (action, vs Cool)"
+  },
+  "log": {
+    "fearCleansed": "{target}: fear dispelled",
+    "psychologyPass": "{name}: {kind} {value} from {source} — test {roll} / {target}, SL {sl}: resisted",
+    "psychologyFail": "{name}: {kind} {value} from {source} — test {roll} / {target}, SL {sl}: failed",
+    "psychologyPassHidden": "{name}: {kind} {value} from {source} — test {roll}, SL {sl}: resisted",
+    "psychologyFailHidden": "{name}: {kind} {value} from {source} — test {roll}, SL {sl}: failed",
+    "fearProgress": "{name}: Fear {value} from {source} — test {roll}, SL {sl}: {total}/{value} gathered",
+    "fearOvercome": "{name}: Fear {value} from {source} — test {roll}, SL {sl}: {total}/{value}, fear overcome",
+    "passionPass": "{name}: {passion} ({group}) toward {source} — test {roll} / {target}, SL {sl}: kept in check",
+    "passionFail": "{name}: {passion} ({group}) toward {source} — test {roll} / {target}, SL {sl}: failed, the urge takes over",
+    "passionCalm": "{name}: {passion} ({group}) — retest {roll} / {target}, SL {sl}: calms down",
+    "passionRage": "{name}: {passion} ({group}) — retest {roll} / {target}, SL {sl}: still seething",
+    "frenzyFail": "{name} fails to work into a Frenzy — Willpower test {roll} / {target}",
+    "frenzyCharge": "{name} is Frenzied: must move towards and attack the nearest foe ({foe})",
+    "frenzyStart": "{name} works into a Frenzy — Willpower test {roll} / {target}",
+    "frenzyEnd": "{name}'s Frenzy ends, the fighter is Fatigued",
+    "flagellantFrenzy": "{name} flies into a Frenzy at the first wound",
+    "animosityVent": "{name} insults and provokes {group}, the urge is spent",
+    "passionRelease": "The GM releases {name} from {passion} ({group})",
+    "intimidateImmune": "{name} is immune to Intimidate by {source} (Hatred)",
+    "intimidateWin": "{name} intimidates {target} — Intimidate {roll} / {own}, SL {sl} against Cool SL {foeSl}: Fear {rating}",
+    "intimidateLose": "{name} fails to intimidate {target} — SL {sl} against Cool SL {foeSl}",
+    "intimidateNoEffect": "{target} cannot be frightened right now"
+  }
+}

@@ -19,7 +19,7 @@ const btn =
     'flex items-center gap-1.5 h-10 w-full border border-white/25 px-2 text-left text-sm text-[var(--bone)] disabled:opacity-50';
 
 export function PsychologyPanel({ hero }: HeroPanelProps) {
-    const t = useTranslations('battleWfrp.ui.psychology');
+    const t = useTranslations('wfrpPsychology.ui');
 
     const text = useText();
 
@@ -65,7 +65,7 @@ export function PsychologyPanel({ hero }: HeroPanelProps) {
                     {t('release', {
                         group,
                         passion: text(
-                            dynamicTextRef(`battleWfrp.passion.${passion}`)
+                            dynamicTextRef(`wfrpPsychology.passion.${passion}`)
                         ),
                     })}
                 </HudButton>

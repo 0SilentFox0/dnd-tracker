@@ -1,0 +1,42 @@
+{
+  "psychology": {
+    "fear": "Страх",
+    "terror": "Жах"
+  },
+  "passion": {
+    "frenzy": "Шал",
+    "hatred": "Ненависть",
+    "animosity": "Ворожість"
+  },
+  "ui": {
+    "title": "Психологія",
+    "frenzy": "Впасти в Шал (тест Сили волі)",
+    "vent": "Образити / спровокувати {group}",
+    "release": "Зняти {passion} ({group})",
+    "intimidate": "Залякати {name} (дія, проти Cool)"
+  },
+  "log": {
+    "fearCleansed": "{target}: страх розвіяно",
+    "psychologyPass": "{name}: {kind} {value} від {source} — тест {roll} / {target}, РУ {sl}: стійкість",
+    "psychologyFail": "{name}: {kind} {value} від {source} — тест {roll} / {target}, РУ {sl}: провал",
+    "psychologyPassHidden": "{name}: {kind} {value} від {source} — тест {roll}, РУ {sl}: стійкість",
+    "psychologyFailHidden": "{name}: {kind} {value} від {source} — тест {roll}, РУ {sl}: провал",
+    "fearProgress": "{name}: Страх {value} від {source} — тест {roll}, РУ {sl}: зібрано {total}/{value}",
+    "fearOvercome": "{name}: Страх {value} від {source} — тест {roll}, РУ {sl}: {total}/{value}, страх подолано",
+    "passionPass": "{name}: {passion} ({group}) щодо {source} — тест {roll} / {target}, РУ {sl}: стримано",
+    "passionFail": "{name}: {passion} ({group}) щодо {source} — тест {roll} / {target}, РУ {sl}: провал, поклик бере гору",
+    "passionCalm": "{name}: {passion} ({group}) — повторний тест {roll} / {target}, РУ {sl}: заспокоївся",
+    "passionRage": "{name}: {passion} ({group}) — повторний тест {roll} / {target}, РУ {sl}: досі в люті",
+    "frenzyFail": "{name} не вдається впасти в Шал — тест Сили волі {roll} / {target}",
+    "frenzyCharge": "{name} у Шалі: має йти до найближчого ворога й атакувати його ({foe})",
+    "frenzyStart": "{name} впадає в Шал — тест Сили волі {roll} / {target}",
+    "frenzyEnd": "{name}: Шал минає, боєць стає Втомленим",
+    "flagellantFrenzy": "{name} впадає в Шал від першої рани",
+    "animosityVent": "{name} ображає й провокує {group}, поклик вичерпано",
+    "passionRelease": "ДМ знімає з {name} {passion} ({group})",
+    "intimidateImmune": "{name} має імунітет до залякування від {source} (Ненависть)",
+    "intimidateWin": "{name} залякує {target} — Intimidate {roll} / {own}, РУ {sl} проти РУ Cool {foeSl}: Страх {rating}",
+    "intimidateLose": "{name} не вдається залякати {target} — РУ {sl} проти РУ Cool {foeSl}",
+    "intimidateNoEffect": "{target} зараз не можна налякати"
+  }
+}

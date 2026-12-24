@@ -44,6 +44,8 @@ export const WFRPPSYCHOLOGY_MODULE = defineAddon<RuleSystemDefinition>(() => ({
                 leadershipGained: [markWarLeader],
                 psychologyCleansed: [cleanseFear],
                 concealedLines: [
+                    'wfrpPsychology.log.psychologyPass',
+                    'wfrpPsychology.log.psychologyFail',
                     'battleWfrp.log.psychologyPass',
                     'battleWfrp.log.psychologyFail',
                 ],

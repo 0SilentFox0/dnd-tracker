@@ -75,7 +75,7 @@ describe('wfrpPsychology', () => {
         });
         expect(r.testerIds).toEqual(['h']);
         expect(r.messages[0]).toMatchObject({
-            message: 'battleWfrp.log.psychologyPass',
+            message: 'wfrpPsychology.log.psychologyPass',
             params: {
                 name: 'h',
                 source: 'm',
@@ -95,7 +95,7 @@ describe('wfrpPsychology', () => {
 
         expect(conditionLevel(find(r.participants, 'h'), 'broken')).toBe(1);
         expect(r.messages[0]).toMatchObject({
-            message: 'battleWfrp.log.psychologyFail',
+            message: 'wfrpPsychology.log.psychologyFail',
         });
     });
 
@@ -150,7 +150,7 @@ describe('wfrpPsychology', () => {
 
         const targets = r.messages.flatMap((m) =>
             typeof m !== 'string' &&
-            m.message === 'battleWfrp.log.psychologyFail'
+            m.message === 'wfrpPsychology.log.psychologyFail'
                 ? [m.params?.target]
                 : []
         );

@@ -155,6 +155,7 @@ declare module 'next-intl' {
             wfrpErrors: typeof import('./messages/uk/wfrpErrors.json');
             wfrpMagic: typeof import('./messages/uk/wfrpMagic.json');
             wfrpMagicEditor: typeof import('./messages/uk/wfrpMagicEditor.json');
+            wfrpPsychology: typeof import('./messages/uk/wfrpPsychology.json');
             wfrpRegistry: typeof import('./messages/uk/wfrpRegistry.json');
             wfrpStory: typeof import('./messages/uk/wfrpStory.json');
             wfrpTables: typeof import('./messages/uk/wfrpTables.json');

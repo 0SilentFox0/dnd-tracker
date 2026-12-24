@@ -26,7 +26,7 @@ export const wfrpFlagellantFrenzy: DamagedHook = (ctx, result) => {
         participants: replaceParticipant(result.participants, frenzied),
         messages: [
             ...result.messages,
-            textRef('battleWfrp.log.flagellantFrenzy', {
+            textRef('wfrpPsychology.log.flagellantFrenzy', {
                 name: p.basicInfo.name,
             }),
         ],

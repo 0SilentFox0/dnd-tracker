@@ -68,7 +68,6 @@
     "armourWearNone": "{target} wears nothing that can rot",
     "cleansed": "{target}: {condition} cleansed (−{levels})",
     "roundTestSkip": "{name} loses the turn",
-    "fearCleansed": "{target}: fear dispelled",
     "reduced": "{target}: {condition} ×{level}",
     "tick": {
       "suffocate": "{name}: suffocating, −{damage} Wound",
@@ -98,26 +97,6 @@
     "blackpowderFail": "{name}: gunfire shock — Cool test {roll}, SL {sl}: failed",
     "armourWorn": "🪓 {target}: armour worn down by {amount} AP",
     "unconscious": "💤 {name} drops to 0 Wounds and falls unconscious",
-    "psychologyPass": "{name}: {kind} {value} from {source} — test {roll} / {target}, SL {sl}: resisted",
-    "psychologyFail": "{name}: {kind} {value} from {source} — test {roll} / {target}, SL {sl}: failed",
-    "psychologyPassHidden": "{name}: {kind} {value} from {source} — test {roll}, SL {sl}: resisted",
-    "psychologyFailHidden": "{name}: {kind} {value} from {source} — test {roll}, SL {sl}: failed",
-    "fearProgress": "{name}: Fear {value} from {source} — test {roll}, SL {sl}: {total}/{value} gathered",
-    "fearOvercome": "{name}: Fear {value} from {source} — test {roll}, SL {sl}: {total}/{value}, fear overcome",
-    "passionPass": "{name}: {passion} ({group}) toward {source} — test {roll} / {target}, SL {sl}: kept in check",
-    "passionFail": "{name}: {passion} ({group}) toward {source} — test {roll} / {target}, SL {sl}: failed, the urge takes over",
-    "passionCalm": "{name}: {passion} ({group}) — retest {roll} / {target}, SL {sl}: calms down",
-    "passionRage": "{name}: {passion} ({group}) — retest {roll} / {target}, SL {sl}: still seething",
-    "frenzyFail": "{name} fails to work into a Frenzy — Willpower test {roll} / {target}",
-    "frenzyCharge": "{name} is Frenzied: must move towards and attack the nearest foe ({foe})",
-    "animosityVent": "{name} insults and provokes {group}, the urge is spent",
-    "passionRelease": "The GM releases {name} from {passion} ({group})",
-    "intimidateImmune": "{name} is immune to Intimidate by {source} (Hatred)",
-    "intimidateWin": "{name} intimidates {target} — Intimidate {roll} / {own}, SL {sl} against Cool SL {foeSl}: Fear {rating}",
-    "intimidateLose": "{name} fails to intimidate {target} — SL {sl} against Cool SL {foeSl}",
-    "intimidateNoEffect": "{target} cannot be frightened right now",
-    "frenzyStart": "{name} works into a Frenzy — Willpower test {roll} / {target}",
-    "frenzyEnd": "{name}'s Frenzy ends, the fighter is Fatigued",
     "critDeath": "☠️ {target} is killed outright: {text}",
     "critWoundAt": "🩸 Critical wound for {target} ({place}): {text}",
     "critHitAt": "🩸 Critical wound for {target} ({place}, +{bonus} damage): {text}",
@@ -193,7 +172,6 @@
     "conditionReduced": "{target}: {condition} reduced by {levels}",
     "conditionAvoided": "{target}: avoids {condition} ({skill} test passed)",
     "resoluteKept": "{target}: keeps Momentum (Cool test passed)",
-    "flagellantFrenzy": "{name} flies into a Frenzy at the first wound",
     "trade": {
       "beatBlade": "{name} trades the damage to beat {target}'s blade aside: {target} can only dodge until the end of the next turn and is struck with Advantage",
       "disarm": "{name} trades the damage to wrest the weapon from {target}"
@@ -207,15 +185,6 @@
     "inFightingLose": "{name} fails to close in on {target} (SL {sl} against {foeSl})",
     "inFightingLeave": "{name} spends Momentum and breaks free of the grip",
     "suffocateLabel": "Suffocating"
-  },
-  "passion": {
-    "frenzy": "Frenzy",
-    "hatred": "Hatred",
-    "animosity": "Animosity"
-  },
-  "psychology": {
-    "fear": "Fear",
-    "terror": "Terror"
   },
   "ui": {
     "rollTitle": "Attack roll · d100",
@@ -284,13 +253,6 @@
         "spend": "Trade the damage",
         "accept": "Deal the damage"
       }
-    },
-    "psychology": {
-      "title": "Psychology",
-      "frenzy": "Enter Frenzy (Willpower test)",
-      "vent": "Insult / provoke {group}",
-      "release": "Release from {passion} ({group})",
-      "intimidate": "Intimidate {name} (action, vs Cool)"
     },
     "attackMods": {
       "title": "Situation",

@@ -119,7 +119,7 @@ describe('canon5e Frenzy (p184, p358)', () => {
 
         expect(isFrenzied(find(r.participants, 'h'))).toBe(false);
         expect(r.messages[0]).toMatchObject({
-            message: 'battleWfrp.log.frenzyFail',
+            message: 'wfrpPsychology.log.frenzyFail',
         });
     });
 
@@ -327,7 +327,7 @@ describe('canon5e Hatred (p184, p358)', () => {
         });
 
         expect(pass.messages[0]).toMatchObject({
-            message: 'battleWfrp.log.passionPass',
+            message: 'wfrpPsychology.log.passionPass',
         });
         expect(pass.testerIds).toEqual(['h']);
 
@@ -338,7 +338,7 @@ describe('canon5e Hatred (p184, p358)', () => {
         });
 
         expect(fail.messages[0]).toMatchObject({
-            message: 'battleWfrp.log.passionFail',
+            message: 'wfrpPsychology.log.passionFail',
         });
     });
 
@@ -411,7 +411,7 @@ describe('canon5e Animosity (p183, p356)', () => {
             });
 
             expect(r.messages[0]).toMatchObject({
-                message: 'battleWfrp.log.passionFail',
+                message: 'wfrpPsychology.log.passionFail',
             });
         }
     );

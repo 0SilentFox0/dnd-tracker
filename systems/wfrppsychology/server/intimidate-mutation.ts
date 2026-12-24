@@ -160,15 +160,15 @@ export function intimidateMutation(
     };
 
     const line = !won
-        ? textRef('battleWfrp.log.intimidateLose', names)
+        ? textRef('wfrpPsychology.log.intimidateLose', names)
         : frightened
-          ? textRef('battleWfrp.log.intimidateWin', {
+          ? textRef('wfrpPsychology.log.intimidateWin', {
                 ...names,
                 roll: own.roll,
                 own: skill.target,
                 rating,
             })
-          : textRef('battleWfrp.log.intimidateNoEffect', names);
+          : textRef('wfrpPsychology.log.intimidateNoEffect', names);
 
     const id = actor.basicInfo.id;
 

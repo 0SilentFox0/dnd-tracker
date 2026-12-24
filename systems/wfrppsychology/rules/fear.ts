@@ -18,7 +18,7 @@ export const cleanseFear = (p: BattleParticipant) =>
         ? {
               participant: withPsychologyState(p, { fear: undefined }),
               messages: [
-                  textRef('battleWfrp.log.fearCleansed', {
+                  textRef('wfrpPsychology.log.fearCleansed', {
                       target: p.basicInfo.name,
                   }),
               ],
