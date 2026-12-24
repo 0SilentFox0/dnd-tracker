@@ -1,7 +1,6 @@
 'use client';
 
 import { useDeferredValue, useMemo, useState } from 'react';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import {
@@ -11,10 +10,13 @@ import {
 import { ArtifactArmorFields } from './ArtifactArmorFields';
 import { ArtifactItemFields } from './ArtifactItemFields';
 import { ArtifactPreviewCard } from './ArtifactPreviewCard';
+import {
+    type ArtifactFields,
+    ArtifactStorySections,
+} from './ArtifactStorySections';
 import { ArtifactWeaponFields } from './ArtifactWeaponFields';
 
-import { AbilityListEditor, withAbilityErrors } from '@/components/abilities';
-import { IconUrlField } from '@/components/common/fields/IconUrlField';
+import { AbilityFormActions, AbilityListEditor } from '@/components/abilities';
 import { HudFormMenu } from '@/components/hud';
 import {
     HudForm,
@@ -23,11 +25,9 @@ import {
     type HudTab,
 } from '@/components/hud/form';
 import { systemUiOf } from '@/components/systems';
-import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { LabeledInput } from '@/components/ui/labeled-input';
 import { SelectField } from '@/components/ui/select-field';
-import { Textarea } from '@/components/ui/textarea';
 import {
     ARTIFACT_RARITY_VALUES,
     ARTIFACT_SLOT_VALUES,
@@ -35,7 +35,6 @@ import {
 } from '@/lib/constants/artifacts';
 import { useArtifactForm } from '@/lib/hooks/artifacts';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
-import { useTranslator } from '@/lib/i18n/use-translator';
 import type { ConversionIssue } from '@/lib/utils/abilities/schema';
 import type { Ability } from '@/lib/utils/abilities/schema';
 import type { ArmorStats } from '@/lib/utils/artifacts/armor-stats';
@@ -46,6 +45,7 @@ import type { WeaponStats } from '@/lib/utils/artifacts/weapon-stats';
 import type { ItemStats } from '@/lib/utils/items/item-stats';
 import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
 import type { ArtifactSetOption } from '@/types/artifacts';
+import type { IdName } from '@/types/common';
 
 export type { ArtifactFormSubmitPayload };
 
@@ -86,6 +86,72 @@ export interface ArtifactFormProps {
     side?: React.ReactNode;
 }
 
+function IdentitySection({
+    form: { data, set },
+    sets,
+}: {
+    form: ArtifactFields;
+    sets: IdName[];
+}) {
+    const t = useTranslations('artifacts');
+
+    return (
+        <HudSection title={t('form.sections.identity')}>
+            <div className="ds-fields">
+                <LabeledInput
+                    id="artifact-name"
+                    label={t('form.name')}
+                    value={data.name}
+                    onChange={(e) => set('name', e.target.value)}
+                    placeholder={t('form.namePlaceholder')}
+                    required
+                />
+                <div className="space-y-2">
+                    <Label htmlFor="artifact-rarity">{t('form.rarity')}</Label>
+                    <SelectField
+                        id="artifact-rarity"
+                        value={data.rarity}
+                        onValueChange={(v) => set('rarity', v)}
+                        placeholder={t('form.rarityPlaceholder')}
+                        options={ARTIFACT_RARITY_VALUES.map((value) => ({
+                            value,
+                            label: t(`rarity.${value}`),
+                        }))}
+                    />
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="artifact-slot">{t('form.slot')}</Label>
+                    <SelectField
+                        id="artifact-slot"
+                        value={data.slot}
+                        onValueChange={(v) => set('slot', v)}
+                        placeholder={t('form.slotPlaceholder')}
+                        options={ARTIFACT_SLOT_VALUES.map((value) => ({
+                            value,
+                            label: t(`slots.${value}`),
+                        }))}
+                    />
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="artifact-set">{t('form.set')}</Label>
+                    <SelectField
+                        id="artifact-set"
+                        value={data.setId || ''}
+                        onValueChange={(value) => set('setId', value || null)}
+                        placeholder={t('form.noSet')}
+                        options={sets.map(({ id, name }) => ({
+                            value: id,
+                            label: name,
+                        }))}
+                        allowNone
+                        noneLabel={t('form.noSet')}
+                    />
+                </div>
+            </div>
+        </HudSection>
+    );
+}
+
 export function ArtifactForm({
     campaignId,
     artifactSets,
@@ -96,8 +162,6 @@ export function ArtifactForm({
     side,
 }: ArtifactFormProps) {
     const t = useTranslations();
-
-    const ta = useTranslator('abilities');
 
     const { cancelHref, ...handlers } = actions;
 
@@ -150,118 +214,11 @@ export function ArtifactForm({
             label: t('common.tabs.basic'),
             content: (
                 <div className="space-y-5">
-                    <HudSection title={t('artifacts.form.sections.identity')}>
-                        <div className="ds-fields">
-                            <LabeledInput
-                                id="artifact-name"
-                                label={t('artifacts.form.name')}
-                                value={data.name}
-                                onChange={(e) => set('name', e.target.value)}
-                                placeholder={t(
-                                    'artifacts.form.namePlaceholder'
-                                )}
-                                required
-                            />
-                            <div className="space-y-2">
-                                <Label htmlFor="artifact-rarity">
-                                    {t('artifacts.form.rarity')}
-                                </Label>
-                                <SelectField
-                                    id="artifact-rarity"
-                                    value={data.rarity}
-                                    onValueChange={(v) => set('rarity', v)}
-                                    placeholder={t(
-                                        'artifacts.form.rarityPlaceholder'
-                                    )}
-                                    options={ARTIFACT_RARITY_VALUES.map(
-                                        (value) => ({
-                                            value,
-                                            label: t(
-                                                `artifacts.rarity.${value}`
-                                            ),
-                                        })
-                                    )}
-                                />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="artifact-slot">
-                                    {t('artifacts.form.slot')}
-                                </Label>
-                                <SelectField
-                                    id="artifact-slot"
-                                    value={data.slot}
-                                    onValueChange={(v) => set('slot', v)}
-                                    placeholder={t(
-                                        'artifacts.form.slotPlaceholder'
-                                    )}
-                                    options={ARTIFACT_SLOT_VALUES.map(
-                                        (value) => ({
-                                            value,
-                                            label: t(
-                                                `artifacts.slots.${value}`
-                                            ),
-                                        })
-                                    )}
-                                />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="artifact-set">
-                                    {t('artifacts.form.set')}
-                                </Label>
-                                <SelectField
-                                    id="artifact-set"
-                                    value={data.setId || ''}
-                                    onValueChange={(value) =>
-                                        set('setId', value || null)
-                                    }
-                                    placeholder={t('artifacts.form.noSet')}
-                                    options={artifactSets.map((set) => ({
-                                        value: set.id,
-                                        label: set.name,
-                                    }))}
-                                    allowNone
-                                    noneLabel={t('artifacts.form.noSet')}
-                                />
-                            </div>
-                        </div>
-                    </HudSection>
-
-                    <HudSection title={t('artifacts.form.sections.story')}>
-                        <div className="ds-span space-y-2">
-                            <Label
-                                htmlFor="artifact-description"
-                                className="sr-only"
-                            >
-                                {t('artifacts.form.description')}
-                            </Label>
-                            <Textarea
-                                id="artifact-description"
-                                value={data.description}
-                                onChange={(e) =>
-                                    set('description', e.target.value)
-                                }
-                                placeholder={t(
-                                    'artifacts.form.descriptionPlaceholder'
-                                )}
-                                rows={3}
-                            />
-                        </div>
-                    </HudSection>
-
-                    <HudSection title={t('artifacts.form.sections.appearance')}>
-                        <div className="space-y-2">
-                            <IconUrlField
-                                id="artifact-icon"
-                                label={t('artifacts.form.icon')}
-                                value={data.icon}
-                                onChange={(v) => set('icon', v)}
-                                fallbackText={data.name}
-                            />
-                            <p className="text-xs text-muted-foreground">
-                                {labels.iconHint}
-                            </p>
-                        </div>
-                    </HudSection>
+                    <IdentitySection form={editor.form} sets={artifactSets} />
+                    <ArtifactStorySections
+                        form={editor.form}
+                        iconHint={labels.iconHint}
+                    />
                 </div>
             ),
         },
@@ -370,30 +327,20 @@ export function ArtifactForm({
                 ),
             }}
             actions={
-                <>
-                    <Button type="button" variant="outline" asChild>
-                        <Link href={cancelHref}>
-                            {t('common.actions.cancel')}
-                        </Link>
-                    </Button>
-                    <Button
-                        type="submit"
-                        form={FORM_ID}
-                        disabled={
-                            editor.status.isBusy ||
-                            !editor.abilities.valid ||
-                            !statsValid
-                        }
-                    >
-                        {editor.status.isSaving
-                            ? labels.saving
-                            : withAbilityErrors(
-                                  labels.submit,
-                                  editor.abilities.errors,
-                                  ta
-                              )}
-                    </Button>
-                </>
+                <AbilityFormActions
+                    formId={FORM_ID}
+                    cancel={{ href: cancelHref }}
+                    isSaving={editor.status.isBusy}
+                    abilities={{
+                        valid: editor.abilities.valid && statsValid,
+                        errors: editor.abilities.errors,
+                    }}
+                    labels={{
+                        submit: labels.submit,
+                        saving: labels.saving,
+                        cancel: t('common.actions.cancel'),
+                    }}
+                />
             }
             side={
                 <>
