@@ -1,33 +1,51 @@
 'use client';
 
-import { type FormEvent, useId } from 'react';
-import { useRouter } from 'next/navigation';
+import { type ReactNode, useId } from 'react';
 import { useTranslations } from 'next-intl';
-import { Plus, Trash2, X } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 
 import type { InspectorDraft } from './EditorInspector';
+import { LegendFields } from './LegendFields';
+import { usePageSaving } from './usePageSaving';
 
 import { HudButton } from '@/components/hud';
 import { CharacterSelect } from '@/components/scenario/chips/CharacterSelect';
-import { LegendColorPicker } from '@/components/scenario/editor/chrome/LegendColorPicker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { Textarea } from '@/components/ui/textarea';
-import { PAGE_STATUSES, SCENARIO_MAX_LEGEND } from '@/lib/constants/scenario';
-import { useConfirm } from '@/lib/hooks/common';
-import { type PageForm, useScenarioPageActions } from '@/lib/hooks/scenario';
+import { PAGE_STATUSES } from '@/lib/constants/scenario';
+import type { PageForm } from '@/lib/hooks/scenario';
 import type {
     ScenarioPage,
     ScenarioPageStatus,
 } from '@/types/scenario';
 
+function Field({
+    id,
+    label,
+    children,
+}: {
+    id: string;
+    label: string;
+    children: ReactNode;
+}) {
+    return (
+        <div className="sd-field">
+            <Label className="sd-field-label" htmlFor={id}>
+                {label}
+            </Label>
+            {children}
+        </div>
+    );
+}
+
 export function PagePropertiesForm({
     campaignId,
     page,
     draft,
-    form: pageForm,
+    form,
 }: {
     campaignId: string;
     page: ScenarioPage;
@@ -42,93 +60,28 @@ export function PagePropertiesForm({
 
     const tStatuses = useTranslations('scenario.pageStatuses');
 
-    const tLegend = useTranslations('scenario.legendKinds');
+    const saving = usePageSaving(campaignId, page, draft, form);
 
-    const statusOptions = PAGE_STATUSES.map((s) => ({
-        value: s,
-        label: tStatuses(s),
-    }));
+    const { titleMissing } = saving;
 
-    const actions = useScenarioPageActions(campaignId);
-
-    const { legend } = draft.content;
-
-    const { values: form, set } = pageForm;
-
-    const { items } = pageForm.legend;
+    const { values, set } = form;
 
     const hintId = useId();
 
-    const titleMissing = !form.title.trim();
-
-    const router = useRouter();
-
-    const confirm = useConfirm();
-
-    const removePage = async () => {
-        if (
-            !(await confirm({
-                title: t('deleteTitle', { title: page.title }),
-                description: t('deleteDescription'),
-                confirmLabel: tActions('delete'),
-            }))
-        )
-            return;
-
-        try {
-            await actions.remove(page.id);
-            router.push(`/campaigns/${campaignId}/dm/scenario`);
-        } catch {
-            // the mutation already shows the error toast
-        }
-    };
-
-    const submit = async (e: FormEvent) => {
-        e.preventDefault();
-
-        // a status change can bump the page version: an unsaved draft would then conflict
-        if (titleMissing || !(await draft.flush())) return;
-
-        const completesScene =
-            page.kind === 'scene' &&
-            form.status === 'played' &&
-            page.status !== 'played';
-
-        try {
-            await draft.hold(completesScene, () =>
-                actions.updateMeta(page.id, {
-                    title: form.title.trim(),
-                    subtitle: form.subtitle.trim() || null,
-                    status: form.status,
-                    ...(page.kind === 'scene' && {
-                        arc: form.arc.trim() || null,
-                    }),
-                    ...(page.kind === 'hero' && {
-                        characterId: form.characterId || null,
-                    }),
-                })
-            );
-
-            const next = items.filter((i) => i.label.trim());
-
-            if (JSON.stringify(next) !== JSON.stringify(legend))
-                draft.setContent((c) => ({ ...c, legend: next }));
-        } catch {
-            // the mutation already shows the error toast
-        }
-    };
-
     return (
-        <form className="sd-page-form" onSubmit={(e) => void submit(e)}>
-            <div className="sd-field">
-                <Label className="sd-field-label" htmlFor="sp-title">
-                    {t('name')}
-                </Label>
+        <form
+            className="sd-page-form"
+            onSubmit={(e) => {
+                e.preventDefault();
+                void saving.save();
+            }}
+        >
+            <Field id="sp-title" label={t('name')}>
                 <Input
                     id="sp-title"
                     required
                     aria-describedby={titleMissing ? hintId : undefined}
-                    value={form.title}
+                    value={values.title}
                     maxLength={200}
                     onChange={(e) => set('title', e.target.value)}
                 />
@@ -137,125 +90,60 @@ export function PagePropertiesForm({
                         {tf('titleRequired')}
                     </p>
                 )}
-            </div>
-            <div className="sd-field">
-                <Label className="sd-field-label" htmlFor="sp-subtitle">
-                    {t('subtitle')}
-                </Label>
+            </Field>
+            <Field id="sp-subtitle" label={t('subtitle')}>
                 <Textarea
                     id="sp-subtitle"
                     rows={2}
                     className="sd-page-subtitle"
-                    value={form.subtitle}
+                    value={values.subtitle}
                     maxLength={500}
                     onChange={(e) =>
                         set('subtitle', e.target.value.replace(/\n+/g, ' '))
                     }
                 />
-            </div>
+            </Field>
             <div className="sd-page-pair">
                 {page.kind === 'scene' && (
-                    <div className="sd-field">
-                        <Label className="sd-field-label" htmlFor="sp-arc">
-                            {t('arc')}
-                        </Label>
+                    <Field id="sp-arc" label={t('arc')}>
                         <Input
                             id="sp-arc"
-                            value={form.arc}
+                            value={values.arc}
                             maxLength={120}
                             onChange={(e) => set('arc', e.target.value)}
                         />
-                    </div>
+                    </Field>
                 )}
                 {page.kind === 'hero' && (
-                    <div className="sd-field">
-                        <Label
-                            className="sd-field-label"
-                            htmlFor="sp-character"
-                        >
-                            {t('character')}
-                        </Label>
+                    <Field id="sp-character" label={t('character')}>
                         <CharacterSelect
                             campaignId={campaignId}
                             id="sp-character"
-                            value={form.characterId}
+                            value={values.characterId}
                             onValueChange={(v) => set('characterId', v)}
                         />
-                    </div>
+                    </Field>
                 )}
-                <div className="sd-field">
-                    <Label className="sd-field-label" htmlFor="sp-status">
-                        {t('status')}
-                    </Label>
+                <Field id="sp-status" label={t('status')}>
                     <SelectField
                         id="sp-status"
-                        value={form.status}
+                        value={values.status}
                         onValueChange={(v) =>
                             set('status', v as ScenarioPageStatus)
                         }
-                        options={statusOptions}
+                        options={PAGE_STATUSES.map((s) => ({
+                            value: s,
+                            label: tStatuses(s),
+                        }))}
                     />
-                </div>
+                </Field>
             </div>
-            <div className="sd-field">
-                <span className="sd-field-label">{t('legend')}</span>
-                {items.length > 0 && (
-                    <ul className="sd-legend-edit">
-                        {items.map((item, i) => (
-                            <li key={i}>
-                                <LegendColorPicker
-                                    entry={item}
-                                    onChange={(color) =>
-                                        pageForm.legend.patch(i, { color })
-                                    }
-                                />
-                                <Input
-                                    aria-label={t('legendLabel')}
-                                    title={item.label}
-                                    value={item.label}
-                                    maxLength={80}
-                                    onChange={(e) =>
-                                        pageForm.legend.patch(i, {
-                                            label: e.target.value,
-                                        })
-                                    }
-                                />
-                                <HudButton
-                                    type="button"
-                                    className="sd-legend-x"
-                                    aria-label={`${tActions('remove')}: ${item.label}`}
-                                    title={tActions('remove')}
-                                    onClick={() => pageForm.legend.remove(i)}
-                                >
-                                    <X className="size-4" aria-hidden />
-                                </HudButton>
-                            </li>
-                        ))}
-                    </ul>
-                )}
-                {items.length < SCENARIO_MAX_LEGEND && (
-                    <HudButton
-                        type="button"
-                        className="sd-addline sd-field-add"
-                        onClick={() =>
-                            pageForm.legend.add({
-                                kind: 'read',
-                                label: tLegend('read'),
-                            })
-                        }
-                    >
-                        <Plus className="size-4" aria-hidden />
-                        {t('addLegend')}
-                    </HudButton>
-                )}
-            </div>
+            <LegendFields legend={form.legend} />
             <div className="sd-page-foot">
                 <Button
                     type="submit"
                     className="flex-1"
-                    disabled={
-                        titleMissing || !pageForm.dirty || actions.isPending
-                    }
+                    disabled={titleMissing || !form.dirty || saving.isPending}
                 >
                     {tActions('save')}
                 </Button>
@@ -264,8 +152,8 @@ export function PagePropertiesForm({
                     className="sd-page-delete"
                     aria-label={t('deletePage')}
                     title={t('deletePage')}
-                    disabled={actions.isPending}
-                    onClick={() => void removePage()}
+                    disabled={saving.isPending}
+                    onClick={() => void saving.remove()}
                 >
                     <Trash2 className="size-4" aria-hidden />
                 </HudButton>
