@@ -73,7 +73,7 @@ describe('settlementGround', () => {
 
         const f = mockFactory();
 
-        const texture = { width: 8, height: 8 } as unknown as TexImageSource;
+        const texture = { width: 8, height: 8 } as unknown as CanvasImageSource;
 
         const textures = new Map([[getMaterial('cobble').look[style].texture, texture]]);
 
