@@ -4,7 +4,8 @@ import dynamic from 'next/dynamic';
 
 import type { RecipeGallery as Gallery } from './RecipeGallery';
 
-import { LoadingState } from '@/components/common/states';
+import { ErrorBoundary } from '@/components/common/ErrorBoundary';
+import { ErrorState, LoadingState } from '@/components/common/states';
 
 function GalleryLoading() {
     return createPortal(
@@ -17,16 +18,47 @@ function GalleryLoading() {
     );
 }
 
-const RecipeGallery = dynamic(
-    () => import('./RecipeGallery').then((m) => m.RecipeGallery),
-    { ssr: false, loading: () => <GalleryLoading /> }
-);
+type GalleryProps = ComponentProps<typeof Gallery>;
+
+const lazyGallery = () =>
+    dynamic<GalleryProps>(
+        () => import('./RecipeGallery').then((m) => m.RecipeGallery),
+        { ssr: false, loading: () => <GalleryLoading /> }
+    );
+
+// A lazy component remembers its failure for good: the next attempt needs a new one
+let latest = lazyGallery();
 
 /** Loads on the first opening and stays mounted, so that closing keeps its animation. */
-export function LazyRecipeGallery(props: ComponentProps<typeof Gallery>) {
-    const [wanted, setWanted] = useState(props.open);
+export function LazyRecipeGallery(props: GalleryProps) {
+    const { open, onOpenChange } = props;
 
-    if (props.open && !wanted) setWanted(true);
+    const [RecipeGallery, setRecipeGallery] = useState(() => latest);
 
-    return wanted ? <RecipeGallery {...props} /> : null;
+    const [phase, setPhase] = useState<'idle' | 'mounted' | 'failed'>('idle');
+
+    if (open && phase !== 'mounted') setPhase('mounted');
+
+    if (phase === 'failed')
+        return (
+            <ErrorState
+                error={undefined}
+                onRetry={() => onOpenChange(true)}
+                className="mt-2 py-4"
+            />
+        );
+
+    return phase === 'mounted' ? (
+        <ErrorBoundary
+            resetKey=""
+            onError={() => {
+                latest = lazyGallery();
+                setRecipeGallery(() => latest);
+                setPhase('failed');
+                onOpenChange(false);
+            }}
+        >
+            <RecipeGallery {...props} />
+        </ErrorBoundary>
+    ) : null;
 }
