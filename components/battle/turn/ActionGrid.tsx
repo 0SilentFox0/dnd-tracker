@@ -3,11 +3,12 @@
 import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { type ActionGridModel, actionTiles } from './action-tiles';
+
 import { HudButton } from '@/components/hud';
 import { actionIcon, type ActionIconKey } from '@/components/hud/icons/battle';
-import { useActionHotkeys, type usePlayerTurn } from '@/lib/hooks/battle';
+import { useActionHotkeys } from '@/lib/hooks/battle';
 import { cn } from '@/lib/utils';
-type Turn = ReturnType<typeof usePlayerTurn>;
 
 const Tile = ({
     icon,
@@ -59,166 +60,16 @@ const Tile = ({
     );
 };
 
-type TileSpec = {
-    id: string;
-    icon: ActionIconKey;
-    label: ReactNode;
-    used: boolean;
-    primary?: boolean;
-    run?: () => void;
-    alt?: () => void;
-};
-
-export function ActionGrid({
-    turn,
-    pending,
-    available,
-    actions,
-    channelLabel,
-    gateLabel,
-    hotkeys,
-}: {
-    turn: Turn;
+interface ActionGridProps extends ActionGridModel {
     hotkeys?: { enabled: boolean; close(): void };
-    channelLabel?: ReactNode;
-    gateLabel?: ReactNode;
-    pending: boolean;
-    available: {
-        channel?: boolean;
-        magic: boolean;
-        magicTile?: boolean;
-        bonus: boolean;
-        bonusTile?: boolean;
-        ability?: boolean;
-        core?: boolean;
-        gear?: boolean;
-        endTurn?: boolean;
-    };
-    actions: {
-        channel?(): void;
-        attack(): void;
-        attackWizard?(): void;
-        magic(): void;
-        bonus(): void;
-        ability?(): void;
-        core?(): void;
-        gear?(): void;
-        strikeAndReturn?(): void;
-    };
-}) {
+}
+
+export function ActionGrid({ hotkeys, ...model }: ActionGridProps) {
+    const { turn, pending, available } = model;
+
     const t = useTranslations('battle.actions');
 
-    const { status } = turn;
-
-    const tiles: TileSpec[] = [
-        {
-            id: 'attack',
-            icon: 'attack',
-            label: t('attack'),
-            used:
-                (status.actionUsed && !status.attackLeft) ||
-                status.skipped ||
-                pending,
-            primary: true,
-            run: actions.attack,
-            alt: actions.attackWizard,
-        },
-        ...(available.magicTile !== false
-            ? [
-                  {
-                      id: 'magic',
-                      icon: 'magic' as const,
-                      label: t('magic'),
-                      used:
-                          (status.actionUsed && !status.bonusSpellReady) ||
-                          status.skipped ||
-                          !available.magic ||
-                          pending,
-                      run: actions.magic,
-                  },
-              ]
-            : []),
-        ...(available.channel && channelLabel
-            ? [
-                  {
-                      id: 'channel',
-                      icon: 'channel' as const,
-                      label: channelLabel,
-                      used: status.actionUsed || status.skipped || pending,
-                      run: actions.channel,
-                  },
-              ]
-            : []),
-        ...(available.ability
-            ? [
-                  {
-                      id: 'ability',
-                      icon: 'ability' as const,
-                      label: t('ability'),
-                      used: status.actionUsed || status.skipped || pending,
-                      run: actions.ability,
-                  },
-              ]
-            : []),
-        ...(available.core
-            ? [
-                  {
-                      id: 'core',
-                      icon: 'core' as const,
-                      label: t('core'),
-                      used: status.skipped || pending,
-                      run: actions.core,
-                  },
-              ]
-            : []),
-        ...(turn.gateResult && gateLabel
-            ? [
-                  {
-                      id: 'gate',
-                      icon: 'gate' as const,
-                      label: gateLabel,
-                      used: true,
-                  },
-              ]
-            : []),
-        ...(available.bonusTile !== false
-            ? [
-                  {
-                      id: 'bonus',
-                      icon: 'bonus' as const,
-                      label: t('bonus'),
-                      used:
-                          !status.bonusAvailable ||
-                          status.skipped ||
-                          !available.bonus ||
-                          pending,
-                      run: actions.bonus,
-                  },
-              ]
-            : []),
-        ...(available.gear
-            ? [
-                  {
-                      id: 'gear',
-                      icon: 'gear' as const,
-                      label: t('gear'),
-                      used: !status.bonusAvailable || status.skipped || pending,
-                      run: actions.gear,
-                  },
-              ]
-            : []),
-        ...(turn.strikeAndReturn.available
-            ? [
-                  {
-                      id: 'strikeAndReturn',
-                      icon: 'strikeAndReturn' as const,
-                      label: t('strikeAndReturn'),
-                      used: pending,
-                      run: actions.strikeAndReturn ?? turn.strikeAndReturn.run,
-                  },
-              ]
-            : []),
-    ];
+    const tiles = actionTiles(model, t);
 
     const keyed = tiles.filter((tile) => tile.run);
 
