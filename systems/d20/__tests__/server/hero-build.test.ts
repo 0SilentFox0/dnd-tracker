@@ -177,6 +177,20 @@ describe('hero build golden', () => {
         expect(finalize?.(bare)).toEqual(p);
     });
 
+    it('a build names the owners of its picks', async () => {
+        const paths = async (key: HeroKey) =>
+            (await buildOf(key)).owners.map((o) => o.path);
+
+        expect(await paths('subclassAndFeats')).toEqual([
+            'backgroundChoices',
+            'backgroundFeatPicks',
+            'classes.cls-fighter',
+            'feats.0',
+        ]);
+        expect(await paths('lostClass')).toEqual(['raceChoices']);
+        expect(await paths('withoutClasses')).toEqual([]);
+    });
+
     it('owners are walked in order: race, background, its feat, classes, feats', () => {
         const { rules } = HEROES.subclassAndFeats;
 
