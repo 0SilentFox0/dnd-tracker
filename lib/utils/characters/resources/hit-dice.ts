@@ -1,6 +1,6 @@
 import { currentHp, withHp } from './hp';
 
-import { CharacterClassesSchema } from '@/lib/schemas/classes';
+import { CharacterClassesSchema } from '@/lib/schemas/character-classes';
 import { resolveClassEntries } from '@/lib/utils/spells/class-slots';
 import type { CharacterResources } from '@/types/characters';
 import type { ResolvedClassEntry } from '@/types/classes';

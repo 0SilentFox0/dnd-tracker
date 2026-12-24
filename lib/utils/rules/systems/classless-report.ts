@@ -1,4 +1,4 @@
-import { CharacterClassesSchema } from '@/lib/schemas/classes';
+import { CharacterClassesSchema } from '@/lib/schemas/character-classes';
 import { safeParseRules } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';

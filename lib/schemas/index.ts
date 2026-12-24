@@ -4,6 +4,7 @@ export * from './battles';
 export * from './campaigns';
 export * from './character-goals';
 export * from './character-tokens';
+export * from './character-classes';
 export * from './choices';
 export * from './classes';
 export * from './content-import';

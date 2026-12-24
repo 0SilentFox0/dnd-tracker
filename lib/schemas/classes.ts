@@ -8,7 +8,7 @@ import {
     MAX_CLASS_COLUMNS,
     MAX_CLASS_LEVEL,
 } from '@/lib/constants/classes';
-import { ClassChoicesSchema, PicksSchema } from '@/lib/schemas/choices';
+import { ClassChoicesSchema } from '@/lib/schemas/choices';
 import { hexColorSchema } from '@/lib/schemas/common';
 import { columnRefIssues } from '@/lib/utils/abilities/class-columns';
 import { AbilitiesSchema } from '@/lib/utils/abilities/schema';
@@ -238,19 +238,3 @@ export const updateClassSchema = z
     })
     .refine(uniqueSubclassIds, duplicateSubclass)
     .superRefine(refineTable);
-
-export const CharacterClassEntrySchema = z.object({
-    classId: z.string().min(1),
-    subclassId: z.string().min(1).nullable().optional(),
-    level: z.number().int().min(1).max(MAX_CLASS_LEVEL),
-    choices: PicksSchema.optional(),
-});
-
-export const CharacterClassesSchema = z
-    .array(CharacterClassEntrySchema)
-    .max(12)
-    .refine((a) => new Set(a.map((x) => x.classId)).size === a.length, {
-        message: 'classes.validation.classRepeated',
-    });
-
-export type UpdateClassInput = z.infer<typeof updateClassSchema>;

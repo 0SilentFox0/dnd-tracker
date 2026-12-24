@@ -1,4 +1,4 @@
-import { CharacterClassesSchema } from '@/lib/schemas/classes';
+import { CharacterClassesSchema } from '@/lib/schemas/character-classes';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { CharacterClassEntry } from '@/types/classes';
 
