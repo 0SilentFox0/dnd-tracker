@@ -1,4 +1,4 @@
-import type { CharacteristicKey } from '../characteristics/keys';
+import type { CharacteristicKey } from '../characteristics/constants';
 
 import { EffectMarker } from '@/lib/constants/battle';
 import {

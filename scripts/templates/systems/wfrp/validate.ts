@@ -23,7 +23,7 @@ import {
     IMPORT_SPECS,
     nameKey,
 } from '@/lib/utils/content/import';
-import { SPEC_RE } from '@/systems/wfrp/rules/characteristics/keys';
+import { SPEC_RE } from '@/systems/wfrp/rules/characteristics/constants';
 import { skillDef } from '@/systems/wfrp/rules/skills/catalog';
 import type { TableRow } from '@/systems/wfrp/rules/tables/schema';
 import { SpeciesProfileSchema } from '@/systems/wfrp/rules/species/schema';

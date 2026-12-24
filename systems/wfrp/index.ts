@@ -1,5 +1,5 @@
 import { WFRP_ADVANCEMENT } from './rules/talents';
-import { woundsBreakdown, woundsMax } from './rules/characteristics/derive';
+import { heroWounds } from './rules/characteristics/fold';
 import { keepForeign } from './rules/characteristics/foreign';
 import {
     type Characteristics,
@@ -44,6 +44,7 @@ import { WFRP_CONDITIONS } from './rules/conditions';
 import { WFRP_CONDITION_SET } from './rules/conditions/standard-set';
 import { editionOf } from './rules/edition';
 import { WFRP_EQUIPMENT } from './rules/equipment';
+import { WFRP_GROUPS } from './rules/groups';
 import { describeWfrpLog } from './rules/log/describe';
 import { WFRP_MAGIC } from './rules/magic';
 import { wfrpAddPending, wfrpAddSessionUsed } from './rules/persist-added';
@@ -64,10 +65,11 @@ import { WFRP_TURN } from './rules/turn';
 import { COINS } from '@/lib/constants/inventory';
 import { textRef } from '@/lib/i18n/text-ref';
 import { sheetScores } from '@/lib/utils/battle/kit';
+import { composeSystem } from '@/lib/utils/rules/systems/compose';
 import type { SystemData } from '@/lib/utils/rules/systems/slot';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 
-export const WFRP_MODULE: RuleSystemDefinition = {
+const WFRP_BASE: RuleSystemDefinition = {
     key: 'wfrp',
     participant: {
         fromCharacter: [sheetScores],
@@ -77,7 +79,6 @@ export const WFRP_MODULE: RuleSystemDefinition = {
         redactSlot: [redactWfrpSlot],
     },
     progression: {
-        xpFor: () => null,
         hpLabel: {
             prefix: textRef('battle.hud.wounds'),
             chip: textRef('characters.card.wounds'),
@@ -87,10 +88,13 @@ export const WFRP_MODULE: RuleSystemDefinition = {
             debuffHint: textRef('battleDm.panel.debuffHintWounds'),
             revive: textRef('battleDm.revive.messageWounds'),
         },
-        maxHp: ({ characteristics }) => {
-            const c = readCharacteristics({ characteristics });
+        maxHp: ({ characteristics, rules }) => {
+            const { max, breakdown } = heroWounds(
+                readCharacteristics({ characteristics }),
+                rules
+            );
 
-            return { total: woundsMax(c), breakdown: woundsBreakdown(c) };
+            return { total: max, breakdown };
         },
     },
     characteristics: {
@@ -122,9 +126,6 @@ export const WFRP_MODULE: RuleSystemDefinition = {
     conditions: WFRP_CONDITIONS,
     magic: WFRP_MAGIC,
     advancement: WFRP_ADVANCEMENT,
-    creation: true,
-    downtime: true,
-    corruption: true,
     characterLog: { describe: [describeWfrpLog] },
     equipment: WFRP_EQUIPMENT,
     traits: WFRP_TRAITS,
@@ -137,10 +138,7 @@ export const WFRP_MODULE: RuleSystemDefinition = {
             cp: 'wfrpEquipment.money.d',
         },
     },
-    identity: {
-        alignments: false,
-        role: textRef('wfrpAdvancement.career.title'),
-    },
+    identity: { alignments: false },
     combat: {
         input: { assert: assertWfrpInput },
         assertAction: assertWfrpAction,
@@ -179,3 +177,5 @@ export const WFRP_MODULE: RuleSystemDefinition = {
     items: false,
     inventory: true,
 };
+
+export const WFRP_MODULE = composeSystem(WFRP_BASE, WFRP_GROUPS);

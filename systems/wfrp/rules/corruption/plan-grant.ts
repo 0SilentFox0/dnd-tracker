@@ -1,6 +1,8 @@
 import { bonus, skillTarget, value } from '../characteristics/derive';
+import { foldCharacteristics } from '../characteristics/fold';
 import type { Characteristics } from '../characteristics/keys';
 import { editionOf } from '../edition';
+import type { WfrpRulesRef } from '../extensions';
 import { DIFFICULTY_SL, resolvePercentileTest } from '../percentile';
 import { rollSlot, rowText } from '../tables/resolve';
 import {
@@ -30,7 +32,7 @@ export type GrantPresets = { test?: number; type?: number; row?: number };
 
 export type GrantInput = {
     characteristics: Characteristics;
-    rules: Pick<Ruleset, 'tables'> & { edition?: unknown };
+    rules: Pick<Ruleset, 'tables'> & { edition?: unknown } & WfrpRulesRef;
     points: number;
     reason: string;
     rng: Rng;
@@ -116,7 +118,7 @@ function rollMutation({
 }
 
 export function planGrant({
-    characteristics: c,
+    characteristics,
     rules,
     points,
     reason,
@@ -128,7 +130,9 @@ export function planGrant({
     exposure,
     abilities,
 }: GrantInput): { state: CorruptionState; summary: GrantSummary } {
-    const prev = c.corruption ?? EMPTY_CORRUPTION;
+    const prev = characteristics.corruption ?? EMPTY_CORRUPTION;
+
+    const c = foldCharacteristics(characteristics, rules);
 
     const raw = prev.points + points;
 

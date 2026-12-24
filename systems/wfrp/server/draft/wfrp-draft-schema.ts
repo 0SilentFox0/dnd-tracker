@@ -6,7 +6,7 @@ import type {
     WfrpDraftInput,
 } from '@/systems/wfrp/api/types';
 import { SKILL_ADVANCE_KEY_RE } from '@/systems/wfrp/rules/characteristics/constants';
-import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/characteristics/keys';
+import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/characteristics/constants';
 import { WFRP_DRAFT_GOALS_MAX } from '@/systems/wfrp/rules/creation/story/types';
 
 const roll = z.array(z.number().int()).max(12);

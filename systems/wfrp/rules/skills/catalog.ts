@@ -1,4 +1,4 @@
-import type { CharacteristicKey } from '../characteristics/keys';
+import type { CharacteristicKey } from '../characteristics/constants';
 
 export interface SkillDef {
     key: string;

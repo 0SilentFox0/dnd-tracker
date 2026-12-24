@@ -1,10 +1,9 @@
 import { value } from '../characteristics/derive';
+import { foldCharacteristics } from '../characteristics/fold';
 import {
     type Characteristics,
     readCharacteristics,
 } from '../characteristics/keys';
-import { foldCorruption } from '../corruption/fold';
-import { modifiersOf } from '../corruption/modifiers';
 import { editionOf } from '../edition';
 import { carriedLoad } from './carried';
 import {
@@ -20,16 +19,14 @@ import type { RuleSystemEquipment } from '@/lib/utils/rules/systems/types';
 export const asBurdenTier = (n: number | undefined): BurdenTier =>
     n === 1 || n === 2 || n === 3 ? n : 0;
 
-/** Bakes the Agility penalty into base/advances so every test and tie-break reads the effective value */
+/** Bakes the Agility penalty of folded characteristics into base/advances so every test and tie-break reads the effective value */
 export function applyBurden(
     c: Characteristics,
     tier: BurdenTier
 ): Characteristics {
     if (tier === 0) return c;
 
-    const target =
-        burdenedAgility(value(c, 'ag'), tier) -
-        (modifiersOf(c.corruption).characteristics.ag ?? 0);
+    const target = burdenedAgility(value(c, 'ag'), tier);
 
     const base = clamp(target - c.advances.ag, 1, 100);
 
@@ -55,7 +52,7 @@ export const wfrpBurden: NonNullable<RuleSystemEquipment['burden']> = ({
             specials,
             coins,
         },
-        foldCorruption(readCharacteristics({ characteristics })),
+        foldCharacteristics(readCharacteristics({ characteristics }), rules),
         true
     ).tier;
 };
@@ -69,7 +66,7 @@ export const wfrpBurdenLoad: NonNullable<RuleSystemEquipment['burdenLoad']> = ({
 }) => {
     if (editionOf(rules).gearModel !== 'canon') return undefined;
 
-    const chars = foldCorruption(readCharacteristics({ characteristics }));
+    const chars = foldCharacteristics(readCharacteristics({ characteristics }), rules);
 
     const report = carriedLoad(
         { artifacts: rows, specials, coins },

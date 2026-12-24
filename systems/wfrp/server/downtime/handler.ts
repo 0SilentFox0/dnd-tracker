@@ -10,6 +10,7 @@ import {
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+import { foldCharacteristics } from '@/systems/wfrp/rules/characteristics/fold';
 import { keepForeign } from '@/systems/wfrp/rules/characteristics/foreign';
 import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import type {
@@ -121,13 +122,18 @@ export async function setDowntime(
             await loadTalentFeats(campaignId, [characteristics])
         );
 
+        const tested = foldCharacteristics(
+            characteristics,
+            access.campaign.rules
+        );
+
         if (
             list.some((e) =>
                 validateEndeavour(
                     e,
-                    characteristics,
+                    tested,
                     earningSkill,
-                    endeavourMods(abilities, e, characteristics, earningSkill)
+                    endeavourMods(abilities, e, tested, earningSkill)
                 )
             )
         )

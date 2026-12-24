@@ -5,7 +5,8 @@ import {
     STATUS_COIN,
 } from '../careers/status';
 import { skillTarget } from '../characteristics/derive';
-import type { CareerState, Characteristics } from '../characteristics/keys';
+import type { CareerState } from '../careers/state';
+import type { Characteristics } from '../characteristics/keys';
 import type { SlModel } from '../percentile/resolve';
 import { parseSkillAdvanceKey } from '../skills/catalog';
 import { CANON_INCOME_DIFFICULTY, HARDLY_WORKING_COINS } from './constants';

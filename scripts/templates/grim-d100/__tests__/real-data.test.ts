@@ -10,7 +10,7 @@ import { nameKey } from '@/lib/utils/content/import';
 import { mergeRules } from '@/lib/utils/rules/schema';
 import { isSlug } from '@/lib/utils/templates/slug';
 import { CHAR_STATS } from '@/systems/wfrp/rules/characteristics/char-stat-keys';
-import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/characteristics/keys';
+import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/characteristics/constants';
 import { planDraft } from '@/systems/wfrp/rules/creation/plan';
 import { rollCreation } from '@/systems/wfrp/rules/creation/roll';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';

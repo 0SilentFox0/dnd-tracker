@@ -1,4 +1,4 @@
-import { CHARACTERISTIC_KEYS } from '../characteristics/keys';
+import { CHARACTERISTIC_KEYS } from '../characteristics/constants';
 import { rollTable } from '../tables/roll-table';
 import type { SpeciesProfile } from '../species/profile';
 

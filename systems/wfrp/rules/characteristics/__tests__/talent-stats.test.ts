@@ -13,7 +13,7 @@ import { type TalentFeats, talentStatsOf, withTalentStats } from '../talent-stat
 
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { planTalentStats } from '@/scripts/templates/systems/wfrp/archive/backfill-talent-stats-plan';
-import { preserveServerOwned } from '@/systems/wfrp/rules/advancement/privacy';
+import { preserveServerOwned } from '@/systems/wfrp/rules/characteristics/privacy';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
 import { withStoredTalentStats } from '@/systems/wfrp/server/talent-stats';
 

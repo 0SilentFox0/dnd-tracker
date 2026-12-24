@@ -1,6 +1,6 @@
 import { bonus } from '../characteristics/derive';
+import { foldCharacteristics } from '../characteristics/fold';
 import { readCharacteristics } from '../characteristics/keys';
-import { foldCorruption } from '../corruption/fold';
 import { editionOf } from '../edition';
 import { footGroupOf } from '../edition/group-use';
 import { readStats } from '../equipment/guard';
@@ -93,7 +93,13 @@ export function extractWfrpAttacks({
     const seen = new Set<string>();
 
     const sb = characteristics
-        ? bonus(foldCorruption(readCharacteristics({ characteristics })), 's')
+        ? bonus(
+              foldCharacteristics(
+                  readCharacteristics({ characteristics }),
+                  rules
+              ),
+              's'
+          )
         : undefined;
 
     const attacks = rows.flatMap(({ row, slot, carried }) => {

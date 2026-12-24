@@ -56,7 +56,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { runCharacterOperation } from '@/lib/server/characters/operation-runner';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import { preserveServerOwned } from '@/systems/wfrp/rules/advancement/privacy';
+import { preserveServerOwned } from '@/systems/wfrp/rules/characteristics/privacy';
 import {
     type Characteristics,
     DEFAULT_CHARACTERISTICS,
@@ -256,6 +256,7 @@ const sheet = (id: string) =>
         sys().characteristics.sheetBlock({
             characteristics: chars(id),
             resources: {},
+            rules: WFRP_RULES,
         })
     );
 

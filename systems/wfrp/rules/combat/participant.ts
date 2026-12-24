@@ -1,14 +1,15 @@
 import { withCharMods } from '../characteristics/char-stats';
-import { bonus, moveOf, value } from '../characteristics/derive';
+import { bonus, value } from '../characteristics/derive';
+import { foldCharacteristics } from '../characteristics/fold';
 import {
     type Characteristics,
     readCharacteristics,
 } from '../characteristics/keys';
-import { foldCorruption } from '../corruption/fold';
 import { editionOf } from '../edition/read';
 import type { ArmourMark } from '../equipment/armour';
 import { applyBurden, asBurdenTier } from '../equipment/burden';
 import { burdenedMove, type BurdenTier } from '../equipment/encumbrance';
+import { mergeParts, wfrpExt } from '../extensions';
 import { PARTICIPANT_SLOT } from '../slots';
 import type { HitLocation } from './constants';
 import { LOCATIONS } from './constants';
@@ -88,16 +89,13 @@ function castApOf(
     };
 }
 
-// The XP ledger is private and unused in battle, downtime only leaves as a disease count; corruption is folded into base values.
+// The XP ledger is private and unused in battle; the groups leave only what they fold in or add to the stats.
 export function wfrpAbilitiesOf(
     characteristics: Characteristics,
     gear?: WfrpGear,
     rules?: Ruleset
 ): { system: SystemSlot } {
-    const { downtime, ...folded } = foldCorruption(characteristics);
-
-    const diseases =
-        downtime?.ailments?.filter((a) => a.kind === 'disease').length ?? 0;
+    const folded = foldCharacteristics(characteristics, rules);
 
     const tier = asBurdenTier(gear?.burden);
 
@@ -115,7 +113,10 @@ export function wfrpAbilitiesOf(
                 ...(gear?.metalAp && { metalAp: { ...gear.metalAp } }),
                 ...(gear?.marks && { marks: gear.marks }),
                 ...castApOf(gear, editionOf(rules).magicModel === 'canon5e'),
-                diseases,
+                ...mergeParts(
+                    wfrpExt(rules).participantStats,
+                    characteristics
+                ),
                 ...(tier !== 0 && { burden: tier }),
                 ...(gear?.load && {
                     load: {
@@ -220,14 +221,15 @@ export const participantChars = (
 
 export function wfrpBaseStats(
     row: { characteristics?: unknown },
-    gear?: WfrpGear
+    gear?: WfrpGear,
+    rules?: Ruleset
 ): {
     initiative: number;
     speed: number;
 } {
-    const c = readCharacteristics(row);
+    const c = foldCharacteristics(readCharacteristics(row), rules);
 
-    const move = burdenedMove(moveOf(c), asBurdenTier(gear?.burden));
+    const move = burdenedMove(c.move, asBurdenTier(gear?.burden));
 
     return { initiative: value(c, 'i'), speed: move * 2 * 3 };
 }

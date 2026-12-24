@@ -1,4 +1,4 @@
-import type { CharacteristicKey } from '../characteristics/keys';
+import type { CharacteristicKey } from '../characteristics/constants';
 import type { ModeSources } from './advantage';
 import {
     DIFFICULTY_KEYS,

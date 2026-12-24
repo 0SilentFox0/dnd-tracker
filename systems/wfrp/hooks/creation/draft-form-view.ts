@@ -6,7 +6,7 @@ import { FREE_POINT_MAX } from '@/systems/wfrp/rules/advancement/rules';
 import {
     CHARACTERISTIC_KEYS,
     type CharacteristicKey,
-} from '@/systems/wfrp/rules/characteristics/keys';
+} from '@/systems/wfrp/rules/characteristics/constants';
 import {
     CANON_FREE_POINT_MAX,
     type CanonCtx,

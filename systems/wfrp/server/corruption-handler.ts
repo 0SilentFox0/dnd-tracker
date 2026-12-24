@@ -16,6 +16,7 @@ import {
 } from '@/lib/server/systems/kit';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+import { foldCharacteristics } from '@/systems/wfrp/rules/characteristics/fold';
 import { keepForeign } from '@/systems/wfrp/rules/characteristics/foreign';
 import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import type {
@@ -163,6 +164,7 @@ export async function grantCorruptionIn(
         'exposure' in input
             ? planExposureTest({
                   characteristics,
+                  rules: access.campaign.rules,
                   ...input.exposure,
                   rng: Math.random,
                   effects: await sheetEffectsOf(tx, campaignId, locked),
@@ -182,7 +184,10 @@ export async function grantCorruptionIn(
         const summary = {
             points: 0,
             total: current.points,
-            threshold: corruptionThreshold(characteristics, abilities),
+            threshold: corruptionThreshold(
+                foldCharacteristics(characteristics, access.campaign.rules),
+                abilities
+            ),
             exposure,
         };
 

@@ -8,7 +8,7 @@ import {
 } from '../useWfrpDraftRolls';
 
 import { mulberry32 } from '@/lib/utils/common/rng';
-import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/characteristics/keys';
+import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/characteristics/constants';
 import type { SpeciesProfile } from '@/systems/wfrp/rules/creation';
 
 const profile: SpeciesProfile = {

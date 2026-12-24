@@ -59,7 +59,8 @@ export async function partySummary(
 
     const ai = systemServerOf(resolved).ai;
 
-    if (ai?.party) return (await ai.party(campaignId, query)) as PartyMember[];
+    if (ai?.party)
+        return (await ai.party(campaignId, query, resolved)) as PartyMember[];
 
     return (
         await prisma.character.findMany({ ...query, select: PARTY_SELECT })
@@ -90,7 +91,9 @@ export const READ_CHARACTER_ACTION = readAction({
     scope: 'characters:read',
     input: readCharacterInput,
     run: async ({ campaignId }, { id }) => {
-        const ai = systemServerOf(await loadRules(campaignId)).ai;
+        const rules = await loadRules(campaignId);
+
+        const ai = systemServerOf(rules).ai;
 
         const common = {
             type: true,
@@ -144,7 +147,7 @@ export const READ_CHARACTER_ACTION = readAction({
             : null;
 
         if (ai?.hero && ai.heroSelect)
-            return { ...(await ai.hero(campaignId, c)), biography };
+            return { ...(await ai.hero(campaignId, c, rules)), biography };
 
         return { ...flatRow(c), biography };
     },

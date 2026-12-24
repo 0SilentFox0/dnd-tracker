@@ -1,16 +1,18 @@
 import 'server-only';
 import { prisma } from '@/lib/server/systems/kit';
 import type { SystemAi } from '@/lib/server/systems/types';
+import { value as characteristicValue } from '@/systems/wfrp/rules/characteristics/derive';
 import {
-    value as characteristicValue,
-    woundsMax,
-} from '@/systems/wfrp/rules/characteristics/derive';
+    foldCharacteristics,
+    heroWounds,
+} from '@/systems/wfrp/rules/characteristics/fold';
 import {
     CHARACTERISTIC_KEYS,
     type CharacteristicKey,
     type Characteristics,
     readCharacteristics,
 } from '@/systems/wfrp/rules/characteristics/keys';
+import type { WfrpRulesRef } from '@/systems/wfrp/rules/extensions';
 import { PARTICIPANT_SLOT } from '@/systems/wfrp/rules/slots';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -43,7 +45,8 @@ function tierName(tiers: unknown, tier: number): string | null {
 
 export function wfrpHeroView(
     row: { characteristics?: unknown },
-    careers: readonly WfrpCareerRef[]
+    careers: readonly WfrpCareerRef[],
+    rules: WfrpRulesRef
 ): WfrpHeroView {
     const c = readCharacteristics(row);
 
@@ -52,8 +55,8 @@ export function wfrpHeroView(
         : undefined;
 
     return {
-        characteristics: characteristicValues(c),
-        woundsMax: woundsMax(c),
+        characteristics: characteristicValues(foldCharacteristics(c, rules)),
+        woundsMax: heroWounds(c, rules).max,
         fate: c.fate,
         career:
             c.career && ref
@@ -101,10 +104,15 @@ type HeroRow = { characteristics?: unknown } & Record<string, unknown>;
 
 const heroView = async (
     campaignId: string,
-    { characteristics, ...rest }: HeroRow
+    { characteristics, ...rest }: HeroRow,
+    rules: WfrpRulesRef
 ) => ({
     ...rest,
-    ...wfrpHeroView({ characteristics }, await loadCareers(campaignId)),
+    ...wfrpHeroView(
+        { characteristics },
+        await loadCareers(campaignId),
+        rules
+    ),
 });
 
 export const WFRP_AI: SystemAi = {
@@ -118,7 +126,7 @@ export const WFRP_AI: SystemAi = {
             'Grim d100 battles show Wounds and characteristics instead of HP/AC.',
     },
     heroSelect: WFRP_PARTY_SELECT,
-    async party(campaignId, query) {
+    async party(campaignId, query, rules) {
         const [rows, careers] = await Promise.all([
             prisma.character.findMany({ ...query, select: WFRP_PARTY_SELECT }),
             loadCareers(campaignId),
@@ -126,7 +134,7 @@ export const WFRP_AI: SystemAi = {
 
         return rows.map(({ characteristics, ...c }) => ({
             ...c,
-            ...wfrpHeroView({ characteristics }, careers),
+            ...wfrpHeroView({ characteristics }, careers, rules),
         }));
     },
     hero: heroView,

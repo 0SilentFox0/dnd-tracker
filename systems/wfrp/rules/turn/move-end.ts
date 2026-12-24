@@ -1,4 +1,3 @@
-import { moveOf } from '../characteristics/derive';
 import { engagedFoes, engagementJournal } from '../combat/engagement';
 import { withMomentum } from '../combat/momentum';
 import { yardsToFeet } from '../combat/movement';
@@ -78,7 +77,7 @@ function moveEndChecks(ctx: MoveEndCtx): TurnHookResult {
 
     const feet = cost * cellFeetOf(rules);
 
-    if (!target || feet < yardsToFeet(moveOf(participantChars(mover))))
+    if (!target || feet < yardsToFeet(participantChars(mover).move))
         return out;
 
     const charged = withMomentum(mover, true);

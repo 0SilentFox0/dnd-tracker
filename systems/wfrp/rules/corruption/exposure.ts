@@ -1,5 +1,7 @@
 import { skillTarget, value } from '../characteristics/derive';
+import { foldCharacteristics } from '../characteristics/fold';
 import type { Characteristics } from '../characteristics/keys';
+import type { WfrpRulesRef } from '../extensions';
 import type { TestOutcome } from '../percentile/resolve';
 import { DIFFICULTY_SL, resolvePercentileTest } from '../percentile';
 import { testKeyMatches } from '../percentile/test-bonus';
@@ -16,6 +18,7 @@ import type { ActiveEffect } from '@/types/battle';
 
 export type ExposureInput = {
     characteristics: Characteristics;
+    rules?: WfrpRulesRef;
     degree: ExposureDegree;
     skill: ExposureSkill;
     rng: Rng;
@@ -53,13 +56,16 @@ function corruptionSl(
 }
 
 export function planExposureTest({
-    characteristics: c,
+    characteristics,
+    rules,
     degree,
     skill,
     rng,
     presetRoll,
     effects = [],
 }: ExposureInput): ExposurePlan {
+    const c = foldCharacteristics(characteristics, rules);
+
     const target = skillTarget(c, skill)?.target ?? value(c, FALLBACK[skill]);
 
     const r = resolvePercentileTest({

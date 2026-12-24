@@ -5,7 +5,7 @@ import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { SwitchField } from '@/components/ui/switch-field';
 import { useTranslator } from '@/lib/i18n/use-translator';
-import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/characteristics/keys';
+import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/characteristics/constants';
 import { WFRP_SKILL_TEST_KEYS } from '@/systems/wfrp/rules/magic/test-keys';
 import { DIFFICULTY_KEYS } from '@/systems/wfrp/rules/percentile/difficulty';
 

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { WFRP_CONDITION_KEYS } from '@/systems/wfrp/constants/conditions';
-import { SKILL_ADVANCE_KEY_RE } from '@/systems/wfrp/rules/characteristics/keys';
+import { SKILL_ADVANCE_KEY_RE } from '@/systems/wfrp/rules/characteristics/constants';
 import { isSituation } from '@/systems/wfrp/rules/percentile/test-groups';
 import { PASSION_GROUP_MAX } from '@/systems/wfrp/rules/trait-kinds';
 

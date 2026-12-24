@@ -15,22 +15,12 @@ export { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 // Characteristics and skills
 export {
     bonus,
-    moveOf,
     skillTarget,
     value,
 } from '@/systems/wfrp/rules/characteristics/derive';
 export { keepForeign } from '@/systems/wfrp/rules/characteristics/foreign';
-export {
-    type CareerState,
-    CHARACTERISTIC_KEYS,
-    type CharacteristicKey,
-    type Characteristics,
-    DEFAULT_CHARACTERISTICS,
-    type LedgerEntry,
-    readCharacteristics,
-    SKILL_ADVANCE_KEY_RE,
-    SPEC_RE,
-} from '@/systems/wfrp/rules/characteristics/keys';
+export { type CareerState } from '@/systems/wfrp/rules/careers/state';
+export { CHARACTERISTIC_KEYS, type CharacteristicKey, type Characteristics, DEFAULT_CHARACTERISTICS, type LedgerEntry, readCharacteristics, SKILL_ADVANCE_KEY_RE, SPEC_RE } from '@/systems/wfrp/rules/characteristics/keys';
 export type { SheetWfrpBlock } from '@/systems/wfrp/rules/characteristics/sheet-block';
 export {
     parseSkillAdvanceKey,

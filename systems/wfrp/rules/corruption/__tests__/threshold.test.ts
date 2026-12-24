@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { corruptionThreshold } from '../threshold';
 
+import { foldCharacteristics } from '@/systems/wfrp/rules/characteristics/fold';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 
 const withEffect = (key: 't' | 'wp', amount: number) => ({
@@ -24,7 +25,7 @@ const withEffect = (key: 't' | 'wp', amount: number) => ({
 describe('corruptionThreshold', () => {
     it('is TB + WPB', () => {
         expect(corruptionThreshold(DEFAULT_CHARACTERISTICS)).toBe(6);
-        expect(corruptionThreshold(withEffect('t', -10))).toBe(5);
-        expect(corruptionThreshold(withEffect('wp', 10))).toBe(7);
+        expect(corruptionThreshold(foldCharacteristics(withEffect('t', -10)))).toBe(5);
+        expect(corruptionThreshold(foldCharacteristics(withEffect('wp', 10)))).toBe(7);
     });
 });

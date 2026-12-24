@@ -243,6 +243,7 @@ describe('fixture system d6pool', () => {
             wfrp.characteristics.sheetBlock({
                 characteristics: { pool: 3 },
                 resources: {},
+                rules: { system: { key: 'wfrp' } },
             })?.key
         ).not.toBe('d6pool');
     });

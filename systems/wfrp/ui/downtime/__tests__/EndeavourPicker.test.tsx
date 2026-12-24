@@ -6,7 +6,7 @@ import { EndeavourPicker, isEndeavourValid } from '../EndeavourPicker';
 
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
-import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/characteristics/keys';
+import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/characteristics/constants';
 import type { Endeavour } from '@/systems/wfrp/rules/downtime/types';
 
 enableRealIntl();

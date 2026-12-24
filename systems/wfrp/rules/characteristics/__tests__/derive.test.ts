@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import {
     bonus,
-    moveOf,
     runYards,
     skillTarget,
     value,
@@ -10,6 +9,7 @@ import {
     woundsBreakdown,
     woundsMax,
 } from '../derive';
+import { foldCharacteristics, heroWounds } from '../fold';
 import { type Characteristics, CharacteristicsSchema } from '../schema';
 
 import type { MutationEffect } from '@/systems/wfrp/rules/corruption/types';
@@ -60,7 +60,7 @@ describe('derive', () => {
             ],
         };
 
-        const lines = woundsBreakdown(
+        const { breakdown: lines } = heroWounds(
             make({ base: { s: 40, t: 35, wp: 30 }, corruption })
         );
 
@@ -132,6 +132,11 @@ describe('derive with corruption', () => {
     const withEffects = (
         patch: Record<string, unknown>,
         ...effects: MutationEffect[]
+    ): Characteristics => foldCharacteristics(stored(patch, effects));
+
+    const stored = (
+        patch: Record<string, unknown>,
+        effects: MutationEffect[]
     ): Characteristics => ({
         ...make(patch),
         corruption: {
@@ -179,26 +184,25 @@ describe('derive with corruption', () => {
         ).toBe(2);
     });
 
-    it('moveOf and yards', () => {
+    it('Move and yards', () => {
         const c = withEffects({ move: 2 }, { type: 'move', amount: -3 });
 
-        expect(moveOf(c)).toBe(1);
+        expect(c.move).toBe(1);
         expect(walkYards(c)).toBe(2);
         expect(runYards(c)).toBe(4);
     });
 
-    it('woundsMax adds maxWounds and floors at 1', () => {
-        expect(woundsMax(make())).toBe(12);
+    it('heroWounds adds maxWounds and floors at 1', () => {
+        expect(heroWounds(make()).max).toBe(12);
         expect(
-            woundsMax(withEffects({}, { type: 'maxWounds', amount: 2 }))
+            heroWounds(stored({}, [{ type: 'maxWounds', amount: 2 }])).max
         ).toBe(14);
         expect(
-            woundsMax(
-                withEffects(
-                    { base: { s: 20, t: 20, wp: 20 } },
-                    { type: 'maxWounds', amount: -10 }
-                )
-            )
+            heroWounds(
+                stored({ base: { s: 20, t: 20, wp: 20 } }, [
+                    { type: 'maxWounds', amount: -10 },
+                ])
+            ).max
         ).toBe(1);
     });
 });

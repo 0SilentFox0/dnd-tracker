@@ -126,6 +126,7 @@ async function sheetAndBattle(rules: Ruleset, row: HeroRow) {
             characteristics,
             resources: unsafeCast(row.resources ?? {}),
             participant,
+            rules,
         }),
         participant,
     };

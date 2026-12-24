@@ -89,11 +89,13 @@ export interface SystemAi {
     heroSelect?: Record<string, true>;
     party?(
         campaignId: string,
-        query: Record<string, unknown>
+        query: Record<string, unknown>,
+        rules: Pick<Ruleset, 'system'>
     ): Promise<Record<string, unknown>[]>;
     hero?(
         campaignId: string,
-        row: Record<string, unknown>
+        row: Record<string, unknown>,
+        rules: Pick<Ruleset, 'system'>
     ): Promise<Record<string, unknown>>;
     participantView?(p: BattleParticipant): Record<string, unknown>;
     unitView?(row: { characteristics?: unknown }): Record<string, unknown>;

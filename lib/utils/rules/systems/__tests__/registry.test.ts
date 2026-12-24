@@ -11,7 +11,11 @@ import { distanceOf } from '@/lib/utils/battle/grid/cell-feet';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { must } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
 
-const sheetInput = { characteristics: {} as never, resources: {} };
+const sheetInput = {
+    characteristics: {} as never,
+    resources: {},
+    rules: DEFAULT_RULES,
+};
 
 describe('rule system registry', () => {
     it('ruleSystemOf throws a readable error for an unknown key', () => {

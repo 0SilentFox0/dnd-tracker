@@ -11,7 +11,7 @@ import { isRecord } from '@/lib/utils/common/is-record';
 import {
     CHARACTERISTIC_KEYS,
     type CharacteristicKey,
-} from '@/systems/wfrp/rules/characteristics/keys';
+} from '@/systems/wfrp/rules/characteristics/constants';
 import { TRAIT_SIZES, type TraitSize } from '@/systems/wfrp/rules/trait-kinds';
 import {
     BREATH_DEFAULT_RANGE_FT,

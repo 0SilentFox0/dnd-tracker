@@ -10,8 +10,10 @@ import {
     resolved,
 } from '@/lib/utils/abilities/__tests__/fixtures';
 
-const block = (input: Parameters<typeof wfrpSheetBlock>[0]) =>
-    SHEET_SLOT.read(wfrpSheetBlock(input))!;
+const block = (input: Omit<Parameters<typeof wfrpSheetBlock>[0], 'rules'>) =>
+    SHEET_SLOT.read(
+        wfrpSheetBlock({ ...input, rules: { system: { key: 'wfrp' } } })
+    )!;
 
 describe('wfrpSheetBlock sin', () => {
     it('reads Sin from resources, 0 when absent', () => {

@@ -1,5 +1,6 @@
 import { currentHp } from '@/lib/utils/characters/resources/hp';
 import type { CoinAmount } from '@/systems/wfrp/rules/careers/status';
+import { foldCharacteristics } from '@/systems/wfrp/rules/characteristics/fold';
 import {
     effectiveStatus,
     statusText,
@@ -65,18 +66,20 @@ export function runEndeavour(
 
     const earningSkill = canonIncome ? h.career?.earningSkill : undefined;
 
+    const characteristics = foldCharacteristics(h.characteristics, input.rules);
+
     const mods = endeavourMods(
         h.talentAbilities,
         e,
-        h.characteristics,
+        characteristics,
         earningSkill
     );
 
-    if (validateEndeavour(e, h.characteristics, earningSkill, mods))
+    if (validateEndeavour(e, characteristics, earningSkill, mods))
         return { summary: { kind: e.kind }, result: {} };
 
     const result = resolveEndeavour(e, {
-        characteristics: h.characteristics,
+        characteristics,
         status:
             canonIncome && h.career
                 ? statusText(

@@ -6,6 +6,7 @@ import {
     SPEC_RE,
 } from '../characteristics/constants';
 import { skillTarget, value } from '../characteristics/derive';
+import { foldCharacteristics } from '../characteristics/fold';
 import { readCharacteristics } from '../characteristics/keys';
 import { fateLeftOf, fateSpendsOn } from '../combat/fate';
 import { participantStats } from '../combat/participant';
@@ -154,7 +155,11 @@ export function rollWfrpSheetTest({
 
     const id = participant?.basicInfo?.id;
 
-    const c = withCharMods(readCharacteristics(character), [participant], id);
+    const c = withCharMods(
+        foldCharacteristics(readCharacteristics(character), rules),
+        [participant],
+        id
+    );
 
     const ref = refOf(body, extra.situations);
 

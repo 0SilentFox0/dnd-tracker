@@ -4,7 +4,7 @@ import {
     CHARACTERISTIC_KEYS,
     type CharacteristicKey,
     SKILL_ADVANCE_KEY_RE,
-} from '../characteristics/keys';
+} from '../characteristics/constants';
 import { APPEARANCE_COLOURS } from './colours';
 import type { SpeciesProfile } from './profile';
 

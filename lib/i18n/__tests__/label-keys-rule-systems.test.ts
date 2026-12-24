@@ -3,7 +3,7 @@ import { describe } from 'vitest';
 import { expectLabelKeys } from '../test/label-keys';
 
 import { RULE_SYSTEM_KEYS } from '@/lib/utils/rules/systems/meta';
-import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/characteristics/keys';
+import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/characteristics/constants';
 import { DIFFICULTY_KEYS } from '@/systems/wfrp/rules/percentile';
 import { SKILL_CATALOG } from '@/systems/wfrp/rules/skills';
 import { DEFAULT_TABLES } from '@/systems/wfrp/rules/tables/defaults';

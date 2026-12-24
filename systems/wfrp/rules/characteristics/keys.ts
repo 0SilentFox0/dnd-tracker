@@ -1,8 +1,3 @@
-import { readCorruption } from '../corruption/read';
-import type { CorruptionState } from '../corruption/types';
-import { readDowntime } from '../downtime/read';
-import type { DowntimeState } from '../downtime/types';
-
 import { isRecord } from '@/lib/utils/common/is-record';
 import { isInt } from '@/systems/wfrp/rules/guards';
 
@@ -18,6 +13,8 @@ import {
     type CharacteristicKey,
     SKILL_ADVANCE_KEY_RE,
 } from './constants';
+import type { CharacteristicParts } from './parts';
+import { readParts } from './readers';
 
 export type LedgerEntry = {
     id: string;
@@ -33,33 +30,12 @@ export type LedgerEntry = {
 
 export const LEDGER_MAX = 200;
 
-export type CareerSnapshot = {
-    careerId: string;
-    tier: 1 | 2 | 3 | 4;
-    ticks: string[];
-    /** Standing lost to Burdens of Power, regained one per Income Endeavour (p196) */
-    standingLoss?: number;
-};
-
-/** Undo record of the last XP-charged career change (`from` absent = no career before) */
-export type CareerChange = {
-    from?: CareerSnapshot;
-    cost: number;
-    ledgerTop: string | null;
-};
-
-export type CareerState = CareerSnapshot & {
-    lastChange?: CareerChange;
-};
-
-export const CAREER_TIERS = [1, 2, 3, 4] as const;
-
 export type TalentStats = {
     charMods?: Partial<Record<CharacteristicKey, number>>;
     fortune?: number;
 };
 
-export type Characteristics = {
+export type BaseCharacteristics = {
     base: Record<CharacteristicKey, number>;
     advances: Record<CharacteristicKey, number>;
     move: number;
@@ -73,10 +49,10 @@ export type Characteristics = {
     talentStats?: TalentStats;
     ledger: LedgerEntry[];
     spentArchived: number;
-    career?: CareerState;
-    downtime?: DowntimeState;
-    corruption?: CorruptionState;
 };
+
+/** The column: what the base owns plus the state of the groups */
+export type Characteristics = BaseCharacteristics & CharacteristicParts;
 
 const fill = (value: number) =>
     Object.fromEntries(CHARACTERISTIC_KEYS.map((k) => [k, value])) as Record<
@@ -181,79 +157,6 @@ function readTalents(raw: unknown) {
         : DEFAULT_CHARACTERISTICS.talents;
 }
 
-const isTier = (v: unknown): v is CareerState['tier'] =>
-    (CAREER_TIERS as readonly unknown[]).includes(v);
-
-const readTicks = (ticks: unknown): string[] | undefined =>
-    Array.isArray(ticks) &&
-    ticks.length <= LEDGER_MAX &&
-    ticks.every(
-        (t) => typeof t === 'string' && t.length >= 1 && t.length <= 100
-    ) &&
-    new Set(ticks).size === ticks.length
-        ? [...ticks]
-        : undefined;
-
-const readStandingLoss = (raw: unknown): { standingLoss?: number } | null => {
-    if (raw === undefined) return {};
-
-    return Number.isInteger(raw) &&
-        (raw as number) >= 1 &&
-        (raw as number) <= 20
-        ? { standingLoss: raw as number }
-        : null;
-};
-
-function readSnapshot(raw: unknown): CareerSnapshot | undefined {
-    if (
-        !isRecord(raw) ||
-        typeof raw.careerId !== 'string' ||
-        raw.careerId.length < 1 ||
-        raw.careerId.length > 64 ||
-        !isTier(raw.tier)
-    )
-        return undefined;
-
-    const ticks = readTicks(raw.ticks);
-
-    const loss = readStandingLoss(raw.standingLoss);
-
-    if (!ticks || !loss) return undefined;
-
-    return { careerId: raw.careerId, tier: raw.tier, ticks, ...loss };
-}
-
-function readChange(raw: unknown): CareerChange | undefined {
-    if (!isRecord(raw)) return undefined;
-
-    const from = raw.from === undefined ? undefined : readSnapshot(raw.from);
-
-    if (
-        (raw.from !== undefined && !from) ||
-        !Number.isInteger(raw.cost) ||
-        (raw.cost as number) < 0 ||
-        !(raw.ledgerTop === null || typeof raw.ledgerTop === 'string')
-    )
-        return undefined;
-
-    return {
-        ...(from ? { from } : {}),
-        cost: raw.cost as number,
-        ledgerTop: raw.ledgerTop,
-    };
-}
-
-function readCareer(raw: unknown): CareerState | undefined {
-    const snapshot = readSnapshot(raw);
-
-    if (!snapshot || !isRecord(raw)) return undefined;
-
-    const change =
-        raw.lastChange === undefined ? undefined : readChange(raw.lastChange);
-
-    return { ...snapshot, ...(change ? { lastChange: change } : {}) };
-}
-
 const LEDGER_KINDS: readonly unknown[] = [
     'characteristic',
     'skill',
@@ -313,12 +216,6 @@ export function readCharacteristics(row: {
             ? DEFAULT_CHARACTERISTICS[key]
             : (raw[key] as number);
 
-    const career = readCareer(raw.career);
-
-    const downtime = readDowntime(raw.downtime);
-
-    const corruption = readCorruption(raw.corruption);
-
     const talentStats = readTalentStats(raw.talentStats);
 
     return {
@@ -342,8 +239,6 @@ export function readCharacteristics(row: {
             raw.spentArchived === undefined || !isInt(raw.spentArchived, 0, 1e9)
                 ? 0
                 : raw.spentArchived,
-        ...(career ? { career } : {}),
-        ...(downtime ? { downtime } : {}),
-        ...(corruption ? { corruption } : {}),
+        ...readParts(raw),
     };
 }

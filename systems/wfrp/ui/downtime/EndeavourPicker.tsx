@@ -10,7 +10,7 @@ import { SelectField } from '@/components/ui/select-field';
 import {
     CHARACTERISTIC_KEYS,
     SPEC_RE,
-} from '@/systems/wfrp/rules/characteristics/keys';
+} from '@/systems/wfrp/rules/characteristics/constants';
 import type {
     Endeavour,
     EndeavourKind,

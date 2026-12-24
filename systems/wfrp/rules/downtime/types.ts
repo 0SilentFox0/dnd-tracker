@@ -4,7 +4,7 @@ import type { TestOutcome } from '../percentile/resolve';
 import type { WfrpConditionKey } from '@/systems/wfrp/constants/conditions';
 import type { LogLine } from '@/types/text';
 
-/** Mirror of `CareerSnapshot` (characteristics/keys imports this file) */
+/** Mirror of `CareerSnapshot` */
 export type CareerMark = {
     careerId: string;
     tier: 1 | 2 | 3 | 4;

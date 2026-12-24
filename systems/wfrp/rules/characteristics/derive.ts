@@ -1,4 +1,3 @@
-import { modifiersOf } from '../corruption/modifiers';
 import { skillAdvanceKey, skillDef } from '../skills/catalog';
 import {
     type CharacteristicKey,
@@ -11,12 +10,7 @@ import type { HpBreakdownLine } from '@/lib/utils/characters/hero-hp';
 import { sheetLineKey } from '@/lib/utils/characters/sheet/line-key';
 
 export const value = (c: Characteristics, key: CharacteristicKey) =>
-    Math.max(
-        1,
-        c.base[key] +
-            c.advances[key] +
-            (modifiersOf(c.corruption).characteristics[key] ?? 0)
-    );
+    Math.max(1, c.base[key] + c.advances[key]);
 
 export const bonus = (c: Characteristics, key: CharacteristicKey) =>
     Math.floor(value(c, key) / 10);
@@ -27,22 +21,20 @@ const woundsBonus = (c: Characteristics, key: CharacteristicKey) =>
         Math.max(1, value(c, key) + (c.talentStats?.charMods?.[key] ?? 0)) / 10
     );
 
-export const woundsMax = (c: Characteristics) =>
+/** `extra`: what the groups add on top of the formula */
+export const woundsMax = (c: Characteristics, extra = 0) =>
     Math.max(
         1,
         woundsBonus(c, 's') +
             2 * woundsBonus(c, 't') +
             woundsBonus(c, 'wp') +
             c.extraWounds * woundsBonus(c, 't') +
-            modifiersOf(c.corruption).maxWounds
+            extra
     );
 
-export const moveOf = (c: Characteristics) =>
-    Math.max(1, c.move + modifiersOf(c.corruption).move);
+export const walkYards = (c: Characteristics) => c.move * 2;
 
-export const walkYards = (c: Characteristics) => moveOf(c) * 2;
-
-export const runYards = (c: Characteristics) => moveOf(c) * 4;
+export const runYards = (c: Characteristics) => c.move * 4;
 
 export function skillTarget(
     c: Characteristics,
@@ -93,10 +85,14 @@ export function skillTarget(
     };
 }
 
+/** Sheet line of what a group adds to the Wounds formula */
+export const woundsChange = (
+    line: 'woundsMutation',
+    amount: number
+): HpBreakdownLine => ({ label: sheetLineKey(line), params: { amount } });
+
 export function woundsBreakdown(c: Characteristics): HpBreakdownLine[] {
     const tb = woundsBonus(c, 't');
-
-    const mutation = modifiersOf(c.corruption).maxWounds;
 
     return [
         {
@@ -108,13 +104,5 @@ export function woundsBreakdown(c: Characteristics): HpBreakdownLine[] {
                 extra: c.extraWounds * tb,
             },
         },
-        ...(mutation
-            ? [
-                  {
-                      label: sheetLineKey('woundsMutation'),
-                      params: { amount: mutation },
-                  },
-              ]
-            : []),
     ];
 }

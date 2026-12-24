@@ -3,7 +3,7 @@ import type { CoinAmount } from '../careers/status';
 import {
     CHARACTERISTIC_KEYS,
     type CharacteristicKey,
-} from '../characteristics/keys';
+} from '../characteristics/constants';
 import type { SpeciesProfile } from '../species/profile';
 import {
     beginningTrappings,

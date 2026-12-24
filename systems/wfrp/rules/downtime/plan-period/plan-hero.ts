@@ -3,6 +3,7 @@ import {
     bonus,
     skillTarget,
 } from '@/systems/wfrp/rules/characteristics/derive';
+import { foldCharacteristics } from '@/systems/wfrp/rules/characteristics/fold';
 import { tickAilments } from '@/systems/wfrp/rules/downtime/ailments';
 import { REST_HEAL_MULTIPLIER } from '@/systems/wfrp/rules/downtime/constants';
 import { rollEvent } from '@/systems/wfrp/rules/downtime/event';
@@ -44,6 +45,8 @@ export function dailyRecovery(
 ): number {
     const { canon, input } = ctx;
 
+    const tb = bonus(foldCharacteristics(h.characteristics, input.rules), 't');
+
     const restful = endeavoursOf(h, canon).some((e) => e.kind === 'rest');
 
     let hp = start;
@@ -55,7 +58,7 @@ export function dailyRecovery(
                 hp +
                     rollDailyRecovery({
                         endurance,
-                        tb: bonus(h.characteristics, 't'),
+                        tb,
                         rested: restful,
                         bonus: healWoundsOf(h.talentAbilities),
                         rng: input.rng,
@@ -127,7 +130,7 @@ function healedOf(
     return healWounds({
         current: currentHp(h.resources, h.maxHp),
         max: h.maxHp,
-        tb: bonus(h.characteristics, 't'),
+        tb: bonus(foldCharacteristics(h.characteristics, ctx.input.rules), 't'),
         days: ctx.input.days,
         multiplier: rest ? REST_HEAL_MULTIPLIER : 1,
         bonus: tendHeal,
@@ -177,7 +180,11 @@ export function planHero(h: PeriodHero, ctx: Ctx): PlannedHero {
 
     const healed = healedOf(h, ctx, incapacitated, tend?.heal ?? 0);
 
-    const endurance = skillTarget(h.characteristics, 'endurance')?.target ?? 0;
+    const endurance =
+        skillTarget(
+            foldCharacteristics(h.characteristics, input.rules),
+            'endurance'
+        )?.target ?? 0;
 
     const ticked = tickAilments(
         reduceNearest(prev.ailments, tend?.days ?? 0),

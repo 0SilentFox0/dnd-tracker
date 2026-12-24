@@ -14,6 +14,8 @@ const careers = [
     },
 ];
 
+const rules = { system: { key: 'wfrp' } };
+
 const row = {
     characteristics: {
         base: { ws: 35, t: 40, s: 30, wp: 30 },
@@ -24,7 +26,7 @@ const row = {
 
 describe('wfrpHeroView', () => {
     it('characteristics, wounds, fate and career tier', () => {
-        const view = wfrpHeroView(row, careers);
+        const view = wfrpHeroView(row, careers, rules);
 
         expect(view.characteristics.ws).toBe(35);
         expect(view.woundsMax).toBe(woundsMax(readCharacteristics(row)));
@@ -37,7 +39,7 @@ describe('wfrpHeroView', () => {
     });
 
     it('unknown career id gives null career', () => {
-        expect(wfrpHeroView(row, []).career).toBeNull();
+        expect(wfrpHeroView(row, [], rules).career).toBeNull();
     });
 });
 

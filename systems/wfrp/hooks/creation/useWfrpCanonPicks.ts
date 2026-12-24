@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 
-import type { CharacteristicKey } from '@/systems/wfrp/rules/characteristics/keys';
+import type { CharacteristicKey } from '@/systems/wfrp/rules/characteristics/constants';
 import {
     type CanonPicks,
     CAREER_SKILL_PURCHASES,

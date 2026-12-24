@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useCharacter } from '@/lib/hooks/characters';
 import { useFeats } from '@/lib/hooks/feats';
-import { useCareers } from '@/systems/wfrp/hooks/careers';
+import { useCareers } from './useCareers';
 import {
     advancementFor,
     availableXp,

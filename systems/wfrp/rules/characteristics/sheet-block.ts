@@ -1,8 +1,6 @@
-import { modifiersOf } from '../corruption/modifiers';
-import { corruptionThreshold } from '../corruption/threshold';
-import type { Mutation, MutationKind } from '../corruption/types';
 import { applyBurden, asBurdenTier } from '../equipment/burden';
 import { burdenedMove } from '../equipment/encumbrance';
+import { mergeParts, wfrpExt } from '../extensions';
 import {
     isPendingEmpty,
     pendingOf,
@@ -21,14 +19,8 @@ import {
     skillDef,
 } from '../skills/catalog';
 import { PARTICIPANT_SLOT, SHEET_SLOT } from '../slots';
-import {
-    bonus,
-    moveOf,
-    skillTarget,
-    value,
-    woundsBreakdown,
-    woundsMax,
-} from './derive';
+import { bonus, skillTarget, value } from './derive';
+import { foldCharacteristics, heroWounds, modifiersOf } from './fold';
 import {
     CHARACTERISTIC_KEYS,
     type CharacteristicKey,
@@ -36,7 +28,7 @@ import {
     readCharacteristics,
 } from './keys';
 
-import { collectModifiers, resolvedAbilitiesOf } from '@/lib/utils/battle/kit';
+import { collectModifiers } from '@/lib/utils/battle/kit';
 import type { HpBreakdownLine } from '@/lib/utils/characters/hero-hp';
 import { poolValue } from '@/lib/utils/characters/resources/pools';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
@@ -69,13 +61,7 @@ export interface SheetWfrpBlock {
     /** Fate left in the pool */
     fateLeft: number;
     sin: number;
-    corruption: {
-        points: number;
-        threshold: number;
-        mutations: Mutation[];
-        soulLost?: MutationKind;
-    };
-    /** Corruption and ailments earned in battle, waiting to be applied */
+    /** What a battle left on the sheet, waiting to be applied */
     pending?: WfrpPending;
     /** Passive situational test bonuses the player may declare on a roll */
     situational?: SheetSituational[];
@@ -127,6 +113,7 @@ function buildBlock({
     characteristics,
     resources,
     participant,
+    rules,
 }: SheetBlockInput): SheetWfrpBlock {
     const stored = readCharacteristics({ characteristics });
 
@@ -134,7 +121,9 @@ function buildBlock({
         PARTICIPANT_SLOT.read(participant?.abilities.system)?.stats.burden
     );
 
-    const c = applyBurden(stored, tier);
+    const folded = foldCharacteristics(stored, rules);
+
+    const c = applyBurden(folded, tier);
 
     const entries = new Map<string, { key: string; spec?: string }>();
 
@@ -181,7 +170,7 @@ function buildBlock({
 
     const pending = pendingOf(resources);
 
-    const mods = modifiersOf(c.corruption);
+    const mods = modifiersOf(stored, rules);
 
     const situational = situationalOf(participant);
 
@@ -192,7 +181,7 @@ function buildBlock({
         used: spentKeys.includes(o.key),
     }));
 
-    const move = burdenedMove(moveOf(c), tier);
+    const move = burdenedMove(c.move, tier);
 
     return {
         characteristics: CHARACTERISTIC_KEYS.map((key) => ({
@@ -204,9 +193,9 @@ function buildBlock({
             mod:
                 (mods.characteristics[key] ?? 0) +
                 value(c, key) -
-                value(stored, key),
+                value(folded, key),
         })),
-        wounds: { max: woundsMax(c), breakdown: woundsBreakdown(c) },
+        wounds: heroWounds(stored, rules),
         move: { value: move, walkYd: move * 2, runYd: move * 4 },
         skills,
         fate: c.fate,
@@ -214,17 +203,13 @@ function buildBlock({
         fortuneMax: fortuneMax(c),
         fateLeft: poolValue(resources, 'fate') ?? c.fate,
         sin: poolValue(resources, 'sin') ?? 0,
-        corruption: {
-            points: c.corruption?.points ?? 0,
-            threshold: corruptionThreshold(
-                c,
-                participant && resolvedAbilitiesOf(participant)
-            ),
-            mutations: c.corruption?.mutations ?? [],
-            ...(c.corruption?.soulLost && { soulLost: c.corruption.soulLost }),
-        },
         ...(!isPendingEmpty(pending) && { pending }),
         ...(situational.length > 0 && { situational }),
         ...(powers.length > 0 && { powers }),
+        ...mergeParts(wfrpExt(rules).sheetParts, {
+            stored,
+            current: c,
+            participant,
+        }),
     };
 }

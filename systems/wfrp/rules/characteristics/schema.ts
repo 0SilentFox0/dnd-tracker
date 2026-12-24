@@ -1,20 +1,16 @@
 import { z } from 'zod';
 
-import { readCorruption } from '../corruption/read';
-import type { CorruptionState } from '../corruption/types';
-import { readDowntime } from '../downtime/read';
-import type { DowntimeState } from '../downtime/types';
 import {
     CHARACTERISTIC_KEYS,
     type CharacteristicKey,
     SKILL_ADVANCE_KEY_RE,
 } from './constants';
-import { LEDGER_MAX } from './keys';
+import { type Characteristics, LEDGER_MAX } from './keys';
+import { characteristicReaders } from './readers';
 
 import { boundedRecord } from '@/lib/utils/common/bounded-record';
 
 export {
-    type CareerState,
     CHARACTERISTIC_KEYS,
     type CharacteristicKey,
     type Characteristics,
@@ -59,16 +55,7 @@ const LedgerEntrySchema = z.object({
     discount: z.number().int().min(1).max(1e6).optional(),
 });
 
-export const CareerStateSchema = z.object({
-    careerId: z.string().min(1).max(64),
-    tier: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
-    ticks: z
-        .array(z.string().min(1).max(100))
-        .max(LEDGER_MAX)
-        .refine((t) => new Set(t).size === t.length),
-});
-
-export const CharacteristicsSchema = z.object({
+const BASE_SHAPE = {
     base: perKey(1, 100, 30),
     advances: perKey(0, 100, 0),
     move: z.number().int().min(1).max(12).default(4),
@@ -98,15 +85,35 @@ export const CharacteristicsSchema = z.object({
         .optional(),
     ledger: z.array(LedgerEntrySchema).max(LEDGER_MAX).default([]),
     spentArchived: z.number().int().min(0).max(1e9).default(0),
-    career: CareerStateSchema.optional(),
-    downtime: z
-        .custom<DowntimeState>((v) => readDowntime(v) !== undefined)
-        .optional(),
-    corruption: z
-        .custom<CorruptionState>((v) => readCorruption(v) !== undefined)
-        .optional(),
-});
+};
 
-export const UnitCharacteristicsSchema = CharacteristicsSchema.omit({
-    corruption: true,
-});
+const columnSchema = (forUnit: boolean) =>
+    z
+        .looseObject(BASE_SHAPE)
+        .transform((value, ctx): Characteristics => {
+            const parts: Record<string, unknown> = {};
+
+            for (const reader of characteristicReaders()) {
+                const raw = value[reader.key];
+
+                if (raw === undefined || (forUnit && reader.heroOnly)) continue;
+
+                const state = (reader.input ?? reader.read)(raw);
+
+                if (state === undefined)
+                    ctx.addIssue({ code: 'custom', path: [reader.key] });
+                else parts[reader.key] = state;
+            }
+
+            const base = Object.fromEntries(
+                Object.entries(value).filter(([key]) =>
+                    Object.hasOwn(BASE_SHAPE, key)
+                )
+            );
+
+            return { ...base, ...parts } as Characteristics;
+        });
+
+export const CharacteristicsSchema = columnSchema(false);
+
+export const UnitCharacteristicsSchema = columnSchema(true);

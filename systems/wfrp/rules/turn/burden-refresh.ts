@@ -1,4 +1,4 @@
-import { moveOf, value } from '../characteristics/derive';
+import { value } from '../characteristics/derive';
 import { applyBurden, asBurdenTier, tierAfterSpend } from '../equipment/burden';
 import { burdenedMove } from '../equipment/encumbrance';
 import { PARTICIPANT_SLOT } from '../slots';
@@ -38,7 +38,7 @@ export const wfrpBurdenRefresh: TurnHook<TurnStartCtx> = (ctx) => {
             ...p,
             combatStats: {
                 ...p.combatStats,
-                speed: burdenedMove(moveOf(characteristics), tier) * 2 * 3,
+                speed: burdenedMove(characteristics.move, tier) * 2 * 3,
             },
             abilities: {
                 ...p.abilities,

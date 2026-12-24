@@ -6,7 +6,7 @@ import { SwitchField } from '@/components/ui/switch-field';
 import {
     CHARACTERISTIC_KEYS,
     SPEC_RE,
-} from '@/systems/wfrp/rules/characteristics/keys';
+} from '@/systems/wfrp/rules/characteristics/constants';
 import type { Endeavour } from '@/systems/wfrp/rules/downtime/types';
 
 type Earn = Extract<Endeavour, { kind: 'earn' }>;

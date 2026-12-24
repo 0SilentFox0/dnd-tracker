@@ -1,9 +1,5 @@
-import type {
-    CareerSnapshot,
-    CareerState,
-    Characteristics,
-    LedgerEntry,
-} from '../characteristics/keys';
+import type { CareerSnapshot, CareerState } from '../careers/state';
+import type { Characteristics, LedgerEntry } from '../characteristics/keys';
 import type { AdvancementRules } from './rules';
 import { advanceModFor, type PurchaseMods } from './talent-mods';
 

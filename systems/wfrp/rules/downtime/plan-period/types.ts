@@ -1,10 +1,8 @@
 import { type Ruleset } from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { CoinAmount } from '@/systems/wfrp/rules/careers/status';
-import type {
-    CareerState,
-    Characteristics,
-} from '@/systems/wfrp/rules/characteristics/keys';
+import type { CareerState } from '@/systems/wfrp/rules/careers/state';
+import type { Characteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import { type PeriodCareer } from '@/systems/wfrp/rules/downtime/career-duty';
 import type { EndeavourOutcome } from '@/systems/wfrp/rules/downtime/endeavours';
 import type {
@@ -14,6 +12,7 @@ import type {
     PeriodSummary,
 } from '@/systems/wfrp/rules/downtime/types';
 import { editionOf } from '@/systems/wfrp/rules/edition/read';
+import type { WfrpRulesRef } from '@/systems/wfrp/rules/extensions';
 import type { Ability } from '@/types/abilities';
 import type { CharacterResources } from '@/types/characters';
 
@@ -37,7 +36,7 @@ export type PeriodPresets = {
 export type PeriodInput = {
     heroes: PeriodHero[];
     days: number;
-    rules: Pick<Ruleset, 'tables'>;
+    rules: Pick<Ruleset, 'tables'> & WfrpRulesRef;
     rng: Rng;
     periodId: string;
     now: string;

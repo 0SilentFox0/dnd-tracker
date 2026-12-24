@@ -1,4 +1,5 @@
 import { jsonEqual } from '@/lib/utils/battle/store/stable-json';
+import '@/lib/utils/rules/systems/registry';
 import {
     type TalentFeats,
     talentStatsOf,

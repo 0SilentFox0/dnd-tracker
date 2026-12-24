@@ -1,4 +1,3 @@
-import { moveOf } from '../characteristics/derive';
 import type { Characteristics } from '../characteristics/keys';
 import { burdenedMove, type BurdenTier } from '../equipment/encumbrance';
 
@@ -14,7 +13,7 @@ export function chargeBand(
     distanceYards: number,
     tier: BurdenTier = 0
 ): ChargeBand {
-    const move = burdenedMove(moveOf(c), tier);
+    const move = burdenedMove(c.move, tier);
 
     if (distanceYards > move * 4) return 'far';
 
@@ -26,7 +25,7 @@ export const sprintYards = (
     c: Characteristics,
     sl: number,
     tier: BurdenTier = 0
-): number => burdenedMove(moveOf(c), tier) * 4 + Math.max(0, sl);
+): number => burdenedMove(c.move, tier) * 4 + Math.max(0, sl);
 
 /** Strong Legs (p127): a Sprint takes the units of the roll when they beat the SL */
 export const strongLegsSl = (sl: number, roll: number): number =>

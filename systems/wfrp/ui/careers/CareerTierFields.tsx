@@ -16,7 +16,7 @@ import type { CareerTierDef } from '@/systems/wfrp/rules/careers/types';
 import {
     CHARACTERISTIC_KEYS,
     type CharacteristicKey,
-} from '@/systems/wfrp/rules/characteristics/keys';
+} from '@/systems/wfrp/rules/characteristics/constants';
 import { parseSkillAdvanceKey } from '@/systems/wfrp/rules/skills/catalog';
 import type { FeatData } from '@/types/choices';
 

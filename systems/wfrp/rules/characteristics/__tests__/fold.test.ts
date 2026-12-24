@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { foldCorruption } from '../fold';
-import type { MutationEffect } from '../types';
+import { foldCharacteristics } from '../fold';
+import type { MutationEffect } from '../../corruption/types';
 
 import {
     type Characteristics,
@@ -39,12 +39,12 @@ const per = (patch: Record<string, number>, fill: number) => ({
     ...patch,
 });
 
-describe('foldCorruption', () => {
+describe('foldCharacteristics', () => {
     it('without corruption returns the same values without the key', () => {
-        expect(foldCorruption(DEFAULT_CHARACTERISTICS)).toEqual(
+        expect(foldCharacteristics(DEFAULT_CHARACTERISTICS)).toEqual(
             DEFAULT_CHARACTERISTICS
         );
-        expect('corruption' in foldCorruption(DEFAULT_CHARACTERISTICS)).toBe(
+        expect('corruption' in foldCharacteristics(DEFAULT_CHARACTERISTICS)).toBe(
             false
         );
     });
@@ -92,7 +92,7 @@ describe('foldCorruption', () => {
     ];
 
     it.each(cases)('%s', (_name, c, check) => {
-        const folded = foldCorruption(c);
+        const folded = foldCharacteristics(c);
 
         check(folded);
         expect(readCharacteristics({ characteristics: folded })).toEqual(

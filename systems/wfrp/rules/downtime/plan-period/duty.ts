@@ -1,4 +1,5 @@
-import type { CareerState } from '@/systems/wfrp/rules/characteristics/keys';
+import type { CareerState } from '@/systems/wfrp/rules/careers/state';
+import { foldCharacteristics } from '@/systems/wfrp/rules/characteristics/fold';
 import {
     burdenOfPower,
     effectiveStatus,
@@ -56,7 +57,7 @@ export function careerDuty(
 
     const burden = burdenOfPower(
         h.career,
-        h.characteristics,
+        foldCharacteristics(h.characteristics, input.rules),
         input.rng,
         slModel
     );
