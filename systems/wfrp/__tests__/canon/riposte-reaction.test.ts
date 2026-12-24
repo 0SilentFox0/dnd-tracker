@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import '@/lib/server/systems/registry';
 import { ParticipantSide } from '@/lib/constants/battle';
+import { makeEffect } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { ResolvedAttack } from '@/lib/utils/rules/systems/types';
 import type { AfterAttackCtx } from '@/lib/utils/rules/systems/types';
 import type { OpposedResult } from '@/systems/wfrp/rules/combat/opposed';
@@ -79,6 +80,41 @@ describe('riposte', () => {
             attacker.combatStats.currentHp
         );
         expect(JSON.stringify(out.lines)).toContain('battleWfrp.log.riposte');
+    });
+
+    it('a Martyr guardian suffers the riposte for the attacker, at the guardian\'s own Toughness', () => {
+        const base = setup();
+
+        const guardian = unit('g');
+
+        const bearer = {
+            ...base.attacker,
+            battleData: {
+                ...base.attacker.battleData,
+                activeEffects: [
+                    makeEffect('martyr', {
+                        granted: {
+                            casterId: 'g',
+                            abilities: [trait([{ kind: 'wfrpMartyr' }], { key: 'm' })],
+                        } as never,
+                    }),
+                ],
+            },
+        };
+
+        const s = buildAttackSetup({
+            ...ctxOf({ attacker: bearer, target: base.target, rng: () => 0.5 }),
+            participants: [bearer, base.target, guardian],
+        });
+
+        const out = withRiposte(s, miss(), parryWin(), sword(), false);
+
+        expect(out.attackerUpdate?.(bearer) ?? bearer).toEqual(bearer);
+        expect(out.guardianUpdate?.id).toBe('g');
+        expect(
+            out.guardianUpdate!.apply(guardian).combatStats.currentHp
+        ).toBeLessThan(guardian.combatStats.currentHp);
+        expect(JSON.stringify(out.lines)).toContain('battleLog.attack.guard');
     });
 
     it.each([

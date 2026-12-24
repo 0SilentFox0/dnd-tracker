@@ -74,6 +74,11 @@ export interface ResolvedAttack {
     attackerUpdate?: (p: BattleParticipant) => BattleParticipant;
     /** Applied to the up-to-date target before damage (a state the exchange itself changes) */
     targetUpdate?: (p: BattleParticipant) => BattleParticipant;
+    /** Applied to a third participant the exchange wounds: the guardian who suffers a riposte for the attacker */
+    guardianUpdate?: {
+        id: string;
+        apply: (p: BattleParticipant) => BattleParticipant;
+    };
     /** Limited roll modifiers spent by this judgement */
     uses?: RollModUse[];
 }

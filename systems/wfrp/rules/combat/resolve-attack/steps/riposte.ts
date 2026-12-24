@@ -12,7 +12,7 @@ import {
     textRef,
 } from '@/lib/utils/battle/kit';
 import type { ResolvedAttack } from '@/lib/utils/rules/systems/types';
-import type { BattleAttack } from '@/types/battle';
+import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 /** Riposte: the defender won the opposed parry, so the attacker takes the parrying weapon's damage (no critical, no Fate) */
 export function withRiposte(
@@ -56,29 +56,38 @@ export function withRiposte(
 
     const at = round ?? 0;
 
+    const wound = (base: BattleParticipant): BattleParticipant => {
+        if (hit.amount <= 0) return base;
+
+        const hurt = applyRawDamage(base, hit.amount);
+
+        const done = applyDamageConsequences({
+            before: base,
+            after: hurt,
+            amount: hit.amount,
+            rules,
+            rng,
+            participants: replaceParticipant(participants, hurt),
+            location,
+            round: at,
+            map,
+        }).participant;
+
+        return hit.afterHit?.(done, at).participant ?? done;
+    };
+
+    const guardian = participants.find(
+        (p) => p.basicInfo.id === hit.redirectTo
+    );
+
     return {
         ...r,
-        attackerUpdate: (p) => {
-            const base = r.attackerUpdate?.(p) ?? p;
-
-            if (hit.amount <= 0) return base;
-
-            const hurt = applyRawDamage(base, hit.amount);
-
-            const done = applyDamageConsequences({
-                before: base,
-                after: hurt,
-                amount: hit.amount,
-                rules,
-                rng,
-                participants: replaceParticipant(participants, hurt),
-                location,
-                round: at,
-                map,
-            }).participant;
-
-            return hit.afterHit?.(done, at).participant ?? done;
-        },
+        ...(guardian
+            ? { guardianUpdate: { id: guardian.basicInfo.id, apply: wound } }
+            : {
+                  attackerUpdate: (p: BattleParticipant) =>
+                      wound(r.attackerUpdate?.(p) ?? p),
+              }),
         lines: [
             ...r.lines,
             textRef('battleWfrp.log.riposte', {
@@ -86,6 +95,15 @@ export function withRiposte(
                 attacker: attacker.basicInfo.name,
                 amount: hit.amount,
             }),
+            ...(guardian
+                ? [
+                      textRef('battleLog.attack.guard', {
+                          guardian: guardian.basicInfo.name,
+                          damage: hit.amount,
+                          target: attacker.basicInfo.name,
+                      }),
+                  ]
+                : []),
         ],
     };
 }

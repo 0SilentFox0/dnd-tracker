@@ -6,6 +6,7 @@ import {
     appendHpChanges,
     getP,
     put,
+    settleDowned,
 } from '@/lib/utils/battle/common/action-flow';
 import { diceBonusLine } from '@/lib/utils/battle/common/dice-bonus-line';
 import type { AttackRollResult } from '@/lib/utils/battle/types/attack';
@@ -114,6 +115,13 @@ export function judge(run: AttackRun, actionModifiers: Modifiers): Judged {
     if (r.attackerUpdate) put(flow, r.attackerUpdate(getP(flow, attackerId)));
 
     if (r.targetUpdate) put(flow, r.targetUpdate(getP(flow, run.targetId)));
+
+    if (r.guardianUpdate) {
+        const { id, apply } = r.guardianUpdate;
+
+        put(flow, apply(getP(flow, id)));
+        settleDowned(flow, id, run.targetId);
+    }
 
     return {
         second: r.attackRoll.secondRoll,
