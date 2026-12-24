@@ -1,12 +1,11 @@
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import { AttackType } from '@/lib/constants/battle';
 import type { AbilityFlowSummary } from '@/lib/utils/abilities/segments';
-import {
-    getAbilityModifier,
-    getAttackAbilityModifier,
-} from '@/lib/utils/common/calculations';
+import { getAbilityModifier } from '@/lib/utils/common/calculations';
 import { signed } from '@/lib/utils/common/format';
 import { getUnitImmunities } from '@/lib/utils/races/race-effects';
+import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
+import { unitAttackTotals } from '@/lib/utils/units/attack-totals';
 import { ratingLabel } from '@/lib/utils/units/rating';
 import type { Unit, UnitStatblock } from '@/types/units';
 
@@ -46,26 +45,23 @@ export interface UnitCardModel {
     hasMagic: boolean;
 }
 
-function actionsOf(unit: Unit): UnitCardModel['actions'] {
-    if (!Array.isArray(unit.attacks)) return [];
+const actionsOf = (
+    unit: Unit,
+    system: RuleSystemDefinition | undefined
+): UnitCardModel['actions'] =>
+    unitAttackTotals(unit, system).map(({ attack, toHit, damageMod }) => ({
+        name: attack.name,
+        kind: attack.type === AttackType.RANGED ? 'ranged' : 'melee',
+        range: attack.range,
+        toHit,
+        damage: `${attack.damageDice || '1d6'}${damageMod ? signed(damageMod) : ''}`,
+        damageType: attack.damageType,
+    }));
 
-    return unit.attacks.map(a => {
-        const type = a.type ?? AttackType.MELEE;
-
-        const mod = getAttackAbilityModifier(unit, type);
-
-        return {
-            name: a.name,
-            kind: type === AttackType.RANGED ? 'ranged' : 'melee',
-            range: a.range,
-            toHit: a.attackBonus,
-            damage: `${a.damageDice || '1d6'}${mod ? signed(mod) : ''}`,
-            damageType: a.damageType,
-        };
-    });
-}
-
-export function unitCardModel(unit: Unit): UnitCardModel {
+export function unitCardModel(
+    unit: Unit,
+    system?: RuleSystemDefinition
+): UnitCardModel {
     return {
         id: unit.id,
         name: unit.name,
@@ -95,7 +91,7 @@ export function unitCardModel(unit: Unit): UnitCardModel {
                 high: score >= HIGH_SCORE,
             };
         }),
-        actions: actionsOf(unit),
+        actions: actionsOf(unit, system),
         facts: {
             immunities: getUnitImmunities(unit),
             multiattack: unit.multiattack && unit.multiattack > 1 ? unit.multiattack : null,

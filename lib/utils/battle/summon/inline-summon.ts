@@ -5,6 +5,7 @@ import type {
 import { upsertTimedEffect } from '@/lib/utils/abilities/engine/effects/timed-effects';
 import { nearestStandable } from '@/lib/utils/battle/grid/occupancy';
 import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant';
+import { unitAttackType } from '@/lib/utils/battle/participant/unit-attacks';
 import {
     applyResolvedScaling,
     withMultiattack,
@@ -30,7 +31,7 @@ export function inlineUnitRow(
 ): UnitFromPrisma {
     const attacks = (inline.attacks ?? []).map((a) => ({
         ...a,
-        type: a.range && !/^5\s*(фт|ft)/i.test(a.range) ? 'ranged' : 'melee',
+        type: unitAttackType(a),
     }));
 
     return fromJson<UnitFromPrisma>({

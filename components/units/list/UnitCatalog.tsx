@@ -101,6 +101,7 @@ export function UnitCatalog({ campaignId, list }: UnitCatalogProps) {
                         key={group.key}
                         group={group}
                         campaignId={campaignId}
+                        system={list.system}
                         spellLookup={lookup}
                         open={isOpen(group.key)}
                         leavingIds={list.leavingIds}

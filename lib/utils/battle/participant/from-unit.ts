@@ -3,16 +3,15 @@ import type { Prisma } from '@prisma/client';
 import type { UnitFromPrisma } from '../types/participant';
 import { damageModelStamp } from './damage-model';
 import { runParticipantParts } from './parts';
+import { unitBattleAttacks } from './unit-attacks';
 
 import {
-    AttackType,
     CombatStatus,
     ParticipantSide,
     ParticipantSourceType,
 } from '@/lib/constants/battle';
 import { UNIT_SPELL_SLOTS } from '@/lib/constants/battle-balance';
 import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
-import type { WeaponTrait } from '@/lib/constants/weapon-traits';
 import { bakePassives } from '@/lib/utils/abilities/build/bake';
 import { collectUnitAbilities } from '@/lib/utils/abilities/build/collect';
 import { immunityAbilities } from '@/lib/utils/abilities/build/immunities';
@@ -35,7 +34,6 @@ import {
 import type { ResolvedAbility } from '@/types/abilities';
 import type {
     AbilityPool,
-    BattleAttack,
     BattleParticipant,
     BattleParticipantSpellcasting,
 } from '@/types/battle';
@@ -144,65 +142,6 @@ function unitModifiers(unit: UnitFromPrisma) {
         wisdom: getAbilityModifier(unit.wisdom),
         charisma: getAbilityModifier(unit.charisma),
     };
-}
-
-function unitBattleAttacks(unit: UnitFromPrisma): BattleAttack[] {
-    const attacks =
-        (unit.attacks as Array<{
-            name: string;
-            attackBonus: number;
-            damageDice: string;
-            damageType: string;
-            type?: AttackType;
-            range?: string;
-            properties?: string;
-            traits?: WeaponTrait[];
-            versatileDice?: string;
-        }>) || [];
-
-    return attacks.map((attack, index) => {
-        const rawType = (attack as { type?: string }).type;
-
-        const attackType: AttackType =
-            rawType === AttackType.RANGED
-                ? AttackType.RANGED
-                : rawType === AttackType.MELEE
-                  ? AttackType.MELEE
-                  : attack.range && !/^5\s*(фт|ft)/i.test(attack.range)
-                    ? AttackType.RANGED
-                    : AttackType.MELEE;
-
-        const a = attack as {
-            targetType?: string;
-            maxTargets?: number;
-            damageDistribution?: number[];
-            guaranteedDamage?: number;
-        };
-
-        return {
-            id: (attack as { id?: string }).id || `${unit.id}-attack-${index}`,
-            name: attack.name,
-            type: attackType,
-            attackBonus: attack.attackBonus,
-            damageDice: attack.damageDice,
-            damageType: attack.damageType,
-            range: attack.range,
-            properties: attack.properties,
-            targetType:
-                a.targetType === 'aoe'
-                    ? ('aoe' as const)
-                    : a.targetType === 'target'
-                      ? ('target' as const)
-                      : undefined,
-            maxTargets: a.maxTargets,
-            damageDistribution: a.damageDistribution,
-            guaranteedDamage: a.guaranteedDamage,
-            ...(attack.traits && { traits: attack.traits }),
-            ...(attack.versatileDice && {
-                versatileDice: attack.versatileDice,
-            }),
-        };
-    });
 }
 
 function unitLegendary(

@@ -11,6 +11,7 @@ import {
 } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import '@/lib/test/install-systems';
 import { DMUnitsPageClient } from '@/app/(app)/campaigns/[id]/dm/units/page-client';
 import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';

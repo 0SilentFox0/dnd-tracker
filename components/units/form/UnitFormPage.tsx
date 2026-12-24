@@ -64,7 +64,10 @@ export function UnitFormPage({
             side={
                 <>
                     <HudSection title={tc('ui.previewTitle')}>
-                        <UnitPreviewCard data={editor.form.data} />
+                        <UnitPreviewCard
+                            data={editor.form.data}
+                            system={editor.options.systemDef}
+                        />
                     </HudSection>
                     {side}
                 </>

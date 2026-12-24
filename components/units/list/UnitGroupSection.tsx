@@ -12,6 +12,7 @@ import { Reveal } from '@/components/common/entity/Reveal';
 import { GroupHeader } from '@/components/common/rail/GroupHeader';
 import { Button } from '@/components/ui/button';
 import { type SpellLookup, useGroupLabel } from '@/lib/hooks/units';
+import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 import {
     carriesUnit,
     readGroupDrop,
@@ -24,6 +25,7 @@ import type { Unit } from '@/types/units';
 interface UnitGroupSectionProps {
     group: UnitRaceGroup<Race>;
     campaignId: string;
+    system?: RuleSystemDefinition;
     spellLookup: SpellLookup;
     open: boolean;
     leavingIds?: ReadonlySet<string>;
@@ -37,6 +39,7 @@ interface UnitGroupSectionProps {
 export const UnitGroupSection = memo(function UnitGroupSection({
     group,
     campaignId,
+    system,
     spellLookup,
     open,
     leavingIds,
@@ -136,6 +139,7 @@ export const UnitGroupSection = memo(function UnitGroupSection({
                                 key={unit.id}
                                 unit={unit}
                                 campaignId={campaignId}
+                                system={system}
                                 spellLookup={spellLookup}
                                 leaving={leavingIds?.has(unit.id)}
                                 actions={cardActions}

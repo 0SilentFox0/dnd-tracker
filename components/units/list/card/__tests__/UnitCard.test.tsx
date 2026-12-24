@@ -5,6 +5,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { UnitCard } from '../UnitCard';
 
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { UNIT_DRAG_TYPE } from '@/lib/utils/units/drag';
 import type { Unit } from '@/types/units';
 
@@ -52,6 +54,19 @@ describe('UnitCard', () => {
 
         expect(frame).toBeTruthy();
         expect(frame?.className).not.toContain('self-stretch');
+    });
+
+    it('shows the hit total of the battle: stored extra + ability + proficiency', () => {
+        renderWithConfirm(
+            <UnitCard
+                unit={unit()}
+                campaignId="c1"
+                system={ruleSystemOf(DEFAULT_RULES)}
+            />
+        );
+
+        expect(screen.getAllByText(/^\+5( ·.*)?$/).length).toBeGreaterThan(0);
+        expect(screen.queryByText(/^\+4( ·.*)?$/)).toBeNull();
     });
 
     it('renders name and HP/AC badges with accessible names', () => {

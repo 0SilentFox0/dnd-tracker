@@ -24,6 +24,7 @@ import { useCanEditContent } from '@/lib/hooks/common';
 import { useConfirm } from '@/lib/hooks/common';
 import type { SpellLookup } from '@/lib/hooks/units';
 import { cn } from '@/lib/utils';
+import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 import { unitCardModel } from '@/lib/utils/units/card-model';
 import { UNIT_DRAG_TYPE, unitDragPayload } from '@/lib/utils/units/drag';
 import type { Unit } from '@/types/units';
@@ -31,6 +32,7 @@ import type { Unit } from '@/types/units';
 interface UnitCardProps {
     unit: Unit;
     campaignId: string;
+    system?: RuleSystemDefinition;
     spellLookup?: SpellLookup;
     leaving?: boolean;
     actions?: { onDelete?: (unitId: string) => void };
@@ -39,6 +41,7 @@ interface UnitCardProps {
 export const UnitCard = memo(function UnitCard({
     unit,
     campaignId,
+    system,
     spellLookup,
     leaving,
     actions,
@@ -51,7 +54,7 @@ export const UnitCard = memo(function UnitCard({
 
     const writable = useCanEditContent();
 
-    const model = useMemo(() => unitCardModel(unit), [unit]);
+    const model = useMemo(() => unitCardModel(unit, system), [unit, system]);
 
     const href = `/campaigns/${campaignId}/dm/units/${unit.id}`;
 

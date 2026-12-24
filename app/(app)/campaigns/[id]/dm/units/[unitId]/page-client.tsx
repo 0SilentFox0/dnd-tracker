@@ -33,7 +33,11 @@ export function UnitPageClient({
 
     const { unitPanels } = systemUiOf(system.key, system.modules);
 
-    const { query, model, lookup, hrefs, profile } = useUnitPage(campaignId, unitId);
+    const { query, model, lookup, hrefs, profile } = useUnitPage(
+        campaignId,
+        unitId,
+        system
+    );
 
     return (
         <HudPage width="list">

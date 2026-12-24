@@ -117,7 +117,7 @@ export interface RuleSystemParticipant {
     /** A base without `sheetScores` here has heroes with no level, scores or armour class in battle */
     fromCharacter?: readonly ParticipantPart<CharacterPartRow>[];
     /** True for a unit row carrying this base's statblock; absent means no unit has one */
-    unitStatblock?: (unit: UnitPartRow) => boolean;
+    unitStatblock?: (unit: Pick<UnitPartRow, 'cr'>) => boolean;
     fromUnit?: readonly ParticipantPart<UnitPartRow>[];
     fromStored?: readonly StoredPart[];
     persist?: readonly PersistPart[];

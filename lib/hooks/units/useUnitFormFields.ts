@@ -22,7 +22,7 @@ export function useUnitFormFields(
 
     const { data: rules } = useCampaignRules(campaignId);
 
-    const { key: system } = useRuleSystem({ campaignId });
+    const { key: system, system: systemDef } = useRuleSystem({ campaignId });
 
     const monsterStats =
         !!rules && (classesEnabled(rules) || !!encounterBudgetOf(rules));
@@ -44,7 +44,7 @@ export function useUnitFormFields(
 
     return {
         form: { data: formData, set: setFormData, change, dirty },
-        options: { races, race, spells, monsterStats, system },
+        options: { races, race, spells, monsterStats, system, systemDef },
         abilities,
     };
 }

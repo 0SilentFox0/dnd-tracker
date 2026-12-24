@@ -11,10 +11,17 @@ import {
 } from '@/components/common/entity/IconStatRow';
 import { useCreatureTypeLabel } from '@/lib/i18n/use-creature-type';
 import { signed } from '@/lib/utils/common/format';
+import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 import { unitCardModel } from '@/lib/utils/units/card-model';
 import type { Unit } from '@/types/units';
 
-export function UnitPreviewCard({ data }: { data: Partial<Unit> }) {
+export function UnitPreviewCard({
+    data,
+    system,
+}: {
+    data: Partial<Unit>;
+    system?: RuleSystemDefinition;
+}) {
     const t = useTranslations('units.card');
 
     const tm = useTranslations('gameTerms.monster');
@@ -24,8 +31,8 @@ export function UnitPreviewCard({ data }: { data: Partial<Unit> }) {
     const creatureTypeLabel = useCreatureTypeLabel();
 
     const card = useMemo(
-        () => unitCardModel({ name: '', ...data } as Unit),
-        [data]
+        () => unitCardModel({ name: '', ...data } as Unit, system),
+        [data, system]
     );
 
     const { creatureType, size } = card.typeLine;

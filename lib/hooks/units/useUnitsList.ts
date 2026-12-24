@@ -10,13 +10,17 @@ import {
     useUpdateUnit,
 } from './useUnits';
 
-import { useCampaignRules } from '@/lib/hooks/campaigns';
+import {
+    useCampaignRules,
+    useCampaignSystemSelection,
+} from '@/lib/hooks/campaigns';
 import {
     SEARCH_DEBOUNCE_MS,
     useDebouncedValue,
     useLeavingIds,
 } from '@/lib/hooks/common';
 import { useRaces } from '@/lib/hooks/races';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { groupUnitsByRace, raceChips } from '@/lib/utils/units/group-units';
 import type { Race } from '@/types/races';
 import type { Unit } from '@/types/units';
@@ -33,6 +37,8 @@ export function useUnitsList(campaignId: string, initialUnits: Unit[]) {
     const { data: races = NO_RACES } = useRaces(campaignId);
 
     const { data: rules } = useCampaignRules(campaignId);
+
+    const selection = useCampaignSystemSelection(campaignId);
 
     const appearances = rules?.encounters?.unitGroups;
 
@@ -99,6 +105,7 @@ export function useUnitsList(campaignId: string, initialUnits: Unit[]) {
         units,
         isLoading,
         leavingIds,
+        system: selection && ruleSystemOf({ system: selection }),
         view: { groups, chips: raceChips(allGroups, labelOf) },
         filter: {
             query,
