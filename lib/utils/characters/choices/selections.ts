@@ -1,4 +1,3 @@
-import type { AbilityKey } from '@/lib/constants/abilities';
 import { textRef } from '@/lib/i18n/text-ref';
 import type { ScaleContext } from '@/lib/utils/abilities/class-columns';
 import {
@@ -8,10 +7,9 @@ import {
 import { isChoiceOpen } from '@/lib/utils/characters/choices/count';
 import { describeFeatPicks } from '@/lib/utils/characters/choices/describe';
 import { grantKey } from '@/lib/utils/characters/choices/grant-key';
-import { hasPicks } from '@/lib/utils/characters/choices/read';
 import { forEachChoiceOwner } from '@/lib/utils/characters/choices/walk';
-import { isSkillKey,type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
-import type { Ability, AbilitySource, DerivedAbility } from '@/types/abilities';
+import { isSkillKey } from '@/lib/utils/rules/systems/skill-keys';
+import type { Ability, AbilitySource } from '@/types/abilities';
 import type { BackgroundData } from '@/types/backgrounds';
 import type {
     CharacterFeat,
@@ -20,37 +18,14 @@ import type {
     ChoiceOwner,
     ChoicePick,
     ChoiceRace,
-    ChoicesState,
+    ChoiceSelections,
     FeatData,
     Picks,
-    SelectedSpellGrant,
-    SheetBackground,
     SpellGrantPolicy,
     TextRef,
 } from '@/types/choices';
 import type { ResolvedClassEntry } from '@/types/classes';
 import type { LogLine } from '@/types/text';
-
-export interface ChoiceGroup {
-    source: AbilitySource;
-    abilities: DerivedAbility[];
-    scale?: ScaleContext;
-}
-
-export interface ChoiceSelections {
-    tools?: string[];
-    background?: Omit<SheetBackground, 'open' | 'openKey'>;
-    groups: ChoiceGroup[];
-    skills: SkillKey[];
-    expertise: SkillKey[];
-    spells: Array<{ spellId: string; label: LogLine; source: TextRef }>;
-    spellGrants: SelectedSpellGrant[];
-    slotSpells: string[];
-    spellAbility: Record<string, AbilityKey>;
-    feats: Array<{ key: string; feat: FeatData; picks: Picks; from: TextRef }>;
-    options: Array<{ owner: string; label: string; names: string[] }>;
-    lineage: string | null;
-}
 
 export interface SelectionInput {
     background?: BackgroundData | null;
@@ -107,16 +82,6 @@ const uniqueBy = <T>(list: T[], key: (item: T) => string): T[] => {
 
 const prefixed = (abilities: Ability[], prefix: string): Ability[] =>
     abilities.map((a) => ({ ...a, id: `${prefix}.${a.id}` }));
-
-export const selectionNeedsFeats = (
-    state: ChoicesState,
-    classMode: boolean
-): boolean =>
-    !!state.backgroundId ||
-    hasPicks(state.raceChoices) ||
-    (classMode &&
-        (state.feats.length > 0 ||
-            state.classes.some((e) => hasPicks(e.choices))));
 
 export function choiceSelections(input: SelectionInput): ChoiceSelections {
     const out: ChoiceSelections = {

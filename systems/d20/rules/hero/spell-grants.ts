@@ -1,7 +1,6 @@
-import type { ChoiceSelections } from '@/lib/utils/characters/choices/selections';
 import { grantPoolKey, spellGrantFields } from '@/lib/utils/items/pools';
 import type { HeroBuild } from '@/lib/utils/rules/systems/types';
-import type { SelectedSpellGrant } from '@/types/choices';
+import type { ChoiceSelections, SelectedSpellGrant } from '@/types/choices';
 import type { LogLine } from '@/types/text';
 
 // Pools are keyed and compared by label, so an origin ref collapses to its content name.

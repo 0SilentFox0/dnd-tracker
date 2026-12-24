@@ -9,7 +9,7 @@ import {
     formChoicesState,
     withChoicesState,
 } from '@/lib/utils/characters/choices/picks';
-import { prunePicks } from '@/lib/utils/characters/choices/prune';
+import { prunePicks } from '@/lib/utils/characters/choices/walk';
 import {
     CREATION_SKILL_LEVELS,
     type SkillLevel,

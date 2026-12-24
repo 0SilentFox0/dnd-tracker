@@ -9,7 +9,7 @@ import { ContentError } from '@/lib/server/content/errors';
 import type { HeroDb } from '@/lib/server/systems/types';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { planChoices } from '@/lib/utils/characters/choices/plan';
-import type { ChoiceRefs } from '@/lib/utils/characters/choices/walk';
+import type { ChoiceRefs } from '@/lib/utils/characters/choices/owners';
 import { classesEnabled } from '@/lib/utils/characters/classes/classes-enabled';
 import { toInputJson } from '@/lib/utils/common/json';
 import type { Ruleset } from '@/lib/utils/rules/schema';

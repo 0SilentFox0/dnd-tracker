@@ -15,14 +15,13 @@ import {
     validatePicks,
 } from '@/lib/utils/characters/choices/validate';
 import {
-    type ChoiceRefs,
     countFeats,
     forEachChoiceOwner,
     grantedSkills,
     skillFlags,
     visitPicks,
 } from '@/lib/utils/characters/choices/walk';
-import { maxSlotLevelFor } from '@/lib/utils/spells/class-slots';
+import type { ChoiceRefs } from '@/lib/utils/characters/choices/owners';
 import type {
     Choice,
     ChoiceErrorCode,
@@ -216,7 +215,15 @@ export function planChoices(input: PlanInput): PlanResult {
     forEachChoiceOwner(
         { raceChoices: {}, classes: after.classes, feats: [] },
         { ...refs, race: null },
-        ({ owner, defs, picks, level: classLevel, columns, path }) => {
+        ({
+            owner,
+            defs,
+            picks,
+            level: classLevel,
+            columns,
+            maxSlotLevel,
+            path,
+        }) => {
             if (owner.kind !== 'class') return;
 
             const stored =
@@ -233,11 +240,7 @@ export function planChoices(input: PlanInput): PlanResult {
                         owner: 'class',
                         level: classLevel,
                         columns,
-                        maxSlotLevel: maxSlotLevelFor({
-                            ...owner.entry,
-                            class: owner.cls,
-                            subclass: owner.subclass,
-                        }),
+                        maxSlotLevel,
                     },
                     path
                 )

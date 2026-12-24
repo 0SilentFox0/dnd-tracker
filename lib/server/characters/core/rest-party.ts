@@ -8,8 +8,10 @@ import { applyBakedAuras } from '@/lib/utils/abilities/build/bake';
 import { toBackgroundData } from '@/lib/utils/backgrounds/row';
 import { loadFeatsById } from '@/lib/utils/battle/participant/load-feats';
 import type { CampaignSpellContext } from '@/lib/utils/battle/types/participant';
-import { choicesStateOf } from '@/lib/utils/characters/choices/picks';
-import { selectionNeedsFeats } from '@/lib/utils/characters/choices/selections';
+import {
+    choicesStateOf,
+    selectionNeedsFeats,
+} from '@/lib/utils/characters/choices/picks';
 import type { RestAbilityMember } from '@/lib/utils/characters/resources/rest-abilities';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { GameClassData } from '@/types/classes';

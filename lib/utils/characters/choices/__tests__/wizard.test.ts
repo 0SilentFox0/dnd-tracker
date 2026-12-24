@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { alert, featsById, refs, rogue, sorcerer } from './fixtures';
 
-import type { ChoiceRefs } from '@/lib/utils/characters/choices/walk';
+import type { ChoiceRefs } from '@/lib/utils/characters/choices/owners';
 import {
     backgroundConflict,
     picksAtStep,

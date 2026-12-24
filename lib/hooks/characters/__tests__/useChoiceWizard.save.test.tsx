@@ -12,7 +12,7 @@ import {
     scores,
     sorcerer,
 } from '@/lib/utils/characters/choices/__tests__/fixtures';
-import type { ChoiceRefs } from '@/lib/utils/characters/choices/walk';
+import type { ChoiceRefs } from '@/lib/utils/characters/choices/owners';
 import type { ChoicesState } from '@/types/choices';
 
 const api = vi.hoisted(() => ({ putCharacterChoices: vi.fn() }));

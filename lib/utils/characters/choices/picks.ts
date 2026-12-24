@@ -54,6 +54,17 @@ export const choicesStateOf = (row: {
     classes: readEntries(row.classes),
 });
 
+/** Whether the build of the hero has to read the feat library */
+export const selectionNeedsFeats = (
+    state: ChoicesState,
+    classMode: boolean
+): boolean =>
+    !!state.backgroundId ||
+    hasPicks(state.raceChoices) ||
+    (classMode &&
+        (state.feats.length > 0 ||
+            state.classes.some((e) => hasPicks(e.choices))));
+
 export function keepStoredPicks(
     next: CharacterClassEntry[],
     stored: unknown

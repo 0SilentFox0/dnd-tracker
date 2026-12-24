@@ -219,7 +219,7 @@ it('keeps background spell pool keys across renames and separates two background
     ]);
 });
 
-import { prunePicks } from '@/lib/utils/characters/choices/prune';
+import { prunePicks } from '@/lib/utils/characters/choices/walk';
 it('prunes stale background choices and clears its picks after removal', () => {
     const state = {
         ...empty,
@@ -273,7 +273,7 @@ it('locks future background and origin feat picks before validation or ASI', () 
     });
 });
 
-import { pruneFormChoices } from '@/lib/utils/characters/choices/prune';
+import { pruneFormChoices } from '@/lib/utils/characters/choices/walk';
 it('copies pruned background picks back into authoring forms', () => {
     const form = {
         basicInfo: { classes: [] },

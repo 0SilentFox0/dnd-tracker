@@ -6,8 +6,10 @@ import { loadBackground } from '@/lib/server/backgrounds/load';
 import type { SystemHeroServer } from '@/lib/server/systems/types';
 import { readChoiceList } from '@/lib/utils/abilities/read';
 import { loadFeatsById } from '@/lib/utils/battle/participant/load-feats';
-import { choicesStateOf } from '@/lib/utils/characters/choices/picks';
-import { selectionNeedsFeats } from '@/lib/utils/characters/choices/selections';
+import {
+    choicesStateOf,
+    selectionNeedsFeats,
+} from '@/lib/utils/characters/choices/picks';
 import { loadChoiceRefs } from '@/systems/d20/server/hero/choice-refs';
 
 export const loadRefs: SystemHeroServer['loadRefs'] = ({

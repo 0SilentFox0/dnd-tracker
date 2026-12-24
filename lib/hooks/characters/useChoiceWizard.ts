@@ -6,7 +6,7 @@ import { useCharacterChoices } from './useCharacterChoices';
 import type { ChoiceRefsView } from './useChoiceRefs';
 
 import { choicesBodyOf } from '@/lib/utils/characters/choices/picks';
-import { prunePicks } from '@/lib/utils/characters/choices/prune';
+import { prunePicks } from '@/lib/utils/characters/choices/walk';
 import {
     type WizardStep,
     wizardSteps,

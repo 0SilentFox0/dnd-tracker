@@ -8,58 +8,60 @@ import { pickedSpellGrants } from './spell-grants';
 import { readChoiceList } from '@/lib/utils/abilities/read';
 import { choicesStateOf } from '@/lib/utils/characters/choices/picks';
 import { choiceSelections } from '@/lib/utils/characters/choices/selections';
-import {
-    type ChoiceOwnerVisit,
-    forEachChoiceOwner,
-} from '@/lib/utils/characters/choices/walk';
+import { heroChoiceOwners } from '@/lib/utils/characters/choices/walk';
 import { classSaves, classSpellcastingAbility } from '@/lib/utils/characters/classes';
 import { applyClassArmor } from '@/lib/utils/characters/classes/armor-class';
 import type {
+    HeroBuild,
     HeroBuildInput,
     RuleSystemHeroBuild,
 } from '@/lib/utils/rules/systems/types';
 import { resolveClassEntries } from '@/lib/utils/spells/class-slots';
 import type { ResolvedClassEntry } from '@/types/classes';
 
-function selectionsOf(
+function picksOf(
     { character, race, refs }: HeroBuildInput,
     classes: ResolvedClassEntry[]
-) {
+): Pick<HeroBuild, 'owners' | 'selections'> {
     const raceChoices = race ? readChoiceList(race.choices) : [];
 
     const classMode = classes.length > 0;
 
-    if (raceChoices.length === 0 && !classMode) return null;
+    if (raceChoices.length === 0 && !classMode)
+        return { owners: [], selections: null };
 
     const state = choicesStateOf(character);
 
-    return choiceSelections({
-        ...state,
-        race:
-            race && raceChoices.length > 0
-                ? { id: race.id, name: race.name, choices: raceChoices }
+    const { level } = character;
+
+    const choiceRace =
+        race && raceChoices.length > 0
+            ? { id: race.id, name: race.name, choices: raceChoices }
+            : null;
+
+    return {
+        owners: heroChoiceOwners(
+            { ...state, classes },
+            { ...refs, race: choiceRace },
+            { level, classMode }
+        ),
+        selections: choiceSelections({
+            ...state,
+            race: choiceRace,
+            background: classMode
+                ? (refs.backgroundsById?.[state.backgroundId ?? ''] ?? null)
                 : null,
-        background: classMode
-            ? (refs.backgroundsById?.[state.backgroundId ?? ''] ?? null)
-            : null,
-        classes,
-        feats: classMode ? state.feats : [],
-        featsById: refs.featsById,
-        level: character.level,
-    });
+            classes,
+            feats: classMode ? state.feats : [],
+            featsById: refs.featsById,
+            level,
+        }),
+    };
 }
 
 export const D20_HERO_BUILD: RuleSystemHeroBuild = {
-    choiceOwners(state, refs, { level }) {
-        const owners: ChoiceOwnerVisit[] = [];
-
-        forEachChoiceOwner(state, refs, (owner) => owners.push(owner), {
-            level,
-            classMode: true,
-        });
-
-        return owners;
-    },
+    choiceOwners: (state, refs, { level }) =>
+        heroChoiceOwners(state, refs, { level, classMode: true }),
     resolve(input) {
         const { character, race, refs, rules } = input;
 
@@ -73,7 +75,7 @@ export const D20_HERO_BUILD: RuleSystemHeroBuild = {
 
         const classMode = classes.length > 0;
 
-        const selections = selectionsOf(input, classes);
+        const { owners, selections } = picksOf(input, classes);
 
         const { spellGrants, pools } = pickedSpellGrants(
             selections,
@@ -82,6 +84,7 @@ export const D20_HERO_BUILD: RuleSystemHeroBuild = {
 
         return {
             classes,
+            owners,
             selections,
             saves: classSaves(classes, character.savingThrows),
             spellcastingAbility: classMode

@@ -9,7 +9,7 @@ import {
     unitAbilities,
 } from '@/lib/utils/abilities/read';
 import { ownedIn } from '@/lib/utils/abilities/registry/owned';
-import type { ChoiceGroup } from '@/lib/utils/characters/choices/selections';
+import type { ChoiceGroup } from '@/types/choices';
 import { itemStatsFromRow } from '@/lib/utils/items/item-row';
 import {
     consumablePoolKey,

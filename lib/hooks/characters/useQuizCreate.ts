@@ -6,7 +6,7 @@ import { choiceIssuesOf } from './choice-issues';
 import type { ChoiceRefsView } from './useChoiceRefs';
 
 import { useNotify } from '@/lib/hooks/common';
-import { pruneFormChoices } from '@/lib/utils/characters/choices/prune';
+import { pruneFormChoices } from '@/lib/utils/characters/choices/walk';
 import type { CharacterFormData } from '@/types/characters';
 import type { ChoiceIssue } from '@/types/choices';
 

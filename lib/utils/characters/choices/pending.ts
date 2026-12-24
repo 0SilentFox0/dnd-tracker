@@ -5,7 +5,7 @@ import {
 import type {
     ChoiceRefs,
     PickVisit,
-} from '@/lib/utils/characters/choices/walk';
+} from '@/lib/utils/characters/choices/owners';
 import type {
     Choice,
     ChoiceIssue,

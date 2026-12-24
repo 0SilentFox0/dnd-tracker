@@ -1,10 +1,7 @@
 import { readSkillLevels, type SkillLevel } from '@/lib/constants/skill-levels';
 import { choiceIssue } from '@/lib/utils/characters/choices/validate';
-import {
-    grantedSkills,
-    visitPicks,
-    type WalkRefs,
-} from '@/lib/utils/characters/choices/walk';
+import { grantedSkills, visitPicks } from '@/lib/utils/characters/choices/walk';
+import type { WalkRefs } from '@/lib/utils/characters/choices/owners';
 import {
     isSkillKey,
     SKILL_KEYS,

@@ -11,7 +11,7 @@ import type { AbilityKey } from '@/lib/constants/abilities';
 import { useCharacterChoices, useChoiceRefs } from '@/lib/hooks/characters';
 import { useSaveStatus } from '@/lib/hooks/common';
 import { choicesBodyOf } from '@/lib/utils/characters/choices/picks';
-import { prunePicks } from '@/lib/utils/characters/choices/prune';
+import { prunePicks } from '@/lib/utils/characters/choices/walk';
 import type { Character } from '@/types/characters';
 import type { ChoicesState } from '@/types/choices';
 

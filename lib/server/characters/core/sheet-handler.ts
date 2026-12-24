@@ -2,26 +2,17 @@ import { loadHeroRoles } from './hero-roles';
 
 import { CharacterStatus } from '@/lib/constants/characters';
 import { prisma } from '@/lib/db';
-import { CharacterClassesSchema } from '@/lib/schemas/classes';
-import { loadBackground } from '@/lib/server/backgrounds/load';
 import { buildCharacterParticipant } from '@/lib/server/characters/participant';
 import { loadStoryChapters } from '@/lib/server/scenario/player-story';
 import { loadBookSpellsByIds } from '@/lib/server/spells/book-spells-by-ids';
-import { readChoiceList } from '@/lib/utils/abilities/read';
 import { abilitySummary } from '@/lib/utils/abilities/summary';
 import { loadEquippedArtifactRows } from '@/lib/utils/battle/participant/extract-artifacts';
-import { loadFeatsById } from '@/lib/utils/battle/participant/load-feats';
 import { getCharacterImmunities } from '@/lib/utils/characters/character-race-effects';
 import {
     backgroundOpenCount,
     pendingCount,
 } from '@/lib/utils/characters/choices/pending';
-import { choicesStateOf } from '@/lib/utils/characters/choices/picks';
-import {
-    choiceSelections,
-    selectionNeedsFeats,
-} from '@/lib/utils/characters/choices/selections';
-import { visitPicks } from '@/lib/utils/characters/choices/walk';
+import { walkOwners } from '@/lib/utils/characters/choices/owners';
 import { buildCharacterSheet } from '@/lib/utils/characters/sheet';
 import { readSheetEffects } from '@/lib/utils/characters/sheet-effects/read';
 import {
@@ -37,7 +28,6 @@ import {
     readUnlocked,
     skillPoints,
 } from '@/lib/utils/skills/progression';
-import { resolveClassEntries } from '@/lib/utils/spells/class-slots';
 import type { CharacterSheet, SheetArtifact } from '@/types/characters';
 
 export type SheetView = 'full' | 'summary';
@@ -85,71 +75,18 @@ function sheetArtifacts(
 
 type SheetBuild = Awaited<ReturnType<typeof buildCharacterParticipant>>;
 
-async function loadSheetChoices(
-    character: SheetCharacter,
-    context: SheetBuild['context'],
-    race: SheetBuild['race'],
-    classes: ReturnType<typeof resolveClassEntries> | undefined
-) {
-    const state = choicesStateOf(character);
+function sheetChoices({ build, context }: SheetBuild) {
+    if (!build?.selections) return undefined;
 
-    const raceDefs = race ? readChoiceList(race.choices) : [];
+    const refs = { featsById: context.featsById ?? {} };
 
-    const classMode = !!classes?.some((e) => e.class);
+    const visits = walkOwners(build.owners, refs);
 
-    const choiceRace =
-        race && raceDefs.length > 0
-            ? { id: race.id, name: race.name, choices: raceDefs }
-            : null;
-
-    const featsById =
-        choiceRace || classMode
-            ? await loadFeatsById(
-                  character.campaignId,
-                  selectionNeedsFeats(state, classMode)
-              )
-            : {};
-
-    const background = classMode
-        ? await loadBackground(character.campaignId, state.backgroundId)
-        : null;
-
-    const visits =
-        choiceRace || classMode
-            ? visitPicks(
-                  state,
-                  {
-                      backgroundsById: background
-                          ? { [background.id]: background }
-                          : {},
-                      race: choiceRace,
-                      classesById: context.classesById ?? {},
-                      featsById,
-                  },
-                  { level: character.level, classMode }
-              )
-            : [];
-
-    const choices =
-        choiceRace || classMode
-            ? {
-                  selections: choiceSelections({
-                      background,
-                      backgroundChoices: state.backgroundChoices,
-                      backgroundFeatPicks: state.backgroundFeatPicks,
-                      race: choiceRace,
-                      raceChoices: state.raceChoices,
-                      classes: classMode ? (classes ?? []) : [],
-                      feats: classMode ? state.feats : [],
-                      featsById,
-                      level: character.level,
-                  }),
-                  pending: pendingCount(visits, { featsById }),
-                  backgroundOpen: backgroundOpenCount(visits, { featsById }),
-              }
-            : undefined;
-
-    return choices;
+    return {
+        selections: build.selections,
+        pending: pendingCount(visits, refs),
+        backgroundOpen: backgroundOpenCount(visits, refs),
+    };
 }
 
 export async function buildSheetFor(
@@ -160,8 +97,9 @@ export async function buildSheetFor(
 ): Promise<CharacterSheet> {
     const summary = options.view === 'summary';
 
-    const { context, race, tree, progress, participant } =
-        await buildCharacterParticipant(character, campaign);
+    const loaded = await buildCharacterParticipant(character, campaign);
+
+    const { build, context, race, tree, progress, participant } = loaded;
 
     const known = participant.spellcasting.knownSpells ?? [];
 
@@ -187,18 +125,12 @@ export async function buildSheetFor(
         ? context.skillsById?.[character.personalSkillId]
         : undefined;
 
-    const classEntries = context.classesById
-        ? CharacterClassesSchema.safeParse(character.classes)
-        : null;
+    const classes = build?.classes.length ? [...build.classes] : undefined;
 
-    const classes =
-        classEntries?.success && classEntries.data.length > 0
-            ? resolveClassEntries(classEntries.data, context.classesById ?? {})
-            : undefined;
+    const choices = sheetChoices(loaded);
 
-    const [choices, roles] = await Promise.all([
-        loadSheetChoices(character, context, race, classes),
-        loadHeroRoles(campaign.rules, character.campaignId, [character]),
+    const roles = await loadHeroRoles(campaign.rules, character.campaignId, [
+        character,
     ]);
 
     const normalized = tree ? normalizeTree(tree) : null;

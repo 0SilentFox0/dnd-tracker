@@ -7,8 +7,8 @@ import { resolvedPickCount } from '@/lib/utils/characters/choices/pending';
 import {
     type ChoiceOwnerRef,
     forEachChoiceOwner,
-    type WalkRefs,
 } from '@/lib/utils/characters/choices/walk';
+import type { WalkRefs } from '@/lib/utils/characters/choices/owners';
 import type { Choice, ChoicePick, ChoicesState, Picks } from '@/types/choices';
 
 export type StepSource = {

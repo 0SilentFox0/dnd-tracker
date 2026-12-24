@@ -5,7 +5,7 @@ import { empty, refs, rogue, sorcerer } from './fixtures';
 import {
     pruneFormChoices,
     prunePicks,
-} from '@/lib/utils/characters/choices/prune';
+} from '@/lib/utils/characters/choices/walk';
 import type { Choice } from '@/types/choices';
 
 describe('prunePicks', () => {

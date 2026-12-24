@@ -1,17 +1,16 @@
-import { backgroundFields } from '@/lib/utils/backgrounds/selection';
 import {
     isChoiceOpen,
     resolveChoiceCount,
 } from '@/lib/utils/characters/choices/count';
-import {
-    type ChoiceOwnerVisit,
-    type ChoiceRefs,
-    forEachChoiceOwner,
-} from '@/lib/utils/characters/choices/walk';
+import type {
+    ChoiceOwnerVisit,
+    ChoiceRefs,
+} from '@/lib/utils/characters/choices/owners';
 import type { Choice, ChoicePick, ChoicesState, Picks } from '@/types/choices';
-import type { CharacterClassEntry } from '@/types/classes';
 
 type LevelOf = Pick<ChoiceOwnerVisit, 'choiceOwner' | 'level' | 'columns'>;
+
+type PickRefs = Pick<ChoiceRefs, 'featsById' | 'spellsById'>;
 
 /** What the level leaves of a list: nothing for a choice it has not opened yet, no more than the count for the rest */
 const reachable = (
@@ -26,7 +25,7 @@ const reachable = (
         : [];
 };
 
-function known(choice: Choice, pick: ChoicePick, refs: ChoiceRefs): boolean {
+function known(choice: Choice, pick: ChoicePick, refs: PickRefs): boolean {
     if (choice.kind === 'option')
         return !!choice.options?.some((o) => o.id === pick.id);
 
@@ -44,7 +43,7 @@ function known(choice: Choice, pick: ChoicePick, refs: ChoiceRefs): boolean {
 function prune(
     defs: readonly Choice[],
     picks: Picks,
-    refs: ChoiceRefs,
+    refs: PickRefs,
     count: { n: number },
     nested: boolean,
     at?: LevelOf
@@ -103,63 +102,48 @@ function prune(
     );
 }
 
-/** `hero` also drops what its level does not allow: without it a saved hero keeps every known pick */
-export function prunePicks(
+/** Drops the picks no owner offers; `byLevel` also drops what the level of the owner does not allow */
+export function pruneOwnerPicks(
     state: ChoicesState,
-    refs: ChoiceRefs,
-    hero?: { level: number }
+    owners: readonly ChoiceOwnerVisit[],
+    refs: PickRefs,
+    { byLevel }: { byLevel: boolean }
 ): { state: ChoicesState; dropped: number } {
     const count = { n: 0 };
 
-    const pruned = new Map<unknown, Picks>();
-
-    forEachChoiceOwner(
-        state,
-        refs,
-        ({ owner, defs, picks, choiceOwner, level, columns }) => {
-            const key =
-                owner.kind === 'class'
-                    ? owner.entry
-                    : owner.kind === 'feat'
-                      ? owner.entry
-                      : owner.kind;
-
-            pruned.set(
-                key,
-                prune(
-                    defs,
-                    picks,
-                    refs,
-                    count,
-                    owner.kind !== 'feat' && owner.kind !== 'backgroundFeat',
-                    hero && { choiceOwner, level, columns }
-                )
-            );
-        },
-        { level: hero?.level ?? 0, classMode: true }
+    const offered = new Map(
+        owners.map(({ path, defs, picks, choiceOwner, level, columns }) => [
+            path,
+            prune(
+                defs,
+                picks,
+                refs,
+                count,
+                choiceOwner !== 'feat',
+                byLevel ? { choiceOwner, level, columns } : undefined
+            ),
+        ])
     );
 
-    const prunedOrDropAll = (key: unknown, picks: Picks) =>
-        pruned.get(key) ?? prune([], picks, refs, count, false);
+    const offeredOrNone = (path: string, picks: Picks = {}) =>
+        offered.get(path) ?? prune([], picks, refs, count, false);
 
-    const raceChoices = prunedOrDropAll('race', state.raceChoices);
+    const raceChoices = offeredOrNone('raceChoices', state.raceChoices);
 
     const classes = state.classes.map((e) => {
-        const picks = pruned.get(e);
+        const picks = offered.get(`classes.${e.classId}`);
 
         if (!picks || !e.choices) return e;
 
+        const { choices: _stored, ...entry } = e;
+
         return Object.keys(picks).length > 0
-            ? { ...e, choices: picks }
-            : {
-                  classId: e.classId,
-                  level: e.level,
-                  ...(e.subclassId && { subclassId: e.subclassId }),
-              };
+            ? { ...entry, choices: picks }
+            : entry;
     });
 
-    const feats = state.feats.flatMap((f) => {
-        const picks = pruned.get(f);
+    const feats = state.feats.flatMap((f, i) => {
+        const picks = offered.get(`feats.${i}`);
 
         if (!picks) {
             count.n += 1;
@@ -170,69 +154,22 @@ export function prunePicks(
         return [f.picks ? { ...f, picks } : f];
     });
 
-    const backgroundFields =
+    const background =
         state.backgroundId !== undefined
             ? {
-                  backgroundChoices: prunedOrDropAll(
-                      'background',
-                      state.backgroundChoices ?? {}
+                  backgroundChoices: offeredOrNone(
+                      'backgroundChoices',
+                      state.backgroundChoices
                   ),
-                  backgroundFeatPicks: prunedOrDropAll(
-                      'backgroundFeat',
-                      state.backgroundFeatPicks ?? {}
+                  backgroundFeatPicks: offeredOrNone(
+                      'backgroundFeatPicks',
+                      state.backgroundFeatPicks
                   ),
               }
             : {};
 
     return {
-        state: { ...state, ...backgroundFields, raceChoices, feats, classes },
+        state: { ...state, ...background, raceChoices, feats, classes },
         dropped: count.n,
-    };
-}
-
-interface FormWithChoices {
-    basicInfo: { classes?: CharacterClassEntry[] };
-    choices?: Partial<
-        Pick<
-            ChoicesState,
-            'backgroundId' | 'backgroundChoices' | 'backgroundFeatPicks'
-        >
-    > & { raceChoices: Picks; feats: ChoicesState['feats'] };
-}
-
-export function pruneFormChoices<T extends FormWithChoices>(
-    data: T,
-    refs: ChoiceRefs,
-    hero?: { level: number }
-): T {
-    const classes = data.basicInfo.classes ?? [];
-
-    if (!data.choices && !classes.some((e) => e.choices)) return data;
-
-    const { state } = prunePicks(
-        {
-            ...data.choices,
-            raceChoices: data.choices?.raceChoices ?? {},
-            feats: data.choices?.feats ?? [],
-            classes,
-        },
-        refs,
-        hero
-    );
-
-    return {
-        ...data,
-        ...(data.choices && {
-            choices: {
-                ...data.choices,
-                ...backgroundFields(state),
-                raceChoices: state.raceChoices,
-                feats: state.feats,
-            },
-        }),
-        basicInfo: {
-            ...data.basicInfo,
-            ...(data.basicInfo.classes && { classes: state.classes }),
-        },
     };
 }

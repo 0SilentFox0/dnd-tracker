@@ -7,7 +7,7 @@ import type {
     CampaignSpellContext,
     CharacterFromPrisma,
 } from '@/lib/utils/battle/types/participant';
-import type { ChoiceRefs } from '@/lib/utils/characters/choices/walk';
+import type { ChoiceRefs } from '@/lib/utils/characters/choices/owners';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type {
     HeroBuildRefs,

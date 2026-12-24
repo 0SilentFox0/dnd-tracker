@@ -13,12 +13,12 @@ import {
     draftChoicesState,
     stateDraftChoices,
 } from '@/lib/utils/characters/choices/picks';
-import { prunePicks } from '@/lib/utils/characters/choices/prune';
 import {
-    type ChoiceRefs,
     countFeats,
+    prunePicks,
     visitPicks,
 } from '@/lib/utils/characters/choices/walk';
+import type { ChoiceRefs } from '@/lib/utils/characters/choices/owners';
 import type { DraftInput } from '@/types/characters';
 import type { ChoiceIssue } from '@/types/choices';
 

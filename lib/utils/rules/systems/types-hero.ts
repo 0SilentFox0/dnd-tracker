@@ -2,16 +2,13 @@ import type { Prisma } from '@prisma/client';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
 import type { CharacterFromPrisma } from '@/lib/utils/battle/types/participant';
-import type {
-    ChoiceGroup,
-    ChoiceSelections,
-} from '@/lib/utils/characters/choices/selections';
+import type { ChoiceGroup, ChoiceSelections } from '@/types/choices';
 import type {
     ChoiceOwnerVisit,
     ChoiceRefs,
     ChoiceWalkState,
     WalkRefs,
-} from '@/lib/utils/characters/choices/walk';
+} from '@/lib/utils/characters/choices/owners';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type {
     AbilityPool,
@@ -42,6 +39,8 @@ export interface HeroBuild {
     classes: readonly ResolvedClassEntry[];
     /** What the picks give to the sheet and the spellbook; null when nothing offers a choice */
     selections: ChoiceSelections | null;
+    /** Who offers picks to this hero, in walking order: the sheet counts the open ones */
+    owners: readonly ChoiceOwnerVisit[];
     saves: readonly AbilityKey[];
     spellcastingAbility: string | null;
     slots: Record<string, { max: number; current: number; level?: number }>;

@@ -24,7 +24,7 @@ import {
     withClassPicks,
     withClassSubclasses,
 } from '@/lib/utils/characters/choices/picks';
-import type { ChoiceRefs } from '@/lib/utils/characters/choices/walk';
+import type { ChoiceRefs } from '@/lib/utils/characters/choices/owners';
 import { validateClassEntries } from '@/lib/utils/characters/classes/application';
 import { subclassesLabel } from '@/lib/utils/characters/classes/derive';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';

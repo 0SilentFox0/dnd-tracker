@@ -13,12 +13,14 @@ import {
     resolvedPickCount,
 } from '@/lib/utils/characters/choices/pending';
 import {
-    type ChoiceRefs,
     countFeats,
     forEachChoiceOwner,
     visitPicks,
-    type WalkRefs,
 } from '@/lib/utils/characters/choices/walk';
+import type {
+    ChoiceRefs,
+    WalkRefs,
+} from '@/lib/utils/characters/choices/owners';
 import {
     ownerName,
     picksAtStep,

@@ -1,4 +1,4 @@
-import type { ChoiceGroup } from '@/lib/utils/characters/choices/selections';
+import type { ChoiceGroup } from '@/types/choices';
 import type { ClassFeature, ResolvedClassEntry } from '@/types/classes';
 
 const upTo = (features: readonly ClassFeature[], level: number) =>

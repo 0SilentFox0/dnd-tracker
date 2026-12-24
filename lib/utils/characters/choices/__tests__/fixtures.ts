@@ -1,5 +1,5 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
-import type { ChoiceRefs } from '@/lib/utils/characters/choices/walk';
+import type { ChoiceRefs } from '@/lib/utils/characters/choices/owners';
 import type { Ability } from '@/types/abilities';
 import type { ChoiceRace, FeatData, SpellRef } from '@/types/choices';
 import type { GameClassData } from '@/types/classes';

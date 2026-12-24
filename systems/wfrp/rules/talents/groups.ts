@@ -1,6 +1,5 @@
-import type { ChoiceGroup } from '@/lib/utils/characters/choices/selections';
 import type { AbilitySource } from '@/types/abilities';
-import type { FeatData } from '@/types/choices';
+import type { ChoiceGroup, FeatData } from '@/types/choices';
 
 // Effects are per rank: the group repeats once per rank (ability scale is bound to class columns, unavailable for feats).
 export function talentGroups(

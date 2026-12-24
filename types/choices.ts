@@ -1,7 +1,8 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
 import type { CHOICE_KINDS, FEAT_TYPES } from '@/lib/constants/choices';
 import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
-import type { Ability } from '@/types/abilities';
+import type { ScaleContext } from '@/lib/utils/abilities/class-columns';
+import type { Ability, AbilitySource, DerivedAbility } from '@/types/abilities';
 import type { CharacterClassEntry } from '@/types/classes';
 import type { LogLine, TextRef } from '@/types/text';
 
@@ -200,6 +201,27 @@ export interface SheetChoices {
     options: Array<{ owner: string; label: string; names: string[] }>;
     spellSources: Record<string, TextRef>;
     expertise: SkillKey[];
+}
+
+export interface ChoiceGroup {
+    source: AbilitySource;
+    abilities: DerivedAbility[];
+    scale?: ScaleContext;
+}
+
+export interface ChoiceSelections {
+    tools?: string[];
+    background?: Omit<SheetBackground, 'open' | 'openKey'>;
+    groups: ChoiceGroup[];
+    skills: SkillKey[];
+    expertise: SkillKey[];
+    spells: Array<{ spellId: string; label: LogLine; source: TextRef }>;
+    spellGrants: SelectedSpellGrant[];
+    slotSpells: string[];
+    spellAbility: Record<string, AbilityKey>;
+    feats: Array<{ key: string; feat: FeatData; picks: Picks; from: TextRef }>;
+    options: Array<{ owner: string; label: string; names: string[] }>;
+    lineage: string | null;
 }
 
 export interface ChoiceHero {

@@ -2,9 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { alert, elf, featsById, refs, rogue, sorcerer } from './fixtures';
 
-import { prunePicks } from '@/lib/utils/characters/choices/prune';
 import { choiceSelections } from '@/lib/utils/characters/choices/selections';
-import { visitPicks } from '@/lib/utils/characters/choices/walk';
+import { prunePicks, visitPicks } from '@/lib/utils/characters/choices/walk';
 import type { BackgroundData } from '@/types/backgrounds';
 import type { ChoicesState } from '@/types/choices';
 import type { ResolvedClassEntry } from '@/types/classes';

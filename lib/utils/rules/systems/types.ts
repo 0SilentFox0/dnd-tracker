@@ -20,7 +20,6 @@ import type { Coin } from '@/lib/constants/inventory';
 import type { Translator } from '@/lib/i18n/translator';
 import type { Recipe } from '@/lib/utils/abilities/templates/types';
 import type { ExtractedAttack } from '@/lib/utils/battle/types/participant';
-import type { ChoiceGroup } from '@/lib/utils/characters/choices/selections';
 import type { HpBreakdownLine } from '@/lib/utils/characters/hero-hp';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { Ruleset } from '@/lib/utils/rules/schema';
@@ -33,7 +32,7 @@ import type {
     SheetRollBody,
     SheetRollResult,
 } from '@/types/characters';
-import type { FeatData } from '@/types/choices';
+import type { ChoiceGroup, FeatData } from '@/types/choices';
 import type { ResolvedClassEntry } from '@/types/classes';
 import type { LogLine, TextRef } from '@/types/text';
 

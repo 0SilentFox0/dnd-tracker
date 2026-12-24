@@ -9,7 +9,7 @@ import type { HeroDb } from '@/lib/server/systems/types';
 import { readChoiceList } from '@/lib/utils/abilities/read';
 import { toBackgroundData } from '@/lib/utils/backgrounds/row';
 import { readSpellLists } from '@/lib/utils/characters/choices/read';
-import type { ChoiceRefs } from '@/lib/utils/characters/choices/walk';
+import type { ChoiceRefs } from '@/lib/utils/characters/choices/owners';
 import { classesById } from '@/lib/utils/characters/classes';
 import { toGameClassData } from '@/lib/utils/characters/classes/row';
 import { toFeatData } from '@/lib/utils/feats/row';

@@ -2,9 +2,6 @@ import { describe, expect, it, vi } from 'vitest';
 
 import '@/lib/server/systems/registry';
 
-const loadFeatsById = vi.hoisted(() => vi.fn(async () => ({})));
-
-vi.mock('@/lib/utils/battle/participant/load-feats', () => ({ loadFeatsById }));
 vi.mock('@/lib/server/spells/book-spells-by-ids', () => ({
     loadBookSpellsByIds: vi.fn(async () => []),
 }));
@@ -27,6 +24,7 @@ import { buildCharacterParticipant } from '@/lib/server/characters/participant';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { elf } from '@/lib/utils/characters/choices/__tests__/fixtures';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 
 const character = {
     id: 'h',
@@ -74,14 +72,28 @@ const raceRow = (choices: unknown) => ({
     abilities: [],
 });
 
+const loadedWith = (choices: unknown, campaign: Record<string, unknown> = {}) => {
+    const race = raceRow(choices);
+
+    return {
+        context: { campaign: { maxLevel: 20, ...campaign } },
+        race,
+        tree: null,
+        participant: createMockParticipant(),
+        build: ruleSystemOf(DEFAULT_RULES).heroBuild?.resolve({
+            character: character as never,
+            race: race as never,
+            refs: { classesById: {}, featsById: {}, backgroundsById: {} },
+            rules: DEFAULT_RULES,
+        }),
+    } as never;
+};
+
 describe('buildSheetFor + choices', () => {
-    it('HOMM race (no choices): no feat query, no choices block', async () => {
-        vi.mocked(buildCharacterParticipant).mockResolvedValue({
-            context: { campaign: { maxLevel: 20 } },
-            race: raceRow([]),
-            tree: null,
-            participant: createMockParticipant(),
-        } as never);
+    it('a race without choices: no choices block', async () => {
+        vi.mocked(buildCharacterParticipant).mockResolvedValue(
+            loadedWith([])
+        );
 
         const sheet = await buildSheetFor(
             character as never,
@@ -89,17 +101,13 @@ describe('buildSheetFor + choices', () => {
             { maxLevel: 20, rules: DEFAULT_RULES }
         );
 
-        expect(loadFeatsById).not.toHaveBeenCalled();
         expect(sheet).not.toHaveProperty('choices');
     });
 
     it('race with choices: pending lineage + Keen Senses', async () => {
-        vi.mocked(buildCharacterParticipant).mockResolvedValue({
-            context: { campaign: { maxLevel: 20 } },
-            race: raceRow(elf.choices),
-            tree: null,
-            participant: createMockParticipant(),
-        } as never);
+        vi.mocked(buildCharacterParticipant).mockResolvedValue(
+            loadedWith(elf.choices)
+        );
 
         const sheet = await buildSheetFor(
             character as never,
@@ -111,12 +119,9 @@ describe('buildSheetFor + choices', () => {
     });
 
     it('exposes only live sheet effects', async () => {
-        vi.mocked(buildCharacterParticipant).mockResolvedValue({
-            context: { campaign: { maxLevel: 20, gameMinutes: 100 } },
-            race: raceRow([]),
-            tree: null,
-            participant: createMockParticipant(),
-        } as never);
+        vi.mocked(buildCharacterParticipant).mockResolvedValue(
+            loadedWith([], { gameMinutes: 100 })
+        );
 
         const entry = (id: string, expiresAt: number) => ({
             id,

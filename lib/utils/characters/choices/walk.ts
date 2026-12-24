@@ -1,53 +1,34 @@
+import { backgroundFields } from '@/lib/utils/backgrounds/selection';
 import { classChoiceDefs } from '@/lib/utils/characters/choices/class-choices';
 import {
-    isChoiceOpen,
-    resolveChoiceCount,
-} from '@/lib/utils/characters/choices/count';
+    type ChoiceOwnerVisit,
+    type ChoiceRefs,
+    type ChoiceWalkState,
+    type PickVisit,
+    walkOwners,
+    type WalkRefs,
+} from '@/lib/utils/characters/choices/owners';
+import { pruneOwnerPicks } from '@/lib/utils/characters/choices/prune';
 import { proficientSkills } from '@/lib/utils/characters/skills';
-import { isRecord } from '@/lib/utils/common/is-record';
-import { isSkillKey,SKILL_KEYS, type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
+import {
+    isSkillKey,
+    type SkillKey,
+} from '@/lib/utils/rules/systems/skill-keys';
 import { maxSlotLevelFor } from '@/lib/utils/spells/class-slots';
 import type { BackgroundData } from '@/types/backgrounds';
 import type {
     CharacterFeat,
-    Choice,
-    ChoiceOwner,
-    ChoicePick,
     ChoiceRace,
     ChoicesState,
     FeatData,
     Picks,
-    SpellRef,
 } from '@/types/choices';
 import type {
     CharacterClassEntry,
-    ClassColumn,
     GameClassData,
     ResolvedClassEntry,
     Subclass,
 } from '@/types/classes';
-
-export interface ChoiceRefs {
-    backgroundsById?: Readonly<Record<string, BackgroundData>>;
-    race: ChoiceRace | null;
-    classesById: Readonly<Record<string, GameClassData>>;
-    featsById: Readonly<Record<string, FeatData>>;
-    spellsById: Readonly<Record<string, SpellRef>>;
-}
-
-export interface PickVisit {
-    choice: Choice;
-    picks: ChoicePick[];
-    open: boolean;
-    target: number;
-    path: string;
-    maxSlotLevel?: number;
-}
-
-export type WalkRefs = Pick<
-    ChoiceRefs,
-    'race' | 'classesById' | 'featsById' | 'backgroundsById'
->;
 
 export type ChoiceOwnerRef =
     | { kind: 'race'; race: ChoiceRace }
@@ -61,33 +42,15 @@ export type ChoiceOwnerRef =
       }
     | { kind: 'feat'; entry: CharacterFeat; feat: FeatData; index: number };
 
-export interface ChoiceOwnerVisit {
+export interface HeroOwnerVisit extends ChoiceOwnerVisit {
     owner: ChoiceOwnerRef;
-    choiceOwner: ChoiceOwner;
-    defs: readonly Choice[];
-    picks: Picks;
-    level: number;
-    columns: readonly ClassColumn[];
-    /** state path (`raceChoices`, `classes.<id>`, `feats.<i>`) */
-    path: string;
-    /** grant/ability source path (`race`, `class:<id>`, `feat:<i>`) */
-    legacyPath: string;
-}
-
-export interface ChoiceWalkState {
-    raceChoices: Picks;
-    backgroundId?: string | null;
-    backgroundChoices?: Picks;
-    backgroundFeatPicks?: Picks;
-    classes: readonly CharacterClassEntry[];
-    feats: readonly CharacterFeat[];
 }
 
 /** Race → background (+ origin feat) → classes → feats; owners with a missing definition are skipped. */
 export function forEachChoiceOwner(
     state: ChoiceWalkState,
     refs: WalkRefs,
-    visit: (v: ChoiceOwnerVisit) => void,
+    visit: (v: HeroOwnerVisit) => void,
     opts: { level: number; classMode: boolean }
 ): void {
     const { level } = opts;
@@ -157,6 +120,7 @@ export function forEachChoiceOwner(
             picks: entry.choices ?? {},
             level: entry.level,
             columns: cls.columns ?? [],
+            maxSlotLevel: maxSlotLevelFor({ ...entry, class: cls, subclass }),
             path: `classes.${entry.classId}`,
             legacyPath: `class:${entry.classId}`,
         });
@@ -179,98 +143,23 @@ export function forEachChoiceOwner(
     });
 }
 
-export function visitPicks(
+export function heroChoiceOwners(
+    state: ChoiceWalkState,
+    refs: WalkRefs,
+    opts: { level: number; classMode: boolean }
+): HeroOwnerVisit[] {
+    const owners: HeroOwnerVisit[] = [];
+
+    forEachChoiceOwner(state, refs, (owner) => owners.push(owner), opts);
+
+    return owners;
+}
+
+export const visitPicks = (
     state: ChoicesState,
     refs: WalkRefs,
     opts: { level: number; classMode: boolean }
-): PickVisit[] {
-    const out: PickVisit[] = [];
-
-    const visitFeat = (
-        featId: string,
-        picks: Picks | undefined,
-        open: boolean,
-        path: string
-    ) => {
-        const feat = refs.featsById[featId];
-
-        if (feat)
-            visitList(
-                feat.choices,
-                picks ?? {},
-                { open, level: opts.level, columns: [], owner: 'feat' },
-                path
-            );
-    };
-
-    function visitList(
-        defs: readonly Choice[],
-        picks: Picks,
-        at: {
-            open: boolean;
-            level: number;
-            columns: readonly ClassColumn[];
-            owner: ChoiceOwner;
-            maxSlotLevel?: number;
-        },
-        path: string
-    ) {
-        for (const choice of defs) {
-            const list = picks[choice.id] ?? [];
-
-            const open = at.open && isChoiceOpen(choice, at.level, at.owner);
-
-            const visitPath = `${path}.${choice.id}`;
-
-            out.push({
-                choice,
-                picks: list,
-                open,
-                target: resolveChoiceCount(choice, at.level, at.columns),
-                path: visitPath,
-                ...(at.maxSlotLevel !== undefined && {
-                    maxSlotLevel: at.maxSlotLevel,
-                }),
-            });
-
-            if (choice.kind === 'feat')
-                list.forEach((p, i) =>
-                    visitFeat(p.id, p.picks, open, `${visitPath}.${i}`)
-                );
-        }
-    }
-
-    forEachChoiceOwner(
-        state,
-        refs,
-        ({ owner, choiceOwner, defs, picks, level, columns, path }) => {
-            const maxSlotLevel =
-                owner.kind === 'class'
-                    ? maxSlotLevelFor({
-                          ...owner.entry,
-                          class: owner.cls,
-                          subclass: owner.subclass,
-                      })
-                    : undefined;
-
-            visitList(
-                defs,
-                picks,
-                {
-                    open: true,
-                    level,
-                    columns,
-                    owner: choiceOwner,
-                    ...(maxSlotLevel !== undefined && { maxSlotLevel }),
-                },
-                path
-            );
-        },
-        opts
-    );
-
-    return out;
-}
+): PickVisit[] => walkOwners(heroChoiceOwners(state, refs, opts), refs);
 
 export function countFeats(
     visits: readonly PickVisit[],
@@ -313,3 +202,66 @@ export const grantedSkills = (
         []),
     ...skillPicksOf(visits, 'skill'),
 ];
+
+/** `hero` also drops what its level does not allow: without it a saved hero keeps every known pick */
+export const prunePicks = (
+    state: ChoicesState,
+    refs: ChoiceRefs,
+    hero?: { level: number }
+): ReturnType<typeof pruneOwnerPicks> =>
+    pruneOwnerPicks(
+        state,
+        heroChoiceOwners(state, refs, {
+            level: hero?.level ?? 0,
+            classMode: true,
+        }),
+        refs,
+        { byLevel: !!hero }
+    );
+
+interface FormWithChoices {
+    basicInfo: { classes?: CharacterClassEntry[] };
+    choices?: Partial<
+        Pick<
+            ChoicesState,
+            'backgroundId' | 'backgroundChoices' | 'backgroundFeatPicks'
+        >
+    > & { raceChoices: Picks; feats: ChoicesState['feats'] };
+}
+
+export function pruneFormChoices<T extends FormWithChoices>(
+    data: T,
+    refs: ChoiceRefs,
+    hero?: { level: number }
+): T {
+    const classes = data.basicInfo.classes ?? [];
+
+    if (!data.choices && !classes.some((e) => e.choices)) return data;
+
+    const { state } = prunePicks(
+        {
+            ...data.choices,
+            raceChoices: data.choices?.raceChoices ?? {},
+            feats: data.choices?.feats ?? [],
+            classes,
+        },
+        refs,
+        hero
+    );
+
+    return {
+        ...data,
+        ...(data.choices && {
+            choices: {
+                ...data.choices,
+                ...backgroundFields(state),
+                raceChoices: state.raceChoices,
+                feats: state.feats,
+            },
+        }),
+        basicInfo: {
+            ...data.basicInfo,
+            ...(data.basicInfo.classes && { classes: state.classes }),
+        },
+    };
+}
