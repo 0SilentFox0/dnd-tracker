@@ -37,7 +37,7 @@ const banked = (p: BattleParticipant, data: object): BattleParticipant => ({
         ...p.battleData,
         system: {
             key: 'wfrp',
-            data: { ...p.battleData.system?.data, ...data },
+            data: { ...(p.battleData.system?.data as object), ...data },
         },
     },
 });

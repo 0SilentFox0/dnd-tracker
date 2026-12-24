@@ -56,6 +56,7 @@ describe('useCharacterForm', () => {
                     saves: ([entry]) =>
                         entry?.class?.id === 'f' ? ['strength'] : [],
                     slots: () => ({}),
+                    scores: () => [],
                 },
             })
         );

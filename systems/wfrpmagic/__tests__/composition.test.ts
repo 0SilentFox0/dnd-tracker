@@ -11,6 +11,8 @@ import {
     moduleToggles,
 } from '@/lib/utils/rules/systems/catalog';
 import { validateComposition } from '@/lib/utils/rules/systems/compose';
+import { tuneWfrpReload } from '@/systems/wfrp/rules/combat/weapon-flaws';
+import { WFRP_POOLS } from '@/systems/wfrp/rules/resource-pools';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { conditionShock } from '@/systems/wfrpmagic/rules/lose-channelled';
 
@@ -92,12 +94,10 @@ describe('wfrpmagic module composition', () => {
     });
 
     it('leaves the ammo and the resource pools to the base', () => {
-        const on = layersOf().rules;
+        const { rules } = layersOf(OFF);
 
-        const off = layersOf(OFF).rules;
-
-        expect(off.ammo).toEqual(on.ammo);
-        expect(off.resourcePools).toEqual(on.resourcePools);
+        expect(rules.resources?.pools).toBe(WFRP_POOLS);
+        expect(rules.combat.tuneAttacks).toBe(tuneWfrpReload);
     });
 
     it.each([

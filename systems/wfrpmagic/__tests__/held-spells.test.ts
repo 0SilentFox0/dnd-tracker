@@ -149,7 +149,7 @@ const heldNames = (ctx: BattleMutationContext) =>
 
 const dispel = (ctx: BattleMutationContext, castId?: string) => {
     const out = dispelMutation(
-        { ...ctx, scene: { ...ctx.scene, currentTurnIndex: 1 } },
+        { ...ctx, scene: { ...ctx.scene, turnIndex: 1 } },
         {
             participantId: 'foe',
             targetId: 'hero',

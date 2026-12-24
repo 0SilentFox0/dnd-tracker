@@ -16,7 +16,8 @@ export interface IndicatorStep {
 
 interface StepIndicatorProps {
     steps: readonly IndicatorStep[];
-    current: string;
+    /** None once every step is behind */
+    current?: string;
     label: string;
     onSelect?: (id: string) => void;
     /** `quiz`: large dots across the page, styled by `quiz.css` */

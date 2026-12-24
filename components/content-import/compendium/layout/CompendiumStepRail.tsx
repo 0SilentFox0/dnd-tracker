@@ -45,7 +45,7 @@ export function CompendiumStepRail({
                     locked: i > view.maxStep,
                     detail: details[key],
                 }))}
-                current={RAIL_KEYS[view.step]}
+                current={RAIL_KEYS.at(view.step)}
                 onSelect={(id) =>
                     view.setStep(RAIL_KEYS.findIndex((key) => key === id))
                 }
