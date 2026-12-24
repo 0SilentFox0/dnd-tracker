@@ -9,6 +9,7 @@ import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import { BattleAccessError } from '@/lib/utils/battle/store';
 import type { BattleParticipant } from '@/types/battle';
+import { moraleIn } from '@/systems/morale/__tests__/value';
 
 const wing = resolved({
     id: 'wing',
@@ -104,7 +105,7 @@ describe('legendary mutation', () => {
         const d = find(out.participants, 'dragon');
 
         expect(d.battleData.legendary?.actionsLeft).toBe(1);
-        expect(d.combatStats.morale).toBe(1);
+        expect(moraleIn(d)).toBe(1);
         expect(d.battleData.abilityUsage?.[wing.key].battle).toBe(1);
     });
 

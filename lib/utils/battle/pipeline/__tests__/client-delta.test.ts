@@ -12,6 +12,7 @@ import {
 } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattlePlan } from '@/types/battle-plan';
+import { columnMirror } from '@/lib/utils/rules/systems/participant-columns';
 
 const p = (
     id: string,
@@ -50,6 +51,8 @@ const meta = {
     map: null,
     createdAt: new Date(),
 };
+
+const mirror = columnMirror(DEFAULT_RULES);
 
 describe('buildClientDelta', () => {
     it('зміна HP наявного учасника — лише патч поля, без order, коли порядок той самий', () => {
@@ -95,7 +98,7 @@ describe('buildClientDelta', () => {
             log: [],
         });
 
-        expect(d.upserted).toEqual([charmed]);
+        expect(d.upserted).toEqual([mirror(charmed)]);
         expect(d.patched ?? []).toEqual([]);
     });
 
@@ -412,7 +415,7 @@ describe('buildClientDelta', () => {
             log: [],
         });
 
-        expect(toPending.pending).toEqual([s]);
+        expect(toPending.pending).toEqual([mirror(s)]);
         expect(toPending.upserted).toEqual([]);
 
         const promoted = buildClientDelta({
@@ -426,7 +429,7 @@ describe('buildClientDelta', () => {
         });
 
         expect(promoted.pending).toEqual([]);
-        expect(promoted.upserted).toEqual([s]);
+        expect(promoted.upserted).toEqual([mirror(s)]);
         expect(promoted.patched).toBeUndefined();
         expect(promoted.order).toEqual(['a', 's']);
         expect(promoted.removed).toEqual([]);
@@ -537,7 +540,7 @@ describe('buildClientDelta', () => {
         expect(d.patched).toEqual([
             { id: 'a', combatStats: { currentHp: 38, maxHp: 38 } },
         ]);
-        expect(d.pending).toEqual([storedSummon]);
+        expect(d.pending).toEqual([mirror(storedSummon)]);
     });
 
     it('відкат із completed → completedAt: null, щоб клієнт прибрав позначку завершення', () => {

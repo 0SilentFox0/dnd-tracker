@@ -9,6 +9,7 @@ import { BattleAccessError } from '@/lib/utils/battle/store';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { coreActionMutation } from '@/systems/d20/server/battle/core-action-mutation';
 import { MORALE_FIRST } from '@/systems/morale/rules/turn/gate';
+import { MORALE } from '@/systems/morale/rules/participant-ext';
 
 const on = (over: Parameters<typeof context>[0] = {}) => {
     const base = context(over);
@@ -117,13 +118,7 @@ describe('core-action mutation', () => {
         const shaken = {
             ...base,
             participants: [
-                {
-                    ...base.participants[0],
-                    combatStats: {
-                        ...base.participants[0].combatStats,
-                        morale: 3,
-                    },
-                },
+                MORALE.with(base.participants[0], { value: 3 }),
                 base.participants[1],
             ],
         };

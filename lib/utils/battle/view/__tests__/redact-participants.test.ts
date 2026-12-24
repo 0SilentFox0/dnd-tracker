@@ -11,6 +11,8 @@ import {
 } from '@/lib/utils/battle/view';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
+import { MORALE } from '@/systems/morale/rules/participant-ext';
+import { moraleIn } from '@/systems/morale/__tests__/value';
 
 const base = createMockParticipant();
 
@@ -204,7 +206,7 @@ describe('redactPatchesForViewer', () => {
 
 describe('statblock numbers (L8b M1/morale)', () => {
     const armed = (): BattleParticipant => {
-        const p = foe({ morale: 2 });
+        const p = MORALE.with(foe(), { cap: 3, value: 2 });
 
         return {
             ...p,
@@ -323,7 +325,8 @@ describe('statblock numbers (L8b M1/morale)', () => {
             DEFAULT_RULES
         );
 
-        expect(enemy.combatStats.morale).toBe(0);
+        expect(enemy.combatStats).toMatchObject({ morale: 0 });
+        expect(MORALE.of(enemy)).toEqual({ cap: 3 });
 
         const ally = {
             ...armed(),
@@ -331,8 +334,7 @@ describe('statblock numbers (L8b M1/morale)', () => {
         };
 
         expect(
-            redactParticipantsForViewer(player, [ally], DEFAULT_RULES)[0]
-                .combatStats.morale
+            moraleIn(redactParticipantsForViewer(player, [ally], DEFAULT_RULES)[0])
         ).toBe(2);
     });
 
@@ -356,8 +358,14 @@ describe('statblock numbers (L8b M1/morale)', () => {
             [
                 {
                     id: 'foe',
-                    combatStats: { morale: 3, status: CombatStatus.ACTIVE },
-                    battleData: { attacks: owner.battleData.attacks },
+                    combatStats: {
+                        ...{ morale: 3 },
+                        status: CombatStatus.ACTIVE,
+                    },
+                    battleData: {
+                        attacks: owner.battleData.attacks,
+                        system: owner.battleData.system,
+                    },
                 },
             ],
             [owner],
@@ -365,6 +373,10 @@ describe('statblock numbers (L8b M1/morale)', () => {
         );
 
         expect(patch.combatStats).not.toHaveProperty('morale');
+        expect(patch.battleData?.system).toEqual({
+            key: 'd20',
+            data: { ext: { morale: { cap: 3 } } },
+        });
         expect(patch.battleData?.attacks?.[0].attackBonus).toBe(0);
     });
 });

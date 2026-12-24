@@ -22,10 +22,9 @@ const legacy = (over: Partial<BattleParticipant['actionFlags']> = {}) => {
     return MORALE.with(
         {
             ...p,
-            combatStats: { ...p.combatStats, morale: 2 },
             actionFlags: { ...p.actionFlags, ...over },
         } as BattleParticipant,
-        { cap: 3 }
+        { cap: 3, value: 2 }
     );
 };
 

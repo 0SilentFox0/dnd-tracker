@@ -17,6 +17,7 @@ import {
 } from '@/lib/utils/battle/turn/start-end';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { applyPendingMoraleCheck } from '@/systems/morale/rules/turn/apply-pending';
+import { moraleIn } from '@/systems/morale/__tests__/value';
 
 describe('turn events', () => {
     it('turnStart лікує, perTurn скидається', () => {
@@ -123,8 +124,7 @@ describe('turn events', () => {
         );
 
         expect(
-            r.participants.find((p) => p.basicInfo.id === 'b')?.combatStats
-                .morale
+            moraleIn(r.participants.find((p) => p.basicInfo.id === 'b'))
         ).toBe(-1);
     });
 
@@ -157,12 +157,14 @@ describe('turn events', () => {
         });
 
         expect(
-            r.updatedInitiativeOrder.find((p) => p.basicInfo.id === 'a')
-                ?.combatStats.morale
+            moraleIn(
+                r.updatedInitiativeOrder.find((p) => p.basicInfo.id === 'a')
+            )
         ).toBe(1);
         expect(
-            r.updatedInitiativeOrder.find((p) => p.basicInfo.id === 'b')
-                ?.combatStats.morale
+            moraleIn(
+                r.updatedInitiativeOrder.find((p) => p.basicInfo.id === 'b')
+            )
         ).toBe(-1);
     });
 
@@ -214,7 +216,7 @@ describe('turn events', () => {
             DEFAULT_RULES
         );
 
-        expect(r.updatedInitiativeOrder[0].combatStats.morale).toBe(0);
+        expect(moraleIn(r.updatedInitiativeOrder[0])).toBe(0);
     });
 
     it('turnEnd — для того, чий хід закінчився, навіть коли далі екстра-хід', () => {
@@ -255,12 +257,10 @@ describe('turn events', () => {
 
         expect(r.scene.turnIndex).toBe(0);
         expect(
-            r.participants.find((p) => p.basicInfo.id === 'b')?.combatStats
-                .morale
+            moraleIn(r.participants.find((p) => p.basicInfo.id === 'b'))
         ).toBe(-1);
         expect(
-            r.participants.find((p) => p.basicInfo.id === 'a')?.combatStats
-                .morale
+            moraleIn(r.participants.find((p) => p.basicInfo.id === 'a'))
         ).toBe(0);
     });
 });

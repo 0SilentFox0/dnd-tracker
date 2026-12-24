@@ -121,7 +121,7 @@ describe('HOMM5 participants in the d20 slot form', () => {
 
         expect(stored.state.system).toEqual({
             key: 'd20',
-            data: { ext: { retaliation: { used: 1 } } },
+            data: { ext: { morale: { value: 1 }, retaliation: { used: 1 } } },
         });
         expect(stored.snapshotHash).toBe(hashJson(stored.snapshot));
     });

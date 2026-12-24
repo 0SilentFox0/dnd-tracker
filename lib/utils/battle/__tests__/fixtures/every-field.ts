@@ -194,7 +194,6 @@ export const everyParticipant = (slots: {
         armorClass: 18,
         speed: 35,
         gridSize: 2,
-        morale: 6,
         status: CombatStatus.ACTIVE,
         minTargets: 1,
         maxTargets: 3,

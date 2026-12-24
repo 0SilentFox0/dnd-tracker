@@ -40,7 +40,6 @@
     "tempHp": 0,
     "armorClass": 12,
     "speed": 30,
-    "morale": 1,
     "status": "active",
     "minTargets": 1,
     "maxTargets": 1
@@ -86,7 +85,8 @@
       "data": {
         "ext": {
           "morale": {
-            "cap": 3
+            "cap": 3,
+            "value": 1
           }
         }
       }

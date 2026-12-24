@@ -10,6 +10,7 @@ import { processAttack } from '@/lib/utils/battle/attack/process';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
+import { moraleIn } from '@/systems/morale/__tests__/value';
 
 const sword: BattleAttack = {
     id: 'sw',
@@ -165,8 +166,9 @@ describe('ability events in attack', () => {
         );
 
         expect(
-            r2.allParticipantsUpdated?.find((p) => p.basicInfo.id === 'e2')
-                ?.combatStats.morale
+            moraleIn(
+                r2.allParticipantsUpdated?.find((p) => p.basicInfo.id === 'e2')
+            )
         ).toBe(-1);
     });
 
@@ -192,7 +194,7 @@ describe('ability events in attack', () => {
         );
 
         expect(r.damage).toBeUndefined();
-        expect(r.attackerUpdated.combatStats.morale).toBe(1);
+        expect(moraleIn(r.attackerUpdated)).toBe(1);
     });
 
     it('guaranteedHit влучає попри AC', () => {

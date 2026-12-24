@@ -25,6 +25,8 @@ import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rule
 import { HEROES, packAbilities } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import type { AbilityEvent } from '@/types/abilities';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
+import { moraleIn } from '@/systems/morale/__tests__/value';
+import { MORALE } from '@/systems/morale/rules/participant-ext';
 
 function abilitiesOf(setKey: string): {
     pieces: Record<string, Ability[]>;
@@ -357,9 +359,7 @@ describe('Обладунки гномських королів', () => {
         expect(r.participants[0].combatStats.currentHp).toBe(
             Math.floor(40 * 0.3)
         );
-        expect(r.participants[1].combatStats.morale).toBe(
-            ally.combatStats.morale + 1
-        );
+        expect(moraleIn(r.participants[1])).toBe(moraleIn(ally) + 1);
 
         const down = {
             ...r.participants[0],
@@ -435,13 +435,13 @@ describe('Регалії Сар-Іссуса', () => {
     it('мантія: Темрява знижує мораль ворогів на 1 раз за бій', () => {
         let ps = [zehir(pieces['robe-of-sar-issus']), foe('e')];
 
-        const base = ps[1].combatStats.morale;
+        const base = moraleIn(ps[1]);
 
         ps = runAbilities(ps, cast('Темрява'), ctx).participants;
-        expect(ps[1].combatStats.morale).toBe(base - 1);
+        expect(moraleIn(ps[1])).toBe(base - 1);
 
         ps = runAbilities(ps, cast('Темрява'), ctx).participants;
-        expect(ps[1].combatStats.morale).toBe(base - 1);
+        expect(moraleIn(ps[1])).toBe(base - 1);
     });
 
     it('посох: Хаос підпалює ворогів', () => {
@@ -560,11 +560,9 @@ describe('Дух лева', () => {
     });
 
     it('корона: мораль +1', () => {
-        const ps = [godric(pieces['lion-crown'])];
+        const hero = MORALE.with(godric(pieces['lion-crown']), { value: 0 });
 
-        expect(
-            bakePassives(ps[0]).combatStats.morale - ps[0].combatStats.morale
-        ).toBe(1);
+        expect(moraleIn(bakePassives(hero))).toBe(1);
     });
 
     it('намисто: смертельний удар раз за бій, 25 %', () => {
@@ -583,9 +581,7 @@ describe('Дух лева', () => {
         );
 
         expect(r.participants[0].combatStats.currentHp).toBe(10);
-        expect(r.participants[1].combatStats.morale).toBe(
-            ally.combatStats.morale + 1
-        );
+        expect(moraleIn(r.participants[1])).toBe(moraleIn(ally) + 1);
     });
 
     it('сет: рик знижує мораль цілі раз за раунд', () => {
@@ -599,12 +595,12 @@ describe('Дух лева', () => {
 
         let ps = [godric(set), foe('e')];
 
-        const base = ps[1].combatStats.morale;
+        const base = moraleIn(ps[1]);
 
         ps = runAbilities(ps, hit, ctx).participants;
         ps = runAbilities(ps, hit, ctx).participants;
 
-        expect(ps[1].combatStats.morale).toBe(base - 1);
+        expect(moraleIn(ps[1])).toBe(base - 1);
     });
 });
 
@@ -624,16 +620,16 @@ describe('Регалії світанку', () => {
     const roundStart = { type: 'roundStart' } as const;
 
     it('корона: мораль +1 власнику й союзникам', () => {
-        const ps = [isabel(pieces['crown-of-leadership']), ally()];
+        const ps = [isabel(pieces['crown-of-leadership']), ally()].map((p) =>
+            MORALE.with(p, { value: 0 })
+        );
 
         const baked = applyBakedAuras(
             ps.map(bakePassives),
             new Set(ps.map((p) => p.basicInfo.id))
         );
 
-        expect(
-            baked.map((p, i) => p.combatStats.morale - ps[i].combatStats.morale)
-        ).toEqual([1, 1]);
+        expect(baked.map(moraleIn)).toEqual([1, 1]);
     });
 
     it('намисто: вбивство союзником дає мораль усім, раз за раунд', () => {
@@ -643,17 +639,13 @@ describe('Регалії світанку', () => {
 
         const first = runAbilities(ps, kill, ctx);
 
-        expect(first.participants[0].combatStats.morale).toBe(
-            ps[0].combatStats.morale + 1
-        );
-        expect(first.participants[1].combatStats.morale).toBe(
-            ps[1].combatStats.morale + 1
-        );
+        expect(moraleIn(first.participants[0])).toBe(moraleIn(ps[0]) + 1);
+        expect(moraleIn(first.participants[1])).toBe(moraleIn(ps[1]) + 1);
 
         const second = runAbilities(first.participants, kill, ctx);
 
-        expect(second.participants[1].combatStats.morale).toBe(
-            first.participants[1].combatStats.morale
+        expect(moraleIn(second.participants[1])).toBe(
+            moraleIn(first.participants[1])
         );
     });
 

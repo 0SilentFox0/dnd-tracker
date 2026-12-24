@@ -8,6 +8,7 @@ import {
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { FlagEffect } from '@/lib/utils/abilities/schema';
 import { checkMorale } from '@/systems/morale/rules/check';
+import { MORALE } from '@/systems/morale/rules/participant-ext';
 
 const p = (morale: number, flag?: FlagEffect) => {
     const base = makeParticipant({
@@ -17,7 +18,7 @@ const p = (morale: number, flag?: FlagEffect) => {
             : [],
     });
 
-    return { ...base, combatStats: { ...base.combatStats, morale } };
+    return MORALE.with(base, { value: morale });
 };
 
 describe('checkMorale з прапорцями', () => {
@@ -79,21 +80,12 @@ describe('checkMorale з прапорцями', () => {
 
         const leader = makeParticipant({ id: 'l', abilities: [aura] });
 
-        const ally = {
-            ...makeParticipant({ id: 'a' }),
-            combatStats: {
-                ...makeParticipant({ id: 'a' }).combatStats,
-                morale: 1,
-            },
-        };
+        const ally = MORALE.with(makeParticipant({ id: 'a' }), { value: 1 });
 
-        const foe = {
-            ...makeParticipant({ id: 'f', side: ParticipantSide.ENEMY }),
-            combatStats: {
-                ...makeParticipant({ id: 'f' }).combatStats,
-                morale: 1,
-            },
-        };
+        const foe = MORALE.with(
+            makeParticipant({ id: 'f', side: ParticipantSide.ENEMY }),
+            { value: 1 }
+        );
 
         expect(checkMorale(ally, 9, [leader, ally, foe]).hasExtraTurn).toBe(
             true

@@ -8,6 +8,7 @@ import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modi
 import { describeEffect as describeEffectSegments } from '@/lib/utils/abilities/registry/effects';
 import { renderSegments } from '@/lib/utils/abilities/segments';
 import type { BattleParticipant } from '@/types/battle';
+import { MORALE } from '@/systems/morale/rules/participant-ext';
 
 const t = await ukT();
 
@@ -31,7 +32,7 @@ const hero = (morale: number): BattleParticipant => {
         ],
     });
 
-    return { ...p, combatStats: { ...p.combatStats, morale } };
+    return MORALE.with(p, { value: morale });
 };
 
 describe('formula in percent', () => {

@@ -17,6 +17,7 @@ import {
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { AbilityEvent } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
+import { moraleIn } from '@/systems/morale/__tests__/value';
 
 const hit = (targetId: string, actorId = 'e'): AbilityEvent => ({
     type: 'hit',
@@ -183,8 +184,8 @@ describe('умова actorIsEnemy', () => {
             { rules: DEFAULT_RULES, round: 1, rng: seq(0.5) }
         );
 
-        expect(fromEnemy.participants[0].combatStats.morale).toBe(1);
-        expect(fromFriend.participants[0].combatStats.morale).toBe(0);
+        expect(moraleIn(fromEnemy.participants[0])).toBe(1);
+        expect(moraleIn(fromFriend.participants[0])).toBe(0);
     });
 
     it('схема приймає умову', () => {

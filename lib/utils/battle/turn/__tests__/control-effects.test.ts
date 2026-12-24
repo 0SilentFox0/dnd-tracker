@@ -16,6 +16,7 @@ import { advanceTurn } from '@/lib/utils/battle/turn';
 import { runAdvanceTurnLoop } from '@/lib/utils/battle/turn/run-advance-turn-loop';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
+import { moraleIn } from '@/systems/morale/__tests__/value';
 
 const claw = {
     id: 'claw',
@@ -412,8 +413,9 @@ describe('автоматичний хід шалу', () => {
         const { out } = run(withEffects([], [focus]), seq(0.99, 0.9));
 
         expect(
-            out.updatedInitiativeOrder.find((p) => p.basicInfo.id === 'ogre')
-                ?.combatStats.morale
+            moraleIn(
+                out.updatedInitiativeOrder.find((p) => p.basicInfo.id === 'ogre')
+            )
         ).toBe(1);
         expect(out.newLogEntries.every((e) => 'stateBefore' in e)).toBe(true);
         expect(

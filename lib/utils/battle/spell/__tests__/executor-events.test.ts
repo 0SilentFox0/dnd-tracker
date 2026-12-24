@@ -10,11 +10,11 @@ import { castSpell } from '@/lib/utils/battle/spell';
 import { fireTrigger } from '@/lib/utils/battle/spell/zone-fire';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { moraleIn } from '@/systems/morale/__tests__/value';
+import type { BattleParticipant } from '@/types/battle';
 
-const moraleOf = (
-    ps: { basicInfo: { id: string }; combatStats: { morale?: number } }[],
-    id: string
-) => ps.find((p) => p.basicInfo.id === id)?.combatStats.morale;
+const moraleOf = (ps: BattleParticipant[], id: string) =>
+    moraleIn(ps.find((p) => p.basicInfo.id === id));
 
 describe('executor events outside runOwnerAbilities', () => {
     it('zone damage fires damageTaken on the target once', () => {

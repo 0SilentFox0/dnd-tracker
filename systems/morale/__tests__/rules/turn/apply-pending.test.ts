@@ -48,7 +48,6 @@ describe('applyPendingMoraleCheck', () => {
     it('у лог іде ефективна мораль з тимчасовим бонусом', () => {
         const boosted = {
             ...p,
-            combatStats: { ...p.combatStats, morale: 0 },
             battleData: {
                 ...p.battleData,
                 activeEffects: [

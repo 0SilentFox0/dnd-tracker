@@ -7,6 +7,7 @@ import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { BattleAccessError } from '@/lib/utils/battle/store';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import { pendingSlot } from '@/systems/morale/__tests__/pending';
+import { moraleIn } from '@/systems/morale/__tests__/value';
 
 const rally = resolved({
     id: 'r',
@@ -37,7 +38,7 @@ describe('bonusActionMutation', () => {
 
         if (!h) throw new Error('hero missing');
 
-        expect(h.combatStats.morale).toBe(1);
+        expect(moraleIn(h)).toBe(1);
         expect(h.actionFlags.hasUsedBonusAction).toBe(true);
         expect(h.battleData.abilityUsage?.[rally.key].battle).toBe(1);
         expect(r.events[0]).toMatchObject({

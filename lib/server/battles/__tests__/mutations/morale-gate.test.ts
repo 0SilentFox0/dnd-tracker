@@ -10,18 +10,23 @@ import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-
 import { pendingSlot } from '@/systems/morale/__tests__/pending';
 import { MORALE_FIRST } from '@/systems/morale/rules/turn/gate';
 import type { BattleParticipant } from '@/types/battle';
+import { MORALE } from '@/systems/morale/rules/participant-ext';
 
 const map = { cols: 10, rows: 5, background: null, opacity: 0.3 };
 
 const withMorale = (
     p: BattleParticipant,
-    morale: number,
+    value: number,
     position: { x: number; y: number }
-): BattleParticipant => ({
-    ...p,
-    combatStats: { ...p.combatStats, morale, speed: 30 },
-    battleData: { ...p.battleData, position },
-});
+): BattleParticipant =>
+    MORALE.with(
+        {
+            ...p,
+            combatStats: { ...p.combatStats, speed: 30 },
+            battleData: { ...p.battleData, position },
+        },
+        { value }
+    );
 
 const ctx = (over: Parameters<typeof context>[0] = {}) => {
     const base = context({

@@ -16,6 +16,8 @@ import {
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { renderSegments } from '@/lib/utils/abilities/segments';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { moraleIn } from '@/systems/morale/__tests__/value';
+import { MORALE } from '@/systems/morale/rules/participant-ext';
 
 const t = await ukT();
 
@@ -143,11 +145,10 @@ describe('effects', () => {
     });
 
     it('changeMorale обмежується ±3, restoreSpellSlot бере найнижчий', () => {
-        const base = makeParticipant({ id: 'o' });
+        const base = MORALE.with(makeParticipant({ id: 'o' }), { value: 2 });
 
         const p = {
             ...base,
-            combatStats: { ...base.combatStats, morale: 2 },
             spellcasting: {
                 ...base.spellcasting,
                 spellSlots: {
@@ -158,8 +159,10 @@ describe('effects', () => {
         };
 
         expect(
-            run({ kind: 'changeMorale', delta: 5 }, ['o'], [p]).participants[0]
-                .combatStats.morale
+            moraleIn(
+                run({ kind: 'changeMorale', delta: 5 }, ['o'], [p])
+                    .participants[0]
+            )
         ).toBe(3);
         expect(
             run({ kind: 'restoreSpellSlot', count: 1 }, ['o'], [p])
@@ -179,7 +182,7 @@ describe('effects', () => {
             ['o']
         );
 
-        expect(r.participants[0].combatStats.morale).toBe(1);
+        expect(moraleIn(r.participants[0])).toBe(1);
     });
 
     it('describe', () => {

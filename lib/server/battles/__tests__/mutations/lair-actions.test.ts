@@ -19,6 +19,7 @@ import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rule
 import { resolveSave } from '@/systems/d20/rules/saves/legendary';
 import { lairStateData, lairStateOf } from '@/systems/lair/rules/state';
 import type { BattleParticipant } from '@/types/battle';
+import { moraleIn } from '@/systems/morale/__tests__/value';
 
 const a = resolved({
     id: 'quake',
@@ -89,7 +90,7 @@ describe('lair actions', () => {
             usedRound: 1,
             lastKey: a.key,
         });
-        expect(p.combatStats.morale).toBe(1);
+        expect(moraleIn(p)).toBe(1);
         await expect(
             legendaryMutation(dm(p), body(b.key))
         ).rejects.toMatchObject({ message: API_ERRORS.LAIR_USED });
@@ -133,7 +134,7 @@ describe('lair actions', () => {
         expect(textsOf(out.hookMessages)).toEqual([
             '🏰 Ініціатива 20: дія лігва — Дракон',
         ]);
-        expect(out.updatedInitiativeOrder[0].combatStats.morale).toBe(0);
+        expect(moraleIn(out.updatedInitiativeOrder[0])).toBe(0);
     });
 });
 

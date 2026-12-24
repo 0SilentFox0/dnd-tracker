@@ -15,6 +15,7 @@ import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { AbilityEvent } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
+import { moraleIn } from '@/systems/morale/__tests__/value';
 
 const morale = (delta: number) => [{ kind: 'changeMorale' as const, delta }];
 
@@ -100,15 +101,15 @@ describe('saveResolved from a spell save', () => {
     it('a failed save fires once with success=false', () => {
         const r = castAt(1);
 
-        expect(r.casterUpdated.combatStats.morale).toBe(2);
-        expect(byId(r.allParticipantsUpdated, 'e').combatStats.morale).toBe(3);
+        expect(moraleIn(r.casterUpdated)).toBe(2);
+        expect(moraleIn(byId(r.allParticipantsUpdated, 'e'))).toBe(3);
     });
 
     it('a passed save fires once with success=true', () => {
         const r = castAt(20);
 
-        expect(r.casterUpdated.combatStats.morale).toBe(1);
-        expect(byId(r.allParticipantsUpdated, 'e').combatStats.morale).toBe(0);
+        expect(moraleIn(r.casterUpdated)).toBe(1);
+        expect(moraleIn(byId(r.allParticipantsUpdated, 'e'))).toBe(0);
     });
 });
 
@@ -152,7 +153,7 @@ describe('saveResolved from an ability save', () => {
         );
 
     it.each([0, 0.99])('fires for the ability save (rng %s)', (roll) => {
-        expect(byId(run(roll).participants, 'a').combatStats.morale).toBe(1);
+        expect(moraleIn(byId(run(roll).participants, 'a'))).toBe(1);
     });
 });
 
@@ -243,6 +244,6 @@ describe('rollEnds results', () => {
             rng: seq(0.5),
         });
 
-        expect(byId(out.participants, 't').combatStats.morale).toBe(2);
+        expect(moraleIn(byId(out.participants, 't'))).toBe(2);
     });
 });

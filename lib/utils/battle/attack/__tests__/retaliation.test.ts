@@ -22,6 +22,7 @@ import { CRITICAL_FAIL_EFFECTS, CRITICAL_SUCCESS_EFFECTS } from '@/systems/d20/r
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { CriticalEffect } from '@/types/battle-crits';
+import { moraleIn } from '@/systems/morale/__tests__/value';
 
 const sword: BattleAttack = {
     id: 'sw',
@@ -306,7 +307,7 @@ describe('resolveRetaliation', () => {
         expect(find(r?.participants, 'a')?.combatStats.status).not.toBe(
             'active'
         );
-        expect(find(r?.participants, 'a2')?.combatStats.morale).toBe(-1);
+        expect(moraleIn(find(r?.participants, 'a2'))).toBe(-1);
     });
 
     it('вільний текст кубиків («2d6 + STR») кидає дві кістки, а не 0', () => {

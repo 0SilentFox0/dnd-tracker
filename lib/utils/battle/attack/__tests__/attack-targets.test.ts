@@ -43,7 +43,6 @@ describe('Multi-target Attack Logic', () => {
             tempHp: 0,
             armorClass: 15,
             speed: 30,
-            morale: 0,
             status: 'active',
             minTargets: 1,
             maxTargets: 3, // Simulate bonuses already applied

@@ -14,6 +14,7 @@ import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { SpellDefinition } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
+import { moraleIn } from '@/systems/morale/__tests__/value';
 
 const dmg = (damageType: string): Effect => ({
     kind: 'dealDamage',
@@ -943,8 +944,9 @@ describe('castSpell', () => {
             );
 
             const morale = (id: string) =>
-                r.allParticipantsUpdated.find((p) => p.basicInfo.id === id)
-                    ?.combatStats.morale;
+                moraleIn(
+                    r.allParticipantsUpdated.find((p) => p.basicInfo.id === id)
+                );
 
             expect([morale('g'), morale('h')]).toEqual([-1, 0]);
         });

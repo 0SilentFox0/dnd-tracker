@@ -11,6 +11,8 @@ import {
 } from '@/lib/utils/abilities/build/bake';
 import { collectCharacterAbilities } from '@/lib/utils/abilities/build/collect';
 import { composition } from '@/lib/utils/rules/systems/catalog';
+import { moraleIn } from '@/systems/morale/__tests__/value';
+import { MORALE } from '@/systems/morale/rules/participant-ext';
 
 describe('bake', () => {
     it('запікає maxHp, ініціативу, Силу (з модифікатором) і слоти', () => {
@@ -95,14 +97,14 @@ describe('bake', () => {
             })
         );
 
-        const hero = makeParticipant({ id: 'h' });
+        const hero = MORALE.with(makeParticipant({ id: 'h' }), { value: 0 });
 
         const baked = applyBakedAuras(
             [hero, ...enemies],
             new Set(['h', 'm1', 'm2', 'm3'])
         );
 
-        expect(baked[0].combatStats.morale).toBe(-2);
+        expect(moraleIn(baked[0])).toBe(-2);
 
         const another = makeParticipant({
             id: 'm4',
@@ -111,8 +113,7 @@ describe('bake', () => {
         });
 
         expect(
-            applyBakedAuras([...baked, another], new Set(['m4']))[0].combatStats
-                .morale
+            moraleIn(applyBakedAuras([...baked, another], new Set(['m4']))[0])
         ).toBe(-2);
     });
 });

@@ -11,6 +11,7 @@ import { awaitsMoraleCheck } from '@/systems/morale/rules/awaits-check';
 import { effectiveMorale } from '@/systems/morale/rules/effective-morale';
 import { MORALE } from '@/systems/morale/rules/participant-ext';
 import type { BattleParticipant } from '@/types/battle';
+import { moraleIn } from '@/systems/morale/__tests__/value';
 
 function withCap(
     morale: number,
@@ -29,11 +30,7 @@ function withCap(
             : [],
     });
 
-    const next = { ...p, combatStats: { ...p.combatStats, morale } };
-
-    return moraleCap === undefined
-        ? next
-        : MORALE.with(next, { cap: moraleCap });
+    return MORALE.with(p, { cap: moraleCap, value: morale });
 }
 
 describe('morale rules', () => {
@@ -82,6 +79,6 @@ describe('morale rules', () => {
             ctx: { round: 1, rng: seq(0.5), rules: DEFAULT_RULES },
         });
 
-        expect(r.participants[0].combatStats.morale).toBe(1);
+        expect(moraleIn(r.participants[0])).toBe(1);
     });
 });

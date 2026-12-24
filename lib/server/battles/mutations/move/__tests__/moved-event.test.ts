@@ -6,6 +6,7 @@ import { moveMutation } from '../move-mutation';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import { moraleIn } from '@/systems/morale/__tests__/value';
 
 const map: BattleMapConfig = {
     cols: 10,
@@ -45,7 +46,7 @@ const ctx = () => {
 };
 
 const morale = (ps: BattleParticipant[]) =>
-    ps.find((p) => p.basicInfo.id === 'hero')?.combatStats.morale;
+    moraleIn(ps.find((p) => p.basicInfo.id === 'hero'));
 
 describe('moved event on a walk', () => {
     it('fires moved forced=false exactly once', () => {

@@ -13,6 +13,7 @@ import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
+import { moraleIn } from '@/systems/morale/__tests__/value';
 
 const sword = {
     id: 'sword',
@@ -214,7 +215,7 @@ describe('abilities through mutations', () => {
             })
         );
 
-        expect(find(out.participants, 'gob2').combatStats.morale).toBe(-1);
+        expect(moraleIn(find(out.participants, 'gob2'))).toBe(-1);
     });
 
     it('бонусна дія з perTurn скидається на наступному ході власника', async () => {

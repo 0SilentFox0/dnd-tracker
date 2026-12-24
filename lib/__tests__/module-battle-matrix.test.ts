@@ -70,11 +70,13 @@ function fighters(heroMorale = 0): BattleParticipant[] {
     });
 
     return [
-        {
-            ...hero,
-            combatStats: { ...hero.combatStats, morale: heroMorale },
-            battleData: { ...hero.battleData, attacks: [sword] },
-        },
+        MORALE.with(
+            {
+                ...hero,
+                battleData: { ...hero.battleData, attacks: [sword] },
+            },
+            heroMorale ? { value: heroMorale } : undefined
+        ),
         {
             ...gob,
             combatStats: { ...gob.combatStats, maxHp: 100, currentHp: 100 },

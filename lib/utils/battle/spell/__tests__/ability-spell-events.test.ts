@@ -10,6 +10,7 @@ import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import { castSpell } from '@/lib/utils/battle/spell';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { moraleIn } from '@/systems/morale/__tests__/value';
 
 const firebolt: CastableSpell = {
     id: 's1',
@@ -77,7 +78,7 @@ describe('spell ability events', () => {
             }),
         ]);
 
-        expect(r.casterUpdated.combatStats.morale).toBe(1);
+        expect(moraleIn(r.casterUpdated)).toBe(1);
         expect(eventTextOf(r.battleAction)).toContain('📊');
     });
 
@@ -104,10 +105,11 @@ describe('spell ability events', () => {
             }),
         ]);
 
-        expect(r.casterUpdated.combatStats.morale).toBe(1);
+        expect(moraleIn(r.casterUpdated)).toBe(1);
         expect(
-            r.allParticipantsUpdated?.find((p) => p.basicInfo.id === 'e2')
-                ?.combatStats.morale
+            moraleIn(
+                r.allParticipantsUpdated?.find((p) => p.basicInfo.id === 'e2')
+            )
         ).toBe(-1);
     });
 
@@ -158,7 +160,7 @@ describe('spell ability events', () => {
         });
 
         expect(hpOf(r, 'e')).toBe(0);
-        expect(r.casterUpdated.combatStats.morale).toBe(1);
+        expect(moraleIn(r.casterUpdated)).toBe(1);
         expect(eventTextOf(r.battleAction)).toContain('шкода: 3');
         expect(r.battleAction.actionDetails.totalDamage).toBe(3);
     });
@@ -201,7 +203,7 @@ describe('spell ability events', () => {
         expect(hpOf(r, 'e')).toBe(45);
         expect(eventTextOf(r.battleAction)).toContain('шкода: 5)');
         expect(r.battleAction.actionDetails.totalDamage).toBe(5);
-        expect(r.casterUpdated.combatStats.morale).toBe(0);
+        expect(moraleIn(r.casterUpdated)).toBe(0);
     });
 
     it('бонус шкоди з spellCast/before діє на це заклинання', () => {

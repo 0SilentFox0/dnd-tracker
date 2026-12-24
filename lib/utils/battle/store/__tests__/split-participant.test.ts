@@ -11,9 +11,10 @@ import {
     stableStringify,
 } from '@/lib/utils/battle/store/stable-json';
 import type { BattleParticipant } from '@/types/battle';
+import { MORALE } from '@/systems/morale/rules/participant-ext';
 
 function richParticipant(): BattleParticipant {
-    const base = createMockParticipant();
+    const base = MORALE.with(createMockParticipant(), { cap: 3, value: -1 });
 
     return {
         ...base,
@@ -26,7 +27,6 @@ function richParticipant(): BattleParticipant {
             ...base.combatStats,
             currentHp: 7,
             tempHp: 3,
-            morale: -1,
             status: 'unconscious',
         },
         spellcasting: {
@@ -181,7 +181,7 @@ describe('splitParticipant / joinParticipant', () => {
     });
 
     it('дробові HP/мораль/ініціатива округлюються — колонки INTEGER не мають падати', () => {
-        const p = richParticipant();
+        const p = MORALE.with(richParticipant(), { value: -0.7 });
 
         const stored = splitParticipant(
             {
@@ -192,7 +192,6 @@ describe('splitParticipant / joinParticipant', () => {
                     currentHp: 7.4,
                     tempHp: 0.6,
                     maxHp: 20.2,
-                    morale: -0.7,
                 },
             },
             { orderIndex: 0, isPending: false }

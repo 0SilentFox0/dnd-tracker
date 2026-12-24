@@ -8,6 +8,7 @@ import type { UnitFromPrisma } from '@/lib/utils/battle/types/participant';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { readStoredColumn } from '@/lib/utils/rules/systems/stored-columns';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
+import { moraleIn } from '@/systems/morale/__tests__/value';
 
 const rules = parseRules({ system: { key: 'homm' } });
 
@@ -79,7 +80,7 @@ const context = {
 } as never;
 
 const unitMorale = async (over: object) =>
-    (
+    moraleIn(
         await createBattleParticipantFromUnit(
             unitRow(over),
             'b1',
@@ -88,10 +89,10 @@ const unitMorale = async (over: object) =>
             {},
             rules
         )
-    ).combatStats.morale;
+    );
 
 const heroMorale = async (over: object) =>
-    (
+    moraleIn(
         await createBattleParticipantFromCharacter(
             heroRow(over) as never,
             'b1',
@@ -100,9 +101,9 @@ const heroMorale = async (over: object) =>
             context,
             { artifactRows: [], rules }
         )
-    ).combatStats.morale;
+    );
 
-describe('morale ext store in participants (the sheet reads combatStats)', () => {
+describe('morale of the row reaches the slot entry of the participant', () => {
     it.each([
         ['ext only', { characteristics: ext(2) }],
         ['ext with a stale column', { morale: 5, characteristics: ext(2) }],

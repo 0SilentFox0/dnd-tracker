@@ -8,6 +8,8 @@ import {
 import { refreshFromSource } from '@/lib/utils/battle/participant/refresh-from-source';
 import { slotOf } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import type { BattleParticipant } from '@/types/battle';
+import { MORALE } from '@/systems/morale/rules/participant-ext';
+import { moraleIn } from '@/systems/morale/__tests__/value';
 
 const oldAb = resolved(
     { trigger: { event: 'passive' }, effects: [] },
@@ -82,18 +84,19 @@ describe('refreshFromSource', () => {
     it('takes grid size and speed from the library, keeps live morale', () => {
         const base = makeParticipant({ id: 'p', hp: 7 });
 
-        const live = {
-            ...base,
-            combatStats: { ...base.combatStats, speed: 30, morale: 3 },
-        };
+        const live = MORALE.with(
+            { ...base, combatStats: { ...base.combatStats, speed: 30 } },
+            { value: 3 }
+        );
 
-        const fresh = makeParticipant({ id: 'p', hp: 99 });
+        const fresh = MORALE.with(makeParticipant({ id: 'p', hp: 99 }), {
+            value: 1,
+        });
 
         fresh.combatStats = {
             ...fresh.combatStats,
             gridSize: 2,
             speed: 40,
-            morale: 1,
         };
 
         const out = refreshFromSource(live, fresh);
@@ -101,9 +104,9 @@ describe('refreshFromSource', () => {
         expect(out.combatStats).toMatchObject({
             gridSize: 2,
             speed: 40,
-            morale: 3,
             currentHp: 7,
         });
+        expect(moraleIn(out)).toBe(3);
     });
 
     it('keeps the placed footprint when the library size grows (Gargantuan 3 -> 4)', () => {

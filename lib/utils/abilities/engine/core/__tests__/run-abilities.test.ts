@@ -12,6 +12,7 @@ import {
     runAbilities,
 } from '@/lib/utils/abilities/engine/core/run-abilities';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { moraleIn } from '@/systems/morale/__tests__/value';
 
 const ctx = { round: 1, rng: seq(0), rules: DEFAULT_RULES };
 
@@ -61,19 +62,19 @@ describe('runAbilities', () => {
             round: 1,
             rng: seq(0.9),
         }).participants;
-        expect(ps[0].combatStats.morale).toBe(0);
+        expect(moraleIn(ps[0])).toBe(0);
         ps = runAbilities(ps, hit, {
             rules: DEFAULT_RULES,
             round: 1,
             rng: seq(0.1),
         }).participants;
-        expect(ps[0].combatStats.morale).toBe(1);
+        expect(moraleIn(ps[0])).toBe(1);
         ps = runAbilities(ps, hit, {
             rules: DEFAULT_RULES,
             round: 1,
             rng: seq(0.1),
         }).participants;
-        expect(ps[0].combatStats.morale).toBe(1);
+        expect(moraleIn(ps[0])).toBe(1);
     });
 
     it('perRound скидається на roundStart, perTurn — на turnStart власника', () => {
@@ -90,10 +91,10 @@ describe('runAbilities', () => {
 
         ps = runAbilities(ps, hit, ctx).participants;
         ps = runAbilities(ps, hit, ctx).participants;
-        expect(ps[0].combatStats.morale).toBe(1);
+        expect(moraleIn(ps[0])).toBe(1);
         ps = runAbilities(ps, { type: 'roundStart' }, ctx).participants;
         ps = runAbilities(ps, hit, ctx).participants;
-        expect(ps[0].combatStats.morale).toBe(2);
+        expect(moraleIn(ps[0])).toBe(2);
     });
 
     it('умова перевіряється на поточному стані', () => {
@@ -155,11 +156,10 @@ describe('runAbilities', () => {
         const r = runAbilities(ps, { type: 'roundStart' }, ctx);
 
         expect(r.participants[2].combatStats.status).toBe('unconscious');
-        expect(r.participants[0].combatStats.morale).toBe(-1);
+        expect(moraleIn(r.participants[0])).toBe(-1);
         expect(r.participants[0].combatStats).toMatchObject({
             currentHp: 0,
             status: 'unconscious',
-            morale: -1,
         });
     });
 
@@ -184,7 +184,7 @@ describe('runAbilities', () => {
             ctx
         );
 
-        expect(r.participants[0].combatStats.morale).toBe(-1);
+        expect(moraleIn(r.participants[0])).toBe(-1);
     });
 
     it('before-фаза повертає actionModifiers по учасниках', () => {

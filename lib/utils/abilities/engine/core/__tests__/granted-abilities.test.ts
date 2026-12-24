@@ -21,6 +21,7 @@ import { splitParticipant } from '@/lib/utils/battle/store/split-participant';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { AbilityEvent, ResolvedAbility } from '@/types/abilities';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
+import { moraleIn } from '@/systems/morale/__tests__/value';
 
 const ctx = { round: 1, rng: seq(0), rules: DEFAULT_RULES };
 
@@ -146,7 +147,7 @@ describe('resolvedAbilitiesOf with granted abilities', () => {
         ps = runAbilities(ps, event, ctx).participants;
         ps = runAbilities(ps, event, ctx).participants;
 
-        expect(ps[0].combatStats.morale).toBe(1);
+        expect(moraleIn(ps[0])).toBe(1);
     });
 });
 

@@ -11,6 +11,7 @@ import type { BattleSceneState } from '@/lib/utils/battle/store';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { ClientBattleDelta } from '@/types/api';
 import type { BattlePlan } from '@/types/battle-plan';
+import { columnMirror } from '@/lib/utils/rules/systems/participant-columns';
 
 const scene: BattleSceneState = {
     id: 'b1',
@@ -37,6 +38,8 @@ const meta = {
     map: null,
     createdAt: new Date(),
 };
+
+const mirror = columnMirror(DEFAULT_RULES);
 
 const hero = createMockParticipant({
     basicInfo: {
@@ -592,7 +595,7 @@ describe('резерв для гравця', () => {
             basicInfo: { id: 'gob', side: ParticipantSide.ENEMY },
             battleData: { reserved: true },
         });
-        expect(b.pendingSummons?.[1]).toEqual(summon);
+        expect(b.pendingSummons?.[1]).toEqual(mirror(summon));
     });
 
     it('DM отримує повний резерв', () => {
@@ -600,7 +603,7 @@ describe('резерв для гравця', () => {
             isDM: true,
         });
 
-        expect(b.pendingSummons).toEqual([reserved]);
+        expect(b.pendingSummons).toEqual([mirror(reserved)]);
     });
 
     const baseDelta = {
@@ -695,8 +698,10 @@ describe('редакція учасників за глядачем', () => {
     it('GET/SSR: власний герой і ДМ бачать повні дані', () => {
         const player = scene2({ isDM: false, userId: 'u-player' });
 
-        expect(player.initiativeOrder[0]).toBe(hero);
-        expect(scene2({ isDM: true }).initiativeOrder[1]).toBe(wounded);
+        expect(player.initiativeOrder[0]).toEqual(mirror(hero));
+        expect(scene2({ isDM: true }).initiativeOrder[1]).toEqual(
+            mirror(wounded)
+        );
     });
 
     it('мутація й Pusher: upserted/patched ворога без точних HP/AC', () => {

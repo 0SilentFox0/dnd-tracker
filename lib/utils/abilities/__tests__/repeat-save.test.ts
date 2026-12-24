@@ -7,6 +7,7 @@ import type { EffectMatch } from '@/lib/utils/abilities/schema';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { AbilityEvent } from '@/types/abilities';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
+import { moraleIn } from '@/systems/morale/__tests__/value';
 
 const repeat = (match: EffectMatch) =>
     resolved({
@@ -84,8 +85,6 @@ describe('repeatSave', () => {
             { round: 1, rng: seq(0.5), rules: DEFAULT_RULES }
         );
 
-        expect(r.participants[0].combatStats.morale).toBe(
-            (p.combatStats.morale ?? 0) + 1
-        );
+        expect(moraleIn(r.participants[0])).toBe(moraleIn(p) + 1);
     });
 });

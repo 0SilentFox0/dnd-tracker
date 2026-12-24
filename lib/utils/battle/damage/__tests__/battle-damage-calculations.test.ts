@@ -46,7 +46,6 @@ function createBaseParticipant(
             tempHp: 0,
             armorClass: 14,
             speed: 30,
-            morale: 0,
             status: 'active',
             minTargets: 1,
             maxTargets: 1,

@@ -26,6 +26,7 @@ import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rule
 import { packSpell } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { effectiveMorale } from '@/systems/morale/rules/effective-morale';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
+import { moraleIn } from '@/systems/morale/__tests__/value';
 
 const claw = {
     id: 'claw',
@@ -747,7 +748,7 @@ describe('Темрява — бібліотечні заклинання', () =>
             const p = find(r.allParticipantsUpdated, id);
 
             expect(p.combatStats.currentHp).toBeLessThan(100);
-            expect(p.combatStats.morale).toBe(-1);
+            expect(moraleIn(p)).toBe(-1);
         }
     });
 

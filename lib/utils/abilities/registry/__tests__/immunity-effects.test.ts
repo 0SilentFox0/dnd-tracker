@@ -10,6 +10,7 @@ import {
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
 import { AbilitySchema, type Effect } from '@/lib/utils/abilities/schema';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { moraleIn } from '@/systems/morale/__tests__/value';
 
 const immune = (flag: Effect) =>
     resolved({ trigger: { event: 'passive' }, effects: [flag] }, { id: 'imm' });
@@ -116,12 +117,20 @@ describe('immunities', () => {
         });
 
         expect(
-            apply({ kind: 'changeMorale', delta: -1, target: 'eventTarget' }, t)
-                .participants[1].combatStats.morale
+            moraleIn(
+                apply(
+                    { kind: 'changeMorale', delta: -1, target: 'eventTarget' },
+                    t
+                ).participants[1]
+            )
         ).toBe(0);
         expect(
-            apply({ kind: 'changeMorale', delta: 1, target: 'eventTarget' }, t)
-                .participants[1].combatStats.morale
+            moraleIn(
+                apply(
+                    { kind: 'changeMorale', delta: 1, target: 'eventTarget' },
+                    t
+                ).participants[1]
+            )
         ).toBe(1);
     });
 

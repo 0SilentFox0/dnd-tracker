@@ -26,6 +26,7 @@ import type { BattleScene } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle-actions';
 import type { ResultFx } from '@/types/battle-scene';
+import { MORALE } from '@/systems/morale/rules/participant-ext';
 
 export interface FakeSceneOptions {
     locale?: 'uk' | 'en';
@@ -99,11 +100,13 @@ function participant(
 }
 
 export function fakeScene(opts: FakeSceneOptions = {}) {
-    const base = participant('me', 'Фрейда', ParticipantSide.ALLY);
+    const base = MORALE.with(
+        participant('me', 'Фрейда', ParticipantSide.ALLY),
+        { value: opts.morale }
+    );
 
     const me: BattleParticipant = {
         ...base,
-        combatStats: { ...base.combatStats, morale: opts.morale ?? 0 },
         spellcasting: {
             ...base.spellcasting,
             knownSpells: opts.knownSpells ?? [],

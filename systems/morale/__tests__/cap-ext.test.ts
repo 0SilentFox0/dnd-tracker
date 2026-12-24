@@ -10,7 +10,7 @@ import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rule
 import {
     legacyCapShape,
     moraleCapOf,
-    moraleCapPart,
+    moralePart,
     upgradeLegacyCap,
 } from '@/systems/morale/rules/cap';
 import { MORALE } from '@/systems/morale/rules/participant-ext';
@@ -19,7 +19,7 @@ import type { BattleParticipant } from '@/types/battle';
 const place = { orderIndex: 0, isPending: false };
 
 const build = (rules: typeof DEFAULT_RULES) =>
-    moraleCapPart(createMockParticipant(), { row: {}, rules, refs: {} });
+    moralePart(createMockParticipant(), { row: {}, rules, refs: {} });
 
 const withLegacy = (section: 'abilities' | 'combatStats', cap: number) => {
     const stored = splitParticipant(createMockParticipant(), place);
@@ -55,7 +55,7 @@ describe('moraleCapOf', () => {
         expect(moraleCapOf(p)).toBe(2);
         expect(p.battleData.system).toEqual({
             key: 'd20',
-            data: { ext: { morale: { cap: 2 } } },
+            data: { ext: { morale: { cap: 2, value: 0 } } },
         });
         expect('moraleCap' in p.combatStats).toBe(false);
     });
@@ -167,6 +167,11 @@ describe('legacyCapShape', () => {
     it.each([
         ['no slot', undefined, true],
         ['a d20 slot without the cap', { key: 'd20', data: {} }, true],
+        [
+            'a d20 slot with the value alone',
+            { key: 'd20', data: { ext: { morale: { value: 1 } } } },
+            true,
+        ],
         [
             'a d20 slot with the cap',
             { key: 'd20', data: { ext: { morale: { cap: 2 } } } },

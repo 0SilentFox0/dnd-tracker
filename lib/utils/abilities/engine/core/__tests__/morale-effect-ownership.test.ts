@@ -7,6 +7,7 @@ import {
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { moraleIn } from '@/systems/morale/__tests__/value';
 
 const owner = () =>
     makeParticipant({
@@ -20,11 +21,13 @@ const owner = () =>
     });
 
 const moraleAfter = (system: { key: string; modules?: string[] }) =>
-    runAbilities(
-        [owner()],
-        { type: 'roundStart' },
-        { rules: { ...DEFAULT_RULES, system }, round: 2, rng: seq(0) }
-    ).participants[0].combatStats.morale;
+    moraleIn(
+        runAbilities(
+            [owner()],
+            { type: 'roundStart' },
+            { rules: { ...DEFAULT_RULES, system }, round: 2, rng: seq(0) }
+        ).participants[0]
+    );
 
 describe('changeMorale belongs to the morale module', () => {
     it('is stored but does nothing in bare dnd5e', () => {
@@ -61,11 +64,13 @@ describe('inactive-module effects never run', () => {
         });
 
         const run = (system: { key: string; modules?: string[] }) =>
-            runAbilities(
-                [o],
-                { type: 'roundStart' },
-                { rules: { ...DEFAULT_RULES, system }, round: 2, rng: seq(0) }
-            ).participants[0].combatStats.morale;
+            moraleIn(
+                runAbilities(
+                    [o],
+                    { type: 'roundStart' },
+                    { rules: { ...DEFAULT_RULES, system }, round: 2, rng: seq(0) }
+                ).participants[0]
+            );
 
         expect(run({ key: 'dnd5e' })).toBe(0);
         expect(run({ key: 'dnd5e', modules: ['morale'] })).toBe(1);

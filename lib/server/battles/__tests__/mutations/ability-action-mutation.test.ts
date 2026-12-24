@@ -10,6 +10,7 @@ import { REJECT } from '@/lib/utils/battle/store/reject';
 import { packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { pendingSlot } from '@/systems/morale/__tests__/pending';
 import type { BattleParticipant } from '@/types/battle';
+import { moraleIn } from '@/systems/morale/__tests__/value';
 
 const angel = resolved({
     id: 'ang',
@@ -82,7 +83,7 @@ describe('abilityActionMutation', () => {
         );
 
         expect(h.actionFlags.hasUsedAction).toBe(true);
-        expect(h.combatStats.morale).toBe(1);
+        expect(moraleIn(h)).toBe(1);
         expect(h.battleData.abilityUsage?.[strike.key].battle).toBe(1);
     });
 

@@ -149,6 +149,7 @@ exports[`battle participant: item refs > frozen complete participant keeps grant
         "ext": {
           "morale": {
             "cap": 3,
+            "value": 0,
           },
         },
       },
@@ -161,7 +162,6 @@ exports[`battle participant: item refs > frozen complete participant keeps grant
     "maxHp": 44,
     "maxTargets": 1,
     "minTargets": 1,
-    "morale": 0,
     "speed": 30,
     "status": "active",
     "tempHp": 2,

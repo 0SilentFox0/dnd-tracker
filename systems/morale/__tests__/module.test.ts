@@ -14,7 +14,7 @@ import { type Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { pendingSlot } from '@/systems/morale/__tests__/pending';
-import { moraleCapPart } from '@/systems/morale/rules/cap';
+import { moralePart } from '@/systems/morale/rules/cap';
 import { MORALE } from '@/systems/morale/rules/participant-ext';
 import {
     pendingMoraleOf,
@@ -30,7 +30,7 @@ const withMorale: Ruleset = {
     morale: { enabled: true, cap: 4 },
 };
 
-const moraleHero = { ...hero, combatStats: { ...hero.combatStats, morale: 2 } };
+const moraleHero = MORALE.with(hero, { value: 2 });
 
 const ctxOf = (rules: Ruleset, pending: unknown = null) => {
     const base = context({ participants: [moraleHero, goblin] });
@@ -48,7 +48,7 @@ describe('morale module on d20', () => {
         expect(() => assertCanEndTurn(ctxOf(bare), 'hero')).not.toThrow();
         expect(beforeAdvanceHooks(bare)).toEqual([]);
         expect(ruleSystemOf(bare).participant?.fromUnit).not.toContain(
-            moraleCapPart
+            moralePart
         );
     });
 
@@ -82,13 +82,13 @@ describe('morale module on d20', () => {
     });
 
     const capWritten = (rules: Ruleset) =>
-        MORALE.of(moraleCapPart(hero, { row: { level: 1 }, rules, refs: {} }))
+        MORALE.of(moralePart(hero, { row: {}, rules, refs: {} }))
             ?.cap;
 
     it('the module sets the cap from the rules, or 0 when morale is off', () => {
         const part = ruleSystemOf(withMorale).participant?.fromCharacter;
 
-        expect(part).toEqual([moraleCapPart]);
+        expect(part).toEqual([moralePart]);
         expect(capWritten(withMorale)).toBe(4);
         expect(
             capWritten({ ...withMorale, morale: { enabled: false, cap: 4 } })
