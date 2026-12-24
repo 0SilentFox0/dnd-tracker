@@ -7,6 +7,7 @@ import { assertNotInActiveBattle } from '@/lib/server/characters/battle-lock';
 import { loadStashState } from '@/lib/server/characters/core/stash-state';
 import { lockCharacters } from '@/lib/server/characters/lock';
 import { writeCharacterLog } from '@/lib/server/characters/log';
+import { bakedStatsFor } from '@/lib/server/characters/operations/list-baked-stats';
 import { ContentError } from '@/lib/server/content/errors';
 import { writeInventoryLog } from '@/lib/server/inventory/log';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -46,6 +47,9 @@ vi.mock('@/lib/server/characters/core/stash-state', () => ({
 vi.mock('@/lib/utils/rules/systems', async (orig) => ({
     ...(await orig<object>()),
     ruleSystemOf: vi.fn(),
+}));
+vi.mock('@/lib/server/characters/operations/list-baked-stats', () => ({
+    bakedStatsFor: vi.fn(),
 }));
 vi.mock('@/lib/utils/characters/hero-hp', () => ({
     characterBaseHp: () => ({ total: 20 }),
@@ -121,6 +125,7 @@ const stash = (gp: number, sp: number, cp: number) => ({
 
 beforeEach(() => {
     vi.resetAllMocks();
+    vi.mocked(bakedStatsFor).mockResolvedValue(new Map());
     db.$transaction.mockImplementation(((fn: (tx: unknown) => unknown) =>
         fn(db)) as never);
     vi.mocked(ruleSystemOf).mockReturnValue({
@@ -318,16 +323,19 @@ describe('passPeriod', () => {
         ...over,
     });
 
-    const activeRows = (...ids: string[]) =>
-        db.character.findMany.mockResolvedValue(
-            ids.map((id) => ({
-                id,
-                level: 1,
-                constitution: 10,
-                archetype: null,
-                characteristics: {},
-            })) as never
-        );
+    const activeRows = (...ids: string[]) => {
+        const rows = ids.map((id) => ({
+            id,
+            level: 1,
+            constitution: 10,
+            archetype: null,
+            characteristics: {},
+        }));
+
+        db.character.findMany.mockResolvedValue(rows as never);
+
+        return rows;
+    };
 
     it('409 when the rule system has no downtime', async () => {
         vi.mocked(ruleSystemOf).mockReturnValue({} as never);
@@ -493,6 +501,26 @@ describe('passPeriod', () => {
                 status: 'Silver 2',
             }),
         ]);
+    });
+
+    it('heals up to the maximum of the sheet, talents included; a hero that fails to build keeps the bare formula', async () => {
+        const rows = activeRows('c1', 'c2');
+
+        lockWith(locked('c1'), locked('c2'));
+        vi.mocked(bakedStatsFor).mockResolvedValue(
+            new Map([['c1', { maxHp: 23, armorClass: 0 }]])
+        );
+        vi.mocked(planPeriod).mockReturnValue([
+            plannedHero(),
+            plannedHero({ id: 'c2' }),
+        ] as never);
+
+        await passPeriod(makeAccess(), { days: 1, characterIds: ['c1', 'c2'] });
+
+        expect(bakedStatsFor).toHaveBeenCalledExactlyOnceWith('camp', rows);
+        expect(
+            vi.mocked(planPeriod).mock.calls[0]![0].heroes.map((h) => h.maxHp)
+        ).toEqual([23, 20]);
     });
 
     it('skips the career query when nobody has a career and leaves status undefined', async () => {

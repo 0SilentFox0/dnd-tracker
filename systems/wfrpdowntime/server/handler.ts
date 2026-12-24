@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterStatus } from '@/lib/constants/characters';
+import { bakedStatsFor } from '@/lib/server/characters/operations/list-baked-stats';
 import {
     assertNotInActiveBattle,
     type CharacterGate,
@@ -170,7 +171,12 @@ export async function passPeriod(
         input.characterIds
     );
 
-    const careerOf = careerLookup(await repo.loadCareerRows(campaign.id, rows));
+    const [careers, stats] = await Promise.all([
+        repo.loadCareerRows(campaign.id, rows),
+        bakedStatsFor(campaign.id, rows),
+    ]);
+
+    const careerOf = careerLookup(careers);
 
     const periodId = randomUUID();
 
@@ -180,6 +186,7 @@ export async function passPeriod(
             rows,
             ids,
             careerOf,
+            stats,
             days: input.days,
             periodId,
         });

@@ -128,6 +128,7 @@ describe('planDowntimePeriod', () => {
             rows: [{ id: 'c1', characteristics: {} }] as never,
             ids: ['c1'],
             careerOf: () => ({ status: 'Brass 1' }),
+            stats: new Map(),
             days: 7,
             periodId: 'p1',
         });

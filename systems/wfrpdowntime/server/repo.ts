@@ -49,13 +49,7 @@ export async function loadActiveHeroes(
 
     const rows = await prisma.character.findMany({
         where: { id: { in: ids }, campaignId, status: CharacterStatus.ACTIVE },
-        select: {
-            id: true,
-            level: true,
-            constitution: true,
-            archetype: true,
-            characteristics: true,
-        },
+        include: { inventory: true },
     });
 
     if (rows.length !== ids.length)

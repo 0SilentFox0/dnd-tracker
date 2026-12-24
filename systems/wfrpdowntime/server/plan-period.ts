@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import type { bakedStatsFor } from '@/lib/server/characters/operations/list-baked-stats';
 import { ContentError } from '@/lib/server/systems/kit';
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
 import { characterBaseHp } from '@/lib/utils/characters/hero-hp';
@@ -55,12 +56,18 @@ export function careerLookup(careers: CareerRow[]) {
     };
 }
 
-export function periodHeroes(
+type HeroRefs = {
+    campaign: Campaign;
+    careerOf: ReturnType<typeof careerLookup>;
+    /** Maximum of the sheet; a hero that failed to build is absent. */
+    stats: Awaited<ReturnType<typeof bakedStatsFor>>;
+    featsById: Record<string, FeatData>;
+};
+
+function periodHeroes(
     rows: HeroRow[],
     locked: Locked,
-    campaign: Campaign,
-    careerOf: ReturnType<typeof careerLookup>,
-    featsById: Record<string, FeatData> = {}
+    { campaign, careerOf, stats, featsById }: HeroRefs
 ): PeriodHero[] {
     return rows.map((row) => {
         const fresh = locked.get(row.id);
@@ -73,10 +80,12 @@ export function periodHeroes(
 
         return {
             ...hero,
-            maxHp: characterBaseHp(row, {
-                rules: campaign.rules,
-                characteristics: hero.characteristics,
-            }).total,
+            maxHp:
+                stats.get(row.id)?.maxHp ??
+                characterBaseHp(row, {
+                    rules: campaign.rules,
+                    characteristics: hero.characteristics,
+                }).total,
             ...careerOf(hero),
             talentAbilities: talentAbilitiesOf(hero.characteristics, featsById),
         };
@@ -111,18 +120,16 @@ export async function gainPeriodIncomes(
     return incomes;
 }
 
-type PlanArgs = {
-    campaign: Campaign;
+type PlanArgs = Omit<HeroRefs, 'featsById'> & {
     rows: HeroRow[];
     ids: string[];
-    careerOf: ReturnType<typeof careerLookup>;
     days: number;
     periodId: string;
 };
 
 export async function planDowntimePeriod(
     tx: Tx,
-    { campaign, rows, ids, careerOf, days, periodId }: PlanArgs
+    { campaign, rows, ids, careerOf, stats, days, periodId }: PlanArgs
 ) {
     const locked = await repo.lockHeroes(tx, ids);
 
@@ -132,7 +139,12 @@ export async function planDowntimePeriod(
     );
 
     const planned = planPeriod({
-        heroes: periodHeroes(rows, locked, campaign, careerOf, featsById),
+        heroes: periodHeroes(rows, locked, {
+            campaign,
+            careerOf,
+            stats,
+            featsById,
+        }),
         days,
         rules: campaign.rules,
         rng: Math.random,
