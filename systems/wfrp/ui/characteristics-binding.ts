@@ -1,7 +1,4 @@
-import type {
-    SectionBinding,
-    SystemBinding,
-} from '@/lib/utils/characters/form/bindings';
+import type { SectionBinding, SystemBinding } from '@/lib/utils/battle/kit';
 import {
     type Characteristics,
     readCharacteristics,

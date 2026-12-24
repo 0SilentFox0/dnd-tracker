@@ -5,20 +5,20 @@ import {
     attackBonusOf,
     attackDiceOf,
     type AttackMathSystem,
-    forcedRollMode,
     type RollMode,
-    rollModeReasonsOf,
 } from '@/lib/utils/battle/attack/bonus-math';
-import { critThresholdOf } from '@/lib/utils/battle/attack/crit-threshold';
-import type { CritPicker } from '@/lib/utils/battle/crit-choice/types';
 import {
+    type AttackRollResult,
+    type CritPicker,
+    critThresholdOf,
+    forcedRollMode,
     rollDiceBonuses,
+    rollModeReasonsOf,
     type Ruleset,
     type StaticEffect,
     suppressionFilter,
     withSelf,
 } from '@/lib/utils/battle/kit';
-import type { AttackRollResult } from '@/lib/utils/battle/types/attack';
 import { rollDie } from '@/lib/utils/common/dice';
 import { pick, rngOf } from '@/lib/utils/common/rng';
 import { d20CritCatalog } from '@/systems/d20/rules/crit/catalog';

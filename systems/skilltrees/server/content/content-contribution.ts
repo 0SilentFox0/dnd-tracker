@@ -10,23 +10,23 @@ import {
 
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { getTranslator } from '@/lib/i18n/translator';
 import { jsonContent } from '@/lib/server/assistant/actions/content-snapshot';
-import { afterContentCommit } from '@/lib/server/content/write-context';
-import type { SystemContentServer } from '@/lib/server/systems/content-types';
 import {
+    afterContentCommit,
     ContentError,
+    getTranslator,
     invalidateReference,
     prisma,
     ReferenceKind,
+    type SystemContentServer,
 } from '@/lib/server/systems/kit';
+import { NEED } from '@/lib/utils/api/need';
+import { localeOrRequest } from '@/lib/utils/api/translate-error';
 import {
     abilitiesJson,
     OwnerKind,
     skillAbilities,
-} from '@/lib/utils/abilities/read';
-import { NEED } from '@/lib/utils/api/need';
-import { localeOrRequest } from '@/lib/utils/api/translate-error';
+} from '@/lib/utils/battle/kit';
 import { isRecord } from '@/lib/utils/common/is-record';
 import { saveSkillTreeSchema } from '@/systems/skilltrees/rules/schemas/skills';
 import { readTreeJson } from '@/systems/skilltrees/rules/tree';

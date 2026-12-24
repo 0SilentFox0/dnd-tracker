@@ -1,4 +1,4 @@
-import { abilitySummary } from '@/lib/utils/abilities/summary';
+import { abilitySummary } from '@/lib/utils/battle/kit';
 import type { IdName } from '@/types/common';
 
 export interface SkillRowForResponse {

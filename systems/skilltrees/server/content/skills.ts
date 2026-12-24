@@ -11,7 +11,7 @@ import {
     ReferenceKind,
     storedEffectOwners,
 } from '@/lib/server/systems/kit';
-import { abilitiesJson } from '@/lib/utils/abilities/read';
+import { abilitiesJson } from '@/lib/utils/battle/kit';
 import {
     type CreateSkillInput,
     createSkillSchema,

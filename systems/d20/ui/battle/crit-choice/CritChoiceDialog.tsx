@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Radio } from '@/components/ui/radio';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
-import type { CritTrigger } from '@/lib/utils/battle/crit-choice/types';
+import type { CritTrigger } from '@/lib/utils/battle/kit';
 import { useCritChoiceDialog } from '@/systems/d20/hooks/battle/useCritChoiceDialog';
 import { useCritChoiceState } from '@/systems/d20/hooks/battle/useCritChoiceState';
 import { RiderRows } from '@/systems/d20/ui/battle/rider-choice/RiderRows';

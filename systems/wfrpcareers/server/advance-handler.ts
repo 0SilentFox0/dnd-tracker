@@ -4,9 +4,9 @@ import { randomUUID } from 'node:crypto';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterLogKind } from '@/lib/constants/character-log';
 import { CharacterStatus } from '@/lib/constants/characters';
-import { characteristicsJson } from '@/lib/server/characters/core/characteristics-json';
 import {
     type CharacterGate,
+    characteristicsJson,
     ContentError,
     lockCharacters,
     prisma,
@@ -251,9 +251,12 @@ export async function undoAdvance(gate: CharacterGate): Promise<AdvanceResult> {
             plan.next
         );
 
-        const patch = await wfrpServerExt(access.campaign.rules).purchaseKinds?.[
-            plan.entry.kind
-        ]?.undo(tx, { characterId: character.id, key: plan.entry.key });
+        const patch = await wfrpServerExt(
+            access.campaign.rules
+        ).purchaseKinds?.[plan.entry.kind]?.undo(tx, {
+            characterId: character.id,
+            key: plan.entry.key,
+        });
 
         await saveAdvance(tx, character.id, locked, next, patch);
 

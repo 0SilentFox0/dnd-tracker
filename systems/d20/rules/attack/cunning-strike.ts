@@ -2,7 +2,6 @@ import { disengageEffect } from '../actions/effects';
 import { D20_MASTERIES } from './mastery';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
-import { withinLimits } from '@/lib/utils/abilities/engine/core/usage';
 import {
     type ActionFlow,
     findParticipant,
@@ -15,6 +14,7 @@ import {
     type StrikeRiderEffect,
     textRef,
     upsertLabeled,
+    withinLimits,
 } from '@/lib/utils/battle/kit';
 import { proficiencyOf, savesOf } from '@/lib/utils/battle/saves/access';
 import { diceCount } from '@/lib/utils/common/dice';
@@ -25,7 +25,10 @@ import type {
     HitRidersPlan,
     RuleSystemAttackHooks,
 } from '@/lib/utils/rules/systems/types';
-import { adjustDamageDice, adjustSpellAttack } from '@/systems/d20/rules/dice/roll-mods';
+import {
+    adjustDamageDice,
+    adjustSpellAttack,
+} from '@/systems/d20/rules/dice/roll-mods';
 import type { BattleParticipant } from '@/types/battle';
 import type { TextRef } from '@/types/text';
 

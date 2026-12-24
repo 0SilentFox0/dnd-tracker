@@ -10,11 +10,11 @@ import { isBiggerThan } from '../traits/size';
 import { wfrpMoveTest } from './move-test';
 
 import { EffectMarker } from '@/lib/constants/battle';
-import { isAdjacentOnMap } from '@/lib/utils/battle/grid/adjacency';
-import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import {
     BattleRuleError,
+    cellFeetOf,
     hasEffectMarker,
+    isAdjacentOnMap,
     textRef,
 } from '@/lib/utils/battle/kit';
 import type {
@@ -69,8 +69,7 @@ function moveEndChecks(ctx: MoveEndCtx): TurnHookResult {
 
     const feet = cost * cellFeetOf(rules);
 
-    if (!target || feet < yardsToFeet(participantChars(mover).move))
-        return out;
+    if (!target || feet < yardsToFeet(participantChars(mover).move)) return out;
 
     const charged = withMomentum(mover, true, rules);
 

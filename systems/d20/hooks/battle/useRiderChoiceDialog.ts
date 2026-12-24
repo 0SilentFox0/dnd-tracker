@@ -6,8 +6,7 @@ import {
     useBattleSceneData,
     useBattleSceneStatus,
 } from '@/lib/hooks/battle';
-import { asShownCrit } from '@/lib/utils/battle/crit-choice/pending';
-import type { RiderOffer } from '@/lib/utils/battle/crit-choice/types';
+import { asShownCrit, type RiderOffer } from '@/lib/utils/battle/kit';
 import { critChoiceOp } from '@/systems/d20/api/battle';
 
 export interface RiderChoiceRow {

@@ -1,6 +1,6 @@
 import type { Prisma } from '@prisma/client';
 
-import { defineContextExt } from '@/lib/utils/battle/types/context-ext';
+import { defineContextExt } from '@/lib/utils/battle/kit';
 
 export interface SkillTreeContextBranch {
     id: string;

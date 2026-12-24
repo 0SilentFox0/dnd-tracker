@@ -1,8 +1,11 @@
-import { joinLines, textRef } from '@/lib/i18n/text-ref';
-import type { Effect } from '@/lib/utils/abilities/schema';
 import { armorDexCap } from '@/lib/utils/artifacts/armor-row';
 import { wornArmor } from '@/lib/utils/artifacts/worn-armor';
-import { sheetLineKey } from '@/lib/utils/characters/sheet/line-key';
+import {
+    type Effect,
+    joinLines,
+    sheetLineKey,
+    textRef,
+} from '@/lib/utils/battle/kit';
 import { signed } from '@/lib/utils/common/format';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';

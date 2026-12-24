@@ -2,7 +2,7 @@ import type { BattleOperationDeps } from '@/lib/server/systems/types';
 import type {
     BattleMutationContext,
     MutationResult,
-} from '@/lib/utils/battle/pipeline/run-battle-mutation';
+} from '@/lib/utils/battle/kit';
 import { sceneStatePatch } from '@/lib/utils/battle/scene-state';
 import type { SummonDeps } from '@/lib/utils/battle/summon/ability-summons';
 import { rngOf } from '@/lib/utils/common/rng';

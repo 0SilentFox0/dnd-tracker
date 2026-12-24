@@ -1,5 +1,4 @@
-import { type Ruleset } from '@/lib/utils/battle/kit';
-import { PINNED_INITIATIVE } from '@/lib/utils/battle/turn/initiative-constants';
+import { PINNED_INITIATIVE, type Ruleset } from '@/lib/utils/battle/kit';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
 import { rollDie } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';

@@ -3,11 +3,11 @@ import type { z } from 'zod';
 
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { nameTaken } from '@/lib/server/content/name-taken';
 import {
     ContentError,
     defineResource,
     getCachedBackgrounds,
+    nameTaken,
     prisma,
     ReferenceKind,
 } from '@/lib/server/systems/kit';

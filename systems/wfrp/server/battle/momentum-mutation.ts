@@ -23,7 +23,6 @@ import { wfrpTestBonus } from '../../rules/percentile/test-bonus';
 import { drilledTransfer, leaveInFighting } from './drilled-momentum';
 import { assertParticipantMomentum, requireOwnTurnActor } from './preamble';
 
-import { newBattleAction } from '@/lib/utils/battle/common/new-action';
 import {
     battleActionToEvent,
     type BattleMutationContext,
@@ -31,6 +30,7 @@ import {
     isActive,
     logFields,
     type MutationResult,
+    newBattleAction,
     REJECT,
     textRef,
 } from '@/lib/utils/battle/kit';

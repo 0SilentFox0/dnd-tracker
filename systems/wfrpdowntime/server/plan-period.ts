@@ -1,9 +1,11 @@
 import { randomUUID } from 'node:crypto';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { ContentError } from '@/lib/server/systems/kit';
-import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
-import { characterBaseHp } from '@/lib/utils/characters/hero-hp';
+import {
+    type CampaignAccessResult,
+    ContentError,
+} from '@/lib/server/systems/kit';
+import { characterBaseHp } from '@/lib/utils/battle/kit';
 import { applyStashAction } from '@/lib/utils/inventory/stash-actions';
 import { keepForeign, readCharacteristics } from '@/systems/wfrp/rules/public';
 import {

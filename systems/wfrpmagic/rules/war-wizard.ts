@@ -1,4 +1,4 @@
-import { ruleErrorOf } from '@/lib/utils/battle/store/errors';
+import { ruleErrorOf } from '@/lib/utils/battle/kit';
 import type { ActionAssertCtx } from '@/lib/utils/rules/systems/types';
 import {
     hasMomentum,

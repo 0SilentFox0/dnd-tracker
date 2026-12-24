@@ -10,11 +10,11 @@ import {
 import type { DraftData } from './draft-schema';
 
 import { errorResponse } from '@/lib/server/systems/kit';
+import type { Ruleset } from '@/lib/utils/battle/kit';
 import {
     backgroundFields,
     choicesStateOf,
 } from '@/lib/utils/characters/choices';
-import type { Ruleset } from '@/lib/utils/rules/schema';
 import {
     classSkillChoice,
     pickedSkillIssues,

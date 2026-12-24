@@ -1,10 +1,17 @@
 import { randomUUID } from 'node:crypto';
 
-import { ContentError } from '@/lib/server/systems/kit';
-import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
+import {
+    type CampaignAccessResult,
+    ContentError,
+} from '@/lib/server/systems/kit';
 import { applyStashAction } from '@/lib/utils/inventory/stash-actions';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import { type Characteristics, keepForeign, readCharacteristics, WFRP_ERRORS } from '@/systems/wfrp/rules/public';
+import {
+    type Characteristics,
+    keepForeign,
+    readCharacteristics,
+    WFRP_ERRORS,
+} from '@/systems/wfrp/rules/public';
 import type {
     CareerMark,
     DowntimeState,

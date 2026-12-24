@@ -1,11 +1,11 @@
 import { z } from 'zod';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { resolveDowned } from '@/lib/utils/abilities/engine/core/run-abilities';
-import { newBattleAction } from '@/lib/utils/battle/common/new-action';
 import {
     appendHpChanges,
     applyDamageConsequences,
+    applyMainActionUsed,
+    assertCanAct,
     battleActionToEvent,
     type BattleMutationContext,
     BattleRuleError,
@@ -14,11 +14,11 @@ import {
     lineText,
     logFields,
     type MutationResult,
+    newBattleAction,
     replaceParticipant,
     requireActor,
+    resolveDowned,
 } from '@/lib/utils/battle/kit';
-import { applyMainActionUsed } from '@/lib/utils/battle/participant/helpers';
-import { assertCanAct } from '@/lib/utils/battle/turn';
 import { rngOf } from '@/lib/utils/common/rng';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { WFRP_ERRORS } from '@/systems/wfrp/rules/public';

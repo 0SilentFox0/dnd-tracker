@@ -2,7 +2,7 @@ import { findArtifactSetForEdit } from './content/queries';
 
 import 'server-only';
 import type { SystemDmPageResolver } from '@/lib/server/systems/types';
-import { readAbilities } from '@/lib/utils/abilities/read';
+import { readAbilities } from '@/lib/utils/battle/kit';
 
 export const artifactSetsDmPage: SystemDmPageResolver = async ({
     campaignId,

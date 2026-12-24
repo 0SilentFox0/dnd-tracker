@@ -4,13 +4,22 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterStatus } from '@/lib/constants/characters';
 import {
     assertNotInActiveBattle,
+    type CampaignAccessResult,
     type CharacterGate,
     ContentError,
 } from '@/lib/server/systems/kit';
-import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import { editionOf, foldCharacteristics, keepForeign, readCharacteristics, WFRP_ERRORS } from '@/systems/wfrp/rules/public';
-import { loadTalentFeats, talentAbilitiesOf } from '@/systems/wfrp/server/public';
+import {
+    editionOf,
+    foldCharacteristics,
+    keepForeign,
+    readCharacteristics,
+    WFRP_ERRORS,
+} from '@/systems/wfrp/rules/public';
+import {
+    loadTalentFeats,
+    talentAbilitiesOf,
+} from '@/systems/wfrp/server/public';
 import type {
     DowntimePeriodResult,
     DowntimeSetResult,

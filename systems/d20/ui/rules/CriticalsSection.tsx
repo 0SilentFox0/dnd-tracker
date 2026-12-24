@@ -6,9 +6,9 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { SwitchField } from '@/components/ui/switch-field';
 import type { RulesFormState } from '@/lib/hooks/campaigns';
-import { dynamicTextRef } from '@/lib/i18n/text-ref';
 import { useText } from '@/lib/i18n/use-text';
 import { cn } from '@/lib/utils';
+import { dynamicTextRef } from '@/lib/utils/battle/kit';
 import { toggleItem } from '@/lib/utils/common/collections';
 import {
     CRITICAL_FAIL_EFFECTS,

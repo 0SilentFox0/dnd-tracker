@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
 
-import { characteristicsJson } from '@/lib/server/characters/core/characteristics-json';
 import {
     advanceGameClock,
     type CharacterGate,
+    characteristicsJson,
     ContentError,
     readSheetEffects,
     sheetActiveEffects,

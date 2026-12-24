@@ -1,11 +1,10 @@
 import { d20AttackAbility } from './ability';
 
 import { AttackType } from '@/lib/constants/battle';
-import { applyRawDamage } from '@/lib/utils/abilities/engine/effects/hp';
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
-import { sizeOf } from '@/lib/utils/battle/grid/occupancy';
 import {
     applyFlowDamage,
+    applyRawDamage,
     attackKindOf,
     findParticipant,
     fireNested,
@@ -13,6 +12,7 @@ import {
     isActive,
     put,
     settleDowned,
+    sizeOf,
     type StaticEffect,
     textRef,
     upsertLabeled,

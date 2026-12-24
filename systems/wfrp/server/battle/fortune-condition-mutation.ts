@@ -7,7 +7,6 @@ import { spentFortune } from '../../rules/percentile/fortune';
 import { wfrpState, withWfrpState } from '../../rules/state';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { newBattleAction } from '@/lib/utils/battle/common/new-action';
 import {
     battleActionToEvent,
     type BattleMutationContext,
@@ -15,6 +14,7 @@ import {
     dynamicTextRef,
     logFields,
     type MutationResult,
+    newBattleAction,
     requireActor,
     textRef,
 } from '@/lib/utils/battle/kit';

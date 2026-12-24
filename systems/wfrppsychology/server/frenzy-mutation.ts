@@ -1,7 +1,6 @@
 import { z } from 'zod';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { newBattleAction } from '@/lib/utils/battle/common/new-action';
 import {
     battleActionToEvent,
     type BattleMutationContext,
@@ -9,6 +8,7 @@ import {
     currentOf,
     logFields,
     type MutationResult,
+    newBattleAction,
     REJECT,
     requireActor,
 } from '@/lib/utils/battle/kit';

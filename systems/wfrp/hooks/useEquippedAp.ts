@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useCharacterSheet } from '@/lib/hooks/characters';
-import type { Ruleset } from '@/lib/utils/rules/schema';
+import type { Ruleset } from '@/lib/utils/battle/kit';
 import type { HitLocation } from '@/systems/wfrp/rules/combat/constants';
 import { editionOf } from '@/systems/wfrp/rules/edition';
 import { armourAp, WFRP_EQUIPMENT } from '@/systems/wfrp/rules/equipment';

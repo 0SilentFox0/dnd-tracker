@@ -29,21 +29,22 @@ import { hasTalent } from '../../rules/traits/talents';
 import { assertParticipantMomentum, requireOwnTurnActor } from './preamble';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { newBattleAction } from '@/lib/utils/battle/common/new-action';
-import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
-import { cellDistance, gridOf } from '@/lib/utils/battle/grid/geometry';
-import { baseMovement } from '@/lib/utils/battle/grid/path';
 import {
+    applyMainActionUsed,
+    baseMovement,
     battleActionToEvent,
     type BattleMutationContext,
     BattleRuleError,
+    cellDistance,
+    cellFeetOf,
+    gridOf,
     isActive,
     logFields,
     type MutationResult,
+    newBattleAction,
     REJECT,
     textRef,
 } from '@/lib/utils/battle/kit';
-import { applyMainActionUsed } from '@/lib/utils/battle/participant/helpers';
 import { rngOf } from '@/lib/utils/common/rng';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import type { BattleParticipant } from '@/types/battle';

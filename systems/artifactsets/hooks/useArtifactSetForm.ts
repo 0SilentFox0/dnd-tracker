@@ -9,8 +9,8 @@ import { abilitySaveError, useAbilityValidity } from '@/lib/hooks/abilities';
 import { useArtifactsList } from '@/lib/hooks/artifacts';
 import { useConfirm, useNavigateFresh } from '@/lib/hooks/common';
 import { useTranslator } from '@/lib/i18n/use-translator';
-import type { Ability } from '@/lib/utils/abilities/schema';
 import { filterArtifactsSelectableForSet } from '@/lib/utils/artifacts/artifact-set-form';
+import type { Ability } from '@/lib/utils/battle/kit';
 
 export interface ArtifactSetFormInitial {
     name?: string;

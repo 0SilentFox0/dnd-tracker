@@ -6,7 +6,6 @@ import {
 } from './registry';
 
 import { CombatStatus, EffectMarker } from '@/lib/constants/battle';
-import { isCustomConditionKey } from '@/lib/utils/abilities/schema/kinds';
 import { releaseGrapples } from '@/lib/utils/battle/conditions/grapple-links';
 import {
     type ApplyConditionOptions,
@@ -18,6 +17,7 @@ import {
     findParticipant,
     hasCondition,
     hasEffectMarker,
+    isCustomConditionKey,
     removeEffects,
     syncExhaustion,
     textRef,

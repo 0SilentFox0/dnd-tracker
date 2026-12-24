@@ -1,6 +1,9 @@
-import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
-import { cellDistance, gridOf } from '@/lib/utils/battle/grid/geometry';
-import { type Ruleset } from '@/lib/utils/battle/kit';
+import {
+    cellDistance,
+    cellFeetOf,
+    gridOf,
+    type Ruleset,
+} from '@/lib/utils/battle/kit';
 import { dispelRangeYards } from '@/systems/wfrpmagic/rules/dispel';
 import type { LastCast } from '@/systems/wfrpmagic/rules/state';
 import type { BattleParticipant } from '@/types/battle';

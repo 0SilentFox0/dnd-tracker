@@ -1,8 +1,8 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterStatus } from '@/lib/constants/characters';
-import { characteristicsJson } from '@/lib/server/characters/core/characteristics-json';
 import {
     type CharacterGate,
+    characteristicsJson,
     ContentError,
     lockCharacters,
     prisma,

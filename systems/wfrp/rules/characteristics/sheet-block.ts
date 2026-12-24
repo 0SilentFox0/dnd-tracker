@@ -29,8 +29,7 @@ import {
     readCharacteristics,
 } from './keys';
 
-import { collectModifiers } from '@/lib/utils/battle/kit';
-import type { HpBreakdownLine } from '@/lib/utils/characters/hero-hp';
+import { collectModifiers, type HpBreakdownLine } from '@/lib/utils/battle/kit';
 import { poolValue } from '@/lib/utils/characters/resources/pools';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { SheetBlockInput } from '@/lib/utils/rules/systems/types';

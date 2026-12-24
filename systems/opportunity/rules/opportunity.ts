@@ -1,15 +1,24 @@
 import { EffectMarker } from '@/lib/constants/battle';
-import type { ServerStrike } from '@/lib/utils/battle/actions/types';
 import {
+    type ActionFlow,
     cellsConnected,
     cellsOf,
+    conditionSourceIds,
+    endOwnActionStates,
+    findParticipant,
     footprint,
     footprintDistance,
     footprintSizeOf,
     gridOf,
+    hasEffectMarker,
+    isActive,
+    isHostile,
     isOnMap,
-} from '@/lib/utils/battle/grid';
-import { type ActionFlow, conditionSourceIds, endOwnActionStates, findParticipant, hasEffectMarker, isActive, isHostile, put, type Ruleset, textRef } from '@/lib/utils/battle/kit';
+    put,
+    type Ruleset,
+    type ServerStrike,
+    textRef,
+} from '@/lib/utils/battle/kit';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import {
     canReact,

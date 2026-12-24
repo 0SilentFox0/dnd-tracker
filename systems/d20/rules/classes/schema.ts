@@ -8,7 +8,7 @@ import { CLASS_COLUMN_KEY_RE, MAX_CLASS_LEVEL } from '@/lib/constants/classes';
 import { ClassChoicesSchema } from '@/lib/schemas/choices';
 import { hexColorSchema } from '@/lib/schemas/common';
 import { columnRefIssues } from '@/lib/utils/abilities/class-columns';
-import { AbilitiesSchema } from '@/lib/utils/abilities/schema';
+import { AbilitiesSchema } from '@/lib/utils/battle/kit';
 import {
     choiceColumnIssues,
     classChoiceIdIssues,

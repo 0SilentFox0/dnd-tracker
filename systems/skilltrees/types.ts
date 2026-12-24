@@ -1,5 +1,8 @@
-import type { Ability, ConversionIssue } from '@/lib/utils/abilities/schema';
-import type { AbilityFlowSummary } from '@/lib/utils/abilities/segments';
+import type {
+    Ability,
+    AbilityFlowSummary,
+    ConversionIssue,
+} from '@/lib/utils/battle/kit';
 import type { MainSkillRole } from '@/systems/skilltrees/constants/main-skills';
 import type { IdName } from '@/types/common';
 

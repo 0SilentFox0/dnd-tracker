@@ -1,5 +1,4 @@
-import { textRef } from '@/lib/utils/battle/kit';
-import { upcastSteps } from '@/lib/utils/battle/spell/upcast';
+import { textRef, upcastSteps } from '@/lib/utils/battle/kit';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type {
     RuleSystemMagic,
@@ -20,10 +19,16 @@ import {
     wfrpCastTest,
     wfrpDeclaredExtension,
 } from '@/systems/wfrpmagic/rules/cast-test';
-import { channelTargetOf, wfrpChannel } from '@/systems/wfrpmagic/rules/channel';
+import {
+    channelTargetOf,
+    wfrpChannel,
+} from '@/systems/wfrpmagic/rules/channel';
 import { wfrpCastReaction } from '@/systems/wfrpmagic/rules/dispel-reaction';
 import { wfrpMiscast } from '@/systems/wfrpmagic/rules/miscast';
-import { wfrpSoakSpellDamage, wfrpSpellPower } from '@/systems/wfrpmagic/rules/spell-damage';
+import {
+    wfrpSoakSpellDamage,
+    wfrpSpellPower,
+} from '@/systems/wfrpmagic/rules/spell-damage';
 import { magicState } from '@/systems/wfrpmagic/rules/state';
 
 const withMiscast = (

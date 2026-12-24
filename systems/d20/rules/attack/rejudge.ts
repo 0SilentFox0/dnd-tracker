@@ -1,5 +1,4 @@
-import { findFlags } from '@/lib/utils/battle/kit';
-import { getEffectiveArmorClass } from '@/lib/utils/battle/participant/helpers';
+import { findFlags, getEffectiveArmorClass } from '@/lib/utils/battle/kit';
 import type { RuleSystemCombat } from '@/lib/utils/rules/systems/types';
 
 export const d20RejudgeHit: NonNullable<RuleSystemCombat['rejudgeHit']> = ({

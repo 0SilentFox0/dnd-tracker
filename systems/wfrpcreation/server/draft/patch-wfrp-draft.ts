@@ -5,12 +5,15 @@ import { wfrpDraftIdentitySchema } from './wfrp-draft-schema';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import { CharacterStatus } from '@/lib/constants/characters';
-import { mergeDraftGoals } from '@/lib/server/characters/draft-goals';
-import { errorResponse,prisma } from '@/lib/server/systems/kit';
-import { resolveAvatarForPersistence } from '@/lib/supabase/avatar-storage';
-import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
+import {
+    type CampaignAccessResult,
+    errorResponse,
+    mergeDraftGoals,
+    parseBody,
+    prisma,
+    resolveAvatarForPersistence,
+} from '@/lib/server/systems/kit';
 import { loadOwned } from '@/lib/utils/api/load-owned';
-import { parseBody } from '@/lib/utils/api/parse-body';
 
 export async function patchWfrpDraft(
     request: Request,

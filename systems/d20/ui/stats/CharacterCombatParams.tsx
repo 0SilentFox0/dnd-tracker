@@ -7,8 +7,10 @@ import { intOr } from './int-or';
 import { LabeledInput } from '@/components/ui/labeled-input';
 import { clampHeroInitiative } from '@/lib/constants/characters';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
-import type { CharacterFormBindings } from '@/lib/utils/characters/form/bindings';
-import { heroInitiativeRange } from '@/lib/utils/characters/initiative-range';
+import {
+    type CharacterFormBindings,
+    heroInitiativeRange,
+} from '@/lib/utils/battle/kit';
 import type { SheetTotal } from '@/types/characters';
 
 export function CharacterCombatParams({

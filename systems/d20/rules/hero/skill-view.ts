@@ -1,4 +1,5 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
+import type { Ruleset } from '@/lib/utils/battle/kit';
 import type { WalkRefs } from '@/lib/utils/characters/choices';
 import { resolveClassEntries } from '@/lib/utils/characters/class-entries';
 import { halfProficiencyOf } from '@/lib/utils/characters/skills/half';
@@ -9,7 +10,6 @@ import {
 } from '@/lib/utils/characters/skills/ledger';
 import { readSkillLevels } from '@/lib/utils/characters/skills/level';
 import { skillPicksBySource } from '@/lib/utils/characters/skills/picked';
-import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { classSkillPool } from '@/systems/d20/rules/choices/class-skills';

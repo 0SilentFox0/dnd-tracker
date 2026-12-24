@@ -1,15 +1,15 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { newBattleAction } from '@/lib/utils/battle/common/new-action';
 import {
+    assertCanAct,
     battleActionToEvent,
     type BattleMutationContext,
     BattleRuleError,
     currentOf,
     logFields,
     type MutationResult,
+    newBattleAction,
     requireActor,
 } from '@/lib/utils/battle/kit';
-import { assertCanAct } from '@/lib/utils/battle/turn';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import { editionOf } from '@/systems/wfrp/rules/edition';
 import type { BattleParticipant } from '@/types/battle';

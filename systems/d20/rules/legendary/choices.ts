@@ -4,17 +4,15 @@ import {
     legendaryCostOf,
 } from './options';
 
-import { textRef } from '@/lib/i18n/text-ref';
-import { isAttackable } from '@/lib/utils/abilities/engine/core/participants';
+import { legendaryKindOf } from '@/lib/utils/battle/actions/access';
 import {
     cooldownLeft,
-    withinCountLimits,
-} from '@/lib/utils/abilities/engine/core/usage';
-import {
-    legendaryKindOf,
+    isAttackable,
+    isHostile,
     sceneActionsOf,
-} from '@/lib/utils/battle/actions/access';
-import { isHostile } from '@/lib/utils/battle/modes/engine';
+    textRef,
+    withinCountLimits,
+} from '@/lib/utils/battle/kit';
 import { abilityMaxTargets } from '@/lib/utils/battle/validation/ability-targets';
 import {
     bonusTargetCandidates,

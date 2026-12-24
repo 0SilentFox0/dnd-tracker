@@ -1,4 +1,4 @@
-import { currentHp } from '@/lib/utils/characters/resources/hp';
+import { currentHp } from '@/lib/utils/battle/kit';
 import { editionOf, foldCharacteristics } from '@/systems/wfrp/rules/public';
 import { type CoinAmount } from '@/systems/wfrpcareers/rules/status';
 import {

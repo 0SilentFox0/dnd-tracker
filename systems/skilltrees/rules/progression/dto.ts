@@ -1,5 +1,5 @@
 import { AttackType } from '@/lib/constants/battle';
-import type { AbilityFlowSummary } from '@/lib/utils/abilities/segments';
+import type { AbilityFlowSummary } from '@/lib/utils/battle/kit';
 import type { RawTree } from '@/systems/skilltrees/rules/tree';
 
 export interface ProgressionSkillDto {

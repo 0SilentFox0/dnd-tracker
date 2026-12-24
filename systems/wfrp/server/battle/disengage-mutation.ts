@@ -32,8 +32,8 @@ import { assertParticipantMomentum, requireOwnTurnActor } from './preamble';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { EffectMarker } from '@/lib/constants/battle';
-import { newBattleAction } from '@/lib/utils/battle/common/new-action';
 import {
+    applyMainActionUsed,
     battleActionToEvent,
     type BattleMutationContext,
     BattleRuleError,
@@ -42,11 +42,11 @@ import {
     type LabeledEffectInput,
     logFields,
     type MutationResult,
+    newBattleAction,
     REJECT,
     textRef,
     upsertLabeled,
 } from '@/lib/utils/battle/kit';
-import { applyMainActionUsed } from '@/lib/utils/battle/participant/helpers';
 import { rngOf } from '@/lib/utils/common/rng';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 

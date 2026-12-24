@@ -7,11 +7,11 @@ import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
-import { attributesOf } from '@/lib/utils/spells/model/attributes';
-import type {
-    AttributeEntry,
-    SpellMagic,
-} from '@/lib/utils/spells/model/schema';
+import {
+    type AttributeEntry,
+    attributesOf,
+    type SpellMagic,
+} from '@/lib/utils/battle/kit';
 import { AttributeAdvanced } from '@/systems/wfrpmagic/ui/spells/AttributeAdvanced';
 
 const MAX_ENTRIES = 4;
@@ -94,7 +94,11 @@ export function AttributeRows({
                                     id={`magic-attribute-levels-${i}`}
                                     min={1}
                                     max={cap}
-                                    value={typeof entry.levels === 'number' ? entry.levels : 1}
+                                    value={
+                                        typeof entry.levels === 'number'
+                                            ? entry.levels
+                                            : 1
+                                    }
                                     onCommit={(levels) => patch(i, { levels })}
                                     className="w-24"
                                 />

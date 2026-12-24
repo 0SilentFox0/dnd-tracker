@@ -1,16 +1,18 @@
-
 import {
+    cellsOf,
     footprint,
     footprintDistance,
+    footprintSizeOf,
     gridOf,
-} from '@/lib/utils/battle/grid/geometry';
-import { cellsOf, footprintSizeOf } from '@/lib/utils/battle/grid/occupancy';
-import {
     inPlay,
     isHostile,
     resolvedAbilitiesOf,
 } from '@/lib/utils/battle/kit';
-import { conditionLevel, hasTalent, traitEffects } from '@/systems/wfrp/rules/public';
+import {
+    conditionLevel,
+    hasTalent,
+    traitEffects,
+} from '@/systems/wfrp/rules/public';
 import { psychologyState } from '@/systems/wfrppsychology/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridKind } from '@/types/battle-grid';
@@ -27,7 +29,10 @@ export const mayFrenzy = (p: BattleParticipant): boolean =>
 /** Pack Frenzy: no free attack, and +1d10 (exploding) on the first melee hit of the turn instead of +1 */
 export const hasFury = (p: BattleParticipant): boolean =>
     traitEffects(resolvedAbilitiesOf(p)).some(
-        (e) => e.kind === 'wfrpPassion' && e.passion === 'frenzy' && e.fury === true
+        (e) =>
+            e.kind === 'wfrpPassion' &&
+            e.passion === 'frenzy' &&
+            e.fury === true
     );
 
 /** In a Frenzy until Stunned or down (p184); immune to other psychology meanwhile */

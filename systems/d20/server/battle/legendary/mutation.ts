@@ -11,30 +11,24 @@ import { performAbility, performAttack, performSpell } from './perform';
 
 import { getCachedSummonPool } from '@/lib/cache/reference-data';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { textRef } from '@/lib/i18n/text-ref';
-import {
-    findParticipant,
-    updateParticipant,
-} from '@/lib/utils/abilities/engine/core/participants';
-import {
-    cooldownLeft,
-    withinCountLimits,
-} from '@/lib/utils/abilities/engine/core/usage';
 import { evaluateCondition } from '@/lib/utils/abilities/registry/conditions';
-import { sceneActionsOf } from '@/lib/utils/battle/actions/access';
-import { currentOf } from '@/lib/utils/battle/common/control';
-import { adjacencyOf } from '@/lib/utils/battle/grid/adjacency';
-import type {
-    BattleMutationContext,
-    MutationResult,
-} from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import {
+    adjacencyOf,
     BattleAccessError,
     battleActionToEvent,
+    type BattleMutationContext,
     BattleRuleError,
+    cooldownLeft,
+    currentOf,
+    findParticipant,
+    type MutationResult,
     ruleErrorOf,
+    sceneActionsOf,
     systemEvent,
-} from '@/lib/utils/battle/store';
+    textRef,
+    updateParticipant,
+    withinCountLimits,
+} from '@/lib/utils/battle/kit';
 import { D20_ERRORS } from '@/systems/d20/constants/errors';
 import {
     legendaryAbilities,

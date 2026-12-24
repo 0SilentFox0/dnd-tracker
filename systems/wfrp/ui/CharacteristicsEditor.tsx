@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import type { SectionBinding } from '@/lib/utils/characters/form/bindings';
+import type { SectionBinding } from '@/lib/utils/battle/kit';
 import { clamp } from '@/lib/utils/common/clamp';
 import { value } from '@/systems/wfrp/rules/characteristics';
 import { foldCharacteristics } from '@/systems/wfrp/rules/characteristics/fold';
@@ -151,9 +151,11 @@ function ExtraFields({
                             'fortune',
                             e.target.value === ''
                                 ? undefined
-                                : clamp(Math.trunc(
-                                              Number(e.target.value)
-                                          ), 0, 9)
+                                : clamp(
+                                      Math.trunc(Number(e.target.value)),
+                                      0,
+                                      9
+                                  )
                         )
                     }
                 />

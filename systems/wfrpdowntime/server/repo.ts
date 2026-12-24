@@ -3,7 +3,6 @@ import type { Prisma } from '@prisma/client';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterStatus } from '@/lib/constants/characters';
 import { lockCampaignArtifacts } from '@/lib/server/artifacts/lock';
-import { characteristicsJson } from '@/lib/server/characters/core/characteristics-json';
 import {
     loadStashState,
     purseColumns,
@@ -11,13 +10,18 @@ import {
 import { writeInventoryLog } from '@/lib/server/inventory/log';
 import {
     assertNotInActiveBattle,
+    type CampaignAccessResult,
+    characteristicsJson,
     ContentError,
     lockCharacters,
     prisma,
     writeCharacterLog,
 } from '@/lib/server/systems/kit';
-import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
-import { type Characteristics, readCharacteristics, WFRP_ERRORS } from '@/systems/wfrp/rules/public';
+import {
+    type Characteristics,
+    readCharacteristics,
+    WFRP_ERRORS,
+} from '@/systems/wfrp/rules/public';
 import { toCareerData } from '@/systems/wfrpcareers/server/content/row';
 import type { Income } from '@/systems/wfrpdowntime/server/types';
 import type { CharacterResources } from '@/types/characters';

@@ -7,16 +7,23 @@ import { stanchTargets } from './stanch';
 import { studiableZones, studyEffects } from './study';
 
 import type { CunningActionKey } from '@/lib/utils/abilities/schema/kinds';
-import { actionReason } from '@/lib/utils/battle/actions/reasons';
-import type {
-    CoreActionAvailability,
-    CoreActionDef,
-} from '@/lib/utils/battle/actions/types';
-import { hasPoolAttack } from '@/lib/utils/battle/attack/attacks-left';
-import { isAdjacentInPlay } from '@/lib/utils/battle/grid/adjacency';
-import { baseMovement, remainingMovement } from '@/lib/utils/battle/grid/path';
-import { findFlags, hasCondition, isActive, isAttackable, isHostile, type Ruleset, withSelf } from '@/lib/utils/battle/kit';
-import { canInteract } from '@/lib/utils/battle/participant/off-map';
+import {
+    actionReason,
+    baseMovement,
+    canInteract,
+    type CoreActionAvailability,
+    type CoreActionDef,
+    findFlags,
+    hasCondition,
+    hasPoolAttack,
+    isActive,
+    isAdjacentInPlay,
+    isAttackable,
+    isHostile,
+    remainingMovement,
+    type Ruleset,
+    withSelf,
+} from '@/lib/utils/battle/kit';
 import { restrictedActionBlock } from '@/lib/utils/battle/participant/restricted-actions';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';

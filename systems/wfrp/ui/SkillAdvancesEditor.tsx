@@ -9,7 +9,7 @@ import { SkillAdvanceRow } from './SkillAdvanceRow';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SelectField } from '@/components/ui/select-field';
-import type { SectionBinding } from '@/lib/utils/characters/form/bindings';
+import type { SectionBinding } from '@/lib/utils/battle/kit';
 import { SPEC_RE } from '@/systems/wfrp/rules/characteristics/constants';
 import type { Characteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import {

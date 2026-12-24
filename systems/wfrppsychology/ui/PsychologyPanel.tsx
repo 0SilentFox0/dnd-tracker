@@ -4,8 +4,8 @@ import { useTranslations } from 'next-intl';
 
 import { HudButton } from '@/components/hud';
 import type { HeroPanelProps } from '@/components/systems/types';
-import { dynamicTextRef } from '@/lib/i18n/text-ref';
 import { useText } from '@/lib/i18n/use-text';
+import { dynamicTextRef } from '@/lib/utils/battle/kit';
 import { wfrpIcon } from '@/systems/wfrp/ui/public';
 import { usePsychologyPanel } from '@/systems/wfrppsychology/hooks';
 

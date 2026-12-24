@@ -1,14 +1,14 @@
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { withCampaignContentWrite } from '@/lib/server/content/write';
-import { afterContentCommit } from '@/lib/server/content/write-context';
 import {
+    afterContentCommit,
     assertCampaignRefs,
     ContentError,
     invalidateReference,
     prisma,
     ReferenceKind,
     type RefKindSpec,
+    withCampaignContentWrite,
 } from '@/lib/server/systems/kit';
 import { jsonContentInput } from '@/lib/utils/common/json';
 import { WFRP_ERRORS } from '@/systems/wfrp/rules/public';

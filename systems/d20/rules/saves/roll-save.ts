@@ -1,10 +1,10 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
-import type { SaveSourceTag } from '@/lib/utils/abilities/schema/kinds';
 import {
     collectModifiers,
     type ModifierResult,
     rollDiceBonuses,
     type Ruleset,
+    type SaveSourceTag,
     suppressionFilter,
     textRef,
     uniqueLines,
@@ -22,7 +22,10 @@ import type {
     SaveSource,
 } from '@/lib/utils/battle/saves/types';
 import { rollD20WithMode } from '@/systems/d20/rules/dice/roll-d20';
-import { applyD20RollMods, rollModsFor } from '@/systems/d20/rules/dice/roll-mods';
+import {
+    applyD20RollMods,
+    rollModsFor,
+} from '@/systems/d20/rules/dice/roll-mods';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 

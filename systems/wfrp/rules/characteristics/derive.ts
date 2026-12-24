@@ -6,8 +6,7 @@ import {
     SPEC_RE,
 } from './keys';
 
-import type { HpBreakdownLine } from '@/lib/utils/characters/hero-hp';
-import { sheetLineKey } from '@/lib/utils/characters/sheet/line-key';
+import { type HpBreakdownLine, sheetLineKey } from '@/lib/utils/battle/kit';
 
 export const value = (c: Characteristics, key: CharacteristicKey) =>
     Math.max(1, c.base[key] + c.advances[key]);
@@ -58,10 +57,7 @@ export function skillTarget(
     )
         return null;
 
-    if (
-        def.spec === 'open' &&
-        (spec ? !SPEC_RE.test(spec) : !def.specOptional)
-    )
+    if (def.spec === 'open' && (spec ? !SPEC_RE.test(spec) : !def.specOptional))
         return null;
 
     const key = skillAdvanceKey(skillKey, spec);

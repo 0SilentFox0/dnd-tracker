@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Section } from '@/components/battle/participants/Section';
 import type { ParticipantStatsProps } from '@/components/systems/types';
 import { useBattleSceneData } from '@/lib/hooks/battle';
-import { getEffectiveArmorClass } from '@/lib/utils/battle/participant/helpers';
+import { getEffectiveArmorClass } from '@/lib/utils/battle/kit';
 import {
     formatKnownArmorClass,
     resolveKnownArmorClass,

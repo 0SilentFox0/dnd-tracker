@@ -7,7 +7,6 @@ import { editionOf } from '../../rules/edition';
 import { wfrpState, withWfrpState } from '../../rules/state';
 import { requireOwnTurnActor } from './preamble';
 
-import { newBattleAction } from '@/lib/utils/battle/common/new-action';
 import {
     battleActionToEvent,
     type BattleMutationContext,
@@ -15,6 +14,7 @@ import {
     lineText,
     logFields,
     type MutationResult,
+    newBattleAction,
     REJECT,
 } from '@/lib/utils/battle/kit';
 import { rngOf } from '@/lib/utils/common/rng';
@@ -64,7 +64,8 @@ export function conditionTestMutation(
 
     if (
         !info ||
-        (info.endTest === null && !conditionRuleOf(actor, body.condition)?.endTest) ||
+        (info.endTest === null &&
+            !conditionRuleOf(actor, body.condition)?.endTest) ||
         !conditions.list(actor).some((c) => c.key === body.condition) ||
         (wfrpState(actor).conditionTests ?? []).includes(body.condition)
     )

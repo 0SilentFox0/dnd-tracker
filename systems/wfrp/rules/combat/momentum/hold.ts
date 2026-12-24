@@ -7,8 +7,7 @@ import { wfrpAttackBlocked } from '../disarm';
 import { isDistracted } from '../trade-markers';
 
 import { AttackType } from '@/lib/constants/battle';
-import { withAttacksLeft } from '@/lib/utils/battle/attack/attacks-left';
-import { type Ruleset } from '@/lib/utils/battle/kit';
+import { type Ruleset, withAttacksLeft } from '@/lib/utils/battle/kit';
 import type {
     BattleAttack,
     BattleParticipant,

@@ -1,6 +1,8 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import type { SystemTemplateServer } from '@/lib/server/systems/content-types';
-import { collectKeysAndStrings } from '@/lib/server/templates/remap-ids';
+import {
+    collectKeysAndStrings,
+    type SystemTemplateServer,
+} from '@/lib/server/systems/kit';
 import { backgroundAsiRules } from '@/systems/d20/rules/backgrounds/asi';
 import { backgroundReferenceError } from '@/systems/d20/rules/backgrounds/integrity';
 

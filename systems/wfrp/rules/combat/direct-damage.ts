@@ -1,6 +1,6 @@
-import { dropBreakOnDamage } from '@/lib/utils/abilities/engine/effects/hp';
 import {
     applyDamageConsequences,
+    dropBreakOnDamage,
     findParticipant,
     isActive,
     replaceParticipant,

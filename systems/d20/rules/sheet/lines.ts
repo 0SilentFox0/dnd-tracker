@@ -1,6 +1,9 @@
 import { bakedStatSources } from '@/lib/utils/abilities/build/bake';
-import { collectModifiers, statWithModifiers } from '@/lib/utils/battle/kit';
-import { sheetLineKey } from '@/lib/utils/characters/sheet/line-key';
+import {
+    collectModifiers,
+    sheetLineKey,
+    statWithModifiers,
+} from '@/lib/utils/battle/kit';
 import { asSource, labelParts } from '@/lib/utils/characters/sheet/line-parts';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
 import { signed } from '@/lib/utils/common/format';

@@ -6,9 +6,9 @@ import {
 } from './state';
 
 import { CombatStatus } from '@/lib/constants/battle';
-import { isDying } from '@/lib/utils/battle/death-saves';
 import {
     collectModifiers,
+    isDying,
     joinLines,
     type Ruleset,
     textRef,

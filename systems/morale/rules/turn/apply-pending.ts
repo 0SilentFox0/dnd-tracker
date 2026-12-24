@@ -1,6 +1,13 @@
 import { ParticipantSide } from '@/lib/constants/battle';
-import { newBattleAction } from '@/lib/utils/battle/common/new-action';
-import { findParticipant, lineText, logFields, type Ruleset, textRef, updateParticipant } from '@/lib/utils/battle/kit';
+import {
+    findParticipant,
+    lineText,
+    logFields,
+    newBattleAction,
+    type Ruleset,
+    textRef,
+    updateParticipant,
+} from '@/lib/utils/battle/kit';
 import type {
     RunAbilities,
     TurnAdvanceCtx,

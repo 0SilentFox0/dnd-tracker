@@ -1,8 +1,5 @@
 import { value } from '../characteristics/derive';
-import {
-    applyWfrpConditionTo,
-    reduceWfrpCondition,
-} from '../conditions/apply';
+import { applyWfrpConditionTo, reduceWfrpCondition } from '../conditions/apply';
 import { editionOf } from '../edition';
 import { hasQuality, QUALITY_REGISTRY } from '../equipment/qualities';
 import {
@@ -46,8 +43,12 @@ import { canonWeaponUse } from './weapon-use';
 import { isBrokenWeapon, wornWeaponDamage } from './weapon-wear';
 
 import { AttackType } from '@/lib/constants/battle';
-import { gridOf } from '@/lib/utils/battle/grid/geometry';
-import { attackKindOf, dynamicTextRef, textRef } from '@/lib/utils/battle/kit';
+import {
+    attackKindOf,
+    dynamicTextRef,
+    gridOf,
+    textRef,
+} from '@/lib/utils/battle/kit';
 import type {
     DamageCtx,
     DamageResult,
@@ -175,7 +176,11 @@ function mitigationAfterHit({
             : undefined;
 
         for (const key of remove)
-            participant = reduceWfrpCondition(participant, key, 'all').participant;
+            participant = reduceWfrpCondition(
+                participant,
+                key,
+                'all'
+            ).participant;
 
         for (const { key, strength } of conditions) {
             const applied = applyWfrpConditionTo(participant, {
@@ -195,7 +200,13 @@ function mitigationAfterHit({
         if (fire) participant = withFireWounds(participant, total);
 
         if (crit) {
-            const applied = applyWfrpCrit(participant, crit, round, edition, react);
+            const applied = applyWfrpCrit(
+                participant,
+                crit,
+                round,
+                edition,
+                react
+            );
 
             participant = applied.participant;
 

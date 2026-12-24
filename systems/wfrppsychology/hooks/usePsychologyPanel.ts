@@ -7,12 +7,18 @@ import {
     useBattleSceneStatus,
     useInFog,
 } from '@/lib/hooks/battle';
-import { inPlay } from '@/lib/utils/abilities/engine/core/participants';
-import { isHostile } from '@/lib/utils/battle/modes/engine';
+import { inPlay, isHostile } from '@/lib/utils/battle/kit';
 import { editionOf, groupLabel } from '@/systems/wfrp/rules/public';
-import { frenzyOp, intimidateOp, passionOp } from '@/systems/wfrppsychology/api/battle';
+import {
+    frenzyOp,
+    intimidateOp,
+    passionOp,
+} from '@/systems/wfrppsychology/api/battle';
 import { isFrenzied, mayFrenzy } from '@/systems/wfrppsychology/rules/frenzy';
-import { animosityDue, hatesTarget } from '@/systems/wfrppsychology/rules/passions';
+import {
+    animosityDue,
+    hatesTarget,
+} from '@/systems/wfrppsychology/rules/passions';
 import { psychologyState } from '@/systems/wfrppsychology/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -70,11 +76,13 @@ export function usePsychologyPanel(
     }));
 
     const release = viewer.isDM
-        ? Object.entries(psychologyState(hero).compelled ?? {}).map(([key, e]) => ({
-              key,
-              group: groupLabel(e.group),
-              passion: e.kind ?? 'hatred',
-          }))
+        ? Object.entries(psychologyState(hero).compelled ?? {}).map(
+              ([key, e]) => ({
+                  key,
+                  group: groupLabel(e.group),
+                  passion: e.kind ?? 'hatred',
+              })
+          )
         : [];
 
     const intimidate = hero.actionFlags.hasUsedAction

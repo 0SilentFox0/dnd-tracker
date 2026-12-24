@@ -1,25 +1,29 @@
 import { type TimedEffectInput } from '@/lib/utils/abilities/engine/effects/timed-effects';
 import { reject } from '@/lib/utils/battle/actions/errors';
-import { actionReason } from '@/lib/utils/battle/actions/reasons';
-import type {
-    RunCoreActionInput,
-    RunCoreActionResult,
-} from '@/lib/utils/battle/actions/types';
 import { effectName } from '@/lib/utils/battle/common/terms';
-import { baseMovement } from '@/lib/utils/battle/grid/path';
 import {
+    actionReason,
     applyRollUses,
+    baseMovement,
     findParticipant,
     helpAttackEffect,
     isActive,
     joinLines,
     removeEffects,
     replaceParticipant,
+    type RunCoreActionInput,
+    type RunCoreActionResult,
     textRef,
     upsertLabeled,
 } from '@/lib/utils/battle/kit';
-import { actionSaveEffects, standUpCost } from '@/systems/d20/rules/actions/availability';
-import { breakFreeTargets, runBreakFree } from '@/systems/d20/rules/actions/break-free';
+import {
+    actionSaveEffects,
+    standUpCost,
+} from '@/systems/d20/rules/actions/availability';
+import {
+    breakFreeTargets,
+    runBreakFree,
+} from '@/systems/d20/rules/actions/break-free';
 import {
     disengageEffect,
     dodgeEffect,
@@ -209,14 +213,15 @@ const saveAgain: Handler<'saveAgain'> = ({
 
         const r = rollEffectEnds(current, e.id, ps, rules, rng, round);
 
-        ps = applyRollUses(replaceParticipant(ps, r.participant), r.uses, round);
+        ps = applyRollUses(
+            replaceParticipant(ps, r.participant),
+            r.uses,
+            round
+        );
         lines.push(...r.messages);
     }
 
-    const result = done(
-        '🎲',
-        findParticipant(ps, actor.basicInfo.id) ?? spent
-    );
+    const result = done('🎲', findParticipant(ps, actor.basicInfo.id) ?? spent);
 
     return {
         participants: ps,
@@ -274,7 +279,11 @@ const hide: Handler<'hide'> = ({
 
     const result =
         check.total < dc
-            ? done('🫥', spent, textRef('battleActions.core.hideSpotted', params))
+            ? done(
+                  '🫥',
+                  spent,
+                  textRef('battleActions.core.hideSpotted', params)
+              )
             : done(
                   '🫥',
                   upsertLabeled(spent, hiddenEffect(actor.basicInfo.id), round),
@@ -407,7 +416,8 @@ const breakFree: Handler<'breakFree'> = (
     const result = runBreakFree({
         actor,
         participants: ps,
-        targetId: body.targetId ?? breakFreeTargets(actor, ps, map)[0]?.basicInfo.id,
+        targetId:
+            body.targetId ?? breakFreeTargets(actor, ps, map)[0]?.basicInfo.id,
         rng,
         rules,
         map,
@@ -428,7 +438,8 @@ const stanch: Handler<'stanch'> = (
     const result = runStanch({
         actor,
         participants: ps,
-        targetId: body.targetId ?? stanchTargets(actor, ps, map)[0]?.basicInfo.id,
+        targetId:
+            body.targetId ?? stanchTargets(actor, ps, map)[0]?.basicInfo.id,
         rules,
         rng,
         round,

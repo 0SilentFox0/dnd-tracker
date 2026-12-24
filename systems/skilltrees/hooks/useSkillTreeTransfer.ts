@@ -4,8 +4,8 @@ import { useSaveSkillTree } from './useSaveSkillTree';
 import { useSkillTreeTransferData } from './useSkillTreeTransferData';
 
 import { useConfirm, useNotify } from '@/lib/hooks/common';
-import { translateIssue } from '@/lib/i18n/translate-issue';
 import { useTranslator } from '@/lib/i18n/use-translator';
+import { translateIssue } from '@/lib/utils/battle/kit';
 import { downloadText } from '@/lib/utils/common/download-text';
 import type { RawTree } from '@/systems/skilltrees/rules/tree';
 import {
