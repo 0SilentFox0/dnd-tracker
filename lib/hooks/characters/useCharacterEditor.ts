@@ -7,22 +7,28 @@ import { useCharacter, useUpdateCharacter } from './useCharacters';
 
 import { ApiError } from '@/lib/api/client';
 import { useCampaignMembers } from '@/lib/hooks/campaigns';
-import { useClassMode } from '@/systems/d20/hooks/classes';
 import { useRaces } from '@/lib/hooks/races';
 import { useRuleSystem } from '@/lib/hooks/systems';
 import { characterToFormData } from '@/lib/utils/characters/character-form';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
+import type { Character } from '@/types/characters';
+import type { GameClassData } from '@/types/classes';
 import type { EquippedItems } from '@/types/inventory';
+
+export interface CharacterEditorOptions {
+    campaignId: string;
+    characterId: string;
+    /** Class rows of the campaign; absent when its system has no class mode */
+    classesById?: Record<string, GameClassData>;
+    onSaved: () => void;
+}
 
 export function useCharacterEditor({
     campaignId,
     characterId,
+    classesById,
     onSaved,
-}: {
-    campaignId: string;
-    characterId: string;
-    onSaved: () => void;
-}) {
+}: CharacterEditorOptions) {
     const query = useCharacter(campaignId, characterId);
 
     const update = useUpdateCharacter(campaignId, characterId);
@@ -41,10 +47,17 @@ export function useCharacterEditor({
 
     const [seededFor, setSeededFor] = useState<string | null>(null);
 
-    const classMode = useClassMode(campaignId);
+    const heroForm = system?.heroBuild?.form;
+
+    const toFormData = (character: Partial<Character> & { race: string }) =>
+        characterToFormData(character, {
+            raceProgression: progressionOf(character.race),
+            slots: heroForm?.slots,
+        });
 
     const form = useCharacterForm({
-        classesById: classMode.byId,
+        classesById,
+        heroForm,
         requireRace: system?.lineage,
         requireClass: system ? statColumnsOf(system).has('classes') : undefined,
         onSubmit: async (data) => {
@@ -61,7 +74,7 @@ export function useCharacterEditor({
 
             onSaved();
 
-            return characterToFormData(saved, progressionOf(saved.race));
+            return toFormData(saved);
         },
     });
 
@@ -74,12 +87,10 @@ export function useCharacterEditor({
     useEffect(() => {
         if (!freshData || seededFor === characterId) return;
 
-        setFormData(
-            characterToFormData(freshData, progressionOf(freshData.race))
-        );
+        setFormData(toFormData(freshData));
         setEquipped((freshData.inventory?.equipped as EquippedItems) ?? {}); // eslint-disable-line react-hooks/set-state-in-effect -- seed from the first server snapshot
         setSeededFor(characterId);
-    }, [freshData, characterId, seededFor, setFormData]); // eslint-disable-line react-hooks/exhaustive-deps -- races only inform the default of an empty slot table
+    }, [freshData, characterId, seededFor, setFormData]); // eslint-disable-line react-hooks/exhaustive-deps -- races and rules only inform the default of an empty slot table
 
     return {
         query,

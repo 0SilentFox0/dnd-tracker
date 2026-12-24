@@ -6,12 +6,12 @@ import {
     type CharacterTypeValue,
 } from '@/lib/constants/characters';
 import { characterToFormData } from '@/lib/utils/characters/character-form';
-import { classSaveKeys } from '@/systems/d20/rules/classes/saves';
 import { buildCharacterFormBindings } from '@/lib/utils/characters/form/bindings';
 import { defaultCharacterFormData } from '@/lib/utils/characters/form/defaults';
 import { withRecommendedScores } from '@/lib/utils/characters/form/recommended-scores';
 import { type SkillLevel, skillLevelOf } from '@/lib/utils/characters/skills';
 import type { SystemData } from '@/lib/utils/rules/systems/slot';
+import type { HeroFormRules } from '@/lib/utils/rules/systems/types';
 import type { Character } from '@/types/characters';
 import { CharacterFormData } from '@/types/characters';
 import type { GameClassData } from '@/types/classes';
@@ -21,6 +21,7 @@ interface UseCharacterFormOptions {
     type?: CharacterTypeValue;
     recommendScores?: Record<string, GameClassData>;
     classesById?: Record<string, GameClassData>;
+    heroForm?: HeroFormRules;
     requireRace?: boolean;
     requireClass?: boolean;
     seedCharacteristics?: () => SystemData | undefined;
@@ -34,7 +35,9 @@ export function useCharacterForm(options: UseCharacterFormOptions) {
     const base = options.initialData
         ? 'basicInfo' in options.initialData
             ? { ...defaultCharacterFormData, ...options.initialData }
-            : characterToFormData(options.initialData as Partial<Character>)
+            : characterToFormData(options.initialData as Partial<Character>, {
+                  slots: options.heroForm?.slots,
+              })
         : defaultCharacterFormData;
 
     const [formData, setFormData] = useState<CharacterFormData>(() => {
@@ -176,15 +179,17 @@ export function useCharacterForm(options: UseCharacterFormOptions) {
 
     const firstClassId = formData.basicInfo.classes?.[0]?.classId;
 
+    const savesOf = options.heroForm?.saves;
+
     const fromClass = useMemo(
         () =>
-            classSaveKeys([
+            savesOf?.([
                 {
                     class:
                         (firstClassId && classesById?.[firstClassId]) || null,
                 },
             ]),
-        [firstClassId, classesById]
+        [savesOf, firstClassId, classesById]
     );
 
     const {

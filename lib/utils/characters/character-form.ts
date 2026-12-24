@@ -7,20 +7,19 @@ import {
 } from '@/lib/constants/characters';
 import { backgroundFields } from './choices/read';
 import { type SkillLevel } from '@/lib/utils/characters/skills';
-import { fullSpellSlots } from '@/systems/d20/rules/hero/spell-slots';
+import type { HeroFormRules } from '@/lib/utils/rules/systems/types';
 import type { Character, CharacterFormData } from '@/types/characters';
 import type { SpellSlotProgression } from '@/types/races';
 
-function getDefaultSpellSlotsForLevel(
-    level: number,
-    progression?: SpellSlotProgression[]
-): Record<string, { max: number; current: number }> {
-    return fullSpellSlots(level, progression);
+interface SlotDefaults {
+    raceProgression?: SpellSlotProgression[];
+    /** Table of a hero without stored slots; a system without a hero build has none */
+    slots?: HeroFormRules['slots'];
 }
 
 export function characterToFormData(
     character: Partial<Character>,
-    raceProgression?: SpellSlotProgression[]
+    defaults: SlotDefaults = {}
 ): CharacterFormData {
     return {
         characteristics: character.characteristics,
@@ -75,9 +74,11 @@ export function characterToFormData(
 
                 if (raw && Object.keys(raw).length > 0) return raw;
 
-                return getDefaultSpellSlotsForLevel(
-                    character.level || 1,
-                    raceProgression
+                return (
+                    defaults.slots?.(
+                        character.level || 1,
+                        defaults.raceProgression
+                    ) ?? {}
                 );
             })(),
             knownSpells: (character.knownSpells as string[]) || [],
@@ -110,9 +111,10 @@ export function characterToFormData(
 
 export function mergeLevelUpIntoForm(
     prev: CharacterFormData,
-    updated: Partial<Character>
+    updated: Partial<Character>,
+    defaults?: SlotDefaults
 ): CharacterFormData {
-    const next = characterToFormData(updated);
+    const next = characterToFormData(updated, defaults);
 
     return {
         ...prev,

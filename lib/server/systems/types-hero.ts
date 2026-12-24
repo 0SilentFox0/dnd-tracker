@@ -1,6 +1,7 @@
 import type { Prisma } from '@prisma/client';
 import type { z } from 'zod';
 
+import type { DemoHero } from '@/lib/schemas/demo-pack';
 import type { CreateCharacterInput } from '@/lib/server/characters/core/create-character-schema';
 import type { updateCharacterSchema } from '@/lib/server/characters/core/update-character-schema';
 import type {
@@ -13,7 +14,7 @@ import type {
     HeroBuildRefs,
     HeroRaceRow,
 } from '@/lib/utils/rules/systems/types-hero';
-import type { ChoicesState, StartingKit } from '@/types/choices';
+import type { ChoicesState, Picks, StartingKit } from '@/types/choices';
 
 /** Scalar columns of the hero row the build decides; the core writes them over the fields of the body */
 export type HeroColumns = {
@@ -49,6 +50,14 @@ export interface HeroPatchInput extends HeroWriteCtx {
     rng?: () => number;
 }
 
+export interface HeroDemoInput {
+    hero: Pick<DemoHero, 'name' | 'level' | 'subclass' | 'spellcastingAbility'>;
+    classId: string;
+    choices: Picks;
+    rules: Ruleset;
+    maxLevel: number;
+}
+
 export interface HeroCreateResult {
     columns: HeroColumns;
     /** Gear the picks give on creation */
@@ -75,4 +84,9 @@ export interface SystemHeroServer {
     onCreate(input: HeroCreateInput): Promise<HeroCreateResult>;
     /** `level` in the result = the build decides it itself: the level of the body is ignored and no level resets run. Seen level, level limits and resets of a plain level stay with the core */
     onPatch(input: HeroPatchInput): Promise<HeroColumns>;
+    /** Columns of a hero of the demo pack, read from the rows seeded in the same transaction */
+    demoColumns?(
+        tx: Pick<Prisma.TransactionClient, 'gameClass'>,
+        input: HeroDemoInput
+    ): Promise<HeroColumns>;
 }

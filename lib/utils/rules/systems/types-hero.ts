@@ -16,6 +16,7 @@ import type {
 } from '@/types/battle';
 import type { ChoiceGroup, ChoiceSelections } from '@/types/choices';
 import type { ResolvedClassEntry } from '@/types/classes';
+import type { SpellSlotProgression } from '@/types/races';
 
 /** Library rows the picks of a hero point at; `spellsById` is loaded for writes only */
 export type HeroRefs = WalkRefs & Partial<Pick<ChoiceRefs, 'spellsById'>>;
@@ -53,7 +54,19 @@ export interface HeroBuild {
     finalize?(p: BattleParticipant): BattleParticipant;
 }
 
+/** What a character form shows before the server derives the same from the saved row */
+export interface HeroFormRules {
+    /** Saves the picked classes give; the ones set by hand stay with the form */
+    saves(classes: readonly Pick<ResolvedClassEntry, 'class'>[]): AbilityKey[];
+    /** Full slot table of a hero that has none stored */
+    slots(
+        level: number,
+        raceProgression?: SpellSlotProgression[]
+    ): HeroBuild['slots'];
+}
+
 export interface RuleSystemHeroBuild {
+    form: HeroFormRules;
     /** Who offers picks, in walking order. Everything present in `state` is walked: a caller leaves out the parts the rules switch off */
     choiceOwners(
         state: ChoiceWalkState,

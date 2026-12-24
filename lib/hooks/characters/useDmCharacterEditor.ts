@@ -2,23 +2,21 @@
 
 import { useTranslations } from 'next-intl';
 
-import { useCharacterEditor } from './useCharacterEditor';
+import {
+    type CharacterEditorOptions,
+    useCharacterEditor,
+} from './useCharacterEditor';
 import { useDeleteCharacter, useLevelUpCharacter } from './useCharacters';
 
 import { useArtifactsList } from '@/lib/hooks/artifacts';
 import { useConfirm, useNotify } from '@/lib/hooks/common';
+import { useRuleSystem } from '@/lib/hooks/systems';
 import { mergeLevelUpIntoForm } from '@/lib/utils/characters/character-form';
 import type { Character } from '@/types/characters';
 
-export function useDmCharacterEditor({
-    campaignId,
-    characterId,
-    onSaved,
-}: {
-    campaignId: string;
-    characterId: string;
-    onSaved: () => void;
-}) {
+export function useDmCharacterEditor(options: CharacterEditorOptions) {
+    const { campaignId, characterId } = options;
+
     const t = useTranslations('characters.editor');
 
     const tc = useTranslations('common.actions');
@@ -27,7 +25,9 @@ export function useDmCharacterEditor({
 
     const notify = useNotify();
 
-    const editor = useCharacterEditor({ campaignId, characterId, onSaved });
+    const editor = useCharacterEditor(options);
+
+    const { system } = useRuleSystem({ campaignId });
 
     const loaded = !!editor.query.data;
 
@@ -47,6 +47,13 @@ export function useDmCharacterEditor({
             onConfirm: () => deleteMutation.mutateAsync(characterId),
         });
 
+    const applyLevelUp = (updated: Character) =>
+        editor.form.actions.setFormData((prev) =>
+            mergeLevelUpIntoForm(prev, updated, {
+                slots: system?.heroBuild?.form.slots,
+            })
+        );
+
     const levelUp = async () => {
         const { name, level } = editor.form.basicInfo.data;
 
@@ -58,9 +65,7 @@ export function useDmCharacterEditor({
             onConfirm: async () => {
                 const updated = await levelUpMutation.mutateAsync(characterId);
 
-                editor.form.actions.setFormData((prev) =>
-                    mergeLevelUpIntoForm(prev, updated)
-                );
+                applyLevelUp(updated);
                 details = updated.levelUpDetails as typeof details;
             },
         });
@@ -76,15 +81,10 @@ export function useDmCharacterEditor({
         }
     };
 
-    const applyClassLevelUp = (updated: Character) =>
-        editor.form.actions.setFormData((prev) =>
-            mergeLevelUpIntoForm(prev, updated)
-        );
-
     return {
         ...editor,
         artifacts,
-        dmActions: { levelUp, applyClassLevelUp, remove },
+        dmActions: { levelUp, applyClassLevelUp: applyLevelUp, remove },
     };
 }
 

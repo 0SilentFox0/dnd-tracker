@@ -1,8 +1,6 @@
 import type { QueryKey } from '@tanstack/react-query';
 
 import { artifactKeys } from '@/lib/hooks/artifacts/keys';
-import { backgroundKeys } from '@/systems/d20/hooks/backgrounds';
-import { classKeys } from '@/systems/d20/hooks/classes';
 import { featKeys } from '@/lib/hooks/feats/keys';
 import { raceKeys } from '@/lib/hooks/races/keys';
 import { spellKeys } from '@/lib/hooks/spells/keys';
@@ -25,8 +23,6 @@ const INVALIDATE: Partial<
     spells: (c) => [spellKeys.list(c)],
     'spell-groups': (c) => [spellKeys.groups(c), spellKeys.list(c)],
     races: (c) => [raceKeys.list(c), unitKeys.list(c)],
-    classes: (c) => [classKeys.list(c)],
-    backgrounds: (c) => [backgroundKeys.list(c)],
     feats: (c) => [featKeys.list(c)],
     artifacts: (c) => [artifactKeys.list(c)],
 };
