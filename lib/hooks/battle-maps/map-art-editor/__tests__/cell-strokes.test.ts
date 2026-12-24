@@ -14,17 +14,41 @@ const fullBlocked = Object.fromEntries(
 
 describe('toggleBlocked', () => {
     it('blocks a cell with the material, a second stroke frees it', () => {
-        const blocked = toggleBlocked(emptyScene(), { x: 2, y: 3 }, 'rock');
+        const blocked = toggleBlocked(emptyScene(), [{ x: 2, y: 3 }], 'rock');
 
         expect(blocked?.blocked).toEqual({ '2:3': 'rock' });
-        expect(blocked && toggleBlocked(blocked, { x: 2, y: 3 }, null)?.blocked).toEqual({});
+        expect(blocked && toggleBlocked(blocked, [{ x: 2, y: 3 }], null)?.blocked).toEqual({});
     });
 
     it('a full scene refuses a new cell but still frees an old one', () => {
         const full = sceneWith({ blocked: fullBlocked });
 
-        expect(toggleBlocked(full, { x: 0, y: 5 }, null)).toBeNull();
-        expect(toggleBlocked(full, { x: 0, y: 0 }, null)?.blocked).not.toHaveProperty('0:0');
+        expect(toggleBlocked(full, [{ x: 0, y: 5 }], null)).toBeNull();
+        expect(toggleBlocked(full, [{ x: 0, y: 0 }], null)?.blocked).not.toHaveProperty('0:0');
+    });
+});
+
+describe('toggleBlocked along a drag', () => {
+    const drag = [1, 2, 3, 3].map((x) => ({ x, y: 0 }));
+
+    const scene = sceneWith({ blocked: { '2:0': 'old' } });
+
+    it('from a free cell blocks every cell of it and leaves a blocked one as it is', () => {
+        expect(toggleBlocked(scene, drag, 'rock')?.blocked).toEqual({ '1:0': 'rock', '2:0': 'old', '3:0': 'rock' });
+    });
+
+    it('from a blocked cell frees every cell of it', () => {
+        const all = toggleBlocked(scene, drag, 'rock') ?? scene;
+
+        expect(toggleBlocked(all, drag.slice(1), 'rock')?.blocked).toEqual({ '1:0': 'rock' });
+    });
+
+    it('is refused whole when it does not fit in', () => {
+        const last = sceneWith({ blocked: Object.fromEntries(Object.entries(fullBlocked).slice(1)) });
+
+        expect(toggleBlocked(last, [{ x: 0, y: 5 }], null)).not.toBeNull();
+        expect(toggleBlocked(last, [{ x: 0, y: 5 }, { x: 1, y: 5 }], null)).toBeNull();
+        expect(toggleBlocked(last, [{ x: 0, y: 5 }, { x: 0, y: 5 }, { x: 1, y: 0 }], null)).not.toBeNull();
     });
 });
 

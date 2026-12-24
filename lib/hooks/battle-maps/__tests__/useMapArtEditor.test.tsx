@@ -174,6 +174,16 @@ describe('useMapArtEditor', () => {
         expect(countFloor(sceneOf(result.current).floors)).toBe(7);
     });
 
+    it('rubble covers every cell of a drag', () => {
+        const { result } = setup();
+
+        act(() => result.current.start());
+        act(() => result.current.setTool('blocked'));
+        act(() => result.current.onCellStroke([{ x: 1, y: 1 }, { x: 2, y: 1 }, { x: 3, y: 1 }]));
+
+        expect(Object.keys(sceneOf(result.current).blocked).sort()).toEqual(['1:1', '2:1', '3:1']);
+    });
+
     it('floor erase also removes a scene-blocked cell', () => {
         const { result } = setup();
 

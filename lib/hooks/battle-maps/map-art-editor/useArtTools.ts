@@ -102,7 +102,7 @@ export function useArtTools({
                     )
                 );
             } else if (tool === 'blocked') {
-                const next = toggleBlocked(base, cells[0], materials.blocked);
+                const next = toggleBlocked(base, cells, materials.blocked);
 
                 if (next) commit(next);
                 else setNotice(notice('terrainLimit'));

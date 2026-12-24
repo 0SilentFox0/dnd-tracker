@@ -9,21 +9,30 @@ import type { MapArtLight, MapArtScene } from '@/types/battle-map';
 
 const MAX_LIGHTS = 64;
 
-/** `null` when the scene holds no more blocked cells. */
+/** The first cell says whether the stroke blocks or frees, as with walls. `null` when the scene cannot hold them all. */
 export function toggleBlocked(
     scene: MapArtScene,
-    cell: GridPoint,
+    cells: GridPoint[],
     material: string | null
 ): MapArtScene | null {
-    const key = cellKey(cell);
+    const { blocked } = scene;
 
-    if (key in scene.blocked)
-        return { ...scene, blocked: withoutKeys(scene.blocked, [key]) };
+    const keys = [...new Set(cells.map(cellKey))];
 
-    if (Object.keys(scene.blocked).length >= MAP_LIMITS.maxTerrainCells)
+    if (keys[0] in blocked) return unblock(scene, keys);
+
+    const added = keys.filter((key) => !(key in blocked));
+
+    if (Object.keys(blocked).length + added.length > MAP_LIMITS.maxTerrainCells)
         return null;
 
-    return { ...scene, blocked: { ...scene.blocked, [key]: material } };
+    return {
+        ...scene,
+        blocked: {
+            ...blocked,
+            ...Object.fromEntries(added.map((key) => [key, material])),
+        },
+    };
 }
 
 export const unblock = (
