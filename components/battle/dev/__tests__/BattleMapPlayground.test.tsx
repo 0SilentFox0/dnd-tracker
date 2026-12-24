@@ -120,14 +120,7 @@ describe('BattleMapPlayground', () => {
     it('a click on the map reaches the playground: a template blast is logged', () => {
         fireEvent.click(both('Template')[0]);
 
-        const knight = container.querySelector(
-            '[data-fx-participant="knight"][data-fx-anchor="map"]'
-        );
-
-        expect(knight).not.toBeNull();
         clickCell(container, { x: 3, y: 6 });
-        expect(panels().side.textContent).toMatch(
-            /Log(?:template 3:6|outOfRange)/
-        );
+        expect(panels().side.textContent).toContain('Logtemplate 3:6 ');
     });
 });
