@@ -11,7 +11,7 @@ vi.mock('@/lib/db', () => ({ prisma: db }));
 vi.mock('@/lib/cache/reference-data', () => ({
     getCachedClasses: vi.fn(async () => []),
 }));
-vi.mock('@/lib/server/classes/class-name', () => ({
+vi.mock('@/systems/d20/server/content/class-name', () => ({
     classNameTaken: nameTaken,
 }));
 

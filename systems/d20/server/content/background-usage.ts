@@ -1,5 +1,5 @@
 import 'server-only';
-import { prisma } from '@/lib/db';
+import { prisma } from '@/lib/server/systems/kit';
 
 export async function backgroundInUse(
     campaignId: string,

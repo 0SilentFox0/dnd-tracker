@@ -17,7 +17,7 @@ vi.mock('@/lib/cache/reference-data', () => ({
 vi.mock('@/lib/server/races/race-name', () => ({
     raceNameTaken: vi.fn(async () => false),
 }));
-vi.mock('@/lib/server/classes/class-name', () => ({
+vi.mock('@/systems/d20/server/content/class-name', () => ({
     classNameTaken: vi.fn(async () => false),
 }));
 vi.mock('@/lib/server/campaigns/campaign-refs', () => ({

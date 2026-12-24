@@ -4,7 +4,7 @@ import type { z } from 'zod';
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { createClassSchema, updateClassSchema } from '@/lib/schemas';
-import { classNameTaken } from '@/lib/server/classes/class-name';
+import { classNameTaken } from '@/systems/d20/server/content/class-name';
 import {
     addedIds,
     assertCampaignEffects,

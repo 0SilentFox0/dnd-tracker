@@ -1,4 +1,4 @@
-import { prisma } from '@/lib/db';
+import { prisma } from '@/lib/server/systems/kit';
 import { nameTaken } from '@/lib/server/content/name-taken';
 
 export const classNameTaken = (

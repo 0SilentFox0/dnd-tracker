@@ -7,7 +7,7 @@ import {
     createBackgroundSchema,
     updateBackgroundSchema,
 } from '@/lib/schemas/backgrounds';
-import { backgroundInUse } from '@/lib/server/backgrounds/usage';
+import { backgroundInUse } from '@/systems/d20/server/content/background-usage';
 import { nameTaken } from '@/lib/server/content/name-taken';
 import {
     ContentError,
