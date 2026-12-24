@@ -1,18 +1,13 @@
 import type { ComponentType, ReactNode } from 'react';
 
+import type { SystemBattleUi } from './types-battle';
 import type { SystemHeroUi } from './types-hero';
 
-import type { PaletteIcon } from '@/components/hud/icons/battle/palette';
 import type { SpellFormFieldsProps } from '@/components/spells/form/fields/SpellFormBasicFields';
 import type { CharacterTypeValue } from '@/lib/constants/characters';
-import type { DmParticipantActions, useAttackWizard, useSpellBook } from '@/lib/hooks/battle';
-import type { TurnGateControls } from '@/lib/hooks/battle';
-import type { SystemConditionBody } from '@/lib/hooks/battles';
+import { type TurnGateControls } from '@/lib/hooks/battle';
 import type { RulesFormState } from '@/lib/hooks/campaigns';
-import type { DmToolId } from '@/lib/utils/battle/dm-tools';
-import type { TurnGateOutcome } from '@/lib/utils/battle/flows';
 import type { SystemFx } from '@/lib/utils/battle/fx';
-import type { BattleKnowledge } from '@/lib/utils/battle/view/knowledge';
 import type { CharacterFormBindings } from '@/lib/utils/characters/form/bindings';
 import type { MechanicKey } from '@/lib/utils/rules/registry';
 import type { Ruleset } from '@/lib/utils/rules/schema';
@@ -25,8 +20,6 @@ import type {
     ItemGroupCardData,
     ItemGroupsView,
 } from '@/types/artifacts';
-import type { BattleParticipant } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
 import type {
     CharacterListItem,
     CharacterSheet,
@@ -79,15 +72,6 @@ export interface UnitStatsFieldsProps {
     formData: Partial<Unit>;
     onChange: (patch: Partial<Unit>) => void;
     monsterStats?: boolean;
-}
-
-export interface SystemConditionsDialogProps {
-    participant: BattleParticipant | null;
-    onClose: () => void;
-    onSubmit: (body: SystemConditionBody) => void;
-    isPending: boolean;
-    /** What a module adds under the current conditions */
-    children?: ReactNode;
 }
 
 export interface DraftFormProps {
@@ -217,25 +201,6 @@ export interface RulesSectionProps {
     form: RulesFormState;
 }
 
-export interface RollBodyProps {
-    wizard: ReturnType<typeof useAttackWizard>;
-}
-
-export interface CastTestProps {
-    book: ReturnType<typeof useSpellBook>;
-}
-
-export interface ChannelDialogProps {
-    hero: BattleParticipant;
-    open: boolean;
-    onClose(): void;
-    onDone?(): void;
-}
-
-export interface ConditionTestPanelProps {
-    hero: BattleParticipant;
-}
-
 export interface SpellMagicFieldsProps extends SpellFormFieldsProps {
     conditions: readonly SystemConditionInfo[];
     /** Rewrites the form without counting as an edit of the DM */
@@ -244,89 +209,7 @@ export interface SpellMagicFieldsProps extends SpellFormFieldsProps {
     ) => void;
 }
 
-export interface DefenseCtx {
-    order: BattleParticipant[];
-    log: BattleAction[];
-    knowledge?: BattleKnowledge;
-    exact: boolean;
-}
-
-export interface HeroStatsProps {
-    hero: BattleParticipant;
-    compact: boolean;
-}
-
-export interface ParticipantStatsProps {
-    participant: BattleParticipant;
-    exact: boolean;
-}
-
-export interface HeroPanelProps {
-    hero: BattleParticipant;
-}
-
-export interface BattleBadgeProps {
-    participant: BattleParticipant;
-    place: 'hero' | 'row';
-}
-
 export type { TurnGateControls };
-
-export interface TurnStartPanelProps {
-    hero: BattleParticipant;
-    gate: TurnGateControls;
-}
-
-export interface ParticipantToolDialogProps {
-    participant: BattleParticipant;
-    onClose: () => void;
-}
-
-/** A tile a module adds to the DM tools of a participant in an active battle; name and hint come from `battleDm.tools.<id>` */
-export type ParticipantTool = {
-    id: DmToolId;
-    icon: PaletteIcon;
-    /** A visible tool counts as in use, so the simple mode shows it too */
-    visible(p: BattleParticipant): boolean;
-    active?(p: BattleParticipant): boolean;
-    /** The tile of another module that is shown along with this one */
-    needs?: DmToolId;
-} & (
-    | {
-          onClick(p: BattleParticipant, handlers: DmParticipantActions): void;
-          Dialog?: undefined;
-      }
-    /** The tile opens this window; it stays bound to the participant while the battle changes */
-    | {
-          Dialog: ComponentType<ParticipantToolDialogProps>;
-          onClick?: undefined;
-      }
-);
-
-/** Every slot is optional: a missing slot is a missing mechanic */
-export interface SystemBattleUi {
-    HeroStats?: ComponentType<HeroStatsProps>;
-    defense?(participant: BattleParticipant, ctx: DefenseCtx): string | null;
-    ParticipantStats?: ComponentType<ParticipantStatsProps>;
-    ConditionsDialog?: ComponentType<SystemConditionsDialogProps>;
-    /** Lists concatenate across modules in composition order */
-    heroPanels?: readonly ComponentType<HeroPanelProps>[];
-    badges?: readonly ComponentType<BattleBadgeProps>[];
-    participantTools?: readonly ParticipantTool[];
-    dialogs?: readonly ComponentType[];
-    notices?: readonly ComponentType[];
-    /** One module claims it: the check a participant resolves before the first action */
-    turnStart?: {
-        Panel: ComponentType<TurnStartPanelProps>;
-        Label: ComponentType<{ outcome?: TurnGateOutcome }>;
-    };
-    RollBody?: ComponentType<RollBodyProps>;
-    RollTitle?: ComponentType;
-    CastTest?: ComponentType<CastTestProps>;
-    ChannelDialog?: ComponentType<ChannelDialogProps>;
-    ChannelLabel?: ComponentType;
-    ConditionTestPanel?: ComponentType<ConditionTestPanelProps>;
-}
 
 export type SystemUiIcon = ComponentType<{ className?: string }>;
 
@@ -409,4 +292,5 @@ export interface SystemUi {
     rulesItems?: Record<string, ComponentType<RulesSectionProps>>;
 }
 
+export type * from './types-battle';
 export type * from './types-hero';

@@ -32,7 +32,7 @@
     "components/audio/AudioDock.tsx#AudioDock": 198,
     "components/audio/AudioPlayerPanel.tsx#AudioPlayerPanel": 125,
     "components/audio/DmPlaylist.tsx#DmPlaylist": 161,
-    "components/auth/AuthScreens.tsx#SignUpCard": 139,
+    "components/auth/SignUpCard.tsx#SignUpCard": 139,
     "components/battle/dev/FxLab.tsx#FxLab": 128,
     "components/battle/dev/FxLabPanel.tsx#FxLabPanel": 132,
     "components/battle/dm/dialogs/AddParticipantDialog.tsx#AddParticipantDialog": 193,
