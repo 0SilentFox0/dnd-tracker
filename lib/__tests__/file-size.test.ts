@@ -24,7 +24,7 @@ describe('file-size', () => {
     it.each([
         'types/battle.ts',
         'scripts/sim/battle-sweep.ts',
-        'data/example-demo-content.ts',
+        'data/templates/manifests.ts',
     ])('scans %s', (file) => expect(listSourceFiles()).toContain(file));
 
     it('counts lines, ignoring a trailing newline', () => {

@@ -69,6 +69,15 @@ describe('rules.json of the packs', () => {
         expect(rulesOf('srd-5.2-empty')).toEqual(rulesOf('srd-5.2'));
     });
 
+    it('demo-5e plays the srd-5.2 rules with artifact sets', () => {
+        const { system, ...rules } = rulesOf('srd-5.2');
+
+        expect(rulesOf('demo-5e')).toEqual({
+            ...rules,
+            system: { ...system, modules: ['artifactsets'] },
+        });
+    });
+
     it('grim-d100-empty carries the code default WFRP_RULES', () => {
         expect(rulesOf('grim-d100-empty')).toEqual(
             withoutInert(canonOver(WFRP_RULES))

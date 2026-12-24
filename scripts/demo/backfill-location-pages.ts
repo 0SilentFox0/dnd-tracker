@@ -2,20 +2,11 @@
 import { assertSeedTarget } from '../shared/seed-target';
 
 import '@/lib/utils/rules/systems/registry';
-import { scopedId } from '@/data/example-demo-content';
-import {
-    DEMO_LOCATION_KEYS,
-    DEMO_LOCATION_PAGES,
-} from '@/data/example-demo-locations';
 import { prisma } from '@/lib/db';
-
-const MARKER_SUFFIX = {
-    village: 'demo-marker-village',
-    grove: 'demo-marker-grove',
-    vault: 'demo-marker-vault',
-    crossing: 'demo-marker-crossing',
-    tower: 'demo-marker-tower',
-} as const;
+import { demoPack } from '@/lib/server/demo/pack';
+import { demoIds } from '@/lib/server/demo/seed/ids';
+import { json } from '@/lib/server/demo/seed/lib';
+import { demoIdOf, resolveTokens } from '@/lib/server/demo/seed/tokens';
 
 async function main() {
     const apply = process.argv.includes('--apply');
@@ -39,9 +30,16 @@ async function main() {
     let created = 0;
 
     for (const { id } of copies) {
-        for (const key of DEMO_LOCATION_KEYS) {
-            const markerId = scopedId(id, MARKER_SUFFIX[key]);
+        const ids = demoIds(id);
 
+        const locations = resolveTokens(demoPack().world.locations, {
+            demo: (path) => demoIdOf(ids, path),
+            srd: (table, name) => {
+                throw new Error(`Unexpected ${table} row “${name}”.`);
+            },
+        });
+
+        for (const { markerId, bannerUrl, kind, lore, facts } of locations) {
             const marker = await prisma.worldMarker.findUnique({
                 where: { id: markerId },
                 select: {
@@ -52,8 +50,6 @@ async function main() {
 
             if (!marker || marker.locationPage) continue;
 
-            const { bannerUrl, kind, lore, facts } = DEMO_LOCATION_PAGES[key];
-
             created += 1;
 
             if (apply)
@@ -62,8 +58,8 @@ async function main() {
                         markerId,
                         bannerUrl,
                         kind,
-                        lore: lore as never,
-                        facts: facts as never,
+                        lore: json(lore),
+                        facts: json(facts),
                     },
                 });
         }

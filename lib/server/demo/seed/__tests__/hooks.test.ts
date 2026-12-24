@@ -32,7 +32,7 @@ vi.mock('@/lib/db', () => ({
     },
 }));
 vi.mock('@/lib/server/demo/seed/libraries', () => ({
-    copySrdLibraries: vi.fn(async () => ({ bundle: {}, idMap: new Map() })),
+    copySrdLibraries: vi.fn(async () => ({})),
 }));
 vi.mock('@/lib/server/demo/seed/world', () => ({
     seedWorld: vi.fn(async () => void h.calls.push('world')),
@@ -93,16 +93,18 @@ describe('demo seed module hooks', () => {
             '@/lib/server/demo/seed/build'
         );
 
-        const { DEMO_CAMPAIGN } = await import('@/data/example-demo-content');
+        const { demoPack } = await import('@/lib/server/demo/pack');
+
+        const { name, description, credits } = demoPack().campaign;
 
         await buildDemoCampaign({ campaignId: 'c1', userId: 'u1' });
 
         expect(h.update).toHaveBeenCalledWith({
             where: { id: 'c1' },
             data: expect.objectContaining({
-                name: DEMO_CAMPAIGN.name,
-                description: DEMO_CAMPAIGN.description,
-                credits: DEMO_CAMPAIGN.credits,
+                name,
+                description,
+                credits,
                 locale: 'en',
             }),
         });

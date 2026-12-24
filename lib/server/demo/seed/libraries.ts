@@ -1,21 +1,20 @@
 import type { Prisma } from '@prisma/client';
 
-import { clericSpellNames, extraHeroSheets, upsertHero } from './heroes';
+import { upsertHero } from './heroes';
 import type { DemoIds } from './ids';
-import { json, named, type NamedRow, picked, targetId } from './lib';
+import { json, type NamedRow, type SrdIdOf, type Tx } from './lib';
+import { rangerSpells } from './ranger';
+import { demoIdOf, resolveTokens } from './tokens';
 
-import {
-    DEMO_CAMPAIGN,
-    DEMO_EPIC_BOON,
-    DEMO_RULES,
-    DEMO_SRD_TEMPLATE_KEY,
-} from '@/data/example-demo-content';
 import { CampaignKind, CampaignVisibility } from '@/lib/constants/campaigns';
 import { prisma } from '@/lib/db';
+import type { DemoPack } from '@/lib/schemas/demo-pack';
+import { DEMO_RULES, DEMO_SOURCE, demoPack } from '@/lib/server/demo/pack';
 import type { DemoSeedHook } from '@/lib/server/systems/types';
 import {
     type Bundle,
     BUNDLE_TABLES,
+    type BundleTable,
     delegateOf,
 } from '@/lib/server/templates/bundle';
 import { exportCampaign } from '@/lib/server/templates/export-campaign';
@@ -26,15 +25,6 @@ import { spellProfilesOf } from '@/lib/server/templates/spell-profiles';
 import { baselineFromBundle } from '@/lib/server/templates/sync/hash';
 import { profilesOf } from '@/lib/server/templates/unit-profiles';
 import { templateKeyWhere } from '@/lib/utils/templates/registry';
-
-const DEMO_UNIT_NAMES = [
-    'Scout',
-    'Guard Captain',
-    'Priest Acolyte',
-    'Treant',
-    'Giant Wolf Spider',
-    'Lich',
-] as const;
 
 function removeMissingSpellChoices(
     value: unknown,
@@ -99,120 +89,33 @@ export async function removeUserCreatedRows(
     await tx.battleMap.deleteMany({ where: { campaignId } });
 }
 
-function rangerAtLevel20(bundle: Bundle, idMap: ReadonlyMap<string, string>) {
-    const ranger = named(bundle.classes as NamedRow[], 'Ranger', 'class');
-
-    const rangerId = idMap.get(ranger.id);
-
-    if (!rangerId)
-        throw new Error(
-            'Could not map the SRD Ranger class into the demo campaign.'
+const includedRows = (bundle: Bundle, kind: 'units' | 'spells') =>
+    DEMO_SOURCE.kinds[kind].map((slug) => {
+        const row = (bundle[kind] as Array<NamedRow & { slug?: string }>).find(
+            (candidate) => candidate.slug === slug
         );
 
-    const abilityScoreFeatId = targetId(
-        bundle.feats as NamedRow[],
-        idMap,
-        'Ability Score Improvement',
-        'feat'
-    );
+        if (!row)
+            throw new Error(
+                `Template “${DEMO_SOURCE.from}” has no row “${slug}” in ${kind}.`
+            );
 
-    const epicBoonId = targetId(
-        bundle.feats as NamedRow[],
-        idMap,
-        DEMO_EPIC_BOON,
-        'feat'
-    );
-
-    const archeryId = targetId(
-        bundle.feats as NamedRow[],
-        idMap,
-        'Archery',
-        'feat'
-    );
-
-    const rangerSpells = (
-        bundle.spells as Array<NamedRow & { lists?: string[]; level?: number }>
-    )
-        .filter(
-            (spell) =>
-                spell.lists?.includes('Ranger') && (spell.level ?? 0) <= 5
-        )
-        .slice(0, 15);
-
-    if (rangerSpells.length !== 15)
-        throw new Error(
-            `Expected 15 prepared SRD Ranger spells; found ${rangerSpells.length}.`
-        );
-
-    const asi = (score: string, secondScore?: string) =>
-        picked(abilityScoreFeatId, {
-            'ability-score-increase': [
-                { id: score },
-                ...(secondScore ? [{ id: secondScore }] : [{ id: score }]),
-            ],
-        });
-
-    const choices = {
-        'prepared-spells': rangerSpells.map((spell) => ({
-            id: idMap.get(spell.id) ?? spell.id,
-        })),
-        'fighting-style-2': [picked(archeryId)],
-        'ability-score-improvement-4': [asi('dexterity')],
-        'hunters-prey-3': [picked('colossus-slayer')],
-        'defensive-tactics-7': [picked('multiattack-defense')],
-        'ability-score-improvement-8': [asi('dexterity', 'wisdom')],
-        'ability-score-improvement-12': [asi('wisdom')],
-        'ability-score-improvement-16': [asi('wisdom')],
-        'epic-boon-19': [
-            picked(epicBoonId, {
-                'ability-score-increase': [{ id: 'wisdom' }],
-            }),
-        ],
-        'weapon-mastery-1': [{ id: 'longbow' }, { id: 'shortsword' }],
-        'deft-explorer-2': [{ id: 'perception' }],
-        'expertise-9': [{ id: 'nature' }, { id: 'stealth' }],
-    };
-
-    return {
-        classId: rangerId,
-        level: 20,
-        choices,
-    };
-}
+        return row;
+    });
 
 /** The part of the SRD bundle a demo copy gets: every reference inside it must resolve inside it. */
 export function demoBundleOf(
     sourceBundle: Bundle,
     hooks: readonly DemoSeedHook[]
 ): Bundle {
-    const rangerSpells = (
-        sourceBundle.spells as Array<
-            NamedRow & { lists?: string[]; level?: number }
-        >
-    )
-        .filter(
-            (spell) =>
-                spell.lists?.includes('Ranger') && (spell.level ?? 0) <= 5
-        )
-        .slice(0, 15);
-
-    if (rangerSpells.length !== 15)
-        throw new Error(
-            `Expected 15 prepared SRD Ranger spells; found ${rangerSpells.length}.`
-        );
-
-    const demoUnits = DEMO_UNIT_NAMES.map((name) =>
-        named(sourceBundle.units as NamedRow[], name, 'unit')
-    );
-
-    const clericSpells = clericSpellNames.map((name) =>
-        named(sourceBundle.spells as NamedRow[], name, 'spell')
-    );
-
     const used = referenceClosure(
         [...sourceBundle.units, ...sourceBundle.spells] as NamedRow[],
         new Set(
-            [...demoUnits, ...rangerSpells, ...clericSpells].map(({ id }) => id)
+            [
+                ...includedRows(sourceBundle, 'units'),
+                ...includedRows(sourceBundle, 'spells'),
+                ...rangerSpells(sourceBundle.spells),
+            ].map(({ id }) => id)
         )
     );
 
@@ -234,28 +137,75 @@ export function demoBundleOf(
     };
 }
 
-export async function copySrdLibraries(
-    campaignId: string,
-    userId: string,
-    ids: DemoIds,
-    hooks: readonly DemoSeedHook[]
-) {
+const srdIdsOf =
+    (bundle: Bundle, idMap: ReadonlyMap<string, string>): SrdIdOf =>
+    (table, name) => {
+        const rows = bundle[table as BundleTable] as NamedRow[] | undefined;
+
+        const row = rows?.find((candidate) => candidate.name === name);
+
+        const id = row && idMap.get(row.id);
+
+        if (!id)
+            throw new Error(`The demo copy has no ${table} row “${name}”.`);
+
+        return id;
+    };
+
+async function clearLibraries(tx: Tx, campaignId: string, ids: DemoIds) {
+    await removeUserCreatedRows(tx, campaignId, Object.values(ids.characters));
+    await tx.character.updateMany({
+        where: { campaignId },
+        data: {
+            backgroundId: null,
+            classes: json([]),
+            feats: json([]),
+            knownSpells: json([]),
+            backgroundChoices: json({}),
+            backgroundFeatPicks: json({}),
+            raceChoices: json({}),
+        },
+    });
+    await tx.campaignSourceSync.deleteMany({ where: { campaignId } });
+    await tx.unitProfile.deleteMany({ where: { campaignId } });
+    await tx.spellProfile.deleteMany({ where: { campaignId } });
+
+    for (const table of [...BUNDLE_TABLES].reverse())
+        await delegateOf(tx, table).deleteMany({ where: { campaignId } });
+}
+
+async function officialSource() {
     const source = await prisma.campaign.findFirst({
         where: {
             kind: CampaignKind.TEMPLATE,
             visibility: CampaignVisibility.OFFICIAL,
-            AND: [
-                templateKeyWhere([DEMO_SRD_TEMPLATE_KEY]),
-                templateLocaleWhere(),
-            ],
+            AND: [templateKeyWhere([DEMO_SOURCE.from]), templateLocaleWhere()],
         },
         select: { id: true, credits: true },
     });
 
     if (!source)
         throw new Error(
-            `Official template “${DEMO_SRD_TEMPLATE_KEY}” was not found.`
+            `Official template “${DEMO_SOURCE.from}” was not found.`
         );
+
+    return source;
+}
+
+/** Copies the SRD rows of the demo, builds the heroes on them and returns the pack with every token resolved. */
+export async function copySrdLibraries(
+    {
+        campaignId,
+        userId,
+        ids,
+    }: { campaignId: string; userId: string; ids: DemoIds },
+    hooks: readonly DemoSeedHook[]
+): Promise<DemoPack> {
+    const source = await officialSource();
+
+    const { campaign } = demoPack();
+
+    const { maxLevel } = campaign;
 
     const demoBundle = demoBundleOf(
         await exportCampaign(prisma, source.id),
@@ -264,69 +214,31 @@ export async function copySrdLibraries(
 
     const campaignBundle: Bundle = {
         ...demoBundle,
-        settings: {
-            ...demoBundle.settings,
-            maxLevel: 20,
-            allowPlayerEdit: false,
-        },
+        settings: { ...demoBundle.settings, maxLevel, allowPlayerEdit: false },
         rules: DEMO_RULES,
     };
 
     return prisma.$transaction(
         async (tx) => {
-            await removeUserCreatedRows(
-                tx,
-                campaignId,
-                Object.values(ids.characters)
-            );
-            await tx.character.updateMany({
-                where: { campaignId },
-                data: {
-                    backgroundId: null,
-                    classes: json([]),
-                    feats: json([]),
-                    knownSpells: json([]),
-                    backgroundChoices: json({}),
-                    backgroundFeatPicks: json({}),
-                    raceChoices: json({}),
-                },
-            });
-            await tx.campaignSourceSync.deleteMany({ where: { campaignId } });
-            await tx.unitProfile.deleteMany({ where: { campaignId } });
-            await tx.spellProfile.deleteMany({ where: { campaignId } });
-
-            for (const table of [...BUNDLE_TABLES].reverse()) {
-                await delegateOf(tx, table).deleteMany({
-                    where: { campaignId },
-                });
-            }
+            await clearLibraries(tx, campaignId, ids);
 
             const imported = await importBundle(tx, campaignBundle, campaignId);
 
-            const classEntry = rangerAtLevel20(demoBundle, imported.idMap);
+            const srdId = srdIdsOf(demoBundle, imported.idMap);
 
-            const soldier = targetId(
-                demoBundle.backgrounds as NamedRow[],
-                imported.idMap,
-                'Soldier',
-                'background'
-            );
-
-            const alert = targetId(
-                demoBundle.feats as NamedRow[],
-                imported.idMap,
-                'Alert',
-                'feat'
-            );
+            const pack = resolveTokens(demoPack(), {
+                demo: (path) => demoIdOf(ids, path),
+                srd: srdId,
+            });
 
             await tx.campaign.update({
                 where: { id: campaignId },
                 data: {
                     createdFromId: source.id,
-                    maxLevel: 20,
+                    maxLevel,
                     rules: json(DEMO_RULES),
                     allowPlayerEdit: false,
-                    credits: [DEMO_CAMPAIGN.credits, source.credits]
+                    credits: [campaign.credits, source.credits]
                         .filter(Boolean)
                         .join('\n\n'),
                 },
@@ -341,77 +253,16 @@ export async function copySrdLibraries(
                 },
             });
 
-            const heroCtx = {
-                campaignId,
-                userId,
-                rules: DEMO_RULES,
-                maxLevel: 20,
-            };
+            for (const hero of pack.heroes)
+                await upsertHero(tx, hero, {
+                    campaignId,
+                    userId,
+                    maxLevel,
+                    srdId,
+                    rangerSpells: rangerSpells(demoBundle.spells),
+                });
 
-            await upsertHero(
-                tx,
-                {
-                    id: ids.characters.scout,
-                    name: 'Lark, trail scout',
-                    race: 'Human',
-                    background: 'Soldier',
-                    backgroundId: soldier,
-                    entry: classEntry,
-                    subclassName: 'Hunter',
-                    scores: {
-                        strength: 12,
-                        dexterity: 20,
-                        constitution: 14,
-                        intelligence: 10,
-                        wisdom: 20,
-                        charisma: 8,
-                    },
-                    armorClass: 17,
-                    initiative: 5,
-                    savingThrows: { strength: true, dexterity: true },
-                    skills: {
-                        athletics: true,
-                        intimidation: true,
-                        nature: true,
-                        perception: true,
-                        stealth: true,
-                        animalHandling: true,
-                    },
-                    spellcastingAbility: 'wisdom',
-                    knownSpells: classEntry.choices['prepared-spells'].map(
-                        (spell) => spell.id
-                    ),
-                    languages: ['Common', 'Elvish', 'Dwarvish'],
-                    backgroundChoices: json({
-                        'ability-scores': [
-                            { id: 'dexterity' },
-                            { id: 'dexterity' },
-                            { id: 'constitution' },
-                        ],
-                        'gaming-set': [{ id: 'dice-set' }],
-                    }),
-                    raceChoices: json({
-                        skillful: [{ id: 'animalHandling' }],
-                        versatile: [{ id: alert }],
-                    }),
-                },
-                heroCtx
-            );
-
-            for (const sheet of extraHeroSheets(
-                demoBundle,
-                imported.idMap,
-                ids
-            ))
-                await upsertHero(tx, sheet, heroCtx);
-
-            return {
-                sourceId: source.id,
-                unitCount: demoBundle.units.length,
-                spellCount: demoBundle.spells.length,
-                idMap: imported.idMap,
-                bundle: demoBundle,
-            };
+            return pack;
         },
         { timeout: 120_000, maxWait: 10_000 }
     );

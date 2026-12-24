@@ -2,8 +2,8 @@
 import { assertSeedTarget } from '../shared/seed-target';
 
 import '@/lib/utils/rules/systems/registry';
-import { demoIds } from '@/data/example-demo-content';
 import { prisma } from '@/lib/db';
+import { demoIds } from '@/lib/server/demo/seed/ids';
 
 const PATH = [
     { x: 0.22, y: 0.62 },

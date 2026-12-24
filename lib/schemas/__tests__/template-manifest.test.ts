@@ -13,7 +13,7 @@ const real = (key: string) =>
     );
 
 describe('TemplateManifestSchema', () => {
-    it.each(['srd-5.2', 'grim-d100', 'srd-5.2-empty', 'grim-d100-empty'])(
+    it.each(['srd-5.2', 'grim-d100', 'srd-5.2-empty', 'grim-d100-empty', 'demo-5e'])(
         'accepts the real %s manifest',
         (key) => {
             expect(TemplateManifestSchema.safeParse(real(key)).success).toBe(

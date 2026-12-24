@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { demoIds } from '@/data/example-demo-content';
+import { demoIds } from '@/lib/server/demo/seed/ids';
 import { AbilitiesSchema } from '@/lib/utils/abilities/schema/ability';
 import { artifactSetsDemoSeed } from '@/systems/artifactsets/server/demo-seed';
 

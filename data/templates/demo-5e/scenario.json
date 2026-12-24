@@ -1,0 +1,1658 @@
+{
+  "arc": "The Bell Beneath Briarwood",
+  "pages": [
+    {
+      "id": "demo:pages.scene",
+      "kind": "scene",
+      "title": "The Bell Beneath Briarwood",
+      "subtitle": "A 5e adventure of listening, roots and second chances",
+      "searchText": "Alderwake Ivo Tamsin listening grove three bowls Briar Warden maze Root Vault",
+      "content": {
+        "legend": [
+          {
+            "kind": "read",
+            "label": "Read aloud",
+            "color": "#d8c99e"
+          },
+          {
+            "kind": "choice",
+            "label": "Player choice",
+            "color": "#7ca995"
+          },
+          {
+            "kind": "shadow",
+            "label": "GM secret",
+            "color": "#a85a4b"
+          }
+        ],
+        "sections": [
+          {
+            "id": "demo:sections.village",
+            "title": "A bell that cannot ring",
+            "played": false,
+            "icon": "scene",
+            "marker": {
+              "mapId": "demo:maps.world",
+              "markerId": "demo:markers.village"
+            },
+            "reveal": {
+              "mode": "manual"
+            },
+            "rows": [
+              {
+                "id": "demo:rows.village",
+                "story": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "readAloud",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "Alderwake's mill wheel turns in a dry creek. Three empty bell ropes sway above the square."
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "image",
+                      "attrs": {
+                        "mediaId": "000000000000000000000001",
+                        "src": "/example-demo/maps/alderwake.jpg",
+                        "alt": "Map of Alderwake and the surrounding wood",
+                        "caption": "Alderwake sits where the old creek enters Briarwood."
+                      }
+                    },
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Bellmaker Ivo Pell keeps a brass tuning pin in his apron. "
+                        },
+                        {
+                          "type": "mention",
+                          "attrs": {
+                            "type": "acquaintance",
+                            "id": "demo:acquaintances.ivo",
+                            "label": "Ivo Pell"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": " says the old tones name spring, branch, then stone."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Courier Tamsin heard a fourth note from beyond the creek. "
+                        },
+                        {
+                          "type": "mention",
+                          "attrs": {
+                            "type": "acquaintance",
+                            "id": "demo:acquaintances.tamsin",
+                            "label": "Tamsin Reed"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": " points toward the listening grove."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "callout",
+                      "attrs": {
+                        "kind": "choice",
+                        "title": "Ask around"
+                      },
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "Persuasion or a kind offer earns a map of the safe creek crossing."
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "notes": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Mara Venn vanished before dawn. Ivo's tuning pin can silence the Warden later.",
+                          "marks": [
+                            {
+                              "type": "secret"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "demo:sections.puzzle",
+            "title": "The three listening bowls",
+            "played": false,
+            "icon": "choice",
+            "marker": {
+              "mapId": "demo:maps.world",
+              "markerId": "demo:markers.grove"
+            },
+            "rows": [
+              {
+                "id": "demo:rows.puzzle",
+                "story": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Three bowls stand before a root-bound gate: a droplet, a leaf, and a mountain."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "bulletList",
+                      "content": [
+                        {
+                          "type": "listItem",
+                          "content": [
+                            {
+                              "type": "paragraph",
+                              "content": [
+                                {
+                                  "type": "text",
+                                  "text": "Droplet: the spring's clear note"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "listItem",
+                          "content": [
+                            {
+                              "type": "paragraph",
+                              "content": [
+                                {
+                                  "type": "text",
+                                  "text": "Leaf: the branch's hollow note"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "listItem",
+                          "content": [
+                            {
+                              "type": "paragraph",
+                              "content": [
+                                {
+                                  "type": "text",
+                                  "text": "Mountain: the stone's low note"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "callout",
+                      "attrs": {
+                        "kind": "check",
+                        "title": "Listen first"
+                      },
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "A successful DC 12 Wisdom (Perception) check hears the intended sequence in the creek: droplet, leaf, mountain."
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "table",
+                      "content": [
+                        {
+                          "type": "tableRow",
+                          "content": [
+                            {
+                              "type": "tableHeader",
+                              "content": [
+                                {
+                                  "type": "paragraph",
+                                  "content": [
+                                    {
+                                      "type": "text",
+                                      "text": "Symbol"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "tableHeader",
+                              "content": [
+                                {
+                                  "type": "paragraph",
+                                  "content": [
+                                    {
+                                      "type": "text",
+                                      "text": "Clue"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "tableRow",
+                          "content": [
+                            {
+                              "type": "tableCell",
+                              "content": [
+                                {
+                                  "type": "paragraph",
+                                  "content": [
+                                    {
+                                      "type": "text",
+                                      "text": "Droplet"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "tableCell",
+                              "content": [
+                                {
+                                  "type": "paragraph",
+                                  "content": [
+                                    {
+                                      "type": "text",
+                                      "text": "The spring comes first"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "tableRow",
+                          "content": [
+                            {
+                              "type": "tableCell",
+                              "content": [
+                                {
+                                  "type": "paragraph",
+                                  "content": [
+                                    {
+                                      "type": "text",
+                                      "text": "Leaf"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "tableCell",
+                              "content": [
+                                {
+                                  "type": "paragraph",
+                                  "content": [
+                                    {
+                                      "type": "text",
+                                      "text": "The branch follows water"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "notes": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "callout",
+                      "attrs": {
+                        "kind": "shadow",
+                        "title": "No wrong answer hurts"
+                      },
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "A wrong sequence chimes gently and makes the correct bowl glow for a heartbeat."
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "demo:sections.grove",
+            "title": "The Warden stirs",
+            "played": false,
+            "icon": "battle",
+            "reveal": {
+              "mode": "afterSection",
+              "pageId": "demo:pages.scene",
+              "sectionId": "demo:sections.puzzle"
+            },
+            "rows": [
+              {
+                "id": "demo:rows.battle",
+                "battleId": "demo:battles.grove",
+                "slide": {
+                  "deckId": "demo:deck",
+                  "slideId": "grove-slide"
+                },
+                "story": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "The roots part. "
+                        },
+                        {
+                          "type": "mention",
+                          "attrs": {
+                            "type": "acquaintance",
+                            "id": "demo:acquaintances.mara",
+                            "label": "Mara Venn"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": " is bound inside a silver-glass clearing while the Briar Warden guards the broken fork."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "callout",
+                      "attrs": {
+                        "kind": "event",
+                        "title": "Combat or repair"
+                      },
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "Run the prepared Briar Warden encounter, or offer Ivo's pin and call Mara by name."
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "notes": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "A repaired fork makes a clear triad. A damaged one hums only the lowest note."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "marker": {
+                  "mapId": "demo:maps.world",
+                  "markerId": "demo:markers.grove"
+                }
+              }
+            ]
+          },
+          {
+            "id": "demo:sections.finale",
+            "title": "Through the root maze",
+            "played": false,
+            "icon": "journey",
+            "marker": {
+              "mapId": "demo:maps.world",
+              "markerId": "demo:markers.vault"
+            },
+            "rows": [
+              {
+                "id": "demo:rows.maze",
+                "battleId": "demo:battles.maze",
+                "story": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "An echo repeats each footstep a second late. The center dais lies beyond the shifting corridors."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "orderedList",
+                      "content": [
+                        {
+                          "type": "listItem",
+                          "content": [
+                            {
+                              "type": "paragraph",
+                              "content": [
+                                {
+                                  "type": "text",
+                                  "text": "Follow the echo that returns once."
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "listItem",
+                          "content": [
+                            {
+                              "type": "paragraph",
+                              "content": [
+                                {
+                                  "type": "text",
+                                  "text": "Turn toward the colder stone."
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "listItem",
+                          "content": [
+                            {
+                              "type": "paragraph",
+                              "content": [
+                                {
+                                  "type": "text",
+                                  "text": "Meet the Warden at the heart."
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "callout",
+                      "attrs": {
+                        "kind": "choice",
+                        "title": "Choose your approach"
+                      },
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "The maze encounter can be fought, bypassed with the tone sequence, or negotiated with the names of the keepers."
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "notes": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "The labyrinth mode keeps its own maze map and escape markers."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "demo:sections.dialogue",
+            "title": "Tamsin's lantern tale",
+            "played": false,
+            "icon": "dialogue",
+            "rows": [
+              {
+                "id": "demo-row-dialogue",
+                "story": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Tamsin explains how a lantern crossed the creek without making a reflection. She offers to guide the party to the grove."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "notes": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Let the players ask questions; this is a chance to make the route feel safe and lived in."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "demo:sections.rest",
+            "title": "A pause by Silver Creek",
+            "played": false,
+            "icon": "rest",
+            "rows": [
+              {
+                "id": "demo-row-rest",
+                "story": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "A short rest beside the creek lets the party hear the three notes in the water."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "notes": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Use the pause to recap clues and invite plans before the final approach."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "demo:sections.secret",
+            "title": "Mara's hidden warning",
+            "played": false,
+            "icon": "secret",
+            "rows": [
+              {
+                "id": "demo-row-secret",
+                "story": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "The silver moss grows toward the fork, not toward the Warden. The guardian is reacting to the broken instrument."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "notes": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Secret: Mara knows the Warden was built by the first bellmakers to protect the spring."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "demo:sections.prep",
+            "title": "Before the trail",
+            "played": false,
+            "icon": "prep",
+            "rows": [
+              {
+                "id": "demo-row-prep",
+                "story": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "The party can stock up in Alderwake and choose whether to follow the creek or the marked north trail."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "notes": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Keep the opening flexible; let player choices determine whether the dialogue or puzzle scene comes first."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "demo:pages.notes",
+      "kind": "note",
+      "title": "GM notes · running the one-shot",
+      "subtitle": "Pacing, NPC cues and alternate outcomes",
+      "searchText": "GM notes NPC pacing Warden outcomes",
+      "content": {
+        "legend": [],
+        "sections": [
+          {
+            "id": "demo:sections.notes",
+            "title": "Running the one-shot",
+            "played": false,
+            "icon": "prep",
+            "rows": [
+              {
+                "id": "demo-note-structure",
+                "story": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Aim for two hours. Let Alderwake establish the missing bell, use the grove puzzle to reward listening, and make the vault a brief climax."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "notes": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "demo-note-npcs",
+                "story": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Mara is observant and calm; Ivo is blunt but generous; Tamsin is eager to prove she can guide the party."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "notes": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "demo-note-outcomes",
+                "story": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "The Warden can be defeated, repaired, or befriended. Any ending restores the spring and returns the bell's three notes."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "notes": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "demo-note-editor",
+                "story": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "heading",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Editor examples"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "say",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "The grove answers in three notes.",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            },
+                            {
+                              "type": "italic"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Pause for the reply."
+                        },
+                        {
+                          "type": "hardBreak"
+                        },
+                        {
+                          "type": "text",
+                          "text": "Then offer the players a choice."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "The keeper's mark: "
+                        },
+                        {
+                          "type": "token",
+                          "attrs": {
+                            "color": "green"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": "a living leaf"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "callout",
+                      "attrs": {
+                        "kind": "artifact",
+                        "title": "Tuning pin"
+                      },
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "A small brass tool, carried by Ivo."
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "callout",
+                      "attrs": {
+                        "kind": "token",
+                        "title": "Keeper's mark"
+                      },
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "The silver leaf token opens the gate."
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "callout",
+                      "attrs": {
+                        "kind": "hero",
+                        "title": "Mara's promise"
+                      },
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "She will guide the party safely home."
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "callout",
+                      "attrs": {
+                        "kind": "goal",
+                        "title": "Restore the bell"
+                      },
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "Repair the tuning fork or quiet the Warden."
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "callout",
+                      "attrs": {
+                        "kind": "confide",
+                        "title": "Secret"
+                      },
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "Mara knows the Warden's name."
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "notes": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Secret: let a patient party meet the Warden without combat.",
+                          "marks": [
+                            {
+                              "type": "secret"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "demo:pages.road",
+      "kind": "scene",
+      "title": "The Road to the Grove",
+      "subtitle": "Supplies, a crossing and a ruined tower",
+      "searchText": "Alderwake bazaar Ivo Tamsin crossing lantern bell tower Lark",
+      "content": {
+        "legend": [],
+        "sections": [
+          {
+            "id": "demo-road-bazaar",
+            "title": "The Alderwake bazaar",
+            "played": false,
+            "icon": "prep",
+            "marker": {
+              "mapId": "demo:maps.world",
+              "markerId": "demo:markers.village"
+            },
+            "rows": [
+              {
+                "id": "demo-road-row-bazaar",
+                "story": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Stalls sell lamp oil, rope and bell wire. "
+                        },
+                        {
+                          "type": "mention",
+                          "attrs": {
+                            "type": "acquaintance",
+                            "id": "demo:acquaintances.ivo",
+                            "label": "Ivo Pell"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": " lends the party "
+                        },
+                        {
+                          "type": "mention",
+                          "attrs": {
+                            "type": "artifact",
+                            "id": "demo:artifacts.pin",
+                            "label": "Ivo's Tuning Pin"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": " and warns that a "
+                        },
+                        {
+                          "type": "mention",
+                          "attrs": {
+                            "type": "unit",
+                            "id": "srd:units.Scout",
+                            "label": "Scout"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": " went into the wood and has not returned."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "callout",
+                      "attrs": {
+                        "kind": "artifact",
+                        "title": "Tuning pin"
+                      },
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "A brass pin that hums the missing note."
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "notes": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Ivo prices fairly. Let heroes haggle or trade stories for supplies."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "demo-road-crossing",
+            "title": "The old stone crossing",
+            "played": false,
+            "icon": "journey",
+            "marker": {
+              "mapId": "demo:maps.world",
+              "markerId": "demo:markers.crossing"
+            },
+            "rows": [
+              {
+                "id": "demo-road-row-crossing",
+                "story": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "A moss-covered crossing lies where the creek bends. "
+                        },
+                        {
+                          "type": "mention",
+                          "attrs": {
+                            "type": "acquaintance",
+                            "id": "demo:acquaintances.tamsin",
+                            "label": "Tamsin Reed"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": " points out a lantern, the "
+                        },
+                        {
+                          "type": "mention",
+                          "attrs": {
+                            "type": "artifact",
+                            "id": "demo:artifacts.lantern",
+                            "label": "Silverglass Lantern"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": ", abandoned on a flat stone."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "callout",
+                      "attrs": {
+                        "kind": "check",
+                        "title": "Safe passage"
+                      },
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "A DC 10 Wisdom (Survival) check finds the dry stones."
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "notes": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "demo-road-tower",
+            "title": "The old bell tower",
+            "played": false,
+            "icon": "secret",
+            "marker": {
+              "mapId": "demo:maps.world",
+              "markerId": "demo:markers.tower"
+            },
+            "rows": [
+              {
+                "id": "demo-road-row-tower",
+                "slide": {
+                  "deckId": "demo:deckRoad",
+                  "slideId": "road-tower"
+                },
+                "story": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Inside the ruined tower hangs a cracked bell. "
+                        },
+                        {
+                          "type": "mention",
+                          "attrs": {
+                            "type": "character",
+                            "id": "demo:characters.scout",
+                            "label": "Lark"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": " notices fresh marks of a tuning fork on the stones."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "notes": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "The marks lead north to the Listening Grove.",
+                          "marks": [
+                            {
+                              "type": "secret"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "demo:pages.epilogue",
+      "kind": "scene",
+      "title": "Echoes of the Warden",
+      "subtitle": "Keeper marks, the lich and the ringing bell",
+      "searchText": "Warden Treant hammer leaf ring lich Mara bell",
+      "content": {
+        "legend": [],
+        "sections": [
+          {
+            "id": "demo-epi-warden",
+            "title": "The Warden speaks",
+            "played": false,
+            "icon": "dialogue",
+            "marker": {
+              "mapId": "demo:maps.world",
+              "markerId": "demo:markers.vault"
+            },
+            "rows": [
+              {
+                "id": "demo-epi-row-warden",
+                "battleId": "demo:battles.grove",
+                "story": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "The "
+                        },
+                        {
+                          "type": "mention",
+                          "attrs": {
+                            "type": "unit",
+                            "id": "srd:units.Treant",
+                            "label": "Briar Warden"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": " lowers its branches. It recognises the three keeper marks: "
+                        },
+                        {
+                          "type": "mention",
+                          "attrs": {
+                            "type": "artifact",
+                            "id": "demo:artifacts.hammer",
+                            "label": "Bellmaker's Hammer"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": ", "
+                        },
+                        {
+                          "type": "mention",
+                          "attrs": {
+                            "type": "artifact",
+                            "id": "demo:artifacts.leaf",
+                            "label": "Keeper's Silver Leaf"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": " and "
+                        },
+                        {
+                          "type": "mention",
+                          "attrs": {
+                            "type": "artifact",
+                            "id": "demo:artifacts.ring",
+                            "label": "Ring of Listening Roots"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": "."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "notes": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "If the party wears all three, the Warden stands down."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "demo-epi-lich",
+            "title": "The echo below the vault",
+            "played": false,
+            "icon": "battle",
+            "marker": {
+              "mapId": "demo:maps.world",
+              "markerId": "demo:markers.vault"
+            },
+            "rows": [
+              {
+                "id": "demo-epi-row-lich",
+                "battleId": "demo:battles.maze",
+                "story": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "A "
+                        },
+                        {
+                          "type": "mention",
+                          "attrs": {
+                            "type": "unit",
+                            "id": "srd:units.Lich",
+                            "label": "lich"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": " is bound to the vault by the same notes. Lark can set an "
+                        },
+                        {
+                          "type": "mention",
+                          "attrs": {
+                            "type": "spell",
+                            "id": "srd:spells.Alarm",
+                            "label": "Alarm"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": " ward at the entrance while the party closes in."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "notes": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "demo-epi-bell",
+            "title": "The bell rings again",
+            "played": false,
+            "icon": "rest",
+            "rows": [
+              {
+                "id": "demo-epi-row-bell",
+                "story": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Back in Alderwake, "
+                        },
+                        {
+                          "type": "mention",
+                          "attrs": {
+                            "type": "acquaintance",
+                            "id": "demo:acquaintances.mara",
+                            "label": "Mara Venn"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": " stands beside Ivo as the three bells ring the old triad."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "notes": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "demo:pages.handouts",
+      "kind": "note",
+      "title": "Handouts and rumours",
+      "subtitle": "What the village says",
+      "searchText": "rumours handouts Alderwake grove vault",
+      "content": {
+        "legend": [],
+        "sections": [
+          {
+            "id": "demo-handouts-rumours",
+            "title": "Rumours in Alderwake",
+            "played": false,
+            "icon": "prep",
+            "marker": {
+              "mapId": "demo:maps.world",
+              "markerId": "demo:markers.village"
+            },
+            "rows": [
+              {
+                "id": "demo-handouts-row-rumours",
+                "story": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "bulletList",
+                      "content": [
+                        {
+                          "type": "listItem",
+                          "content": [
+                            {
+                              "type": "paragraph",
+                              "content": [
+                                {
+                                  "type": "text",
+                                  "text": "The bells fell silent the night the spring dried."
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "listItem",
+                          "content": [
+                            {
+                              "type": "paragraph",
+                              "content": [
+                                {
+                                  "type": "text",
+                                  "text": "Mara Venn was last seen walking toward "
+                                },
+                                {
+                                  "type": "mention",
+                                  "attrs": {
+                                    "type": "marker",
+                                    "id": "demo:markers.grove",
+                                    "label": "the Listening Grove"
+                                  }
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "."
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "listItem",
+                          "content": [
+                            {
+                              "type": "paragraph",
+                              "content": [
+                                {
+                                  "type": "text",
+                                  "text": "Travellers hear a fourth note near "
+                                },
+                                {
+                                  "type": "mention",
+                                  "attrs": {
+                                    "type": "marker",
+                                    "id": "demo:markers.vault",
+                                    "label": "the Root Vault"
+                                  }
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "."
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "notes": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "decks": [
+    {
+      "id": "demo:deck",
+      "title": "Listening Grove · music and map",
+      "scenarioPageId": "demo:pages.scene",
+      "slides": [
+        {
+          "id": "grove-slide",
+          "imageUrl": "/example-demo/maps/grove.jpg",
+          "title": "The listening bowls",
+          "caption": "Sound the notes: droplet, leaf, mountain.",
+          "trackId": "demo:tracks.ambience"
+        },
+        {
+          "id": "grove-puzzle",
+          "imageUrl": "/example-demo/maps/grove.jpg",
+          "title": "Three-tone gate",
+          "kind": "puzzle",
+          "puzzle": {
+            "cut": "organic",
+            "count": 12,
+            "seed": 5321,
+            "imageWidth": 3000,
+            "imageHeight": 3256
+          },
+          "trackId": "demo:tracks.ambience"
+        }
+      ]
+    },
+    {
+      "id": "demo:deckRoad",
+      "title": "Alderwake and the road",
+      "scenarioPageId": "demo:pages.road",
+      "slides": [
+        {
+          "id": "road-village",
+          "imageUrl": "/example-demo/maps/alderwake.jpg",
+          "title": "Alderwake",
+          "caption": "Three bell ropes, no bells.",
+          "trackId": "demo:tracks.campfire"
+        },
+        {
+          "id": "road-world",
+          "imageUrl": "/example-demo/maps/world.jpg",
+          "title": "Briarwood and the creek",
+          "caption": "The road runs from the village to the grove.",
+          "trackId": "demo:tracks.campfire"
+        },
+        {
+          "id": "road-tower",
+          "imageUrl": "/example-demo/maps/vault.jpg",
+          "title": "The ruined bell tower",
+          "caption": "A cracked bell and fresh tuning marks.",
+          "trackId": "demo:tracks.whisper"
+        }
+      ]
+    }
+  ],
+  "acquaintances": [
+    {
+      "id": "demo:acquaintances.mara",
+      "kind": "npc",
+      "name": "Mara Venn",
+      "description": "A patient trail keeper who can read the old listening marks.",
+      "sourcePageId": "demo:pages.scene",
+      "sourceSectionId": "demo:sections.grove"
+    },
+    {
+      "id": "demo:acquaintances.ivo",
+      "kind": "npc",
+      "name": "Ivo Pell",
+      "description": "A blunt, kind bellmaker who knows the old three-note rhyme.",
+      "sourcePageId": "demo:pages.scene",
+      "sourceSectionId": "demo:sections.village"
+    },
+    {
+      "id": "demo:acquaintances.tamsin",
+      "kind": "npc",
+      "name": "Tamsin Reed",
+      "description": "An eager courier who saw lanterns move against the wind.",
+      "sourcePageId": "demo:pages.scene",
+      "sourceSectionId": "demo:sections.village"
+    }
+  ]
+}

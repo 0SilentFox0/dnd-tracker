@@ -1,0 +1,76 @@
+[
+  {
+    "id": "demo:quests.bell",
+    "title": "Restore the silent bell",
+    "description": "Alderwake's three bells have gone mute. Find out why and make the village ring again.",
+    "kind": "main",
+    "status": "active",
+    "visible": true,
+    "notes": "Ivo suspects the broken fork beyond the creek.",
+    "reward": "The thanks of Alderwake and the Bellmaker’s Hammer",
+    "markerId": "demo:markers.village",
+    "objectives": [
+      {
+        "title": "Speak with Ivo Pell and Tamsin Reed",
+        "completed": true,
+        "visible": true
+      },
+      {
+        "title": "Solve the three listening bowls",
+        "completed": false,
+        "visible": true
+      },
+      {
+        "title": "Quiet or repair the Briar Warden",
+        "completed": false,
+        "visible": true
+      }
+    ]
+  },
+  {
+    "id": "demo:quests.creek",
+    "title": "Cross Silver Creek",
+    "description": "Tamsin saw a lantern cross the creek without a reflection. Find a safe crossing.",
+    "kind": "side",
+    "status": "completed",
+    "visible": true,
+    "notes": "",
+    "reward": "Silverglass Lantern",
+    "markerId": "demo:markers.crossing",
+    "objectives": [
+      {
+        "title": "Find the old stone crossing",
+        "completed": true,
+        "visible": true
+      },
+      {
+        "title": "Follow the lantern light to the grove",
+        "completed": true,
+        "visible": true
+      }
+    ]
+  },
+  {
+    "id": "demo:quests.warden",
+    "title": "Who built the Warden?",
+    "description": "The first bellmakers built the Warden to guard the spring. Mara knows more than she says.",
+    "kind": "main",
+    "status": "active",
+    "visible": false,
+    "notes": "Reveal only after the party meets Mara in the grove.",
+    "reward": "Keeper of the Three Notes set",
+    "markerId": "demo:markers.vault",
+    "objectives": [
+      {
+        "title": "Read Mara's hidden warning",
+        "completed": false,
+        "visible": true
+      },
+      {
+        "title": "Reach the dais in the Root Vault",
+        "completed": false,
+        "visible": false
+      }
+    ]
+  }
+]

@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 
 import { leakedIds } from '../lib/export';
 import {
+    assertCatalogPack,
+    listCatalogKeys,
     listPackKeys,
     packPath,
     readManifest,
@@ -22,7 +24,7 @@ import {
 const keys = Object.keys(TEMPLATE_REGISTRY);
 
 describe('every pack of data/templates', () => {
-    it.each(keys)('%s: validates without errors', (key) => {
+    it.each(listPackKeys())('%s: validates without errors', (key) => {
         expect(
             validatePack(readPack(key))
                 .filter((issue) => issue.level === 'error')
@@ -39,9 +41,21 @@ describe('every pack of data/templates', () => {
     });
 
     it('registry, folders and generated manifests list the same packs', () => {
-        expect(listPackKeys()).toEqual([...keys].sort());
+        expect(listCatalogKeys()).toEqual([...keys].sort());
         expect(Object.keys(MANIFESTS).sort()).toEqual([...keys].sort());
     });
+
+    it('the demo pack is internal, so the catalog does not know it', () => {
+        expect(listPackKeys()).toContain('demo-5e');
+        expect(keys).not.toContain('demo-5e');
+        expect(() => assertCatalogPack(readManifest('demo-5e'))).toThrow(
+            /internal/
+        );
+    });
+
+    it.each(keys)('%s: may be imported and published', (key) =>
+        expect(() => assertCatalogPack(readManifest(key))).not.toThrow()
+    );
 
     it.each(keys)('%s: the registry manifest is the manifest file', (key) => {
         expect(TEMPLATE_REGISTRY[key]).toEqual(readManifest(key));

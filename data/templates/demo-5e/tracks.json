@@ -1,0 +1,32 @@
+[
+  {
+    "id": "demo:tracks.ambience",
+    "title": "1 hour of Ambient Fantasy Music | Enchanted Forest",
+    "category": "Ambience",
+    "youtubeId": "uHD_AnjCRtc"
+  },
+  {
+    "id": "demo:tracks.campfire",
+    "title": "Campfire in the Forest",
+    "category": "Ambience",
+    "youtubeId": "8KrLtLr-Gy8"
+  },
+  {
+    "id": "demo:tracks.choir",
+    "title": "Choir of the Grove",
+    "category": "Ambience",
+    "youtubeId": "1FRMWSraCfY"
+  },
+  {
+    "id": "demo:tracks.whisper",
+    "title": "Whispers in the Roots",
+    "category": "Mystery",
+    "youtubeId": "8T-f-e6hZZg"
+  },
+  {
+    "id": "demo:tracks.battle",
+    "title": "Epic Evil 2",
+    "category": "Battle",
+    "youtubeId": "4NDfNmfdhTM"
+  }
+]

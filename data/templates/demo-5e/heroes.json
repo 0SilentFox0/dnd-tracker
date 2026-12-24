@@ -1,0 +1,364 @@
+[
+  {
+    "id": "demo:characters.scout",
+    "name": "Lark, trail scout",
+    "race": "Human",
+    "background": "Soldier",
+    "class": "Ranger",
+    "subclass": "Hunter",
+    "level": 20,
+    "choices": "ranger-20",
+    "scores": {
+      "strength": 12,
+      "dexterity": 20,
+      "constitution": 14,
+      "intelligence": 10,
+      "wisdom": 20,
+      "charisma": 8
+    },
+    "armorClass": 17,
+    "initiative": 5,
+    "savingThrows": {
+      "strength": true,
+      "dexterity": true
+    },
+    "skills": {
+      "athletics": true,
+      "intimidation": true,
+      "nature": true,
+      "perception": true,
+      "stealth": true,
+      "animalHandling": true
+    },
+    "spellcastingAbility": "wisdom",
+    "languages": [
+      "Common",
+      "Elvish",
+      "Dwarvish"
+    ],
+    "backgroundChoices": {
+      "ability-scores": [
+        {
+          "id": "dexterity"
+        },
+        {
+          "id": "dexterity"
+        },
+        {
+          "id": "constitution"
+        }
+      ],
+      "gaming-set": [
+        {
+          "id": "dice-set"
+        }
+      ]
+    },
+    "raceChoices": {
+      "skillful": [
+        {
+          "id": "animalHandling"
+        }
+      ],
+      "versatile": [
+        {
+          "id": "srd:feats.Alert"
+        }
+      ]
+    }
+  },
+  {
+    "id": "demo:characters.fighter",
+    "name": "Brask Stonehelm, shield captain",
+    "race": "Dwarf",
+    "background": "Criminal",
+    "class": "Fighter",
+    "subclass": "Champion",
+    "level": 5,
+    "choices": {
+      "fighting-style-1": [
+        {
+          "id": "srd:feats.Defense"
+        }
+      ],
+      "weapon-mastery-1": [
+        {
+          "id": "greatsword"
+        },
+        {
+          "id": "handaxe"
+        },
+        {
+          "id": "javelin"
+        },
+        {
+          "id": "longbow"
+        }
+      ],
+      "ability-score-improvement-4": [
+        {
+          "id": "srd:feats.Ability Score Improvement",
+          "picks": {
+            "ability-score-increase": [
+              {
+                "id": "strength"
+              },
+              {
+                "id": "strength"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "scores": {
+      "strength": 18,
+      "dexterity": 14,
+      "constitution": 16,
+      "intelligence": 10,
+      "wisdom": 12,
+      "charisma": 8
+    },
+    "armorClass": 19,
+    "initiative": 2,
+    "savingThrows": {
+      "strength": true,
+      "constitution": true
+    },
+    "skills": {
+      "athletics": true,
+      "perception": true,
+      "sleightOfHand": true,
+      "stealth": true
+    },
+    "languages": [
+      "Common",
+      "Dwarvish"
+    ],
+    "backgroundChoices": {
+      "ability-scores": [
+        {
+          "id": "dexterity"
+        },
+        {
+          "id": "constitution"
+        },
+        {
+          "id": "constitution"
+        }
+      ]
+    }
+  },
+  {
+    "id": "demo:characters.cleric",
+    "name": "Pip Thistledown, bell-keeper",
+    "race": "Halfling",
+    "background": "Soldier",
+    "class": "Cleric",
+    "subclass": "Life Domain",
+    "level": 5,
+    "choices": {
+      "divine-order-1": [
+        {
+          "id": "thaumaturge"
+        }
+      ],
+      "cantrips": [
+        {
+          "id": "srd:spells.Guidance"
+        },
+        {
+          "id": "srd:spells.Sacred Flame"
+        },
+        {
+          "id": "srd:spells.Light"
+        },
+        {
+          "id": "srd:spells.Thaumaturgy"
+        }
+      ],
+      "prepared-spells": [
+        {
+          "id": "srd:spells.Bless"
+        },
+        {
+          "id": "srd:spells.Cure Wounds"
+        },
+        {
+          "id": "srd:spells.Healing Word"
+        },
+        {
+          "id": "srd:spells.Shield of Faith"
+        },
+        {
+          "id": "srd:spells.Aid"
+        },
+        {
+          "id": "srd:spells.Lesser Restoration"
+        },
+        {
+          "id": "srd:spells.Spiritual Weapon"
+        },
+        {
+          "id": "srd:spells.Dispel Magic"
+        },
+        {
+          "id": "srd:spells.Guiding Bolt"
+        }
+      ],
+      "ability-score-improvement-4": [
+        {
+          "id": "srd:feats.Ability Score Improvement",
+          "picks": {
+            "ability-score-increase": [
+              {
+                "id": "wisdom"
+              },
+              {
+                "id": "wisdom"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "scores": {
+      "strength": 12,
+      "dexterity": 12,
+      "constitution": 15,
+      "intelligence": 10,
+      "wisdom": 18,
+      "charisma": 13
+    },
+    "armorClass": 18,
+    "initiative": 1,
+    "savingThrows": {
+      "wisdom": true,
+      "charisma": true
+    },
+    "skills": {
+      "athletics": true,
+      "intimidation": true,
+      "insight": true,
+      "medicine": true,
+      "religion": true
+    },
+    "spellcastingAbility": "wisdom",
+    "languages": [
+      "Common",
+      "Halfling"
+    ],
+    "backgroundChoices": {
+      "ability-scores": [
+        {
+          "id": "strength"
+        },
+        {
+          "id": "constitution"
+        },
+        {
+          "id": "constitution"
+        }
+      ],
+      "gaming-set": [
+        {
+          "id": "dice-set"
+        }
+      ]
+    }
+  },
+  {
+    "id": "demo:characters.rogue",
+    "name": "Sable Quill, lantern runner",
+    "race": "Elf",
+    "background": "Criminal",
+    "class": "Rogue",
+    "subclass": "Thief",
+    "level": 5,
+    "choices": {
+      "expertise-1": [
+        {
+          "id": "stealth"
+        },
+        {
+          "id": "perception"
+        }
+      ],
+      "weapon-mastery-1": [
+        {
+          "id": "dagger"
+        },
+        {
+          "id": "shortbow"
+        }
+      ],
+      "ability-score-improvement-4": [
+        {
+          "id": "srd:feats.Ability Score Improvement",
+          "picks": {
+            "ability-score-increase": [
+              {
+                "id": "dexterity"
+              },
+              {
+                "id": "dexterity"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "scores": {
+      "strength": 8,
+      "dexterity": 18,
+      "constitution": 14,
+      "intelligence": 12,
+      "wisdom": 13,
+      "charisma": 10
+    },
+    "armorClass": 15,
+    "initiative": 4,
+    "savingThrows": {
+      "dexterity": true,
+      "intelligence": true
+    },
+    "skills": {
+      "acrobatics": true,
+      "deception": true,
+      "insight": true,
+      "perception": true,
+      "sleightOfHand": true,
+      "stealth": true
+    },
+    "languages": [
+      "Common",
+      "Elvish",
+      "Thieves’ Cant"
+    ],
+    "raceChoices": {
+      "elven-lineage": [
+        {
+          "id": "wood-elf"
+        }
+      ],
+      "keen-senses": [
+        {
+          "id": "perception"
+        }
+      ]
+    },
+    "backgroundChoices": {
+      "ability-scores": [
+        {
+          "id": "dexterity"
+        },
+        {
+          "id": "dexterity"
+        },
+        {
+          "id": "constitution"
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,66 @@
+{
+  "key": "demo-5e",
+  "system": "dnd5e",
+  "modules": [
+    "artifactsets"
+  ],
+  "internal": true,
+  "names": {
+    "en": "5e demo campaign",
+    "uk": "Демо-кампанія 5e"
+  },
+  "locales": [
+    "en"
+  ],
+  "rules": {
+    "file": "rules.json"
+  },
+  "kinds": [],
+  "extras": [
+    "campaign",
+    "heroes",
+    "scenario",
+    "world",
+    "battles",
+    "quests",
+    "tracks"
+  ],
+  "icons": {},
+  "include": [
+    {
+      "from": "srd-5.2",
+      "kinds": {
+        "classes": "all",
+        "races": "all",
+        "feats": "all",
+        "backgrounds": "all",
+        "spell-groups": "all",
+        "units": [
+          "srd-2024_scout",
+          "srd-2024_guard-captain",
+          "srd-2024_priest-acolyte",
+          "srd-2024_treant",
+          "srd-2024_giant-wolf-spider",
+          "srd-2024_lich"
+        ],
+        "spells": [
+          "srd-2024_guidance",
+          "srd-2024_sacred-flame",
+          "srd-2024_light",
+          "srd-2024_thaumaturgy",
+          "srd-2024_bless",
+          "srd-2024_cure-wounds",
+          "srd-2024_healing-word",
+          "srd-2024_shield-of-faith",
+          "srd-2024_aid",
+          "srd-2024_lesser-restoration",
+          "srd-2024_spiritual-weapon",
+          "srd-2024_dispel-magic",
+          "srd-2024_guiding-bolt",
+          "srd-2024_alarm"
+        ]
+      }
+    }
+  ],
+  "counts": {}
+}

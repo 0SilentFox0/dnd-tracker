@@ -1,0 +1,711 @@
+{
+  "map": {
+    "id": "demo:maps.world",
+    "name": "Briarwood and Alderwake",
+    "imageUrl": "/example-demo/maps/world.jpg",
+    "width": 1398,
+    "height": 1080,
+    "fogEnabled": false,
+    "revealRadius": 0.07
+  },
+  "layers": [
+    {
+      "id": "demo:layers.paths",
+      "name": "Hidden paths",
+      "color": "#82a69a",
+      "visibility": "all"
+    }
+  ],
+  "markers": [
+    {
+      "id": "demo:markers.village",
+      "mapId": "demo:maps.world",
+      "kind": "point",
+      "x": 0.22,
+      "y": 0.62,
+      "name": "Alderwake",
+      "icon": "village",
+      "alwaysVisible": true,
+      "dmNote": "Ivo and Tamsin offer the first clues."
+    },
+    {
+      "id": "demo:markers.grove",
+      "mapId": "demo:maps.world",
+      "kind": "point",
+      "x": 0.56,
+      "y": 0.43,
+      "name": "Listening Grove",
+      "icon": "landmark",
+      "dmNote": "Three listening bowls guard the gate."
+    },
+    {
+      "id": "demo:markers.vault",
+      "mapId": "demo:maps.world",
+      "kind": "point",
+      "x": 0.82,
+      "y": 0.24,
+      "name": "Root Vault",
+      "icon": "dungeon",
+      "dmNote": "A shifting maze leads to the Warden."
+    },
+    {
+      "id": "demo:markers.zoneNorth",
+      "mapId": "demo:maps.world",
+      "kind": "zone",
+      "x": 0.42,
+      "y": 0.2,
+      "polygon": [
+        [
+          0.08,
+          0.12
+        ],
+        [
+          0.58,
+          0.08
+        ],
+        [
+          0.54,
+          0.34
+        ],
+        [
+          0.12,
+          0.4
+        ]
+      ],
+      "name": "Northwood",
+      "color": "#52715a"
+    },
+    {
+      "id": "demo:markers.zoneSouth",
+      "mapId": "demo:maps.world",
+      "kind": "zone",
+      "x": 0.48,
+      "y": 0.73,
+      "polygon": [
+        [
+          0.1,
+          0.57
+        ],
+        [
+          0.48,
+          0.52
+        ],
+        [
+          0.64,
+          0.88
+        ],
+        [
+          0.16,
+          0.91
+        ]
+      ],
+      "name": "Silver Creek",
+      "color": "#82a69a"
+    },
+    {
+      "id": "demo:markers.zoneRidge",
+      "mapId": "demo:maps.world",
+      "kind": "zone",
+      "x": 0.79,
+      "y": 0.25,
+      "polygon": [
+        [
+          0.62,
+          0.1
+        ],
+        [
+          0.95,
+          0.08
+        ],
+        [
+          0.93,
+          0.42
+        ],
+        [
+          0.66,
+          0.4
+        ]
+      ],
+      "name": "Thornridge",
+      "color": "#a8745a"
+    },
+    {
+      "id": "demo:markers.zoneMarsh",
+      "mapId": "demo:maps.world",
+      "kind": "zone",
+      "x": 0.78,
+      "y": 0.71,
+      "polygon": [
+        [
+          0.6,
+          0.55
+        ],
+        [
+          0.92,
+          0.52
+        ],
+        [
+          0.9,
+          0.9
+        ],
+        [
+          0.66,
+          0.88
+        ]
+      ],
+      "name": "Hollow Marsh",
+      "color": "#7a8f5a"
+    },
+    {
+      "id": "demo:markers.crossing",
+      "mapId": "demo:maps.world",
+      "kind": "point",
+      "x": 0.34,
+      "y": 0.56,
+      "name": "Old Stone Crossing",
+      "icon": "landmark",
+      "layerId": "demo:layers.paths",
+      "description": "Moss-covered stones where Silver Creek bends."
+    },
+    {
+      "id": "demo:markers.tower",
+      "mapId": "demo:maps.world",
+      "kind": "point",
+      "x": 0.45,
+      "y": 0.5,
+      "name": "Ruined Bell Tower",
+      "icon": "castle",
+      "layerId": "demo:layers.paths",
+      "description": "A cracked bell still hangs in the tower."
+    }
+  ],
+  "places": [
+    {
+      "id": "demo:maps.alderwake",
+      "parentMarkerId": "demo:markers.village",
+      "name": "Alderwake",
+      "imageUrl": "/example-demo/maps/alderwake.jpg",
+      "width": 736,
+      "height": 823
+    },
+    {
+      "id": "demo:maps.grove",
+      "parentMarkerId": "demo:markers.grove",
+      "name": "Listening Grove",
+      "imageUrl": "/example-demo/maps/grove.jpg",
+      "width": 3000,
+      "height": 3256
+    },
+    {
+      "id": "demo:maps.vault",
+      "parentMarkerId": "demo:markers.vault",
+      "name": "Root Vault",
+      "imageUrl": "/example-demo/maps/vault.jpg",
+      "width": 613,
+      "height": 792
+    }
+  ],
+  "locations": [
+    {
+      "markerId": "demo:markers.village",
+      "bannerUrl": "/example-demo/locations/alderwake.jpg",
+      "kind": "village",
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "A village with a silent bell"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Alderwake clings to the edge of Briarwood, where the old creek bends around a mill whose wheel now turns in dry stones. Three bell ropes hang over the square, and none of them has rung since the fourth note went missing."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Bellmaker Ivo Pell keeps his forge open day and night and trusts strangers slowly. Courier Tamsin Reed lives for the road and is the first to say she heard a bell beyond the creek."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Travellers can rest here, restock, and learn the two ways to the Listening Grove: the creek path or the marked north trail."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Ivo's brass tuning pin is the only thing that can silence the Briar Warden later. He will lend it if the party earns his trust or speaks Mara Venn's name with respect.",
+                "marks": [
+                  {
+                    "type": "secret"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Safe haven",
+          "Quest hub"
+        ],
+        "fields": [
+          {
+            "key": "Population",
+            "value": "About 180 villagers"
+          },
+          {
+            "key": "Elder",
+            "value": "Ivo Pell, bellmaker"
+          },
+          {
+            "key": "Trade",
+            "value": "Bells, milled grain, river fish"
+          },
+          {
+            "key": "Danger",
+            "value": "Low: gossip, a missing person"
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Inn and forge are open to the party. Prices are fair, and Ivo offers a tuning pin on loan once he trusts them."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "markerId": "demo:markers.grove",
+      "bannerUrl": "/example-demo/locations/grove.jpg",
+      "kind": "wilds",
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Where the wood listens"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "The Listening Grove is a silver-glass clearing where every footstep returns a half-second late. Moss glows faintly along the roots and always grows toward the broken fork at the centre."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Three stone bowls stand by the gate, marked with a droplet, a leaf and a mountain. Anyone who listens closely hears the grove humming three notes, with a gap where a fourth belongs."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "The moss points at the fork, not at the Warden: the guardian only reacts to the broken instrument. Mara Venn is bound inside the glass and knows the first bellmakers built the Warden to protect the spring.",
+                "marks": [
+                  {
+                    "type": "secret"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Puzzle",
+          "Guardian",
+          "Hazard: sound"
+        ],
+        "fields": [
+          {
+            "key": "Terrain",
+            "value": "Silver-glass clearing, ancient roots"
+          },
+          {
+            "key": "Creatures",
+            "value": "The Briar Warden, whispering roots"
+          },
+          {
+            "key": "Danger",
+            "value": "Medium: puzzle gate, Warden encounter"
+          },
+          {
+            "key": "Resources",
+            "value": "Silver moss, listening bowls"
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Solve the three-bowl puzzle (droplet, leaf, mountain) to open the gate, or offer Ivo’s pin to calm the Warden."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "markerId": "demo:markers.vault",
+      "bannerUrl": "/example-demo/locations/vault.jpg",
+      "kind": "dungeon",
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "A maze that remembers"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Beneath Thornridge, the Root Vault winds through stone and living roots. Corridors close and open again as the roots shift, so no map stays true for long."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "At its heart lies the chamber where the first bellmakers sealed their greatest work. The air tastes of cold metal and rain."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "The labyrinth mode keeps its own maze map and escape markers. The Warden waits at the heart and can be spoken to before it is fought.",
+                "marks": [
+                  {
+                    "type": "secret"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Dungeon",
+          "Maze",
+          "Finale"
+        ],
+        "fields": [
+          {
+            "key": "Inhabitants",
+            "value": "Root constructs, the Warden"
+          },
+          {
+            "key": "Danger",
+            "value": "High: shifting maze, boss encounter"
+          },
+          {
+            "key": "Treasure",
+            "value": "The Fourth Note"
+          },
+          {
+            "key": "Entrance",
+            "value": "A root-choked stair on Thornridge"
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Aim for a brief climax: the maze tests nerve, the Warden tests choices."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "markerId": "demo:markers.crossing",
+      "bannerUrl": "/example-demo/locations/crossing.jpg",
+      "kind": "landmark",
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Moss-covered stones"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Where Silver Creek bends, a line of flat stones crosses the water. They are older than Alderwake, worn smooth, and green with moss that never dries."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Travellers leave a coin on the middle stone for luck. Those who cross at dusk say the stones ring faintly underfoot."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "The stones were laid by the first bellmakers as a marker toward the tower and the grove; the ring underfoot is a half-remembered note.",
+                "marks": [
+                  {
+                    "type": "secret"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Landmark",
+          "Shortcut"
+        ],
+        "fields": [
+          {
+            "key": "Origin",
+            "value": "Laid by the first bellmakers"
+          },
+          {
+            "key": "Legend",
+            "value": "Crossing at dusk makes the stones ring"
+          },
+          {
+            "key": "Danger",
+            "value": "Low: slippery stones"
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "markerId": "demo:markers.tower",
+      "bannerUrl": "/example-demo/locations/tower.jpg",
+      "kind": "landmark",
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "A bell that still hangs"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "The Ruined Bell Tower stands on a rise above the creek, roofless and ivy-wrapped. A cracked bell still hangs in the frame, and the wind sometimes pulls a sour note from it."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "It is a good place to rest and take bearings: from the top you can see Alderwake, the creek, and the silver glint of the grove."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "The crack follows the exact pitch of the missing fourth note. Ringing the bell with a tuning pin held to it reveals the bearing of the Root Vault.",
+                "marks": [
+                  {
+                    "type": "secret"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Landmark",
+          "Short rest"
+        ],
+        "fields": [
+          {
+            "key": "Origin",
+            "value": "Built as the first bellmakers’ watch"
+          },
+          {
+            "key": "Legend",
+            "value": "The bell rings when the grove stirs"
+          },
+          {
+            "key": "Danger",
+            "value": "Low: loose masonry"
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "session": {
+    "id": "demo:session",
+    "name": "Session 1 · The road to the grove",
+    "description": "From Alderwake across the creek to the Listening Grove.",
+    "color": "#d3b060",
+    "hoursAgo": 8
+  },
+  "travel": [
+    {
+      "kind": "enter",
+      "to": "demo:markers.village",
+      "hoursAgo": 6
+    },
+    {
+      "kind": "travel",
+      "to": "demo:markers.crossing",
+      "hoursAgo": 5
+    },
+    {
+      "kind": "travel",
+      "to": "demo:markers.tower",
+      "rest": "short",
+      "hoursAgo": 4
+    },
+    {
+      "kind": "travel",
+      "to": "demo:markers.grove",
+      "hoursAgo": 3
+    },
+    {
+      "kind": "rest",
+      "to": "demo:markers.grove",
+      "rest": "long",
+      "hoursAgo": 1
+    }
+  ],
+  "notes": [
+    {
+      "markerId": "demo:markers.village",
+      "characterId": "demo:characters.scout",
+      "visibility": "public",
+      "text": "Ivo Pell the bellmaker can lend a tuning pin. Ask about the missing fourth note."
+    },
+    {
+      "markerId": "demo:markers.grove",
+      "characterId": "demo:characters.rogue",
+      "visibility": "public",
+      "text": "Three bowls by the gate: droplet, leaf, mountain. Silver moss grows toward the broken fork."
+    }
+  ]
+}

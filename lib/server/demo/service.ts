@@ -1,6 +1,5 @@
 import { Prisma } from '@prisma/client';
 
-import { DEMO_CAMPAIGN, DEMO_RULES } from '@/data/example-demo-content';
 import { invalidateCampaignLists } from '@/lib/cache/campaign-list';
 import {
     CampaignStatus,
@@ -15,6 +14,7 @@ import {
     DemoCopyForbiddenError,
     DemoCopyTimeoutError,
 } from '@/lib/server/demo/errors';
+import { DEMO_RULES, demoPack } from '@/lib/server/demo/pack';
 import { buildDemoCampaign } from '@/lib/server/demo/seed/build';
 import { localizedDefaultAttacks } from '@/lib/utils/rules/defaults';
 
@@ -71,21 +71,23 @@ async function claimStale(campaignId: string) {
 }
 
 async function createShell(userId: string) {
+    const { name, description, credits, maxLevel } = demoPack().campaign;
+
     const { campaign } = await createCampaignFromBundle({
         userId,
-        name: DEMO_CAMPAIGN.name,
-        description: DEMO_CAMPAIGN.description,
+        name,
+        description,
         bundle: null,
         system: DEMO_RULES.system,
         contentLocale: 'en',
         defaultAttacks: localizedDefaultAttacks(
             await getTranslator('en', 'rules')
         ),
-        settings: { maxLevel: 20, allowPlayerEdit: false },
+        settings: { maxLevel, allowPlayerEdit: false },
         fields: {
             demoOwnerId: userId,
             status: DEMO_PROVISIONING_STATUS,
-            credits: DEMO_CAMPAIGN.credits,
+            credits,
         },
     });
 

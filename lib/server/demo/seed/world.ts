@@ -1,317 +1,132 @@
-import { json, MAPS, type SeedCtx, type Tx } from './lib';
+import { json, type SeedCtx, type Tx } from './lib';
 
-import {
-    DEMO_LOCATION_KEYS,
-    DEMO_LOCATION_PAGES,
-} from '@/data/example-demo-locations';
+const HOUR_MS = 3_600_000;
 
-export async function seedWorld(tx: Tx, { campaignId, userId, ids }: SeedCtx) {
-    const world = await tx.worldMap.create({
-        data: {
-            id: ids.maps.world,
-            campaignId: campaignId,
-            name: 'Briarwood and Alderwake',
-            imageUrl: MAPS.world,
-            width: 1398,
-            height: 1080,
-            fogEnabled: false,
-            revealRadius: 0.07,
-        },
+const hoursAgo = (hours: number) => new Date(Date.now() - hours * HOUR_MS);
+
+const at = ({ mapId, x, y }: { mapId: string; x: number; y: number }) => ({
+    mapId,
+    x,
+    y,
+});
+
+async function seedMaps(tx: Tx, { campaignId, pack: { world } }: SeedCtx) {
+    const mapId = world.map.id;
+
+    await tx.worldMap.create({ data: { ...world.map, campaignId } });
+    await tx.worldLayer.createMany({
+        data: world.layers.map((layer, index) => ({
+            ...layer,
+            mapId,
+            sortOrder: index,
+        })),
     });
-
-    await tx.worldLayer.create({
-        data: {
-            id: ids.layers.paths,
-            mapId: world.id,
-            name: 'Hidden paths',
-            color: '#82a69a',
-            visibility: 'all',
-            sortOrder: 0,
-        },
-    });
-
-    const points = await Promise.all([
-        tx.worldMarker.create({
-            data: {
-                id: ids.markers.village,
-                mapId: world.id,
-                kind: 'point',
-                x: 0.22,
-                y: 0.62,
-                name: 'Alderwake',
-                icon: 'home',
-                alwaysVisible: true,
-                sortOrder: 0,
-                dmNote: 'Ivo and Tamsin offer the first clues.',
-            },
-        }),
-        tx.worldMarker.create({
-            data: {
-                id: ids.markers.grove,
-                mapId: world.id,
-                kind: 'point',
-                x: 0.56,
-                y: 0.43,
-                name: 'Listening Grove',
-                icon: 'tree',
-                sortOrder: 1,
-                dmNote: 'Three listening bowls guard the gate.',
-            },
-        }),
-        tx.worldMarker.create({
-            data: {
-                id: ids.markers.vault,
-                mapId: world.id,
-                kind: 'point',
-                x: 0.82,
-                y: 0.24,
-                name: 'Root Vault',
-                icon: 'mountain',
-                sortOrder: 2,
-                dmNote: 'A shifting maze leads to the Warden.',
-            },
-        }),
-    ]);
-
     await tx.worldMarker.createMany({
-        data: [
-            {
-                id: ids.markers.zoneNorth,
-                mapId: world.id,
-                kind: 'zone',
-                x: 0.42,
-                y: 0.2,
-                polygon: json([
-                    [0.08, 0.12],
-                    [0.58, 0.08],
-                    [0.54, 0.34],
-                    [0.12, 0.4],
-                ]),
-                name: 'Northwood',
-                color: '#52715a',
-                sortOrder: 3,
-            },
-            {
-                id: ids.markers.zoneSouth,
-                mapId: world.id,
-                kind: 'zone',
-                x: 0.48,
-                y: 0.73,
-                polygon: json([
-                    [0.1, 0.57],
-                    [0.48, 0.52],
-                    [0.64, 0.88],
-                    [0.16, 0.91],
-                ]),
-                name: 'Silver Creek',
-                color: '#82a69a',
-                sortOrder: 4,
-            },
-            {
-                id: ids.markers.zoneRidge,
-                mapId: world.id,
-                kind: 'zone',
-                x: 0.79,
-                y: 0.25,
-                polygon: json([
-                    [0.62, 0.1],
-                    [0.95, 0.08],
-                    [0.93, 0.42],
-                    [0.66, 0.4],
-                ]),
-                name: 'Thornridge',
-                color: '#a8745a',
-                sortOrder: 5,
-            },
-            {
-                id: ids.markers.zoneMarsh,
-                mapId: world.id,
-                kind: 'zone',
-                x: 0.78,
-                y: 0.71,
-                polygon: json([
-                    [0.6, 0.55],
-                    [0.92, 0.52],
-                    [0.9, 0.9],
-                    [0.66, 0.88],
-                ]),
-                name: 'Hollow Marsh',
-                color: '#7a8f5a',
-                sortOrder: 6,
-            },
-            {
-                id: ids.markers.crossing,
-                mapId: world.id,
-                kind: 'point',
-                x: 0.34,
-                y: 0.56,
-                name: 'Old Stone Crossing',
-                icon: 'landmark',
-                layerId: ids.layers.paths,
-                sortOrder: 7,
-                description: 'Moss-covered stones where Silver Creek bends.',
-            },
-            {
-                id: ids.markers.tower,
-                mapId: world.id,
-                kind: 'point',
-                x: 0.45,
-                y: 0.5,
-                name: 'Ruined Bell Tower',
-                icon: 'castle',
-                layerId: ids.layers.paths,
-                sortOrder: 8,
-                description: 'A cracked bell still hangs in the tower.',
-            },
-        ],
+        data: world.markers.map(({ polygon, ...marker }, index) => ({
+            ...marker,
+            ...(polygon && { polygon: json(polygon) }),
+            sortOrder: index,
+        })),
     });
-    for (const [index, marker] of points.entries()) {
-        const [name, imageUrl] = [
-            ['Alderwake', MAPS.alderwake],
-            ['Listening Grove', MAPS.grove],
-            ['Root Vault', MAPS.vault],
-        ][index] as [string, string];
 
-        const dimensions = [
-            [736, 823],
-            [3000, 3256],
-            [613, 792],
-        ][index] as [number, number];
-
+    for (const place of world.places)
         await tx.worldMap.create({
-            data: {
-                id: [ids.maps.alderwake, ids.maps.grove, ids.maps.vault][index],
-                campaignId: campaignId,
-                parentMarkerId: marker.id,
-                name,
-                imageUrl,
-                width: dimensions[0],
-                height: dimensions[1],
-                fogEnabled: false,
-            },
+            data: { ...place, campaignId, fogEnabled: false },
         });
-    }
 
     await tx.worldLocationPage.createMany({
-        data: DEMO_LOCATION_KEYS.map((key) => {
-            const { bannerUrl, kind, lore, facts } = DEMO_LOCATION_PAGES[key];
-
-            return {
-                markerId: ids.markers[key],
-                bannerUrl,
-                kind,
-                lore: json(lore),
-                facts: json(facts),
-            };
-        }),
+        data: world.locations.map(({ lore, facts, ...page }) => ({
+            ...page,
+            lore: json(lore),
+            facts: json(facts),
+        })),
     });
+}
 
-    const heroIds = Object.values(ids.characters);
+/** The walk of the party: log, revealed fog along it and where the heroes stand now */
+async function seedJourney(
+    tx: Tx,
+    { campaignId, userId, pack: { world, heroes } }: SeedCtx
+) {
+    const heroIds = heroes.map((hero) => hero.id);
 
-    const at = (marker: { x: number; y: number }) => ({
-        mapId: world.id,
-        ...marker,
-    });
+    const { hoursAgo: startedHoursAgo, ...session } = world.session;
 
-    const village = at({ x: 0.22, y: 0.62 });
+    const pointOf = (markerId: string) => {
+        const marker = world.markers.find((m) => m.id === markerId);
 
-    const crossing = at({ x: 0.34, y: 0.56 });
+        if (!marker) throw new Error(`Unknown demo marker “${markerId}”.`);
 
-    const tower = at({ x: 0.45, y: 0.5 });
+        return at(marker);
+    };
 
-    const grove = at({ x: 0.56, y: 0.43 });
+    const steps = world.travel.map((step, index) => ({
+        ...step,
+        from: index > 0 ? pointOf(world.travel[index - 1].to) : null,
+        point: pointOf(step.to),
+    }));
 
-    const hoursAgo = (hours: number) =>
-        new Date(Date.now() - hours * 3_600_000);
-
-    await tx.worldSession.deleteMany({
-        where: { campaignId: campaignId },
-    });
+    await tx.worldSession.deleteMany({ where: { campaignId } });
     await tx.worldSession.create({
-        data: {
-            id: ids.session,
-            campaignId: campaignId,
-            name: 'Session 1 · The road to the grove',
-            description:
-                'From Alderwake across the creek to the Listening Grove.',
-            color: '#d3b060',
-            startedAt: hoursAgo(8),
-        },
+        data: { ...session, campaignId, startedAt: hoursAgo(startedHoursAgo) },
     });
-
-    const step = (
-        hours: number,
-        kind: 'enter' | 'travel' | 'rest',
-        from: ReturnType<typeof at> | null,
-        to: ReturnType<typeof at>,
-        toMarkerId: string | null,
-        rest = 'none'
-    ) => ({
-        campaignId: campaignId,
-        mapId: world.id,
-        sessionId: ids.session,
-        characterIds: heroIds,
-        ...(from && { from: json(from) }),
-        to: json(to),
-        toMarkerId,
-        rest,
-        kind,
-        byUserId: userId,
-        createdAt: hoursAgo(hours),
-    });
-
     await tx.worldTravelLog.createMany({
-        data: [
-            step(6, 'enter', null, village, ids.markers.village),
-            step(5, 'travel', village, crossing, ids.markers.crossing),
-            step(4, 'travel', crossing, tower, ids.markers.tower, 'short'),
-            step(3, 'travel', tower, grove, ids.markers.grove),
-            step(1, 'rest', grove, grove, null, 'long'),
-        ],
+        data: steps.map(({ kind, from, to, point, rest, hoursAgo: hours }) => ({
+            campaignId,
+            mapId: world.map.id,
+            sessionId: session.id,
+            characterIds: heroIds,
+            ...(from && { from: json(from) }),
+            to: json(point),
+            toMarkerId: kind === 'rest' ? null : to,
+            rest: rest ?? 'none',
+            kind,
+            byUserId: userId,
+            createdAt: hoursAgo(hours),
+        })),
     });
-
-    const path = [village, crossing, tower, grove];
-
     await tx.worldReveal.createMany({
         data: heroIds.flatMap((characterId) =>
-            path.slice(1).map((to, i) => ({
-                mapId: world.id,
-                characterId,
-                shape: json({
-                    t: 's',
-                    x1: path[i].x,
-                    y1: path[i].y,
-                    x2: to.x,
-                    y2: to.y,
-                }),
-            }))
+            steps.flatMap(({ kind, from, point }) =>
+                kind === 'travel' && from
+                    ? [
+                          {
+                              mapId: world.map.id,
+                              characterId,
+                              shape: json({
+                                  t: 's',
+                                  x1: from.x,
+                                  y1: from.y,
+                                  x2: point.x,
+                                  y2: point.y,
+                              }),
+                          },
+                      ]
+                    : []
+            )
         ),
     });
+
+    const { x, y } = steps[steps.length - 1].point;
+
     await tx.worldPosition.createMany({
         data: heroIds.map((characterId, index) => ({
             characterId,
-            campaignId: campaignId,
-            mapId: world.id,
-            x: grove.x + (index % 2 ? 0.012 : -0.012),
-            y: grove.y + (index < 2 ? -0.012 : 0.012),
+            campaignId,
+            mapId: world.map.id,
+            x: x + (index % 2 ? 0.012 : -0.012),
+            y: y + (index < 2 ? -0.012 : 0.012),
         })),
     });
+}
+
+export async function seedWorld(tx: Tx, ctx: SeedCtx) {
+    await seedMaps(tx, ctx);
+    await seedJourney(tx, ctx);
     await tx.worldNote.createMany({
-        data: [
-            {
-                markerId: ids.markers.village,
-                authorUserId: userId,
-                characterId: ids.characters.scout,
-                visibility: 'public',
-                text: 'Ivo Pell the bellmaker can lend a tuning pin. Ask about the missing fourth note.',
-            },
-            {
-                markerId: ids.markers.grove,
-                authorUserId: userId,
-                characterId: ids.characters.rogue,
-                visibility: 'public',
-                text: 'Three bowls by the gate: droplet, leaf, mountain. Silver moss grows toward the broken fork.',
-            },
-        ],
+        data: ctx.pack.world.notes.map((note) => ({
+            ...note,
+            authorUserId: ctx.userId,
+        })),
     });
 }

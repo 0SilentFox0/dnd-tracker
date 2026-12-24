@@ -1,0 +1,181 @@
+[
+  {
+    "id": "demo:battles.grove",
+    "name": "Briar Warden at the Listening Grove",
+    "description": "A standard encounter: silence the damaged fork, defend the clearing, or calm the guardian.",
+    "heroes": [
+      "demo:characters.scout",
+      "demo:characters.fighter",
+      "demo:characters.cleric",
+      "demo:characters.rogue"
+    ],
+    "units": [
+      {
+        "id": "srd:units.Scout",
+        "side": "ally"
+      },
+      {
+        "id": "srd:units.Guard Captain",
+        "side": "ally"
+      },
+      {
+        "id": "srd:units.Priest Acolyte",
+        "side": "ally"
+      },
+      {
+        "id": "srd:units.Treant",
+        "side": "enemy"
+      },
+      {
+        "id": "srd:units.Giant Wolf Spider",
+        "side": "enemy",
+        "quantity": 2
+      }
+    ],
+    "map": {
+      "cols": 15,
+      "rows": 21,
+      "background": "/battle-maps/demo-briarwood.jpg",
+      "opacity": 0.05,
+      "weather": "embers",
+      "terrain": {
+        "7:7": {
+          "kind": "hazard",
+          "label": "Wildfire",
+          "damage": {
+            "dice": "1d6",
+            "type": "fire"
+          }
+        },
+        "5:9": {
+          "kind": "hazard",
+          "label": "Wildfire",
+          "damage": {
+            "dice": "1d6",
+            "type": "fire"
+          }
+        },
+        "7:9": {
+          "kind": "hazard",
+          "label": "Wildfire",
+          "damage": {
+            "dice": "1d6",
+            "type": "fire"
+          }
+        },
+        "9:9": {
+          "kind": "hazard",
+          "label": "Wildfire",
+          "damage": {
+            "dice": "1d6",
+            "type": "fire"
+          }
+        },
+        "7:11": {
+          "kind": "hazard",
+          "label": "Wildfire",
+          "damage": {
+            "dice": "1d6",
+            "type": "fire"
+          }
+        },
+        "2:13": {
+          "kind": "difficult",
+          "label": "Thick roots"
+        },
+        "4:13": {
+          "kind": "difficult",
+          "label": "Thick roots"
+        },
+        "4:15": {
+          "kind": "difficult",
+          "label": "Thick roots"
+        },
+        "11:13": {
+          "kind": "difficult",
+          "label": "Thick roots"
+        },
+        "11:15": {
+          "kind": "difficult",
+          "label": "Thick roots"
+        },
+        "12:15": {
+          "kind": "difficult",
+          "label": "Thick roots"
+        },
+        "12:16": {
+          "kind": "difficult",
+          "label": "Thick roots"
+        },
+        "5:16": {
+          "kind": "difficult",
+          "label": "Thick roots"
+        }
+      }
+    }
+  },
+  {
+    "id": "demo:battles.maze",
+    "name": "The Root Vault Labyrinth",
+    "description": "A maze-mode encounter with a marked exit, echo passages and two linked teleports.",
+    "heroes": [
+      "demo:characters.scout",
+      "demo:characters.fighter"
+    ],
+    "units": [
+      {
+        "id": "srd:units.Scout",
+        "side": "ally"
+      },
+      {
+        "id": "srd:units.Lich",
+        "side": "enemy"
+      }
+    ],
+    "map": {
+      "cols": 9,
+      "rows": 12,
+      "background": "/battle-maps/demo-briarwood.jpg",
+      "opacity": 0.05,
+      "maze": {
+        "difficulty": "medium",
+        "marks": {},
+        "exit": {
+          "x": 8,
+          "y": 6
+        },
+        "walls": [
+          "3:0:e",
+          "3:1:e",
+          "3:2:e",
+          "3:3:e",
+          "6:4:e",
+          "6:5:e",
+          "6:6:e",
+          "1:8:s",
+          "2:8:s",
+          "3:8:s",
+          "5:9:e",
+          "5:10:e"
+        ],
+        "teleports": [
+          [
+            {
+              "x": 5,
+              "y": 10
+            },
+            {
+              "x": 7,
+              "y": 2
+            }
+          ]
+        ],
+        "fog": [
+          "4:5",
+          "4:6"
+        ],
+        "dark": false
+      }
+    }
+  }
+]

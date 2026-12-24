@@ -16,8 +16,8 @@ const ALLOWED_FILES: Record<string, string> = {
     'lib/hooks/battle/dev/': 'dev-only mock participants for the FX/map playground',
     'lib/constants/import-aliases/':
         'CSV import header aliases and example cells (user-facing sample data, not engine rules)',
-    'lib/server/demo/seed/':
-        'debt: the demo campaign picks library rows by name until it becomes a template (S7-11)',
+    'lib/server/demo/seed/ranger.ts':
+        'the level 20 ranger of the demo is built by code, the other heroes are data of the demo-5e pack',
     'lib/utils/characters/generate/':
         'archetypes and person names of the random hero generator',
 };

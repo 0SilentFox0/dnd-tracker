@@ -1,15 +1,14 @@
 import { seedBattles } from './battles';
 import { seedExtras } from './extras';
 import { demoSeedHooks } from './hooks';
-import type { DemoIds } from './ids';
 import { demoIds } from './ids';
-import { json, type NamedRow, targetId } from './lib';
+import { json, type SeedCtx } from './lib';
 import { copySrdLibraries } from './libraries';
 import { seedScenario } from './scenario';
 import { seedWorld } from './world';
 
-import { DEMO_CAMPAIGN, DEMO_RULES } from '@/data/example-demo-content';
 import { prisma } from '@/lib/db';
+import { DEMO_RULES, demoPack } from '@/lib/server/demo/pack';
 
 export async function buildDemoCampaign({
     campaignId,
@@ -18,20 +17,15 @@ export async function buildDemoCampaign({
     campaignId: string;
     userId: string;
 }) {
-    const ids: DemoIds = demoIds(campaignId);
-
-    const ctx = { campaignId, userId, ids };
+    const owner = { campaignId, userId, ids: demoIds(campaignId) };
 
     const hooks = demoSeedHooks();
 
     await prisma.campaign.update({
         where: { id: campaignId },
         data: {
-            name: DEMO_CAMPAIGN.name,
-            description: DEMO_CAMPAIGN.description,
-            credits: DEMO_CAMPAIGN.credits,
+            ...demoPack().campaign,
             locale: 'en',
-            maxLevel: 20,
             rules: json(DEMO_RULES),
             allowPlayerEdit: false,
             mapLibraryEnabled: false,
@@ -43,23 +37,10 @@ export async function buildDemoCampaign({
         },
     });
 
-    const srd = await copySrdLibraries(campaignId, userId, ids, hooks);
-
-    const unitId = (name: string) =>
-        targetId(srd.bundle.units as NamedRow[], srd.idMap, name, 'unit');
-
-    const spellId = (name: string) =>
-        targetId(srd.bundle.spells as NamedRow[], srd.idMap, name, 'spell');
-
-    const unitParticipants = (
-        rows: Array<{ name: string; side: 'ally' | 'enemy'; quantity?: number }>
-    ) =>
-        rows.map((row) => ({
-            id: unitId(row.name),
-            type: 'unit',
-            side: row.side,
-            ...(row.quantity && { quantity: row.quantity }),
-        }));
+    const ctx: SeedCtx = {
+        ...owner,
+        pack: await copySrdLibraries(owner, hooks),
+    };
 
     await prisma.$transaction(
         async (tx) => {
@@ -75,8 +56,8 @@ export async function buildDemoCampaign({
             await seedWorld(tx, ctx);
             await seedExtras(tx, ctx);
             for (const hook of hooks) await hook.seed(tx, ctx);
-            await seedBattles(tx, ctx, unitParticipants);
-            await seedScenario(tx, ctx, { unit: unitId, spell: spellId });
+            await seedBattles(tx, ctx);
+            await seedScenario(tx, ctx);
         },
         { timeout: 120_000, maxWait: 10_000 }
     );
