@@ -1,9 +1,9 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
-import type { ClassCaster } from '@/lib/constants/classes';
 import type { Ability } from '@/types/abilities';
 import type { Choice, ChoiceKind, Picks } from '@/types/choices';
 
-export type { ClassCaster };
+export type ClassCaster = 'none' | 'full' | 'half' | 'third' | 'pact';
+
 export type HitDie = 6 | 8 | 10 | 12;
 
 export interface ClassFeature {

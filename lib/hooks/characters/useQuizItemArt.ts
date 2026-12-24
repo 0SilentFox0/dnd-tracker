@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 
 import { useArtifactRefs } from '@/lib/hooks/artifacts';
-import { slugTail } from '@/lib/utils/characters/choices/kit';
+import { slugTail } from '@/lib/utils/items/kit-label';
 
 export interface QuizItemArt {
     name: string;

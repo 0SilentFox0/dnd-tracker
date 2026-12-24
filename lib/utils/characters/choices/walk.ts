@@ -1,4 +1,4 @@
-import { backgroundFields } from '@/lib/utils/backgrounds/selection';
+import { backgroundFields } from './read';
 import { classChoiceDefs } from '@/lib/utils/characters/choices/class-choices';
 import {
     type ChoiceOwnerVisit,

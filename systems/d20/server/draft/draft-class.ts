@@ -13,7 +13,7 @@ import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import { getCachedClasses } from '@/lib/server/systems/kit';
 import { parseBody } from '@/lib/utils/api/parse-body';
 import { classesById, classModeOf } from '@/lib/utils/characters/classes';
-import { classesEnabled } from '@/lib/utils/characters/classes/classes-enabled';
+import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
 import { toInputJson } from '@/lib/utils/common/json';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { toGameClassData } from '@/systems/d20/rules/classes/row';

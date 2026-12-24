@@ -15,7 +15,7 @@ import { HudSection } from '@/components/hud/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
-import { HIT_DICE } from '@/lib/constants/classes';
+import { HIT_DICE } from '@/systems/d20/constants/classes';
 import type { ClassFormData, HitDie } from '@/types/classes';
 
 interface ClassBasicsTabProps {

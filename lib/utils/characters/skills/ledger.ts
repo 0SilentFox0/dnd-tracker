@@ -102,6 +102,12 @@ export interface SkillBudgetRow {
     allowed: number;
 }
 
+export interface SkillLedgerView {
+    rows: SkillRow[];
+    budget: SkillBudgetRow[];
+    proficiency: number;
+}
+
 export function skillBudget(i: {
     background: readonly SkillKey[];
     backgroundAllowed: number;

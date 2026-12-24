@@ -8,7 +8,7 @@ import {
     purseColumns,
 } from '@/lib/server/characters/core/stash-state';
 import { writeInventoryLog } from '@/lib/server/inventory/log';
-import { kitItemLabel } from '@/lib/utils/characters/choices/kit';
+import { kitItemLabel } from '@/lib/utils/items/kit-label';
 import { toInputJson } from '@/lib/utils/common/json';
 import {
     applyStashAction,

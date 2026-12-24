@@ -1,5 +1,4 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
-import type { ClassCaster } from '@/lib/constants/classes';
 import type { SpellGroupIconKey } from '@/lib/constants/spell-groups';
 import type { WeaponTrait } from '@/lib/constants/weapon-traits';
 import type { Ability } from '@/lib/utils/abilities/schema';
@@ -19,7 +18,7 @@ import type {
     SpellTargeting,
 } from '@/lib/utils/spells/model/schema';
 import type { Choice, FeatPrerequisite, FeatType } from '@/types/choices';
-import type { ClassColumn } from '@/types/classes';
+import type { ClassCaster, ClassColumn } from '@/types/classes';
 import type { UnitSpellcasting, UnitStatblock } from '@/types/units';
 
 export const SRD_KINDS = [

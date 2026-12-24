@@ -15,7 +15,7 @@ import { useClassMode } from '@/lib/hooks/classes';
 import { useCampaignSystem } from '@/lib/hooks/systems';
 import { characterBaseHp } from '@/lib/utils/characters/hero-hp';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
-import { resolveClassEntries } from '@/lib/utils/spells/class-slots';
+import { resolveClassEntries } from '@/lib/utils/characters/class-entries';
 
 export function BasicEditTab({ editor }: { editor: DmCharacterEditor }) {
     const { form, options } = editor;

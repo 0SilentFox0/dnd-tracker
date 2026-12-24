@@ -14,7 +14,7 @@ import {
 } from '@/lib/utils/characters/classes';
 import { clamp } from '@/lib/utils/common/clamp';
 import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
-import { resolveClassEntries } from '@/lib/utils/spells/class-slots';
+import { resolveClassEntries } from '@/lib/utils/characters/class-entries';
 import type { CharacterClassEntry, GameClassData } from '@/types/classes';
 
 interface CharacterClassesFieldProps {

@@ -6,6 +6,7 @@ import type {
     CharacterFeat,
     Choice,
     ChoiceOption,
+    ChoicesState,
     Picks,
 } from '@/types/choices';
 
@@ -42,6 +43,24 @@ export const readPicks = (raw: unknown): Picks => picksAt(raw, 1);
 
 export const hasPicks = (picks: Picks | undefined): boolean =>
     !!picks && Object.values(picks).some((list) => list.length > 0);
+
+export function backgroundFields(row: {
+    backgroundId?: unknown;
+    backgroundChoices?: unknown;
+    backgroundFeatPicks?: unknown;
+}): Pick<
+    ChoicesState,
+    'backgroundId' | 'backgroundChoices' | 'backgroundFeatPicks'
+> {
+    if (row.backgroundId === undefined) return {};
+
+    return {
+        backgroundId:
+            typeof row.backgroundId === 'string' ? row.backgroundId : null,
+        backgroundChoices: readPicks(row.backgroundChoices),
+        backgroundFeatPicks: readPicks(row.backgroundFeatPicks),
+    };
+}
 
 export function readCharacterFeats(raw: unknown): CharacterFeat[] {
     if (!Array.isArray(raw)) return [];

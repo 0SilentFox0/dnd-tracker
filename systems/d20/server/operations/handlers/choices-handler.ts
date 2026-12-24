@@ -32,7 +32,7 @@ import {
     columnViewDto,
     withColumnView,
 } from '@/lib/utils/rules/systems/column-view';
-import { resolveClassEntries } from '@/lib/utils/spells/class-slots';
+import { resolveClassEntries } from '@/lib/utils/characters/class-entries';
 import type { ChoicesBody } from '@/types/choices';
 import type { CharacterClassEntry } from '@/types/classes';
 

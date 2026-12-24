@@ -1,16 +1,12 @@
 import {
     CASTER_LEVEL_DIVISOR,
-    MAX_CLASS_LEVEL,
     MULTICLASS_SLOTS,
     PACT_SLOTS,
-} from '@/lib/constants/classes';
+} from '@/systems/d20/constants/classes';
+import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
 import { clamp } from '@/lib/utils/common/clamp';
 import { PACT_KEY } from '@/lib/utils/spells/slot-keys';
-import type {
-    CharacterClassEntry,
-    GameClassData,
-    ResolvedClassEntry,
-} from '@/types/classes';
+import type { ResolvedClassEntry } from '@/types/classes';
 
 export type ClassSlots = Record<string, { max: number; level?: number }>;
 
@@ -77,20 +73,4 @@ export function maxSlotLevelFor(entry: ResolvedClassEntry): number {
         .filter(Number.isFinite);
 
     return Math.max(0, slots[PACT_KEY]?.level ?? 0, ...regular);
-}
-
-export function resolveClassEntries(
-    entries: CharacterClassEntry[],
-    classesById: Record<string, GameClassData>
-): ResolvedClassEntry[] {
-    return entries.map((entry) => {
-        const cls = classesById[entry.classId] ?? null;
-
-        const subclass =
-            (entry.subclassId &&
-                cls?.subclasses.find((s) => s.id === entry.subclassId)) ||
-            null;
-
-        return { ...entry, class: cls, subclass };
-    });
 }

@@ -1,8 +1,7 @@
 import {
     skillBudget,
-    type SkillBudgetRow,
     skillLedger,
-    type SkillRow,
+    type SkillLedgerView,
 } from './ledger';
 import { readSkillLevels } from './level';
 import { skillPicksBySource } from './picked';
@@ -15,14 +14,8 @@ import { halfProficiencyOf } from '@/lib/utils/characters/skills/half';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
-import { resolveClassEntries } from '@/lib/utils/spells/class-slots';
+import { resolveClassEntries } from '@/lib/utils/characters/class-entries';
 import type { ChoicesState } from '@/types/choices';
-
-export interface SkillLedgerView {
-    rows: SkillRow[];
-    budget: SkillBudgetRow[];
-    proficiency: number;
-}
 
 export interface SkillLedgerViewInput {
     rules: Ruleset;

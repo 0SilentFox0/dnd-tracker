@@ -5,7 +5,7 @@ import { createBattleParticipantFromCharacter } from '@/lib/server/battles/parti
 import { CHARACTER_OPERATIONS } from '@/lib/server/characters/operations/registry';
 import { buildCharacterSheet } from '@/lib/utils/characters/sheet';
 import { parseRules } from '@/lib/utils/rules/schema';
-import { resolveClassEntries } from '@/lib/utils/spells/class-slots';
+import { resolveClassEntries } from '@/lib/utils/characters/class-entries';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import type { GameClassData } from '@/types/classes';
 

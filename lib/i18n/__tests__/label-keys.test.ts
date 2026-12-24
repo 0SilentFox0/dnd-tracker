@@ -11,7 +11,7 @@ import {
 } from '@/lib/constants/artifacts';
 import { DM_SECTIONS } from '@/lib/constants/campaigns';
 import { CHOICE_KINDS, FEAT_TYPES } from '@/lib/constants/choices';
-import { CLASS_CASTERS } from '@/lib/constants/classes';
+import { CLASS_CASTERS } from '@/systems/d20/constants/classes';
 import type { Namespace } from '@/lib/i18n/config';
 import { MAIN_SKILL_ROLES } from '@/systems/skilltrees/constants/main-skills';
 

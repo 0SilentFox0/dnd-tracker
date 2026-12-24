@@ -10,10 +10,8 @@ import {
     nextManualLevel,
     type SkillLevel,
 } from '@/lib/utils/characters/skills';
-import {
-    type SkillLedgerView,
-    skillLedgerView,
-} from '@/lib/utils/characters/skills/view';
+import { type SkillLedgerView } from '@/lib/utils/characters/skills/ledger';
+import { skillLedgerView } from '@/lib/utils/characters/skills/view';
 import type { ChoicesState } from '@/types/choices';
 
 export interface SkillLedgerOptions {

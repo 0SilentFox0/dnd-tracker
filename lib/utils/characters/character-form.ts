@@ -5,7 +5,7 @@ import {
     clampHeroInitiative,
     HERO_INITIATIVE_BOUNDS,
 } from '@/lib/constants/characters';
-import { backgroundFields } from '@/lib/utils/backgrounds/selection';
+import { backgroundFields } from './choices/read';
 import { type SkillLevel } from '@/lib/utils/characters/skills';
 import { fullSpellSlots } from '@/lib/utils/spells/spell-slots';
 import type { Character, CharacterFormData } from '@/types/characters';

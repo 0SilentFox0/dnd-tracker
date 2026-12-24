@@ -1,23 +1,5 @@
-import { readPicks } from '@/lib/utils/characters/choices/read';
+import { backgroundFields } from '@/lib/utils/characters/choices/read';
 import type { ChoicesBody, ChoicesState } from '@/types/choices';
-
-export function backgroundFields(row: {
-    backgroundId?: unknown;
-    backgroundChoices?: unknown;
-    backgroundFeatPicks?: unknown;
-}): Pick<
-    ChoicesState,
-    'backgroundId' | 'backgroundChoices' | 'backgroundFeatPicks'
-> {
-    if (row.backgroundId === undefined) return {};
-
-    return {
-        backgroundId:
-            typeof row.backgroundId === 'string' ? row.backgroundId : null,
-        backgroundChoices: readPicks(row.backgroundChoices),
-        backgroundFeatPicks: readPicks(row.backgroundFeatPicks),
-    };
-}
 
 /** A background brings its own origin feat, so a free one has to go: the server refuses both */
 export const withBackground = (

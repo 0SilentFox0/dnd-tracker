@@ -7,7 +7,7 @@ import { prisma } from '@/lib/db';
 import { ContentError } from '@/lib/server/content/errors';
 import { subtreeTargets } from '@/lib/server/world/map-handlers';
 import { orphanedImagesOfSubtree } from '@/lib/server/world/map-store';
-import { classesEnabled } from '@/lib/utils/characters/classes/classes-enabled';
+import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
 import { parseRules } from '@/lib/utils/rules/schema';
 
 export const getCampaignId = (caller: AssistantCaller) =>

@@ -1,4 +1,4 @@
-import { classesEnabled } from '@/lib/utils/characters/classes/classes-enabled';
+import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SecondHandItem } from '@/lib/utils/rules/systems/types';

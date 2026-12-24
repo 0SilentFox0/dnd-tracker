@@ -1,4 +1,4 @@
-import { CLASS_CASTERS } from '@/lib/constants/classes';
+import { CLASS_CASTERS } from '@/systems/d20/constants/classes';
 import {
     ABILITY_ENUM,
     defineSpec,

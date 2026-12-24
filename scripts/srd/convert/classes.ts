@@ -28,12 +28,11 @@ import {
 } from '../overrides/classes';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
-import type { ClassCaster } from '@/lib/constants/classes';
 import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
 import type { Ability } from '@/lib/utils/abilities/schema';
 import { groupBy } from '@/lib/utils/common/collections';
 import { SKILL_KEYS, type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
-import type { ClassColumn } from '@/types/classes';
+import type { ClassCaster, ClassColumn } from '@/types/classes';
 
 const DROP_TYPES = new Set([
     'PROFICIENCY_BONUS',

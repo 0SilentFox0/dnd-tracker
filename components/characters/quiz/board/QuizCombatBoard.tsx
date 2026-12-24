@@ -16,7 +16,7 @@ import { BoardCounter, BoardPanel } from '@/components/quiz/board/BoardPanel';
 import { BoardSection } from '@/components/quiz/board/BoardSection';
 import { type Tile, TileQuestion } from '@/components/quiz/TileQuestion';
 import { type QuizBoardView, useQuizItemArt } from '@/lib/hooks/characters';
-import { slugTail } from '@/lib/utils/characters/choices/kit';
+import { slugTail } from '@/lib/utils/items/kit-label';
 import {
     isUnmet,
     requirementsOf,

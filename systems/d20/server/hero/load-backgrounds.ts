@@ -1,7 +1,7 @@
 import 'server-only';
 import { getCachedBackgrounds } from '@/lib/server/systems/kit';
 import type { ContextPreparer } from '@/lib/server/systems/types';
-import { classesEnabled } from '@/lib/utils/characters/classes/classes-enabled';
+import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
 import { toBackgroundData } from '@/systems/d20/rules/backgrounds/row';
 import type { BackgroundData } from '@/types/backgrounds';
 

@@ -9,7 +9,7 @@ import type {
     CampaignSpellContext,
     CharacterFromPrisma,
 } from '@/lib/utils/battle/types/participant';
-import { classesEnabled } from '@/lib/utils/characters/classes/classes-enabled';
+import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
 import { inventoryArtifactIds } from '@/lib/utils/items/resolve';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';

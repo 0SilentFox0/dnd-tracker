@@ -7,7 +7,7 @@ import {
     type ClassesApplyResult,
     deriveClassApplication,
 } from '@/lib/utils/characters/classes/application';
-import { classesEnabled } from '@/lib/utils/characters/classes/classes-enabled';
+import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
 import { toGameClassData } from '@/systems/d20/rules/classes/row';
 import type { GameClassData } from '@/types/classes';
 

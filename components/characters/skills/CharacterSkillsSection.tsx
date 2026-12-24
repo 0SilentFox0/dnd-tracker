@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import type { CharacterFormBindings } from '@/lib/utils/characters/form/bindings';
 import { skillLevelOf } from '@/lib/utils/characters/skills';
-import type { SkillLedgerView } from '@/lib/utils/characters/skills/view';
+import type { SkillLedgerView } from '@/lib/utils/characters/skills/ledger';
 import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 
 interface CharacterSkillsSectionProps {

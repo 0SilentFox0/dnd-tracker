@@ -1,5 +1,5 @@
 import { CampaignKind, dmSectionHref, dmSectionsFor } from '@/lib/constants/campaigns';
-import { classesEnabled } from '@/lib/utils/characters/classes/classes-enabled';
+import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
 import { compendiumAvailable } from '@/lib/utils/compendium-import/available';
 import { parseRules } from '@/lib/utils/rules/schema';
 

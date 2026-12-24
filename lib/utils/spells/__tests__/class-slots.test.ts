@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-    casterLevel,
-    classSpellSlots,
-    resolveClassEntries,
-} from '../class-slots';
+import { casterLevel, classSpellSlots } from '../class-slots';
+import { resolveClassEntries } from '@/lib/utils/characters/class-entries';
 
 import type { GameClassData, ResolvedClassEntry } from '@/types/classes';
 

@@ -3,10 +3,12 @@ import { describe, expect, it } from 'vitest';
 import {
     classColumnIssues,
     classTableText,
-    columnValueAt,
-    parseColumnValue,
     parseColumnValuesText,
 } from '@/lib/utils/characters/classes/columns';
+import {
+    columnValueAt,
+    parseColumnValue,
+} from '@/lib/utils/characters/choices/column-value';
 import { toGameClassData } from '@/systems/d20/rules/classes/row';
 import type { ClassColumn } from '@/types/classes';
 

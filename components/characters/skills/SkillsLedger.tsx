@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl';
 import { SkillLevelControl } from './SkillLevelControl';
 
 import { HudSection } from '@/components/hud/form';
-import type { SkillLedgerView } from '@/lib/utils/characters/skills/view';
+import type { SkillLedgerView } from '@/lib/utils/characters/skills/ledger';
 import { signed } from '@/lib/utils/common/format';
 
 interface SkillsLedgerProps {

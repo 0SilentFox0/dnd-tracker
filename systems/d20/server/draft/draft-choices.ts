@@ -10,7 +10,7 @@ import {
 import type { DraftData } from './draft-schema';
 
 import { errorResponse } from '@/lib/server/systems/kit';
-import { backgroundFields } from '@/lib/utils/backgrounds/selection';
+import { backgroundFields } from '@/lib/utils/characters/choices/read';
 import {
     classSkillChoice,
     pickedSkillIssues,

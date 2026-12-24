@@ -5,7 +5,7 @@ import {
     isScaleRef,
 } from '@/lib/utils/abilities/class-columns';
 import type { Ability, Effect } from '@/lib/utils/abilities/schema';
-import { columnValueAt } from '@/lib/utils/characters/classes/columns';
+import { columnValueAt } from '@/lib/utils/characters/choices/column-value';
 import { classPoolKey } from '@/lib/utils/items/pools';
 import type { ClassColumn } from '@/types/classes';
 

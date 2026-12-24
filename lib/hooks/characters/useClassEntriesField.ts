@@ -6,7 +6,7 @@ import {
     subclassesLabel,
 } from '@/lib/utils/characters/classes';
 import type { CharacterFormBindings } from '@/lib/utils/characters/form/bindings';
-import { resolveClassEntries } from '@/lib/utils/spells/class-slots';
+import { resolveClassEntries } from '@/lib/utils/characters/class-entries';
 import type { CharacterClassEntry, GameClassData } from '@/types/classes';
 
 export const deriveClassFields = (

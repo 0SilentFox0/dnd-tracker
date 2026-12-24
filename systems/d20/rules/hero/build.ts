@@ -16,7 +16,7 @@ import type {
     HeroBuildInput,
     RuleSystemHeroBuild,
 } from '@/lib/utils/rules/systems/types';
-import { resolveClassEntries } from '@/lib/utils/spells/class-slots';
+import { resolveClassEntries } from '@/lib/utils/characters/class-entries';
 import type { ResolvedClassEntry } from '@/types/classes';
 
 function picksOf(
