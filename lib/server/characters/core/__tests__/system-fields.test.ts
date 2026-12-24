@@ -104,20 +104,17 @@ describe('normalizeCharacterInput', () => {
             wfrp,
             create({
                 characteristics: {},
-                initiative: 0,
+                initiative: 12,
                 strength: 18,
                 level: 5,
                 speed: 40,
             }),
-            {
-                ...WFRP_RULES,
-                initiative: { ...WFRP_RULES.initiative, heroMin: 10 },
-            },
+            WFRP_RULES,
             'create'
         );
 
         expect(data).toMatchObject({
-            initiative: 10,
+            initiative: 0,
             strength: 10,
             charisma: 10,
             level: 1,

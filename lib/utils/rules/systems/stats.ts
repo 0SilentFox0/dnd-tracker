@@ -5,7 +5,6 @@ import {
     type CharacterSystemColumn,
     STAT_COLUMNS,
 } from '@/lib/constants/stat-columns';
-import type { Ruleset } from '@/lib/utils/rules/schema';
 
 export const statColumnsOf = (
     def: RuleSystemDefinition
@@ -20,10 +19,9 @@ export const foreignColumnsOf = (
     return CHARACTER_SYSTEM_COLUMNS.filter((column) => !owned.has(column));
 };
 
-/** Create-time values of the columns nothing in the composition owns: the row keeps its shape, no rule reads them */
+/** Create-time values of the columns nothing in the composition owns, the defaults of the table: no rule reads them */
 export const statColumnFillOf = (
-    def: RuleSystemDefinition,
-    rules: Pick<Ruleset, 'initiative'>
+    def: RuleSystemDefinition
 ): Partial<Record<CharacterSystemColumn, unknown>> => {
     const neutral: Partial<Record<CharacterSystemColumn, unknown>> = {
         ...Object.fromEntries(STAT_COLUMNS.map((column) => [column, 10])),
@@ -32,7 +30,7 @@ export const statColumnFillOf = (
         archetype: null,
         class: '',
         classes: [],
-        initiative: rules.initiative.heroMin,
+        initiative: 0,
         speed: 30,
     };
 

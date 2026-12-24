@@ -74,5 +74,24 @@ export function normalizeCharacterInput<
 
     const characteristics = system.characteristics.initial?.(parsed) ?? parsed;
 
-    return { ...owned, characteristics, ...statColumnFillOf(system, rules) };
+    return { ...owned, characteristics, ...statColumnFillOf(system) };
+}
+
+/** A system without an initiative range of its own takes the column as it is */
+export function assertHeroInitiative(
+    system: RuleSystemDefinition,
+    rules: Ruleset,
+    initiative: number | undefined
+) {
+    const range = system.progression.initiativeRange?.(rules);
+
+    if (!range || initiative === undefined) return;
+
+    if (initiative < range.min || initiative > range.max)
+        throw new ContentError(
+            API_ERRORS.INITIATIVE_OUT_OF_RANGE_DETAIL,
+            400,
+            undefined,
+            { min: range.min, max: range.max }
+        );
 }

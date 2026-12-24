@@ -4,10 +4,6 @@
     "type": "npc_hero",
     "controlledBy": "dm",
     "name": "Hero",
-    "level": 1,
-    "class": "",
-    "classes": [],
-    "archetype": null,
     "race": "Людина",
     "strength": 10,
     "dexterity": 10,
@@ -16,22 +12,18 @@
     "wisdom": 10,
     "charisma": 10,
     "armorClass": 10,
-    "initiative": 10,
+    "archetype": null,
+    "class": "",
+    "classes": [],
+    "initiative": 0,
     "speed": 30,
+    "level": 1,
     "savingThrows": {},
     "skills": {},
-    "spellSlots": {
-      "1": {
-        "max": 2,
-        "current": 2
-      }
-    },
     "knownSpells": [],
     "languages": [],
     "immunities": [],
     "proficiencies": {},
-    "personalSkillId": null,
-    "primaryAbility": null,
     "characteristics": {
       "base": {
         "ws": 30,

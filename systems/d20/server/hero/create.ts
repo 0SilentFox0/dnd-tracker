@@ -115,15 +115,14 @@ export const createHero: SystemHeroServer['onCreate'] = async (input) => {
     return {
         columns: {
             classes: toInputJson(entries),
+            spellcastingAbility:
+                fromClasses?.spellcastingAbility ?? data.spellcastingAbility,
             ...(fromClasses
                 ? {
                       level: fromClasses.level,
                       class: fromClasses.class,
                       subclass: fromClasses.subclass,
                       spellSlots: toInputJson(fromClasses.spellSlots),
-                      ...(fromClasses.spellcastingAbility && {
-                          spellcastingAbility: fromClasses.spellcastingAbility,
-                      }),
                   }
                 : {
                       spellSlots: toInputJson(

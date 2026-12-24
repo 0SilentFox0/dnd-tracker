@@ -107,7 +107,7 @@ describe('stats.columns fill', () => {
         (_n, def) => {
             const owned = statColumnsOf(def);
 
-            const fill = statColumnFillOf(def, DEFAULT_RULES);
+            const fill = statColumnFillOf(def);
 
             const missing = NOT_NULL.filter(
                 (c) => !owned.has(c) && !(c in fill)

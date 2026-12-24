@@ -4,7 +4,6 @@ import { foreignColumnsOf, statColumnFillOf, statColumnsOf } from '../stats';
 import type { RuleSystemDefinition } from '../types';
 
 import { CHARACTER_SYSTEM_COLUMNS } from '@/lib/constants/stat-columns';
-import { parseRules } from '@/lib/utils/rules/schema';
 
 const def = (columns?: NonNullable<RuleSystemDefinition['stats']>['columns']) =>
     ({
@@ -33,11 +32,8 @@ describe('stat columns helpers', () => {
     });
 
     it('fills what nobody owns with neutral values and leaves owned columns out', () => {
-        const rules = parseRules({ initiative: { heroMin: 12, heroMax: 16 } });
-
         const fill = statColumnFillOf(
-            def([{ owns: ['strength', 'level'] }, { owns: ['classes'] }]),
-            rules
+            def([{ owns: ['strength', 'level'] }, { owns: ['classes'] }])
         );
 
         expect(fill).toEqual({
@@ -49,11 +45,11 @@ describe('stat columns helpers', () => {
             armorClass: 10,
             archetype: null,
             class: '',
-            initiative: 12,
+            initiative: 0,
             speed: 30,
         });
         expect(
-            statColumnFillOf(def([{ owns: CHARACTER_SYSTEM_COLUMNS }]), rules)
+            statColumnFillOf(def([{ owns: CHARACTER_SYSTEM_COLUMNS }]))
         ).toEqual({});
     });
 });

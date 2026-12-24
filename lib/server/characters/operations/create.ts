@@ -8,36 +8,28 @@ import {
     errorStatusMessage,
 } from '../operation-runner';
 
-import { getCachedBackgrounds } from '@/lib/cache/reference-data';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { BODY_LIMITS } from '@/lib/constants/body-limits';
+import { CHARACTER_SYSTEM_COLUMNS } from '@/lib/constants/stat-columns';
 import { prisma } from '@/lib/db';
-import { applyClasses } from '@/systems/d20/server/hero/apply-classes';
-import { resolveCharacterChoices } from '@/systems/d20/server/hero/resolve-choices';
 import {
     type CreateCharacterInput,
     createCharacterSchema,
 } from '@/lib/server/characters/core/create-character-schema';
-import { startingSlots } from '@/systems/d20/server/hero/race-slots';
 import { resolveCharacterOwner } from '@/lib/server/characters/core/resolve-character-owner';
-import { normalizeCharacterInput } from '@/lib/server/characters/core/system-fields';
+import {
+    assertHeroInitiative,
+    normalizeCharacterInput,
+} from '@/lib/server/characters/core/system-fields';
 import { grantStartingKit } from '@/lib/server/characters/kit/grant-kit';
 import { ContentError } from '@/lib/server/content/errors';
 import { systemServerOf } from '@/lib/server/systems/lookup';
+import type { HeroColumns } from '@/lib/server/systems/types';
 import { PUBLIC_USER_SELECT } from '@/lib/server/users/db-user';
 import { resolveAvatarForPersistence } from '@/lib/supabase/avatar-storage';
 import type { Actor } from '@/lib/utils/api/actor';
-import { toBackgroundData } from '@/lib/utils/backgrounds/row';
-import { backgroundFields } from '@/lib/utils/backgrounds/selection';
-import {
-    classSkillIssues,
-    skillIdsInPicks,
-} from '@/lib/utils/characters/choices/class-skills';
-import { pickedKit } from '@/lib/utils/characters/choices/kit';
-import { hasPicks } from '@/lib/utils/characters/choices/read';
 import { classesEnabled as hasClasses } from '@/lib/utils/characters/classes/classes-enabled';
-import { heroInitiativeRange } from '@/lib/utils/characters/initiative-range';
-import { toInputJson } from '@/lib/utils/common/json';
+import { unsafeCast } from '@/lib/utils/common/cast';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
@@ -46,96 +38,26 @@ import {
     splitColumnView,
 } from '@/lib/utils/rules/systems/column-view';
 import { storedColumnsCreate } from '@/lib/utils/rules/systems/stored-columns';
-import type { CharacterClassEntry, GameClassData } from '@/types/classes';
 
-async function assertClassSkills({
-    campaignId,
-    data,
-    entries,
-    byId,
-}: {
-    campaignId: string;
-    data: CreateCharacterInput;
-    entries: CharacterClassEntry[];
-    byId: Record<string, GameClassData> | undefined;
-}) {
-    const cls = entries[0] && byId?.[entries[0].classId];
+/** Body fields stored as they came; the columns of the hero build are written over them */
+const BODY_COLUMNS = [
+    ...CHARACTER_SYSTEM_COLUMNS,
+    'subrace',
+    'alignment',
+    'background',
+    'savingThrows',
+    'skills',
+    'knownSpells',
+    'languages',
+    'immunities',
+    'proficiencies',
+    'primaryAbility',
+] as const satisfies readonly (keyof CreateCharacterInput)[];
 
-    if (!cls) return;
-
-    const background = data.backgroundId
-        ? (await getCachedBackgrounds(campaignId)).find(
-              (b) => b.id === data.backgroundId
-          )
-        : undefined;
-
-    const otherSources = [
-        ...(background ? toBackgroundData(background).skillProficiencies : []),
-        ...skillIdsInPicks(data.raceChoices),
-        ...entries.flatMap((e) => skillIdsInPicks(e.choices)),
-    ];
-
-    const issues = classSkillIssues({ skills: data.skills, cls, otherSources });
-
-    if (issues.length > 0)
-        throw new ContentError(issues[0].message, 422, issues);
-}
-
-type NormalizedInput = CreateCharacterInput;
-
-type AppliedClasses = Extract<
-    Awaited<ReturnType<typeof applyClasses>>,
-    { ok: true }
->['data'];
-
-async function createChoices(
-    {
-        campaignId,
-        campaign,
-        data,
-        entries,
-    }: {
-        campaignId: string;
-        campaign: CampaignScope['access']['campaign'];
-        data: NormalizedInput;
-        entries: CharacterClassEntry[];
-    },
-    fromClasses: AppliedClasses
-) {
-    const withChoices =
-        !!data.backgroundId ||
-        hasPicks(data.raceChoices) ||
-        (data.feats?.length ?? 0) > 0 ||
-        entries.some((e) => hasPicks(e.choices));
-
-    const choices = withChoices
-        ? await resolveCharacterChoices({
-              campaignId,
-              rules: campaign.rules,
-              isDM: true,
-              character: {
-                  race: data.race,
-                  level: fromClasses?.level ?? data.level,
-                  skills: data.skills,
-                  strength: data.strength,
-                  dexterity: data.dexterity,
-                  constitution: data.constitution,
-                  intelligence: data.intelligence,
-                  wisdom: data.wisdom,
-                  charisma: data.charisma,
-              },
-              before: { raceChoices: {}, feats: [], classes: [] },
-              after: {
-                  ...backgroundFields(data),
-                  raceChoices: data.raceChoices ?? {},
-                  feats: data.feats ?? [],
-                  classes: entries,
-              },
-          })
-        : null;
-
-    return choices;
-}
+const bodyColumns = (data: CreateCharacterInput) =>
+    unsafeCast<HeroColumns>(
+        Object.fromEntries(BODY_COLUMNS.map((column) => [column, data[column]]))
+    );
 
 function characterCreateData({
     campaignId,
@@ -143,25 +65,21 @@ function characterCreateData({
     rules,
     data,
     initiative,
-    fromClasses,
-    choices,
     owner,
     avatar,
-    spellSlots,
-    split,
+    hero,
 }: {
     campaignId: string;
     rules: { system: SystemSelection };
     system: ReturnType<typeof ruleSystemOf>;
-    data: NormalizedInput;
-    initiative: number;
-    fromClasses: AppliedClasses;
-    choices: Awaited<ReturnType<typeof createChoices>>;
+    data: CreateCharacterInput;
+    initiative: number | undefined;
     owner: { controlledBy: string };
     avatar: { avatar?: string | null };
-    spellSlots: Prisma.InputJsonValue;
-    split: ReturnType<typeof splitColumnView>;
+    hero: HeroColumns | undefined;
 }): Prisma.CharacterUncheckedCreateInput {
+    const split = splitColumnView({ ...data, initiative, ...hero }, system);
+
     const characteristics = (split.characteristics ??
         data.characteristics ??
         system.characteristics.defaults()) as Prisma.InputJsonObject;
@@ -173,44 +91,11 @@ function characterCreateData({
         type: data.type,
         controlledBy: owner.controlledBy,
         name: data.name,
-        level: fromClasses?.level ?? data.level,
-        class: fromClasses?.class ?? data.class ?? '',
-        subclass: fromClasses ? fromClasses.subclass : data.subclass,
-        classes: toInputJson(data.classes ?? []),
-        archetype: data.archetype ?? null,
         race: data.race,
-        subrace: data.subrace,
-        alignment: data.alignment,
-        background: data.background,
+        ...bodyColumns(data),
+        class: data.class ?? '',
         avatar: avatar.avatar ?? undefined,
-
-        ...{
-            strength: data.strength,
-            dexterity: data.dexterity,
-            constitution: data.constitution,
-            intelligence: data.intelligence,
-            wisdom: data.wisdom,
-            charisma: data.charisma,
-            armorClass: data.armorClass,
-            initiative,
-            speed: data.speed,
-        },
-
-        savingThrows: data.savingThrows as Record<string, boolean>,
-        skills: data.skills,
-
-        spellcastingAbility:
-            fromClasses?.spellcastingAbility ?? data.spellcastingAbility,
-        spellSlots,
-        knownSpells: data.knownSpells,
-
-        languages: data.languages,
-        immunities: data.immunities || [],
-        proficiencies: data.proficiencies,
-
-        personalSkillId: data.personalSkillId ?? null,
-        primaryAbility: data.primaryAbility ?? null,
-
+        initiative,
         characteristics: (stored?.characteristics ??
             characteristics) as Prisma.InputJsonObject,
         ...(system.resources?.seed &&
@@ -219,7 +104,7 @@ function characterCreateData({
                     data.characteristics
                 ) as Prisma.InputJsonObject,
             }),
-        ...(choices?.ok && choices.fields),
+        ...hero,
     };
 }
 
@@ -231,6 +116,8 @@ async function createCharacterCore(
 
     const system = ruleSystemOf(campaign.rules);
 
+    const server = systemServerOf(campaign.rules);
+
     const data = normalizeCharacterInput(
         system,
         input,
@@ -238,8 +125,7 @@ async function createCharacterCore(
         'create'
     );
 
-    const beforeWrite = systemServerOf(campaign.rules).characteristics
-        ?.beforeWrite;
+    const beforeWrite = server.characteristics?.beforeWrite;
 
     if (data.characteristics && beforeWrite)
         data.characteristics = (await beforeWrite(data.characteristics, {
@@ -247,51 +133,13 @@ async function createCharacterCore(
             campaignId,
         })) as typeof data.characteristics;
 
-    const { min: heroMin, max: heroMax } = heroInitiativeRange(campaign.rules);
+    const initiative =
+        data.initiative ??
+        system.progression.initiativeRange?.(campaign.rules).min;
 
-    const initiative = data.initiative ?? heroMin;
+    assertHeroInitiative(system, campaign.rules, initiative);
 
-    if (initiative < heroMin || initiative > heroMax)
-        throw new ContentError(
-            API_ERRORS.INITIATIVE_OUT_OF_RANGE_DETAIL,
-            400,
-            undefined,
-            { min: heroMin, max: heroMax }
-        );
-
-    const applied = await applyClasses({
-        campaignId,
-        rules: campaign.rules,
-        maxLevel: campaign.maxLevel,
-        entries: data.classes ?? [],
-        spellcastingAbility: data.spellcastingAbility ?? null,
-    });
-
-    if (!applied.ok)
-        throw new ContentError(
-            applied.error,
-            applied.status,
-            undefined,
-            applied.params
-        );
-
-    const fromClasses = applied.data;
-
-    const entries = data.classes ?? [];
-
-    await assertClassSkills({
-        campaignId,
-        data,
-        entries,
-        byId: applied.classesById,
-    });
-
-    const choices = await createChoices(
-        { campaignId, campaign, data, entries },
-        fromClasses
-    );
-
-    if (choices && !choices.ok) throw choices.error;
+    const hero = await server.hero?.onCreate({ campaign, data, isDM: true });
 
     const owner = await resolveCharacterOwner(campaignId, access.userId, data);
 
@@ -304,18 +152,7 @@ async function createCharacterCore(
     if (!avatar.ok)
         throw new ContentError(avatar.message, 400, undefined, avatar.params);
 
-    const spellSlots =
-        fromClasses?.spellSlots ??
-        (await startingSlots(campaignId, data));
-
-    const split = splitColumnView(
-        { ...data, initiative, ...(choices?.ok && choices.fields) },
-        system
-    );
-
     try {
-        const kit = pickedKit(entries, applied.classesById ?? {});
-
         const { character, skipped } = await prisma.$transaction(async (tx) => {
             const created = await tx.character.create({
                 data: characterCreateData({
@@ -324,12 +161,9 @@ async function createCharacterCore(
                     system,
                     data,
                     initiative,
-                    fromClasses,
-                    choices,
                     owner,
                     avatar,
-                    spellSlots,
-                    split,
+                    hero: hero?.columns,
                 }),
                 include: { user: { select: PUBLIC_USER_SELECT } },
             });
@@ -346,7 +180,7 @@ async function createCharacterCore(
                 },
             });
 
-            const granted = kit
+            const granted = hero?.kit
                 ? await grantStartingKit(
                       tx,
                       {
@@ -357,7 +191,7 @@ async function createCharacterCore(
                               parseRules(campaign.rules)
                           ),
                       },
-                      kit
+                      hero.kit
                   )
                 : { skipped: [] };
 
