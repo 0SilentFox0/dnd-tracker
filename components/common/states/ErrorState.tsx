@@ -33,6 +33,7 @@ export function ErrorState({
             </p>
             {onRetry ? (
                 <Button
+                    type="button"
                     variant="outline"
                     onClick={onRetry}
                     className="w-full sm:w-auto"

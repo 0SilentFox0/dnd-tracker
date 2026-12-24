@@ -103,9 +103,13 @@ describe('стани сторінки', () => {
             />
         );
         expect(screen.getByText('Немає доступу')).toBeInTheDocument();
-        fireEvent.click(
-            screen.getByRole('button', { name: 'common.states.retry' })
-        );
+
+        const retry = screen.getByRole('button', {
+            name: 'common.states.retry',
+        });
+
+        expect(retry).toHaveAttribute('type', 'button');
+        fireEvent.click(retry);
         expect(onRetry).toHaveBeenCalled();
     });
 
