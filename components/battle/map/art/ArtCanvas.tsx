@@ -31,6 +31,29 @@ interface Props {
     cellPx: number;
 }
 
+function useArtAssets(scene: MapArtScene): ArtAssets | null {
+    const [assets, setAssets] = useState<ArtAssets | null>(null);
+
+    const textureKey = useMemo(
+        () => [...new Set(artTextureUrls(scene))].sort().join('\n'),
+        [scene]
+    );
+
+    useEffect(() => {
+        let alive = true;
+
+        void loadArtAssets(textureKey ? textureKey.split('\n') : []).then((a) => {
+            if (alive) setAssets(a);
+        });
+
+        return () => {
+            alive = false;
+        };
+    }, [textureKey]);
+
+    return assets;
+}
+
 export const ArtCanvas = memo(function ArtCanvas({
     map: { cols, rows, gridType },
     art,
@@ -55,7 +78,7 @@ export const ArtCanvas = memo(function ArtCanvas({
         skip: boolean;
     } | null>(null);
 
-    const [assets, setAssets] = useState<ArtAssets | null>(null);
+    const assets = useArtAssets(scene);
 
     const [floorLive, setFloorLive] = useState(false);
 
@@ -78,23 +101,6 @@ export const ArtCanvas = memo(function ArtCanvas({
     const px = Math.max(1, Math.min(cellPx * dpr, Math.floor(MAX_SIDE_PX / side)));
 
     const css = mapPixelSize(map, cellPx, grid);
-
-    const textureKey = useMemo(
-        () => [...new Set(artTextureUrls(scene))].sort().join('\n'),
-        [scene]
-    );
-
-    useEffect(() => {
-        let alive = true;
-
-        void loadArtAssets(textureKey ? textureKey.split('\n') : []).then((a) => {
-            if (alive) setAssets(a);
-        });
-
-        return () => {
-            alive = false;
-        };
-    }, [textureKey]);
 
     const createLayer = useMemo(() => layerFactory(), []);
 

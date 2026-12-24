@@ -1,6 +1,6 @@
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
-import type { EffectApplyInput } from '@/lib/utils/abilities/registry/effects/types';
 import {
+    type EffectApplyInput,
     type FieldMeta,
     seg,
     type Segment,

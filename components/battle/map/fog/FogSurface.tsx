@@ -82,6 +82,27 @@ function drawCover(
     ctx.drawImage(image, (width - w) / 2, (height - h) / 2, w, h);
 }
 
+function eraseSeen(
+    ctx: CanvasRenderingContext2D,
+    { canvas, gutter }: FeatheredMask,
+    mask: { width: number; height: number },
+    full: { width: number; height: number }
+) {
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.drawImage(
+        canvas,
+        gutter,
+        gutter,
+        mask.width,
+        mask.height,
+        0,
+        0,
+        full.width,
+        full.height
+    );
+    ctx.globalCompositeOperation = 'source-over';
+}
+
 export function FogSurface({
     grid,
     visible,
@@ -209,19 +230,7 @@ export function FogSurface({
                     if (cloud) drawCover(ctx, cloud, fullW, fullH);
                 }
 
-                ctx.globalCompositeOperation = 'destination-out';
-                ctx.drawImage(
-                    active.canvas,
-                    active.gutter,
-                    active.gutter,
-                    mask.width,
-                    mask.height,
-                    0,
-                    0,
-                    fullW,
-                    fullH
-                );
-                ctx.globalCompositeOperation = 'source-over';
+                eraseSeen(ctx, active, mask, { width: fullW, height: fullH });
             };
 
             paint(0, animate ? 0 : 1);

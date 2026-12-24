@@ -47,6 +47,13 @@ function baseRow(row: Record<string, unknown>): BaseRow {
     return { ...row, id, validFrom };
 }
 
+const openRows = async (db: object, t: BundleTableDef, templateId: string) =>
+    (
+        await baseDelegate(db, t).findMany({
+            where: { sourceCampaignId: templateId, validTo: null },
+        })
+    ).map(baseRow);
+
 async function versionsOf(
     db: object,
     model: string,
@@ -88,11 +95,7 @@ export async function publishTemplateVersion(
 
     const plans = await Promise.all(
         BUNDLE_TABLES.map(async (t) => {
-            const open = (
-                await baseDelegate(db, t).findMany({
-                    where: { sourceCampaignId: templateId, validTo: null },
-                })
-            ).map(baseRow);
+            const open = await openRows(db, t, templateId);
 
             const openHashes = new Map(
                 open.map((row) => [row.id, rowHash(row, t)])

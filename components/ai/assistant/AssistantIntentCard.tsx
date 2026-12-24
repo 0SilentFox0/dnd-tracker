@@ -24,6 +24,15 @@ const json = (value: unknown) => JSON.stringify(value, null, 2);
 
 type Change = IntentDetail['preview']['changes'][number];
 
+const scenarioOpsOf =
+    (actionId: string) =>
+    ({ path, after }: Change) =>
+        actionId === 'scenario.propose-edit' &&
+        path === 'ops' &&
+        isScenarioAiOps(after)
+            ? [after]
+            : [];
+
 function ChangeDiff({ change }: { change: Change }) {
     const t = useTranslations('ai');
 
@@ -123,12 +132,7 @@ export function AssistantIntentCard({
 
     const changes = intent.preview.changes;
 
-    const opsOf = ({ path, after }: Change) =>
-        intent.actionId === 'scenario.propose-edit' &&
-        path === 'ops' &&
-        isScenarioAiOps(after)
-            ? [after]
-            : [];
+    const opsOf = scenarioOpsOf(intent.actionId);
 
     const generic = changes.filter((c) => opsOf(c).length === 0);
 

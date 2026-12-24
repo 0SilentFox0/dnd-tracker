@@ -1,5 +1,4 @@
-import type { EffectApplyInput } from '@/lib/utils/abilities/registry/effects/types';
-import type { FieldMeta } from '@/lib/utils/battle/kit';
+import type { EffectApplyInput, FieldMeta } from '@/lib/utils/battle/kit';
 import type { WfrpEffect } from '@/systems/wfrp/rules/ability-effects';
 
 export type Of<K extends WfrpEffect['kind']> = Extract<WfrpEffect, { kind: K }>;

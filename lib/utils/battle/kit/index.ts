@@ -73,6 +73,7 @@ export {
 } from '@/lib/utils/abilities/registry/effects/flag-kit';
 export type { SystemFlagRows } from '@/lib/utils/abilities/registry/effects/system-flag-row';
 export type { SystemEffectRowInput } from '@/lib/utils/abilities/registry/effects/system-row';
+export type { EffectApplyInput } from '@/lib/utils/abilities/registry/effects/types';
 export {
     type FieldMeta,
     TARGET_FIELD,

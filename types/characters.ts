@@ -34,7 +34,6 @@ import type {
 
 export type { AbilityKey };
 
-// alias: an interface is not assignable to a JSON column
 export type CharacterGoal = {
     id: string;
     text: string;

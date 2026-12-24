@@ -36,6 +36,11 @@ interface WorldFogProps {
 
 type Reveal = { first: number; start: number } | null;
 
+const canvasScale = (cropped: boolean, area: number) =>
+    cropped
+        ? Math.min(CLOUD_PIXEL_SCALE, Math.sqrt(CLOUD_MAX_PIXELS / area))
+        : fogDprScale(MAX_DPR);
+
 export function WorldFog({
     shapes,
     radius,
@@ -84,12 +89,7 @@ export function WorldFog({
         ({ canvas, ctx }) => {
             if (paintWidth <= 0 || paintHeight <= 0) return null;
 
-            const scale = cropped
-                ? Math.min(
-                      CLOUD_PIXEL_SCALE,
-                      Math.sqrt(CLOUD_MAX_PIXELS / (paintWidth * paintHeight))
-                  )
-                : fogDprScale(MAX_DPR);
+            const scale = canvasScale(cropped, paintWidth * paintHeight);
 
             const w = Math.max(1, Math.round(paintWidth * scale));
 
