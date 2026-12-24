@@ -18,12 +18,15 @@ import {
     isActive,
     replaceParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
+import { resolveAmount } from '@/lib/utils/abilities/engine/core/amount';
 import { resolveDowned } from '@/lib/utils/abilities/engine/core/run-abilities';
 import { whenBranch } from '@/lib/utils/abilities/engine/core/when';
+import { conditionReadsSave } from '@/lib/utils/abilities/registry/condition-needs';
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
 import type { NonRandomEffect } from '@/lib/utils/abilities/schema';
 import { emitAndSettle } from '@/lib/utils/battle/common/emit-events';
 import { removeSpellZones } from '@/lib/utils/battle/grid/terrain';
+import { hasOwnDamage } from '@/lib/utils/battle/spell/cast/state';
 import { hasTag } from '@/lib/utils/battle/spell/zone-barrier';
 import { tagCarried } from '@/lib/utils/battle/spell/zone-carry';
 import { rollDice } from '@/lib/utils/common/dice';
@@ -232,6 +235,24 @@ function applyZoneEffects(
         }),
     };
 
+    const halved = (effect: NonRandomEffect): NonRandomEffect =>
+        save?.success && effect.kind === 'dealDamage' && hasOwnDamage(effect)
+            ? {
+                  ...effect,
+                  amount: Math.floor(
+                      resolveAmount(effect.amount, {
+                          owner:
+                              findParticipant(run.participants, src.casterId) ??
+                              owner,
+                          target,
+                          rng,
+                          participants: run.participants,
+                          rules,
+                      }) / 2
+                  ),
+              }
+            : effect;
+
     const applyOne = (effect: NonRandomEffect, i: number) => {
         const r = applyEffect({
             participants: run.participants,
@@ -269,10 +290,15 @@ function applyZoneEffects(
     };
 
     trigger.effects.forEach((effect, i) => {
-        if (effect.kind !== 'when') return applyOne(effect, i);
+        if (effect.kind !== 'when') return applyOne(halved(effect), i);
 
         const current =
             findParticipant(run.participants, src.casterId) ?? owner;
+
+        // a branch that asks for the save already names its own amount for each result
+        const taken = conditionReadsSave(effect.if)
+            ? (branch: NonRandomEffect) => branch
+            : halved;
 
         // the creature in the zone stands as actor so `actorIsEnemy` splits foes from allies
         whenBranch(effect, {
@@ -281,7 +307,7 @@ function applyZoneEffects(
             participants: run.participants,
             event: { ...event, actorId: targetId },
             ctx: { rules, map, save },
-        }).forEach((branch) => applyOne(branch, i));
+        }).forEach((branch) => applyOne(taken(branch), i));
     });
 }
 

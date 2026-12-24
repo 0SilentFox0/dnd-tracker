@@ -33,10 +33,12 @@ function lost(
         trigger = cloud(),
         rules = dnd5e,
         casterPassives = [] as Effect[],
+        dc,
     }: {
         trigger?: ZoneTrigger;
         rules?: Ruleset;
         casterPassives?: Effect[];
+        dc?: number;
     } = {}
 ) {
     const victim = makeParticipant({
@@ -61,6 +63,7 @@ function lost(
             spellName: 'Cloudkill',
             side: 'all',
             hitKey: 'k',
+            ...(dc !== undefined && { dc }),
             // rng 0.5 rolls 5 on each d8
             dice: '2d8',
         },
@@ -74,6 +77,62 @@ function lost(
 
     return { hp: 50 - after.combatStats.currentHp, messages: r.messages };
 }
+
+describe('a zone save that halves the damage', () => {
+    // rng 0.5 rolls 11 on the d20, 4 on a d6
+    const MADE = 5;
+
+    const FAILED = 25;
+
+    const guarded = (effects: unknown[]): ZoneTrigger =>
+        ({
+            save: { ability: 'dexterity' },
+            saveHalf: true,
+            effects,
+        }) as ZoneTrigger;
+
+    const radiant = (amount: unknown) => ({
+        kind: 'dealDamage',
+        amount,
+        damageType: 'radiant',
+    });
+
+    const onSave = (result: string, amount: unknown) => ({
+        kind: 'when',
+        if: { type: 'saveResult', result },
+        then: [radiant(amount)],
+    });
+
+    it.each([
+        ['the spell roll', [radiant({ spellRoll: 100 })], 10, 5],
+        ['a fixed number', [radiant(20)], 20, 10],
+        ['own dice', [radiant('3d6')], 12, 6],
+        ['a formula', [radiant({ formula: '3 + 4' })], 7, 3],
+        [
+            'a branch that does not ask for the save',
+            [
+                {
+                    kind: 'when',
+                    if: { type: 'actorIsEnemy' },
+                    then: [radiant(20)],
+                },
+            ],
+            20,
+            10,
+        ],
+        [
+            'branches that already split by the save are not halved twice',
+            [onSave('fail', 20), onSave('success', 10)],
+            20,
+            10,
+        ],
+    ])('%s', (_name, effects, failed, made) => {
+        const trigger = guarded(effects);
+
+        expect(lost([], { trigger, dc: FAILED }).hp).toBe(failed);
+        expect(lost([], { trigger, dc: MADE }).hp).toBe(made);
+    });
+});
 
 describe('damage of a spell zone in 5e', () => {
     it.each([
