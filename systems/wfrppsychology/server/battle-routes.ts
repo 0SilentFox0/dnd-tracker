@@ -1,5 +1,5 @@
 import type { SystemServer } from '@/lib/server/systems/types';
-import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+import { WFRP_ERRORS } from '@/systems/wfrp/rules/public';
 
 export const PSYCHOLOGY_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
     frenzy: {
@@ -15,7 +15,7 @@ export const PSYCHOLOGY_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
         },
         load: async () => {
             const { frenzyMutation, frenzySchema } = await import(
-                '@/systems/wfrp/server/battle/frenzy-mutation'
+                '@/systems/wfrppsychology/server/frenzy-mutation'
             );
 
             return { schema: frenzySchema, mutate: frenzyMutation };
@@ -34,7 +34,7 @@ export const PSYCHOLOGY_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
         },
         load: async () => {
             const { intimidateMutation, intimidateSchema } = await import(
-                '@/systems/wfrp/server/battle/intimidate-mutation'
+                '@/systems/wfrppsychology/server/intimidate-mutation'
             );
 
             return {
@@ -52,7 +52,7 @@ export const PSYCHOLOGY_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
         },
         load: async () => {
             const { passionMutation, passionSchema } = await import(
-                '@/systems/wfrp/server/battle/passion-mutation'
+                '@/systems/wfrppsychology/server/passion-mutation'
             );
 
             return { schema: passionSchema, mutate: passionMutation };

@@ -1,20 +1,8 @@
-import { applyWfrpCondition } from '../conditions/apply';
-import { selfSlMod, selfTestMod } from '../conditions/test-mod';
-import { EDITION_PROFILES, editionOf, type EditionProfile } from '../edition';
-import { resolvePercentileTest } from '../percentile';
-import { isSuccess, selfTest } from '../percentile/psych-test';
-import { FEAR_REF } from '../percentile/test-bonus';
-import type { FearEntry } from '../slots';
-import { wfrpState, withWfrpState } from '../state';
-import { PSYCHOLOGY_PASS_SL } from './constants';
-import { isUndead } from './creature';
-import { fearRollMods } from './fear-mods';
-import { fearTestBase } from './fear-test';
-import { fearlessOf } from './fearless';
-import { isFrenzied } from './frenzy';
-import { hatesTarget } from './passions';
-import { isPsychImmune } from './psych-immune';
-import { frightensUndead, psychologyOf } from './read';
+import { fearRollMods } from '@/systems/wfrppsychology/rules/fear-mods';
+import { fearTestBase } from '@/systems/wfrppsychology/rules/fear-test';
+import { fearlessOf } from '@/systems/wfrppsychology/rules/fearless';
+import { isFrenzied } from '@/systems/wfrppsychology/rules/frenzy';
+import { hatesTarget } from '@/systems/wfrppsychology/rules/passions';
 
 import {
     dynamicTextRef,
@@ -25,10 +13,10 @@ import {
 } from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
-import type { PsychologyKind } from '@/systems/wfrp/rules/trait-kinds';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
+import { applyWfrpCondition, EDITION_PROFILES, editionOf, type EditionProfile, FEAR_REF, type FearEntry, frightensUndead, isPsychImmune, isSuccess, isUndead, PSYCHOLOGY_PASS_SL, type PsychologyKind, psychologyOf, resolvePercentileTest, selfSlMod, selfTest, selfTestMod, wfrpState, withWfrpState } from '@/systems/wfrp/rules/public';
 
 interface Threat {
     kind: PsychologyKind;

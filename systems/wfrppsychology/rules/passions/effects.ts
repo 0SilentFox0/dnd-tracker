@@ -1,12 +1,10 @@
 import { inPlay } from '@/lib/utils/battle/kit';
-import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
-import { inGroup } from '@/systems/wfrp/rules/traits/creature-group';
-import { isAfraid } from '@/systems/wfrp/rules/traits/fear';
-import { isFrenzied } from '@/systems/wfrp/rules/traits/frenzy';
-import { compelTargets, groupsOf } from '@/systems/wfrp/rules/traits/passions/table';
-import { psychBlocked } from '@/systems/wfrp/rules/traits/psych-immune';
+import { isAfraid } from '@/systems/wfrppsychology/rules/fear';
+import { isFrenzied } from '@/systems/wfrppsychology/rules/frenzy';
+import { compelTargets, groupsOf } from '@/systems/wfrppsychology/rules/passions/table';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
+import { inGroup, psychBlocked, wfrpState, withWfrpState } from '@/systems/wfrp/rules/public';
 
 const isAnimosity = (e: { kind?: string }) => e.kind === 'animosity';
 

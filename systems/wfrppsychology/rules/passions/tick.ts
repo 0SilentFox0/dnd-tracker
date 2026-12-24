@@ -7,19 +7,12 @@ import {
 } from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
-import { applyWfrpCondition } from '@/systems/wfrp/rules/conditions/apply';
-import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
-import { editionOf } from '@/systems/wfrp/rules/edition';
-import { selfTest, willTarget } from '@/systems/wfrp/rules/percentile/psych-test';
-import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
-import { groupLabel, inGroup, norm } from '@/systems/wfrp/rules/traits/creature-group';
-import { isFrenzied, nearestFoes } from '@/systems/wfrp/rules/traits/frenzy';
-import { compelTargets, passionsOf } from '@/systems/wfrp/rules/traits/passions/table';
-import { isPsychImmune } from '@/systems/wfrp/rules/traits/psych-immune';
-import { psychologyOf } from '@/systems/wfrp/rules/traits/read';
+import { isFrenzied, nearestFoes } from '@/systems/wfrppsychology/rules/frenzy';
+import { compelTargets, passionsOf } from '@/systems/wfrppsychology/rules/passions/table';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
+import { applyWfrpCondition, conditionLevel, editionOf, groupLabel, inGroup, isPsychImmune, norm, psychologyOf, selfTest, wfrpState, willTarget, withWfrpState } from '@/systems/wfrp/rules/public';
 
 const extendedOf = (rules?: Ruleset) =>
     editionOf(rules).psychologyModel === 'extended';

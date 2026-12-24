@@ -25,6 +25,7 @@ import { SKILLTREES_MODULE } from '@/systems/skilltrees';
 import { WFRP_MODULE } from '@/systems/wfrp';
 import { WFRP_ABILITY_MODULE } from '@/systems/wfrp/rules/ability-install';
 import { WFRPDOWNTIME_MODULE } from '@/systems/wfrpdowntime';
+import { WFRPPSYCHOLOGY_MODULE } from '@/systems/wfrppsychology';
 // </systems:generated>
 
 export const MODULES: Record<string, ModuleEntry<RuleSystemDefinition>> = {
@@ -42,6 +43,7 @@ export const MODULES: Record<string, ModuleEntry<RuleSystemDefinition>> = {
     skilltrees: SKILLTREES_MODULE,
     wfrp: WFRP_MODULE,
     wfrpdowntime: WFRPDOWNTIME_MODULE,
+    wfrppsychology: WFRPPSYCHOLOGY_MODULE,
     // </systems:generated>
 };
 

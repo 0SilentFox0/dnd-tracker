@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { bookExample } from './book-example';
+import { bookExample } from '@/systems/wfrp/__tests__/canon/book-example';
 
 import {
     AttackType,
@@ -21,11 +21,11 @@ import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
-import { isAfraid, isAfraidOf } from '@/systems/wfrp/rules/traits/fear';
+import { isAfraid, isAfraidOf } from '@/systems/wfrppsychology/rules/fear';
 import {
     wfrpFearRound,
     wfrpPsychology,
-} from '@/systems/wfrp/rules/traits/psychology';
+} from '@/systems/wfrppsychology/rules/psychology';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 const RULES = { edition: { preset: 'canon5e' } } as unknown as Ruleset;

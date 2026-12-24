@@ -15,7 +15,7 @@ import { withVariantExtras } from '@/systems/wfrp/rules/magic/variant';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { withWfrpState } from '@/systems/wfrp/rules/state';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
-import { wfrpFrenzyReset } from '@/systems/wfrp/rules/traits/passions';
+import { wfrpFrenzyReset } from '@/systems/wfrppsychology/rules/passions';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 const make = (

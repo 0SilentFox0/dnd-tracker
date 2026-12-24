@@ -3,7 +3,7 @@ import { cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useDispelPanel } from '../magic/useDispelPanel';
-import { usePsychologyPanel } from '../psychology/usePsychologyPanel';
+import { usePsychologyPanel } from '@/systems/wfrppsychology/hooks/usePsychologyPanel';
 import { useMomentumPanel } from '../useMomentumPanel';
 
 import { AttackType } from '@/lib/constants/battle';

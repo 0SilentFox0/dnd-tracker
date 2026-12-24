@@ -1,4 +1,4 @@
-import { ventOnAttack } from './effects';
+import { ventOnAttack } from '@/systems/wfrppsychology/rules/passions/effects';
 
 import type { AfterAttackHook } from '@/lib/utils/rules/systems/types';
 

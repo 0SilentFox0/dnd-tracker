@@ -30,14 +30,6 @@ const GROUPS: Record<string, readonly RegExp[]> = {
         /^server\/(draft\/|race-profile)/,
         /^api\/(draft|races)\./,
     ],
-    psychology: [
-        /^rules\/traits\/(passions\/|(psychology|frenzy|fear|fear-test)\.)/,
-        /^rules\/turn\/psychology-gate\./,
-        /^server\/battle\/((frenzy|passion|intimidate)-|psychology-routes)/,
-        /^hooks\/psychology\//,
-        /^ui\/battle\/PsychologyPanel\./,
-        /^api\/battle-psychology\./,
-    ],
     magic: [
         /^(rules|server|hooks)\/magic\//,
         /^server\/battle\/(channel|dispel|malignant|sustain-zone)-/,

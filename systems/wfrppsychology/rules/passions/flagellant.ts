@@ -1,9 +1,7 @@
 import { replaceParticipant, textRef } from '@/lib/utils/battle/kit';
 import type { DamagedHook } from '@/lib/utils/rules/systems/types';
-import { editionOf } from '@/systems/wfrp/rules/edition';
-import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
-import { mayFrenzy } from '@/systems/wfrp/rules/traits/frenzy';
-import { hasTalent } from '@/systems/wfrp/rules/traits/talents';
+import { mayFrenzy } from '@/systems/wfrppsychology/rules/frenzy';
+import { editionOf, hasTalent, wfrpState, withWfrpState } from '@/systems/wfrp/rules/public';
 
 /** Penance Bearer with a Frenzy of their own falls into it at the first wound, no test */
 export const wfrpFlagellantFrenzy: DamagedHook = (ctx, result) => {

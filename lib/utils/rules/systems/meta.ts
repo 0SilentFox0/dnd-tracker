@@ -17,6 +17,7 @@ import { RETALIATION_META } from '@/systems/retaliation/meta';
 import { SKILLTREES_META } from '@/systems/skilltrees/meta';
 import { WFRP_META } from '@/systems/wfrp/meta';
 import { WFRPDOWNTIME_META } from '@/systems/wfrpdowntime/meta';
+import { WFRPPSYCHOLOGY_META } from '@/systems/wfrppsychology/meta';
 // </systems:generated>
 
 export type SystemPageScope =
@@ -250,6 +251,7 @@ export const SYSTEM_META = [
     SKILLTREES_META,
     WFRP_META,
     WFRPDOWNTIME_META,
+    WFRPPSYCHOLOGY_META,
     // </systems:generated>
 ] as const satisfies readonly SystemMeta[];
 

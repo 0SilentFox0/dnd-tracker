@@ -6,8 +6,8 @@ import { HudButton } from '@/components/hud';
 import type { HeroPanelProps } from '@/components/systems/types';
 import { dynamicTextRef } from '@/lib/i18n/text-ref';
 import { useText } from '@/lib/i18n/use-text';
-import { usePsychologyPanel } from '@/systems/wfrp/hooks/psychology/usePsychologyPanel';
-import { wfrpIcon } from '@/systems/wfrp/ui/icons';
+import { usePsychologyPanel } from '@/systems/wfrppsychology/hooks/usePsychologyPanel';
+import { wfrpIcon } from '@/systems/wfrp/ui/public';
 
 function PassionGlyph({ passion }: { passion: string }) {
     const Icon = wfrpIcon('passions', passion);

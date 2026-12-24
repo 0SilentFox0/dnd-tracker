@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { bookExample } from './book-example';
+import { bookExample } from '@/systems/wfrp/__tests__/canon/book-example';
 
 import '@/lib/server/systems/registry';
 import {
@@ -20,14 +20,14 @@ import { groupKey, inGroup } from '@/systems/wfrp/rules/traits/creature-group';
 import {
     frenzyMoveAllowed,
     nearestFoes,
-} from '@/systems/wfrp/rules/traits/frenzy';
-import { tryEnterFrenzy, wfrpFrenzyTurnStart, wfrpPassionsJoin, wfrpPassionsRoundStart } from '@/systems/wfrp/rules/traits/passions';
-import { wfrpVentAfterAttack } from '@/systems/wfrp/rules/traits/passions/vent';
+} from '@/systems/wfrppsychology/rules/frenzy';
+import { tryEnterFrenzy, wfrpFrenzyTurnStart, wfrpPassionsJoin, wfrpPassionsRoundStart } from '@/systems/wfrppsychology/rules/passions';
+import { wfrpVentAfterAttack } from '@/systems/wfrppsychology/rules/passions/vent';
 import { wfrpOnMoveEnd } from '@/systems/wfrp/rules/turn/move-end';
-import { wfrpPsychologyGate } from '@/systems/wfrp/rules/turn/psychology-gate';
-import { frenzyMutation } from '@/systems/wfrp/server/battle/frenzy-mutation';
-import { intimidateMutation } from '@/systems/wfrp/server/battle/intimidate-mutation';
-import { passionMutation } from '@/systems/wfrp/server/battle/passion-mutation';
+import { wfrpPsychologyGate } from '@/systems/wfrppsychology/rules/psychology-gate';
+import { frenzyMutation } from '@/systems/wfrppsychology/server/frenzy-mutation';
+import { intimidateMutation } from '@/systems/wfrppsychology/server/intimidate-mutation';
+import { passionMutation } from '@/systems/wfrppsychology/server/passion-mutation';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 const RULES = RulesetSchema.parse({

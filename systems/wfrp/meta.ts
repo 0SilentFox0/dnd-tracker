@@ -123,11 +123,6 @@ export const WFRP_META = {
             audience: 'all',
         },
         {
-            id: '2026-11-20-wfrp-psychology',
-            date: '2026-11-20',
-            audience: 'all',
-        },
-        {
             id: '2026-11-20-wfrp-fate-fortune',
             date: '2026-11-20',
             audience: 'all',

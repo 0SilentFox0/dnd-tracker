@@ -1,25 +1,7 @@
 import { z } from 'zod';
 
-import { skillTarget } from '../../rules/characteristics/derive';
-import {
-    armourPenaltyFor,
-    participantChars,
-} from '../../rules/combat/participant';
-import {
-    selfModes,
-    selfSlMod,
-    selfTestMod,
-} from '../../rules/conditions/test-mod';
-import { editionOf } from '../../rules/edition';
-import { resolvePercentileTest } from '../../rules/percentile';
-import { resolveModeSources } from '../../rules/percentile/advantage';
-import { coolTarget, selfTest } from '../../rules/percentile/psych-test';
-import { COOL_REF } from '../../rules/percentile/test-bonus';
-import { wfrpState, withWfrpState } from '../../rules/state';
-import { isFrenzied } from '../../rules/traits/frenzy';
-import { animosityToward, hatesTarget } from '../../rules/traits/passions';
-import { isPsychImmune } from '../../rules/traits/psych-immune';
-import { requireOwnTurnActor } from './preamble';
+import { isFrenzied } from '@/systems/wfrppsychology/rules/frenzy';
+import { animosityToward, hatesTarget } from '@/systems/wfrppsychology/rules/passions';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { newBattleAction } from '@/lib/utils/battle/common/new-action';
@@ -36,7 +18,8 @@ import {
 } from '@/lib/utils/battle/kit';
 import { applyMainActionUsed } from '@/lib/utils/battle/participant/helpers';
 import { rngOf } from '@/lib/utils/common/rng';
-import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+import { armourPenaltyFor, COOL_REF, coolTarget, editionOf, isPsychImmune, participantChars, resolveModeSources, resolvePercentileTest, selfModes, selfSlMod, selfTest, selfTestMod, skillTarget, WFRP_ERRORS, wfrpState, withWfrpState } from '@/systems/wfrp/rules/public';
+import { requireOwnTurnActor } from '@/systems/wfrp/server/public';
 
 export const intimidateSchema = z
     .object({

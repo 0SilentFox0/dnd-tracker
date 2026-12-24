@@ -1,7 +1,3 @@
-import { conditionLevel } from '../conditions/levels';
-import { wfrpState } from '../state';
-import { traitEffects } from './read';
-import { hasTalent } from './talents';
 
 import {
     footprint,
@@ -16,6 +12,7 @@ import {
 } from '@/lib/utils/battle/kit';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridKind } from '@/types/battle-grid';
+import { conditionLevel, hasTalent, traitEffects, wfrpState } from '@/systems/wfrp/rules/public';
 
 export const FRENZY_DAMAGE_BONUS = 1;
 

@@ -15,7 +15,7 @@ import { wfrpLoseChannelled } from '@/systems/wfrp/rules/magic/lose-channelled';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
-import { wfrpPsychology } from '@/systems/wfrp/rules/traits/psychology';
+import { wfrpPsychology } from '@/systems/wfrppsychology/rules/psychology';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 const sword: BattleAttack = {

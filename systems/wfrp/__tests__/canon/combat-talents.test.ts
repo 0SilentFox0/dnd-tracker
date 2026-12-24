@@ -34,11 +34,11 @@ import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
-import { mayFrenzy } from '@/systems/wfrp/rules/traits/frenzy';
-import { wfrpFlagellantFrenzy } from '@/systems/wfrp/rules/traits/passions/flagellant';
+import { mayFrenzy } from '@/systems/wfrppsychology/rules/frenzy';
+import { wfrpFlagellantFrenzy } from '@/systems/wfrppsychology/rules/passions/flagellant';
 import { outnumberWeight } from '@/systems/wfrp/rules/traits/size';
 import { fleeMutation } from '@/systems/wfrp/server/battle/flee-mutation';
-import { frenzyMutation } from '@/systems/wfrp/server/battle/frenzy-mutation';
+import { frenzyMutation } from '@/systems/wfrppsychology/server/frenzy-mutation';
 import type { BattleParticipant } from '@/types/battle';
 
 const rules = RulesetSchema.parse({

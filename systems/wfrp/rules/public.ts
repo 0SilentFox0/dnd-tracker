@@ -16,6 +16,7 @@ export {
 // Slots and the participant state
 export {
     ACTION_SLOT,
+    type FearEntry,
     PARTICIPANT_STATE,
     SHEET_SLOT,
 } from '@/systems/wfrp/rules/slots';
@@ -156,7 +157,16 @@ export {
     isUndead,
     targetHasTag,
 } from '@/systems/wfrp/rules/traits/creature';
+export {
+    groupLabel,
+    inGroup,
+    norm,
+} from '@/systems/wfrp/rules/traits/creature-group';
 export { grantedApAt } from '@/systems/wfrp/rules/traits/granted-armour';
+export {
+    isPsychImmune,
+    psychBlocked,
+} from '@/systems/wfrp/rules/traits/psych-immune';
 export {
     type CanonSize,
     frightensUndead,

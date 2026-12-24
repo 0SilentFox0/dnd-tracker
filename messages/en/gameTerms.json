@@ -511,6 +511,10 @@
     "wfrpdowntime": {
       "name": "Downtime",
       "summary": "Endeavours between adventures: earning, training, healing, ailments and events of the passed period."
+    },
+    "wfrppsychology": {
+      "name": "Psychology",
+      "summary": "Fear and Terror, Frenzy, Hatred and Animosity in battle, intimidating foes."
     }
   },
   "alignments": {

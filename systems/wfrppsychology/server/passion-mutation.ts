@@ -1,9 +1,6 @@
 import { z } from 'zod';
 
-import { editionOf } from '../../rules/edition';
-import { wfrpState } from '../../rules/state';
-import { groupLabel } from '../../rules/traits/creature-group';
-import { animosityDue, releasePassion, ventAnimosity } from '../../rules/traits/passions';
+import { animosityDue, releasePassion, ventAnimosity } from '@/systems/wfrppsychology/rules/passions';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { newBattleAction } from '@/lib/utils/battle/common/new-action';
@@ -19,7 +16,7 @@ import {
     textRef,
 } from '@/lib/utils/battle/kit';
 import { BattleAccessError } from '@/lib/utils/battle/store/errors';
-import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+import { editionOf, groupLabel, WFRP_ERRORS, wfrpState } from '@/systems/wfrp/rules/public';
 
 export const passionSchema = z
     .object({

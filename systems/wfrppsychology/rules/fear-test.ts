@@ -1,13 +1,8 @@
-import { skillTarget } from '../characteristics/derive';
-import { participantChars } from '../combat/participant';
-import { conditionLevel } from '../conditions/levels';
-import { coolTarget } from '../percentile/psych-test';
-import { wfrpState } from '../state';
-import { isAfraid } from './fear';
-import { hasTalent } from './talents';
+import { isAfraid } from '@/systems/wfrppsychology/rules/fear';
 
 import { inPlay } from '@/lib/utils/battle/kit';
 import type { BattleParticipant } from '@/types/battle';
+import { conditionLevel, coolTarget, hasTalent, participantChars, skillTarget, wfrpState } from '@/systems/wfrp/rules/public';
 
 /** War Leader (p128): an ally lifted by the leader's Leadership tests Fear with it, while the leader is up, not Broken and not Afraid */
 export function fearTestBase(

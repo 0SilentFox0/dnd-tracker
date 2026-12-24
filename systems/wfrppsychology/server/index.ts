@@ -1,8 +1,7 @@
 import type { SystemServer } from '@/lib/server/systems/types';
-import type { Addon } from '@/lib/utils/rules/systems/compose';
-import { PSYCHOLOGY_BATTLE_ROUTES } from '@/systems/wfrp/server/battle/psychology-routes';
+import { defineAddon } from '@/lib/utils/rules/systems/compose';
+import { PSYCHOLOGY_BATTLE_ROUTES } from '@/systems/wfrppsychology/server/battle-routes';
 
-export const PSYCHOLOGY_SERVER: Addon<SystemServer> = {
-    id: 'psychology',
-    build: () => ({ battle: PSYCHOLOGY_BATTLE_ROUTES }),
-};
+export const WFRPPSYCHOLOGY_MODULE_SERVER = defineAddon<SystemServer>(() => ({
+    battle: PSYCHOLOGY_BATTLE_ROUTES,
+}));

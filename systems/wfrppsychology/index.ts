@@ -1,4 +1,4 @@
-import { isAfraid, isAfraidOf } from '../traits/fear';
+import { isAfraid, isAfraidOf } from '@/systems/wfrppsychology/rules/fear';
 import {
     assertFrenzyMove,
     assertPassions,
@@ -10,52 +10,49 @@ import {
     wfrpHatredKill,
     wfrpPassionsJoin,
     wfrpPassionsRoundStart,
-} from '../traits/passions';
-import { wfrpFlagellantFrenzy } from '../traits/passions/flagellant';
-import { wfrpVentAfterAttack } from '../traits/passions/vent';
-import { wfrpFearRound, wfrpPsychology } from '../traits/psychology';
-import { wfrpPsychologyGate } from '../turn/psychology-gate';
+} from '@/systems/wfrppsychology/rules/passions';
+import { wfrpFlagellantFrenzy } from '@/systems/wfrppsychology/rules/passions/flagellant';
+import { wfrpVentAfterAttack } from '@/systems/wfrppsychology/rules/passions/vent';
+import { wfrpFearRound, wfrpPsychology } from '@/systems/wfrppsychology/rules/psychology';
+import { wfrpPsychologyGate } from '@/systems/wfrppsychology/rules/psychology-gate';
 
-import type { Addon } from '@/lib/utils/rules/systems/compose';
+import { defineAddon } from '@/lib/utils/rules/systems/compose';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 
-export const PSYCHOLOGY_GROUP: Addon<RuleSystemDefinition> = {
-    id: 'psychology',
-    build: () => ({
-        ext: {
-            wfrp: {
-                combat: {
-                    assertAction: [assertPassions],
-                    assertMoveEnd: [assertFrenzyMove],
-                    momentumBlocked: [isAfraid],
-                    attackSl: [hatredAttackSl],
-                    meleeAdvantage: [
-                        ({ attacker, target }) =>
-                            isAfraidOf(target, attacker.basicInfo.id) ? 1 : 0,
-                    ],
-                    damageBonus: [frenzyDamage],
-                },
+export const WFRPPSYCHOLOGY_MODULE = defineAddon<RuleSystemDefinition>(() => ({
+    ext: {
+        wfrp: {
+            combat: {
+                assertAction: [assertPassions],
+                assertMoveEnd: [assertFrenzyMove],
+                momentumBlocked: [isAfraid],
+                attackSl: [hatredAttackSl],
+                meleeAdvantage: [
+                    ({ attacker, target }) =>
+                        isAfraidOf(target, attacker.basicInfo.id) ? 1 : 0,
+                ],
+                damageBonus: [frenzyDamage],
             },
         },
-        combat: {
-            onDamaged: [wfrpFlagellantFrenzy],
-            afterAttack: [wfrpVentAfterAttack, wfrpHatredKill],
-            turn: {
-                resetState: [wfrpFrenzyReset],
-                onTurnStart: [
-                    (ctx) => wfrpFrenzyTurnStart(ctx.participants, ctx.id, ctx),
-                ],
-                actGates: [wfrpPsychologyGate],
-                onRoundStart: [
-                    (ctx) => wfrpFearRound(ctx.participants, ctx),
-                    (ctx) => wfrpFrenzyRoundStart(ctx.participants, ctx),
-                    (ctx) => wfrpPassionsRoundStart(ctx.participants, ctx),
-                ],
-                onJoin: [
-                    (ctx) => wfrpPsychology(ctx.participants, ctx),
-                    (ctx) => wfrpPassionsJoin(ctx.participants, ctx),
-                ],
-            },
+    },
+    combat: {
+        onDamaged: [wfrpFlagellantFrenzy],
+        afterAttack: [wfrpVentAfterAttack, wfrpHatredKill],
+        turn: {
+            resetState: [wfrpFrenzyReset],
+            onTurnStart: [
+                (ctx) => wfrpFrenzyTurnStart(ctx.participants, ctx.id, ctx),
+            ],
+            actGates: [wfrpPsychologyGate],
+            onRoundStart: [
+                (ctx) => wfrpFearRound(ctx.participants, ctx),
+                (ctx) => wfrpFrenzyRoundStart(ctx.participants, ctx),
+                (ctx) => wfrpPassionsRoundStart(ctx.participants, ctx),
+            ],
+            onJoin: [
+                (ctx) => wfrpPsychology(ctx.participants, ctx),
+                (ctx) => wfrpPassionsJoin(ctx.participants, ctx),
+            ],
         },
-    }),
-};
+    },
+}));

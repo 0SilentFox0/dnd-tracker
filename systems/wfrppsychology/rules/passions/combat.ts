@@ -10,24 +10,18 @@ import type {
     ResolveAttackCtx,
     TurnStateReset,
 } from '@/lib/utils/rules/systems/types';
-import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
-import { editionOf } from '@/systems/wfrp/rules/edition';
-import { wfrpState } from '@/systems/wfrp/rules/state';
-import {
-    groupLabel,
-    inGroup,
-} from '@/systems/wfrp/rules/traits/creature-group';
 import {
     FRENZY_DAMAGE_BONUS,
     frenzyMoveAllowed,
     hasFury,
     isFrenzied,
     nearestFoes,
-} from '@/systems/wfrp/rules/traits/frenzy';
+} from '@/systems/wfrppsychology/rules/frenzy';
 import {
     compelTargets,
     hatredSl,
-} from '@/systems/wfrp/rules/traits/passions/table';
+} from '@/systems/wfrppsychology/rules/passions/table';
+import { editionOf, groupLabel, inGroup, WFRP_ERRORS, wfrpState } from '@/systems/wfrp/rules/public';
 
 const FURY_DIE = 10;
 

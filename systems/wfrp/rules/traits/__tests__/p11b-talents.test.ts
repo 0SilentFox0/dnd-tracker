@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { wfrpFearRound } from '../psychology';
+import { wfrpFearRound } from '@/systems/wfrppsychology/rules/psychology';
 import { trait } from './fixtures';
 
 import { ParticipantSide } from '@/lib/constants/battle';
@@ -15,7 +15,7 @@ import { buildAttackSetup } from '@/systems/wfrp/rules/combat/resolve-attack/set
 import { applyWfrpConditionTo } from '@/systems/wfrp/rules/conditions/apply';
 import type { WfrpParticipantState } from '@/systems/wfrp/rules/slots';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
-import { hatredSl, wfrpHatredKill } from '@/systems/wfrp/rules/traits/passions';
+import { hatredSl, wfrpHatredKill } from '@/systems/wfrppsychology/rules/passions';
 import { isPsychImmune } from '@/systems/wfrp/rules/traits/psych-immune';
 import type { BattleParticipant } from '@/types/battle';
 

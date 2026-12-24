@@ -1,8 +1,6 @@
-import { resolveModeSources } from '../percentile/advantage';
-import type { TestMode } from '../percentile/resolve';
-import { FEAR_REF, wfrpTestBonus } from '../percentile/test-bonus';
 
 import type { BattleParticipant } from '@/types/battle';
+import { FEAR_REF, resolveModeSources, type TestMode, wfrpTestBonus } from '@/systems/wfrp/rules/public';
 
 /** Talent modifiers of a fear or terror roll; SL counts only under the extended model */
 export function fearRollMods(

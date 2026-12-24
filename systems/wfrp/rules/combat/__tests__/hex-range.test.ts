@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { caster } from '../../magic/__tests__/fixtures';
 import { dispelRangeYards } from '../../magic/dispel';
 import { isDispelRange } from '../../magic/dispel-range';
-import { frenzyMoveAllowed, nearestFoes } from '../../traits/frenzy';
+import { frenzyMoveAllowed, nearestFoes } from '@/systems/wfrppsychology/rules/frenzy';
 import { pointBlankBetween } from '../range-band';
 
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
