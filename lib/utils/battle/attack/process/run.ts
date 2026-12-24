@@ -106,8 +106,8 @@ export function processAttack(
             total: attackRoll.totalAttackValue,
             defense: targetAC,
             fumble: attackRoll.isCriticalFail,
-            attackerExtra: actionModifiers[attackerId],
-            targetExtra: actionModifiers[targetId],
+            attackerExtra: judged.modifiers[attackerId],
+            targetExtra: judged.modifiers[targetId],
         });
 
         if (reacted) {

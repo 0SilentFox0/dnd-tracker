@@ -18,6 +18,8 @@ interface Judged {
     targetAC: number;
     isHit: boolean;
     attackRoll: AttackRollResult;
+    /** What the verdict counted, cover included: a reaction re-judges with the same */
+    modifiers: Modifiers;
 }
 
 export function abortedResult(run: AttackRun): ProcessAttackResult {
@@ -118,5 +120,6 @@ export function judge(run: AttackRun, actionModifiers: Modifiers): Judged {
         targetAC: r.defenseValue ?? 0,
         isHit: r.isHit,
         attackRoll: r.attackRoll,
+        modifiers,
     };
 }
