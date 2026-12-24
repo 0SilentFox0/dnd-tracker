@@ -19,7 +19,7 @@ vi.mock('@/lib/constants/terrain', async (importActual) => {
         ...actual,
         STAMP_CATALOG: {
             ...actual.STAMP_CATALOG,
-            color: { mountain: { variants: ['a'], baseScale: 2, footprint: 1 }, tree: { variants: ['a'], baseScale: 2, footprint: 1 }, ruins: { variants: ['a'], baseScale: 2, footprint: 1 }, flower: { variants: ['a'], baseScale: 1, footprint: 1 } },
+            color: Object.fromEntries(['mountain', 'tree', 'ruins', 'flower'].map((t) => [t, { variants: ['a'], baseScale: 0.4, footprint: 0.5 }])),
         },
         getMaterial: (id: string) =>
             (extra as unknown as Record<string, never>)[id] ?? actual.getMaterial(id),
@@ -172,15 +172,28 @@ describe('deriveTerrainMechanics', () => {
     it('a large stamp covers neighbouring cells', () => {
         const scene = sceneOf([]);
 
-        scene.stamps = [{ t: 'mountain', v: 0, x: 16, y: 8, s: 1, r: 0 }];
+        scene.stamps = [{ t: 'mountain', v: 0, x: 16, y: 8, s: 0.5, r: 0 }];
 
         expect(deriveTerrainMechanics({ scene, coverage: new Float32Array(0) }).blocked).toEqual(['0:0', '1:0']);
+    });
+
+    it('a stamp blocks as many cells as it is drawn over: its size follows the long side of the map', () => {
+        const scene = emptyScene('battle', { w: 160, h: 160 }, 'color', 1, 'grass');
+
+        // half of the long side at the base scale: 5 cells wide
+        scene.stamps = [{ t: 'mountain', v: 0, x: 72, y: 72, s: 0.4, r: 0 }];
+
+        const { blocked } = deriveTerrainMechanics({ scene, coverage: new Float32Array(0) });
+
+        const row = blocked.filter((k) => k.endsWith(':4'));
+
+        expect(row).toEqual(['2:4', '3:4', '4:4', '5:4', '6:4']);
     });
 
     it("cell overrides unblock stamped cells ('none' and a plain material)", () => {
         const scene = sceneOf([]);
 
-        scene.stamps = [{ t: 'mountain', v: 0, x: 16, y: 8, s: 1, r: 0 }];
+        scene.stamps = [{ t: 'mountain', v: 0, x: 16, y: 8, s: 0.5, r: 0 }];
 
         scene.battle!.cellOverrides = { '0:0': 'none', '1:0': 'grass' };
 

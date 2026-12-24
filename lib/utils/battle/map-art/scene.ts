@@ -2,6 +2,7 @@ import { DEFAULT_ART } from '@/lib/constants/map-art/materials';
 import { edgeCellsOf, edgeOnGrid } from '@/lib/utils/battle/grid/edge-keys';
 import { gridOf, parseCellKey } from '@/lib/utils/battle/grid/geometry';
 import { mapSize } from '@/lib/utils/battle/grid/layout';
+import { darknessOf, mapLightsToArtLights } from '@/lib/utils/battle/map-art/dynamic-light';
 import { decodeFloors, encodeFloors } from '@/lib/utils/battle/map-art/floors';
 import { CHUNK_SIDE } from '@/lib/utils/battle/map-storage/chunk-key';
 import type { BattleMapConfig, GridKind } from '@/types/battle-grid';
@@ -39,10 +40,17 @@ export function hasSceneContent(scene: MapArtScene): boolean {
     );
 }
 
-export function sceneFromMap(
-    map: Pick<BattleMapConfig, 'walls' | 'bars' | 'doors' | 'blocked'>
-): MapArtScene {
+export type SceneSource = Pick<
+    BattleMapConfig,
+    'gridType' | 'walls' | 'bars' | 'doors' | 'blocked' | 'lights' | 'look' | 'ambientLight'
+>;
+
+/** What the map already has, as art: saving the art writes all of it back, so anything left out here is lost. */
+export function sceneFromMap(map: SceneSource): MapArtScene {
     const scene = emptyScene();
+
+    scene.lights = mapLightsToArtLights(map);
+    scene.ambient.darkness = darknessOf(map.ambientLight);
 
     for (const k of map.walls ?? []) scene.walls[k] = DEFAULT_ART.wall;
 

@@ -27,7 +27,15 @@ vi.mock('@/lib/api/terrain', () => ({
     fetchMaskBlob: vi.fn(),
 }));
 
-vi.mock('@/lib/api/battle-maps', () => ({ getMapArt: vi.fn(), deleteMapArt: vi.fn() }));
+vi.mock('@/lib/api/battle-maps', () => ({
+    getMapArt: vi.fn(),
+    getBattleMap: vi.fn(async () => ({
+        version: 1,
+        map: { cols: 2, rows: 2, background: null, opacity: 1 },
+        walls: [],
+        bars: [],
+    })),
+}));
 
 const floors = () => {
     const chunk = new Uint16Array(CHUNK_CELLS);
@@ -45,7 +53,6 @@ function mount() {
             <BattleTerrainEditor
                 campaignId="c"
                 mapId="m"
-                dims={{ cols: 2, rows: 2, grid: 'square' }}
                 getSaveBase={async () => undefined}
                 onClose={vi.fn()}
             />

@@ -7,7 +7,6 @@ import { BattleTerrainEditor } from './BattleTerrainEditor';
 
 import { Button } from '@/components/ui/button';
 import { useFreshMapSaveBase,type useMapEditorDraft } from '@/lib/hooks/battle-maps';
-import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import type { GeneratedBattle } from '@/lib/utils/terrain/generate/battle';
 
 export interface BattleTerrainHost {
@@ -37,8 +36,6 @@ export function BattleTerrainLauncher({
 
     const [open, setOpen] = useState(false);
 
-    const { map } = host.draft.editor.state;
-
     const freshBase = useFreshMapSaveBase(campaignId);
 
     const getSaveBase = () => freshBase(mapId);
@@ -56,7 +53,6 @@ export function BattleTerrainLauncher({
                 <BattleTerrainEditor
                     campaignId={campaignId}
                     mapId={mapId}
-                    dims={{ cols: map.cols, rows: map.rows, grid: gridOf(map) }}
                     generated={host.generated ?? undefined}
                     getSaveBase={getSaveBase}
                     onClose={(saved) => {

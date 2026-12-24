@@ -126,15 +126,17 @@ export function rankMaterials(
     return { base: ranked[0] ?? fallback, materials: ranked.slice(1, 1 + MAX_MATERIALS) };
 }
 
+/** `fallback` is the ground of a scene that has no floor at all. */
 export function fromMapArtScene(
     scene: MapArtScene,
-    map: ConvertMap
+    map: ConvertMap,
+    fallback: MaterialId = FALLBACK_BASE
 ): { scene: TerrainScene; masks: MaskSet } {
     const { cols, rows } = map;
 
     const cells = cellMaterials(scene, map);
 
-    const { base, materials } = rankMaterials(cells, FALLBACK_BASE);
+    const { base, materials } = rankMaterials(cells, fallback);
 
     const out = emptyScene('battle', { w: cols * CELL_PX, h: rows * CELL_PX }, 'color', 1, base);
 

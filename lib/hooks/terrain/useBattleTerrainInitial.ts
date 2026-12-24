@@ -1,55 +1,78 @@
 'use client';
 
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { type QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { terrainKeys } from './keys';
 
-import { getMapArt } from '@/lib/api/battle-maps';
+import { getBattleMap, getMapArt } from '@/lib/api/battle-maps';
 import { fetchMaskBlob, getTerrainScene } from '@/lib/api/terrain';
+import { battleMapKeys } from '@/lib/hooks/battle-maps/keys';
+import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import { loadMaskSet } from '@/lib/utils/canvas/terrain/load-masks';
-import { CELL_PX, fromMapArtScene } from '@/lib/utils/terrain/convert/from-map-art';
+import { fitBattleScene } from '@/lib/utils/terrain/convert/fit-size';
+import { fromMap } from '@/lib/utils/terrain/convert/from-map';
+import { fromMapArtScene } from '@/lib/utils/terrain/convert/from-map-art';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
-import { emptyScene } from '@/lib/utils/terrain/scene';
 import type { GridKind } from '@/types/battle-grid';
 import type { TerrainScene } from '@/types/terrain';
 
 interface Args {
     campaignId: string;
     mapId: string;
-    dims: { cols: number; rows: number; grid: GridKind };
     /** Replaces the stored scene; only the stored version is read. */
     generated?: { scene: TerrainScene; masks: MaskSet };
 }
 
 export interface BattleTerrainInitial {
     scene: TerrainScene;
-    masks: MaskSet | undefined;
+    masks: MaskSet;
     sceneVersion: number;
+    grid: GridKind;
+    /** The map the scene was opened on; `own` means it already has painted terrain, which has a version of its own. */
+    map: { version: number; own: boolean };
+    /** Worth saving before any edit: converted, generated or fitted to a new size. */
+    startDirty: boolean;
 }
 
-async function loadInitial({ campaignId, mapId, dims, generated }: Args): Promise<BattleTerrainInitial> {
+async function loadInitial(queryClient: QueryClient, { campaignId, mapId, generated }: Args): Promise<BattleTerrainInitial> {
+    // the map is read before the scene and the art: a change in between is a conflict at the save, not a silent loss
+    const full = await queryClient.fetchQuery({
+        queryKey: battleMapKeys.detail(campaignId, mapId),
+        queryFn: () => getBattleMap(campaignId, mapId),
+        staleTime: 0,
+    });
+
     const { scene: saved, sceneVersion } = await getTerrainScene({ kind: 'battle', campaignId, mapId });
 
-    if (generated) return { scene: generated.scene, masks: generated.masks, sceneVersion };
+    const grid = gridOf(full.map);
+
+    const dims = { cols: full.map.cols, rows: full.map.rows, grid };
+
+    const map = { version: full.version, own: !!saved };
+
+    if (generated)
+        return { scene: generated.scene, masks: generated.masks, sceneVersion, grid, map, startDirty: true };
 
     if (saved) {
-        const masks = saved.materials.length > 0 ? await loadMaskSet(saved.masks, fetchMaskBlob) : null;
+        const stored = saved.materials.length > 0 ? await loadMaskSet(saved.masks, fetchMaskBlob) : null;
 
-        return { scene: saved, masks: masks ?? undefined, sceneVersion };
+        const { scene, masks, resized } = fitBattleScene(
+            { scene: saved, masks: stored ?? createMaskSet(saved.size.w, saved.size.h, 1) },
+            dims
+        );
+
+        return { scene, masks, sceneVersion, grid, map, startDirty: resized };
     }
 
-    const { scene: legacy } = await getMapArt(campaignId, mapId);
+    const { scene: art } = await getMapArt(campaignId, mapId);
 
-    if (legacy) {
-        const { scene, masks } = fromMapArtScene(legacy, dims);
+    const opened = art
+        ? fromMapArtScene(art, dims)
+        : fromMap({ ...full.map, walls: full.walls, bars: full.bars }, dims);
 
-        return { scene, masks, sceneVersion };
-    }
-
-    const scene = emptyScene('battle', { w: dims.cols * CELL_PX, h: dims.rows * CELL_PX }, 'color', 1, 'grass');
-
-    return { scene, masks: createMaskSet(scene.size.w, scene.size.h, 1), sceneVersion };
+    // saving a bare map without a single stroke would only swap its picture for grass
+    return { ...opened, sceneVersion, grid, map, startDirty: !!art };
 }
 
 /**
@@ -57,14 +80,16 @@ async function loadInitial({ campaignId, mapId, dims, generated }: Args): Promis
  * and the next opening never sees a cached scene.
  */
 export function useBattleTerrainInitial(args: Args) {
+    const queryClient = useQueryClient();
+
     const [session] = useState(() => crypto.randomUUID());
 
-    const { data, isError } = useQuery({
+    const { data, isError, isFetching, refetch } = useQuery({
         queryKey: terrainKeys.session(session),
-        queryFn: () => loadInitial(args),
+        queryFn: () => loadInitial(queryClient, args),
         staleTime: Infinity,
         gcTime: 0,
     });
 
-    return { initial: data ?? null, error: isError };
+    return { initial: data ?? null, error: isError && !isFetching, retry: () => void refetch() };
 }

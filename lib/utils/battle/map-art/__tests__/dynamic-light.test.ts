@@ -4,6 +4,8 @@ import {
     ambientLevelOf,
     ART_AMBIENT_THRESHOLDS,
     artLightsToMapLights,
+    darknessOf,
+    mapLightsToArtLights,
 } from '../dynamic-light';
 
 import { HEX_H } from '@/lib/utils/battle/grid/hex';
@@ -83,5 +85,34 @@ describe('artLightsToMapLights', () => {
 
     it('returns an empty list for no lights', () => {
         expect(artLightsToMapLights([])).toEqual([]);
+    });
+});
+
+describe('lights of a map as art', () => {
+    const torch = { x: 3, y: 2, radius: 5, color: '#ffb347', intensity: 0.9, flicker: 0.7 };
+
+    it.each(['square', 'hex'] as const)('come back unchanged on a %s grid, the flicker included', (gridType) => {
+        const map = { cols: 10, rows: 10, gridType, lights: [torch, { ...torch, x: 9, y: 9, flicker: 0 }] };
+
+        const art = mapLightsToArtLights(map);
+
+        expect(new Set(art.map((l) => l.id)).size).toBe(2);
+        expect(artLightsToMapLights(art, map).map((l) => ({ ...l, radius: Math.round(l.radius * 1000) / 1000 }))).toEqual(map.lights);
+    });
+
+    it('a moved lamp starts without flicker', () => {
+        const map = { cols: 10, rows: 10, lights: [torch] };
+
+        const [lamp] = mapLightsToArtLights(map);
+
+        expect(artLightsToMapLights([{ ...lamp, x: lamp.x + 100 }], map)).toEqual([{ ...torch, x: 4, flicker: 0 }]);
+    });
+
+    it.each(['dim', 'darkness'] as const)('%s keeps its level', (level) => {
+        expect(ambientLevelOf(darknessOf(level))).toBe(level);
+    });
+
+    it('bright and unset are no darkness', () => {
+        expect([darknessOf('bright'), darknessOf(undefined)]).toEqual([0, 0]);
     });
 });

@@ -1,6 +1,7 @@
 import { LOOK_LIMITS } from '@/lib/constants/battle';
 import type { LightLevel } from '@/lib/constants/battle-light';
-import { cellAtUnitPoint, gridMetrics } from '@/lib/utils/battle/grid/layout';
+import { cellKey } from '@/lib/utils/battle/grid/geometry';
+import { cellAtUnitPoint, cellCenter, gridMetrics } from '@/lib/utils/battle/grid/layout';
 import { clamp } from '@/lib/utils/common/clamp';
 import type { BattleMapConfig, MapLight } from '@/types/battle-grid';
 import type { MapArtLight } from '@/types/battle-map';
@@ -15,14 +16,41 @@ export function ambientLevelOf(darkness: number): Extract<LightLevel, 'dim' | 'd
     return undefined;
 }
 
+const LEVEL_DARKNESS: Record<LightLevel, number> = { bright: 0, dim: 0.4, darkness: 0.8 };
+
+/** A darkness that `ambientLevelOf` reads back as the level. */
+export const darknessOf = (level: LightLevel | undefined): number => LEVEL_DARKNESS[level ?? 'bright'];
+
 const MAX_CELL = 59;
 
-/** Art lamps are in scene units; map lights are cells. Lamps outside the grid or the schema limits are dropped. */
-export function artLightsToMapLights(
-    lights: MapArtLight[],
-    map?: Pick<BattleMapConfig, 'cols' | 'rows' | 'gridType'>
-): MapLight[] {
+type LightsMap = Pick<BattleMapConfig, 'cols' | 'rows' | 'gridType' | 'lights' | 'look'>;
+
+const lampsOf = (map: Pick<LightsMap, 'lights' | 'look'> | undefined): readonly MapLight[] =>
+    map?.lights ?? map?.look?.lights ?? [];
+
+/** The lamps of a map as art lamps, in the centres of their cells. */
+export function mapLightsToArtLights(map: Pick<LightsMap, 'gridType' | 'lights' | 'look'>): MapArtLight[] {
+    const grid = map.gridType ?? 'square';
+
+    const { rowStep } = gridMetrics(grid);
+
+    return lampsOf(map).map(({ x, y, radius, color, intensity }, i) => ({
+        id: `map-${i}`,
+        ...cellCenter({ x, y }, grid),
+        radius: radius * rowStep,
+        color,
+        intensity,
+    }));
+}
+
+/**
+ * Art lamps are in scene units; map lights are cells. Lamps outside the grid or the schema limits are dropped.
+ * Art has no flicker: a lamp that stays in its cell keeps the one the map had there.
+ */
+export function artLightsToMapLights(lights: MapArtLight[], map?: LightsMap): MapLight[] {
     const grid = map?.gridType ?? 'square';
+
+    const flicker = new Map(lampsOf(map).map((l) => [cellKey(l), l.flicker]));
 
     const { rowStep } = gridMetrics(grid);
 
@@ -46,7 +74,7 @@ export function artLightsToMapLights(
             radius: clamp(radius / rowStep, 1, LOOK_LIMITS.lightRadius),
             color,
             intensity,
-            flicker: 0,
+            flicker: flicker.get(cellKey(cell)) ?? 0,
         });
     }
 

@@ -18,6 +18,8 @@ export interface TerrainSaveContext {
     masks: MaskSet;
     /** Per-cell material coverage for battle scenes, otherwise null. */
     coverage: Float32Array | null;
+    /** The user chose to save over a change made elsewhere. */
+    overwrite: boolean;
 }
 
 export interface TerrainSaveMount {
@@ -101,7 +103,7 @@ export function useTerrainSession({ owner, editor, renderer, mount, on }: Args) 
         if (baked && editor.revision() === savedRevision.current) on.close();
     };
 
-    const saveAndBake = async () => {
+    const saveAndBake = async (overwrite = false) => {
         const revision = editor.revision();
 
         const { scene } = editor.api;
@@ -112,7 +114,7 @@ export function useTerrainSession({ owner, editor, renderer, mount, on }: Args) 
 
         const coverage = battleCoverage(scene, masks);
 
-        const battleSave = await mount?.battleSave?.({ scene, masks, coverage });
+        const battleSave = await mount?.battleSave?.({ scene, masks, coverage, overwrite });
 
         const record = await save({ scene, masks, dirtyMasks, battleSave }, resolved);
 
@@ -143,12 +145,12 @@ export function useTerrainSession({ owner, editor, renderer, mount, on }: Args) 
         });
 
     return {
-        save: () => run(saveAndBake),
+        save: () => run(() => saveAndBake()),
         /** Saves over the version that caused the conflict; the caller asks for a confirmation first. */
         overwrite: () =>
             run(async () => {
                 await rebase(editor.api.scene, await resolveOwner());
-                await saveAndBake();
+                await saveAndBake(true);
             }),
         // the bake reads live masks, so edits made after the save must be saved with it
         retryBake: () =>

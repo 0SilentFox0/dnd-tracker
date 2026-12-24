@@ -1,39 +1,42 @@
 'use client';
 
 import { useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
 
 import { battleTools } from './battle-tools';
 import { BattleOverlay, MechanicsLegend } from './BattleOverlay';
 import { CellOverridePanel } from './CellOverridePanel';
 
+import { ErrorState } from '@/components/common/states';
 import { HudToggleChip } from '@/components/hud';
 import { TerrainEditor, type TerrainEditorMount } from '@/components/terrain/editor/TerrainEditor';
+import { Button } from '@/components/ui/button';
+import { FullscreenOverlay } from '@/components/ui/fullscreen-overlay';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { AMBIENT_TINTS } from '@/lib/constants/map-art/lights';
 import { type BattleTerrainInitial, type TerrainEditorApi, useBattleTerrainInitial } from '@/lib/hooks/terrain';
 import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
 import type { CellOverride } from '@/lib/utils/terrain/battle-edit';
-import { buildBattleTerrainSave } from '@/lib/utils/terrain/compose-battle-save';
+import { buildBattleTerrainSave, terrainSaveBase } from '@/lib/utils/terrain/compose-battle-save';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
-import type { GridKind } from '@/types/battle-grid';
 import type { TerrainOwnerRef, TerrainScene } from '@/types/terrain';
 
 interface SurfaceProps {
     owner?: TerrainOwnerRef;
     ensureOwner?: () => Promise<TerrainOwnerRef>;
-    initial: BattleTerrainInitial & { startDirty?: boolean };
-    grid: GridKind;
+    initial: BattleTerrainInitial;
+    mapName?: string;
     /** Reads the server copy of the map (freshest `expectedVersion`) at save time. */
     getSaveBase(): Promise<BattleMapSaveInput | undefined>;
     onClose(saved: boolean): void;
 }
 
-interface BattleTerrainEditorProps {
+export interface BattleTerrainEditorProps {
     campaignId: string;
     mapId: string;
-    dims: { cols: number; rows: number; grid: GridKind };
+    mapName?: string;
     getSaveBase(): Promise<BattleMapSaveInput | undefined>;
     /** Opens this generated scene instead of the stored one, savable at once. */
     generated?: { scene: TerrainScene; masks: MaskSet };
@@ -113,10 +116,12 @@ export function BattleTerrainSurface({
     owner,
     ensureOwner,
     initial,
-    grid,
+    mapName,
     getSaveBase,
     onClose,
 }: SurfaceProps) {
+    const { grid, map } = initial;
+
     const [override, setOverride] = useState<CellOverride | null>(null);
 
     const [view, setView] = useState<OverlayView>({ grid: true, mechanics: false });
@@ -131,6 +136,7 @@ export function BattleTerrainSurface({
     );
 
     const mount: TerrainEditorMount = {
+        mapName,
         extraTools,
         ensureOwner,
         startDirty: initial.startDirty,
@@ -156,10 +162,19 @@ export function BattleTerrainSurface({
                 }}
             />
         ),
-        battleSave: async ({ scene: current, masks: currentMasks }) => {
-            const base = await getSaveBase();
+        battleSave: async ({ scene: current, masks: currentMasks, overwrite }) => {
+            const fresh = await getSaveBase();
 
-            return base ? buildBattleTerrainSave({ save: base, scene: current, masks: currentMasks }) : undefined;
+            if (!fresh) return undefined;
+
+            const save = terrainSaveBase({
+                fresh,
+                scene: current,
+                opened: { version: map.version, own: map.own || saved.current },
+                overwrite,
+            });
+
+            return buildBattleTerrainSave({ save, scene: current, masks: currentMasks });
         },
         onSaved: () => {
             saved.current = true;
@@ -178,30 +193,47 @@ export function BattleTerrainSurface({
     );
 }
 
-function EditorSession({ campaignId, mapId, dims, generated, getSaveBase, onClose }: BattleTerrainEditorProps) {
-    const t = useTranslations('terrain.battle');
+function OpeningScreen({ failed, onRetry, onClose }: { failed: boolean; onRetry(): void; onClose(): void }) {
+    const t = useTranslations('terrain');
 
-    const { initial, error } = useBattleTerrainInitial({ campaignId, mapId, dims, generated });
+    return (
+        <FullscreenOverlay
+            label={t('editor.title')}
+            modal
+            className="z-50 flex flex-col items-center justify-center gap-4 bg-hud-page p-6"
+        >
+            {failed ? (
+                <ErrorState error={new Error(t('battle.loadFailed'))} onRetry={onRetry} className="w-full max-w-md" />
+            ) : (
+                <p role="status" className="text-sm text-hud-muted">
+                    {t('battle.loading')}
+                </p>
+            )}
+            <Button type="button" variant="outline" onClick={onClose}>
+                {t('editor.close')}
+            </Button>
+        </FullscreenOverlay>
+    );
+}
 
-    if (initial)
-        return (
-            <BattleTerrainSurface
-                owner={{ kind: 'battle', campaignId, mapId }}
-                initial={{ ...initial, startDirty: !!generated }}
-                grid={dims.grid}
-                getSaveBase={getSaveBase}
-                onClose={onClose}
-            />
+function EditorSession({ campaignId, mapId, mapName, generated, getSaveBase, onClose }: BattleTerrainEditorProps) {
+    const { initial, error, retry } = useBattleTerrainInitial({ campaignId, mapId, generated });
+
+    if (!initial)
+        return createPortal(
+            <OpeningScreen failed={error} onRetry={retry} onClose={() => onClose(false)} />,
+            document.body
         );
 
-    if (error)
-        return (
-            <p role="alert" className="p-3 text-sm text-hud-crimson-fg">
-                {t('loadFailed')}
-            </p>
-        );
-
-    return <p className="p-3 text-sm text-hud-muted">{t('loading')}</p>;
+    return (
+        <BattleTerrainSurface
+            owner={{ kind: 'battle', campaignId, mapId }}
+            initial={initial}
+            mapName={mapName}
+            getSaveBase={getSaveBase}
+            onClose={onClose}
+        />
+    );
 }
 
 /** One session per map and source: the editor keeps its opening scene in state, so switching either remounts it. */

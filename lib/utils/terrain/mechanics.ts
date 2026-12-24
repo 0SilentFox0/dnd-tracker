@@ -102,7 +102,10 @@ export function deriveTerrainMechanics(
 
         const at = { x: (stamp.x / scene.size.w) * unit.width, y: (stamp.y / scene.size.h) * unit.height };
 
-        const radius = (cat.footprint * cat.baseScale * stamp.s * UNIT) / 2;
+        // the footprint is a share of the long side, for a stamp of the base scale
+        const px = (cat.footprint * Math.max(scene.size.w, scene.size.h) * stamp.s) / cat.baseScale;
+
+        const radius = (px / 2 / scene.size.w) * unit.width;
 
         const anchor = cellAtUnitPoint(at, grid);
 

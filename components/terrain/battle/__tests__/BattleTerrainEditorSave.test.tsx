@@ -19,6 +19,7 @@ import {
 import { terrainKeys } from '@/lib/hooks/terrain';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
+import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
 import { encodeMaskPng } from '@/lib/utils/canvas/terrain/png';
 import { createMaskSet } from '@/lib/utils/terrain/mask/layers';
 import { emptyScene } from '@/lib/utils/terrain/scene';
@@ -60,13 +61,29 @@ vi.mock('@/lib/api/terrain', () => ({
     uploadTerrainMask: vi.fn(),
 }));
 
-vi.mock('@/lib/api/battle-maps', () => ({ getMapArt: vi.fn(async () => ({ scene: null })) }));
+vi.mock('@/lib/api/battle-maps', () => ({
+    getMapArt: vi.fn(async () => ({ scene: null })),
+    getBattleMap: vi.fn(async () => mapOf(5)),
+}));
 
 vi.mock('@/lib/utils/common/image-decode', () => ({
     loadImage: () => Promise.reject(new Error('no network')),
 }));
 
 const SIZE = { w: 32, h: 32 };
+
+const mapOf = (version: number) => ({
+    version,
+    map: { cols: 2, rows: 2, background: 'https://cdn/photo.webp', opacity: 1 },
+    walls: ['0:0:e'],
+    bars: [],
+});
+
+const saveBaseOf = (version: number) => {
+    const { map, walls, bars } = mapOf(version);
+
+    return { name: 'Cave', map, walls, bars, expectedVersion: version } as BattleMapSaveInput;
+};
 
 const stored = (seed: number, sceneVersion: number) => ({
     scene: { ...emptyScene('battle', SIZE, 'color', seed, 'grass'), materials: ['lava'], masks: [`stored-${seed}`] },
@@ -99,7 +116,6 @@ async function mount(initial: Partial<Props> = {}) {
                     <BattleTerrainEditor
                         campaignId="c"
                         mapId="m"
-                        dims={{ cols: 2, rows: 2, grid: 'square' }}
                         getSaveBase={async () => undefined}
                         onClose={onClose}
                         {...props}
@@ -355,6 +371,39 @@ describe('BattleTerrainEditor session', () => {
         expect(getSaveBase).toHaveBeenCalledTimes(2);
     });
 
+    it('a map changed elsewhere before its first terrain is a conflict, and saving over it takes the fresh version', async () => {
+        vi.mocked(getTerrainScene).mockResolvedValue({ scene: null, sceneVersion: 0 } as never);
+        vi.mocked(putTerrainScene).mockRejectedValueOnce(new ApiError('conflict', 409, '/x'));
+
+        const { onClose } = await mount({ getSaveBase: async () => saveBaseOf(8) });
+
+        await opened();
+        stroke();
+        save();
+
+        fireEvent.click(await screen.findByRole('button', { name: 'Save my version' }));
+        fireEvent.click(
+            within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Save my version' })
+        );
+        await waitFor(() => expect(onClose).toHaveBeenCalledWith(true));
+
+        expect(puts().map(([, body]) => [body.expectedSceneVersion, body.save?.expectedVersion, body.save?.walls])).toEqual([
+            [0, 5, ['0:0:e']],
+            [0, 8, ['0:0:e']],
+        ]);
+    });
+
+    it('has nothing to save on a plain map until something is painted', async () => {
+        vi.mocked(getTerrainScene).mockResolvedValue({ scene: null, sceneVersion: 0 } as never);
+
+        await mount();
+        await opened();
+
+        expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+        stroke();
+        expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
+    });
+
     it('starts a new session for another map and ignores the unfinished save of the first one', async () => {
         const response = deferred<never>();
 
@@ -395,9 +444,26 @@ describe('BattleTerrainEditor session', () => {
     it('shows an error instead of an empty scene when the stored one cannot be loaded', async () => {
         vi.mocked(getTerrainScene).mockRejectedValue(new Error('offline'));
 
-        await mount();
+        const { onClose } = await mount();
 
         expect(await screen.findByRole('alert')).toBeTruthy();
         expect(canvas()).toBeNull();
+
+        vi.mocked(getTerrainScene).mockResolvedValue(stored(1, 3) as never);
+        fireEvent.click(await retryButton());
+        await opened();
+
+        expect(onClose).not.toHaveBeenCalled();
+    });
+
+    it('can be closed while the scene cannot be loaded', async () => {
+        vi.mocked(getTerrainScene).mockRejectedValue(new Error('offline'));
+
+        const { onClose } = await mount();
+
+        await screen.findByRole('alert');
+        fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+
+        expect(onClose).toHaveBeenCalledWith(false);
     });
 });

@@ -29,7 +29,8 @@ export function composeTerrainSave(input: {
 
     const composed = composeArtSave({ save, scene: artScene });
 
-    const { terrain: _old, sightBlocked: _sight, gridOffset: _offset, ...map } = composed.map;
+    // a look is drawn over the picture and would hide the painted terrain
+    const { terrain: _old, sightBlocked: _sight, gridOffset: _offset, look: _look, ...map } = composed.map;
 
     return {
         ...composed,
@@ -59,4 +60,26 @@ export function buildBattleTerrainSave(input: {
     });
 
     return composeTerrainSave({ save, scene, derived });
+}
+
+/**
+ * The map part of a terrain save. While the map has no terrain of its own, or when its size changed since the opening,
+ * the version it was opened with goes out: a change made elsewhere is then a conflict and not a silent loss.
+ * Overwriting takes the fresh version and the size of the scene.
+ */
+export function terrainSaveBase(input: {
+    fresh: BattleMapSaveInput;
+    scene: TerrainScene;
+    opened: { version: number; own: boolean };
+    overwrite: boolean;
+}): BattleMapSaveInput {
+    const { fresh, scene, opened, overwrite } = input;
+
+    const { cols, rows } = scene.battle ?? fresh.map;
+
+    const resized = cols !== fresh.map.cols || rows !== fresh.map.rows;
+
+    if (overwrite) return resized ? { ...fresh, map: { ...fresh.map, cols, rows } } : fresh;
+
+    return opened.own && !resized ? fresh : { ...fresh, expectedVersion: opened.version };
 }

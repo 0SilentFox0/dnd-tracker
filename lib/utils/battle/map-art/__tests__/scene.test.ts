@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
+import { composeArtSave } from '../compose';
 import { decodeFloors, encodeFloors } from '../floors';
-import { clipScene, emptyScene, hasSceneContent } from '../scene';
+import { clipScene, emptyScene, hasSceneContent, sceneFromMap } from '../scene';
 
 describe('clipScene', () => {
     const map = { cols: 10, rows: 10 };
@@ -104,5 +105,28 @@ describe('hasSceneContent', () => {
         ['wall thickness', { wallThickness: 0.5 }],
     ])('is true with %s', (_name, patch) => {
         expect(hasSceneContent({ ...emptyScene(), ...patch })).toBe(true);
+    });
+});
+
+describe('sceneFromMap', () => {
+    it('takes the lamps and the ambient light of the map, so starting art does not put them out', () => {
+        const lights = [{ x: 1, y: 2, radius: 5, color: '#ffb347', intensity: 0.9, flicker: 0.7 }];
+
+        const map = { cols: 4, rows: 4, lights, ambientLight: 'darkness' as const };
+
+        const save = { name: 'M', map: { ...map, background: null, opacity: 1 }, walls: [], bars: [], expectedVersion: 1 };
+
+        const out = composeArtSave({ save, scene: sceneFromMap(map) }).map;
+
+        expect(out.lights).toEqual(lights);
+        expect(out.ambientLight).toBe('darkness');
+    });
+
+    it('reads the lamps of a look when the map has none of its own', () => {
+        const lamp = { x: 1, y: 2, radius: 5, color: '#ffb347', intensity: 0.9, flicker: 0 };
+
+        const scene = sceneFromMap({ cols: 4, rows: 4, look: { floor: 1, wall: 'stone', lights: [lamp] } });
+
+        expect(scene.lights).toHaveLength(1);
     });
 });

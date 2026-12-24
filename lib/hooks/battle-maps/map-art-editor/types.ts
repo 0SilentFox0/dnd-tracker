@@ -1,5 +1,4 @@
-import type { MapDims } from '@/lib/utils/battle/map-art';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { MapDims, SceneSource } from '@/lib/utils/battle/map-art';
 import type {
     MapArtScene,
     MapArtStamp,
@@ -22,8 +21,7 @@ export type ArtTool =
 
 export type Point = { x: number; y: number };
 
-export type MapInput = MapDims &
-    Pick<BattleMapConfig, 'walls' | 'bars' | 'doors' | 'blocked'>;
+export type MapInput = MapDims & SceneSource;
 
 export interface EditorStamps {
     asset: string | null;
