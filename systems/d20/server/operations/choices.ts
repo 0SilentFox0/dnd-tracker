@@ -1,6 +1,6 @@
 import { saveCharacterChoices } from './handlers/choices-handler';
 
-import { ChoicesBodySchema } from '@/lib/schemas/choices';
+import { ChoicesBodySchema } from '../../rules/choices/schema';
 import {
     defineCharacterOperation,
     gateOptions,

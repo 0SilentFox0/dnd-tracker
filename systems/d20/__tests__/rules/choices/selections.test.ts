@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { elf, featsById, rogue, sorcerer } from './fixtures';
+import { elf, featsById, rogue, sorcerer } from '@/lib/utils/characters/choices/__tests__/fixtures';
 
-import type { SelectionInput } from '@/lib/utils/characters/choices/selections';
+import type { SelectionInput } from '@/systems/d20/rules/choices/selections';
 import {
     choiceSelections,
     selectionNeedsFeats,
-} from '@/lib/utils/characters/choices/selections';
+} from '@/systems/d20/rules/choices/selections';
 import type { ResolvedClassEntry } from '@/types/classes';
 
 const entry = (

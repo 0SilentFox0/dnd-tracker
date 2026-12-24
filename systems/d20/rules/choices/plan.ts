@@ -7,7 +7,7 @@ import {
     capIssues,
 } from '@/lib/utils/characters/choices/ability';
 import { pendingIssues } from '@/lib/utils/characters/choices/pending';
-import { lineageName } from '@/lib/utils/characters/choices/picks';
+import { lineageName } from './picks';
 import { hasPicks } from '@/lib/utils/characters/choices/read';
 import {
     choiceIssue,

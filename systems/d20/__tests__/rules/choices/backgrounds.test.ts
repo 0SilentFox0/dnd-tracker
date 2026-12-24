@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { empty, refs, scores } from './fixtures';
+import { empty, refs, scores } from '@/lib/utils/characters/choices/__tests__/fixtures';
 
 import { withBackground } from '@/lib/utils/backgrounds/selection';
-import { planChoices } from '@/lib/utils/characters/choices/plan';
+import { planChoices } from '@/systems/d20/rules/choices/plan';
 import type { BackgroundData } from '@/types/backgrounds';
 import type { ChoicesState } from '@/types/choices';
 
@@ -134,7 +134,7 @@ describe('background choices', () => {
     });
 });
 
-import { choiceSelections } from '@/lib/utils/characters/choices/selections';
+import { choiceSelections } from '@/systems/d20/rules/choices/selections';
 it('emits background skill, tool and origin feat without copying character feats', () => {
     const result = choiceSelections({
         race: null,

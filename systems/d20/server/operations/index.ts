@@ -4,7 +4,7 @@ import { LevelUpBodySchema } from './class-level-up';
 import { hitDiceOperation } from './hit-dice';
 import { levelUpOperation } from './level-up';
 
-import { ChoicesBodySchema } from '@/lib/schemas/choices';
+import { ChoicesBodySchema } from '../../rules/choices/schema';
 import {
     arcaneRecoverySchema,
     hitDieSchema,

@@ -24,10 +24,8 @@ import {
     writeCharacterLog,
 } from '@/lib/server/systems/kit';
 import { PUBLIC_USER_SELECT } from '@/lib/server/users/db-user';
-import {
-    choicesStateOf,
-    withClassPicks,
-} from '@/lib/utils/characters/choices/picks';
+import { choicesStateOf } from '@/lib/utils/characters/choices/picks';
+import { withClassPicks } from '../../rules/choices/picks';
 import { hasPicks } from '@/lib/utils/characters/choices/read';
 import { applyLevelGain } from '@/lib/utils/characters/level-up/apply-level-gain';
 import { seenLevelOnLevelChange } from '@/lib/utils/characters/seen-level';

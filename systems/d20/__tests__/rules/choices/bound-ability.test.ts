@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import {
     boundAbilityOf,
     withBoundAbility,
-} from '@/lib/utils/characters/choices/bound-ability';
-import { choiceSelections } from '@/lib/utils/characters/choices/selections';
+} from '@/systems/d20/rules/choices/bound-ability';
+import { choiceSelections } from '@/systems/d20/rules/choices/selections';
 import type { Ability } from '@/types/abilities';
 import type { Choice, FeatData } from '@/types/choices';
 

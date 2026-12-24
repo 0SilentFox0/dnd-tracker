@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-    ChoicesBodySchema,
     ChoiceSchema,
     ClassChoicesSchema,
     FeatChoicesSchema,
@@ -227,17 +226,6 @@ describe('picks and bodies', () => {
                 a: [{ id: 'x', picks: { b: [{ id: 'y', picks: { c: [] } }] } }],
             }).a[0].picks?.b[0]
         ).toEqual({ id: 'y' });
-        expect(ChoicesBodySchema.safeParse({}).success).toBe(false);
-        expect(
-            ChoicesBodySchema.safeParse({
-                feats: [{ id: 'f1', source: 'origin' }],
-            }).success
-        ).toBe(true);
-        expect(
-            ChoicesBodySchema.safeParse({
-                feats: [{ id: 'f1', source: 'class' }],
-            }).success
-        ).toBe(false);
     });
 });
 
@@ -274,9 +262,6 @@ describe('validation messages are catalog keys', () => {
             ChoiceSchema.safeParse({ id: 'a', label: 'A', kind: 'option' })
                 .error?.issues[0].message
         ).toBe('choices.validation.optionsRequired');
-        expect(ChoicesBodySchema.safeParse({}).error?.issues[0].message).toBe(
-            'choices.validation.nothingToSave'
-        );
     });
 });
 

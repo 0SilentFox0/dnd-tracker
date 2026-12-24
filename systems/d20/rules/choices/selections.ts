@@ -3,10 +3,10 @@ import type { ScaleContext } from '@/lib/utils/abilities/class-columns';
 import {
     boundAbilityOf,
     withBoundAbility,
-} from '@/lib/utils/characters/choices/bound-ability';
+} from './bound-ability';
 import { isChoiceOpen } from '@/lib/utils/characters/choices/count';
 import { describeFeatPicks } from '@/lib/utils/characters/choices/describe';
-import { grantKey } from '@/lib/utils/characters/choices/grant-key';
+import { grantKey } from './grant-key';
 import { forEachChoiceOwner } from '@/lib/utils/characters/choices/walk';
 import { isSkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { Ability, AbilitySource } from '@/types/abilities';

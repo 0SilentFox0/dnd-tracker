@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { empty, refs, rogue, scores, sorcerer } from './fixtures';
+import { empty, refs, rogue, scores, sorcerer } from '@/lib/utils/characters/choices/__tests__/fixtures';
 
 import {
     planChoices,
     type PlanInput,
-} from '@/lib/utils/characters/choices/plan';
+} from '@/systems/d20/rules/choices/plan';
 import type { ChoicesState, Picks } from '@/types/choices';
 
 const sorc = (level: number, choices?: Picks) => ({
