@@ -3,12 +3,11 @@
 import { type FormEvent, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { API_TOKEN_FORM_ID, ApiTokenForm } from './ApiTokenForm';
+
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
-import { type ApiTokenScope, tokenScopeKey } from '@/lib/constants/ai';
+import type { ApiTokenScope } from '@/lib/constants/ai';
 import { useCopyToClipboard } from '@/lib/hooks/common';
 import type { CreateApiTokenInput, CreatedApiToken } from '@/types/ai';
 
@@ -94,7 +93,7 @@ export function ApiTokenDialog({
                 ) : (
                     <Button
                         type="submit"
-                        form="api-token-form"
+                        form={API_TOKEN_FORM_ID}
                         disabled={
                             pending || !name.trim() || selected.length === 0
                         }
@@ -109,55 +108,20 @@ export function ApiTokenDialog({
                     {created.token}
                 </code>
             ) : (
-                <form
-                    id="api-token-form"
+                <ApiTokenForm
+                    scopes={scopes}
+                    name={{ value: name, set: setName }}
+                    selected={{
+                        value: selected,
+                        toggle: (scope, on) =>
+                            setSelected((prev) =>
+                                on
+                                    ? [...prev, scope]
+                                    : prev.filter((s) => s !== scope)
+                            ),
+                    }}
                     onSubmit={(e) => void submit(e)}
-                    className="space-y-1"
-                >
-                    <Label
-                        variant="plain"
-                        htmlFor="api-token-name"
-                        className="text-sm text-hud-muted"
-                    >
-                        {t('tokens.dialog.name')}
-                    </Label>
-                    <Input
-                        id="api-token-name"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        maxLength={60}
-                        autoComplete="off"
-                    />
-                    <fieldset className="space-y-2 pt-2">
-                        <legend className="text-sm text-hud-muted">
-                            {t('tokens.dialog.scopes')}
-                        </legend>
-                        {scopes.map((scope) => (
-                            <Label
-                                variant="plain"
-                                key={scope}
-                                className="flex items-center gap-2 text-sm text-hud-ink"
-                            >
-                                <Checkbox
-                                    checked={selected.includes(scope)}
-                                    onCheckedChange={(on) =>
-                                        setSelected((prev) =>
-                                            on === true
-                                                ? [...prev, scope]
-                                                : prev.filter(
-                                                      (s) => s !== scope
-                                                  )
-                                        )
-                                    }
-                                    aria-label={t(
-                                        `tokenScopes.${tokenScopeKey(scope)}`
-                                    )}
-                                />
-                                {t(`tokenScopes.${tokenScopeKey(scope)}`)}
-                            </Label>
-                        ))}
-                    </fieldset>
-                </form>
+                />
             )}
         </ResponsiveDialog>
     );
