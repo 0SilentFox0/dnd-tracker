@@ -1,5 +1,4 @@
-import { createTerrainAssetCache, loadTerrainAssets } from '../assets';
-import { createTerrainRenderer } from '../renderer';
+import { createSwatchPress } from '../swatch-press';
 
 import {
     type GroundChannel,
@@ -97,7 +96,7 @@ export function worldSwatchScene(id: WorldSwatchId, style: TerrainStyle, worldSc
     return scene;
 }
 
-const shared = createTerrainAssetCache();
+const print = createSwatchPress<WorldSwatchId>();
 
 const cache = new Map<string, string>();
 
@@ -159,58 +158,31 @@ export function worldSwatchMasks(id: WorldSwatchId): MaskSet {
     return set;
 }
 
-/** Renders each tool option with the real world renderer (one GL context for the batch). */
+/** Renders each tool option with the real world renderer. */
 export async function renderWorldSwatches(
     items: readonly WorldSwatchId[],
     style: TerrainStyle,
     worldScale: WorldScale,
     px = 96,
-    look: StampLook = 'painted'
+    look: StampLook = 'painted',
+    cancelled: () => boolean = () => false
 ): Promise<Map<WorldSwatchId, string>> {
-    const missing = items.filter((id) => !cache.has(keyOf(style, worldScale, look, id)));
+    const missing = () => items.filter((id) => !cache.has(keyOf(style, worldScale, look, id)));
 
-    if (missing.length > 0) {
-        const canvas = document.createElement('canvas');
+    if (missing().length > 0) {
+        await print({
+            missing,
+            px,
+            scene: (id) => worldSwatchScene(id, style, worldScale, px, look),
+            async draw(renderer, id) {
+                renderer.uploadMasks(worldSwatchMasks(id));
+                await renderer.settleAsync(() => undefined);
 
-        canvas.width = px;
-        canvas.height = px;
-
-        const renderer = createTerrainRenderer(canvas);
-
-        if (renderer) {
-            try {
-                // textures belong to one GL context, so only the image caches are shared
-                const cacheForContext = { ...shared, textures: new Set<string>() };
-
-                const out = document.createElement('canvas');
-
-                out.width = px;
-                out.height = px;
-
-                const ctx = out.getContext('2d');
-
-                for (const id of missing) {
-                    const scene = worldSwatchScene(id, style, worldScale, px, look);
-
-                    if (!(await loadTerrainAssets(renderer, scene, cacheForContext, () => false)) || !ctx) break;
-
-                    renderer.uploadMasks(worldSwatchMasks(id));
-                    renderer.settle();
-
-                    ctx.putImageData(
-                        renderer.readPixels(px, px, isFx(id) ? { anim: true, time: fxSwatchTime(id) } : undefined),
-                        0,
-                        0
-                    );
-                    cache.set(keyOf(style, worldScale, look, id), out.toDataURL('image/webp'));
-                }
-            } catch (error) {
-                console.error('[terrain] world swatch render failed', error);
-            } finally {
-                renderer.dispose();
-                canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
-            }
-        }
+                return renderer.readPixels(px, px, isFx(id) ? { anim: true, time: fxSwatchTime(id) } : undefined);
+            },
+            done: (id, url) => cache.set(keyOf(style, worldScale, look, id), url),
+            cancelled,
+        });
     }
 
     return cachedWorldSwatches(items, style, worldScale, look);

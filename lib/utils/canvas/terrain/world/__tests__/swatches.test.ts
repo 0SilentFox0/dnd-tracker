@@ -12,6 +12,7 @@ vi.mock('../../assets', () => ({
     loadTerrainAssets: mocks.load,
 }));
 
+import { releaseSwatches } from '../../swatch-press';
 import { renderWorldSwatches, resetWorldSwatchCache, worldSwatchMasks } from '../swatches';
 
 import { worldSlot } from '@/lib/constants/terrain/world-channels';
@@ -19,12 +20,13 @@ import { worldSlot } from '@/lib/constants/terrain/world-channels';
 const fakeRenderer = () => ({
     readPixels: vi.fn(() => ({ width: 2, height: 2 })),
     uploadMasks: vi.fn(),
-    settle: vi.fn(),
+    settleAsync: vi.fn(() => Promise.resolve()),
     dispose: vi.fn(),
 });
 
 beforeEach(() => {
     resetWorldSwatchCache();
+    releaseSwatches();
     mocks.create.mockReset();
     mocks.load.mockClear();
 
@@ -39,7 +41,7 @@ const at = (set: ReturnType<typeof worldSwatchMasks>, c: Parameters<typeof world
 };
 
 describe('renderWorldSwatches', () => {
-    it('renders each id once with a single renderer and caches per style and scale', async () => {
+    it('renders each id once with one kept renderer and caches per style and scale', async () => {
         const renderer = fakeRenderer();
 
         mocks.create.mockReturnValue(renderer);
@@ -57,7 +59,9 @@ describe('renderWorldSwatches', () => {
 
         await renderWorldSwatches(['desert'], 'color', 1, 2);
 
-        expect(mocks.create).toHaveBeenCalledTimes(2);
+        expect(mocks.create).toHaveBeenCalledTimes(1);
+        expect(renderer.readPixels).toHaveBeenCalledTimes(4);
+        expect(renderer.settleAsync).toHaveBeenCalledTimes(4);
     });
 
     it('returns an empty map without WebGL2', async () => {

@@ -15,13 +15,13 @@ export function useMaterialSwatches(ids: readonly MaterialId[], style: TerrainSt
         map: cachedSwatches(ids, style, mode),
     }));
 
-    const render = useEffectEvent(() => renderMaterialSwatches(ids, style, undefined, mode));
+    const render = useEffectEvent((cancelled: () => boolean) => renderMaterialSwatches(ids, style, undefined, mode, cancelled));
 
     useEffect(() => {
         let cancelled = false;
 
         const run = () => {
-            void render().then((map) => {
+            void render(() => cancelled).then((map) => {
                 if (!cancelled) setRendered({ key, map });
             });
         };

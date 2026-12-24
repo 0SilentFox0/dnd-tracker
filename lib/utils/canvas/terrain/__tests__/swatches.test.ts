@@ -13,6 +13,7 @@ vi.mock('../assets', () => ({
     loadTerrainAssets: mocks.load,
 }));
 
+import { releaseSwatches } from '../swatch-press';
 import { materialSwatchScene, renderMaterialSwatches, resetSwatchCache } from '../swatches';
 
 const fakeRenderer = () => ({
@@ -22,6 +23,7 @@ const fakeRenderer = () => ({
 
 beforeEach(() => {
     resetSwatchCache();
+    releaseSwatches();
     mocks.create.mockReset();
     mocks.load.mockClear();
 
@@ -32,7 +34,7 @@ beforeEach(() => {
 });
 
 describe('renderMaterialSwatches', () => {
-    it('renders one swatch per id with a single renderer and caches them', async () => {
+    it('renders one swatch per id with a kept renderer and caches them', async () => {
         const renderer = fakeRenderer();
 
         mocks.create.mockReturnValue(renderer);
@@ -42,7 +44,6 @@ describe('renderMaterialSwatches', () => {
         expect(first.get('grass')).toBe('data:image/webp;base64,XX');
         expect(first.size).toBe(2);
         expect(mocks.create).toHaveBeenCalledTimes(1);
-        expect(renderer.dispose).toHaveBeenCalled();
 
         await renderMaterialSwatches(['grass', 'sand'], 'color', 2);
 

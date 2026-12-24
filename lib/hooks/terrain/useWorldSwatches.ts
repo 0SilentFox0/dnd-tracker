@@ -21,13 +21,15 @@ export function useWorldSwatches(
         map: cachedWorldSwatches(ids, style, worldScale, look),
     }));
 
-    const render = useEffectEvent(() => renderWorldSwatches(ids, style, worldScale, undefined, look));
+    const render = useEffectEvent((cancelled: () => boolean) =>
+        renderWorldSwatches(ids, style, worldScale, undefined, look, cancelled)
+    );
 
     useEffect(() => {
         let cancelled = false;
 
         const run = () => {
-            void render().then((map) => {
+            void render(() => cancelled).then((map) => {
                 if (!cancelled) setRendered({ key, map });
             });
         };

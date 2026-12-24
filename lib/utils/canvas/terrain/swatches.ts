@@ -1,5 +1,5 @@
-import { createTerrainAssetCache, loadTerrainAssets } from './assets';
-import { createTerrainRenderer } from './renderer';
+import { createTerrainAssetCache } from './assets';
+import { createSwatchPress } from './swatch-press';
 
 import { getMaterial } from '@/lib/constants/terrain';
 import { drawInkWash } from '@/lib/utils/canvas/terrain/ink-wash';
@@ -10,6 +10,8 @@ import type { MaterialId, TerrainMode, TerrainScene, TerrainStyle } from '@/type
 const TILE = 256;
 
 const shared = createTerrainAssetCache();
+
+const print = createSwatchPress<MaterialId>();
 
 const cache = new Map<string, string>();
 
@@ -115,51 +117,26 @@ async function renderLocationSwatches(ids: readonly MaterialId[], style: Terrain
     }
 }
 
-/** Renders each material's base layer (real terrain renderer, one GL context per batch; location mode draws the texture). */
+/** Renders each material's base layer with the real terrain renderer; location mode draws the texture. */
 export async function renderMaterialSwatches(
     ids: readonly MaterialId[],
     style: TerrainStyle,
     px = 96,
-    mode: TerrainMode = 'battle'
+    mode: TerrainMode = 'battle',
+    cancelled: () => boolean = () => false
 ): Promise<Map<MaterialId, string>> {
-    const missing = ids.filter((id) => !cache.has(keyOf(style, id, mode)));
+    const missing = () => ids.filter((id) => !cache.has(keyOf(style, id, mode)));
 
-    if (missing.length > 0 && mode === 'location') await renderLocationSwatches(missing, style, px);
-    else if (missing.length > 0) {
-        const canvas = document.createElement('canvas');
-
-        canvas.width = px;
-        canvas.height = px;
-
-        const renderer = createTerrainRenderer(canvas);
-
-        if (renderer) {
-            try {
-                // textures belong to one GL context, so only the image caches are shared
-                const cacheForContext = { ...shared, textures: new Set<string>() };
-
-                const out = document.createElement('canvas');
-
-                out.width = px;
-                out.height = px;
-
-                const ctx = out.getContext('2d');
-
-                for (const id of missing) {
-                    const scene = materialSwatchScene(id, style);
-
-                    if (!(await loadTerrainAssets(renderer, scene, cacheForContext, () => false)) || !ctx) break;
-
-                    ctx.putImageData(renderer.readPixels(px, px), 0, 0);
-                    cache.set(keyOf(style, id, mode), out.toDataURL('image/webp'));
-                }
-            } catch {
-                // callers fall back to the raw texture
-            } finally {
-                renderer.dispose();
-                canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
-            }
-        }
+    if (mode === 'location') await renderLocationSwatches(missing(), style, px);
+    else if (missing().length > 0) {
+        await print({
+            missing,
+            px,
+            scene: (id) => materialSwatchScene(id, style),
+            draw: (renderer) => renderer.readPixels(px, px),
+            done: (id, url) => cache.set(keyOf(style, id, mode), url),
+            cancelled,
+        });
     }
 
     return cachedSwatches(ids, style, mode);

@@ -8,6 +8,7 @@ import { useTerrainRender } from './useTerrainRender';
 import { type TerrainSaveMount, useTerrainSession } from './useTerrainSession';
 import { useTerrainViewport } from './useTerrainViewport';
 
+import { releaseSwatches } from '@/lib/utils/canvas/terrain/swatch-press';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type { TerrainMode, TerrainOwnerRef, TerrainScene } from '@/types/terrain';
 
@@ -97,6 +98,8 @@ export function useTerrainWorkbench({ owner, mode, initialScene, initialMasks, m
     const { busy, unsaved } = session;
 
     useEffect(() => syncScene(sceneDraft), [sceneDraft, syncScene]);
+
+    useEffect(() => releaseSwatches, []);
 
     const requestClose = useTerrainExit({
         dirty: editor.dirty,

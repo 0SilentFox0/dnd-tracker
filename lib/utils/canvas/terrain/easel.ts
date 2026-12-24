@@ -1,0 +1,54 @@
+import { createTerrainAssetCache, type TerrainAssetCache } from './assets';
+import { createTerrainRenderer, type TerrainRenderer } from './renderer';
+
+import type { TerrainWorker } from '@/lib/workers/terrain-client';
+
+export interface Easel {
+    canvas: HTMLCanvasElement;
+    renderer: TerrainRenderer;
+    /** Texture uploads belong to one GL context, the images are shared. */
+    assets: TerrainAssetCache;
+}
+
+export interface EaselStand {
+    /** The easel with a canvas of this size; null without WebGL2. */
+    of(size: { w: number; h: number }): Easel | null;
+    /** Frees the GPU memory. */
+    release(): void;
+}
+
+/** An offscreen canvas kept between pictures: compiling the programs and uploading the textures costs more than a picture. */
+export function createEaselStand(worker: () => TerrainWorker): EaselStand {
+    const shared = createTerrainAssetCache();
+
+    let easel: Easel | null = null;
+
+    function release(): void {
+        easel?.renderer.dispose();
+        easel?.canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
+        easel = null;
+    }
+
+    return {
+        of({ w, h }) {
+            if (easel?.renderer.lost) release();
+
+            if (!easel) {
+                const canvas = document.createElement('canvas');
+
+                const renderer = createTerrainRenderer(canvas, worker());
+
+                if (!renderer) return null;
+
+                easel = { canvas, renderer, assets: { ...shared, textures: new Set() } };
+            }
+
+            if (easel.canvas.width !== w) easel.canvas.width = w;
+
+            if (easel.canvas.height !== h) easel.canvas.height = h;
+
+            return easel;
+        },
+        release,
+    };
+}
