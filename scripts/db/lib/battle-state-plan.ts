@@ -30,6 +30,8 @@ export interface StoredRow extends ParticipantRow {
     snapshotText: string;
     stateText: string;
     isPending: boolean;
+    /** Columns of the modules (`participantColumns`) */
+    columns?: Record<string, unknown>;
 }
 
 export interface HistoryRow {
@@ -180,37 +182,38 @@ const historyHasSlot = (state: unknown): boolean =>
     );
 
 const countLegacyShapes = (
-    row: { snapshot: unknown; state: unknown },
+    row: { snapshot: unknown; state: unknown; columns: unknown },
     into: Record<string, number>
 ) => {
     const slot = readSlot(row.state);
 
+    const columns = isRecord(row.columns) ? row.columns : {};
+
     for (const shape of legacyShapes())
-        if (shape.present({ snapshot: row.snapshot, slot }))
+        if (shape.present({ snapshot: row.snapshot, slot, columns }))
             into[shape.id] = (into[shape.id] ?? 0) + 1;
 };
 
-/** Heavy snapshots kept by an undo row (`changedSnapshots`, `removed`) that a rollback would restore in the pre-ext shape */
+const recordsOf = (list: unknown): Record<string, unknown>[] =>
+    Array.isArray(list) ? list.filter(isRecord) : [];
+
+/** What a rollback to an undo row would restore in a legacy shape: its participants, with the heavy snapshot where the row keeps one (`changedSnapshots`, `removed`) */
 const countHistoryShapes = (state: unknown, into: Record<string, number>) => {
     if (!isRecord(state)) return;
 
-    const states = new Map<string, unknown>(
-        (Array.isArray(state.participants) ? state.participants : []).flatMap(
-            (p: unknown) =>
-                isRecord(p) && isRecord(p.columns)
-                    ? [[String(p.columns.id), p.state] as const]
-                    : []
-        )
-    );
+    const changed = isRecord(state.changedSnapshots)
+        ? state.changedSnapshots
+        : {};
 
-    for (const [id, snapshot] of Object.entries(
-        isRecord(state.changedSnapshots) ? state.changedSnapshots : {}
-    ))
-        countLegacyShapes({ snapshot, state: states.get(id) }, into);
+    for (const { columns, state: own } of recordsOf(state.participants))
+        if (isRecord(columns))
+            countLegacyShapes(
+                { snapshot: changed[String(columns.id)], state: own, columns },
+                into
+            );
 
-    for (const r of Array.isArray(state.removed) ? state.removed : [])
-        if (isRecord(r))
-            countLegacyShapes({ snapshot: r.snapshot, state: r.state }, into);
+    for (const { snapshot, state: own, columns } of recordsOf(state.removed))
+        countLegacyShapes({ snapshot, state: own, columns }, into);
 };
 
 const zeroShapes = (): Record<string, number> =>
@@ -290,7 +293,11 @@ export function buildReport(
             if (hashMismatch(row)) report.hashMismatch++;
 
             countLegacyShapes(
-                { snapshot: row.snapshot, state: row.state },
+                {
+                    snapshot: row.snapshot,
+                    state: row.state,
+                    columns: row.columns,
+                },
                 report.legacyShapes
             );
 

@@ -1,5 +1,6 @@
 import {
     legacyCapShape,
+    moraleColumnShape,
     moralePart,
     moraleResetState,
     redactMoraleSlot,
@@ -33,7 +34,7 @@ export const MORALE_MODULE = defineAddon<RuleSystemDefinition>(() => ({
     participant: {
         fromCharacter: [moralePart],
         fromUnit: [moralePart],
-        legacyShapes: [legacyCapShape],
+        legacyShapes: [legacyCapShape, moraleColumnShape],
         redactSlot: [redactMoraleSlot],
     },
 }));

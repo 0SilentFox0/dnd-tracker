@@ -26,6 +26,7 @@ describe('loaders', () => {
                 stateText: '{"y":2}',
                 snapshotHash: 'h',
                 isPending: false,
+                columns: { morale: 1 },
             },
         ]);
 
@@ -36,6 +37,10 @@ describe('loaders', () => {
         expect(row.snapshot).toEqual({ x: 1 });
         expect(row.state).toEqual({ y: 2 });
         expect(row.snapshotText).toBe('{"x":1}');
+        expect(row.columns).toEqual({ morale: 1 });
+        expect(($queryRaw.mock.calls[0][0] as Prisma.Sql).sql).toContain(
+            `jsonb_build_object('morale', "morale") AS columns`
+        );
     });
 
     it('filter scenes by status, campaign and scene id', async () => {

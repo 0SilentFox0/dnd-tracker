@@ -92,15 +92,36 @@ export async function currentTexts(
     return result;
 }
 
+/** Where the texts of a snapshot live and how one is written back */
+export interface ExtTextStore {
+    current(
+        db: RawDb,
+        rows: readonly ExtSnapshotRow[]
+    ): Promise<Map<string, string>>;
+    write(
+        tx: RawDb,
+        row: ExtSnapshotRow,
+        next: string,
+        expected: string
+    ): Promise<string | undefined>;
+}
+
+const CHARACTERISTICS_STORE: ExtTextStore = {
+    current: currentTexts,
+    write: (tx, row, next, expected) =>
+        writeCharacteristicsCas(tx, row, next, expected),
+};
+
 export async function revertExtSnapshot(
     db: RawDb,
     snapshot: ExtSnapshot,
-    force: boolean
+    force: boolean,
+    store: ExtTextStore = CHARACTERISTICS_STORE
 ): Promise<{ restored: number; skipped: RevertAction[] }> {
     return db.$transaction(async (tx) => {
         const actions = planExtRevert(
             snapshot,
-            await currentTexts(tx, snapshot.rows)
+            await store.current(tx, snapshot.rows)
         );
 
         const conflicts = actions.filter((a) => a.action === 'conflict');
@@ -115,7 +136,7 @@ export async function revertExtSnapshot(
         for (const { row, action, current } of actions) {
             if (action !== 'restore' && action !== 'conflict') continue;
 
-            const text = await writeCharacteristicsCas(
+            const text = await store.write(
                 tx,
                 row,
                 row.before,

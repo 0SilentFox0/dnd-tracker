@@ -203,7 +203,11 @@ describe('legacy shapes (Q7 4.2)', () => {
     it('lists every registered shape, zero when nothing is legacy', () => {
         const [report] = buildReport([scene()], [plain()], []);
 
-        expect(report.legacyShapes).toEqual({ moraleCap: 0, resistSpent: 0 });
+        expect(report.legacyShapes).toEqual({
+            moraleCap: 0,
+            'morale-column': 0,
+            resistSpent: 0,
+        });
 
         const text = formatReport(report).join('\n');
 
@@ -227,6 +231,53 @@ describe('legacy shapes (Q7 4.2)', () => {
 
         expect(report.legacyShapes.moraleCap).toBe(2);
         expect(summarizeReports([report]).legacyShapes.moraleCap).toBe(2);
+    });
+
+    it('counts a morale column the slot does not repeat, in rows and in undo rows', () => {
+        const slotOf = (value: number, key = 'd20') => ({
+            system: { key, data: { ext: { morale: { cap: 3, value } } } },
+        });
+
+        const row = (
+            id: string,
+            morale: number,
+            state: Record<string, unknown>
+        ): StoredRow => ({ ...stored(id, {}, state), columns: { morale } });
+
+        const rows = [
+            row('no-slot', 1, {}),
+            row('other-value', 1, slotOf(2)),
+            row('back-to-zero', 0, slotOf(2)),
+            row('equal', 1, slotOf(1)),
+            row('zero', 0, {}),
+            row('other-base', 1, slotOf(2, 'wfrp')),
+        ];
+
+        const [report] = buildReport([scene()], rows, []);
+
+        expect(report.legacyShapes['morale-column']).toBe(3);
+
+        const [undo] = buildReport(
+            [scene()],
+            [],
+            [
+                history({
+                    participants: [
+                        { columns: { id: 'x', morale: 1 }, state: {} },
+                        { columns: { id: 'y', morale: 1 }, state: slotOf(1) },
+                    ],
+                    removed: [
+                        {
+                            columns: { id: 'z', morale: 2 },
+                            state: {},
+                            snapshot: {},
+                        },
+                    ],
+                }),
+            ]
+        );
+
+        expect(undo.legacyShapes['morale-column']).toBe(2);
     });
 
     it('counts a numeric battleData.lair.resistSpent that legendary.resistSpent does not carry', () => {

@@ -86,7 +86,12 @@ export type StateUpgrade = (
 /** A pre-ext stored shape a module still reads as a fallback; active-battles-report counts it until the fallback can go */
 export interface LegacyShape {
     id: string;
-    present(row: { snapshot: unknown; slot: SystemSlot | undefined }): boolean;
+    present(row: {
+        snapshot: unknown;
+        slot: SystemSlot | undefined;
+        /** Values of the module columns (`participantColumns`), as stored */
+        columns: Record<string, unknown>;
+    }): boolean;
     /** Backfill step: copies the legacy value out of the stored snapshot into `state`; the snapshot itself stays untouched */
     upgrade?(
         battleData: BattleParticipant['battleData'],

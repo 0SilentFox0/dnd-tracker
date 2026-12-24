@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client';
 
+import { MODULE_COLUMN_SELECT } from '@/lib/utils/rules/systems/participant-columns';
 import type {
     HistoryRow,
     SceneRow,
@@ -41,6 +42,13 @@ export async function loadScenes(
     );
 }
 
+/** The names come from the module metas, never from input */
+const MODULE_COLUMNS = Prisma.raw(
+    `jsonb_build_object(${Object.keys(MODULE_COLUMN_SELECT)
+        .map((c) => `'${c}', "${c}"`)
+        .join(', ')})`
+);
+
 export async function loadParticipants(
     db: RawDb,
     sceneIds: readonly string[]
@@ -55,9 +63,10 @@ export async function loadParticipants(
             stateText: string;
             snapshotHash: string;
             isPending: boolean;
+            columns: Record<string, unknown>;
         }[]
     >(
-        Prisma.sql`SELECT id, "battleId", snapshot::text AS "snapshotText", state::text AS "stateText", "snapshotHash", "isPending" FROM battle_participants WHERE "battleId" IN (${Prisma.join(sceneIds)}) ORDER BY "battleId", "orderIndex", id`
+        Prisma.sql`SELECT id, "battleId", snapshot::text AS "snapshotText", state::text AS "stateText", "snapshotHash", "isPending", ${MODULE_COLUMNS} AS columns FROM battle_participants WHERE "battleId" IN (${Prisma.join(sceneIds)}) ORDER BY "battleId", "orderIndex", id`
     );
 
     return rows.map((r) => ({

@@ -2,6 +2,7 @@ import { MORALE, MORALE_EXT } from './participant-ext';
 
 import { clamp } from '@/lib/utils/common/clamp';
 import { isRecord } from '@/lib/utils/common/is-record';
+import { slotWithColumns } from '@/lib/utils/rules/systems/participant-columns';
 import {
     readStoredColumn,
     STORED_COLUMN,
@@ -57,6 +58,13 @@ export const legacyCapShape: LegacyShape = {
         (slot === undefined ||
             (D20_STATE.read(slot) !== undefined &&
                 MORALE_EXT.read(slot)?.cap === undefined)),
+};
+
+/** The column says what the slot entry does not, so a load still has to settle them; the column can be dropped at 0 */
+export const moraleColumnShape: LegacyShape = {
+    id: 'morale-column',
+    present: ({ slot, columns: { morale } }) =>
+        typeof morale === 'number' && slotWithColumns(slot, { morale }) !== slot,
 };
 
 /** The cap is public, so the client's `moraleCapOf` reads the real one; the value stays on the server */

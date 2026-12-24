@@ -179,6 +179,6 @@ describe('legacyCapShape', () => {
         ],
         ['a foreign slot', { key: 'wfrp', data: {} }, false],
     ])('%s', (_name, slot, present) => {
-        expect(legacyCapShape.present({ snapshot, slot })).toBe(present);
+        expect(legacyCapShape.present({ snapshot, slot, columns: {} })).toBe(present);
     });
 });
