@@ -21,6 +21,7 @@ import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import type { MazeConfig } from '@/types/battle-grid';
 
 vi.mock('@/components/battle/use-system-battle-ui', () => ({
+    useSystemBattleUi: () => ({}),
     useSystemFx: () => undefined,
 }));
 
@@ -75,8 +76,12 @@ describe('MazeToolbar', () => {
     it('у лабіринті палітра має групу «Тип карти», а групи «Вигляд» немає', () => {
         const { container } = panel();
 
-        expect(container.querySelector('[data-palette-group="mode"]')).toBeTruthy();
-        expect(container.querySelector('[data-palette-group="look"]')).toBeNull();
+        expect(
+            container.querySelector('[data-palette-group="mode"]')
+        ).toBeTruthy();
+        expect(
+            container.querySelector('[data-palette-group="look"]')
+        ).toBeNull();
     });
 
     it('на телефоні інструментів лабіринту немає', () => {

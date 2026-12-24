@@ -43,11 +43,11 @@ const loadAll = async (r: Ruleset) =>
     );
 
 describe('artifactsets module on d20', () => {
-    it('bare dnd5e has no loaders and only the context preparer of the base', () => {
+    it('bare dnd5e has no loaders and only the context preparers of the base', () => {
         const { participant } = systemServerOf(rules({ key: 'dnd5e' }));
 
         expect(participant?.characterRefs).toBeUndefined();
-        expect(participant?.prepareContext).toHaveLength(1);
+        expect(participant?.prepareContext).toHaveLength(2);
     });
 
     it('with the module and on homm the completed set progress is loaded', async () => {
@@ -64,6 +64,6 @@ describe('artifactsets module on d20', () => {
 
         expect(
             systemServerOf(rules({ key: 'homm' })).participant?.prepareContext
-        ).toHaveLength(3);
+        ).toHaveLength(4);
     });
 });

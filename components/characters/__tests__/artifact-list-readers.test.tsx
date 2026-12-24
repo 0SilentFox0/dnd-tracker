@@ -84,7 +84,9 @@ vi.mock('@/lib/db', () => ({
     prisma: { artifact: { findMany: () => Promise.resolve(stored) } },
 }));
 vi.mock('@/lib/hooks/campaigns', () => ({
-    useCampaignRules: () => ({ data: { classes: { enabled: true } } }),
+    useCampaignRules: () => ({
+        data: { system: { key: 'dnd5e' }, classes: { enabled: true } },
+    }),
 }));
 vi.mock('@/lib/hooks/artifacts', () => ({
     useArtifactsList: () => ({ data: state.list }),
@@ -154,9 +156,9 @@ describe('readers of the artifact list', () => {
         expect(items.map((i) => i.text)).not.toContainEqual(
             expect.stringContaining('Flaming')
         );
-        expect(
-            items.find((i) => i.text?.includes('Moonbow'))?.disabled
-        ).toBe(true);
+        expect(items.find((i) => i.text?.includes('Moonbow'))?.disabled).toBe(
+            true
+        );
     });
 
     it('equipment: gear is worn twice, only a light weapon goes to the off hand', async () => {
@@ -164,9 +166,9 @@ describe('readers of the artifact list', () => {
 
         const items = await openSlot(/^inventory\.grid\.slots\.shield$/);
 
-        expect(
-            items.find((i) => i.text?.includes('Dagger'))?.disabled
-        ).toBe(false);
+        expect(items.find((i) => i.text?.includes('Dagger'))?.disabled).toBe(
+            false
+        );
         expect(items.some((i) => i.text?.includes('Longsword'))).toBe(false);
     });
 

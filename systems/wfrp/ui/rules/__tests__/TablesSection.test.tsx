@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TablesSection } from '../TablesSection';
 
 import '@/components/ui/__tests__/match-media';
-import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { DEFAULT_TABLES } from '@/systems/wfrp/rules/tables/defaults';
 import type { TableRow } from '@/systems/wfrp/rules/tables/schema';
 
@@ -17,7 +17,7 @@ const mount = (tables: Record<string, TableRow[] | null> = {}) => {
             form={
                 {
                     campaignId: 'c',
-                    data: { ...DEFAULT_RULES, tables },
+                    data: { ...WFRP_RULES, tables },
                     set,
                 } as unknown as Parameters<typeof TablesSection>[0]['form']
             }
@@ -183,7 +183,7 @@ describe('TablesSection', () => {
                         {
                             campaignId: 'c',
                             data: {
-                                ...DEFAULT_RULES,
+                                ...WFRP_RULES,
                                 tables: {
                                     mutationPhysical: [
                                         {
@@ -243,7 +243,7 @@ describe('TablesSection', () => {
                         {
                             campaignId: 'c',
                             data: {
-                                ...DEFAULT_RULES,
+                                ...WFRP_RULES,
                                 tables: {
                                     mutationPhysical: [
                                         {
@@ -297,7 +297,7 @@ describe('TablesSection', () => {
                         {
                             campaignId: 'c',
                             data: {
-                                ...DEFAULT_RULES,
+                                ...WFRP_RULES,
                                 tables: {
                                     mutationMental: [{ max: 100, effects: [] }],
                                 },
@@ -340,7 +340,7 @@ describe('TablesSection', () => {
                         {
                             campaignId: 'c',
                             data: {
-                                ...DEFAULT_RULES,
+                                ...WFRP_RULES,
                                 tables: {
                                     mutationPhysical: [{ max: 100, effects }],
                                     critHead: [

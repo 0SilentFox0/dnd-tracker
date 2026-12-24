@@ -1,16 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { WFRP_MODULE_SERVER } from '../../server';
-
 import { getBattleOperation } from '@/lib/server/battles/operations';
 import { systemServerOf } from '@/lib/server/systems/registry';
 import { withoutVersion } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 
-describe('WFRP_MODULE_SERVER.battle', () => {
+describe('battle operations of the wfrp composition', () => {
     it('channel loads its schema and mutation', async () => {
-        const op = await WFRP_MODULE_SERVER.battle?.channel.load({
+        const op = await systemServerOf(WFRP_RULES).battle?.channel.load({
             attack: vi.fn(),
             spell: vi.fn(),
         });

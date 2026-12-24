@@ -14,6 +14,7 @@ import { render } from '@/lib/i18n/test/render-uk';
 const library = vi.hoisted(() => ({ version: 2 }));
 
 vi.mock('@/components/battle/use-system-battle-ui', () => ({
+    useSystemBattleUi: () => ({}),
     useSystemFx: () => undefined,
 }));
 vi.mock('@/lib/hooks/battle-maps', async (orig) => ({

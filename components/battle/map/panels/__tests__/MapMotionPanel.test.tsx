@@ -17,6 +17,7 @@ import type { BattleMapConfig } from '@/types/battle-grid';
 enableRealIntl();
 
 vi.mock('@/components/battle/use-system-battle-ui', () => ({
+    useSystemBattleUi: () => ({}),
     useSystemFx: () => undefined,
 }));
 

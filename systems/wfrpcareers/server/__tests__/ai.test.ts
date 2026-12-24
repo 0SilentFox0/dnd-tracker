@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import '@/lib/test/install-systems';
 import { prisma } from '@/lib/db';
 import { careerAiPart } from '@/systems/wfrpcareers/server/ai';
 

@@ -6,7 +6,7 @@ import { TablesSection } from '../TablesSection';
 
 import '@/components/ui/__tests__/match-media';
 import '@/lib/test/install-systems';
-import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 
 vi.mock('@/lib/i18n/use-translator', () => ({
     useTranslator: (ns?: string) => (key: string) =>
@@ -24,7 +24,7 @@ describe('TablesSection with loaded battleWfrp', () => {
                 form={
                     {
                         campaignId: 'c',
-                        data: { ...DEFAULT_RULES, tables: {} },
+                        data: { ...WFRP_RULES, tables: {} },
                         set,
                     } as unknown as Parameters<typeof TablesSection>[0]['form']
                 }
@@ -48,7 +48,7 @@ describe('TablesSection with loaded battleWfrp', () => {
                 form={
                     {
                         campaignId: 'c',
-                        data: { ...DEFAULT_RULES, tables: {} },
+                        data: { ...WFRP_RULES, tables: {} },
                         set: vi.fn(),
                     } as unknown as Parameters<typeof TablesSection>[0]['form']
                 }

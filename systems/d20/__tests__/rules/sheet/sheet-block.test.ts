@@ -60,6 +60,18 @@ const ctxOf = (
     ...over,
 });
 
+const classEntry = (level: number, cls: object = {}): ResolvedClassEntry =>
+    ({
+        level,
+        class: {
+            proficiencies: {},
+            features: [],
+            subclasses: [],
+            subclassLevel: null,
+            ...cls,
+        },
+    }) as unknown as ResolvedClassEntry;
+
 describe('checkBonus', () => {
     it.each([
         [10, false, 2, 0],
@@ -233,9 +245,7 @@ describe('d20SheetBlock', () => {
                     dexterity: 14,
                     skills: { stealth: true },
                 },
-                classes: [
-                    { level: 2, class: { proficiencies: { half: true } } },
-                ] as unknown as ResolvedClassEntry[],
+                classes: [classEntry(2, { proficiencies: { half: true } })],
             })
         );
 
@@ -255,9 +265,7 @@ describe('d20SheetBlock', () => {
                     ...ctxOf(p).character,
                     skills: { stealth: true },
                 },
-                classes: [
-                    { level: 2, class: { proficiencies: { half: true } } },
-                ] as unknown as ResolvedClassEntry[],
+                classes: [classEntry(2, { proficiencies: { half: true } })],
             })
         );
 
@@ -276,9 +284,7 @@ describe('d20SheetBlock', () => {
 
         const lvl1 = d20SheetBlock(
             ctxOf(p, {
-                classes: [
-                    { level: 1, class: { proficiencies: { half: true } } },
-                ] as unknown as ResolvedClassEntry[],
+                classes: [classEntry(1, { proficiencies: { half: true } })],
             })
         );
 
@@ -350,10 +356,10 @@ describe('d20SheetBlock', () => {
         const p = hero();
 
         const classes = [
-            { level: 3, class: { hitDie: 8, proficiencies: {} } },
-            { level: 2, class: { hitDie: 6, proficiencies: {} } },
-            { level: 1, class: null },
-        ] as unknown as ResolvedClassEntry[];
+            classEntry(3, { hitDie: 8 }),
+            classEntry(2, { hitDie: 6 }),
+            { ...classEntry(1), class: null },
+        ];
 
         expect(d20SheetBlock(ctxOf(p, { classes })).hitDice).toBe('3d8 + 2d6');
         expect(d20SheetBlock(ctxOf(p)).hitDice).toBeNull();

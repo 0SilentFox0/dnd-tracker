@@ -9,7 +9,11 @@ import {
     readCharacteristics,
 } from '../keys';
 import { CharacteristicsSchema } from '../schema';
-import { type TalentFeats, talentStatsOf, withTalentStats } from '../talent-stats';
+import {
+    type TalentFeats,
+    talentStatsOf,
+    withTalentStats,
+} from '../talent-stats';
 
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { planTalentStats } from '@/scripts/templates/systems/wfrp/archive/backfill-talent-stats-plan';
@@ -30,8 +34,32 @@ const hale = {
 
 const feats: TalentFeats = new Map<string, { abilities?: unknown }>([
     ['hale', hale],
-    ['note', { abilities: [{ id: 'a1', trigger: { event: 'passive' }, effects: [{ kind: 'note', text: 'x' }] }] }],
-    ['timed', { abilities: [{ id: 'a1', trigger: { event: 'passive' }, effects: [{ kind: 'modifyStat', stat: 'wfrpT', percent: 10 }] }] }],
+    [
+        'note',
+        {
+            abilities: [
+                {
+                    id: 'a1',
+                    trigger: { event: 'passive' },
+                    effects: [{ kind: 'note', text: 'x' }],
+                },
+            ],
+        },
+    ],
+    [
+        'timed',
+        {
+            abilities: [
+                {
+                    id: 'a1',
+                    trigger: { event: 'passive' },
+                    effects: [
+                        { kind: 'modifyStat', stat: 'wfrpT', percent: 10 },
+                    ],
+                },
+            ],
+        },
+    ],
 ]);
 
 const hero = (talents: Record<string, number>): Characteristics => ({
@@ -72,7 +100,9 @@ describe('talentStats cache (CMD-1)', () => {
 
         const p = makeParticipant({
             id: 'h',
-            abilities: [trait([{ kind: 'modifyStat', stat: 'wfrpT', flat: 5 }])],
+            abilities: [
+                trait([{ kind: 'modifyStat', stat: 'wfrpT', flat: 5 }]),
+            ],
         });
 
         const folded = withCharMods(c, [p], 'h');
@@ -91,8 +121,10 @@ describe('talentStats cache (CMD-1)', () => {
             c.talentStats
         );
         expect(
-            preserveServerOwned(c, { ...c, talentStats: { charMods: { t: 50 } } })
-                .talentStats
+            preserveServerOwned(c, {
+                ...c,
+                talentStats: { charMods: { t: 50 } },
+            }).talentStats
         ).toEqual(c.talentStats);
     });
 
@@ -143,13 +175,15 @@ describe('backfill plan (CMD-1)', () => {
 
         expect(stale.action).toBe('write');
         expect(stale.after).not.toHaveProperty('talentStats');
-        expect(planTalentStats([row({})], () => feats)[0].action).toBe('current');
+        expect(planTalentStats([row({})], () => feats)[0].action).toBe(
+            'current'
+        );
     });
 });
 
 describe('writers of talents keep the cache in sync (CMD-1 guard)', () => {
     it.each([
-        'systems/wfrp/server/advance-handler.ts',
+        'systems/wfrpcareers/server/advance-handler.ts',
         'systems/wfrpcreation/server/draft/create-wfrp-draft.ts',
     ])('%s goes through withStoredTalentStats', (file) => {
         expect(readFileSync(file, 'utf8')).toContain('withStoredTalentStats(');

@@ -29,6 +29,11 @@ const h = vi.hoisted(() => ({
 vi.mock('@/components/systems', () => ({
     systemUiOf: () => ({ hideProgression: false, hero: h.hero }),
 }));
+vi.mock('@/components/systems/use-hero-class-mode', async () => {
+    const { useNoClassMode } = await import('@/components/systems/compose');
+
+    return { useHeroClassMode: useNoClassMode };
+});
 vi.mock('@/components/character-profile/ProfileContext', () => ({
     useProfile: () => ({
         campaignId: 'c1',
@@ -174,7 +179,9 @@ describe('hero slots of the profile', () => {
     it('the editor has no level-up button and no choices tab without the parts', () => {
         render(<ProfileEditor onDone={vi.fn()} />);
 
-        expect(screen.getByRole('tab', { name: 'common.tabs.basic' })).toBeTruthy();
+        expect(
+            screen.getByRole('tab', { name: 'common.tabs.basic' })
+        ).toBeTruthy();
         expect(choicesTab()).toBeNull();
         expect(screen.queryByText(/^hero:/)).toBeNull();
     });
@@ -195,7 +202,9 @@ describe('hero slots of the profile', () => {
 
         render(<ProfileEditor onDone={vi.fn()} />);
 
-        fireEvent.click(screen.getByRole('button', { name: 'hero:level 3 h1' }));
+        fireEvent.click(
+            screen.getByRole('button', { name: 'hero:level 3 h1' })
+        );
         expect(h.levelUp).toHaveBeenCalledTimes(1);
 
         fireEvent.mouseDown(choicesTab()!);
