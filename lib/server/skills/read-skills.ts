@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-import { readSkillsList } from '@/lib/server/skills/read-skills-list';
+import { readSkillsList } from '@/systems/skilltrees/server/content/read-skills-list';
 import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
 import { handleApiError } from '@/lib/utils/api/error-handler';
 

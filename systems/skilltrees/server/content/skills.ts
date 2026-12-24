@@ -9,9 +9,9 @@ import {
     type UpdateSkillInput,
     updateSkillSchema,
 } from '@/systems/skilltrees/rules/schemas/skills';
-import { buildSkillUpdateData } from '@/lib/server/skills/build-skill-update-data';
-import { formatSkillResponse } from '@/lib/server/skills/format-skill-response';
-import { readSkillsList } from '@/lib/server/skills/read-skills-list';
+import { buildSkillUpdateData } from '@/systems/skilltrees/server/content/build-skill-update-data';
+import { formatSkillResponse } from '@/systems/skilltrees/server/content/format-skill-response';
+import { readSkillsList } from '@/systems/skilltrees/server/content/read-skills-list';
 import {
     assertCampaignEffects,
     assertCampaignRefs,

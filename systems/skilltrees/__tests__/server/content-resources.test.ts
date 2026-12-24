@@ -35,7 +35,7 @@ vi.mock('@/lib/server/content/traits-guard', async (original) => ({
     ...(await original<object>()),
     assertCampaignEffects: h.effects,
 }));
-vi.mock('@/lib/server/skills/read-skills-list', () => ({
+vi.mock('@/systems/skilltrees/server/content/read-skills-list', () => ({
     readSkillsList: h.skillsList,
 }));
 vi.mock('@/systems/skilltrees/server/content/queries', () => ({

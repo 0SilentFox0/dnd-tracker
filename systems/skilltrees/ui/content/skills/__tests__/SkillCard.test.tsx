@@ -4,7 +4,7 @@
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { SkillCard } from '@/components/skills/list/SkillCard';
+import { SkillCard } from '@/systems/skilltrees/ui/content/skills/list/SkillCard';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
 import type { Skill } from '@/systems/skilltrees/types';
 

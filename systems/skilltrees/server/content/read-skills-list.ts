@@ -2,8 +2,8 @@ import type { Prisma } from '@prisma/client';
 
 import 'server-only';
 import { prisma } from '@/lib/db';
-import { formatSkillResponse } from '@/lib/server/skills/format-skill-response';
-import { formatSkillsListResponse } from '@/lib/server/skills/format-skills-response';
+import { formatSkillResponse } from '@/systems/skilltrees/server/content/format-skill-response';
+import { formatSkillsListResponse } from '@/systems/skilltrees/server/content/format-skills-response';
 
 const ID_NAME = { select: { id: true, name: true } } as const;
 

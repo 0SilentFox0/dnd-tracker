@@ -32,8 +32,6 @@ export const SYSTEM_UI_KIT = [
     '@/components/campaigns/info/detail/ClassReferenceDetail',
     '@/components/onboarding/OnboardingHint',
     '@/components/rich-page/profile/SectionHeading',
-    '@/components/skills/list/SkillCard',
-    '@/components/skills/list/SkillRow',
     '@/components/quiz/QuizShell',
     '@/components/quiz/QuizStepper',
     '@/components/quiz/QuizBusyGuard',

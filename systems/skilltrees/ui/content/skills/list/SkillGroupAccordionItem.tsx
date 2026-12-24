@@ -4,8 +4,8 @@ import { useTranslations } from 'next-intl';
 import { Edit, X } from 'lucide-react';
 
 import { GroupAccordionItem } from '@/components/common/entity/GroupAccordionItem';
-import type { SkillCardActions } from '@/components/skills/list/SkillCard';
-import { SkillRow } from '@/components/skills/list/SkillRow';
+import type { SkillCardActions } from '@/systems/skilltrees/ui/content/skills/list/SkillCard';
+import { SkillRow } from '@/systems/skilltrees/ui/content/skills/list/SkillRow';
 import { groupDisplayName } from '@/lib/constants/ungrouped';
 import type { Skill } from '@/systems/skilltrees/types';
 

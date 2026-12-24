@@ -8,11 +8,11 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/lib/db', () => ({
     prisma: { skill: { findFirst: mocks.findFirst, findMany: vi.fn() } },
 }));
-vi.mock('@/lib/server/skills/format-skill-response', () => ({
+vi.mock('@/systems/skilltrees/server/content/format-skill-response', () => ({
     formatSkillResponse: mocks.format,
 }));
 
-import { readSkill } from '@/lib/server/skills/read-skills-list';
+import { readSkill } from '@/systems/skilltrees/server/content/read-skills-list';
 
 describe('readSkill', () => {
     beforeEach(() => vi.clearAllMocks());
