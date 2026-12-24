@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { HERO_KINDS } from '@/lib/constants/hero-kinds';
 import { type Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -39,6 +40,14 @@ describe('heroscaling module composition', () => {
             len(bare().participant?.fromCharacter) + 2
         );
         expect(JSON.stringify(on().stats?.columns)).toContain('archetype');
+    });
+
+    it('brings the damage scale and the archetypes, which the base has not', () => {
+        expect(on().combat.damageScale).toBeTypeOf('function');
+        expect(on().identity.archetypes).toEqual(HERO_KINDS);
+        expect(on().identity.alignments).toBe(bare().identity.alignments);
+        expect(bare().combat.damageScale).toBeUndefined();
+        expect(bare().identity.archetypes).toBeUndefined();
     });
 
     it('wraps maxHp and claims progression.maxHp', () => {

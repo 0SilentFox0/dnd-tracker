@@ -13,10 +13,7 @@ import { createRng, pick } from './rng';
 import { type AbilityKey } from '@/lib/constants/abilities';
 import { ALIGNMENTS } from '@/lib/constants/alignment';
 import type { GoalKind } from '@/lib/constants/characters';
-import {
-    HERO_ARCHETYPE_KEYS,
-    type HeroArchetypeKey,
-} from '@/lib/constants/hero-archetypes';
+import { HERO_KINDS, type HeroKind } from '@/lib/constants/hero-kinds';
 import type { Locale } from '@/lib/i18n/config';
 import type { GameClassData } from '@/types/classes';
 
@@ -28,7 +25,7 @@ export type GeneratorClass = Pick<
 export interface GeneratedCharacter {
     name: string;
     race: string;
-    archetype: HeroArchetypeKey;
+    archetype: HeroKind;
     class: string;
     classId?: string;
     alignment: string;
@@ -41,7 +38,7 @@ export interface GeneratedCharacter {
 
 export const GENERATOR_POOLS = {
     alignments: ALIGNMENTS,
-    archetypes: HERO_ARCHETYPE_KEYS,
+    archetypes: HERO_KINDS,
 } as const;
 
 export function generateCharacter({
@@ -59,7 +56,7 @@ export function generateCharacter({
 
     const race = races.length ? pick(rng, races) : '';
 
-    const archetype = pick(rng, HERO_ARCHETYPE_KEYS);
+    const archetype = pick(rng, HERO_KINDS);
 
     const name = generateName(race, rng, locale);
 

@@ -8,5 +8,15 @@ export const HEROSCALING_META = {
     requires: ['d20'],
     claims: ['progression.maxHp'],
     toggle: 'setup',
-    i18n: { rules: ['rulesHeroScaling'] },
+    i18n: {
+        rules: ['rulesHeroScaling'],
+        log: ['heroScalingLog'],
+        legacyKeys: {
+            'battleLog.damage.rows.archetypeOf.': 'heroScalingLog.archetypeOf.',
+            'battleLog.damage.rows.archetypeNamed':
+                'heroScalingLog.archetypeNamed',
+            'battleLog.damage.rows.archetype': 'heroScalingLog.archetype',
+            'battleLog.damage.steps.archetype': 'heroScalingLog.archetype',
+        },
+    },
 } as const satisfies SystemMeta;

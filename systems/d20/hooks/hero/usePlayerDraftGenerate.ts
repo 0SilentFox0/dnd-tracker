@@ -16,7 +16,7 @@ import {
 } from './draft-form-helpers';
 
 import { ALIGNMENTS } from '@/lib/constants/alignment';
-import { HERO_ARCHETYPE_KEYS } from '@/lib/constants/hero-archetypes';
+import { HERO_KINDS } from '@/lib/constants/hero-kinds';
 import {
     characterKeys,
     draftPortraitsQuery,
@@ -160,7 +160,7 @@ export function usePlayerDraftGenerate({
                           key: 'archetype' as const,
                           pool: () =>
                               tArchetype(
-                                  `${pick(Math.random, HERO_ARCHETYPE_KEYS)}.name`
+                                  `${pick(Math.random, HERO_KINDS)}.name`
                               ),
                           final: tArchetype(`${g.archetype}.name`),
                       },
@@ -171,7 +171,7 @@ export function usePlayerDraftGenerate({
                     classBased
                         ? pick(Math.random, classes).name
                         : archetypeClasses(locale)[
-                              pick(Math.random, HERO_ARCHETYPE_KEYS)
+                              pick(Math.random, HERO_KINDS)
                           ],
                 final: g.class,
             },

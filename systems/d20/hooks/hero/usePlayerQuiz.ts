@@ -27,7 +27,6 @@ import { heroPortrait } from '@/lib/utils/characters/quiz/preview';
 import { skillCards } from '@/lib/utils/characters/skills/cards';
 import type { SkillLedgerView } from '@/lib/utils/characters/skills/ledger';
 import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
-import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
 import {
     type ClassSkillChoice,
     classSkillChoice,
@@ -79,9 +78,11 @@ export function usePlayerQuiz(o: PlayerDraftFormOptions) {
 
     const refs = useChoiceRefs(o.campaignId, values.race);
 
-    const { options: archetypes } = useArchetypeOptions();
-
     const { system } = useRuleSystem({ campaignId: o.campaignId });
+
+    const { options: archetypes } = useArchetypeOptions(
+        system?.identity.archetypes
+    );
 
     const { data: races = [], isSuccess: racesLoaded } = useRaces(o.campaignId);
 
@@ -147,7 +148,7 @@ export function usePlayerQuiz(o: PlayerDraftFormOptions) {
 
     const hasBackgrounds = classBased && background.options.length > 0;
 
-    const hasArchetype = !!system && statColumnsOf(system).has('archetype');
+    const hasArchetype = !!system?.identity.archetypes;
 
     const scoresValid = scoreStatus.valid;
 

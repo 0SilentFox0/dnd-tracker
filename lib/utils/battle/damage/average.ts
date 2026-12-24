@@ -1,6 +1,6 @@
 import { attackDamageContext, attackDamageParts } from './attack-parts';
-import { applyHeroDmDamageMultiplier } from './hero-dm-multiplier';
 import { calculateDamageWithModifiers } from './index';
+import { scaleDamage } from './scale';
 import { WEAPON_FLAT_LABEL } from './weapon-flat';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
@@ -73,16 +73,16 @@ export function averageAttackDamage(
           ]
         : calc.steps;
 
-    const dm = applyHeroDmDamageMultiplier(p, type, calc.totalDamage + bonus);
+    const scaled = scaleDamage(rules, p, calc.totalDamage + bonus, type);
 
     return {
-        total: dm.damage,
+        total: scaled.damage,
         statKey,
         weaponAvg,
         heroDice,
         heroPart: flatPart + heroDiceAvg,
         statMod,
         steps,
-        multiplier: dm.multiplier,
+        multiplier: scaled.multiplier,
     };
 }

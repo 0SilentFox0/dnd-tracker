@@ -78,7 +78,7 @@ vi.mock('@/lib/utils/api/rate-limit', async (orig) => ({
 
 import { AI_RATE_LIMITS } from '@/lib/constants/ai';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { HERO_ARCHETYPE_KEYS } from '@/lib/constants/hero-archetypes';
+import { HERO_KINDS } from '@/lib/constants/hero-kinds';
 import {
     PLAN_FEATURES,
     PLAN_IDS,
@@ -104,7 +104,7 @@ type Guard = {
 
 const CAMPAIGN = 'app/api/campaigns/[id]';
 
-const HERO = { name: 'A', race: 'elf', archetype: HERO_ARCHETYPE_KEYS[0], class: 'mage' };
+const HERO = { name: 'A', race: 'elf', archetype: HERO_KINDS[0], class: 'mage' };
 
 const SLIDE = {
     prompt: 'A tavern',

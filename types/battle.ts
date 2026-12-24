@@ -11,7 +11,6 @@ import {
     ParticipantSide,
     type ParticipantSourceTypeValue,
 } from '@/lib/constants/battle';
-import type { HeroArchetypeKey } from '@/lib/constants/hero-archetypes';
 import type { CreatureSize } from '@/lib/constants/monster';
 import type { RulesEdition } from '@/lib/constants/rules';
 import type { WeaponTrait } from '@/lib/constants/weapon-traits';
@@ -304,7 +303,7 @@ export interface BattleParticipantAbilities {
     meleeMultiplier?: number;
     rangedMultiplier?: number;
     magicMultiplier?: number;
-    archetypeKey?: HeroArchetypeKey | 'universal';
+    archetypeKey?: string;
     /** Legacy snapshots */
     archetypeName?: string;
     proficiencies?: { armor: string[]; weapons: string[] };

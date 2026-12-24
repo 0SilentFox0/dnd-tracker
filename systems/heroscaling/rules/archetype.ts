@@ -1,6 +1,6 @@
-import { heroArchetype } from '@/lib/constants/hero-archetypes';
 import type { ParticipantPart } from '@/lib/utils/rules/systems/types';
 import { isFiveE } from '@/systems/d20/rules/public';
+import { heroArchetype } from '@/systems/heroscaling/constants/archetypes';
 
 export const heroArchetypePart: ParticipantPart<{
     archetype?: string | null;

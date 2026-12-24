@@ -5,9 +5,9 @@ import type {
 import { attackDamageContext, attackDamageParts } from './attack-parts';
 import { applyBalanceDamageMultiplier } from './balance-multiplier';
 import { getDefenderResistanceBreakdown } from './breakdown-helpers';
-import { applyHeroDmDamageMultiplier } from './hero-dm-multiplier';
 import { calculateDamageWithModifiersImpl } from './impl';
 import { multiplierRow, ruleRow } from './rows';
+import { scaleDamage } from './scale';
 import { applyWeaponFlat } from './weapon-flat';
 
 import { AttackType } from '@/lib/constants/battle';
@@ -119,23 +119,13 @@ export function computeDamageBreakdown(
         steps.push(flat.step);
     }
 
-    const heroDm = applyHeroDmDamageMultiplier(
-        attacker,
-        attackTypeSafe,
-        totalDamage
-    );
+    const scaled = scaleDamage(rules, attacker, totalDamage, attackTypeSafe);
 
-    totalDamage = heroDm.damage;
+    totalDamage = scaled.damage;
 
-    if (heroDm.breakdownRow) {
-        breakdown.push(ruleRow(), heroDm.breakdownRow);
-        steps.push({
-            label: textRef('battleLog.damage.steps.archetype'),
-            side: 'attacker',
-            kind: 'multiplier',
-            value: heroDm.multiplier,
-            after: totalDamage,
-        });
+    if (scaled.log) {
+        breakdown.push(ruleRow(), scaled.log.row);
+        steps.push(scaled.log.step);
     }
 
     const balance = applyBalanceDamageMultiplier(attacker, totalDamage);

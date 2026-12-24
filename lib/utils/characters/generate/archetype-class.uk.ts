@@ -1,6 +1,6 @@
-import type { HeroArchetypeKey } from '@/lib/constants/hero-archetypes';
+import type { HeroKind } from '@/lib/constants/hero-kinds';
 
-export const ARCHETYPE_CLASS_UK: Record<HeroArchetypeKey, string> = {
+export const ARCHETYPE_CLASS_UK: Record<HeroKind, string> = {
     warrior: 'Воїн',
     paladin: 'Паладин',
     ranger: 'Слідопит',

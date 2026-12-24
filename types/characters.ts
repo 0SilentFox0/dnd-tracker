@@ -15,7 +15,7 @@ import {
     type GoalStatus,
     type TOKEN_COLORS,
 } from '@/lib/constants/characters';
-import type { HeroArchetypeKey } from '@/lib/constants/hero-archetypes';
+import type { HeroKind } from '@/lib/constants/hero-kinds';
 import type { AbilityFlowSummary } from '@/lib/utils/abilities/segments';
 import type { SheetEffectEntry } from '@/lib/utils/characters/sheet-effects/schema';
 import type { SkillLevel } from '@/lib/utils/characters/skills';
@@ -305,7 +305,6 @@ export interface CharacterSheet {
         avatar: string | null;
         level: number;
         className: string;
-        archetype: string;
         subclass: string | null;
         race: string;
         subrace?: string | null;
@@ -382,7 +381,7 @@ export interface DraftInput {
     race: string;
     class: string;
     classId?: string;
-    archetype: HeroArchetypeKey;
+    archetype: HeroKind;
     alignment?: string;
     background?: string;
     backgroundId?: string | null;

@@ -1,15 +1,7 @@
-export const HERO_ARCHETYPE_KEYS = [
-    'warrior',
-    'paladin',
-    'ranger',
-    'rogue',
-    'mage',
-] as const;
-
-export type HeroArchetypeKey = (typeof HERO_ARCHETYPE_KEYS)[number];
+import type { HeroKind } from '@/lib/constants/hero-kinds';
 
 export interface HeroArchetype {
-    key: HeroArchetypeKey | null;
+    key: HeroKind | null;
     hpPerLevel: number;
     melee: number;
     ranged: number;
@@ -24,7 +16,7 @@ const UNIVERSAL: HeroArchetype = {
     magic: 1,
 };
 
-const ARCHETYPES: Record<HeroArchetypeKey, HeroArchetype> = {
+const ARCHETYPES = {
     warrior: {
         key: 'warrior',
         hpPerLevel: 12,
@@ -48,10 +40,10 @@ const ARCHETYPES: Record<HeroArchetypeKey, HeroArchetype> = {
     },
     rogue: { key: 'rogue', hpPerLevel: 9, melee: 1.4, ranged: 1, magic: 0.6 },
     mage: { key: 'mage', hpPerLevel: 8, melee: 0.5, ranged: 0.6, magic: 1.2 },
-};
+} as const satisfies Record<HeroKind, HeroArchetype>;
 
-export function heroArchetype(key: string | null | undefined): HeroArchetype {
-    return (HERO_ARCHETYPE_KEYS as readonly string[]).includes(key ?? '')
-        ? ARCHETYPES[key as HeroArchetypeKey]
-        : UNIVERSAL;
-}
+const isArchetype = (key: string): key is HeroKind =>
+    Object.hasOwn(ARCHETYPES, key);
+
+export const heroArchetype = (key: string | null | undefined): HeroArchetype =>
+    key && isArchetype(key) ? ARCHETYPES[key] : UNIVERSAL;

@@ -54,13 +54,16 @@ export function useDmQuizRenderers(
     dm: DmQuiz,
     classArmor?: null
 ): QuizRenderers {
-    const { campaignId, selection, form, races, subraces, members } = dm;
+    const { campaignId, selection, system, form, races, subraces, members } =
+        dm;
 
     const t = useTranslations('characterQuiz');
 
     const locale = useLocale() as Locale;
 
-    const { options: archetypes } = useArchetypeOptions();
+    const { options: archetypes } = useArchetypeOptions(
+        system.identity.archetypes
+    );
 
     const Ui = systemUiOf(selection.key, selection.modules);
 

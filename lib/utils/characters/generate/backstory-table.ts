@@ -1,8 +1,8 @@
-import type { HeroArchetypeKey } from '@/lib/constants/hero-archetypes';
+import type { HeroKind } from '@/lib/constants/hero-kinds';
 
 export interface BackstoryTable {
     origin: Array<(c: { name: string; place: string }) => string>;
-    turn: Record<HeroArchetypeKey, string[]>;
+    turn: Record<HeroKind, string[]>;
     drive: string[];
     mainGoals: string[];
     personalGoals: string[];

@@ -1,70 +1,62 @@
-import { multiplierRow } from './rows';
-
 import { AttackType, ParticipantSourceType } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/utils/battle/kit';
 import { clamp } from '@/lib/utils/common/clamp';
+import type {
+    DamageScaleKind,
+    RuleSystemCombat,
+} from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
-import type { DamageRow } from '@/types/battle-actions';
 import type { LogLine } from '@/types/text';
 
-function clampHeroDamageMultiplier(raw: number | undefined | null): number {
-    const x = raw ?? 1;
+const MULTIPLIER_FIELDS = {
+    [AttackType.MELEE]: 'meleeMultiplier',
+    [AttackType.RANGED]: 'rangedMultiplier',
+    magic: 'magicMultiplier',
+} as const satisfies Record<
+    DamageScaleKind,
+    keyof BattleParticipant['abilities']
+>;
 
-    if (!Number.isFinite(x)) return 1;
+function multiplierOf(p: BattleParticipant, kind: DamageScaleKind): number {
+    const raw = p.abilities[MULTIPLIER_FIELDS[kind]] ?? 1;
 
-    return clamp(x, 0.1, 3);
+    return Number.isFinite(raw) ? clamp(raw, 0.1, 3) : 1;
 }
 
-const ARCHETYPE_ROW_REFS = {
-    universal: textRef('battleLog.damage.rows.archetypeOf.universal'),
-    warrior: textRef('battleLog.damage.rows.archetypeOf.warrior'),
-    paladin: textRef('battleLog.damage.rows.archetypeOf.paladin'),
-    ranger: textRef('battleLog.damage.rows.archetypeOf.ranger'),
-    rogue: textRef('battleLog.damage.rows.archetypeOf.rogue'),
-    mage: textRef('battleLog.damage.rows.archetypeOf.mage'),
-} as const;
+const ARCHETYPE_REFS: Record<string, LogLine> = {
+    universal: textRef('heroScalingLog.archetypeOf.universal'),
+    warrior: textRef('heroScalingLog.archetypeOf.warrior'),
+    paladin: textRef('heroScalingLog.archetypeOf.paladin'),
+    ranger: textRef('heroScalingLog.archetypeOf.ranger'),
+    rogue: textRef('heroScalingLog.archetypeOf.rogue'),
+    mage: textRef('heroScalingLog.archetypeOf.mage'),
+};
 
-export function archetypeRef(p: BattleParticipant): LogLine {
-    const key = p.abilities.archetypeKey;
+function archetypeRef({ abilities }: BattleParticipant): LogLine {
+    const { archetypeKey: key, archetypeName: name } = abilities;
 
-    if (key && key in ARCHETYPE_ROW_REFS) return ARCHETYPE_ROW_REFS[key];
+    if (key && Object.hasOwn(ARCHETYPE_REFS, key)) return ARCHETYPE_REFS[key];
 
-    return p.abilities.archetypeName
-        ? textRef('battleLog.damage.rows.archetypeNamed', {
-              name: p.abilities.archetypeName,
-          })
-        : textRef('battleLog.damage.rows.archetype');
+    return name
+        ? textRef('heroScalingLog.archetypeNamed', { name })
+        : textRef('heroScalingLog.archetype');
 }
 
-export function heroMagicMultiplier(p: BattleParticipant): number {
-    if (p.basicInfo.sourceType !== ParticipantSourceType.CHARACTER) return 1;
+export const heroDamageScale: NonNullable<RuleSystemCombat['damageScale']> = (
+    p,
+    damage,
+    kind
+) => {
+    if (p.basicInfo.sourceType !== ParticipantSourceType.CHARACTER) return null;
 
-    return clampHeroDamageMultiplier(p.abilities.magicMultiplier);
-}
+    const multiplier = multiplierOf(p, kind);
 
-export function applyHeroDmDamageMultiplier(
-    attacker: BattleParticipant,
-    attackType: AttackType,
-    physicalDamage: number
-): { damage: number; breakdownRow: DamageRow | null; multiplier: number } {
-    if (attacker.basicInfo.sourceType !== ParticipantSourceType.CHARACTER) {
-        return { damage: physicalDamage, breakdownRow: null, multiplier: 1 };
-    }
-
-    const mult =
-        attackType === AttackType.MELEE
-            ? clampHeroDamageMultiplier(attacker.abilities.meleeMultiplier)
-            : clampHeroDamageMultiplier(attacker.abilities.rangedMultiplier);
-
-    if (mult === 1) {
-        return { damage: physicalDamage, breakdownRow: null, multiplier: 1 };
-    }
-
-    const damage = Math.floor(physicalDamage * mult);
-
-    return {
-        damage,
-        breakdownRow: multiplierRow(archetypeRef(attacker), mult, damage),
-        multiplier: mult,
-    };
-}
+    return multiplier === 1
+        ? null
+        : {
+              damage: Math.floor(damage * multiplier),
+              multiplier,
+              label: archetypeRef(p),
+              step: textRef('heroScalingLog.archetype'),
+          };
+};

@@ -41,7 +41,6 @@
         "attack.ability": "lib/utils/characters/sheet/lines.ts#source: 'ability'",
         "attack.proficiency": "lib/utils/characters/sheet/lines.ts#source: 'proficiency'",
         "identity.alignment": "lib/utils/characters/sheet/build-sheet.ts#alignment: c.alignment",
-        "identity.archetype": "lib/utils/characters/sheet/build-sheet.ts#heroArchetype(",
         "identity.classIcon": "lib/utils/characters/sheet/build-sheet.ts#classIcon: input.classIcon",
         "identity.className": "lib/utils/characters/sheet/build-sheet.ts#className: c.class",
         "identity.level": "lib/utils/characters/sheet/build-sheet.ts#level: c.level",

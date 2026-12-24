@@ -15,7 +15,6 @@ export const sheetFixture: CharacterSheet = {
         avatar: null,
         level: 30,
         className: 'Слідопит',
-        archetype: 'Лучник',
         subclass: null,
         race: 'Ельф',
         raceIcon: null,

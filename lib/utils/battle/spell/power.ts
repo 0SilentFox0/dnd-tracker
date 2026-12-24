@@ -8,11 +8,8 @@ import {
     suppressionOf,
 } from '@/lib/utils/abilities/engine/effects/suppression';
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
-import {
-    archetypeRef,
-    heroMagicMultiplier,
-} from '@/lib/utils/battle/damage/hero-dm-multiplier';
-import { multiplierRow, stepRow } from '@/lib/utils/battle/damage/rows';
+import { stepRow } from '@/lib/utils/battle/damage/rows';
+import { scaleDamage } from '@/lib/utils/battle/damage/scale';
 import { weakenedDamageCut } from '@/lib/utils/battle/spell/weaken';
 import { signed } from '@/lib/utils/common/format';
 import type { Rng } from '@/lib/utils/common/rng';
@@ -152,19 +149,16 @@ export function computeSpellPower(input: {
     const raw =
         heal + mods.flat + diceFlat + percentBonus + (abilityMod?.mod ?? 0) - cut;
 
-    const mult = heroMagicMultiplier(caster);
+    const scaled = (n: number) => scaleDamage(input.rules, caster, n, 'magic');
 
-    const scaled = (n: number) => (mult === 1 ? n : Math.floor(n * mult));
+    const { damage, log } = scaled(raw);
 
-    const damage = scaled(raw);
-
-    if (mult !== 1)
-        breakdown.push(multiplierRow(archetypeRef(caster), mult, damage));
+    if (log) breakdown.push(log.row);
 
     return {
         heal: heal + (abilityMod?.mod ?? 0),
         damage,
-        ...(cut > 0 && { uncutDamage: scaled(raw + cut) }),
+        ...(cut > 0 && { uncutDamage: scaled(raw + cut).damage }),
         breakdown,
     };
 }

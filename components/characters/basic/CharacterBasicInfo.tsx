@@ -14,6 +14,7 @@ import {
     CharacterType,
     type CharacterTypeValue,
 } from '@/lib/constants/characters';
+import type { HeroKind } from '@/lib/constants/hero-kinds';
 import { useArchetypeOptions } from '@/lib/hooks/characters';
 import { memberOptions } from '@/lib/utils/campaigns/member-options';
 import type { CharacterFormBindings } from '@/lib/utils/characters/form/bindings';
@@ -32,8 +33,9 @@ interface CharacterBasicInfoProps {
         class?: boolean;
         className?: boolean;
         alignment?: boolean;
-        archetype?: boolean;
     };
+    /** What the archetype field offers; without it there is no field */
+    archetypes?: readonly HeroKind[];
     /** `field` replaces level, class and archetype: the system levels this hero by its own rows */
     classSlots?: { field?: ReactNode; action?: ReactNode; aside?: ReactNode };
 }
@@ -44,6 +46,7 @@ export function CharacterBasicInfo({
     races = [],
     isPlayerView = false,
     hide = {},
+    archetypes,
     classSlots,
 }: CharacterBasicInfoProps) {
     const {
@@ -53,7 +56,6 @@ export function CharacterBasicInfo({
         class: hideClass = false,
         className: hideClassName = false,
         alignment: hideAlignment = false,
-        archetype: hideArchetype = false,
     } = hide;
 
     const t = useTranslations('characters.form.basic');
@@ -62,7 +64,8 @@ export function CharacterBasicInfo({
 
     const to = useTranslations('characterProfile.sheet.from');
 
-    const { options: archetypeOptions, universalLabel } = useArchetypeOptions();
+    const { options: archetypeOptions, universalLabel } =
+        useArchetypeOptions(archetypes);
 
     const { data, set } = basicInfo;
 
@@ -84,7 +87,7 @@ export function CharacterBasicInfo({
     const showLevel = !classField && !hideProgression;
 
     const showArchetype =
-        !isPlayerView && !classField && !hideProgression && !hideArchetype;
+        !isPlayerView && !classField && !hideProgression && !!archetypes;
 
     const showClasses = showLevel || !hideClass || showArchetype;
 

@@ -11,6 +11,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CharacterBasicInfo } from '@/components/characters/basic/CharacterBasicInfo';
 import { CampaignRole } from '@/lib/constants/campaigns';
 import { CharacterType } from '@/lib/constants/characters';
+import { HERO_KINDS } from '@/lib/constants/hero-kinds';
 import type { CharacterFormBindings } from '@/lib/utils/characters/form/bindings';
 
 vi.mock('@/lib/hooks/characters', () => ({
@@ -49,7 +50,9 @@ const ids = () =>
 
 describe('CharacterBasicInfo', () => {
     it('renders every field in the full layout', () => {
-        render(<CharacterBasicInfo basicInfo={bindings} />);
+        render(
+            <CharacterBasicInfo basicInfo={bindings} archetypes={HERO_KINDS} />
+        );
 
         expect(ids()).toEqual(
             [

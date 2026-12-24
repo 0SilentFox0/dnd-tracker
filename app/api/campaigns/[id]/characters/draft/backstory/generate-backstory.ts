@@ -10,7 +10,7 @@ import { aiSettingOf } from '@/lib/ai/setting';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { isDemoCopy } from '@/lib/constants/campaigns';
 import { GoalKind } from '@/lib/constants/characters';
-import { HERO_ARCHETYPE_KEYS } from '@/lib/constants/hero-archetypes';
+import { HERO_KINDS } from '@/lib/constants/hero-kinds';
 import type { Locale } from '@/lib/i18n/config';
 import { languageName } from '@/lib/i18n/language-name';
 import { getRequestLocale } from '@/lib/i18n/request-locale';
@@ -22,7 +22,7 @@ import type { Ruleset } from '@/lib/utils/rules/schema';
 const requestSchema = z.object({
     name: z.string().trim().min(1).max(100),
     race: z.string().max(100),
-    archetype: z.enum(HERO_ARCHETYPE_KEYS),
+    archetype: z.enum(HERO_KINDS),
     class: z.string().max(100),
     background: z.string().max(4000).optional(),
 });

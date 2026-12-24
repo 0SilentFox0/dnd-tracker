@@ -7,17 +7,14 @@ import { pickDmImageModel } from '@/lib/ai/dm-model';
 import { AiImageError, generateAvatarImage } from '@/lib/ai/images';
 import { aiSettingOf } from '@/lib/ai/setting';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import {
-    HERO_ARCHETYPE_KEYS,
-    heroArchetype,
-} from '@/lib/constants/hero-archetypes';
+import { HERO_KINDS } from '@/lib/constants/hero-kinds';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { parseBody } from '@/lib/utils/api/parse-body';
 
 const requestSchema = z.object({
     name: z.string().trim().min(1).max(100),
     race: z.string().max(100),
-    archetype: z.enum(HERO_ARCHETYPE_KEYS),
+    archetype: z.enum(HERO_KINDS),
     class: z.string().max(100),
 });
 
@@ -48,7 +45,7 @@ export async function generateDraftAvatar(
 
     const { portrait } = aiSettingOf(guard.rules);
 
-    const prompt = `${portrait}: ${data.name}, a ${data.race} ${data.class} (${heroArchetype(data.archetype).key ?? 'universal'}). Head-and-shoulders bust, dramatic painterly lighting, no text, no letters, no watermark.`;
+    const prompt = `${portrait}: ${data.name}, a ${data.race} ${data.class} (${data.archetype}). Head-and-shoulders bust, dramatic painterly lighting, no text, no letters, no watermark.`;
 
     try {
         return NextResponse.json(

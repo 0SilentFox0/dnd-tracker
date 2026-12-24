@@ -7,7 +7,7 @@ import {
     SPELLCASTING_ABILITIES,
 } from '@/lib/constants/abilities';
 import { HERO_INITIATIVE_BOUNDS } from '@/lib/constants/characters';
-import { HERO_ARCHETYPE_KEYS } from '@/lib/constants/hero-archetypes';
+import { HERO_KINDS } from '@/lib/constants/hero-kinds';
 import { CharacterClassesSchema } from '@/lib/schemas/character-classes';
 import { BackgroundSelectionFields } from '@/lib/schemas/choices';
 import { SystemDataSchema } from '@/lib/schemas/common';
@@ -66,7 +66,7 @@ export const updateCharacterSchema = z.object({
 
     primaryAbility: z.enum(ABILITY_KEYS).nullable().optional(),
 
-    archetype: z.enum(HERO_ARCHETYPE_KEYS).nullable().optional(),
+    archetype: z.enum(HERO_KINDS).nullable().optional(),
     characteristics: SystemDataSchema.optional(),
     systemBaseline: z.unknown().optional(),
 });

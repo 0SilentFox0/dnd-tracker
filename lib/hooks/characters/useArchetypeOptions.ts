@@ -2,12 +2,12 @@
 
 import { useTranslations } from 'next-intl';
 
-import { HERO_ARCHETYPE_KEYS } from '@/lib/constants/hero-archetypes';
+import type { HeroKind } from '@/lib/constants/hero-kinds';
 
-export function useArchetypeOptions() {
+export function useArchetypeOptions(archetypes: readonly HeroKind[] = []) {
     const t = useTranslations('characters.archetypes');
 
-    const options = HERO_ARCHETYPE_KEYS.map((key) => ({
+    const options = archetypes.map((key) => ({
         value: String(key),
         label: t(`${key}.name`),
     }));

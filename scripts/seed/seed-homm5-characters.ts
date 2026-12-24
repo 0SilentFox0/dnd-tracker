@@ -16,7 +16,7 @@ import {
     GoalKind,
     GoalStatus,
 } from '@/lib/constants/characters';
-import type { HeroArchetypeKey } from '@/lib/constants/hero-archetypes';
+import type { HeroKind } from '@/lib/constants/hero-kinds';
 import { prisma } from '@/lib/db';
 import { characterGoalsSchema } from '@/lib/schemas/character-goals';
 import { lockCharacters } from '@/lib/server/characters/lock';
@@ -91,7 +91,7 @@ type Build = {
     type: (typeof CharacterType)[keyof typeof CharacterType];
     race: string;
     className?: string;
-    archetype: HeroArchetypeKey | null;
+    archetype: HeroKind | null;
     primary: Ability;
     order: [Ability, Ability, Ability, Ability, Ability, Ability];
     saves: Ability[];
@@ -112,7 +112,7 @@ const ARCHETYPE_INITIATIVE: Record<string, number> = {
     mage: 0,
 };
 
-const heroInitiative = (dex: number, archetype: HeroArchetypeKey | null) =>
+const heroInitiative = (dex: number, archetype: HeroKind | null) =>
     clampHeroInitiative(
         11 +
             Math.max(0, Math.floor((dex - 10) / 2)) +

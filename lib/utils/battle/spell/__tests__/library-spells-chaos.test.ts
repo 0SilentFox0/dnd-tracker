@@ -233,7 +233,7 @@ describe('Хаос: кубики і множники', () => {
         ).toEqual({ count: 6, sides: 8 });
     });
 
-    it('heroMagicMultiplier множить шкоду героя', () => {
+    it('the magic multiplier of a hero scales its damage', () => {
         const c = hero('c', 20, { magicMultiplier: 1.5 });
 
         const r = cast('eldritch-arrow', c, [c, enemy('e')], ['e'], {

@@ -3,7 +3,6 @@ import { attackSheet } from './lines';
 import type { AbilityKey } from '@/lib/constants/abilities';
 import { ARTIFACT_GRID_9 } from '@/lib/constants/artifacts';
 import { CharacterStatus } from '@/lib/constants/characters';
-import { heroArchetype } from '@/lib/constants/hero-archetypes';
 import { parseGoals } from '@/lib/schemas/character-goals';
 import { staticInitiative } from '@/lib/utils/battle/turn/initiative';
 import { describeFeatPicks } from '@/lib/utils/characters/choices/describe';
@@ -15,7 +14,6 @@ import { targetsOf } from '@/lib/utils/characters/sheet/targets';
 import { signed } from '@/lib/utils/common/format';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
 import type {
     SheetBlockCtx,
     SheetBlockPart,
@@ -175,10 +173,6 @@ export function buildCharacterSheet(input: SheetInput): CharacterSheet {
             avatar: c.avatar,
             level: c.level,
             className: c.class,
-            archetype:
-                heroArchetype(
-                    statColumnsOf(system).has('archetype') ? c.archetype : null
-                ).key ?? 'universal',
             subclass: c.subclass,
             race: c.race,
             ...(showSubrace && c.subrace && { subrace: c.subrace }),

@@ -16,6 +16,7 @@ import type {
     StatColumnsPart,
 } from './types-sheet';
 
+import type { HeroKind } from '@/lib/constants/hero-kinds';
 import type { Coin } from '@/lib/constants/inventory';
 import type { Translator } from '@/lib/i18n/translator';
 import type { Recipe } from '@/lib/utils/abilities/templates/types';
@@ -240,11 +241,11 @@ export interface RuleSystemDefinition {
     /** Presence flags: the UI shows the tab; the handlers live in the system */
     downtime?: true;
     corruption?: true;
-    /** `role` captions what `SystemServer.heroRoles` names; absent when the class columns say it. `archetypes` are the values of the `archetype` column, named by `characters.archetypes`; absent means a hero has none */
+    /** `role` captions what `SystemServer.heroRoles` names; absent when the class columns say it. `archetypes` are what the `archetype` column may hold; absent means a hero has none */
     identity: {
         alignments: boolean;
         role?: TextRef;
-        archetypes?: readonly string[];
+        archetypes?: readonly HeroKind[];
     };
     creation?: true;
     /** Campaigns import JSON compendiums; the adapters are `SystemServer.compendium` */

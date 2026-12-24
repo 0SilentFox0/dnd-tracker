@@ -4,7 +4,7 @@ import { DraftChoicesSchema } from '../../rules/choices/schema';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { GoalKind } from '@/lib/constants/characters';
-import { HERO_ARCHETYPE_KEYS } from '@/lib/constants/hero-archetypes';
+import { HERO_KINDS } from '@/lib/constants/hero-kinds';
 import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import type { DraftInput } from '@/types/characters';
 
@@ -14,7 +14,7 @@ export const draftSchema = z.object({
     name: z.string().trim().min(1).max(100),
     race: z.string().min(1).max(100),
     class: z.string().min(1).max(100),
-    archetype: z.enum(HERO_ARCHETYPE_KEYS),
+    archetype: z.enum(HERO_KINDS),
     alignment: z.string().max(100).optional(),
     background: z.string().max(4000).optional(),
     avatar: z.string().optional(),

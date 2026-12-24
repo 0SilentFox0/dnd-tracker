@@ -3,7 +3,7 @@ import { characterClassMode } from '../hero/resolve-choices';
 
 import 'server-only';
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
-import { HERO_ARCHETYPE_KEYS } from '@/lib/constants/hero-archetypes';
+import { HERO_KINDS } from '@/lib/constants/hero-kinds';
 import type { DraftEditRow } from '@/lib/server/systems/types';
 import {
     choicesStateOf,
@@ -86,8 +86,7 @@ export async function draftInitial(
         race: row.race,
         class: row.class,
         classId: choicesStateOf(row).classes[0]?.classId,
-        archetype:
-            HERO_ARCHETYPE_KEYS.find((k) => k === row.archetype) ?? 'warrior',
+        archetype: HERO_KINDS.find((k) => k === row.archetype) ?? 'warrior',
         method: validateAbilityScores(scores, 'standard')
             ? 'standard'
             : validateAbilityScores(scores, 'pointBuy')

@@ -2,6 +2,8 @@ import { describe } from 'vitest';
 
 import { expectLabelKeys } from '../test/label-keys';
 
+import { HERO_KINDS } from '@/lib/constants/hero-kinds';
+
 describe('module log texts have translations', () => {
     expectLabelKeys('moraleLog', '', ['rejectFirst', 'actionKind']);
     expectLabelKeys('moraleLog', 'check', [
@@ -30,6 +32,11 @@ describe('module log texts have translations', () => {
         'round',
     ]);
     expectLabelKeys('inspirationLog', '', ['rollMode']);
+    expectLabelKeys('heroScalingLog', '', ['archetype', 'archetypeNamed']);
+    expectLabelKeys('heroScalingLog', 'archetypeOf', [
+        'universal',
+        ...HERO_KINDS,
+    ]);
     expectLabelKeys('wfrpPsychology', 'psychology', ['fear', 'terror']);
     expectLabelKeys('wfrpPsychology', 'passion', [
         'frenzy',

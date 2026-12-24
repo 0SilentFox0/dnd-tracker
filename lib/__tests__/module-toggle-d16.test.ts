@@ -249,8 +249,7 @@ describe.each(MODULES)('D16 module toggle: $id', (mod) => {
         const { sheet: sheetOff, known: knownOff } = await sheetFor(rulesOff);
 
         if (mod.id === 'heroscaling') {
-            expect(sheetOn.identity.archetype).toBe('ranger');
-            expect(sheetOff.identity.archetype).toBe('universal');
+            expect(sheetOn.hp.total).toBeGreaterThan(1);
             expect(sheetOff.hp.total).toBe(1);
         }
 

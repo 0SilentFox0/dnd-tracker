@@ -10,7 +10,7 @@ import {
     CharacterType,
     HERO_INITIATIVE_BOUNDS,
 } from '@/lib/constants/characters';
-import { HERO_ARCHETYPE_KEYS } from '@/lib/constants/hero-archetypes';
+import { HERO_KINDS } from '@/lib/constants/hero-kinds';
 import { CharacterClassesSchema } from '@/lib/schemas/character-classes';
 import {
     BackgroundSelectionFields,
@@ -31,7 +31,7 @@ export const createCharacterSchema = z.object({
     ...BackgroundSelectionFields,
     raceChoices: PicksSchema.optional(),
     feats: CharacterFeatsSchema.optional(),
-    archetype: z.enum(HERO_ARCHETYPE_KEYS).nullable().optional(),
+    archetype: z.enum(HERO_KINDS).nullable().optional(),
     race: characterFields.race.default(''),
     subrace: characterFields.subrace.optional(),
     alignment: characterFields.alignment.optional(),

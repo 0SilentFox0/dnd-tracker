@@ -1,9 +1,9 @@
 import { ARCHETYPE_CLASS_UK } from './archetype-class.uk';
 
-import type { HeroArchetypeKey } from '@/lib/constants/hero-archetypes';
+import type { HeroKind } from '@/lib/constants/hero-kinds';
 import type { Locale } from '@/lib/i18n/config';
 
-const ARCHETYPE_CLASS_EN: Record<HeroArchetypeKey, string> = {
+const ARCHETYPE_CLASS_EN: Record<HeroKind, string> = {
     warrior: 'Warrior',
     paladin: 'Paladin',
     ranger: 'Ranger',
@@ -13,5 +13,5 @@ const ARCHETYPE_CLASS_EN: Record<HeroArchetypeKey, string> = {
 
 export const archetypeClasses = (
     locale: Locale
-): Record<HeroArchetypeKey, string> =>
+): Record<HeroKind, string> =>
     locale === 'en' ? ARCHETYPE_CLASS_EN : ARCHETYPE_CLASS_UK;

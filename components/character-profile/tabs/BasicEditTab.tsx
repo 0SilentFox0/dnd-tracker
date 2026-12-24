@@ -78,8 +78,8 @@ export function BasicEditTab({
                 lineage: !def.lineage,
                 class: !statColumnsOf(def).has('classes'),
                 alignment: !def.identity.alignments,
-                archetype: !statColumnsOf(def).has('archetype'),
             }}
+            archetypes={def.identity.archetypes}
             classSlots={{
                 field: classUi ? (
                     <ClassField

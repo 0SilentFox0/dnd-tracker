@@ -4,9 +4,9 @@ import {
     applyBalanceDamageMultiplier,
     scaleAdditionalDamage,
 } from '../../damage/balance-multiplier';
-import { applyHeroDmDamageMultiplier } from '../../damage/hero-dm-multiplier';
 import { applyObstacle, obstacleStep } from '../../damage/obstacle';
 import { multiplierRow, ruleRow, stepRow, totalRow } from '../../damage/rows';
+import { scaleDamage } from '../../damage/scale';
 import { applyResistance } from '../../resistance';
 import { suppressionFilter } from '../../spell/suppress';
 import type { DamageCalculationResult } from '../../types/damage-calculations';
@@ -187,6 +187,7 @@ export function computeHitDamage(
         original: attacker,
         attacker: updatedAttacker,
         attack,
+        rules: params.rules,
         bonusPercent: params.bonusPercent,
         bonusLabel: params.bonusLabel,
     });
@@ -330,6 +331,7 @@ function applyAttackerMultipliers(
         original: BattleParticipant;
         attacker: BattleParticipant;
         attack: BattleAttack;
+        rules: Ruleset;
         bonusPercent?: number;
         bonusLabel?: LogLine;
     }
@@ -347,23 +349,20 @@ function applyAttackerMultipliers(
         });
     }
 
-    const heroDm = applyHeroDmDamageMultiplier(
+    const scaled = scaleDamage(
+        ctx.rules,
         ctx.attacker,
-        ctx.attack.type as AttackType,
-        state.damage
+        state.damage,
+        ctx.attack.type === AttackType.MELEE
+            ? AttackType.MELEE
+            : AttackType.RANGED
     );
 
-    state.damage = heroDm.damage;
+    state.damage = scaled.damage;
 
-    if (heroDm.breakdownRow) {
-        state.breakdown.push(ruleRow(), heroDm.breakdownRow);
-        state.steps.push({
-            label: textRef('battleLog.damage.steps.archetype'),
-            side: 'attacker',
-            kind: 'multiplier',
-            value: heroDm.multiplier,
-            after: state.damage,
-        });
+    if (scaled.log) {
+        state.breakdown.push(ruleRow(), scaled.log.row);
+        state.steps.push(scaled.log.step);
     }
 
     const balance = applyBalanceDamageMultiplier(ctx.attacker, state.damage);

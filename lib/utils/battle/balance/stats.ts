@@ -8,10 +8,7 @@ import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modi
 import { calculateAttackBonus } from '@/lib/utils/battle/attack/bonus';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { averageAttackDamage } from '@/lib/utils/battle/damage/average';
-import {
-    applyHeroDmDamageMultiplier,
-    heroMagicMultiplier,
-} from '@/lib/utils/battle/damage/hero-dm-multiplier';
+import { scaleDamage } from '@/lib/utils/battle/damage/scale';
 import { getEffectiveArmorClass } from '@/lib/utils/battle/participant/helpers';
 import { savesOf } from '@/lib/utils/battle/saves/access';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
@@ -367,13 +364,14 @@ export function getCharacterStats({
 
     const spellDpr =
         (extraDpr?.spell ?? 0) *
-        heroMagicMultiplier(participant) *
+        scaleDamage(rules, participant, 1, 'magic').multiplier *
         (1 + racialMagicPercent / 100);
 
-    const bestKindMultiplier = applyHeroDmDamageMultiplier(
+    const bestKindMultiplier = scaleDamage(
+        rules,
         participant,
-        attackKindOf(best.type),
-        1
+        1,
+        attackKindOf(best.type)
     ).multiplier;
 
     const nonMagicDpr = (extraDpr?.weapon ?? 0) * bestKindMultiplier;

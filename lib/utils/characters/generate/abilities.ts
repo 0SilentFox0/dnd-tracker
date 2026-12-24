@@ -1,7 +1,7 @@
 import { shuffle } from './rng';
 
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
-import { type HeroArchetypeKey } from '@/lib/constants/hero-archetypes';
+import { type HeroKind } from '@/lib/constants/hero-kinds';
 import type { GameClassData } from '@/types/classes';
 
 export const STANDARD_ARRAY = [15, 14, 13, 12, 10, 8] as const;
@@ -45,7 +45,7 @@ export function rollAbilityArray(rng: () => number): AbilityRoll[] {
 
 export type AbilityScores = Record<AbilityKey, number>;
 
-export const ARCHETYPE_PRIMARY: Record<HeroArchetypeKey, AbilityKey[]> = {
+export const ARCHETYPE_PRIMARY: Record<HeroKind, AbilityKey[]> = {
     warrior: ['strength', 'constitution'],
     paladin: ['strength', 'charisma', 'constitution'],
     ranger: ['dexterity', 'wisdom'],
@@ -99,7 +99,7 @@ export function assignByPriority(
 }
 
 export const assignStandardArray = (
-    archetype: HeroArchetypeKey,
+    archetype: HeroKind,
     rng: () => number
 ): AbilityScores => assignByPriority(ARCHETYPE_PRIMARY[archetype], rng);
 
@@ -154,7 +154,7 @@ export function recommendedPriority({
     if (cls) return classPrimaryAbilities(cls);
 
     return archetype && archetype in ARCHETYPE_PRIMARY
-        ? ARCHETYPE_PRIMARY[archetype as HeroArchetypeKey]
+        ? ARCHETYPE_PRIMARY[archetype as HeroKind]
         : null;
 }
 

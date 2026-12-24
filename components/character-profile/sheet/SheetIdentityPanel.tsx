@@ -62,12 +62,7 @@ export function SheetIdentityPanel({
         level: draft?.level ?? id.level,
     };
 
-    const { def: system, system: current } = useCampaignSystem(
-        campaignId,
-        sheet.system
-    );
-
-    const Ui = systemUiOf(current.key, current.modules);
+    const { def: system } = useCampaignSystem(campaignId, sheet.system);
 
     const background = sheet.choices?.background?.name;
 
@@ -79,12 +74,9 @@ export function SheetIdentityPanel({
         ? `${shown.race}${shown.subrace ? ` (${shown.subrace})` : ''}`
         : '';
 
-    const archetype =
-        sheet.hitDice === null && !Ui.hideProgression ? id.archetype : '';
-
     const role = id.role && roleLabel(id.role);
 
-    const classChip = role ?? (hasClasses ? classLabel : archetype);
+    const classChip = role ?? (hasClasses ? classLabel : '');
 
     const who = [
         classChip || null,

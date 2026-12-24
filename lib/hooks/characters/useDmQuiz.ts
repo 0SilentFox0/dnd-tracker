@@ -75,7 +75,7 @@ export function useDmQuiz({
 
     const classes = columns.has('classes');
 
-    const archetype = columns.has('archetype') && !classRows;
+    const archetype = !!system.identity.archetypes && !classRows;
 
     const form = useCharacterForm({
         type: characterType,

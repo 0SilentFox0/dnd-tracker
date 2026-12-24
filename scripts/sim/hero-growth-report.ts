@@ -3,7 +3,7 @@ import { writeFileSync } from 'node:fs';
 
 import '@/lib/server/systems/registry';
 import { ParticipantSide } from '@/lib/constants/battle';
-import { HERO_ARCHETYPE_KEYS } from '@/lib/constants/hero-archetypes';
+import { HERO_KINDS } from '@/lib/constants/hero-kinds';
 import { prisma } from '@/lib/db';
 import { createBattleParticipantFromCharacter } from '@/lib/server/battles/participant/from-character';
 import { averageAttackDamage } from '@/lib/utils/battle/damage/average';
@@ -169,7 +169,7 @@ async function main() {
 
     const detail: string[] = [];
 
-    for (const key of HERO_ARCHETYPE_KEYS) {
+    for (const key of HERO_KINDS) {
         const rows: string[] = [
             `### ${key}`,
             '',

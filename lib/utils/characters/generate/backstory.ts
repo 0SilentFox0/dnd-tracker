@@ -3,13 +3,13 @@ import { BACKSTORY_UK } from './backstory.uk';
 import { pick } from './rng';
 
 import { GoalKind } from '@/lib/constants/characters';
-import type { HeroArchetypeKey } from '@/lib/constants/hero-archetypes';
+import type { HeroKind } from '@/lib/constants/hero-kinds';
 import type { Locale } from '@/lib/i18n/config';
 
 const TABLES = { uk: BACKSTORY_UK, en: BACKSTORY_EN };
 
 export function generateBackstory(
-    input: { name: string; raceName: string; archetype: HeroArchetypeKey },
+    input: { name: string; raceName: string; archetype: HeroKind },
     rng: () => number,
     locale: Locale = 'uk'
 ): { background: string; goals: Array<{ text: string; kind: GoalKind }> } {
