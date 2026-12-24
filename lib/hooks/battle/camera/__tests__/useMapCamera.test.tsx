@@ -127,6 +127,69 @@ describe('useMapCamera', () => {
         expect(result.current.camera.zoom).toBeGreaterThan(before * 1.1);
     });
 
+    describe('calm: the map covers the screen', () => {
+        const far = { point: { x: 780, y: 300 } };
+
+        const near = { point: { x: 420, y: 310 } };
+
+        const calm = (over: Partial<MapCameraOptions['follow']> = {}): MapCameraOptions['follow'] => ({
+            currentId: 'p1',
+            target: near,
+            self: near,
+            enabled: true,
+            overview: { point: { x: 400, y: 300 } },
+            calm: true,
+            ...over,
+        });
+
+        const run = (first: MapCameraOptions['follow']) => {
+            const { result, rerender, containerRef } = setup({ follow: first });
+
+            return {
+                result,
+                next(follow: MapCameraOptions['follow']) {
+                    rerender({ enabled: true, frame, containerRef, panLocked: false, follow });
+                    act(() => vi.advanceTimersByTime(1000));
+
+                    return result.current.camera;
+                },
+            };
+        };
+
+        it('starts with the overview and leaves it for a token out of comfort only, at the same zoom', () => {
+            const { result, next } = run(calm());
+
+            const start = result.current.camera;
+
+            expect(start.zoom).toBe(1);
+            expect(next(calm({ currentId: 'p2', target: { point: { x: 380, y: 280 } } }))).toEqual(start);
+
+            const moved = next(calm({ currentId: 'p3', target: far }));
+
+            expect(moved.zoom).toBe(1);
+            expect(moved.x).toBeLessThan(start.x);
+        });
+
+        it('goes to the token when following is switched on', () => {
+            const { result, next } = run(calm({ enabled: false, target: far }));
+
+            const start = result.current.camera;
+
+            expect(next(calm({ enabled: false, target: far, currentId: 'p2' }))).toEqual(start);
+            expect(next(calm({ target: far, currentId: 'p2' })).x).toBeLessThan(start.x);
+        });
+
+        it('recenters on the overview', () => {
+            const { result, next } = run(calm());
+
+            const start = result.current.camera;
+
+            next(calm({ currentId: 'p2', target: far }));
+            act(() => result.current.recenter());
+            expect(result.current.camera).toEqual(start);
+        });
+    });
+
     it('follows a new turn, while a missing target leaves the camera in place', () => {
         const { result, rerender, containerRef } = setup();
 

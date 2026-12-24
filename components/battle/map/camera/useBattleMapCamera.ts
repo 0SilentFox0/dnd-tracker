@@ -26,7 +26,7 @@ interface Params {
 }
 
 export function useBattleMapCamera({
-    mapFrame: { frame, cameraMode, scrolls, win, pxPerUnit, renderedFit },
+    mapFrame: { frame, cameraMode, cameraPans, scrolls, win, pxPerUnit, renderedFit },
     drawing,
     modeTools,
     containerRef,
@@ -57,7 +57,7 @@ export function useBattleMapCamera({
     // stable between camera frames, otherwise `recenter` changes on every one of them
     const { target, self } = useMemo(() => {
         const centre = (t: typeof followed) =>
-            cameraMode && t
+            cameraPans && t
                 ? {
                       point: cellPointPx(
                           t.anchor,
@@ -71,7 +71,7 @@ export function useBattleMapCamera({
                 : null;
 
         return { target: centre(followed), self: centre(selfTarget) };
-    }, [cameraMode, followed, selfTarget, win, pxPerUnit, rotated, grid]);
+    }, [cameraPans, followed, selfTarget, win, pxPerUnit, rotated, grid]);
 
     const overview = useMemo(() => {
         if (phone) return null;
@@ -99,8 +99,9 @@ export function useBattleMapCamera({
             currentId,
             target,
             self,
-            enabled: cameraMode && (locked || (view?.camera?.follow ?? false)),
+            enabled: cameraPans && (locked || (view?.camera?.follow ?? false)),
             overview,
+            calm: !cameraMode,
         },
     });
 

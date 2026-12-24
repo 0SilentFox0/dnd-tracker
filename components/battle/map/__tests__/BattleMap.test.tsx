@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent } from '@testing-library/react';
+import { act, cleanup, fireEvent } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { clickCell, hoverCell, pressCell, stubGridCtm } from './grid-pointer';
@@ -149,6 +149,60 @@ describe('BattleMap', () => {
             clientY: 300,
         });
         expect(onCellClick).toHaveBeenCalledWith({ x: 5, y: 5 });
+    });
+
+    describe('a map that covers the screen and is cropped', () => {
+        const long: BattleMapConfig = { ...square, cols: 60, rows: 20 };
+
+        const row = [at('left', 1, 10), at('middle', 30, 10), at('right', 58, 10)];
+
+        const setup = (camera: { follow: boolean; isDM?: boolean }) => {
+            vi.useFakeTimers();
+            avail = { width: 1200, height: 900 };
+
+            const map = (currentId: string, follow = camera.follow) => (
+                <BattleMap map={long} participants={row} view={{ currentId, camera: { ...camera, follow } }} />
+            );
+
+            const { container, rerender } = render(map('middle'));
+
+            act(() => vi.advanceTimersByTime(1000));
+
+            return {
+                turn(currentId: string, follow?: boolean) {
+                    rerender(map(currentId, follow));
+                    act(() => vi.advanceTimersByTime(1000));
+                },
+                shift: () => (container.querySelector('[data-map-content]') as HTMLElement).style.transform,
+            };
+        };
+
+        afterEach(() => vi.useRealTimers());
+
+        it('follows the turn to a token out of sight', () => {
+            const { turn, shift } = setup({ follow: true, isDM: true });
+
+            const start = shift();
+
+            turn('right');
+
+            const right = shift();
+
+            expect(right).not.toBe(start);
+            turn('left');
+            expect(shift()).not.toBe(right);
+        });
+
+        it('stays where it is without the setting, and goes to the token when it is switched on', () => {
+            const { turn, shift } = setup({ follow: false, isDM: true });
+
+            const start = shift();
+
+            turn('right');
+            expect(shift()).toBe(start);
+            turn('right', true);
+            expect(shift()).not.toBe(start);
+        });
     });
 
     it('draws blocked cells dark, without stroke, and ignores clicks on them', () => {

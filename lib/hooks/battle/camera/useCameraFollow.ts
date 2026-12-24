@@ -29,7 +29,7 @@ export interface CameraFollowOptions {
         self: CameraTarget | null;
         enabled: boolean;
         overview?: CameraTarget | null;
-        startOverview?: boolean;
+        calm?: boolean;
     };
     flight: Pick<
         Flight,
@@ -56,6 +56,8 @@ export function useCameraFollow({
 
     const previousTurn = useRef(follow.currentId);
 
+    const wasFollowing = useRef(follow.enabled);
+
     const previousTarget = useRef(follow.target?.point ?? null);
 
     useEffect(() => {
@@ -73,7 +75,7 @@ export function useCameraFollow({
         }
 
         if (!initialized.current) {
-            const target = follow.startOverview
+            const target = follow.calm
                 ? null
                 : (follow.self ?? follow.target);
 
@@ -133,7 +135,7 @@ export function useCameraFollow({
         follow.self,
         follow.target,
         follow.overview,
-        follow.startOverview,
+        follow.calm,
         updateCamera,
         cancelAnimation,
     ]);
@@ -141,25 +143,29 @@ export function useCameraFollow({
     useEffect(() => {
         if (!enabled || !initialized.current) return;
 
-        if (previousTurn.current === follow.currentId) return;
+        const switchedOn = follow.enabled && !wasFollowing.current;
+
+        wasFollowing.current = follow.enabled;
+
+        if (previousTurn.current === follow.currentId && !switchedOn) return;
 
         previousTurn.current = follow.currentId;
         previousTarget.current = follow.target?.point ?? null;
 
-        if (follow.enabled && follow.target && frame) {
-            fly(
-                centerOn(
-                    follow.target.point,
-                    Math.max(cameraRef.current.zoom, focusZoomOf(frame)),
-                    frame
-                )
-            );
-        }
+        if (!follow.enabled || !follow.target || !frame) return;
+
+        const { point } = follow.target;
+
+        const { zoom } = cameraRef.current;
+
+        if (!follow.calm) fly(centerOn(point, Math.max(zoom, focusZoomOf(frame)), frame));
+        else if (!inComfort(cameraRef.current, point, frame)) fly(centerOn(point, zoom, frame));
     }, [
         cameraRef,
         enabled,
         follow.currentId,
         follow.enabled,
+        follow.calm,
         follow.target,
         frame,
         fly,

@@ -188,6 +188,12 @@ describe('inComfort', () => {
         expect(inComfort(cam, { x: 79, y: 150 }, frame, 0.2)).toBe(false);
         expect(inComfort(cam, { x: 320, y: 240 }, frame, 0.2)).toBe(true);
         expect(inComfort(cam, { x: 321, y: 150 }, frame, 0.2)).toBe(false);
+
+        const cropped = { ...frame, inset: { width: 100, height: 0 } };
+
+        expect(inComfort(cam, { x: 139, y: 150 }, cropped, 0.2)).toBe(false);
+        expect(inComfort(cam, { x: 140, y: 150 }, cropped, 0.2)).toBe(true);
+        expect(inComfort(cam, { x: 261, y: 150 }, cropped, 0.2)).toBe(false);
     });
 });
 

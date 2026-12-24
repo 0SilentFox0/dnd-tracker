@@ -195,12 +195,16 @@ export function inComfort(
 ): boolean {
     const { x: sx, y: sy } = toScreen(cam, p);
 
-    const { width, height } = frame.avail;
+    const { avail, inset } = frame;
+
+    const within = (at: number, size: number, cropped = 0) => {
+        const gap = cropped + (size - 2 * cropped) * margin;
+
+        return at >= gap && at <= size - gap;
+    };
 
     return (
-        sx >= width * margin &&
-        sx <= width * (1 - margin) &&
-        sy >= height * margin &&
-        sy <= height * (1 - margin)
+        within(sx, avail.width, inset?.width) &&
+        within(sy, avail.height, inset?.height)
     );
 }

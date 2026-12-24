@@ -91,7 +91,7 @@ export function BattleMap({
         lockCells,
     });
 
-    const { win, cameraMode, scrolls, pxPerUnit, frame } = mapFrame;
+    const { win, cameraMode, cameraPans, scrolls, pxPerUnit, frame } = mapFrame;
 
     const { rotated } = mapFrame.renderedFit;
 
@@ -133,7 +133,7 @@ export function BattleMap({
         outerRef,
         containerRef,
         participants,
-        focusPoint: cameraMode ? camera.focusPoint : null,
+        focusPoint: cameraPans ? camera.focusPoint : null,
         projection: { win, pxPerUnit, rotated, grid },
     });
 

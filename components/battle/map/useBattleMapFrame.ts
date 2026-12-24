@@ -119,6 +119,9 @@ export function useBattleMapFrame(
 
     const scrolls = scrollsX || scrollsY;
 
+    /** Whatever is out of sight is reached by the camera, not by native scrolling. */
+    const cameraPans = cameraMode || !scrolls;
+
     const span = mapSize(win, grid);
 
     const spanAcross = renderedFit.rotated ? span.height : span.width;
@@ -213,6 +216,7 @@ export function useBattleMapFrame(
         fitAll,
         renderedFit,
         cameraMode,
+        cameraPans,
         scrollsX,
         scrollsY,
         scrolls,

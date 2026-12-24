@@ -34,10 +34,10 @@ export interface MapCameraOptions {
         target: CameraTarget | null;
         self: CameraTarget | null;
         enabled: boolean;
-        /** where the initial camera looks when `startOverview` is off or there is no turn target */
+        /** where the initial camera looks when `calm` is on or there is no turn target */
         overview?: CameraTarget | null;
-        /** initial camera shows the whole content instead of the turn target */
-        startOverview?: boolean;
+        /** the content fills the screen by itself: the camera starts with the overview, then moves only to a token out of comfort */
+        calm?: boolean;
     };
 }
 
@@ -121,7 +121,7 @@ export function useMapCamera({
 
         cancelAnimation();
 
-        const target = follow.self ?? follow.target;
+        const target = follow.calm ? null : (follow.self ?? follow.target);
 
         updateCamera(
             target
@@ -144,6 +144,7 @@ export function useMapCamera({
         follow.self,
         follow.target,
         follow.overview,
+        follow.calm,
         frameRef,
         updateCamera,
     ]);

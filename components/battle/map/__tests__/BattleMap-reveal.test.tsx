@@ -12,14 +12,14 @@ import type { BattleMapConfig } from '@/types/battle-grid';
 
 enableRealIntl();
 
-const AVAIL = { width: 800, height: 600 };
+let avail = { width: 800, height: 600 };
 
 class RO {
     constructor(
-        private cb: (entries: { contentRect: typeof AVAIL }[]) => void
+        private cb: (entries: { contentRect: typeof avail }[]) => void
     ) {}
     observe() {
-        this.cb([{ contentRect: AVAIL }]);
+        this.cb([{ contentRect: avail }]);
     }
     disconnect() {}
     unobserve() {}
@@ -29,7 +29,10 @@ beforeAll(() => {
     vi.stubGlobal('ResizeObserver', RO);
 });
 
-afterEach(cleanup);
+afterEach(() => {
+    cleanup();
+    avail = { width: 800, height: 600 };
+});
 
 const base = createMockParticipant();
 
@@ -50,10 +53,13 @@ const rect = (left: number, top: number, width: number, height: number) =>
     new DOMRect(left, top, width, height);
 
 describe('BattleMap — revealToken', () => {
-    it('scrolls the wrapper to the token when the map has no camera', () => {
+    it('scrolls the wrapper to the token when the map scrolls natively', () => {
+        avail = { width: 400, height: 600 };
+
         const { container } = render(
             <BattleMap
-                map={map(4, 3)}
+                phone
+                map={map(16, 8)}
                 participants={[at('h', 0, 0), at('e', 3, 2)]}
             />
         );
