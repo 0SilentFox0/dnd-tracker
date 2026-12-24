@@ -1,0 +1,17 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`generateWorld golden > seed +0, 4096 x 2731, scale 2 1`] = `"1024x683x8 a7ba803d2b4ee2ff c567d603a3eef0ce 6d23252206f5f484"`;
+
+exports[`generateWorld golden > seed 3, 768 x 512, scale 3 1`] = `"1024x683x8 61d25e6fa15745e0 b517c59d14385900 3168780be06967b0"`;
+
+exports[`generateWorld golden > seed 3, 4096 x 2731, scale 3 1`] = `"1024x683x8 61d25e6fa15745e0 fa32188c3979faae 09f0a5ac97149a4c"`;
+
+exports[`generateWorld golden > seed 5, 4096 x 4096, scale 4 1`] = `"1024x1024x8 31b0690908bc40a3 1ae03b5b455221f9 bce10958bd4bdd78"`;
+
+exports[`generateWorld golden > seed 11, 4096 x 2731, scale 1 1`] = `"1024x683x8 c03ca7a98483d40b fbab08c4fd70c12a 14be4f55d813d5d5"`;
+
+exports[`generateWorld golden > seed 42, 4096 x 2048, scale 1 1`] = `"1024x512x8 9924d378df6c4477 48eb785139dbe6be 2cafa8c8e202006d"`;
+
+exports[`generateWorld golden > seed 77, 333 x 500, scale 2 1`] = `"682x1024x8 2c7be2591211f625 6d2f301c0f46c178 93e20e184bee5497"`;
+
+exports[`generateWorld golden > seed 2147483647, 768 x 512, scale 4 1`] = `"1024x683x8 e77c8529e7192d60 a167b828995a852f 3f1cc34722599a9e"`;
