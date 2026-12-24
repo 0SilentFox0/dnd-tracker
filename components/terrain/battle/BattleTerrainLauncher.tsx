@@ -4,8 +4,8 @@ import { useTranslations } from 'next-intl';
 import { Paintbrush } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
+import { BATTLE_TERRAIN_MAX_SIDE } from '@/lib/constants/terrain/battle-size';
 import type { TerrainEntry } from '@/lib/hooks/battle-maps';
-import { BATTLE_TERRAIN_MAX_SIDE } from '@/lib/utils/terrain/convert/fit-size';
 
 /** Entry of the map editor into the terrain painter. */
 export function BattleTerrainLauncher({ entry }: { entry: TerrainEntry }) {

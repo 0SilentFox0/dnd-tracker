@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useFreshMapSaveBase } from './useFreshMapSaveBase';
 import { useRefreshBattleMap } from './useRefreshBattleMap';
 
-import { BATTLE_TERRAIN_MAX_SIDE } from '@/lib/utils/terrain/convert/fit-size';
+import { BATTLE_TERRAIN_MAX_SIDE } from '@/lib/constants/terrain/battle-size';
 
 type Stage = 'painter' | 'reloading' | 'editor';
 

@@ -1,3 +1,4 @@
+import { CELL_PX } from '@/lib/constants/terrain/battle-size';
 import { LEGACY_FLOOR_TO_MATERIAL } from '@/lib/constants/terrain/materials/battle';
 import { cellCenter, mapSize } from '@/lib/utils/battle/grid/layout';
 import { decodeFloors } from '@/lib/utils/battle/map-art/floors';
@@ -9,8 +10,6 @@ import { emptyScene } from '@/lib/utils/terrain/scene';
 import type { GridKind } from '@/types/battle-grid';
 import type { MapArtScene } from '@/types/battle-map';
 import type { MaterialId, TerrainScene, TerrainStamp } from '@/types/terrain';
-
-export const CELL_PX = 16;
 
 const MAX_MATERIALS = 16;
 

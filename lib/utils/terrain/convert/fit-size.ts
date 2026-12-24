@@ -1,14 +1,11 @@
+import { CELL_PX } from '@/lib/constants/terrain/battle-size';
 import { LEGACY_STAMP_PREFIX } from '@/lib/constants/terrain/stamps';
-import { TERRAIN_LIMITS } from '@/lib/schemas/terrain';
 import { inBounds, parseCellKey } from '@/lib/utils/battle/grid/geometry';
 import { mapSize } from '@/lib/utils/battle/grid/layout';
 import { clipScene, emptyScene } from '@/lib/utils/battle/map-art/scene';
-import { CELL_PX, type ConvertMap } from '@/lib/utils/terrain/convert/from-map-art';
+import type { ConvertMap } from '@/lib/utils/terrain/convert/from-map-art';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type { TerrainBattle, TerrainScene } from '@/types/terrain';
-
-/** Cells on a side a battle scene can hold; library maps may be larger. */
-export const BATTLE_TERRAIN_MAX_SIDE = TERRAIN_LIMITS.maskEdge / CELL_PX;
 
 interface Opened {
     scene: TerrainScene;

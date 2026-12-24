@@ -1,6 +1,6 @@
+import { CELL_PX } from '@/lib/constants/terrain/battle-size';
 import { makeNoise } from '@/lib/utils/battle/map-art/generate/noise';
 import { clamp } from '@/lib/utils/common/clamp';
-import { CELL_PX } from '@/lib/utils/terrain/convert/from-map-art';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type { MaterialId } from '@/types/terrain';
 
