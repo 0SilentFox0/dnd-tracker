@@ -77,6 +77,24 @@ function matchesSource(
     );
 }
 
+interface SaveModeReasons {
+    advantage: LogLine[];
+    disadvantage: LogLine[];
+}
+
+function modeOfReasons({
+    advantage,
+    disadvantage,
+}: SaveModeReasons): SaveRollMode {
+    const adv = advantage.length > 0;
+
+    const dis = disadvantage.length > 0;
+
+    if (adv === dis) return 'normal';
+
+    return adv ? 'advantage' : 'disadvantage';
+}
+
 function modeFrom(
     entries: SaveFlagEntries,
     ability: AbilityKey,
@@ -86,7 +104,7 @@ function modeFrom(
 ): {
     mode: SaveRollMode;
     autoFail: boolean;
-    reasons: { advantage: LogLine[]; disadvantage: LogLine[] };
+    reasons: SaveModeReasons;
 } {
     const advantage = entries
         .filter(
@@ -123,16 +141,7 @@ function modeFrom(
         disadvantage: uniqueLines(disadvantage),
     };
 
-    const adv = reasons.advantage.length > 0;
-
-    const dis = reasons.disadvantage.length > 0;
-
-    return {
-        mode:
-            adv && !dis ? 'advantage' : dis && !adv ? 'disadvantage' : 'normal',
-        autoFail,
-        reasons,
-    };
+    return { mode: modeOfReasons(reasons), autoFail, reasons };
 }
 
 export function saveRollMode(
@@ -143,7 +152,7 @@ export function saveRollMode(
 ): {
     mode: SaveRollMode;
     autoFail: boolean;
-    reasons: { advantage: LogLine[]; disadvantage: LogLine[] };
+    reasons: SaveModeReasons;
 } {
     return modeFrom(
         saveFlagEntries(withSelf(participants, target), target.basicInfo.id),
@@ -191,57 +200,76 @@ export function bestSaveAbility(
     return bonus(second) > bonus(first) ? second : first;
 }
 
-export function rollSave(input: SaveRollInput): SaveRollResult {
-    const {
-        target,
-        ability,
-        dc,
-        participants,
-        rules,
+/** The caller (a spell) may add advantage or disadvantage on top of the flags of the target */
+function askedMode(
+    { advantage, disadvantage }: SaveRollInput,
+    reasons: SaveModeReasons
+): SaveRollMode {
+    const withAsked = (lines: LogLine[], asked: boolean | undefined) =>
+        asked ? [...lines, SPELL_MODE_LABEL] : lines;
+
+    return modeOfReasons({
+        advantage: withAsked(reasons.advantage, advantage),
+        disadvantage: withAsked(reasons.disadvantage, disadvantage),
+    });
+}
+
+/** Rider and roll modifiers may turn a failed save; without a DC there is nothing to turn */
+function adjustSave(
+    { target, dc, rules, rng, round, map, rider }: SaveRollInput,
+    ps: BattleParticipant[],
+    { natural, base }: { natural: number; base: number }
+) {
+    if (dc === undefined) return { offered: undefined, adjusted: null, raw: base };
+
+    const offered =
+        natural > 1 && base < dc
+            ? rider?.({ holder: target, kind: 'save', total: base, needed: dc })
+            : undefined;
+
+    const raw = base + (offered?.bonus ?? 0);
+
+    const adjusted = applyD20RollMods({
+        roll: 'save',
+        natural,
+        total: raw,
+        needed: dc,
+        locked: false,
+        holder: target,
+        mods: rollModsFor({
+            participants: ps,
+            holderId: target.basicInfo.id,
+            roll: 'save',
+            round,
+            map,
+            rules,
+        }),
         rng,
-        presetRoll,
-        vsSpell,
-        source,
-        rider: pickRider,
-    } = input;
+    });
+
+    return { offered, adjusted, raw };
+}
+
+export function rollSave(input: SaveRollInput): SaveRollResult {
+    const { target, ability, rules, rng } = input;
 
     const mod = target.abilities.modifiers[ability];
 
-    const ps = withSelf(participants, target);
+    const ps = withSelf(input.participants, target);
 
     const entries = saveFlagEntries(ps, target.basicInfo.id);
 
-    const sm = modeFrom(
+    const flagged = modeFrom(
         entries,
         ability,
-        vsSpell,
+        input.vsSpell,
         armorPenalty(target),
-        source
+        input.source
     );
 
-    const reasons = {
-        advantage: input.advantage
-            ? uniqueLines([...sm.reasons.advantage, SPELL_MODE_LABEL])
-            : sm.reasons.advantage,
-        disadvantage: input.disadvantage
-            ? uniqueLines([...sm.reasons.disadvantage, SPELL_MODE_LABEL])
-            : sm.reasons.disadvantage,
-    };
+    const mode = askedMode(input, flagged.reasons);
 
-    const hasAdv = reasons.advantage.length > 0;
-
-    const hasDis = reasons.disadvantage.length > 0;
-
-    const mode: SaveRollMode =
-        hasAdv && !hasDis
-            ? 'advantage'
-            : hasDis && !hasAdv
-              ? 'disadvantage'
-              : 'normal';
-
-    const autoFail = sm.autoFail || !!input.autoFail;
-
-    if (autoFail)
+    if (flagged.autoFail || input.autoFail)
         return {
             roll: 0,
             rolls: [],
@@ -253,7 +281,7 @@ export function rollSave(input: SaveRollInput): SaveRollResult {
             autoFail: true,
         };
 
-    const { roll, rolls } = rollD20WithMode(mode, rng, presetRoll);
+    const { roll, rolls } = rollD20WithMode(mode, rng, input.presetRoll);
 
     const modifiers = collectModifiers(
         ps,
@@ -275,49 +303,17 @@ export function rollSave(input: SaveRollInput): SaveRollResult {
         modifiers.flat +
         dice.total;
 
-    const base = roll + mod + bonus;
-
-    const offered =
-        dc !== undefined && roll > 1 && base < dc
-            ? pickRider?.({
-                  holder: target,
-                  kind: 'save',
-                  total: base,
-                  needed: dc,
-              })
-            : undefined;
-
-    const raw = base + (offered?.bonus ?? 0);
-
-    const adjusted =
-        dc === undefined
-            ? null
-            : applyD20RollMods({
-                  roll: 'save',
-                  natural: roll,
-                  total: raw,
-                  needed: dc,
-                  locked: false,
-                  holder: target,
-                  mods: rollModsFor({
-                      participants: ps,
-                      holderId: target.basicInfo.id,
-                      roll: 'save',
-                      round: input.round,
-                      map: input.map,
-                      rules,
-                  }),
-                  rng,
-              });
-
-    const total = adjusted?.total ?? raw;
+    const { offered, adjusted, raw } = adjustSave(input, ps, {
+        natural: roll,
+        base: roll + mod + bonus,
+    });
 
     return {
         roll: adjusted?.natural ?? roll,
         rolls,
         mod,
         bonus,
-        total,
+        total: adjusted?.total ?? raw,
         ...(adjusted?.uses.length && { uses: adjusted.uses }),
         ...(adjusted?.lines.length && { rollModLines: adjusted.lines }),
         ...(dice.rolls.length > 0 && { bonusDice: dice.rolls }),

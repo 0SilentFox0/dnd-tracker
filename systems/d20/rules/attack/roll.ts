@@ -33,24 +33,67 @@ export const D20_MATH: AttackMathSystem = {
     reach: D20_REACH,
 };
 
+interface AttackRollOpts {
+    participants?: BattleParticipant[];
+    extra?: StaticEffect[];
+    targetId?: string;
+    targetExtra?: StaticEffect[];
+    rng?: () => number;
+    manualMode?: RollMode;
+    rules: Ruleset;
+    map?: BattleMapConfig | null;
+    inspiration?: boolean;
+    crit?: CritPicker;
+}
+
+/** The second d20 of advantage or disadvantage: the player's die, else one the server rolls */
+function withSecondDie(
+    first: number,
+    { mode, manual }: { mode: RollMode; manual: boolean },
+    entered: { advantage?: number; disadvantage?: number },
+    rng: AttackRollOpts['rng']
+): { chosen: number; second?: AttackRollResult['secondRoll'] } {
+    if (mode === 'normal') return { chosen: first };
+
+    const value = entered[mode] ?? rollDie(20, rng);
+
+    return {
+        chosen: (mode === 'advantage' ? Math.max : Math.min)(first, value),
+        second: {
+            mode,
+            value,
+            serverRolled: entered[mode] === undefined,
+            ...(manual && { manual }),
+        },
+    };
+}
+
+function critEffectOf(
+    kind: CritKind,
+    actorId: string,
+    opts: AttackRollOpts
+): CriticalEffect | undefined {
+    if (opts.crit)
+        return opts.crit({
+            source: 'attack',
+            kind,
+            actorId,
+            targetId: opts.targetId ?? '',
+        });
+
+    return pick(
+        rngOf(opts),
+        d20CritCatalog(opts.rules).effects('attack', kind)
+    );
+}
+
 export function calculateAttackRoll(
     attacker: BattleParticipant,
     attack: BattleAttack,
     d20Roll: number,
     advantageRoll: number | undefined,
     disadvantageRoll: number | undefined,
-    opts: {
-        participants?: BattleParticipant[];
-        extra?: StaticEffect[];
-        targetId?: string;
-        targetExtra?: StaticEffect[];
-        rng?: () => number;
-        manualMode?: RollMode;
-        rules: Ruleset;
-        map?: BattleMapConfig | null;
-        inspiration?: boolean;
-        crit?: CritPicker;
-    }
+    opts: AttackRollOpts
 ): AttackRollResult {
     const c = opts.rules.criticals;
 
@@ -82,8 +125,6 @@ export function calculateAttackRoll(
     // the player's choice applies only when the skills decide nothing
     const mode = forced.forced ? forced.mode : (opts.manualMode ?? 'normal');
 
-    const manual = !forced.forced && mode !== 'normal';
-
     const critThreshold = critThresholdOf(
         opts.rules,
         participants,
@@ -91,75 +132,36 @@ export function calculateAttackRoll(
         opts.extra
     );
 
-    let finalRoll = d20Roll;
+    const { chosen, second } = withSecondDie(
+        d20Roll,
+        { mode, manual: !forced.forced },
+        { advantage: advantageRoll, disadvantage: disadvantageRoll },
+        opts.rng
+    );
 
-    let advantageUsed = false;
+    const isCriticalFail = c.fumbleOn > 0 && chosen <= c.fumbleOn;
 
-    let secondRoll: AttackRollResult['secondRoll'];
-
-    const rollSecond = () => rollDie(20, opts.rng);
-
-    if (mode === 'advantage') {
-        const value = advantageRoll ?? rollSecond();
-
-        secondRoll = {
-            mode: 'advantage',
-            value,
-            serverRolled: advantageRoll === undefined,
-            ...(manual && { manual }),
-        };
-        finalRoll = Math.max(d20Roll, value);
-        advantageUsed = true;
-    } else if (mode === 'disadvantage') {
-        const value = disadvantageRoll ?? rollSecond();
-
-        secondRoll = {
-            mode: 'disadvantage',
-            value,
-            serverRolled: disadvantageRoll === undefined,
-            ...(manual && { manual }),
-        };
-        finalRoll = Math.min(d20Roll, value);
-    }
-
-    const totalAttackValue = finalRoll + attackBonus + dice.total;
-
-    const isCriticalFail = c.fumbleOn > 0 && finalRoll <= c.fumbleOn;
-
-    const isCritical = !isCriticalFail && finalRoll >= critThreshold;
-
-    const isHit = !isCriticalFail;
-
-    const effectOf = (kind: CritKind): CriticalEffect | undefined => {
-        if (opts.crit)
-            return opts.crit({
-                source: 'attack',
-                kind,
-                actorId: attacker.basicInfo.id,
-                targetId: opts.targetId ?? '',
-            });
-
-        return pick(
-            rngOf(opts),
-            d20CritCatalog(opts.rules).effects('attack', kind)
-        );
-    };
+    const isCritical = !isCriticalFail && chosen >= critThreshold;
 
     const criticalEffect =
         c.effects && (isCritical || isCriticalFail)
-            ? effectOf(isCritical ? 'success' : 'fail')
+            ? critEffectOf(
+                  isCritical ? 'success' : 'fail',
+                  attacker.basicInfo.id,
+                  opts
+              )
             : undefined;
 
     return {
-        isHit,
+        isHit: !isCriticalFail,
         isCritical,
         isCriticalFail,
-        totalAttackValue,
+        totalAttackValue: chosen + attackBonus + dice.total,
         attackBonus,
         criticalEffect,
-        advantageUsed,
-        chosenD20: finalRoll,
+        advantageUsed: mode === 'advantage',
+        chosenD20: chosen,
         ...(dice.rolls.length > 0 && { bonusDice: dice.rolls }),
-        ...(secondRoll && { secondRoll }),
+        ...(second && { secondRoll: second }),
     };
 }

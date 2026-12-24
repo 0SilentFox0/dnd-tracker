@@ -89,38 +89,124 @@ function rollOne(
     };
 }
 
+type Tally = NonNullable<NonNullable<ActiveEffect['saveEnds']>['tally']>;
+
+type TallyFail = NonNullable<Tally['onFail']>[number];
+
+interface TallyCtx {
+    e: ActiveEffect;
+    /** The creature that rolls */
+    id: string;
+    rules: Ruleset;
+    rng: () => number;
+    round: number;
+}
+
+/** One consequence of a lost tally: off the map, or a condition */
+function applyTallyFail(
+    ps: BattleParticipant[],
+    fail: TallyFail,
+    { e, id, rules, rng, round }: TallyCtx
+): { participants: BattleParticipant[]; messages: LogLine[] } {
+    const { rounds } = fail;
+
+    const effect = effectName(e);
+
+    if (!('leaveMap' in fail))
+        return D20_CONDITION_SET.apply(ps, id, {
+            key: fail.condition,
+            rounds: rounds ?? PERMANENT_ROUNDS,
+            permanent: rounds === undefined,
+            source: e.source,
+            sourceName: effect,
+            timedKey: `${e.abilityKey ?? e.id}:fail`,
+            round,
+            rules,
+            rng,
+        });
+
+    const target = findParticipant(ps, id);
+
+    if (!target) return { participants: ps, messages: [] };
+
+    return {
+        participants: replaceParticipant(
+            ps,
+            upsertTimedEffect(
+                target,
+                {
+                    timedKey: `${e.abilityKey ?? e.id}:banish`,
+                    source: e.source,
+                    name: e.name,
+                    type: 'debuff',
+                    rounds: rounds ?? PERMANENT_ROUNDS,
+                    permanent: rounds === undefined,
+                    stackable: false,
+                    offMap: { mode: 'banish' },
+                },
+                round
+            )
+        ),
+        messages: [
+            textRef('battleLog.saves.tallyBanished', {
+                target: target.basicInfo.name,
+                effect,
+            }),
+        ],
+    };
+}
+
+/** What the lost tally laid on the target ends together with the spell that carried it */
+function inheritLinks(
+    p: BattleParticipant,
+    { concentrationOf, linkedTo }: ActiveEffect,
+    before: ReadonlySet<string>
+): BattleParticipant {
+    if (!concentrationOf && !linkedTo) return p;
+
+    return withActiveEffects(p, (list) =>
+        list.map((f) =>
+            before.has(f.id)
+                ? f
+                : {
+                      ...f,
+                      ...(concentrationOf && { concentrationOf }),
+                      ...(linkedTo && { linkedTo }),
+                  }
+        )
+    );
+}
+
 function settleTally(
     current: BattleParticipant,
-    e: ActiveEffect,
-    tally: NonNullable<NonNullable<ActiveEffect['saveEnds']>['tally']>,
+    tally: Tally,
     head: LogLine,
     success: boolean,
     participants: BattleParticipant[],
-    rules: Ruleset,
-    rng: () => number,
-    round: number
+    ctx: TallyCtx
 ): { participant: BattleParticipant; ended: boolean; messages: LogLine[] } {
+    const { e, id } = ctx;
+
     const prev = e.saveTally ?? { s: 0, f: 0 };
 
     const s = prev.s + (success ? 1 : 0);
 
     const f = prev.f + (success ? 0 : 1);
 
-    const effect = effectName(e);
-
     const counts = {
         head,
-        effect,
+        effect: effectName(e),
         s,
         f,
         successes: tally.successes,
         failures: tally.failures,
     };
 
+    const freed = () => removeEffects(current, (x) => x.id === e.id).participant;
+
     if (s >= tally.successes)
         return {
-            participant: removeEffects(current, (x) => x.id === e.id)
-                .participant,
+            participant: freed(),
             ended: true,
             messages: [textRef('battleLog.saves.tallyFreed', counts)],
         };
@@ -136,97 +222,27 @@ function settleTally(
             messages: [textRef('battleLog.saves.tallyProgress', counts)],
         };
 
-    let ps = replaceParticipant(
-        participants,
-        removeEffects(current, (x) => x.id === e.id).participant
-    );
+    let ps = replaceParticipant(participants, freed());
 
     const messages: LogLine[] = [
         textRef('battleLog.saves.tallyFailed', counts),
     ];
 
     const before = new Set(
-        ps
-            .find((x) => x.basicInfo.id === current.basicInfo.id)
-            ?.battleData.activeEffects.map((x) => x.id) ?? []
+        findParticipant(ps, id)?.battleData.activeEffects.map((x) => x.id)
     );
 
     for (const fail of tally.onFail ?? []) {
-        if ('leaveMap' in fail) {
-            const target = findParticipant(ps, current.basicInfo.id);
-
-            if (!target) continue;
-
-            const rounds = fail.rounds ?? PERMANENT_ROUNDS;
-
-            ps = replaceParticipant(
-                ps,
-                upsertTimedEffect(
-                    target,
-                    {
-                        timedKey: `${e.abilityKey ?? e.id}:banish`,
-                        source: e.source,
-                        name: e.name,
-                        type: 'debuff',
-                        rounds,
-                        permanent: fail.rounds === undefined,
-                        stackable: false,
-                        offMap: { mode: 'banish' },
-                    },
-                    round
-                )
-            );
-
-            messages.push(
-                textRef('battleLog.saves.tallyBanished', {
-                    target: target.basicInfo.name,
-                    effect,
-                })
-            );
-
-            continue;
-        }
-
-        const { condition, rounds } = fail;
-
-        const applied = D20_CONDITION_SET.apply(ps, current.basicInfo.id, {
-            key: condition,
-            rounds: rounds ?? PERMANENT_ROUNDS,
-            permanent: rounds === undefined,
-            source: e.source,
-            sourceName: effect,
-            timedKey: `${e.abilityKey ?? e.id}:fail`,
-            round,
-            rules,
-            rng,
-        });
+        const applied = applyTallyFail(ps, fail, ctx);
 
         ps = applied.participants;
         messages.push(...applied.messages);
     }
 
-    if (e.concentrationOf || e.linkedTo)
-        ps = ps.map((x) =>
-            x.basicInfo.id === current.basicInfo.id
-                ? withActiveEffects(x, (list) =>
-                      list.map((f) =>
-                          before.has(f.id)
-                              ? f
-                              : {
-                                    ...f,
-                                    ...(e.concentrationOf && {
-                                        concentrationOf: e.concentrationOf,
-                                    }),
-                                    ...(e.linkedTo && { linkedTo: e.linkedTo }),
-                                }
-                      )
-                  )
-                : x
-        );
+    const struck = findParticipant(ps, id);
 
     return {
-        participant:
-            ps.find((x) => x.basicInfo.id === current.basicInfo.id) ?? current,
+        participant: struck ? inheritLinks(struck, e, before) : current,
         ended: true,
         messages,
     };
@@ -251,14 +267,17 @@ function settle(
 
     const t = settleTally(
         r.participant,
-        e,
         tally,
         r.head,
         r.entry.success,
         participants,
-        rules,
-        rng,
-        round ?? e.appliedAt.round
+        {
+            e,
+            id: r.participant.basicInfo.id,
+            rules,
+            rng,
+            round: round ?? e.appliedAt.round,
+        }
     );
 
     return {
