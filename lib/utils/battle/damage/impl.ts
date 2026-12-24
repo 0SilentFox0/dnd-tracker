@@ -8,7 +8,10 @@ import {
     collectModifiers,
     type ModifierEntry,
 } from '@/lib/utils/abilities/engine/core/collect-modifiers';
-import { rollDiceBonuses } from '@/lib/utils/abilities/engine/core/dice-bonus';
+import {
+    type BonusDieRoll,
+    rollDiceBonuses,
+} from '@/lib/utils/abilities/engine/core/dice-bonus';
 import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
@@ -47,6 +50,22 @@ const BONUS_PREFIX: Record<ModifierEntry['sourceType'], TextRef> = {
     action: textRef('battleLog.damage.sources.action'),
 };
 
+interface DamageBase {
+    dice: number;
+    stat: number;
+    statLabel: TextRef;
+    flatPart: number;
+    heroDicePart: number;
+    heroDiceNotation?: string;
+    withStat: number;
+}
+
+interface DamageBonuses {
+    entries: ModifierEntry[];
+    rolled: BonusDieRoll[];
+    percentDamage: number;
+}
+
 export function calculateDamageWithModifiersImpl(
     attacker: BattleParticipant,
     baseDamage: number,
@@ -66,31 +85,110 @@ export function calculateDamageWithModifiersImpl(
         suppressed?: (effect: ActiveEffect) => boolean;
     }
 ): DamageCalculationResult {
-    const breakdown: DamageRow[] = [];
-
     const flatPart = context?.flatPart ?? 0;
 
     const heroDicePart = context?.heroDicePart ?? 0;
 
-    const heroDiceNotation = context?.heroDiceNotation;
+    const base: DamageBase = {
+        dice: baseDamage,
+        stat: statModifier,
+        statLabel: abilityRef(
+            context?.statKey ??
+                (attackType === AttackType.MELEE ? 'strength' : 'dexterity')
+        ),
+        flatPart,
+        heroDicePart,
+        heroDiceNotation: context?.heroDiceNotation,
+        withStat: Math.max(
+            BATTLE_CONSTANTS.MIN_DAMAGE,
+            baseDamage + flatPart + heroDicePart + statModifier
+        ),
+    };
 
-    const statLabel = abilityRef(
-        context?.statKey ??
-            (attackType === AttackType.MELEE ? 'strength' : 'dexterity')
+    const mods = collectModifiers(
+        withSelf(context?.allParticipants ?? [], attacker),
+        attacker.basicInfo.id,
+        {
+            damage: {
+                kind: attackKindOf(attackType),
+                targetId: context?.targetId,
+                ability: context?.statKey,
+            },
+        },
+        context?.actionModifiers,
+        { suppressed: context?.suppressed }
     );
 
-    const baseWithStat = Math.max(
-        BATTLE_CONSTANTS.MIN_DAMAGE,
-        baseDamage + flatPart + heroDicePart + statModifier
+    const rolled: BonusDieRoll[] = mods.rolls.map((b) => ({
+        label: b.label,
+        dice: b.dice,
+        value: rollDiceBonuses([b], context?.rng).total,
+    }));
+
+    const percentDamage = percentOf(base.withStat, mods.percent);
+
+    const totalDamage = Math.max(
+        0,
+        Math.floor(
+            base.withStat +
+                percentDamage +
+                mods.flat +
+                rolled.reduce((acc, r) => acc + r.value, 0)
+        )
     );
 
-    breakdown.push(stepRow(textRef('battleLog.damage.rows.dice'), baseDamage));
+    return {
+        baseDamage: base.withStat,
+        ...bonusTotals(mods.entries),
+        passiveAbilityBonus: 0,
+        additionalDamage: context?.additionalDamage || [],
+        totalDamage,
+        breakdown: [
+            ...baseRows(base),
+            ...bonusRows(mods.entries),
+            ...rolled.map((r) =>
+                stepRow(r.label, `${signed(r.value)} (${r.dice})`)
+            ),
+            ruleRow(),
+            totalRow(textRef('battleLog.damage.rows.sum'), totalDamage),
+        ],
+        steps: damageSteps(
+            base,
+            { entries: mods.entries, rolled, percentDamage },
+            totalDamage
+        ),
+    };
+}
 
-    breakdown.push(stepRow(statLabel, signed(statModifier)));
+const percentOf = (value: number, percent: number): number =>
+    Math.floor((value * percent) / BATTLE_CONSTANTS.PERCENT_DIVISOR);
+
+const isArtifact = (e: ModifierEntry): boolean =>
+    e.sourceType === 'artifact' || ITEM_LIKE_SOURCES.has(e.sourceType);
+
+function bonusTotals(entries: ModifierEntry[]) {
+    const sum = (artifact: boolean, key: 'flat' | 'percent') =>
+        entries
+            .filter((e) => isArtifact(e) === artifact)
+            .reduce((acc, e) => acc + e[key], 0);
+
+    return {
+        skillPercentBonus: sum(false, 'percent'),
+        skillFlatBonus: sum(false, 'flat'),
+        artifactPercentBonus: sum(true, 'percent'),
+        artifactFlatBonus: sum(true, 'flat'),
+    };
+}
+
+function baseRows(base: DamageBase): DamageRow[] {
+    const { flatPart, heroDicePart, heroDiceNotation } = base;
+
+    const rows = [
+        stepRow(textRef('battleLog.damage.rows.dice'), base.dice),
+        stepRow(base.statLabel, signed(base.stat)),
+    ];
 
     if (flatPart > 0 || heroDicePart > 0) {
-        const levelAndDice = flatPart + heroDicePart;
-
         const levelLabel =
             heroDicePart > 0 && heroDiceNotation
                 ? textRef('battleLog.damage.rows.levelDiceNotation', {
@@ -100,162 +198,131 @@ export function calculateDamageWithModifiersImpl(
                   ? textRef('battleLog.damage.rows.levelDice')
                   : textRef('battleLog.damage.rows.level');
 
-        breakdown.push(stepRow(levelLabel, `+${levelAndDice}`));
+        rows.push(stepRow(levelLabel, `+${flatPart + heroDicePart}`));
     }
 
-    breakdown.push(
-        totalRow(textRef('battleLog.damage.rows.base'), baseWithStat)
-    );
+    rows.push(totalRow(textRef('battleLog.damage.rows.base'), base.withStat));
 
-    const kind = attackKindOf(attackType);
+    return rows;
+}
 
-    const mods = collectModifiers(
-        withSelf(context?.allParticipants ?? [], attacker),
-        attacker.basicInfo.id,
-        {
-            damage: {
-                kind,
-                targetId: context?.targetId,
-                ability: context?.statKey,
-            },
-        },
-        context?.actionModifiers,
-        { suppressed: context?.suppressed }
-    );
+function bonusRows(entries: ModifierEntry[]): DamageRow[] {
+    const rows: DamageRow[] = [];
 
-    for (const e of mods.entries) {
+    for (const e of entries) {
         const prefix = BONUS_PREFIX[e.sourceType];
 
         if (e.percent)
-            breakdown.push(stepRow(e.label, `${signed(e.percent)}%`, prefix));
+            rows.push(stepRow(e.label, `${signed(e.percent)}%`, prefix));
 
-        if (e.flat) breakdown.push(stepRow(e.label, signed(e.flat), prefix));
+        if (e.flat) rows.push(stepRow(e.label, signed(e.flat), prefix));
     }
 
-    const diceRows = mods.rolls.map((b) => ({
-        label: b.label,
-        dice: b.dice,
-        value: rollDiceBonuses([b], context?.rng).total,
-    }));
+    return rows;
+}
 
-    for (const r of diceRows)
-        breakdown.push(stepRow(r.label, `${signed(r.value)} (${r.dice})`));
-
-    const isArtifact = (e: ModifierEntry) =>
-        e.sourceType === 'artifact' || ITEM_LIKE_SOURCES.has(e.sourceType);
-
-    const sum = (
-        pred: (e: ModifierEntry) => boolean,
-        key: 'flat' | 'percent'
-    ) => mods.entries.filter(pred).reduce((acc, e) => acc + e[key], 0);
-
-    const percentBonusDamage = Math.floor(
-        (baseWithStat * mods.percent) / BATTLE_CONSTANTS.PERCENT_DIVISOR
-    );
-
-    const diceFlat = diceRows.reduce((acc, r) => acc + r.value, 0);
-
-    const totalBeforeFloor =
-        baseWithStat + percentBonusDamage + mods.flat + diceFlat;
-
-    const totalDamage = Math.max(0, Math.floor(totalBeforeFloor));
-
-    breakdown.push(ruleRow());
-    breakdown.push(totalRow(textRef('battleLog.damage.rows.sum'), totalDamage));
-
-    const steps: DamageStep[] = [
-        {
-            label: textRef('battleLog.damage.steps.dice'),
-            side: 'attacker',
-            kind: 'dice',
-            value: baseDamage,
-            after: baseDamage,
-        },
+function damageSteps(
+    base: DamageBase,
+    bonuses: DamageBonuses,
+    totalDamage: number
+): DamageStep[] {
+    const steps = [
+        ...baseSteps(base),
+        ...bonusSteps(base.withStat, bonuses),
     ];
-
-    let running = baseDamage;
-
-    if (statModifier !== 0) {
-        running += statModifier;
-        steps.push({
-            label: statLabel,
-            side: 'attacker',
-            kind: 'flat',
-            value: statModifier,
-            after: running,
-        });
-    }
-
-    if (flatPart + heroDicePart > 0) {
-        running += flatPart + heroDicePart;
-        steps.push({
-            label: textRef('battleLog.damage.steps.heroLevel'),
-            side: 'attacker',
-            kind: 'flat',
-            value: flatPart + heroDicePart,
-            after: running,
-        });
-    }
-
-    let percentSoFar = 0;
-
-    for (const e of mods.entries.filter((x) => x.percent)) {
-        percentSoFar += e.percent;
-        steps.push({
-            label: e.label,
-            side: 'attacker',
-            kind: 'percent',
-            value: e.percent,
-            after:
-                baseWithStat +
-                Math.floor(
-                    (baseWithStat * percentSoFar) /
-                        BATTLE_CONSTANTS.PERCENT_DIVISOR
-                ),
-            icon: e.icon,
-        });
-    }
-
-    let flatSoFar = 0;
-
-    for (const e of mods.entries.filter((x) => x.flat)) {
-        flatSoFar += e.flat;
-        steps.push({
-            label: e.label,
-            side: 'attacker',
-            kind: 'flat',
-            value: e.flat,
-            after: baseWithStat + percentBonusDamage + flatSoFar,
-            icon: e.icon,
-        });
-    }
-
-    for (const r of diceRows) {
-        flatSoFar += r.value;
-        steps.push({
-            label: r.label,
-            side: 'attacker',
-            kind: 'flat',
-            value: r.value,
-            after: baseWithStat + percentBonusDamage + flatSoFar,
-        });
-    }
 
     steps[steps.length - 1] = {
         ...steps[steps.length - 1],
         after: totalDamage,
     };
 
-    return {
-        baseDamage: baseWithStat,
-        skillPercentBonus: sum((e) => !isArtifact(e), 'percent'),
-        skillFlatBonus: sum((e) => !isArtifact(e), 'flat'),
-        artifactPercentBonus: sum(isArtifact, 'percent'),
-        artifactFlatBonus: sum(isArtifact, 'flat'),
-        passiveAbilityBonus: 0,
-        additionalDamage: context?.additionalDamage || [],
-        totalDamage,
-        breakdown,
-        steps,
-    };
+    return steps;
+}
+
+function baseSteps(base: DamageBase): DamageStep[] {
+    const steps: DamageStep[] = [
+        {
+            label: textRef('battleLog.damage.steps.dice'),
+            side: 'attacker',
+            kind: 'dice',
+            value: base.dice,
+            after: base.dice,
+        },
+    ];
+
+    let running = base.dice;
+
+    if (base.stat !== 0) {
+        running += base.stat;
+        steps.push({
+            label: base.statLabel,
+            side: 'attacker',
+            kind: 'flat',
+            value: base.stat,
+            after: running,
+        });
+    }
+
+    const level = base.flatPart + base.heroDicePart;
+
+    if (level > 0) {
+        running += level;
+        steps.push({
+            label: textRef('battleLog.damage.steps.heroLevel'),
+            side: 'attacker',
+            kind: 'flat',
+            value: level,
+            after: running,
+        });
+    }
+
+    return steps;
+}
+
+function bonusSteps(
+    withStat: number,
+    { entries, rolled, percentDamage }: DamageBonuses
+): DamageStep[] {
+    const steps: DamageStep[] = [];
+
+    let percentSoFar = 0;
+
+    for (const e of entries.filter((x) => x.percent)) {
+        percentSoFar += e.percent;
+        steps.push({
+            label: e.label,
+            side: 'attacker',
+            kind: 'percent',
+            value: e.percent,
+            after: withStat + percentOf(withStat, percentSoFar),
+            icon: e.icon,
+        });
+    }
+
+    let flatSoFar = 0;
+
+    for (const e of entries.filter((x) => x.flat)) {
+        flatSoFar += e.flat;
+        steps.push({
+            label: e.label,
+            side: 'attacker',
+            kind: 'flat',
+            value: e.flat,
+            after: withStat + percentDamage + flatSoFar,
+            icon: e.icon,
+        });
+    }
+
+    for (const r of rolled) {
+        flatSoFar += r.value;
+        steps.push({
+            label: r.label,
+            side: 'attacker',
+            kind: 'flat',
+            value: r.value,
+            after: withStat + percentDamage + flatSoFar,
+        });
+    }
+
+    return steps;
 }
