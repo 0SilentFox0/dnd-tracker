@@ -1,0 +1,45 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`a city with a coast > 'color', 'painted': the ground and all that stands on it 1`] = `"243209fca14a 4afc746dc36f"`;
+
+exports[`a city with a coast > 'color', 'schematic': the ground and all that stands on it 1`] = `"411d67a754de 3e12e3bab9f7"`;
+
+exports[`a city with a coast > 'ink', 'schematic': the ground and all that stands on it 1`] = `"ab57b7db673a c0170b7670d7"`;
+
+exports[`a city with a coast > the water, its flow and the animation masks 1`] = `"d1fa0fe962d2 06d14f07e631"`;
+
+exports[`a hamlet in the preview of the dialog > 'color', 'painted': the ground and all that stands on it 1`] = `"dd8b78fa0e4f 10f6cfaf0e2d"`;
+
+exports[`a hamlet in the preview of the dialog > the water, its flow and the animation masks 1`] = `"c0c52295d6d4 c785daff4ed2"`;
+
+exports[`a hamlet with a coast > 'color', 'painted': the ground and all that stands on it 1`] = `"cd60c775eeef e944910371d3"`;
+
+exports[`a hamlet with a coast > 'color', 'schematic': the ground and all that stands on it 1`] = `"3ba62af49303 3c6e52b5c874"`;
+
+exports[`a hamlet with a coast > 'ink', 'schematic': the ground and all that stands on it 1`] = `"13b8c6a276bd 0636d8f9e779"`;
+
+exports[`a hamlet with a coast > the water, its flow and the animation masks 1`] = `"c0c52295d6d4 2fec40cbddf1"`;
+
+exports[`a town > 'color', 'painted': the ground and all that stands on it 1`] = `"4490f4b622f6 1247bf942ac5"`;
+
+exports[`a town > 'color', 'schematic': the ground and all that stands on it 1`] = `"e56364a88992 1c6a16ebc945"`;
+
+exports[`a town > 'ink', 'schematic': the ground and all that stands on it 1`] = `"72bc425df5f1 602d1a80f028"`;
+
+exports[`a town > the water, its flow and the animation masks 1`] = `"3ab414748b99 ab3ceafb6c1f"`;
+
+exports[`a town on a strip > 'color', 'painted': the ground and all that stands on it 1`] = `"2e28beb39f23 5e53bb56da1a"`;
+
+exports[`a town on a strip > the water, its flow and the animation masks 1`] = `"b25105a68b93 22839c518836"`;
+
+exports[`a village upright > 'color', 'painted': the ground and all that stands on it 1`] = `"b1df4cebc519 a8e563853930"`;
+
+exports[`a village upright > the water, its flow and the animation masks 1`] = `"f383beeed00b 3dc45e7d94c1"`;
+
+exports[`a village without a river > 'color', 'painted': the ground and all that stands on it 1`] = `"163e6c3c5955 56bc09834544"`;
+
+exports[`a village without a river > 'color', 'schematic': the ground and all that stands on it 1`] = `"8c1cecdb6adb ba42917cfe21"`;
+
+exports[`a village without a river > 'ink', 'schematic': the ground and all that stands on it 1`] = `"0ff2943aac73 e55227a878bc"`;
+
+exports[`a village without a river > the water, its flow and the animation masks 1`] = `"1ca90f44ffa8 f42e32250cee"`;

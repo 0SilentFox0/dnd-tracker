@@ -4,7 +4,11 @@ exports[`generateLocationScene golden > 'capital' 'large', coast true, river fal
 
 exports[`generateLocationScene golden > 'capital' 'large', coast true, river undefined, wall undefined 1`] = `"93546a874c93 66b4b17f212b cd3e29bf4bd7 7b87f55163aa"`;
 
+exports[`generateLocationScene golden > 'city' 'large', coast true, river undefined, wall undefined 1`] = `"f36613d4801e 293b9b973d05 f2372c77079d 202f628325b2"`;
+
 exports[`generateLocationScene golden > 'city' 'large', coast undefined, river false, wall undefined 1`] = `"56889e9f5813 d34036a9dd0c c4a894cfbdaa fd46e3202e4a"`;
+
+exports[`generateLocationScene golden > 'hamlet' 'small', coast true, river undefined, wall undefined 1`] = `"0fb476f39c14 8be806145bb4 e0a1008b85fb ed6f0c82f52d"`;
 
 exports[`generateLocationScene golden > 'hamlet' 'small', coast undefined, river undefined, wall undefined 1`] = `"352f30267b04 a0dadc42fe35 bfa66eb0bfa0 29a64e86fcf3"`;
 
@@ -14,4 +18,36 @@ exports[`generateLocationScene golden > 'town' 'medium', coast undefined, river 
 
 exports[`generateLocationScene golden > 'village' 'medium', coast true, river undefined, wall undefined 1`] = `"3d3e4241fd1e 784e85c508e4 0920bfa76737 73d89aaeaf94"`;
 
+exports[`generateLocationScene golden > 'village' 'medium', coast undefined, river false, wall undefined 1`] = `"1f4820ad2b67 c552c3588558 03e88620a2a4 811915b53e86"`;
+
 exports[`generateLocationScene golden > 'village' 'small', coast true, river undefined, wall undefined 1`] = `"cb17a23b6654 35aae273670b 19c1a4760e8c fe2072676f43"`;
+
+exports[`generateLocationScene golden > a small one > 'city' 'large', coast true, river undefined 1`] = `"254534a63b37 b9cbfc35a7cb 40c67b96d347 be5c75019372"`;
+
+exports[`generateLocationScene golden > a small one > 'hamlet' 'small', coast true, river undefined 1`] = `"e405260479b7 940e22aed17f d23a47c13168 a987f856ca23"`;
+
+exports[`generateLocationScene golden > a small one > 'village' 'medium', coast undefined, river false 1`] = `"b9e4429fb178 ab090269520b ee25206632b4 a3b4bbd62e3f"`;
+
+exports[`generateLocationScene golden > a square > 'city' 'large', coast true, river undefined 1`] = `"90979fad04db b14e52f8ade4 cf9dbfb194d4 34c82d33f1c2"`;
+
+exports[`generateLocationScene golden > a square > 'hamlet' 'small', coast true, river undefined 1`] = `"2aef956e8c7d 9ea8c51320c9 2785be5f5884 eafbebc7a82b"`;
+
+exports[`generateLocationScene golden > a square > 'village' 'medium', coast undefined, river false 1`] = `"53a9ed364739 7395495a8d22 fc074d159fad 335dd3818fe9"`;
+
+exports[`generateLocationScene golden > a strip > 'city' 'large', coast true, river undefined 1`] = `"64c4416aaeea d40cec668814 1511527ad4a1 0e3ed42bcc34"`;
+
+exports[`generateLocationScene golden > a strip > 'hamlet' 'small', coast true, river undefined 1`] = `"bc618d07de88 cf6f6c4b4139 8e6b08e97679 2447a4b284a7"`;
+
+exports[`generateLocationScene golden > a strip > 'village' 'medium', coast undefined, river false 1`] = `"667b9546985b b6847b95fbdc d82963d7cd14 7cd13201dab9"`;
+
+exports[`generateLocationScene golden > the preview of the dialog > 'city' 'large', coast true, river undefined 1`] = `"2af36f758573 e46b75cec071 f54b4f57c53e 38e16a49a42e"`;
+
+exports[`generateLocationScene golden > the preview of the dialog > 'hamlet' 'small', coast true, river undefined 1`] = `"5a71471d98e7 29533b86f660 87afbf222cbc 3d4318c5c247"`;
+
+exports[`generateLocationScene golden > the preview of the dialog > 'village' 'medium', coast undefined, river false 1`] = `"284a017bca16 1f547b40e6ff 3f261ebb53fb be79ecf3f0f0"`;
+
+exports[`generateLocationScene golden > upright > 'city' 'large', coast true, river undefined 1`] = `"e46ce30c4326 27cce623a711 443812f44b2f 4ce041232bb6"`;
+
+exports[`generateLocationScene golden > upright > 'hamlet' 'small', coast true, river undefined 1`] = `"51630de3f412 bd5792af441a eed248ef8c8c 0a9c461e10aa"`;
+
+exports[`generateLocationScene golden > upright > 'village' 'medium', coast undefined, river false 1`] = `"205f74cb94e0 4c747ef215bb 961eb085b18d 79664152fc9d"`;
