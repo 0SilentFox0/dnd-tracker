@@ -123,7 +123,7 @@ export interface HeroRow {
 export const heroParticipant = (
     rules: Ruleset,
     row: HeroRow,
-    side = ParticipantSide.ALLY
+    side: ParticipantSide = ParticipantSide.ALLY
 ) =>
     createBattleParticipantFromCharacter(
         unsafeCast({ ...COLUMNS, controlledBy: PLAYER, ...row }),

@@ -9,6 +9,7 @@ import type { BalanceView } from '../balance/BalanceMeter';
 import { Button } from '@/components/ui/button';
 import { SideSheet } from '@/components/ui/side-sheet';
 import { ParticipantSide } from '@/lib/constants/battle';
+import { useTranslator } from '@/lib/i18n/use-translator';
 import type { BattlePreparationParticipant } from '@/types/battle';
 
 interface RosterPhoneBarProps {
@@ -33,11 +34,11 @@ export function sideCounts(participants: BattlePreparationParticipant[]) {
 export function VerdictLabel({ balance }: { balance: BalanceView }) {
     const t = useTranslations('battleSetup.balance');
 
-    const tDifficulty = useTranslations('battleTerms.encounterDifficulty');
+    const tTerms = useTranslator('battleTerms');
 
     if (balance.kind === 'xp')
         return balance.xp ? (
-            <>{tDifficulty(balance.xp.difficulty)}</>
+            <>{tTerms(`encounterDifficulty.${balance.xp.difficulty}`)}</>
         ) : (
             <>{t('shortEmpty')}</>
         );

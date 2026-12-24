@@ -30,7 +30,9 @@ const bow: BattleAttack = {
     damageType: 'piercing',
 };
 
-const reward = resolved(packAbility('skills', 'reward', 'reward'));
+const rewardAbility = packAbility('skills', 'reward', 'reward');
+
+const reward = resolved(rewardAbility);
 
 const hero = (
     opts: {
@@ -80,7 +82,7 @@ const self = (r: ReturnType<typeof attack>) =>
 
 describe('«Нагорода»: kill refreshes the main action', () => {
     it('the library ability exists', () => {
-        expect(rewardAbility?.effects).toEqual([
+        expect(rewardAbility.effects).toEqual([
             { kind: 'grantAction', refreshAction: true },
         ]);
     });

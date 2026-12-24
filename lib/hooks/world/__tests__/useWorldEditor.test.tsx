@@ -95,7 +95,7 @@ describe('useWorldEditor: markers', () => {
         for (const fails of [true, false]) {
             const answer = deferred<never>();
 
-            vi.mocked<() => Promise<unknown>>(call).mockReturnValue(answer.promise);
+            vi.mocked<(...args: never[]) => Promise<unknown>>(call).mockReturnValue(answer.promise);
 
             let done: Promise<boolean>;
 

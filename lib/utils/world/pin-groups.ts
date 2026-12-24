@@ -29,7 +29,7 @@ export function groupPins(
 
     if (!box) return { clusters, clustered };
 
-    const groups = clusterByPixel([...pins].sort(byPinRank), {
+    const groups = clusterByPixel<WorldMarker>([...pins].sort(byPinRank), {
         key: (m) => m.id,
         point: markerAnchor,
         px: (m) => {

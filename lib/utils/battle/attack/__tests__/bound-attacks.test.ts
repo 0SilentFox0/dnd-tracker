@@ -4,8 +4,8 @@ import {
     canAttackFromPool,
     canAttackWithBound,
     grantBoundAttacks,
+    spendAttack as spend,
 } from '../attacks-left';
-import { spendAttack as spend } from '../off-hand';
 
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import {

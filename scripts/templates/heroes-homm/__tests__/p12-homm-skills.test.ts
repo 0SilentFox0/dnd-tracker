@@ -49,7 +49,7 @@ describe('P12 HOMM skills', () => {
         const unitIds =
             choose.kind === 'chooseOne'
                 ? choose.options.map((o) =>
-                      o.kind === 'summon' ? o.unitId : ''
+                      o.kind === 'summon' ? (o.unitId ?? '') : ''
                   )
                 : [];
 

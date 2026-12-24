@@ -4,8 +4,8 @@ import {
     attackCounter,
     attacksPerAction,
     canAttackFromPool,
+    spendAttack as spend,
 } from '../attacks-left';
-import { spendAttack as spend } from '../off-hand';
 
 import { AttackType } from '@/lib/constants/battle';
 import {

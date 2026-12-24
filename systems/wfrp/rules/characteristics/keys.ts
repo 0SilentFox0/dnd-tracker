@@ -51,8 +51,11 @@ export type BaseCharacteristics = {
     spentArchived: number;
 };
 
+// mapped, because an interface has no index signature and would not fit `SystemData`
+type Parts = { [K in keyof CharacteristicParts]: CharacteristicParts[K] };
+
 /** The column: what the base owns plus the state of the groups */
-export type Characteristics = BaseCharacteristics & CharacteristicParts;
+export type Characteristics = BaseCharacteristics & Parts;
 
 const fill = (value: number) =>
     Object.fromEntries(CHARACTERISTIC_KEYS.map((k) => [k, value])) as Record<

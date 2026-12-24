@@ -7,6 +7,7 @@ import { makeParticipant, resolved } from '@/lib/utils/abilities/__tests__/fixtu
 import { useSheetSituations } from '@/systems/wfrp/hooks/useSheetSituations';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { wfrpSheetBlock } from '@/systems/wfrp/rules/characteristics/sheet-block';
+import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 
 const profile = vi.hoisted(() => ({ systemSlot: undefined as unknown }));
 
@@ -20,6 +21,7 @@ const setSlot = (...effects: object[]) => {
     profile.systemSlot = wfrpSheetBlock({
         characteristics: DEFAULT_CHARACTERISTICS,
         resources: {},
+        rules: WFRP_RULES,
         participant: {
             ...p,
             battleData: {
