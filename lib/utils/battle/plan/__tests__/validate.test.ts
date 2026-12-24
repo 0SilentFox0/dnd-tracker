@@ -42,6 +42,21 @@ describe('rosterOf', () => {
         expect([...roster.reserve]).toEqual(['slot:unit1:3']);
     });
 
+    it('a unit in two rows has a slot of its own for each creature', () => {
+        const unit = { id: 'u', type: ParticipantSourceType.UNIT };
+
+        const roster = rosterOf(BattleStatus.PREPARED, {
+            participants: [],
+            pending: [],
+            setup: [
+                { ...unit, side: ParticipantSide.ALLY },
+                { ...unit, side: ParticipantSide.ENEMY, quantity: 2 },
+            ],
+        });
+
+        expect([...roster.refs]).toEqual(['slot:u:1', 'slot:u:2', 'slot:u:3']);
+    });
+
     it('uses runtime ids for an active battle', () => {
         const roster = rosterOf(BattleStatus.ACTIVE, {
             participants: [participant('a')],

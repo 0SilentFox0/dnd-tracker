@@ -29,6 +29,7 @@ import type { BattleAction } from '@/types/battle-actions';
 import type { ResultFx } from '@/types/battle-scene';
 
 export interface FakeSceneOptions {
+    toastMessage?: string;
     locale?: 'uk' | 'en';
     knownSpells?: string[];
     slots?: BattleParticipant['spellcasting']['spellSlots'];
@@ -239,7 +240,11 @@ export function fakeScene(opts: FakeSceneOptions = {}) {
 
     const showResult = vi.fn();
 
-    const toast = { message: null, show: vi.fn(), dismiss: vi.fn() };
+    const toast = {
+        message: opts.toastMessage ?? null,
+        show: vi.fn(),
+        dismiss: vi.fn(),
+    };
 
     const isMyTurn = opts.isMyTurn ?? true;
 

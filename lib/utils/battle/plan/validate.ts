@@ -2,6 +2,7 @@ import { mapTriggerRefs, slotRef } from './bind';
 
 import { BattleStatus, ParticipantSourceType } from '@/lib/constants/battle';
 import { isReserved, isReservedSlot } from '@/lib/utils/battle/participant/reserve';
+import { instancesAbove } from '@/lib/utils/battle/participant/setup-instances';
 import type {
     BattleParticipant,
     BattlePreparationParticipant,
@@ -23,13 +24,15 @@ export function rosterOf(
     const reserve = new Set<string>();
 
     if (status === BattleStatus.PREPARED) {
-        for (const entry of scene.setup) {
+        const above = instancesAbove(scene.setup);
+
+        for (const [row, entry] of scene.setup.entries()) {
             const isUnit = entry.type !== ParticipantSourceType.CHARACTER;
 
             const count = isUnit ? entry.quantity || 1 : 1;
 
             for (let i = 0; i < count; i++) {
-                const ref = slotRef(entry.id, isUnit ? i + 1 : 0);
+                const ref = slotRef(entry.id, isUnit ? above[row] + i + 1 : 0);
 
                 refs.add(ref);
 

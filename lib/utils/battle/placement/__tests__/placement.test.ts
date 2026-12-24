@@ -37,6 +37,29 @@ describe('startSlotsOf', () => {
         expect(slots.map((s) => s.reserved)).toEqual([false, false, false, true]);
         expect(slots[3]).toMatchObject({ id: 'u', side: 'enemy', index: 2 });
     });
+
+    it('a unit in two rows: the second row counts on and keeps its own starts', () => {
+        const setup = [
+            { ...unit('u', ParticipantSide.ALLY), starts: [{ x: 0, y: 0 }] },
+            {
+                ...unit('u', ParticipantSide.ENEMY, 2),
+                starts: [{ x: 5, y: 5 }, { x: 6, y: 5 }],
+            },
+        ];
+
+        expect(
+            startSlotsOf(setup).map((s) => [s.key, s.side, s.index, s.number])
+        ).toEqual([
+            ['unit:u#0', 'ally', 0, 1],
+            ['unit:u#1', 'enemy', 0, 2],
+            ['unit:u#2', 'enemy', 1, 3],
+        ]);
+        expect(startsBySlot(setup)).toEqual({
+            'unit:u#0': { x: 0, y: 0 },
+            'unit:u#1': { x: 5, y: 5 },
+            'unit:u#2': { x: 6, y: 5 },
+        });
+    });
 });
 
 describe('startCellError', () => {

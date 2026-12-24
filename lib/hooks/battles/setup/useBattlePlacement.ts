@@ -17,30 +17,26 @@ import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 
 const NO_ZONES = { ally: [], enemy: [] };
 
+const placeableSlots = (list: BattlePreparationParticipant[]) =>
+    startSlotsOf(list).filter((s) => !s.reserved);
+
 function writeStarts(
     list: BattlePreparationParticipant[],
-    changes: Record<string, GridPoint | null>,
-    slots: StartSlot[]
+    changes: Record<string, GridPoint | null>
 ): BattlePreparationParticipant[] {
-    const bySlot = new Map(slots.map((s) => [s.key, s]));
+    const changed = startSlotsOf(list).filter((s) => s.key in changes);
 
-    return list.map((entry) => {
-        const mine = Object.entries(changes).flatMap(([key, point]) => {
-            const s = bySlot.get(key);
-
-            return s && s.id === entry.id && s.type === entry.type
-                ? [{ index: s.index, point }]
-                : [];
-        });
+    return list.map((entry, row) => {
+        const mine = changed.filter((s) => s.row === row);
 
         if (mine.length === 0) return entry;
 
         const starts = [...(entry.starts ?? [])];
 
-        for (const { index, point } of mine) {
+        for (const { index, key } of mine) {
             while (starts.length <= index) starts.push(null);
 
-            starts[index] = point;
+            starts[index] = changes[key];
         }
 
         while (starts.length > 0 && starts[starts.length - 1] === null)
@@ -65,9 +61,7 @@ export function useBattlePlacement({
 
     const [selected, setSelected] = useState<string | null>(null);
 
-    const allSlots = useMemo(() => startSlotsOf(list), [list]);
-
-    const slots = useMemo(() => allSlots.filter((s) => !s.reserved), [allSlots]);
+    const slots = useMemo(() => placeableSlots(list), [list]);
 
     const { positions, outOfMap } = useMemo(() => {
         const all = startsBySlot(list);
@@ -140,11 +134,11 @@ export function useBattlePlacement({
 
             if (error) return false;
 
-            setList((prev) => writeStarts(prev, { [key]: to }, allSlots));
+            setList((prev) => writeStarts(prev, { [key]: to }));
 
             return true;
         },
-        [slots, allSlots, map, sizeOf, takenExcept, setList]
+        [slots, map, sizeOf, takenExcept, setList]
     );
 
     const place = useCallback(
@@ -159,11 +153,11 @@ export function useBattlePlacement({
     const clear = useCallback(
         (key?: string) =>
             setList((prev) => {
-                if (key) return writeStarts(prev, { [key]: null }, allSlots);
+                if (key) return writeStarts(prev, { [key]: null });
 
                 return prev.map(({ starts: _starts, ...rest }) => rest);
             }),
-        [allSlots, setList]
+        [setList]
     );
 
     const autoPlace = useCallback(() => {
@@ -171,8 +165,8 @@ export function useBattlePlacement({
 
         const out = autoPlaceStarts(map, slots, positions, sizeOf);
 
-        setList((prev) => writeStarts(prev, out, allSlots));
-    }, [map, slots, positions, sizeOf, allSlots, setList]);
+        setList((prev) => writeStarts(prev, out));
+    }, [map, slots, positions, sizeOf, setList]);
 
     const zones = map?.startZones ?? NO_ZONES;
 

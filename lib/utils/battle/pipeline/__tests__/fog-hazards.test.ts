@@ -36,7 +36,7 @@ const at = (
     id: string,
     x: number,
     controlledBy: string,
-    side = ParticipantSide.ALLY
+    side: ParticipantSide = ParticipantSide.ALLY
 ): BattleParticipant => {
     const p = createMockParticipant();
 

@@ -7,6 +7,7 @@ import {
     ParticipantSourceType,
 } from '@/lib/constants/battle';
 import { isReserved, isReservedSlot } from '@/lib/utils/battle/participant/reserve';
+import { instancesAbove } from '@/lib/utils/battle/participant/setup-instances';
 import { slotRef } from '@/lib/utils/battle/plan/bind';
 import { originalSide } from '@/lib/utils/battle/turn/original-side';
 
@@ -48,23 +49,29 @@ export function usePlanRoster(
             ...units.map((u) => [u.id, u.name] as const),
         ]);
 
-        for (const entry of battle.participants) {
+        const above = instancesAbove(battle.participants);
+
+        for (const [row, entry] of battle.participants.entries()) {
             const isUnit = entry.type !== ParticipantSourceType.CHARACTER;
 
             const count = isUnit ? entry.quantity || 1 : 1;
 
             const base = nameById.get(entry.id) ?? '';
 
-            for (let i = 0; i < count; i++)
+            for (let i = 0; i < count; i++) {
+                const n = above[row] + i + 1;
+
                 entries.push({
-                    ref: slotRef(entry.id, isUnit ? i + 1 : 0),
-                    name: isUnit && count > 1 ? `${base} ${i + 1}` : base,
+                    ref: slotRef(entry.id, isUnit ? n : 0),
+                    name:
+                        isUnit && (count > 1 || n > 1) ? `${base} ${n}` : base,
                     side: entry.side,
                     reserve: isReservedSlot(
                         { quantity: count, reserved: entry.reserved },
                         i
                     ),
                 });
+            }
         }
     } else if (battle) {
         for (const p of battle.initiativeOrder ?? [])

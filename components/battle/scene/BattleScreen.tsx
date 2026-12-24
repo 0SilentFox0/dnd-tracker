@@ -190,6 +190,9 @@ function BattlePrepScreen() {
                 >
                     {tTop('toCampaign')}
                 </Link>
+                <div className="fixed inset-x-4 top-16 mx-auto max-w-md">
+                    <BattleToast />
+                </div>
             </div>
             {isDM && (
                 <OnboardingHint

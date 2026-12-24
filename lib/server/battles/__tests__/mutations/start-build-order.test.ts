@@ -125,6 +125,37 @@ describe('buildStartOrder: резерв', () => {
     });
 });
 
+describe('buildStartOrder: one source in several rows', () => {
+    it('a unit on both sides is numbered through, a hero joins once', async () => {
+        mocks.fromCharacter.mockClear();
+        mocks.fromCharacter.mockResolvedValue(makeParticipant({ id: 'h1' }));
+        mocks.fromUnit.mockImplementation(
+            async (_u: unknown, _b: string, side: ParticipantSide, n: number) =>
+                makeParticipant({ id: `w${n}`, side })
+        );
+
+        const { order } = await buildStartOrder(
+            'b1',
+            'c1',
+            [
+                { id: 'h1', type: 'character', side: 'ally' },
+                { id: 'u1', type: 'unit', side: 'ally' },
+                { id: 'u1', type: 'unit', side: 'enemy', quantity: 2 },
+                { id: 'h1', type: 'character', side: 'enemy' },
+            ],
+            null,
+            DEFAULT_RULES
+        );
+
+        expect(
+            order
+                .map((p) => `${p.basicInfo.id} ${p.basicInfo.side}`)
+                .sort()
+        ).toEqual(['h1 ally', 'w1 ally', 'w2 enemy', 'w3 enemy']);
+        expect(mocks.fromCharacter).toHaveBeenCalledOnce();
+    });
+});
+
 describe('buildStartOrder: join guards', () => {
     it('a rejected join guard aborts the start', async () => {
         mocks.assertJoinGuards.mockRejectedValueOnce(new Error('soul lost'));

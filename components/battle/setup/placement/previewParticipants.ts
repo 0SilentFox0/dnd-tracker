@@ -36,7 +36,7 @@ export function slotFaces(
             return [
                 s.key,
                 {
-                    name: many ? `${base} ${s.index + 1}` : base,
+                    name: many ? `${base} ${s.number}` : base,
                     avatar: source?.avatar ?? null,
                 },
             ];

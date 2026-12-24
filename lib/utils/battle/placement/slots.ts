@@ -4,6 +4,7 @@ import {
     type ParticipantSourceTypeValue,
 } from '@/lib/constants/battle';
 import { isReservedSlot } from '@/lib/utils/battle/participant/reserve';
+import { instancesAbove } from '@/lib/utils/battle/participant/setup-instances';
 import type { BattlePreparationParticipant } from '@/types/battle';
 import type { GridPoint } from '@/types/battle-grid';
 
@@ -12,7 +13,11 @@ export interface StartSlot {
     id: string;
     type: ParticipantSourceTypeValue;
     side: ParticipantSide;
+    row: number;
+    /** Place in its own row */
     index: number;
+    /** Instance number in the battle, counted from 1 over all rows of the source */
+    number: number;
     reserved: boolean;
 }
 
@@ -40,16 +45,20 @@ export function startSlotsOf(
 ): StartSlot[] {
     const slots: StartSlot[] = [];
 
-    for (const entry of setup) {
+    const above = instancesAbove(setup);
+
+    for (const [row, entry] of setup.entries()) {
         const count = slotCount(entry);
 
         for (let index = 0; index < count; index++) {
             slots.push({
-                key: slotKey(entry.type, entry.id, index),
+                key: slotKey(entry.type, entry.id, above[row] + index),
                 id: entry.id,
                 type: entry.type,
                 side: entry.side,
+                row,
                 index,
+                number: above[row] + index + 1,
                 reserved: isReservedSlot({ ...entry, quantity: count }, index),
             });
         }
@@ -61,17 +70,12 @@ export function startSlotsOf(
 export function startsBySlot(
     setup: BattlePreparationParticipant[]
 ): Record<string, GridPoint | null> {
-    const out: Record<string, GridPoint | null> = {};
-
-    for (const slot of startSlotsOf(setup)) {
-        const entry = setup.find(
-            (e) => e.id === slot.id && e.type === slot.type
-        );
-
-        out[slot.key] = entry?.starts?.[slot.index] ?? null;
-    }
-
-    return out;
+    return Object.fromEntries(
+        startSlotsOf(setup).map(({ key, row, index }) => [
+            key,
+            setup[row].starts?.[index] ?? null,
+        ])
+    );
 }
 
 export function trimStarts(

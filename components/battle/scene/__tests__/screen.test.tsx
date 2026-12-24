@@ -90,6 +90,18 @@ afterEach(cleanup);
         ).toBeNull();
     });
 
+    it('the prepared screen shows why the battle did not start', () => {
+        const { wrapper } = fakeScene({
+            status: 'prepared',
+            isDM: true,
+            toastMessage: 'Server said no',
+        });
+
+        render(<BattleScreen />, { wrapper });
+
+        expect(screen.getByRole('status').textContent).toBe('Server said no');
+    });
+
     it('десктоп з картою: карта замість списків, журнал праворуч', async () => {
         media.wide = true;
 

@@ -20,6 +20,7 @@ import { encounterBudgetOf } from '@/lib/utils/battle/balance/xp-budget';
 import { logFields } from '@/lib/utils/battle/log/lines';
 import { modeEnter } from '@/lib/utils/battle/modes/server';
 import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant';
+import { instancesAbove } from '@/lib/utils/battle/participant/setup-instances';
 import {
     calculateInitiative,
     sortByInitiative,
@@ -104,11 +105,14 @@ function buildSlots(
 ) {
     const slots: ParticipantSlot[] = [];
 
-    for (const participant of participants) {
+    const above = instancesAbove(participants);
+
+    for (const [row, participant] of participants.entries()) {
         if (participant.type === ParticipantSourceType.CHARACTER) {
             const character = characterMap.get(participant.id);
 
-            if (character) {
+            // a hero listed twice joins once, on the side of the first row
+            if (character && above[row] === 0) {
                 slots.push({
                     type: ParticipantSourceType.CHARACTER,
                     character,
@@ -127,7 +131,7 @@ function buildSlots(
                         type: ParticipantSourceType.UNIT,
                         unit,
                         side: participant.side,
-                        instanceNumber: i + 1,
+                        instanceNumber: above[row] + i + 1,
                         reserved: isReservedSlot(participant, i),
                     });
                 }
