@@ -2,12 +2,18 @@
 import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { usePlayerDraftSubmit } from '../usePlayerDraftSubmit';
-
-import { createDraft } from '@/lib/api/characters';
 import {
+    type PlayerDraftSubmitOptions,
+    usePlayerDraftSubmit,
+} from '../usePlayerDraftSubmit';
+
+import { createDraft, updateDraft } from '@/lib/api/characters';
+import { ApiError } from '@/lib/api/client';
+import { characterKeys } from '@/lib/hooks/characters';
+import {
+    elf,
     refs,
     rogue,
 } from '@/systems/d20/__tests__/rules/choices/fixtures';
@@ -15,7 +21,7 @@ import type { DraftInput } from '@/types/characters';
 
 vi.mock('@/lib/api/characters', () => ({
     createDraft: vi.fn(() => Promise.resolve({})),
-    updateDraft: vi.fn(),
+    updateDraft: vi.fn(() => Promise.resolve({})),
 }));
 
 const wrapper = ({ children }: { children: ReactNode }) => (
@@ -25,6 +31,10 @@ const wrapper = ({ children }: { children: ReactNode }) => (
 );
 
 const values = { name: 'Aria', race: 'Elf', class: 'Mage' } as DraftInput;
+
+beforeEach(() => {
+    vi.clearAllMocks();
+});
 
 describe('usePlayerDraftSubmit', () => {
     it('sends a complete quiz only', async () => {
@@ -48,8 +58,6 @@ describe('usePlayerDraftSubmit', () => {
     });
 
     it('sends only the skills the class gives', async () => {
-        vi.mocked(createDraft).mockClear();
-
         const thief = {
             ...rogue,
             features: [],
@@ -84,5 +92,109 @@ describe('usePlayerDraftSubmit', () => {
                 expect.objectContaining({ classSkills: ['stealth'] })
             )
         );
+    });
+
+    const setup = (over: Partial<PlayerDraftSubmitOptions> = {}) => {
+        const client = new QueryClient();
+
+        const invalidated = vi.spyOn(client, 'invalidateQueries');
+
+        const { result } = renderHook(
+            () =>
+                usePlayerDraftSubmit({
+                    campaignId: 'c1',
+                    values,
+                    classBased: false,
+                    ...over,
+                }),
+            {
+                wrapper: ({ children }: { children: ReactNode }) => (
+                    <QueryClientProvider client={client}>
+                        {children}
+                    </QueryClientProvider>
+                ),
+            }
+        );
+
+        return { result, invalidated };
+    };
+
+    it('a hero without a race is not sent', () => {
+        const { result } = setup({ values: { ...values, race: '' } });
+
+        act(() => result.current.run());
+
+        expect(result.current.error).toBe('characters.draft.raceRequired');
+        expect(createDraft).not.toHaveBeenCalled();
+    });
+
+    it('a known hero is updated and its sheets are read again', async () => {
+        const { result, invalidated } = setup({
+            characterId: 'h1',
+            values: { ...values, alignment: '', background: '' } as DraftInput,
+        });
+
+        act(() => result.current.run());
+        await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+        expect(createDraft).not.toHaveBeenCalled();
+        expect(updateDraft).toHaveBeenCalledWith(
+            'c1',
+            'h1',
+            expect.objectContaining({
+                alignment: undefined,
+                background: undefined,
+            })
+        );
+        expect(invalidated).toHaveBeenCalledWith({
+            queryKey: characterKeys.sheet('c1'),
+        });
+    });
+
+    it('open choices are marked and nothing is sent', () => {
+        const { result } = setup();
+
+        act(() => result.current.run({ ...refs, race: elf, classesById: {} }));
+
+        expect(createDraft).not.toHaveBeenCalled();
+        expect(result.current.error).toBe('characters.draft.choicesIncomplete');
+        expect(result.current.choiceIssues.length).toBeGreaterThan(0);
+        expect(result.current.choiceIssues[0].message).toContain(
+            'choices.validation.incomplete'
+        );
+
+        act(() => result.current.clearIssues());
+        expect(result.current.choiceIssues).toEqual([]);
+        expect(result.current.error).toBeNull();
+    });
+
+    it('issues of a refused hero are shown, a retry clears them', async () => {
+        const issue = (code: string) => ({
+            code,
+            path: 'choices.race',
+            message: code,
+        });
+
+        vi.mocked(createDraft).mockRejectedValueOnce(
+            new ApiError('Refused', 400, '/draft', {
+                issues: [issue('CHOICE_INCOMPLETE'), issue('OTHER')],
+            })
+        );
+
+        const { result, invalidated } = setup();
+
+        act(() => result.current.run());
+        await waitFor(() => expect(result.current.error).toBe('Refused'));
+
+        expect(result.current.choiceIssues.map((i) => i.message)).toEqual([
+            expect.stringContaining('choices.validation.incomplete'),
+            'OTHER',
+        ]);
+        expect(invalidated).not.toHaveBeenCalled();
+
+        act(() => result.current.run());
+        await waitFor(() => expect(result.current.isSuccess).toBe(true));
+        expect(result.current.choiceIssues).toEqual([]);
+        expect(result.current.error).toBeNull();
     });
 });
