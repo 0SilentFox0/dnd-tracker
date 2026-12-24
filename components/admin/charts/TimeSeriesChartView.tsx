@@ -7,24 +7,26 @@ import {
     AreaChart,
     Bar,
     BarChart,
-    CartesianGrid,
     Line,
     LineChart,
     ReferenceLine,
     ResponsiveContainer,
     Tooltip,
-    XAxis,
-    YAxis,
 } from 'recharts';
 
-import { SERIES_COLORS, timeFormats } from './chart-format';
-import { ChartLegend, type LegendItem } from './ChartLegend';
+import { areaGradients, chartAxes, gradientFill } from './chart-elements';
+import {
+    chartRows,
+    legendItems,
+    LIMIT_COLOR,
+    seriesColor,
+    timeFormats,
+} from './chart-format';
+import { ChartLegend } from './ChartLegend';
 import { ChartTooltipBody, type TooltipEntry } from './ChartTooltip';
 import type { TimeSeriesChartProps } from './types';
 
-const TICK = { fill: 'var(--hud-muted)', fontSize: 12 };
-
-const AXIS_LINE = { stroke: 'var(--hud-line)' };
+const ACTIVE_DOT = { r: 4, stroke: 'var(--hud-panel-2)', strokeWidth: 2 };
 
 export default function TimeSeriesChartView({
     title,
@@ -42,60 +44,14 @@ export default function TimeSeriesChartView({
 
     const fmt = useMemo(() => timeFormats(locale, times), [locale, times]);
 
-    const rows = useMemo(
-        () =>
-            times.map((t, i) => {
-                const row: Record<string, number | null> = { t };
-
-                for (const s of series) row[s.id] = s.values[i] ?? null;
-
-                return row;
-            }),
-        [times, series]
-    );
-
-    const legend: LegendItem[] = [
-        ...series.map((s, i) => ({
-            id: s.id,
-            label: s.label,
-            color: SERIES_COLORS[i % SERIES_COLORS.length],
-        })),
-        ...(limit
-            ? [
-                  {
-                      id: 'limit',
-                      label: limit.label,
-                      color: 'var(--hud-danger, #ef4444)',
-                      dashed: true,
-                  },
-              ]
-            : []),
-    ];
-
-    const color = (i: number) => SERIES_COLORS[i % SERIES_COLORS.length];
+    const rows = useMemo(() => chartRows(times, series), [times, series]);
 
     const axes = [
-        <CartesianGrid key="grid" vertical={false} stroke="var(--hud-rule)" />,
-        <XAxis
-            key="x"
-            dataKey="t"
-            tick={TICK}
-            tickLine={false}
-            axisLine={AXIS_LINE}
-            tickFormatter={fmt.tick}
-            minTickGap={40}
-            tickMargin={8}
-        />,
-        <YAxis
-            key="y"
-            width="auto"
-            tick={TICK}
-            tickLine={false}
-            axisLine={false}
-            tickFormatter={format}
-            domain={kind === 'bars' ? ['auto', 'auto'] : [0, 'auto']}
-            allowDecimals={false}
-        />,
+        ...chartAxes({
+            tick: fmt.tick,
+            format,
+            freeDomain: kind === 'bars',
+        }),
         <Tooltip
             key="tip"
             cursor={{ stroke: 'var(--hud-muted)', strokeDasharray: '3 3' }}
@@ -116,7 +72,7 @@ export default function TimeSeriesChartView({
                       ifOverflow="extendDomain"
                       key="limit"
                       y={limit.value}
-                      stroke="var(--hud-danger, #ef4444)"
+                      stroke={LIMIT_COLOR}
                       strokeDasharray="6 4"
                       strokeWidth={1.5}
                   />,
@@ -134,7 +90,7 @@ export default function TimeSeriesChartView({
                     : 'space-y-2'
             }
         >
-            <ChartLegend items={legend} caption={caption} />
+            <ChartLegend items={legendItems(series, limit)} caption={caption} />
             <div
                 role="img"
                 aria-label={title}
@@ -156,7 +112,7 @@ export default function TimeSeriesChartView({
                                     dataKey={s.id}
                                     name={s.label}
                                     stackId="a"
-                                    fill={color(i)}
+                                    fill={seriesColor(i)}
                                     radius={2}
                                     maxBarSize={18}
                                     isAnimationActive={false}
@@ -165,29 +121,7 @@ export default function TimeSeriesChartView({
                         </BarChart>
                     ) : kind === 'area' ? (
                         <AreaChart data={rows} margin={margin}>
-                            <defs>
-                                {series.map((s, i) => (
-                                    <linearGradient
-                                        key={s.id}
-                                        id={`${uid}-${s.id}`}
-                                        x1="0"
-                                        y1="0"
-                                        x2="0"
-                                        y2="1"
-                                    >
-                                        <stop
-                                            offset="0%"
-                                            stopColor={color(i)}
-                                            stopOpacity={0.35}
-                                        />
-                                        <stop
-                                            offset="100%"
-                                            stopColor={color(i)}
-                                            stopOpacity={0.02}
-                                        />
-                                    </linearGradient>
-                                ))}
-                            </defs>
+                            {areaGradients(uid, series)}
                             {axes}
                             {series.map((s, i) => (
                                 <Area
@@ -195,15 +129,11 @@ export default function TimeSeriesChartView({
                                     dataKey={s.id}
                                     name={s.label}
                                     type="monotone"
-                                    stroke={color(i)}
+                                    stroke={seriesColor(i)}
                                     strokeWidth={2}
-                                    fill={`url(#${uid}-${s.id})`}
+                                    fill={gradientFill(uid, s.id)}
                                     dot={false}
-                                    activeDot={{
-                                        r: 4,
-                                        stroke: 'var(--hud-panel-2)',
-                                        strokeWidth: 2,
-                                    }}
+                                    activeDot={ACTIVE_DOT}
                                     isAnimationActive={false}
                                 />
                             ))}
@@ -217,14 +147,10 @@ export default function TimeSeriesChartView({
                                     dataKey={s.id}
                                     name={s.label}
                                     type="monotone"
-                                    stroke={color(i)}
+                                    stroke={seriesColor(i)}
                                     strokeWidth={2}
                                     dot={false}
-                                    activeDot={{
-                                        r: 4,
-                                        stroke: 'var(--hud-panel-2)',
-                                        strokeWidth: 2,
-                                    }}
+                                    activeDot={ACTIVE_DOT}
                                     isAnimationActive={false}
                                 />
                             ))}

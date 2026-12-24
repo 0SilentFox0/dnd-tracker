@@ -1,3 +1,6 @@
+import type { LegendItem } from './ChartLegend';
+import type { ChartSeries, TimeSeriesChartProps } from './types';
+
 import { DAY_MS } from '@/lib/constants/time';
 
 export const SERIES_COLORS = [
@@ -47,3 +50,38 @@ export function timeFormats(locale: string, times: number[]): TimeFormats {
         full: (t) => full.format(t),
     };
 }
+
+export const seriesColor = (i: number) =>
+    SERIES_COLORS[i % SERIES_COLORS.length];
+
+export const LIMIT_COLOR = 'var(--hud-danger, #ef4444)';
+
+export const chartRows = (times: number[], series: ChartSeries[]) =>
+    times.map((t, i) => {
+        const row: Record<string, number | null> = { t };
+
+        for (const s of series) row[s.id] = s.values[i] ?? null;
+
+        return row;
+    });
+
+export const legendItems = (
+    series: ChartSeries[],
+    limit: NonNullable<TimeSeriesChartProps['options']>['limit']
+): LegendItem[] => [
+    ...series.map((s, i) => ({
+        id: s.id,
+        label: s.label,
+        color: seriesColor(i),
+    })),
+    ...(limit
+        ? [
+              {
+                  id: 'limit',
+                  label: limit.label,
+                  color: LIMIT_COLOR,
+                  dashed: true,
+              },
+          ]
+        : []),
+];
