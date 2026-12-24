@@ -1,0 +1,97 @@
+'use client';
+
+import { useMemo } from 'react';
+
+import { scoresOf } from './draft-form-helpers';
+import type { ChoiceRefsView } from './useChoiceRefs';
+import type { usePlayerDraftForm } from './usePlayerDraftForm';
+import { useQuizBoard } from './useQuizBoard';
+import { useSkillLedger } from './useSkillLedger';
+
+import { skillCards } from '@/lib/utils/characters/skills/cards';
+import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
+import { classSkillChoice } from '@/systems/d20/rules/choices/class-skills';
+import { classSaveKeys } from '@/systems/d20/rules/classes/saves';
+import type { GameClassData } from '@/types/classes';
+
+/** The boards of combat, choices and class skills of a hero being created */
+export function usePlayerQuizBoards({
+    campaignId,
+    refs,
+    draft: { form, choices, submit },
+    cls,
+}: {
+    campaignId: string;
+    refs: ChoiceRefsView;
+    draft: ReturnType<typeof usePlayerDraftForm>;
+    cls: GameClassData | undefined;
+}) {
+    const { values } = form;
+
+    const { classSkills } = values;
+
+    const classPick = useMemo(
+        () => classSkillChoice(choices.data, refs, classSkills),
+        [choices.data, refs, classSkills]
+    );
+
+    const pickedSkills = useMemo(
+        () => Object.fromEntries(classPick.picked.map((skill) => [skill, 1])),
+        [classPick]
+    );
+
+    const hero = useMemo(
+        () => ({
+            level: 1,
+            scores: scoresOf(values),
+            skills: pickedSkills,
+            classMode: choices.enabled && !!values.classId,
+        }),
+        [values, pickedSkills, choices.enabled]
+    );
+
+    const board = useQuizBoard({
+        refs,
+        state: choices,
+        hero,
+        issues: submit.choiceIssues,
+    });
+
+    const { view } = useSkillLedger({
+        campaignId,
+        refs,
+        state: choices.data,
+        classMode: choices.enabled,
+        level: 1,
+        scores: board.finalScores,
+        manual: pickedSkills,
+    });
+
+    const { picked, target } = classPick;
+
+    const toggle = (skill: SkillKey) => {
+        if (picked.includes(skill))
+            choices.setSkills(picked.filter((s) => s !== skill));
+        else if (picked.length < target) choices.setSkills([...picked, skill]);
+    };
+
+    const ledger = hero.classMode && refs.ready ? view : null;
+
+    return {
+        board,
+        classPick,
+        skills: ledger && {
+            cards: skillCards({
+                view: ledger,
+                scores: board.finalScores,
+                saves: { fromClass: classSaveKeys([{ class: cls ?? null }]) },
+            }),
+            budget: ledger.budget.map((row) =>
+                row.source === 'class'
+                    ? { ...row, picked: picked.length, allowed: target }
+                    : row
+            ),
+            pick: { ...classPick, toggle },
+        },
+    };
+}
