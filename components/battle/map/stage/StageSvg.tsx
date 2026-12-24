@@ -50,7 +50,7 @@ export function StageSvg({
     interaction,
     scene,
 }: Props) {
-    const { size, pxPerUnit, rotated } = layout;
+    const { size, pxPerUnit, detail, rotated } = layout;
 
     const { painting, preview, svgRef, onStrokeStart, wasDragged } =
         interaction;
@@ -100,7 +100,7 @@ export function StageSvg({
                 <DoorsLayer
                     doors={map.doors}
                     grid={grid}
-                    pxPerUnit={pxPerUnit}
+                    pxPerUnit={pxPerUnit * detail}
                     rotated={rotated}
                     showLock={doorsTool?.showLock ?? doorLocks ?? false}
                     thickness={wallThicknessOf(scene.art?.scene ?? {})}

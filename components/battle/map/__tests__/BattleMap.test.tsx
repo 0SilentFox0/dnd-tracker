@@ -151,6 +151,62 @@ describe('BattleMap', () => {
         expect(onCellClick).toHaveBeenCalledWith({ x: 5, y: 5 });
     });
 
+    describe('a map whose cells are tiny before the camera', () => {
+        const scaleOf = (el: Element | null): number =>
+            el
+                ? Number(/scale\(([\d.]+)\)/.exec((el as HTMLElement).style?.transform ?? '')?.[1] ?? 1) *
+                  scaleOf(el.parentElement)
+                : 1;
+
+        const open = async () => {
+            avail = { width: 390, height: 700 };
+
+            const { container } = render(
+                <BattleMap
+                    phone
+                    map={{ ...square, cols: 60, rows: 40 }}
+                    participants={[at('p1', 30, 20)]}
+                    view={{ currentId: 'p1', camera: { follow: true, selfId: 'p1' }, hud: new Map([['p1', { exact: true }]]) }}
+                />
+            );
+
+            await act(async () => {
+                await new Promise((done) => setTimeout(done, 50));
+            });
+
+            const content = container.querySelector('[data-map-content]') as HTMLElement;
+
+            return { container, cell: (parseFloat(content.style.width) * scaleOf(content)) / 40 };
+        };
+
+        it('draws a token of one cell inside its cell', async () => {
+            const { container, cell } = await open();
+
+            expect(cell).toBeGreaterThan(40);
+
+            const token = container.querySelector('[data-fx-participant="p1"][data-fx-anchor="map"]') as HTMLElement;
+
+            const portrait = [...token.querySelectorAll<HTMLElement>('[style*="width"]')].map(
+                (el) => parseFloat(el.style.width) * scaleOf(el)
+            );
+
+            expect(Math.max(...portrait)).toBeGreaterThan(cell * 0.5);
+            expect(Math.max(...portrait)).toBeLessThanOrEqual(cell);
+        });
+
+        it('shows the HP line once the camera has come close', async () => {
+            const { container } = await open();
+
+            expect(container.querySelector('[data-map-hud="p1"] [data-map-hud-strip]')).not.toBeNull();
+        });
+
+        it('keeps the lines of the grid at their own width', async () => {
+            const { container } = await open();
+
+            expect(scaleOf(container.querySelector('svg[data-fx-grid]'))).toBeCloseTo(1, 1);
+        });
+    });
+
     describe('a map that covers the screen and is cropped', () => {
         const long: BattleMapConfig = { ...square, cols: 60, rows: 20 };
 
@@ -1080,7 +1136,7 @@ describe('BattleMap — поворот у портреті', () => {
             3
         );
 
-        const cropped = container.querySelector('[data-fx-clip] svg')
+        const cropped = container.querySelector('[data-map-backing]')
             ?.parentElement as HTMLElement;
 
         expect(parseFloat(cropped.style.left)).toBeCloseTo(-600 / 7, 3);
@@ -1185,7 +1241,7 @@ describe('BattleMap — телефон: прокрутка, дотик, коле
             container.querySelector('[data-map-tokens]')?.className
         ).not.toContain('-rotate-90');
 
-        const cropped = container.querySelector('[data-fx-clip] svg')
+        const cropped = container.querySelector('[data-map-backing]')
             ?.parentElement as HTMLElement;
 
         expect(parseFloat(cropped.style.left)).toBe(0);

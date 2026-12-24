@@ -51,6 +51,7 @@ const props = (overrides: Partial<MapStageProps> = {}): MapStageProps => ({
         win: { x: 0, y: 0 },
         size: { width: 400, height: 300 },
         pxPerUnit: 1,
+        detail: 1,
         rotated: false,
         phone: false,
         window: null,

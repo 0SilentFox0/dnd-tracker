@@ -21,7 +21,7 @@ interface Params {
 /** Where the stage sits and which cells of it are on screen; stable between camera frames that show the same cells. */
 export function useStageLayout({
     map,
-    view: { win, pxPerUnit, renderedFit },
+    view: { win, pxPerUnit, detail, renderedFit },
     camera: { zoom, offset },
     svgRef,
     viewportRef,
@@ -50,11 +50,12 @@ export function useStageLayout({
             win,
             size,
             pxPerUnit,
+            detail,
             rotated,
             phone,
             window: gridWindow,
             tiles,
         }),
-        [win, size, pxPerUnit, rotated, phone, gridWindow, tiles]
+        [win, size, pxPerUnit, detail, rotated, phone, gridWindow, tiles]
     );
 }

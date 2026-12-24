@@ -206,6 +206,7 @@ export function BattleMap({
                     renderedFit={mapFrame.renderedFit}
                     offset={offset}
                     zoom={zoom}
+                    detail={mapFrame.detail}
                 >
                     <MapStage
                         map={map}

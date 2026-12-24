@@ -4,7 +4,13 @@ import { memo, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { portraitLayout } from '../constants';
-import { type MapPlacement, routeFrames, tokenBoxStyle } from './token-box';
+import {
+    type MapPlacement,
+    MIN_LINE_BOX_PX,
+    routeFrames,
+    tokenBoxPx,
+    tokenBoxStyle,
+} from './token-box';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -35,12 +41,12 @@ export interface MapTokenHudProps {
     placement: MapPlacement;
     exact: boolean;
     raised: boolean;
+    /** no room for the HP line at the current zoom */
+    tiny?: boolean;
     impact?: FxImpact | null;
     effects?: readonly ActiveEffect[];
     onReturn?: () => void;
 }
-
-const MIN_LINE_BOX_PX = 20;
 
 function hpView(
     participant: BattleParticipant,
@@ -64,11 +70,12 @@ function MapTokenHudImpl({
     placement,
     exact,
     raised,
+    tiny = tokenBoxPx(placement) < MIN_LINE_BOX_PX,
     impact = null,
     effects = NO_EFFECTS,
     onReturn,
 }: MapTokenHudProps) {
-    const { box, mapSize, pxPerUnit, hovered, route } = placement;
+    const { box, mapSize, hovered, route } = placement;
 
     const frames = useMemo(
         () => routeFrames(route, { box, mapSize }),
@@ -93,13 +100,11 @@ function MapTokenHudImpl({
 
     if (isFallen(participant)) return null;
 
-    const boxPx = box.size * pxPerUnit;
-
-    const showLine = boxPx >= MIN_LINE_BOX_PX;
+    const boxPx = tokenBoxPx(placement);
 
     const { hpLift } = portraitLayout(placement.cells ?? 1, false);
 
-    if (!showLine && !onReturn) return null;
+    if (tiny && !onReturn) return null;
 
     const barPx = clamp(Math.round(boxPx * 0.07), 2, 5);
 
@@ -136,7 +141,7 @@ function MapTokenHudImpl({
                     {t('returnToToken')}
                 </Button>
             )}
-            {showLine && (
+            {!tiny && (
                 <div
                     ref={shake}
                     data-map-hud-strip

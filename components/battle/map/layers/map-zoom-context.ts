@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react';
 
+/** Screen pixels per pixel of a `StageSheet`. */
 export const MapZoomContext = createContext(1);
 
 export const useMapZoom = () => useContext(MapZoomContext);

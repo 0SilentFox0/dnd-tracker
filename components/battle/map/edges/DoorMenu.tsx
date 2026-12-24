@@ -59,7 +59,7 @@ export function DoorMenu({
                 event.stopPropagation();
                 tool.close();
             }}
-            className={cn('absolute z-20 flex gap-1', rotated && '-rotate-90')}
+            className={cn('pointer-events-auto absolute z-20 flex gap-1', rotated && '-rotate-90')}
             style={{
                 left: c.x * pxPerUnit,
                 top: c.y * pxPerUnit + UNIT * 0.25 * pxPerUnit,

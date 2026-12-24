@@ -23,6 +23,8 @@ export interface MapStageLayout {
     win: { x: number; y: number };
     size: { width: number; height: number };
     pxPerUnit: number;
+    /** see `StageSheet` */
+    detail: number;
     rotated: boolean;
     phone: boolean;
     window: GridWindow | null;

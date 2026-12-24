@@ -210,7 +210,11 @@ export function useBattleMapFrame(
         view.isDM,
     ]);
 
+    /** Sheet pixels per stage pixel: with the camera on, sheets are laid out at the working zoom, not at the whole map. */
+    const detail = (cameraMode && frame?.focusZoom) || 1;
+
     return {
+        detail,
         win,
         fit,
         fitAll,

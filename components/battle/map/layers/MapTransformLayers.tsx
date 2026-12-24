@@ -16,6 +16,7 @@ interface Props {
     renderedFit: Fit;
     offset: { x: number; y: number };
     zoom: number;
+    detail: number;
     children: ReactNode;
 }
 
@@ -25,6 +26,7 @@ export function MapTransformLayers({
     renderedFit,
     offset,
     zoom,
+    detail,
     children,
 }: Props) {
     return (
@@ -53,7 +55,7 @@ export function MapTransformLayers({
                         : undefined
                 }
             >
-                <MapZoomContext.Provider value={bucketZoom(zoom)}>
+                <MapZoomContext.Provider value={bucketZoom(zoom) / detail}>
                     {children}
                 </MapZoomContext.Provider>
             </div>

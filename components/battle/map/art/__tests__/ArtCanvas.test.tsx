@@ -83,6 +83,33 @@ describe('ArtCanvas', () => {
         expect(paintScene.mock.calls.every((c) => c[1].clip)).toBe(true);
     });
 
+    it('a new map object of the same size does not repaint', async () => {
+        const state = art(emptyScene(), 0);
+
+        const { rerender } = render(<ArtCanvas map={map} art={state} cellPx={20} />);
+
+        await flush();
+        paintScene.mockClear();
+        rerender(<ArtCanvas map={{ ...map }} art={state} cellPx={20} />);
+        await flush();
+
+        expect(paintScene).not.toHaveBeenCalled();
+    });
+
+    it('a resized map repaints everything, the cleared canvas does not stay blank', async () => {
+        const state = art({ ...emptyScene(), floors: { '0:0': floorChunk() } }, 0);
+
+        const { rerender } = render(<ArtCanvas map={map} art={state} cellPx={20} />);
+
+        await flush();
+        paintScene.mockClear();
+        rerender(<ArtCanvas map={{ ...map, cols: 48 }} art={state} cellPx={20} />);
+        await flush();
+
+        expect(paintScene).toHaveBeenCalledTimes(1);
+        expect(paintScene.mock.calls[0][1].clip).toBeUndefined();
+    });
+
     it('a light change repaints everything', async () => {
         const a = emptyScene();
 

@@ -3,7 +3,11 @@ import { useCallback, useMemo, useState } from 'react';
 import { MapHitFloat } from '../tokens/MapHitFloat';
 import { MapToken } from '../tokens/MapToken';
 import { MapTokenHud } from '../tokens/MapTokenHud';
-import { tokenPortraitPx } from '../tokens/token-box';
+import {
+    MIN_LINE_BOX_PX,
+    tokenBoxPx,
+    tokenPortraitPx,
+} from '../tokens/token-box';
 import type { PlacedToken } from '../tokens/useMapStageTokens';
 import { useMapZoom } from './map-zoom-context';
 
@@ -117,6 +121,7 @@ export function MapTokensLayer({
                                     : placement
                             }
                             exact={hud?.exact ?? false}
+                            tiny={tokenBoxPx(placement) * zoom < MIN_LINE_BOX_PX}
                             raised={
                                 view?.selectedId === id ||
                                 view?.currentId === id

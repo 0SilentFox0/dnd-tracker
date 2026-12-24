@@ -35,12 +35,17 @@ export interface MapPlacement {
     hovered?: boolean;
 }
 
+export const tokenBoxPx = (placement: MapPlacement) =>
+    placement.box.size * placement.pxPerUnit;
+
+/** Below this many screen pixels a token has no room for its HP line. */
+export const MIN_LINE_BOX_PX = 20;
+
 export const tokenPortraitPx = (placement: MapPlacement, phone: boolean) =>
     Math.max(
         12,
         Math.round(
-            placement.box.size *
-                placement.pxPerUnit *
+            tokenBoxPx(placement) *
                 portraitLayout(placement.cells ?? 1, phone).share
         )
     );

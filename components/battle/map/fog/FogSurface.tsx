@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 
 import {
+    type FogCanvasSetup,
     type FogQuality,
     useCloudMotion,
     useFogCanvas,
@@ -113,13 +114,22 @@ export function FogSurface({
         [cols, rows, visible, explored, kind]
     );
 
-    const full = mapPixelSize({ cols, rows }, cellPx, kind);
+    const { width: fullW, height: fullH } = mapPixelSize(
+        { cols, rows },
+        cellPx,
+        kind
+    );
 
-    const area = hex ? { x: 0, y: 0, cols, rows } : clampWindow(grid);
+    const {
+        x: areaX,
+        y: areaY,
+        cols: areaCols,
+        rows: areaRows,
+    } = hex ? { x: 0, y: 0, cols, rows } : clampWindow(grid);
 
-    const areaW = hex ? full.width : area.cols * cellPx;
+    const areaW = hex ? fullW : areaCols * cellPx;
 
-    const areaH = hex ? full.height : area.rows * cellPx;
+    const areaH = hex ? fullH : areaRows * cellPx;
 
     const motionRef = useCloudMotion(quality === 'live');
 
@@ -129,12 +139,11 @@ export function FogSurface({
         visibleRef.current = visible;
     });
 
-    useFogCanvas(
-        canvasRef,
+    const setup = useCallback<FogCanvasSetup>(
         ({ canvas, ctx }) => {
             const feathered = featherMask(mask);
 
-            if (!feathered || area.cols <= 0 || area.rows <= 0) return null;
+            if (!feathered || areaCols <= 0 || areaRows <= 0) return null;
 
             const scale = fogDprScale(MAX_DPR) * (compact ? 0.5 : 1);
 
@@ -185,19 +194,19 @@ export function FogSurface({
                     0,
                     0,
                     height / areaH,
-                    (-area.x * cellPx * width) / areaW,
-                    (-area.y * cellPx * height) / areaH
+                    (-areaX * cellPx * width) / areaW,
+                    (-areaY * cellPx * height) / areaH
                 );
 
                 if (quality === 'flat') {
                     ctx.fillStyle = palette.flat;
-                    ctx.fillRect(0, 0, full.width, full.height);
+                    ctx.fillRect(0, 0, fullW, fullH);
                 } else {
                     const cloud = motion?.render(seconds, palette)
                         ? motion.canvas
                         : cloudTexture(palette);
 
-                    if (cloud) drawCover(ctx, cloud, full.width, full.height);
+                    if (cloud) drawCover(ctx, cloud, fullW, fullH);
                 }
 
                 ctx.globalCompositeOperation = 'destination-out';
@@ -209,8 +218,8 @@ export function FogSurface({
                     mask.height,
                     0,
                     0,
-                    full.width,
-                    full.height
+                    fullW,
+                    fullH
                 );
                 ctx.globalCompositeOperation = 'source-over';
             };
@@ -240,22 +249,23 @@ export function FogSurface({
             mask,
             quality,
             compact,
-            paletteVersion,
-            cols,
-            rows,
             cellPx,
-            kind,
-            full.width,
-            full.height,
+            fullW,
+            fullH,
             areaW,
             areaH,
-            area.x,
-            area.y,
-            area.cols,
-            area.rows,
-        ],
-        { offscreen: 'skip' }
+            areaX,
+            areaY,
+            areaCols,
+            areaRows,
+            motionRef,
+        ]
     );
+
+    useFogCanvas(canvasRef, setup, {
+        offscreen: 'skip',
+        version: paletteVersion,
+    });
 
     return (
         <canvas
@@ -265,8 +275,8 @@ export function FogSurface({
             data-fog-quality={quality}
             className="pointer-events-none absolute"
             style={{
-                left: area.x * cellPx,
-                top: area.y * cellPx,
+                left: areaX * cellPx,
+                top: areaY * cellPx,
                 width: areaW,
                 height: areaH,
             }}
