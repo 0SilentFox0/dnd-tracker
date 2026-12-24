@@ -1,3 +1,5 @@
+import { defineAddon } from '@/lib/utils/rules/systems/compose';
+import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 import {
     cleanseFear,
     isAfraid,
@@ -24,9 +26,6 @@ import {
     PSYCHOLOGY,
     redactPsychologySlot,
 } from '@/systems/wfrppsychology/rules/state';
-
-import { defineAddon } from '@/lib/utils/rules/systems/compose';
-import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 
 export const WFRPPSYCHOLOGY_MODULE = defineAddon<RuleSystemDefinition>(() => ({
     ext: {

@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { bookExample } from '@/systems/wfrp/__tests__/canon/book-example';
-
 import {
     AttackType,
     CombatStatus,
@@ -9,6 +7,7 @@ import {
 } from '@/lib/constants/battle';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { type Ruleset, RulesetSchema } from '@/lib/utils/rules/schema';
+import { bookExample } from '@/systems/wfrp/__tests__/canon/book-example';
 import { attackOf } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import {
@@ -19,13 +18,13 @@ import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
 import { resolveWfrpAttack } from '@/systems/wfrp/rules/combat/resolve-attack';
 import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
-import { psychologyState, withPsychologyState } from '@/systems/wfrppsychology/rules/state';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
 import { isAfraid, isAfraidOf } from '@/systems/wfrppsychology/rules/fear';
 import {
     wfrpFearRound,
     wfrpPsychology,
 } from '@/systems/wfrppsychology/rules/psychology';
+import { psychologyState, withPsychologyState } from '@/systems/wfrppsychology/rules/state';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 const RULES = { edition: { preset: 'canon5e' } } as unknown as Ruleset;

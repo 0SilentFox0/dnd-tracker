@@ -1,8 +1,5 @@
 import { z } from 'zod';
 
-import { mayFrenzy } from '@/systems/wfrppsychology/rules/frenzy';
-import { tryEnterFrenzy } from '@/systems/wfrppsychology/rules/passions';
-
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { newBattleAction } from '@/lib/utils/battle/common/new-action';
 import {
@@ -17,6 +14,8 @@ import {
 } from '@/lib/utils/battle/kit';
 import { rngOf } from '@/lib/utils/common/rng';
 import { editionOf, WFRP_ERRORS } from '@/systems/wfrp/rules/public';
+import { mayFrenzy } from '@/systems/wfrppsychology/rules/frenzy';
+import { tryEnterFrenzy } from '@/systems/wfrppsychology/rules/passions';
 
 export const frenzySchema = z
     .object({

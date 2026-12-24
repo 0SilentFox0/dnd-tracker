@@ -1,7 +1,7 @@
 import { inPlay, replaceParticipant } from '@/lib/utils/battle/kit';
 import type { AfterAttackHook } from '@/lib/utils/rules/systems/types';
-import { passionsOf } from '@/systems/wfrppsychology/rules/passions/table';
 import { editionOf, inGroup } from '@/systems/wfrp/rules/public';
+import { passionsOf } from '@/systems/wfrppsychology/rules/passions/table';
 import { psychologyState, withPsychologyState } from '@/systems/wfrppsychology/rules/state';
 
 /** A blow that drops a member of a `slAfterKill` Hatred group marks it on the attacker; a mark whose Hatred is gone is dropped (p227) */

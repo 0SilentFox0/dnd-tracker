@@ -1,8 +1,5 @@
 import { z } from 'zod';
 
-import { isFrenzied } from '@/systems/wfrppsychology/rules/frenzy';
-import { animosityToward, hatesTarget } from '@/systems/wfrppsychology/rules/passions';
-
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { newBattleAction } from '@/lib/utils/battle/common/new-action';
 import {
@@ -19,8 +16,10 @@ import {
 import { applyMainActionUsed } from '@/lib/utils/battle/participant/helpers';
 import { rngOf } from '@/lib/utils/common/rng';
 import { armourPenaltyFor, COOL_REF, coolTarget, editionOf, isPsychImmune, participantChars, resolveModeSources, resolvePercentileTest, selfModes, selfSlMod, selfTest, selfTestMod, skillTarget, WFRP_ERRORS } from '@/systems/wfrp/rules/public';
-import { psychologyState, withPsychologyState } from '@/systems/wfrppsychology/rules/state';
 import { requireOwnTurnActor } from '@/systems/wfrp/server/public';
+import { isFrenzied } from '@/systems/wfrppsychology/rules/frenzy';
+import { animosityToward, hatesTarget } from '@/systems/wfrppsychology/rules/passions';
+import { psychologyState, withPsychologyState } from '@/systems/wfrppsychology/rules/state';
 
 export const intimidateSchema = z
     .object({

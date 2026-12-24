@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { bookExample } from '@/systems/wfrp/__tests__/canon/book-example';
-
 import {
     AttackType,
     CombatStatus,
@@ -13,6 +11,7 @@ import {
     spendFromPool,
 } from '@/lib/utils/battle/attack/attacks-left';
 import { type Ruleset, RulesetSchema } from '@/lib/utils/rules/schema';
+import { bookExample } from '@/systems/wfrp/__tests__/canon/book-example';
 import { withStats } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { attackOf } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { WFRP_EFFECT_SCHEMAS } from '@/systems/wfrp/rules/ability-effects';
@@ -24,13 +23,13 @@ import { resolveWfrpAttack } from '@/systems/wfrp/rules/combat/resolve-attack';
 import { applyWfrpCondition } from '@/systems/wfrp/rules/conditions/apply';
 import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
-import { psychologyState, withPsychologyState } from '@/systems/wfrppsychology/rules/state';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
 import { inGroup } from '@/systems/wfrp/rules/traits/creature-group';
 import { isAfraid } from '@/systems/wfrppsychology/rules/fear';
 import { isFrenzied } from '@/systems/wfrppsychology/rules/frenzy';
 import { hatesTarget, wfrpFrenzyReset, wfrpFrenzyRoundStart, wfrpFrenzyTurnStart, wfrpPassionsJoin, wfrpPassionsRoundStart } from '@/systems/wfrppsychology/rules/passions';
 import { wfrpPsychology } from '@/systems/wfrppsychology/rules/psychology';
+import { psychologyState, withPsychologyState } from '@/systems/wfrppsychology/rules/state';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 const RULES = { edition: { preset: 'canon5e' } } as unknown as Ruleset;

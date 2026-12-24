@@ -7,13 +7,13 @@ import {
 } from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
+import { applyWfrpCondition, conditionLevel, editionOf, groupLabel, inGroup, isPsychImmune, norm, psychologyOf, selfTest, willTarget } from '@/systems/wfrp/rules/public';
 import { isFrenzied, nearestFoes } from '@/systems/wfrppsychology/rules/frenzy';
 import { compelTargets, passionsOf } from '@/systems/wfrppsychology/rules/passions/table';
+import { psychologyState, withPsychologyState } from '@/systems/wfrppsychology/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
-import { applyWfrpCondition, conditionLevel, editionOf, groupLabel, inGroup, isPsychImmune, norm, psychologyOf, selfTest, willTarget } from '@/systems/wfrp/rules/public';
-import { psychologyState, withPsychologyState } from '@/systems/wfrppsychology/rules/state';
 
 const extendedOf = (rules?: Ruleset) =>
     editionOf(rules).psychologyModel === 'extended';

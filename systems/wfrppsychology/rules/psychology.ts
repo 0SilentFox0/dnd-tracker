@@ -1,9 +1,3 @@
-import { fearRollMods } from '@/systems/wfrppsychology/rules/fear-mods';
-import { fearTestBase } from '@/systems/wfrppsychology/rules/fear-test';
-import { fearlessOf } from '@/systems/wfrppsychology/rules/fearless';
-import { isFrenzied } from '@/systems/wfrppsychology/rules/frenzy';
-import { hatesTarget } from '@/systems/wfrppsychology/rules/passions';
-
 import {
     dynamicTextRef,
     inPlay,
@@ -13,11 +7,16 @@ import {
 } from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
+import { applyWfrpCondition, EDITION_PROFILES, editionOf, type EditionProfile, FEAR_REF, frightensUndead, isPsychImmune, isSuccess, isUndead, PSYCHOLOGY_PASS_SL, type PsychologyKind, psychologyOf, resolvePercentileTest, selfSlMod, selfTest, selfTestMod } from '@/systems/wfrp/rules/public';
+import { fearRollMods } from '@/systems/wfrppsychology/rules/fear-mods';
+import { fearTestBase } from '@/systems/wfrppsychology/rules/fear-test';
+import { fearlessOf } from '@/systems/wfrppsychology/rules/fearless';
+import { isFrenzied } from '@/systems/wfrppsychology/rules/frenzy';
+import { hatesTarget } from '@/systems/wfrppsychology/rules/passions';
+import { type FearEntry, psychologyState, withPsychologyState } from '@/systems/wfrppsychology/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
-import { applyWfrpCondition, EDITION_PROFILES, editionOf, type EditionProfile, FEAR_REF, frightensUndead, isPsychImmune, isSuccess, isUndead, PSYCHOLOGY_PASS_SL, type PsychologyKind, psychologyOf, resolvePercentileTest, selfSlMod, selfTest, selfTestMod } from '@/systems/wfrp/rules/public';
-import { type FearEntry, psychologyState, withPsychologyState } from '@/systems/wfrppsychology/rules/state';
 
 interface Threat {
     kind: PsychologyKind;

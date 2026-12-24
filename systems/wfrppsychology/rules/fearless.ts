@@ -1,7 +1,7 @@
 
 import { resolvedAbilitiesOf } from '@/lib/utils/battle/kit';
-import type { BattleParticipant } from '@/types/battle';
 import { inGroup, traitEffects } from '@/systems/wfrp/rules/public';
+import type { BattleParticipant } from '@/types/battle';
 
 /** Unafraid: no Fear or Terror from enemies of the chosen group (p119) */
 export const fearlessOf = (

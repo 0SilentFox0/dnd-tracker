@@ -7,11 +7,11 @@ import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/ke
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
 import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
-import { psychologyState, withPsychologyState } from '@/systems/wfrppsychology/rules/state';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
 import { groupKey, groupLabel, inGroup, norm } from '@/systems/wfrp/rules/traits/creature-group';
-import { animosityDue, animosityToward, compelTargets, groupsOf, hatesTarget, HATRED_SL_BONUS, passionsOf, releasePassion, tryEnterFrenzy, ventAnimosity, ventOnAttack, wfrpFrenzyRoundStart, wfrpFrenzyTurnStart, wfrpPassionsJoin, wfrpPassionsRoundStart } from '@/systems/wfrppsychology/rules/passions';
 import { isPsychImmune } from '@/systems/wfrp/rules/traits/psych-immune';
+import { animosityDue, animosityToward, compelTargets, groupsOf, hatesTarget, HATRED_SL_BONUS, passionsOf, releasePassion, tryEnterFrenzy, ventAnimosity, ventOnAttack, wfrpFrenzyRoundStart, wfrpFrenzyTurnStart, wfrpPassionsJoin, wfrpPassionsRoundStart } from '@/systems/wfrppsychology/rules/passions';
+import { psychologyState, withPsychologyState } from '@/systems/wfrppsychology/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 
 const canon = RulesetSchema.parse({

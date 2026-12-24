@@ -1,12 +1,11 @@
-import { isAfraid } from '@/systems/wfrppsychology/rules/fear';
-
 import { inPlay } from '@/lib/utils/battle/kit';
-import type { BattleParticipant } from '@/types/battle';
 import { conditionLevel, coolTarget, hasTalent, participantChars, skillTarget } from '@/systems/wfrp/rules/public';
+import { isAfraid } from '@/systems/wfrppsychology/rules/fear';
 import {
     psychologyState,
     withPsychologyState,
 } from '@/systems/wfrppsychology/rules/state';
+import type { BattleParticipant } from '@/types/battle';
 
 export const markWarLeader = (
     ally: BattleParticipant,

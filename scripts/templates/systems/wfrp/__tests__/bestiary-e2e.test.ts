@@ -27,8 +27,8 @@ import {
     slotStats,
 } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
-import { psychologyState } from '@/systems/wfrppsychology/rules/state';
 import { must } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
+import { psychologyState } from '@/systems/wfrppsychology/rules/state';
 
 fakeModule('@/lib/db', () => ({ prisma: { race: { findFirst: vi.fn() } } }));
 

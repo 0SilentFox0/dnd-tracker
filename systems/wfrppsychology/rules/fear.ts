@@ -1,11 +1,10 @@
-import { isFrenzied } from '@/systems/wfrppsychology/rules/frenzy';
-
 import { textRef } from '@/lib/utils/battle/kit';
-import type { BattleParticipant } from '@/types/battle';
+import { isFrenzied } from '@/systems/wfrppsychology/rules/frenzy';
 import {
     psychologyState,
     withPsychologyState,
 } from '@/systems/wfrppsychology/rules/state';
+import type { BattleParticipant } from '@/types/battle';
 
 export const isAfraid = (p: BattleParticipant): boolean =>
     !isFrenzied(p) && Object.keys(psychologyState(p).fear ?? {}).length > 0;

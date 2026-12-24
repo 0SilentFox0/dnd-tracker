@@ -9,12 +9,12 @@ import {
 } from '@/lib/hooks/battle';
 import { inPlay } from '@/lib/utils/abilities/engine/core/participants';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
+import { editionOf, groupLabel } from '@/systems/wfrp/rules/public';
 import { frenzyOp, intimidateOp, passionOp } from '@/systems/wfrppsychology/api/battle';
 import { isFrenzied, mayFrenzy } from '@/systems/wfrppsychology/rules/frenzy';
 import { animosityDue, hatesTarget } from '@/systems/wfrppsychology/rules/passions';
-import type { BattleParticipant } from '@/types/battle';
-import { editionOf, groupLabel } from '@/systems/wfrp/rules/public';
 import { psychologyState } from '@/systems/wfrppsychology/rules/state';
+import type { BattleParticipant } from '@/types/battle';
 
 export interface PsychologyPanel {
     canFrenzy: boolean;

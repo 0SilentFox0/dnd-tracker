@@ -1,9 +1,8 @@
-import { animosityDue } from '@/systems/wfrppsychology/rules/passions';
-
 import { findParticipant } from '@/lib/utils/battle/kit';
 import { modeBlockedText } from '@/lib/utils/battle/modes/server';
 import type { ActGate } from '@/lib/utils/rules/systems/types';
 import { editionOf, WFRP_ERRORS } from '@/systems/wfrp/rules/public';
+import { animosityDue } from '@/systems/wfrppsychology/rules/passions';
 
 /** Unvented Animosity keeps the turn open: insult, provoke or attack the group first, or the GM releases (p183) */
 export const wfrpPsychologyGate: ActGate = (scope, id, { phase }) => {

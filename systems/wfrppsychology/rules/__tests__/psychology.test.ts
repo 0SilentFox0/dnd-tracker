@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { wfrpPsychology } from '@/systems/wfrppsychology/rules/psychology';
-import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
-
 import { ParticipantSide } from '@/lib/constants/battle';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
 import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
+import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
+import { wfrpPsychology } from '@/systems/wfrppsychology/rules/psychology';
 import { type PsychologyState, psychologyState, withPsychologyState } from '@/systems/wfrppsychology/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 

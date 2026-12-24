@@ -3,7 +3,6 @@ import { cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useDispelPanel } from '../magic/useDispelPanel';
-import { usePsychologyPanel } from '@/systems/wfrppsychology/hooks/usePsychologyPanel';
 import { useMomentumPanel } from '../useMomentumPanel';
 
 import { AttackType } from '@/lib/constants/battle';
@@ -18,6 +17,7 @@ import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { slotOf } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
+import { usePsychologyPanel } from '@/systems/wfrppsychology/hooks/usePsychologyPanel';
 import type { BattleParticipant } from '@/types/battle';
 
 afterEach(() => {

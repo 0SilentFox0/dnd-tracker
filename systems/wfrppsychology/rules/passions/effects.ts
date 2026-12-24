@@ -1,11 +1,11 @@
 import { inPlay } from '@/lib/utils/battle/kit';
+import { inGroup, psychBlocked } from '@/systems/wfrp/rules/public';
 import { isAfraid } from '@/systems/wfrppsychology/rules/fear';
 import { isFrenzied } from '@/systems/wfrppsychology/rules/frenzy';
 import { compelTargets, groupsOf } from '@/systems/wfrppsychology/rules/passions/table';
+import { psychologyState, withPsychologyState } from '@/systems/wfrppsychology/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
-import { inGroup, psychBlocked } from '@/systems/wfrp/rules/public';
-import { psychologyState, withPsychologyState } from '@/systems/wfrppsychology/rules/state';
 
 const isAnimosity = (e: { kind?: string }) => e.kind === 'animosity';
 

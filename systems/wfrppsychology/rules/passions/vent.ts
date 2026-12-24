@@ -1,6 +1,5 @@
-import { ventOnAttack } from '@/systems/wfrppsychology/rules/passions/effects';
-
 import type { AfterAttackHook } from '@/lib/utils/rules/systems/types';
+import { ventOnAttack } from '@/systems/wfrppsychology/rules/passions/effects';
 
 /** A strike at the disliked group vents the attacker's Animosity (p183) */
 export const wfrpVentAfterAttack: AfterAttackHook = (ctx) => {

@@ -10,6 +10,7 @@ import type {
     ResolveAttackCtx,
     TurnStateReset,
 } from '@/lib/utils/rules/systems/types';
+import { editionOf, groupLabel, inGroup, WFRP_ERRORS, wfrpState } from '@/systems/wfrp/rules/public';
 import {
     FRENZY_DAMAGE_BONUS,
     frenzyMoveAllowed,
@@ -21,7 +22,6 @@ import {
     compelTargets,
     hatredSl,
 } from '@/systems/wfrppsychology/rules/passions/table';
-import { editionOf, groupLabel, inGroup, WFRP_ERRORS, wfrpState } from '@/systems/wfrp/rules/public';
 import { psychologyState } from '@/systems/wfrppsychology/rules/state';
 
 const FURY_DIE = 10;

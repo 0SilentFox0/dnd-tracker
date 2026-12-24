@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { bookExample } from '@/systems/wfrp/__tests__/canon/book-example';
-
 import '@/lib/server/systems/registry';
 import {
     AttackType,
@@ -10,21 +8,22 @@ import {
 import { context } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { type Ruleset, RulesetSchema } from '@/lib/utils/rules/schema';
+import { bookExample } from '@/systems/wfrp/__tests__/canon/book-example';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { assertWfrpAction } from '@/systems/wfrp/rules/combat/assert-action';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
-import { psychologyState, withPsychologyState } from '@/systems/wfrppsychology/rules/state';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
 import { groupKey, inGroup } from '@/systems/wfrp/rules/traits/creature-group';
+import { wfrpOnMoveEnd } from '@/systems/wfrp/rules/turn/move-end';
 import {
     frenzyMoveAllowed,
     nearestFoes,
 } from '@/systems/wfrppsychology/rules/frenzy';
 import { tryEnterFrenzy, wfrpFrenzyTurnStart, wfrpPassionsJoin, wfrpPassionsRoundStart } from '@/systems/wfrppsychology/rules/passions';
 import { wfrpVentAfterAttack } from '@/systems/wfrppsychology/rules/passions/vent';
-import { wfrpOnMoveEnd } from '@/systems/wfrp/rules/turn/move-end';
 import { wfrpPsychologyGate } from '@/systems/wfrppsychology/rules/psychology-gate';
+import { psychologyState, withPsychologyState } from '@/systems/wfrppsychology/rules/state';
 import { frenzyMutation } from '@/systems/wfrppsychology/server/frenzy-mutation';
 import { intimidateMutation } from '@/systems/wfrppsychology/server/intimidate-mutation';
 import { passionMutation } from '@/systems/wfrppsychology/server/passion-mutation';
