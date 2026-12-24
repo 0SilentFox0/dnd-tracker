@@ -1,12 +1,14 @@
 'use client';
 
-import { useCallback, useMemo, useRef } from 'react';
+import { useMemo, useRef } from 'react';
 
 import { MapCameraControls } from './camera/MapCameraControls';
 import { MapMinimap } from './camera/MapMinimap';
 import { useBattleMapCamera } from './camera/useBattleMapCamera';
 import { MapBleed } from './layers/MapBleed';
 import { MapTransformLayers } from './layers/MapTransformLayers';
+import { useStageEditing } from './stage/useStageEditing';
+import { useStageLayout } from './stage/useStageLayout';
 import { ATTACK_CURSOR } from './tokens/attack-cursors';
 import { WeatherLayer } from './weather/WeatherLayer';
 import type {
@@ -15,30 +17,21 @@ import type {
     BattleMapProps,
 } from './battle-map-types';
 import { MapStage } from './MapStage';
-import { useBattleMapFrame } from './useBattleMapFrame';
+import { type BattleMapFrame, useBattleMapFrame } from './useBattleMapFrame';
 
 import './battle-map.css';
 import { modeUiOf } from '@/components/battle/modes';
 import {
-    useGridWindow,
     useMapHover,
-    useRevealListener,
+    useMapPainting,
+    useMapReveal,
     useScrollToCurrent,
-    useStrokePaint,
 } from '@/lib/hooks/battle';
 import { useElementSize } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
-import {
-    cellPointPx,
-    followTarget,
-    minimapViewport,
-} from '@/lib/utils/battle/camera';
-import { gridOf, mapSize } from '@/lib/utils/battle/grid';
-import type {
-    BattleMapActions,
-    BattleMapView,
-    GridPoint,
-} from '@/types/battle-grid';
+import { minimapViewport } from '@/lib/utils/battle/camera';
+import { gridOf } from '@/lib/utils/battle/grid';
+import type { BattleMapActions, BattleMapView } from '@/types/battle-grid';
 
 export type { BattleMapActions, BattleMapView };
 export type { BattleMapEditing, BattleMapLook, BattleMapProps };
@@ -46,6 +39,21 @@ export type { BattleMapEditing, BattleMapLook, BattleMapProps };
 const NO_EDITING: BattleMapEditing = {};
 
 const NO_LOOK: BattleMapLook = {};
+
+/** A map larger than the screen scrolls; centring would clip its edge; scrollbar gutter reserved so the width doesn't jump. */
+const outerClass = (
+    { cameraMode, scrolls, scrollsX, scrollsY }: BattleMapFrame,
+    phone: boolean
+) => {
+    if (cameraMode) return 'items-center justify-center';
+
+    return cn(
+        phone || scrolls ? 'overflow-auto' : 'overflow-hidden',
+        phone && '[scrollbar-gutter:stable]',
+        scrollsX ? 'justify-start' : 'justify-center',
+        scrollsY ? 'items-start' : phone ? 'items-end' : 'items-center'
+    );
+};
 
 export function BattleMap({
     map,
@@ -58,62 +66,18 @@ export function BattleMap({
 }: BattleMapProps) {
     const { tiles, className, hideCameraControls } = look;
 
-    const { clickableBlocked, showBlocked, strokeTool, showDefaultBackground } =
-        editing;
-
-    const edges = editing.edges ?? null;
-
-    const doors = editing.doors ?? null;
-
-    const { doorLocks } = editing;
-
-    const terrainPainting = Boolean(strokeTool && actions?.onStroke);
-
-    const fogPainting = Boolean(
-        editing.fog?.active &&
-            (editing.fog.brush === 'brush' || editing.fog.brush === 'erase')
-    );
-
-    const lookEditing = editing.look ?? null;
-
-    const lookStroke = lookEditing?.stroke ?? null;
-
-    const painting = terrainPainting || fogPainting || !!lookStroke;
-
-    const drawing = painting || edges !== null || !!editing.fog?.active;
-
-    const modeTools = editing.mode ?? null;
-
     const ui = modeUiOf(map);
 
     const { cols, rows } = map;
 
     const grid = gridOf(map);
 
-    const size = useMemo(
-        () => mapSize({ cols, rows }, grid),
-        [cols, rows, grid]
-    );
-
     const { ref: outerRef, size: avail } = useElementSize<HTMLDivElement>({
         contentBox: true,
     });
 
-    const onPaintStroke = useCallback(
-        (cells: GridPoint[]) => {
-            if (lookStroke) lookStroke(cells);
-            else if (fogPainting) editing.fog?.onStroke(cells);
-            else actions?.onStroke?.(cells);
-        },
-        [lookStroke, fogPainting, editing.fog, actions]
-    );
-
-    const { svgRef, preview, onStrokeStart } = useStrokePaint({
-        painting,
-        dims: { cols, rows },
-        grid,
-        onStroke: onPaintStroke,
-    });
+    const { painting, drawing, svgRef, preview, onStrokeStart } =
+        useMapPainting({ dims: { cols, rows }, grid, tools: editing, actions });
 
     const lockCells =
         view?.camera && !view.camera.isDM && ui?.playerWindow
@@ -122,49 +86,38 @@ export function BattleMap({
 
     const locked = lockCells !== null;
 
-    const {
-        win,
-        fitAll,
-        renderedFit,
-        cameraMode,
-        scrollsX,
-        scrollsY,
-        scrolls,
-        pxPerUnit,
-        frame,
-        box,
-    } = useBattleMapFrame(map, avail, phone, grid, {
+    const mapFrame = useBattleMapFrame(map, avail, phone, grid, {
         isDM: !!view?.camera?.isDM,
         lockCells,
     });
 
+    const { win, cameraMode, scrolls, pxPerUnit, frame } = mapFrame;
+
+    const { rotated } = mapFrame.renderedFit;
+
     const containerRef = useRef<HTMLDivElement>(null);
 
-    const { camera, zoomIn, zoomOut, cameraTarget, selfTarget } =
-        useBattleMapCamera({
-            frame,
-            cameraMode,
-            scrolls,
-            drawing,
-            modeTools,
-            containerRef,
-            view,
-            participants,
-            win,
-            pxPerUnit,
-            grid,
-            phone,
-            rotated: renderedFit.rotated,
-            locked,
-        });
-
-    const { zoom, x, y } = camera.camera;
-
-    const offset = useMemo(() => ({ x, y }), [x, y]);
+    const {
+        camera,
+        zoom,
+        offset,
+        zoomIn,
+        zoomOut,
+        canRecenter,
+        userMoved,
+    } = useBattleMapCamera({
+        mapFrame,
+        drawing,
+        modeTools: editing.mode ?? null,
+        containerRef,
+        view,
+        participants,
+        grid,
+        phone,
+        locked,
+    });
 
     const { bind, wasDragged } = camera;
-
-    const modeView = view?.mode;
 
     const attackCursor =
         useMapHover(view?.hover, (h) => h.trajectory?.kind) ?? view?.trajectory?.kind;
@@ -176,146 +129,49 @@ export function BattleMap({
         scrolls && !cameraMode && (view?.camera?.follow ?? true)
     );
 
-    const { focusPoint } = camera;
-
-    const reveal = useCallback(
-        (id: string) => {
-            if (cameraMode) {
-                const t = followTarget(id, participants, grid);
-
-                if (t)
-                    focusPoint(
-                        cellPointPx(
-                            t.anchor,
-                            t.size,
-                            win,
-                            pxPerUnit,
-                            renderedFit.rotated,
-                            grid
-                        ),
-                        {
-                            animate: true,
-                        }
-                    );
-
-                return;
-            }
-
-            const outer = outerRef.current;
-
-            const token = containerRef.current?.querySelector(
-                `[data-fx-participant="${id}"][data-fx-anchor="map"]`
-            );
-
-            if (!outer || !token) return;
-
-            const t = token.getBoundingClientRect();
-
-            const o = outer.getBoundingClientRect();
-
-            outer.scrollBy({
-                left: t.left + t.width / 2 - (o.left + o.width / 2),
-                top: t.top + t.height / 2 - (o.top + o.height / 2),
-                behavior: 'smooth',
-            });
-        },
-        [
-            cameraMode,
-            participants,
-            focusPoint,
-            win,
-            pxPerUnit,
-            outerRef,
-            renderedFit.rotated,
-            grid,
-        ]
-    );
-
-    useRevealListener(reveal);
-
-    const gridWindow = useGridWindow({
-        svgRef,
-        viewportRef: cameraMode ? containerRef : outerRef,
-        deps: { zoom, offset, size, pxPerUnit, cells: { cols, rows }, grid },
+    useMapReveal({
+        outerRef,
+        containerRef,
+        participants,
+        focusPoint: cameraMode ? camera.focusPoint : null,
+        projection: { win, pxPerUnit, rotated, grid },
     });
 
-    const layout = useMemo(
-        () => ({
-            win,
-            size,
-            pxPerUnit,
-            rotated: renderedFit.rotated,
-            phone,
-            window: gridWindow,
-            tiles,
-        }),
-        [win, size, pxPerUnit, renderedFit.rotated, phone, gridWindow, tiles]
-    );
+    const layout = useStageLayout({
+        map,
+        view: mapFrame,
+        camera: { zoom, offset },
+        svgRef,
+        viewportRef: cameraMode ? containerRef : outerRef,
+        phone,
+        tiles,
+    });
 
-    const minimapLayout = useMemo(
-        () => ({ phone, rotated: renderedFit.rotated }),
-        [phone, renderedFit.rotated]
-    );
+    const minimapLayout = useMemo(() => ({ phone, rotated }), [phone, rotated]);
 
     const interaction = useMemo(
         () => ({ painting, preview, svgRef, onStrokeStart, wasDragged }),
         [painting, preview, svgRef, onStrokeStart, wasDragged]
     );
 
-    const stageEditing = useMemo(
-        () => ({
-            art: editing.art,
-            clickableBlocked,
-            showBlocked,
-            mode: modeTools,
-            look: lookEditing,
-            edges,
-            doors,
-            doorLocks,
-            dmView: editing.dmView,
-            lightViewers: editing.lightViewers,
-            showDefaultBackground,
-            fogActive: !!editing.fog?.active,
-            fog: editing.fog,
-        }),
-        [
-            clickableBlocked,
-            showBlocked,
-            modeTools,
-            lookEditing,
-            edges,
-            doors,
-            doorLocks,
-            editing.dmView,
-            editing.lightViewers,
-            showDefaultBackground,
-            editing.fog,
-            editing.art,
-        ]
-    );
+    const stageEditing = useStageEditing(editing);
 
     // swipe goes to the browser for scrolling only; zoom, pinch and terrain strokes are ours
     const touch =
         !cameraMode && scrolls && zoom === 1 && !drawing
-            ? cn(scrollsX && 'touch-pan-x', scrollsY && 'touch-pan-y')
+            ? cn(
+                  mapFrame.scrollsX && 'touch-pan-x',
+                  mapFrame.scrollsY && 'touch-pan-y'
+              )
             : 'touch-none';
 
     return (
-        // a map larger than the screen scrolls; centring would clip its edge; scrollbar gutter reserved so the width doesn't jump
         <div
             ref={outerRef}
             className={cn(
                 'flex h-full w-full',
                 'relative',
-                !cameraMode && (phone || scrolls) && 'overflow-auto',
-                !cameraMode && !phone && !scrolls && 'overflow-hidden',
-                !cameraMode && phone && '[scrollbar-gutter:stable]',
-                cameraMode
-                    ? 'items-center justify-center'
-                    : scrollsX
-                      ? 'justify-start'
-                      : 'justify-center',
-                cameraMode ? '' : scrollsY ? 'items-start' : phone ? 'items-end' : 'items-center',
+                outerClass(mapFrame, phone),
                 className
             )}
         >
@@ -331,8 +187,8 @@ export function BattleMap({
                         'cursor-(--attack-cursor)! **:cursor-(--attack-cursor)!'
                 )}
                 style={{
-                    width: box.width,
-                    height: box.height,
+                    width: mapFrame.box.width,
+                    height: mapFrame.box.height,
                     ...(attackCursor && {
                         '--attack-cursor': ATTACK_CURSOR[attackCursor],
                     }),
@@ -342,12 +198,12 @@ export function BattleMap({
             >
                 <MapBleed
                     sourceRef={containerRef}
-                    rotated={renderedFit.rotated}
+                    rotated={rotated}
                 />
                 <MapTransformLayers
                     cameraMode={cameraMode}
-                    fitAll={fitAll}
-                    renderedFit={renderedFit}
+                    fitAll={mapFrame.fitAll}
+                    renderedFit={mapFrame.renderedFit}
                     offset={offset}
                     zoom={zoom}
                 >
@@ -363,7 +219,7 @@ export function BattleMap({
                 </MapTransformLayers>
                 {ui?.MapOverlay && (
                     <ui.MapOverlay
-                        view={modeView ?? null}
+                        view={view?.mode ?? null}
                         participants={participants}
                     />
                 )}
@@ -375,10 +231,8 @@ export function BattleMap({
                     onZoomOut={zoomOut}
                     onRecenter={camera.recenter}
                     zoom={zoom}
-                    canRecenter={
-                        cameraMode ? !!selfTarget || !!cameraTarget : zoom > 1
-                    }
-                    userMoved={cameraMode ? camera.userMoved : zoom > 1}
+                    canRecenter={canRecenter}
+                    userMoved={userMoved}
                     phone={phone}
                 />
             )}

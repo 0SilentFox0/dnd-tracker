@@ -221,3 +221,5 @@ export function useBattleMapFrame(
         box,
     };
 }
+
+export type BattleMapFrame = ReturnType<typeof useBattleMapFrame>;
