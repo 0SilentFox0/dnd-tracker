@@ -8,7 +8,10 @@ import { ZoneExtrasEditor } from '@/components/spells/form/effects/ZoneExtrasEdi
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { type SpellZone, TARGETING_BOUNDS } from '@/lib/utils/spells/model/schema';
+import {
+    type SpellZone,
+    TARGETING_BOUNDS,
+} from '@/lib/utils/spells/model/schema';
 
 interface TemplateZoneFieldsProps {
     zone: SpellZone | undefined;

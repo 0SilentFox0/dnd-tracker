@@ -152,6 +152,42 @@ function IdentitySection({
     );
 }
 
+const gearTabs = (
+    { data, set }: ArtifactFields,
+    { hasWeapon, hasArmor }: { hasWeapon: boolean; hasArmor: boolean },
+    labels: { weapon: string; armor: string }
+): HudTab<ArtifactFormTabId>[] => [
+    ...(hasWeapon
+        ? [
+              {
+                  id: ARTIFACT_FORM_TAB.weapon,
+                  label: labels.weapon,
+                  content: (
+                      <ArtifactWeaponFields
+                          value={data.weapon}
+                          onChange={(w) => set('weapon', w)}
+                          bonusOnly={!!data.item?.property}
+                      />
+                  ),
+              },
+          ]
+        : []),
+    ...(hasArmor
+        ? [
+              {
+                  id: ARTIFACT_FORM_TAB.armor,
+                  label: labels.armor,
+                  content: (
+                      <ArtifactArmorFields
+                          value={data.armor ?? null}
+                          onChange={(a) => set('armor', a)}
+                      />
+                  ),
+              },
+          ]
+        : []),
+];
+
 export function ArtifactForm({
     campaignId,
     artifactSets,
@@ -222,35 +258,14 @@ export function ArtifactForm({
                 </div>
             ),
         },
-        ...(hasWeapon
-            ? [
-                  {
-                      id: ARTIFACT_FORM_TAB.weapon,
-                      label: t('artifacts.form.tabs.weapon'),
-                      content: (
-                          <ArtifactWeaponFields
-                              value={data.weapon}
-                              onChange={(w) => set('weapon', w)}
-                              bonusOnly={!!data.item?.property}
-                          />
-                      ),
-                  },
-              ]
-            : []),
-        ...(hasArmor
-            ? [
-                  {
-                      id: ARTIFACT_FORM_TAB.armor,
-                      label: t('artifacts.form.tabs.armor'),
-                      content: (
-                          <ArtifactArmorFields
-                              value={data.armor ?? null}
-                              onChange={(a) => set('armor', a)}
-                          />
-                      ),
-                  },
-              ]
-            : []),
+        ...gearTabs(
+            editor.form,
+            { hasWeapon, hasArmor },
+            {
+                weapon: t('artifacts.form.tabs.weapon'),
+                armor: t('artifacts.form.tabs.armor'),
+            }
+        ),
         {
             id: ARTIFACT_FORM_TAB.item,
             label: t('artifacts.form.tabs.item'),

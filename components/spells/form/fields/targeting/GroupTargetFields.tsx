@@ -74,7 +74,7 @@ export function GroupTargetFields({
                 {isCastValue(targeting.maxTargets) ? (
                     <p
                         id={id('targeting-max')}
-                        className="text-muted-foreground text-sm"
+                        className="text-sm text-muted-foreground"
                     >
                         {castLabel(targeting.maxTargets)}
                     </p>
