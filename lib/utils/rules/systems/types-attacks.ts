@@ -60,6 +60,17 @@ export interface ReachRules {
     rangedPenalties(p: BattleParticipant): boolean;
 }
 
+export interface DamagePartResult {
+    dice?: string;
+    flat?: number;
+}
+
+/** One contribution to the damage of an attack besides its weapon dice and ability modifier */
+export type DamagePart = (
+    p: BattleParticipant,
+    attack: BattleAttack
+) => DamagePartResult | null;
+
 export type DamageScaleKind = AttackType | 'magic';
 
 export interface DamageScale {

@@ -1,7 +1,6 @@
 import 'server-only';
 import { prisma } from '@/lib/server/systems/kit';
 import type { SystemAi } from '@/lib/server/systems/types';
-import type { Ruleset } from '@/lib/utils/rules/schema';
 import { value as characteristicValue } from '@/systems/wfrp/rules/characteristics/derive';
 import {
     foldCharacteristics,
@@ -77,7 +76,7 @@ type HeroRow = { characteristics?: unknown } & Record<string, unknown>;
 const heroViews = async (
     campaignId: string,
     rows: readonly HeroRow[],
-    rules: Pick<Ruleset, 'system'>
+    rules: Parameters<typeof wfrpServerExt>[0]
 ) => {
     const parts = await Promise.all(
         (wfrpServerExt(rules).aiHeroParts ?? []).map((part) =>

@@ -9,6 +9,7 @@ import type {
 import type {
     AttackAbilityResult,
     AttacksOf,
+    DamagePart,
     DamageScale,
     DamageScaleKind,
     ReachRules,
@@ -232,17 +233,6 @@ export interface LairRules {
     /** Message key of the refusal to use a lair action as a plain ability */
     rejectKey: string;
 }
-
-export interface DamagePartResult {
-    dice?: string;
-    flat?: number;
-}
-
-/** One contribution to the damage of an attack besides its weapon dice and ability modifier */
-export type DamagePart = (
-    p: BattleParticipant,
-    attack: BattleAttack
-) => DamagePartResult | null;
 
 export interface InspirationRules {
     /** How the die shows up in the roll-mode reasons */
