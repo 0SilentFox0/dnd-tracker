@@ -69,7 +69,7 @@ const abilityOf = (given: FogCase) => {
     act(() => result.current.pick(strike));
     act(() => result.current.aiming.choose('gob'));
 
-    return { inFog: result.current.aiming.inFog(foe), bonusAction };
+    return { unseen: result.current.aiming.unseenPlace(foe), bonusAction };
 };
 
 const coreOf = (given: FogCase) => {
@@ -108,9 +108,9 @@ describe('an enemy in the fog', () => {
     });
 
     it('cannot be picked for an ability', () => {
-        const { inFog, bonusAction } = abilityOf({});
+        const { unseen, bonusAction } = abilityOf({});
 
-        expect(inFog).toBe(true);
+        expect(unseen).toEqual(IN_FOG);
         expect(bonusAction).not.toHaveBeenCalled();
     });
 
@@ -128,9 +128,9 @@ describe.each(SEEN_CASES)('the pickers offer the enemy: %s', (_name, given) => {
     });
 
     it('ability', () => {
-        const { inFog, bonusAction } = abilityOf(given);
+        const { unseen, bonusAction } = abilityOf(given);
 
-        expect(inFog).toBe(false);
+        expect(unseen).toBeNull();
         expect(bonusAction).toHaveBeenCalled();
     });
 

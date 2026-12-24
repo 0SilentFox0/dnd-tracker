@@ -7,6 +7,7 @@ import '@/lib/test/install-systems';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { useSpellBook } from '@/lib/hooks/battle/spells/useSpellBook';
 import type { MapAim, MapPick } from '@/lib/utils/battle/interaction';
+import { IN_FOG } from '@/lib/utils/battle/validation/unseen-place';
 import type { BattleParticipant } from '@/types/battle';
 import type { FogMode, GridPoint } from '@/types/battle-grid';
 import type { BookSpell } from '@/types/spells';
@@ -133,7 +134,7 @@ describe.each(['dnd5e', 'wfrp'])('%s: the spell picker and the fog', (system) =>
 
             expect(book().state.targetIds).toEqual([]);
             expect(book().view.inRange(foe)).toBe(false);
-            expect(book().view.inFog(foe)).toBe(true);
+            expect(book().view.unseenPlace(foe)).toEqual(IN_FOG);
         }
     );
 
@@ -144,7 +145,7 @@ describe.each(['dnd5e', 'wfrp'])('%s: the spell picker and the fog', (system) =>
         act(() => book().actions.toggleTarget('gob'));
 
         expect(book().state.targetIds).toEqual(['gob']);
-        expect(book().view.inFog(foe)).toBe(false);
+        expect(book().view.unseenPlace(foe)).toBeNull();
     });
 
     it('the map offers an enemy in sight and takes the click', () => {

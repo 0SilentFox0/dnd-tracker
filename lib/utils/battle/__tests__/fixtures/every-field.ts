@@ -271,6 +271,7 @@ export const everyParticipant = (slots: {
         position: { x: 3, y: 4 },
         dormant: false,
         facing: 'n' as never,
+        litUnseen: true,
         escaped: false,
         mazeWakeRound: 2,
         movementUsed: 10,

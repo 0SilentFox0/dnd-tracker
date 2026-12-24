@@ -20,6 +20,7 @@ import { HUD_SURFACE, HudButton } from '@/components/hud';
 import { Label } from '@/components/ui/label';
 import { NumberInput } from '@/components/ui/number-input';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
+import { useText } from '@/lib/i18n/use-text';
 import { cn } from '@/lib/utils';
 import {
     canGoBack,
@@ -60,16 +61,20 @@ function BackCancel({ book, disabled }: { book: Book; disabled?: boolean }) {
     );
 }
 
-function blockReason(view: Book['view'], t: BattleParticipant) {
-    if (view.filteredOut(t)) return 'notSuitable';
-
-    return view.unseenPlace(t) ? 'unseenPlace' : 'outOfRange';
-}
-
 function TargetsStep({ book }: { book: Book }) {
     const tw = useTranslations('battleWizards.spell.cast');
 
+    const text = useText();
+
     const { state, view, actions } = book;
+
+    const blockReason = (t: BattleParticipant) => {
+        if (view.filteredOut(t)) return tw('notSuitable');
+
+        const unseen = view.unseenPlace(t);
+
+        return unseen ? text(unseen) : tw('outOfRange');
+    };
 
     return (
         <>
@@ -88,7 +93,7 @@ function TargetsStep({ book }: { book: Book }) {
                             trailing={
                                 !reachable && (
                                     <span className="ml-auto text-sm italic">
-                                        {tw(blockReason(view, t))}
+                                        {blockReason(t)}
                                     </span>
                                 )
                             }

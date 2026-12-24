@@ -12,6 +12,10 @@ import { SpellCastDialog } from '../SpellCastDialog';
 
 import { render } from '@/lib/i18n/test/render-uk';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
+import {
+    IN_FOG,
+    OUT_OF_SIGHT,
+} from '@/lib/utils/battle/validation/unseen-place';
 import type { BattleParticipant } from '@/types/battle';
 
 enableRealIntl();
@@ -36,12 +40,17 @@ it('says why a target cannot be chosen', () => {
             pick: { targetMode: 'single', diceSlots: [] },
         },
         view: {
-            targets: ['near', 'distant', 'ghost', 'undead'].map(named),
+            targets: ['near', 'distant', 'ghost', 'shade', 'undead'].map(named),
             slot: { options: [] },
             chain: [],
             inRange: is('near'),
             filteredOut: is('undead'),
-            inFog: is('ghost'),
+            unseenPlace: (p: BattleParticipant) =>
+                is('ghost')(p)
+                    ? IN_FOG
+                    : is('shade')(p)
+                      ? OUT_OF_SIGHT
+                      : null,
         },
         actions: { close: vi.fn(), back: vi.fn(), toggleTarget: vi.fn() },
     } as unknown as Props['book'];
@@ -57,5 +66,6 @@ it('says why a target cannot be chosen', () => {
     expect(row('near')).toEqual([false, undefined]);
     expect(row('distant')).toEqual([true, 'Поза дальністю']);
     expect(row('ghost')).toEqual([true, 'У тумані']);
+    expect(row('shade')).toEqual([true, 'Ціль поза полем зору']);
     expect(row('undead')).toEqual([true, 'Не підходить']);
 });

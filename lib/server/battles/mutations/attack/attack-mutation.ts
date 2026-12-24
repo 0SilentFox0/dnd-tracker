@@ -34,7 +34,10 @@ import { runAttackPhase } from '@/lib/utils/battle/attack-phase/run-attack-phase
 import { requireActor } from '@/lib/utils/battle/common/control';
 import { targetGate } from '@/lib/utils/battle/common/targetable';
 import { runWithCritChoice } from '@/lib/utils/battle/crit-choice/run-with-crit-choice';
-import type { CritResume } from '@/lib/utils/battle/crit-choice/types';
+import type {
+    CritPicker,
+    CritResume,
+} from '@/lib/utils/battle/crit-choice/types';
 import { lineText, withLines } from '@/lib/utils/battle/log/lines';
 import type {
     BattleMutationContext,
@@ -55,7 +58,7 @@ import { advanceTurn, assertCanAct } from '@/lib/utils/battle/turn';
 import { planHolds } from '@/lib/utils/battle/turn/victory';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { runOnUnseenTargets } from '@/lib/utils/battle/validation/unseen-targets';
-import { rngOf } from '@/lib/utils/common/rng';
+import { type Rng, rngOf } from '@/lib/utils/common/rng';
 import type { BattleParticipant } from '@/types/battle';
 
 export interface AttackMutationDeps extends SummonDeps {
@@ -266,7 +269,7 @@ async function strike(
         serverRolls,
         endTurn,
     }: Strike,
-    { rng, crit }: Pick<Parameters<typeof runAttackPhase>[0], 'rng' | 'crit'>
+    { rng, crit }: { rng: Rng; crit: CritPicker }
 ): Promise<MutationResult> {
     const phase = runAttackPhase({
         battle: {
