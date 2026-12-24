@@ -1,5 +1,8 @@
-import { drilledNeighbours } from '../../rules/combat/drilled';
-import { loseMomentum, withMomentum } from '../../rules/combat/momentum';
+import {
+    drilledNeighbours,
+    loseMomentum,
+    withMomentum,
+} from '../../rules/combat/momentum';
 import { isInFighting, withoutMarker } from '../../rules/combat/trade-markers';
 import { hasTalent } from '../../rules/traits/talents';
 import { applyChanges, reject } from './preamble';

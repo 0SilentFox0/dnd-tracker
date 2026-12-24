@@ -22,15 +22,13 @@ import {
 } from '@/systems/wfrp/api/battle';
 import type { DefensiveSkill } from '@/systems/wfrp/rules/combat/defensive';
 import {
-    drilledCovers,
-    drilledNeighbours,
-} from '@/systems/wfrp/rules/combat/drilled';
-import {
     engagedFoes,
     engagementJournal,
     isSurrounded,
 } from '@/systems/wfrp/rules/combat/engagement';
 import {
+    drilledCovers,
+    drilledNeighbours,
     hasMomentum,
     type SecondAttackBlocker,
     secondAttackBlocker,

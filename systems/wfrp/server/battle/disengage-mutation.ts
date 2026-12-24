@@ -1,7 +1,6 @@
 import { z } from 'zod';
 
 import { skillTarget } from '../../rules/characteristics/derive';
-import { drilledCovers } from '../../rules/combat/drilled';
 import {
     engagedFoes,
     engagementJournal,
@@ -9,6 +8,7 @@ import {
     isSurrounded,
 } from '../../rules/combat/engagement';
 import {
+    drilledCovers,
     hasMomentum,
     loseMomentum,
     withMomentum,

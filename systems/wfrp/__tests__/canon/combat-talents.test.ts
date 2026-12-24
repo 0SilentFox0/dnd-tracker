@@ -14,6 +14,7 @@ import { canonDefence } from '@/systems/wfrp/rules/combat/defence';
 import {
     hasMomentum,
     secondAttackBlocker,
+    withTalentMomentum,
 } from '@/systems/wfrp/rules/combat/momentum';
 import {
     attackWith,
@@ -23,7 +24,6 @@ import {
 } from '@/systems/wfrp/rules/combat/resolve-attack/__tests__/fixtures';
 import { buildAttackSetup } from '@/systems/wfrp/rules/combat/resolve-attack/setup';
 import { feintDefence } from '@/systems/wfrp/rules/combat/resolve-attack/steps/feint';
-import { withTalentMomentum } from '@/systems/wfrp/rules/combat/resolve-attack/steps/talent-momentum';
 import { wfrpFlagellantFrenzy } from '@/systems/wfrp/rules/combat/talent-flags';
 import {
     canFeint,

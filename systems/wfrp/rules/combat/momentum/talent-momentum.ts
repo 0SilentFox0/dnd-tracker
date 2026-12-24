@@ -1,7 +1,7 @@
-import { wfrpState } from '../../../state';
-import { isBiggerThan } from '../../../traits/size';
-import { hasTalent } from '../../../traits/talents';
-import { hasMomentum, withMomentum } from '../../momentum';
+import { wfrpState } from '../../state';
+import { isBiggerThan } from '../../traits/size';
+import { hasTalent } from '../../traits/talents';
+import { hasMomentum, withMomentum } from './hold';
 
 import type {
     ResolveAttackCtx,

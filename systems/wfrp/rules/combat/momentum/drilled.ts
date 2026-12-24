@@ -1,5 +1,5 @@
-import { hasTalent } from '../traits/talents';
-import { engagedFoes, engagementJournal } from './engagement';
+import { hasTalent } from '../../traits/talents';
+import { engagedFoes, engagementJournal } from '../engagement';
 
 import {
     isActive,

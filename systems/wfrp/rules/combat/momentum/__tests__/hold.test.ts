@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { heldBy, settle } from '../momentum';
+import { heldBy, settle } from '../hold';
 
 const sides = { attacker: 'ally', target: 'enemy' } as const;
 

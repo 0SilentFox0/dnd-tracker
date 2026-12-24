@@ -1,10 +1,10 @@
-import { editionOf } from '../edition';
-import { ATTACK_SLOT, type SceneMomentum } from '../slots';
-import { wfrpState, withWfrpState } from '../state';
-import { isAfraid } from '../traits/fear';
-import { hasTalent } from '../traits/talents';
-import { wfrpAttackBlocked } from './disarm';
-import { isDistracted } from './trade-markers';
+import { editionOf } from '../../edition';
+import { ATTACK_SLOT, type SceneMomentum } from '../../slots';
+import { wfrpState, withWfrpState } from '../../state';
+import { isAfraid } from '../../traits/fear';
+import { hasTalent } from '../../traits/talents';
+import { wfrpAttackBlocked } from '../disarm';
+import { isDistracted } from '../trade-markers';
 
 import { AttackType } from '@/lib/constants/battle';
 import { withAttacksLeft } from '@/lib/utils/battle/attack/attacks-left';

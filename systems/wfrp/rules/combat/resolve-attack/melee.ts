@@ -14,7 +14,10 @@ import { canonDefence } from '@/systems/wfrp/rules/combat/defence';
 import { isOutnumbering } from '@/systems/wfrp/rules/combat/engagement';
 import { fateSpendsOn } from '@/systems/wfrp/rules/combat/fate';
 import { hitLocation } from '@/systems/wfrp/rules/combat/location';
-import { hasMomentum } from '@/systems/wfrp/rules/combat/momentum';
+import {
+    hasMomentum,
+    withTalentMomentum,
+} from '@/systems/wfrp/rules/combat/momentum';
 import { mountedDodgeModes } from '@/systems/wfrp/rules/combat/mounted';
 import { resolveOpposed } from '@/systems/wfrp/rules/combat/opposed';
 import { participantChars } from '@/systems/wfrp/rules/combat/participant';
@@ -36,7 +39,6 @@ import { feintDefence } from '@/systems/wfrp/rules/combat/resolve-attack/steps/f
 import { resolveHelplessFor } from '@/systems/wfrp/rules/combat/resolve-attack/steps/helpless';
 import { withReactionStrike } from '@/systems/wfrp/rules/combat/resolve-attack/steps/reaction-strike';
 import { withRiposte } from '@/systems/wfrp/rules/combat/resolve-attack/steps/riposte';
-import { withTalentMomentum } from '@/systems/wfrp/rules/combat/resolve-attack/steps/talent-momentum';
 import { offerTrade } from '@/systems/wfrp/rules/combat/resolve-attack/steps/trade-damage';
 import {
     attackerTargetOf,
