@@ -6,6 +6,7 @@ export interface ModelDelegate {
     findMany(args: Row): Promise<Row[]>;
     groupBy(args: Row): Promise<Row[]>;
     aggregate(args: Row): Promise<Row>;
+    update(args: { where: Row; data: unknown }): Promise<unknown>;
     createMany(args: { data: unknown[] }): Promise<unknown>;
     updateMany(args: { where: Row; data: unknown }): Promise<{ count: number }>;
     deleteMany(args: { where: Row }): Promise<{ count: number }>;

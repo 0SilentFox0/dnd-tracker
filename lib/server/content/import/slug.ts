@@ -1,7 +1,7 @@
 import 'server-only';
 import { prisma } from '@/lib/db';
+import { modelDelegate } from '@/lib/db/model-delegate';
 import { tableOfKind as bundleTable } from '@/lib/server/templates/bundle';
-import { unsafeCast } from '@/lib/utils/common/cast';
 import type { ImportKind } from '@/types/content-import';
 
 export interface KeyRow {
@@ -10,25 +10,27 @@ export interface KeyRow {
     slug: string | null;
 }
 
-interface Delegate {
-    findMany(args: unknown): Promise<KeyRow[]>;
-    update(args: unknown): Promise<unknown>;
-}
-
 export const tableOfKind = (kind: ImportKind) => bundleTable(kind)!;
 
 const delegateOf = (kind: ImportKind) =>
-    unsafeCast<Record<string, Delegate>>(prisma)[tableOfKind(kind).delegate];
+    modelDelegate(prisma, tableOfKind(kind).delegate);
 
-export const loadKeys = (
+export async function loadKeys(
     campaignId: string,
     kind: ImportKind
-): Promise<KeyRow[]> =>
-    delegateOf(kind).findMany({
+): Promise<KeyRow[]> {
+    const rows = await delegateOf(kind).findMany({
         where: { campaignId },
         select: { id: true, name: true, slug: true },
         orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     });
+
+    return rows.map(({ id, name, slug }) => ({
+        id: String(id),
+        name: String(name),
+        slug: typeof slug === 'string' ? slug : null,
+    }));
+}
 
 export async function writeSlug(
     campaignId: string,
