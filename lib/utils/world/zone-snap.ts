@@ -1,21 +1,16 @@
-import { clamp } from '@/lib/utils/common/clamp';
+import { nearestOnSegment } from '@/lib/utils/common/segment';
 import type { MapPoint, Polygon } from '@/types/world';
 
 type Pt = [number, number];
 
-function nearestOnSegment(p: MapPoint, a: Pt, b: Pt, k: number): MapPoint {
+function nearestOnEdge(p: MapPoint, a: Pt, b: Pt, k: number): MapPoint {
     const dx = b[0] - a[0];
 
-    const dy = (b[1] - a[1]) * k;
+    const dy = b[1] - a[1];
 
-    const len2 = dx * dx + dy * dy;
+    const t = nearestOnSegment(p.x - a[0], (p.y - a[1]) * k, 0, 0, dx, dy * k);
 
-    const t =
-        len2 === 0
-            ? 0
-            : clamp(((p.x - a[0]) * dx + (p.y - a[1]) * k * dy) / len2, 0, 1);
-
-    return { x: a[0] + t * (b[0] - a[0]), y: a[1] + t * (b[1] - a[1]) };
+    return { x: a[0] + t * dx, y: a[1] + t * dy };
 }
 
 const dist = (p: MapPoint, q: MapPoint, k: number) =>
@@ -47,7 +42,7 @@ export function snapPoint(
                 vertexDist = dv;
             }
 
-            const q = nearestOnSegment(p, a, poly[(i + 1) % poly.length], aspect);
+            const q = nearestOnEdge(p, a, poly[(i + 1) % poly.length], aspect);
 
             const de = dist(p, q, aspect);
 
@@ -108,7 +103,7 @@ export function insertSnapPoint(
         )
             return null;
 
-        if (dist(p, nearestOnSegment(p, a, b, aspect), aspect) <= ON_EDGE_EPS) {
+        if (dist(p, nearestOnEdge(p, a, b, aspect), aspect) <= ON_EDGE_EPS) {
             const next: Polygon = [...polygon];
 
             next.splice(i + 1, 0, [p.x, p.y]);

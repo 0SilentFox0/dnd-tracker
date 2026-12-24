@@ -4,7 +4,7 @@ import { HEX_H, hexPointToCell } from './hex';
 import { cellCenter, UNIT } from './layout';
 import { formatEdgeKey } from './walls';
 
-import { clamp } from '@/lib/utils/common/clamp';
+import { distToSegment } from '@/lib/utils/common/segment';
 import type { BattleMapConfig, GridKind, GridPoint } from '@/types/battle-grid';
 
 export interface ScreenMatrix {
@@ -88,20 +88,6 @@ const EDGE_TOLERANCE = 0.35;
 
 const HEX_EDGE_TOLERANCE = (EDGE_TOLERANCE * HEX_H) / 2;
 
-function distToSegment(
-    p: { x: number; y: number },
-    a: { x: number; y: number },
-    b: { x: number; y: number }
-): number {
-    const dx = b.x - a.x;
-
-    const dy = b.y - a.y;
-
-    const t = clamp(((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy), 0, 1);
-
-    return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
-}
-
 function hexEdgeAtPoint(
     map: Pick<BattleMapConfig, 'cols' | 'rows'>,
     x: number,
@@ -121,7 +107,7 @@ function hexEdgeAtPoint(
 
         const [p, q] = edgeSegment('hex', edge);
 
-        const d = distToSegment({ x, y }, p, q);
+        const d = distToSegment(x, y, p.x, p.y, q.x, q.y);
 
         if (d <= bestDist) {
             best = edge;
