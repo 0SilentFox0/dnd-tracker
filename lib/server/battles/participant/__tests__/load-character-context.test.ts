@@ -91,8 +91,12 @@ describe('loadCharacterContext choice refs', () => {
     });
 
     it('loads needed refs once, scoped to the character campaign', async () => {
-        const { context } = await loadCharacterContext(character, settings);
+        const { build, context } = await loadCharacterContext(
+            character,
+            settings
+        );
 
+        expect(build?.classes[0].class?.id).toBe(sorcerer.id);
         expect(context.featsById?.f.name).toBe('Own feat');
         expect(context.backgroundsById?.bg.originFeatId).toBe('f');
         expect(mocks.feats).toHaveBeenCalledExactlyOnceWith('own-campaign');
@@ -194,11 +198,12 @@ describe('loadCharacterContext WFRP talents', () => {
             characteristics: { talents: { f: 1 } },
         } as unknown as CharacterFromPrisma;
 
-        const { context } = await loadCharacterContext(hero, {
+        const { build, context } = await loadCharacterContext(hero, {
             maxLevel: 20,
             rules: WFRP_RULES,
         });
 
+        expect(build).toBeNull();
         expect(context.featsById?.f.name).toBe('Own feat');
         expect(mocks.feats).toHaveBeenCalledExactlyOnceWith('own-campaign');
     });
