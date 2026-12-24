@@ -1,21 +1,33 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
+import type { ConfirmFn } from './confirm-context';
 import { useConfirm } from './useConfirm';
 
 const MODIFIED = (e: MouseEvent) =>
     e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
 
+const askToLeave = (
+    confirm: ConfirmFn,
+    t: (key: 'confirm.unsavedTitle' | 'confirm.leave') => string
+) =>
+    confirm({
+        title: t('confirm.unsavedTitle'),
+        confirmLabel: t('confirm.leave'),
+        destructive: true,
+    });
+
 // one question answers for every guard on the page
 const guards = new Set<() => void>();
 
+/** Returns the same question for a way out that is not a link: resolves to true when it is fine to leave. */
 export function useUnsavedChangesGuard(
     active: boolean,
     onLeave?: () => void
-): void {
+): () => Promise<boolean> {
     const t = useTranslations('common');
 
     const router = useRouter();
@@ -64,20 +76,16 @@ export function useUnsavedChangesGuard(
             // a guard may go quiet while the question is open: a repeated save is on its way
             const asked = [...guards];
 
-            void latest.current
-                .confirm({
-                    title: latest.current.t('confirm.unsavedTitle'),
-                    confirmLabel: latest.current.t('confirm.leave'),
-                    destructive: true,
-                })
-                .then((ok) => {
+            void askToLeave(latest.current.confirm, latest.current.t).then(
+                (ok) => {
                     if (!ok) return;
 
                     asked.forEach((notify) => notify());
                     latest.current.router.push(
                         url.pathname + url.search + url.hash
                     );
-                });
+                }
+            );
         };
 
         guards.add(leave);
@@ -90,4 +98,10 @@ export function useUnsavedChangesGuard(
             document.removeEventListener('click', onClick, true);
         };
     }, [active]);
+
+    return useCallback(
+        async () =>
+            !active || askToLeave(latest.current.confirm, latest.current.t),
+        [active]
+    );
 }
