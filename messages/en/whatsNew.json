@@ -1,4 +1,8 @@
 {
+  "2026-12-24-wfrp-modules": {
+    "title": "Grim d100 (5e): parts of the rules can be switched off",
+    "body": "In the campaign rules, the System section, the DM can now switch downtime, corruption and psychology on and off separately. A part that is off disappears from sheets and battles; its data stays and comes back when you switch it on again."
+  },
   "2026-12-23-fog-targets": {
     "title": "An enemy in the fog cannot be a target",
     "body": "A player cannot aim an attack, an ability or a spell directly at an enemy hidden by fog. Area spells still hit it."
