@@ -8,13 +8,13 @@ import {
 import { archetypeClasses } from './archetype-class';
 import { generateBackstory } from './backstory';
 import { generateName } from './names';
-import { createRng, pick } from './rng';
 
 import { type AbilityKey } from '@/lib/constants/abilities';
 import { ALIGNMENTS } from '@/lib/constants/alignment';
 import type { GoalKind } from '@/lib/constants/characters';
 import { HERO_KINDS, type HeroKind } from '@/lib/constants/hero-kinds';
 import type { Locale } from '@/lib/i18n/config';
+import { mulberry32, pick } from '@/lib/utils/common/rng';
 import type { GameClassData } from '@/types/classes';
 
 export type GeneratorClass = Pick<
@@ -52,7 +52,7 @@ export function generateCharacter({
     classes?: GeneratorClass[];
     locale?: Locale;
 }): GeneratedCharacter {
-    const rng = createRng(seed);
+    const rng = mulberry32(seed);
 
     const race = races.length ? pick(rng, races) : '';
 

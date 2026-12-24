@@ -1,8 +1,9 @@
-import { generatePuzzle, mulberry32, pieceSize } from './generate';
+import { generatePuzzle, pieceSize } from './generate';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { PUZZLE_HOLD_MS, PUZZLE_SNAP } from '@/lib/constants/show';
 import { clamp } from '@/lib/utils/common/clamp';
+import { mulberry32 } from '@/lib/utils/common/rng';
 import type { Result } from '@/types/common';
 import type {
     PuzzleCommand,

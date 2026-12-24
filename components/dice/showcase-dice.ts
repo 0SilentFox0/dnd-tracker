@@ -3,10 +3,11 @@ import { Quaternion, Vector3 } from 'three';
 import type { createDieFactory } from './die-factory';
 import type { DieHandle } from './engine';
 import { faceBase } from './face-pose';
-import { ROLL_MS, type Slot, SLOTS, smooth } from './showcase-slots';
+import { ROLL_MS, type Slot, SLOTS } from './showcase-slots';
 
 import { clamp } from '@/lib/utils/common/clamp';
 import { cryptoRandom, rollDie } from '@/lib/utils/common/dice';
+import { smoothUnit } from '@/lib/utils/common/easing';
 import type { DiceStyle } from '@/types/dice-style';
 
 interface Live {
@@ -51,7 +52,7 @@ function createPoser(reduced: boolean) {
         if (d.rolling) {
             const k = clamp((t - d.rollAt) / ROLL_MS, 0, 1);
 
-            const e = smooth(k);
+            const e = smoothUnit(k);
 
             core = tmp.copy(d.from).slerp(d.base, e);
             core = spin

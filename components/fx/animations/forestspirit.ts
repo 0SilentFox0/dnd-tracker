@@ -5,7 +5,6 @@ import { faceOf, halfSize } from '@/components/fx/runtime/anchors';
 import {
     clamp01,
     easeOutCubic,
-    smoothstep,
 } from '@/components/fx/runtime/easing';
 import { chance, type FxPoint, rand } from '@/components/fx/runtime/geometry';
 import { glowPulse } from '@/components/fx/runtime/motion';
@@ -20,6 +19,7 @@ import {
 import { glow, spritePx } from '@/components/fx/runtime/texture';
 import { ARCHETYPE_FX } from '@/lib/utils/battle/fx';
 import { clamp } from '@/lib/utils/common/clamp';
+import { smoothUnit } from '@/lib/utils/common/easing';
 
 const FORM_MS = 350;
 
@@ -152,7 +152,7 @@ function drawFireflies(
         const oy =
             target.y + Math.sin(time * f.speed * 1.3 + f.phase) * f.orbit * 0.6;
 
-        const e = smoothstep(wake);
+        const e = smoothUnit(wake);
 
         const x = tip.x + (ox - tip.x) * e;
 

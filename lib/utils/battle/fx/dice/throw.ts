@@ -14,9 +14,10 @@ import {
     sub,
     type Vec3,
 } from './math';
-import { createRng } from './rng';
 
 import { clamp } from '@/lib/utils/common/clamp';
+import { smoothUnit } from '@/lib/utils/common/easing';
+import { mulberry32 } from '@/lib/utils/common/rng';
 
 export const THROW_MS = 1400;
 
@@ -215,7 +216,7 @@ export function planThrow(
     end: Vec3,
     rig: Rig
 ): ThrowPlan {
-    const rng = createRng(seed * 31 + index * 101 + 7);
+    const rng = mulberry32(seed * 31 + index * 101 + 7);
 
     const axis = norm([rng() - 0.5, rng() - 0.5, rng() - 0.5]);
 
@@ -240,8 +241,6 @@ export function planThrow(
     };
 }
 
-const smooth = (t: number) => t * t * (3 - 2 * t);
-
 export function sampleThrow(plan: ThrowPlan, k: number): Pose {
     const kk = clamp(k, 0, 1);
 
@@ -254,7 +253,7 @@ export function sampleThrow(plan: ThrowPlan, k: number): Pose {
     const q = qSlerp(
         qMul(qAxisAngle(plan.axis, angle), plan.q0),
         plan.qFinal,
-        smooth(clamp((kk - 0.62) / 0.38, 0, 1))
+        smoothUnit(clamp((kk - 0.62) / 0.38, 0, 1))
     );
 
     return { x: p[0], z: p[2], height: bounceHeight(kk, plan.drop), q };
@@ -269,4 +268,4 @@ export function lowestY(vertices: Vec3[], q: Quat, radius: number) {
 }
 
 export const settleProgress = (ms: number) =>
-    smooth(clamp(ms / FADE_MS, 0, 1));
+    smoothUnit(clamp(ms / FADE_MS, 0, 1));

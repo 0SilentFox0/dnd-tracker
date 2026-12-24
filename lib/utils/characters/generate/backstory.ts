@@ -1,10 +1,10 @@
 import { BACKSTORY_EN } from './backstory.en';
 import { BACKSTORY_UK } from './backstory.uk';
-import { pick } from './rng';
 
 import { GoalKind } from '@/lib/constants/characters';
 import type { HeroKind } from '@/lib/constants/hero-kinds';
 import type { Locale } from '@/lib/i18n/config';
+import { pick } from '@/lib/utils/common/rng';
 
 const TABLES = { uk: BACKSTORY_UK, en: BACKSTORY_EN };
 

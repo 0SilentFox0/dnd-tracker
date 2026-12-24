@@ -25,3 +25,19 @@ describe('rewindable', () => {
         expect(rewindable(rng)).toBe(rng);
     });
 });
+
+describe('mulberry32', () => {
+    it('repeats for a seed and stays in [0, 1)', () => {
+        const a = mulberry32(1);
+
+        const b = mulberry32(1);
+
+        for (let i = 0; i < 20; i++) {
+            const v = a();
+
+            expect(v).toBe(b());
+            expect(v).toBeGreaterThanOrEqual(0);
+            expect(v).toBeLessThan(1);
+        }
+    });
+});

@@ -54,5 +54,3 @@ export const SLOTS: Slot[] = [
 ];
 
 export const cellFor = (sides: DieSides) => (sides === 20 ? 192 : 128);
-
-export const smooth = (t: number) => t * t * (3 - 2 * t);
