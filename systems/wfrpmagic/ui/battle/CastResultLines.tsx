@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 
 import { cn } from '@/lib/utils';
-import type { PercentileCastDetails } from '@/systems/wfrp/rules/percentile/details';
+import type { PercentileCastDetails } from '@/systems/wfrp/rules/public';
 
 const TONE = {
     critical: 'text-[#ffd36a]',

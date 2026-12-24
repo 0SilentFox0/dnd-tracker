@@ -1,7 +1,9 @@
 import { useTranslations } from 'next-intl';
 
-import { BLESSING_OVERCAST } from '../../rules/percentile/blessing';
-import type { FortuneInput } from '../../rules/percentile/fortune';
+import {
+    BLESSING_OVERCAST,
+    type FortuneInput,
+} from '@/systems/wfrp/rules/public';
 
 import { HudButton } from '@/components/hud';
 import { clamp } from '@/lib/utils/common/clamp';

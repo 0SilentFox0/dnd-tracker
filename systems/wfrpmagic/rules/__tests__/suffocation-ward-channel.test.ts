@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { wfrpSuffocateTurnStart } from '../../conditions/suffocate';
-import { WFRP_RULES } from '../../rules-preset';
-import { ACTION_SLOT, ATTACK_SLOT } from '../../slots';
-import { wfrpState } from '../../state';
-import { trait } from '../../traits/__tests__/fixtures';
-import { attackWardSource, wardRoll } from '../../traits/size';
-import { WFRP_MAGIC } from '../index';
+import { wfrpSuffocateTurnStart } from '@/systems/wfrp/rules/conditions/suffocate';
+import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
+import { ACTION_SLOT, ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
+import { wfrpState } from '@/systems/wfrp/rules/state';
+import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
+import { attackWardSource, wardRoll } from '@/systems/wfrp/rules/traits/size';
+import { WFRP_MAGIC } from '@/systems/wfrpmagic/rules';
 import { caster } from './fixtures';
 
 import spells from '@/data/templates/grim-d100/spells.json';

@@ -1,4 +1,4 @@
-import { targetHasTag } from '../traits/creature';
+import { targetHasTag } from '@/systems/wfrp/rules/public';
 
 import type { AttributeEntry } from '@/lib/utils/battle/kit';
 import type { BattleParticipant } from '@/types/battle';

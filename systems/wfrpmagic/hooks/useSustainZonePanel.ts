@@ -7,12 +7,12 @@ import {
     useBattleSceneStatus,
 } from '@/lib/hooks/battle';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
-import { sustainZoneOp } from '@/systems/wfrp/api/battle-magic';
-import { editionOf } from '@/systems/wfrp/rules/edition';
+import { sustainZoneOp } from '@/systems/wfrpmagic/api/battle';
+import { editionOf } from '@/systems/wfrp/rules/public';
 import {
     type SustainableZone,
     sustainableZonesOf,
-} from '@/systems/wfrp/rules/magic/sustain-zone';
+} from '@/systems/wfrpmagic/rules/sustain-zone';
 import type { BattleParticipant } from '@/types/battle';
 
 export interface SustainZonePanel {

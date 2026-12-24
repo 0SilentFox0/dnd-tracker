@@ -9,7 +9,6 @@ fakeModule('@/lib/db', () => ({ prisma: {} }));
 
 const EDGES: Record<string, Pick<SystemMeta, 'requires' | 'after'>> = {
     creation: {},
-    magic: {},
 };
 
 const metas: SystemMeta[] = Object.entries(EDGES).map(([module, edges]) => ({

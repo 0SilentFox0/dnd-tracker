@@ -1,26 +1,28 @@
-import { CHARACTERISTIC_KEYS } from '../characteristics/constants';
-import { bonus } from '../characteristics/derive';
-import { applyWfrpCrit } from '../combat/crit-effect';
-import { rollCrit } from '../combat/crit-table';
-import { computeWfrpDamage } from '../combat/damage';
-import { asLocation, hitLocation, sideOf } from '../combat/location';
-import { martyrRedirect } from '../combat/martyr';
 import {
+    ACTION_SLOT,
     apAt,
+    applyWfrpCrit,
+    asLocation,
+    bonus,
+    CHARACTERISTIC_KEYS,
+    computeWfrpDamage,
+    editionOf,
+    grantedApAt,
+    hasTalent,
+    hitLocation,
+    martyrRedirect,
     nonMetalApAt,
     participantChars,
     participantStats,
-} from '../combat/participant';
-import { editionOf } from '../edition';
-import { ACTION_SLOT } from '../slots';
-import { targetHasTag } from '../traits/creature';
-import { grantedApAt } from '../traits/granted-armour';
-import { withFireWounds } from '../traits/regeneration';
-import { wardRoll } from '../traits/size';
-import { hasTalent } from '../traits/talents';
-import { entryReaches } from './attribute-tags';
-import { channelGainUpdate } from './channel-gain';
-import { castVariantOf } from './variant';
+    rollCrit,
+    sideOf,
+    targetHasTag,
+    wardRoll,
+    withFireWounds,
+} from '@/systems/wfrp/rules/public';
+import { entryReaches } from '@/systems/wfrpmagic/rules/attribute-tags';
+import { channelGainUpdate } from '@/systems/wfrpmagic/rules/channel-gain';
+import { castVariantOf } from '@/systems/wfrpmagic/rules/variant';
 
 import type { SpellMagic } from '@/lib/utils/battle/kit';
 import { stepRow } from '@/lib/utils/battle/kit';

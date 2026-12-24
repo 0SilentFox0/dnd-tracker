@@ -1,22 +1,19 @@
 import type { SystemServer } from '@/lib/server/systems/types';
-import type { Addon } from '@/lib/utils/rules/systems/compose';
-import { guardWfrpKnownSpells } from '@/systems/wfrp/server/known-spells-guard';
-import { MAGIC_BATTLE_ROUTES } from '@/systems/wfrp/server/magic/battle-routes';
-import { SPELL_PURCHASE } from '@/systems/wfrp/server/magic/spell-purchase';
-import { wfrpLearnedSpells } from '@/systems/wfrp/server/participant/learned-spells';
+import { defineAddon } from '@/lib/utils/rules/systems/compose';
+import { MAGIC_BATTLE_ROUTES } from '@/systems/wfrpmagic/server/battle-routes';
+import { guardWfrpKnownSpells } from '@/systems/wfrpmagic/server/known-spells-guard';
+import { wfrpLearnedSpells } from '@/systems/wfrpmagic/server/learned-spells';
+import { SPELL_PURCHASE } from '@/systems/wfrpmagic/server/spell-purchase';
 import {
     WFRP_UTILITY_KINDS,
     wfrpUtilityCast,
-} from '@/systems/wfrp/server/utility-cast';
+} from '@/systems/wfrpmagic/server/utility-cast';
 
-export const MAGIC_SERVER: Addon<SystemServer> = {
-    id: 'magic',
-    build: () => ({
-        ext: { wfrp: { purchaseKinds: { spell: SPELL_PURCHASE } } },
-        participant: { learnedSpells: [wfrpLearnedSpells] },
-        battle: MAGIC_BATTLE_ROUTES,
-        guardKnownSpells: guardWfrpKnownSpells,
-        utilityCastKinds: WFRP_UTILITY_KINDS,
-        utilityCast: wfrpUtilityCast,
-    }),
-};
+export const WFRPMAGIC_MODULE_SERVER = defineAddon<SystemServer>(() => ({
+    ext: { wfrp: { purchaseKinds: { spell: SPELL_PURCHASE } } },
+    participant: { learnedSpells: [wfrpLearnedSpells] },
+    battle: MAGIC_BATTLE_ROUTES,
+    guardKnownSpells: guardWfrpKnownSpells,
+    utilityCastKinds: WFRP_UTILITY_KINDS,
+    utilityCast: wfrpUtilityCast,
+}));

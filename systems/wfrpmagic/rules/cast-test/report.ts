@@ -1,18 +1,20 @@
 import { textRef } from '@/lib/utils/battle/kit';
 import type { CastTestCtx } from '@/lib/utils/rules/systems/types';
-import { loseMomentum } from '@/systems/wfrp/rules/combat/momentum';
-import type { CastOvercast } from '@/systems/wfrp/rules/magic/cast-test/outcome';
-import type { CastRoll } from '@/systems/wfrp/rules/magic/cast-test/roll';
-import type { CastSetup } from '@/systems/wfrp/rules/magic/cast-test/setup';
+import {
+    type CritBonus,
+    loseMomentum,
+    spentFor,
+    withoutFreeReroll,
+    withWfrpState,
+} from '@/systems/wfrp/rules/public';
+import type { CastOvercast } from '@/systems/wfrpmagic/rules/cast-test/outcome';
+import type { CastRoll } from '@/systems/wfrpmagic/rules/cast-test/roll';
+import type { CastSetup } from '@/systems/wfrpmagic/rules/cast-test/setup';
 import {
     applyFortuneGains,
     fortuneGainsOf,
-} from '@/systems/wfrp/rules/magic/fortune-spell';
-import { warWizardWaiver } from '@/systems/wfrp/rules/magic/war-wizard';
-import type { CritBonus } from '@/systems/wfrp/rules/percentile/fortune';
-import { spentFor } from '@/systems/wfrp/rules/percentile/fortune';
-import { withoutFreeReroll } from '@/systems/wfrp/rules/percentile/free-reroll';
-import { withWfrpState } from '@/systems/wfrp/rules/state';
+} from '@/systems/wfrpmagic/rules/fortune-spell';
+import { warWizardWaiver } from '@/systems/wfrpmagic/rules/war-wizard';
 import type { BattleParticipant } from '@/types/battle';
 import type { GridPoint } from '@/types/battle-grid';
 

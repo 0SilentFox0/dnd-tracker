@@ -4,10 +4,10 @@ import {
     boughtSpellsOf,
     quoteSpell,
     type SpellPurchaseCtx,
-} from '../spell-purchase';
+} from '@/systems/wfrpmagic/rules/spell-purchase';
 
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
-import { type SpellPick, spellXpPrice } from '@/systems/wfrp/rules/magic/spell-picks';
+import { type SpellPick, spellXpPrice } from '@/systems/wfrpmagic/rules/spell-picks';
 import {
     planPurchase,
     planUndo,

@@ -1,11 +1,17 @@
-import { skillTarget, value } from '../characteristics/derive';
-import { participantChars } from '../combat/participant';
-import { selfSlMod, selfTestMod } from '../conditions/test-mod';
-import { editionOf } from '../edition';
-import { DIFFICULTY_SL, resolvePercentileTest } from '../percentile';
-import { wfrpState, withWfrpState } from '../state';
-import { CHANNEL_LOSS_DIE } from './constants';
-import { wfrpMiscast } from './miscast';
+import {
+    DIFFICULTY_SL,
+    editionOf,
+    participantChars,
+    resolvePercentileTest,
+    selfSlMod,
+    selfTestMod,
+    skillTarget,
+    value,
+    wfrpState,
+    withWfrpState,
+} from '@/systems/wfrp/rules/public';
+import { CHANNEL_LOSS_DIE } from '@/systems/wfrpmagic/rules/constants';
+import { wfrpMiscast } from '@/systems/wfrpmagic/rules/miscast';
 
 import { applyDamageConsequences, findParticipant, replaceParticipant, type Ruleset, textRef } from '@/lib/utils/battle/kit';
 import { rollDie } from '@/lib/utils/common/dice';

@@ -1,12 +1,12 @@
-export { useChannelAction } from './useChannelAction';
-export { type DispelPanel, useDispelPanel } from './useDispelPanel';
+export { useChannelAction } from '@/systems/wfrpmagic/hooks/useChannelAction';
+export { type DispelPanel, useDispelPanel } from '@/systems/wfrpmagic/hooks/useDispelPanel';
 export {
     type PickView,
     type SpellOption,
     useKnownSpells,
-} from './useKnownSpells';
-export { useMalignantToggle } from './useMalignantToggle';
+} from '@/systems/wfrpmagic/hooks/useKnownSpells';
+export { useMalignantToggle } from '@/systems/wfrpmagic/hooks/useMalignantToggle';
 export {
     type SustainZonePanel,
     useSustainZonePanel,
-} from './useSustainZonePanel';
+} from '@/systems/wfrpmagic/hooks/useSustainZonePanel';

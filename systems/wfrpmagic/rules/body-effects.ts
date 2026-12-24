@@ -1,11 +1,19 @@
-import { healCritWounds } from '../combat/critical';
-import { participantChars, participantStats } from '../combat/participant';
-import { wfrpResistTest } from '../percentile/resist-test';
-import { skillDef } from '../skills/catalog';
-import { AILMENTS_MAX } from '../spell-state';
-import { mergePending, type WfrpPending } from '../spell-state';
-import { wfrpState, withWfrpState } from '../state';
-import { applyCasterCost } from './caster-cost';
+import {
+    AILMENTS_MAX,
+    healCritWounds,
+    mergePending,
+    participantChars,
+    participantStats,
+    skillDef,
+    WfrpAilmentSchema,
+    WfrpCorruptionSchema,
+    WfrpCritSchema,
+    type WfrpPending,
+    wfrpResistTest,
+    wfrpState,
+    withWfrpState,
+} from '@/systems/wfrp/rules/public';
+import { applyCasterCost } from '@/systems/wfrpmagic/rules/caster-cost';
 
 import { ParticipantSourceType } from '@/lib/constants/battle';
 import {
@@ -17,11 +25,6 @@ import {
 import { clamp } from '@/lib/utils/common/clamp';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
-import {
-    WfrpAilmentSchema,
-    WfrpCorruptionSchema,
-    WfrpCritSchema,
-} from '@/systems/wfrp/rules/ability-effects';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';

@@ -1,4 +1,4 @@
-import { wfrpState, withWfrpState } from '../state';
+import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/public';
 
 import type { TurnStateReset } from '@/lib/utils/rules/systems/types';
 

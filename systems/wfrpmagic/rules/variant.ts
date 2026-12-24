@@ -1,7 +1,11 @@
 import type { z } from 'zod';
 
-import { bonus } from '../characteristics/derive';
-import { participantChars } from '../combat/participant';
+import {
+    bonus,
+    participantChars,
+    WfrpCastVariantSchema,
+    WfrpSuffocateSchema,
+} from '@/systems/wfrp/rules/public';
 
 import {
     type AttributeEntry,
@@ -10,10 +14,6 @@ import {
     upsertLabeled,
 } from '@/lib/utils/battle/kit';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
-import {
-    WfrpCastVariantSchema,
-    WfrpSuffocateSchema,
-} from '@/systems/wfrp/rules/ability-effects';
 import type { BattleParticipant } from '@/types/battle';
 
 type CastVariant = z.infer<typeof WfrpCastVariantSchema>;

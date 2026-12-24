@@ -14,7 +14,7 @@ import type {
 } from '@/lib/utils/spells/model/schema';
 import { castOf } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
-import { caster as wfrpCaster } from '@/systems/wfrp/rules/magic/__tests__/fixtures';
+import { caster as wfrpCaster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
 import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';

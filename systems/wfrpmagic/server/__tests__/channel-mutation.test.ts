@@ -14,7 +14,7 @@ import { wfrpState } from '@/systems/wfrp/rules/state';
 import {
     channelMutation,
     channelSchema,
-} from '@/systems/wfrp/server/battle/channel-mutation';
+} from '@/systems/wfrpmagic/server/channel-mutation';
 import type { BattleParticipant } from '@/types/battle';
 
 const caster = (): BattleParticipant => {

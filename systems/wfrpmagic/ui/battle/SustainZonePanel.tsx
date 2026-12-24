@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { HudButton } from '@/components/hud';
 import type { HeroPanelProps } from '@/components/systems/types';
-import { useSustainZonePanel } from '@/systems/wfrp/hooks/magic/useSustainZonePanel';
+import { useSustainZonePanel } from '@/systems/wfrpmagic/hooks/useSustainZonePanel';
 
 export function SustainZonePanel({ hero }: HeroPanelProps) {
     const t = useTranslations('wfrpMagic.ui.sustain');

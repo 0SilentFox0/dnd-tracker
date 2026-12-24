@@ -68,7 +68,7 @@ vi.mock('@/lib/hooks/spells', () => ({
     }),
 }));
 
-import { KnownSpellsEditor } from '@/systems/wfrp/ui/spells/KnownSpellsEditor';
+import { KnownSpellsEditor } from '@/systems/wfrpmagic/ui/spells/KnownSpellsEditor';
 
 afterEach(() => {
     cleanup();

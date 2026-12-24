@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { WFRP_TESTED_MAGIC } from '../index';
+import { WFRP_TESTED_MAGIC } from '@/systems/wfrpmagic/rules';
 
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';

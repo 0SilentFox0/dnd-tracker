@@ -5,6 +5,7 @@ export {
     type EditionProfile,
 } from '@/systems/wfrp/rules/edition/profiles';
 export { editionOf } from '@/systems/wfrp/rules/edition/read';
+export type { WfrpCombatExtensions } from '@/systems/wfrp/rules/combat/extension-types';
 export { wfrpExt, type WfrpRulesRef } from '@/systems/wfrp/rules/extensions';
 export { isInt, isStr } from '@/systems/wfrp/rules/guards';
 export {
@@ -16,8 +17,10 @@ export {
 // Slots and the participant state
 export {
     ACTION_SLOT,
+    type LastCast,
     PARTICIPANT_STATE,
     SHEET_SLOT,
+    type WfrpParticipantState,
 } from '@/systems/wfrp/rules/slots';
 export { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 
@@ -45,11 +48,19 @@ export {
 } from '@/systems/wfrp/rules/skills/catalog';
 
 // Talents and the state a spell or a battle leaves pending
-export type {
-    WfrpPending,
-    WfrpPendingAilment,
+export {
+    type SpellXpKind,
+    WfrpSpellPickSchema,
+} from '@/systems/wfrp/rules/ability-effects-talent';
+export {
+    AILMENTS_MAX,
+    isPendingEmpty,
+    mergePending,
+    pendingOf,
+    type WfrpConditionRule,
+    type WfrpPending,
+    type WfrpPendingAilment,
 } from '@/systems/wfrp/rules/spell-state';
-export { AILMENTS_MAX } from '@/systems/wfrp/rules/spell-state';
 export { WFRP_ADVANCEMENT } from '@/systems/wfrp/rules/talents';
 
 // Percentile tests and tables
@@ -58,10 +69,27 @@ export {
     SIGNED_EFFECTS_MAX,
 } from '@/systems/wfrp/constants/table-effects';
 export {
+    WfrpAilmentSchema,
+    WfrpArmourWearSchema,
+    WfrpBackfireSchema,
+    WfrpCastVariantSchema,
+    WfrpChannelGainSchema,
+    WfrpCleanseSchema,
+    WfrpCorruptionSchema,
+    WfrpCritSchema,
     WfrpDowntimeModSchema,
+    type WfrpEffect,
+    WfrpSlaySchema,
+    WfrpSpellListSchema,
+    WfrpSuffocateSchema,
     WfrpTestModSchema,
 } from '@/systems/wfrp/rules/ability-effects';
 export { resolveModeSources } from '@/systems/wfrp/rules/percentile/advantage';
+export {
+    BLESSING_OVERCAST,
+    type BlessingDimension,
+} from '@/systems/wfrp/rules/percentile/blessing';
+export type { PercentileCastDetails } from '@/systems/wfrp/rules/percentile/details';
 export {
     DIFFICULTY_KEYS,
     DIFFICULTY_SL,
@@ -69,11 +97,16 @@ export {
 } from '@/systems/wfrp/rules/percentile/difficulty';
 export {
     applyFortune,
+    type CritBonus,
     forcedOf,
     FORTUNE_INPUT,
     type FortuneInput,
+    OVERCAST_DIMENSIONS,
+    type OvercastDimension,
     spentFor,
+    type WfrpOvercast,
 } from '@/systems/wfrp/rules/percentile/fortune';
+export { fortunePoolOf } from '@/systems/wfrp/rules/percentile/fortune-temp';
 export {
     freeRerollOf,
     withoutFreeReroll,
@@ -192,7 +225,7 @@ export {
     sideOf,
 } from '@/systems/wfrp/rules/combat/location';
 export { martyrRedirect } from '@/systems/wfrp/rules/combat/martyr';
-export { loseMomentum } from '@/systems/wfrp/rules/combat/momentum';
+export { hasMomentum, loseMomentum } from '@/systems/wfrp/rules/combat/momentum';
 export {
     apAt,
     armourPenaltyFor,
@@ -206,4 +239,4 @@ export {
     wfrpTargetable,
     withoutInvisibility,
 } from '@/systems/wfrp/rules/combat/targetable';
-export { warWizardWaiver } from '@/systems/wfrp/rules/magic/war-wizard';
+export { ARMOUR_SL_PER_AP } from '@/systems/wfrp/rules/equipment/constants';

@@ -520,6 +520,10 @@
       "name": "Downtime",
       "summary": "Endeavours between adventures: earning, training, healing, ailments and events of the passed period."
     },
+    "wfrpmagic": {
+      "name": "Magic",
+      "summary": "Spells and prayers: casting tests, channelling, dispelling and miscasts."
+    },
     "wfrppsychology": {
       "name": "Psychology",
       "summary": "Fear and Terror, Frenzy, Hatred and Animosity in battle, intimidating foes."

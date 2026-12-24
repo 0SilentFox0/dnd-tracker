@@ -6,7 +6,7 @@ import {
     textRef,
 } from '@/lib/utils/battle/kit';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
-import { WfrpSlaySchema } from '@/systems/wfrp/rules/ability-effects';
+import { WfrpSlaySchema } from '@/systems/wfrp/rules/public';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 

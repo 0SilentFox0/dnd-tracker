@@ -23,7 +23,7 @@ import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/ke
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { wfrpState } from '@/systems/wfrp/rules/state';
-import { channelMutation } from '@/systems/wfrp/server/battle/channel-mutation';
+import { channelMutation } from '@/systems/wfrpmagic/server/channel-mutation';
 import type { BattleParticipant } from '@/types/battle';
 
 const bolt = {

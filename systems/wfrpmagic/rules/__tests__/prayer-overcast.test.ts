@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { FORTUNE_INPUT } from '../../percentile/fortune';
-import { wfrpCastTest } from '../cast-test';
-import { wfrpDeclaredExtension } from '../cast-test/targets';
-import { prayerDeclared, prayerExtension } from '../prayer-overcast';
+import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
+import { wfrpCastTest } from '@/systems/wfrpmagic/rules/cast-test';
+import { wfrpDeclaredExtension } from '@/systems/wfrpmagic/rules/cast-test/targets';
+import { prayerDeclared, prayerExtension } from '@/systems/wfrpmagic/rules/prayer-overcast';
 import { caster } from './fixtures';
 
 import '@/lib/server/systems/registry';

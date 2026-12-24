@@ -1,25 +1,23 @@
-import { WFRP_MAGIC } from '../magic';
-import { wfrpChannelUpkeep } from '../magic/channel-loss';
+import { defineAddon } from '@/lib/utils/rules/systems/compose';
+import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
+import { WFRP_MAGIC } from '@/systems/wfrpmagic/rules';
+import { wfrpChannelUpkeep } from '@/systems/wfrpmagic/rules/channel-loss';
 import {
     conditionShock,
     wfrpLoseChannelled,
-} from '../magic/lose-channelled';
-import { wfrpResetMagicState } from '../magic/reset-state';
-import { assertCast } from '../magic/war-wizard';
+} from '@/systems/wfrpmagic/rules/lose-channelled';
+import { wfrpResetMagicState } from '@/systems/wfrpmagic/rules/reset-state';
+import { assertCast } from '@/systems/wfrpmagic/rules/war-wizard';
 
-import type { Addon } from '@/lib/utils/rules/systems/compose';
-import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
-
-export const MAGIC_GROUP: Addon<RuleSystemDefinition> = {
-    id: 'magic',
-    claims: ['magic', 'spells'],
-    build: ({ magic }) => ({
+export const WFRPMAGIC_MODULE = defineAddon<RuleSystemDefinition>(
+    ({ magic }) => ({
         ext: {
             wfrp: {
                 combat: {
                     assertAction: [assertCast],
                     conditionGained: [conditionShock],
                 },
+                tableSlots: ['miscastMinor', 'miscastMajor', 'wrath'],
             },
         },
         magic: { ...magic, ...WFRP_MAGIC },
@@ -31,5 +29,5 @@ export const MAGIC_GROUP: Addon<RuleSystemDefinition> = {
                 onTurnEnd: [wfrpChannelUpkeep],
             },
         },
-    }),
-};
+    })
+);

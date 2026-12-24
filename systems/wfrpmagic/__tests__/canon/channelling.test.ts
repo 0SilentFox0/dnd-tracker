@@ -1,21 +1,21 @@
 import { describe, expect, it } from 'vitest';
 
-import { bookExample } from './book-example';
+import { bookExample } from '@/systems/wfrp/__tests__/canon/book-example';
 
 import { dynamicTextRef } from '@/lib/i18n/text-ref';
 import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { type Ruleset, RulesetSchema } from '@/lib/utils/rules/schema';
 import { wfrpMomentumOnDamage } from '@/systems/wfrp/rules/combat/momentum';
-import { caster } from '@/systems/wfrp/rules/magic/__tests__/fixtures';
-import { wfrpChannel } from '@/systems/wfrp/rules/magic/channel';
+import { caster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
+import { wfrpChannel } from '@/systems/wfrpmagic/rules/channel';
 import {
     channelShock,
     channelUpkeep,
-} from '@/systems/wfrp/rules/magic/channel-loss';
-import { wfrpLoseChannelled } from '@/systems/wfrp/rules/magic/lose-channelled';
-import { wfrpMiscast } from '@/systems/wfrp/rules/magic/miscast';
-import { wfrpResetMagicState } from '@/systems/wfrp/rules/magic/reset-state';
+} from '@/systems/wfrpmagic/rules/channel-loss';
+import { wfrpLoseChannelled } from '@/systems/wfrpmagic/rules/lose-channelled';
+import { wfrpMiscast } from '@/systems/wfrpmagic/rules/miscast';
+import { wfrpResetMagicState } from '@/systems/wfrpmagic/rules/reset-state';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 

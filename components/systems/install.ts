@@ -144,6 +144,12 @@ export const LOADERS: Record<string, Loader> = {
                 (m) => m.WFRPDOWNTIME_MODULE_UI
             ),
     },
+    wfrpmagic: {
+        rules: () =>
+            import('@/systems/wfrpmagic').then((m) => m.WFRPMAGIC_MODULE),
+        ui: () =>
+            import('@/systems/wfrpmagic/ui').then((m) => m.WFRPMAGIC_MODULE_UI),
+    },
     wfrppsychology: {
         rules: () =>
             import('@/systems/wfrppsychology').then(

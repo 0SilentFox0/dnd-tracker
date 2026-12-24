@@ -1,12 +1,19 @@
-import { bonus, skillTarget, value } from '../characteristics/derive';
-import { participantChars } from '../combat/participant';
-import { selfSlMod, selfTestMod } from '../conditions/test-mod';
-import { editionOf } from '../edition';
-import { resolvePercentileTest } from '../percentile';
-import { resolveModeSources } from '../percentile/advantage';
-import { WFRP_TEST_GROUPS, wfrpTestBonus } from '../percentile/test-bonus';
-import { wfrpState, withWfrpState } from '../state';
-import { CHANNEL_LOSS_DIE, CHANNEL_MAX_SL, WORST_ROLL } from './constants';
+import {
+    bonus,
+    editionOf,
+    participantChars,
+    resolveModeSources,
+    resolvePercentileTest,
+    selfSlMod,
+    selfTestMod,
+    skillTarget,
+    value,
+    WFRP_TEST_GROUPS,
+    wfrpState,
+    wfrpTestBonus,
+    withWfrpState,
+} from '@/systems/wfrp/rules/public';
+import { CHANNEL_LOSS_DIE, CHANNEL_MAX_SL, WORST_ROLL } from '@/systems/wfrpmagic/rules/constants';
 
 import { type Ruleset, textRef } from '@/lib/utils/battle/kit';
 import { rollDie } from '@/lib/utils/common/dice';

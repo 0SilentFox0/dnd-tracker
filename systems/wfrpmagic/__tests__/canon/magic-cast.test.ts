@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { bookExample } from './book-example';
+import { bookExample } from '@/systems/wfrp/__tests__/canon/book-example';
 
 import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
 import { mulberry32 } from '@/lib/utils/common/rng';
@@ -9,12 +9,12 @@ import type { CastTestCtx } from '@/lib/utils/rules/systems/types';
 import type { SpellMagic } from '@/lib/utils/spells/model/schema';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
-import { caster } from '@/systems/wfrp/rules/magic/__tests__/fixtures';
-import { armourSl } from '@/systems/wfrp/rules/magic/armour';
-import { wfrpCastTest } from '@/systems/wfrp/rules/magic/cast-test';
-import { WFRP_TESTED_MAGIC } from '@/systems/wfrp/rules/magic/index';
-import { wfrpMiscast } from '@/systems/wfrp/rules/magic/miscast';
-import { OVERCAST_COLUMNS } from '@/systems/wfrp/rules/magic/overcast';
+import { caster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
+import { armourSl } from '@/systems/wfrpmagic/rules/armour';
+import { wfrpCastTest } from '@/systems/wfrpmagic/rules/cast-test';
+import { WFRP_TESTED_MAGIC } from '@/systems/wfrpmagic/rules';
+import { wfrpMiscast } from '@/systems/wfrpmagic/rules/miscast';
+import { OVERCAST_COLUMNS } from '@/systems/wfrpmagic/rules/overcast';
 import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { ACTION_SLOT } from '@/systems/wfrp/rules/slots';

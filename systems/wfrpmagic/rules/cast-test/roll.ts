@@ -1,15 +1,13 @@
 import type { CastTestCtx } from '@/lib/utils/rules/systems/types';
-import { fateSpendsOn } from '@/systems/wfrp/rules/combat/fate';
-import type { CastSetup } from '@/systems/wfrp/rules/magic/cast-test/setup';
-import {
-    type PercentileTestResult,
-    resolvePercentileTest,
-} from '@/systems/wfrp/rules/percentile';
 import {
     applyFortune,
+    fateSpendsOn,
     forcedOf,
-} from '@/systems/wfrp/rules/percentile/fortune';
-import { freeRerollOf } from '@/systems/wfrp/rules/percentile/free-reroll';
+    freeRerollOf,
+    type PercentileTestResult,
+    resolvePercentileTest,
+} from '@/systems/wfrp/rules/public';
+import type { CastSetup } from '@/systems/wfrpmagic/rules/cast-test/setup';
 
 export function rollCast(ctx: CastTestCtx, s: CastSetup) {
     const { rng, presetRoll } = ctx;

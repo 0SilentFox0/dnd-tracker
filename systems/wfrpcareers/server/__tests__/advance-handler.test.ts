@@ -7,7 +7,7 @@ import { prisma } from '@/lib/db';
 import { lockCharacters } from '@/lib/server/characters/lock';
 import { writeCharacterLog } from '@/lib/server/characters/log';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
-import { quoteSpell } from '@/systems/wfrp/rules/magic/spell-purchase';
+import { quoteSpell } from '@/systems/wfrpmagic/rules/spell-purchase';
 import {
     availableXp,
     planPurchase,
@@ -41,7 +41,7 @@ vi.mock('@/systems/wfrpcareers/rules/advancement', async (orig) => ({
     }),
     advancementFor: (rules: unknown) => rules,
 }));
-vi.mock('@/systems/wfrp/rules/magic/spell-purchase', async (orig) => ({
+vi.mock('@/systems/wfrpmagic/rules/spell-purchase', async (orig) => ({
     ...(await orig<object>()),
     quoteSpell: vi.fn(),
 }));

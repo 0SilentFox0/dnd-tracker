@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { DEFAULT_CHARACTERISTICS } from '../../characteristics/keys';
-import { wfrpAbilitiesOf } from '../../combat/participant';
-import { PARTICIPANT_STATE } from '../../slots';
-import { wfrpState, withWfrpState } from '../../state';
-import { wfrpCastReaction } from '../dispel-reaction';
+import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
+import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
+import { PARTICIPANT_STATE } from '@/systems/wfrp/rules/slots';
+import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
+import { wfrpCastReaction } from '@/systems/wfrpmagic/rules/dispel-reaction';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { participant } from '@/lib/server/battles/__tests__/mutations/fixtures';

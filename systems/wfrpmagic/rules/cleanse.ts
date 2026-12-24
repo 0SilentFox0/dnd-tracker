@@ -1,14 +1,15 @@
-import { WfrpTestModSchema } from '../ability-effects';
-import { reduceWfrpCondition } from '../conditions/apply';
 import {
+    conditionLevel,
+    conditionLocked,
     isWfrpConditionKey,
+    reduceWfrpCondition,
     WFRP_CONDITION_KEYS,
     type WfrpConditionKey,
-} from '../conditions/catalog';
-import { conditionLocked } from '../conditions/condition-rules';
-import { conditionLevel } from '../conditions/levels';
-import { wfrpExt } from '../extensions';
-import { applyCasterCost } from './caster-cost';
+    type WfrpEffect,
+    wfrpExt,
+    WfrpTestModSchema,
+} from '@/systems/wfrp/rules/public';
+import { applyCasterCost } from '@/systems/wfrpmagic/rules/caster-cost';
 
 import type { Ruleset } from '@/lib/utils/battle/kit';
 import {
@@ -19,7 +20,6 @@ import {
 } from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
-import type { WfrpEffect } from '@/systems/wfrp/rules/ability-effects';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 

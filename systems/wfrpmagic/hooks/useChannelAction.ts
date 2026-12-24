@@ -8,7 +8,7 @@ import {
     useBattleSceneData,
     useBattleSceneStatus,
 } from '@/lib/hooks/battle';
-import { castPreviewOf } from '@/systems/wfrp/rules/magic/cast-preview';
+import { castPreviewOf } from '@/systems/wfrpmagic/rules/cast-preview';
 import type { BattleParticipant } from '@/types/battle';
 
 export function useChannelAction(

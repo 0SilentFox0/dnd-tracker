@@ -1,17 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
-import { applyWfrpConditionTo } from '../../conditions/apply';
-import { conditionRuleOf } from '../../conditions/condition-rules';
-import { attemptWfrpConditionEnd } from '../../conditions/end-test';
-import { conditionLevel } from '../../conditions/levels';
+import { applyWfrpConditionTo } from '@/systems/wfrp/rules/conditions/apply';
+import { conditionRuleOf } from '@/systems/wfrp/rules/conditions/condition-rules';
+import { attemptWfrpConditionEnd } from '@/systems/wfrp/rules/conditions/end-test';
+import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
 import {
     wfrpSpellRulesTurnEnd,
     wfrpSpellRulesTurnStart,
-} from '../../conditions/spell-rules';
-import { WFRP_RULES } from '../../rules-preset';
-import { wfrpState } from '../../state';
-import { wfrpLoreAttribute } from '../attribute';
-import { applyWfrpCleanse } from '../cleanse';
+} from '@/systems/wfrp/rules/conditions/spell-rules';
+import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
+import { wfrpState } from '@/systems/wfrp/rules/state';
+import { wfrpLoreAttribute } from '@/systems/wfrpmagic/rules/attribute';
+import { applyWfrpCleanse } from '@/systems/wfrpmagic/rules/cleanse';
 import { caster } from './fixtures';
 
 import { CombatStatus, EffectMarker } from '@/lib/constants/battle';

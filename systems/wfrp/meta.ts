@@ -40,15 +40,9 @@ export const WFRP_META = {
         merge: { wfrpRegistry: 'abilityRegistry' },
         packs: {
             abilityDisplay: ['wfrpRegistry'],
-            battle: ['battleWfrp', 'wfrpMagic'],
-            characterSheet: [
-                'battleWfrp',
-                'wfrpMagic',
-                'wfrpAdvancement',
-                'wfrpEquipment',
-            ],
+            battle: ['battleWfrp'],
+            characterSheet: ['battleWfrp', 'wfrpAdvancement', 'wfrpEquipment'],
             contentLibrary: [
-                'wfrpMagic',
                 'wfrpCreation',
                 'wfrpEquipmentEditor',
                 'wfrpTraits',
@@ -58,8 +52,7 @@ export const WFRP_META = {
         },
         pages: {
             draft: ['wfrpCreation', 'wfrpStory'],
-            dmSpells: ['wfrpMagicEditor'],
-            dmRules: ['battleWfrp', 'wfrpMagic'],
+            dmRules: ['battleWfrp'],
         },
         budgetKb: {
             packs: {
@@ -84,11 +77,6 @@ export const WFRP_META = {
             audience: 'all',
         },
         {
-            id: '2026-12-09-wfrp-spell-picks',
-            date: '2026-12-09',
-            audience: 'all',
-        },
-        {
             id: '2026-12-09-wfrp-talent-situations',
             date: '2026-12-09',
             audience: 'all',
@@ -107,12 +95,6 @@ export const WFRP_META = {
             id: '2026-11-20-wfrp-fate-fortune',
             date: '2026-11-20',
             audience: 'all',
-        },
-        {
-            id: '2026-11-05-wfrp-magic',
-            date: '2026-11-05',
-            audience: 'dm',
-            href: '/help/dm-rule-systems',
         },
         {
             id: '2026-11-04-rule-system-wfrp',

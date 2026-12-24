@@ -1,12 +1,17 @@
-import { skillTarget, value } from '../characteristics/derive';
-import { DEFENSIVE_SL, defensiveSkillOf } from '../combat/defensive';
-import { participantChars } from '../combat/participant';
-import { editionOf } from '../edition';
-import { DIFFICULTY_SL, resolvePercentileTest } from '../percentile';
-import type { CritBonus } from '../percentile/fortune';
-import { wfrpCastModSl } from './cast-mod';
-import { castTargetOf } from './cast-test';
-import { CAST_SKILL, DISPEL_PERSISTENT_SL_OWN } from './constants';
+import {
+    type CritBonus,
+    DEFENSIVE_SL,
+    defensiveSkillOf,
+    DIFFICULTY_SL,
+    editionOf,
+    participantChars,
+    resolvePercentileTest,
+    skillTarget,
+    value,
+} from '@/systems/wfrp/rules/public';
+import { wfrpCastModSl } from '@/systems/wfrpmagic/rules/cast-mod';
+import { castTargetOf } from '@/systems/wfrpmagic/rules/cast-test';
+import { CAST_SKILL, DISPEL_PERSISTENT_SL_OWN } from '@/systems/wfrpmagic/rules/constants';
 
 import { type AppMessageKey, type Ruleset, textRef } from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';

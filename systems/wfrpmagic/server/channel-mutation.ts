@@ -21,8 +21,7 @@ import { applyMainActionUsed } from '@/lib/utils/battle/participant/helpers';
 import { assertCanAct } from '@/lib/utils/battle/turn';
 import { rngOf } from '@/lib/utils/common/rng';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
-import { wfrpState } from '@/systems/wfrp/rules/state';
+import { WFRP_ERRORS, wfrpState } from '@/systems/wfrp/rules/public';
 
 export const channelSchema = z.object({
     participantId: z.string().min(1),

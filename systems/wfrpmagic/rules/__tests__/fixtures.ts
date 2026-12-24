@@ -1,7 +1,7 @@
-import type { Characteristics } from '../../characteristics/keys';
-import { DEFAULT_CHARACTERISTICS } from '../../characteristics/keys';
-import { wfrpAbilitiesOf } from '../../combat/participant';
-import { withWfrpState } from '../../state';
+import type { Characteristics } from '@/systems/wfrp/rules/characteristics/keys';
+import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
+import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
+import { withWfrpState } from '@/systems/wfrp/rules/state';
 
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { BattleParticipant } from '@/types/battle';

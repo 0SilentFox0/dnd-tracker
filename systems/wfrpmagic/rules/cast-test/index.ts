@@ -3,24 +3,27 @@ import type {
     CastTestCtx,
     CastTestResult,
 } from '@/lib/utils/rules/systems/types';
-import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
-import { isInvisible, withoutInvisibility } from '@/systems/wfrp/rules/combat/targetable';
+import {
+    ACTION_SLOT,
+    isInvisible,
+    WFRP_ERRORS,
+    withoutInvisibility,
+} from '@/systems/wfrp/rules/public';
 import {
     critBonusOf,
     miscastOf,
     overcastOf,
-} from '@/systems/wfrp/rules/magic/cast-test/outcome';
+} from '@/systems/wfrpmagic/rules/cast-test/outcome';
 import {
     casterUpdateOf,
     castLines,
-} from '@/systems/wfrp/rules/magic/cast-test/report';
-import { rollCast } from '@/systems/wfrp/rules/magic/cast-test/roll';
-import { castSetup } from '@/systems/wfrp/rules/magic/cast-test/setup';
-import { canonOvercastDamage } from '@/systems/wfrp/rules/magic/cast-test/targets';
-import { fortuneGateBlocked } from '@/systems/wfrp/rules/magic/fortune-spell';
-import { overcastExtension } from '@/systems/wfrp/rules/magic/overcast';
-import { prayerExtension, prayerOvercast } from '@/systems/wfrp/rules/magic/prayer-overcast';
-import { ACTION_SLOT } from '@/systems/wfrp/rules/slots';
+} from '@/systems/wfrpmagic/rules/cast-test/report';
+import { rollCast } from '@/systems/wfrpmagic/rules/cast-test/roll';
+import { castSetup } from '@/systems/wfrpmagic/rules/cast-test/setup';
+import { canonOvercastDamage } from '@/systems/wfrpmagic/rules/cast-test/targets';
+import { fortuneGateBlocked } from '@/systems/wfrpmagic/rules/fortune-spell';
+import { overcastExtension } from '@/systems/wfrpmagic/rules/overcast';
+import { prayerExtension, prayerOvercast } from '@/systems/wfrpmagic/rules/prayer-overcast';
 import type { BattleParticipant } from '@/types/battle';
 import type { GridPoint } from '@/types/battle-grid';
 
@@ -29,7 +32,7 @@ export {
     isPrayerKind,
     prayTargetOf,
     wfrpDeclaredExtension,
-} from '@/systems/wfrp/rules/magic/cast-test/targets';
+} from '@/systems/wfrpmagic/rules/cast-test/targets';
 
 export function wfrpCastTest(ctx: CastTestCtx): CastTestResult {
     const { magic } = ctx;

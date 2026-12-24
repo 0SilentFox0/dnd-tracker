@@ -1,26 +1,28 @@
 import { clamp } from '@/lib/utils/common/clamp';
 import type { CastTestCtx } from '@/lib/utils/rules/systems/types';
-import { bonus } from '@/systems/wfrp/rules/characteristics/derive';
-import { participantChars } from '@/systems/wfrp/rules/combat/participant';
-import type { CastRoll } from '@/systems/wfrp/rules/magic/cast-test/roll';
-import type { CastSetup } from '@/systems/wfrp/rules/magic/cast-test/setup';
+import {
+    bonus,
+    type CritBonus,
+    participantChars,
+    wfrpState,
+} from '@/systems/wfrp/rules/public';
+import type { CastRoll } from '@/systems/wfrpmagic/rules/cast-test/roll';
+import type { CastSetup } from '@/systems/wfrpmagic/rules/cast-test/setup';
 import {
     CRIT_BONUS_DEFAULT,
     MAJOR_MISCAST_ROLLS,
     MAX_OVERCAST_STEPS,
     NO_OVERCAST_KINDS,
     OVERCAST_SL_STEP,
-} from '@/systems/wfrp/rules/magic/constants';
+} from '@/systems/wfrpmagic/rules/constants';
 import {
     allowedOvercast,
     overcastDamage,
     overcastTotal,
     overcastValue,
     trimOvercast,
-} from '@/systems/wfrp/rules/magic/overcast';
-import { prayerSteps } from '@/systems/wfrp/rules/magic/prayer-overcast';
-import { type CritBonus } from '@/systems/wfrp/rules/percentile/fortune';
-import { wfrpState } from '@/systems/wfrp/rules/state';
+} from '@/systems/wfrpmagic/rules/overcast';
+import { prayerSteps } from '@/systems/wfrpmagic/rules/prayer-overcast';
 
 export function miscastOf(ctx: CastTestCtx, s: CastSetup, r: CastRoll) {
     const { test, fumbled, critical } = r;

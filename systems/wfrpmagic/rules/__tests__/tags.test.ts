@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { conditionLevel } from '../../conditions/levels';
-import { WFRP_RULES } from '../../rules-preset';
-import { ACTION_SLOT } from '../../slots';
-import { trait } from '../../traits/__tests__/fixtures';
-import { targetHasTag } from '../../traits/creature';
-import { wfrpLoreAttribute } from '../attribute';
-import { WFRP_MAGIC } from '../index';
+import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
+import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
+import { ACTION_SLOT } from '@/systems/wfrp/rules/slots';
+import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
+import { targetHasTag } from '@/systems/wfrp/rules/traits/creature';
+import { wfrpLoreAttribute } from '@/systems/wfrpmagic/rules/attribute';
+import { WFRP_MAGIC } from '@/systems/wfrpmagic/rules';
 import { caster } from './fixtures';
 
 import spells from '@/data/templates/grim-d100/spells.json';

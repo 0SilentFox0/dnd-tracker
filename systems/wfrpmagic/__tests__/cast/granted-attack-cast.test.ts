@@ -6,7 +6,7 @@ import { syncGrantedAttacks } from '@/lib/utils/battle/participant/granted-attac
 import { castSpell } from '@/lib/utils/battle/spell';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import type { SpellDefinition } from '@/lib/utils/spells/model/schema';
-import { caster as wfrpCaster } from '@/systems/wfrp/rules/magic/__tests__/fixtures';
+import { caster as wfrpCaster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
 import type { BattleParticipant } from '@/types/battle';

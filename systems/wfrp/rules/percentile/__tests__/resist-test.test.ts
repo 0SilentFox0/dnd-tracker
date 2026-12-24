@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { caster } from '../../magic/__tests__/fixtures';
+import { caster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
 import { wfrpResistTest } from '../resist-test';
 
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';

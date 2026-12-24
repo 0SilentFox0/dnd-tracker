@@ -1,11 +1,11 @@
-import type { LedgerEntry } from '../characteristics/keys';
+import type { LedgerEntry } from '@/systems/wfrp/rules/public';
 import {
     allocatePicks,
     inPool,
     poolKnown,
     type SpellPick,
     spellXpPrice,
-} from './spell-picks';
+} from '@/systems/wfrpmagic/rules/spell-picks';
 
 export type SpellPurchaseCtx = {
     picks: SpellPick[];

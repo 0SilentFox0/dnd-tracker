@@ -1,13 +1,13 @@
 import { useTranslations } from 'next-intl';
 
-import { bonus } from '../../rules/characteristics/derive';
-import { participantChars } from '../../rules/combat/participant';
-import { overcastTotal, overcastValue } from '../../rules/magic/overcast';
 import {
+    bonus,
     OVERCAST_DIMENSIONS,
     type OvercastDimension,
+    participantChars,
     type WfrpOvercast,
-} from '../../rules/percentile/fortune';
+} from '@/systems/wfrp/rules/public';
+import { overcastTotal, overcastValue } from '@/systems/wfrpmagic/rules/overcast';
 
 import { HudButton } from '@/components/hud';
 import type { BattleParticipant } from '@/types/battle';

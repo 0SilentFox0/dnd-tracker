@@ -1,9 +1,12 @@
-import { selfSlMod } from '../conditions/test-mod';
-import { editionOf } from '../edition';
-import { resolvePercentileTest } from '../percentile';
-import { resolveModeSources } from '../percentile/advantage';
-import { WFRP_TEST_GROUPS, wfrpTestBonus } from '../percentile/test-bonus';
-import { channelTargetOf } from './channel';
+import {
+    editionOf,
+    resolveModeSources,
+    resolvePercentileTest,
+    selfSlMod,
+    WFRP_TEST_GROUPS,
+    wfrpTestBonus,
+} from '@/systems/wfrp/rules/public';
+import { channelTargetOf } from '@/systems/wfrpmagic/rules/channel';
 
 import { type Ruleset, textRef } from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';

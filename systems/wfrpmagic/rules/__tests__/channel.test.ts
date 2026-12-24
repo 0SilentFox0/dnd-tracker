@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { wfrpState } from '../../state';
-import { wfrpChannel } from '../channel';
-import { CHANNEL_MAX_SL } from '../constants';
+import { wfrpState } from '@/systems/wfrp/rules/state';
+import { wfrpChannel } from '@/systems/wfrpmagic/rules/channel';
+import { CHANNEL_MAX_SL } from '@/systems/wfrpmagic/rules/constants';
 import { caster } from './fixtures';
 
 import { mulberry32 } from '@/lib/utils/common/rng';

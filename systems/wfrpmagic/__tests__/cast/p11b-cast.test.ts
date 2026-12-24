@@ -14,7 +14,7 @@ import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
 import { participantStats } from '@/systems/wfrp/rules/combat/participant';
 import { applyWfrpConditionTo } from '@/systems/wfrp/rules/conditions/apply';
 import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
-import { caster as wfrpCaster } from '@/systems/wfrp/rules/magic/__tests__/fixtures';
+import { caster as wfrpCaster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
 import { wfrpTestBonus } from '@/systems/wfrp/rules/percentile/test-bonus';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';

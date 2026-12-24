@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { conditionLevel } from '../../conditions/levels';
-import { wfrpMiscast } from '../miscast';
+import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
+import { wfrpMiscast } from '@/systems/wfrpmagic/rules/miscast';
 
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';

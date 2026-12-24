@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { dispelMutation, dispelSchema } from '../battle/dispel-mutation';
-import { malignantMutation } from '../battle/malignant-mutation';
+import { dispelMutation, dispelSchema } from '@/systems/wfrpmagic/server/dispel-mutation';
+import { malignantMutation } from '@/systems/wfrpmagic/server/malignant-mutation';
 
 import '@/lib/server/systems/registry';
 import { ParticipantSide } from '@/lib/constants/battle';

@@ -1,26 +1,29 @@
-import { applyDisarmMarker, DISARM_CONDITION } from '../combat/disarm-marker';
-import { applyWfrpConditionTo } from '../conditions/apply';
 import {
+    applyDisarmMarker,
+    applyWfrpConditionTo,
+    conditionLevel,
+    DISARM_CONDITION,
+    editionOf,
     isWfrpConditionKey,
+    WfrpArmourWearSchema,
+    WfrpCleanseSchema,
     type WfrpConditionKey,
-} from '../conditions/catalog';
-import { withConditionRule } from '../conditions/condition-rules';
-import { conditionLevel } from '../conditions/levels';
-import { editionOf } from '../edition';
-import { wfrpResistTest } from '../percentile/resist-test';
-import type { WfrpConditionRule } from '../spell-state';
-import { applyWfrpArmourWear } from './armour-wear';
-import { entryReaches } from './attribute-tags';
-import { applyWfrpBackfire } from './backfire';
-import { applyWfrpBodyEffects } from './body-effects';
-import { applyWfrpCleanse } from './cleanse';
-import { applyWfrpSlay } from './slay';
+    type WfrpConditionRule,
+    wfrpResistTest,
+    withConditionRule,
+} from '@/systems/wfrp/rules/public';
+import { applyWfrpArmourWear } from '@/systems/wfrpmagic/rules/armour-wear';
+import { entryReaches } from '@/systems/wfrpmagic/rules/attribute-tags';
+import { applyWfrpBackfire } from '@/systems/wfrpmagic/rules/backfire';
+import { applyWfrpBodyEffects } from '@/systems/wfrpmagic/rules/body-effects';
+import { applyWfrpCleanse } from '@/systems/wfrpmagic/rules/cleanse';
+import { applyWfrpSlay } from '@/systems/wfrpmagic/rules/slay';
 import {
     applyVariantSuffocate,
     castVariantOf,
     variantAttributes,
     withVariantExtras,
-} from './variant';
+} from '@/systems/wfrpmagic/rules/variant';
 
 import {
     type AttributeEntry,
@@ -36,10 +39,6 @@ import {
 import { clamp } from '@/lib/utils/common/clamp';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
-import {
-    WfrpArmourWearSchema,
-    WfrpCleanseSchema,
-} from '@/systems/wfrp/rules/ability-effects';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';

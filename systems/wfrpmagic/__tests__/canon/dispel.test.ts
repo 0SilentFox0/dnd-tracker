@@ -1,17 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
-import { bookExample } from './book-example';
+import { bookExample } from '@/systems/wfrp/__tests__/canon/book-example';
 
 import '@/lib/server/systems/registry';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { type Ruleset, RulesetSchema } from '@/lib/utils/rules/schema';
-import { caster } from '@/systems/wfrp/rules/magic/__tests__/fixtures';
+import { caster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
 import {
     inDispelRange,
     wfrpDispel,
     wfrpDispelPersistent,
-} from '@/systems/wfrp/rules/magic/dispel';
-import { prayerOvercast } from '@/systems/wfrp/rules/magic/prayer-overcast';
+} from '@/systems/wfrpmagic/rules/dispel';
+import { prayerOvercast } from '@/systems/wfrpmagic/rules/prayer-overcast';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 
 const rulesOf = (preset: 'legacy' | 'canon5e'): Ruleset =>

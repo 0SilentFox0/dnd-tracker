@@ -5,7 +5,7 @@ import {
     inPool,
     type PickFeats,
     spellPicksOf,
-} from '@/systems/wfrp/rules/magic/spell-picks';
+} from '@/systems/wfrpmagic/rules/spell-picks';
 
 export interface HeroRow {
     id: string;

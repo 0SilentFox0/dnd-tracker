@@ -1,21 +1,21 @@
 import type { CastTestCtx } from '@/lib/utils/rules/systems/types';
-import { selfSlMod } from '@/systems/wfrp/rules/conditions/test-mod';
-import { editionOf } from '@/systems/wfrp/rules/edition';
-import { armourSl } from '@/systems/wfrp/rules/magic/armour';
-import { incomingCastSl, wfrpCastModSl } from '@/systems/wfrp/rules/magic/cast-mod';
+import {
+    editionOf,
+    FORTUNE_INPUT,
+    resolveModeSources,
+    selfSlMod,
+    WFRP_TEST_GROUPS,
+    wfrpState,
+    wfrpTestBonus,
+} from '@/systems/wfrp/rules/public';
+import { armourSl } from '@/systems/wfrpmagic/rules/armour';
+import { incomingCastSl, wfrpCastModSl } from '@/systems/wfrpmagic/rules/cast-mod';
 import {
     castTargetOf,
     isPrayerKind,
     prayTargetOf,
-} from '@/systems/wfrp/rules/magic/cast-test/targets';
-import { CAST_SKILL, PRAY_SKILL } from '@/systems/wfrp/rules/magic/constants';
-import { resolveModeSources } from '@/systems/wfrp/rules/percentile/advantage';
-import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
-import {
-    WFRP_TEST_GROUPS,
-    wfrpTestBonus,
-} from '@/systems/wfrp/rules/percentile/test-bonus';
-import { wfrpState } from '@/systems/wfrp/rules/state';
+} from '@/systems/wfrpmagic/rules/cast-test/targets';
+import { CAST_SKILL, PRAY_SKILL } from '@/systems/wfrpmagic/rules/constants';
 
 export function castSetup(ctx: CastTestCtx) {
     const { caster, magic } = ctx;

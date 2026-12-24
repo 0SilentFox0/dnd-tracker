@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { hasMomentum } from '../../combat/momentum';
-import { caster } from '../../magic/__tests__/fixtures';
+import { caster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
 import { WFRP_RULES } from '../../rules-preset';
 import { withWfrpState } from '../../state';
 import { trait } from '../../traits/__tests__/fixtures';

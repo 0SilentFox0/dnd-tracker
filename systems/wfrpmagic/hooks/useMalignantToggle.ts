@@ -6,9 +6,8 @@ import {
     useBattleSceneData,
     useBattleSceneStatus,
 } from '@/lib/hooks/battle';
-import { malignantOp } from '@/systems/wfrp/api/battle-magic';
-import { editionOf } from '@/systems/wfrp/rules/edition';
-import { wfrpState } from '@/systems/wfrp/rules/state';
+import { malignantOp } from '@/systems/wfrpmagic/api/battle';
+import { editionOf, wfrpState } from '@/systems/wfrp/rules/public';
 import type { BattleParticipant } from '@/types/battle';
 
 export function useMalignantToggle(participant: BattleParticipant) {

@@ -17,6 +17,7 @@ import { WFRP_MODULE_UI } from '@/systems/wfrp/ui';
 import { WFRPCAREERS_MODULE_UI } from '@/systems/wfrpcareers/ui';
 import { WFRPCORRUPTION_MODULE_UI } from '@/systems/wfrpcorruption/ui';
 import { WFRPDOWNTIME_MODULE_UI } from '@/systems/wfrpdowntime/ui';
+import { WFRPMAGIC_MODULE_UI } from '@/systems/wfrpmagic/ui';
 import { WFRPPSYCHOLOGY_MODULE_UI } from '@/systems/wfrppsychology/ui';
 // </systems:generated>
 
@@ -36,6 +37,7 @@ export const MODULE_UI: Record<string, ModuleEntry<SystemUi>> = {
     wfrpcareers: WFRPCAREERS_MODULE_UI,
     wfrpcorruption: WFRPCORRUPTION_MODULE_UI,
     wfrpdowntime: WFRPDOWNTIME_MODULE_UI,
+    wfrpmagic: WFRPMAGIC_MODULE_UI,
     wfrppsychology: WFRPPSYCHOLOGY_MODULE_UI,
     // </systems:generated>
 };

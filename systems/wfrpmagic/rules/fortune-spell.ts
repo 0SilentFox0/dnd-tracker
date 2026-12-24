@@ -1,11 +1,13 @@
 import type { Ruleset } from '@/lib/utils/battle/kit';
 import { roundsValue } from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
-import type { WfrpEffect } from '@/systems/wfrp/rules/ability-effects';
-import { fateSpendsOn } from '@/systems/wfrp/rules/combat/fate';
-import { fortunePoolOf } from '@/systems/wfrp/rules/percentile/fortune-temp';
-import type { WfrpParticipantState } from '@/systems/wfrp/rules/slots';
-import { wfrpState } from '@/systems/wfrp/rules/state';
+import {
+    fateSpendsOn,
+    fortunePoolOf,
+    type WfrpEffect,
+    type WfrpParticipantState,
+    wfrpState,
+} from '@/systems/wfrp/rules/public';
 import type { BattleParticipant } from '@/types/battle';
 
 type FortuneEffect = Extract<WfrpEffect, { kind: 'wfrpFortune' }>;

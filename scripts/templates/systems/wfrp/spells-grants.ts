@@ -30,7 +30,7 @@ import {
     WfrpSuffocateSchema,
 } from '@/systems/wfrp/rules/ability-effects';
 import { CHAR_STATS } from '@/systems/wfrp/rules/characteristics/char-stat-keys';
-import { WFRP_TEST_KEYS } from '@/systems/wfrp/rules/magic/test-keys';
+import { WFRP_TEST_KEYS } from '@/systems/wfrpmagic/rules/test-keys';
 import { DIFFICULTY_SL } from '@/systems/wfrp/rules/percentile/difficulty';
 import { skillDef } from '@/systems/wfrp/rules/skills/catalog';
 

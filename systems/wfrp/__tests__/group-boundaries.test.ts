@@ -15,14 +15,6 @@ const GROUPS: Record<string, readonly RegExp[]> = {
         /^server\/(draft\/|race-profile)/,
         /^api\/(draft|races)\./,
     ],
-    magic: [
-        /^(rules|server|hooks)\/magic\//,
-        /^server\/battle\/(channel|dispel|malignant|sustain-zone)-/,
-        /^server\/(known-spells-guard|utility-cast|participant\/learned-)/,
-        /^ui\/(MagicTab|spells\/)/,
-        /^ui\/battle\/(Cast|Channel|Dispel|Overcast|PrayerOvercast|SustainZone)/,
-        /^api\/battle-magic\./,
-    ],
 };
 
 /** Files that put the parts together: the entries, the lists of groups and the public surface */
@@ -36,7 +28,6 @@ const ASSEMBLY = [
 /** Modules already cut out that a group takes from; its future `requires` */
 const TAKES_FROM: Record<string, readonly string[]> = {
     creation: ['wfrpcareers'],
-    magic: ['wfrpcareers'],
 };
 
 const groupOf = (file: string): string =>

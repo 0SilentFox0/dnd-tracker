@@ -2,9 +2,9 @@
 
 import { useEffect, useEffectEvent } from 'react';
 
-import { AttributeRows } from './AttributeRows';
-import { MagicSelects } from './MagicSelects';
-import { ResistTestFields } from './ResistTestFields';
+import { AttributeRows } from '@/systems/wfrpmagic/ui/spells/AttributeRows';
+import { MagicSelects } from '@/systems/wfrpmagic/ui/spells/MagicSelects';
+import { ResistTestFields } from '@/systems/wfrpmagic/ui/spells/ResistTestFields';
 
 import { HudSection } from '@/components/hud/form';
 import type { SpellMagicFieldsProps } from '@/components/systems/types';

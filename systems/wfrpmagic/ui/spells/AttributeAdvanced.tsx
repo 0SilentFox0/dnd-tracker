@@ -1,6 +1,6 @@
 'use client';
 
-import { TEST_OPTIONS } from './ResistTestFields';
+import { TEST_OPTIONS } from '@/systems/wfrpmagic/ui/spells/ResistTestFields';
 
 import type { SpellMagicFieldsProps } from '@/components/systems/types';
 import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
@@ -10,7 +10,7 @@ import { SelectField } from '@/components/ui/select-field';
 import { SwitchField } from '@/components/ui/switch-field';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import type { AttributeEntry } from '@/lib/utils/spells/model/schema';
-import { DIFFICULTY_KEYS } from '@/systems/wfrp/rules/percentile/difficulty';
+import { DIFFICULTY_KEYS } from '@/systems/wfrp/rules/public';
 
 const AT = ['roundStart', 'roundEnd'] as const;
 

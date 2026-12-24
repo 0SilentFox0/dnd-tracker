@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { applyWfrpConditionTo } from '../../conditions/apply';
-import type { WfrpConditionKey } from '../../conditions/catalog';
-import { conditionLevel } from '../../conditions/levels';
-import { wfrpLoreAttribute } from '../attribute';
-import { applyWfrpCleanse, type WfrpCleanseEffect } from '../cleanse';
+import { applyWfrpConditionTo } from '@/systems/wfrp/rules/conditions/apply';
+import type { WfrpConditionKey } from '@/systems/wfrp/rules/conditions/catalog';
+import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
+import { wfrpLoreAttribute } from '@/systems/wfrpmagic/rules/attribute';
+import { applyWfrpCleanse, type WfrpCleanseEffect } from '@/systems/wfrpmagic/rules/cleanse';
 
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { dynamicTextRef } from '@/lib/utils/battle/kit';

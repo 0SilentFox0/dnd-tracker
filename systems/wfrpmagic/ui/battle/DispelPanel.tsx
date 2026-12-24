@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { HudButton } from '@/components/hud';
 import type { HeroPanelProps } from '@/components/systems/types';
-import { useDispelPanel } from '@/systems/wfrp/hooks/magic/useDispelPanel';
+import { useDispelPanel } from '@/systems/wfrpmagic/hooks/useDispelPanel';
 
 export function DispelPanel({ hero }: HeroPanelProps) {
     const t = useTranslations('wfrpMagic.ui.dispel');

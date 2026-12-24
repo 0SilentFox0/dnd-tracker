@@ -1,5 +1,5 @@
 import type { SystemServer } from '@/lib/server/systems/types';
-import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+import { WFRP_ERRORS } from '@/systems/wfrp/rules/public';
 
 export const MAGIC_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
     channel: {
@@ -15,7 +15,7 @@ export const MAGIC_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
         },
         load: async () => {
             const { channelMutation, channelSchema } = await import(
-                '@/systems/wfrp/server/battle/channel-mutation'
+                '@/systems/wfrpmagic/server/channel-mutation'
             );
 
             return { schema: channelSchema, mutate: channelMutation };
@@ -34,7 +34,7 @@ export const MAGIC_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
         },
         load: async () => {
             const { dispelMutation, dispelSchema } = await import(
-                '@/systems/wfrp/server/battle/dispel-mutation'
+                '@/systems/wfrpmagic/server/dispel-mutation'
             );
 
             return { schema: dispelSchema, mutate: dispelMutation };
@@ -48,7 +48,7 @@ export const MAGIC_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
         },
         load: async () => {
             const { malignantMutation, malignantSchema } = await import(
-                '@/systems/wfrp/server/battle/malignant-mutation'
+                '@/systems/wfrpmagic/server/malignant-mutation'
             );
 
             return { schema: malignantSchema, mutate: malignantMutation };
@@ -67,7 +67,7 @@ export const MAGIC_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
         },
         load: async () => {
             const { sustainZoneMutation, sustainZoneSchema } = await import(
-                '@/systems/wfrp/server/battle/sustain-zone-mutation'
+                '@/systems/wfrpmagic/server/sustain-zone-mutation'
             );
 
             return { schema: sustainZoneSchema, mutate: sustainZoneMutation };

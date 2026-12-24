@@ -6,7 +6,7 @@ import { X } from 'lucide-react';
 import { HudSection } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
 import { SelectField } from '@/components/ui/select-field';
-import { type SpellOption, useKnownSpells } from '@/systems/wfrp/hooks/magic';
+import { type SpellOption, useKnownSpells } from '@/systems/wfrpmagic/hooks';
 
 interface KnownSpellsEditorProps {
     campaignId: string;

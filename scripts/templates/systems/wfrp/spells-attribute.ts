@@ -1,6 +1,6 @@
 import { isRecord } from '@/lib/utils/common/is-record';
 import { WFRP_CONDITION_KEYS } from '@/systems/wfrp/constants/conditions';
-import { WFRP_TEST_KEYS } from '@/systems/wfrp/rules/magic/test-keys';
+import { WFRP_TEST_KEYS } from '@/systems/wfrpmagic/rules/test-keys';
 import { DIFFICULTY_SL } from '@/systems/wfrp/rules/percentile/difficulty';
 
 const conditionIssue = (what: string, key: unknown, allowed: readonly string[]) =>

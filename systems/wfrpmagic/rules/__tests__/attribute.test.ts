@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { conditionLevel } from '../../conditions/levels';
-import { wfrpLoreAttribute } from '../attribute';
+import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
+import { wfrpLoreAttribute } from '@/systems/wfrpmagic/rules/attribute';
 
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { SpellMagic } from '@/lib/utils/spells/model/schema';

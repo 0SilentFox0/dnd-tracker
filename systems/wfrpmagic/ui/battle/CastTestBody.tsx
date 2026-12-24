@@ -1,14 +1,19 @@
 import { useTranslations } from 'next-intl';
 
-import { fateLeftOf } from '../../rules/combat/fate';
-import { editionOf } from '../../rules/edition/read';
-import type { CastPreview } from '../../rules/magic/cast-preview';
-import type { CritBonus } from '../../rules/percentile/fortune';
-import { wfrpState } from '../../rules/state';
-import { D100RollPicker } from './D100RollPicker';
-import { castChoices, fortuneControls } from './fortune-controls';
-import { OvercastPicker } from './OvercastPicker';
-import { PrayerOvercastPicker } from './PrayerOvercastPicker';
+import {
+    type CritBonus,
+    editionOf,
+    fateLeftOf,
+    wfrpState,
+} from '@/systems/wfrp/rules/public';
+import {
+    castChoices,
+    D100RollPicker,
+    fortuneControls,
+} from '@/systems/wfrp/ui/public';
+import type { CastPreview } from '@/systems/wfrpmagic/rules/cast-preview';
+import { OvercastPicker } from '@/systems/wfrpmagic/ui/battle/OvercastPicker';
+import { PrayerOvercastPicker } from '@/systems/wfrpmagic/ui/battle/PrayerOvercastPicker';
 
 import { HudButton } from '@/components/hud';
 import type { CastTestProps } from '@/components/systems/types';

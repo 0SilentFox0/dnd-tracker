@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { conditionLevel } from '../../conditions/levels';
-import { WFRP_RULES } from '../../rules-preset';
+import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
+import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { caster } from './fixtures';
 
 import { ParticipantSide } from '@/lib/constants/battle';

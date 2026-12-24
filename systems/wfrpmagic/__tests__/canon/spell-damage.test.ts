@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { bookExample } from './book-example';
+import { bookExample } from '@/systems/wfrp/__tests__/canon/book-example';
 
 import spells from '@/data/templates/grim-d100/spells.json';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
@@ -18,9 +18,9 @@ import {
     DEFAULT_CHARACTERISTICS,
 } from '@/systems/wfrp/rules/characteristics/keys';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
-import { caster } from '@/systems/wfrp/rules/magic/__tests__/fixtures';
-import { wfrpCastTest } from '@/systems/wfrp/rules/magic/cast-test';
-import { WFRP_MAGIC } from '@/systems/wfrp/rules/magic/index';
+import { caster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
+import { wfrpCastTest } from '@/systems/wfrpmagic/rules/cast-test';
+import { WFRP_MAGIC } from '@/systems/wfrpmagic/rules';
 import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import type { BattleParticipant } from '@/types/battle';

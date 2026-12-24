@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { wfrpCastTest } from '../cast-test';
+import { wfrpCastTest } from '@/systems/wfrpmagic/rules/cast-test';
 import { caster } from './fixtures';
 
 import { mulberry32 } from '@/lib/utils/common/rng';

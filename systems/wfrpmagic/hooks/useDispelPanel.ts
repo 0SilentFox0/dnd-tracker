@@ -9,13 +9,13 @@ import {
 } from '@/lib/hooks/battle';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import { dispelOp } from '@/systems/wfrp/api/battle-magic';
-import { editionOf } from '@/systems/wfrp/rules/edition';
-import { canDispel } from '@/systems/wfrp/rules/magic/dispel';
+import { dispelOp } from '@/systems/wfrpmagic/api/battle';
+import { editionOf } from '@/systems/wfrp/rules/public';
+import { canDispel } from '@/systems/wfrpmagic/rules/dispel';
 import {
     dispelSpotsOf,
     isDispelRange,
-} from '@/systems/wfrp/rules/magic/dispel-range';
+} from '@/systems/wfrpmagic/rules/dispel-range';
 import type { BattleParticipant } from '@/types/battle';
 
 export interface DispelTarget {

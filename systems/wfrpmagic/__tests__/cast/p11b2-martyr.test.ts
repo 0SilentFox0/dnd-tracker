@@ -15,7 +15,7 @@ import type { SpellDefinition } from '@/lib/utils/spells/model/schema';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { withEngagement } from '@/systems/wfrp/rules/combat/engagement';
 import { participantStats, wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
-import { caster as wfrpCaster } from '@/systems/wfrp/rules/magic/__tests__/fixtures';
+import { caster as wfrpCaster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { wfrpState } from '@/systems/wfrp/rules/state';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';

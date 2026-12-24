@@ -1,22 +1,22 @@
 import { describe, expect } from 'vitest';
 
-import { bookExample } from './book-example';
+import { bookExample } from '@/systems/wfrp/__tests__/canon/book-example';
 
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { type Ruleset, RulesetSchema } from '@/lib/utils/rules/schema';
 import type { CastTestCtx } from '@/lib/utils/rules/systems/types';
 import type { SpellMagic } from '@/lib/utils/spells/model/schema';
-import { caster } from '@/systems/wfrp/rules/magic/__tests__/fixtures';
+import { caster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
 import {
     wfrpCastTest,
     wfrpDeclaredExtension,
-} from '@/systems/wfrp/rules/magic/cast-test';
+} from '@/systems/wfrpmagic/rules/cast-test';
 import {
     overcastDamage,
     overcastExtension,
     overcastValue,
     trimOvercast,
-} from '@/systems/wfrp/rules/magic/overcast';
+} from '@/systems/wfrpmagic/rules/overcast';
 import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 

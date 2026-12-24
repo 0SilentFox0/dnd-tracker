@@ -9,24 +9,24 @@ import type {
     SpellMagicKind,
 } from '@/lib/utils/spells/model/schema';
 import {
+    editionOf,
+    FORTUNE_INPUT,
+    participantChars,
+    selfTestMod,
     skillTarget,
     value,
-} from '@/systems/wfrp/rules/characteristics/derive';
-import { participantChars } from '@/systems/wfrp/rules/combat/participant';
-import { selfTestMod } from '@/systems/wfrp/rules/conditions/test-mod';
-import { editionOf } from '@/systems/wfrp/rules/edition';
+} from '@/systems/wfrp/rules/public';
 import {
     CAST_SKILL,
     NO_OVERCAST_KINDS,
     PRAY_SKILL,
     PRAYER_KINDS,
-} from '@/systems/wfrp/rules/magic/constants';
+} from '@/systems/wfrpmagic/rules/constants';
 import {
     allowedOvercast,
     overcastExtension,
-} from '@/systems/wfrp/rules/magic/overcast';
-import { prayerDeclared } from '@/systems/wfrp/rules/magic/prayer-overcast';
-import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
+} from '@/systems/wfrpmagic/rules/overcast';
+import { prayerDeclared } from '@/systems/wfrpmagic/rules/prayer-overcast';
 import type { BattleParticipant } from '@/types/battle';
 
 export function castTargetOf(

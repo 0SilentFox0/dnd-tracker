@@ -6,7 +6,7 @@ const findMany = vi.fn();
 
 fakeModule('@/lib/db', () => ({ prisma: { spell: { findMany } } }));
 
-import { wfrpLearnedSpells } from '@/systems/wfrp/server/participant/learned-spells';
+import { wfrpLearnedSpells } from '@/systems/wfrpmagic/server/learned-spells';
 
 const lore = (id: string, list: string) => ({
     id,

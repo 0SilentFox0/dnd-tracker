@@ -1,6 +1,8 @@
-import { bonus } from '../characteristics/derive';
-import { loseWounds } from '../combat/direct-damage';
-import { participantChars } from '../combat/participant';
+import {
+    bonus,
+    loseWounds,
+    participantChars,
+} from '@/systems/wfrp/rules/public';
 
 import type { Ruleset } from '@/lib/utils/battle/kit';
 import { textRef } from '@/lib/utils/battle/kit';

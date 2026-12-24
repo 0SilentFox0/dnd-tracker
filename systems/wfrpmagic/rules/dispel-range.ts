@@ -1,5 +1,5 @@
-import type { LastCast } from '../slots';
-import { dispelRangeYards } from './dispel';
+import type { LastCast } from '@/systems/wfrp/rules/public';
+import { dispelRangeYards } from '@/systems/wfrpmagic/rules/dispel';
 
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { cellDistance, gridOf } from '@/lib/utils/battle/grid/geometry';

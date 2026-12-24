@@ -1,10 +1,15 @@
-import { LOCATIONS } from '../combat/constants';
-import { apAt, nonMetalApAt, participantStats, withArmourWear } from '../combat/participant';
+import {
+    apAt,
+    LOCATIONS,
+    nonMetalApAt,
+    participantStats,
+    type WfrpEffect,
+    withArmourWear,
+} from '@/systems/wfrp/rules/public';
 
 import { dynamicTextRef, replaceParticipant, textRef } from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
-import type { WfrpEffect } from '@/systems/wfrp/rules/ability-effects';
 import type { BattleParticipant } from '@/types/battle';
 
 type WfrpArmourWearEffect = Extract<WfrpEffect, { kind: 'wfrpArmourWear' }>;

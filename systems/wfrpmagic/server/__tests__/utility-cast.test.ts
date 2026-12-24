@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { caster } from '@/systems/wfrp/rules/magic/__tests__/fixtures';
+import { caster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { withWfrpState } from '@/systems/wfrp/rules/state';
-import { wfrpUtilityCast } from '@/systems/wfrp/server/utility-cast';
+import { wfrpUtilityCast } from '@/systems/wfrpmagic/server/utility-cast';
 
 const run = (effects: Record<string, unknown>[], resources = {}, sl = 2) =>
     wfrpUtilityCast({

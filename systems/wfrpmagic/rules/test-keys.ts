@@ -1,5 +1,7 @@
-import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/characteristics/constants';
-import { SKILL_CATALOG } from '@/systems/wfrp/rules/skills/catalog';
+import {
+    CHARACTERISTIC_KEYS,
+    SKILL_CATALOG,
+} from '@/systems/wfrp/rules/public';
 
 export const WFRP_SKILL_TEST_KEYS: readonly string[] = SKILL_CATALOG.filter(
     (s) => s.spec === 'none'

@@ -3,16 +3,16 @@
 import { useCharacter, useUpdateCharacter } from '@/lib/hooks/characters';
 import { useFeats } from '@/lib/hooks/feats';
 import { useSpells } from '@/lib/hooks/spells';
-import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
+import { readCharacteristics } from '@/systems/wfrp/rules/public';
 import {
     allocatePicks,
     inPool,
     spellPicksOf,
-} from '@/systems/wfrp/rules/magic/spell-picks';
+} from '@/systems/wfrpmagic/rules/spell-picks';
 import {
     boughtSpellsOf,
     quoteSpell,
-} from '@/systems/wfrp/rules/magic/spell-purchase';
+} from '@/systems/wfrpmagic/rules/spell-purchase';
 import { useAdvance } from '@/systems/wfrpcareers/hooks/useAdvance';
 
 export interface SpellOption {

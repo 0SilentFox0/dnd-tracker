@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { wfrpState, withWfrpState } from '../../rules/state';
+import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/public';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {

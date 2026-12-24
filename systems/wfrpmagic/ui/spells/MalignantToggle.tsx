@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
-import { useMalignantToggle } from '@/systems/wfrp/hooks/magic/useMalignantToggle';
+import { useMalignantToggle } from '@/systems/wfrpmagic/hooks/useMalignantToggle';
 import type { BattleParticipant } from '@/types/battle';
 
 export function MalignantToggle({

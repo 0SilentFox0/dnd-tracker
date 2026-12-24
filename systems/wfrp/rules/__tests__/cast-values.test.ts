@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { WFRP_EFFECT_SCHEMAS } from '../ability-effects';
-import { caster } from '../magic/__tests__/fixtures';
-import { wfrpCastModSl } from '../magic/cast-mod';
+import { caster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
+import { wfrpCastModSl } from '@/systems/wfrpmagic/rules/cast-mod';
 import { wfrpTestBonus } from '../percentile/test-bonus';
 import { psychologyOf } from '../traits/read';
 

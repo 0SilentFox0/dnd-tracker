@@ -1,21 +1,23 @@
-import { editionOf } from '../edition';
-import { wfrpResistTest } from '../percentile/resist-test';
-import { ACTION_SLOT } from '../slots';
-import { wfrpState } from '../state';
-import { armourSl } from './armour';
-import { wfrpLoreAttribute } from './attribute';
-import { channelBadge } from './badge';
+import {
+    ACTION_SLOT,
+    editionOf,
+    wfrpResistTest,
+    wfrpState,
+} from '@/systems/wfrp/rules/public';
+import { armourSl } from '@/systems/wfrpmagic/rules/armour';
+import { wfrpLoreAttribute } from '@/systems/wfrpmagic/rules/attribute';
+import { channelBadge } from '@/systems/wfrpmagic/rules/badge';
 import {
     castTargetOf,
     isPrayerKind,
     prayTargetOf,
     wfrpCastTest,
     wfrpDeclaredExtension,
-} from './cast-test';
-import { channelTargetOf, wfrpChannel } from './channel';
-import { wfrpCastReaction } from './dispel-reaction';
-import { wfrpMiscast } from './miscast';
-import { wfrpSoakSpellDamage, wfrpSpellPower } from './spell-damage';
+} from '@/systems/wfrpmagic/rules/cast-test';
+import { channelTargetOf, wfrpChannel } from '@/systems/wfrpmagic/rules/channel';
+import { wfrpCastReaction } from '@/systems/wfrpmagic/rules/dispel-reaction';
+import { wfrpMiscast } from '@/systems/wfrpmagic/rules/miscast';
+import { wfrpSoakSpellDamage, wfrpSpellPower } from '@/systems/wfrpmagic/rules/spell-damage';
 
 import { textRef } from '@/lib/utils/battle/kit';
 import { upcastSteps } from '@/lib/utils/battle/spell/upcast';

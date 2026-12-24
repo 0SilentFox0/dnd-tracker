@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { WFRP_RULES } from '../../rules-preset';
-import { applyWfrpBackfire } from '../backfire';
+import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
+import { applyWfrpBackfire } from '@/systems/wfrpmagic/rules/backfire';
 import { caster } from './fixtures';
 
 const HIGH = () => 0.999;

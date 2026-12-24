@@ -1,4 +1,4 @@
-import { wfrpState } from '../state';
+import { wfrpState } from '@/systems/wfrp/rules/public';
 
 import { textRef } from '@/lib/utils/battle/kit';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';

@@ -12,11 +12,11 @@ const actions = vi.hoisted(() => ({
 
 const hook = vi.hoisted(() => vi.fn());
 
-vi.mock('@/systems/wfrp/hooks/magic/useChannelAction', () => ({
+vi.mock('@/systems/wfrpmagic/hooks/useChannelAction', () => ({
     useChannelAction: hook,
 }));
 
-import { ChannelDialog } from '../ChannelDialog';
+import { ChannelDialog } from '@/systems/wfrpmagic/ui/battle/ChannelDialog';
 
 import { render } from '@/lib/i18n/test/render-uk';
 import type { BattleParticipant } from '@/types/battle';

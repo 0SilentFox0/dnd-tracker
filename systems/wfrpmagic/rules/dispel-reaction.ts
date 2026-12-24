@@ -1,7 +1,11 @@
-import { type LastCast, PARTICIPANT_STATE } from '../slots';
-import { wfrpState, withWfrpState } from '../state';
-import { canDispel, isCanonDispel, wfrpDispel } from './dispel';
-import { dispelSpotsOfCast, isDispelRange } from './dispel-range';
+import {
+    type LastCast,
+    PARTICIPANT_STATE,
+    wfrpState,
+    withWfrpState,
+} from '@/systems/wfrp/rules/public';
+import { canDispel, isCanonDispel, wfrpDispel } from '@/systems/wfrpmagic/rules/dispel';
+import { dispelSpotsOfCast, isDispelRange } from '@/systems/wfrpmagic/rules/dispel-range';
 
 import { findParticipant, isActive, isHostile } from '@/lib/utils/battle/kit';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';

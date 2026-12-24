@@ -11,7 +11,7 @@ vi.mock('@/components/battle/use-system-battle-ui', async () => {
 import { SpellCastDialog } from '../SpellCastDialog';
 
 import { render } from '@/lib/i18n/test/render-uk';
-import { CastTestBody } from '@/systems/wfrp/ui/battle/CastTestBody';
+import { CastTestBody } from '@/systems/wfrpmagic/ui/battle/CastTestBody';
 
 enableRealIntl();
 

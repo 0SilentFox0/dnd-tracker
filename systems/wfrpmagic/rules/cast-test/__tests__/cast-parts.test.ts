@@ -4,25 +4,25 @@ import '@/lib/server/systems/registry';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
 import type { CastTestCtx } from '@/lib/utils/rules/systems/types';
 import type { SpellMagic } from '@/lib/utils/spells/model/schema';
-import { caster } from '@/systems/wfrp/rules/magic/__tests__/fixtures';
+import { caster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
 import {
     critBonusOf,
     miscastOf,
     overcastOf,
-} from '@/systems/wfrp/rules/magic/cast-test/outcome';
+} from '@/systems/wfrpmagic/rules/cast-test/outcome';
 import {
     casterUpdateOf,
     castLines,
-} from '@/systems/wfrp/rules/magic/cast-test/report';
-import { rollCast } from '@/systems/wfrp/rules/magic/cast-test/roll';
-import { castSetup } from '@/systems/wfrp/rules/magic/cast-test/setup';
+} from '@/systems/wfrpmagic/rules/cast-test/report';
+import { rollCast } from '@/systems/wfrpmagic/rules/cast-test/roll';
+import { castSetup } from '@/systems/wfrpmagic/rules/cast-test/setup';
 import {
     canonOvercastDamage,
     castTargetOf,
     isPrayerKind,
     prayTargetOf,
     wfrpDeclaredExtension,
-} from '@/systems/wfrp/rules/magic/cast-test/targets';
+} from '@/systems/wfrpmagic/rules/cast-test/targets';
 import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';

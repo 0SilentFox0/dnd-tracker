@@ -1,12 +1,13 @@
 import type { SystemServer } from '@/lib/server/systems/types';
-import { WfrpCorruptionSchema } from '@/systems/wfrp/rules/ability-effects';
-import { applyWfrpBodyEffects } from '@/systems/wfrp/rules/magic/body-effects';
 import {
     isPendingEmpty,
     mergePending,
     pendingOf,
-} from '@/systems/wfrp/rules/spell-state';
-import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
+    WfrpCorruptionSchema,
+    wfrpState,
+    withWfrpState,
+} from '@/systems/wfrp/rules/public';
+import { applyWfrpBodyEffects } from '@/systems/wfrpmagic/rules/body-effects';
 
 export const WFRP_UTILITY_KINDS = ['wfrpCorruption', 'wfrpAilment', 'wfrpCrit'] as const;
 

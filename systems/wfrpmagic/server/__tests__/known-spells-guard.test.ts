@@ -14,7 +14,7 @@ import {
     type Characteristics,
     DEFAULT_CHARACTERISTICS,
 } from '@/systems/wfrp/rules/characteristics/keys';
-import { guardWfrpKnownSpells } from '@/systems/wfrp/server/known-spells-guard';
+import { guardWfrpKnownSpells } from '@/systems/wfrpmagic/server/known-spells-guard';
 
 const minorGift = {
     id: 'minor-gift',

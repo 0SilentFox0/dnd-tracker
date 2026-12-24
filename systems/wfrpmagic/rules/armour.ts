@@ -1,6 +1,8 @@
-import { participantStats } from '../combat/participant';
-import type { EditionProfile } from '../edition/profiles';
-import { ARMOUR_SL_PER_AP } from '../equipment/constants';
+import {
+    ARMOUR_SL_PER_AP,
+    type EditionProfile,
+    participantStats,
+} from '@/systems/wfrp/rules/public';
 
 import type { BattleParticipant } from '@/types/battle';
 

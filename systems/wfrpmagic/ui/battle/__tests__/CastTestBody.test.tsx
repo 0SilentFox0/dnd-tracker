@@ -2,8 +2,8 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { FORTUNE_INPUT } from '../../../rules/percentile/fortune';
-import { CastTestBody } from '../CastTestBody';
+import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
+import { CastTestBody } from '@/systems/wfrpmagic/ui/battle/CastTestBody';
 
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';

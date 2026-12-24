@@ -2,7 +2,7 @@
 
 import { Plus, X } from 'lucide-react';
 
-import { AttributeAdvanced } from './AttributeAdvanced';
+import { AttributeAdvanced } from '@/systems/wfrpmagic/ui/spells/AttributeAdvanced';
 
 import type { SpellMagicFieldsProps } from '@/components/systems/types';
 import { BoundedNumberInput } from '@/components/ui/bounded-number-input';

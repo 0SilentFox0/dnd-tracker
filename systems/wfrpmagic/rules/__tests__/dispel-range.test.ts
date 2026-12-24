@@ -7,7 +7,7 @@ import {
     dispelSpotsOf,
     dispelSpotsOfCast,
     isDispelRange,
-} from '@/systems/wfrp/rules/magic/dispel-range';
+} from '@/systems/wfrpmagic/rules/dispel-range';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import type { BattleMapConfig } from '@/types/battle-grid';
 

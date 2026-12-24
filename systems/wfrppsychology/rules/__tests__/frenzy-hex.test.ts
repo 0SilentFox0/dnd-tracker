@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { caster } from '@/systems/wfrp/rules/magic/__tests__/fixtures';
+import { caster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
 import {
     frenzyMoveAllowed,
     nearestFoes,

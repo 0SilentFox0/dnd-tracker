@@ -27,6 +27,7 @@ import { WFRP_ABILITY_MODULE } from '@/systems/wfrp/rules/ability-install';
 import { WFRPCAREERS_MODULE } from '@/systems/wfrpcareers';
 import { WFRPCORRUPTION_MODULE } from '@/systems/wfrpcorruption';
 import { WFRPDOWNTIME_MODULE } from '@/systems/wfrpdowntime';
+import { WFRPMAGIC_MODULE } from '@/systems/wfrpmagic';
 import { WFRPPSYCHOLOGY_MODULE } from '@/systems/wfrppsychology';
 // </systems:generated>
 
@@ -47,6 +48,7 @@ export const MODULES: Record<string, ModuleEntry<RuleSystemDefinition>> = {
     wfrpcareers: WFRPCAREERS_MODULE,
     wfrpcorruption: WFRPCORRUPTION_MODULE,
     wfrpdowntime: WFRPDOWNTIME_MODULE,
+    wfrpmagic: WFRPMAGIC_MODULE,
     wfrppsychology: WFRPPSYCHOLOGY_MODULE,
     // </systems:generated>
 };

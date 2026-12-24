@@ -1,4 +1,4 @@
-import { MalignantToggle } from './MalignantToggle';
+import { MalignantToggle } from '@/systems/wfrpmagic/ui/spells/MalignantToggle';
 
 import type {
     SystemBattleUi,

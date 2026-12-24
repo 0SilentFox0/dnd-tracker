@@ -2,7 +2,7 @@ import { isRecord } from '@/lib/utils/common/is-record';
 import {
     type SpellXpKind,
     WfrpSpellPickSchema,
-} from '@/systems/wfrp/rules/ability-effects-talent';
+} from '@/systems/wfrp/rules/public';
 
 export type SpellPick = {
     source: string;

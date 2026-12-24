@@ -2,12 +2,12 @@
 import { cleanup, fireEvent, renderHook, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { MalignantToggle } from '../../spells/MalignantToggle';
+import { MalignantToggle } from '@/systems/wfrpmagic/ui/spells/MalignantToggle';
 
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
-import { useMalignantToggle } from '@/systems/wfrp/hooks/magic/useMalignantToggle';
+import { useMalignantToggle } from '@/systems/wfrpmagic/hooks/useMalignantToggle';
 import { useFateReaction } from '@/systems/wfrp/hooks/useFateReaction';
 import { useMountedSwitch } from '@/systems/wfrp/hooks/useMountedSwitch';
 import type { BattleParticipant } from '@/types/battle';

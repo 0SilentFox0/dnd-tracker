@@ -1,10 +1,12 @@
-import { hasMomentum } from '../combat/momentum';
-import { wfrpState } from '../state';
-import { hasTalent } from '../traits/talents';
+import {
+    hasMomentum,
+    hasTalent,
+    WFRP_ERRORS,
+    wfrpState,
+} from '@/systems/wfrp/rules/public';
 
 import { ruleErrorOf } from '@/lib/utils/battle/store/errors';
 import type { ActionAssertCtx } from '@/lib/utils/rules/systems/types';
-import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import type { BattleParticipant } from '@/types/battle';
 
 export const WAR_WIZARD_MAX_CN = 5;

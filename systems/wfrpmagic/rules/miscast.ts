@@ -1,9 +1,15 @@
-import { applyWfrpConditionTo } from '../conditions/apply';
-import { editionOf } from '../edition';
-import { wfrpState, withWfrpState } from '../state';
-import { rollSlot, rowText } from '../tables/resolve';
-import { hasTalent, talentCount } from '../traits/talents';
-import { CHANNEL_MISCAST_STEP, SIN_WRATH_STEP } from './constants';
+import {
+    applyWfrpConditionTo,
+    editionOf,
+    hasTalent,
+    loseWounds,
+    rollSlot,
+    rowText,
+    talentCount,
+    wfrpState,
+    withWfrpState,
+} from '@/systems/wfrp/rules/public';
+import { CHANNEL_MISCAST_STEP, SIN_WRATH_STEP } from '@/systems/wfrpmagic/rules/constants';
 
 import { findParticipant, replaceParticipant, type Ruleset, textRef } from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
@@ -11,7 +17,6 @@ import type {
     ApplyDamageConsequences,
     SystemConditionResult,
 } from '@/lib/utils/rules/systems/types';
-import { loseWounds } from '@/systems/wfrp/rules/combat/direct-damage';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 

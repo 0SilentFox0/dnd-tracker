@@ -19,6 +19,7 @@ import { WFRP_META } from '@/systems/wfrp/meta';
 import { WFRPCAREERS_META } from '@/systems/wfrpcareers/meta';
 import { WFRPCORRUPTION_META } from '@/systems/wfrpcorruption/meta';
 import { WFRPDOWNTIME_META } from '@/systems/wfrpdowntime/meta';
+import { WFRPMAGIC_META } from '@/systems/wfrpmagic/meta';
 import { WFRPPSYCHOLOGY_META } from '@/systems/wfrppsychology/meta';
 // </systems:generated>
 
@@ -257,6 +258,7 @@ export const SYSTEM_META = [
     WFRPCAREERS_META,
     WFRPCORRUPTION_META,
     WFRPDOWNTIME_META,
+    WFRPMAGIC_META,
     WFRPPSYCHOLOGY_META,
     // </systems:generated>
 ] as const satisfies readonly SystemMeta[];

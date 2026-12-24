@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { wfrpActionDetails } from '@/systems/wfrp/rules/combat/details';
-import { WFRP_TESTED_MAGIC } from '@/systems/wfrp/rules/magic';
+import { WFRP_TESTED_MAGIC } from '@/systems/wfrpmagic/rules';
 import { ACTION_SLOT } from '@/systems/wfrp/rules/slots';
 
 const EXT = { homm: { note: 1 } };

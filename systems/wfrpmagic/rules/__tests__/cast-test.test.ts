@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { applyWfrpConditionTo } from '../../conditions/apply';
-import { FORTUNE_INPUT } from '../../percentile/fortune';
-import { ACTION_SLOT } from '../../slots';
-import { withWfrpState } from '../../state';
-import { channelBadge } from '../badge';
-import { wfrpCastTest } from '../cast-test';
-import { MAX_OVERCAST_STEPS } from '../constants';
-import { WFRP_TESTED_MAGIC } from '../index';
+import { applyWfrpConditionTo } from '@/systems/wfrp/rules/conditions/apply';
+import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
+import { ACTION_SLOT } from '@/systems/wfrp/rules/slots';
+import { withWfrpState } from '@/systems/wfrp/rules/state';
+import { channelBadge } from '@/systems/wfrpmagic/rules/badge';
+import { wfrpCastTest } from '@/systems/wfrpmagic/rules/cast-test';
+import { MAX_OVERCAST_STEPS } from '@/systems/wfrpmagic/rules/constants';
+import { WFRP_TESTED_MAGIC } from '@/systems/wfrpmagic/rules';
 import { caster } from './fixtures';
 
 import { textRef } from '@/lib/i18n/text-ref';

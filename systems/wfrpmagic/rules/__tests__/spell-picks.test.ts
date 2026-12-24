@@ -5,7 +5,7 @@ import {
     pickViolation,
     type SpellPick,
     spellPicksOf,
-} from '../spell-picks';
+} from '@/systems/wfrpmagic/rules/spell-picks';
 
 import { featEffectIssue } from '@/scripts/templates/systems/wfrp/feat-effects';
 
