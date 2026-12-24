@@ -9,6 +9,8 @@ const RAW_OK: Record<string, string> = {
     'lib/utils/artifacts/ownership.ts': 'ref-aware primitives (refArtifactIds)',
     'lib/utils/inventory/stash-artifacts.ts':
         'moves refs between equipped/stash as opaque strings',
+    'lib/server/characters/operations/inventory-update.ts':
+        'stores raw refs; what they point at is checked in inventory-checks.ts',
     'lib/hooks/characters/useStash.ts': 'characterKeys.stash query key',
     'lib/hooks/characters/useCharacterEditor.ts':
         'seeds the DM editor state with raw refs',

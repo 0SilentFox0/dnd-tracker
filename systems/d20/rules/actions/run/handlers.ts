@@ -3,11 +3,11 @@ import { study } from './study';
 
 import { type TimedEffectInput } from '@/lib/utils/abilities/engine/effects/timed-effects';
 import { reject } from '@/lib/utils/battle/actions/errors';
-import { effectName } from '@/lib/utils/battle/common/terms';
 import {
     actionReason,
     applyRollUses,
     baseMovement,
+    effectName,
     findParticipant,
     helpAttackEffect,
     isActive,

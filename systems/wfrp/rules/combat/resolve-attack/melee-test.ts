@@ -82,11 +82,7 @@ export function meleeContextOf(s: AttackSetup): MeleeContext {
     };
 }
 
-export function meleeTest(
-    s: AttackSetup,
-    m: MeleeContext,
-    presetRolls: PresetRolls
-) {
+export function meleeTest(s: AttackSetup, m: MeleeContext, presetRolls: PresetRolls) {
     const { attacker, target, attack, participants, rng } = s.ctx;
 
     const { edition, attackMods, attackSl, canonMods } = s;
@@ -95,19 +91,14 @@ export function meleeTest(
 
     const geo = { map: s.ctx.map, rules: s.ctx.rules };
 
-    const parryBonus = wfrpTestBonus(
-        participants,
-        target.basicInfo.id,
-        {
-            skill: 'melee',
-            ...(defence?.weapon && {
-                spec: ATTACK_SLOT.read(defence.weapon.system)?.group,
-            }),
-            characteristic: 'ws',
-            opponentId: attacker.basicInfo.id,
-        },
-        geo
-    );
+    const parryBonus = wfrpTestBonus(participants, target.basicInfo.id, {
+        skill: 'melee',
+        ...(defence?.weapon && {
+            spec: ATTACK_SLOT.read(defence.weapon.system)?.group,
+        }),
+        characteristic: 'ws',
+        opponentId: attacker.basicInfo.id,
+    }, geo);
 
     const dodgeBonus = wfrpTestBonus(
         participants,
@@ -131,7 +122,8 @@ export function meleeTest(
               {
                   kind: 'parry',
                   target:
-                      (defence?.parryTarget ?? parryTargetOf(target, edition)) +
+                      (defence?.parryTarget ??
+                          parryTargetOf(target, edition)) +
                       selfTestMod(target, 'test', edition),
               },
               {
@@ -177,7 +169,10 @@ export function meleeTest(
                       m.meleeAgainst.advantage +
                       (attackMods?.advantage ?? 0) +
                       (isBeaten(target) ? 1 : 0) +
-                      sumOf(wfrpExt(s.ctx.rules).combat?.meleeAdvantage, s.ctx),
+                      sumOf(
+                          wfrpExt(s.ctx.rules).combat?.meleeAdvantage,
+                          s.ctx
+                      ),
                 disadvantage:
                     (selfModes(attacker, 'attack', edition).disadvantage ?? 0) +
                     (attackMods?.disadvantage ?? 0),

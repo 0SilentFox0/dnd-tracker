@@ -174,6 +174,7 @@ export {
     requireActor,
 } from '@/lib/utils/battle/common/control';
 export { newBattleAction } from '@/lib/utils/battle/common/new-action';
+export { abilityRef, effectName } from '@/lib/utils/battle/common/terms';
 export { hasTrait } from '@/lib/utils/battle/common/weapon-trait';
 export {
     type ApplyConditionOptions,

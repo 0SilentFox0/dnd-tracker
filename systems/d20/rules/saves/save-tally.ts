@@ -1,7 +1,7 @@
 import { D20_CONDITION_SET } from '../conditions';
 
-import { effectName } from '@/lib/utils/battle/common/terms';
 import {
+    effectName,
     findParticipant,
     PERMANENT_ROUNDS,
     removeEffects,

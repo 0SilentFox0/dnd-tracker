@@ -109,10 +109,7 @@ export async function writeProfiles(
 
         const { scope, localId, data, seenVersion } = w;
 
-        const delegate: ProfileDelegate | undefined = profileDelegate(
-            db,
-            scope
-        );
+        const delegate: ProfileDelegate | undefined = profileDelegate(db, scope);
 
         if (!delegate) throw new Error(`Missing ${scope} delegate`);
 
@@ -126,11 +123,7 @@ export async function writeProfiles(
 
         if (seenVersion !== null) {
             const { count } = await delegate.updateMany({
-                where: {
-                    campaignId: ctx.campaignId,
-                    ...fk,
-                    version: seenVersion,
-                },
+                where: { campaignId: ctx.campaignId, ...fk, version: seenVersion },
                 data: { ...json, version: { increment: 1 } },
             });
 
@@ -144,8 +137,7 @@ export async function writeProfiles(
                 data: { campaignId: ctx.campaignId, ...fk, ...json },
             });
         } catch (e) {
-            if ((e as { code?: string }).code === 'P2002')
-                throw sourceChanged();
+            if ((e as { code?: string }).code === 'P2002') throw sourceChanged();
 
             throw e;
         }

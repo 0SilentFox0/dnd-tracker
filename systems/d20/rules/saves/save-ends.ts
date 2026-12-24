@@ -2,10 +2,11 @@ import { resolveSave } from './legendary';
 import { rollSave } from './roll-save';
 import { settleTally } from './save-tally';
 
-import { abilityRef, effectName } from '@/lib/utils/battle/common/terms';
 import {
+    abilityRef,
     applyRollUses,
     cellFeetOf,
+    effectName,
     findParticipant,
     removeEffects,
     type RollModUse,
