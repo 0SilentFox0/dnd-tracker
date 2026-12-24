@@ -2,7 +2,7 @@ import { ATLAS_CARPET } from '@/lib/constants/terrain/atlas';
 import { bilerp } from '@/lib/utils/common/bilerp';
 import { clamp } from '@/lib/utils/common/clamp';
 import { smoothstep } from '@/lib/utils/common/easing';
-import { mulberry32 } from '@/lib/utils/common/rng';
+import { mulberryAt } from '@/lib/utils/common/rng';
 
 export interface CarpetLayer {
     field: Float32Array;
@@ -42,7 +42,7 @@ function clumpNoise(gx: number, gy: number, step: number, salt: number, seed: nu
 
     const y0 = Math.floor(v);
 
-    const lat = (ix: number, iy: number) => mulberry32(hash(ix, iy, salt, seed))();
+    const lat = (ix: number, iy: number) => mulberryAt(hash(ix, iy, salt, seed), 1);
 
     const tx = smooth(0, 1, u - x0);
 
@@ -74,17 +74,11 @@ export function carpetScatter(layer: CarpetLayer, scene: Scene, seed: number): C
 
     for (let gy = 0; gy < ny; gy++) {
         for (let gx = 0; gx < nx; gx++) {
-            const rng = mulberry32(hash(gx, gy, layer.salt, seed));
+            const key = hash(gx, gy, layer.salt, seed);
 
-            const x = (gx + 0.5 * (gy & 1) + (rng() * 2 - 1) * ATLAS_CARPET.jitter) * cell.x;
+            const x = (gx + 0.5 * (gy & 1) + (mulberryAt(key, 1) * 2 - 1) * ATLAS_CARPET.jitter) * cell.x;
 
-            const y = (gy + (rng() * 2 - 1) * ATLAS_CARPET.jitter) * cell.y;
-
-            const roll = rng();
-
-            const sizeRoll = rng();
-
-            const flip = rng() < 0.5 ? 1 : 0;
+            const y = (gy + (mulberryAt(key, 2) * 2 - 1) * ATLAS_CARPET.jitter) * cell.y;
 
             if (x < 0 || y < 0 || x >= scene.w || y >= scene.h) continue;
 
@@ -94,19 +88,24 @@ export function carpetScatter(layer: CarpetLayer, scene: Scene, seed: number): C
 
             if (t <= 0) continue;
 
-            const clump = layer.clusterK > 0
-                ? 1 - layer.clusterK * (1 - t) * (1 - clumpNoise(gx, gy, ATLAS_CARPET.clusterCells, layer.salt, seed))
-                : 1;
+            const chance = mulberryAt(key, 6);
 
-            if (rng() >= t * clump) continue;
+            // a clump only thins the carpet out, and only at its edge
+            if (chance >= t) continue;
+
+            if (layer.clusterK > 0 && t < 1) {
+                const clump = 1 - layer.clusterK * (1 - t) * (1 - clumpNoise(gx, gy, ATLAS_CARPET.clusterCells, layer.salt, seed));
+
+                if (chance >= t * clump) continue;
+            }
 
             out.push({
                 x,
                 y,
-                s: (size.edge + (size.core - size.edge) * t) * (1 + (sizeRoll * 2 - 1) * size.jitter),
-                f: flip,
+                s: (size.edge + (size.core - size.edge) * t) * (1 + (mulberryAt(key, 4) * 2 - 1) * size.jitter),
+                f: mulberryAt(key, 5) < 0.5 ? 1 : 0,
                 d,
-                roll,
+                roll: mulberryAt(key, 3),
             });
         }
     }
@@ -123,7 +122,11 @@ export function carpetBudget(layers: CarpetLayer[], scene: Scene, max: number): 
 
         let sum = 0;
 
-        for (let i = 0; i < l.field.length; i++) sum += smooth(l.lo, l.hi, l.field[i]);
+        for (let i = 0; i < l.field.length; i++) {
+            const v = l.field[i];
+
+            if (v > l.lo || l.lo < 0) sum += smooth(l.lo, l.hi, v);
+        }
 
         n += ((scene.w * scene.h) / (l.cell.x * l.cell.y)) * (sum / l.field.length);
     }

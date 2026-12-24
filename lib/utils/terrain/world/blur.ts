@@ -124,53 +124,72 @@ function fingerprint(set: MaskSet, c: WorldChannel): Fingerprint {
     return { a, b, nonzero };
 }
 
-const MEMO_BYTES = 64 * 1024 * 1024;
+/** Every blurred channel of the largest mask at once: with less room each scatter of such a map drops what the next one needs. */
+const MEMO_BYTES = 72 * 1024 * 1024;
 
 let memoBytes = 0;
 
 /** Blurred channels keyed by content (oldest evicted past a byte budget), so a scatter after an edit only re-blurs the channels that changed. */
 const sharedBlurs = new Map<string, { fp: Fingerprint; value: Float32Array }>();
 
+/** All unpainted channels are this one field; nobody writes to a blurred channel. */
+let blank = new Float32Array(0);
+
+export const isBlank = (field: Float32Array): boolean => field === blank;
+
+function blankOf(length: number): Float32Array {
+    if (blank.length !== length) blank = new Float32Array(length);
+
+    return blank;
+}
+
+function share(key: string, fp: Fingerprint, value: Float32Array): void {
+    memoBytes += value.byteLength - (sharedBlurs.get(key)?.value.byteLength ?? 0);
+    sharedBlurs.delete(key);
+    sharedBlurs.set(key, { fp, value });
+
+    for (const [k, v] of sharedBlurs) {
+        if (memoBytes <= MEMO_BYTES || k === key) break;
+
+        sharedBlurs.delete(k);
+        memoBytes -= v.value.byteLength;
+    }
+}
+
+export type BlurredChannel = (c: WorldChannel, sigma: number) => Float32Array;
+
 /** Blurs a mask channel once per (channel, sigma); unchanged channels are reused across scatters and empty ones cost no blur. */
-export function createBlurMemo(set: MaskSet): (c: WorldChannel, sigma: number) => Float32Array {
+export function createBlurMemo(set: MaskSet): BlurredChannel {
     const cache = new Map<string, Float32Array>();
 
-    return (c, sigma) => {
-        const key = `${c}:${sigma}`;
-
-        let f = cache.get(key);
-
-        if (f) return f;
-
+    const blurred = (c: WorldChannel, sigma: number, key: string): Float32Array => {
         const fp = fingerprint(set, c);
+
+        if (fp.nonzero === 0) return blankOf(set.w * set.h);
 
         const shared = `${key}:${set.w}x${set.h}`;
 
         const hit = sharedBlurs.get(shared);
 
-        if (hit && hit.fp.a === fp.a && hit.fp.b === fp.b && hit.fp.nonzero === fp.nonzero) {
-            f = hit.value;
-        } else {
-            f = fp.nonzero === 0 ? new Float32Array(set.w * set.h) : gaussBlur(readChannel(set, c), set.w, set.h, sigma);
+        if (hit && hit.fp.a === fp.a && hit.fp.b === fp.b && hit.fp.nonzero === fp.nonzero) return hit.value;
 
-            const old = sharedBlurs.get(shared);
+        const value = gaussBlur(readChannel(set, c), set.w, set.h, sigma);
 
-            if (old) memoBytes -= old.value.byteLength;
+        share(shared, fp, value);
 
-            sharedBlurs.delete(shared);
-            sharedBlurs.set(shared, { fp, value: f });
-            memoBytes += f.byteLength;
+        return value;
+    };
 
-            for (const [k, v] of sharedBlurs) {
-                if (memoBytes <= MEMO_BYTES || k === shared) break;
+    return (c, sigma) => {
+        const key = `${c}:${sigma}`;
 
-                sharedBlurs.delete(k);
-                memoBytes -= v.value.byteLength;
-            }
+        let field = cache.get(key);
+
+        if (!field) {
+            field = blurred(c, sigma, key);
+            cache.set(key, field);
         }
 
-        cache.set(key, f);
-
-        return f;
+        return field;
     };
 }

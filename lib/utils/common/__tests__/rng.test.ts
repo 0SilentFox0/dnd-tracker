@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { mulberry32, rewindable } from '@/lib/utils/common/rng';
+import { mulberry32, mulberryAt, rewindable } from '@/lib/utils/common/rng';
 
 describe('rewindable', () => {
     it('replays from the mark, then goes on with the source', () => {
@@ -38,6 +38,18 @@ describe('mulberry32', () => {
             expect(v).toBe(b());
             expect(v).toBeGreaterThanOrEqual(0);
             expect(v).toBeLessThan(1);
+        }
+    });
+});
+
+describe('mulberryAt', () => {
+    it('is the n-th number of the sequence', () => {
+        for (const seed of [0, 7, 2 ** 31, 4294967295, -5]) {
+            const rng = mulberry32(seed);
+
+            const drawn = Array.from({ length: 8 }, () => rng());
+
+            expect(drawn.map((_, i) => mulberryAt(seed, i + 1))).toEqual(drawn);
         }
     });
 });

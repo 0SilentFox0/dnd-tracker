@@ -15,6 +15,17 @@ export function mulberry32(seed: number): Rng {
     };
 }
 
+/** The `n`-th number (from 1) of `mulberry32(seed)`, without drawing the ones before it. */
+export function mulberryAt(seed: number, n: number): number {
+    const a = ((seed >>> 0) + Math.imul(n, 0x6d2b79f5)) >>> 0;
+
+    let t = Math.imul(a ^ (a >>> 15), a | 1);
+
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+
 export function seedFrom(rng: Rng): number {
     return Math.floor(rng() * 4294967296) >>> 0;
 }

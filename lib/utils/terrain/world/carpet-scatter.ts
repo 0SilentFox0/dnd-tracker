@@ -1,5 +1,5 @@
 import type { AutoStamp } from './auto-stamp-types';
-import { createBlurMemo, landSigma, maskSigma } from './blur';
+import { createBlurMemo, isBlank, landSigma, maskSigma } from './blur';
 import { carpetBudget, type CarpetLayer, carpetScatter } from './carpet';
 import { type CarpetKind, pickCarpetCategory } from './carpet-sets';
 import { createBiomeSampler } from './stamp-grade';
@@ -23,7 +23,8 @@ type CarpetTable = ReturnType<typeof atlasTable<'carpet'>>;
 
 interface Spec {
     kind: CarpetKind;
-    field: Float32Array;
+    /** Null where nothing of the kind grows; called only for kinds the look scatters. */
+    field: () => Float32Array | null;
     ref: string;
     lo: number;
     hi: number;
@@ -31,59 +32,89 @@ interface Spec {
     cluster: number;
 }
 
-const combine = (n: number, f: (i: number) => number) => {
+/** The highest of the fields at each point. */
+function highest(n: number, fields: readonly Float32Array[]): Float32Array {
     const out = new Float32Array(n);
 
-    for (let i = 0; i < n; i++) out[i] = f(i);
+    for (const f of fields) {
+        if (isBlank(f)) continue;
+
+        for (let i = 0; i < n; i++) if (f[i] > out[i]) out[i] = f[i];
+    }
 
     return out;
-};
+}
+
+/** What of `field` shows between the woods and the mountains. */
+function openPart(field: Float32Array, taken: Float32Array): Float32Array | null {
+    if (isBlank(field)) return null;
+
+    const out = new Float32Array(field.length);
+
+    for (let i = 0; i < out.length; i++) if (field[i] > taken[i]) out[i] = field[i] - taken[i];
+
+    return out;
+}
+
+const ring = (m: number) => clamp(Math.min((m - HILL_RING.lo) / HILL_RING.soft, (HILL_RING.hi - m) / HILL_RING.soft), 0, 1);
+
+/** Hills away from the mountains, and a ring of them around each. */
+function hillFringe(hills: Float32Array, mount: Float32Array): Float32Array | null {
+    if (isBlank(mount)) return isBlank(hills) ? null : hills;
+
+    const out = new Float32Array(hills.length);
+
+    for (let i = 0; i < out.length; i++) {
+        const m = mount[i];
+
+        out[i] = m > 0 ? Math.max(hills[i] * (1 - clamp((m - HILL_RING.mountMax) / HILL_RING.soft, 0, 1)), ring(m)) : hills[i];
+    }
+
+    return out;
+}
+
+function grassOf(covered: Float32Array): Float32Array {
+    for (let i = 0; i < covered.length; i++) covered[i] = Math.max(0, 1 - covered[i]);
+
+    return covered;
+}
 
 type OwnField = (channel: Exclude<keyof typeof WORLD_BLUR, 'land'>) => Float32Array;
 
 /** Where each kind of carpet grows and how big its stamps are. */
 function carpetSpecs(carpet: CarpetTable, n: number, own: OwnField, hills: Float32Array): Spec[] {
-    const snow = own('snow');
-
-    const desert = own('desert');
-
     const forest = own('forest');
 
     const mount = own('mount');
 
-    const necrotic = own('necrotic');
+    const taken = highest(n, [forest, mount]);
 
-    const cave = own('cave');
-
-    const open = (i: number) => Math.max(forest[i], mount[i]);
-
-    const bg = (f: Float32Array) => {
-        return combine(n, (i) => Math.max(0, f[i] - open(i)));
-    };
-
-    const ring = (m: number) => clamp(Math.min((m - HILL_RING.lo) / HILL_RING.soft, (HILL_RING.hi - m) / HILL_RING.soft), 0, 1);
-
-    const hillFringe = combine(n, (i) => {
-        const hill = hills[i] * (1 - clamp((mount[i] - HILL_RING.mountMax) / HILL_RING.soft, 0, 1));
-
-        return Math.max(hill, ring(mount[i]));
-    });
+    const painted = (field: Float32Array) => () => (isBlank(field) ? null : field);
 
     const { forest: fr, mount: mt } = carpet;
 
+    const sparse = (kind: 'snow' | 'desert' | 'badlands' | 'crystal' | 'necrotic' | 'cave', ref = 'tree'): Spec => ({
+        kind,
+        field: () => openPart(own(kind), taken),
+        ref,
+        ...fr,
+        size: carpet.treeSize,
+        cluster: 0,
+    });
+
     return [
-        { kind: 'forest', field: forest, ref: 'tree', ...fr, size: carpet.treeSize, cluster: carpet.clusterK },
-        { kind: 'mount', field: mount, ref: 'mountain', ...mt, size: carpet.mountSize, cluster: carpet.clusterK },
-        { kind: 'hills', field: hillFringe, ref: 'hill', ...mt, size: carpet.hillSize, cluster: 0 },
-        { kind: 'snow', field: bg(snow), ref: 'pine', ...fr, size: carpet.treeSize, cluster: 0 },
-        { kind: 'desert', field: bg(desert), ref: 'tree', ...fr, size: carpet.treeSize, cluster: 0 },
-        { kind: 'badlands', field: bg(own('badlands')), ref: 'tree', ...fr, size: carpet.treeSize, cluster: 0 },
-        { kind: 'crystal', field: bg(own('crystal')), ref: 'tree', ...fr, size: carpet.treeSize, cluster: 0 },
-        { kind: 'necrotic', field: bg(necrotic), ref: 'tree', ...fr, size: carpet.treeSize, cluster: 0 },
-        { kind: 'cave', field: bg(cave), ref: 'tree', ...fr, size: carpet.treeSize, cluster: 0 },
+        { kind: 'forest', field: painted(forest), ref: 'tree', ...fr, size: carpet.treeSize, cluster: carpet.clusterK },
+        { kind: 'mount', field: painted(mount), ref: 'mountain', ...mt, size: carpet.mountSize, cluster: carpet.clusterK },
+        { kind: 'hills', field: () => hillFringe(hills, mount), ref: 'hill', ...mt, size: carpet.hillSize, cluster: 0 },
+        sparse('snow', 'pine'),
+        sparse('desert'),
+        sparse('badlands'),
+        sparse('crystal'),
+        sparse('necrotic'),
+        sparse('cave'),
         {
             kind: 'grass',
-            field: combine(n, (i) => Math.max(0, 1 - Math.max(open(i), snow[i], desert[i], necrotic[i], cave[i]))),
+            field: () => grassOf(highest(n, [taken, own('snow'), own('desert'), own('necrotic'), own('cave')])),
             ref: 'tree',
             ...fr,
             size: carpet.treeSize,
@@ -128,10 +159,14 @@ export function scatterCarpets(
 
     const dims = (ref: string) => paintedRefSize(style, ref) ?? paintedRefSize(style, 'tree') ?? { w: 28, h: 31 };
 
-    // Salt stays the spec index, so zero-density layers dropping out does not reshuffle the others.
-    const active = specs.flatMap((s, i) => (carpet.sets[s.kind].density > 0 ? [{ s, i }] : []));
+    // Salt stays the spec index, so layers dropping out do not reshuffle the others.
+    const active = specs.flatMap((s, i) => {
+        const field = carpet.sets[s.kind].density > 0 ? s.field() : null;
 
-    const layers: CarpetLayer[] = active.map(({ s, i }) => {
+        return field ? [{ s, i, field }] : [];
+    });
+
+    const layers: CarpetLayer[] = active.map(({ s, i, field }) => {
         const d = dims(s.ref);
 
         const dens = carpet.sets[s.kind].density;
@@ -139,7 +174,7 @@ export function scatterCarpets(
         const k = (carpet.scale / rs1 / shrink) / Math.sqrt(dens);
 
         return {
-            field: s.field,
+            field,
             w,
             h,
             cell: { x: d.w * k * (1 - carpet.overlapX), y: d.h * k * (1 - carpet.overlapY) },

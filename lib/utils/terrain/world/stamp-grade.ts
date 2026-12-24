@@ -35,21 +35,29 @@ export interface BiomeSample {
     weights: Record<BiomeKey, number>;
 }
 
+const TINTS = BIOMES.map((k) => BIOME_TINT[k]);
+
 /** Blend of biome tints from per-biome coverage in [0, 1]; the leftover share goes to grass. */
 export function biomeTint(weights: Record<BiomeKey, number>): { tint: Rgb; grassy: boolean } {
-    const total = BIOMES.reduce((s, k) => s + weights[k], 0);
+    let [total, peak, r, g, b] = [0, 0, 0, 0, 0];
 
-    const peak = BIOMES.reduce((m, k) => Math.max(m, weights[k]), 0);
+    for (let n = 0; n < BIOMES.length; n++) {
+        const w = weights[BIOMES[n]];
+
+        const tint = TINTS[n];
+
+        total += w;
+        peak = Math.max(peak, w);
+        r += tint[0] * w;
+        g += tint[1] * w;
+        b += tint[2] * w;
+    }
 
     const grass = clamp(1 - peak, 0, 1);
 
     const sum = grass + total;
 
-    const tint: Rgb = [0, 0, 0];
-
-    for (let c = 0; c < 3; c++) {
-        tint[c] = (GRASS_TINT[c] * grass + BIOMES.reduce((s, k) => s + BIOME_TINT[k][c] * weights[k], 0)) / sum;
-    }
+    const tint: Rgb = [(GRASS_TINT[0] * grass + r) / sum, (GRASS_TINT[1] * grass + g) / sum, (GRASS_TINT[2] * grass + b) / sum];
 
     return { tint, grassy: grass + weights.savanna > 0.5 };
 }
@@ -68,6 +76,8 @@ export function createBiomeSampler(
 
         for (let n = 0; n < BIOMES.length; n++) weights[BIOMES[n]] = fields[n][i];
 
-        return { weights, ...biomeTint(weights) };
+        const { tint, grassy } = biomeTint(weights);
+
+        return { weights, tint, grassy };
     };
 }
