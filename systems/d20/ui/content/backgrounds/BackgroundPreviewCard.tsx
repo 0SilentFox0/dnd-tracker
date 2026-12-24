@@ -5,7 +5,7 @@ import { ScrollText } from 'lucide-react';
 
 import { BoldText } from '@/components/common/entity/BoldText';
 import { EntityPreviewCard } from '@/components/common/entity/EntityPreviewCard';
-import { HudPill } from '@/components/hud/page';
+import { ChoicePills } from '@/components/feats/ChoicePills';
 import { summarizeChoices } from '@/lib/utils/choices/summary';
 import type { BackgroundFormData } from '@/types/backgrounds';
 
@@ -48,21 +48,7 @@ export function BackgroundPreviewCard({
             )}
             {choices.items.length > 0 && (
                 <div className="flex flex-wrap gap-2">
-                    {choices.items.map((choice) => (
-                        <HudPill key={choice.id}>
-                            {choice.count > 1
-                                ? t('card.choice', {
-                                      label: choice.label,
-                                      count: choice.count,
-                                  })
-                                : choice.label}
-                        </HudPill>
-                    ))}
-                    {choices.more > 0 && (
-                        <HudPill>
-                            {t('card.choicesMore', { count: choices.more })}
-                        </HudPill>
-                    )}
+                    <ChoicePills summary={choices} ns="backgrounds" />
                 </div>
             )}
         </EntityPreviewCard>

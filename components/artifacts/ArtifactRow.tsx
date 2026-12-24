@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import { AbilityFlowList } from '@/components/abilities/flow/AbilityFlow';
@@ -10,8 +9,8 @@ import { ArtifactDeleteButton } from '@/components/artifacts/ArtifactDeleteButto
 import { ArtifactSlotSelect } from '@/components/artifacts/ArtifactSlotSelect';
 import { CatalogMedallion } from '@/components/common/catalog/CatalogMedallion';
 import { CatalogRow } from '@/components/common/catalog/CatalogRow';
+import { CatalogEditLink } from '@/components/common/catalog/CatalogRowActions';
 import { HudPill } from '@/components/hud/page';
-import { Button } from '@/components/ui/button';
 import {
     ARTIFACT_RARITY_VALUES,
     type ArtifactRarity,
@@ -28,8 +27,6 @@ export function ArtifactRow({
     artifact: ArtifactCardData;
 }) {
     const t = useTranslations('artifacts');
-
-    const tc = useTranslations('common.actions');
 
     const [leaving, setLeaving] = useState(false);
 
@@ -90,13 +87,9 @@ export function ArtifactRow({
                     />
                 ),
                 action: (
-                    <Button variant="outline" size="sm" asChild>
-                        <Link
-                            href={`/campaigns/${campaignId}/dm/artifacts/${artifact.id}`}
-                        >
-                            {writable ? tc('edit') : tc('open')}
-                        </Link>
-                    </Button>
+                    <CatalogEditLink
+                        href={`/campaigns/${campaignId}/dm/artifacts/${artifact.id}`}
+                    />
                 ),
             }}
         />

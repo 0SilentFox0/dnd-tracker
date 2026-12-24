@@ -1,14 +1,12 @@
 'use client';
 
-import Link from 'next/link';
-import { useTranslations } from 'next-intl';
-import { Trash2 } from 'lucide-react';
-
 import { CatalogMedallion } from '@/components/common/catalog/CatalogMedallion';
 import { CatalogRow } from '@/components/common/catalog/CatalogRow';
-import { ActionsMenu } from '@/components/common/entity/ActionsMenu';
-import { HudPill } from '@/components/hud/page';
-import { Button } from '@/components/ui/button';
+import {
+    CatalogDeleteMenu,
+    CatalogEditLink,
+} from '@/components/common/catalog/CatalogRowActions';
+import { ChoicePills } from '@/components/feats/ChoicePills';
 import { useCanEditContent } from '@/lib/hooks/common';
 import { summarizeChoices } from '@/lib/utils/choices/summary';
 import type { BackgroundData } from '@/types/backgrounds';
@@ -22,10 +20,6 @@ export function BackgroundRow({
     campaignId: string;
     onDelete?: (backgroundId: string) => void;
 }) {
-    const t = useTranslations('backgrounds');
-
-    const tc = useTranslations('common.actions');
-
     const writable = useCanEditContent();
 
     const choices = summarizeChoices(background.choices);
@@ -45,44 +39,15 @@ export function BackgroundRow({
             slots={{
                 details: choices.items.length > 0 && (
                     <div className="flex flex-wrap gap-2 pt-1">
-                        {choices.items.map((choice) => (
-                            <HudPill key={choice.id}>
-                                {choice.count > 1
-                                    ? t('card.choice', {
-                                          label: choice.label,
-                                          count: choice.count,
-                                      })
-                                    : choice.label}
-                            </HudPill>
-                        ))}
-                        {choices.more > 0 && (
-                            <HudPill>
-                                {t('card.choicesMore', { count: choices.more })}
-                            </HudPill>
-                        )}
+                        <ChoicePills summary={choices} ns="backgrounds" />
                     </div>
                 ),
                 aside: writable && onDelete && (
-                    <ActionsMenu
-                        triggerSize="sm"
-                        triggerClassName="h-8 w-8 p-0"
-                        actions={[
-                            {
-                                label: tc('delete'),
-                                icon: Trash2,
-                                onSelect: () => onDelete(background.id),
-                                destructive: true,
-                            },
-                        ]}
+                    <CatalogDeleteMenu
+                        onDelete={() => onDelete(background.id)}
                     />
                 ),
-                action: (
-                    <Button variant="outline" size="sm" asChild>
-                        <Link href={href}>
-                            {writable ? tc('edit') : tc('open')}
-                        </Link>
-                    </Button>
-                ),
+                action: <CatalogEditLink href={href} />,
             }}
         />
     );
