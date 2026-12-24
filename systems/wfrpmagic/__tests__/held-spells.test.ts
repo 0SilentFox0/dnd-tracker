@@ -147,14 +147,14 @@ const names = (ctx: BattleMutationContext) =>
 const heldNames = (ctx: BattleMutationContext) =>
     magicState(of(ctx)).held?.map((h) => h.spellName);
 
-const dispel = (ctx: BattleMutationContext, castId?: string) => {
+const dispel = (ctx: BattleMutationContext, castId?: string, roll = 1) => {
     const out = dispelMutation(
         { ...ctx, scene: { ...ctx.scene, turnIndex: 1 } },
         {
             participantId: 'foe',
             targetId: 'hero',
             mode: 'persistent',
-            roll: 1,
+            roll,
             ...(castId && { castId }),
         }
     );
@@ -182,6 +182,27 @@ describe('a lasting canon spell is held by its caster', () => {
         expect(magicState(of(off)).held).toBeUndefined();
         expect(() => dispel(fresh(off))).toThrow('wfrpErrors.dispelNoTarget');
     });
+
+    it.each([0, 3])(
+        '[p237, p240] a petty spell (card CN %i) is held at CN 0: one passed test ends it',
+        async (cn) => {
+            const on = await cast(
+                battle(),
+                spell('Shell', {
+                    casting: { magic: { cn, kind: 'petty', overcast: null } },
+                })
+            );
+
+            expect(magicState(of(on)).held).toMatchObject([
+                { spellName: 'Shell', cn: 0 },
+            ]);
+
+            const failed = dispel(on, undefined, 97);
+
+            expect(names(failed)).toEqual(['Shell']);
+            expect(names(dispel(fresh(failed)))).toEqual([]);
+        }
+    );
 
     it('several at once, and the Dispel ends the one it names', async () => {
         const one = await cast(battle(), spell('Shell'));
@@ -241,7 +262,7 @@ describe('a lasting canon spell is held by its caster', () => {
 describe('nothing is held', () => {
     it.each([
         ['an instant spell', 'canon5e', { spellEffects: [{ kind: 'heal', amount: 1, target: 'self' }] }],
-        ['a spell without a casting number', 'canon5e', { casting: { magic: { cn: 0, kind: 'petty', overcast: null } } }],
+        ['a prayer', 'canon5e', { casting: { magic: { cn: 0, kind: 'blessing', overcast: null } } }],
         ['a legacy spell', 'legacy', {}],
     ] as const)('%s', async (_name, preset, over) => {
         const on = await cast(battle(preset), spell('Shell', over));

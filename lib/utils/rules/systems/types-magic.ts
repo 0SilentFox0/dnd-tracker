@@ -263,8 +263,9 @@ export interface RuleSystemSustain {
             spellName: string;
             rounds: number;
             round?: number;
-            /** Casting number of the held spell (tested magic) */
-            cn?: number;
+            /** Tested magic of the held spell */
+            magic?: SpellMagic;
+            rules?: Ruleset;
         }
     ): SustainResult;
     /** Ends the held cast with everything bound to it */

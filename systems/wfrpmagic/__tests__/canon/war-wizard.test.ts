@@ -5,6 +5,7 @@ import { context } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
 import type { CastTestCtx } from '@/lib/utils/rules/systems/types';
+import type { SpellMagicKind } from '@/lib/utils/spells/model/schema';
 import { assertWfrpAction } from '@/systems/wfrp/rules/combat/assert-action';
 import { hasMomentum } from '@/systems/wfrp/rules/combat/momentum';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
@@ -48,12 +49,30 @@ describe('battle-weaver (warWizard)', () => {
             )
         );
 
+    const cast = (
+        actor: BattleParticipant,
+        cn: number,
+        kind: SpellMagicKind = 'arcane'
+    ) => ({
+        kind: 'cast' as const,
+        actor,
+        magic: { kind, cn, overcast: null },
+        rules,
+    });
+
+    it('[p128, p240] a petty spell has CN 0 whatever its card says; a prayer is no spell', () => {
+        expect(assertWfrpAction(cast(wizard(), 7, 'petty'))).toEqual({
+            waivesAction: true,
+        });
+        expect(assertWfrpAction(cast(wizard(), 0, 'miracle'))).toBeUndefined();
+    });
+
     it('waives the Action of a CN 5 cast, not of a CN 6 one', () => {
         expect(
-            assertWfrpAction({ kind: 'cast', actor: wizard(), cn: 5 })
+            assertWfrpAction(cast(wizard(), 5))
         ).toEqual({ waivesAction: true });
         expect(
-            assertWfrpAction({ kind: 'cast', actor: wizard(), cn: 6 })
+            assertWfrpAction(cast(wizard(), 6))
         ).toBeUndefined();
     });
 
@@ -61,7 +80,7 @@ describe('battle-weaver (warWizard)', () => {
         const noMomentum = withWfrpState(wizard(), { momentum: undefined });
 
         expect(
-            assertWfrpAction({ kind: 'cast', actor: noMomentum, cn: 3 })
+            assertWfrpAction(cast(noMomentum, 3))
         ).toBeUndefined();
         expect(
             assertWfrpAction({
@@ -73,7 +92,8 @@ describe('battle-weaver (warWizard)', () => {
                         hasUsedAction: false,
                     },
                 },
-                cn: 3,
+                magic: { kind: 'arcane', cn: 3, overcast: null },
+                rules,
             })
         ).toBeUndefined();
     });
@@ -106,7 +126,7 @@ describe('battle-weaver (warWizard)', () => {
         const spent = withMagicState(wizard(), { noMagicThisTurn: true });
 
         expect(() =>
-            assertWfrpAction({ kind: 'cast', actor: spent, cn: 2 })
+            assertWfrpAction(cast(spent, 2))
         ).toThrow();
 
         const base = context({
@@ -130,7 +150,7 @@ describe('battle-weaver (warWizard)', () => {
         );
 
         expect(
-            assertWfrpAction({ kind: 'cast', actor: fresh, cn: 3 })
+            assertWfrpAction(cast(fresh, 3))
         ).toBeUndefined();
     });
 });

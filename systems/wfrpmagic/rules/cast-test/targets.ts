@@ -96,6 +96,13 @@ export function castCnOf(
         : magic.cn;
 }
 
+/** Casting number of a spell; a prayer has none, as it is not a spell */
+export const spellCnOf = (
+    magic: SpellMagic | undefined,
+    rules?: Ruleset
+): number | undefined =>
+    magic && !isPrayerKind(magic.kind) ? castCnOf(magic, rules) : undefined;
+
 export function canonOvercastDamage(
     prayer: boolean,
     magic: CastTestCtx['magic'],

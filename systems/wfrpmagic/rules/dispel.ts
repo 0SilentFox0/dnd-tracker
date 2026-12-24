@@ -6,6 +6,7 @@ import {
     defensiveSkillOf,
     DIFFICULTY_SL,
     editionOf,
+    isSuccess,
     participantChars,
     resolvePercentileTest,
     selfSlMod,
@@ -90,7 +91,7 @@ export function wfrpDispel(ctx: DispelCtx): DispelResult {
         presetRoll: ctx.presetRoll,
     });
 
-    const passed = test.outcome === 'success' || test.outcome === 'critical';
+    const passed = isSuccess(test.outcome);
 
     const higherSl = edition.opposedModel === 'higherSl';
 
@@ -122,7 +123,7 @@ export function wfrpDispel(ctx: DispelCtx): DispelResult {
 export interface PersistentDispelCtx {
     dispeller: BattleParticipant;
     spellName: string;
-    /** SL gathered so far against the spell's CN */
+    /** SL gathered so far against the spell's CN; at CN 0 one passed test is enough */
     progress: number;
     cn: number;
     ownSpell: boolean;
@@ -157,7 +158,7 @@ export function wfrpDispelPersistent(
 
     const progress = Math.max(0, ctx.progress + test.sl);
 
-    const done = progress >= ctx.cn;
+    const done = isSuccess(test.outcome) && progress >= ctx.cn;
 
     return {
         progress,

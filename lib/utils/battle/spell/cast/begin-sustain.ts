@@ -37,7 +37,6 @@ export interface BeginSustainInput {
     spell: ChosenSpell;
     source: CastSpellParams['spell'];
     casterId: string;
-    cn?: number;
 }
 
 export function beginSustain({
@@ -46,7 +45,6 @@ export function beginSustain({
     spell,
     source,
     casterId,
-    cn,
 }: BeginSustainInput): { castId: string; tag?: CastTag } {
     const { sustain } = ruleSystemOf(params.rules).magic;
 
@@ -87,7 +85,8 @@ export function beginSustain({
         spellName: spell.name,
         rounds: rounds || DEFAULT_CONCENTRATION_ROUNDS,
         round: params.currentRound,
-        cn,
+        magic: def.casting?.magic,
+        rules: params.rules,
     });
 
     flow.ps = begun.participants;

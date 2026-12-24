@@ -40,6 +40,7 @@ import type {
 import type { AttackRollResult } from '@/lib/utils/battle/types/attack';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { Ruleset } from '@/lib/utils/rules/schema';
+import type { SpellMagic } from '@/lib/utils/spells/model/schema';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { CritCatalog } from '@/types/battle-crits';
@@ -123,7 +124,12 @@ export type ActionAssertCtx =
           map?: BattleMapConfig | null;
           rules?: Ruleset;
       }
-    | { kind: 'cast'; actor: BattleParticipant; cn?: number; rules?: Ruleset };
+    | {
+          kind: 'cast';
+          actor: BattleParticipant;
+          magic?: SpellMagic;
+          rules?: Ruleset;
+      };
 
 export interface RuleSystemCombat {
     /** Critical-hit thresholds and effects of the campaign rules; absent means the neutral defaults */

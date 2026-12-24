@@ -107,7 +107,7 @@ export function casterUpdateOf(
 
     const remember = canon && success;
 
-    const warWizard = warWizardWaiver(ctx.caster, ctx.magic.cn);
+    const warWizard = warWizardWaiver(ctx.caster, ctx.magic, ctx.rules);
 
     const gains = success
         ? fortuneGainsOf(ctx.spell.definition?.effects, ctx.caster, {

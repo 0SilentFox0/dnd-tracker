@@ -158,7 +158,7 @@ export async function assertCasterMayCast(
     const waived = ruleSystemOf(ctx.meta.rules).combat.assertAction?.({
         kind: 'cast',
         actor: caster,
-        cn: definition.casting?.magic?.cn,
+        magic: definition.casting?.magic,
         rules: ctx.meta.rules,
     });
 

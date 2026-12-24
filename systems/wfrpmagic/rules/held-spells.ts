@@ -6,6 +6,7 @@ import {
     updateParticipant,
 } from '@/lib/utils/battle/kit';
 import type { RuleSystemSustain } from '@/lib/utils/rules/systems/types';
+import { spellCnOf } from '@/systems/wfrpmagic/rules/cast-test/targets';
 import { isCanonDispel } from '@/systems/wfrpmagic/rules/dispel';
 import {
     type HeldSpell,
@@ -42,15 +43,23 @@ export const WFRP_SUSTAIN: Partial<RuleSystemSustain> = {
     holds: (rules, spell, lasting) =>
         isCanonDispel(rules) &&
         lasting &&
-        (spell.casting?.magic?.cn ?? 0) > 0,
-    begin: (ps, { casterId, castId, spellName, cn }) => ({
-        participants: cn
-            ? updateParticipant(ps, casterId, (p) =>
-                  withHeld(p, [...heldSpellsOf(p), { castId, spellName, cn }])
-              )
-            : ps,
-        messages: [],
-    }),
+        spellCnOf(spell.casting?.magic, rules) !== undefined,
+    begin: (ps, { casterId, castId, spellName, magic, rules }) => {
+        const cn = spellCnOf(magic, rules);
+
+        return {
+            participants:
+                cn === undefined
+                    ? ps
+                    : updateParticipant(ps, casterId, (p) =>
+                          withHeld(p, [
+                              ...heldSpellsOf(p),
+                              { castId, spellName, cn },
+                          ])
+                      ),
+            messages: [],
+        };
+    },
     tag: (before, after, tag, abilityKey) =>
         tagFreshEffects(before, after, tag, abilityKey).participants,
     anchorLive: (ps, tag) => {
