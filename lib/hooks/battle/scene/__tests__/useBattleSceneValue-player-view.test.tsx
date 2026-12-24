@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { renderToString } from 'react-dom/server';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, cleanup, renderHook } from '@testing-library/react';
+import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
@@ -127,7 +127,7 @@ describe('вигляд гравця і перший HTML ДМ', () => {
         });
     });
 
-    it('an attack intent ends with its turn, the opened log drops the selection', () => {
+    it('an attack intent ends with its turn, the opened log drops the selection', async () => {
         const { Wrapper, client, battle } = setup();
 
         const { result } = renderHook(
@@ -153,6 +153,9 @@ describe('вигляд гравця і перший HTML ДМ', () => {
             });
         });
 
+        await waitFor(() =>
+            expect(result.current?.battle.currentTurnIndex).toBe(1)
+        );
         expect(result.current?.intents.attack).toBeNull();
         expect(result.current?.intents.attackReady).toBe(false);
     });
