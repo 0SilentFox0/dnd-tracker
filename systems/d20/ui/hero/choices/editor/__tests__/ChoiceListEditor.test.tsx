@@ -204,6 +204,128 @@ describe('ChoiceListEditor', () => {
         expect(screen.getAllByTestId('ability-editor')).toHaveLength(1);
     });
 
+    it('switching the kind keeps the common fields only', async () => {
+        render(
+            <Harness
+                owner="race"
+                initial={[
+                    {
+                        id: 'l',
+                        label: 'Lineage',
+                        level: 3,
+                        count: 2,
+                        kind: 'option',
+                        options: [{ id: 'o', name: 'O', abilities: [] }],
+                        description: 'Text',
+                        lineage: true,
+                        atCreation: true,
+                    },
+                ]}
+            />
+        );
+
+        await pickOption(
+            screen.getByLabelText('choices.header.kind'),
+            'choices.kinds.skill'
+        );
+
+        expect(json()).toEqual([
+            {
+                id: 'l',
+                label: 'Lineage',
+                level: 3,
+                count: 2,
+                kind: 'skill',
+                description: 'Text',
+                lineage: true,
+            },
+        ]);
+
+        fireEvent.change(screen.getByLabelText('choices.list.count'), {
+            target: { value: '' },
+        });
+        fireEvent.change(screen.getByLabelText('choices.list.description'), {
+            target: { value: '' },
+        });
+        fireEvent.change(screen.getByLabelText('choices.header.id'), {
+            target: { value: 'own' },
+        });
+
+        expect(json()[0]).toMatchObject({ id: 'own', count: 1 });
+        expect(json()[0]).not.toHaveProperty('description');
+    });
+
+    it('options: an id of its own survives a rename, levels, links and removal', () => {
+        render(
+            <Harness
+                owner="class"
+                initial={[
+                    {
+                        id: 'm',
+                        label: 'M',
+                        level: 1,
+                        count: 1,
+                        kind: 'option',
+                        options: [
+                            { id: 'own', name: 'First', abilities: [] },
+                            { id: 'second', name: 'Second', abilities: [] },
+                        ],
+                    },
+                ]}
+            />
+        );
+
+        const options = () => json()[0].options ?? [];
+
+        const [name, other] = screen.getAllByLabelText('choices.options.name');
+
+        fireEvent.change(name, { target: { value: 'Renamed' } });
+        fireEvent.change(other, { target: { value: 'Other' } });
+        expect(options().map(({ id, name }) => [id, name])).toEqual([
+            ['own', 'Renamed'],
+            ['other', 'Other'],
+        ]);
+
+        const [minLevel] = screen.getAllByLabelText(
+            'choices.options.minLevelAria'
+        );
+
+        const link = screen.getByLabelText(
+            'choices.options.requires {"name":"Other"}'
+        );
+
+        fireEvent.change(minLevel, { target: { value: '5' } });
+        fireEvent.click(link);
+        expect(options()[0]).toMatchObject({ minLevel: 5, requires: ['other'] });
+
+        fireEvent.change(minLevel, { target: { value: '' } });
+        fireEvent.click(link);
+        fireEvent.change(
+            screen.getAllByLabelText('choices.options.description')[0],
+            { target: { value: '| A |\n|---|\n| 1 |' } }
+        );
+        expect(options()[0]).toEqual({
+            id: 'own',
+            name: 'Renamed',
+            abilities: [],
+            description: '| A |\n|---|\n| 1 |',
+        });
+        expect(screen.getAllByRole('columnheader')).toHaveLength(1);
+        expect(
+            screen.queryByRole('button', { name: 'choices.optionSpells.add' })
+        ).toBeNull();
+
+        fireEvent.click(
+            screen.getByRole('button', {
+                name: 'choices.options.remove {"name":"Renamed"}',
+            })
+        );
+        fireEvent.change(screen.getByLabelText('choices.options.id'), {
+            target: { value: 'last' },
+        });
+        expect(options()).toEqual([{ id: 'last', name: 'Other', abilities: [] }]);
+    });
+
     it('removes a choice', () => {
         render(
             <Harness
