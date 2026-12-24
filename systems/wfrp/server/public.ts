@@ -6,6 +6,7 @@ export {
 } from '@/systems/wfrp/server/extensions';
 export {
     assertActiveCharacter,
+    lockCharacterRow,
     type LockedCharacter,
     type Tx,
     withLockedCharacter,
