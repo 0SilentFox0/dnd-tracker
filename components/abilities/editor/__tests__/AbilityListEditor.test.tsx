@@ -100,14 +100,14 @@ describe('AbilityListEditor', () => {
         ).toBeNull();
     });
 
-    it('додати з шаблону → рядок з описом', () => {
+    it('додати з шаблону → рядок з описом', async () => {
         render(<Harness />);
 
         fireEvent.click(
             screen.getByRole('button', { name: 'abilities.chips.add' })
         );
         fireEvent.click(
-            screen.getByText('abilityEditor.templates.damage.label')
+            await screen.findByText('abilityEditor.templates.damage.label')
         );
         fireEvent.click(
             screen.getByRole('button', { name: 'abilities.templates.create' })
@@ -229,7 +229,7 @@ describe('AbilityListEditor', () => {
         expect(new Set(json().map((a) => a.id)).size).toBe(2);
     });
 
-    it('додане з шаблону вміння вибране', () => {
+    it('додане з шаблону вміння вибране', async () => {
         render(
             <Harness
                 initial={[
@@ -247,7 +247,7 @@ describe('AbilityListEditor', () => {
             screen.getByRole('button', { name: 'abilities.chips.add' })
         );
         fireEvent.click(
-            screen.getByText('abilityEditor.templates.damage.label')
+            await screen.findByText('abilityEditor.templates.damage.label')
         );
         fireEvent.click(
             screen.getByRole('button', { name: 'abilities.templates.create' })

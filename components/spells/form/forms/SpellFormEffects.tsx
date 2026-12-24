@@ -9,7 +9,7 @@ import { StackingSection } from './sections/StackingSection';
 
 import { AbilityEditorProvider } from '@/components/abilities/editor/editor-context';
 import { NestedEffectsEditor } from '@/components/abilities/editor/NestedEffectsEditor';
-import { RecipeGallery } from '@/components/abilities/recipes/RecipeGallery';
+import { LazyRecipeGallery } from '@/components/abilities/recipes/LazyRecipeGallery';
 import { CollapsibleHeader } from '@/components/abilities/sections/CollapsibleHeader';
 import { HudSection } from '@/components/hud/form';
 import { SpellEffectCard } from '@/components/spells/form/effects/SpellEffectCard';
@@ -135,7 +135,7 @@ function EffectListSection({
                                 />
                             )}
                         />
-                        <RecipeGallery
+                        <LazyRecipeGallery
                             scope="spell"
                             open={galleryOpen}
                             onOpenChange={setGalleryOpen}

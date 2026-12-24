@@ -66,10 +66,10 @@ function openMenu() {
 
 const recipeLabel = (id: string) => `abilityEditor.templates.${id}.label`;
 
-function pickRecipe(id: string) {
+async function pickRecipe(id: string) {
     openMenu();
     fireEvent.click(screen.getByText('spellEditor.effects.addFromRecipe'));
-    fireEvent.click(screen.getByText(recipeLabel(id)));
+    fireEvent.click(await screen.findByText(recipeLabel(id)));
     fireEvent.click(
         screen.getByRole('button', { name: 'abilities.templates.create' })
     );
@@ -78,10 +78,10 @@ function pickRecipe(id: string) {
 describe('SpellFormEffects', () => {
     afterEach(cleanup);
 
-    it('from recipe appends effects, keeps existing ones and closes the gallery', () => {
+    it('from recipe appends effects, keeps existing ones and closes the gallery', async () => {
         render(<Harness initial={base({ spellEffects: [effect()] })} />);
 
-        pickRecipe('healSpell');
+        await pickRecipe('healSpell');
 
         expect(latest.spellEffects.length).toBeGreaterThan(1);
         expect(latest.spellEffects[0]).toEqual(effect());
@@ -89,26 +89,27 @@ describe('SpellFormEffects', () => {
         expect(screen.queryByText('abilities.templates.addTitle')).toBeNull();
     });
 
-    it('gallery has no copy-from button', () => {
+    it('gallery has no copy-from button', async () => {
         render(<Harness initial={base()} />);
         openMenu();
         fireEvent.click(screen.getByText('spellEditor.effects.addFromRecipe'));
+        await screen.findByText(recipeLabel('healSpell'));
 
         expect(screen.queryByText('abilities.templates.copyFrom')).toBeNull();
     });
 
-    it('concentrationBuff turns concentration on', () => {
+    it('concentrationBuff turns concentration on', async () => {
         render(<Harness initial={base({ concentration: false })} />);
 
-        pickRecipe('concentrationBuff');
+        await pickRecipe('concentrationBuff');
 
         expect(latest.concentration).toBe(true);
     });
 
-    it('damageSpell leaves concentration untouched', () => {
+    it('damageSpell leaves concentration untouched', async () => {
         render(<Harness initial={base({ concentration: true })} />);
 
-        pickRecipe('damageSpell');
+        await pickRecipe('damageSpell');
 
         expect(latest.concentration).toBe(true);
     });

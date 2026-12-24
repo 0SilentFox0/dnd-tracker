@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { AbilityChips, pickAfterRemove } from '../flow/AbilityChips';
-import { RecipeGallery } from '../recipes/RecipeGallery';
+import { LazyRecipeGallery } from '../recipes/LazyRecipeGallery';
 import { AbilityPanel } from './AbilityPanel';
 import { AbilityEditorProvider } from './editor-context';
 
@@ -166,7 +166,7 @@ export function AbilityListEditor({
                     <p className="py-2 text-sm text-hud-muted">{t('empty')}</p>
                 )}
             </HudSection>
-            <RecipeGallery
+            <LazyRecipeGallery
                 open={pickerOpen}
                 onOpenChange={setPickerOpen}
                 scope="ability"

@@ -30,7 +30,7 @@ function Harness() {
 describe('RaceFormFields', () => {
     afterEach(cleanup);
 
-    it('редактор вмінь додає вміння з шаблону', () => {
+    it('редактор вмінь додає вміння з шаблону', async () => {
         renderWithConfirm(<Harness />);
 
         expect(screen.getByText(/abilities.editor.title/)).toBeInTheDocument();
@@ -38,7 +38,7 @@ describe('RaceFormFields', () => {
             screen.getByRole('button', { name: 'abilities.chips.add' })
         );
         fireEvent.click(
-            screen.getByText('abilityEditor.templates.resistance.label')
+            await screen.findByText('abilityEditor.templates.resistance.label')
         );
         fireEvent.click(
             screen.getByRole('button', { name: 'abilities.templates.create' })
