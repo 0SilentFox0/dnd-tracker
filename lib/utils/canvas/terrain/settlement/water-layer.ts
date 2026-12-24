@@ -33,7 +33,7 @@ function uploadField(gl: WebGL2RenderingContext, field: WaterField, mTex: WebGLT
     }
 }
 
-/** The animated water under the settlement; the program stays with the caller, `onReady` tells that new water can be drawn. */
+/** The animated water under the settlement; the program stays with the caller, `onReady` tells that nothing is computed any more: new water is there, or it failed. */
 export function createWaterLayer(gl: WebGL2RenderingContext, prog: Program, worker: Pick<TerrainWorker, 'run'>, onReady: () => void): WaterLayer {
     const mTex = createTexture(gl);
 
@@ -99,7 +99,13 @@ export function createWaterLayer(gl: WebGL2RenderingContext, prog: Program, work
             if (disposed || running !== own) return;
 
             running = null;
-            apply();
+
+            try {
+                apply();
+            } catch (error) {
+                console.error('[terrain] the water of the settlement cannot be shown', error);
+            }
+
             onReady();
         };
 

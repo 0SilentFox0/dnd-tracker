@@ -1,15 +1,14 @@
 import { SETTLEMENT_TEXTURES, settlementLookOf } from '@/lib/constants/terrain/settlement';
-import { createProgram, createTexture, type Program, uploadImage } from '@/lib/utils/canvas/gl';
+import { createProgram, type Program } from '@/lib/utils/canvas/gl';
 import { changesOf, labelChanges, waterChanged } from '@/lib/utils/canvas/terrain/settlement/changes';
-import { createCloseUp } from '@/lib/utils/canvas/terrain/settlement/close-up';
 import { createComposite } from '@/lib/utils/canvas/terrain/settlement/composite';
-import { type MakeCanvas, MAX_EDGE, type SettlementFrame, type SettlementView } from '@/lib/utils/canvas/terrain/settlement/frame';
+import type { MakeCanvas, SettlementFrame, SettlementView } from '@/lib/utils/canvas/terrain/settlement/frame';
+import { drawFullPicture } from '@/lib/utils/canvas/terrain/settlement/full-picture';
 import { createLayerPainter, type PaintedGround } from '@/lib/utils/canvas/terrain/settlement/layer-painter';
 import { createScreen } from '@/lib/utils/canvas/terrain/settlement/screen';
-import { needsSharp, visibleRectSu } from '@/lib/utils/canvas/terrain/settlement/sharp';
+import { createSheets } from '@/lib/utils/canvas/terrain/settlement/sheets';
 import { type Box, styleKey } from '@/lib/utils/canvas/terrain/settlement/style';
-import { createTileSurface, type SheetView } from '@/lib/utils/canvas/terrain/settlement/tile-surface';
-import { captureTopAlpha, type TopAlpha } from '@/lib/utils/canvas/terrain/settlement/top-alpha';
+import type { TopAlpha } from '@/lib/utils/canvas/terrain/settlement/top-alpha';
 import { createWaterLayer } from '@/lib/utils/canvas/terrain/settlement/water-layer';
 import { SETTLEMENT_COMPOSITE_FS, SETTLEMENT_WATER_FS, SETTLEMENT_WATER_VS } from '@/lib/utils/canvas/terrain/settlement/water-shader';
 import type { PaintedWater } from '@/lib/utils/canvas/terrain/settlement/water-tex';
@@ -18,9 +17,6 @@ import type { TerrainWorker } from '@/lib/workers/terrain-client';
 import type { Settlement, TerrainScene } from '@/types/terrain';
 
 export type { SettlementView };
-
-/** How long one draw may paint; the rest follows after the page has had its turn. */
-const SLICE_MS = 24;
 
 export interface SettlementPass {
     setScene(scene: TerrainScene, images: Map<string, TexImageSource>): void;
@@ -80,20 +76,16 @@ function createWaiting(holds: () => boolean) {
     };
 }
 
-/** Canvas px per su of the picture of the whole settlement. */
-const contentScale = (s: Settlement) => Math.min(2, MAX_EDGE / Math.max(s.w, s.h));
-
-const wholeView = (s: Settlement): SheetView => ({ key: 'all', rect: { x: 0, y: 0, w: s.w, h: s.h }, scale: contentScale(s) });
-
-/** The visible part at screen resolution, for zooms the whole picture is too coarse for. */
-function closeView(s: Settlement, k: number, { view, w, h }: SettlementFrame): SheetView | null {
-    if (!needsSharp(view, k, contentScale(s))) return null;
-
-    const rect = visibleRectSu(view, { w, h }, k, { w: s.w, h: s.h });
-
-    if (rect.w <= 0 || rect.h <= 0) return null;
-
-    return { key: [view.x, view.y, view.zoom, k, w, h].join('|'), rect, scale: Math.min(view.zoom * k, MAX_EDGE / Math.max(rect.w, rect.h)) };
+/** Null when one of them does not compile. */
+function createPrograms(gl: WebGL2RenderingContext): { water: Program; composite: Program } | null {
+    try {
+        return {
+            water: createProgram(gl, SETTLEMENT_WATER_VS, SETTLEMENT_WATER_FS),
+            composite: createProgram(gl, SETTLEMENT_WATER_VS, SETTLEMENT_COMPOSITE_FS),
+        };
+    } catch {
+        return null;
+    }
 }
 
 export function createSettlementPass(
@@ -102,31 +94,17 @@ export function createSettlementPass(
     worker: Pick<TerrainWorker, 'run'>,
     createCanvas: MakeCanvas = defaultCanvas
 ): SettlementPass | null {
-    let waterProg: Program;
+    const programs = createPrograms(gl);
 
-    let compProg: Program;
-
-    try {
-        waterProg = createProgram(gl, SETTLEMENT_WATER_VS, SETTLEMENT_WATER_FS);
-        compProg = createProgram(gl, SETTLEMENT_WATER_VS, SETTLEMENT_COMPOSITE_FS);
-    } catch {
-        return null;
-    }
+    if (!programs) return null;
 
     const painter = createLayerPainter(createCanvas);
 
-    const water = createWaterLayer(gl, waterProg, worker, () => {
-        ready.check();
-        redraw();
-    });
+    const water = createWaterLayer(gl, programs.water, worker, () => goOn());
 
-    const content = createTileSurface(gl, createCanvas, painter);
+    const sheets = createSheets(gl, createCanvas, painter, () => goOn());
 
-    const sharp = createTileSurface(gl, createCanvas, painter);
-
-    const closeUp = createCloseUp(sharp, () => redraw());
-
-    const screen = createScreen(gl, triVao, water, createComposite(gl, compProg));
+    const screen = createScreen(gl, triVao, water, createComposite(gl, programs.composite));
 
     const settlementOf = createSettlementOf();
 
@@ -140,21 +118,20 @@ export function createSettlementPass(
 
     let texturesDirty = true;
 
-    let allDirty = true;
-
     let next: ReturnType<typeof setTimeout> | null = null;
 
     let disposed = false;
 
-    const ready = createWaiting(() => !water.busy);
+    const ready = createWaiting(() => disposed || !water.busy);
 
-    const complete = createWaiting(() => !!last && !allDirty && !water.busy && !content.busy && !sharp.busy);
+    const complete = createWaiting(() => disposed || (!!last && !sheets.busy && !water.busy));
 
     const k = () => (scene && s ? scene.size.w / s.w : 1);
 
-    function mark(boxes: readonly Box[], what: 'top' | 'all'): void {
-        content.mark(boxes, what);
-        sharp.mark(boxes, what);
+    /** Whoever has nothing left to wait for goes on; with `force` everybody does. */
+    function release(force = false): void {
+        ready.check(force);
+        complete.check(force);
     }
 
     function redraw(): void {
@@ -169,81 +146,72 @@ export function createSettlementPass(
 
         painter.buildTextures();
         texturesDirty = false;
-        allDirty = true;
+        sheets.markAll();
     }
 
     function goOn(): void {
-        next = null;
-
         try {
+            // also for a bake that waits while nothing is drawn: the water may have changed since it was asked for
+            if (s) water.update(s, painter.images);
+
             redraw();
+            release();
         } catch (error) {
             // out of canvas memory: whoever waits for the picture goes on with what there is
             console.error('[terrain] painting the settlement failed', error);
-            complete.check(true);
+            release(true);
         }
     }
 
-    /** What is seen goes first. */
-    function paintSlice(of: Settlement): void {
-        const until = typeof document !== 'undefined' && document.hidden ? Infinity : performance.now() + SLICE_MS;
+    function goOnSoon(): void {
+        next ??= setTimeout(() => {
+            next = null;
+            goOn();
+        }, 0);
+    }
 
-        while ((sharp.step(of) || content.step(of)) && performance.now() < until);
+    function show(a: SettlementFrame): void {
+        if (!s) return screen.clear(a);
+
+        buildTextures();
+
+        sheets.follow(s, k(), a);
+        water.update(s, painter.images);
+
+        const sheet = sheets.paint(s);
+
+        if (sheet) screen.draw(a, s, k(), sheet);
+        else screen.clear(a);
+
+        if (sheets.busy) goOnSoon();
     }
 
     function draw(a: SettlementFrame): void {
         last = a;
 
-        if (!s) return screen.clear(a);
+        try {
+            show(a);
+        } catch (error) {
+            release(true);
 
-        buildTextures();
-
-        const close = closeView(s, k(), a);
-
-        closeUp.follow(close);
-
-        if (allDirty) {
-            content.start(wholeView(s));
-
-            if (close && sharp.key !== null) sharp.start(close);
-
-            allDirty = false;
+            throw error;
         }
 
-        water.update(s, painter.images);
-        paintSlice(s);
-
-        const sheet = sharp.shown ?? content.shown;
-
-        if (sheet) screen.draw(a, s, k(), sheet);
-        else screen.clear(a);
-
-        if (content.busy || sharp.busy) next ??= setTimeout(goOn, 0);
-
-        complete.check();
+        release();
     }
 
     function renderFull(w: number, h: number, time: number): void {
-        if (!s || !scene) return;
+        if (!s) return;
 
         buildTextures();
         water.update(s, painter.images);
+
+        // the answer of the worker is no longer awaited, those who wait for it have to be told
+        if (water.busy) goOnSoon();
+
         water.finish(s);
 
-        const base = createCanvas(w, h);
-
-        const top = createCanvas(w, h);
-
-        painter.paint(s, { base, top, scale: w / s.w, origin: [0, 0] }, true);
-
-        const texture = createTexture(gl);
-
-        uploadImage(gl, texture, top, { premultiply: true });
-        topAlpha = captureTopAlpha(top, createCanvas);
-        base.width = 0;
-        top.width = 0;
-        screen.draw({ w, h, view: { x: 0, y: 0, zoom: w / scene.size.w }, time }, s, k(), { texture, rect: wholeView(s).rect, st: painter.st });
-        gl.deleteTexture(texture);
+        topAlpha = drawFullPicture({ gl, createCanvas, painter, screen }, s, k(), { w, h, time });
     }
 
     function setScene(nextScene: TerrainScene, images: Map<string, TexImageSource>): void {
@@ -263,9 +231,10 @@ export function createSettlementPass(
         else if (nextS !== s) {
             const changes = changesOf(s, nextS);
 
-            allDirty ||= changes.whole;
-            mark(changes.ground, 'all');
-            mark(changes.top, 'top');
+            if (changes.whole) sheets.markAll();
+
+            sheets.mark(changes.ground, 'all');
+            sheets.mark(changes.top, 'top');
         }
 
         if (!s || (nextS !== s && waterChanged(s, nextS))) water.invalidate();
@@ -278,18 +247,18 @@ export function createSettlementPass(
     return {
         setScene,
         setLabels(labels) {
-            if (painter.setLabels(labels) && s) mark(labelChanges(s), 'top');
+            if (painter.setLabels(labels) && s) sheets.mark(labelChanges(s), 'top');
         },
         setGround: painter.setGround,
         touchGround(box) {
-            if (box) mark([box], 'all');
-            else allDirty = true;
+            if (box) sheets.mark([box], 'all');
+            else sheets.markAll();
         },
         setPaintedWater: water.setPainted,
         draw,
         painted: complete.wait,
         ready() {
-            if (s) water.update(s, painter.images);
+            if (s && !disposed) water.update(s, painter.images);
 
             return ready.wait();
         },
@@ -301,17 +270,13 @@ export function createSettlementPass(
         dispose() {
             disposed = true;
 
-            closeUp.dispose();
-
             if (next) clearTimeout(next);
 
             water.dispose();
-            content.dispose();
-            sharp.dispose();
-            gl.deleteProgram(waterProg.program);
-            gl.deleteProgram(compProg.program);
-            ready.check(true);
-            complete.check(true);
+            sheets.dispose();
+            gl.deleteProgram(programs.water.program);
+            gl.deleteProgram(programs.composite.program);
+            release();
         },
     };
 }

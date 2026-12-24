@@ -1,17 +1,17 @@
 import { atlasToneOf, BAKE_TIME, stampLookOf, WORLD_REF_EDGE, worldScaleOf } from '@/lib/constants/terrain/world-channels';
 import { createFullscreenTriangle, createProgram, getGl2, type Program } from '@/lib/utils/canvas/gl';
 import { createMaskTextures } from '@/lib/utils/canvas/terrain/mask-upload';
-import { createMaterialPass } from '@/lib/utils/canvas/terrain/material-pass';
+import { createMaterialPass, type MaterialPass } from '@/lib/utils/canvas/terrain/material-pass';
 import { onChange } from '@/lib/utils/canvas/terrain/on-change';
-import { createPathLayer, PATH_FS, PATH_VS } from '@/lib/utils/canvas/terrain/path-strokes';
+import { createPathLayer, PATH_FS, PATH_VS, type PathLayer } from '@/lib/utils/canvas/terrain/path-strokes';
 import { createProgramWarmer } from '@/lib/utils/canvas/terrain/programs';
 import { readFramePixels } from '@/lib/utils/canvas/terrain/read-pixels';
 import type { TerrainFrame, TerrainRenderer, TerrainView } from '@/lib/utils/canvas/terrain/renderer-types';
 import { createLocationSync } from '@/lib/utils/canvas/terrain/settlement/location-sync';
 import { FULLSCREEN_VS, LAYER_FS, STAMP_FS, STAMP_VS } from '@/lib/utils/canvas/terrain/shaders';
-import { createStampLayer } from '@/lib/utils/canvas/terrain/stamp-layer';
+import { createStampLayer, type StampLayer } from '@/lib/utils/canvas/terrain/stamp-layer';
 import { createStampProgram, type StampProgram } from '@/lib/utils/canvas/terrain/stamp-program';
-import { createWorldLayers } from '@/lib/utils/canvas/terrain/world/world-layers';
+import { createWorldLayers, type WorldLayers } from '@/lib/utils/canvas/terrain/world/world-layers';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { createTerrainWorker, type TerrainWorker } from '@/lib/workers/terrain-client';
@@ -27,6 +27,51 @@ function beginFrame(gl: WebGL2RenderingContext, w: number, h: number): void {
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 }
 
+/** Null when one of them does not compile. */
+function createPrograms(gl: WebGL2RenderingContext): { layer: Program; stamp: StampProgram; path: Program } | null {
+    try {
+        return {
+            layer: createProgram(gl, FULLSCREEN_VS, LAYER_FS),
+            stamp: createStampProgram(gl),
+            path: createProgram(gl, PATH_VS, PATH_FS),
+        };
+    } catch {
+        return null;
+    }
+}
+
+interface Layers {
+    world: WorldLayers;
+    materials: MaterialPass;
+    paths: PathLayer;
+    stamps: StampLayer;
+}
+
+/** A world or a battle map, from the ground up. */
+function drawLayers(gl: WebGL2RenderingContext, { world, materials, paths, stamps }: Layers, frame: TerrainFrame): void {
+    const { w, h, view } = frame;
+
+    const lifted = frame.scene.mode === 'world';
+
+    beginFrame(gl, w, h);
+
+    if (lifted) {
+        world.drawGround(frame);
+        world.drawRivers(frame);
+    } else materials.draw(frame);
+
+    paths.draw(view, w, h);
+
+    if (lifted) world.drawRoads(frame);
+
+    stamps.draw(frame, lifted ? world.bindLift : undefined);
+
+    if (lifted) world.drawFx(frame);
+
+    gl.bindVertexArray(null);
+    gl.activeTexture(gl.TEXTURE0);
+}
+
 /** `sharedWorker` runs the auto-stamp scatter; without it the renderer has a worker of its own, closed by `dispose`. */
 export function createTerrainRenderer(canvas: HTMLCanvasElement, sharedWorker?: TerrainWorker): TerrainRenderer | null {
     const ctx0 = getGl2(canvas);
@@ -35,19 +80,11 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement, sharedWorker?: 
 
     const gl: WebGL2RenderingContext = ctx0;
 
-    let layerProg: Program;
+    const programs = createPrograms(gl);
 
-    let stampProgram: StampProgram;
+    if (!programs) return null;
 
-    let pathProg: Program;
-
-    try {
-        layerProg = createProgram(gl, FULLSCREEN_VS, LAYER_FS);
-        stampProgram = createStampProgram(gl);
-        pathProg = createProgram(gl, PATH_VS, PATH_FS);
-    } catch {
-        return null;
-    }
+    const { layer: layerProg, stamp: stampProgram, path: pathProg } = programs;
 
     const triangle = createFullscreenTriangle(gl, layerProg);
 
@@ -102,30 +139,6 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement, sharedWorker?: 
         masks.queue(set, dirty, only);
     }
 
-    function drawFrame(frame: TerrainFrame): void {
-        const { w, h, view } = frame;
-
-        const lifted = frame.scene.mode === 'world';
-
-        beginFrame(gl, w, h);
-
-        if (lifted) {
-            world.drawGround(frame);
-            world.drawRivers(frame);
-        } else materials.draw(frame);
-
-        pathLayer.draw(view, w, h);
-
-        if (lifted) world.drawRoads(frame);
-
-        stamps.draw(frame, lifted ? world.bindLift : undefined);
-
-        if (lifted) world.drawFx(frame);
-
-        gl.bindVertexArray(null);
-        gl.activeTexture(gl.TEXTURE0);
-    }
-
     function render(w: number, h: number, view: TerrainView, time: number, anim: boolean, bake = false): void {
         if (scene?.mode === 'location') return void (bake ? location.bake(w, h, time) : location.draw(w, h, view, time));
 
@@ -137,7 +150,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement, sharedWorker?: 
 
         if (scene.mode === 'world' && !world.ready) return;
 
-        drawFrame({ w, h, view, scene, maskTex: masks.list, maskSize: masks.size, time, anim });
+        drawLayers(gl, { world, materials, paths: pathLayer, stamps }, { w, h, view, scene, maskTex: masks.list, maskSize: masks.size, time, anim });
     }
 
     function settle(): void {

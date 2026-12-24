@@ -19,6 +19,9 @@ import type { Pt, Settlement, SRoad, STree, TerrainScene } from '@/types/terrain
 function mockGl() {
     const calls: { name: string; args: unknown[] }[] = [];
 
+    /** Calls that throw from now on. */
+    const broken = new Set<string>();
+
     const gl = new Proxy({} as Record<string, unknown>, {
         get(target, prop: string) {
             if (prop in target) return target[prop];
@@ -26,6 +29,8 @@ function mockGl() {
             if (/^[A-Z_0-9]+$/.test(prop)) return 1;
 
             return (...args: unknown[]) => {
+                if (broken.has(prop)) throw new Error(`${prop} failed`);
+
                 calls.push({ name: prop, args });
 
                 return prop === 'getShaderParameter' || prop === 'getProgramParameter' ? true : {};
@@ -33,7 +38,7 @@ function mockGl() {
         },
     }) as unknown as WebGL2RenderingContext;
 
-    return { gl, calls };
+    return { gl, calls, broken };
 }
 
 type Run = TerrainWorker['run'];
@@ -42,7 +47,7 @@ type Run = TerrainWorker['run'];
 const clock = { now: 0, cost: 0 };
 
 function setup(run: Run = () => null) {
-    const { gl, calls } = mockGl();
+    const { gl, calls, broken } = mockGl();
 
     const f = mockFactory();
 
@@ -50,7 +55,7 @@ function setup(run: Run = () => null) {
 
     const count = (name: string) => calls.filter((c) => c.name === name).length;
 
-    return { pass, count, made: f.made };
+    return { pass, count, broken, made: f.made };
 }
 
 const frame = { w: 800, h: 570, view: { x: 0, y: 0, zoom: 0.3 }, time: 0 };
@@ -181,6 +186,20 @@ describe('SettlementPass', () => {
         expect(logged).toHaveBeenCalledTimes(1);
     });
 
+    it('nobody waits either when the very first draw fails, and its caller hears of it', async () => {
+        const { pass } = setup();
+
+        paintTop.mockImplementation(() => {
+            throw new Error('no canvas memory');
+        });
+        pass.setScene(sceneOf(), new Map());
+
+        const waiting = pass.painted();
+
+        expect(() => pass.draw(frame)).toThrow('no canvas memory');
+        await waiting;
+    });
+
     it('a disposed map paints no more and leaves nobody waiting', async () => {
         clock.cost = 10;
 
@@ -263,6 +282,121 @@ describe('SettlementPass', () => {
         answers[1](field);
         await vi.advanceTimersByTimeAsync(0);
         expect(done).toHaveBeenCalledTimes(2);
+    });
+
+    describe('a bake that waits for the water', () => {
+        const FIELD = { w: 1, h: 1, m: new Uint8ClampedArray(4), flow: new Uint8ClampedArray(4) };
+
+        /** A worker that answers when the test says so. */
+        function late() {
+            const jobs: { answer(field?: unknown): Promise<void>; fail(): Promise<void> }[] = [];
+
+            const run = ((build: () => unknown) => {
+                build();
+
+                return new Promise((resolve, reject) => {
+                    const after = (settle: () => void) => async () => {
+                        settle();
+                        await vi.advanceTimersByTimeAsync(10);
+                    };
+
+                    jobs.push({ answer: (field = FIELD) => after(() => resolve(field))(), fail: after(() => reject(new Error('gone'))) });
+                });
+            }) as unknown as Run;
+
+            return { jobs, run };
+        }
+
+        const waits = (promise: Promise<void>) => {
+            const done = vi.fn();
+
+            void promise.then(done);
+
+            return async () => {
+                await vi.advanceTimersByTimeAsync(0);
+
+                return done.mock.calls.length === 0;
+            };
+        };
+
+        it('goes on when the only pond was taken back meanwhile', async () => {
+            const { jobs, run } = late();
+
+            const { pass, edit } = opened(sceneOf(), run);
+
+            edit({ ponds: POND });
+            pass.draw(frame);
+            edit({ ponds: [] });
+            pass.draw(frame);
+
+            const [ready, whole] = [waits(pass.ready()), waits(pass.painted())];
+
+            expect(await ready()).toBe(true);
+            await jobs[0].answer();
+            expect(await ready()).toBe(false);
+            expect(await whole()).toBe(false);
+            expect(jobs).toHaveLength(1);
+        });
+
+        it('goes on when the map is not on the screen', async () => {
+            const { jobs, run } = late();
+
+            const { pass } = setup(run);
+
+            pass.setScene(sceneOf({ ponds: POND }), new Map());
+
+            const ready = waits(pass.ready());
+
+            pass.setScene(sceneOf({ ponds: [...POND, ...POND] }), new Map());
+            await jobs[0].answer();
+            expect(await ready()).toBe(true);
+            await jobs[1].answer();
+            expect(await ready()).toBe(false);
+        });
+
+        it('goes on when somebody else took the picture without waiting', async () => {
+            const { run } = late();
+
+            const { pass } = opened(sceneOf({ ponds: POND }), run);
+
+            const [ready, whole] = [waits(pass.ready()), waits(pass.painted())];
+
+            pass.renderFull(400, 285, 0);
+            await vi.advanceTimersByTimeAsync(10);
+            expect(await ready()).toBe(false);
+            expect(await whole()).toBe(false);
+        });
+
+        it.each(['answer', 'fail'] as const)('goes on when the water cannot be shown after the worker did %s', async (how) => {
+            const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+            const { jobs, run } = late();
+
+            const { pass, broken } = opened(sceneOf({ ponds: POND }), run);
+
+            const [ready, whole] = [waits(pass.ready()), waits(pass.painted())];
+
+            broken.add('texImage2D');
+            await jobs[0][how]();
+            expect(await ready()).toBe(false);
+            expect(await whole()).toBe(false);
+            expect(logged).toHaveBeenCalled();
+        });
+
+        it('goes on when the editor was closed, before or while it waits', async () => {
+            const { jobs, run } = late();
+
+            const { pass } = opened(sceneOf({ ponds: POND }), run);
+
+            const before = waits(pass.ready());
+
+            pass.dispose();
+            expect(await before()).toBe(false);
+            expect(await waits(pass.ready())()).toBe(false);
+            expect(await waits(pass.painted())()).toBe(false);
+            await jobs[0].fail();
+            expect(jobs).toHaveLength(1);
+        });
     });
 
     it('computes the water itself when the worker fails, or when a bake cannot wait', async () => {
