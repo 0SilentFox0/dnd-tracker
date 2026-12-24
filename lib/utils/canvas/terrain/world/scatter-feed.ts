@@ -3,7 +3,7 @@ import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { snapshotTiles } from '@/lib/utils/terrain/mask/tiles';
 import type { AutoStamp } from '@/lib/utils/terrain/world/auto-stamp-types';
 import type { TerrainPost, TerrainWorker } from '@/lib/workers/terrain-client';
-import type { MaskUpdate, ScatterParams } from '@/lib/workers/terrain-jobs';
+import type { GroundUpdate, MaskUpdate, ScatterParams } from '@/lib/workers/terrain-jobs';
 
 interface Change {
     rect: DirtyRect;
@@ -27,7 +27,12 @@ const shapeOf = (set: MaskSet) => `${set.w}x${set.h}x${set.data.length}`;
 /** Runs the scatter in the worker, one job at a time, and sends it only the mask tiles that changed since the last one. */
 export function createScatterFeed(
     worker: TerrainWorker,
-    on: { stamps(auto: AutoStamp[], params: ScatterParams): void; failed(): void }
+    on: {
+        /** Comes with every answer, because the next one tells only what changed since; `current` = with the stamps to show. */
+        ground(update: GroundUpdate, current: boolean): void;
+        stamps(auto: AutoStamp[], params: ScatterParams): void;
+        failed(): void;
+    }
 ): ScatterFeed {
     const me = {};
 
@@ -93,11 +98,17 @@ export function createScatterFeed(
 
                 const job = worker.run(() => message(masks, params));
 
-                const auto = job && (await job.catch(() => null));
+                const made = job && (await job.catch(() => null));
 
-                if (disposed || wanted || asked !== version) continue;
+                if (disposed) continue;
 
-                if (auto) on.stamps(auto, params);
+                const current = !wanted && asked === version;
+
+                if (made) on.ground(made.ground, current);
+
+                if (!current) continue;
+
+                if (made) on.stamps(made.stamps, params);
                 else on.failed();
             }
         } finally {

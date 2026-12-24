@@ -148,7 +148,7 @@ function layerOf(scene: TerrainScene) {
 
     const layer = createStampLayer(gl, { upload: () => void calls.batches++ } as unknown as StampProgram);
 
-    const ground = { tint: () => undefined, snow: () => 0, desert: () => 0, reset: () => undefined, version: 0 } satisfies GroundSampler;
+    const ground = { tint: () => undefined, snow: () => 0, desert: () => 0, expect: () => undefined, take: () => undefined, reset: () => undefined, ready: true, version: 0 } satisfies GroundSampler;
 
     return {
         layer,

@@ -5,6 +5,7 @@ import { createAutoScatter } from '../auto-scatter';
 import { worldSlot } from '@/lib/constants/terrain/world-channels';
 import type { AutoStampEntry } from '@/lib/utils/canvas/terrain/stamp-batch';
 import { autoStampEntries } from '@/lib/utils/canvas/terrain/world/auto-entries';
+import { createGroundSampler } from '@/lib/utils/canvas/terrain/world/ground-sample';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { scatterAutoStamps } from '@/lib/utils/terrain/world/auto-stamps';
@@ -56,7 +57,9 @@ describe('auto stamps of a world', () => {
 
         const settled = vi.fn();
 
-        const auto = createAutoScatter(worker, { settled, stamps: (entries) => shown.push(entries) });
+        const ground = createGroundSampler(() => scene, () => masks);
+
+        const auto = createAutoScatter(worker, { settled, ground, stamps: (entries) => shown.push(entries) });
 
         auto.setScene(scene);
         auto.touch(masks);
@@ -67,7 +70,7 @@ describe('auto stamps of a world', () => {
             auto.touch(masks, change.rect, change.masks);
         };
 
-        return { worker, auto, settled, paint };
+        return { worker, auto, settled, ground, paint };
     };
 
     const opened = async (masks = everywhere(255, ['land'])) => {

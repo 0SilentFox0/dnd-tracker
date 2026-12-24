@@ -1,11 +1,8 @@
 import '@/lib/zod/jitless';
-import type { TerrainMessage, TerrainReply, TerrainResult } from '@/lib/workers/terrain-jobs';
-import { createTerrainRunner } from '@/lib/workers/terrain-runner';
+import type { TerrainMessage, TerrainReply } from '@/lib/workers/terrain-jobs';
+import { createTerrainRunner, transferOf } from '@/lib/workers/terrain-runner';
 
 const runner = createTerrainRunner();
-
-/** Buffers made for the answer only; the masks of a scatter stay here. */
-const transferOf = (value: TerrainResult['value']): Transferable[] => (value && 'flow' in value ? [value.m.buffer, value.flow.buffer] : []);
 
 const reply = (message: TerrainReply) => self.postMessage(message, { transfer: message.ok ? transferOf(message.value) : [] });
 

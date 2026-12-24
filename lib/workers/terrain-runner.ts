@@ -1,4 +1,4 @@
-import type { MaskUpdate, TerrainJob, TerrainJobResults, TerrainJobs } from './terrain-jobs';
+import type { GroundUpdate, MaskUpdate, TerrainJob, TerrainJobResults, TerrainJobs, TerrainResult } from './terrain-jobs';
 
 import { encodeOpaqueImage } from '@/lib/utils/canvas/encode-opaque';
 import { waterField } from '@/lib/utils/canvas/terrain/settlement/water-tex';
@@ -7,6 +7,8 @@ import { generateWorld } from '@/lib/utils/terrain/generate/world';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { applyDiff } from '@/lib/utils/terrain/mask/tiles';
 import { scatterAutoStamps } from '@/lib/utils/terrain/world/auto-stamps';
+import { isBlank } from '@/lib/utils/terrain/world/blur';
+import { biomeFields } from '@/lib/utils/terrain/world/stamp-grade';
 
 function encode({ pixels, w, h, quality }: TerrainJobs['encode']): Promise<Blob> {
     const canvas = new OffscreenCanvas(w, h);
@@ -20,17 +22,47 @@ function encode({ pixels, w, h, quality }: TerrainJobs['encode']): Promise<Blob>
     return encodeOpaqueImage({ toBlob: (type, q) => canvas.convertToBlob({ type, quality: q }) }, quality);
 }
 
+/** Buffers made for the answer only; the masks of a scatter and its blurs stay in the worker. */
+export function transferOf(value: TerrainResult['value']): Transferable[] {
+    if (!value) return [];
+
+    if ('flow' in value) return [value.m.buffer, value.flow.buffer];
+
+    if ('masks' in value) return value.masks.data.map((mask) => mask.buffer);
+
+    if ('ground' in value) return value.ground.fields.flatMap((field) => (field ? [field.buffer] : []));
+
+    return [];
+}
+
 /** The worker side of the terrain jobs; it keeps a copy of the masks between scatters. */
 export function createTerrainRunner() {
     let held: MaskSet | null = null;
 
+    let sent: Float32Array[] | null = null;
+
     function sync(update: MaskUpdate): MaskSet {
-        if (update.kind === 'full') held = update.masks;
-        else if (held) applyDiff(held, update.tiles.map((tile) => ({ ...tile, after: tile.before })), 'redo');
+        if (update.kind === 'full') {
+            held = update.masks;
+            sent = null;
+        } else if (held) applyDiff(held, update.tiles.map((tile) => ({ ...tile, after: tile.before })), 'redo');
 
         if (!held) throw new Error('terrain worker: a tile update without masks');
 
         return held;
+    }
+
+    /** A blur of unchanged masks is the same object, so the comparison costs nothing. */
+    function groundOf(masks: MaskSet): GroundUpdate {
+        const [before, now] = [sent, biomeFields(masks)];
+
+        sent = now;
+
+        return {
+            w: masks.w,
+            h: masks.h,
+            fields: now.map((field, i) => (field === before?.[i] ? undefined : isBlank(field) ? null : field.slice())),
+        };
     }
 
     return {
@@ -48,7 +80,9 @@ export function createTerrainRunner() {
 
             const { size, seed, style, worldScale, look, tone } = job.params;
 
-            return scatterAutoStamps(sync(job.update), size, seed, style, worldScale, look, tone);
+            const masks = sync(job.update);
+
+            return { stamps: scatterAutoStamps(masks, size, seed, style, worldScale, look, tone), ground: groundOf(masks) };
         },
     };
 }

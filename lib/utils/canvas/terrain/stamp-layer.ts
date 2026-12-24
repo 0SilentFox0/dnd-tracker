@@ -99,6 +99,9 @@ export function createStampLayer(gl: WebGL2RenderingContext, program: StampProgr
 
             if (!dirty && !(unsure && look !== builtFor)) return;
 
+            // symbols take their look from the ground: they come with it, not before in other colours
+            if (scene.mode === 'world' && !ground.ready) return;
+
             dirty = false;
             unsure = false;
             builtFor = look;

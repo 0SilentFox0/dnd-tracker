@@ -123,7 +123,7 @@ export function* paintLand({ masks, plane }: ChannelMasks, fields: LandFields, {
     const ash = plane('ash');
 
     const biomes = Object.fromEntries(
-        Object.entries(BIOME_CHANNELS).map(([id, list]) => [id, list.map(([channel, value]) => ({ plane: plane(channel), value }))])
+        Object.entries(BIOME_CHANNELS).map(([id, list = []]) => [id, list.map(([channel, value]) => ({ plane: plane(channel), value }))])
     ) as Partial<Record<MaterialId, { plane: ChannelPlane; value: number }[]>>;
 
     const noise = landNoises(seed);

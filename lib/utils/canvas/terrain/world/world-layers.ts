@@ -58,10 +58,8 @@ export function createWorldLayers(gl: WebGL2RenderingContext, triVao: WebGLVerte
     const ground = createGroundSampler(() => scene, () => masks);
 
     const scatter = createAutoScatter(worker, {
-        settled() {
-            ground.reset();
-            pass?.settleRelief();
-        },
+        settled: () => pass?.settleRelief(),
+        ground,
         stamps: stamps.setAuto,
     });
 

@@ -26,10 +26,17 @@ export interface TerrainJobs {
     water: { source: WaterSource; painted?: PaintedWater };
 }
 
+/** Blurred biomes under the stamps placed by hand; undefined = as in the last answer, null = the biome is nowhere. */
+export interface GroundUpdate {
+    w: number;
+    h: number;
+    fields: (Float32Array | null | undefined)[];
+}
+
 export interface TerrainJobResults {
     generate: { scene: TerrainScene; masks: MaskSet };
     settlement: { scene: TerrainScene; masks: MaskSet };
-    scatter: AutoStamp[];
+    scatter: { stamps: AutoStamp[]; ground: GroundUpdate };
     encode: Blob;
     water: WaterField | null;
 }

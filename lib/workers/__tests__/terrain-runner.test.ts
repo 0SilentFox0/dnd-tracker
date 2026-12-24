@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { createTerrainRunner } from '../terrain-runner';
+import { createTerrainRunner, transferOf } from '../terrain-runner';
+
+import { generateWorld } from '@/lib/utils/terrain/generate/world';
+import { emptyWorldScene } from '@/lib/utils/terrain/world/scene';
 
 const params = {
     size: { w: 32, h: 32 },
@@ -58,5 +61,29 @@ describe('terrain runner', () => {
 
         expect((blob as Blob).type).toBe(expected);
         expect(drawn).toEqual([{ data: pixels, w: 2 }]);
+    });
+
+    it('gives away the buffers of a generated map and of the ground, and no others', () => {
+        const runner = createTerrainRunner();
+
+        const { masks } = generateWorld({ seed: 1, size: { w: 96, h: 64 }, style: 'color' });
+
+        expect(transferOf({ scene: emptyWorldScene({ w: 96, h: 64 }, 'color', 1), masks })).toEqual(masks.data.map((m) => m.buffer));
+
+        const made = runner.run({ kind: 'scatter', update: { kind: 'full', masks }, params });
+
+        if (!made || !('ground' in made)) throw new Error('not a scatter');
+
+        const given = transferOf(made);
+
+        expect(given).toHaveLength(made.ground.fields.filter(Boolean).length);
+        expect(given.length).toBeGreaterThan(0);
+
+        structuredClone(made, { transfer: given });
+
+        const again = runner.run({ kind: 'scatter', update: { kind: 'tiles', tiles: [] }, params });
+
+        expect(again).toMatchObject({ ground: { fields: Array(12).fill(undefined) } });
+        expect(runner.masks?.data.every((m) => m.byteLength > 0)).toBe(true);
     });
 });

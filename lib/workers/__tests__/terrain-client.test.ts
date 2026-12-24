@@ -13,6 +13,9 @@ const scatter = (): TerrainPost<'scatter'> => ({
     },
 });
 
+/** An empty map: nothing to scatter and no biome under the stamps. */
+const EMPTY = { stamps: [], ground: { w: 8, h: 8, fields: Array(12).fill(null) } };
+
 describe('terrain worker client', () => {
     beforeEach(() => {
         vi.useFakeTimers();
@@ -33,7 +36,7 @@ describe('terrain worker client', () => {
 
         await FakeTerrainWorker.last.answer();
 
-        expect(await job).toEqual([]);
+        expect(await job).toEqual(EMPTY);
         expect(FakeTerrainWorker.all).toHaveLength(1);
     });
 
@@ -79,7 +82,7 @@ describe('terrain worker client', () => {
         FakeTerrainWorker.last.crash();
         await FakeTerrainWorker.last.answer();
 
-        expect(await second).toEqual([]);
+        expect(await second).toEqual(EMPTY);
         expect(FakeTerrainWorker.all).toHaveLength(3);
     });
 
@@ -98,7 +101,7 @@ describe('terrain worker client', () => {
 
         await FakeTerrainWorker.last.answer();
 
-        expect(await second).toEqual([]);
+        expect(await second).toEqual(EMPTY);
         expect(FakeTerrainWorker.all).toHaveLength(2);
     });
 
@@ -140,7 +143,7 @@ describe('terrain worker client', () => {
 
         await FakeTerrainWorker.last.answer();
 
-        expect(await Promise.all(jobs)).toEqual([[], []]);
+        expect(await Promise.all(jobs)).toEqual([EMPTY, EMPTY]);
     });
 
     it('an aborted job rejects at once and frees the worker for the others, without counting as a crash', async () => {
@@ -162,7 +165,7 @@ describe('terrain worker client', () => {
 
         await FakeTerrainWorker.last.answer();
 
-        expect(await waiting).toEqual([]);
+        expect(await waiting).toEqual(EMPTY);
         expect(worker.broken).toBe(false);
     });
 

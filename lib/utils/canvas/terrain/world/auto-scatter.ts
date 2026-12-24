@@ -1,6 +1,7 @@
 import { atlasToneOf, stampLookOf, worldScaleOf } from '@/lib/constants/terrain/world-channels';
 import type { AutoStampEntry } from '@/lib/utils/canvas/terrain/stamp-batch';
 import { autoStampEntries } from '@/lib/utils/canvas/terrain/world/auto-entries';
+import type { GroundSampler } from '@/lib/utils/canvas/terrain/world/ground-sample';
 import { createScatterFeed } from '@/lib/utils/canvas/terrain/world/scatter-feed';
 import { scatterKeyOf } from '@/lib/utils/canvas/terrain/world/scatter-key';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
@@ -8,7 +9,7 @@ import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type { AutoStamp } from '@/lib/utils/terrain/world/auto-stamp-types';
 import { scatterAutoStamps } from '@/lib/utils/terrain/world/auto-stamps';
 import type { TerrainWorker } from '@/lib/workers/terrain-client';
-import type { ScatterParams } from '@/lib/workers/terrain-jobs';
+import type { GroundUpdate, ScatterParams } from '@/lib/workers/terrain-jobs';
 import type { TerrainScene } from '@/types/terrain';
 
 export interface AutoScatter {
@@ -37,8 +38,9 @@ const paramsOf = (scene: TerrainScene): ScatterParams => ({
 export function createAutoScatter(
     worker: TerrainWorker,
     on: {
-        /** The masks have settled: what is sampled from them on the CPU and the relief are derived again. */
+        /** The masks have settled: the relief is derived again. */
         settled(): void;
+        ground: Pick<GroundSampler, 'expect' | 'take' | 'reset'>;
         stamps(entries: AutoStampEntry[]): void;
     }
 ): AutoScatter {
@@ -62,6 +64,7 @@ export function createAutoScatter(
     }
 
     const feed = createScatterFeed(worker, {
+        ground: (update: GroundUpdate, current: boolean) => on.ground.take(update, current),
         stamps: show,
         failed: () => {
             changed = true;
@@ -74,6 +77,7 @@ export function createAutoScatter(
 
         changed = false;
         feed.outdate();
+        on.ground.reset();
         on.settled();
         performance.clearMarks('terrain:scatter-start');
         performance.clearMeasures('terrain:scatter');
@@ -91,6 +95,7 @@ export function createAutoScatter(
         if (scene && set && changed) {
             changed = false;
             on.settled();
+            on.ground.expect();
             feed.request(paramsOf(scene));
         }
 

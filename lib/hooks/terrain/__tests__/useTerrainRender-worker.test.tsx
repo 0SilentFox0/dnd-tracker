@@ -28,7 +28,7 @@ const scene = { ...emptyWorldScene({ w: 600, h: 400 }, 'color', 3), stampLook: '
 function scatterOnlyRenderer() {
     const worker = createTerrainWorker();
 
-    const auto = createAutoScatter(worker, { settled: () => undefined, stamps: () => undefined });
+    const auto = createAutoScatter(worker, { settled: () => undefined, ground: { expect: () => undefined, take: () => undefined, reset: () => undefined }, stamps: () => undefined });
 
     let current: MaskSet | null = null;
 

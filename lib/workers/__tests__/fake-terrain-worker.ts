@@ -1,5 +1,5 @@
 import type { TerrainJobKind, TerrainMessage, TerrainReply } from '../terrain-jobs';
-import { createTerrainRunner } from '../terrain-runner';
+import { createTerrainRunner, transferOf } from '../terrain-runner';
 
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 
@@ -64,7 +64,9 @@ export class FakeTerrainWorker {
 
         if (!message || this.terminated) return false;
 
-        const value = reply?.ok === false ? null : await this.runner.run(message.job);
+        const made = reply?.ok === false ? null : await this.runner.run(message.job);
+
+        const value = structuredClone(made, { transfer: transferOf(made) });
 
         this.onmessage?.({ data: { id: message.id, ok: true, kind: message.job.kind, value, ...reply } as TerrainReply });
         await Promise.resolve();

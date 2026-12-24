@@ -1,6 +1,6 @@
-import { createBlurMemo, maskSigma } from './blur';
+import { type BlurredChannel, createBlurMemo, maskSigma } from './blur';
 
-import { WORLD_BLUR, type WorldChannel } from '@/lib/constants/terrain/world-channels';
+import { WORLD_BLUR } from '@/lib/constants/terrain/world-channels';
 import { clamp } from '@/lib/utils/common/clamp';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 
@@ -62,19 +62,21 @@ export function biomeTint(weights: Record<BiomeKey, number>): { tint: Rgb; grass
     return { tint, grassy: grass + weights.savanna > 0.5 };
 }
 
-/** Samples the blurred biome masks at a mask pixel (like the blurred targets the base pass reads). The returned weights object is reused between calls. */
-export function createBiomeSampler(
-    set: MaskSet,
-    blurred: (c: WorldChannel, sigma: number) => Float32Array = createBlurMemo(set),
-): (mx: number, my: number) => BiomeSample {
-    const fields = BIOMES.map((k) => blurred(k, maskSigma(WORLD_BLUR[k], set)));
+/** Blurred biome masks in the order the sampler reads them. */
+export const biomeFields = (set: MaskSet, blurred: BlurredChannel = createBlurMemo(set)): Float32Array[] =>
+    BIOMES.map((k) => blurred(k, maskSigma(WORLD_BLUR[k], set)));
 
+/** Samples the blurred biome masks at a mask pixel (like the blurred targets the base pass reads); null = the biome is nowhere. The returned weights object is reused between calls. */
+export function createBiomeSampler(
+    { w, h }: { w: number; h: number },
+    fields: readonly (Float32Array | null)[],
+): (mx: number, my: number) => BiomeSample {
     const weights = {} as Record<BiomeKey, number>;
 
     return (mx, my) => {
-        const i = clamp(Math.floor(my), 0, set.h - 1) * set.w + clamp(Math.floor(mx), 0, set.w - 1);
+        const i = clamp(Math.floor(my), 0, h - 1) * w + clamp(Math.floor(mx), 0, w - 1);
 
-        for (let n = 0; n < BIOMES.length; n++) weights[BIOMES[n]] = fields[n][i];
+        for (let n = 0; n < BIOMES.length; n++) weights[BIOMES[n]] = fields[n]?.[i] ?? 0;
 
         const { tint, grassy } = biomeTint(weights);
 

@@ -2,7 +2,7 @@ import type { AutoStamp } from './auto-stamp-types';
 import { createBlurMemo, isBlank, landSigma, maskSigma } from './blur';
 import { carpetBudget, type CarpetLayer, carpetScatter } from './carpet';
 import { type CarpetKind, pickCarpetCategory } from './carpet-sets';
-import { createBiomeSampler } from './stamp-grade';
+import { biomeFields, createBiomeSampler } from './stamp-grade';
 
 import { atlasTable,type AtlasTone } from '@/lib/constants/terrain/atlas';
 import { paintedRefSize } from '@/lib/constants/terrain/painted-density';
@@ -151,7 +151,7 @@ export function scatterCarpets(
 
     const specs = carpetSpecs(carpet, n, own, blurred('hills', maskSigma(6, set)));
 
-    const sample = createBiomeSampler(set, blurred);
+    const sample = createBiomeSampler(set, biomeFields(set, blurred));
 
     const rs1 = refScale(size, 1);
 
