@@ -1,8 +1,8 @@
 import { compactResources, currentHp, withHp } from './hp';
 import { clampPool, resetPools } from './pools';
 
-import { clamp } from '@/lib/utils/common/clamp';
 import { applyHpChange } from '@/lib/utils/characters/hp';
+import { clamp } from '@/lib/utils/common/clamp';
 import { isConsumablePool } from '@/lib/utils/items/pools';
 import type { ResourcePoolSpec } from '@/lib/utils/rules/systems/types';
 import type { AbilityPool } from '@/types/battle';
