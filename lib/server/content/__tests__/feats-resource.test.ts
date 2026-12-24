@@ -9,7 +9,8 @@ const nameTaken = vi.hoisted(() => vi.fn());
 const inUse = vi.hoisted(() => vi.fn());
 
 vi.mock('@/lib/db', () => ({ prisma: db }));
-vi.mock('@/lib/cache/reference-data', () => ({
+vi.mock('@/lib/cache/reference-data', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('@/lib/cache/reference-data')>()),
     getCachedFeats: vi.fn(async () => []),
 }));
 vi.mock('@/lib/server/feats/feat-name', () => ({ featNameTaken: nameTaken }));
