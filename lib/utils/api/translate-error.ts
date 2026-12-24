@@ -138,7 +138,7 @@ export const API_ERROR_SOURCE = Symbol('apiErrorSource');
 export const apiErrorSourceOf = (
     response: Response
 ): ApiErrorSource | undefined =>
-    (response as unknown as Record<symbol, ApiErrorSource | undefined>)[
+    (response as Response & { [API_ERROR_SOURCE]?: ApiErrorSource })[
         API_ERROR_SOURCE
     ];
 

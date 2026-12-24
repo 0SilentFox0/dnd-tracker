@@ -1,5 +1,6 @@
 import { MAX_SOUND_SECONDS } from '@/lib/constants/soundboard';
 import { toMediaUrl } from '@/lib/utils/common/image-url';
+import { audioContextCtor } from '@/lib/utils/soundboard/audio-context';
 import { createVoicePool } from '@/lib/utils/soundboard/voices';
 import type { LibrarySound } from '@/types/soundboard';
 
@@ -16,15 +17,7 @@ let voices = createVoicePool();
 const getContext = (): AudioContext | null => {
     if (ctx) return ctx;
 
-    const Ctor =
-        typeof window === 'undefined'
-            ? undefined
-            : (window.AudioContext ??
-              (
-                  window as unknown as {
-                      webkitAudioContext?: typeof AudioContext;
-                  }
-              ).webkitAudioContext);
+    const Ctor = audioContextCtor();
 
     if (!Ctor) return null;
 

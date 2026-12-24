@@ -302,7 +302,7 @@ export function applyEffect(input: EffectApplyInput): EffectApplyResult {
             `No effect definition installed for kind: ${String(input.effect.kind)}`
         );
 
-    return def.apply(input as never);
+    return def.apply(input);
 }
 
 export function describeEffect(effect: Effect | SpellEffect): Segment[] {
@@ -314,7 +314,7 @@ export function describeEffect(effect: Effect | SpellEffect): Segment[] {
         | undefined;
 
     return def
-        ? def.describe(effect as never)
+        ? def.describe(effect)
         : [seg('summary.unknownEffect', { kind: String(effect.kind) })];
 }
 

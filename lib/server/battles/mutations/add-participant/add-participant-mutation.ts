@@ -63,11 +63,7 @@ const defaultDeps: AddParticipantDeps = {
     ...defaultSourceLoaders,
     buildContext: async (campaignId, character) =>
         (
-            await buildCampaignContextForStart(
-                campaignId,
-                [character as never],
-                []
-            )
+            await buildCampaignContextForStart(campaignId, [character], [])
         ).campaignContext,
 };
 

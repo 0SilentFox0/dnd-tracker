@@ -71,11 +71,14 @@ export const pascal = (s: string) =>
 type Entry = readonly [ZodType, string];
 
 // the discriminator value lives in _zod.propValues; refined members (summon) have no .shape
-export const effectKind = (s: ZodType) =>
-    [
-        ...(s._zod as unknown as { propValues: { kind: Set<string> } })
-            .propValues.kind,
-    ][0];
+export const effectKind = (s: ZodType) => {
+    const [kind] = s._zod.propValues?.kind ?? [];
+
+    if (typeof kind !== 'string')
+        throw new Error('Effect schema has no kind literal');
+
+    return kind;
+};
 
 const CORE_SHARED_SCHEMAS: ReadonlyArray<Entry> = [
     [AbilitySchema, 'Ability'],

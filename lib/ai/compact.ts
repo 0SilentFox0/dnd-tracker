@@ -11,7 +11,7 @@ const outputSize = (output: unknown) =>
 const compactPart = (p: unknown, minChars?: number) => {
     if (!p || typeof p !== 'object' || !('output' in p)) return p;
 
-    const { output } = p as { output: unknown };
+    const { output } = p;
 
     if (
         minChars !== undefined &&
@@ -60,7 +60,7 @@ export function compactToolOutputs(
                 }
             }
 
-            if (!recent) parts[j] = compactPart(p, minChars) as never;
+            if (!recent) parts[j] = compactPart(p, minChars);
         }
 
         result[i] = { ...m, parts };

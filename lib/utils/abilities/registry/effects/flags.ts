@@ -495,6 +495,6 @@ export function describeFlag(e: FlagEffect): Segment[] {
     const def = FLAG_REGISTRY[e.flag] as FlagDefinition<FlagKey> | undefined;
 
     return def
-        ? def.describe(e as never)
+        ? def.describe(e)
         : [seg('summary.unknownEffect', { kind: e.flag })];
 }

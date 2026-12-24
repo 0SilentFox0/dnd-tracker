@@ -201,9 +201,7 @@ export const pinnedLookup =
     (address: string, family: 4 | 6): LookupFunction =>
     (_host, options, cb) =>
         options.all
-            ? (cb as unknown as (e: null, a: unknown) => void)(null, [
-                  { address, family },
-              ])
+            ? cb(null, [{ address, family }])
             : cb(null, address, family);
 
 /** Connects to the already-validated IP; Host and TLS SNI/cert check keep the original hostname, so DNS cannot rebind between check and connect. */
